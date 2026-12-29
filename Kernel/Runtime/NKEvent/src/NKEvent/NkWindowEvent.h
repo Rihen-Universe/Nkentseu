@@ -1,41 +1,35 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKEvent/NkWindowEvent.h
-// Hiérarchie complète des événements liés à la gestion des fenêtres.
-//
-// Catégorie : NK_EventCategory_Window
-//
-// Architecture :
-//   - NkWindowTheme          : énumération des thèmes d'interface système
-//   - NkWindowState          : codes d'état de fenêtre pour suivi et debugging
-//   - NkWindowEvent          : classe de base abstraite pour tous les événements fenêtre
-//   - Classes dérivées       : implémentations concrètes par type d'événement fenêtre
-//
-// Événements couverts :
-//   - Cycle de vie    : Create, Close, Destroy
-//   - Affichage       : Paint, Show, Hide, DpiChange, ThemeChange
-//   - Géométrie       : Resize (+begin/end), Move (+begin/end)
-//   - Focus           : FocusGained, FocusLost
-//   - État            : Minimize, Maximize, Restore, Fullscreen, Windowed
-//
-// Design :
-//   - Héritage polymorphe depuis NkEvent pour intégration au dispatcher central
-//   - Macros NK_EVENT_* pour éviter la duplication de code boilerplate
-//   - Méthodes Clone() pour copie profonde (replay, tests, sérialisation)
-//   - ToString() surchargé pour débogage et logging significatif
-//   - Accesseurs inline noexcept pour performance critique (lecture fréquente)
-//
-// Usage typique :
-//   if (auto* resizeEvt = event.As<NkWindowResizeEvent>()) {
-//       if (resizeEvt->GotLarger()) { Renderer::ExpandViewport(); }
-//   }
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
-// =============================================================================
+/**
+ * @file NkWindowEvent.h
+ * @brief Hiérarchie complète des événements liés à la gestion des fenêtres.
+ * @details Catégorie : NK_EventCategory_Window
+ *
+ *          Architecture :
+ *            - NkWindowTheme          : énumération des thèmes d'interface système
+ *            - NkWindowState          : codes d'état de fenêtre pour suivi et debugging
+ *            - NkWindowEvent          : classe de base abstraite pour tous les événements fenêtre
+ *            - Classes dérivées       : implémentations concrètes par type d'événement fenêtre
+ *
+ *          Événements couverts :
+ *            - Cycle de vie    : Create, Close, Destroy
+ *            - Affichage       : Paint, Show, Hide, DpiChange, ThemeChange
+ *            - Géométrie       : Resize (+begin/end), Move (+begin/end)
+ *            - Focus           : FocusGained, FocusLost
+ *            - État            : Minimize, Maximize, Restore, Fullscreen, Windowed
+ *
+ *          Design :
+ *            - Héritage polymorphe depuis NkEvent pour intégration au dispatcher central
+ *            - Macros NK_EVENT_* pour éviter la duplication de code boilerplate
+ *            - Méthodes Clone() pour copie profonde (replay, tests, sérialisation)
+ *            - ToString() surchargé pour débogage et logging significatif
+ *            - Accesseurs inline noexcept pour performance critique (lecture fréquente)
+ *
+ *          Usage typique :
+ *            if (auto* resizeEvt = event.As<NkWindowResizeEvent>()) {
+ *                if (resizeEvt->GotLarger()) { Renderer::ExpandViewport(); }
+ *            }
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -1752,8 +1746,3 @@ namespace nkentseu {
 //    NkEvents().AddEventCallback<NkWindowOrientationChangedEvent>([](auto& e) {
 //        Camera::SetAspectRatio(e.IsLandscape() ? 16.0f/9.0f : 9.0f/16.0f);
 //    });
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

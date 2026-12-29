@@ -1,27 +1,21 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkThreadPool.cpp
-// =============================================================================
-// Description :
-//   Implémentation interne de NkThreadPool via pattern Pimpl.
-//   Ce fichier contient la définition de NkThreadPoolImpl et les
-//   méthodes non-template de l'interface publique.
-//
-// Architecture :
-//   - NkThreadPool (header) : interface légère, forwarding vers mImpl
-//   - NkThreadPoolImpl (cpp) : implémentation détaillée, isolation des dépendances
-//   - Avantage : compilation incrémentale rapide, ABI stable pour les binaires
-//
-// Note sur le work-stealing :
-//   L'implémentation actuelle utilise une queue globale protégée par mutex.
-//   Pour un work-stealing réel avec queues locales par worker, étendre
-//   NkThreadPoolImpl avec une structure de queues hiérarchiques et un
-//   algorithme de vol de tâches entre workers idle.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkThreadPool.cpp
+ * @brief Implémentation interne de NkThreadPool via pattern Pimpl.
+ *        Ce fichier contient la définition de NkThreadPoolImpl et les
+ *        méthodes non-template de l'interface publique.
+ * @details Architecture :
+ *            - NkThreadPool (header) : interface légère, forwarding vers mImpl
+ *            - NkThreadPoolImpl (cpp) : implémentation détaillée, isolation des dépendances
+ *            - Avantage : compilation incrémentale rapide, ABI stable pour les binaires
+ *
+ *          Note sur le work-stealing :
+ *            L'implémentation actuelle utilise une queue globale protégée par mutex.
+ *            Pour un work-stealing réel avec queues locales par worker, étendre
+ *            NkThreadPoolImpl avec une structure de queues hiérarchiques et un
+ *            algorithme de vol de tâches entre workers idle.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 // =====================================================================
 // Inclusion de l'en-tête de déclaration

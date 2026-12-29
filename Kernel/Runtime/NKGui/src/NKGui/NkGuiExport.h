@@ -1,18 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkGuiExport.h
+ * @brief Un alias de NkGuiApi.h (export et import de NKGui).
+ * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui.md
+ * @ingroup NKGui
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKGUI_NKGUIEXPORT_H__
 #define __NKENTSEU_NKGUI_NKGUIEXPORT_H__
-
-/**
- * @file NkGuiExport.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Un alias de NkGuiApi.h (export et import de NKGui).
- * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui.md
- * @ingroup NKGui
- */
 
 #include "NKGui/NkGuiApi.h"
 

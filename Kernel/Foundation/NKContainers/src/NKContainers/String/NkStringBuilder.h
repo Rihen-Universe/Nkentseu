@@ -1,17 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkStringBuilder.h
-// =============================================================================
-// Description :
-//   Constructeur de chaînes pour les concaténations efficaces (tampon croissant).
-//
-// Date : 2026-02-07
-// Version : 1.0.0
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkStringBuilder.h
+ * @brief Constructeur de chaînes pour les concaténations efficaces (tampon croissant).
+ * @details Version : 1.0.0
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 

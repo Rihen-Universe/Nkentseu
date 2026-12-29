@@ -1,12 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkRigMannequin.cpp — les mannequins de test (voir NkRigMannequin.h) : une
-// fonction de distance signee (capsules effilees et ellipsoides fondus), puis
-// la surface par « surface nets » (un sommet par cellule traversee, un quad par
-// arete traversee).
-// =============================================================================
+/**
+ * @file NkRigMannequin.cpp
+ * @brief les mannequins de test (voir NkRigMannequin.h) : une
+ *        fonction de distance signee (capsules effilees et ellipsoides fondus), puis
+ *        la surface par « surface nets » (un sommet par cellule traversee, un quad par
+ *        arete traversee).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKAnima/Rig/NkRigMannequin.h"
 #include "NKAnima/Rig/NkRigMath.h"
 

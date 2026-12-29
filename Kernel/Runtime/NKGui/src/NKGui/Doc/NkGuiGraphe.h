@@ -1,23 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkGuiGraphe.h
+ * @brief Le graphe nodal d'un document : `behavior "x" graph { node … wire … }`.
+ * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-graphe-images.md
+ * @ingroup NKGui
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKGUI_NKGUIGRAPHE_H__
 #define __NKENTSEU_NKGUI_NKGUIGRAPHE_H__
-// -----------------------------------------------------------------------------
-// @File    NkGuiGraphe.h
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-
-/**
- * @file NkGuiGraphe.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Le graphe nodal d'un document : `behavior "x" graph { node … wire … }`.
- * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-graphe-images.md
- * @ingroup NKGui
- */
 
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKContainers/String/NkString.h"

@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// Realtime/NkRagdollBlend.cpp — le ragdoll leger et la bascule (voir l'en-tete).
-// =============================================================================
+/**
+ * @file NkRagdollBlend.cpp
+ * @brief le ragdoll leger et la bascule (voir l'en-tete).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKAnima/Realtime/NkRagdollBlend.h"
 
 namespace nkentseu {

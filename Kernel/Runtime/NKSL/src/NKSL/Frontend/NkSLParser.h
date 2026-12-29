@@ -1,18 +1,17 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkSLParser.h
+ * @brief Analyseur syntaxique récursif descendant du langage NkSL.
+ * @ingroup NKSL
+ *
+ *          Lit les jetons du NkSLLexer et produit un NkSLProgramNode (l'arbre syntaxique complet).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKSL_NKSLPARSER_H__
 #define __NKENTSEU_NKSL_NKSLPARSER_H__
-/**
- * @file NkSLParser.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Analyseur syntaxique récursif descendant du langage NkSL.
- * @ingroup NKSL
- *
- * Lit les jetons du NkSLLexer et produit un NkSLProgramNode (l'arbre syntaxique complet).
- */
 #include "NKSL/Frontend/NkSLLexer.h"
 #include "NKSL/Core/NkSLAST.h"
 

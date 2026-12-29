@@ -1,56 +1,53 @@
+/**
+ * @file NkBodySDF.h
+ * @brief Distance d'un point au corps skinné, pour le tissu : champ de distance signé sur une grille (NkBodySDF)
+ *        et distance exacte par particule (NkBodyProximity).
+ * @details CHAMP DE DISTANCE SIGNÉ d'un corps skinné (2026-09-05, lot 2).
+ *          C'est la vraie réponse à Rodolf : « sans que le tissu n'entre dans les mesh ».
+ *          Les capsules tiennent le contact (0,000 mm mesuré) mais ne décrivent pas une
+ *          section qui n'est pas un disque (mâchoire, aisselle, entrejambe, fesses) : le
+ *          lot 1 a mesuré 9 à 37 particules sous la peau. Ici le tissu voit LE MAILLAGE.
+ *
+ *          CONSTRUCTION, par image, en trois temps (Zhao, « A fast sweeping method for
+ *          Eikonal equations », Math. Comp. 2005 ; bande étroite comme Bridson,
+ *          « Fluid Simulation for Computer Graphics », §5) :
+ *            1. BANDE : chaque triangle est rastérisé dans les cellules de sa boîte
+ *               élargie de `band` cellules ; pour chacune, distance EXACTE point-triangle
+ *               (régions de Voronoï, Ericson §5.1.5) et on garde la plus petite ;
+ *            2. SIGNE, dans la bande : produit scalaire de (p - point le plus proche) par
+ *               la PSEUDONORMALE PONDÉRÉE PAR LES ANGLES du triangle le plus proche
+ *               (Bærentzen & Aanæs 2005 : c'est la seule normale qui donne le bon signe
+ *               quand le point le plus proche tombe sur une arête ou un sommet ; la
+ *               normale de face s'y trompe). ⚠️ Le signe par PARITÉ a été REFUTÉ le
+ *               2026-09-05 : sur XBot et YBot (Mixamo, coques ouvertes qui se recouvrent)
+ *               le contrôle positif ne reconnaissait que 47,4 % / 48,8 % des points
+ *               pourtant dedans par construction — contre 100 % sur CesiumMan.
+ *            3. PROPAGATION : balayage rapide (8 passes, les 8 sens de parcours) qui
+ *               étend |d| hors de la bande, en transportant le signe de la cellule
+ *               d'origine. Hors grille : la distance rendue est celle du bord (positive),
+ *               donc « dehors » — l'appelant garde ses capsules en secours.
+ *
+ *          LECTURE : `Sample` interpole trilinéairement, `Gradient` dérive par différences
+ *          centrées (la normale de contact), `Project` pousse un point à l'isosurface + une
+ *          épaisseur. Coût mesuré : voir DECISIONS (bloc « champ de distance signé »).
+ *
+ *          CE QUE ÇA NE FAIT PAS : le nombre d'enroulement généralisé (Jacobson, Kavan,
+ *          Sorkine-Hornung, « Robust Inside-Outside Segmentation using Generalized Winding
+ *          Numbers », SIGGRAPH 2013) donnerait un signe juste même sur un maillage
+ *          franchement non étanche, au prix d'une somme sur TOUS les triangles par cellule.
+ *          Nommé, non fait : la pseudonormale est mesurée d'abord, et c'est le contrôle
+ *          positif de `Calibrate` qui dit si elle suffit sur un corps donné.
+ *
+ *          Zéro STL.
+ * @ingroup PhysicsModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKPHYSICS_NKBODYSDF_H__
 #define __NKENTSEU_NKPHYSICS_NKBODYSDF_H__
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-/**
- * @file NkBodySDF.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Distance d'un point au corps skinné, pour le tissu : champ de distance signé sur une grille (NkBodySDF)
- *        et distance exacte par particule (NkBodyProximity).
- * @ingroup PhysicsModule
- */
-// =============================================================================
-// NkBodySDF.h — CHAMP DE DISTANCE SIGNÉ d'un corps skinné (2026-09-05, lot 2).
-// C'est la vraie réponse à Rodolf : « sans que le tissu n'entre dans les mesh ».
-// Les capsules tiennent le contact (0,000 mm mesuré) mais ne décrivent pas une
-// section qui n'est pas un disque (mâchoire, aisselle, entrejambe, fesses) : le
-// lot 1 a mesuré 9 à 37 particules sous la peau. Ici le tissu voit LE MAILLAGE.
-//
-// CONSTRUCTION, par image, en trois temps (Zhao, « A fast sweeping method for
-// Eikonal equations », Math. Comp. 2005 ; bande étroite comme Bridson,
-// « Fluid Simulation for Computer Graphics », §5) :
-//   1. BANDE : chaque triangle est rastérisé dans les cellules de sa boîte
-//      élargie de `band` cellules ; pour chacune, distance EXACTE point-triangle
-//      (régions de Voronoï, Ericson §5.1.5) et on garde la plus petite ;
-//   2. SIGNE, dans la bande : produit scalaire de (p - point le plus proche) par
-//      la PSEUDONORMALE PONDÉRÉE PAR LES ANGLES du triangle le plus proche
-//      (Bærentzen & Aanæs 2005 : c'est la seule normale qui donne le bon signe
-//      quand le point le plus proche tombe sur une arête ou un sommet ; la
-//      normale de face s'y trompe). ⚠️ Le signe par PARITÉ a été REFUTÉ le
-//      2026-09-05 : sur XBot et YBot (Mixamo, coques ouvertes qui se recouvrent)
-//      le contrôle positif ne reconnaissait que 47,4 % / 48,8 % des points
-//      pourtant dedans par construction — contre 100 % sur CesiumMan.
-//   3. PROPAGATION : balayage rapide (8 passes, les 8 sens de parcours) qui
-//      étend |d| hors de la bande, en transportant le signe de la cellule
-//      d'origine. Hors grille : la distance rendue est celle du bord (positive),
-//      donc « dehors » — l'appelant garde ses capsules en secours.
-//
-// LECTURE : `Sample` interpole trilinéairement, `Gradient` dérive par différences
-// centrées (la normale de contact), `Project` pousse un point à l'isosurface + une
-// épaisseur. Coût mesuré : voir DECISIONS (bloc « champ de distance signé »).
-//
-// CE QUE ÇA NE FAIT PAS : le nombre d'enroulement généralisé (Jacobson, Kavan,
-// Sorkine-Hornung, « Robust Inside-Outside Segmentation using Generalized Winding
-// Numbers », SIGGRAPH 2013) donnerait un signe juste même sur un maillage
-// franchement non étanche, au prix d'une somme sur TOUS les triangles par cellule.
-// Nommé, non fait : la pseudonormale est mesurée d'abord, et c'est le contrôle
-// positif de `Calibrate` qui dit si elle suffit sur un corps donné.
-//
-// Zéro STL.
-// =============================================================================
 #include "NKPhysics/NkPhysicsTypes.h"
 #include "NKContainers/Sequential/NkVector.h"
 

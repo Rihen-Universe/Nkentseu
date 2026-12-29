@@ -1,21 +1,20 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkSLCodeGen.h
+ * @brief Les générateurs de code NkSL (version 4.0) : un par cible, et le relevé des liaisons.
+ * @ingroup NKSL
+ *
+ *          Cibles : GLSL OpenGL, GLSL Vulkan 4.50 (layout(set, binding), GL_KHR_vulkan_glsl, subpassInput...), HLSL DX11
+ *          (SM 5), HLSL DX12 (SM 6 et plus : register space, signature racine en ligne, opérations de vague, tas sans
+ *          liaison SM 6.6), MSL natif ou par SPIRV-Cross, C++ pour le rendu logiciel. NkSLCodeGenHLSL_DX11 s'appelait
+ *          NkSLCodeGenHLSL : l'alias est gardé.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKSL_NKSLCODEGEN_H__
 #define __NKENTSEU_NKSL_NKSLCODEGEN_H__
-/**
- * @file NkSLCodeGen.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Les générateurs de code NkSL (version 4.0) : un par cible, et le relevé des liaisons.
- * @ingroup NKSL
- *
- * Cibles : GLSL OpenGL, GLSL Vulkan 4.50 (layout(set, binding), GL_KHR_vulkan_glsl, subpassInput...), HLSL DX11
- * (SM 5), HLSL DX12 (SM 6 et plus : register space, signature racine en ligne, opérations de vague, tas sans
- * liaison SM 6.6), MSL natif ou par SPIRV-Cross, C++ pour le rendu logiciel. NkSLCodeGenHLSL_DX11 s'appelait
- * NkSLCodeGenHLSL : l'alias est gardé.
- */
 #include "NKSL/Core/NkSLAST.h"
 
 namespace nkentseu {

@@ -1,31 +1,23 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkEvent.cpp
-// =============================================================================
-// Description :
-//   Événement manuel / automatique, sans réveil perdu.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
-//
-// Écrit le 2026-09-04 : déclaré et exporté depuis des mois, jamais défini
-// (0 symbole dans NKThreading.lib). Déclarer n'est pas livrer.
-//
-// Sémantique :
-//   Set()   : l'état devient signalé et le RESTE — un Set() avant Wait()
-//             ne se perd pas. Manuel : tous les attendants partent ;
-//             automatique : UN attendant part et consomme le signal.
-//   Reset() : l'état redevient non signalé.
-//   Pulse() : transitoire — libère les attendants PRÉSENTS (tous en manuel,
-//             un en automatique) et ne laisse aucun état derrière lui ; sans
-//             attendant, il ne fait rien (IsSignaled() reste faux).
-//   Wait()  : bloque jusqu'au signal, à un Pulse, ou à l'échéance.
-// Bâti sur NkMutex + NkConditionVariable, sans STL.
-// ============================================================
+/**
+ * @file NkEvent.cpp
+ * @brief Événement manuel / automatique, sans réveil perdu.
+ * @details Écrit le 2026-09-04 : déclaré et exporté depuis des mois, jamais défini
+ *          (0 symbole dans NKThreading.lib). Déclarer n'est pas livrer.
+ *
+ *          Sémantique :
+ *            Set()   : l'état devient signalé et le RESTE — un Set() avant Wait()
+ *                      ne se perd pas. Manuel : tous les attendants partent ;
+ *                      automatique : UN attendant part et consomme le signal.
+ *            Reset() : l'état redevient non signalé.
+ *            Pulse() : transitoire — libère les attendants PRÉSENTS (tous en manuel,
+ *                      un en automatique) et ne laisse aucun état derrière lui ; sans
+ *                      attendant, il ne fait rien (IsSignaled() reste faux).
+ *            Wait()  : bloque jusqu'au signal, à un Pulse, ou à l'échéance.
+ *          Bâti sur NkMutex + NkConditionVariable, sans STL.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKThreading/Synchronization/NkEvent.h"
 
 namespace nkentseu {

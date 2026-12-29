@@ -1,27 +1,26 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkSLCodeGenBytecode.h
+ * @brief Générateur de bytecode : arbre syntaxique NkSL vers NkSLByteProgram.
+ * @ingroup NKSL
+ *
+ *          Compile la fonction d'entrée d'un étage en bytecode à registres, exécuté par NkSLVM (rendu logiciel).
+ *          Couvre : littéraux, identifiants (entrée, sortie, uniforme, local), swizzles et accès aux membres d'un bloc
+ *          d'uniformes, constructeurs vecN et matN, arithmétique, fonctions intégrées (normalize, dot, mix, clamp, pow,
+ *          texture...), if, for, return ; les fonctions de l'utilisateur sont recopiées au site d'appel.
+ *
+ *          Convention des entrées et sorties (celle de NkSLByteProgram) :
+ *            - inputs : attributs (sommets) ou variables interpolées (fragments), décalage en FLOAT par location ;
+ *            - outputs : position et variables interpolées (sommets) ou fragColor (fragments), décalage en FLOAT ;
+ *            - uniforms : membres du premier bloc d'uniformes, décalage en octets std140 (mat4, vec4, float serrés) ;
+ *            - samplers : par liaison (comme la réflexion).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKSL_NKSLCODEGENBYTECODE_H__
 #define __NKENTSEU_NKSL_NKSLCODEGENBYTECODE_H__
-/**
- * @file NkSLCodeGenBytecode.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Générateur de bytecode : arbre syntaxique NkSL vers NkSLByteProgram.
- * @ingroup NKSL
- *
- * Compile la fonction d'entrée d'un étage en bytecode à registres, exécuté par NkSLVM (rendu logiciel).
- * Couvre : littéraux, identifiants (entrée, sortie, uniforme, local), swizzles et accès aux membres d'un bloc
- * d'uniformes, constructeurs vecN et matN, arithmétique, fonctions intégrées (normalize, dot, mix, clamp, pow,
- * texture...), if, for, return ; les fonctions de l'utilisateur sont recopiées au site d'appel.
- *
- * Convention des entrées et sorties (celle de NkSLByteProgram) :
- *   - inputs : attributs (sommets) ou variables interpolées (fragments), décalage en FLOAT par location ;
- *   - outputs : position et variables interpolées (sommets) ou fragColor (fragments), décalage en FLOAT ;
- *   - uniforms : membres du premier bloc d'uniformes, décalage en octets std140 (mat4, vec4, float serrés) ;
- *   - samplers : par liaison (comme la réflexion).
- */
 #include "NKSL/Core/NkSLAST.h"
 #include "NKSL/VM/NkSLByteCode.h"
 

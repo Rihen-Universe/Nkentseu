@@ -1,26 +1,23 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkJoint.h
+ * @brief Articulations entre deux corps rigides (distance, rotule, charnière, soudure), résolues par NkPhysicsWorld.
+ * @details Articulations (contraintes entre 2 corps). [M7] ZÉRO STL.
+ *          Primitives GÉNÉRIQUES (aucune notion de morphologie) : assemblées en n'importe
+ *          quel squelette (humanoïde, animal, créature, mécanique). Résolues dans le même
+ *          solveur séquentiel que les contacts (masse effective + biais + warm-start).
+ *
+ *            M7 cut 1 : NK_JointType_Distance (longueur cible) + NK_JointType_Ball (point-à-point, 3 DOF) = épaule/hanche.
+ *            À venir  : NK_JointType_Revolute (pivot 1 DOF + limites), NK_JointType_Prismatic, NK_JointType_Weld,
+ *                       + moteurs/drives (M8).
+ * @ingroup PhysicsModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKPHYSICS_NKJOINT_H__
 #define __NKENTSEU_NKPHYSICS_NKJOINT_H__
-// =============================================================================
-// NkJoint.h — Articulations (contraintes entre 2 corps). [M7] ZÉRO STL.
-// Primitives GÉNÉRIQUES (aucune notion de morphologie) : assemblées en n'importe
-// quel squelette (humanoïde, animal, créature, mécanique). Résolues dans le même
-// solveur séquentiel que les contacts (masse effective + biais + warm-start).
-//
-//   M7 cut 1 : NK_JointType_Distance (longueur cible) + NK_JointType_Ball (point-à-point, 3 DOF) = épaule/hanche.
-//   À venir  : NK_JointType_Revolute (pivot 1 DOF + limites), NK_JointType_Prismatic, NK_JointType_Weld,
-//              + moteurs/drives (M8).
-// =============================================================================
-/**
- * @file NkJoint.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Articulations entre deux corps rigides (distance, rotule, charnière, soudure), résolues par NkPhysicsWorld.
- * @ingroup PhysicsModule
- */
 #include "NKPhysics/NkPhysicsTypes.h"
 #include "NKMath/NkQuat.h"
 

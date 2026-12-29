@@ -1,70 +1,67 @@
+/**
+ * @file NkNodeGraphIO.inl
+ * @brief Serialisation `.nkgraph` et historique annuler/refaire.
+ * @details FORMAT TEXTE, une directive par ligne. Le choix du texte n'est pas de la
+ *          paresse : un graphe se relit, se compare (`git diff`), et se repare a la main
+ *          quand une version future casse quelque chose. Un format binaire ferait gagner
+ *          des octets sur des fichiers qui pesent quelques kilo-octets.
+ *
+ *            nkgraph 2
+ *            compteurs <prochainNoeud> <prochainLien>
+ *            type <id> <nom...>
+ *            conv <de> <vers>
+ *            noeud <id> <x> <y> <cleType> <libelle...>
+ *            sock <idNoeud> <0=entree|1=sortie> <idType> <nom...>
+ *            def  <idNoeud> <0=entree|1=sortie> <nomPrise> <valeur...>
+ *            lien <id> <deNoeud> <nomPriseSortie> <versNoeud> <nomPriseEntree>
+ *
+ *          VERSION 2 (2026-08-23) — UNE PRISE SE DESIGNE PAR SON NOM, PLUS PAR SON RANG
+ *
+ *          ⚠️ CE QUI A ETE MESURE, ET QUI A DECIDE. En version 1, `lien` et `def` ne
+ *          portaient que des NOMBRES : le rang de la prise dans l'ordre d'ecriture des
+ *          lignes `sock`. Le cas `graphe/index-de-prise-contre-nom` a montre qu'une
+ *          ligne `sock` glissee AVANT une autre repointe le lien vers une prise
+ *          differente — et que `Deserialize` rendait `true`, `Validate` ZERO
+ *          diagnostic. Un graphe silencieusement recable, avec un verdict vert.
+ *
+ *          Ce n'etait pas une hypothese : le cas le FAIT et lit le nouveau nom.
+ *
+ *          🔴 ET CE QUI NOUS PROTEGEAIT N'ETAIT PAS LE FORMAT, C'ETAIT D'EN ETRE LE SEUL
+ *          ECRIVAIN. Notre ecrivain emet toujours prises et liens dans un etat coherent,
+ *          donc l'aller-retour etait sur — une propriete de l'unique producteur qui se
+ *          lisait comme une propriete du format. Un outil tiers, une edition a la main
+ *          ou une fusion de fichiers la faisait tomber, SANS MESSAGE.
+ *
+ *          📌 Et la convention etait deja ecrite dans `NkNodeGraph.h`, au-dessus de
+ *          `SetSocketDefault` : « la prise se designe par son NOM et son SENS, jamais
+ *          par son index ». L'API la respectait ; le format non. La regle et sa
+ *          violation cohabitaient dans le meme module.
+ *
+ *          ── LES TROIS CHOSES QUE LA VERSION 2 GARANTIT ────────────────────────────
+ *          1. L'ORDRE DES LIGNES `sock` N'A PLUS DE SENS. Un fichier dont les prises
+ *             sont reordonnees charge A L'IDENTIQUE. Temoin : `fichier/ordre-des-sock`.
+ *          2. UN NOM ABSENT EST REFUSE EN SE NOMMANT. `Deserialize` rend `false` et
+ *             remplit `outError` avec le nom demande et le noeud. Jamais de repli sur
+ *             une prise voisine : ce serait « rien » charge comme « la prise 0 ».
+ *          3. LA VERSION 1 SE LIT ENCORE, par les index, sans conversion. La migration
+ *             est EXERCEE — neuf fichiers ecrits a la main dans NkMatGraphCheck sont en
+ *             version 1 et doivent continuer de charger a l'identique.
+ *
+ *          ⚠️ EN MEMOIRE, `NkLink` GARDE SON INDEX. Le nom est la cle SUR DISQUE ; la
+ *          resolution se fait UNE FOIS au chargement. Un format se lit une fois, un
+ *          graphe s'evalue a chaque image — payer une recherche par nom a chaque
+ *          evaluation serait echanger un defaut rare contre un cout permanent.
+ *
+ *          LA LIGNE `compteurs` EST LA PLUS IMPORTANTE DU FICHIER. Sans elle, un graphe
+ *          recharge REATTRIBUERAIT les identifiants liberes par une suppression — et une
+ *          courbe d'animation ou une reference sauvegardee ailleurs pointerait
+ *          silencieusement sur un autre noeud. C'est un defaut qui ne se voit qu'au
+ *          resultat, longtemps apres.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
-// -----------------------------------------------------------------------------
-// @File    NkNodeGraphIO.inl
-// @Brief   Serialisation `.nkgraph` et historique annuler/refaire.
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-//
-// FORMAT TEXTE, une directive par ligne. Le choix du texte n'est pas de la
-// paresse : un graphe se relit, se compare (`git diff`), et se repare a la main
-// quand une version future casse quelque chose. Un format binaire ferait gagner
-// des octets sur des fichiers qui pesent quelques kilo-octets.
-//
-//   nkgraph 2
-//   compteurs <prochainNoeud> <prochainLien>
-//   type <id> <nom...>
-//   conv <de> <vers>
-//   noeud <id> <x> <y> <cleType> <libelle...>
-//   sock <idNoeud> <0=entree|1=sortie> <idType> <nom...>
-//   def  <idNoeud> <0=entree|1=sortie> <nomPrise> <valeur...>
-//   lien <id> <deNoeud> <nomPriseSortie> <versNoeud> <nomPriseEntree>
-//
-// ═══════════════════════════════════════════════════════════════════════════
-// VERSION 2 (2026-08-23) — UNE PRISE SE DESIGNE PAR SON NOM, PLUS PAR SON RANG
-// ═══════════════════════════════════════════════════════════════════════════
-// ⚠️ CE QUI A ETE MESURE, ET QUI A DECIDE. En version 1, `lien` et `def` ne
-// portaient que des NOMBRES : le rang de la prise dans l'ordre d'ecriture des
-// lignes `sock`. Le cas `graphe/index-de-prise-contre-nom` a montre qu'une
-// ligne `sock` glissee AVANT une autre repointe le lien vers une prise
-// differente — et que `Deserialize` rendait `true`, `Validate` ZERO
-// diagnostic. Un graphe silencieusement recable, avec un verdict vert.
-//
-// Ce n'etait pas une hypothese : le cas le FAIT et lit le nouveau nom.
-//
-// 🔴 ET CE QUI NOUS PROTEGEAIT N'ETAIT PAS LE FORMAT, C'ETAIT D'EN ETRE LE SEUL
-// ECRIVAIN. Notre ecrivain emet toujours prises et liens dans un etat coherent,
-// donc l'aller-retour etait sur — une propriete de l'unique producteur qui se
-// lisait comme une propriete du format. Un outil tiers, une edition a la main
-// ou une fusion de fichiers la faisait tomber, SANS MESSAGE.
-//
-// 📌 Et la convention etait deja ecrite dans `NkNodeGraph.h`, au-dessus de
-// `SetSocketDefault` : « la prise se designe par son NOM et son SENS, jamais
-// par son index ». L'API la respectait ; le format non. La regle et sa
-// violation cohabitaient dans le meme module.
-//
-// ── LES TROIS CHOSES QUE LA VERSION 2 GARANTIT ────────────────────────────
-// 1. L'ORDRE DES LIGNES `sock` N'A PLUS DE SENS. Un fichier dont les prises
-//    sont reordonnees charge A L'IDENTIQUE. Temoin : `fichier/ordre-des-sock`.
-// 2. UN NOM ABSENT EST REFUSE EN SE NOMMANT. `Deserialize` rend `false` et
-//    remplit `outError` avec le nom demande et le noeud. Jamais de repli sur
-//    une prise voisine : ce serait « rien » charge comme « la prise 0 ».
-// 3. LA VERSION 1 SE LIT ENCORE, par les index, sans conversion. La migration
-//    est EXERCEE — neuf fichiers ecrits a la main dans NkMatGraphCheck sont en
-//    version 1 et doivent continuer de charger a l'identique.
-//
-// ⚠️ EN MEMOIRE, `NkLink` GARDE SON INDEX. Le nom est la cle SUR DISQUE ; la
-// resolution se fait UNE FOIS au chargement. Un format se lit une fois, un
-// graphe s'evalue a chaque image — payer une recherche par nom a chaque
-// evaluation serait echanger un defaut rare contre un cout permanent.
-//
-// LA LIGNE `compteurs` EST LA PLUS IMPORTANTE DU FICHIER. Sans elle, un graphe
-// recharge REATTRIBUERAIT les identifiants liberes par une suppression — et une
-// courbe d'animation ou une reference sauvegardee ailleurs pointerait
-// silencieusement sur un autre noeud. C'est un defaut qui ne se voit qu'au
-// resultat, longtemps apres.
-// -----------------------------------------------------------------------------
 
 #include <stdio.h> // snprintf : formatage des nombres, pas de flux
 #include "NKCore/Text/NkSnprintf.h"

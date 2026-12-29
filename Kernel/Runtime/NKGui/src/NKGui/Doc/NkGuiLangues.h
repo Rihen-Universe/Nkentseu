@@ -1,20 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-#pragma once
-// -----------------------------------------------------------------------------
-// @File    NkGuiLangues.h
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-
 /**
  * @file NkGuiLangues.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le multilingue de la famille : une clé donne un texte, dans la langue courante, avec repli.
  * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-jetons-langues.md
  * @ingroup NKGui
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
+#pragma once
 
 #ifndef __NKENTSEU_NKGUI_DOC_NKGUILANGUES_H__
 #define __NKENTSEU_NKGUI_DOC_NKGUILANGUES_H__
@@ -215,8 +208,3 @@ namespace nkentseu {
 } // namespace nkentseu
 
 #endif // __NKENTSEU_NKGUI_DOC_NKGUILANGUES_H__
-
-// =============================================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================

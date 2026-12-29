@@ -1,53 +1,48 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKEvent/NkCustomEvents.h
-// Événements personnalisés définis par l'application.
-//
-// Catégorie : NK_EventCategory_Custom
-//
-// Architecture :
-//   - NkCustomEvent        : payload inline fixe (128 octets max) pour POD simples
-//   - NkCustomPtrEvent     : payload dynamique via NkVector<uint8> pour données arbitraires
-//   - NkCustomStringEvent  : message texte UTF-8 avec tag pour routing sémantique
-//
-// Design :
-//   - Templates type-safe pour SetPayload/GetPayload avec static_assert de sécurité
-//   - Copie mémoire via memory::NkMemCopy pour performance et portabilité
-//   - Pointeurs utilisateur opaques (void*) pour métadonnées externes
-//   - Méthodes ViewAs<T>() pour interprétation zero-copy des données binaires
-//
-// Usage recommandé :
-//   // Définir un type d'événement applicatif
-//   enum class MyAppEvent : uint32 {
-//       PLAYER_DIED    = 1,
-//       LEVEL_COMPLETE = 2,
-//       SCORE_UPDATED  = 3,
-//   };
-//
-//   // Envoyer avec payload POD
-//   struct ScorePayload { int score; int level; };
-//   NkCustomEvent ev(static_cast<uint32>(MyAppEvent::SCORE_UPDATED));
-//   ev.SetPayload(ScorePayload{4200, 3});
-//   dispatcher.Dispatch(ev);
-//
-//   // Recevoir avec type-safe extraction
-//   void OnEvent(NkEvent& e) {
-//       if (auto* ce = e.As<NkCustomEvent>()) {
-//           if (ce->GetCustomType() == static_cast<uint32>(MyAppEvent::SCORE_UPDATED)) {
-//               ScorePayload p{};
-//               if (ce->GetPayload(p)) {
-//                   UpdateHud(p.score, p.level);
-//               }
-//           }
-//       }
-//   }
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
-// =============================================================================
+/**
+ * @file NkCustomEvent.h
+ * @brief NKEvent/NkCustomEvents.h
+ *        Événements personnalisés définis par l'application.
+ * @details Catégorie : NK_EventCategory_Custom
+ *
+ *          Architecture :
+ *            - NkCustomEvent        : payload inline fixe (128 octets max) pour POD simples
+ *            - NkCustomPtrEvent     : payload dynamique via NkVector<uint8> pour données arbitraires
+ *            - NkCustomStringEvent  : message texte UTF-8 avec tag pour routing sémantique
+ *
+ *          Design :
+ *            - Templates type-safe pour SetPayload/GetPayload avec static_assert de sécurité
+ *            - Copie mémoire via memory::NkMemCopy pour performance et portabilité
+ *            - Pointeurs utilisateur opaques (void*) pour métadonnées externes
+ *            - Méthodes ViewAs<T>() pour interprétation zero-copy des données binaires
+ *
+ *          Usage recommandé :
+ *            // Définir un type d'événement applicatif
+ *            enum class MyAppEvent : uint32 {
+ *                PLAYER_DIED    = 1,
+ *                LEVEL_COMPLETE = 2,
+ *                SCORE_UPDATED  = 3,
+ *            };
+ *
+ *            // Envoyer avec payload POD
+ *            struct ScorePayload { int score; int level; };
+ *            NkCustomEvent ev(static_cast<uint32>(MyAppEvent::SCORE_UPDATED));
+ *            ev.SetPayload(ScorePayload{4200, 3});
+ *            dispatcher.Dispatch(ev);
+ *
+ *            // Recevoir avec type-safe extraction
+ *            void OnEvent(NkEvent& e) {
+ *                if (auto* ce = e.As<NkCustomEvent>()) {
+ *                    if (ce->GetCustomType() == static_cast<uint32>(MyAppEvent::SCORE_UPDATED)) {
+ *                        ScorePayload p{};
+ *                        if (ce->GetPayload(p)) {
+ *                            UpdateHud(p.score, p.level);
+ *                        }
+ *                    }
+ *                }
+ *            }
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -878,8 +873,3 @@ namespace nkentseu {
 	   - Pour le replay, s'assurer que Clone() produit une copie fidèle et indépendante
 	   - Tester la round-trip : SetPayload → GetPayload doit restaurer la valeur exacte
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

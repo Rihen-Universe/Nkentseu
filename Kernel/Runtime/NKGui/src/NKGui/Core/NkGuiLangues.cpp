@@ -1,16 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// @File    NkGuiLangues.cpp
-// @Brief   Le mecanisme multilingue : recherche par cle, a chaud, sans fichier.
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// @License Proprietary - All Rights Reserved (see LICENSE)
-//
-// Origine : `NKCode/Shell/NkI18n.h`. Repris le 27/09, moins la lecture de
-// fichiers -- que NKGui ne peut pas faire (pas de NKFileSystem). Voir l'en-tete
-// de `NkGuiLangues.h`.
-// -----------------------------------------------------------------------------
+/**
+ * @file NkGuiLangues.cpp
+ * @brief Le mecanisme multilingue : recherche par cle, a chaud, sans fichier.
+ * @details Origine : `NKCode/Shell/NkI18n.h`. Repris le 27/09, moins la lecture de
+ *          fichiers -- que NKGui ne peut pas faire (pas de NKFileSystem). Voir l'en-tete
+ *          de `NkGuiLangues.h`.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKGui/Doc/NkGuiLangues.h"
 
@@ -258,8 +254,3 @@ namespace nkentseu {
 
 	} // namespace nkgui
 } // namespace nkentseu
-
-// =============================================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================

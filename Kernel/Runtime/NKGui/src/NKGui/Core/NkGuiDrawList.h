@@ -1,22 +1,16 @@
+/**
+ * @file NkGuiDrawList.h
+ * @brief La liste de commandes de dessin (sommets, indices, découpes), indépendante du dorsal graphique.
+ * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui.md
+ * @ingroup NKGui
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKGUI_NKGUIDRAWLIST_H__
 #define __NKENTSEU_NKGUI_NKGUIDRAWLIST_H__
-// -----------------------------------------------------------------------------
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// @File    NkGuiDrawList.h
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-
-/**
- * @file NkGuiDrawList.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief La liste de commandes de dessin (sommets, indices, découpes), indépendante du dorsal graphique.
- * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui.md
- * @ingroup NKGui
- */
 
 #include "NKGui/NkGuiExport.h"
 #include "NKGui/Core/NkGuiTypes.h"

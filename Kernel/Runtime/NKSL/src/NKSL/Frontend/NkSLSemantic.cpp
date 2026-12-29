@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkSLSemantic.cpp
-// =============================================================================
+/**
+ * @file NkSLSemantic.cpp
+ * @brief L'analyse sémantique de NkSL : erreurs et avertissements sur l'arbre.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKSL/Frontend/NkSLSemantic.h"
 
 #include "NKContainers/Associative/NkUnorderedMap.h"

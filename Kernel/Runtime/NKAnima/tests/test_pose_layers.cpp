@@ -1,22 +1,22 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKAnima/tests/test_pose_layers.cpp — LE BANC DE LA PILE DE COUCHES DE POSES
-// (Blend/NkPoseLayers.h, 13/10/2026).
-//
-// D'ou il vient : le patient virtuel de PV3DE fabrique ses gestes (une image d'un
-// mouvement de l'artiste, un poing) et les melangeait par des appels epars. La pile
-// range ces poses en couches : l'ordre est la priorite, chaque couche a son poids et
-// un poids par os.
-//
-// Chaque critere est MESURE (la valeur est imprimee) ; la mutation, posee dans le
-// MEME binaire par NK_RT_MUTATION :
-//
-//   une couche pese ce que dit son poids            layers_no_weight   (CP1, CP2, CP3)
-//
-//   NK_RT_MUTATION=layers_no_weight ./Build/Tests/Debug-Windows/NKAnima_Tests.exe
-// =============================================================================
+/**
+ * @file test_pose_layers.cpp
+ * @brief LE BANC DE LA PILE DE COUCHES DE POSES
+ *        (Blend/NkPoseLayers.h, 13/10/2026).
+ * @details D'ou il vient : le patient virtuel de PV3DE fabrique ses gestes (une image d'un
+ *          mouvement de l'artiste, un poing) et les melangeait par des appels epars. La pile
+ *          range ces poses en couches : l'ordre est la priorite, chaque couche a son poids et
+ *          un poids par os.
+ *
+ *          Chaque critere est MESURE (la valeur est imprimee) ; la mutation, posee dans le
+ *          MEME binaire par NK_RT_MUTATION :
+ *
+ *            une couche pese ce que dit son poids            layers_no_weight   (CP1, CP2, CP3)
+ *
+ *            NK_RT_MUTATION=layers_no_weight ./Build/Tests/Debug-Windows/NKAnima_Tests.exe
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>
 

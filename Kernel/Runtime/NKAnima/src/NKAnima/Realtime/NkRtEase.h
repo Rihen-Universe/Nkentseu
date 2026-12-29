@@ -1,43 +1,37 @@
+/**
+ * @file NkRtEase.h
+ * @brief Les lois de temps d'un mouvement fabriqué, en fonctions pures : secousse minimale, enveloppe, fenêtre,
+ *        Hermite, vol balistique et secousse brève.
+ * @details D'OU VIENT CE FICHIER. Le patient virtuel de PV3DE fabrique ses gestes : un bras
+ *          qui se leve et se repose, une toux, un saut. QUAND un geste commence, combien il
+ *          dure, jusqu'ou il va : c'est PV3DE qui le decide. COMMENT une grandeur passe
+ *          d'une valeur a une autre sans a-coup, comment un corps monte et retombe : ce sont
+ *          des lois de mouvement, et elles etaient ecrites a la main dans PV3DE
+ *          (Body/NkCorpsExecuteur.cpp). Elles sont ici.
+ *
+ *          CE QUE CE FICHIER OFFRE, en fonctions pures (aucun etat) :
+ *            - NkRtMinJerk         : le passage de 0 a 1 a SECOUSSE MINIMALE (10u^3 - 15u^4 +
+ *                                    6u^5) : vitesse ET acceleration nulles aux deux bouts --
+ *                                    la loi d'un geste humain d'un point a un autre ;
+ *            - NkRtEnvelopeWeight  : attaque, tenue, relache (un geste qu'on fait puis lache) ;
+ *            - NkRtWindow          : une fenetre entre deux instants, a bords doux ;
+ *            - NkRtHermite         : d'une valeur et d'une pente a une autre valeur et une
+ *                                    autre pente (raccorder une flexion a un vol sans saut de
+ *                                    vitesse) ;
+ *            - NkRtBallisticHeight, NkRtBallisticSpeed, NkRtBallisticTime : le vol d'un corps
+ *                                    lance vers le haut sous la pesanteur ;
+ *            - NkRtPulse           : une secousse (montee franche, retombee en carre).
+ *          Les fondus de la machine a etats (NkFadeCurve, Clip/NkAnimation.h) ne sont pas
+ *          touches : ils melangent deux clips ; ici on fabrique une grandeur.
+ * @ingroup NKAnima
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKANIMA_NKRTEASE_H__
 #define __NKENTSEU_NKANIMA_NKRTEASE_H__
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// Realtime/NkRtEase.h — LES LOIS DE TEMPS d'un mouvement fabrique (13/10/2026).
-//
-// D'OU VIENT CE FICHIER. Le patient virtuel de PV3DE fabrique ses gestes : un bras
-// qui se leve et se repose, une toux, un saut. QUAND un geste commence, combien il
-// dure, jusqu'ou il va : c'est PV3DE qui le decide. COMMENT une grandeur passe
-// d'une valeur a une autre sans a-coup, comment un corps monte et retombe : ce sont
-// des lois de mouvement, et elles etaient ecrites a la main dans PV3DE
-// (Body/NkCorpsExecuteur.cpp). Elles sont ici.
-//
-// CE QUE CE FICHIER OFFRE, en fonctions pures (aucun etat) :
-//   - NkRtMinJerk         : le passage de 0 a 1 a SECOUSSE MINIMALE (10u^3 - 15u^4 +
-//                           6u^5) : vitesse ET acceleration nulles aux deux bouts --
-//                           la loi d'un geste humain d'un point a un autre ;
-//   - NkRtEnvelopeWeight  : attaque, tenue, relache (un geste qu'on fait puis lache) ;
-//   - NkRtWindow          : une fenetre entre deux instants, a bords doux ;
-//   - NkRtHermite         : d'une valeur et d'une pente a une autre valeur et une
-//                           autre pente (raccorder une flexion a un vol sans saut de
-//                           vitesse) ;
-//   - NkRtBallisticHeight, NkRtBallisticSpeed, NkRtBallisticTime : le vol d'un corps
-//                           lance vers le haut sous la pesanteur ;
-//   - NkRtPulse           : une secousse (montee franche, retombee en carre).
-// Les fondus de la machine a etats (NkFadeCurve, Clip/NkAnimation.h) ne sont pas
-// touches : ils melangent deux clips ; ici on fabrique une grandeur.
-// =============================================================================
-
-/**
- * @file NkRtEase.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Les lois de temps d'un mouvement fabriqué, en fonctions pures : secousse minimale, enveloppe, fenêtre,
- *        Hermite, vol balistique et secousse brève.
- * @ingroup NKAnima
- */
 
 #include "NKAnima/Realtime/NkRtMath.h"
 

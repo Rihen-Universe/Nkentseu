@@ -1,19 +1,19 @@
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// NkSLCodeGen_MSL.cpp
-// Génération MSL 2.0+ depuis l'AST NkSL.
-//
-// Différences majeures GLSL→MSL :
-//   - #include <metal_stdlib> + using namespace metal;
-//   - Les in/out deviennent des structs avec [[attribute(N)]] / [[position]] etc.
-//   - Les uniforms deviennent des constant buffers (constant T& name [[buffer(N)]])
-//   - Les samplers et textures sont séparés (texture2d<float> + sampler)
-//   - vec4 → float4, mat4 → float4x4 (même types SIMD qu'HLSL)
-//   - dot(), cross(), normalize() → identiques
-//   - discard_fragment() au lieu de discard
-// =============================================================================
+/**
+ * @file NkSLCodeGenMSL.cpp
+ * @brief NkSLCodeGen_MSL.cpp
+ *        Génération MSL 2.0+ depuis l'AST NkSL.
+ * @details Différences majeures GLSL→MSL :
+ *          - #include <metal_stdlib> + using namespace metal;
+ *          - Les in/out deviennent des structs avec [[attribute(N)]] / [[position]] etc.
+ *          - Les uniforms deviennent des constant buffers (constant T& name [[buffer(N)]])
+ *          - Les samplers et textures sont séparés (texture2d<float> + sampler)
+ *          - vec4 → float4, mat4 → float4x4 (même types SIMD qu'HLSL)
+ *          - dot(), cross(), normalize() → identiques
+ *          - discard_fragment() au lieu de discard
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKSL/CodeGen/NkSLCodeGen.h"
 #include "NKCore/Text/NkSnprintf.h"
 

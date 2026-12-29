@@ -1,36 +1,32 @@
+/**
+ * @file NkClipEvents.h
+ * @brief Les événements d'un clip (un pas, un son, une étincelle), traversés entre deux temps de lecture, sans état.
+ * @details LES EVENEMENTS D'UN CLIP (un pas, un son, une etincelle),
+ *          traverses entre deux temps de lecture (14/10/2026).
+ *
+ *          D'OU VIENT CE FICHIER. Le lecteur NkAnimationPlayer a des « markers », mais chacun
+ *          ne tire qu'UNE fois par Play() : son drapeau `fired` n'est jamais remis a zero
+ *          quand le clip boucle (NkAnimation.cpp, NkAnimationPlayer::Update). Une marche en
+ *          boucle ne fait donc entendre que son premier pas (mesure dans le banc, EV1). Et la
+ *          machine a etats, les arbres de melange, le sequenceur de Noge ne passent pas par
+ *          ce lecteur. Ici, une piste d'evenements SANS ETAT : deux temps de lecture donnent
+ *          la liste des evenements traverses, dans l'ordre ou on les rencontre.
+ *
+ *          LA REGLE. Un evenement au temps te d'un clip de duree D qui boucle se produit aux
+ *          temps de lecture te + k D. En avant, on rend ceux de ]e0, e1] : des intervalles
+ *          d'image successifs se touchent sans se recouvrir, donc chaque evenement tire UNE
+ *          fois, meme pose pile sur une image (et `includeStart` ajoute ceux de e0 lui-meme,
+ *          pour la premiere image d'une lecture). A rebours (e1 < e0) : ceux de [e1, e0[,
+ *          du plus tard au plus tot. Un clip qui ne boucle pas : ses evenements dans [0, D].
+ * @ingroup NKAnima
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKANIMA_NKCLIPEVENTS_H__
 #define __NKENTSEU_NKANIMA_NKCLIPEVENTS_H__
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// Clip/NkClipEvents.h : LES EVENEMENTS D'UN CLIP (un pas, un son, une etincelle),
-// traverses entre deux temps de lecture (14/10/2026).
-//
-// D'OU VIENT CE FICHIER. Le lecteur NkAnimationPlayer a des « markers », mais chacun
-// ne tire qu'UNE fois par Play() : son drapeau `fired` n'est jamais remis a zero
-// quand le clip boucle (NkAnimation.cpp, NkAnimationPlayer::Update). Une marche en
-// boucle ne fait donc entendre que son premier pas (mesure dans le banc, EV1). Et la
-// machine a etats, les arbres de melange, le sequenceur de Noge ne passent pas par
-// ce lecteur. Ici, une piste d'evenements SANS ETAT : deux temps de lecture donnent
-// la liste des evenements traverses, dans l'ordre ou on les rencontre.
-//
-// LA REGLE. Un evenement au temps te d'un clip de duree D qui boucle se produit aux
-// temps de lecture te + k D. En avant, on rend ceux de ]e0, e1] : des intervalles
-// d'image successifs se touchent sans se recouvrir, donc chaque evenement tire UNE
-// fois, meme pose pile sur une image (et `includeStart` ajoute ceux de e0 lui-meme,
-// pour la premiere image d'une lecture). A rebours (e1 < e0) : ceux de [e1, e0[,
-// du plus tard au plus tot. Un clip qui ne boucle pas : ses evenements dans [0, D].
-// =============================================================================
-
-/**
- * @file NkClipEvents.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Les événements d'un clip (un pas, un son, une étincelle), traversés entre deux temps de lecture, sans état.
- * @ingroup NKAnima
- */
 
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKContainers/String/NkString.h"

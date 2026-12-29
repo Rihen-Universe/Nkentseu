@@ -1,30 +1,29 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkSLTypes.h
+ * @brief Les types communs de NkSL (version 4.0) : cibles, étages, types de base, options, résultats, réflexion.
+ * @ingroup NKSL
+ *
+ *          NkSL est un langage de nuanceurs multiplateforme qui se compile vers :
+ *            - GLSL 4.30 et plus (OpenGL) ;
+ *            - GLSL Vulkan 4.50 et plus (layout(set=N) obligatoire, extensions Vulkan) ;
+ *            - SPIR-V 1.0 et plus (Vulkan), par glslang embarqué ;
+ *            - HLSL SM 5 (DX11, registres classiques, compatible fxc) ;
+ *            - HLSL SM 6 (DX12, space N, opérations de vague, sans liaison SM 6.6, dxc) ;
+ *            - MSL 2.0 et plus (Metal), natif ou par SPIRV-Cross embarqué ;
+ *            - C++ (rendu logiciel).
+ *
+ *          Version 4.0 : NK_SLTarget_GLSL_Vulkan ; NK_SLTarget_HLSL_DX11 (SM 5, renommé) ; NK_SLTarget_HLSL_DX12 (SM 6 et plus)
+ *          ; NK_SLTarget_HLSL reste un alias de NK_SLTarget_HLSL_DX11. Dépendances embarquées en sous-modules git, aucune
+ *          dépendance système : glslang (https://github.com/KhronosGroup/glslang) et SPIRV-Cross
+ *          (https://github.com/KhronosGroup/SPIRV-Cross).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKSL_NKSLTYPES_H__
 #define __NKENTSEU_NKSL_NKSLTYPES_H__
-/**
- * @file NkSLTypes.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Les types communs de NkSL (version 4.0) : cibles, étages, types de base, options, résultats, réflexion.
- * @ingroup NKSL
- *
- * NkSL est un langage de nuanceurs multiplateforme qui se compile vers :
- *   - GLSL 4.30 et plus (OpenGL) ;
- *   - GLSL Vulkan 4.50 et plus (layout(set=N) obligatoire, extensions Vulkan) ;
- *   - SPIR-V 1.0 et plus (Vulkan), par glslang embarqué ;
- *   - HLSL SM 5 (DX11, registres classiques, compatible fxc) ;
- *   - HLSL SM 6 (DX12, space N, opérations de vague, sans liaison SM 6.6, dxc) ;
- *   - MSL 2.0 et plus (Metal), natif ou par SPIRV-Cross embarqué ;
- *   - C++ (rendu logiciel).
- *
- * Version 4.0 : NK_SLTarget_GLSL_Vulkan ; NK_SLTarget_HLSL_DX11 (SM 5, renommé) ; NK_SLTarget_HLSL_DX12 (SM 6 et plus)
- * ; NK_SLTarget_HLSL reste un alias de NK_SLTarget_HLSL_DX11. Dépendances embarquées en sous-modules git, aucune
- * dépendance système : glslang (https://github.com/KhronosGroup/glslang) et SPIRV-Cross
- * (https://github.com/KhronosGroup/SPIRV-Cross).
- */
 #include "NKCore/NkTypes.h"
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKContainers/String/NkString.h"

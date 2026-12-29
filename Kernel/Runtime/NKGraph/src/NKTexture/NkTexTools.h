@@ -1,36 +1,31 @@
+/**
+ * @file NkTexTools.h
+ * @brief LES OUTILS D'UN MODELE DE LANGAGE SUR UNE MATIERE (16/12/2026)
+ * @details Rodolf (16/12) : « pourquoi le message ne peut pas etre libre et permettre a lagent
+ *          dutiliser les outils de generation creation edition de texture? »
+ *
+ *          Un outil a un nom, une phrase, un schema JSON et un exemple. L'appeler, c'est faire
+ *          ce que la main ferait : chaque outil finit en COMMANDES sur le document de l'atelier
+ *          (la porte unique), avec les memes refus motives et la meme annulation.
+ *
+ *          NI RESEAU, NI FENETRE, NI MODELE. NKCraft s'en sert par NkTexAgent ; Noge, Unkeny ou
+ *          un serveur MCP appellent la meme table :
+ *
+ *              NkTexTooling outils(atelier);
+ *              NkTexEffect e;
+ *              outils.All("poser_couche", "{\"nom\":\"mousse\",\"matiere\":\"mousse\"}", e);
+ *
+ *          UN OUTIL QUI CALCULE (regarder, comparer, les variantes) SE FAIT EN TROIS TEMPS, pour
+ *          qu'aucune fenetre ne gele : Call prepare et copie, Compute tourne sur n'importe
+ *          quel fil, Conclude rend le resultat sur le fil de l'application. `All` fait les trois.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKGRAPH_NKTEXTOOLS_H__
 #define __NKENTSEU_NKGRAPH_NKTEXTOOLS_H__
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexTools.h
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-//
-// =============================================================================
-//  LES OUTILS D'UN MODELE DE LANGAGE SUR UNE MATIERE (16/12/2026)
-// =============================================================================
-//  Rodolf (16/12) : « pourquoi le message ne peut pas etre libre et permettre a lagent
-//  dutiliser les outils de generation creation edition de texture? »
-//
-//  Un outil a un nom, une phrase, un schema JSON et un exemple. L'appeler, c'est faire
-//  ce que la main ferait : chaque outil finit en COMMANDES sur le document de l'atelier
-//  (la porte unique), avec les memes refus motives et la meme annulation.
-//
-//  NI RESEAU, NI FENETRE, NI MODELE. NKCraft s'en sert par NkTexAgent ; Noge, Unkeny ou
-//  un serveur MCP appellent la meme table :
-//
-//      NkTexTooling outils(atelier);
-//      NkTexEffect e;
-//      outils.All("poser_couche", "{\"nom\":\"mousse\",\"matiere\":\"mousse\"}", e);
-//
-//  UN OUTIL QUI CALCULE (regarder, comparer, les variantes) SE FAIT EN TROIS TEMPS, pour
-//  qu'aucune fenetre ne gele : Call prepare et copie, Compute tourne sur n'importe
-//  quel fil, Conclude rend le resultat sur le fil de l'application. `All` fait les trois.
-// =============================================================================
 
 #include "NKTexture/NkTexWorkshop.h"
 #include "NKTexture/NkTexLook.h"

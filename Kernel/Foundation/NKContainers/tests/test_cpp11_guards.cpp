@@ -1,39 +1,32 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// test_cpp11_guards.cpp
-// =============================================================================
-// Description :
-//   Les témoins d'instanciation du code placé derrière les gardes NK_CPP11.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file test_cpp11_guards.cpp
+ * @brief Les témoins d'instanciation du code placé derrière les gardes NK_CPP11.
+ * @details TÉMOINS D'INSTANCIATION des gardes NK_CPP11.
+ *
+ *          Les 914 lignes derrière `#if defined(NK_CPP11)` ont été écrites dès l'origine
+ *          mais JAMAIS compilées : la macro n'était définie nulle part (verrou : un
+ *          namespace `literals` ouvert non-inline dans NkTypeUtils.h, rouvert inline
+ *          sous la garde — cf. NKContainers/ROADMAP.md §5). Ouverture : 2026-08-17.
+ *
+ *          ⚠️ POURQUOI CES TÉMOINS EXISTENT : le build complet 202/203 après ouverture
+ *          prouve la NON-RÉGRESSION, pas la CORRECTION — la plus grande part des lignes
+ *          ouvertes vit dans des corps de templates, et un template non instancié n'est
+ *          vérifié que partiellement (noms non dépendants, syntaxe). Ces témoins
+ *          INSTANCIENT les chemins ouverts avec un type move-only : un corps faux casse
+ *          ici, à la compilation ou à l'exécution, pas chez un consommateur dans six mois.
+ *
+ *          Chemins couverts (la répartition mesurée : 15 blocs move, 13 forwarding,
+ *          3 noexcept, 6 divers) :
+ *            - ctor/assign move : NkPair, NkTuple, NkUnorderedSet, NkRingBuffer
+ *            - Push(T&&)/Emplace variadique : NkQueue, NkStack, NkPriorityQueue
+ *            - forwarding : NkPool::Create, NkMakePair
+ *            - littéraux : _sv / _hash32 / _u8 — le VERROU lui-même : ils n'existent que
+ *              gardes ouvertes, et leur visibilité sans qualification prouve que les
+ *              namespaces `literals` sont bien inline de bout en bout.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
-// =============================================================================
-// test_cpp11_guards.cpp — TÉMOINS D'INSTANCIATION des gardes NK_CPP11.
-// -----------------------------------------------------------------------------
-// Les 914 lignes derrière `#if defined(NK_CPP11)` ont été écrites dès l'origine
-// mais JAMAIS compilées : la macro n'était définie nulle part (verrou : un
-// namespace `literals` ouvert non-inline dans NkTypeUtils.h, rouvert inline
-// sous la garde — cf. NKContainers/ROADMAP.md §5). Ouverture : 2026-08-17.
-//
-// ⚠️ POURQUOI CES TÉMOINS EXISTENT : le build complet 202/203 après ouverture
-// prouve la NON-RÉGRESSION, pas la CORRECTION — la plus grande part des lignes
-// ouvertes vit dans des corps de templates, et un template non instancié n'est
-// vérifié que partiellement (noms non dépendants, syntaxe). Ces témoins
-// INSTANCIENT les chemins ouverts avec un type move-only : un corps faux casse
-// ici, à la compilation ou à l'exécution, pas chez un consommateur dans six mois.
-//
-// Chemins couverts (la répartition mesurée : 15 blocs move, 13 forwarding,
-// 3 noexcept, 6 divers) :
-//   - ctor/assign move : NkPair, NkTuple, NkUnorderedSet, NkRingBuffer
-//   - Push(T&&)/Emplace variadique : NkQueue, NkStack, NkPriorityQueue
-//   - forwarding : NkPool::Create, NkMakePair
-//   - littéraux : _sv / _hash32 / _u8 — le VERROU lui-même : ils n'existent que
-//     gardes ouvertes, et leur visibilité sans qualification prouve que les
-//     namespaces `literals` sont bien inline de bout en bout.
-// =============================================================================
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>
 

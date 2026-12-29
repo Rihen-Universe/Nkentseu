@@ -1,38 +1,38 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKAnima/tests/test_skeleton2d.cpp — LE SQUELETTE 2D (R30, 02/10/2026).
-//
-// PRE-ENREGISTREMENT (ecrit avant le premier build) :
-//   (s1)  un modele de depart (humanoide) tient : 16 os, tous DANS LE PLAN, la
-//         tete au-dessus des hanches, BrasG <-> BrasD par symetrie de nom ; les
-//         quatre modeles se construisent ; CONTRE-EPREUVE : un os penche hors
-//         du plan -> Validate le refuse (le mode 2D le voit)
-//   (s2)  la POSE : NkBone2D <-> matrice aller-retour ; une chaine de deux os
-//         tournee de 90 deg puis -90 deg pose son bout ou la geometrie a la main
-//         le dit ; NkLockToPlane ramene une matrice penchee dans le plan
-//   (s3)  l'IK A DEUX OS atteint sa cible (a 1e-4 pres), coude a GAUCHE ou a
-//         DROITE selon le sens ; hors de portee la chaine se tend et le dit ;
-//         sur une pose (NkApplyTwoBoneIK2D) la main arrive sur la cible ;
-//         CONTRE-EPREUVE : le meme calcul avec une longueur fausse rate la cible
-//         -> le temoin « atteint » voit ECHEC
-//   (s4)  le MELANGE DE DEUX CLIPS D'OS : 0 deg et 90 deg melanges a 0,5 -> 45 deg
-//         (NkBlendPose, la meme operation que les couches et les fondus) ; un
-//         masque par os garde l'autre os intact ; la courbe « entree » d'une cle
-//         d'os est suivie ; un controleur a deux etats fond les os
-//   (s5)  le FICHIER .nkskel : os, longueurs, emplacements font l'aller-retour ;
-//         un lecteur 3D (NkLoadSkeletonDef) y lit le squelette et la marque 2D ;
-//         un fichier tronque est refuse ; le .nkanim relu rend ses noms d'os
-//   (s6)  les EMPLACEMENTS : nom de piste <-> (emplacement, champ) ; un clip a
-//         paliers change l'attache et l'ordre ; l'ordre de dessin trie stable
-//
-// Contre-epreuves A LA MAIN (mutation temporaire, puis remise ; 02/10) :
-//   - NkSolveTwoBoneIK2D : `angle1 = base + sg * alpha` -> `base - sg * alpha`
-//     => (s3) ECHEC (le bout tombe a cote de la cible) ;
-//   - NkBone2DToMatrix : `m.m10 = -s * b.sy` -> `s * b.sy`
-//     => (s2) ECHEC (le bout de la chaine n'est plus ou la geometrie le dit).
-// =============================================================================
+/**
+ * @file test_skeleton2d.cpp
+ * @brief LE SQUELETTE 2D (R30, 02/10/2026).
+ * @details PRE-ENREGISTREMENT (ecrit avant le premier build) :
+ *            (s1)  un modele de depart (humanoide) tient : 16 os, tous DANS LE PLAN, la
+ *                  tete au-dessus des hanches, BrasG <-> BrasD par symetrie de nom ; les
+ *                  quatre modeles se construisent ; CONTRE-EPREUVE : un os penche hors
+ *                  du plan -> Validate le refuse (le mode 2D le voit)
+ *            (s2)  la POSE : NkBone2D <-> matrice aller-retour ; une chaine de deux os
+ *                  tournee de 90 deg puis -90 deg pose son bout ou la geometrie a la main
+ *                  le dit ; NkLockToPlane ramene une matrice penchee dans le plan
+ *            (s3)  l'IK A DEUX OS atteint sa cible (a 1e-4 pres), coude a GAUCHE ou a
+ *                  DROITE selon le sens ; hors de portee la chaine se tend et le dit ;
+ *                  sur une pose (NkApplyTwoBoneIK2D) la main arrive sur la cible ;
+ *                  CONTRE-EPREUVE : le meme calcul avec une longueur fausse rate la cible
+ *                  -> le temoin « atteint » voit ECHEC
+ *            (s4)  le MELANGE DE DEUX CLIPS D'OS : 0 deg et 90 deg melanges a 0,5 -> 45 deg
+ *                  (NkBlendPose, la meme operation que les couches et les fondus) ; un
+ *                  masque par os garde l'autre os intact ; la courbe « entree » d'une cle
+ *                  d'os est suivie ; un controleur a deux etats fond les os
+ *            (s5)  le FICHIER .nkskel : os, longueurs, emplacements font l'aller-retour ;
+ *                  un lecteur 3D (NkLoadSkeletonDef) y lit le squelette et la marque 2D ;
+ *                  un fichier tronque est refuse ; le .nkanim relu rend ses noms d'os
+ *            (s6)  les EMPLACEMENTS : nom de piste <-> (emplacement, champ) ; un clip a
+ *                  paliers change l'attache et l'ordre ; l'ordre de dessin trie stable
+ *
+ *          Contre-epreuves A LA MAIN (mutation temporaire, puis remise ; 02/10) :
+ *            - NkSolveTwoBoneIK2D : `angle1 = base + sg * alpha` -> `base - sg * alpha`
+ *              => (s3) ECHEC (le bout tombe a cote de la cible) ;
+ *            - NkBone2DToMatrix : `m.m10 = -s * b.sy` -> `s * b.sy`
+ *              => (s2) ECHEC (le bout de la chaine n'est plus ou la geometrie le dit).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>
 

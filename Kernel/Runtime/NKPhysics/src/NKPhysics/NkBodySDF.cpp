@@ -1,7 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// NkBodySDF.cpp — bande exacte, signe par pseudonormale pondérée, balayage rapide (en-tête).
+/**
+ * @file NkBodySDF.cpp
+ * @brief bande exacte, signe par pseudonormale pondérée, balayage rapide (en-tête).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKPhysics/NkBodySDF.h"
 #include "NKMath/NkFunctions.h"
 

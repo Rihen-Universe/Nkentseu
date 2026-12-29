@@ -1,13 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKAnima/NkAnimation.cpp — voir NkAnimation.h
-// -----------------------------------------------------------------------------
-// Corps deplace TEL QUEL depuis NKRenderer/Tools/Animation/NkAnimationSystem.cpp
-// le 2026-08-14. Seuls l'espace de noms et les inclusions ont change : plus rien
-// ici ne tire le renderer, NKRHI ni un chargeur de format.
-// =============================================================================
+/**
+ * @file NkAnimation.cpp
+ * @brief voir NkAnimation.h
+ * @details Corps deplace TEL QUEL depuis NKRenderer/Tools/Animation/NkAnimationSystem.cpp
+ *          le 2026-08-14. Seuls l'espace de noms et les inclusions ont change : plus rien
+ *          ici ne tire le renderer, NKRHI ni un chargeur de format.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKAnima/Clip/NkAnimation.h"
 #include "NKAnima/Rig/NkTwistConstraint.h" // (08/12/2026) le lecteur applique la torsion du squelette
 #include "NKAnima/Skeleton/NkSkeletonDef.h" // LA conversion locale -> monde (2026-09-04)

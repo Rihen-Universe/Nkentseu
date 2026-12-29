@@ -1,71 +1,58 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkAnimMix.h
+ * @brief Le mélange d'animations : poses, masques, mélange et additif, arbres de mélange 1D et 2D, pistes de clips
+ *               (NLA), couches d'un contrôleur et pose finale d'une instance.
+ *        Une même pose porte les os (3D) et les propriétés nommées (2D), et chaque opération les traite ensemble. Ce fichier
+ *        n'écrit dans aucun objet : le consommateur lit la pose.
+ * @details POURQUOI CE FICHIER EXISTE (2026-10-01 au soir, demande de Rihen)
+ *
+ *          « N'oublie pas qu'on peut integrer le MELANGE de plusieurs animations, que
+ *          ce soit dans NkAnimaEditor, Noge, Unkeny, NKScena ou PV3DE. »
+ *          Le depot avait des MORCEAUX : le fondu lineaire de la machine a etats,
+ *          NkBlendTree1D / 2D (os seulement, possedes par l'appelant, jamais pilotes par
+ *          la machine), NkBlendLocalTRS. Rien pour les couches, les masques, l'additif,
+ *          ni pour les pistes de PROPRIETES (les animations 2D d'Unkeny) ; le NLA de
+ *          Noge (NkNLATrack::Evaluate) attendait « une pile de poses ».
+ *          Ce fichier est cette pile, pour TOUS : une meme pose porte les os (3D) ET
+ *          les proprietes nommees (2D), et chaque operation les traite ensemble.
+ *
+ *          LE VOCABULAIRE
+ *
+ *           NkAnimPose       os LOCAUX (T, R, S), morphs, valeurs de proprietes ; chaque
+ *                            propriete porte sa COUVERTURE (0..1) : la part de la pose
+ *                            qui l'anime. Une propriete qu'un seul des deux clips anime
+ *                            se fond vers la valeur VIVANTE de l'objet (le consommateur
+ *                            applique `lerp(vivante, valeur, couverture)`).
+ *           NkAnimMask       les parties touchees : des articulations (et leurs
+ *                            descendants) ou des objets (« Bras » couvre « Bras/Main »).
+ *           NkBlendPose      a <- a vers b au poids w, masque facultatif.
+ *           NkMakeAdditive / NkApplyAdditive   la difference a une reference, rajoutee.
+ *           NkBlendSpaceDef  un ARBRE DE MELANGE 1D (vitesse) ou 2D (vitesse x
+ *                            direction) : des clips places a des points, leurs poids
+ *                            (voisins lineaires en 1D, « gradient band » d'Unity en 2D,
+ *                            exact sur chaque point), phases SYNCHRONISEES.
+ *           NkClipStripTrack (NkAnimation.h) les clips poses d'une sequence (NLA).
+ *           NkAnimController la machine de BASE, des COUCHES (une machine, un poids, un
+ *                            masque, remplace ou additif), les arbres et les masques
+ *                            NOMMES ; fichier .nkanimctl (sections 'LAYR', 'BLND',
+ *                            'MASK' en plus de celles de la machine, qu'un lecteur
+ *                            d'avant saute).
+ *           NkAdvanceController  une image d'UNE instance : chaque couche avance depuis
+ *                            son NkAnimLayerRuntime (fixe, copiable en octets : Unkeny
+ *                            le range dans un composant), puis la pose finale.
+ *
+ *          CE QU'IL NE FAIT PAS : il n'ecrit dans aucun objet. Le consommateur lit la
+ *          pose : Unkeny ecrit les proprietes (NkUnkenyAnimator.cpp), Noge les os,
+ *          NkAnimaEditor l'apercu.
+ * @ingroup NKAnima
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKANIMA_NKANIMMIX_H__
 #define __NKENTSEU_NKANIMA_NKANIMMIX_H__
-/**
- * @file NkAnimMix.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Le mélange d'animations : poses, masques, mélange et additif, arbres de mélange 1D et 2D, pistes de clips
- *        (NLA), couches d'un contrôleur et pose finale d'une instance.
- * Une même pose porte les os (3D) et les propriétés nommées (2D), et chaque opération les traite ensemble. Ce fichier
- * n'écrit dans aucun objet : le consommateur lit la pose.
- * @ingroup NKAnima
- */
-
-// -----------------------------------------------------------------------------
-// @File    NkAnimMix.h
-// @Brief   LE MELANGE D'ANIMATIONS : poses, masques, melange et additif, arbres
-//          de melange 1D / 2D, pistes de clips non lineaires (NLA), couches
-//          d'un controleur, et la pose finale d'une instance.
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// @License Proprietary - All Rights Reserved (see LICENSE)
-//
-// =============================================================================
-//  POURQUOI CE FICHIER EXISTE (2026-10-01 au soir, demande de Rihen)
-// =============================================================================
-//  « N'oublie pas qu'on peut integrer le MELANGE de plusieurs animations, que
-//  ce soit dans NkAnimaEditor, Noge, Unkeny, NKScena ou PV3DE. »
-//  Le depot avait des MORCEAUX : le fondu lineaire de la machine a etats,
-//  NkBlendTree1D / 2D (os seulement, possedes par l'appelant, jamais pilotes par
-//  la machine), NkBlendLocalTRS. Rien pour les couches, les masques, l'additif,
-//  ni pour les pistes de PROPRIETES (les animations 2D d'Unkeny) ; le NLA de
-//  Noge (NkNLATrack::Evaluate) attendait « une pile de poses ».
-//  Ce fichier est cette pile, pour TOUS : une meme pose porte les os (3D) ET
-//  les proprietes nommees (2D), et chaque operation les traite ensemble.
-//
-// =============================================================================
-//  LE VOCABULAIRE
-// =============================================================================
-//   NkAnimPose       os LOCAUX (T, R, S), morphs, valeurs de proprietes ; chaque
-//                    propriete porte sa COUVERTURE (0..1) : la part de la pose
-//                    qui l'anime. Une propriete qu'un seul des deux clips anime
-//                    se fond vers la valeur VIVANTE de l'objet (le consommateur
-//                    applique `lerp(vivante, valeur, couverture)`).
-//   NkAnimMask       les parties touchees : des articulations (et leurs
-//                    descendants) ou des objets (« Bras » couvre « Bras/Main »).
-//   NkBlendPose      a <- a vers b au poids w, masque facultatif.
-//   NkMakeAdditive / NkApplyAdditive   la difference a une reference, rajoutee.
-//   NkBlendSpaceDef  un ARBRE DE MELANGE 1D (vitesse) ou 2D (vitesse x
-//                    direction) : des clips places a des points, leurs poids
-//                    (voisins lineaires en 1D, « gradient band » d'Unity en 2D,
-//                    exact sur chaque point), phases SYNCHRONISEES.
-//   NkClipStripTrack (NkAnimation.h) les clips poses d'une sequence (NLA).
-//   NkAnimController la machine de BASE, des COUCHES (une machine, un poids, un
-//                    masque, remplace ou additif), les arbres et les masques
-//                    NOMMES ; fichier .nkanimctl (sections 'LAYR', 'BLND',
-//                    'MASK' en plus de celles de la machine, qu'un lecteur
-//                    d'avant saute).
-//   NkAdvanceController  une image d'UNE instance : chaque couche avance depuis
-//                    son NkAnimLayerRuntime (fixe, copiable en octets : Unkeny
-//                    le range dans un composant), puis la pose finale.
-//
-//  CE QU'IL NE FAIT PAS : il n'ecrit dans aucun objet. Le consommateur lit la
-//  pose : Unkeny ecrit les proprietes (NkUnkenyAnimator.cpp), Noge les os,
-//  NkAnimaEditor l'apercu.
-// -----------------------------------------------------------------------------
 
 #include "NKAnima/Clip/NkAnimation.h"
 

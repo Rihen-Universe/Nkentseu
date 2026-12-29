@@ -1,23 +1,20 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkGraphGroup.h
+ * @brief REGROUPER / DEGROUPER — l'operation qui fabrique un groupe.
+ * @details Le pourquoi (la demande de Rodolf du 2026-08-22, pourquoi dans le coeur, pourquoi
+ *          un fichier a part, et le piege des registres de types recopies) est dans le
+ *          manuel : Docs/reference/fr/NKGraph/NkGraphDocument.md, « Regrouper et
+ *          degrouper » (deplace le 24/12/2026).
+ *
+ *          ZERO-STL : NkVector/NkString.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKGRAPH_NKGRAPHGROUP_H__
 #define __NKENTSEU_NKGRAPH_NKGRAPHGROUP_H__
-// -----------------------------------------------------------------------------
-// @File    NkGraphGroup.h
-// @Brief   REGROUPER / DEGROUPER — l'operation qui fabrique un groupe.
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// @License Proprietary - All Rights Reserved (see LICENSE)
-//
-// Le pourquoi (la demande de Rodolf du 2026-08-22, pourquoi dans le coeur, pourquoi
-// un fichier a part, et le piege des registres de types recopies) est dans le
-// manuel : Docs/reference/fr/NKGraph/NkGraphDocument.md, « Regrouper et
-// degrouper » (deplace le 24/12/2026).
-//
-// ZERO-STL : NkVector/NkString.
-// -----------------------------------------------------------------------------
 
 #include "NKGraph/NkGraphDocument.h"
 

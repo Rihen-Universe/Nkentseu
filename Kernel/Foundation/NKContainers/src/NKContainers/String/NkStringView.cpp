@@ -1,16 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkStringView.cpp
-// =============================================================================
-// Description :
-//   Implémentation de la classe NkStringView (vue de chaîne non-possessive).
-//
-// Date     : 2026-02-07
-// Version  : 1.0.0
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkStringView.cpp
+ * @brief Implémentation de la classe NkStringView (vue de chaîne non-possessive).
+ * @details Version  : 1.0.0
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 // -------------------------------------------------------------------------
 // Inclusion de l'en-tête correspondant

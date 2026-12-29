@@ -1,36 +1,28 @@
+/**
+ * @file NkRigDocument.h
+ * @brief Le document du rig : un maillage, son armature, ses poids, ses formes, les repères du rig automatique et ses
+ *        contrôles, avec une seule pile d'annulation pour tout.
+ * @details Rig/ — le rig 3D : armature editable (tete/queue/roulis), rig automatique, document du rig.
+ *
+ *            Chaque operation (editer un os, peindre un trait, placer un repere, creer
+ *            une forme, faire le rig automatique...) prend une PHOTO des parties qu'elle
+ *            touche AVANT d'agir. Annuler rend la photo ; refaire rend l'etat d'apres.
+ *            C'est ce que l'interface (Ctrl+Z) et l'IA (« chaque action passe par
+ *            l'annulation ») appellent : aucun des deux n'ecrit de code d'annulation.
+ *
+ *            Un trait de pinceau est UNE entree (BeginStroke ... EndStroke), un curseur
+ *            qu'on glisse aussi (les valeurs successives d'une meme forme fusionnent).
+ *
+ *          Aucune interface ici : le document se teste sans fenetre (NKAnima_Tests).
+ * @ingroup NKAnima
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKANIMA_NKRIGDOCUMENT_H__
 #define __NKENTSEU_NKANIMA_NKRIGDOCUMENT_H__
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// Rig/ — le rig 3D : armature editable (tete/queue/roulis), rig automatique, document du rig.
-// -----------------------------------------------------------------------------
-// FICHIER: NKAnima/Rig/NkRigDocument.h
-// DESCRIPTION: LE DOCUMENT DU RIG : un maillage, son armature, ses poids, ses
-//   formes, les reperes du rig automatique et ses controles -- et UNE pile
-//   d'annulation pour tout ce qu'on y fait.
-//
-//   Chaque operation (editer un os, peindre un trait, placer un repere, creer
-//   une forme, faire le rig automatique...) prend une PHOTO des parties qu'elle
-//   touche AVANT d'agir. Annuler rend la photo ; refaire rend l'etat d'apres.
-//   C'est ce que l'interface (Ctrl+Z) et l'IA (« chaque action passe par
-//   l'annulation ») appellent : aucun des deux n'ecrit de code d'annulation.
-//
-//   Un trait de pinceau est UNE entree (BeginStroke ... EndStroke), un curseur
-//   qu'on glisse aussi (les valeurs successives d'une meme forme fusionnent).
-//
-// Aucune interface ici : le document se teste sans fenetre (NKAnima_Tests).
-// -----------------------------------------------------------------------------
-
-/**
- * @file NkRigDocument.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Le document du rig : un maillage, son armature, ses poids, ses formes, les repères du rig automatique et ses
- *        contrôles, avec une seule pile d'annulation pour tout.
- * @ingroup NKAnima
- */
 
 #include "NKAnima/Morph/NkShapeKeys.h"
 #include "NKAnima/Rig/NkArmature.h"

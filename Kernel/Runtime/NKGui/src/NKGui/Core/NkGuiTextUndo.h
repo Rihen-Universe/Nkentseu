@@ -1,18 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkGuiTextUndo.h
+ * @brief Annuler et refaire dans un champ de saisie (Ctrl+Z, Ctrl+Maj+Z, Ctrl+Y).
+ * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-navigation.md
+ * @ingroup NKGui
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKGUI_NKGUITEXTUNDO_H__
 #define __NKENTSEU_NKGUI_NKGUITEXTUNDO_H__
-
-/**
- * @file NkGuiTextUndo.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Annuler et refaire dans un champ de saisie (Ctrl+Z, Ctrl+Maj+Z, Ctrl+Y).
- * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-navigation.md
- * @ingroup NKGui
- */
 
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKContainers/String/NkString.h"

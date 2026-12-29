@@ -1,15 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-#pragma once
+/**
+ * @file NkNodeGraph.inl
+ * @brief Implantation du coeur de graphe. Incluse par NkNodeGraph.h — le module
+ *        reste EN-TETE PUR tant qu'aucun consommateur ne le lie.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
-// -----------------------------------------------------------------------------
-// @File    NkNodeGraph.inl
-// @Brief   Implantation du coeur de graphe. Incluse par NkNodeGraph.h — le module
-//          reste EN-TETE PUR tant qu'aucun consommateur ne le lie.
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
+#pragma once
 
 namespace nkentseu {
 	namespace graph {

@@ -1,21 +1,20 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkSLCompiler.h
+ * @brief Le compilateur NkSL (version 4.0) : prétraitement, analyse, génération par cible, cache, bibliothèque.
+ * @ingroup NKSL
+ *
+ *          Corrections de la version 4.0 : cache en table de hachage (recherche en O(1)) ; glslang initialisé une seule
+ *          fois, sûr entre fils ; Preprocess avec garde d'inclusion ; NkSLShaderLibrary protégée par un mutex sur toutes
+ *          ses méthodes publiques. La conversion vers NkShaderDesc (type NKRHI) vit dans NkSLIntegration, côté NKRHI :
+ *          NKSL ne dépend pas de NKRHI.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKSL_NKSLCOMPILER_H__
 #define __NKENTSEU_NKSL_NKSLCOMPILER_H__
-/**
- * @file NkSLCompiler.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Le compilateur NkSL (version 4.0) : prétraitement, analyse, génération par cible, cache, bibliothèque.
- * @ingroup NKSL
- *
- * Corrections de la version 4.0 : cache en table de hachage (recherche en O(1)) ; glslang initialisé une seule
- * fois, sûr entre fils ; Preprocess avec garde d'inclusion ; NkSLShaderLibrary protégée par un mutex sur toutes
- * ses méthodes publiques. La conversion vers NkShaderDesc (type NKRHI) vit dans NkSLIntegration, côté NKRHI :
- * NKSL ne dépend pas de NKRHI.
- */
 #include "NKSL/Core/NkSLTypes.h"
 #include "NKSL/Frontend/NkSLSemantic.h"
 #include "NKSL/CodeGen/NkSLCodeGen.h"

@@ -1,10 +1,10 @@
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// NkSLFeatures.cpp
-// Implémentation des générateurs pour les features avancées NkSL.
-// =============================================================================
+/**
+ * @file NkSLFeatures.cpp
+ * @brief Implémentation des générateurs pour les features avancées NkSL.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKSL/Core/NkSLFeatures.h"
 #include "NKCore/Text/NkSnprintf.h"
 #include "NKSL/Compiler/NkSLCompiler.h"

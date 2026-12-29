@@ -1,8 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// Banc de mesure : que fait Deserialize d'une directive INCONNUE ?
-// Trois cas possibles : ignoree / refusee / silencieusement corrompue.
+/**
+ * @file measure_unknown_directive.cpp
+ * @brief Banc de mesure : que fait Deserialize d'une directive INCONNUE ?
+ *        Trois cas possibles : ignoree / refusee / silencieusement corrompue.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKGraph/NkGraphDocument.h"
 #include <stdio.h>
 #include <string.h>

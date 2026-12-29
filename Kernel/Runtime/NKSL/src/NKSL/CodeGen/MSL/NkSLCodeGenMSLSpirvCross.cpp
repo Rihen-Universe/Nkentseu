@@ -1,31 +1,31 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkSLCodeGenMSL_SpirvCross.cpp  — v3.0
-//
-// Backend MSL via SPIRV-Cross embarqué.
-// Ce fichier implémente NkSLCodeGenMSLSpirvCross qui prend du SPIR-V binaire
-// et produit du MSL via la bibliothèque SPIRV-Cross (embarquée en sous-module).
-//
-// Avantages vs le générateur MSL natif :
-//   - Gère tous les cas edge (geometry shaders, tessellation, ray tracing)
-//   - Testé extensivement par la communauté Khronos
-//   - Gestion correcte de l'espace d'adressage Metal
-//   - Meilleure gestion des samplers shadow et tableaux de textures
-//
-// Activation : NKSL_HAS_SPIRV_CROSS, pose par NKSL.jenga sous macOS quand
-// NKGLSlang et NKSPIRVCross sont construits (2026-09-30). Avant, aucun jenga ne
-// le definissait : tout NkSL -> MSL tombait sur le generateur natif, dont les
-// samplers, les push constants et les shaders plein ecran sans attribut ne
-// correspondaient pas a ce que NkMetalDevice lie.
-//
-// CHAINE : AST -> GLSL VULKAN (le meme que pour Vulkan : set/binding, push
-// constants) -> SPIR-V (glslang) -> MSL par NkShaderConverter::SpirvToMsl, qui
-// porte LA convention de liaison (NkMslConventions.h). Un seul convertisseur
-// SPIR-V -> MSL dans le moteur : celui-ci et le chemin .vk.glsl ne peuvent plus
-// diverger.
-// =============================================================================
+/**
+ * @file NkSLCodeGenMSLSpirvCross.cpp
+ * @brief NkSLCodeGenMSL_SpirvCross.cpp  — v3.0
+ * @details Backend MSL via SPIRV-Cross embarqué.
+ *          Ce fichier implémente NkSLCodeGenMSLSpirvCross qui prend du SPIR-V binaire
+ *          et produit du MSL via la bibliothèque SPIRV-Cross (embarquée en sous-module).
+ *
+ *          Avantages vs le générateur MSL natif :
+ *            - Gère tous les cas edge (geometry shaders, tessellation, ray tracing)
+ *            - Testé extensivement par la communauté Khronos
+ *            - Gestion correcte de l'espace d'adressage Metal
+ *            - Meilleure gestion des samplers shadow et tableaux de textures
+ *
+ *          Activation : NKSL_HAS_SPIRV_CROSS, pose par NKSL.jenga sous macOS quand
+ *          NKGLSlang et NKSPIRVCross sont construits (2026-09-30). Avant, aucun jenga ne
+ *          le definissait : tout NkSL -> MSL tombait sur le generateur natif, dont les
+ *          samplers, les push constants et les shaders plein ecran sans attribut ne
+ *          correspondaient pas a ce que NkMetalDevice lie.
+ *
+ *          CHAINE : AST -> GLSL VULKAN (le meme que pour Vulkan : set/binding, push
+ *          constants) -> SPIR-V (glslang) -> MSL par NkShaderConverter::SpirvToMsl, qui
+ *          porte LA convention de liaison (NkMslConventions.h). Un seul convertisseur
+ *          SPIR-V -> MSL dans le moteur : celui-ci et le chemin .vk.glsl ne peuvent plus
+ *          diverger.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKSL/CodeGen/NkSLCodeGen.h"
 #include "NKSL/Compiler/NkSLCompiler.h"
 #include "NKSL/ShaderConvert/NkShaderConvert.h"

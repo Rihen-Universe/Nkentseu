@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKRenderer/Tools/Animation/NkMotionPath.cpp — animation par courbe (voir .h).
-// =============================================================================
+/**
+ * @file NkMotionPath.cpp
+ * @brief animation par courbe (voir .h).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKAnima/Motion/NkMotionPath.h"
 
 namespace nkentseu {

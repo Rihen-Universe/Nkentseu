@@ -1,8 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// Banc n°3 : une directive CONNUE mais MAL FORMEE — le troisieme cas
-// (corruption silencieuse) existe-t-il ?
+/**
+ * @file mesure_malformee.cpp
+ * @brief Banc n°3 : une directive CONNUE mais MAL FORMEE — le troisieme cas
+ *        (corruption silencieuse) existe-t-il ?
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKGraph/NkGraphDocument.h"
 #include <stdio.h>
 #include <string.h>

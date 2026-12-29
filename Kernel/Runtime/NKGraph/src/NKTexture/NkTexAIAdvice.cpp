@@ -1,16 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// @File    NKTexture/NkTexAIAdvice.cpp
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-// LES PROPOSITIONS : des mots de la demande vers des commandes toutes faites. Un petit modele
-// (3 milliards de parametres) COPIE bien une commande et en INVENTE mal une : « mate » lui donne
-// « rugosite=-0.6 », « bleu nuit » un bleu de ciel. On lui montre donc ce que nos verbes savent
-// faire de chaque mot ; il choisit, complete et ordonne. Un grand modele peut les ignorer.
-//
-// Le lexique est general (des adjectifs et des matieres courantes), jamais une phrase entiere.
+/**
+ * @file NkTexAIAdvice.cpp
+ * @brief LES PROPOSITIONS : des mots de la demande vers des commandes toutes faites. Un petit modele
+ *        (3 milliards de parametres) COPIE bien une commande et en INVENTE mal une : « mate » lui donne
+ *        « rugosite=-0.6 », « bleu nuit » un bleu de ciel. On lui montre donc ce que nos verbes savent
+ *        faire de chaque mot ; il choisit, complete et ordonne. Un grand modele peut les ignorer.
+ * @details Le lexique est general (des adjectifs et des matieres courantes), jamais une phrase entiere.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKMath/NkFunctions.h"
 #include "NKTexture/NkTexAI.h"

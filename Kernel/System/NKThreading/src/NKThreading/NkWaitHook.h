@@ -1,23 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkWaitHook.h
-// =============================================================================
-// Description :
-//   Crochet appelé par NkThreadPool::Join pendant que le fil appelant attend.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
-//
-// (25/12/2026) UN GESTE PENDANT L'ATTENTE DU POOL. NkThreadPool::Join bloque le fil appelant jusqu'à la fin des
-// tâches. Pendant le chargement d'une application Android, ce fil est celui qui sert les événements du système
-// (touchers, cycle de vie) : bloqué plus de 5 s pendant un calcul (ciel, éclairage indirect), il fait déclarer
-// l'application « ne répond pas ». Le crochet, s'il est posé, est appelé environ toutes les 25 ms PENDANT l'attente,
-// verrou du pool rendu : la fenêtre (NKWindow, NkSystemPump.h) y pompe ses événements. Sans crochet (le défaut),
-// Join attend comme avant. Le crochet doit être court et ne jamais rappeler Join.
+/**
+ * @file NkWaitHook.h
+ * @brief Crochet appelé par NkThreadPool::Join pendant que le fil appelant attend.
+ * @details (25/12/2026) UN GESTE PENDANT L'ATTENTE DU POOL. NkThreadPool::Join bloque le fil appelant jusqu'à la fin des
+ *          tâches. Pendant le chargement d'une application Android, ce fil est celui qui sert les événements du système
+ *          (touchers, cycle de vie) : bloqué plus de 5 s pendant un calcul (ciel, éclairage indirect), il fait déclarer
+ *          l'application « ne répond pas ». Le crochet, s'il est posé, est appelé environ toutes les 25 ms PENDANT l'attente,
+ *          verrou du pool rendu : la fenêtre (NKWindow, NkSystemPump.h) y pompe ses événements. Sans crochet (le défaut),
+ *          Join attend comme avant. Le crochet doit être court et ne jamais rappeler Join.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 #ifndef __NKENTSEU_THREADING_NKCROCHETATTENTE_H__
 #define __NKENTSEU_THREADING_NKCROCHETATTENTE_H__

@@ -1,13 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexReliefNodes.cpp
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-// LES NOEUDS « RELIEF » (16/12/2026) : ce qui se lit dans une hauteur (creux, cretes, ombre, pente, usure) et ce qui en
-// fabrique une (biseau, terrasses, zones remplies). Regles du fichier : voir NkTexInternal.h.
-// Une « hauteur de relief » se dit en fraction de tuile : l'ombre ne depend ni des points ni de la taille reelle.
+/**
+ * @file NkTexReliefNodes.cpp
+ * @brief LES NOEUDS « RELIEF » (16/12/2026) : ce qui se lit dans une hauteur (creux, cretes, ombre, pente, usure) et ce qui en
+ *        fabrique une (biseau, terrasses, zones remplies). Regles du fichier : voir NkTexInternal.h.
+ *        Une « hauteur de relief » se dit en fraction de tuile : l'ombre ne depend ni des points ni de la taille reelle.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKTexture/NkTexInternal.h"
 

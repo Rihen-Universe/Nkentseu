@@ -1,28 +1,18 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// test_stable_sort.cpp
-// =============================================================================
-// Description :
-//   Les essais de NkStableSort : tri et ordre des éléments équivalents.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
-// =============================================================================
-// test_stable_sort.cpp
-//
-// NkStableSort : trie, et conserve l'ordre d'origine des elements equivalents.
-//
-// PRE-ENREGISTREMENT :
-//   (c1) 2000 elements, 7 cles seulement (beaucoup d'egalites) : la sortie est
-//        croissante en cle ET, a cle egale, croissante en numero d'origine
-//   (c2) un tableau deja trie reste identique ; un tableau decroissant s'inverse
-//   (c3) tailles 0, 1, 2, 17 (juste au-dessus du seuil d'insertion) valides
-// Contre-epreuve : a la fusion, remplacer `avant(*d, *g)` par `!avant(*g, *d)`
-// (la droite passe devant en cas d'egalite) -> (c1) devient rouge.
-// =============================================================================
+/**
+ * @file test_stable_sort.cpp
+ * @brief Les essais de NkStableSort : tri et ordre des éléments équivalents.
+ * @details NkStableSort : trie, et conserve l'ordre d'origine des elements equivalents.
+ *
+ *          PRE-ENREGISTREMENT :
+ *            (c1) 2000 elements, 7 cles seulement (beaucoup d'egalites) : la sortie est
+ *                 croissante en cle ET, a cle egale, croissante en numero d'origine
+ *            (c2) un tableau deja trie reste identique ; un tableau decroissant s'inverse
+ *            (c3) tailles 0, 1, 2, 17 (juste au-dessus du seuil d'insertion) valides
+ *          Contre-epreuve : a la fusion, remplacer `avant(*d, *g)` par `!avant(*g, *d)`
+ *          (la droite passe devant en cas d'egalite) -> (c1) devient rouge.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>

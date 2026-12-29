@@ -1,28 +1,26 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkSafeArea.h
+ * @brief Zone sûre d'affichage cross-platform.
+ * @details Sur mobile, certains bords de l'écran sont masqués ou inutilisables
+ *          (encoche, barre de statut, barre de navigation, home indicator, coins
+ *          arrondis, Dynamic Island, etc.).  NkSafeAreaInsets donne les marges
+ *          à respecter pour ne pas y dessiner de contenu interactif.
+ *
+ *          Sources par plateforme :
+ *            iOS/iPadOS : UIView.safeAreaInsets (UIEdgeInsets)
+ *            Android    : WindowInsets.getSystemWindowInsets() (API 20+)
+ *                         ou WindowInsetsCompat
+ *            macOS      : Toujours {0,0,0,0}
+ *            Win32/Linux: Toujours {0,0,0,0}
+ *            WASM       : Toujours {0,0,0,0}
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKEVENT_NKSAFEAREA_H__
 #define __NKENTSEU_NKEVENT_NKSAFEAREA_H__
-
-// =============================================================================
-// NkSafeArea.h
-// Zone sûre d'affichage cross-platform.
-//
-// Sur mobile, certains bords de l'écran sont masqués ou inutilisables
-// (encoche, barre de statut, barre de navigation, home indicator, coins
-// arrondis, Dynamic Island, etc.).  NkSafeAreaInsets donne les marges
-// à respecter pour ne pas y dessiner de contenu interactif.
-//
-// Sources par plateforme :
-//   iOS/iPadOS : UIView.safeAreaInsets (UIEdgeInsets)
-//   Android    : WindowInsets.getSystemWindowInsets() (API 20+)
-//                ou WindowInsetsCompat
-//   macOS      : Toujours {0,0,0,0}
-//   Win32/Linux: Toujours {0,0,0,0}
-//   WASM       : Toujours {0,0,0,0}
-// =============================================================================
 
 #include "NKCore/NkTypes.h"
 #include "NKContainers/String/NkStringAlgorithms.h"

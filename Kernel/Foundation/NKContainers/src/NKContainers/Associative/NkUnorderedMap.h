@@ -1,16 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkUnorderedMap.h
-// =============================================================================
-// Description :
-//   Table de hachage non-ordonnée - Paires clé-valeur via chaînage.
-//
-// Date     : 2026-02-09
-// Version  : 1.0.0
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkUnorderedMap.h
+ * @brief Table de hachage non-ordonnée - Paires clé-valeur via chaînage.
+ * @details Version  : 1.0.0
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -1586,11 +1580,6 @@ namespace nkentseu {
  *    - Merge(other, mergeFunc) : fusion avec résolution de conflits personnalisable
  *    - Reserve(elementCount) : alias sémantique pour Rehash() basé sur le nombre d'éléments cible
  */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-//
 // Généré par Rihen le 2026-02-05 22:26:13
 // Dernière modification : 2026-04-26 (restructuration et documentation)
 // ============================================================

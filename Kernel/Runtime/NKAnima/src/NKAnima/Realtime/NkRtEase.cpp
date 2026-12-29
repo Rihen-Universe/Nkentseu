@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// Realtime/NkRtEase.cpp — les lois de temps d'un mouvement fabrique (voir NkRtEase.h).
-// =============================================================================
+/**
+ * @file NkRtEase.cpp
+ * @brief les lois de temps d'un mouvement fabrique (voir NkRtEase.h).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKAnima/Realtime/NkRtEase.h"
 #include "NKAnima/Realtime/NkRtRig.h" // les mutations des bancs
 

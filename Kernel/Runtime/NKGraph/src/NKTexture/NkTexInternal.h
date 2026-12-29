@@ -1,23 +1,21 @@
+/**
+ * @file NkTexInternal.h
+ * @brief CE QUE LES CALCULS DES NOEUDS PARTAGENT (16/12/2026) : le hasard, les bruits, les lignes reparties entre les coeurs,
+ *        et ce qu'un noeud voit de ses entrees et de ses reglages. Deplace de NkTexGraph.cpp, sans y changer un calcul.
+ * @details AJOUTER UN NOEUD : une ligne de catalogue ET son calcul, dans le fichier de sa famille (NkTex*Nodes.cpp). Le champ
+ *          `calc` de sa nature suffit : l'ecran, les commandes, l'assistant et le banc lisent le meme catalogue.
+ *            - tout se replie sur le carre unite : une coordonnee passe par Frac, une case par Mod ;
+ *            - les longueurs sont des fractions de tuile, jamais des pixels ;
+ *            - une boucle sur les pixels passe par ForEachPixel (elle respecte une image branchee sur un reglage) ; une passe
+ *              interieure, qui a besoin de toute son image, s'ouvre sous `const WithoutMask tout;`.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKGRAPH_NKTEXINTERNAL_H__
 #define __NKENTSEU_NKGRAPH_NKTEXINTERNAL_H__
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexInternal.h
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-// CE QUE LES CALCULS DES NOEUDS PARTAGENT (16/12/2026) : le hasard, les bruits, les lignes reparties entre les coeurs,
-// et ce qu'un noeud voit de ses entrees et de ses reglages. Deplace de NkTexGraph.cpp, sans y changer un calcul.
-//
-// AJOUTER UN NOEUD : une ligne de catalogue ET son calcul, dans le fichier de sa famille (NkTex*Nodes.cpp). Le champ
-// `calc` de sa nature suffit : l'ecran, les commandes, l'assistant et le banc lisent le meme catalogue.
-//   - tout se replie sur le carre unite : une coordonnee passe par Frac, une case par Mod ;
-//   - les longueurs sont des fractions de tuile, jamais des pixels ;
-//   - une boucle sur les pixels passe par ForEachPixel (elle respecte une image branchee sur un reglage) ; une passe
-//     interieure, qui a besoin de toute son image, s'ouvre sous `const WithoutMask tout;`.
 
 #include "NKMath/NkFunctions.h"
 #include "NKTexture/NkTexGraph.h"

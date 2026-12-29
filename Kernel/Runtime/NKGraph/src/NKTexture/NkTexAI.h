@@ -1,36 +1,31 @@
+/**
+ * @file NkTexAI.h
+ * @brief UNE IA PILOTE LA TEXTURE (15/12/2026)
+ * @details Rodolf (15/12) : « nos models d'ia devrons pouvoir la piloter, ajouter, retirer,
+ *          modifier, corriger, bref la totale », puis « generer ».
+ *
+ *          DU TEXTE, RIEN D'AUTRE. Cette couche ecrit les messages a envoyer et lit la reponse ;
+ *          elle ne connait ni reseau, ni modele. L'hote transporte (NKConverse) : la meme
+ *          session sert Ollama, Ilyana, ou un fichier de reponses dans un banc.
+ *
+ *              NkTexAISession s;
+ *              s.Begin(doc, "ajoute de la mousse dans les creux");
+ *              do  reponse = transport(s.Messages());
+ *              while (s.Receive(reponse) == NkTexAIState::NK_TexAIState_Still);
+ *              s.Apply(doc, compteRendu);          // UN cran d'annulation
+ *
+ *          LE DOCUMENT DE L'UTILISATEUR NE BOUGE QU'A « Apply ». La session travaille sur une
+ *          copie : une commande y est acceptee ou refusee, avec la meme porte (NkTexDocument::Execute) que
+ *          l'interface. Les refus, ET ce qui ne se voit pas (un noeud relie a rien, une image
+ *          restee la meme), reviennent au modele, qui corrige. Deux reponses au plus.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKGRAPH_NKTEXAI_H__
 #define __NKENTSEU_NKGRAPH_NKTEXAI_H__
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexAI.h
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-//
-// =============================================================================
-//  UNE IA PILOTE LA TEXTURE (15/12/2026)
-// =============================================================================
-//  Rodolf (15/12) : « nos models d'ia devrons pouvoir la piloter, ajouter, retirer,
-//  modifier, corriger, bref la totale », puis « generer ».
-//
-//  DU TEXTE, RIEN D'AUTRE. Cette couche ecrit les messages a envoyer et lit la reponse ;
-//  elle ne connait ni reseau, ni modele. L'hote transporte (NKConverse) : la meme
-//  session sert Ollama, Ilyana, ou un fichier de reponses dans un banc.
-//
-//      NkTexAISession s;
-//      s.Begin(doc, "ajoute de la mousse dans les creux");
-//      do  reponse = transport(s.Messages());
-//      while (s.Receive(reponse) == NkTexAIState::NK_TexAIState_Still);
-//      s.Apply(doc, compteRendu);          // UN cran d'annulation
-//
-//  LE DOCUMENT DE L'UTILISATEUR NE BOUGE QU'A « Apply ». La session travaille sur une
-//  copie : une commande y est acceptee ou refusee, avec la meme porte (NkTexDocument::Execute) que
-//  l'interface. Les refus, ET ce qui ne se voit pas (un noeud relie a rien, une image
-//  restee la meme), reviennent au modele, qui corrige. Deux reponses au plus.
-// =============================================================================
 
 #include "NKTexture/NkTexDocument.h"
 

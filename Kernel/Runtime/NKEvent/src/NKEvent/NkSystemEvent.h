@@ -1,36 +1,30 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKEvent/NkSystemEvent.h
-// Hiérarchie des événements système de bas niveau.
-//
-// Catégorie : NK_EventCategory_System
-//
-// Architecture :
-//   - NkPowerState         : état du système d'alimentation (batterie, veille...)
-//   - NkDisplayChange      : type de changement de configuration d'affichage
-//   - NkMemoryPressure     : niveau de pression mémoire RAM pour gestion proactive
-//   - NkDisplayInfo        : structure descriptive d'un moniteur physique
-//   - NkSystemEvent        : classe de base abstraite pour tous les événements système
-//   - Classes dérivées     : implémentations concrètes par type d'événement
-//
-// Design :
-//   - Héritage polymorphe depuis NkEvent pour intégration au dispatcher central
-//   - Macros NK_EVENT_* pour éviter la duplication de code boilerplate
-//   - Méthodes Clone() pour copie profonde (replay, tests, serialization)
-//   - ToString() surchargé pour débogage et logging significatif
-//   - Accesseurs inline pour performance critique (lecture fréquente)
-//
-// Usage typique :
-//   if (auto* powerEvt = event.As<NkSystemPowerEvent>()) {
-//       if (powerEvt->IsSuspending()) { SaveGameState(); }
-//   }
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
-// =============================================================================
+/**
+ * @file NkSystemEvent.h
+ * @brief Hiérarchie des événements système de bas niveau.
+ * @details Catégorie : NK_EventCategory_System
+ *
+ *          Architecture :
+ *            - NkPowerState         : état du système d'alimentation (batterie, veille...)
+ *            - NkDisplayChange      : type de changement de configuration d'affichage
+ *            - NkMemoryPressure     : niveau de pression mémoire RAM pour gestion proactive
+ *            - NkDisplayInfo        : structure descriptive d'un moniteur physique
+ *            - NkSystemEvent        : classe de base abstraite pour tous les événements système
+ *            - Classes dérivées     : implémentations concrètes par type d'événement
+ *
+ *          Design :
+ *            - Héritage polymorphe depuis NkEvent pour intégration au dispatcher central
+ *            - Macros NK_EVENT_* pour éviter la duplication de code boilerplate
+ *            - Méthodes Clone() pour copie profonde (replay, tests, serialization)
+ *            - ToString() surchargé pour débogage et logging significatif
+ *            - Accesseurs inline pour performance critique (lecture fréquente)
+ *
+ *          Usage typique :
+ *            if (auto* powerEvt = event.As<NkSystemPowerEvent>()) {
+ *                if (powerEvt->IsSuspending()) { SaveGameState(); }
+ *            }
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -1096,8 +1090,3 @@ namespace nkentseu {
 	   - Ne jamais réordonner les valeurs existantes (compatibilité binaire)
 	   - Mettre à jour les fonctions ToString() pour couvrir les nouveaux cas
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

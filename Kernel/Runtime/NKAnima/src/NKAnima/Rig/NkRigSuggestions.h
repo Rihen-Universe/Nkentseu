@@ -1,45 +1,35 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 /**
  * @file NkRigSuggestions.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Les conseils du rig : placement des repères, noms des os, poids de peau et étape suivante, chacun avec son
  *        action annulable.
+ * @details LES CONSEILS DU RIG : ce qu'un assistant (l'IA de l'editeur, ou un humain
+ *            qui relit) proposerait de corriger dans un document de rig -- PLACEMENT des
+ *            reperes, NOMMAGE des os, POIDS, et l'ETAPE suivante du rig automatique.
+ *            Chaque conseil porte son ACTION ; l'appliquer est UNE operation annulable du
+ *            document (NkRigApplySuggestion).
+ *
+ *          Caracteristiques :
+ *            - Placement : paires .L / .R qui ne sont plus symetriques (le repere
+ *              deplace a la main fait reference), reperes INTERIEURS sortis du volume
+ *              (le centre des sommets voisins, s'il est dedans).
+ *            - Nommage : un squelette IMPORTE (CesiumMan : « Skeleton_arm_joint_L__2_ »)
+ *              reconnu par sa STRUCTURE (colonne, bras, jambes) et renomme selon le
+ *              gabarit humanoide (hips, spine, chest, neck, head, shoulder.L,
+ *              upperarm.L...) -- ce qui donne ensuite ses CONTROLES IK a un rig importe ;
+ *              un os hors du milieu sans cote dans son nom ; un os de cote sans miroir.
+ *            - Poids : sommes fausses, trop d'influences, sommets sans poids.
+ *            - Etapes : detecter les reperes, construire le rig, creer les controles.
+ *            - DETERMINISTE et sans modele : c'est la base que l'IA lit (son outil
+ *              « rig_suggestions ») et que l'interface montre telle quelle.
+ *
+ *          Algorithmes implementes :
+ *            - Reconnaissance de la structure d'un squelette : la colonne est le chemin
+ *              de la racine a la feuille centrale la plus haute ; les bras partent de la
+ *              colonne vers les cotes, les jambes partent vers le bas.
  * @ingroup NKAnima
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-
-//
-// NkRigSuggestions.h
-// =============================================================================
-// Description :
-//   LES CONSEILS DU RIG : ce qu'un assistant (l'IA de l'editeur, ou un humain
-//   qui relit) proposerait de corriger dans un document de rig -- PLACEMENT des
-//   reperes, NOMMAGE des os, POIDS, et l'ETAPE suivante du rig automatique.
-//   Chaque conseil porte son ACTION ; l'appliquer est UNE operation annulable du
-//   document (NkRigApplySuggestion).
-//
-// Caracteristiques :
-//   - Placement : paires .L / .R qui ne sont plus symetriques (le repere
-//     deplace a la main fait reference), reperes INTERIEURS sortis du volume
-//     (le centre des sommets voisins, s'il est dedans).
-//   - Nommage : un squelette IMPORTE (CesiumMan : « Skeleton_arm_joint_L__2_ »)
-//     reconnu par sa STRUCTURE (colonne, bras, jambes) et renomme selon le
-//     gabarit humanoide (hips, spine, chest, neck, head, shoulder.L,
-//     upperarm.L...) -- ce qui donne ensuite ses CONTROLES IK a un rig importe ;
-//     un os hors du milieu sans cote dans son nom ; un os de cote sans miroir.
-//   - Poids : sommes fausses, trop d'influences, sommets sans poids.
-//   - Etapes : detecter les reperes, construire le rig, creer les controles.
-//   - DETERMINISTE et sans modele : c'est la base que l'IA lit (son outil
-//     « rig_suggestions ») et que l'interface montre telle quelle.
-//
-// Algorithmes implementes :
-//   - Reconnaissance de la structure d'un squelette : la colonne est le chemin
-//     de la racine a la feuille centrale la plus haute ; les bras partent de la
-//     colonne vers les cotes, les jambes partent vers le bas.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
 
 #pragma once
 

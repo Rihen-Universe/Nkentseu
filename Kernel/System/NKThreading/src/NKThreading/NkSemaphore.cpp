@@ -1,22 +1,17 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkSemaphore.cpp
-// =============================================================================
-// Description :
-//   Implémentation des méthodes de NkSemaphore.
-//   Ce fichier contient les définitions séparées pour :
-//   - Réduire les dépendances de compilation (inclusions isolées)
-//   - Minimiser la taille des objets compilés utilisant uniquement le header
-//   - Permettre une compilation incrémentale optimisée
-//
-// Note architecturale :
-//   Toutes les méthodes sont implémentées avec NkScopedLockMutex pour garantir
-//   la sécurité exceptionnelle et la clarté du code RAII.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkSemaphore.cpp
+ * @brief Implémentation des méthodes de NkSemaphore.
+ * @details Ce fichier contient les définitions séparées pour :
+ *            - Réduire les dépendances de compilation (inclusions isolées)
+ *            - Minimiser la taille des objets compilés utilisant uniquement le header
+ *            - Permettre une compilation incrémentale optimisée
+ *
+ *          Note architecturale :
+ *            Toutes les méthodes sont implémentées avec NkScopedLockMutex pour garantir
+ *            la sécurité exceptionnelle et la clarté du code RAII.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 // =====================================================================
 // Inclusion de l'en-tête de déclaration

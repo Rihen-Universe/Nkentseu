@@ -1,17 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkStringAlgorithms.cpp
-// =============================================================================
-// Description :
-//   Implémentation des utilitaires de manipulation de chaînes.
-//
-// Date : 2026-02-07
-// Version : 1.0.0
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkStringAlgorithms.cpp
+ * @brief Implémentation des utilitaires de manipulation de chaînes.
+ * @details Version : 1.0.0
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 // -------------------------------------------------------------------------
 // Inclusion de l'en-tête correspondant

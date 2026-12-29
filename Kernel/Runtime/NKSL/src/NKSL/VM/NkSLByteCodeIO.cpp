@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkSLByteCodeIO.cpp — Sérialisation binaire du bytecode NkSL (.nkbc)
-// =============================================================================
+/**
+ * @file NkSLByteCodeIO.cpp
+ * @brief Sérialisation binaire du bytecode NkSL (.nkbc)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKSL/VM/NkSLByteCodeIO.h"
 #include "NKFileSystem/NkFile.h"
 #include <cstring>

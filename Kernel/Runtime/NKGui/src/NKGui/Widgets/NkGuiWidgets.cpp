@@ -1,10 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// NkGuiWidgets.cpp — widgets immédiats NKGui (Phase 2-3 : Button, Panel, Text).
-// =============================================================================
+/**
+ * @file NkGuiWidgets.cpp
+ * @brief widgets immédiats NKGui (Phase 2-3 : Button, Panel, Text).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKGui/Widgets/NkGuiWidgets.h"
 #include "NKCore/Text/NkSnprintf.h"
 #include "NKGui/Core/NkGuiFont.h"

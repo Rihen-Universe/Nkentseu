@@ -1,21 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-#pragma once
-
-#ifndef __NKENTSEU_NKGUI_NKGUITYPES_H__
-#define __NKENTSEU_NKGUI_NKGUITYPES_H__
-// -----------------------------------------------------------------------------
-// @File    NkGuiTypes.h
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-
 /**
  * @file NkGuiTypes.h
  * @brief Les types de base de NKGui : identifiants, alias géométriques de NKMath, énumérations.
  * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui.md
  * @ingroup NKGui
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
+#pragma once
+
+#ifndef __NKENTSEU_NKGUI_NKGUITYPES_H__
+#define __NKENTSEU_NKGUI_NKGUITYPES_H__
 
 #include "NKGui/NkGuiExport.h"
 #include "NKMath/NkVec.h"

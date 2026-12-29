@@ -1,46 +1,42 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkShaderAnnotations.h
+ * @brief Préprocesseur d'annotations sémantiques pour les nuanceurs GLSL Vulkan natifs.
+ * @ingroup NKSL
+ *
+ *          Enrichit un nuanceur GLSL Vulkan de métadonnées de haut niveau, lues par l'éditeur de matériaux, puis
+ *          RETIRÉES avant la compilation par glslang (le texte reste du GLSL Vulkan valide).
+ *
+ *          Convention : un fichier par étage (.vert.vk.glsl, .frag.vk.glsl, .comp.vk.glsl) ; l'étage se déduit du nom de
+ *          fichier, l'annotation @stage() le remplace si elle est présente.
+ *
+ *          Exemple :
+ * @code @material(name="PBR")
+ *       @param(name="metallic", type=float, min=0, max=1, default=0.0, label="Metallic")
+ *       @param(name="roughness", type=float, min=0, max=1, default=0.5, group="Surface")
+ *       @color(name="tint", default=(1,1,1,1), srgb=true)
+ *       @texture2D(name="diffuse", slot=0, label="Albedo Map", default="white.png")
+ *       @cubemap(name="env", slot=8, label="Environment")
+ *       @enum(name="shadingMode", values=("Standard","Anisotropic","ClearCoat"), default="Standard", group="Advanced")
+ *       @group("Surface")
+ *       @hidden(name="debugFlag")
+ *
+ *       layout(set=1, binding=1) uniform ObjUBO { ... } uObj;
+ *       // ... le reste du nuanceur GLSL Vulkan, gardé à l'identique
+ * @endcode Chaîne complète :
+ *            1. NkShaderAnnotationParser::Parse(rawSource) rend NkShaderAnnotationResult { cleanSource, metadata, errors } ;
+ *            2. cleanSource passe à glslang (compilation en SPIR-V) ;
+ *            3. metadata est gardé par NkShaderLibrary, puis montré à l'interface.
+ *
+ *          Volontairement non pris en charge : plusieurs étages dans un fichier (@vertex {} / @fragment {}) ; toute
+ *          transformation de code, qui revient à NkShaderConverter (glslang + SPIRV-Cross).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKSL_NKSHADERANNOTATIONS_H__
 #define __NKENTSEU_NKSL_NKSHADERANNOTATIONS_H__
-/**
- * @file NkShaderAnnotations.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Préprocesseur d'annotations sémantiques pour les nuanceurs GLSL Vulkan natifs.
- * @ingroup NKSL
- *
- * Enrichit un nuanceur GLSL Vulkan de métadonnées de haut niveau, lues par l'éditeur de matériaux, puis
- * RETIRÉES avant la compilation par glslang (le texte reste du GLSL Vulkan valide).
- *
- * Convention : un fichier par étage (.vert.vk.glsl, .frag.vk.glsl, .comp.vk.glsl) ; l'étage se déduit du nom de
- * fichier, l'annotation @stage() le remplace si elle est présente.
- *
- * Exemple :
- * @code
- *   @material(name="PBR")
- *   @param(name="metallic", type=float, min=0, max=1, default=0.0, label="Metallic")
- *   @param(name="roughness", type=float, min=0, max=1, default=0.5, group="Surface")
- *   @color(name="tint", default=(1,1,1,1), srgb=true)
- *   @texture2D(name="diffuse", slot=0, label="Albedo Map", default="white.png")
- *   @cubemap(name="env", slot=8, label="Environment")
- *   @enum(name="shadingMode", values=("Standard","Anisotropic","ClearCoat"), default="Standard", group="Advanced")
- *   @group("Surface")
- *   @hidden(name="debugFlag")
- *
- *   layout(set=1, binding=1) uniform ObjUBO { ... } uObj;
- *   // ... le reste du nuanceur GLSL Vulkan, gardé à l'identique
- * @endcode
- *
- * Chaîne complète :
- *   1. NkShaderAnnotationParser::Parse(rawSource) rend NkShaderAnnotationResult { cleanSource, metadata, errors } ;
- *   2. cleanSource passe à glslang (compilation en SPIR-V) ;
- *   3. metadata est gardé par NkShaderLibrary, puis montré à l'interface.
- *
- * Volontairement non pris en charge : plusieurs étages dans un fichier (@vertex {} / @fragment {}) ; toute
- * transformation de code, qui revient à NkShaderConverter (glslang + SPIRV-Cross).
- */
 #include "NKSL/Core/NkSLTypes.h"
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKContainers/String/NkString.h"

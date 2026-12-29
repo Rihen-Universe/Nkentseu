@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkRigDocument.cpp — le document du rig et son annulation (voir NkRigDocument.h).
-// =============================================================================
+/**
+ * @file NkRigDocument.cpp
+ * @brief le document du rig et son annulation (voir NkRigDocument.h).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKAnima/Rig/NkRigDocument.h"
 #include "NKAnima/Rig/NkRigMath.h"
 #include "NKPlatform/NkEnv.h" // (08/12/2026) contre-epreuve U3 : env::GetEnvVar

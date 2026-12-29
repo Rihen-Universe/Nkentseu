@@ -1,22 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkBasicString.cpp
-// =============================================================================
-// Description :
-//   Les conversions d'encodage de NkBasicString.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
-// -----------------------------------------------------------------------------
-// FICHIER: NKContainers/String/NkBasicString.cpp
-// DESCRIPTION: Implémentation des conversions d'encodage pour NkBasicString
-//              Supporte UTF-8 ↔ UTF-16 ↔ UTF-32 ↔ wide (plateforme-dépendant)
-// DATE: 2026-02-08
-// VERSION: 1.0.0
-// -----------------------------------------------------------------------------
+/**
+ * @file NkBasicString.cpp
+ * @brief Les conversions d'encodage de NkBasicString.
+ * @details Implémentation des conversions d'encodage pour NkBasicString
+ *                       Supporte UTF-8 ↔ UTF-16 ↔ UTF-32 ↔ wide (plateforme-dépendant)
+ *          VERSION: 1.0.0
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NkBasicString.h"
 #include "Encoding/NkUTF8.h"
@@ -719,11 +709,6 @@ namespace nkentseu {
 		);
 	}
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-//
 // Généré par Rihen le 2026-02-08
 // Date de création : 2026-02-08
 // Dernière modification : 2026-04-26

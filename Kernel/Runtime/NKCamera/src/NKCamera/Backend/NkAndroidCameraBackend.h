@@ -1,31 +1,21 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkAndroidCameraBackend.h
-// =============================================================================
-// Description :
-//   Le dorsal Android de la capture caméra (Camera2 du NDK).
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkAndroidCameraBackend.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief NkAndroidCameraBackend : énumération et ouverture par ACameraManager, images par AImageReader, vidéo par
  *        MediaCodec et MediaMuxer (JNI).
+ * @details Le dorsal Android de la capture caméra (Camera2 du NDK).
  * @ingroup CameraBackends
  *
- * Utilise :
- *   - ACameraManager       : énumération et ouverture des caméras
- *   - ACameraCaptureSession: session de capture
- *   - AImageReader         : réception des frames (format RGBA_8888 ou YUV_420_888)
- *   - MediaCodec (JNI)     : encodage H.264 pour l'enregistrement vidéo
- *   - MediaMuxer  (JNI)    : multiplexage dans un fichier MP4
+ *          Utilise :
+ *            - ACameraManager       : énumération et ouverture des caméras
+ *            - ACameraCaptureSession: session de capture
+ *            - AImageReader         : réception des frames (format RGBA_8888 ou YUV_420_888)
+ *            - MediaCodec (JNI)     : encodage H.264 pour l'enregistrement vidéo
+ *            - MediaMuxer  (JNI)    : multiplexage dans un fichier MP4
  *
- * Bibliothèques liées par NKCamera.jenga : android, log, camera2ndk, mediandk. Permission :
- * android.permission.CAMERA dans AndroidManifest.xml.
+ *          Bibliothèques liées par NKCamera.jenga : android, log, camera2ndk, mediandk. Permission :
+ *          android.permission.CAMERA dans AndroidManifest.xml.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

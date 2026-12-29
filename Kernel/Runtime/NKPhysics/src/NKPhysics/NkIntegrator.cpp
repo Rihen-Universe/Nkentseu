@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkIntegrator.cpp — Intégration semi-implicite (Euler symplectique). [M0]
-// =============================================================================
+/**
+ * @file NkIntegrator.cpp
+ * @brief Intégration semi-implicite (Euler symplectique). [M0]
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKPhysics/NkIntegrator.h"
 
 namespace nkentseu {

@@ -1,29 +1,25 @@
+/**
+ * @file NkRtGround.h
+ * @brief Le sol, fourni par l'hôte : un lancer de rayon (une fonction et un pointeur d'utilisateur), ou à défaut un
+ *        plan horizontal.
+ * @details LE SOL, FOURNI PAR L'HOTE.
+ *
+ *          NKAnima ne connait ni le monde, ni la physique, ni les maillages : c'est la
+ *          condition pour que Noge, NKScena et PV3DE l'appellent sans le tirer vers leur
+ *          moteur. L'IK des pieds et le ragdoll demandent donc le sol a l'HOTE, par un
+ *          lancer de rayon : une fonction et un pointeur d'utilisateur. Noge peut y brancher
+ *          NkPhysicsWorld::Raycast, une demo ses boites, un banc un escalier analytique.
+ *
+ *          Sans lancer (raycast nul) : un plan horizontal a `planeY`, normal +Y.
+ * @ingroup NKAnima
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKANIMA_NKRTGROUND_H__
 #define __NKENTSEU_NKANIMA_NKRTGROUND_H__
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// Realtime/NkRtGround.h — LE SOL, FOURNI PAR L'HOTE.
-//
-// NKAnima ne connait ni le monde, ni la physique, ni les maillages : c'est la
-// condition pour que Noge, NKScena et PV3DE l'appellent sans le tirer vers leur
-// moteur. L'IK des pieds et le ragdoll demandent donc le sol a l'HOTE, par un
-// lancer de rayon : une fonction et un pointeur d'utilisateur. Noge peut y brancher
-// NkPhysicsWorld::Raycast, une demo ses boites, un banc un escalier analytique.
-//
-// Sans lancer (raycast nul) : un plan horizontal a `planeY`, normal +Y.
-// =============================================================================
-
-/**
- * @file NkRtGround.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Le sol, fourni par l'hôte : un lancer de rayon (une fonction et un pointeur d'utilisateur), ou à défaut un
- *        plan horizontal.
- * @ingroup NKAnima
- */
 
 #include "NKAnima/Realtime/NkRtMath.h"
 

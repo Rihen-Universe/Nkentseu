@@ -1,23 +1,20 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkIntegrator.h
+ * @brief Intégration d'un corps rigide sur un pas : forces vers vitesses, puis vitesses vers position et orientation.
+ * @details Intégration semi-implicite (Euler symplectique). [SCAFFOLD]
+ *            v += (gravity*gravityScale + force*invMass) * dt ; v *= 1/(1+damping*dt)
+ *            x += v * dt ; orientation += 0.5 * w * orientation * dt (normalisée)
+ *          À implémenter au jalon M0.
+ * @ingroup PhysicsModule
+ * @note Ces trois fonctions sont définies (NkIntegrator.cpp) ; la mention « À implémenter » du bandeau est ancienne.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKPHYSICS_NKINTEGRATOR_H__
 #define __NKENTSEU_NKPHYSICS_NKINTEGRATOR_H__
-// =============================================================================
-// NkIntegrator.h — Intégration semi-implicite (Euler symplectique). [SCAFFOLD]
-//   v += (gravity*gravityScale + force*invMass) * dt ; v *= 1/(1+damping*dt)
-//   x += v * dt ; orientation += 0.5 * w * orientation * dt (normalisée)
-// À implémenter au jalon M0.
-// =============================================================================
-/**
- * @file NkIntegrator.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Intégration d'un corps rigide sur un pas : forces vers vitesses, puis vitesses vers position et orientation.
- * @ingroup PhysicsModule
- * @note Ces trois fonctions sont définies (NkIntegrator.cpp) ; la mention « À implémenter » du bandeau est ancienne.
- */
 #include "NKPhysics/NkRigidBody.h"
 
 namespace nkentseu {

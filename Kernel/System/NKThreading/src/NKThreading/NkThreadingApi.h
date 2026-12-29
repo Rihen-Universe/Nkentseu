@@ -1,33 +1,21 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkThreadingApi.h
-// =============================================================================
-// Description :
-//   Gestion de la visibilité des symboles et de l'API publique du module NKThreading.
-//
-// Caractéristiques :
-//  - Réutilisation DIRECTE des macros de NKPlatform (ZÉRO duplication)
-//  - Macros spécifiques NKThreading uniquement pour la configuration de build
-//  - Indépendance totale des modes de build : NKThreading et NKPlatform peuvent
-//    avoir des configurations différentes (static vs shared)
-//  - Compatibilité multiplateforme et multi-compilateur via NKPlatform
-//  - Aucune redéfinition de deprecated, alignement, pragma, etc.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
-
 /**
  * @file NkThreadingApi.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Les macros d'export et de mode de construction de NKThreading, posées sur celles de NKPlatform.
+ * @details Gestion de la visibilité des symboles et de l'API publique du module NKThreading.
+ *
+ *          Caractéristiques :
+ *           - Réutilisation DIRECTE des macros de NKPlatform (ZÉRO duplication)
+ *           - Macros spécifiques NKThreading uniquement pour la configuration de build
+ *           - Indépendance totale des modes de build : NKThreading et NKPlatform peuvent
+ *             avoir des configurations différentes (static vs shared)
+ *           - Compatibilité multiplateforme et multi-compilateur via NKPlatform
+ *           - Aucune redéfinition de deprecated, alignement, pragma, etc.
  * @ingroup ThreadingBuildConfig
  * @note Exemple compilé : Docs/exemples/System/NKThreading/api_threading.cpp (les fragments de
- * a_compiler/NkThreadingApi.md)
+ *       a_compiler/NkThreadingApi.md)
  * @note Exemples non compilés : Docs/exemples/System/NKThreading/a_compiler/NkThreadingApi.md (trace des fragments)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -248,8 +236,3 @@
 #endif
 
 #endif // NKENTSEU_THREADING_NKTHREADINGAPI_H
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

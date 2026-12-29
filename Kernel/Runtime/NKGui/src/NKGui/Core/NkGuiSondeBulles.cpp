@@ -1,12 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// @File    NkGuiSondeBulles.cpp
-// @Brief   La sonde des bulles : le critere et ses limites sont dans
-//          NkGuiSondeBulles.h, ecrits avant la mesure.
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
+/**
+ * @file NkGuiSondeBulles.cpp
+ * @brief La sonde des bulles : le critere et ses limites sont dans
+ *        NkGuiSondeBulles.h, ecrits avant la mesure.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKGui/Core/NkGuiSondeBulles.h"
 #include "NKGui/Core/NkGuiContext.h"

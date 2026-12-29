@@ -1,25 +1,25 @@
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// NkSLReflector.cpp  — v3.0
-//
-// Reflection automatique depuis l'AST NkSL.
-// Extrait tous les bindings, vertex inputs, outputs, et tailles de buffers
-// sans aucune analyse du bytecode — directement depuis l'AST parsé.
-//
-// Usage :
-//   NkSLReflector reflector;
-//   NkSLReflection r = reflector.Reflect(ast, NkSLStage::NK_SLStage_Vertex);
-//   for (auto& res : r.resources)
-//       printf("binding %d: %s\n", res.binding, res.name.CStr());
-//
-//   // Générer le layout JSON
-//   NkString json = reflector.GenerateLayoutJSON(r);
-//
-//   // Générer le code C++ de création du layout
-//   NkString cpp = reflector.GenerateLayoutCPP(r, "myLayout");
-// =============================================================================
+/**
+ * @file NkSLReflector.cpp
+ * @brief v3.0
+ * @details Reflection automatique depuis l'AST NkSL.
+ *          Extrait tous les bindings, vertex inputs, outputs, et tailles de buffers
+ *          sans aucune analyse du bytecode — directement depuis l'AST parsé.
+ *
+ *          Usage :
+ *            NkSLReflector reflector;
+ *            NkSLReflection r = reflector.Reflect(ast, NkSLStage::NK_SLStage_Vertex);
+ *            for (auto& res : r.resources)
+ *                printf("binding %d: %s\n", res.binding, res.name.CStr());
+ *
+ *            // Générer le layout JSON
+ *            NkString json = reflector.GenerateLayoutJSON(r);
+ *
+ *            // Générer le code C++ de création du layout
+ *            NkString cpp = reflector.GenerateLayoutCPP(r, "myLayout");
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKSL/CodeGen/NkSLCodeGen.h"
 #include "NKCore/Text/NkSnprintf.h"
 #include "NKContainers/String/NkFormat.h"

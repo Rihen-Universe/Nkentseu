@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkAnimationEditor.cpp — logique d'édition de timeline (sans UI)
-// =============================================================================
+/**
+ * @file NkAnimationEditor.cpp
+ * @brief logique d'édition de timeline (sans UI)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NkAnimationEditor.h"
 #include "NKLogger/NkLog.h"
 #include "NKPlatform/NkEnv.h" // (25/12/2026) contre-epreuve NK_MUT_EDITEUR_REMPLACE : env::GetEnvVar

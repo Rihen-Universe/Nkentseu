@@ -1,21 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkRingBuffer.h
-// =============================================================================
-// Description :
-//   Le tampon circulaire : une file à capacité fixe.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
-// -----------------------------------------------------------------------------
-// FICHIER: NKContainers\Containers\CacheFriendly\NkRingBuffer.h
-// DESCRIPTION: Tampon circulaire - File FIFO à capacité fixe
-// DATE: 2026-02-09
-// VERSION: 1.0.0
-// -----------------------------------------------------------------------------
+/**
+ * @file NkRingBuffer.h
+ * @brief Le tampon circulaire : une file à capacité fixe.
+ * @details Tampon circulaire - File FIFO à capacité fixe
+ *          VERSION: 1.0.0
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -995,11 +985,6 @@ namespace nkentseu {
  *    - Priority overwrite : écraser sélectivement les éléments de faible priorité (nécessite métadonnées)
  *    - Lock-free : avec atomics sur mHead/mTail pour usage multi-thread sans mutex (avancé)
  */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-//
 // Généré par Rihen le 2026-02-05 22:26:13
 // Dernière modification : 2026-04-26 (restructuration et documentation)
 // ============================================================

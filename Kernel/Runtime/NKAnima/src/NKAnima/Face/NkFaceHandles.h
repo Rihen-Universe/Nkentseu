@@ -1,35 +1,31 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// @File    Kernel/Runtime/NKAnima/src/NKAnima/Face/NkFaceHandles.h
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-//
-// =============================================================================
-//  LES POIGNEES DU VISAGE : DES POINTS DE PEAU QUI PILOTENT LEUR ZONE (26/12/2026, lot 1)
-// =============================================================================
-//  Rodolf (26/12/2026, deux videos de reference) : pas de banque d'expressions a choisir ; des POIGNEES posees sur
-//  la peau qu'on deplace, et chaque poignee deforme sa zone (sourcils, paupieres, joues, nez, coins des levres,
-//  levres, machoire, langue). VISAGE_RIG_ET_CAPTURE.md, etape 1.
-//
-//  CE QUE FAIT CE FICHIER (sans interface, sans GPU) :
-//    - une TABLE de poignees ecrite avec les noms des 52 formes standard (ARKit, celles d'Anny que NKAvatar
-//      exporte) : chaque poignee a ses MOTEURS (les formes de sa zone, une forme n'appartient qu'a une poignee) ;
-//    - l'ANCRE de chaque poignee : le sommet que ses formes primaires deplacent le plus, avec trois contraintes
-//      lues sur le visage lui-meme (au milieu ; sous une autre ancre ; au-dessus d'une autre ancre) : la machoire
-//      au menton et pas sur la levre, le nez sur l'aile du nez et pas au sourcil. Aucun indice de sommet ecrit en
-//      dur : la meme table vaut pour tout personnage qui porte ces formes ;
-//    - sa ZONE : les sommets que ses moteurs touchent (deplacement non nul) ;
-//    - la RESOLUTION d'un glisser : les poids (bornes du curseur de chaque forme) dont la somme des deplacements de
-//      l'ancre, VUS A L'ECRAN (projetes sur le plan perpendiculaire a la visee), egale le deplacement voulu.
-//      Moindres carres par descente par coordonnees, rappel faible vers les poids du debut du geste : le point suit
-//      la souris, et tirer le coin des levres vers le haut monte le sourire de ce cote.
-//
-//  LA PORTE DU LOT 2 (le vrai rig, sans limite de banque) : une poignee = une ancre + des moteurs lineaires dont
-//  on connait le deplacement a l'ancre. Un moteur « forme » aujourd'hui ; demain un os du visage ou une zone de
-//  peau ponderee, avec le meme contrat (son deplacement a l'ancre, et sa zone) : l'interface et le banc ne
-//  changent pas.
-// -----------------------------------------------------------------------------
+/**
+ * @file NkFaceHandles.h
+ * @brief LES POIGNEES DU VISAGE : DES POINTS DE PEAU QUI PILOTENT LEUR ZONE (26/12/2026, lot 1)
+ * @details Rodolf (26/12/2026, deux videos de reference) : pas de banque d'expressions a choisir ; des POIGNEES posees sur
+ *          la peau qu'on deplace, et chaque poignee deforme sa zone (sourcils, paupieres, joues, nez, coins des levres,
+ *          levres, machoire, langue). VISAGE_RIG_ET_CAPTURE.md, etape 1.
+ *
+ *          CE QUE FAIT CE FICHIER (sans interface, sans GPU) :
+ *            - une TABLE de poignees ecrite avec les noms des 52 formes standard (ARKit, celles d'Anny que NKAvatar
+ *              exporte) : chaque poignee a ses MOTEURS (les formes de sa zone, une forme n'appartient qu'a une poignee) ;
+ *            - l'ANCRE de chaque poignee : le sommet que ses formes primaires deplacent le plus, avec trois contraintes
+ *              lues sur le visage lui-meme (au milieu ; sous une autre ancre ; au-dessus d'une autre ancre) : la machoire
+ *              au menton et pas sur la levre, le nez sur l'aile du nez et pas au sourcil. Aucun indice de sommet ecrit en
+ *              dur : la meme table vaut pour tout personnage qui porte ces formes ;
+ *            - sa ZONE : les sommets que ses moteurs touchent (deplacement non nul) ;
+ *            - la RESOLUTION d'un glisser : les poids (bornes du curseur de chaque forme) dont la somme des deplacements de
+ *              l'ancre, VUS A L'ECRAN (projetes sur le plan perpendiculaire a la visee), egale le deplacement voulu.
+ *              Moindres carres par descente par coordonnees, rappel faible vers les poids du debut du geste : le point suit
+ *              la souris, et tirer le coin des levres vers le haut monte le sourire de ce cote.
+ *
+ *          LA PORTE DU LOT 2 (le vrai rig, sans limite de banque) : une poignee = une ancre + des moteurs lineaires dont
+ *          on connait le deplacement a l'ancre. Un moteur « forme » aujourd'hui ; demain un os du visage ou une zone de
+ *          peau ponderee, avec le meme contrat (son deplacement a l'ancre, et sa zone) : l'interface et le banc ne
+ *          changent pas.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKANIMA_NKFACEHANDLES_H__

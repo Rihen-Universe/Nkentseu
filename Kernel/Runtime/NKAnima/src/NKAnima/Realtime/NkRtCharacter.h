@@ -1,41 +1,34 @@
+/**
+ * @file NkRtCharacter.h
+ * @brief La physique d'animation d'un personnage en une classe : équilibre, IK des pieds, ragdoll et ressorts,
+ *        appelés une fois par image.
+ * @details entree : la pose de l'ANIMATION (locale ; la racine porte deja la place du
+ *                     personnage dans le monde), le sol de l'hote, dt ;
+ *            sortie : la pose FINALE (monde), prete pour la peau (monde x inverseBind).
+ *
+ *          L'ordre d'une image, et pourquoi :
+ *            1. FK de l'animation (recalee si un relevement a deplace le personnage) ;
+ *            2. EQUILIBRE : le bassin glisse pour garder le centre de masse sur les appuis
+ *               (les pieds animes en appui) ;
+ *            3. IK DES PIEDS : le bassin descend au sol le plus bas, les jambes posent les
+ *               pieds sur le sol reel -- la ou l'ANIMATION les met (pas apres le glissement
+ *               de l'equilibre : c'est ce qui les garde plantes) ;
+ *            4. RAGDOLL : apres un choc, la physique prend la main (fondu), puis rend la
+ *               main a l'animation de relevement ; pendant ce temps, 2 et 3 dorment ;
+ *            5. SECONDAIRE : les ressorts en DERNIER -- ils suivent la pose finale, donc
+ *               la chute aussi.
+ *
+ *          Aucune allocation apres Setup. Le cout par image est mesure par le banc
+ *          (tests/test_realtime.cpp, critere « cout »).
+ * @ingroup NKAnima
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKANIMA_NKRTCHARACTER_H__
 #define __NKENTSEU_NKANIMA_NKRTCHARACTER_H__
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// Realtime/NkRtCharacter.h — LA PHYSIQUE D'ANIMATION D'UN PERSONNAGE, en une
-// classe : ce que Noge, NKScena et PV3DE appellent une fois par image.
-//
-//   entree : la pose de l'ANIMATION (locale ; la racine porte deja la place du
-//            personnage dans le monde), le sol de l'hote, dt ;
-//   sortie : la pose FINALE (monde), prete pour la peau (monde x inverseBind).
-//
-// L'ordre d'une image, et pourquoi :
-//   1. FK de l'animation (recalee si un relevement a deplace le personnage) ;
-//   2. EQUILIBRE : le bassin glisse pour garder le centre de masse sur les appuis
-//      (les pieds animes en appui) ;
-//   3. IK DES PIEDS : le bassin descend au sol le plus bas, les jambes posent les
-//      pieds sur le sol reel -- la ou l'ANIMATION les met (pas apres le glissement
-//      de l'equilibre : c'est ce qui les garde plantes) ;
-//   4. RAGDOLL : apres un choc, la physique prend la main (fondu), puis rend la
-//      main a l'animation de relevement ; pendant ce temps, 2 et 3 dorment ;
-//   5. SECONDAIRE : les ressorts en DERNIER -- ils suivent la pose finale, donc
-//      la chute aussi.
-//
-// Aucune allocation apres Setup. Le cout par image est mesure par le banc
-// (tests/test_realtime.cpp, critere « cout »).
-// =============================================================================
-
-/**
- * @file NkRtCharacter.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief La physique d'animation d'un personnage en une classe : équilibre, IK des pieds, ragdoll et ressorts,
- *        appelés une fois par image.
- * @ingroup NKAnima
- */
 
 #include "NKAnima/Realtime/NkFootIK.h"
 #include "NKAnima/Realtime/NkLiveBalance.h"

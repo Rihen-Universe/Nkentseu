@@ -1,50 +1,43 @@
+/**
+ * @file NkVehicleSpec.h
+ * @brief Fiche technique d'un véhicule (caisse, moteur, transmission) et chaîne de traction branchée à NkVehicle.
+ * @details POURQUOI CE FICHIER
+ *
+ *          `NkVehicle` connaît une force motrice CONSTANTE par roue (`engineForce`). Une
+ *          voiture réelle n'en a pas : elle a une courbe de couple, une boîte, un pont,
+ *          des pertes et des pièces qui tournent. Avec une force constante, on ne peut
+ *          pas tenir À LA FOIS le 0-100 et la vitesse de pointe d'une voiture publiée :
+ *          l'un fixe la force à bas régime, l'autre la puissance en haut.
+ *
+ *          Ce fichier ne touche PAS `NkVehicle` (le contact pneu-route, le cercle de
+ *          frottement, la suspension restent les siens). Il ajoute deux choses :
+ *            1. `NkVehicleSpec` : la fiche, en données pures (unités SI) ;
+ *            2. `NkDrivetrain`  : la chaîne de traction. Avant chaque pas, elle calcule
+ *               la force à la roue (couple au régime × rapport × pont × rendement / rayon,
+ *               divisée par le facteur de masse tournante) et la pose dans
+ *               `Tuning().engineForce`. Le cercle de frottement de `NkVehicle` la borne
+ *               ensuite, comme il borne tout le reste.
+ *
+ *          La lecture du fichier (JSON) vit dans Noge (`Noge/Physics/NkVehicleSpecIO.h`),
+ *          pour la même raison que `NkVehicleTuningIO.h` : NKPhysics reste une
+ *          bibliothèque de simulation PURE, sans format ni fichier.
+ *
+ *          LA MASSE NOMINALE ET LA MASSE SIMULÉE
+ *
+ *          Les freins, les ressorts et la hauteur de caisse sont du MATÉRIEL : ils sont
+ *          calculés une fois, à la masse de la fiche (`nominalMassKg`), puis ne bougent
+ *          plus. `massKg` est la masse simulée. Une fiche faussée (masse ×2) garde donc
+ *          les freins et les ressorts de la vraie voiture — c'est ce que la contre-épreuve
+ *          du banc exige : une erreur de fiche doit se VOIR, pas être compensée.
+ * @ingroup PhysicsModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKPHYSICS_NKVEHICLESPEC_H__
 #define __NKENTSEU_NKPHYSICS_NKVEHICLESPEC_H__
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkVehicleSpec.h — la FICHE TECHNIQUE d'un véhicule, branchée à NkVehicle
-// (18/11/2026, accord de Rodolf du 17/11 : « une fiche technique branchée au
-// moteur physique »).
-//
-// POURQUOI CE FICHIER
-// -------------------
-// `NkVehicle` connaît une force motrice CONSTANTE par roue (`engineForce`). Une
-// voiture réelle n'en a pas : elle a une courbe de couple, une boîte, un pont,
-// des pertes et des pièces qui tournent. Avec une force constante, on ne peut
-// pas tenir À LA FOIS le 0-100 et la vitesse de pointe d'une voiture publiée :
-// l'un fixe la force à bas régime, l'autre la puissance en haut.
-//
-// Ce fichier ne touche PAS `NkVehicle` (le contact pneu-route, le cercle de
-// frottement, la suspension restent les siens). Il ajoute deux choses :
-//   1. `NkVehicleSpec` : la fiche, en données pures (unités SI) ;
-//   2. `NkDrivetrain`  : la chaîne de traction. Avant chaque pas, elle calcule
-//      la force à la roue (couple au régime × rapport × pont × rendement / rayon,
-//      divisée par le facteur de masse tournante) et la pose dans
-//      `Tuning().engineForce`. Le cercle de frottement de `NkVehicle` la borne
-//      ensuite, comme il borne tout le reste.
-//
-// La lecture du fichier (JSON) vit dans Noge (`Noge/Physics/NkVehicleSpecIO.h`),
-// pour la même raison que `NkVehicleTuningIO.h` : NKPhysics reste une
-// bibliothèque de simulation PURE, sans format ni fichier.
-//
-// LA MASSE NOMINALE ET LA MASSE SIMULÉE
-// --------------------------------------
-// Les freins, les ressorts et la hauteur de caisse sont du MATÉRIEL : ils sont
-// calculés une fois, à la masse de la fiche (`nominalMassKg`), puis ne bougent
-// plus. `massKg` est la masse simulée. Une fiche faussée (masse ×2) garde donc
-// les freins et les ressorts de la vraie voiture — c'est ce que la contre-épreuve
-// du banc exige : une erreur de fiche doit se VOIR, pas être compensée.
-// =============================================================================
-/**
- * @file NkVehicleSpec.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Fiche technique d'un véhicule (caisse, moteur, transmission) et chaîne de traction branchée à NkVehicle.
- * @ingroup PhysicsModule
- */
 #include "NKPhysics/NkVehicle.h"
 
 namespace nkentseu {

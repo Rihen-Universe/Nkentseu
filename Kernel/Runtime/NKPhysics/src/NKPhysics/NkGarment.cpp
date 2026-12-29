@@ -1,7 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// NkGarment.cpp — mesures du corps et vêtements procéduraux (en-tête).
+/**
+ * @file NkGarment.cpp
+ * @brief mesures du corps et vêtements procéduraux (en-tête).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKPhysics/NkGarment.h"
 #include "NKMath/NkFunctions.h"
 #include <cstring>

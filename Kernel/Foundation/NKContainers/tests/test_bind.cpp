@@ -1,23 +1,17 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// test_bind.cpp
-// =============================================================================
-// Description :
-//   Banc de NkBind et NkPartial (NkBind.h). Aucun code du dépôt n'instanciait ces
-//   modèles : leurs membres renommés le 29/12/2026 (mFunc, mBoundArgs, func) n'étaient
-//   compilés par personne. Ce banc les instancie et fixe l'ordre des arguments.
-//
-// Caractéristiques :
-//   - (b1) NkBind : les arguments liés passent AVANT les arguments libres
-//   - (b2) NkBind sur une méthode, avec et sans argument lié ; appel depuis un objet const
-//   - (b3) NkPartial : appel direct avec tous les arguments
-//   Contre-épreuve : dans NkBoundCallable::InvokeImpl, passer les arguments libres en
-//   premier : (b1) rouge.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file test_bind.cpp
+ * @brief Banc de NkBind et NkPartial (NkBind.h). Aucun code du dépôt n'instanciait ces
+ *        modèles : leurs membres renommés le 29/12/2026 (mFunc, mBoundArgs, func) n'étaient
+ *        compilés par personne. Ce banc les instancie et fixe l'ordre des arguments.
+ * @details Caractéristiques :
+ *          - (b1) NkBind : les arguments liés passent AVANT les arguments libres
+ *          - (b2) NkBind sur une méthode, avec et sans argument lié ; appel depuis un objet const
+ *          - (b3) NkPartial : appel direct avec tous les arguments
+ *          Contre-épreuve : dans NkBoundCallable::InvokeImpl, passer les arguments libres en
+ *          premier : (b1) rouge.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>
@@ -73,8 +67,3 @@ TEST_CASE(NKContainersBind, B3_Partial) {
 	const auto constPartial = NkPartial([](int a, int b) { return a * b; });
 	ASSERT_EQUAL(12, constPartial(3, 4));
 }
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

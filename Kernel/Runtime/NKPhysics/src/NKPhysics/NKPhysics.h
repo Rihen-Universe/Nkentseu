@@ -1,27 +1,24 @@
+/**
+ * @file NKPhysics.h
+ * @brief En-tête unique du module NKPhysics : inclut les en-têtes publics de la dynamique.
+ * @details Include unique du module de dynamique du corps rigide. [SCAFFOLD]
+ *
+ *            #include "NKPhysics/NKPhysics.h"
+ *            nkentseu::physics::NkPhysicsWorld world({ {0,-9.81f,0} });
+ *            auto id = world.CreateBody(def, nkentseu::collision::NkShape::Box3D({0,5,0},{.5f,.5f,.5f}));
+ *            world.Step(1.f/60.f);
+ *
+ *          Posé sur NKCollision (détection). Bibliothèque de simulation PURE (sans ECS) :
+ *          l'intégration gameplay (composants) se fait dans Noge. Voir ROADMAP.md.
+ * @ingroup PhysicsModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKPHYSICS_NKPHYSICS_H__
 #define __NKENTSEU_NKPHYSICS_NKPHYSICS_H__
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKPhysics.h — Include unique du module de dynamique du corps rigide. [SCAFFOLD]
-//
-//   #include "NKPhysics/NKPhysics.h"
-//   nkentseu::physics::NkPhysicsWorld world({ /*gravity*/ {0,-9.81f,0} });
-//   auto id = world.CreateBody(def, nkentseu::collision::NkShape::Box3D({0,5,0},{.5f,.5f,.5f}));
-//   world.Step(1.f/60.f);
-//
-// Posé sur NKCollision (détection). Bibliothèque de simulation PURE (sans ECS) :
-// l'intégration gameplay (composants) se fait dans Noge. Voir ROADMAP.md.
-// =============================================================================
-/**
- * @file NKPhysics.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief En-tête unique du module NKPhysics : inclut les en-têtes publics de la dynamique.
- * @ingroup PhysicsModule
- */
 
 /**
  * @defgroup PhysicsModule Module NKPhysics

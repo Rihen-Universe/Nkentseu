@@ -1,39 +1,39 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// test_rigid2d.cpp — la physique RIGIDE dans le plan (2026-09-29).
-//
-// ⚠️ POURQUOI CE FICHIER
-//   La feuille de route d'UnkenyEditor (design/00, § 1 constat 3) listait, EN
-//   LISANT le code, quatre doutes sur le rigide 2D : `enable2D` lu nulle part ;
-//   un polygone 2D dynamique qui ne suivrait pas son corps ; un Raycast2D exact
-//   pour le cercle seulement ; des joints a API 3D jamais essayes dans le plan.
-//   Ces temoins les EXECUTENT. Premiere passe (avant tout correctif) : les
-//   chiffres sont dans le message de commit, pour que la difference entre « lu »
-//   et « mesure » reste visible.
-//
-// PRE-ENREGISTREMENT — ecrit AVANT d'avoir lu un chiffre :
-//   (r1)  enable2D : un corps lance HORS du plan (vz = 1 m/s, wx = 1 rad/s) y
-//         est ramene : apres 1 s, |z| < 1 mm et wx = wy = 0 ;
-//         (r1n) sans enable2D, il derive (z > 0,5 m) — le drapeau fait quelque chose
-//   (r2)  un POLYGONE 2D dynamique (carre de 0,5 m) lache sur un sol statique s'y
-//         pose : centre a 0,25 m +/- 3 cm apres 3 s ; et sa forme de collision
-//         l'a SUIVI (un recouvrement a sa position touche, a sa position de
-//         depart ne touche plus)
-//   (r2b) le tampon de sommets de l'appelant peut disparaitre apres CreateBody
-//   (r3)  Raycast2D exact : une boite tournee de 45 degres n'est PAS touchee par
-//         un rayon qui passe dans le coin de sa boite englobante ; touchee de face,
-//         t et normale justes a 1 mm ; capsule, segment, polygone, triangle :
-//         t juste a 1 mm ; bodyId rempli ; (r3n) l'ancien chemin
-//         (Raycast2D) touche le coin — la difference est mesuree
-//   (r4)  joints dans le plan : distance (pendule, longueur a 5 %), pivot
-//         (l'ancre tient a 1 cm, le corps tourne), soudure (angle relatif a
-//         0,02 rad), rotule ; tous restent dans le plan (|z| < 1 mm)
-//   (r5)  BodyContacts : une caisse posee a UN contact, normale (0, 1) vers elle ;
-//         (r5n) en l'air, aucun
-//   (r6)  NkPhysicsWorld::Raycast2D rend le CORPS touche et ignore les zones
-// =============================================================================
+/**
+ * @file test_rigid2d.cpp
+ * @brief la physique RIGIDE dans le plan (2026-09-29).
+ * @details ⚠️ POURQUOI CE FICHIER
+ *            La feuille de route d'UnkenyEditor (design/00, § 1 constat 3) listait, EN
+ *            LISANT le code, quatre doutes sur le rigide 2D : `enable2D` lu nulle part ;
+ *            un polygone 2D dynamique qui ne suivrait pas son corps ; un Raycast2D exact
+ *            pour le cercle seulement ; des joints a API 3D jamais essayes dans le plan.
+ *            Ces temoins les EXECUTENT. Premiere passe (avant tout correctif) : les
+ *            chiffres sont dans le message de commit, pour que la difference entre « lu »
+ *            et « mesure » reste visible.
+ *
+ *          PRE-ENREGISTREMENT — ecrit AVANT d'avoir lu un chiffre :
+ *            (r1)  enable2D : un corps lance HORS du plan (vz = 1 m/s, wx = 1 rad/s) y
+ *                  est ramene : apres 1 s, |z| < 1 mm et wx = wy = 0 ;
+ *                  (r1n) sans enable2D, il derive (z > 0,5 m) — le drapeau fait quelque chose
+ *            (r2)  un POLYGONE 2D dynamique (carre de 0,5 m) lache sur un sol statique s'y
+ *                  pose : centre a 0,25 m +/- 3 cm apres 3 s ; et sa forme de collision
+ *                  l'a SUIVI (un recouvrement a sa position touche, a sa position de
+ *                  depart ne touche plus)
+ *            (r2b) le tampon de sommets de l'appelant peut disparaitre apres CreateBody
+ *            (r3)  Raycast2D exact : une boite tournee de 45 degres n'est PAS touchee par
+ *                  un rayon qui passe dans le coin de sa boite englobante ; touchee de face,
+ *                  t et normale justes a 1 mm ; capsule, segment, polygone, triangle :
+ *                  t juste a 1 mm ; bodyId rempli ; (r3n) l'ancien chemin
+ *                  (Raycast2D) touche le coin — la difference est mesuree
+ *            (r4)  joints dans le plan : distance (pendule, longueur a 5 %), pivot
+ *                  (l'ancre tient a 1 cm, le corps tourne), soudure (angle relatif a
+ *                  0,02 rad), rotule ; tous restent dans le plan (|z| < 1 mm)
+ *            (r5)  BodyContacts : une caisse posee a UN contact, normale (0, 1) vers elle ;
+ *                  (r5n) en l'air, aucun
+ *            (r6)  NkPhysicsWorld::Raycast2D rend le CORPS touche et ignore les zones
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKPhysics/NkPhysicsWorld.h"
 #include "NKCollision/NkCollisionWorld.h"
 #include "NKMath/NkFunctions.h"

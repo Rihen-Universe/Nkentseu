@@ -1,18 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkBasicString.h
-// =============================================================================
-// Description :
-//   Chaîne générique avec optimisation SSO et support multi-encodage.
-//   Implémentation inline pour la performance et la souplesse des templates.
-//
-// Date : 2026-02-08
-// Version : 1.0.1
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkBasicString.h
+ * @brief Chaîne générique avec optimisation SSO et support multi-encodage.
+ *        Implémentation inline pour la performance et la souplesse des templates.
+ * @details Version : 1.0.1
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -1789,11 +1782,6 @@ namespace nkentseu {
 	// Attention : ne pas modifier le buffer retourné par Data()/CStr()
 	// sans mettre à jour Length() manuellement (non recommandé)
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-//
 // Généré par Rihen le 2026-02-07
 // Date de création : 2026-02-07
 // Dernière modification : 2026-04-26

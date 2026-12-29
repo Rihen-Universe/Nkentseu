@@ -1,44 +1,32 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// test_format_libc.cpp
-// =============================================================================
-// Description :
-//   Le banc différentiel de NkSnprintf contre la référence, octet pour octet.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
-// =============================================================================
-// NKContainers/tests/test_format_libc.cpp
-// BANC DIFFERENTIEL : NkSnprintf (sans libc) contre snprintf (libc), octet
-// pour octet. La reference existe sur cette machine : c'est elle le temoin.
-//
-// CE FICHIER EST LE SEUL DE LA FAMILLE NkFormat A INCLURE <cstdio> : il est la
-// reference, pas le sujet.
-//
-// Portee mesuree (imprimee en fin de banc) :
-//  - entiers : tous les entiers de -70 000 a 70 000, plus 100 000 entiers 64 bits
-//    aleatoires, dans les six conversions d i u x X o ; chaque valeur passe par
-//    une specification complete (drapeaux x largeur x precision) tiree en
-//    rotation dans une matrice de 1 800 specifications, et vingt valeurs
-//    sentinelles passent par la matrice ENTIERE ;
-//  - flottants : 1 000 000 de doubles (motifs de bits aleatoires sur toute la
-//    plage + liste de cas limites) a chaque precision 0..17 pour %f, %e, %g,
-//    soit 54 conversions par double ; les cas limites passent aussi par une
-//    matrice de drapeaux/largeurs ;
-//  - %a separement (meme exigence : zero difference) ;
-//  - la semantique snprintf : retour = longueur qui aurait ete ecrite,
-//    troncature terminee, tampon nul, %n, %*, %.*, hh h l ll j z t ;
-//  - les egalites d'arrondi (temoins de la mutation « tronquer au lieu
-//    d'arrondir ») : 0,125 -> 0.12 (pair), 0,375 -> 0.38 (pair), 0,5 -> 0,
-//    1,5 -> 2, 2,5 -> 2.
-// Zero difference = vert ; toute difference est imprimee avec la valeur en hex.
-//
-// DATE : 2026-09-04
-// LICENCE : Proprietary - All Rights Reserved (see LICENSE)
-// =============================================================================
+/**
+ * @file test_format_libc.cpp
+ * @brief Le banc différentiel de NkSnprintf contre la référence, octet pour octet.
+ * @details BANC DIFFERENTIEL : NkSnprintf (sans libc) contre snprintf (libc), octet
+ *          pour octet. La reference existe sur cette machine : c'est elle le temoin.
+ *
+ *          CE FICHIER EST LE SEUL DE LA FAMILLE NkFormat A INCLURE <cstdio> : il est la
+ *          reference, pas le sujet.
+ *
+ *          Portee mesuree (imprimee en fin de banc) :
+ *           - entiers : tous les entiers de -70 000 a 70 000, plus 100 000 entiers 64 bits
+ *             aleatoires, dans les six conversions d i u x X o ; chaque valeur passe par
+ *             une specification complete (drapeaux x largeur x precision) tiree en
+ *             rotation dans une matrice de 1 800 specifications, et vingt valeurs
+ *             sentinelles passent par la matrice ENTIERE ;
+ *           - flottants : 1 000 000 de doubles (motifs de bits aleatoires sur toute la
+ *             plage + liste de cas limites) a chaque precision 0..17 pour %f, %e, %g,
+ *             soit 54 conversions par double ; les cas limites passent aussi par une
+ *             matrice de drapeaux/largeurs ;
+ *           - %a separement (meme exigence : zero difference) ;
+ *           - la semantique snprintf : retour = longueur qui aurait ete ecrite,
+ *             troncature terminee, tampon nul, %n, %*, %.*, hh h l ll j z t ;
+ *           - les egalites d'arrondi (temoins de la mutation « tronquer au lieu
+ *             d'arrondir ») : 0,125 -> 0.12 (pair), 0,375 -> 0.38 (pair), 0,5 -> 0,
+ *             1,5 -> 2, 2,5 -> 2.
+ *          Zero difference = vert ; toute difference est imprimee avec la valeur en hex.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>

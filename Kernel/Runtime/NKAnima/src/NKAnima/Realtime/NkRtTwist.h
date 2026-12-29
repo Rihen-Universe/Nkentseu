@@ -1,62 +1,58 @@
+/**
+ * @file NkRtTwist.h
+ * @brief La torsion des os : la mesurer (balancement et torsion), la borner en reportant l'excédent, et la répartir
+ *        sur des os de torsion et sur les poids de peau.
+ * @details LA TORSION DES OS (13/10/2026).
+ *
+ *          D'OU VIENT CE FICHIER. Le patient virtuel de PV3DE : « quand le patient bouge
+ *          ses mains on dirait que c'est pas logique, ca se tord tres mal, pas de muscle
+ *          qui suit, on dirait juste un elastique tendre, mou » (Rodolf, 13/10). Rien, ni
+ *          dans PV3DE ni ici, ne bornait ni ne repartissait la torsion d'un os : « c'est
+ *          pour ca qu'il devait utiliser NKAnima ». L'outil manquait a NKAnima.
+ *
+ *          LE DEFAUT. Un squelette sans os de torsion (Biped exporte nu : Clavicle ->
+ *          UpperArm -> Forearm -> Hand) fait TOUTE la rotation d'un os autour de son
+ *          propre axe a son articulation : quelques centimetres de peau se vrillent (le
+ *          « papier de bonbon »). Un vrai poignet ne tourne presque pas : c'est
+ *          l'avant-bras qui tourne, sur toute sa longueur. Un critere de LONGUEUR d'arete
+ *          ne le voit pas : une peau vrillee garde ses longueurs le long de l'os.
+ *
+ *          CE QUE CE FICHIER OFFRE, en fonctions pures (ni etat, ni allocation, ni
+ *          fenetre), qui ne supposent RIEN des reperes des os (l'axe d'un os est donne) :
+ *
+ *            1. MESURER — NkRtSwingTwist : une rotation = une TORSION (l'os tourne autour
+ *               de son axe) suivie d'un BALANCEMENT (l'axe de l'os change de direction :
+ *               l'articulation plie). NkRtBoneTwist : la torsion d'un os depuis une rotation
+ *               de reference (sa pose de liaison). NkRtChildTwist : celle d'un os autour
+ *               de l'axe de son PARENT (la main autour de l'avant-bras).
+ *            2. BORNER ET REPORTER — NkRtLimitTwistCarry : la torsion d'un os est ramenee
+ *               dans sa borne, et l'excedent passe a son parent, qui tourne d'autant
+ *               autour de SON axe ; l'os garde sa place et son orientation dans le monde
+ *               (s'il est attache sur l'axe du parent, ce qui est le cas d'une main).
+ *            3. REPARTIR — les OS DE TORSION. Une chaine (NkRtTwistChain) place des
+ *               stations le long d'un os ; NkRtTwistReweight partage le poids de peau
+ *               qu'un sommet avait sur l'os entre les deux stations qui l'encadrent ;
+ *               NkRtTwistStationAngle dit de combien chaque station tourne autour de l'axe.
+ *               Deux regimes :
+ *                 - NK_RtTwistMode_Follow_Child (l'avant-bras) : la torsion vient de l'os
+ *                   SUIVANT (la main). La peau ne tourne pas au coude, tourne avec la main
+ *                   au poignet, et de s en s entre les deux.
+ *                 - NK_RtTwistMode_Hold_Parent (le bras) : l'os lui-meme tourne contre son
+ *                   parent. La peau reste avec l'epaule a l'origine (elle est detournee de
+ *                   toute la torsion), suit l'os a son bout.
+ *
+ *          CONVENTIONS : celles de NkRtMath.h -- quaternions (x, y, z, w), produit de
+ *          Hamilton, rotation active ; une rotation locale d'os porte les vecteurs du
+ *          repere de l'os dans celui de son parent. Angles en RADIANS.
+ * @ingroup NKAnima
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKANIMA_NKRTTWIST_H__
 #define __NKENTSEU_NKANIMA_NKRTTWIST_H__
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-/**
- * @file NkRtTwist.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief La torsion des os : la mesurer (balancement et torsion), la borner en reportant l'excédent, et la répartir
- *        sur des os de torsion et sur les poids de peau.
- * @ingroup NKAnima
- */
-
-// =============================================================================
-// Realtime/NkRtTwist.h — LA TORSION DES OS (13/10/2026).
-//
-// D'OU VIENT CE FICHIER. Le patient virtuel de PV3DE : « quand le patient bouge
-// ses mains on dirait que c'est pas logique, ca se tord tres mal, pas de muscle
-// qui suit, on dirait juste un elastique tendre, mou » (Rodolf, 13/10). Rien, ni
-// dans PV3DE ni ici, ne bornait ni ne repartissait la torsion d'un os : « c'est
-// pour ca qu'il devait utiliser NKAnima ». L'outil manquait a NKAnima.
-//
-// LE DEFAUT. Un squelette sans os de torsion (Biped exporte nu : Clavicle ->
-// UpperArm -> Forearm -> Hand) fait TOUTE la rotation d'un os autour de son
-// propre axe a son articulation : quelques centimetres de peau se vrillent (le
-// « papier de bonbon »). Un vrai poignet ne tourne presque pas : c'est
-// l'avant-bras qui tourne, sur toute sa longueur. Un critere de LONGUEUR d'arete
-// ne le voit pas : une peau vrillee garde ses longueurs le long de l'os.
-//
-// CE QUE CE FICHIER OFFRE, en fonctions pures (ni etat, ni allocation, ni
-// fenetre), qui ne supposent RIEN des reperes des os (l'axe d'un os est donne) :
-//
-//   1. MESURER — NkRtSwingTwist : une rotation = une TORSION (l'os tourne autour
-//      de son axe) suivie d'un BALANCEMENT (l'axe de l'os change de direction :
-//      l'articulation plie). NkRtBoneTwist : la torsion d'un os depuis une rotation
-//      de reference (sa pose de liaison). NkRtChildTwist : celle d'un os autour
-//      de l'axe de son PARENT (la main autour de l'avant-bras).
-//   2. BORNER ET REPORTER — NkRtLimitTwistCarry : la torsion d'un os est ramenee
-//      dans sa borne, et l'excedent passe a son parent, qui tourne d'autant
-//      autour de SON axe ; l'os garde sa place et son orientation dans le monde
-//      (s'il est attache sur l'axe du parent, ce qui est le cas d'une main).
-//   3. REPARTIR — les OS DE TORSION. Une chaine (NkRtTwistChain) place des
-//      stations le long d'un os ; NkRtTwistReweight partage le poids de peau
-//      qu'un sommet avait sur l'os entre les deux stations qui l'encadrent ;
-//      NkRtTwistStationAngle dit de combien chaque station tourne autour de l'axe.
-//      Deux regimes :
-//        - NK_RtTwistMode_Follow_Child (l'avant-bras) : la torsion vient de l'os
-//          SUIVANT (la main). La peau ne tourne pas au coude, tourne avec la main
-//          au poignet, et de s en s entre les deux.
-//        - NK_RtTwistMode_Hold_Parent (le bras) : l'os lui-meme tourne contre son
-//          parent. La peau reste avec l'epaule a l'origine (elle est detournee de
-//          toute la torsion), suit l'os a son bout.
-//
-// CONVENTIONS : celles de NkRtMath.h -- quaternions (x, y, z, w), produit de
-// Hamilton, rotation active ; une rotation locale d'os porte les vecteurs du
-// repere de l'os dans celui de son parent. Angles en RADIANS.
-// =============================================================================
 
 #include "NKAnima/Realtime/NkRtMath.h"
 

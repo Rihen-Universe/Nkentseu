@@ -1,80 +1,74 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
 /**
  * @file NkParticles2D.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le solveur unifié de particules 2D (corps mous, blobs, fluides, sable, cristaux, tissus, cordes), couplé
  *        dans les deux sens aux corps rigides de NkPhysicsWorld, et ce qu'il faut pour en faire un personnage de jeu.
+ * @details POURQUOI UN SOLVEUR A COTE DE NkPhysicsWorld, ET PAS DEDANS
+ *            NkPhysicsWorld resout des CORPS RIGIDES par impulses sequentielles. Une
+ *            gelee, un blob ou de l'eau n'ont pas de pose : ce sont des NUAGES de
+ *            particules tenus par des contraintes. La methode qui les traite tous d'un
+ *            seul geste est la dynamique par positions (Muller et al., « Position Based
+ *            Dynamics », 2006 ; Macklin et al., « Unified Particle Physics for Real-Time
+ *            Applications », SIGGRAPH 2014). Tout ce qui est ICI se touche : un blob
+ *            tombe dans l'eau, le sable s'amasse sur un tissu, un ballon rebondit sur un
+ *            cristal. C'est precisement ce que deux solveurs separes ne savent pas faire.
+ *
+ *          ET POURQUOI PAS NkCloth POUR LE TISSU
+ *            NkCloth est un tissu 3D haute fidelite pour VETEMENTS : champ de distance du
+ *            corps, colliders animes, auto-collision par hachage. Il ne collisionne
+ *            qu'avec des FORMES. Un tissu 2D qui retient de l'eau ou recoit un blob doit
+ *            vivre dans le meme solveur que cette eau et ce blob. Les deux coexistent :
+ *            ils ne repondent pas a la meme question.
+ *
+ *          LE COUPLAGE AVEC LES CORPS RIGIDES (dans les deux sens)
+ *            `Step(dt, rigides)` lit les formes du NkPhysicsWorld (cercle, boite
+ *            orientee, capsule, segment 2D). Chaque contact particule / forme fait deux
+ *            choses :
+ *              POSITION   la particule sort de la forme (contrainte d'inegalite PBD) ;
+ *                         le corps, lui, n'est deplace que par SON solveur ;
+ *              IMPULSION  sur la vitesse relative d'approche, impulse par impulse, la
+ *                         vitesse du corps etant tenue a jour entre deux particules
+ *                         (impulses sequentielles), frottement de Coulomb compris.
+ *            Un tas pose sur une caisse lui transmet ainsi son poids, et un blob lance
+ *            sur une caisse libre conserve la quantite de mouvement (temoin q6).
+ *            Un corps statique ou cinematique n'est que repoussant.
+ *            ⚠️ Appeler `Step` AVANT `NkPhysicsWorld::Step` du meme pas fixe : les
+ *            impulses donnees ici sont integrees par le solveur rigide juste apres.
+ *
+ *          LA METHODE D'UN SOUS-PAS (N sous-pas d'une iteration : Macklin 2019)
+ *            1. Predire     v += a h ; x* = x + v h           (gravite, vent, chaleur)
+ *            2. Grille      une construction par sous-pas, une liste de paires relue 4 fois
+ *            3. Saisie      la souris tire AVANT les contraintes
+ *            4. Liens       XPBD (Macklin 2016), rupture, plasticite de Maxwell (blob)
+ *            5. Pression    le ballon : contrainte d'AIRE (anneau gonfle)
+ *            6. Forme       appariement de forme (Muller 2005) : la gelee
+ *            7. Particules  double relaxation de densite (Clavet 2005) + collisions,
+ *                           frottement de Coulomb en positions (Macklin 2014 §6.1)
+ *            8. Rigides     contacts avec les corps de NkPhysicsWorld (voir plus haut)
+ *           8b. Attaches    particules tenues a un point d'un rigide (2026-09-29)
+ *            9. Limites     sol, murs, plafond (facultatifs)
+ *           10. Vitesses    v = (x - x_prec) / h, restitution
+ *           11. Viscosite   XSPH, moyenne ponderee (stable a toute viscosite <= 0,5)
+ *           12. Amortisseurs le long des liens (corps mous qui ne doivent pas rebondir)
+ *
+ *          ET POUR LE JEU (2026-09-29, NkParticles2DGame.cpp) : poussee AJOUTEE, contacts
+ *          tenus sur le PAS ENTIER (le drapeau `contact` d'une particule, lui, meurt a
+ *          chaque sous-pas), evenements DEBUT / FIN (rigides, zones, autres corps mous),
+ *          parties nommees, attaches, saisies par pointeur, corps relies. Les zones
+ *          (corps rigides NK_BodyFlags_Trigger) se jugent une fois par pas, apres les sous-pas.
+ *
+ *          UNITES : le metre, la seconde, le kilogramme — comme NkPhysicsWorld. Y vers le
+ *          HAUT. La raideur est une COMPLIANCE (XPBD) : elle ne depend ni du pas ni du
+ *          nombre de sous-pas, et pas davantage de l'unite de longueur.
+ *
+ *          Zero STL. Aucune allocation par pas en regime etabli (les tampons grandissent
+ *          puis restent).
  * @ingroup PhysicsModule
  * @note Le commentaire qui suit dit la méthode d'un sous-pas et l'ordre d'appel : Step AVANT NkPhysicsWorld::Step.
  *       Les fonctions du jeu sont écrites dans NkParticles2DGame.cpp.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// =============================================================================
-// NkParticles2D.h — SOLVEUR UNIFIE DE PARTICULES 2D : corps mous, blobs,
-// fluides, sable, cristaux, tissus, cordes — couple aux corps rigides (2026-09-29).
-//
-// POURQUOI UN SOLVEUR A COTE DE NkPhysicsWorld, ET PAS DEDANS
-//   NkPhysicsWorld resout des CORPS RIGIDES par impulses sequentielles. Une
-//   gelee, un blob ou de l'eau n'ont pas de pose : ce sont des NUAGES de
-//   particules tenus par des contraintes. La methode qui les traite tous d'un
-//   seul geste est la dynamique par positions (Muller et al., « Position Based
-//   Dynamics », 2006 ; Macklin et al., « Unified Particle Physics for Real-Time
-//   Applications », SIGGRAPH 2014). Tout ce qui est ICI se touche : un blob
-//   tombe dans l'eau, le sable s'amasse sur un tissu, un ballon rebondit sur un
-//   cristal. C'est precisement ce que deux solveurs separes ne savent pas faire.
-//
-// ET POURQUOI PAS NkCloth POUR LE TISSU
-//   NkCloth est un tissu 3D haute fidelite pour VETEMENTS : champ de distance du
-//   corps, colliders animes, auto-collision par hachage. Il ne collisionne
-//   qu'avec des FORMES. Un tissu 2D qui retient de l'eau ou recoit un blob doit
-//   vivre dans le meme solveur que cette eau et ce blob. Les deux coexistent :
-//   ils ne repondent pas a la meme question.
-//
-// LE COUPLAGE AVEC LES CORPS RIGIDES (dans les deux sens)
-//   `Step(dt, rigides)` lit les formes du NkPhysicsWorld (cercle, boite
-//   orientee, capsule, segment 2D). Chaque contact particule / forme fait deux
-//   choses :
-//     POSITION   la particule sort de la forme (contrainte d'inegalite PBD) ;
-//                le corps, lui, n'est deplace que par SON solveur ;
-//     IMPULSION  sur la vitesse relative d'approche, impulse par impulse, la
-//                vitesse du corps etant tenue a jour entre deux particules
-//                (impulses sequentielles), frottement de Coulomb compris.
-//   Un tas pose sur une caisse lui transmet ainsi son poids, et un blob lance
-//   sur une caisse libre conserve la quantite de mouvement (temoin q6).
-//   Un corps statique ou cinematique n'est que repoussant.
-//   ⚠️ Appeler `Step` AVANT `NkPhysicsWorld::Step` du meme pas fixe : les
-//   impulses donnees ici sont integrees par le solveur rigide juste apres.
-//
-// LA METHODE D'UN SOUS-PAS (N sous-pas d'une iteration : Macklin 2019)
-//   1. Predire     v += a h ; x* = x + v h           (gravite, vent, chaleur)
-//   2. Grille      une construction par sous-pas, une liste de paires relue 4 fois
-//   3. Saisie      la souris tire AVANT les contraintes
-//   4. Liens       XPBD (Macklin 2016), rupture, plasticite de Maxwell (blob)
-//   5. Pression    le ballon : contrainte d'AIRE (anneau gonfle)
-//   6. Forme       appariement de forme (Muller 2005) : la gelee
-//   7. Particules  double relaxation de densite (Clavet 2005) + collisions,
-//                  frottement de Coulomb en positions (Macklin 2014 §6.1)
-//   8. Rigides     contacts avec les corps de NkPhysicsWorld (voir plus haut)
-//  8b. Attaches    particules tenues a un point d'un rigide (2026-09-29)
-//   9. Limites     sol, murs, plafond (facultatifs)
-//  10. Vitesses    v = (x - x_prec) / h, restitution
-//  11. Viscosite   XSPH, moyenne ponderee (stable a toute viscosite <= 0,5)
-//  12. Amortisseurs le long des liens (corps mous qui ne doivent pas rebondir)
-//
-// ET POUR LE JEU (2026-09-29, NkParticles2DGame.cpp) : poussee AJOUTEE, contacts
-// tenus sur le PAS ENTIER (le drapeau `contact` d'une particule, lui, meurt a
-// chaque sous-pas), evenements DEBUT / FIN (rigides, zones, autres corps mous),
-// parties nommees, attaches, saisies par pointeur, corps relies. Les zones
-// (corps rigides NK_BodyFlags_Trigger) se jugent une fois par pas, apres les sous-pas.
-//
-// UNITES : le metre, la seconde, le kilogramme — comme NkPhysicsWorld. Y vers le
-// HAUT. La raideur est une COMPLIANCE (XPBD) : elle ne depend ni du pas ni du
-// nombre de sous-pas, et pas davantage de l'unite de longueur.
-//
-// Zero STL. Aucune allocation par pas en regime etabli (les tampons grandissent
-// puis restent).
-// =============================================================================
+
 #pragma once
 
 #ifndef __NKENTSEU_NKPHYSICS_NKPARTICLES2D_H__

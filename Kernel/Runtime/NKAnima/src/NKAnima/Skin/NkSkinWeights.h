@@ -1,41 +1,35 @@
+/**
+ * @file NkSkinWeights.h
+ * @brief Les poids de peau : combien chaque os tire chaque sommet ; poids automatiques (chaleur, voxels géodésiques,
+ *        proximité), peinture, verrous et vérification.
+ * @details Skin/ — la PEAU : le maillage qu'un squelette deforme, ses poids (automatiques et peints).
+ *
+ *          NkSkinWeights      jusqu'a 8 influences par sommet pendant l'EDITION (la
+ *                             peinture en ajoute avant qu'on limite) ; le GPU en prend 4
+ *          NkAutoWeights      les poids AUTOMATIQUES, deux methodes :
+ *                               - CHALEUR (Baran & Popovic 2007, « Automatic Weights » de
+ *                                 Blender) : chaque os chauffe les sommets dont il est le
+ *                                 plus proche, la chaleur DIFFUSE sur la surface
+ *                                 (laplacien cotangent) ;
+ *                               - VOXELS GEODESIQUES (Dionne & de Lasa 2013, la liaison
+ *                                 « geodesic voxel » de Maya et d'Unreal) : le volume est
+ *                                 voxelise, la distance de chaque os se mesure A
+ *                                 L'INTERIEUR du volume -- un bras colle au flanc ne tire
+ *                                 pas le flanc, l'air entre eux ne compte pas ;
+ *                             plus la PROXIMITE simple (l'os le plus proche), pour comparer.
+ *          NkWeightBrush      la PEINTURE : ajouter, soustraire, lisser, remplacer ;
+ *                             normalisation automatique, symetrie X
+ *          NkCheckWeights     la VERIFICATION : os orphelins, sommets sans poids, sommes
+ *                             fausses, trop d'influences
+ * @ingroup NKAnima
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKANIMA_NKSKINWEIGHTS_H__
 #define __NKENTSEU_NKANIMA_NKSKINWEIGHTS_H__
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// Skin/ — la PEAU : le maillage qu'un squelette deforme, ses poids (automatiques et peints).
-// -----------------------------------------------------------------------------
-// FICHIER: NKAnima/Skin/NkSkinWeights.h
-// DESCRIPTION: LES POIDS DE PEAU — combien chaque os tire chaque sommet.
-//
-//   NkSkinWeights      jusqu'a 8 influences par sommet pendant l'EDITION (la
-//                      peinture en ajoute avant qu'on limite) ; le GPU en prend 4
-//   NkAutoWeights      les poids AUTOMATIQUES, deux methodes :
-//                        - CHALEUR (Baran & Popovic 2007, « Automatic Weights » de
-//                          Blender) : chaque os chauffe les sommets dont il est le
-//                          plus proche, la chaleur DIFFUSE sur la surface
-//                          (laplacien cotangent) ;
-//                        - VOXELS GEODESIQUES (Dionne & de Lasa 2013, la liaison
-//                          « geodesic voxel » de Maya et d'Unreal) : le volume est
-//                          voxelise, la distance de chaque os se mesure A
-//                          L'INTERIEUR du volume -- un bras colle au flanc ne tire
-//                          pas le flanc, l'air entre eux ne compte pas ;
-//                      plus la PROXIMITE simple (l'os le plus proche), pour comparer.
-//   NkWeightBrush      la PEINTURE : ajouter, soustraire, lisser, remplacer ;
-//                      normalisation automatique, symetrie X
-//   NkCheckWeights     la VERIFICATION : os orphelins, sommets sans poids, sommes
-//                      fausses, trop d'influences
-// -----------------------------------------------------------------------------
-
-/**
- * @file NkSkinWeights.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Les poids de peau : combien chaque os tire chaque sommet ; poids automatiques (chaleur, voxels géodésiques,
- *        proximité), peinture, verrous et vérification.
- * @ingroup NKAnima
- */
 
 #include "NKAnima/Rig/NkArmature.h"
 #include "NKAnima/Skin/NkSkinMesh.h"

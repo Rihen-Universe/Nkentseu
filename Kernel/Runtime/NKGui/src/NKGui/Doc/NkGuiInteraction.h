@@ -1,23 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkGuiInteraction.h
+ * @brief Ce qui s'exécute dans un document `.nkgui` : l'état d'apparence, les comportements et leurs actions.
+ * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-interaction.md
+ * @ingroup NKGui
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKGUI_NKGUIINTERACTION_H__
 #define __NKENTSEU_NKGUI_NKGUIINTERACTION_H__
-// -----------------------------------------------------------------------------
-// @File    NkGuiInteraction.h
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-
-/**
- * @file NkGuiInteraction.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Ce qui s'exécute dans un document `.nkgui` : l'état d'apparence, les comportements et leurs actions.
- * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-interaction.md
- * @ingroup NKGui
- */
 
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKContainers/String/NkString.h"
@@ -2444,10 +2437,5 @@ namespace nkentseu {
 
 	} // namespace nkgui
 } // namespace nkentseu
-
-// =============================================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
 
 #endif // __NKENTSEU_NKGUI_NKGUIINTERACTION_H__

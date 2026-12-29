@@ -1,33 +1,33 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKAnima/tests/test_constraints.cpp : LE BANC DES CONTRAINTES D'OS
-// (Realtime/NkRtConstraints.h, 14/10/2026) : l'IK d'une chaine de N os, la visee,
-// les limites d'angle (balancement en ellipse + torsion).
-//
-// D'ou il vient : le document produit de NkAnimaEditor (design/07, § 4.4, manque
-// n° 7) demande une chaine IK a plus de deux os et des limites d'angle ; les yeux
-// du patient de PV3DE et les personnages de Nogee ont besoin de regarder une cible.
-//
-// Chaque critere est MESURE (la valeur est imprimee) ; sa mutation, posee dans le
-// MEME binaire par NK_RT_MUTATION, doit le faire rougir :
-//
-//   le bout de la chaine atteint la cible, la base tient     chain_no_anchor (CT1)
-//   les joints interieurs plient du cote du pole             chain_pole_off  (CT2)
-//   le dosage a 0,5 fait la moitie de l'angle                weight_full     (CT3, CT5)
-//   la visee garde le haut (pas de roulis)                   aim_no_up       (CT4)
-//   la visee ne sort pas de son cone                         aim_no_limit    (CT5)
-//   le balancement reste dans l'ellipse, la torsion bornee   limit_off       (CT6)
-//   la copie ignore la rotation du parent de la source       copy_world_naive (CT7) ; weight_full (CT7)
-//   la chaine suit la courbe, pas le polygone des points     spline_chord    (CT8)
-//   une chaine fausse est refusee                            chain_no_check  (CT9)
-//   le genou ne claque pas pres de la jambe tendue           soft_reach_off  (CT10)
-//   le passage FK -> IK ne fait pas sauter le membre         pole_flat       (CT11)
-//   le pli de chaque joint reste borne pendant la resolution bend_free       (CT12)
-//
-//   NK_RT_MUTATION=chain_no_anchor ./Build/Tests/Debug-Windows/NKAnima_Tests.exe
-// =============================================================================
+/**
+ * @file test_constraints.cpp
+ * @brief LE BANC DES CONTRAINTES D'OS
+ *        (Realtime/NkRtConstraints.h, 14/10/2026) : l'IK d'une chaine de N os, la visee,
+ *        les limites d'angle (balancement en ellipse + torsion).
+ * @details D'ou il vient : le document produit de NkAnimaEditor (design/07, § 4.4, manque
+ *          n° 7) demande une chaine IK a plus de deux os et des limites d'angle ; les yeux
+ *          du patient de PV3DE et les personnages de Nogee ont besoin de regarder une cible.
+ *
+ *          Chaque critere est MESURE (la valeur est imprimee) ; sa mutation, posee dans le
+ *          MEME binaire par NK_RT_MUTATION, doit le faire rougir :
+ *
+ *            le bout de la chaine atteint la cible, la base tient     chain_no_anchor (CT1)
+ *            les joints interieurs plient du cote du pole             chain_pole_off  (CT2)
+ *            le dosage a 0,5 fait la moitie de l'angle                weight_full     (CT3, CT5)
+ *            la visee garde le haut (pas de roulis)                   aim_no_up       (CT4)
+ *            la visee ne sort pas de son cone                         aim_no_limit    (CT5)
+ *            le balancement reste dans l'ellipse, la torsion bornee   limit_off       (CT6)
+ *            la copie ignore la rotation du parent de la source       copy_world_naive (CT7) ; weight_full (CT7)
+ *            la chaine suit la courbe, pas le polygone des points     spline_chord    (CT8)
+ *            une chaine fausse est refusee                            chain_no_check  (CT9)
+ *            le genou ne claque pas pres de la jambe tendue           soft_reach_off  (CT10)
+ *            le passage FK -> IK ne fait pas sauter le membre         pole_flat       (CT11)
+ *            le pli de chaque joint reste borne pendant la resolution bend_free       (CT12)
+ *
+ *            NK_RT_MUTATION=chain_no_anchor ./Build/Tests/Debug-Windows/NKAnima_Tests.exe
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>
 

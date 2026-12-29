@@ -1,15 +1,10 @@
-// -----------------------------------------------------------------------------
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-
 /**
  * @file NkGuiInclusions.inl
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief La résolution des inclusions, et les quatre refus qu'elle sait dire.
  * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-composants.md
  * @ingroup NKGui
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 namespace nkentseu {

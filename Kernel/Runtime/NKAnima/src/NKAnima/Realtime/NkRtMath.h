@@ -1,35 +1,31 @@
+/**
+ * @file NkRtMath.h
+ * @brief Les outils de calcul de la physique d'animation en temps réel : vecteurs, quaternions (x, y, z, w ; produit
+ *        de Hamilton ; rotation active v' = q v q*) et matrices de NKMath, en ligne, sans état ni allocation.
+ * @details LES OUTILS DE CALCUL de la physique d'animation EN TEMPS
+ *          REEL (ressorts, IK des pieds, equilibre, ragdoll). Des fonctions en ligne, sans
+ *          etat, sans allocation.
+ *
+ *          ⚠️ Pourquoi pas NKMath::NkQuatf : les solveurs n'en ont besoin que de six
+ *          operations, et ce module doit rester lisible a la lecture du code -- une
+ *          convention de quaternion devinee est exactement le genre de defaut qui ne se
+ *          voit qu'a l'ecran. Ici : (x, y, z, w), w reel, produit de Hamilton, rotation
+ *          active v' = q v q*. Et pas Rig/NkRigMath.h : il appartient a l'atelier, qui
+ *          quittera ce module (la scission) ; le temps reel, lui, reste.
+ *
+ *          Matrices : celles de NKMath (colonnes : m00..m02 = axe X, m30..m32 =
+ *          translation). Une rotation appliquee a une matrice MONDE tourne ses trois
+ *          colonnes d'axes et son origine autour d'un pivot : l'echelle eventuelle des
+ *          colonnes est gardee.
+ * @ingroup NKAnima
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKANIMA_NKRTMATH_H__
 #define __NKENTSEU_NKANIMA_NKRTMATH_H__
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// Realtime/NkRtMath.h — LES OUTILS DE CALCUL de la physique d'animation EN TEMPS
-// REEL (ressorts, IK des pieds, equilibre, ragdoll). Des fonctions en ligne, sans
-// etat, sans allocation.
-//
-// ⚠️ Pourquoi pas NKMath::NkQuatf : les solveurs n'en ont besoin que de six
-// operations, et ce module doit rester lisible a la lecture du code -- une
-// convention de quaternion devinee est exactement le genre de defaut qui ne se
-// voit qu'a l'ecran. Ici : (x, y, z, w), w reel, produit de Hamilton, rotation
-// active v' = q v q*. Et pas Rig/NkRigMath.h : il appartient a l'atelier, qui
-// quittera ce module (la scission) ; le temps reel, lui, reste.
-//
-// Matrices : celles de NKMath (colonnes : m00..m02 = axe X, m30..m32 =
-// translation). Une rotation appliquee a une matrice MONDE tourne ses trois
-// colonnes d'axes et son origine autour d'un pivot : l'echelle eventuelle des
-// colonnes est gardee.
-// =============================================================================
-
-/**
- * @file NkRtMath.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Les outils de calcul de la physique d'animation en temps réel : vecteurs, quaternions (x, y, z, w ; produit
- *        de Hamilton ; rotation active v' = q v q*) et matrices de NKMath, en ligne, sans état ni allocation.
- * @ingroup NKAnima
- */
 
 #include "NKCore/NkTypes.h"
 #include "NKMath/NKMath.h"

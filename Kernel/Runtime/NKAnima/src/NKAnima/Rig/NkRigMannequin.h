@@ -1,32 +1,29 @@
+/**
+ * @file NkRigMannequin.h
+ * @brief Des mannequins de test fabriqués par le calcul : un maillage sans squelette, fermé et d'un seul tenant, pour
+ *        éprouver le rig et les poids automatiques.
+ * @details Rig/ — le rig 3D : armature editable (tete/queue/roulis), rig automatique, document du rig.
+ *
+ *          FICHIER: NKAnima/Rig/NkRigMannequin.h
+ *          des MANNEQUINS DE TEST, fabriques par le calcul : un maillage
+ *            SANS squelette, ferme et d'un seul tenant, sur lequel le rig automatique
+ *            et les poids automatiques s'eprouvent (bancs, captures, premier essai dans
+ *            NkAnimaEditor).
+ *
+ *            Un mannequin d'atelier, pas un personnage : des volumes lisses (capsules et
+ *            ellipsoides fondus), une tete en oeuf SANS visage -- aucun trait, donc aucun
+ *            trait « ethnique ». La surface est extraite d'une fonction de distance
+ *            (« surface nets ») : un seul maillage etanche, ce qu'aucune union de
+ *            primitives separees ne donnerait.
+ * @ingroup NKAnima
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKANIMA_NKRIGMANNEQUIN_H__
 #define __NKENTSEU_NKANIMA_NKRIGMANNEQUIN_H__
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// Rig/ — le rig 3D : armature editable (tete/queue/roulis), rig automatique, document du rig.
-// -----------------------------------------------------------------------------
-// FICHIER: NKAnima/Rig/NkRigMannequin.h
-// DESCRIPTION: des MANNEQUINS DE TEST, fabriques par le calcul : un maillage
-//   SANS squelette, ferme et d'un seul tenant, sur lequel le rig automatique
-//   et les poids automatiques s'eprouvent (bancs, captures, premier essai dans
-//   NkAnimaEditor).
-//
-//   Un mannequin d'atelier, pas un personnage : des volumes lisses (capsules et
-//   ellipsoides fondus), une tete en oeuf SANS visage -- aucun trait, donc aucun
-//   trait « ethnique ». La surface est extraite d'une fonction de distance
-//   (« surface nets ») : un seul maillage etanche, ce qu'aucune union de
-//   primitives separees ne donnerait.
-// -----------------------------------------------------------------------------
-
-/**
- * @file NkRigMannequin.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Des mannequins de test fabriqués par le calcul : un maillage sans squelette, fermé et d'un seul tenant, pour
- *        éprouver le rig et les poids automatiques.
- * @ingroup NKAnima
- */
 
 #include "NKAnima/Skin/NkSkinMesh.h"
 

@@ -1,30 +1,22 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKAnimPhysics/NkAutoPose.h
-// -----------------------------------------------------------------------------
-// M3.5 (NkAnima — physique d'animation façon Cascadeur) : AUTO-POSING. Brique 5/6.
-// Génère des poses INTERMÉDIAIRES physiquement plausibles entre deux clés : au lieu
-// d'un simple lerp (qui peut faire basculer le personnage), on interpole PUIS on
-// passe la pose par le correcteur d'équilibre (M3.4, NkPoseBalancer) → l'entre-deux
-// reste en équilibre. Pondération réglable (curseur intention artistique ↔ physique).
-// Pure Foundation (NKMath + NKContainers) : AUCUN GPU, testable headless.
-//
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
+/**
+ * @file NkAutoPose.h
+ * @brief La pose automatique : une interpolation entre deux poses, corrigée pour que la pose intermédiaire reste en
+ *        équilibre.
+ * @details M3.5 (NkAnima — physique d'animation façon Cascadeur) : AUTO-POSING. Brique 5/6.
+ *          Génère des poses INTERMÉDIAIRES physiquement plausibles entre deux clés : au lieu
+ *          d'un simple lerp (qui peut faire basculer le personnage), on interpole PUIS on
+ *          passe la pose par le correcteur d'équilibre (M3.4, NkPoseBalancer) → l'entre-deux
+ *          reste en équilibre. Pondération réglable (curseur intention artistique ↔ physique).
+ *          Pure Foundation (NKMath + NKContainers) : AUCUN GPU, testable headless.
+ * @ingroup NKAnima
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKANIMA_NKAUTOPOSE_H__
 #define __NKENTSEU_NKANIMA_NKAUTOPOSE_H__
-
-/**
- * @file NkAutoPose.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief La pose automatique : une interpolation entre deux poses, corrigée pour que la pose intermédiaire reste en
- *        équilibre.
- * @ingroup NKAnima
- */
 
 #include "NKCore/NkTypes.h"
 #include "NKMath/NKMath.h"

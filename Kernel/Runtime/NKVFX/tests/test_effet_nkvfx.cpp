@@ -1,20 +1,20 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// test_effet_nkvfx.cpp (NKVFX, 24/12/2026)
-// =============================================================================
-// LE BANC DE L'EFFET .nkvfx DANS LE RENDU 3D (NKVFX/NkVfxEffet.h : le producteur de NKVFXCore devenu le stockage d'un
-// émetteur de NkVFXSystem). Le texte est celui de NKVFXCore/presets/feu.nkvfx. Critères ÉCRITS AVANT LA MESURE :
-//   E1 le plan : après 30 pas de 1/60 s, plan (axeX = +z, axeY = +y) autour de (2, 3, 4), chaque enregistrement vaut
-//      la particule d'un producteur TÉMOIN indépendant (même texte, mêmes pas) posée dans ce plan, à 1e-6 près
-//      (position), taille et angle égaux ; au moins 10 particules. NÉGATIF dans ce binaire : la même comparaison avec
-//      les axes échangés échoue (le critère sait voir une faute de plan). CONTRE-ÉPREUVE :
-//      NK_WS_MUTATION=vfx-effet-plan (x et y échangés dans le produit) le rougit ;
-//   E2 la couleur : l'octet bas de chaque enregistrement est le rouge du producteur (0xRRGGBBAA >> 24), l'octet haut
-//      son alpha ;
-//   E3 ce que l'hôte lit pour sa description 3D : plafond 1024 (celui du feu), un émetteur, additif (« additif=oui ») ;
-//   E4 rien en silence : un texte faux rend nul, avec une raison et une ligne (> 0).
-// =============================================================================
+/**
+ * @file test_effet_nkvfx.cpp
+ * @brief test_effet_nkvfx.cpp (NKVFX, 24/12/2026)
+ * @details LE BANC DE L'EFFET .nkvfx DANS LE RENDU 3D (NKVFX/NkVfxEffet.h : le producteur de NKVFXCore devenu le stockage d'un
+ *          émetteur de NkVFXSystem). Le texte est celui de NKVFXCore/presets/feu.nkvfx. Critères ÉCRITS AVANT LA MESURE :
+ *            E1 le plan : après 30 pas de 1/60 s, plan (axeX = +z, axeY = +y) autour de (2, 3, 4), chaque enregistrement vaut
+ *               la particule d'un producteur TÉMOIN indépendant (même texte, mêmes pas) posée dans ce plan, à 1e-6 près
+ *               (position), taille et angle égaux ; au moins 10 particules. NÉGATIF dans ce binaire : la même comparaison avec
+ *               les axes échangés échoue (le critère sait voir une faute de plan). CONTRE-ÉPREUVE :
+ *               NK_WS_MUTATION=vfx-effet-plan (x et y échangés dans le produit) le rougit ;
+ *            E2 la couleur : l'octet bas de chaque enregistrement est le rouge du producteur (0xRRGGBBAA >> 24), l'octet haut
+ *               son alpha ;
+ *            E3 ce que l'hôte lit pour sa description 3D : plafond 1024 (celui du feu), un émetteur, additif (« additif=oui ») ;
+ *            E4 rien en silence : un texte faux rend nul, avec une raison et une ligne (> 0).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>

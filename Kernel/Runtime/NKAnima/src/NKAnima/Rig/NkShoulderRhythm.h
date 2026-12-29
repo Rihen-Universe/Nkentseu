@@ -1,26 +1,20 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// NkShoulderRhythm.h -- le rythme de l'epaule (rythme scapulo-humeral, Inman 2:1)
-//
-// (08/12/2026, CRITERES_27 section 2) Quand le bras s'eleve au-dela du repos (et au moins de
-// 30 deg depuis la verticale), la clavicule suit environ un tiers de l'elevation ; le bras fait le reste. Regle de
-// pose : l'appelant tourne la clavicule de NkShoulderClavicleRhythm(...) autour de sa tete, puis le bras du reste
-// autour de la sienne, le meme axe. Etude : le banc --banc-torsion-rig la lit derriere NK_RIG27_RY=1 seulement.
-// -----------------------------------------------------------------------------
+/**
+ * @file NkShoulderRhythm.h
+ * @brief Le rythme de l'épaule (rythme scapulo-huméral, Inman 2:1) : la part de la clavicule dans une élévation du
+ *        bras.
+ * @details (08/12/2026, CRITERES_27 section 2) Quand le bras s'eleve au-dela du repos (et au moins de
+ *          30 deg depuis la verticale), la clavicule suit environ un tiers de l'elevation ; le bras fait le reste. Regle de
+ *          pose : l'appelant tourne la clavicule de NkShoulderClavicleRhythm(...) autour de sa tete, puis le bras du reste
+ *          autour de la sienne, le meme axe. Etude : le banc --banc-torsion-rig la lit derriere NK_RIG27_RY=1 seulement.
+ * @ingroup NKAnima
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKANIMA_NKSHOULDERRHYTHM_H__
 #define __NKENTSEU_NKANIMA_NKSHOULDERRHYTHM_H__
-
-/**
- * @file NkShoulderRhythm.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Le rythme de l'épaule (rythme scapulo-huméral, Inman 2:1) : la part de la clavicule dans une élévation du
- *        bras.
- * @ingroup NKAnima
- */
 
 #include "NKAnima/Rig/NkArmature.h"
 

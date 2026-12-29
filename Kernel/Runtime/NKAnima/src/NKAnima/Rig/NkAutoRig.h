@@ -1,39 +1,36 @@
+/**
+ * @file NkAutoRig.h
+ * @brief Le rig automatique : des repères détectés sur le maillage (ou posés à la main), l'armature construite depuis
+ *        eux, ses contrôles, et l'IK à deux os.
+ * @details Rig/ — le rig 3D : armature editable (tete/queue/roulis), rig automatique, document du rig.
+ *
+ *          FICHIER: NKAnima/Rig/NkAutoRig.h
+ *          LE RIG AUTOMATIQUE (facon Mixamo, AccuRIG d'iClone) : a partir
+ *            d'un maillage SANS squelette, poser un squelette MODELE (humanoide,
+ *            quadrupede, chaine) en le calant sur le maillage.
+ *
+ *            1. DETECTER des REPERES (menton, poignets, coudes, aine, genoux...) par la
+ *               geometrie seule : la boite, des COUPES horizontales du maillage (on
+ *               compte ses ilots : deux jambes sous l'aine, un tronc au-dessus), la
+ *               symetrie gauche/droite, l'axe principal des bras.
+ *            2. L'UTILISATEUR CORRIGE les reperes a la main (ils se deplacent dans la
+ *               vue ; la symetrie deplace le repere miroir avec).
+ *            3. CONSTRUIRE l'armature depuis les reperes (noms .L/.R, parents, roulis).
+ *            4. ENGENDRER les CONTROLES (Rigify, Control Rig d'UE5) : IK a deux os des
+ *               bras et des jambes (cible + pole), la colonne, la racine, le regard.
+ *
+ *          ⚠️ CONVENTIONS : Y en haut, le personnage regarde +Z, sa gauche est +X
+ *             (glTF). Un maillage couche ou tourne donne des reperes faux -- ils se
+ *             corrigent a la main, et le rapport dit ce qui a ete suppose.
+ * @ingroup NKAnima
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKANIMA_NKAUTORIG_H__
 #define __NKENTSEU_NKANIMA_NKAUTORIG_H__
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// Rig/ — le rig 3D : armature editable (tete/queue/roulis), rig automatique, document du rig.
-// -----------------------------------------------------------------------------
-// FICHIER: NKAnima/Rig/NkAutoRig.h
-// DESCRIPTION: LE RIG AUTOMATIQUE (facon Mixamo, AccuRIG d'iClone) : a partir
-//   d'un maillage SANS squelette, poser un squelette MODELE (humanoide,
-//   quadrupede, chaine) en le calant sur le maillage.
-//
-//   1. DETECTER des REPERES (menton, poignets, coudes, aine, genoux...) par la
-//      geometrie seule : la boite, des COUPES horizontales du maillage (on
-//      compte ses ilots : deux jambes sous l'aine, un tronc au-dessus), la
-//      symetrie gauche/droite, l'axe principal des bras.
-//   2. L'UTILISATEUR CORRIGE les reperes a la main (ils se deplacent dans la
-//      vue ; la symetrie deplace le repere miroir avec).
-//   3. CONSTRUIRE l'armature depuis les reperes (noms .L/.R, parents, roulis).
-//   4. ENGENDRER les CONTROLES (Rigify, Control Rig d'UE5) : IK a deux os des
-//      bras et des jambes (cible + pole), la colonne, la racine, le regard.
-//
-// ⚠️ CONVENTIONS : Y en haut, le personnage regarde +Z, sa gauche est +X
-//    (glTF). Un maillage couche ou tourne donne des reperes faux -- ils se
-//    corrigent a la main, et le rapport dit ce qui a ete suppose.
-// -----------------------------------------------------------------------------
-
-/**
- * @file NkAutoRig.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Le rig automatique : des repères détectés sur le maillage (ou posés à la main), l'armature construite depuis
- *        eux, ses contrôles, et l'IK à deux os.
- * @ingroup NKAnima
- */
 
 #include "NKAnima/Rig/NkArmature.h"
 #include "NKAnima/Skin/NkSkinMesh.h"

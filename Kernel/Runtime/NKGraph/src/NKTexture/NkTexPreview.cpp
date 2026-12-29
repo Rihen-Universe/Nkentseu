@@ -1,14 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexPreview.cpp
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-// LA MATIERE SUR UNE BOULE ECLAIREE, par le processeur (15/12/2026). Une carte a plat ne dit
-// ni le brillant, ni le relief : le bois huile et le bois sec y sont la meme image. Cette vue
-// sert la ou il n'y a pas de carte graphique (banc, vignette, telephone) ; dans NKCraft, la
-// vue 3D garde le vrai moteur de rendu. Une lampe, un ciel en degrade, GGX et Fresnel.
+/**
+ * @file NkTexPreview.cpp
+ * @brief LA MATIERE SUR UNE BOULE ECLAIREE, par le processeur (15/12/2026). Une carte a plat ne dit
+ *        ni le brillant, ni le relief : le bois huile et le bois sec y sont la meme image. Cette vue
+ *        sert la ou il n'y a pas de carte graphique (banc, vignette, telephone) ; dans NKCraft, la
+ *        vue 3D garde le vrai moteur de rendu. Une lampe, un ciel en degrade, GGX et Fresnel.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKTexture/NkTexGraph.h"
 

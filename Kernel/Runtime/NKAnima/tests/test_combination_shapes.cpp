@@ -1,27 +1,27 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKAnima/tests/test_combination_shapes.cpp : LE BANC DES FORMES DE COMBINAISON ET
-// DES INTERMEDIAIRES (Morph/NkShapeCombos.h, 14/10/2026).
-//
-// Le critere est celui du facial (note du 13/09) : UN SOMMET BOUGE, mesure en
-// position, jamais « les poids sont calcules ». Un maillage de trois sommets :
-//   0 la machoire (forme pleine « bouche_ouverte » et son intermediaire a 0,5, qui
-//     suit un ARC : il n'est pas le milieu de la base et de la forme pleine) ;
-//   1 le coin des levres (« sourire ») ;
-//   2 la joue, que seule la corrective « sourire_ouvert » deplace.
-//
-// Chaque critere est MESURE (la valeur est imprimee) ; sa mutation, dans le MEME
-// binaire par NK_RT_MUTATION, doit le faire rougir :
-//
-//   au curseur 0,5 la machoire EST l'intermediaire          combo_no_inbetween (FC1)
-//   la corrective vit du produit des curseurs              combo_off          (FC2, FC3)
-//   la rampe douce n'est pas une droite                    combo_ramp_linear  (FC3)
-//   une forme menee par deux maitres est refusee           combo_two_masters  (FC1)
-//
-//   NK_RT_MUTATION=combo_off ./Build/Tests/Debug-Windows/NKAnima_Tests.exe
-// =============================================================================
+/**
+ * @file test_combination_shapes.cpp
+ * @brief LE BANC DES FORMES DE COMBINAISON ET
+ *        DES INTERMEDIAIRES (Morph/NkShapeCombos.h, 14/10/2026).
+ * @details Le critere est celui du facial (note du 13/09) : UN SOMMET BOUGE, mesure en
+ *          position, jamais « les poids sont calcules ». Un maillage de trois sommets :
+ *            0 la machoire (forme pleine « bouche_ouverte » et son intermediaire a 0,5, qui
+ *              suit un ARC : il n'est pas le milieu de la base et de la forme pleine) ;
+ *            1 le coin des levres (« sourire ») ;
+ *            2 la joue, que seule la corrective « sourire_ouvert » deplace.
+ *
+ *          Chaque critere est MESURE (la valeur est imprimee) ; sa mutation, dans le MEME
+ *          binaire par NK_RT_MUTATION, doit le faire rougir :
+ *
+ *            au curseur 0,5 la machoire EST l'intermediaire          combo_no_inbetween (FC1)
+ *            la corrective vit du produit des curseurs              combo_off          (FC2, FC3)
+ *            la rampe douce n'est pas une droite                    combo_ramp_linear  (FC3)
+ *            une forme menee par deux maitres est refusee           combo_two_masters  (FC1)
+ *
+ *            NK_RT_MUTATION=combo_off ./Build/Tests/Debug-Windows/NKAnima_Tests.exe
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>
 

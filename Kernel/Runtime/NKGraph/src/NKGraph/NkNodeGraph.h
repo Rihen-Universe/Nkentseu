@@ -1,22 +1,19 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkNodeGraph.h
+ * @brief Coeur du substrat de graphe de noeuds — modele de donnees PUR.
+ * @details Le pourquoi (un seul systeme de graphe en trois couches, le garde-fou n°1 :
+ *          aucun type metier dans le coeur, le nom NkNodeGraph, l'en-tete pur) est dans
+ *          le manuel : Docs/reference/fr/NKGraph/NkNodeGraph.md (deplace le 24/12/2026).
+ *
+ *          ZERO-STL : NkVector/NkString.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKGRAPH_NKNODEGRAPH_H__
 #define __NKENTSEU_NKGRAPH_NKNODEGRAPH_H__
-// -----------------------------------------------------------------------------
-// @File    NkNodeGraph.h
-// @Brief   Coeur du substrat de graphe de noeuds — modele de donnees PUR.
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// @License Proprietary - All Rights Reserved (see LICENSE)
-//
-// Le pourquoi (un seul systeme de graphe en trois couches, le garde-fou n°1 :
-// aucun type metier dans le coeur, le nom NkNodeGraph, l'en-tete pur) est dans
-// le manuel : Docs/reference/fr/NKGraph/NkNodeGraph.md (deplace le 24/12/2026).
-//
-// ZERO-STL : NkVector/NkString.
-// -----------------------------------------------------------------------------
 
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKContainers/String/NkString.h"

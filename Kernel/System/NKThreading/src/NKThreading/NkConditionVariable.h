@@ -1,42 +1,32 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkConditionVariable.h
-// =============================================================================
-// Description :
-//   Primitive de synchronisation permettant aux threads d'attendre des
-//   conditions spécifiques avant de poursuivre leur exécution.
-//
-// Caractéristiques :
-//   - Implémentation native : CONDITION_VARIABLE (Windows), pthread_cond_t (POSIX)
-//   - Support des attentes avec timeout relatif et absolu
-//   - Pattern predicate-based waiting pour éviter les spurious wakeups
-//   - Intégration transparente avec NkMutex et NkScopedLockMutex
-//   - Garantie noexcept sur toutes les opérations publiques
-//
-// Algorithmes implémentés :
-//   - Wait/WaitFor : attente bloquante avec libération temporaire du mutex
-//   - WaitUntil (deadline) : attente jusqu'à un timestamp monotone absolu
-//   - WaitUntil (predicate) : boucle d'attente avec évaluation de prédicat
-//   - NotifyOne/NotifyAll : réveil sélectif ou broadcast des threads en attente
-//
-// Types disponibles :
-//   NkConditionVariable : primitive de condition multiplateforme
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkConditionVariable.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief La variable de condition : un fil attend, sous un mutex, qu'un autre le réveille.
+ * @details Primitive de synchronisation permettant aux threads d'attendre des
+ *            conditions spécifiques avant de poursuivre leur exécution.
+ *
+ *          Caractéristiques :
+ *            - Implémentation native : CONDITION_VARIABLE (Windows), pthread_cond_t (POSIX)
+ *            - Support des attentes avec timeout relatif et absolu
+ *            - Pattern predicate-based waiting pour éviter les spurious wakeups
+ *            - Intégration transparente avec NkMutex et NkScopedLockMutex
+ *            - Garantie noexcept sur toutes les opérations publiques
+ *
+ *          Algorithmes implémentés :
+ *            - Wait/WaitFor : attente bloquante avec libération temporaire du mutex
+ *            - WaitUntil (deadline) : attente jusqu'à un timestamp monotone absolu
+ *            - WaitUntil (predicate) : boucle d'attente avec évaluation de prédicat
+ *            - NotifyOne/NotifyAll : réveil sélectif ou broadcast des threads en attente
+ *
+ *          Types disponibles :
+ *            NkConditionVariable : primitive de condition multiplateforme
  * @ingroup ThreadingPrimitives
  * @note Exemple compilé : Docs/exemples/System/NKThreading/attendre.cpp
  * @note Exemple compilé : Docs/exemples/System/NKThreading/variable_condition.cpp (les fragments de
- * a_compiler/NkConditionVariable.md)
+ *       a_compiler/NkConditionVariable.md)
  * @note Exemples non compilés : Docs/exemples/System/NKThreading/a_compiler/NkConditionVariable.md (trace des
- * fragments)
+ *       fragments)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -319,8 +309,3 @@ namespace nkentseu {
 
 	} // namespace threading
 } // namespace nkentseu
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

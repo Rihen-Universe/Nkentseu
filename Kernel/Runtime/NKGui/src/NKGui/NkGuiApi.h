@@ -1,19 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// License : Proprietary - All Rights Reserved (see LICENSE)
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-#pragma once
-
-#ifndef __NKENTSEU_NKGUI_NKGUIAPI_H__
-#define __NKENTSEU_NKGUI_NKGUIAPI_H__
-
 /**
  * @file NkGuiApi.h
  * @brief La visibilité des symboles de NKGui (export, import, liaison statique).
  * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui.md
  * @ingroup NKGui
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
+#pragma once
+
+#ifndef __NKENTSEU_NKGUI_NKGUIAPI_H__
+#define __NKENTSEU_NKGUI_NKGUIAPI_H__
 
 // -------------------------------------------------------------------------
 // SECTION 1 : DÉPENDANCES — macros NKPlatform (réutilisées, pas dupliquées)

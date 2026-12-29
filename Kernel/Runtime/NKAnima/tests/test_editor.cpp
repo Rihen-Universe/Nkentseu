@@ -1,22 +1,21 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKAnima/tests/test_editor.cpp — ce que les pages Animation et Animateur
-// d'UnkenyEditor demandent au noyau (2026-10-01, feuille de route R21/R22/R35).
-//
-// PRE-ENREGISTREMENT (ecrit avant le premier build) :
-//   (e1) un clip a PISTES DE PROPRIETES fait l'aller-retour .nkanim (v4, section
-//        'PROP') : cibles, noms, genres, cles, interpolations ; evaluation egale
-//   (e2) un clip SANS piste de propriete s'ecrit toujours en v2 (octet 4 = 2) :
-//        un lecteur d'hier le relit
-//   (e3) « par paliers » : une piste NK_PropertyKind_Step saute, elle ne glisse pas
-//   (e4) un .nkanim v4 lu par la MACHINE est refuse (c'est un clip)
-//   (e5) la machine se RELIT entiere pour un editeur : reference d'un etat,
-//        transitions, conditions, defauts ; SetStateClipRef
-//   (e6) la disposition ('GRPH') fait l'aller-retour ; une machine SANS
-//        disposition s'ecrit avec UNE section (octet pour octet comme avant)
-// =============================================================================
+/**
+ * @file test_editor.cpp
+ * @brief ce que les pages Animation et Animateur
+ *        d'UnkenyEditor demandent au noyau (2026-10-01, feuille de route R21/R22/R35).
+ * @details PRE-ENREGISTREMENT (ecrit avant le premier build) :
+ *          (e1) un clip a PISTES DE PROPRIETES fait l'aller-retour .nkanim (v4, section
+ *               'PROP') : cibles, noms, genres, cles, interpolations ; evaluation egale
+ *          (e2) un clip SANS piste de propriete s'ecrit toujours en v2 (octet 4 = 2) :
+ *               un lecteur d'hier le relit
+ *          (e3) « par paliers » : une piste NK_PropertyKind_Step saute, elle ne glisse pas
+ *          (e4) un .nkanim v4 lu par la MACHINE est refuse (c'est un clip)
+ *          (e5) la machine se RELIT entiere pour un editeur : reference d'un etat,
+ *               transitions, conditions, defauts ; SetStateClipRef
+ *          (e6) la disposition ('GRPH') fait l'aller-retour ; une machine SANS
+ *               disposition s'ecrit avec UNE section (octet pour octet comme avant)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>

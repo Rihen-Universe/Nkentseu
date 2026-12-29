@@ -1,24 +1,18 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-//
-// main.cpp (Sandbox/System/NKFileSystem, projet SandboxNKFileSystem)
-// =============================================================================
-// Description :
-//   Essai de fumée du module NKFileSystem : il prouve que le module se compile,
-//   se lie et fait un aller-retour complet sur le disque.
-//
-// Caractéristiques :
-//   - Travaille dans Build/SandboxNKFileSystem, relatif au dossier courant :
-//     le programme se lance depuis la racine du dépôt.
-//   - Chaque étape qui échoue rend son propre code de sortie (1, 2 ou 3), pour
-//     que le banc sache laquelle a cassé sans lire la sortie.
-//   - Nettoie le fichier et le dossier à la fin d'un passage réussi.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis — Rihen Universe.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
+/**
+ * @file main.cpp
+ * @brief main.cpp (Sandbox/System/NKFileSystem, projet SandboxNKFileSystem)
+ * @details Essai de fumée du module NKFileSystem : il prouve que le module se compile,
+ *            se lie et fait un aller-retour complet sur le disque.
+ *
+ *          Caractéristiques :
+ *            - Travaille dans Build/SandboxNKFileSystem, relatif au dossier courant :
+ *              le programme se lance depuis la racine du dépôt.
+ *            - Chaque étape qui échoue rend son propre code de sortie (1, 2 ou 3), pour
+ *              que le banc sache laquelle a cassé sans lire la sortie.
+ *            - Nettoie le fichier et le dossier à la fin d'un passage réussi.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKFileSystem/NkPath.h"
 #include "NKFileSystem/NkFile.h"

@@ -1,52 +1,33 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkSort.h
-// =============================================================================
-// Description :
-//   Le tri d'une plage d'éléments, sans la bibliothèque standard.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkSort.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Tri d'une plage d'éléments, sans la bibliothèque standard.
+ * @details POURQUOI CE FICHIER EXISTE (2026-08-17) :
+ *            `NkVector` ne sait pas trier — vérifié, aucune méthode `Sort` dans
+ *            `NkVector.h`. Conséquence : qui a besoin d'ordonner une séquence appelle
+ *            `std::sort`, y compris **à l'intérieur de NKContainers lui-même**
+ *            (`NkBasicString.h`, `NkSpan.h`) et dans les modules qui le consomment.
+ *            Un moteur qui refuse la STL ne peut pas laisser son conteneur principal
+ *            sans tri : le manque se paie en dépendances dispersées, une par site.
+ *
+ *          CE QU'IL FAIT : tri en place, sans allocation, comparateur paramétrable.
+ *            - **quicksort** avec pivot médian-de-trois — le pivot naïf (premier
+ *              élément) dégénère en O(n²) sur une séquence DÉJÀ TRIÉE, qui est
+ *              précisément le cas fréquent quand on trie des chemins de fichiers ou des
+ *              identifiants ;
+ *            - bascule en **tri par insertion** sous 16 éléments : plus rapide à cette
+ *              taille, et c'est là que la récursion coûterait plus que le tri ;
+ *            - **récursion bornée** sur la plus petite moitié, itération sur l'autre :
+ *              la profondeur de pile reste en O(log n) même dans le pire découpage.
+ *
+ *          CE QU'IL NE FAIT PAS : il n'est **pas stable**. Deux éléments équivalents
+ *          peuvent changer d'ordre relatif. C'est écrit ici parce qu'un tri instable
+ *          employé là où l'on attendait la stabilité produit un défaut qui ne se voit
+ *          qu'avec des doublons — donc tard, et rarement.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
-// =============================================================================
-// NkSort.h — Trier une plage, sans STL.
-//
-// POURQUOI CE FICHIER EXISTE (2026-08-17) :
-//   `NkVector` ne sait pas trier — vérifié, aucune méthode `Sort` dans
-//   `NkVector.h`. Conséquence : qui a besoin d'ordonner une séquence appelle
-//   `std::sort`, y compris **à l'intérieur de NKContainers lui-même**
-//   (`NkBasicString.h`, `NkSpan.h`) et dans les modules qui le consomment.
-//   Un moteur qui refuse la STL ne peut pas laisser son conteneur principal
-//   sans tri : le manque se paie en dépendances dispersées, une par site.
-//
-// CE QU'IL FAIT : tri en place, sans allocation, comparateur paramétrable.
-//   - **quicksort** avec pivot médian-de-trois — le pivot naïf (premier
-//     élément) dégénère en O(n²) sur une séquence DÉJÀ TRIÉE, qui est
-//     précisément le cas fréquent quand on trie des chemins de fichiers ou des
-//     identifiants ;
-//   - bascule en **tri par insertion** sous 16 éléments : plus rapide à cette
-//     taille, et c'est là que la récursion coûterait plus que le tri ;
-//   - **récursion bornée** sur la plus petite moitié, itération sur l'autre :
-//     la profondeur de pile reste en O(log n) même dans le pire découpage.
-//
-// CE QU'IL NE FAIT PAS : il n'est **pas stable**. Deux éléments équivalents
-// peuvent changer d'ordre relatif. C'est écrit ici parce qu'un tri instable
-// employé là où l'on attendait la stabilité produit un défaut qui ne se voit
-// qu'avec des doublons — donc tard, et rarement.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
 
 #ifndef __NKENTSEU_NKSORT_H__
 #define __NKENTSEU_NKSORT_H__

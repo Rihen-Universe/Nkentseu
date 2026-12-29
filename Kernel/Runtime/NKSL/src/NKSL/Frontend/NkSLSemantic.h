@@ -1,16 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkSLSemantic.h
+ * @brief Analyse sémantique d'un programme NkSL (version 2.1) : types, portées, liaisons, points d'entrée.
+ * @ingroup NKSL
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKSL_NKSLSEMANTIC_H__
 #define __NKENTSEU_NKSL_NKSLSEMANTIC_H__
-/**
- * @file NkSLSemantic.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Analyse sémantique d'un programme NkSL (version 2.1) : types, portées, liaisons, points d'entrée.
- * @ingroup NKSL
- */
 #include "NKSL/Core/NkSLAST.h"
 #include "NKSL/Frontend/NkSLSymbolTable.h"
 

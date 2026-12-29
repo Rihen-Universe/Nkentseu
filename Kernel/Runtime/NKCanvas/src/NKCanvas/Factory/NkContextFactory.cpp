@@ -1,9 +1,10 @@
-﻿// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkContextFactory.cpp
-// =============================================================================
+﻿/**
+ * @file NkContextFactory.cpp
+ * @brief La fabrique des contextes graphiques et de calcul selon l'API demandée.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKPlatform/NkPlatformDetect.h"
 #include "NkContextFactory.h"
 #include "NKCanvas/Backend/Software/NkSoftwareContext.h"

@@ -1,25 +1,24 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkSLByteCodeIO.h
+ * @brief Enregistrer et relire le bytecode NkSL (fichiers .nkbc).
+ * @ingroup NKSL
+ *
+ *          Transforme un NkSLByteProgram en suite d'octets (et inversement), pour le STOCKER dans un fichier `.nkbc`, le
+ *          LIVRER comme ressource, puis le CHARGER et l'EXÉCUTER avec NkSLVM, sans recompiler ni outil de compilation.
+ *
+ *            compiler NkSL -> NkSLByteProgram -> NkSLByteCodeSerialize -> fichier .nkbc
+ *            fichier .nkbc -> NkSLByteCodeDeserialize -> NkSLByteProgram -> NkSLVM::Execute
+ *
+ *          Format : « NKBC » + version + étage + tables (code, constantes, entrées, sorties, uniformes, échantillonneurs,
+ *          blocs d'uniformes). Toujours écrit en petit-boutiste, quelle que soit la plateforme.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKSL_NKSLBYTECODEIO_H__
 #define __NKENTSEU_NKSL_NKSLBYTECODEIO_H__
-/**
- * @file NkSLByteCodeIO.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Enregistrer et relire le bytecode NkSL (fichiers .nkbc).
- * @ingroup NKSL
- *
- * Transforme un NkSLByteProgram en suite d'octets (et inversement), pour le STOCKER dans un fichier `.nkbc`, le
- * LIVRER comme ressource, puis le CHARGER et l'EXÉCUTER avec NkSLVM, sans recompiler ni outil de compilation.
- *
- *   compiler NkSL -> NkSLByteProgram -> NkSLByteCodeSerialize -> fichier .nkbc
- *   fichier .nkbc -> NkSLByteCodeDeserialize -> NkSLByteProgram -> NkSLVM::Execute
- *
- * Format : « NKBC » + version + étage + tables (code, constantes, entrées, sorties, uniformes, échantillonneurs,
- * blocs d'uniformes). Toujours écrit en petit-boutiste, quelle que soit la plateforme.
- */
 #include "NKSL/VM/NkSLByteCode.h"
 
 namespace nkentseu {

@@ -1,36 +1,29 @@
+/**
+ * @file NkLiveBalance.h
+ * @brief L'équilibre en temps réel : le centre de masse ramené au-dessus des appuis par un glissement lissé et borné
+ *        du bassin.
+ * @details A chaque image : le centre de masse de la pose (NkPoseMass : une masse par
+ *          joint, anthropometrique si les os sont nommes), projete au sol, est compare au
+ *          POLYGONE D'APPUI (l'enveloppe convexe des points d'appui que donne l'hote ou
+ *          l'IK des pieds). S'il en sort, ou s'approche du bord a moins de la marge voulue,
+ *          le BASSIN glisse horizontalement vers l'interieur -- juste assez -- et l'IK des
+ *          pieds, appelee apres, garde les pieds plantes. Le glissement est lisse (ressort
+ *          critique, etat garde ici) et borne.
+ *
+ *          Ce que le bassin deplace : tout le corps sauf ce que l'IK replante. La part du
+ *          centre de masse qui suit le bassin est donc < 1 ; elle est estimee depuis les
+ *          masses des jambes declarees (SetPinnedLegs), et le glissement la compense.
+ *
+ *          Le polygone est calcule sans allocation (32 points au plus).
+ * @ingroup NKAnima
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKANIMA_NKLIVEBALANCE_H__
 #define __NKENTSEU_NKANIMA_NKLIVEBALANCE_H__
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// Realtime/NkLiveBalance.h — L'EQUILIBRE EN TEMPS REEL : le centre de masse
-// ramene au-dessus des appuis.
-//
-// A chaque image : le centre de masse de la pose (NkPoseMass : une masse par
-// joint, anthropometrique si les os sont nommes), projete au sol, est compare au
-// POLYGONE D'APPUI (l'enveloppe convexe des points d'appui que donne l'hote ou
-// l'IK des pieds). S'il en sort, ou s'approche du bord a moins de la marge voulue,
-// le BASSIN glisse horizontalement vers l'interieur -- juste assez -- et l'IK des
-// pieds, appelee apres, garde les pieds plantes. Le glissement est lisse (ressort
-// critique, etat garde ici) et borne.
-//
-// Ce que le bassin deplace : tout le corps sauf ce que l'IK replante. La part du
-// centre de masse qui suit le bassin est donc < 1 ; elle est estimee depuis les
-// masses des jambes declarees (SetPinnedLegs), et le glissement la compense.
-//
-// Le polygone est calcule sans allocation (32 points au plus).
-// =============================================================================
-
-/**
- * @file NkLiveBalance.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief L'équilibre en temps réel : le centre de masse ramené au-dessus des appuis par un glissement lissé et borné
- *        du bassin.
- * @ingroup NKAnima
- */
 
 #include "NKAnima/Physics/NkPoseMass.h"
 #include "NKAnima/Realtime/NkRtMath.h"

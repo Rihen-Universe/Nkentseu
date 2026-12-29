@@ -1,11 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkPhysicsWorld.cpp — Monde de simulation du corps rigide. [M0]
-// M0 : intégration semi-implicite (gravité) + délégation détection à NKCollision +
-// synchronisation des shapes. Pas encore de solveur (les corps se traversent) -> M1.
-// =============================================================================
+/**
+ * @file NkPhysicsWorld.cpp
+ * @brief Monde de simulation du corps rigide. [M0]
+ *        M0 : intégration semi-implicite (gravité) + délégation détection à NKCollision +
+ *        synchronisation des shapes. Pas encore de solveur (les corps se traversent) -> M1.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKPhysics/NkPhysicsWorld.h"
 #include "NKPhysics/NkVehicle.h"
 #include "NKPhysics/NkIntegrator.h"

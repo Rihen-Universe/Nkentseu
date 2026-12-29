@@ -1,25 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkPair.h
-// =============================================================================
-// Description :
-//   La paire de deux valeurs de types différents.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
-// -----------------------------------------------------------------------------
-// FICHIER: NKContainers\Containers\Heterogeneous\NkPair.h
-// DESCRIPTION: Conteneur de paire hétérogène - Alternative STL-free
-// DATE: 2026-02-09
-// VERSION: 1.0.0
-// -----------------------------------------------------------------------------
 /**
  * @file NkPair.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Paire hétérogène (NkPair) : deux valeurs de types différents, sans la bibliothèque standard.
+ * @details Conteneur de paire hétérogène - Alternative STL-free
+ *          VERSION: 1.0.0
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -834,11 +819,6 @@ namespace nkentseu {
  *    - NkApply/NkVisit pour appliquer une fonction aux deux membres
  *    - Support des structured bindings via spécialisation de traits (C++17)
  */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-//
 // Généré par Rihen le 2026-02-09
 // Dernière modification : 2026-04-26 (restructuration et documentation)
 // ============================================================

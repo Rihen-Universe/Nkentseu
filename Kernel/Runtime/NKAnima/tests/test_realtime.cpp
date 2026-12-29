@@ -1,25 +1,25 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKAnima/tests/test_realtime.cpp — LE BANC DE LA PHYSIQUE D'ANIMATION EN TEMPS
-// REEL (Realtime/, 06/10/2026).
-//
-// Chaque critere est MESURE (la valeur est imprimee) et a SA mutation, posee
-// dans le MEME binaire par la variable d'environnement NK_RT_MUTATION :
-//
-//   ressort qui converge sans exploser    spring_explicit
-//   IK des pieds sur une marche            footik_off
-//   IK des pieds dans un creux (bassin)    footik_no_pelvis
-//   bascule ragdoll sans saut de pose      ragdoll_from_bind
-//   vitesse gardee a la bascule            ragdoll_no_velocity
-//   relevement sans saut                   getup_snap
-//   equilibre (centre de masse)            balance_off
-//   cout par image                         cost
-//
-//   NK_RT_MUTATION=footik_off ./Build/Tests/Debug-Windows/NKAnima_Tests.exe
-//   -> le critere de la marche doit ROUGIR (et lui seul, a peu pres).
-// =============================================================================
+/**
+ * @file test_realtime.cpp
+ * @brief LE BANC DE LA PHYSIQUE D'ANIMATION EN TEMPS
+ *        REEL (Realtime/, 06/10/2026).
+ * @details Chaque critere est MESURE (la valeur est imprimee) et a SA mutation, posee
+ *          dans le MEME binaire par la variable d'environnement NK_RT_MUTATION :
+ *
+ *            ressort qui converge sans exploser    spring_explicit
+ *            IK des pieds sur une marche            footik_off
+ *            IK des pieds dans un creux (bassin)    footik_no_pelvis
+ *            bascule ragdoll sans saut de pose      ragdoll_from_bind
+ *            vitesse gardee a la bascule            ragdoll_no_velocity
+ *            relevement sans saut                   getup_snap
+ *            equilibre (centre de masse)            balance_off
+ *            cout par image                         cost
+ *
+ *            NK_RT_MUTATION=footik_off ./Build/Tests/Debug-Windows/NKAnima_Tests.exe
+ *            -> le critere de la marche doit ROUGIR (et lui seul, a peu pres).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>
 

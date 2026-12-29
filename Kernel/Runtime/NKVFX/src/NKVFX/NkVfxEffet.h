@@ -1,10 +1,5 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-
 /**
  * @file NkVfxEffet.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Un effet .nkvfx dans le rendu 3D : le producteur de NKVFXCore devient le stockage d'un émetteur.
  * @details (24/12/2026 ; L1 de l'éditeur d'effets de Nogee, et « l'adaptateur ECS de Noge » du
  *          lot 4 du plan des effets.) Le producteur sans hôte de NKVFXCore (NkVfxProducer : pas fixe de 1/60 s,
@@ -26,6 +21,8 @@
  * @note Banc : tests/test_effet_nkvfx.cpp (NKVFX_Tests, critères E1 à E4, contre-épreuve
  *       NK_WS_MUTATION=vfx-effet-plan).
  * @ingroup NKVFX
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

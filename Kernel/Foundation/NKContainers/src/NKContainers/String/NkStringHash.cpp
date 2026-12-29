@@ -1,17 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkStringHash.cpp
-// =============================================================================
-// Description :
-//   Implémentation des fonctions de hachage pour les chaînes de caractères.
-//   Ce module fournit les définitions des algorithmes déclarés dans NkStringHash.h.
-//
-// Date     : 2026-02-07
-// Version  : 1.0.0
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkStringHash.cpp
+ * @brief Implémentation des fonctions de hachage pour les chaînes de caractères.
+ *        Ce module fournit les définitions des algorithmes déclarés dans NkStringHash.h.
+ * @details Version  : 1.0.0
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NkStringHash.h"
 #include "NKCore/Text/NkSnprintf.h"
@@ -1577,11 +1571,6 @@ namespace nkentseu {
 	NkSeededStringHash<uint64> hasher(0x12345678);
 	usize result = hasher("données sécurisées");
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-//
 // Généré par Rihen le 2026-02-05 22:26:13
 // Date de création : 2026-02-05 22:26:13
 // Dernière modification : 2026-04-25

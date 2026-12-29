@@ -1,21 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkTuple.h
-// =============================================================================
-// Description :
-//   Le n-uplet : une collection hétérogène de taille fixe.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
-// -----------------------------------------------------------------------------
-// FICHIER: NKContainers\Containers\Heterogeneous\NkTuple.h
-// DESCRIPTION: Tuple - Collection hétérogène de taille fixe (style Python)
-// DATE: 2026-02-09
-// VERSION: 1.0.0
-// -----------------------------------------------------------------------------
+/**
+ * @file NkTuple.h
+ * @brief Le n-uplet : une collection hétérogène de taille fixe.
+ * @details Tuple - Collection hétérogène de taille fixe (style Python)
+ *          VERSION: 1.0.0
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -927,11 +917,6 @@ namespace nkentseu {
  *    - Limitation C++ : pas d'unpacking syntaxique sans C++17 structured bindings
  *    - Limitation C++ : taille fixe à la compilation (pas de tuple dynamique)
  */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-//
 // Généré par Rihen le 2026-02-09
 // Dernière modification : 2026-04-26 (implémentation variadique complète)
 // ============================================================

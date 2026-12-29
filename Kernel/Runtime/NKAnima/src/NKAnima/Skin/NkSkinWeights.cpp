@@ -1,10 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkSkinWeights.cpp — les poids de peau : stockage, automatiques, peinture,
-// verification (voir NkSkinWeights.h).
-// =============================================================================
+/**
+ * @file NkSkinWeights.cpp
+ * @brief les poids de peau : stockage, automatiques, peinture,
+ *        verification (voir NkSkinWeights.h).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKAnima/Skin/NkSkinWeights.h"
 #include "NKAnima/Rig/NkRigMath.h"
 #include "NKContainers/Utilities/NkSort.h"

@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// Blend/NkInertialize.cpp : la transition par inertie (voir NkInertialize.h).
-// =============================================================================
+/**
+ * @file NkInertialize.cpp
+ * @brief la transition par inertie (voir NkInertialize.h).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKAnima/Blend/NkInertialize.h"
 #include "NKAnima/Realtime/NkRtMath.h"
 #include "NKAnima/Realtime/NkRtTwist.h"

@@ -1,79 +1,71 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkAnimRetarget.h
+ * @brief Le reciblage : une pose ou un clip d'un squelette joué sur un autre, par une table d'appariement des joints.
+ * @details Retarget/ — rejouer un clip d'un squelette sur un autre ; consomme Skeleton/, n'en redefinit rien.
+ *
+ *          PROBLEME RESOLU
+ *            Une animation est authoree pour UN squelette. La rejouer sur un autre
+ *            personnage — plus grand, aux proportions differentes, a la pose de repos
+ *            differente — donne une pose cassee si l'on se contente de recopier les
+ *            transforms locaux. C'est la brique qui manque pour reutiliser une
+ *            bibliotheque de mouvements sur plusieurs personnages, et elle etait
+ *            explicitement notee « reellement non commencee » dans la roadmap NkAnima.
+ *
+ *          LES TROIS REGLES, ET POURQUOI CHACUNE
+ *
+ *            1. ON TRANSFERE LE DELTA PAR RAPPORT AU REPOS, PAS LE TRANSFORM ABSOLU.
+ *               Deux rigs n'ont pas la meme pose de repos : l'un en T, l'autre en A, ou
+ *               simplement des axes d'os orientes autrement. Recopier la rotation locale
+ *               absolue impose au personnage cible la pose de repos de la SOURCE — bras
+ *               qui tombent, epaules tordues. On transfere donc l'ECART a la pose de
+ *               repos :
+ *                       cible_locale = repos_cible × (repos_source)⁻¹ × source_locale
+ *               Le personnage part de SA pose de repos et subit le meme mouvement.
+ *               Corollaire verifiable : si la source est exactement a son repos, la cible
+ *               reste exactement au sien.
+ *
+ *            2. LES ROTATIONS SE TRANSFERENT, LES TRANSLATIONS NON — SAUF LA RACINE.
+ *               La longueur des os appartient au personnage, pas au mouvement : copier la
+ *               translation d'un os disloquerait le squelette cible. Seule la RACINE se
+ *               deplace dans le monde, et sa translation est mise a l'echelle du rapport
+ *               de TAILLE des deux squelettes. Sans ce facteur, un personnage deux fois
+ *               plus grand fait les memes pas qu'un petit : il patine, ou il vole.
+ *
+ *            3. UN OS NON APPARIE GARDE SA POSE DE REPOS.
+ *               Il serait tentant de laisser sa transform a l'identite : ce serait
+ *               effondrer l'os sur son parent. Les rigs n'ont jamais exactement les memes
+ *               os (doigts, os de torsion, os d'accessoire) ; ce cas est la norme, pas
+ *               l'exception.
+ *
+ *          CE QUE CE MODULE NE FAIT PAS (et pourquoi c'est assume)
+ *            • Pas de correction de plantage de pied (IK de verrouillage au sol) : cela
+ *              demande la geometrie du sol et un solveur IK par frame — c'est la couche
+ *              au-dessus, qui utilisera NkIKSystem, deja livre.
+ *            • Pas d'appariement automatique par ANALYSE de la morphologie. L'appariement
+ *              se fait par NOM, avec normalisation, ou a la main. Deviner la structure
+ *              d'un rig inconnu produirait des correspondances fausses sans le dire.
+ *            • Pas de correction de volume (epaules qui s'interpenetrent) : c'est du
+ *              post-traitement de pose, pas du reciblage.
+ *
+ *          UNE SEULE STRUCTURE DE SQUELETTE (2026-09-04)
+ *            Le reciblage consomme `NkSkeletonDef` — LA structure du moteur, partagee
+ *            par l'ECS, la peau et les systemes a venir. L'ancienne `NkRetargetSkeleton`
+ *            (locaux + noms + topo) N'EXISTE PLUS : ce qu'elle stockait se derive de
+ *            l'actif (BindLocal), ce qu'elle apportait (BuildTopo avec detection de
+ *            cycle, BindHeight) vit sur l'actif. La convention de repos est absorbee UNE
+ *            fois, a l'import (NkSkeletonDef::FromLocalBind) — jamais dans une seconde
+ *            structure qui la porterait en parallele.
+ *
+ *          CPU PUR, zero GPU : testable en headless, meme pendant un entrainement.
+ * @ingroup NKAnima
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKANIMA_NKANIMRETARGET_H__
 #define __NKENTSEU_NKANIMA_NKANIMRETARGET_H__
-/**
- * @file NkAnimRetarget.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Le reciblage : une pose ou un clip d'un squelette joué sur un autre, par une table d'appariement des joints.
- * @ingroup NKAnima
- */
-
-// Retarget/ — rejouer un clip d'un squelette sur un autre ; consomme Skeleton/, n'en redefinit rien.
-// -----------------------------------------------------------------------------
-// @File    NkAnimRetarget.h
-// @Brief   RECIBLAGE d'animation : rejouer un clip d'un squelette sur un AUTRE.
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// @License Proprietary - All Rights Reserved (see LICENSE)
-//
-// PROBLEME RESOLU
-//   Une animation est authoree pour UN squelette. La rejouer sur un autre
-//   personnage — plus grand, aux proportions differentes, a la pose de repos
-//   differente — donne une pose cassee si l'on se contente de recopier les
-//   transforms locaux. C'est la brique qui manque pour reutiliser une
-//   bibliotheque de mouvements sur plusieurs personnages, et elle etait
-//   explicitement notee « reellement non commencee » dans la roadmap NkAnima.
-//
-// LES TROIS REGLES, ET POURQUOI CHACUNE
-//
-//   1. ON TRANSFERE LE DELTA PAR RAPPORT AU REPOS, PAS LE TRANSFORM ABSOLU.
-//      Deux rigs n'ont pas la meme pose de repos : l'un en T, l'autre en A, ou
-//      simplement des axes d'os orientes autrement. Recopier la rotation locale
-//      absolue impose au personnage cible la pose de repos de la SOURCE — bras
-//      qui tombent, epaules tordues. On transfere donc l'ECART a la pose de
-//      repos :
-//              cible_locale = repos_cible × (repos_source)⁻¹ × source_locale
-//      Le personnage part de SA pose de repos et subit le meme mouvement.
-//      Corollaire verifiable : si la source est exactement a son repos, la cible
-//      reste exactement au sien.
-//
-//   2. LES ROTATIONS SE TRANSFERENT, LES TRANSLATIONS NON — SAUF LA RACINE.
-//      La longueur des os appartient au personnage, pas au mouvement : copier la
-//      translation d'un os disloquerait le squelette cible. Seule la RACINE se
-//      deplace dans le monde, et sa translation est mise a l'echelle du rapport
-//      de TAILLE des deux squelettes. Sans ce facteur, un personnage deux fois
-//      plus grand fait les memes pas qu'un petit : il patine, ou il vole.
-//
-//   3. UN OS NON APPARIE GARDE SA POSE DE REPOS.
-//      Il serait tentant de laisser sa transform a l'identite : ce serait
-//      effondrer l'os sur son parent. Les rigs n'ont jamais exactement les memes
-//      os (doigts, os de torsion, os d'accessoire) ; ce cas est la norme, pas
-//      l'exception.
-//
-// CE QUE CE MODULE NE FAIT PAS (et pourquoi c'est assume)
-//   • Pas de correction de plantage de pied (IK de verrouillage au sol) : cela
-//     demande la geometrie du sol et un solveur IK par frame — c'est la couche
-//     au-dessus, qui utilisera NkIKSystem, deja livre.
-//   • Pas d'appariement automatique par ANALYSE de la morphologie. L'appariement
-//     se fait par NOM, avec normalisation, ou a la main. Deviner la structure
-//     d'un rig inconnu produirait des correspondances fausses sans le dire.
-//   • Pas de correction de volume (epaules qui s'interpenetrent) : c'est du
-//     post-traitement de pose, pas du reciblage.
-//
-// UNE SEULE STRUCTURE DE SQUELETTE (2026-09-04)
-//   Le reciblage consomme `NkSkeletonDef` — LA structure du moteur, partagee
-//   par l'ECS, la peau et les systemes a venir. L'ancienne `NkRetargetSkeleton`
-//   (locaux + noms + topo) N'EXISTE PLUS : ce qu'elle stockait se derive de
-//   l'actif (BindLocal), ce qu'elle apportait (BuildTopo avec detection de
-//   cycle, BindHeight) vit sur l'actif. La convention de repos est absorbee UNE
-//   fois, a l'import (NkSkeletonDef::FromLocalBind) — jamais dans une seconde
-//   structure qui la porterait en parallele.
-//
-// CPU PUR, zero GPU : testable en headless, meme pendant un entrainement.
-// -----------------------------------------------------------------------------
 
 #include "NKMath/NKMath.h"
 #include "NKAnima/Clip/NkAnimation.h"

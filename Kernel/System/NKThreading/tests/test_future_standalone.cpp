@@ -1,44 +1,35 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// test_future_standalone.cpp
-// =============================================================================
-// Description :
-//   Preuve que NkFuture.h compile seul, et essais de NkFuture / NkPromise sur un seul fil.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
-//
-// NkFuture.h doit compiler SEUL : cette unite de traduction n'inclut que lui
-// (et le cadre de test). Retour de deux apprenants (kit Canvas du 13/10/2026) :
-// l'en-tete ne compilait pas. Personne dans le depot ne l'incluait, donc aucune
-// construction ne le voyait.
-//
-// Defauts constates en lisant l'en-tete (21/10) :
-//   - « NkScopedLock lock(...) » : NkScopedLock est un modele (NkScopedLock.h,
-//     non inclus) et NkConditionVariable n'accepte que NkScopedLockMutex ;
-//   - l'appel de memory:: « MakeShared » suivi de « Ptr » n'existe pas : seul
-//     memory::NkMakeShared existe (NKMemory/NkSharedPtr.h) ;
-//   - NkPromise<void> n'existait pas : le modele general declarait
-//     SetValue(const void &), ce qui ne compile pas ; l'exemple de l'en-tete
-//     appelle pourtant promise.SetValue() ;
-//   - le « #endif » de la garde d'inclusion fermait AVANT les implementations ;
-//   - mReady et Exception n'avaient pas de valeur initiale ecrite.
-//
-// PRE-ENREGISTREMENT :
-//   (f1) futur vide : IsReady() faux, WaitFor(1) faux, sans bloquer
-//   (f2) promesse<int> : pas prete, WaitFor(5) expire (faux), SetValue(42),
-//        prete, Get() == 42, WaitFor(0) vrai ; un second SetValue est ignore
-//   (f3) SetValue(T&&) : la valeur deplacee arrive
-//   (f4) promesse<void> : SetValue() sans argument, le futur devient pret
-//   (f5) SetException : le futur devient pret
-//   (f6) copie d'un futur : les deux voient le meme etat
-// Contre-epreuve : remettre l'ancien appel (ou « NkScopedLock lock ») dans
-// l'en-tete fait echouer la COMPILATION de ce fichier.
-// =============================================================================
+/**
+ * @file test_future_standalone.cpp
+ * @brief Preuve que NkFuture.h compile seul, et essais de NkFuture / NkPromise sur un seul fil.
+ * @details NkFuture.h doit compiler SEUL : cette unite de traduction n'inclut que lui
+ *          (et le cadre de test). Retour de deux apprenants (kit Canvas du 13/10/2026) :
+ *          l'en-tete ne compilait pas. Personne dans le depot ne l'incluait, donc aucune
+ *          construction ne le voyait.
+ *
+ *          Defauts constates en lisant l'en-tete (21/10) :
+ *            - « NkScopedLock lock(...) » : NkScopedLock est un modele (NkScopedLock.h,
+ *              non inclus) et NkConditionVariable n'accepte que NkScopedLockMutex ;
+ *            - l'appel de memory:: « MakeShared » suivi de « Ptr » n'existe pas : seul
+ *              memory::NkMakeShared existe (NKMemory/NkSharedPtr.h) ;
+ *            - NkPromise<void> n'existait pas : le modele general declarait
+ *              SetValue(const void &), ce qui ne compile pas ; l'exemple de l'en-tete
+ *              appelle pourtant promise.SetValue() ;
+ *            - le « #endif » de la garde d'inclusion fermait AVANT les implementations ;
+ *            - mReady et Exception n'avaient pas de valeur initiale ecrite.
+ *
+ *          PRE-ENREGISTREMENT :
+ *            (f1) futur vide : IsReady() faux, WaitFor(1) faux, sans bloquer
+ *            (f2) promesse<int> : pas prete, WaitFor(5) expire (faux), SetValue(42),
+ *                 prete, Get() == 42, WaitFor(0) vrai ; un second SetValue est ignore
+ *            (f3) SetValue(T&&) : la valeur deplacee arrive
+ *            (f4) promesse<void> : SetValue() sans argument, le futur devient pret
+ *            (f5) SetException : le futur devient pret
+ *            (f6) copie d'un futur : les deux voient le meme etat
+ *          Contre-epreuve : remettre l'ancien appel (ou « NkScopedLock lock ») dans
+ *          l'en-tete fait echouer la COMPILATION de ce fichier.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>

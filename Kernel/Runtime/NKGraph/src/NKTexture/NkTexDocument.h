@@ -1,39 +1,34 @@
+/**
+ * @file NkTexDocument.h
+ * @brief LE DOCUMENT D'UNE TEXTURE NODALE, ET SES COMMANDES (15/12/2026)
+ * @details Rodolf (15/12) : « nos models d'ia devrons pouvoir la piloter, ajouter, retirer,
+ *          modifier, corriger, bref la totale. »
+ *
+ *          UNE SEULE PORTE : `Execute(line)`. Un geste de l'interface, une ligne tapee et
+ *          une reponse d'IA passent par elle ; rien d'autre ne modifie le graphe. Une
+ *          commande refusee ne change RIEN et dit pourquoi, et ce qui est permis.
+ *
+ *          LE FICHIER EST LA MEME LANGUE : `.nktexg` est la suite de commandes qui refait le
+ *          graphe. Un modele qui sait lire un document sait donc en ecrire un.
+ *
+ *              titre "Lin ecru"
+ *              tuile 0.12
+ *              ajouter tissage fils fils_x=96 fils_y=96
+ *              ajouter rampe teinte arrets="0 #8d7f68; 1 #d9cdb4"
+ *              ajouter sortie sortie rugosite=0.9
+ *              relier fils.hauteur -> teinte.entree
+ *              relier teinte.couleur -> sortie.couleur
+ *
+ *          ANNULER rend une COPIE ENTIERE de l'etat d'avant (identites des noeuds comprises).
+ *          Un LOT (une demande a l'IA) compte pour un seul cran.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKGRAPH_NKTEXDOCUMENT_H__
 #define __NKENTSEU_NKGRAPH_NKTEXDOCUMENT_H__
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexDocument.h
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-//
-// =============================================================================
-//  LE DOCUMENT D'UNE TEXTURE NODALE, ET SES COMMANDES (15/12/2026)
-// =============================================================================
-//  Rodolf (15/12) : « nos models d'ia devrons pouvoir la piloter, ajouter, retirer,
-//  modifier, corriger, bref la totale. »
-//
-//  UNE SEULE PORTE : `Execute(line)`. Un geste de l'interface, une ligne tapee et
-//  une reponse d'IA passent par elle ; rien d'autre ne modifie le graphe. Une
-//  commande refusee ne change RIEN et dit pourquoi, et ce qui est permis.
-//
-//  LE FICHIER EST LA MEME LANGUE : `.nktexg` est la suite de commandes qui refait le
-//  graphe. Un modele qui sait lire un document sait donc en ecrire un.
-//
-//      titre "Lin ecru"
-//      tuile 0.12
-//      ajouter tissage fils fils_x=96 fils_y=96
-//      ajouter rampe teinte arrets="0 #8d7f68; 1 #d9cdb4"
-//      ajouter sortie sortie rugosite=0.9
-//      relier fils.hauteur -> teinte.entree
-//      relier teinte.couleur -> sortie.couleur
-//
-//  ANNULER rend une COPIE ENTIERE de l'etat d'avant (identites des noeuds comprises).
-//  Un LOT (une demande a l'IA) compte pour un seul cran.
-// =============================================================================
 
 #include "NKTexture/NkTexGraph.h"
 

@@ -1,23 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkGuiCoquille.h
+ * @brief La coquille : monter un document `.nkgui` dans une application (bandes, zones de l'hôte, actions nommées).
+ * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-coquille.md
+ * @ingroup NKGui
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKGUI_NKGUICOQUILLE_H__
 #define __NKENTSEU_NKGUI_NKGUICOQUILLE_H__
-// -----------------------------------------------------------------------------
-// @File    NkGuiCoquille.h
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-
-/**
- * @file NkGuiCoquille.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief La coquille : monter un document `.nkgui` dans une application (bandes, zones de l'hôte, actions nommées).
- * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-coquille.md
- * @ingroup NKGui
- */
 
 #include "NKContainers/String/NkString.h"
 #include "NKFileSystem/NkFile.h"
@@ -739,10 +732,5 @@ namespace nkentseu {
 
 	} // namespace nkgui
 } // namespace nkentseu
-
-// =============================================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
 
 #endif // __NKENTSEU_NKGUI_NKGUICOQUILLE_H__

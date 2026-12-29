@@ -1,43 +1,36 @@
+/**
+ * @file NkRtHingeIK.h
+ * @brief L'IK à deux os dont le milieu reste une charnière : le coude ou le genou ne fait que plier, l'os du haut
+ *        prend le roulis.
+ * @details D'OU VIENT CE FICHIER. Le corps du patient virtuel de PV3DE passe sur NKAnima
+ *          (decision de Rodolf, 13/10). PV3DE avait sa propre IK des bras, ecrite pour
+ *          qu'un coude ne fasse que PLIER ; NKAnima n'offrait que NkRtSolveTwoBone
+ *          (NkFootIK.h), ecrite pour les jambes. La regle vient donc ici, et PV3DE
+ *          l'appelle.
+ *
+ *          CE QUI MANQUAIT. NkRtSolveTwoBone tourne l'os du haut, puis l'os du bas, chacun
+ *          par le plus court chemin. Le bout arrive a la cible, mais l'os du bas a tourne
+ *          autour d'un axe quelconque : un coude qui se tord ou qui plie de cote. Un coude
+ *          (un genou) est une charniere.
+ *
+ *          LA REGLE (NkRtSolveTwoBoneHinge) :
+ *            1. l'os du haut (`a`) tourne pour que le milieu (`b`) aille a sa place (loi
+ *               des cosinus, du cote de `poleDir`) ;
+ *            2. il ROULE autour de son axe (a -> b) pour amener le bout (`c`) dans le plan
+ *               (a, b, cible) -- c'est l'os du haut qui prend le roulis (un humerus tourne
+ *               sur son axe ; ses os de torsion le repartissent : NkRtTwist.h) ;
+ *            3. l'os du milieu ne fait plus que plier dans ce plan.
+ *
+ *          Fonction pure, sur des matrices MONDE, sans rien supposer des reperes des os.
+ * @ingroup NKAnima
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKANIMA_NKRTHINGEIK_H__
 #define __NKENTSEU_NKANIMA_NKRTHINGEIK_H__
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// Realtime/NkRtHingeIK.h — L'IK A DEUX OS DONT LE MILIEU RESTE UNE CHARNIERE
-// (13/10/2026).
-//
-// D'OU VIENT CE FICHIER. Le corps du patient virtuel de PV3DE passe sur NKAnima
-// (decision de Rodolf, 13/10). PV3DE avait sa propre IK des bras, ecrite pour
-// qu'un coude ne fasse que PLIER ; NKAnima n'offrait que NkRtSolveTwoBone
-// (NkFootIK.h), ecrite pour les jambes. La regle vient donc ici, et PV3DE
-// l'appelle.
-//
-// CE QUI MANQUAIT. NkRtSolveTwoBone tourne l'os du haut, puis l'os du bas, chacun
-// par le plus court chemin. Le bout arrive a la cible, mais l'os du bas a tourne
-// autour d'un axe quelconque : un coude qui se tord ou qui plie de cote. Un coude
-// (un genou) est une charniere.
-//
-// LA REGLE (NkRtSolveTwoBoneHinge) :
-//   1. l'os du haut (`a`) tourne pour que le milieu (`b`) aille a sa place (loi
-//      des cosinus, du cote de `poleDir`) ;
-//   2. il ROULE autour de son axe (a -> b) pour amener le bout (`c`) dans le plan
-//      (a, b, cible) -- c'est l'os du haut qui prend le roulis (un humerus tourne
-//      sur son axe ; ses os de torsion le repartissent : NkRtTwist.h) ;
-//   3. l'os du milieu ne fait plus que plier dans ce plan.
-//
-// Fonction pure, sur des matrices MONDE, sans rien supposer des reperes des os.
-// =============================================================================
-
-/**
- * @file NkRtHingeIK.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief L'IK à deux os dont le milieu reste une charnière : le coude ou le genou ne fait que plier, l'os du haut
- *        prend le roulis.
- * @ingroup NKAnima
- */
 
 #include "NKAnima/Realtime/NkRtMath.h"
 #include "NKAnima/Realtime/NkRtRig.h"

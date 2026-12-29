@@ -1,27 +1,21 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// test_parse_integer.cpp
-// =============================================================================
-// Description :
-//   Banc de la lecture des entiers écrits en texte de NkStringAlgorithms, faite
-//   sans la bibliothèque C depuis le 29/12/2026 (strtol, strtoll, strtoul et
-//   strtoull retirés). Il fixe la syntaxe et les bornes de la bibliothèque C de
-//   Windows, que le module suivait jusque-là (long et unsigned long y font 32 bits).
-//
-// Caractéristiques :
-//   - (p1) syntaxe : blancs de tête et signe admis ; vide, lettres, chiffres suivis
-//     d'autre chose et blancs de fin refusés
-//   - (p2) bornes signées : saturation à INT32_MAX / INT32_MIN et INT64_MAX / INT64_MIN
-//   - (p3) non signés : saturation au maximum ; « -1 » donne le maximum (complément)
-//   - (p4) hexadécimal : « 0x » facultatif, majuscules et minuscules, « 0x » seul refusé
-//   - (p5) un texte de plus de 63 caractères est lu en entier (l'ancien tampon le tronquait)
-//   - (p6) %XX de NkURLDecode, \xHH et \ooo de NkCUnescape
-//   Contre-épreuve : dans NkScanInteger, ne plus sauter les blancs de tête : (p1) rouge.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file test_parse_integer.cpp
+ * @brief Banc de la lecture des entiers écrits en texte de NkStringAlgorithms, faite
+ *        sans la bibliothèque C depuis le 29/12/2026 (strtol, strtoll, strtoul et
+ *        strtoull retirés). Il fixe la syntaxe et les bornes de la bibliothèque C de
+ *        Windows, que le module suivait jusque-là (long et unsigned long y font 32 bits).
+ * @details Caractéristiques :
+ *          - (p1) syntaxe : blancs de tête et signe admis ; vide, lettres, chiffres suivis
+ *            d'autre chose et blancs de fin refusés
+ *          - (p2) bornes signées : saturation à INT32_MAX / INT32_MIN et INT64_MAX / INT64_MIN
+ *          - (p3) non signés : saturation au maximum ; « -1 » donne le maximum (complément)
+ *          - (p4) hexadécimal : « 0x » facultatif, majuscules et minuscules, « 0x » seul refusé
+ *          - (p5) un texte de plus de 63 caractères est lu en entier (l'ancien tampon le tronquait)
+ *          - (p6) %XX de NkURLDecode, \xHH et \ooo de NkCUnescape
+ *          Contre-épreuve : dans NkScanInteger, ne plus sauter les blancs de tête : (p1) rouge.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>
@@ -112,8 +106,3 @@ TEST_CASE(NKContainersParseInteger, P6_Escapes) {
 	ASSERT_TRUE(NkURLDecode("a%41b%2f") == "aAb/");
 	ASSERT_TRUE(NkCUnescape("\\x41\\101") == "AA");
 }
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

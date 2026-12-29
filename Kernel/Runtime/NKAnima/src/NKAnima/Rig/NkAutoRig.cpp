@@ -1,10 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkAutoRig.cpp — le rig automatique : reperes, modeles, controles, IK a deux
-// os (voir NkAutoRig.h).
-// =============================================================================
+/**
+ * @file NkAutoRig.cpp
+ * @brief le rig automatique : reperes, modeles, controles, IK a deux
+ *        os (voir NkAutoRig.h).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKAnima/Rig/NkAutoRig.h"
 #include "NKAnima/Rig/NkRigMath.h"
 #include "NKContainers/Utilities/NkSort.h"

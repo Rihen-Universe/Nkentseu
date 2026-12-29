@@ -1,14 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexColorNodes.cpp
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-// LES NOEUDS « COULEUR » (16/12/2026) : choisir, remplacer, accorder et varier des couleurs. Regles : voir
-// NkTexInternal.h. Les couleurs du graphe sont LINEAIRES. Ce qu'un oeil juge (un ecart, un contraste, des paliers
-// egaux) se mesure sur la couleur telle qu'on la voit (sRGB), puis revient en lineaire ; un GRIS est une mesure : il
-// n'est jamais converti.
+/**
+ * @file NkTexColorNodes.cpp
+ * @brief LES NOEUDS « COULEUR » (16/12/2026) : choisir, remplacer, accorder et varier des couleurs. Regles : voir
+ *        NkTexInternal.h. Les couleurs du graphe sont LINEAIRES. Ce qu'un oeil juge (un ecart, un contraste, des paliers
+ *        egaux) se mesure sur la couleur telle qu'on la voit (sRGB), puis revient en lineaire ; un GRIS est une mesure : il
+ *        n'est jamais converti.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKTexture/NkTexInternal.h"
 

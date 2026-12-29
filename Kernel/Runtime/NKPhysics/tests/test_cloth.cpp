@@ -1,37 +1,37 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// test_cloth.cpp — les TÉMOINS du tissu XPBD (ROADMAP_PRODUITS.md §6.4, lot du
-// 2026-09-05), écrits AVANT l'image, scènes fixées une fois. Appelé depuis le
-// main() de test_physics.cpp (la suite fournit son propre main).
-//
-// Les chiffres sont imprimés sur stderr (comme les sondes de la démo) : le
-// puits console de NKLogger n'a rien montré à travers un tuyau dans cet arbre
-// (mesuré : `NKPhysics_Tests.exe 2>&1 | tail` = vide, sortie 0) ; un témoin
-// dont on ne peut pas lire le chiffre n'est pas un témoin.
-//
-// Scènes (toutes : nappe 1 m x 1 m, 32 x 32 particules, 0,2 kg, dt = 1/60 s) :
-//   (a) drapé au repos : épinglée par deux coins hauts, 5 s -> étirement max des
-//       arêtes structurelles < 1 % (rouge au-delà), vitesse résiduelle < 0,01 m/s,
-//       énergie (cinétique + potentielle) décroissante d'une seconde à l'autre ;
-//   (b) pas de traversée : lâchée à plat sur une sphère R = 0,3 m -> pénétration
-//       max des centres < 1 mm, le drapé épouse la sphère (>= 10 % des particules
-//       à moins de 5 mm de la surface, la particule centrale posée dessus) ;
-//   (c) auto-collision : nappe pliée en deux sur un plan -> les deux pans restent
-//       séparés d'au moins 0,8 x (2 x épaisseur), distance minimale entre
-//       particules non voisines >= 0,9 x (2 x épaisseur) ; contre-épreuve :
-//       auto-collision coupée -> les pans se confondent (doit rougir) ;
-//   (d) raideur indépendante du pas (LE témoin XPBD) : même compliance, dt et
-//       dt/2 -> même élongation moyenne à 5 % près ; contre-épreuve `xpbd = false`
-//       (PBD pur, compliance ignorée) -> l'élongation dépend du pas (doit rougir) ;
-//   (e) vent uniforme : rangée haute épinglée, force horizontale F par particule
-//       -> angle d'équilibre atan(F / m g) à 10 % près (pendule de particules :
-//       toutes les forces sont parallèles, le drapé est un plan incliné) ;
-//   (f) conservation : nombre de particules et masse totale constants ;
-//   (g) les corps d'un monde deviennent des colliders (AddCollidersFromWorld) :
-//       une capsule cinématique porte la nappe sans traversée.
-// =============================================================================
+/**
+ * @file test_cloth.cpp
+ * @brief les TÉMOINS du tissu XPBD (ROADMAP_PRODUITS.md §6.4, lot du
+ *        2026-09-05), écrits AVANT l'image, scènes fixées une fois. Appelé depuis le
+ *        main() de test_physics.cpp (la suite fournit son propre main).
+ * @details Les chiffres sont imprimés sur stderr (comme les sondes de la démo) : le
+ *          puits console de NKLogger n'a rien montré à travers un tuyau dans cet arbre
+ *          (mesuré : `NKPhysics_Tests.exe 2>&1 | tail` = vide, sortie 0) ; un témoin
+ *          dont on ne peut pas lire le chiffre n'est pas un témoin.
+ *
+ *          Scènes (toutes : nappe 1 m x 1 m, 32 x 32 particules, 0,2 kg, dt = 1/60 s) :
+ *            (a) drapé au repos : épinglée par deux coins hauts, 5 s -> étirement max des
+ *                arêtes structurelles < 1 % (rouge au-delà), vitesse résiduelle < 0,01 m/s,
+ *                énergie (cinétique + potentielle) décroissante d'une seconde à l'autre ;
+ *            (b) pas de traversée : lâchée à plat sur une sphère R = 0,3 m -> pénétration
+ *                max des centres < 1 mm, le drapé épouse la sphère (>= 10 % des particules
+ *                à moins de 5 mm de la surface, la particule centrale posée dessus) ;
+ *            (c) auto-collision : nappe pliée en deux sur un plan -> les deux pans restent
+ *                séparés d'au moins 0,8 x (2 x épaisseur), distance minimale entre
+ *                particules non voisines >= 0,9 x (2 x épaisseur) ; contre-épreuve :
+ *                auto-collision coupée -> les pans se confondent (doit rougir) ;
+ *            (d) raideur indépendante du pas (LE témoin XPBD) : même compliance, dt et
+ *                dt/2 -> même élongation moyenne à 5 % près ; contre-épreuve `xpbd = false`
+ *                (PBD pur, compliance ignorée) -> l'élongation dépend du pas (doit rougir) ;
+ *            (e) vent uniforme : rangée haute épinglée, force horizontale F par particule
+ *                -> angle d'équilibre atan(F / m g) à 10 % près (pendule de particules :
+ *                toutes les forces sont parallèles, le drapé est un plan incliné) ;
+ *            (f) conservation : nombre de particules et masse totale constants ;
+ *            (g) les corps d'un monde deviennent des colliders (AddCollidersFromWorld) :
+ *                une capsule cinématique porte la nappe sans traversée.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKPhysics/NKPhysics.h"
 #include "NKMath/NkFunctions.h"
 #include <cstdio>

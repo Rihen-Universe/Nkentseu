@@ -1,21 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkASCII.cpp
-// =============================================================================
-// Description :
-//   Les utilitaires de manipulation de l'ASCII.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
-// -----------------------------------------------------------------------------
-// FICHIER: Core\NKCore\src\NKCore\String\Encoding\NkASCII.cpp
-// DESCRIPTION: Implémentation des utilitaires de manipulation ASCII
-// DATE: 2026-02-07
-// VERSION: 1.0.0
-// -----------------------------------------------------------------------------
+/**
+ * @file NkASCII.cpp
+ * @brief Les utilitaires de manipulation de l'ASCII.
+ * @details Implémentation des utilitaires de manipulation ASCII
+ *          VERSION: 1.0.0
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 // -------------------------------------------------------------------------
 // Inclusion de l'en-tête correspondant

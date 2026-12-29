@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkGuiContext.cpp — contexte NKGui (Phase 2).
-// =============================================================================
+/**
+ * @file NkGuiContext.cpp
+ * @brief contexte NKGui (Phase 2).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKGui/Core/NkGuiContext.h"
 #include "NKGui/Core/NkGuiFont.h"
 #include "NKGui/Core/NkGuiSondeBulles.h" // (03/12) la sonde des bulles : elements sans infobulle

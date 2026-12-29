@@ -1,21 +1,21 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKAnima/tests/test_mirror.cpp — LE BANC DU MIROIR D'UNE POSE
-// (Blend/NkPoseMirror.h, 13/10/2026).
-//
-// D'ou il vient : le patient virtuel de PV3DE ferme le poing gauche en miroir du
-// poing droit de l'artiste. La regle ((v, w) -> (-v + 2 (v . n) n, w)) etait ecrite
-// a la main dans PV3DE pour une seule normale ; elle est ici, pour toute normale.
-//
-// Chaque critere est MESURE (la valeur est imprimee) ; la mutation, posee dans le
-// MEME binaire par NK_RT_MUTATION :
-//
-//   le miroir retourne la rotation                       mirror_off   (MI1, MI2)
-//
-//   NK_RT_MUTATION=mirror_off ./Build/Tests/Debug-Windows/NKAnima_Tests.exe
-// =============================================================================
+/**
+ * @file test_mirror.cpp
+ * @brief LE BANC DU MIROIR D'UNE POSE
+ *        (Blend/NkPoseMirror.h, 13/10/2026).
+ * @details D'ou il vient : le patient virtuel de PV3DE ferme le poing gauche en miroir du
+ *          poing droit de l'artiste. La regle ((v, w) -> (-v + 2 (v . n) n, w)) etait ecrite
+ *          a la main dans PV3DE pour une seule normale ; elle est ici, pour toute normale.
+ *
+ *          Chaque critere est MESURE (la valeur est imprimee) ; la mutation, posee dans le
+ *          MEME binaire par NK_RT_MUTATION :
+ *
+ *            le miroir retourne la rotation                       mirror_off   (MI1, MI2)
+ *
+ *            NK_RT_MUTATION=mirror_off ./Build/Tests/Debug-Windows/NKAnima_Tests.exe
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>
 

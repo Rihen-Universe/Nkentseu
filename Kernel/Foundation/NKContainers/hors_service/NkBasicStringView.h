@@ -1,11 +1,11 @@
-// -----------------------------------------------------------------------------
-// FICHIER: NKContainers/String/NkBasicStringView.h
-// DESCRIPTION: Vue générique sur chaîne de caractères (non-possessive, lecture seule)
-//              Support multi-encodage via template CharT (char, char16_t, char32_t, wchar_t)
-// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// DATE: 2026-02-07
-// VERSION: 1.0.0
-// -----------------------------------------------------------------------------
+/**
+ * @file NkBasicStringView.h
+ * @brief Vue générique sur chaîne de caractères (non-possessive, lecture seule)
+ *        Support multi-encodage via template CharT (char, char16_t, char32_t, wchar_t)
+ *        VERSION: 1.0.0
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -893,11 +893,6 @@ template <typename CharT> bool operator<(BasicStringView<CharT> lhs, BasicString
 		char c = view[index];     // Accès direct, plus rapide en release
 	#endif
 */
-
-// ============================================================
-// Copyright © 2024-2026 Rihen. Tous droits réservés.
-// Licence Propriétaire - Utilisation et modification autorisées
-//
 // Généré par Rihen le 2026-02-05 22:26:13
 // Date de création : 2026-02-05 22:26:13
 // Dernière modification : 2026-04-26

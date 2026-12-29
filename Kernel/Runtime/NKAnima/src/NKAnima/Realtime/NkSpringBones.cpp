@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// Realtime/NkSpringBones.cpp — le mouvement secondaire a ressorts (voir l'en-tete).
-// =============================================================================
+/**
+ * @file NkSpringBones.cpp
+ * @brief le mouvement secondaire a ressorts (voir l'en-tete).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKAnima/Realtime/NkSpringBones.h"
 
 namespace nkentseu {

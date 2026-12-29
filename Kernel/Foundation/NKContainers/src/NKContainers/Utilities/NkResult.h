@@ -1,30 +1,17 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkResult.h
-// =============================================================================
-// Description :
-//   NkResult dans les conteneurs, repris de l'implémentation de NKCore.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
-// =============================================================================
-// NKContainers/Utilities/NkResult.h
-// Type Result (Succès/Erreur) - compatible Rust Result / std::expected
-//
-// Design :
-//  - Réutilisation DIRECTE de l'implémentation NKCore (ZÉRO duplication)
-//  - Macros NKENTSEU_CONTAINERS_API pour l'export des symboles publics
-//  - Alias de namespace pour intégration transparente dans nkentseu::containers
-//  - Fallback standalone si NKCore non disponible (mode header-only isolé)
-//  - Compatibilité multiplateforme via NKPlatform
-//
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
-// =============================================================================
+/**
+ * @file NkResult.h
+ * @brief NkResult dans les conteneurs, repris de l'implémentation de NKCore.
+ * @details Type Result (Succès/Erreur) - compatible Rust Result / std::expected
+ *
+ *          Design :
+ *           - Réutilisation DIRECTE de l'implémentation NKCore (ZÉRO duplication)
+ *           - Macros NKENTSEU_CONTAINERS_API pour l'export des symboles publics
+ *           - Alias de namespace pour intégration transparente dans nkentseu::containers
+ *           - Fallback standalone si NKCore non disponible (mode header-only isolé)
+ *           - Compatibilité multiplateforme via NKPlatform
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -1033,8 +1020,3 @@ namespace nkentseu {
 		error lvalue : GetErrorPtr() → NkDeclVal<E&>()
 		error const  : GetErrorPtr() (const) → NkDeclVal<const E&>()
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

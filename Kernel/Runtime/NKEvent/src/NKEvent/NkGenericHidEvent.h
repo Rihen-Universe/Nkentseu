@@ -1,52 +1,46 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkGenericHidEvent.h
+ * @brief Définition de la hiérarchie des événements pour les périphériques HID
+ *        génériques ne relevant pas des catégories spécialisées (clavier, souris,
+ *        manette, tactile) au sein du moteur NkEntseu.
+ * @details Catégorie : NK_EventCategory_Generic_HID
+ *
+ *          Responsabilités :
+ *            - Fournir un système d'événements pour les périphériques HID non standard.
+ *            - Exposer les métadonnées des périphériques connectés (VID/PID, usage...).
+ *            - Transporter les données brutes HID pour l'interprétation personnalisée.
+ *
+ *          Périphériques couverts :
+ *            - Volants de course, pédales, leviers de vitesse
+ *            - Joysticks de simulation de vol et spatiale
+ *            - Tablettes graphiques et stylets professionnels
+ *            - Contrôleurs MIDI et interfaces audio
+ *            - Périphériques médicaux et industriels spécialisés
+ *
+ *          Enumerations définies :
+ *            - NkHidUsagePage : Pages d'usage USB HID (top-level)
+ *
+ *          Structures définies :
+ *            - NkHidDeviceInfo : Métadonnées complètes d'un périphérique HID
+ *
+ *          Classes définies :
+ *            - NkGenericHidEvent        : Classe de base abstraite
+ *            - NkHidConnectEvent        : Connexion d'un périphérique HID
+ *            - NkHidDisconnectEvent     : Déconnexion d'un périphérique HID
+ *            - NkHidButtonPressEvent    : Enfoncement d'un bouton HID
+ *            - NkHidButtonReleaseEvent  : Relâchement d'un bouton HID
+ *            - NkHidAxisEvent           : Modification d'un axe analogique HID
+ *            - NkHidRawInputEvent       : Rapport HID brut pour traitement personnalisé
+ *
+ *          Version : 1.0.0
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #ifndef NKENTSEU_EVENT_NKGENERICHIDEVENT_H
 #define NKENTSEU_EVENT_NKGENERICHIDEVENT_H
 
 #pragma once
-
-// =============================================================================
-// Fichier : NkGenericHidEvent.h
-// =============================================================================
-// Description :
-//   Définition de la hiérarchie des événements pour les périphériques HID
-//   génériques ne relevant pas des catégories spécialisées (clavier, souris,
-//   manette, tactile) au sein du moteur NkEntseu.
-//
-// Catégorie : NK_EventCategory_Generic_HID
-//
-// Responsabilités :
-//   - Fournir un système d'événements pour les périphériques HID non standard.
-//   - Exposer les métadonnées des périphériques connectés (VID/PID, usage...).
-//   - Transporter les données brutes HID pour l'interprétation personnalisée.
-//
-// Périphériques couverts :
-//   - Volants de course, pédales, leviers de vitesse
-//   - Joysticks de simulation de vol et spatiale
-//   - Tablettes graphiques et stylets professionnels
-//   - Contrôleurs MIDI et interfaces audio
-//   - Périphériques médicaux et industriels spécialisés
-//
-// Enumerations définies :
-//   - NkHidUsagePage : Pages d'usage USB HID (top-level)
-//
-// Structures définies :
-//   - NkHidDeviceInfo : Métadonnées complètes d'un périphérique HID
-//
-// Classes définies :
-//   - NkGenericHidEvent        : Classe de base abstraite
-//   - NkHidConnectEvent        : Connexion d'un périphérique HID
-//   - NkHidDisconnectEvent     : Déconnexion d'un périphérique HID
-//   - NkHidButtonPressEvent    : Enfoncement d'un bouton HID
-//   - NkHidButtonReleaseEvent  : Relâchement d'un bouton HID
-//   - NkHidAxisEvent           : Modification d'un axe analogique HID
-//   - NkHidRawInputEvent       : Rapport HID brut pour traitement personnalisé
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Version : 1.0.0
-// Date : 2026
-// =============================================================================
 
 #include "NkEvent.h"
 #include "NkMouseEvent.h"

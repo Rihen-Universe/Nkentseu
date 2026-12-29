@@ -1,79 +1,79 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// test_road.cpp — la route dégradée, sentie par la voiture (16/11/2026).
-// RECONSTRUCTION_3D_VIDEO.md §7. Appelé depuis le main() de test_physics.cpp,
-// mêmes compteurs ; seul : NKPHYSICS_TESTS=route.
-//
-// Les chiffres partent dans un fichier à soi (NK_ROUTE_RAPPORT, défaut
-// logs/test_route.txt) ET dans le journal commun ; l'essai complet écrit son CSV
-// dans NK_ROUTE_CSV s'il est posé.
-//
-// LES CRITÈRES SONT ÉCRITS ICI AVANT LA PREMIÈRE MESURE (16/11, nuit). Un
-// critère changé après mesure le dit en commentaire, avec la raison.
-//
-// (A) MARCHE STATIQUE, 3 cm sous la SEULE roue 0, voiture posée. Loi (quatre
-//     ressorts égaux, voiture symétrique) : le corps a trois degrés de liberté
-//     (pompage, roulis, tangage) pour quatre appuis ; ce qu'il ne peut pas
-//     suivre est le mode de GAUCHISSEMENT, d/4 × (+1, −1, −1, +1) sur les roues
-//     (0, 1, 2, 3). Donc, prédits : Δx0 = Δx3 = +7,5 mm, Δx1 = Δx2 = −7,5 mm ;
-//     l'ancre au-dessus de la roue 0 monte de 3d/4, celle de la roue 1 de d/4 :
-//     roulis Δ(y0 − y1) = +15 mm.
-//       A0 condition : relief lu sous la roue 0 = 30 mm ± 0,5 ; sous 1, 2, 3 = 0 ± 0,5
-//       A1 Δx0 ∈ [+6, +9] mm      A2 Δx3 ∈ [+6, +9], Δx1 et Δx2 ∈ [−9, −6] mm
-//       A3 Δ(y0 − y1) ∈ [+12, +18] mm
-//     🔴 CHANGÉ APRÈS LA PREMIÈRE MESURE (16/11), ET POURQUOI : mesuré +5,05 /
-//     −6,26 / −8,74 / +9,95 mm et roulis +18,69, A1-A3 ROUGES. Le diagnostic lu
-//     depuis l'autre bout dit : somme des Fs = 11 772,0 N (le poids), moments des
-//     Fs autour du centre de masse 0,00 N.m, |v| = |w| = 0 — les ressorts SEULS
-//     sont en équilibre, la voiture est arrêtée. C'est la PRÉDICTION qui était
-//     incomplète : elle omettait le terme de PENDULE. Dans ce modèle à rayons, le
-//     point d'appui suit la caisse ; penchée d'un angle φ, la caisse décale son
-//     poids de h·φ vers le côté bas (h = hauteur du centre de masse au-dessus des
-//     appuis), ce qui ôte m·g·h à la raideur en roulis 4·k·a² (et en tangage 4·k·b²).
-//     Roulis et tangage sont amplifiés par A = 1/(1 − m·g·h/(4·k·a²)) :
-//     A_roulis = 1,245, A_tangage = 1,081 ici. Prédiction complète :
-//       Δx = d/4 · [±(A_r − 1) ± (A_t − 1) ± 1] -> +5,06 / −6,27 / −8,73 / +9,94 mm,
-//       roulis d/2 · A_r = +18,68 mm.
-//     Mesuré à 0,01 mm près, sans rien ajuster : les facteurs se calculent depuis
-//     k (Autotune), m, h (hauteur de caisse mesurée) et l'empattement. Critères
-//     A1-A3 remplacés par : chaque Δx à ±0,5 mm de la prédiction complète, et le
-//     roulis à ±0,5 mm. Les anciennes fourchettes restent imprimées.
-//     ⚠️ En statique, la roue en DIAGONALE s'écrase autant que la roue sur la
-//     marche : c'est la loi d'une caisse sans barre anti-roulis, pas un défaut.
-// (B) MARCHE EN ROULANT, 5 m/s, bande de +3 cm sous la file gauche (roues 0 et
-//     2). t0 = première image où la roue 0 lit la bande. Base = moyenne des
-//     0,2 s d'avant. Fenêtre courte : la caisse n'a pas le temps de suivre.
-//       B1 pic de Δx0 sur [t0, t0 + 0,15 s] >= 15 mm (la moitié de la marche)
-//       B2 sur [t0, t0 + 0,1 s] : pic |Δx| des roues 1, 2, 3 <= 0,35 × pic Δx0
-//     🔴 B2 CHANGÉ APRÈS LA PREMIÈRE MESURE (16/11) : mesuré 11,20 mm (roue 1, la
-//     voisine de côté) contre 23,86 pour la roue 0, rapport 0,47 : ROUGE. Pendant
-//     0,1 s la caisse a le temps de rouler, et le roulis écrase la roue d'en face.
-//     Le seuil 0,35 sur toute la fenêtre était une supposition, pas une loi.
-//     Remplacé par B2' : À L'IMAGE DU PIC de la roue 0 (le choc lui-même),
-//     |Δx| des autres <= 0,35 × Δx0. L'ancien B2 reste imprimé (sans verdict).
-//       B3 moyenne de Δ(y0 − y1) sur [t0 + 0,1 ; t0 + 0,4 s] >= +5 mm
-//       B-négatif, même binaire : sans carte, B1 doit être ROUGE (le témoin voit).
-// (C) MATIÈRES : carte plate d'une seule matière, plein gaz 1,5 s depuis
-//     l'arrêt. Prédiction (adhérence-limitée, voir le calcul dans l'ETAT) :
-//       C1 v(bitume) > v(fissuré) > v(latérite) > v(gravier) > v(flaque) > v(boue)
-//       C2 chaque roue au sol : grip = mu × facteur de la matière (à 1e-6)
-//       C3 carte de bitume PLATE = pas de carte, AU BIT (vitesse finale égale)
-// (D) DÉGRADATION PAR CALCUL (route 6 m × 60 m au centimètre, 8 m/s) :
-//       D1a même (graine, usure, pluie) -> cartes identiques au bit
-//       D1b même route -> secousse identique au bit (deux roulages)
-//       D1c autre graine -> au moins 1 % des cellules diffèrent
-//       D2 secousse (valeur efficace de l'accélération verticale de la caisse,
-//          z de 5 à 48 m) STRICTEMENT croissante pour usure 0 ; 0,25 ; 0,5 ;
-//          0,75 ; 1, et secousse(1) >= 2 × secousse(0,25)
-//       D3 pluie 1, usure 1 : il existe une cellule où l'eau a >= 3 cm et où la
-//          surface VUE est à moins de 1 cm du niveau de la route (le trou ne se
-//          voit pas), et l'enveloppe d'une roue posée là lit <= −1 cm (la roue,
-//          elle, le sent). Négatif : pluie 0 -> aucune telle cellule.
-// (E) ESSAI COMPLET (graine 2026, usure 0,7, pluie 0,6, 8 m/s) : CSV de la
-//     secousse et de l'adhérence par roue ; chiffres imprimés, pas de critère.
-// =============================================================================
+/**
+ * @file test_road.cpp
+ * @brief la route dégradée, sentie par la voiture (16/11/2026).
+ *        RECONSTRUCTION_3D_VIDEO.md §7. Appelé depuis le main() de test_physics.cpp,
+ *        mêmes compteurs ; seul : NKPHYSICS_TESTS=route.
+ * @details Les chiffres partent dans un fichier à soi (NK_ROUTE_RAPPORT, défaut
+ *          logs/test_route.txt) ET dans le journal commun ; l'essai complet écrit son CSV
+ *          dans NK_ROUTE_CSV s'il est posé.
+ *
+ *          LES CRITÈRES SONT ÉCRITS ICI AVANT LA PREMIÈRE MESURE (16/11, nuit). Un
+ *          critère changé après mesure le dit en commentaire, avec la raison.
+ *
+ *          (A) MARCHE STATIQUE, 3 cm sous la SEULE roue 0, voiture posée. Loi (quatre
+ *              ressorts égaux, voiture symétrique) : le corps a trois degrés de liberté
+ *              (pompage, roulis, tangage) pour quatre appuis ; ce qu'il ne peut pas
+ *              suivre est le mode de GAUCHISSEMENT, d/4 × (+1, −1, −1, +1) sur les roues
+ *              (0, 1, 2, 3). Donc, prédits : Δx0 = Δx3 = +7,5 mm, Δx1 = Δx2 = −7,5 mm ;
+ *              l'ancre au-dessus de la roue 0 monte de 3d/4, celle de la roue 1 de d/4 :
+ *              roulis Δ(y0 − y1) = +15 mm.
+ *                A0 condition : relief lu sous la roue 0 = 30 mm ± 0,5 ; sous 1, 2, 3 = 0 ± 0,5
+ *                A1 Δx0 ∈ [+6, +9] mm      A2 Δx3 ∈ [+6, +9], Δx1 et Δx2 ∈ [−9, −6] mm
+ *                A3 Δ(y0 − y1) ∈ [+12, +18] mm
+ *              🔴 CHANGÉ APRÈS LA PREMIÈRE MESURE (16/11), ET POURQUOI : mesuré +5,05 /
+ *              −6,26 / −8,74 / +9,95 mm et roulis +18,69, A1-A3 ROUGES. Le diagnostic lu
+ *              depuis l'autre bout dit : somme des Fs = 11 772,0 N (le poids), moments des
+ *              Fs autour du centre de masse 0,00 N.m, |v| = |w| = 0 — les ressorts SEULS
+ *              sont en équilibre, la voiture est arrêtée. C'est la PRÉDICTION qui était
+ *              incomplète : elle omettait le terme de PENDULE. Dans ce modèle à rayons, le
+ *              point d'appui suit la caisse ; penchée d'un angle φ, la caisse décale son
+ *              poids de h·φ vers le côté bas (h = hauteur du centre de masse au-dessus des
+ *              appuis), ce qui ôte m·g·h à la raideur en roulis 4·k·a² (et en tangage 4·k·b²).
+ *              Roulis et tangage sont amplifiés par A = 1/(1 − m·g·h/(4·k·a²)) :
+ *              A_roulis = 1,245, A_tangage = 1,081 ici. Prédiction complète :
+ *                Δx = d/4 · [±(A_r − 1) ± (A_t − 1) ± 1] -> +5,06 / −6,27 / −8,73 / +9,94 mm,
+ *                roulis d/2 · A_r = +18,68 mm.
+ *              Mesuré à 0,01 mm près, sans rien ajuster : les facteurs se calculent depuis
+ *              k (Autotune), m, h (hauteur de caisse mesurée) et l'empattement. Critères
+ *              A1-A3 remplacés par : chaque Δx à ±0,5 mm de la prédiction complète, et le
+ *              roulis à ±0,5 mm. Les anciennes fourchettes restent imprimées.
+ *              ⚠️ En statique, la roue en DIAGONALE s'écrase autant que la roue sur la
+ *              marche : c'est la loi d'une caisse sans barre anti-roulis, pas un défaut.
+ *          (B) MARCHE EN ROULANT, 5 m/s, bande de +3 cm sous la file gauche (roues 0 et
+ *              2). t0 = première image où la roue 0 lit la bande. Base = moyenne des
+ *              0,2 s d'avant. Fenêtre courte : la caisse n'a pas le temps de suivre.
+ *                B1 pic de Δx0 sur [t0, t0 + 0,15 s] >= 15 mm (la moitié de la marche)
+ *                B2 sur [t0, t0 + 0,1 s] : pic |Δx| des roues 1, 2, 3 <= 0,35 × pic Δx0
+ *              🔴 B2 CHANGÉ APRÈS LA PREMIÈRE MESURE (16/11) : mesuré 11,20 mm (roue 1, la
+ *              voisine de côté) contre 23,86 pour la roue 0, rapport 0,47 : ROUGE. Pendant
+ *              0,1 s la caisse a le temps de rouler, et le roulis écrase la roue d'en face.
+ *              Le seuil 0,35 sur toute la fenêtre était une supposition, pas une loi.
+ *              Remplacé par B2' : À L'IMAGE DU PIC de la roue 0 (le choc lui-même),
+ *              |Δx| des autres <= 0,35 × Δx0. L'ancien B2 reste imprimé (sans verdict).
+ *                B3 moyenne de Δ(y0 − y1) sur [t0 + 0,1 ; t0 + 0,4 s] >= +5 mm
+ *                B-négatif, même binaire : sans carte, B1 doit être ROUGE (le témoin voit).
+ *          (C) MATIÈRES : carte plate d'une seule matière, plein gaz 1,5 s depuis
+ *              l'arrêt. Prédiction (adhérence-limitée, voir le calcul dans l'ETAT) :
+ *                C1 v(bitume) > v(fissuré) > v(latérite) > v(gravier) > v(flaque) > v(boue)
+ *                C2 chaque roue au sol : grip = mu × facteur de la matière (à 1e-6)
+ *                C3 carte de bitume PLATE = pas de carte, AU BIT (vitesse finale égale)
+ *          (D) DÉGRADATION PAR CALCUL (route 6 m × 60 m au centimètre, 8 m/s) :
+ *                D1a même (graine, usure, pluie) -> cartes identiques au bit
+ *                D1b même route -> secousse identique au bit (deux roulages)
+ *                D1c autre graine -> au moins 1 % des cellules diffèrent
+ *                D2 secousse (valeur efficace de l'accélération verticale de la caisse,
+ *                   z de 5 à 48 m) STRICTEMENT croissante pour usure 0 ; 0,25 ; 0,5 ;
+ *                   0,75 ; 1, et secousse(1) >= 2 × secousse(0,25)
+ *                D3 pluie 1, usure 1 : il existe une cellule où l'eau a >= 3 cm et où la
+ *                   surface VUE est à moins de 1 cm du niveau de la route (le trou ne se
+ *                   voit pas), et l'enveloppe d'une roue posée là lit <= −1 cm (la roue,
+ *                   elle, le sent). Négatif : pluie 0 -> aucune telle cellule.
+ *          (E) ESSAI COMPLET (graine 2026, usure 0,7, pluie 0,6, 8 m/s) : CSV de la
+ *              secousse et de l'adhérence par roue ; chiffres imprimés, pas de critère.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKPhysics/NKPhysics.h"
 #include "NKPhysics/NkVehicle.h"
 #include "NKPhysics/NkRoadSurface.h"

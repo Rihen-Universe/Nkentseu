@@ -1,11 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// test_corrections.cpp — les défauts relevés pendant la refonte de NKPhysics (25/12/2026), un témoin
-// chacun, rouge avant sa correction et vert après (Tests/agents_14-10/refonte_defauts_trouves.md).
-// Appelé depuis le main() de test_physics.cpp, mêmes compteurs ; seul : NKPHYSICS_TESTS=corrections.
-// =============================================================================
+/**
+ * @file test_corrections.cpp
+ * @brief les défauts relevés pendant la refonte de NKPhysics (25/12/2026), un témoin
+ *        chacun, rouge avant sa correction et vert après (Tests/agents_14-10/refonte_defauts_trouves.md).
+ *        Appelé depuis le main() de test_physics.cpp, mêmes compteurs ; seul : NKPHYSICS_TESTS=corrections.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKPhysics/NKPhysics.h"
 #include "NKPhysics/NkVehicle.h"
 #include "NKPhysics/NkParticles2D.h"

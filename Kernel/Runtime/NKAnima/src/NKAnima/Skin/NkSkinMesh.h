@@ -1,34 +1,26 @@
+/**
+ * @file NkSkinMesh.h
+ * @brief Le maillage de la peau vu par les calculs du rig : positions de repos, triangles, et ce qu'on en dérive une
+ *        fois (soudure, voisins, miroir X, normales, dedans ou dehors).
+ * @details Skin/ — la PEAU : le maillage qu'un squelette deforme, ses poids (automatiques et peints).
+ *
+ *          ⚠️ LES SOMMETS SONT SOUDES AVANT TOUT CALCUL DE VOISINAGE. Un maillage glTF
+ *             DOUBLE ses sommets le long des coutures d'UV (meme position, deux indices).
+ *             Sans soudure, la diffusion de chaleur s'arrete net a chaque couture -- deux
+ *             moities de bras recevraient des poids differents. Chaque sommet a donc un
+ *             REPRESENTANT (`rep`) ; les calculs se font sur les representants et se
+ *             recopient sur leurs doubles.
+ *
+ *          Aucun format, aucun GPU : NKAnima ne connait que Foundation.
+ * @ingroup NKAnima
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKANIMA_NKSKINMESH_H__
 #define __NKENTSEU_NKANIMA_NKSKINMESH_H__
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// Skin/ — la PEAU : le maillage qu'un squelette deforme, ses poids (automatiques et peints).
-// -----------------------------------------------------------------------------
-// FICHIER: NKAnima/Skin/NkSkinMesh.h
-// DESCRIPTION: le maillage de la peau, vu par les calculs du rig : positions de
-//   repos, triangles, et ce qu'on en DERIVE une fois (sommets soudes, voisins,
-//   miroir X, normales, dedans/dehors).
-//
-// ⚠️ LES SOMMETS SONT SOUDES AVANT TOUT CALCUL DE VOISINAGE. Un maillage glTF
-//    DOUBLE ses sommets le long des coutures d'UV (meme position, deux indices).
-//    Sans soudure, la diffusion de chaleur s'arrete net a chaque couture -- deux
-//    moities de bras recevraient des poids differents. Chaque sommet a donc un
-//    REPRESENTANT (`rep`) ; les calculs se font sur les representants et se
-//    recopient sur leurs doubles.
-//
-// Aucun format, aucun GPU : NKAnima ne connait que Foundation.
-// -----------------------------------------------------------------------------
-
-/**
- * @file NkSkinMesh.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Le maillage de la peau vu par les calculs du rig : positions de repos, triangles, et ce qu'on en dérive une
- *        fois (soudure, voisins, miroir X, normales, dedans ou dehors).
- * @ingroup NKAnima
- */
 
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKMath/NKMath.h"

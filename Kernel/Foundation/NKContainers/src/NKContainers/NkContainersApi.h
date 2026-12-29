@@ -1,31 +1,18 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkContainersApi.h
-// =============================================================================
-// Description :
-//   Les macros du mode de compilation de NKContainers.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
-// =============================================================================
-// NKContainers/NkContainersApi.h
-// Gestion de la visibilité des symboles et de l'API publique du module NKContainers.
-//
-// Design :
-//  - Réutilisation DIRECTE des macros de NKPlatform (ZÉRO duplication)
-//  - Macros spécifiques NKContainers uniquement pour la configuration de build NKContainers
-//  - Indépendance totale des modes de build : NKContainers et NKPlatform peuvent
-//    avoir des configurations différentes (static vs shared)
-//  - Compatibilité multiplateforme et multi-compilateur via NKPlatform
-//  - Aucune redéfinition de deprecated, alignement, pragma, etc.
-//
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
-// =============================================================================
+/**
+ * @file NkContainersApi.h
+ * @brief Les macros du mode de compilation de NKContainers.
+ * @details Gestion de la visibilité des symboles et de l'API publique du module NKContainers.
+ *
+ *          Design :
+ *           - Réutilisation DIRECTE des macros de NKPlatform (ZÉRO duplication)
+ *           - Macros spécifiques NKContainers uniquement pour la configuration de build NKContainers
+ *           - Indépendance totale des modes de build : NKContainers et NKPlatform peuvent
+ *             avoir des configurations différentes (static vs shared)
+ *           - Compatibilité multiplateforme et multi-compilateur via NKPlatform
+ *           - Aucune redéfinition de deprecated, alignement, pragma, etc.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -735,8 +722,3 @@ namespace nkentseu {
 		#endif
 	}
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

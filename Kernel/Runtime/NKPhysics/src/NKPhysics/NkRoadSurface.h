@@ -1,58 +1,53 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkRoadSurface.h
+ * @brief Chaussée telle que la roue la sent : carte de relief, d'eau et de matières posée sur le sol, enveloppe du
+ *        pneu, route dégradée par calcul.
+ * @details Demande de Rodolf (13/11, RECONSTRUCTION_3D_VIDEO.md §7) : « modéliser les trous
+ *          et la nature dégradée de la route, avec leurs effets quand les véhicules
+ *          roulent ». Ce fichier porte la partie PHYSIQUE ; le relevé tiré d'une vidéo
+ *          viendra remplir la même carte plus tard.
+ *
+ *          CE QUE LE VÉHICULE NE SAVAIT PAS FAIRE (mesuré dans le code le 16/11) :
+ *            - chaque roue lance bien son rayon, mais un terrain en champ de hauteur
+ *              (NK_ShapeType_Heightfield_3D) est lu par le rayon du monde comme SA BOÎTE ENGLOBANTE
+ *              (NkCollisionWorld.cpp, « concave non géré -> AABB ») : une route au
+ *              centimètre aurait été lue plate ;
+ *            - une roue y est un POINT : une fissure de 1 cm l'aurait fait tomber ;
+ *            - un seul `mu` pour les quatre roues : aucune matière sous la roue.
+ *
+ *          LE CHOIX : une SURCOUCHE posée sur le sol que le rayon touche déjà.
+ *            La carte ne remplace pas le sol de collision (boîte, plan, trimesh) : elle
+ *            dit de combien la chaussée s'écarte de lui (`relief`, + bosse, − trou), ce
+ *            qu'elle est (`matiere`) et l'eau qui la couvre (`eau`). Le véhicule garde son
+ *            rayon ; quand une carte est posée, il corrige le point touché. Sans carte, il
+ *            n'appelle rien d'ici : le chemin d'avant, au bit.
+ *
+ *          LA ROUE EST UN ANNEAU, PAS UN POINT (l'« enveloppe » du pneu) :
+ *            un anneau rigide de rayon R ne descend pas dans une fente plus étroite que
+ *            lui. Pour une position s le long de l'avant de la roue, le sol au point s ne
+ *            peut soulever le centre que de relief(s) − (R − sqrt(R² − s²)). Le centre
+ *            repose sur le MAXIMUM de cette quantité sur la bande |s| <= 0,7 R, et sur la
+ *            largeur du pneu (trois lignes). Conséquences voulues, et mesurées par le banc :
+ *              - une fissure de 1 cm ne fait presque rien (l'anneau la franchit) ;
+ *              - un nid-de-poule de 30 cm fait plonger la roue ;
+ *              - au bord d'une marche, le contact est EN AVANT de l'axe : la normale
+ *                penche vers l'arrière et freine la voiture (le choc d'un rebord).
+ *
+ *          LES MATIÈRES : deux facteurs par matière, sur le `mu` du pneu et sur la
+ *          résistance au roulement. Les valeurs sont des ORDRES DE GRANDEUR de la
+ *          littérature courante (bitume sec 0,8-0,9 ; mouillé 0,5-0,6 ; gravier 0,6 ;
+ *          terre 0,6-0,7 ; boue 0,2-0,4 ; roulement : bitume 0,010-0,015, gravier 0,02,
+ *          piste 0,03-0,05, boue 0,1 et plus) : à CALER sur mesure, pas des constantes
+ *          établies. Écrites ici une seule fois, lues partout.
+ * @ingroup PhysicsModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKPHYSICS_NKROADSURFACE_H__
 #define __NKENTSEU_NKPHYSICS_NKROADSURFACE_H__
-/**
- * @file NkRoadSurface.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Chaussée telle que la roue la sent : carte de relief, d'eau et de matières posée sur le sol, enveloppe du
- *        pneu, route dégradée par calcul.
- * @ingroup PhysicsModule
- */
-// =============================================================================
-// NkRoadSurface.h — la chaussée telle que la ROUE la sent (16/11/2026).
-//
-// Demande de Rodolf (13/11, RECONSTRUCTION_3D_VIDEO.md §7) : « modéliser les trous
-// et la nature dégradée de la route, avec leurs effets quand les véhicules
-// roulent ». Ce fichier porte la partie PHYSIQUE ; le relevé tiré d'une vidéo
-// viendra remplir la même carte plus tard.
-//
-// CE QUE LE VÉHICULE NE SAVAIT PAS FAIRE (mesuré dans le code le 16/11) :
-//   - chaque roue lance bien son rayon, mais un terrain en champ de hauteur
-//     (NK_ShapeType_Heightfield_3D) est lu par le rayon du monde comme SA BOÎTE ENGLOBANTE
-//     (NkCollisionWorld.cpp, « concave non géré -> AABB ») : une route au
-//     centimètre aurait été lue plate ;
-//   - une roue y est un POINT : une fissure de 1 cm l'aurait fait tomber ;
-//   - un seul `mu` pour les quatre roues : aucune matière sous la roue.
-//
-// LE CHOIX : une SURCOUCHE posée sur le sol que le rayon touche déjà.
-//   La carte ne remplace pas le sol de collision (boîte, plan, trimesh) : elle
-//   dit de combien la chaussée s'écarte de lui (`relief`, + bosse, − trou), ce
-//   qu'elle est (`matiere`) et l'eau qui la couvre (`eau`). Le véhicule garde son
-//   rayon ; quand une carte est posée, il corrige le point touché. Sans carte, il
-//   n'appelle rien d'ici : le chemin d'avant, au bit.
-//
-// LA ROUE EST UN ANNEAU, PAS UN POINT (l'« enveloppe » du pneu) :
-//   un anneau rigide de rayon R ne descend pas dans une fente plus étroite que
-//   lui. Pour une position s le long de l'avant de la roue, le sol au point s ne
-//   peut soulever le centre que de relief(s) − (R − sqrt(R² − s²)). Le centre
-//   repose sur le MAXIMUM de cette quantité sur la bande |s| <= 0,7 R, et sur la
-//   largeur du pneu (trois lignes). Conséquences voulues, et mesurées par le banc :
-//     - une fissure de 1 cm ne fait presque rien (l'anneau la franchit) ;
-//     - un nid-de-poule de 30 cm fait plonger la roue ;
-//     - au bord d'une marche, le contact est EN AVANT de l'axe : la normale
-//       penche vers l'arrière et freine la voiture (le choc d'un rebord).
-//
-// LES MATIÈRES : deux facteurs par matière, sur le `mu` du pneu et sur la
-// résistance au roulement. Les valeurs sont des ORDRES DE GRANDEUR de la
-// littérature courante (bitume sec 0,8-0,9 ; mouillé 0,5-0,6 ; gravier 0,6 ;
-// terre 0,6-0,7 ; boue 0,2-0,4 ; roulement : bitume 0,010-0,015, gravier 0,02,
-// piste 0,03-0,05, boue 0,1 et plus) : à CALER sur mesure, pas des constantes
-// établies. Écrites ici une seule fois, lues partout.
-// =============================================================================
 #include "NKPhysics/NkPhysicsTypes.h"
 #include "NKContainers/Sequential/NkVector.h"
 

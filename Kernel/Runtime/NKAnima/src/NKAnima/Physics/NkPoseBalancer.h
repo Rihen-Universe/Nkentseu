@@ -1,35 +1,27 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKAnimPhysics/NkPoseBalancer.h
-// -----------------------------------------------------------------------------
-// M3.4 (NkAnima — physique d'animation façon Cascadeur) : OPTIMISEUR DE POSE
-// SOUS CONTRAINTE D'ÉQUILIBRE. Brique 4/6 de M3 (le cœur). Ajuste une pose
-// proposée (clip d'animation ou IA) pour ramener le CENTRE DE MASSE (M3.1) au-
-// dessus du POLYGONE DE SUPPORT (M3.2/M3.3) — la « signature Cascadeur ».
-//
-// V1 = correction par décalage horizontal du corps vers le centroïde des appuis,
-// pondérée par `strength` (curseur RÉALISME ↔ INTENTION artistique : 0 = pose
-// inchangée, 1 = COM ramené sur le centroïde de support). Itérable / lissable.
-// ⏳ Raffinements : correction ciblée tronc/bassin (pieds plantés) via la
-// hiérarchie du squelette, respect des limites d'angle articulaires (NkIKSystem),
-// lissage multi-frame. Pure Foundation : AUCUN GPU, testable headless.
-//
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
+/**
+ * @file NkPoseBalancer.h
+ * @brief La correction d'équilibre d'une pose : ramener le centre de masse au-dessus des appuis, en glissant le corps
+ *        entier ou le seul haut du corps, avec un lissage d'une image à l'autre.
+ * @details M3.4 (NkAnima — physique d'animation façon Cascadeur) : OPTIMISEUR DE POSE
+ *          SOUS CONTRAINTE D'ÉQUILIBRE. Brique 4/6 de M3 (le cœur). Ajuste une pose
+ *          proposée (clip d'animation ou IA) pour ramener le CENTRE DE MASSE (M3.1) au-
+ *          dessus du POLYGONE DE SUPPORT (M3.2/M3.3) — la « signature Cascadeur ».
+ *
+ *          V1 = correction par décalage horizontal du corps vers le centroïde des appuis,
+ *          pondérée par `strength` (curseur RÉALISME ↔ INTENTION artistique : 0 = pose
+ *          inchangée, 1 = COM ramené sur le centroïde de support). Itérable / lissable.
+ *          ⏳ Raffinements : correction ciblée tronc/bassin (pieds plantés) via la
+ *          hiérarchie du squelette, respect des limites d'angle articulaires (NkIKSystem),
+ *          lissage multi-frame. Pure Foundation : AUCUN GPU, testable headless.
+ * @ingroup NKAnima
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKANIMA_NKPOSEBALANCER_H__
 #define __NKENTSEU_NKANIMA_NKPOSEBALANCER_H__
-
-/**
- * @file NkPoseBalancer.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief La correction d'équilibre d'une pose : ramener le centre de masse au-dessus des appuis, en glissant le corps
- *        entier ou le seul haut du corps, avec un lissage d'une image à l'autre.
- * @ingroup NKAnima
- */
 
 #include "NKCore/NkTypes.h"
 #include "NKMath/NKMath.h"

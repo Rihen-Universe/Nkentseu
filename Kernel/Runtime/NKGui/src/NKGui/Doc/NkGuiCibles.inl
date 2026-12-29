@@ -1,16 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// -----------------------------------------------------------------------------
-// @File    NkGuiCibles.inl
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-
 /**
  * @file NkGuiCibles.inl
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief La cible courante : le défaut compilé, et la surcharge d'aperçu.
  * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-cibles.md
  * @ingroup NKGui
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #ifndef NK_GUI_DOC_NKGUICIBLES_INL
@@ -53,8 +47,3 @@ namespace nkentseu {
 } // namespace nkentseu
 
 #endif // NK_GUI_DOC_NKGUICIBLES_INL
-
-// =============================================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================

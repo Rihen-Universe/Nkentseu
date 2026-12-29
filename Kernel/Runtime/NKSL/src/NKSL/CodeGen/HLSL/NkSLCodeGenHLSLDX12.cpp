@@ -1,55 +1,54 @@
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// NkSLCodeGenHLSL_DX12.cpp  — v4.0
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// Backend HLSL SM6+ pour DirectX 12.
-//
-// Différences fondamentales avec NK_SLTarget_HLSL_DX11 (SM5) :
-//
-//   1. SHADER MODEL & PRAGMA
-//      Tous les shaders émettent :
-//        #pragma pack_matrix(column_major)
-//        #define NKSL_SM  <60|65|66>
-//      Le SM6 est sélectionné par opts.hlslShaderModelDX12 (60, 65, 66…).
-//
-//   2. REGISTER SPACES (space N)
-//      DX11 : register(b0), register(t0)
-//      DX12 : register(b0, space0), register(t0, space1)…
-//      L'espace par défaut est opts.dx12DefaultSpace (généralement 0).
-//
-//   3. ROOT SIGNATURE INLINE (optionnel)
-//      Si opts.dx12InlineRootSignature, émet :
-//        #define RS_CBV  "CBV(b0, space0)"
-//        [RootSignature(RS_CBV)]
-//      avant chaque entry point. Compatible dxc -rootsig-define.
-//
-//   4. WAVE INTRINSICS (SM6.0+)
-//      WaveGetLaneCount(), WaveGetLaneIndex(), WaveActiveSum(),
-//      WaveActiveBitOr(), WaveAllTrue(), WaveActiveMax(), etc.
-//      Traduit les équivalents GLSL/NkSL :
-//        subgroupSize()       → WaveGetLaneCount()
-//        subgroupElect()      → WaveIsFirstLane()
-//        subgroupAdd(x)       → WaveActiveSum(x)
-//        subgroupOr(x)        → WaveActiveBitOr(x)
-//        subgroupAll(x)       → WaveActiveAllTrue(x)
-//        subgroupAny(x)       → WaveActiveAnyTrue(x)
-//        subgroupBroadcast(x,i)→ WaveReadLaneAt(x, i)
-//
-//   5. BINDLESS HEAP (SM6.6, optionnel)
-//      Si opts.dx12BindlessHeap, émet l'en-tête :
-//        // Bindless resources via SM6.6 descriptor heaps
-//        #define NKSL_TEX2D(idx)    ResourceDescriptorHeap[idx]
-//        #define NKSL_SAMPLER(idx)  SamplerDescriptorHeap[idx]
-//      Les samplers et textures déclarés avec @binding obtiennent un
-//      index numérique utilisable avec NKSL_TEX2D/NKSL_SAMPLER.
-//
-//   6. MESH/TASK SHADERS (SM6.5) — délégués à NkSLCodeGenAdvanced.
-//
-//   7. RAY TRACING (SM6.3) — délégués à NkSLCodeGenAdvanced.
-// =============================================================================
+/**
+ * @file NkSLCodeGenHLSLDX12.cpp
+ * @brief NkSLCodeGenHLSL_DX12.cpp  — v4.0
+ * @details Backend HLSL SM6+ pour DirectX 12.
+ *
+ *          Différences fondamentales avec NK_SLTarget_HLSL_DX11 (SM5) :
+ *
+ *            1. SHADER MODEL & PRAGMA
+ *               Tous les shaders émettent :
+ *                 #pragma pack_matrix(column_major)
+ *                 #define NKSL_SM  <60|65|66>
+ *               Le SM6 est sélectionné par opts.hlslShaderModelDX12 (60, 65, 66…).
+ *
+ *            2. REGISTER SPACES (space N)
+ *               DX11 : register(b0), register(t0)
+ *               DX12 : register(b0, space0), register(t0, space1)…
+ *               L'espace par défaut est opts.dx12DefaultSpace (généralement 0).
+ *
+ *            3. ROOT SIGNATURE INLINE (optionnel)
+ *               Si opts.dx12InlineRootSignature, émet :
+ *                 #define RS_CBV  "CBV(b0, space0)"
+ *                 [RootSignature(RS_CBV)]
+ *               avant chaque entry point. Compatible dxc -rootsig-define.
+ *
+ *            4. WAVE INTRINSICS (SM6.0+)
+ *               WaveGetLaneCount(), WaveGetLaneIndex(), WaveActiveSum(),
+ *               WaveActiveBitOr(), WaveAllTrue(), WaveActiveMax(), etc.
+ *               Traduit les équivalents GLSL/NkSL :
+ *                 subgroupSize()       → WaveGetLaneCount()
+ *                 subgroupElect()      → WaveIsFirstLane()
+ *                 subgroupAdd(x)       → WaveActiveSum(x)
+ *                 subgroupOr(x)        → WaveActiveBitOr(x)
+ *                 subgroupAll(x)       → WaveActiveAllTrue(x)
+ *                 subgroupAny(x)       → WaveActiveAnyTrue(x)
+ *                 subgroupBroadcast(x,i)→ WaveReadLaneAt(x, i)
+ *
+ *            5. BINDLESS HEAP (SM6.6, optionnel)
+ *               Si opts.dx12BindlessHeap, émet l'en-tête :
+ *                 // Bindless resources via SM6.6 descriptor heaps
+ *                 #define NKSL_TEX2D(idx)    ResourceDescriptorHeap[idx]
+ *                 #define NKSL_SAMPLER(idx)  SamplerDescriptorHeap[idx]
+ *               Les samplers et textures déclarés avec @binding obtiennent un
+ *               index numérique utilisable avec NKSL_TEX2D/NKSL_SAMPLER.
+ *
+ *            6. MESH/TASK SHADERS (SM6.5) — délégués à NkSLCodeGenAdvanced.
+ *
+ *            7. RAY TRACING (SM6.3) — délégués à NkSLCodeGenAdvanced.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKSL/CodeGen/NkSLCodeGen.h"
 #include "NKCore/Text/NkSnprintf.h"
 #include "NKSL/Frontend/NkSLSemantic.h"

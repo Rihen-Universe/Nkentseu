@@ -1,19 +1,17 @@
+/**
+ * @file NkTexLook.h
+ * @brief REGARDER UNE MATIERE (16/12/2026). Un modele qui lit les images recoit l'apercu ; un modele qui ne
+ *        les lit pas recoit ce qu'on y voit, en mots et en nombres : les couleurs dominantes, clair ou
+ *        sombre, la taille du motif, le relief, la surface, la couture, et ce qui a change.
+ * @details Des mesures sur les quatre cartes, au processeur : ni reseau, ni fenetre, ni carte graphique.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKGRAPH_NKTEXLOOK_H__
 #define __NKENTSEU_NKGRAPH_NKTEXLOOK_H__
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexLook.h
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-// REGARDER UNE MATIERE (16/12/2026). Un modele qui lit les images recoit l'apercu ; un modele qui ne
-// les lit pas recoit ce qu'on y voit, en mots et en nombres : les couleurs dominantes, clair ou
-// sombre, la taille du motif, le relief, la surface, la couture, et ce qui a change.
-//
-// Des mesures sur les quatre cartes, au processeur : ni reseau, ni fenetre, ni carte graphique.
 
 #include "NKTexture/NkTexGraph.h"
 

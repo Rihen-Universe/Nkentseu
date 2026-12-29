@@ -1,26 +1,26 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKAnima/tests/test_weighted_balance.cpp — L'EQUILIBRE SE DOSE ET SE COUPE
-// (Realtime/NkLiveBalance.h ; banc du 13/10/2026).
-//
-// D'ou il vient : le patient virtuel de PV3DE, debout sur une jambe, doit porter son
-// bassin au-dessus du pied d'appui. Rodolf (13/10) : « je veux le realiste avec
-// possibilite d'etre libre dans nkanima pour le cas de certains types
-// d'animations. » NkLiveBalance le fait deja ; ce banc FIXE ce qui rend l'outil
-// libre : il ne s'impose a personne. Son dosage (settings.weight, de 0 a 1) se
-// regle avant chaque appel ; a 0 la pose n'est pas touchee, AU BIT PRES -- une
-// danse, une chute, un geste stylise le laissent a zero. Et ses valeurs par defaut,
-// celles des autres utilisateurs, ne changent pas.
-//
-// Chaque critere est MESURE (la valeur est imprimee) ; la mutation, posee dans le
-// MEME binaire par NK_RT_MUTATION :
-//
-//   l'equilibre ramene le centre de masse sur l'appui      balance_off   (BL1)
-//
-//   NK_RT_MUTATION=balance_off ./Build/Tests/Debug-Windows/NKAnima_Tests.exe
-// =============================================================================
+/**
+ * @file test_weighted_balance.cpp
+ * @brief L'EQUILIBRE SE DOSE ET SE COUPE
+ *        (Realtime/NkLiveBalance.h ; banc du 13/10/2026).
+ * @details D'ou il vient : le patient virtuel de PV3DE, debout sur une jambe, doit porter son
+ *          bassin au-dessus du pied d'appui. Rodolf (13/10) : « je veux le realiste avec
+ *          possibilite d'etre libre dans nkanima pour le cas de certains types
+ *          d'animations. » NkLiveBalance le fait deja ; ce banc FIXE ce qui rend l'outil
+ *          libre : il ne s'impose a personne. Son dosage (settings.weight, de 0 a 1) se
+ *          regle avant chaque appel ; a 0 la pose n'est pas touchee, AU BIT PRES -- une
+ *          danse, une chute, un geste stylise le laissent a zero. Et ses valeurs par defaut,
+ *          celles des autres utilisateurs, ne changent pas.
+ *
+ *          Chaque critere est MESURE (la valeur est imprimee) ; la mutation, posee dans le
+ *          MEME binaire par NK_RT_MUTATION :
+ *
+ *            l'equilibre ramene le centre de masse sur l'appui      balance_off   (BL1)
+ *
+ *            NK_RT_MUTATION=balance_off ./Build/Tests/Debug-Windows/NKAnima_Tests.exe
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>
 

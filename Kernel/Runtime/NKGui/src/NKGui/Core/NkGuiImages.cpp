@@ -1,17 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// @File    NkGuiImages.cpp
-// @Brief   Le cache d'images du monteur : un nom, un numero de texture, une seule
-//          fois -- et le compte de tout ce qui n'arrive pas.
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// @License Proprietary - All Rights Reserved (see LICENSE)
-//
-// ⚠️ AUCUN DECODAGE ICI, ET C'EST LE GRAPHE DE DEPENDANCES QUI LE VEUT : `NkImage.h`
-//    tire `NKStream/NKIResource.h`, hors des chemins d'inclusion de NKGui. Le
-//    chargeur vit dans `Integrations/NKGui/`. Voir l'en-tete de `NkGuiImages.h`.
-// -----------------------------------------------------------------------------
+/**
+ * @file NkGuiImages.cpp
+ * @brief Le cache d'images du monteur : un nom, un numero de texture, une seule
+ *        fois -- et le compte de tout ce qui n'arrive pas.
+ * @details ⚠️ AUCUN DECODAGE ICI, ET C'EST LE GRAPHE DE DEPENDANCES QUI LE VEUT : `NkImage.h`
+ *          tire `NKStream/NKIResource.h`, hors des chemins d'inclusion de NKGui. Le
+ *          chargeur vit dans `Integrations/NKGui/`. Voir l'en-tete de `NkGuiImages.h`.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKGui/Doc/NkGuiImages.h"
 
@@ -164,8 +160,3 @@ namespace nkentseu {
 
 	} // namespace nkgui
 } // namespace nkentseu
-
-// =============================================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================

@@ -1,28 +1,17 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkCameraTypes.h
-// =============================================================================
-// Description :
-//   Les types communs de la capture caméra (appareils, réglages, images, états, erreurs).
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkCameraTypes.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Les types partagés par NkCameraSystem et par chaque dorsal de plateforme : un appareil et ses modes, le
  *        réglage d'ouverture, l'image livrée, l'enregistrement, les états, la permission et les codes d'erreur.
+ * @details Les types communs de la capture caméra (appareils, réglages, images, états, erreurs).
  * @defgroup CameraTypes Types de la capture caméra
  * @ingroup NKCamera
  *
- * Le format des pixels est IMPOSÉ par la plateforme : il se lit sur NkCameraFrame::format, et
- * NkCameraSystem::ConvertToRGBA8 convertit.
- *
+ *          Le format des pixels est IMPOSÉ par la plateforme : il se lit sur NkCameraFrame::format, et
+ *          NkCameraSystem::ConvertToRGBA8 convertit.
  * @note Le détail (format, étendue des couleurs, orientation du capteur, choix du mode) :
  *       Docs/reference/fr/NKCamera/NkCameraFrame.md.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

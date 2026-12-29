@@ -1,18 +1,16 @@
+/**
+ * @file NkWaterMeshBuilder.h
+ * @brief Le producteur d'eau : d'une caméra à des sommets et des indices, sans connaître aucun hôte.
+ * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkvfx-eau.md
+ * @ingroup NKVFX
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKVFX_NKWATERMESHBUILDER_H__
 #define __NKENTSEU_NKVFX_NKWATERMESHBUILDER_H__
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-
-/**
- * @file NkWaterMeshBuilder.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Le producteur d'eau : d'une caméra à des sommets et des indices, sans connaître aucun hôte.
- * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkvfx-eau.md
- * @ingroup NKVFX
- */
 
 #include "NKMath/NkProjectedGrid.h"
 #include "NKMath/NkWaterSurface.h"

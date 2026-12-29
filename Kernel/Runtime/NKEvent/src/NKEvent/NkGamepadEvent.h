@@ -1,48 +1,42 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkGamepadEvent.h
+ * @brief Définition complète de la hiérarchie des événements pour les manettes de
+ *        jeu et joysticks au sein du moteur NkEntseu.
+ * @details Catégorie : NK_EventCategory_Gamepad
+ *
+ *          Responsabilités :
+ *            - Fournir un système d'événements unifié pour tous les types de manettes.
+ *            - Abstraire les différences entre les layouts Xbox/PlayStation/Nintendo.
+ *            - Transporter les métadonnées des périphériques connectés.
+ *            - Supporter les fonctionnalités avancées (rumble, batterie, gyro...).
+ *
+ *          Enumerations définies :
+ *            - NkGamepadType  : Famille de manette (Xbox, PlayStation, Nintendo...)
+ *            - NkGamepadButton : Boutons avec layout universel Xbox-compatible
+ *            - NkGamepadAxis   : Axes analogiques (sticks, gâchettes, D-pad)
+ *
+ *          Structures définies :
+ *            - NkGamepadInfo : Métadonnées complètes d'une manette connectée
+ *
+ *          Classes définies :
+ *            - NkGamepadEvent              : Classe de base abstraite
+ *            - NkGamepadConnectEvent       : Connexion d'une manette
+ *            - NkGamepadDisconnectEvent    : Déconnexion d'une manette
+ *            - NkGamepadButtonPressEvent   : Enfoncement d'un bouton
+ *            - NkGamepadButtonReleaseEvent : Relâchement d'un bouton
+ *            - NkGamepadAxisEvent          : Modification d'un axe analogique
+ *            - NkGamepadRumbleEvent        : Commande de vibration haptique (sortant)
+ *            - NkGamepadBatteryEvent       : Changement du niveau de batterie
+ *
+ *          Version : 1.0.0
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #ifndef NKENTSEU_EVENT_NKGAMEPADEVENT_H
 #define NKENTSEU_EVENT_NKGAMEPADEVENT_H
 
 #pragma once
-
-// =============================================================================
-// Fichier : NkGamepadEvent.h
-// =============================================================================
-// Description :
-//   Définition complète de la hiérarchie des événements pour les manettes de
-//   jeu et joysticks au sein du moteur NkEntseu.
-//
-// Catégorie : NK_EventCategory_Gamepad
-//
-// Responsabilités :
-//   - Fournir un système d'événements unifié pour tous les types de manettes.
-//   - Abstraire les différences entre les layouts Xbox/PlayStation/Nintendo.
-//   - Transporter les métadonnées des périphériques connectés.
-//   - Supporter les fonctionnalités avancées (rumble, batterie, gyro...).
-//
-// Enumerations définies :
-//   - NkGamepadType  : Famille de manette (Xbox, PlayStation, Nintendo...)
-//   - NkGamepadButton : Boutons avec layout universel Xbox-compatible
-//   - NkGamepadAxis   : Axes analogiques (sticks, gâchettes, D-pad)
-//
-// Structures définies :
-//   - NkGamepadInfo : Métadonnées complètes d'une manette connectée
-//
-// Classes définies :
-//   - NkGamepadEvent              : Classe de base abstraite
-//   - NkGamepadConnectEvent       : Connexion d'une manette
-//   - NkGamepadDisconnectEvent    : Déconnexion d'une manette
-//   - NkGamepadButtonPressEvent   : Enfoncement d'un bouton
-//   - NkGamepadButtonReleaseEvent : Relâchement d'un bouton
-//   - NkGamepadAxisEvent          : Modification d'un axe analogique
-//   - NkGamepadRumbleEvent        : Commande de vibration haptique (sortant)
-//   - NkGamepadBatteryEvent       : Changement du niveau de batterie
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Version : 1.0.0
-// Date : 2026
-// =============================================================================
 
 #include "NkEvent.h"
 #include "NkMouseEvent.h"

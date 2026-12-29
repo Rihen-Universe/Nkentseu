@@ -1,29 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkStringHash.h
-// =============================================================================
-// Description :
-//   Les fonctions de hachage des chaînes de caractères.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
-// -----------------------------------------------------------------------------
-// FICHIER: NKContainers/String/NkStringHash.h
-// DESCRIPTION: Déclaration des fonctions de hachage pour les chaînes de caractères
-//              Ce module fournit une collection d'algorithmes de hachage optimisés
-//              pour différents cas d'usage : tables de hachage, empreintes rapides,
-//              hachage sensible à la casse, et hachage à la compilation.
-// DATE: 2026-02-07
-// VERSION: 1.0.0
-// -----------------------------------------------------------------------------
-
 /**
  * @file NkStringHash.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Fonctions de hachage des chaînes de caractères.
+ * @details Déclaration des fonctions de hachage pour les chaînes de caractères
+ *                       Ce module fournit une collection d'algorithmes de hachage optimisés
+ *                       pour différents cas d'usage : tables de hachage, empreintes rapides,
+ *                       hachage sensible à la casse, et hachage à la compilation.
+ *          VERSION: 1.0.0
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -1096,11 +1080,6 @@ namespace nkentseu {
 	double proba = NkHashCollisionProbability(10000, 1ULL << 32);
 	// proba ≈ probabilité de collision avec 10k éléments sur espace 32-bit
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-//
 // Généré par Rihen le 2026-02-05 22:26:13
 // Date de création : 2026-02-05 22:26:13
 // Dernière modification : 2026-04-25

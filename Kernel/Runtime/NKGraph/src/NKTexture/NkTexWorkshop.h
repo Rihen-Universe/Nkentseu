@@ -1,23 +1,22 @@
+/**
+ * @file NkTexWorkshop.h
+ * @brief L'ATELIER DE TEXTURES, SANS SON ECRAN (16/12/2026). Tout ce qu'un bouton, une souris sur le
+ * @details canevas ou une phrase fait a la matiere passe ici, et finit en COMMANDES sur le document :
+ *          l'application (l'espace « Texturing » de NKCraft) ne fait que peindre et appeler.
+ *
+ *            NkTexWorkshop   la matiere ouverte, la copie que le canevas edite, l'annulation, le fichier,
+ *                           les couleurs, et la demande ecrite a l'IA.
+ *            NkTexRenderWorker  les images, calculees sur un AUTRE fil : l'ecran ne s'arrete jamais.
+ *
+ *          Aucun dessin, aucune fenetre, aucun reseau : le banc (NkTexGrapheBanc) les joue tels quels.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKGRAPH_NKTEXWORKSHOP_H__
 #define __NKENTSEU_NKGRAPH_NKTEXWORKSHOP_H__
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexWorkshop.h
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-// L'ATELIER DE TEXTURES, SANS SON ECRAN (16/12/2026). Tout ce qu'un bouton, une souris sur le
-// canevas ou une phrase fait a la matiere passe ici, et finit en COMMANDES sur le document :
-// l'application (l'espace « Texturing » de NKCraft) ne fait que peindre et appeler.
-//
-//   NkTexWorkshop   la matiere ouverte, la copie que le canevas edite, l'annulation, le fichier,
-//                  les couleurs, et la demande ecrite a l'IA.
-//   NkTexRenderWorker  les images, calculees sur un AUTRE fil : l'ecran ne s'arrete jamais.
-//
-// Aucun dessin, aucune fenetre, aucun reseau : le banc (NkTexGrapheBanc) les joue tels quels.
 
 #include "NKTexture/NkTexDiff.h"
 #include "NKTexture/NkTexAI.h"

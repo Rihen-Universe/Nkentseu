@@ -1,34 +1,29 @@
+/**
+ * @file NkTexAgent.h
+ * @brief L'ASSISTANT DES TEXTURES : UNE CONVERSATION LIBRE, DES OUTILS, UNE BOUCLE (16/12/2026)
+ * @details La phrase de l'utilisateur part TELLE QUELLE au modele. Le modele repond, ou appelle des
+ *          outils ; chaque appel est execute, son resultat lui revient, et il continue, jusqu'a sa
+ *          reponse en francais. Le lexique (NkTexIA) n'y touche pas : il reste le secours quand
+ *          aucun modele n'est la.
+ *
+ *          LA BOUCLE SEULE : ni reseau, ni fenetre. L'hote transporte (NkTexAgentConverse.h le fait
+ *          avec NKConverse) et appelle Advance a chaque image :
+ *
+ *              agent.Ask("pourquoi c'est si brillant ?");
+ *              while (agent.State() != NkTexAgentState::NK_TexAgentState_Rest)
+ *                  if (agent.State() == NkTexAgentState::NK_TexAgentState_Model) agent.Receive(texte, appels);
+ *                  else agent.Advance();
+ *
+ *          Un outil par appel de Advance, et les images se calculent sur un autre fil : la fenetre
+ *          ne gele pas. UN Ctrl+Z defait toute la demande (NkTexDocument::OpenJob).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKGRAPH_NKTEXAGENT_H__
 #define __NKENTSEU_NKGRAPH_NKTEXAGENT_H__
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexAgent.h
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-//
-// =============================================================================
-//  L'ASSISTANT DES TEXTURES : UNE CONVERSATION LIBRE, DES OUTILS, UNE BOUCLE (16/12/2026)
-// =============================================================================
-//  La phrase de l'utilisateur part TELLE QUELLE au modele. Le modele repond, ou appelle des
-//  outils ; chaque appel est execute, son resultat lui revient, et il continue, jusqu'a sa
-//  reponse en francais. Le lexique (NkTexIA) n'y touche pas : il reste le secours quand
-//  aucun modele n'est la.
-//
-//  LA BOUCLE SEULE : ni reseau, ni fenetre. L'hote transporte (NkTexAgentConverse.h le fait
-//  avec NKConverse) et appelle Advance a chaque image :
-//
-//      agent.Ask("pourquoi c'est si brillant ?");
-//      while (agent.State() != NkTexAgentState::NK_TexAgentState_Rest)
-//          if (agent.State() == NkTexAgentState::NK_TexAgentState_Model) agent.Receive(texte, appels);
-//          else agent.Advance();
-//
-//  Un outil par appel de Advance, et les images se calculent sur un autre fil : la fenetre
-//  ne gele pas. UN Ctrl+Z defait toute la demande (NkTexDocument::OpenJob).
-// =============================================================================
 
 #include "NKTexture/NkTexTools.h"
 

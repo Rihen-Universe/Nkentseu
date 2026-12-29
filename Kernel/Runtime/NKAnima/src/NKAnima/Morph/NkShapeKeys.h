@@ -1,42 +1,39 @@
+/**
+ * @file NkShapeKeys.h
+ * @brief Les formes clés d'un maillage : une base et des formes absolues, leurs curseurs, leurs pinceaux de
+ *        sculpture, leur miroir, et leurs pilotes par les os.
+ * @details Morph/ — les FORMES (shape keys de Blender, blend shapes de Maya et d'UE5, morph targets de glTF).
+ *
+ *          FICHIER: NKAnima/Morph/NkShapeKeys.h
+ *          les FORMES d'un maillage : une BASE et des CIBLES, chacune avec
+ *            sa valeur (un curseur 0..1), relative a la base ou a une AUTRE forme.
+ *
+ *            RESULTAT = base + somme_k  valeur_k * (forme_k - relative_k)
+ *
+ *            C'est exactement la regle des formes RELATIVES de Blender : une forme
+ *            « sourire_large » relative a « sourire » n'ajoute que ce qui DEPASSE le
+ *            sourire. A 0,5, une forme relative a la base rend la MOYENNE EXACTE de la
+ *            base et de la cible (c'est le temoin du banc).
+ *
+ *            PILOTES (formes « correctives ») : la valeur d'une forme peut etre DEDUITE
+ *            de la rotation d'un os (le coude plie a 90 deg -> la forme « coude_plie »
+ *            a 1), par une rampe lineaire bornee -- le pilote d'un os de Blender, le
+ *            « pose driver » d'UE5. Une forme peut aussi etre jouee par une PISTE du
+ *            clip (NkAnimationClip::morphTracks, appariee par NOM).
+ *
+ *          ⚠️ LES FORMES SONT STOCKEES EN POSITIONS ABSOLUES (comme Blender), pas en
+ *             deltas : « relative a » se calcule alors sans cas particulier, et une
+ *             forme survit au changement de sa relative. glTF, lui, veut des deltas
+ *             par rapport a la base : la conversion est faite a l'import / a l'export.
+ * @ingroup NKAnima
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKANIMA_NKSHAPEKEYS_H__
 #define __NKENTSEU_NKANIMA_NKSHAPEKEYS_H__
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// Morph/ — les FORMES (shape keys de Blender, blend shapes de Maya et d'UE5, morph targets de glTF).
-// -----------------------------------------------------------------------------
-// FICHIER: NKAnima/Morph/NkShapeKeys.h
-// DESCRIPTION: les FORMES d'un maillage : une BASE et des CIBLES, chacune avec
-//   sa valeur (un curseur 0..1), relative a la base ou a une AUTRE forme.
-//
-//   RESULTAT = base + somme_k  valeur_k * (forme_k - relative_k)
-//
-//   C'est exactement la regle des formes RELATIVES de Blender : une forme
-//   « sourire_large » relative a « sourire » n'ajoute que ce qui DEPASSE le
-//   sourire. A 0,5, une forme relative a la base rend la MOYENNE EXACTE de la
-//   base et de la cible (c'est le temoin du banc).
-//
-//   PILOTES (formes « correctives ») : la valeur d'une forme peut etre DEDUITE
-//   de la rotation d'un os (le coude plie a 90 deg -> la forme « coude_plie »
-//   a 1), par une rampe lineaire bornee -- le pilote d'un os de Blender, le
-//   « pose driver » d'UE5. Une forme peut aussi etre jouee par une PISTE du
-//   clip (NkAnimationClip::morphTracks, appariee par NOM).
-//
-// ⚠️ LES FORMES SONT STOCKEES EN POSITIONS ABSOLUES (comme Blender), pas en
-//    deltas : « relative a » se calcule alors sans cas particulier, et une
-//    forme survit au changement de sa relative. glTF, lui, veut des deltas
-//    par rapport a la base : la conversion est faite a l'import / a l'export.
-// -----------------------------------------------------------------------------
-
-/**
- * @file NkShapeKeys.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Les formes clés d'un maillage : une base et des formes absolues, leurs curseurs, leurs pinceaux de
- *        sculpture, leur miroir, et leurs pilotes par les os.
- * @ingroup NKAnima
- */
 
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKContainers/String/NkString.h"

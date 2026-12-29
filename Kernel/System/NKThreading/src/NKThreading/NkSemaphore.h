@@ -1,40 +1,30 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkSemaphore.h
-// =============================================================================
-// Description :
-//   Primitive de synchronisation de type sémaphore compteur pour la coordination
-//   entre threads. Permet de contrôler l'accès concurrent à un pool de ressources.
-//
-// Caractéristiques :
-//   - Sémaphore compteur avec limite supérieure configurable (maxCount)
-//   - Opérations Acquire/TryAcquire/Release thread-safe
-//   - Support timeout via TryAcquireFor() avec horloge monotone
-//   - Implémentation portable basée sur NkMutex/NkConditionVariable
-//   - Garantie noexcept sur toutes les opérations publiques
-//
-// Algorithmes implémentés :
-//   - Acquire : attente bloquante avec boucle while sur condition variable
-//   - TryAcquireFor : deadline absolue + boucle d'attente avec timeout
-//   - Release : incrémentation atomique + notification des waiters
-//   - Protection contre overflow : vérification mCount + count <= mMaxCount
-//
-// Types disponibles :
-//   NkSemaphore : sémaphore compteur multiplateforme
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkSemaphore.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le sémaphore compteur : limite le nombre de fils qui entrent ensemble.
+ * @details Primitive de synchronisation de type sémaphore compteur pour la coordination
+ *            entre threads. Permet de contrôler l'accès concurrent à un pool de ressources.
+ *
+ *          Caractéristiques :
+ *            - Sémaphore compteur avec limite supérieure configurable (maxCount)
+ *            - Opérations Acquire/TryAcquire/Release thread-safe
+ *            - Support timeout via TryAcquireFor() avec horloge monotone
+ *            - Implémentation portable basée sur NkMutex/NkConditionVariable
+ *            - Garantie noexcept sur toutes les opérations publiques
+ *
+ *          Algorithmes implémentés :
+ *            - Acquire : attente bloquante avec boucle while sur condition variable
+ *            - TryAcquireFor : deadline absolue + boucle d'attente avec timeout
+ *            - Release : incrémentation atomique + notification des waiters
+ *            - Protection contre overflow : vérification mCount + count <= mMaxCount
+ *
+ *          Types disponibles :
+ *            NkSemaphore : sémaphore compteur multiplateforme
  * @ingroup ThreadingPrimitives
  * @note Exemple compilé : Docs/exemples/System/NKThreading/attendre.cpp
  * @note Exemple compilé : Docs/exemples/System/NKThreading/semaphore.cpp (les fragments de a_compiler/NkSemaphore.md)
  * @note Exemples non compilés : Docs/exemples/System/NKThreading/a_compiler/NkSemaphore.md (trace des fragments)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -208,8 +198,3 @@ namespace nkentseu {
 } // namespace nkentseu
 
 #endif
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

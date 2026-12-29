@@ -1,21 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkUTF16.cpp
-// =============================================================================
-// Description :
-//   L'encodage et le décodage UTF-16.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
-// -----------------------------------------------------------------------------
-// FICHIER: Core\NKCore\src\NKCore\String\Encoding\NkUTF16.cpp
-// DESCRIPTION: Implémentation des fonctions d'encodage/décodage UTF-16
-// DATE: 2026-02-07
-// VERSION: 1.0.0
-// -----------------------------------------------------------------------------
+/**
+ * @file NkUTF16.cpp
+ * @brief L'encodage et le décodage UTF-16.
+ * @details Implémentation des fonctions d'encodage/décodage UTF-16
+ *          VERSION: 1.0.0
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 // -------------------------------------------------------------------------
 // Inclusions locales

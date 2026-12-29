@@ -1,13 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexDeformNodes.cpp
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-// LES NOEUDS « DEFORMER » (16/12/2026) : ce qui deplace, etire, elargit ou redistribue une image sans l'inventer.
-// Regles du fichier : voir NkTexInternal.h. L'image d'entree se raccorde : la lire en un point replie (View::Read)
-// suffit, tant que le deplacement lui-meme se raccorde (un nombre ENTIER de tours, un champ deja sans couture).
+/**
+ * @file NkTexDeformNodes.cpp
+ * @brief LES NOEUDS « DEFORMER » (16/12/2026) : ce qui deplace, etire, elargit ou redistribue une image sans l'inventer.
+ *        Regles du fichier : voir NkTexInternal.h. L'image d'entree se raccorde : la lire en un point replie (View::Read)
+ *        suffit, tant que le deplacement lui-meme se raccorde (un nombre ENTIER de tours, un champ deja sans couture).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKTexture/NkTexInternal.h"
 

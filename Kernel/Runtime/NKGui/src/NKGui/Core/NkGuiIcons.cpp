@@ -1,11 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkGuiIcons.cpp — jeu d'icones : le mecanisme, jamais le vocabulaire.
-// Voir l'en-tete pour le POURQUOI (193 glyphes definis deux fois) et pour la
-// regle : NKGui ne connait aucun nom d'icone, et n'en connaitra jamais.
-// =============================================================================
+/**
+ * @file NkGuiIcons.cpp
+ * @brief jeu d'icones : le mecanisme, jamais le vocabulaire.
+ *        Voir l'en-tete pour le POURQUOI (193 glyphes definis deux fois) et pour la
+ *        regle : NKGui ne connait aucun nom d'icone, et n'en connaitra jamais.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKGui/Core/NkGuiIcons.h"
 #include "NKGui/Core/NkGuiDrawList.h"
 

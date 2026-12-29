@@ -1,10 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// Morph/NkShapeCombos.cpp : les formes de combinaison et les intermediaires
-// (voir NkShapeCombos.h).
-// =============================================================================
+/**
+ * @file NkShapeCombos.cpp
+ * @brief les formes de combinaison et les intermediaires
+ *        (voir NkShapeCombos.h).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKAnima/Morph/NkShapeCombos.h"
 
 namespace nkentseu {

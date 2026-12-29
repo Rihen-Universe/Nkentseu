@@ -1,40 +1,36 @@
+/**
+ * @file NkFootIK.h
+ * @brief L'IK des pieds sur sol irrégulier en temps réel : rayons sous les pieds, bassin abaissé, IK à deux os par
+ *        jambe, pied incliné sur la normale du sol.
+ * @details L'IK DES PIEDS SUR SOL IRREGULIER, en temps reel.
+ *
+ *          L'animation a ete faite sur un sol plat (a `groundRefY`) ; le monde ne l'est
+ *          pas. A chaque image :
+ *            1. sous chaque pied (cheville et orteil), un LANCER DE RAYON de l'hote donne la
+ *               hauteur du sol et sa normale ; l'ecart au sol de reference est le DECALAGE
+ *               du pied (positif sur une marche, negatif dans un creux) ;
+ *            2. le BASSIN descend (ou monte) du plus petit decalage des pieds en appui :
+ *               sans lui, la jambe tendue du pied le plus bas ne l'atteint pas ; et assez
+ *               pour que chaque jambe en appui reste a PORTEE de sa cible ;
+ *            3. chaque jambe est resolue par une IK A DEUX OS (hanche, genou, cheville)
+ *               vers la cheville animee + son decalage ; le genou garde le plan de la pose
+ *               animee (sinon : la direction des orteils) ;
+ *            4. le pied reprend son orientation animee, puis s'incline sur la normale du
+ *               sol, au prorata de son POIDS D'APPUI (un pied leve ne s'incline pas).
+ *
+ *          ⚠️ Les decalages et le bassin sont LISSES par un ressort critique dont l'etat
+ *          est garde ici (valeur + vitesse) -- jamais en repartant de la pose courante,
+ *          qui a deja bouge a l'image d'avant (un poids applique chaque image depuis la
+ *          position courante devient un TAUX, memoire du 26/09).
+ * @ingroup NKAnima
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKANIMA_NKFOOTIK_H__
 #define __NKENTSEU_NKANIMA_NKFOOTIK_H__
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// Realtime/NkFootIK.h — L'IK DES PIEDS SUR SOL IRREGULIER, en temps reel.
-//
-// L'animation a ete faite sur un sol plat (a `groundRefY`) ; le monde ne l'est
-// pas. A chaque image :
-//   1. sous chaque pied (cheville et orteil), un LANCER DE RAYON de l'hote donne la
-//      hauteur du sol et sa normale ; l'ecart au sol de reference est le DECALAGE
-//      du pied (positif sur une marche, negatif dans un creux) ;
-//   2. le BASSIN descend (ou monte) du plus petit decalage des pieds en appui :
-//      sans lui, la jambe tendue du pied le plus bas ne l'atteint pas ; et assez
-//      pour que chaque jambe en appui reste a PORTEE de sa cible ;
-//   3. chaque jambe est resolue par une IK A DEUX OS (hanche, genou, cheville)
-//      vers la cheville animee + son decalage ; le genou garde le plan de la pose
-//      animee (sinon : la direction des orteils) ;
-//   4. le pied reprend son orientation animee, puis s'incline sur la normale du
-//      sol, au prorata de son POIDS D'APPUI (un pied leve ne s'incline pas).
-//
-// ⚠️ Les decalages et le bassin sont LISSES par un ressort critique dont l'etat
-// est garde ici (valeur + vitesse) -- jamais en repartant de la pose courante,
-// qui a deja bouge a l'image d'avant (un poids applique chaque image depuis la
-// position courante devient un TAUX, memoire du 26/09).
-// =============================================================================
-
-/**
- * @file NkFootIK.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief L'IK des pieds sur sol irrégulier en temps réel : rayons sous les pieds, bassin abaissé, IK à deux os par
- *        jambe, pied incliné sur la normale du sol.
- * @ingroup NKAnima
- */
 
 #include "NKAnima/Realtime/NkRtGround.h"
 #include "NKAnima/Realtime/NkRtRig.h"

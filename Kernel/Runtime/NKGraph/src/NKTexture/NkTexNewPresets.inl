@@ -1,10 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// @file    Kernel/Runtime/NKGraph/src/NKTexture/NkTexNewPresets.inl
-// @brief   Seize modeles de la bibliotheque de depart (NkTexPreset), inclus a la fin du tableau kModels de
-// NkTexPresets.cpp. Écrit par verser.py à partir de matieres.txt (16/12/2026) : seize matières faites de nos seuls
-// nœuds. Se range à la fin de kModels.
+/**
+ * @file NkTexNewPresets.inl
+ * @brief Seize modeles de la bibliotheque de depart (NkTexPreset), inclus a la fin du tableau kModels de
+ *        NkTexPresets.cpp. Écrit par verser.py à partir de matieres.txt (16/12/2026) : seize matières faites de nos seuls
+ *        nœuds. Se range à la fin de kModels.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 {"pagne_tisse", "Pagne tissé", "pagne|kita|tissage_a_bandes|pagne_traditionnel|woven_cloth",
  "titre \"Pagne tissé\"\n"
  "tuile 0.5\n"

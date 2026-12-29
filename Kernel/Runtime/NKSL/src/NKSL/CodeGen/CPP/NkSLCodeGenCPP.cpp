@@ -1,18 +1,17 @@
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// NkSLCodeGenCPP.cpp
-// Génération C++ (software rasterizer) depuis l'AST NkSL.
-//
-// Produit un fichier .h / .cpp qui expose :
-//   NkSWVertexShader_<name>  : struct avec operator()
-//   NkSWFragmentShader_<name>: struct avec operator()
-//
-// Les types GLSL sont mappés vers des types NkMath :
-//   vec4 → NkVec4f, mat4 → NkMat4f, etc.
-// Les intrinsèques GLSL sont mappées vers des fonctions NkMath.
-// =============================================================================
+/**
+ * @file NkSLCodeGenCPP.cpp
+ * @brief Génération C++ (software rasterizer) depuis l'AST NkSL.
+ * @details Produit un fichier .h / .cpp qui expose :
+ *            NkSWVertexShader_<name>  : struct avec operator()
+ *            NkSWFragmentShader_<name>: struct avec operator()
+ *
+ *          Les types GLSL sont mappés vers des types NkMath :
+ *            vec4 → NkVec4f, mat4 → NkMat4f, etc.
+ *          Les intrinsèques GLSL sont mappées vers des fonctions NkMath.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKSL/CodeGen/NkSLCodeGen.h"
 #include "NKCore/Text/NkSnprintf.h"
 

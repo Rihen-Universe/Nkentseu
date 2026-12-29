@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// Realtime/NkRtConstraints.cpp : les contraintes d'os par image (voir NkRtConstraints.h).
-// =============================================================================
+/**
+ * @file NkRtConstraints.cpp
+ * @brief les contraintes d'os par image (voir NkRtConstraints.h).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKAnima/Realtime/NkRtConstraints.h"
 #include "NKAnima/Realtime/NkRtTwist.h"
 

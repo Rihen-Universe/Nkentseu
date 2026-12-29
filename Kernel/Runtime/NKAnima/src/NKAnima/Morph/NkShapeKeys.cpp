@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkShapeKeys.cpp — les formes (voir NkShapeKeys.h).
-// =============================================================================
+/**
+ * @file NkShapeKeys.cpp
+ * @brief les formes (voir NkShapeKeys.h).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKAnima/Morph/NkShapeKeys.h"
 #include "NKAnima/Clip/NkAnimation.h"
 #include "NKAnima/Rig/NkRigMath.h"

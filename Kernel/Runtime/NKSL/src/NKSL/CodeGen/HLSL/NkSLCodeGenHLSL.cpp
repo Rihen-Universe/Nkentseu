@@ -1,20 +1,18 @@
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// NkSLCodeGenHLSL.cpp
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Génération HLSL SM5+ depuis l'AST NkSL.
-//
-// Différences majeures GLSL→HLSL :
-//   - Les in/out deviennent des structs avec semantics
-//   - Les uniform blocks deviennent des cbuffer
-//   - Les samplers et textures sont séparés
-//   - mat4 → float4x4 (row-major vs column-major !)
-//   - mul() pour la multiplication matricielle
-//   - saturate(), lerp() etc. au lieu de clamp(), mix()
-//   - SV_Position, SV_Target, SV_Depth etc.
-// =============================================================================
+/**
+ * @file NkSLCodeGenHLSL.cpp
+ * @brief Génération HLSL SM5+ depuis l'AST NkSL.
+ * @details Différences majeures GLSL→HLSL :
+ *          - Les in/out deviennent des structs avec semantics
+ *          - Les uniform blocks deviennent des cbuffer
+ *          - Les samplers et textures sont séparés
+ *          - mat4 → float4x4 (row-major vs column-major !)
+ *          - mul() pour la multiplication matricielle
+ *          - saturate(), lerp() etc. au lieu de clamp(), mix()
+ *          - SV_Position, SV_Target, SV_Depth etc.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKSL/CodeGen/NkSLCodeGen.h"
 #include "NKCore/Text/NkSnprintf.h"
 #include "NKContainers/String/NkFormat.h"

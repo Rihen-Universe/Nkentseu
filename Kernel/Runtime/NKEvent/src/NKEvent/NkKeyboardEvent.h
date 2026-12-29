@@ -1,44 +1,38 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKEvent/NkKeyboardEvent.h
-// Hiérarchie complète des événements clavier.
-//
-// Catégorie : NK_EventCategory_Keyboard | NK_EventCategory_Input
-//
-// Architecture :
-//   - NkKey              : codes touches sémantiques cross-platform (position US-QWERTY)
-//   - NkScancode         : codes physiques USB HID (indépendants du layout clavier)
-//   - NkModifierState    : état des modificateurs au moment de l'événement
-//   - NkKeyboardEvent    : classe de base abstraite pour tous les événements clavier
-//   - Classes dérivées   : Press, Repeat, Release, TextInput avec sémantique distincte
-//
-// Stratégie de conversion cross-platform :
-//   Plateforme → Scancode USB HID → NkKey (via NkScancodeToKey)
-//   - Win32  : NkScancodeFromWin32(scancode, extended)
-//   - Linux  : NkScancodeFromLinux(evdev_keycode) ou NkScancodeFromXKeycode(xkeycode)
-//   - macOS  : NkScancodeFromMac(carbon_keyCode)
-//   - Web    : NkScancodeFromDOMCode(domCode)
-//
-// Distinction importante :
-//   - NkKeyPressEvent  : touche pressée (position physique) → raccourcis, gameplay
-//   - NkTextInputEvent : caractère Unicode produit (après IME/layout) → saisie texte
-//
-// Exemple d'usage :
-//   // Raccourci clavier (utilise NkKeyPressEvent)
-//   if (event.Is<NkKeyPressEvent>() && event.GetKey() == NkKey::NK_Key_S
-//       && event.HasCtrl()) { Document::Save(); }
-//
-//   // Saisie de texte (utilise NkTextInputEvent)
-//   if (event.Is<NkTextInputEvent>()) {
-//       inputBuffer += event.GetUtf8();  // Caractère Unicode correctement encodé
-//   }
-//
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
-// =============================================================================
+/**
+ * @file NkKeyboardEvent.h
+ * @brief Hiérarchie complète des événements clavier.
+ * @details Catégorie : NK_EventCategory_Keyboard | NK_EventCategory_Input
+ *
+ *          Architecture :
+ *            - NkKey              : codes touches sémantiques cross-platform (position US-QWERTY)
+ *            - NkScancode         : codes physiques USB HID (indépendants du layout clavier)
+ *            - NkModifierState    : état des modificateurs au moment de l'événement
+ *            - NkKeyboardEvent    : classe de base abstraite pour tous les événements clavier
+ *            - Classes dérivées   : Press, Repeat, Release, TextInput avec sémantique distincte
+ *
+ *          Stratégie de conversion cross-platform :
+ *            Plateforme → Scancode USB HID → NkKey (via NkScancodeToKey)
+ *            - Win32  : NkScancodeFromWin32(scancode, extended)
+ *            - Linux  : NkScancodeFromLinux(evdev_keycode) ou NkScancodeFromXKeycode(xkeycode)
+ *            - macOS  : NkScancodeFromMac(carbon_keyCode)
+ *            - Web    : NkScancodeFromDOMCode(domCode)
+ *
+ *          Distinction importante :
+ *            - NkKeyPressEvent  : touche pressée (position physique) → raccourcis, gameplay
+ *            - NkTextInputEvent : caractère Unicode produit (après IME/layout) → saisie texte
+ *
+ *          Exemple d'usage :
+ *            // Raccourci clavier (utilise NkKeyPressEvent)
+ *            if (event.Is<NkKeyPressEvent>() && event.GetKey() == NkKey::NK_Key_S
+ *                && event.HasCtrl()) { Document::Save(); }
+ *
+ *            // Saisie de texte (utilise NkTextInputEvent)
+ *            if (event.Is<NkTextInputEvent>()) {
+ *                inputBuffer += event.GetUtf8();  // Caractère Unicode correctement encodé
+ *            }
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -1672,8 +1666,3 @@ namespace nkentseu {
 		 c) Mettre à jour TOUS les mappings NkScancodeToKey() et NkKeyFrom*()
 		 d) Documenter la nouvelle touche dans la Doxygen de l'enum
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

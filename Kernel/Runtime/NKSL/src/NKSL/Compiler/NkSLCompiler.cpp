@@ -1,17 +1,17 @@
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// NkSLCompiler.cpp  — v4.0
-//
-// CORRECTIONS v4.0 :
-//   1. Cache O(1) — NkUnorderedMap<uint64, NkSLCacheEntry> au lieu de NkVector
-//   2. glslang::InitializeProcess() protégé par std::call_once (thread-safe)
-//   3. HashSource() inclut glslVulkanVersion + hlslShaderModelDX11/DX12
-//   4. Dispatch Compile() vers NK_SLTarget_GLSL_Vulkan, NK_SLTarget_HLSL_DX11, NK_SLTarget_HLSL_DX12
-//   5. CompileAllTargets() compatible nouveaux targets
-//   6. FillShaderDesc() compatible nouveaux targets
-// =============================================================================
+/**
+ * @file NkSLCompiler.cpp
+ * @brief v4.0
+ * @details CORRECTIONS v4.0 :
+ *          1. Cache O(1) — NkUnorderedMap<uint64, NkSLCacheEntry> au lieu de NkVector
+ *          2. glslang::InitializeProcess() protégé par std::call_once (thread-safe)
+ *          3. HashSource() inclut glslVulkanVersion + hlslShaderModelDX11/DX12
+ *          4. Dispatch Compile() vers NK_SLTarget_GLSL_Vulkan, NK_SLTarget_HLSL_DX11, NK_SLTarget_HLSL_DX12
+ *          5. CompileAllTargets() compatible nouveaux targets
+ *          6. FillShaderDesc() compatible nouveaux targets
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKSL/Compiler/NkSLCompiler.h"
 #include "NKCore/Text/NkSnprintf.h"
 #include "NKSL/Compiler/NkGLSLCompiler.h" // NkGLSLToSPIRV (glslang in-tree via NKGLSlang)

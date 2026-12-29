@@ -1,13 +1,5 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-#pragma once
-
-#ifndef __NKENTSEU_NKSL_NKSHADERCONVERT_H__
-#define __NKENTSEU_NKSL_NKSHADERCONVERT_H__
 /**
  * @file NkShaderConvert.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Conversion de nuanceurs entre GLSL, SPIR-V, HLSL et MSL, résolution des fichiers par leurs
  *        extensions, et cache disque des conversions.
  * @note Convention d'extensions : nom.étage.format, par exemple shader.vert.glsl, shader.frag.spirv,
@@ -15,7 +7,14 @@
  *       GLSL vers SPIR-V (glslang), NK_RHI_SPIRVCROSS_ENABLED ouvre SPIR-V vers GLSL, HLSL et MSL
  *       (SPIRV-Cross). La résolution de fichiers (NkShaderFileResolver) est toujours disponible.
  * @ingroup NKSL
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
+#pragma once
+
+#ifndef __NKENTSEU_NKSL_NKSHADERCONVERT_H__
+#define __NKENTSEU_NKSL_NKSHADERCONVERT_H__
 #include "NKSL/Core/NkSLTypes.h"
 #include "NKSL/ShaderConvert/NkMslConventions.h"
 

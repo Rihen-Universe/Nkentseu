@@ -1,24 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkGuiRappels.h
+ * @brief La table des rappels : un nom donne un appelable, par-dessus le point d'entrée des `Callback`.
+ * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-rappels.md
+ * @ingroup NKGui
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKGUI_NKGUIRAPPELS_H__
 #define __NKENTSEU_NKGUI_NKGUIRAPPELS_H__
-// -----------------------------------------------------------------------------
-// @File    NkGuiRappels.h
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-
-/**
- * @file NkGuiRappels.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief La table des rappels : un nom donne un appelable, par-dessus le point d'entrée des `Callback`.
- * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-rappels.md
- * @ingroup NKGui
- */
-
 
 #include "NKContainers/Functional/NkFunction.h"
 #include "NKGui/Doc/NkGuiInteraction.h"
@@ -250,11 +242,5 @@ namespace nkentseu {
 
 	} // namespace nkgui
 } // namespace nkentseu
-
-
-// =============================================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
 
 #endif // __NKENTSEU_NKGUI_NKGUIRAPPELS_H__

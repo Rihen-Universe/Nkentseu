@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkArmature.cpp — l'armature editable (voir NkArmature.h).
-// =============================================================================
+/**
+ * @file NkArmature.cpp
+ * @brief l'armature editable (voir NkArmature.h).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKAnima/Rig/NkArmature.h"
 #include "NKAnima/Rig/NkRigMath.h"
 

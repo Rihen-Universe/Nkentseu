@@ -1,10 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// Realtime/NkRtChainTurn.cpp — une rotation repartie sur une chaine d'os (voir
-// NkRtChainTurn.h).
-// =============================================================================
+/**
+ * @file NkRtChainTurn.cpp
+ * @brief une rotation repartie sur une chaine d'os (voir
+ *        NkRtChainTurn.h).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKAnima/Realtime/NkRtChainTurn.h"
 #include "NKAnima/Realtime/NkRtRig.h" // les mutations des bancs
 

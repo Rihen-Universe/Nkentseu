@@ -1,42 +1,42 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// test_cloth_contact.cpp — LE CONTACT ET LA PRESSION du tissu XPBD (03/12/2026, § T des
-// tissus dans le moteur). Les critères sont écrits AVANT la première mesure (heure dans
-// Tests/agents_14-10/ETAT_tissus-xpbd-2.md). Appelé depuis le main() de test_physics.cpp ; seul avec
-// NKPHYSICS_TESTS=tissu (avec les témoins de test_cloth.cpp). Rapport : NK_TISSU_RAPPORT, sinon
-// logs/test_cloth_contact.txt.
-//
-// (K) LE CONTACT contre un MAILLAGE (NkBodyProximity, la voie de NkDrapeCuit), aux réglages de la couette du
-//     lit de la suite (r = 2 cm, maille 2 cm, mu 0,6, 24 sous-pas x 3 itérations, amortissement 3,
-//     compliances 0 / 1e-4 / 0,03) : une bande 0,9 x 0,3 m lâchée à 1 cm au-dessus d'une table (boîte FERMÉE
-//     0,6 x 0,1 x 0,6 m), 45 cm en porte-à-faux qui retombent le long du chant ; un sol (plan) à 1 m. 4 s.
-//   K1 étirement max des arêtes structurelles au repos <= 3 % (le S3 du lit) ;
-//   K2 l'énergie E = K + U relevée toutes les 0,1 s ne monte jamais de plus de 1e-3 x |E(0) - E(fin)| (S2) ;
-//   K3 le repos : vitesse max finale <= 2 cm/s (S2) ;
-//   K4 aucun centre à moins de r - 1 mm du maillage (pas de traversée des centres).
-//   LA MESURE DE LA CAUSE : les quatre réglages sont imprimés (ancien, frottement seul, sans injection seul,
-//   neuf). Contre-épreuve : frictionTrueDepth = faux doit rougir K1. (Mesuré : la bande ne reproduit PAS
-//   l'étirement de la couette, l'ancien n'y fait que 0,92 % : la contre-épreuve K1 RATE, dit tel quel ;
-//   depuis le 03/12 23:28, imprimée sans être comptée : celle de K'1 porte la preuve.)
-// (K') AMENDEMENT, avant sa mesure : la nappe 1 x 1 m TASSÉE comme la couette, sur la table, quatre
-//   retombées. K'1 contre-épreuve VERTE (l'ancien frottement fige 6,6 % d'étirement). K'1 à K'3 du neuf
-//   ROUGES : une oscillation du tissu qui glisse sur une arête vive, hors contact, présente aussi avec
-//   l'ancien contact sans frottement (DiagK) ; OUVERTE, imprimée sans être comptée. K'4 compté.
-// (J) L'INJECTION : une nappe 6 x 6 (maille 2 cm, r = 1 cm) posée À MOITIÉ dans la coque de contact (à r / 2
-//     de la surface), vitesse nulle, SANS gravité ni amortissement, UN pas de 1/60 s (16 sous-pas) : la poussée
-//     la sort, rien ne doit devenir vitesse.
-//   J1 contre le maillage : vmax après le pas <= 1 cm/s ; J2 contre un plan : idem ; J3 auto-collision, deux
-//   nappes à r l'une de l'autre (2 r exigé) : idem. Contre-épreuve contactNoInjection = faux : les trois
-//   rougissent (attendu : v = poussée / h, des m/s).
-// (P) LA PRESSION : un coussin COUSU (deux panneaux 0,4 x 0,4 m, 13 x 13 particules, bord commun, triangles
-//     orientés dehors), 0,5 kg, r = 1 cm, lâché sur un plan ; volumeTarget = 0,008 m³ ; 3 s.
-//   P1 gonflé : incompressible (volumeCompliance = 0) -> volume final à 2 % de la cible et hauteur >= 7 cm ;
-//   P2 affaissé sous son poids : mou (volumeCompliance = 3e-5 m^5/N) -> volume final entre 50 et 95 % de la
-//     cible, et plus bas que le dur ;
-//   P3 contre-épreuve : volumeTarget = 0 (pas de pression) -> hauteur < 3 cm (il reste plat) : P1 rougit.
-// =============================================================================
+/**
+ * @file test_cloth_contact.cpp
+ * @brief LE CONTACT ET LA PRESSION du tissu XPBD (03/12/2026, § T des
+ *        tissus dans le moteur). Les critères sont écrits AVANT la première mesure (heure dans
+ *        Tests/agents_14-10/ETAT_tissus-xpbd-2.md). Appelé depuis le main() de test_physics.cpp ; seul avec
+ *        NKPHYSICS_TESTS=tissu (avec les témoins de test_cloth.cpp). Rapport : NK_TISSU_RAPPORT, sinon
+ *        logs/test_cloth_contact.txt.
+ * @details (K) LE CONTACT contre un MAILLAGE (NkBodyProximity, la voie de NkDrapeCuit), aux réglages de la couette du
+ *              lit de la suite (r = 2 cm, maille 2 cm, mu 0,6, 24 sous-pas x 3 itérations, amortissement 3,
+ *              compliances 0 / 1e-4 / 0,03) : une bande 0,9 x 0,3 m lâchée à 1 cm au-dessus d'une table (boîte FERMÉE
+ *              0,6 x 0,1 x 0,6 m), 45 cm en porte-à-faux qui retombent le long du chant ; un sol (plan) à 1 m. 4 s.
+ *            K1 étirement max des arêtes structurelles au repos <= 3 % (le S3 du lit) ;
+ *            K2 l'énergie E = K + U relevée toutes les 0,1 s ne monte jamais de plus de 1e-3 x |E(0) - E(fin)| (S2) ;
+ *            K3 le repos : vitesse max finale <= 2 cm/s (S2) ;
+ *            K4 aucun centre à moins de r - 1 mm du maillage (pas de traversée des centres).
+ *            LA MESURE DE LA CAUSE : les quatre réglages sont imprimés (ancien, frottement seul, sans injection seul,
+ *            neuf). Contre-épreuve : frictionTrueDepth = faux doit rougir K1. (Mesuré : la bande ne reproduit PAS
+ *            l'étirement de la couette, l'ancien n'y fait que 0,92 % : la contre-épreuve K1 RATE, dit tel quel ;
+ *            depuis le 03/12 23:28, imprimée sans être comptée : celle de K'1 porte la preuve.)
+ *          (K') AMENDEMENT, avant sa mesure : la nappe 1 x 1 m TASSÉE comme la couette, sur la table, quatre
+ *            retombées. K'1 contre-épreuve VERTE (l'ancien frottement fige 6,6 % d'étirement). K'1 à K'3 du neuf
+ *            ROUGES : une oscillation du tissu qui glisse sur une arête vive, hors contact, présente aussi avec
+ *            l'ancien contact sans frottement (DiagK) ; OUVERTE, imprimée sans être comptée. K'4 compté.
+ *          (J) L'INJECTION : une nappe 6 x 6 (maille 2 cm, r = 1 cm) posée À MOITIÉ dans la coque de contact (à r / 2
+ *              de la surface), vitesse nulle, SANS gravité ni amortissement, UN pas de 1/60 s (16 sous-pas) : la poussée
+ *              la sort, rien ne doit devenir vitesse.
+ *            J1 contre le maillage : vmax après le pas <= 1 cm/s ; J2 contre un plan : idem ; J3 auto-collision, deux
+ *            nappes à r l'une de l'autre (2 r exigé) : idem. Contre-épreuve contactNoInjection = faux : les trois
+ *            rougissent (attendu : v = poussée / h, des m/s).
+ *          (P) LA PRESSION : un coussin COUSU (deux panneaux 0,4 x 0,4 m, 13 x 13 particules, bord commun, triangles
+ *              orientés dehors), 0,5 kg, r = 1 cm, lâché sur un plan ; volumeTarget = 0,008 m³ ; 3 s.
+ *            P1 gonflé : incompressible (volumeCompliance = 0) -> volume final à 2 % de la cible et hauteur >= 7 cm ;
+ *            P2 affaissé sous son poids : mou (volumeCompliance = 3e-5 m^5/N) -> volume final entre 50 et 95 % de la
+ *              cible, et plus bas que le dur ;
+ *            P3 contre-épreuve : volumeTarget = 0 (pas de pression) -> hauteur < 3 cm (il reste plat) : P1 rougit.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKPhysics/NKPhysics.h"
 #include "NKMath/NkFunctions.h"
 #include "NKLogger/NkLog.h"

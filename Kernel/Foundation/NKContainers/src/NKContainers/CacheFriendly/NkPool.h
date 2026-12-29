@@ -1,21 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkPool.h
-// =============================================================================
-// Description :
-//   La réserve d'objets : allocation rapide à taille fixe.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
-// -----------------------------------------------------------------------------
-// FICHIER: NKContainers\Containers\CacheFriendly\NkPool.h
-// DESCRIPTION: Pool d'objets - Allocation rapide de taille fixe
-// DATE: 2026-02-09
-// VERSION: 1.0.0
-// -----------------------------------------------------------------------------
+/**
+ * @file NkPool.h
+ * @brief La réserve d'objets : allocation rapide à taille fixe.
+ * @details Pool d'objets - Allocation rapide de taille fixe
+ *          VERSION: 1.0.0
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -772,11 +762,6 @@ namespace nkentseu {
  *    - vs std::memory_resource : NkPool plus simple, spécialisé pour objets de même type
  *    - Règle : utiliser NkPool quand allocation/désallocation fréquente d'objets de même type
  */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-//
 // Généré par Rihen le 2026-02-05 22:26:13
 // Dernière modification : 2026-04-26 (restructuration et documentation)
 // ============================================================

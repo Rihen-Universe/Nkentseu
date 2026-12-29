@@ -1,14 +1,14 @@
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// NkSLCodeGen_Advanced.cpp  — v3.0
-//
-// CORRECTION BUG: SemanticFor() ne prend plus de static local.
-// La signature est maintenant :
-//   NkString SemanticFor(NkSLVarDeclNode* v, NkSLStage stage, bool isInput, int autoIndex)
-// Le compteur autoIndex est passé depuis GenInputOutputStructs() comme variable locale.
-// =============================================================================
+/**
+ * @file NkSLCodeGenAdvanced.cpp
+ * @brief NkSLCodeGen_Advanced.cpp  — v3.0
+ * @details CORRECTION BUG: SemanticFor() ne prend plus de static local.
+ *          La signature est maintenant :
+ *            NkString SemanticFor(NkSLVarDeclNode* v, NkSLStage stage, bool isInput, int autoIndex)
+ *          Le compteur autoIndex est passé depuis GenInputOutputStructs() comme variable locale.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKSL/CodeGen/NkSLCodeGen.h"
 #include "NKCore/Text/NkSnprintf.h"
 #include "NKSL/Frontend/NkSLSemantic.h"

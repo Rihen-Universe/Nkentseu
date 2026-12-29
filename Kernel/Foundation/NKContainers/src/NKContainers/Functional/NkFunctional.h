@@ -1,22 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkFunctional.h
-// =============================================================================
-// Description :
-//   La fonction de hachage des clés des conteneurs non triés.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
- * @File NkFunctional.h
- * @Description Fournit des foncteurs utilitaires pour le framework Nkentseu, similaires à STL::functional.
- * @Author TEUGUIA TADJUIDJE Rodolf Séderis
- * @Date 2025-06-10
- * @license Propriétaire, tous droits réservés (TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech)
+ * @file NkFunctional.h
+ * @brief La fonction de hachage des clés des conteneurs non triés.
+ * @description Fournit des foncteurs utilitaires pour le framework Nkentseu, similaires à STL::functional.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCONTAINERS_NKFUNCTIONAL_H__

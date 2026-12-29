@@ -1,20 +1,19 @@
+/**
+ * @file NkTexSettings.h
+ * @brief LES REGLAGES D'UN NOEUD, VUS PAR QUELQU'UN (16/12/2026). Rodolf : « sur les noeud actuelle je ne vois pas
+ *        comment modifier leurs proprieter ».
+ * @details - leur groupe, leur unite, leur nom lisible : des donnees, les memes pour l'ecran et pour l'assistant ;
+ *          - LA PRISE D'IMAGE : un nombre peut venir d'une image. Le noir de l'image vaut `black`, son blanc vaut `white`.
+ *            L'entree s'ajoute au noeud APRES ses sorties : le rang des anciennes prises ne bouge pas ;
+ *          - LE REGLAGE DE LA MATIERE : un reglage choisi pour se regler sans ouvrir son noeud.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKGRAPH_NKTEXSETTINGS_H__
 #define __NKENTSEU_NKGRAPH_NKTEXSETTINGS_H__
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexSettings.h
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-// LES REGLAGES D'UN NOEUD, VUS PAR QUELQU'UN (16/12/2026). Rodolf : « sur les noeud actuelle je ne vois pas
-// comment modifier leurs proprieter ».
-//   - leur groupe, leur unite, leur nom lisible : des donnees, les memes pour l'ecran et pour l'assistant ;
-//   - LA PRISE D'IMAGE : un nombre peut venir d'une image. Le noir de l'image vaut `black`, son blanc vaut `white`.
-//     L'entree s'ajoute au noeud APRES ses sorties : le rang des anciennes prises ne bouge pas ;
-//   - LE REGLAGE DE LA MATIERE : un reglage choisi pour se regler sans ouvrir son noeud.
 
 #include "NKTexture/NkTexGraph.h"
 

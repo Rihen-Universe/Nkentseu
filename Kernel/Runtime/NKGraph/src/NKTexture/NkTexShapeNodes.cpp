@@ -1,13 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexShapeNodes.cpp
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-// LES NOEUDS « FORMES ET SEMIS » (16/12/2026). Rodolf : « aussi unreal est riche en noeud pour la creation de texture y
-// pense a se rapprocher pareil pour substance painter ». Chacun : sa ligne de catalogue et son calcul, ici, au
-// processeur. Regles du fichier : voir NkTexInternal.h.
+/**
+ * @file NkTexShapeNodes.cpp
+ * @brief LES NOEUDS « FORMES ET SEMIS » (16/12/2026). Rodolf : « aussi unreal est riche en noeud pour la creation de texture y
+ *        pense a se rapprocher pareil pour substance painter ». Chacun : sa ligne de catalogue et son calcul, ici, au
+ *        processeur. Regles du fichier : voir NkTexInternal.h.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKTexture/NkTexInternal.h"
 

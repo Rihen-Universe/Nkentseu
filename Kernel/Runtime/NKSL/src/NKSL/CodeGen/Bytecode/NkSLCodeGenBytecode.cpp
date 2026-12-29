@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkSLCodeGenBytecode.cpp — AST NkSL → bytecode NkSLByteProgram
-// =============================================================================
+/**
+ * @file NkSLCodeGenBytecode.cpp
+ * @brief AST NkSL → bytecode NkSLByteProgram
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKSL/CodeGen/Bytecode/NkSLCodeGenBytecode.h"
 #include "NKSL/CodeGen/NkSLCodeGen.h" // NkSLBaseTypeComponents, NkSLBaseTypeSize
 

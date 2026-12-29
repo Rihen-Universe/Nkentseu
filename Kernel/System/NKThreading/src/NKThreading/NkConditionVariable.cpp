@@ -1,24 +1,19 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkConditionVariable.cpp
-// =============================================================================
-// Description :
-//   Implémentation des méthodes non-template de NkConditionVariable.
-//   Ce fichier contient les définitions séparées pour :
-//   - Réduire les dépendances de compilation (inclusions système isolées)
-//   - Minimiser la taille des objets compilés utilisant uniquement le header
-//   - Permettre une compilation incrémentale optimisée
-//
-// Note architecturale :
-//   Les méthodes template WaitUntil() restent inline dans le header car :
-//   - Le compilateur doit accéder au code source pour l'instanciation
-//   - Leur implémentation est triviale (délégation aux méthodes non-template)
-//   - L'inlining permet l'optimisation des boucles d'attente fréquentes
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkConditionVariable.cpp
+ * @brief Implémentation des méthodes non-template de NkConditionVariable.
+ * @details Ce fichier contient les définitions séparées pour :
+ *            - Réduire les dépendances de compilation (inclusions système isolées)
+ *            - Minimiser la taille des objets compilés utilisant uniquement le header
+ *            - Permettre une compilation incrémentale optimisée
+ *
+ *          Note architecturale :
+ *            Les méthodes template WaitUntil() restent inline dans le header car :
+ *            - Le compilateur doit accéder au code source pour l'instanciation
+ *            - Leur implémentation est triviale (délégation aux méthodes non-template)
+ *            - L'inlining permet l'optimisation des boucles d'attente fréquentes
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 // =====================================================================
 // Inclusion de l'en-tête de déclaration

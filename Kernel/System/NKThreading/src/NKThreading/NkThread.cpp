@@ -1,23 +1,18 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkThread.cpp
-// =============================================================================
-// Description :
-//   Implémentation des méthodes non-template et non-inline de NkThread.
-//   Ce fichier contient les définitions séparées pour :
-//   - Réduire les dépendances de compilation (inclusions système isolées)
-//   - Minimiser la taille des objets compilés utilisant uniquement le header
-//   - Permettre une compilation incrémentale optimisée
-//
-// Note architecturale :
-//   Le constructeur template NkThread(Func&&) reste inline dans le header
-//   car le compilateur doit accéder au code source pour l'instanciation.
-//   Toutes les autres méthodes sont implémentées ici pour isolation.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkThread.cpp
+ * @brief Implémentation des méthodes non-template et non-inline de NkThread.
+ * @details Ce fichier contient les définitions séparées pour :
+ *            - Réduire les dépendances de compilation (inclusions système isolées)
+ *            - Minimiser la taille des objets compilés utilisant uniquement le header
+ *            - Permettre une compilation incrémentale optimisée
+ *
+ *          Note architecturale :
+ *            Le constructeur template NkThread(Func&&) reste inline dans le header
+ *            car le compilateur doit accéder au code source pour l'instanciation.
+ *            Toutes les autres méthodes sont implémentées ici pour isolation.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 // =====================================================================
 // Inclusion de l'en-tête de déclaration

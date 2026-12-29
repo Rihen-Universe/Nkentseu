@@ -1,21 +1,20 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkSLFeatures.h
+ * @brief Capacités avancées par cible (version 4.0) et générateurs d'enveloppes pour les étages avancés.
+ * @ingroup NKSL
+ *
+ *          NkSLFeatureCaps::ForTarget dit ce qu'une cible sait faire (maillage, lancer de rayons, sans liaison...) ;
+ *          ForHLSL_DX12 le dit selon le modèle de nuanceur DX12. Les fonctions Generate... écrivent l'enveloppe HLSL ou
+ *          MSL d'un étage avancé (maillage, tessellation, lancer de rayons) autour d'un corps fourni en texte, ou un
+ *          en-tête d'accès sans liaison.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKSL_NKSLFEATURES_H__
 #define __NKENTSEU_NKSL_NKSLFEATURES_H__
-/**
- * @file NkSLFeatures.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Capacités avancées par cible (version 4.0) et générateurs d'enveloppes pour les étages avancés.
- * @ingroup NKSL
- *
- * NkSLFeatureCaps::ForTarget dit ce qu'une cible sait faire (maillage, lancer de rayons, sans liaison...) ;
- * ForHLSL_DX12 le dit selon le modèle de nuanceur DX12. Les fonctions Generate... écrivent l'enveloppe HLSL ou
- * MSL d'un étage avancé (maillage, tessellation, lancer de rayons) autour d'un corps fourni en texte, ou un
- * en-tête d'accès sans liaison.
- */
 #include "NKSL/Core/NkSLTypes.h"
 
 namespace nkentseu {

@@ -1,45 +1,35 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NKThreading.h
-// =============================================================================
-// Description :
-//   Header principal du module NKThreading : point d'entrée unique pour
-//   accéder à toutes les primitives de synchronisation et de parallélisme.
-//
-// Objectif :
-//   - Fournir un include unique pour accéder à l'ensemble du module
-//   - Garantir un ordre d'inclusion cohérent et sans conflits
-//   - Documenter clairement les composants disponibles et leurs cas d'usage
-//   - Faciliter la migration et l'adoption du module par les nouveaux développeurs
-//
-// Architecture :
-//   - Inclut tous les headers publics du module dans un ordre logique
-//   - N'expose que les APIs publiques stables (pas d'implémentations internes)
-//   - Compatible avec le pattern Pimpl : les détails restent cachés dans les .cpp
-//
-// Composants inclus :
-//   🔹 Primitives de base       : NkMutex, NkRecursiveMutex, NkSpinLock
-//   🔹 Synchronisation avancée : NkConditionVariable, NkSemaphore, NkSharedMutex
-//   🔹 Synchronisation de phase: NkBarrier, NkLatch, NkEvent
-//   🔹 Accès concurrent        : NkReaderWriterLock (+ guards RAII)
-//   🔹 Gestion de threads      : NkThread, NkThreadLocal, NkThreadPool
-//   🔹 Patterns async          : NkFuture, NkPromise, NkScopedLock
-//   🔹 Utilitaires             : Guards RAII, helpers de synchronisation
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NKThreading.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief L'en-tête principal de NKThreading : inclut toutes les primitives du module et les fonctions utilitaires
- * (Pause, GetHardwareConcurrency).
+ *        (Pause, GetHardwareConcurrency).
+ * @details Header principal du module NKThreading : point d'entrée unique pour
+ *            accéder à toutes les primitives de synchronisation et de parallélisme.
+ *
+ *          Objectif :
+ *            - Fournir un include unique pour accéder à l'ensemble du module
+ *            - Garantir un ordre d'inclusion cohérent et sans conflits
+ *            - Documenter clairement les composants disponibles et leurs cas d'usage
+ *            - Faciliter la migration et l'adoption du module par les nouveaux développeurs
+ *
+ *          Architecture :
+ *            - Inclut tous les headers publics du module dans un ordre logique
+ *            - N'expose que les APIs publiques stables (pas d'implémentations internes)
+ *            - Compatible avec le pattern Pimpl : les détails restent cachés dans les .cpp
+ *
+ *          Composants inclus :
+ *            🔹 Primitives de base       : NkMutex, NkRecursiveMutex, NkSpinLock
+ *            🔹 Synchronisation avancée : NkConditionVariable, NkSemaphore, NkSharedMutex
+ *            🔹 Synchronisation de phase: NkBarrier, NkLatch, NkEvent
+ *            🔹 Accès concurrent        : NkReaderWriterLock (+ guards RAII)
+ *            🔹 Gestion de threads      : NkThread, NkThreadLocal, NkThreadPool
+ *            🔹 Patterns async          : NkFuture, NkPromise, NkScopedLock
+ *            🔹 Utilitaires             : Guards RAII, helpers de synchronisation
  * @ingroup ThreadingUtilities
  * @note Exemple compilé : Docs/exemples/System/NKThreading/module_threading.cpp (les fragments de
- * a_compiler/NKThreading.md)
+ *       a_compiler/NKThreading.md)
  * @note Exemples non compilés : Docs/exemples/System/NKThreading/a_compiler/NKThreading.md (trace des fragments)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -533,8 +523,3 @@ namespace nkentseu {
 } // namespace nkentseu
 
 #endif // __NKENTSEU_THREADING_H__
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

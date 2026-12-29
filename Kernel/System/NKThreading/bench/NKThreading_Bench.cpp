@@ -1,16 +1,9 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NKThreading_Bench.cpp
-// =============================================================================
-// Description :
-//   Mesures de temps de NKThreading : verrou NkMutex et distribution de tâches par NkThreadPool.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
+/**
+ * @file NKThreading_Bench.cpp
+ * @brief Mesures de temps de NKThreading : verrou NkMutex et distribution de tâches par NkThreadPool.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKThreading/NkMutex.h"
 #include "NKThreading/NkThreadPool.h"

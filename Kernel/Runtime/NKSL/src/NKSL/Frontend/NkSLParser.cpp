@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkSLParser.cpp
-// =============================================================================
+/**
+ * @file NkSLParser.cpp
+ * @brief L'analyseur syntaxique de NkSL : des jetons à l'arbre.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKSL/Frontend/NkSLParser.h"
 #include "NKContainers/String/NkStringAlgorithms.h"
 #include <cstring>

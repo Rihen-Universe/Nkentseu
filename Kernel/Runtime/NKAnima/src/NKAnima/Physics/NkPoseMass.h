@@ -1,36 +1,31 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// Physics/ — la physique de POSE (masse, equilibre, appuis, auto-pose) : cinematique, zero GPU, ex-NKAnimPhysics.
-// =============================================================================
-// NKAnimPhysics/NkPoseMass.h
-// -----------------------------------------------------------------------------
-// M3.1 (NkAnima — physique d'animation façon Cascadeur) : DISTRIBUTION DE MASSE
-// + CENTRE DE MASSE (COM) d'une pose de squelette.
-//
-// Modèle : une masse (relative) par JOINT. Le centre de masse monde d'une pose =
-//     COM = Σ_j  masse[j] · positionMonde[j]   /   Σ_j masse[j]
-// où positionMonde[j] = colonne translation de la matrice monde du joint.
-//
-// C'est la 1re brique (ordre M3 strict : masse → équilibre → contacts → optim →
-// auto-pose). Pure Foundation (NKMath + NKContainers) : AUCUN GPU, testable en
-// headless. Le rendu du COM (sphère/croix debug) est laissé au consommateur
-// (démo/éditeur) via NkRender3D::DrawDebug* — le module reste pur et réutilisable
-// jeu (Noge) + app (NkAnima).
-//
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
+/**
+ * @file NkPoseMass.h
+ * @brief Le modèle de masse d'un squelette : une masse relative par articulation, et le centre de masse d'une pose.
+ * @details Physics/ — la physique de POSE (masse, equilibre, appuis, auto-pose) : cinematique, zero GPU, ex-NKAnimPhysics.
+ *
+ *          NKAnimPhysics/NkPoseMass.h
+ *
+ *          M3.1 (NkAnima — physique d'animation façon Cascadeur) : DISTRIBUTION DE MASSE
+ *          + CENTRE DE MASSE (COM) d'une pose de squelette.
+ *
+ *          Modèle : une masse (relative) par JOINT. Le centre de masse monde d'une pose =
+ *              COM = Σ_j  masse[j] · positionMonde[j]   /   Σ_j masse[j]
+ *          où positionMonde[j] = colonne translation de la matrice monde du joint.
+ *
+ *          C'est la 1re brique (ordre M3 strict : masse → équilibre → contacts → optim →
+ *          auto-pose). Pure Foundation (NKMath + NKContainers) : AUCUN GPU, testable en
+ *          headless. Le rendu du COM (sphère/croix debug) est laissé au consommateur
+ *          (démo/éditeur) via NkRender3D::DrawDebug* — le module reste pur et réutilisable
+ *          jeu (Noge) + app (NkAnima).
+ * @ingroup NKAnima
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKANIMA_NKPOSEMASS_H__
 #define __NKENTSEU_NKANIMA_NKPOSEMASS_H__
-
-/**
- * @file NkPoseMass.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Le modèle de masse d'un squelette : une masse relative par articulation, et le centre de masse d'une pose.
- * @ingroup NKAnima
- */
 
 #include "NKCore/NkTypes.h"
 #include "NKContainers/Sequential/NkVector.h"

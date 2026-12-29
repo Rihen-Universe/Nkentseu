@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkSLLexer.cpp
-// =============================================================================
+/**
+ * @file NkSLLexer.cpp
+ * @brief L'analyseur lexical de NkSL : du texte source aux jetons.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKSL/Frontend/NkSLLexer.h"
 #include "NKContainers/String/NkStringAlgorithms.h"
 #include <cstring>

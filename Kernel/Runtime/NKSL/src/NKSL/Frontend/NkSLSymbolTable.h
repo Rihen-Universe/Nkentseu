@@ -1,16 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkSLSymbolTable.h
+ * @brief Table des symboles de l'analyse sémantique NkSL : portées imbriquées, résolution des noms, surcharges.
+ * @ingroup NKSL
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKSL_NKSLSYMBOLTABLE_H__
 #define __NKENTSEU_NKSL_NKSLSYMBOLTABLE_H__
-/**
- * @file NkSLSymbolTable.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Table des symboles de l'analyse sémantique NkSL : portées imbriquées, résolution des noms, surcharges.
- * @ingroup NKSL
- */
 #include "NKSL/Core/NkSLAST.h"
 #include "NKContainers/Associative/NkUnorderedMap.h"
 

@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// Motion/NkRootMotion.cpp : le mouvement de la racine d'un clip (voir NkRootMotion.h).
-// =============================================================================
+/**
+ * @file NkRootMotion.cpp
+ * @brief le mouvement de la racine d'un clip (voir NkRootMotion.h).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKAnima/Motion/NkRootMotion.h"
 #include "NKAnima/Realtime/NkRtMath.h"
 #include "NKAnima/Realtime/NkRtTwist.h"

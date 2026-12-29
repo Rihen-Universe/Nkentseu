@@ -1,24 +1,22 @@
+/**
+ * @file NkTexDiff.h
+ * @brief UN CANEVAS MODIFIE SA COPIE DU GRAPHE ; LE DOCUMENT, LUI, NE SE MODIFIE QUE PAR COMMANDES
+ *        (16/12/2026). Cette fonction lit l'ecart entre les deux et l'ecrit en commandes : la souris,
+ *        le clavier et l'IA passent ainsi par la meme porte, la meme annulation, le meme journal.
+ * @details graph::NkNodeGraph copie = doc.Graphe();     // ce que la toile edite
+ *          ... NkCanevasNoeuds(..., copie, etat, ...);
+ *          if (etat.modifie) {
+ *              NkTexApplyDiff(doc, copie, rendu);       // UN cran d'annulation
+ *              copie = doc.Graphe();                     // la copie redevient celle du document
+ *          }
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKGRAPH_NKTEXDIFF_H__
 #define __NKENTSEU_NKGRAPH_NKTEXDIFF_H__
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexDiff.h
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-// UN CANEVAS MODIFIE SA COPIE DU GRAPHE ; LE DOCUMENT, LUI, NE SE MODIFIE QUE PAR COMMANDES
-// (16/12/2026). Cette fonction lit l'ecart entre les deux et l'ecrit en commandes : la souris,
-// le clavier et l'IA passent ainsi par la meme porte, la meme annulation, le meme journal.
-//
-//      graph::NkNodeGraph copie = doc.Graphe();     // ce que la toile edite
-//      ... NkCanevasNoeuds(..., copie, etat, ...);
-//      if (etat.modifie) {
-//          NkTexApplyDiff(doc, copie, rendu);       // UN cran d'annulation
-//          copie = doc.Graphe();                     // la copie redevient celle du document
-//      }
 
 #include "NKTexture/NkTexDocument.h"
 

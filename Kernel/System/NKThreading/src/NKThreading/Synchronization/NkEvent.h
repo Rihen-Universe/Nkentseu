@@ -1,40 +1,30 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkEvent.h
-// =============================================================================
-// Description :
-//   Primitive de synchronisation de style Win32 permettant de signaler
-//   un événement entre threads. Supporte les modes ManualReset et AutoReset
-//   pour une flexibilité d'utilisation maximale.
-//
-// Caractéristiques :
-//   - Deux modes : ManualReset (signal persistant) ou AutoReset (signal consommé)
-//   - Timeout supporté : Wait(ms) avec horloge monotone pour précision
-//   - Pulse() : signal éphémère pour réveiller les waiters actuels uniquement
-//   - Thread-safe : toutes les opérations protégées par mutex + condition variable
-//   - Garantie noexcept sur toutes les opérations publiques
-//
-// Algorithmes implémentés :
-//   - Set/Reset : modification atomique de l'état signalé avec notification
-//   - Wait : attente avec gestion des spurious wakeups via génération de pulse
-//   - Pulse : signal temporaire qui ne réveille que les threads déjà en attente
-//
-// Types disponibles :
-//   NkEvent : événement de synchronisation multiplateforme
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkEvent.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief L'événement à signaler (réarmement manuel ou automatique), à la manière de Win32.
+ * @details Primitive de synchronisation de style Win32 permettant de signaler
+ *            un événement entre threads. Supporte les modes ManualReset et AutoReset
+ *            pour une flexibilité d'utilisation maximale.
+ *
+ *          Caractéristiques :
+ *            - Deux modes : ManualReset (signal persistant) ou AutoReset (signal consommé)
+ *            - Timeout supporté : Wait(ms) avec horloge monotone pour précision
+ *            - Pulse() : signal éphémère pour réveiller les waiters actuels uniquement
+ *            - Thread-safe : toutes les opérations protégées par mutex + condition variable
+ *            - Garantie noexcept sur toutes les opérations publiques
+ *
+ *          Algorithmes implémentés :
+ *            - Set/Reset : modification atomique de l'état signalé avec notification
+ *            - Wait : attente avec gestion des spurious wakeups via génération de pulse
+ *            - Pulse : signal temporaire qui ne réveille que les threads déjà en attente
+ *
+ *          Types disponibles :
+ *            NkEvent : événement de synchronisation multiplateforme
  * @ingroup ThreadingPrimitives
  * @note Exemple compilé : Docs/exemples/System/NKThreading/attendre.cpp
  * @note Exemple compilé : Docs/exemples/System/NKThreading/evenement.cpp (les fragments de a_compiler/NkEvent.md)
  * @note Exemples non compilés : Docs/exemples/System/NKThreading/a_compiler/NkEvent.md (trace des fragments)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -189,8 +179,3 @@ namespace nkentseu {
 } // namespace nkentseu
 
 #endif
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

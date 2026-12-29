@@ -1,58 +1,55 @@
+/**
+ * @file NkMannequin.h
+ * @brief Corps d'un personnage skinné vu par le tissu : rôles d'un humanoïde, capsules par os ajustées sur la peau,
+ *        test du point dans un maillage.
+ * @details le CORPS d'un personnage skinné, vu par le tissu (2026-09-05).
+ *          Rodolf : « simuler des vêtements sur des mannequins en mouvement sans que le
+ *          tissu n'entre dans les mesh du mannequin ». Ce fichier est l'étage (a) de la
+ *          réponse : des PROXIES -- une capsule par os, AJUSTÉE SUR LA PEAU du modèle au
+ *          repos, posée chaque image par le squelette animé -- c'est ce que Chaos Cloth
+ *          (Unreal) et le Cloth d'Unity font par défaut, à la main ; ici le rayon est lu
+ *          sur les sommets skinnés. L'étage (b), la collision contre le maillage skinné
+ *          lui-même, ne se décide qu'après la mesure : le test POINT-DANS-MAILLAGE
+ *          (parité d'un lancer de rayon) en bas de ce fichier est ce qui la fait, et il
+ *          répond à « n'entre pas dans les mesh », pas seulement « dans les capsules ».
+ *
+ *          NKPhysics ne voit ni NKRenderer ni NKAnima : le squelette entre en TABLEAUX
+ *          BRUTS (parents, matrices monde de repos, noms), la peau en ÉCHANTILLONS
+ *          (position au repos, quatre os, quatre poids) -- l'appelant (la sonde de la
+ *          démo, plus tard Noge) les copie depuis son format. Même frontière que
+ *          NkSkeletonView du ragdoll.
+ *
+ *          RÔLES D'UN HUMANOÏDE (NkHumanoidMap) : résolus par la STRUCTURE du squelette
+ *          (hanches = le premier joint à trois enfants ; jambes = les chaînes qui
+ *          descendent ; colonne = celle qui monte ; au premier joint à trois enfants sur
+ *          la colonne, les bras partent de côté et le cou monte), les NOMS ne servant
+ *          qu'à départager gauche et droite (« left / right / _L / _R / .L ») ; sans nom
+ *          utile, la gauche du personnage est +x (convention glTF : il regarde +z).
+ *          Mesuré sur CesiumMan (19 joints, noms « Skeleton_arm_joint_L__4_ ») et XBot /
+ *          YBot (65 joints, « mixamorig:LeftArm ») : les deux se résolvent sans table de
+ *          noms -- une table aurait connu Mixamo et pas CesiumMan.
+ *
+ *          CAPSULES (NkMannequin::Build) : une par joint j non racine, segment parent(j)
+ *          -> j, portée par le repère de parent(j) (les sommets pesés par un os habitent
+ *          le segment qui part de cet os vers ses enfants). Rayon = QUANTILE (défaut 0,9)
+ *          des distances au segment des sommets dont l'os dominant est parent(j), chaque
+ *          sommet compté pour le plus proche des segments enfants de son os. Le maximum
+ *          gonflerait la capsule d'un torse à la largeur des épaules ; la médiane la
+ *          creuserait ; 0,9 laisse dépasser 10 % des sommets -- et c'est le test
+ *          point-dans-maillage qui dit ensuite combien de particules ça laisse entrer.
+ *          Les doigts sont fusionnés : une capsule par main, de la main au bout du plus
+ *          long doigt (65 joints -> 34 capsules sur XBot, 30 de moins par sous-pas).
+ *
+ *          Zéro STL (qsort de la libc pour le quantile, comme strcmp ailleurs).
+ * @ingroup PhysicsModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKPHYSICS_NKMANNEQUIN_H__
 #define __NKENTSEU_NKPHYSICS_NKMANNEQUIN_H__
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-/**
- * @file NkMannequin.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Corps d'un personnage skinné vu par le tissu : rôles d'un humanoïde, capsules par os ajustées sur la peau,
- *        test du point dans un maillage.
- * @ingroup PhysicsModule
- */
-// =============================================================================
-// NkMannequin.h — le CORPS d'un personnage skinné, vu par le tissu (2026-09-05).
-// Rodolf : « simuler des vêtements sur des mannequins en mouvement sans que le
-// tissu n'entre dans les mesh du mannequin ». Ce fichier est l'étage (a) de la
-// réponse : des PROXIES -- une capsule par os, AJUSTÉE SUR LA PEAU du modèle au
-// repos, posée chaque image par le squelette animé -- c'est ce que Chaos Cloth
-// (Unreal) et le Cloth d'Unity font par défaut, à la main ; ici le rayon est lu
-// sur les sommets skinnés. L'étage (b), la collision contre le maillage skinné
-// lui-même, ne se décide qu'après la mesure : le test POINT-DANS-MAILLAGE
-// (parité d'un lancer de rayon) en bas de ce fichier est ce qui la fait, et il
-// répond à « n'entre pas dans les mesh », pas seulement « dans les capsules ».
-//
-// NKPhysics ne voit ni NKRenderer ni NKAnima : le squelette entre en TABLEAUX
-// BRUTS (parents, matrices monde de repos, noms), la peau en ÉCHANTILLONS
-// (position au repos, quatre os, quatre poids) -- l'appelant (la sonde de la
-// démo, plus tard Noge) les copie depuis son format. Même frontière que
-// NkSkeletonView du ragdoll.
-//
-// RÔLES D'UN HUMANOÏDE (NkHumanoidMap) : résolus par la STRUCTURE du squelette
-// (hanches = le premier joint à trois enfants ; jambes = les chaînes qui
-// descendent ; colonne = celle qui monte ; au premier joint à trois enfants sur
-// la colonne, les bras partent de côté et le cou monte), les NOMS ne servant
-// qu'à départager gauche et droite (« left / right / _L / _R / .L ») ; sans nom
-// utile, la gauche du personnage est +x (convention glTF : il regarde +z).
-// Mesuré sur CesiumMan (19 joints, noms « Skeleton_arm_joint_L__4_ ») et XBot /
-// YBot (65 joints, « mixamorig:LeftArm ») : les deux se résolvent sans table de
-// noms -- une table aurait connu Mixamo et pas CesiumMan.
-//
-// CAPSULES (NkMannequin::Build) : une par joint j non racine, segment parent(j)
-// -> j, portée par le repère de parent(j) (les sommets pesés par un os habitent
-// le segment qui part de cet os vers ses enfants). Rayon = QUANTILE (défaut 0,9)
-// des distances au segment des sommets dont l'os dominant est parent(j), chaque
-// sommet compté pour le plus proche des segments enfants de son os. Le maximum
-// gonflerait la capsule d'un torse à la largeur des épaules ; la médiane la
-// creuserait ; 0,9 laisse dépasser 10 % des sommets -- et c'est le test
-// point-dans-maillage qui dit ensuite combien de particules ça laisse entrer.
-// Les doigts sont fusionnés : une capsule par main, de la main au bout du plus
-// long doigt (65 joints -> 34 capsules sur XBot, 30 de moins par sous-pas).
-//
-// Zéro STL (qsort de la libc pour le quantile, comme strcmp ailleurs).
-// =============================================================================
 #include "NKPhysics/NkPhysicsTypes.h"
 #include "NKCollision/NkColShapes.h"
 #include "NKMath/NkMat.h"

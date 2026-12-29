@@ -1,18 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkGuiComposants.h
+ * @brief Les composants : un nom, un sous-arbre, son design et son comportement, instanciables plusieurs fois.
+ * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-composants.md
+ * @ingroup NKGui
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKGUI_NKGUICOMPOSANTS_H__
 #define __NKENTSEU_NKGUI_NKGUICOMPOSANTS_H__
-
-/**
- * @file NkGuiComposants.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Les composants : un nom, un sous-arbre, son design et son comportement, instanciables plusieurs fois.
- * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-composants.md
- * @ingroup NKGui
- */
 
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKContainers/String/NkString.h"

@@ -1,10 +1,11 @@
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// NkVehicle.cpp — roue par raycast, suspension à trois gardes, adhérence en
-// vitesse à annuler bornée par le cercle de friction. Tout DANS le pas fixe.
-// =============================================================================
+/**
+ * @file NkVehicle.cpp
+ * @brief roue par raycast, suspension à trois gardes, adhérence en
+ *        vitesse à annuler bornée par le cercle de friction. Tout DANS le pas fixe.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKPhysics/NkVehicle.h"
 #include "NKPhysics/NkRoadSurface.h"
 

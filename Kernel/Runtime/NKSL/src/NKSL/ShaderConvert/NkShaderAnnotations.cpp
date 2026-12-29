@@ -1,10 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkShaderAnnotations.cpp
-// Implementation du preprocesseur d'annotations semantiques pour GLSL Vulkan.
-// =============================================================================
+/**
+ * @file NkShaderAnnotations.cpp
+ * @brief Implementation du preprocesseur d'annotations semantiques pour GLSL Vulkan.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKSL/ShaderConvert/NkShaderAnnotations.h"
 
 #include "NKLogger/NkLog.h"

@@ -1,40 +1,35 @@
+/**
+ * @file NkTexGraph.h
+ * @brief LES TEXTURES NODALES : LE CATALOGUE ET LE CALCUL (15/12/2026)
+ * @details Rodolf (13/11) : « integrer la creation de texture nodale » ; (15/12) « nos models
+ *          d'ia devrons pouvoir la piloter ».
+ *
+ *          UN GRAPHE D'IMAGES, PAS UN NUANCEUR. Le graphe de materiaux (NkMatGraphTypes.h)
+ *          s'ecrit en NkSL : chaque pixel ne connait que lui-meme. Une TEXTURE a besoin de
+ *          ses voisins (flou, deformation, semis, normale tiree d'une hauteur) et doit se
+ *          REPETER SANS COUTURE. Elle se calcule donc ici, image par image, en virgule
+ *          flottante et par le processeur : la meme image sur les quatre dorsaux par
+ *          construction, sans carte graphique, donc aussi dans un banc et sur un telephone.
+ *          Le graphe de materiaux la lit ensuite par son noeud « Image Texture ».
+ *
+ *          TOUT EST PERIODIQUE : chaque noeud replie ses coordonnees sur le carre unite.
+ *          Les longueurs (rayon d'un flou, force d'une deformation) sont des FRACTIONS DE
+ *          TUILE, jamais des pixels : l'apercu a 256 et l'export a 2048 montrent la meme
+ *          matiere.
+ *
+ *          COULEURS : lineaires dans le graphe ; un code « #rrggbb » est en sRGB.
+ *
+ *          LE CATALOGUE EST UNE DONNEE : noms, bornes, aides. L'interface y prend ses
+ *          curseurs, les commandes leurs refus motives, et une IA sa documentation. Un seul
+ *          endroit a changer quand un noeud gagne un reglage.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKGRAPH_NKTEXGRAPH_H__
 #define __NKENTSEU_NKGRAPH_NKTEXGRAPH_H__
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexGraph.h
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-//
-// =============================================================================
-//  LES TEXTURES NODALES : LE CATALOGUE ET LE CALCUL (15/12/2026)
-// =============================================================================
-//  Rodolf (13/11) : « integrer la creation de texture nodale » ; (15/12) « nos models
-//  d'ia devrons pouvoir la piloter ».
-//
-//  UN GRAPHE D'IMAGES, PAS UN NUANCEUR. Le graphe de materiaux (NkMatGraphTypes.h)
-//  s'ecrit en NkSL : chaque pixel ne connait que lui-meme. Une TEXTURE a besoin de
-//  ses voisins (flou, deformation, semis, normale tiree d'une hauteur) et doit se
-//  REPETER SANS COUTURE. Elle se calcule donc ici, image par image, en virgule
-//  flottante et par le processeur : la meme image sur les quatre dorsaux par
-//  construction, sans carte graphique, donc aussi dans un banc et sur un telephone.
-//  Le graphe de materiaux la lit ensuite par son noeud « Image Texture ».
-//
-//  TOUT EST PERIODIQUE : chaque noeud replie ses coordonnees sur le carre unite.
-//  Les longueurs (rayon d'un flou, force d'une deformation) sont des FRACTIONS DE
-//  TUILE, jamais des pixels : l'apercu a 256 et l'export a 2048 montrent la meme
-//  matiere.
-//
-//  COULEURS : lineaires dans le graphe ; un code « #rrggbb » est en sRGB.
-//
-//  LE CATALOGUE EST UNE DONNEE : noms, bornes, aides. L'interface y prend ses
-//  curseurs, les commandes leurs refus motives, et une IA sa documentation. Un seul
-//  endroit a changer quand un noeud gagne un reglage.
-// =============================================================================
 
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKContainers/String/NkString.h"

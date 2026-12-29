@@ -1,44 +1,45 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// test_relief.cpp — la voiture sur le relief (25/11/2026, monde ouvert, étape 2).
-// MONDE_OUVERT_PLAN_25-11.md. Appelé depuis le main() de test_physics.cpp, mêmes
-// compteurs ; seul : NKPHYSICS_TESTS=relief. Les chiffres partent dans un fichier
-// à soi (NK_RELIEF_RAPPORT, défaut logs/test_relief.txt) ET dans le journal commun.
-//
-// LE DÉFAUT : le rayon du monde lisait un champ de hauteur comme sa boîte
-// englobante (NkCollisionWorld.cpp, « concave non géré -> AABB »). Le rayon exact
-// est NkRayHeightfield3D (NkColConcave.h) ; l'ancien chemin reste joignable par
-// NkUseLegacyHeightfieldRay(true), pour la contre-épreuve DANS CE BINAIRE.
-//
-// LES CRITÈRES SONT ÉCRITS ICI AVANT LA PREMIÈRE MESURE (25/11, recopiés de
-// Tests/agents_14-10/ETAT_monde-ouvert-1.md). Un critère changé après mesure le dit
-// en commentaire, avec la raison.
-// (R1) Carte 4097² au pas de 1 m, relief en bruit de valeurs à 5 octaves (graine
-//      fixe). 10 000 rayons d'une graine fixe : 4 000 verticaux de roue (0,2 à 1,5 m
-//      au-dessus du sol, maxT 2 m), 4 000 obliques (1,7 à 30 m, vers le bas de 5 à
-//      60°, maxT 1 000 m), 2 000 rasants (1,7 m, de −10° à +5°, maxT 1 000 m).
-//      Référence INDÉPENDANTE, en double : la surface relue à sa façon (poids
-//      barycentriques des deux triangles de la cellule), le rayon avancé par pas de
-//      Lipschitz (jamais plus loin que la surface ne peut l'atteindre), puis une
-//      bissection. Accord touché / manqué sur les 10 000 ; erreur max du point ≤ 1 mm.
-// (R2) Coût moyen ≤ 2 µs par rayon, par NkWorld::Raycast3D (le chemin que paie la
-//      roue), en Release ; en Debug le chiffre est donné, sans verdict.
-// (R3) Un pas NkPhysicsWorld::Step(1/60) avec la voiture posée sur ce champ :
-//      ≤ 1 ms en Release ; en Debug, sans verdict.
-// (V1) Pente de 10 %, frein serré : déplacement de la caisse ≤ 1 cm de t = 2 s à
-//      12 s ; tangage à ± 1° de atan(0,1) = 5,71° (elle est bien SUR la pente).
-// (V2) Bosse lisse de 3 m (gaussienne, σ = 15 m), montée puis descendue à 8 m/s :
-//      pour chaque roue au sol, |bas de la roue − sol exact| ≤ 2 cm ; aucune roue à
-//      plus de 2 cm sous le sol ; roues en l'air ≤ 1 % des images-roues ; la voiture
-//      finit au-delà de la bosse (z ≥ +60 m). La file gauche roule EXACTEMENT sur
-//      une ligne de la grille (x local = 32,0) : l'arête entre deux cellules ne doit
-//      pas la laisser passer.
-// Contre-épreuve, même binaire : avec l'ancien chemin, R1 et V2 sont ROUGES, et V1
-// perd son tangage (la caisse repose à plat sur la boîte). 🔴 Ce dernier point était
-// faux, mesuré le 25/11 : voir TestSlope (remplacé par « couchée sur le ventre »).
-// =============================================================================
+/**
+ * @file test_relief.cpp
+ * @brief la voiture sur le relief (25/11/2026, monde ouvert, étape 2).
+ * @details MONDE_OUVERT_PLAN_25-11.md. Appelé depuis le main() de test_physics.cpp, mêmes
+ *          compteurs ; seul : NKPHYSICS_TESTS=relief. Les chiffres partent dans un fichier
+ *          à soi (NK_RELIEF_RAPPORT, défaut logs/test_relief.txt) ET dans le journal commun.
+ *
+ *          LE DÉFAUT : le rayon du monde lisait un champ de hauteur comme sa boîte
+ *          englobante (NkCollisionWorld.cpp, « concave non géré -> AABB »). Le rayon exact
+ *          est NkRayHeightfield3D (NkColConcave.h) ; l'ancien chemin reste joignable par
+ *          NkUseLegacyHeightfieldRay(true), pour la contre-épreuve DANS CE BINAIRE.
+ *
+ *          LES CRITÈRES SONT ÉCRITS ICI AVANT LA PREMIÈRE MESURE (25/11, recopiés de
+ *          Tests/agents_14-10/ETAT_monde-ouvert-1.md). Un critère changé après mesure le dit
+ *          en commentaire, avec la raison.
+ *          (R1) Carte 4097² au pas de 1 m, relief en bruit de valeurs à 5 octaves (graine
+ *               fixe). 10 000 rayons d'une graine fixe : 4 000 verticaux de roue (0,2 à 1,5 m
+ *               au-dessus du sol, maxT 2 m), 4 000 obliques (1,7 à 30 m, vers le bas de 5 à
+ *               60°, maxT 1 000 m), 2 000 rasants (1,7 m, de −10° à +5°, maxT 1 000 m).
+ *               Référence INDÉPENDANTE, en double : la surface relue à sa façon (poids
+ *               barycentriques des deux triangles de la cellule), le rayon avancé par pas de
+ *               Lipschitz (jamais plus loin que la surface ne peut l'atteindre), puis une
+ *               bissection. Accord touché / manqué sur les 10 000 ; erreur max du point ≤ 1 mm.
+ *          (R2) Coût moyen ≤ 2 µs par rayon, par NkWorld::Raycast3D (le chemin que paie la
+ *               roue), en Release ; en Debug le chiffre est donné, sans verdict.
+ *          (R3) Un pas NkPhysicsWorld::Step(1/60) avec la voiture posée sur ce champ :
+ *               ≤ 1 ms en Release ; en Debug, sans verdict.
+ *          (V1) Pente de 10 %, frein serré : déplacement de la caisse ≤ 1 cm de t = 2 s à
+ *               12 s ; tangage à ± 1° de atan(0,1) = 5,71° (elle est bien SUR la pente).
+ *          (V2) Bosse lisse de 3 m (gaussienne, σ = 15 m), montée puis descendue à 8 m/s :
+ *               pour chaque roue au sol, |bas de la roue − sol exact| ≤ 2 cm ; aucune roue à
+ *               plus de 2 cm sous le sol ; roues en l'air ≤ 1 % des images-roues ; la voiture
+ *               finit au-delà de la bosse (z ≥ +60 m). La file gauche roule EXACTEMENT sur
+ *               une ligne de la grille (x local = 32,0) : l'arête entre deux cellules ne doit
+ *               pas la laisser passer.
+ *          Contre-épreuve, même binaire : avec l'ancien chemin, R1 et V2 sont ROUGES, et V1
+ *          perd son tangage (la caisse repose à plat sur la boîte). 🔴 Ce dernier point était
+ *          faux, mesuré le 25/11 : voir TestSlope (remplacé par « couchée sur le ventre »).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKPhysics/NKPhysics.h"
 #include "NKPhysics/NkVehicle.h"
 #include "NKCollision/NkCollisionWorld.h"

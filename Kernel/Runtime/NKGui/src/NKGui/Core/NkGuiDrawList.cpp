@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkGuiDrawList.cpp — primitives de dessin NKGui (Phase 2).
-// =============================================================================
+/**
+ * @file NkGuiDrawList.cpp
+ * @brief primitives de dessin NKGui (Phase 2).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKGui/Core/NkGuiDrawList.h"
 #include "NKFont/NkFont.h"
 #include "NKGui/Core/NkGuiFont.h"		 // (26/10) NkGuiFontsReportText : les ideogrammes a la demande

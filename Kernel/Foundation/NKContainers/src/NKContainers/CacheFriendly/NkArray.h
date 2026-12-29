@@ -1,21 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkArray.h
-// =============================================================================
-// Description :
-//   Le tableau de taille fixe : une enveloppe sans surcoût autour d'un tableau C.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
-// -----------------------------------------------------------------------------
-// FICHIER: NKContainers\Containers\CacheFriendly\NkArray.h
-// DESCRIPTION: Tableau de taille fixe - Wrapper zero-cost autour de tableau C
-// DATE: 2026-02-09
-// VERSION: 1.0.0
-// -----------------------------------------------------------------------------
+/**
+ * @file NkArray.h
+ * @brief Le tableau de taille fixe : une enveloppe sans surcoût autour d'un tableau C.
+ * @details Tableau de taille fixe - Wrapper zero-cost autour de tableau C
+ *          VERSION: 1.0.0
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -987,11 +977,6 @@ namespace nkentseu {
  *    - vs std::array : NkArray est équivalent mais sans dépendance STL, avec conventions NKEngine
  *    - Règle : utiliser NkArray quand la taille est connue à la compilation et fixe
  */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-//
 // Généré par Rihen le 2026-02-05 22:26:13
 // Dernière modification : 2026-04-26 (restructuration et documentation)
 // ============================================================

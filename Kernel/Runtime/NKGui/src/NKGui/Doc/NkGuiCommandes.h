@@ -1,23 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkGuiCommandes.h
+ * @brief Les commandes : le document est la source du libellé et du raccourci de chaque commande.
+ * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-catalogue-commandes.md
+ * @ingroup NKGui
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKGUI_NKGUICOMMANDES_H__
 #define __NKENTSEU_NKGUI_NKGUICOMMANDES_H__
-// -----------------------------------------------------------------------------
-// @File    NkGuiCommandes.h
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-
-/**
- * @file NkGuiCommandes.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Les commandes : le document est la source du libellé et du raccourci de chaque commande.
- * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-catalogue-commandes.md
- * @ingroup NKGui
- */
 
 #include "NKContainers/String/NkString.h"
 #include "NKGui/Doc/NkGuiCoquille.h"
@@ -236,10 +229,5 @@ namespace nkentseu {
 
 	} // namespace nkgui
 } // namespace nkentseu
-
-// =============================================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
 
 #endif // __NKENTSEU_NKGUI_NKGUICOMMANDES_H__

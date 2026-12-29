@@ -1,15 +1,15 @@
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// NkSLCodeGenHLSL_Structs.cpp  — v3.0
-//
-// CORRECTIONS BUG CRITIQUE:
-//   - sAutoIdx static → paramètre autoIndex passé par valeur (thread-safe)
-//   - sSemanticIdx static → même correction
-//   - Le compteur est maintenant local à chaque appel GenInputOutputStructs()
-//     ce qui garantit un résultat déterministe peu importe l'ordre de compilation
-// =============================================================================
+/**
+ * @file NkSLCodeGenHLSLStructs.cpp
+ * @brief NkSLCodeGenHLSL_Structs.cpp  — v3.0
+ * @details CORRECTIONS BUG CRITIQUE:
+ *          - sAutoIdx static → paramètre autoIndex passé par valeur (thread-safe)
+ *          - sSemanticIdx static → même correction
+ *          - Le compteur est maintenant local à chaque appel GenInputOutputStructs()
+ *            ce qui garantit un résultat déterministe peu importe l'ordre de compilation
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKSL/CodeGen/NkSLCodeGen.h"
 #include "NKCore/Text/NkSnprintf.h"
 #include "NKSL/Frontend/NkSLSemantic.h"

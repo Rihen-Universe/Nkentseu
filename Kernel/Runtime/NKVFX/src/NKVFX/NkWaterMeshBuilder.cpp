@@ -1,10 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKVFX/NkWaterMeshBuilder.cpp — le producteur d'eau. Voir l'en-tête pour ce
-// qu'il ne sait pas, et pourquoi c'est voulu.
-// =============================================================================
+/**
+ * @file NkWaterMeshBuilder.cpp
+ * @brief le producteur d'eau. Voir l'en-tête pour ce
+ *        qu'il ne sait pas, et pourquoi c'est voulu.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKVFX/NkWaterMeshBuilder.h"
 
 namespace nkentseu {

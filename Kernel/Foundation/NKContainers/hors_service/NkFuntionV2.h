@@ -1,32 +1,29 @@
-// -----------------------------------------------------------------------------
-// FICHIER: NKMemory\NkFunction.h
-// DESCRIPTION: Conteneur polymorphe pour objets appelables — sans dépendance STL
-// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// DATE: 2025-06-10 / Mise à jour: 2026-03-14
-// VERSION: 2.0.0
-// LICENCE: Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-//
-// RÉSUMÉ:
-//   Implémentation d'un conteneur de fonctions polymorphe similaire à std::function,
-//   mais sans dépendance à la STL. Supporte lambdas, foncteurs, pointeurs de fonction,
-//   méthodes membres (const et non-const), et binding multiple indexé.
-//
-// CARACTÉRISTIQUES:
-//   - Syntaxe identique à std::function : NkFunction<void(int, float)>
-//   - Effacement de type via interface virtuelle CallableBase
-//   - Allocation personnalisable via mem::NkAllocator
-//   - Binding multiple : plusieurs méthodes indexées sur un même objet
-//   - Gestion noexcept et constexpr là où applicable
-//   - Pas d'exceptions : retour silencieux de R{} sur appel vide
-//
-// DÉPENDANCES:
-//   - NKCore/NkTypes.h          : Types fondamentaux (usize, etc.)
-//   - NKCore/NkTraits.h         : Traits méta-programmation (NkDecay_t, NkEnableIf_t, etc.)
-//   - NKContainers/Heterogeneous/NkPair.h : Paire générique pour le binding
-//   - NKMemory/NkAllocator.h    : Système d'allocation mémoire personnalisable
-//
-// -----------------------------------------------------------------------------
+/**
+ * @file NkFuntionV2.h
+ * @brief FICHIER: NKMemory\NkFunction.h
+ *        Conteneur polymorphe pour objets appelables — sans dépendance STL
+ *        VERSION: 2.0.0
+ * @details RÉSUMÉ:
+ *            Implémentation d'un conteneur de fonctions polymorphe similaire à std::function,
+ *            mais sans dépendance à la STL. Supporte lambdas, foncteurs, pointeurs de fonction,
+ *            méthodes membres (const et non-const), et binding multiple indexé.
+ *
+ *          CARACTÉRISTIQUES:
+ *            - Syntaxe identique à std::function : NkFunction<void(int, float)>
+ *            - Effacement de type via interface virtuelle CallableBase
+ *            - Allocation personnalisable via mem::NkAllocator
+ *            - Binding multiple : plusieurs méthodes indexées sur un même objet
+ *            - Gestion noexcept et constexpr là où applicable
+ *            - Pas d'exceptions : retour silencieux de R{} sur appel vide
+ *
+ *          DÉPENDANCES:
+ *            - NKCore/NkTypes.h          : Types fondamentaux (usize, etc.)
+ *            - NKCore/NkTraits.h         : Traits méta-programmation (NkDecay_t, NkEnableIf_t, etc.)
+ *            - NKContainers/Heterogeneous/NkPair.h : Paire générique pour le binding
+ *            - NKMemory/NkAllocator.h    : Système d'allocation mémoire personnalisable
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -1648,11 +1645,6 @@ namespace nkentseu {
  *    - Pour les fuites mémoire : valider que Clear() est appelé explicitement si nécessaire avant la destruction
  *    - Utiliser des assertions en debug pour vérifier IsValid() avant les appels critiques
  */
-
-// ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
-//
 // Création : 2025-06-10 par TEUGUIA TADJUIDJE Rodolf
 // Mise à jour v2.0.0 : 2026-03-14 par Rihen
 // Dernière modification : 2026-04-26 (restructuration et documentation complète)

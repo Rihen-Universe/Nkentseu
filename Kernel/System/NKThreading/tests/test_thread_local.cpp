@@ -1,17 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// test_thread_local.cpp
-// =============================================================================
-// Description :
-//   NkThreadLocal : deux instances du même type ont des valeurs indépendantes (par instance et par fil) ;
-//   la copie reçoit sa propre identité.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
+/**
+ * @file test_thread_local.cpp
+ * @brief NkThreadLocal : deux instances du même type ont des valeurs indépendantes (par instance et par fil) ;
+ *        la copie reçoit sa propre identité.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include <Unitest/TestMacro.h>
 #include <Unitest/Unitest.h>

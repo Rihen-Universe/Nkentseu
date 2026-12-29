@@ -1,53 +1,49 @@
+/**
+ * @file NkRootMotion.h
+ * @brief Le mouvement de la racine d'un clip : l'extraire (translation et lacet autour du haut), le cumuler entre
+ *        deux temps de lecture, et jouer la pose sur place.
+ * @details LE MOUVEMENT DE LA RACINE (« root motion ») d'un clip
+ *          (14/10/2026).
+ *
+ *          D'OU VIENT CE FICHIER. Un clip de marche avance : sa racine (le bassin) part de
+ *          z = 0 et finit a z = 1,4 m. Un jeu veut l'inverse : le personnage joue sa marche
+ *          SUR PLACE et c'est son controleur qui avance, de ce que le clip a parcouru. Noge
+ *          le DECLARE (`NkAnimationClip::hasRootMotion`, `NkAnimator::applyRootMotion`,
+ *          Engine/Noge/src/Noge/ECS/Components/Animation/NkAnimation.h l. 251 et 325) et
+ *          aucun .cpp ne le lit ; NKAnima n'avait AUCUNE occurrence de « root motion »
+ *          (mesure du 14/10). NKScena (un acteur qui marche le long d'un plan), Nogee et
+ *          PV3DE (le patient qui fait trois pas) en ont besoin. C'est ici, sans graphe ni
+ *          composant : un clip et deux temps donnent un deplacement.
+ *
+ *          LE MODELE. Le mouvement de la racine a l'instant t du clip est une transformation
+ *          rigide M(t) = (lacet y(t) autour du haut, translation tau(t)) avec M(0) =
+ *          identite :
+ *            - h(t)   = l'ecart de l'origine de la racine depuis t = 0, reduit aux
+ *                       composantes choisies (le plan du sol, et la verticale si demandee) ;
+ *            - y(t)   = le lacet de la racine depuis t = 0 : la torsion autour du haut de
+ *                       q(t) q(0)^-1, CUMULEE de cle en cle (un demi-tour sur place fait
+ *                       bien 180 degres, un tour complet 360, pas 0) ;
+ *            - la rotation se fait autour de la verticale de la racine au depart (c) :
+ *                       M(t) x = R(y) (x - c) + c + h, soit tau = c + h - R(y) c.
+ *          La pose « sur place » est M(t)^-1 o racine(t) : le bassin garde sa hauteur et
+ *          son balancement, il perd son avance et son lacet (NkRootMotionStrip).
+ *          Le DEPLACEMENT entre deux instants est M(t0)^-1 o M(t1) : dans le repere du
+ *          personnage a t0 (un personnage tourne vers l'est avance vers l'est). Un clip qui
+ *          boucle compose ses cycles entiers (NkRootMotionBetween prend des temps de
+ *          LECTURE, non replies). Rien n'est suppose des reperes des os.
+ *
+ *          CE QUI N'EST PAS FAIT, et dit : le tangage et le roulis de la racine restent
+ *          dans la pose (un personnage ne s'incline pas par son controleur) ; le
+ *          mouvement de la racine d'un clip pose dans un autre (NLA) n'est pas cumule.
+ * @ingroup NKAnima
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKANIMA_NKROOTMOTION_H__
 #define __NKENTSEU_NKANIMA_NKROOTMOTION_H__
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-/**
- * @file NkRootMotion.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Le mouvement de la racine d'un clip : l'extraire (translation et lacet autour du haut), le cumuler entre
- *        deux temps de lecture, et jouer la pose sur place.
- * @ingroup NKAnima
- */
-
-// =============================================================================
-// Motion/NkRootMotion.h : LE MOUVEMENT DE LA RACINE (« root motion ») d'un clip
-// (14/10/2026).
-//
-// D'OU VIENT CE FICHIER. Un clip de marche avance : sa racine (le bassin) part de
-// z = 0 et finit a z = 1,4 m. Un jeu veut l'inverse : le personnage joue sa marche
-// SUR PLACE et c'est son controleur qui avance, de ce que le clip a parcouru. Noge
-// le DECLARE (`NkAnimationClip::hasRootMotion`, `NkAnimator::applyRootMotion`,
-// Engine/Noge/src/Noge/ECS/Components/Animation/NkAnimation.h l. 251 et 325) et
-// aucun .cpp ne le lit ; NKAnima n'avait AUCUNE occurrence de « root motion »
-// (mesure du 14/10). NKScena (un acteur qui marche le long d'un plan), Nogee et
-// PV3DE (le patient qui fait trois pas) en ont besoin. C'est ici, sans graphe ni
-// composant : un clip et deux temps donnent un deplacement.
-//
-// LE MODELE. Le mouvement de la racine a l'instant t du clip est une transformation
-// rigide M(t) = (lacet y(t) autour du haut, translation tau(t)) avec M(0) =
-// identite :
-//   - h(t)   = l'ecart de l'origine de la racine depuis t = 0, reduit aux
-//              composantes choisies (le plan du sol, et la verticale si demandee) ;
-//   - y(t)   = le lacet de la racine depuis t = 0 : la torsion autour du haut de
-//              q(t) q(0)^-1, CUMULEE de cle en cle (un demi-tour sur place fait
-//              bien 180 degres, un tour complet 360, pas 0) ;
-//   - la rotation se fait autour de la verticale de la racine au depart (c) :
-//              M(t) x = R(y) (x - c) + c + h, soit tau = c + h - R(y) c.
-// La pose « sur place » est M(t)^-1 o racine(t) : le bassin garde sa hauteur et
-// son balancement, il perd son avance et son lacet (NkRootMotionStrip).
-// Le DEPLACEMENT entre deux instants est M(t0)^-1 o M(t1) : dans le repere du
-// personnage a t0 (un personnage tourne vers l'est avance vers l'est). Un clip qui
-// boucle compose ses cycles entiers (NkRootMotionBetween prend des temps de
-// LECTURE, non replies). Rien n'est suppose des reperes des os.
-//
-// CE QUI N'EST PAS FAIT, et dit : le tangage et le roulis de la racine restent
-// dans la pose (un personnage ne s'incline pas par son controleur) ; le
-// mouvement de la racine d'un clip pose dans un autre (NLA) n'est pas cumule.
-// =============================================================================
 
 #include "NKAnima/Clip/NkAnimation.h"
 

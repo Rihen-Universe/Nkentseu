@@ -1,22 +1,22 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKAnima/tests/test_hinge_ik.cpp — LE BANC DE L'IK A DEUX OS A CHARNIERE
-// (Realtime/NkRtHingeIK.h, 13/10/2026).
-//
-// D'ou il vient : le corps du patient virtuel de PV3DE passe sur NKAnima. Son IK des
-// bras gardait le coude en charniere ; celle de NKAnima (NkRtSolveTwoBone, ecrite
-// pour les jambes) tourne l'os du bas par le plus court chemin. La regle de PV3DE
-// vient ici, eprouvee ici.
-//
-// Chaque critere est MESURE (la valeur est imprimee) ; la mutation, posee dans le
-// MEME binaire par NK_RT_MUTATION :
-//
-//   l'os du haut roule, le milieu ne fait que plier      twobone_no_roll   (HK1)
-//
-//   NK_RT_MUTATION=twobone_no_roll ./Build/Tests/Debug-Windows/NKAnima_Tests.exe
-// =============================================================================
+/**
+ * @file test_hinge_ik.cpp
+ * @brief LE BANC DE L'IK A DEUX OS A CHARNIERE
+ *        (Realtime/NkRtHingeIK.h, 13/10/2026).
+ * @details D'ou il vient : le corps du patient virtuel de PV3DE passe sur NKAnima. Son IK des
+ *          bras gardait le coude en charniere ; celle de NKAnima (NkRtSolveTwoBone, ecrite
+ *          pour les jambes) tourne l'os du bas par le plus court chemin. La regle de PV3DE
+ *          vient ici, eprouvee ici.
+ *
+ *          Chaque critere est MESURE (la valeur est imprimee) ; la mutation, posee dans le
+ *          MEME binaire par NK_RT_MUTATION :
+ *
+ *            l'os du haut roule, le milieu ne fait que plier      twobone_no_roll   (HK1)
+ *
+ *            NK_RT_MUTATION=twobone_no_roll ./Build/Tests/Debug-Windows/NKAnima_Tests.exe
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>
 

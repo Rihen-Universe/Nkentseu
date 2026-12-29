@@ -1,47 +1,43 @@
+/**
+ * @file NkShapeCombos.h
+ * @brief Les formes de combinaison et les intermédiaires : les poids des formes clés tirés des curseurs (correctives
+ *        pilotées par d'autres formes, formes à stations).
+ * @details LES FORMES DE COMBINAISON ET LES INTERMEDIAIRES
+ *          (14/10/2026).
+ *
+ *          D'OU VIENT CE FICHIER. Le document produit de NkAnimaEditor (design/07, § 4.3,
+ *          manque n° 4) : « un pilote ne lit que la rotation d'UN os, en ligne droite. Il
+ *          faut : la forme de COMBINAISON, les INTERMEDIAIRES (une forme propre au milieu de
+ *          la course), un pilote par une autre forme, et une courbe a la place de la
+ *          rampe ». Le visage du patient de PV3DE en a besoin aussi (un sourire bouche
+ *          ouverte n'est pas la somme du sourire et de la bouche ouverte) : il l'ecrivait
+ *          chez lui. C'est ici, en donnees, sans graphe : des CURSEURS donnent des POIDS.
+ *
+ *          LES DEUX REGLES.
+ *            - INTERMEDIAIRES (« in-between » de Maya) : une forme pleine P, atteinte au
+ *              curseur 1, et des formes I_1..I_n atteintes EXACTEMENT aux curseurs a_1 < ...
+ *              < a_n (entre 0 et 1). Entre deux stations voisines (la base a 0, les I, P a
+ *              1), on passe en ligne droite de l'une a l'autre : au curseur a_i, le maillage
+ *              EST I_i (la machoire suit son arc, pas sa corde).
+ *            - COMBINAISON (forme corrective) : le poids d'une forme C est le PRODUIT (ou le
+ *              MINIMUM) des curseurs de ses formes pilotes, chacun passe par une RAMPE
+ *              (entree -> 0..1, droite ou douce). Une seule pilote : c'est « une forme
+ *              pilotee par une autre », avec sa courbe.
+ *          Les curseurs sont l'intention de l'animateur ; les combinaisons lisent les
+ *          CURSEURS (pas les poids : une forme pleine dont la course est prise par ses
+ *          intermediaires a un poids nul au milieu, son curseur non).
+ *
+ *          Resolve ecrit les poids qu'on donne a NkShapeKeySet::Evaluate. Une forme qui
+ *          n'est ni pleine, ni intermediaire, ni corrective garde son curseur.
+ * @ingroup NKAnima
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKANIMA_NKSHAPECOMBOS_H__
 #define __NKENTSEU_NKANIMA_NKSHAPECOMBOS_H__
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// Morph/NkShapeCombos.h : LES FORMES DE COMBINAISON ET LES INTERMEDIAIRES
-// (14/10/2026).
-//
-// D'OU VIENT CE FICHIER. Le document produit de NkAnimaEditor (design/07, § 4.3,
-// manque n° 4) : « un pilote ne lit que la rotation d'UN os, en ligne droite. Il
-// faut : la forme de COMBINAISON, les INTERMEDIAIRES (une forme propre au milieu de
-// la course), un pilote par une autre forme, et une courbe a la place de la
-// rampe ». Le visage du patient de PV3DE en a besoin aussi (un sourire bouche
-// ouverte n'est pas la somme du sourire et de la bouche ouverte) : il l'ecrivait
-// chez lui. C'est ici, en donnees, sans graphe : des CURSEURS donnent des POIDS.
-//
-// LES DEUX REGLES.
-//   - INTERMEDIAIRES (« in-between » de Maya) : une forme pleine P, atteinte au
-//     curseur 1, et des formes I_1..I_n atteintes EXACTEMENT aux curseurs a_1 < ...
-//     < a_n (entre 0 et 1). Entre deux stations voisines (la base a 0, les I, P a
-//     1), on passe en ligne droite de l'une a l'autre : au curseur a_i, le maillage
-//     EST I_i (la machoire suit son arc, pas sa corde).
-//   - COMBINAISON (forme corrective) : le poids d'une forme C est le PRODUIT (ou le
-//     MINIMUM) des curseurs de ses formes pilotes, chacun passe par une RAMPE
-//     (entree -> 0..1, droite ou douce). Une seule pilote : c'est « une forme
-//     pilotee par une autre », avec sa courbe.
-// Les curseurs sont l'intention de l'animateur ; les combinaisons lisent les
-// CURSEURS (pas les poids : une forme pleine dont la course est prise par ses
-// intermediaires a un poids nul au milieu, son curseur non).
-//
-// Resolve ecrit les poids qu'on donne a NkShapeKeySet::Evaluate. Une forme qui
-// n'est ni pleine, ni intermediaire, ni corrective garde son curseur.
-// =============================================================================
-
-/**
- * @file NkShapeCombos.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Les formes de combinaison et les intermédiaires : les poids des formes clés tirés des curseurs (correctives
- *        pilotées par d'autres formes, formes à stations).
- * @ingroup NKAnima
- */
 
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKCore/NkTypes.h"

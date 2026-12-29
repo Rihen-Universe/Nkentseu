@@ -1,14 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// @File    Kernel/Runtime/NKGeometry/src/NKGeometry/NkGeoTexte.h
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// Description :
-// (25/11/2026) Le decoupage des fichiers texte de NKGeometry (.nkparams, .nkchar) : des lignes, des jetons separes
-// par des blancs, `#` commente. Interne a NKGeometry (les deux lecteurs le partagent : un seul site pour ce calcul).
-// Sans la bibliotheque standard.
-// -----------------------------------------------------------------------------
+/**
+ * @file NkGeoTexte.h
+ * @brief (25/11/2026) Le decoupage des fichiers texte de NKGeometry (.nkparams, .nkchar) : des lignes, des jetons separes
+ *        par des blancs, `#` commente. Interne a NKGeometry (les deux lecteurs le partagent : un seul site pour ce calcul).
+ *        Sans la bibliotheque standard.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #include "NKContainers/String/NkStringAlgorithms.h"

@@ -1,49 +1,50 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// test_water.cpp — les TÉMOINS de l'eau au-delà du fluide (2026-09-06).
-// ROADMAP_PRODUITS.md §6.6 : palier 1 (les éclaboussures) et paliers 2-3 (le
-// mouillage). Écrits AVANT de lancer quoi que ce soit, scènes fixées une fois.
-// Appelé depuis le main() de test_physics.cpp, mêmes compteurs.
-//
-// ⚠️ POURQUOI ICI, dans NKPhysics_Tests, alors que NkContactEvent / NkSplashLaw /
-// NkWetnessMap vivent dans NKMath : parce que NKPhysics_Tests lie déjà NKMath ET
-// NKPhysics, qu'il est DÉJÀ dans la liste `allow` de dutc/dute (Nkentseu.jenga),
-// et que le témoin (e) a besoin de NkCloth. Un seul exécutable, aucune cible
-// nouvelle à ouvrir. Le témoin qui manque ici est celui du PRODUCTEUR (le
-// solveur SPH publie-t-il ?) : il vit dans NKRenderer, et il est dans
-// Kernel/Runtime/NKRenderer/tests/test_water_sph.cpp.
-//
-// Les chiffres partent sur stderr, comme test_cloth.cpp et pour la même raison
-// mesurée : le puits console de NKLogger ne traverse pas un tuyau dans cet arbre.
-//
-// LES TÉMOINS, et ce que chacun prouve :
-//   (a) LA FILE  — bornée, et elle DIT ce qu'elle perd.
-//   (b) LA LOI   — seuil, LES DEUX LOIS, direction, déterminisme, plafond.
-//                  ⚠️ CHANGÉ le 06/09 (nuit) après l'arbitrage de Rodolf : les
-//                  deux lois sont LIVRÉES et sélectionnables (`NkSplashLawKind`),
-//                  donc le témoin ne porte plus sur une loi avec l'autre en
-//                  contrôle positif — il porte sur les DEUX, chacune avec son
-//                  attendu analytique 2^q écrit AVANT la mesure : 2,000 pour la
-//                  linéaire, 4,000 pour l'énergie, 8,000 pour Puissance(3).
-//                  (b5c) mesure que le DÉFAUT livré est bien la linéaire, et
-//                  (b11) mesure qu'`freeExponent` est ignoré sous Lineaire ET
-//                  lu sous Puissance — un paramètre non honoré qu'on mesure au
-//                  lieu de le subir. (b12) refait la mesure par l'ÉMETTEUR, la
-//                  porte que le système d'effets appelle réellement.
-//   (c) LA CARTE — dépôt local, séchage exponentiel, MUTATION (séchage coupé),
-//                  et deux matières dans le bon ORDRE (pas à la bonne valeur).
-//   (d) LA LUMIÈRE — identité à sec (contrôle positif), les constantes de
-//                  Lagarde au chiffre près, monotonie, et le RETOUR à la couleur.
-//   (e) LE TISSU — masse, absence de dérive, et « pend plus bas », en mm.
-//
-// ⚠️ CE QUE (d) MESURE EXACTEMENT — la population, dite avant le chiffre : ce
-// sont les sorties de `NkApplyWetness`, c'est-à-dire l'albédo et la rugosité que
-// le nuanceur RECEVRAIT. Ce n'est PAS une lecture de framebuffer. Le brief
-// demande « mesuré en pixels » ; ce banc mesure la valeur qui produit le pixel.
-// La lecture de pixels demande un rendu et elle est nommée comme non faite.
-// =============================================================================
+/**
+ * @file test_water.cpp
+ * @brief les TÉMOINS de l'eau au-delà du fluide (2026-09-06).
+ * @details ROADMAP_PRODUITS.md §6.6 : palier 1 (les éclaboussures) et paliers 2-3 (le
+ *          mouillage). Écrits AVANT de lancer quoi que ce soit, scènes fixées une fois.
+ *          Appelé depuis le main() de test_physics.cpp, mêmes compteurs.
+ *
+ *          ⚠️ POURQUOI ICI, dans NKPhysics_Tests, alors que NkContactEvent / NkSplashLaw /
+ *          NkWetnessMap vivent dans NKMath : parce que NKPhysics_Tests lie déjà NKMath ET
+ *          NKPhysics, qu'il est DÉJÀ dans la liste `allow` de dutc/dute (Nkentseu.jenga),
+ *          et que le témoin (e) a besoin de NkCloth. Un seul exécutable, aucune cible
+ *          nouvelle à ouvrir. Le témoin qui manque ici est celui du PRODUCTEUR (le
+ *          solveur SPH publie-t-il ?) : il vit dans NKRenderer, et il est dans
+ *          Kernel/Runtime/NKRenderer/tests/test_water_sph.cpp.
+ *
+ *          Les chiffres partent sur stderr, comme test_cloth.cpp et pour la même raison
+ *          mesurée : le puits console de NKLogger ne traverse pas un tuyau dans cet arbre.
+ *
+ *          LES TÉMOINS, et ce que chacun prouve :
+ *            (a) LA FILE  — bornée, et elle DIT ce qu'elle perd.
+ *            (b) LA LOI   — seuil, LES DEUX LOIS, direction, déterminisme, plafond.
+ *                           ⚠️ CHANGÉ le 06/09 (nuit) après l'arbitrage de Rodolf : les
+ *                           deux lois sont LIVRÉES et sélectionnables (`NkSplashLawKind`),
+ *                           donc le témoin ne porte plus sur une loi avec l'autre en
+ *                           contrôle positif — il porte sur les DEUX, chacune avec son
+ *                           attendu analytique 2^q écrit AVANT la mesure : 2,000 pour la
+ *                           linéaire, 4,000 pour l'énergie, 8,000 pour Puissance(3).
+ *                           (b5c) mesure que le DÉFAUT livré est bien la linéaire, et
+ *                           (b11) mesure qu'`freeExponent` est ignoré sous Lineaire ET
+ *                           lu sous Puissance — un paramètre non honoré qu'on mesure au
+ *                           lieu de le subir. (b12) refait la mesure par l'ÉMETTEUR, la
+ *                           porte que le système d'effets appelle réellement.
+ *            (c) LA CARTE — dépôt local, séchage exponentiel, MUTATION (séchage coupé),
+ *                           et deux matières dans le bon ORDRE (pas à la bonne valeur).
+ *            (d) LA LUMIÈRE — identité à sec (contrôle positif), les constantes de
+ *                           Lagarde au chiffre près, monotonie, et le RETOUR à la couleur.
+ *            (e) LE TISSU — masse, absence de dérive, et « pend plus bas », en mm.
+ *
+ *          ⚠️ CE QUE (d) MESURE EXACTEMENT — la population, dite avant le chiffre : ce
+ *          sont les sorties de `NkApplyWetness`, c'est-à-dire l'albédo et la rugosité que
+ *          le nuanceur RECEVRAIT. Ce n'est PAS une lecture de framebuffer. Le brief
+ *          demande « mesuré en pixels » ; ce banc mesure la valeur qui produit le pixel.
+ *          La lecture de pixels demande un rendu et elle est nommée comme non faite.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKPhysics/NkCloth.h"
 #include "NKMath/NkContactEvent.h"
 #include "NKMath/NkSplashLaw.h"

@@ -1,10 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkGLSLCompiler.cpp
-// Compilation GLSL → SPIR-V via libglslang (Vulkan SDK).
-// =============================================================================
+/**
+ * @file NkGLSLCompiler.cpp
+ * @brief Compilation GLSL → SPIR-V via libglslang (Vulkan SDK).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKSL/Compiler/NkGLSLCompiler.h"
 
 // Gate UNIQUEMENT sur la disponibilité de glslang (NKGLSlang in-tree).

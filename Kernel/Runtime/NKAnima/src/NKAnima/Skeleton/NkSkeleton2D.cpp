@@ -1,9 +1,9 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// FICHIER: NKAnima/Skeleton/NkSkeleton2D.cpp — le squelette 2D (voir l'en-tete).
-// -----------------------------------------------------------------------------
+/**
+ * @file NkSkeleton2D.cpp
+ * @brief le squelette 2D (voir l'en-tete).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKAnima/Skeleton/NkSkeleton2D.h"
 

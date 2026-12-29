@@ -1,30 +1,17 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkOptional.h
-// =============================================================================
-// Description :
-//   L'accès à NkOptional depuis l'espace de noms des conteneurs.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
-// =============================================================================
-// NKContainers/Utilities/NkOptional.h
-// Forwarding header vers l'implémentation canonique NKCore::NkOptional
-//
-// Design :
-//  - Forwarding unique vers NKCore (ZÉRO duplication de code)
-//  - Alias de namespace pour intégration nkentseu::containers
-//  - Documentation Doxygen pour visibilité dans l'API publique
-//  - Compatibilité avec les modes de build indépendants
-//  - Réutilisation des macros NKPlatform via NKCore
-//
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
-// =============================================================================
+/**
+ * @file NkOptional.h
+ * @brief L'accès à NkOptional depuis l'espace de noms des conteneurs.
+ * @details Forwarding header vers l'implémentation canonique NKCore::NkOptional
+ *
+ *          Design :
+ *           - Forwarding unique vers NKCore (ZÉRO duplication de code)
+ *           - Alias de namespace pour intégration nkentseu::containers
+ *           - Documentation Doxygen pour visibilité dans l'API publique
+ *           - Compatibilité avec les modes de build indépendants
+ *           - Réutilisation des macros NKPlatform via NKCore
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -213,8 +200,3 @@ namespace nkentseu {} // namespace nkentseu
 		}
 	}
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

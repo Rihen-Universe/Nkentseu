@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkGuiFont.cpp — chargement police + atlas (Phase 3).
-// =============================================================================
+/**
+ * @file NkGuiFont.cpp
+ * @brief chargement police + atlas (Phase 3).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKGui/Core/NkGuiFont.h"
 #include "NKPlatform/NkEnv.h"	  // (21/10) env::GetEnvVar : la contre-epreuve des cadres
 #include "NKCore/Text/NkOutput.h" // (26/10) NkPrintfOutput, pas printf (garde std)

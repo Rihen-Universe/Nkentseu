@@ -1,11 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// @File    Kernel/Runtime/NKAnima/src/NKAnima/Face/NkFaceRig.cpp
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-//  Le rig facial (voir NkFaceRig.h). Sans bibliotheque standard.
-// -----------------------------------------------------------------------------
+/**
+ * @file NkFaceRig.cpp
+ * @brief Le rig facial (voir NkFaceRig.h). Sans bibliotheque standard.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKAnima/Face/NkFaceRig.h"
 #include "NKAnima/Face/NkFaceHandles.h"
 #include "NKAnima/Rig/NkRigDocument.h"

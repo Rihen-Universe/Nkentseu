@@ -1,21 +1,9 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkHashMap.h
-// =============================================================================
-// Description :
-//   Table de hachage : conteneur associatif non ordonné.
-//
-// Date : 2026-02-09
-// Version : 1.0.0
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
 /**
  * @file NkHashMap.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Table de hachage : conteneur associatif non ordonné (NkHashMap), avec son hacheur et son égalité par défaut.
+ * @details Version : 1.0.0
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -1821,11 +1809,6 @@ namespace nkentseu {
  *    - Merge(other, mergeFunc) : fusion avec résolution de conflits personnalisable
  *    - Parallel rehash : réhash multi-threadé pour très grandes tables
  */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-//
 // Généré par Rihen le 2026-02-05 22:26:13
 // Dernière modification : 2026-04-26 (restructuration et documentation)
 // ============================================================

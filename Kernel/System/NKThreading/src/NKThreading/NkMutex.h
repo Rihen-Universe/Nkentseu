@@ -1,42 +1,32 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkMutex.h
-// =============================================================================
-// Description :
-//   Définition des primitives de synchronisation multiplateforme pour la
-//   gestion des sections critiques entre threads. Inclut NkMutex (non-réentrant),
-//   NkRecursiveMutex (réentrant) et NkScopedLock (RAII guard pattern).
-//
-// Caractéristiques :
-//   - Abstraction des primitives natives : SRWLock (Windows), pthread_mutex (POSIX)
-//   - Garantie noexcept sur toutes les opérations de verrouillage
-//   - Support timeout pour TryLockFor() avec boucle active optimisée
-//   - Pattern RAII via NkScopedLock pour prévention des deadlocks
-//   - Zéro allocation dynamique après construction
-//
-// Algorithmes implémentés :
-//   - TryLockFor : boucle active avec YieldThread() + timestamp monotone
-//   - RecursiveMutex : attributs pthread PTHREAD_MUTEX_RECURSIVE ou CRITICAL_SECTION
-//   - ScopedLock : sémantique de déplacement pour transfert de propriété de lock
-//
-// Types disponibles :
-//   NkMutex          : mutex standard non-réentrant (performance optimale)
-//   NkRecursiveMutex : mutex réentrant (cas d'usage spécifiques uniquement)
-//   NkScopedLock     : guard RAII move-only pour gestion automatique des locks
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkMutex.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le mutex multiplateforme (SRWLOCK sous Windows, pthread_mutex_t ailleurs).
+ * @details Définition des primitives de synchronisation multiplateforme pour la
+ *            gestion des sections critiques entre threads. Inclut NkMutex (non-réentrant),
+ *            NkRecursiveMutex (réentrant) et NkScopedLock (RAII guard pattern).
+ *
+ *          Caractéristiques :
+ *            - Abstraction des primitives natives : SRWLock (Windows), pthread_mutex (POSIX)
+ *            - Garantie noexcept sur toutes les opérations de verrouillage
+ *            - Support timeout pour TryLockFor() avec boucle active optimisée
+ *            - Pattern RAII via NkScopedLock pour prévention des deadlocks
+ *            - Zéro allocation dynamique après construction
+ *
+ *          Algorithmes implémentés :
+ *            - TryLockFor : boucle active avec YieldThread() + timestamp monotone
+ *            - RecursiveMutex : attributs pthread PTHREAD_MUTEX_RECURSIVE ou CRITICAL_SECTION
+ *            - ScopedLock : sémantique de déplacement pour transfert de propriété de lock
+ *
+ *          Types disponibles :
+ *            NkMutex          : mutex standard non-réentrant (performance optimale)
+ *            NkRecursiveMutex : mutex réentrant (cas d'usage spécifiques uniquement)
+ *            NkScopedLock     : guard RAII move-only pour gestion automatique des locks
  * @ingroup ThreadingPrimitives
  * @note Exemple compilé : Docs/exemples/System/NKThreading/verrous.cpp
  * @note Exemple compilé : Docs/exemples/System/NKThreading/mutex.cpp (les fragments de a_compiler/NkMutex.md)
  * @note Exemples non compilés : Docs/exemples/System/NKThreading/a_compiler/NkMutex.md (trace des fragments)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -534,8 +524,3 @@ namespace nkentseu {
 
 	} // namespace threading
 } // namespace nkentseu
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

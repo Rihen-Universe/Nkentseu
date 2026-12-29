@@ -1,30 +1,22 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// banc_recursive_mutex.cpp
-// =============================================================================
-// Description :
-//   NkRecursiveMutex est-il VRAIMENT récursif hors de Windows ? (09/12/2026)
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
-//
-// Le défaut : NkMutex.cpp choisissait le type par `#if defined(PTHREAD_MUTEX_RECURSIVE)`. glibc (et bionic) déclarent
-// PTHREAD_MUTEX_RECURSIVE dans un enum, pas en macro : le test était faux et le mutex « récursif » retombait sur
-// PTHREAD_MUTEX_NORMAL. Le 09/12, NKFont prend son verrou (NkFontLock) dans NkFontAtlas::Build PUIS dans le
-// rastériseur, sur le même fil : NKCode 1.7.3 se figeait sous Linux à « Fenêtre et rendu… » (le fil principal attendait
-// un verrou qu'il tenait lui-même ; __owner = lui, __kind = NORMAL, lus dans la mémoire du processus figé).
-//
-// Critères (un fil = un pthread nu : le banc ne dépend que de NkMutex.cpp) :
-//   (m1) un fil reprend le verrou qu'il tient (Lock puis Lock) sans se figer (délai : 2 s) ;
-//   (m2) le même fil réussit TryLock sur le verrou qu'il tient ;
-//   (m3) l'exclusion tient : tant que le premier fil le tient (deux fois), un AUTRE fil échoue à TryLock ;
-//   (m4) après autant d'Unlock que de prises, l'autre fil le prend.
-// Codes : 0 vert, 1 rouge. Lancé par banc_recursive_mutex.sh (compilation g++ du vrai NkMutex.cpp).
-// =============================================================================
+/**
+ * @file banc_recursive_mutex.cpp
+ * @brief NkRecursiveMutex est-il VRAIMENT récursif hors de Windows ? (09/12/2026)
+ * @details Le défaut : NkMutex.cpp choisissait le type par `#if defined(PTHREAD_MUTEX_RECURSIVE)`. glibc (et bionic) déclarent
+ *          PTHREAD_MUTEX_RECURSIVE dans un enum, pas en macro : le test était faux et le mutex « récursif » retombait sur
+ *          PTHREAD_MUTEX_NORMAL. Le 09/12, NKFont prend son verrou (NkFontLock) dans NkFontAtlas::Build PUIS dans le
+ *          rastériseur, sur le même fil : NKCode 1.7.3 se figeait sous Linux à « Fenêtre et rendu… » (le fil principal attendait
+ *          un verrou qu'il tenait lui-même ; __owner = lui, __kind = NORMAL, lus dans la mémoire du processus figé).
+ *
+ *          Critères (un fil = un pthread nu : le banc ne dépend que de NkMutex.cpp) :
+ *            (m1) un fil reprend le verrou qu'il tient (Lock puis Lock) sans se figer (délai : 2 s) ;
+ *            (m2) le même fil réussit TryLock sur le verrou qu'il tient ;
+ *            (m3) l'exclusion tient : tant que le premier fil le tient (deux fois), un AUTRE fil échoue à TryLock ;
+ *            (m4) après autant d'Unlock que de prises, l'autre fil le prend.
+ *          Codes : 0 vert, 1 rouge. Lancé par banc_recursive_mutex.sh (compilation g++ du vrai NkMutex.cpp).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKThreading/NkMutex.h"
 
 #include <pthread.h>

@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKAnimPhysics/NkPoseBalancer.cpp  —  M3.4 : optimiseur de pose.
-// =============================================================================
+/**
+ * @file NkPoseBalancer.cpp
+ * @brief M3.4 : optimiseur de pose.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKAnima/Physics/NkPoseBalancer.h"
 #include "NKAnima/Physics/NkBalance.h"
 

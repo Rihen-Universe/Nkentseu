@@ -1,19 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkPhysicsTypes.h
+ * @brief Types de base de la dynamique : vecteurs, identifiant et nature d'un corps, drapeaux, réglages du monde.
+ * @ingroup PhysicsModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKPHYSICS_NKPHYSICSTYPES_H__
 #define __NKENTSEU_NKPHYSICS_NKPHYSICSTYPES_H__
-// =============================================================================
-// NkPhysicsTypes.h — Types de base de la dynamique (ZÉRO STL). [SCAFFOLD]
-// =============================================================================
-/**
- * @file NkPhysicsTypes.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Types de base de la dynamique : vecteurs, identifiant et nature d'un corps, drapeaux, réglages du monde.
- * @ingroup PhysicsModule
- */
 #include "NKMath/NkVec.h"
 
 namespace nkentseu {

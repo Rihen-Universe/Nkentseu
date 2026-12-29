@@ -1,33 +1,32 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkSLByteCode.h
+ * @brief Jeu d'instructions du bytecode NkSL (cible NK_SLTarget_Bytecode).
+ * @ingroup NKSL
+ *
+ *          Représentation intermédiaire COMPACTE à registres, émise depuis l'arbre syntaxique par NkSLCodeGenBytecode et
+ *          exécutée par NkSLVM (rendu logiciel). Remplacera les lambdas C++ écrites à la main dans NkSWShaderBridge.
+ *
+ *          Modèle de valeur : tout est un vecteur de floats (jusqu'à 16 = mat4) :
+ *            - scalaire (float, bool, int) : count = 1, v[0] ;
+ *            - vecN : count = N, v[0..N-1] ;
+ *            - mat3 : count = 9, par colonnes (colonne 0 = v[0..2]...) ;
+ *            - mat4 : count = 16, par colonnes ;
+ *            bool et int sont rangés en float (0.0 ou 1.0 ; conversions explicites par NK_SLOp_Op_Floor...).
+ *
+ *          Modèle d'exécution : machine à registres (pas de pile d'opérandes). Chaque instruction lit et écrit des
+ *          registres ; le flot de contrôle saute vers des indices d'instruction résolus à la génération.
+ *
+ *          Entrées et sorties (contrat avec l'hôte, NkSLVMEnv) : inputs et outputs sont des tableaux PLATS de floats,
+ *          indexés par décalage de composante (donné par le générateur, dans l'ordre des locations). Les uniformes sont
+ *          un bloc d'octets lu par décalage en octets.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKSL_NKSLBYTECODE_H__
 #define __NKENTSEU_NKSL_NKSLBYTECODE_H__
-/**
- * @file NkSLByteCode.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Jeu d'instructions du bytecode NkSL (cible NK_SLTarget_Bytecode).
- * @ingroup NKSL
- *
- * Représentation intermédiaire COMPACTE à registres, émise depuis l'arbre syntaxique par NkSLCodeGenBytecode et
- * exécutée par NkSLVM (rendu logiciel). Remplacera les lambdas C++ écrites à la main dans NkSWShaderBridge.
- *
- * Modèle de valeur : tout est un vecteur de floats (jusqu'à 16 = mat4) :
- *   - scalaire (float, bool, int) : count = 1, v[0] ;
- *   - vecN : count = N, v[0..N-1] ;
- *   - mat3 : count = 9, par colonnes (colonne 0 = v[0..2]...) ;
- *   - mat4 : count = 16, par colonnes ;
- *   bool et int sont rangés en float (0.0 ou 1.0 ; conversions explicites par NK_SLOp_Op_Floor...).
- *
- * Modèle d'exécution : machine à registres (pas de pile d'opérandes). Chaque instruction lit et écrit des
- * registres ; le flot de contrôle saute vers des indices d'instruction résolus à la génération.
- *
- * Entrées et sorties (contrat avec l'hôte, NkSLVMEnv) : inputs et outputs sont des tableaux PLATS de floats,
- * indexés par décalage de composante (donné par le générateur, dans l'ordre des locations). Les uniformes sont
- * un bloc d'octets lu par décalage en octets.
- */
 #include "NKSL/Core/NkSLTypes.h"
 
 namespace nkentseu {

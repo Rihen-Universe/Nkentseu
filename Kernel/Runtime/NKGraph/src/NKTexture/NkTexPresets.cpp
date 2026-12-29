@@ -1,14 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexPresets.cpp
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-// LA BIBLIOTHEQUE DE DEPART des textures nodales : des documents, dans la langue des
-// commandes (NkTexDocument.h). Une matiere ajoutee ici est aussitot proposee par
-// « modeles », a l'interface comme a une IA ; le banc verifie que chacune se lit, se
-// calcule et se raccorde.
+/**
+ * @file NkTexPresets.cpp
+ * @brief LA BIBLIOTHEQUE DE DEPART des textures nodales : des documents, dans la langue des
+ *        commandes (NkTexDocument.h). Une matiere ajoutee ici est aussitot proposee par
+ *        « modeles », a l'interface comme a une IA ; le banc verifie que chacune se lit, se
+ *        calcule et se raccorde.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKTexture/NkTexDocument.h"
 

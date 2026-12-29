@@ -1,41 +1,37 @@
+/**
+ * @file NkPoseLayers.h
+ * @brief La pile de couches de pose : des couches de remplacement ou additives, pondérées par couche et par os,
+ *        posées sur une pose de base.
+ * @details LA PILE DE COUCHES DE POSES FABRIQUEES (13/10/2026).
+ *
+ *          D'OU VIENT CE FICHIER. Les couches de NkAnimController (NkAnimMix.h) melangent des
+ *          CLIPS, pilotes par des machines a etats. Le patient virtuel de PV3DE, lui, fabrique
+ *          ses gestes : une image d'un mouvement de l'artiste qu'il echantillonne lui-meme,
+ *          un poing, une tete tournee. Ce sont des POSES, pas des clips, et le controleur ne
+ *          les prend pas. Cette pile les prend.
+ *
+ *          LA REGLE. Une BASE, puis des couches, dans l'ordre :
+ *            - REMPLACEMENT : la pose en cours va vers celle de la couche, a son poids, os par
+ *              os (NkBlendPose). Une couche posee APRES l'emporte sur les precedentes : l'ordre
+ *              EST la priorite ;
+ *            - ADDITIF : l'ecart de la couche s'ajoute a la pose en cours, a son poids
+ *              (NkApplyAdditive ; l'ecart se fabrique par NkMakeAdditive).
+ *          Chaque couche a un poids par os facultatif (un masque : « le bras droit seul »).
+ *          A poids 0 une couche ne touche a rien, au bit pres.
+ *
+ *          CE QUE LA PILE NE FAIT PAS : elle ne resout rien (ni IK, ni equilibre). Un geste
+ *          dont le poids deplace une CIBLE (une main qui va vers une zone) n'est pas un
+ *          melange de poses : le melanger ici ferait aller la main en arc dans l'espace des
+ *          articulations au lieu d'aller droit. L'hote garde ces gestes-la.
+ * @ingroup NKAnima
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKANIMA_NKPOSELAYERS_H__
 #define __NKENTSEU_NKANIMA_NKPOSELAYERS_H__
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// Blend/NkPoseLayers.h — LA PILE DE COUCHES DE POSES FABRIQUEES (13/10/2026).
-//
-// D'OU VIENT CE FICHIER. Les couches de NkAnimController (NkAnimMix.h) melangent des
-// CLIPS, pilotes par des machines a etats. Le patient virtuel de PV3DE, lui, fabrique
-// ses gestes : une image d'un mouvement de l'artiste qu'il echantillonne lui-meme,
-// un poing, une tete tournee. Ce sont des POSES, pas des clips, et le controleur ne
-// les prend pas. Cette pile les prend.
-//
-// LA REGLE. Une BASE, puis des couches, dans l'ordre :
-//   - REMPLACEMENT : la pose en cours va vers celle de la couche, a son poids, os par
-//     os (NkBlendPose). Une couche posee APRES l'emporte sur les precedentes : l'ordre
-//     EST la priorite ;
-//   - ADDITIF : l'ecart de la couche s'ajoute a la pose en cours, a son poids
-//     (NkApplyAdditive ; l'ecart se fabrique par NkMakeAdditive).
-// Chaque couche a un poids par os facultatif (un masque : « le bras droit seul »).
-// A poids 0 une couche ne touche a rien, au bit pres.
-//
-// CE QUE LA PILE NE FAIT PAS : elle ne resout rien (ni IK, ni equilibre). Un geste
-// dont le poids deplace une CIBLE (une main qui va vers une zone) n'est pas un
-// melange de poses : le melanger ici ferait aller la main en arc dans l'espace des
-// articulations au lieu d'aller droit. L'hote garde ces gestes-la.
-// =============================================================================
-
-/**
- * @file NkPoseLayers.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief La pile de couches de pose : des couches de remplacement ou additives, pondérées par couche et par os,
- *        posées sur une pose de base.
- * @ingroup NKAnima
- */
 
 #include "NKAnima/Blend/NkAnimMix.h"
 

@@ -1,25 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkLinuxCameraBackend.h
-// =============================================================================
-// Description :
-//   Le dorsal Linux de la capture caméra (V4L2).
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkLinuxCameraBackend.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief NkLinuxCameraBackend : Video4Linux2 pour l'énumération et le flux, l'accéléromètre du noyau pour
  *        l'orientation, ffmpeg pour la vidéo.
+ * @details Le dorsal Linux de la capture caméra (V4L2).
  * @ingroup CameraBackends
  *
- * GetOrientation : par /sys/bus/iio/devices/iio:device* (accéléromètre intégré).
- * Vidéo : par un tube vers ffmpeg (MP4/H.264), ou écriture brute si ffmpeg est absent.
+ *          GetOrientation : par /sys/bus/iio/devices/iio:device* (accéléromètre intégré).
+ *          Vidéo : par un tube vers ffmpeg (MP4/H.264), ou écriture brute si ffmpeg est absent.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKCAMERA_NKLINUXCAMERABACKEND_H__

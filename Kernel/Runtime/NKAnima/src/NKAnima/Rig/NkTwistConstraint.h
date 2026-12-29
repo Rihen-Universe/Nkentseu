@@ -1,33 +1,28 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkTwistConstraint.h
+ * @brief La contrainte des os de torsion (avant-bras, bras, cou) : chacun recopie une fraction de la torsion de sa
+ *        source, en espace monde, après la résolution.
+ * @details La contrainte des OS DE TORSION (avant-bras, bras, cou...) posee par NkAutoRig :
+ *          un os T dont `twistSource` nomme un os S recopie la torsion de S, multipliee par
+ *          `twistFraction` (NkArmature.h). Appliquee en espace MONDE, APRES la resolution
+ *          (FK, IK ou leur melange) : elle ne depend que de la pose finale, donc la bascule
+ *          IK/FK ne peut pas la faire sauter.
+ *
+ *          Pour T, P son parent, S la source, Ps le parent de S, u l'axe de P au repos (monde),
+ *          D_X = Rpose_X . Rrepos_X^T, L = D_Ps^T . D_S :
+ *            theta = 2 . atan2(q(L).xyz . u, q(L).w)        (q(L).w >= 0)
+ *            Rpose_T = D_P . Rot(u, f . theta) . Rrepos_T   ; origine de T transportee par P.
+ *          Un os de torsion n'a pas d'enfant (NkAutoRig) : Apply ne rafraichit aucun sous-arbre.
+ * @ingroup NKAnima
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKANIMA_NKTWISTCONSTRAINT_H__
 #define __NKENTSEU_NKANIMA_NKTWISTCONSTRAINT_H__
-// =============================================================================
-// NkTwistConstraint.h (08/12/2026)
-//
-// La contrainte des OS DE TORSION (avant-bras, bras, cou...) posee par NkAutoRig :
-// un os T dont `twistSource` nomme un os S recopie la torsion de S, multipliee par
-// `twistFraction` (NkArmature.h). Appliquee en espace MONDE, APRES la resolution
-// (FK, IK ou leur melange) : elle ne depend que de la pose finale, donc la bascule
-// IK/FK ne peut pas la faire sauter.
-//
-// Pour T, P son parent, S la source, Ps le parent de S, u l'axe de P au repos (monde),
-// D_X = Rpose_X . Rrepos_X^T, L = D_Ps^T . D_S :
-//   theta = 2 . atan2(q(L).xyz . u, q(L).w)        (q(L).w >= 0)
-//   Rpose_T = D_P . Rot(u, f . theta) . Rrepos_T   ; origine de T transportee par P.
-// Un os de torsion n'a pas d'enfant (NkAutoRig) : Apply ne rafraichit aucun sous-arbre.
-// =============================================================================
 
-/**
- * @file NkTwistConstraint.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief La contrainte des os de torsion (avant-bras, bras, cou) : chacun recopie une fraction de la torsion de sa
- *        source, en espace monde, après la résolution.
- * @ingroup NKAnima
- */
 #include "NKCore/NkTypes.h"
 #include "NKMath/NKMath.h"
 #include "NKAnima/Rig/NkArmature.h"

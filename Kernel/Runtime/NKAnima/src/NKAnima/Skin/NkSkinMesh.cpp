@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkSkinMesh.cpp — le maillage de la peau (voir NkSkinMesh.h).
-// =============================================================================
+/**
+ * @file NkSkinMesh.cpp
+ * @brief le maillage de la peau (voir NkSkinMesh.h).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKAnima/Skin/NkSkinMesh.h"
 #include "NKAnima/Rig/NkRigMath.h"
 #include "NKContainers/Utilities/NkSort.h"

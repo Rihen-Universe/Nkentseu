@@ -1,39 +1,33 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKEvent/NkApplicationEvent.h
-// Hiérarchie des événements liés au cycle de vie de l'application.
-//
-// Catégorie : NK_EventCategory_Application
-//
-// Architecture :
-//   - NkAppEvent           : classe de base abstraite pour tous les événements application
-//   - NkAppLaunchEvent     : émis au démarrage, transporte les arguments CLI
-//   - NkAppTickEvent       : tick logique pour la boucle principale (deltaTime)
-//   - NkAppUpdateEvent     : mise à jour de la logique métier (pas fixe ou variable)
-//   - NkAppRenderEvent     : demande de rendu graphique avec interpolation
-//   - NkAppCloseEvent      : demande de fermeture (annulable sauf si forced)
-//
-// Design :
-//   - Héritage polymorphe depuis NkEvent pour intégration au dispatcher central
-//   - Macros NK_EVENT_* pour éviter la duplication de code boilerplate
-//   - Méthodes Clone() pour copie profonde (replay, tests, sérialisation)
-//   - ToString() surchargé pour débogage et logging significatif
-//   - Accesseurs inline noexcept pour performance critique (lecture fréquente)
-//
-// Usage typique :
-//   if (auto* closeEvt = event.As<NkAppCloseEvent>()) {
-//       if (!closeEvt->IsForced() && HasUnsavedChanges()) {
-//           closeEvt->Cancel();
-//           ShowSaveDialog();
-//       }
-//   }
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
-// =============================================================================
+/**
+ * @file NkApplicationEvent.h
+ * @brief Hiérarchie des événements liés au cycle de vie de l'application.
+ * @details Catégorie : NK_EventCategory_Application
+ *
+ *          Architecture :
+ *            - NkAppEvent           : classe de base abstraite pour tous les événements application
+ *            - NkAppLaunchEvent     : émis au démarrage, transporte les arguments CLI
+ *            - NkAppTickEvent       : tick logique pour la boucle principale (deltaTime)
+ *            - NkAppUpdateEvent     : mise à jour de la logique métier (pas fixe ou variable)
+ *            - NkAppRenderEvent     : demande de rendu graphique avec interpolation
+ *            - NkAppCloseEvent      : demande de fermeture (annulable sauf si forced)
+ *
+ *          Design :
+ *            - Héritage polymorphe depuis NkEvent pour intégration au dispatcher central
+ *            - Macros NK_EVENT_* pour éviter la duplication de code boilerplate
+ *            - Méthodes Clone() pour copie profonde (replay, tests, sérialisation)
+ *            - ToString() surchargé pour débogage et logging significatif
+ *            - Accesseurs inline noexcept pour performance critique (lecture fréquente)
+ *
+ *          Usage typique :
+ *            if (auto* closeEvt = event.As<NkAppCloseEvent>()) {
+ *                if (!closeEvt->IsForced() && HasUnsavedChanges()) {
+ *                    closeEvt->Cancel();
+ *                    ShowSaveDialog();
+ *                }
+ *            }
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -715,8 +709,3 @@ namespace nkentseu {
 		 b) Utiliser NK_EVENT_TYPE_FLAGS avec un nouveau type dans NkEventType
 		 c) Implémenter Clone() et ToString() pour cohérence avec l'infrastructure
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

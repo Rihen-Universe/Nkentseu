@@ -1,18 +1,16 @@
+/**
+ * @file NkVfxLiveness.h
+ * @brief Le contrôle de vie : un système s'exécute-t-il vraiment, ou ne fait-il que s'enregistrer ?
+ * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkvfx-controle-de-vie.md
+ * @ingroup NKVFX
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKVFX_NKVFXLIVENESS_H__
 #define __NKENTSEU_NKVFX_NKVFXLIVENESS_H__
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-
-/**
- * @file NkVfxLiveness.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Le contrôle de vie : un système s'exécute-t-il vraiment, ou ne fait-il que s'enregistrer ?
- * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkvfx-controle-de-vie.md
- * @ingroup NKVFX
- */
 
 #include "NKTime/NkChrono.h"
 // NK_FORCE_INLINE vient de NkFunctions.h : sans lui, un programme qui n'inclut que cet en-tête ne compile pas

@@ -1,27 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkUTF32.h
-// =============================================================================
-// Description :
-//   Les déclarations de l'encodage UTF-32.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
-// -----------------------------------------------------------------------------
-// FICHIER: Core\NKCore\src\NKCore\String\Encoding\NkUTF32.h
-// DESCRIPTION: Déclarations pour l'encodage/décodage UTF-32 (format à largeur fixe)
-// DATE: 2026-02-07
-// VERSION: 1.0.0
-// -----------------------------------------------------------------------------
-
 /**
  * @file NkUTF32.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Encodage et décodage UTF-32 (une unité de 32 bits par point de code).
+ * @details Les déclarations de l'encodage UTF-32.
+ *
+ *          Déclarations pour l'encodage/décodage UTF-32 (format à largeur fixe)
+ *          VERSION: 1.0.0
  * @note Le bandeau porte encore l'ancien chemin Core\NKCore\… : le fichier vit dans NKContainers.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

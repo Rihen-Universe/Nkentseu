@@ -1,49 +1,45 @@
+/**
+ * @file NkRtChainTurn.h
+ * @brief Une rotation répartie sur une chaîne d'os (le regard : le haut du tronc, le cou, la tête), en fonctions
+ *        pures.
+ * @details UNE ROTATION REPARTIE SUR UNE CHAINE D'OS (le regard :
+ *          le haut du tronc, le cou, la tete) (13/10/2026).
+ *
+ *          D'OU VIENT CE FICHIER. Le patient virtuel de PV3DE tourne la tete : pas la tete
+ *          seule (un cou qui reste droit sous une tete qui pivote se voit tout de suite),
+ *          mais un peu le haut du thorax, davantage le cou, le reste la tete. La regle etait
+ *          ecrite a la main dans PV3DE (PvPoserHaut) ; NKAnima n'avait rien d'equivalent en
+ *          temps reel. Elle est ici.
+ *
+ *          LA REGLE. La rotation voulue est dite en TROIS ANGLES autour de trois axes du
+ *          MONDE (le lacet autour de la verticale, le tangage autour de l'axe lateral, le
+ *          roulis autour de l'avant), composes dans cet ordre : R = R0 * R1 * R2. L'os `k`
+ *          de la chaine en prend la part `shares[k]` : la rotation faite des trois angles
+ *          MULTIPLIES par sa part -- pas une fraction de la rotation entiere (un quart de
+ *          lacet et un quart de tangage, c'est ce qu'un cou fait). Cette rotation du monde
+ *          est donnee a l'os comme si son parent etait encore dans sa pose de reference :
+ *
+ *                 local = parent^-1 * rotation * parent * reference
+ *
+ *          Autour d'UN seul axe les parts s'ajoutent exactement le long de la chaine (le
+ *          dernier os a tourne de la somme des parts). Avec plusieurs angles, des fractions
+ *          d'angles ne se composent pas exactement : le dernier os arrive a quelques degres
+ *          de la rotation entiere (mesure dans le banc, TC2) -- c'est voulu, la tete ne vise
+ *          rien, elle se tourne.
+ *
+ *          CE QUE CE FICHIER OFFRE, en fonctions pures, sans rien supposer des reperes :
+ *            - NkRtTurnRotation    : la rotation du monde d'une part ;
+ *            - NkRtTurnBoneInWorld : la rotation locale d'un os qui prend une rotation du monde ;
+ *            - NkRtDistributeTurn  : la chaine entiere.
+ * @ingroup NKAnima
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKANIMA_NKRTCHAINTURN_H__
 #define __NKENTSEU_NKANIMA_NKRTCHAINTURN_H__
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// Realtime/NkRtChainTurn.h — UNE ROTATION REPARTIE SUR UNE CHAINE D'OS (le regard :
-// le haut du tronc, le cou, la tete) (13/10/2026).
-//
-// D'OU VIENT CE FICHIER. Le patient virtuel de PV3DE tourne la tete : pas la tete
-// seule (un cou qui reste droit sous une tete qui pivote se voit tout de suite),
-// mais un peu le haut du thorax, davantage le cou, le reste la tete. La regle etait
-// ecrite a la main dans PV3DE (PvPoserHaut) ; NKAnima n'avait rien d'equivalent en
-// temps reel. Elle est ici.
-//
-// LA REGLE. La rotation voulue est dite en TROIS ANGLES autour de trois axes du
-// MONDE (le lacet autour de la verticale, le tangage autour de l'axe lateral, le
-// roulis autour de l'avant), composes dans cet ordre : R = R0 * R1 * R2. L'os `k`
-// de la chaine en prend la part `shares[k]` : la rotation faite des trois angles
-// MULTIPLIES par sa part -- pas une fraction de la rotation entiere (un quart de
-// lacet et un quart de tangage, c'est ce qu'un cou fait). Cette rotation du monde
-// est donnee a l'os comme si son parent etait encore dans sa pose de reference :
-//
-//        local = parent^-1 * rotation * parent * reference
-//
-// Autour d'UN seul axe les parts s'ajoutent exactement le long de la chaine (le
-// dernier os a tourne de la somme des parts). Avec plusieurs angles, des fractions
-// d'angles ne se composent pas exactement : le dernier os arrive a quelques degres
-// de la rotation entiere (mesure dans le banc, TC2) -- c'est voulu, la tete ne vise
-// rien, elle se tourne.
-//
-// CE QUE CE FICHIER OFFRE, en fonctions pures, sans rien supposer des reperes :
-//   - NkRtTurnRotation    : la rotation du monde d'une part ;
-//   - NkRtTurnBoneInWorld : la rotation locale d'un os qui prend une rotation du monde ;
-//   - NkRtDistributeTurn  : la chaine entiere.
-// =============================================================================
-
-/**
- * @file NkRtChainTurn.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Une rotation répartie sur une chaîne d'os (le regard : le haut du tronc, le cou, la tête), en fonctions
- *        pures.
- * @ingroup NKAnima
- */
 
 #include "NKAnima/Realtime/NkRtMath.h"
 

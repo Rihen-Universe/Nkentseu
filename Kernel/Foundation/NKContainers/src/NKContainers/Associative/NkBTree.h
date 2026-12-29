@@ -1,21 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkBTree.h
-// =============================================================================
-// Description :
-//   L'arbre B équilibré, pensé pour le stockage.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
-// -----------------------------------------------------------------------------
-// FICHIER: NKContainers\Containers\Associative\NkBTree.h
-// DESCRIPTION: Arbre B auto-équilibré optimisé pour systèmes de stockage
-// DATE: 2026-02-09
-// VERSION: 1.0.0
-// -----------------------------------------------------------------------------
+/**
+ * @file NkBTree.h
+ * @brief L'arbre B équilibré, pensé pour le stockage.
+ * @details Arbre B auto-équilibré optimisé pour systèmes de stockage
+ *          VERSION: 1.0.0
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -543,11 +533,6 @@ namespace nkentseu {
  *    - Ajouter méthode RangeQuery(low, high) pour recherches par intervalle
  *    - Supporter les comparateurs personnalisés via template parameter
  */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-//
 // Généré par Rihen le 2026-02-05 22:26:13
 // Dernière modification : 2026-04-26 (restructuration et documentation)
 // ============================================================

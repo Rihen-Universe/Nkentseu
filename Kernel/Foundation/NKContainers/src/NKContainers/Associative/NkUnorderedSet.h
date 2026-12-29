@@ -1,21 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkUnorderedSet.h
-// =============================================================================
-// Description :
-//   L'ensemble non ordonné, sur table de hachage.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
-// -----------------------------------------------------------------------------
-// FICHIER: NKContainers\Containers\Associative\NkUnorderedSet.h
-// DESCRIPTION: Ensemble non-ordonné - Implémentation par table de hachage
-// DATE: 2026-02-09
-// VERSION: 1.0.0
-// -----------------------------------------------------------------------------
+/**
+ * @file NkUnorderedSet.h
+ * @brief L'ensemble non ordonné, sur table de hachage.
+ * @details Ensemble non-ordonné - Implémentation par table de hachage
+ *          VERSION: 1.0.0
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -1057,11 +1047,6 @@ namespace nkentseu {
  *    - vs NkHashMap<T, void> : sémantique plus claire pour un ensemble pur
  *    - Règle : utiliser NkUnorderedSet si unicité + performance moyenne + pas d'ordre requis
  */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-//
 // Généré par Rihen le 2026-02-05 22:26:13
 // Dernière modification : 2026-04-26 (restructuration et documentation)
 // ============================================================

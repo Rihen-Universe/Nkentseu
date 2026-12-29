@@ -1,22 +1,17 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkGuiWidgets.h
+ * @brief Les widgets immédiats : boutons, cases, champs, curseurs, conteneurs, fenêtres, docks, tables, menus,
+ *        popups.
+ * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui.md
+ * @ingroup NKGui
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKGUI_NKGUIWIDGETS_H__
 #define __NKENTSEU_NKGUI_NKGUIWIDGETS_H__
-// -----------------------------------------------------------------------------
-// @File    NkGuiWidgets.h
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-
-/**
- * @file NkGuiWidgets.h
- * @brief Les widgets immédiats : boutons, cases, champs, curseurs, conteneurs, fenêtres, docks, tables, menus,
- * popups.
- * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui.md
- * @ingroup NKGui
- */
 
 #include "NKGui/NkGuiExport.h"
 #include "NKGui/Core/NkGuiContext.h"

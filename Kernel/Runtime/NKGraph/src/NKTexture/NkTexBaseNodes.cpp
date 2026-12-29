@@ -1,16 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexBaseNodes.cpp
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-// LES ELEMENTS DE BASE (16/12/2026, Rodolf : « des element de tel sorte que en modifant les paramettre on aboutis a ca
-// ») : peu de noeuds, tres reglables, qui menent a presque tous les motifs. Les motifs prets restent a cote. Un SEMEUR
-// pose des elements ; pour chacun il tire une place, une taille, un angle, et il lit les images branchees sur ses
-// reglages au CENTRE de l'element (View::At). Ses sorties : le masque, la hauteur, un gris par element, et la position
-// DANS l'element (en largeur, en hauteur), avec quoi un autre noeud peut dessiner a l'interieur.
-// Regles du fichier : voir NkTexInternal.h.
+/**
+ * @file NkTexBaseNodes.cpp
+ * @brief LES ELEMENTS DE BASE (16/12/2026, Rodolf : « des element de tel sorte que en modifant les paramettre on aboutis a ca
+ *        ») : peu de noeuds, tres reglables, qui menent a presque tous les motifs. Les motifs prets restent a cote. Un SEMEUR
+ *        pose des elements ; pour chacun il tire une place, une taille, un angle, et il lit les images branchees sur ses
+ *        reglages au CENTRE de l'element (View::At). Ses sorties : le masque, la hauteur, un gris par element, et la position
+ *        DANS l'element (en largeur, en hauteur), avec quoi un autre noeud peut dessiner a l'interieur.
+ * @details Regles du fichier : voir NkTexInternal.h.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKTexture/NkTexInternal.h"
 

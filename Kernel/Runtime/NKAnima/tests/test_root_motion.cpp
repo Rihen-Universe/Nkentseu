@@ -1,27 +1,27 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKAnima/tests/test_root_motion.cpp : LE BANC DU MOUVEMENT DE LA RACINE
-// (Motion/NkRootMotion.h, 14/10/2026).
-//
-// D'ou il vient : Noge declare `hasRootMotion` / `applyRootMotion` et rien ne les
-// lit ; NKAnima n'avait aucune occurrence de « root motion ». Un jeu (Nogee), une
-// sequence (NKScena), le patient qui marche (PV3DE) jouent la marche SUR PLACE et
-// avancent le personnage de ce que le clip a parcouru.
-//
-// Les clips sont fabriques par le calcul (30 cles par seconde, une racine aux
-// reperes QUELCONQUES qui se balance et tangue, un os enfant). Chaque critere est
-// MESURE (la valeur est imprimee) ; sa mutation, dans le MEME binaire par
-// NK_RT_MUTATION, doit le faire rougir :
-//
-//   un clip qui boucle compose ses cycles              rootmotion_no_wrap      (RM1)
-//   le deplacement est dans le repere du personnage    rootmotion_world_frame  (RM2)
-//   le lacet se cumule (un trois-quarts de tour)       rootmotion_yaw_wrapped  (RM3)
-//   la pose sur place perd l'avance et le lacet        rootmotion_strip_off    (RM4)
-//
-//   NK_RT_MUTATION=rootmotion_no_wrap ./Build/Tests/Debug-Windows/NKAnima_Tests.exe
-// =============================================================================
+/**
+ * @file test_root_motion.cpp
+ * @brief LE BANC DU MOUVEMENT DE LA RACINE
+ *        (Motion/NkRootMotion.h, 14/10/2026).
+ * @details D'ou il vient : Noge declare `hasRootMotion` / `applyRootMotion` et rien ne les
+ *          lit ; NKAnima n'avait aucune occurrence de « root motion ». Un jeu (Nogee), une
+ *          sequence (NKScena), le patient qui marche (PV3DE) jouent la marche SUR PLACE et
+ *          avancent le personnage de ce que le clip a parcouru.
+ *
+ *          Les clips sont fabriques par le calcul (30 cles par seconde, une racine aux
+ *          reperes QUELCONQUES qui se balance et tangue, un os enfant). Chaque critere est
+ *          MESURE (la valeur est imprimee) ; sa mutation, dans le MEME binaire par
+ *          NK_RT_MUTATION, doit le faire rougir :
+ *
+ *            un clip qui boucle compose ses cycles              rootmotion_no_wrap      (RM1)
+ *            le deplacement est dans le repere du personnage    rootmotion_world_frame  (RM2)
+ *            le lacet se cumule (un trois-quarts de tour)       rootmotion_yaw_wrapped  (RM3)
+ *            la pose sur place perd l'avance et le lacet        rootmotion_strip_off    (RM4)
+ *
+ *            NK_RT_MUTATION=rootmotion_no_wrap ./Build/Tests/Debug-Windows/NKAnima_Tests.exe
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>
 

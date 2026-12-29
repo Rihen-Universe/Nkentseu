@@ -1,33 +1,23 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// test_unordered_hasher.cpp
-// =============================================================================
-// Description :
-//   Les essais du hacheur par défaut de NkUnorderedMap et NkUnorderedSet.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
-// =============================================================================
-// test_unordered_hasher.cpp
-//
-// Le hacheur par defaut de NkUnorderedMap et NkUnorderedSet hachait les OCTETS
-// DE L'OBJET cle. Pour NkString, ces octets contiennent un NkIAllocator*, une
-// union char* / char[], une taille et une capacite : deux chaines de meme texte
-// n'ont donc pas les memes octets, tombent dans deux seaux differents, et
-// Contains repond faux juste apres une ecriture.
-//
-// Constate le 2026-09-05 : NkActionManager et NkAxisManager (NKEvent), tous
-// deux indexes par NkString, n'enregistraient jamais rien. CreateAction ecrit
-// dans mActions, AddCommand teste Contains, trouve faux, et sort. Aucune action
-// ne partait, sans un seul message. Vingt autres emplois de
-// NkUnorderedMap<NkString, ...> etaient dans le meme cas.
-//
-// Ces tests fixent le contrat : deux cles EGALES doivent se retrouver, quels
-// que soient leurs octets.
-// =============================================================================
+/**
+ * @file test_unordered_hasher.cpp
+ * @brief Les essais du hacheur par défaut de NkUnorderedMap et NkUnorderedSet.
+ * @details Le hacheur par defaut de NkUnorderedMap et NkUnorderedSet hachait les OCTETS
+ *          DE L'OBJET cle. Pour NkString, ces octets contiennent un NkIAllocator*, une
+ *          union char* / char[], une taille et une capacite : deux chaines de meme texte
+ *          n'ont donc pas les memes octets, tombent dans deux seaux differents, et
+ *          Contains repond faux juste apres une ecriture.
+ *
+ *          Constate le 2026-09-05 : NkActionManager et NkAxisManager (NKEvent), tous
+ *          deux indexes par NkString, n'enregistraient jamais rien. CreateAction ecrit
+ *          dans mActions, AddCommand teste Contains, trouve faux, et sort. Aucune action
+ *          ne partait, sans un seul message. Vingt autres emplois de
+ *          NkUnorderedMap<NkString, ...> etaient dans le meme cas.
+ *
+ *          Ces tests fixent le contrat : deux cles EGALES doivent se retrouver, quels
+ *          que soient leurs octets.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>

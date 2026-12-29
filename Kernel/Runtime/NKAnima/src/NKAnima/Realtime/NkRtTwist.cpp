@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// Realtime/NkRtTwist.cpp — la torsion des os (voir NkRtTwist.h).
-// =============================================================================
+/**
+ * @file NkRtTwist.cpp
+ * @brief la torsion des os (voir NkRtTwist.h).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKAnima/Realtime/NkRtTwist.h"
 #include "NKAnima/Realtime/NkRtRig.h" // les mutations des bancs
 

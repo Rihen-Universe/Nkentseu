@@ -1,21 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkTrie.h
-// =============================================================================
-// Description :
-//   L'arbre de préfixes, pour les opérations sur les chaînes.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
-// -----------------------------------------------------------------------------
-// FICHIER: NKContainers\Containers\Associative\NkTrie.h
-// DESCRIPTION: Arbre de préfixes - Structure optimisée pour les opérations sur chaînes
-// DATE: 2026-02-09
-// VERSION: 1.0.0
-// -----------------------------------------------------------------------------
+/**
+ * @file NkTrie.h
+ * @brief L'arbre de préfixes, pour les opérations sur les chaînes.
+ * @details Arbre de préfixes - Structure optimisée pour les opérations sur chaînes
+ *          VERSION: 1.0.0
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -746,11 +736,6 @@ namespace nkentseu {
  *    - vs tableau trié + binary search : Trie meilleur pour préfixes, tableau meilleur pour mémoire
  *    - Règle : utiliser Trie si >50% des requêtes sont des StartsWith() ou autocomplétion
  */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-//
 // Généré par Rihen le 2026-02-05 22:26:13
 // Dernière modification : 2026-04-26 (restructuration et documentation)
 // ============================================================

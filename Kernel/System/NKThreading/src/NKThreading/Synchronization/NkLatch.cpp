@@ -1,27 +1,19 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkLatch.cpp
-// =============================================================================
-// Description :
-//   Latch — compte à rebours à usage unique.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
-//
-// Écrit le 2026-09-04 : la classe était déclarée et exportée depuis des
-// mois, ce fichier disait « implementation is header-only » et ne
-// définissait RIEN (0 symbole dans NKThreading.lib, mesuré par la suite
-// de tests, qui ne se liait pas). Déclarer n'est pas livrer.
-//
-// Sémantique : CountDown() décrémente, jamais en dessous de zéro et ne
-// remonte jamais ; Wait() bloque jusqu'à zéro (ou l'échéance) ; une fois à
-// zéro, tous les Wait() présents et futurs reviennent immédiatement.
-// Bâti sur NkMutex + NkConditionVariable, sans STL.
-// ============================================================
+/**
+ * @file NkLatch.cpp
+ * @brief Latch — compte à rebours à usage unique.
+ * @details Écrit le 2026-09-04 : la classe était déclarée et exportée depuis des
+ *          mois, ce fichier disait « implementation is header-only » et ne
+ *          définissait RIEN (0 symbole dans NKThreading.lib, mesuré par la suite
+ *          de tests, qui ne se liait pas). Déclarer n'est pas livrer.
+ *
+ *          Sémantique : CountDown() décrémente, jamais en dessous de zéro et ne
+ *          remonte jamais ; Wait() bloque jusqu'à zéro (ou l'échéance) ; une fois à
+ *          zéro, tous les Wait() présents et futurs reviennent immédiatement.
+ *          Bâti sur NkMutex + NkConditionVariable, sans STL.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKThreading/Synchronization/NkLatch.h"
 
 namespace nkentseu {

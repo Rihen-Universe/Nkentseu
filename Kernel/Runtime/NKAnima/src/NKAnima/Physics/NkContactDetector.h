@@ -1,34 +1,26 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKAnimPhysics/NkContactDetector.h
-// -----------------------------------------------------------------------------
-// M3.3 (NkAnima — physique d'animation façon Cascadeur) : SOLVEUR DE CONTACTS.
-// Brique 3/6 de M3. Détecte quelles EXTRÉMITÉS (pieds, mains) touchent le sol,
-// produit les POINTS DE SUPPORT (extrémités en contact, projetées au sol) qui
-// alimentent le polygone de support de NkBalance (M3.2). Ferme la boucle :
-//     pose → COM (M3.1)  +  contacts au sol (M3.3)  →  équilibre (M3.2).
-//
-// V1 = sol PLAN (point + normale). Le raycast dans une heightfield/collision
-// (pentes, escaliers) et le foot-locking temporel (anti-glissement, stateful)
-// sont des raffinements ultérieurs. Pure Foundation (NKMath + NKContainers) :
-// AUCUN GPU, testable headless.
-//
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
+/**
+ * @file NkContactDetector.h
+ * @brief Le solveur de contacts : quelles extrémités (pieds, mains) touchent le sol, et les points de support
+ *        qu'elles donnent à NkBalance.
+ * @details M3.3 (NkAnima — physique d'animation façon Cascadeur) : SOLVEUR DE CONTACTS.
+ *          Brique 3/6 de M3. Détecte quelles EXTRÉMITÉS (pieds, mains) touchent le sol,
+ *          produit les POINTS DE SUPPORT (extrémités en contact, projetées au sol) qui
+ *          alimentent le polygone de support de NkBalance (M3.2). Ferme la boucle :
+ *              pose → COM (M3.1)  +  contacts au sol (M3.3)  →  équilibre (M3.2).
+ *
+ *          V1 = sol PLAN (point + normale). Le raycast dans une heightfield/collision
+ *          (pentes, escaliers) et le foot-locking temporel (anti-glissement, stateful)
+ *          sont des raffinements ultérieurs. Pure Foundation (NKMath + NKContainers) :
+ *          AUCUN GPU, testable headless.
+ * @ingroup NKAnima
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKANIMA_NKCONTACTDETECTOR_H__
 #define __NKENTSEU_NKANIMA_NKCONTACTDETECTOR_H__
-
-/**
- * @file NkContactDetector.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Le solveur de contacts : quelles extrémités (pieds, mains) touchent le sol, et les points de support
- *        qu'elles donnent à NkBalance.
- * @ingroup NKAnima
- */
 
 #include "NKCore/NkTypes.h"
 #include "NKContainers/Sequential/NkVector.h"

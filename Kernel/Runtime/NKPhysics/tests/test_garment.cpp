@@ -1,39 +1,40 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// test_garment.cpp — les TÉMOINS des VÊTEMENTS SUR MANNEQUIN (lot du 2026-09-05),
-// écrits AVANT l'image, appelés depuis le main() de test_physics.cpp.
-// Rodolf : « simuler des vêtements sur des mannequins en mouvement sans que le
-// tissu n'entre dans les mesh du mannequin ». Ici le mannequin est SYNTHÉTIQUE
-// (un squelette de 21 joints en T-pose, 1,70 m, une peau d'échantillons posés
-// sur des capsules de rayons CONNUS) : c'est ce qui permet de rougir sur un
-// rayon faux. Le vrai modèle skinné (CesiumMan, XBot) est mesuré par la sonde
-// NK_MANNEQUIN_PROBE de renderdemo, qui imprime les mêmes chiffres.
-//
-// Scènes :
-//   (h1) rôles : le squelette se résout par sa STRUCTURE, avec puis SANS noms
-//        (gauche = +x sans nom) ; un rig à noms Mixamo et un rig muet donnent
-//        la même carte ;
-//   (h2) capsules : la peau posée à un rayon connu (95 % à r, 5 % à 1,3 r)
-//        -> rayon ajusté = r à 5 % près sur cuisse, bras, poitrine ; 20 capsules ;
-//   (h3) point-dans-maillage : boîte fermée et sphère fermée -> dedans / dehors ;
-//   (h4) chaque vêtement AU REPOS sur le mannequin immobile, 3 s : pénétration
-//        des centres dans les capsules 0,000 mm (< 0,1 mm), étirement < 1 %,
-//        épingles sur leur cible (< 0,1 mm), le vêtement tient (centre déplacé
-//        de moins de 10 cm, au repos vmax < 0,05 m/s) ;
-//   (h5) le collider EN MOUVEMENT emporte le tissu : une nappe posée sur une
-//        capsule qui avance à 0,5 m/s la suit (frottement lu avec la vitesse du
-//        collider) ; contre-épreuve colliderMotion = false -> elle reste derrière ;
-//   (h6) anti-tunnel : une capsule fine (R 3 cm) traverse à 3 m/s une nappe
-//        épinglée -> avec l'interpolation par sous-pas, aucune particule ne
-//        passe sous l'axe ; contre-épreuve : sans, des particules passent ;
-//   (h7) en MARCHE (3 s à 1 m/s, jambes et bras balancés de +/- 25 deg) : pour
-//        cape, jupe, foulard, t-shirt, pantalon : pénétration max sur toutes les
-//        images < 0,1 mm, épingles < 1 mm, étirement < 2 %, le vêtement suit le
-//        corps (centre avancé de 3 m +/- 0,3).
-// Les chiffres vont sur stderr (le puits console de NKLogger est muet dans un tuyau).
-// =============================================================================
+/**
+ * @file test_garment.cpp
+ * @brief les TÉMOINS des VÊTEMENTS SUR MANNEQUIN (lot du 2026-09-05),
+ *        écrits AVANT l'image, appelés depuis le main() de test_physics.cpp.
+ * @details Rodolf : « simuler des vêtements sur des mannequins en mouvement sans que le
+ *          tissu n'entre dans les mesh du mannequin ». Ici le mannequin est SYNTHÉTIQUE
+ *          (un squelette de 21 joints en T-pose, 1,70 m, une peau d'échantillons posés
+ *          sur des capsules de rayons CONNUS) : c'est ce qui permet de rougir sur un
+ *          rayon faux. Le vrai modèle skinné (CesiumMan, XBot) est mesuré par la sonde
+ *          NK_MANNEQUIN_PROBE de renderdemo, qui imprime les mêmes chiffres.
+ *
+ *          Scènes :
+ *            (h1) rôles : le squelette se résout par sa STRUCTURE, avec puis SANS noms
+ *                 (gauche = +x sans nom) ; un rig à noms Mixamo et un rig muet donnent
+ *                 la même carte ;
+ *            (h2) capsules : la peau posée à un rayon connu (95 % à r, 5 % à 1,3 r)
+ *                 -> rayon ajusté = r à 5 % près sur cuisse, bras, poitrine ; 20 capsules ;
+ *            (h3) point-dans-maillage : boîte fermée et sphère fermée -> dedans / dehors ;
+ *            (h4) chaque vêtement AU REPOS sur le mannequin immobile, 3 s : pénétration
+ *                 des centres dans les capsules 0,000 mm (< 0,1 mm), étirement < 1 %,
+ *                 épingles sur leur cible (< 0,1 mm), le vêtement tient (centre déplacé
+ *                 de moins de 10 cm, au repos vmax < 0,05 m/s) ;
+ *            (h5) le collider EN MOUVEMENT emporte le tissu : une nappe posée sur une
+ *                 capsule qui avance à 0,5 m/s la suit (frottement lu avec la vitesse du
+ *                 collider) ; contre-épreuve colliderMotion = false -> elle reste derrière ;
+ *            (h6) anti-tunnel : une capsule fine (R 3 cm) traverse à 3 m/s une nappe
+ *                 épinglée -> avec l'interpolation par sous-pas, aucune particule ne
+ *                 passe sous l'axe ; contre-épreuve : sans, des particules passent ;
+ *            (h7) en MARCHE (3 s à 1 m/s, jambes et bras balancés de +/- 25 deg) : pour
+ *                 cape, jupe, foulard, t-shirt, pantalon : pénétration max sur toutes les
+ *                 images < 0,1 mm, épingles < 1 mm, étirement < 2 %, le vêtement suit le
+ *                 corps (centre avancé de 3 m +/- 0,3).
+ *          Les chiffres vont sur stderr (le puits console de NKLogger est muet dans un tuyau).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKPhysics/NKPhysics.h"
 #include "NKMath/NkFunctions.h"
 #include "NKPlatform/NkEnv.h"						// env::GetEnvVar (25/12/2026)

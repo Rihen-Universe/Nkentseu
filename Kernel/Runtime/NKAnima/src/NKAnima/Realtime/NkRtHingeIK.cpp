@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// Realtime/NkRtHingeIK.cpp — l'IK a deux os a charniere (voir NkRtHingeIK.h).
-// =============================================================================
+/**
+ * @file NkRtHingeIK.cpp
+ * @brief l'IK a deux os a charniere (voir NkRtHingeIK.h).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKAnima/Realtime/NkRtHingeIK.h"
 
 namespace nkentseu {

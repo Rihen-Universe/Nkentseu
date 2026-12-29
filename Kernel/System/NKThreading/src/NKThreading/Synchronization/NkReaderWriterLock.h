@@ -1,44 +1,34 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkReaderWriterLock.h
-// =============================================================================
-// Description :
-//   Verrou lecteur-rédacteur optimisé pour les scénarios avec forte proportion
-//   de lectures. Permet à plusieurs lecteurs d'accéder simultanément aux
-//   données, tandis que les écritures obtiennent un accès exclusif.
-//
-// Caractéristiques :
-//   - Lectures concurrentes : multiples NkReadLock peuvent être détenus simultanément
-//   - Écritures exclusives : un seul NkWriteLock à la fois, exclut tous les lecteurs
-//   - Prévention de starvation : les writers en attente bloquent les nouveaux readers
-//   - Guards RAII : NkReadLock et NkWriteLock pour gestion automatique des verrous
-//   - Garantie noexcept sur toutes les opérations publiques
-//
-// Algorithmes implémentés :
-//   - LockRead : acquisition partagée si aucun writer actif ou en attente
-//   - LockWrite : acquisition exclusive après attente que tous les readers terminent
-//   - TryLock* : tentatives non-bloquantes pour fallback rapide
-//   - Notification : réveil sélectif des waiters selon le type de verrou libéré
-//
-// Types disponibles :
-//   NkReaderWriterLock : verrou lecteur-rédacteur principal
-//   NkReadLock         : guard RAII pour verrouillage en lecture
-//   NkWriteLock        : guard RAII pour verrouillage en écriture
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkReaderWriterLock.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le verrou lecteur-rédacteur : plusieurs lecteurs ensemble, ou un seul rédacteur.
+ * @details Verrou lecteur-rédacteur optimisé pour les scénarios avec forte proportion
+ *            de lectures. Permet à plusieurs lecteurs d'accéder simultanément aux
+ *            données, tandis que les écritures obtiennent un accès exclusif.
+ *
+ *          Caractéristiques :
+ *            - Lectures concurrentes : multiples NkReadLock peuvent être détenus simultanément
+ *            - Écritures exclusives : un seul NkWriteLock à la fois, exclut tous les lecteurs
+ *            - Prévention de starvation : les writers en attente bloquent les nouveaux readers
+ *            - Guards RAII : NkReadLock et NkWriteLock pour gestion automatique des verrous
+ *            - Garantie noexcept sur toutes les opérations publiques
+ *
+ *          Algorithmes implémentés :
+ *            - LockRead : acquisition partagée si aucun writer actif ou en attente
+ *            - LockWrite : acquisition exclusive après attente que tous les readers terminent
+ *            - TryLock* : tentatives non-bloquantes pour fallback rapide
+ *            - Notification : réveil sélectif des waiters selon le type de verrou libéré
+ *
+ *          Types disponibles :
+ *            NkReaderWriterLock : verrou lecteur-rédacteur principal
+ *            NkReadLock         : guard RAII pour verrouillage en lecture
+ *            NkWriteLock        : guard RAII pour verrouillage en écriture
  * @ingroup ThreadingPrimitives
  * @note Exemple compilé : Docs/exemples/System/NKThreading/lecture_ecriture.cpp
  * @note Exemple compilé : Docs/exemples/System/NKThreading/lecteurs_ecrivain.cpp (les fragments de
- * a_compiler/NkReaderWriterLock.md)
+ *       a_compiler/NkReaderWriterLock.md)
  * @note Exemples non compilés : Docs/exemples/System/NKThreading/a_compiler/NkReaderWriterLock.md (trace des fragments)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -306,8 +296,3 @@ namespace nkentseu {
 } // namespace nkentseu
 
 #endif
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

@@ -1,13 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-
 /**
  * @file NkVfxLumieresEmises.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Les lumières émises en 3D : des centaines de braises deviennent quelques lumières ponctuelles.
  * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkvfx-lumieres-emises.md
  * @ingroup NKVFX
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

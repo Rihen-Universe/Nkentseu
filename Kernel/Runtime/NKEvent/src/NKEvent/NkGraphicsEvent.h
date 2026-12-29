@@ -1,41 +1,35 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-#pragma once
+/**
+ * @file NkGraphicsEvent.h
+ * @brief Définition de la hiérarchie des événements liés au rendu graphique et
+ *        à la gestion du contexte GPU au sein du moteur NkEntseu.
+ * @details Catégorie : NK_EventCategory_Graphics
+ *
+ *          Responsabilités :
+ *            - Fournir des types d'événements fortement typés pour le cycle de vie
+ *              graphique (création, perte, redimensionnement du contexte).
+ *            - Exposer des métriques de performance GPU/CPU pour le profiling.
+ *            - Gérer les signaux système liés à la mémoire GPU et à la synchronisation.
+ *
+ *          Enumerations définies :
+ *            - NkGraphicsApi    : API graphique active (OpenGL, Vulkan, D3D12, etc.)
+ *            - NkGpuMemoryLevel : Niveau de pression sur la mémoire vidéo
+ *
+ *          Classes définies :
+ *            - NkGraphicsEvent               : Classe de base abstraite
+ *            - NkGraphicsContextReadyEvent   : Contexte GPU initialisé avec succès
+ *            - NkGraphicsContextLostEvent    : Perte inattendue du contexte GPU
+ *            - NkGraphicsContextResizeEvent  : Changement de dimensions du framebuffer
+ *            - NkGraphicsFrameBeginEvent     : Début d'une frame de rendu
+ *            - NkGraphicsFrameEndEvent       : Fin d'une frame avec métriques
+ *            - NkGraphicsGpuMemoryEvent      : Alerte pression mémoire GPU
+ *            - NkGraphicsVSyncEvent          : Signal de synchronisation verticale
+ *
+ *          Version : 1.0.0
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
-// =============================================================================
-// Fichier : NkGraphicsEvent.h
-// =============================================================================
-// Description :
-//   Définition de la hiérarchie des événements liés au rendu graphique et
-//   à la gestion du contexte GPU au sein du moteur NkEntseu.
-//
-// Catégorie : NK_EventCategory_Graphics
-//
-// Responsabilités :
-//   - Fournir des types d'événements fortement typés pour le cycle de vie
-//     graphique (création, perte, redimensionnement du contexte).
-//   - Exposer des métriques de performance GPU/CPU pour le profiling.
-//   - Gérer les signaux système liés à la mémoire GPU et à la synchronisation.
-//
-// Enumerations définies :
-//   - NkGraphicsApi    : API graphique active (OpenGL, Vulkan, D3D12, etc.)
-//   - NkGpuMemoryLevel : Niveau de pression sur la mémoire vidéo
-//
-// Classes définies :
-//   - NkGraphicsEvent               : Classe de base abstraite
-//   - NkGraphicsContextReadyEvent   : Contexte GPU initialisé avec succès
-//   - NkGraphicsContextLostEvent    : Perte inattendue du contexte GPU
-//   - NkGraphicsContextResizeEvent  : Changement de dimensions du framebuffer
-//   - NkGraphicsFrameBeginEvent     : Début d'une frame de rendu
-//   - NkGraphicsFrameEndEvent       : Fin d'une frame avec métriques
-//   - NkGraphicsGpuMemoryEvent      : Alerte pression mémoire GPU
-//   - NkGraphicsVSyncEvent          : Signal de synchronisation verticale
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Version : 1.0.0
-// Date : 2026
-// =============================================================================
+#pragma once
 
 #ifndef NKENTSEU_EVENT_NKGRAPHICSEVENT_H
 #define NKENTSEU_EVENT_NKGRAPHICSEVENT_H

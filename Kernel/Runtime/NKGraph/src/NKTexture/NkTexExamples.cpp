@@ -1,12 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexExamples.cpp
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-// CHAQUE TYPE DE NOEUD, MONTRE PAR LUI-MEME : la vignette du catalogue n'est pas un dessin, c'est l'image que le noeud
-// calcule dans ce petit graphe. Le noeud montre s'appelle « vue » ; a 96 pixels, des motifs assez gros pour se lire.
+/**
+ * @file NkTexExamples.cpp
+ * @brief CHAQUE TYPE DE NOEUD, MONTRE PAR LUI-MEME : la vignette du catalogue n'est pas un dessin, c'est l'image que le noeud
+ *        calcule dans ce petit graphe. Le noeud montre s'appelle « vue » ; a 96 pixels, des motifs assez gros pour se lire.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKTexture/NkTexWorkshop.h"
 

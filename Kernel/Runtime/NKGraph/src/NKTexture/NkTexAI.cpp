@@ -1,13 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexAI.cpp
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-// La consigne, la lecture d'une reponse, et la session (voir NkTexAI.h). Les mots de la
-// consigne sont REGLES SUR LE MODELE LE PLUS FAIBLE (llama3.2:3b) : des verbes qui font une
-// chose entiere, des exemples plutot que des explications.
+/**
+ * @file NkTexAI.cpp
+ * @brief La consigne, la lecture d'une reponse, et la session (voir NkTexAI.h). Les mots de la
+ *        consigne sont REGLES SUR LE MODELE LE PLUS FAIBLE (llama3.2:3b) : des verbes qui font une
+ *        chose entiere, des exemples plutot que des explications.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKTexture/NkTexAI.h"
 

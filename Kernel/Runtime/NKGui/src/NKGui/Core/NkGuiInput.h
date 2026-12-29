@@ -1,22 +1,16 @@
+/**
+ * @file NkGuiInput.h
+ * @brief L'état des entrées d'une image (souris, clavier, texte, molette), rempli par le dorsal d'événements.
+ * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui.md
+ * @ingroup NKGui
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKGUI_NKGUIINPUT_H__
 #define __NKENTSEU_NKGUI_NKGUIINPUT_H__
-// -----------------------------------------------------------------------------
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// @File    NkGuiInput.h
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-
-/**
- * @file NkGuiInput.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief L'état des entrées d'une image (souris, clavier, texte, molette), rempli par le dorsal d'événements.
- * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui.md
- * @ingroup NKGui
- */
 
 #include "NKGui/NkGuiExport.h"
 #include "NKGui/Core/NkGuiTypes.h"

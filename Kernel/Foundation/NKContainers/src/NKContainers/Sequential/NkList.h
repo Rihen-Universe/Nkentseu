@@ -1,35 +1,25 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkList.h
-// =============================================================================
-// Description :
-//   Liste chaînée simple : conteneur séquentiel 100 % indépendant de la STL.
-//
-// Caractéristiques :
-//  - Réutilisation DIRECTE des macros NKCore/NKPlatform (ZÉRO duplication)
-//  - Gestion mémoire via NKMemory::NkAllocator pour flexibilité d'allocation
-//  - Itérateurs Forward-only (parcours unidirectionnel) pour performance
-//  - Pointeur tail pour PushBack en O(1) amorti
-//  - Gestion d'erreurs unifiée via NKENTSEU_CONTAINERS_THROW_* macros
-//  - Indentation stricte : namespaces imbriqués, visibilité, blocs tous indentés
-//  - Une instruction par ligne pour lisibilité et maintenance
-//  - Compatibilité multiplateforme via NKPlatform
-//
-// Historique des versions :
-//   v1.0.0 (2026-02-09) :
-//     - Implémentation initiale de NkList avec itérateurs Forward
-//     - Support C++11 move semantics pour PushFront/PushBack
-//     - Méthode Reverse() pour inversion in-place de la liste
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkList.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief NkList : liste simplement chaînée.
+ * @details Liste chaînée simple : conteneur séquentiel 100 % indépendant de la STL.
+ *
+ *          Caractéristiques :
+ *           - Réutilisation DIRECTE des macros NKCore/NKPlatform (ZÉRO duplication)
+ *           - Gestion mémoire via NKMemory::NkAllocator pour flexibilité d'allocation
+ *           - Itérateurs Forward-only (parcours unidirectionnel) pour performance
+ *           - Pointeur tail pour PushBack en O(1) amorti
+ *           - Gestion d'erreurs unifiée via NKENTSEU_CONTAINERS_THROW_* macros
+ *           - Indentation stricte : namespaces imbriqués, visibilité, blocs tous indentés
+ *           - Une instruction par ligne pour lisibilité et maintenance
+ *           - Compatibilité multiplateforme via NKPlatform
+ *
+ *          Historique des versions :
+ *            v1.0.0 (2026-02-09) :
+ *              - Implémentation initiale de NkList avec itérateurs Forward
+ *              - Support C++11 move semantics pour PushFront/PushBack
+ *              - Méthode Reverse() pour inversion in-place de la liste
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -1828,8 +1818,3 @@ namespace nkentseu {
 	# Mode production sans assertions pour performance maximale
 	target_compile_definitions(monapp PRIVATE NKENTSEU_ENABLE_ASSERT=0)
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

@@ -1,11 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// Banc de mesure n°2 — R8 point 4 :
-//  (a) le registre de types accepte-t-il un type enregistre A L'EXECUTION ?
-//  (b) le « groupe » (definition + instances) existe-t-il deja dans le modele ?
-//  (c) la definition est-elle ecrite UNE SEULE FOIS a la serialisation ?
-//  (d) que se passe-t-il quand on modifie la definition APRES instanciation ?
+/**
+ * @file measure_groups.cpp
+ * @brief Banc de mesure n°2 — R8 point 4 :
+ *        (a) le registre de types accepte-t-il un type enregistre A L'EXECUTION ?
+ * @details (b) le « groupe » (definition + instances) existe-t-il deja dans le modele ?
+ *          (c) la definition est-elle ecrite UNE SEULE FOIS a la serialisation ?
+ *          (d) que se passe-t-il quand on modifie la definition APRES instanciation ?
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKGraph/NkGraphDocument.h"
 #include <stdio.h>
 #include <string.h>

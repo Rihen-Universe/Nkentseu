@@ -1,38 +1,33 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// Motion/ — la couche trajectoire (spline + suivi), le premier des trois etages de Cascadeur.
-// =============================================================================
-// NKAnima/NkMotionPath.h
-// -----------------------------------------------------------------------------
-// ANIMATION PAR TRAÇAGE DE COURBE (NkAnima). On trace une COURBE dans la scène
-// (points de contrôle) et une cible la suit dans le temps ; selon le mode, la cible
-// pilote : le RIG ENTIER (root global), un SEUL OS, ou un EFFECTEUR IK (→ NkIKSystem
-// fait suivre toute la chaîne d'os naturellement).
-//
-//   • NkMotionCurve  — spline Catmull-Rom (passe par les points de contrôle),
-//                      échantillonnage position + tangente + reparamétrage par
-//                      longueur d'arc (vitesse constante), ouverte ou fermée.
-//   • NkPathFollow   — playhead : avance de `dt` à `speed`, renvoie la cible
-//                      (position + direction) sur la courbe ; loop/ping-pong.
-//
-// Pure Foundation (NKMath + NKContainers) : AUCUN GPU, testable headless. Le rendu
-// de la courbe (debug) et le solveur IK sont chez le consommateur (éditeur NkAnima).
-//
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
+/**
+ * @file NkMotionPath.h
+ * @brief Les trajectoires : une courbe lisse (Catmull-Rom) tracée dans la scène, et une tête de lecture qui la suit
+ *        dans le temps (position, rotation, échelle).
+ * @details Motion/ — la couche trajectoire (spline + suivi), le premier des trois etages de Cascadeur.
+ *
+ *          NKAnima/NkMotionPath.h
+ *
+ *          ANIMATION PAR TRAÇAGE DE COURBE (NkAnima). On trace une COURBE dans la scène
+ *          (points de contrôle) et une cible la suit dans le temps ; selon le mode, la cible
+ *          pilote : le RIG ENTIER (root global), un SEUL OS, ou un EFFECTEUR IK (→ NkIKSystem
+ *          fait suivre toute la chaîne d'os naturellement).
+ *
+ *            • NkMotionCurve  — spline Catmull-Rom (passe par les points de contrôle),
+ *                               échantillonnage position + tangente + reparamétrage par
+ *                               longueur d'arc (vitesse constante), ouverte ou fermée.
+ *            • NkPathFollow   — playhead : avance de `dt` à `speed`, renvoie la cible
+ *                               (position + direction) sur la courbe ; loop/ping-pong.
+ *
+ *          Pure Foundation (NKMath + NKContainers) : AUCUN GPU, testable headless. Le rendu
+ *          de la courbe (debug) et le solveur IK sont chez le consommateur (éditeur NkAnima).
+ * @ingroup NKAnima
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKANIMA_NKMOTIONPATH_H__
 #define __NKENTSEU_NKANIMA_NKMOTIONPATH_H__
-
-/**
- * @file NkMotionPath.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Les trajectoires : une courbe lisse (Catmull-Rom) tracée dans la scène, et une tête de lecture qui la suit
- *        dans le temps (position, rotation, échelle).
- * @ingroup NKAnima
- */
 
 #include "NKCore/NkTypes.h"
 #include "NKMath/NKMath.h"

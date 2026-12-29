@@ -1,15 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkGuiNavigation.cpp
-// =============================================================================
-// Description :
-//   La navigation au focus, sur le releve de l'introspection. Voir
-//   NkGuiNavigation.h.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkGuiNavigation.cpp
+ * @brief La navigation au focus, sur le releve de l'introspection. Voir
+ *        NkGuiNavigation.h.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKGui/Core/NkGuiNavigation.h"
 

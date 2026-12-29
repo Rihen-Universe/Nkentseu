@@ -1,41 +1,31 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkScopedLock.h
-// =============================================================================
-// Description :
-//   Guard RAII générique pour la gestion automatique des verrous de mutex.
-//   Compatible avec tout type implémentant Lock()/Unlock() (duck typing).
-//
-// Caractéristiques :
-//   - Pattern Resource Acquisition Is Initialization (RAII)
-//   - Template générique : fonctionne avec NkMutex, NkSpinLock, NkRecursiveMutex
-//   - Garantie noexcept sur construction/destruction pour sécurité exceptionnelle
-//   - Sémantique move-only : prévention des copies accidentelles de locks
-//   - Zero overhead : implémentation inline, optimisée par le compilateur
-//
-// Algorithmes implémentés :
-//   - Acquisition immédiate du lock dans le constructeur
-//   - Libération automatique dans le destructeur (même en cas d'exception)
-//   - Délégation directe aux méthodes Lock()/Unlock() du mutex sous-jacent
-//
-// Types disponibles :
-//   NkScopedLock<TMutex> : guard générique pour tout mutex compatible
-//   NkLockGuard          : alias court pour NkScopedLock<NkMutex> (cas courant)
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkScopedLock.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le verrou de portée (RAII) : verrouille à la construction, déverrouille à la destruction.
+ * @details Guard RAII générique pour la gestion automatique des verrous de mutex.
+ *            Compatible avec tout type implémentant Lock()/Unlock() (duck typing).
+ *
+ *          Caractéristiques :
+ *            - Pattern Resource Acquisition Is Initialization (RAII)
+ *            - Template générique : fonctionne avec NkMutex, NkSpinLock, NkRecursiveMutex
+ *            - Garantie noexcept sur construction/destruction pour sécurité exceptionnelle
+ *            - Sémantique move-only : prévention des copies accidentelles de locks
+ *            - Zero overhead : implémentation inline, optimisée par le compilateur
+ *
+ *          Algorithmes implémentés :
+ *            - Acquisition immédiate du lock dans le constructeur
+ *            - Libération automatique dans le destructeur (même en cas d'exception)
+ *            - Délégation directe aux méthodes Lock()/Unlock() du mutex sous-jacent
+ *
+ *          Types disponibles :
+ *            NkScopedLock<TMutex> : guard générique pour tout mutex compatible
+ *            NkLockGuard          : alias court pour NkScopedLock<NkMutex> (cas courant)
  * @ingroup ThreadingUtilities
  * @note Exemple compilé : Docs/exemples/System/NKThreading/verrous.cpp
  * @note Exemple compilé : Docs/exemples/System/NKThreading/verrou_portee.cpp (les fragments de
- * a_compiler/NkScopedLock.md)
+ *       a_compiler/NkScopedLock.md)
  * @note Exemples non compilés : Docs/exemples/System/NKThreading/a_compiler/NkScopedLock.md (trace des fragments)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -229,8 +219,3 @@ namespace nkentseu {
 
 	} // namespace threading
 } // namespace nkentseu
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

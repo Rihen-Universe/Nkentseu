@@ -1,24 +1,18 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-//
-// main.cpp (Sandbox/System/NKReflection, projet SandboxNKReflection)
-// =============================================================================
-// Description :
-//   Bac à sable du module NKReflection : prouve que le module se compile, se
-//   lie et s'exécute, par un type primitif retrouvé par son nom et par une
-//   classe enregistrée avant main().
-//
-// Caractéristiques :
-//   - Le code de sortie juge : 0 si le type et la classe sont retrouvés dans
-//     le registre, 1 sinon.
-//   - La classe de démonstration vit dans un espace de noms anonyme : elle
-//     n'existe que pour cette unité de traduction.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis — Rihen Universe.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
+/**
+ * @file main.cpp
+ * @brief main.cpp (Sandbox/System/NKReflection, projet SandboxNKReflection)
+ * @details Bac à sable du module NKReflection : prouve que le module se compile, se
+ *            lie et s'exécute, par un type primitif retrouvé par son nom et par une
+ *            classe enregistrée avant main().
+ *
+ *          Caractéristiques :
+ *            - Le code de sortie juge : 0 si le type et la classe sont retrouvés dans
+ *              le registre, 1 sinon.
+ *            - La classe de démonstration vit dans un espace de noms anonyme : elle
+ *              n'existe que pour cette unité de traduction.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKReflection/NkType.h"
 #include "NKReflection/NkRegistry.h"

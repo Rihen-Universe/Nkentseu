@@ -1,43 +1,33 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkFuture.h
-// =============================================================================
-// Description :
-//   Implémentation du pattern Future/Promise pour la programmation asynchrone.
-//   Permet de découpler la production d'un résultat de sa consommation,
-//   avec support natif de l'attente bloquante, du timeout et des exceptions.
-//
-// Caractéristiques :
-//   - Pattern producer/consumer thread-safe via NkMutex/NkConditionVariable
-//   - Support des types arbitraires via template (y compris void)
-//   - Sémantique de déplacement pour transfert efficace des résultats
-//   - Gestion des exceptions via handle opaque (NkExceptionHandle)
-//   - Partage d'état via NkSharedPtr pour copie sécurisée des futures
-//
-// Algorithmes implémentés :
-//   - Wait/WaitFor : attente bloquante avec condition variable native
-//   - SetValue/SetException : notification atomique aux consommateurs
-//   - Get : accès au résultat avec vérification de disponibilité
-//   - IsReady : requête non-bloquante de l'état de complétion
-//
-// Types disponibles :
-//   NkFuture<T>      : handle de lecture pour résultat asynchrone de type T
-//   NkPromise<T>     : handle d'écriture pour produire le résultat de type T
-//   NkFuture<void>   : spécialisation pour opérations sans valeur de retour
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkFuture.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le résultat futur d'un calcul asynchrone (NkFuture) et sa promesse (NkPromise).
+ * @details Implémentation du pattern Future/Promise pour la programmation asynchrone.
+ *            Permet de découpler la production d'un résultat de sa consommation,
+ *            avec support natif de l'attente bloquante, du timeout et des exceptions.
+ *
+ *          Caractéristiques :
+ *            - Pattern producer/consumer thread-safe via NkMutex/NkConditionVariable
+ *            - Support des types arbitraires via template (y compris void)
+ *            - Sémantique de déplacement pour transfert efficace des résultats
+ *            - Gestion des exceptions via handle opaque (NkExceptionHandle)
+ *            - Partage d'état via NkSharedPtr pour copie sécurisée des futures
+ *
+ *          Algorithmes implémentés :
+ *            - Wait/WaitFor : attente bloquante avec condition variable native
+ *            - SetValue/SetException : notification atomique aux consommateurs
+ *            - Get : accès au résultat avec vérification de disponibilité
+ *            - IsReady : requête non-bloquante de l'état de complétion
+ *
+ *          Types disponibles :
+ *            NkFuture<T>      : handle de lecture pour résultat asynchrone de type T
+ *            NkPromise<T>     : handle d'écriture pour produire le résultat de type T
+ *            NkFuture<void>   : spécialisation pour opérations sans valeur de retour
  * @ingroup ThreadingPrimitives
  * @note Exemple compilé : Docs/exemples/System/NKThreading/futurs.cpp
  * @note Exemple compilé : Docs/exemples/System/NKThreading/futur_pool.cpp (les fragments de a_compiler/NkFuture.md)
  * @note Exemples non compilés : Docs/exemples/System/NKThreading/a_compiler/NkFuture.md (trace des fragments)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -717,10 +707,5 @@ namespace nkentseu {
 
 	} // namespace threading
 } // namespace nkentseu
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================
 
 #endif // __NKENTSEU_THREADING_FUTURE_H__

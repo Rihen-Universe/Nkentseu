@@ -1,22 +1,22 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKAnima/tests/test_selftests.cpp — LA suite du module (2026-09-04).
-//
-// NKAnima n'avait pas de suite alors qu'il venait de recevoir l'unification
-// des squelettes, la conversion pose→monde unique et Physics/. Ses bancs
-// existaient — dans l'application NkAnimaTest, qui les rejouait a la main.
-// Ici, les MEMES temoins (aucun cas nouveau) deviennent des TEST_CASE que
-// `jenga test --project NKAnima_Tests` compile et lance : chaque SelfTest est
-// celui du module, y compris le test 0 du reciblage (conversion jugee contre
-// la geometrie a la main, court-circuit si elle est fausse) que la mutation
-// `world[j] = local[j]` fait rougir.
-//
-// Restent dans NkAnimaTest (hors module) : NkRoleContext (NKRenderer), les deux
-// SelfTests NKAudio, et les trois temoins de CABLAGE de l'editeur, dont XBot.glb
-// qui demande un actif.
-// =============================================================================
+/**
+ * @file test_selftests.cpp
+ * @brief LA suite du module (2026-09-04).
+ * @details NKAnima n'avait pas de suite alors qu'il venait de recevoir l'unification
+ *          des squelettes, la conversion pose→monde unique et Physics/. Ses bancs
+ *          existaient — dans l'application NkAnimaTest, qui les rejouait a la main.
+ *          Ici, les MEMES temoins (aucun cas nouveau) deviennent des TEST_CASE que
+ *          `jenga test --project NKAnima_Tests` compile et lance : chaque SelfTest est
+ *          celui du module, y compris le test 0 du reciblage (conversion jugee contre
+ *          la geometrie a la main, court-circuit si elle est fausse) que la mutation
+ *          `world[j] = local[j]` fait rougir.
+ *
+ *          Restent dans NkAnimaTest (hors module) : NkRoleContext (NKRenderer), les deux
+ *          SelfTests NKAudio, et les trois temoins de CABLAGE de l'editeur, dont XBot.glb
+ *          qui demande un actif.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>
 

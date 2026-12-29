@@ -1,36 +1,31 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkParticles2DGame.cpp
-// =============================================================================
-// Description :
-//   Ce qu'il faut a NkParticles2D pour qu'un corps mou soit un PERSONNAGE de
-//   jeu (demande R15 de Rihen, Applications/UnkenyEditor/design/00, § 4) :
-//   pousser sans ecraser, savoir ce qu'on touche sur tout le pas, des evenements
-//   DEBUT / FIN (rigides, zones, autres corps mous), des parties nommees, des
-//   attaches particule <-> rigide, des saisies par pointeur, relier deux corps.
-//
-// Caracteristiques :
-//   - Tout AJOUTE : aucune fonction existante ne change de sens. ApplyVelocity
-//     remplace toujours la vitesse ; GrabStart/Vers/Fin tiennent toujours UNE
-//     saisie pour tous. Les crochets poses dans NkParticles2D.cpp (RecordContact,
-//     RecordPair, SolveAttachments, RemapGame) sont des APPELS, pas des
-//     changements de calcul -- sauf les attaches, qui n'agissent que si l'on en
-//     pose.
-//   - Aucune allocation par pas en regime etabli : les tampons grandissent puis
-//     restent, comme ceux du solveur.
-//   - Tout ce qui tient une PARTICULE la tient par index, remappe a chaque
-//     compaction (RemapGame) ; tout ce qui tient un CORPS le tient par id stable.
-//
-// Algorithmes implementes :
-//   - Attache : contrainte XPBD d'ecart nul (Macklin 2016) cote particule ; cote
-//     rigide, impulse sur la vitesse RELATIVE (comme les contacts de ce solveur,
-//     voir SolveRigids : convertir l'erreur de position en impulse lambda / h
-//     faisait EXPLOSER le couplage) plus un biais de position etale sur le pas.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkParticles2DGame.cpp
+ * @brief Ce qu'il faut a NkParticles2D pour qu'un corps mou soit un PERSONNAGE de
+ * @details jeu (demande R15 de Rihen, Applications/UnkenyEditor/design/00, § 4) :
+ *            pousser sans ecraser, savoir ce qu'on touche sur tout le pas, des evenements
+ *            DEBUT / FIN (rigides, zones, autres corps mous), des parties nommees, des
+ *            attaches particule <-> rigide, des saisies par pointeur, relier deux corps.
+ *
+ *          Caracteristiques :
+ *            - Tout AJOUTE : aucune fonction existante ne change de sens. ApplyVelocity
+ *              remplace toujours la vitesse ; GrabStart/Vers/Fin tiennent toujours UNE
+ *              saisie pour tous. Les crochets poses dans NkParticles2D.cpp (RecordContact,
+ *              RecordPair, SolveAttachments, RemapGame) sont des APPELS, pas des
+ *              changements de calcul -- sauf les attaches, qui n'agissent que si l'on en
+ *              pose.
+ *            - Aucune allocation par pas en regime etabli : les tampons grandissent puis
+ *              restent, comme ceux du solveur.
+ *            - Tout ce qui tient une PARTICULE la tient par index, remappe a chaque
+ *              compaction (RemapGame) ; tout ce qui tient un CORPS le tient par id stable.
+ *
+ *          Algorithmes implementes :
+ *            - Attache : contrainte XPBD d'ecart nul (Macklin 2016) cote particule ; cote
+ *              rigide, impulse sur la vitesse RELATIVE (comme les contacts de ce solveur,
+ *              voir SolveRigids : convertir l'erreur de position en impulse lambda / h
+ *              faisait EXPLOSER le couplage) plus un biais de position etale sur le pas.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKPhysics/NkParticles2D.h"
 #include "NKPhysics/NkPhysicsWorld.h"

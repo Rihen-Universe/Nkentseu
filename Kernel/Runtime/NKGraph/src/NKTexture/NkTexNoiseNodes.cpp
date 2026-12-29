@@ -1,13 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexNoiseNodes.cpp
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-// LES NOEUDS « BRUITS » (16/12/2026) : ce que la nature dessine au hasard (cretes, cristaux, craquelures, fibres,
-// vagues, veines, labyrinthes, grain, eclaboussures, strates). Regles du fichier : voir NkTexInternal.h. Une onde se
-// raccorde quand elle fait un nombre ENTIER de tours sur la tuile, dans les deux sens : `Waves` y veille.
+/**
+ * @file NkTexNoiseNodes.cpp
+ * @brief LES NOEUDS « BRUITS » (16/12/2026) : ce que la nature dessine au hasard (cretes, cristaux, craquelures, fibres,
+ *        vagues, veines, labyrinthes, grain, eclaboussures, strates). Regles du fichier : voir NkTexInternal.h. Une onde se
+ *        raccorde quand elle fait un nombre ENTIER de tours sur la tuile, dans les deux sens : `Waves` y veille.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKTexture/NkTexInternal.h"
 

@@ -1,21 +1,21 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKAnima/tests/test_easing_laws.cpp — LE BANC DES LOIS DE TEMPS
-// (Realtime/NkRtEase.h, 13/10/2026).
-//
-// D'ou il vient : les gestes fabriques du patient virtuel de PV3DE (un bras leve,
-// la toux, le saut) suivaient des lois de temps ecrites a la main dans PV3DE. Elles
-// sont passees dans NKAnima.
-//
-// Chaque critere est MESURE (la valeur est imprimee) ; la mutation, posee dans le
-// MEME binaire par NK_RT_MUTATION :
-//
-//   le passage de 0 a 1 est a secousse minimale          ease_linear   (LT1, LT2)
-//
-//   NK_RT_MUTATION=ease_linear ./Build/Tests/Debug-Windows/NKAnima_Tests.exe
-// =============================================================================
+/**
+ * @file test_easing_laws.cpp
+ * @brief LE BANC DES LOIS DE TEMPS
+ *        (Realtime/NkRtEase.h, 13/10/2026).
+ * @details D'ou il vient : les gestes fabriques du patient virtuel de PV3DE (un bras leve,
+ *          la toux, le saut) suivaient des lois de temps ecrites a la main dans PV3DE. Elles
+ *          sont passees dans NKAnima.
+ *
+ *          Chaque critere est MESURE (la valeur est imprimee) ; la mutation, posee dans le
+ *          MEME binaire par NK_RT_MUTATION :
+ *
+ *            le passage de 0 a 1 est a secousse minimale          ease_linear   (LT1, LT2)
+ *
+ *            NK_RT_MUTATION=ease_linear ./Build/Tests/Debug-Windows/NKAnima_Tests.exe
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>
 

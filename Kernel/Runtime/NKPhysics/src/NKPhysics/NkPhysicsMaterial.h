@@ -1,19 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkPhysicsMaterial.h
+ * @brief Matériau physique d'un corps (densité, frottement, restitution) et combinaison de deux matériaux en contact.
+ * @ingroup PhysicsModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKPHYSICS_NKPHYSICSMATERIAL_H__
 #define __NKENTSEU_NKPHYSICS_NKPHYSICSMATERIAL_H__
-// =============================================================================
-// NkPhysicsMaterial.h — Matériau physique (friction/restitution). [SCAFFOLD]
-// =============================================================================
-/**
- * @file NkPhysicsMaterial.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Matériau physique d'un corps (densité, frottement, restitution) et combinaison de deux matériaux en contact.
- * @ingroup PhysicsModule
- */
 #include "NKPhysics/NkPhysicsTypes.h"
 
 namespace nkentseu {

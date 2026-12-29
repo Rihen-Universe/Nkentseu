@@ -1,31 +1,31 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// test_particles2d.cpp — les temoins de NkParticles2D (2026-09-29).
-//
-// ⚠️ POURQUOI ICI : comme test_water_coupling.cpp, `NKPhysics_Tests` ramasse
-// `tests/**.cpp` et est deja dans la liste `allow` : aucune cible neuve.
-//
-// PRE-ENREGISTREMENT — ecrit AVANT d'avoir lu un chiffre. Chaque temoin qui
-// peut etre vert par accident a son NEGATIF, qui doit rougir s'il ne mesure
-// rien :
-//   (q1) chaque preset seul, 10 s : positions finies, dans la boite, au repos
-//   (q2) eau : densite INTERIEURE entre 0,85 et 1,45 rho0 (ni gaz, ni ecrasee)
-//   (q3) ballon : aire / aire de repos entre 0,8 et 1,15 ;
-//        (q3n) COUPE, il se degonfle sous 0,6
-//   (q4) blob : il COULE — sa hauteur perd plus de 12 % entre 0,5 s et 10 s ;
-//        (q4n) plasticite nulle : il en perd moins de 8 % (elastique)
-//   (q5) cristal a T = 100 : plus de 20 liaisons rompues ;
-//        (q5n) a T = 0 : AUCUNE
-//   (q6) couplage, apesanteur : un blob lance sur une caisse rigide libre la
-//        met en mouvement ET la quantite de mouvement totale est conservee a
-//        10 % pres ; (q6n) couplage coupe : la caisse ne bouge pas
-//   (q7) eau versee sur une boite STATIQUE inclinee : a AUCUNE image une
-//        particule n'a son centre dans la boite ; (q7n) sans le monde rigide, oui
-//   (q8) boite 2D inclinee de 0,6 rad lachee sur un sol : elle bascule a plat
-//        (correctif NkTransformShape du 2026-09-29, NkRigidBody.h)
-// =============================================================================
+/**
+ * @file test_particles2d.cpp
+ * @brief les temoins de NkParticles2D (2026-09-29).
+ * @details ⚠️ POURQUOI ICI : comme test_water_coupling.cpp, `NKPhysics_Tests` ramasse
+ *          les .cpp de `tests/` et est deja dans la liste `allow` : aucune cible neuve.
+ *
+ *          PRE-ENREGISTREMENT — ecrit AVANT d'avoir lu un chiffre. Chaque temoin qui
+ *          peut etre vert par accident a son NEGATIF, qui doit rougir s'il ne mesure
+ *          rien :
+ *            (q1) chaque preset seul, 10 s : positions finies, dans la boite, au repos
+ *            (q2) eau : densite INTERIEURE entre 0,85 et 1,45 rho0 (ni gaz, ni ecrasee)
+ *            (q3) ballon : aire / aire de repos entre 0,8 et 1,15 ;
+ *                 (q3n) COUPE, il se degonfle sous 0,6
+ *            (q4) blob : il COULE — sa hauteur perd plus de 12 % entre 0,5 s et 10 s ;
+ *                 (q4n) plasticite nulle : il en perd moins de 8 % (elastique)
+ *            (q5) cristal a T = 100 : plus de 20 liaisons rompues ;
+ *                 (q5n) a T = 0 : AUCUNE
+ *            (q6) couplage, apesanteur : un blob lance sur une caisse rigide libre la
+ *                 met en mouvement ET la quantite de mouvement totale est conservee a
+ *                 10 % pres ; (q6n) couplage coupe : la caisse ne bouge pas
+ *            (q7) eau versee sur une boite STATIQUE inclinee : a AUCUNE image une
+ *                 particule n'a son centre dans la boite ; (q7n) sans le monde rigide, oui
+ *            (q8) boite 2D inclinee de 0,6 rad lachee sur un sol : elle bascule a plat
+ *                 (correctif NkTransformShape du 2026-09-29, NkRigidBody.h)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKPhysics/NkParticles2D.h"
 #include "NKPhysics/NkParticles2DFactory.h"
 #include "NKPhysics/NkPhysicsWorld.h"

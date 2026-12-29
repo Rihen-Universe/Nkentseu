@@ -1,56 +1,51 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-#pragma once
 /**
  * @file NkAnimation.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le modèle d'animation sans rendu : clés et pistes, clips, lecteur, arbres de mélange 1D et 2D, machine à
- *        états hiérarchique.
- * Ce fichier ne connaît ni carte graphique, ni périphérique, ni format de fichier tiers : il calcule des poses, le
- * consommateur les applique.
+ *               états hiérarchique.
+ *        Ce fichier ne connaît ni carte graphique, ni périphérique, ni format de fichier tiers : il calcule des poses, le
+ *        consommateur les applique.
+ * @details Clip/ — les clips : cles, pistes, echantillonnage, melange, machine d'etats.
+ *
+ *          NKAnima/NkAnimation.h — modele d'animation, substrat autonome
+ *
+ *          Clips, echantillonnage, lecture, melange 1D/2D et machine a etats hierarchique.
+ *          (HIERARCHIQUE pour de vrai depuis le 2026-09-29 : jusque-la ces lignes disaient
+ *          « HFSM » d'une machine PLATE -- un niveau, trois conditions, aucune sous-machine.)
+ *          AUCUN GPU, AUCUN peripherique, AUCUN format : ce fichier ne connait que
+ *          Foundation. C'est ce qui permet a NkAnima, PV3DE, Noge et NKScena d'animer
+ *          sans tirer le renderer -- et a une application 2D d'animer tout court, ce que
+ *          la regle d'exclusivite NKCanvas/NKRenderer interdisait jusqu'ici.
+ *
+ *          Extrait de NKAnima/NkAnimation.h le 2026-08-14, en
+ *          application du bloc de decision « SUBSTRATS ANIMATION ET COMPORTEMENT »
+ *          (CLAUDE.md du repertoire parent). Le corps est deplace TEL QUEL.
+ *
+ *          CE QUI EST RESTE AU RENDERER, et pourquoi : la classe `NkAnimationSystem`
+ *          (facade qui televerse les matrices, soumet les meshes skinnes et pilote le
+ *          compute de morph) vit toujours dans NKRenderer/Tools/Animation/. Elle CONSOMME
+ *          ce fichier. La frontiere est la : ce qui calcule une pose est ici, ce qui la
+ *          dessine est la-bas.
+ *
+ *          Categories couvertes : squelette/bones, morph targets, UV/texture, couleur,
+ *          transform objet, camera, lumiere, post-process, proprietes nommees. Les trois
+ *          dernieres ne sont que des COURBES nommees ; les appliquer est le travail du
+ *          consommateur, pas d'ici.
+ *
+ *            NkAnimationClip   — donnees de keyframes (read-only pendant la lecture)
+ *            NkAnimationPlayer — joue un clip, maintient le temps courant
+ *            NkAnimationState  — snapshot evalue a un instant t
+ *            NkBlendTree1D/2D  — melange de clips, bone-local, AVANT la FK
+ *            NkAnimStateMachine— HFSM : sous-machines et etat d'entree, transitions vers et
+ *                                depuis un composite, any-state a chaque niveau, declencheurs
+ *                                consommes, conditions combinees, priorites, crossfade entre
+ *                                feuilles de niveaux differents, parametres partages,
+ *                                sauvegarde .nkanimctl (« controleur d'animation »)
  * @ingroup NKAnima
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
-// Clip/ — les clips : cles, pistes, echantillonnage, melange, machine d'etats.
-// =============================================================================
-// NKAnima/NkAnimation.h — modele d'animation, substrat autonome
-// -----------------------------------------------------------------------------
-// Clips, echantillonnage, lecture, melange 1D/2D et machine a etats hierarchique.
-// (HIERARCHIQUE pour de vrai depuis le 2026-09-29 : jusque-la ces lignes disaient
-// « HFSM » d'une machine PLATE -- un niveau, trois conditions, aucune sous-machine.)
-// AUCUN GPU, AUCUN peripherique, AUCUN format : ce fichier ne connait que
-// Foundation. C'est ce qui permet a NkAnima, PV3DE, Noge et NKScena d'animer
-// sans tirer le renderer -- et a une application 2D d'animer tout court, ce que
-// la regle d'exclusivite NKCanvas/NKRenderer interdisait jusqu'ici.
-//
-// Extrait de NKAnima/NkAnimation.h le 2026-08-14, en
-// application du bloc de decision « SUBSTRATS ANIMATION ET COMPORTEMENT »
-// (CLAUDE.md du repertoire parent). Le corps est deplace TEL QUEL.
-//
-// CE QUI EST RESTE AU RENDERER, et pourquoi : la classe `NkAnimationSystem`
-// (facade qui televerse les matrices, soumet les meshes skinnes et pilote le
-// compute de morph) vit toujours dans NKRenderer/Tools/Animation/. Elle CONSOMME
-// ce fichier. La frontiere est la : ce qui calcule une pose est ici, ce qui la
-// dessine est la-bas.
-//
-// Categories couvertes : squelette/bones, morph targets, UV/texture, couleur,
-// transform objet, camera, lumiere, post-process, proprietes nommees. Les trois
-// dernieres ne sont que des COURBES nommees ; les appliquer est le travail du
-// consommateur, pas d'ici.
-//
-//   NkAnimationClip   — donnees de keyframes (read-only pendant la lecture)
-//   NkAnimationPlayer — joue un clip, maintient le temps courant
-//   NkAnimationState  — snapshot evalue a un instant t
-//   NkBlendTree1D/2D  — melange de clips, bone-local, AVANT la FK
-//   NkAnimStateMachine— HFSM : sous-machines et etat d'entree, transitions vers et
-//                       depuis un composite, any-state a chaque niveau, declencheurs
-//                       consommes, conditions combinees, priorites, crossfade entre
-//                       feuilles de niveaux differents, parametres partages,
-//                       sauvegarde .nkanimctl (« controleur d'animation »)
-//
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage regi par le fichier LICENSE a la racine du depot
-// =============================================================================
+#pragma once
 
 #ifndef __NKENTSEU_NKANIMATION_NKANIMATION_H__
 #define __NKENTSEU_NKANIMATION_NKANIMATION_H__

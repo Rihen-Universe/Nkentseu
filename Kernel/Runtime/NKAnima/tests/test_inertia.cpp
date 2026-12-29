@@ -1,23 +1,23 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKAnima/tests/test_inertia.cpp : LE BANC DE LA TRANSITION PAR INERTIE
-// (Blend/NkInertialize.h, 14/10/2026).
-//
-// Un os que l'ancien etat lancait VERS la pose du nouvel etat (1,5 m/s, et 90
-// degres par seconde), un os sans ecart, une forme. Le nouvel etat est immobile :
-// tout ce qui bouge est l'ecart qui s'efface.
-//
-// Chaque critere est MESURE (la valeur est imprimee) ; sa mutation, dans le MEME
-// binaire par NK_RT_MUTATION, doit le faire rougir :
-//
-//   aucun saut de pose au changement                   inertia_no_offset  (IN1)
-//   aucun saut de vitesse au changement                inertia_linear     (IN1)
-//   aucun rebond sous la pose d'arrivee                inertia_no_shorten (IN2)
-//
-//   NK_RT_MUTATION=inertia_linear ./Build/Tests/Debug-Windows/NKAnima_Tests.exe
-// =============================================================================
+/**
+ * @file test_inertia.cpp
+ * @brief LE BANC DE LA TRANSITION PAR INERTIE
+ *        (Blend/NkInertialize.h, 14/10/2026).
+ * @details Un os que l'ancien etat lancait VERS la pose du nouvel etat (1,5 m/s, et 90
+ *          degres par seconde), un os sans ecart, une forme. Le nouvel etat est immobile :
+ *          tout ce qui bouge est l'ecart qui s'efface.
+ *
+ *          Chaque critere est MESURE (la valeur est imprimee) ; sa mutation, dans le MEME
+ *          binaire par NK_RT_MUTATION, doit le faire rougir :
+ *
+ *            aucun saut de pose au changement                   inertia_no_offset  (IN1)
+ *            aucun saut de vitesse au changement                inertia_linear     (IN1)
+ *            aucun rebond sous la pose d'arrivee                inertia_no_shorten (IN2)
+ *
+ *            NK_RT_MUTATION=inertia_linear ./Build/Tests/Debug-Windows/NKAnima_Tests.exe
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>
 

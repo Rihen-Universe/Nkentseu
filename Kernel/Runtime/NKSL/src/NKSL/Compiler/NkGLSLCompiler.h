@@ -1,20 +1,19 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkGLSLCompiler.h
+ * @brief Compilation GLSL vers SPIR-V par libglslang (NKGLSlang, dans l'arbre).
+ * @ingroup NKSL
+ *
+ *          Ne dépend QUE de glslang, PAS de Vulkan : la déclaration est toujours visible (module NKSL). La vraie
+ *          implémentation est compilée quand glslang est présent (NK_RHI_GLSLANG_ENABLED) ; sinon le .cpp fournit un
+ *          remplaçant qui échoue proprement. Les appelants n'ont donc pas à connaître l'état de glslang.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKSL_NKGLSLCOMPILER_H__
 #define __NKENTSEU_NKSL_NKGLSLCOMPILER_H__
-/**
- * @file NkGLSLCompiler.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Compilation GLSL vers SPIR-V par libglslang (NKGLSlang, dans l'arbre).
- * @ingroup NKSL
- *
- * Ne dépend QUE de glslang, PAS de Vulkan : la déclaration est toujours visible (module NKSL). La vraie
- * implémentation est compilée quand glslang est présent (NK_RHI_GLSLANG_ENABLED) ; sinon le .cpp fournit un
- * remplaçant qui échoue proprement. Les appelants n'ont donc pas à connaître l'état de glslang.
- */
 #include "NKSL/Core/NkSLTypes.h"
 #include "NKContainers/Sequential/NkVector.h"
 

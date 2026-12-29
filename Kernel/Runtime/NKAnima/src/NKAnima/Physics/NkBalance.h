@@ -1,39 +1,31 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKAnimPhysics/NkBalance.h
-// -----------------------------------------------------------------------------
-// M3.2 (NkAnima — physique d'animation façon Cascadeur) : SOLVEUR D'ÉQUILIBRE.
-// Brique 2/6 de M3 (après masse/COM). Test STATIQUE : le centre de masse (COM,
-// cf. NkPoseMass) projeté sur le sol tombe-t-il dans le POLYGONE DE SUPPORT
-// (enveloppe convexe des points de contact au sol : pieds, mains si quadrupède) ?
-//   équilibré  ⇔  proj(COM) ∈ polygone de support.
-// Fournit aussi une MARGE signée (distance COM→bord : >0 dedans, <0 dehors) →
-// mesure de stabilité, et le début du déséquilibre DYNAMIQUE (vitesse du COM
-// projetée : vers où il « bascule »).
-//
-// Pure Foundation (NKMath + NKContainers) : AUCUN GPU, testable headless. Le
-// rendu (polygone + point COM) est laissé au consommateur (démo/éditeur).
-//
-// ⚠️ Des points de contact PONCTUELS (2 pieds = 1 segment) donnent un polygone
-// dégénéré : pour un vrai équilibre latéral, fournir les COINS de chaque appui
-// (≥3 points formant une aire). Le module gère 0/1/2/≥3 points proprement.
-//
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
-// =============================================================================
+/**
+ * @file NkBalance.h
+ * @brief Le solveur d'équilibre : le centre de masse projeté tombe-t-il dans le polygone de support, avec quelle
+ *        marge, et vers où bascule-t-il ?
+ * @details M3.2 (NkAnima — physique d'animation façon Cascadeur) : SOLVEUR D'ÉQUILIBRE.
+ *          Brique 2/6 de M3 (après masse/COM). Test STATIQUE : le centre de masse (COM,
+ *          cf. NkPoseMass) projeté sur le sol tombe-t-il dans le POLYGONE DE SUPPORT
+ *          (enveloppe convexe des points de contact au sol : pieds, mains si quadrupède) ?
+ *            équilibré  ⇔  proj(COM) ∈ polygone de support.
+ *          Fournit aussi une MARGE signée (distance COM→bord : >0 dedans, <0 dehors) →
+ *          mesure de stabilité, et le début du déséquilibre DYNAMIQUE (vitesse du COM
+ *          projetée : vers où il « bascule »).
+ *
+ *          Pure Foundation (NKMath + NKContainers) : AUCUN GPU, testable headless. Le
+ *          rendu (polygone + point COM) est laissé au consommateur (démo/éditeur).
+ *
+ *          ⚠️ Des points de contact PONCTUELS (2 pieds = 1 segment) donnent un polygone
+ *          dégénéré : pour un vrai équilibre latéral, fournir les COINS de chaque appui
+ *          (≥3 points formant une aire). Le module gère 0/1/2/≥3 points proprement.
+ * @ingroup NKAnima
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKANIMA_NKBALANCE_H__
 #define __NKENTSEU_NKANIMA_NKBALANCE_H__
-
-/**
- * @file NkBalance.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Le solveur d'équilibre : le centre de masse projeté tombe-t-il dans le polygone de support, avec quelle
- *        marge, et vers où bascule-t-il ?
- * @ingroup NKAnima
- */
 
 #include "NKCore/NkTypes.h"
 #include "NKContainers/Sequential/NkVector.h"

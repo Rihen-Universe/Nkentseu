@@ -1,25 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkWin32CameraBackend.h
-// =============================================================================
-// Description :
-//   Le dorsal Windows de la capture caméra (Media Foundation, chargée à l'exécution).
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkWin32CameraBackend.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief NkWin32CameraBackend : Media Foundation pour l'énumération (MFEnumDeviceSources), le flux (lecteur de
  *        source) et la vidéo (écrivain de flux) ; ses fonctions sont chargées à l'exécution.
+ * @details Le dorsal Windows de la capture caméra (Media Foundation, chargée à l'exécution).
  * @ingroup CameraBackends
  *
- * La caméra se choisit par son rang (MFEnumDeviceSources puis ActivateObject). Bibliothèques : mf, mfplat,
- * mfreadwrite, mfuuid, ole32 ; les fonctions de Media Foundation se cherchent à l'exécution (voir
- * MediaFoundationPresent), pour qu'une application démarre aussi sur un Windows « N ».
+ *          La caméra se choisit par son rang (MFEnumDeviceSources puis ActivateObject). Bibliothèques : mf, mfplat,
+ *          mfreadwrite, mfuuid, ole32 ; les fonctions de Media Foundation se cherchent à l'exécution (voir
+ *          MediaFoundationPresent), pour qu'une application démarre aussi sur un Windows « N ».
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once

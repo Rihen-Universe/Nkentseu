@@ -1,28 +1,20 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkReaderWriterLock.cpp
-// =============================================================================
-// Description :
-//   Verrou lecteurs/écrivain, préférence à l'écrivain.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
-//
-// Écrit le 2026-09-04 : la QUATRIÈME primitive de Synchronization/ déclarée,
-// exportée et jamais définie (0 symbole dans NKThreading.lib) — découverte
-// en reliant la suite après avoir écrit les trois premières. Déclarer
-// n'est pas livrer.
-//
-// Sémantique : N lecteurs simultanés OU un écrivain. Préférence à
-// l'écrivain : dès qu'un écrivain attend, les nouveaux lecteurs patientent
-// (pas de famine des écrivains) ; les lecteurs déjà entrés finissent.
-// TryLock* n'attend jamais. NkReadLock / NkWriteLock : gardes RAII.
-// Bâti sur NkMutex + deux NkConditionVariable, sans STL.
-// ============================================================
+/**
+ * @file NkReaderWriterLock.cpp
+ * @brief Verrou lecteurs/écrivain, préférence à l'écrivain.
+ * @details Écrit le 2026-09-04 : la QUATRIÈME primitive de Synchronization/ déclarée,
+ *          exportée et jamais définie (0 symbole dans NKThreading.lib) — découverte
+ *          en reliant la suite après avoir écrit les trois premières. Déclarer
+ *          n'est pas livrer.
+ *
+ *          Sémantique : N lecteurs simultanés OU un écrivain. Préférence à
+ *          l'écrivain : dès qu'un écrivain attend, les nouveaux lecteurs patientent
+ *          (pas de famine des écrivains) ; les lecteurs déjà entrés finissent.
+ *          TryLock* n'attend jamais. NkReadLock / NkWriteLock : gardes RAII.
+ *          Bâti sur NkMutex + deux NkConditionVariable, sans STL.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKThreading/Synchronization/NkReaderWriterLock.h"
 
 namespace nkentseu {

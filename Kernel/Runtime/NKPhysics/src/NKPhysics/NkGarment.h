@@ -1,54 +1,51 @@
+/**
+ * @file NkGarment.h
+ * @brief Vêtements procéduraux sur un squelette (cape, foulard, jupe, t-shirt, chemise, robe, pantalon, chapeau) :
+ *        mesures du corps, construction en panneaux de tissu cousus et épinglés aux os.
+ * @details VÊTEMENTS PROCÉDURAUX sur un squelette (2026-09-05).
+ *          Rodolf : « tu génères des vêtements : robe, jupe, pantalon, chemise, t-shirt,
+ *          foulard, chapeau, cape ». Chaque vêtement est UNE fonction qui prend les
+ *          MESURES du corps (lues sur les os et les capsules du mannequin : largeur
+ *          d'épaules, rayon de taille, longueur de jambe...) et rend un NkCloth déjà
+ *          ÉPINGLÉ aux bons os (épingles à cible : la rangée épinglée suit l'os
+ *          rigidement, le reste est simulé).
+ *
+ *          CONSTRUCTIONS, du simple au complexe :
+ *            cape      rectangle derrière le dos, rangée haute épinglée à la POITRINE
+ *            foulard   anneau autour du cou (tube fermé, évasé sur les épaules), rangée
+ *                      haute épinglée au COU
+ *            jupe      tube fermé de la taille à l'ourlet (évasé), rangée haute épinglée
+ *                      aux HANCHES, ourlet libre
+ *            t-shirt   tube du corps (épaules -> hanches, épinglé à la POITRINE) + deux
+ *                      manches courtes (tubes autour du bras), COUSUES au corps : la
+ *                      couture = contraintes de distance entre bords (rangée haute de la
+ *                      manche <-> particules les plus proches du corps), rien d'épinglé
+ *                      sur la manche -- elle tient par la couture et le bras
+ *            chemise   t-shirt à manches longues (jusqu'au poignet), corps plus long
+ *            robe      corsage (tube épinglé à la poitrine) + jupe NON épinglée, cousue
+ *                      au bas du corsage : la jupe pend de la couture
+ *            pantalon  ceinture (tube épinglé aux hanches) + deux jambes (tubes autour
+ *                      de chaque jambe, de la ceinture à la cheville) cousues à la
+ *                      ceinture ; pas de panneau d'entrejambe : les deux tubes se
+ *                      recouvrent entre les cuisses (nommé, non fait : le fond)
+ *            chapeau   RIGIDE, attaché à la tête (NkHat) : pas de simulation
+ *
+ *          Un vêtement = plusieurs PANNEAUX dans un seul NkCloth (AppendPanel), donc une
+ *          seule liste de colliders, une seule auto-collision, un seul pas.
+ *
+ *          Ce qui attend les mannequins de Rodolf (homme et femme) : les mesures sont
+ *          lues sur le squelette, donc un rig Mixamo ou CesiumMan les fournit déjà ; ce
+ *          qui manque est l'ajustement fin (aisance par zone, pinces, ourlets, un vrai
+ *          patron) et les tissus par matière (compliances, densité) -- nommé.
+ * @ingroup PhysicsModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKPHYSICS_NKGARMENT_H__
 #define __NKENTSEU_NKPHYSICS_NKGARMENT_H__
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-/**
- * @file NkGarment.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Vêtements procéduraux sur un squelette (cape, foulard, jupe, t-shirt, chemise, robe, pantalon, chapeau) :
- *        mesures du corps, construction en panneaux de tissu cousus et épinglés aux os.
- * @ingroup PhysicsModule
- */
-// =============================================================================
-// NkGarment.h — VÊTEMENTS PROCÉDURAUX sur un squelette (2026-09-05).
-// Rodolf : « tu génères des vêtements : robe, jupe, pantalon, chemise, t-shirt,
-// foulard, chapeau, cape ». Chaque vêtement est UNE fonction qui prend les
-// MESURES du corps (lues sur les os et les capsules du mannequin : largeur
-// d'épaules, rayon de taille, longueur de jambe...) et rend un NkCloth déjà
-// ÉPINGLÉ aux bons os (épingles à cible : la rangée épinglée suit l'os
-// rigidement, le reste est simulé).
-//
-// CONSTRUCTIONS, du simple au complexe :
-//   cape      rectangle derrière le dos, rangée haute épinglée à la POITRINE
-//   foulard   anneau autour du cou (tube fermé, évasé sur les épaules), rangée
-//             haute épinglée au COU
-//   jupe      tube fermé de la taille à l'ourlet (évasé), rangée haute épinglée
-//             aux HANCHES, ourlet libre
-//   t-shirt   tube du corps (épaules -> hanches, épinglé à la POITRINE) + deux
-//             manches courtes (tubes autour du bras), COUSUES au corps : la
-//             couture = contraintes de distance entre bords (rangée haute de la
-//             manche <-> particules les plus proches du corps), rien d'épinglé
-//             sur la manche -- elle tient par la couture et le bras
-//   chemise   t-shirt à manches longues (jusqu'au poignet), corps plus long
-//   robe      corsage (tube épinglé à la poitrine) + jupe NON épinglée, cousue
-//             au bas du corsage : la jupe pend de la couture
-//   pantalon  ceinture (tube épinglé aux hanches) + deux jambes (tubes autour
-//             de chaque jambe, de la ceinture à la cheville) cousues à la
-//             ceinture ; pas de panneau d'entrejambe : les deux tubes se
-//             recouvrent entre les cuisses (nommé, non fait : le fond)
-//   chapeau   RIGIDE, attaché à la tête (NkHat) : pas de simulation
-//
-// Un vêtement = plusieurs PANNEAUX dans un seul NkCloth (AppendPanel), donc une
-// seule liste de colliders, une seule auto-collision, un seul pas.
-//
-// Ce qui attend les mannequins de Rodolf (homme et femme) : les mesures sont
-// lues sur le squelette, donc un rig Mixamo ou CesiumMan les fournit déjà ; ce
-// qui manque est l'ajustement fin (aisance par zone, pinces, ourlets, un vrai
-// patron) et les tissus par matière (compliances, densité) -- nommé.
-// =============================================================================
 #include "NKPhysics/NkCloth.h"
 #include "NKPhysics/NkMannequin.h"
 

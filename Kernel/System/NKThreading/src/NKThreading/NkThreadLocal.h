@@ -1,40 +1,30 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkThreadLocal.h
-// =============================================================================
-// Description :
-//   Wrapper générique pour valeurs thread-local avec valeur initiale optionnelle.
-//   Fournit un accès thread-safe à des données sans synchronisation explicite.
-//
-// Caractéristiques :
-//   - Stockage thread_local natif : zero overhead de synchronisation
-//   - Valeur initiale optionnelle : configurable par instance
-//   - Sémantique de pointeur : opérateurs -> et * pour accès intuitif
-//   - Support move semantics pour types non-copiables
-//   - Garantie noexcept sur toutes les opérations publiques
-//
-// Algorithmes implémentés :
-//   - Get() : retourne la référence thread-local avec initialisation lazy
-//   - Set() : assignation avec support copy/move pour flexibilité
-//   - Opérateurs : délégation vers Get() pour syntaxe pointer-like
-//
-// Types disponibles :
-//   NkThreadLocal<T> : wrapper thread-local générique pour type T
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkThreadLocal.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Une valeur propre à chaque fil, avec une valeur initiale facultative.
+ * @details Wrapper générique pour valeurs thread-local avec valeur initiale optionnelle.
+ *            Fournit un accès thread-safe à des données sans synchronisation explicite.
+ *
+ *          Caractéristiques :
+ *            - Stockage thread_local natif : zero overhead de synchronisation
+ *            - Valeur initiale optionnelle : configurable par instance
+ *            - Sémantique de pointeur : opérateurs -> et * pour accès intuitif
+ *            - Support move semantics pour types non-copiables
+ *            - Garantie noexcept sur toutes les opérations publiques
+ *
+ *          Algorithmes implémentés :
+ *            - Get() : retourne la référence thread-local avec initialisation lazy
+ *            - Set() : assignation avec support copy/move pour flexibilité
+ *            - Opérateurs : délégation vers Get() pour syntaxe pointer-like
+ *
+ *          Types disponibles :
+ *            NkThreadLocal<T> : wrapper thread-local générique pour type T
  * @ingroup ThreadingUtilities
  * @note Exemple compilé : Docs/exemples/System/NKThreading/futurs.cpp
  * @note Exemple compilé : Docs/exemples/System/NKThreading/local_au_fil.cpp (les fragments de
- * a_compiler/NkThreadLocal.md)
+ *       a_compiler/NkThreadLocal.md)
  * @note Exemples non compilés : Docs/exemples/System/NKThreading/a_compiler/NkThreadLocal.md (trace des fragments)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -415,8 +405,3 @@ namespace nkentseu {
 
 	} // namespace threading
 } // namespace nkentseu
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

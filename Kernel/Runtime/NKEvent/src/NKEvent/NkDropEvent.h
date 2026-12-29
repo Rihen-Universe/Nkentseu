@@ -1,51 +1,45 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkDropEvent.h
+ * @brief Définition complète des événements Drag & Drop pour le moteur NkEntseu.
+ *        Permet la gestion des opérations de glisser-déposer de fichiers, texte
+ *        et images depuis des sources externes vers l'application.
+ * @details Catégorie : NK_EventCategory_Drop
+ *
+ *          Responsabilités :
+ *            - Fournir des événements typés pour chaque phase du drag & drop.
+ *            - Transporter les métadonnées des éléments déposés (chemins, contenu...).
+ *            - Supporter les formats courants : fichiers, texte UTF-8, images, URLs.
+ *            - Intégration avec le système d'événements global via NkEvent.
+ *
+ *          Types d'événements définis :
+ *            - NkDropEnterEvent   : Un objet glissé entre dans la zone de la fenêtre
+ *            - NkDropOverEvent    : Un objet glissé survole la fenêtre (position mise à jour)
+ *            - NkDropLeaveEvent   : Un objet glissé quitte la zone de la fenêtre
+ *            - NkDropFileEvent    : Un ou plusieurs fichiers ont été déposés
+ *            - NkDropTextEvent    : Du texte a été déposé
+ *            - NkDropImageEvent   : Une image a été déposée (données ou URI)
+ *
+ *          Structures de données :
+ *            - NkDropEnterData  : Métadonnées d'entrée d'un objet glissé
+ *            - NkDropOverData   : Position courante d'un objet glissé
+ *            - NkDropLeaveData  : Marqueur de sortie d'objet glissé
+ *            - NkDropFilePath   : Chemin unique d'un fichier déposé
+ *            - NkDropFileData   : Collection de fichiers déposés avec position
+ *            - NkDropTextData   : Texte déposé avec type MIME et position
+ *            - NkDropImageData  : Image déposée avec métadonnées et pixels optionnels
+ *
+ *          Énumérations :
+ *            - NkDropType : Classification du type de contenu déposé
+ *
+ *          Version : 1.0.0
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #ifndef NKENTSEU_EVENT_NKDROPEVENT_H
 #define NKENTSEU_EVENT_NKDROPEVENT_H
 
 #pragma once
-
-// =============================================================================
-// Fichier : NkDropEvent.h
-// =============================================================================
-// Description :
-//   Définition complète des événements Drag & Drop pour le moteur NkEntseu.
-//   Permet la gestion des opérations de glisser-déposer de fichiers, texte
-//   et images depuis des sources externes vers l'application.
-//
-// Catégorie : NK_EventCategory_Drop
-//
-// Responsabilités :
-//   - Fournir des événements typés pour chaque phase du drag & drop.
-//   - Transporter les métadonnées des éléments déposés (chemins, contenu...).
-//   - Supporter les formats courants : fichiers, texte UTF-8, images, URLs.
-//   - Intégration avec le système d'événements global via NkEvent.
-//
-// Types d'événements définis :
-//   - NkDropEnterEvent   : Un objet glissé entre dans la zone de la fenêtre
-//   - NkDropOverEvent    : Un objet glissé survole la fenêtre (position mise à jour)
-//   - NkDropLeaveEvent   : Un objet glissé quitte la zone de la fenêtre
-//   - NkDropFileEvent    : Un ou plusieurs fichiers ont été déposés
-//   - NkDropTextEvent    : Du texte a été déposé
-//   - NkDropImageEvent   : Une image a été déposée (données ou URI)
-//
-// Structures de données :
-//   - NkDropEnterData  : Métadonnées d'entrée d'un objet glissé
-//   - NkDropOverData   : Position courante d'un objet glissé
-//   - NkDropLeaveData  : Marqueur de sortie d'objet glissé
-//   - NkDropFilePath   : Chemin unique d'un fichier déposé
-//   - NkDropFileData   : Collection de fichiers déposés avec position
-//   - NkDropTextData   : Texte déposé avec type MIME et position
-//   - NkDropImageData  : Image déposée avec métadonnées et pixels optionnels
-//
-// Énumérations :
-//   - NkDropType : Classification du type de contenu déposé
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Version : 1.0.0
-// Date : 2026
-// =============================================================================
 
 #include "NkEvent.h"
 #include "NkEventState.h"

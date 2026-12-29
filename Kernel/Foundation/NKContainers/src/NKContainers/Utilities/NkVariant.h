@@ -1,30 +1,17 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkVariant.h
-// =============================================================================
-// Description :
-//   L'accès à NkVariant depuis l'espace de noms des conteneurs.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
-// =============================================================================
-// NKContainers/Utilities/NkVariant.h
-// Forwarding header vers l'implémentation canonique NKCore::NkVariant
-//
-// Design :
-//  - Forwarding unique vers NKCore (ZÉRO duplication de code)
-//  - Alias de namespace pour intégration nkentseu::containers
-//  - Documentation Doxygen pour visibilité dans l'API publique
-//  - Compatibilité avec les modes de build indépendants
-//  - Réutilisation des macros NKPlatform via NKCore
-//
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
-// =============================================================================
+/**
+ * @file NkVariant.h
+ * @brief L'accès à NkVariant depuis l'espace de noms des conteneurs.
+ * @details Forwarding header vers l'implémentation canonique NKCore::NkVariant
+ *
+ *          Design :
+ *           - Forwarding unique vers NKCore (ZÉRO duplication de code)
+ *           - Alias de namespace pour intégration nkentseu::containers
+ *           - Documentation Doxygen pour visibilité dans l'API publique
+ *           - Compatibilité avec les modes de build indépendants
+ *           - Réutilisation des macros NKPlatform via NKCore
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -194,8 +181,3 @@ namespace nkentseu {
 		holder.Emplace<Expensive>(10, 20);  // Construction directe, pas de copie
 	}
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

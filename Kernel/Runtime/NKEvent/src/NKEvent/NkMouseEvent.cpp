@@ -1,13 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkMouseEvent.cpp
+ * @brief Implémentation des événements souris.
+ *        Toute la logique est inline dans le .h — ce fichier satisfait l'unité
+ *        de compilation et accueillera les futures implémentations non-inline.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "pch.h"
-// =============================================================================
-// NkMouseEvents.cpp
-// Implémentation des événements souris.
-// Toute la logique est inline dans le .h — ce fichier satisfait l'unité
-// de compilation et accueillera les futures implémentations non-inline.
-// =============================================================================
 
 #include "NkMouseEvent.h"
 

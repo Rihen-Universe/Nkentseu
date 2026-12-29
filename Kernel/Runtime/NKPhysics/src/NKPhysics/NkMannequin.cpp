@@ -1,7 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// NkMannequin.cpp — capsules par os ajustées sur la peau, rôles d'un humanoïde, point-dans-maillage (en-tête).
+/**
+ * @file NkMannequin.cpp
+ * @brief capsules par os ajustées sur la peau, rôles d'un humanoïde, point-dans-maillage (en-tête).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKPhysics/NkMannequin.h"
 #include "NKCollision/NkColTests.h"
 #include "NKMath/NkFunctions.h"

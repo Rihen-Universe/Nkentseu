@@ -1,68 +1,68 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// test_particles2d_game.cpp — un corps mou comme PERSONNAGE (2026-09-29).
-//
-// Ce que NkParticles2DGame.cpp ajoute, eprouve sans fenetre. Chaque temoin qui
-// peut etre vert par accident a sa contre-epreuve (n), qui doit rougir s'il ne
-// mesure rien.
-//
-// PRE-ENREGISTREMENT — ecrit AVANT d'avoir lu un chiffre :
-//   (m1)  marcher par AddVelocity (acceleration bornee vers 2 m/s) : apres
-//         0,5 s, vx a 5 % pres ET la gravite agit (vy < -3 m/s) ;
-//         (m1n) ApplyVelocity(2, 0) a chaque pas : vy reste > -0,5 m/s — le
-//         defaut qui justifie la brique
-//   (m2)  pousser ne fige pas la forme : un blob pousse en tombant sur le sol
-//         voit son rayon de giration varier de plus de 5 % (il s'ecrase) ;
-//         (m2n) ApplyVelocity a chaque pas : moins de 2 %
-//   (m3)  au sol, TENU SUR LE PAS : un blob pose sur une caisse statique touche,
-//         normale y > 0,9, nature STATIQUE, rigide = la caisse ; (m3b) en chute
-//         libre : rien ; (m3c) contre un mur seul (sans gravite) : |nx| > 0,9 et,
-//         filtre a 0,7 (pente), il ne « porte » pas ; (m3d) sur une caisse
-//         DYNAMIQUE : nature dynamique ; sur un autre blob : nature MOU, autre =
-//         son id ; sur la boite du monde : nature LIMITES ;
-//         (m3n) le drapeau historique `contact`, lui, est faux apres Step
-//   (m4)  evenements : blob pose sur une caisse : UN debut ; souleve : UNE fin ;
-//         une zone traversee : DEBUT puis FIN ; deux blobs qui se touchent : un
-//         DEBUT corps mou ; (m4n) une zone a cote : aucun evenement de zone
-//   (m5)  attache : blob attache sous une caisse qui tombe, ecart <= 1 cm ;
-//         un bras mou attache au flanc d'un tronc rigide pose tient (ecart
-//         <= 5 % de sa taille) ; (m5n) sans attache, le bras tombe (> 0,3 m) ;
-//         (m5b) sans gravite, la caisse lancee entraine le blob, quantite de
-//         mouvement a 10 % ; (m5c) une attache a rupture 5 cm casse sous un choc
-//         violent, (m5cn) incassable elle tient ; (m5d) RemapRigids suit un
-//         nouvel id
-//   (m6)  deux pointeurs, deux blobs : chacun tire le sien (> 0,5 m), aucune
-//         particule tenue deux fois ; saisie restreinte a UN corps la ou deux se
-//         touchent : aucune particule de l'autre ; (m6n) la saisie historique,
-//         au meme point, prend les deux ; (m6b) la saisie historique marche
-//         toujours
-//   (m7)  parties nommees d'une gelee : pousser le HAUT l'etire (le haut monte
-//         de plus de 5 cm par rapport au bas) ; le BAS touche le sol, pas le
-//         haut ; la partie survit a la suppression d'un AUTRE corps (meme
-//         centre a 1e-5) ; FindPart par le nom ; un nom en double refuse
-//   (m8)  LinkBodies : deux gelees reliees, lachees, restent ensemble (liens
-//         croises a moins de 15 % d'allongement) ; la compaction (un corps
-//         supprime AVANT elles) ne deplace aucun lien ; les liens de grille de
-//         la gelee restent contigus ; (m8n) sans lien, poussees, elles se
-//         separent (> 0,5 m)
-//
-// CE QUE LA PREMIERE MESURE A CHANGE (le detail est au temoin, dans le code) :
-//   (m2)  le blob tombe mesurait la CHUTE, puis le blob etire (fluide, XSPH) et la
-//         gelee (quasi critique) ne gardaient aucun mouvement interne : le temoin
-//         juge l'energie cinetique INTERNE des 5 premiers pas d'un BALLON etire
-//         (seuils inchanges : > 5 % en ajoutant, < 1 % en remplacant)
-//   (m3c) le blob pousse contre le mur REBONDIT : on juge la derniere seconde
-//   (m4)  le blob lache REBONDIT deux fois (3 debuts) : debuts = fins + 1, puis
-//         aucun evenement une fois pose, et UNE fin au levage
-//   (m5)  sous la caisse, sans couplage, le blob traversait le SOL : il pend au
-//         flanc d'une caisse de 10 kg ; `ecart` = ce qui reste apres correction
-//         (`tension` = avant, imprimee : 3,5 cm au choc)
-//   (m7)  ni la gelee (raide en traction) ni le blob (visqueux) ne s'etirent par
-//         parties : la poussee par partie se juge sur une CORDE (une poussee sur
-//         la queue fait partir la queue, pas la tete)
-// =============================================================================
+/**
+ * @file test_particles2d_game.cpp
+ * @brief un corps mou comme PERSONNAGE (2026-09-29).
+ * @details Ce que NkParticles2DGame.cpp ajoute, eprouve sans fenetre. Chaque temoin qui
+ *          peut etre vert par accident a sa contre-epreuve (n), qui doit rougir s'il ne
+ *          mesure rien.
+ *
+ *          PRE-ENREGISTREMENT — ecrit AVANT d'avoir lu un chiffre :
+ *            (m1)  marcher par AddVelocity (acceleration bornee vers 2 m/s) : apres
+ *                  0,5 s, vx a 5 % pres ET la gravite agit (vy < -3 m/s) ;
+ *                  (m1n) ApplyVelocity(2, 0) a chaque pas : vy reste > -0,5 m/s — le
+ *                  defaut qui justifie la brique
+ *            (m2)  pousser ne fige pas la forme : un blob pousse en tombant sur le sol
+ *                  voit son rayon de giration varier de plus de 5 % (il s'ecrase) ;
+ *                  (m2n) ApplyVelocity a chaque pas : moins de 2 %
+ *            (m3)  au sol, TENU SUR LE PAS : un blob pose sur une caisse statique touche,
+ *                  normale y > 0,9, nature STATIQUE, rigide = la caisse ; (m3b) en chute
+ *                  libre : rien ; (m3c) contre un mur seul (sans gravite) : |nx| > 0,9 et,
+ *                  filtre a 0,7 (pente), il ne « porte » pas ; (m3d) sur une caisse
+ *                  DYNAMIQUE : nature dynamique ; sur un autre blob : nature MOU, autre =
+ *                  son id ; sur la boite du monde : nature LIMITES ;
+ *                  (m3n) le drapeau historique `contact`, lui, est faux apres Step
+ *            (m4)  evenements : blob pose sur une caisse : UN debut ; souleve : UNE fin ;
+ *                  une zone traversee : DEBUT puis FIN ; deux blobs qui se touchent : un
+ *                  DEBUT corps mou ; (m4n) une zone a cote : aucun evenement de zone
+ *            (m5)  attache : blob attache sous une caisse qui tombe, ecart <= 1 cm ;
+ *                  un bras mou attache au flanc d'un tronc rigide pose tient (ecart
+ *                  <= 5 % de sa taille) ; (m5n) sans attache, le bras tombe (> 0,3 m) ;
+ *                  (m5b) sans gravite, la caisse lancee entraine le blob, quantite de
+ *                  mouvement a 10 % ; (m5c) une attache a rupture 5 cm casse sous un choc
+ *                  violent, (m5cn) incassable elle tient ; (m5d) RemapRigids suit un
+ *                  nouvel id
+ *            (m6)  deux pointeurs, deux blobs : chacun tire le sien (> 0,5 m), aucune
+ *                  particule tenue deux fois ; saisie restreinte a UN corps la ou deux se
+ *                  touchent : aucune particule de l'autre ; (m6n) la saisie historique,
+ *                  au meme point, prend les deux ; (m6b) la saisie historique marche
+ *                  toujours
+ *            (m7)  parties nommees d'une gelee : pousser le HAUT l'etire (le haut monte
+ *                  de plus de 5 cm par rapport au bas) ; le BAS touche le sol, pas le
+ *                  haut ; la partie survit a la suppression d'un AUTRE corps (meme
+ *                  centre a 1e-5) ; FindPart par le nom ; un nom en double refuse
+ *            (m8)  LinkBodies : deux gelees reliees, lachees, restent ensemble (liens
+ *                  croises a moins de 15 % d'allongement) ; la compaction (un corps
+ *                  supprime AVANT elles) ne deplace aucun lien ; les liens de grille de
+ *                  la gelee restent contigus ; (m8n) sans lien, poussees, elles se
+ *                  separent (> 0,5 m)
+ *
+ *          CE QUE LA PREMIERE MESURE A CHANGE (le detail est au temoin, dans le code) :
+ *            (m2)  le blob tombe mesurait la CHUTE, puis le blob etire (fluide, XSPH) et la
+ *                  gelee (quasi critique) ne gardaient aucun mouvement interne : le temoin
+ *                  juge l'energie cinetique INTERNE des 5 premiers pas d'un BALLON etire
+ *                  (seuils inchanges : > 5 % en ajoutant, < 1 % en remplacant)
+ *            (m3c) le blob pousse contre le mur REBONDIT : on juge la derniere seconde
+ *            (m4)  le blob lache REBONDIT deux fois (3 debuts) : debuts = fins + 1, puis
+ *                  aucun evenement une fois pose, et UNE fin au levage
+ *            (m5)  sous la caisse, sans couplage, le blob traversait le SOL : il pend au
+ *                  flanc d'une caisse de 10 kg ; `ecart` = ce qui reste apres correction
+ *                  (`tension` = avant, imprimee : 3,5 cm au choc)
+ *            (m7)  ni la gelee (raide en traction) ni le blob (visqueux) ne s'etirent par
+ *                  parties : la poussee par partie se juge sur une CORDE (une poussee sur
+ *                  la queue fait partir la queue, pas la tete)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKPhysics/NkParticles2D.h"
 #include "NKPhysics/NkParticles2DFactory.h"
 #include "NKPhysics/NkPhysicsWorld.h"

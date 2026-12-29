@@ -1,42 +1,32 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkThreadPool.h
-// =============================================================================
-// Description :
-//   Pool de threads haute performance avec algorithme de work-stealing
-//   pour l'équilibrage automatique de charge entre workers.
-//
-// Caractéristiques :
-//   - Work-stealing queue : les threads idle volent du travail aux threads occupés
-//   - Minimal contention : queues atomiques lock-free quand possible
-//   - Affinity-aware scheduling : tâches épinglées sur un core CPU si spécifié
-//   - Zero-copy semantics : déplacement des tâches sans copie inutile
-//   - Shutdown gracieux : exécution des tâches restantes avant arrêt
-//
-// Algorithmes implémentés :
-//   - Work-stealing : détection de threads idle + vol de tâches depuis queues distantes
-//   - ParallelFor : découpage automatique en chunks de taille configurable
-//   - Priority queue : ordonnancement par priorité (high/normal/low)
-//   - Graceful shutdown : notification + attente de completion avant destruction
-//
-// Types disponibles :
-//   Task              : alias pour NkFunction<void()> - tâche exécutable
-//   NkThreadPool      : pool de workers avec API d'enqueue/query/control
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkThreadPool.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le groupe de fils de travail, avec vol de tâches entre les files.
+ * @details Pool de threads haute performance avec algorithme de work-stealing
+ *            pour l'équilibrage automatique de charge entre workers.
+ *
+ *          Caractéristiques :
+ *            - Work-stealing queue : les threads idle volent du travail aux threads occupés
+ *            - Minimal contention : queues atomiques lock-free quand possible
+ *            - Affinity-aware scheduling : tâches épinglées sur un core CPU si spécifié
+ *            - Zero-copy semantics : déplacement des tâches sans copie inutile
+ *            - Shutdown gracieux : exécution des tâches restantes avant arrêt
+ *
+ *          Algorithmes implémentés :
+ *            - Work-stealing : détection de threads idle + vol de tâches depuis queues distantes
+ *            - ParallelFor : découpage automatique en chunks de taille configurable
+ *            - Priority queue : ordonnancement par priorité (high/normal/low)
+ *            - Graceful shutdown : notification + attente de completion avant destruction
+ *
+ *          Types disponibles :
+ *            Task              : alias pour NkFunction<void()> - tâche exécutable
+ *            NkThreadPool      : pool de workers avec API d'enqueue/query/control
  * @ingroup ThreadPoolTypes
  * @note Exemple compilé : Docs/exemples/System/NKThreading/pool.cpp
  * @note Exemple compilé : Docs/exemples/System/NKThreading/groupe_fils.cpp (les fragments de
- * a_compiler/NkThreadPool.md)
+ *       a_compiler/NkThreadPool.md)
  * @note Exemples non compilés : Docs/exemples/System/NKThreading/a_compiler/NkThreadPool.md (trace des fragments)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -356,8 +346,3 @@ namespace nkentseu {
 
 	} // namespace threading
 } // namespace nkentseu
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

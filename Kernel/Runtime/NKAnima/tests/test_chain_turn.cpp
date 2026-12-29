@@ -1,21 +1,21 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKAnima/tests/test_chain_turn.cpp — LE BANC DE LA ROTATION REPARTIE SUR UNE
-// CHAINE D'OS (Realtime/NkRtChainTurn.h, 13/10/2026).
-//
-// D'ou il vient : le patient virtuel de PV3DE tourne la tete en repartissant la
-// rotation sur le haut du thorax, le cou et la tete. La regle, ecrite a la main
-// dans PV3DE, est passee dans NKAnima.
-//
-// Chaque critere est MESURE (la valeur est imprimee) ; la mutation, posee dans le
-// MEME binaire par NK_RT_MUTATION :
-//
-//   chaque os de la chaine prend sa part               turn_no_spread   (TC1, TC2)
-//
-//   NK_RT_MUTATION=turn_no_spread ./Build/Tests/Debug-Windows/NKAnima_Tests.exe
-// =============================================================================
+/**
+ * @file test_chain_turn.cpp
+ * @brief LE BANC DE LA ROTATION REPARTIE SUR UNE
+ *        CHAINE D'OS (Realtime/NkRtChainTurn.h, 13/10/2026).
+ * @details D'ou il vient : le patient virtuel de PV3DE tourne la tete en repartissant la
+ *          rotation sur le haut du thorax, le cou et la tete. La regle, ecrite a la main
+ *          dans PV3DE, est passee dans NKAnima.
+ *
+ *          Chaque critere est MESURE (la valeur est imprimee) ; la mutation, posee dans le
+ *          MEME binaire par NK_RT_MUTATION :
+ *
+ *            chaque os de la chaine prend sa part               turn_no_spread   (TC1, TC2)
+ *
+ *            NK_RT_MUTATION=turn_no_spread ./Build/Tests/Debug-Windows/NKAnima_Tests.exe
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>
 

@@ -1,21 +1,21 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// test_lumieres_emises.cpp (NKVFX, 10/12/2026)
-// =============================================================================
-// LE BANC DES LUMIÈRES ÉMISES 3D (NKVFX/NkVfxLumieresEmises), le premier usage de NKVFXCore par NKVFX. Critères ÉCRITS
-// AVANT LA MESURE :
-//   L1 l'énergie des lumières = celle des braises quand le plafond mord (5 cellules, 2 lumières : 2 rendues, 3
-//      fusionnées, écart relatif < 1e-5) ; NÉGATIF dans ce binaire : la même mesure, une lumière retirée, rougit ;
-//   L2 les axes : deux braises d'une cellule en (x 0,1 ; z 0,7 ; énergie 1) et (x 0,5 ; z 0,7 ; énergie 3) donnent
-//      x = 0,4 et z = 0,7 (< 1e-6) ; CONTRE-ÉPREUVE : NK_WS_MUTATION=vfx-lumieres-axes (x et z échangés) le rougit ;
-//   L3 la hauteur pondérée par l'énergie : les mêmes braises aux hauteurs 1 et 3 donnent y = 2,5 (< 1e-5), et non la
-//      moyenne simple 2 ; CONTRE-ÉPREUVE : NK_WS_MUTATION=vfx-lumieres-hauteur le rougit ;
-//   L4 rien en silence : 1030 braises -> 6 refusées comptées, 1024 retenues, une lumière de 1024 braises ; une braise
-//      de hauteur NaN n'entre pas dans la hauteur (y = 2 exactement, fini).
-// L1 et L4 comptent ce que le noyau rend (ses propres critères N3 et N5 sont dans NKVFXCore_Tests) ; L2 et L3 jugent ce
-// que NKVFX ajoute (le passage du plan (x, z) au noyau, la hauteur), d'où leurs deux mutations dans le produit.
-// =============================================================================
+/**
+ * @file test_lumieres_emises.cpp
+ * @brief test_lumieres_emises.cpp (NKVFX, 10/12/2026)
+ * @details LE BANC DES LUMIÈRES ÉMISES 3D (NKVFX/NkVfxLumieresEmises), le premier usage de NKVFXCore par NKVFX. Critères ÉCRITS
+ *          AVANT LA MESURE :
+ *            L1 l'énergie des lumières = celle des braises quand le plafond mord (5 cellules, 2 lumières : 2 rendues, 3
+ *               fusionnées, écart relatif < 1e-5) ; NÉGATIF dans ce binaire : la même mesure, une lumière retirée, rougit ;
+ *            L2 les axes : deux braises d'une cellule en (x 0,1 ; z 0,7 ; énergie 1) et (x 0,5 ; z 0,7 ; énergie 3) donnent
+ *               x = 0,4 et z = 0,7 (< 1e-6) ; CONTRE-ÉPREUVE : NK_WS_MUTATION=vfx-lumieres-axes (x et z échangés) le rougit ;
+ *            L3 la hauteur pondérée par l'énergie : les mêmes braises aux hauteurs 1 et 3 donnent y = 2,5 (< 1e-5), et non la
+ *               moyenne simple 2 ; CONTRE-ÉPREUVE : NK_WS_MUTATION=vfx-lumieres-hauteur le rougit ;
+ *            L4 rien en silence : 1030 braises -> 6 refusées comptées, 1024 retenues, une lumière de 1024 braises ; une braise
+ *               de hauteur NaN n'entre pas dans la hauteur (y = 2 exactement, fini).
+ *          L1 et L4 comptent ce que le noyau rend (ses propres critères N3 et N5 sont dans NKVFXCore_Tests) ; L2 et L3 jugent ce
+ *          que NKVFX ajoute (le passage du plan (x, z) au noyau, la hauteur), d'où leurs deux mutations dans le produit.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>

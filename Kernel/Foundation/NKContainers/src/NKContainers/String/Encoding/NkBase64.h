@@ -1,20 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkBase64.h
-// =============================================================================
-// Description :
-//   Les déclarations de l'encodage et du décodage en base 64.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
-// -----------------------------------------------------------------------------
-// FICHIER: Core\NKCore\src\NKCore\Encoding\NkBase64.h
-// DESCRIPTION: Base64 encoding/decoding
-// DATE: 2026-02-07
-// -----------------------------------------------------------------------------
+/**
+ * @file NkBase64.h
+ * @brief Les déclarations de l'encodage et du décodage en base 64.
+ * @details Base64 encoding/decoding
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 

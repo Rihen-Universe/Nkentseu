@@ -1,10 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkRoadSurface.cpp — la chaussée sentie par la roue, et sa dégradation par
-// calcul (16/11/2026). Voir NkRoadSurface.h pour le pourquoi.
-// =============================================================================
+/**
+ * @file NkRoadSurface.cpp
+ * @brief la chaussée sentie par la roue, et sa dégradation par
+ *        calcul (16/11/2026). Voir NkRoadSurface.h pour le pourquoi.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKPhysics/NkRoadSurface.h"
 #include "NKMath/NkFunctions.h"
 

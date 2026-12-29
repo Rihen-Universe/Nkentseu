@@ -1,14 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-#pragma once
+/**
+ * @file NkGraphGroup.inl
+ * @brief Implantation de REGROUPER / DEGROUPER.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
-// -----------------------------------------------------------------------------
-// @File    NkGraphGroup.inl
-// @Brief   Implantation de REGROUPER / DEGROUPER.
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
+#pragma once
 
 namespace nkentseu {
 	namespace graph {

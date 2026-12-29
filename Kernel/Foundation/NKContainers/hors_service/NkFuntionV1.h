@@ -1,47 +1,31 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkFuntionV1.h
-// =============================================================================
-// Description :
-//   Les foncteurs utilitaires de Nkentseu.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
-// -----------------------------------------------------------------------------
-// FICHIER: NKCore\Functional\NkFunctional.h
-// DESCRIPTION: Foncteurs utilitaires pour le framework Nkentseu (équivalents STL::functional)
-// DATE: 2025-06-10
-// VERSION: 1.0.0
-// LICENCE: Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-//
-// RÉSUMÉ:
-//   Fournit des foncteurs génériques pour les opérations de hachage, comparaison
-//   et logique, similaires aux fonctionnalités de <functional> de la STL.
-//
-// CARACTÉRISTIQUES:
-//   - NkHash : Fonction de hachage générique avec spécialisations pour types primitifs
-//   - NkEqual / NkLess / NkGreater : Comparateurs pour ordres et égalité
-//   - NkLogicalAnd / NkLogicalOr / NkLogicalNot : Opérateurs logiques génériques
-//   - Compatible constexpr pour évaluation à la compilation
-//   - Spécialisations optimisées pour int32/64, uint32/64, float32/64, NkString
-//
-// DÉPENDANCES:
-//   - NKCore/NkTypes.h    : Définition des types fondamentaux (usize, float32, etc.)
-//   - NKCore/NkTraits.h   : Utilitaires méta-programmation et traits
-//   - NKContainers/String/NkString.h : Chaîne de caractères pour spécialisation NkHash
-//
-// -----------------------------------------------------------------------------
-
 /**
  * @file NkFuntionV1.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Ancienne version des foncteurs (NkHash, NkEqual, NkLess…), gardée pour mémoire.
+ * @details Les foncteurs utilitaires de Nkentseu.
+ *
+ *          FICHIER: NKCore\Functional\NkFunctional.h
+ *          Foncteurs utilitaires pour le framework Nkentseu (équivalents STL::functional)
+ *          VERSION: 1.0.0
+ *
+ *          RÉSUMÉ:
+ *            Fournit des foncteurs génériques pour les opérations de hachage, comparaison
+ *            et logique, similaires aux fonctionnalités de <functional> de la STL.
+ *
+ *          CARACTÉRISTIQUES:
+ *            - NkHash : Fonction de hachage générique avec spécialisations pour types primitifs
+ *            - NkEqual / NkLess / NkGreater : Comparateurs pour ordres et égalité
+ *            - NkLogicalAnd / NkLogicalOr / NkLogicalNot : Opérateurs logiques génériques
+ *            - Compatible constexpr pour évaluation à la compilation
+ *            - Spécialisations optimisées pour int32/64, uint32/64, float32/64, NkString
+ *
+ *          DÉPENDANCES:
+ *            - NKCore/NkTypes.h    : Définition des types fondamentaux (usize, float32, etc.)
+ *            - NKCore/NkTraits.h   : Utilitaires méta-programmation et traits
+ *            - NKContainers/String/NkString.h : Chaîne de caractères pour spécialisation NkHash
  * @note Aucun fichier ne l'inclut : la version en service est NkFunctional.h. Son bandeau porte encore
  *       l'ancien chemin NKCore\Functional\NkFunctional.h.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -740,11 +724,6 @@ namespace nkentseu {
  *    - Comparateurs contextuels : NkLess avec pointeur vers un contexte de comparaison externe
  *    - Prédicats paramétrés : NkLessThan<T>(threshold) pour des comparaisons avec borne dynamique
  */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-//
 // Création : 2025-06-10 par TEUGUIA TADJUIDJE Rodolf
 // Dernière modification : 2026-04-26 (restructuration et documentation complète)
 // ============================================================

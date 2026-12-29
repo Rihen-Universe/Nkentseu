@@ -1,17 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkSet.h
-// =============================================================================
-// Description :
-//   Ensemble ordonné, implémenté par arbre rouge-noir.
-//
-// Date : 2026-02-09
-// Version : 1.0.0
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkSet.h
+ * @brief Ensemble ordonné, implémenté par arbre rouge-noir.
+ * @details Version : 1.0.0
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -1381,11 +1374,6 @@ namespace nkentseu {
  *    - Implémenter les opérations ensemblistes : union(), intersection(), difference()
  *    - Ajouter un constructeur range : NkSet(InputIt first, InputIt last)
  */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-//
 // Généré par Rihen le 2026-02-05 22:26:13
 // Dernière modification : 2026-04-26 (restructuration et documentation)
 // ============================================================

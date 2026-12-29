@@ -1,30 +1,27 @@
+/**
+ * @file NkRigMath.h
+ * @brief Les quelques calculs de vecteurs et de repères du rig, de la peau et des formes, écrits composante par
+ *        composante, angles en radians, sans matrice implicite.
+ * @details Rig/ — le rig 3D : armature editable (tete/queue/roulis), rig automatique, document du rig.
+ *
+ *          FICHIER: NKAnima/Rig/NkRigMath.h
+ *          les QUELQUES calculs de vecteurs dont le rig, la peau et les
+ *            formes ont besoin, ecrits composante par composante.
+ *
+ *          ⚠️ POURQUOI PAS LES OPERATEURS DE NKMath DIRECTEMENT. Ils existent (et sont
+ *             employes quand ils suffisent), mais deux pieges ont deja coute ici :
+ *             `NkMat4f m;` est une matrice NULLE (pas l'identite), et les angles passent
+ *             par `NkAngle` dont l'unite se lit mal a l'appel. Les fonctions ci-dessous
+ *             disent leur unite (radians) et ne construisent jamais de matrice implicite.
+ * @ingroup NKAnima
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKANIMA_NKRIGMATH_H__
 #define __NKENTSEU_NKANIMA_NKRIGMATH_H__
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// Rig/ — le rig 3D : armature editable (tete/queue/roulis), rig automatique, document du rig.
-// -----------------------------------------------------------------------------
-// FICHIER: NKAnima/Rig/NkRigMath.h
-// DESCRIPTION: les QUELQUES calculs de vecteurs dont le rig, la peau et les
-//   formes ont besoin, ecrits composante par composante.
-//
-// ⚠️ POURQUOI PAS LES OPERATEURS DE NKMath DIRECTEMENT. Ils existent (et sont
-//    employes quand ils suffisent), mais deux pieges ont deja coute ici :
-//    `NkMat4f m;` est une matrice NULLE (pas l'identite), et les angles passent
-//    par `NkAngle` dont l'unite se lit mal a l'appel. Les fonctions ci-dessous
-//    disent leur unite (radians) et ne construisent jamais de matrice implicite.
-// -----------------------------------------------------------------------------
-
-/**
- * @file NkRigMath.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Les quelques calculs de vecteurs et de repères du rig, de la peau et des formes, écrits composante par
- *        composante, angles en radians, sans matrice implicite.
- * @ingroup NKAnima
- */
 
 #include "NKMath/NKMath.h"
 

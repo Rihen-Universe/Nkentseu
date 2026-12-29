@@ -1,23 +1,20 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// test_entete_liveness.cpp
-//
-// NKVFX/NkVfxLiveness.h compile SEUL et s'emploie : cette unite de traduction n'inclut QUE lui (et le cadre
-// de test). Premier banc du module NKVFX.
-//
-// POURQUOI (22/10/2026) : l'epreuve des kits du 21/10 (un programme qui inclut l'en-tete) l'a trouve non
-// autonome : NK_FORCE_INLINE est defini par NKMath/NkFunctions.h, qu'il n'incluait pas. Les deux seuls
-// fichiers du depot qui l'emploient (test_ocean_grille.cpp, NkEauEcsProbe) incluaient d'autres en-tetes avant.
-//
-// PRE-ENREGISTREMENT :
-//   (l1) detail::NkMedian : impair, pair, vide ;
-//   (l2) NkMeasureLiveness sur un tick dont le travail est proportionnel a la resolution : un rapport
-//        resHigh/resLow nettement superieur a 1 (le tick s'execute) ; sur un tick qui ne fait rien de la
-//        resolution : un rapport proche de 1 ; tick nul : rapport 0.
-// Contre-epreuve : retirer l'inclusion de NKMath/NkFunctions.h de l'en-tete : ce fichier ne compile plus.
-// =============================================================================
+/**
+ * @file test_entete_liveness.cpp
+ * @brief NKVFX/NkVfxLiveness.h compile SEUL et s'emploie : cette unite de traduction n'inclut QUE lui (et le cadre
+ *        de test). Premier banc du module NKVFX.
+ * @details POURQUOI (22/10/2026) : l'epreuve des kits du 21/10 (un programme qui inclut l'en-tete) l'a trouve non
+ *          autonome : NK_FORCE_INLINE est defini par NKMath/NkFunctions.h, qu'il n'incluait pas. Les deux seuls
+ *          fichiers du depot qui l'emploient (test_ocean_grille.cpp, NkEauEcsProbe) incluaient d'autres en-tetes avant.
+ *
+ *          PRE-ENREGISTREMENT :
+ *            (l1) detail::NkMedian : impair, pair, vide ;
+ *            (l2) NkMeasureLiveness sur un tick dont le travail est proportionnel a la resolution : un rapport
+ *                 resHigh/resLow nettement superieur a 1 (le tick s'execute) ; sur un tick qui ne fait rien de la
+ *                 resolution : un rapport proche de 1 ; tick nul : rapport 0.
+ *          Contre-epreuve : retirer l'inclusion de NKMath/NkFunctions.h de l'en-tete : ce fichier ne compile plus.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>

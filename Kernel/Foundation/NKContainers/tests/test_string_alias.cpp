@@ -1,45 +1,35 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// test_string_alias.cpp
-// =============================================================================
-// Description :
-//   Les essais de NkString recevant un pointeur pris dans son propre tampon.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
-// =============================================================================
-// test_string_alias.cpp
-//
-// NkString recoit-elle sans dommage un pointeur (ou une vue) pris DANS son propre
-// tampon ? `s.Append(s)`, `s += s`, `s += s.CStr() + 3`, `s.Insert(5, s)`,
-// `s = s.View()...` s'ecrivent sans y penser et std::string les tient.
-//
-// POURQUOI (08/10) : meme famille que NkVector::PushBack(v[0]) (test_vector.cpp,
-// NKContainersVectorAlias). `Append` grandissait le tampon PUIS copiait depuis
-// `str` -- qui designait l'ancien tampon, libere. ASan (clang 18) :
-// heap-use-after-free, NkMemCopy <- NkString::Append.
-//
-// PRE-ENREGISTREMENT (ecrit avant le premier chiffre) : chaque cas compare a ce
-// que std::string rend pour la meme operation, octet pour octet et en longueur.
-//   (s1) Append(soi), chaine sur le tas            (s2) += soi
-//   (s3) += CStr() + 3                              (s4) Append(pointeur interne, n)
-//   (s5) Append(soi) six fois depuis une PETITE chaine (tampon interne -> tas)
-//   (s6) Insert(vue interne)                        (s7) Insert(soi)
-//   (s8) Insert(CStr() + 4)                         (s9) = vue interne
-//   (s10) Replace par une vue interne, longueur egale puis differente
-//   (s11) temoin : les memes operations avec une source ETRANGERE ne changent pas
-//
-// ⚠️ CE QUE CE BANC NE VOIT PAS SEUL. Sans assainisseur, l'ancien code passe sur
-//    toute machine dont le tas rend le bloc libere intact (Windows). Il echoue
-//    sous Linux (le tas y ecrit son chainage dans le bloc) et, partout, sous
-//    AddressSanitizer. Contre-epreuve du 08/10 (WSL, clang 18, glibc) avec le
-//    NkString.cpp d'avant : 9 assertions sur 17 echouent sans assainisseur (seul
-//    (s11) passe entier) ; sous ASan, 8 echouent et trois rapports
-//    heap-use-after-free sortent. Avec la garde : 17 sur 17, aucun rapport.
-// =============================================================================
+/**
+ * @file test_string_alias.cpp
+ * @brief Les essais de NkString recevant un pointeur pris dans son propre tampon.
+ * @details NkString recoit-elle sans dommage un pointeur (ou une vue) pris DANS son propre
+ *          tampon ? `s.Append(s)`, `s += s`, `s += s.CStr() + 3`, `s.Insert(5, s)`,
+ *          `s = s.View()...` s'ecrivent sans y penser et std::string les tient.
+ *
+ *          POURQUOI (08/10) : meme famille que NkVector::PushBack(v[0]) (test_vector.cpp,
+ *          NKContainersVectorAlias). `Append` grandissait le tampon PUIS copiait depuis
+ *          `str` -- qui designait l'ancien tampon, libere. ASan (clang 18) :
+ *          heap-use-after-free, NkMemCopy <- NkString::Append.
+ *
+ *          PRE-ENREGISTREMENT (ecrit avant le premier chiffre) : chaque cas compare a ce
+ *          que std::string rend pour la meme operation, octet pour octet et en longueur.
+ *            (s1) Append(soi), chaine sur le tas            (s2) += soi
+ *            (s3) += CStr() + 3                              (s4) Append(pointeur interne, n)
+ *            (s5) Append(soi) six fois depuis une PETITE chaine (tampon interne -> tas)
+ *            (s6) Insert(vue interne)                        (s7) Insert(soi)
+ *            (s8) Insert(CStr() + 4)                         (s9) = vue interne
+ *            (s10) Replace par une vue interne, longueur egale puis differente
+ *            (s11) temoin : les memes operations avec une source ETRANGERE ne changent pas
+ *
+ *          ⚠️ CE QUE CE BANC NE VOIT PAS SEUL. Sans assainisseur, l'ancien code passe sur
+ *             toute machine dont le tas rend le bloc libere intact (Windows). Il echoue
+ *             sous Linux (le tas y ecrit son chainage dans le bloc) et, partout, sous
+ *             AddressSanitizer. Contre-epreuve du 08/10 (WSL, clang 18, glibc) avec le
+ *             NkString.cpp d'avant : 9 assertions sur 17 echouent sans assainisseur (seul
+ *             (s11) passe entier) ; sous ASan, 8 echouent et trois rapports
+ *             heap-use-after-free sortent. Avec la garde : 17 sur 17, aucun rapport.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>

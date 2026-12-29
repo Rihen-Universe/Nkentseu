@@ -1,142 +1,139 @@
+/**
+ * @file NkCloth.h
+ * @brief Tissu en dynamique par positions (XPBD) sur le processeur : nappes et panneaux, épingles à cible,
+ *        collisions avec des formes et avec le corps, auto-collision, vent et mouillage.
+ * @details TISSU en dynamique par positions (XPBD), sur le CPU (2026-09-05).
+ *          Famille 3 de ROADMAP_PRODUITS.md §6 ; décisions dans Engine/Noge/DECISIONS_RODOLF.md
+ *          (bloc « tissu »).
+ *
+ *          MÉTHODE : Position-Based Dynamics (Müller, Heidelberger, Hennix, Ratcliff,
+ *          « Position Based Dynamics », VRIPhys 2006 / JVCIR 2007) avec la RAIDEUR de
+ *          XPBD (Macklin, Müller, Chentanez, « XPBD: Position-Based Simulation of
+ *          Compliant Constrained Dynamics », MIG 2016), et les sous-pas de Macklin et al.,
+ *          « Small Steps in Physics Simulation », SCA 2019. Un pas de temps dt, découpé
+ *          en `substeps` sous-pas de h = dt / substeps :
+ *            1. prédiction : v += h (g + F_ext / m) ; x_prev = x ; x += h v         (Müller 2007 §3.1)
+ *            2. lambda = 0 ; puis `iterations` fois, Gauss-Seidel sur les contraintes :
+ *                 C(x_a, x_b) = |x_a - x_b| - l0                                     (Müller 2007 §4.1)
+ *                 alpha~ = alpha / h²         <- la compliance, INDÉPENDANTE de h et des itérations
+ *                 dlambda = (-C - alpha~ lambda) / (w_a + w_b + alpha~)              (XPBD 2016 éq. 18)
+ *                 lambda += dlambda ; x_a += w_a dlambda n ; x_b -= w_b dlambda n     (éq. 17)
+ *               C'est ce qui distingue XPBD de PBD : en PBD, dlambda = -k C / (w_a + w_b)
+ *               et l'élongation résiduelle dépend du nombre d'itérations et du pas
+ *               (Müller 2007 §3.3, k' = 1 - (1 - k)^(1/n)). Ici alpha est en m/N : 0 =
+ *               inextensible, et le témoin (d) « dt et dt/2 -> même élongation » le prouve.
+ *               La mutation `params.xpbd = false` rejoue PBD pur (alpha ignorée) : (d) rougit.
+ *               CONVERGENCE, mesurée le 05/09 (nappe 32 x 32, Release, témoins (a) et (d)) :
+ *               lambda est remis à zéro à chaque sous-pas (XPBD 2016 §3.3) et n_it passes de
+ *               Gauss-Seidel ne propagent pas la charge le long d'une colonne de k maillons
+ *               (diffusif, O(k²) itérations). À 4 sous-pas x 4 itérations, l'élongation d'équilibre
+ *               n'est pas celle de la compliance mais ~ alpha F_1 / n_it + 2 g h² / n_it (une
+ *               particule de charge, un terme en h²) : (d) donnait 0,35 % / 0,16 % entre dt et
+ *               dt/2 -- rouge sur un solveur juste mais non convergé. Ce sont les SOUS-PAS qui
+ *               convergent (Macklin 2019), pas les itérations :
+ *                 sous-pas x itérations | (a) étirement max | (d) écart dt / dt/2
+ *                           4 x 4       |     21,8 %        |     55 %
+ *                           4 x 16      |      5,5 %        |     14 %
+ *                           4 x 64      |      1,5 %        |    0,02 %
+ *                          16 x 4       |      1,45 %       |     1,1 %
+ *                          16 x 8       |      0,82 %       |     0,06 %
+ *                          32 x 4       |      0,43 %       |     0,26 %
+ *               LOT BUDGET (05/09, 04h — Rodolf : « est-ce que ça va supporter du temps réel ? ») :
+ *               la table ci-dessus a été mesurée avec bendCompliance = 0,01 m/N, soit alpha~ = 576
+ *               contre 2w = 10 240 -- une flexion quasi RIGIDE (une plaque, pas un tissu), et
+ *               c'est elle qui exigeait 32 sous-pas. À bendCompliance = 1 m/N (alpha~ = 57 600,
+ *               la flexion cède) la même mesure donne, écart (d) dt / dt/2 :
+ *                 sous-pas x it | bend 0,01 | bend 1,0 || (a) max, bend 1,0
+ *                      8 x 1    |   52 %    |   19 %   ||   21 %
+ *                     16 x 1    |   27 %    |   7,0 %  ||   6,4 %
+ *                     32 x 1    |   11 %    |   2,9 %  ||   1,7 %
+ *                      8 x 2    |   40 %    |   7,4 %  ||   12 %
+ *                     16 x 2    |   9,6 %   |   0,64 % ||   3,4 %     <- DÉFAUT (32 passes)
+ *                     32 x 2    |   1,3 %   |   0,27 % ||   0,88 %
+ *               Défaut 16 x 2 : (b) (c) (d) (e) (g) verts. La scène (a) (deux coins épinglés à
+ *               exactement la largeur : la rangée haute est une corde tendue à sa longueur,
+ *               tension infinie sans sag) reste la scène singulière et garde 32 x 2 dans son
+ *               témoin, dit là-bas.
+ *               Le DÉMARRAGE À CHAUD de lambda (appliqué une fois avant d'itérer, comme le kappa
+ *               du DFSPH) a été essayé et RETIRÉ : échelle 1,0 et 0,9 -> NaN en moins d'une
+ *               seconde, 0,7 -> explosion (vmax 52 m/s), 0,5 -> stable mais pas plus convergé
+ *               (0,24 % / 0,14 %). Un lambda mémorisé se rejoue par la vitesse (la correction de
+ *               position du sous-pas précédent est déjà dans v) : il compte deux fois.
+ *            3. collisions avec les formes du monde (sphère, capsule, plan, boîte alignée)
+ *               par projection hors de la surface à `thickness` (Müller 2007 §4.4, contrainte
+ *               d'inégalité) ; auto-collision par hachage spatial (NkSpatialHash, Teschner
+ *               2003), paires non voisines à moins de 2 x thickness, projetées à parts de masse.
+ *               La LISTE DES PAIRES candidates (rayon de recherche = contact 2r + MARGE) est
+ *               relue à chaque itération de chaque sous-pas et RECONSTRUITE seulement quand
+ *               elle peut être devenue fausse -- même schéma que les listes de voisines du SPH.
+ *               Le critère est EXACT (une borne, pas une estimation) : à chaque sous-pas, le
+ *               déplacement d_i de chaque particule depuis la dernière liste est comparé au
+ *               déplacement MOYEN de la nappe ; deux particules ne peuvent s'être rapprochées
+ *               de plus de 2 max_i |d_i - d_moyen|, donc la liste est valable tant que cette
+ *               quantité reste sous la marge. En chute libre tout bouge ensemble : zéro
+ *               reconstruction ; à l'impact, quelques-unes. Marge = max(2r, selfMarginK x vmax x
+ *               dt), vmax du pas précédent. Mesuré le 05/09 (Release, 32 x 4) : la traversée des
+ *               27 cellules à CHAQUE itération coûtait 50 ms sur 61 à 32 x 32 (solveur seul :
+ *               11-16 ms) ; une liste par PAS avec marge 2 vmax dt coûtait 0,9-3,4 s à 128 x 128
+ *               (rayon 84 mm pour 7,9 mm d'espacement : 350 voisines) ; une marge fixe 2r avec le
+ *               critère « dérive 2 vmax h » (estimé, pas mesuré) se reconstruisait 11 fois par
+ *               image à 256 x 256 (r = 3,8 mm) contre 1 à 32 x 32 -- O(v / r) en nombre.
+ *               Frottement EN POSITION sur chaque contact (Macklin et al., « Unified Particle
+ *               Physics for Real-Time Applications », SIGGRAPH 2014, §6.1 éq. 23) : le
+ *               glissement tangentiel du sous-pas est annulé s'il est < mu d (statique), sinon
+ *               réduit de mu d (cinétique). Mesuré : en vitesse (v_t *= 1 - mu), la nappe
+ *               posée sur la sphère glissait et tombait à t = 4 s.
+ *            4. vitesses : v = (x - x_prev) / h ; amortissement v *= (1 - damping h).
+ *
+ *          FLEXION : contrainte de DISTANCE entre sommets opposés (deux arêtes d'écart,
+ *          « bend spring » de Provot, « Deformation Constraints in a Mass-Spring Model »,
+ *          GI 1995), pas l'angle dièdre de Müller 2007 §4.3. Choix, dit : même
+ *          projection que les autres contraintes (un seul code, une seule formule XPBD),
+ *          pas de singularité à plat (le gradient de l'angle dièdre s'annule quand les
+ *          deux triangles sont coplanaires : c'est précisément la position de repos
+ *          d'une nappe), coût d'une arête. Ce qu'on perd : la flexion « vraie »
+ *          (indépendante de l'étirement) sur un maillage triangulé quelconque — nommé,
+ *          pour le jour où le tissu quitte la grille.
+ *
+ *          STOCKAGE : colonnes SoA propres (pos, prev, vel, invMass, mass), pas
+ *          `NkIParticleStore`. Mesuré : le stockage des particules est celui d'un
+ *          ÉMETTEUR (naissances/morts, pile d'emplacements libres, tampon d'instances
+ *          du quad, `NkIDevice`, `NkEmitterDesc`) et vit dans NKRenderer ; un tissu est
+ *          un MAILLAGE à topologie fixe, sans naissance ni mort, dessiné comme un
+ *          maillage, et NKPhysics ne voit pas NKRenderer. Le réutiliser aurait tiré le
+ *          tissu dans le système d'effets ou le renderer dans la physique. Même forme
+ *          (une colonne par attribut, pointeurs bruts pris une fois par pas — mesuré
+ *          le 04/09 sur les particules : operator[] non inliné en Debug).
+ *
+ *          COLLIDERS EN MOUVEMENT (2026-09-05, vêtements sur mannequin) : l'appelant écrit dans
+ *          `colliders` la pose de FIN de pas (les capsules du squelette animé à t + dt) ; le
+ *          tissu garde dans `collidersPrev` la pose de début (copiée en fin de pas). Quand les
+ *          deux listes ont la même taille et `params.colliderMotion`, chaque sous-pas s voit
+ *          la forme INTERPOLÉE à (s + 1) / sous-pas (p0, p1, rayon), et le frottement lit la
+ *          VITESSE du collider : le glissement tangentiel du sous-pas est mesuré RELATIVEMENT
+ *          au point de contact du collider ((x - x_prev) - v_c h), sinon le frottement
+ *          statique annulerait aussi le mouvement que le corps impose au tissu, et un bras qui
+ *          bouge laisserait la manche derrière lui (témoin (h5) de test_garment.cpp,
+ *          contre-épreuve colliderMotion = false). L'anti-tunnel vient de l'interpolation :
+ *          une capsule qui parcourt 33 mm par image (2 m/s à 60 Hz) n'en parcourt que 2 par
+ *          sous-pas, sous l'épaisseur + rayon ; sans interpolation elle saute par-dessus une
+ *          nappe fine. Pas de balayage continu (CCD) : nommé, non fait.
+ *
+ *          ÉPINGLES À CIBLE : une particule épinglée (masse inverse 0) peut recevoir une CIBLE
+ *          par pas (SetPinTarget) -- la position d'un os animé. Elle y va LINÉAIREMENT sur les
+ *          sous-pas (pas un saut au premier), et sa vitesse (cible - départ) / dt est vue par
+ *          l'auto-collision et le frottement. C'est ce qui attache un vêtement à un squelette.
+ *
+ *          Zéro STL. Aucune allocation par pas en régime établi.
+ * @ingroup PhysicsModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKPHYSICS_NKCLOTH_H__
 #define __NKENTSEU_NKPHYSICS_NKCLOTH_H__
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-/**
- * @file NkCloth.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Tissu en dynamique par positions (XPBD) sur le processeur : nappes et panneaux, épingles à cible,
- *        collisions avec des formes et avec le corps, auto-collision, vent et mouillage.
- * @ingroup PhysicsModule
- */
-// =============================================================================
-// NkCloth.h — TISSU en dynamique par positions (XPBD), sur le CPU (2026-09-05).
-// Famille 3 de ROADMAP_PRODUITS.md §6 ; décisions dans Engine/Noge/DECISIONS_RODOLF.md
-// (bloc « tissu »).
-//
-// MÉTHODE : Position-Based Dynamics (Müller, Heidelberger, Hennix, Ratcliff,
-// « Position Based Dynamics », VRIPhys 2006 / JVCIR 2007) avec la RAIDEUR de
-// XPBD (Macklin, Müller, Chentanez, « XPBD: Position-Based Simulation of
-// Compliant Constrained Dynamics », MIG 2016), et les sous-pas de Macklin et al.,
-// « Small Steps in Physics Simulation », SCA 2019. Un pas de temps dt, découpé
-// en `substeps` sous-pas de h = dt / substeps :
-//   1. prédiction : v += h (g + F_ext / m) ; x_prev = x ; x += h v         (Müller 2007 §3.1)
-//   2. lambda = 0 ; puis `iterations` fois, Gauss-Seidel sur les contraintes :
-//        C(x_a, x_b) = |x_a - x_b| - l0                                     (Müller 2007 §4.1)
-//        alpha~ = alpha / h²         <- la compliance, INDÉPENDANTE de h et des itérations
-//        dlambda = (-C - alpha~ lambda) / (w_a + w_b + alpha~)              (XPBD 2016 éq. 18)
-//        lambda += dlambda ; x_a += w_a dlambda n ; x_b -= w_b dlambda n     (éq. 17)
-//      C'est ce qui distingue XPBD de PBD : en PBD, dlambda = -k C / (w_a + w_b)
-//      et l'élongation résiduelle dépend du nombre d'itérations et du pas
-//      (Müller 2007 §3.3, k' = 1 - (1 - k)^(1/n)). Ici alpha est en m/N : 0 =
-//      inextensible, et le témoin (d) « dt et dt/2 -> même élongation » le prouve.
-//      La mutation `params.xpbd = false` rejoue PBD pur (alpha ignorée) : (d) rougit.
-//      CONVERGENCE, mesurée le 05/09 (nappe 32 x 32, Release, témoins (a) et (d)) :
-//      lambda est remis à zéro à chaque sous-pas (XPBD 2016 §3.3) et n_it passes de
-//      Gauss-Seidel ne propagent pas la charge le long d'une colonne de k maillons
-//      (diffusif, O(k²) itérations). À 4 sous-pas x 4 itérations, l'élongation d'équilibre
-//      n'est pas celle de la compliance mais ~ alpha F_1 / n_it + 2 g h² / n_it (une
-//      particule de charge, un terme en h²) : (d) donnait 0,35 % / 0,16 % entre dt et
-//      dt/2 -- rouge sur un solveur juste mais non convergé. Ce sont les SOUS-PAS qui
-//      convergent (Macklin 2019), pas les itérations :
-//        sous-pas x itérations | (a) étirement max | (d) écart dt / dt/2
-//                  4 x 4       |     21,8 %        |     55 %
-//                  4 x 16      |      5,5 %        |     14 %
-//                  4 x 64      |      1,5 %        |    0,02 %
-//                 16 x 4       |      1,45 %       |     1,1 %
-//                 16 x 8       |      0,82 %       |     0,06 %
-//                 32 x 4       |      0,43 %       |     0,26 %
-//      LOT BUDGET (05/09, 04h — Rodolf : « est-ce que ça va supporter du temps réel ? ») :
-//      la table ci-dessus a été mesurée avec bendCompliance = 0,01 m/N, soit alpha~ = 576
-//      contre 2w = 10 240 -- une flexion quasi RIGIDE (une plaque, pas un tissu), et
-//      c'est elle qui exigeait 32 sous-pas. À bendCompliance = 1 m/N (alpha~ = 57 600,
-//      la flexion cède) la même mesure donne, écart (d) dt / dt/2 :
-//        sous-pas x it | bend 0,01 | bend 1,0 || (a) max, bend 1,0
-//             8 x 1    |   52 %    |   19 %   ||   21 %
-//            16 x 1    |   27 %    |   7,0 %  ||   6,4 %
-//            32 x 1    |   11 %    |   2,9 %  ||   1,7 %
-//             8 x 2    |   40 %    |   7,4 %  ||   12 %
-//            16 x 2    |   9,6 %   |   0,64 % ||   3,4 %     <- DÉFAUT (32 passes)
-//            32 x 2    |   1,3 %   |   0,27 % ||   0,88 %
-//      Défaut 16 x 2 : (b) (c) (d) (e) (g) verts. La scène (a) (deux coins épinglés à
-//      exactement la largeur : la rangée haute est une corde tendue à sa longueur,
-//      tension infinie sans sag) reste la scène singulière et garde 32 x 2 dans son
-//      témoin, dit là-bas.
-//      Le DÉMARRAGE À CHAUD de lambda (appliqué une fois avant d'itérer, comme le kappa
-//      du DFSPH) a été essayé et RETIRÉ : échelle 1,0 et 0,9 -> NaN en moins d'une
-//      seconde, 0,7 -> explosion (vmax 52 m/s), 0,5 -> stable mais pas plus convergé
-//      (0,24 % / 0,14 %). Un lambda mémorisé se rejoue par la vitesse (la correction de
-//      position du sous-pas précédent est déjà dans v) : il compte deux fois.
-//   3. collisions avec les formes du monde (sphère, capsule, plan, boîte alignée)
-//      par projection hors de la surface à `thickness` (Müller 2007 §4.4, contrainte
-//      d'inégalité) ; auto-collision par hachage spatial (NkSpatialHash, Teschner
-//      2003), paires non voisines à moins de 2 x thickness, projetées à parts de masse.
-//      La LISTE DES PAIRES candidates (rayon de recherche = contact 2r + MARGE) est
-//      relue à chaque itération de chaque sous-pas et RECONSTRUITE seulement quand
-//      elle peut être devenue fausse -- même schéma que les listes de voisines du SPH.
-//      Le critère est EXACT (une borne, pas une estimation) : à chaque sous-pas, le
-//      déplacement d_i de chaque particule depuis la dernière liste est comparé au
-//      déplacement MOYEN de la nappe ; deux particules ne peuvent s'être rapprochées
-//      de plus de 2 max_i |d_i - d_moyen|, donc la liste est valable tant que cette
-//      quantité reste sous la marge. En chute libre tout bouge ensemble : zéro
-//      reconstruction ; à l'impact, quelques-unes. Marge = max(2r, selfMarginK x vmax x
-//      dt), vmax du pas précédent. Mesuré le 05/09 (Release, 32 x 4) : la traversée des
-//      27 cellules à CHAQUE itération coûtait 50 ms sur 61 à 32 x 32 (solveur seul :
-//      11-16 ms) ; une liste par PAS avec marge 2 vmax dt coûtait 0,9-3,4 s à 128 x 128
-//      (rayon 84 mm pour 7,9 mm d'espacement : 350 voisines) ; une marge fixe 2r avec le
-//      critère « dérive 2 vmax h » (estimé, pas mesuré) se reconstruisait 11 fois par
-//      image à 256 x 256 (r = 3,8 mm) contre 1 à 32 x 32 -- O(v / r) en nombre.
-//      Frottement EN POSITION sur chaque contact (Macklin et al., « Unified Particle
-//      Physics for Real-Time Applications », SIGGRAPH 2014, §6.1 éq. 23) : le
-//      glissement tangentiel du sous-pas est annulé s'il est < mu d (statique), sinon
-//      réduit de mu d (cinétique). Mesuré : en vitesse (v_t *= 1 - mu), la nappe
-//      posée sur la sphère glissait et tombait à t = 4 s.
-//   4. vitesses : v = (x - x_prev) / h ; amortissement v *= (1 - damping h).
-//
-// FLEXION : contrainte de DISTANCE entre sommets opposés (deux arêtes d'écart,
-// « bend spring » de Provot, « Deformation Constraints in a Mass-Spring Model »,
-// GI 1995), pas l'angle dièdre de Müller 2007 §4.3. Choix, dit : même
-// projection que les autres contraintes (un seul code, une seule formule XPBD),
-// pas de singularité à plat (le gradient de l'angle dièdre s'annule quand les
-// deux triangles sont coplanaires : c'est précisément la position de repos
-// d'une nappe), coût d'une arête. Ce qu'on perd : la flexion « vraie »
-// (indépendante de l'étirement) sur un maillage triangulé quelconque — nommé,
-// pour le jour où le tissu quitte la grille.
-//
-// STOCKAGE : colonnes SoA propres (pos, prev, vel, invMass, mass), pas
-// `NkIParticleStore`. Mesuré : le stockage des particules est celui d'un
-// ÉMETTEUR (naissances/morts, pile d'emplacements libres, tampon d'instances
-// du quad, `NkIDevice`, `NkEmitterDesc`) et vit dans NKRenderer ; un tissu est
-// un MAILLAGE à topologie fixe, sans naissance ni mort, dessiné comme un
-// maillage, et NKPhysics ne voit pas NKRenderer. Le réutiliser aurait tiré le
-// tissu dans le système d'effets ou le renderer dans la physique. Même forme
-// (une colonne par attribut, pointeurs bruts pris une fois par pas — mesuré
-// le 04/09 sur les particules : operator[] non inliné en Debug).
-//
-// COLLIDERS EN MOUVEMENT (2026-09-05, vêtements sur mannequin) : l'appelant écrit dans
-// `colliders` la pose de FIN de pas (les capsules du squelette animé à t + dt) ; le
-// tissu garde dans `collidersPrev` la pose de début (copiée en fin de pas). Quand les
-// deux listes ont la même taille et `params.colliderMotion`, chaque sous-pas s voit
-// la forme INTERPOLÉE à (s + 1) / sous-pas (p0, p1, rayon), et le frottement lit la
-// VITESSE du collider : le glissement tangentiel du sous-pas est mesuré RELATIVEMENT
-// au point de contact du collider ((x - x_prev) - v_c h), sinon le frottement
-// statique annulerait aussi le mouvement que le corps impose au tissu, et un bras qui
-// bouge laisserait la manche derrière lui (témoin (h5) de test_garment.cpp,
-// contre-épreuve colliderMotion = false). L'anti-tunnel vient de l'interpolation :
-// une capsule qui parcourt 33 mm par image (2 m/s à 60 Hz) n'en parcourt que 2 par
-// sous-pas, sous l'épaisseur + rayon ; sans interpolation elle saute par-dessus une
-// nappe fine. Pas de balayage continu (CCD) : nommé, non fait.
-//
-// ÉPINGLES À CIBLE : une particule épinglée (masse inverse 0) peut recevoir une CIBLE
-// par pas (SetPinTarget) -- la position d'un os animé. Elle y va LINÉAIREMENT sur les
-// sous-pas (pas un saut au premier), et sa vitesse (cible - départ) / dt est vue par
-// l'auto-collision et le frottement. C'est ce qui attache un vêtement à un squelette.
-//
-// Zéro STL. Aucune allocation par pas en régime établi.
-// =============================================================================
 #include "NKPhysics/NkPhysicsTypes.h"
 #include "NKPhysics/NkSpatialHash.h"
 #include "NKPhysics/NkBodySDF.h" // le corps vu comme un champ de distance (2026-09-05, lot 2)

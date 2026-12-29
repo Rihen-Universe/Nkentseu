@@ -1,20 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-#pragma once
-// -----------------------------------------------------------------------------
-// @File    NkGuiImages.h
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-
 /**
  * @file NkGuiImages.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le registre d'images du monteur : un nom de fichier donne un `texId`.
  * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-graphe-images.md
  * @ingroup NKGui
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
+#pragma once
 
 #ifndef __NKENTSEU_NKGUI_DOC_NKGUIIMAGES_H__
 #define __NKENTSEU_NKGUI_DOC_NKGUIIMAGES_H__
@@ -123,8 +116,3 @@ namespace nkentseu {
 } // namespace nkentseu
 
 #endif // __NKENTSEU_NKGUI_DOC_NKGUIIMAGES_H__
-
-// =============================================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================

@@ -1,21 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-#pragma once
-
-#ifndef __NKENTSEU_NKGUI_NKGUIFONT_H__
-#define __NKENTSEU_NKGUI_NKGUIFONT_H__
-// -----------------------------------------------------------------------------
-// @File    NkGuiFont.h
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-
 /**
  * @file NkGuiFont.h
  * @brief La police de NKGui : une enveloppe mince sur NKFont (atlas, glyphes, mesures).
  * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui.md
  * @ingroup NKGui
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
+#pragma once
+
+#ifndef __NKENTSEU_NKGUI_NKGUIFONT_H__
+#define __NKENTSEU_NKGUI_NKGUIFONT_H__
 
 #include "NKGui/NkGuiExport.h"
 #include "NKGui/Core/NkGuiTypes.h"

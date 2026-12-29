@@ -1,45 +1,45 @@
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// NkSLCodeGenGLSLVulkan.cpp  — v4.0
-//
-// Backend GLSL 4.50+ pour Vulkan.
-//
-// Différences fondamentales avec NK_SLTarget_GLSL (OpenGL) :
-//
-//   1. VERSION & EXTENSION
-//      #version 450
-//      #extension GL_KHR_vulkan_glsl : require
-//      (+ GL_EXT_debug_printf si opts.vkDebugPrintf)
-//
-//   2. BINDINGS OBLIGATOIREMENT EXPLICITES
-//      layout(set=N, binding=M) uniform ...
-//      Le set est obligatoire. Pas d'aplatissement.
-//
-//   3. PUSH CONSTANTS
-//      layout(push_constant) uniform PC { ... } pc;
-//      Un seul block push_constant par stage.
-//
-//   4. INPUT ATTACHMENTS (subpass)
-//      layout(input_attachment_index=N, set=S, binding=B) uniform subpassInput uInput;
-//      Accès : subpassLoad(uInput)
-//
-//   5. VERTEX BUILTINS RENOMMÉS
-//      gl_VertexID   → gl_VertexIndex    (Vulkan)
-//      gl_InstanceID → gl_InstanceIndex  (Vulkan)
-//
-//   6. DRAW PARAMS (optionnel, si opts.vkDrawParams)
-//      #extension GL_ARB_shader_draw_parameters : require
-//      → gl_BaseVertex, gl_BaseInstance, gl_DrawID
-//
-//   7. STORAGE BUFFERS (SSBO)
-//      layout(set=N, binding=M, std430) buffer ...
-//      std430 (et non std140) pour les SSBO.
-//
-//   8. SPÉCIALISATION CONSTANTS (future)
-//      layout(constant_id=N) const int VAL = default;
-// =============================================================================
+/**
+ * @file NkSLCodeGenGLSLVulkan.cpp
+ * @brief v4.0
+ * @details Backend GLSL 4.50+ pour Vulkan.
+ *
+ *          Différences fondamentales avec NK_SLTarget_GLSL (OpenGL) :
+ *
+ *            1. VERSION & EXTENSION
+ *               #version 450
+ *               #extension GL_KHR_vulkan_glsl : require
+ *               (+ GL_EXT_debug_printf si opts.vkDebugPrintf)
+ *
+ *            2. BINDINGS OBLIGATOIREMENT EXPLICITES
+ *               layout(set=N, binding=M) uniform ...
+ *               Le set est obligatoire. Pas d'aplatissement.
+ *
+ *            3. PUSH CONSTANTS
+ *               layout(push_constant) uniform PC { ... } pc;
+ *               Un seul block push_constant par stage.
+ *
+ *            4. INPUT ATTACHMENTS (subpass)
+ *               layout(input_attachment_index=N, set=S, binding=B) uniform subpassInput uInput;
+ *               Accès : subpassLoad(uInput)
+ *
+ *            5. VERTEX BUILTINS RENOMMÉS
+ *               gl_VertexID   → gl_VertexIndex    (Vulkan)
+ *               gl_InstanceID → gl_InstanceIndex  (Vulkan)
+ *
+ *            6. DRAW PARAMS (optionnel, si opts.vkDrawParams)
+ *               #extension GL_ARB_shader_draw_parameters : require
+ *               → gl_BaseVertex, gl_BaseInstance, gl_DrawID
+ *
+ *            7. STORAGE BUFFERS (SSBO)
+ *               layout(set=N, binding=M, std430) buffer ...
+ *               std430 (et non std140) pour les SSBO.
+ *
+ *            8. SPÉCIALISATION CONSTANTS (future)
+ *               layout(constant_id=N) const int VAL = default;
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKSL/CodeGen/NkSLCodeGen.h"
 #include "NKCore/Text/NkSnprintf.h"
 #include "NKPlatform/NkEnv.h" // (13/11/2026) NK_NKSL_RQ_MUTATION, la contre-epreuve du banc rayQuery

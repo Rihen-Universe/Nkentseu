@@ -1,20 +1,20 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKAnima/tests/test_events.cpp : LE BANC DES EVENEMENTS D'UN CLIP
-// (Clip/NkClipEvents.h, 14/10/2026).
-//
-// Une marche d'une seconde, en boucle : « pied_gauche » a 0, « pied_droit » a 0,5
-// (pile sur une image a 60 Hz), « souffle » a 0,8. Chaque critere est MESURE (la
-// valeur est imprimee) ; sa mutation, dans le MEME binaire par NK_RT_MUTATION, doit
-// le faire rougir :
-//
-//   un evenement pose sur une image tire une fois       clip_events_closed  (EV1)
-//   le passage de la boucle ne perd rien                clip_events_no_loop (EV1, EV2)
-//
-//   NK_RT_MUTATION=clip_events_closed ./Build/Tests/Debug-Windows/NKAnima_Tests.exe
-// =============================================================================
+/**
+ * @file test_events.cpp
+ * @brief LE BANC DES EVENEMENTS D'UN CLIP
+ *        (Clip/NkClipEvents.h, 14/10/2026).
+ * @details Une marche d'une seconde, en boucle : « pied_gauche » a 0, « pied_droit » a 0,5
+ *          (pile sur une image a 60 Hz), « souffle » a 0,8. Chaque critere est MESURE (la
+ *          valeur est imprimee) ; sa mutation, dans le MEME binaire par NK_RT_MUTATION, doit
+ *          le faire rougir :
+ *
+ *            un evenement pose sur une image tire une fois       clip_events_closed  (EV1)
+ *            le passage de la boucle ne perd rien                clip_events_no_loop (EV1, EV2)
+ *
+ *            NK_RT_MUTATION=clip_events_closed ./Build/Tests/Debug-Windows/NKAnima_Tests.exe
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>
 

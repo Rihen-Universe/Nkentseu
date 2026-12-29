@@ -1,29 +1,19 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkIterator.h
-// =============================================================================
-// Description :
-//   Itérateurs génériques pour le framework NKContainers - sans dépendance STL.
-//
-// Caractéristiques :
-//  - Réutilisation DIRECTE des macros NKPlatform/NKCore (ZÉRO duplication)
-//  - Tags d'itérateurs hiérarchiques (Input → Output → Forward → Bidirectional → RandomAccess)
-//  - Templates NkIterator/NkConstIterator avec SFINAE pour opérations conditionnelles
-//  - Adaptateur NkReverseIterator pour itération inversée
-//  - NkIteratorTraits pour métaprogrammation générique
-//  - Fonctions utilitaires : GetBegin/End, NkForeach, NkAdvance, NkDistance, etc.
-//  - Compatibilité multiplateforme via NKPlatform
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkIterator.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Itérateurs génériques sans la bibliothèque standard : catégories, NkIterator, NkConstIterator,
  *        NkReverseIterator, et les fonctions d'aide (NkDistance, NkAdvance, NkForEach…).
+ * @details Itérateurs génériques pour le framework NKContainers - sans dépendance STL.
+ *
+ *          Caractéristiques :
+ *           - Réutilisation DIRECTE des macros NKPlatform/NKCore (ZÉRO duplication)
+ *           - Tags d'itérateurs hiérarchiques (Input → Output → Forward → Bidirectional → RandomAccess)
+ *           - Templates NkIterator/NkConstIterator avec SFINAE pour opérations conditionnelles
+ *           - Adaptateur NkReverseIterator pour itération inversée
+ *           - NkIteratorTraits pour métaprogrammation générique
+ *           - Fonctions utilitaires : GetBegin/End, NkForeach, NkAdvance, NkDistance, etc.
+ *           - Compatibilité multiplateforme via NKPlatform
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -1521,8 +1511,3 @@ namespace nkentseu {
 	- Intégration avec NKCore/NKPlatform (assertions, logging, export)
 	- Performance : tout inline, noexcept, pas d'allocations
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

@@ -1,18 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexOverlay.cpp
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-// LA COUCHE (15/12/2026) : « ajoute de la rouille », « couverte de mousse », « un mur de
-// briques ». Une phrase pour une personne, huit noeuds et douze liens dans le graphe : un
-// petit modele s'y perd, et une personne aussi. Le verbe « couche » ecrit ces noeuds EN
-// COMMANDES ORDINAIRES (NkTexDocument::Execute), groupes sous le nom de la couche : tout
-// reste modifiable, et « retirer rouille » rend le document d'avant.
-//
-// LA QUANTITE EST MESUREE : « quantite=0.3 » couvre 30 % de la tuile, quel que soit le
-// motif, parce que le seuil est le quantile du motif calcule ici (pas un reglage devine).
+/**
+ * @file NkTexOverlay.cpp
+ * @brief LA COUCHE (15/12/2026) : « ajoute de la rouille », « couverte de mousse », « un mur de
+ *        briques ». Une phrase pour une personne, huit noeuds et douze liens dans le graphe : un
+ *        petit modele s'y perd, et une personne aussi. Le verbe « couche » ecrit ces noeuds EN
+ *        COMMANDES ORDINAIRES (NkTexDocument::Execute), groupes sous le nom de la couche : tout
+ *        reste modifiable, et « retirer rouille » rend le document d'avant.
+ * @details LA QUANTITE EST MESUREE : « quantite=0.3 » couvre 30 % de la tuile, quel que soit le
+ *          motif, parce que le seuil est le quantile du motif calcule ici (pas un reglage devine).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKTexture/NkTexDocument.h"
 

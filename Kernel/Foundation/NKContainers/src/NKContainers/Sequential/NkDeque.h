@@ -1,36 +1,26 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkDeque.h
-// =============================================================================
-// Description :
-//   File d'attente double (double-ended queue), implémentée par blocs.
-//
-// Caractéristiques :
-//  - Réutilisation DIRECTE des macros NKCore/NKPlatform (ZÉRO duplication)
-//  - Gestion mémoire via NKMemory::NkAllocator pour flexibilité d'allocation
-//  - Implémentation par chunks : tableau de pointeurs vers blocs de données
-//  - Accès aléatoire O(1) + insertion/suppression aux extrémités O(1) amorti
-//  - Itérateurs RandomAccess pour compatibilité algorithmes génériques
-//  - Indentation stricte : visibilité, blocs conditionnels, namespaces tous indentés
-//  - Une instruction par ligne pour lisibilité et maintenance
-//  - Compatibilité multiplateforme via NKPlatform
-//
-// Historique des versions :
-//   v1.0.0 (2026-02-09) :
-//     - Implémentation initiale de NkDeque avec chunks de taille fixe
-//     - Support C++11 move semantics pour constructeur/opérateur d'affectation
-//     - Itérateurs RandomAccess complets avec arithmétique complète
-//     - Gestion mémoire chunk-based avec allocation dynamique du tableau de chunks
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkDeque.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief NkDeque : file à double extrémité, rangée par blocs (insertion et retrait aux deux bouts).
+ * @details File d'attente double (double-ended queue), implémentée par blocs.
+ *
+ *          Caractéristiques :
+ *           - Réutilisation DIRECTE des macros NKCore/NKPlatform (ZÉRO duplication)
+ *           - Gestion mémoire via NKMemory::NkAllocator pour flexibilité d'allocation
+ *           - Implémentation par chunks : tableau de pointeurs vers blocs de données
+ *           - Accès aléatoire O(1) + insertion/suppression aux extrémités O(1) amorti
+ *           - Itérateurs RandomAccess pour compatibilité algorithmes génériques
+ *           - Indentation stricte : visibilité, blocs conditionnels, namespaces tous indentés
+ *           - Une instruction par ligne pour lisibilité et maintenance
+ *           - Compatibilité multiplateforme via NKPlatform
+ *
+ *          Historique des versions :
+ *            v1.0.0 (2026-02-09) :
+ *              - Implémentation initiale de NkDeque avec chunks de taille fixe
+ *              - Support C++11 move semantics pour constructeur/opérateur d'affectation
+ *              - Itérateurs RandomAccess complets avec arithmétique complète
+ *              - Gestion mémoire chunk-based avec allocation dynamique du tableau de chunks
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -2121,8 +2111,3 @@ namespace nkentseu {
 	# Mode production sans assertions pour performance maximale
 	target_compile_definitions(monapp PRIVATE NKENTSEU_ENABLE_ASSERT=0)
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

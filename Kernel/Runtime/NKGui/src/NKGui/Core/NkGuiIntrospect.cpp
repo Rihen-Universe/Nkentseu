@@ -1,10 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkGuiIntrospect.cpp — le releve : ce que NKGui vient de dessiner.
-// Critere d'acceptation : Kernel/Runtime/NKGui/INTROSPECTION.md
-// =============================================================================
+/**
+ * @file NkGuiIntrospect.cpp
+ * @brief le releve : ce que NKGui vient de dessiner.
+ *        Critere d'acceptation : Kernel/Runtime/NKGui/INTROSPECTION.md
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKGui/Core/NkGuiIntrospect.h"
 #include "NKGui/Core/NkGuiContext.h"
 #include "NKContainers/String/NkString.h"

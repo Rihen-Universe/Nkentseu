@@ -1,14 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-#pragma once
+/**
+ * @file NkGraphDocument.inl
+ * @brief Aplatissement des sous-graphes et serialisation du document.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
-// -----------------------------------------------------------------------------
-// @File    NkGraphDocument.inl
-// @Brief   Aplatissement des sous-graphes et serialisation du document.
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
+#pragma once
 
 namespace nkentseu {
 	namespace graph {

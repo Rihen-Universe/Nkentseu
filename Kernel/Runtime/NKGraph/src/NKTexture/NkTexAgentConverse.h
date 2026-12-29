@@ -1,21 +1,19 @@
+/**
+ * @file NkTexAgentConverse.h
+ * @brief L'ASSISTANT DES TEXTURES BRANCHE SUR UN MODELE (16/12/2026) : NkTexAgent d'un cote, les fournisseurs
+ *        de NKConverse de l'autre (Ollama, OpenAI et compatibles, Anthropic, Claude Code, un processus). Le
+ *        format des outils est celui de CHACUN : natif quand le modele sait, sinon des blocs <outil> dans le
+ *        texte, et un refus des outils natifs fait repasser en texte sans perdre la demande.
+ * @details L'envoi est hors du fil (NkAIChatSend) : Advance se lit a chaque image et ne bloque jamais.
+ *          Un en-tete seul, pour les hotes qui ont deja NKConverse (NKCraft, le banc) ; NkTexAgent n'en depend pas.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKGRAPH_NKTEXAGENTCONVERSE_H__
 #define __NKENTSEU_NKGRAPH_NKTEXAGENTCONVERSE_H__
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexAgentConverse.h
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-// L'ASSISTANT DES TEXTURES BRANCHE SUR UN MODELE (16/12/2026) : NkTexAgent d'un cote, les fournisseurs
-// de NKConverse de l'autre (Ollama, OpenAI et compatibles, Anthropic, Claude Code, un processus). Le
-// format des outils est celui de CHACUN : natif quand le modele sait, sinon des blocs <outil> dans le
-// texte, et un refus des outils natifs fait repasser en texte sans perdre la demande.
-//
-// L'envoi est hors du fil (NkAIChatSend) : Advance se lit a chaque image et ne bloque jamais.
-// Un en-tete seul, pour les hotes qui ont deja NKConverse (NKCraft, le banc) ; NkTexAgent n'en depend pas.
 
 #include "NKConverse/NkConverseChatStream.h"
 #include "NKTexture/NkTexAgent.h"

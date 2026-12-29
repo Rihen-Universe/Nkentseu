@@ -1,28 +1,27 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// =============================================================================
-// test_format_braces.cpp
-//
-// NkFormat et ses champs « {} » : chaque champ vide prend l'argument SUIVANT.
-//
-// POURQUOI (21/10/2026) : des apprenants (devoir ANI-2053) ont vu
-// NkAddress::ToString() rendre « 172.172.172.172:172 ». NkAddress formate
-// « {}.{}.{}.{}:{} » ; le moteur des accolades (NkRunBrace, NkFormat.h) lisait
-// l'index en tete du champ et prenait 0 quand il n'y en avait pas : chaque « {} »
-// relisait l'argument 0. 172 chaines litterales du depot ont deux « {} » ou plus
-// (journaux, evenements, NkAddress) : toutes repetaient leur premier argument.
-//
-// PRE-ENREGISTREMENT (ecrit avant la correction) :
-//   (a1) cinq « {} », cinq valeurs differentes -> chacune a sa place
-//   (a2) « {} » avec specification « {:.2f} » et « {:>5} » -> index suivant
-//   (a3) index explicites « {1}-{0} », « {0}{0}{1} » -> inchanges
-//   (a4) « {{ » et « }} » -> accolades litterales, n'avancent pas l'index
-//   (a5) melange « {} » et « {N} » -> INTERDIT, signale dans le texte (comme
-//        std::format et Python), le reste du message survit
-//   (a6) plus de « {} » que d'arguments -> signale avec le numero manquant
-//   (a7) champ qui n'est ni vide, ni ':', ni un nombre -> signale
-// La contre-epreuve (rendre l'index automatique fixe a 0) doit rendre (a1),
-// (a2), (a4) et (a6) rouges.
-// =============================================================================
+/**
+ * @file test_format_braces.cpp
+ * @brief NkFormat et ses champs « {} » : chaque champ vide prend l'argument SUIVANT.
+ * @details POURQUOI (21/10/2026) : des apprenants (devoir ANI-2053) ont vu
+ *          NkAddress::ToString() rendre « 172.172.172.172:172 ». NkAddress formate
+ *          « {}.{}.{}.{}:{} » ; le moteur des accolades (NkRunBrace, NkFormat.h) lisait
+ *          l'index en tete du champ et prenait 0 quand il n'y en avait pas : chaque « {} »
+ *          relisait l'argument 0. 172 chaines litterales du depot ont deux « {} » ou plus
+ *          (journaux, evenements, NkAddress) : toutes repetaient leur premier argument.
+ *
+ *          PRE-ENREGISTREMENT (ecrit avant la correction) :
+ *            (a1) cinq « {} », cinq valeurs differentes -> chacune a sa place
+ *            (a2) « {} » avec specification « {:.2f} » et « {:>5} » -> index suivant
+ *            (a3) index explicites « {1}-{0} », « {0}{0}{1} » -> inchanges
+ *            (a4) « {{ » et « }} » -> accolades litterales, n'avancent pas l'index
+ *            (a5) melange « {} » et « {N} » -> INTERDIT, signale dans le texte (comme
+ *                 std::format et Python), le reste du message survit
+ *            (a6) plus de « {} » que d'arguments -> signale avec le numero manquant
+ *            (a7) champ qui n'est ni vide, ni ':', ni un nombre -> signale
+ *          La contre-epreuve (rendre l'index automatique fixe a 0) doit rendre (a1),
+ *          (a2), (a4) et (a6) rouges.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>

@@ -1,24 +1,21 @@
+/**
+ * @file NkRagdoll.h
+ * @brief Corps articulé (ragdoll) construit depuis la vue d'un squelette et des attributs physiques par os.
+ * @details Assemblage d'un corps articulé depuis une HIÉRARCHIE D'OS. [M9]
+ *          GÉNÉRIQUE (aucune morphologie figée) : on décrit des os (parent, pose, forme,
+ *          joint vers le parent) et le ragdoll crée les NkRigidBody + NkJoint correspondants
+ *          dans le monde, avec self-collision désactivée (les os d'un même ragdoll ne se
+ *          percutent pas). Humanoïde, quadrupède, créature, mécanique = juste des listes
+ *          d'os différentes.
+ * @ingroup PhysicsModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKPHYSICS_NKRAGDOLL_H__
 #define __NKENTSEU_NKPHYSICS_NKRAGDOLL_H__
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkRagdoll.h — Assemblage d'un corps articulé depuis une HIÉRARCHIE D'OS. [M9]
-// GÉNÉRIQUE (aucune morphologie figée) : on décrit des os (parent, pose, forme,
-// joint vers le parent) et le ragdoll crée les NkRigidBody + NkJoint correspondants
-// dans le monde, avec self-collision désactivée (les os d'un même ragdoll ne se
-// percutent pas). Humanoïde, quadrupède, créature, mécanique = juste des listes
-// d'os différentes.
-// =============================================================================
-/**
- * @file NkRagdoll.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Corps articulé (ragdoll) construit depuis la vue d'un squelette et des attributs physiques par os.
- * @ingroup PhysicsModule
- */
 #include "NKPhysics/NkPhysicsWorld.h"
 
 namespace nkentseu {

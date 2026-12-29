@@ -1,15 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexStack.cpp
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-// La pile de calques : la lire dans le graphe, l'y écrire (voir NkTexStack.h).
-//
-// ÉCRIRE, C'EST REFAIRE LES FILS. Toute commande lit la pile, change la LISTE, puis Write() reprend chaque carte
-// depuis la base : fond du premier calque, fond du second..., sortie. Ajouter, ranger, sortir d'un dossier et retirer
-// n'ont donc pas chacun leur façon de recoudre un graphe.
+/**
+ * @file NkTexStack.cpp
+ * @brief La pile de calques : la lire dans le graphe, l'y écrire (voir NkTexStack.h).
+ * @details ÉCRIRE, C'EST REFAIRE LES FILS. Toute commande lit la pile, change la LISTE, puis Write() reprend chaque carte
+ *          depuis la base : fond du premier calque, fond du second..., sortie. Ajouter, ranger, sortir d'un dossier et retirer
+ *          n'ont donc pas chacun leur façon de recoudre un graphe.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKTexture/NkTexStack.h"
 #include "NKTexture/NkTexSettings.h"

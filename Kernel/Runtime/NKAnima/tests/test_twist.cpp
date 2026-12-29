@@ -1,30 +1,30 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKAnima/tests/test_twist.cpp — LE BANC DE LA TORSION DES OS (Realtime/
-// NkRtTwist.h, 13/10/2026).
-//
-// D'ou il vient : les bras du patient virtuel de PV3DE se tordaient « comme un
-// elastique » (Rodolf, 13/10). Rien ne mesurait une torsion (le banc de PV3DE
-// compare des longueurs d'aretes), rien ne la bornait ni ne la repartissait.
-//
-// Chaque critere est MESURE (la valeur est imprimee). TW1 etalonne l'instrument
-// sur des angles CONNUS (2000 rotations fabriquees) ; les trois autres ont LEUR
-// mutation, posee dans le MEME binaire par la variable d'environnement
-// NK_RT_MUTATION :
-//
-//   la torsion d'un os se lit dans SON repere        twist_parent_frame  (TW2)
-//   la borne reporte l'excedent sur le parent        twist_no_carry      (TW3)
-//   ... ou le rend a l'enfant (l'os ne se tord pas)  twist_no_carry      (TW5)
-//   les os de torsion repartissent la torsion        twist_no_spread     (TW4)
-//
-//   NK_RT_MUTATION=twist_no_carry ./Build/Tests/Debug-Windows/NKAnima_Tests.exe
-//   -> TW3 doit ROUGIR (l'enfant change d'orientation dans le monde).
-//
-// L'humanoide d'essai est pris AVEC des rotations de repos quelconques
-// (twistedBind) : l'outil ne doit rien supposer des reperes des os.
-// =============================================================================
+/**
+ * @file test_twist.cpp
+ * @brief LE BANC DE LA TORSION DES OS (Realtime/
+ *        NkRtTwist.h, 13/10/2026).
+ * @details D'ou il vient : les bras du patient virtuel de PV3DE se tordaient « comme un
+ *          elastique » (Rodolf, 13/10). Rien ne mesurait une torsion (le banc de PV3DE
+ *          compare des longueurs d'aretes), rien ne la bornait ni ne la repartissait.
+ *
+ *          Chaque critere est MESURE (la valeur est imprimee). TW1 etalonne l'instrument
+ *          sur des angles CONNUS (2000 rotations fabriquees) ; les trois autres ont LEUR
+ *          mutation, posee dans le MEME binaire par la variable d'environnement
+ *          NK_RT_MUTATION :
+ *
+ *            la torsion d'un os se lit dans SON repere        twist_parent_frame  (TW2)
+ *            la borne reporte l'excedent sur le parent        twist_no_carry      (TW3)
+ *            ... ou le rend a l'enfant (l'os ne se tord pas)  twist_no_carry      (TW5)
+ *            les os de torsion repartissent la torsion        twist_no_spread     (TW4)
+ *
+ *            NK_RT_MUTATION=twist_no_carry ./Build/Tests/Debug-Windows/NKAnima_Tests.exe
+ *            -> TW3 doit ROUGIR (l'enfant change d'orientation dans le monde).
+ *
+ *          L'humanoide d'essai est pris AVEC des rotations de repos quelconques
+ *          (twistedBind) : l'outil ne doit rien supposer des reperes des os.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>
 

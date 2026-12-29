@@ -1,45 +1,28 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkOctree.h
-// =============================================================================
-// Description :
-//   L'octree, pour le découpage de l'espace en 3D.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
-// -----------------------------------------------------------------------------
-// FICHIER: NKContainers\Containers\Specialized\NkOctree.h
-// DESCRIPTION: Octree pour le partitionnement spatial 3D
-// DATE: 2026-04-26
-// VERSION: 1.0.0
-// LICENCE: Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-//
-// RÉSUMÉ:
-//   Implémentation générique d'un Octree pour le partitionnement spatial 3D.
-//   Structure hiérarchique divisant récursivement l'espace en 8 octants.
-//
-// CARACTÉRISTIQUES:
-//   - Partitionnement spatial 3D optimisé pour les requêtes de portée
-//   - Détection de collisions et culling frustum accélérés
-//   - Gestion mémoire via allocateur personnalisable
-//   - Support des requêtes par boîte englobante (AABB) et par sphère
-//
-// DÉPENDANCES:
-//   - NKCore/NkTypes.h          : Types de base (usize, float, etc.)
-//   - NKContainers/NkVector.h   : Conteneur dynamique pour le stockage des objets
-//   - NKMemory/NkAllocator.h    : Système d'allocation mémoire personnalisable
-//   - NKCore/Assert/NkAssert.h  : Macros d'assertion pour le débogage sécurisé
-//
-// -----------------------------------------------------------------------------
-
 /**
  * @file NkOctree.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief NkOctree : partition de l'espace 3D en octants, pour les requêtes spatiales.
+ * @details L'octree, pour le découpage de l'espace en 3D.
+ *
+ *          Octree pour le partitionnement spatial 3D
+ *          VERSION: 1.0.0
+ *
+ *          RÉSUMÉ:
+ *            Implémentation générique d'un Octree pour le partitionnement spatial 3D.
+ *            Structure hiérarchique divisant récursivement l'espace en 8 octants.
+ *
+ *          CARACTÉRISTIQUES:
+ *            - Partitionnement spatial 3D optimisé pour les requêtes de portée
+ *            - Détection de collisions et culling frustum accélérés
+ *            - Gestion mémoire via allocateur personnalisable
+ *            - Support des requêtes par boîte englobante (AABB) et par sphère
+ *
+ *          DÉPENDANCES:
+ *            - NKCore/NkTypes.h          : Types de base (usize, float, etc.)
+ *            - NKContainers/NkVector.h   : Conteneur dynamique pour le stockage des objets
+ *            - NKMemory/NkAllocator.h    : Système d'allocation mémoire personnalisable
+ *            - NKCore/Assert/NkAssert.h  : Macros d'assertion pour le débogage sécurisé
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -978,11 +961,6 @@ namespace nkentseu {
  *    - Cache-aware : organiser la mémoire des nœuds pour optimiser le cache CPU (structure of arrays)
  *    - Dynamic LOD : ajuster MAX_CAPACITY/MAX_DEPTH dynamiquement selon la distance à la caméra
  */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-//
 // Généré par Rihen le 2026-02-05 22:26:13
 // Dernière modification : 2026-04-26 (implémentation Octree 3D complète)
 // ============================================================

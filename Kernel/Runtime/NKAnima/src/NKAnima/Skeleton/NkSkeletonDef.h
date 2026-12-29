@@ -1,17 +1,16 @@
+/**
+ * @file NkSkeletonDef.h
+ * @brief La définition partagée d'un squelette (os, parents, pose de repos) et LA conversion de pose locale vers
+ *        monde.
+ * @ingroup NKAnima
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKANIMA_NKSKELETONDEF_H__
 #define __NKENTSEU_NKANIMA_NKSKELETONDEF_H__
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-/**
- * @file NkSkeletonDef.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief La définition partagée d'un squelette (os, parents, pose de repos) et LA conversion de pose locale vers
- *        monde.
- * @ingroup NKAnima
- */
 
 // Skeleton/ — LA structure de squelette du moteur (topologie + repos, monde) ; tout le reste la reference par index.
 // -----------------------------------------------------------------------------

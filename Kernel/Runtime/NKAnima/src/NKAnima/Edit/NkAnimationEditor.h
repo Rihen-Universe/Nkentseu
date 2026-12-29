@@ -1,32 +1,29 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// Edit/ — le MODELE d'edition (poses-cles, curseur, selection, undo) ; aucune interface ici, elle vit dans
-// NkAnimaEditor.
-// =============================================================================
-// NkAnimationEditor.h — NkAnima M1.c : logique d'édition de timeline (SANS UI)
-// -----------------------------------------------------------------------------
-// Couche moteur, réutilisable et testable sans interface : édite les poses-clés
-// d'un NkAnimationClip squelettique (boneTracks bone-local). Modèle « pose-clé »
-// à la Cascadeur : un keyframe = un temps t où TOUS les os ont une clé. Fournit
-// curseur (playhead), snap, sélection, insert/delete/move, et undo/redo.
-//
-// L'UI (panneau NKGui/Editor Kit) n'aura qu'à : lire GetPoseKeyTimes()/GetCursor()
-// pour dessiner, et appeler InsertPoseKey/DeletePoseKeyAt/MoveSelected/Undo/Redo
-// sur interaction. Aucune dépendance UI ici.
-// =============================================================================
+/**
+ * @file NkAnimationEditor.h
+ * @brief Le modèle d'édition d'une timeline, sans interface : poses-clés, curseur, aimantation, sélection, annuler et
+ *        rétablir.
+ * @details Edit/ — le MODELE d'edition (poses-cles, curseur, selection, undo) ; aucune interface ici, elle vit dans
+ *          NkAnimaEditor.
+ *
+ *          NkAnimationEditor.h — NkAnima M1.c : logique d'édition de timeline (SANS UI)
+ *
+ *          Couche moteur, réutilisable et testable sans interface : édite les poses-clés
+ *          d'un NkAnimationClip squelettique (boneTracks bone-local). Modèle « pose-clé »
+ *          à la Cascadeur : un keyframe = un temps t où TOUS les os ont une clé. Fournit
+ *          curseur (playhead), snap, sélection, insert/delete/move, et undo/redo.
+ *
+ *          L'UI (panneau NKGui/Editor Kit) n'aura qu'à : lire GetPoseKeyTimes()/GetCursor()
+ *          pour dessiner, et appeler InsertPoseKey/DeletePoseKeyAt/MoveSelected/Undo/Redo
+ *          sur interaction. Aucune dépendance UI ici.
+ * @ingroup NKAnima
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKANIMA_NKANIMATIONEDITOR_H__
 #define __NKENTSEU_NKANIMA_NKANIMATIONEDITOR_H__
-
-/**
- * @file NkAnimationEditor.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Le modèle d'édition d'une timeline, sans interface : poses-clés, curseur, aimantation, sélection, annuler et
- *        rétablir.
- * @ingroup NKAnima
- */
 
 #include "NKAnima/Clip/NkAnimation.h"
 #include "NKContainers/NKContainers.h"

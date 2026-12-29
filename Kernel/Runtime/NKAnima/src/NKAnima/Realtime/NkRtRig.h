@@ -1,36 +1,30 @@
+/**
+ * @file NkRtRig.h
+ * @brief Le squelette vu par la physique d'animation en temps réel : ordre en profondeur et sous-arbres, mutations
+ *        des bancs, humanoïde d'essai.
+ * @details Une vue construite UNE fois (a l'installation du personnage) depuis les parents
+ *          et les noms : l'ordre en profondeur (prefixe), la fin du sous-arbre de chaque
+ *          joint, le premier enfant. C'est ce qui permet aux solveurs de ne recalculer, a
+ *          chaque image, que le SOUS-ARBRE d'un joint qu'ils viennent de tourner, au lieu
+ *          de toute la pose : le cout par image reste proportionnel a ce qui change.
+ *
+ *          Conventions (les memes que NkSkeletonDef et le clip) :
+ *            world[j] = world[parent(j)] * local[j]   (une racine : world = local) ;
+ *            unites : le metre ; le haut : +Y sauf reglage contraire des solveurs.
+ *
+ *          Pour les bancs, les demos et un premier essai sans actif : un HUMANOIDE D'ESSAI
+ *          fabrique par le calcul (1,75 m, de face vers +Z, une queue de cheval de quatre
+ *          os pour le mouvement secondaire), avec, sur demande, des rotations de repos
+ *          quelconques -- les solveurs ne doivent rien supposer des reperes des os.
+ * @ingroup NKAnima
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKANIMA_NKRTRIG_H__
 #define __NKENTSEU_NKANIMA_NKRTRIG_H__
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// Realtime/NkRtRig.h — LE SQUELETTE vu par la physique d'animation EN TEMPS REEL.
-//
-// Une vue construite UNE fois (a l'installation du personnage) depuis les parents
-// et les noms : l'ordre en profondeur (prefixe), la fin du sous-arbre de chaque
-// joint, le premier enfant. C'est ce qui permet aux solveurs de ne recalculer, a
-// chaque image, que le SOUS-ARBRE d'un joint qu'ils viennent de tourner, au lieu
-// de toute la pose : le cout par image reste proportionnel a ce qui change.
-//
-// Conventions (les memes que NkSkeletonDef et le clip) :
-//   world[j] = world[parent(j)] * local[j]   (une racine : world = local) ;
-//   unites : le metre ; le haut : +Y sauf reglage contraire des solveurs.
-//
-// Pour les bancs, les demos et un premier essai sans actif : un HUMANOIDE D'ESSAI
-// fabrique par le calcul (1,75 m, de face vers +Z, une queue de cheval de quatre
-// os pour le mouvement secondaire), avec, sur demande, des rotations de repos
-// quelconques -- les solveurs ne doivent rien supposer des reperes des os.
-// =============================================================================
-
-/**
- * @file NkRtRig.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Le squelette vu par la physique d'animation en temps réel : ordre en profondeur et sous-arbres, mutations
- *        des bancs, humanoïde d'essai.
- * @ingroup NKAnima
- */
 
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKContainers/String/NkString.h"

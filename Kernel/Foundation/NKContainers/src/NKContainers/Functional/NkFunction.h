@@ -1,65 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkFunction.h
-// =============================================================================
-// Description :
-//   Le conteneur polymorphe d'objets appelables.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkFunction.h
+ * @brief ── Syntaxe d'utilisation ───────────────────────────────────────────────────
+ *        ── Ce qui diffère de std::function ────────────────────────────────────────
+ *        ── Changements v2.0.0 ──────────────────────────────────────────────────────
+ * @details Le conteneur polymorphe d'objets appelables.
  * @description Conteneur polymorphe pour objets appelables — sans STL.
  *              Syntaxe identique à std::function : NkFunction<void(int, float)>.
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @date 2025-06-10 / v2.0.0 2026-03-14
- * @license Propriétaire, tous droits réservés (TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech)
- *
- * ── Syntaxe d'utilisation ───────────────────────────────────────────────────
- *
- *   // Fonction libre / lambda / foncteur
- *   NkFunction<void()>          fn  = []() { puts("hello"); };
- *   NkFunction<int(int, float)> fn2 = &MyFreeFunction;
- *
- *   // Méthode membre non-const
- *   NkFunction<void(int)> fn3(&obj, &MyClass::Method);
- *
- *   // Méthode membre const
- *   NkFunction<int()> fn4(&obj, &MyClass::GetValue);
- *
- *   // Test de validité
- *   if (fn)           { fn(); }
- *   if (fn != nullptr){ fn(); }
- *   fn = nullptr;               // reset
- *
- *   // Copie / déplacement
- *   NkFunction<void()> fn5 = fn;           // copie
- *   NkFunction<void()> fn6 = NkMove(fn);   // move
- *   fn5 = fn6;                             // copy-assign (lvalue non-const: OK)
- *
- * ── Ce qui diffère de std::function ────────────────────────────────────────
- *
- *   + Binding multiple via BindMethod(obj, &Class::Method, index)
- *   + fn(index, args...) pour invoquer la méthode à l'index donné
- *   + Allocateur personnalisable (pas de small-buffer optimization intégrée)
- *   - Pas de target() / target_type() (pas de RTTI)
- *   - Pas de bad_function_call : appel sur vide retourne R() silencieusement
- *     (comportement préférable dans un moteur de jeu sans exceptions)
- *
- * ── Changements v2.0.0 ──────────────────────────────────────────────────────
- *
- *   - Syntaxe spécialisation partielle : NkFunction<R(Args...)>
- *     au lieu de l'ancienne NkFunction<R, Args...>.
- *   - Correctif operator=(F&&) : enable_if utilise NkDecay_t<F> pour exclure
- *     NkFunction lui-même quelle que soit la catégorie de valeur.
- *   - Ajout de operator=(NkFunction&) non-const pour capturer les lvalue.
- *   - Ajout de operator=(nullptr_t) et constructeur(nullptr_t) pour reset propre.
- *   - Ajout de operator==(nullptr_t) / operator!=(nullptr_t).
- *   - Ajout de NkSwap(NkFunction&, NkFunction&) non-membre (ADL).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
 #pragma once
 
 #ifndef NK_CONTAINERS_FUNCTIONAL_NKFUNCTION_H

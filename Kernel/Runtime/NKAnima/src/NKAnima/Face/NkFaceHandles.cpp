@@ -1,11 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// @File    Kernel/Runtime/NKAnima/src/NKAnima/Face/NkFaceHandles.cpp
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-//  Les poignees du visage (voir NkFaceHandles.h). Sans bibliotheque standard.
-// -----------------------------------------------------------------------------
+/**
+ * @file NkFaceHandles.cpp
+ * @brief Les poignees du visage (voir NkFaceHandles.h). Sans bibliotheque standard.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKAnima/Face/NkFaceHandles.h"
 
 namespace nkentseu {

@@ -1,21 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkQueue.h
-// =============================================================================
-// Description :
-//   L'adaptateur de file (premier entré, premier sorti).
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
-// -----------------------------------------------------------------------------
-// FICHIER: NKContainers\Containers\Adapters\NkQueue.h
-// DESCRIPTION: Adaptateur de file - FIFO (First In First Out)
-// DATE: 2026-02-09
-// VERSION: 1.0.0
-// -----------------------------------------------------------------------------
+/**
+ * @file NkQueue.h
+ * @brief L'adaptateur de file (premier entré, premier sorti).
+ * @details Adaptateur de file - FIFO (First In First Out)
+ *          VERSION: 1.0.0
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -680,11 +670,6 @@ namespace nkentseu {
  *    - Circular Buffer : implémenter un buffer à taille fixe avec indices de lecture/écriture modulo
  *    - Blocking Queue : pour la synchronisation thread, ajouter sémaphores/mutex pour attente bloquante
  */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-//
 // Généré par Rihen le 2026-02-05 22:26:13
 // Dernière modification : 2026-04-26 (restructuration et documentation)
 // ============================================================

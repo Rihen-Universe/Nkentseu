@@ -1,37 +1,31 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkParticles2DFactory.h — fabriquer les corps de NkParticles2D
-//
-// Deux choses, et seulement deux :
-//   les PRESETS    des parametres physiques MESURES au banc (un blob qui coule
-//                  en ~5 s, une eau qui ne s'etale pas en film, un cristal qui
-//                  fond a T = 100). Ce sont des chiffres de physique : ils
-//                  vivent a cote du solveur, pas dans un jeu.
-//   les GEOMETRIES anneau, disque hexagonal, grille, chaine. Chaque fonction
-//                  ouvre UN corps, le remplit, le finalise et rend son INDEX
-//                  (ou -1). Son `id` stable est dans corps[index].id.
-//
-// Ce qui n'est PAS ici : les noms, les couleurs, les icones. Ce sont des
-// donnees d'affichage : elles appartiennent a l'entite (Unkeny), pas au corps.
-//
-// Toutes les longueurs sont en metres.
-// =============================================================================
+/**
+ * @file NkParticles2DFactory.h
+ * @brief Préréglages mesurés et géométries des corps de NkParticles2D (ballon, blob, gelée, fluides, cristal,
+ *        tissu, corde, pont).
+ * @details Deux choses, et seulement deux :
+ *            les PRESETS    des parametres physiques MESURES au banc (un blob qui coule
+ *                           en ~5 s, une eau qui ne s'etale pas en film, un cristal qui
+ *                           fond a T = 100). Ce sont des chiffres de physique : ils
+ *                           vivent a cote du solveur, pas dans un jeu.
+ *            les GEOMETRIES anneau, disque hexagonal, grille, chaine. Chaque fonction
+ *                           ouvre UN corps, le remplit, le finalise et rend son INDEX
+ *                           (ou -1). Son `id` stable est dans corps[index].id.
+ *
+ *          Ce qui n'est PAS ici : les noms, les couleurs, les icones. Ce sont des
+ *          donnees d'affichage : elles appartiennent a l'entite (Unkeny), pas au corps.
+ *
+ *          Toutes les longueurs sont en metres.
+ * @ingroup PhysicsModule
+ * @note Chaque fonction de création ouvre un corps, le remplit, le finalise et rend son indice ; seules
+ *       NkCreateFluidP2D et NkOpenBrushP2D peuvent rendre -1.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKPHYSICS_NKPARTICLES2DFACTORY_H__
 #define __NKENTSEU_NKPHYSICS_NKPARTICLES2DFACTORY_H__
-
-/**
- * @file NkParticles2DFactory.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Préréglages mesurés et géométries des corps de NkParticles2D (ballon, blob, gelée, fluides, cristal,
- *        tissu, corde, pont).
- * @ingroup PhysicsModule
- * @note Chaque fonction de création ouvre un corps, le remplit, le finalise et rend son indice ; seules
- *       NkCreateFluidP2D et NkOpenBrushP2D peuvent rendre -1.
- */
 
 #include "NKPhysics/NkParticles2D.h"
 

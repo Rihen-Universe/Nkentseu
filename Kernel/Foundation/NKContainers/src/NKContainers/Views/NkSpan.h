@@ -1,22 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkSpan.h
-// =============================================================================
-// Description :
-//   La vue non possédante d'une suite contiguë d'éléments.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
-// -----------------------------------------------------------------------------
-// FICHIER: NKContainers/Containers/Views/NkSpan.h
-// DESCRIPTION: Vue non-possessive sur une séquence contiguë d'éléments
-//              Équivalent à std::span (C++20) sans dépendance STL
-// DATE: 2026-02-09
-// VERSION: 1.0.0
-// -----------------------------------------------------------------------------
+/**
+ * @file NkSpan.h
+ * @brief La vue non possédante d'une suite contiguë d'éléments.
+ * @details Vue non-possessive sur une séquence contiguë d'éléments
+ *                       Équivalent à std::span (C++20) sans dépendance STL
+ *          VERSION: 1.0.0
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -818,11 +808,6 @@ namespace nkentseu {
 		// positives est une vue sur {1, 3, 5} dans le buffer original de values
 	}
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-//
 // Généré par Rihen le 2026-02-09
 // Date de création : 2026-02-09
 // Dernière modification : 2026-04-26

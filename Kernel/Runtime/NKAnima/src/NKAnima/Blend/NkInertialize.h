@@ -1,44 +1,40 @@
+/**
+ * @file NkInertialize.h
+ * @brief La transition par inertie : ne joue que le nouvel état, et efface l'écart avec l'ancien par un polynôme de
+ *        degré 5 qui part de sa vitesse.
+ * @details LA TRANSITION PAR INERTIE (« inertialization »)
+ *          (14/10/2026).
+ *
+ *          D'OU VIENT CE FICHIER. Changer d'animation par un FONDU demande d'evaluer les
+ *          deux poses pendant tout le fondu, et le fondu lineaire casse la vitesse : un
+ *          bras lance vers l'avant s'arrete net au premier instant du fondu, puis repart.
+ *          La transition par inertie ne joue QUE le nouvel etat ; elle garde l'ecart entre
+ *          la derniere pose sortie et la premiere pose du nouvel etat, et le fait decroitre
+ *          jusqu'a zero, en partant de la VITESSE qu'avait l'ancien mouvement (D. Bollo,
+ *          « Inertialization », GDC 2018 ; le noeud du meme nom d'UE5). Pour un jeu de Nogee
+ *          (un coup qui interrompt une course), pour le patient de PV3DE (un geste qui en
+ *          interrompt un autre), pour la machine a etats de Noge.
+ *
+ *          LA LOI. Par os, l'ecart de position (sa norme x0, sa direction) et l'ecart de
+ *          rotation (son angle x0, son axe) decroissent par le polynome de degre 5 qui part
+ *          de x0 a la vitesse v0 et arrive a 0 en T, vitesse et acceleration nulles :
+ *          aucun saut de position ni de vitesse au depart, aucun a l'arrivee. v0 vient des
+ *          deux dernieres poses sorties. Un ecart qui GRANDIT (v0 > 0) est pris a vitesse
+ *          nulle, et T est raccourci si la vitesse ferait depasser zero (pas de rebond) :
+ *          les deux regles de l'article. L'echelle et les poids des formes decroissent par
+ *          la meme loi, sans vitesse.
+ *
+ *          CE QUI EST SUPPOSE, et dit : la vitesse de la NOUVELLE animation a l'instant du
+ *          changement n'entre pas dans v0 (l'ecart est mesure contre sa premiere pose).
+ * @ingroup NKAnima
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKANIMA_NKINERTIALIZE_H__
 #define __NKENTSEU_NKANIMA_NKINERTIALIZE_H__
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// Blend/NkInertialize.h : LA TRANSITION PAR INERTIE (« inertialization »)
-// (14/10/2026).
-//
-// D'OU VIENT CE FICHIER. Changer d'animation par un FONDU demande d'evaluer les
-// deux poses pendant tout le fondu, et le fondu lineaire casse la vitesse : un
-// bras lance vers l'avant s'arrete net au premier instant du fondu, puis repart.
-// La transition par inertie ne joue QUE le nouvel etat ; elle garde l'ecart entre
-// la derniere pose sortie et la premiere pose du nouvel etat, et le fait decroitre
-// jusqu'a zero, en partant de la VITESSE qu'avait l'ancien mouvement (D. Bollo,
-// « Inertialization », GDC 2018 ; le noeud du meme nom d'UE5). Pour un jeu de Nogee
-// (un coup qui interrompt une course), pour le patient de PV3DE (un geste qui en
-// interrompt un autre), pour la machine a etats de Noge.
-//
-// LA LOI. Par os, l'ecart de position (sa norme x0, sa direction) et l'ecart de
-// rotation (son angle x0, son axe) decroissent par le polynome de degre 5 qui part
-// de x0 a la vitesse v0 et arrive a 0 en T, vitesse et acceleration nulles :
-// aucun saut de position ni de vitesse au depart, aucun a l'arrivee. v0 vient des
-// deux dernieres poses sorties. Un ecart qui GRANDIT (v0 > 0) est pris a vitesse
-// nulle, et T est raccourci si la vitesse ferait depasser zero (pas de rebond) :
-// les deux regles de l'article. L'echelle et les poids des formes decroissent par
-// la meme loi, sans vitesse.
-//
-// CE QUI EST SUPPOSE, et dit : la vitesse de la NOUVELLE animation a l'instant du
-// changement n'entre pas dans v0 (l'ecart est mesure contre sa premiere pose).
-// =============================================================================
-
-/**
- * @file NkInertialize.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief La transition par inertie : ne joue que le nouvel état, et efface l'écart avec l'ancien par un polynôme de
- *        degré 5 qui part de sa vitesse.
- * @ingroup NKAnima
- */
 
 #include "NKAnima/Blend/NkAnimMix.h"
 

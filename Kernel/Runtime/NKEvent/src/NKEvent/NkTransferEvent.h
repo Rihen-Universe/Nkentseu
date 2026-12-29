@@ -1,49 +1,43 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKEvent/NkTransferEvent.h
-// Hiérarchie des événements de transfert de données et de fichiers.
-//
-// Catégorie : NK_EventCategory_Transfer
-//
-// Architecture :
-//   - NkTransferDirection  : sens du transfert (envoi vs réception)
-//   - NkTransferProtocol   : canal/protocole utilisé pour le transfert
-//   - NkTransferStatus     : résultat final d'un transfert (succès/erreur)
-//   - NkTransferEvent      : classe de base abstraite pour tous les transferts
-//   - Classes dérivées     : événements concrets du cycle de vie d'un transfert
-//
-// Cycle de vie typique d'un transfert :
-//   1. NkTransferBeginEvent      : démarrage, métadonnées initiales
-//   2. N × NkTransferProgressEvent : mises à jour périodiques de progression
-//   3. Terminal : l'un des trois suivants :
-//      - NkTransferCompleteEvent   : succès, données disponibles
-//      - NkTransferErrorEvent      : échec avec code d'erreur
-//      - NkTransferCancelledEvent  : annulation volontaire par l'utilisateur
-//
-// Streaming en temps réel :
-//   - NkTransferDataEvent : paquets de données brutes pour traitement immédiat
-//   - Utilisé pour audio, vidéo, réseau temps-réel où le buffering n'est pas souhaité
-//
-// Usage type :
-//   // Démarrer un transfert
-//   uint64 transferId = TransferManager::StartDownload(url, destination);
-//
-//   // Suivre la progression
-//   eventMgr.Subscribe<NkTransferProgressEvent>(
-//       [](NkTransferProgressEvent& evt) {
-//           float percent = evt.GetProgressPercent();
-//           if (percent >= 0) {
-//               ProgressBar::Update(percent);
-//           }
-//       }
-//   );
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
-// =============================================================================
+/**
+ * @file NkTransferEvent.h
+ * @brief Hiérarchie des événements de transfert de données et de fichiers.
+ * @details Catégorie : NK_EventCategory_Transfer
+ *
+ *          Architecture :
+ *            - NkTransferDirection  : sens du transfert (envoi vs réception)
+ *            - NkTransferProtocol   : canal/protocole utilisé pour le transfert
+ *            - NkTransferStatus     : résultat final d'un transfert (succès/erreur)
+ *            - NkTransferEvent      : classe de base abstraite pour tous les transferts
+ *            - Classes dérivées     : événements concrets du cycle de vie d'un transfert
+ *
+ *          Cycle de vie typique d'un transfert :
+ *            1. NkTransferBeginEvent      : démarrage, métadonnées initiales
+ *            2. N × NkTransferProgressEvent : mises à jour périodiques de progression
+ *            3. Terminal : l'un des trois suivants :
+ *               - NkTransferCompleteEvent   : succès, données disponibles
+ *               - NkTransferErrorEvent      : échec avec code d'erreur
+ *               - NkTransferCancelledEvent  : annulation volontaire par l'utilisateur
+ *
+ *          Streaming en temps réel :
+ *            - NkTransferDataEvent : paquets de données brutes pour traitement immédiat
+ *            - Utilisé pour audio, vidéo, réseau temps-réel où le buffering n'est pas souhaité
+ *
+ *          Usage type :
+ *            // Démarrer un transfert
+ *            uint64 transferId = TransferManager::StartDownload(url, destination);
+ *
+ *            // Suivre la progression
+ *            eventMgr.Subscribe<NkTransferProgressEvent>(
+ *                [](NkTransferProgressEvent& evt) {
+ *                    float percent = evt.GetProgressPercent();
+ *                    if (percent >= 0) {
+ *                        ProgressBar::Update(percent);
+ *                    }
+ *                }
+ *            );
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -1102,8 +1096,3 @@ namespace nkentseu {
 		 c) Implémenter Clone() et ToString() pour cohérence avec l'infrastructure
 		 d) Documenter le cas d'usage et l'ordre d'émission attendu dans le cycle de vie
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

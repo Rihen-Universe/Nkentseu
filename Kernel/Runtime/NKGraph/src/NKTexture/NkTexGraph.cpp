@@ -1,13 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexGraph.cpp
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-// LE CALCUL du graphe de texture (voir NkTexGraph.h). Les bruits sont ceux de
-// NkMatieresProcedurales.cpp (meme hachage, memes formules) : une matiere refaite en
-// graphe retrouve la matiere d'origine. Aucune bibliotheque standard.
+/**
+ * @file NkTexGraph.cpp
+ * @brief LE CALCUL du graphe de texture (voir NkTexGraph.h). Les bruits sont ceux de
+ *        NkMatieresProcedurales.cpp (meme hachage, memes formules) : une matiere refaite en
+ *        graphe retrouve la matiere d'origine. Aucune bibliotheque standard.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKTexture/NkTexGraph.h"
 #include "NKTexture/NkTexInternal.h"

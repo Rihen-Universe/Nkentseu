@@ -1,26 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkPrint.h
-// =============================================================================
-// Description :
-//   Les sorties pratiques sur la console (NkPrint, NkPrintln et les variantes d'erreur).
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
-// -----------------------------------------------------------------------------
-// FICHIER: Containers/NKString/NkPrint.h
-// DESCRIPTION: Sorties console pratiques (NkPrint, NkPrintln, NkEPrint,
-//              NkEPrintln) construites sur NkFormat.
-//              Deplacees hors de NkFormat.h le 2026-09-04 : c'est de la SORTIE
-//              (NkFputs/NkPuts du noyau), pas du formatage en tampon. Depuis le
-//              2026-12-29, plus aucun en-tete de la bibliotheque C : NKCore/Text/NkOutput.h.
-//              Aucun consommateur mesure a cette date (grep sur Kernel, Engine,
-//              Applications) : API conservee a l'identique.
-// DATE: 2026
-// -----------------------------------------------------------------------------
+/**
+ * @file NkPrint.h
+ * @brief Les sorties pratiques sur la console (NkPrint, NkPrintln et les variantes d'erreur).
+ * @details Sorties console pratiques (NkPrint, NkPrintln, NkEPrint,
+ *          NkEPrintln) construites sur NkFormat.
+ *          Deplacees hors de NkFormat.h le 2026-09-04 : c'est de la SORTIE
+ *          (NkFputs/NkPuts du noyau), pas du formatage en tampon. Depuis le
+ *          2026-12-29, plus aucun en-tete de la bibliotheque C : NKCore/Text/NkOutput.h.
+ *          Aucun consommateur mesure a cette date (grep sur Kernel, Engine,
+ *          Applications) : API conservee a l'identique.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -75,8 +65,3 @@ namespace nkentseu {
 } // namespace nkentseu
 
 #endif // NK_FORMAT_NKPRINT_H_INCLUDED
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

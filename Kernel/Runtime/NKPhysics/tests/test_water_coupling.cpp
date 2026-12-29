@@ -1,47 +1,47 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// test_water_coupling.cpp — LES CORPS ET L'EAU S'INFLUENCENT : les témoins des
-// deux moitiés du couplage (2026-09-14).
-//
-// Rodolf a signalé DEUX fois que le couplage manque : « quand c'est calme on ne
-// ressent pas l'impact du cube en mouvement sur l'eau, pareil pour les sphères
-// quand l'océan est en mouvement ». Les deux sens manquaient, et c'est cohérent.
-//
-//   MOITIÉ A — l'eau agit sur le corps   -> NKMath/NkBuoyancy.h
-//   MOITIÉ B — le corps agit sur l'eau   -> NKMath/NkWaterDisturbance.h
-//
-// ⚠️ POURQUOI ICI : `NKPhysics_Tests` lie déjà NKMath, il est DÉJÀ dans la liste
-// `allow` de dutc/dute (`Nkentseu.jenga`), et `tests/**.cpp` le ramasse sans
-// toucher au fichier jenga. Aucune cible neuve. C'est l'argument que
-// `test_water.cpp` a écrit lui-même le 06/09, et je le suis au lieu d'en inventer
-// un autre.
-//
-// ── L'ORDRE DES TÉMOINS, ET POURQUOI IL COMMENCE PAR L'INSTRUMENT ───────────
-// (i*) L'INSTRUMENT AVANT LE PREMIER CHIFFRE. Un compteur de différences de bits
-//      qui rendrait zéro parce qu'il ne sait pas compter validerait tout. Il est
-//      donc prouvé sur ZÉRO (deux évaluations identiques) ET sur du NON-ZÉRO
-//      (deux instants différents) avant de servir. Et le volume immergé est
-//      confronté à une QUADRATURE indépendante, pas à lui-même.
-// (f*) MOITIÉ A, chacun avec son négatif.
-// (p*) MOITIÉ B, dont le NÉGATIF CAPITAL (p1n) : sans corps, la surface vaut la
-//      valeur analytique AU BIT. Sans lui, une perturbation qui fuit d'un ULP
-//      serait invisible à l'œil et fausserait tout le reste.
-// (m*) LES MUTATIONS : `NK_EAU_MUT=1|2|3` casse volontairement UNE chose et le
-//      banc dit quels témoins rougissent. Une garde verte peut ne rien garder.
-//
-// ── LES IMAGES ──────────────────────────────────────────────────────────────
-// `NK_EAU_IMAGES=<dossier>` fait écrire des BMP 24 bits : Rodolf doit VOIR
-// l'avant et l'après, pas lire un chiffre vert. Rendus CPU, sans fenêtre ni
-// device — le précédent est `Captures/fumee_colonne_2026-09-05.png`. Un
-// `LISEZMOI.md` est écrit à côté et dit ce que chaque image prouve ET ce qu'elle
-// ne prouve pas.
-//
-// Les chiffres partent sur stderr, comme `test_cloth.cpp` et `test_water.cpp`, et
-// pour la même raison mesurée : le puits console de NKLogger ne traverse pas un
-// tuyau dans cet arbre.
-// =============================================================================
+/**
+ * @file test_water_coupling.cpp
+ * @brief LES CORPS ET L'EAU S'INFLUENCENT : les témoins des
+ *        deux moitiés du couplage (2026-09-14).
+ * @details Rodolf a signalé DEUX fois que le couplage manque : « quand c'est calme on ne
+ *          ressent pas l'impact du cube en mouvement sur l'eau, pareil pour les sphères
+ *          quand l'océan est en mouvement ». Les deux sens manquaient, et c'est cohérent.
+ *
+ *            MOITIÉ A — l'eau agit sur le corps   -> NKMath/NkBuoyancy.h
+ *            MOITIÉ B — le corps agit sur l'eau   -> NKMath/NkWaterDisturbance.h
+ *
+ *          ⚠️ POURQUOI ICI : `NKPhysics_Tests` lie déjà NKMath, il est DÉJÀ dans la liste
+ *          `allow` de dutc/dute (`Nkentseu.jenga`), et les .cpp de `tests/` le ramasse sans
+ *          toucher au fichier jenga. Aucune cible neuve. C'est l'argument que
+ *          `test_water.cpp` a écrit lui-même le 06/09, et je le suis au lieu d'en inventer
+ *          un autre.
+ *
+ *          ── L'ORDRE DES TÉMOINS, ET POURQUOI IL COMMENCE PAR L'INSTRUMENT ───────────
+ *          (i*) L'INSTRUMENT AVANT LE PREMIER CHIFFRE. Un compteur de différences de bits
+ *               qui rendrait zéro parce qu'il ne sait pas compter validerait tout. Il est
+ *               donc prouvé sur ZÉRO (deux évaluations identiques) ET sur du NON-ZÉRO
+ *               (deux instants différents) avant de servir. Et le volume immergé est
+ *               confronté à une QUADRATURE indépendante, pas à lui-même.
+ *          (f*) MOITIÉ A, chacun avec son négatif.
+ *          (p*) MOITIÉ B, dont le NÉGATIF CAPITAL (p1n) : sans corps, la surface vaut la
+ *               valeur analytique AU BIT. Sans lui, une perturbation qui fuit d'un ULP
+ *               serait invisible à l'œil et fausserait tout le reste.
+ *          (m*) LES MUTATIONS : `NK_EAU_MUT=1|2|3` casse volontairement UNE chose et le
+ *               banc dit quels témoins rougissent. Une garde verte peut ne rien garder.
+ *
+ *          ── LES IMAGES ──────────────────────────────────────────────────────────────
+ *          `NK_EAU_IMAGES=<dossier>` fait écrire des BMP 24 bits : Rodolf doit VOIR
+ *          l'avant et l'après, pas lire un chiffre vert. Rendus CPU, sans fenêtre ni
+ *          device — le précédent est `Captures/fumee_colonne_2026-09-05.png`. Un
+ *          `LISEZMOI.md` est écrit à côté et dit ce que chaque image prouve ET ce qu'elle
+ *          ne prouve pas.
+ *
+ *          Les chiffres partent sur stderr, comme `test_cloth.cpp` et `test_water.cpp`, et
+ *          pour la même raison mesurée : le puits console de NKLogger ne traverse pas un
+ *          tuyau dans cet arbre.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKMath/NkBuoyancy.h"
 #include "NKMath/NkFunctions.h"
 #include "NKMath/NkWaterDisturbance.h"

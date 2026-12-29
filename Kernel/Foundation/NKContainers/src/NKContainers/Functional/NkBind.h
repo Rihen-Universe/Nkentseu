@@ -1,21 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkBind.h
-// =============================================================================
-// Description :
-//   L'application partielle (NkBind) : un appelable dont les premiers arguments sont liés d'avance.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkBind.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Application partielle (NkBind) : un callable dont les premiers arguments sont liés d'avance, et
- * NkIndexSequence.
+ *        NkIndexSequence.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
 #pragma once
 
 #ifndef NK_MEMORY_NKBIND_H

@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// Realtime/NkLiveBalance.cpp — l'equilibre en temps reel (voir l'en-tete).
-// =============================================================================
+/**
+ * @file NkLiveBalance.cpp
+ * @brief l'equilibre en temps reel (voir l'en-tete).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKAnima/Realtime/NkLiveBalance.h"
 
 #include "NKAnima/Realtime/NkFootIK.h"

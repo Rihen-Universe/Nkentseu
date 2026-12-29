@@ -1,24 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkGuiCibles.h
+ * @brief La cible : un même document porte le design de plusieurs plateformes, et la cible courante choisit.
+ * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-cibles.md
+ * @ingroup NKGui
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKGUI_NKGUICIBLES_H__
 #define __NKENTSEU_NKGUI_NKGUICIBLES_H__
-// -----------------------------------------------------------------------------
-// @File    NkGuiCibles.h
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-
-/**
- * @file NkGuiCibles.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief La cible : un même document porte le design de plusieurs plateformes, et la cible courante choisit.
- * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-cibles.md
- * @ingroup NKGui
- */
-
 
 #include "NKContainers/String/NkString.h"
 #include "NKCore/NkPlatform.h"
@@ -163,11 +155,5 @@ namespace nkentseu {
 } // namespace nkentseu
 
 #include "NKGui/Doc/NkGuiCibles.inl"
-
-
-// =============================================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
 
 #endif // __NKENTSEU_NKGUI_NKGUICIBLES_H__

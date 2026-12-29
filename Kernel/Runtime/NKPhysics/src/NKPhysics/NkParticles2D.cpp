@@ -1,21 +1,21 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkParticles2D.cpp — le solveur (voir l'en-tete pour la methode et l'ordre)
-//
-// REGLAGES MESURES, PAS DEVINES (banc de Physic2D, 2026-09-29, avant le portage
-// en metres — les grandeurs sans dimension sont inchangees) :
-//   fluide    espacement 0,10 m, h = 2,2 s, rho0 calcule sur le reseau ideal ;
-//             kPressure 0,24 et kNear 0,07 : densite interieure 0,94 rho0
-//             au repos (kNear 0,14 donnait 0,84 : l'eau "gonflait").
-//   cohesion  n'agit que DANS la matiere (densite > 0,4 rho0) : sinon l'eau
-//             tissait des fils qui pendaient dans le vide.
-//   blob      Maxwell : plasticite 7/s -> s'affaisse en dome en ~5 s ; a 0,5/s
-//             il restait une boule elastique 20 s (hauteur 79 -> 75 cm).
-//   chaleur   agitation T x 0,7 sqrt(h) m/s : a T = 100 un cristal rompt
-//             165 liaisons en 10 s et en refait (il est "fondu").
-// =============================================================================
+/**
+ * @file NkParticles2D.cpp
+ * @brief le solveur (voir l'en-tete pour la methode et l'ordre)
+ * @details REGLAGES MESURES, PAS DEVINES (banc de Physic2D, 2026-09-29, avant le portage
+ *          en metres — les grandeurs sans dimension sont inchangees) :
+ *            fluide    espacement 0,10 m, h = 2,2 s, rho0 calcule sur le reseau ideal ;
+ *                      kPressure 0,24 et kNear 0,07 : densite interieure 0,94 rho0
+ *                      au repos (kNear 0,14 donnait 0,84 : l'eau "gonflait").
+ *            cohesion  n'agit que DANS la matiere (densite > 0,4 rho0) : sinon l'eau
+ *                      tissait des fils qui pendaient dans le vide.
+ *            blob      Maxwell : plasticite 7/s -> s'affaisse en dome en ~5 s ; a 0,5/s
+ *                      il restait une boule elastique 20 s (hauteur 79 -> 75 cm).
+ *            chaleur   agitation T x 0,7 sqrt(h) m/s : a T = 100 un cristal rompt
+ *                      165 liaisons en 10 s et en refait (il est "fondu").
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKPhysics/NkParticles2D.h"
 #include "NKPhysics/NkPhysicsWorld.h"
 #include "NKMath/NkFunctions.h"

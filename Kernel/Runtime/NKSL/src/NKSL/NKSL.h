@@ -1,13 +1,5 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-#pragma once
-
-#ifndef __NKENTSEU_NKSL_NKSL_H__
-#define __NKENTSEU_NKSL_NKSL_H__
 /**
  * @file NKSL.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief En-tête parapluie du module NKSL (Nkentseu Shader Language) : inclure ce seul fichier donne toute
  *        l'API publique (types et options, fonctions de langage, NkSLCompiler et NkSLShaderLibrary,
  *        NkGLSLToSPIRV, NkShaderConverter et les annotations).
@@ -17,7 +9,14 @@
  *       en option ; il ne connaît pas NKRHI : c'est NKRHI (NkSLIntegration) qui convertit une sortie NKSL
  *       en NkShaderDesc.
  * @ingroup NKSL
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
+#pragma once
+
+#ifndef __NKENTSEU_NKSL_NKSL_H__
+#define __NKENTSEU_NKSL_NKSL_H__
 
 // ── Core : types, enums, features ────────────────────────────────────────────
 #include "NKSL/Core/NkSLTypes.h"

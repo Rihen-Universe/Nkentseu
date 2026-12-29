@@ -1,41 +1,31 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkThread.h
-// =============================================================================
-// Description :
-//   Wrapper C++ multiplateforme autour des threads natifs du système
-//   d'exploitation. Fournit une API unifiée pour la création et la gestion
-//   de threads avec support des fonctionnalités avancées (nom, affinité, priorité).
-//
-// Caractéristiques :
-//   - Abstraction native : CreateThread/Win32 (Windows), pthread (POSIX)
-//   - Sémantique de déplacement pour transfert de propriété de thread
-//   - Gestion RAII : Detach() automatique au destructeur si thread joinable
-//   - Fonctionnalités avancées : SetName, SetAffinity, SetPriority
-//   - Garantie noexcept sur toutes les opérations publiques
-//
-// Algorithmes implémentés :
-//   - ThreadEntry : point d'entrée statique avec transfert de contexte via heap
-//   - MoveFrom : transfert atomique des handles natifs entre instances
-//   - GetID/GetCurrentThreadId : extraction portable d'identifiant thread
-//   - SetName : conversion UTF-8 → plateforme native (WideChar/pthread_setname_np)
-//
-// Types disponibles :
-//   NkThread : wrapper de thread natif avec API C++ moderne
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkThread.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le fil d'exécution multiplateforme : création, attente, nom, priorité, affinité.
+ * @details Wrapper C++ multiplateforme autour des threads natifs du système
+ *            d'exploitation. Fournit une API unifiée pour la création et la gestion
+ *            de threads avec support des fonctionnalités avancées (nom, affinité, priorité).
+ *
+ *          Caractéristiques :
+ *            - Abstraction native : CreateThread/Win32 (Windows), pthread (POSIX)
+ *            - Sémantique de déplacement pour transfert de propriété de thread
+ *            - Gestion RAII : Detach() automatique au destructeur si thread joinable
+ *            - Fonctionnalités avancées : SetName, SetAffinity, SetPriority
+ *            - Garantie noexcept sur toutes les opérations publiques
+ *
+ *          Algorithmes implémentés :
+ *            - ThreadEntry : point d'entrée statique avec transfert de contexte via heap
+ *            - MoveFrom : transfert atomique des handles natifs entre instances
+ *            - GetID/GetCurrentThreadId : extraction portable d'identifiant thread
+ *            - SetName : conversion UTF-8 → plateforme native (WideChar/pthread_setname_np)
+ *
+ *          Types disponibles :
+ *            NkThread : wrapper de thread natif avec API C++ moderne
  * @ingroup ThreadingPrimitives
  * @note Exemple compilé : Docs/exemples/System/NKThreading/fils.cpp
  * @note Exemple compilé : Docs/exemples/System/NKThreading/fil_execution.cpp (les fragments de a_compiler/NkThread.md)
  * @note Exemples non compilés : Docs/exemples/System/NKThreading/a_compiler/NkThread.md (trace des fragments)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -401,8 +391,3 @@ namespace nkentseu {
 
 	}
 } // namespace nkentseu
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

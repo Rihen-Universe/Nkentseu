@@ -1,48 +1,42 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKEvent/NkTouchEvent.h
-// Hiérarchie complète des événements tactiles et gestes multi-touch.
-//
-// Catégorie : NK_EventCategory_Touch
-//
-// Architecture :
-//   - NkTouchPhase         : phase d'un contact individuel (began, moved, ended...)
-//   - NkSwipeDirection     : direction d'un geste de balayage (swipe)
-//   - NkTouchPoint         : état complet d'un contact tactile individuel
-//   - NkTouchEvent         : classe de base abstraite pour événements tactiles
-//   - Classes dérivées     : événements concrets pour touches et gestes
-//
-// Gestes supportés :
-//   - Tap / Double-tap    : appui court simple ou multiple
-//   - Long press          : appui maintenu au-delà d'un seuil temporel
-//   - Swipe               : balayage rapide dans une direction
-//   - Pinch               : pincement/écartement à deux doigts (zoom)
-//   - Rotate              : rotation à deux doigts autour d'un centre
-//   - Pan                 : panoramique/défilement à un ou plusieurs doigts
-//
-// Design :
-//   - Support multi-touch jusqu'à NK_MAX_TOUCH_POINTS contacts simultanés
-//   - Coordonnées multiples : client, écran, normalisées [0,1] pour portabilité
-//   - Calcul automatique du centroid pour les gestes multi-doigts
-//   - Détection de mouvement via delta depuis l'événement précédent
-//
-// Usage typique :
-//   // Gestion d'un tap simple
-//   if (auto* tap = event.As<NkGestureTapEvent>()) {
-//       if (tap->GetTapCount() == 1) {
-//           SelectItemAt(tap->GetX(), tap->GetY());
-//       }
-//       else if (tap->IsDoubleTap()) {
-//           ZoomAt(tap->GetX(), tap->GetY(), 2.0f);
-//       }
-//   }
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
-// =============================================================================
+/**
+ * @file NkTouchEvent.h
+ * @brief Hiérarchie complète des événements tactiles et gestes multi-touch.
+ * @details Catégorie : NK_EventCategory_Touch
+ *
+ *          Architecture :
+ *            - NkTouchPhase         : phase d'un contact individuel (began, moved, ended...)
+ *            - NkSwipeDirection     : direction d'un geste de balayage (swipe)
+ *            - NkTouchPoint         : état complet d'un contact tactile individuel
+ *            - NkTouchEvent         : classe de base abstraite pour événements tactiles
+ *            - Classes dérivées     : événements concrets pour touches et gestes
+ *
+ *          Gestes supportés :
+ *            - Tap / Double-tap    : appui court simple ou multiple
+ *            - Long press          : appui maintenu au-delà d'un seuil temporel
+ *            - Swipe               : balayage rapide dans une direction
+ *            - Pinch               : pincement/écartement à deux doigts (zoom)
+ *            - Rotate              : rotation à deux doigts autour d'un centre
+ *            - Pan                 : panoramique/défilement à un ou plusieurs doigts
+ *
+ *          Design :
+ *            - Support multi-touch jusqu'à NK_MAX_TOUCH_POINTS contacts simultanés
+ *            - Coordonnées multiples : client, écran, normalisées [0,1] pour portabilité
+ *            - Calcul automatique du centroid pour les gestes multi-doigts
+ *            - Détection de mouvement via delta depuis l'événement précédent
+ *
+ *          Usage typique :
+ *            // Gestion d'un tap simple
+ *            if (auto* tap = event.As<NkGestureTapEvent>()) {
+ *                if (tap->GetTapCount() == 1) {
+ *                    SelectItemAt(tap->GetX(), tap->GetY());
+ *                }
+ *                else if (tap->IsDoubleTap()) {
+ *                    ZoomAt(tap->GetX(), tap->GetY(), 2.0f);
+ *                }
+ *            }
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -1314,8 +1308,3 @@ namespace nkentseu {
 		 c) Implémenter Clone() et ToString() pour cohérence avec l'infrastructure
 		 d) Documenter les paramètres et le cas d'usage dans la Doxygen
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

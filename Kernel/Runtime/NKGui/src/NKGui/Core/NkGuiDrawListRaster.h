@@ -1,23 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkGuiDrawListRaster.h
+ * @brief Le rendu logiciel d'une liste de dessin vers des pixels RGBA8, sans GPU (bancs et captures).
+ * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-rendu-logiciel.md
+ * @ingroup NKGui
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKGUI_NKGUIDRAWLISTRASTER_H__
 #define __NKENTSEU_NKGUI_NKGUIDRAWLISTRASTER_H__
-// -----------------------------------------------------------------------------
-// @File    NkGuiDrawListRaster.h
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-
-/**
- * @file NkGuiDrawListRaster.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Le rendu logiciel d'une liste de dessin vers des pixels RGBA8, sans GPU (bancs et captures).
- * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-rendu-logiciel.md
- * @ingroup NKGui
- */
 
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKGui/Core/NkGuiDrawList.h"

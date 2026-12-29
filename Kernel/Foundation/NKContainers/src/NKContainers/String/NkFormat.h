@@ -1,39 +1,23 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkFormat.h
-// =============================================================================
-// Description :
-//   Le moteur de formatage des chaînes.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
-// -----------------------------------------------------------------------------
-// FICHIER: Containers/NKString/NkFormat.h
-// DESCRIPTION: Moteur de formatage de chaînes unifié
-//              - Syntaxe accolades : NkFormat("{0:>10.2f} {1:,}", 3.14, 1000000)
-//              - Syntaxe printf    : NkPrintf("%-15s %08.3f", "hello", 3.14)
-//              Points d'extension :
-//                1. Fonction libre ADL NkToString(const MyType&, const NkFormatProps&)
-//                2. Spécialisation de nkentseu::NkFormatter<MyType>
-//                3. Macro NK_FORMATTER / NK_FORMATTER_END
-//              Compatible avec les conventions du framework Nkentseu.
-//              Depuis le 2026-09-04, le coeur nombre -> texte est
-//              NKCore/Text/NkNumberToText.h (sans libc) : plus de <cstdio>,
-//              <cstring> ni <cmath> ici. Les sorties console (NkPrint...) sont
-//              dans NkPrint.h. Les facades C (NkSnprintf / NkVsnprintf) sont
-//              dans NKCore/Text/NkSnprintf.h.
-// DATE: 2026
-// VERSION: 4.1.0
-// -----------------------------------------------------------------------------
-
 /**
  * @file NkFormat.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Moteur de formatage de chaînes : NkFormat (accolades), NkPrintf (style printf) et l'écriture
  *        dans un tampon fixe (NkSPrintf, NkSPrintfN).
+ * @details Moteur de formatage de chaînes unifié
+ *                       - Syntaxe accolades : NkFormat("{0:>10.2f} {1:,}", 3.14, 1000000)
+ *                       - Syntaxe printf    : NkPrintf("%-15s %08.3f", "hello", 3.14)
+ *                       Points d'extension :
+ *                         1. Fonction libre ADL NkToString(const MyType&, const NkFormatProps&)
+ *                         2. Spécialisation de nkentseu::NkFormatter<MyType>
+ *                         3. Macro NK_FORMATTER / NK_FORMATTER_END
+ *                       Compatible avec les conventions du framework Nkentseu.
+ *                       Depuis le 2026-09-04, le coeur nombre -> texte est
+ *                       NKCore/Text/NkNumberToText.h (sans libc) : plus de <cstdio>,
+ *                       <cstring> ni <cmath> ici. Les sorties console (NkPrint...) sont
+ *                       dans NkPrint.h. Les facades C (NkSnprintf / NkVsnprintf) sont
+ *                       dans NKCore/Text/NkSnprintf.h.
+ *          VERSION: 4.1.0
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -1117,8 +1101,3 @@ namespace nkentseu {
 	;
 
 #endif // NK_FORMAT_NKFORMAT_H_INCLUDED
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

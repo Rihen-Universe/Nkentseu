@@ -1,43 +1,37 @@
+/**
+ * @file NkSpringBones.h
+ * @brief Le mouvement secondaire à ressorts : des chaînes d'os (queue de cheval, queue, antenne, sangle) qui suivent
+ *        l'animation avec retard, dépassement et poids.
+ * @details Une queue de cheval, une queue, une antenne, une sangle : des chaines d'os qui
+ *          SUIVENT l'animation avec du retard, du depassement et du poids, au lieu de la
+ *          recopier. Chaque os d'une chaine porte une particule au bout (sa « pointe ») :
+ *
+ *            la CIBLE        = ou la pointe serait si l'os gardait sa pose animee, sous son
+ *                              parent DEJA corrige (la chaine se plie de proche en proche) ;
+ *            le RESSORT      = raideur k vers la cible, amortissement c sur la vitesse
+ *                              RELATIVE a la cible (suivre n'est pas freine), trainee d sur
+ *                              la vitesse absolue (l'air), gravite g ;
+ *            les LIMITES     = longueur de l'os gardee exactement, angle maximal entre l'os
+ *                              simule et l'os anime, spheres de collision (la tete, le dos).
+ *
+ *          ⚠️ L'INTEGRATION EST IMPLICITE (Euler retrograde), en sous-pas fixes :
+ *              v1 = (v0 + h (k (cible - x0) + c v_cible + g)) / (1 + h (c + d) + h^2 k)
+ *          Elle est inconditionnellement stable : une raideur de 5 000 a 15 images par
+ *          seconde converge au lieu d'exploser. C'est le critere « le ressort converge sans
+ *          exploser » du banc ; la mutation NK_RtMutation_Spring_Explicit (Euler explicite, un
+ *          seul pas par image) le fait rougir.
+ *
+ *          Temps reel : cout par image = (os des chaines) x (sous-pas) + le rafraichissement
+ *          du sous-arbre de chaque os tourne. Aucune allocation apres Setup.
+ * @ingroup NKAnima
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKANIMA_NKSPRINGBONES_H__
 #define __NKENTSEU_NKANIMA_NKSPRINGBONES_H__
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// Realtime/NkSpringBones.h — LE MOUVEMENT SECONDAIRE A RESSORTS (os « suiveurs »).
-//
-// Une queue de cheval, une queue, une antenne, une sangle : des chaines d'os qui
-// SUIVENT l'animation avec du retard, du depassement et du poids, au lieu de la
-// recopier. Chaque os d'une chaine porte une particule au bout (sa « pointe ») :
-//
-//   la CIBLE        = ou la pointe serait si l'os gardait sa pose animee, sous son
-//                     parent DEJA corrige (la chaine se plie de proche en proche) ;
-//   le RESSORT      = raideur k vers la cible, amortissement c sur la vitesse
-//                     RELATIVE a la cible (suivre n'est pas freine), trainee d sur
-//                     la vitesse absolue (l'air), gravite g ;
-//   les LIMITES     = longueur de l'os gardee exactement, angle maximal entre l'os
-//                     simule et l'os anime, spheres de collision (la tete, le dos).
-//
-// ⚠️ L'INTEGRATION EST IMPLICITE (Euler retrograde), en sous-pas fixes :
-//     v1 = (v0 + h (k (cible - x0) + c v_cible + g)) / (1 + h (c + d) + h^2 k)
-// Elle est inconditionnellement stable : une raideur de 5 000 a 15 images par
-// seconde converge au lieu d'exploser. C'est le critere « le ressort converge sans
-// exploser » du banc ; la mutation NK_RtMutation_Spring_Explicit (Euler explicite, un
-// seul pas par image) le fait rougir.
-//
-// Temps reel : cout par image = (os des chaines) x (sous-pas) + le rafraichissement
-// du sous-arbre de chaque os tourne. Aucune allocation apres Setup.
-// =============================================================================
-
-/**
- * @file NkSpringBones.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Le mouvement secondaire à ressorts : des chaînes d'os (queue de cheval, queue, antenne, sangle) qui suivent
- *        l'animation avec retard, dépassement et poids.
- * @ingroup NKAnima
- */
 
 #include "NKAnima/Realtime/NkRtGround.h"
 #include "NKAnima/Realtime/NkRtMath.h"

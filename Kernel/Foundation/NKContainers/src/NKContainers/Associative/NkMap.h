@@ -1,21 +1,9 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkMap.h
-// =============================================================================
-// Description :
-//   Map ordonné - Paires clé-valeur via arbre Rouge-Noir.
-//
-// Date     : 2026-02-09
-// Version  : 1.0.0
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkMap.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Map ordonnée : paires clé-valeur rangées dans un arbre rouge-noir (NkMap), avec son comparateur par défaut.
+ * @details Version  : 1.0.0
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -1589,11 +1577,6 @@ namespace nkentseu {
  *    - Supporter les itérateurs inverses (reverse_iterator) pour parcours décroissant
  *    - Ajouter extract(key) pour transfert de propriété sans copie
  */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-//
 // Généré par Rihen le 2026-02-05 22:26:13
 // Dernière modification : 2026-04-26 (restructuration et documentation)
 // ============================================================

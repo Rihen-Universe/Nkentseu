@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// Realtime/NkFootIK.cpp — l'IK des pieds sur sol irregulier (voir l'en-tete).
-// =============================================================================
+/**
+ * @file NkFootIK.cpp
+ * @brief l'IK des pieds sur sol irregulier (voir l'en-tete).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKAnima/Realtime/NkFootIK.h"
 
 namespace nkentseu {

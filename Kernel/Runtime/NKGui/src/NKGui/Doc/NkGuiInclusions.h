@@ -1,18 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkGuiInclusions.h
+ * @brief Les inclusions : `include`, un document en appelle un autre.
+ * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-composants.md
+ * @ingroup NKGui
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKGUI_NKGUIINCLUSIONS_H__
 #define __NKENTSEU_NKGUI_NKGUIINCLUSIONS_H__
-
-/**
- * @file NkGuiInclusions.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Les inclusions : `include`, un document en appelle un autre.
- * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-composants.md
- * @ingroup NKGui
- */
 
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKContainers/String/NkString.h"

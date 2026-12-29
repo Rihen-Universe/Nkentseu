@@ -1,71 +1,67 @@
+/**
+ * @file NkClipRegistry.h
+ * @brief Le registre des clips : une poignée numérique stable par clip, pour qu'une piste désigne un clip sans en
+ *        posséder le pointeur.
+ * @details rendre `clipHandle` honnête.
+ *
+ *          POURQUOI CE FICHIER EXISTE.
+ *
+ *          `NkClipOnTrack::clipHandle` (Noge/Sequencer/NkSequencer.h) est un `nk_uint64`
+ *          dont le commentaire annonce « Handle du NkAnimationClip ». Mesure du
+ *          2026-09-13, sur tout `Kernel/` et `Engine/` : **aucune fonction, nulle part, ne
+ *          transforme ce nombre en `NkAnimationClip *`**. Chaque application construit ses
+ *          clips et les tient elle-même (NkAnimaEditor, NkAnimaTest, NkLocomotionDemo,
+ *          Sandbox). Le même motif attend ailleurs sans être résolu non plus :
+ *          `Noge/Anim/NkLocomotion.h:156` prend un `clipHandle`,
+ *          `Noge/ECS/Components/Audio/NkAudioComponents.h:14` en déclare un.
+ *
+ *          Une poignée qui ne se résout pas est une promesse écrite et jamais tenue.
+ *
+ *          ── CE QUE CE REGISTRE EST, ET SURTOUT CE QU'IL N'EST PAS ────────────────────
+ *
+ *          **Il DÉSIGNE, il ne POSSÈDE PAS.** Les applications continuent de tenir leurs
+ *          clips et de décider quand ils meurent. On ne trouvera donc ici ni allocation,
+ *          ni destruction, ni compteur de références, ni `delete` : le registre ne gère
+ *          aucune durée de vie. C'est ce qui le distingue de `NkPool`
+ *          (NKContainers/CacheFriendly), qui lui possède sa mémoire et ne convenait pas.
+ *
+ *          **Un handle invalide se résout en RIEN, et le dit.** Jamais en un clip par
+ *          défaut, jamais en « le premier de la liste ». Un repli silencieux sur un objet
+ *          de substitution a déjà coûté une journée d'enquête à ce dépôt : on cherche
+ *          pourquoi l'animation est fausse, alors que le problème est qu'elle n'a jamais
+ *          été trouvée.
+ *
+ *          **Un numéro n'est JAMAIS réutilisé.** Le compteur est monotone et ne redescend
+ *          pas quand on retire une entrée. Sans cela, un handle retiré finirait par
+ *          résoudre le clip d'un VOISIN — c'est-à-dire le pire des échecs possibles :
+ *          silencieux, plausible, et faux.
+ *
+ *          **Le handle 0 n'est jamais valide.** C'est la valeur par défaut de
+ *          `NkClipOnTrack::clipHandle` ; une piste qu'on n'a pas remplie ne doit pas
+ *          tomber par hasard sur le premier clip enregistré.
+ *
+ *          ── LE CONTRAT QUI COMPTE POUR LA SÉRIALISATION ──────────────────────────────
+ *
+ *          Un handle est un nombre : il s'écrit dans un fichier, un pointeur non. C'est la
+ *          raison pour laquelle cette forme a été retenue plutôt que des pointeurs directs
+ *          dans le séquenceur — le format `.nkseq` livré le même jour serait mort à la
+ *          naissance.
+ *
+ *          ⚠️ **Dans un processus neuf, le registre est vide.** Les handles ne sont donc
+ *          stables d'une exécution à l'autre que si les clips sont **réenregistrés dans le
+ *          même ordre**. C'est exactement le contrat que `NkEntityId` impose déjà au monde
+ *          ECS (une entité créée en premier dans un monde neuf reprend le même
+ *          identifiant), et il se vérifie de la même façon : en comparant, pas en
+ *          espérant.
+ * @ingroup NKAnima
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKANIMA_NKCLIPREGISTRY_H__
 #define __NKENTSEU_NKANIMA_NKCLIPREGISTRY_H__
-/**
- * @file NkClipRegistry.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Le registre des clips : une poignée numérique stable par clip, pour qu'une piste désigne un clip sans en
- *        posséder le pointeur.
- * @ingroup NKAnima
- */
-
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// NKAnima/Clip/NkClipRegistry.h — rendre `clipHandle` honnête.
-// -----------------------------------------------------------------------------
-// POURQUOI CE FICHIER EXISTE.
-//
-// `NkClipOnTrack::clipHandle` (Noge/Sequencer/NkSequencer.h) est un `nk_uint64`
-// dont le commentaire annonce « Handle du NkAnimationClip ». Mesure du
-// 2026-09-13, sur tout `Kernel/` et `Engine/` : **aucune fonction, nulle part, ne
-// transforme ce nombre en `NkAnimationClip *`**. Chaque application construit ses
-// clips et les tient elle-même (NkAnimaEditor, NkAnimaTest, NkLocomotionDemo,
-// Sandbox). Le même motif attend ailleurs sans être résolu non plus :
-// `Noge/Anim/NkLocomotion.h:156` prend un `clipHandle`,
-// `Noge/ECS/Components/Audio/NkAudioComponents.h:14` en déclare un.
-//
-// Une poignée qui ne se résout pas est une promesse écrite et jamais tenue.
-//
-// ── CE QUE CE REGISTRE EST, ET SURTOUT CE QU'IL N'EST PAS ────────────────────
-//
-// **Il DÉSIGNE, il ne POSSÈDE PAS.** Les applications continuent de tenir leurs
-// clips et de décider quand ils meurent. On ne trouvera donc ici ni allocation,
-// ni destruction, ni compteur de références, ni `delete` : le registre ne gère
-// aucune durée de vie. C'est ce qui le distingue de `NkPool`
-// (NKContainers/CacheFriendly), qui lui possède sa mémoire et ne convenait pas.
-//
-// **Un handle invalide se résout en RIEN, et le dit.** Jamais en un clip par
-// défaut, jamais en « le premier de la liste ». Un repli silencieux sur un objet
-// de substitution a déjà coûté une journée d'enquête à ce dépôt : on cherche
-// pourquoi l'animation est fausse, alors que le problème est qu'elle n'a jamais
-// été trouvée.
-//
-// **Un numéro n'est JAMAIS réutilisé.** Le compteur est monotone et ne redescend
-// pas quand on retire une entrée. Sans cela, un handle retiré finirait par
-// résoudre le clip d'un VOISIN — c'est-à-dire le pire des échecs possibles :
-// silencieux, plausible, et faux.
-//
-// **Le handle 0 n'est jamais valide.** C'est la valeur par défaut de
-// `NkClipOnTrack::clipHandle` ; une piste qu'on n'a pas remplie ne doit pas
-// tomber par hasard sur le premier clip enregistré.
-//
-// ── LE CONTRAT QUI COMPTE POUR LA SÉRIALISATION ──────────────────────────────
-//
-// Un handle est un nombre : il s'écrit dans un fichier, un pointeur non. C'est la
-// raison pour laquelle cette forme a été retenue plutôt que des pointeurs directs
-// dans le séquenceur — le format `.nkseq` livré le même jour serait mort à la
-// naissance.
-//
-// ⚠️ **Dans un processus neuf, le registre est vide.** Les handles ne sont donc
-// stables d'une exécution à l'autre que si les clips sont **réenregistrés dans le
-// même ordre**. C'est exactement le contrat que `NkEntityId` impose déjà au monde
-// ECS (une entité créée en premier dans un monde neuf reprend le même
-// identifiant), et il se vérifie de la même façon : en comparant, pas en
-// espérant.
-// =============================================================================
 
 #include "NKAnima/Clip/NkAnimation.h"
 #include "NKContainers/Sequential/NkVector.h"

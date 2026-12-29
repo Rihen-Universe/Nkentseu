@@ -1,12 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexTools.cpp
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-// Les outils d'un modele de langage sur une matiere (voir NkTexTools.h). La lecture de ce qu'un
-// modele ecrit au lieu d'appeler est dans NkTexTextTools.cpp.
+/**
+ * @file NkTexTools.cpp
+ * @brief Les outils d'un modele de langage sur une matiere (voir NkTexTools.h). La lecture de ce qu'un
+ *        modele ecrit au lieu d'appeler est dans NkTexTextTools.cpp.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKTexture/NkTexTools.h"
 #include "NKTexture/NkTexStack.h"

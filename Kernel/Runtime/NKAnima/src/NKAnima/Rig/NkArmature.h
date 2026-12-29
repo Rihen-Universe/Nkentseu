@@ -1,17 +1,16 @@
+/**
+ * @file NkArmature.h
+ * @brief L'armature éditable : des os à tête, queue et roulis, leurs repères de joint, les opérations du mode
+ *        édition, la symétrie X et l'import depuis des joints.
+ * @ingroup NKAnima
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKANIMA_NKARMATURE_H__
 #define __NKENTSEU_NKANIMA_NKARMATURE_H__
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-/**
- * @file NkArmature.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief L'armature éditable : des os à tête, queue et roulis, leurs repères de joint, les opérations du mode
- *        édition, la symétrie X et l'import depuis des joints.
- * @ingroup NKAnima
- */
 
 // Rig/ — le rig 3D : armature editable (tete/queue/roulis), rig automatique, document du rig.
 // -----------------------------------------------------------------------------

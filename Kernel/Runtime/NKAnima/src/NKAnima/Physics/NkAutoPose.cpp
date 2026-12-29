@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKAnimPhysics/NkAutoPose.cpp  —  M3.5 : auto-posing (voir .h).
-// =============================================================================
+/**
+ * @file NkAutoPose.cpp
+ * @brief M3.5 : auto-posing (voir .h).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKAnima/Physics/NkAutoPose.h"
 #include "NKAnima/Physics/NkPoseBalancer.h"
 #include "NKAnima/Physics/NkBalance.h"

@@ -1,24 +1,19 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkMutex.cpp
-// =============================================================================
-// Description :
-//   Implémentation des méthodes non-inline des primitives de mutex.
-//   Ce fichier contient les définitions séparées pour :
-//   - Réduire les dépendances de compilation (inclusions système isolées)
-//   - Minimiser la taille des objets compilés utilisant uniquement le header
-//   - Permettre une compilation incrémentale optimisée
-//
-// Note architecturale :
-//   Les méthodes de NkScopedLockMutex sont inline dans le header car :
-//   - Elles sont critiques pour la performance (appelées fréquemment)
-//   - Leur implémentation est triviale (délégation directe à NkMutex)
-//   - L'inlining permet au compilateur d'optimiser l'acquisition/libération
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkMutex.cpp
+ * @brief Implémentation des méthodes non-inline des primitives de mutex.
+ * @details Ce fichier contient les définitions séparées pour :
+ *            - Réduire les dépendances de compilation (inclusions système isolées)
+ *            - Minimiser la taille des objets compilés utilisant uniquement le header
+ *            - Permettre une compilation incrémentale optimisée
+ *
+ *          Note architecturale :
+ *            Les méthodes de NkScopedLockMutex sont inline dans le header car :
+ *            - Elles sont critiques pour la performance (appelées fréquemment)
+ *            - Leur implémentation est triviale (délégation directe à NkMutex)
+ *            - L'inlining permet au compilateur d'optimiser l'acquisition/libération
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 // =====================================================================
 // Inclusion de l'en-tête de déclaration

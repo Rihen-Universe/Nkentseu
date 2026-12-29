@@ -1,40 +1,30 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkLatch.h
-// =============================================================================
-// Description :
-//   Primitive de synchronisation de type CountDownLatch permettant à N threads
-//   de signaler leur completion et à d'autres threads d'attendre que tous
-//   aient terminé. Idéal pour la coordination d'initialisation ou de phase.
-//
-// Caractéristiques :
-//   - Compteur décrémentation thread-safe avec notification automatique à zéro
-//   - Support timeout : Wait(ms) avec horloge monotone pour précision
-//   - Usage unique : contrairement à NkBarrier, ne peut être réinitialisé
-//   - Décrémentation batch : CountDown(n) pour signaler plusieurs unités d'un coup
-//   - Garantie noexcept sur toutes les opérations publiques
-//
-// Algorithmes implémentés :
-//   - CountDown : décrémentation atomique + notification si compteur atteint zéro
-//   - Wait : attente bloquante avec gestion des spurious wakeups via boucle while
-//   - IsReady/GetCount : requêtes thread-safe de l'état courant
-//
-// Types disponibles :
-//   NkLatch : latch à usage unique pour synchronisation de completion
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkLatch.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le loquet à compte à rebours : on attend que le compteur tombe à zéro.
+ * @details Primitive de synchronisation de type CountDownLatch permettant à N threads
+ *            de signaler leur completion et à d'autres threads d'attendre que tous
+ *            aient terminé. Idéal pour la coordination d'initialisation ou de phase.
+ *
+ *          Caractéristiques :
+ *            - Compteur décrémentation thread-safe avec notification automatique à zéro
+ *            - Support timeout : Wait(ms) avec horloge monotone pour précision
+ *            - Usage unique : contrairement à NkBarrier, ne peut être réinitialisé
+ *            - Décrémentation batch : CountDown(n) pour signaler plusieurs unités d'un coup
+ *            - Garantie noexcept sur toutes les opérations publiques
+ *
+ *          Algorithmes implémentés :
+ *            - CountDown : décrémentation atomique + notification si compteur atteint zéro
+ *            - Wait : attente bloquante avec gestion des spurious wakeups via boucle while
+ *            - IsReady/GetCount : requêtes thread-safe de l'état courant
+ *
+ *          Types disponibles :
+ *            NkLatch : latch à usage unique pour synchronisation de completion
  * @ingroup ThreadingPrimitives
  * @note Exemple compilé : Docs/exemples/System/NKThreading/attendre.cpp
  * @note Exemple compilé : Docs/exemples/System/NKThreading/loquet.cpp (les fragments de a_compiler/NkLatch.md)
  * @note Exemples non compilés : Docs/exemples/System/NKThreading/a_compiler/NkLatch.md (trace des fragments)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -173,8 +163,3 @@ namespace nkentseu {
 } // namespace nkentseu
 
 #endif
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

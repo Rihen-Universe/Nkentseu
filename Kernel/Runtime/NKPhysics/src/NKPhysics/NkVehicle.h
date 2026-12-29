@@ -1,29 +1,24 @@
+/**
+ * @file NkVehicle.h
+ * @brief Véhicule à roues par rayons, avancé par NkPhysicsWorld dans son sous-pas fixe.
+ * @details Conception : Engine/Noge/CONCEPTION_VEHICULE.md (2026-09-03). L'essentiel :
+ *          - une roue = un rayon vers le bas + trois forces (suspension, adhérence
+ *            longitudinale, adhérence latérale) appliquées EN UN POINT du châssis ;
+ *          - l'adhérence se calcule en VITESSE À ANNULER (impulsion), puis se borne
+ *            par le cercle de friction |J| <= mu * Fsusp * h. Une impulsion qui vise
+ *            l'annulation exacte ne peut pas dépasser sa cible, donc pas osciller ;
+ *          - le jeu n'appelle JAMAIS Step() : le véhicule s'enregistre auprès du
+ *            monde et avance dans NkPhysicsWorld::Substep, au pas fixe. L'appelant
+ *            n'a pas de bouton pour se tromper de cadence.
+ * @ingroup PhysicsModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKPHYSICS_NKVEHICLE_H__
 #define __NKENTSEU_NKPHYSICS_NKVEHICLE_H__
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkVehicle.h — véhicule à roues par RAYCAST, mis à jour DANS le pas fixe.
-//
-// Conception : Engine/Noge/CONCEPTION_VEHICULE.md (2026-09-03). L'essentiel :
-//   - une roue = un rayon vers le bas + trois forces (suspension, adhérence
-//     longitudinale, adhérence latérale) appliquées EN UN POINT du châssis ;
-//   - l'adhérence se calcule en VITESSE À ANNULER (impulsion), puis se borne
-//     par le cercle de friction |J| <= mu * Fsusp * h. Une impulsion qui vise
-//     l'annulation exacte ne peut pas dépasser sa cible, donc pas osciller ;
-//   - le jeu n'appelle JAMAIS Step() : le véhicule s'enregistre auprès du
-//     monde et avance dans NkPhysicsWorld::Substep, au pas fixe. L'appelant
-//     n'a pas de bouton pour se tromper de cadence.
-// =============================================================================
-/**
- * @file NkVehicle.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Véhicule à roues par rayons, avancé par NkPhysicsWorld dans son sous-pas fixe.
- * @ingroup PhysicsModule
- */
 #include "NKPhysics/NkPhysicsWorld.h"
 
 namespace nkentseu {

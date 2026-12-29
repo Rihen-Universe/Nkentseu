@@ -1,45 +1,26 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkGraph.h
-// =============================================================================
-// Description :
-//   Le graphe : sommets et arêtes.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
-// -----------------------------------------------------------------------------
-// FICHIER: NKContainers\Containers\Specialized\NkGraph.h
-// DESCRIPTION: Structure de données Graphe - Gestion des sommets et arêtes
-// DATE: 2026-02-09
-// VERSION: 1.0.0
-// LICENCE: Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-//
-// RÉSUMÉ:
-//   Implémentation générique d'un graphe utilisant une liste d'adjacence.
-//   Supporte les graphes dirigés et non-dirigés avec pondération des arêtes.
-//
-// CARACTÉRISTIQUES:
-//   - Stockage optimisé pour graphes creux (sparse graphs)
-//   - Complexité amortie O(1) pour l'ajout de sommets/arêtes
-//   - Algorithmes de parcours DFS et BFS intégrés
-//   - Gestionnaire d'allocateur personnalisable
-//
-// DÉPENDANCES:
-//   - NKCore/NkTypes.h          : Types de base (usize, etc.)
-//   - NKContainers/NkVector.h   : Conteneur dynamique pour les listes
-//   - NKContainers/NkHashMap.h  : Table de hachage pour l'adjacence
-//   - NKContainers/NkUnorderedSet.h : Ensemble pour le marquage DFS/BFS
-//
-// -----------------------------------------------------------------------------
-
 /**
  * @file NkGraph.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief NkGraph : graphe de sommets et d'arêtes, avec ses parcours.
+ * @details Structure de données Graphe - Gestion des sommets et arêtes
+ *          VERSION: 1.0.0
+ *
+ *          RÉSUMÉ:
+ *            Implémentation générique d'un graphe utilisant une liste d'adjacence.
+ *            Supporte les graphes dirigés et non-dirigés avec pondération des arêtes.
+ *
+ *          CARACTÉRISTIQUES:
+ *            - Stockage optimisé pour graphes creux (sparse graphs)
+ *            - Complexité amortie O(1) pour l'ajout de sommets/arêtes
+ *            - Algorithmes de parcours DFS et BFS intégrés
+ *            - Gestionnaire d'allocateur personnalisable
+ *
+ *          DÉPENDANCES:
+ *            - NKCore/NkTypes.h          : Types de base (usize, etc.)
+ *            - NKContainers/NkVector.h   : Conteneur dynamique pour les listes
+ *            - NKContainers/NkHashMap.h  : Table de hachage pour l'adjacence
+ *            - NKContainers/NkUnorderedSet.h : Ensemble pour le marquage DFS/BFS
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -903,11 +884,6 @@ namespace nkentseu {
  *    - Cache de voisins : pour les requêtes HasEdge fréquentes, maintenir un NkHashMap<VertexType, NkUnorderedSet<>>
  *    - Parallélisation : DFS/BFS peuvent être parallélisés par niveau (BFS) ou par branche (DFS) avec précaution
  */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-//
 // Généré par Rihen le 2026-02-05 22:26:13
 // Dernière modification : 2026-04-26 (restructuration et documentation complète)
 // ============================================================

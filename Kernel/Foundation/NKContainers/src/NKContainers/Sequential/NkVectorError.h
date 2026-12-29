@@ -1,37 +1,18 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkVectorError.h
-// =============================================================================
-// Description :
-//   Les erreurs des conteneurs séquentiels : codes et classes d'exception.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
-// =============================================================================
-// NKContainers/Errors/NkVectorError.h
-// Gestion des erreurs et exceptions pour les conteneurs séquentiels NKContainers.
-//
-// Design :
-//  - Réutilisation DIRECTE des macros NKPlatform/NKCore (ZÉRO duplication)
-//  - Gestion conditionnelle des exceptions via NKENTSEU_USE_EXCEPTIONS
-//  - Macros d'erreur unifiées : NKENTSEU_CONTAINERS_THROW_* / NKENTSEU_CONTAINERS_ASSERT_*
-//  - Indentation stricte : visibilité, blocs conditionnels, namespaces tous indentés
-//  - Une instruction par ligne pour lisibilité et maintenance
-//  - Compatibilité multiplateforme via NKPlatform
-//
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
-// =============================================================================
-
 /**
  * @file NkVectorError.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Erreurs des conteneurs séquentiels : les codes NkVectorError et les classes d'exception
  *        (hors limites, allocation, longueur).
+ * @details Gestion des erreurs et exceptions pour les conteneurs séquentiels NKContainers.
+ *
+ *          Design :
+ *           - Réutilisation DIRECTE des macros NKPlatform/NKCore (ZÉRO duplication)
+ *           - Gestion conditionnelle des exceptions via NKENTSEU_USE_EXCEPTIONS
+ *           - Macros d'erreur unifiées : NKENTSEU_CONTAINERS_THROW_* / NKENTSEU_CONTAINERS_ASSERT_*
+ *           - Indentation stricte : visibilité, blocs conditionnels, namespaces tous indentés
+ *           - Une instruction par ligne pour lisibilité et maintenance
+ *           - Compatibilité multiplateforme via NKPlatform
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -820,8 +801,3 @@ namespace nkentseu {
 	- Zéro overhead en release sans exceptions
 	- Indentation cohérente pour maintenance facilitée
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

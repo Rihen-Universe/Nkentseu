@@ -1,13 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// @File    NkAnimMix.cpp
-// @Brief   Le melange d'animations (voir NkAnimMix.h) : poses, masques,
-//          additif, arbres 1D / 2D, pistes de clips, couches, fichier.
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
+/**
+ * @file NkAnimMix.cpp
+ * @brief Le melange d'animations (voir NkAnimMix.h) : poses, masques,
+ *        additif, arbres 1D / 2D, pistes de clips, couches, fichier.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKAnima/Blend/NkAnimMix.h"
 #include "NKAnima/Rig/NkTwistConstraint.h" // (08/12/2026) ToSkinning : la torsion apres la FK

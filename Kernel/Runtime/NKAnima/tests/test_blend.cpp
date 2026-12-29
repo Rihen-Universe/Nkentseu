@@ -1,38 +1,38 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKAnima/tests/test_blend.cpp — LE MELANGE D'ANIMATIONS (2026-10-01 soir).
-//
-// PRE-ENREGISTREMENT (ecrit avant le premier build) :
-//   (m1)  la « Courbe » d'une piste de propriete est une VRAIE courbe : Hermite,
-//         tangente auto BORNEE (0 -> 10 -> 4 : plate au sommet, 5 a mi-segment),
-//         une tangente a la main la plie ; 'TANG' fait l'aller-retour ; un
-//         segment non cubique rend exactement curve.Evaluate
-//   (m2)  NkBlendPose des PROPRIETES par couverture : la valeur partagee se
-//         melange, celle que b seul anime arrive au poids w, celle que a seul
-//         anime recule ; un palier bascule a mi-chemin
-//   (m3)  NkBlendPose des OS (translation a 30 %) ; un masque d'os en garde un
-//         intact (le haut du corps tire, les jambes courent)
-//   (m4)  l'ADDITIF : delta = pose - reference, rajoute au poids w (os et
-//         proprietes) ; une propriete que la base n'anime pas n'en recoit pas
-//   (m5)  arbres de melange : poids 1D (voisins, bouts), 2D gradient band
-//         (exact sur chaque point, somme 1 entre eux)
-//   (m6)  NkSampleBlendSpace sur des clips de PROPRIETES (2D d'Unkeny) : la
-//         valeur et la duree melangee (phases synchronisees)
-//   (m7)  pistes de clips (NLA) : deux clips qui se chevauchent se fondent ;
-//         une piste additive ; NkSampleClip suit les clips poses du clip ;
-//         'CLPS' fait l'aller-retour
-//   (m8)  la COURBE d'un fondu de transition (douce) dans la machine elle-meme,
-//         et 'FADE' fait l'aller-retour ; NkAdvanceController fond les
-//         PROPRIETES de deux etats designes par leur nom
-//   (m9)  COUCHES : une couche masquee (« Torse ») remplace le torse et laisse
-//         les jambes ; son poids, son parametre de poids ; une couche additive
-//   (m10) le controleur en .nkanimctl : couches, arbres, masques font
-//         l'aller-retour ; une machine seule relit la base du meme fichier
-//   (m11) un etat ARBRE DE MELANGE dans la machine : le parametre « vitesse »
-//         choisit le melange, la phase avance sur la duree melangee
-// =============================================================================
+/**
+ * @file test_blend.cpp
+ * @brief LE MELANGE D'ANIMATIONS (2026-10-01 soir).
+ * @details PRE-ENREGISTREMENT (ecrit avant le premier build) :
+ *          (m1)  la « Courbe » d'une piste de propriete est une VRAIE courbe : Hermite,
+ *                tangente auto BORNEE (0 -> 10 -> 4 : plate au sommet, 5 a mi-segment),
+ *                une tangente a la main la plie ; 'TANG' fait l'aller-retour ; un
+ *                segment non cubique rend exactement curve.Evaluate
+ *          (m2)  NkBlendPose des PROPRIETES par couverture : la valeur partagee se
+ *                melange, celle que b seul anime arrive au poids w, celle que a seul
+ *                anime recule ; un palier bascule a mi-chemin
+ *          (m3)  NkBlendPose des OS (translation a 30 %) ; un masque d'os en garde un
+ *                intact (le haut du corps tire, les jambes courent)
+ *          (m4)  l'ADDITIF : delta = pose - reference, rajoute au poids w (os et
+ *                proprietes) ; une propriete que la base n'anime pas n'en recoit pas
+ *          (m5)  arbres de melange : poids 1D (voisins, bouts), 2D gradient band
+ *                (exact sur chaque point, somme 1 entre eux)
+ *          (m6)  NkSampleBlendSpace sur des clips de PROPRIETES (2D d'Unkeny) : la
+ *                valeur et la duree melangee (phases synchronisees)
+ *          (m7)  pistes de clips (NLA) : deux clips qui se chevauchent se fondent ;
+ *                une piste additive ; NkSampleClip suit les clips poses du clip ;
+ *                'CLPS' fait l'aller-retour
+ *          (m8)  la COURBE d'un fondu de transition (douce) dans la machine elle-meme,
+ *                et 'FADE' fait l'aller-retour ; NkAdvanceController fond les
+ *                PROPRIETES de deux etats designes par leur nom
+ *          (m9)  COUCHES : une couche masquee (« Torse ») remplace le torse et laisse
+ *                les jambes ; son poids, son parametre de poids ; une couche additive
+ *          (m10) le controleur en .nkanimctl : couches, arbres, masques font
+ *                l'aller-retour ; une machine seule relit la base du meme fichier
+ *          (m11) un etat ARBRE DE MELANGE dans la machine : le parametre « vitesse »
+ *                choisit le melange, la phase avance sur la duree melangee
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>
 

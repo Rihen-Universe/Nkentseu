@@ -1,40 +1,26 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkPromise.h
-// =============================================================================
-// Description :
-//   Fichier de compatibilité legacy fournissant des alias de types pour
-//   rediriger les anciennes références vers les implémentations modernes.
-//
-// Objectif :
-//   - Maintenir la compatibilité avec le code existant utilisant l'ancien
-//     namespace nkentseu pour les primitives async Future/Promise
-//   - Faciliter la migration progressive vers nkentseu::threading
-//   - Éviter les breaking changes dans les projets dépendants
-//
-// Architecture :
-//   - Simple redirection via alias template (zero overhead à l'exécution)
-//   - Inclusion unique de NkFuture.h qui déclare les types cibles
-//   - Aucune implémentation supplémentaire : pure couche de compatibilité
-//
-// Types redirigés :
-//   nkentseu::NkPromise<T> → nkentseu::threading::NkPromise<T>
-//   nkentseu::NkFuture<T>  → nkentseu::threading::NkFuture<T>
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkPromise.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Alias de compatibilité : NkPromise et NkFuture accessibles depuis nkentseu, à remplacer par
- * nkentseu::threading.
+ *        nkentseu::threading.
+ * @details Fichier de compatibilité legacy fournissant des alias de types pour
+ *            rediriger les anciennes références vers les implémentations modernes.
+ *
+ *          Objectif :
+ *            - Maintenir la compatibilité avec le code existant utilisant l'ancien
+ *              namespace nkentseu pour les primitives async Future/Promise
+ *            - Faciliter la migration progressive vers nkentseu::threading
+ *            - Éviter les breaking changes dans les projets dépendants
+ *
+ *          Architecture :
+ *            - Simple redirection via alias template (zero overhead à l'exécution)
+ *            - Inclusion unique de NkFuture.h qui déclare les types cibles
+ *            - Aucune implémentation supplémentaire : pure couche de compatibilité
  * @ingroup LegacyCompatibility
  * @note Exemple compilé : Docs/exemples/System/NKThreading/promesse_alias.cpp (les fragments de
- * a_compiler/NkPromise.md)
+ *       a_compiler/NkPromise.md)
  * @note Exemples non compilés : Docs/exemples/System/NKThreading/a_compiler/NkPromise.md (trace des fragments)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -84,8 +70,3 @@ namespace nkentseu {
 } // namespace nkentseu
 
 #endif
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

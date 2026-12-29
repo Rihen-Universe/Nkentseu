@@ -1,45 +1,39 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKEvent/NkMouseEvent.h
-// Hiérarchie complète des événements souris.
-//
-// Catégorie : NK_EventCategory_Mouse | NK_EventCategory_Input
-//
-// Architecture :
-//   - NkMouseButton          : énumération des boutons souris supportés
-//   - NkButtonState          : état binaire d'un bouton (pressé / relâché)
-//   - NkMouseButtons         : masque de bits pour boutons multiples simultanés
-//   - NkMouseEvent           : classe de base abstraite pour tous les événements souris
-//   - Classes dérivées       : implémentations concrètes par type d'événement souris
-//
-// Événements couverts :
-//   - Mouvement        : Move (coordonnées client), Raw (mouvement brut sans accélération)
-//   - Boutons          : Press, Release, DoubleClick avec détection de clickCount
-//   - Molettes         : Vertical, Horizontal, Scroll unifié (trackpad smooth-scroll)
-//   - Focus curseur    : Enter/Leave zone client, Enter/Leave fenêtre complète
-//   - Capture          : Begin/End de capture exclusive pour drag-and-drop
-//
-// Design :
-//   - Héritage polymorphe depuis NkEvent pour intégration au dispatcher central
-//   - Macros NK_EVENT_* pour éviter la duplication de code boilerplate
-//   - Méthodes Clone() pour copie profonde (replay, tests, sérialisation)
-//   - ToString() surchargé pour débogage et logging significatif
-//   - Accesseurs inline noexcept pour performance critique (lecture fréquente)
-//   - Support des modificateurs clavier (Ctrl, Shift, Alt...) via NkModifierState
-//
-// Usage typique :
-//   if (auto* move = event.As<NkMouseMoveEvent>()) {
-//       if (move->IsButtonDown(NkMouseButton::NK_MouseButton_Right)) {
-//           Camera::Rotate(move->GetDeltaX(), move->GetDeltaY());
-//       }
-//   }
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
-// =============================================================================
+/**
+ * @file NkMouseEvent.h
+ * @brief Hiérarchie complète des événements souris.
+ * @details Catégorie : NK_EventCategory_Mouse | NK_EventCategory_Input
+ *
+ *          Architecture :
+ *            - NkMouseButton          : énumération des boutons souris supportés
+ *            - NkButtonState          : état binaire d'un bouton (pressé / relâché)
+ *            - NkMouseButtons         : masque de bits pour boutons multiples simultanés
+ *            - NkMouseEvent           : classe de base abstraite pour tous les événements souris
+ *            - Classes dérivées       : implémentations concrètes par type d'événement souris
+ *
+ *          Événements couverts :
+ *            - Mouvement        : Move (coordonnées client), Raw (mouvement brut sans accélération)
+ *            - Boutons          : Press, Release, DoubleClick avec détection de clickCount
+ *            - Molettes         : Vertical, Horizontal, Scroll unifié (trackpad smooth-scroll)
+ *            - Focus curseur    : Enter/Leave zone client, Enter/Leave fenêtre complète
+ *            - Capture          : Begin/End de capture exclusive pour drag-and-drop
+ *
+ *          Design :
+ *            - Héritage polymorphe depuis NkEvent pour intégration au dispatcher central
+ *            - Macros NK_EVENT_* pour éviter la duplication de code boilerplate
+ *            - Méthodes Clone() pour copie profonde (replay, tests, sérialisation)
+ *            - ToString() surchargé pour débogage et logging significatif
+ *            - Accesseurs inline noexcept pour performance critique (lecture fréquente)
+ *            - Support des modificateurs clavier (Ctrl, Shift, Alt...) via NkModifierState
+ *
+ *          Usage typique :
+ *            if (auto* move = event.As<NkMouseMoveEvent>()) {
+ *                if (move->IsButtonDown(NkMouseButton::NK_MouseButton_Right)) {
+ *                    Camera::Rotate(move->GetDeltaX(), move->GetDeltaY());
+ *                }
+ *            }
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -1750,8 +1744,3 @@ namespace nkentseu {
 		 c) Implémenter Clone() et ToString() pour cohérence avec l'infrastructure
 		 d) Documenter les paramètres et le cas d'usage dans la Doxygen
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

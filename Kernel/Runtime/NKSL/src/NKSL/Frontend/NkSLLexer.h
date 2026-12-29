@@ -1,18 +1,17 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkSLLexer.h
+ * @brief Analyse lexicale du langage NkSL.
+ * @ingroup NKSL
+ *
+ *          NkSL a une syntaxe proche du GLSL, avec des annotations @ pour les liaisons (bindings).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKSL_NKSLLEXER_H__
 #define __NKENTSEU_NKSL_NKSLLEXER_H__
-/**
- * @file NkSLLexer.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Analyse lexicale du langage NkSL.
- * @ingroup NKSL
- *
- * NkSL a une syntaxe proche du GLSL, avec des annotations @ pour les liaisons (bindings).
- */
 #include "NKSL/Core/NkSLTypes.h"
 
 namespace nkentseu {

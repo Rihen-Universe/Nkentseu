@@ -1,41 +1,31 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkSpinLock.h
-// =============================================================================
-// Description :
-//   Verrou à attente active (spin-lock) haute performance pour sections
-//   critiques ultra-courtes. Optimisé pour faible contention et latence
-//   déterministe sans appel système.
-//
-// Caractéristiques :
-//   - Instructions PAUSE/YIELD pour réduire la consommation CPU pendant l'attente
-//   - Backoff adaptatif : spin court puis yield OS en cas de contention élevée
-//   - Alignement sur ligne de cache pour éviter le false sharing
-//   - Opérations Lock/TryLock/Unlock garanties noexcept
-//   - Compatible avec NkScopedSpinLock pour gestion RAII
-//
-// Algorithmes implémentés :
-//   - Fast-path : Exchange atomique avec retour immédiat si lock libre
-//   - Slow-path : boucle de spin avec PauseInstruction() + backoff exponentiel
-//   - Release : Store avec mémoire order RELEASE pour visibilité immédiate
-//
-// Types disponibles :
-//   NkSpinLock         : spin-lock optimisé pour sections <100 cycles
-//   NkScopedSpinLock   : guard RAII move-only pour gestion automatique
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkSpinLock.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le verrou à attente active, pour les sections critiques très courtes.
+ * @details Verrou à attente active (spin-lock) haute performance pour sections
+ *            critiques ultra-courtes. Optimisé pour faible contention et latence
+ *            déterministe sans appel système.
+ *
+ *          Caractéristiques :
+ *            - Instructions PAUSE/YIELD pour réduire la consommation CPU pendant l'attente
+ *            - Backoff adaptatif : spin court puis yield OS en cas de contention élevée
+ *            - Alignement sur ligne de cache pour éviter le false sharing
+ *            - Opérations Lock/TryLock/Unlock garanties noexcept
+ *            - Compatible avec NkScopedSpinLock pour gestion RAII
+ *
+ *          Algorithmes implémentés :
+ *            - Fast-path : Exchange atomique avec retour immédiat si lock libre
+ *            - Slow-path : boucle de spin avec PauseInstruction() + backoff exponentiel
+ *            - Release : Store avec mémoire order RELEASE pour visibilité immédiate
+ *
+ *          Types disponibles :
+ *            NkSpinLock         : spin-lock optimisé pour sections <100 cycles
+ *            NkScopedSpinLock   : guard RAII move-only pour gestion automatique
  * @ingroup ThreadingPrimitives
  * @note Exemple compilé : Docs/exemples/System/NKThreading/verrous.cpp
  * @note Exemple compilé : Docs/exemples/System/NKThreading/verrou_actif.cpp (les fragments de a_compiler/NkSpinLock.md)
  * @note Exemples non compilés : Docs/exemples/System/NKThreading/a_compiler/NkSpinLock.md (trace des fragments)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -544,8 +534,3 @@ namespace nkentseu {
 
 	} // namespace memory
 } // namespace nkentseu
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

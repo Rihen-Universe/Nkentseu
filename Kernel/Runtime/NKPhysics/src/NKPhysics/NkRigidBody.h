@@ -1,21 +1,18 @@
+/**
+ * @file NkRigidBody.h
+ * @brief Corps rigide : description de création, état dynamique, forces et impulsions, inertie en repère monde,
+ *        forme de collision tirée de la pose.
+ * @details Corps rigide : état dynamique (données). [SCAFFOLD]
+ *          La détection (forme/AABB) est déléguée à un body NKCollision référencé par id.
+ * @ingroup PhysicsModule
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKPHYSICS_NKRIGIDBODY_H__
 #define __NKENTSEU_NKPHYSICS_NKRIGIDBODY_H__
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkRigidBody.h — Corps rigide : état dynamique (données). [SCAFFOLD]
-// La détection (forme/AABB) est déléguée à un body NKCollision référencé par id.
-// =============================================================================
-/**
- * @file NkRigidBody.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Corps rigide : description de création, état dynamique, forces et impulsions, inertie en repère monde,
- *        forme de collision tirée de la pose.
- * @ingroup PhysicsModule
- */
 #include "NKPhysics/NkPhysicsMaterial.h"
 #include "NKMath/NkQuat.h"
 #include "NKCollision/NkColShapes.h" // forme de repos (locale) pour la synchro

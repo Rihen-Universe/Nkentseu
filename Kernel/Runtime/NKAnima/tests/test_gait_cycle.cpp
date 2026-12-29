@@ -1,23 +1,23 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKAnima/tests/test_gait_cycle.cpp — LE BANC DU CYCLE DE MARCHE ANALYSE
-// (Motion/NkGaitCycle.h, 13/10/2026).
-//
-// D'ou il vient : le patient virtuel de PV3DE marchait par un cycle fabrique a la main.
-// Pour jouer la marche capturee par l'artiste sur un personnage dont le trajet est
-// decide ailleurs, il faut separer ce que la racine fait a vitesse constante (la
-// foulee) de ce qu'elle fait en plus (le reste), et donner les pieds dans le repere
-// qui avance : un pied plante y recule a la vitesse de la marche.
-//
-// Chaque critere est MESURE (la valeur est imprimee) ; la mutation, posee dans le
-// MEME binaire par NK_RT_MUTATION :
-//
-//   la foulee est retiree de la racine et des pieds      gait_no_stride   (GC1, GC2, GC3)
-//
-//   NK_RT_MUTATION=gait_no_stride ./Build/Tests/Debug-Windows/NKAnima_Tests.exe
-// =============================================================================
+/**
+ * @file test_gait_cycle.cpp
+ * @brief LE BANC DU CYCLE DE MARCHE ANALYSE
+ *        (Motion/NkGaitCycle.h, 13/10/2026).
+ * @details D'ou il vient : le patient virtuel de PV3DE marchait par un cycle fabrique a la main.
+ *          Pour jouer la marche capturee par l'artiste sur un personnage dont le trajet est
+ *          decide ailleurs, il faut separer ce que la racine fait a vitesse constante (la
+ *          foulee) de ce qu'elle fait en plus (le reste), et donner les pieds dans le repere
+ *          qui avance : un pied plante y recule a la vitesse de la marche.
+ *
+ *          Chaque critere est MESURE (la valeur est imprimee) ; la mutation, posee dans le
+ *          MEME binaire par NK_RT_MUTATION :
+ *
+ *            la foulee est retiree de la racine et des pieds      gait_no_stride   (GC1, GC2, GC3)
+ *
+ *            NK_RT_MUTATION=gait_no_stride ./Build/Tests/Debug-Windows/NKAnima_Tests.exe
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>
 

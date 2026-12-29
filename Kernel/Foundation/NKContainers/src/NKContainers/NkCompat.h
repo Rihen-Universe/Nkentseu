@@ -1,26 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkCompat.h
-// =============================================================================
-// Description :
-//   Couche de compatibilité et macros utilitaires pour le module NKContainers.
-//
-// Caractéristiques :
-//  - Réutilisation DIRECTE des macros de NKPlatform (ZÉRO duplication)
-//  - Détection automatique des standards C++ via NKPlatform
-//  - Macros de compatibilité uniquement si NON définies par NKPlatform
-//  - Préfixe cohérent NKENTSEU_CONTAINERS_* pour les ajouts spécifiques
-//  - Undef proactif des macros génériques potentiellement conflictuelles
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkCompat.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Couche de compatibilité et macros utilitaires du module NKContainers.
+ * @details Caractéristiques :
+ *          - Réutilisation DIRECTE des macros de NKPlatform (ZÉRO duplication)
+ *          - Détection automatique des standards C++ via NKPlatform
+ *          - Macros de compatibilité uniquement si NON définies par NKPlatform
+ *          - Préfixe cohérent NKENTSEU_CONTAINERS_* pour les ajouts spécifiques
+ *          - Undef proactif des macros génériques potentiellement conflictuelles
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -427,8 +415,3 @@
 	#define NKENTSEU_CONTAINERS_SUPPRESS_LEGACY_WARNINGS
 	#include "NKContainers/NkCompat.h"
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

@@ -1,44 +1,44 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKAnima/tests/test_hfsm.cpp — la machine a etats HIERARCHIQUE (2026-09-29).
-//
-// PRE-ENREGISTREMENT (ecrit avant le premier build) :
-//   (h0)  l'API PLATE d'avant rend les memes choix : premier AddState courant,
-//         seuils float, any-state from=-1, premiere transition vraie dans
-//         l'ordre d'ajout, rappels debut/fin
-//   (h0b) DIFFERENTIEL : l'ancienne machine (recopiee en oracle) et la neuve,
-//         sur 300 definitions plates tirees au hasard, rendent les memes etats,
-//         les memes rappels et la meme pose, pas a pas
-//   (h1)  sous-machine : on y ENTRE par son etat d'entree (SetEntryState), une
-//         transition DEPUIS le composite tient de n'importe quel enfant, et on
-//         en SORT ; chemin "Sol/marche", IsInState du composite
-//   (h2)  any-state PAR NIVEAU : celle de « Air » ne tire que dedans, celle de
-//         la racine de partout ; une cible deja active n'est pas re-entree
-//   (h3)  un declencheur est CONSOMME au tir : deux transitions sur le meme
-//         declencheur, une seule tire ; pose pendant un fondu, il attend la fin
-//   (h4)  conditions combinees (ET), priorites, niveau englobant d'abord,
-//         NK_CondKind_Time_In_State
-//   (h5)  fondu entre FEUILLES de niveaux differents (0 -> niveau 2) : a mi-fondu
-//         l'os est a mi-chemin, poids 0,5 ; apres, la feuille cible est courante
-//   (h6)  parametres PARTAGES : par tous les niveaux, et entre deux machines
-//   (h7b) un clip qui annonce un milliard d'os (ou de cles) est refuse, et vite
-//   (h7)  un .nkanim v1 et un v2 ecrits A LA MAIN se relisent ; un clip
-//         s'ecrit toujours en v2, octet pour octet
-//   (h8)  .nkanimctl (decision de Rihen du 30/09) : magic 'NKAC', la machine
-//         fait l'aller-retour et se comporte pareil ; une section inconnue est
-//         sautee ; lu comme CLIP, il est refuse (et le clip reste intact)
-//   (h8b) le .nkanim v3 que la machine ecrivait le 29/09 se RELIT toujours ;
-//         le clip le refuse en le nommant ; un magic etranger est refuse
-//   (h9)  UNE definition, deux personnages (GetRuntime / SetRuntime) : chacun
-//         avance comme s'il avait sa propre machine
-//   (h10) (10/12/2026) NK_CondKind_Time_In_State depuis le DEBUT du clip (fondu d'entree
-//         compris) ; contre-epreuve NK_RT_MUTATION=exit_from_fade_end
-//
-// Contre-epreuves faites a la main (mutation temporaire, puis remise) : voir
-// le rapport de la branche comble/nkanima-hfsm.
-// =============================================================================
+/**
+ * @file test_hfsm.cpp
+ * @brief la machine a etats HIERARCHIQUE (2026-09-29).
+ * @details PRE-ENREGISTREMENT (ecrit avant le premier build) :
+ *            (h0)  l'API PLATE d'avant rend les memes choix : premier AddState courant,
+ *                  seuils float, any-state from=-1, premiere transition vraie dans
+ *                  l'ordre d'ajout, rappels debut/fin
+ *            (h0b) DIFFERENTIEL : l'ancienne machine (recopiee en oracle) et la neuve,
+ *                  sur 300 definitions plates tirees au hasard, rendent les memes etats,
+ *                  les memes rappels et la meme pose, pas a pas
+ *            (h1)  sous-machine : on y ENTRE par son etat d'entree (SetEntryState), une
+ *                  transition DEPUIS le composite tient de n'importe quel enfant, et on
+ *                  en SORT ; chemin "Sol/marche", IsInState du composite
+ *            (h2)  any-state PAR NIVEAU : celle de « Air » ne tire que dedans, celle de
+ *                  la racine de partout ; une cible deja active n'est pas re-entree
+ *            (h3)  un declencheur est CONSOMME au tir : deux transitions sur le meme
+ *                  declencheur, une seule tire ; pose pendant un fondu, il attend la fin
+ *            (h4)  conditions combinees (ET), priorites, niveau englobant d'abord,
+ *                  NK_CondKind_Time_In_State
+ *            (h5)  fondu entre FEUILLES de niveaux differents (0 -> niveau 2) : a mi-fondu
+ *                  l'os est a mi-chemin, poids 0,5 ; apres, la feuille cible est courante
+ *            (h6)  parametres PARTAGES : par tous les niveaux, et entre deux machines
+ *            (h7b) un clip qui annonce un milliard d'os (ou de cles) est refuse, et vite
+ *            (h7)  un .nkanim v1 et un v2 ecrits A LA MAIN se relisent ; un clip
+ *                  s'ecrit toujours en v2, octet pour octet
+ *            (h8)  .nkanimctl (decision de Rihen du 30/09) : magic 'NKAC', la machine
+ *                  fait l'aller-retour et se comporte pareil ; une section inconnue est
+ *                  sautee ; lu comme CLIP, il est refuse (et le clip reste intact)
+ *            (h8b) le .nkanim v3 que la machine ecrivait le 29/09 se RELIT toujours ;
+ *                  le clip le refuse en le nommant ; un magic etranger est refuse
+ *            (h9)  UNE definition, deux personnages (GetRuntime / SetRuntime) : chacun
+ *                  avance comme s'il avait sa propre machine
+ *            (h10) (10/12/2026) NK_CondKind_Time_In_State depuis le DEBUT du clip (fondu d'entree
+ *                  compris) ; contre-epreuve NK_RT_MUTATION=exit_from_fade_end
+ *
+ *          Contre-epreuves faites a la main (mutation temporaire, puis remise) : voir
+ *          le rapport de la branche comble/nkanima-hfsm.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>
 

@@ -1,37 +1,35 @@
+/**
+ * @file NkTexStack.h
+ * @brief LA PILE DE CALQUES (16/12/2026). Rodolf : « ajouter si possible les calques aux textures procédurales et pareil
+ *        pour le digital painting. »
+ * @details UNE SEULE VÉRITÉ, LES NŒUDS. Un calque est un GROUPE de nœuds dont les « melange » sont enfilés, par leur entrée
+ *          « fond », entre la matière de base et une carte de la sortie :
+ *
+ *              base ── melange(rouille) ── melange(mousse) ── sortie.couleur
+ *
+ *          La pile n'est donc rangée nulle part : elle se LIT dans le graphe, et le verbe « pile » y écrit. Déplacer un fil
+ *          dans le canevas ou un calque dans la liste, c'est la même matière ; les couches de l'assistant sont des calques.
+ *
+ *              pile                                             la liste, du haut vers le bas
+ *              pile ajouter couleur|matiere|image|motif|reglage "Nom" [couleur=#.. matiere=.. fichier=.. motif=.. filtre=..]
+ *                           [opacite= mode= canaux=couleur,relief masque=aretes quantite=0.3 echelle= sur="Autre"
+ *                           dossier="Usure"]
+ *              pile regler "Nom" opacite=0.5 visible=non mode=multiplier mode.relief=ajouter opacite.metal=0.3 canal.metal=non
+ *                           couleur=#a04020 rugosite=0.8 metal=0 occlusion=1
+ *              pile masque "Nom" aretes|creux|relief|occlusion|taches...|aucun [quantite= echelle= inverse=oui]
+ *              pile sur "Nom" "Autre" | pile sous "Nom" "Autre" | pile monter "Nom" | pile descendre "Nom"
+ *              pile dossier "Nom" "Usure" | pile dossier "Nom" aucun      (un nom de dossier se règle et se range comme un
+ *              calque) pile dupliquer "Nom" | pile renommer "Nom" "Nouveau" | pile retirer "Nom"
+ *
+ *          LA PEINTURE (plus tard) : des nœuds « image » au réglage role=peinture, un par carte, et un autre pour le masque.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKGRAPH_NKTEXSTACK_H__
 #define __NKENTSEU_NKGRAPH_NKTEXSTACK_H__
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexStack.h
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-// LA PILE DE CALQUES (16/12/2026). Rodolf : « ajouter si possible les calques aux textures procédurales et pareil
-// pour le digital painting. »
-//
-// UNE SEULE VÉRITÉ, LES NŒUDS. Un calque est un GROUPE de nœuds dont les « melange » sont enfilés, par leur entrée
-// « fond », entre la matière de base et une carte de la sortie :
-//
-//     base ── melange(rouille) ── melange(mousse) ── sortie.couleur
-//
-// La pile n'est donc rangée nulle part : elle se LIT dans le graphe, et le verbe « pile » y écrit. Déplacer un fil
-// dans le canevas ou un calque dans la liste, c'est la même matière ; les couches de l'assistant sont des calques.
-//
-//     pile                                             la liste, du haut vers le bas
-//     pile ajouter couleur|matiere|image|motif|reglage "Nom" [couleur=#.. matiere=.. fichier=.. motif=.. filtre=..]
-//                  [opacite= mode= canaux=couleur,relief masque=aretes quantite=0.3 echelle= sur="Autre"
-//                  dossier="Usure"]
-//     pile regler "Nom" opacite=0.5 visible=non mode=multiplier mode.relief=ajouter opacite.metal=0.3 canal.metal=non
-//                  couleur=#a04020 rugosite=0.8 metal=0 occlusion=1
-//     pile masque "Nom" aretes|creux|relief|occlusion|taches...|aucun [quantite= echelle= inverse=oui]
-//     pile sur "Nom" "Autre" | pile sous "Nom" "Autre" | pile monter "Nom" | pile descendre "Nom"
-//     pile dossier "Nom" "Usure" | pile dossier "Nom" aucun      (un nom de dossier se règle et se range comme un
-//     calque) pile dupliquer "Nom" | pile renommer "Nom" "Nouveau" | pile retirer "Nom"
-//
-// LA PEINTURE (plus tard) : des nœuds « image » au réglage role=peinture, un par carte, et un autre pour le masque.
 
 #include "NKTexture/NkTexDocument.h"
 

@@ -1,44 +1,37 @@
+/**
+ * @file NkRagdollBlend.h
+ * @brief La bascule animation et ragdoll avec fondu, puis le relèvement : un ragdoll léger à particules, et sa
+ *        machine à états.
+ * @details NkPoseRagdoll : un ragdoll LEGER, propre a NKAnima (aucune dependance a la
+ *          physique du monde) : une particule par joint, des contraintes de distance
+ *          (les os, rigides ; la flexion de chaque articulation, bornee ; le bassin et la
+ *          poitrine, rigides grace a une particule virtuelle hors du plan), la gravite,
+ *          le sol de l'hote (lancer de rayon), le frottement. Dynamique a positions
+ *          (PBD, Verlet), en sous-pas fixes : stable, bon marche, deterministe.
+ *          Les ROTATIONS des os se relisent sur les particules : chaque os tourne de la
+ *          rotation minimale qui porte sa direction de depart sur sa direction courante,
+ *          apres la rotation de son parent (la torsion vient du parent) ; le bassin et la
+ *          poitrine lisent un repere complet.
+ *
+ *          NkRagdollBlend : la machine a etats.
+ *            Animated  -> (choc) Falling : le ragdoll PART DE LA POSE ANIMEE COURANTE, avec
+ *                         sa VITESSE (pose d'avant) -- aucun saut de pose ; le fondu monte
+ *                         de 0 a 1 en `fadeIn` ;
+ *            Ragdoll   : la physique seule ; immobile pendant `getUpDelay` -> GettingUp ;
+ *            GettingUp : de la pose figee du ragdoll vers l'animation de relevement (que
+ *                         l'hote joue : ventre ou dos, FaceUp()), RECALEE au sol : le bassin
+ *                         de l'animation est pose sous le bassin du ragdoll, tourne vers
+ *                         son cap. Le recalage reste applique ensuite (Relocation()) ; l'hote
+ *                         le reprend dans sa propre transformation (TakeRelocation).
+ * @ingroup NKAnima
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKANIMA_NKRAGDOLLBLEND_H__
 #define __NKENTSEU_NKANIMA_NKRAGDOLLBLEND_H__
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// Realtime/NkRagdollBlend.h — LA BASCULE ANIMATION <-> RAGDOLL, avec fondu, et le
-// RELEVEMENT.
-//
-// NkPoseRagdoll : un ragdoll LEGER, propre a NKAnima (aucune dependance a la
-// physique du monde) : une particule par joint, des contraintes de distance
-// (les os, rigides ; la flexion de chaque articulation, bornee ; le bassin et la
-// poitrine, rigides grace a une particule virtuelle hors du plan), la gravite,
-// le sol de l'hote (lancer de rayon), le frottement. Dynamique a positions
-// (PBD, Verlet), en sous-pas fixes : stable, bon marche, deterministe.
-// Les ROTATIONS des os se relisent sur les particules : chaque os tourne de la
-// rotation minimale qui porte sa direction de depart sur sa direction courante,
-// apres la rotation de son parent (la torsion vient du parent) ; le bassin et la
-// poitrine lisent un repere complet.
-//
-// NkRagdollBlend : la machine a etats.
-//   Animated  -> (choc) Falling : le ragdoll PART DE LA POSE ANIMEE COURANTE, avec
-//                sa VITESSE (pose d'avant) -- aucun saut de pose ; le fondu monte
-//                de 0 a 1 en `fadeIn` ;
-//   Ragdoll   : la physique seule ; immobile pendant `getUpDelay` -> GettingUp ;
-//   GettingUp : de la pose figee du ragdoll vers l'animation de relevement (que
-//                l'hote joue : ventre ou dos, FaceUp()), RECALEE au sol : le bassin
-//                de l'animation est pose sous le bassin du ragdoll, tourne vers
-//                son cap. Le recalage reste applique ensuite (Relocation()) ; l'hote
-//                le reprend dans sa propre transformation (TakeRelocation).
-// =============================================================================
-
-/**
- * @file NkRagdollBlend.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief La bascule animation et ragdoll avec fondu, puis le relèvement : un ragdoll léger à particules, et sa
- *        machine à états.
- * @ingroup NKAnima
- */
 
 #include "NKAnima/Physics/NkPoseMass.h"
 #include "NKAnima/Realtime/NkRtGround.h"

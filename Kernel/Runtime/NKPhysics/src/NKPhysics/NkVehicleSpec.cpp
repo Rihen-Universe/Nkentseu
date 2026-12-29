@@ -1,12 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkVehicleSpec.cpp — la fiche technique branchée à NkVehicle (18/11/2026).
-// Voir NkVehicleSpec.h. Aucune valeur de NkVehicle n'est changée par défaut :
-// rien de ceci ne tourne tant qu'un appelant ne construit pas une voiture par
-// `NkBuildVehicle` et ne la conduit pas par `NkDrivetrain`.
-// =============================================================================
+/**
+ * @file NkVehicleSpec.cpp
+ * @brief la fiche technique branchée à NkVehicle (18/11/2026).
+ * @details Voir NkVehicleSpec.h. Aucune valeur de NkVehicle n'est changée par défaut :
+ *          rien de ceci ne tourne tant qu'un appelant ne construit pas une voiture par
+ *          `NkBuildVehicle` et ne la conduit pas par `NkDrivetrain`.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKPhysics/NkVehicleSpec.h"
 #include "NKMath/NkFunctions.h"
 

@@ -1,24 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// test_vector_uniqueptr.cpp
-// =============================================================================
-// Description :
-//   Les essais d'un NkVector de NkUniquePtr recevant un type dérivé.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
-// =============================================================================
-// test_vector_uniqueptr.cpp
-//
-// Un NkVector<NkUniquePtr<Base>> recoit un Derivee : c'est la forme exacte de
-// l'erreur de compilation du 02/11 (Scene de FoodHunt). Le destructeur virtuel
-// est appele UNE seule fois, y compris apres une reallocation du vecteur.
-// Contre-epreuve : retirer les gabarits de conversion de NkUniquePtr ->
-// ce fichier ne compile plus.
-// =============================================================================
+/**
+ * @file test_vector_uniqueptr.cpp
+ * @brief Les essais d'un NkVector de NkUniquePtr recevant un type dérivé.
+ * @details Un NkVector<NkUniquePtr<Base>> recoit un Derivee : c'est la forme exacte de
+ *          l'erreur de compilation du 02/11 (Scene de FoodHunt). Le destructeur virtuel
+ *          est appele UNE seule fois, y compris apres une reallocation du vecteur.
+ *          Contre-epreuve : retirer les gabarits de conversion de NkUniquePtr ->
+ *          ce fichier ne compile plus.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>

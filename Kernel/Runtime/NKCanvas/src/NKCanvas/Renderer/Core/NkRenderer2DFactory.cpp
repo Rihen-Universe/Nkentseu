@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NkRenderer2DFactory.cpp
-// =============================================================================
+/**
+ * @file NkRenderer2DFactory.cpp
+ * @brief La fabrique du renderer 2D qui correspond au contexte graphique.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKPlatform/NkPlatformDetect.h"
 #include "NkRenderer2DFactory.h"
 #include "NKCanvas/Backend/Software/NkSoftwareRenderer2D.h"

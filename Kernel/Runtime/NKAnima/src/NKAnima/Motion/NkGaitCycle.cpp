@@ -1,9 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// Motion/NkGaitCycle.cpp — un cycle de marche, analyse (voir NkGaitCycle.h).
-// =============================================================================
+/**
+ * @file NkGaitCycle.cpp
+ * @brief un cycle de marche, analyse (voir NkGaitCycle.h).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKAnima/Motion/NkGaitCycle.h"
 #include "NKAnima/Realtime/NkRtRig.h" // les mutations des bancs
 

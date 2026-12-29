@@ -1,18 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// @File    NkGuiDispositions.inl
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// @License Proprietary - All Rights Reserved (see LICENSE)
-#pragma once
-
 /**
  * @file NkGuiDispositions.inl
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief La lecture de la section `layout`.
  * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-coquille.md
  * @ingroup NKGui
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
+
+#pragma once
 
 namespace nkentseu {
 	namespace nkgui {

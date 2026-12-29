@@ -1,23 +1,17 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-//
-// main.cpp (Sandbox/System/NKLogger, projet SandboxNKLogger)
-// =============================================================================
-// Description :
-//   Bac à sable du module NKLogger : prouve que le module se compile, se lie
-//   et s'exécute, par le journal par défaut puis par un journal nommé.
-//
-// Caractéristiques :
-//   - Aucune vérification automatique : le résultat se lit dans la sortie du
-//     journal, et le programme rend toujours 0.
-//   - Niveau Debug et motif détaillé, pour que chaque message sorte avec sa
-//     source (fichier, ligne, fonction).
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis — Rihen Universe.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
+/**
+ * @file main.cpp
+ * @brief main.cpp (Sandbox/System/NKLogger, projet SandboxNKLogger)
+ * @details Bac à sable du module NKLogger : prouve que le module se compile, se lie
+ *            et s'exécute, par le journal par défaut puis par un journal nommé.
+ *
+ *          Caractéristiques :
+ *            - Aucune vérification automatique : le résultat se lit dans la sortie du
+ *              journal, et le programme rend toujours 0.
+ *            - Niveau Debug et motif détaillé, pour que chaque message sorte avec sa
+ *              source (fichier, ligne, fonction).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKLogger/NkRegistry.h"
 #include "NKLogger/NkLog.h"

@@ -1,34 +1,22 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkVector.h
-// =============================================================================
-// Description :
-//   Tableau dynamique : conteneur séquentiel principal, 100 % indépendant de la STL.
-//
-// Caractéristiques :
-//  - Réutilisation DIRECTE des macros NKCore/NKPlatform (ZÉRO duplication)
-//  - Gestion mémoire via NKMemory::NkAllocator pour flexibilité d'allocation
-//  - Itérateurs PascalCase (Begin/End) + aliases minuscules pour compatibilité STL
-//  - Gestion d'erreurs unifiée via NKENTSEU_CONTAINERS_THROW_* macros
-//  - Indentation stricte : namespaces imbriqués, visibilité, blocs tous indentés
-//  - Une instruction par ligne pour lisibilité et maintenance
-//  - Compatibilité multiplateforme via NKPlatform
-//
-// Historique des versions :
-//   v1.1.0 (2026-02-09) :
-//     - Ajout méthodes PascalCase Begin()/End()/CBegin()/CEnd() et variantes inverses
-//     - Ajout IsEmpty() alias de Empty() pour cohérence de nommage
-//     - Compatibilité Erase(ConstIterator) avec Begin()+i via conversion implicite
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkVector.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief NkVector : tableau dynamique contigu, le conteneur séquentiel principal.
+ * @details Caractéristiques :
+ *           - Réutilisation DIRECTE des macros NKCore/NKPlatform (ZÉRO duplication)
+ *           - Gestion mémoire via NKMemory::NkAllocator pour flexibilité d'allocation
+ *           - Itérateurs PascalCase (Begin/End) + aliases minuscules pour compatibilité STL
+ *           - Gestion d'erreurs unifiée via NKENTSEU_CONTAINERS_THROW_* macros
+ *           - Indentation stricte : namespaces imbriqués, visibilité, blocs tous indentés
+ *           - Une instruction par ligne pour lisibilité et maintenance
+ *           - Compatibilité multiplateforme via NKPlatform
+ *
+ *          Historique des versions :
+ *            v1.1.0 (2026-02-09) :
+ *              - Ajout méthodes PascalCase Begin()/End()/CBegin()/CEnd() et variantes inverses
+ *              - Ajout IsEmpty() alias de Empty() pour cohérence de nommage
+ *              - Compatibilité Erase(ConstIterator) avec Begin()+i via conversion implicite
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -2875,8 +2863,3 @@ namespace nkentseu {
 	# Activer C++11 pour move semantics et EmplaceBack
 	target_compile_features(monapp PRIVATE cxx_std_11)
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

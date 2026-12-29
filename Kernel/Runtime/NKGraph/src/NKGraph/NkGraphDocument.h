@@ -1,20 +1,17 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkGraphDocument.h
+ * @brief Document multi-graphes : sous-graphes reutilisables et PLAN APLATI.
+ * @details Le pourquoi (un document plutot qu'un graphe qui en contient d'autres, les
+ *          trois cles de structure, le plan aplati) est dans le manuel :
+ *          Docs/reference/fr/NKGraph/NkGraphDocument.md (deplace le 24/12/2026).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKGRAPH_NKGRAPHDOCUMENT_H__
 #define __NKENTSEU_NKGRAPH_NKGRAPHDOCUMENT_H__
-// -----------------------------------------------------------------------------
-// @File    NkGraphDocument.h
-// @Brief   Document multi-graphes : sous-graphes reutilisables et PLAN APLATI.
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// @License Proprietary - All Rights Reserved (see LICENSE)
-//
-// Le pourquoi (un document plutot qu'un graphe qui en contient d'autres, les
-// trois cles de structure, le plan aplati) est dans le manuel :
-// Docs/reference/fr/NKGraph/NkGraphDocument.md (deplace le 24/12/2026).
-// -----------------------------------------------------------------------------
 
 #include "NKGraph/NkNodeGraph.h"
 

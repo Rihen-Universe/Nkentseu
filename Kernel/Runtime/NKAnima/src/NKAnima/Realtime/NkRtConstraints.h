@@ -1,49 +1,45 @@
+/**
+ * @file NkRtConstraints.h
+ * @brief Les contraintes d'os en temps réel : IK d'une chaîne (FABRIK), chaîne sur une courbe, allonge douce, visée,
+ *        limites d'angle et copie de rotation.
+ * @details LES CONTRAINTES D'OS, par image (14/10/2026) :
+ *          l'IK d'une chaine de N os, la visee (regarder une cible), les limites d'angle.
+ *
+ *          D'OU VIENT CE FICHIER. Le document produit de NkAnimaEditor (design/07, § 4.4,
+ *          manque n° 7) : « aucune contrainte n'est posee sur les os : chaine IK a plus de
+ *          deux os, copie de rotation, limites d'angle ». NKAnima n'offrait que deux IK a
+ *          deux os (NkRtSolveTwoBone, NkRtSolveTwoBoneHinge) et une borne de TORSION
+ *          (NkRtTwist.h) : rien pour une queue, un tentacule, un doigt, un cou de serpent
+ *          (le rig vise aussi les creatures, decision du 05/10) ; rien pour que les yeux du
+ *          patient de PV3DE regardent le medecin, ou qu'un personnage de Nogee suive le
+ *          joueur des yeux ; aucune borne de BALANCEMENT (le cone d'une epaule, d'une
+ *          hanche). Ces trois outils sont ici, en fonctions pures sur des matrices MONDE,
+ *          avec la meme convention que les autres solveurs du dossier :
+ *            world[j] = world[parent(j)] * local[j] ; les sous-arbres sont rafraichis depuis
+ *            `local`, qui n'est PAS mis a jour (l'appelant relit le local dans `world`).
+ *          Rien n'est suppose des reperes des os : l'axe qui vise, l'axe de torsion sont des
+ *          REGLAGES, dits dans le repere de l'os.
+ *
+ *          LE DOSAGE EST UN VRAI POIDS (note « un poids applique chaque image devient un
+ *          taux », 26/09). Chaque fonction part de la pose qu'on lui DONNE (l'animation de
+ *          cette image) et rend, au poids w, la rotation locale a la fraction w du chemin
+ *          entre cette pose et la solution : a 0,5, la moitie de l'angle, mesuree par le
+ *          banc. Cela suppose que l'appelant redonne chaque image la pose d'ANIMATION, et
+ *          non le resultat de l'image precedente : c'est la reference stable.
+ *
+ *          CE QUI N'EST PAS FAIT, et dit : pendant la resolution, la chaine IK ne tient que
+ *          le PLI de chaque joint (maxBend), pas les limites en ellipse ni la torsion
+ *          (NkRtLimitBone se pose APRES : le bout peut alors manquer la cible, et la distance
+ *          rendue le dit).
+ * @ingroup NKAnima
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKANIMA_NKRTCONSTRAINTS_H__
 #define __NKENTSEU_NKANIMA_NKRTCONSTRAINTS_H__
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-/**
- * @file NkRtConstraints.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Les contraintes d'os en temps réel : IK d'une chaîne (FABRIK), chaîne sur une courbe, allonge douce, visée,
- *        limites d'angle et copie de rotation.
- * @ingroup NKAnima
- */
-
-// =============================================================================
-// Realtime/NkRtConstraints.h : LES CONTRAINTES D'OS, par image (14/10/2026) :
-// l'IK d'une chaine de N os, la visee (regarder une cible), les limites d'angle.
-//
-// D'OU VIENT CE FICHIER. Le document produit de NkAnimaEditor (design/07, § 4.4,
-// manque n° 7) : « aucune contrainte n'est posee sur les os : chaine IK a plus de
-// deux os, copie de rotation, limites d'angle ». NKAnima n'offrait que deux IK a
-// deux os (NkRtSolveTwoBone, NkRtSolveTwoBoneHinge) et une borne de TORSION
-// (NkRtTwist.h) : rien pour une queue, un tentacule, un doigt, un cou de serpent
-// (le rig vise aussi les creatures, decision du 05/10) ; rien pour que les yeux du
-// patient de PV3DE regardent le medecin, ou qu'un personnage de Nogee suive le
-// joueur des yeux ; aucune borne de BALANCEMENT (le cone d'une epaule, d'une
-// hanche). Ces trois outils sont ici, en fonctions pures sur des matrices MONDE,
-// avec la meme convention que les autres solveurs du dossier :
-//   world[j] = world[parent(j)] * local[j] ; les sous-arbres sont rafraichis depuis
-//   `local`, qui n'est PAS mis a jour (l'appelant relit le local dans `world`).
-// Rien n'est suppose des reperes des os : l'axe qui vise, l'axe de torsion sont des
-// REGLAGES, dits dans le repere de l'os.
-//
-// LE DOSAGE EST UN VRAI POIDS (note « un poids applique chaque image devient un
-// taux », 26/09). Chaque fonction part de la pose qu'on lui DONNE (l'animation de
-// cette image) et rend, au poids w, la rotation locale a la fraction w du chemin
-// entre cette pose et la solution : a 0,5, la moitie de l'angle, mesuree par le
-// banc. Cela suppose que l'appelant redonne chaque image la pose d'ANIMATION, et
-// non le resultat de l'image precedente : c'est la reference stable.
-//
-// CE QUI N'EST PAS FAIT, et dit : pendant la resolution, la chaine IK ne tient que
-// le PLI de chaque joint (maxBend), pas les limites en ellipse ni la torsion
-// (NkRtLimitBone se pose APRES : le bout peut alors manquer la cible, et la distance
-// rendue le dit).
-// =============================================================================
 
 #include "NKAnima/Realtime/NkRtMath.h"
 #include "NKAnima/Realtime/NkRtRig.h"

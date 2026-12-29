@@ -1,17 +1,16 @@
+/**
+ * @file NkSkeleton2D.h
+ * @brief Le squelette 2D : un NkSkeletonDef contraint au plan (os dans XY, rotation autour de Z), ses longueurs, ses
+ *        emplacements animables, le fichier .nkskel et l'IK à deux os en 2D.
+ * @ingroup NKAnima
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKANIMA_NKSKELETON2D_H__
 #define __NKENTSEU_NKANIMA_NKSKELETON2D_H__
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-/**
- * @file NkSkeleton2D.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Le squelette 2D : un NkSkeletonDef contraint au plan (os dans XY, rotation autour de Z), ses longueurs, ses
- *        emplacements animables, le fichier .nkskel et l'IK à deux os en 2D.
- * @ingroup NKAnima
- */
 
 // Skeleton/ — LE SQUELETTE 2D : NkSkeletonDef CONTRAINT AU PLAN, et ce que la 2D ajoute.
 // -----------------------------------------------------------------------------

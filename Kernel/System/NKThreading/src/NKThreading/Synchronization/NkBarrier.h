@@ -1,40 +1,30 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkBarrier.h
-// =============================================================================
-// Description :
-//   Primitive de synchronisation de type barrière pour coordonner N threads
-//   sur un point de rendez-vous commun. Tous les threads appelant Wait()
-//   bloquent jusqu'à ce que le nombre configuré de threads ait atteint la barrière.
-//
-// Caractéristiques :
-//   - Synchronisation de phase : tous les threads progressent ensemble
-//   - Réutilisable : Reset() ou nouvelle phase automatique après completion
-//   - Thread-safe : protection par mutex + condition variable natives
-//   - Retour d'information : le dernier thread arrive reçoit true pour actions post-sync
-//   - Garantie noexcept sur toutes les opérations publiques
-//
-// Algorithmes implémentés :
-//   - Wait() : comptage des arrivées + notification via condition variable
-//   - Gestion des phases : mCurrentPhase incrémente pour distinguer les itérations
-//   - Reset() : réinitialisation forcée pour réutilisation immédiate
-//
-// Types disponibles :
-//   NkBarrier : barrière réutilisable pour synchronisation de N threads
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkBarrier.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief La barrière : N fils s'attendent avant de passer ensemble à l'étape suivante.
+ * @details Primitive de synchronisation de type barrière pour coordonner N threads
+ *            sur un point de rendez-vous commun. Tous les threads appelant Wait()
+ *            bloquent jusqu'à ce que le nombre configuré de threads ait atteint la barrière.
+ *
+ *          Caractéristiques :
+ *            - Synchronisation de phase : tous les threads progressent ensemble
+ *            - Réutilisable : Reset() ou nouvelle phase automatique après completion
+ *            - Thread-safe : protection par mutex + condition variable natives
+ *            - Retour d'information : le dernier thread arrive reçoit true pour actions post-sync
+ *            - Garantie noexcept sur toutes les opérations publiques
+ *
+ *          Algorithmes implémentés :
+ *            - Wait() : comptage des arrivées + notification via condition variable
+ *            - Gestion des phases : mCurrentPhase incrémente pour distinguer les itérations
+ *            - Reset() : réinitialisation forcée pour réutilisation immédiate
+ *
+ *          Types disponibles :
+ *            NkBarrier : barrière réutilisable pour synchronisation de N threads
  * @ingroup ThreadingPrimitives
  * @note Exemple compilé : Docs/exemples/System/NKThreading/attendre.cpp
  * @note Exemple compilé : Docs/exemples/System/NKThreading/barriere.cpp (les fragments de a_compiler/NkBarrier.md)
  * @note Exemples non compilés : Docs/exemples/System/NKThreading/a_compiler/NkBarrier.md (trace des fragments)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -157,8 +147,3 @@ namespace nkentseu {
 } // namespace nkentseu
 
 #endif
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

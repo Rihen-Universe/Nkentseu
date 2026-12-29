@@ -1,35 +1,30 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkPhysicsWorld.h
+ * @brief Monde de simulation du corps rigide : corps, articulations, pas de temps, requêtes, événements de contact,
+ *        mesures de validation et véhicules inscrits.
+ * @details Possède EN INTERNE un collision::NkWorld (détection) ; chaque NkRigidBody
+ *          référence un body de collision (collisionId). Boucle Step(dt) :
+ *            1. intégrer forces -> vitesses          (NkIntegrator, gravité/damping)
+ *            2. collision.Step()                      (broadphase DBVH + manifolds NKCollision)
+ *            3. solveur de contacts (vitesse)         (NkContactSolver : impulses + warm-start)
+ *            4. intégrer vitesses -> positions        (NkIntegrator)
+ *            5. correction positionnelle              (anti-enfoncement)
+ *            6. re-synchroniser les shapes collision  (collision.SetShape)
+ *            7. sommeil / réveil des îlots            (M6)
+ *
+ *          Les requêtes (raycast/overlap/shapecast/sweep) sont déléguées à NKCollision et
+ *          remontées au niveau NkRigidBody.
+ * @ingroup PhysicsModule
+ * @note Le solveur de contacts qui tourne est NkPhysicsWorld::SolveContacts (NkPhysicsWorld.cpp), pas
+ *       NkContactSolver (voir NkContactSolver.h).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKPHYSICS_NKPHYSICSWORLD_H__
 #define __NKENTSEU_NKPHYSICS_NKPHYSICSWORLD_H__
-// =============================================================================
-// NkPhysicsWorld.h — Monde de simulation du corps rigide. [SCAFFOLD / SPEC]
-//
-// Possède EN INTERNE un collision::NkWorld (détection) ; chaque NkRigidBody
-// référence un body de collision (collisionId). Boucle Step(dt) :
-//   1. intégrer forces -> vitesses          (NkIntegrator, gravité/damping)
-//   2. collision.Step()                      (broadphase DBVH + manifolds NKCollision)
-//   3. solveur de contacts (vitesse)         (NkContactSolver : impulses + warm-start)
-//   4. intégrer vitesses -> positions        (NkIntegrator)
-//   5. correction positionnelle              (anti-enfoncement)
-//   6. re-synchroniser les shapes collision  (collision.SetShape)
-//   7. sommeil / réveil des îlots            (M6)
-//
-// Les requêtes (raycast/overlap/shapecast/sweep) sont déléguées à NKCollision et
-// remontées au niveau NkRigidBody.
-// =============================================================================
-/**
- * @file NkPhysicsWorld.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Monde de simulation du corps rigide : corps, articulations, pas de temps, requêtes, événements de contact,
- *        mesures de validation et véhicules inscrits.
- * @ingroup PhysicsModule
- * @note Le solveur de contacts qui tourne est NkPhysicsWorld::SolveContacts (NkPhysicsWorld.cpp), pas
- *       NkContactSolver (voir NkContactSolver.h).
- */
 #include "NKPhysics/NkRigidBody.h"
 #include "NKPhysics/NkContactSolver.h"
 #include "NKPhysics/NkJoint.h"

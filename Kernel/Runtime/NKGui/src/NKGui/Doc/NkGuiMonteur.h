@@ -1,23 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkGuiMonteur.h
+ * @brief Le monteur : monter un document `.nkgui` lu en widgets immédiats, image après image.
+ * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-monteur.md
+ * @ingroup NKGui
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKGUI_NKGUIMONTEUR_H__
 #define __NKENTSEU_NKGUI_NKGUIMONTEUR_H__
-// -----------------------------------------------------------------------------
-// @File    NkGuiMonteur.h
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-
-/**
- * @file NkGuiMonteur.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Le monteur : monter un document `.nkgui` lu en widgets immédiats, image après image.
- * @note Détail : Docs/site/fr/nkentseu/manuel/runtime/nkgui-monteur.md
- * @ingroup NKGui
- */
 
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKContainers/String/NkString.h"
@@ -6031,10 +6024,5 @@ namespace nkentseu {
 
 	} // namespace nkgui
 } // namespace nkentseu
-
-// =============================================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
 
 #endif // __NKENTSEU_NKGUI_NKGUIMONTEUR_H__

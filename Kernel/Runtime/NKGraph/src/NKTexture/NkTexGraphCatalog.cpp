@@ -1,13 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexGraphCatalog.cpp
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-// LE CATALOGUE des noeuds de texture (voir NkTexGraph.h) : des donnees. Le calcul
-// de chaque noeud est dans NkTexGraph.cpp ; un noeud ajoute ici sans calcul la-bas
-// est refuse par le banc (« chaque noeud du catalogue se calcule »).
+/**
+ * @file NkTexGraphCatalog.cpp
+ * @brief LE CATALOGUE des noeuds de texture (voir NkTexGraph.h) : des donnees. Le calcul
+ *        de chaque noeud est dans NkTexGraph.cpp ; un noeud ajoute ici sans calcul la-bas
+ *        est refuse par le banc (« chaque noeud du catalogue se calcule »).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKTexture/NkTexGraph.h"
 #include "NKTexture/NkTexInternal.h"

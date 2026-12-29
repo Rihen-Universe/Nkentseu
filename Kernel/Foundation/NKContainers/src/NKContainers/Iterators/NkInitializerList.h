@@ -1,32 +1,19 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkInitializerList.h
-// =============================================================================
-// Description :
-//   La vue en lecture seule d'une suite contiguë d'éléments.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
-// =============================================================================
-// NKContainers/NkInitializerList.h
-// Liste d'initialisation légère, compatible STL, sans dépendance à std::initializer_list
-// (sauf pour interopérabilité optionnelle).
-//
-// Design :
-//  - Header-only : toutes les implémentations sont inline
-//  - Réutilisation directe des macros NKCore/NKPlatform
-//  - Compatible avec NkIterator.h : retourne NkConstIterator pour Begin()/End()
-//  - Vue en lecture seule sur des données existantes : ne possède pas les éléments
-//  - Interopérabilité STL : constructeur/assignation depuis std::initializer_list<T>
-//  - constexpr-friendly : toutes les méthodes sont constexpr pour évaluation compile-time
-//
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
-// =============================================================================
+/**
+ * @file NkInitializerList.h
+ * @brief La vue en lecture seule d'une suite contiguë d'éléments.
+ * @details Liste d'initialisation légère, compatible STL, sans dépendance à std::initializer_list
+ *          (sauf pour interopérabilité optionnelle).
+ *
+ *          Design :
+ *           - Header-only : toutes les implémentations sont inline
+ *           - Réutilisation directe des macros NKCore/NKPlatform
+ *           - Compatible avec NkIterator.h : retourne NkConstIterator pour Begin()/End()
+ *           - Vue en lecture seule sur des données existantes : ne possède pas les éléments
+ *           - Interopérabilité STL : constructeur/assignation depuis std::initializer_list<T>
+ *           - constexpr-friendly : toutes les méthodes sont constexpr pour évaluation compile-time
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -618,8 +605,3 @@ namespace nkentseu {
 	- Si problèmes de durée de vie : utiliser AddressSanitizer pour détecter les use-after-free
 	- Pour debugging : ajouter une méthode Dump() en debug-only qui logge les éléments
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

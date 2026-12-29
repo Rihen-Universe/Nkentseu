@@ -1,10 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// Realtime/NkRtCharacter.cpp — la physique d'animation d'un personnage (voir
-// l'en-tete pour l'ordre d'une image et ses raisons).
-// =============================================================================
+/**
+ * @file NkRtCharacter.cpp
+ * @brief la physique d'animation d'un personnage (voir
+ *        l'en-tete pour l'ordre d'une image et ses raisons).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKAnima/Realtime/NkRtCharacter.h"
 
 namespace nkentseu {

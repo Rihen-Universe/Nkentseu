@@ -1,12 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexBlendNodes.cpp
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
-// LES NOEUDS « MELANGER ET CALCULER » (16/12/2026) : poser une matiere sur une autre par le relief, choisir une part
-// des gris, les etirer, les comparer, ou ecrire sa propre formule. Regles du fichier : voir NkTexInternal.h.
+/**
+ * @file NkTexBlendNodes.cpp
+ * @brief LES NOEUDS « MELANGER ET CALCULER » (16/12/2026) : poser une matiere sur une autre par le relief, choisir une part
+ *        des gris, les etirer, les comparer, ou ecrire sa propre formule. Regles du fichier : voir NkTexInternal.h.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKCore/Text/NkSnprintf.h"
 #include "NKTexture/NkTexInternal.h"

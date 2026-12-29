@@ -1,22 +1,22 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKAnima/tests/test_bend.cpp — LE BANC DE L'OS D'AIDE D'UNE ARTICULATION QUI PLIE
-// (Realtime/NkRtBend.h, 13/10/2026).
-//
-// D'ou il vient : le coude du patient virtuel de PV3DE s'ecrasait a forte flexion
-// (Rodolf, 13/10 : « on doit l'ameliorer »). Une peau melangee lineairement entre
-// deux os tombe sur la corde : cos(A / 2) de son rayon. Un os d'aide a mi-flexion
-// la ramene a cos(A / 4) au pire, et a son rayon entier au milieu.
-//
-// Chaque critere est MESURE (la valeur est imprimee) ; la mutation, posee dans le
-// MEME binaire par NK_RT_MUTATION :
-//
-//   l'os d'aide prend la moitie de la flexion          bend_no_half   (PL1, PL3)
-//
-//   NK_RT_MUTATION=bend_no_half ./Build/Tests/Debug-Windows/NKAnima_Tests.exe
-// =============================================================================
+/**
+ * @file test_bend.cpp
+ * @brief LE BANC DE L'OS D'AIDE D'UNE ARTICULATION QUI PLIE
+ *        (Realtime/NkRtBend.h, 13/10/2026).
+ * @details D'ou il vient : le coude du patient virtuel de PV3DE s'ecrasait a forte flexion
+ *          (Rodolf, 13/10 : « on doit l'ameliorer »). Une peau melangee lineairement entre
+ *          deux os tombe sur la corde : cos(A / 2) de son rayon. Un os d'aide a mi-flexion
+ *          la ramene a cos(A / 4) au pire, et a son rayon entier au milieu.
+ *
+ *          Chaque critere est MESURE (la valeur est imprimee) ; la mutation, posee dans le
+ *          MEME binaire par NK_RT_MUTATION :
+ *
+ *            l'os d'aide prend la moitie de la flexion          bend_no_half   (PL1, PL3)
+ *
+ *            NK_RT_MUTATION=bend_no_half ./Build/Tests/Debug-Windows/NKAnima_Tests.exe
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>
 

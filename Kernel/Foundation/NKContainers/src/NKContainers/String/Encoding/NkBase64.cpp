@@ -1,24 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkBase64.cpp
-// =============================================================================
-// Description :
-//   L'encodage et le décodage en base 64 (RFC 4648).
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkBase64.cpp
+ * @brief L'encodage et le décodage en base 64 (RFC 4648).
+ * @details Base64 (RFC 4648) — implementation.
+ *
+ *          Le header declarait ces quatre fonctions depuis fevrier 2026 SANS aucune
+ *          implementation : personne ne les avait encore appelees, et une declaration
+ *          jamais liee ne provoque aucune erreur. Le premier appel reel (poignee de main
+ *          WebSocket, NKNetwork) a fait apparaitre le manque a l'edition de liens.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
-// -----------------------------------------------------------------------------
-// FICHIER: NKContainers/String/Encoding/NkBase64.cpp
-// DESCRIPTION: Base64 (RFC 4648) — implementation.
-//
-// Le header declarait ces quatre fonctions depuis fevrier 2026 SANS aucune
-// implementation : personne ne les avait encore appelees, et une declaration
-// jamais liee ne provoque aucune erreur. Le premier appel reel (poignee de main
-// WebSocket, NKNetwork) a fait apparaitre le manque a l'edition de liens.
-// -----------------------------------------------------------------------------
 #include "NKContainers/String/Encoding/NkBase64.h"
 #include "NKContainers/Sequential/NkVector.h"
 

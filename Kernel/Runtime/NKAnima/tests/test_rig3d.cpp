@@ -1,48 +1,48 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-// NKAnima/tests/test_rig3d.cpp — LE RIG 3D, LA PEAU, LES FORMES (02/10/2026).
-//
-// PRE-ENREGISTREMENT (ecrit avant le premier build) :
-//   (r1)  L'ARMATURE : le repere d'un os a Y sur tete -> queue et des axes
-//         orthonormes ; un squelette IMPORTE (joints tournes au hasard) rend
-//         EXACTEMENT ses joints (JointMatrix == monde, 1e-4) ; extruder,
-//         subdiviser, supprimer, deplacer une tete connectee (la queue du
-//         parent suit), refuser un cycle, renommer en unique ; la SYMETRIE X
-//         nomme .L/.R, miroite les positions, le roulis et le parent ;
-//         CONTRE-EPREUVE : sans le decalage de joint, le meme temoin voit ECHEC
-//   (r2)  LE DOCUMENT ET SON ANNULATION : ajouter / supprimer un os (ses poids
-//         vont au parent), Ctrl+Z rend l'etat d'avant AU BIT PRES, Ctrl+Y celui
-//         d'apres ; un curseur glisse fusionne en UNE entree
-//   (r3)  LE RIG AUTOMATIQUE sur un mannequin SANS squelette (pose en T, en A,
-//         quadrupede) : reperes trouves, symetriques (1 % de la hauteur), aine a
-//         sa hauteur ; l'armature construite a TOUS ses os dans le volume
-//         (milieu de chaque os dedans) et sa symetrie ; les controles IK des
-//         bras et des jambes ; CONTRE-EPREUVE : l'armature decalee de 0,5 hors
-//         du corps -> le temoin « dans le volume » voit ECHEC
-//   (r4)  LES POIDS AUTOMATIQUES (chaleur ET voxels geodesiques) : chaque
-//         sommet pondere, somme = 1, au plus 4 os ; le bout de la main gauche
-//         appartient a « hand.L » ; CONTRE-EPREUVE : une somme faussee est vue
-//         par la verification
-//   (r5)  LA PEINTURE : un trait ajoute, la somme reste 1 (normalisation
-//         automatique), la symetrie peint le miroir ; Ctrl+Z rend les poids au
-//         bit pres ; CONTRE-EPREUVE : sans normalisation, la verification voit
-//         des sommes fausses
-//   (r6)  LES FORMES : a 0,5 une forme relative a la base rend la MOYENNE
-//         EXACTE ; relative a une autre forme, elle n'ajoute que sa difference ;
-//         le miroir d'une forme ; un PILOTE (rotation d'os 45 deg sur 0..90)
-//         la met a 0,5 ; CONTRE-EPREUVE : relative a la mauvaise forme, la
-//         moyenne n'est plus la
-//   (r7)  UNE PISTE DE FORME dans un clip : jouee a t = 0,5 elle vaut 0,5 ;
-//         elle fait l'aller-retour .nkanim (section MRPH) ; CONTRE-EPREUVE : un
-//         nom qui ne correspond a aucune forme ne joue rien
-//   (r8)  L'IK A DEUX OS en 3D : la cible est atteinte (1e-4), le coude dans le
-//         plan du pole et de son cote ; hors de portee la chaine se tend ;
-//         CONTRE-EPREUVE : une longueur fausse rate la cible
-//   (r9)  LES FORMES DE VISAGE de depart : creees sur la tete seulement
-//         (machoire vers le bas, clin d'oeil d'un seul cote)
-// =============================================================================
+/**
+ * @file test_rig3d.cpp
+ * @brief LE RIG 3D, LA PEAU, LES FORMES (02/10/2026).
+ * @details PRE-ENREGISTREMENT (ecrit avant le premier build) :
+ *          (r1)  L'ARMATURE : le repere d'un os a Y sur tete -> queue et des axes
+ *                orthonormes ; un squelette IMPORTE (joints tournes au hasard) rend
+ *                EXACTEMENT ses joints (JointMatrix == monde, 1e-4) ; extruder,
+ *                subdiviser, supprimer, deplacer une tete connectee (la queue du
+ *                parent suit), refuser un cycle, renommer en unique ; la SYMETRIE X
+ *                nomme .L/.R, miroite les positions, le roulis et le parent ;
+ *                CONTRE-EPREUVE : sans le decalage de joint, le meme temoin voit ECHEC
+ *          (r2)  LE DOCUMENT ET SON ANNULATION : ajouter / supprimer un os (ses poids
+ *                vont au parent), Ctrl+Z rend l'etat d'avant AU BIT PRES, Ctrl+Y celui
+ *                d'apres ; un curseur glisse fusionne en UNE entree
+ *          (r3)  LE RIG AUTOMATIQUE sur un mannequin SANS squelette (pose en T, en A,
+ *                quadrupede) : reperes trouves, symetriques (1 % de la hauteur), aine a
+ *                sa hauteur ; l'armature construite a TOUS ses os dans le volume
+ *                (milieu de chaque os dedans) et sa symetrie ; les controles IK des
+ *                bras et des jambes ; CONTRE-EPREUVE : l'armature decalee de 0,5 hors
+ *                du corps -> le temoin « dans le volume » voit ECHEC
+ *          (r4)  LES POIDS AUTOMATIQUES (chaleur ET voxels geodesiques) : chaque
+ *                sommet pondere, somme = 1, au plus 4 os ; le bout de la main gauche
+ *                appartient a « hand.L » ; CONTRE-EPREUVE : une somme faussee est vue
+ *                par la verification
+ *          (r5)  LA PEINTURE : un trait ajoute, la somme reste 1 (normalisation
+ *                automatique), la symetrie peint le miroir ; Ctrl+Z rend les poids au
+ *                bit pres ; CONTRE-EPREUVE : sans normalisation, la verification voit
+ *                des sommes fausses
+ *          (r6)  LES FORMES : a 0,5 une forme relative a la base rend la MOYENNE
+ *                EXACTE ; relative a une autre forme, elle n'ajoute que sa difference ;
+ *                le miroir d'une forme ; un PILOTE (rotation d'os 45 deg sur 0..90)
+ *                la met a 0,5 ; CONTRE-EPREUVE : relative a la mauvaise forme, la
+ *                moyenne n'est plus la
+ *          (r7)  UNE PISTE DE FORME dans un clip : jouee a t = 0,5 elle vaut 0,5 ;
+ *                elle fait l'aller-retour .nkanim (section MRPH) ; CONTRE-EPREUVE : un
+ *                nom qui ne correspond a aucune forme ne joue rien
+ *          (r8)  L'IK A DEUX OS en 3D : la cible est atteinte (1e-4), le coude dans le
+ *                plan du pole et de son cote ; hors de portee la chaine se tend ;
+ *                CONTRE-EPREUVE : une longueur fausse rate la cible
+ *          (r9)  LES FORMES DE VISAGE de depart : creees sur la tete seulement
+ *                (machoire vers le bas, clin d'oeil d'un seul cote)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>
 

@@ -1,7 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// (08/12/2026) La contrainte des os de torsion : voir NkTwistConstraint.h.
+/**
+ * @file NkTwistConstraint.cpp
+ * @brief (08/12/2026) La contrainte des os de torsion : voir NkTwistConstraint.h.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKAnima/Rig/NkTwistConstraint.h"
 #include "NKAnima/Realtime/NkRtMath.h"
 #include "NKPlatform/NkEnv.h" // (08/12/2026) contre-epreuve B1 : env::GetEnvVar

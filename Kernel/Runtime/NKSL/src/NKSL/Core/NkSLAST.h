@@ -1,19 +1,18 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
+/**
+ * @file NkSLAST.h
+ * @brief Les nœuds de l'arbre syntaxique (AST) du langage NkSL.
+ * @ingroup NKSL
+ *
+ *          Un nœud possède ses enfants (children) et les libère à sa destruction ; les champs nommés d'un nœud
+ *          spécialisé (condition, body, left...) pointent vers des nœuds rangés aussi dans children par l'analyseur.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
 
 #ifndef __NKENTSEU_NKSL_NKSLAST_H__
 #define __NKENTSEU_NKSL_NKSLAST_H__
-/**
- * @file NkSLAST.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Les nœuds de l'arbre syntaxique (AST) du langage NkSL.
- * @ingroup NKSL
- *
- * Un nœud possède ses enfants (children) et les libère à sa destruction ; les champs nommés d'un nœud
- * spécialisé (condition, body, left...) pointent vers des nœuds rangés aussi dans children par l'analyseur.
- */
 #include "NKSL/Core/NkSLTypes.h"
 
 namespace nkentseu {
