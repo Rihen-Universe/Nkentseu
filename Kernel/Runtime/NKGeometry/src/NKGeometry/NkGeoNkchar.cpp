@@ -1,7 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // @File    Kernel/Runtime/NKGeometry/src/NKGeometry/NkGeoNkchar.cpp
-// @License Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // -----------------------------------------------------------------------------
+// Description :
 // Le format .nkchar (voir NkGeoNkchar.h).
 // -----------------------------------------------------------------------------
 #include "NKGeometry/NkGeoNkchar.h"
@@ -27,13 +30,15 @@ namespace nkentseu {
 				if (p.version == 0u) {
 					float64 v = 0.0;
 					if (!text::Equal(j[0], "nkchar") || tokenCount != 2u || !text::Real(j[1], v) || v < 1.0) {
-						NkSnprintf(reason, cap, "ligne %u : le fichier doit commencer par « nkchar <version> »", L.number);
+						NkSnprintf(reason, cap, "ligne %u : le fichier doit commencer par « nkchar <version> »",
+								   L.number);
 						return false;
 					}
 					p.version = (uint32)v;
 					continue;
 				}
-				if (text::Equal(j[0], "source") && tokenCount == 2u && j[1][1] == 0 && j[1][0] >= 'A' && j[1][0] <= 'Z') {
+				if (text::Equal(j[0], "source") && tokenCount == 2u && j[1][1] == 0 && j[1][0] >= 'A' &&
+					j[1][0] <= 'Z') {
 					p.source = j[1][0];
 				} else if (text::Equal(j[0], "definitions") && tokenCount == 2u) {
 					text::Copy(p.definitions, sizeof(p.definitions), j[1]);
@@ -46,7 +51,8 @@ namespace nkentseu {
 				} else if (text::Equal(j[0], "subdivision") && tokenCount == 2u) {
 					float64 n = 0.0;
 					if (!text::Real(j[1], n) || n < 0.0 || n > 4.0 || n != (float64)(uint32)n) {
-						NkSnprintf(reason, cap, "ligne %u : subdivision illisible (%s ; un entier de 0 a 4)", L.number, j[1]);
+						NkSnprintf(reason, cap, "ligne %u : subdivision illisible (%s ; un entier de 0 a 4)", L.number,
+								   j[1]);
 						return false;
 					}
 					p.subdivision = (uint32)n;

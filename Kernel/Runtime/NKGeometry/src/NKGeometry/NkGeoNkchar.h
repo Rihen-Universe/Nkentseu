@@ -1,7 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // @File    Kernel/Runtime/NKGeometry/src/NKGeometry/NkGeoNkchar.h
-// @License Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // -----------------------------------------------------------------------------
+// Description :
 //
 // =============================================================================
 //  LE FORMAT .nkchar (NKGeometry, 25/11/2026) : un personnage de NKCharacter Studio, versionne, sans perte
@@ -12,8 +15,9 @@
 //  significatifs : le relire redonne chaque float32 AU BIT. Une ligne qu'une version de ce lecteur ne connait pas est
 //  GARDEE telle quelle et reecrite (un fichier d'une version plus recente traverse un vieil outil sans rien perdre).
 //
-//  POURQUOI UN TYPE NEUF : .nkavatar (NKAvatar) est l'identite de la voie realiste (age, genre, style de NkAvatarHumain),
-//  liee a ses donnees ; le cahier des charges (§ 7) veut un format du studio, independant de la source.
+//  POURQUOI UN TYPE NEUF : .nkavatar (NKAvatar) est l'identite de la voie realiste (age, genre, style de
+//  NkAvatarHumain), liee a ses donnees ; le cahier des charges (§ 7) veut un format du studio, independant de la
+//  source.
 //
 //    nkchar 1
 //    source B
@@ -33,7 +37,8 @@ namespace nkentseu {
 	namespace geometry {
 
 		/**
-		 * @brief Une valeur de parametre d'un personnage : l'identifiant du parametre (texte, 47 caracteres au plus) et sa valeur (reel 32 bits).
+		 * @brief Une valeur de parametre d'un personnage : l'identifiant du parametre (texte, 47 caracteres au plus) et
+		 * sa valeur (reel 32 bits).
 		 * @ingroup NKGeometry
 		 */
 		struct NkGeoValue {
@@ -42,8 +47,9 @@ namespace nkentseu {
 		};
 
 		/**
-		 * @brief Le contenu d'un .nkchar : version, source (A, B ou C), chemins des definitions, de la base et des zones, style, niveaux de subdivision, valeurs, et lignes non comprises gardees telles quelles.
-		 * Les chemins sont des tableaux de 260 caracteres : le type est copiable, sans memoire a liberer.
+		 * @brief Le contenu d'un .nkchar : version, source (A, B ou C), chemins des definitions, de la base et des
+		 * zones, style, niveaux de subdivision, valeurs, et lignes non comprises gardees telles quelles. Les chemins
+		 * sont des tableaux de 260 caracteres : le type est copiable, sans memoire a liberer.
 		 * @ingroup NKGeometry
 		 */
 		struct NkGeoCharacter {
@@ -54,9 +60,9 @@ namespace nkentseu {
 				char zones[260] = {0}; ///< les zones de la base (source A : nos zones), vide sinon
 				char style[24] = {0};
 				/**
-				 * @brief (25/11, nkcharacter-visage-2) les niveaux de subdivision Catmull-Clark APPLIQUES PAR-DESSUS la cage
-				 * deformee (0 = la cage seule) : non destructif, les reglages deforment toujours la cage. Ecrit seulement
-				 * s'il n'est pas nul (les .nkchar d'avant se relisent et se reecrivent au bit).
+				 * @brief (25/11, nkcharacter-visage-2) les niveaux de subdivision Catmull-Clark APPLIQUES PAR-DESSUS la
+				 * cage deformee (0 = la cage seule) : non destructif, les reglages deforment toujours la cage. Ecrit
+				 * seulement s'il n'est pas nul (les .nkchar d'avant se relisent et se reecrivent au bit).
 				 */
 				uint32 subdivision = 0u;
 				NkVector<NkGeoValue> values;
@@ -67,8 +73,8 @@ namespace nkentseu {
 		static constexpr uint32 kNkGeoNkcharVersion = 1u;
 
 		/**
-		 * @brief Lit un .nkchar (texte en memoire). Faux, avec le motif, s'il est corrompu (en-tete absent, valeur illisible,
-		 * identifiant en double, subdivision hors de 0 a 4).
+		 * @brief Lit un .nkchar (texte en memoire). Faux, avec le motif, s'il est corrompu (en-tete absent, valeur
+		 * illisible, identifiant en double, subdivision hors de 0 a 4).
 		 * @param text Le texte du fichier.
 		 * @param n Sa longueur, en octets.
 		 * @param p Recoit le personnage ; remis a zero avant la lecture. Les lignes inconnues vont dans `unknownLines`.

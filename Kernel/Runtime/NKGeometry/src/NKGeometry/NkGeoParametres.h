@@ -1,7 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // @File    Kernel/Runtime/NKGeometry/src/NKGeometry/NkGeoParametres.h
-// @License Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // -----------------------------------------------------------------------------
+// Description :
 //
 // =============================================================================
 //  LES PARAMETRES VERSIONNES (NKGeometry, 25/11/2026, NKCharacter Studio : le visage)
@@ -22,9 +25,9 @@
 //      pilote <source> <cible> <k1>[,<k2>,<k3>] [neg <k1>[,<k2>,<k3>]]
 //  `pilote` s'attache au dernier `param`. Pour une valeur v, chaque sortie vaut (v - defaut) * k (k de `neg` si
 //  v < defaut et si `neg` est donne) : le defaut est le NEUTRE, il ne pilote rien ; la source ajoute son propre neutre
-//  (une macro d'age de MakeHuman repart de 25 ans). Deux parametres qui pilotent la meme cible de la meme source s'ADDITIONNENT (une seule commande,
-//  dans l'ordre de premiere apparition : le resultat ne depend pas de l'ordre des curseurs). `#` commente.
-//  Fonctions PURES, sans la bibliotheque standard, sans fichier : l'appelant lit le texte.
+//  (une macro d'age de MakeHuman repart de 25 ans). Deux parametres qui pilotent la meme cible de la meme source
+//  s'ADDITIONNENT (une seule commande, dans l'ordre de premiere apparition : le resultat ne depend pas de l'ordre des
+//  curseurs). `#` commente. Fonctions PURES, sans la bibliotheque standard, sans fichier : l'appelant lit le texte.
 // -----------------------------------------------------------------------------
 #pragma once
 
@@ -99,9 +102,9 @@ namespace nkentseu {
 		int32 NkGeoParameterIndex(const NkGeoDefinitions &d, const char *id);
 
 		/**
-		 * @brief Les commandes d'une source pour des valeurs (une par parametre, dans l'ordre des definitions). Une valeur
-		 * hors de [min, max] est ramenee a la borne. Une valeur egale au defaut ne pilote rien ; deux pilotes de la meme
-		 * cible s'additionnent dans une seule commande.
+		 * @brief Les commandes d'une source pour des valeurs (une par parametre, dans l'ordre des definitions). Une
+		 * valeur hors de [min, max] est ramenee a la borne. Une valeur egale au defaut ne pilote rien ; deux pilotes de
+		 * la meme cible s'additionnent dans une seule commande.
 		 * @param d Les definitions.
 		 * @param values Une valeur par parametre, dans l'ordre de `d.params`.
 		 * @param source La source dont on veut les commandes (A, B, C...) ; les pilotes des autres sont ignores.
@@ -110,7 +113,7 @@ namespace nkentseu {
 		 * @param disable Contre-epreuve : le parametre de cet identifiant est laisse a son defaut ; nullptr sinon.
 		 */
 		void NkGeoEvaluate(const NkGeoDefinitions &d, const float32 *values, char source, NkVector<NkGeoCommand> &out,
-						  uint32 &clamped, const char *disable = nullptr);
+						   uint32 &clamped, const char *disable = nullptr);
 
 	} // namespace geometry
 } // namespace nkentseu

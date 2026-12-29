@@ -1,7 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // @File    Kernel/Runtime/NKGeometry/src/NKGeometry/NkGeoParametres.cpp
-// @License Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // -----------------------------------------------------------------------------
+// Description :
 // Les parametres versionnes (voir NkGeoParametres.h).
 // -----------------------------------------------------------------------------
 #include "NKGeometry/NkGeoParametres.h"
@@ -56,7 +59,8 @@ namespace nkentseu {
 					continue;
 				}
 				if (d.version == 0u) {
-					NkSnprintf(reason, cap, "ligne %u : le fichier doit commencer par « nkparams <version> »", L.number);
+					NkSnprintf(reason, cap, "ligne %u : le fichier doit commencer par « nkparams <version> »",
+							   L.number);
 					return false;
 				}
 				if (text::Equal(j[0], "param") && (tokenCount == 6u || tokenCount == 7u)) {
@@ -114,7 +118,7 @@ namespace nkentseu {
 		}
 
 		void NkGeoEvaluate(const NkGeoDefinitions &d, const float32 *values, char source, NkVector<NkGeoCommand> &out,
-						  uint32 &clamped, const char *disable) {
+						   uint32 &clamped, const char *disable) {
 			out.Clear();
 			for (usize i = 0; i < d.params.Size(); ++i) {
 				const NkGeoParameter &p = d.params[i];
