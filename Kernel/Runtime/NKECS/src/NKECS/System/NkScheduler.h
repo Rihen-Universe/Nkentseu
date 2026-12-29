@@ -1,4 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkScheduler.h
+// =============================================================================
+// Description :
+//   L'ordonnanceur des systèmes de l'ECS et son groupe de fils de travail.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
+// =============================================================================
 #pragma once
 /**
  * @file NkScheduler.h
@@ -71,7 +83,10 @@ namespace nkentseu {
 
 					mThreads.Reserve(n);
 					for (uint32 i = 0; i < n; ++i)
-						mThreads.EmplaceBack([this](void *) { WorkerLoop(); });
+						mThreads.EmplaceBack([this](void *) {
+							// Chaque fil tourne sur la boucle de travail jusqu'à l'arrêt.
+							WorkerLoop();
+						});
 				}
 
 				~NkJobPool() noexcept {
@@ -108,7 +123,10 @@ namespace nkentseu {
 				 */
 				void WaitAll() noexcept {
 					threading::NkScopedLockMutex lock(mDoneMutex);
-					mDoneCv.WaitUntil(lock, [this] { return mPending.Load() == 0; });
+					mDoneCv.WaitUntil(lock, [this] {
+						// Plus aucun travail en attente.
+						return mPending.Load() == 0;
+					});
 				}
 
 				/**
@@ -126,7 +144,10 @@ namespace nkentseu {
 						NkFunction<void()> job;
 						{
 							threading::NkScopedLockMutex lock(mMutex);
-							mCv.WaitUntil(lock, [this] { return !mJobs.Empty() || mStopping; });
+							mCv.WaitUntil(lock, [this] {
+								// Réveil : un travail est arrivé, ou le groupe s'arrête.
+								return !mJobs.Empty() || mStopping;
+							});
 							if (mStopping && mJobs.Empty())
 								return;
 							job = traits::NkMove(mJobs.Back());
@@ -351,6 +372,7 @@ namespace nkentseu {
 							delete system;
 						}
 				};
+
 				using SystemPtr = memory::NkUniquePtr<NkSystem, NkSystemDeleter>;
 
 				struct SystemEntry {
@@ -423,8 +445,8 @@ namespace nkentseu {
 								const uint32 after = jBeforeI ? i : j; // celui qui attendrait par cette arête implicite
 								const uint32 before = jBeforeI ? j : i;
 								// (26/12/2026) L'ordre EXPLICITE l'emporte : si « avant » déclare After<apres>, l'arête
-								// implicite dirait l'inverse et formerait un cycle (le groupe était alors abandonné sans
-								// rien dire). On ne l'ajoute pas ; l'arête explicite suffit.
+								// implicite dirait l'inverse et formerait un cycle (le groupe était alors abandonné
+								// sans rien dire). On ne l'ajoute pas ; l'arête explicite suffit.
 								if (!DeclaresAfter(mSystems[before], mSystems[after]))
 									mSystems[after].dependsOn.PushBack(before);
 							}
@@ -447,9 +469,11 @@ namespace nkentseu {
 
 					// Tri topologique (Kahn's algorithm)
 					const NkVector<uint32> sorted = TopoSort(toRun);
-					// (26/12/2026) Les systèmes pris dans un cycle (A après B et B après A) sont écartés du tri : on le dit.
+					// (26/12/2026) Les systèmes pris dans un cycle (A après B et B après A) sont écartés du tri : on le
+					// dit.
 					if (sorted.Size() < toRun.Size()) {
-						logger.Error("NkScheduler : cycle de dependances entre systemes, groupe {0} : {1} systeme(s) non execute(s)",
+						logger.Error("NkScheduler : cycle de dependances entre systemes, groupe {0} : {1} systeme(s) "
+									 "non execute(s)",
 									 static_cast<int32>(group), static_cast<int32>(toRun.Size() - sorted.Size()));
 					}
 
@@ -477,8 +501,10 @@ namespace nkentseu {
 						}
 
 						if (wave.Empty()) {
-							// (26/12/2026) Un vrai cycle (A après B et B après A) : le groupe s'arrête, mais plus en silence.
-							logger.Error("NkScheduler : cycle de dependances entre systemes, groupe {0} abandonne ({1} systeme(s) non execute(s))",
+							// (26/12/2026) Un vrai cycle (A après B et B après A) : le groupe s'arrête, mais plus en
+							// silence.
+							logger.Error("NkScheduler : cycle de dependances entre systemes, groupe {0} abandonne ({1} "
+										 "systeme(s) non execute(s))",
 										 static_cast<int32>(group), static_cast<int32>(remaining));
 							break; // cycle de dépendances → abort
 						}
@@ -501,7 +527,10 @@ namespace nkentseu {
 							// lu (WaitAll attend déjà toute la vague) : non recopié.
 							for (uint32 idx : wave) {
 								if (mSystems[idx].desc.runInParallel) {
-									mJobPool.Submit([&, idx] { mSystems[idx].system->Execute(world, dt); });
+									mJobPool.Submit([&, idx] {
+										// Un travail par système parallèle.
+										mSystems[idx].system->Execute(world, dt);
+									});
 								}
 							}
 							mJobPool.WaitAll();

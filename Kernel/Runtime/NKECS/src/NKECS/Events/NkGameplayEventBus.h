@@ -1,4 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkGameplayEventBus.h
+// =============================================================================
+// Description :
+//   NkGameplayEventBus : le système d'événements gameplay de l'ECS.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
+// =============================================================================
 #pragma once
 // =============================================================================
 // Events/NkGameplayEventBus.h — v2 (STL-free public surface)
@@ -581,7 +593,8 @@ namespace nkentseu {
 				uint32 mCount = 0;
 
 				// Mutex pour thread-safety sur la gestion des canaux
-				mutable threading::NkRecursiveMutex mMutex; // récursif (26/12/2026) : Drain tient ce verrou pendant les rappels, qui peuvent appeler Unsubscribe/Queue
+				mutable threading::NkRecursiveMutex mMutex; // récursif (26/12/2026) : Drain tient ce verrou pendant les
+															// rappels, qui peuvent appeler Unsubscribe/Queue
 
 				// (25/11/2026, scripts) Abonnés SANS GABARIT (SubscribeRaw), table fixe.
 				struct RawEntry {
@@ -590,6 +603,7 @@ namespace nkentseu {
 						void *userData = nullptr;
 						uint32 id = 0;
 				};
+
 				RawEntry mRaw[kMaxRawSubscribers] = {};
 				uint32 mRawCount = 0;
 				uint32 mRawNextId = 1;
@@ -597,12 +611,14 @@ namespace nkentseu {
 				// (25/11/2026, scripts) Appelle les abonnés sans gabarit de `typeId` (verrou tenu).
 				// (25/11/2026, scripts-2) Plus appelée par le bus : CopyRawNoLock puis CallRaw, verrou rendu.
 				void DispatchRawNoLock(NkComponentId typeId, const void *event) noexcept;
+
 				// (25/11/2026, scripts-2) Un appel à faire, copié sous le verrou (sans initialiseur : la copie
 				// sur la pile ne coûte rien quand personne n'écoute).
 				struct RawCall {
 						NkRawEventFn fn;
 						void *userData;
 				};
+
 				// Copie (verrou TENU) les abonnés sans gabarit de `typeId` ; rend leur nombre.
 				uint32 CopyRawNoLock(NkComponentId typeId, RawCall *dst) const noexcept;
 				// Appelle les `n` abonnés copiés (verrou RENDU).

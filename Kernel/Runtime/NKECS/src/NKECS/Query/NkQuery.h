@@ -1,4 +1,4 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 /**
  * @file NkQuery.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -27,6 +27,12 @@
 //        * `ForEach` : itère entité par entité (pratique pour la logique métier).
 //        * `ForEachBatch` : itère archétype par archétype avec accès aux
 //          tableaux bruts (idéal pour le traitement vectorisé/SIMD).
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
 // =============================================================================
 
 #pragma once
@@ -187,8 +193,11 @@ namespace nkentseu {
 					uint32 total = 0;
 					// On doit utiliser `const_cast` car `ForEachMatching` n'est pas const.
 					// (Pourrait être amélioré avec une version const de ForEachMatching).
-					const_cast<NkArchetypeGraph &>(mGraph).ForEachMatching(
-						mFinalInclude, mWithoutFilter, [&](NkArchetype *arch) noexcept { total += arch->Count(); });
+					const_cast<NkArchetypeGraph &>(mGraph).ForEachMatching(mFinalInclude, mWithoutFilter,
+																		   [&](NkArchetype *arch) noexcept {
+																			   // Les entités de cet archétype.
+																			   total += arch->Count();
+																		   });
 					return total;
 				}
 

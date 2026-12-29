@@ -1,16 +1,24 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
 // NkECSDefines.h
-// Types fondamentaux, macros, constantes partagées dans tout le module NkECS.
+// =============================================================================
+// Description :
+//   Types fondamentaux, macros, constantes partagées dans tout le module NkECS.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
 // =============================================================================
 #pragma once
 
 // =============================================================================
 // 1. En-têtes système et dépendances internes
 // =============================================================================
-#include "NKCore/NkTypes.h"	 // Définitions communes de types du moteur (entiers à largeur fixe, size_t, uint8, float32, etc.)
+#include "NKCore/NkTypes.h" // Définitions communes de types du moteur (entiers à largeur fixe, size_t, uint8, float32, etc.)
 #include "NKCore/NkTraits.h" // Traits de type et NkForward / NkMove maison
-#include "NKLogger/NkLog.h" // Système de logging (utilisé pour les assertions)
+#include "NKLogger/NkLog.h"	 // Système de logging (utilisé pour les assertions)
 
 namespace nkentseu {
 	namespace ecs {

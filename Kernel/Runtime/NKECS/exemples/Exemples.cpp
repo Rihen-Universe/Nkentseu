@@ -1,6 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// Exemples.cpp
 // =============================================================================
-// Documentation/NkScene_Examples.h
+// Description :
+//   Guide d'utilisation du système de scènes (documentation, ancien nom
+//   Documentation/NkScene_Examples.h).
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
 // =============================================================================
 /**
  * @file NkScene_Examples.h
@@ -104,15 +114,24 @@ class MainMenuScript : public NkSceneScript {
 			if (auto *scene = GetScene()) {
 				// Bouton "Jouer" — déclenche le chargement du niveau
 				mButtonStart = scene->SpawnNode("UI_Button_Start");
-				ConfigureButton(mButtonStart, "JOUER", [this]() { OnStartGameClicked(); });
+				ConfigureButton(mButtonStart, "JOUER", [this]() {
+					// Clic : lancer la partie.
+					OnStartGameClicked();
+				});
 
 				// Bouton "Options" — ouvre le sous-menu des paramètres
 				mButtonOptions = scene->SpawnNode("UI_Button_Options");
-				ConfigureButton(mButtonOptions, "OPTIONS", [this]() { OnOptionsClicked(); });
+				ConfigureButton(mButtonOptions, "OPTIONS", [this]() {
+					// Clic : ouvrir les options.
+					OnOptionsClicked();
+				});
 
 				// Bouton "Quitter" — ferme l'application
 				mButtonQuit = scene->SpawnNode("UI_Button_Quit");
-				ConfigureButton(mButtonQuit, "QUITTER", [this]() { OnQuitClicked(); });
+				ConfigureButton(mButtonQuit, "QUITTER", [this]() {
+					// Clic : quitter.
+					OnQuitClicked();
+				});
 
 				// Logo du jeu — élément décoratif
 				auto logo = scene->SpawnNode("UI_Logo");
@@ -1248,8 +1267,8 @@ void Example_SetupScheduler(NkScheduler &scheduler, NkSceneManager &mgr) {
 			if (mManager && mManager->HasScene()) {
 				// Forward vers les trois callbacks de la scène courante
 				// Note : on pourrait séparer en trois systèmes distincts
-				// pour respecter les groupes NK_SystemGroup_Fixed_Update/NK_SystemGroup_Update/NK_SystemGroup_Post_Update
-				auto* scene = mManager->GetCurrent();
+				// pour respecter les groupes
+	NK_SystemGroup_Fixed_Update/NK_SystemGroup_Update/NK_SystemGroup_Post_Update auto* scene = mManager->GetCurrent();
 				scene->FixedTick(mFixedDt);  // mFixedDt à mettre à jour ailleurs
 				scene->Tick(dt);
 				// LateTick dans un autre système NK_SystemGroup_Post_Update si nécessaire
@@ -1818,7 +1837,7 @@ class EditorLayer /* : public Layer */ {
 		struct EditorState {
 				NkVector<EntityEditData> entities; ///< Données éditables des entités
 				NkString activeScene;			   ///< Nom de la scène active
-				// ... autres données d'état ...
+												   // ... autres données d'état ...
 		};
 
 		EditorState mSavedEditorState;

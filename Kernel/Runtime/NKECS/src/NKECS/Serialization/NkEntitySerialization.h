@@ -1,3 +1,17 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkEntitySerialization.h
+// =============================================================================
+// Description :
+//   La sérialisation des entités et du monde dans une archive, références
+//   d'entités comprises.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
+// =============================================================================
 /**
  * @file NkEntitySerialization.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -353,14 +367,16 @@ namespace nkentseu {
 			 * @brief Le compte d'une (dé)sérialisation de références.
 			 */
 			struct NkEntityRefStats {
-					uint32 linked = 0;		///< vers une entité du fichier (écrites, ou recousues à la relecture)
-					uint32 nulls = 0;		///< nulles dès le départ
-					uint32 outsideFile = 0; ///< vers une entité hors du fichier (ou brutes, illisibles) : rendues NULLES
+					uint32 linked = 0; ///< vers une entité du fichier (écrites, ou recousues à la relecture)
+					uint32 nulls = 0;  ///< nulles dès le départ
+					uint32 outsideFile =
+						0; ///< vers une entité hors du fichier (ou brutes, illisibles) : rendues NULLES
 			};
 
 			/**
 			 * @class NkEntityRefWriter
-			 * @brief Écriture : entité du monde -> identifiant local (son rang dans le fichier, 1..N ; 0 = hors du fichier).
+			 * @brief Écriture : entité du monde -> identifiant local (son rang dans le fichier, 1..N ; 0 = hors du
+			 * fichier).
 			 */
 			class NkEntityRefWriter {
 				public:
@@ -387,11 +403,13 @@ namespace nkentseu {
 						mGen[e.index] = e.gen;
 						return mCount;
 					}
+
 					/**
 					 * @fn Local
 					 * @brief L'identifiant local d'une entité déjà inscrite, sans rien inscrire.
 					 * @param e Entité du monde qui écrit.
-					 * @return Son identifiant local, ou 0 si elle n'est pas dans le fichier (ou d'une autre génération).
+					 * @return Son identifiant local, ou 0 si elle n'est pas dans le fichier (ou d'une autre
+					 * génération).
 					 */
 					[[nodiscard]] uint32 Local(NkEntityId e) const noexcept {
 						if (!e.IsValid() || e.index >= static_cast<uint32>(mLocal.Size()) || mGen[e.index] != e.gen) {
@@ -399,6 +417,7 @@ namespace nkentseu {
 						}
 						return mLocal[e.index];
 					}
+
 					/**
 					 * @fn Count
 					 * @brief Le nombre d'entités inscrites.
@@ -428,6 +447,7 @@ namespace nkentseu {
 					void Reserve(nk_size n) noexcept {
 						mNewIds.Resize(n, NkEntityId::Invalid());
 					}
+
 					/**
 					 * @fn Assign
 					 * @brief Associe un identifiant local du fichier à l'entité neuve qui le remplace.
@@ -443,11 +463,13 @@ namespace nkentseu {
 						mNewIds[static_cast<nk_size>(local - 1u)] = newId;
 						return true;
 					}
+
 					/**
 					 * @fn Lookup
 					 * @brief L'entité neuve d'un identifiant local.
 					 * @param local Identifiant local (1..N).
-					 * @return L'entité, ou NkEntityId::Invalid() si `local` est 0, hors du fichier ou pas encore associé.
+					 * @return L'entité, ou NkEntityId::Invalid() si `local` est 0, hors du fichier ou pas encore
+					 * associé.
 					 */
 					[[nodiscard]] NkEntityId Lookup(nk_uint64 local) const noexcept {
 						if (local == 0u || local > static_cast<nk_uint64>(mNewIds.Size())) {
@@ -469,8 +491,10 @@ namespace nkentseu {
 				}
 
 				// K si `t` est NkEntityId[K] (1 <= K <= 64), sinon 0.
-				template <uint32 K> NKECS_INLINE uint32 EntityArrayLength(const ::nkentseu::reflection::NkType &t) noexcept {
-					if (t.GetSize() == sizeof(NkEntityId[K]) && t == ::nkentseu::reflection::NkTypeOf<NkEntityId[K]>()) {
+				template <uint32 K>
+				NKECS_INLINE uint32 EntityArrayLength(const ::nkentseu::reflection::NkType &t) noexcept {
+					if (t.GetSize() == sizeof(NkEntityId[K]) &&
+						t == ::nkentseu::reflection::NkTypeOf<NkEntityId[K]>()) {
 						return K;
 					}
 					if constexpr (K > 1u) {
@@ -489,8 +513,11 @@ namespace nkentseu {
 				}
 
 				// Le sous-type réfléchi d'une propriété (nullptr : pas une structure à descendre).
-				NKECS_INLINE const ::nkentseu::reflection::NkClass *NestedType(const ::nkentseu::reflection::NkType &t) noexcept {
-					return t.GetCategory() == ::nkentseu::reflection::NkTypeCategory::NK_TypeCategory_Class ? t.GetClass() : nullptr;
+				NKECS_INLINE const ::nkentseu::reflection::NkClass *
+				NestedType(const ::nkentseu::reflection::NkType &t) noexcept {
+					return t.GetCategory() == ::nkentseu::reflection::NkTypeCategory::NK_TypeCategory_Class
+							   ? t.GetClass()
+							   : nullptr;
 				}
 
 				// Vrai si la classe (ses bases et ses sous-structures comprises) a au moins une référence d'entité.
@@ -505,7 +532,8 @@ namespace nkentseu {
 								continue;
 							}
 							const ::nkentseu::reflection::NkType &t = p->GetType();
-							if (t == EntityIdType() || EntityArrayLength(t) > 0u || ContainsRefs(NestedType(t), depth + 1u)) {
+							if (t == EntityIdType() || EntityArrayLength(t) > 0u ||
+								ContainsRefs(NestedType(t), depth + 1u)) {
 								return true;
 							}
 						}
@@ -513,7 +541,8 @@ namespace nkentseu {
 					return false;
 				}
 
-				NKECS_INLINE uint32 LocalRef(NkEntityId e, const NkEntityRefWriter *table, NkEntityRefStats &s) noexcept {
+				NKECS_INLINE uint32 LocalRef(NkEntityId e, const NkEntityRefWriter *table,
+											 NkEntityRefStats &s) noexcept {
 					const uint32 local = table != nullptr ? table->Local(e) : 0u;
 					if (!e.IsValid()) {
 						++s.nulls;
@@ -525,7 +554,8 @@ namespace nkentseu {
 					return local;
 				}
 
-				NKECS_INLINE NkEntityId NewRef(nk_uint64 local, const NkEntityRefReader *table, NkEntityRefStats &s) noexcept {
+				NKECS_INLINE NkEntityId NewRef(nk_uint64 local, const NkEntityRefReader *table,
+											   NkEntityRefStats &s) noexcept {
 					if (local == 0u) {
 						++s.nulls;
 						return NkEntityId::Invalid();
@@ -555,8 +585,8 @@ namespace nkentseu {
 				// Pose dans `ar` (l'archive du composant, écrite par son hook) les références de `cls`, rendues
 				// LOCALES par `table`. Rend le nombre de champs de référence écrits (0 : `ar` n'est pas touchée).
 				NKECS_INLINE uint32 WriteRefs(const ::nkentseu::reflection::NkClass *cls, const void *inst,
-											   ::nkentseu::NkArchive &ar, const NkEntityRefWriter *table, NkEntityRefStats &s,
-											   uint32 depth) noexcept {
+											  ::nkentseu::NkArchive &ar, const NkEntityRefWriter *table,
+											  NkEntityRefStats &s, uint32 depth) noexcept {
 					if (cls == nullptr || inst == nullptr || depth > kRefsMaxDepth) {
 						return 0u;
 					}
@@ -594,7 +624,8 @@ namespace nkentseu {
 							const ::nkentseu::reflection::NkClass *nested = NestedType(t);
 							if (nested != nullptr && ContainsRefs(nested, depth + 1u)) {
 								::nkentseu::NkArchive subArchive;
-								if (ar.GetObject(p->GetName(), subArchive) && WriteRefs(nested, field, subArchive, table, s, depth + 1u) > 0u) {
+								if (ar.GetObject(p->GetName(), subArchive) &&
+									WriteRefs(nested, field, subArchive, table, s, depth + 1u) > 0u) {
 									ar.SetObject(p->GetName(), subArchive);
 									++written;
 								}
@@ -607,8 +638,8 @@ namespace nkentseu {
 				// Le symétrique : chaque champ de référence de `inst` reçoit l'entité NEUVE de son identifiant local.
 				// Une clé absente laisse le champ à sa valeur (le défaut du composant neuf : nul).
 				NKECS_INLINE uint32 ReadRefs(const ::nkentseu::reflection::NkClass *cls, void *inst,
-											 const ::nkentseu::NkArchive &ar, const NkEntityRefReader *table, NkEntityRefStats &s,
-											 uint32 depth) noexcept {
+											 const ::nkentseu::NkArchive &ar, const NkEntityRefReader *table,
+											 NkEntityRefStats &s, uint32 depth) noexcept {
 					if (cls == nullptr || inst == nullptr || depth > kRefsMaxDepth) {
 						return 0u;
 					}
@@ -616,7 +647,8 @@ namespace nkentseu {
 					for (const ::nkentseu::reflection::NkClass *c = cls; c != nullptr; c = c->GetBaseClass()) {
 						for (nk_usize i = 0; i < c->GetPropertyCount(); ++i) {
 							const ::nkentseu::reflection::NkProperty *p = c->GetPropertyAt(i);
-							if (p == nullptr || p->IsTransient() || p->IsStatic() || p->IsReadOnly() || p->IsContainer()) {
+							if (p == nullptr || p->IsTransient() || p->IsStatic() || p->IsReadOnly() ||
+								p->IsContainer()) {
 								continue;
 							}
 							const ::nkentseu::reflection::NkType &t = p->GetType();
@@ -632,8 +664,8 @@ namespace nkentseu {
 								::nkentseu::NkVector<::nkentseu::NkArchiveValue> locals;
 								nk_uint64 single = 0u;
 								const bool readable = ar.GetObject(p->GetName(), ref) &&
-													 (k > 0u ? ref.GetArray(::nkentseu::NkStringView("refs"), locals)
-															 : ref.GetUInt64(::nkentseu::NkStringView("ref"), single));
+													  (k > 0u ? ref.GetArray(::nkentseu::NkStringView("refs"), locals)
+															  : ref.GetUInt64(::nkentseu::NkStringView("ref"), single));
 								if (!readable) {
 									// (index, gen) bruts ou illisible : JAMAIS un index d'un autre monde.
 									for (uint32 j = 0; j < n; ++j) {
@@ -644,7 +676,8 @@ namespace nkentseu {
 									continue;
 								}
 								for (uint32 j = 0; j < n; ++j) {
-									const nk_uint64 local = k > 0u ? (j < locals.Size() ? IntegerOf(locals[j]) : 0u) : single;
+									const nk_uint64 local =
+										k > 0u ? (j < locals.Size() ? IntegerOf(locals[j]) : 0u) : single;
 									ids[j] = NewRef(local, table, s);
 								}
 								++readItems;
@@ -677,7 +710,8 @@ namespace nkentseu {
 			 *       provisoires. Les propriétés statiques et les conteneurs sont sautés.
 			 */
 			template <typename Fn>
-			uint32 ForEachEntityRef(const ::nkentseu::reflection::NkClass *cls, void *inst, Fn &&fn, uint32 depth = 0u) noexcept {
+			uint32 ForEachEntityRef(const ::nkentseu::reflection::NkClass *cls, void *inst, Fn &&fn,
+									uint32 depth = 0u) noexcept {
 				if (cls == nullptr || inst == nullptr || depth > detail::kRefsMaxDepth) {
 					return 0u;
 				}
@@ -771,7 +805,8 @@ namespace nkentseu {
 						continue;
 					}
 					const NkComponentId cid = FindComponentIdByName(e.key.CStr());
-					const ComponentMeta *meta = cid != kInvalidComponentId ? NkTypeRegistry::Global().Get(cid) : nullptr;
+					const ComponentMeta *meta =
+						cid != kInvalidComponentId ? NkTypeRegistry::Global().Get(cid) : nullptr;
 					if (!meta || !meta->deserialize || !detail::ContainsRefs(meta->reflectClass, 0u)) {
 						continue;
 					}
@@ -802,7 +837,8 @@ namespace nkentseu {
 			 * @param stats Si non nul, reçoit le compte des références.
 			 * @return true (une liste vide produit un tableau vide).
 			 */
-			NKECS_INLINE nk_bool SerializeEntities(NkWorld &world, const NkEntityId *ids, nk_size n, ::nkentseu::NkArchive &ar,
+			NKECS_INLINE nk_bool SerializeEntities(NkWorld &world, const NkEntityId *ids, nk_size n,
+												   ::nkentseu::NkArchive &ar,
 												   NkEntityRefStats *stats = nullptr) noexcept {
 				NkEntityRefWriter table;
 				::nkentseu::NkVector<NkEntityId> order;
@@ -850,7 +886,10 @@ namespace nkentseu {
 					if (!arch || arch->Empty()) {
 						continue;
 					}
-					arch->ForEachRow([&](uint32 /*row*/, NkEntityId eid) { ids.PushBack(eid); });
+					arch->ForEachRow([&](uint32 /*row*/, NkEntityId eid) {
+						// Relever l'identifiant de chaque ligne.
+						ids.PushBack(eid);
+					});
 				}
 				return SerializeEntities(world, ids.Data(), ids.Size(), ar, stats);
 			}
@@ -886,7 +925,8 @@ namespace nkentseu {
 					const NkEntityId eid = world.CreateEntity();
 					DeserializeEntity(world, eid, entityArchives[i]);
 					nk_uint64 local = 0u;
-					if (!entityArchives[i].GetUInt64(::nkentseu::NkStringView("id"), local) || !table.Assign(local, eid)) {
+					if (!entityArchives[i].GetUInt64(::nkentseu::NkStringView("id"), local) ||
+						!table.Assign(local, eid)) {
 						++withoutId; // un ancien fichier (Pack() brut) ou abîmé : personne ne la désigne
 					}
 					newIds.PushBack(eid);
@@ -933,5 +973,6 @@ namespace nkentseu {
 #endif // NKECS_SERIALIZATION_NKENTITYSERIALIZATION_H
 
 // ============================================================
-// Copyright (c) 2025-2026 Rihen. Tous droits reserves.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

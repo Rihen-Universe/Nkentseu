@@ -1,7 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkECSBenchmark.h
 // =============================================================================
-// FICHIER: NKECS/Benchmark/NkECSBenchmark.h
-// DESCRIPTION: Benchmark de validation production (100k entités, 50 systèmes).
+// Description :
+//   Benchmark de validation production (100k entités, 50 systèmes).
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
 // =============================================================================
 #pragma once
 #include "../NKECSDefines.h"
@@ -119,14 +127,20 @@ namespace nkentseu {
 				t0 = std::chrono::high_resolution_clock::now();
 				uint32 processed = 0;
 				world.Query<BenchmarkCompA, BenchmarkCompC>().ForEach(
-					[&processed](NkEntityId, BenchmarkCompA &, BenchmarkCompC &) { ++processed; });
+					[&processed](NkEntityId, BenchmarkCompA &, BenchmarkCompC &) {
+						// Compter les entités parcourues.
+						++processed;
+					});
 				t1 = std::chrono::high_resolution_clock::now();
 				res.queryTimeMs = std::chrono::duration<double, std::milli>(t1 - t0).count();
 
 				// ── 3. Scheduler DAG + Flush ─────────────────────────────────────────
 				auto testSystems = GenerateTestSystems(kSystemCount);
 				for (auto &sys : testSystems) {
-					scheduler.AddLambda(sys->Describe(), [i = 0](NkWorld &, float32) mutable { ++i; });
+					scheduler.AddLambda(sys->Describe(), [i = 0](NkWorld &, float32) mutable {
+						// Travail minimal : seul l'ordonnancement est mesuré.
+						++i;
+					});
 				}
 				scheduler.Init(world);
 

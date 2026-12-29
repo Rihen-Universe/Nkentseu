@@ -1,4 +1,4 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // =============================================================================
 // NKECS/World/NkCommandBuffer.h (27/11/2026, ecs-std-6) : le tampon de commandes PROTÉGÉ ENTRE FILS.
 //
@@ -16,6 +16,12 @@
 // commandes, ET dans les champs NkEntityId des composants ajoutés (par la réflexion, ForEachEntityRef).
 // NkWorld en possède un (ParallelCommands()), joué au début de FlushDeferred.
 // Banc : Engine/Noge/tests/test_tampon_commandes.cpp (tc3, tc4).
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
 // =============================================================================
 #pragma once
 
@@ -46,12 +52,13 @@ namespace nkentseu {
 		 */
 		class NkParallelCommandBuffer {
 			public:
-				static constexpr uint32 kMaxThreadBuffers = 64u;					// au-delà : un tampon commun, sous verrou
+				static constexpr uint32 kMaxThreadBuffers = 64u;	   // au-delà : un tampon commun, sous verrou
 				static constexpr uint32 kProvisionalGen = 0xFFFFFFFFu; // la génération d'une entité provisoire
 				static constexpr uint32 kMaxCreatedPerThread = 1u << 24u;
 
 				NkParallelCommandBuffer() noexcept : mEpoch(NextEpoch()) {
 				}
+
 				NkParallelCommandBuffer(const NkParallelCommandBuffer &) = delete;
 				NkParallelCommandBuffer &operator=(const NkParallelCommandBuffer &) = delete;
 
@@ -128,7 +135,10 @@ namespace nkentseu {
 				 * @param e   Entité réelle ou provisoire.
 				 */
 				template <typename T> void Remove(uint32 key, NkEntityId e) noexcept {
-					Push(key, CommandKind::NK_CommandKind_Remove, e, [](NkWorld &w, NkEntityId target) { w.Remove<T>(target); });
+					Push(key, CommandKind::NK_CommandKind_Remove, e, [](NkWorld &w, NkEntityId target) {
+						// Le retrait se rejoue sur la cible.
+						w.Remove<T>(target);
+					});
 				}
 
 				/**
@@ -139,7 +149,10 @@ namespace nkentseu {
 				 */
 				void Call(uint32 key, NkFunction<void(NkWorld &)> command) noexcept {
 					Push(key, CommandKind::NK_CommandKind_Call, NkEntityId::Invalid(),
-							[c = traits::NkMove(command)](NkWorld &w, NkEntityId) mutable { c(w); });
+						 [c = traits::NkMove(command)](NkWorld &w, NkEntityId) mutable {
+							 // La commande libre reçoit le monde.
+							 c(w);
+						 });
 				}
 
 				// ── Lecture : le fil principal, aucun écrivain actif ─────────────────────────────────────────
@@ -156,7 +169,8 @@ namespace nkentseu {
 					}
 					const uint32 threadBuffer = e.index >> 24u;
 					const uint32 k = e.index & (kMaxCreatedPerThread - 1u);
-					if (threadBuffer > kMaxThreadBuffers || k >= static_cast<uint32>(mRealEntities[threadBuffer].Size())) {
+					if (threadBuffer > kMaxThreadBuffers ||
+						k >= static_cast<uint32>(mRealEntities[threadBuffer].Size())) {
 						return NkEntityId::Invalid();
 					}
 					return mRealEntities[threadBuffer][k];
@@ -177,9 +191,9 @@ namespace nkentseu {
 
 				/**
 				 * @fn Playback
-				 * @brief Joue toutes les commandes dans l'ordre (clé, rang d'écriture), puis vide les tampons et ouvre une
-				 * nouvelle époque. Rend le nombre de commandes jouées. Une commande sur une entité morte, ou sur une
-				 * provisoire pas encore créée (la clé de sa création vient APRÈS), est sautée et comptée.
+				 * @brief Joue toutes les commandes dans l'ordre (clé, rang d'écriture), puis vide les tampons et ouvre
+				 * une nouvelle époque. Rend le nombre de commandes jouées. Une commande sur une entité morte, ou sur
+				 * une provisoire pas encore créée (la clé de sa création vient APRÈS), est sautée et comptée.
 				 * @param w Monde modifié ; sur le fil principal, aucun écrivain actif.
 				 * @return Le nombre de commandes jouées (les sautées sont données par Skipped()).
 				 */
@@ -201,7 +215,8 @@ namespace nkentseu {
 							if (a.index != b.index) {
 								return a.index < b.index;
 							}
-							return a.threadBuffer < b.threadBuffer; // (seulement si le contrat est rompu : une clé sur deux fils)
+							return a.threadBuffer <
+								   b.threadBuffer; // (seulement si le contrat est rompu : une clé sur deux fils)
 						});
 					}
 					uint32 played = 0u;
@@ -212,7 +227,8 @@ namespace nkentseu {
 							const NkEntityId real = w.CreateEntity();
 							const uint32 threadBuffer = c.entity.index >> 24u;
 							const uint32 k = c.entity.index & (kMaxCreatedPerThread - 1u);
-							if (threadBuffer <= kMaxThreadBuffers && k < static_cast<uint32>(mRealEntities[threadBuffer].Size())) {
+							if (threadBuffer <= kMaxThreadBuffers &&
+								k < static_cast<uint32>(mRealEntities[threadBuffer].Size())) {
 								mRealEntities[threadBuffer][k] = real;
 							}
 							++played;
@@ -257,7 +273,8 @@ namespace nkentseu {
 
 				/**
 				 * @fn LastThreadBuffers
-				 * @brief Le nombre de fils qui avaient écrit avant le dernier Playback (le banc : la preuve du parallèle).
+				 * @brief Le nombre de fils qui avaient écrit avant le dernier Playback (le banc : la preuve du
+				 * parallèle).
 				 * @return Le nombre de tampons de fil ouverts pendant l'époque jouée (kMaxThreadBuffers au plus ;
 				 *         au-delà, les fils partagent le tampon commun).
 				 */
@@ -266,7 +283,13 @@ namespace nkentseu {
 				}
 
 			private:
-				enum class CommandKind : uint8 { NK_CommandKind_Create, NK_CommandKind_Destroy, NK_CommandKind_Add, NK_CommandKind_Remove, NK_CommandKind_Call };
+				enum class CommandKind : uint8 {
+					NK_CommandKind_Create,
+					NK_CommandKind_Destroy,
+					NK_CommandKind_Add,
+					NK_CommandKind_Remove,
+					NK_CommandKind_Call
+				};
 
 				struct Command {
 						uint32 key = 0u;
@@ -310,7 +333,8 @@ namespace nkentseu {
 						return tCache.threadBuffer;
 					}
 					threading::NkScopedLockMutex guard(mMutex);
-					const uint32 threadBuffer = mThreadBufferCount < kMaxThreadBuffers ? mThreadBufferCount++ : kMaxThreadBuffers;
+					const uint32 threadBuffer =
+						mThreadBufferCount < kMaxThreadBuffers ? mThreadBufferCount++ : kMaxThreadBuffers;
 					tCache = Cache{this, ep, threadBuffer};
 					return threadBuffer;
 				}
@@ -332,7 +356,8 @@ namespace nkentseu {
 					return e;
 				}
 
-				void Push(uint32 key, CommandKind kind, NkEntityId e, NkFunction<void(NkWorld &, NkEntityId)> fn) noexcept {
+				void Push(uint32 key, CommandKind kind, NkEntityId e,
+						  NkFunction<void(NkWorld &, NkEntityId)> fn) noexcept {
 					const uint32 threadBuffer = CurrentThreadBuffer();
 					ThreadBuffer &f = mThreadBuffers[threadBuffer];
 					Command c;
@@ -350,8 +375,9 @@ namespace nkentseu {
 					f.commands.PushBack(traits::NkMove(c));
 				}
 
-				ThreadBuffer mThreadBuffers[kMaxThreadBuffers + 1u];				   // [kMaxThreadBuffers] : le tampon commun
-				NkVector<NkEntityId> mRealEntities[kMaxThreadBuffers + 1u]; // les vraies entités des provisoires, par fil
+				ThreadBuffer mThreadBuffers[kMaxThreadBuffers + 1u]; // [kMaxThreadBuffers] : le tampon commun
+				NkVector<NkEntityId>
+					mRealEntities[kMaxThreadBuffers + 1u]; // les vraies entités des provisoires, par fil
 				threading::NkMutex mMutex;
 				uint32 mThreadBufferCount = 0u;
 				NkAtomic<uint32> mEpoch;

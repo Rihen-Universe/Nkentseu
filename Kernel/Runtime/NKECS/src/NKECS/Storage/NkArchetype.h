@@ -1,6 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkArchetype.h
 // =============================================================================
-// Storage/NkArchetype.h
+// Description :
+//   L'archétype : les entités d'une même signature de composants.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
 // =============================================================================
 // Un archétype représente une signature unique de composants.
 // Il stocke toutes les entités partageant exactement le même ensemble de types.
@@ -705,7 +714,7 @@ namespace nkentseu {
 				// Stocke les indices libérés pour une réutilisation rapide (une pile :
 				// le dernier libéré est le premier repris).
 				//
-				// (25/11/2026, monde-ouvert-3) LA LISTE GRANDIT. Avant, c'était un tableau
+				// (25/11/2026) LA LISTE GRANDIT. Avant, c'était un tableau
 				// fixe de 256 places, et au-delà « l'index est simplement perdu. Cela
 				// n'affecte pas la correction » : c'était FAUX. Mesuré (tests/test_free_list.cpp,
 				// binaire d'avant) : 1 000 entités créées puis détruites laissaient
@@ -723,19 +732,23 @@ namespace nkentseu {
 						static constexpr uint32 kCapacity = 256; // les places en ligne
 						uint32 data[kCapacity] = {};
 						uint32 size = 0;
-						uint32 *heap = nullptr;	  // les indices au-delà des 256 premiers
+						uint32 *heap = nullptr; // les indices au-delà des 256 premiers
 						uint32 heapCapacity = 0;
-						uint32 legacyCap = 0;	  // contre-épreuve : 256 = l'ancienne liste
+						uint32 legacyCap = 0; // contre-épreuve : 256 = l'ancienne liste
 
 						FreeList() noexcept = default;
+
 						~FreeList() noexcept {
 							nkentseu::memory::NkFree(heap);
 						}
+
 						FreeList(const FreeList &) = delete;
 						FreeList &operator=(const FreeList &) = delete;
+
 						FreeList(FreeList &&o) noexcept {
 							Take(o);
 						}
+
 						/**
 						 * @fn operator=
 						 * @brief Affectation par déplacement : libère le tas courant et prend le contenu de `o`.
@@ -751,6 +764,7 @@ namespace nkentseu {
 							}
 							return *this;
 						}
+
 						/**
 						 * @fn Take
 						 * @brief Prend le contenu de `o` (places en ligne, tas, plafond de contre-épreuve).

@@ -1,6 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // =============================================================================
 // World/NkWorld.cpp — Implémentation des méthodes non-inline de NkWorld
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
 // =============================================================================
 #include "NKECS/World/NkWorld.h"
 #include "NKECS/World/NkCommandBuffer.h" // (27/11/2026, ecs-std-6) le tampon entre fils
@@ -73,18 +79,23 @@ namespace nkentseu {
 		}
 
 		void NkWorld::DestroyDeferred(NkEntityId id) noexcept {
-			mDeferredOps.PushBack(
-				{DeferredOp::Kind::NK_DeferredOp_Destroy, id, kInvalidComponentId,
-				 NkFunction<void(NkWorld &, NkEntityId)>([](NkWorld &w, NkEntityId eid) { w.Destroy(eid); })});
+			mDeferredOps.PushBack({DeferredOp::Kind::NK_DeferredOp_Destroy, id, kInvalidComponentId,
+								   NkFunction<void(NkWorld &, NkEntityId)>([](NkWorld &w, NkEntityId eid) {
+									   // La destruction différée.
+									   w.Destroy(eid);
+								   })});
 		}
 
 		void NkWorld::Defer(NkFunction<void(NkWorld &)> command) noexcept {
 			if (!command) {
 				return;
 			}
-			mDeferredOps.PushBack({DeferredOp::Kind::NK_DeferredOp_Call, NkEntityId::Invalid(), kInvalidComponentId,
-								   NkFunction<void(NkWorld &, NkEntityId)>(
-									   [c = traits::NkMove(command)](NkWorld &w, NkEntityId) mutable { c(w); })});
+			mDeferredOps.PushBack(
+				{DeferredOp::Kind::NK_DeferredOp_Call, NkEntityId::Invalid(), kInvalidComponentId,
+				 NkFunction<void(NkWorld &, NkEntityId)>([c = traits::NkMove(command)](NkWorld &w, NkEntityId) mutable {
+					 // La commande libre reçoit le monde.
+					 c(w);
+				 })});
 		}
 
 		void NkWorld::FlushDeferred() noexcept {
@@ -92,8 +103,8 @@ namespace nkentseu {
 			// (27/11/2026, ecs-std-5) PAR LOTS : une commande peut en différer d'autres (Defer qui ajoute des
 			// composants par AddDeferred) ; elles forment le lot suivant, joué dans ce même Flush, après elle. Avant,
 			// l'opération en cours était lue PAR RÉFÉRENCE dans le tableau qu'elle agrandissait : un PushBack qui
-			// le déplaçait détruisait la fonction pendant son propre appel. Au plus kMaxBatches lots : une commande qui se
-			// redifférerait sans fin attend le Flush suivant au lieu de bloquer l'image.
+			// le déplaçait détruisait la fonction pendant son propre appel. Au plus kMaxBatches lots : une commande qui
+			// se redifférerait sans fin attend le Flush suivant au lieu de bloquer l'image.
 			constexpr uint32 kMaxBatches = 64u;
 			// (27/11/2026, ecs-std-6) D'abord le tampon entre fils (les systèmes parallèles de l'image), fusionné
 			// dans l'ordre (clé, rang d'écriture) : le même monde, quel que soit l'ordre des fils.

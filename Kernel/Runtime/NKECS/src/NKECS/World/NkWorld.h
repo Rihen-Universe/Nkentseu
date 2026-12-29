@@ -1,4 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkWorld.h
+// =============================================================================
+// Description :
+//   Le monde de l'ECS : les entités, leurs composants et les accès.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
+// =============================================================================
 #pragma once
 // =============================================================================
 // World/NkWorld.h — Interface publique du système ECS NkWorld (v3 Clean)
@@ -613,7 +625,12 @@ namespace nkentseu {
 						 * @enum Kind
 						 * @brief La sorte d'opération différée : ajout, retrait, destruction ou commande (Defer).
 						 */
-						enum class Kind : uint8 { NK_DeferredOp_Add, NK_DeferredOp_Remove, NK_DeferredOp_Destroy, NK_DeferredOp_Call }; // Call : (27/11/2026, ecs-std-5) Defer
+						enum class Kind : uint8 {
+							NK_DeferredOp_Add,
+							NK_DeferredOp_Remove,
+							NK_DeferredOp_Destroy,
+							NK_DeferredOp_Call
+						}; // Call : (27/11/2026, ecs-std-5) Defer
 						Kind kind;
 						NkEntityId entity;
 						NkComponentId componentId = kInvalidComponentId;
@@ -624,7 +641,8 @@ namespace nkentseu {
 				NkEntityIndex mEntityIndex;
 				NkGameplayEventBus mEventBus;
 				NkVector<DeferredOp> mDeferredOps;
-				NkParallelCommandBuffer *mParallel = nullptr; // (27/11/2026, ecs-std-6) possédé, créé par le constructeur
+				NkParallelCommandBuffer *mParallel =
+					nullptr; // (27/11/2026, ecs-std-6) possédé, créé par le constructeur
 		};
 
 		// =====================================================================
@@ -656,8 +674,10 @@ namespace nkentseu {
 
 		template <typename T> NkBatchBuilder &NkBatchBuilder::With(const T &value) noexcept {
 			mMask.Set(NkIdOf<T>());
-			mPending.PushBack({NkIdOf<T>(), NkFunction<void(NkWorld &, NkEntityId)>(
-												[value](NkWorld &w, NkEntityId id) { w.Add<T>(id, value); })});
+			mPending.PushBack({NkIdOf<T>(), NkFunction<void(NkWorld &, NkEntityId)>([value](NkWorld &w, NkEntityId id) {
+								   // Ajout différé : rejoué à la vidange.
+								   w.Add<T>(id, value);
+							   })});
 			return *this;
 		}
 
@@ -698,14 +718,18 @@ namespace nkentseu {
 
 		template <typename T> void NkWorld::AddDeferred(NkEntityId id, const T &value) noexcept {
 			mDeferredOps.PushBack({DeferredOp::Kind::NK_DeferredOp_Add, id, NkIdOf<T>(),
-								   NkFunction<void(NkWorld &, NkEntityId)>(
-									   [value](NkWorld &w, NkEntityId eid) { w.Add<T>(eid, value); })});
+								   NkFunction<void(NkWorld &, NkEntityId)>([value](NkWorld &w, NkEntityId eid) {
+									   // Ajout différé : rejoué à la vidange.
+									   w.Add<T>(eid, value);
+								   })});
 		}
 
 		template <typename T> void NkWorld::RemoveDeferred(NkEntityId id) noexcept {
-			mDeferredOps.PushBack(
-				{DeferredOp::Kind::NK_DeferredOp_Remove, id, NkIdOf<T>(),
-				 NkFunction<void(NkWorld &, NkEntityId)>([](NkWorld &w, NkEntityId eid) { w.Remove<T>(eid); })});
+			mDeferredOps.PushBack({DeferredOp::Kind::NK_DeferredOp_Remove, id, NkIdOf<T>(),
+								   NkFunction<void(NkWorld &, NkEntityId)>([](NkWorld &w, NkEntityId eid) {
+									   // Retrait différé : rejoué à la vidange.
+									   w.Remove<T>(eid);
+								   })});
 		}
 
 		template <typename T> T *NkWorld::Get(NkEntityId id) noexcept {

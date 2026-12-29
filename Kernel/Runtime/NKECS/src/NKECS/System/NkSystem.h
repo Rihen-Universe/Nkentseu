@@ -1,4 +1,17 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkSystem.h
+// =============================================================================
+// Description :
+//   La classe de base des systèmes (NkSystem), leur description (NkSystemDesc)
+//   et leurs phases (NkSystemGroup).
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
+// =============================================================================
 /**
  * @file NkSystem.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -117,12 +130,13 @@ namespace nkentseu {
 
 				// --- Ordonnancement ---
 				NkSystemGroup group = NkSystemGroup::NK_SystemGroup_Update; // Groupe d'appartenance
-				bool runInParallel = true;					 // Peut s'exécuter en parallèle si pas de conflit
-				float32 priority = 0.0f;					 // Priorité au sein du groupe (plus petit = plus tôt)
-				const char *name = "<unnamed>";				 // Nom du système (débogage)
+				bool runInParallel = true;		// Peut s'exécuter en parallèle si pas de conflit
+				float32 priority = 0.0f;		// Priorité au sein du groupe (plus petit = plus tôt)
+				const char *name = "<unnamed>"; // Nom du système (débogage)
 
 				// --- Dépendances explicites ---
-				NkVector<NkSystemTypeId> afterTypes; // Types de systèmes à exécuter avant celui-ci (ecs-std : était std::vector<std::type_index>)
+				NkVector<NkSystemTypeId> afterTypes; // Types de systèmes à exécuter avant celui-ci (ecs-std : était
+													 // std::vector<std::type_index>)
 
 				// -----------------------------------------------------------------
 				// Méthodes de configuration (fluent API)

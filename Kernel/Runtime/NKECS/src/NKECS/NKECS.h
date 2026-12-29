@@ -1,4 +1,4 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // =============================================================================
 // NKECS/NKECS.h
 // =============================================================================
@@ -9,6 +9,12 @@
 // =============================================================================
 // Note : pour les projets qui souhaitent une compilation plus rapide, il est possible d'inclure uniquement les
 // sous-modules nécessaires
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
 // =============================================================================
 #pragma once
 
@@ -123,12 +129,12 @@ namespace nkentseu {
 	 * @typedef NkEntityId
 	 * @brief Raccourci de ecs::NkEntityId : l'identifiant d'une entité (index et génération).
 	 */
-	using NkEntityId = ecs::NkEntityId;			  // Identifiant unique d'une entité
+	using NkEntityId = ecs::NkEntityId; // Identifiant unique d'une entité
 	/**
 	 * @typedef NkComponentId
 	 * @brief Raccourci de ecs::NkComponentId : le numéro d'un type de composant dans le registre.
 	 */
-	using NkComponentId = ecs::NkComponentId;	  // Identifiant unique d'un type de composant
+	using NkComponentId = ecs::NkComponentId; // Identifiant unique d'un type de composant
 	/**
 	 * @typedef NkComponentMask
 	 * @brief Raccourci de ecs::NkComponentMask : un bit par type de composant présent.
@@ -148,22 +154,23 @@ namespace nkentseu {
 	 * @typedef NkSystem
 	 * @brief Raccourci de ecs::NkSystem : la classe de base d'un système.
 	 */
-	using NkSystem = ecs::NkSystem;			  // Système de base
+	using NkSystem = ecs::NkSystem; // Système de base
 	/**
 	 * @typedef NkSystemDesc
 	 * @brief Raccourci de ecs::NkSystemDesc : la description d'un système (nom, groupe, priorité, accès).
 	 */
-	using NkSystemDesc = ecs::NkSystemDesc;	  // Descripteur pour la configuration d'un système
+	using NkSystemDesc = ecs::NkSystemDesc; // Descripteur pour la configuration d'un système
 	/**
 	 * @typedef NkSystemGroup
-	 * @brief Raccourci de ecs::NkSystemGroup : la phase de l'image où un système tourne (NK_SystemGroup_Pre_Update, NK_SystemGroup_Update...).
+	 * @brief Raccourci de ecs::NkSystemGroup : la phase de l'image où un système tourne (NK_SystemGroup_Pre_Update,
+	 * NK_SystemGroup_Update...).
 	 */
 	using NkSystemGroup = ecs::NkSystemGroup; // Phase de l'image où tourne un système
 	/**
 	 * @typedef NkScheduler
 	 * @brief Raccourci de ecs::NkScheduler : l'ordonnanceur qui fait tourner les systèmes groupe par groupe.
 	 */
-	using NkScheduler = ecs::NkScheduler;	  // Ordonnanceur gérant les dépendances entre systèmes
+	using NkScheduler = ecs::NkScheduler; // Ordonnanceur gérant les dépendances entre systèmes
 
 	// --- Communication et utilitaires ---
 	/**
@@ -175,7 +182,7 @@ namespace nkentseu {
 	 * @typedef NkTypeRegistry
 	 * @brief Raccourci de ecs::NkTypeRegistry : le registre des métadonnées de chaque type de composant.
 	 */
-	using NkTypeRegistry = ecs::NkTypeRegistry;			// Registre de métadonnées des composants
+	using NkTypeRegistry = ecs::NkTypeRegistry; // Registre de métadonnées des composants
 
 	// --- Fonction utilitaire pour obtenir l'ID d'un type de composant ---
 	/**

@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
 // test_hierarchy.cpp
 // =============================================================================
@@ -15,8 +16,11 @@
 //     (h6) aucun plafond : 300 enfants sous un meme parent (Noge : 64)
 //   - Standalone, sans framework externe (comme les deux autres suites).
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis
-// Copyright: (c) 2024-2026 Rihen. Tous droits reserves.
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
 // =============================================================================
 
 #include <cstdio>

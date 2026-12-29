@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 /**
  * @file NkJsonSerialization.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -36,7 +37,13 @@
 //   archive <-> JSON texte se fait via NKSerialization/JSON (NkJSONWriter /
 //   NkJSONReader) côté appelant.
 //
-//   Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — 2026-06-24 — Proprietary, free to use and modify.
+//   Date : 2026-06-24
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
 // =============================================================================
 
 #pragma once
@@ -191,5 +198,6 @@ namespace nkentseu {
 //   Ce fichier compile désormais en standalone sans dépendre de Noge.
 //
 // ============================================================
-// Copyright (c) 2025-2026 Rihen. Tous droits reserves.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+// Tous droits réservés.
 // ============================================================

@@ -1,7 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // =============================================================================
 // FICHIER: NKECS/Benchmark/NkECSStressTest.h
 // DESCRIPTION: Benchmark de validation production (100k entités, 50 composants).
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
 // =============================================================================
 #pragma once
 #include "../NkECSDefines.h"
@@ -154,8 +160,10 @@ namespace nkentseu {
 				t0 = std::chrono::high_resolution_clock::now();
 
 				uint32 processed = 0;
-				world.Query<NkTransform, NkTag>().ForEach(
-					[&processed](NkEntityId, NkTransform &, NkTag &) { ++processed; });
+				world.Query<NkTransform, NkTag>().ForEach([&processed](NkEntityId, NkTransform &, NkTag &) {
+					// Une entité parcourue.
+					++processed;
+				});
 
 				t1 = std::chrono::high_resolution_clock::now();
 				res.queryTimeMs = std::chrono::duration<double, std::milli>(t1 - t0).count();

@@ -1,4 +1,4 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // =============================================================================
 // tests/test_entity_serialization.cpp
 // =============================================================================
@@ -10,6 +10,12 @@
 //     reconstruit.
 //
 // Standalone (sans framework de test externe). Zero-STL cote moteur.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
 // =============================================================================
 
 #include <cstdio>
@@ -204,9 +210,18 @@ static void TestWorldRoundTrip() {
 
 	// Compte les compositions par requete (independant des ids).
 	int transforms = 0, healths = 0, both = 0;
-	dst.Query<Transform>().ForEach([&](NkEntityId, Transform &) { ++transforms; });
-	dst.Query<Health>().ForEach([&](NkEntityId, Health &) { ++healths; });
-	dst.Query<Transform, Health>().ForEach([&](NkEntityId, Transform &, Health &) { ++both; });
+	dst.Query<Transform>().ForEach([&](NkEntityId, Transform &) {
+		// Une entité qui porte Transform.
+		++transforms;
+	});
+	dst.Query<Health>().ForEach([&](NkEntityId, Health &) {
+		// Une entité qui porte Health.
+		++healths;
+	});
+	dst.Query<Transform, Health>().ForEach([&](NkEntityId, Transform &, Health &) {
+		// Une entité qui porte les deux.
+		++both;
+	});
 	EXPECT_EQ(transforms, 2); // a, b
 	EXPECT_EQ(healths, 2);	  // b, c
 	EXPECT_EQ(both, 1);		  // b
@@ -283,8 +298,8 @@ static void TestEntityRefTable() {
 	const Link *lb = newIds.Size() == 3 ? dst->Get<Link>(newIds[1]) : nullptr;
 	const Link *lc = newIds.Size() == 3 ? dst->Get<Link>(newIds[2]) : nullptr;
 	const bool three = linkA != nullptr && lb != nullptr && lc != nullptr;
-	printf("    ecrit : %u liees, %u nulles, %u hors ; relu : %u liees, %u nulles, %u hors\n", written.linked, written.nulls,
-		   written.outsideFile, reread.linked, reread.nulls, reread.outsideFile);
+	printf("    ecrit : %u liees, %u nulles, %u hors ; relu : %u liees, %u nulles, %u hors\n", written.linked,
+		   written.nulls, written.outsideFile, reread.linked, reread.nulls, reread.outsideFile);
 	if (three) {
 		printf("    a' (%u,%u) -> (%u,%u) ; b' (%u,%u) -> (%u,%u) ; c' -> valide %d ; src a (%u,%u) b (%u,%u)\n",
 			   newIds[0].index, newIds[0].gen, linkA->target.index, linkA->target.gen, newIds[1].index, newIds[1].gen,

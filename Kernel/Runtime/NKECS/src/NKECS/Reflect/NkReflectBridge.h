@@ -1,3 +1,17 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkReflectBridge.h
+// =============================================================================
+// Description :
+//   Le pont entre les composants de l'ECS et NKReflection / NKSerialization :
+//   enregistrer la réflexion d'un composant et ses crochets d'archive.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
+// =============================================================================
 /**
  * @file NkReflectBridge.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -159,7 +173,8 @@ namespace nkentseu {
 			NKECS_INLINE bool FieldTypeIsScalar(NkFieldType t) noexcept {
 				using C = ::nkentseu::reflection::NkTypeCategory;
 				const C c = FieldTypeToCategory(t);
-				return (c >= C::NK_TypeCategory_Bool && c <= C::NK_TypeCategory_Float_64) || c == C::NK_TypeCategory_String || c == C::NK_TypeCategory_Enum;
+				return (c >= C::NK_TypeCategory_Bool && c <= C::NK_TypeCategory_Float_64) ||
+					   c == C::NK_TypeCategory_String || c == C::NK_TypeCategory_Enum;
 			}
 
 			// =============================================================
@@ -325,13 +340,14 @@ namespace nkentseu {
 																	 cat);
 
 					// 4.b — NkProperty (acces direct par offset).
-					// (27/11/2026, ecs-std-6) Un champ NK_FieldType_Entity_ID prend le type REEL NkTypeOf<NkEntityId>() : sous le
-					// type proxy (NK_TypeCategory_Uint_64), NkReflectSerializer ecrivait le Pack() BRUT et le relisait tel quel
-					// dans un autre monde (l'index d'une autre entite). Sous le type reel, il n'est plus ecrit par le
-					// pont generique : la table de correspondance de NkEntitySerialization.h l'ecrit en identifiant
-					// LOCAL au fichier et le recoud au chargement.
-					const NkType &propType =
-						f.type == NkFieldType::NK_FieldType_Entity_ID ? ::nkentseu::reflection::NkTypeOf<NkEntityId>() : *fieldType;
+					// (27/11/2026, ecs-std-6) Un champ NK_FieldType_Entity_ID prend le type REEL NkTypeOf<NkEntityId>()
+					// : sous le type proxy (NK_TypeCategory_Uint_64), NkReflectSerializer ecrivait le Pack() BRUT et le
+					// relisait tel quel dans un autre monde (l'index d'une autre entite). Sous le type reel, il n'est
+					// plus ecrit par le pont generique : la table de correspondance de NkEntitySerialization.h l'ecrit
+					// en identifiant LOCAL au fichier et le recoud au chargement.
+					const NkType &propType = f.type == NkFieldType::NK_FieldType_Entity_ID
+												 ? ::nkentseu::reflection::NkTypeOf<NkEntityId>()
+												 : *fieldType;
 					NkProperty *prop =
 						new (store.PropAt(i)) NkProperty(f.name, propType, static_cast<nk_usize>(f.offset), 0u);
 
@@ -378,5 +394,6 @@ namespace nkentseu {
 #endif // NKECS_REFLECT_NKREFLECTBRIDGE_H
 
 // ============================================================
-// Copyright (c) 2025-2026 Rihen. Tous droits reserves.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

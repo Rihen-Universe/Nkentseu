@@ -1,4 +1,17 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkTypeRegistry.h
+// =============================================================================
+// Description :
+//   Le registre des types de composants (ComponentMeta, NkTypeRegistry), le
+//   masque NkComponentMask et la macro NK_COMPONENT.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
+// =============================================================================
 /**
  * @file NkTypeRegistry.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -251,7 +264,8 @@ namespace nkentseu {
 					using TRaw = traits::NkRemoveConst_t<traits::NkRemoveReference_t<T>>;
 
 					// Lecture atomique sans lock – la plupart des appels trouveront l'ID déjà présent.
-					NkComponentId id = detail::ComponentIdStorage<TRaw>::value.Load(NkMemoryOrder::NK_MemoryOrder_Acquire);
+					NkComponentId id =
+						detail::ComponentIdStorage<TRaw>::value.Load(NkMemoryOrder::NK_MemoryOrder_Acquire);
 					if (id != kInvalidComponentId) {
 						return id;
 					}
@@ -320,7 +334,8 @@ namespace nkentseu {
 				 *         le registre est plein.
 				 */
 				NkComponentId RegisterDynamic(const char *name, uint32 size, uint32 align) noexcept {
-					if (name == nullptr || name[0] == '\0' || size == 0u || align == 0u || (align & (align - 1u)) != 0u) {
+					if (name == nullptr || name[0] == '\0' || size == 0u || align == 0u ||
+						(align & (align - 1u)) != 0u) {
 						return kInvalidComponentId;
 					}
 					UniqueLock lock(mMutex);
@@ -329,7 +344,9 @@ namespace nkentseu {
 						const ComponentMeta &m = mMetas[existing];
 						return (m.isDynamic && m.size == size && m.align == align) ? existing : kInvalidComponentId;
 					}
-					const NkComponentId id = detail::gNextComponentId.FetchAdd(1u); // (28/11, sans-std) etait memory_order_relaxed ; l'ordre par defaut est plus fort, sous le verrou mMutex
+					const NkComponentId id =
+						detail::gNextComponentId.FetchAdd(1u); // (28/11, sans-std) etait memory_order_relaxed ; l'ordre
+															   // par defaut est plus fort, sous le verrou mMutex
 					if (id >= kMaxComponentTypes) {
 						return kInvalidComponentId;
 					}
@@ -471,7 +488,8 @@ namespace nkentseu {
 				 */
 				template <typename T> [[nodiscard]] NkComponentId IdOfConst() const noexcept {
 					using TRaw = traits::NkRemoveConst_t<traits::NkRemoveReference_t<T>>;
-					const NkComponentId id = detail::ComponentIdStorage<TRaw>::value.Load(NkMemoryOrder::NK_MemoryOrder_Acquire);
+					const NkComponentId id =
+						detail::ComponentIdStorage<TRaw>::value.Load(NkMemoryOrder::NK_MemoryOrder_Acquire);
 					return id;
 				}
 
@@ -771,6 +789,6 @@ namespace nkentseu {
 } // namespace nkentseu
 
 // ============================================================
-// Copyright © 2025-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

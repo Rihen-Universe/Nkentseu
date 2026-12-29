@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 /**
  * @file NkHierarchy.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -40,8 +41,11 @@
 //     de la verite unique, assume ; un moteur qui en a besoin a chaque trame
 //     trie une fois par profondeur, cf. Unkeny)
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis
-// Copyright: (c) 2024-2026 Rihen. Tous droits reserves.
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
 // =============================================================================
 
 #pragma once

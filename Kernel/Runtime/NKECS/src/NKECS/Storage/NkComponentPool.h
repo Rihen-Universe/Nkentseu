@@ -1,6 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkComponentPool.h
 // =============================================================================
-// Storage/NkComponentPool.h
+// Description :
+//   Le pool des composants d'un type au sein d'un archétype.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
 // =============================================================================
 // Pool de composants pour un type spécifique au sein d'un archétype.
 //
@@ -229,8 +238,8 @@ namespace nkentseu {
 				uint32 PushCopy(const void *src) noexcept {
 					if (!mMeta)
 						return mSize;
-					// (26/12/2026) Si `src` est DANS la réserve, Reserve peut la déplacer puis libérer l'ancien tampon :
-					// on retient la position de `src` et on la retrouve dans le nouveau tampon.
+					// (26/12/2026) Si `src` est DANS la réserve, Reserve peut la déplacer puis libérer l'ancien tampon
+					// : on retient la position de `src` et on la retrouve dans le nouveau tampon.
 					const usize offset = OffsetInside(src);
 					Reserve(mSize + 1);
 					if (offset != kNotInside) {
@@ -444,8 +453,10 @@ namespace nkentseu {
 				}
 
 			private:
-				// Position (en octets depuis le début du tampon) de `p` s'il pointe dans le tampon actuel, sinon kNotInside.
+				// Position (en octets depuis le début du tampon) de `p` s'il pointe dans le tampon actuel, sinon
+				// kNotInside.
 				static constexpr usize kNotInside = ~static_cast<usize>(0);
+
 				usize OffsetInside(const void *p) const noexcept {
 					if (p == nullptr || mData == nullptr || mMeta == nullptr || mMeta->isZeroSize) {
 						return kNotInside;
@@ -455,6 +466,7 @@ namespace nkentseu {
 					const uint8 *q = static_cast<const uint8 *>(p);
 					return (q >= begin && q < end) ? static_cast<usize>(q - begin) : kNotInside;
 				}
+
 				// Calcule la nouvelle capacité en appliquant une stratégie de croissance
 				// géométrique (1.5x) jusqu'à atteindre `required`.
 				static uint32 GrowCapacity(uint32 current, uint32 required) noexcept {

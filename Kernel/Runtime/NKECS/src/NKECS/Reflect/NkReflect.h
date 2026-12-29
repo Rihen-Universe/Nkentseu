@@ -1,11 +1,20 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkReflect.h
 // =============================================================================
-// FICHIER: NKECS/Reflect/NkReflect.h
-// DESCRIPTION: Système de réflexion complet avec métadonnées extensibles.
+// Description :
+//   Système de réflexion complet avec métadonnées extensibles.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
 // =============================================================================
 #pragma once
 #include "../NkECSDefines.h"
 #include "../Core/NkTypeRegistry.h"
+
 // (26/11/2026, ecs-std) <cstdint>, <cstring> et <functional> retirés : ce fichier n'emploie plus rien d'eux
 // (gardés le matin par scripts-7 « à retirer avec le lot NkScheduler », fait). Étaient :
 //   #include <cstdint>
@@ -73,10 +82,10 @@ namespace nkentseu {
 				NK_FieldType_Archetype_ID = 32,
 
 				// ── Complexes ─────────────────────────────────────────────────────────
-				NK_FieldType_Array = 40,	 // Tableau d'éléments homogènes
+				NK_FieldType_Array = 40,  // Tableau d'éléments homogènes
 				NK_FieldType_Object = 41, // Struct imbriquée avec ses propres FieldInfos
-				NK_FieldType_Enum = 42,	 // Énumération nommée
-				NK_FieldType_Flags = 43,	 // Bitfield d'flags
+				NK_FieldType_Enum = 42,	  // Énumération nommée
+				NK_FieldType_Flags = 43,  // Bitfield d'flags
 			};
 
 			// ============================================================================
@@ -409,11 +418,11 @@ namespace nkentseu {
 // Déclare un champ avec métadonnées par défaut
 #define NK_FIELD(FieldName)                                                                                            \
 	{#FieldName,                                                                                                       \
-	 ::nkentseu::ecs::reflect::NkFieldType::NK_FieldType_Unknown,                                                                   \
+	 ::nkentseu::ecs::reflect::NkFieldType::NK_FieldType_Unknown,                                                      \
 	 static_cast<uint32>(offsetof(_T, FieldName)),                                                                     \
 	 static_cast<uint32>(sizeof(_T::FieldName)),                                                                       \
 	 1,                                                                                                                \
-	 NK_MetaFlag_Visible | NK_MetaFlag_Edit_Anywhere | NK_MetaFlag_Serialize,                                                          \
+	 NK_MetaFlag_Visible | NK_MetaFlag_Edit_Anywhere | NK_MetaFlag_Serialize,                                          \
 	 nullptr,                                                                                                          \
 	 nullptr,                                                                                                          \
 	 nullptr,                                                                                                          \
@@ -432,7 +441,7 @@ namespace nkentseu {
 	 static_cast<uint32>(offsetof(_T, FieldName)),                                                                     \
 	 static_cast<uint32>(sizeof(_T::FieldName)),                                                                       \
 	 1,                                                                                                                \
-	 NK_MetaFlag_Visible | NK_MetaFlag_Edit_Anywhere | NK_MetaFlag_Serialize,                                                          \
+	 NK_MetaFlag_Visible | NK_MetaFlag_Edit_Anywhere | NK_MetaFlag_Serialize,                                          \
 	 nullptr,                                                                                                          \
 	 nullptr,                                                                                                          \
 	 nullptr,                                                                                                          \
@@ -447,7 +456,7 @@ namespace nkentseu {
 // Déclare un champ avec métadonnées personnalisées
 #define NK_FIELD_META(FieldName, MetaFlags, Category, Tooltip, Min, Max)                                               \
 	{#FieldName,                                                                                                       \
-	 ::nkentseu::ecs::reflect::NkFieldType::NK_FieldType_Unknown,                                                                   \
+	 ::nkentseu::ecs::reflect::NkFieldType::NK_FieldType_Unknown,                                                      \
 	 static_cast<uint32>(offsetof(_T, FieldName)),                                                                     \
 	 static_cast<uint32>(sizeof(_T::FieldName)),                                                                       \
 	 1,                                                                                                                \
@@ -466,11 +475,11 @@ namespace nkentseu {
 // Déclare un tableau
 #define NK_ARRAY(FieldName, Count)                                                                                     \
 	{#FieldName,                                                                                                       \
-	 ::nkentseu::ecs::reflect::NkFieldType::NK_FieldType_Unknown,                                                                   \
+	 ::nkentseu::ecs::reflect::NkFieldType::NK_FieldType_Unknown,                                                      \
 	 static_cast<uint32>(offsetof(_T, FieldName)),                                                                     \
 	 static_cast<uint32>(sizeof(_T::FieldName[0])),                                                                    \
 	 Count,                                                                                                            \
-	 NK_MetaFlag_Visible | NK_MetaFlag_Edit_Fixed_Size | NK_MetaFlag_Serialize,                                                         \
+	 NK_MetaFlag_Visible | NK_MetaFlag_Edit_Fixed_Size | NK_MetaFlag_Serialize,                                        \
 	 nullptr,                                                                                                          \
 	 nullptr,                                                                                                          \
 	 nullptr,                                                                                                          \
@@ -518,13 +527,14 @@ namespace nkentseu {
 // écrire NK_MetaFlag_Edit_Anywhere à partir de EditAnywhere. Valeurs inchangées (banc : 0x101010100 pour les
 // quatre, avant et après le renommage).
 #define NK_META_PACK_FLAGS(...)                                                                                        \
-	(NK_META_FLAG_IF(EditAnywhere, ::nkentseu::ecs::reflect::NK_MetaFlag_Edit_Anywhere, __VA_ARGS__) |                  \
-	 NK_META_FLAG_IF(BlueprintReadWrite, ::nkentseu::ecs::reflect::NK_MetaFlag_Blueprint_Read_Write, __VA_ARGS__) |     \
-	 NK_META_FLAG_IF(Replicated, ::nkentseu::ecs::reflect::NK_MetaFlag_Replicated, __VA_ARGS__) |                       \
+	(NK_META_FLAG_IF(EditAnywhere, ::nkentseu::ecs::reflect::NK_MetaFlag_Edit_Anywhere, __VA_ARGS__) |                 \
+	 NK_META_FLAG_IF(BlueprintReadWrite, ::nkentseu::ecs::reflect::NK_MetaFlag_Blueprint_Read_Write, __VA_ARGS__) |    \
+	 NK_META_FLAG_IF(Replicated, ::nkentseu::ecs::reflect::NK_MetaFlag_Replicated, __VA_ARGS__) |                      \
 	 NK_META_FLAG_IF(Range, ::nkentseu::ecs::reflect::NK_MetaFlag_Range, __VA_ARGS__) | 0)
 
 // Helper pour conditionnellement ajouter un flag : Value est l'énumérateur NkMetaFlag posé si Flag est présent.
-// Ancienne forme, gardée pour mémoire : (NK_META_HAS_ARG(Flag, __VA_ARGS__) ? static_cast<uint64>(NkMeta_##Flag) : 0ULL)
+// Ancienne forme, gardée pour mémoire : (NK_META_HAS_ARG(Flag, __VA_ARGS__) ? static_cast<uint64>(NkMeta_##Flag) :
+// 0ULL)
 #define NK_META_FLAG_IF(Flag, Value, ...) (NK_META_HAS_ARG(Flag, __VA_ARGS__) ? static_cast<uint64>(Value) : 0ULL)
 
 // Vérifie si un argument nommé est présent (simplifié)

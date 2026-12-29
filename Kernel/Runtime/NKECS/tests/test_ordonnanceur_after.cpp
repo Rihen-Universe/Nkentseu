@@ -1,4 +1,4 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // =============================================================================
 // test_ordonnanceur_after : After<X> explicite contre l'arête implicite des conflits d'accès, et le vrai cycle.
 //
@@ -17,6 +17,12 @@
 //   4  contre-épreuve : deux systèmes sans lien tournent tous les deux, et aucune erreur n'est journalisée.
 // Critères annoncés AVANT la mesure : cas 1 ROUGE (rien ne tourne) et cas 3 ROUGE (rien n'est journalisé) sur le code
 // d'avant ; cas 2 et 4 verts des deux côtés ; tout vert après la correction.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
 // =============================================================================
 
 #include "NKLogger/NkRegistry.h" // avant tout en-tête qui tire NkLog.h : la macro logger renomme tout mot « logger » qui suit
@@ -32,14 +38,16 @@ using namespace nkentseu;
 using namespace nkentseu::ecs;
 
 struct Velocity {
-	float32 vx = 0.f;
+		float32 vx = 0.f;
 };
+
 struct Transform {
-	float32 x = 0.f;
+		float32 x = 0.f;
 };
 
 static const char *g_order[8];
 static uint32 g_count = 0;
+
 static void Record(const char *name) {
 	if (g_count < 8) {
 		g_order[g_count++] = name;
@@ -48,52 +56,102 @@ static void Record(const char *name) {
 
 class InputSystem : public NkSystem {
 	public:
-		NkSystemDesc Describe() const override { return NkSystemDesc{}.Writes<Velocity>().Named("Input"); }
-		void Execute(NkWorld &, float32) override { Record("Input"); }
+		NkSystemDesc Describe() const override {
+			return NkSystemDesc{}.Writes<Velocity>().Named("Input");
+		}
+
+		void Execute(NkWorld &, float32) override {
+			Record("Input");
+		}
 };
+
 class MovementSystem : public NkSystem {
 	public:
 		NkSystemDesc Describe() const override {
 			return NkSystemDesc{}.Writes<Transform>().Reads<Velocity>().After<InputSystem>().Named("Movement");
 		}
-		void Execute(NkWorld &, float32) override { Record("Movement"); }
+
+		void Execute(NkWorld &, float32) override {
+			Record("Movement");
+		}
 };
+
 class UnlinkedA : public NkSystem {
 	public:
-		NkSystemDesc Describe() const override { return NkSystemDesc{}.Named("A"); }
-		void Execute(NkWorld &, float32) override { Record("A"); }
+		NkSystemDesc Describe() const override {
+			return NkSystemDesc{}.Named("A");
+		}
+
+		void Execute(NkWorld &, float32) override {
+			Record("A");
+		}
 };
+
 class UnlinkedB : public NkSystem {
 	public:
-		NkSystemDesc Describe() const override { return NkSystemDesc{}.Named("B"); }
-		void Execute(NkWorld &, float32) override { Record("B"); }
+		NkSystemDesc Describe() const override {
+			return NkSystemDesc{}.Named("B");
+		}
+
+		void Execute(NkWorld &, float32) override {
+			Record("B");
+		}
 };
 class CycleB;
+
 class CycleA : public NkSystem {
 	public:
-		NkSystemDesc Describe() const override { return NkSystemDesc{}.After<CycleB>().Named("CycleA"); }
-		void Execute(NkWorld &, float32) override { Record("CycleA"); }
+		NkSystemDesc Describe() const override {
+			return NkSystemDesc{}.After<CycleB>().Named("CycleA");
+		}
+
+		void Execute(NkWorld &, float32) override {
+			Record("CycleA");
+		}
 };
+
 class CycleB : public NkSystem {
 	public:
-		NkSystemDesc Describe() const override { return NkSystemDesc{}.After<CycleA>().Named("CycleB"); }
-		void Execute(NkWorld &, float32) override { Record("CycleB"); }
+		NkSystemDesc Describe() const override {
+			return NkSystemDesc{}.After<CycleA>().Named("CycleB");
+		}
+
+		void Execute(NkWorld &, float32) override {
+			Record("CycleB");
+		}
 };
 
 // Un sink qui compte les messages d'erreur.
 class PuitDErreurs : public NkISink {
 	public:
-		PuitDErreurs() : mFormateur(memory::NkMakeUnique<NkLoggerFormatter>("%v")) {}
+		PuitDErreurs() : mFormateur(memory::NkMakeUnique<NkLoggerFormatter>("%v")) {
+		}
+
 		void Log(const NkLogMessage &message) override {
 			if (message.level >= NkLogLevel::NK_LogLevel_Error) {
 				++erreurs;
 			}
 		}
-		void Flush() override {}
-		void SetFormatter(memory::NkUniquePtr<NkLoggerFormatter> formateur) override { mFormateur = traits::NkMove(formateur); }
-		void SetPattern(const NkString &pattern) override { mFormateur->SetPattern(pattern); }
-		NkLoggerFormatter *GetFormatter() const override { return mFormateur.Get(); }
-		NkString GetPattern() const override { return mFormateur->GetPattern(); }
+
+		void Flush() override {
+		}
+
+		void SetFormatter(memory::NkUniquePtr<NkLoggerFormatter> formateur) override {
+			mFormateur = traits::NkMove(formateur);
+		}
+
+		void SetPattern(const NkString &pattern) override {
+			mFormateur->SetPattern(pattern);
+		}
+
+		NkLoggerFormatter *GetFormatter() const override {
+			return mFormateur.Get();
+		}
+
+		NkString GetPattern() const override {
+			return mFormateur->GetPattern();
+		}
+
 		uint32 erreurs = 0;
 
 	private:

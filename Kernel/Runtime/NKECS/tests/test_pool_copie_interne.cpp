@@ -1,4 +1,4 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // =============================================================================
 // test_pool_copie_interne : NkComponentPool::PushCopy(src) quand `src` pointe DANS la réserve elle-même.
 //
@@ -14,6 +14,12 @@
 //   c4  PushMove depuis une ligne de la réserve pleine : même garde.
 // Le composant de l'essai pose -1 dans sa valeur quand on le détruit : une lecture après destruction se voit.
 // Ce banc doit être ROUGE (c1) sur le code d'avant, VERT après la correction.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
 // =============================================================================
 
 #include "NKECS/Storage/NkComponentPool.h"
@@ -25,25 +31,30 @@ using nkentseu::NkPrintln;
 using namespace nkentseu::ecs;
 
 struct Fragile {
-	int32 value = 0;
-	Fragile() = default;
-	Fragile(const Fragile &o) = default;
-	Fragile(Fragile &&o) noexcept : value(o.value) {
-	}
-	Fragile &operator=(const Fragile &) = default;
-	~Fragile() {
-		value = -1; // une valeur détruite se reconnaît
-	}
-	// NkTypeRegistry (SwapAt) appelle swap(a, b) sans qualification : un type non trivial doit le fournir.
-	friend void swap(Fragile &a, Fragile &b) noexcept {
-		const int32 t = a.value;
-		a.value = b.value;
-		b.value = t;
-	}
+		int32 value = 0;
+		Fragile() = default;
+		Fragile(const Fragile &o) = default;
+
+		Fragile(Fragile &&o) noexcept : value(o.value) {
+		}
+
+		Fragile &operator=(const Fragile &) = default;
+
+		~Fragile() {
+			value = -1; // une valeur détruite se reconnaît
+		}
+
+		// NkTypeRegistry (SwapAt) appelle swap(a, b) sans qualification : un type non trivial doit le fournir.
+		friend void swap(Fragile &a, Fragile &b) noexcept {
+			const int32 t = a.value;
+			a.value = b.value;
+			b.value = t;
+		}
 };
 NK_COMPONENT(Fragile)
 
 static int32 g_failures = 0;
+
 static void Check(const char *name, bool ok) {
 	NkPrintln("{} : {}", name, ok ? "OK" : "ECHEC");
 	if (!ok) {
