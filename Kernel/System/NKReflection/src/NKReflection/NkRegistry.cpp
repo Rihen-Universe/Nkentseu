@@ -1,12 +1,17 @@
 // =============================================================================
 // FICHIER  : Modules/System/NKReflection/src/NKReflection/NkRegistry.cpp
 // MODULE   : NKReflection
-// AUTEUR   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // DATE     : 2026-02-07
 // VERSION  : 1.1.0
-// LICENCE  : Proprietaire - usage régi par le fichier LICENSE à la racine du dépôt
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
 // =============================================================================
-// DESCRIPTION :
+// Description :
 //   Unite de compilation pour les extensions runtime de NkRegistry.
 //   Contient les implementations non-inline et les utilitaires avances.
 //
@@ -414,5 +419,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright (c) 2024-2026 Rihen. Tous droits reserves.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

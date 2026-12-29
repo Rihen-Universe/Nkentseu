@@ -1,12 +1,17 @@
 // =============================================================================
 // FICHIER  : Modules/System/NKReflection/src/NKReflection/NkInspector.h
 // MODULE   : NKReflection
-// AUTEUR   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // DATE     : 2026-06-24
 // VERSION  : 1.0.0
-// LICENCE  : Proprietaire - usage régi par le fichier LICENSE à la racine du dépôt
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
 // =============================================================================
-// DESCRIPTION :
+// Description :
 //   API "inspecteur" de la Phase 5 : transforme une classe reflechie + une
 //   instance en une liste de descripteurs editables (NkEditableProperty) que
 //   l'Editor Kit consomme pour generer un widget par propriete. Fournit aussi
@@ -69,12 +74,12 @@ namespace nkentseu {
 		 * @ingroup ReflectionModule
 		 */
 		struct NkEditableProperty {
-				const nk_char *name = nullptr;						  ///< Nom du membre reflechi
-				const nk_char *displayName = nullptr;				  ///< Nom lisible (ou name si absent)
-				const NkType *type = nullptr;						  ///< Meta-type de la propriete
+				const nk_char *name = nullptr;									   ///< Nom du membre reflechi
+				const nk_char *displayName = nullptr;							   ///< Nom lisible (ou name si absent)
+				const NkType *type = nullptr;									   ///< Meta-type de la propriete
 				NkTypeCategory category = NkTypeCategory::NK_TypeCategory_Unknown; ///< Categorie (widget)
-				NkReflectVariant value;								  ///< Copie de la valeur courante
-				nk_uint64 metaFlags = 0;							  ///< Drapeaux NkReflectMeta bruts
+				NkReflectVariant value;											   ///< Copie de la valeur courante
+				nk_uint64 metaFlags = 0;										   ///< Drapeaux NkReflectMeta bruts
 
 				// Hints d'edition derives des metadonnees (Phase 3).
 				nk_bool hasRange = false;		  ///< true si une plage slider existe
@@ -144,7 +149,8 @@ namespace nkentseu {
 		// classe est reflechie, sinon repli (...) retournant nullptr.
 
 		/**
-		 * @brief Surcharge choisie quand T expose GetStaticClass() : rend la classe reflechie (propriete du registre, ne pas liberer).
+		 * @brief Surcharge choisie quand T expose GetStaticClass() : rend la classe reflechie (propriete du registre,
+		 * ne pas liberer).
 		 * @return Adresse du NkClass statique de T (jamais nul).
 		 */
 		template <typename T>
@@ -235,5 +241,6 @@ namespace nkentseu {
 #endif // NK_REFLECTION_NKINSPECTOR_H
 
 // ============================================================
-// Copyright (c) 2024-2026 Rihen. Tous droits reserves.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

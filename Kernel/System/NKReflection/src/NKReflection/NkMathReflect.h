@@ -1,10 +1,15 @@
 // =============================================================================
 // FICHIER  : Modules/System/NKReflection/src/NKReflection/NkMathReflect.h
 // MODULE   : NKReflection
-// AUTEUR   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // DATE     : 2026-06-25
 // VERSION  : 1.1.0
-// LICENCE  : Proprietaire - usage régi par le fichier LICENSE à la racine du dépôt
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
 // =============================================================================
 
 /**
@@ -16,7 +21,7 @@
  */
 
 // =============================================================================
-// DESCRIPTION :
+// Description :
 //   Reflexion des types mathematiques NKMath pour la Phase 5. Header-only et
 //   OPT-IN : NKReflection ne depend PAS de NKMath, mais tout consommateur
 //   disposant de NKMath peut inclure ce header et appeler
@@ -252,5 +257,6 @@ namespace nkentseu {
 #endif // NK_REFLECTION_NKMATHREFLECT_H
 
 // ============================================================
-// Copyright (c) 2024-2026 Rihen. Tous droits reserves.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

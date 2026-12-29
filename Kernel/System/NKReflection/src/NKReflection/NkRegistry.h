@@ -1,12 +1,17 @@
 // =============================================================================
 // FICHIER  : Modules/System/NKReflection/src/NKReflection/NkRegistry.h
 // MODULE   : NKReflection
-// AUTEUR   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // DATE     : 2026-02-07
 // VERSION  : 1.1.0
-// LICENCE  : Proprietaire - usage régi par le fichier LICENSE à la racine du dépôt
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
 // =============================================================================
-// DESCRIPTION :
+// Description :
 //   Registre global des types/classes runtime + macros de declaration et
 //   d'enregistrement de reflection avec gestion type-safe via NkFunction.
 //
@@ -438,7 +443,8 @@ namespace nkentseu {
 		// est valide, sinon repli sur la surcharge variadique (no-op).
 
 		/**
-		 * @brief Surcharge choisie quand T expose GetStaticClass() : lie la classe reflechie au NkType de T (le NkType est partage, modifie ici).
+		 * @brief Surcharge choisie quand T expose GetStaticClass() : lie la classe reflechie au NkType de T (le NkType
+		 * est partage, modifie ici).
 		 * @return Rien : le type de retour (void) ne sert qu'a choisir cette surcharge.
 		 */
 		template <typename T> auto NkReflectAutoLinkClassImpl(int) -> decltype(&T::GetStaticClass(), void()) {
@@ -454,7 +460,8 @@ namespace nkentseu {
 		}
 
 		/**
-		 * @brief Lie automatiquement la classe reflechie de T (si elle existe) a NkTypeOf<T>() ; sans effet sinon. A appeler au demarrage, avant tout usage concurrent.
+		 * @brief Lie automatiquement la classe reflechie de T (si elle existe) a NkTypeOf<T>() ; sans effet sinon. A
+		 * appeler au demarrage, avant tout usage concurrent.
 		 */
 		template <typename T> void NkReflectAutoLinkClass() {
 			NkReflectAutoLinkClassImpl<T>(0);
@@ -564,6 +571,8 @@ private:
  * @param PropertyName Nom du membre a reflechir.
  * @param MetaFlags    Combinaison de NkReflectMeta (0ULL pour aucun).
  */
+// clang-format ne se stabilise pas sur cette macro à commentaires et la rend illisible : elle est gardée telle quelle.
+// clang-format off
 #define NKENTSEU_REFLECT_PROPERTY_FLAGS(PropertyName, MetaFlags)                                                       \
 public:                                                                                                                \
 	static ::nkentseu::reflection::NkProperty &Get##PropertyName##Property() {                                         \
@@ -599,6 +608,7 @@ public:                                                                         
 	inline static PropertyName##_NkPropReg s_##PropertyName##_nkPropReg{};                                             \
                                                                                                                        \
 public:
+// clang-format on
 
 /**
  * @brief Macro combinant declaration et reflexion d'une propriete
@@ -995,5 +1005,6 @@ public:
 */
 
 // ============================================================
-// Copyright (c) 2024-2026 Rihen. Tous droits reserves.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

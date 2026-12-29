@@ -1,4 +1,4 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // =============================================================================
 // Banc E1b (agent scripts, 25/11/2026) : une structure écrite SANS MACRO
 // (genere/monjeu.h) est décrite par le code GÉNÉRÉ (genere/monjeu.reflet.gen.inl,
@@ -9,6 +9,10 @@
 // Attendus écrits à la main d'après monjeu.h. Contre-épreuve dans le même
 // binaire : NKREFLECTION_REFLET_ATTENDU_FAUX=1 décale d'un champ l'attendu du
 // décalage de regenParS ; le cas ReflectionWithoutMacro doit alors ROUGIR.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>

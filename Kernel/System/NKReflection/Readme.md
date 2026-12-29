@@ -1212,27 +1212,10 @@ namespace nkentseu {
 ## 📜 Licence
 
 ```
-Copyright (c) 2024-2026 Rihen. Tous droits réservés.
+Copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+Tous droits réservés.
 
-Licence Propriétaire - usage régi par le fichier LICENSE à la racine du dépôt
-
-Permission est accordée, gratuitement, à toute personne obtenant une copie
-de ce logiciel et des fichiers de documentation associés (le "Logiciel"),
-d'utiliser, copier, modifier, fusionner, publier, distribuer, sous-licencier,
-et/ou vendre des copies du Logiciel, et de permettre aux personnes à qui le
-Logiciel est fourni de le faire, sous les conditions suivantes :
-
-1. La présente notice de copyright et cette notice de permission doivent
-   être incluses dans toutes les copies ou portions substantielles du Logiciel.
-
-2. Le Logiciel est fourni "tel quel", sans garantie d'aucune sorte, expresse
-   ou implicite, y compris mais sans s'y limiter aux garanties de
-   commercialisation, d'adéquation à un usage particulier et de non-contrefaçon.
-
-3. En aucun cas les auteurs ou titulaires du copyright ne seront responsables
-   de toute réclamation, dommage ou autre responsabilité, que ce soit dans une
-   action de contrat, délit ou autre, découlant de, ou en relation avec le
-   Logiciel ou l'utilisation ou d'autres opérations dans le Logiciel.
+Logiciel propriétaire : l'usage est régi par le fichier LICENSE à la racine du dépôt.
 ```
 
 ---

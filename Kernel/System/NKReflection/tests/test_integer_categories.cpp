@@ -1,6 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// test_integer_categories.cpp
 // =============================================================================
-// Kernel/System/NKReflection/tests/test_integer_categories.cpp
+// Description :
+//   Catégorie de NKReflection attribuée à chaque type entier natif.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
 // =============================================================================
 // (26/11/2026, ecs-std-3) `char`, `long` et `unsigned long` tombaient en NK_TypeCategory_Class
 // (DetermineCategory ne connaissait que les alias nk_int*, et nk_int8 est
@@ -43,9 +52,12 @@ namespace {
 
 // (ce1) Les catégories.
 TEST_CASE(NKReflectionIntegerCategories, ce1_Categories) {
-	const NkTypeCategory expectedChar = traits::NkIsSigned<char>::value ? NkTypeCategory::NK_TypeCategory_Int_8 : NkTypeCategory::NK_TypeCategory_Uint_8;
-	const NkTypeCategory expectedLong = sizeof(long) == 8u ? NkTypeCategory::NK_TypeCategory_Int_64 : NkTypeCategory::NK_TypeCategory_Int_32;
-	const NkTypeCategory expectedULong = sizeof(long) == 8u ? NkTypeCategory::NK_TypeCategory_Uint_64 : NkTypeCategory::NK_TypeCategory_Uint_32;
+	const NkTypeCategory expectedChar = traits::NkIsSigned<char>::value ? NkTypeCategory::NK_TypeCategory_Int_8
+																		: NkTypeCategory::NK_TypeCategory_Uint_8;
+	const NkTypeCategory expectedLong =
+		sizeof(long) == 8u ? NkTypeCategory::NK_TypeCategory_Int_64 : NkTypeCategory::NK_TypeCategory_Int_32;
+	const NkTypeCategory expectedULong =
+		sizeof(long) == 8u ? NkTypeCategory::NK_TypeCategory_Uint_64 : NkTypeCategory::NK_TypeCategory_Uint_32;
 	const NkTypeCategory c = NkTypeOf<char>().GetCategory();
 	const NkTypeCategory l = NkTypeOf<long>().GetCategory();
 	const NkTypeCategory ul = NkTypeOf<unsigned long>().GetCategory();
@@ -79,8 +91,9 @@ TEST_CASE(NKReflectionIntegerCategories, ce2_WrittenAndReadBack) {
 	const nk_int64 readL = pl.GetValueGeneric(&o).ToInt64();
 	const nk_int64 readUL = pul.GetValueGeneric(&o).ToInt64();
 	NkPrintln("  [ce2] écrits {0} {1} {2} ; champs {3} {4} {5} ; relus {6} {7} {8}", writtenC ? 1 : 0, writtenL ? 1 : 0,
-			  writtenUL ? 1 : 0, static_cast<int>(o.c), static_cast<long long>(o.l), static_cast<unsigned long long>(o.ul),
-			  static_cast<long long>(readC), static_cast<long long>(readL), static_cast<long long>(readUL));
+			  writtenUL ? 1 : 0, static_cast<int>(o.c), static_cast<long long>(o.l),
+			  static_cast<unsigned long long>(o.ul), static_cast<long long>(readC), static_cast<long long>(readL),
+			  static_cast<long long>(readUL));
 	ASSERT_TRUE(writtenC);
 	ASSERT_TRUE(writtenL);
 	ASSERT_TRUE(writtenUL);

@@ -1,12 +1,17 @@
 // =============================================================================
 // FICHIER  : Modules/System/NKReflection/src/NKReflection/NkMethod.h
 // MODULE   : NKReflection
-// AUTEUR   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // DATE     : 2026-02-07
 // VERSION  : 1.1.0
-// LICENCE  : Proprietaire - usage régi par le fichier LICENSE à la racine du dépôt
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
 // =============================================================================
-// DESCRIPTION :
+// Description :
 //   Meta-donnees runtime d'une methode (nom, type de retour, flags, liste des
 //   parametres) et point d'invocation indirecte via NkFunction pour une gestion
 //   type-safe avec Small Buffer Optimization.
@@ -434,7 +439,8 @@ namespace nkentseu {
 				template <typename ClassType, typename ReturnType, typename... Args>
 				static NkMethod MakeFromMember(ClassType *instance, ReturnType (ClassType::*methodPtr)(Args...) const,
 											   const nk_char *name, const NkType &returnTypeMeta, nk_uint32 flags = 0) {
-					NkMethod method(name, returnTypeMeta, flags | static_cast<nk_uint32>(NkMethodFlags::NK_MethodFlags_Const));
+					NkMethod method(name, returnTypeMeta,
+									flags | static_cast<nk_uint32>(NkMethodFlags::NK_MethodFlags_Const));
 					method.BindMemberConst<ClassType, ReturnType, Args...>(instance, methodPtr);
 					method.PopulateParameters<Args...>();
 					return method;
@@ -592,8 +598,8 @@ namespace nkentseu {
 							return nullptr;
 						}
 						using Seq = nkentseu::NkMakeIndexSequence<sizeof...(Args)>;
-						return CallMemberConst<ClassType, ReturnType, Args...>(static_cast<ClassType *>(obj),
-																			   methodPtr, args, Seq{});
+						return CallMemberConst<ClassType, ReturnType, Args...>(static_cast<ClassType *>(obj), methodPtr,
+																			   args, Seq{});
 					};
 					SetInvoke(InvokeFn(traits::NkMove(wrapper)));
 				}
@@ -695,7 +701,8 @@ namespace nkentseu {
 		// Surcharge pour les methodes const (rare pour les thread entry)
 
 		/**
-		 * @brief Comme la surcharge precedente pour une methode const ; `instance` doit survivre au fil qui execute l'entree.
+		 * @brief Comme la surcharge precedente pour une methode const ; `instance` doit survivre au fil qui execute
+		 * l'entree.
 		 * @param instance Objet sur lequel la methode sera appelee (non possede).
 		 * @param method Methode membre const de signature void(void*).
 		 * @return Fonction void(void*) prete a passer a NkThread::Start.
@@ -949,5 +956,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright (c) 2024-2026 Rihen. Tous droits reserves.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

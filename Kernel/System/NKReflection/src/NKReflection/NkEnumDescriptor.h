@@ -1,12 +1,17 @@
 // =============================================================================
 // FICHIER  : Modules/System/NKReflection/src/NKReflection/NkEnumDescriptor.h
 // MODULE   : NKReflection
-// AUTEUR   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // DATE     : 2026-06-24
 // VERSION  : 1.0.0
-// LICENCE  : Proprietaire - usage régi par le fichier LICENSE à la racine du dépôt
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
 // =============================================================================
-// DESCRIPTION :
+// Description :
 //   Reflexion des enumerations (Phase 3). Un NkEnumDescriptor porte le nom de
 //   l'enum + la liste des paires {nom, valeur sous-jacente nk_int64}. Permet de
 //   serialiser un enum par son NOM symbolique (lisible/robuste au reordering) et
@@ -407,7 +412,7 @@ namespace nkentseu {
 				EnumType##_NkEnumReg() {                                                                               \
 					::nkentseu::reflection::NkEnumDescriptor &desc =                                                   \
 						::nkentseu::reflection::NkEnumRegistry::Get().GetOrCreate<EnumType>();                         \
-					/* Lie aussi le NkType de l'enum a sa categorie NK_TypeCategory_Enum. */                         \
+					/* Lie aussi le NkType de l'enum a sa categorie NK_TypeCategory_Enum. */                           \
 					if (desc.GetCount() == 0) {                                                                        \
 						NK_REFLECT_ENUM_FOREACH(EnumType, __VA_ARGS__)                                                 \
 					}                                                                                                  \
@@ -419,5 +424,6 @@ namespace nkentseu {
 #endif // NK_REFLECTION_NKENUMDESCRIPTOR_H
 
 // ============================================================
-// Copyright (c) 2024-2026 Rihen. Tous droits reserves.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

@@ -1,4 +1,4 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // =============================================================================
 // Banc (25/12/2026) : l'offsetof de NKENTSEU_REFLECT_PROPERTY (NkRegistry.h) sur des classes
 // réfléchies AVEC HÉRITAGE. NKENTSEU_REFLECT_CLASS ajoute `virtual GetClass()` : ces classes ne sont pas « standard
@@ -9,6 +9,10 @@
 // disparaît, le comportement ne change pas. Ce fichier ne tait AUCUN avertissement lui-même.
 // Contre-épreuve dans le même binaire : NKREFLECTION_DECALAGE_FAUX=1 décale l'attendu d'un octet ; le cas
 // OffsetsMatchActualMembers doit alors ROUGIR.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>
@@ -48,8 +52,7 @@ namespace {
 	}
 
 	// Décalage réel d'un membre dans un objet, par un pointeur de membre : adresse du membre moins adresse de l'objet.
-	template <typename C, typename M>
-	nkentseu::nk_usize ActualOffset(const C &objet, M C::*membre) {
+	template <typename C, typename M> nkentseu::nk_usize ActualOffset(const C &objet, M C::*membre) {
 		const char *base = reinterpret_cast<const char *>(&objet);
 		const char *member = reinterpret_cast<const char *>(&(objet.*membre));
 		return static_cast<nkentseu::nk_usize>(member - base);
@@ -86,5 +89,6 @@ TEST_CASE(NKReflectionDecalageHeritage, OffsetsMatchActualMembers) {
 	ASSERT_EQUAL(eVitesse + d, Base::GetvitesseProperty().GetOffset());
 
 	// Les membres de la dérivée viennent après ceux de la base (le pointeur de table virtuelle est partagé).
-	ASSERT_TRUE(Derived::GetniveauProperty().GetOffset() >= Base::GetvitesseProperty().GetOffset() + sizeof(nk_float64));
+	ASSERT_TRUE(Derived::GetniveauProperty().GetOffset() >=
+				Base::GetvitesseProperty().GetOffset() + sizeof(nk_float64));
 }

@@ -1,10 +1,12 @@
 // =============================================================================
 // FICHIER  : Modules/System/NKReflection/src/NKReflection/NkInspector.cpp
 // MODULE   : NKReflection
-// AUTEUR   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // DATE     : 2026-06-24
 // VERSION  : 1.0.0
 // LICENCE  : Proprietaire - usage régi par le fichier LICENSE à la racine du dépôt
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // DESCRIPTION :
 //   Implementation de l'API inspecteur (Phase 5). Parcourt les proprietes d'une
@@ -44,7 +46,8 @@ namespace nkentseu {
 			out.hidden = prop->IsHiddenInEditor();
 
 			out.isContainer = prop->IsContainer();
-			out.isObject = (type.GetCategory() == NkTypeCategory::NK_TypeCategory_Class) && (type.GetClass() != nullptr);
+			out.isObject =
+				(type.GetCategory() == NkTypeCategory::NK_TypeCategory_Class) && (type.GetClass() != nullptr);
 
 			// Valeur courante (copie type-erased). On NE lit pas les conteneurs
 			// (NkVector) en variant : l'inspecteur les traite specifiquement.
@@ -119,5 +122,6 @@ namespace nkentseu {
 } // namespace nkentseu
 
 // ============================================================
-// Copyright (c) 2024-2026 Rihen. Tous droits reserves.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

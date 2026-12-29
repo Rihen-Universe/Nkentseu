@@ -1,12 +1,17 @@
 // =============================================================================
 // FICHIER  : Modules/System/NKReflection/src/NKReflection/NkContainerTrait.h
 // MODULE   : NKReflection
-// AUTEUR   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // DATE     : 2026-06-24
 // VERSION  : 1.0.0
-// LICENCE  : Proprietaire - usage régi par le fichier LICENSE à la racine du dépôt
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
 // =============================================================================
-// DESCRIPTION :
+// Description :
 //   Reflexion des conteneurs sequentiels (Phase 3). Fournit un descripteur
 //   type-erased NkContainerDescriptor permettant d'iterer/muter un conteneur
 //   (NkVector<T>) via une instance void* sans connaitre T a la compilation :
@@ -111,7 +116,8 @@ namespace nkentseu {
 				}
 
 				/**
-				 * @brief Adresse modifiable de l'element `index` de `container` ; nullptr si l'operation manque. Aucun controle de borne.
+				 * @brief Adresse modifiable de l'element `index` de `container` ; nullptr si l'operation manque. Aucun
+				 * controle de borne.
 				 * @param container Adresse du conteneur.
 				 * @param index     Rang de l'element, de 0 a GetCount() - 1 (non verifie).
 				 * @return L'adresse de l'element (le conteneur garde la memoire), ou nullptr.
@@ -121,7 +127,8 @@ namespace nkentseu {
 				}
 
 				/**
-				 * @brief Adresse en lecture seule de l'element `index` de `container` ; nullptr si l'operation manque. Aucun controle de borne.
+				 * @brief Adresse en lecture seule de l'element `index` de `container` ; nullptr si l'operation manque.
+				 * Aucun controle de borne.
 				 * @param container Adresse du conteneur, en lecture.
 				 * @param index     Rang de l'element, de 0 a GetCount() - 1 (non verifie).
 				 * @return L'adresse constante de l'element, ou nullptr.
@@ -131,7 +138,8 @@ namespace nkentseu {
 				}
 
 				/**
-				 * @brief Ajoute un element par defaut a la fin de `container` et rend son adresse ; nullptr si l'operation manque.
+				 * @brief Ajoute un element par defaut a la fin de `container` et rend son adresse ; nullptr si
+				 * l'operation manque.
 				 * @param container Adresse du conteneur.
 				 * @return L'adresse du nouvel element (construit par defaut), ou nullptr.
 				 */
@@ -250,5 +258,6 @@ namespace nkentseu {
 #endif // NK_REFLECTION_NKCONTAINERTRAIT_H
 
 // ============================================================
-// Copyright (c) 2024-2026 Rihen. Tous droits reserves.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

@@ -1,12 +1,17 @@
 // =============================================================================
 // FICHIER  : Modules/System/NKReflection/include/NKReflection/NkReflection.h
 // MODULE   : NKReflection
-// AUTEUR   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // DATE     : 2026-02-07
 // VERSION  : 1.0.0
-// LICENCE  : Proprietaire - usage régi par le fichier LICENSE à la racine du dépôt
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
 // =============================================================================
-// DESCRIPTION :
+// Description :
 //   Point d'entree unique pour le module NKReflection.
 //   Ce fichier inclut tous les en-tetes publics du module et fournit
 //   des fonctions utilitaires de haut niveau pour l'initialisation,
@@ -45,7 +50,8 @@
  *        méthodes, héritage), la retrouver par son nom, lire et écrire ses champs sans connaître leur type à la
  *        compilation, et alimenter la sérialisation et l'inspecteur de l'éditeur.
  */
-/** @defgroup ReflectionApiMacros Macros d'export de NKReflection (NKENTSEU_REFLECTION_API...) @ingroup ReflectionModule */
+/** @defgroup ReflectionApiMacros Macros d'export de NKReflection (NKENTSEU_REFLECTION_API...) @ingroup ReflectionModule
+ */
 
 // -------------------------------------------------------------------------
 // SECTION 1 : CONFIGURATION DU MODULE
@@ -652,5 +658,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright (c) 2024-2026 Rihen. Tous droits reserves.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

@@ -1,4 +1,4 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // =============================================================================
 // Banc E1a (agent scripts, 25/11/2026) : une NkMethod liée à sa CLASSE
 // (NkMethod::MakeFromClassMember) agit sur l'objet qu'on passe à Invoke et à
@@ -9,6 +9,10 @@
 // les méthodes avec l'ANCIEN MakeFromMember (instance capturée sur le premier
 // objet). Les cas InvokeTargetsPassedObject et InvokeVariantTargetsPassedObject doivent
 // alors ROUGIR : l'objet modifié n'est pas celui qu'on a passé.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>

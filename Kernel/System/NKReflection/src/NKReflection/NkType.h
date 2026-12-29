@@ -1,12 +1,17 @@
 // =============================================================================
 // FICHIER  : Modules/System/NKReflection/src/NKReflection/NkType.h
 // MODULE   : NKReflection
-// AUTEUR   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // DATE     : 2026-02-07
 // VERSION  : 1.0.0
-// LICENCE  : Proprietaire - usage régi par le fichier LICENSE à la racine du dépôt
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
 // =============================================================================
-// DESCRIPTION :
+// Description :
 //   Meta-donnees runtime sur les types (nom, taille, categorie) et registre
 //   de types. API sans dependance STL sur les conteneurs runtime du module.
 //
@@ -259,7 +264,8 @@ namespace nkentseu {
 				 * @note Les types primitifs sont NK_TypeCategory_Bool a NK_TypeCategory_Float_64 inclus
 				 */
 				nk_bool IsPrimitive() const {
-					return mCategory >= NkTypeCategory::NK_TypeCategory_Bool && mCategory <= NkTypeCategory::NK_TypeCategory_Float_64;
+					return mCategory >= NkTypeCategory::NK_TypeCategory_Bool &&
+						   mCategory <= NkTypeCategory::NK_TypeCategory_Float_64;
 				}
 
 				// ---------------------------------------------------------
@@ -508,19 +514,23 @@ namespace nkentseu {
 				return NkTypeCategory::NK_TypeCategory_Float_64;
 			}
 
-			// (26/11/2026, ecs-std-3) Les entiers que les alias nk_int* ne nomment pas tombaient en NK_TypeCategory_Class :
-			// `char` (nk_int8 est `signed char`, un AUTRE type), `long` et `unsigned long` (nk_int32 est `int`,
-			// nk_int64 `long long` : `long` n'est aucun des deux, 32 bits sous Windows, 64 sous Linux et Android).
-			// Chacun prend la catégorie entière de sa taille et de son signe (le lecteur et l'écrivain de NkProperty
-			// copient des octets : la même disposition). NK_TypeCategory_Char reste sans lecteur : il n'est pas employé.
+			// (26/11/2026, ecs-std-3) Les entiers que les alias nk_int* ne nomment pas tombaient en
+			// NK_TypeCategory_Class : `char` (nk_int8 est `signed char`, un AUTRE type), `long` et `unsigned long`
+			// (nk_int32 est `int`, nk_int64 `long long` : `long` n'est aucun des deux, 32 bits sous Windows, 64 sous
+			// Linux et Android). Chacun prend la catégorie entière de sa taille et de son signe (le lecteur et
+			// l'écrivain de NkProperty copient des octets : la même disposition). NK_TypeCategory_Char reste sans
+			// lecteur : il n'est pas employé.
 			if (traits::NkIsSame<T, char>::value) {
-				return traits::NkIsSigned<char>::value ? NkTypeCategory::NK_TypeCategory_Int_8 : NkTypeCategory::NK_TypeCategory_Uint_8;
+				return traits::NkIsSigned<char>::value ? NkTypeCategory::NK_TypeCategory_Int_8
+													   : NkTypeCategory::NK_TypeCategory_Uint_8;
 			}
 			if (traits::NkIsSame<T, long>::value) {
-				return sizeof(long) == 8u ? NkTypeCategory::NK_TypeCategory_Int_64 : NkTypeCategory::NK_TypeCategory_Int_32;
+				return sizeof(long) == 8u ? NkTypeCategory::NK_TypeCategory_Int_64
+										  : NkTypeCategory::NK_TypeCategory_Int_32;
 			}
 			if (traits::NkIsSame<T, unsigned long>::value) {
-				return sizeof(unsigned long) == 8u ? NkTypeCategory::NK_TypeCategory_Uint_64 : NkTypeCategory::NK_TypeCategory_Uint_32;
+				return sizeof(unsigned long) == 8u ? NkTypeCategory::NK_TypeCategory_Uint_64
+												   : NkTypeCategory::NK_TypeCategory_Uint_32;
 			}
 
 			if (traits::NkIsEnum<T>::value) {
@@ -741,5 +751,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright (c) 2024-2026 Rihen. Tous droits reserves.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

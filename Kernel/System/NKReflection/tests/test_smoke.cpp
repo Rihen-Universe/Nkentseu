@@ -1,4 +1,17 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// test_smoke.cpp
+// =============================================================================
+// Description :
+//   Essai de fumée du module NKReflection.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
+// =============================================================================
+
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>
 
@@ -83,6 +96,7 @@ TEST_CASE(NKReflectionSmoke, VariantFloatAndString) {
 // un en-tête lu par tout le moteur : lot à part.
 NKENTSEU_DISABLE_WARNING_PUSH
 NKENTSEU_DISABLE_WARNING_CLANG("-Winvalid-offsetof")
+
 class Monster {
 		NKENTSEU_REFLECT_CLASS(Monster)
 	public:
@@ -95,6 +109,7 @@ class Monster {
 		nkentseu::NkString name;
 		NKENTSEU_REFLECT_PROPERTY(name)
 };
+
 NKENTSEU_DISABLE_WARNING_POP
 
 // Enregistrement de la classe dans le registre global (auto avant main()).

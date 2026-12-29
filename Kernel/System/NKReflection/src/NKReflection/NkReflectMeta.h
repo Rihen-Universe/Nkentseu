@@ -1,10 +1,12 @@
 // =============================================================================
 // FICHIER  : Modules/System/NKReflection/src/NKReflection/NkReflectMeta.h
 // MODULE   : NKReflection
-// AUTEUR   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // DATE     : 2026-06-24
 // VERSION  : 1.0.0
 // LICENCE  : Proprietaire - usage régi par le fichier LICENSE à la racine du dépôt
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // DESCRIPTION :
 //   Metadonnees d'edition pour les proprietes reflechies (Phase 3). Porte
@@ -133,5 +135,6 @@ namespace nkentseu {
 #endif // NK_REFLECTION_NKREFLECTMETA_H
 
 // ============================================================
-// Copyright (c) 2024-2026 Rihen. Tous droits reserves.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================
