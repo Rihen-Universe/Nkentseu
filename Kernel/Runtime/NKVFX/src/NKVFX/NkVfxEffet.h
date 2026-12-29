@@ -1,10 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 
 /**
  * @file NkVfxEffet.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Un effet .nkvfx dans le rendu 3D : le producteur de NKVFXCore devient le stockage d'un émetteur.
- * @details (24/12/2026, nogee-materiaux-1 ; L1 de l'éditeur d'effets de Nogee, et « l'adaptateur ECS de Noge » du
+ * @details (24/12/2026 ; L1 de l'éditeur d'effets de Nogee, et « l'adaptateur ECS de Noge » du
  *          lot 4 du plan des effets.) Le producteur sans hôte de NKVFXCore (NkVfxProducer : pas fixe de 1/60 s,
  *          déterministe au bit, courbes, images, sous-émetteurs) devient le STOCKAGE d'un émetteur de NkVFXSystem
  *          (NkEmitterDesc::store). À chaque pas du rendu, ses particules sont posées dans le plan de l'effet, puis
@@ -42,10 +44,10 @@ namespace nkentseu {
 		 * @brief Ce que la lecture d'un effet a trouvé (ou pourquoi elle a échoué).
 		 */
 		struct NkVfxEffectInfo {
-				uint32 cap = 0u;		  ///< les particules vivantes au plus, tous émetteurs confondus
+				uint32 cap = 0u;			  ///< les particules vivantes au plus, tous émetteurs confondus
 				uint32 emitters = 0u;		  ///< le nombre d'émetteurs du système
 				bool additive = false;		  ///< au moins un émetteur additif : le mélange de l'émetteur 3D
-				uint32 errorLine = 0u;	  ///< la ligne fautive du texte (1 = la première ; 0 : aucune)
+				uint32 errorLine = 0u;		  ///< la ligne fautive du texte (1 = la première ; 0 : aucune)
 				const char *reason = nullptr; ///< pourquoi le texte est refusé (chaîne statique) ; nul s'il est lu
 		};
 
@@ -79,7 +81,7 @@ namespace nkentseu {
 		 *         pourquoi.
 		 */
 		renderer::NkIParticleStore *NkVfxCreateEffectStore(const char *text, uint32 size, const NkVfxPlane &plane,
-															 NkVfxEffectInfo *info = nullptr) noexcept;
+														   NkVfxEffectInfo *info = nullptr) noexcept;
 
 		/**
 		 * @fn NkVfxAdvanceEffect
@@ -92,15 +94,15 @@ namespace nkentseu {
 
 		/**
 		 * @fn NkVfxEffectInstances
-		 * @brief Pour les bancs : les enregistrements bâtis au dernier pas (bâtis même sans device), et le nombre de pas
-		 *        faits.
+		 * @brief Pour les bancs : les enregistrements bâtis au dernier pas (bâtis même sans device), et le nombre de
+		 * pas faits.
 		 * @param s Le stockage ; il doit venir de NkVfxCreateEffectStore.
 		 * @param count Reçoit le nombre d'enregistrements.
 		 * @param steps Reçoit le nombre de pas faits, s'il est fourni.
 		 * @return Les enregistrements du dernier pas.
 		 */
 		const renderer::NkParticleInstance *NkVfxEffectInstances(const renderer::NkIParticleStore *s, uint32 &count,
-																uint32 *steps = nullptr) noexcept;
+																 uint32 *steps = nullptr) noexcept;
 
 	} // namespace vfx
 } // namespace nkentseu

@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // test_entete_liveness.cpp
 //
@@ -54,7 +56,8 @@ TEST_CASE(NKVFXEnteteLiveness, L2_LeTickSExecute) {
 	const vfx::NkLivenessReport alive = vfx::NkMeasureLiveness(&TickProportional, nullptr, 8u, 32u, 7u, 3u);
 	ASSERT_TRUE_MSG(alive.ratio > 2.0, "un tick proportionnel a la resolution doit rendre un rapport > 2");
 	const vfx::NkLivenessReport flat = vfx::NkMeasureLiveness(&TickConstant, nullptr, 8u, 32u, 7u, 3u);
-	ASSERT_TRUE_MSG(flat.ratio > 0.0 && flat.ratio < 2.0, "un tick qui ignore la resolution doit rendre un rapport < 2");
+	ASSERT_TRUE_MSG(flat.ratio > 0.0 && flat.ratio < 2.0,
+					"un tick qui ignore la resolution doit rendre un rapport < 2");
 	const vfx::NkLivenessReport nothing = vfx::NkMeasureLiveness(nullptr, nullptr, 8u, 32u, 7u, 3u);
 	ASSERT_TRUE(nothing.ratio == 0.0);
 }

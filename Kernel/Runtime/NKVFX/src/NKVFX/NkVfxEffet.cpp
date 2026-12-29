@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // NkVfxEffet.cpp — voir NkVfxEffet.h (24/12/2026).
 // =============================================================================
 
@@ -14,8 +16,9 @@ namespace nkentseu {
 	namespace vfx {
 
 		namespace {
-			/// Vrai si la contre-épreuve `nom` est demandée (NK_WS_MUTATION, la variable de tous les bancs). Une vit ici :
-			/// `vfx-effet-plan` (x et y du .nkvfx échangés sur les axes du plan : le critère E1 du banc doit rougir).
+			/// Vrai si la contre-épreuve `nom` est demandée (NK_WS_MUTATION, la variable de tous les bancs). Une vit
+			/// ici : `vfx-effet-plan` (x et y du .nkvfx échangés sur les axes du plan : le critère E1 du banc doit
+			/// rougir).
 			bool MutationRequested(const char *name) noexcept {
 				const char *m = env::GetEnvVar("NK_WS_MUTATION");
 				if (m == nullptr || name == nullptr) {
@@ -29,11 +32,12 @@ namespace nkentseu {
 			}
 
 			/// (24/12/2026) LA FORME « TRAIT » EN 3D. La goutte de pluie (l'étincelle) est un trait de
-			/// pos - vitesse/30 à pos, la convention d'Unkeny 2D (NkUnkenyEffectsRender.cpp : « ce que l'oeil garde d'une
-			/// goutte qui tombe »). L'instance 3D n'a qu'une taille et une rotation dans l'écran (24 octets, rien pour
-			/// étirer) : le trait devient une CHAÎNE de sprites, de 1 à kSpritesPerStreak, espacés d'environ une taille.
-			/// AVANT : la forme était ignorée, la goutte restait un point de 3,5 cm (cause H2 de la pluie invisible).
-			/// Contre-épreuve : NK_WS_MUTATION=vfx-trait-point rend le point d'avant (le critère F4 du banc rougit).
+			/// pos - vitesse/30 à pos, la convention d'Unkeny 2D (NkUnkenyEffectsRender.cpp : « ce que l'oeil garde
+			/// d'une goutte qui tombe »). L'instance 3D n'a qu'une taille et une rotation dans l'écran (24 octets, rien
+			/// pour étirer) : le trait devient une CHAÎNE de sprites, de 1 à kSpritesPerStreak, espacés d'environ une
+			/// taille. AVANT : la forme était ignorée, la goutte restait un point de 3,5 cm (cause H2 de la pluie
+			/// invisible). Contre-épreuve : NK_WS_MUTATION=vfx-trait-point rend le point d'avant (le critère F4 du banc
+			/// rougit).
 			constexpr uint32 kSpritesPerStreak = 8u;
 
 			/// 0xRRGGBBAA (producteur) -> RGBA8, le rouge dans l'octet bas (NkParticleStoreCPU, NkParticleInstance).
@@ -71,13 +75,15 @@ namespace nkentseu {
 						stepsDone = 0u;
 						mAlive = 0u;
 						started = true;
-						mVbo = mDevice != nullptr ? mDevice->CreateBuffer(NkBufferDesc::VertexDynamic(
-														static_cast<uint64>(mInstancesMax) * sizeof(renderer::NkParticleInstance)))
-												  : NkBufferHandle{};
+						mVbo = mDevice != nullptr
+								   ? mDevice->CreateBuffer(NkBufferDesc::VertexDynamic(
+										 static_cast<uint64>(mInstancesMax) * sizeof(renderer::NkParticleInstance)))
+								   : NkBufferHandle{};
 						return mDevice == nullptr || mVbo.IsValid();
 					}
 
-					/// Un pas : le producteur avance de `dt`, puis ses particules sont posées dans le plan autour de `o`.
+					/// Un pas : le producteur avance de `dt`, puis ses particules sont posées dans le plan autour de
+					/// `o`.
 					uint32 Simulate(float32 dt, const math::NkVec3f &o) noexcept {
 						if (!started)
 							(void)Start(nullptr);
@@ -94,12 +100,13 @@ namespace nkentseu {
 							r.size = p[i].size;
 							r.color = ToInstance(p[i].color);
 							r.rotation = p[i].angle;
-							// La chaîne d'un trait (k = 1 : le point d'avant) : de la queue pos - (vx, vy)/30 à la tête pos,
-							// k sprites, le plus petit k qui les espace d'au plus une taille, borné à kSpritesPerStreak et
-							// à la place qui reste dans le tampon (une particule de plus garde au moins sa tête).
+							// La chaîne d'un trait (k = 1 : le point d'avant) : de la queue pos - (vx, vy)/30 à la tête
+							// pos, k sprites, le plus petit k qui les espace d'au plus une taille, borné à
+							// kSpritesPerStreak et à la place qui reste dans le tampon (une particule de plus garde au
+							// moins sa tête).
 							const uint8 em = p[i].emitter;
 							const bool streak = !point && em < system.emitterCount &&
-											   system.emitters[em].shape == NkVfxShape::NK_VfxShape_Streak;
+												system.emitters[em].shape == NkVfxShape::NK_VfxShape_Streak;
 							const float32 dx = p[i].vx / 30.f, dy = p[i].vy / 30.f;
 							uint32 k = 1u;
 							if (streak && r.size > 0.f) {
@@ -107,7 +114,8 @@ namespace nkentseu {
 								while (k < kSpritesPerStreak && (float32)(k * k) * r.size * r.size < l2)
 									++k;
 								const uint32 remaining = mInstancesMax - (uint32)instances.Size();
-								const uint32 following = n - 1u - i; // les particules suivantes gardent une tête chacune
+								const uint32 following =
+									n - 1u - i; // les particules suivantes gardent une tête chacune
 								const uint32 available = remaining > following ? remaining - following : 1u;
 								k = k < available ? k : available;
 							}
@@ -152,9 +160,11 @@ namespace nkentseu {
 							return;
 						// (24/12/2026) les INSTANCES, plus nombreuses que les particules quand un trait
 						// est une chaîne (Pas) ; avant : n particules (égal tant que la forme était ignorée).
-						// mDevice->WriteBuffer(mVbo, instances.Data(), n * static_cast<uint32>(sizeof(renderer::NkParticleInstance)));
-						// stats.uploadBytes += n * static_cast<uint32>(sizeof(renderer::NkParticleInstance));
-						const uint32 bytes = static_cast<uint32>(instances.Size()) * static_cast<uint32>(sizeof(renderer::NkParticleInstance));
+						// mDevice->WriteBuffer(mVbo, instances.Data(), n *
+						// static_cast<uint32>(sizeof(renderer::NkParticleInstance))); stats.uploadBytes += n *
+						// static_cast<uint32>(sizeof(renderer::NkParticleInstance));
+						const uint32 bytes = static_cast<uint32>(instances.Size()) *
+											 static_cast<uint32>(sizeof(renderer::NkParticleInstance));
 						mDevice->WriteBuffer(mVbo, instances.Data(), bytes);
 						stats.uploadBytes += bytes;
 					}
@@ -162,15 +172,18 @@ namespace nkentseu {
 					NkBufferHandle InstanceBuffer() const override {
 						return mVbo;
 					}
+
 					/// Rien à tirer sans tampon (sans device : les bancs lisent `instances`).
 					uint32 DrawCount() const override {
 						return mVbo.IsValid() ? static_cast<uint32>(instances.Size()) : 0u;
 					}
+
 					/// (24/12/2026) les PARTICULES vivantes (avant : les instances, égales tant que la
 					/// forme « trait » n'était pas une chaîne). DrawCount, lui, compte les instances à tirer.
 					uint32 AliveCount() const override {
 						return mAlive;
 					}
+
 					bool IsGPU() const override {
 						return false;
 					}
@@ -180,12 +193,12 @@ namespace nkentseu {
 					NkBufferHandle mVbo;
 					uint32 mCapacity = 0u;
 					uint32 mInstancesMax = 0u; ///< la taille du tampon d'instances (mCapacity, fois 8 avec un trait)
-					uint32 mAlive = 0u;	   ///< les particules du dernier pas
+					uint32 mAlive = 0u;		   ///< les particules du dernier pas
 			};
 		} // namespace
 
 		renderer::NkIParticleStore *NkVfxCreateEffectStore(const char *text, uint32 size, const NkVfxPlane &plane,
-															 NkVfxEffectInfo *info) noexcept {
+														   NkVfxEffectInfo *info) noexcept {
 			NkVfxEffectInfo parsed;
 			NkVfxSystem s;
 			NkVfxFormatError error;
@@ -218,7 +231,7 @@ namespace nkentseu {
 		}
 
 		const renderer::NkParticleInstance *NkVfxEffectInstances(const renderer::NkIParticleStore *s, uint32 &count,
-																uint32 *steps) noexcept {
+																 uint32 *steps) noexcept {
 			count = 0u;
 			if (s == nullptr)
 				return nullptr;

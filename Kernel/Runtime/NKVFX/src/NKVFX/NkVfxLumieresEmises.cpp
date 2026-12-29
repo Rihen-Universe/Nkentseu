@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // NkVfxLumieresEmises.cpp
 // =============================================================================
 // Des braises 3D deviennent quelques lumières : le plan (x, z) passe au noyau sans hôte de NKVFXCore, la hauteur se
@@ -32,7 +34,7 @@ namespace nkentseu {
 		} // namespace
 
 		uint32 NkVfxLightsFromEmbers(const NkVfxEmission3D *embers, uint32 n, float32 cell, NkVfxLight3D *output,
-									   uint32 max, NkVfxLightStats3D *stats) noexcept {
+									 uint32 max, NkVfxLightStats3D *stats) noexcept {
 			NkVfxLightStats3D tally;
 			if (embers == nullptr || output == nullptr) {
 				n = 0u;

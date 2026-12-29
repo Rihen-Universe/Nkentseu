@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 
 /**
  * @file NkVfxLumieresEmises.h
@@ -43,7 +45,7 @@ namespace nkentseu {
 				float32 r = 0.f; ///< somme des énergies
 				float32 g = 0.f;
 				float32 b = 0.f;
-				uint32 count = 0u;	 ///< braises du groupe (fusions comprises)
+				uint32 count = 0u; ///< braises du groupe (fusions comprises)
 		};
 
 		/**
@@ -51,11 +53,11 @@ namespace nkentseu {
 		 * @brief Le compte d'un appel : rien ne disparaît sans être compté.
 		 */
 		struct NkVfxLightStats3D {
-				uint32 embers = 0u;	///< braises retenues par le noyau (énergie > 0)
+				uint32 embers = 0u;		///< braises retenues par le noyau (énergie > 0)
 				uint32 rejected = 0u;	///< braises au-delà de NK_VFX_EMBERS_3D_MAX (non lues)
-				uint32 lights = 0u;	///< lumières rendues
-				uint32 merged = 0u; ///< groupes écartés par le plafond, versés dans le plus proche gardé
-				uint32 overflowed = 0u;	///< braises tombées hors du travail du noyau (trop de cellules)
+				uint32 lights = 0u;		///< lumières rendues
+				uint32 merged = 0u;		///< groupes écartés par le plafond, versés dans le plus proche gardé
+				uint32 overflowed = 0u; ///< braises tombées hors du travail du noyau (trop de cellules)
 		};
 
 		/** @brief Les braises lues en un appel (le tampon de conversion tient sur la pile). */
@@ -77,7 +79,7 @@ namespace nkentseu {
 		 *       braises, pondérée par leur énergie.
 		 */
 		uint32 NkVfxLightsFromEmbers(const NkVfxEmission3D *embers, uint32 n, float32 cell, NkVfxLight3D *output,
-									   uint32 max, NkVfxLightStats3D *stats = nullptr) noexcept;
+									 uint32 max, NkVfxLightStats3D *stats = nullptr) noexcept;
 
 	} // namespace vfx
 } // namespace nkentseu

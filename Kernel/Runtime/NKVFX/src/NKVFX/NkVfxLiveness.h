@@ -1,5 +1,10 @@
 #pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+
+#ifndef __NKENTSEU_NKVFX_NKVFXLIVENESS_H__
+#define __NKENTSEU_NKVFX_NKVFXLIVENESS_H__
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 
 /**
  * @file NkVfxLiveness.h
@@ -32,10 +37,10 @@ namespace nkentseu {
 		 */
 		struct NkLivenessReport {
 				uint32 resLow = 0, resHigh = 0; ///< les deux résolutions mesurées
-				float64 usLow = 0.0;  ///< médiane, en microsecondes, à resLow
-				float64 usHigh = 0.0; ///< médiane, en microsecondes, à resHigh
-				float64 ratio = 0.0;  ///< usHigh / usLow ; 0 si usLow est nul (rien mesuré)
-				uint32 samples = 0;	  ///< échantillons retenus (32 au plus ; 0 si rien n'a été mesuré)
+				float64 usLow = 0.0;			///< médiane, en microsecondes, à resLow
+				float64 usHigh = 0.0;			///< médiane, en microsecondes, à resHigh
+				float64 ratio = 0.0;			///< usHigh / usLow ; 0 si usLow est nul (rien mesuré)
+				uint32 samples = 0;				///< échantillons retenus (32 au plus ; 0 si rien n'a été mesuré)
 		};
 
 		namespace detail {
@@ -56,8 +61,7 @@ namespace nkentseu {
 				return (n & 1u) ? v[n / 2] : 0.5 * (v[n / 2 - 1] + v[n / 2]);
 			}
 
-			NK_FORCE_INLINE float64 NkTimeTicks(NkLivenessTick tick, void *ctx, uint32 res,
-												uint32 count) noexcept {
+			NK_FORCE_INLINE float64 NkTimeTicks(NkLivenessTick tick, void *ctx, uint32 res, uint32 count) noexcept {
 				NkChrono timer;
 				for (uint32 k = 0; k < count; ++k)
 					tick(ctx, res);
@@ -77,9 +81,8 @@ namespace nkentseu {
 		 * @return Le rapport : médianes en microsecondes par tick, et `ratio` = usHigh / usLow.
 		 * @note Un tick de chauffe à chaque résolution précède la mesure. Le seuil de jugement appartient à l'appelant.
 		 */
-		inline NkLivenessReport NkMeasureLiveness(NkLivenessTick tick, void *ctx, uint32 resLow,
-												  uint32 resHigh, uint32 samples,
-												  uint32 ticksPerSample) noexcept {
+		inline NkLivenessReport NkMeasureLiveness(NkLivenessTick tick, void *ctx, uint32 resLow, uint32 resHigh,
+												  uint32 samples, uint32 ticksPerSample) noexcept {
 			NkLivenessReport r;
 			r.resLow = resLow;
 			r.resHigh = resHigh;
@@ -107,3 +110,5 @@ namespace nkentseu {
 
 	} // namespace vfx
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKVFX_NKVFXLIVENESS_H__

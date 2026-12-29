@@ -1,13 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// test_effet_nkvfx.cpp (NKVFX, 24/12/2026, nogee-materiaux-1)
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// test_effet_nkvfx.cpp (NKVFX, 24/12/2026)
 // =============================================================================
 // LE BANC DE L'EFFET .nkvfx DANS LE RENDU 3D (NKVFX/NkVfxEffet.h : le producteur de NKVFXCore devenu le stockage d'un
 // émetteur de NkVFXSystem). Le texte est celui de NKVFXCore/presets/feu.nkvfx. Critères ÉCRITS AVANT LA MESURE :
 //   E1 le plan : après 30 pas de 1/60 s, plan (axeX = +z, axeY = +y) autour de (2, 3, 4), chaque enregistrement vaut
 //      la particule d'un producteur TÉMOIN indépendant (même texte, mêmes pas) posée dans ce plan, à 1e-6 près
 //      (position), taille et angle égaux ; au moins 10 particules. NÉGATIF dans ce binaire : la même comparaison avec
-//      les axes échangés échoue (le critère sait voir une faute de plan). CONTRE-ÉPREUVE : NK_WS_MUTATION=vfx-effet-plan
-//      (x et y échangés dans le produit) le rougit ;
+//      les axes échangés échoue (le critère sait voir une faute de plan). CONTRE-ÉPREUVE :
+//      NK_WS_MUTATION=vfx-effet-plan (x et y échangés dans le produit) le rougit ;
 //   E2 la couleur : l'octet bas de chaque enregistrement est le rouge du producteur (0xRRGGBBAA >> 24), l'octet haut
 //      son alpha ;
 //   E3 ce que l'hôte lit pour sa description 3D : plafond 1024 (celui du feu), un émetteur, additif (« additif=oui ») ;
@@ -25,18 +27,20 @@
 using namespace nkentseu;
 
 namespace {
-	const char kFire[] = "nkvfx 2\n"
-						"systeme graine=1 plafond=1024 espace=monde dimension=2d\n"
-						"emetteur nom=feu graine=1 max=160\n"
-						"apparition debit=70 duree=1 rafale=0 boucle=oui zone=disque rayon=0.18 largeur=0 decalageX=0 decalageY=0\n"
-						"vie min=0.45 max=0.9\n"
-						"mouvement vitesseMin=0.5 vitesseMax=1.2 direction=1.5707964 dispersion=0.32 gravite=-1.6 frein=1.2 graviteX=0\n"
-						"taille debut=0.42 fin=0.08\n"
-						"couleur debut=FFF0A0FF milieu=FF7A1EC8 fin=6E140000\n"
-						"forme type=douce additif=oui\n"
-						"vent prise=0.55 souffle=0\n"
-						"eclairage couleur=FF9A48FF intensite=1.25 portee=5 scintillement=0.3 ombres=oui\n"
-						"fin\n";
+	const char kFire[] =
+		"nkvfx 2\n"
+		"systeme graine=1 plafond=1024 espace=monde dimension=2d\n"
+		"emetteur nom=feu graine=1 max=160\n"
+		"apparition debit=70 duree=1 rafale=0 boucle=oui zone=disque rayon=0.18 largeur=0 decalageX=0 decalageY=0\n"
+		"vie min=0.45 max=0.9\n"
+		"mouvement vitesseMin=0.5 vitesseMax=1.2 direction=1.5707964 dispersion=0.32 gravite=-1.6 frein=1.2 "
+		"graviteX=0\n"
+		"taille debut=0.42 fin=0.08\n"
+		"couleur debut=FFF0A0FF milieu=FF7A1EC8 fin=6E140000\n"
+		"forme type=douce additif=oui\n"
+		"vent prise=0.55 souffle=0\n"
+		"eclairage couleur=FF9A48FF intensite=1.25 portee=5 scintillement=0.3 ombres=oui\n"
+		"fin\n";
 
 	float32 AbsF(float32 x) {
 		return x < 0.f ? -x : x;
@@ -50,7 +54,8 @@ namespace {
 		plane.origin = {2.f, 3.f, 4.f};
 		plane.axisX = {0.f, 0.f, 1.f};
 		plane.axisY = {0.f, 1.f, 0.f};
-		renderer::NkIParticleStore *s = vfx::NkVfxCreateEffectStore(kFire, static_cast<uint32>(sizeof(kFire) - 1u), plane, &info);
+		renderer::NkIParticleStore *s =
+			vfx::NkVfxCreateEffectStore(kFire, static_cast<uint32>(sizeof(kFire) - 1u), plane, &info);
 		if (s == nullptr)
 			return nullptr;
 		for (uint32 k = 0; k < kSteps; ++k)
@@ -70,6 +75,7 @@ namespace {
 			vfx::NkVfxSystem s;
 			vfx::NkVfxParticle pool[1024];
 			vfx::NkVfxProducer p;
+
 			bool Launch() {
 				if (!vfx::NkVfxReadText(kFire, static_cast<uint32>(sizeof(kFire) - 1u), s))
 					return false;
@@ -81,7 +87,8 @@ namespace {
 	};
 
 	/// Vrai si chaque enregistrement est la particule témoin dans le plan (ax, ay) autour de (2, 3, 4).
-	bool InPlane(const renderer::NkParticleInstance *r, uint32 n, const Witness &t, math::NkVec3f ax, math::NkVec3f ay) {
+	bool InPlane(const renderer::NkParticleInstance *r, uint32 n, const Witness &t, math::NkVec3f ax,
+				 math::NkVec3f ay) {
 		if (n != t.p.Count())
 			return false;
 		const vfx::NkVfxParticle *q = t.p.Particles();
@@ -108,8 +115,10 @@ TEST_CASE(NKVFXEffet, E1_LePlan) {
 	const renderer::NkParticleInstance *r = vfx::NkVfxEffectInstances(s, n, &steps);
 	ASSERT_TRUE_MSG(steps == kSteps, "30 pas faits");
 	ASSERT_TRUE_MSG(n >= 10u, "au moins 10 particules");
-	ASSERT_TRUE_MSG(InPlane(r, n, gWitness, {0.f, 0.f, 1.f}, {0.f, 1.f, 0.f}), "chaque particule dans le plan (+z, +y)");
-	ASSERT_TRUE_MSG(!InPlane(r, n, gWitness, {0.f, 1.f, 0.f}, {0.f, 0.f, 1.f}), "négatif : les axes échangés se voient");
+	ASSERT_TRUE_MSG(InPlane(r, n, gWitness, {0.f, 0.f, 1.f}, {0.f, 1.f, 0.f}),
+					"chaque particule dans le plan (+z, +y)");
+	ASSERT_TRUE_MSG(!InPlane(r, n, gWitness, {0.f, 1.f, 0.f}, {0.f, 0.f, 1.f}),
+					"négatif : les axes échangés se voient");
 	Destroy(s);
 }
 

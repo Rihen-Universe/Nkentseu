@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKVFX/NkWaterMeshBuilder.cpp — le producteur d'eau. Voir l'en-tête pour ce
 // qu'il ne sait pas, et pourquoi c'est voulu.
@@ -8,9 +10,8 @@
 namespace nkentseu {
 	namespace vfx {
 
-		uint32 NkWaterBuildVertices(const math::NkMat4f &proj, const math::NkMat4f &view,
-									const math::NkVec3f &eye, const NkWaterMeshParams &p,
-									renderer::NkVertex3D *out, uint32 capacity,
+		uint32 NkWaterBuildVertices(const math::NkMat4f &proj, const math::NkMat4f &view, const math::NkVec3f &eye,
+									const NkWaterMeshParams &p, renderer::NkVertex3D *out, uint32 capacity,
 									uint32 *missing, float32 *jacobianOut) noexcept {
 			if (missing != nullptr)
 				*missing = 0u;
@@ -56,22 +57,18 @@ namespace nkentseu {
 					// producteur de composer les deux — l'oublier dessinerait l'eau à
 					// l'altitude zéro quel que soit le plan, un défaut invisible tant
 					// qu'on ne teste qu'avec baseY = 0.
-					v.pos = math::NkVec3f{w.position.x, p.grid.baseY + w.position.y,
-										  w.position.z};
+					v.pos = math::NkVec3f{w.position.x, p.grid.baseY + w.position.y, w.position.z};
 					v.normal = w.normal;
 					v.tangent = w.tangent;
 					// Les UV viennent des PARAMÈTRES de la grille, pas d'une projection :
 					// uniformes par construction, et gratuits.
-					v.uv = math::NkVec2f{(float32)i / (float32)p.grid.cols,
-										 (float32)j / (float32)p.grid.rows};
+					v.uv = math::NkVec2f{(float32)i / (float32)p.grid.cols, (float32)j / (float32)p.grid.rows};
 					v.uv2 = v.uv;
 					// ⚠️ LA COULEUR EST LA SEULE CHOSE QUE `shade` TOUCHE. La position,
 					// la normale, la tangente et les UV ci-dessus sont écrites AVANT et
 					// ne dépendent d'aucun paramètre de couleur : la géométrie de la
 					// nuit précédente reste identique au bit, quoi qu'on règle ici.
-					v.color = p.shade
-								  ? NkWaterPackColor(NkWaterSurfaceColor(p, w.position.y, w.jacobianXZ))
-								  : p.color;
+					v.color = p.shade ? NkWaterPackColor(NkWaterSurfaceColor(p, w.position.y, w.jacobianXZ)) : p.color;
 					if (jacobianOut != nullptr)
 						jacobianOut[slot] = w.jacobianXZ;
 				}

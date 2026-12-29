@@ -1,5 +1,7 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// test_lumieres_emises.cpp (NKVFX, 10/12/2026, vfx-4)
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// test_lumieres_emises.cpp (NKVFX, 10/12/2026)
 // =============================================================================
 // LE BANC DES LUMIÈRES ÉMISES 3D (NKVFX/NkVfxLumieresEmises), le premier usage de NKVFXCore par NKVFX. Critères ÉCRITS
 // AVANT LA MESURE :
