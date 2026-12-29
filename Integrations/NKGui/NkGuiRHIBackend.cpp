@@ -445,19 +445,19 @@ R"MSL(
         bool NkGuiRHIBackend::CreatePipeline() {
             NkShaderDesc shaderDesc;
             shaderDesc.debugName = "NkGui_Backend";
-            if (mApi == NkGraphicsApi::NK_GFX_API_OPENGL || mApi == NkGraphicsApi::NK_GFX_API_SOFTWARE) {
+            if (mApi == NkGraphicsApi::NK_GraphicsApi_OpenGL || mApi == NkGraphicsApi::NK_GraphicsApi_Software) {
                 shaderDesc.AddGLSL(NkShaderStage::NK_SLStage_Vertex,   kVertGLSL);
                 shaderDesc.AddGLSL(NkShaderStage::NK_SLStage_Fragment, kFragGLSL);
-            } else if (mApi == NkGraphicsApi::NK_GFX_API_DX11) {
+            } else if (mApi == NkGraphicsApi::NK_GraphicsApi_DX11) {
                 shaderDesc.AddHLSL(NkShaderStage::NK_SLStage_Vertex,   kVertHlslDx11, "VSMain");
                 shaderDesc.AddHLSL(NkShaderStage::NK_SLStage_Fragment, kFragHlslDx11, "PSMain");
-            } else if (mApi == NkGraphicsApi::NK_GFX_API_DX12) {
+            } else if (mApi == NkGraphicsApi::NK_GraphicsApi_DX12) {
                 shaderDesc.AddHLSL(NkShaderStage::NK_SLStage_Vertex,   kVertHlslDx12, "VSMain");
                 shaderDesc.AddHLSL(NkShaderStage::NK_SLStage_Fragment, kFragHlslDx12, "PSMain");
-            } else if (mApi == NkGraphicsApi::NK_GFX_API_METAL) {
+            } else if (mApi == NkGraphicsApi::NK_GraphicsApi_Metal) {
                 shaderDesc.AddMSL(NkShaderStage::NK_SLStage_Vertex,   kVertMsl, "nkgui_vs");
                 shaderDesc.AddMSL(NkShaderStage::NK_SLStage_Fragment, kFragMsl, "nkgui_fs");
-            } else if (mApi == NkGraphicsApi::NK_GFX_API_VULKAN) {
+            } else if (mApi == NkGraphicsApi::NK_GraphicsApi_Vulkan) {
                 // SPIR-V PRÉ-COMPILÉ (kVertVk/kFragVk) : la compilation glslang au
                 // runtime corrompt le heap sous clang-mingw (crash Vulkan). (void) sur
                 // CompileVkSpirv pour garder la fonction référencée.
@@ -681,7 +681,7 @@ R"MSL(
                 if (clipW <= 0 || clipH <= 0) continue;
                 NkRect2D scissor{};
                 scissor.x = (int32)x0; scissor.w = clipW; scissor.h = clipH;
-                if (mApi == NkGraphicsApi::NK_GFX_API_OPENGL) {
+                if (mApi == NkGraphicsApi::NK_GraphicsApi_OpenGL) {
                     scissor.y = (int32)fbH - (int32)y1; if (scissor.y < 0) scissor.y = 0;
                 } else {
                     scissor.y = (int32)y0;

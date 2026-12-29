@@ -5,7 +5,7 @@
 # AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #
 # Ce script est le PROCESSUS EXTERNE que NKCraft lance derriere l'interface
-# NkIGenerateur (Applications/NKCraft/src/NKCraft/Genia/NkGenerateur.h).
+# NkIGenerateur (Applications/NKCraft/src/NKCraft/Genia/NkGenerator.h).
 # Python n'est PAS une dependance du build C++ : le modeleur lance ce script,
 # attend, et lit le fichier au chemin `--out`. Rien d'autre ne traverse.
 #

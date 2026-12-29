@@ -109,7 +109,7 @@ int nkmain(const NkEntryState &state) {
 
 	events.AddEventCallback<NkWindowCloseEvent>([&](NkWindowCloseEvent *) { running = false; });
 	events.AddEventCallback<NkKeyPressEvent>([&](NkKeyPressEvent *e) {
-		if (e->GetKey() == NkKey::NK_ESCAPE)
+		if (e->GetKey() == NkKey::NK_Key_Escape)
 			running = false;
 	});
 	// Resize appliqué immédiatement (DX12 flip-model n'aime pas les present à

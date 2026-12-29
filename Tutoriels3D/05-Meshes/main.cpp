@@ -298,9 +298,9 @@ int nkmain(const NkEntryState &state) {
     // Touches d'édition : elles mutent le NkEditMesh, puis on re-triangule.
     events.AddEventCallback<NkKeyPressEvent>([&](NkKeyPressEvent *e) {
         const NkKey k = e->GetKey();
-        if (k == NkKey::NK_ESCAPE) {
+        if (k == NkKey::NK_Key_Escape) {
             running = false;
-        } else if (k == NkKey::NK_E) {
+        } else if (k == NkKey::NK_Key_E) {
             editMesh.SelectAll(); // tout le mesh…
             NkExtrudeParams p;
             p.offset = 0.35f; // …extrudé de 35 cm le long des normales
@@ -308,13 +308,13 @@ int nkmain(const NkEntryState &state) {
                 meshEdit = UploadEditMesh(meshes, editMesh, meshEdit, objV[1], objI[1]);
                 editOps++;
             }
-        } else if (k == NkKey::NK_C) {
+        } else if (k == NkKey::NK_Key_C) {
             editMesh.SelectAll();
             if (editMesh.SubdivideSelectedFaces()) {
                 meshEdit = UploadEditMesh(meshes, editMesh, meshEdit, objV[1], objI[1]);
                 editOps++;
             }
-        } else if (k == NkKey::NK_R) {
+        } else if (k == NkKey::NK_Key_R) {
             ResetEditMesh(editMesh);
             meshEdit = UploadEditMesh(meshes, editMesh, meshEdit, objV[1], objI[1]);
             editOps = 0;

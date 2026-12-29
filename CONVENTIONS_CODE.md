@@ -207,6 +207,10 @@ Gabarit des modules `System`, à reprendre tel quel :
 
 Le `#pragma once` **et** la garde nommée : les deux, pas l'un ou l'autre.
 
+Un fichier neuf commence par la ligne `// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen`, puis ce
+gabarit (décision du 29/12/2026 : on garde les deux). Le nom s'écrit toujours en entier, le nom de famille
+d'abord : « TEUGUIA TADJUIDJE Rodolf Séderis ».
+
 ---
 
 ## 5. Nommage — rappel
@@ -253,6 +257,43 @@ enum class NkGraphicsApi { NK_GraphicsApi_OpenGL, NK_GraphicsApi_DX11, NK_Graphi
 - **Mise en conformité** : par une refonte globale décidée par Rodolf (dans tous les dépôts,
   publics et privés, chaque usage mis à jour, compilation et bancs verts module par module) —
   exception explicite à la règle du §6.
+
+### 5.2 Langue du code — décision de Rodolf, 28/12/2026
+
+« Le code doit être propre, indenté, une instruction par ligne, et des commentaires. Seuls les
+commentaires sont en français, le reste en anglais. »
+
+- **En français** : les commentaires, et eux seuls (avec la documentation et les messages de commit).
+- **En anglais** : tout le reste. Types, fonctions, membres, variables, valeurs d'énumération, noms de
+  fichiers et de dossiers, macros, arguments de la ligne de commande, clés de commandes et de fichiers
+  de réglages, textes de journal destinés au développeur.
+- Le texte montré à l'utilisateur passe par la traduction de l'application, pas par un nom de code.
+- Les anciens noms français restent lisibles par l'en-tête des anciens noms (`NkLegacyNames.h`) le temps
+  de la migration ; on n'en écrit plus de neufs.
+
+### 5.3 Documentation des déclarations
+
+Chaque déclaration publique (classe, structure, énumération, fonction, membre public) porte un commentaire
+de documentation `///` en français, avec les marques :
+
+```cpp
+/// @brief Ce que fait la fonction, en une phrase.
+/// @param pixels Le tableau lu, jamais nul.
+/// @param count Le nombre de pixels.
+/// @return Le nombre de pixels écrits.
+/// @note Une limite assumée, un piège, une mesure.
+template <typename T> // @tparam T : sur un patron
+```
+
+`@brief` toujours ; `@param`, `@return` et `@tparam` dès qu'il y en a ; `@note` pour ce qu'il faut savoir.
+
+### 5.4 Forme et construction
+
+- La forme suit `.clang-format` à la racine du dépôt (tabulations, 120 colonnes) ; ne reformater que ce
+  qu'on touche (§ 6).
+- Aucune bibliothèque standard (`std::`, en-têtes standard) dans le code Nkentseu ; les conteneurs, la
+  mémoire et les chaînes viennent du noyau.
+- Zéro avertissement à la construction.
 
 ---
 

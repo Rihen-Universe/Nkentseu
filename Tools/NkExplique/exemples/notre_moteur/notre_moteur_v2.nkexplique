@@ -1,0 +1,154 @@
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# =====================================================================================================================
+# « On a écrit notre propre moteur », v2 (24/12/2026), 45 s, sans voix. Corrigée après la v1, à la demande de Rodolf :
+#   1. l'architecture vraie, vérifiée dans les .jenga : le noyau en bas ; DEUX moteurs côte à côte sur le noyau, Noge
+#      (3D, sur NKRenderer) et Unkeny (2D et 2,5D, sur NKCanvas) ; au-dessus de Noge, ce qui le lie (Nogee, PV3DE,
+#      NKScena) ; au-dessus d'Unkeny, son éditeur ; NKCode et NKCraft posés directement sur le noyau ;
+#   2. plus de lignes du gabarit à l'écran : la carte montre du vrai C++ du moteur, copié à l'identique de
+#      Kernel/Foundation/NKMath/src/NKMath/NkFunctions.h, lignes 453 à 461, sur la branche documentation-anglais
+#      (0106ada0c) : les deux tabulations communes retirées, la tabulation du corps écrite en quatre espaces.
+# La scène : couches_v2.nkscene (un bloc par module du noyau, compté dans le dépôt).
+# Deux formats : les lignes préfixées « vertical: » ou « horizontal: » ne valent que pour leur format.
+#
+# LES NOMBRES DITS ONT ÉTÉ COMPTÉS DANS LE DÉPÔT (24/12/2026), dossiers qui ont leur propre fichier .jenga :
+#   Kernel/Foundation : 5 ; Kernel/System : 9 ; Kernel/Runtime : 24 (sur 27 dossiers).
+#   commande : for d in Kernel/<couche>/*/; do ls $d*.jenga; done
+# =====================================================================================================================
+
+format vertical 1080 1920 30
+format horizontal 1920 1080 30
+sortie notre_moteur_v2.mp4
+qualite 16
+fond 0E0F11 1F2125
+vignette 0.35
+polices inter inter cousine
+vertical: mots 12% 62 8E9196 FFFFFF C98A5B
+horizontal: mots 13% 56 8E9196 FFFFFF C98A5B
+# sans sol : le fond uni du rendu est remplacé par le dégradé (voir la v1)
+atelier_fond 0.0086 0.0091 0.0103
+atelier_sol aucun
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Les caméras des quatre premiers plans sont celles de la v1 (le noyau n'a pas changé).
+plan intro 4 scene couches_v2.nkscene
+vertical: camera 0 2.955 1.839 2.399 0.074 0.319 -0.019 focale 35
+horizontal: camera 0 2.460 1.475 1.963 0.074 0.342 -0.039 focale 40
+dit 0.2 3.8 "On a écrit | notre propre moteur."
+pastille 0.8 4 "Nkentseu" 50% 88% couleur E9B45A
+
+# ---------------------------------------------------------------------------------------------------------------------
+plan fondation 5
+vertical: camera 0 3.287 2.436 3.387 0.287 0.358 -0.187 focale 35
+vertical: camera 1 3.155 2.641 3.631 0.277 0.512 -0.188 focale 35
+horizontal: camera 0 1.156 1.585 3.015 -0.784 0.365 0.703 focale 40
+horizontal: camera 1 1.026 1.755 3.161 -0.851 0.495 0.669 focale 40
+decaler sys_* 0.2 1.6 0 0.30 0
+decaler exec_* 0.2 1.6 0 0.30 0
+decaler mot_* 0.2 1.6 0 0.30 0
+decaler edi_* 0.2 1.6 0 0.30 0
+dit 0.2 4.8 "Tout en bas, | la fondation : | plateforme, cœur, | maths, mémoire."
+vertical: etiquette 1.4 5 "Fondation · 5 modules" 0.80 0.04 -0.50 vers 70 0
+horizontal: etiquette 1.4 5 "Fondation · 5 modules" -0.80 0.04 0.50 vers -90 0
+
+# ---------------------------------------------------------------------------------------------------------------------
+plan systeme 5
+vertical: camera 0 3.006 2.819 3.869 0.274 0.644 -0.181 focale 35
+horizontal: camera 0 0.915 2.020 3.464 -0.978 0.653 0.659 focale 40
+decaler exec_* 0.2 1.6 0 0.60 0
+decaler mot_* 0.2 1.6 0 0.60 0
+decaler edi_* 0.2 1.6 0 0.60 0
+dit 0.2 4.8 "Au-dessus, | le système : | fichiers, fils, | temps, réseau."
+vertical: etiquette 0 5 "Fondation · 5 modules" 0.80 0.04 -0.50 vers 70 0
+horizontal: etiquette 0 5 "Fondation · 5 modules" -0.80 0.04 0.50 vers -90 0
+vertical: etiquette 1.4 5 "Système · 9 modules" 0.80 0.21 -0.50 suit sys_* vers 70 0
+horizontal: etiquette 1.4 5 "Système · 9 modules" -0.80 0.21 0.50 suit sys_* vers -90 0
+
+# ---------------------------------------------------------------------------------------------------------------------
+plan execution 5
+vertical: camera 0 3.304 2.862 3.681 0.272 0.773 -0.198 focale 35
+horizontal: camera 0 1.296 2.254 3.755 -1.019 0.810 0.791 focale 40
+decaler mot_* 0.2 1.6 0 0.90 0
+decaler edi_* 0.2 1.6 0 0.90 0
+dit 0.2 4.8 "Puis l'exécution : | fenêtres, physique, | son, et le rendu."
+vertical: etiquette 1.4 5 "Exécution · 24 modules" 0.80 0.38 -0.50 suit exec_* vers 70 0
+horizontal: etiquette 1.4 5 "Exécution · 24 modules" -0.80 0.38 0.50 suit exec_* vers -90 0
+pastille 3.0 5 "rendu : NKRHI · NKRenderer · NKCanvas" 50% 88% couleur 6FA0F5
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Les deux moteurs, côte à côte sur le noyau ; leurs éditeurs se lèvent au-dessus d'eux.
+plan moteurs 6
+vertical: camera 0 1.278 3.051 5.285 -0.041 1.000 0.010 focale 35
+vertical: camera 5 1.278 3.051 5.285 -0.041 1.000 0.010 focale 35
+horizontal: camera 0 0.870 2.713 3.722 -0.079 1.238 -0.073 focale 40
+horizontal: camera 5 0.870 2.713 3.722 -0.079 1.238 -0.073 focale 40
+decaler edi_* 0.2 1.6 0 1.20 0
+dit 0.2 5.8 "Sur ce noyau, | deux moteurs : | Noge pour la 3D, | Unkeny pour la 2D."
+etiquette 1.6 6 "Noge · moteur 3D" -0.75 0.56 -0.43 suit mot_* vers -70 0
+etiquette 2.4 6 "Unkeny · 2D et 2,5D" 0.75 0.56 -0.43 suit mot_* vers 70 0
+pastille 3.4 6 "Noge sur NKRenderer · Unkeny sur NKCanvas" 50% 88% couleur F2A65A
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Au-dessus de chaque moteur, ce qui le lie.
+plan editeurs 6
+vertical: camera 0 0.756 2.408 3.261 -0.060 1.683 -0.003 focale 35
+vertical: camera 5 0.756 2.408 3.261 -0.060 1.683 -0.003 focale 35
+horizontal: camera 0 0.550 2.428 2.393 -0.061 1.885 -0.048 focale 40
+horizontal: camera 5 0.550 2.428 2.393 -0.061 1.885 -0.048 focale 40
+dit 0.2 5.8 "Sur Noge : | Nogee, PV3DE | et NKScena. | Sur Unkeny, | son éditeur."
+vertical: etiquette 1.0 6 "Nogee" -0.63 0.69 -0.15 suit edi_* vers 0 -120
+vertical: etiquette 1.6 6 "PV3DE" -0.40 0.69 -0.15 suit edi_* vers 0 -200
+vertical: etiquette 2.2 6 "NKScena" -0.17 0.69 -0.15 suit edi_* vers 0 -120
+vertical: etiquette 3.4 6 "UnkenyEditor" 0.40 0.69 -0.15 suit edi_* vers 0 -200
+horizontal: etiquette 1.0 6 "Nogee" -0.63 0.69 -0.15 suit edi_* vers -60 -120
+horizontal: etiquette 1.6 6 "PV3DE" -0.40 0.69 -0.15 suit edi_* vers 0 -170
+horizontal: etiquette 2.2 6 "NKScena" -0.17 0.69 -0.15 suit edi_* vers 60 -120
+horizontal: etiquette 3.4 6 "UnkenyEditor" 0.40 0.69 -0.15 suit edi_* vers 0 -170
+
+# ---------------------------------------------------------------------------------------------------------------------
+# NKCode et NKCraft : posés directement sur le noyau, à côté des moteurs (ils n'en lient aucun).
+plan outils 5
+vertical: camera 0 1.454 3.039 5.976 -0.037 1.383 0.014 focale 35
+vertical: camera 4 1.454 3.039 5.976 -0.037 1.383 0.014 focale 35
+horizontal: camera 0 0.783 2.421 3.406 -0.071 1.186 -0.013 focale 40
+horizontal: camera 4 0.783 2.421 3.406 -0.071 1.186 -0.013 focale 40
+dit 0.2 4.8 "NKCode et NKCraft | se posent | directement | sur le noyau."
+etiquette 1.0 5 "NKCode" -0.75 0.55 0.34 suit mot_* vers -70 0
+etiquette 1.6 5 "NKCraft" 0.75 0.55 0.34 suit mot_* vers 70 0
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Du vrai C++ du moteur : Kernel/Foundation/NKMath/src/NKMath/NkFunctions.h, lignes 453 à 461 (documentation-anglais).
+plan code 6
+vertical: camera 0 1.454 3.039 5.976 -0.037 1.383 0.014 focale 35
+vertical: camera 1.2 2.145 3.121 8.690 0.075 -0.100 0.409 focale 35
+vertical: camera 5.5 2.145 3.121 8.690 0.075 -0.100 0.409 focale 35
+horizontal: camera 0 0.783 2.421 3.406 -0.071 1.186 -0.013 focale 40
+horizontal: camera 1.2 -0.697 2.486 3.984 -1.601 1.080 0.369 focale 40
+horizontal: camera 5.5 -0.697 2.486 3.984 -1.601 1.080 0.369 focale 40
+dit 0.2 5.8 "Le moteur | est écrit en C++. | Voici une fonction | de NKMath."
+vertical: code 1.2 6 4% 52% 92% 34% "// NKMath/NkFunctions.h" couleur 5FAE6E
+horizontal: code 1.2 6 4% 24% 52% 56% "// NKMath/NkFunctions.h" couleur 5FAE6E
+| /**
+|  * @brief Convertit un angle de degrés en radians (float64)
+|  * @param degrees Angle en degrés
+|  * @return Angle équivalent en radians
+|  */
+| NK_FORCE_INLINE
+| float64 NkRadiansFromDegrees(float64 degrees) noexcept {
+|     return degrees * DEG_TO_RAD;
+| }
+pastille 3.0 6 "NKMath · une fonction documentée" 50% 92% couleur 5FAE6E
+
+# ---------------------------------------------------------------------------------------------------------------------
+plan fin 3
+vertical: camera 0 2.145 3.121 8.690 0.075 -0.100 0.409 focale 35
+vertical: camera 1.5 3.329 2.012 1.824 0.084 0.344 -0.051 focale 35
+vertical: camera 3 3.029 1.915 1.945 0.088 0.336 -0.039 focale 35
+horizontal: camera 0 -0.697 2.486 3.984 -1.601 1.080 0.369 focale 40
+horizontal: camera 1.5 2.741 1.624 1.458 0.078 0.381 -0.080 focale 40
+horizontal: camera 3 2.466 1.523 1.538 0.087 0.363 -0.067 focale 40
+decaler sys_* 0.1 1.4 0 0 0
+decaler exec_* 0.1 1.4 0 0 0
+decaler mot_* 0.1 1.4 0 0 0
+decaler edi_* 0.1 1.4 0 0 0
+dit 0.3 2.9 "Nkentseu."
+pastille 1.2 3 "Rihen Universe" 50% 88% couleur E9B45A

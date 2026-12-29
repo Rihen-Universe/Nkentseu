@@ -1,0 +1,50 @@
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+"""NkExplique : l'outil des vidéos explicatives de Rihen.
+
+Rodolf (24/12/2026) : des vidéos explicatives courtes, dans le style d'une référence qu'il a envoyée (objets 3D sobres
+sur fond sombre, vues éclatées, mots surlignés un à un, cartes de code, pastilles), RENDUES PAR NOTRE MOTEUR, pour
+présenter nos logiciels ; en deux formats, vertical (réseaux courts) et horizontal (YouTube).
+
+Un gabarit texte (.nkexplique) décrit la vidéo. NkExplique en tire la liste de l'atelier de NKCraft (une vue 3D par
+image), puis compose chaque image (le rendu 3D, les mots, les étiquettes, les cartes) et encode le film en H.264
+(NkH264Encoder). Outil de LIGNE DE COMMANDE, sans GPU ni fenêtre. Voir README.md ; banc : NkExplique --banc=<dossier>.
+"""
+from Jenga import *
+from jengaconfig import *
+
+with project("NkExplique"):
+    consoleapp()
+    language("C++")
+    cppdialect("C++17")
+    location(".")
+    files([
+        "src/main.cpp",
+        "src/NkExpliqueGabarit.cpp",
+        "src/NkExpliqueTemps.cpp",
+        "src/NkExplique2D.cpp",
+        "src/NkExpliqueComposition.cpp",
+        "src/NkExpliqueBanc.cpp",
+    ])
+
+    nkentseudependson(
+        ["NKMedia", "NKImage", "NKStream", "NKFileSystem", "NKFont", "NKMath", "NKLogger",
+         "NKContainers", "NKMemory", "NKCore", "NKPlatform", "NKThreading", "NKTime"],
+        extra_includes=["src"],
+    )
+
+    objdir("%{wks.location}/Build/Obj/%{cfg.buildcfg}-%{cfg.system}/%{prj.name}")
+    targetdir("%{wks.location}/Build/Bin/%{cfg.buildcfg}-%{cfg.system}/%{prj.name}")
+
+    with filter("system:Windows && !options:windows-runtime=uwp && !system:XboxSeries && !system:XboxOne"):
+        usetoolchain(TC_WINDOWS)
+        defines(["WIN32_LEAN_AND_MEAN", "_UNICODE", "UNICODE"])
+        links(["user32"])
+
+    with filter("config:Debug"):
+        defines(["_DEBUG", "DEBUG"])
+        optimize("Off")
+        symbols(True)
+
+    with filter("config:Release"):
+        defines(["NDEBUG"])
+        optimize("Speed")

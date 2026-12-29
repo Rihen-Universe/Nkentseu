@@ -72,8 +72,8 @@ namespace tuto {
 					}
 				});
 				events.AddEventCallback<NkMouseMoveEvent>([this](NkMouseMoveEvent *e) {
-					const bool left = e->IsButtonDown(NkMouseButton::NK_MB_LEFT);
-					const bool middle = e->IsButtonDown(NkMouseButton::NK_MB_MIDDLE);
+					const bool left = e->IsButtonDown(NkMouseButton::NK_MouseButton_Left);
+					const bool middle = e->IsButtonDown(NkMouseButton::NK_MouseButton_Middle);
 					if (!left && !middle)
 						return;
 					const float32 dx = (float32)e->GetDeltaX();
@@ -149,13 +149,13 @@ namespace tuto {
 			void Update(float32 dt) {
 				const float32 step = moveSpeed * dt;
 				float32 fwd = 0.f, right = 0.f;
-				if (NkInput.IsKeyDown(NkKey::NK_W))
+				if (NkInput.IsKeyDown(NkKey::NK_Key_W))
 					fwd += step;
-				if (NkInput.IsKeyDown(NkKey::NK_S))
+				if (NkInput.IsKeyDown(NkKey::NK_Key_S))
 					fwd -= step;
-				if (NkInput.IsKeyDown(NkKey::NK_D))
+				if (NkInput.IsKeyDown(NkKey::NK_Key_D))
 					right += step;
-				if (NkInput.IsKeyDown(NkKey::NK_A))
+				if (NkInput.IsKeyDown(NkKey::NK_Key_A))
 					right -= step;
 				if (fwd != 0.f || right != 0.f)
 					orbit.MoveCameraRelative(right, 0.f, fwd);

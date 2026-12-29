@@ -153,7 +153,7 @@ LE CONFINEMENT DE VORTICITÉ, ET LA GRILLE BRANCHÉE ».
   la vitesse incidente en pointille rouge, le sol, la trajectoire balistique de
   chaque goutte sur 0,45 s (petrole Rihen) et sa position a 0,15 s (orange Rihen).
   Produite par `Build/Tests/Release-Windows/NKRenderer_Tests.exe` (temoins de
-  `Kernel/Runtime/NKRenderer/tests/test_eau_sph.cpp`).
+  `Kernel/Runtime/NKRenderer/tests/test_water_sph.cpp`).
   ⚠️ **CE N'EST PAS UNE CAPTURE DU MOTEUR.** Aucun GPU, aucune fenetre : c'est un
   trace dessine par le banc a partir des chiffres qu'il vient de mesurer. La
   difference avec les autres images de ce dossier est reelle et je la dis :
@@ -209,7 +209,7 @@ avant l'advection conservative en flux**. Elles ne sont pas fausses : elles sont
 les trois pièces qui le montrent :
 
 1. **LE CODE.** Les deux sont rendues par **le même appel, avec les mêmes quatre
-   arguments** — `ConstruirePanache(g, false, 255, 0.f)` (`rendu.cpp`, palier ② et
+   arguments** — `ConstruirePanache(g, false, 255, 0.f)` (`render.cpp`, palier ② et
    `ImagesDuConfinement`), même caméra, même rendu. Le solveur est **déterministe
    et sans GPU** : deux appels identiques *doivent* rendre les mêmes octets.
 2. **L'HISTORIQUE.** Le blob de `fumee_colonne` est **le même à `e2692098d` et à

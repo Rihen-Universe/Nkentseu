@@ -240,16 +240,16 @@ float4 PSMain(PSIn i) : SV_Target {
             NkShaderDesc shaderDesc;
             shaderDesc.debugName = "NkUI_Backend";
 
-            if (mApi == NkGraphicsApi::NK_GFX_API_OPENGL || mApi == NkGraphicsApi::NK_GFX_API_SOFTWARE) {
+            if (mApi == NkGraphicsApi::NK_GraphicsApi_OpenGL || mApi == NkGraphicsApi::NK_GraphicsApi_Software) {
                 shaderDesc.AddGLSL(NkShaderStage::NK_SLStage_Vertex, kVertGLSL);
                 shaderDesc.AddGLSL(NkShaderStage::NK_SLStage_Fragment, kFragGLSL);
-            } else if (mApi == NkGraphicsApi::NK_GFX_API_DX11) {
+            } else if (mApi == NkGraphicsApi::NK_GraphicsApi_DX11) {
                 shaderDesc.AddHLSL(NkShaderStage::NK_SLStage_Vertex, kVertHlslDx11, "VSMain");
                 shaderDesc.AddHLSL(NkShaderStage::NK_SLStage_Fragment, kFragHlslDx11, "PSMain");
-            } else if (mApi == NkGraphicsApi::NK_GFX_API_DX12) {
+            } else if (mApi == NkGraphicsApi::NK_GraphicsApi_DX12) {
                 shaderDesc.AddHLSL(NkShaderStage::NK_SLStage_Vertex, kVertHlslDx12, "VSMain");
                 shaderDesc.AddHLSL(NkShaderStage::NK_SLStage_Fragment, kFragHlslDx12, "PSMain");
-            } else if (mApi == NkGraphicsApi::NK_GFX_API_VULKAN) {
+            } else if (mApi == NkGraphicsApi::NK_GraphicsApi_Vulkan) {
                 NkShaderConvertResult vert = CompileVkSpirv(kVertVk, NkSLStage::NK_SLStage_Vertex, "NkUIBackend.vert");
                 NkShaderConvertResult frag = CompileVkSpirv(kFragVk, NkSLStage::NK_SLStage_Fragment, "NkUIBackend.frag");
                 if (!vert.success || !frag.success) {
@@ -427,7 +427,7 @@ float4 PSMain(PSIn i) : SV_Target {
 
             NkDescSetHandle set = mWhiteDescSet;
             if (resolvedId != 0) {
-                const TextureEntry* entry = mTextures.Find(resolvedId);
+                const NkTextureEntry* entry = mTextures.Find(resolvedId);
                 if (entry && entry->descSet.IsValid()) {
                     set = entry->descSet;
                 }
@@ -437,11 +437,11 @@ float4 PSMain(PSIn i) : SV_Target {
             mBoundTexId = resolvedId;
         }
 
-        void NkUIRHIBackend::RetireTextureEntry(const TextureEntry& entry) {
+        void NkUIRHIBackend::RetireTextureEntry(const NkTextureEntry& entry) {
             if (!entry.texture.IsValid() && !entry.descSet.IsValid()) {
                 return;
             }
-            RetiredTextureEntry retired{};
+            NkRetiredTextureEntry retired{};
             retired.entry = entry;
             retired.retireFrame = mFrameIndex;
             mRetiredTextures.PushBack(retired);
@@ -454,7 +454,7 @@ float4 PSMain(PSIn i) : SV_Target {
 
             usize writeIndex = 0;
             for (usize i = 0; i < mRetiredTextures.Size(); ++i) {
-                RetiredTextureEntry& retired = mRetiredTextures[i];
+                NkRetiredTextureEntry& retired = mRetiredTextures[i];
                 const uint64 age = mFrameIndex - retired.retireFrame;
                 if (age >= kRetireDelayFrames) {
                     if (retired.entry.descSet.IsValid()) {
@@ -584,7 +584,7 @@ float4 PSMain(PSIn i) : SV_Target {
                         scissor.x = static_cast<int32>(x0);
                         scissor.w = clipW;
                         scissor.h = clipH;
-                        if (mApi == NkGraphicsApi::NK_GFX_API_OPENGL) {
+                        if (mApi == NkGraphicsApi::NK_GraphicsApi_OpenGL) {
                             // NkUI clip rects are top-left based; OpenGL scissor is bottom-left based.
                             scissor.y = static_cast<int32>(fbH) - static_cast<int32>(y1);
                             if (scissor.y < 0) {
@@ -633,7 +633,7 @@ float4 PSMain(PSIn i) : SV_Target {
                 uploadData = converted;
             }
 
-            TextureEntry* existing = mTextures.Find(texId);
+            NkTextureEntry* existing = mTextures.Find(texId);
             const bool canReuse =
                 existing
                 && existing->texture.IsValid()
@@ -682,7 +682,7 @@ float4 PSMain(PSIn i) : SV_Target {
                 existing->width = width;
                 existing->height = height;
             } else {
-                TextureEntry entry;
+                NkTextureEntry entry;
                 entry.texture = texture;
                 entry.descSet = descSet;
                 entry.width = width;
@@ -701,7 +701,7 @@ float4 PSMain(PSIn i) : SV_Target {
                 return false;
             }
 
-            TextureEntry* existing = mTextures.Find(texId);
+            NkTextureEntry* existing = mTextures.Find(texId);
             if (existing && existing->external && existing->texture.id == texture.id) {
                 existing->width = width;
                 existing->height = height;
@@ -721,7 +721,7 @@ float4 PSMain(PSIn i) : SV_Target {
                 existing->height = height;
                 existing->external = true;
             } else {
-                TextureEntry entry;
+                NkTextureEntry entry;
                 entry.texture = texture;
                 entry.descSet = descSet;
                 entry.width = width;
@@ -736,7 +736,7 @@ float4 PSMain(PSIn i) : SV_Target {
         }
 
         void NkUIRHIBackend::UnregisterExternalTexture(uint32 texId) {
-            TextureEntry* existing = mTextures.Find(texId);
+            NkTextureEntry* existing = mTextures.Find(texId);
             if (!existing) {
                 return;
             }
@@ -759,7 +759,7 @@ float4 PSMain(PSIn i) : SV_Target {
             if (texId == 0) {
                 return true;
             }
-            const TextureEntry* entry = mTextures.Find(texId);
+            const NkTextureEntry* entry = mTextures.Find(texId);
             return entry && entry->texture.IsValid() && entry->descSet.IsValid();
         }
 

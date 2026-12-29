@@ -45,7 +45,7 @@ int nkmain(const NkEntryState &state) {
 	events.AddEventCallback<NkWindowCloseEvent>([&](NkWindowCloseEvent *) { running = false; });
 	events.AddEventCallback<NkKeyPressEvent>([&](NkKeyPressEvent *e) {
 		logger.Info("[Tuto01] Touche pressee : {0}", e->ToString());
-		if (e->GetKey() == NkKey::NK_ESCAPE)
+		if (e->GetKey() == NkKey::NK_Key_Escape)
 			running = false;
 	});
 	events.AddEventCallback<NkWindowResizeEvent>([&](NkWindowResizeEvent *e) {

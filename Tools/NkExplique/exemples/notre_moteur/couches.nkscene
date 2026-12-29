@@ -1,0 +1,38 @@
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# Les couches de Nkentseu, de la fondation aux applications (vidéo explicative « notre propre moteur », 24/12/2026).
+# Chaque couche : un plateau sombre, et dessus UN BLOC PAR MODULE, compté dans le dépôt le 24/12/2026 :
+#   Fondation   : 5 blocs  = les dossiers de Kernel/Foundation qui ont leur fichier .jenga
+#   Système     : 9 blocs  = ceux de Kernel/System
+#   Exécution   : 24 blocs = ceux de Kernel/Runtime (27 dossiers, dont 24 avec leur .jenga)
+#   Noge        : le moteur de jeu (Engine/Noge), un bloc
+#   Applications: 4 tuiles = Unkeny, NKCraft, NKCode, PV3DE (les applications nommées dans la vidéo)
+# ⚠️ LE DOCUMENT EST CENTRÉ (x et z symétriques) ET POSÉ AU SOL (y min = 0) : la pose de l'atelier ne le déplace donc
+#    pas, et les ancres des étiquettes du gabarit (repère du document) tombent juste. « repete N » ajoute N copies.
+# ⚠️ LA GARDE D'ÉCHELLE DE L'ATELIER exclut une partie sans attache plus de 10 fois plus grande que la médiane des
+#    autres : les plateaux (1,60 m) tombaient avec des blocs d'exécution de 0,13 m (médiane 0,13 : 12 fois). Les
+#    blocs d'exécution font donc 0,15 x 0,17 (médiane 0,17 : 9,4 fois).
+scene couches_nkentseu
+
+# ── Fondation (base y = 0) ──
+partie fond_plateau forme cube taille 1.60 0.08 1.00 biseau 0.025 3 centre 0.00 0.04 0.00 couleur 0.20 0.21 0.23
+partie fond_bloc forme cube taille 0.22 0.08 0.22 biseau 0.02 3 centre -0.60 0.12 0.00 repete 4 0.30 0.00 0.00 couleur 0.93 0.68 0.32
+
+# ── Système (base y = 0,17) : 3 x 3 ──
+partie sys_plateau forme cube taille 1.60 0.08 1.00 biseau 0.025 3 centre 0.00 0.21 0.00 couleur 0.20 0.21 0.23
+partie sys_bloc_a forme cube taille 0.20 0.08 0.20 biseau 0.02 3 centre -0.30 0.29 -0.27 repete 2 0.30 0.00 0.00 couleur 0.30 0.72 0.66
+partie sys_bloc_b forme cube taille 0.20 0.08 0.20 biseau 0.02 3 centre -0.30 0.29 0.00 repete 2 0.30 0.00 0.00 couleur 0.30 0.72 0.66
+partie sys_bloc_c forme cube taille 0.20 0.08 0.20 biseau 0.02 3 centre -0.30 0.29 0.27 repete 2 0.30 0.00 0.00 couleur 0.30 0.72 0.66
+
+# ── Exécution (base y = 0,34) : 8 x 3 ──
+partie exec_plateau forme cube taille 1.60 0.08 1.00 biseau 0.025 3 centre 0.00 0.38 0.00 couleur 0.20 0.21 0.23
+partie exec_bloc_a forme cube taille 0.15 0.08 0.17 biseau 0.015 3 centre -0.63 0.46 -0.27 repete 7 0.18 0.00 0.00 couleur 0.36 0.56 0.95
+partie exec_bloc_b forme cube taille 0.15 0.08 0.17 biseau 0.015 3 centre -0.63 0.46 0.00 repete 7 0.18 0.00 0.00 couleur 0.36 0.56 0.95
+partie exec_bloc_c forme cube taille 0.15 0.08 0.17 biseau 0.015 3 centre -0.63 0.46 0.27 repete 7 0.18 0.00 0.00 couleur 0.36 0.56 0.95
+
+# ── Noge, le moteur de jeu (base y = 0,51) ──
+partie noge_plateau forme cube taille 1.60 0.08 1.00 biseau 0.025 3 centre 0.00 0.55 0.00 couleur 0.20 0.21 0.23
+partie noge_bloc forme cube taille 0.90 0.10 0.60 biseau 0.03 3 centre 0.00 0.64 0.00 couleur 0.96 0.45 0.22
+
+# ── Applications (base y = 0,70) : 4 tuiles ──
+partie app_plateau forme cube taille 1.60 0.08 1.00 biseau 0.025 3 centre 0.00 0.74 0.00 couleur 0.20 0.21 0.23
+partie app_tuile forme cube taille 0.30 0.08 0.50 biseau 0.02 3 centre -0.54 0.82 0.00 repete 3 0.36 0.00 0.00 couleur 0.90 0.88 0.84

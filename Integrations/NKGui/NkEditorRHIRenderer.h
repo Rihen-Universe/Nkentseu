@@ -40,7 +40,7 @@
 #include "NKRHI/Core/NkIDevice.h"
 #include "NKRHI/Commands/NkICommandBuffer.h"
 #include "NKLogger/NkLog.h"
-#include <cstdio> // (15/12/2026, rendu-tr-socle-10) printf : la ligne « dorsal cree » lue par les bancs
+#include <cstdio> // (15/12/2026) printf : la ligne « dorsal cree » lue par les bancs
 
 namespace nkentseu {
 	namespace nkgui {
@@ -66,37 +66,37 @@ namespace nkentseu {
 
 					NkDeviceInitInfo di;
 					switch (api) {
-						case editorkit::NkEditorGfxApi::OpenGL:
-							di.api = NkGraphicsApi::NK_GFX_API_OPENGL;
+						case editorkit::NkEditorGfxApi::NK_EditorGfxApi_OpenGL:
+							di.api = NkGraphicsApi::NK_GraphicsApi_OpenGL;
 							break;
-						case editorkit::NkEditorGfxApi::Vulkan:
-							di.api = NkGraphicsApi::NK_GFX_API_VULKAN;
+						case editorkit::NkEditorGfxApi::NK_EditorGfxApi_Vulkan:
+							di.api = NkGraphicsApi::NK_GraphicsApi_Vulkan;
 							break;
-						case editorkit::NkEditorGfxApi::DX11:
-							di.api = NkGraphicsApi::NK_GFX_API_DX11;
+						case editorkit::NkEditorGfxApi::NK_EditorGfxApi_DX11:
+							di.api = NkGraphicsApi::NK_GraphicsApi_DX11;
 							break;
-						case editorkit::NkEditorGfxApi::DX12:
-							di.api = NkGraphicsApi::NK_GFX_API_DX12;
+						case editorkit::NkEditorGfxApi::NK_EditorGfxApi_DX12:
+							di.api = NkGraphicsApi::NK_GraphicsApi_DX12;
 							break;
-						case editorkit::NkEditorGfxApi::Metal:
+						case editorkit::NkEditorGfxApi::NK_EditorGfxApi_Metal:
 							// Atteignable UNIQUEMENT sur Apple (garde ci-dessus).
-							di.api = NkGraphicsApi::NK_GFX_API_METAL;
+							di.api = NkGraphicsApi::NK_GraphicsApi_Metal;
 							break;
-						case editorkit::NkEditorGfxApi::Software:
-							di.api = NkGraphicsApi::NK_GFX_API_SOFTWARE;
+						case editorkit::NkEditorGfxApi::NK_EditorGfxApi_Software:
+							di.api = NkGraphicsApi::NK_GraphicsApi_Software;
 							break;
 						default:
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
-							di.api = NkGraphicsApi::NK_GFX_API_DX11;
+							di.api = NkGraphicsApi::NK_GraphicsApi_DX11;
 #elif defined(NKENTSEU_PLATFORM_MACOS) || defined(NKENTSEU_PLATFORM_IOS)
 							// Sur Apple, l'OpenGL de NKRHI n'existe pas (refus nomme) et
 							// le device Metal n'a pas encore de MSL pour NKGui : `auto`
 							// y retombait sur OpenGL et NKCraft refusait de s'ouvrir. Le
 							// rendu logiciel est le seul dorsal qui tient aujourd'hui
 							// (CI macOS du 2026-09-30, voir NkDeviceFactory.cpp).
-							di.api = NkGraphicsApi::NK_GFX_API_SOFTWARE;
+							di.api = NkGraphicsApi::NK_GraphicsApi_Software;
 #else
-							di.api = NkGraphicsApi::NK_GFX_API_OPENGL;
+							di.api = NkGraphicsApi::NK_GraphicsApi_OpenGL;
 #endif
 							break;
 					}
@@ -106,12 +106,12 @@ namespace nkentseu {
 					di.context.swapchainFormat = NkSwapchainFormat::NK_SwapchainFormat_BGRA8_Unorm;
 
 					mDev = NkDeviceFactory::CreateWithFallback(
-						di, {di.api, NkGraphicsApi::NK_GFX_API_VULKAN, NkGraphicsApi::NK_GFX_API_OPENGL});
+						di, {di.api, NkGraphicsApi::NK_GraphicsApi_Vulkan, NkGraphicsApi::NK_GraphicsApi_OpenGL});
 					if (!mDev || !mDev->IsValid()) {
 						logger.Errorf("[NkEditorRHI] device echec\n");
 						return false;
 					}
-					// (15/12/2026, rendu-tr-socle-10) LE DORSAL REELLEMENT CREE, sur la sortie standard. Le repli de
+					// (15/12/2026) LE DORSAL REELLEMENT CREE, sur la sortie standard. Le repli de
 					// CreateWithFallback (ci-dessus) donnait un Vulkan quand DX12 refusait de demarrer (dxcompiler.dll
 					// absente de la copie des bancs) : les mesures « dx12 » etaient du Vulkan, sans que rien ne le dise.
 					// Le repli reste permis (production), mais il se DIT ; les bancs lisent cette ligne et rougissent
@@ -459,8 +459,8 @@ namespace nkentseu {
 					mDev->WaitIdle();
 					const uint32 w = mCapW, h = mCapH;
 					const NkGraphicsApi api = mDev->GetApi();
-					const bool bas = api == NkGraphicsApi::NK_GFX_API_OPENGL; // OpenGL range la ligne du BAS d'abord
-					const uint32 pas = (api == NkGraphicsApi::NK_GFX_API_DX12) ? ((w * 4u + 255u) & ~255u) : w * 4u;
+					const bool bas = api == NkGraphicsApi::NK_GraphicsApi_OpenGL; // OpenGL range la ligne du BAS d'abord
+					const uint32 pas = (api == NkGraphicsApi::NK_GraphicsApi_DX12) ? ((w * 4u + 255u) & ~255u) : w * 4u;
 					const NkGPUFormat fc = mDev->GetSwapchainFormat();
 					const bool bgra = fc == NkGPUFormat::NK_GPUFormat_BGRA8_Unorm || fc == NkGPUFormat::NK_GPUFormat_BGRA8_SRGB;
 					NkMappedMemory m = mDev->MapBuffer(mCapBuf);

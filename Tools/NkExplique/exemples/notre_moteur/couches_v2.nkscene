@@ -1,0 +1,43 @@
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# Les couches de Nkentseu, v2 (vidéo explicative « notre propre moteur », 24/12/2026, corrigée après la v1).
+# Le noyau (Kernel), un bloc par module, compté dans le dépôt le 24/12/2026 :
+#   Fondation   : 5 blocs  = les dossiers de Kernel/Foundation qui ont leur fichier .jenga
+#   Système     : 9 blocs  = ceux de Kernel/System
+#   Exécution   : 24 blocs = ceux de Kernel/Runtime (27 dossiers, dont 24 avec leur .jenga)
+# Sur le noyau, DEUX moteurs côte à côte (vérifié dans les .jenga le 24/12/2026) :
+#   Noge   (Engine/Noge)   : le moteur 3D, sur NKRenderer ; au-dessus, ce qui le lie : Nogee, PV3DE, NKScena ;
+#   Unkeny (Engine/Unkeny) : le moteur 2D et 2,5D, sur NKCanvas ; au-dessus, son éditeur (UnkenyEditor).
+# Et, posés directement sur le noyau (ils ne lient aucun des deux moteurs) : NKCode et NKCraft.
+# ⚠️ LE DOCUMENT EST CENTRÉ (x et z symétriques, les plateaux le bornent) ET POSÉ AU SOL (y min = 0) : la pose de
+#    l'atelier ne le déplace pas, et les ancres des étiquettes du gabarit tombent juste. « repete N » ajoute N copies.
+# ⚠️ GARDE D'ÉCHELLE DE L'ATELIER : une partie sans attache plus de 10 fois plus grande que la médiane des autres est
+#    exclue ; les blocs d'exécution font 0,15 x 0,17 (voir couches.nkscene, la v1).
+scene couches_nkentseu_v2
+
+# ── Fondation (base y = 0) ──
+partie fond_plateau forme cube taille 1.60 0.08 1.00 biseau 0.025 3 centre 0.00 0.04 0.00 couleur 0.20 0.21 0.23
+partie fond_bloc forme cube taille 0.22 0.08 0.22 biseau 0.02 3 centre -0.60 0.12 0.00 repete 4 0.30 0.00 0.00 couleur 0.93 0.68 0.32
+
+# ── Système (base y = 0,17) : 3 x 3 ──
+partie sys_plateau forme cube taille 1.60 0.08 1.00 biseau 0.025 3 centre 0.00 0.21 0.00 couleur 0.20 0.21 0.23
+partie sys_bloc_a forme cube taille 0.20 0.08 0.20 biseau 0.02 3 centre -0.30 0.29 -0.27 repete 2 0.30 0.00 0.00 couleur 0.30 0.72 0.66
+partie sys_bloc_b forme cube taille 0.20 0.08 0.20 biseau 0.02 3 centre -0.30 0.29 0.00 repete 2 0.30 0.00 0.00 couleur 0.30 0.72 0.66
+partie sys_bloc_c forme cube taille 0.20 0.08 0.20 biseau 0.02 3 centre -0.30 0.29 0.27 repete 2 0.30 0.00 0.00 couleur 0.30 0.72 0.66
+
+# ── Exécution (base y = 0,34) : 8 x 3 ──
+partie exec_plateau forme cube taille 1.60 0.08 1.00 biseau 0.025 3 centre 0.00 0.38 0.00 couleur 0.20 0.21 0.23
+partie exec_bloc_a forme cube taille 0.15 0.08 0.17 biseau 0.015 3 centre -0.63 0.46 -0.27 repete 7 0.18 0.00 0.00 couleur 0.36 0.56 0.95
+partie exec_bloc_b forme cube taille 0.15 0.08 0.17 biseau 0.015 3 centre -0.63 0.46 0.00 repete 7 0.18 0.00 0.00 couleur 0.36 0.56 0.95
+partie exec_bloc_c forme cube taille 0.15 0.08 0.17 biseau 0.015 3 centre -0.63 0.46 0.27 repete 7 0.18 0.00 0.00 couleur 0.36 0.56 0.95
+
+# ── Sur le noyau (base y = 0,51) : les deux moteurs côte à côte, et devant, NKCode et NKCraft ──
+partie mot_noge forme cube taille 0.70 0.10 0.56 biseau 0.03 3 centre -0.40 0.56 -0.15 couleur 0.96 0.45 0.22
+partie mot_unkeny forme cube taille 0.70 0.10 0.56 biseau 0.03 3 centre 0.40 0.56 -0.15 couleur 0.62 0.46 0.93
+partie mot_nkcode forme cube taille 0.40 0.08 0.20 biseau 0.02 3 centre -0.55 0.55 0.34 couleur 0.90 0.88 0.84
+partie mot_nkcraft forme cube taille 0.40 0.08 0.20 biseau 0.02 3 centre 0.55 0.55 0.34 couleur 0.90 0.88 0.84
+
+# ── Sur les moteurs (base y = 0,61) : Nogee, PV3DE, NKScena sur Noge ; l'éditeur d'Unkeny sur Unkeny ──
+partie edi_nogee forme cube taille 0.20 0.08 0.40 biseau 0.02 3 centre -0.63 0.65 -0.15 couleur 0.90 0.88 0.84
+partie edi_pv3de forme cube taille 0.20 0.08 0.40 biseau 0.02 3 centre -0.40 0.65 -0.15 couleur 0.90 0.88 0.84
+partie edi_scena forme cube taille 0.20 0.08 0.40 biseau 0.02 3 centre -0.17 0.65 -0.15 couleur 0.90 0.88 0.84
+partie edi_unkeny forme cube taille 0.50 0.08 0.40 biseau 0.02 3 centre 0.40 0.65 -0.15 couleur 0.90 0.88 0.84

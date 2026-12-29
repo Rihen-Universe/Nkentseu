@@ -49,13 +49,13 @@ namespace {
 	// rend 0 pour tous les formats par blocs, donc le RHI ne sait pas encore
 	// televerser un seul d'entre eux.
 	// -------------------------------------------------------------------------
-	struct Cible {
-			const char *nom;
-			const char *accepterait;
+	struct Target {
+			const char *name;
+			const char *wouldAccept;
 			const char *pourquoi;
 	};
 
-	const Cible kCibles[] = {
+	const Target kTargets[] = {
 		{"windows", "BC (BC1/BC3/BC5/BC7)", "DX11 et DX12 annoncent textureCompressionBC = true en dur"},
 		{"linux", "BC si le pilote l'annonce", "OpenGL interroge l'extension, Vulkan interroge la fonctionnalite"},
 		{"macos", "BC si Vulkan/MoltenVK l'annonce", "aucun dorsal du depot n'annonce ASTC hors Vulkan"},
@@ -65,11 +65,11 @@ namespace {
 		{"harmonyos", "ASTC / ETC2 si Vulkan l'annonce", "meme dorsal que Android"},
 	};
 
-	void AfficherCibles() {
+	void PrintTargets() {
 		std::printf("Cibles connues (les noms sont ceux de `jenga build --platform`) :\n\n");
 		std::printf("  %-12s %-34s %s\n", "cible", "accepterait (mesure)", "d'ou vient la mesure");
-		for (const Cible &c : kCibles)
-			std::printf("  %-12s %-34s %s\n", c.nom, c.accepterait, c.pourquoi);
+		for (const Target &c : kTargets)
+			std::printf("  %-12s %-34s %s\n", c.name, c.wouldAccept, c.pourquoi);
 		std::printf("\n  CE QUE CE FOUR LIVRE, pour TOUTES les cibles : pixels bruts au format du\n"
 					"  GPU + mipmaps precalculees. C'est le gain de DECODAGE, entier.\n"
 					"  CE QU'IL NE FAIT PAS : la compression par blocs. Elle donnerait le gain de\n"
@@ -80,26 +80,26 @@ namespace {
 					"  televerser, un actif ecrit aujourd'hui n'aura pas a changer de version.\n");
 	}
 
-	bool Contient(const char *s, const char *motif) {
-		return s && motif && std::strstr(s, motif) != nullptr;
+	bool Contains(const char *s, const char *pattern) {
+		return s && pattern && std::strstr(s, pattern) != nullptr;
 	}
 
 	// Devine l'usage depuis le nom du fichier — et le DIT, parce qu'une
 	// supposition silencieuse sur l'espace colorimetrique produit des normales
 	// delinees que personne ne relie a leur cause.
-	bool DevinerCouleur(const char *chemin, const char **raison) {
-		static const char *kDonnees[] = {"normal", "_nrm", "rough", "metal", "_orm", "occlusion",
+	bool GuessColor(const char *path, const char **reason) {
+		static const char *kDataTags[] = {"normal", "_nrm", "rough", "metal", "_orm", "occlusion",
 										 "_ao",	   "ao.",  "gloss", "spec",	 "height",	 "displac",
 										 "bump",   "mask", "data",
 										 // (16/12) nos cartes portent des noms francais (NKTexture, espace « Textures »)
 										 "hauteur", "rugos", "masque"};
-		for (const char *m : kDonnees) {
-			if (Contient(chemin, m)) {
-				*raison = m;
+		for (const char *m : kDataTags) {
+			if (Contains(path, m)) {
+				*reason = m;
 				return false;
 			}
 		}
-		*raison = nullptr;
+		*reason = nullptr;
 		return true;
 	}
 
@@ -131,12 +131,12 @@ namespace {
 
 	// Extension reconnue comme image d'entree. On ne cuit pas un `.nktex` ni un
 	// `.txt` trouve dans le dossier.
-	bool EstImage(const char *nom) {
+	bool IsImage(const char *name) {
 		static const char *kExt[] = {".png", ".jpg", ".jpeg", ".bmp", ".tga", ".hdr",
 									 ".qoi", ".gif", ".ppm",  ".pgm", ".webp"};
-		if (!nom)
+		if (!name)
 			return false;
-		const char *point = std::strrchr(nom, '.');
+		const char *point = std::strrchr(name, '.');
 		if (!point)
 			return false;
 		char bas[16] = {};
@@ -151,23 +151,23 @@ namespace {
 
 	// Cuit une image et l'ecrit LA OU LE MOTEUR IRA LA CHERCHER.
 	// Rend : 0 = ecrit, 1 = deja present (rien a faire), -1 = refuse.
-	int CuireVersCache(const char *entree, const NkTexOvenSettings &reglages, bool forcer, bool bavard) {
-		const nk_uint64 empreinte = NkTexCacheNaming::Fingerprint(entree, reglages);
-		if (empreinte == 0u) {
-			std::printf("[NkTexBake] REFUS : source illisible (« %s »)\n", entree);
+	int BakeToCache(const char *input, const NkTexOvenSettings &settings, bool forcer, bool bavard) {
+		const nk_uint64 fingerprint = NkTexCacheNaming::Fingerprint(input, settings);
+		if (fingerprint == 0u) {
+			std::printf("[NkTexBake] REFUS : source illisible (« %s »)\n", input);
 			return -1;
 		}
-		const NkString chemin = NkTexCacheNaming::Path(empreinte);
-		if (!forcer && NkFile::Exists(chemin.CStr())) {
+		const NkString path = NkTexCacheNaming::Path(fingerprint);
+		if (!forcer && NkFile::Exists(path.CStr())) {
 			if (bavard)
-				std::printf("[NkTexBake] deja cuit : %s -> %s\n", entree, chemin.CStr());
+				std::printf("[NkTexBake] deja cuit : %s -> %s\n", input, path.CStr());
 			return 1;
 		}
 
 		NkVector<nk_uint8> payload;
 		NkString err;
-		if (!NkTextureOven::BakeFile(entree, reglages, payload, &err)) {
-			std::printf("[NkTexBake] REFUS : %s (« %s »)\n", err.CStr(), entree);
+		if (!NkTextureOven::BakeFile(input, settings, payload, &err)) {
+			std::printf("[NkTexBake] REFUS : %s (« %s »)\n", err.CStr(), input);
 			return -1;
 		}
 		if (!NkDirectory::Exists(NkTexCacheNaming::RootDir()) &&
@@ -175,15 +175,15 @@ namespace {
 			std::printf("[NkTexBake] REFUS : impossible de creer %s\n", NkTexCacheNaming::RootDir());
 			return -1;
 		}
-		NkString logique = NkString("/Cache/");
-		logique.Append(NkString::Fmtf("%016llX", (unsigned long long)empreinte).View());
-		if (!NkWriteTextureAsset(payload.Data(), payload.Size(), chemin.CStr(), logique.View(),
-								  NkStringView(entree), nullptr, &err)) {
+		NkString logical = NkString("/Cache/");
+		logical.Append(NkString::Fmtf("%016llX", (unsigned long long)fingerprint).View());
+		if (!NkWriteTextureAsset(payload.Data(), payload.Size(), path.CStr(), logical.View(),
+								  NkStringView(input), nullptr, &err)) {
 			std::printf("[NkTexBake] REFUS a l'ecriture : %s\n", err.CStr());
 			return -1;
 		}
 		if (bavard)
-			std::printf("[NkTexBake] %s -> %s (%.2f Mo)\n", entree, chemin.CStr(),
+			std::printf("[NkTexBake] %s -> %s (%.2f Mo)\n", input, path.CStr(),
 						double(payload.Size()) / 1048576.0);
 		return 0;
 	}
@@ -191,97 +191,97 @@ namespace {
 } // namespace
 
 int main(int argc, char **argv) {
-	const char *entree = nullptr;
-	const char *sortie = nullptr;
-	const char *nomLogique = nullptr;
-	const char *cible = nullptr;
-	int usageCouleur = -1; // -1 = deviner
-	bool sansMips = false;
-	bool perteSeule = false;
+	const char *input = nullptr;
+	const char *output = nullptr;
+	const char *logicalName = nullptr;
+	const char *target = nullptr;
+	int colorUsage = -1; // -1 = deviner
+	bool noMips = false;
+	bool lossOnly = false;
 	const char *comparerA = nullptr;
 	const char *comparerB = nullptr;
-	bool versCache = false;
+	bool toCache = false;
 	bool forcer = false;
 	const char *dossier = nullptr;
-	nk_uint32 adressage = NKTEXADDR_REPEAT;
+	nk_uint32 addressing = NKTEXADDR_REPEAT;
 	// Le defaut SUIT `NkLoadOptions::useAnisotropic == true`. Ce champ entre dans
 	// l'empreinte : s'il divergeait, le moteur ne trouverait jamais ce que ce
 	// four a pre-cuit, et rien ne le dirait.
-	nk_uint32 filtre = NKTEXFILTER_ANISO;
+	nk_uint32 filter = NKTEXFILTER_ANISO;
 
 	for (int i = 1; i < argc; ++i) {
 		const char *a = argv[i];
-		auto suivant = [&](void) -> const char * { return (i + 1 < argc) ? argv[++i] : nullptr; };
+		auto next = [&](void) -> const char * { return (i + 1 < argc) ? argv[++i] : nullptr; };
 
 		if (std::strcmp(a, "-h") == 0 || std::strcmp(a, "--help") == 0) {
 			Usage();
 			return 0;
 		} else if (std::strcmp(a, "-o") == 0 || std::strcmp(a, "--sortie") == 0) {
-			sortie = suivant();
+			output = next();
 		} else if (std::strcmp(a, "--nom") == 0) {
-			nomLogique = suivant();
+			logicalName = next();
 		} else if (std::strcmp(a, "--usage") == 0) {
-			const char *u = suivant();
+			const char *u = next();
 			if (u && std::strcmp(u, "couleur") == 0)
-				usageCouleur = 1;
+				colorUsage = 1;
 			else if (u && std::strcmp(u, "donnee") == 0)
-				usageCouleur = 0;
+				colorUsage = 0;
 			else {
 				std::printf("[NkTexBake] --usage attend « couleur » ou « donnee ».\n");
 				return 2;
 			}
 		} else if (std::strcmp(a, "--adressage") == 0) {
-			const char *m = suivant();
+			const char *m = next();
 			if (m && std::strcmp(m, "repeat") == 0)
-				adressage = NKTEXADDR_REPEAT;
+				addressing = NKTEXADDR_REPEAT;
 			else if (m && std::strcmp(m, "clamp") == 0)
-				adressage = NKTEXADDR_CLAMP;
+				addressing = NKTEXADDR_CLAMP;
 			else if (m && std::strcmp(m, "mirror") == 0)
-				adressage = NKTEXADDR_MIRROR;
+				addressing = NKTEXADDR_MIRROR;
 			else {
 				std::printf("[NkTexBake] --adressage attend « repeat », « clamp » ou « mirror ».\n");
 				return 2;
 			}
 		} else if (std::strcmp(a, "--filtre") == 0) {
-			const char *m = suivant();
+			const char *m = next();
 			if (m && std::strcmp(m, "aniso") == 0)
-				filtre = NKTEXFILTER_ANISO;
+				filter = NKTEXFILTER_ANISO;
 			else if (m && std::strcmp(m, "lineaire") == 0)
-				filtre = NKTEXFILTER_LINEAR;
+				filter = NKTEXFILTER_LINEAR;
 			else if (m && std::strcmp(m, "proche") == 0)
-				filtre = NKTEXFILTER_NEAREST;
+				filter = NKTEXFILTER_NEAREST;
 			else {
 				std::printf("[NkTexBake] --filtre attend « aniso », « lineaire » ou « proche ».\n");
 				return 2;
 			}
 		} else if (std::strcmp(a, "--sans-mips") == 0) {
-			sansMips = true;
+			noMips = true;
 		} else if (std::strcmp(a, "--cache") == 0) {
-			versCache = true;
+			toCache = true;
 		} else if (std::strcmp(a, "--comparer") == 0) {
-			comparerA = suivant();
-			comparerB = suivant();
+			comparerA = next();
+			comparerB = next();
 		} else if (std::strcmp(a, "--perte") == 0) {
-			perteSeule = true;
+			lossOnly = true;
 		} else if (std::strcmp(a, "--forcer") == 0) {
 			forcer = true;
 		} else if (std::strcmp(a, "--dossier") == 0) {
-			dossier = suivant();
-			versCache = true;
+			dossier = next();
+			toCache = true;
 		} else if (std::strcmp(a, "--cible") == 0) {
-			cible = suivant();
-			if (cible && (std::strcmp(cible, "aide") == 0 || std::strcmp(cible, "?") == 0)) {
-				AfficherCibles();
+			target = next();
+			if (target && (std::strcmp(target, "aide") == 0 || std::strcmp(target, "?") == 0)) {
+				PrintTargets();
 				return 0;
 			}
 		} else if (a[0] == '-') {
 			std::printf("[NkTexBake] option inconnue : %s\n", a);
 			Usage();
 			return 2;
-		} else if (!entree) {
-			entree = a;
+		} else if (!input) {
+			input = a;
 		} else {
-			std::printf("[NkTexBake] une seule entree a la fois (recu « %s » puis « %s »).\n", entree, a);
+			std::printf("[NkTexBake] une seule entree a la fois (recu « %s » puis « %s »).\n", input, a);
 			return 2;
 		}
 	}
@@ -306,25 +306,25 @@ int main(int argc, char **argv) {
 		NkTextureOven::PackRows(ra, sa);
 		NkTextureOven::PackRows(rb, sb);
 		const float64 psnr = NkBlockCompress::PSNR(sa.Data(), sb.Data(), nk_uint32(ra.Width()), nk_uint32(ra.Height()));
-		const nk_uint32 pire =
+		const nk_uint32 worst =
 			NkBlockCompress::MaxDifference(sa.Data(), sb.Data(), nk_uint32(ra.Width()), nk_uint32(ra.Height()));
 		// Combien de pixels NOIRS de chaque cote : une texture refusee par le
 		// pilote laisse du noir, et un PSNR seul ne le dirait pas assez fort.
-		nk_uint64 noirsA = 0, noirsB = 0;
+		nk_uint64 blacksA = 0, blacksB = 0;
 		for (nk_size i = 0; i < sa.Size(); i += 4) {
 			if (sa[i] == 0 && sa[i + 1] == 0 && sa[i + 2] == 0)
-				++noirsA;
+				++blacksA;
 			if (sb[i] == 0 && sb[i + 1] == 0 && sb[i + 2] == 0)
-				++noirsB;
+				++blacksB;
 		}
 		const float64 n = double(nk_size(ra.Width()) * nk_size(ra.Height()));
 		std::printf("%s\n  contre %s\n  %dx%d  PSNR %6.2f dB  ecart max %3u  noirs %.1f%% contre %.1f%%\n",
-					comparerA, comparerB, ra.Width(), ra.Height(), psnr, pire, 100.0 * double(noirsA) / n,
-					100.0 * double(noirsB) / n);
+					comparerA, comparerB, ra.Width(), ra.Height(), psnr, worst, 100.0 * double(blacksA) / n,
+					100.0 * double(blacksB) / n);
 		return 0;
 	}
 
-	if (!entree && !dossier) {
+	if (!input && !dossier) {
 		Usage();
 		return 2;
 	}
@@ -334,14 +334,14 @@ int main(int argc, char **argv) {
 	// Le chiffre sur LA carte qu'on a sous la main est une mesure. Cette option
 	// existe pour que le defaut du moteur soit choisi par la seconde, pas par la
 	// premiere.
-	if (perteSeule) {
-		if (!entree) {
+	if (lossOnly) {
+		if (!input) {
 			std::printf("[NkTexBake] --perte attend une image.\n");
 			return 2;
 		}
 		NkImage img;
-		if (!img.Load(entree, 0)) {
-			std::printf("[NkTexBake] image illisible : %s\n", entree);
+		if (!img.Load(input, 0)) {
+			std::printf("[NkTexBake] image illisible : %s\n", input);
 			return 1;
 		}
 		NkImage rgba;
@@ -351,7 +351,7 @@ int main(int argc, char **argv) {
 			src = &rgba;
 		}
 		if (!src->IsValid()) {
-			std::printf("[NkTexBake] conversion RGBA impossible : %s\n", entree);
+			std::printf("[NkTexBake] conversion RGBA impossible : %s\n", input);
 			return 1;
 		}
 		NkVector<nk_uint8> serre;
@@ -359,24 +359,24 @@ int main(int argc, char **argv) {
 
 		// L'alpha est-il UTILE ? BC1 n'en a pas : le dire est aussi important que
 		// le PSNR, parce qu'une texture a alpha perdrait sa decoupe en silence.
-		bool alphaUtile = false;
-		for (nk_size i = 3; i < serre.Size() && !alphaUtile; i += 4)
+		bool usefulAlpha = false;
+		for (nk_size i = 3; i < serre.Size() && !usefulAlpha; i += 4)
 			if (serre[i] != 255u)
-				alphaUtile = true;
+				usefulAlpha = true;
 
-		NkVector<nk_uint8> blocs, decode;
-		NkBlockCompress::EncodeBC1(serre.Data(), nk_uint32(src->Width()), nk_uint32(src->Height()), blocs);
-		NkBlockCompress::DecodeBC1(blocs.Data(), nk_uint32(src->Width()), nk_uint32(src->Height()), decode);
+		NkVector<nk_uint8> blocks, decode;
+		NkBlockCompress::EncodeBC1(serre.Data(), nk_uint32(src->Width()), nk_uint32(src->Height()), blocks);
+		NkBlockCompress::DecodeBC1(blocks.Data(), nk_uint32(src->Width()), nk_uint32(src->Height()), decode);
 		const float64 psnr =
 			NkBlockCompress::PSNR(serre.Data(), decode.Data(), nk_uint32(src->Width()), nk_uint32(src->Height()));
-		const nk_uint32 pire =
+		const nk_uint32 worst =
 			NkBlockCompress::MaxDifference(serre.Data(), decode.Data(), nk_uint32(src->Width()), nk_uint32(src->Height()));
 
-		const bool normale = NkTextureOven::LooksLikeNormalMap(*src);
+		const bool normal = NkTextureOven::LooksLikeNormalMap(*src);
 		std::printf("%-52s %5dx%-5d %dc alpha=%-5s normale=%-3s PSNR %6.2f dB  ecart %3u  %7.2f -> %6.2f Mo\n",
-					entree, src->Width(), src->Height(), img.Channels(), alphaUtile ? "UTILE" : "plein",
-					normale ? "OUI" : "non", psnr, pire, double(serre.Size()) / 1048576.0,
-					double(blocs.Size()) / 1048576.0);
+					input, src->Width(), src->Height(), img.Channels(), usefulAlpha ? "UTILE" : "plein",
+					normal ? "OUI" : "non", psnr, worst, double(serre.Size()) / 1048576.0,
+					double(blocks.Size()) / 1048576.0);
 		return 0;
 	}
 
@@ -393,132 +393,132 @@ int main(int argc, char **argv) {
 		}
 		fichiers = NkDirectory::GetFiles(dossier, "*", NkSearchOption::NK_ALL_DIRECTORIES);
 
-		int ecrits = 0, deja = 0, refuses = 0;
+		int written = 0, already = 0, refuses = 0;
 		for (nk_size i = 0; i < fichiers.Size(); ++i) {
 			const NkString &f = fichiers[i];
-			if (!EstImage(f.CStr()))
+			if (!IsImage(f.CStr()))
 				continue;
-			const char *raison = nullptr;
+			const char *reason = nullptr;
 			NkTexOvenSettings r;
-			r.sRGB = (usageCouleur >= 0) ? (usageCouleur == 1) : DevinerCouleur(f.CStr(), &raison);
-			r.generateMips = !sansMips;
-			r.addressMode = adressage;
-			r.filterMode = filtre;
-			const int e = CuireVersCache(f.CStr(), r, forcer, false);
+			r.sRGB = (colorUsage >= 0) ? (colorUsage == 1) : GuessColor(f.CStr(), &reason);
+			r.generateMips = !noMips;
+			r.addressMode = addressing;
+			r.filterMode = filter;
+			const int e = BakeToCache(f.CStr(), r, forcer, false);
 			if (e == 0)
-				++ecrits;
+				++written;
 			else if (e == 1)
-				++deja;
+				++already;
 			else
 				++refuses;
 		}
 		std::printf("[NkTexBake] dossier « %s » : %d cuit(s), %d deja present(s), %d refuse(s) -> %s\n", dossier,
-					ecrits, deja, refuses, NkTexCacheNaming::RootDir());
+					written, already, refuses, NkTexCacheNaming::RootDir());
 		// Un refus n'est pas une panne du four : un `.hdr` flottant n'est pas
 		// encore cuisinable, et il est DIT ligne par ligne au-dessus.
 		return 0;
 	}
 
 	// ── La cible : on DIT ce qu'elle changerait, et ce qu'elle ne change pas ──
-	if (cible) {
-		bool connue = false;
-		for (const Cible &c : kCibles)
-			if (std::strcmp(c.nom, cible) == 0)
-				connue = true;
-		if (!connue) {
-			std::printf("[NkTexBake] cible inconnue « %s ». `--cible aide` liste celles que je connais.\n", cible);
+	if (target) {
+		bool known = false;
+		for (const Target &c : kTargets)
+			if (std::strcmp(c.name, target) == 0)
+				known = true;
+		if (!known) {
+			std::printf("[NkTexBake] cible inconnue « %s ». `--cible aide` liste celles que je connais.\n", target);
 			return 2;
 		}
 		std::printf("[NkTexBake] cible « %s » : la sortie est IDENTIQUE pour toutes les cibles "
 					"aujourd'hui (brut + mipmaps). La compression par blocs, qui serait le seul "
 					"ecart entre elles, n'est pas livree — `--cible aide` dit pourquoi.\n",
-					cible);
+					target);
 	}
 
 	// ── L'usage : couleur ou donnee ──
-	bool couleur;
-	if (usageCouleur >= 0) {
-		couleur = (usageCouleur == 1);
+	bool color;
+	if (colorUsage >= 0) {
+		color = (colorUsage == 1);
 	} else {
-		const char *raison = nullptr;
-		couleur = DevinerCouleur(entree, &raison);
-		if (!couleur)
+		const char *reason = nullptr;
+		color = GuessColor(input, &reason);
+		if (!color)
 			std::printf("[NkTexBake] « %s » contient « %s » : traite comme une DONNEE (lineaire, pas de sRGB). "
 						"Force avec --usage couleur si c'est faux.\n",
-						entree, raison);
+						input, reason);
 		else
 			std::printf("[NkTexBake] « %s » traite comme une COULEUR (sRGB). Force avec --usage donnee si c'est "
 						"faux.\n",
-						entree);
+						input);
 	}
 
 	// ── Cuisson ──
-	NkTexOvenSettings reglages;
-	reglages.sRGB = couleur;
-	reglages.generateMips = !sansMips;
-	reglages.addressMode = adressage;
-	reglages.filterMode = filtre;
+	NkTexOvenSettings settings;
+	settings.sRGB = color;
+	settings.generateMips = !noMips;
+	settings.addressMode = addressing;
+	settings.filterMode = filter;
 
-	if (versCache) {
-		const int e = CuireVersCache(entree, reglages, forcer, true);
+	if (toCache) {
+		const int e = BakeToCache(input, settings, forcer, true);
 		return (e < 0) ? 1 : 0;
 	}
 
 	NkVector<nk_uint8> payload;
 	NkString err;
-	if (!NkTextureOven::BakeFile(entree, reglages, payload, &err)) {
-		std::printf("[NkTexBake] REFUS : %s (« %s »)\n", err.CStr(), entree);
+	if (!NkTextureOven::BakeFile(input, settings, payload, &err)) {
+		std::printf("[NkTexBake] REFUS : %s (« %s »)\n", err.CStr(), input);
 		return 1;
 	}
 
-	NkTexView vue;
-	if (!NkTexturePayload::Decode(payload.Data(), payload.Size(), vue, &err)) {
+	NkTexView view;
+	if (!NkTexturePayload::Decode(payload.Data(), payload.Size(), view, &err)) {
 		std::printf("[NkTexBake] REFUS : le payload produit est illisible (%s)\n", err.CStr());
 		return 1;
 	}
 
 	// ── Chemins ──
-	NkString cheminSortie;
-	if (sortie) {
-		cheminSortie = NkString(sortie);
+	NkString outputPath;
+	if (output) {
+		outputPath = NkString(output);
 	} else {
-		cheminSortie = NkString(entree);
-		const nk_size point = cheminSortie.RFind('.');
+		outputPath = NkString(input);
+		const nk_size point = outputPath.RFind('.');
 		if (point != NkString::npos)
-			cheminSortie = cheminSortie.SubStr(0, point);
-		cheminSortie.Append(".");
-		cheminSortie.Append(NkAssetExtensionFor(NkAssetType::Texture2D));
+			outputPath = outputPath.SubStr(0, point);
+		outputPath.Append(".");
+		outputPath.Append(NkAssetExtensionFor(NkAssetType::Texture2D));
 	}
 
-	NkString logique;
-	if (nomLogique) {
-		logique = NkString(nomLogique);
+	NkString logical;
+	if (logicalName) {
+		logical = NkString(logicalName);
 	} else {
-		NkString base(entree);
+		NkString base(input);
 		nk_size barre = base.RFind('/');
-		const nk_size antiBarre = base.RFind('\\');
-		if (antiBarre != NkString::npos && (barre == NkString::npos || antiBarre > barre))
-			barre = antiBarre;
+		const nk_size backslash = base.RFind('\\');
+		if (backslash != NkString::npos && (barre == NkString::npos || backslash > barre))
+			barre = backslash;
 		if (barre != NkString::npos)
 			base = base.SubStr(barre + 1);
 		const nk_size point = base.RFind('.');
 		if (point != NkString::npos)
 			base = base.SubStr(0, point);
-		logique = NkString("/Textures/");
-		logique.Append(base.View());
+		logical = NkString("/Textures/");
+		logical.Append(base.View());
 	}
 
 	NkAssetId id;
-	if (!NkWriteTextureAsset(payload.Data(), payload.Size(), cheminSortie.CStr(), logique.View(),
-							  NkStringView(entree), &id, &err)) {
+	if (!NkWriteTextureAsset(payload.Data(), payload.Size(), outputPath.CStr(), logical.View(),
+							  NkStringView(input), &id, &err)) {
 		std::printf("[NkTexBake] REFUS a l'ecriture : %s\n", err.CStr());
 		return 1;
 	}
 
-	const nk_uint64 pixels = NkTexturePayload::PixelBytes(vue);
-	std::printf("[NkTexBake] %s -> %s\n", entree, cheminSortie.CStr());
-	std::printf("            %ux%u, format %s, %u niveau(x), %s\n", vue.width, vue.height,
-				NkTexFormatName(vue.formatCode), vue.mipCount, vue.IsSrgb() ? "sRGB" : "lineaire");
+	const nk_uint64 pixels = NkTexturePayload::PixelBytes(view);
+	std::printf("[NkTexBake] %s -> %s\n", input, outputPath.CStr());
+	std::printf("            %ux%u, format %s, %u niveau(x), %s\n", view.width, view.height,
+				NkTexFormatName(view.formatCode), view.mipCount, view.IsSrgb() ? "sRGB" : "lineaire");
 	std::printf("            %.2f Mo de pixels, actif %.2f Mo, id %s\n", double(pixels) / 1048576.0,
 				double(payload.Size()) / 1048576.0, id.ToString().CStr());
 	return 0;

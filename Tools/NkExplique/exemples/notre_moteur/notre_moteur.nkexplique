@@ -1,0 +1,124 @@
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# =====================================================================================================================
+# « On a écrit notre propre moteur » : la première vidéo explicative de Rihen (v1, 24/12/2026), 44 s, sans voix.
+# Une vue éclatée des couches RÉELLES de Nkentseu (couches.nkscene : un bloc par module, compté dans le dépôt).
+# Deux formats : vertical (réseaux courts) et horizontal (YouTube) ; les lignes préfixées « vertical: » ou
+# « horizontal: » ne valent que pour leur format (caméras, étiquettes, cartes) ; les autres valent pour les deux.
+# Les temps d'un plan sont relatifs à son début. Le format complet est dans ../../README.md.
+#
+# LES NOMBRES DITS ONT ÉTÉ COMPTÉS DANS LE DÉPÔT (24/12/2026), dossiers qui ont leur propre fichier .jenga :
+#   Kernel/Foundation : 5 ; Kernel/System : 9 ; Kernel/Runtime : 24 (sur 27 dossiers).
+#   commande : for d in Kernel/<couche>/*/; do ls $d*.jenga; done
+# =====================================================================================================================
+
+format vertical 1080 1920 30
+format horizontal 1920 1080 30
+sortie notre_moteur.mp4
+qualite 16
+fond 0E0F11 1F2125
+vignette 0.35
+polices inter inter cousine
+vertical: mots 12% 62 8E9196 FFFFFF C98A5B
+horizontal: mots 13% 56 8E9196 FFFFFF C98A5B
+# sans sol : le fond uni du rendu (le milieu du dégradé, 17181B, en linéaire) est remplacé par le dégradé ; avec un sol,
+# l'horizon se voyait en haut de l'image verticale (première course : atelier_sol 0.026 0.027 0.030)
+atelier_fond 0.0086 0.0091 0.0103
+atelier_sol aucun
+
+# ---------------------------------------------------------------------------------------------------------------------
+plan intro 5 scene couches.nkscene
+vertical: camera 0 2.955 1.839 2.399 0.074 0.319 -0.019 focale 35
+horizontal: camera 0 2.460 1.475 1.963 0.074 0.342 -0.039 focale 40
+dit 0.2 4.6 "On a écrit | notre propre moteur."
+pastille 1.0 5 "Nkentseu" 50% 88% couleur E9B45A
+
+# ---------------------------------------------------------------------------------------------------------------------
+plan fondation 6
+vertical: camera 0 3.287 2.436 3.387 0.287 0.358 -0.187 focale 35
+vertical: camera 1 3.155 2.641 3.631 0.277 0.512 -0.188 focale 35
+horizontal: camera 0 1.156 1.585 3.015 -0.784 0.365 0.703 focale 40
+horizontal: camera 1 1.026 1.755 3.161 -0.851 0.495 0.669 focale 40
+decaler sys_* 0.2 1.6 0 0.30 0
+decaler exec_* 0.2 1.6 0 0.30 0
+decaler noge_* 0.2 1.6 0 0.30 0
+decaler app_* 0.2 1.6 0 0.30 0
+dit 0.2 5.8 "Tout en bas, | la fondation : | plateforme, cœur, | maths, mémoire."
+vertical: etiquette 1.4 6 "Fondation · 5 modules" 0.80 0.04 -0.50 vers 70 0
+horizontal: etiquette 1.4 6 "Fondation · 5 modules" -0.80 0.04 0.50 vers -90 0
+
+# ---------------------------------------------------------------------------------------------------------------------
+plan systeme 6
+vertical: camera 0 3.006 2.819 3.869 0.274 0.644 -0.181 focale 35
+horizontal: camera 0 0.915 2.020 3.464 -0.978 0.653 0.659 focale 40
+decaler exec_* 0.2 1.6 0 0.60 0
+decaler noge_* 0.2 1.6 0 0.60 0
+decaler app_* 0.2 1.6 0 0.60 0
+dit 0.2 5.8 "Au-dessus, | le système : | fichiers, fils, | temps, réseau."
+vertical: etiquette 0 6 "Fondation · 5 modules" 0.80 0.04 -0.50 vers 70 0
+horizontal: etiquette 0 6 "Fondation · 5 modules" -0.80 0.04 0.50 vers -90 0
+vertical: etiquette 1.4 6 "Système · 9 modules" 0.80 0.21 -0.50 suit sys_* vers 70 0
+horizontal: etiquette 1.4 6 "Système · 9 modules" -0.80 0.21 0.50 suit sys_* vers -90 0
+
+# ---------------------------------------------------------------------------------------------------------------------
+plan execution 7
+vertical: camera 0 3.304 2.862 3.681 0.272 0.773 -0.198 focale 35
+horizontal: camera 0 1.296 2.254 3.755 -1.019 0.810 0.791 focale 40
+decaler noge_* 0.2 1.6 0 0.90 0
+decaler app_* 0.2 1.6 0 0.90 0
+dit 0.2 6.8 "Puis l'exécution : | fenêtres, physique, | son, et le rendu."
+vertical: etiquette 1.4 7 "Exécution · 24 modules" 0.80 0.38 -0.50 suit exec_* vers 70 0
+horizontal: etiquette 1.4 7 "Exécution · 24 modules" -0.80 0.38 0.50 suit exec_* vers -90 0
+pastille 4.6 7 "rendu : NKRHI · NKRenderer · NKSL" 50% 88% couleur 6FA0F5
+
+# ---------------------------------------------------------------------------------------------------------------------
+plan noge 5
+vertical: camera 0 3.616 2.886 3.371 0.266 0.901 -0.221 focale 35
+horizontal: camera 0 1.788 2.467 3.962 -1.023 0.966 0.946 focale 40
+decaler app_* 0.2 1.6 0 1.20 0
+dit 0.2 4.8 "Sur ce socle, | notre moteur de jeu, | Noge."
+vertical: etiquette 1.2 5 "Noge · moteur de jeu" 0.80 0.55 -0.50 suit noge_* vers 70 0
+horizontal: etiquette 1.2 5 "Noge · moteur de jeu" -0.80 0.55 0.50 suit noge_* vers -90 0
+
+# ---------------------------------------------------------------------------------------------------------------------
+plan applications 6
+vertical: camera 0 3.160 3.253 2.504 0.029 1.550 -0.315 focale 35
+horizontal: camera 0 2.080 2.928 1.769 -0.159 1.831 -0.248 focale 40
+dit 0.2 5.8 "Et tout en haut, | nos applications : | Unkeny, NKCraft, | NKCode, PV3DE."
+vertical: etiquette 2.6 6 "Unkeny" -0.54 0.86 0.00 suit app_* vers 0 -120
+vertical: etiquette 3.0 6 "NKCraft" -0.18 0.86 0.00 suit app_* vers 0 -200
+vertical: etiquette 3.6 6 "NKCode" 0.18 0.86 0.00 suit app_* vers 0 -120
+vertical: etiquette 4.0 6 "PV3DE" 0.54 0.86 0.00 suit app_* vers 0 -200
+horizontal: etiquette 2.6 6 "Unkeny" -0.54 0.86 0.00 suit app_* vers -150 -110
+horizontal: etiquette 3.0 6 "NKCraft" -0.18 0.86 0.00 suit app_* vers -50 -180
+horizontal: etiquette 3.6 6 "NKCode" 0.18 0.86 0.00 suit app_* vers 60 -180
+horizontal: etiquette 4.0 6 "PV3DE" 0.54 0.86 0.00 suit app_* vers 160 -110
+
+# ---------------------------------------------------------------------------------------------------------------------
+plan code 6
+vertical: camera 0 3.272 3.193 2.136 0.008 1.544 -0.322 focale 35
+vertical: camera 1.5 6.249 2.862 3.552 -0.011 -0.358 -0.063 focale 35
+horizontal: camera 0 2.253 2.935 1.577 -0.169 1.831 -0.249 focale 40
+horizontal: camera 1.5 2.859 2.576 3.727 -0.851 0.983 1.408 focale 40
+dit 0.2 5.8 "Cette vidéo elle-même | est décrite | par un fichier texte, | et rendue par notre moteur."
+vertical: code 1.5 6 7% 54% 86% 30% "// notre_moteur.nkexplique" couleur 5FAE6E
+horizontal: code 1.5 6 5% 26% 44% 52% "// notre_moteur.nkexplique" couleur 5FAE6E
+| plan systeme 6
+| decaler exec_* 0.2 1.6 0 0.60 0
+| decaler noge_* 0.2 1.6 0 0.60 0
+| decaler app_* 0.2 1.6 0 0.60 0
+pastille 3.2 6 "rendu par NKCraft" 50% 88% couleur 5FAE6E
+
+# ---------------------------------------------------------------------------------------------------------------------
+plan fin 3
+vertical: camera 0 6.528 2.859 2.985 -0.015 -0.355 -0.067 focale 35
+vertical: camera 1.5 3.329 2.012 1.824 0.084 0.344 -0.051 focale 35
+vertical: camera 3 3.029 1.915 1.945 0.088 0.336 -0.039 focale 35
+horizontal: camera 0 3.176 2.575 3.447 -0.718 0.984 1.462 focale 40
+horizontal: camera 1.5 2.741 1.624 1.458 0.078 0.381 -0.080 focale 40
+horizontal: camera 3 2.466 1.523 1.538 0.087 0.363 -0.067 focale 40
+decaler sys_* 0.1 1.4 0 0 0
+decaler exec_* 0.1 1.4 0 0 0
+decaler noge_* 0.1 1.4 0 0 0
+decaler app_* 0.1 1.4 0 0 0
+dit 0.3 2.9 "Nkentseu."
+pastille 1.2 3 "Rihen Universe" 50% 88% couleur E9B45A

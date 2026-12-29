@@ -94,7 +94,7 @@ namespace nkentseu {
                 static constexpr uint32 kShrinkDelayFrames = 240u;
 
                 NkIDevice*         mDevice = nullptr;
-                NkGraphicsApi      mApi = NkGraphicsApi::NK_GFX_API_OPENGL;
+                NkGraphicsApi      mApi = NkGraphicsApi::NK_GraphicsApi_OpenGL;
                 NkRenderPassHandle mRenderPass;
                 NkShaderHandle     mShader;
                 NkPipelineHandle   mPipeline;
@@ -111,7 +111,7 @@ namespace nkentseu {
                 NkVector<NkUIVertex> mScratchVtx;
                 NkVector<uint32>     mScratchIdx;
 
-                struct TextureEntry {
+                struct NkTextureEntry {
                     NkTextureHandle texture;
                     NkDescSetHandle descSet;
                     int32 width = 0;
@@ -121,13 +121,13 @@ namespace nkentseu {
                     bool external = false;
                 };
 
-                struct RetiredTextureEntry {
-                    TextureEntry entry;
+                struct NkRetiredTextureEntry {
+                    NkTextureEntry entry;
                     uint64 retireFrame = 0;
                 };
 
-                NkHashMap<uint32, TextureEntry> mTextures;
-                NkVector<RetiredTextureEntry> mRetiredTextures;
+                NkHashMap<uint32, NkTextureEntry> mTextures;
+                NkVector<NkRetiredTextureEntry> mRetiredTextures;
                 uint32 mBoundTexId = 0xFFFFFFFFu;
                 uint64 mFrameIndex = 0;
                 static constexpr uint64 kRetireDelayFrames = 8ull;
@@ -137,7 +137,7 @@ namespace nkentseu {
                 bool UploadTextureInternal(uint32 texId, const uint8* data, int32 width, int32 height, bool rgba8);
                 bool EnsureGeometryBuffers(uint64 requiredVtxBytes, uint64 requiredIdxBytes, bool allowShrink);
                 bool CreateDescriptorSetForTexture(NkTextureHandle texture, NkDescSetHandle& outSet);
-                void RetireTextureEntry(const TextureEntry& entry);
+                void RetireTextureEntry(const NkTextureEntry& entry);
                 void CollectRetiredTextures();
 
                 void BindTexture(NkICommandBuffer* cmd, uint32 texId);

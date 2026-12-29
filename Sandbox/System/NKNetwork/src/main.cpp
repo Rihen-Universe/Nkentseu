@@ -37,7 +37,7 @@ namespace {
 	} while (0)
 
 	// État répliqué de test : deux floats (x, y).
-	struct TestPawn {
+	struct NkTestPawn {
 			float32 x = 0.f;
 			float32 y = 0.f;
 	};
@@ -174,7 +174,7 @@ namespace {
 		NkNetWorld world;
 		world.Init(&mgr, /*isServer=*/false);
 
-		TestPawn pawn;
+		NkTestPawn pawn;
 		uint32 spawnedPrefab = 0;
 
 		world.onEntitySpawn = [&](NkNetId netId, uint32 prefabId, NkPeerId /*owner*/) {
@@ -184,7 +184,7 @@ namespace {
 			desc.prefabId = prefabId;
 			desc.user = &pawn;
 			desc.readState = [](void *user, NkBitReader &r) {
-				TestPawn *p = static_cast<TestPawn *>(user);
+				NkTestPawn *p = static_cast<NkTestPawn *>(user);
 				p->x = r.ReadF32();
 				p->y = r.ReadF32();
 			};
@@ -231,7 +231,7 @@ namespace {
 		NkNetId netId;
 		netId.id = 42;
 
-		TestPawn pawn;
+		NkTestPawn pawn;
 		NkNetEntity desc;
 		desc.netId = netId;
 		desc.user = &pawn;
@@ -348,7 +348,7 @@ namespace {
 		NkNetWorld serverWorld;
 		serverWorld.Init(&server, true, cfg);
 
-		TestPawn serverPawn;
+		NkTestPawn serverPawn;
 		serverPawn.x = 12.5f;
 		serverPawn.y = -7.25f;
 
@@ -357,7 +357,7 @@ namespace {
 		desc.prefabId = 99;
 		desc.user = &serverPawn;
 		desc.writeState = [](void *user, NkBitWriter &w) {
-			TestPawn *p = static_cast<TestPawn *>(user);
+			NkTestPawn *p = static_cast<NkTestPawn *>(user);
 			w.WriteF32(p->x);
 			w.WriteF32(p->y);
 		};
@@ -367,7 +367,7 @@ namespace {
 		NkNetWorld clientWorld;
 		clientWorld.Init(&client, false);
 
-		TestPawn clientPawn;
+		NkTestPawn clientPawn;
 		bool spawned = false;
 		clientWorld.onEntitySpawn = [&](NkNetId netId, uint32 prefabId, NkPeerId /*owner*/) {
 			spawned = (prefabId == 99u);
@@ -376,7 +376,7 @@ namespace {
 			d.prefabId = prefabId;
 			d.user = &clientPawn;
 			d.readState = [](void *user, NkBitReader &r) {
-				TestPawn *p = static_cast<TestPawn *>(user);
+				NkTestPawn *p = static_cast<NkTestPawn *>(user);
 				p->x = r.ReadF32();
 				p->y = r.ReadF32();
 			};
@@ -447,7 +447,7 @@ int main(int argc, char **argv) {
 		NkHTTPClient http;
 		const NkHTTPResponse resp = http.Get(argv[2]);
 		std::printf("[HTTPS] %s -> status=%u bodyLen=%u error='%s'\n", argv[2], resp.statusCode,
-					resp.body.Length(), resp.error.CStr());
+					static_cast<uint32>(resp.body.Length()), resp.error.CStr());
 		return (resp.statusCode >= 200 && resp.statusCode < 400) ? 0 : 1;
 	}
 

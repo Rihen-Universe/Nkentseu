@@ -16,7 +16,7 @@ Deux copies de ce calcul divergeraient sans qu'aucune erreur ne sorte.
 
 Usage
 -----
-    python Tools/NkTexBake/precuire.py [dossiers...] [--config Release] [--forcer]
+    python Tools/NkTexBake/prebake.py [dossiers...] [--config Release] [--forcer]
 
 Sans dossier, il prend `Resources/`. Le cache atterrit dans `Build/Cache/Assets/`
 (ignoré par git : un actif cuit est un dérivé, comme un `.obj`).
@@ -25,7 +25,7 @@ Le brancher dans Jenga
 ----------------------
 Dans le `.jenga` de l'application à distribuer, après la construction :
 
-    postbuildcommands(['python Tools/NkTexBake/precuire.py Resources'])
+    postbuildcommands(['python Tools/NkTexBake/prebake.py Resources'])
 
 Volontairement NON branché aujourd'hui : cuire tout `Resources/` allonge chaque
 construction de plusieurs secondes pour un bénéfice qui n'existe qu'au moment de

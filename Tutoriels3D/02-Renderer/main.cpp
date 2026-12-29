@@ -53,7 +53,7 @@ int nkmain(const NkEntryState &state) {
 #if defined(NKENTSEU_PLATFORM_ANDROID) || defined(NKENTSEU_PLATFORM_HARMONYOS)
 	winCfg.fullscreen = true;
 	winCfg.hideSystemUI = true;
-	winCfg.screenOrientation = NkScreenOrientation::NK_SCREEN_ORIENTATION_LANDSCAPE;
+	winCfg.screenOrientation = NkScreenOrientation::NK_ScreenOrientation_Landscape;
 	winCfg.lockOrientation = true;
 #endif
 
@@ -63,7 +63,7 @@ int nkmain(const NkEntryState &state) {
 		return 1;
 	}
 #if defined(NKENTSEU_PLATFORM_ANDROID) || defined(NKENTSEU_PLATFORM_HARMONYOS)
-	window.SetScreenOrientation(NkScreenOrientation::NK_SCREEN_ORIENTATION_LANDSCAPE);
+	window.SetScreenOrientation(NkScreenOrientation::NK_ScreenOrientation_Landscape);
 	window.SetLockOrientation(true);
 	window.SetFullscreen(true);
 	window.SetHideSystemUI(true);
@@ -104,7 +104,7 @@ int nkmain(const NkEntryState &state) {
 
 	events.AddEventCallback<NkWindowCloseEvent>([&](NkWindowCloseEvent *) { running = false; });
 	events.AddEventCallback<NkKeyPressEvent>([&](NkKeyPressEvent *e) {
-		if (e->GetKey() == NkKey::NK_ESCAPE)
+		if (e->GetKey() == NkKey::NK_Key_Escape)
 			running = false;
 	});
 	events.AddEventCallback<NkWindowResizeEvent>([&](NkWindowResizeEvent *e) {
