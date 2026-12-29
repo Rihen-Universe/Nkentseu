@@ -1,8 +1,11 @@
-// =============================================================================
-// NKPlatform/NkEnv.h
-// Gestion portable des variables d'environnement.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkEnv.h
+// =============================================================================
+// Description :
+//   Gestion portable des variables d'environnement.
+//
+// Caractéristiques :
 //  - Abstraction multiplateforme : Windows (SetEnvironmentVariable, GetEnvironmentVariable)
 //    et POSIX (setenv, getenv, unsetenv).
 //  - Gestion des erreurs via codes de retour (bool / chaîne vide).
@@ -10,9 +13,9 @@
 //  - Aucune dépendance STL, types génériques pour paires et conteneurs.
 //  - Export/import de symboles via NKENTSEU_PLATFORM_API pour DLL/statique.
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #pragma once
@@ -718,6 +721,7 @@ namespace nkentseu {
 						char *value;
 						int capacity;
 				};
+
 				static thread_local Slot slots[8] = {};
 				static thread_local int nextSlot = 0;
 
@@ -870,8 +874,8 @@ namespace nkentseu {
 
 					// 3. Les formes interdites : trop longues, au-delà d'Unicode, substituts isolés.
 					const bool isOverlong = (continuationCount == 1 && c < 0x80) ||
-					                        (continuationCount == 2 && c < 0x800) ||
-					                        (continuationCount == 3 && c < 0x10000);
+											(continuationCount == 2 && c < 0x800) ||
+											(continuationCount == 3 && c < 0x10000);
 					if (isOverlong || c > 0x10FFFF || (c >= 0xD800 && c <= 0xDFFF)) {
 						::free(w);
 						return nullptr;
@@ -1023,7 +1027,7 @@ namespace nkentseu {
 		 * Pour une persistance, utiliser les APIs système appropriées (Registry, etc.).
 		 */
 		NKENTSEU_PLATFORM_API bool NkSet(const NkEnvString &name, const NkEnvString &value,
-									   bool overwrite = true) noexcept;
+										 bool overwrite = true) noexcept;
 
 		/**
 		 * @brief Supprimer une variable d'environnement
@@ -1084,7 +1088,7 @@ namespace nkentseu {
 		 * @endcode
 		 */
 		NKENTSEU_PLATFORM_API bool NkPrependToPath(const NkEnvString &directory,
-												 const NkEnvString &varName = NkEnvString("PATH"));
+												   const NkEnvString &varName = NkEnvString("PATH"));
 
 		/**
 		 * @brief Ajouter un répertoire à la fin d'une variable de chemin
@@ -1097,7 +1101,7 @@ namespace nkentseu {
 		 * Si la variable n'existe pas, elle est créée avec le répertoire seul.
 		 */
 		NKENTSEU_PLATFORM_API bool NkAppendToPath(const NkEnvString &directory,
-												const NkEnvString &varName = NkEnvString("PATH"));
+												  const NkEnvString &varName = NkEnvString("PATH"));
 
 	} // namespace env
 
@@ -1349,6 +1353,6 @@ namespace nkentseu {
 // ici en commentaire sont gardés tels quels dans Docs/archives/NKPlatform/exemples_des_entetes.md (à convertir).
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

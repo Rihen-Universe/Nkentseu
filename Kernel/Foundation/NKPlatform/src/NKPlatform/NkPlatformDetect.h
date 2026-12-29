@@ -1,17 +1,20 @@
-// =============================================================================
-// Core/Nkentseu/Platform/NkPlatformDetect.h
-// Détection complète de plateforme et définition des macros.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkPlatformDetect.h
+// =============================================================================
+// Description :
+//   Détection complète de plateforme et définition des macros.
+//
+// Caractéristiques :
 //  - Détection automatique du système d'exploitation, de l'architecture,
 //    des consoles, des systèmes embarqués et des backends de fenêtrage.
 //  - Fournit des macros de catégorie (DESKTOP, MOBILE, CONSOLE, ...).
 //  - Fournit des macros conditionnelles d'exécution (NKENTSEU_WINDOWS_ONLY, etc.)
 //  - Aucune dépendance externe — se base uniquement sur les macros du préprocesseur.
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #pragma once
@@ -112,7 +115,8 @@
 // Valeurs de référence : 0x0601=Win7, 0x0602=Win8, 0x0603=Win8.1, 0x0A00=Win10
 #if defined(_WIN32_WINNT)
 #if _WIN32_WINNT >= 0x0A00
-/** @brief Définie, sans valeur, quand la version minimale de Windows visée (_WIN32_WINNT) est Windows 10 ou plus récent. */
+/** @brief Définie, sans valeur, quand la version minimale de Windows visée (_WIN32_WINNT) est Windows 10 ou plus
+ * récent. */
 #define NKENTSEU_PLATFORM_WINDOWS_10_OR_LATER
 #elif _WIN32_WINNT >= 0x0603
 /** @brief Définie, sans valeur, quand la version minimale de Windows visée (_WIN32_WINNT) est Windows 8.1. */
@@ -244,7 +248,8 @@
 #define NKENTSEU_PLATFORM_VERSION "Solaris"
 
 #elif defined(__unix__) || defined(__unix)
-/** @brief Définie, sans valeur, quand la cible est un autre Unix, que la détection ne reconnaît pas plus précisément. */
+/** @brief Définie, sans valeur, quand la cible est un autre Unix, que la détection ne reconnaît pas plus précisément.
+ */
 #define NKENTSEU_PLATFORM_UNIX
 #define NKENTSEU_PLATFORM_NAME "Unix"
 #define NKENTSEU_PLATFORM_VERSION "Unix"
@@ -765,7 +770,8 @@
 #if defined(__arm__) && defined(__linux__) &&                                                                          \
 	(defined(__ARM_ARCH_6__) || defined(__ARM_ARCH_7A__) || defined(__ARM_ARCH_8A__))
 #ifndef NKENTSEU_PLATFORM_NAME
-/** @brief Définie, sans valeur, quand la cible est probablement un Raspberry Pi (ARM 32 bits sous Linux, ARMv6, v7-A ou v8-A ; détection approximative). */
+/** @brief Définie, sans valeur, quand la cible est probablement un Raspberry Pi (ARM 32 bits sous Linux, ARMv6, v7-A ou
+ * v8-A ; détection approximative). */
 #define NKENTSEU_PLATFORM_RASPBERRY_PI
 #define NKENTSEU_PLATFORM_EMBEDDED
 #define NKENTSEU_PLATFORM_NAME "Raspberry Pi"
@@ -888,7 +894,8 @@
 	defined(NKENTSEU_PLATFORM_OPENBSD) || defined(NKENTSEU_PLATFORM_NETBSD) || defined(NKENTSEU_PLATFORM_UNIX) ||      \
 	defined(NKENTSEU_PLATFORM_ANDROID) || defined(NKENTSEU_PLATFORM_IOS) || defined(NKENTSEU_PLATFORM_TVOS) ||         \
 	defined(NKENTSEU_PLATFORM_WATCHOS) || defined(NKENTSEU_PLATFORM_VISIONOS)
-/** @brief Définie, sans valeur, quand la cible est un système POSIX (Linux, macOS, les BSD, Android, iOS et leurs dérivés). */
+/** @brief Définie, sans valeur, quand la cible est un système POSIX (Linux, macOS, les BSD, Android, iOS et leurs
+ * dérivés). */
 #define NKENTSEU_PLATFORM_POSIX
 /** @brief Définie, sans valeur, quand la cible est un système POSIX de la famille Unix. */
 #define NKENTSEU_PLATFORM_UNIX_LIKE
@@ -1362,9 +1369,11 @@
 #endif
 
 #ifdef NKENTSEU_PLATFORM_RASPBERRY_PI
-/** @brief Garde son argument quand la cible est probablement un Raspberry Pi (ARM 32 bits sous Linux, ARMv6, v7-A ou v8-A ; détection approximative), le retire sinon. */
+/** @brief Garde son argument quand la cible est probablement un Raspberry Pi (ARM 32 bits sous Linux, ARMv6, v7-A ou
+ * v8-A ; détection approximative), le retire sinon. */
 #define NKENTSEU_RASPBERRY_PI_ONLY(...) __VA_ARGS__
-/** @brief Retire son argument quand la cible est probablement un Raspberry Pi (ARM 32 bits sous Linux, ARMv6, v7-A ou v8-A ; détection approximative), le garde sinon. */
+/** @brief Retire son argument quand la cible est probablement un Raspberry Pi (ARM 32 bits sous Linux, ARMv6, v7-A ou
+ * v8-A ; détection approximative), le garde sinon. */
 #define NKENTSEU_NOT_RASPBERRY_PI(...)
 #else
 #define NKENTSEU_RASPBERRY_PI_ONLY(...)
@@ -1372,9 +1381,11 @@
 #endif
 
 #ifdef NKENTSEU_PLATFORM_STEAM_DECK
-/** @brief Garde son argument quand la cible est le Steam Deck (Linux x86-64 avec STEAM_DECK ou le runtime Steam), le retire sinon. */
+/** @brief Garde son argument quand la cible est le Steam Deck (Linux x86-64 avec STEAM_DECK ou le runtime Steam), le
+ * retire sinon. */
 #define NKENTSEU_STEAM_DECK_ONLY(...) __VA_ARGS__
-/** @brief Retire son argument quand la cible est le Steam Deck (Linux x86-64 avec STEAM_DECK ou le runtime Steam), le garde sinon. */
+/** @brief Retire son argument quand la cible est le Steam Deck (Linux x86-64 avec STEAM_DECK ou le runtime Steam), le
+ * garde sinon. */
 #define NKENTSEU_NOT_STEAM_DECK(...)
 #else
 #define NKENTSEU_STEAM_DECK_ONLY(...)
@@ -1430,9 +1441,11 @@
 // -------------------------------------------------------------------------
 
 #ifdef NKENTSEU_PLATFORM_DESKTOP
-/** @brief Garde son argument quand la cible est un système de bureau (Windows hors UWP et Xbox, macOS, Linux hors Android), le retire sinon. */
+/** @brief Garde son argument quand la cible est un système de bureau (Windows hors UWP et Xbox, macOS, Linux hors
+ * Android), le retire sinon. */
 #define NKENTSEU_DESKTOP_ONLY(...) __VA_ARGS__
-/** @brief Retire son argument quand la cible est un système de bureau (Windows hors UWP et Xbox, macOS, Linux hors Android), le garde sinon. */
+/** @brief Retire son argument quand la cible est un système de bureau (Windows hors UWP et Xbox, macOS, Linux hors
+ * Android), le garde sinon. */
 #define NKENTSEU_NOT_DESKTOP(...)
 #else
 #define NKENTSEU_DESKTOP_ONLY(...)
@@ -1526,6 +1539,6 @@
 // ici en commentaire sont gardés tels quels dans Docs/archives/NKPlatform/exemples_des_entetes.md (à convertir).
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

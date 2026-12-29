@@ -1,8 +1,11 @@
-// =============================================================================
-// NKPlatform/NkCompilerDetect.h
-// Détection du compilateur et des fonctionnalités du standard C++.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkCompilerDetect.h
+// =============================================================================
+// Description :
+//   Détection du compilateur et des fonctionnalités du standard C++.
+//
+// Caractéristiques :
 //  - Identification du compilateur (MSVC, GCC, Clang, Intel, etc.) et version
 //  - Détection du standard C++ utilisé (C++11 à C++23)
 //  - Macros de convenance pour les fonctionnalités C++ (constexpr, noexcept, etc.)
@@ -10,9 +13,9 @@
 //  - Gestion portable des pragmas et warnings
 //  - Aucune dépendance externe — header-only compatible C/C++
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #pragma once
@@ -545,7 +548,7 @@
  * avec la macro forcée, identique à la référence, zéro régression.
  */
 #if defined(NKENTSEU_HAS_CPP11) && !defined(NK_CPP11)
-	#define NK_CPP11
+#define NK_CPP11
 #endif
 
 // =========================================================================
@@ -1349,6 +1352,6 @@ typedef unsigned __int128 NKENTSEU_uint128;
 // ici en commentaire sont gardés tels quels dans Docs/archives/NKPlatform/exemples_des_entetes.md (à convertir).
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

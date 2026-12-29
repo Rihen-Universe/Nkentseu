@@ -1,17 +1,20 @@
-// =============================================================================
-// NKPlatform/NkPlatformExport.h
-// Gestion de la visibilité des symboles et de l'API publique.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkPlatformExport.h
+// =============================================================================
+// Description :
+//   Gestion de la visibilité des symboles et de l'API publique.
+//
+// Caractéristiques :
 //  - Définit NKENTSEU_PLATFORM_API pour l'export/import de symboles.
 //  - Gère les spécificités Windows (__declspec), GCC/Clang (visibility).
 //  - Supporte les builds partagés, statiques, et header-only.
 //  - Détection robuste du compilateur (MSVC, GCC, Clang, MinGW).
 //  - Aucune dépendance externe — compatible C/C++.
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #pragma once
@@ -236,6 +239,6 @@
 // ici en commentaire sont gardés tels quels dans Docs/archives/NKPlatform/exemples_des_entetes.md (à convertir).
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

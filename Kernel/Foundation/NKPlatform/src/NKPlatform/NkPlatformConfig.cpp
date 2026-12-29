@@ -1,16 +1,19 @@
-﻿// =============================================================================
-// NKPlatform/NkPlatformConfig.cpp
-// Implémentation de la configuration de plateforme et détection hardware.
+﻿// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkPlatformConfig.cpp
+// =============================================================================
+// Description :
+//   Implémentation de la configuration de plateforme et détection hardware.
+//
+// Caractéristiques :
 //  - Initialisation des structures NkPlatformConfig et NkPlatformCapabilities
 //  - Détection runtime de la mémoire, CPU, et affichage via APIs système
 //  - Fallbacks portables pour les plateformes non supportées
 //  - Singleton thread-safe via initialisation statique locale (C++11+)
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #include "NKPlatform/NkPlatformConfig.h"
@@ -206,6 +209,6 @@ namespace nkentseu {
 } // namespace nkentseu
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

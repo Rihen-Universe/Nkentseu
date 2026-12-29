@@ -1,6 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// NkX11Clean.h — retire les macros X11 qui collisionnent avec du C++ ordinaire.
+// NkX11Clean.h
+// =============================================================================
+// Description :
+//   Retire les macros X11 qui collisionnent avec du C++ ordinaire.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
 //
 // X11 definit des macros aux noms courants (None, Bool, Status, Success...) qui remplacent le texte des
 // enumerations qui suivent. Inclure ce fichier APRES X11, dans les fichiers meles au code moteur ; les

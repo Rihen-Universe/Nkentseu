@@ -1,17 +1,20 @@
-﻿// =============================================================================
-// NKPlatform/NkPlatformConfig.h
-// Configuration de plateforme et détection de fonctionnalités.
+﻿// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkPlatformConfig.h
+// =============================================================================
+// Description :
+//   Configuration de plateforme et détection de fonctionnalités.
+//
+// Caractéristiques :
 //  - Centralisation des macros de configuration spécifiques à chaque plateforme
 //  - Structures NkPlatformConfig et NkPlatformCapabilities pour accès runtime
 //  - Détection de fonctionnalités : Unicode, threading, filesystem, réseau
 //  - Macros d'alignement cache/SIMD basées sur NkArchDetect.h
 //  - Aucune dépendance STL, compatible header-only pour les parties inline
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #pragma once
@@ -755,6 +758,6 @@ namespace nkentseu {
 // ici en commentaire sont gardés tels quels dans Docs/archives/NKPlatform/exemples_des_entetes.md (à convertir).
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

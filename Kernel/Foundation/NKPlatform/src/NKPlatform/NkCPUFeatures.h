@@ -1,8 +1,11 @@
-// =============================================================================
-// NKPlatform/NkCPUFeatures.h
-// Détection avancée des fonctionnalités CPU (SIMD, cache, topologie, performance).
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkCPUFeatures.h
+// =============================================================================
+// Description :
+//   Détection avancée des fonctionnalités CPU (SIMD, cache, topologie, performance).
+//
+// Caractéristiques :
 //  - Détection runtime des extensions SIMD (SSE, AVX, NEON, SVE, etc.)
 //  - Informations sur la topologie CPU (cœurs physiques/logiques, HT/SMT)
 //  - Informations sur les caches (L1/L2/L3, taille de ligne)
@@ -11,9 +14,9 @@
 //  - API ergonomique avec macros de convenance pour les checks courants
 //  - Compatible x86/x64, ARM/ARM64, avec fallback portable
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #pragma once
@@ -727,6 +730,6 @@ namespace nkentseu {
 // ici en commentaire sont gardés tels quels dans Docs/archives/NKPlatform/exemples_des_entetes.md (à convertir).
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

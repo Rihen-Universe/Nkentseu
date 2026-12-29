@@ -1,17 +1,20 @@
-// =============================================================================
-// Core/Nkentseu/Platform/NkArchDetect.h
-// Détection d'architecture CPU et définition des macros associées.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkArchDetect.h
+// =============================================================================
+// Description :
+//   Détection d'architecture CPU et définition des macros associées.
+//
+// Caractéristiques :
 //  - Détection automatique de l'architecture CPU (x86, ARM, RISC-V, etc.)
 //  - Définition des macros de bitness (32/64-bit), d'endianness et d'alignement
 //  - Détection des extensions CPU (SIMD : SSE, AVX, NEON, Altivec, etc.)
 //  - Fournit des macros conditionnelles pour l'exécution sélective de code
 //  - Aucune dépendance externe — se base uniquement sur les macros du préprocesseur
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #pragma once
@@ -1257,9 +1260,11 @@
 // -------------------------------------------------------------------------
 
 #ifdef NKENTSEU_CPU_HAS_SSE
-/** @brief Garde son argument quand la compilation autorise SSE (option du compilateur, pas un test à l'exécution), le retire sinon. */
+/** @brief Garde son argument quand la compilation autorise SSE (option du compilateur, pas un test à l'exécution), le
+ * retire sinon. */
 #define NKENTSEU_SSE_ONLY(...) __VA_ARGS__
-/** @brief Retire son argument quand la compilation autorise SSE (option du compilateur, pas un test à l'exécution), le garde sinon. */
+/** @brief Retire son argument quand la compilation autorise SSE (option du compilateur, pas un test à l'exécution), le
+ * garde sinon. */
 #define NKENTSEU_NOT_SSE(...)
 #else
 #define NKENTSEU_SSE_ONLY(...)
@@ -1267,9 +1272,11 @@
 #endif
 
 #ifdef NKENTSEU_CPU_HAS_SSE2
-/** @brief Garde son argument quand la compilation autorise SSE2 (option du compilateur, pas un test à l'exécution), le retire sinon. */
+/** @brief Garde son argument quand la compilation autorise SSE2 (option du compilateur, pas un test à l'exécution), le
+ * retire sinon. */
 #define NKENTSEU_SSE2_ONLY(...) __VA_ARGS__
-/** @brief Retire son argument quand la compilation autorise SSE2 (option du compilateur, pas un test à l'exécution), le garde sinon. */
+/** @brief Retire son argument quand la compilation autorise SSE2 (option du compilateur, pas un test à l'exécution), le
+ * garde sinon. */
 #define NKENTSEU_NOT_SSE2(...)
 #else
 #define NKENTSEU_SSE2_ONLY(...)
@@ -1277,9 +1284,11 @@
 #endif
 
 #ifdef NKENTSEU_CPU_HAS_SSE3
-/** @brief Garde son argument quand la compilation autorise SSE3 (option du compilateur, pas un test à l'exécution), le retire sinon. */
+/** @brief Garde son argument quand la compilation autorise SSE3 (option du compilateur, pas un test à l'exécution), le
+ * retire sinon. */
 #define NKENTSEU_SSE3_ONLY(...) __VA_ARGS__
-/** @brief Retire son argument quand la compilation autorise SSE3 (option du compilateur, pas un test à l'exécution), le garde sinon. */
+/** @brief Retire son argument quand la compilation autorise SSE3 (option du compilateur, pas un test à l'exécution), le
+ * garde sinon. */
 #define NKENTSEU_NOT_SSE3(...)
 #else
 #define NKENTSEU_SSE3_ONLY(...)
@@ -1287,9 +1296,11 @@
 #endif
 
 #ifdef NKENTSEU_CPU_HAS_SSSE3
-/** @brief Garde son argument quand la compilation autorise SSSE3 (option du compilateur, pas un test à l'exécution), le retire sinon. */
+/** @brief Garde son argument quand la compilation autorise SSSE3 (option du compilateur, pas un test à l'exécution), le
+ * retire sinon. */
 #define NKENTSEU_SSSE3_ONLY(...) __VA_ARGS__
-/** @brief Retire son argument quand la compilation autorise SSSE3 (option du compilateur, pas un test à l'exécution), le garde sinon. */
+/** @brief Retire son argument quand la compilation autorise SSSE3 (option du compilateur, pas un test à l'exécution),
+ * le garde sinon. */
 #define NKENTSEU_NOT_SSSE3(...)
 #else
 #define NKENTSEU_SSSE3_ONLY(...)
@@ -1297,9 +1308,11 @@
 #endif
 
 #ifdef NKENTSEU_CPU_HAS_SSE4_1
-/** @brief Garde son argument quand la compilation autorise SSE4.1 (option du compilateur, pas un test à l'exécution), le retire sinon. */
+/** @brief Garde son argument quand la compilation autorise SSE4.1 (option du compilateur, pas un test à l'exécution),
+ * le retire sinon. */
 #define NKENTSEU_SSE4_1_ONLY(...) __VA_ARGS__
-/** @brief Retire son argument quand la compilation autorise SSE4.1 (option du compilateur, pas un test à l'exécution), le garde sinon. */
+/** @brief Retire son argument quand la compilation autorise SSE4.1 (option du compilateur, pas un test à l'exécution),
+ * le garde sinon. */
 #define NKENTSEU_NOT_SSE4_1(...)
 #else
 #define NKENTSEU_SSE4_1_ONLY(...)
@@ -1307,9 +1320,11 @@
 #endif
 
 #ifdef NKENTSEU_CPU_HAS_SSE4_2
-/** @brief Garde son argument quand la compilation autorise SSE4.2 (option du compilateur, pas un test à l'exécution), le retire sinon. */
+/** @brief Garde son argument quand la compilation autorise SSE4.2 (option du compilateur, pas un test à l'exécution),
+ * le retire sinon. */
 #define NKENTSEU_SSE4_2_ONLY(...) __VA_ARGS__
-/** @brief Retire son argument quand la compilation autorise SSE4.2 (option du compilateur, pas un test à l'exécution), le garde sinon. */
+/** @brief Retire son argument quand la compilation autorise SSE4.2 (option du compilateur, pas un test à l'exécution),
+ * le garde sinon. */
 #define NKENTSEU_NOT_SSE4_2(...)
 #else
 #define NKENTSEU_SSE4_2_ONLY(...)
@@ -1317,9 +1332,11 @@
 #endif
 
 #ifdef NKENTSEU_CPU_HAS_AVX
-/** @brief Garde son argument quand la compilation autorise AVX (option du compilateur, pas un test à l'exécution), le retire sinon. */
+/** @brief Garde son argument quand la compilation autorise AVX (option du compilateur, pas un test à l'exécution), le
+ * retire sinon. */
 #define NKENTSEU_AVX_ONLY(...) __VA_ARGS__
-/** @brief Retire son argument quand la compilation autorise AVX (option du compilateur, pas un test à l'exécution), le garde sinon. */
+/** @brief Retire son argument quand la compilation autorise AVX (option du compilateur, pas un test à l'exécution), le
+ * garde sinon. */
 #define NKENTSEU_NOT_AVX(...)
 #else
 #define NKENTSEU_AVX_ONLY(...)
@@ -1327,9 +1344,11 @@
 #endif
 
 #ifdef NKENTSEU_CPU_HAS_AVX2
-/** @brief Garde son argument quand la compilation autorise AVX2 (option du compilateur, pas un test à l'exécution), le retire sinon. */
+/** @brief Garde son argument quand la compilation autorise AVX2 (option du compilateur, pas un test à l'exécution), le
+ * retire sinon. */
 #define NKENTSEU_AVX2_ONLY(...) __VA_ARGS__
-/** @brief Retire son argument quand la compilation autorise AVX2 (option du compilateur, pas un test à l'exécution), le garde sinon. */
+/** @brief Retire son argument quand la compilation autorise AVX2 (option du compilateur, pas un test à l'exécution), le
+ * garde sinon. */
 #define NKENTSEU_NOT_AVX2(...)
 #else
 #define NKENTSEU_AVX2_ONLY(...)
@@ -1337,9 +1356,11 @@
 #endif
 
 #ifdef NKENTSEU_CPU_HAS_AVX512
-/** @brief Garde son argument quand la compilation autorise AVX-512 (option du compilateur, pas un test à l'exécution), le retire sinon. */
+/** @brief Garde son argument quand la compilation autorise AVX-512 (option du compilateur, pas un test à l'exécution),
+ * le retire sinon. */
 #define NKENTSEU_AVX512_ONLY(...) __VA_ARGS__
-/** @brief Retire son argument quand la compilation autorise AVX-512 (option du compilateur, pas un test à l'exécution), le garde sinon. */
+/** @brief Retire son argument quand la compilation autorise AVX-512 (option du compilateur, pas un test à l'exécution),
+ * le garde sinon. */
 #define NKENTSEU_NOT_AVX512(...)
 #else
 #define NKENTSEU_AVX512_ONLY(...)
@@ -1347,9 +1368,11 @@
 #endif
 
 #ifdef NKENTSEU_CPU_HAS_AES
-/** @brief Garde son argument quand la compilation autorise AES-NI (option du compilateur, pas un test à l'exécution), le retire sinon. */
+/** @brief Garde son argument quand la compilation autorise AES-NI (option du compilateur, pas un test à l'exécution),
+ * le retire sinon. */
 #define NKENTSEU_AES_ONLY(...) __VA_ARGS__
-/** @brief Retire son argument quand la compilation autorise AES-NI (option du compilateur, pas un test à l'exécution), le garde sinon. */
+/** @brief Retire son argument quand la compilation autorise AES-NI (option du compilateur, pas un test à l'exécution),
+ * le garde sinon. */
 #define NKENTSEU_NOT_AES(...)
 #else
 #define NKENTSEU_AES_ONLY(...)
@@ -1357,9 +1380,11 @@
 #endif
 
 #ifdef NKENTSEU_CPU_HAS_BMI
-/** @brief Garde son argument quand la compilation autorise BMI (option du compilateur, pas un test à l'exécution), le retire sinon. */
+/** @brief Garde son argument quand la compilation autorise BMI (option du compilateur, pas un test à l'exécution), le
+ * retire sinon. */
 #define NKENTSEU_BMI_ONLY(...) __VA_ARGS__
-/** @brief Retire son argument quand la compilation autorise BMI (option du compilateur, pas un test à l'exécution), le garde sinon. */
+/** @brief Retire son argument quand la compilation autorise BMI (option du compilateur, pas un test à l'exécution), le
+ * garde sinon. */
 #define NKENTSEU_NOT_BMI(...)
 #else
 #define NKENTSEU_BMI_ONLY(...)
@@ -1367,9 +1392,11 @@
 #endif
 
 #ifdef NKENTSEU_CPU_HAS_FMA
-/** @brief Garde son argument quand la compilation autorise FMA (option du compilateur, pas un test à l'exécution), le retire sinon. */
+/** @brief Garde son argument quand la compilation autorise FMA (option du compilateur, pas un test à l'exécution), le
+ * retire sinon. */
 #define NKENTSEU_FMA_ONLY(...) __VA_ARGS__
-/** @brief Retire son argument quand la compilation autorise FMA (option du compilateur, pas un test à l'exécution), le garde sinon. */
+/** @brief Retire son argument quand la compilation autorise FMA (option du compilateur, pas un test à l'exécution), le
+ * garde sinon. */
 #define NKENTSEU_NOT_FMA(...)
 #else
 #define NKENTSEU_FMA_ONLY(...)
@@ -1377,9 +1404,11 @@
 #endif
 
 #ifdef NKENTSEU_CPU_HAS_NEON
-/** @brief Garde son argument quand la compilation autorise NEON (option du compilateur, pas un test à l'exécution), le retire sinon. */
+/** @brief Garde son argument quand la compilation autorise NEON (option du compilateur, pas un test à l'exécution), le
+ * retire sinon. */
 #define NKENTSEU_NEON_ONLY(...) __VA_ARGS__
-/** @brief Retire son argument quand la compilation autorise NEON (option du compilateur, pas un test à l'exécution), le garde sinon. */
+/** @brief Retire son argument quand la compilation autorise NEON (option du compilateur, pas un test à l'exécution), le
+ * garde sinon. */
 #define NKENTSEU_NOT_NEON(...)
 #else
 #define NKENTSEU_NEON_ONLY(...)
@@ -1387,9 +1416,11 @@
 #endif
 
 #ifdef NKENTSEU_CPU_HAS_ARM_CRYPTO
-/** @brief Garde son argument quand la compilation autorise les extensions cryptographiques ARM (option du compilateur, pas un test à l'exécution), le retire sinon. */
+/** @brief Garde son argument quand la compilation autorise les extensions cryptographiques ARM (option du compilateur,
+ * pas un test à l'exécution), le retire sinon. */
 #define NKENTSEU_ARM_CRYPTO_ONLY(...) __VA_ARGS__
-/** @brief Retire son argument quand la compilation autorise les extensions cryptographiques ARM (option du compilateur, pas un test à l'exécution), le garde sinon. */
+/** @brief Retire son argument quand la compilation autorise les extensions cryptographiques ARM (option du compilateur,
+ * pas un test à l'exécution), le garde sinon. */
 #define NKENTSEU_NOT_ARM_CRYPTO(...)
 #else
 #define NKENTSEU_ARM_CRYPTO_ONLY(...)
@@ -1397,9 +1428,11 @@
 #endif
 
 #ifdef NKENTSEU_CPU_HAS_ARM_CRC32
-/** @brief Garde son argument quand la compilation autorise les instructions CRC32 d'ARM (option du compilateur, pas un test à l'exécution), le retire sinon. */
+/** @brief Garde son argument quand la compilation autorise les instructions CRC32 d'ARM (option du compilateur, pas un
+ * test à l'exécution), le retire sinon. */
 #define NKENTSEU_ARM_CRC32_ONLY(...) __VA_ARGS__
-/** @brief Retire son argument quand la compilation autorise les instructions CRC32 d'ARM (option du compilateur, pas un test à l'exécution), le garde sinon. */
+/** @brief Retire son argument quand la compilation autorise les instructions CRC32 d'ARM (option du compilateur, pas un
+ * test à l'exécution), le garde sinon. */
 #define NKENTSEU_NOT_ARM_CRC32(...)
 #else
 #define NKENTSEU_ARM_CRC32_ONLY(...)
@@ -1407,9 +1440,11 @@
 #endif
 
 #ifdef NKENTSEU_CPU_HAS_ALTIVEC
-/** @brief Garde son argument quand la compilation autorise AltiVec (option du compilateur, pas un test à l'exécution), le retire sinon. */
+/** @brief Garde son argument quand la compilation autorise AltiVec (option du compilateur, pas un test à l'exécution),
+ * le retire sinon. */
 #define NKENTSEU_ALTIVEC_ONLY(...) __VA_ARGS__
-/** @brief Retire son argument quand la compilation autorise AltiVec (option du compilateur, pas un test à l'exécution), le garde sinon. */
+/** @brief Retire son argument quand la compilation autorise AltiVec (option du compilateur, pas un test à l'exécution),
+ * le garde sinon. */
 #define NKENTSEU_NOT_ALTIVEC(...)
 #else
 #define NKENTSEU_ALTIVEC_ONLY(...)
@@ -1417,9 +1452,11 @@
 #endif
 
 #ifdef NKENTSEU_CPU_HAS_VSX
-/** @brief Garde son argument quand la compilation autorise VSX (option du compilateur, pas un test à l'exécution), le retire sinon. */
+/** @brief Garde son argument quand la compilation autorise VSX (option du compilateur, pas un test à l'exécution), le
+ * retire sinon. */
 #define NKENTSEU_VSX_ONLY(...) __VA_ARGS__
-/** @brief Retire son argument quand la compilation autorise VSX (option du compilateur, pas un test à l'exécution), le garde sinon. */
+/** @brief Retire son argument quand la compilation autorise VSX (option du compilateur, pas un test à l'exécution), le
+ * garde sinon. */
 #define NKENTSEU_NOT_VSX(...)
 #else
 #define NKENTSEU_VSX_ONLY(...)
@@ -1427,9 +1464,11 @@
 #endif
 
 #ifdef NKENTSEU_CPU_HAS_MSA
-/** @brief Garde son argument quand la compilation autorise MSA (SIMD de MIPS) (option du compilateur, pas un test à l'exécution), le retire sinon. */
+/** @brief Garde son argument quand la compilation autorise MSA (SIMD de MIPS) (option du compilateur, pas un test à
+ * l'exécution), le retire sinon. */
 #define NKENTSEU_MSA_ONLY(...) __VA_ARGS__
-/** @brief Retire son argument quand la compilation autorise MSA (SIMD de MIPS) (option du compilateur, pas un test à l'exécution), le garde sinon. */
+/** @brief Retire son argument quand la compilation autorise MSA (SIMD de MIPS) (option du compilateur, pas un test à
+ * l'exécution), le garde sinon. */
 #define NKENTSEU_NOT_MSA(...)
 #else
 #define NKENTSEU_MSA_ONLY(...)
@@ -1496,6 +1535,6 @@
 // ici en commentaire sont gardés tels quels dans Docs/archives/NKPlatform/exemples_des_entetes.md (à convertir).
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

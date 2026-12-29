@@ -1,8 +1,11 @@
-// =============================================================================
-// NKPlatform/NKPlatform.h
-// Point d'entrée principal du module NKPlatform.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NKPlatform.h
+// =============================================================================
+// Description :
+//   Point d'entrée principal du module NKPlatform.
+//
+// Caractéristiques :
 //  - Fichier "umbrella header" regroupant tous les exports publics du module
 //  - Inclut les headers de détection, types, et utilitaires système
 //  - Fournit une interface unifiée pour l'interrogation de la plateforme
@@ -13,9 +16,9 @@
 //  - Compatible avec NKCore/NkTypes.h pour les types fondamentaux
 //  - Peut être inclus avant ou après NKCore.h selon les besoins
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #pragma once
@@ -59,6 +62,6 @@
 // ici en commentaire sont gardés tels quels dans Docs/archives/NKPlatform/exemples_des_entetes.md (à convertir).
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

@@ -1,8 +1,11 @@
-// =============================================================================
-// NKPlatform/NkCGXDetect.h
-// Détection GPU, APIs graphiques et calcul (CUDA/OpenCL/Vulkan/Metal/etc.)
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkCGXDetect.h
+// =============================================================================
+// Description :
+//   Détection GPU, APIs graphiques et calcul (CUDA/OpenCL/Vulkan/Metal/etc.)
+//
+// Caractéristiques :
 //  - Détection automatique des APIs graphiques par plateforme (Windows/Linux/macOS/etc.)
 //  - Énumérations typées pour NkGraphicsApi, NkGPUVendor, NkGPUType
 //  - Macros conditionnelles pour compilation sélective (_ONLY / _NOT_)
@@ -17,9 +20,9 @@
 //  - Utilise NKPlatform/NkArchDetect.h pour détection architecture CPU
 //  - Compatible avec NKCore/NkTypes.h pour les types fondamentaux
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #pragma once
@@ -301,14 +304,14 @@ namespace nkentseu {
 		 * @endcode
 		 */
 		enum class NkGPUVendor : uint16_t {
-			NK_GPUVendor_Unknown = 0x0000,  ///< Vendor non identifié ou inconnu
-			NK_GPUVendor_Nvidia = 0x10DE,	  ///< NVIDIA Corporation
-			NK_GPUVendor_Amd = 0x1002,	  ///< AMD / ATI Technologies
-			NK_GPUVendor_Intel = 0x8086,	  ///< Intel Corporation (GPU intégrés)
-			NK_GPUVendor_ARM = 0x13B5,	  ///< ARM Holdings (Mali GPU)
+			NK_GPUVendor_Unknown = 0x0000,	///< Vendor non identifié ou inconnu
+			NK_GPUVendor_Nvidia = 0x10DE,	///< NVIDIA Corporation
+			NK_GPUVendor_Amd = 0x1002,		///< AMD / ATI Technologies
+			NK_GPUVendor_Intel = 0x8086,	///< Intel Corporation (GPU intégrés)
+			NK_GPUVendor_ARM = 0x13B5,		///< ARM Holdings (Mali GPU)
 			NK_GPUVendor_Qualcomm = 0x5143, ///< Qualcomm (Adreno GPU)
-			NK_GPUVendor_Apple = 0x106B,	  ///< Apple Inc. (M-series, GPU intégrés)
-			NK_GPUVendor_Imgtec = 0x1010,	  ///< Imagination Technologies (PowerVR)
+			NK_GPUVendor_Apple = 0x106B,	///< Apple Inc. (M-series, GPU intégrés)
+			NK_GPUVendor_Imgtec = 0x1010,	///< Imagination Technologies (PowerVR)
 			NK_GPUVendor_Broadcom = 0x14E4, ///< Broadcom (VideoCore, Raspberry Pi)
 			NK_GPUVendor_Microsoft = 0x1414 ///< Microsoft (Software renderer, WARP)
 		};
@@ -1079,6 +1082,6 @@ NKENTSEU_LINUX_ONLY(
 #endif // NKENTSEU_PLATFORM_NKCGXDETECT_H_INCLUDED
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

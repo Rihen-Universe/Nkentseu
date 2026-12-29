@@ -1,8 +1,11 @@
-// =============================================================================
-// NKPlatform/NkFoundationLog.h
-// Système de logging ultra-léger pour la couche Foundation.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkFoundationLog.h
+// =============================================================================
+// Description :
+//   Système de logging ultra-léger pour la couche Foundation.
+//
+// Caractéristiques :
 //  - Logging minimaliste sans dépendance à NKLogger (couche basse niveau)
 //  - Support multi-plateforme : stdout, stderr, Android logcat
 //  - Niveaux de log configurables à la compilation (ERROR/WARN/INFO/DEBUG/TRACE)
@@ -10,9 +13,9 @@
 //  - Formatage de valeurs extensible via ADL (Argument-Dependent Lookup)
 //  - Macros ergonomiques pour un usage simplifié dans le code client
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #pragma once
@@ -870,6 +873,6 @@ namespace nkentseu {
 // ici en commentaire sont gardés tels quels dans Docs/archives/NKPlatform/exemples_des_entetes.md (à convertir).
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

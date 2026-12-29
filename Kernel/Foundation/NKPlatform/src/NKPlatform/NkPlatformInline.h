@@ -1,16 +1,19 @@
-// =============================================================================
-// Core/Nkentseu/Platform/NkPlatformInline.h
-// Gestion des spécificateurs d'inline et d'optimisation.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkPlatformInline.h
+// =============================================================================
+// Description :
+//   Gestion des spécificateurs d'inline et d'optimisation.
+//
+// Caractéristiques :
 //  - Définit NKENTSEU_INLINE pour l'inlining multi-compilateurs.
 //  - Fournit NKENTSEU_FORCE_INLINE pour forcer l'inlining agressif.
 //  - Fournit NKENTSEU_NO_INLINE pour empêcher l'inlining quand nécessaire.
 //  - Compatible C99/C++ et tous les compilateurs majeurs.
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #pragma once
@@ -143,7 +146,7 @@
 
 // GCC/Clang/Intel : utilise l'attribut noinline
 #elif defined(NKENTSEU_INLINE_COMPILER_GCC) || defined(NKENTSEU_INLINE_COMPILER_CLANG) ||                              \
-    defined(NKENTSEU_INLINE_COMPILER_INTEL)
+	defined(NKENTSEU_INLINE_COMPILER_INTEL)
 #define NKENTSEU_NO_INLINE __attribute__((noinline))
 
 // ARMCC/IAR : attributs spécifiques
@@ -394,6 +397,6 @@
 // ici en commentaire sont gardés tels quels dans Docs/archives/NKPlatform/exemples_des_entetes.md (à convertir).
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

@@ -1,16 +1,19 @@
-// =============================================================================
-// NKPlatform/NkEnv.cpp
-// Implémentations non-template de la gestion des variables d'environnement.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkEnv.cpp
+// =============================================================================
+// Description :
+//   Implémentations non-template de la gestion des variables d'environnement.
+//
+// Caractéristiques :
 //  - Implémentation portable Windows/POSIX pour les APIs système
 //  - Gestion robuste des erreurs et des cas limites
 //  - Utilisation sécurisée de malloc/free pour NkEnvString
 //  - Déclarations explicites pour les APIs Windows manquantes
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #include "NKPlatform/NkEnv.h"
@@ -70,11 +73,11 @@ namespace nkentseu {
 		// Constructeurs
 		// -------------------------------------------------------------------------
 
-NkEnvString::NkEnvString() noexcept : mData(nullptr), mLength(0) {
+		NkEnvString::NkEnvString() noexcept : mData(nullptr), mLength(0) {
 			// Chaîne vide : pas d'allocation nécessaire
 		}
 
-NkEnvString::NkEnvString(const char *str) : mData(nullptr), mLength(0) {
+		NkEnvString::NkEnvString(const char *str) : mData(nullptr), mLength(0) {
 			if (str) {
 				mLength = static_cast<NkSize>(std::strlen(str));
 				mData = static_cast<char *>(std::malloc(static_cast<size_t>(mLength) + 1));
@@ -87,7 +90,7 @@ NkEnvString::NkEnvString(const char *str) : mData(nullptr), mLength(0) {
 			}
 		}
 
-NkEnvString::NkEnvString(char ch) : mData(nullptr), mLength(0) {
+		NkEnvString::NkEnvString(char ch) : mData(nullptr), mLength(0) {
 			mLength = 0;
 			mData = static_cast<char *>(std::malloc(2));
 			if (mData) {
@@ -98,8 +101,7 @@ NkEnvString::NkEnvString(char ch) : mData(nullptr), mLength(0) {
 			// Si malloc échoue, mData reste nullptr et mLength = 0
 		}
 
-NkEnvString::NkEnvString(const NkEnvString &other)
-			: mData(nullptr), mLength(other.mLength) {
+		NkEnvString::NkEnvString(const NkEnvString &other) : mData(nullptr), mLength(other.mLength) {
 			if (other.mData) {
 				mData = static_cast<char *>(std::malloc(static_cast<size_t>(mLength) + 1));
 				if (mData) {
@@ -111,8 +113,7 @@ NkEnvString::NkEnvString(const NkEnvString &other)
 			}
 		}
 
-NkEnvString::NkEnvString(NkEnvString &&other) noexcept
-			: mData(other.mData), mLength(other.mLength) {
+		NkEnvString::NkEnvString(NkEnvString &&other) noexcept : mData(other.mData), mLength(other.mLength) {
 			// Transfert de propriété : vider la source
 			other.mData = nullptr;
 			other.mLength = 0;
@@ -122,7 +123,7 @@ NkEnvString::NkEnvString(NkEnvString &&other) noexcept
 		// Destructeur
 		// -------------------------------------------------------------------------
 
-NkEnvString::~NkEnvString() {
+		NkEnvString::~NkEnvString() {
 			if (mData) {
 				std::free(mData);
 				mData = nullptr;
@@ -133,7 +134,7 @@ NkEnvString::~NkEnvString() {
 		// Opérateurs d'affectation
 		// -------------------------------------------------------------------------
 
-NkEnvString &NkEnvString::operator=(const NkEnvString &other) {
+		NkEnvString &NkEnvString::operator=(const NkEnvString &other) {
 			if (this != &other) {
 				// Idiom copy-and-swap pour exception safety
 				NkEnvString temp(other);
@@ -142,7 +143,7 @@ NkEnvString &NkEnvString::operator=(const NkEnvString &other) {
 			return *this;
 		}
 
-NkEnvString &NkEnvString::operator=(NkEnvString &&other) noexcept {
+		NkEnvString &NkEnvString::operator=(NkEnvString &&other) noexcept {
 			if (this != &other) {
 				// Libérer l'ancienne mémoire avant de prendre possession
 				if (mData) {
@@ -161,20 +162,20 @@ NkEnvString &NkEnvString::operator=(NkEnvString &&other) noexcept {
 		// Accesseurs
 		// -------------------------------------------------------------------------
 
-const char *NkEnvString::CStr() const noexcept {
+		const char *NkEnvString::CStr() const noexcept {
 			// Retourner une chaîne vide safe si mData est nullptr
 			return mData ? mData : "";
 		}
 
-NkSize NkEnvString::Size() const noexcept {
+		NkSize NkEnvString::Size() const noexcept {
 			return mLength;
 		}
 
-bool NkEnvString::Empty() const noexcept {
+		bool NkEnvString::Empty() const noexcept {
 			return mLength == 0;
 		}
 
-void NkEnvString::Clear() noexcept {
+		void NkEnvString::Clear() noexcept {
 			if (mData) {
 				std::free(mData);
 				mData = nullptr;
@@ -186,7 +187,7 @@ void NkEnvString::Clear() noexcept {
 		// Opérateurs de comparaison
 		// -------------------------------------------------------------------------
 
-bool NkEnvString::operator==(const NkEnvString &other) const noexcept {
+		bool NkEnvString::operator==(const NkEnvString &other) const noexcept {
 			if (mLength != other.mLength) {
 				return false;
 			}
@@ -199,11 +200,11 @@ bool NkEnvString::operator==(const NkEnvString &other) const noexcept {
 			return std::strcmp(mData, other.mData) == 0;
 		}
 
-bool NkEnvString::operator!=(const NkEnvString &other) const noexcept {
+		bool NkEnvString::operator!=(const NkEnvString &other) const noexcept {
 			return !(*this == other);
 		}
 
-bool NkEnvString::operator<(const NkEnvString &other) const noexcept {
+		bool NkEnvString::operator<(const NkEnvString &other) const noexcept {
 			if (!mData && !other.mData) {
 				return false; // Égaux, donc pas <
 			}
@@ -220,7 +221,7 @@ bool NkEnvString::operator<(const NkEnvString &other) const noexcept {
 		// Opérateur de concaténation (fonction libre)
 		// -------------------------------------------------------------------------
 
-NkEnvString operator+(const NkEnvString &lhs, const NkEnvString &rhs) {
+		NkEnvString operator+(const NkEnvString &lhs, const NkEnvString &rhs) {
 			if (lhs.Empty()) {
 				return rhs;
 			}
@@ -255,7 +256,7 @@ NkEnvString operator+(const NkEnvString &lhs, const NkEnvString &rhs) {
 		// NkGet : Lire une variable d'environnement
 		// -------------------------------------------------------------------------
 
-NkEnvString NkGet(const NkEnvString &name, NkEnvString &result) noexcept {
+		NkEnvString NkGet(const NkEnvString &name, NkEnvString &result) noexcept {
 			const char *cname = name.CStr();
 
 			// Validation des paramètres
@@ -294,7 +295,7 @@ NkEnvString NkGet(const NkEnvString &name, NkEnvString &result) noexcept {
 		// NkSet : Définir une variable d'environnement
 		// -------------------------------------------------------------------------
 
-bool NkSet(const NkEnvString &name, const NkEnvString &value, bool overwrite) noexcept {
+		bool NkSet(const NkEnvString &name, const NkEnvString &value, bool overwrite) noexcept {
 			const char *cname = name.CStr();
 			const char *cval = value.CStr();
 
@@ -321,7 +322,7 @@ bool NkSet(const NkEnvString &name, const NkEnvString &value, bool overwrite) no
 		// NkUnset : Supprimer une variable d'environnement
 		// -------------------------------------------------------------------------
 
-bool NkUnset(const NkEnvString &name) noexcept {
+		bool NkUnset(const NkEnvString &name) noexcept {
 			const char *cname = name.CStr();
 
 			if (!cname || cname[0] == '\0') {
@@ -341,7 +342,7 @@ bool NkUnset(const NkEnvString &name) noexcept {
 		// NkExists : Vérifier l'existence d'une variable
 		// -------------------------------------------------------------------------
 
-bool NkExists(const NkEnvString &name) noexcept {
+		bool NkExists(const NkEnvString &name) noexcept {
 			const char *cname = name.CStr();
 
 			if (!cname || cname[0] == '\0') {
@@ -409,7 +410,7 @@ bool NkExists(const NkEnvString &name) noexcept {
 		// NkGetAll : Obtenir toutes les variables d'environnement
 		// -------------------------------------------------------------------------
 
-NkEnvUMap<NkEnvString, NkEnvString> NkGetAll() noexcept {
+		NkEnvUMap<NkEnvString, NkEnvString> NkGetAll() noexcept {
 			NkEnvUMap<NkEnvString, NkEnvString> result;
 
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
@@ -463,7 +464,7 @@ NkEnvUMap<NkEnvString, NkEnvString> NkGetAll() noexcept {
 		// NkGetPathSeparator : Obtenir le séparateur de chemin système
 		// -------------------------------------------------------------------------
 
-char NkGetPathSeparator() noexcept {
+		char NkGetPathSeparator() noexcept {
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
 			return ';'; // Windows utilise ';' pour séparer les entrées PATH
 #else
@@ -512,7 +513,7 @@ char NkGetPathSeparator() noexcept {
 		// NkPrependToPath : Ajouter un répertoire au début du PATH
 		// -------------------------------------------------------------------------
 
-bool NkPrependToPath(const NkEnvString &directory, const NkEnvString &varName) {
+		bool NkPrependToPath(const NkEnvString &directory, const NkEnvString &varName) {
 			return ModifyPath(directory, varName, true);
 		}
 
@@ -520,7 +521,7 @@ bool NkPrependToPath(const NkEnvString &directory, const NkEnvString &varName) {
 		// NkAppendToPath : Ajouter un répertoire à la fin du PATH
 		// -------------------------------------------------------------------------
 
-bool NkAppendToPath(const NkEnvString &directory, const NkEnvString &varName) {
+		bool NkAppendToPath(const NkEnvString &directory, const NkEnvString &varName) {
 			return ModifyPath(directory, varName, false);
 		}
 
@@ -529,6 +530,6 @@ bool NkAppendToPath(const NkEnvString &directory, const NkEnvString &varName) {
 } // namespace nkentseu
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

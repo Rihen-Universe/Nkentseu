@@ -1,8 +1,11 @@
-﻿// =============================================================================
-// NKPlatform/NkEndianness.h
-// Détection d'endianness et conversion d'ordre des octets.
+﻿// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkEndianness.h
+// =============================================================================
+// Description :
+//   Détection d'endianness et conversion d'ordre des octets.
+//
+// Caractéristiques :
 //  - Détection compile-time et runtime de l'endianness du système
 //  - Fonctions de byte-swap optimisées (intrinsèques compilateur ou fallback)
 //  - Conversions host/network byte order (big-endian réseau)
@@ -11,9 +14,9 @@
 //  - Fonctions combinées lecture/écriture + conversion d'endianness
 //  - Compatible C++11+ avec constexpr pour évaluation à la compilation
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #pragma once
@@ -1035,6 +1038,6 @@ namespace nkentseu {
 // ici en commentaire sont gardés tels quels dans Docs/archives/NKPlatform/exemples_des_entetes.md (à convertir).
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

@@ -1,17 +1,20 @@
-﻿// =============================================================================
-// NKPlatform/NkCPUFeatures.cpp
-// Implémentation de la détection des fonctionnalités CPU.
+﻿// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkCPUFeatures.cpp
+// =============================================================================
+// Description :
+//   Implémentation de la détection des fonctionnalités CPU.
+//
+// Caractéristiques :
 //  - Implémentation multi-plateforme de la détection CPU
 //  - Utilisation de CPUID sur x86/x64, /proc/cpuinfo sur Linux/Android
 //  - APIs système (sysctl, GetSystemInfo) sur macOS/iOS/Windows
 //  - Fallback vers des valeurs par défaut conservatrices
 //  - Thread-safe grâce au singleton avec initialisation statique locale
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #include "NKPlatform/NkCPUFeatures.h"
@@ -141,8 +144,7 @@ namespace nkentseu {
 		// -------------------------------------------------------------------------
 		// Constructeur NkCacheInfo
 		// -------------------------------------------------------------------------
-		NkCacheInfo::NkCacheInfo()
-			: lineSize(64), l1DataSize(32), l1InstructionSize(32), l2Size(256), l3Size(8192) {
+		NkCacheInfo::NkCacheInfo() : lineSize(64), l1DataSize(32), l1InstructionSize(32), l2Size(256), l3Size(8192) {
 			// Valeurs par défaut typiques pour un CPU moderne
 			// Seront écrasées par DetectCache() si la détection réussit
 		}
@@ -224,8 +226,8 @@ namespace nkentseu {
 		 * Abstraction des différences entre MSVC (__cpuidex) et GCC/Clang (inline asm).
 		 * Les registres de sortie sont copiés dans les pointeurs fournis.
 		 */
-		void NkCPUFeatures::CPUID(int32_t function, int32_t subfunction, int32_t *eax, int32_t *ebx,
-													int32_t *ecx, int32_t *edx) {
+		void NkCPUFeatures::CPUID(int32_t function, int32_t subfunction, int32_t *eax, int32_t *ebx, int32_t *ecx,
+								  int32_t *edx) {
 			int32_t regs[4] = {0};
 
 #if defined(NKENTSEU_COMPILER_MSVC)
@@ -837,6 +839,6 @@ namespace nkentseu {
 } // namespace nkentseu
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

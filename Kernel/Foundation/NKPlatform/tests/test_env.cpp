@@ -1,4 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// test_env.cpp
+// =============================================================================
+// Description :
+//   Témoin des fonctions de variables d'environnement de NKPlatform.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
 // -----------------------------------------------------------------------------
 // (19/10/2026) Le temoin de env::SetEnvVar et env::UnsetEnvVar (NKPlatform/NkEnv.h) : une variable absente,
 // posee, changee, puis retiree, lue a chaque fois par env::GetEnvVar (le meme environnement). Contre-epreuve

@@ -1,4 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// witness_additive_names.cpp
+// =============================================================================
+// Description :
+//   Témoin des noms de macros additifs de la détection de plateforme.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
 // =========================================================================
 // TEMOIN — les noms de macros ADDITIFS repondent vrai, sans que l'ancien
 //          nom ait disparu.
@@ -47,11 +57,13 @@
 #if defined(__arm__) || defined(_M_ARM) || defined(__ARM__) || defined(__arm)
 
 #if !defined(NKENTSEU_ARCH_ARM)
-#error "TEMOIN ECHEC : NKENTSEU_ARCH_ARM absent sur cible ARM 32 bits — le nom HISTORIQUE a ete perdu (renommage au lieu d'addition)."
+#error                                                                                                                 \
+	"TEMOIN ECHEC : NKENTSEU_ARCH_ARM absent sur cible ARM 32 bits — le nom HISTORIQUE a ete perdu (renommage au lieu d'addition)."
 #endif
 
 #if !defined(NKENTSEU_ARCH_ARM32)
-#error "TEMOIN ECHEC : NKENTSEU_ARCH_ARM32 absent sur cible ARM 32 bits — le nom AJOUTE manque. NkPlatform.cpp rendra NK_UNKNOWN."
+#error                                                                                                                 \
+	"TEMOIN ECHEC : NKENTSEU_ARCH_ARM32 absent sur cible ARM 32 bits — le nom AJOUTE manque. NkPlatform.cpp rendra NK_UNKNOWN."
 #endif
 
 #endif
@@ -77,7 +89,8 @@
 #if !defined(__arm__) && !defined(_M_ARM) && !defined(__ARM__) && !defined(__arm)
 
 #if defined(NKENTSEU_ARCH_ARM32)
-#error "TEMOIN ECHEC : NKENTSEU_ARCH_ARM32 defini HORS cible ARM 32 bits — l'addition a elargi la garde au lieu de la nommer."
+#error                                                                                                                 \
+	"TEMOIN ECHEC : NKENTSEU_ARCH_ARM32 defini HORS cible ARM 32 bits — l'addition a elargi la garde au lieu de la nommer."
 #endif
 
 #endif
@@ -88,7 +101,8 @@
 #if !defined(__EMSCRIPTEN__)
 
 #if defined(NKENTSEU_PLATFORM_WEB)
-#error "TEMOIN ECHEC : NKENTSEU_PLATFORM_WEB defini HORS cible Emscripten — l'addition a elargi la garde au lieu de la nommer."
+#error                                                                                                                 \
+	"TEMOIN ECHEC : NKENTSEU_PLATFORM_WEB defini HORS cible Emscripten — l'addition a elargi la garde au lieu de la nommer."
 #endif
 
 #endif
@@ -96,4 +110,7 @@
 // Unite de traduction non vide : evite qu'un fichier reduit a des directives
 // soit accepte sans que le compilateur ait rien eu a analyser.
 extern "C" int nkentseu_additive_names_witness(void);
-int nkentseu_additive_names_witness(void) { return 0; }
+
+int nkentseu_additive_names_witness(void) {
+	return 0;
+}
