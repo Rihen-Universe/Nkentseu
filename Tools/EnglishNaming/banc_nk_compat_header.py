@@ -8,7 +8,8 @@ Contrôles, sans compilateur :
   3. chaque nom couvert est préfixé (Nk, NK_, NKENTSEU_, nk), et chaque ligne #define a sa ligne « deprecated » ;
   4. aucun nom couvert n'est encore un mot du code de l'arbre (hors commentaires et chaînes) ;
   5. aucune source suivie n'inclut l'en-tête : il est réservé aux projets d'utilisateurs ;
-  6. l'en-tête du noyau ne reprend aucun nom propre aux tables d'un module à part (Noge, Unkeny).
+  6. l'en-tête du noyau ne reprend aucun nom propre aux tables d'un module à part (Noge, Unkeny) ;
+  7. chaque morceau de LegacyNames/ est inclus par l'en-tête et tient en 1 500 lignes.
 La preuve par le compilateur (un projet aux anciens noms compile avec l'en-tête seul, et échoue sans lui) se fait à
 part, avec la base de compilation : voir le message du commit qui ajoute l'outil.
 
@@ -44,6 +45,14 @@ def charger(chemin):
     return module
 
 
+def lire_ensemble(chemin, dossier):
+    """Rend (l'en-tête d'ensemble, {nom: texte} de ses morceaux)."""
+    lire = lambda c: open(c, encoding="utf-8").read() if os.path.isfile(c) else ""
+    parent = os.path.join(os.path.dirname(chemin), dossier)
+    noms = sorted(os.listdir(parent)) if os.path.isdir(parent) else []
+    return lire(chemin), {n: lire(os.path.join(parent, n)) for n in noms}
+
+
 def main():
     ici = os.path.dirname(os.path.abspath(__file__))
     p = argparse.ArgumentParser()
@@ -58,16 +67,24 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         sortie = os.path.join(tmp, "NkLegacyNames.h")
         r = subprocess.run([sys.executable, a.tool, "--root", racine, "--out", sortie], capture_output=True)
-        produit = open(sortie, encoding="utf-8").read() if os.path.isfile(sortie) else ""
+        produit, morceaux = lire_ensemble(sortie, outil.DOSSIER_MORCEAUX)
     suivi_chemin = os.path.join(racine, outil.SORTIE)
-    suivi = open(suivi_chemin, encoding="utf-8").read() if os.path.isfile(suivi_chemin) else ""
+    suivi, morceaux_suivis = lire_ensemble(suivi_chemin, outil.DOSSIER_MORCEAUX)
 
     controles += 1
-    if r.returncode != 0 or not produit or produit != suivi:
+    if r.returncode != 0 or not produit or produit != suivi or morceaux != morceaux_suivis:
         fautes.append("1. l'en-tête suivi n'est pas celui que l'outil produit")
 
-    defines = dict(re.findall(r"^#define (\S+) (\S+)$", produit, re.M))
-    deprecies = set(re.findall(r"^#pragma clang deprecated\((\S+), ", produit, re.M))
+    reunion = "\n".join(morceaux[n] for n in sorted(morceaux))
+    # Les gardes (#define sans valeur) ne sont pas des noms couverts : le motif demande une valeur sur la ligne.
+    defines = dict(re.findall(r"^#define (\S+) (\S+)$", reunion, re.M))
+    deprecies = set(re.findall(r"^#pragma clang deprecated\((\S+), ", reunion, re.M))
+    for nom, texte in morceaux.items():
+        controles += 1
+        if f'#include "{outil.DOSSIER_MORCEAUX}/{nom}"' not in produit:
+            fautes.append(f"7. morceau non inclus : {nom}")
+        elif len(texte.splitlines()) > outil.LIGNES_MAXIMALES:
+            fautes.append(f"7. morceau de plus de {outil.LIGNES_MAXIMALES} lignes : {nom}")
     for ancien, nouveau in ATTENDUS.items():
         controles += 1
         if defines.get(ancien) != nouveau:
@@ -88,7 +105,7 @@ def main():
     controles += 1
     inclus = subprocess.run(["git", "-C", racine, "grep", "-l", "NkLegacyNames.h", "--", "*.h", "*.hpp", "*.cpp",
                              "*.inl", "*.mm"], capture_output=True).stdout.decode("utf-8", "replace").split()
-    inclus = [f for f in inclus if not f.endswith("NkLegacyNames.h")]
+    inclus = [f for f in inclus if not f.endswith("NkLegacyNames.h") and f"/{outil.DOSSIER_MORCEAUX}/" not in f]
     if inclus:
         fautes.append(f"5. sources qui l'incluent : {inclus[:3]}")
 

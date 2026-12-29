@@ -22,7 +22,7 @@
 // Types disponibles :
 //   NkLatch : latch à usage unique pour synchronisation de completion
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
 //            Tous droits réservés.
 // =============================================================================

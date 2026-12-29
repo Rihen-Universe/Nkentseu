@@ -15,7 +15,7 @@
 //   - Leur implémentation est triviale (délégation directe à NkMutex)
 //   - L'inlining permet au compilateur d'optimiser l'acquisition/libération
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
 //            Tous droits réservés.
 // =============================================================================

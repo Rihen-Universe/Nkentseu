@@ -26,7 +26,7 @@
 //   Mesurer une durée avec l'horloge murale est un défaut classique : un
 //   ajustement d'horloge pendant la mesure rend une durée négative.
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
 //            Tous droits réservés.
 // =============================================================================

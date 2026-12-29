@@ -1,4 +1,4 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Auto-généré par Tools/EmbedFont.py — NE PAS ÉDITER
 // Source  : Inter_18pt-Regular.ttf
 // Taille  : 342,680 octets (original), 165,756 (zlib)
@@ -10394,5 +10394,6 @@ static const nkft_uint8  sInterCompressedData[165756] = {
 #endif // NK_NKFONT_EMBEDDED_INTER_DATA_H
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

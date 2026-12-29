@@ -19,6 +19,11 @@ Ce qui ne l'est pas, exprès :
   - les variables locales, paramètres, espaces de noms (pas publics, ou dangereux).
 Les modules privés n'ont pas leurs tables ici : leurs noms n'entrent jamais dans cet en-tête.
 
+L'en-tête du noyau est découpé (29/12/2026, aucun fichier au-dessus de 1 500 lignes) : NkLegacyNames.h garde son nom
+et inclut un morceau par module, dans LegacyNames/ à côté de lui. Un module trop gros pour un seul morceau se partage
+en « Values » (NK_..., NKENTSEU_... : valeurs et macros) et « Symbols » (Nk..., nk... : types et fonctions).
+Un nom présent dans les tables de plusieurs modules va dans le premier par ordre alphabétique.
+
 Usage (depuis la racine de l'arbre) :
     python Tools/EnglishNaming/nk_compat_header.py            écrit l'en-tête
     python Tools/EnglishNaming/nk_compat_header.py --check    rend 1 si l'en-tête n'est pas à jour
@@ -41,6 +46,8 @@ MODULES_A_PART = ("Noge", "Unkeny")   # modules au-dessus du noyau (et privés),
 GENRES_EXCLUS = {"local", "parameter", "template_parameter", "token", "namespace"}
 PREFIXES = ("Nk", "NK_", "NKENTSEU_", "nk")
 IDENTIFIANT = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
+DOSSIER_MORCEAUX = "LegacyNames"   # à côté de l'en-tête du noyau
+LIGNES_MAXIMALES = 1500
 
 
 def lire_tables(fichiers):
@@ -60,6 +67,28 @@ def lire_tables(fichiers):
     return noms
 
 
+def lire_modules(fichiers, retenus):
+    """Rend {ancien nom: module} : le premier module, par ordre alphabétique, qui donne ce nouveau nom."""
+    modules = {}
+    for chemin in fichiers:
+        for ligne in open(chemin, encoding="utf-8"):
+            if ligne.startswith(("#", "module")):
+                continue
+            c = ligne.rstrip("\n").split("\t")
+            if len(c) < 4 or c[1] in GENRES_EXCLUS:
+                continue
+            ancien = c[2].split("::")[-1].split("(")[0]
+            if ancien in retenus and c[3].strip() == retenus[ancien]:
+                modules[ancien] = min(c[0], modules.get(ancien, c[0]))
+    return modules
+
+
+def dossier_des_morceaux(sortie_rel):
+    """Le dossier des morceaux d'un en-tête, avec la barre finale."""
+    parent = os.path.dirname(sortie_rel)
+    return (parent + "/" if parent else "") + DOSSIER_MORCEAUX + "/"
+
+
 def noms_employes(racine, candidats, sortie_rel=SORTIE):
     """Les candidats encore écrits comme mots entiers dans les sources suivies de l'arbre (l'en-tête produit à part)."""
     # (25/12/2026) Une première version passait les candidats à « git grep -w -F -f » : plus de dix minutes pour
@@ -73,7 +102,8 @@ def noms_employes(racine, candidats, sortie_rel=SORTIE):
     hors_code = re.compile(r'//[^\n]*|/\*.*?\*/|"(?:[^"\\\n]|\\.)*"|\'(?:[^\'\\\n]|\\.)*\'', re.S)
     vus = set()
     for rel in liste:
-        if not rel or rel.replace("\\", "/") == sortie_rel or is_private(rel):
+        chemin = rel.replace("\\", "/")
+        if not rel or chemin == sortie_rel or chemin.startswith(dossier_des_morceaux(SORTIE)) or is_private(rel):
             continue
         try:
             texte = open(os.path.join(racine, rel), encoding="utf-8", errors="replace").read()
@@ -97,8 +127,11 @@ def construire(racine, fichiers_tables, module=None, sortie_rel=SORTIE):
     retenus = {a: n for a, n in uniques.items() if a not in employes}
     fichier, groupe, qui = ("NkLegacyNames.h", "NKCore", "Nkentseu") if module is None \
         else (os.path.basename(sortie_rel), module, module)
+    if module is None:
+        textes = decouper(retenus, lire_modules(fichiers_tables, retenus), len(ambigus), len(uniques) - len(retenus))
+        return textes, retenus, ambigus
     lignes = [
-        "// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen",
+        "// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech",
         "/**",
         f" * @file {fichier}",
         " * @author TEUGUIA TADJUIDJE Rodolf Séderis",
@@ -129,7 +162,124 @@ def construire(racine, fichiers_tables, module=None, sortie_rel=SORTIE):
         "#endif",
         "",
     ]
-    return "\n".join(lignes), retenus, ambigus
+    return {fichier: "\n".join(lignes)}, retenus, ambigus
+
+
+def bloc_des_noms(noms, retenus):
+    """Les macros puis leurs marques d'obsolescence, pour les noms donnés (déjà triés)."""
+    lignes = [f"#define {ancien} {retenus[ancien]}" for ancien in noms]
+    lignes += ["", "#if defined(__clang__)"]
+    lignes += [f'#pragma clang deprecated({ancien}, "ancien nom : {retenus[ancien]}")' for ancien in noms]
+    lignes += ["#endif"]
+    return lignes
+
+
+def morceau(nom, garde, description, noms, retenus):
+    """Le texte d'un morceau de l'en-tête du noyau."""
+    trait = "// " + "=" * 77
+    lignes = [
+        "// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech",
+        "//",
+        f"// {nom}",
+        trait,
+        "// Description :",
+        f"//   {description}",
+        "//   Morceau de NkLegacyNames.h, qui l'inclut. Généré par Tools/EnglishNaming/nk_compat_header.py :",
+        "//   ne pas modifier à la main.",
+        "//",
+        "// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech",
+        "// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.",
+        "//            Tous droits réservés.",
+        trait,
+        "",
+        "#pragma once",
+        "",
+        f"#ifndef {garde}",
+        f"#define {garde}",
+        "",
+    ]
+    lignes += bloc_des_noms(noms, retenus)
+    lignes += ["", f"#endif // {garde}", ""]
+    return "\n".join(lignes)
+
+
+def decouper(retenus, modules, ambigus, employes):
+    """
+    Rend {chemin relatif au dossier de NkLegacyNames.h: texte} : l'en-tête d'ensemble et ses morceaux.
+    @param ambigus  Nombre d'anciens noms écartés parce qu'ambigus.
+    @param employes Nombre d'anciens noms écartés parce qu'encore employés.
+    """
+    par_module = collections.defaultdict(list)
+    for ancien in sorted(retenus):
+        par_module[modules[ancien]].append(ancien)
+    textes, inclusions = {}, []
+    for module in sorted(par_module):
+        noms = par_module[module]
+        parts = [("", noms, f"Les anciens noms publics du module {module}, marqués obsolètes.")]
+        # Deux lignes par nom, plus l'en-tête du morceau.
+        if 2 * len(noms) + 30 > LIGNES_MAXIMALES:
+            valeurs = [n for n in noms if n.startswith(("NK_", "NKENTSEU_"))]
+            symboles = [n for n in noms if not n.startswith(("NK_", "NKENTSEU_"))]
+            parts = [("Values", valeurs, f"Les anciennes valeurs et macros (NK_...) du module {module}, obsolètes."),
+                     ("Symbols", symboles, f"Les anciens types et fonctions (Nk..., nk...) du module {module}, obsolètes.")]
+        # Une liste encore trop longue se coupe en tranches numérotées (2, 3...), dans l'ordre alphabétique.
+        tranche = (LIGNES_MAXIMALES - 30) // 2
+        parts = [(suffixe + (str(i // tranche + 1) if i else ""), liste[i:i + tranche], description)
+                 for suffixe, liste, description in parts for i in range(0, len(liste), tranche)]
+        for suffixe, liste, description in parts:
+            nom = f"NkLegacyNames{module}{suffixe}.h"
+            garde = f"__NKENTSEU_NKCORE_{nom[:-2].upper()}_H__"
+            textes[f"{DOSSIER_MORCEAUX}/{nom}"] = morceau(nom, garde, description, liste, retenus)
+            inclusions.append(f'#include "{DOSSIER_MORCEAUX}/{nom}"')
+    trait = "// " + "=" * 77
+    garde = "__NKENTSEU_NKCORE_NKLEGACYNAMES_H__"
+    lignes = [
+        "// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech",
+        "//",
+        "// NkLegacyNames.h",
+        trait,
+        "// Description :",
+        "//   Les anciens noms publics de Nkentseu (avant les noms en anglais), marqués obsolètes, pour une version.",
+        "//",
+        "// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech",
+        "// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.",
+        "//            Tous droits réservés.",
+        trait,
+        "/**",
+        " * @file NkLegacyNames.h",
+        " * @author TEUGUIA TADJUIDJE Rodolf Séderis",
+        " * @brief Les anciens noms publics de Nkentseu (avant les noms en anglais), marqués obsolètes, pour une version.",
+        " * @ingroup NKCore",
+        " *",
+        " * Un projet écrit avec les anciens noms inclut cet en-tête EN PREMIER (ou le passe par -include) : il compile",
+        " * et chaque ancien nom employé avertit (clang : -Wdeprecated-pragma), le temps de migrer avec l'outil de",
+        " * migration. Aucun code de Nkentseu ne l'inclut. Couverts : les anciens noms préfixés (Nk, NK_, NKENTSEU_, nk)",
+        " * qui n'ont qu'un nouveau nom et ne nomment plus rien dans le moteur ; les autres (sans préfixe, ambigus)",
+        " * relèvent de l'outil de migration. Les noms sont rangés par module dans LegacyNames/.",
+        " *",
+        " * Généré par Tools/EnglishNaming/nk_compat_header.py depuis les tables de renommage : ne pas modifier à la main.",
+        f" * {len(retenus)} noms ; écartés : {ambigus} ambigus, {employes} encore employés.",
+        " */",
+        "",
+        "#pragma once",
+        "",
+        f"#ifndef {garde}",
+        f"#define {garde}",
+        "",
+    ]
+    lignes += inclusions
+    lignes += [
+        "",
+        "#if !defined(__clang__) && (defined(__GNUC__) || defined(_MSC_VER))",
+        "// Ni GCC ni MSVC ne marquent une macro obsolète à chaque emploi : un seul avertissement, à l'inclusion.",
+        "#pragma message(\"NkLegacyNames.h : anciens noms de Nkentseu, obsolètes ; migrer avec l'outil de migration\")",
+        "#endif",
+        "",
+        f"#endif // {garde}",
+        "",
+    ]
+    textes["NkLegacyNames.h"] = "\n".join(lignes)
+    return textes
 
 
 def main():
@@ -161,14 +311,25 @@ def main():
             sortie_rel = os.path.relpath(os.path.abspath(sortie), racine).replace("\\", "/")
         except ValueError:   # un autre disque : l'en-tête produit n'est pas dans l'arbre, rien à écarter
             sortie_rel = ""
-    texte, retenus, ambigus = construire(racine, fichiers, a.module, sortie_rel)
+    textes, retenus, ambigus = construire(racine, fichiers, a.module, sortie_rel)
+    # La clé de l'en-tête d'ensemble est son nom ; --out peut lui en donner un autre.
+    ensemble = "NkLegacyNames.h" if a.module is None else next(iter(textes))
+    chemins = {rel: sortie if rel == ensemble else os.path.join(os.path.dirname(sortie), rel) for rel in textes}
+    morceaux = os.path.join(os.path.dirname(sortie), DOSSIER_MORCEAUX)
+    perimes = []
+    if a.module is None and os.path.isdir(morceaux):
+        perimes = sorted(n for n in os.listdir(morceaux) if f"{DOSSIER_MORCEAUX}/{n}" not in textes)
+    for nom in perimes:
+        print(f"morceau qui n'est plus produit, à retirer : {DOSSIER_MORCEAUX}/{nom}")
     if a.check:
-        actuel = open(sortie, encoding="utf-8").read() if os.path.isfile(sortie) else ""
-        a_jour = actuel == texte
+        a_jour = not perimes and all(
+            os.path.isfile(c) and open(c, encoding="utf-8").read() == textes[rel] for rel, c in chemins.items())
         print(f"NkLegacyNames.h {'à jour' if a_jour else 'PAS à jour'} ({len(retenus)} noms)")
         return 0 if a_jour else 1
-    with open(sortie, "w", encoding="utf-8", newline="\n") as f:
-        f.write(texte)
+    for rel, chemin in chemins.items():
+        os.makedirs(os.path.dirname(chemin) or ".", exist_ok=True)
+        with open(chemin, "w", encoding="utf-8", newline="\n") as f:
+            f.write(textes[rel])
     print(f"{sortie} : {len(retenus)} noms, {len(ambigus)} ambigus écartés")
     return 0
 

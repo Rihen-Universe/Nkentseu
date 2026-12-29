@@ -22,7 +22,7 @@
 // Deux régimes : sans, puis avec `timeBeginPeriod(1)`. La différence entre les
 // deux EST la contribution de la minuterie — le reste est ailleurs.
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
 //            Tous droits réservés.
 // =============================================================================

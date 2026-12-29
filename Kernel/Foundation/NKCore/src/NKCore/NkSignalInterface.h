@@ -8,12 +8,15 @@
 //   construction, la fin d'un tour d'IA) le dit ici ; la coquille de l'interface,
 //   endormie, se reveille et rend une image.
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
 //            Tous droits réservés.
 // =============================================================================
 
 #pragma once
+
+#ifndef __NKENTSEU_CORE_NKSIGNALINTERFACE_H__
+#define __NKENTSEU_CORE_NKSIGNALINTERFACE_H__
 // -----------------------------------------------------------------------------
 // (22/12/2026, PLAN_GUI_A_LA_DEMANDE.md, etape 2)
 //   Le rythme « a la demande » dort jusqu'au premier d'un geste, d'un reveil
@@ -211,3 +214,5 @@ namespace nkentseu {
 	}
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_CORE_NKSIGNALINTERFACE_H__

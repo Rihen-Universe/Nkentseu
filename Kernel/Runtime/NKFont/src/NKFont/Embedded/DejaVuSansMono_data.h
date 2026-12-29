@@ -1,4 +1,4 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Auto-généré par Tools/EmbedFont.py — NE PAS ÉDITER
 // Source  : DejaVuSansMono.ttf
 // Taille  : 335,068 octets (original), 197,962 (zlib)
@@ -12411,5 +12411,6 @@ static const nkft_uint8  sDejaVuSansMonoCompressedData[197962] = {
 #endif // NK_NKFONT_EMBEDDED_DEJAVUSANSMONO_DATA_H
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================
