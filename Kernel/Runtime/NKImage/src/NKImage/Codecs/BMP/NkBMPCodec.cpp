@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @File    NkBMPCodec.cpp
  * @Brief   Codec BMP production-ready — DIB complet.
@@ -160,7 +162,8 @@ namespace nkentseu {
 		// On détermine si on a de l'alpha après lecture (pour 32bpp sans masque)
 		// En attendant on alloue RGBA si bpp==32 ou si maskA != 0
 		const bool mayHaveAlpha = (bpp == 32) || (hasBitfields && maskA != 0);
-		const NkImagePixelFormat fmt = mayHaveAlpha ? NkImagePixelFormat::NK_ImagePixelFormat_RGBA32 : NkImagePixelFormat::NK_ImagePixelFormat_RGB24;
+		const NkImagePixelFormat fmt = mayHaveAlpha ? NkImagePixelFormat::NK_ImagePixelFormat_RGBA32
+													: NkImagePixelFormat::NK_ImagePixelFormat_RGB24;
 		const int32 outCh = mayHaveAlpha ? 4 : 3;
 
 		NkImage img = NkImage::Alloc(width, height, fmt);
@@ -391,7 +394,8 @@ namespace nkentseu {
 
 		const NkImage *src = &img;
 		NkImage conv;
-		if (img.Format() != NkImagePixelFormat::NK_ImagePixelFormat_RGB24 && img.Format() != NkImagePixelFormat::NK_ImagePixelFormat_RGBA32) {
+		if (img.Format() != NkImagePixelFormat::NK_ImagePixelFormat_RGB24 &&
+			img.Format() != NkImagePixelFormat::NK_ImagePixelFormat_RGBA32) {
 			conv = img.Convert(NkImagePixelFormat::NK_ImagePixelFormat_RGB24);
 			if (!conv.IsValid())
 				return false;
@@ -447,7 +451,7 @@ namespace nkentseu {
 			s.WriteU32LE(0); // gammaRed
 			s.WriteU32LE(0); // gammaGreen
 			s.WriteU32LE(0); // gammaBlue
-			// Total écrit : 40 (base) + 4+4+4+4+4+36+4+4+4 = 40+68 = 108 ✓
+							 // Total écrit : 40 (base) + 4+4+4+4+4+36+4+4+4 = 40+68 = 108 ✓
 		}
 
 		// ── Pixels (top-down puisque height négatif dans le header) ──────────────

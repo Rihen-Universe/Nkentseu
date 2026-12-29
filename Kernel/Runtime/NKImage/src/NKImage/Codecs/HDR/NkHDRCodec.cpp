@@ -1,5 +1,8 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
- * AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+ * AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @File    NkHDRCodec.cpp
  * @Brief   Codec Radiance HDR (.hdr/.rgbe) production-ready.
  * @Author  TEUGUIA TADJUIDJE Rodolf Séderis

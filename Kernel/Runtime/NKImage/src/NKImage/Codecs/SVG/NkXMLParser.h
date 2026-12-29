@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKIMAGE_NKXMLPARSER_H__
+#define __NKENTSEU_NKIMAGE_NKXMLPARSER_H__
 /**
  * @File    NkXMLParser.h
  * @Brief   Parser XML complet — tokenizer, DOM tree, namespaces, entités.
@@ -106,7 +111,8 @@ namespace nkentseu {
 
 			/**
 			 * @fn Reset
-			 * @brief Vide l'arène sans libérer son bloc : la mémoire se réutilise, les anciens nœuds deviennent invalides.
+			 * @brief Vide l'arène sans libérer son bloc : la mémoire se réutilise, les anciens nœuds deviennent
+			 * invalides.
 			 */
 			void Reset() noexcept {
 				offset = 0;
@@ -171,7 +177,8 @@ namespace nkentseu {
 
 	/**
 	 * @struct NkXMLAttr
-	 * @brief Attribut d'un élément XML, maillon d'une liste chaînée ; toutes ses chaînes vivent dans l'arène du document.
+	 * @brief Attribut d'un élément XML, maillon d'une liste chaînée ; toutes ses chaînes vivent dans l'arène du
+	 * document.
 	 */
 	struct NKENTSEU_IMAGE_API NkXMLAttr {
 			const char *name = nullptr;		 // nom complet (avec préfixe si namespace)
@@ -311,7 +318,8 @@ namespace nkentseu {
 			void GetTextContent(char *buf, int32 bufLen) const noexcept {
 				int32 pos = 0;
 				for (NkXMLNode *c = firstChild; c && pos < bufLen - 1; c = c->nextSibling) {
-					if (c->type == NkXMLNodeType::NK_XMLNodeType_Text || c->type == NkXMLNodeType::NK_XMLNodeType_CDATA) {
+					if (c->type == NkXMLNodeType::NK_XMLNodeType_Text ||
+						c->type == NkXMLNodeType::NK_XMLNodeType_CDATA) {
 						const int32 len = c->text ? (int32)NkStringView(c->text).Length() : 0;
 						const int32 rem = bufLen - 1 - pos;
 						const int32 n = len < rem ? len : rem;
@@ -610,3 +618,5 @@ namespace nkentseu {
 	};
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKIMAGE_NKXMLPARSER_H__

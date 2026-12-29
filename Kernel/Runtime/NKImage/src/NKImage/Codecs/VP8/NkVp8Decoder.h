@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKImage/Codecs/VP8/NkVp8Decoder.h
 // -----------------------------------------------------------------------------
@@ -15,7 +18,8 @@
 // interpolation sous-pel 6-tap), transformée (WHT DC + IDCT 4x4), filtre de boucle.
 // Ne PAS prétendre décoder d'images tant que ces briques ne sont pas livrées.
 //
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
 /**
  * @file NkVp8Decoder.h
@@ -31,6 +35,9 @@
  *       de NkVp8DecodeFrame dans son propre bloc).
  */
 #pragma once
+
+#ifndef __NKENTSEU_NKIMAGE_NKVP8DECODER_H__
+#define __NKENTSEU_NKIMAGE_NKVP8DECODER_H__
 
 #include "NKCore/NkTypes.h"
 #include "NKContainers/Sequential/NkVector.h"
@@ -56,7 +63,7 @@ namespace nkentseu {
 				// Présents uniquement si keyFrame :
 				int32 width = 0, height = 0;
 				int32 horizScale = 0, vertScale = 0; // 2 bits chacun (§9.1, mise à l'échelle d'affichage)
-				usize headerSize = 0;				  // taille totale de CET en-tête non compressé (3 ou 10 octets)
+				usize headerSize = 0;				 // taille totale de CET en-tête non compressé (3 ou 10 octets)
 		};
 
 		/**
@@ -130,7 +137,7 @@ namespace nkentseu {
 		 *       updateMbSegmentationData et updateMbSegmentationMap dans NkVp8FrameHeader).
 		 */
 		struct NkVp8Segmentation {
-				bool absDelta = false; // false = SEGMENT_DELTADATA, true = SEGMENT_ABSDATA
+				bool absDelta = false;		  // false = SEGMENT_DELTADATA, true = SEGMENT_ABSDATA
 				int32 featureData[2][4] = {}; // [0]=quant,[1]=loop filter ; par segment (4 max)
 				uint8 segmentTreeProbs[3] = {255, 255, 255};
 		};
@@ -141,7 +148,7 @@ namespace nkentseu {
 		 *        persistants d'une image à l'autre.
 		 */
 		struct NkVp8LoopFilterDeltas {
-				int8 refLfDeltas[4] = {};	// [intra, last, golden, altref]
+				int8 refLfDeltas[4] = {};  // [intra, last, golden, altref]
 				int8 modeLfDeltas[4] = {}; // [B_PRED, ZEROMV, MV, SPLITMV]
 		};
 
@@ -206,8 +213,7 @@ namespace nkentseu {
 		 *         décodeur booléen lit alors des zéros.
 		 */
 		bool NkVp8ParseCompressedHeader(NkVp8BoolDecoder &bd, bool keyFrame, NkVp8FrameHeader &out,
-										 NkVp8FrameContext &fc, NkVp8Segmentation &seg,
-										 NkVp8LoopFilterDeltas &lfDeltas);
+										NkVp8FrameContext &fc, NkVp8Segmentation &seg, NkVp8LoopFilterDeltas &lfDeltas);
 
 		// ── Modes de prédiction (§8.2, §11) ──────────────────────────────────────────
 		/**
@@ -260,19 +266,25 @@ namespace nkentseu {
 		 */
 		struct NkVp8Mv {
 				int16 row = 0, col = 0;
+
 				/**
 				 * @fn IsZero
 				 * @brief Dit si le vecteur est nul.
 				 * @return true si row et col valent 0.
 				 */
-				bool IsZero() const { return row == 0 && col == 0; }
+				bool IsZero() const {
+					return row == 0 && col == 0;
+				}
+
 				/**
 				 * @fn Same
 				 * @brief Compare deux vecteurs composante par composante.
 				 * @param o Vecteur à comparer.
 				 * @return true si row et col sont égaux dans les deux vecteurs.
 				 */
-				bool Same(const NkVp8Mv &o) const { return row == o.row && col == o.col; }
+				bool Same(const NkVp8Mv &o) const {
+					return row == o.row && col == o.col;
+				}
 		};
 
 		/**
@@ -288,9 +300,9 @@ namespace nkentseu {
 				uint8 refFrame = kVp8RefIntra;
 				uint8 partitioning = 0; // SPLITMV : 0=16×8, 1=8×16, 2=8×8, 3=4×4
 				uint8 needClampMvs = 0;
-				uint8 bModes[16] = {};	 // intra B_PRED : mode de chaque sous-bloc
-				NkVp8Mv mv;				 // MV du macrobloc (SPLITMV : celui du sous-bloc 15)
-				NkVp8Mv bmv[16];		 // MV par sous-bloc 4×4 (uniformes hors SPLITMV)
+				uint8 bModes[16] = {}; // intra B_PRED : mode de chaque sous-bloc
+				NkVp8Mv mv;			   // MV du macrobloc (SPLITMV : celui du sous-bloc 15)
+				NkVp8Mv bmv[16];	   // MV par sous-bloc 4×4 (uniformes hors SPLITMV)
 		};
 
 		// §11.3 : décode les modes de TOUS les macroblocs d'une image CLÉ depuis la 1ère
@@ -322,9 +334,8 @@ namespace nkentseu {
 		 *        (r + 1) × (mbCols + 1) + (c + 1).
 		 * @return false si mbCols ou mbRows vaut 0 ou moins ; true sinon.
 		 */
-		bool NkVp8DecodeKeyFrameModes(NkVp8BoolDecoder &bd, const NkVp8FrameHeader &hdr,
-									   const NkVp8Segmentation &seg, int32 mbCols, int32 mbRows,
-									   NkVector<NkVp8MbModeInfo> &out);
+		bool NkVp8DecodeKeyFrameModes(NkVp8BoolDecoder &bd, const NkVp8FrameHeader &hdr, const NkVp8Segmentation &seg,
+									  int32 mbCols, int32 mbRows, NkVector<NkVp8MbModeInfo> &out);
 
 		// ── Résidus / coefficients (§13) ─────────────────────────────────────────────
 		/**
@@ -366,8 +377,7 @@ namespace nkentseu {
 		 *         la référence s'en sert pour sauter le filtre de boucle quand il vaut 0.
 		 */
 		int32 NkVp8DecodeMbTokens(NkVp8BoolDecoder &bd, const NkVp8FrameContext &fc, bool isBPred,
-								   NkVp8EntropyContext &above, NkVp8EntropyContext &left,
-								   NkVp8MbCoeffs &out);
+								  NkVp8EntropyContext &above, NkVp8EntropyContext &left, NkVp8MbCoeffs &out);
 
 		/**
 		 * @fn NkVp8ResetMbTokenContext
@@ -379,8 +389,7 @@ namespace nkentseu {
 		 *       zéro, mais l'entrée Y2 (indice 8) ne l'est QUE si le macrobloc possède un bloc Y2
 		 *       (donc PAS en B_PRED) ; sinon elle garde sa valeur précédente.
 		 */
-		void NkVp8ResetMbTokenContext(bool isBPred, NkVp8EntropyContext &above,
-									   NkVp8EntropyContext &left);
+		void NkVp8ResetMbTokenContext(bool isBPred, NkVp8EntropyContext &above, NkVp8EntropyContext &left);
 
 		/**
 		 * @struct NkVp8ResidualStats
@@ -412,8 +421,8 @@ namespace nkentseu {
 		 *       la partition est consommée exactement : l'appelant le contrôle sur bd.
 		 */
 		bool NkVp8DecodeKeyFrameResiduals(NkVp8BoolDecoder &bd, const NkVp8FrameContext &fc,
-										   const NkVector<NkVp8MbModeInfo> &mbInfo, int32 mbCols,
-										   int32 mbRows, NkVp8ResidualStats &stats);
+										  const NkVector<NkVp8MbModeInfo> &mbInfo, int32 mbCols, int32 mbRows,
+										  NkVp8ResidualStats &stats);
 
 		// ── Reconstruction (§14 déquantification, §14.3-14.4 transformées, §12 intra) ──
 		/**
@@ -439,7 +448,10 @@ namespace nkentseu {
 				 * @return Pointeur sur le pixel Y (0, 0), dans la bordure non comprise ; il reste
 				 *         valable tant que y n'est pas redimensionné.
 				 */
-				uint8 *Y() { return y.Data() + yOrigin; }
+				uint8 *Y() {
+					return y.Data() + yOrigin;
+				}
+
 				/**
 				 * @fn U
 				 * @brief Accès en écriture au plan de chrominance U (moitié de largeur et de
@@ -447,7 +459,10 @@ namespace nkentseu {
 				 * @return Pointeur sur le pixel U (0, 0) ; valable tant que u n'est pas
 				 *         redimensionné.
 				 */
-				uint8 *U() { return u.Data() + uvOrigin; }
+				uint8 *U() {
+					return u.Data() + uvOrigin;
+				}
+
 				/**
 				 * @fn V
 				 * @brief Accès en écriture au plan de chrominance V (moitié de largeur et de
@@ -455,25 +470,36 @@ namespace nkentseu {
 				 * @return Pointeur sur le pixel V (0, 0) ; valable tant que v n'est pas
 				 *         redimensionné.
 				 */
-				uint8 *V() { return v.Data() + uvOrigin; }
+				uint8 *V() {
+					return v.Data() + uvOrigin;
+				}
+
 				/**
 				 * @fn Y
 				 * @brief Accès en lecture au plan de luminance.
 				 * @return Pointeur sur le pixel Y (0, 0).
 				 */
-				const uint8 *Y() const { return y.Data() + yOrigin; }
+				const uint8 *Y() const {
+					return y.Data() + yOrigin;
+				}
+
 				/**
 				 * @fn U
 				 * @brief Accès en lecture au plan de chrominance U.
 				 * @return Pointeur sur le pixel U (0, 0).
 				 */
-				const uint8 *U() const { return u.Data() + uvOrigin; }
+				const uint8 *U() const {
+					return u.Data() + uvOrigin;
+				}
+
 				/**
 				 * @fn V
 				 * @brief Accès en lecture au plan de chrominance V.
 				 * @return Pointeur sur le pixel V (0, 0).
 				 */
-				const uint8 *V() const { return v.Data() + uvOrigin; }
+				const uint8 *V() const {
+					return v.Data() + uvOrigin;
+				}
 		};
 
 		/**
@@ -482,7 +508,7 @@ namespace nkentseu {
 		 *        facteur AC ([1]) pour chaque type de plan (Y1, Y2, UV).
 		 */
 		struct NkVp8Dequant {
-				int16 y1[2] = {};	 // [0] = DC, [1] = AC
+				int16 y1[2] = {}; // [0] = DC, [1] = AC
 				int16 y2[2] = {};
 				int16 uv[2] = {};
 		};
@@ -519,10 +545,9 @@ namespace nkentseu {
 		 *       version à plusieurs partitions avec une partition et seg nul.
 		 */
 		bool NkVp8ReconstructKeyFrame(NkVp8BoolDecoder &tokenBd, const NkVp8FrameContext &fc,
-									   const NkVp8FrameHeader &hdr,
-									   const NkVp8LoopFilterDeltas &lfDeltas,
-									   const NkVector<NkVp8MbModeInfo> &mbInfo, int32 width,
-									   int32 height, NkVp8Image &out);
+									  const NkVp8FrameHeader &hdr, const NkVp8LoopFilterDeltas &lfDeltas,
+									  const NkVector<NkVp8MbModeInfo> &mbInfo, int32 width, int32 height,
+									  NkVp8Image &out);
 
 		/**
 		 * @fn NkVp8ReconstructKeyFrame
@@ -546,12 +571,10 @@ namespace nkentseu {
 		 *         segmentée alors que seg est nul ; true sinon.
 		 * @note Les images WebP n'utilisent presque toujours qu'une partition.
 		 */
-		bool NkVp8ReconstructKeyFrame(NkVp8BoolDecoder *tokenBds, int32 nbTokenBds,
-									   const NkVp8FrameContext &fc, const NkVp8FrameHeader &hdr,
-									   const NkVp8Segmentation *seg,
-									   const NkVp8LoopFilterDeltas &lfDeltas,
-									   const NkVector<NkVp8MbModeInfo> &mbInfo, int32 width,
-									   int32 height, NkVp8Image &out);
+		bool NkVp8ReconstructKeyFrame(NkVp8BoolDecoder *tokenBds, int32 nbTokenBds, const NkVp8FrameContext &fc,
+									  const NkVp8FrameHeader &hdr, const NkVp8Segmentation *seg,
+									  const NkVp8LoopFilterDeltas &lfDeltas, const NkVector<NkVp8MbModeInfo> &mbInfo,
+									  int32 width, int32 height, NkVp8Image &out);
 
 		/**
 		 * @fn NkVp8DecodeStillImage
@@ -601,8 +624,9 @@ namespace nkentseu {
 		 *         inter avant toute image clé, partition plus longue que les données ; true
 		 *         sinon.
 		 */
-		bool NkVp8DecodeFrame(NkVp8DecoderState &st, const uint8 *data, usize size,
-							   NkVp8Image &out);
+		bool NkVp8DecodeFrame(NkVp8DecoderState &st, const uint8 *data, usize size, NkVp8Image &out);
 
 	} // namespace media
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKIMAGE_NKVP8DECODER_H__

@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @File    NkPPMCodec.cpp
  * @Brief   Codec PPM/PGM/PBM (P1-P6) production-ready.
@@ -98,7 +100,8 @@ namespace nkentseu {
 		const bool is16bit = (maxVal > 255); // chaque sample sur 2 octets BE en binaire
 
 		const int32 ch = (isGray || isBitmap) ? 1 : 3;
-		const NkImagePixelFormat fmt = (ch == 1) ? NkImagePixelFormat::NK_ImagePixelFormat_Gray_8 : NkImagePixelFormat::NK_ImagePixelFormat_RGB24;
+		const NkImagePixelFormat fmt =
+			(ch == 1) ? NkImagePixelFormat::NK_ImagePixelFormat_Gray_8 : NkImagePixelFormat::NK_ImagePixelFormat_RGB24;
 
 		NkImage img = NkImage::Alloc(static_cast<int32>(w), static_cast<int32>(h), fmt);
 		if (!img.IsValid())

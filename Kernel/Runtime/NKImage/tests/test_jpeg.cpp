@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // test_jpeg.cpp — banc du décodeur JPEG (images synthétiques de 61 x 43, fabriquées ; aucune photo).
 //
@@ -72,8 +74,8 @@ namespace {
 
 	/// Pose un APP1 Exif d'orientation `o` juste après le début du fichier, suivi d'un APP1 XMP si `xmp`.
 	Bytes WithOrientation(const Bytes &jpg, int32 o, bool xmp) {
-		const nk_uint8 exif[] = {0xFF, 0xE1, 0, 34, 'E', 'x', 'i', 'f', 0, 0, 'M', 'M', 0, 42, 0, 0, 0, 8,
-								 0, 1, 0x01, 0x12, 0, 3, 0, 0, 0, 1, 0, nk_uint8(o), 0, 0, 0, 0, 0, 0};
+		const nk_uint8 exif[] = {0xFF, 0xE1, 0,	   34,	 'E', 'x', 'i', 'f', 0, 0, 'M', 'M',		 0, 42, 0, 0, 0, 8,
+								 0,	   1,	 0x01, 0x12, 0,	  3,   0,	0,	 0, 1, 0,	nk_uint8(o), 0, 0,	0, 0, 0, 0};
 		const nk_uint8 other[] = {0xFF, 0xE1, 0, 14, 'h', 't', 't', 'p', ':', '/', '/', 'n', 's', '.', 'a', 0};
 		Bytes v;
 		v.PushBack(jpg[0]);
@@ -101,14 +103,38 @@ namespace {
 				int32 x = 0;
 				int32 y = 0;
 				switch (orientation) {
-					case 1: x = c; y = l; break;				 // ligne 0 en haut, colonne 0 à gauche
-					case 2: x = w - 1 - c; y = l; break;		 // haut, droite
-					case 3: x = w - 1 - c; y = h - 1 - l; break; // bas, droite
-					case 4: x = c; y = h - 1 - l; break;		 // bas, gauche
-					case 5: x = l; y = c; break;				 // gauche, haut
-					case 6: x = w - 1 - l; y = c; break;		 // droite, haut
-					case 7: x = w - 1 - l; y = h - 1 - c; break; // droite, bas
-					default: x = l; y = h - 1 - c; break;		 // gauche, bas
+					case 1:
+						x = c;
+						y = l;
+						break; // ligne 0 en haut, colonne 0 à gauche
+					case 2:
+						x = w - 1 - c;
+						y = l;
+						break; // haut, droite
+					case 3:
+						x = w - 1 - c;
+						y = h - 1 - l;
+						break; // bas, droite
+					case 4:
+						x = c;
+						y = h - 1 - l;
+						break; // bas, gauche
+					case 5:
+						x = l;
+						y = c;
+						break; // gauche, haut
+					case 6:
+						x = w - 1 - l;
+						y = c;
+						break; // droite, haut
+					case 7:
+						x = w - 1 - l;
+						y = h - 1 - c;
+						break; // droite, bas
+					default:
+						x = l;
+						y = h - 1 - c;
+						break; // gauche, bas
 				}
 				const uint8 *p = file.RowPtr(l) + usize(c) * 3;
 				const uint8 *q = view.RowPtr(y) + usize(x) * 3;
@@ -141,7 +167,8 @@ TEST_CASE(NKImageJPEG, J2_ReducedColor) {
 }
 
 TEST_CASE(NKImageJPEG, J3_EightExifOrientations) {
-	const char *names[] = {"base_444.jpg", "base_420_reprise.jpg", "base_gris_reprise.jpg", "prog_444_reprise.jpg", "prog_gris.jpg"};
+	const char *names[] = {"base_444.jpg", "base_420_reprise.jpg", "base_gris_reprise.jpg", "prog_444_reprise.jpg",
+						   "prog_gris.jpg"};
 	for (const char *name : names) {
 		const Bytes jpg = Check(name);
 		NkImage file;
@@ -169,8 +196,9 @@ TEST_CASE(NKImageJPEG, J4_XmpSegmentKeepsOrientation) {
 
 namespace {
 
-	const char *const kReferenceFiles[] = {"base_444.jpg",			 "base_444_reprise.jpg", "base_420_reprise.jpg", "base_gris_reprise.jpg",
-									"prog_444_reprise.jpg", "prog_420.jpg",			"prog_gris.jpg"};
+	const char *const kReferenceFiles[] = {"base_444.jpg",			"base_444_reprise.jpg", "base_420_reprise.jpg",
+										   "base_gris_reprise.jpg", "prog_444_reprise.jpg", "prog_420.jpg",
+										   "prog_gris.jpg"};
 
 	NkImage ReadAll(const Bytes &o, NkJPEGDecodeReport &r, bool applyOrientation = true) {
 		NkJPEGDecodeOptions choice;

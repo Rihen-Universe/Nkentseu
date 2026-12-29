@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @File    NkWebPCodec.cpp
  * @Brief   Codec WebP : la lecture (avec et sans pertes) et l'écriture sans perte.
@@ -57,8 +59,7 @@ namespace nkentseu {
 	//  longueurs (elles s'écrivent sur trois bits).
 	// ─────────────────────────────────────────────────────────────────────────────
 
-	void NkWebPCodec::BuildCanonicalHuff(const uint32 *freqs, int32 n, uint8 *lens,
-										 int32 maxLength) noexcept {
+	void NkWebPCodec::BuildCanonicalHuff(const uint32 *freqs, int32 n, uint8 *lens, int32 maxLength) noexcept {
 		NkSet(lens, 0, usize(n));
 		if (n <= 0)
 			return;

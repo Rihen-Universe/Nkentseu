@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @File    NkGIFCodec.cpp
  * @Brief   Codec GIF production-ready — GIF87a/GIF89a complet.
@@ -1011,8 +1013,8 @@ namespace nkentseu {
 		const int32 w = img.Width(), h = img.Height();
 
 		// Convertit en RGB si nécessaire (on gère la transparence séparément)
-		const bool hasAlpha =
-			(img.Format() == NkImagePixelFormat::NK_ImagePixelFormat_RGBA32 || img.Format() == NkImagePixelFormat::NK_ImagePixelFormat_Gray_A16);
+		const bool hasAlpha = (img.Format() == NkImagePixelFormat::NK_ImagePixelFormat_RGBA32 ||
+							   img.Format() == NkImagePixelFormat::NK_ImagePixelFormat_Gray_A16);
 		// `conv` possede l'image convertie (si conversion il y a) et vit jusqu'a la
 		// fin de la fonction ; `src` n'est qu'un pointeur d'observation.
 		const NkImage *src = &img;

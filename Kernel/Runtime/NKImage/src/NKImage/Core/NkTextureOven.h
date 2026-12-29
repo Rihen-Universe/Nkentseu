@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file    NkTextureOven.h
  * @author  TEUGUIA TADJUIDJE Rodolf Séderis
@@ -9,7 +11,8 @@
  *  En-tête seul, PONT entre NKImage (décoder, réduire) et NKSerialization (écrire un actif) : rien n'est compilé
  *  dans NKImage.lib, c'est celui qui inclut ce fichier qui met les deux modules sur son chemin d'inclusion.
  *
- * @note Pourquoi un en-tête seul, ce que le four change, la compression AUTO : Docs/reference/fr/NKImage/NkTextureOven.md
+ * @note Pourquoi un en-tête seul, ce que le four change, la compression AUTO :
+ * Docs/reference/fr/NKImage/NkTextureOven.md
  */
 #pragma once
 
@@ -55,10 +58,10 @@ namespace nkentseu {
 			// Vrai pour une carte de COULEUR (albedo, emission) — l'echantillonnage
 			// devra deliner. Faux pour une donnee (normale, rugosite, metallique,
 			// occlusion) : la deliner l'abimerait.
-			bool sRGB = true;                            // NkLoadOptions::srgb
-			bool generateMips = true;                     // NkLoadOptions::genMipmaps
-			nk_uint32 addressMode = NKTEXADDR_REPEAT;    // NkLoadOptions::useClampEdge == false
-			nk_uint32 filterMode = NKTEXFILTER_ANISO;    // NkLoadOptions::useAnisotropic == true
+			bool sRGB = true;						  // NkLoadOptions::srgb
+			bool generateMips = true;				  // NkLoadOptions::genMipmaps
+			nk_uint32 addressMode = NKTEXADDR_REPEAT; // NkLoadOptions::useClampEdge == false
+			nk_uint32 filterMode = NKTEXFILTER_ANISO; // NkLoadOptions::useAnisotropic == true
 
 			// ── COMPRESSION PAR BLOCS ────────────────────────────────────────
 			// `NKTEXFMT_UNKNOWN` (le defaut) = pas de compression, pixels bruts.
@@ -95,7 +98,8 @@ namespace nkentseu {
 	 *
 	 * Classe d'en-tête seul, sans état sauf LastDecision() ; rien n'est compilé dans NKImage.lib.
 	 *
-	 * @note Pourquoi un en-tête seul, ce que le four change et la compression AUTO : Docs/reference/fr/NKImage/NkTextureOven.md
+	 * @note Pourquoi un en-tête seul, ce que le four change et la compression AUTO :
+	 * Docs/reference/fr/NKImage/NkTextureOven.md
 	 */
 	class NkTextureOven {
 		public:
@@ -180,8 +184,8 @@ namespace nkentseu {
 			 * @brief Reconnaît une carte de normales tangentielles par son CONTENU, pas par son nom de fichier.
 			 *
 			 * Une normale tangentielle encode (x, y, z) avec z > 0 : B proche de 255 partout et R, G autour de 128.
-			 * Il faut au moins 70 % des pixels échantillonnés avec B >= 200 ET au moins 70 % avec R et G dans [78, 178].
-			 * L'image est échantillonnée sur une grille régulière (environ 4096 pixels pour une grande image).
+			 * Il faut au moins 70 % des pixels échantillonnés avec B >= 200 ET au moins 70 % avec R et G dans [78,
+			 * 178]. L'image est échantillonnée sur une grille régulière (environ 4096 pixels pour une grande image).
 			 * @param img Image à examiner.
 			 * @return true pour une image RGB24 ou RGBA32 qui a cette forme ; false sinon, ou si l'image est invalide.
 			 * @note Pourquoi le contenu, et les mesures BC1 qui imposent de laisser les normales brutes :
@@ -193,7 +197,8 @@ namespace nkentseu {
 				const int32 ch = ChannelsOf(img.Format());
 				if (ch < 3)
 					return false; // une carte a 1 ou 2 canaux n'est pas une normale
-				if (img.Format() != NkImagePixelFormat::NK_ImagePixelFormat_RGB24 && img.Format() != NkImagePixelFormat::NK_ImagePixelFormat_RGBA32)
+				if (img.Format() != NkImagePixelFormat::NK_ImagePixelFormat_RGB24 &&
+					img.Format() != NkImagePixelFormat::NK_ImagePixelFormat_RGBA32)
 					return false;
 
 				const int32 step = (img.Width() * img.Height() > 4096) ? int32(img.Width() / 64 + 1) : 1;
@@ -284,15 +289,16 @@ namespace nkentseu {
 			 * Un refus muet ferait croire à une compression appliquée.
 			 * @param code Code de compression demandé (`NKTEXFMT_*`), NKTEXFMT_UNKNOWN pour aucune.
 			 * @param fmt Format de pixel de l'image.
-			 * @return nullptr si la compression est possible (ou si aucune n'est demandée) ; sinon une phrase statique :
-			 *         seul BC1 est livré, et seulement pour des images RGB24 ou RGBA32.
+			 * @return nullptr si la compression est possible (ou si aucune n'est demandée) ; sinon une phrase statique
+			 * : seul BC1 est livré, et seulement pour des images RGB24 ou RGBA32.
 			 */
 			[[nodiscard]] static const char *CompressionRejectReason(nk_uint32 code, NkImagePixelFormat fmt) noexcept {
 				if (code == NKTEXFMT_UNKNOWN)
 					return nullptr; // pas de compression demandee
 				if (code != nk_uint32(NKTEXFMT_BC1_RGB_UNORM) && code != nk_uint32(NKTEXFMT_BC1_RGB_SRGB))
 					return "seul BC1 est livre : BC7, ETC2 et ASTC sont nommes, pas faits";
-				if (fmt != NkImagePixelFormat::NK_ImagePixelFormat_RGBA32 && fmt != NkImagePixelFormat::NK_ImagePixelFormat_RGB24)
+				if (fmt != NkImagePixelFormat::NK_ImagePixelFormat_RGBA32 &&
+					fmt != NkImagePixelFormat::NK_ImagePixelFormat_RGB24)
 					return "BC1 ne prend que des images 8 bits par canal (ni HDR, ni gris)";
 				return nullptr;
 			}
@@ -314,7 +320,7 @@ namespace nkentseu {
 			 * @note Utilise LastDecision(), partagée : une cuisson par fil à la fois.
 			 */
 			[[nodiscard]] static nk_bool Bake(const NkImage &source, const NkTexOvenSettings &settings,
-											   NkVector<nk_uint8> &out, NkString *err = nullptr) noexcept {
+											  NkVector<nk_uint8> &out, NkString *err = nullptr) noexcept {
 				out.Clear();
 				if (!source.IsValid())
 					return Reject(err, "image source invalide");
@@ -333,10 +339,9 @@ namespace nkentseu {
 				// 2. La chaine de niveaux. Les octets sont ranges d'abord, en
 				//    entier, parce que les descripteurs pointeront dedans : le
 				//    tampon ne doit plus bouger ensuite.
-				const nk_uint32 nMax = settings.generateMips
-										   ? NkTexturePayload::CountFullMips(nk_uint32(work.Width()),
-																				 nk_uint32(work.Height()))
-										   : 1u;
+				const nk_uint32 nMax = settings.generateMips ? NkTexturePayload::CountFullMips(nk_uint32(work.Width()),
+																							   nk_uint32(work.Height()))
+															 : 1u;
 				NkVector<NkVector<nk_uint8>> bytes;
 				bytes.Resize(nk_size(nMax));
 				NkVector<nk_uint32> widths, heights;
@@ -400,7 +405,7 @@ namespace nkentseu {
 				bake.depth = 1u;
 				bake.arrayLayers = 1u;
 				bake.flags = (settings.sRGB && NkTexFormatIsSrgb(codeFinal) ? nk_uint32(NKTEXFLAG_SRGB) : 0u) |
-								(nLevels > 1u ? nk_uint32(NKTEXFLAG_PRECOMPUTED_MIPS) : 0u);
+							 (nLevels > 1u ? nk_uint32(NKTEXFLAG_PRECOMPUTED_MIPS) : 0u);
 				bake.addressMode = settings.addressMode;
 				bake.filterMode = settings.filterMode;
 				bake.rowAlignment = 1u;
@@ -413,7 +418,7 @@ namespace nkentseu {
 					// Zero serait accepte par l'encodeur (il recalculerait
 					// largeur x octets-par-pixel = 0) et produirait un actif vide.
 					n.rowPitch = compressed ? nk_uint32(((widths[i] + 3u) / 4u) * NkBlockCompress::kBytesPerBlockBC1)
-										   : (widths[i] * bppFinal);
+											: (widths[i] * bppFinal);
 					n.data = bytes[i].Data();
 					n.size = nk_uint32(bytes[i].Size());
 					bake.levels.PushBack(n);
@@ -426,7 +431,8 @@ namespace nkentseu {
 			 * @brief Cuit des pixels DÉJÀ décodés : le chemin de la cuisson paresseuse du moteur.
 			 *
 			 * Sans lui, un premier chargement décoderait deux fois : une pour téléverser, une pour cuire.
-			 * @param pixels Pixels à cuire, ni copiés ni possédés (NkImage::Wrap en fait une vue) ; lus pendant l'appel.
+			 * @param pixels Pixels à cuire, ni copiés ni possédés (NkImage::Wrap en fait une vue) ; lus pendant
+			 * l'appel.
 			 * @param width Largeur en pixels (> 0).
 			 * @param height Hauteur en pixels (> 0).
 			 * @param format Format de pixel des données.
@@ -437,13 +443,13 @@ namespace nkentseu {
 			 * @return true si la charge utile a été produite (voir Bake()).
 			 */
 			[[nodiscard]] static nk_bool BakeFromPixels(const nk_uint8 *pixels, nk_uint32 width, nk_uint32 height,
-															   NkImagePixelFormat format, nk_uint32 rowStride,
-															   const NkTexOvenSettings &settings, NkVector<nk_uint8> &out,
-															   NkString *err = nullptr) noexcept {
+														NkImagePixelFormat format, nk_uint32 rowStride,
+														const NkTexOvenSettings &settings, NkVector<nk_uint8> &out,
+														NkString *err = nullptr) noexcept {
 				if (!pixels || width == 0u || height == 0u)
 					return Reject(err, "pixels absents ou dimensions nulles");
 				NkImage view = NkImage::Wrap(const_cast<nk_uint8 *>(pixels), int32(width), int32(height), format,
-											int32(rowStride));
+											 int32(rowStride));
 				if (!view.IsValid())
 					return Reject(err, "vue sur les pixels invalide");
 				return Bake(view, settings, out, err);
@@ -459,7 +465,7 @@ namespace nkentseu {
 			 * @return true si le fichier a été lu et cuit (voir Bake()).
 			 */
 			[[nodiscard]] static nk_bool BakeFile(const char *imagePath, const NkTexOvenSettings &settings,
-													  NkVector<nk_uint8> &out, NkString *err = nullptr) noexcept {
+												  NkVector<nk_uint8> &out, NkString *err = nullptr) noexcept {
 				NkImage img;
 				if (!imagePath || !img.Load(imagePath, 0))
 					return Reject(err, "image source illisible");
@@ -502,7 +508,8 @@ namespace nkentseu {
 			/**
 			 * @fn RootDir
 			 * @brief Donne le dossier du cache des actifs cuits.
-			 * @return "Build/Cache/Assets", chemin relatif au dossier courant (la racine du dépôt pour nos applications).
+			 * @return "Build/Cache/Assets", chemin relatif au dossier courant (la racine du dépôt pour nos
+			 * applications).
 			 */
 			static const char *RootDir() noexcept {
 				return "Build/Cache/Assets";
@@ -520,7 +527,7 @@ namespace nkentseu {
 			 *         alors du cache, il n'invente pas une empreinte.
 			 */
 			[[nodiscard]] static nk_uint64 Fingerprint(const char *sourcePath,
-													 const NkTexOvenSettings &settings) noexcept {
+													   const NkTexOvenSettings &settings) noexcept {
 				if (!sourcePath)
 					return 0u;
 				// std::FILE *f = std::fopen(sourcePath, "rb"); // avant le 25/12/2026
@@ -566,8 +573,7 @@ namespace nkentseu {
 				// deux contenus de tailles differentes.
 				h = mix(h, &total, sizeof(total));
 
-				const nk_uint8 opts[4] = {nk_uint8(settings.sRGB ? 1u : 0u),
-										  nk_uint8(settings.generateMips ? 1u : 0u),
+				const nk_uint8 opts[4] = {nk_uint8(settings.sRGB ? 1u : 0u), nk_uint8(settings.generateMips ? 1u : 0u),
 										  nk_uint8(settings.addressMode & 0xFFu),
 										  nk_uint8(settings.filterMode & 0xFFu)};
 				h = mix(h, opts, sizeof(opts));

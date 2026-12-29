@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // test_texture_bake.cpp — banc du FORMAT D'ACTIF texture (.nktex)
 //
@@ -249,8 +251,8 @@ namespace {
 
 		const bool dims = (view.width == nk_uint32(direct.Width()) && view.height == nk_uint32(direct.Height()) &&
 						   view.formatCode == nk_uint32(NKTEXFMT_RGBA8_SRGB) && view.IsSrgb());
-		std::snprintf(d, sizeof(d), "%ux%u format=%s srgb=%d", view.width, view.height, NkTexFormatName(view.formatCode),
-					  view.IsSrgb() ? 1 : 0);
+		std::snprintf(d, sizeof(d), "%ux%u format=%s srgb=%d", view.width, view.height,
+					  NkTexFormatName(view.formatCode), view.IsSrgb() ? 1 : 0);
 		Verdict("aller-retour / en-tete relu", dims, d);
 
 		// Les pixels du niveau 0, octet par octet.
@@ -268,7 +270,8 @@ namespace {
 			different = 1;
 		}
 		std::snprintf(d, sizeof(d), "%llu octet(s) different(s) sur %llu (attendu 0 — au BIT)",
-					  (unsigned long long)different, (unsigned long long)(nk_uint64(step) * nk_uint64(direct.Height())));
+					  (unsigned long long)different,
+					  (unsigned long long)(nk_uint64(step) * nk_uint64(direct.Height())));
 		Verdict("aller-retour / pixels du niveau 0 au bit", different == 0, d);
 	}
 
@@ -555,8 +558,8 @@ namespace {
 		// Le seuil est bas EXPRES : un facteur 2 ne se discute pas, alors qu'un
 		// banc qui exigerait le facteur mesure aujourd'hui rougirait sur une
 		// machine plus lente sans qu'aucune ligne de code n'ait change.
-		Verdict("gain / le chargement est au moins 2x plus rapide", allRead && msAfter > 0.0 && before.ms > 2.0 * msAfter,
-				d);
+		Verdict("gain / le chargement est au moins 2x plus rapide",
+				allRead && msAfter > 0.0 && before.ms > 2.0 * msAfter, d);
 
 		// Ce que le format NE gagne PAS : la place sur disque. Un PNG est
 		// compresse, l'actif ne l'est pas encore. On le DIT, plutot que de le
@@ -577,22 +580,22 @@ int main() {
 
 	// Le seul PNG que charge reellement `renderdemo --demo=2` aujourd'hui.
 	static const Batch batchDemo2 = {"renderdemo --demo=2 (scene reelle d'aujourd'hui)",
-								 {"Resources/NKRenderer/Textures/Defaults/test_pattern.png", nullptr}};
+									 {"Resources/NKRenderer/Textures/Defaults/test_pattern.png", nullptr}};
 
 	// Un materiau PBR complet du depot — ce que charge une scene du moteur des
 	// qu'elle porte un vrai materiau (et ce que NKCraft importe).
-	static const Batch batchPBR = {"materiau PBR rusted_iron (5 cartes)",
-							   {"Resources/Textures/PBR/rusted_iron/albedo.png",
-								"Resources/Textures/PBR/rusted_iron/normal.png",
-								"Resources/Textures/PBR/rusted_iron/metallic.png",
-								"Resources/Textures/PBR/rusted_iron/roughness.png",
-								"Resources/Textures/PBR/rusted_iron/ao.png", nullptr}};
+	static const Batch batchPBR = {
+		"materiau PBR rusted_iron (5 cartes)",
+		{"Resources/Textures/PBR/rusted_iron/albedo.png", "Resources/Textures/PBR/rusted_iron/normal.png",
+		 "Resources/Textures/PBR/rusted_iron/metallic.png", "Resources/Textures/PBR/rusted_iron/roughness.png",
+		 "Resources/Textures/PBR/rusted_iron/ao.png", nullptr}};
 
 	// Un modele importe complet, PNG + JPEG melanges.
-	static const Batch templateBatch = {"modele backpack (5 cartes, PNG + JPEG)",
-								  {"Resources/Models/backpack/diffuse.jpg", "Resources/Models/backpack/normal.png",
-								   "Resources/Models/backpack/specular.jpg", "Resources/Models/backpack/roughness.jpg",
-								   "Resources/Models/backpack/ao.jpg", nullptr}};
+	static const Batch templateBatch = {
+		"modele backpack (5 cartes, PNG + JPEG)",
+		{"Resources/Models/backpack/diffuse.jpg", "Resources/Models/backpack/normal.png",
+		 "Resources/Models/backpack/specular.jpg", "Resources/Models/backpack/roughness.jpg",
+		 "Resources/Models/backpack/ao.jpg", nullptr}};
 
 	MeasureBatch(batchDemo2);
 	const Summary beforePBR = MeasureBatch(batchPBR);

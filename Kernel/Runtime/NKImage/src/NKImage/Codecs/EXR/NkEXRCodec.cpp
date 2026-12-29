@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @File    NkEXRCodec.cpp
  * @Brief   Codec OpenEXR (.exr) decoder from scratch.
@@ -60,14 +62,14 @@ namespace nkentseu {
 	enum class EXRCompression : uint8 {
 		NK_EXRCompression_None = 0,
 		NK_EXRCompression_RLE = 1,
-		NK_EXRCompression_ZIPS = 2,  // zlib per scanline (1 line/block)
-		NK_EXRCompression_ZIP = 3,   // zlib par bloc de 16 scanlines
-		NK_EXRCompression_PIZ = 4,   // wavelet 2D Haar + Huffman canonique
+		NK_EXRCompression_ZIPS = 2,	 // zlib per scanline (1 line/block)
+		NK_EXRCompression_ZIP = 3,	 // zlib par bloc de 16 scanlines
+		NK_EXRCompression_PIZ = 4,	 // wavelet 2D Haar + Huffman canonique
 		NK_EXRCompression_PXR24 = 5, // lossy 24-bit float + zlib  (non supporte)
-		NK_EXRCompression_B44 = 6,   // lossy bloc 4x4 half        (non supporte)
-		NK_EXRCompression_B44A = 7,  // B44 + flat preservation    (non supporte)
-		NK_EXRCompression_DWAA = 8,  // DCT lossy DreamWorks       (non supporte)
-		NK_EXRCompression_DWAB = 9   // DWAA bloc 256 lignes       (non supporte)
+		NK_EXRCompression_B44 = 6,	 // lossy bloc 4x4 half        (non supporte)
+		NK_EXRCompression_B44A = 7,	 // B44 + flat preservation    (non supporte)
+		NK_EXRCompression_DWAA = 8,	 // DCT lossy DreamWorks       (non supporte)
+		NK_EXRCompression_DWAB = 9	 // DWAA bloc 256 lignes       (non supporte)
 	};
 
 	// Nombre de scanlines par bloc compresse, indexe par EXRCompression
@@ -1218,8 +1220,10 @@ namespace nkentseu {
 		}
 
 		// 4. Validation compression supportee
-		const bool zipPath = (compression == EXRCompression::NK_EXRCompression_ZIP || compression == EXRCompression::NK_EXRCompression_ZIPS);
-		const bool supported = (compression == EXRCompression::NK_EXRCompression_None || compression == EXRCompression::NK_EXRCompression_RLE || zipPath ||
+		const bool zipPath = (compression == EXRCompression::NK_EXRCompression_ZIP ||
+							  compression == EXRCompression::NK_EXRCompression_ZIPS);
+		const bool supported = (compression == EXRCompression::NK_EXRCompression_None ||
+								compression == EXRCompression::NK_EXRCompression_RLE || zipPath ||
 								compression == EXRCompression::NK_EXRCompression_PIZ);
 		if (!supported) {
 			logger.Error("[EXR] Compression {0} non supportee. "
@@ -1270,7 +1274,8 @@ namespace nkentseu {
 		pos += usize(numBlocks) * 8;
 
 		// 8. Allocation de l'image de sortie
-		const NkImagePixelFormat outFmt = hasA ? NkImagePixelFormat::NK_ImagePixelFormat_RGBA128_F : NkImagePixelFormat::NK_ImagePixelFormat_RGB96_F;
+		const NkImagePixelFormat outFmt =
+			hasA ? NkImagePixelFormat::NK_ImagePixelFormat_RGBA128_F : NkImagePixelFormat::NK_ImagePixelFormat_RGB96_F;
 		const int32 outChannels = ChannelsOf(outFmt);
 		NkImage img = NkImage::Alloc(width, height, outFmt);
 		if (!img.IsValid()) {
@@ -1429,10 +1434,16 @@ namespace nkentseu {
 			const uint8 *row = img.RowPtr(y);
 			if (fmt == NkImagePixelFormat::NK_ImagePixelFormat_RGB96_F) {
 				const float *p = reinterpret_cast<const float *>(row) + (usize)x * 3;
-				r = p[0]; g = p[1]; b = p[2]; a = 1.0f;
+				r = p[0];
+				g = p[1];
+				b = p[2];
+				a = 1.0f;
 			} else if (fmt == NkImagePixelFormat::NK_ImagePixelFormat_RGBA128_F) {
 				const float *p = reinterpret_cast<const float *>(row) + (usize)x * 4;
-				r = p[0]; g = p[1]; b = p[2]; a = p[3];
+				r = p[0];
+				g = p[1];
+				b = p[2];
+				a = p[3];
 			} else {
 				const uint8 *p = row + (usize)x * chIn;
 				r = p[0] / 255.0f;
@@ -1455,29 +1466,66 @@ namespace nkentseu {
 			hdr.WriteBytes(bb, 4);
 		};
 		hdr.WriteU32LE(0x01312F76u);
-		hdr.WriteU8(2); hdr.WriteU8(0); hdr.WriteU8(0); hdr.WriteU8(0);
+		hdr.WriteU8(2);
+		hdr.WriteU8(0);
+		hdr.WriteU8(0);
+		hdr.WriteU8(0);
 		const char *chNames[4];
 		int32 k = 0;
-		if (hasA) chNames[k++] = "A";
-		chNames[k++] = "B"; chNames[k++] = "G"; chNames[k++] = "R";
+		if (hasA)
+			chNames[k++] = "A";
+		chNames[k++] = "B";
+		chNames[k++] = "G";
+		chNames[k++] = "R";
 		uint32 chlistSize = 1;
 		for (int32 i = 0; i < nc; ++i)
 			chlistSize += (uint32)strlen(chNames[i]) + 1u + 16u;
-		wStr("channels"); wStr("chlist"); hdr.WriteU32LE(chlistSize);
+		wStr("channels");
+		wStr("chlist");
+		hdr.WriteU32LE(chlistSize);
 		for (int32 i = 0; i < nc; ++i) {
 			wStr(chNames[i]);
-			hdr.WriteU32LE(2u); hdr.WriteU32LE(0u); hdr.WriteU32LE(1u); hdr.WriteU32LE(1u);
+			hdr.WriteU32LE(2u);
+			hdr.WriteU32LE(0u);
+			hdr.WriteU32LE(1u);
+			hdr.WriteU32LE(1u);
 		}
 		hdr.WriteU8(0);
-		wStr("compression"); wStr("compression"); hdr.WriteU32LE(1u); hdr.WriteU8(0);
-		wStr("dataWindow"); wStr("box2i"); hdr.WriteU32LE(16u);
-		hdr.WriteU32LE(0u); hdr.WriteU32LE(0u); hdr.WriteU32LE((uint32)(w - 1)); hdr.WriteU32LE((uint32)(h - 1));
-		wStr("displayWindow"); wStr("box2i"); hdr.WriteU32LE(16u);
-		hdr.WriteU32LE(0u); hdr.WriteU32LE(0u); hdr.WriteU32LE((uint32)(w - 1)); hdr.WriteU32LE((uint32)(h - 1));
-		wStr("lineOrder"); wStr("lineOrder"); hdr.WriteU32LE(1u); hdr.WriteU8(0);
-		wStr("pixelAspectRatio"); wStr("float"); hdr.WriteU32LE(4u); wF(1.0f);
-		wStr("screenWindowCenter"); wStr("v2f"); hdr.WriteU32LE(8u); wF(0.0f); wF(0.0f);
-		wStr("screenWindowWidth"); wStr("float"); hdr.WriteU32LE(4u); wF(1.0f);
+		wStr("compression");
+		wStr("compression");
+		hdr.WriteU32LE(1u);
+		hdr.WriteU8(0);
+		wStr("dataWindow");
+		wStr("box2i");
+		hdr.WriteU32LE(16u);
+		hdr.WriteU32LE(0u);
+		hdr.WriteU32LE(0u);
+		hdr.WriteU32LE((uint32)(w - 1));
+		hdr.WriteU32LE((uint32)(h - 1));
+		wStr("displayWindow");
+		wStr("box2i");
+		hdr.WriteU32LE(16u);
+		hdr.WriteU32LE(0u);
+		hdr.WriteU32LE(0u);
+		hdr.WriteU32LE((uint32)(w - 1));
+		hdr.WriteU32LE((uint32)(h - 1));
+		wStr("lineOrder");
+		wStr("lineOrder");
+		hdr.WriteU32LE(1u);
+		hdr.WriteU8(0);
+		wStr("pixelAspectRatio");
+		wStr("float");
+		hdr.WriteU32LE(4u);
+		wF(1.0f);
+		wStr("screenWindowCenter");
+		wStr("v2f");
+		hdr.WriteU32LE(8u);
+		wF(0.0f);
+		wF(0.0f);
+		wStr("screenWindowWidth");
+		wStr("float");
+		hdr.WriteU32LE(4u);
+		wF(1.0f);
 		hdr.WriteU8(0);
 
 		uint8 *hdrData = nullptr;
@@ -1498,14 +1546,20 @@ namespace nkentseu {
 			s.WriteU32LE((uint32)(off >> 32));
 		}
 		NkVector<float> lineR, lineG, lineB, lineA;
-		lineR.Resize((usize)w); lineG.Resize((usize)w); lineB.Resize((usize)w);
-		if (hasA) lineA.Resize((usize)w);
+		lineR.Resize((usize)w);
+		lineG.Resize((usize)w);
+		lineB.Resize((usize)w);
+		if (hasA)
+			lineA.Resize((usize)w);
 		for (int32 y = 0; y < h; ++y) {
 			for (int32 x = 0; x < w; ++x) {
 				float r, g, b, a;
 				getPix(x, y, r, g, b, a);
-				lineR[(usize)x] = r; lineG[(usize)x] = g; lineB[(usize)x] = b;
-				if (hasA) lineA[(usize)x] = a;
+				lineR[(usize)x] = r;
+				lineG[(usize)x] = g;
+				lineB[(usize)x] = b;
+				if (hasA)
+					lineA[(usize)x] = a;
 			}
 			s.WriteU32LE((uint32)y);
 			s.WriteU32LE((uint32)(nc * w * 4));

@@ -1,4 +1,10 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKIMAGE_NKSVGCODEC_H__
+#define __NKENTSEU_NKIMAGE_NKSVGCODEC_H__
 /**
  * @file NkSVGCodec.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -75,7 +81,7 @@
 //                feDropShadow. TOUT CE QUI EST SAUTE SE DIT une fois
 //                (journal + SkippedCount() / SkippedAt()).
 //
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Reecriture 2026-05-19, inspiree de NanoSVG par Mikko Mononen.
 // =============================================================================
 
@@ -193,10 +199,10 @@ namespace nkentseu {
 			float32 strokeOpacity = 1.f;
 			bool fillEvenOdd = false; ///< fill-rule="evenodd"
 			bool visible = true;
-			NkSVGLineCap strokeLineCap = NkSVGLineCap::NK_SVGLineCap_Butt;	 ///< stroke-linecap
+			NkSVGLineCap strokeLineCap = NkSVGLineCap::NK_SVGLineCap_Butt;		///< stroke-linecap
 			NkSVGLineJoin strokeLineJoin = NkSVGLineJoin::NK_SVGLineJoin_Miter; ///< stroke-linejoin
-			float32 strokeMiterLimit = 4.f;						 ///< stroke-miterlimit
-			NkSVGBlend blend = NkSVGBlend::NK_SVGBlend_Normal;				 ///< mix-blend-mode
+			float32 strokeMiterLimit = 4.f;										///< stroke-miterlimit
+			NkSVGBlend blend = NkSVGBlend::NK_SVGBlend_Normal;					///< mix-blend-mode
 
 			// ── stroke-dasharray / stroke-dashoffset ─────────────────────────
 			//    Huit longueurs suffisent : au-dela, le motif n'est plus lisible a
@@ -204,7 +210,7 @@ namespace nkentseu {
 			//    Le depassement est DIT, pas tronque en silence.
 			static constexpr int32 kMaxDashes = 8;
 			float32 dashes[kMaxDashes] = {};
-			int32 nDashes = 0;		 ///< 0 = trait continu
+			int32 nDashes = 0; ///< 0 = trait continu
 			float32 dashOffset = 0.f;
 	};
 
@@ -648,3 +654,5 @@ namespace nkentseu {
 	};
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKIMAGE_NKSVGCODEC_H__

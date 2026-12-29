@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKImage/Codecs/VP8/NkVp8BoolDecoder.h
 // -----------------------------------------------------------------------------
@@ -20,7 +23,8 @@
 //
 // Header-only, zero-STL, namespace nkentseu::media.
 //
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
 /**
  * @file NkVp8BoolDecoder.h
@@ -31,6 +35,9 @@
  * @note Entièrement dans l'en-tête, sans bibliothèque standard.
  */
 #pragma once
+
+#ifndef __NKENTSEU_NKIMAGE_NKVP8BOOLDECODER_H__
+#define __NKENTSEU_NKIMAGE_NKVP8BOOLDECODER_H__
 
 #include "NKCore/NkTypes.h"
 
@@ -52,12 +59,13 @@ namespace nkentseu {
 		struct NkVp8BoolDecoder {
 				const uint8 *buf = nullptr;
 				usize size = 0;
-				usize pos = 0;	   // prochain octet à consommer
+				usize pos = 0;	  // prochain octet à consommer
 				uint32 value = 0; // accumulateur (16 bits utiles, marge pour le décalage)
 				uint32 range = 255;
 				int32 bitCount = 0; // nb de décalages avant de recharger un octet
 
 				NkVp8BoolDecoder() = default;
+
 				NkVp8BoolDecoder(const uint8 *d, usize n) {
 					Init(d, n);
 				}
@@ -185,8 +193,8 @@ namespace nkentseu {
 				/**
 				 * @fn GetTree
 				 * @brief Décode un symbole en descendant un arbre binaire de probabilités (§ 8.2).
-				 * @param tree Paires (branche 0, branche 1) : une valeur > 0 est l'indice du nœud suivant, une valeur <= 0
-				 *        est une feuille dont le symbole vaut -valeur.
+				 * @param tree Paires (branche 0, branche 1) : une valeur > 0 est l'indice du nœud suivant, une valeur
+				 * <= 0 est une feuille dont le symbole vaut -valeur.
 				 * @param probs Une probabilité par nœud INTERNE, à l'indice (indice du nœud) / 2.
 				 * @param start Indice du nœud de départ (0 = la racine).
 				 * @return Le symbole de la feuille atteinte.
@@ -218,8 +226,8 @@ namespace nkentseu {
 				/**
 				 * @fn Eof
 				 * @brief Dit, de façon approchée, si la partition est épuisée.
-				 * @return true quand tous les octets ont été chargés et qu'aucun bit n'attend dans l'accumulateur ; pour
-				 *         savoir si la lecture a DÉPASSÉ la fin, lire overreadBytes.
+				 * @return true quand tous les octets ont été chargés et qu'aucun bit n'attend dans l'accumulateur ;
+				 * pour savoir si la lecture a DÉPASSÉ la fin, lire overreadBytes.
 				 */
 				bool Eof() const {
 					return pos >= size && bitCount == 0; // heuristique : plus d'octets neufs à charger
@@ -228,3 +236,5 @@ namespace nkentseu {
 
 	} // namespace media
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKIMAGE_NKVP8BOOLDECODER_H__

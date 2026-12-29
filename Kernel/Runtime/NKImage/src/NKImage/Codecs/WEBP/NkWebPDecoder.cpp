@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKImage/Codecs/WEBP/NkWebPDecoder.cpp
 // -----------------------------------------------------------------------------
@@ -40,12 +42,14 @@ namespace nkentseu {
 						nbBits = 0;
 						finished = false;
 					}
+
 					inline void Fill() {
 						while (nbBits <= 56 && position < size) {
 							reserve |= (uint64)data[position++] << nbBits;
 							nbBits += 8;
 						}
 					}
+
 					inline void Discard(int32 n) {
 						if (n > nbBits) {
 							finished = true;
@@ -56,6 +60,7 @@ namespace nkentseu {
 						reserve >>= n;
 						nbBits -= n;
 					}
+
 					inline uint32 Read(int32 n) {
 						if (n == 0)
 							return 0;
@@ -73,7 +78,7 @@ namespace nkentseu {
 			/// Un code préfixe. Les codes courts se lisent dans une table ; les autres, de
 			/// la façon canonique, un bit à la fois.
 			struct CodePrefix {
-					NkVector<uint16> table;	   // (symbole << 4) | longueur ; 0 = code plus long
+					NkVector<uint16> table;	  // (symbole << 4) | longueur ; 0 = code plus long
 					NkVector<uint16> symbols; // rangés par longueur puis par valeur
 					uint16 count[kLengthMax + 1] = {};
 					int32 single = -1; // un seul symbole : il ne coûte aucun bit
@@ -176,16 +181,17 @@ namespace nkentseu {
 
 			/// Les 120 distances courtes, en (colonne, ligne) autour du pixel (RFC 9649, 5.2.2).
 			const int8 kNeighbors[120][2] = {
-				{0, 1},	 {1, 0},  {1, 1},  {-1, 1}, {0, 2},	 {2, 0},  {1, 2},  {-1, 2}, {2, 1},	 {-2, 1}, {2, 2},  {-2, 2},
-				{0, 3},	 {3, 0},  {1, 3},  {-1, 3}, {3, 1},	 {-3, 1}, {2, 3},  {-2, 3}, {3, 2},	 {-3, 2}, {0, 4},  {4, 0},
-				{1, 4},	 {-1, 4}, {4, 1},  {-4, 1}, {3, 3},	 {-3, 3}, {2, 4},  {-2, 4}, {4, 2},	 {-4, 2}, {0, 5},  {3, 4},
-				{-3, 4}, {4, 3},  {-4, 3}, {5, 0},	{1, 5},	 {-1, 5}, {5, 1},  {-5, 1}, {2, 5},	 {-2, 5}, {5, 2},  {-5, 2},
-				{4, 4},	 {-4, 4}, {3, 5},  {-3, 5}, {5, 3},	 {-5, 3}, {0, 6},  {6, 0},	{1, 6},	 {-1, 6}, {6, 1},  {-6, 1},
-				{2, 6},	 {-2, 6}, {6, 2},  {-6, 2}, {4, 5},	 {-4, 5}, {5, 4},  {-5, 4}, {3, 6},	 {-3, 6}, {6, 3},  {-6, 3},
-				{0, 7},	 {7, 0},  {1, 7},  {-1, 7}, {5, 5},	 {-5, 5}, {7, 1},  {-7, 1}, {4, 6},	 {-4, 6}, {6, 4},  {-6, 4},
-				{2, 7},	 {-2, 7}, {7, 2},  {-7, 2}, {3, 7},	 {-3, 7}, {7, 3},  {-7, 3}, {5, 6},	 {-5, 6}, {6, 5},  {-6, 5},
-				{8, 0},	 {4, 7},  {-4, 7}, {7, 4},	{-7, 4}, {8, 1},  {8, 2},  {6, 6},	{-6, 6}, {8, 3},  {5, 7},  {-5, 7},
-				{7, 5},	 {-7, 5}, {8, 4},  {6, 7},	{-6, 7}, {7, 6},  {-7, 6}, {8, 5},	{7, 7},	 {-7, 7}, {8, 6},  {8, 7}};
+				{0, 1},	 {1, 0},  {1, 1},  {-1, 1}, {0, 2},	 {2, 0},  {1, 2},  {-1, 2}, {2, 1},	 {-2, 1}, {2, 2},
+				{-2, 2}, {0, 3},  {3, 0},  {1, 3},	{-1, 3}, {3, 1},  {-3, 1}, {2, 3},	{-2, 3}, {3, 2},  {-3, 2},
+				{0, 4},	 {4, 0},  {1, 4},  {-1, 4}, {4, 1},	 {-4, 1}, {3, 3},  {-3, 3}, {2, 4},	 {-2, 4}, {4, 2},
+				{-4, 2}, {0, 5},  {3, 4},  {-3, 4}, {4, 3},	 {-4, 3}, {5, 0},  {1, 5},	{-1, 5}, {5, 1},  {-5, 1},
+				{2, 5},	 {-2, 5}, {5, 2},  {-5, 2}, {4, 4},	 {-4, 4}, {3, 5},  {-3, 5}, {5, 3},	 {-5, 3}, {0, 6},
+				{6, 0},	 {1, 6},  {-1, 6}, {6, 1},	{-6, 1}, {2, 6},  {-2, 6}, {6, 2},	{-6, 2}, {4, 5},  {-4, 5},
+				{5, 4},	 {-5, 4}, {3, 6},  {-3, 6}, {6, 3},	 {-6, 3}, {0, 7},  {7, 0},	{1, 7},	 {-1, 7}, {5, 5},
+				{-5, 5}, {7, 1},  {-7, 1}, {4, 6},	{-4, 6}, {6, 4},  {-6, 4}, {2, 7},	{-2, 7}, {7, 2},  {-7, 2},
+				{3, 7},	 {-3, 7}, {7, 3},  {-7, 3}, {5, 6},	 {-5, 6}, {6, 5},  {-6, 5}, {8, 0},	 {4, 7},  {-4, 7},
+				{7, 4},	 {-7, 4}, {8, 1},  {8, 2},	{6, 6},	 {-6, 6}, {8, 3},  {5, 7},	{-5, 7}, {7, 5},  {-7, 5},
+				{8, 4},	 {6, 7},  {-6, 7}, {7, 6},	{-7, 6}, {8, 5},  {7, 7},  {-7, 7}, {8, 6},	 {8, 7}};
 
 			inline int32 PartsDe(int32 size, int32 bits) {
 				return (size + (1 << bits) - 1) >> bits;
@@ -254,9 +260,9 @@ namespace nkentseu {
 								before = (uint8)c;
 							continue;
 						}
-						const int32 times = (c == 16)   ? 3 + (int32)lb.Read(2)
-										   : (c == 17) ? 3 + (int32)lb.Read(3)
-													   : 11 + (int32)lb.Read(7);
+						const int32 times = (c == 16)	? 3 + (int32)lb.Read(2)
+											: (c == 17) ? 3 + (int32)lb.Read(3)
+														: 11 + (int32)lb.Read(7);
 						const uint8 v = (c == 16) ? before : (uint8)0;
 						if (s + times > alphabet)
 							return false;
@@ -279,8 +285,8 @@ namespace nkentseu {
 			bool ReadImage(BitReader &lb, int32 w, int32 h, bool main, NkVector<uint32> &output);
 
 			/// Les pixels, une fois les codes connus.
-			bool ReadPixels(BitReader &lb, int32 w, int32 h, const NkVector<Group> &groups,
-							const NkVector<uint32> &map, int32 mapBits, int32 bitsCache, NkVector<uint32> &output) {
+			bool ReadPixels(BitReader &lb, int32 w, int32 h, const NkVector<Group> &groups, const NkVector<uint32> &map,
+							int32 mapBits, int32 bitsCache, NkVector<uint32> &output) {
 				const int32 total = w * h;
 				output.Resize((uint64)total);
 				NkVector<uint32> cache;
@@ -385,15 +391,19 @@ namespace nkentseu {
 				const uint32 rb = (a & 0x00FF00FFu) + (b & 0x00FF00FFu);
 				return (ag & 0xFF00FF00u) | (rb & 0x00FF00FFu);
 			}
+
 			inline uint32 Average(uint32 a, uint32 b) {
 				return (((a ^ b) & 0xFEFEFEFEu) >> 1) + (a & b);
 			}
+
 			inline int32 Clamp(int32 v) {
 				return v < 0 ? 0 : (v > 255 ? 255 : v);
 			}
+
 			inline int32 Gap(int32 a, int32 b) {
 				return a > b ? a - b : b - a;
 			}
+
 			/// Celui des deux voisins qui ressemble le plus à gauche + haut - diagonale.
 			inline uint32 Choose(uint32 left, uint32 top, uint32 diag) {
 				int32 toLeft = 0, toTop = 0;
@@ -406,14 +416,16 @@ namespace nkentseu {
 				}
 				return toLeft < toTop ? left : top;
 			}
+
 			inline uint32 ClampFull(uint32 left, uint32 top, uint32 diag) {
 				uint32 r = 0;
 				for (int32 d = 0; d < 32; d += 8)
 					r |= (uint32)Clamp((int32)((left >> d) & 255u) + (int32)((top >> d) & 255u) -
-										(int32)((diag >> d) & 255u))
+									   (int32)((diag >> d) & 255u))
 						 << d;
 				return r;
 			}
+
 			inline uint32 ClampHalf(uint32 average, uint32 diag) {
 				uint32 r = 0;
 				for (int32 d = 0; d < 32; d += 8) {
@@ -447,20 +459,47 @@ namespace nkentseu {
 						const uint32 sd = top[x + 1];
 						uint32 p = 0xFF000000u;
 						switch ((modes[x >> t.bits] >> 8) & 15u) {
-							case 1: p = g; break;
-							case 2: p = s; break;
-							case 3: p = sd; break;
-							case 4: p = sg; break;
-							case 5: p = Average(Average(g, sd), s); break;
-							case 6: p = Average(g, sg); break;
-							case 7: p = Average(g, s); break;
-							case 8: p = Average(sg, s); break;
-							case 9: p = Average(s, sd); break;
-							case 10: p = Average(Average(g, sg), Average(s, sd)); break;
-							case 11: p = Choose(g, s, sg); break;
-							case 12: p = ClampFull(g, s, sg); break;
-							case 13: p = ClampHalf(Average(g, s), sg); break;
-							default: break;
+							case 1:
+								p = g;
+								break;
+							case 2:
+								p = s;
+								break;
+							case 3:
+								p = sd;
+								break;
+							case 4:
+								p = sg;
+								break;
+							case 5:
+								p = Average(Average(g, sd), s);
+								break;
+							case 6:
+								p = Average(g, sg);
+								break;
+							case 7:
+								p = Average(g, s);
+								break;
+							case 8:
+								p = Average(sg, s);
+								break;
+							case 9:
+								p = Average(s, sd);
+								break;
+							case 10:
+								p = Average(Average(g, sg), Average(s, sd));
+								break;
+							case 11:
+								p = Choose(g, s, sg);
+								break;
+							case 12:
+								p = ClampFull(g, s, sg);
+								break;
+							case 13:
+								p = ClampHalf(Average(g, s), sg);
+								break;
+							default:
+								break;
 						}
 						line[x] = Add(line[x], p);
 					}
@@ -553,10 +592,18 @@ namespace nkentseu {
 				for (uint64 i = transformations.Size(); i > 0; --i) {
 					const Transformation &t = transformations[i - 1];
 					switch (t.type) {
-						case kPredict: UndoPrediction(t, h, image); break;
-						case kCrossColor: UndoCrossColor(t, h, image); break;
-						case kSubtractGreen: UndoSubtractGreen(image); break;
-						default: UndoPalette(t, h, image); break;
+						case kPredict:
+							UndoPrediction(t, h, image);
+							break;
+						case kCrossColor:
+							UndoCrossColor(t, h, image);
+							break;
+						case kSubtractGreen:
+							UndoSubtractGreen(image);
+							break;
+						default:
+							UndoPalette(t, h, image);
+							break;
 					}
 				}
 				return true;
@@ -575,7 +622,9 @@ namespace nkentseu {
 				NkVector<uint32> argb;
 				if (!ReadStream(lb, w, h, argb))
 					return NkImage();
-				NkImage img = NkImage::Alloc(w, h, alpha ? NkImagePixelFormat::NK_ImagePixelFormat_RGBA32 : NkImagePixelFormat::NK_ImagePixelFormat_RGB24);
+				NkImage img = NkImage::Alloc(w, h,
+											 alpha ? NkImagePixelFormat::NK_ImagePixelFormat_RGBA32
+												   : NkImagePixelFormat::NK_ImagePixelFormat_RGB24);
 				if (!img.IsValid())
 					return NkImage();
 				const uint32 *src = argb.Data();
@@ -652,9 +701,11 @@ namespace nkentseu {
 			inline int32 Times(int32 v, int32 coef) {
 				return (v * coef) >> 8;
 			}
+
 			inline uint8 To8(int32 v) {
 				return (uint8)((v & ~16383) == 0 ? (v >> 6) : (v < 0 ? 0 : 255));
 			}
+
 			inline void WriteRgb(uint8 *dst, int32 y, int32 u, int32 v) {
 				const int32 l = Times(y, 19077);
 				dst[0] = To8(l + Times(v, 26149) - 14234);
@@ -666,7 +717,7 @@ namespace nkentseu {
 			/// `u1`, `v1` : l'autre voisine. Chaque pixel mélange ses quatre voisins de
 			/// couleur (9, 3, 3, 1 sur 16), avec les arrondis de la référence.
 			void WriteLine(const uint8 *y, const uint8 *u0, const uint8 *v0, const uint8 *u1, const uint8 *v1, int32 w,
-							 int32 channels, uint8 *dst) {
+						   int32 channels, uint8 *dst) {
 				int32 pu = u0[0], pv = v0[0], lu = u1[0], lv = v1[0];
 				WriteRgb(dst, y[0], (3 * pu + lu + 2) >> 2, (3 * pv + lv + 2) >> 2);
 				const int32 pairs = (w - 1) >> 1;
@@ -700,7 +751,9 @@ namespace nkentseu {
 				if (alph && !ReadTransparency(alph, sizeAlph, w, h, plan))
 					return NkImage();
 				const int32 channels = alph ? 4 : 3;
-				NkImage img = NkImage::Alloc(w, h, alph ? NkImagePixelFormat::NK_ImagePixelFormat_RGBA32 : NkImagePixelFormat::NK_ImagePixelFormat_RGB24);
+				NkImage img = NkImage::Alloc(w, h,
+											 alph ? NkImagePixelFormat::NK_ImagePixelFormat_RGBA32
+												  : NkImagePixelFormat::NK_ImagePixelFormat_RGB24);
 				if (!img.IsValid())
 					return NkImage();
 				const int32 chromaRows = (h + 1) >> 1;
@@ -712,7 +765,7 @@ namespace nkentseu {
 					const int64 a = (int64)near * yuv.uvStride, b = (int64)other * yuv.uvStride;
 					uint8 *dst = img.RowPtr(y);
 					WriteLine(yuv.Y() + (int64)y * yuv.yStride, yuv.U() + a, yuv.V() + a, yuv.U() + b, yuv.V() + b, w,
-								channels, dst);
+							  channels, dst);
 					if (alph) {
 						const uint8 *src = plan.Data() + (int64)y * w;
 						for (int32 x = 0; x < w; ++x)
@@ -729,8 +782,10 @@ namespace nkentseu {
 			inline uint32 Read32(const uint8 *d) {
 				return (uint32)d[0] | ((uint32)d[1] << 8) | ((uint32)d[2] << 16) | ((uint32)d[3] << 24);
 			}
+
 			inline bool IsTag(const uint8 *d, const char *name) {
-				return d[0] == (uint8)name[0] && d[1] == (uint8)name[1] && d[2] == (uint8)name[2] && d[3] == (uint8)name[3];
+				return d[0] == (uint8)name[0] && d[1] == (uint8)name[1] && d[2] == (uint8)name[2] &&
+					   d[3] == (uint8)name[3];
 			}
 
 			/// Parcourt les morceaux dans l'ordre du fichier ; la première image trouvée

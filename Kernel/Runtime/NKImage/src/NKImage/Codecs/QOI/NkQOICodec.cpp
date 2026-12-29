@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @File    NkQOICodec.cpp
  * @Brief   Codec QOI (Quite OK Image Format) — spec v1.0 exacte.
@@ -60,7 +62,8 @@ namespace nkentseu {
 		if (w <= 0 || h <= 0 || channels < 3 || channels > 4)
 			return NkImage();
 
-		const NkImagePixelFormat fmt = (channels == 4) ? NkImagePixelFormat::NK_ImagePixelFormat_RGBA32 : NkImagePixelFormat::NK_ImagePixelFormat_RGB24;
+		const NkImagePixelFormat fmt = (channels == 4) ? NkImagePixelFormat::NK_ImagePixelFormat_RGBA32
+													   : NkImagePixelFormat::NK_ImagePixelFormat_RGB24;
 		NkImage img = NkImage::Alloc(w, h, fmt);
 		if (!img.IsValid())
 			return NkImage();
@@ -162,11 +165,13 @@ namespace nkentseu {
 		// mais en flottants : ils passaient tels quels et leurs octets étaient lus comme des uint8.
 		// if (ch != 3 && ch != 4) {
 		// 	const NkImagePixelFormat tgt =
-		// 		(ch == 1 || ch == 2) ? NkImagePixelFormat::NK_ImagePixelFormat_RGBA32 : NkImagePixelFormat::NK_ImagePixelFormat_RGB24;
+		// 		(ch == 1 || ch == 2) ? NkImagePixelFormat::NK_ImagePixelFormat_RGBA32 :
+		// NkImagePixelFormat::NK_ImagePixelFormat_RGB24;
 		const NkImagePixelFormat fmt0 = img.Format();
-		if (fmt0 != NkImagePixelFormat::NK_ImagePixelFormat_RGB24 && fmt0 != NkImagePixelFormat::NK_ImagePixelFormat_RGBA32) {
-			const NkImagePixelFormat tgt =
-				(ch == 3) ? NkImagePixelFormat::NK_ImagePixelFormat_RGB24 : NkImagePixelFormat::NK_ImagePixelFormat_RGBA32;
+		if (fmt0 != NkImagePixelFormat::NK_ImagePixelFormat_RGB24 &&
+			fmt0 != NkImagePixelFormat::NK_ImagePixelFormat_RGBA32) {
+			const NkImagePixelFormat tgt = (ch == 3) ? NkImagePixelFormat::NK_ImagePixelFormat_RGB24
+													 : NkImagePixelFormat::NK_ImagePixelFormat_RGBA32;
 			conv = img.Convert(tgt);
 			if (!conv.IsValid())
 				return false;

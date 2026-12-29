@@ -1,8 +1,11 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // @File    TestMain.cpp
 // @Brief   LE point d'entree unique de NKImage_Tests : appelle chaque banc et
 //          rend un code de sortie qui dit la verite.
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // @License Proprietary - All Rights Reserved (see LICENSE)
 //
 // =============================================================================
@@ -20,7 +23,7 @@
 
 int TestEXR_Run();
 int TestSVG_Run();
-int TestLanczos_Run(); // (27/11/2026, ludo-25) le vrai Lanczos-3 de NkImage::Resize
+int TestLanczos_Run(); // (27/11/2026) le vrai Lanczos-3 de NkImage::Resize
 
 int main() {
 	int codes = 0;

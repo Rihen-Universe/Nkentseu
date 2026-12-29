@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkSVGCodec.cpp
 // -----------------------------------------------------------------------------
@@ -41,7 +44,7 @@
 // (13 aout 2026). Une capacite qu'on ajoute se declare ICI dans le meme
 // changement, sans quoi personne ne s'en sert.
 //
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // =============================================================================
 
 #include "NKImage/Codecs/SVG/NkSVGCodec.h"
@@ -58,11 +61,13 @@
 // #include <cmath> // 25/12/2026 (lot 2) : std::sqrt, fabs, floor, ceil, sin, cos, tan, fmin, fmax, pow, exp, acos
 //                  // remplacées par math::NkSqrt, NkFabs, NkFloor, NkCeil, NkSin, NkCos, NkTan, NkMin, NkMax, NkPow,
 //                  // NkExp, NkAcos
-// #include <cstring> // 25/12/2026 (lot 1) : strcmp, strncmp, strlen, strncpy, strncat remplacées par les Svg* ci-dessous,
+// #include <cstring> // 25/12/2026 (lot 1) : strcmp, strncmp, strlen, strncpy, strncat remplacées par les Svg*
+// ci-dessous,
 //                    // memset et memcpy par NKMemory
-#include "NKCore/NkTraits.h"			// 25/12/2026 (lot 3) : traits::NkMove et traits::NkSwap (avant : std::move, std::swap)
-#include "NKCore/Text/NkSnprintf.h"	// 25/12/2026 (lot 3) : NkSnprintf (avant : std::snprintf)
-#include "NKContainers/NkCompat.h"	// 25/12/2026 (lot 3) : le new de placement (new (impl) SVGImageImpl()), par Foundation
+#include "NKCore/NkTraits.h" // 25/12/2026 (lot 3) : traits::NkMove et traits::NkSwap (avant : std::move, std::swap)
+#include "NKCore/Text/NkSnprintf.h" // 25/12/2026 (lot 3) : NkSnprintf (avant : std::snprintf)
+#include "NKContainers/NkCompat.h" // 25/12/2026 (lot 3) : le new de placement (new (impl) SVGImageImpl()), par Foundation
+
 // #include <cstdlib> // 25/12/2026 (lot 3) : rien n'en était employé
 // #include <utility> // 25/12/2026 (lot 3) : remplacé par NKCore/NkTraits.h
 // #include <new>     // 25/12/2026 (lot 3) : remplacé par NKContainers/NkCompat.h
@@ -80,13 +85,15 @@ namespace nkentseu {
 		// ─────────────────────────────────────────────────────────────────────────────
 		/// Comme std::strcmp : différence des premiers octets (non signés) qui diffèrent, 0 si les chaînes sont égales.
 		int SvgStrCmp(const char *a, const char *b) noexcept {
-			const unsigned char *p = reinterpret_cast<const unsigned char *>(a), *q = reinterpret_cast<const unsigned char *>(b);
+			const unsigned char *p = reinterpret_cast<const unsigned char *>(a),
+								*q = reinterpret_cast<const unsigned char *>(b);
 			while (*p && *p == *q) {
 				++p;
 				++q;
 			}
 			return int(*p) - int(*q);
 		}
+
 		/// Comme std::strncmp : au plus n octets comparés, arrêt au premier zéro commun.
 		int SvgStrNCmp(const char *a, const char *b, usize n) noexcept {
 			for (usize i = 0; i < n; ++i) {
@@ -98,6 +105,7 @@ namespace nkentseu {
 			}
 			return 0;
 		}
+
 		/// Comme std::strlen.
 		usize SvgStrLen(const char *s) noexcept {
 			usize n = 0;
@@ -105,6 +113,7 @@ namespace nkentseu {
 				++n;
 			return n;
 		}
+
 		/// Comme std::strncpy : au plus n octets copiés ; le reste jusqu'à n est rempli de zéros ; PAS de zéro final si
 		/// la source a n octets ou plus (les appelants le posent eux-mêmes).
 		char *SvgStrNCpy(char *d, const char *s, usize n) noexcept {
@@ -115,6 +124,7 @@ namespace nkentseu {
 				d[i] = 0;
 			return d;
 		}
+
 		/// Comme std::strncat : au plus n octets de s ajoutés au bout de d, puis un zéro.
 		char *SvgStrNCat(char *d, const char *s, usize n) noexcept {
 			const usize l = SvgStrLen(d);
@@ -668,8 +678,8 @@ namespace nkentseu {
 		// ── L'AJUSTEMENT D'UNE IMAGE DANS SA BOITE (preserveAspectRatio) ──────
 		enum class FitKind : uint8 {
 			NK_FitKind_Meet = 0, ///< tient EN ENTIER dans la boite, des bandes vides restent
-			NK_FitKind_Slice,	  ///< COUVRE la boite, ce qui depasse est coupe
-			NK_FitKind_None	  ///< etire aux deux dimensions, le rapport est perdu
+			NK_FitKind_Slice,	 ///< COUVRE la boite, ce qui depasse est coupe
+			NK_FitKind_None		 ///< etire aux deux dimensions, le rapport est perdu
 		};
 
 		/// L'ALIGNEMENT de preserveAspectRatio : `xMinYMax`, `xMidYMid`... Neuf
@@ -694,23 +704,36 @@ namespace nkentseu {
 		// ═════════════════════════════════════════════════════════════════════════════
 		enum class PrimType : uint8 {
 			NK_PrimType_Unknown = 0,
-			NK_PrimType_Blur,		 ///< feGaussianBlur
-			NK_PrimType_Offset,	 ///< feOffset
-			NK_PrimType_Flood,		 ///< feFlood
-			NK_PrimType_Composite, ///< feComposite
-			NK_PrimType_Color_Matrix,	 ///< feColorMatrix
-			NK_PrimType_Blend,		 ///< feBlend
-			NK_PrimType_Merge,	 ///< feMerge (+ feMergeNode)
-			NK_PrimType_Drop_Shadow		 ///< feDropShadow (raccourci)
+			NK_PrimType_Blur,		  ///< feGaussianBlur
+			NK_PrimType_Offset,		  ///< feOffset
+			NK_PrimType_Flood,		  ///< feFlood
+			NK_PrimType_Composite,	  ///< feComposite
+			NK_PrimType_Color_Matrix, ///< feColorMatrix
+			NK_PrimType_Blend,		  ///< feBlend
+			NK_PrimType_Merge,		  ///< feMerge (+ feMergeNode)
+			NK_PrimType_Drop_Shadow	  ///< feDropShadow (raccourci)
 		};
 
 		/// L'operateur de feComposite (Porter-Duff) ou de feBlend.
-		enum class OpComposite : uint8 { NK_OpComposite_Over = 0, NK_OpComposite_In, NK_OpComposite_Out, NK_OpComposite_Atop, NK_OpComposite_Xor, NK_OpComposite_Arithmetic };
-		enum class OpBlend : uint8 { NK_OpBlend_Normal = 0, NK_OpBlend_Multiply, NK_OpBlend_Screen, NK_OpBlend_Darken, NK_OpBlend_Lighten };
+		enum class OpComposite : uint8 {
+			NK_OpComposite_Over = 0,
+			NK_OpComposite_In,
+			NK_OpComposite_Out,
+			NK_OpComposite_Atop,
+			NK_OpComposite_Xor,
+			NK_OpComposite_Arithmetic
+		};
+		enum class OpBlend : uint8 {
+			NK_OpBlend_Normal = 0,
+			NK_OpBlend_Multiply,
+			NK_OpBlend_Screen,
+			NK_OpBlend_Darken,
+			NK_OpBlend_Lighten
+		};
 
 		struct Primitive {
 				PrimType type = PrimType::NK_PrimType_Unknown;
-				char in[32] = {0};	   ///< vide = la sortie de la primitive precedente
+				char in[32] = {0}; ///< vide = la sortie de la primitive precedente
 				char in2[32] = {0};
 				char result[32] = {0}; ///< vide = anonyme (seule la suivante la lit)
 				float32 gapX = 0.f, gapY = 0.f;
@@ -759,7 +782,7 @@ namespace nkentseu {
 				char strokeRef[64] = {0};						 // id de gradient si stroke="url(#id)"
 
 				// ── <image> ──────────────────────────────────────────────────
-				NkImage img;						 ///< pixels decodes ; invalide = ce n'est pas une image
+				NkImage img;							///< pixels decodes ; invalide = ce n'est pas une image
 				float32 ix = 0, iy = 0, iw = 0, ih = 0; ///< la boite, en espace UTILISATEUR (avant ctm)
 				FitKind fit = FitKind::NK_FitKind_Meet;
 				Align alignX = Align::NK_Align_Mid, alignY = Align::NK_Align_Mid;
@@ -808,10 +831,10 @@ namespace nkentseu {
 		// ─────────────────────────────────────────────────────────────────────────────
 		struct Pattern {
 				char id[64] = {0};
-				char href[64] = {0};   ///< un pattern peut heriter d'un autre
+				char href[64] = {0}; ///< un pattern peut heriter d'un autre
 				float32 x = 0.f, y = 0.f, w = 0.f, h = 0.f;
-				bool userSpace = false;			  ///< patternUnits (defaut objectBoundingBox)
-				bool contentUserSpace = true;	  ///< patternContentUnits (defaut userSpaceOnUse)
+				bool userSpace = false;		  ///< patternUnits (defaut objectBoundingBox)
+				bool contentUserSpace = true; ///< patternContentUnits (defaut userSpaceOnUse)
 				bool aViewBox = false;
 				float32 vbX = 0.f, vbY = 0.f, vbW = 0.f, vbH = 0.f;
 				NkSVGTransform xform = NkSVGTransform::Identity(); ///< patternTransform
@@ -844,8 +867,8 @@ namespace nkentseu {
 		// multiplient de la meme facon, et se cumulent : une seule liste les porte.
 		struct ClipPath {
 				char id[64] = {0};
-				bool userSpace = true; ///< clipPathUnits ; objectBoundingBox = false
-				bool mask = false;   ///< <mask> plutot que <clipPath>
+				bool userSpace = true;	///< clipPathUnits ; objectBoundingBox = false
+				bool mask = false;		///< <mask> plutot que <clipPath>
 				bool typeAlpha = false; ///< mask-type="alpha" (defaut : luminance)
 				NkVector<Shape> shapes;
 
@@ -987,11 +1010,11 @@ namespace nkentseu {
 
 		/// Flatten cubique Bezier par subdivision adaptative (De Casteljau).
 		/// Tolerance flatness = 0.5 px max d'erreur.
-		/// (19/12/2026, unkeny-alpha3-2) `minDepth` : la courbe est coupee AU MOINS 2^minDepth fois, meme si elle
-		/// parait deja plate (0, le defaut : la regle d'avant, inchangee). Les cercles, les ellipses et les arcs s'en servent
-		/// (kQuarterTurnDepth) : la tolerance est en unites du DESSIN, avant la mise a l'echelle de la sortie ; un cercle
-		/// de rayon 20 sortait en segments de 11 degres, et pres d'un point cardinal la corde rentrait jusqu'a 0,07 px dans le
-		/// pixel qui touche l'axe (couvert a 94 % au lieu de 100 %, temoin K3 de TestSVG.cpp).
+		/// (19/12/2026) `minDepth` : la courbe est coupee AU MOINS 2^minDepth fois, meme si elle
+		/// parait deja plate (0, le defaut : la regle d'avant, inchangee). Les cercles, les ellipses et les arcs s'en
+		/// servent (kQuarterTurnDepth) : la tolerance est en unites du DESSIN, avant la mise a l'echelle de la sortie ;
+		/// un cercle de rayon 20 sortait en segments de 11 degres, et pres d'un point cardinal la corde rentrait
+		/// jusqu'a 0,07 px dans le pixel qui touche l'axe (couvert a 94 % au lieu de 100 %, temoin K3 de TestSVG.cpp).
 		void FlattenCubic(PathBuilder &pb, float32 x0, float32 y0, float32 x1, float32 y1, float32 x2, float32 y2,
 						  float32 x3, float32 y3, int32 depth = 0, int32 minDepth = 0) noexcept {
 			constexpr float32 kTol2 = 0.25f; // (0.5 px)^2
@@ -1020,9 +1043,10 @@ namespace nkentseu {
 			FlattenCubic(pb, xC, yC, x123, y123, x23, y23, x3, y3, depth + 1, minDepth);
 		}
 
-		/// (19/12/2026, unkeny-alpha3-2) La profondeur minimale d'un QUART DE TOUR de cercle ou d'ellipse : 2^5 = 32 segments
-		/// de 2,8 degres (128 par cercle). A 0,75 px d'un point cardinal, la corde ne s'ecarte plus du cercle que de 0,005 px, et
-		/// la fleche reste sous 0,1 px jusqu'a 300 px de rayon ; au-dela, la regle de tolerance d'avant prend le relais.
+		/// (19/12/2026) La profondeur minimale d'un QUART DE TOUR de cercle ou d'ellipse : 2^5 = 32
+		/// segments de 2,8 degres (128 par cercle). A 0,75 px d'un point cardinal, la corde ne s'ecarte plus du cercle
+		/// que de 0,005 px, et la fleche reste sous 0,1 px jusqu'a 300 px de rayon ; au-dela, la regle de tolerance
+		/// d'avant prend le relais.
 		constexpr int32 kQuarterTurnDepth = 5;
 		/// Le pas d'angle d'un arc (la commande A) : pi / 64, comme un quart de tour coupe a kQuarterTurnDepth.
 		constexpr float32 kArcStep = 0.04908738521234052f;
@@ -1097,8 +1121,8 @@ namespace nkentseu {
 				return;
 			const float32 dt = dtheta / (float32)nSegs;
 			const float32 t = (4.f / 3.f) * math::NkTan(dt * 0.25f);
-			// (19/12/2026, unkeny-alpha3-2) chaque morceau d'arc coupe au moins en pas de kArcStep (pi / 64), comme les cercles
-			// (voir kQuarterTurnDepth) : un quart de tour donne 32 segments, un arc plus court d'autant moins.
+			// (19/12/2026) chaque morceau d'arc coupe au moins en pas de kArcStep (pi / 64), comme les
+			// cercles (voir kQuarterTurnDepth) : un quart de tour donne 32 segments, un arc plus court d'autant moins.
 			int32 arcDepth = 0;
 			{
 				float32 step = dt < 0.f ? -dt : dt;
@@ -1153,8 +1177,14 @@ namespace nkentseu {
 				}
 				p = SkipWSComma(p);
 				const bool rel = (cmd >= 'a' && cmd <= 'z');
-				auto X = [&](float32 x) { return rel ? pb.curX + x : x; };
-				auto Y = [&](float32 y) { return rel ? pb.curY + y : y; };
+				auto X = [&](float32 x) {
+					// Abscisse absolue, que la commande soit relative ou non.
+					return rel ? pb.curX + x : x;
+				};
+				auto Y = [&](float32 y) {
+					// Ordonnée absolue, que la commande soit relative ou non.
+					return rel ? pb.curY + y : y;
+				};
 				switch (cmd) {
 					case 'M':
 					case 'm': {
@@ -1477,8 +1507,8 @@ namespace nkentseu {
 				char cls[64] = {0};	 ///< « st0 » sans le point ; vide = aucune
 				char id[64] = {0};	 ///< sans le dièse ; vide = aucun
 				char decl[512] = {0};
-				int32 spec = 0;	  ///< 100 par id, 10 par classe, 1 par type
-				int32 order = 0;  ///< depart l'egalite : la derniere ecrite gagne
+				int32 spec = 0;	 ///< 100 par id, 10 par classe, 1 par type
+				int32 order = 0; ///< depart l'egalite : la derniere ecrite gagne
 		};
 
 		/// Decompose UN selecteur simple (« rect.st0#a ») en ses trois parties.
@@ -1682,8 +1712,7 @@ namespace nkentseu {
 								continue;
 							if (!CorrespondCSS(r, tag, cls, id))
 								continue;
-							if (!chosen || rank < chosen->spec ||
-								(rank == chosen->spec && r.order < chosen->order))
+							if (!chosen || rank < chosen->spec || (rank == chosen->spec && r.order < chosen->order))
 								chosen = &r;
 						}
 						if (!chosen)
@@ -1940,7 +1969,7 @@ namespace nkentseu {
 			s2.style = st.style;
 			PathBuilder pb(s2);
 			const float32 k = 0.5522847498307933f;
-			// (19/12/2026, unkeny-alpha3-2) chaque quart coupe au moins a kQuarterTurnDepth (32 segments).
+			// (19/12/2026) chaque quart coupe au moins a kQuarterTurnDepth (32 segments).
 			constexpr int32 p = kQuarterTurnDepth;
 			pb.StartContour(cx - r, cy);
 			FlattenCubic(pb, cx - r, cy, cx - r, cy - r * k, cx - r * k, cy - r, cx, cy - r, 0, p);
@@ -1966,7 +1995,7 @@ namespace nkentseu {
 			s2.style = st.style;
 			PathBuilder pb(s2);
 			const float32 k = 0.5522847498307933f;
-			// (19/12/2026, unkeny-alpha3-2) chaque quart coupe au moins a kQuarterTurnDepth (32 segments).
+			// (19/12/2026) chaque quart coupe au moins a kQuarterTurnDepth (32 segments).
 			constexpr int32 p = kQuarterTurnDepth;
 			pb.StartContour(cx - rx, cy);
 			FlattenCubic(pb, cx - rx, cy, cx - rx, cy - ry * k, cx - rx * k, cy - ry, cx, cy - ry, 0, p);
@@ -2089,7 +2118,7 @@ namespace nkentseu {
 			if (!href)
 				return;
 			const bool absolute = (href[0] == '/' || href[0] == '\\' ||
-								 (href[0] && href[1] == ':' && (href[2] == '/' || href[2] == '\\')));
+								   (href[0] && href[1] == ':' && (href[2] == '/' || href[2] == '\\')));
 			if (absolute || !base || !*base) {
 				SvgStrNCpy(out, href, outSz - 1);
 				out[outSz - 1] = 0;
@@ -2129,12 +2158,18 @@ namespace nkentseu {
 			// jeton de huit caracteres, en tete : on le lit LA, une fois.
 			//   « x » + Min|Mid|Max + « Y » + Min|Mid|Max
 			if (p[0] == 'x' && p[1] && p[2] && p[3] && p[4] == 'Y' && p[5] && p[6] && p[7]) {
-				if (SvgStrNCmp(p + 1, "Min", 3) == 0) ax = Align::NK_Align_Min;
-				else if (SvgStrNCmp(p + 1, "Max", 3) == 0) ax = Align::NK_Align_Max;
-				else ax = Align::NK_Align_Mid;
-				if (SvgStrNCmp(p + 5, "Min", 3) == 0) ay = Align::NK_Align_Min;
-				else if (SvgStrNCmp(p + 5, "Max", 3) == 0) ay = Align::NK_Align_Max;
-				else ay = Align::NK_Align_Mid;
+				if (SvgStrNCmp(p + 1, "Min", 3) == 0)
+					ax = Align::NK_Align_Min;
+				else if (SvgStrNCmp(p + 1, "Max", 3) == 0)
+					ax = Align::NK_Align_Max;
+				else
+					ax = Align::NK_Align_Mid;
+				if (SvgStrNCmp(p + 5, "Min", 3) == 0)
+					ay = Align::NK_Align_Min;
+				else if (SvgStrNCmp(p + 5, "Max", 3) == 0)
+					ay = Align::NK_Align_Max;
+				else
+					ay = Align::NK_Align_Mid;
 			}
 		}
 
@@ -2258,22 +2293,26 @@ namespace nkentseu {
 					mX = x;
 					mY = y;
 				}
+
 				void GlyphLineTo(float32 x, float32 y) noexcept override {
 					mPb.LineTo(x, y);
 					mX = x;
 					mY = y;
 				}
+
 				void GlyphQuadTo(float32 cx, float32 cy, float32 x, float32 y) noexcept override {
 					FlattenQuad(mPb, mX, mY, cx, cy, x, y);
 					mX = x;
 					mY = y;
 				}
+
 				void GlyphCubicTo(float32 c1x, float32 c1y, float32 c2x, float32 c2y, float32 x,
 								  float32 y) noexcept override {
 					FlattenCubic(mPb, mX, mY, c1x, c1y, c2x, c2y, x, y);
 					mX = x;
 					mY = y;
 				}
+
 				void GlyphClose() noexcept override {
 					// UN CONTOUR DE GLYPHE EST TOUJOURS FERME : laisse ouvert, il fait
 					// fuir le remplissage nonzero sur toute la ligne.
@@ -2307,9 +2346,9 @@ namespace nkentseu {
 		/// Ou poser la ligne de base par rapport a `y` (dominant-baseline).
 		enum class Baseline : uint8 {
 			NK_Baseline_Alphabetic = 0, ///< le defaut : y EST la ligne de base
-			NK_Baseline_Middle,			  ///< middle / central : le milieu de la hauteur d'x
-			NK_Baseline_Hanging,		  ///< hanging / text-before-edge : y est le HAUT
-			NK_Baseline_Bottom			  ///< text-after-edge : y est le BAS
+			NK_Baseline_Middle,			///< middle / central : le milieu de la hauteur d'x
+			NK_Baseline_Hanging,		///< hanging / text-before-edge : y est le HAUT
+			NK_Baseline_Bottom			///< text-after-edge : y est le BAS
 		};
 
 		struct TextState {
@@ -2319,8 +2358,8 @@ namespace nkentseu {
 				bool preserve = false;
 				Baseline line = Baseline::NK_Baseline_Alphabetic;
 				float32 wantedLength = 0.f; ///< textLength ; 0 = libre
-				bool adjustGlyphs = false;  ///< lengthAdjust="spacingAndGlyphs"
-				char pathRef[64] = {0};	  ///< <textPath href="#id">
+				bool adjustGlyphs = false;	///< lengthAdjust="spacingAndGlyphs"
+				char pathRef[64] = {0};		///< <textPath href="#id">
 				NkVector<TextFragment> frags;
 				NkSVGTransform xform = NkSVGTransform::Identity();
 		};
@@ -2335,12 +2374,22 @@ namespace nkentseu {
 			for (usize i = 0; i < n && o + 1 < outSz; ++i) {
 				char c = src[i];
 				if (c == '&') { // entites
-					if (SvgStrNCmp(src + i, "&amp;", 5) == 0) { c = '&'; i += 4; }
-					else if (SvgStrNCmp(src + i, "&lt;", 4) == 0) { c = '<'; i += 3; }
-					else if (SvgStrNCmp(src + i, "&gt;", 4) == 0) { c = '>'; i += 3; }
-					else if (SvgStrNCmp(src + i, "&quot;", 6) == 0) { c = '"'; i += 5; }
-					else if (SvgStrNCmp(src + i, "&apos;", 6) == 0) { c = '\''; i += 5; }
-					else if (src[i + 1] == '#') {
+					if (SvgStrNCmp(src + i, "&amp;", 5) == 0) {
+						c = '&';
+						i += 4;
+					} else if (SvgStrNCmp(src + i, "&lt;", 4) == 0) {
+						c = '<';
+						i += 3;
+					} else if (SvgStrNCmp(src + i, "&gt;", 4) == 0) {
+						c = '>';
+						i += 3;
+					} else if (SvgStrNCmp(src + i, "&quot;", 6) == 0) {
+						c = '"';
+						i += 5;
+					} else if (SvgStrNCmp(src + i, "&apos;", 6) == 0) {
+						c = '\'';
+						i += 5;
+					} else if (src[i + 1] == '#') {
 						usize j = i + 2;
 						int32 code = 0;
 						if (src[j] == 'x' || src[j] == 'X') {
@@ -2447,8 +2496,8 @@ namespace nkentseu {
 		}
 
 		/// Pose les contours d'un fragment dans @p sh, a partir de (penX, penY).
-		void ContoursDuFragment(Shape &sh, NkIGlyphSource &src, const TextFragment &fr, float32 &penX,
-								float32 penY, float32 extraSpace = 0.f) noexcept {
+		void ContoursDuFragment(Shape &sh, NkIGlyphSource &src, const TextFragment &fr, float32 &penX, float32 penY,
+								float32 extraSpace = 0.f) noexcept {
 			PathBuilder pb(sh);
 			GlyphSink sink(pb);
 			const char *p = fr.txt;
@@ -2471,7 +2520,7 @@ namespace nkentseu {
 		// virages -- le milieu est ce qui donne un texte lisible en courbe.
 		// ─────────────────────────────────────────────────────────────────────────────
 		void ContoursOnPath(Shape &sh, NkIGlyphSource &src, const TextFragment &fr, const TextPath &path,
-							   float32 &distance, float32 extraSpace = 0.f) noexcept {
+							float32 &distance, float32 extraSpace = 0.f) noexcept {
 			const char *p = fr.txt;
 			const char *end = p + SvgStrLen(p);
 			while (p < end) {
@@ -2612,7 +2661,6 @@ namespace nkentseu {
 			shapes.PushBack(traits::NkMove(sh));
 		}
 
-
 		// ═════════════════════════════════════════════════════════════════════════════
 		// SECTION 7ter — <use> / <symbol> : INSTANCIER PAR REFERENCE
 		// -----------------------------------------------------------------------------
@@ -2642,7 +2690,7 @@ namespace nkentseu {
 				char id[64] = {0};
 				char tag[32] = {0};
 				const char *fullStart = nullptr; ///< le '<' du tag ouvrant
-				const char *endFull = nullptr; ///< juste apres le '>' de la fermeture
+				const char *endFull = nullptr;	 ///< juste apres le '>' de la fermeture
 				const char *innerStart = nullptr;
 				const char *endInner = nullptr;
 		};
@@ -2650,7 +2698,7 @@ namespace nkentseu {
 		/// Contexte d'instanciation, partage par tous les niveaux de <use>.
 		struct UseCtx {
 				NkVector<IdRange> index;
-				NkVector<CssRule> rules; ///< les regles de tous les <style> du document
+				NkVector<CssRule> rules;  ///< les regles de tous les <style> du document
 				char *nameBuf = nullptr;  ///< buffers PARTAGES : reallouer 1 Mo par <use>
 				char *attrPool = nullptr; ///< couterait plus cher que tout le reste
 				int32 depth = 0;
@@ -2665,6 +2713,7 @@ namespace nkentseu {
 					int32 idx;	  ///< entree dans `out`, ou -1 si l'element n'a pas d'id
 					char tag[32]; ///< pour apparier la fermeture
 			};
+
 			constexpr int32 kMaxStack = 64;
 			Open stack[kMaxStack];
 			int32 nStack = 0;
@@ -2779,11 +2828,11 @@ namespace nkentseu {
 		/// palier consiste a l'ajouter ICI aussi, sinon il continuerait a se declarer
 		/// saute alors qu'il est peint.
 		bool KnownTag(const char *t) noexcept {
-			static const char *const kKnown[] = {"svg",	 "g",		 "defs",  "symbol",	  "use",	 "rect",
-												  "circle",	 "ellipse",	 "line",  "polyline", "polygon", "path",
-												  "image",	 "text",	 "tspan", "title",	  "desc",	 "metadata",
-												  "style",	 "clipPath", "mask",  "pattern",  "stop",  "filter",  "linearGradient",
-												  "radialGradient"};
+			static const char *const kKnown[] = {
+				"svg",	   "g",		"defs",		"symbol",		  "use",		   "rect",	   "circle",
+				"ellipse", "line",	"polyline", "polygon",		  "path",		   "image",	   "text",
+				"tspan",   "title", "desc",		"metadata",		  "style",		   "clipPath", "mask",
+				"pattern", "stop",	"filter",	"linearGradient", "radialGradient"};
 			for (usize i = 0; i < sizeof(kKnown) / sizeof(kKnown[0]); ++i)
 				if (SvgStrCmp(t, kKnown[i]) == 0)
 					return true;
@@ -2927,10 +2976,8 @@ namespace nkentseu {
 		///                  instancie ce fragment (sa matrice, son style).
 		void ParseSVGDocument(const char *xml, usize xmlLen, NkVector<Shape> &shapes, NkVector<Gradient> &gradients,
 							  NkVector<Filter> &filters, NkVector<ClipPath> &clips, NkVector<Pattern> &patterns,
-							  float32 &vbX, float32 &vbY,
-							  float32 &vbW, float32 &vbH,
-							  float32 &svgW, float32 &svgH, SkipList &skips, const char *baseDir,
-							  NkIGlyphSource *glyphs, UseCtx &useCtx,
+							  float32 &vbX, float32 &vbY, float32 &vbW, float32 &vbH, float32 &svgW, float32 &svgH,
+							  SkipList &skips, const char *baseDir, NkIGlyphSource *glyphs, UseCtx &useCtx,
 							  const ParseState *initialState = nullptr) noexcept {
 			const bool root = (initialState == nullptr);
 			if (root) {
@@ -3115,11 +3162,9 @@ namespace nkentseu {
 					}
 					if (SvgStrCmp(tagBuf, "g") == 0 && depth > 0) {
 						--depth;
-					} else if ((SvgStrCmp(tagBuf, "defs") == 0 || SvgStrCmp(tagBuf, "symbol") == 0) &&
-							   defsDepth > 0) {
+					} else if ((SvgStrCmp(tagBuf, "defs") == 0 || SvgStrCmp(tagBuf, "symbol") == 0) && defsDepth > 0) {
 						--defsDepth;
-					} else if ((SvgStrCmp(tagBuf, "linearGradient") == 0 ||
-								SvgStrCmp(tagBuf, "radialGradient") == 0) &&
+					} else if ((SvgStrCmp(tagBuf, "linearGradient") == 0 || SvgStrCmp(tagBuf, "radialGradient") == 0) &&
 							   buildingGrad) {
 						gradients.PushBack(traits::NkMove(curGrad));
 						curGrad = Gradient();
@@ -3385,18 +3430,27 @@ namespace nkentseu {
 					p.color.none = false;
 					const char *op = FindAttr(attrs, numAttrs, "operator");
 					if (op) {
-						if (SvgStrCmp(op, "in") == 0) p.op = OpComposite::NK_OpComposite_In;
-						else if (SvgStrCmp(op, "out") == 0) p.op = OpComposite::NK_OpComposite_Out;
-						else if (SvgStrCmp(op, "atop") == 0) p.op = OpComposite::NK_OpComposite_Atop;
-						else if (SvgStrCmp(op, "xor") == 0) p.op = OpComposite::NK_OpComposite_Xor;
-						else if (SvgStrCmp(op, "arithmetic") == 0) p.op = OpComposite::NK_OpComposite_Arithmetic;
+						if (SvgStrCmp(op, "in") == 0)
+							p.op = OpComposite::NK_OpComposite_In;
+						else if (SvgStrCmp(op, "out") == 0)
+							p.op = OpComposite::NK_OpComposite_Out;
+						else if (SvgStrCmp(op, "atop") == 0)
+							p.op = OpComposite::NK_OpComposite_Atop;
+						else if (SvgStrCmp(op, "xor") == 0)
+							p.op = OpComposite::NK_OpComposite_Xor;
+						else if (SvgStrCmp(op, "arithmetic") == 0)
+							p.op = OpComposite::NK_OpComposite_Arithmetic;
 					}
 					const char *mo = FindAttr(attrs, numAttrs, "mode");
 					if (mo) {
-						if (SvgStrCmp(mo, "multiply") == 0) p.fusion = OpBlend::NK_OpBlend_Multiply;
-						else if (SvgStrCmp(mo, "screen") == 0) p.fusion = OpBlend::NK_OpBlend_Screen;
-						else if (SvgStrCmp(mo, "darken") == 0) p.fusion = OpBlend::NK_OpBlend_Darken;
-						else if (SvgStrCmp(mo, "lighten") == 0) p.fusion = OpBlend::NK_OpBlend_Lighten;
+						if (SvgStrCmp(mo, "multiply") == 0)
+							p.fusion = OpBlend::NK_OpBlend_Multiply;
+						else if (SvgStrCmp(mo, "screen") == 0)
+							p.fusion = OpBlend::NK_OpBlend_Screen;
+						else if (SvgStrCmp(mo, "darken") == 0)
+							p.fusion = OpBlend::NK_OpBlend_Darken;
+						else if (SvgStrCmp(mo, "lighten") == 0)
+							p.fusion = OpBlend::NK_OpBlend_Lighten;
 					}
 					p.k1 = ParseFloat(FindAttr(attrs, numAttrs, "k1"));
 					p.k2 = ParseFloat(FindAttr(attrs, numAttrs, "k2"));
@@ -3422,9 +3476,15 @@ namespace nkentseu {
 							}
 						} else if (SvgStrCmp(ty, "saturate") == 0) {
 							const float32 sv = va ? ParseFloat(va) : 1.f;
-							p.mat[0] = 0.213f + 0.787f * sv; p.mat[1] = 0.715f - 0.715f * sv; p.mat[2] = 0.072f - 0.072f * sv;
-							p.mat[5] = 0.213f - 0.213f * sv; p.mat[6] = 0.715f + 0.285f * sv; p.mat[7] = 0.072f - 0.072f * sv;
-							p.mat[10] = 0.213f - 0.213f * sv; p.mat[11] = 0.715f - 0.715f * sv; p.mat[12] = 0.072f + 0.928f * sv;
+							p.mat[0] = 0.213f + 0.787f * sv;
+							p.mat[1] = 0.715f - 0.715f * sv;
+							p.mat[2] = 0.072f - 0.072f * sv;
+							p.mat[5] = 0.213f - 0.213f * sv;
+							p.mat[6] = 0.715f + 0.285f * sv;
+							p.mat[7] = 0.072f - 0.072f * sv;
+							p.mat[10] = 0.213f - 0.213f * sv;
+							p.mat[11] = 0.715f - 0.715f * sv;
+							p.mat[12] = 0.072f + 0.928f * sv;
 							p.mat[3] = p.mat[4] = p.mat[8] = p.mat[9] = p.mat[13] = p.mat[14] = 0.f;
 							p.mat[18] = 1.f;
 						} else if (SvgStrCmp(ty, "luminanceToAlpha") == 0) {
@@ -3607,8 +3667,7 @@ namespace nkentseu {
 					const IdRange *target = FindId(useCtx, href);
 					if (!target) {
 						if (skips.Record("use-cible-absente"))
-							logger.Warn("[SVG] <use href=\"{0}\"> : cible introuvable -- rien n'est instancie.",
-										href);
+							logger.Warn("[SVG] <use href=\"{0}\"> : cible introuvable -- rien n'est instancie.", href);
 						continue;
 					}
 					// LA GARDE DE RECURSION. Un <use> peut se referencer lui-meme, ou
@@ -3639,8 +3698,8 @@ namespace nkentseu {
 							++vbp;
 						if (vbp < target->innerStart) {
 							vbp += 7;
-							while (vbp < target->innerStart && (*vbp == '=' || *vbp == '"' || *vbp == '\'' ||
-																 IsSpace(*vbp)))
+							while (vbp < target->innerStart &&
+								   (*vbp == '=' || *vbp == '"' || *vbp == '\'' || IsSpace(*vbp)))
 								++vbp;
 							const float32 bx = ParseFloat(vbp, &vbp);
 							vbp = SkipWSComma(vbp);
@@ -3652,8 +3711,8 @@ namespace nkentseu {
 							if (bw > 0.f && bh > 0.f) {
 								sx = uw / bw;
 								sy = uh / bh;
-								inst.xform = inst.xform * NkSVGTransform::Scale(sx, sy) *
-											 NkSVGTransform::Translate(-bx, -by);
+								inst.xform =
+									inst.xform * NkSVGTransform::Scale(sx, sy) * NkSVGTransform::Translate(-bx, -by);
 							}
 						}
 					} else if (!container && (wAttr || hAttr) && skips.Record("use-taille")) {
@@ -3663,8 +3722,8 @@ namespace nkentseu {
 
 					++useCtx.depth;
 					float32 iw = 0.f, ih = 0.f, jw = 0.f, jh = 0.f, kw = 0.f, kh = 0.f;
-					ParseSVGDocument(fragStart, (usize)(fragEnd - fragStart), shapes, gradients, filters, clips, patterns,
-									 iw, ih, jw, jh, kw, kh, skips, baseDir, glyphs, useCtx, &inst);
+					ParseSVGDocument(fragStart, (usize)(fragEnd - fragStart), shapes, gradients, filters, clips,
+									 patterns, iw, ih, jw, jh, kw, kh, skips, baseDir, glyphs, useCtx, &inst);
 					--useCtx.depth;
 					continue;
 				}
@@ -3709,11 +3768,9 @@ namespace nkentseu {
 						if (db) {
 							if (SvgStrCmp(db, "middle") == 0 || SvgStrCmp(db, "central") == 0)
 								text.line = Baseline::NK_Baseline_Middle;
-							else if (SvgStrCmp(db, "hanging") == 0 ||
-									 SvgStrCmp(db, "text-before-edge") == 0)
+							else if (SvgStrCmp(db, "hanging") == 0 || SvgStrCmp(db, "text-before-edge") == 0)
 								text.line = Baseline::NK_Baseline_Hanging;
-							else if (SvgStrCmp(db, "text-after-edge") == 0 ||
-									 SvgStrCmp(db, "ideographic") == 0)
+							else if (SvgStrCmp(db, "text-after-edge") == 0 || SvgStrCmp(db, "ideographic") == 0)
 								text.line = Baseline::NK_Baseline_Bottom;
 							else if (SvgStrCmp(db, "auto") != 0 && SvgStrCmp(db, "alphabetic") != 0 &&
 									 skips.Record("dominant-baseline-valeur"))
@@ -3896,18 +3953,18 @@ namespace nkentseu {
 				GradSpread spread = GradSpread::NK_GradSpread_Pad;
 				const GradStop *stops = nullptr;
 				int32 nStops = 0;
-				NkSVGTransform inv;						  ///< pixel -> espace du degrade
-				float32 x1 = 0, y1 = 0, x2 = 1, y2 = 0;	  // linear, dans SON espace
-				float32 cx = 0, cy = 0, r = 1;			  // radial, dans SON espace
-				float32 fx = 0, fy = 0;					  // le foyer
+				NkSVGTransform inv;						///< pixel -> espace du degrade
+				float32 x1 = 0, y1 = 0, x2 = 1, y2 = 0; // linear, dans SON espace
+				float32 cx = 0, cy = 0, r = 1;			// radial, dans SON espace
+				float32 fx = 0, fy = 0;					// le foyer
 		};
 
 		/// Peinture par MOTIF : une tuile deja rasterisee, plus la matrice qui ramene
 		/// un pixel dans l'espace du motif. Le carrelage est un simple modulo.
 		struct PatternPaint {
 				const NkImage *tile = nullptr;
-				NkSVGTransform inv;		 ///< pixel -> espace du motif
-				float32 periodX = 1.f;	 ///< la periode, en pixels de la tuile
+				NkSVGTransform inv;	   ///< pixel -> espace du motif
+				float32 periodX = 1.f; ///< la periode, en pixels de la tuile
 				float32 periodY = 1.f;
 		};
 
@@ -4015,7 +4072,10 @@ namespace nkentseu {
 			int32 x0 = (int32)math::NkFloor(sx), y0 = (int32)math::NkFloor(sy);
 			const float32 tx = sx - (float32)x0, ty = sy - (float32)y0;
 			int32 x1 = x0 + 1, y1 = y0 + 1;
-			auto bound = [](int32 v, int32 hi) { return v < 0 ? 0 : (v >= hi ? hi - 1 : v); };
+			auto bound = [](int32 v, int32 hi) {
+				// Indice ramené dans [0, hi - 1].
+				return v < 0 ? 0 : (v >= hi ? hi - 1 : v);
+			};
 			x0 = bound(x0, w);
 			x1 = bound(x1, w);
 			y0 = bound(y0, h);
@@ -4048,8 +4108,7 @@ namespace nkentseu {
 		// Les bords sont anticreneles par 2x2 sous-echantillons -- le seul endroit ou
 		// une image posee de biais se juge.
 		// ─────────────────────────────────────────────────────────────────────────────
-		void RasterizeImage(NkImage &dst, const Shape &sh, const NkImage &src,
-							const NkSVGTransform &total) noexcept {
+		void RasterizeImage(NkImage &dst, const Shape &sh, const NkImage &src, const NkSVGTransform &total) noexcept {
 			if (!src.IsValid() || !sh.style.visible)
 				return;
 			NkSVGTransform inv;
@@ -4063,17 +4122,25 @@ namespace nkentseu {
 			// bbox du quad deja transforme (les points de la shape sont en destination)
 			float32 minx = 1e30f, miny = 1e30f, maxx = -1e30f, maxy = -1e30f;
 			for (uint32 i = 0; i < sh.xs.Size(); ++i) {
-				if (sh.xs[i] < minx) minx = sh.xs[i];
-				if (sh.xs[i] > maxx) maxx = sh.xs[i];
-				if (sh.ys[i] < miny) miny = sh.ys[i];
-				if (sh.ys[i] > maxy) maxy = sh.ys[i];
+				if (sh.xs[i] < minx)
+					minx = sh.xs[i];
+				if (sh.xs[i] > maxx)
+					maxx = sh.xs[i];
+				if (sh.ys[i] < miny)
+					miny = sh.ys[i];
+				if (sh.ys[i] > maxy)
+					maxy = sh.ys[i];
 			}
 			int32 x0 = (int32)math::NkFloor(minx), x1 = (int32)math::NkCeil(maxx);
 			int32 y0 = (int32)math::NkFloor(miny), y1 = (int32)math::NkCeil(maxy);
-			if (x0 < 0) x0 = 0;
-			if (y0 < 0) y0 = 0;
-			if (x1 > W) x1 = W;
-			if (y1 > H) y1 = H;
+			if (x0 < 0)
+				x0 = 0;
+			if (y0 < 0)
+				y0 = 0;
+			if (x1 > W)
+				x1 = W;
+			if (y1 > H)
+				y1 = H;
 			if (x0 >= x1 || y0 >= y1)
 				return;
 
@@ -4091,8 +4158,12 @@ namespace nkentseu {
 				scaleY = scale;
 				// LES NEUF ALIGNEMENTS : Min cale au bord, Max a l'autre, Mid centre.
 				const float32 remainingX = sh.iw - nw * scale, remainingY = sh.ih - nh * scaleY;
-				offx = (sh.alignX == Align::NK_Align_Min) ? 0.f : ((sh.alignX == Align::NK_Align_Max) ? remainingX : remainingX * 0.5f);
-				offy = (sh.alignY == Align::NK_Align_Min) ? 0.f : ((sh.alignY == Align::NK_Align_Max) ? remainingY : remainingY * 0.5f);
+				offx = (sh.alignX == Align::NK_Align_Min)
+						   ? 0.f
+						   : ((sh.alignX == Align::NK_Align_Max) ? remainingX : remainingX * 0.5f);
+				offy = (sh.alignY == Align::NK_Align_Min)
+						   ? 0.f
+						   : ((sh.alignY == Align::NK_Align_Max) ? remainingY : remainingY * 0.5f);
 			}
 
 			uint8 *pixels = dst.Pixels();
@@ -4373,8 +4444,8 @@ namespace nkentseu {
 						for (int32 k = 0; k < 3; ++k) {
 							const float32 cs = (float32)(*sc[k]) / 255.f;
 							const float32 cb = (float32)px[k] / 255.f;
-							const float32 b = (sh.style.blend == NkSVGBlend::NK_SVGBlend_Multiply) ? (cs * cb)
-																					  : (cs + cb - cs * cb);
+							const float32 b =
+								(sh.style.blend == NkSVGBlend::NK_SVGBlend_Multiply) ? (cs * cb) : (cs + cb - cs * cb);
 							float32 v = (1.f - da) * cs + da * b;
 							if (v < 0.f)
 								v = 0.f;
@@ -4580,8 +4651,14 @@ namespace nkentseu {
 				if (nPts < 2)
 					continue;
 
-				auto PX = [&](int32 i) { return src.xs[start + i]; };
-				auto PY = [&](int32 i) { return src.ys[start + i]; };
+				auto PX = [&](int32 i) {
+					// Abscisse du point i de la portion.
+					return src.xs[start + i];
+				};
+				auto PY = [&](int32 i) {
+					// Ordonnée du point i de la portion.
+					return src.ys[start + i];
+				};
 
 				const int32 segCount = closed ? nPts : (nPts - 1);
 
@@ -4671,15 +4748,16 @@ namespace nkentseu {
 					}
 
 					if (doMiter) {
-						// (19/12/2026, unkeny-alpha3-2) LA POINTE INCLUT LE SOMMET. Avant : deux triangles {coin, pointe,
-						// coin}, « l'interieur est couvert par les quads ». Faux du cote EXTERIEUR du virage : les deux
-						// quads s'arretent chacun sur une arete perpendiculaire a SON segment, et ces aretes se croisent AU
-						// SOMMET ; entre elles, du sommet jusqu'au bord, une fente en coin que rien ne couvrait (a 90 degres :
-						// un triangle de hw x hw / 2). Sur un cercle (un sommet tous les 11 degres), la fente traversait
-						// l'anneau a chaque sommet : 216 sur 255 au point cardinal d'un anneau au lieu de 255 (temoins K1, K2,
-						// K5 de TestSVG.cpp), et l'embleme d'Unkeny restait gris a ses points cardinaux. Ici un cerf-volant
-						// {sommet, coin, pointe, coin}, convexe, de chaque cote ; du cote interieur il tombe dans le
-						// recouvrement des quads (sans effet). Le biseau (plus bas) incluait deja le sommet.
+						// (19/12/2026) LA POINTE INCLUT LE SOMMET. Avant : deux triangles {coin,
+						// pointe, coin}, « l'interieur est couvert par les quads ». Faux du cote EXTERIEUR du virage :
+						// les deux quads s'arretent chacun sur une arete perpendiculaire a SON segment, et ces aretes
+						// se croisent AU SOMMET ; entre elles, du sommet jusqu'au bord, une fente en coin que rien ne
+						// couvrait (a 90 degres : un triangle de hw x hw / 2). Sur un cercle (un sommet tous les 11
+						// degres), la fente traversait l'anneau a chaque sommet : 216 sur 255 au point cardinal d'un
+						// anneau au lieu de 255 (temoins K1, K2, K5 de TestSVG.cpp), et l'embleme d'Unkeny restait gris
+						// a ses points cardinaux. Ici un cerf-volant {sommet, coin, pointe, coin}, convexe, de chaque
+						// cote ; du cote interieur il tombe dans le recouvrement des quads (sans effet). Le biseau
+						// (plus bas) incluait deja le sommet.
 						const float32 tpX[4] = {vx, vx + niX * hwPx, apX, vx + noX * hwPx};
 						const float32 tpY[4] = {vy, vy + niY * hwPx, apY, vy + noY * hwPx};
 						PushPolyCCW(dst, tpX, tpY, 4);
@@ -4886,7 +4964,8 @@ namespace nkentseu {
 		NkImage CopyImage(const NkImage &src) noexcept {
 			NkImage d = NkImage::Alloc(src.Width(), src.Height(), NkImagePixelFormat::NK_ImagePixelFormat_RGBA32);
 			if (d.IsValid() && src.Pixels() && d.Pixels())
-				// std::memcpy(d.Pixels(), src.Pixels(), (usize)src.Width() * (usize)src.Height() * 4u); // avant le 25/12/2026 (lot 1)
+				// std::memcpy(d.Pixels(), src.Pixels(), (usize)src.Width() * (usize)src.Height() * 4u); // avant le
+				// 25/12/2026 (lot 1)
 				NkMemCopy(d.Pixels(), src.Pixels(), (usize)src.Width() * (usize)src.Height() * 4u);
 			return d;
 		}
@@ -4908,8 +4987,8 @@ namespace nkentseu {
 		}
 
 		/// Compose `a` SUR `b` selon un operateur de Porter-Duff, dans `sortie`.
-		void Compose(const NkImage &a, const NkImage &b, OpComposite op, float32 k1, float32 k2, float32 k3,
-					  float32 k4, NkImage &output) noexcept {
+		void Compose(const NkImage &a, const NkImage &b, OpComposite op, float32 k1, float32 k2, float32 k3, float32 k4,
+					 NkImage &output) noexcept {
 			const int32 W = output.Width(), H = output.Height();
 			uint8 *d = output.Pixels();
 			const uint8 *pa = a.Pixels();
@@ -4931,27 +5010,35 @@ namespace nkentseu {
 				float32 O[4];
 				switch (op) {
 					case OpComposite::NK_OpComposite_In:
-						for (int32 k = 0; k < 4; ++k) O[k] = A[k] * B[3];
+						for (int32 k = 0; k < 4; ++k)
+							O[k] = A[k] * B[3];
 						break;
 					case OpComposite::NK_OpComposite_Out:
-						for (int32 k = 0; k < 4; ++k) O[k] = A[k] * (1.f - B[3]);
+						for (int32 k = 0; k < 4; ++k)
+							O[k] = A[k] * (1.f - B[3]);
 						break;
 					case OpComposite::NK_OpComposite_Atop:
-						for (int32 k = 0; k < 4; ++k) O[k] = A[k] * B[3] + B[k] * (1.f - A[3]);
+						for (int32 k = 0; k < 4; ++k)
+							O[k] = A[k] * B[3] + B[k] * (1.f - A[3]);
 						break;
 					case OpComposite::NK_OpComposite_Xor:
-						for (int32 k = 0; k < 4; ++k) O[k] = A[k] * (1.f - B[3]) + B[k] * (1.f - A[3]);
+						for (int32 k = 0; k < 4; ++k)
+							O[k] = A[k] * (1.f - B[3]) + B[k] * (1.f - A[3]);
 						break;
 					case OpComposite::NK_OpComposite_Arithmetic:
-						for (int32 k = 0; k < 4; ++k) O[k] = k1 * A[k] * B[k] + k2 * A[k] + k3 * B[k] + k4;
+						for (int32 k = 0; k < 4; ++k)
+							O[k] = k1 * A[k] * B[k] + k2 * A[k] + k3 * B[k] + k4;
 						break;
 					default: // Over
-						for (int32 k = 0; k < 4; ++k) O[k] = A[k] + B[k] * (1.f - A[3]);
+						for (int32 k = 0; k < 4; ++k)
+							O[k] = A[k] + B[k] * (1.f - A[3]);
 						break;
 				}
 				for (int32 k = 0; k < 4; ++k) {
-					if (O[k] < 0.f) O[k] = 0.f;
-					if (O[k] > 1.f) O[k] = 1.f;
+					if (O[k] < 0.f)
+						O[k] = 0.f;
+					if (O[k] > 1.f)
+						O[k] = 1.f;
 				}
 				// retour en alpha droit
 				if (O[3] > 0.f)
@@ -4981,16 +5068,27 @@ namespace nkentseu {
 					const float32 cb = (float32)pb[i * 4u + (usize)k] / 255.f;
 					float32 B = cs;
 					switch (mode) {
-						case OpBlend::NK_OpBlend_Multiply: B = cs * cb; break;
-						case OpBlend::NK_OpBlend_Screen: B = cs + cb - cs * cb; break;
-						case OpBlend::NK_OpBlend_Darken: B = cs < cb ? cs : cb; break;
-						case OpBlend::NK_OpBlend_Lighten: B = cs > cb ? cs : cb; break;
-						default: break;
+						case OpBlend::NK_OpBlend_Multiply:
+							B = cs * cb;
+							break;
+						case OpBlend::NK_OpBlend_Screen:
+							B = cs + cb - cs * cb;
+							break;
+						case OpBlend::NK_OpBlend_Darken:
+							B = cs < cb ? cs : cb;
+							break;
+						case OpBlend::NK_OpBlend_Lighten:
+							B = cs > cb ? cs : cb;
+							break;
+						default:
+							break;
 					}
 					const float32 cr = (1.f - da) * cs + da * B;
 					float32 v = (oa > 0.f) ? (cr * sa + cb * da * (1.f - sa)) / oa : 0.f;
-					if (v < 0.f) v = 0.f;
-					if (v > 1.f) v = 1.f;
+					if (v < 0.f)
+						v = 0.f;
+					if (v > 1.f)
+						v = 1.f;
 					d[i * 4u + (usize)k] = (uint8)(v * 255.f + 0.5f);
 				}
 				d[i * 4u + 3u] = (uint8)(oa * 255.f + 0.5f);
@@ -5084,8 +5182,10 @@ namespace nkentseu {
 								o[k] = p.mat[k * 5 + 0] * r + p.mat[k * 5 + 1] * g + p.mat[k * 5 + 2] * b +
 									   p.mat[k * 5 + 3] * a + p.mat[k * 5 + 4];
 							for (int32 k = 0; k < 4; ++k) {
-								if (o[k] < 0.f) o[k] = 0.f;
-								if (o[k] > 1.f) o[k] = 1.f;
+								if (o[k] < 0.f)
+									o[k] = 0.f;
+								if (o[k] > 1.f)
+									o[k] = 1.f;
 								d[i * 4u + (usize)k] = (uint8)(o[k] * 255.f + 0.5f);
 							}
 						}
@@ -5664,14 +5764,15 @@ namespace nkentseu {
 				char id[64] = {0};
 				NkVector<uint8> px;
 		};
+
 		NkVector<MaskCache> masks;
 
-		// ── LE TRAIT D'UNE FORME (18/12/2026, unkeny-paquet-1) ───────────────────
+		// ── LE TRAIT D'UNE FORME (18/12/2026) ───────────────────
 		//    Le bloc vivait dans `peindre` (plus bas) ; il est DEPLACE ici, mot pour mot
 		//    (seul mView devient `vers`), pour servir aussi au contenu d'un <mask>, qui
 		//    ne peignait que les remplissages : voir maskOf.
 		auto paintStroke = [&](NkImage &target, const Shape &src, const Shape &local, const NkSVGTransform &to,
-								const uint8 *mask) {
+							   const uint8 *mask) {
 			// ── Rasterise le stroke si present ─────────────────────────────────
 			// On construit une nouvelle Shape "ruban" autour des contours et on
 			// la rasterise comme un fill avec la couleur stroke. strokeWidth est
@@ -5734,14 +5835,20 @@ namespace nkentseu {
 				for (uint32 k = 0; k < forShape.xs.Size(); ++k) {
 					float32 x = forShape.xs[k], y = forShape.ys[k];
 					mView.Apply(x, y);
-					if (x < minx) minx = x;
-					if (x > maxx) maxx = x;
-					if (y < miny) miny = y;
-					if (y > maxy) maxy = y;
+					if (x < minx)
+						minx = x;
+					if (x > maxx)
+						maxx = x;
+					if (y < miny)
+						miny = y;
+					if (y > maxy)
+						maxy = y;
 				}
 				float32 w = maxx - minx, h = maxy - miny;
-				if (w <= 0.f) w = 1.f;
-				if (h <= 0.f) h = 1.f;
+				if (w <= 0.f)
+					w = 1.f;
+				if (h <= 0.f)
+					h = 1.f;
 				toDest = NkSVGTransform::Translate(minx, miny) * NkSVGTransform::Scale(w, h);
 			}
 			// on rasterise les formes du clip en BLANC OPAQUE : leur alpha EST le masque
@@ -5786,11 +5893,12 @@ namespace nkentseu {
 				if (cp->mask && src.fillRef[0] && !aGrad)
 					continue; // reference morte : ne rien peindre plutot que du noir
 				RasterizeShape(buffer, loc, aGrad ? &gp : nullptr, nullptr);
-				// (18/12/2026, unkeny-paquet-1) LE TRAIT D'UNE FORME DE <mask>. La norme peint le contenu d'un masque comme
-				// tout dessin : le remplissage PUIS le trait. Seul le remplissage etait peint, en silence : un anneau trace
-				// au trait (fill="none" stroke="#fff") disparaissait du masque, et l'embleme d'Unkeny perdait son anneau
-				// exterieur et son sourire. Un <clipPath>, lui, ne garde que la geometrie : son trait reste ignore.
-				// Banc : NKImage_Tests, palier <mask>, M5 (sans cette ligne : alpha 0 sur l'anneau, M5 ROUGE).
+				// (18/12/2026) LE TRAIT D'UNE FORME DE <mask>. La norme peint le contenu d'un masque
+				// comme tout dessin : le remplissage PUIS le trait. Seul le remplissage etait peint, en silence : un
+				// anneau trace au trait (fill="none" stroke="#fff") disparaissait du masque, et l'embleme d'Unkeny
+				// perdait son anneau exterieur et son sourire. Un <clipPath>, lui, ne garde que la geometrie : son
+				// trait reste ignore. Banc : NKImage_Tests, palier <mask>, M5 (sans cette ligne : alpha 0 sur l'anneau,
+				// M5 ROUGE).
 				if (cp->mask)
 					paintStroke(buffer, src, loc, toDest, nullptr);
 			}
@@ -5807,8 +5915,8 @@ namespace nkentseu {
 					// SVG donne pour `mask`), ponderee par l'alpha : un blanc opaque
 					// laisse tout passer, un noir opaque bloque tout, un transparent
 					// aussi.
-					const float32 lum = 0.2125f * (float32)tp[o + 0u] + 0.7154f * (float32)tp[o + 1u] +
-										0.0721f * (float32)tp[o + 2u];
+					const float32 lum =
+						0.2125f * (float32)tp[o + 0u] + 0.7154f * (float32)tp[o + 1u] + 0.0721f * (float32)tp[o + 2u];
 					const float32 v = lum * ((float32)tp[o + 3u] / 255.f);
 					mc.px[(uint32)i] = (uint8)(v > 255.f ? 255.f : (v < 0.f ? 0.f : v));
 				}
@@ -5848,6 +5956,7 @@ namespace nkentseu {
 				float32 perX = 1.f, perY = 1.f;
 				NkSVGTransform base; ///< motif -> pixels (sans le modulo)
 		};
+
 		NkVector<TileCache> tiles;
 
 		/// @return false si le motif est inconnu ou vide (l'appelant ne peint alors
@@ -5872,14 +5981,20 @@ namespace nkentseu {
 			float32 minx = 1e30f, miny = 1e30f, maxx = -1e30f, maxy = -1e30f;
 			for (uint32 k = 0; k < forShape.xs.Size(); ++k) {
 				const float32 x = forShape.xs[k], y = forShape.ys[k];
-				if (x < minx) minx = x;
-				if (x > maxx) maxx = x;
-				if (y < miny) miny = y;
-				if (y > maxy) maxy = y;
+				if (x < minx)
+					minx = x;
+				if (x > maxx)
+					maxx = x;
+				if (y < miny)
+					miny = y;
+				if (y > maxy)
+					maxy = y;
 			}
 			float32 bw = maxx - minx, bh = maxy - miny;
-			if (bw <= 0.f) bw = 1.f;
-			if (bh <= 0.f) bh = 1.f;
+			if (bw <= 0.f)
+				bw = 1.f;
+			if (bh <= 0.f)
+				bh = 1.f;
 
 			// la periode et l'origine, en PIXELS de destination
 			const float32 scaleX = math::NkSqrt(mView.a * mView.a + mView.b * mView.b);
@@ -5909,10 +6024,14 @@ namespace nkentseu {
 					tc = &tiles[i];
 			if (!tc) {
 				int32 tw = (int32)math::NkCeil(perX), th = (int32)math::NkCeil(perY);
-				if (tw < 1) tw = 1;
-				if (th < 1) th = 1;
-				if (tw > 2048) tw = 2048;
-				if (th > 2048) th = 2048;
+				if (tw < 1)
+					tw = 1;
+				if (th < 1)
+					th = 1;
+				if (tw > 2048)
+					tw = 2048;
+				if (th > 2048)
+					th = 2048;
 				TileCache newTile;
 				SvgStrNCpy(newTile.id, key, sizeof(newTile.id) - 1);
 				newTile.img = NkImage::Alloc(tw, th, NkImagePixelFormat::NK_ImagePixelFormat_RGBA32);
@@ -5925,10 +6044,10 @@ namespace nkentseu {
 				NkSVGTransform toTile;
 				if (m->aViewBox)
 					toTile = NkSVGTransform::Scale((float32)tw / m->vbW, (float32)th / m->vbH) *
-								NkSVGTransform::Translate(-m->vbX, -m->vbY);
+							 NkSVGTransform::Translate(-m->vbX, -m->vbY);
 				else if (m->contentUserSpace)
 					toTile = NkSVGTransform::Scale(perX / (m->userSpace ? m->w : (m->w * bw / scaleX)),
-													  perY / (m->userSpace ? m->h : (m->h * bh / scaleY)));
+												   perY / (m->userSpace ? m->h : (m->h * bh / scaleY)));
 				else
 					toTile = NkSVGTransform::Scale((float32)tw, (float32)th);
 				for (uint32 f = 0; f < content->shapes.Size(); ++f) {
@@ -6018,8 +6137,7 @@ namespace nkentseu {
 			const bool fillRefUnresolved = (src.fillRef[0] && !hasFillGP && !hasFillMP);
 			const uint8 *mask = clipDe(src);
 			if (!fillRefUnresolved)
-				RasterizeShape(target, local, hasFillGP ? &fillGP : nullptr, mask,
-							   hasFillMP ? &fillMP : nullptr);
+				RasterizeShape(target, local, hasFillGP ? &fillGP : nullptr, mask, hasFillMP ? &fillMP : nullptr);
 
 			// ── Le stroke : le bloc est DEPLACE dans paintStroke (plus haut, 18/12/2026), qui sert aussi au <mask>.
 			paintStroke(target, src, local, mView, mask);
@@ -6232,12 +6350,12 @@ namespace nkentseu {
 			return false;
 		const int32 w = src->Width();
 		const int32 h = src->Height();
-		NkString svg = NkString::Fmtf(
-			"<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
-			"<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" "
-			"width=\"%d\" height=\"%d\" viewBox=\"0 0 %d %d\">\n"
-			"<image x=\"0\" y=\"0\" width=\"%d\" height=\"%d\" href=\"data:image/png;base64,",
-			w, h, w, h, w, h);
+		NkString svg =
+			NkString::Fmtf("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
+						   "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" "
+						   "width=\"%d\" height=\"%d\" viewBox=\"0 0 %d %d\">\n"
+						   "<image x=\"0\" y=\"0\" width=\"%d\" height=\"%d\" href=\"data:image/png;base64,",
+						   w, h, w, h, w, h);
 		svg.Append(b64);
 		svg.Append("\"/>\n</svg>\n");
 		const usize n = static_cast<usize>(svg.Length());

@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKIMAGE_NKPPMCODEC_H__
+#define __NKENTSEU_NKIMAGE_NKPPMCODEC_H__
 /**
  * @File    NkPPMCodec.h
  * @Brief   Codec PPM/PGM/PBM — formats NetPBM P1-P6.
@@ -40,3 +45,5 @@ namespace nkentseu {
 	};
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKIMAGE_NKPPMCODEC_H__

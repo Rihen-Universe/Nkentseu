@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @File    NkImage.cpp
  * @Brief   NkImage — Implémentation complète du conteneur d'image CPU.
@@ -1101,8 +1103,8 @@ namespace nkentseu {
 		const usize end = (consumedBits + 7u) / 8u;
 		if (end + 4u > inSz)
 			return false; // la somme manque
-		const uint32 stored = (uint32(in[end]) << 24) | (uint32(in[end + 1]) << 16) | (uint32(in[end + 2]) << 8) |
-							  uint32(in[end + 3]);
+		const uint32 stored =
+			(uint32(in[end]) << 24) | (uint32(in[end + 1]) << 16) | (uint32(in[end + 2]) << 8) | uint32(in[end + 3]);
 		if (stored != Adler32(out, z.outPos, 1))
 			return false;
 		w = z.outPos;
@@ -1223,19 +1225,21 @@ namespace nkentseu {
 			else
 				putCode(uint32(0xC0 + (sym - 280)), 8);
 		};
-		auto putDistSym = [&](int32 sym) { putCode(uint32(sym), 5); };
+		auto putDistSym = [&](int32 sym) {
+			// Code de distance fixe, sur 5 bits.
+			putCode(uint32(sym), 5);
+		};
 
 		// Tables longueur (3..258) et distance (1..32768) : base + bits extra (RFC 3.2.5).
-		static const uint16 kLenBase[29] = {3,	 4,	 5,	 6,	 7,	 8,	 9,	 10, 11,  13,
-											15,	 17, 19, 23, 27, 31, 35, 43, 51,  59,
-											67,	 83, 99, 115, 131, 163, 195, 227, 258};
+		static const uint16 kLenBase[29] = {3,	4,	5,	6,	7,	8,	9,	10, 11,	 13,  15,  17,	19,	 23, 27,
+											31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258};
 		static const uint8 kLenExtra[29] = {0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2,
 											2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0};
-		static const uint16 kDistBase[30] = {1,	  2,   3,	4,	 5,	  7,	9,	  13,	 17,   25,
-											 33,  49,  65,	97,	 129, 193,	257,  385,	 513,  769,
+		static const uint16 kDistBase[30] = {1,	   2,	 3,	   4,	 5,	   7,	 9,	   13,	  17,	 25,
+											 33,   49,	 65,   97,	 129,  193,	 257,  385,	  513,	 769,
 											 1025, 1537, 2049, 3073, 4097, 6145, 8193, 12289, 16385, 24577};
-		static const uint8 kDistExtra[30] = {0, 0,	0,	0,	1,	1,	2,	2,	3,	3,	4,	4,	5,	5,	6,
-											 6, 7,	7,	8,	8,	9,	9,	10, 10, 11, 11, 12, 12, 13, 13};
+		static const uint8 kDistExtra[30] = {0, 0, 0, 0, 1, 1, 2, 2,  3,  3,  4,  4,  5,  5,  6,
+											 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13};
 		auto lenToSym = [&](int32 len, int32 &extra, int32 &nExtra) {
 			int32 sym = 28;
 			for (int32 i = 0; i < 29; ++i)
@@ -3022,7 +3026,7 @@ namespace nkentseu {
 		}
 
 		if (filter == NkResizeFilter::NK_ResizeFilter_Lanczos_3 && !IsHDR() && bpp == Channels() && bpp <= 4) {
-			// ── Lanczos-3, separable (27/11/2026, ludo-25 pour NKORA) ─────────────
+			// ── Lanczos-3, separable (27/11/2026, pour NKORA) ─────────────
 			//
 			// Avant : NK_ResizeFilter_Lanczos_3 tombait sur le bilineaire (4 voisins, « pas encore
 			// implemente ») : en reduction au-dela de 2 il saute des pixels (crenelage),
@@ -3057,6 +3061,7 @@ namespace nkentseu {
 				const float64 px = PI_L * x;
 				return 3.0 * math::NkSin(px) * math::NkSin(px / 3.0) / (px * px);
 			};
+
 			// Les poids d'un axe : pour chaque pixel de destination, [premier, nombre)
 			// et ses poids normalises, ranges a la suite (au plus `kernelWidth` par pixel).
 			struct Axis {
@@ -3065,7 +3070,9 @@ namespace nkentseu {
 					float64 *weight = nullptr;
 					int32 kernelWidth = 0;
 			};
-			const auto buildAxis = [&lanczos](int32 start, int32 sizeSrc, int32 sizeDst, int32 limitSrc, Axis &a) -> bool {
+
+			const auto buildAxis = [&lanczos](int32 start, int32 sizeSrc, int32 sizeDst, int32 limitSrc,
+											  Axis &a) -> bool {
 				const float64 scale = float64(sizeSrc) / float64(sizeDst);
 				const float64 filterScale = scale > 1.0 ? scale : 1.0;
 				const float64 support = 3.0 * filterScale;
@@ -3120,7 +3127,8 @@ namespace nkentseu {
 			Axis ax, ay;
 			bool ok = buildAxis(sX, sW, dW, src.mWidth, ax) && buildAxis(sY, sH, dH, src.mHeight, ay);
 			// la passe horizontale : sH lignes de dW pixels, premultipliees, en flottants
-			float64 *pass = ok ? static_cast<float64 *>(nkMalloc(usize(sH) * usize(dW) * usize(ch) * sizeof(float64))) : nullptr;
+			float64 *pass =
+				ok ? static_cast<float64 *>(nkMalloc(usize(sH) * usize(dW) * usize(ch) * sizeof(float64))) : nullptr;
 			ok = ok && pass != nullptr;
 			if (ok) {
 				for (int32 y = 0; y < sH; ++y) {
@@ -3197,7 +3205,8 @@ namespace nkentseu {
 			}
 
 		} else {
-			// ── Bilinéaire (défaut pour NK_ResizeFilter_Bilinear, NK_ResizeFilter_Bicubic, NK_ResizeFilter_Lanczos_3) ─────
+			// ── Bilinéaire (défaut pour NK_ResizeFilter_Bilinear, NK_ResizeFilter_Bicubic, NK_ResizeFilter_Lanczos_3)
+			// ─────
 			//
 			// Note : NK_ResizeFilter_Bicubic et NK_ResizeFilter_Lanczos_3 ne sont pas encore implémentés ici.
 			// Ils tombent en fallback bilinéaire, ce qui est correct et safe.
@@ -3353,7 +3362,8 @@ namespace nkentseu {
 		dst.mSrcFmt = mSrcFmt;
 
 		const int32 ch = ChannelsOf(mFormat);
-		const bool floatImage = (mFormat == NkImagePixelFormat::NK_ImagePixelFormat_RGBA128_F || mFormat == NkImagePixelFormat::NK_ImagePixelFormat_RGB96_F);
+		const bool floatImage = (mFormat == NkImagePixelFormat::NK_ImagePixelFormat_RGBA128_F ||
+								 mFormat == NkImagePixelFormat::NK_ImagePixelFormat_RGB96_F);
 
 		for (int32 y = 0; y < nh; ++y) {
 			// Les deux lignes sources du bloc. Sur une hauteur impaire la

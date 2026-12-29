@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKIMAGE_NKEXRCODEC_H__
+#define __NKENTSEU_NKIMAGE_NKEXRCODEC_H__
 /**
  * @File    NkEXRCodec.h
  * @Brief   Codec OpenEXR (.exr) production-ready, from scratch.
@@ -49,7 +54,8 @@ namespace nkentseu {
 
 	/**
 	 * @class NkEXRCodec
-	 * @brief Codec OpenEXR : décodage des fichiers scanline single-part, encodage en flottants 32 bits sans compression.
+	 * @brief Codec OpenEXR : décodage des fichiers scanline single-part, encodage en flottants 32 bits sans
+	 * compression.
 	 *
 	 * Fonctions statiques sans état partagé : plusieurs fils peuvent les appeler en même temps.
 	 */
@@ -79,3 +85,5 @@ namespace nkentseu {
 	};
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKIMAGE_NKEXRCODEC_H__

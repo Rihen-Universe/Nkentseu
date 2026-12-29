@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKIMAGE_NKIMAGEEXPORT_H__
+#define __NKENTSEU_NKIMAGE_NKIMAGEEXPORT_H__
 /**
  * @File    NkImageExport.h
  * @Brief   Macros de visibilité / export pour NKImage.
@@ -56,3 +61,5 @@
 
 // FILE* est utilisé dans NkImageStream (NkImage.h)
 #include <stdio.h>
+
+#endif // __NKENTSEU_NKIMAGE_NKIMAGEEXPORT_H__

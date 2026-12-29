@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKIMAGE_NKGIFCODEC_H__
+#define __NKENTSEU_NKIMAGE_NKGIFCODEC_H__
 /**
  * @File    NkGIFCodec.h
  * @Brief   Codec GIF production-ready — GIF87a/GIF89a complet.
@@ -126,3 +131,5 @@ namespace nkentseu {
 	};
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKIMAGE_NKGIFCODEC_H__

@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // test_palette.cpp — banc de NK_ResizeFilter_Area et de NkImagePalette (images synthetiques).
 //
@@ -31,7 +33,8 @@ using namespace nkentseu::math;
 namespace {
 
 	NkImage Background(int32 w, int32 h, uint8 r, uint8 g, uint8 b, uint8 a = 255) {
-		NkImage im = NkImage::Create(static_cast<uint32>(w), static_cast<uint32>(h), NkImagePixelFormat::NK_ImagePixelFormat_RGBA32, 0u);
+		NkImage im = NkImage::Create(static_cast<uint32>(w), static_cast<uint32>(h),
+									 NkImagePixelFormat::NK_ImagePixelFormat_RGBA32, 0u);
 		for (int32 y = 0; y < h; ++y) {
 			uint8 *p = im.RowPtr(y);
 			for (int32 x = 0; x < w; ++x) {
@@ -128,7 +131,7 @@ TEST_CASE(NKImagePalette, P2_QuantizedToThreeColors) {
 
 TEST_CASE(NKImagePalette, P3_BackgroundConnectedToEdgeOnly) {
 	NkImage im = Background(20, 20, 255, 255, 255);
-	Rect(im, 5, 5, 15, 15, 0, 0, 0);	// anneau noir plein...
+	Rect(im, 5, 5, 15, 15, 0, 0, 0);	   // anneau noir plein...
 	Rect(im, 8, 8, 12, 12, 255, 255, 255); // ... creuse d'un trou blanc ferme
 	const int32 n = NkImagePalette::RemoveBackground(im, NkColor(255, 255, 255, 255), 10);
 	ASSERT_EQUAL(400 - 100, n); // 300 pixels exterieurs ; le trou (16) et l'anneau restent
@@ -139,9 +142,9 @@ TEST_CASE(NKImagePalette, P3_BackgroundConnectedToEdgeOnly) {
 
 TEST_CASE(NKImagePalette, P4_OccupiedBands) {
 	NkImage im = Background(30, 40, 255, 255, 255);
-	Rect(im, 3, 4, 20, 12, 0, 0, 0);	// lignes 4..11
-	Rect(im, 5, 18, 25, 30, 0, 0, 0);	// lignes 18..29 (6 lignes vides entre : 12..17)
-	Rect(im, 2, 37, 6, 39, 0, 0, 0);	// bande de 2 lignes : 37..38 (7 lignes vides avant)
+	Rect(im, 3, 4, 20, 12, 0, 0, 0);  // lignes 4..11
+	Rect(im, 5, 18, 25, 30, 0, 0, 0); // lignes 18..29 (6 lignes vides entre : 12..17)
+	Rect(im, 2, 37, 6, 39, 0, 0, 0);  // bande de 2 lignes : 37..38 (7 lignes vides avant)
 	NkVector<NkImageSpan> s;
 	const NkColor white(255, 255, 255, 255);
 
@@ -152,12 +155,14 @@ TEST_CASE(NKImagePalette, P4_OccupiedBands) {
 	ASSERT_EQUAL(18, s[1].start);
 	ASSERT_EQUAL(30, s[1].end);
 
-	NkImagePalette::Spans(im, white, 10, NkImageAxis::NK_ImageAxis_Rows, s, 7, 1); // ecart 6 < 7 : fusion ; ecart 7 : non
+	NkImagePalette::Spans(im, white, 10, NkImageAxis::NK_ImageAxis_Rows, s, 7,
+						  1); // ecart 6 < 7 : fusion ; ecart 7 : non
 	ASSERT_EQUAL(2, static_cast<int>(s.Size()));
 	ASSERT_EQUAL(4, s[0].start);
 	ASSERT_EQUAL(30, s[0].end);
 
-	NkImagePalette::Spans(im, white, 10, NkImageAxis::NK_ImageAxis_Rows, s, 1, 5); // sizeMin 5 ecarte la bande de 2 lignes
+	NkImagePalette::Spans(im, white, 10, NkImageAxis::NK_ImageAxis_Rows, s, 1,
+						  5); // sizeMin 5 ecarte la bande de 2 lignes
 	ASSERT_EQUAL(2, static_cast<int>(s.Size()));
 
 	NkImagePalette::Spans(im, white, 10, NkImageAxis::NK_ImageAxis_Columns, s, 1, 1);

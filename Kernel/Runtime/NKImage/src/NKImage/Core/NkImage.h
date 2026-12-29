@@ -1,5 +1,10 @@
 #pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+
+#ifndef __NKENTSEU_NKIMAGE_NKIMAGE_H__
+#define __NKENTSEU_NKIMAGE_NKIMAGE_H__
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file    NkImage.h
  * @brief   NkImage — chargement/sauvegarde/manipulation d'images, sans dépendance externe.
@@ -244,7 +249,8 @@ namespace nkentseu {
 			//    version à 3 arguments (sinon name-hiding + classe abstraite).
 
 			/**
-			 * @brief Charge un fichier image en gardant ses canaux natifs (interface NKIResource ; appelle Load(path, 0)).
+			 * @brief Charge un fichier image en gardant ses canaux natifs (interface NKIResource ; appelle Load(path,
+			 * 0)).
 			 * @param path Chemin UTF-8 du fichier.
 			 * @return true si le chargement et le décodage ont réussi.
 			 */
@@ -438,7 +444,8 @@ namespace nkentseu {
 			bool SaveHDR(const char *path) const noexcept;
 			/**
 			 * @fn SaveEXR
-			 * @brief Encode l'image en OpenEXR (lignes en flottants 32 bits, sans compression) et l'écrit dans un fichier.
+			 * @brief Encode l'image en OpenEXR (lignes en flottants 32 bits, sans compression) et l'écrit dans un
+			 * fichier.
 			 * @param path Chemin du fichier à écrire (remplacé s'il existe).
 			 * @return true si l'encodage et l'écriture ont réussi.
 			 */
@@ -465,8 +472,7 @@ namespace nkentseu {
 			 * @param quality Réservé à l'écriture avec pertes (1 à 100), ignoré pour l'instant.
 			 * @return true si l'encodage et l'écriture ont réussi.
 			 */
-			bool SaveWebP(const char *path, bool lossless = true,
-						  int32 quality = 90) const noexcept;
+			bool SaveWebP(const char *path, bool lossless = true, int32 quality = 90) const noexcept;
 			/**
 			 * @fn SaveSVG
 			 * @brief Écriture SVG d'une image matricielle : non implémentée (il faudrait la vectoriser).
@@ -570,7 +576,8 @@ namespace nkentseu {
 			 * @param f  Filtre d'interpolation (défaut : NK_ResizeFilter_Bilinear).
 			 * @return L'image redimensionnée, ou une image INVALIDE si *this l'est ou si nw ou nh n'est pas positif.
 			 */
-			NkImage Resize(int32 nw, int32 nh, NkResizeFilter f = NkResizeFilter::NK_ResizeFilter_Bilinear) const noexcept;
+			NkImage Resize(int32 nw, int32 nh,
+						   NkResizeFilter f = NkResizeFilter::NK_ResizeFilter_Bilinear) const noexcept;
 
 			/**
 			 * @fn ReduceHalf
@@ -655,7 +662,8 @@ namespace nkentseu {
 
 			/**
 			 * @fn BlitRegion
-			 * @brief Copie une sous-région de `src` dans une sous-région de *this en choisissant le filtre de mise à l'échelle.
+			 * @brief Copie une sous-région de `src` dans une sous-région de *this en choisissant le filtre de mise à
+			 * l'échelle.
 			 *
 			 * Filtres honorés : NK_ResizeFilter_Nearest ; NK_ResizeFilter_Area (images 8 bits, moyenne pondérée par
 			 * l'alpha) ; NK_ResizeFilter_Lanczos_3 (images 8 bits) ; tout autre cas, Bicubic compris, en bilinéaire.
@@ -836,7 +844,8 @@ namespace nkentseu {
 			 * @return true pour un format flottant 32 bits par canal.
 			 */
 			NKIMG_INLINE bool IsHDR() const noexcept {
-				return mFormat == NkImagePixelFormat::NK_ImagePixelFormat_RGBA128_F || mFormat == NkImagePixelFormat::NK_ImagePixelFormat_RGB96_F;
+				return mFormat == NkImagePixelFormat::NK_ImagePixelFormat_RGBA128_F ||
+					   mFormat == NkImagePixelFormat::NK_ImagePixelFormat_RGB96_F;
 			}
 
 			/**
@@ -939,7 +948,8 @@ namespace nkentseu {
 
 			/**
 			 * @fn Fill
-			 * @brief Remplit toute l'image avec une couleur (remplacement, sans mélange ; sans effet sur une image HDR).
+			 * @brief Remplit toute l'image avec une couleur (remplacement, sans mélange ; sans effet sur une image
+			 * HDR).
 			 * @param c Couleur de remplissage.
 			 */
 			NKIMG_INLINE void Fill(const math::NkColor &c) noexcept {
@@ -1143,7 +1153,6 @@ namespace nkentseu {
 
 			// ── Gestion mémoire ───────────────────────────────────────────────────────
 
-
 			/**
 			 * @brief Libère les pixels (s'ils appartiennent à l'image) et remet *this à l'état « image vide »
 			 * (interface NKIResource).
@@ -1194,17 +1203,17 @@ namespace nkentseu {
 			 * @return L'image RGBA32, ou une image INVALIDE si hdrImage l'est.
 			 */
 			static NkImage ConvertToTexture(const NkImage &hdrImage, float exposure = 1.0f,
-											 float gamma = 2.2f) noexcept;
+											float gamma = 2.2f) noexcept;
 
 		private:
 			// ── Données membres ───────────────────────────────────────────────────────
 
-			uint8 *mPixels = nullptr;									 ///< Buffer pixel.
-			int32 mWidth = 0;											 ///< Largeur en pixels.
-			int32 mHeight = 0;											 ///< Hauteur en pixels.
-			int32 mStride = 0;											 ///< Bytes par ligne (aligné 4).
+			uint8 *mPixels = nullptr; ///< Buffer pixel.
+			int32 mWidth = 0;		  ///< Largeur en pixels.
+			int32 mHeight = 0;		  ///< Hauteur en pixels.
+			int32 mStride = 0;		  ///< Bytes par ligne (aligné 4).
 			NkImagePixelFormat mFormat = NkImagePixelFormat::NK_ImagePixelFormat_Unknown; ///< Format pixel.
-			NkImageFormat mSrcFmt = NkImageFormat::NK_ImageFormat_Unknown;			 ///< Format du fichier source.
+			NkImageFormat mSrcFmt = NkImageFormat::NK_ImageFormat_Unknown;				  ///< Format du fichier source.
 			bool mOwning = true; ///< Si false, le destructeur ne libère pas mPixels.
 
 			// ── Helpers privés ────────────────────────────────────────────────────────
@@ -1399,7 +1408,8 @@ namespace nkentseu {
 			/**
 			 * @fn Skip
 			 * @brief Avance le curseur de `n` octets sans rien copier.
-			 * @param n Nombre d'octets à sauter ; au-delà de la fin, le curseur se place à la fin et l'erreur est levée.
+			 * @param n Nombre d'octets à sauter ; au-delà de la fin, le curseur se place à la fin et l'erreur est
+			 * levée.
 			 */
 			void Skip(usize n) noexcept;
 
@@ -1588,8 +1598,8 @@ namespace nkentseu {
 		public:
 			/**
 			 * @fn Decompress
-			 * @brief Décompresse un flux zlib RFC 1950 (en-tête CMF/FLG lu ; la somme Adler-32 de fin n'est pas vérifiée).
-			 * Utilisé pour décoder les blocs IDAT des PNG.
+			 * @brief Décompresse un flux zlib RFC 1950 (en-tête CMF/FLG lu ; la somme Adler-32 de fin n'est pas
+			 * vérifiée). Utilisé pour décoder les blocs IDAT des PNG.
 			 *
 			 * @param in      Buffer compressé.
 			 * @param inSz    Taille du buffer compressé.
@@ -1747,3 +1757,5 @@ namespace nkentseu {
 	};
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKIMAGE_NKIMAGE_H__

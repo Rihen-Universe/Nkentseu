@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @File    NkPNGCodec.cpp
  * @Brief   Codec PNG — adaptation exacte de stb_image v2.16 (public domain, Sean Barrett).
@@ -65,7 +67,7 @@ namespace nkentseu {
 	// 	gCRCOk = true;
 	// }
 	struct NkPngCrcTable {
-		uint32 v[256];
+			uint32 v[256];
 	};
 
 	static constexpr NkPngCrcTable NkPngMakeCrcTable() noexcept {
@@ -489,7 +491,10 @@ namespace nkentseu {
 		int64 s[5] = {};
 		for (int32 i = 0; i < rb; ++i) {
 			int32 x = row[i], a = (i >= bpp) ? row[i - bpp] : 0, b = prev[i], c = (i >= bpp) ? prev[i - bpp] : 0;
-			auto ab = [](int32 v) -> int64 { return v < 0 ? -v : v; };
+			auto ab = [](int32 v) -> int64 {
+				// Valeur absolue.
+				return v < 0 ? -v : v;
+			};
 			s[0] += ab(x);
 			s[1] += ab(int8(uint8(x - a)));
 			s[2] += ab(int8(uint8(x - b)));

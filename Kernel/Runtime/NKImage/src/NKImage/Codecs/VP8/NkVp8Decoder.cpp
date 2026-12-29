@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKImage/Codecs/VP8/NkVp8Decoder.cpp
 // -----------------------------------------------------------------------------
@@ -12,7 +15,8 @@
 // nombre de partitions §9.5 est lu APRÈS les deltas de filtre de boucle et AVANT la
 // quantification, ce qui n'est pas évident à la simple lecture du RFC).
 //
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
 #include "NKImage/Codecs/VP8/NkVp8Decoder.h"
 #include "NKImage/Codecs/VP8/NkVp8Tables.inc"
@@ -29,8 +33,8 @@ namespace nkentseu {
 		}
 
 		bool NkVp8ParseCompressedHeader(NkVp8BoolDecoder &bd, bool keyFrame, NkVp8FrameHeader &out,
-										 NkVp8FrameContext &fc, NkVp8Segmentation &seg,
-										 NkVp8LoopFilterDeltas &lfDeltas) {
+										NkVp8FrameContext &fc, NkVp8Segmentation &seg,
+										NkVp8LoopFilterDeltas &lfDeltas) {
 			out = NkVp8FrameHeader();
 
 			// §9.2 : sur une image clé, TOUT l'état persistant repart des valeurs par défaut
@@ -179,11 +183,16 @@ namespace nkentseu {
 			// tel quel depuis la référence, ne pas le "deviner" par symétrie de nom.
 			inline int32 Vp8ProjectMbModeTo4x4(uint8 mbMode) {
 				switch (mbMode) {
-					case kVp8MbDcPred: return kVp8BDcPred;
-					case kVp8MbVPred: return kVp8BVePred;
-					case kVp8MbHPred: return kVp8BHePred;
-					case kVp8MbTmPred: return kVp8BTmPred;
-					default: return kVp8BDcPred; // inclut B_PRED (traité par l'appelant) et l'inter
+					case kVp8MbDcPred:
+						return kVp8BDcPred;
+					case kVp8MbVPred:
+						return kVp8BVePred;
+					case kVp8MbHPred:
+						return kVp8BHePred;
+					case kVp8MbTmPred:
+						return kVp8BTmPred;
+					default:
+						return kVp8BDcPred; // inclut B_PRED (traité par l'appelant) et l'inter
 				}
 			}
 
@@ -209,9 +218,8 @@ namespace nkentseu {
 
 		} // namespace
 
-		bool NkVp8DecodeKeyFrameModes(NkVp8BoolDecoder &bd, const NkVp8FrameHeader &hdr,
-									   const NkVp8Segmentation &seg, int32 mbCols, int32 mbRows,
-									   NkVector<NkVp8MbModeInfo> &out) {
+		bool NkVp8DecodeKeyFrameModes(NkVp8BoolDecoder &bd, const NkVp8FrameHeader &hdr, const NkVp8Segmentation &seg,
+									  int32 mbCols, int32 mbRows, NkVector<NkVp8MbModeInfo> &out) {
 			if (mbCols <= 0 || mbRows <= 0)
 				return false;
 
@@ -277,8 +285,7 @@ namespace nkentseu {
 			// ⚠️ Le contexte utilisé pour le coefficient SUIVANT dépend de la VALEUR qu'on
 			// vient de lire (0 → contexte 0, 1 → contexte 1, >1 → contexte 2) : c'est ce
 			// ré-adressage de `p` à chaque itération qui porte l'essentiel de la compression.
-			int32 Vp8GetCoeffs(NkVp8BoolDecoder &bd, const uint8 (*prob)[3][11], int32 ctx, int32 n,
-							   int16 *out) {
+			int32 Vp8GetCoeffs(NkVp8BoolDecoder &bd, const uint8 (*prob)[3][11], int32 ctx, int32 n, int16 *out) {
 				const uint8 *p = prob[n][ctx];
 				if (!bd.GetBool(p[0])) // 1er "EOB" : joue le rôle d'un bit "ce bloc est vide"
 					return 0;
@@ -334,8 +341,7 @@ namespace nkentseu {
 
 		} // namespace
 
-		void NkVp8ResetMbTokenContext(bool isBPred, NkVp8EntropyContext &above,
-									   NkVp8EntropyContext &left) {
+		void NkVp8ResetMbTokenContext(bool isBPred, NkVp8EntropyContext &above, NkVp8EntropyContext &left) {
 			for (int32 i = 0; i < 8; ++i) { // Y (0-3), U (4-5), V (6-7)
 				above.v[i] = 0;
 				left.v[i] = 0;
@@ -349,20 +355,18 @@ namespace nkentseu {
 		}
 
 		int32 NkVp8DecodeMbTokens(NkVp8BoolDecoder &bd, const NkVp8FrameContext &fc, bool isBPred,
-								   NkVp8EntropyContext &above, NkVp8EntropyContext &left,
-								   NkVp8MbCoeffs &out) {
+								  NkVp8EntropyContext &above, NkVp8EntropyContext &left, NkVp8MbCoeffs &out) {
 			out = NkVp8MbCoeffs();
 			int32 eobTotal = 0;
 			int32 skipDc = 0;
-			const uint8 (*coefProbs)[3][11];
+			const uint8(*coefProbs)[3][11];
 
 			if (!isBPred) {
 				// Bloc Y2 (type 1) : porte les DC des 16 blocs Y (transformés par WHT).
-				const int32 nz =
-					Vp8GetCoeffs(bd, fc.coefProbs[1], above.v[8] + left.v[8], 0, out.coeffs[24]);
+				const int32 nz = Vp8GetCoeffs(bd, fc.coefProbs[1], above.v[8] + left.v[8], 0, out.coeffs[24]);
 				above.v[8] = left.v[8] = (nz > 0) ? 1 : 0;
 				out.eobs[24] = (uint8)nz;
-				eobTotal += nz - 16; // convention libvpx (permet de détecter "MB vide")
+				eobTotal += nz - 16;		 // convention libvpx (permet de détecter "MB vide")
 				coefProbs = fc.coefProbs[0]; // Y SANS le DC (il vient de Y2)
 				skipDc = 1;
 			} else {
@@ -375,7 +379,7 @@ namespace nkentseu {
 				uint8 &l = left.v[(i & 0xC) >> 2];
 				int32 nz = Vp8GetCoeffs(bd, coefProbs, (int32)a + (int32)l, skipDc, out.coeffs[i]);
 				a = l = (nz > 0) ? 1 : 0; // contexte MIS À JOUR avant l'ajout de skipDc
-				nz += skipDc; // eob=1 signifie alors "DC seul" (venu de Y2)
+				nz += skipDc;			  // eob=1 signifie alors "DC seul" (venu de Y2)
 				out.eobs[i] = (uint8)nz;
 				eobTotal += nz;
 			}
@@ -383,8 +387,7 @@ namespace nkentseu {
 			for (int32 i = 16; i < 24; ++i) { // 4 blocs U puis 4 blocs V (grilles 2×2)
 				uint8 &a = above.v[4 + ((i > 19) ? 2 : 0) + (i & 1)];
 				uint8 &l = left.v[4 + ((i > 19) ? 2 : 0) + (((i & 3) > 1) ? 1 : 0)];
-				const int32 nz =
-					Vp8GetCoeffs(bd, fc.coefProbs[2], (int32)a + (int32)l, 0, out.coeffs[i]);
+				const int32 nz = Vp8GetCoeffs(bd, fc.coefProbs[2], (int32)a + (int32)l, 0, out.coeffs[i]);
 				a = l = (nz > 0) ? 1 : 0;
 				out.eobs[i] = (uint8)nz;
 				eobTotal += nz;
@@ -393,8 +396,8 @@ namespace nkentseu {
 		}
 
 		bool NkVp8DecodeKeyFrameResiduals(NkVp8BoolDecoder &bd, const NkVp8FrameContext &fc,
-										   const NkVector<NkVp8MbModeInfo> &mbInfo, int32 mbCols,
-										   int32 mbRows, NkVp8ResidualStats &stats) {
+										  const NkVector<NkVp8MbModeInfo> &mbInfo, int32 mbCols, int32 mbRows,
+										  NkVp8ResidualStats &stats) {
 			if (mbCols <= 0 || mbRows <= 0)
 				return false;
 			const int32 stride = mbCols + 1;
@@ -421,8 +424,7 @@ namespace nkentseu {
 						++stats.skippedMbs;
 						continue;
 					}
-					stats.eobTotal +=
-						NkVp8DecodeMbTokens(bd, fc, isBPred, aboveCtx[(uint64)c], leftCtx, coeffs);
+					stats.eobTotal += NkVp8DecodeMbTokens(bd, fc, isBPred, aboveCtx[(uint64)c], leftCtx, coeffs);
 					++stats.decodedMbs;
 					for (int32 b = 0; b < 25; ++b) {
 						for (int32 k = 0; k < 16; ++k) {
@@ -448,12 +450,15 @@ namespace nkentseu {
 			inline uint8 Clip255(int32 v) {
 				return (uint8)(v < 0 ? 0 : (v > 255 ? 255 : v));
 			}
+
 			inline int32 ClampQIndex(int32 q) {
 				return q < 0 ? 0 : (q > 127 ? 127 : q);
 			}
+
 			inline int32 Avg2(int32 a, int32 b) {
 				return (a + b + 1) >> 1;
 			}
+
 			inline int32 Avg3(int32 a, int32 b, int32 c) {
 				return (a + 2 * b + c + 2) >> 2;
 			}
@@ -547,9 +552,8 @@ namespace nkentseu {
 			// ── Prédicteurs intra pleine taille (16×16 luma, 8×8 chroma) ─────────────
 			// `above` pointe sur la ligne au-dessus du bloc, `left` sur la colonne à gauche
 			// (pas `leftStride` : on la copie d'abord dans un tableau contigu).
-			void Vp8PredictBlockDcVhTm(uint8 *dst, int32 stride, int32 bs, const uint8 *above,
-									   const uint8 *leftCol, int32 mode, bool upAvail,
-									   bool leftAvail) {
+			void Vp8PredictBlockDcVhTm(uint8 *dst, int32 stride, int32 bs, const uint8 *above, const uint8 *leftCol,
+									   int32 mode, bool upAvail, bool leftAvail) {
 				if (mode == kVp8MbVPred) {
 					for (int32 r = 0; r < bs; ++r)
 						for (int32 c = 0; c < bs; ++c)
@@ -598,13 +602,15 @@ namespace nkentseu {
 			// ── Prédicteurs intra 4×4 (B_PRED, 10 modes) ─────────────────────────────
 			// `above` doit exposer 8 échantillons (A..H) ET `above[-1]` (coin haut-gauche) :
 			// les modes diagonaux lisent jusqu'à 4 pixels EN HAUT À DROITE du bloc.
-			void Vp8Predict4x4(uint8 *dst, int32 stride, int32 mode, const uint8 *above,
-							   const uint8 *left) {
+			void Vp8Predict4x4(uint8 *dst, int32 stride, int32 mode, const uint8 *above, const uint8 *left) {
 				const int32 X = above[-1];
 				const int32 A = above[0], B = above[1], C = above[2], D = above[3];
 				const int32 E = above[4], F = above[5], G = above[6], H = above[7];
 				const int32 I = left[0], J = left[1], K = left[2], L = left[3];
-				auto D_ = [&](int32 x, int32 y) -> uint8 & { return dst[(x) + (y)*stride]; };
+				auto D_ = [&](int32 x, int32 y) -> uint8 & {
+					// Pixel (x, y) du bloc de destination.
+					return dst[(x) + (y)*stride];
+				};
 
 				switch (mode) {
 					case kVp8BDcPred: {
@@ -716,13 +722,14 @@ namespace nkentseu {
 			inline int8 SignedClamp(int32 t) {
 				return (int8)(t < -128 ? -128 : (t > 127 ? 127 : t));
 			}
+
 			inline int32 IAbs(int32 v) {
 				return v < 0 ? -v : v;
 			}
 
 			// Faut-il filtrer cette position ? (masque -1 = oui, 0 = non)
-			inline int32 FilterMask(int32 limit, int32 blimit, int32 p3, int32 p2, int32 p1,
-									int32 p0, int32 q0, int32 q1, int32 q2, int32 q3) {
+			inline int32 FilterMask(int32 limit, int32 blimit, int32 p3, int32 p2, int32 p1, int32 p0, int32 q0,
+									int32 q1, int32 q2, int32 q3) {
 				int32 mask = 0;
 				mask |= (IAbs(p3 - p2) > limit);
 				mask |= (IAbs(p2 - p1) > limit);
@@ -743,8 +750,7 @@ namespace nkentseu {
 			}
 
 			// Filtre « intérieur » (arêtes de sous-bloc) : ajuste p1/p0/q0/q1.
-			void Vp8Filter4(int32 mask, int32 hev, uint8 *op1, uint8 *op0, uint8 *oq0,
-							uint8 *oq1) {
+			void Vp8Filter4(int32 mask, int32 hev, uint8 *op1, uint8 *op0, uint8 *oq0, uint8 *oq1) {
 				const int8 ps1 = (int8)(*op1 ^ 0x80), ps0 = (int8)(*op0 ^ 0x80);
 				const int8 qs0 = (int8)(*oq0 ^ 0x80), qs1 = (int8)(*oq1 ^ 0x80);
 				int32 f = SignedClamp(ps1 - qs1);
@@ -764,8 +770,8 @@ namespace nkentseu {
 			}
 
 			// Filtre « fort » (arêtes de macrobloc) : ajuste p2..q2 (6 pixels).
-			void Vp8MbFilter6(int32 mask, int32 hev, uint8 *op2, uint8 *op1, uint8 *op0,
-							  uint8 *oq0, uint8 *oq1, uint8 *oq2) {
+			void Vp8MbFilter6(int32 mask, int32 hev, uint8 *op2, uint8 *op1, uint8 *op0, uint8 *oq0, uint8 *oq1,
+							  uint8 *oq2) {
 				int8 ps2 = (int8)(*op2 ^ 0x80), ps1 = (int8)(*op1 ^ 0x80), ps0 = (int8)(*op0 ^ 0x80);
 				int8 qs0 = (int8)(*oq0 ^ 0x80), qs1 = (int8)(*oq1 ^ 0x80), qs2 = (int8)(*oq2 ^ 0x80);
 				int32 f = SignedClamp(ps1 - qs1);
@@ -792,26 +798,24 @@ namespace nkentseu {
 			}
 
 			// Arête HORIZONTALE (pixels au-dessus/au-dessous, on avance en colonne).
-			void Vp8FilterHorizEdge(uint8 *s, int32 p, int32 blimit, int32 limit, int32 thresh,
-									int32 count, bool mbEdge) {
+			void Vp8FilterHorizEdge(uint8 *s, int32 p, int32 blimit, int32 limit, int32 thresh, int32 count,
+									bool mbEdge) {
 				for (int32 i = 0; i < count * 8; ++i, ++s) {
-					const int32 mask = FilterMask(limit, blimit, s[-4 * p], s[-3 * p], s[-2 * p],
-												  s[-1 * p], s[0], s[1 * p], s[2 * p], s[3 * p]);
+					const int32 mask = FilterMask(limit, blimit, s[-4 * p], s[-3 * p], s[-2 * p], s[-1 * p], s[0],
+												  s[1 * p], s[2 * p], s[3 * p]);
 					const int32 hev = HevMask(thresh, s[-2 * p], s[-1 * p], s[0], s[1 * p]);
 					if (mbEdge)
-						Vp8MbFilter6(mask, hev, s - 3 * p, s - 2 * p, s - 1 * p, s, s + 1 * p,
-									 s + 2 * p);
+						Vp8MbFilter6(mask, hev, s - 3 * p, s - 2 * p, s - 1 * p, s, s + 1 * p, s + 2 * p);
 					else
 						Vp8Filter4(mask, hev, s - 2 * p, s - 1 * p, s, s + 1 * p);
 				}
 			}
 
 			// Arête VERTICALE (pixels à gauche/à droite, on avance en ligne).
-			void Vp8FilterVertEdge(uint8 *s, int32 p, int32 blimit, int32 limit, int32 thresh,
-								   int32 count, bool mbEdge) {
+			void Vp8FilterVertEdge(uint8 *s, int32 p, int32 blimit, int32 limit, int32 thresh, int32 count,
+								   bool mbEdge) {
 				for (int32 i = 0; i < count * 8; ++i, s += p) {
-					const int32 mask = FilterMask(limit, blimit, s[-4], s[-3], s[-2], s[-1], s[0],
-												  s[1], s[2], s[3]);
+					const int32 mask = FilterMask(limit, blimit, s[-4], s[-3], s[-2], s[-1], s[0], s[1], s[2], s[3]);
 					const int32 hev = HevMask(thresh, s[-2], s[-1], s[0], s[1]);
 					if (mbEdge)
 						Vp8MbFilter6(mask, hev, s - 3, s - 2, s - 1, s, s + 1, s + 2);
@@ -855,20 +859,16 @@ namespace nkentseu {
 		}
 
 		bool NkVp8ReconstructKeyFrame(NkVp8BoolDecoder &tokenBd, const NkVp8FrameContext &fc,
-									   const NkVp8FrameHeader &hdr,
-									   const NkVp8LoopFilterDeltas &lfDeltas,
-									   const NkVector<NkVp8MbModeInfo> &mbInfo, int32 width,
-									   int32 height, NkVp8Image &out) {
-			return NkVp8ReconstructKeyFrame(&tokenBd, 1, fc, hdr, nullptr, lfDeltas, mbInfo, width,
-											height, out);
+									  const NkVp8FrameHeader &hdr, const NkVp8LoopFilterDeltas &lfDeltas,
+									  const NkVector<NkVp8MbModeInfo> &mbInfo, int32 width, int32 height,
+									  NkVp8Image &out) {
+			return NkVp8ReconstructKeyFrame(&tokenBd, 1, fc, hdr, nullptr, lfDeltas, mbInfo, width, height, out);
 		}
 
-		bool NkVp8ReconstructKeyFrame(NkVp8BoolDecoder *tokenBds, int32 nbTokenBds,
-									   const NkVp8FrameContext &fc, const NkVp8FrameHeader &hdr,
-									   const NkVp8Segmentation *seg,
-									   const NkVp8LoopFilterDeltas &lfDeltas,
-									   const NkVector<NkVp8MbModeInfo> &mbInfo, int32 width,
-									   int32 height, NkVp8Image &out) {
+		bool NkVp8ReconstructKeyFrame(NkVp8BoolDecoder *tokenBds, int32 nbTokenBds, const NkVp8FrameContext &fc,
+									  const NkVp8FrameHeader &hdr, const NkVp8Segmentation *seg,
+									  const NkVp8LoopFilterDeltas &lfDeltas, const NkVector<NkVp8MbModeInfo> &mbInfo,
+									  int32 width, int32 height, NkVp8Image &out) {
 			if (!tokenBds || nbTokenBds < 1 || (nbTokenBds & (nbTokenBds - 1)) != 0)
 				return false;
 			const int32 mbCols = (width + 15) / 16;
@@ -1019,8 +1019,8 @@ namespace nkentseu {
 						uint8 leftCol[16];
 						for (int32 i = 0; i < 16; ++i)
 							leftCol[i] = yMb[(int64)i * out.yStride - 1];
-						Vp8PredictBlockDcVhTm(yMb, out.yStride, 16, yMb - out.yStride, leftCol,
-											  mi.yMode, upAvail, leftAvail);
+						Vp8PredictBlockDcVhTm(yMb, out.yStride, 16, yMb - out.yStride, leftCol, mi.yMode, upAvail,
+											  leftAvail);
 						for (int32 b = 0; b < 16; ++b) {
 							uint8 *dst = yMb + (int64)((b >> 2) * 4) * out.yStride + (b & 3) * 4;
 							if (mb.eobs[b] > 1) {
@@ -1039,8 +1039,8 @@ namespace nkentseu {
 						uint8 leftCol[8];
 						for (int32 i = 0; i < 8; ++i)
 							leftCol[i] = cMb[(int64)i * out.uvStride - 1];
-						Vp8PredictBlockDcVhTm(cMb, out.uvStride, 8, cMb - out.uvStride, leftCol,
-											  mi.uvMode, upAvail, leftAvail);
+						Vp8PredictBlockDcVhTm(cMb, out.uvStride, 8, cMb - out.uvStride, leftCol, mi.uvMode, upAvail,
+											  leftAvail);
 						for (int32 k = 0; k < 4; ++k) {
 							const int32 b = 16 + plane * 4 + k;
 							uint8 *dst = cMb + (int64)((k >> 1) * 4) * out.uvStride + (k & 1) * 4;
@@ -1139,12 +1139,12 @@ namespace nkentseu {
 							}
 							if (!skipInternal) {
 								for (int32 e = 4; e <= 12; e += 4)
-									Vp8FilterHorizEdge(yMb + (int64)e * out.yStride, out.yStride,
-													   blim, lim, hev, 2, false);
-								Vp8FilterHorizEdge(uMb + (int64)4 * out.uvStride, out.uvStride,
-												   blim, lim, hev, 1, false);
-								Vp8FilterHorizEdge(vMb + (int64)4 * out.uvStride, out.uvStride,
-												   blim, lim, hev, 1, false);
+									Vp8FilterHorizEdge(yMb + (int64)e * out.yStride, out.yStride, blim, lim, hev, 2,
+													   false);
+								Vp8FilterHorizEdge(uMb + (int64)4 * out.uvStride, out.uvStride, blim, lim, hev, 1,
+												   false);
+								Vp8FilterHorizEdge(vMb + (int64)4 * out.uvStride, out.uvStride, blim, lim, hev, 1,
+												   false);
 							}
 						} else { // filtre SIMPLE (luma uniquement)
 							if (c > 0)
@@ -1156,8 +1156,7 @@ namespace nkentseu {
 								Vp8SimpleFilterEdge(yMb, out.yStride, mblim, false);
 							if (!skipInternal)
 								for (int32 e = 4; e <= 12; e += 4)
-									Vp8SimpleFilterEdge(yMb + (int64)e * out.yStride, out.yStride,
-														blim, false);
+									Vp8SimpleFilterEdge(yMb + (int64)e * out.yStride, out.yStride, blim, false);
 						}
 					}
 				}
@@ -1213,16 +1212,13 @@ namespace nkentseu {
 					mv.row = (int16)(e.toBottom + kVp8MvBorder);
 			}
 
-			int32 Vp8CheckMvBounds(const NkVp8Mv &mv, int32 toLeft, int32 toRight, int32 toTop,
-								   int32 toBottom) {
-				return (mv.col < toLeft) | (mv.col > toRight) | (mv.row < toTop) |
-					   (mv.row > toBottom);
+			int32 Vp8CheckMvBounds(const NkVp8Mv &mv, int32 toLeft, int32 toRight, int32 toTop, int32 toBottom) {
+				return (mv.col < toLeft) | (mv.col > toRight) | (mv.row < toTop) | (mv.row > toBottom);
 			}
 
 			// §16.3 : mv_bias — si le sign bias de la référence du voisin diffère de celui de
 			// MA référence, le MV emprunté change de signe.
-			void Vp8MvBias(int32 neighborBias, int32 myRefFrame, NkVp8Mv &mv,
-						   const int32 *signBias) {
+			void Vp8MvBias(int32 neighborBias, int32 myRefFrame, NkVp8Mv &mv, const int32 *signBias) {
 				if (neighborBias != signBias[myRefFrame]) {
 					mv.row = (int16)(-mv.row);
 					mv.col = (int16)(-mv.col);
@@ -1238,8 +1234,7 @@ namespace nkentseu {
 			}
 
 			// ── Compensation de mouvement ────────────────────────────────────────────
-			void Vp8CopyBlock(const uint8 *src, int32 srcStride, uint8 *dst, int32 dstStride,
-							  int32 w, int32 h) {
+			void Vp8CopyBlock(const uint8 *src, int32 srcStride, uint8 *dst, int32 dstStride, int32 w, int32 h) {
 				for (int32 r = 0; r < h; ++r)
 					for (int32 c = 0; c < w; ++c)
 						dst[r * dstStride + c] = src[r * srcStride + c];
@@ -1249,8 +1244,8 @@ namespace nkentseu {
 			// passe horizontale sur h+5 lignes commençant 2 lignes au-dessus, puis passe
 			// verticale) — structure et arrondis copiés de la référence pour le bit-exact.
 			// Un offset nul donne le filtre neutre {0,0,128,0,0,0} (exactement identité).
-			void Vp8SixtapPredict(const uint8 *src, int32 srcStride, int32 xoff, int32 yoff,
-								  uint8 *dst, int32 dstStride, int32 w, int32 h) {
+			void Vp8SixtapPredict(const uint8 *src, int32 srcStride, int32 xoff, int32 yoff, uint8 *dst,
+								  int32 dstStride, int32 w, int32 h) {
 				const int16 *hf = kVp8SubPelFilters[xoff];
 				const int16 *vf = kVp8SubPelFilters[yoff];
 				int32 tmp[21 * 16]; // max (16+5) lignes × 16 colonnes
@@ -1258,8 +1253,8 @@ namespace nkentseu {
 				const int32 rows = h + 5;
 				for (int32 r = 0; r < rows; ++r) {
 					for (int32 c = 0; c < w; ++c) {
-						int32 t = sp[c - 2] * hf[0] + sp[c - 1] * hf[1] + sp[c] * hf[2] +
-								  sp[c + 1] * hf[3] + sp[c + 2] * hf[4] + sp[c + 3] * hf[5] + 64;
+						int32 t = sp[c - 2] * hf[0] + sp[c - 1] * hf[1] + sp[c] * hf[2] + sp[c + 1] * hf[3] +
+								  sp[c + 2] * hf[4] + sp[c + 3] * hf[5] + 64;
 						t >>= 7;
 						tmp[r * w + c] = t < 0 ? 0 : (t > 255 ? 255 : t);
 					}
@@ -1268,8 +1263,8 @@ namespace nkentseu {
 				for (int32 r = 0; r < h; ++r) {
 					for (int32 c = 0; c < w; ++c) {
 						const int32 *t0 = tmp + r * w + c;
-						int32 t = t0[0] * vf[0] + t0[w] * vf[1] + t0[2 * w] * vf[2] +
-								  t0[3 * w] * vf[3] + t0[4 * w] * vf[4] + t0[5 * w] * vf[5] + 64;
+						int32 t = t0[0] * vf[0] + t0[w] * vf[1] + t0[2 * w] * vf[2] + t0[3 * w] * vf[3] +
+								  t0[4 * w] * vf[4] + t0[5 * w] * vf[5] + 64;
 						t >>= 7;
 						dst[r * dstStride + c] = (uint8)(t < 0 ? 0 : (t > 255 ? 255 : t));
 					}
@@ -1277,8 +1272,8 @@ namespace nkentseu {
 			}
 
 			// Prédit un bloc w×h depuis `ref` au MV donné (copie si plein-pel, 6-tap sinon).
-			void Vp8PredictBlockMc(const uint8 *refBase, int32 refStride, const NkVp8Mv &mv,
-								   uint8 *dst, int32 dstStride, int32 w, int32 h) {
+			void Vp8PredictBlockMc(const uint8 *refBase, int32 refStride, const NkVp8Mv &mv, uint8 *dst,
+								   int32 dstStride, int32 w, int32 h) {
 				const uint8 *ptr = refBase + (mv.row >> 3) * refStride + (mv.col >> 3);
 				if ((mv.row | mv.col) & 7)
 					Vp8SixtapPredict(ptr, refStride, mv.col & 7, mv.row & 7, dst, dstStride, w, h);
@@ -1348,9 +1343,8 @@ namespace nkentseu {
 			// Prédiction inter d'un macrobloc complet (luma + chroma) depuis `ref`.
 			// Miroir de vp8_build_inter_predictors_mb (version 0 du bitstream : 6-tap,
 			// fullpixel_mask sans effet).
-			void Vp8InterPredictMb(const NkVp8MbModeInfo &mi, const NkVp8Image &ref,
-								   const Vp8MbEdges &e, uint8 *yMb, int32 yStride, uint8 *uMb,
-								   uint8 *vMb, int32 uvStride, const uint8 *refYMb,
+			void Vp8InterPredictMb(const NkVp8MbModeInfo &mi, const NkVp8Image &ref, const Vp8MbEdges &e, uint8 *yMb,
+								   int32 yStride, uint8 *uMb, uint8 *vMb, int32 uvStride, const uint8 *refYMb,
 								   const uint8 *refUMb, const uint8 *refVMb) {
 				if (mi.yMode != kVp8MbSplitMv) {
 					// ── 16×16 ────────────────────────────────────────────────────────
@@ -1381,10 +1375,8 @@ namespace nkentseu {
 				for (int32 i = 0; i < 2; ++i) {
 					for (int32 j = 0; j < 2; ++j) {
 						const int32 yo = i * 8 + j * 2;
-						int32 tr = mi.bmv[yo].row + mi.bmv[yo + 1].row + mi.bmv[yo + 4].row +
-								   mi.bmv[yo + 5].row;
-						int32 tc = mi.bmv[yo].col + mi.bmv[yo + 1].col + mi.bmv[yo + 4].col +
-								   mi.bmv[yo + 5].col;
+						int32 tr = mi.bmv[yo].row + mi.bmv[yo + 1].row + mi.bmv[yo + 4].row + mi.bmv[yo + 5].row;
+						int32 tc = mi.bmv[yo].col + mi.bmv[yo + 1].col + mi.bmv[yo + 4].col + mi.bmv[yo + 5].col;
 						tr += 4 + ((tr >> 31) * 8);
 						tc += 4 + ((tc >> 31) * 8);
 						NkVp8Mv &m = uvMv[i * 2 + j];
@@ -1419,8 +1411,7 @@ namespace nkentseu {
 							Vp8ClampMvUmv(m1, e);
 						}
 						uint8 *dst0 = yMb + (int64)((b >> 2) * 4) * yStride + (b & 3) * 4;
-						const uint8 *src0 =
-							refYMb + (int64)((b >> 2) * 4) * ref.yStride + (b & 3) * 4;
+						const uint8 *src0 = refYMb + (int64)((b >> 2) * 4) * ref.yStride + (b & 3) * 4;
 						if (m0.Same(m1)) {
 							Vp8PredictBlockMc(src0, ref.yStride, m0, dst0, yStride, 8, 4);
 						} else {
@@ -1449,9 +1440,9 @@ namespace nkentseu {
 				}
 			}
 
-			bool Vp8DecodeInterModes(NkVp8BoolDecoder &bd, const NkVp8FrameHeader &hdr,
-									 const NkVp8FrameContext &fc, int32 mbCols, int32 mbRows,
-									 const int32 *signBias, NkVector<NkVp8MbModeInfo> &out) {
+			bool Vp8DecodeInterModes(NkVp8BoolDecoder &bd, const NkVp8FrameHeader &hdr, const NkVp8FrameContext &fc,
+									 int32 mbCols, int32 mbRows, const int32 *signBias,
+									 NkVector<NkVp8MbModeInfo> &out) {
 				const int32 stride = mbCols + 1;
 				out.Resize((uint64)((mbRows + 1) * stride));
 				for (uint64 i = 0; i < out.Size(); ++i)
@@ -1470,8 +1461,7 @@ namespace nkentseu {
 						e.toTop = -((r * 16) << 3);
 						e.toBottom = ((mbRows - 1 - r) * 16) << 3;
 
-						mi.skipCoeff =
-							hdr.mbNoSkipCoeff ? (uint8)bd.GetBool(hdr.probSkipFalse) : 0;
+						mi.skipCoeff = hdr.mbNoSkipCoeff ? (uint8)bd.GetBool(hdr.probSkipFalse) : 0;
 
 						if (!bd.GetBool(hdr.probIntra)) {
 							// ── Macrobloc INTRA dans une image inter ──────────────────
@@ -1488,14 +1478,12 @@ namespace nkentseu {
 						}
 
 						// ── Macrobloc INTER ───────────────────────────────────────────
-						mi.refFrame = bd.GetBool(hdr.probLast)
-										  ? (uint8)(2 + bd.GetBool(hdr.probGf))
-										  : kVp8RefLast;
+						mi.refFrame = bd.GetBool(hdr.probLast) ? (uint8)(2 + bd.GetBool(hdr.probGf)) : kVp8RefLast;
 
 						// find_near_mvs : nearest/near/best + compteurs de contexte.
 						NkVp8Mv nearMvs[4];
 						int32 cnt[4] = {0, 0, 0, 0};
-						int32 nmvIdx = 0;  // index de la dernière entrée écrite dans nearMvs
+						int32 nmvIdx = 0; // index de la dernière entrée écrite dans nearMvs
 						int32 cntIdx = 0; // index du compteur courant
 						nearMvs[0] = NkVp8Mv();
 						nearMvs[1] = NkVp8Mv();
@@ -1506,8 +1494,7 @@ namespace nkentseu {
 							if (!above.mv.IsZero()) {
 								++nmvIdx;
 								nearMvs[nmvIdx] = above.mv;
-								Vp8MvBias(signBias[above.refFrame], mi.refFrame, nearMvs[nmvIdx],
-										  signBias);
+								Vp8MvBias(signBias[above.refFrame], mi.refFrame, nearMvs[nmvIdx], signBias);
 								++cntIdx;
 							}
 							cnt[cntIdx] += 2;
@@ -1529,8 +1516,7 @@ namespace nkentseu {
 						if (aboveLeft.refFrame != kVp8RefIntra) {
 							if (!aboveLeft.mv.IsZero()) {
 								NkVp8Mv thisMv = aboveLeft.mv;
-								Vp8MvBias(signBias[aboveLeft.refFrame], mi.refFrame, thisMv,
-										  signBias);
+								Vp8MvBias(signBias[aboveLeft.refFrame], mi.refFrame, thisMv, signBias);
 								if (!thisMv.Same(nearMvs[nmvIdx])) {
 									++nmvIdx;
 									nearMvs[nmvIdx] = thisMv;
@@ -1589,16 +1575,13 @@ namespace nkentseu {
 											const int32 k = kVp8MbsplitOffset[s][j];
 											NkVp8Mv leftMv, aboveMv;
 											if (!(k & 3)) { // bord gauche du MB
-												leftMv = (left.yMode != kVp8MbSplitMv)
-															 ? left.mv
-															 : left.bmv[k + 4 - 1];
+												leftMv = (left.yMode != kVp8MbSplitMv) ? left.mv : left.bmv[k + 4 - 1];
 											} else {
 												leftMv = mi.bmv[k - 1];
 											}
 											if (!(k >> 2)) { // bord haut du MB
-												aboveMv = (above.yMode != kVp8MbSplitMv)
-															  ? above.mv
-															  : above.bmv[k + 16 - 4];
+												aboveMv =
+													(above.yMode != kVp8MbSplitMv) ? above.mv : above.bmv[k + 16 - 4];
 											} else {
 												aboveMv = mi.bmv[k - 4];
 											}
@@ -1609,10 +1592,8 @@ namespace nkentseu {
 													blockMv = NkVp8Mv();
 													if (bd.GetBool(prob[2])) {
 														Vp8ReadMv(bd, blockMv, fc.mvContext);
-														blockMv.row =
-															(int16)(blockMv.row + best.row);
-														blockMv.col =
-															(int16)(blockMv.col + best.col);
+														blockMv.row = (int16)(blockMv.row + best.row);
+														blockMv.col = (int16)(blockMv.col + best.col);
 													}
 												} else {
 													blockMv = aboveMv;
@@ -1620,14 +1601,12 @@ namespace nkentseu {
 											} else {
 												blockMv = leftMv;
 											}
-											mi.needClampMvs |= (uint8)Vp8CheckMvBounds(
-												blockMv, em.toLeft, em.toRight, em.toTop,
-												em.toBottom);
+											mi.needClampMvs |= (uint8)Vp8CheckMvBounds(blockMv, em.toLeft, em.toRight,
+																					   em.toTop, em.toBottom);
 											// Remplissage des sous-blocs de la partition j —
 											// AVANT la partition suivante (qui peut s'y référer).
 											const int32 fillN = kVp8MbsplitFillCount[s];
-											const uint8 *fo =
-												&kVp8MbsplitFillOffset[s][j * fillN];
+											const uint8 *fo = &kVp8MbsplitFillOffset[s][j * fillN];
 											for (int32 fIdx = 0; fIdx < fillN; ++fIdx)
 												mi.bmv[fo[fIdx]] = blockMv;
 										}
@@ -1638,8 +1617,8 @@ namespace nkentseu {
 										Vp8ReadMv(bd, mi.mv, fc.mvContext);
 										mi.mv.row = (int16)(mi.mv.row + best.row);
 										mi.mv.col = (int16)(mi.mv.col + best.col);
-										mi.needClampMvs = (uint8)Vp8CheckMvBounds(
-											mi.mv, em.toLeft, em.toRight, em.toTop, em.toBottom);
+										mi.needClampMvs = (uint8)Vp8CheckMvBounds(mi.mv, em.toLeft, em.toRight,
+																				  em.toTop, em.toBottom);
 									}
 								} else {
 									mi.yMode = kVp8MbNearMv;
@@ -1670,11 +1649,9 @@ namespace nkentseu {
 			// résidu + filtre de boucle. Buffers avec bordure 32 (les images décodées
 			// deviennent directement des références après extension des bords).
 			bool Vp8ReconstructFrame(NkVp8BoolDecoder &tokenBd, const NkVp8FrameContext &fc,
-									 const NkVp8FrameHeader &hdr,
-									 const NkVp8LoopFilterDeltas &lfDeltas,
-									 const NkVector<NkVp8MbModeInfo> &mbInfo, int32 width,
-									 int32 height, bool keyFrame, const NkVp8Image *refs[4],
-									 NkVp8Image &out) {
+									 const NkVp8FrameHeader &hdr, const NkVp8LoopFilterDeltas &lfDeltas,
+									 const NkVector<NkVp8MbModeInfo> &mbInfo, int32 width, int32 height, bool keyFrame,
+									 const NkVp8Image *refs[4], NkVp8Image &out) {
 				const int32 mbCols = (width + 15) / 16;
 				const int32 mbRows = (height + 15) / 16;
 				const int32 miStride = mbCols + 1;
@@ -1730,8 +1707,7 @@ namespace nkentseu {
 					for (int32 c = 0; c < mbCols; ++c) {
 						const NkVp8MbModeInfo &mi = mbInfo[(uint64)(r + 1) * miStride + (c + 1)];
 						const bool isIntra = (mi.refFrame == kVp8RefIntra);
-						const bool is4x4 =
-							(isIntra && mi.yMode == kVp8MbBPred) || mi.yMode == kVp8MbSplitMv;
+						const bool is4x4 = (isIntra && mi.yMode == kVp8MbBPred) || mi.yMode == kVp8MbSplitMv;
 						const bool upAvail = (r != 0);
 						const bool leftAvail = (c != 0);
 
@@ -1740,8 +1716,8 @@ namespace nkentseu {
 							mb = NkVp8MbCoeffs();
 							effSkip[(uint64)(r * mbCols + c)] = 1;
 						} else {
-							const int32 eobTotal = NkVp8DecodeMbTokens(
-								tokenBd, fc, is4x4, aboveCtx[(uint64)c], leftCtx, mb);
+							const int32 eobTotal =
+								NkVp8DecodeMbTokens(tokenBd, fc, is4x4, aboveCtx[(uint64)c], leftCtx, mb);
 							effSkip[(uint64)(r * mbCols + c)] = (eobTotal == 0) ? 1 : 0;
 						}
 
@@ -1759,14 +1735,11 @@ namespace nkentseu {
 							e.toRight = ((mbCols - 1 - c) * 16) << 3;
 							e.toTop = -((r * 16) << 3);
 							e.toBottom = ((mbRows - 1 - r) * 16) << 3;
-							const uint8 *refYMb =
-								ref->Y() + (int64)(r * 16) * ref->yStride + c * 16;
-							const uint8 *refUMb =
-								ref->U() + (int64)(r * 8) * ref->uvStride + c * 8;
-							const uint8 *refVMb =
-								ref->V() + (int64)(r * 8) * ref->uvStride + c * 8;
-							Vp8InterPredictMb(mi, *ref, e, yMb, out.yStride, uMb, vMb,
-											  out.uvStride, refYMb, refUMb, refVMb);
+							const uint8 *refYMb = ref->Y() + (int64)(r * 16) * ref->yStride + c * 16;
+							const uint8 *refUMb = ref->U() + (int64)(r * 8) * ref->uvStride + c * 8;
+							const uint8 *refVMb = ref->V() + (int64)(r * 8) * ref->uvStride + c * 8;
+							Vp8InterPredictMb(mi, *ref, e, yMb, out.yStride, uMb, vMb, out.uvStride, refYMb, refUMb,
+											  refVMb);
 						}
 
 						// ── Luma : Y2 / résidu / (prédiction intra le cas échéant) ──
@@ -1774,12 +1747,10 @@ namespace nkentseu {
 						if (!is4x4) {
 							if (mb.eobs[24] > 1) {
 								for (int32 i = 0; i < 16; ++i)
-									dqBlock[i] =
-										(int16)(mb.coeffs[24][i] * (i == 0 ? dq.y2[0] : dq.y2[1]));
+									dqBlock[i] = (int16)(mb.coeffs[24][i] * (i == 0 ? dq.y2[0] : dq.y2[1]));
 								Vp8InverseWalsh(dqBlock, &mb.coeffs[0][0]);
 							} else {
-								Vp8InverseWalshDcOnly(mb.coeffs[24][0] * dq.y2[0],
-													  &mb.coeffs[0][0]);
+								Vp8InverseWalshDcOnly(mb.coeffs[24][0] * dq.y2[0], &mb.coeffs[0][0]);
 							}
 							yDc = 1;
 						}
@@ -1790,8 +1761,7 @@ namespace nkentseu {
 								for (int32 i = 0; i < 4; ++i)
 									yMb[(int64)(3 + 4 * k) * out.yStride + 16 + i] = aboveRight[i];
 							for (int32 b = 0; b < 16; ++b) {
-								uint8 *dst =
-									yMb + (int64)((b >> 2) * 4) * out.yStride + (b & 3) * 4;
+								uint8 *dst = yMb + (int64)((b >> 2) * 4) * out.yStride + (b & 3) * 4;
 								const uint8 *above = dst - out.yStride;
 								uint8 leftCol[4];
 								for (int32 i = 0; i < 4; ++i)
@@ -1799,8 +1769,7 @@ namespace nkentseu {
 								Vp8Predict4x4(dst, out.yStride, mi.bModes[b], above, leftCol);
 								if (mb.eobs[b] > 1) {
 									for (int32 i = 0; i < 16; ++i)
-										dqBlock[i] = (int16)(mb.coeffs[b][i] *
-															 (i == 0 ? yDc : dq.y1[1]));
+										dqBlock[i] = (int16)(mb.coeffs[b][i] * (i == 0 ? yDc : dq.y1[1]));
 									Vp8IdctAdd(dqBlock, dst, out.yStride);
 								} else if (mb.eobs[b] == 1) {
 									Vp8IdctAddDcOnly(mb.coeffs[b][0] * yDc, dst, out.yStride);
@@ -1811,16 +1780,14 @@ namespace nkentseu {
 								uint8 leftCol[16];
 								for (int32 i = 0; i < 16; ++i)
 									leftCol[i] = yMb[(int64)i * out.yStride - 1];
-								Vp8PredictBlockDcVhTm(yMb, out.yStride, 16, yMb - out.yStride,
-													  leftCol, mi.yMode, upAvail, leftAvail);
+								Vp8PredictBlockDcVhTm(yMb, out.yStride, 16, yMb - out.yStride, leftCol, mi.yMode,
+													  upAvail, leftAvail);
 							}
 							for (int32 b = 0; b < 16; ++b) {
-								uint8 *dst =
-									yMb + (int64)((b >> 2) * 4) * out.yStride + (b & 3) * 4;
+								uint8 *dst = yMb + (int64)((b >> 2) * 4) * out.yStride + (b & 3) * 4;
 								if (mb.eobs[b] > 1) {
 									for (int32 i = 0; i < 16; ++i)
-										dqBlock[i] = (int16)(mb.coeffs[b][i] *
-															 (i == 0 ? yDc : dq.y1[1]));
+										dqBlock[i] = (int16)(mb.coeffs[b][i] * (i == 0 ? yDc : dq.y1[1]));
 									Vp8IdctAdd(dqBlock, dst, out.yStride);
 								} else if (mb.eobs[b] == 1) {
 									Vp8IdctAddDcOnly(mb.coeffs[b][0] * yDc, dst, out.yStride);
@@ -1835,21 +1802,18 @@ namespace nkentseu {
 								uint8 leftCol[8];
 								for (int32 i = 0; i < 8; ++i)
 									leftCol[i] = cMb[(int64)i * out.uvStride - 1];
-								Vp8PredictBlockDcVhTm(cMb, out.uvStride, 8, cMb - out.uvStride,
-													  leftCol, mi.uvMode, upAvail, leftAvail);
+								Vp8PredictBlockDcVhTm(cMb, out.uvStride, 8, cMb - out.uvStride, leftCol, mi.uvMode,
+													  upAvail, leftAvail);
 							}
 							for (int32 k = 0; k < 4; ++k) {
 								const int32 b = 16 + plane * 4 + k;
-								uint8 *dst =
-									cMb + (int64)((k >> 1) * 4) * out.uvStride + (k & 1) * 4;
+								uint8 *dst = cMb + (int64)((k >> 1) * 4) * out.uvStride + (k & 1) * 4;
 								if (mb.eobs[b] > 1) {
 									for (int32 i = 0; i < 16; ++i)
-										dqBlock[i] = (int16)(mb.coeffs[b][i] *
-															 (i == 0 ? dq.uv[0] : dq.uv[1]));
+										dqBlock[i] = (int16)(mb.coeffs[b][i] * (i == 0 ? dq.uv[0] : dq.uv[1]));
 									Vp8IdctAdd(dqBlock, dst, out.uvStride);
 								} else if (mb.eobs[b] == 1) {
-									Vp8IdctAddDcOnly(mb.coeffs[b][0] * dq.uv[0], dst,
-													 out.uvStride);
+									Vp8IdctAddDcOnly(mb.coeffs[b][0] * dq.uv[0], dst, out.uvStride);
 								}
 							}
 						}
@@ -1876,10 +1840,8 @@ namespace nkentseu {
 				if (hdr.filterLevel > 0) {
 					for (int32 r = 0; r < mbRows; ++r) {
 						for (int32 c = 0; c < mbCols; ++c) {
-							const NkVp8MbModeInfo &mi =
-								mbInfo[(uint64)(r + 1) * miStride + (c + 1)];
-							const bool isBPred =
-								(mi.refFrame == kVp8RefIntra && mi.yMode == kVp8MbBPred);
+							const NkVp8MbModeInfo &mi = mbInfo[(uint64)(r + 1) * miStride + (c + 1)];
+							const bool isBPred = (mi.refFrame == kVp8RefIntra && mi.yMode == kVp8MbBPred);
 							const bool isSplit = (mi.yMode == kVp8MbSplitMv);
 
 							int32 lvl = hdr.filterLevel;
@@ -1892,8 +1854,7 @@ namespace nkentseu {
 									modeIdx = 0;
 								else if (isSplit)
 									modeIdx = 3;
-								else if (mi.refFrame != kVp8RefIntra &&
-										 mi.yMode != kVp8MbZeroMv)
+								else if (mi.refFrame != kVp8RefIntra && mi.yMode != kVp8MbZeroMv)
 									modeIdx = 2;
 								// Le delta de mode ne s'applique PAS à l'indice 1 sur les
 								// intra (la référence n'applique mode_lf_deltas qu'aux
@@ -1925,8 +1886,7 @@ namespace nkentseu {
 							else
 								hev = (lvl >= 40) ? 3 : ((lvl >= 20) ? 2 : ((lvl >= 15) ? 1 : 0));
 
-							const bool skipInternal =
-								!isBPred && !isSplit && effSkip[(uint64)(r * mbCols + c)] != 0;
+							const bool skipInternal = !isBPred && !isSplit && effSkip[(uint64)(r * mbCols + c)] != 0;
 
 							uint8 *yMb = out.Y() + (int64)(r * 16) * out.yStride + c * 16;
 							uint8 *uMb = out.U() + (int64)(r * 8) * out.uvStride + c * 8;
@@ -1940,28 +1900,23 @@ namespace nkentseu {
 								}
 								if (!skipInternal) {
 									for (int32 e2 = 4; e2 <= 12; e2 += 4)
-										Vp8FilterVertEdge(yMb + e2, out.yStride, blim, lim, hev, 2,
-														  false);
-									Vp8FilterVertEdge(uMb + 4, out.uvStride, blim, lim, hev, 1,
-													  false);
-									Vp8FilterVertEdge(vMb + 4, out.uvStride, blim, lim, hev, 1,
-													  false);
+										Vp8FilterVertEdge(yMb + e2, out.yStride, blim, lim, hev, 2, false);
+									Vp8FilterVertEdge(uMb + 4, out.uvStride, blim, lim, hev, 1, false);
+									Vp8FilterVertEdge(vMb + 4, out.uvStride, blim, lim, hev, 1, false);
 								}
 								if (r > 0) {
 									Vp8FilterHorizEdge(yMb, out.yStride, mblim, lim, hev, 2, true);
-									Vp8FilterHorizEdge(uMb, out.uvStride, mblim, lim, hev, 1,
-													   true);
-									Vp8FilterHorizEdge(vMb, out.uvStride, mblim, lim, hev, 1,
-													   true);
+									Vp8FilterHorizEdge(uMb, out.uvStride, mblim, lim, hev, 1, true);
+									Vp8FilterHorizEdge(vMb, out.uvStride, mblim, lim, hev, 1, true);
 								}
 								if (!skipInternal) {
 									for (int32 e2 = 4; e2 <= 12; e2 += 4)
-										Vp8FilterHorizEdge(yMb + (int64)e2 * out.yStride,
-														   out.yStride, blim, lim, hev, 2, false);
-									Vp8FilterHorizEdge(uMb + (int64)4 * out.uvStride, out.uvStride,
-													   blim, lim, hev, 1, false);
-									Vp8FilterHorizEdge(vMb + (int64)4 * out.uvStride, out.uvStride,
-													   blim, lim, hev, 1, false);
+										Vp8FilterHorizEdge(yMb + (int64)e2 * out.yStride, out.yStride, blim, lim, hev,
+														   2, false);
+									Vp8FilterHorizEdge(uMb + (int64)4 * out.uvStride, out.uvStride, blim, lim, hev, 1,
+													   false);
+									Vp8FilterHorizEdge(vMb + (int64)4 * out.uvStride, out.uvStride, blim, lim, hev, 1,
+													   false);
 								}
 							} else {
 								if (c > 0)
@@ -1973,8 +1928,7 @@ namespace nkentseu {
 									Vp8SimpleFilterEdge(yMb, out.yStride, mblim, false);
 								if (!skipInternal)
 									for (int32 e2 = 4; e2 <= 12; e2 += 4)
-										Vp8SimpleFilterEdge(yMb + (int64)e2 * out.yStride,
-															out.yStride, blim, false);
+										Vp8SimpleFilterEdge(yMb + (int64)e2 * out.yStride, out.yStride, blim, false);
 							}
 						}
 					}
@@ -1984,8 +1938,7 @@ namespace nkentseu {
 
 		} // namespace
 
-		bool NkVp8DecodeFrame(NkVp8DecoderState &st, const uint8 *data, usize size,
-							   NkVp8Image &out) {
+		bool NkVp8DecodeFrame(NkVp8DecoderState &st, const uint8 *data, usize size, NkVp8Image &out) {
 			NkVp8FrameTag tag;
 			if (!NkVp8ParseFrameTag(data, size, tag))
 				return false;
@@ -2030,8 +1983,7 @@ namespace nkentseu {
 				if (!NkVp8DecodeKeyFrameModes(bd, hdr, st.seg, mbCols, mbRows, mbInfo))
 					return false;
 			} else {
-				const int32 signBias[4] = {0, 0, hdr.signBiasGolden ? 1 : 0,
-										   hdr.signBiasAltRef ? 1 : 0};
+				const int32 signBias[4] = {0, 0, hdr.signBiasGolden ? 1 : 0, hdr.signBiasAltRef ? 1 : 0};
 				if (!Vp8DecodeInterModes(bd, hdr, st.fc, mbCols, mbRows, signBias, mbInfo))
 					return false;
 			}
@@ -2041,10 +1993,9 @@ namespace nkentseu {
 				return false;
 			NkVp8BoolDecoder tokenBd(data + tokStart, size - tokStart);
 
-			const NkVp8Image *refs[4] = {nullptr, &st.lastFrame, &st.goldenFrame,
-										 &st.altRefFrame};
-			if (!Vp8ReconstructFrame(tokenBd, st.fc, hdr, st.lfDeltas, mbInfo, st.width,
-									 st.height, tag.keyFrame, refs, out))
+			const NkVp8Image *refs[4] = {nullptr, &st.lastFrame, &st.goldenFrame, &st.altRefFrame};
+			if (!Vp8ReconstructFrame(tokenBd, st.fc, hdr, st.lfDeltas, mbInfo, st.width, st.height, tag.keyFrame, refs,
+									 out))
 				return false;
 
 			// Bordures étendues : l'image devient utilisable comme référence.

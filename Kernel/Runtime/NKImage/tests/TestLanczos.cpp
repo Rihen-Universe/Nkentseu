@@ -1,7 +1,9 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // @File    TestLanczos.cpp
-// @Brief   (27/11/2026, ludo-25) Le banc du VRAI Lanczos-3 de NkImage::Resize
+// @Brief   (27/11/2026) Le banc du VRAI Lanczos-3 de NkImage::Resize
 //          (NK_ResizeFilter_Lanczos_3 tombait sur le bilineaire). Zero std::.
 // =============================================================================
 //  Les temoins :
@@ -41,11 +43,12 @@ namespace {
 
 	// la reference : Pillow 12, Image.resize((7, 5), Image.LANCZOS) de l'image de Source16x8 (RVBA, ligne par ligne)
 	static const uint8 REFERENCE_PILLOW[7 * 5 * 4] = {
-		18,	 14,  244, 192, 47,	 32,  226, 248, 88,	 90,  183, 231, 122, 188, 158, 252, 158, 125, 125, 203, 202, 153, 99,  255,
-		236, 132, 67,  177, 24,	 58,  246, 255, 58,	 73,  207, 214, 101, 153, 180, 255, 128, 177, 151, 197, 173, 97,  116, 248,
-		201, 164, 92,  201, 229, 167, 54,  203, 31,	 100, 230, 204, 75,	 130, 197, 242, 102, 186, 174, 216, 150, 52,  133, 208,
-		172, 126, 117, 230, 247, 110, 74,  164, 162, 151, 55,  255, 51,	 155, 222, 207, 79,	 177, 195, 245, 123, 199, 159, 165,
-		161, 77,  138, 255, 189, 166, 102, 235, 236, 130, 71,  250, 77,	 144, 44,  227, 61,	 203, 224, 255, 88,	 237, 187, 158,
+		18,	 14,  244, 192, 47,	 32,  226, 248, 88,	 90,  183, 231, 122, 188, 158, 252, 158, 125, 125, 203,
+		202, 153, 99,  255, 236, 132, 67,  177, 24,	 58,  246, 255, 58,	 73,  207, 214, 101, 153, 180, 255,
+		128, 177, 151, 197, 173, 97,  116, 248, 201, 164, 92,  201, 229, 167, 54,  203, 31,	 100, 230, 204,
+		75,	 130, 197, 242, 102, 186, 174, 216, 150, 52,  133, 208, 172, 126, 117, 230, 247, 110, 74,  164,
+		162, 151, 55,  255, 51,	 155, 222, 207, 79,	 177, 195, 245, 123, 199, 159, 165, 161, 77,  138, 255,
+		189, 166, 102, 235, 236, 130, 71,  250, 77,	 144, 44,  227, 61,	 203, 224, 255, 88,	 237, 187, 158,
 		133, 94,  150, 236, 164, 105, 128, 242, 212, 175, 92,  253, 207, 107, 66,  235, 21,	 117, 33,  223};
 
 	bool Source16x8(NkImage &im) {
@@ -115,8 +118,11 @@ int TestLanczos_Run() {
 			}
 		}
 		Check(minL >= 112 && maxL <= 143,
-			   NkFormat("un damier de 1 px reduit de 128 a 60 : gris uniforme au Lanczos ({0} a {1}, attendu 112 a 143)", minL, maxL));
-		Check(maxB - minB > 60, NkFormat("NEGATIF : le bilineaire du meme banc crenele ({0} a {1}) : le banc voit le defaut", minB, maxB));
+			  NkFormat("un damier de 1 px reduit de 128 a 60 : gris uniforme au Lanczos ({0} a {1}, attendu 112 a 143)",
+					   minL, maxL));
+		Check(
+			maxB - minB > 60,
+			NkFormat("NEGATIF : le bilineaire du meme banc crenele ({0} a {1}) : le banc voit le defaut", minB, maxB));
 	}
 
 	// 3. le bord transparent rouge ne deteint pas
@@ -143,8 +149,10 @@ int TestLanczos_Run() {
 				}
 			}
 		}
-		Check(create && r.Width() == 17 && redMax <= 2,
-			   NkFormat("un bord transparent rouge ne deteint pas sur le bleu opaque (rouge au plus {0} ou l'alpha >= 16)", redMax));
+		Check(
+			create && r.Width() == 17 && redMax <= 2,
+			NkFormat("un bord transparent rouge ne deteint pas sur le bleu opaque (rouge au plus {0} ou l'alpha >= 16)",
+					 redMax));
 	}
 
 	// 4. la reference de Pillow
@@ -169,7 +177,8 @@ int TestLanczos_Run() {
 			}
 		}
 		Check(worstColor <= 3 && worstAlpha <= 2,
-			   NkFormat("16x8 reduite a 7x5 = Pillow LANCZOS (pire ecart couleur {0} <= 3, alpha {1} <= 2)", worstColor, worstAlpha));
+			  NkFormat("16x8 reduite a 7x5 = Pillow LANCZOS (pire ecart couleur {0} <= 3, alpha {1} <= 2)", worstColor,
+					   worstAlpha));
 	}
 
 	NkPrintln("LANCZOS : {0} / {1}", gCaseCount - gFailures, gCaseCount);

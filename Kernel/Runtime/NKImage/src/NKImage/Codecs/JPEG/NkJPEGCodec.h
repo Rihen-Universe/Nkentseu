@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKIMAGE_NKJPEGCODEC_H__
+#define __NKENTSEU_NKIMAGE_NKJPEGCODEC_H__
 /**
  * @File    NkJPEGCodec.h
  * @Brief   Codec JPEG — décodage et encodage JFIF/Exif baseline DCT.
@@ -15,8 +20,9 @@ namespace nkentseu {
 	 * @brief Ce que l'appelant de DecodeEx choisit. (15/12/2026, décision de Rodolf : une correction est un choix.)
 	 */
 	struct NkJPEGDecodeOptions {
-			bool applyOrientation = true; ///< redresse selon l'étiquette EXIF (1 à 8) ; faux : pixels comme ils sont rangés
-			uint64 maxPixels = 0;		  ///< refuse un cadre plus grand, AVANT d'allouer (0 = sans limite)
+			bool applyOrientation =
+				true;			  ///< redresse selon l'étiquette EXIF (1 à 8) ; faux : pixels comme ils sont rangés
+			uint64 maxPixels = 0; ///< refuse un cadre plus grand, AVANT d'allouer (0 = sans limite)
 	};
 
 	/**
@@ -34,7 +40,7 @@ namespace nkentseu {
 			 * qu'un peu après l'endroit touché, les dernières lignes comptées peuvent donc être fausses.
 			 */
 			int32 rowsRead = 0;
-			int32 rowsTotal = 0;	  ///< hauteur annoncée par le fichier
+			int32 rowsTotal = 0; ///< hauteur annoncée par le fichier
 	};
 
 	/**
@@ -68,11 +74,10 @@ namespace nkentseu {
 			 * @param size  Taille en octets.
 			 * @return L'image décodée PAR VALEUR, ou une image INVALIDE
 			 *         (IsValid()==false) en cas d'échec. Rien à libérer à la main.
-			 *         Formats de sortie : NK_ImagePixelFormat_Gray_8 (grayscale) ou NK_ImagePixelFormat_RGB24 (couleur).
-			 *         Supporte baseline (SOF0) ET progressif (SOF2), 4:4:4 / 4:2:2 /
-			 *         4:2:0 / 4:1:1 / 4:4:0, restart markers (DRI/RSTn).
-			 *         Redresse selon l'EXIF. Un progressif sans marque de fin est refusé ; un baseline abîmé est rendu
-			 *         en partie, sans le dire : qui veut le savoir appelle DecodeEx.
+			 *         Formats de sortie : NK_ImagePixelFormat_Gray_8 (grayscale) ou NK_ImagePixelFormat_RGB24
+			 * (couleur). Supporte baseline (SOF0) ET progressif (SOF2), 4:4:4 / 4:2:2 / 4:2:0 / 4:1:1 / 4:4:0, restart
+			 * markers (DRI/RSTn). Redresse selon l'EXIF. Un progressif sans marque de fin est refusé ; un baseline
+			 * abîmé est rendu en partie, sans le dire : qui veut le savoir appelle DecodeEx.
 			 */
 			static NkImage Decode(const uint8 *data, usize size) noexcept;
 
@@ -95,3 +100,5 @@ namespace nkentseu {
 	};
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKIMAGE_NKJPEGCODEC_H__

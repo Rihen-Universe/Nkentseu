@@ -1,5 +1,8 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
- * AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+ * AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @File    NkXMLParser.cpp
  * @Brief   Parser XML complet — tokenizer récursif + DOM.
  * @Author  TEUGUIA TADJUIDJE Rodolf Séderis
@@ -143,7 +146,7 @@ namespace nkentseu {
 			if (!c.error) {
 				c.error = true;
 				nkentseu::NkSnprintf(c.errorMsg, sizeof(c.errorMsg), "Expected '%c' at line %d (got '%c')", ch, c.line,
-						   c.pos < c.size ? (char)c.data[c.pos] : '?');
+									 c.pos < c.size ? (char)c.data[c.pos] : '?');
 				c.doc->errorLine = c.line;
 			}
 			return false;

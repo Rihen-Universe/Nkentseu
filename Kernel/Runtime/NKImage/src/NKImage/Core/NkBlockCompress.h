@@ -1,5 +1,7 @@
 #pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file    NkBlockCompress.h
  * @author  TEUGUIA TADJUIDJE Rodolf Séderis
@@ -59,8 +61,8 @@ namespace nkentseu {
 			 * @fn EncodeBC1
 			 * @brief Compresse une image RGBA8 en BC1 (boîte englobante avec retrait) ; l'alpha est IGNORÉ.
 			 *
-			 * Les blocs de bord d'une image dont les dimensions ne sont pas multiples de 4 sont complétés en repliant le
-			 * dernier pixel — pas en noir, qui tirerait la moyenne du bloc et se verrait sur le bord.
+			 * Les blocs de bord d'une image dont les dimensions ne sont pas multiples de 4 sont complétés en repliant
+			 * le dernier pixel — pas en noir, qui tirerait la moyenne du bloc et se verrait sur le bord.
 			 * @param rgba Pixels source : w × h pixels de 4 octets, lignes serrées (sans bourrage).
 			 * @param w Largeur en pixels.
 			 * @param h Hauteur en pixels.
@@ -102,8 +104,7 @@ namespace nkentseu {
 			 * @param h Hauteur en pixels.
 			 * @param out Reçoit w × h pixels de 4 octets, lignes serrées, alpha à 255.
 			 */
-			static void DecodeBC1(const nk_uint8 *blocks, nk_uint32 w, nk_uint32 h,
-								   NkVector<nk_uint8> &out) noexcept {
+			static void DecodeBC1(const nk_uint8 *blocks, nk_uint32 w, nk_uint32 h, NkVector<nk_uint8> &out) noexcept {
 				const nk_uint32 bx = (w + 3u) / 4u;
 				const nk_uint32 by = (h + 3u) / 4u;
 				out.Clear();
@@ -151,8 +152,7 @@ namespace nkentseu {
 			 * @param h Hauteur en pixels.
 			 * @return Le PSNR en décibels ; 99.0 si les images sont identiques (EQM nulle) ; 0.0 si l'image est vide.
 			 */
-			[[nodiscard]] static float64 PSNR(const nk_uint8 *a, const nk_uint8 *b, nk_uint32 w,
-											  nk_uint32 h) noexcept {
+			[[nodiscard]] static float64 PSNR(const nk_uint8 *a, const nk_uint8 *b, nk_uint32 w, nk_uint32 h) noexcept {
 				float64 sum = 0.0;
 				nk_uint64 n = 0;
 				for (nk_size i = 0; i < nk_size(w) * nk_size(h); ++i) {
@@ -174,7 +174,8 @@ namespace nkentseu {
 			 * @fn MaxDifference
 			 * @brief Donne le plus grand écart entre deux images RGBA8 sur un canal R, G ou B.
 			 *
-			 * Le PSNR est une moyenne : il peut rester bon alors qu'un pixel est très faux. Les deux se lisent ensemble.
+			 * Le PSNR est une moyenne : il peut rester bon alors qu'un pixel est très faux. Les deux se lisent
+			 * ensemble.
 			 * @param a Première image : w × h pixels de 4 octets, lignes serrées.
 			 * @param b Seconde image, même disposition.
 			 * @param w Largeur en pixels.
@@ -182,7 +183,7 @@ namespace nkentseu {
 			 * @return L'écart maximal en niveaux, de 0 à 255.
 			 */
 			[[nodiscard]] static nk_uint32 MaxDifference(const nk_uint8 *a, const nk_uint8 *b, nk_uint32 w,
-													nk_uint32 h) noexcept {
+														 nk_uint32 h) noexcept {
 				nk_uint32 worst = 0;
 				for (nk_size i = 0; i < nk_size(w) * nk_size(h); ++i) {
 					for (nk_uint32 k = 0; k < 3u; ++k) {
@@ -225,7 +226,7 @@ namespace nkentseu {
 					sum += term / float64(k);
 				}
 				const float64 ln = 2.0 * sum + float64(e) * 0.6931471805599453; // ln 2
-				return ln * 0.4342944819032518;									  // 1 / ln 10
+				return ln * 0.4342944819032518;									// 1 / ln 10
 			}
 
 			static nk_uint16 To565(nk_uint32 r, nk_uint32 g, nk_uint32 b) noexcept {

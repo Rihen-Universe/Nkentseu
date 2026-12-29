@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKIMAGE_NKWEBPCODEC_H__
+#define __NKENTSEU_NKIMAGE_NKWEBPCODEC_H__
 /**
  * @File    NkWebPCodec.h
  * @Brief   Codec WebP — lecture et écriture, from scratch.
@@ -65,7 +70,8 @@ namespace nkentseu {
 					void WriteBits(uint32 val, int32 n) noexcept;
 					/**
 					 * @fn Flush
-					 * @brief Écrit dans le flux les bits encore en attente, en complétant le dernier octet par des zéros.
+					 * @brief Écrit dans le flux les bits encore en attente, en complétant le dernier octet par des
+					 * zéros.
 					 */
 					void Flush() noexcept;
 			};
@@ -77,3 +83,5 @@ namespace nkentseu {
 	};
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKIMAGE_NKWEBPCODEC_H__

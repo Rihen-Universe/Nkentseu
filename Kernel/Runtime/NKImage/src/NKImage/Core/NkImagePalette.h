@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKIMAGE_NKIMAGEPALETTE_H__
+#define __NKENTSEU_NKIMAGE_NKIMAGEPALETTE_H__
 /**
  * @file    NkImagePalette.h
  * @author  TEUGUIA TADJUIDJE Rodolf Séderis
@@ -43,7 +48,7 @@ namespace nkentseu {
 	 * @brief Axe de projection pour Spans.
 	 */
 	enum class NkImageAxis : uint8 {
-		NK_ImageAxis_Rows,   ///< bandes de lignes (découpe en hauteur)
+		NK_ImageAxis_Rows,	 ///< bandes de lignes (découpe en hauteur)
 		NK_ImageAxis_Columns ///< bandes de colonnes (découpe en largeur)
 	};
 
@@ -84,8 +89,8 @@ namespace nkentseu {
 			 * @return false si l'image est invalide ou HDR, si k sort de [1, 64] ou si aucun pixel n'est opaque ;
 			 *         true sinon.
 			 */
-			static bool Quantize(const NkImage &source, int32 k, NkImage &output, NkVector<math::NkColor> *palette = nullptr,
-								 uint32 seed = 1u, int32 iterations = 12);
+			static bool Quantize(const NkImage &source, int32 k, NkImage &output,
+								 NkVector<math::NkColor> *palette = nullptr, uint32 seed = 1u, int32 iterations = 12);
 
 			/**
 			 * @fn EstimateBg
@@ -122,7 +127,8 @@ namespace nkentseu {
 			 * @param image Image 8 bits à examiner.
 			 * @param background Couleur du fond.
 			 * @param tolerance Écart maximal par canal pour qu'un pixel compte comme fond.
-			 * @param axis NK_ImageAxis_Rows pour des bandes de lignes, NK_ImageAxis_Columns pour des bandes de colonnes.
+			 * @param axis NK_ImageAxis_Rows pour des bandes de lignes, NK_ImageAxis_Columns pour des bandes de
+			 * colonnes.
 			 * @param output Reçoit les bandes, de haut en bas ou de gauche à droite ; son contenu précédent est effacé.
 			 * @param gapMin Nombre minimal de lignes vides qui séparent deux bandes.
 			 * @param sizeMin Épaisseur minimale d'une bande gardée, en lignes ou colonnes.
@@ -134,3 +140,5 @@ namespace nkentseu {
 	};
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKIMAGE_NKIMAGEPALETTE_H__

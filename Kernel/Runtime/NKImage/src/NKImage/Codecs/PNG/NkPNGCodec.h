@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKIMAGE_NKPNGCODEC_H__
+#define __NKENTSEU_NKIMAGE_NKPNGCODEC_H__
 /**
  * @File    NkPNGCodec.h
  * @Brief   Codec PNG — décodage et encodage RFC 2083.
@@ -46,3 +51,5 @@ namespace nkentseu {
 	};
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKIMAGE_NKPNGCODEC_H__
