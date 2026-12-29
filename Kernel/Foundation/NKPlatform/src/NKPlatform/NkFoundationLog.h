@@ -7,13 +7,13 @@
 //
 // Caractéristiques :
 //  - Logging minimaliste sans dépendance à NKLogger (couche basse niveau)
-//  - Support multi-plateforme : stdout, stderr, Android logcat
+//  - Support multi-plateforme : stderr, Android logcat
 //  - Niveaux de log configurables à la compilation (ERROR/WARN/INFO/DEBUG/TRACE)
 //  - Sink utilisateur optionnel pour rediriger les logs vers un backend personnalisé
 //  - Formatage de valeurs extensible via ADL (Argument-Dependent Lookup)
 //  - Macros ergonomiques pour un usage simplifié dans le code client
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
 //            Tous droits réservés.
 // =============================================================================
@@ -250,9 +250,8 @@ namespace nkentseu {
 		 * @param sink Pointeur vers la fonction de callback, ou nullptr pour le défaut
 		 * @ingroup FoundationLogAPI
 		 *
-		 * Thread-safe : l'assignation atomique d'un pointeur est garantie sur toutes
-		 * les plateformes supportées. Pour une configuration thread-safe avancée,
-		 * synchroniser l'appel à cette fonction.
+		 * @note Aucune synchronisation : le pointeur est écrit tel quel, sans atomique. Installer le sink
+		 * au démarrage, avant que d'autres fils n'émettent des logs, ou synchroniser l'appel.
 		 *
 		 * @example
 		 * @code
@@ -332,6 +331,9 @@ namespace nkentseu {
 			 * @param line Ligne source d'origine
 			 * @param message Message déjà formaté (sans format string)
 			 * @ingroup FoundationLogInternals
+			 *
+			 * @note C'est cette surcharge qui est choisie quand une macro est appelée sans argument : la
+			 * chaîne est recopiée telle quelle, ses « % » ne sont pas interprétés.
 			 */
 			NKENTSEU_API_INLINE void NkFoundationLogWrite(const char *level, const char *file, int line,
 														  const char *message) {
@@ -438,83 +440,109 @@ namespace nkentseu {
 			// Surcharges de NkFoundationFormatValueDefault pour les types built-in.
 			// Utilisent snprintf pour un formatage sécurisé et portable.
 
+			// Toutes rendent ce que rend snprintf : la longueur qu'aurait le texte complet, même tronqué.
+
+			/// @brief Recopie une chaîne ; un pointeur nul donne une chaîne vide.
 			NKENTSEU_API_INLINE int NkFoundationFormatValueDefault(const char *value, char *out, size_t outSize) {
 				return snprintf(out, outSize, "%s", value ? value : "");
 			}
 
+			/// @brief Recopie une chaîne modifiable, pour qu'elle ne soit pas prise pour une simple adresse.
 			NKENTSEU_API_INLINE int NkFoundationFormatValueDefault(char *value, char *out, size_t outSize) {
 				return snprintf(out, outSize, "%s", value ? value : "");
 			}
 
+			/// @brief Écrit « true » ou « false ».
 			NKENTSEU_API_INLINE int NkFoundationFormatValueDefault(bool value, char *out, size_t outSize) {
 				return snprintf(out, outSize, "%s", value ? "true" : "false");
 			}
 
+			/// @brief Écrit un signed char comme un nombre, pas comme un caractère.
 			NKENTSEU_API_INLINE int NkFoundationFormatValueDefault(signed char value, char *out, size_t outSize) {
 				return snprintf(out, outSize, "%d", static_cast<int>(value));
 			}
 
+			/// @brief Écrit un unsigned char comme un nombre, pas comme un caractère.
 			NKENTSEU_API_INLINE int NkFoundationFormatValueDefault(unsigned char value, char *out, size_t outSize) {
 				return snprintf(out, outSize, "%u", static_cast<unsigned int>(value));
 			}
 
+			/// @brief Écrit un short en décimal.
 			NKENTSEU_API_INLINE int NkFoundationFormatValueDefault(short value, char *out, size_t outSize) {
 				return snprintf(out, outSize, "%d", static_cast<int>(value));
 			}
 
+			/// @brief Écrit un unsigned short en décimal.
 			NKENTSEU_API_INLINE int NkFoundationFormatValueDefault(unsigned short value, char *out, size_t outSize) {
 				return snprintf(out, outSize, "%u", static_cast<unsigned int>(value));
 			}
 
+			/// @brief Écrit un int en décimal.
 			NKENTSEU_API_INLINE int NkFoundationFormatValueDefault(int value, char *out, size_t outSize) {
 				return snprintf(out, outSize, "%d", value);
 			}
 
+			/// @brief Écrit un unsigned int en décimal.
 			NKENTSEU_API_INLINE int NkFoundationFormatValueDefault(unsigned int value, char *out, size_t outSize) {
 				return snprintf(out, outSize, "%u", value);
 			}
 
+			/// @brief Écrit un long en décimal.
 			NKENTSEU_API_INLINE int NkFoundationFormatValueDefault(long value, char *out, size_t outSize) {
 				return snprintf(out, outSize, "%ld", value);
 			}
 
+			/// @brief Écrit un unsigned long en décimal.
 			NKENTSEU_API_INLINE int NkFoundationFormatValueDefault(unsigned long value, char *out, size_t outSize) {
 				return snprintf(out, outSize, "%lu", value);
 			}
 
+			/// @brief Écrit un long long en décimal.
 			NKENTSEU_API_INLINE int NkFoundationFormatValueDefault(long long value, char *out, size_t outSize) {
 				return snprintf(out, outSize, "%lld", value);
 			}
 
+			/// @brief Écrit un unsigned long long en décimal.
 			NKENTSEU_API_INLINE int NkFoundationFormatValueDefault(unsigned long long value, char *out,
 																   size_t outSize) {
 				return snprintf(out, outSize, "%llu", value);
 			}
 
+			/// @brief Écrit un float au format %g.
 			NKENTSEU_API_INLINE int NkFoundationFormatValueDefault(float value, char *out, size_t outSize) {
 				return snprintf(out, outSize, "%g", static_cast<double>(value));
 			}
 
+			/// @brief Écrit un double au format %g.
 			NKENTSEU_API_INLINE int NkFoundationFormatValueDefault(double value, char *out, size_t outSize) {
 				return snprintf(out, outSize, "%g", value);
 			}
 
+			/// @brief Écrit un long double au format %Lg.
 			NKENTSEU_API_INLINE int NkFoundationFormatValueDefault(long double value, char *out, size_t outSize) {
 				return snprintf(out, outSize, "%Lg", value);
 			}
 
 			// Formatage des pointeurs (version générique template)
+
+			/// @brief Écrit l'adresse portée par un pointeur.
+			/// @tparam T Type pointé
 			template <typename T>
 			NKENTSEU_API_INLINE int NkFoundationFormatValueDefault(T *value, char *out, size_t outSize) {
 				return snprintf(out, outSize, "%p", static_cast<void *>(value));
 			}
 
+			/// @brief Écrit l'adresse portée par un pointeur vers une valeur constante.
+			/// @tparam T Type pointé
 			template <typename T>
 			NKENTSEU_API_INLINE int NkFoundationFormatValueDefault(const T *value, char *out, size_t outSize) {
 				return snprintf(out, outSize, "%p", static_cast<const void *>(value));
 			}
 
 			// Fallback pour les types non supportés
+
+			/// @brief Écrit « <unformattable> » pour un type sans formatage connu.
+			/// @tparam T Type non pris en charge
 			template <typename T>
 			NKENTSEU_API_INLINE int NkFoundationFormatValueDefault(const T &, char *out, size_t outSize) {
 				return snprintf(out, outSize, "<unformattable>");
@@ -680,10 +708,11 @@ namespace nkentseu {
  * @param bufferSize Taille du buffer de destination
  * @param fmt Chaîne de format style printf
  * @param ... Arguments de formatage
- * @return Nombre de caractères écrits (sans le null terminator)
+ * @return Longueur du texte complet, sans le zéro final ; supérieure ou égale à bufferSize si le texte
+ *         a été tronqué (valeur de snprintf)
  * @ingroup FoundationLogMacros
  *
- * Wrapper portable autour de snprintf avec vérification de buffer.
+ * Simple appel à snprintf : l'écriture est bornée par bufferSize.
  */
 #define NK_FOUNDATION_SPRINT(buffer, bufferSize, fmt, ...) snprintf((buffer), (bufferSize), (fmt), ##__VA_ARGS__)
 

@@ -12,9 +12,9 @@
 //  - Conversions little-endian / big-endian génériques via templates
 //  - Accès mémoire non-aligné sécurisé via memcpy
 //  - Fonctions combinées lecture/écriture + conversion d'endianness
-//  - Compatible C++11+ avec constexpr pour évaluation à la compilation
+//  - C++17 au minimum (if constexpr dans ByteSwap), avec constexpr pour l'évaluation à la compilation
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
 //            Tous droits réservés.
 // =============================================================================
@@ -135,7 +135,7 @@ namespace nkentseu {
 		 * Utilise un test mémoire avec union pour déterminer l'ordre des octets.
 		 * Utile lorsque la détection compile-time échoue ou pour validation.
 		 *
-		 * @note Cette fonction est constexpr en C++20+ grâce au support des unions constexpr.
+		 * @note Elle n'est pas constexpr : lire les octets d'une union n'est pas permis à la compilation.
 		 */
 		NKENTSEU_FORCE_INLINE NkEndianness NkGetRuntimeEndianness() {
 			union {
@@ -182,12 +182,16 @@ namespace nkentseu {
 
 #if defined(NKENTSEU_ENABLE_LEGACY_PLATFORM_API)
 		/**
+		 * @brief Ancienne énumération de l'ordre des octets, gardée pour le code existant
 		 * @deprecated Utiliser NkEndianness à la place
+		 * @note Little : octet de poids faible en premier ; Big : poids fort en premier ; Unknown : non détecté.
 		 */
 		enum class Endianness { Little, Big, Unknown };
 
 		/**
 		 * @brief Convertir Endianness legacy vers NkEndianness
+		 * @param value Valeur de l'ancienne énumération
+		 * @return La valeur NkEndianness correspondante
 		 * @deprecated Utiliser directement NkEndianness
 		 */
 		NKENTSEU_FORCE_INLINE constexpr NkEndianness NkToEndianness(Endianness value) {
@@ -203,6 +207,8 @@ namespace nkentseu {
 
 		/**
 		 * @brief Convertir NkEndianness vers Endianness legacy
+		 * @param value Valeur NkEndianness
+		 * @return La valeur correspondante de l'ancienne énumération
 		 * @deprecated Utiliser directement NkEndianness
 		 */
 		NKENTSEU_FORCE_INLINE constexpr Endianness NkToLegacyEndianness(NkEndianness value) {
@@ -217,6 +223,8 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @brief Ancien nom de NkGetCompileTimeEndianness()
+		 * @return L'ordre des octets vu à la compilation
 		 * @deprecated Utiliser NkGetCompileTimeEndianness() à la place
 		 */
 		[[deprecated("Use NkGetCompileTimeEndianness()")]]
@@ -225,7 +233,10 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @brief Ancien nom de NkGetRuntimeEndianness()
+		 * @return L'ordre des octets mesuré à l'exécution
 		 * @deprecated Utiliser NkGetRuntimeEndianness() à la place
+		 * @note À vérifier : déclarée constexpr alors qu'elle appelle une fonction qui ne l'est pas.
 		 */
 		[[deprecated("Use NkGetRuntimeEndianness()")]]
 		NKENTSEU_FORCE_INLINE constexpr Endianness GetRuntimeEndianness() {
@@ -233,6 +244,8 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @brief Ancien nom de NkIsLittleEndian()
+		 * @return true si little-endian, false sinon
 		 * @deprecated Utiliser NkIsLittleEndian() à la place
 		 */
 		[[deprecated("Use NkIsLittleEndian()")]]
@@ -241,6 +254,8 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @brief Ancien nom de NkIsBigEndian()
+		 * @return true si big-endian, false sinon
 		 * @deprecated Utiliser NkIsBigEndian() à la place
 		 */
 		[[deprecated("Use NkIsBigEndian()")]]
@@ -290,6 +305,8 @@ namespace nkentseu {
  * @def NK_ENDIAN_UNKNOWN
  * @value 1 si endianness non détectée
  * @ingroup EndiannessMacros
+ * @note NK_LITTLE_ENDIAN et NK_BIG_ENDIAN valent alors 0 tous les deux : ToBigEndian et ToLittleEndian
+ *       inversent toutes deux les octets, et HostToNetwork ne les inverse pas.
  */
 #define NK_ENDIAN_UNKNOWN 1
 #endif
@@ -319,7 +336,8 @@ namespace nkentseu {
 		 * Utilise _byteswap_ushort (MSVC) ou __builtin_bswap16 (GCC/Clang)
 		 * quand disponibles, sinon fallback portable en C++ pur.
 		 *
-		 * @note Fonction constexpr : peut être évaluée à la compilation si l'argument est constant.
+		 * @note Déclarée constexpr : évaluable à la compilation avec GCC et Clang. Avec MSVC, les intrinsèques
+		 *       _byteswap_xxx ne sont pas constexpr ; cela vaut aussi pour les versions 32 et 64 bits.
 		 */
 		NKENTSEU_FORCE_INLINE constexpr uint16_t ByteSwap16(uint16_t value) {
 #if defined(NKENTSEU_COMPILER_MSVC)
@@ -414,6 +432,7 @@ namespace nkentseu {
 		 * appropriée selon la taille du type.
 		 *
 		 * @note static_assert garantit que seuls les types 2/4/8 octets sont acceptés.
+		 * @note Le passage par une union empêche l'évaluation à la compilation.
 		 *
 		 * @example
 		 * @code

@@ -11,9 +11,10 @@
 //  - Macros de convenance pour les fonctionnalités C++ (constexpr, noexcept, etc.)
 //  - Attributs spécifiques au compilateur (packed, restrict, thread_local, etc.)
 //  - Gestion portable des pragmas et warnings
-//  - Aucune dépendance externe — header-only compatible C/C++
+//  - Aucune dépendance externe : en-tête seul, en C++ uniquement (un compilateur C s'arrête sur la
+//    détection du standard, faute de __cplusplus)
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
 //            Tous droits réservés.
 // =============================================================================
@@ -143,18 +144,19 @@
 // Sous-section : Microsoft Visual C++ (MSVC)
 // -------------------------------------------------------------------------
 // Détection via _MSC_VER, macro définie par tous les compilateurs compatibles MSVC.
-// Inclut MinGW-w64 en mode MSVC compatibility.
+// Cette branche est testée avant Clang : clang-cl, qui définit _MSC_VER, est donc vu comme MSVC.
 
 #if defined(_MSC_VER)
 #define NKENTSEU_COMPILER_MSVC
 #define NKENTSEU_COMPILER_VERSION _MSC_VER
 
 /**
- * @brief MSVC 2024 ou supérieur (VS 17.10+)
+ * @brief MSVC de Visual Studio 17.10 ou supérieur
  * @def NKENTSEU_COMPILER_MSVC_2024
  * @ingroup CompilerDetection
  *
- * _MSC_VER >= 1940 correspond à Visual Studio 2024 version 17.10 ou ultérieure.
+ * _MSC_VER >= 1940 correspond à Visual Studio 2022 version 17.10 ou ultérieure.
+ * @note Le suffixe 2024 désigne l'année de la 17.10, pas un produit « Visual Studio 2024 ».
  */
 #if _MSC_VER >= 1940
 #define NKENTSEU_COMPILER_MSVC_2024
@@ -258,8 +260,9 @@
  * @def NKENTSEU_COMPILER_INTEL
  * @ingroup CompilerDetection
  *
- * Définie pour Intel C++ Compiler (ICC) et Intel LLVM-based Compiler (ICX).
- * __INTEL_COMPILER contient la version encodée (ex: 2021 pour ICX 2021).
+ * Définie pour l'Intel C++ Compiler classique (ICC).
+ * __INTEL_COMPILER contient la version encodée (ex: 2021 pour ICC 2021).
+ * @note ICX, fondé sur LLVM, définit __clang__ : il est pris par la branche Clang, pas par celle-ci.
  */
 #define NKENTSEU_COMPILER_INTEL
 #define NKENTSEU_COMPILER_VERSION __INTEL_COMPILER
@@ -326,9 +329,11 @@
 // =========================================================================
 // Détection de la version du standard C++ via __cplusplus.
 // Attention : MSVC nécessite /Zc:__cplusplus pour une détection correcte.
+// Une seule des macros NKENTSEU_CPPxx est définie, celle du standard compilé : elles ne se cumulent
+// pas. Pour écrire « au moins C++17 », tester NKENTSEU_HAS_CPP17.
 
 /**
- * @brief Standard C++23 ou supérieur
+ * @brief Standard C++23 ou supérieur (le plus haut niveau testé)
  * @def NKENTSEU_CPP23
  * @ingroup CppStandards
  *
@@ -337,7 +342,7 @@
  */
 
 /**
- * @brief Standard C++20 ou supérieur
+ * @brief Standard C++20 (non définie au-delà : voir NKENTSEU_HAS_CPP20)
  * @def NKENTSEU_CPP20
  * @ingroup CppStandards
  *
@@ -346,7 +351,7 @@
  */
 
 /**
- * @brief Standard C++17 ou supérieur
+ * @brief Standard C++17 (non définie au-delà : voir NKENTSEU_HAS_CPP17)
  * @def NKENTSEU_CPP17
  * @ingroup CppStandards
  *
@@ -355,7 +360,7 @@
  */
 
 /**
- * @brief Standard C++14 ou supérieur
+ * @brief Standard C++14 (non définie au-delà : voir NKENTSEU_HAS_CPP14)
  * @def NKENTSEU_CPP14
  * @ingroup CppStandards
  *
@@ -364,7 +369,7 @@
  */
 
 /**
- * @brief Standard C++11 ou supérieur
+ * @brief Standard C++11 (non définie au-delà : voir NKENTSEU_HAS_CPP11)
  * @def NKENTSEU_CPP11
  * @ingroup CppStandards
  *
@@ -431,6 +436,8 @@
  *
  * Macro de convenance indiquant que toutes les fonctionnalités C++11
  * listées ci-dessous sont disponibles.
+ * @note Les macros NKENTSEU_HAS_xxx se déduisent de __cplusplus seul : elles disent ce que le standard
+ *       prévoit, pas ce que le compilateur a réellement implémenté.
  */
 
 // -------------------------------------------------------------------------
@@ -770,7 +777,7 @@
 #define NKENTSEU_HAS_DEDUCING_THIS
 
 /**
- * @brief Support de if consteval pour la détection constexpr à l'exécution
+ * @brief Support de if consteval, qui distingue l'évaluation à la compilation de l'exécution
  * @def NKENTSEU_HAS_IF_CONSTEVAL
  * @ingroup Cpp23Features
  */
@@ -878,6 +885,7 @@
  * @def NKENTSEU_NODISCARD_MSG
  * @param msg Chaîne expliquant pourquoi la valeur ne doit pas être ignorée
  * @ingroup CppConvenience
+ * @note La forme avec message date de C++20 ; en C++17 un compilateur peut la signaler.
  */
 #define NKENTSEU_NODISCARD_MSG(msg) [[nodiscard(msg)]]
 
@@ -937,6 +945,7 @@
  *
  * @warning L'accès aux membres non-alignés peut être lent ou provoquer un crash
  * sur certaines architectures (ARM, etc.). Utiliser avec précaution.
+ * @note Vide avec MSVC : y employer NKENTSEU_PACK_BEGIN et NKENTSEU_PACK_END autour de la structure.
  *
  * @example
  * @code
@@ -1070,7 +1079,7 @@
 // Wrappers portables autour des macros prédéfinies par les compilateurs.
 
 /**
- * @brief Nom signé de la fonction actuelle (avec signature complète)
+ * @brief Signature complète de la fonction courante (nom seul avec un compilateur inconnu)
  * @def NKENTSEU_FUNCTION_NAME
  * @ingroup StandardMacros
  *
@@ -1239,11 +1248,17 @@ typedef unsigned __int128 NKENTSEU_uint128;
 #define NKENTSEU_DISABLE_WARNING_PUSH NKENTSEU_PRAGMA(warning(push))
 #define NKENTSEU_DISABLE_WARNING_POP NKENTSEU_PRAGMA(warning(pop))
 #define NKENTSEU_DISABLE_WARNING(warningNumber) NKENTSEU_PRAGMA(warning(disable : warningNumber))
-/** @brief Désactive un avertissement de MSVC ; ne fait rien avec un autre compilateur. */
+/** @brief Désactive un avertissement de MSVC ; ne fait rien avec GCC ou Clang. */
 #define NKENTSEU_DISABLE_WARNING_MSVC(x) NKENTSEU_DISABLE_WARNING(x)
-/** @brief Désactive un avertissement de Clang ; ne fait rien avec un autre compilateur. */
+/**
+ * @brief Désactive un avertissement de Clang ; ne fait rien avec MSVC.
+ * @note Agit aussi avec GCC : les deux branches GNU ne sont pas distinguées.
+ */
 #define NKENTSEU_DISABLE_WARNING_CLANG(x)
-/** @brief Désactive un avertissement de GCC ; ne fait rien avec un autre compilateur. */
+/**
+ * @brief Désactive un avertissement de GCC ; ne fait rien avec MSVC.
+ * @note Agit aussi avec Clang : les deux branches GNU ne sont pas distinguées.
+ */
 #define NKENTSEU_DISABLE_WARNING_GCC(x)
 #elif defined(NKENTSEU_COMPILER_GCC) || defined(NKENTSEU_COMPILER_CLANG)
 #define NKENTSEU_DISABLE_WARNING_PUSH NKENTSEU_PRAGMA(GCC diagnostic push)
@@ -1279,6 +1294,8 @@ typedef unsigned __int128 NKENTSEU_uint128;
 // Sous-section : Messages informatifs pour le debug de compilation
 // -------------------------------------------------------------------------
 // Optionnel : définir NKENTSEU_COMPILER_DEBUG pour afficher les détections.
+// @note À vérifier : le premier message porte des directives #if entre les parenthèses de
+//       #pragma message, ce que le préprocesseur n'interprète pas.
 
 #ifdef NKENTSEU_COMPILER_DEBUG
 #pragma message(                                                                                                                                                                                    \

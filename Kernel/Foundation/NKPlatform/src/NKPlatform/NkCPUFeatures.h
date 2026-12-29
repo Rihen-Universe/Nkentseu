@@ -14,7 +14,7 @@
 //  - API ergonomique avec macros de convenance pour les checks courants
 //  - Compatible x86/x64, ARM/ARM64, avec fallback portable
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
 //            Tous droits réservés.
 // =============================================================================
@@ -75,6 +75,9 @@ namespace nkentseu {
 		 *
 		 * @note Les valeurs par défaut sont conservatrices et peuvent être
 		 * mises à jour par la détection runtime si disponible.
+		 * @note Lecture complète sur processeur Intel seulement. AMD : ligne, L2 et L3 (le L1 garde sa
+		 *       valeur par défaut). macOS et iOS sur ARM : ligne, L1 données, L2 et L3. Ailleurs sur ARM,
+		 *       toutes les valeurs par défaut restent.
 		 */
 		struct NKENTSEU_CLASS_EXPORT NkCacheInfo {
 				/**
@@ -124,6 +127,7 @@ namespace nkentseu {
 		struct NKENTSEU_CLASS_EXPORT NkCPUTopology {
 				/**
 				 * @brief Nombre de cœurs physiques réels
+				 * @note Sous Linux et Android il n'est pas mesuré : il vaut le nombre de cœurs logiques.
 				 */
 				int32_t numPhysicalCores;
 
@@ -134,6 +138,7 @@ namespace nkentseu {
 
 				/**
 				 * @brief Nombre de sockets CPU dans le système
+				 * @note Pas de détection : toujours 1.
 				 */
 				int32_t numSockets;
 
@@ -160,6 +165,10 @@ namespace nkentseu {
 		 * Liste exhaustive des jeux d'instructions vectoriels supportés
 		 * par le CPU. Utilisé pour sélectionner le chemin de code optimal
 		 * à l'exécution (dispatch runtime).
+		 *
+		 * @note Sur x86, seul CPUID est lu : la prise en charge des registres AVX par le système
+		 *       d'exploitation n'est pas vérifiée. Sur ARM 32 bits, NEON vient de la compilation.
+		 *       SVE et SVE2 ne sont cherchés que sous Linux et Android en ARM64.
 		 *
 		 * @example
 		 * @code
@@ -253,6 +262,8 @@ namespace nkentseu {
 		 *
 		 * Contient les détections pour les extensions spécialisées :
 		 * chiffrement matériel, manipulation de bits, virtualisation, etc.
+		 *
+		 * @note Détection sur x86 et x64 seulement : ailleurs tous les drapeaux restent à false.
 		 */
 		struct NKENTSEU_CLASS_EXPORT NkExtendedFeatures {
 				// -----------------------------------------------------------------
@@ -310,7 +321,11 @@ namespace nkentseu {
 				// Virtualisation
 				// -----------------------------------------------------------------
 
-				/** @brief Support de VMX (Intel VT-x) */
+				/**
+				 * @brief Support de VMX (Intel VT-x)
+				 * @note À vérifier : la détection lit le bit 5 d'ECX après la feuille 0x80000001 (celui de LZCNT),
+				 *       pas après la feuille 1 ; la valeur n'est pas fiable.
+				 */
 				bool hasVMX;
 
 				/** @brief Support de SVM (AMD-V) */
@@ -335,7 +350,7 @@ namespace nkentseu {
 		 * du processeur hôte. Utilise CPUID sur x86/x64 et les APIs système
 		 * sur ARM/Linux/macOS/Windows.
 		 *
-		 * @note La détection est effectuée une seule fois à la première appel
+		 * @note La détection est effectuée une seule fois, au premier appel
 		 * de Get(), puis les résultats sont mis en cache pour les appels suivants.
 		 *
 		 * @example
@@ -415,13 +430,14 @@ namespace nkentseu {
 
 				/**
 				 * @brief Fréquence de base en MHz
-				 * @note Peut être 0 si la détection échoue
+				 * @note Peut être 0 si la détection échoue. Sous Linux et Android, c'est la fréquence lue dans
+				 *       /proc/cpuinfo au moment de la détection, pas la fréquence de base du constructeur.
 				 */
 				int32_t baseFrequency;
 
 				/**
 				 * @brief Fréquence maximale en MHz (Turbo)
-				 * @note Peut être égal à baseFrequency si non détecté
+				 * @note Le mode Turbo n'est détecté nulle part : toujours égale à baseFrequency.
 				 */
 				int32_t maxFrequency;
 
@@ -647,6 +663,8 @@ namespace nkentseu {
 
 #if defined(NKENTSEU_ENABLE_LEGACY_PLATFORM_API)
 		/**
+		 * @brief Ancien nom de NkHasSSE2()
+		 * @return true si SSE2 est supporté
 		 * @deprecated Utiliser NkHasSSE2() à la place
 		 */
 		[[deprecated("Use NkHasSSE2()")]]
@@ -655,6 +673,8 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @brief Ancien nom de NkHasAVX()
+		 * @return true si AVX est supporté
 		 * @deprecated Utiliser NkHasAVX() à la place
 		 */
 		[[deprecated("Use NkHasAVX()")]]
@@ -663,6 +683,8 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @brief Ancien nom de NkHasAVX2()
+		 * @return true si AVX2 est supporté
 		 * @deprecated Utiliser NkHasAVX2() à la place
 		 */
 		[[deprecated("Use NkHasAVX2()")]]
@@ -671,6 +693,8 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @brief Ancien nom de NkHasAVX512()
+		 * @return true si AVX-512 Foundation est supporté
 		 * @deprecated Utiliser NkHasAVX512() à la place
 		 */
 		[[deprecated("Use NkHasAVX512()")]]
@@ -679,6 +703,8 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @brief Ancien nom de NkHasNEON()
+		 * @return true si NEON est supporté
 		 * @deprecated Utiliser NkHasNEON() à la place
 		 */
 		[[deprecated("Use NkHasNEON()")]]
@@ -687,6 +713,8 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @brief Ancien nom de NkHasFMA()
+		 * @return true si FMA est supporté
 		 * @deprecated Utiliser NkHasFMA() à la place
 		 */
 		[[deprecated("Use NkHasFMA()")]]
@@ -695,6 +723,8 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @brief Ancien nom de NkGetCacheLineSize()
+		 * @return Taille de ligne de cache en octets
 		 * @deprecated Utiliser NkGetCacheLineSize() à la place
 		 */
 		[[deprecated("Use NkGetCacheLineSize()")]]
@@ -703,6 +733,8 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @brief Ancien nom de NkGetPhysicalCoreCount()
+		 * @return Nombre de cœurs physiques
 		 * @deprecated Utiliser NkGetPhysicalCoreCount() à la place
 		 */
 		[[deprecated("Use NkGetPhysicalCoreCount()")]]
@@ -711,6 +743,8 @@ namespace nkentseu {
 		}
 
 		/**
+		 * @brief Ancien nom de NkGetLogicalCoreCount()
+		 * @return Nombre de cœurs logiques
 		 * @deprecated Utiliser NkGetLogicalCoreCount() à la place
 		 */
 		[[deprecated("Use NkGetLogicalCoreCount()")]]
