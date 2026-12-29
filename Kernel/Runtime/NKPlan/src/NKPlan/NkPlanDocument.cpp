@@ -1,10 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKPlan/NkPlanDocument.cpp — le lecteur et l'écrivain du format .nkplan (voir l'en-tête), sans std.
 // =============================================================================
 #include "NKPlan/NkPlanDocument.h"
 #include "NKPlan/NkPlanShapes.h" // (FORMES-2) les côtés d'une salle polygonale, pour vérifier ses ouvertures
-#include "NKPlan/NkPlanModel.h" // (FORMES-2) la hauteur des portes, pour une salle sphérique
+#include "NKPlan/NkPlanModel.h"	 // (FORMES-2) la hauteur des portes, pour une salle sphérique
 #include "NKPlatform/NkEnv.h"
 #include "NKFileSystem/NkFile.h"
 
@@ -46,15 +48,16 @@ namespace nkentseu {
 
 			/// Un mot de la ligne : nu (un mot-clé, un identifiant, un nombre) ou cité (un texte entre guillemets).
 			struct Token {
-				NkString text;
-				bool cites = false;
+					NkString text;
+					bool cites = false;
 			};
 
 			bool IsSpace(char c) {
 				return c == ' ' || c == '\t';
 			}
 
-			/// Coupe une ligne en jetons. Faux (et la phrase) si un guillemet n'est pas fermé ou un échappement inconnu.
+			/// Coupe une ligne en jetons. Faux (et la phrase) si un guillemet n'est pas fermé ou un échappement
+			/// inconnu.
 			bool Split(const char *l, nk_size n, NkVector<Token> &output, NkString &sentence) {
 				output.Clear();
 				nk_size i = 0;
@@ -87,7 +90,7 @@ namespace nkentseu {
 									j.text.Append('\n');
 								else {
 									sentence = NkString("échappement inconnu « \\") + NkString(&l[i + 1], 1) +
-											 " » (seuls \\\\, \\\" et \\n existent)";
+											   " » (seuls \\\\, \\\" et \\n existent)";
 									return false;
 								}
 								i += 2;
@@ -126,8 +129,8 @@ namespace nkentseu {
 				const char *p = s.CStr();
 				for (nk_size i = 0; i < s.Length(); ++i) {
 					const char c = p[i];
-					const bool ok = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_' ||
-									c == '-';
+					const bool ok = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') ||
+									c == '_' || c == '-';
 					if (!ok)
 						return false;
 				}
@@ -136,92 +139,103 @@ namespace nkentseu {
 
 			/// Le curseur sur les jetons d'une ligne : chaque lecture qui échoue écrit une phrase claire.
 			struct Cursor {
-				const NkVector<Token> &t;
-				nk_size i;
-				nk_int32 line;
-				NkPlanError &err;
+					const NkVector<Token> &t;
+					nk_size i;
+					nk_int32 line;
+					NkPlanError &err;
 
-				bool Finished() const {
-					return i >= t.Size();
-				}
-				bool Failure(const NkString &sentence) {
-					err.line = line;
-					err.message = Line(line) + sentence;
-					return false;
-				}
-				bool Missing(const char *quoi) {
-					return Failure(NkString("il manque ") + quoi + " après « " + t[0].text + " »");
-				}
-				/// Le mot-clé attendu, nu.
-				bool Word(const char *expected) {
-					if (Finished())
-						return Failure(NkString("il manque « ") + expected + " » dans « " + t[0].text + " »");
-					if (t[i].cites || !(t[i].text == expected))
-						return Failure(NkString("« ") + expected + " » attendu, lu « " + t[i].text + " »");
-					++i;
-					return true;
-				}
-				/// Le prochain mot est-il ce mot-clé (nu) ? S'il l'est, il est consommé.
-				bool Si(const char *word) {
-					if (!Finished() && !t[i].cites && t[i].text == word) {
+					bool Finished() const {
+						return i >= t.Size();
+					}
+
+					bool Failure(const NkString &sentence) {
+						err.line = line;
+						err.message = Line(line) + sentence;
+						return false;
+					}
+
+					bool Missing(const char *quoi) {
+						return Failure(NkString("il manque ") + quoi + " après « " + t[0].text + " »");
+					}
+
+					/// Le mot-clé attendu, nu.
+					bool Word(const char *expected) {
+						if (Finished())
+							return Failure(NkString("il manque « ") + expected + " » dans « " + t[0].text + " »");
+						if (t[i].cites || !(t[i].text == expected))
+							return Failure(NkString("« ") + expected + " » attendu, lu « " + t[i].text + " »");
 						++i;
 						return true;
 					}
-					return false;
-				}
-				bool Ident(NkString &output, const char *quoi) {
-					if (Finished())
-						return Missing(quoi);
-					if (t[i].cites || !IsIdent(t[i].text))
-						return Failure(NkString("« ") + t[i].text + " » n'est pas un identifiant valide pour " + quoi +
-									 " (lettres sans accent, chiffres, _ et -)");
-					output = t[i].text;
-					++i;
-					return true;
-				}
-				bool Text(NkString &output, const char *quoi) {
-					if (Finished())
-						return Missing(quoi);
-					if (!t[i].cites)
-						return Failure(NkString(quoi) + " s'écrit entre guillemets (lu « " + t[i].text + " »)");
-					output = t[i].text;
-					++i;
-					return true;
-				}
-				bool Number(nk_int64 &output, const char *quoi) {
-					if (Finished())
-						return Missing(quoi);
-					if (t[i].cites || !NkPlanParseNumber(t[i].text.CStr(), output))
-						return Failure(NkString("« ") + t[i].text + " » n'est pas un nombre pour " + quoi +
-									 " (point décimal, quatre décimales au plus)");
-					++i;
-					return true;
-				}
-				bool Direction(NkPlanOrientation &output) {
-					if (Finished())
-						return Missing("le sens du mur (v ou h)");
-					if (!t[i].cites && t[i].text == "v")
-						output = NkPlanOrientation::NK_PlanOrientation_V;
-					else if (!t[i].cites && t[i].text == "h")
-						output = NkPlanOrientation::NK_PlanOrientation_H;
-					else
-						return Failure(NkString("le mur est « v » (x constant) ou « h » (y constant), pas « ") + t[i].text +
-									 " »");
-					++i;
-					return true;
-				}
-				bool Rect(NkPlanRect &r, const char *quoi) {
-					if (!Number(r.x0, quoi) || !Number(r.y0, quoi) || !Number(r.x1, quoi) || !Number(r.y1, quoi))
+
+					/// Le prochain mot est-il ce mot-clé (nu) ? S'il l'est, il est consommé.
+					bool Si(const char *word) {
+						if (!Finished() && !t[i].cites && t[i].text == word) {
+							++i;
+							return true;
+						}
 						return false;
-					if (r.x0 >= r.x1 || r.y0 >= r.y1)
-						return Failure(NkString(quoi) + " est vide ou retourné (il faut x0 < x1 et y0 < y1)");
-					return true;
-				}
-				bool End() {
-					if (!Finished())
-						return Failure(NkString("mot en trop « ") + t[i].text + " » à la fin de « " + t[0].text + " »");
-					return true;
-				}
+					}
+
+					bool Ident(NkString &output, const char *quoi) {
+						if (Finished())
+							return Missing(quoi);
+						if (t[i].cites || !IsIdent(t[i].text))
+							return Failure(NkString("« ") + t[i].text + " » n'est pas un identifiant valide pour " +
+										   quoi + " (lettres sans accent, chiffres, _ et -)");
+						output = t[i].text;
+						++i;
+						return true;
+					}
+
+					bool Text(NkString &output, const char *quoi) {
+						if (Finished())
+							return Missing(quoi);
+						if (!t[i].cites)
+							return Failure(NkString(quoi) + " s'écrit entre guillemets (lu « " + t[i].text + " »)");
+						output = t[i].text;
+						++i;
+						return true;
+					}
+
+					bool Number(nk_int64 &output, const char *quoi) {
+						if (Finished())
+							return Missing(quoi);
+						if (t[i].cites || !NkPlanParseNumber(t[i].text.CStr(), output))
+							return Failure(NkString("« ") + t[i].text + " » n'est pas un nombre pour " + quoi +
+										   " (point décimal, quatre décimales au plus)");
+						++i;
+						return true;
+					}
+
+					bool Direction(NkPlanOrientation &output) {
+						if (Finished())
+							return Missing("le sens du mur (v ou h)");
+						if (!t[i].cites && t[i].text == "v")
+							output = NkPlanOrientation::NK_PlanOrientation_V;
+						else if (!t[i].cites && t[i].text == "h")
+							output = NkPlanOrientation::NK_PlanOrientation_H;
+						else
+							return Failure(NkString("le mur est « v » (x constant) ou « h » (y constant), pas « ") +
+										   t[i].text + " »");
+						++i;
+						return true;
+					}
+
+					bool Rect(NkPlanRect &r, const char *quoi) {
+						if (!Number(r.x0, quoi) || !Number(r.y0, quoi) || !Number(r.x1, quoi) || !Number(r.y1, quoi))
+							return false;
+						if (r.x0 >= r.x1 || r.y0 >= r.y1)
+							return Failure(NkString(quoi) + " est vide ou retourné (il faut x0 < x1 et y0 < y1)");
+						return true;
+					}
+
+					bool End() {
+						if (!Finished())
+							return Failure(NkString("mot en trop « ") + t[i].text + " » à la fin de « " + t[0].text +
+										   " »");
+						return true;
+					}
 			};
 
 			void Escape(NkString &out, const NkString &s) {
@@ -307,7 +321,8 @@ namespace nkentseu {
 						if (!c.Number(f.cx, "le centre") || !c.Number(f.cy, "le centre") || !c.Number(f.r, "le rayon"))
 							return false;
 						if (f.r <= 0)
-							return c.Failure(sphere ? "le rayon d'une salle sphérique doit être positif" : "le rayon d'une salle ronde doit être positif");
+							return c.Failure(sphere ? "le rayon d'une salle sphérique doit être positif"
+													: "le rayon d'une salle ronde doit être positif");
 					} else if (c.Si("poly")) {
 						f.kind = NkPlanShapeKind::NK_PlanShapeKind_Polygon_Hall;
 						while (NumberFollows(c)) {
@@ -319,10 +334,12 @@ namespace nkentseu {
 						if (f.points.Size() < 3)
 							return c.Failure("une salle polygonale a au moins trois sommets (« poly x y x y x y »)");
 						if (!Convex(f.points))
-							return c.Failure("une salle polygonale doit être CONVEXE, sans sommet aligné ni répété (une pièce "
-										   "en L s'écrit en rectangles)");
+							return c.Failure(
+								"une salle polygonale doit être CONVEXE, sans sommet aligné ni répété (une pièce "
+								"en L s'écrit en rectangles)");
 					} else
-						return c.Failure("une salle est « cercle cx cy r », « sphere cx cy r » ou « poly x y x y ... »");
+						return c.Failure(
+							"une salle est « cercle cx cy r », « sphere cx cy r » ou « poly x y x y ... »");
 				} else if (kind == "mur") {
 					if (!c.Word("arc"))
 						return false;
@@ -335,7 +352,8 @@ namespace nkentseu {
 					if (f.a1 <= f.a0 || f.a1 - f.a0 > 360 * NK_PLAN_UNITS_PER_METER)
 						return c.Failure("un mur en arc va de a0 à a1 > a0, sur un tour au plus");
 				} else if (kind == "colonne" || kind == "coupole") {
-					f.kind = kind == "colonne" ? NkPlanShapeKind::NK_PlanShapeKind_Column : NkPlanShapeKind::NK_PlanShapeKind_Dome;
+					f.kind = kind == "colonne" ? NkPlanShapeKind::NK_PlanShapeKind_Column
+											   : NkPlanShapeKind::NK_PlanShapeKind_Dome;
 					if (!c.Number(f.cx, "le centre") || !c.Number(f.cy, "le centre") || !c.Number(f.r, "le rayon"))
 						return false;
 					if (f.r <= 0)
@@ -360,7 +378,8 @@ namespace nkentseu {
 						if (f.pitch <= 0 || f.pitch >= 80 * NK_PLAN_UNITS_PER_METER)
 							return c.Failure("la pente d'un toit est entre 0 et 80 degrés");
 					}
-					if (f.kind == NkPlanShapeKind::NK_PlanShapeKind_Gable_Roof || f.kind == NkPlanShapeKind::NK_PlanShapeKind_Vault_Roof) {
+					if (f.kind == NkPlanShapeKind::NK_PlanShapeKind_Gable_Roof ||
+						f.kind == NkPlanShapeKind::NK_PlanShapeKind_Vault_Roof) {
 						if (!c.Word("faitage"))
 							return false;
 						if (c.Si("x"))
@@ -375,28 +394,34 @@ namespace nkentseu {
 						return false;
 					f.kind = NkPlanShapeKind::NK_PlanShapeKind_Spiral_Stair;
 					nk_int64 steps = 0;
-					if (!c.Number(f.cx, "le centre") || !c.Number(f.cy, "le centre") || !c.Number(f.r, "le rayon intérieur") ||
-						!c.Number(f.r2, "le rayon extérieur") || !c.Word("depart") || !c.Number(f.a0, "l'angle de départ") ||
-						!c.Word("tour") || !c.Number(f.a1, "l'angle parcouru") || !c.Word("marches") ||
+					if (!c.Number(f.cx, "le centre") || !c.Number(f.cy, "le centre") ||
+						!c.Number(f.r, "le rayon intérieur") || !c.Number(f.r2, "le rayon extérieur") ||
+						!c.Word("depart") || !c.Number(f.a0, "l'angle de départ") || !c.Word("tour") ||
+						!c.Number(f.a1, "l'angle parcouru") || !c.Word("marches") ||
 						!c.Number(steps, "le nombre de marches"))
 						return false;
 					if (f.r < 0 || f.r2 <= f.r)
 						return c.Failure("un escalier tournant a 0 <= rayon intérieur < rayon extérieur");
 					if (f.a1 == 0 || f.a1 > 720 * NK_PLAN_UNITS_PER_METER || f.a1 < -720 * NK_PLAN_UNITS_PER_METER)
 						return c.Failure("un escalier tournant parcourt un angle non nul, deux tours au plus");
-					if (steps % NK_PLAN_UNITS_PER_METER != 0 || steps < 2 * NK_PLAN_UNITS_PER_METER || steps > 200 * NK_PLAN_UNITS_PER_METER)
+					if (steps % NK_PLAN_UNITS_PER_METER != 0 || steps < 2 * NK_PLAN_UNITS_PER_METER ||
+						steps > 200 * NK_PLAN_UNITS_PER_METER)
 						return c.Failure("un escalier tournant a un nombre entier de marches, de 2 à 200");
 					f.steps = static_cast<nk_int32>(steps / NK_PLAN_UNITS_PER_METER);
 				} else
 					return c.Failure(NkString("forme inconnue « ") + kind +
-								   " » (attendus : salle, mur arc, colonne, coupole, toit, escalier tournant)");
+									 " » (attendus : salle, mur arc, colonne, coupole, toit, escalier tournant)");
 				// les options, dans un ordre libre
 				while (!c.Finished()) {
 					if (c.Si("ep")) {
 						// (FORMES-2) aussi l'épaisseur de la coque d'une voûte
-						if (f.kind != NkPlanShapeKind::NK_PlanShapeKind_Round_Hall && f.kind != NkPlanShapeKind::NK_PlanShapeKind_Polygon_Hall &&
-							f.kind != NkPlanShapeKind::NK_PlanShapeKind_Arc_Wall && f.kind != NkPlanShapeKind::NK_PlanShapeKind_Dome && f.kind != NkPlanShapeKind::NK_PlanShapeKind_Vault_Roof)
-							return c.Failure("« ep » ne vaut que pour une salle, un mur en arc, une coupole ou une voûte");
+						if (f.kind != NkPlanShapeKind::NK_PlanShapeKind_Round_Hall &&
+							f.kind != NkPlanShapeKind::NK_PlanShapeKind_Polygon_Hall &&
+							f.kind != NkPlanShapeKind::NK_PlanShapeKind_Arc_Wall &&
+							f.kind != NkPlanShapeKind::NK_PlanShapeKind_Dome &&
+							f.kind != NkPlanShapeKind::NK_PlanShapeKind_Vault_Roof)
+							return c.Failure(
+								"« ep » ne vaut que pour une salle, un mur en arc, une coupole ou une voûte");
 						if (!c.Number(f.thickness, "l'épaisseur"))
 							return false;
 						if (f.thickness <= 0)
@@ -409,7 +434,8 @@ namespace nkentseu {
 						if (f.height <= 0)
 							return c.Failure("la hauteur d'une colonne doit être positive");
 					} else if (c.Si("debord")) {
-						if (f.kind != NkPlanShapeKind::NK_PlanShapeKind_Gable_Roof && f.kind != NkPlanShapeKind::NK_PlanShapeKind_Hip_Roof &&
+						if (f.kind != NkPlanShapeKind::NK_PlanShapeKind_Gable_Roof &&
+							f.kind != NkPlanShapeKind::NK_PlanShapeKind_Hip_Roof &&
 							f.kind != NkPlanShapeKind::NK_PlanShapeKind_Vault_Roof)
 							return c.Failure("« debord » ne vaut que pour un toit");
 						if (!c.Number(f.overhang, "le débord"))
@@ -433,9 +459,11 @@ namespace nkentseu {
 					return c.Failure("le mur d'une salle ronde est plus épais que son diamètre");
 				// (FORMES-2) la coque d'une voûte est moins épaisse que sa demi-portée
 				if (f.kind == NkPlanShapeKind::NK_PlanShapeKind_Vault_Roof) {
-					const nk_int64 span = f.ridge == NkPlanOrientation::NK_PlanOrientation_H ? f.rect.y1 - f.rect.y0 : f.rect.x1 - f.rect.x0;
+					const nk_int64 span = f.ridge == NkPlanOrientation::NK_PlanOrientation_H ? f.rect.y1 - f.rect.y0
+																							 : f.rect.x1 - f.rect.x0;
 					if (span <= 0 || 2 * f.thickness >= span)
-						return c.Failure("une voûte couvre un rectangle de portée positive, plus large que deux fois son épaisseur");
+						return c.Failure(
+							"une voûte couvre un rectangle de portée positive, plus large que deux fois son épaisseur");
 				}
 				return true;
 			}
@@ -448,9 +476,9 @@ namespace nkentseu {
 						return false;
 				} else if (!c.Si("fenetre"))
 					return c.Failure("une ouverture est « porte <type> » ou « fenetre »");
-				// (FORMES-2) sur une salle polygonale, l'ouverture se place par « cote k centre c » au lieu de « angle a »
-				// (avant : « angle » seul, voir la ligne en commentaire)
-				// if (!c.Mot("sur") || !c.Ident(o.forme, "la forme percée") || !c.Mot("angle") || !c.Nombre(o.angle, "l'angle") ||
+				// (FORMES-2) sur une salle polygonale, l'ouverture se place par « cote k centre c » au lieu de « angle
+				// a » (avant : « angle » seul, voir la ligne en commentaire) if (!c.Mot("sur") || !c.Ident(o.forme, "la
+				// forme percée") || !c.Mot("angle") || !c.Nombre(o.angle, "l'angle") ||
 				//	!c.Mot("largeur") || !c.Nombre(o.largeur, "la largeur"))
 				//	return false;
 				if (!c.Word("sur") || !c.Ident(o.shape, "la forme percée"))
@@ -459,7 +487,8 @@ namespace nkentseu {
 					nk_int64 k = 0;
 					if (!c.Number(k, "le numéro du côté"))
 						return false;
-					if (k % NK_PLAN_UNITS_PER_METER != 0 || k < NK_PLAN_UNITS_PER_METER || k > 1000 * NK_PLAN_UNITS_PER_METER)
+					if (k % NK_PLAN_UNITS_PER_METER != 0 || k < NK_PLAN_UNITS_PER_METER ||
+						k > 1000 * NK_PLAN_UNITS_PER_METER)
 						return c.Failure("le côté percé est un numéro entier, 1 pour le côté du 1er sommet au 2e");
 					o.side = static_cast<nk_int32>(k / NK_PLAN_UNITS_PER_METER);
 					if (!c.Word("centre") || !c.Number(o.center, "la distance du 1er sommet du côté au milieu"))
@@ -471,7 +500,8 @@ namespace nkentseu {
 				if (o.width <= 0)
 					return c.Failure("la largeur d'une ouverture doit être positive");
 				if (!o.door) {
-					if (!c.Word("allege") || !c.Number(o.sill, "l'allège") || !c.Word("hauteur") || !c.Number(o.height, "la hauteur"))
+					if (!c.Word("allege") || !c.Number(o.sill, "l'allège") || !c.Word("hauteur") ||
+						!c.Number(o.height, "la hauteur"))
 						return false;
 					if (o.sill < 0 || o.height <= 0)
 						return c.Failure("une fenêtre a une allège positive ou nulle et une hauteur positive");
@@ -499,7 +529,8 @@ namespace nkentseu {
 			}
 
 			/// Les références d'un niveau, vérifiées quand il est entièrement lu.
-			/// (FORMES-2) « murExt » : l'épaisseur des murs extérieurs du plan, pour les côtés percés d'une salle polygonale.
+			/// (FORMES-2) « murExt » : l'épaisseur des murs extérieurs du plan, pour les côtés percés d'une salle
+			/// polygonale.
 			bool CheckLevel(const NkPlanLevel &n, nk_int64 wallExt, NkPlanError &err) {
 				auto failure = [&err](nk_int32 l, const NkString &sentence) {
 					err.line = l;
@@ -510,16 +541,19 @@ namespace nkentseu {
 				for (nk_size i = 0; i < n.noWallPairs.Size(); ++i) {
 					const NkPlanPair &p = n.noWallPairs[i];
 					if (!RoomOrOutside(n, p.a) || !RoomOrOutside(n, p.b))
-						return failure(p.line, NkString("« sans_mur » cite une pièce inconnue du niveau « ") + n.id + " »");
+						return failure(p.line,
+									   NkString("« sans_mur » cite une pièce inconnue du niveau « ") + n.id + " »");
 				}
 				for (nk_size i = 0; i < n.lowWalls.Size(); ++i) {
 					const NkPlanPair &p = n.lowWalls[i];
 					if (!RoomOrOutside(n, p.a) || !RoomOrOutside(n, p.b))
-						return failure(p.line, NkString("« muret » cite une pièce inconnue du niveau « ") + n.id + " »");
+						return failure(p.line,
+									   NkString("« muret » cite une pièce inconnue du niveau « ") + n.id + " »");
 				}
 				for (nk_size i = 0; i < n.solidWalls.Size(); ++i)
 					if (NkPlanRoomIndex(n, n.solidWalls[i].room) < 0)
-						return failure(n.solidWalls[i].line, NkString("« plein » cite une pièce inconnue « ") + n.solidWalls[i].room + " »");
+						return failure(n.solidWalls[i].line,
+									   NkString("« plein » cite une pièce inconnue « ") + n.solidWalls[i].room + " »");
 				for (nk_size i = 0; i < n.doors.Size(); ++i) {
 					const NkPlanDoor &d = n.doors[i];
 					if (!RoomOrOutside(n, d.a))
@@ -527,27 +561,29 @@ namespace nkentseu {
 					if (!RoomOrOutside(n, d.b))
 						return failure(d.line, NkString("la porte cite une pièce inconnue « ") + d.b + " »");
 					if (!d.toward.Empty() && !(d.toward == d.a) && !(d.toward == d.b))
-						return failure(d.line, NkString("la porte s'ouvre vers « ") + d.toward + " », qui n'est ni « " + d.a +
-												  " » ni « " + d.b + " »");
+						return failure(d.line, NkString("la porte s'ouvre vers « ") + d.toward + " », qui n'est ni « " +
+												   d.a + " » ni « " + d.b + " »");
 				}
 				for (nk_size i = 0; i < n.windows.Size(); ++i) {
 					const NkPlanWindow &f = n.windows[i];
 					if (NkPlanRoomIndex(n, f.room) < 0)
 						return failure(f.line, NkString("la fenêtre cite une pièce inconnue « ") + f.room + " »");
 					if (!f.toward.Empty() && !RoomOrOutside(n, f.toward))
-						return failure(f.line, NkString("la fenêtre donne sur une pièce inconnue « ") + f.toward + " »");
+						return failure(f.line,
+									   NkString("la fenêtre donne sur une pièce inconnue « ") + f.toward + " »");
 				}
 				for (nk_size i = 0; i < n.rooms.Size(); ++i) {
 					const NkPlanRoom &q = n.rooms[i];
 					if (!q.bedroom.Empty() && NkPlanRoomIndex(n, q.bedroom) < 0)
 						return failure(q.line, NkString("la pièce « ") + q.id + " » dépend d'une chambre inconnue « " +
-												  q.bedroom + " »");
+												   q.bedroom + " »");
 				}
-				// (version 3) une forme ne porte pas le nom d'une pièce écrite après elle ; une ouverture courbe perce le mur
-				// d'une salle ronde ou d'un mur en arc, dans son étendue, sans chevaucher une autre ouverture
+				// (version 3) une forme ne porte pas le nom d'une pièce écrite après elle ; une ouverture courbe perce
+				// le mur d'une salle ronde ou d'un mur en arc, dans son étendue, sans chevaucher une autre ouverture
 				for (nk_size i = 0; i < n.shapes.Size(); ++i)
 					if (NkPlanRoomIndex(n, n.shapes[i].id) >= 0)
-						return failure(n.shapes[i].line, NkString("le nom « ") + n.shapes[i].id + " » est déjà pris par une pièce");
+						return failure(n.shapes[i].line,
+									   NkString("le nom « ") + n.shapes[i].id + " » est déjà pris par une pièce");
 				const double kHalfTurnTenThousandths = 1800000.0, kPi = 3.14159265358979323846;
 				for (nk_size i = 0; i < n.curvedOpenings.Size(); ++i) {
 					const NkPlanCurvedOpening &o = n.curvedOpenings[i];
@@ -555,66 +591,85 @@ namespace nkentseu {
 					if (k < 0)
 						return failure(o.line, NkString("l'ouverture perce une forme inconnue « ") + o.shape + " »");
 					const NkPlanShape &f = n.shapes[static_cast<nk_size>(k)];
-					// (FORMES-2) une salle polygonale se perce par « cote k centre c » ; avant : salle ronde ou mur en arc seuls
-					// if (f.genre != NkPlanShapeKind::NK_PlanShapeKind_Round_Hall && f.genre != NkPlanShapeKind::NK_PlanShapeKind_Arc_Wall)
-					//	return echec(o.ligne, NkString("une ouverture courbe perce une salle ronde ou un mur en arc, pas « ") + f.id + " »");
+					// (FORMES-2) une salle polygonale se perce par « cote k centre c » ; avant : salle ronde ou mur en
+					// arc seuls if (f.genre != NkPlanShapeKind::NK_PlanShapeKind_Round_Hall && f.genre !=
+					// NkPlanShapeKind::NK_PlanShapeKind_Arc_Wall)
+					//	return echec(o.ligne, NkString("une ouverture courbe perce une salle ronde ou un mur en arc, pas
+					// « ") + f.id + " »");
 					if (o.side > 0 && f.kind != NkPlanShapeKind::NK_PlanShapeKind_Polygon_Hall)
-						return failure(o.line, NkString("« cote » place une ouverture sur une salle polygonale, pas sur « ") + f.id + " »");
-					if (o.side == 0 && f.kind != NkPlanShapeKind::NK_PlanShapeKind_Round_Hall && f.kind != NkPlanShapeKind::NK_PlanShapeKind_Arc_Wall)
-						return failure(o.line, NkString("une ouverture par angle perce une salle ronde ou un mur en arc ; une salle "
-													   "polygonale se perce par « cote k centre c », pas « ") +
-												  f.id + " »");
+						return failure(o.line,
+									   NkString("« cote » place une ouverture sur une salle polygonale, pas sur « ") +
+										   f.id + " »");
+					if (o.side == 0 && f.kind != NkPlanShapeKind::NK_PlanShapeKind_Round_Hall &&
+						f.kind != NkPlanShapeKind::NK_PlanShapeKind_Arc_Wall)
+						return failure(
+							o.line,
+							NkString("une ouverture par angle perce une salle ronde ou un mur en arc ; une salle "
+									 "polygonale se perce par « cote k centre c », pas « ") +
+								f.id + " »");
 					if (!o.toward.Empty() && !RoomOrOutside(n, o.toward) && NkPlanShapeIndex(n, o.toward) < 0)
-						return failure(o.line, NkString("l'ouverture donne sur une pièce inconnue « ") + o.toward + " »");
+						return failure(o.line,
+									   NkString("l'ouverture donne sur une pièce inconnue « ") + o.toward + " »");
 					if (!o.door && o.sill + o.height > n.h)
-						return failure(o.line, NkString("la fenêtre dépasse la hauteur d'étage du niveau « ") + n.id + " »");
-					// (FORMES-2) dans une salle sphérique, une ouverture reste sous les quatre cinquièmes du rayon (le mur y est
-					// encore assez droit pour porter un cadre)
+						return failure(o.line,
+									   NkString("la fenêtre dépasse la hauteur d'étage du niveau « ") + n.id + " »");
+					// (FORMES-2) dans une salle sphérique, une ouverture reste sous les quatre cinquièmes du rayon (le
+					// mur y est encore assez droit pour porter un cadre)
 					if (f.sphere) {
-						const nk_int64 top = o.door ? (o.height > 0 ? o.height : NK_PLAN_DOOR_HEIGHT) : o.sill + o.height;
+						const nk_int64 top =
+							o.door ? (o.height > 0 ? o.height : NK_PLAN_DOOR_HEIGHT) : o.sill + o.height;
 						if (5 * top > 4 * f.r)
-							return failure(o.line, NkString("l'ouverture monte trop haut dans la salle sphérique « ") + f.id +
-													  " » (aux quatre cinquièmes de son rayon au plus)");
+							return failure(o.line, NkString("l'ouverture monte trop haut dans la salle sphérique « ") +
+													   f.id + " » (aux quatre cinquièmes de son rayon au plus)");
 					}
 					if (o.side > 0) {
-						// le côté existe ; l'ouverture tient dans sa partie sans onglet ; elle ne chevauche pas une autre
-						// ouverture du même côté (en demi-unités : milieu 2 c, demi-largeur l)
+						// le côté existe ; l'ouverture tient dans sa partie sans onglet ; elle ne chevauche pas une
+						// autre ouverture du même côté (en demi-unités : milieu 2 c, demi-largeur l)
 						NkPlanPolySide cc;
 						if (!NkPlanPolySideAt(f, o.side, f.thickness > 0 ? f.thickness : wallExt, cc))
-							return failure(o.line, NkString("la salle « ") + f.id + " » n'a pas de côté " + N(static_cast<nk_int64>(o.side) * NK_PLAN_UNITS_PER_METER));
+							return failure(o.line, NkString("la salle « ") + f.id + " » n'a pas de côté " +
+													   N(static_cast<nk_int64>(o.side) * NK_PLAN_UNITS_PER_METER));
 						const double m2 = 2.0 * static_cast<double>(o.center), l = static_cast<double>(o.width);
 						if (m2 - l < cc.sMin - 0.5 || m2 + l > cc.sMax + 0.5)
-							return failure(o.line, NkString("l'ouverture sort du côté ") + N(static_cast<nk_int64>(o.side) * NK_PLAN_UNITS_PER_METER) +
-													  " de « " + f.id + " » (onglets des angles compris)");
+							return failure(o.line, NkString("l'ouverture sort du côté ") +
+													   N(static_cast<nk_int64>(o.side) * NK_PLAN_UNITS_PER_METER) +
+													   " de « " + f.id + " » (onglets des angles compris)");
 						for (nk_size j = 0; j < i; ++j) {
 							const NkPlanCurvedOpening &p = n.curvedOpenings[j];
 							if (!(p.shape == o.shape) || p.side != o.side)
 								continue;
 							const double gap = m2 - 2.0 * static_cast<double>(p.center);
 							if ((gap < 0 ? -gap : gap) < l + static_cast<double>(p.width))
-								return failure(o.line, NkString("l'ouverture chevauche une autre ouverture du même côté de « ") + f.id + " »");
+								return failure(
+									o.line, NkString("l'ouverture chevauche une autre ouverture du même côté de « ") +
+												f.id + " »");
 						}
 						continue;
 					}
 					// sa demi-largeur angulaire, en dix-millièmes de degré
-					const double half = static_cast<double>(o.width) / (2.0 * static_cast<double>(f.r)) * kHalfTurnTenThousandths / kPi;
+					const double half =
+						static_cast<double>(o.width) / (2.0 * static_cast<double>(f.r)) * kHalfTurnTenThousandths / kPi;
 					if (half >= 900000.0)
-						return failure(o.line, NkString("l'ouverture est plus large que le demi-tour du mur « ") + f.id + " »");
+						return failure(o.line,
+									   NkString("l'ouverture est plus large que le demi-tour du mur « ") + f.id + " »");
 					if (f.kind == NkPlanShapeKind::NK_PlanShapeKind_Arc_Wall &&
-						(static_cast<double>(o.angle) - half < static_cast<double>(f.a0) || static_cast<double>(o.angle) + half > static_cast<double>(f.a1)))
+						(static_cast<double>(o.angle) - half < static_cast<double>(f.a0) ||
+						 static_cast<double>(o.angle) + half > static_cast<double>(f.a1)))
 						return failure(o.line, NkString("l'ouverture sort du mur en arc « ") + f.id + " »");
 					for (nk_size j = 0; j < i; ++j) {
 						const NkPlanCurvedOpening &p = n.curvedOpenings[j];
 						if (!(p.shape == o.shape))
 							continue;
-						const double halfP = static_cast<double>(p.width) / (2.0 * static_cast<double>(f.r)) * kHalfTurnTenThousandths / kPi;
+						const double halfP = static_cast<double>(p.width) / (2.0 * static_cast<double>(f.r)) *
+											 kHalfTurnTenThousandths / kPi;
 						double gap = static_cast<double>(o.angle - p.angle);
 						while (gap > kHalfTurnTenThousandths)
 							gap -= 2.0 * kHalfTurnTenThousandths;
 						while (gap < -kHalfTurnTenThousandths)
 							gap += 2.0 * kHalfTurnTenThousandths;
 						if ((gap < 0 ? -gap : gap) < half + halfP)
-							return failure(o.line, NkString("l'ouverture chevauche une autre ouverture du mur « ") + f.id + " »");
+							return failure(o.line, NkString("l'ouverture chevauche une autre ouverture du mur « ") +
+													   f.id + " »");
 					}
 				}
 				return true;
@@ -679,9 +734,10 @@ namespace nkentseu {
 				else {
 					// (version 3) les contre-épreuves des formes
 					struct Name {
-						const char *text;
-						NkPlanMutation value;
+							const char *text;
+							NkPlanMutation value;
 					};
+
 					static const Name kShapes[] = {
 						{"forme_ecrivain_oublie", NkPlanMutation::NK_PlanMutation_Shape_Writer_Forgets},
 						{"forme_cercle_diametre", NkPlanMutation::NK_PlanMutation_Shape_Circle_Diameter},
@@ -860,11 +916,13 @@ namespace nkentseu {
 					nk_int64 v = 0;
 					if (c.Finished() || t[1].cites || !NkPlanParseNumber(t[1].text.CStr(), v))
 						return c.Failure("l'en-tête doit donner la version du format (« nkplan 1 »)");
-					// Première version : seule la 1 était lue (« ce lecteur lit la version 1 ») ; puis la 1 et la 2 (avant la
-					// version 3 : « v != NK_PLAN_UNITS_PER_METER && v != NK_PLAN_VERSION * NK_PLAN_UNITS_PER_METER »)
+					// Première version : seule la 1 était lue (« ce lecteur lit la version 1 ») ; puis la 1 et la 2
+					// (avant la version 3 : « v != NK_PLAN_UNITS_PER_METER && v != NK_PLAN_VERSION *
+					// NK_PLAN_UNITS_PER_METER »)
 					if (v % NK_PLAN_UNITS_PER_METER != 0 || v < NK_PLAN_UNITS_PER_METER ||
 						v > static_cast<nk_int64>(NK_PLAN_VERSION) * NK_PLAN_UNITS_PER_METER)
-						return c.Failure(NkString("version « ") + t[1].text + " » inconnue (ce lecteur lit les versions 1, 2, 3 et 4)");
+						return c.Failure(NkString("version « ") + t[1].text +
+										 " » inconnue (ce lecteur lit les versions 1, 2, 3 et 4)");
 					doc.version = static_cast<nk_int32>(v / NK_PLAN_UNITS_PER_METER);
 					c.i = 2;
 					if (!c.End())
@@ -890,14 +948,20 @@ namespace nkentseu {
 							return c.Failure("« cote_rue » demande la version 3 du format (« nkplan 3 » en tête)");
 						if (!c.Ident(tr.streetSide, "le côté de la rue"))
 							return false;
-						if (!(tr.streetSide == "sud") && !(tr.streetSide == "nord") && !(tr.streetSide == "est") && !(tr.streetSide == "ouest"))
-							return c.Failure(NkString("le côté de la rue est « sud », « nord », « est » ou « ouest », pas « ") + tr.streetSide + " »");
+						if (!(tr.streetSide == "sud") && !(tr.streetSide == "nord") && !(tr.streetSide == "est") &&
+							!(tr.streetSide == "ouest"))
+							return c.Failure(
+								NkString("le côté de la rue est « sud », « nord », « est » ou « ouest », pas « ") +
+								tr.streetSide + " »");
 						if (c.Si("de")) {
-							if (!c.Number(tr.streetFrom, "le début de la rue") || !c.Word("a") || !c.Number(tr.streetTo, "la fin de la rue"))
+							if (!c.Number(tr.streetFrom, "le début de la rue") || !c.Word("a") ||
+								!c.Number(tr.streetTo, "la fin de la rue"))
 								return false;
-							const nk_int64 lim = tr.streetSide == "sud" || tr.streetSide == "nord" ? tr.width : tr.depth;
+							const nk_int64 lim =
+								tr.streetSide == "sud" || tr.streetSide == "nord" ? tr.width : tr.depth;
 							if (tr.streetFrom < 0 || tr.streetTo <= tr.streetFrom || tr.streetTo > lim)
-								return c.Failure("le segment de la rue doit aller de 0 à la longueur de sa limite, dans l'ordre");
+								return c.Failure(
+									"le segment de la rue doit aller de 0 à la longueur de sa limite, dans l'ordre");
 							tr.hasStreetSegment = true;
 						}
 					}
@@ -930,7 +994,8 @@ namespace nkentseu {
 							return false;
 						for (nk_size i = 0; i < doc.openTypes.Size(); ++i)
 							if (doc.openTypes[i] == ty)
-								return c.Failure(NkString("le type « ") + ty + " » est cité deux fois dans « ouverts »");
+								return c.Failure(NkString("le type « ") + ty +
+												 " » est cité deux fois dans « ouverts »");
 						doc.openTypes.PushBack(ty);
 					}
 					if (doc.openTypes.Empty())
@@ -954,7 +1019,9 @@ namespace nkentseu {
 							return c.Failure(NkString("« ") + v.key + " » est écrit deux fois");
 					list.PushBack(v);
 				} else if (word == "batiment") {
-					if (level >= 0 && !CheckLevel(doc.buildings[static_cast<nk_size>(bldg)].levels[static_cast<nk_size>(level)], doc.exteriorWall, err))
+					if (level >= 0 &&
+						!CheckLevel(doc.buildings[static_cast<nk_size>(bldg)].levels[static_cast<nk_size>(level)],
+									doc.exteriorWall, err))
 						return false;
 					NkPlanBuilding b;
 					if (!c.Ident(b.id, "le bâtiment") || !c.Text(b.name, "le nom du bâtiment"))
@@ -980,8 +1047,8 @@ namespace nkentseu {
 						return false;
 					NkPlanLevel nv;
 					if (!c.Ident(nv.id, "le niveau") || !c.Text(nv.name, "le nom du niveau") || !c.Word("court") ||
-						!c.Text(nv.shortName, "le nom court") || !c.Word("z") || !c.Number(nv.z, "l'altitude") || !c.Word("h") ||
-						!c.Number(nv.h, "la hauteur d'étage") || !c.End())
+						!c.Text(nv.shortName, "le nom court") || !c.Word("z") || !c.Number(nv.z, "l'altitude") ||
+						!c.Word("h") || !c.Number(nv.h, "la hauteur d'étage") || !c.End())
 						return false;
 					if (nv.h <= 0)
 						return c.Failure("la hauteur d'étage doit être positive");
@@ -990,13 +1057,15 @@ namespace nkentseu {
 							return c.Failure(NkString("le niveau « ") + nv.id + " » existe déjà dans « " + b.id + " »");
 					b.levels.PushBack(nv);
 					level = static_cast<nk_int32>(b.levels.Size()) - 1;
-				} else if (word == "piece" || word == "sans_mur" || word == "muret" || word == "plein" || word == "porte" ||
-						   word == "fenetre" || word == "cote" || word == "forme" || word == "ouverture" || word == "hauteur_mur") {
+				} else if (word == "piece" || word == "sans_mur" || word == "muret" || word == "plein" ||
+						   word == "porte" || word == "fenetre" || word == "cote" || word == "forme" ||
+						   word == "ouverture" || word == "hauteur_mur") {
 					if (level < 0)
 						return c.Failure(NkString("« ") + word + " » hors d'un niveau (écrire « niveau » avant)");
 					NkPlanLevel &nv = doc.buildings[static_cast<nk_size>(bldg)].levels[static_cast<nk_size>(level)];
 					if ((word == "forme" || word == "ouverture") && doc.version < 3)
-						return c.Failure(NkString("« ") + word + " » demande la version 3 du format (« nkplan 3 » en tête)");
+						return c.Failure(NkString("« ") + word +
+										 " » demande la version 3 du format (« nkplan 3 » en tête)");
 					if (word == "forme") {
 						NkPlanShape fo;
 						fo.line = number;
@@ -1012,7 +1081,8 @@ namespace nkentseu {
 					} else if (word == "piece") {
 						NkPlanRoom q;
 						q.line = number;
-						if (!c.Ident(q.id, "la pièce") || !c.Ident(q.type, "le type de pièce") || !c.Text(q.name, "le nom de la pièce"))
+						if (!c.Ident(q.id, "la pièce") || !c.Ident(q.type, "le type de pièce") ||
+							!c.Text(q.name, "le nom de la pièce"))
 							return false;
 						if (q.id == "dehors")
 							return c.Failure("« dehors » est réservé à l'extérieur : ce n'est pas un nom de pièce");
@@ -1023,7 +1093,8 @@ namespace nkentseu {
 							q.rects.PushBack(r);
 						}
 						if (q.rects.Empty())
-							return c.Failure(NkString("la pièce « ") + q.id + " » n'a aucun rectangle (« rect x0 y0 x1 y1 »)");
+							return c.Failure(NkString("la pièce « ") + q.id +
+											 " » n'a aucun rectangle (« rect x0 y0 x1 y1 »)");
 						while (!c.Finished()) {
 							if (c.Si("etiquette")) {
 								if (!c.Number(q.label.x, "l'étiquette") || !c.Number(q.label.y, "l'étiquette"))
@@ -1047,21 +1118,26 @@ namespace nkentseu {
 								q.nameHidden = true;
 							} else if (doc.version >= 2 && c.Si("monte")) {
 								if (c.Finished())
-									return c.Failure(NkString("le sens de montée manque après « monte » (+x, -x, +y ou -y)"));
+									return c.Failure(
+										NkString("le sens de montée manque après « monte » (+x, -x, +y ou -y)"));
 								const NkString s = t[c.i].text;
 								if (!(s == "+x" || s == "-x" || s == "+y" || s == "-y"))
-									return c.Failure(NkString("sens de montée « ") + s + " » inconnu (+x, -x, +y ou -y)");
+									return c.Failure(NkString("sens de montée « ") + s +
+													 " » inconnu (+x, -x, +y ou -y)");
 								q.riseDirection = s;
 								++c.i;
 							} else if (doc.version < 2 && !c.Finished() && t[c.i].text == "monte") {
-								return c.Failure(NkString("« monte » demande la version 2 du format (« nkplan 2 » en tête)"));
+								return c.Failure(
+									NkString("« monte » demande la version 2 du format (« nkplan 2 » en tête)"));
 							} else if (lax) {
 								++c.i;
 							} else
-								return c.Failure(NkString("mot inconnu « ") + t[c.i].text + " » dans la pièce « " + q.id + " »");
+								return c.Failure(NkString("mot inconnu « ") + t[c.i].text + " » dans la pièce « " +
+												 q.id + " »");
 						}
 						if (NkPlanRoomIndex(nv, q.id) >= 0)
-							return c.Failure(NkString("la pièce « ") + q.id + " » existe déjà dans le niveau « " + nv.id + " »");
+							return c.Failure(NkString("la pièce « ") + q.id + " » existe déjà dans le niveau « " +
+											 nv.id + " »");
 						nv.rooms.PushBack(q);
 					} else if (word == "sans_mur" || word == "muret") {
 						NkPlanPair p;
@@ -1074,8 +1150,9 @@ namespace nkentseu {
 							return c.Failure("« hauteur_mur » demande la version 4 du format (« nkplan 4 » en tête)");
 						NkPlanWallHeight m;
 						m.line = number;
-						if (!c.Direction(m.orientation) || !c.Number(m.pos, "la position") || !c.Number(m.de, "le début") || !c.Number(m.a, "la fin") ||
-							!c.Number(m.h, "la hauteur") || !c.End())
+						if (!c.Direction(m.orientation) || !c.Number(m.pos, "la position") ||
+							!c.Number(m.de, "le début") || !c.Number(m.a, "la fin") || !c.Number(m.h, "la hauteur") ||
+							!c.End())
 							return false;
 						if (m.a <= m.de || m.h <= 0)
 							return c.Failure("« hauteur_mur » : une étendue et une hauteur positives");
@@ -1083,16 +1160,18 @@ namespace nkentseu {
 					} else if (word == "plein") {
 						NkPlanSolidWall p;
 						p.line = number;
-						if (!c.Ident(p.room, "la pièce") || !c.Direction(p.orientation) || !c.Number(p.pos, "la position") || !c.End())
+						if (!c.Ident(p.room, "la pièce") || !c.Direction(p.orientation) ||
+							!c.Number(p.pos, "la position") || !c.End())
 							return false;
 						nv.solidWalls.PushBack(p);
 					} else if (word == "porte") {
 						NkPlanDoor d;
 						d.line = number;
-						if (!c.Ident(d.type, "le type de porte") || !c.Word("entre") || !c.Ident(d.a, "la première pièce") ||
-							!c.Ident(d.b, "la seconde pièce") || !c.Word("mur") || !c.Direction(d.orientation) || !c.Word("pos") ||
-							!c.Number(d.pos, "la position") || !c.Word("centre") || !c.Number(d.center, "le centre") ||
-							!c.Word("largeur") || !c.Number(d.width, "la largeur"))
+						if (!c.Ident(d.type, "le type de porte") || !c.Word("entre") ||
+							!c.Ident(d.a, "la première pièce") || !c.Ident(d.b, "la seconde pièce") || !c.Word("mur") ||
+							!c.Direction(d.orientation) || !c.Word("pos") || !c.Number(d.pos, "la position") ||
+							!c.Word("centre") || !c.Number(d.center, "le centre") || !c.Word("largeur") ||
+							!c.Number(d.width, "la largeur"))
 							return false;
 						if (d.width <= 0)
 							return c.Failure("la largeur d'une porte doit être positive");
@@ -1104,7 +1183,8 @@ namespace nkentseu {
 								if (!c.Ident(d.hinge, "la charnière"))
 									return false;
 								if (!(d.hinge == "min") && !(d.hinge == "max"))
-									return c.Failure(NkString("la charnière est « min » ou « max », pas « ") + d.hinge + " »");
+									return c.Failure(NkString("la charnière est « min » ou « max », pas « ") + d.hinge +
+													 " »");
 							} else if (c.Si("nom")) {
 								if (!c.Text(d.name, "le nom de la porte"))
 									return false;
@@ -1121,10 +1201,11 @@ namespace nkentseu {
 					} else if (word == "fenetre") {
 						NkPlanWindow f;
 						f.line = number;
-						if (!c.Ident(f.room, "la pièce") || !c.Word("mur") || !c.Direction(f.orientation) || !c.Word("pos") ||
-							!c.Number(f.pos, "la position") || !c.Word("centre") || !c.Number(f.center, "le centre") ||
-							!c.Word("largeur") || !c.Number(f.width, "la largeur") || !c.Word("allege") ||
-							!c.Number(f.sill, "l'allège") || !c.Word("hauteur") || !c.Number(f.height, "la hauteur"))
+						if (!c.Ident(f.room, "la pièce") || !c.Word("mur") || !c.Direction(f.orientation) ||
+							!c.Word("pos") || !c.Number(f.pos, "la position") || !c.Word("centre") ||
+							!c.Number(f.center, "le centre") || !c.Word("largeur") ||
+							!c.Number(f.width, "la largeur") || !c.Word("allege") || !c.Number(f.sill, "l'allège") ||
+							!c.Word("hauteur") || !c.Number(f.height, "la hauteur"))
 							return false;
 						if (f.width <= 0 || f.height <= 0)
 							return c.Failure("une fenêtre doit avoir une largeur et une hauteur positives");
@@ -1155,15 +1236,18 @@ namespace nkentseu {
 				} else if (lax) {
 					continue; // contre-épreuve : un mot inconnu passe en silence
 				} else
-					return c.Failure(NkString("mot inconnu « ") + word + " » (attendus : titre, etat, date, terrain, murs, ouverts, besoin, "
-														   "regle, batiment, niveau, piece, sans_mur, muret, plein, porte, fenetre, cote, forme, ouverture)");
+					return c.Failure(NkString("mot inconnu « ") + word +
+									 " » (attendus : titre, etat, date, terrain, murs, ouverts, besoin, "
+									 "regle, batiment, niveau, piece, sans_mur, muret, plein, porte, fenetre, cote, "
+									 "forme, ouverture)");
 			}
 			if (!header) {
 				err.line = 0;
 				err.message = "le fichier est vide : l'en-tête « nkplan 1 » manque";
 				return false;
 			}
-			if (level >= 0 && !CheckLevel(doc.buildings[static_cast<nk_size>(bldg)].levels[static_cast<nk_size>(level)], doc.exteriorWall, err))
+			if (level >= 0 && !CheckLevel(doc.buildings[static_cast<nk_size>(bldg)].levels[static_cast<nk_size>(level)],
+										  doc.exteriorWall, err))
 				return false;
 			return true;
 		}
@@ -1172,13 +1256,15 @@ namespace nkentseu {
 		// Écriture (la forme canonique)
 		// =============================================================================
 		NkString NkPlanWrite(const NkPlanDocument &doc) {
-			const bool forgetsDirection = NkPlanActiveMutation() == NkPlanMutation::NK_PlanMutation_Writer_Forgets_Direction;
+			const bool forgetsDirection =
+				NkPlanActiveMutation() == NkPlanMutation::NK_PlanMutation_Writer_Forgets_Direction;
 			NkString o;
 			o.Append("nkplan ");
-			// la version du document, sauf si une pièce porte « monte » (version 2) ; première version : NK_PLAN_VERSION
+			// la version du document, sauf si une pièce porte « monte » (version 2) ; première version :
+			// NK_PLAN_VERSION
 			nk_int32 version = doc.version >= 1 && doc.version <= NK_PLAN_VERSION ? doc.version : NK_PLAN_VERSION;
-			// (version 3) une forme ou une ouverture courbe fait passer à 3 ; « monte » ne fait plus redescendre une 3 à 2
-			// (avant : « version = 2 » sans condition, quand il n'y avait que deux versions)
+			// (version 3) une forme ou une ouverture courbe fait passer à 3 ; « monte » ne fait plus redescendre une 3
+			// à 2 (avant : « version = 2 » sans condition, quand il n'y avait que deux versions)
 			for (nk_size b = 0; b < doc.buildings.Size(); ++b)
 				for (nk_size k = 0; k < doc.buildings[b].levels.Size(); ++k) {
 					const NkPlanLevel &nv = doc.buildings[b].levels[k];
@@ -1211,7 +1297,8 @@ namespace nkentseu {
 				const NkPlanTerrain &t = doc.terrain;
 				o += NkString("terrain largeur ") + N(t.width) + " profondeur " + N(t.depth) + " rue " + N(t.street) +
 					 " nord " + N(t.north);
-				// (FORMES-3) le côté de la rue et son segment, seulement s'ils ont été lus (les plans d'avant restent égaux)
+				// (FORMES-3) le côté de la rue et son segment, seulement s'ils ont été lus (les plans d'avant restent
+				// égaux)
 				if (!t.streetSide.Empty())
 					o += NkString(" cote_rue ") + t.streetSide;
 				if (t.hasStreetSegment)
@@ -1241,8 +1328,8 @@ namespace nkentseu {
 				o += NkString("batiment ") + b.id + " ";
 				Escape(o, b.name);
 				if (b.hasFootprint)
-					o += NkString(" emprise ") + N(b.footprint.x0) + " " + N(b.footprint.y0) + " " + N(b.footprint.x1) + " " +
-						 N(b.footprint.y1);
+					o += NkString(" emprise ") + N(b.footprint.x0) + " " + N(b.footprint.y0) + " " + N(b.footprint.x1) +
+						 " " + N(b.footprint.y1);
 				o.Append('\n');
 				for (nk_size in = 0; in < b.levels.Size(); ++in) {
 					const NkPlanLevel &n = b.levels[in];
@@ -1282,16 +1369,18 @@ namespace nkentseu {
 					for (nk_size i = 0; i < n.lowWalls.Size(); ++i)
 						o += NkString("    muret ") + n.lowWalls[i].a + " " + n.lowWalls[i].b + "\n";
 					for (nk_size i = 0; i < n.solidWalls.Size(); ++i)
-						o += NkString("    plein ") + n.solidWalls[i].room + " " + DirectionText(n.solidWalls[i].orientation) + " " +
-							 N(n.solidWalls[i].pos) + "\n";
+						o += NkString("    plein ") + n.solidWalls[i].room + " " +
+							 DirectionText(n.solidWalls[i].orientation) + " " + N(n.solidWalls[i].pos) + "\n";
 					for (nk_size i = 0; i < n.wallHeights.Size(); ++i) {
 						const NkPlanWallHeight &m = n.wallHeights[i];
-						o += NkString("    hauteur_mur ") + DirectionText(m.orientation) + " " + N(m.pos) + " " + N(m.de) + " " + N(m.a) + " " + N(m.h) + "\n";
+						o += NkString("    hauteur_mur ") + DirectionText(m.orientation) + " " + N(m.pos) + " " +
+							 N(m.de) + " " + N(m.a) + " " + N(m.h) + "\n";
 					}
 					for (nk_size i = 0; i < n.doors.Size(); ++i) {
 						const NkPlanDoor &d = n.doors[i];
-						o += NkString("    porte ") + d.type + " entre " + d.a + " " + d.b + " mur " + DirectionText(d.orientation) +
-							 " pos " + N(d.pos) + " centre " + N(d.center) + " largeur " + N(d.width);
+						o += NkString("    porte ") + d.type + " entre " + d.a + " " + d.b + " mur " +
+							 DirectionText(d.orientation) + " pos " + N(d.pos) + " centre " + N(d.center) +
+							 " largeur " + N(d.width);
 						if (!d.toward.Empty() && !forgetsDirection)
 							o += NkString(" vers ") + d.toward;
 						if (!d.hinge.Empty())
@@ -1308,8 +1397,8 @@ namespace nkentseu {
 					}
 					for (nk_size i = 0; i < n.windows.Size(); ++i) {
 						const NkPlanWindow &f = n.windows[i];
-						o += NkString("    fenetre ") + f.room + " mur " + DirectionText(f.orientation) + " pos " + N(f.pos) +
-							 " centre " + N(f.center) + " largeur " + N(f.width) + " allege " + N(f.sill) +
+						o += NkString("    fenetre ") + f.room + " mur " + DirectionText(f.orientation) + " pos " +
+							 N(f.pos) + " centre " + N(f.center) + " largeur " + N(f.width) + " allege " + N(f.sill) +
 							 " hauteur " + N(f.height);
 						if (!f.toward.Empty())
 							o += NkString(" vers ") + f.toward;
@@ -1330,46 +1419,57 @@ namespace nkentseu {
 						o.Append('\n');
 					}
 					// (version 3) les formes, puis les ouvertures dans les murs courbes
-					const bool forgetsEp = NkPlanActiveMutation() == NkPlanMutation::NK_PlanMutation_Shape_Writer_Forgets;
+					const bool forgetsEp =
+						NkPlanActiveMutation() == NkPlanMutation::NK_PlanMutation_Shape_Writer_Forgets;
 					for (nk_size i = 0; i < n.shapes.Size(); ++i) {
 						const NkPlanShape &f = n.shapes[i];
 						o += NkString("    forme ") + f.id + " ";
 						switch (f.kind) {
-						case NkPlanShapeKind::NK_PlanShapeKind_Round_Hall:
-						case NkPlanShapeKind::NK_PlanShapeKind_Polygon_Hall:
-							o += NkString("salle ") + f.type + " ";
-							Escape(o, f.name);
-							if (f.kind == NkPlanShapeKind::NK_PlanShapeKind_Round_Hall) // (FORMES-2) « sphere » ou « cercle »
-								o += NkString(f.sphere ? " sphere " : " cercle ") + N(f.cx) + " " + N(f.cy) + " " + N(f.r);
-							else {
-								o.Append(" poly");
-								for (nk_size k = 0; k < f.points.Size(); ++k)
-									o += NkString(" ") + N(f.points[k].x) + " " + N(f.points[k].y);
-							}
-							break;
-						case NkPlanShapeKind::NK_PlanShapeKind_Arc_Wall:
-							o += NkString("mur arc ") + N(f.cx) + " " + N(f.cy) + " " + N(f.r) + " " + N(f.a0) + " " + N(f.a1);
-							break;
-						case NkPlanShapeKind::NK_PlanShapeKind_Column:
-						case NkPlanShapeKind::NK_PlanShapeKind_Dome:
-							o += NkString(f.kind == NkPlanShapeKind::NK_PlanShapeKind_Column ? "colonne " : "coupole ") + N(f.cx) + " " + N(f.cy) +
-								 " " + N(f.r);
-							break;
-						case NkPlanShapeKind::NK_PlanShapeKind_Gable_Roof:
-						case NkPlanShapeKind::NK_PlanShapeKind_Hip_Roof:
-							o += NkString(f.kind == NkPlanShapeKind::NK_PlanShapeKind_Gable_Roof ? "toit deux_pans " : "toit quatre_pans ") +
-								 N(f.rect.x0) + " " + N(f.rect.y0) + " " + N(f.rect.x1) + " " + N(f.rect.y1) + " pente " + N(f.pitch);
-							if (f.kind == NkPlanShapeKind::NK_PlanShapeKind_Gable_Roof)
-								o += f.ridge == NkPlanOrientation::NK_PlanOrientation_H ? " faitage x" : " faitage y";
-							break;
-						case NkPlanShapeKind::NK_PlanShapeKind_Vault_Roof: // (FORMES-2)
-							o += NkString("toit voute ") + N(f.rect.x0) + " " + N(f.rect.y0) + " " + N(f.rect.x1) + " " + N(f.rect.y1) +
-								 (f.ridge == NkPlanOrientation::NK_PlanOrientation_H ? " faitage x" : " faitage y");
-							break;
-						case NkPlanShapeKind::NK_PlanShapeKind_Spiral_Stair:
-							o += NkString("escalier tournant ") + N(f.cx) + " " + N(f.cy) + " " + N(f.r) + " " + N(f.r2) + " depart " +
-								 N(f.a0) + " tour " + N(f.a1) + " marches " + Integer(f.steps);
-							break;
+							case NkPlanShapeKind::NK_PlanShapeKind_Round_Hall:
+							case NkPlanShapeKind::NK_PlanShapeKind_Polygon_Hall:
+								o += NkString("salle ") + f.type + " ";
+								Escape(o, f.name);
+								if (f.kind ==
+									NkPlanShapeKind::NK_PlanShapeKind_Round_Hall) // (FORMES-2) « sphere » ou « cercle »
+									o += NkString(f.sphere ? " sphere " : " cercle ") + N(f.cx) + " " + N(f.cy) + " " +
+										 N(f.r);
+								else {
+									o.Append(" poly");
+									for (nk_size k = 0; k < f.points.Size(); ++k)
+										o += NkString(" ") + N(f.points[k].x) + " " + N(f.points[k].y);
+								}
+								break;
+							case NkPlanShapeKind::NK_PlanShapeKind_Arc_Wall:
+								o += NkString("mur arc ") + N(f.cx) + " " + N(f.cy) + " " + N(f.r) + " " + N(f.a0) +
+									 " " + N(f.a1);
+								break;
+							case NkPlanShapeKind::NK_PlanShapeKind_Column:
+							case NkPlanShapeKind::NK_PlanShapeKind_Dome:
+								o += NkString(f.kind == NkPlanShapeKind::NK_PlanShapeKind_Column ? "colonne "
+																								 : "coupole ") +
+									 N(f.cx) + " " + N(f.cy) + " " + N(f.r);
+								break;
+							case NkPlanShapeKind::NK_PlanShapeKind_Gable_Roof:
+							case NkPlanShapeKind::NK_PlanShapeKind_Hip_Roof:
+								o += NkString(f.kind == NkPlanShapeKind::NK_PlanShapeKind_Gable_Roof
+												  ? "toit deux_pans "
+												  : "toit quatre_pans ") +
+									 N(f.rect.x0) + " " + N(f.rect.y0) + " " + N(f.rect.x1) + " " + N(f.rect.y1) +
+									 " pente " + N(f.pitch);
+								if (f.kind == NkPlanShapeKind::NK_PlanShapeKind_Gable_Roof)
+									o += f.ridge == NkPlanOrientation::NK_PlanOrientation_H ? " faitage x"
+																							: " faitage y";
+								break;
+							case NkPlanShapeKind::NK_PlanShapeKind_Vault_Roof: // (FORMES-2)
+								o += NkString("toit voute ") + N(f.rect.x0) + " " + N(f.rect.y0) + " " + N(f.rect.x1) +
+									 " " + N(f.rect.y1) +
+									 (f.ridge == NkPlanOrientation::NK_PlanOrientation_H ? " faitage x" : " faitage y");
+								break;
+							case NkPlanShapeKind::NK_PlanShapeKind_Spiral_Stair:
+								o += NkString("escalier tournant ") + N(f.cx) + " " + N(f.cy) + " " + N(f.r) + " " +
+									 N(f.r2) + " depart " + N(f.a0) + " tour " + N(f.a1) + " marches " +
+									 Integer(f.steps);
+								break;
 						}
 						if (f.thickness > 0 && !forgetsEp)
 							o += NkString(" ep ") + N(f.thickness);
@@ -1388,9 +1488,12 @@ namespace nkentseu {
 					for (nk_size i = 0; i < n.curvedOpenings.Size(); ++i) {
 						const NkPlanCurvedOpening &q = n.curvedOpenings[i];
 						// (FORMES-2) une salle polygonale : « cote k centre c » à la place de « angle a »
-						o += NkString("    ouverture ") + (q.door ? NkString("porte ") + q.type : NkString("fenetre")) + " sur " + q.shape +
-							 (q.side > 0 ? NkString(" cote ") + N(static_cast<nk_int64>(q.side) * NK_PLAN_UNITS_PER_METER) + " centre " + N(q.center)
-										 : NkString(" angle ") + N(q.angle)) +
+						o += NkString("    ouverture ") + (q.door ? NkString("porte ") + q.type : NkString("fenetre")) +
+							 " sur " + q.shape +
+							 (q.side > 0
+								  ? NkString(" cote ") + N(static_cast<nk_int64>(q.side) * NK_PLAN_UNITS_PER_METER) +
+										" centre " + N(q.center)
+								  : NkString(" angle ") + N(q.angle)) +
 							 " largeur " + N(q.width);
 						if (!q.door)
 							o += NkString(" allege ") + N(q.sill) + " hauteur " + N(q.height);
@@ -1436,6 +1539,7 @@ namespace nkentseu {
 			bool RectEqual(const NkPlanRect &a, const NkPlanRect &b) {
 				return a.x0 == b.x0 && a.y0 == b.y0 && a.x1 == b.x1 && a.y1 == b.y1;
 			}
+
 			bool EqualValues(const NkVector<NkPlanValue> &a, const NkVector<NkPlanValue> &b) {
 				if (a.Size() != b.Size())
 					return false;
@@ -1448,10 +1552,12 @@ namespace nkentseu {
 				}
 				return true;
 			}
+
 			bool EqualRooms(const NkPlanRoom &a, const NkPlanRoom &b) {
 				if (!(a.id == b.id) || !(a.type == b.type) || !(a.name == b.name) || a.rects.Size() != b.rects.Size() ||
 					a.hasLabel != b.hasLabel || !(a.bedroom == b.bedroom) || a.wc != b.wc || !(a.curve == b.curve) ||
-					!(a.dwelling == b.dwelling) || !(a.material == b.material) || a.nameHidden != b.nameHidden || !(a.riseDirection == b.riseDirection))
+					!(a.dwelling == b.dwelling) || !(a.material == b.material) || a.nameHidden != b.nameHidden ||
+					!(a.riseDirection == b.riseDirection))
 					return false;
 				if (a.hasLabel && (a.label.x != b.label.x || a.label.y != b.label.y))
 					return false;
@@ -1460,11 +1566,14 @@ namespace nkentseu {
 						return false;
 				return true;
 			}
+
 			bool EqualDoors(const NkPlanDoor &a, const NkPlanDoor &b) {
-				return a.type == b.type && a.a == b.a && a.b == b.b && a.orientation == b.orientation && a.pos == b.pos &&
-					   a.center == b.center && a.width == b.width && a.toward == b.toward && a.hinge == b.hinge &&
-					   a.name == b.name && a.locked == b.locked && a.publicAccess == b.publicAccess;
+				return a.type == b.type && a.a == b.a && a.b == b.b && a.orientation == b.orientation &&
+					   a.pos == b.pos && a.center == b.center && a.width == b.width && a.toward == b.toward &&
+					   a.hinge == b.hinge && a.name == b.name && a.locked == b.locked &&
+					   a.publicAccess == b.publicAccess;
 			}
+
 			bool EqualWindows(const NkPlanWindow &a, const NkPlanWindow &b) {
 				return a.room == b.room && a.orientation == b.orientation && a.pos == b.pos && a.center == b.center &&
 					   a.width == b.width && a.sill == b.sill && a.height == b.height && a.toward == b.toward &&
@@ -1479,9 +1588,10 @@ namespace nkentseu {
 				return false;
 			}
 			if (a.hasTerrain != b.hasTerrain || a.terrain.width != b.terrain.width ||
-				a.terrain.depth != b.terrain.depth || a.terrain.street != b.terrain.street || a.terrain.north != b.terrain.north ||
-				!(a.terrain.streetSide == b.terrain.streetSide) || a.terrain.hasStreetSegment != b.terrain.hasStreetSegment || a.terrain.streetFrom != b.terrain.streetFrom ||
-				a.terrain.streetTo != b.terrain.streetTo) {
+				a.terrain.depth != b.terrain.depth || a.terrain.street != b.terrain.street ||
+				a.terrain.north != b.terrain.north || !(a.terrain.streetSide == b.terrain.streetSide) ||
+				a.terrain.hasStreetSegment != b.terrain.hasStreetSegment ||
+				a.terrain.streetFrom != b.terrain.streetFrom || a.terrain.streetTo != b.terrain.streetTo) {
 				where = "terrain";
 				return false;
 			}
@@ -1523,7 +1633,8 @@ namespace nkentseu {
 				for (nk_size in = 0; in < A.levels.Size(); ++in) {
 					const NkPlanLevel &n = A.levels[in], &m = B.levels[in];
 					const NkString l2 = place + ", niveau " + n.id;
-					if (!(n.id == m.id) || !(n.name == m.name) || !(n.shortName == m.shortName) || n.z != m.z || n.h != m.h) {
+					if (!(n.id == m.id) || !(n.name == m.name) || !(n.shortName == m.shortName) || n.z != m.z ||
+						n.h != m.h) {
 						where = l2;
 						return false;
 					}
@@ -1542,7 +1653,8 @@ namespace nkentseu {
 						return false;
 					}
 					for (nk_size i = 0; i < n.noWallPairs.Size(); ++i)
-						if (!(n.noWallPairs[i].a == m.noWallPairs[i].a) || !(n.noWallPairs[i].b == m.noWallPairs[i].b)) {
+						if (!(n.noWallPairs[i].a == m.noWallPairs[i].a) ||
+							!(n.noWallPairs[i].b == m.noWallPairs[i].b)) {
 							where = l2 + " : sans_mur";
 							return false;
 						}
@@ -1552,7 +1664,8 @@ namespace nkentseu {
 							return false;
 						}
 					for (nk_size i = 0; i < n.solidWalls.Size(); ++i)
-						if (!(n.solidWalls[i].room == m.solidWalls[i].room) || n.solidWalls[i].orientation != m.solidWalls[i].orientation ||
+						if (!(n.solidWalls[i].room == m.solidWalls[i].room) ||
+							n.solidWalls[i].orientation != m.solidWalls[i].orientation ||
 							n.solidWalls[i].pos != m.solidWalls[i].pos) {
 							where = l2 + " : plein";
 							return false;
@@ -1560,7 +1673,8 @@ namespace nkentseu {
 					bool heights = n.wallHeights.Size() == m.wallHeights.Size();
 					for (nk_size i = 0; i < n.wallHeights.Size() && heights; ++i) {
 						const NkPlanWallHeight &p = n.wallHeights[i], &q = m.wallHeights[i];
-						heights = p.orientation == q.orientation && p.pos == q.pos && p.de == q.de && p.a == q.a && p.h == q.h;
+						heights = p.orientation == q.orientation && p.pos == q.pos && p.de == q.de && p.a == q.a &&
+								  p.h == q.h;
 					}
 					if (!heights) {
 						where = l2 + " : hauteur_mur";
@@ -1590,8 +1704,8 @@ namespace nkentseu {
 					}
 					for (nk_size i = 0; i < n.dimensions.Size(); ++i) {
 						const NkPlanDimension &x = n.dimensions[i], &y = m.dimensions[i];
-						if (x.a.x != y.a.x || x.a.y != y.a.y || x.b.x != y.b.x || x.b.y != y.b.y || x.offset != y.offset ||
-							!(x.text == y.text)) {
+						if (x.a.x != y.a.x || x.a.y != y.a.y || x.b.x != y.b.x || x.b.y != y.b.y ||
+							x.offset != y.offset || !(x.text == y.text)) {
 							where = l2 + " : cote " + Integer(static_cast<nk_int64>(i + 1));
 							return false;
 						}
@@ -1603,12 +1717,14 @@ namespace nkentseu {
 					}
 					for (nk_size i = 0; i < n.shapes.Size(); ++i) {
 						const NkPlanShape &x = n.shapes[i], &y = m.shapes[i];
-						bool equal = x.id == y.id && x.kind == y.kind && x.type == y.type && x.name == y.name && x.dwelling == y.dwelling &&
-									x.material == y.material && x.nameHidden == y.nameHidden && x.points.Size() == y.points.Size() && x.cx == y.cx &&
-									x.cy == y.cy && x.r == y.r && x.r2 == y.r2 && x.a0 == y.a0 && x.a1 == y.a1 &&
-									x.thickness == y.thickness && x.height == y.height && x.rect.x0 == y.rect.x0 &&
-									x.rect.y0 == y.rect.y0 && x.rect.x1 == y.rect.x1 && x.rect.y1 == y.rect.y1 && x.pitch == y.pitch &&
-									x.ridge == y.ridge && x.overhang == y.overhang && x.steps == y.steps && x.sphere == y.sphere;
+						bool equal = x.id == y.id && x.kind == y.kind && x.type == y.type && x.name == y.name &&
+									 x.dwelling == y.dwelling && x.material == y.material &&
+									 x.nameHidden == y.nameHidden && x.points.Size() == y.points.Size() &&
+									 x.cx == y.cx && x.cy == y.cy && x.r == y.r && x.r2 == y.r2 && x.a0 == y.a0 &&
+									 x.a1 == y.a1 && x.thickness == y.thickness && x.height == y.height &&
+									 x.rect.x0 == y.rect.x0 && x.rect.y0 == y.rect.y0 && x.rect.x1 == y.rect.x1 &&
+									 x.rect.y1 == y.rect.y1 && x.pitch == y.pitch && x.ridge == y.ridge &&
+									 x.overhang == y.overhang && x.steps == y.steps && x.sphere == y.sphere;
 						for (nk_size k = 0; equal && k < x.points.Size(); ++k)
 							equal = x.points[k].x == y.points[k].x && x.points[k].y == y.points[k].y;
 						if (!equal) {

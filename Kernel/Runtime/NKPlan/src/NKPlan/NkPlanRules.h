@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkPlanRules.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -10,6 +12,9 @@
  */
 #pragma once
 
+#ifndef __NKENTSEU_NKPLAN_NKPLANRULES_H__
+#define __NKENTSEU_NKPLAN_NKPLANRULES_H__
+
 #include "NKPlan/NkPlanDocument.h"
 
 namespace nkentseu {
@@ -20,12 +25,11 @@ namespace nkentseu {
 		 * @brief Un écart à une règle : le nom de la règle et la phrase qui dit où, quoi et combien.
 		 */
 		struct NkPlanDeviation {
+				// Le nom de la règle (« pieces » pour toutes celles de NkPlanCheckRooms).
+				NkString rule;
 
-			// Le nom de la règle (« pieces » pour toutes celles de NkPlanCheckRooms).
-			NkString rule;
-
-			// La phrase lisible, en français : le niveau, la pièce, la valeur trouvée et le minimum.
-			NkString sentence;
+				// La phrase lisible, en français : le niveau, la pièce, la valeur trouvée et le minimum.
+				NkString sentence;
 		};
 
 		/**
@@ -45,3 +49,5 @@ namespace nkentseu {
 
 	} // namespace plan
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKPLAN_NKPLANRULES_H__

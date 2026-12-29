@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKPlan/NkPlanShapes.cpp — la géométrie des formes (version 3) et la volée des escaliers droits (voir l'en-tête).
 // =============================================================================
@@ -11,12 +13,15 @@ namespace nkentseu {
 		double NkPlanSin(double a) {
 			return math::NkSin(a);
 		}
+
 		double NkPlanCos(double a) {
 			return math::NkCos(a);
 		}
+
 		double NkPlanSqrt(double v) {
 			return v <= 0.0 ? 0.0 : math::NkSqrt(v);
 		}
+
 		double NkPlanAsin(double v) {
 			return math::NkAsin(v < -1.0 ? -1.0 : (v > 1.0 ? 1.0 : v));
 		}
@@ -40,7 +45,8 @@ namespace nkentseu {
 			double s = 0.0;
 			for (nk_size i = 0; i < p.Size(); ++i) {
 				const NkPlanPoint &a = p[i], &b = p[(i + 1) % p.Size()];
-				s += static_cast<double>(a.x) * static_cast<double>(b.y) - static_cast<double>(b.x) * static_cast<double>(a.y);
+				s += static_cast<double>(a.x) * static_cast<double>(b.y) -
+					 static_cast<double>(b.x) * static_cast<double>(a.y);
 			}
 			return s / 2.0 * 0.25e-8; // une demi-unité² = (0,5e-4 m)²
 		}
@@ -50,7 +56,8 @@ namespace nkentseu {
 			if (f.kind == NkPlanShapeKind::NK_PlanShapeKind_Round_Hall) {
 				const double rho = static_cast<double>(2 * NkPlanShapeRadius(f) - insetHalf);
 				for (nk_int32 k = 0; k < NK_PLAN_SEGMENTS_PER_TURN; ++k) {
-					const double t = 2.0 * NK_PLAN_PI * static_cast<double>(k) / static_cast<double>(NK_PLAN_SEGMENTS_PER_TURN);
+					const double t =
+						2.0 * NK_PLAN_PI * static_cast<double>(k) / static_cast<double>(NK_PLAN_SEGMENTS_PER_TURN);
 					output.PushBack(NkPlanPoint{NkPlanRound(static_cast<double>(2 * f.cx) + rho * NkPlanCos(t)),
 												NkPlanRound(static_cast<double>(2 * f.cy) + rho * NkPlanSin(t))});
 				}
@@ -84,13 +91,15 @@ namespace nkentseu {
 		}
 
 		double NkPlanUnionAreaHalfUnits(const NkVector<NkVector<NkPlanPoint>> &polys) {
-			// (FORMES-4) les côtés en réels (des entiers exacts : les produits restent sous 2^53), polygone par polygone
+			// (FORMES-4) les côtés en réels (des entiers exacts : les produits restent sous 2^53), polygone par
+			// polygone
 			struct Edge {
-				double ax, ay, bx, by;
+					double ax, ay, bx, by;
 			};
+
 			NkVector<Edge> edges;
 			NkVector<nk_size> firstSide; // le premier côté de chaque polygone ; debut[i + 1] : la fin du polygone i
-			NkVector<double> xs;	 // les bornes des tranches
+			NkVector<double> xs;		 // les bornes des tranches
 			for (nk_size i = 0; i < polys.Size(); ++i) {
 				firstSide.PushBack(edges.Size());
 				const NkVector<NkPlanPoint> &p = polys[i];
@@ -98,7 +107,8 @@ namespace nkentseu {
 					continue;
 				for (nk_size k = 0; k < p.Size(); ++k) {
 					const NkPlanPoint &a = p[k], &b = p[(k + 1) % p.Size()];
-					edges.PushBack(Edge{static_cast<double>(a.x), static_cast<double>(a.y), static_cast<double>(b.x), static_cast<double>(b.y)});
+					edges.PushBack(Edge{static_cast<double>(a.x), static_cast<double>(a.y), static_cast<double>(b.x),
+										static_cast<double>(b.y)});
 					xs.PushBack(static_cast<double>(a.x));
 				}
 			}
@@ -134,7 +144,8 @@ namespace nkentseu {
 				const double x0 = xs[k], x1 = xs[k + 1];
 				if (x1 - x0 < 1e-9)
 					continue;
-				// au milieu de la tranche : aucun sommet, aucun croisement ; chaque polygone y coupe des segments (pair-impair)
+				// au milieu de la tranche : aucun sommet, aucun croisement ; chaque polygone y coupe des segments
+				// (pair-impair)
 				const double xm = (x0 + x1) / 2.0;
 				starts.Clear();
 				end.Clear();
@@ -182,7 +193,7 @@ namespace nkentseu {
 
 		void NkPlanShapeFloor(const NkPlanDocument &doc, const NkPlanShape &f, NkVector<NkPlanPoint> &output) {
 			const bool raw = f.kind == NkPlanShapeKind::NK_PlanShapeKind_Polygon_Hall &&
-							  NkPlanActiveMutation() == NkPlanMutation::NK_PlanMutation_Shape_Poly_Without_Inset;
+							 NkPlanActiveMutation() == NkPlanMutation::NK_PlanMutation_Shape_Poly_Without_Inset;
 			// la demi-épaisseur du mur, en coordonnées doublées, vaut l'épaisseur en unités
 			NkPlanShapeOutline(f, raw ? 0 : NkPlanShapeThickness(doc, f), output);
 		}
@@ -192,19 +203,23 @@ namespace nkentseu {
 		}
 
 		bool NkPlanStraightFlight(const NkPlanDocument &doc, const NkPlanLevel &n, const NkVector<NkPlanDerivedWall> &M,
-							   const NkPlanRoom &q, NkPlanRect &R, bool &longY, bool &towardPlus) {
+								  const NkPlanRoom &q, NkPlanRect &R, bool &longY, bool &towardPlus) {
 			// (23/12, soir) déplacé tel quel du dessin (NkPlanDrawing.cpp, « 4 bis »), pour que la maquette pose ses
 			// marches sur la même volée que le dessin
-			const bool withoutGuard = NkPlanActiveMutation() == NkPlanMutation::NK_PlanMutation_Drawing_Unguarded_Furniture;
-			const nk_int64 inset = withoutGuard ? 0 : (doc.exteriorWall > doc.interiorWall ? doc.exteriorWall : doc.interiorWall) / 2 + 300;
+			const bool withoutGuard =
+				NkPlanActiveMutation() == NkPlanMutation::NK_PlanMutation_Drawing_Unguarded_Furniture;
+			const nk_int64 inset =
+				withoutGuard ? 0
+							 : (doc.exteriorWall > doc.interiorWall ? doc.exteriorWall : doc.interiorWall) / 2 + 300;
 			if (q.rects.Empty())
 				return false;
 			NkVector<NkPlanRect> doorsZ; // la zone de chaque porte
 			for (nk_size i = 0; i < n.doors.Size(); ++i) {
 				const NkPlanDoor &d = n.doors[i];
 				const nk_int64 a = d.center - d.width / 2, z = d.center + d.width / 2;
-				doorsZ.PushBack(d.orientation == NkPlanOrientation::NK_PlanOrientation_V ? NkPlanRect{d.pos - d.width, a, d.pos + d.width, z}
-														   : NkPlanRect{a, d.pos - d.width, z, d.pos + d.width});
+				doorsZ.PushBack(d.orientation == NkPlanOrientation::NK_PlanOrientation_V
+									? NkPlanRect{d.pos - d.width, a, d.pos + d.width, z}
+									: NkPlanRect{a, d.pos - d.width, z, d.pos + d.width});
 			}
 			auto section = [](const NkPlanRect &a, const NkPlanRect &b) {
 				return a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
@@ -220,7 +235,9 @@ namespace nkentseu {
 				return false;
 			// le sens de montée : écrit dans le plan (version 2, « monte ») ou, sans lui, le long du grand côté
 			// vers +x ou +y (première version : toujours ainsi, le format ne le disait pas)
-			const NkString directionM = NkPlanActiveMutation() == NkPlanMutation::NK_PlanMutation_Stair_Rise_Ignored ? NkString() : q.riseDirection;
+			const NkString directionM = NkPlanActiveMutation() == NkPlanMutation::NK_PlanMutation_Stair_Rise_Ignored
+											? NkString()
+											: q.riseDirection;
 			longY = directionM.Empty() ? R.y1 - R.y0 >= R.x1 - R.x0 : (directionM == "+y" || directionM == "-y");
 			towardPlus = !(directionM == "-x" || directionM == "-y");
 			// le palier : la volée s'arrête avant la zone d'une porte, par le bout le plus proche
@@ -263,7 +280,8 @@ namespace nkentseu {
 
 		bool NkPlanPolySideAt(const NkPlanShape &f, nk_int32 side, nk_int64 e, NkPlanPolySide &c) {
 			const nk_size n = f.points.Size();
-			if (f.kind != NkPlanShapeKind::NK_PlanShapeKind_Polygon_Hall || side < 1 || static_cast<nk_size>(side) > n || n < 3)
+			if (f.kind != NkPlanShapeKind::NK_PlanShapeKind_Polygon_Hall || side < 1 ||
+				static_cast<nk_size>(side) > n || n < 3)
 				return false;
 			const nk_size ia = static_cast<nk_size>(side - 1), ib = static_cast<nk_size>(side) % n;
 			c.ax = static_cast<double>(2 * f.points[ia].x), c.ay = static_cast<double>(2 * f.points[ia].y);
@@ -278,8 +296,8 @@ namespace nkentseu {
 			c.nx = c.uy, c.ny = -c.ux;
 			if (c.nx * (gx - c.ax) + c.ny * (gy - c.ay) > 0.0)
 				c.nx = -c.nx, c.ny = -c.ny;
-			// les coins : les contours décalés sont dans le sens trigonométrique ; le sommet écrit j y est le j-ième, ou
-			// le (n - 1 - j)-ième si les sommets sont écrits dans le sens horaire
+			// les coins : les contours décalés sont dans le sens trigonométrique ; le sommet écrit j y est le j-ième,
+			// ou le (n - 1 - j)-ième si les sommets sont écrits dans le sens horaire
 			NkVector<NkPlanPoint> outside, inside, p;
 			NkPlanShapeOutline(f, -e, outside);
 			NkPlanShapeOutline(f, e, inside);
@@ -287,8 +305,11 @@ namespace nkentseu {
 				p.PushBack(NkPlanPoint{2 * f.points[i].x, 2 * f.points[i].y});
 			const bool inverse = NkPlanAreaHalfUnits(p) < 0.0;
 			const nk_size ja = inverse ? n - 1 - ia : ia, jb = inverse ? n - 1 - ib : ib;
-			c.corners[0] = outside[ja], c.corners[1] = outside[jb], c.corners[2] = inside[jb], c.corners[3] = inside[ja];
-			auto s = [&](const NkPlanPoint &q) { return (static_cast<double>(q.x) - c.ax) * c.ux + (static_cast<double>(q.y) - c.ay) * c.uy; };
+			c.corners[0] = outside[ja], c.corners[1] = outside[jb], c.corners[2] = inside[jb],
+			c.corners[3] = inside[ja];
+			auto s = [&](const NkPlanPoint &q) {
+				return (static_cast<double>(q.x) - c.ax) * c.ux + (static_cast<double>(q.y) - c.ay) * c.uy;
+			};
 			const double a0 = s(c.corners[0]), a1 = s(c.corners[3]), b0 = s(c.corners[1]), b1 = s(c.corners[2]);
 			c.sMin = a0 > a1 ? a0 : a1;
 			c.sMax = b0 < b1 ? b0 : b1;

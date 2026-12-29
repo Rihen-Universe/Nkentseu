@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkPlanElevations.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -7,6 +9,9 @@
  * @note Ce que montre chaque feuille, et les attributs relus par le banc : Docs/reference/fr/NKPlan/NkPlanElevations.md
  */
 #pragma once
+
+#ifndef __NKENTSEU_NKPLAN_NKPLANELEVATIONS_H__
+#define __NKENTSEU_NKPLAN_NKPLANELEVATIONS_H__
 
 #include "NKPlan/NkPlanDocument.h"
 #include "NKPlan/NkPlanModel.h"
@@ -40,7 +45,7 @@ namespace nkentseu {
 		 * @return Le document SVG complet (A3 paysage, cadre et cartouche compris).
 		 */
 		NkString NkPlanSvgSections(const NkPlanDocument &doc, const NkPlanModel &m, nk_size building, nk_int32 number,
-								 nk_int32 total);
+								   nk_int32 total);
 
 		/**
 		 * @fn NkPlanSectionPlanes
@@ -53,7 +58,9 @@ namespace nkentseu {
 		 * @param yB       Reçoit le y du plan de la coupe B, dans la même unité.
 		 */
 		void NkPlanSectionPlanes(const NkPlanDocument &doc, const NkPlanModel &m, nk_size building, nk_int64 &xA,
-								nk_int64 &yB);
+								 nk_int64 &yB);
 
 	} // namespace plan
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKPLAN_NKPLANELEVATIONS_H__

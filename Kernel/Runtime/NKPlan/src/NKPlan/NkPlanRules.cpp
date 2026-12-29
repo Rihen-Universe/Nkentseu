@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKPlan/NkPlanRules.cpp — le contrôle « pieces » (voir l'en-tête).
 // =============================================================================
@@ -16,7 +18,8 @@ namespace nkentseu {
 			}
 
 			/// L'épaisseur du plus épais mur d'orientation s sur la ligne pos qui touche le segment a..b (0 sinon).
-			nk_int64 HalfWall2(const NkVector<NkPlanDerivedWall> &M, NkPlanOrientation s, nk_int64 pos, nk_int64 a, nk_int64 b) {
+			nk_int64 HalfWall2(const NkVector<NkPlanDerivedWall> &M, NkPlanOrientation s, nk_int64 pos, nk_int64 a,
+							   nk_int64 b) {
 				nk_int64 t = 0;
 				for (nk_size i = 0; i < M.Size(); ++i)
 					if (M[i].orientation == s && M[i].pos == pos && M[i].a < b && a < M[i].b && M[i].thickness > t)
@@ -26,9 +29,11 @@ namespace nkentseu {
 
 			/// La largeur nette d'un rectangle (la plus petite des deux), en coordonnées doublées.
 			nk_int64 NetWidth2(const NkVector<NkPlanDerivedWall> &M, const NkPlanRect &r) {
-				const nk_int64 lx = 2 * (r.x1 - r.x0) - HalfWall2(M, NkPlanOrientation::NK_PlanOrientation_V, r.x0, r.y0, r.y1) -
+				const nk_int64 lx = 2 * (r.x1 - r.x0) -
+									HalfWall2(M, NkPlanOrientation::NK_PlanOrientation_V, r.x0, r.y0, r.y1) -
 									HalfWall2(M, NkPlanOrientation::NK_PlanOrientation_V, r.x1, r.y0, r.y1);
-				const nk_int64 ly = 2 * (r.y1 - r.y0) - HalfWall2(M, NkPlanOrientation::NK_PlanOrientation_H, r.y0, r.x0, r.x1) -
+				const nk_int64 ly = 2 * (r.y1 - r.y0) -
+									HalfWall2(M, NkPlanOrientation::NK_PlanOrientation_H, r.y0, r.x0, r.x1) -
 									HalfWall2(M, NkPlanOrientation::NK_PlanOrientation_H, r.y1, r.x0, r.x1);
 				return lx < ly ? lx : ly;
 			}
@@ -42,8 +47,8 @@ namespace nkentseu {
 
 			/// Une longueur en coordonnées doublées, en mètres à deux décimales (« 1,18 »).
 			NkString Meters2(nk_int64 v2) {
-				// 1 cm = 100 unités = 200 en coordonnées doublées ; arrondi au centimètre le plus proche, deux décimales
-				// toujours écrites (« 2,00 » et non « 2 », comme le prototype Python)
+				// 1 cm = 100 unités = 200 en coordonnées doublées ; arrondi au centimètre le plus proche, deux
+				// décimales toujours écrites (« 2,00 » et non « 2 », comme le prototype Python)
 				const bool neg = v2 < 0;
 				const nk_int64 cm = ((neg ? -v2 : v2) + 100) / 200;
 				NkString o = NkPlanNumberText((cm / 100) * NK_PLAN_UNITS_PER_METER);
@@ -78,7 +83,8 @@ namespace nkentseu {
 							for (nk_size j = i; j < n.rooms.Size(); ++j)
 								for (nk_size kj = (j == i ? ki + 1 : 0); kj < n.rooms[j].rects.Size(); ++kj)
 									if (!silent && Inter(n.rooms[i].rects[ki], n.rooms[j].rects[kj]) > 0)
-										Gap(deviations, "pieces", place + n.rooms[i].id + " et " + n.rooms[j].id + " se recouvrent");
+										Gap(deviations, "pieces",
+											place + n.rooms[i].id + " et " + n.rooms[j].id + " se recouvrent");
 					// 2. aucun trou (les loggias exceptées)
 					rr.Clear();
 					NkPlanRect bb;
@@ -102,16 +108,18 @@ namespace nkentseu {
 					}
 					// (24/12) PAR BLOC. La boîte englobante d'un niveau qui porte DEUX bâtisses séparées (le
 					// garage et le local du jardin, à 1 m l'un de l'autre) comptait l'allée entre elles comme un trou :
-					// l'exemple livré de la fenêtre NKPlan disait « règles à revoir » dès l'ouverture (46 m² au jardin).
-					// Les rectangles qui se touchent (bord ou coin) forment un bloc ; chaque bloc doit remplir SA boîte.
-					// Un seul bloc : rien ne change. Contre-épreuve NK_PLAN_MUTATION=trou_boite_unique : la boîte
-					// unique d'avant, gardée ci-dessous.
+					// l'exemple livré de la fenêtre NKPlan disait « règles à revoir » dès l'ouverture (46 m² au
+					// jardin). Les rectangles qui se touchent (bord ou coin) forment un bloc ; chaque bloc doit remplir
+					// SA boîte. Un seul bloc : rien ne change. Contre-épreuve NK_PLAN_MUTATION=trou_boite_unique : la
+					// boîte unique d'avant, gardée ci-dessous.
 					if (!first && NkPlanActiveMutation() == NkPlanMutation::NK_PlanMutation_Hole_Single_Box) {
 						const nk_int64 hole = 4 * (bb.x1 - bb.x0) * (bb.y1 - bb.y0) - NkPlanAreaMinus(rr, none);
 						if (!silent && hole > 0)
-							Gap(deviations, "pieces", place + "un trou de " + NkPlanQuartersFr(hole) + " m² entre les pièces");
+							Gap(deviations, "pieces",
+								place + "un trou de " + NkPlanQuartersFr(hole) + " m² entre les pièces");
 					} else if (!first) {
-						// le bloc de chaque rectangle (étiquettes propagées jusqu'à stabilité : quelques dizaines de pièces)
+						// le bloc de chaque rectangle (étiquettes propagées jusqu'à stabilité : quelques dizaines de
+						// pièces)
 						NkVector<nk_size> block;
 						for (nk_size i = 0; i < rr.Size(); ++i)
 							block.PushBack(i);
@@ -151,7 +159,8 @@ namespace nkentseu {
 							// les rectangles sont en coordonnées doublées : l'aire de la boîte est déjà en quarts
 							const nk_int64 hole = (bx.x1 - bx.x0) * (bx.y1 - bx.y0) - NkPlanAreaMinus(rb, none);
 							if (!silent && hole > 0)
-								Gap(deviations, "pieces", place + "un trou de " + NkPlanQuartersFr(hole) + " m² entre les pièces");
+								Gap(deviations, "pieces",
+									place + "un trou de " + NkPlanQuartersFr(hole) + " m² entre les pièces");
 						}
 					}
 					// 3. surfaces et largeurs minimales
@@ -163,17 +172,21 @@ namespace nkentseu {
 						if (silent)
 							continue;
 						const nk_int64 s = S[i];
-						// une règle en m² (dix-millièmes) vaut r * 4e4 quarts : 1 m² = 4e8 quarts = 1e4 dix-millièmes * 4e4
+						// une règle en m² (dix-millièmes) vaut r * 4e4 quarts : 1 m² = 4e8 quarts = 1e4 dix-millièmes *
+						// 4e4
 						const nk_int64 perUnit = NK_PLAN_QUARTERS_PER_M2 / NK_PLAN_UNITS_PER_METER;
 						if (hasBedroom && q.type == "chambre" && s < bedroomMin * perUnit)
-							Gap(deviations, "pieces", place + q.id + " : " + NkPlanQuartersFr(s) + " m² < " +
-														NkPlanQuartersFr(bedroomMin * perUnit) + " m² (chambre_min)");
+							Gap(deviations, "pieces",
+								place + q.id + " : " + NkPlanQuartersFr(s) + " m² < " +
+									NkPlanQuartersFr(bedroomMin * perUnit) + " m² (chambre_min)");
 						if (q.type == "eau") {
 							const bool a = q.wc ? hasWc : hasShower;
 							const nk_int64 mini = q.wc ? wcMin : showerMin;
 							if (a && s < mini * perUnit)
-								Gap(deviations, "pieces", place + q.id + " : " + NkPlanQuartersFr(s) + " m² < " +
-															NkPlanQuartersFr(mini * perUnit) + (q.wc ? " m² (wc_min)" : " m² (douche_min)"));
+								Gap(deviations, "pieces",
+									place + q.id + " : " + NkPlanQuartersFr(s) + " m² < " +
+										NkPlanQuartersFr(mini * perUnit) +
+										(q.wc ? " m² (wc_min)" : " m² (douche_min)"));
 						}
 						if (hasCorridor && q.type == "circ") {
 							nk_int64 w = -1;
@@ -183,16 +196,18 @@ namespace nkentseu {
 									w = l;
 							}
 							if (w >= 0 && w < 2 * corridor)
-								Gap(deviations, "pieces", place + q.id + " : " + Meters2(w) + " m nets < " + Meters2(2 * corridor) +
-															" m (couloir)");
+								Gap(deviations, "pieces",
+									place + q.id + " : " + Meters2(w) + " m nets < " + Meters2(2 * corridor) +
+										" m (couloir)");
 						}
 					}
 				}
 			summary = NkString("pieces : ") + NkPlanNumberText(static_cast<nk_int64>(views) * NK_PLAN_UNITS_PER_METER) +
-					 " pièces sans recouvrement ni trou ; chambres, pièces d'eau et circulations à leurs minimums";
+					  " pièces sans recouvrement ni trou ; chambres, pièces d'eau et circulations à leurs minimums";
 			if (!hasBedroom || !hasShower || !hasWc || !hasCorridor)
 				summary += NkString(" (valeurs absentes, non vérifiées :") + (hasBedroom ? "" : " chambre_min") +
-						  (hasShower ? "" : " douche_min") + (hasWc ? "" : " wc_min") + (hasCorridor ? "" : " couloir") + ")";
+						   (hasShower ? "" : " douche_min") + (hasWc ? "" : " wc_min") +
+						   (hasCorridor ? "" : " couloir") + ")";
 			return views;
 		}
 

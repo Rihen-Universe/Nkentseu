@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkPlanModel.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -8,6 +10,9 @@
  *       Docs/reference/fr/NKPlan/NkPlanModel.md
  */
 #pragma once
+
+#ifndef __NKENTSEU_NKPLAN_NKPLANMODEL_H__
+#define __NKENTSEU_NKPLAN_NKPLANMODEL_H__
 
 #include "NKPlan/NkPlanDocument.h"
 
@@ -29,16 +34,16 @@ namespace nkentseu {
 		 * vues.
 		 */
 		enum class NkPlanBoxKind {
-			NK_PlanBoxKind_Wall,			///< un mur (extérieur ou cloison)
-			NK_PlanBoxKind_Low_Wall,		///< un muret
-			NK_PlanBoxKind_Around_Opening,	///< l'allège ou le linteau autour d'une ouverture percée
-			NK_PlanBoxKind_Floor,			///< une dalle de sol
-			NK_PlanBoxKind_Ceiling,			///< un toit plat ou un plafond
-			NK_PlanBoxKind_Joinery,			///< le cadre d'une fenêtre ou d'une porte, le vantail plein d'une porte extérieure
-			NK_PlanBoxKind_Glazing,			///< le verre d'une fenêtre ou d'une porte vitrée, au milieu de l'épaisseur du mur
-			NK_PlanBoxKind_Step,			///< une marche d'escalier (droit ou tournant)
-			NK_PlanBoxKind_Roofing,			///< un toit en pente ou une coupole
-			NK_PlanBoxKind_Column			///< une colonne, ou le noyau d'un escalier tournant
+			NK_PlanBoxKind_Wall,		   ///< un mur (extérieur ou cloison)
+			NK_PlanBoxKind_Low_Wall,	   ///< un muret
+			NK_PlanBoxKind_Around_Opening, ///< l'allège ou le linteau autour d'une ouverture percée
+			NK_PlanBoxKind_Floor,		   ///< une dalle de sol
+			NK_PlanBoxKind_Ceiling,		   ///< un toit plat ou un plafond
+			NK_PlanBoxKind_Joinery, ///< le cadre d'une fenêtre ou d'une porte, le vantail plein d'une porte extérieure
+			NK_PlanBoxKind_Glazing, ///< le verre d'une fenêtre ou d'une porte vitrée, au milieu de l'épaisseur du mur
+			NK_PlanBoxKind_Step,	///< une marche d'escalier (droit ou tournant)
+			NK_PlanBoxKind_Roofing, ///< un toit en pente ou une coupole
+			NK_PlanBoxKind_Column	///< une colonne, ou le noyau d'un escalier tournant
 		};
 
 		/** @brief Largeur d'un montant de cadre de fenêtre ou de porte : 0,05 m, en unités. */
@@ -76,10 +81,11 @@ namespace nkentseu {
 		 * l'extérieur. Deux boîtes ne se chevauchent jamais.
 		 */
 		struct NkPlanBox {
-			nk_int64 x0 = 0, y0 = 0, z0 = 0, x1 = 0, y1 = 0, z1 = 0; ///< les coins, en demi-unités (0,05 mm) ; z absolu
-			NkPlanBoxKind kind = NkPlanBoxKind::NK_PlanBoxKind_Wall; ///< sa nature (matière, couleur)
-			nk_int32 object = 0;	 ///< l'objet OBJ auquel elle appartient
-			nk_int32 level = 0; ///< le rang du niveau dans tout le document (bâtiment après bâtiment)
+				nk_int64 x0 = 0, y0 = 0, z0 = 0, x1 = 0, y1 = 0,
+						 z1 = 0; ///< les coins, en demi-unités (0,05 mm) ; z absolu
+				NkPlanBoxKind kind = NkPlanBoxKind::NK_PlanBoxKind_Wall; ///< sa nature (matière, couleur)
+				nk_int32 object = 0;									 ///< l'objet OBJ auquel elle appartient
+				nk_int32 level = 0; ///< le rang du niveau dans tout le document (bâtiment après bâtiment)
 		};
 
 		/**
@@ -87,7 +93,7 @@ namespace nkentseu {
 		 * @brief Un sommet de solide, en demi-unités (0,05 mm).
 		 */
 		struct NkPlanVertex3 {
-			nk_int64 x = 0, y = 0, z = 0; ///< x, y : ceux du plan ; z : la verticale absolue
+				nk_int64 x = 0, y = 0, z = 0; ///< x, y : ceux du plan ; z : la verticale absolue
 		};
 
 		/**
@@ -97,33 +103,34 @@ namespace nkentseu {
 		 * leurs.
 		 */
 		struct NkPlanSolid {
+				// Ses sommets.
+				NkVector<NkPlanVertex3> vertices;
 
-			// Ses sommets.
-			NkVector<NkPlanVertex3> vertices;
+				// Ses faces planes, à la suite : le nombre de sommets de la face, puis leurs indices dans « vertices »,
+				// dans le sens trigonométrique vu du dehors.
+				NkVector<nk_int32> faces;
 
-			// Ses faces planes, à la suite : le nombre de sommets de la face, puis leurs indices dans « vertices », dans
-			// le sens trigonométrique vu du dehors.
-			NkVector<nk_int32> faces;
-
-			NkPlanBoxKind kind = NkPlanBoxKind::NK_PlanBoxKind_Wall; ///< sa nature (matière, couleur)
-			nk_int32 object = 0; ///< l'objet OBJ auquel il appartient
-			nk_int32 level = 0;  ///< le rang du niveau dans tout le document (bâtiment après bâtiment)
+				NkPlanBoxKind kind = NkPlanBoxKind::NK_PlanBoxKind_Wall; ///< sa nature (matière, couleur)
+				nk_int32 object = 0;									 ///< l'objet OBJ auquel il appartient
+				nk_int32 level = 0; ///< le rang du niveau dans tout le document (bâtiment après bâtiment)
 		};
 
 		/**
 		 * @struct NkPlanModel
-		 * @brief La maquette 3D d'un document, remplie par NkPlanBuildModel : ses objets OBJ, ses boîtes, ses solides et
-		 * le compte des ouvertures percées.
+		 * @brief La maquette 3D d'un document, remplie par NkPlanBuildModel : ses objets OBJ, ses boîtes, ses solides
+		 * et le compte des ouvertures percées.
 		 */
 		struct NkPlanModel {
-			NkVector<NkString> objects;	 ///< le nom de chaque objet (« <bâtiment>_<niveau>_murs », « ..._sol_<pièce> »...)
-			NkVector<NkString> materials; ///< sa matière (usemtl) : enduit, sol, dalle
-			NkVector<NkPlanBox> boxes;			///< les boîtes, disjointes
-			nk_int32 openings = 0;			///< les portes et fenêtres effectivement percées dans un mur
-			nk_int32 glazings = 0;				///< celles qui ont reçu un verre (fenêtres, baies, coulissantes)
-			NkVector<NkString> unplacedOpenings;			///< celles qui ne tombent sur aucun mur (rien à percer), « niveau/nom »
-			NkVector<NkPlanSolid> solids;		///< les formes et les marches tournantes
-			nk_int32 curvedOpenings = 0;		///< les ouvertures percées dans un mur courbe
+				NkVector<NkString>
+					objects; ///< le nom de chaque objet (« <bâtiment>_<niveau>_murs », « ..._sol_<pièce> »...)
+				NkVector<NkString> materials; ///< sa matière (usemtl) : enduit, sol, dalle
+				NkVector<NkPlanBox> boxes;	  ///< les boîtes, disjointes
+				nk_int32 openings = 0;		  ///< les portes et fenêtres effectivement percées dans un mur
+				nk_int32 glazings = 0;		  ///< celles qui ont reçu un verre (fenêtres, baies, coulissantes)
+				NkVector<NkString>
+					unplacedOpenings;		  ///< celles qui ne tombent sur aucun mur (rien à percer), « niveau/nom »
+				NkVector<NkPlanSolid> solids; ///< les formes et les marches tournantes
+				nk_int32 curvedOpenings = 0;  ///< les ouvertures percées dans un mur courbe
 		};
 
 		/**
@@ -165,3 +172,5 @@ namespace nkentseu {
 
 	} // namespace plan
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKPLAN_NKPLANMODEL_H__

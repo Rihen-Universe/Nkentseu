@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkPlanSurfaces.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -7,6 +9,9 @@
  * @note La loi de déduction des murs, pas à pas : Docs/reference/fr/NKPlan/NkPlanSurfaces.md
  */
 #pragma once
+
+#ifndef __NKENTSEU_NKPLAN_NKPLANSURFACES_H__
+#define __NKENTSEU_NKPLAN_NKPLANSURFACES_H__
 
 #include "NKPlan/NkPlanDocument.h"
 
@@ -28,9 +33,9 @@ namespace nkentseu {
 		 * @brief Le genre d'un mur déduit : il choisit son épaisseur.
 		 */
 		enum class NkPlanWallKind : nk_uint8 {
-			NK_PlanWallKind_Exterior,	///< un mur extérieur (épaisseur « murs ext »)
-			NK_PlanWallKind_Interior,	///< une cloison (épaisseur « murs int »)
-			NK_PlanWallKind_Low_Wall	///< un muret entre deux pièces déclarées « muret » (épaisseur ext)
+			NK_PlanWallKind_Exterior, ///< un mur extérieur (épaisseur « murs ext »)
+			NK_PlanWallKind_Interior, ///< une cloison (épaisseur « murs int »)
+			NK_PlanWallKind_Low_Wall  ///< un muret entre deux pièces déclarées « muret » (épaisseur ext)
 		};
 
 		/**
@@ -38,12 +43,13 @@ namespace nkentseu {
 		 * @brief Un mur déduit des pièces d'un niveau : sa ligne, son étendue, son genre et les pièces qu'il sépare.
 		 */
 		struct NkPlanDerivedWall {
-			NkPlanOrientation orientation = NkPlanOrientation::NK_PlanOrientation_V; ///< vertical (x constant) ou horizontal
-			nk_int64 pos = 0, a = 0, b = 0; ///< sa ligne et son étendue, en unités (0,1 mm)
-			NkPlanWallKind kind = NkPlanWallKind::NK_PlanWallKind_Interior; ///< son genre
-			nk_int32 roomA = -1, roomB = -1; ///< index des pièces de part et d'autre (-1 : dehors)
-			NkPlanRect r2;					   ///< son rectangle, en coordonnées DOUBLÉES
-			nk_int64 thickness = 0;			   ///< son épaisseur, en unités (= sa demi-épaisseur en coordonnées doublées)
+				NkPlanOrientation orientation =
+					NkPlanOrientation::NK_PlanOrientation_V; ///< vertical (x constant) ou horizontal
+				nk_int64 pos = 0, a = 0, b = 0;				 ///< sa ligne et son étendue, en unités (0,1 mm)
+				NkPlanWallKind kind = NkPlanWallKind::NK_PlanWallKind_Interior; ///< son genre
+				nk_int32 roomA = -1, roomB = -1; ///< index des pièces de part et d'autre (-1 : dehors)
+				NkPlanRect r2;					 ///< son rectangle, en coordonnées DOUBLÉES
+				nk_int64 thickness = 0; ///< son épaisseur, en unités (= sa demi-épaisseur en coordonnées doublées)
 		};
 
 		/**
@@ -77,8 +83,8 @@ namespace nkentseu {
 
 		/**
 		 * @fn NkPlanQuartersText
-		 * @brief Une surface en m², au millionième de m² près, avec un point et six décimales (« 45.552000 ») : pour les
-		 * relevés et les bancs.
+		 * @brief Une surface en m², au millionième de m² près, avec un point et six décimales (« 45.552000 ») : pour
+		 * les relevés et les bancs.
 		 * @param quarters La surface, en quarts (négative permise).
 		 * @return Le texte, arrondi au plus proche.
 		 */
@@ -99,3 +105,5 @@ namespace nkentseu {
 
 	} // namespace plan
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKPLAN_NKPLANSURFACES_H__

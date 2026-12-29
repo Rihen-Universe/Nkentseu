@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKPlan/NkPlanSurfaces.cpp — les murs déduits et les surfaces nettes (voir l'en-tête pour la loi).
 // =============================================================================
@@ -55,7 +57,8 @@ namespace nkentseu {
 			bool Kind(const NkPlanDocument &doc, const NkPlanLevel &n, nk_int32 a, nk_int32 b, NkPlanWallKind &g) {
 				if (a == b)
 					return false;
-				if (NkPlanActiveMutation() != NkPlanMutation::NK_PlanMutation_No_Wall_Ignored && Pair(n.noWallPairs, n, a, b))
+				if (NkPlanActiveMutation() != NkPlanMutation::NK_PlanMutation_No_Wall_Ignored &&
+					Pair(n.noWallPairs, n, a, b))
 					return false;
 				if (Pair(n.lowWalls, n, a, b)) {
 					g = NkPlanWallKind::NK_PlanWallKind_Low_Wall;
@@ -64,9 +67,9 @@ namespace nkentseu {
 				const bool oa = a < 0 || NkPlanIsOpenType(doc, n.rooms[static_cast<nk_size>(a)].type);
 				const bool ob = b < 0 || NkPlanIsOpenType(doc, n.rooms[static_cast<nk_size>(b)].type);
 				const bool empty = (a >= 0 && n.rooms[static_cast<nk_size>(a)].type == "vide") ||
-								  (b >= 0 && n.rooms[static_cast<nk_size>(b)].type == "vide");
-				// (23/12, vu sur un plan réel) entre deux logements : un mur épais, qui arrête le bruit et le feu ; sauf entre deux
-				// pièces ouvertes dont l'une est commune (une galerie devant une loggia), hors « vide »
+								   (b >= 0 && n.rooms[static_cast<nk_size>(b)].type == "vide");
+				// (23/12, vu sur un plan réel) entre deux logements : un mur épais, qui arrête le bruit et le feu ;
+				// sauf entre deux pièces ouvertes dont l'une est commune (une galerie devant une loggia), hors « vide »
 				if (a >= 0 && b >= 0 && NkPlanActiveMutation() != NkPlanMutation::NK_PlanMutation_Dwellings_Ignored) {
 					const NkString &la = n.rooms[static_cast<nk_size>(a)].dwelling;
 					const NkString &lb = n.rooms[static_cast<nk_size>(b)].dwelling;
@@ -117,8 +120,8 @@ namespace nkentseu {
 						return true;
 				return false;
 			}
-			return type == "porche" || type == "loggia" || type == "terrasse" || type == "vide" || type == "escalier_ext" ||
-				   type == "cuisine_ext";
+			return type == "porche" || type == "loggia" || type == "terrasse" || type == "vide" ||
+				   type == "escalier_ext" || type == "cuisine_ext";
 		}
 
 		void NkPlanWalls(const NkPlanDocument &doc, const NkPlanLevel &n, NkVector<NkPlanDerivedWall> &output) {
@@ -137,15 +140,18 @@ namespace nkentseu {
 			const nk_int64 probe4 = 4 * (NK_PLAN_UNITS_PER_METER / 100); // 0,01 m, en coordonnées quadruplées
 			NkVector<NkPlanDerivedWall> raw;
 			for (int pass = 0; pass < 2; ++pass) {
-				const NkPlanOrientation s = pass == 0 ? NkPlanOrientation::NK_PlanOrientation_V : NkPlanOrientation::NK_PlanOrientation_H;
+				const NkPlanOrientation s =
+					pass == 0 ? NkPlanOrientation::NK_PlanOrientation_V : NkPlanOrientation::NK_PlanOrientation_H;
 				const NkVector<nk_int64> &L = pass == 0 ? X : Y; // les lignes
 				const NkVector<nk_int64> &T = pass == 0 ? Y : X; // les segments le long de chaque ligne
 				for (nk_size i = 0; i < L.Size(); ++i)
 					for (nk_size k = 0; k + 1 < T.Size(); ++k) {
 						const nk_int64 m4 = 2 * (T[k] + T[k + 1]);
 						const nk_int64 l4 = 4 * L[i];
-						const nk_int32 a = s == NkPlanOrientation::NK_PlanOrientation_V ? In4(n, l4 - probe4, m4) : In4(n, m4, l4 - probe4);
-						const nk_int32 b = s == NkPlanOrientation::NK_PlanOrientation_V ? In4(n, l4 + probe4, m4) : In4(n, m4, l4 + probe4);
+						const nk_int32 a = s == NkPlanOrientation::NK_PlanOrientation_V ? In4(n, l4 - probe4, m4)
+																						: In4(n, m4, l4 - probe4);
+						const nk_int32 b = s == NkPlanOrientation::NK_PlanOrientation_V ? In4(n, l4 + probe4, m4)
+																						: In4(n, m4, l4 + probe4);
 						NkPlanWallKind g = NkPlanWallKind::NK_PlanWallKind_Interior;
 						bool wall = false;
 						if (SolidWall(n, s, L[i], a, b)) {
@@ -171,8 +177,8 @@ namespace nkentseu {
 				const NkPlanDerivedWall &s = raw[i];
 				if (!output.Empty()) {
 					NkPlanDerivedWall &d = output[output.Size() - 1];
-					if (d.orientation == s.orientation && d.pos == s.pos && d.b == s.a && d.kind == s.kind && d.roomA == s.roomA &&
-						d.roomB == s.roomB) {
+					if (d.orientation == s.orientation && d.pos == s.pos && d.b == s.a && d.kind == s.kind &&
+						d.roomA == s.roomA && d.roomB == s.roomB) {
 						d.b = s.b;
 						continue;
 					}
@@ -182,7 +188,9 @@ namespace nkentseu {
 			const bool thickPartitions = NkPlanActiveMutation() == NkPlanMutation::NK_PlanMutation_Partition_As_Wall;
 			for (nk_size i = 0; i < output.Size(); ++i) {
 				NkPlanDerivedWall &m = output[i];
-				const nk_int64 t = (m.kind == NkPlanWallKind::NK_PlanWallKind_Interior && !thickPartitions) ? doc.interiorWall : doc.exteriorWall;
+				const nk_int64 t = (m.kind == NkPlanWallKind::NK_PlanWallKind_Interior && !thickPartitions)
+									   ? doc.interiorWall
+									   : doc.exteriorWall;
 				m.thickness = t;
 				// en coordonnées doublées, la demi-épaisseur vaut l'épaisseur en unités
 				if (m.orientation == NkPlanOrientation::NK_PlanOrientation_V)

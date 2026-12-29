@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkPlanShapes.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -7,6 +9,9 @@
  * @note Les unités, l'arrondi des contours courbes et le découpage des arcs : Docs/reference/fr/NKPlan/NkPlanShapes.md
  */
 #pragma once
+
+#ifndef __NKENTSEU_NKPLAN_NKPLANSHAPES_H__
+#define __NKENTSEU_NKPLAN_NKPLANSHAPES_H__
 
 #include "NKPlan/NkPlanDocument.h"
 #include "NKPlan/NkPlanSurfaces.h"
@@ -64,7 +69,8 @@ namespace nkentseu {
 
 		/**
 		 * @fn NkPlanRound
-		 * @brief L'arrondi d'un réel à l'entier le plus proche, la moitié loin de zéro (les demi-unités de la maquette).
+		 * @brief L'arrondi d'un réel à l'entier le plus proche, la moitié loin de zéro (les demi-unités de la
+		 * maquette).
 		 * @param v Le réel.
 		 * @return L'entier le plus proche.
 		 */
@@ -129,8 +135,8 @@ namespace nkentseu {
 
 		/**
 		 * @fn NkPlanUnionAreaHalfUnits
-		 * @brief L'aire de l'union de polygones simples : les chevauchements sont comptés une fois (deux pièces voisines
-		 * élargies de leur demi-mur se recouvrent sur le mur qui les sépare).
+		 * @brief L'aire de l'union de polygones simples : les chevauchements sont comptés une fois (deux pièces
+		 * voisines élargies de leur demi-mur se recouvrent sur le mur qui les sépare).
 		 * @param polys Les polygones, sommets en demi-unités.
 		 * @return L'aire, en quarts (demi-unités², 0,25e-8 m²). Le calcul se fait par tranches verticales exactes.
 		 */
@@ -147,21 +153,21 @@ namespace nkentseu {
 
 		/**
 		 * @fn NkPlanStraightFlight
-		 * @brief La volée d'un escalier droit (une pièce « escalier » ou « escalier_ext »), la même pour le dessin et la
-		 * maquette.
+		 * @brief La volée d'un escalier droit (une pièce « escalier » ou « escalier_ext »), la même pour le dessin et
+		 * la maquette.
 		 * @param doc        Le plan (épaisseurs des murs, ouvertures).
 		 * @param n          Le niveau de la pièce.
 		 * @param M          Les murs du niveau, rendus par NkPlanWalls.
 		 * @param q          La pièce.
-		 * @param R          Reçoit le rectangle de la volée, en unités : rentré du demi-mur et d'une marge, arrêté avant
-		 *                   la zone d'une porte.
+		 * @param R          Reçoit le rectangle de la volée, en unités : rentré du demi-mur et d'une marge, arrêté
+		 * avant la zone d'une porte.
 		 * @param longY      Reçoit vrai si la volée monte selon y, faux selon x.
 		 * @param towardPlus Reçoit vrai si elle monte vers les coordonnées croissantes.
 		 * @return Faux si la pièce n'a pas la place (deux girons) ou si la volée toucherait un mur ou une porte ; les
 		 *         sorties ne valent alors rien.
 		 */
 		bool NkPlanStraightFlight(const NkPlanDocument &doc, const NkPlanLevel &n, const NkVector<NkPlanDerivedWall> &M,
-							   const NkPlanRoom &q, NkPlanRect &R, bool &longY, bool &towardPlus);
+								  const NkPlanRoom &q, NkPlanRect &R, bool &longY, bool &towardPlus);
 
 		/**
 		 * @fn NkPlanOpeningBounds
@@ -179,15 +185,15 @@ namespace nkentseu {
 		 * coins de son mur et la zone où une ouverture peut se poser. Longueurs en demi-unités.
 		 */
 		struct NkPlanPolySide {
-			double ax = 0, ay = 0, bx = 0, by = 0; ///< l'axe du côté, de A à B
-			double ux = 0, uy = 0;				   ///< sa direction, unitaire, de A vers B
-			double nx = 0, ny = 0;				   ///< sa normale unitaire, vers le dehors
-			double length = 0;					   ///< sa longueur
-			double sMin = 0, sMax = 0;			   ///< la zone sans onglet (distance à A le long de u)
+				double ax = 0, ay = 0, bx = 0, by = 0; ///< l'axe du côté, de A à B
+				double ux = 0, uy = 0;				   ///< sa direction, unitaire, de A vers B
+				double nx = 0, ny = 0;				   ///< sa normale unitaire, vers le dehors
+				double length = 0;					   ///< sa longueur
+				double sMin = 0, sMax = 0;			   ///< la zone sans onglet (distance à A le long de u)
 
-			// Les quatre coins du mur, dans l'ordre : dehors en A, dehors en B, dedans en B, dedans en A (les onglets de
-			// NkPlanShapeOutline).
-			NkPlanPoint corners[4];
+				// Les quatre coins du mur, dans l'ordre : dehors en A, dehors en B, dedans en B, dedans en A (les
+				// onglets de NkPlanShapeOutline).
+				NkPlanPoint corners[4];
 		};
 
 		/**
@@ -214,3 +220,5 @@ namespace nkentseu {
 
 	} // namespace plan
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKPLAN_NKPLANSHAPES_H__
