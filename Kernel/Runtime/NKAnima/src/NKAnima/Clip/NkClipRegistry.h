@@ -1,4 +1,7 @@
 #pragma once
+
+#ifndef __NKENTSEU_NKANIMA_NKCLIPREGISTRY_H__
+#define __NKENTSEU_NKANIMA_NKCLIPREGISTRY_H__
 /**
  * @file NkClipRegistry.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -8,7 +11,9 @@
  */
 
 // =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // NKAnima/Clip/NkClipRegistry.h — rendre `clipHandle` honnête.
 // -----------------------------------------------------------------------------
 // POURQUOI CE FICHIER EXISTE.
@@ -83,10 +88,10 @@ namespace nkentseu {
 
 				/**
 				 * @brief Enregistre un clip et rend sa poignée.
-				 * Enregistrer deux fois le même pointeur rend deux poignées différentes, volontairement : un retrait n'invalide
-				 * jamais une poignée que l'appelant croit à lui.
-				 * @param clip Le clip ; le registre n'en prend pas la propriété, il doit rester vivant tant qu'on veut le
-				 *             résoudre.
+				 * Enregistrer deux fois le même pointeur rend deux poignées différentes, volontairement : un retrait
+				 * n'invalide jamais une poignée que l'appelant croit à lui.
+				 * @param clip Le clip ; le registre n'en prend pas la propriété, il doit rester vivant tant qu'on veut
+				 * le résoudre.
 				 * @return La poignée (jamais 0) ; kInvalid (0) si `clip` est nul.
 				 */
 				nk_uint64 Register(const NkAnimationClip *clip) noexcept {
@@ -105,8 +110,8 @@ namespace nkentseu {
 				/**
 				 * @brief Résout une poignée.
 				 * @param handle La poignée.
-				 * @return Le clip ; nullptr si la poignée est nulle, inconnue ou retirée, jamais un clip de substitution (la
-				 *         raison se lit par LastRejection()).
+				 * @return Le clip ; nullptr si la poignée est nulle, inconnue ou retirée, jamais un clip de
+				 * substitution (la raison se lit par LastRejection()).
 				 */
 				const NkAnimationClip *Resolve(nk_uint64 handle) const noexcept {
 					mRejection = "";
@@ -120,8 +125,7 @@ namespace nkentseu {
 					// Distinguer « jamais enregistrée » de « retirée » aide à
 					// diagnostiquer : la première accuse l'appelant, la seconde
 					// accuse l'ordre des opérations.
-					mRejection = (handle < mNext) ? "poignee retiree du registre"
-												  : "poignee jamais enregistree";
+					mRejection = (handle < mNext) ? "poignee retiree du registre" : "poignee jamais enregistree";
 					return nullptr;
 				}
 
@@ -198,3 +202,5 @@ namespace nkentseu {
 
 	} // namespace anim
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKANIMA_NKCLIPREGISTRY_H__

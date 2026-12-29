@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // Motion/NkGaitCycle.cpp — un cycle de marche, analyse (voir NkGaitCycle.h).
 // =============================================================================
@@ -16,20 +18,25 @@ namespace nkentseu {
 			NkVec3f VecAdd(const NkVec3f &a, const NkVec3f &b) {
 				return NkVec3f(a.x + b.x, a.y + b.y, a.z + b.z);
 			}
+
 			NkVec3f VecSub(const NkVec3f &a, const NkVec3f &b) {
 				return NkVec3f(a.x - b.x, a.y - b.y, a.z - b.z);
 			}
+
 			NkVec3f VecScale(const NkVec3f &a, float32 s) {
 				return NkVec3f(a.x * s, a.y * s, a.z * s);
 			}
+
 			float32 VecLength(const NkVec3f &a) {
 				return std::sqrt(a.x * a.x + a.y * a.y + a.z * a.z);
 			}
+
 			/// La phase ramenee a [0 ; 1[.
 			float32 Phase(float32 phase) {
 				const float32 u = phase - std::floor(phase);
 				return (u >= 0.f && u < 1.f) ? u : 0.f;
 			}
+
 			/// Une suite periodique de N images (la derniere vaut la premiere), lue a la phase `phase`.
 			NkVec3f SampleAt(const NkVector<NkVec3f> &sequence, float32 phase) {
 				const usize n = sequence.Size();
@@ -57,8 +64,8 @@ namespace nkentseu {
 			return duration > 0.f ? VecLength(stride) / duration : 0.f;
 		}
 
-		bool NkAnalyseGait(const NkVector<NkVec3f> &root, const NkVector<NkVector<NkVec3f>> &feet, float32 duration, float32 plantSpeed,
-						   NkGaitCycle &out) {
+		bool NkAnalyseGait(const NkVector<NkVec3f> &root, const NkVector<NkVector<NkVec3f>> &feet, float32 duration,
+						   float32 plantSpeed, NkGaitCycle &out) {
 			out = NkGaitCycle{};
 			const usize n = root.Size();
 			if (n < 3 || duration <= 0.f) {
@@ -74,10 +81,14 @@ namespace nkentseu {
 			// LA FOULEE : la derniere image est la premiere, avancee d'une foulee.
 			// MUTATION gait_no_stride : elle n'est pas retiree -- la racine et les pieds
 			// gardent leur avance, le repere moyen ne bouge plus.
-			out.stride = rt::NkRtMutated(rt::NK_RtMutation_Gait_No_Stride) ? NkVec3f(0.f, 0.f, 0.f) : VecSub(root[n - 1], root[0]);
+			out.stride = rt::NkRtMutated(rt::NK_RtMutation_Gait_No_Stride) ? NkVec3f(0.f, 0.f, 0.f)
+																		   : VecSub(root[n - 1], root[0]);
 			const float32 step = 1.f / (float32)(n - 1);
 			const float32 dt = duration * step;
-			auto Frame = [&](usize k) { return VecAdd(out.origin, VecScale(out.stride, (float32)k * step)); };
+			auto Frame = [&](usize k) {
+				// La position de l'appui k le long de la marche.
+				return VecAdd(out.origin, VecScale(out.stride, (float32)k * step));
+			};
 			out.residual.Resize(n);
 			for (usize k = 0; k < n; ++k) {
 				out.residual[k] = VecSub(root[k], Frame(k));

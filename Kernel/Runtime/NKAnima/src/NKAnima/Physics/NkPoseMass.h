@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // Physics/ — la physique de POSE (masse, equilibre, appuis, auto-pose) : cinematique, zero GPU, ex-NKAnimPhysics.
 // =============================================================================
 // NKAnimPhysics/NkPoseMass.h
@@ -18,6 +21,9 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
 #pragma once
+
+#ifndef __NKENTSEU_NKANIMA_NKPOSEMASS_H__
+#define __NKENTSEU_NKANIMA_NKPOSEMASS_H__
 
 /**
  * @file NkPoseMass.h
@@ -50,9 +56,10 @@ namespace nkentseu {
 
 				/**
 				 * @brief Pose les fractions anthropométriques (Dempster), déduites du nom de chaque articulation.
-				 * Mots reconnus : head, neck, spine, chest, torso, hip, pelvis, arm, shoulder, elbow, hand, wrist, leg, thigh,
-				 * knee, shin, foot, ankle... Une articulation non reconnue reçoit une petite masse résiduelle. La masse d'un
-				 * segment est portée par son articulation proximale, ce qui suffit pour le centre de masse global.
+				 * Mots reconnus : head, neck, spine, chest, torso, hip, pelvis, arm, shoulder, elbow, hand, wrist, leg,
+				 * thigh, knee, shin, foot, ankle... Une articulation non reconnue reçoit une petite masse résiduelle.
+				 * La masse d'un segment est portée par son articulation proximale, ce qui suffit pour le centre de
+				 * masse global.
 				 * @param jointNames Le nom de chaque articulation.
 				 */
 				void SetAnthropometric(const NkVector<NkString> &jointNames);
@@ -65,7 +72,8 @@ namespace nkentseu {
 
 				/**
 				 * @brief Le centre de masse de la pose, dans le monde.
-				 * @param jointWorld La matrice monde de chaque articulation (sa colonne de translation est la position).
+				 * @param jointWorld La matrice monde de chaque articulation (sa colonne de translation est la
+				 * position).
 				 * @param count Le nombre d'articulations ; doit égaler la taille de jointMass.
 				 * @return Le centre de masse ; {0, 0, 0} si la masse totale est nulle ou si `count` ne correspond pas.
 				 */
@@ -80,7 +88,8 @@ namespace nkentseu {
 				math::NkVec3f ComputeCOMFromPositions(const math::NkVec3f *worldPos, int32 count) const;
 
 				/**
-				 * @brief L'auto-test du module, sans carte graphique : la formule du centre de masse sur des cas connus.
+				 * @brief L'auto-test du module, sans carte graphique : la formule du centre de masse sur des cas
+				 * connus.
 				 * @return true si tous les cas passent.
 				 */
 				static bool SelfTest();
@@ -88,3 +97,5 @@ namespace nkentseu {
 
 	} // namespace anim
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKANIMA_NKPOSEMASS_H__

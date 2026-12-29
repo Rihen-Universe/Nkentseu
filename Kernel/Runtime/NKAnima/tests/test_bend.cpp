@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKAnima/tests/test_bend.cpp — LE BANC DE L'OS D'AIDE D'UNE ARTICULATION QUI PLIE
 // (Realtime/NkRtBend.h, 13/10/2026).
@@ -36,6 +38,7 @@ namespace {
 	float32 Rad(float32 deg) {
 		return deg * 3.14159265358979f / 180.f;
 	}
+
 	float32 Deg(float32 rad) {
 		return rad * 180.f / 3.14159265358979f;
 	}
@@ -43,8 +46,11 @@ namespace {
 	struct Mutations {
 			Mutations() {
 				const char *e = std::getenv("NK_RT_MUTATION");
-				NkRtSetMutations((e != nullptr && std::strstr(e, "bend_no_half") != nullptr) ? (uint32)NK_RtMutation_Bend_No_Half : 0u);
+				NkRtSetMutations((e != nullptr && std::strstr(e, "bend_no_half") != nullptr)
+									 ? (uint32)NK_RtMutation_Bend_No_Half
+									 : 0u);
 			}
+
 			~Mutations() {
 				NkRtSetMutations(0u);
 			}
@@ -74,9 +80,11 @@ TEST_CASE(NKAnima, PL1_Helper_bone_at_half_the_flexion) {
 			worstAxis = std::fmax(worstAxis, Length(Sub(r, Scale(hinge, Dot(r, hinge)))));
 		}
 		const NkRtQuat rest = NkRtBendHelperRotation(ref, ref);
-		ASSERT_TRUE_MSG(std::memcmp(&rest, &ref, sizeof(ref)) == 0, "sans flexion, l'os d'aide est a la reference, au bit pres");
+		ASSERT_TRUE_MSG(std::memcmp(&rest, &ref, sizeof(ref)) == 0,
+						"sans flexion, l'os d'aide est a la reference, au bit pres");
 	}
-	std::printf("  [PL1] flexions de 20, 90, 140 et 160 deg, deux jeux de reperes : l'os d'aide a %.3f deg de la moitie, a %.2e rad de la "
+	std::printf("  [PL1] flexions de 20, 90, 140 et 160 deg, deux jeux de reperes : l'os d'aide a %.3f deg de la "
+				"moitie, a %.2e rad de la "
 				"charniere\n",
 				(double)worstAngle, (double)worstAxis);
 	ASSERT_TRUE_MSG(worstAngle < 0.05f, "l'os d'aide prend la moitie de la flexion (a 0,05 degre)");
@@ -106,12 +114,15 @@ TEST_CASE(NKAnima, PL2_Weight_distribution_around_the_joint) {
 			onTop += (w[i] > 0.f && (j[i] == 0u || j[i] == 1u)) ? w[i] : 0.f;
 			onLow += (w[i] > 0.f && (j[i] == 2u || j[i] == 3u)) ? w[i] : 0.f;
 		}
-		std::printf("  [PL2] haut 0,70 / bas 0,30, quatre cases pleines : os d'aide %.3f (passe %.3f), haut %.3f, bas %.3f, somme %.6f, %u "
+		std::printf("  [PL2] haut 0,70 / bas 0,30, quatre cases pleines : os d'aide %.3f (passe %.3f), haut %.3f, bas "
+					"%.3f, somme %.6f, %u "
 					"cases\n",
 					(double)onHelper, (double)passe, (double)onTop, (double)onLow, (double)sum, cases);
 		ASSERT_TRUE_MSG(std::fabs(sum - 1.f) < 1e-6f, "la somme des poids est gardee");
-		ASSERT_TRUE_MSG(std::fabs(onHelper - 0.6f) < 1e-6f && std::fabs(passe - 0.6f) < 1e-6f, "l'os d'aide recoit deux fois le plus petit cote");
-		ASSERT_TRUE_MSG(std::fabs(onTop - 0.4f) < 1e-6f && onLow == 0.f, "le grand cote garde la difference, le petit est vide");
+		ASSERT_TRUE_MSG(std::fabs(onHelper - 0.6f) < 1e-6f && std::fabs(passe - 0.6f) < 1e-6f,
+						"l'os d'aide recoit deux fois le plus petit cote");
+		ASSERT_TRUE_MSG(std::fabs(onTop - 0.4f) < 1e-6f && onLow == 0.f,
+						"le grand cote garde la difference, le petit est vide");
 		ASSERT_TRUE_MSG(cases <= 4u, "le nombre de cases occupees n'augmente pas");
 		// Les proportions du grand cote sont gardees : 0,45 / 0,25.
 		float32 a = 0.f, b = 0.f;
@@ -139,7 +150,8 @@ TEST_CASE(NKAnima, PL2_Weight_distribution_around_the_joint) {
 			onHelper += (w[i] > 0.f && j[i] == 9u) ? w[i] : 0.f;
 			others += (w[i] > 0.f && (j[i] == 0u || j[i] == 2u)) ? w[i] : 0.f;
 		}
-		ASSERT_TRUE_MSG(std::fabs(onHelper - 0.8f) < 1e-6f && others == 0.f, "a parts egales, le sommet passe en entier sur l'os d'aide");
+		ASSERT_TRUE_MSG(std::fabs(onHelper - 0.8f) < 1e-6f && others == 0.f,
+						"a parts egales, le sommet passe en entier sur l'os d'aide");
 	}
 }
 
@@ -183,13 +195,16 @@ TEST_CASE(NKAnima, PL3_Elbow_volume_holds_at_strong_flexion) {
 		rig.LocalToWorld(local.Data(), world.Data());
 		// L'os d'aide : enfant du bras, au pivot du coude, a la moitie de la flexion ; la
 		// matrice de liaison de l'avant-bras.
-		const NkMat4f helper = world[U] * MatFrom(NkRtBendHelperRotation(ref, bent), V3(1.f, 1.f, 1.f), Origin(h.bindLocal[F]));
+		const NkMat4f helper =
+			world[U] * MatFrom(NkRtBendHelperRotation(ref, bent), V3(1.f, 1.f, 1.f), Origin(h.bindLocal[F]));
 		const NkMat4f skinU = world[U] * invU, skinF = world[F] * invF, skinA = helper * invF;
-		float32 worstWithout = 1e9f, worstWith = 1e9f, middleWithout = 0.f, middleWith = 0.f, worstAnalyticGap = 0.f, worstRestGap = 0.f;
+		float32 worstWithout = 1e9f, worstWith = 1e9f, middleWithout = 0.f, middleWith = 0.f, worstAnalyticGap = 0.f,
+				worstRestGap = 0.f;
 		for (int32 k = 0; k <= 20; ++k) {
 			const float32 b = (float32)k / 20.f;
 			// Sans os d'aide : le melange lineaire des deux os.
-			const NkVec3f pu = TransformPoint(skinU, point), pf = TransformPoint(skinF, point), pa = TransformPoint(skinA, point);
+			const NkVec3f pu = TransformPoint(skinU, point), pf = TransformPoint(skinF, point),
+						  pa = TransformPoint(skinA, point);
 			const NkVec3f without = Add(Scale(pu, 1.f - b), Scale(pf, b));
 			// Avec : les poids repartis par l'outil.
 			uint32 j[4] = {0u, 2u, 0u, 0u};
@@ -214,16 +229,22 @@ TEST_CASE(NKAnima, PL3_Elbow_volume_holds_at_strong_flexion) {
 			worstRestGap = std::fmax(worstRestGap, Distance(without, with));
 		}
 		if (deg == 0.f) {
-			std::printf("  [PL3] sans flexion : la peau avec os d'aide a %.2e m de la peau sans\n", (double)worstRestGap);
+			std::printf("  [PL3] sans flexion : la peau avec os d'aide a %.2e m de la peau sans\n",
+						(double)worstRestGap);
 			ASSERT_TRUE_MSG(worstRestGap < 1e-6f, "sans flexion, la peau avec os d'aide est celle sans");
 			continue;
 		}
-		std::printf("  [PL3] coude plie de 140 deg, 21 points de l'anneau : SANS os d'aide le pire garde %.3f de son rayon (le milieu %.3f = "
+		std::printf("  [PL3] coude plie de 140 deg, 21 points de l'anneau : SANS os d'aide le pire garde %.3f de son "
+					"rayon (le milieu %.3f = "
 					"cos 70) ; AVEC, %.3f (le milieu %.3f) ; mesure analytique a %.1e pres\n",
-					(double)worstWithout, (double)middleWithout, (double)worstWith, (double)middleWith, (double)worstAnalyticGap);
-		ASSERT_TRUE_MSG(std::fabs(middleWithout - std::cos(Rad(70.f))) < 2e-3f, "sans os d'aide, le point du milieu tombe a cos(70) de son rayon");
+					(double)worstWithout, (double)middleWithout, (double)worstWith, (double)middleWith,
+					(double)worstAnalyticGap);
+		ASSERT_TRUE_MSG(std::fabs(middleWithout - std::cos(Rad(70.f))) < 2e-3f,
+						"sans os d'aide, le point du milieu tombe a cos(70) de son rayon");
 		ASSERT_TRUE_MSG(middleWith > 0.999f, "avec l'os d'aide, le point du milieu garde tout son rayon");
-		ASSERT_TRUE_MSG(worstWith > 0.81f, "avec l'os d'aide, aucun point de l'anneau ne garde moins de 81 % de son rayon (cos 35)");
-		ASSERT_TRUE_MSG(worstAnalyticGap < 2e-3f, "la peau reelle suit la mesure analytique (NkRtBlendRadius, NkRtBendRadius)");
+		ASSERT_TRUE_MSG(worstWith > 0.81f,
+						"avec l'os d'aide, aucun point de l'anneau ne garde moins de 81 % de son rayon (cos 35)");
+		ASSERT_TRUE_MSG(worstAnalyticGap < 2e-3f,
+						"la peau reelle suit la mesure analytique (NkRtBlendRadius, NkRtBendRadius)");
 	}
 }

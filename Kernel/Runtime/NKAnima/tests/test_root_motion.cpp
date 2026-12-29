@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKAnima/tests/test_root_motion.cpp : LE BANC DU MOUVEMENT DE LA RACINE
 // (Motion/NkRootMotion.h, 14/10/2026).
@@ -55,6 +57,7 @@ namespace {
 				}
 				NkRootMotionSetMutations(bits);
 			}
+
 			~Mutations() {
 				NkRootMotionSetMutations(0u);
 			}
@@ -63,9 +66,9 @@ namespace {
 	/// La forme d'un clip : position et lacet de la racine a l'instant t (0..1 s).
 	struct Shape {
 			float32 advance = 0.f;	 ///< metres par seconde, droit devant (+Z au depart)
-			float32 iteration = 0.f;		 ///< lacet par seconde (radians) : la marche tourne
+			float32 iteration = 0.f; ///< lacet par seconde (radians) : la marche tourne
 			float32 radius = 0.f;	 ///< si tour != 0 et rayon > 0 : un arc de ce rayon
-			float32 departure = 0.f;	 ///< l'abscisse X de la racine a t = 0 (un clip qui ne part pas de l'origine)
+			float32 departure = 0.f; ///< l'abscisse X de la racine a t = 0 (un clip qui ne part pas de l'origine)
 	};
 
 	/// Un clip LOCAL d'une seconde, deux os (la racine, un enfant), 31 cles. La racine
@@ -82,7 +85,8 @@ namespace {
 		c.jointNames.PushBack(NkString("hips"));
 		c.jointNames.PushBack(NkString("spine"));
 		c.boneTracks.Resize(2);
-		const rt::NkRtQuat rest = rt::QFromAxisAngle(rt::Normalize(rt::V3(0.3f, -0.8f, 0.5f), rt::V3(1.f, 0.f, 0.f)), 1.3f);
+		const rt::NkRtQuat rest =
+			rt::QFromAxisAngle(rt::Normalize(rt::V3(0.3f, -0.8f, 0.5f), rt::V3(1.f, 0.f, 0.f)), 1.3f);
 		for (int32 i = 0; i <= 30; ++i) {
 			const float32 t = (float32)i / 30.f;
 			const float32 yaw = f.iteration * t;
@@ -127,9 +131,11 @@ TEST_CASE(NKAnima, RM1_Straight_walk_and_the_loop) {
 	const NkRootMotionDelta b = NkRootMotionBetween(clip, 0.8f, 1.3f, s);
 	const NkRootMotionDelta c = NkRootMotionBetween(clip, 0.f, 3.5f, s);
 	const NkRootMotionDelta r = NkRootMotionBetween(clip, 1.3f, 0.8f, s);
-	std::printf("  [RM1] 0,2->0,7 s : (%.4f, %.4f, %.4f) lacet %.5f ; 0,8->1,3 s : (%.4f, %.4f, %.4f) ; 0->3,5 s : z %.4f ; 1,3->0,8 s : z %.4f\n",
-				(double)a.translation.x, (double)a.translation.y, (double)a.translation.z, (double)a.yaw, (double)b.translation.x,
-				(double)b.translation.y, (double)b.translation.z, (double)c.translation.z, (double)r.translation.z);
+	std::printf("  [RM1] 0,2->0,7 s : (%.4f, %.4f, %.4f) lacet %.5f ; 0,8->1,3 s : (%.4f, %.4f, %.4f) ; 0->3,5 s : z "
+				"%.4f ; 1,3->0,8 s : z %.4f\n",
+				(double)a.translation.x, (double)a.translation.y, (double)a.translation.z, (double)a.yaw,
+				(double)b.translation.x, (double)b.translation.y, (double)b.translation.z, (double)c.translation.z,
+				(double)r.translation.z);
 	ASSERT_TRUE_MSG(GapV(a.translation, rt::V3(0.f, 0.f, 0.7f)) < 1e-4f && std::fabs(a.yaw) < 1e-5f,
 					"0,70 m droit devant, ni montee ni lacet");
 	ASSERT_TRUE_MSG(GapV(b.translation, rt::V3(0.f, 0.f, 0.7f)) < 1e-4f, "a travers la fin du cycle, toujours 0,70 m");
@@ -151,7 +157,8 @@ TEST_CASE(NKAnima, RM1_Straight_walk_and_the_loop) {
 	NkAnimationClip one;
 	Fabricate(f, one, false);
 	const NkRootMotionDelta u = NkRootMotionBetween(one, 0.5f, 3.f, s);
-	std::printf("  [RM1] clip sans boucle, 0,5->3 s : z %.4f (attendu 0,70 : il s'arrete a sa fin)\n", (double)u.translation.z);
+	std::printf("  [RM1] clip sans boucle, 0,5->3 s : z %.4f (attendu 0,70 : il s'arrete a sa fin)\n",
+				(double)u.translation.z);
 	ASSERT_TRUE_MSG(std::fabs(u.translation.z - 0.7f) < 1e-4f, "un clip qui ne boucle pas s'arrete a sa fin");
 }
 
@@ -178,8 +185,9 @@ TEST_CASE(NKAnima, RM2_A_turning_walk_returns_to_its_start) {
 	const NkRootMotionDelta mi = NkRootMotionBetween(clip, 0.2f, 0.8f, s);
 	const float32 chord = 2.f * f.radius * std::sin(27.f * kDeg);
 	const NkVec3f midExpected = rt::V3(chord * std::sin(27.f * kDeg), 0.f, chord * std::cos(27.f * kDeg));
-	std::printf("  [RM2] 0,2->0,8 s : (%.4f, %.4f, %.4f) lacet %.4f deg ; attendu (%.4f, 0, %.4f) et 54\n", (double)mi.translation.x,
-				(double)mi.translation.y, (double)mi.translation.z, (double)(mi.yaw / kDeg), (double)midExpected.x, (double)midExpected.z);
+	std::printf("  [RM2] 0,2->0,8 s : (%.4f, %.4f, %.4f) lacet %.4f deg ; attendu (%.4f, 0, %.4f) et 54\n",
+				(double)mi.translation.x, (double)mi.translation.y, (double)mi.translation.z, (double)(mi.yaw / kDeg),
+				(double)midExpected.x, (double)midExpected.z);
 	ASSERT_TRUE_MSG(GapV(mi.translation, midExpected) < 1e-4f && std::fabs(mi.yaw / kDeg - 54.f) < 0.01f,
 					"le deplacement est dit dans le repere du personnage a son depart");
 	const NkRootMotionDelta iteration = NkRootMotionBetween(clip, 0.f, 4.f, s);
@@ -194,12 +202,16 @@ TEST_CASE(NKAnima, RM2_A_turning_walk_returns_to_its_start) {
 			afterOne = pos;
 		}
 	}
-	std::printf("  [RM2] un cycle image par image : (%.4f, %.4f, %.4f), attendu (2, 0, 2) : le quart de cercle de 2 m\n", (double)afterOne.x,
-				(double)afterOne.y, (double)afterOne.z);
+	std::printf(
+		"  [RM2] un cycle image par image : (%.4f, %.4f, %.4f), attendu (2, 0, 2) : le quart de cercle de 2 m\n",
+		(double)afterOne.x, (double)afterOne.y, (double)afterOne.z);
 	ASSERT_TRUE_MSG(GapV(afterOne, rt::V3(f.radius, 0.f, f.radius)) < 2e-3f, "un cycle image par image suit l'arc");
-	std::printf("  [RM2] quatre quarts de tour : d'un coup a %.5f m du depart, lacet %.4f deg ; image par image a %.5f m, lacet %.4f deg\n",
-				(double)rt::Length(iteration.translation), (double)(iteration.yaw / kDeg), (double)rt::Length(pos), (double)(yaw / kDeg));
-	ASSERT_TRUE_MSG(rt::Length(iteration.translation) < 1e-3f && std::fabs(iteration.yaw - 2.f * kPi) < 1e-4f, "le tour complet ramene au depart");
+	std::printf("  [RM2] quatre quarts de tour : d'un coup a %.5f m du depart, lacet %.4f deg ; image par image a %.5f "
+				"m, lacet %.4f deg\n",
+				(double)rt::Length(iteration.translation), (double)(iteration.yaw / kDeg), (double)rt::Length(pos),
+				(double)(yaw / kDeg));
+	ASSERT_TRUE_MSG(rt::Length(iteration.translation) < 1e-3f && std::fabs(iteration.yaw - 2.f * kPi) < 1e-4f,
+					"le tour complet ramene au depart");
 	ASSERT_TRUE_MSG(rt::Length(pos) < 2e-3f && std::fabs(yaw - 2.f * kPi) < 1e-3f, "image par image aussi");
 
 	Shape straight;
@@ -228,9 +240,11 @@ TEST_CASE(NKAnima, RM3_Yaw_accumulates) {
 	NkRootMotionDelta end, middle;
 	ASSERT_TRUE(NkRootMotionAt(clip, 1.f, s, end));
 	ASSERT_TRUE(NkRootMotionAt(clip, 0.5f, s, middle));
-	std::printf("  [RM3] trois-quarts de tour sur place : lacet %.4f deg a la fin (attendu 270), %.4f deg au milieu (135) ; avance %.2e m\n",
+	std::printf("  [RM3] trois-quarts de tour sur place : lacet %.4f deg a la fin (attendu 270), %.4f deg au milieu "
+				"(135) ; avance %.2e m\n",
 				(double)(end.yaw / kDeg), (double)(middle.yaw / kDeg), (double)rt::Length(end.translation));
-	ASSERT_TRUE_MSG(std::fabs(end.yaw / kDeg - 270.f) < 0.01f && std::fabs(middle.yaw / kDeg - 135.f) < 0.01f, "le lacet se cumule de cle en cle");
+	ASSERT_TRUE_MSG(std::fabs(end.yaw / kDeg - 270.f) < 0.01f && std::fabs(middle.yaw / kDeg - 135.f) < 0.01f,
+					"le lacet se cumule de cle en cle");
 	ASSERT_TRUE_MSG(rt::Length(end.translation) < 1e-4f, "tourner sur place n'avance pas");
 }
 
@@ -261,7 +275,9 @@ TEST_CASE(NKAnima, RM4_The_in_place_pose) {
 		const NkVec3f o = rt::Origin(inPlace), o0 = rt::Origin(r0);
 		worstPlumb = std::fmax(worstPlumb, std::sqrt((o.x - o0.x) * (o.x - o0.x) + (o.z - o0.z) * (o.z - o0.z)));
 		worstHeight = std::fmax(worstHeight, std::fabs(o.y - rt::Origin(r).y));
-		worstYaw = std::fmax(worstYaw, std::fabs(rt::NkRtTwistAngle(rt::QMul(rt::QFromMat(inPlace), rt::QConj(q0)), rt::V3(0.f, 1.f, 0.f))) / kDeg);
+		worstYaw = std::fmax(worstYaw, std::fabs(rt::NkRtTwistAngle(rt::QMul(rt::QFromMat(inPlace), rt::QConj(q0)),
+																	rt::V3(0.f, 1.f, 0.f))) /
+										   kDeg);
 		// M(t) o sur place = la racine du clip.
 		NkRootMotionDelta m;
 		NkRootMotionAt(clip, t, s, m);
@@ -272,7 +288,8 @@ TEST_CASE(NKAnima, RM4_The_in_place_pose) {
 			for (int b = 0; b < 4; ++b)
 				worstRecomposed = std::fmax(worstRecomposed, std::fabs(re[a][b] - r[a][b]));
 	}
-	std::printf("  [RM4] 31 instants : racine sur place a %.4f mm de l'aplomb du depart, hauteur a %.2e m, lacet residuel %.4f deg ; "
+	std::printf("  [RM4] 31 instants : racine sur place a %.4f mm de l'aplomb du depart, hauteur a %.2e m, lacet "
+				"residuel %.4f deg ; "
 				"recomposee a %.2e\n",
 				(double)(worstPlumb * 1000.f), (double)worstHeight, (double)worstYaw, (double)worstRecomposed);
 	ASSERT_TRUE_MSG(worstPlumb < 1e-4f, "la racine sur place reste a l'aplomb de son depart");

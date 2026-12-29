@@ -1,5 +1,10 @@
 #pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+
+#ifndef __NKENTSEU_NKANIMA_NKRTGROUND_H__
+#define __NKENTSEU_NKANIMA_NKRTGROUND_H__
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // Realtime/NkRtGround.h — LE SOL, FOURNI PAR L'HOTE.
 //
@@ -44,8 +49,8 @@ namespace nkentseu {
 										   NkRtRayHit &hit);
 
 			/**
-			 * @brief Le sol vu par l'IK des pieds et le ragdoll : le lancer de rayon de l'hôte, ou le plan y = planeY s'il n'y
-			 *        en a pas.
+			 * @brief Le sol vu par l'IK des pieds et le ragdoll : le lancer de rayon de l'hôte, ou le plan y = planeY
+			 * s'il n'y en a pas.
 			 * @note NKAnima ne connaît ni le monde ni la physique : Noge y branche NkPhysicsWorld::Raycast, un banc un
 			 *       escalier analytique.
 			 * @ingroup NKAnima
@@ -57,7 +62,8 @@ namespace nkentseu {
 
 					/**
 					 * @brief Lance un rayon sur le sol.
-					 * Avec un lancer de l'hôte, rend sa réponse telle quelle ; sinon, coupe le plan y = planeY (normale +Y).
+					 * Avec un lancer de l'hôte, rend sa réponse telle quelle ; sinon, coupe le plan y = planeY (normale
+					 * +Y).
 					 * @param origin Le départ du rayon, dans le monde.
 					 * @param dir La direction du rayon (non nulle ; sa longueur règle l'unité de distance).
 					 * @param maxDistance La distance au-delà de laquelle le rayon ne touche plus.
@@ -83,3 +89,5 @@ namespace nkentseu {
 		} // namespace rt
 	} // namespace anim
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKANIMA_NKRTGROUND_H__

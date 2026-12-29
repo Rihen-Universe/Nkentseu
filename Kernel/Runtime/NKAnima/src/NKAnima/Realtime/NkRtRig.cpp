@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // Realtime/NkRtRig.cpp — la vue du squelette, les mutations des bancs,
 // l'humanoide d'essai.
@@ -17,6 +19,7 @@ namespace nkentseu {
 				char Lower(char c) {
 					return (c >= 'A' && c <= 'Z') ? (char)(c + 32) : c;
 				}
+
 				bool EqualsNoCase(const char *a, const char *b) {
 					if (a == nullptr || b == nullptr)
 						return false;
@@ -26,6 +29,7 @@ namespace nkentseu {
 					}
 					return *a == '\0' && *b == '\0';
 				}
+
 				bool ContainsNoCase(const char *s, const char *w) {
 					if (s == nullptr || w == nullptr || *w == '\0')
 						return false;
@@ -40,6 +44,7 @@ namespace nkentseu {
 					}
 					return false;
 				}
+
 				bool EndsWithNoCase(const char *s, const char *suf) {
 					uint32 ls = 0, lf = 0;
 					while (s[ls] != '\0')
@@ -55,6 +60,7 @@ namespace nkentseu {
 			void NkRtSetMutations(uint32 bits) noexcept {
 				gMutations = bits;
 			}
+
 			uint32 NkRtMutations() noexcept {
 				return gMutations;
 			}
@@ -166,7 +172,8 @@ namespace nkentseu {
 				}
 			}
 
-			void NkRtRig::RefreshDescendants(uint32 j, const math::NkMat4f *local, math::NkMat4f *world) const noexcept {
+			void NkRtRig::RefreshDescendants(uint32 j, const math::NkMat4f *local,
+											 math::NkMat4f *world) const noexcept {
 				const uint32 end = mEnd[j];
 				for (uint32 k = mPos[j] + 1u; k < end; ++k) {
 					const uint32 c = mOrder[k];
@@ -188,31 +195,32 @@ namespace nkentseu {
 						int32 parent;
 						float32 x, y, z;
 				};
+
 				// De face vers +Z, la gauche du personnage vers +X, pieds au sol (y = 0).
 				static const Bone kBones[] = {
-					{"hips", -1, 0.f, 0.95f, 0.f},				 // 0
-					{"spine", 0, 0.f, 1.08f, -0.01f},			 // 1
-					{"chest", 1, 0.f, 1.28f, -0.01f},			 // 2
-					{"neck", 2, 0.f, 1.48f, 0.f},				 // 3
-					{"head", 3, 0.f, 1.58f, 0.01f},				 // 4
-					{"upperarm.L", 2, 0.19f, 1.43f, -0.01f},	 // 5
-					{"forearm.L", 5, 0.24f, 1.15f, -0.02f},		 // 6
-					{"hand.L", 6, 0.27f, 0.90f, 0.f},			 // 7
-					{"upperarm.R", 2, -0.19f, 1.43f, -0.01f},	 // 8
-					{"forearm.R", 8, -0.24f, 1.15f, -0.02f},	 // 9
-					{"hand.R", 9, -0.27f, 0.90f, 0.f},			 // 10
-					{"thigh.L", 0, 0.10f, 0.90f, 0.f},			 // 11
-					{"shin.L", 11, 0.10f, 0.49f, 0.01f},		 // 12
-					{"foot.L", 12, 0.10f, 0.08f, -0.01f},		 // 13
-					{"toe.L", 13, 0.10f, 0.02f, 0.13f},			 // 14
-					{"thigh.R", 0, -0.10f, 0.90f, 0.f},			 // 15
-					{"shin.R", 15, -0.10f, 0.49f, 0.01f},		 // 16
-					{"foot.R", 16, -0.10f, 0.08f, -0.01f},		 // 17
-					{"toe.R", 17, -0.10f, 0.02f, 0.13f},		 // 18
-					{"ponytail.0", 4, 0.f, 1.72f, -0.09f},		 // 19
-					{"ponytail.1", 19, 0.f, 1.60f, -0.14f},		 // 20
-					{"ponytail.2", 20, 0.f, 1.48f, -0.16f},		 // 21
-					{"ponytail.3", 21, 0.f, 1.36f, -0.17f},		 // 22
+					{"hips", -1, 0.f, 0.95f, 0.f},			  // 0
+					{"spine", 0, 0.f, 1.08f, -0.01f},		  // 1
+					{"chest", 1, 0.f, 1.28f, -0.01f},		  // 2
+					{"neck", 2, 0.f, 1.48f, 0.f},			  // 3
+					{"head", 3, 0.f, 1.58f, 0.01f},			  // 4
+					{"upperarm.L", 2, 0.19f, 1.43f, -0.01f},  // 5
+					{"forearm.L", 5, 0.24f, 1.15f, -0.02f},	  // 6
+					{"hand.L", 6, 0.27f, 0.90f, 0.f},		  // 7
+					{"upperarm.R", 2, -0.19f, 1.43f, -0.01f}, // 8
+					{"forearm.R", 8, -0.24f, 1.15f, -0.02f},  // 9
+					{"hand.R", 9, -0.27f, 0.90f, 0.f},		  // 10
+					{"thigh.L", 0, 0.10f, 0.90f, 0.f},		  // 11
+					{"shin.L", 11, 0.10f, 0.49f, 0.01f},	  // 12
+					{"foot.L", 12, 0.10f, 0.08f, -0.01f},	  // 13
+					{"toe.L", 13, 0.10f, 0.02f, 0.13f},		  // 14
+					{"thigh.R", 0, -0.10f, 0.90f, 0.f},		  // 15
+					{"shin.R", 15, -0.10f, 0.49f, 0.01f},	  // 16
+					{"foot.R", 16, -0.10f, 0.08f, -0.01f},	  // 17
+					{"toe.R", 17, -0.10f, 0.02f, 0.13f},	  // 18
+					{"ponytail.0", 4, 0.f, 1.72f, -0.09f},	  // 19
+					{"ponytail.1", 19, 0.f, 1.60f, -0.14f},	  // 20
+					{"ponytail.2", 20, 0.f, 1.48f, -0.16f},	  // 21
+					{"ponytail.3", 21, 0.f, 1.36f, -0.17f},	  // 22
 				};
 				const uint32 n = (uint32)(sizeof(kBones) / sizeof(kBones[0]));
 				out.parents.Resize(n);

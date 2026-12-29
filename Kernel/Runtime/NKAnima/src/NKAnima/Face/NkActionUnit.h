@@ -1,7 +1,13 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKANIMA_NKACTIONUNIT_H__
+#define __NKENTSEU_NKANIMA_NKACTIONUNIT_H__
 // -----------------------------------------------------------------------------
 // @File    Kernel/Runtime/NKAnima/src/NKAnima/Face/NkActionUnit.h
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // @Brief   Les 46 Action Units du Facial Action Coding System (Ekman & Friesen).
 //
 // POURQUOI CE FICHIER A CHANGE D'ADRESSE (Rodolf, 25/09/2026)
@@ -40,8 +46,8 @@ namespace nkentseu {
 		// =====================================================================
 		/**
 		 * @brief Le numéro d'une Action Unit du FACS : la valeur de chaque énumérateur est le numéro FACS (AU1 à AU58).
-		 * @note Les numéros absents du FACS (3, 8, 19...) n'ont pas d'énumérateur ; NK_ActionUnitId_Count vaut donc 59, pas
-		 *       le nombre d'énumérateurs.
+		 * @note Les numéros absents du FACS (3, 8, 19...) n'ont pas d'énumérateur ; NK_ActionUnitId_Count vaut donc 59,
+		 * pas le nombre d'énumérateurs.
 		 * @ingroup NKAnima
 		 */
 		enum class NkActionUnitId : nk_uint8 {
@@ -147,8 +153,9 @@ namespace nkentseu {
 		 * @brief Le préréglage « douleur sévère » (EVA 7 à 10) : les unités d'action et leur intensité, de 0 à 1.
 		 */
 		inline constexpr NkAUPreset kAU_PainSevere[] = {
-			{NkActionUnitId::NK_ActionUnitId_AU4, 0.9f},  {NkActionUnitId::NK_ActionUnitId_AU6, 0.7f},	{NkActionUnitId::NK_ActionUnitId_AU7, 0.8f},
-			{NkActionUnitId::NK_ActionUnitId_AU9, 0.5f},  {NkActionUnitId::NK_ActionUnitId_AU10, 0.4f}, {NkActionUnitId::NK_ActionUnitId_AU25, 0.6f},
+			{NkActionUnitId::NK_ActionUnitId_AU4, 0.9f},  {NkActionUnitId::NK_ActionUnitId_AU6, 0.7f},
+			{NkActionUnitId::NK_ActionUnitId_AU7, 0.8f},  {NkActionUnitId::NK_ActionUnitId_AU9, 0.5f},
+			{NkActionUnitId::NK_ActionUnitId_AU10, 0.4f}, {NkActionUnitId::NK_ActionUnitId_AU25, 0.6f},
 			{NkActionUnitId::NK_ActionUnitId_AU43, 0.3f},
 		};
 
@@ -157,8 +164,9 @@ namespace nkentseu {
 		 * @brief Le préréglage « anxiété » : les unités d'action et leur intensité, de 0 à 1.
 		 */
 		inline constexpr NkAUPreset kAU_Anxious[] = {
-			{NkActionUnitId::NK_ActionUnitId_AU1, 0.6f}, {NkActionUnitId::NK_ActionUnitId_AU2, 0.5f},  {NkActionUnitId::NK_ActionUnitId_AU4, 0.3f},
-			{NkActionUnitId::NK_ActionUnitId_AU5, 0.7f}, {NkActionUnitId::NK_ActionUnitId_AU20, 0.4f}, {NkActionUnitId::NK_ActionUnitId_AU26, 0.2f},
+			{NkActionUnitId::NK_ActionUnitId_AU1, 0.6f},  {NkActionUnitId::NK_ActionUnitId_AU2, 0.5f},
+			{NkActionUnitId::NK_ActionUnitId_AU4, 0.3f},  {NkActionUnitId::NK_ActionUnitId_AU5, 0.7f},
+			{NkActionUnitId::NK_ActionUnitId_AU20, 0.4f}, {NkActionUnitId::NK_ActionUnitId_AU26, 0.2f},
 		};
 
 		// Nausée
@@ -166,8 +174,9 @@ namespace nkentseu {
 		 * @brief Le préréglage « nausée » : les unités d'action et leur intensité, de 0 à 1.
 		 */
 		inline constexpr NkAUPreset kAU_Nauseous[] = {
-			{NkActionUnitId::NK_ActionUnitId_AU9, 0.6f},  {NkActionUnitId::NK_ActionUnitId_AU15, 0.5f}, {NkActionUnitId::NK_ActionUnitId_AU16, 0.3f},
-			{NkActionUnitId::NK_ActionUnitId_AU17, 0.4f}, {NkActionUnitId::NK_ActionUnitId_AU25, 0.3f},
+			{NkActionUnitId::NK_ActionUnitId_AU9, 0.6f},  {NkActionUnitId::NK_ActionUnitId_AU15, 0.5f},
+			{NkActionUnitId::NK_ActionUnitId_AU16, 0.3f}, {NkActionUnitId::NK_ActionUnitId_AU17, 0.4f},
+			{NkActionUnitId::NK_ActionUnitId_AU25, 0.3f},
 		};
 
 		// Épuisement
@@ -189,3 +198,5 @@ namespace nkentseu {
 
 	} // namespace anim
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKANIMA_NKACTIONUNIT_H__

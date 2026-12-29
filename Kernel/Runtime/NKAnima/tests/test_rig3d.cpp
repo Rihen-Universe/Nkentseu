@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKAnima/tests/test_rig3d.cpp — LE RIG 3D, LA PEAU, LES FORMES (02/10/2026).
 //
@@ -61,9 +63,11 @@ namespace {
 	bool Close(float32 a, float32 b, float32 tol = 1e-4f) {
 		return std::fabs(a - b) <= tol;
 	}
+
 	bool CloseV(const NkVec3f &a, const NkVec3f &b, float32 tol = 1e-4f) {
 		return Dist(a, b) <= tol;
 	}
+
 	bool SameMatrix(const NkMat4f &a, const NkMat4f &b, float32 tol = 1e-4f) {
 		for (int32 i = 0; i < 16; ++i) {
 			if (std::fabs(a.data[i] - b.data[i]) > tol) {
@@ -72,10 +76,12 @@ namespace {
 		}
 		return true;
 	}
+
 	/// Une rotation de `angle` radians autour d'un axe unitaire, en matrice (avec origine).
 	NkMat4f Rot(const NkVec3f &axis, float32 angle, const NkVec3f &o) {
 		const NkVec3f k = Norm(axis);
-		return Frame(RotateVector(V(1, 0, 0), k, angle), RotateVector(V(0, 1, 0), k, angle), RotateVector(V(0, 0, 1), k, angle), o);
+		return Frame(RotateVector(V(1, 0, 0), k, angle), RotateVector(V(0, 1, 0), k, angle),
+					 RotateVector(V(0, 0, 1), k, angle), o);
 	}
 
 	/// LE mannequin du banc, fabrique une fois (le calcul prend un instant).
@@ -92,14 +98,16 @@ namespace {
 	}
 
 	/// Combien d'os ont leur MILIEU dans le volume (et combien en tout).
-	uint32 BoneInside(const anim::NkSkinMesh &m, const anim::NkArmature &a, const NkVec3f &offset, bool verbose = false) {
+	uint32 BoneInside(const anim::NkSkinMesh &m, const anim::NkArmature &a, const NkVec3f &offset,
+					  bool verbose = false) {
 		uint32 n = 0;
 		for (uint32 b = 0; b < a.Count(); ++b) {
 			const NkVec3f mil = Add(Lerp(a.bones[b].head, a.bones[b].tail, 0.5f), offset);
 			const bool d = m.Contains(mil);
 			n += d ? 1u : 0u;
 			if (!d && verbose) {
-				std::printf("        hors du volume : %s (milieu %.3f %.3f %.3f)\n", a.bones[b].name.CStr(), (double)mil.x, (double)mil.y, (double)mil.z);
+				std::printf("        hors du volume : %s (milieu %.3f %.3f %.3f)\n", a.bones[b].name.CStr(),
+							(double)mil.x, (double)mil.y, (double)mil.z);
 			}
 		}
 		return n;
@@ -122,7 +130,8 @@ TEST_CASE(NKAnima, RIG3D_r1_Armature) {
 	const NkMat4f m = a.BoneMatrix((uint32)b0);
 	const NkVec3f x = AxisX(m), y = AxisY(m), z = AxisZ(m);
 	ASSERT_TRUE(CloseV(y, Norm(Sub(a.bones[0].tail, a.bones[0].head))));
-	ASSERT_TRUE(Close(Len(x), 1.f) && Close(Len(z), 1.f) && Close(Dot(x, y), 0.f) && Close(Dot(y, z), 0.f) && Close(Dot(x, z), 0.f));
+	ASSERT_TRUE(Close(Len(x), 1.f) && Close(Len(z), 1.f) && Close(Dot(x, y), 0.f) && Close(Dot(y, z), 0.f) &&
+				Close(Dot(x, z), 0.f));
 	ASSERT_TRUE(CloseV(Cross(x, y), z)); // repere direct
 	// Un os vers le BAS (le cas special de Blender) reste un repere direct.
 	const int32 low = a.Add("jambe", V(0.f, 1.f, 0.f), V(0.f, 0.f, 0.f));
@@ -137,7 +146,8 @@ TEST_CASE(NKAnima, RIG3D_r1_Armature) {
 	world[2] = Rot(V(0.f, 0.f, 1.f), -0.6f, V(0.f, 1.6f, 0.f));
 	world[3] = Rot(V(0.7f, 0.2f, 0.1f), 2.2f, V(0.2f, 1.5f, 0.f));
 	world[4] = Rot(V(0.1f, 0.9f, 0.4f), 0.9f, V(0.45f, 1.5f, 0.f));
-	NkString names[5] = {NkString("hips"), NkString("spine"), NkString("head"), NkString("upperarm.L"), NkString("hand.L")};
+	NkString names[5] = {NkString("hips"), NkString("spine"), NkString("head"), NkString("upperarm.L"),
+						 NkString("hand.L")};
 	const anim::NkArmature imp = anim::NkArmature::FromJoints(world, parents, names, 5);
 	ASSERT_TRUE(imp.Count() == 5);
 	bool exact = true, noOffset = true;
@@ -161,7 +171,7 @@ TEST_CASE(NKAnima, RIG3D_r1_Armature) {
 	ASSERT_TRUE(CloseV(e.bones[0].tail, V(0.f, 1.5f, 0.f))); // la queue du parent suit
 	ASSERT_TRUE(e.Subdivide(0, 2) && e.Count() == 4);
 	ASSERT_TRUE(Close(e.bones[0].tail.y, 0.5f) && e.bones[1].parent == 3); // l'enfant passe au dernier segment
-	ASSERT_FALSE(e.SetParent(0, 1, false));								 // un cycle est refuse
+	ASSERT_FALSE(e.SetParent(0, 1, false));								   // un cycle est refuse
 	ASSERT_TRUE(e.Rename(1, "Pied") == NkString("Pied") && e.Rename(2, "Pied") == NkString("Pied.001"));
 	NkVector<int32> remap;
 	ASSERT_TRUE(e.Remove(3, &remap) && e.Count() == 3 && remap[3] == -1 && e.bones[1].parent == 2);
@@ -175,7 +185,8 @@ TEST_CASE(NKAnima, RIG3D_r1_Armature) {
 	const int32 mep = s.Symmetrize((uint32)ep);
 	const int32 mbr = s.Symmetrize((uint32)br);
 	ASSERT_TRUE(mep >= 0 && mbr >= 0 && s.bones[(uint32)mbr].name == NkString("upperarm.R"));
-	ASSERT_TRUE(CloseV(s.bones[(uint32)mbr].head, MirrorX(s.bones[(uint32)br].head)) && Close(s.bones[(uint32)mbr].roll, -0.3f));
+	ASSERT_TRUE(CloseV(s.bones[(uint32)mbr].head, MirrorX(s.bones[(uint32)br].head)) &&
+				Close(s.bones[(uint32)mbr].roll, -0.3f));
 	ASSERT_TRUE(s.bones[(uint32)mbr].parent == mep && s.bones[(uint32)mbr].connected);
 	// Le repere du miroir EST le miroir du repere (S M S).
 	ASSERT_TRUE(SameMatrix(s.JointMatrix((uint32)mbr), MirrorMatrixX(s.JointMatrix((uint32)br))));
@@ -237,7 +248,8 @@ TEST_CASE(NKAnima, RIG3D_r2_DocumentUndo) {
 
 // (r3)
 TEST_CASE(NKAnima, RIG3D_r3_AutomaticRig) {
-	const anim::NkMannequinKind kinds[2] = {anim::NkMannequinKind::NK_MannequinKind_Humanoid_T, anim::NkMannequinKind::NK_MannequinKind_Humanoid_A};
+	const anim::NkMannequinKind kinds[2] = {anim::NkMannequinKind::NK_MannequinKind_Humanoid_T,
+											anim::NkMannequinKind::NK_MannequinKind_Humanoid_A};
 	for (uint32 q = 0; q < 2; ++q) {
 		const anim::NkSkinMesh &m = Mannequin(kinds[q]);
 		const float32 H = m.bmax.y - m.bmin.y;
@@ -261,14 +273,16 @@ TEST_CASE(NKAnima, RIG3D_r3_AutomaticRig) {
 				gap = std::fabs(l[i].position.x) > gap ? std::fabs(l[i].position.x) : gap;
 			}
 		}
-		std::printf("  [r3] ecart de symetrie des reperes : %.4f (%.2f %% de la hauteur)\n", (double)gap, (double)(gap / H * 100.f));
+		std::printf("  [r3] ecart de symetrie des reperes : %.4f (%.2f %% de la hauteur)\n", (double)gap,
+					(double)(gap / H * 100.f));
 		ASSERT_TRUE(gap < 0.01f * H);
 		anim::NkArmature a;
 		ASSERT_TRUE(anim::NkRigBuildArmature(anim::NkRigTemplate::NK_RigTemplate_Humanoid, l, opt, a));
 		ASSERT_TRUE(a.Count() == 21);
 		const uint32 inside = BoneInside(m, a, V(0, 0, 0), true);
 		const uint32 outside = BoneInside(m, a, V(0.f, 0.f, 0.5f));
-		std::printf("  [r3] os dans le volume : %u / %u ; contre-epreuve (decale de 0,5 en Z) : %u / %u\n", inside, a.Count(), outside, a.Count());
+		std::printf("  [r3] os dans le volume : %u / %u ; contre-epreuve (decale de 0,5 en Z) : %u / %u\n", inside,
+					a.Count(), outside, a.Count());
 		ASSERT_TRUE(inside == a.Count());
 		ASSERT_TRUE(outside < a.Count() / 4u); // ECHEC vu : la contre-epreuve sait rougir
 		// La symetrie de l'armature.
@@ -284,7 +298,8 @@ TEST_CASE(NKAnima, RIG3D_r3_AutomaticRig) {
 		anim::NkRigGenerateControls(anim::NkRigTemplate::NK_RigTemplate_Humanoid, a, ctl);
 		uint32 ik = 0;
 		for (uint32 c = 0; c < (uint32)ctl.Size(); ++c) {
-			ik += ctl[c].kind == anim::NkRigControlKind::NK_RigControlKind_IK_Two_Bone && ctl[c].chain.Size() == 3 ? 1u : 0u;
+			ik += ctl[c].kind == anim::NkRigControlKind::NK_RigControlKind_IK_Two_Bone && ctl[c].chain.Size() == 3 ? 1u
+																												   : 0u;
 		}
 		ASSERT_TRUE(ik == 4u && ctl.Size() >= 7u);
 	}
@@ -316,7 +331,8 @@ TEST_CASE(NKAnima, RIG3D_r4_AutomaticWeights) {
 	for (uint32 v = 1; v < m.VertexCount(); ++v) {
 		tip = m.positions[v].x > m.positions[tip].x ? v : tip;
 	}
-	const anim::NkAutoWeightMethod methods[2] = {anim::NkAutoWeightMethod::NK_AutoWeightMethod_Heat, anim::NkAutoWeightMethod::NK_AutoWeightMethod_Geodesic_Voxels};
+	const anim::NkAutoWeightMethod methods[2] = {anim::NkAutoWeightMethod::NK_AutoWeightMethod_Heat,
+												 anim::NkAutoWeightMethod::NK_AutoWeightMethod_Geodesic_Voxels};
 	for (uint32 q = 0; q < 2; ++q) {
 		anim::NkAutoWeightOptions o;
 		o.method = methods[q];
@@ -325,7 +341,8 @@ TEST_CASE(NKAnima, RIG3D_r4_AutomaticWeights) {
 		anim::NkAutoWeightReport rp;
 		ASSERT_TRUE(anim::NkAutoWeights(m, a, o, w, &rp));
 		const anim::NkWeightCheck c = anim::NkCheckWeights(w, a);
-		std::printf("  [r4] %s : %s ; %s\n", anim::NkAutoWeightMethodName(o.method), rp.message.CStr(), c.Describe(a).CStr());
+		std::printf("  [r4] %s : %s ; %s\n", anim::NkAutoWeightMethodName(o.method), rp.message.CStr(),
+					c.Describe(a).CStr());
 		ASSERT_TRUE(c.unweighted == 0 && c.wrongSums == 0 && c.tooManyInfluences == 0 && c.maxInfluences <= 4u);
 		ASSERT_TRUE(c.orphanBones.Size() <= 2u);
 		int32 strongest = -1;
@@ -336,7 +353,8 @@ TEST_CASE(NKAnima, RIG3D_r4_AutomaticWeights) {
 				strongest = (int32)b;
 			}
 		}
-		std::printf("  [r4]   bout de la main gauche -> %s (%.3f)\n", strongest >= 0 ? a.bones[(uint32)strongest].name.CStr() : "?", (double)wf);
+		std::printf("  [r4]   bout de la main gauche -> %s (%.3f)\n",
+					strongest >= 0 ? a.bones[(uint32)strongest].name.CStr() : "?", (double)wf);
 		ASSERT_TRUE(strongest == a.Find("hand.L"));
 		// CONTRE-EPREUVE : une somme faussee, la verification la voit.
 		anim::NkSkinWeights wrong = w;
@@ -360,7 +378,8 @@ TEST_CASE(NKAnima, RIG3D_r5_PaintAndUndo) {
 	const anim::NkSkinMesh &mq = Mannequin(anim::NkMannequinKind::NK_MannequinKind_Humanoid_T);
 	d.SetMesh(mq.positions.Data(), mq.VertexCount(), mq.indices.Data(), (uint32)mq.indices.Size());
 	ASSERT_TRUE(d.DetectLandmarks(anim::NkRigTemplate::NK_RigTemplate_Humanoid));
-	ASSERT_TRUE(d.BuildRig(anim::NkRigTemplate::NK_RigTemplate_Humanoid, true, anim::NkAutoWeightMethod::NK_AutoWeightMethod_Heat));
+	ASSERT_TRUE(d.BuildRig(anim::NkRigTemplate::NK_RigTemplate_Humanoid, true,
+						   anim::NkAutoWeightMethod::NK_AutoWeightMethod_Heat));
 	const anim::NkSkinWeights before = d.weights;
 	const int32 bones = d.armature.Find("forearm.L");
 	const int32 boneM = d.armature.Find("forearm.R");
@@ -401,11 +420,12 @@ TEST_CASE(NKAnima, RIG3D_r5_PaintAndUndo) {
 			const float32 e = Dist(d.mesh.positions[v], MirrorX(d.mesh.positions[vs[0]]));
 			best = e < best ? e : best;
 		}
-		std::printf("  [r5] miroir : %u / %u sommets apparies ; le plus proche du miroir de %u a %.6f (diag %.4f)\n", paired,
-					d.mesh.VertexCount(), vs[0], (double)best, (double)d.mesh.Diagonal());
+		std::printf("  [r5] miroir : %u / %u sommets apparies ; le plus proche du miroir de %u a %.6f (diag %.4f)\n",
+					paired, d.mesh.VertexCount(), vs[0], (double)best, (double)d.mesh.Diagonal());
 	}
 	ASSERT_TRUE(mv >= 0);
-	std::printf("  [r5] poids peint %.3f, son miroir %.3f\n", (double)d.weights.Get(vs[0], bones), (double)d.weights.Get((uint32)mv, boneM));
+	std::printf("  [r5] poids peint %.3f, son miroir %.3f\n", (double)d.weights.Get(vs[0], bones),
+				(double)d.weights.Get((uint32)mv, boneM));
 	ASSERT_TRUE(d.weights.Get(vs[0], bones) > before.Get(vs[0], bones) + 0.2f);
 	ASSERT_TRUE(Close(d.weights.Get(vs[0], bones), d.weights.Get((uint32)mv, boneM), 0.08f));
 	const anim::NkSkinWeights after = d.weights;
@@ -462,8 +482,8 @@ TEST_CASE(NKAnima, RIG3D_r6_Shapes) {
 	const NkMat4f rest[1] = {NkMat4f::Identity()};
 	const NkMat4f pose[1] = {Rot(V(1, 0, 0), 0.785398163f, V(0, 0, 0))};
 	ASSERT_TRUE(s.ApplyDrivers(names, rest, pose, 1) == 1u);
-	std::printf("  [r6] pilote : angle %.3f deg -> valeur %.4f\n", (double)anim::NkShapeKeySet::DriverAngle(dr, rest[0], pose[0]),
-				(double)s.keys[(uint32)k].value);
+	std::printf("  [r6] pilote : angle %.3f deg -> valeur %.4f\n",
+				(double)anim::NkShapeKeySet::DriverAngle(dr, rest[0], pose[0]), (double)s.keys[(uint32)k].value);
 	ASSERT_TRUE(Close(s.keys[(uint32)k].value, 0.5f, 1e-3f));
 	// Le MIROIR d'une forme sur le mannequin : « clin.L » -> « clin.R ».
 	anim::NkShapeKeySet f;
@@ -507,7 +527,8 @@ TEST_CASE(NKAnima, RIG3D_r7_ShapeTrack) {
 	anim::NkAnimationClip reread;
 	ASSERT_TRUE(reread.LoadBinary(path));
 	NkFile::Delete(path.CStr());
-	ASSERT_TRUE(reread.morphTracks.Size() == 1u && reread.morphNames.Size() == 1u && reread.morphNames[0] == NkString("sourire"));
+	ASSERT_TRUE(reread.morphTracks.Size() == 1u && reread.morphNames.Size() == 1u &&
+				reread.morphNames[0] == NkString("sourire"));
 	ASSERT_TRUE(reread.morphTracks[0].KeyCount() == 2u);
 	s.SetValue((uint32)k, 0.f);
 	ASSERT_TRUE(s.ApplyClip(reread, 0.25f) == 1u && Close(s.keys[(uint32)k].value, 0.25f));
@@ -551,7 +572,8 @@ TEST_CASE(NKAnima, RIG3D_r9_FaceShapes) {
 	anim::NkRigDocument d;
 	const anim::NkSkinMesh &mq = Mannequin(anim::NkMannequinKind::NK_MannequinKind_Humanoid_T);
 	d.SetMesh(mq.positions.Data(), mq.VertexCount(), mq.indices.Data(), (uint32)mq.indices.Size());
-	ASSERT_TRUE(d.BuildRig(anim::NkRigTemplate::NK_RigTemplate_Humanoid, false, anim::NkAutoWeightMethod::NK_AutoWeightMethod_Heat));
+	ASSERT_TRUE(d.BuildRig(anim::NkRigTemplate::NK_RigTemplate_Humanoid, false,
+						   anim::NkAutoWeightMethod::NK_AutoWeightMethod_Heat));
 	uint32 nb = 0;
 	const char *const *names = anim::NkRigDocument::FaceShapeNames(nb);
 	NkVector<NkString> all;
@@ -575,8 +597,8 @@ TEST_CASE(NKAnima, RIG3D_r9_FaceShapes) {
 			blinkRight += Len(Sub(d.shapes.keys[(uint32)blink].positions[v], b));
 		}
 	}
-	std::printf("  [r9] machoire : %.4f vers le bas ; hors tete %.6f ; clin gauche cote droit %.6f\n", (double)dyMin, (double)offHead,
-				(double)blinkRight);
+	std::printf("  [r9] machoire : %.4f vers le bas ; hors tete %.6f ; clin gauche cote droit %.6f\n", (double)dyMin,
+				(double)offHead, (double)blinkRight);
 	ASSERT_TRUE(dyMin < -0.005f && offHead == 0.f && blinkRight == 0.f);
 	ASSERT_TRUE(d.Undo() && d.shapes.Count() == 1u);
 }
@@ -602,6 +624,7 @@ namespace {
 		}
 		return -1;
 	}
+
 	uint32 HintsOf(const NkVector<anim::NkRigSuggestion> &l, anim::NkRigSuggestionKind k) {
 		uint32 n = 0;
 		for (uint32 i = 0; i < (uint32)l.Size(); ++i) {
@@ -632,7 +655,8 @@ TEST_CASE(NKAnima, RIG3D_r10_RigHints) {
 	const NkVec3f pushes = d.landmarks[(uint32)cd].position;
 	anim::NkRigSuggest(d, o, l);
 	const int32 sy = Hint(l, "placement:symetrie:coude");
-	std::printf("  [r10a] reperes detectes : %u conseil(s) de placement ; coude pousse : conseil %s\n", cleanPlacement, sy >= 0 ? "VU" : "absent");
+	std::printf("  [r10a] reperes detectes : %u conseil(s) de placement ; coude pousse : conseil %s\n", cleanPlacement,
+				sy >= 0 ? "VU" : "absent");
 	ASSERT_TRUE(sy >= 0);
 	const uint32 depth = d.UndoDepth();
 	ASSERT_TRUE(sy >= 0 && anim::NkRigApplySuggestion(d, l[(uint32)sy]));
@@ -652,7 +676,8 @@ TEST_CASE(NKAnima, RIG3D_r10_RigHints) {
 	(void)d.Undo();
 	ASSERT_TRUE(d.DetectLandmarks(anim::NkRigTemplate::NK_RigTemplate_Humanoid));
 	// (c) L'armature du gabarit, bien nommee.
-	ASSERT_TRUE(d.BuildRig(anim::NkRigTemplate::NK_RigTemplate_Humanoid, true, anim::NkAutoWeightMethod::NK_AutoWeightMethod_Heat));
+	ASSERT_TRUE(d.BuildRig(anim::NkRigTemplate::NK_RigTemplate_Humanoid, true,
+						   anim::NkAutoWeightMethod::NK_AutoWeightMethod_Heat));
 	anim::NkRigSuggest(d, o, l);
 	const uint32 cleanNaming = HintsOf(l, anim::NkRigSuggestionKind::NK_RigSuggestionKind_Naming);
 	NkVector<NkString> expectedValues;
@@ -668,8 +693,8 @@ TEST_CASE(NKAnima, RIG3D_r10_RigHints) {
 			std::printf("        devine %s pour %s\n", guessed[b].CStr(), expectedValues[b].CStr());
 		}
 	}
-	std::printf("  [r10c] gabarit bien nomme : %u conseil(s) de nommage ; la structure devine %u / %u noms justes\n", cleanNaming, correct,
-				d.armature.Count());
+	std::printf("  [r10c] gabarit bien nomme : %u conseil(s) de nommage ; la structure devine %u / %u noms justes\n",
+				cleanNaming, correct, d.armature.Count());
 	ASSERT_TRUE(cleanNaming == 0u && namedCount == d.armature.Count() && correct == d.armature.Count());
 	// CONTRE-EPREUVE : des noms generiques.
 	for (uint32 b = 0; b < d.armature.Count(); ++b) {
@@ -712,7 +737,8 @@ TEST_CASE(NKAnima, RIG3D_r10_RigHints) {
 	anim::NkRigSuggest(o2, o, l);
 	const int32 pd = Hint(l, "nommage:pendant:aile.L");
 	ASSERT_TRUE(pd >= 0 && Hint(l, "nommage:miroir:aile.L") < 0);
-	ASSERT_TRUE(pd >= 0 && anim::NkRigApplySuggestion(o2, l[(uint32)pd]) && o2.armature.bones[(uint32)ax].name == NkString("aile.R") && o2.armature.Count() == 3u);
+	ASSERT_TRUE(pd >= 0 && anim::NkRigApplySuggestion(o2, l[(uint32)pd]) &&
+				o2.armature.bones[(uint32)ax].name == NkString("aile.R") && o2.armature.Count() == 3u);
 	(void)o2.Undo();
 	o2.armature.bones[(uint32)ax].head = Add(o2.armature.bones[(uint32)ax].head, V(0.f, 0.2f, 0.f));
 	o2.armature.bones[(uint32)ax].tail = Add(o2.armature.bones[(uint32)ax].tail, V(0.f, 0.2f, 0.f));
@@ -730,7 +756,8 @@ TEST_CASE(NKAnima, RIG3D_r10_RigHints) {
 //   rend le point d'entree, z = 1 -- le critere du milieu le refuse.
 namespace {
 	void Box(anim::NkSkinMesh &m, bool backward) {
-		const NkVec3f p[8] = {V(-1, -1, 1), V(1, -1, 1), V(1, 1, 1), V(-1, 1, 1), V(-1, -1, -1), V(1, -1, -1), V(1, 1, -1), V(-1, 1, -1)};
+		const NkVec3f p[8] = {V(-1, -1, 1),	 V(1, -1, 1),  V(1, 1, 1),	V(-1, 1, 1),
+							  V(-1, -1, -1), V(1, -1, -1), V(1, 1, -1), V(-1, 1, -1)};
 		const uint32 f[6][4] = {{0, 1, 2, 3}, {5, 4, 7, 6}, {4, 0, 3, 7}, {1, 5, 6, 2}, {3, 2, 6, 7}, {4, 5, 1, 0}};
 		m = anim::NkSkinMesh{};
 		for (uint32 i = 0; i < 8; ++i) {
@@ -755,7 +782,8 @@ TEST_CASE(NKAnima, RIG3D_r11_VolumeMiddle) {
 	NkVec3f mil;
 	float32 ep = 0.f;
 	ASSERT_TRUE(b.RayVolumeMiddle(V(0.25f, 0.25f, 5.f), V(0, 0, -1), mil, &ep));
-	std::printf("  [r11] diagonale : milieu %.4f %.4f %.4f, epaisseur %.4f\n", (double)mil.x, (double)mil.y, (double)mil.z, (double)ep);
+	std::printf("  [r11] diagonale : milieu %.4f %.4f %.4f, epaisseur %.4f\n", (double)mil.x, (double)mil.y,
+				(double)mil.z, (double)ep);
 	ASSERT_TRUE(CloseV(mil, V(0.25f, 0.25f, 0.f)) && Close(ep, 2.f));
 	// De biais : entre par la face avant, sort par la face droite (x = 1).
 	const NkVec3f o = V(-0.5f, 0.3f, 3.f), d = Norm(V(0.5f, 0.f, -1.f));
@@ -772,8 +800,8 @@ TEST_CASE(NKAnima, RIG3D_r11_VolumeMiddle) {
 	ASSERT_TRUE(elbow >= 0 && wrist >= 0);
 	const NkVec3f av = Lerp(l[(uint32)elbow].position, l[(uint32)wrist].position, 0.5f);
 	ASSERT_TRUE(m.RayVolumeMiddle(Add(av, V(0.f, 0.f, 4.f)), V(0, 0, -1), mil, &ep));
-	std::printf("  [r11] avant-bras : milieu %.4f %.4f %.4f (epaisseur %.4f), dans le volume : %d\n", (double)mil.x, (double)mil.y, (double)mil.z,
-				(double)ep, m.Contains(mil) ? 1 : 0);
+	std::printf("  [r11] avant-bras : milieu %.4f %.4f %.4f (epaisseur %.4f), dans le volume : %d\n", (double)mil.x,
+				(double)mil.y, (double)mil.z, (double)ep, m.Contains(mil) ? 1 : 0);
 	ASSERT_TRUE(m.Contains(mil) && ep > 0.f);
 	// CONTRE-EPREUVE : sans la face arriere, un seul impact -> le point d'entree.
 	anim::NkSkinMesh open;
@@ -816,7 +844,8 @@ TEST_CASE(NKAnima, RIG3D_r12_LocksAndGradient) {
 	const uint32 v0 = 0;
 	const float32 un = 1.f;
 	(void)anim::NkApplyBrush(w, m, a, 0, b, &v0, &un, 1);
-	std::printf("  [r12] B verrouille, A -> 0,6 : A %.4f B %.4f C %.4f\n", (double)w.Get(0, 0), (double)w.Get(0, 1), (double)w.Get(0, 2));
+	std::printf("  [r12] B verrouille, A -> 0,6 : A %.4f B %.4f C %.4f\n", (double)w.Get(0, 0), (double)w.Get(0, 1),
+				(double)w.Get(0, 2));
 	ASSERT_TRUE(Close(w.Get(0, 0), 0.6f) && Close(w.Get(0, 1), 0.3f, 1e-7f) && Close(w.Get(0, 2), 0.1f));
 	b.value = 0.9f;
 	(void)anim::NkApplyBrush(w, m, a, 0, b, &v0, &un, 1);
@@ -830,7 +859,8 @@ TEST_CASE(NKAnima, RIG3D_r12_LocksAndGradient) {
 	const float32 vals[3] = {1.f, 0.5f, 0.f};
 	w.Lock(1, false);
 	(void)anim::NkApplyWeightValues(w, m, a, 2, b, vs, vals, 3, 1.f);
-	std::printf("  [r12] degrade sur C : %.3f %.3f %.3f\n", (double)w.Get(1, 2), (double)w.Get(2, 2), (double)w.Get(3, 2));
+	std::printf("  [r12] degrade sur C : %.3f %.3f %.3f\n", (double)w.Get(1, 2), (double)w.Get(2, 2),
+				(double)w.Get(3, 2));
 	ASSERT_TRUE(Close(w.Get(1, 2), 1.f) && Close(w.Get(2, 2), 0.5f) && Close(w.Get(3, 2), 0.f) && Close(w.Sum(2), 1.f));
 	// CONTRE-EPREUVE : sans verrou, B change.
 	anim::NkSkinWeights freeSlot;

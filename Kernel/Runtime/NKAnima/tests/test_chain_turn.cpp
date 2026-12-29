@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKAnima/tests/test_chain_turn.cpp — LE BANC DE LA ROTATION REPARTIE SUR UNE
 // CHAINE D'OS (Realtime/NkRtChainTurn.h, 13/10/2026).
@@ -36,8 +38,11 @@ namespace {
 	struct Mutations {
 			Mutations() {
 				const char *e = std::getenv("NK_RT_MUTATION");
-				NkRtSetMutations((e != nullptr && std::strstr(e, "turn_no_spread") != nullptr) ? (uint32)NK_RtMutation_Turn_No_Spread : 0u);
+				NkRtSetMutations((e != nullptr && std::strstr(e, "turn_no_spread") != nullptr)
+									 ? (uint32)NK_RtMutation_Turn_No_Spread
+									 : 0u);
 			}
+
 			~Mutations() {
 				NkRtSetMutations(0u);
 			}
@@ -54,6 +59,7 @@ namespace {
 	struct Chain {
 			NkRtQuat root, ref[3], parent[3], world[3];
 	};
+
 	Chain Make() {
 		Chain c;
 		c.root = QFromAxisAngle(Normalize(V3(0.3f, 1.f, -0.2f), V3(0.f, 1.f, 0.f)), 0.8f);
@@ -68,6 +74,7 @@ namespace {
 		}
 		return c;
 	}
+
 	/// L'orientation de chaque os dans le monde, les rotations locales etant `local`.
 	void World(const Chain &c, const NkRtQuat *local, NkRtQuat *world) {
 		NkRtQuat p = c.root;
@@ -102,7 +109,9 @@ TEST_CASE(NKAnima, TC1_Around_one_axis_the_parts_add_up) {
 		const NkRtQuat wanted = QMul(QFromAxisAngle(iteration.axes[0], expectedValues[k] * kRad), c.world[k]);
 		worst = std::fmax(worst, GapDeg(wanted, world[k]));
 	}
-	std::printf("  [TC1] lacet de 60 deg en 20 / 40 / 40 %% : les trois os a %.4f deg de 12, 36 et 60 deg autour de l'axe\n", (double)worst);
+	std::printf(
+		"  [TC1] lacet de 60 deg en 20 / 40 / 40 %% : les trois os a %.4f deg de 12, 36 et 60 deg autour de l'axe\n",
+		(double)worst);
 	ASSERT_TRUE_MSG(worst < 0.01f, "autour d'un seul axe, chaque os a tourne de la somme des parts jusqu'a lui");
 }
 
@@ -124,9 +133,11 @@ TEST_CASE(NKAnima, TC2_Three_angles_spread_over_the_chain) {
 	iteration.angles[0] = 40.f * kRad;
 	iteration.angles[1] = -20.f * kRad;
 	iteration.angles[2] = 10.f * kRad;
-	const NkRtQuat whole = QMul(QMul(QFromAxisAngle(iteration.axes[0], iteration.angles[0]), QFromAxisAngle(iteration.axes[1], iteration.angles[1])),
-								  QFromAxisAngle(iteration.axes[2], iteration.angles[2]));
-	ASSERT_TRUE_MSG(GapDeg(whole, NkRtTurnRotation(iteration, 1.f)) < 1e-3f, "la rotation d'une part entiere est R0 * R1 * R2");
+	const NkRtQuat whole = QMul(QMul(QFromAxisAngle(iteration.axes[0], iteration.angles[0]),
+									 QFromAxisAngle(iteration.axes[1], iteration.angles[1])),
+								QFromAxisAngle(iteration.axes[2], iteration.angles[2]));
+	ASSERT_TRUE_MSG(GapDeg(whole, NkRtTurnRotation(iteration, 1.f)) < 1e-3f,
+					"la rotation d'une part entiere est R0 * R1 * R2");
 	NkRtQuat local[3], world[3];
 	{
 		const float32 tip[3] = {0.f, 0.f, 1.f};
@@ -135,7 +146,8 @@ TEST_CASE(NKAnima, TC2_Three_angles_spread_over_the_chain) {
 		const float32 e = GapDeg(QMul(whole, c.world[2]), world[2]);
 		std::printf("  [TC2] toute la part au dernier os : il est a %.4f deg de la rotation entiere\n", (double)e);
 		ASSERT_TRUE_MSG(e < 0.01f, "le dernier os seul prend la rotation entiere");
-		ASSERT_TRUE_MSG(std::memcmp(&local[0], &c.ref[0], sizeof(NkRtQuat)) == 0 && std::memcmp(&local[1], &c.ref[1], sizeof(NkRtQuat)) == 0,
+		ASSERT_TRUE_MSG(std::memcmp(&local[0], &c.ref[0], sizeof(NkRtQuat)) == 0 &&
+							std::memcmp(&local[1], &c.ref[1], sizeof(NkRtQuat)) == 0,
 						"une part nulle : la reference, au bit pres");
 	}
 	{
@@ -149,7 +161,8 @@ TEST_CASE(NKAnima, TC2_Three_angles_spread_over_the_chain) {
 		}
 		World(c, local, world);
 		const float32 tip = GapDeg(QMul(whole, c.world[2]), world[2]);
-		std::printf("  [TC2] en 20 / 40 / 40 %% : chaque os a %.4f deg de la rotation de sa part ; le dernier arrive a %.2f deg de la rotation entiere "
+		std::printf("  [TC2] en 20 / 40 / 40 %% : chaque os a %.4f deg de la rotation de sa part ; le dernier arrive a "
+					"%.2f deg de la rotation entiere "
 					"(lacet 40, tangage -20, roulis 10)\n",
 					(double)worst, (double)tip);
 		ASSERT_TRUE_MSG(worst < 0.01f, "chaque os prend la rotation faite de ses fractions d'angles");
@@ -160,6 +173,7 @@ TEST_CASE(NKAnima, TC2_Three_angles_spread_over_the_chain) {
 		NkRtTurn noOffset;
 		const float32 parts[3] = {0.2f, 0.4f, 0.4f};
 		NkRtDistributeTurn(noOffset, parts, c.parent, c.ref, 3u, local);
-		ASSERT_TRUE_MSG(std::memcmp(local, c.ref, sizeof(c.ref)) == 0, "sans angle, la chaine garde sa reference, au bit pres");
+		ASSERT_TRUE_MSG(std::memcmp(local, c.ref, sizeof(c.ref)) == 0,
+						"sans angle, la chaine garde sa reference, au bit pres");
 	}
 }

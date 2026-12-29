@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKAnimPhysics/NkClipBalancePass.h
 // -----------------------------------------------------------------------------
@@ -20,6 +23,9 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
 #pragma once
+
+#ifndef __NKENTSEU_NKANIMA_NKCLIPBALANCEPASS_H__
+#define __NKENTSEU_NKANIMA_NKCLIPBALANCEPASS_H__
 
 /**
  * @file NkClipBalancePass.h
@@ -45,7 +51,8 @@ namespace nkentseu {
 			public:
 				/**
 				 * @brief Corrige un clip pour l'équilibre, image par image, sans toucher à l'entrée.
-				 * @param posesIn Les poses : frameCount x jointCount positions monde, rangées image par image (frame * jointCount
+				 * @param posesIn Les poses : frameCount x jointCount positions monde, rangées image par image (frame *
+				 * jointCount
 				 *                + j).
 				 * @param frameCount Le nombre d'images.
 				 * @param jointCount Le nombre d'articulations par image.
@@ -54,17 +61,17 @@ namespace nkentseu {
 				 * @param supportPts Les points d'appui au sol, dans le monde.
 				 * @param supportCount Le nombre de points d'appui.
 				 * @param strength Le dosage, de 0 (l'intention, rien ne bouge) à 1 (le réalisme, équilibre complet).
-				 * @param smoothMaxDeltaPerFrame La variation maximale du décalage d'une image à l'autre, en mètres (grand : pas
-				 *                               de lissage).
+				 * @param smoothMaxDeltaPerFrame La variation maximale du décalage d'une image à l'autre, en mètres
+				 * (grand : pas de lissage).
 				 * @param posesOut Reçoit les poses corrigées (redimensionné à frameCount * jointCount).
 				 * @param groundNormal La normale du sol (+Y par défaut).
 				 * @return Le nombre d'images devenues équilibrées.
 				 */
 				static int32 Correct(const math::NkVec3f *posesIn, int32 frameCount, int32 jointCount,
-									  const NkPoseMass &mass, const bool *plantedMask, const math::NkVec3f *supportPts,
-									  int32 supportCount, float32 strength, float32 smoothMaxDeltaPerFrame,
-									  NkVector<math::NkVec3f> &posesOut,
-									  const math::NkVec3f &groundNormal = math::NkVec3f{0.f, 1.f, 0.f});
+									 const NkPoseMass &mass, const bool *plantedMask, const math::NkVec3f *supportPts,
+									 int32 supportCount, float32 strength, float32 smoothMaxDeltaPerFrame,
+									 NkVector<math::NkVec3f> &posesOut,
+									 const math::NkVec3f &groundNormal = math::NkVec3f{0.f, 1.f, 0.f});
 
 				/**
 				 * @brief L'auto-test du module, sans carte graphique.
@@ -75,3 +82,5 @@ namespace nkentseu {
 
 	} // namespace anim
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKANIMA_NKCLIPBALANCEPASS_H__

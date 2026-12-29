@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // Realtime/NkRtConstraints.cpp : les contraintes d'os par image (voir NkRtConstraints.h).
 // =============================================================================
@@ -40,7 +42,8 @@ namespace nkentseu {
 					const bool checkLineage = !NkRtConstraintMutated(NK_RtConstraintMutation_Chain_No_Check);
 					for (uint32 k = 0; k < count; ++k) {
 						if (chain[k] >= rig.Count() ||
-							(checkLineage && k > 0 && (chain[k] == chain[k - 1] || !rig.IsInSubtree(chain[k], chain[k - 1])))) {
+							(checkLineage && k > 0 &&
+							 (chain[k] == chain[k - 1] || !rig.IsInSubtree(chain[k], chain[k - 1])))) {
 							return false;
 						}
 					}
@@ -53,8 +56,9 @@ namespace nkentseu {
 				/// est donne ; puis le DOSAGE : chaque rotation LOCALE a la fraction w du chemin
 				/// entre la pose donnee (inWorld, inParent) et la solution, reconstruite de la
 				/// base vers le bout.
-				void PoseChain(const NkRtRig &rig, const NkMat4f *local, NkMat4f *world, const uint32 *chain, uint32 n, const NkVec3f *p, float32 w,
-								 const NkMat4f *inWorld, const NkMat4f *inParent, const NkRtQuat *endRotation) {
+				void PoseChain(const NkRtRig &rig, const NkMat4f *local, NkMat4f *world, const uint32 *chain, uint32 n,
+							   const NkVec3f *p, float32 w, const NkMat4f *inWorld, const NkMat4f *inParent,
+							   const NkRtQuat *endRotation) {
 					for (uint32 k = 0; k + 1 < n; ++k) {
 						const uint32 c = chain[k];
 						const NkVec3f cur = Origin(world[c]);
@@ -84,7 +88,8 @@ namespace nkentseu {
 				}
 
 				/// Un point de la Catmull-Rom uniforme du segment (p1, p2), voisins p0 et p3.
-				NkVec3f CatmullRom(const NkVec3f &p0, const NkVec3f &p1, const NkVec3f &p2, const NkVec3f &p3, float32 t) {
+				NkVec3f CatmullRom(const NkVec3f &p0, const NkVec3f &p1, const NkVec3f &p2, const NkVec3f &p3,
+								   float32 t) {
 					const float32 t2 = t * t, t3 = t2 * t;
 					const float32 a = -0.5f * t3 + t2 - 0.5f * t, b = 1.5f * t3 - 2.5f * t2 + 1.f;
 					const float32 c = -1.5f * t3 + 2.f * t2 + 0.5f * t, d = 0.5f * t3 - 0.5f * t2;
@@ -103,13 +108,15 @@ namespace nkentseu {
 			void NkRtConstraintSetMutations(uint32 bits) noexcept {
 				gConstraintMutations = bits;
 			}
+
 			uint32 NkRtConstraintMutations() noexcept {
 				return gConstraintMutations;
 			}
 
 			// ── 1. L'IK d'une chaine de N os ─────────────────────────────────────
-			NkRtChainIKResult NkRtSolveChainIK(const NkRtRig &rig, const NkMat4f *local, NkMat4f *world, const uint32 *chain, uint32 count,
-											   const NkVec3f &target, const NkRtChainIKSettings &settings) {
+			NkRtChainIKResult NkRtSolveChainIK(const NkRtRig &rig, const NkMat4f *local, NkMat4f *world,
+											   const uint32 *chain, uint32 count, const NkVec3f &target,
+											   const NkRtChainIKSettings &settings) {
 				NkRtChainIKResult res;
 				if (!IsValidChain(rig, chain, count)) {
 					return res; // chaque joint doit descendre du precedent
@@ -117,7 +124,8 @@ namespace nkentseu {
 				const uint32 n = count;
 				const uint32 end = chain[n - 1];
 				const float32 tol = settings.tolerance > 0.f ? settings.tolerance : 1e-6f;
-				const float32 w = NkRtConstraintMutated(NK_RtConstraintMutation_Weight_Full) ? 1.f : Clamp(settings.weight, 0.f, 1.f);
+				const float32 w =
+					NkRtConstraintMutated(NK_RtConstraintMutation_Weight_Full) ? 1.f : Clamp(settings.weight, 0.f, 1.f);
 				if (w <= 0.f) {
 					res.distance = Distance(Origin(world[end]), target);
 					res.reached = res.distance <= tol;
@@ -144,7 +152,8 @@ namespace nkentseu {
 				}
 				const NkVec3f base = p[0];
 				const bool pole = settings.usePole && !NkRtConstraintMutated(NK_RtConstraintMutation_Chain_Pole_Off);
-				const bool bound = settings.maxBend < kPi - 1e-6f && !NkRtConstraintMutated(NK_RtConstraintMutation_Bend_Free);
+				const bool bound =
+					settings.maxBend < kPi - 1e-6f && !NkRtConstraintMutated(NK_RtConstraintMutation_Bend_Free);
 
 				uint32 it = 0;
 				if (Distance(base, target) >= total) {
@@ -191,7 +200,8 @@ namespace nkentseu {
 								const NkVec3f after = Normalize(Sub(p[k + 2], p[k + 1]), seg);
 								if (Angle(seg, after) > settings.maxBend) {
 									NkVec3f axis = Cross(after, seg);
-									axis = Dot(axis, axis) > 1e-14f ? Normalize(axis, AnyPerpendicular(after)) : AnyPerpendicular(after);
+									axis = Dot(axis, axis) > 1e-14f ? Normalize(axis, AnyPerpendicular(after))
+																	: AnyPerpendicular(after);
 									seg = QRotate(QFromAxisAngle(axis, settings.maxBend), after);
 								}
 							}
@@ -208,7 +218,8 @@ namespace nkentseu {
 									const NkVec3f before = Normalize(Sub(p[k], p[k - 1]), dir);
 									if (Angle(before, dir) > settings.maxBend) {
 										NkVec3f axis = Cross(before, dir);
-										axis = Dot(axis, axis) > 1e-14f ? Normalize(axis, AnyPerpendicular(before)) : AnyPerpendicular(before);
+										axis = Dot(axis, axis) > 1e-14f ? Normalize(axis, AnyPerpendicular(before))
+																		: AnyPerpendicular(before);
 										dir = QRotate(QFromAxisAngle(axis, settings.maxBend), before);
 									}
 								}
@@ -239,7 +250,8 @@ namespace nkentseu {
 					}
 				}
 
-				PoseChain(rig, local, world, chain, n, p, w, inWorld, inParent, settings.useEndRotation ? &settings.endRotation : nullptr);
+				PoseChain(rig, local, world, chain, n, p, w, inWorld, inParent,
+						  settings.useEndRotation ? &settings.endRotation : nullptr);
 
 				res.distance = Distance(Origin(world[end]), target);
 				res.iterations = it;
@@ -247,7 +259,8 @@ namespace nkentseu {
 				return res;
 			}
 
-			NkVec3f NkRtPoleFromPose(const NkMat4f *world, uint32 a, uint32 b, uint32 c, float32 distance, const NkVec3f &fallback) noexcept {
+			NkVec3f NkRtPoleFromPose(const NkMat4f *world, uint32 a, uint32 b, uint32 c, float32 distance,
+									 const NkVec3f &fallback) noexcept {
 				const NkVec3f A = Origin(world[a]), B = Origin(world[b]), C = Origin(world[c]);
 				const NkVec3f ac = Sub(C, A);
 				const float32 l2 = Dot(ac, ac);
@@ -264,13 +277,16 @@ namespace nkentseu {
 			}
 
 			// ── 1 bis. La chaine sur une courbe ─────────────────────────────────────
-			float32 NkRtSolveSplineIK(const NkRtRig &rig, const NkMat4f *local, NkMat4f *world, const uint32 *chain, uint32 count,
-									  const NkVec3f *points, uint32 pointCount, const NkRtSplineIKSettings &settings) {
-				if (!IsValidChain(rig, chain, count) || points == nullptr || pointCount < 2u || pointCount > kNkRtSplineMaxPoints) {
+			float32 NkRtSolveSplineIK(const NkRtRig &rig, const NkMat4f *local, NkMat4f *world, const uint32 *chain,
+									  uint32 count, const NkVec3f *points, uint32 pointCount,
+									  const NkRtSplineIKSettings &settings) {
+				if (!IsValidChain(rig, chain, count) || points == nullptr || pointCount < 2u ||
+					pointCount > kNkRtSplineMaxPoints) {
 					return -1.f;
 				}
 				const uint32 n = count;
-				const float32 w = NkRtConstraintMutated(NK_RtConstraintMutation_Weight_Full) ? 1.f : Clamp(settings.weight, 0.f, 1.f);
+				const float32 w =
+					NkRtConstraintMutated(NK_RtConstraintMutation_Weight_Full) ? 1.f : Clamp(settings.weight, 0.f, 1.f);
 				if (w <= 0.f) {
 					return 0.f; // la pose donnee, au bit pres
 				}
@@ -294,7 +310,9 @@ namespace nkentseu {
 				for (uint32 i = 0; i < pointCount; ++i) {
 					q[i] = Add(points[i], offset);
 				}
-				const uint32 perSegment = settings.samplesPerSegment < 1u ? 1u : (settings.samplesPerSegment > 64u ? 64u : settings.samplesPerSegment);
+				const uint32 perSegment = settings.samplesPerSegment < 1u
+											  ? 1u
+											  : (settings.samplesPerSegment > 64u ? 64u : settings.samplesPerSegment);
 				constexpr uint32 kMaxEch = (kNkRtSplineMaxPoints - 1u) * 64u + 1u;
 				NkVec3f ech[kMaxEch];
 				uint32 ne = 0;
@@ -312,8 +330,8 @@ namespace nkentseu {
 				// Chaque joint : le premier point de la ligne brisee, apres le precedent, a la
 				// distance de son os (intersection d'une sphere et d'un segment).
 				float32 offCurve = 0.f;
-				uint32 seg = 0;			// le segment (ech[seg], ech[seg+1]) ou l'on en est
-				float32 tSeg = 0.f;		// et la position sur lui
+				uint32 seg = 0;		// le segment (ech[seg], ech[seg+1]) ou l'on en est
+				float32 tSeg = 0.f; // et la position sur lui
 				for (uint32 k = 1; k < n; ++k) {
 					const NkVec3f c = p[k - 1];
 					const float32 r = len[k - 1];
@@ -346,7 +364,8 @@ namespace nkentseu {
 						seg = ne; // la suite aussi
 					}
 				}
-				PoseChain(rig, local, world, chain, n, p, w, inWorld, inParent, settings.useEndRotation ? &settings.endRotation : nullptr);
+				PoseChain(rig, local, world, chain, n, p, w, inWorld, inParent,
+						  settings.useEndRotation ? &settings.endRotation : nullptr);
 				return offCurve;
 			}
 
@@ -364,7 +383,8 @@ namespace nkentseu {
 				return ds + s * (1.f - std::exp(-(d - ds) / s));
 			}
 
-			NkVec3f NkRtSoftReachTarget(const NkVec3f &base, const NkVec3f &target, float32 totalLength, float32 softness) noexcept {
+			NkVec3f NkRtSoftReachTarget(const NkVec3f &base, const NkVec3f &target, float32 totalLength,
+										float32 softness) noexcept {
 				const NkVec3f v = Sub(target, base);
 				const float32 d = Length(v);
 				if (d < 1e-9f) {
@@ -375,8 +395,8 @@ namespace nkentseu {
 			}
 
 			// ── 2. La visee ──────────────────────────────────────────────────────
-			float32 NkRtAimBone(const NkRtRig &rig, const NkMat4f *local, NkMat4f *world, uint32 bone, const NkVec3f &target,
-								const NkRtAimSettings &settings) {
+			float32 NkRtAimBone(const NkRtRig &rig, const NkMat4f *local, NkMat4f *world, uint32 bone,
+								const NkVec3f &target, const NkRtAimSettings &settings) {
 				if (bone >= rig.Count()) {
 					return -1.f;
 				}
@@ -385,7 +405,8 @@ namespace nkentseu {
 				const NkVec3f aimL = Normalize(settings.aimAxis, V3(0.f, 0.f, 1.f));
 				const NkVec3f a0 = QRotate(q0, aimL);
 				const NkVec3f d = Normalize(Sub(target, pos), a0);
-				const float32 w = NkRtConstraintMutated(NK_RtConstraintMutation_Weight_Full) ? 1.f : Clamp(settings.weight, 0.f, 1.f);
+				const float32 w =
+					NkRtConstraintMutated(NK_RtConstraintMutation_Weight_Full) ? 1.f : Clamp(settings.weight, 0.f, 1.f);
 				if (w <= 0.f) {
 					return Angle(a0, d);
 				}
@@ -430,8 +451,8 @@ namespace nkentseu {
 			}
 
 			// ── 3. Les limites d'angle ───────────────────────────────────────────
-			void NkRtMeasureSwingTwist(const NkRtQuat &local, const NkRtQuat &ref, const NkRtSwingTwistLimit &limit, float32 &s1, float32 &s2,
-									   float32 &twist) noexcept {
+			void NkRtMeasureSwingTwist(const NkRtQuat &local, const NkRtQuat &ref, const NkRtSwingTwistLimit &limit,
+									   float32 &s1, float32 &s2, float32 &twist) noexcept {
 				NkVec3f axis, e1, e2;
 				SwingFrame(limit, axis, e1, e2);
 				const NkRtQuat d = QNormalize(QMul(QConj(ref), local));
@@ -476,8 +497,8 @@ namespace nkentseu {
 				return true;
 			}
 
-			bool NkRtLimitBone(const NkRtRig &rig, const NkMat4f *local, NkMat4f *world, uint32 bone, const NkRtQuat &refLocal,
-							   const NkRtSwingTwistLimit &limit) {
+			bool NkRtLimitBone(const NkRtRig &rig, const NkMat4f *local, NkMat4f *world, uint32 bone,
+							   const NkRtQuat &refLocal, const NkRtSwingTwistLimit &limit) {
 				if (bone >= rig.Count()) {
 					return false;
 				}
@@ -493,8 +514,9 @@ namespace nkentseu {
 			}
 
 			// ── 4. La copie de rotation ──────────────────────────────────────────
-			float32 NkRtCopyRotation(const NkRtRig &rig, const NkMat4f *local, NkMat4f *world, uint32 source, const NkRtQuat &sourceRefLocal,
-									 uint32 target, const NkRtCopyRotationSettings &settings) {
+			float32 NkRtCopyRotation(const NkRtRig &rig, const NkMat4f *local, NkMat4f *world, uint32 source,
+									 const NkRtQuat &sourceRefLocal, uint32 target,
+									 const NkRtCopyRotationSettings &settings) {
 				if (source >= rig.Count() || target >= rig.Count() || source == target) {
 					return 0.f;
 				}

@@ -1,5 +1,10 @@
 #pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+
+#ifndef __NKENTSEU_NKANIMA_NKLIVEBALANCE_H__
+#define __NKENTSEU_NKANIMA_NKLIVEBALANCE_H__
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // Realtime/NkLiveBalance.h — L'EQUILIBRE EN TEMPS REEL : le centre de masse
 // ramene au-dessus des appuis.
@@ -48,30 +53,32 @@ namespace nkentseu {
 
 			/**
 			 * @brief L'équilibre en temps réel d'un personnage.
-			 * À chaque image, le centre de masse projeté au sol est comparé au polygone d'appui (l'enveloppe convexe des
-			 * points d'appui) ; s'il en sort, ou s'approche du bord à moins de la marge voulue, le bassin glisse
-			 * horizontalement vers l'intérieur, juste assez. Le glissement est lissé par un ressort critique dont l'état est
-			 * gardé ici. Le polygone est calculé sans allocation (kMaxSupport points au plus). Une instance par personnage.
+			 * À chaque image, le centre de masse projeté au sol est comparé au polygone d'appui (l'enveloppe convexe
+			 * des points d'appui) ; s'il en sort, ou s'approche du bord à moins de la marge voulue, le bassin glisse
+			 * horizontalement vers l'intérieur, juste assez. Le glissement est lissé par un ressort critique dont
+			 * l'état est gardé ici. Le polygone est calculé sans allocation (kMaxSupport points au plus). Une instance
+			 * par personnage.
 			 * @ingroup NKAnima
 			 */
 			class NkLiveBalance {
 				public:
 					/**
-					 * @brief Le nombre maximal de points d'appui lus pour le polygone de sustentation ; les suivants sont
-					 *        ignorés.
+					 * @brief Le nombre maximal de points d'appui lus pour le polygone de sustentation ; les suivants
+					 * sont ignorés.
 					 */
 					static constexpr uint32 kMaxSupport = 32u;
 
 					/**
-					 * @brief Pose les masses (anthropométriques si les os sont nommés, uniformes sinon) et le joint déplacé.
+					 * @brief Pose les masses (anthropométriques si les os sont nommés, uniformes sinon) et le joint
+					 * déplacé.
 					 * @param rig Le squelette.
 					 * @param pelvis L'indice du bassin ; hors du squelette, la première racine est prise.
 					 * @return false si aucun joint ne peut servir de bassin.
 					 */
 					bool Setup(const NkRtRig &rig, int32 pelvis);
 					/**
-					 * @brief Les jambes que l'IK replantera (cheville, genou) : la part du centre de masse qui ne suit pas le
-					 *        bassin, compensée par le glissement.
+					 * @brief Les jambes que l'IK replantera (cheville, genou) : la part du centre de masse qui ne suit
+					 * pas le bassin, compensée par le glissement.
 					 * @param rig Le squelette.
 					 * @param ankles L'indice de la cheville de chaque jambe.
 					 * @param knees L'indice du genou de chaque jambe.
@@ -107,7 +114,8 @@ namespace nkentseu {
 					 * @param p Le point, dans le monde.
 					 * @param pts Les points du polygone, dans le monde.
 					 * @param count Le nombre de points.
-					 * @return La marge, en mètres : positive dedans ; pour un seul point ou un segment, l'opposé de la distance.
+					 * @return La marge, en mètres : positive dedans ; pour un seul point ou un segment, l'opposé de la
+					 * distance.
 					 */
 					static float32 SignedMargin(const NkVec3f &p, const NkVec3f *pts, uint32 count);
 
@@ -118,6 +126,7 @@ namespace nkentseu {
 					[[nodiscard]] NkVec3f Com() const noexcept {
 						return mCom;
 					}
+
 					/**
 					 * @brief Le glissement du bassin appliqué à la dernière image.
 					 * @return Le glissement horizontal (y nul), en mètres.
@@ -125,6 +134,7 @@ namespace nkentseu {
 					[[nodiscard]] NkVec3f Shift() const noexcept {
 						return rt::V3(mShiftX, 0.f, mShiftZ);
 					}
+
 					/**
 					 * @brief La marge avant correction, à la dernière image.
 					 * @return La marge signée, en mètres.
@@ -132,6 +142,7 @@ namespace nkentseu {
 					[[nodiscard]] float32 MarginBefore() const noexcept {
 						return mMarginBefore;
 					}
+
 					/**
 					 * @brief La part du centre de masse qui suit le bassin (estimée par SetPinnedLegs).
 					 * @return Une fraction de 0,3 à 1.
@@ -139,6 +150,7 @@ namespace nkentseu {
 					[[nodiscard]] float32 FollowFraction() const noexcept {
 						return mFollow;
 					}
+
 					/**
 					 * @brief Le modèle de masse, modifiable.
 					 * @return Le modèle, possédé par l'instance.
@@ -146,6 +158,7 @@ namespace nkentseu {
 					NkPoseMass &Mass() noexcept {
 						return mMass;
 					}
+
 					/**
 					 * @brief Le modèle de masse.
 					 * @return Le modèle, possédé par l'instance.
@@ -167,3 +180,5 @@ namespace nkentseu {
 		} // namespace rt
 	} // namespace anim
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKANIMA_NKLIVEBALANCE_H__

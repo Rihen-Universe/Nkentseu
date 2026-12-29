@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkArmature.cpp — l'armature editable (voir NkArmature.h).
 // =============================================================================
@@ -25,16 +27,20 @@ namespace nkentseu {
 					const char *g;
 					const char *d;
 			};
-			const Pair kSuffixes[] = {{".L", ".R"}, {".l", ".r"}, {"_L", "_R"}, {"_l", "_r"}, {"-L", "-R"}, {" L", " R"}};
+
+			const Pair kSuffixes[] = {{".L", ".R"}, {".l", ".r"}, {"_L", "_R"},
+									  {"_l", "_r"}, {"-L", "-R"}, {" L", " R"}};
 			const Pair kPrefixes[] = {{"L_", "R_"}, {"l_", "r_"}, {"L.", "R."}};
 			// Les infixes (« arm_joint_L_2 » de CesiumMan, « hand.L.001 ») avant les mots.
-			const Pair kWords[] = {{"_L_", "_R_"}, {"_l_", "_r_"}, {".L.", ".R."}, {"-L-", "-R-"},
-								   {"Left", "Right"}, {"left", "right"}, {"LEFT", "RIGHT"}, {"Gauche", "Droite"}, {"gauche", "droite"}, {"GAUCHE", "DROITE"}};
+			const Pair kWords[] = {{"_L_", "_R_"},		 {"_l_", "_r_"},	  {".L.", ".R."},	 {"-L-", "-R-"},
+								   {"Left", "Right"},	 {"left", "right"},	  {"LEFT", "RIGHT"}, {"Gauche", "Droite"},
+								   {"gauche", "droite"}, {"GAUCHE", "DROITE"}};
 
 			bool EndsWith(const char *s, const char *f) {
 				const usize ls = std::strlen(s), lf = std::strlen(f);
 				return ls > lf && std::strcmp(s + ls - lf, f) == 0;
 			}
+
 			bool StartsWith(const char *s, const char *p) {
 				const usize lp = std::strlen(p);
 				return std::strlen(s) > lp && std::strncmp(s, p, lp) == 0;
@@ -167,7 +173,8 @@ namespace nkentseu {
 		NkBoneSide NkArmature::SideOfName(const char *name) {
 			int32 side = 0;
 			(void)MirroredName(name, side);
-			return side == 1 ? NkBoneSide::NK_BoneSide_Left : (side == 2 ? NkBoneSide::NK_BoneSide_Right : NkBoneSide::NK_BoneSide_Center);
+			return side == 1 ? NkBoneSide::NK_BoneSide_Left
+							 : (side == 2 ? NkBoneSide::NK_BoneSide_Right : NkBoneSide::NK_BoneSide_Center);
 		}
 
 		NkBoneSide NkArmature::Side(uint32 i) const {
@@ -180,7 +187,8 @@ namespace nkentseu {
 			}
 			const float32 x = (bones[i].head.x + bones[i].tail.x) * 0.5f;
 			const float32 tol = 1e-3f + Length(i) * 0.05f;
-			return x > tol ? NkBoneSide::NK_BoneSide_Left : (x < -tol ? NkBoneSide::NK_BoneSide_Right : NkBoneSide::NK_BoneSide_Center);
+			return x > tol ? NkBoneSide::NK_BoneSide_Left
+						   : (x < -tol ? NkBoneSide::NK_BoneSide_Right : NkBoneSide::NK_BoneSide_Center);
 		}
 
 		NkString NkArmature::MirrorName(const char *name) {
@@ -290,7 +298,8 @@ namespace nkentseu {
 			return base;
 		}
 
-		int32 NkArmature::Add(const char *name, const NkVec3f &head, const NkVec3f &tail, int32 parent, bool connected) {
+		int32 NkArmature::Add(const char *name, const NkVec3f &head, const NkVec3f &tail, int32 parent,
+							  bool connected) {
 			if (parent >= (int32)Count()) {
 				parent = -1;
 			}

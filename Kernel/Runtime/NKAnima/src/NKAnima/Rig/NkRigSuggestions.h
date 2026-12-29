@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 /**
  * @file NkRigSuggestions.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -35,11 +36,9 @@
 //     de la racine a la feuille centrale la plus haute ; les bras partent de la
 //     colonne vers les cotes, les jambes partent vers le bas.
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis — Rihen Universe.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #pragma once
@@ -65,8 +64,8 @@ namespace nkentseu {
 		/**
 		 * @brief Le nom court d'une famille de conseils, pour l'interface et l'IA.
 		 * @param k La famille.
-		 * @return « placement », « nommage », « poids » ou « etape » ; « ? » hors de l'énumération. Chaîne statique, à ne
-		 *         pas libérer.
+		 * @return « placement », « nommage », « poids » ou « etape » ; « ? » hors de l'énumération. Chaîne statique, à
+		 * ne pas libérer.
 		 */
 		const char *NkRigSuggestionKindName(NkRigSuggestionKind k);
 
@@ -81,8 +80,8 @@ namespace nkentseu {
 			NK_RigActionKind_Build_Rig,			 ///< avec `rigTemplate`, poids automatiques
 			NK_RigActionKind_Auto_Weights,		 ///< avec `method`
 			NK_RigActionKind_Normalize_Weights,
-			NK_RigActionKind_Limit_Weights,		 ///< 4 influences
-			NK_RigActionKind_Generate_Controls,	 ///< les controles du gabarit `rigTemplate`
+			NK_RigActionKind_Limit_Weights,		///< 4 influences
+			NK_RigActionKind_Generate_Controls, ///< les controles du gabarit `rigTemplate`
 			NK_RigActionKind_Count
 		};
 
@@ -151,8 +150,8 @@ namespace nkentseu {
 		/**
 		 * @brief La structure d'un squelette humanoïde, lue dans ses positions : pour chaque os, le nom du gabarit («
 		 *        upperarm.L »), vide s'il n'a pas de rôle reconnu.
-		 * La colonne est le chemin de la racine à la feuille centrale la plus haute ; les bras partent de la colonne vers
-		 * les côtés, les jambes vers le bas.
+		 * La colonne est le chemin de la racine à la feuille centrale la plus haute ; les bras partent de la colonne
+		 * vers les côtés, les jambes vers le bas.
 		 * @param a L'armature lue.
 		 * @param object Le repère de l'objet (du repos à l'espace affiché) : la structure se lit Y en haut.
 		 * @param names Reçoit un nom par os, dans l'ordre des os de `a`.

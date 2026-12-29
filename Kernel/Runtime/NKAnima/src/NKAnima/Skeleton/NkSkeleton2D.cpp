@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // -----------------------------------------------------------------------------
 // FICHIER: NKAnima/Skeleton/NkSkeleton2D.cpp — le squelette 2D (voir l'en-tete).
 // -----------------------------------------------------------------------------
@@ -16,7 +18,7 @@ namespace nkentseu {
 
 		namespace {
 			constexpr float32 kPi = 3.14159265358979f;
-			constexpr uint32 kMagicSkel = 0x4B534B4E;  // 'NKSK'
+			constexpr uint32 kMagicSkel = 0x4B534B4E; // 'NKSK'
 			constexpr uint32 kVersionSkel = 1;
 			constexpr uint32 kSectionBONE = 0x454E4F42; // 'BONE'
 			constexpr uint32 kSectionPL2D = 0x44324C50; // 'PL2D' : LA marque du squelette 2D
@@ -24,21 +26,26 @@ namespace nkentseu {
 			// ── Les octets (meme facture que .nkanimctl : sections etiquetees) ──
 			struct Writer {
 					NkVector<nk_uint8> buf;
+
 					void raw(const void *p, usize n) {
 						const nk_uint8 *b = (const nk_uint8 *)p;
 						for (usize i = 0; i < n; ++i) {
 							buf.PushBack(b[i]);
 						}
 					}
+
 					void u32(uint32 v) {
 						raw(&v, 4);
 					}
+
 					void i32(int32 v) {
 						raw(&v, 4);
 					}
+
 					void f32(float32 v) {
 						raw(&v, 4);
 					}
+
 					void str(const NkString &s) {
 						const uint32 n = (uint32)s.Size();
 						u32(n);
@@ -46,6 +53,7 @@ namespace nkentseu {
 							raw(s.CStr(), n);
 						}
 					}
+
 					void section(uint32 tag, const Writer &s) {
 						u32(tag);
 						u32((uint32)s.buf.Size());
@@ -57,8 +65,10 @@ namespace nkentseu {
 					const nk_uint8 *p;
 					usize n, off = 0;
 					bool ok = true;
+
 					Reader(const nk_uint8 *d, usize len) : p(d), n(len) {
 					}
+
 					bool need(usize c) {
 						if (!ok || off + c > n) {
 							ok = false;
@@ -66,6 +76,7 @@ namespace nkentseu {
 						}
 						return true;
 					}
+
 					uint32 u32() {
 						if (!need(4)) {
 							return 0;
@@ -75,9 +86,11 @@ namespace nkentseu {
 						off += 4;
 						return v;
 					}
+
 					int32 i32() {
 						return (int32)u32();
 					}
+
 					float32 f32() {
 						if (!need(4)) {
 							return 0.f;
@@ -87,6 +100,7 @@ namespace nkentseu {
 						off += 4;
 						return v;
 					}
+
 					NkString str() {
 						const uint32 len = u32();
 						if (!need(len)) {
@@ -96,6 +110,7 @@ namespace nkentseu {
 						off += len;
 						return s;
 					}
+
 					/// Un compte lu du fichier, borne par ce qui reste (un fichier abime
 					/// n'annonce pas des milliards d'os -- la lecon du 30/09, NkAnimation.cpp).
 					uint32 count(usize minSize) {
@@ -166,8 +181,9 @@ namespace nkentseu {
 			b.sy = std::sqrt(m.m10 * m.m10 + m.m11 * m.m11);
 			b.angle = b.sx > 1e-8f ? std::atan2(m.m01, m.m00) : std::atan2(-m.m10, m.m11);
 			// (10/12/2026) Un MIROIR (determinant negatif) : sans ce signe, sx et sy sortaient tous deux positifs et le
-			// miroir devenait une rotation de 180 degres (les deux axes retournes), une autre matrice. L'angle reste celui
-			// de l'axe x ; le retournement est porte par y. Seulement si l'axe x existe : sinon le signe n'a pas de sens.
+			// miroir devenait une rotation de 180 degres (les deux axes retournes), une autre matrice. L'angle reste
+			// celui de l'axe x ; le retournement est porte par y. Seulement si l'axe x existe : sinon le signe n'a pas
+			// de sens.
 			if (b.sx > 1e-8f && m.m00 * m.m11 - m.m10 * m.m01 < 0.f) {
 				b.sy = -b.sy;
 			}
@@ -257,7 +273,8 @@ namespace nkentseu {
 		int32 NkSkeleton2D::AddBone(const char *name, int32 parent, const NkBone2D &local, float32 length) {
 			const uint32 n = Count();
 			if (parent >= (int32)n || parent < -1) {
-				logger.Warn("[NKAnima] squelette 2D : parent {0} inconnu pour '{1}'", parent, name != nullptr ? name : "");
+				logger.Warn("[NKAnima] squelette 2D : parent {0} inconnu pour '{1}'", parent,
+							name != nullptr ? name : "");
 				return -1;
 			}
 			NkBoneDef b;
@@ -385,7 +402,8 @@ namespace nkentseu {
 				// lui qui fait le lien au squelette a la relecture.
 				clip.boneTracks[k].name = NkString(skeleton.bones[k].name);
 				if (keyBind && clip.boneTracks[k].Empty()) {
-					clip.boneTracks[k].AddKey(0.f, NkBone2DToMatrix(BindLocal2D(k)), NkInterpMode::NK_InterpMode_Linear);
+					clip.boneTracks[k].AddKey(0.f, NkBone2DToMatrix(BindLocal2D(k)),
+											  NkInterpMode::NK_InterpMode_Linear);
 				}
 			}
 			clip.jointTopo.Resize((uint32)skeleton.topo.Size());
@@ -461,7 +479,8 @@ namespace nkentseu {
 			}
 
 			/// Parcourt les sections : rend la section 'BONE' et la 'PL2D' (pointeurs dans data).
-			bool Sections(const nk_uint8 *data, usize size, const nk_uint8 *&boneSection, usize &boneCount, const nk_uint8 *&pl, usize &npl) {
+			bool Sections(const nk_uint8 *data, usize size, const nk_uint8 *&boneSection, usize &boneCount,
+						  const nk_uint8 *&pl, usize &npl) {
 				Reader r(data, size);
 				if (r.u32() != kMagicSkel) {
 					return false;
@@ -832,15 +851,17 @@ namespace nkentseu {
 		}
 
 		bool NkApplyTwoBoneIK2DWorld(const NkMat4f &worldUpper, const NkMat4f &worldMid, NkBone2D &localUpper,
-									 NkBone2D &localMid, const NkVec2f &effector, const NkVec2f &target, bool bendPositive,
-									 float32 weight) {
+									 NkBone2D &localMid, const NkVec2f &effector, const NkVec2f &target,
+									 bool bendPositive, float32 weight) {
 			// La geometrie : racine = tete du bras ; milieu = tete de l'avant-bras ;
 			// bout = l'effecteur. Les longueurs viennent de la pose (echelles comprises).
 			const NkVec2f root(worldUpper.m30, worldUpper.m31);
 			const NkVec2f middle(worldMid.m30, worldMid.m31);
 			const NkVec2f tip = TransformPoint(worldMid, effector);
-			const float32 l1 = std::sqrt((middle.x - root.x) * (middle.x - root.x) + (middle.y - root.y) * (middle.y - root.y));
-			const float32 l2 = std::sqrt((tip.x - middle.x) * (tip.x - middle.x) + (tip.y - middle.y) * (tip.y - middle.y));
+			const float32 l1 =
+				std::sqrt((middle.x - root.x) * (middle.x - root.x) + (middle.y - root.y) * (middle.y - root.y));
+			const float32 l2 =
+				std::sqrt((tip.x - middle.x) * (tip.x - middle.x) + (tip.y - middle.y) * (tip.y - middle.y));
 			float32 a1 = 0.f, a2 = 0.f;
 			const bool ok = NkSolveTwoBoneIK2D(root, l1, l2, target, bendPositive, a1, a2);
 			// Les angles MONDE actuels des deux segments -> la rotation a ajouter.
@@ -863,8 +884,8 @@ namespace nkentseu {
 			return cx >= 0.f;
 		}
 
-		bool NkApplyTwoBoneIK2D(const NkSkeleton2D &s, NkBone2D *local, uint32 mid, const NkVec2f &effector, const NkVec2f &target,
-								bool bendPositive, float32 weight) {
+		bool NkApplyTwoBoneIK2D(const NkSkeleton2D &s, NkBone2D *local, uint32 mid, const NkVec2f &effector,
+								const NkVec2f &target, bool bendPositive, float32 weight) {
 			const uint32 n = s.Count();
 			if (mid >= n || local == nullptr) {
 				return false;
@@ -877,7 +898,8 @@ namespace nkentseu {
 			NkVector<NkMat4f> world;
 			world.Resize(n);
 			s.PoseToWorld(local, world.Data());
-			return NkApplyTwoBoneIK2DWorld(world[upper], world[mid], local[upper], local[mid], effector, target, bendPositive, weight);
+			return NkApplyTwoBoneIK2DWorld(world[upper], world[mid], local[upper], local[mid], effector, target,
+										   bendPositive, weight);
 		}
 
 		// =====================================================================

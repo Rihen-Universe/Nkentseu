@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKAnima/tests/test_blend.cpp — LE MELANGE D'ANIMATIONS (2026-10-01 soir).
 //
@@ -51,7 +53,8 @@ namespace {
 
 	/// Un clip de proprietes CONSTANTES : chaque (cible, propriete) tient sa valeur.
 	anim::NkAnimationClip ClipConst(const char *name, float32 duration,
-									std::initializer_list<std::pair<const char *, float32>> values, const char *target = "") {
+									std::initializer_list<std::pair<const char *, float32>> values,
+									const char *target = "") {
 		anim::NkAnimationClip c;
 		c.name = name;
 		c.duration = duration;
@@ -81,6 +84,7 @@ namespace {
 		const int32 i = p.FindProp(target, prop);
 		return i >= 0 ? p.props[(uint32)i].value.x : -999.f;
 	}
+
 	float32 Coverage(const anim::NkAnimPose &p, const char *target, const char *prop) {
 		const int32 i = p.FindProp(target, prop);
 		return i >= 0 ? p.props[(uint32)i].weight : -1.f;
@@ -89,6 +93,7 @@ namespace {
 	/// Un registre de clips pour les recherches par nom.
 	struct Registry {
 			NkVector<anim::NkAnimationClip> clips;
+
 			anim::NkClipLookup Lookup() {
 				return [this](const NkString &n) -> const anim::NkAnimationClip * {
 					for (uint32 i = 0; i < (uint32)clips.Size(); ++i) {
@@ -114,8 +119,9 @@ TEST_CASE(NKAnima, BLEND_m1_HermiteCurveAndTangents) {
 	float32 in = 1.f, out = 1.f;
 	p.KeySlopes(1, 0, in, out);
 	ASSERT_TRUE(Close(in, 0.f) && Close(out, 0.f)); // un sommet : plate
-	ASSERT_TRUE(Close(p.Evaluate(0.5f).x, 5.f));	  // pentes nulles aux deux bouts
-	ASSERT_TRUE(Close(p.Evaluate(1.25f).x, p.curve.Evaluate(1.25f).x) && Close(p.Evaluate(1.25f).x, 8.5f)); // lineaire : inchange
+	ASSERT_TRUE(Close(p.Evaluate(0.5f).x, 5.f));	// pentes nulles aux deux bouts
+	ASSERT_TRUE(Close(p.Evaluate(1.25f).x, p.curve.Evaluate(1.25f).x) &&
+				Close(p.Evaluate(1.25f).x, 8.5f)); // lineaire : inchange
 	// Une tangente a la main sur la cle du milieu : arriver en montant creuse avant.
 	p.tangents.Resize(3);
 	p.tangents[1].mode = anim::NkTangentMode::NK_TangentMode_User;
@@ -208,7 +214,7 @@ TEST_CASE(NKAnima, BLEND_m4_Additive) {
 	anim::NkApplyAdditive(pb, d, 0.5f);
 	ASSERT_TRUE(Close(pb.bones[0].t.x, 7.5f));
 	ASSERT_TRUE(Close(Value(pb, "", "y"), 2.f)); // 1 + (4 - 2) x 0,5
-	ASSERT_TRUE(pb.FindProp("", "absente") < 0);	 // la base ne l'anime pas
+	ASSERT_TRUE(pb.FindProp("", "absente") < 0); // la base ne l'anime pas
 }
 
 // (m5)
@@ -367,9 +373,13 @@ TEST_CASE(NKAnima, BLEND_m8_FadeCurve) {
 TEST_CASE(NKAnima, BLEND_m9_MaskedLayers) {
 	Registry reg;
 	reg.clips.PushBack(ClipConst("marche", 1.f, {{"angle", 10.f}}, "Jambes"));
-	reg.clips[0].AddPropertyTrack("Torse", "angle", PK::NK_PropertyKind_Number).curve.AddKey(0.f, math::NkVec4f(10.f, 0.f, 0.f, 0.f));
+	reg.clips[0]
+		.AddPropertyTrack("Torse", "angle", PK::NK_PropertyKind_Number)
+		.curve.AddKey(0.f, math::NkVec4f(10.f, 0.f, 0.f, 0.f));
 	reg.clips.PushBack(ClipConst("tir", 1.f, {{"angle", 0.f}}, "Jambes"));
-	reg.clips[1].AddPropertyTrack("Torse", "angle", PK::NK_PropertyKind_Number).curve.AddKey(0.f, math::NkVec4f(90.f, 0.f, 0.f, 0.f));
+	reg.clips[1]
+		.AddPropertyTrack("Torse", "angle", PK::NK_PropertyKind_Number)
+		.curve.AddKey(0.f, math::NkVec4f(90.f, 0.f, 0.f, 0.f));
 	reg.clips.PushBack(ClipConst("souffle", 1.f, {{"angle", 0.f}}, "Torse"));
 	reg.clips[2].propertyTracks[0].curve.AddKey(0.5f, math::NkVec4f(4.f, 0.f, 0.f, 0.f));
 	anim::NkAnimController ctl;
@@ -387,7 +397,7 @@ TEST_CASE(NKAnima, BLEND_m9_MaskedLayers) {
 	anim::NkAnimPose p;
 	anim::NkAdvanceController(ctl, rt, 0.f, reg.Lookup(), p);
 	ASSERT_TRUE(Close(Value(p, "Jambes", "angle"), 10.f)); // les jambes courent
-	ASSERT_TRUE(Close(Value(p, "Torse", "angle"), 90.f));	// le haut tire
+	ASSERT_TRUE(Close(Value(p, "Torse", "angle"), 90.f));  // le haut tire
 	ctl.base.SetFloat("visee", 0.5f);
 	anim::NkAdvanceController(ctl, rt, 0.f, reg.Lookup(), p);
 	ASSERT_TRUE(Close(Value(p, "Torse", "angle"), 50.f)); // le parametre de poids

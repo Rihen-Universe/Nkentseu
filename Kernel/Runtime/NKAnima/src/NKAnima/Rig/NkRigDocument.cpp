@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkRigDocument.cpp — le document du rig et son annulation (voir NkRigDocument.h).
 // =============================================================================
@@ -102,7 +104,8 @@ namespace nkentseu {
 		}
 
 		void NkRigDocument::Begin(const char *label, uint32 parts, uint32 fusion) {
-			if (fusion != 0 && fusion == mFusion && !mUndo.Empty() && (mUndo[(uint32)mUndo.Size() - 1u].parts & parts) == parts) {
+			if (fusion != 0 && fusion == mFusion && !mUndo.Empty() &&
+				(mUndo[(uint32)mUndo.Size() - 1u].parts & parts) == parts) {
 				return; // le geste continue : la photo d'avant son debut suffit
 			}
 			mUndo.PushBack(Capture(label, parts));
@@ -173,7 +176,8 @@ namespace nkentseu {
 			return j == (int32)i ? -1 : j;
 		}
 
-		int32 NkRigDocument::AddBone(const char *name, const NkVec3f &head, const NkVec3f &tail, int32 parent, bool connected, uint32 fusion) {
+		int32 NkRigDocument::AddBone(const char *name, const NkVec3f &head, const NkVec3f &tail, int32 parent,
+									 bool connected, uint32 fusion) {
 			Begin("Ajouter un os", NK_RigPart_Armature, fusion);
 			const int32 i = armature.Add(name, head, tail, parent, connected);
 			if (i >= 0 && symmetry && armature.Side((uint32)i) != NkBoneSide::NK_BoneSide_Center) {
@@ -201,7 +205,8 @@ namespace nkentseu {
 				return false;
 			}
 			Begin("Subdiviser un os", NK_RigPart_Armature);
-			const NkString mirror = symmetry && MirrorBone(i) >= 0 ? armature.bones[(uint32)MirrorBone(i)].name : NkString();
+			const NkString mirror =
+				symmetry && MirrorBone(i) >= 0 ? armature.bones[(uint32)MirrorBone(i)].name : NkString();
 			if (!armature.Subdivide(i, cuts)) {
 				Cancel();
 				return false;
@@ -221,7 +226,8 @@ namespace nkentseu {
 				return false;
 			}
 			Begin("Supprimer un os", NK_RigPart_Armature | NK_RigPart_Weights | NK_RigPart_Controls);
-			const NkString mirror = symmetry && MirrorBone(i) >= 0 ? armature.bones[(uint32)MirrorBone(i)].name : NkString();
+			const NkString mirror =
+				symmetry && MirrorBone(i) >= 0 ? armature.bones[(uint32)MirrorBone(i)].name : NkString();
 			auto RemoveBone = [&](uint32 b) {
 				NkVector<int32> heirs;
 				heirs.Resize(armature.Count(), -1);
@@ -426,14 +432,14 @@ namespace nkentseu {
 		// sommets dont le poids du bras est >= 0,5 et dont t est dans [0,25 ; 0,5]), son poids passe a son parent.
 		// Sous l'aisselle, c'est le flanc. Appelee AVANT la passe de torsion : le poids du bras est encore entier.
 		// (08/12/2026, CRITERES_23 section 6) REGLE D, le parametre dos : derriere le segment de la
-		// clavicule (z du sommet sous celui du point du segment a tc borne a [0 ; 1], tc projection sur le segment, 0 sa
-		// tete, 1 sa queue ; le personnage regarde +z), elle ne garde que w.tc : rien au milieu du dos (MakeHuman CC0 y
-		// donne 0,00 a 0,02 a la clavicule), tout a l'epaule ; le reste va a son parent. Avant :
-		// static void ClampClavicles(const NkSkinMesh &mesh, const NkArmature &armature, NkSkinWeights &weights) {
-		// (08/12/2026, CRITERES_24 section 1) L'AVANT TIRE DU SQUELETTE, plus d'axe en dur : le cote
-		// (lat) est l'horizontale de upperarm.R -> upperarm.L ; l'avant est lat x y (la gauche du personnage a +x et le haut
-		// a +y donnent +z). Le haut reste y (le personnage debout). Sans les deux bras : les anciens axes (+x, +z). La
-		// variable d'etude NK_RIG24_AXES_FIXES=1 rend les anciens axes (la contre-epreuve sur une copie tournee).
+		// clavicule (z du sommet sous celui du point du segment a tc borne a [0 ; 1], tc projection sur le segment, 0
+		// sa tete, 1 sa queue ; le personnage regarde +z), elle ne garde que w.tc : rien au milieu du dos (MakeHuman
+		// CC0 y donne 0,00 a 0,02 a la clavicule), tout a l'epaule ; le reste va a son parent. Avant : static void
+		// ClampClavicles(const NkSkinMesh &mesh, const NkArmature &armature, NkSkinWeights &weights) { (08/12/2026,
+		// CRITERES_24 section 1) L'AVANT TIRE DU SQUELETTE, plus d'axe en dur : le cote (lat) est l'horizontale de
+		// upperarm.R -> upperarm.L ; l'avant est lat x y (la gauche du personnage a +x et le haut a +y donnent +z). Le
+		// haut reste y (le personnage debout). Sans les deux bras : les anciens axes (+x, +z). La variable d'etude
+		// NK_RIG24_AXES_FIXES=1 rend les anciens axes (la contre-epreuve sur une copie tournee).
 		static void CharacterAxes(const NkArmature &armature, NkVec3f &lat, NkVec3f &forward) {
 			lat = NkVec3f{1.f, 0.f, 0.f};
 			forward = NkVec3f{0.f, 0.f, 1.f};
@@ -455,7 +461,8 @@ namespace nkentseu {
 			forward = NkVec3f{-lat.z, 0.f, lat.x};
 		}
 
-		static void ClampClavicles(const NkSkinMesh &mesh, const NkArmature &armature, NkSkinWeights &weights, bool back) {
+		static void ClampClavicles(const NkSkinMesh &mesh, const NkArmature &armature, NkSkinWeights &weights,
+								   bool back) {
 			NkVec3f lat, forward;
 			CharacterAxes(armature, lat, forward); //
 			for (uint32 c = 0; c < 2u; ++c) {
@@ -493,7 +500,8 @@ namespace nkentseu {
 				}
 				const float32 ymin = s0.y - sum / (float32)n;
 				// avant : le milieu en x, const float32 xc = ...head.x ; signe = s0.x - xc >= 0.f ? 1.f : -1.f ;
-				// et le test (p.x - xc) * signe < 0.f. Desormais le cote lat du squelette (le meme test si lat vaut +x).
+				// et le test (p.x - xc) * signe < 0.f. Desormais le cote lat du squelette (le meme test si lat vaut
+				// +x).
 				const NkVec3f pc = armature.bones[(uint32)parent].head;
 				const float32 sign = Dot(Sub(s0, pc), lat) >= 0.f ? 1.f : -1.f;
 				for (uint32 v = 0; v < mesh.VertexCount(); ++v) {
@@ -536,42 +544,48 @@ namespace nkentseu {
 		}
 
 		// (08/12/2026, D8) un parametre de plus, innerVisibility (l'option du document) :
-		// static bool ApplyAutoWeights(const NkSkinMesh &mesh, NkArmature &armature, NkSkinWeights &weights, NkAutoWeightMethod methode,
+		// static bool ApplyAutoWeights(const NkSkinMesh &mesh, NkArmature &armature, NkSkinWeights &weights,
+		// NkAutoWeightMethod methode,
 		//						   NkAutoWeightReport *report) {
 		// (08/12/2026) et landmarksInsideVolume (l'option de -20) pour les regles Z1 et Z2 de CRITERES_21 :
-		// static bool ApplyAutoWeights(const NkSkinMesh &mesh, NkArmature &armature, NkSkinWeights &weights, NkAutoWeightMethod methode,
+		// static bool ApplyAutoWeights(const NkSkinMesh &mesh, NkArmature &armature, NkSkinWeights &weights,
+		// NkAutoWeightMethod methode,
 		//						   NkAutoWeightReport *report, bool innerVisibility) {
 		// (08/12/2026, CRITERES_27 section 1) LE LISSAGE PL, variable d'etude : avec l'option seulement,
-		// NK_RIG27_PL=1 l'allume (eteint par defaut : P reste e667b684 au bit). C'est lisser() de forme26.py, porte tel quel :
-		// pour chaque bras (upperarm.L, upperarm.R), les sommets a distance de la tete <= 0,9 . longueur du bras ; k
-		// iterations de Jacobi M <- 0,5 M + 0,5 (somme des voisins / degre), voisins = aretes uniques des triangles par
-		// indice, les voisins hors zone restant fixes ; puis la somme ramenee a 1, les kSlots plus forts gardes. Mesure de
-		// -26 (instrument) : F2 et F2b VERTS en T90 et au bras leve. k = 10 ; NK_RIG27_PL_MUT=1 (contre-epreuve) : k = 5.
-		// (CRITERES_30 sections 2 et 3) deux parametres de plus, les bornes tenues A CHAQUE iteration :
-		// armCeiling (par sommet, la part du bras <= plafond, l'excedent au tronc du cote) et trunkDose (le tronc du sommet
+		// NK_RIG27_PL=1 l'allume (eteint par defaut : P reste e667b684 au bit). C'est lisser() de forme26.py, porte tel
+		// quel : pour chaque bras (upperarm.L, upperarm.R), les sommets a distance de la tete <= 0,9 . longueur du bras
+		// ; k iterations de Jacobi M <- 0,5 M + 0,5 (somme des voisins / degre), voisins = aretes uniques des triangles
+		// par indice, les voisins hors zone restant fixes ; puis la somme ramenee a 1, les kSlots plus forts gardes.
+		// Mesure de -26 (instrument) : F2 et F2b VERTS en T90 et au bras leve. k = 10 ; NK_RIG27_PL_MUT=1
+		// (contre-epreuve) : k = 5. (CRITERES_30 sections 2 et 3) deux parametres de plus, les bornes tenues A CHAQUE
+		// iteration : armCeiling (par sommet, la part du bras <= plafond, l'excedent au tronc du cote) et trunkDose (le
+		// tronc du sommet
 		// >= dose . son tronc avant le lissage). nullptr et 0 : le lissage de -27, au bit. Avant :
-		// static void SmoothArmWeights(const NkSkinMesh &mesh, NkArmature &armature, NkSkinWeights &weights, uint32 iterations) {
-		// (CRITERES_32 section 1) deux parametres de plus : floorPasses (la reference du plancher est le
+		// static void SmoothArmWeights(const NkSkinMesh &mesh, NkArmature &armature, NkSkinWeights &weights, uint32
+		// iterations) { (CRITERES_32 section 1) deux parametres de plus : floorPasses (la reference du plancher est le
 		// tronc LISSE par floorPasses passes du meme operateur, au lieu du tronc brut de P qui faisait des dents) et
-		// floorLevelInverse (contre-epreuve de sens : la reference devient un plafond du tronc). 0 et false : -30, au bit. Avant :
-		// static void SmoothArmWeights(const NkSkinMesh &mesh, NkArmature &armature, NkSkinWeights &weights, uint32 iterations,
+		// floorLevelInverse (contre-epreuve de sens : la reference devient un plafond du tronc). 0 et false : -30, au
+		// bit. Avant : static void SmoothArmWeights(const NkSkinMesh &mesh, NkArmature &armature, NkSkinWeights
+		// &weights, uint32 iterations,
 		//							const NkVector<float32> *armCeiling = nullptr, float32 trunkDose = 0.f) {
 		// (CRITERES_33 section 2) un parametre de plus, smoothingExclusion (nullptr : -32, au bit) : un sommet marque
 		// (> 0) n'entre pas dans la zone ; il n'est pas lisse et reste un voisin fixe. Avant :
-		// static void SmoothArmWeights(const NkSkinMesh &mesh, NkArmature &armature, NkSkinWeights &weights, uint32 iterations,
+		// static void SmoothArmWeights(const NkSkinMesh &mesh, NkArmature &armature, NkSkinWeights &weights, uint32
+		// iterations,
 		//							const NkVector<float32> *armCeiling = nullptr, float32 trunkDose = 0.f,
 		//							uint32 floorPasses = 0u, bool floorLevelInverse = false) {
-		static void SmoothArmWeights(const NkSkinMesh &mesh, NkArmature &armature, NkSkinWeights &weights, uint32 iterations,
-									const NkVector<float32> *armCeiling = nullptr, float32 trunkDose = 0.f,
-									uint32 floorPasses = 0u, bool floorLevelInverse = false,
-									const NkVector<float32> *smoothingExclusion = nullptr) {
+		static void SmoothArmWeights(const NkSkinMesh &mesh, NkArmature &armature, NkSkinWeights &weights,
+									 uint32 iterations, const NkVector<float32> *armCeiling = nullptr,
+									 float32 trunkDose = 0.f, uint32 floorPasses = 0u, bool floorLevelInverse = false,
+									 const NkVector<float32> *smoothingExclusion = nullptr) {
 			const uint32 nv = mesh.VertexCount();
 			const uint32 count = (uint32)armature.bones.Size();
 			const uint32 nt = (uint32)mesh.indices.Size() / 3u;
 			if (nv == 0u || count == 0u || weights.VertexCount() != nv) {
 				return;
 			}
-			// les voisins par indice : chaque coin d'un triangle donne deux aretes orientees, puis sans doublon par sommet
+			// les voisins par indice : chaque coin d'un triangle donne deux aretes orientees, puis sans doublon par
+			// sommet
 			NkVector<uint32> start;
 			start.Resize(nv + 1u, 0u);
 			for (uint32 f = 0; f < nt; ++f) {
@@ -640,7 +654,8 @@ namespace nkentseu {
 				const float32 lon = Len(Sub(armature.bones[(uint32)ua].tail, h));
 				for (uint32 v = 0; v < nv; ++v) {
 					// avant : if (rang[v] < 0 && Len(Sub(mesh.positions[v], h)) <= 0.9f * lon) {
-					const bool exited = smoothingExclusion != nullptr && v < (uint32)smoothingExclusion->Size() && (*smoothingExclusion)[v] > 0.f;
+					const bool exited = smoothingExclusion != nullptr && v < (uint32)smoothingExclusion->Size() &&
+										(*smoothingExclusion)[v] > 0.f;
 					if (rank[v] < 0 && !exited && Len(Sub(mesh.positions[v], h)) <= 0.9f * lon) {
 						rank[v] = (int32)zone.Size();
 						zone.PushBack(v);
@@ -725,7 +740,8 @@ namespace nkentseu {
 							} else {
 								const NkSkinInfluence *in = weights.Of(n);
 								for (uint32 s = 0; s < NkSkinWeights::kSlots; ++s) {
-									if (in[s].bone >= 0 && (uint32)in[s].bone < count && isTrunk[(uint32)in[s].bone] != 0u) {
+									if (in[s].bone >= 0 && (uint32)in[s].bone < count &&
+										isTrunk[(uint32)in[s].bone] != 0u) {
 										sum += in[s].weight;
 									}
 								}
@@ -767,7 +783,8 @@ namespace nkentseu {
 						dst[b] = 0.5f * src[b] + 0.5f * dst[b] / dg;
 					}
 					// (CRITERES_30 section 3) le flanc DANS le lissage : la part du bras <= plafond (1 - f de
-					// H1), l'excedent au tronc du cote du sommet, a chaque iteration (les voisins lissent le bord de la bande).
+					// H1), l'excedent au tronc du cote du sommet, a chaque iteration (les voisins lissent le bord de la
+					// bande).
 					if (armCeiling != nullptr && v < (uint32)armCeiling->Size() && (*armCeiling)[v] < 1.f &&
 						trunkSide[sideZone[k]] >= 0) {
 						float32 a = 0.f;
@@ -853,20 +870,22 @@ namespace nkentseu {
 		}
 
 		// (08/12/2026, CRITERES_28 section 2) H1 : LE FLANC SOUS L'AISSELLE RENDU AU TRONC. Mesure de
-		// -27 (zone A, bras leve) : MakeHuman donne tronc 0,395 / clavicule 0,084 / bras 0,520, P 0,236 / 0,116 / 0,648 ;
-		// les parts de MH sur la bande basse (h >= 0,4) rendent F1 VERT. Regle, sur des donnees du squelette seulement :
-		// sommet sous la tete du bras, du cote du bras ET en dedans de la tete (le repos est en A : le bras lui-meme est
-		// sous la tete mais en dehors), a distance de la tete <= 0,6 . longueur de l'os ; h = (tete.y - y) / longueur ;
-		// f = 0,6 . L(0,2 ; 0,5 ; h), L(u) = 3u^2 - 2u^3 ; la part du bras (l'os et ses descendants) plafonnee a 1 - f,
-		// l'excedent au tronc (le parent de la clavicule). Contre-epreuve (mutation) : f = 0,6 sur h < 0,2 seulement.
-		// un parametre de plus, ceilingOut (nullptr : le comportement de -28 et -29, au bit) ; avant :
-		// static void ReturnFlankToTrunk(const NkSkinMesh &mesh, NkArmature &armature, NkSkinWeights &weights, bool mutation) {
-		// (CRITERES_33 section 2) un parametre de plus, bandOut (nullptr : -32, au bit) : la fonction ne
-		// touche alors a aucun poids, elle marque 1 les sommets de la BANDE du flanc (lambda > 0, h dans [0,1 ; 0,5]). Avant :
-		// static void ReturnFlankToTrunk(const NkSkinMesh &mesh, NkArmature &armature, NkSkinWeights &weights, bool mutation,
+		// -27 (zone A, bras leve) : MakeHuman donne tronc 0,395 / clavicule 0,084 / bras 0,520, P 0,236 / 0,116 / 0,648
+		// ; les parts de MH sur la bande basse (h >= 0,4) rendent F1 VERT. Regle, sur des donnees du squelette
+		// seulement : sommet sous la tete du bras, du cote du bras ET en dedans de la tete (le repos est en A : le bras
+		// lui-meme est sous la tete mais en dehors), a distance de la tete <= 0,6 . longueur de l'os ; h = (tete.y - y)
+		// / longueur ; f = 0,6 . L(0,2 ; 0,5 ; h), L(u) = 3u^2 - 2u^3 ; la part du bras (l'os et ses descendants)
+		// plafonnee a 1 - f, l'excedent au tronc (le parent de la clavicule). Contre-epreuve (mutation) : f = 0,6 sur h
+		// < 0,2 seulement. un parametre de plus, ceilingOut (nullptr : le comportement de -28 et -29, au bit) ; avant :
+		// static void ReturnFlankToTrunk(const NkSkinMesh &mesh, NkArmature &armature, NkSkinWeights &weights, bool
+		// mutation) { (CRITERES_33 section 2) un parametre de plus, bandOut (nullptr : -32, au bit) : la fonction ne
+		// touche alors a aucun poids, elle marque 1 les sommets de la BANDE du flanc (lambda > 0, h dans [0,1 ; 0,5]).
+		// Avant : static void ReturnFlankToTrunk(const NkSkinMesh &mesh, NkArmature &armature, NkSkinWeights &weights,
+		// bool mutation,
 		//							   NkVector<float32> *ceilingOut = nullptr) {
-		static void ReturnFlankToTrunk(const NkSkinMesh &mesh, NkArmature &armature, NkSkinWeights &weights, bool mutation,
-									   NkVector<float32> *ceilingOut = nullptr, NkVector<float32> *bandOut = nullptr) {
+		static void ReturnFlankToTrunk(const NkSkinMesh &mesh, NkArmature &armature, NkSkinWeights &weights,
+									   bool mutation, NkVector<float32> *ceilingOut = nullptr,
+									   NkVector<float32> *bandOut = nullptr) {
 			const uint32 nv = mesh.VertexCount();
 			const uint32 count = (uint32)armature.bones.Size();
 			if (nv == 0u || count == 0u || weights.VertexCount() != nv) {
@@ -899,11 +918,11 @@ namespace nkentseu {
 				}
 				const float32 side = h.x >= 0.f ? 1.f : -1.f;
 				// (run 2, CRITERES_28 section 2bis) le flanc par l'axe du bras. Le run 1 prenait le flanc
-				// « en dedans de la tete » (cote * (p.x - h.x) <= 0, condition gardee en commentaire ci-dessous) : 3 sommets
-				// seulement, la tete du bras est DANS le corps et le flanc en dehors de son x. Desormais : au-dela de la
-				// surface interieure du bras, sous son axe : delta = (p - tete) . n, n perpendiculaire a l'axe vers le bas ;
-				// lambda = L(r ; 1,5 r ; delta), r = distance moyenne a l'axe des sommets a t dans [0,3 ; 0,7] dont la part
-				// du bras est >= 0,9 (le rayon du bras).
+				// « en dedans de la tete » (cote * (p.x - h.x) <= 0, condition gardee en commentaire ci-dessous) : 3
+				// sommets seulement, la tete du bras est DANS le corps et le flanc en dehors de son x. Desormais :
+				// au-dela de la surface interieure du bras, sous son axe : delta = (p - tete) . n, n perpendiculaire a
+				// l'axe vers le bas ; lambda = L(r ; 1,5 r ; delta), r = distance moyenne a l'axe des sommets a t dans
+				// [0,3 ; 0,7] dont la part du bras est >= 0,9 (le rayon du bras).
 				const NkVec3f axis = Sub(armature.bones[(uint32)ua].tail, h);
 				const float32 ux = axis.x / lon, uy = axis.y / lon, uz = axis.z / lon;
 				NkVec3f nLow = axis;
@@ -944,7 +963,8 @@ namespace nkentseu {
 				}
 				for (uint32 v = 0; v < nv; ++v) {
 					const NkVec3f &p = mesh.positions[v];
-					// run 1 : if (p.y >= h.y || cote * p.x <= 0.f || cote * (p.x - h.x) > 0.f || Len(Sub(p, h)) > 0.6f * lon) {
+					// run 1 : if (p.y >= h.y || cote * p.x <= 0.f || cote * (p.x - h.x) > 0.f || Len(Sub(p, h)) > 0.6f
+					// * lon) {
 					if (p.y >= h.y || side * p.x <= 0.f || Len(Sub(p, h)) > 0.6f * lon) {
 						continue;
 					}
@@ -965,10 +985,10 @@ namespace nkentseu {
 						f = hv < 0.2f ? 0.6f : 0.f;
 					} else {
 						// (CRITERES_31 section 1) NK_RIG31_PROFIL=1 : la rampe de f commence a h = 0,1 (au lieu
-						// de 0,2), pour mordre dans la bande h 0,3-0,4 ou MH gagne le plus de volume et ou le plafond 1 - f (>= 0,7)
-						// ne mordait jamais (diag31.txt) ; NK_RIG31_PROFIL_MUT=1, contre-epreuve de POSITION : la rampe commence a
-						// h = 0,4 (sous la bande). Sans ces variables : 0,2, au bit. Avant :
-						// float32 q = (hv - 0.2f) / 0.3f;
+						// de 0,2), pour mordre dans la bande h 0,3-0,4 ou MH gagne le plus de volume et ou le plafond 1
+						// - f (>= 0,7) ne mordait jamais (diag31.txt) ; NK_RIG31_PROFIL_MUT=1, contre-epreuve de
+						// POSITION : la rampe commence a h = 0,4 (sous la bande). Sans ces variables : 0,2, au bit.
+						// Avant : float32 q = (hv - 0.2f) / 0.3f;
 						float32 rampStart = 0.2f;
 						const char *varProfil = env::GetEnvVar("NK_RIG31_PROFIL");
 						const char *varProfilMut = env::GetEnvVar("NK_RIG31_PROFIL_MUT");
@@ -983,7 +1003,8 @@ namespace nkentseu {
 					}
 					f *= lambda;
 					// (CRITERES_29 section 1) contre-epreuve de dose, NK_RIG29_FLANC_DEMI=1 : la moitie de f,
-					// memes sommets ; celle de -28 (bande h < 0,2) ne touchait aucun sommet (PFm = PL au bit) : elle ne refutait rien.
+					// memes sommets ; celle de -28 (bande h < 0,2) ne touchait aucun sommet (PFm = PL au bit) : elle ne
+					// refutait rien.
 					const char *varHalf = env::GetEnvVar("NK_RIG29_FLANC_DEMI");
 					if (varHalf != nullptr && varHalf[0] == '1') {
 						f *= 0.5f;
@@ -992,7 +1013,8 @@ namespace nkentseu {
 						continue;
 					}
 					// (CRITERES_30 section 3) avec ceilingOut, la bande ne touche pas aux poids : elle rend
-					// le plafond du bras (1 - f) par sommet, que SmoothArmWeights tient a chaque iteration (le flanc DANS le lissage).
+					// le plafond du bras (1 - f) par sommet, que SmoothArmWeights tient a chaque iteration (le flanc
+					// DANS le lissage).
 					if (ceilingOut != nullptr) {
 						if (v < (uint32)ceilingOut->Size() && 1.f - f < (*ceilingOut)[v]) {
 							(*ceilingOut)[v] = 1.f - f;
@@ -1023,11 +1045,11 @@ namespace nkentseu {
 		}
 
 		// (08/12/2026, PLAN_epaule_rig etape 5, CRITERES_34) LE PARTAGE DE L'OS D'AIDE. Pour chaque os d'aide H
-		// (swingSource S, le bras) : a = poids du bras (S et ses os de torsion, enfants de S a twistSource), t = poids des autres
-		// os (1 - a sur des poids normalises), d = distance du sommet a la tete de S, s = 1 - L(0,3 lon ; 0,6 lon ; d), L le
-		// lissage 3u^2 - 2u^3 (decroissance CONTINUE, pas la sphere dure de -25), m = s . min(a, t). H recoit 2m, pris au prorata :
-		// m/a sur les os du bras, m/t sur les autres ; puis 4 influences au plus et renormalisation (Limit) sur les sommets
-		// touches seulement : les autres gardent leurs poids au bit.
+		// (swingSource S, le bras) : a = poids du bras (S et ses os de torsion, enfants de S a twistSource), t = poids
+		// des autres os (1 - a sur des poids normalises), d = distance du sommet a la tete de S, s = 1 - L(0,3 lon ;
+		// 0,6 lon ; d), L le lissage 3u^2 - 2u^3 (decroissance CONTINUE, pas la sphere dure de -25), m = s . min(a, t).
+		// H recoit 2m, pris au prorata : m/a sur les os du bras, m/t sur les autres ; puis 4 influences au plus et
+		// renormalisation (Limit) sur les sommets touches seulement : les autres gardent leurs poids au bit.
 		static void ShareHelperWeights(const NkSkinMesh &mesh, const NkArmature &armature, NkSkinWeights &weights) {
 			const uint32 count = (uint32)armature.bones.Size();
 			for (uint32 hb = 0; hb < count; ++hb) {
@@ -1046,7 +1068,10 @@ namespace nkentseu {
 				NkVector<uint32> armVertices;
 				armVertices.Resize(count, 0u);
 				for (uint32 b = 0; b < count; ++b) {
-					armVertices[b] = ((int32)b == s || (armature.bones[b].parent == s && !armature.bones[b].twistSource.Empty())) ? 1u : 0u;
+					armVertices[b] =
+						((int32)b == s || (armature.bones[b].parent == s && !armature.bones[b].twistSource.Empty()))
+							? 1u
+							: 0u;
 				}
 				const char *varAxis37 = env::GetEnvVar("NK_RIG37_AXE");
 				const bool axis37 = varAxis37 != nullptr && varAxis37[0] == '1';
@@ -1058,7 +1083,8 @@ namespace nkentseu {
 					u = u < 0.f ? 0.f : (u > 1.f ? 1.f : u);
 					float32 sHelper = 1.f - u * u * (3.f - 2.f * u);
 					// (08/12/2026, CRITERES_37 section 2) NK_RIG37_AXE=1 : la part de l'aide est multipliee par
-					// smoothstep(0 ; 0,6 lon ; r), r = distance du sommet a la droite de l'axe tete->queue de S. Sans la variable : inchange.
+					// smoothstep(0 ; 0,6 lon ; r), r = distance du sommet a la droite de l'axe tete->queue de S. Sans
+					// la variable : inchange.
 					if (axis37 && sHelper > 0.f) {
 						const NkVec3f dv = Sub(mesh.positions[v], head);
 						const float32 pl = Dot(dv, axisU);
@@ -1097,8 +1123,9 @@ namespace nkentseu {
 			}
 		}
 
-		static bool ApplyAutoWeights(const NkSkinMesh &mesh, NkArmature &armature, NkSkinWeights &weights, NkAutoWeightMethod method,
-								   NkAutoWeightReport *report, bool innerVisibility, bool landmarksInsideVolume) {
+		static bool ApplyAutoWeights(const NkSkinMesh &mesh, NkArmature &armature, NkSkinWeights &weights,
+									 NkAutoWeightMethod method, NkAutoWeightReport *report, bool innerVisibility,
+									 bool landmarksInsideVolume) {
 			NkAutoWeightOptions o;
 			o.method = method;
 			o.innerVisibility = innerVisibility;
@@ -1107,7 +1134,8 @@ namespace nkentseu {
 			// leur donne une part du poids de leur parent. Les poids des autres os ne changent donc pas.
 			NkVector<uint32> torsions;
 			// (08/12/2026) l'os d'aide (swingSource) : non deformant pendant la methode, comme les os de
-			// torsion, mais HORS de la passe commune (il recoit sa part par ShareHelperWeights). Sans os d'aide : rien ne change.
+			// torsion, mais HORS de la passe commune (il recoit sa part par ShareHelperWeights). Sans os d'aide : rien
+			// ne change.
 			NkVector<uint32> helpers;
 			for (uint32 b = 0; b < (uint32)armature.bones.Size(); ++b) {
 				if (!armature.bones[b].twistSource.Empty() && armature.bones[b].deform) {
@@ -1129,17 +1157,18 @@ namespace nkentseu {
 				return false;
 			}
 			// (08/12/2026, CRITERES_22) variables d'etude, lues seulement avec l'option, pour separer
-			// les deux regles : NK_RIG22_SANS_Z1=1 (pas de Z1), NK_RIG22_SANS_Z2=1 (pas de Z2), NK_RIG22_Z1_MARCHE=1 (Z1
-			// en marche, comme -21, au lieu de la rampe). Sans elles : Z1 en rampe et Z2.
-			// (08/12/2026, mesure 1) Z1 CASSE L'EPAULE : marche seule 7,81 %, rampe seule 14,50 %,
-			// Z2 seule 1,29 % (seuil 2 %) ; Z1 ne change pas le tronc (G2 0,9167 avec ou sans). Z1 est donc COUPEE par
-			// defaut : NK_RIG22_Z1_RAMPE=1 rend la rampe, NK_RIG22_Z1_MARCHE=1 la marche. Avant :
-			// const bool z1 = landmarksInsideVolume && !(varNoZ1 != nullptr && varNoZ1[0] == '1');
+			// les deux regles : NK_RIG22_SANS_Z1=1 (pas de Z1), NK_RIG22_SANS_Z2=1 (pas de Z2), NK_RIG22_Z1_MARCHE=1
+			// (Z1 en marche, comme -21, au lieu de la rampe). Sans elles : Z1 en rampe et Z2. (08/12/2026, mesure 1) Z1
+			// CASSE L'EPAULE : marche seule 7,81 %, rampe seule 14,50 %, Z2 seule 1,29 % (seuil 2 %) ; Z1 ne change pas
+			// le tronc (G2 0,9167 avec ou sans). Z1 est donc COUPEE par defaut : NK_RIG22_Z1_RAMPE=1 rend la rampe,
+			// NK_RIG22_Z1_MARCHE=1 la marche. Avant : const bool z1 = landmarksInsideVolume && !(varNoZ1 != nullptr &&
+			// varNoZ1[0] == '1');
 			const char *varNoZ1 = env::GetEnvVar("NK_RIG22_SANS_Z1");
 			const char *varNoZ2 = env::GetEnvVar("NK_RIG22_SANS_Z2");
 			const char *varStep = env::GetEnvVar("NK_RIG22_Z1_MARCHE");
 			const char *varRamp = env::GetEnvVar("NK_RIG22_Z1_RAMPE");
-			const bool z1Requested = (varStep != nullptr && varStep[0] == '1') || (varRamp != nullptr && varRamp[0] == '1');
+			const bool z1Requested =
+				(varStep != nullptr && varStep[0] == '1') || (varRamp != nullptr && varRamp[0] == '1');
 			const bool z1 = landmarksInsideVolume && z1Requested && !(varNoZ1 != nullptr && varNoZ1[0] == '1');
 			const bool z2 = landmarksInsideVolume && !(varNoZ2 != nullptr && varNoZ2[0] == '1');
 			const bool z1Step = z1 && varStep != nullptr && varStep[0] == '1';
@@ -1148,7 +1177,8 @@ namespace nkentseu {
 				// avant : ClampClavicles(mesh, armature, weights); ; la regle D (CRITERES_23 section 6),
 				// avec l'option seulement, NK_RIG23_SANS_DOS=1 la coupe.
 				const char *varNoBack = env::GetEnvVar("NK_RIG23_SANS_DOS");
-				ClampClavicles(mesh, armature, weights, !(varNoBack != nullptr && varNoBack[0] == '1')); // (CRITERES_21 Z2)
+				ClampClavicles(mesh, armature, weights,
+							   !(varNoBack != nullptr && varNoBack[0] == '1')); // (CRITERES_21 Z2)
 			}
 			// La passe commune (CRITERES_6, F) : t, la projection du sommet sur l'os parent (0 tete, 1 queue) ;
 			// s(t) monte lineairement de 0 a 1 entre t0 et t1. Source enfant (fraction > 0 : avant-bras, cou) :
@@ -1170,13 +1200,13 @@ namespace nkentseu {
 				const float32 t0 = toSource ? 0.3f : 0.2f;
 				const float32 t1 = toSource ? 0.8f : 0.7f;
 				// (08/12/2026, CRITERES_23 BR) BORNE RADIALE de l'os de torsion du bras, avec l'option
-				// seulement (NK_RIG23_SANS_BR=1 la coupe) : un sommet plus loin du segment du bras que k.r (r, rayon du bras
-				// a sa racine, meme definition que Z2, mesure ici avant la passe) ne recoit rien de l'os de torsion ; la part
-				// qu'il aurait recue va a l'os deformant le plus proche hors de la chaine du bras (jamais au bras : rendu au
-				// bras, qui tourne en entier, le flanc s'ecrase, c'est ce qui cassait l'epaule avec Z1). La clavicule est
-				// exclue hors de sa zone Z2 (sous ymin ou au-dela du milieu). k = 1,9 : regle ecrite avant le diagnostic
-				// (99e centile de perp/r du bras de reference, 1,79, arrondi au dixieme superieur, + 0,1) ;
-				// NK_RIG23_K15=1 : k = 1,5 (etude, dit).
+				// seulement (NK_RIG23_SANS_BR=1 la coupe) : un sommet plus loin du segment du bras que k.r (r, rayon du
+				// bras a sa racine, meme definition que Z2, mesure ici avant la passe) ne recoit rien de l'os de
+				// torsion ; la part qu'il aurait recue va a l'os deformant le plus proche hors de la chaine du bras
+				// (jamais au bras : rendu au bras, qui tourne en entier, le flanc s'ecrase, c'est ce qui cassait
+				// l'epaule avec Z1). La clavicule est exclue hors de sa zone Z2 (sous ymin ou au-dela du milieu). k =
+				// 1,9 : regle ecrite avant le diagnostic (99e centile de perp/r du bras de reference, 1,79, arrondi au
+				// dixieme superieur, + 0,1) ; NK_RIG23_K15=1 : k = 1,5 (etude, dit).
 				const char *varNoArm = env::GetEnvVar("NK_RIG23_SANS_BR");
 				const char *varK15 = env::GetEnvVar("NK_RIG23_K15");
 				const int32 uaG = armature.Find("upperarm.L");
@@ -1192,8 +1222,9 @@ namespace nkentseu {
 				// (08/12/2026, CRITERES_26 DT) LE DOS DE LA TETE DU BRAS, variable d'etude : avec l'option
 				// et la borne radiale seulement, NK_RIG26_DT=1 l'allume (eteinte par defaut : P reste e667b684 au bit).
 				// NK_RIG26_DT_MUT=1, la contre-epreuve, met la part du tronc DEVANT la tete au lieu de derriere.
-				// MESURE (forme26.txt) : NON GARDEE, le pli EMPIRE (T90 p99 24,21 contre P 20,35, MH 13,63 ; 14 aretes > 30 deg
-				// contre 4) : rendre au tronc immobile creuse un gradient de poids plus raide. Laissee eteinte, pour la trace.
+				// MESURE (forme26.txt) : NON GARDEE, le pli EMPIRE (T90 p99 24,21 contre P 20,35, MH 13,63 ; 14 aretes
+				// > 30 deg contre 4) : rendre au tronc immobile creuse un gradient de poids plus raide. Laissee
+				// eteinte, pour la trace.
 				const char *varDt = env::GetEnvVar("NK_RIG26_DT");
 				const char *varDtMut = env::GetEnvVar("NK_RIG26_DT_MUT");
 				const bool dt = br && varDt != nullptr && varDt[0] == '1';
@@ -1234,7 +1265,8 @@ namespace nkentseu {
 							int32 neighbor = -1;
 							float32 dMin = 0.f;
 							for (uint32 c = 0; c < (uint32)armature.bones.Size(); ++c) {
-								if (!armature.bones[c].deform || !armature.bones[c].twistSource.Empty() || !armature.bones[c].swingSource.Empty()) { // l'aide comme absente
+								if (!armature.bones[c].deform || !armature.bones[c].twistSource.Empty() ||
+									!armature.bones[c].swingSource.Empty()) { // l'aide comme absente
 									continue;
 								}
 								if ((int32)c == clavicleArm && outsideZone) {
@@ -1280,9 +1312,9 @@ namespace nkentseu {
 					// avant : const float32 part = toSource ? s : 1.f - s;
 					float32 part = toSource ? s : 1.f - s;
 					// (CRITERES_29 section 2ter) H4, NK_RIG29_TORSION=1 avec l'option : la rampe du twist du
-					// bras devient 1 - L((s - 0,2) / 0,8) (MH : le twist garde 0,8 a 0,96 du bras a t 0,3-0,4 ; la rampe lineaire
-					// 0,6 a 0,7 ; T90 tord le bras de 45 deg entre upperarm et twist : ce partage y fait le pli). Contre-epreuve
-					// NK_RIG29_TORSION_MUT=1 : le sens oppose, 1 - L((s + 0,2) / 0,8).
+					// bras devient 1 - L((s - 0,2) / 0,8) (MH : le twist garde 0,8 a 0,96 du bras a t 0,3-0,4 ; la
+					// rampe lineaire 0,6 a 0,7 ; T90 tord le bras de 45 deg entre upperarm et twist : ce partage y fait
+					// le pli). Contre-epreuve NK_RIG29_TORSION_MUT=1 : le sens oppose, 1 - L((s + 0,2) / 0,8).
 					if (landmarksInsideVolume && !toSource) {
 						const char *varTor = env::GetEnvVar("NK_RIG29_TORSION");
 						if (varTor != nullptr && varTor[0] == '1') {
@@ -1294,8 +1326,9 @@ namespace nkentseu {
 						}
 					}
 					// (08/12/2026, CRITERES_22) Z1 EN RAMPE : la part de l'os de torsion du bras va de 0
-					// en t = 0 a pleine en t = 0,2, lissee (3u^2 - 2u^3, u = t / 0,2) ; le poids retire reste a l'os du bras
-					// (le parent), jamais au tronc. Rien a t <= 0 : le sommet est laisse tel quel, comme la marche.
+					// en t = 0 a pleine en t = 0,2, lissee (3u^2 - 2u^3, u = t / 0,2) ; le poids retire reste a l'os du
+					// bras (le parent), jamais au tronc. Rien a t <= 0 : le sommet est laisse tel quel, comme la
+					// marche.
 					if (z1 && !z1Step && !toSource) {
 						float32 u = t / 0.2f;
 						if (u <= 0.f) {
@@ -1305,9 +1338,10 @@ namespace nkentseu {
 						part *= u * u * (3.f - 2.f * u);
 					}
 					// (CRITERES_26 DT) derriere la tete du bras (le personnage regarde +z, comme la regle D),
-					// au niveau de la tete ou au-dessus, du cote du tronc jusqu'a t = 0,3 : le tronc (le parent de la clavicule)
-					// recoit la fraction g de la part de l'os de torsion, g = 0,5 . (1 - L(0 ; 0,3 ; t)) . L(0 ; r ; h.z - z)
-					// . L(h.y - r ; h.y - r/2 ; y), L le lissage 3u^2 - 2u^3, r le rayon du bras (rBr). Le bras garde sa part.
+					// au niveau de la tete ou au-dessus, du cote du tronc jusqu'a t = 0,3 : le tronc (le parent de la
+					// clavicule) recoit la fraction g de la part de l'os de torsion, g = 0,5 . (1 - L(0 ; 0,3 ; t)) .
+					// L(0 ; r ; h.z - z) . L(h.y - r ; h.y - r/2 ; y), L le lissage 3u^2 - 2u^3, r le rayon du bras
+					// (rBr). Le bras garde sa part.
 					if (dt && rBr > 0.f && trunkDt >= 0) {
 						const NkVec3f &pd = mesh.positions[v];
 						auto smoothDt = [](float32 a, float32 c, float32 x) -> float32 {
@@ -1315,7 +1349,8 @@ namespace nkentseu {
 							q = q < 0.f ? 0.f : (q > 1.f ? 1.f : q);
 							return q * q * (3.f - 2.f * q);
 						};
-						const float32 g = 0.5f * (1.f - smoothDt(0.f, 0.3f, t)) * smoothDt(0.f, rBr, signDt * (h.z - pd.z)) *
+						const float32 g = 0.5f * (1.f - smoothDt(0.f, 0.3f, t)) *
+										  smoothDt(0.f, rBr, signDt * (h.z - pd.z)) *
 										  smoothDt(h.y - rBr, h.y - 0.5f * rBr, pd.y);
 						if (g > 0.f) {
 							weights.Set(v, p, w * (1.f - part));
@@ -1329,7 +1364,8 @@ namespace nkentseu {
 				}
 			}
 			// (08/12/2026, PLAN_epaule_rig etape 5) le partage de l'os d'aide, APRES la rampe H4 (passe
-			// commune ci-dessus) et AVANT le flanc et le lissage PL (qui lisse aussi sa colonne). Sans os d'aide : aucune ecriture.
+			// commune ci-dessus) et AVANT le flanc et le lissage PL (qui lisse aussi sa colonne). Sans os d'aide :
+			// aucune ecriture.
 			if (!helpers.Empty()) {
 				ShareHelperWeights(mesh, armature, weights);
 			}
@@ -1338,7 +1374,8 @@ namespace nkentseu {
 			// (CRITERES_28 section 2) H1, le flanc rendu au tronc, avec l'option et NK_RIG28_FLANC=1
 			// seulement, AVANT le lissage PL (qui lisse les poids finis) ; NK_RIG28_FLANC_MUT=1 : la contre-epreuve.
 			// (CRITERES_29 section 1) NK_RIG29_FLANC_APRES=1 : l'ordre inverse (PL puis flanc), pour que
-			// le lissage n'etale plus ce que H1 rend au tronc. Sans cette variable, l'ordre de -28 (flanc puis PL), au bit.
+			// le lissage n'etale plus ce que H1 rend au tronc. Sans cette variable, l'ordre de -28 (flanc puis PL), au
+			// bit.
 			const char *varFlank = env::GetEnvVar("NK_RIG28_FLANC");
 			const char *varFlankMut = env::GetEnvVar("NK_RIG28_FLANC_MUT");
 			const char *varFlankAfter = env::GetEnvVar("NK_RIG29_FLANC_APRES");
@@ -1361,10 +1398,10 @@ namespace nkentseu {
 			const char *varPlMut = env::GetEnvVar("NK_RIG27_PL_MUT");
 			if (landmarksInsideVolume && varPl != nullptr && varPl[0] == '1') {
 				// (CRITERES_30 sections 2 et 3) NK_RIG30_PLANCHER=1 : le lissage ne retire pas de tronc
-				// (plancher = le tronc du sommet avant le lissage ; NK_RIG30_DEMI=1, contre-epreuve de dose : la moitie) ;
-				// NK_RIG30_FLANC=1 : le plafond du bras de H1 tenu DANS le lissage (NK_RIG29_FLANC_DEMI=1 : f / 2). Sans ces
-				// variables : l'appel de -27, au bit. Avant :
-				// SmoothArmWeights(mesh, armature, weights, (varPlMut != nullptr && varPlMut[0] == '1') ? 5u : 10u);
+				// (plancher = le tronc du sommet avant le lissage ; NK_RIG30_DEMI=1, contre-epreuve de dose : la
+				// moitie) ; NK_RIG30_FLANC=1 : le plafond du bras de H1 tenu DANS le lissage (NK_RIG29_FLANC_DEMI=1 : f
+				// / 2). Sans ces variables : l'appel de -27, au bit. Avant : SmoothArmWeights(mesh, armature, weights,
+				// (varPlMut != nullptr && varPlMut[0] == '1') ? 5u : 10u);
 				const char *varFloor = env::GetEnvVar("NK_RIG30_PLANCHER");
 				const char *varHalf30 = env::GetEnvVar("NK_RIG30_DEMI");
 				const char *varFlank30 = env::GetEnvVar("NK_RIG30_FLANC");
@@ -1379,8 +1416,9 @@ namespace nkentseu {
 					ReturnFlankToTrunk(mesh, armature, weights, false, &ceiling30);
 				}
 				// (CRITERES_32 section 1) NK_RIG32_PLANCHER_LISSE=n (1 a 9) : la reference du plancher lissee n
-				// fois ; NK_RIG32_PLANCHER_MUT=1 : la contre-epreuve de sens (un plafond). Sans elles : l'appel de -30, au bit. Avant :
-				// SmoothArmWeights(mesh, armature, weights, (varPlMut != nullptr && varPlMut[0] == '1') ? 5u : 10u,
+				// fois ; NK_RIG32_PLANCHER_MUT=1 : la contre-epreuve de sens (un plafond). Sans elles : l'appel de -30,
+				// au bit. Avant : SmoothArmWeights(mesh, armature, weights, (varPlMut != nullptr && varPlMut[0] == '1')
+				// ? 5u : 10u,
 				//				flanc30 ? &plafond30 : nullptr, trunkDose);
 				const char *varSmooth32 = env::GetEnvVar("NK_RIG32_PLANCHER_LISSE");
 				const char *varMut32 = env::GetEnvVar("NK_RIG32_PLANCHER_MUT");
@@ -1392,7 +1430,8 @@ namespace nkentseu {
 				// avant : SmoothArmWeights(mesh, armature, weights, (varPlMut != nullptr && varPlMut[0] == '1') ? 5u
 				//							: 10u, flanc30 ? &plafond30 : nullptr, trunkDose, passes32, mut32);
 				SmoothArmWeights(mesh, armature, weights, (varPlMut != nullptr && varPlMut[0] == '1') ? 5u : 10u,
-								flank30 ? &ceiling30 : nullptr, trunkDose, passes32, mut32, band33 ? &mask33 : nullptr);
+								 flank30 ? &ceiling30 : nullptr, trunkDose, passes32, mut32,
+								 band33 ? &mask33 : nullptr);
 			}
 			if (flank && flankAfter) {
 				ReturnFlankToTrunk(mesh, armature, weights, flankMut);
@@ -1401,10 +1440,10 @@ namespace nkentseu {
 		}
 
 		// (08/12/2026, CRITERES_24 section 1) BANC D'INVARIANCE, variable d'etude seulement :
-		// NK_RIG24_TOURNER_Y=90, 180 ou 270 pose les poids sur une COPIE du personnage tournee autour de y (le maillage et
-		// le squelette ; rotation exacte : echange et signe des composantes x et z), puis rend au squelette sa position
-		// (rotation inverse, exacte). Les poids, par sommet et par os, doivent etre ceux du personnage non tourne. Sans
-		// la variable : ApplyAutoWeights, rien d'autre.
+		// NK_RIG24_TOURNER_Y=90, 180 ou 270 pose les poids sur une COPIE du personnage tournee autour de y (le maillage
+		// et le squelette ; rotation exacte : echange et signe des composantes x et z), puis rend au squelette sa
+		// position (rotation inverse, exacte). Les poids, par sommet et par os, doivent etre ceux du personnage non
+		// tourne. Sans la variable : ApplyAutoWeights, rien d'autre.
 		static NkVec3f RotateQuartersY(const NkVec3f &p, int32 quarters) {
 			switch (quarters & 3) {
 				case 1:
@@ -1418,15 +1457,17 @@ namespace nkentseu {
 			}
 		}
 
-		static bool ApplyAutoWeightsStudy(const NkSkinMesh &mesh, NkArmature &armature, NkSkinWeights &weights, NkAutoWeightMethod method,
-										NkAutoWeightReport *report, bool innerVisibility, bool landmarksInsideVolume) {
+		static bool ApplyAutoWeightsStudy(const NkSkinMesh &mesh, NkArmature &armature, NkSkinWeights &weights,
+										  NkAutoWeightMethod method, NkAutoWeightReport *report, bool innerVisibility,
+										  bool landmarksInsideVolume) {
 			const char *varRotate = env::GetEnvVar("NK_RIG24_TOURNER_Y");
 			int32 quarters = 0;
 			if (varRotate != nullptr) {
 				quarters = varRotate[0] == '9' ? 1 : (varRotate[0] == '1' ? 2 : (varRotate[0] == '2' ? 3 : 0));
 			}
 			if (quarters == 0) {
-				return ApplyAutoWeights(mesh, armature, weights, method, report, innerVisibility, landmarksInsideVolume);
+				return ApplyAutoWeights(mesh, armature, weights, method, report, innerVisibility,
+										landmarksInsideVolume);
 			}
 			NkSkinMesh copy = mesh;
 			for (uint32 v = 0; v < copy.VertexCount(); ++v) {
@@ -1447,7 +1488,8 @@ namespace nkentseu {
 				armature.bones[b].head = RotateQuartersY(armature.bones[b].head, quarters);
 				armature.bones[b].tail = RotateQuartersY(armature.bones[b].tail, quarters);
 			}
-			const bool ok = ApplyAutoWeights(copy, armature, weights, method, report, innerVisibility, landmarksInsideVolume);
+			const bool ok =
+				ApplyAutoWeights(copy, armature, weights, method, report, innerVisibility, landmarksInsideVolume);
 			for (uint32 b = 0; b < (uint32)armature.bones.Size(); ++b) {
 				armature.bones[b].head = RotateQuartersY(armature.bones[b].head, 4 - quarters);
 				armature.bones[b].tail = RotateQuartersY(armature.bones[b].tail, 4 - quarters);
@@ -1455,8 +1497,10 @@ namespace nkentseu {
 			return ok;
 		}
 
-		bool NkRigDocument::BuildRig(NkRigTemplate t, bool autoWeights, NkAutoWeightMethod method, NkAutoWeightReport *report) {
-			Begin("Rig automatique", NK_RigPart_Armature | NK_RigPart_Weights | NK_RigPart_Controls | NK_RigPart_Landmarks);
+		bool NkRigDocument::BuildRig(NkRigTemplate t, bool autoWeights, NkAutoWeightMethod method,
+									 NkAutoWeightReport *report) {
+			Begin("Rig automatique",
+				  NK_RigPart_Armature | NK_RigPart_Weights | NK_RigPart_Controls | NK_RigPart_Landmarks);
 			if (landmarks.Empty() || rigTemplate != t) {
 				rigTemplate = t;
 				NkAutoRigOptions o;
@@ -1501,7 +1545,8 @@ namespace nkentseu {
 					// (void)ApplyAutoWeights(mesh, armature, weights, methode, report, weightInnerVisibility);
 					// et l'option des reperes, pour Z1 et Z2 :
 					// avant : (void)ApplyAutoWeights(... memes arguments) ; l'etude passe par le banc d'invariance.
-					(void)ApplyAutoWeightsStudy(mesh, armature, weights, method, report, weightInnerVisibility, landmarksInsideVolume);
+					(void)ApplyAutoWeightsStudy(mesh, armature, weights, method, report, weightInnerVisibility,
+												landmarksInsideVolume);
 				}
 			}
 			Touch(NK_RigPart_Armature | NK_RigPart_Weights | NK_RigPart_Controls | NK_RigPart_Landmarks);
@@ -1537,7 +1582,8 @@ namespace nkentseu {
 			// if (!ApplyAutoWeights(mesh, armature, weights, methode, report, weightInnerVisibility)) {
 			// et l'option des reperes, pour Z1 et Z2 :
 			// avant : if (!ApplyAutoWeights(... memes arguments)) { ; le banc d'invariance.
-			if (!ApplyAutoWeightsStudy(mesh, armature, weights, method, report, weightInnerVisibility, landmarksInsideVolume)) {
+			if (!ApplyAutoWeightsStudy(mesh, armature, weights, method, report, weightInnerVisibility,
+									   landmarksInsideVolume)) {
 				Cancel();
 				return false;
 			}
@@ -1554,7 +1600,8 @@ namespace nkentseu {
 			mStrokeChanges = 0;
 		}
 
-		uint32 NkRigDocument::Dab(int32 bone, const NkWeightBrush &brush, const uint32 *verts, const float32 *factors, uint32 n) {
+		uint32 NkRigDocument::Dab(int32 bone, const NkWeightBrush &brush, const uint32 *verts, const float32 *factors,
+								  uint32 n) {
 			if (!mStroke) {
 				BeginStroke();
 			}
@@ -1713,7 +1760,8 @@ namespace nkentseu {
 			return true;
 		}
 
-		void NkRigDocument::MoveShapeVertices(uint32 k, const uint32 *verts, const float32 *factors, uint32 n, const NkVec3f &delta, uint32 fusion) {
+		void NkRigDocument::MoveShapeVertices(uint32 k, const uint32 *verts, const float32 *factors, uint32 n,
+											  const NkVec3f &delta, uint32 fusion) {
 			if (k >= shapes.Count() || n == 0) {
 				return;
 			}
@@ -1722,8 +1770,8 @@ namespace nkentseu {
 			Touch(NK_RigPart_Shapes);
 		}
 
-		void NkRigDocument::SculptShape(uint32 k, NkShapeBrush brush, const uint32 *verts, const float32 *factors, uint32 n, float32 amount,
-										uint32 fusion) {
+		void NkRigDocument::SculptShape(uint32 k, NkShapeBrush brush, const uint32 *verts, const float32 *factors,
+										uint32 n, float32 amount, uint32 fusion) {
 			if (k == 0 || k >= shapes.Count() || n == 0) {
 				return;
 			}
@@ -1741,8 +1789,8 @@ namespace nkentseu {
 			Touch(NK_RigPart_Weights);
 		}
 
-		uint32 NkRigDocument::WeightValues(int32 bone, const uint32 *verts, const float32 *values, uint32 n, float32 force,
-										   const NkWeightBrush &brush) {
+		uint32 NkRigDocument::WeightValues(int32 bone, const uint32 *verts, const float32 *values, uint32 n,
+										   float32 force, const NkWeightBrush &brush) {
 			if (bone < 0 || (uint32)bone >= armature.Count() || n == 0) {
 				return 0;
 			}
@@ -1773,8 +1821,8 @@ namespace nkentseu {
 		}
 
 		const char *const *NkRigDocument::FaceShapeNames(uint32 &n) {
-			static const char *const kNames[] = {"machoire_ouverte", "sourire", "joues_gonflees", "sourcils_leves",
-												"clin_oeil.L", "clin_oeil.R", "levres_pincees"};
+			static const char *const kNames[] = {"machoire_ouverte", "sourire",		"joues_gonflees", "sourcils_leves",
+												 "clin_oeil.L",		 "clin_oeil.R", "levres_pincees"};
 			n = (uint32)(sizeof(kNames) / sizeof(kNames[0]));
 			return kNames;
 		}
@@ -1786,6 +1834,7 @@ namespace nkentseu {
 				const float32 a = 1.f - u * u;
 				return a > 0.f ? a * a : 0.f;
 			}
+
 			float32 Ramp(float32 t, float32 a, float32 b) {
 				float32 u = (t - a) / (b - a);
 				u = u < 0.f ? 0.f : (u > 1.f ? 1.f : u);
@@ -1800,12 +1849,14 @@ namespace nkentseu {
 			if (head >= 0) {
 				base = armature.bones[(uint32)head].head;
 				top = armature.bones[(uint32)head].tail;
-			} else if (NkRigFindLandmark(landmarks, "menton") >= 0 && NkRigFindLandmark(landmarks, "sommet_tete") >= 0) {
+			} else if (NkRigFindLandmark(landmarks, "menton") >= 0 &&
+					   NkRigFindLandmark(landmarks, "sommet_tete") >= 0) {
 				base = landmarks[(uint32)NkRigFindLandmark(landmarks, "menton")].position;
 				top = landmarks[(uint32)NkRigFindLandmark(landmarks, "sommet_tete")].position;
 			} else {
 				if (reason != nullptr) {
-					*reason = NkString("aucune tete reperee : il faut un os « head » ou les reperes « menton » et « sommet_tete »");
+					*reason = NkString(
+						"aucune tete reperee : il faut un os « head » ou les reperes « menton » et « sommet_tete »");
 				}
 				return 0;
 			}
@@ -1862,7 +1913,8 @@ namespace nkentseu {
 						const float32 w = Bump(u.y, -0.2f, 0.14f) * Bump(std::fabs(u.x), 0.22f, 0.16f) * front;
 						d = V(sx * 0.02f * w, 0.035f * w, -0.015f * w);
 					} else if (name == NkString("joues_gonflees")) {
-						const float32 w = Bump(u.y, -0.08f, 0.2f) * Bump(std::fabs(u.x), 0.32f, 0.2f) * Ramp(u.z, -0.25f, 0.1f);
+						const float32 w =
+							Bump(u.y, -0.08f, 0.2f) * Bump(std::fabs(u.x), 0.32f, 0.2f) * Ramp(u.z, -0.25f, 0.1f);
 						d = V(sx * 0.045f * w, 0.f, 0.015f * w);
 					} else if (name == NkString("sourcils_leves")) {
 						const float32 w = Bump(u.y, 0.2f, 0.12f) * Bump(u.x, 0.f, 0.38f) * front;

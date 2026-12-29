@@ -1,5 +1,10 @@
 #pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+
+#ifndef __NKENTSEU_NKANIMA_NKRTCHARACTER_H__
+#define __NKENTSEU_NKANIMA_NKRTCHARACTER_H__
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // Realtime/NkRtCharacter.h — LA PHYSIQUE D'ANIMATION D'UN PERSONNAGE, en une
 // classe : ce que Noge, NKScena et PV3DE appellent une fois par image.
@@ -42,35 +47,37 @@ namespace nkentseu {
 		namespace rt {
 
 			/**
-			 * @brief La physique d'animation d'un personnage : de la pose de l'animation (locale) à la pose finale (monde),
-			 *        prête pour la peau.
-			 * Ordre d'une image : FK de l'animation, équilibre du bassin, IK des pieds, ragdoll après un choc, puis ressorts
-			 * secondaires en dernier. Aucune allocation après Setup. Une instance par personnage, utilisée depuis un seul fil.
+			 * @brief La physique d'animation d'un personnage : de la pose de l'animation (locale) à la pose finale
+			 * (monde), prête pour la peau. Ordre d'une image : FK de l'animation, équilibre du bassin, IK des pieds,
+			 * ragdoll après un choc, puis ressorts secondaires en dernier. Aucune allocation après Setup. Une instance
+			 * par personnage, utilisée depuis un seul fil.
 			 * @ingroup NKAnima
 			 */
 			class NkRtCharacter {
 				public:
 					/**
 					 * @brief Pose le squelette (parents, repos local, noms) et alloue les tampons.
-					 * Les jambes, le bassin et les chaînes secondaires se trouvent par les noms (foot/ankle ; ponytail, hair, tail,
-					 * spring, jiggle, cape...).
+					 * Les jambes, le bassin et les chaînes secondaires se trouvent par les noms (foot/ankle ; ponytail,
+					 * hair, tail, spring, jiggle, cape...).
 					 * @param parents L'indice du parent de chaque articulation (-1 pour une racine) ; copié.
 					 * @param bindLocal Le repos local de chaque articulation ; copié.
 					 * @param names Le nom de chaque articulation ; lu pendant l'appel seulement.
 					 * @param count Le nombre d'articulations.
 					 * @return false si le squelette est invalide.
 					 */
-					bool Setup(const int32 *parents, const math::NkMat4f *bindLocal, const char *const *names, uint32 count);
+					bool Setup(const int32 *parents, const math::NkMat4f *bindLocal, const char *const *names,
+							   uint32 count);
 
 					/**
 					 * @brief Calcule une image.
-					 * @param animLocal La pose de l'animation, Count() matrices locales ; la racine porte déjà la place du
-					 *                  personnage dans le monde.
+					 * @param animLocal La pose de l'animation, Count() matrices locales ; la racine porte déjà la place
+					 * du personnage dans le monde.
 					 * @param groundRefY La hauteur du sol sur lequel l'animation a été faite (monde, mètres).
 					 * @param ground Le sol réel de l'hôte.
 					 * @param dt Le pas de temps, en secondes.
 					 */
-					void Update(const math::NkMat4f *animLocal, float32 groundRefY, const NkRtGround &ground, float32 dt);
+					void Update(const math::NkMat4f *animLocal, float32 groundRefY, const NkRtGround &ground,
+								float32 dt);
 					/**
 					 * @brief Remet a zero les lissages et les ressorts (teleportation, nouvelle scene).
 					 */
@@ -90,6 +97,7 @@ namespace nkentseu {
 					[[nodiscard]] const math::NkMat4f *World() const noexcept {
 						return mOut.Data();
 					}
+
 					/**
 					 * @brief La pose de l'animation seule de la dernière image, dans le monde.
 					 * @return Count() matrices, possédées par l'instance, valides jusqu'au prochain Setup.
@@ -97,6 +105,7 @@ namespace nkentseu {
 					[[nodiscard]] const math::NkMat4f *AnimWorld() const noexcept {
 						return mAnim.Data();
 					}
+
 					/**
 					 * @brief Le nombre d'articulations.
 					 * @return Le nombre posé par Setup.
@@ -104,6 +113,7 @@ namespace nkentseu {
 					[[nodiscard]] uint32 Count() const noexcept {
 						return rig.Count();
 					}
+
 					/**
 					 * @brief Le repos de chaque articulation, dans le monde.
 					 * @return Count() matrices, possédées par l'instance.
@@ -144,3 +154,5 @@ namespace nkentseu {
 		} // namespace rt
 	} // namespace anim
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKANIMA_NKRTCHARACTER_H__

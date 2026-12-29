@@ -1,5 +1,10 @@
 #pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+
+#ifndef __NKENTSEU_NKANIMA_NKSHAPECOMBOS_H__
+#define __NKENTSEU_NKANIMA_NKSHAPECOMBOS_H__
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // Morph/NkShapeCombos.h : LES FORMES DE COMBINAISON ET LES INTERMEDIAIRES
 // (14/10/2026).
@@ -52,11 +57,13 @@ namespace nkentseu {
 		 */
 		enum NkShapeComboMutation : uint32 {
 			NK_ShapeComboMutation_None = 0u,
-			NK_ShapeComboMutation_No_Inbetween = 1u << 0, ///< les intermediaires sont ignores (le curseur de la forme pleine est son poids)
-			NK_ShapeComboMutation_Combo_Off = 1u << 1,	  ///< les combinaisons sont ignorees
-			NK_ShapeComboMutation_Ramp_Linear = 1u << 2,  ///< la rampe douce devient droite
-			NK_ShapeComboMutation_Two_Masters = 1u << 3,  ///< Validate accepte une forme menee par deux maitres
+			NK_ShapeComboMutation_No_Inbetween =
+				1u << 0, ///< les intermediaires sont ignores (le curseur de la forme pleine est son poids)
+			NK_ShapeComboMutation_Combo_Off = 1u << 1,	 ///< les combinaisons sont ignorees
+			NK_ShapeComboMutation_Ramp_Linear = 1u << 2, ///< la rampe douce devient droite
+			NK_ShapeComboMutation_Two_Masters = 1u << 3, ///< Validate accepte une forme menee par deux maitres
 		};
+
 		/**
 		 * @brief Pose les mutations actives (bits de NkShapeComboMutation) ; 0 les éteint toutes.
 		 * @param bits Les bits des mutations.
@@ -80,6 +87,7 @@ namespace nkentseu {
 				float32 inMax = 1.f;
 				bool smooth = false;
 		};
+
 		/**
 		 * @brief Évalue une rampe : 0 à `inMin`, 1 à `inMax`, bornée entre les deux ; droite, ou douce (3u^2 - 2u^3).
 		 * @param ramp La rampe.
@@ -95,7 +103,7 @@ namespace nkentseu {
 		 */
 		enum class NkShapeComboMode : uint8 {
 			NK_ShapeComboMode_Product = 0, ///< le produit des pilotes (Maya)
-			NK_ShapeComboMode_Min			///< le plus petit (la combinaison n'est pleine que si toutes le sont)
+			NK_ShapeComboMode_Min		   ///< le plus petit (la combinaison n'est pleine que si toutes le sont)
 		};
 
 		/**
@@ -104,10 +112,10 @@ namespace nkentseu {
 		 * @ingroup NKAnima
 		 */
 		struct NkShapeCombination {
-				int32 shape = -1;		  ///< la forme corrective (indice dans le NkShapeKeySet)
-				NkVector<int32> drivers;  ///< les formes pilotes (leurs CURSEURS)
+				int32 shape = -1;		 ///< la forme corrective (indice dans le NkShapeKeySet)
+				NkVector<int32> drivers; ///< les formes pilotes (leurs CURSEURS)
 				NkShapeComboMode mode = NkShapeComboMode::NK_ShapeComboMode_Product;
-				NkShapeRamp ramp;		  ///< appliquee a chaque curseur pilote
+				NkShapeRamp ramp; ///< appliquee a chaque curseur pilote
 		};
 
 		/**
@@ -116,9 +124,9 @@ namespace nkentseu {
 		 * @ingroup NKAnima
 		 */
 		struct NkShapeInBetween {
-				int32 primary = -1;		 ///< la forme pleine (atteinte au curseur 1) ; son curseur mene le groupe
-				NkVector<int32> shapes;	 ///< les intermediaires, dans l'ordre de leur station
-				NkVector<float32> at;	 ///< la station de chacun (0 < at croissants < 1)
+				int32 primary = -1;		///< la forme pleine (atteinte au curseur 1) ; son curseur mene le groupe
+				NkVector<int32> shapes; ///< les intermediaires, dans l'ordre de leur station
+				NkVector<float32> at;	///< la station de chacun (0 < at croissants < 1)
 		};
 
 		/**
@@ -132,7 +140,8 @@ namespace nkentseu {
 
 				/**
 				 * @brief Les poids des formes depuis les curseurs.
-				 * Un groupe ou une combinaison incohérents (voir Validate) sont ignorés : leurs formes gardent leur curseur.
+				 * Un groupe ou une combinaison incohérents (voir Validate) sont ignorés : leurs formes gardent leur
+				 * curseur.
 				 * @param sliders Les curseurs, un par forme, la base comprise.
 				 * @param weights Reçoit les poids, un par forme, la base comprise.
 				 * @param count Le nombre de formes (NkShapeKeySet::Count()).
@@ -141,8 +150,9 @@ namespace nkentseu {
 
 				/**
 				 * @brief Dit si tout est cohérent pour `count` formes.
-				 * Indices dans [1, count), stations strictement croissantes dans ]0, 1[, une station par intermédiaire, une forme
-				 * corrective qui n'est pas sa propre pilote, et chaque forme menée par un seul groupe ou une seule combinaison.
+				 * Indices dans [1, count), stations strictement croissantes dans ]0, 1[, une station par intermédiaire,
+				 * une forme corrective qui n'est pas sa propre pilote, et chaque forme menée par un seul groupe ou une
+				 * seule combinaison.
 				 * @param count Le nombre de formes, la base comprise.
 				 * @return true si tout est cohérent.
 				 */
@@ -151,3 +161,5 @@ namespace nkentseu {
 
 	} // namespace anim
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKANIMA_NKSHAPECOMBOS_H__

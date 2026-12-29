@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // Realtime/NkRtChainTurn.cpp — une rotation repartie sur une chaine d'os (voir
 // NkRtChainTurn.h).
@@ -11,16 +13,18 @@ namespace nkentseu {
 		namespace rt {
 
 			NkRtQuat NkRtTurnRotation(const NkRtTurn &turn, float32 share) noexcept {
-				return QMul(QMul(QFromAxisAngle(turn.axes[0], turn.angles[0] * share), QFromAxisAngle(turn.axes[1], turn.angles[1] * share)),
+				return QMul(QMul(QFromAxisAngle(turn.axes[0], turn.angles[0] * share),
+								 QFromAxisAngle(turn.axes[1], turn.angles[1] * share)),
 							QFromAxisAngle(turn.axes[2], turn.angles[2] * share));
 			}
 
-			NkRtQuat NkRtTurnBoneInWorld(const NkRtQuat &parentWorld, const NkRtQuat &worldRotation, const NkRtQuat &local) noexcept {
+			NkRtQuat NkRtTurnBoneInWorld(const NkRtQuat &parentWorld, const NkRtQuat &worldRotation,
+										 const NkRtQuat &local) noexcept {
 				return QMul(QMul(QMul(QConj(parentWorld), worldRotation), parentWorld), local);
 			}
 
-			void NkRtDistributeTurn(const NkRtTurn &turn, const float32 *shares, const NkRtQuat *parentWorld, const NkRtQuat *refLocal, uint32 count,
-									NkRtQuat *outLocal) noexcept {
+			void NkRtDistributeTurn(const NkRtTurn &turn, const float32 *shares, const NkRtQuat *parentWorld,
+									const NkRtQuat *refLocal, uint32 count, NkRtQuat *outLocal) noexcept {
 				if (shares == nullptr || parentWorld == nullptr || refLocal == nullptr || outLocal == nullptr) {
 					return;
 				}

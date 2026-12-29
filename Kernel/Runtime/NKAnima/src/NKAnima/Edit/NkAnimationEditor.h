@@ -1,5 +1,8 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Edit/ — le MODELE d'edition (poses-cles, curseur, selection, undo) ; aucune interface ici, elle vit dans NkAnimaEditor.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// Edit/ — le MODELE d'edition (poses-cles, curseur, selection, undo) ; aucune interface ici, elle vit dans
+// NkAnimaEditor.
 // =============================================================================
 // NkAnimationEditor.h — NkAnima M1.c : logique d'édition de timeline (SANS UI)
 // -----------------------------------------------------------------------------
@@ -13,6 +16,9 @@
 // sur interaction. Aucune dépendance UI ici.
 // =============================================================================
 #pragma once
+
+#ifndef __NKENTSEU_NKANIMA_NKANIMATIONEDITOR_H__
+#define __NKENTSEU_NKANIMA_NKANIMATIONEDITOR_H__
 
 /**
  * @file NkAnimationEditor.h
@@ -43,9 +49,10 @@ namespace nkentseu {
 				 * @param clip Le clip, non possédé : il doit vivre tant qu'il est attaché ; nullptr pour détacher.
 				 */
 				void SetClip(NkAnimationClip *clip);
+
 				/**
-				 * @brief Suit le même clip, déplacé en mémoire (la scène de l'éditeur échange ses acteurs) : curseur, sélection
-				 *        et historique restent.
+				 * @brief Suit le même clip, déplacé en mémoire (la scène de l'éditeur échange ses acteurs) : curseur,
+				 * sélection et historique restent.
 				 * @param clip La nouvelle adresse du clip, non possédé.
 				 */
 				void RebindClip(NkAnimationClip *clip) {
@@ -200,14 +207,16 @@ namespace nkentseu {
 				 * @brief Rétablit la dernière opération annulée.
 				 */
 				void Redo();
+
 				/**
-				 * @brief La profondeur de la pile d'annulation : le journal d'annulation commun de l'éditeur (poses-clés et rig
-				 *        3D) y voit ce qui vient d'être empilé.
+				 * @brief La profondeur de la pile d'annulation : le journal d'annulation commun de l'éditeur
+				 * (poses-clés et rig 3D) y voit ce qui vient d'être empilé.
 				 * @return Le nombre d'opérations annulables.
 				 */
 				uint32 UndoDepth() const {
 					return (uint32)mUndo.Size();
 				}
+
 				/**
 				 * @brief La profondeur de la pile de rétablissement.
 				 * @return Le nombre d'opérations rétablissables.
@@ -219,7 +228,11 @@ namespace nkentseu {
 			private:
 				// Type d'opération d'édition (valeurs en UPPER_SNAKE_CASE ; suffixe _KEY
 				// pour éviter la collision avec la macro Windows DELETE).
-				enum class NkAnimEditKind : uint8 { NK_AnimEditKind_Insert_Key, NK_AnimEditKind_Delete_Key, NK_AnimEditKind_Move_Key };
+				enum class NkAnimEditKind : uint8 {
+					NK_AnimEditKind_Insert_Key,
+					NK_AnimEditKind_Delete_Key,
+					NK_AnimEditKind_Move_Key
+				};
 
 				struct Cmd {
 						NkAnimEditKind type = NkAnimEditKind::NK_AnimEditKind_Insert_Key;
@@ -228,7 +241,8 @@ namespace nkentseu {
 						NkVector<uint8> interps;	// interp par os (insert/delete)
 						// (25/12/2026) INSERT_KEY : ce que l'insertion a REMPLACE. remplacee[b] = 1 si la piste b avait
 						// une cle a ~t0 (anciennes[b] : son temps, sa valeur, son interp, au bit) ; durationBefore : la
-						// duree du clip avant l'insertion. L'annulation les rend (avant : la cle remplacee etait perdue).
+						// duree du clip avant l'insertion. L'annulation les rend (avant : la cle remplacee etait
+						// perdue).
 						NkVector<uint8> replaced;
 						NkVector<NkKeyframe<NkMat4f>> anciennes;
 						float32 durationBefore = 0.f;
@@ -255,3 +269,5 @@ namespace nkentseu {
 
 	} // namespace anim
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKANIMA_NKANIMATIONEDITOR_H__

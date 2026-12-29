@@ -1,5 +1,10 @@
 #pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+
+#ifndef __NKENTSEU_NKANIMA_NKGAITCYCLE_H__
+#define __NKENTSEU_NKANIMA_NKGAITCYCLE_H__
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // Motion/NkGaitCycle.h — UN CYCLE DE MARCHE, ANALYSE (13/10/2026).
 //
@@ -50,19 +55,19 @@ namespace nkentseu {
 		struct NkGaitFoot {
 				NkVector<math::NkVec3f> track; ///< la cheville dans le REPERE MOYEN, une par image
 				NkVector<uint8> planted;	   ///< 1 : a cette image le pied est au sol (il ne bouge pas dans le monde)
-				float32 floor = 0.f;		   ///< la hauteur de la cheville la plus basse du cycle (pied a plat), monde du clip
-				float32 plantedShare = 0.f;	   ///< la part du cycle ou il est plante
-				float32 slip = 0.f;			   ///< MESURE du clip : son plus grand deplacement, plante, d'une image a l'autre
+				float32 floor = 0.f; ///< la hauteur de la cheville la plus basse du cycle (pied a plat), monde du clip
+				float32 plantedShare = 0.f; ///< la part du cycle ou il est plante
+				float32 slip = 0.f; ///< MESURE du clip : son plus grand deplacement, plante, d'une image a l'autre
 		};
 
 		/**
 		 * @brief LE CYCLE. `N` images regulierement espacees ; la derniere ferme la boucle.
 		 */
 		struct NkGaitCycle {
-				float32 duration = 0.f;			   ///< secondes par cycle (deux pas)
+				float32 duration = 0.f;					///< secondes par cycle (deux pas)
 				math::NkVec3f origin = {0.f, 0.f, 0.f}; ///< la racine a la premiere image
 				math::NkVec3f stride = {0.f, 0.f, 0.f}; ///< le deplacement de la racine par cycle
-				NkVector<math::NkVec3f> residual;  ///< la racine moins (origine + foulee x u) ; nul aux deux bouts
+				NkVector<math::NkVec3f> residual;		///< la racine moins (origine + foulee x u) ; nul aux deux bouts
 				NkVector<NkGaitFoot> feet;
 
 				/**
@@ -72,6 +77,7 @@ namespace nkentseu {
 				[[nodiscard]] bool Valid() const noexcept {
 					return duration > 0.f && residual.Size() >= 2;
 				}
+
 				/**
 				 * @brief La longueur d'une foulée (un cycle).
 				 * @return La norme de `stride`, en unités du clip.
@@ -90,18 +96,18 @@ namespace nkentseu {
 		 * @param root La racine, N images régulièrement espacées (N >= 3).
 		 * @param feet La cheville de chaque pied, chacune sur les mêmes N images.
 		 * @param duration La durée du cycle, en secondes.
-		 * @param plantSpeed La vitesse (unités du clip par seconde) sous laquelle une cheville est dite plantée ; <= 0 pour
-		 *                   un huitième de la vitesse de marche.
+		 * @param plantSpeed La vitesse (unités du clip par seconde) sous laquelle une cheville est dite plantée ; <= 0
+		 * pour un huitième de la vitesse de marche.
 		 * @param out Reçoit le cycle.
 		 * @return false si les suites ne se correspondent pas.
 		 * @ingroup NKAnima
 		 */
-		bool NkAnalyseGait(const NkVector<math::NkVec3f> &root, const NkVector<NkVector<math::NkVec3f>> &feet, float32 duration, float32 plantSpeed,
-						   NkGaitCycle &out);
+		bool NkAnalyseGait(const NkVector<math::NkVec3f> &root, const NkVector<NkVector<math::NkVec3f>> &feet,
+						   float32 duration, float32 plantSpeed, NkGaitCycle &out);
 
 		/**
-		 * @brief Une suite périodique du cycle (N images, la dernière valant la première), lue à une phase : pour ce que
-		 *        l'hôte range à côté du cycle (la rotation de la racine).
+		 * @brief Une suite périodique du cycle (N images, la dernière valant la première), lue à une phase : pour ce
+		 * que l'hôte range à côté du cycle (la rotation de la racine).
 		 * @param track La suite.
 		 * @param phase La phase, repliée sur [0, 1).
 		 * @return La valeur interpolée.
@@ -146,3 +152,5 @@ namespace nkentseu {
 
 	} // namespace anim
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKANIMA_NKGAITCYCLE_H__

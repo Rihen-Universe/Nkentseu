@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKAnima/tests/test_weighted_balance.cpp — L'EQUILIBRE SE DOSE ET SE COUPE
 // (Realtime/NkLiveBalance.h ; banc du 13/10/2026).
@@ -40,8 +42,11 @@ namespace {
 	struct Mutations {
 			Mutations() {
 				const char *e = std::getenv("NK_RT_MUTATION");
-				NkRtSetMutations((e != nullptr && std::strstr(e, "balance_off") != nullptr) ? (uint32)NK_RtMutation_Balance_Off : 0u);
+				NkRtSetMutations((e != nullptr && std::strstr(e, "balance_off") != nullptr)
+									 ? (uint32)NK_RtMutation_Balance_Off
+									 : 0u);
 			}
+
 			~Mutations() {
 				NkRtSetMutations(0u);
 			}
@@ -79,10 +84,12 @@ TEST_CASE(NKAnima, BL1_Standing_on_one_foot_balance_is_weighted_and_cut) {
 	front = Normalize(front, V3(0.f, 0.f, 1.f));
 	const NkVec3f side = Cross(V3(0.f, 1.f, 0.f), front);
 	const NkVec3f heel = Madd(ankle, front, -0.06f), tip = Madd(ankle, front, 0.18f);
-	const NkVec3f support[4] = {Madd(heel, side, 0.045f), Madd(heel, side, -0.045f), Madd(tip, side, 0.045f), Madd(tip, side, -0.045f)};
+	const NkVec3f support[4] = {Madd(heel, side, 0.045f), Madd(heel, side, -0.045f), Madd(tip, side, 0.045f),
+								Madd(tip, side, -0.045f)};
 
 	NkLiveBalance fallback;
-	ASSERT_TRUE_MSG(fallback.settings.weight == 1.f && fallback.settings.targetMargin == 0.03f && fallback.settings.maxShift == 0.15f,
+	ASSERT_TRUE_MSG(fallback.settings.weight == 1.f && fallback.settings.targetMargin == 0.03f &&
+						fallback.settings.maxShift == 0.15f,
 					"les reglages par defaut sont ceux d'avant : poids 1, marge 3 cm, 15 cm au plus");
 
 	const uint32 leg[1] = {(uint32)h.footR}, knee[1] = {(uint32)h.shinR};
@@ -108,16 +115,22 @@ TEST_CASE(NKAnima, BL1_Standing_on_one_foot_balance_is_weighted_and_cut) {
 	}
 	// Le bassin glisse du centre de masse vers le CENTRE de l'appui (le milieu de la semelle).
 	const NkVec3f middle = Scale(Add(Add(support[0], support[1]), Add(support[2], support[3])), 0.25f);
-	const NkVec3f toSupport = Normalize(V3(middle.x - centerOfMass.x, 0.f, middle.z - centerOfMass.z), V3(1.f, 0.f, 0.f));
+	const NkVec3f toSupport =
+		Normalize(V3(middle.x - centerOfMass.x, 0.f, middle.z - centerOfMass.z), V3(1.f, 0.f, 0.f));
 	const float32 whole = Length(sliding[2]), half = Length(sliding[1]);
-	std::printf("  [BL1] debout sur le pied droit : marge du centre de masse %.3f m avant ; a poids 1 le bassin glisse de %.3f m (marge predite "
+	std::printf("  [BL1] debout sur le pied droit : marge du centre de masse %.3f m avant ; a poids 1 le bassin glisse "
+				"de %.3f m (marge predite "
 				"%.3f m), a poids 0,5 de %.3f m, a poids 0 de %.3f m\n",
 				(double)marginBefore, (double)whole, (double)margin[2], (double)half, (double)Length(sliding[0]));
-	ASSERT_TRUE_MSG(marginBefore < 0.f, "le cas est desequilibre au depart : le centre de masse est hors du pied d'appui");
-	ASSERT_TRUE_MSG(intact && Length(sliding[0]) == 0.f, "a poids 0, la pose n'est pas touchee, au bit pres : l'outil ne s'impose pas");
+	ASSERT_TRUE_MSG(marginBefore < 0.f,
+					"le cas est desequilibre au depart : le centre de masse est hors du pied d'appui");
+	ASSERT_TRUE_MSG(intact && Length(sliding[0]) == 0.f,
+					"a poids 0, la pose n'est pas touchee, au bit pres : l'outil ne s'impose pas");
 	ASSERT_TRUE_MSG(std::fabs(margin[0] - marginBefore) < 1e-6f, "a poids 0, la marge reste celle d'avant");
-	ASSERT_TRUE_MSG(whole > 0.01f && Dot(sliding[2], toSupport) > 0.999f * whole, "a poids 1, le bassin glisse VERS le milieu du pied d'appui");
-	ASSERT_TRUE_MSG(margin[2] >= 0.03f - 1e-3f || whole >= 0.15f - 1e-4f, "a poids 1, la marge voulue est atteinte (ou le glissement est a sa borne)");
+	ASSERT_TRUE_MSG(whole > 0.01f && Dot(sliding[2], toSupport) > 0.999f * whole,
+					"a poids 1, le bassin glisse VERS le milieu du pied d'appui");
+	ASSERT_TRUE_MSG(margin[2] >= 0.03f - 1e-3f || whole >= 0.15f - 1e-4f,
+					"a poids 1, la marge voulue est atteinte (ou le glissement est a sa borne)");
 	ASSERT_TRUE_MSG(std::fabs(half - 0.5f * whole) < 1e-5f, "a poids 0,5, le bassin glisse de la moitie");
 	ASSERT_TRUE_MSG(whole <= 0.15f + 1e-5f, "le glissement ne depasse pas sa borne");
 }

@@ -1,5 +1,10 @@
 #pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+
+#ifndef __NKENTSEU_NKANIMA_NKSKINWEIGHTS_H__
+#define __NKENTSEU_NKANIMA_NKSKINWEIGHTS_H__
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // Skin/ — la PEAU : le maillage qu'un squelette deforme, ses poids (automatiques et peints).
 // -----------------------------------------------------------------------------
 // FICHIER: NKAnima/Skin/NkSkinWeights.h
@@ -50,9 +55,9 @@ namespace nkentseu {
 		};
 
 		/**
-		 * @brief Les poids de peau d'un maillage : jusqu'à kSlots influences par sommet pendant l'édition (la peinture en
-		 *        ajoute avant qu'on limite) ; le GPU en lit kGpu.
-		 * Utilisé depuis un seul fil (l'éditeur ou l'outil qui le possède).
+		 * @brief Les poids de peau d'un maillage : jusqu'à kSlots influences par sommet pendant l'édition (la peinture
+		 * en ajoute avant qu'on limite) ; le GPU en lit kGpu. Utilisé depuis un seul fil (l'éditeur ou l'outil qui le
+		 * possède).
 		 * @ingroup NKAnima
 		 */
 		class NkSkinWeights {
@@ -64,13 +69,14 @@ namespace nkentseu {
 				/**
 				 * @brief Le nombre d'influences par sommet que la peau du GPU lit.
 				 */
-				static constexpr uint32 kGpu = 4u;	 ///< celles que la peau du GPU lit
+				static constexpr uint32 kGpu = 4u; ///< celles que la peau du GPU lit
 
 				/**
 				 * @brief Dimensionne pour un nombre de sommets ; les sommets ajoutés n'ont pas de poids.
 				 * @param vertexCount Le nombre de sommets.
 				 */
 				void Resize(uint32 vertexCount);
+
 				/**
 				 * @brief Retire tous les sommets et leurs poids.
 				 */
@@ -78,6 +84,7 @@ namespace nkentseu {
 					data.Clear();
 					count = 0;
 				}
+
 				/**
 				 * @brief Le nombre de sommets.
 				 * @return Le nombre posé par Resize.
@@ -85,6 +92,7 @@ namespace nkentseu {
 				uint32 VertexCount() const {
 					return count;
 				}
+
 				/**
 				 * @brief Le poids d'un os sur un sommet.
 				 * @param v L'indice du sommet.
@@ -93,13 +101,14 @@ namespace nkentseu {
 				 */
 				float32 Get(uint32 v, int32 bone) const;
 				/**
-				 * @brief Pose le poids d'un os sur un sommet ; 0 retire l'influence. Sans place libre, l'influence la plus faible
-				 *        est remplacée.
+				 * @brief Pose le poids d'un os sur un sommet ; 0 retire l'influence. Sans place libre, l'influence la
+				 * plus faible est remplacée.
 				 * @param v L'indice du sommet.
 				 * @param bone L'indice de l'os.
 				 * @param w Le poids.
 				 */
 				void Set(uint32 v, int32 bone, float32 w);
+
 				/**
 				 * @brief Les influences d'un sommet.
 				 * @param v L'indice du sommet (non vérifié).
@@ -108,6 +117,7 @@ namespace nkentseu {
 				const NkSkinInfluence *Of(uint32 v) const {
 					return data.Data() + (usize)v * kSlots;
 				}
+
 				/**
 				 * @brief Les influences d'un sommet, modifiables.
 				 * @param v L'indice du sommet (non vérifié).
@@ -116,6 +126,7 @@ namespace nkentseu {
 				NkSkinInfluence *Of(uint32 v) {
 					return data.Data() + (usize)v * kSlots;
 				}
+
 				/**
 				 * @brief Le nombre d'influences d'un sommet.
 				 * @param v L'indice du sommet.
@@ -129,8 +140,8 @@ namespace nkentseu {
 				 */
 				float32 Sum(uint32 v) const;
 				/**
-				 * @brief Ramène la somme d'un sommet à 1 ; un sommet sans poids reste sans poids. Les os verrouillés gardent leur
-				 *        poids.
+				 * @brief Ramène la somme d'un sommet à 1 ; un sommet sans poids reste sans poids. Les os verrouillés
+				 * gardent leur poids.
 				 * @param v L'indice du sommet.
 				 */
 				void Normalize(uint32 v);
@@ -163,8 +174,8 @@ namespace nkentseu {
 				 */
 				void ToGpu(uint32 v, float32 idx[4], float32 w[4]) const;
 				/**
-				 * @brief Les kSlots cases, triées par poids décroissant, sans renormaliser : l'export écrit les 4 premières dans
-				 *        JOINTS_0 et les 4 suivantes dans JOINTS_1 (ToGpu, lui, jette les cases 5 à 8).
+				 * @brief Les kSlots cases, triées par poids décroissant, sans renormaliser : l'export écrit les 4
+				 * premières dans JOINTS_0 et les 4 suivantes dans JOINTS_1 (ToGpu, lui, jette les cases 5 à 8).
 				 * @param v L'indice du sommet.
 				 * @param idx Reçoit les indices d'os (en flottants).
 				 * @param w Reçoit les poids.
@@ -178,15 +189,16 @@ namespace nkentseu {
 				 */
 				void FromGpu(uint32 v, const float32 idx[4], const float32 w[4]);
 				/**
-				 * @brief Un os a disparu : les indices sont renumérotés, et le poids d'un os retiré passe à son héritier.
+				 * @brief Un os a disparu : les indices sont renumérotés, et le poids d'un os retiré passe à son
+				 * héritier.
 				 * @param remap Pour chaque ancien indice, le nouveau ; -1 pour un os retiré.
-				 * @param heirs Pour chaque ancien indice, l'héritier de son poids (le parent, en général) ; < 0 pour perdre le
-				 *              poids.
+				 * @param heirs Pour chaque ancien indice, l'héritier de son poids (le parent, en général) ; < 0 pour
+				 * perdre le poids.
 				 */
 				void RemapBones(const NkVector<int32> &remap, const NkVector<int32> &heirs);
 				/**
-				 * @brief Le miroir X des poids : chaque sommet d'un côté donne ses poids à son miroir, os remplacés par leur
-				 *        miroir.
+				 * @brief Le miroir X des poids : chaque sommet d'un côté donne ses poids à son miroir, os remplacés par
+				 * leur miroir.
 				 * @param mesh Le maillage (sa table des miroirs).
 				 * @param arm L'armature (les noms des os miroirs).
 				 * @param fromLeft true : les sommets en x > 0 donnent ; false : ceux en x < 0.
@@ -196,8 +208,8 @@ namespace nkentseu {
 
 				// ── (05/10) LES VERROUS (le cadenas d'un groupe de sommets de Blender) ──
 				/**
-				 * @brief Verrouille ou libère un os : le poids d'un os verrouillé ne change plus, ni peint, ni repris par la
-				 *        normalisation, qui répartit le reste sur les os libres.
+				 * @brief Verrouille ou libère un os : le poids d'un os verrouillé ne change plus, ni peint, ni repris
+				 * par la normalisation, qui répartit le reste sur les os libres.
 				 * @param bone L'indice de l'os.
 				 * @param on true pour verrouiller.
 				 */
@@ -232,7 +244,12 @@ namespace nkentseu {
 		 * comparer.
 		 * @ingroup NKAnima
 		 */
-		enum class NkAutoWeightMethod : uint8 { NK_AutoWeightMethod_Heat = 0, NK_AutoWeightMethod_Geodesic_Voxels, NK_AutoWeightMethod_Proximity, NK_AutoWeightMethod_Count };
+		enum class NkAutoWeightMethod : uint8 {
+			NK_AutoWeightMethod_Heat = 0,
+			NK_AutoWeightMethod_Geodesic_Voxels,
+			NK_AutoWeightMethod_Proximity,
+			NK_AutoWeightMethod_Count
+		};
 		/**
 		 * @brief Le nom affiché d'une méthode.
 		 * @param m La méthode.
@@ -252,7 +269,7 @@ namespace nkentseu {
 				uint32 voxelResolution = 72; ///< voxels sur la plus grande dimension
 				float32 falloff = 4.f;		 ///< exposant de la decroissance geodesique
 				uint32 smoothPasses = 2;	 ///< lissages finaux sur la surface (voxels)
-				/// (08/12/2026, etude-rig-tripo-19, D8) chaleur : quand le point de l'os le plus proche d'un sommet
+				/// (08/12/2026, D8) chaleur : quand le point de l'os le plus proche d'un sommet
 				/// tombe HORS du volume (os mal place, par exemple l'epaule derriere le dos), la visibilite se
 				/// teste vers le point du segment le plus proche de lui qui est DANS le volume. Faux : comme avant.
 				bool innerVisibility = false;
@@ -265,7 +282,7 @@ namespace nkentseu {
 		struct NkAutoWeightReport {
 				bool ok = false;
 				NkString message;
-				uint32 iterations = 0;	  ///< chaleur : iterations du gradient conjugue (somme)
+				uint32 iterations = 0;	///< chaleur : iterations du gradient conjugue (somme)
 				uint32 solidVoxels = 0; ///< voxels : interieur + surface
 				uint32 deformingBones = 0;
 		};
@@ -280,8 +297,8 @@ namespace nkentseu {
 		 * @return false si le calcul échoue (le compte rendu dit pourquoi).
 		 * @ingroup NKAnima
 		 */
-		bool NkAutoWeights(const NkSkinMesh &mesh, const NkArmature &arm, const NkAutoWeightOptions &opt, NkSkinWeights &out,
-						   NkAutoWeightReport *report = nullptr);
+		bool NkAutoWeights(const NkSkinMesh &mesh, const NkArmature &arm, const NkAutoWeightOptions &opt,
+						   NkSkinWeights &out, NkAutoWeightReport *report = nullptr);
 
 		// =====================================================================
 		// LA PEINTURE
@@ -290,11 +307,18 @@ namespace nkentseu {
 		 * @brief Le mode du pinceau de poids : ajouter, soustraire, lisser, remplacer.
 		 * @ingroup NKAnima
 		 */
-		enum class NkBrushMode : uint8 { NK_BrushMode_Add = 0, NK_BrushMode_Subtract, NK_BrushMode_Smooth, NK_BrushMode_Replace, NK_BrushMode_Count };
+		enum class NkBrushMode : uint8 {
+			NK_BrushMode_Add = 0,
+			NK_BrushMode_Subtract,
+			NK_BrushMode_Smooth,
+			NK_BrushMode_Replace,
+			NK_BrushMode_Count
+		};
 		/**
 		 * @brief Le nom affiché d'un mode de pinceau.
 		 * @param m Le mode.
-		 * @return « Ajouter », « Soustraire », « Lisser » ou « Remplacer » ; « ? » hors de l'énumération. Chaîne statique.
+		 * @return « Ajouter », « Soustraire », « Lisser » ou « Remplacer » ; « ? » hors de l'énumération. Chaîne
+		 * statique.
 		 * @ingroup NKAnima
 		 */
 		const char *NkBrushModeName(NkBrushMode m);
@@ -325,8 +349,8 @@ namespace nkentseu {
 		 * @return Le nombre de sommets changés.
 		 * @ingroup NKAnima
 		 */
-		uint32 NkApplyBrush(NkSkinWeights &w, const NkSkinMesh &mesh, const NkArmature &arm, int32 bone, const NkWeightBrush &brush,
-							const uint32 *verts, const float32 *factors, uint32 n);
+		uint32 NkApplyBrush(NkSkinWeights &w, const NkSkinMesh &mesh, const NkArmature &arm, int32 bone,
+							const NkWeightBrush &brush, const uint32 *verts, const float32 *factors, uint32 n);
 
 		/**
 		 * @brief Des valeurs par sommet (le dégradé) : chaque sommet vise un poids, atteint à la force donnée ;
@@ -343,8 +367,9 @@ namespace nkentseu {
 		 * @return Le nombre de sommets changés.
 		 * @ingroup NKAnima
 		 */
-		uint32 NkApplyWeightValues(NkSkinWeights &w, const NkSkinMesh &mesh, const NkArmature &arm, int32 bone, const NkWeightBrush &brush,
-								   const uint32 *verts, const float32 *values, uint32 n, float32 force);
+		uint32 NkApplyWeightValues(NkSkinWeights &w, const NkSkinMesh &mesh, const NkArmature &arm, int32 bone,
+								   const NkWeightBrush &brush, const uint32 *verts, const float32 *values, uint32 n,
+								   float32 force);
 
 		// =====================================================================
 		// LA VERIFICATION
@@ -356,13 +381,14 @@ namespace nkentseu {
 		 */
 		struct NkWeightCheck {
 				uint32 vertices = 0;
-				uint32 unweighted = 0;	   ///< aucun os ne les tire
-				uint32 wrongSums = 0;  ///< somme loin de 1
+				uint32 unweighted = 0;		  ///< aucun os ne les tire
+				uint32 wrongSums = 0;		  ///< somme loin de 1
 				uint32 tooManyInfluences = 0; ///< plus de 4 os
 				uint32 maxInfluences = 0;
-				NkVector<int32> orphanBones;	///< os deformants qui ne tirent aucun sommet
-				NkVector<int32> nonDeformingBones; ///< os non deformants qui ont des poids
+				NkVector<int32> orphanBones;		 ///< os deformants qui ne tirent aucun sommet
+				NkVector<int32> nonDeformingBones;	 ///< os non deformants qui ont des poids
 				NkVector<uint32> unweightedExamples; ///< les premiers sommets sans poids
+
 				/**
 				 * @brief Les poids sont-ils sains ?
 				 * @return true sans sommet sans poids, sans somme fausse, sans excès d'influences ni os orphelin.
@@ -370,6 +396,7 @@ namespace nkentseu {
 				bool Ok() const {
 					return unweighted == 0 && wrongSums == 0 && tooManyInfluences == 0 && orphanBones.Empty();
 				}
+
 				/**
 				 * @brief Une phrase par problème.
 				 * @param arm L'armature (les noms des os).
@@ -377,6 +404,7 @@ namespace nkentseu {
 				 */
 				NkString Describe(const NkArmature &arm) const;
 		};
+
 		/**
 		 * @brief Vérifie des poids.
 		 * @param w Les poids.
@@ -389,3 +417,5 @@ namespace nkentseu {
 
 	} // namespace anim
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKANIMA_NKSKINWEIGHTS_H__

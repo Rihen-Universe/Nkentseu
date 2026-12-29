@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkRigMannequin.cpp — les mannequins de test (voir NkRigMannequin.h) : une
 // fonction de distance signee (capsules effilees et ellipsoides fondus), puis
@@ -22,12 +24,14 @@ namespace nkentseu {
 				h = h < 0.f ? 0.f : (h > 1.f ? 1.f : h);
 				return b + (a - b) * h - k * h * (1.f - h);
 			}
+
 			/// Capsule EFFILEE : rayon r0 en a, r1 en b (distance approchee, suffisante ici).
 			float32 Capsule(const NkVec3f &p, const NkVec3f &a, const NkVec3f &b, float32 r0, float32 r1) {
 				float32 t = 0.f;
 				const float32 d = DistanceSegment(p, a, b, &t);
 				return d - (r0 + (r1 - r0) * t);
 			}
+
 			/// Ellipsoide (approximation d'Inigo Quilez, exacte sur la surface).
 			float32 Ellipsoide(const NkVec3f &p, const NkVec3f &c, const NkVec3f &r) {
 				const NkVec3f q = Sub(p, c);
@@ -58,7 +62,8 @@ namespace nkentseu {
 							d = Smin(d, Capsule(p, V(0.f, 0.56f, 0.28f), V(0.f, 0.7f, 0.42f), 0.09f, 0.07f), 0.04f);
 							d = Smin(d, Ellipsoide(p, V(0.f, 0.74f, 0.48f), V(0.085f, 0.085f, 0.11f)), 0.04f);
 							d = Smin(d, Capsule(p, V(0.f, 0.72f, 0.55f), V(0.f, 0.7f, 0.66f), 0.05f, 0.035f), 0.03f);
-							d = Smin(d, Capsule(p, V(0.f, 0.56f, -0.36f), V(0.f, 0.66f, -0.62f), 0.035f, 0.015f), 0.03f);
+							d = Smin(d, Capsule(p, V(0.f, 0.56f, -0.36f), V(0.f, 0.66f, -0.62f), 0.035f, 0.015f),
+									 0.03f);
 							for (int32 k = 0; k < 2; ++k) {
 								const float32 s = k == 0 ? 1.f : -1.f, x = s * 0.085f;
 								d = Smin(d, Capsule(p, V(x, 0.44f, 0.26f), V(x, 0.24f, 0.24f), 0.05f, 0.04f), 0.03f);
@@ -66,7 +71,8 @@ namespace nkentseu {
 								d = Smin(d, Ellipsoide(p, V(x, 0.028f, 0.29f), V(0.035f, 0.026f, 0.05f)), 0.015f);
 								d = Smin(d, Capsule(p, V(x, 0.47f, -0.27f), V(x, 0.3f, -0.2f), 0.07f, 0.045f), 0.03f);
 								d = Smin(d, Capsule(p, V(x, 0.3f, -0.2f), V(x, 0.15f, -0.3f), 0.04f, 0.03f), 0.015f);
-								d = Smin(d, Capsule(p, V(x, 0.15f, -0.3f), V(x, 0.05f, -0.29f), 0.028f, 0.026f), 0.012f);
+								d = Smin(d, Capsule(p, V(x, 0.15f, -0.3f), V(x, 0.05f, -0.29f), 0.028f, 0.026f),
+										 0.012f);
 								d = Smin(d, Ellipsoide(p, V(x, 0.028f, -0.27f), V(0.035f, 0.026f, 0.05f)), 0.015f);
 							}
 							return d;
@@ -81,13 +87,28 @@ namespace nkentseu {
 						for (int32 k = 0; k < 2; ++k) {
 							const float32 s = k == 0 ? 1.f : -1.f;
 							// Bras, avant-bras, main (plate), pouce.
-							d = Smin(d, Capsule(p, Arm(V(s * 0.17f, 1.41f, 0.f), s), Arm(V(s * 0.46f, 1.41f, 0.f), s), 0.05f, 0.042f), 0.025f);
-							d = Smin(d, Capsule(p, Arm(V(s * 0.46f, 1.41f, 0.f), s), Arm(V(s * 0.71f, 1.41f, 0.f), s), 0.042f, 0.033f), 0.015f);
-							d = Smin(d, Ellipsoide(p, Arm(V(s * 0.8f, 1.405f, 0.f), s), V(0.085f, 0.026f, 0.048f)), 0.02f);
+							d = Smin(d,
+									 Capsule(p, Arm(V(s * 0.17f, 1.41f, 0.f), s), Arm(V(s * 0.46f, 1.41f, 0.f), s),
+											 0.05f, 0.042f),
+									 0.025f);
+							d = Smin(d,
+									 Capsule(p, Arm(V(s * 0.46f, 1.41f, 0.f), s), Arm(V(s * 0.71f, 1.41f, 0.f), s),
+											 0.042f, 0.033f),
+									 0.015f);
+							d = Smin(d, Ellipsoide(p, Arm(V(s * 0.8f, 1.405f, 0.f), s), V(0.085f, 0.026f, 0.048f)),
+									 0.02f);
 							// Jambe : cuisse, tibia, pied (vers +Z).
-							d = Smin(d, Capsule(p, V(s * 0.095f, 0.92f, 0.f), V(s * 0.095f, 0.49f, 0.01f), 0.075f, 0.052f), 0.03f);
-							d = Smin(d, Capsule(p, V(s * 0.095f, 0.49f, 0.01f), V(s * 0.095f, 0.085f, -0.005f), 0.05f, 0.035f), 0.02f);
-							d = Smin(d, Capsule(p, V(s * 0.095f, 0.045f, -0.03f), V(s * 0.095f, 0.035f, 0.15f), 0.04f, 0.03f), 0.02f);
+							d = Smin(d,
+									 Capsule(p, V(s * 0.095f, 0.92f, 0.f), V(s * 0.095f, 0.49f, 0.01f), 0.075f, 0.052f),
+									 0.03f);
+							d = Smin(
+								d,
+								Capsule(p, V(s * 0.095f, 0.49f, 0.01f), V(s * 0.095f, 0.085f, -0.005f), 0.05f, 0.035f),
+								0.02f);
+							d = Smin(
+								d,
+								Capsule(p, V(s * 0.095f, 0.045f, -0.03f), V(s * 0.095f, 0.035f, 0.15f), 0.04f, 0.03f),
+								0.02f);
 						}
 						return d;
 					}
@@ -119,8 +140,13 @@ namespace nkentseu {
 			const NkVec3f o = V(-(float32)halfX * h, bmin.y - 2.f * h, bmin.z - 2.f * h);
 			const int32 ny = (int32)std::ceil((bmax.y - bmin.y) / h) + 5;
 			const int32 nz = (int32)std::ceil((bmax.z - bmin.z) / h) + 5;
-			auto N = [&](int32 i, int32 j, int32 k) { return (uint32)((k * ny + j) * nx + i); };
-			auto P = [&](int32 i, int32 j, int32 k) { return V(o.x + (float32)i * h, o.y + (float32)j * h, o.z + (float32)k * h); };
+			auto N = [&](int32 i, int32 j, int32 k) {
+				// L'indice du point (i, j, k) de la grille.
+				return (uint32)((k * ny + j) * nx + i);
+			};
+			auto P = [&](int32 i, int32 j, int32 k) {
+				return V(o.x + (float32)i * h, o.y + (float32)j * h, o.z + (float32)k * h);
+			};
 			NkVector<float32> val;
 			val.Resize((usize)nx * (usize)ny * (usize)nz, 1.f);
 			for (int32 k = 0; k < nz; ++k) {
@@ -133,8 +159,10 @@ namespace nkentseu {
 			// UN SOMMET PAR CELLULE TRAVERSEE : la moyenne des points de passage sur ses aretes.
 			NkVector<int32> vertexOf;
 			vertexOf.Resize((usize)nx * (usize)ny * (usize)nz, -1);
-			static const int32 kCorners[8][3] = {{0, 0, 0}, {1, 0, 0}, {0, 1, 0}, {1, 1, 0}, {0, 0, 1}, {1, 0, 1}, {0, 1, 1}, {1, 1, 1}};
-			static const int32 kEdges[12][2] = {{0, 1}, {2, 3}, {4, 5}, {6, 7}, {0, 2}, {1, 3}, {4, 6}, {5, 7}, {0, 4}, {1, 5}, {2, 6}, {3, 7}};
+			static const int32 kCorners[8][3] = {{0, 0, 0}, {1, 0, 0}, {0, 1, 0}, {1, 1, 0},
+												 {0, 0, 1}, {1, 0, 1}, {0, 1, 1}, {1, 1, 1}};
+			static const int32 kEdges[12][2] = {{0, 1}, {2, 3}, {4, 5}, {6, 7}, {0, 2}, {1, 3},
+												{4, 6}, {5, 7}, {0, 4}, {1, 5}, {2, 6}, {3, 7}};
 			for (int32 k = 0; k + 1 < nz; ++k) {
 				for (int32 j = 0; j + 1 < ny; ++j) {
 					for (int32 i = 0; i + 1 < nx; ++i) {

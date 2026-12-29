@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkSkinMesh.cpp — le maillage de la peau (voir NkSkinMesh.h).
 // =============================================================================
@@ -20,6 +22,7 @@ namespace nkentseu {
 					int32 x, y, z;
 					uint32 v;
 			};
+
 			bool Precedes(const Key &a, const Key &b) {
 				if (a.x != b.x) {
 					return a.x < b.x;
@@ -32,6 +35,7 @@ namespace nkentseu {
 				}
 				return a.v < b.v;
 			}
+
 			int32 Q(float32 v, float32 step) {
 				return (int32)std::floor(v / step);
 			}
@@ -53,7 +57,8 @@ namespace nkentseu {
 			}
 
 			/// Intersection rayon / triangle (Moller-Trumbore), t > 0 seulement.
-			bool RayTriangle(const NkVec3f &o, const NkVec3f &d, const NkVec3f &a, const NkVec3f &b, const NkVec3f &c, float32 *tOut = nullptr) {
+			bool RayTriangle(const NkVec3f &o, const NkVec3f &d, const NkVec3f &a, const NkVec3f &b, const NkVec3f &c,
+							 float32 *tOut = nullptr) {
 				const NkVec3f e1 = Sub(b, a), e2 = Sub(c, a);
 				const NkVec3f p = Cross(d, e2);
 				const float32 det = Dot(e1, p);
@@ -109,7 +114,8 @@ namespace nkentseu {
 			NkSort(keys.Data(), keys.Data() + n, Precedes);
 			rep.Resize(n, 0);
 			for (uint32 k = 0; k < n; ++k) {
-				const bool isNew = k == 0 || keys[k].x != keys[k - 1].x || keys[k].y != keys[k - 1].y || keys[k].z != keys[k - 1].z;
+				const bool isNew =
+					k == 0 || keys[k].x != keys[k - 1].x || keys[k].y != keys[k - 1].y || keys[k].z != keys[k - 1].z;
 				if (isNew) {
 					welded.PushBack(keys[k].v);
 				}
@@ -133,16 +139,21 @@ namespace nkentseu {
 					}
 				}
 			}
+
 			// Tri des paires (a, b) puis compactage : CSR sans doublon.
 			struct P {
 					uint32 a, b;
 			};
+
 			NkVector<P> pp;
 			pp.Resize((uint32)pairs.Size() / 2u);
 			for (uint32 k = 0; k < (uint32)pp.Size(); ++k) {
 				pp[k] = P{pairs[k * 2], pairs[k * 2 + 1]};
 			}
-			NkSort(pp.Data(), pp.Data() + pp.Size(), [](const P &x, const P &y) { return x.a != y.a ? x.a < y.a : x.b < y.b; });
+			NkSort(pp.Data(), pp.Data() + pp.Size(), [](const P &x, const P &y) {
+				// Ordonne par le premier sommet, puis par le second.
+				return x.a != y.a ? x.a < y.a : x.b < y.b;
+			});
 			adjStart.Resize(ns + 1, 0);
 			uint32 current = 0;
 			for (uint32 k = 0; k < (uint32)pp.Size(); ++k) {
@@ -205,8 +216,8 @@ namespace nkentseu {
 			return paired;
 		}
 
-		void NkSkinMesh::ComputeNormals(const NkVec3f *pos, uint32 n, const uint32 *idx, uint32 nIdx, const NkVector<uint32> *rp,
-										NkVector<NkVec3f> &out) {
+		void NkSkinMesh::ComputeNormals(const NkVec3f *pos, uint32 n, const uint32 *idx, uint32 nIdx,
+										const NkVector<uint32> *rp, NkVector<NkVec3f> &out) {
 			out.Resize(n, V(0.f, 0.f, 0.f));
 			for (uint32 i = 0; i < n; ++i) {
 				out[i] = V(0.f, 0.f, 0.f);
@@ -250,7 +261,8 @@ namespace nkentseu {
 		bool NkSkinMesh::Contains(const NkVec3f &p) const {
 			// Trois directions LEGEREMENT de biais : un rayon exactement dans l'axe
 			// rencontre les aretes des maillages de grille.
-			const NkVec3f dirs[3] = {Norm(V(1.f, 0.0123f, 0.0371f)), Norm(V(0.0213f, 1.f, 0.0157f)), Norm(V(0.0311f, 0.0177f, 1.f))};
+			const NkVec3f dirs[3] = {Norm(V(1.f, 0.0123f, 0.0371f)), Norm(V(0.0213f, 1.f, 0.0157f)),
+									 Norm(V(0.0311f, 0.0177f, 1.f))};
 			int32 inside = 0;
 			const uint32 nt = TriangleCount();
 			for (uint32 r = 0; r < 3; ++r) {
@@ -279,7 +291,9 @@ namespace nkentseu {
 			const uint32 nt = TriangleCount();
 			for (uint32 k = 0; k < nt; ++k) {
 				float32 t = 0.f;
-				if (!RayTriangle(o, dir, positions[indices[k * 3]], positions[indices[k * 3 + 1]], positions[indices[k * 3 + 2]], &t) || t <= 0.f) {
+				if (!RayTriangle(o, dir, positions[indices[k * 3]], positions[indices[k * 3 + 1]],
+								 positions[indices[k * 3 + 2]], &t) ||
+					t <= 0.f) {
 					continue;
 				}
 				if (std::fabs(t - t0) <= eps || std::fabs(t - t1) <= eps) {

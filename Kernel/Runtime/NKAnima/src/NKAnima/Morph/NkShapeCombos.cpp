@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // Morph/NkShapeCombos.cpp : les formes de combinaison et les intermediaires
 // (voir NkShapeCombos.h).
@@ -10,25 +12,30 @@ namespace nkentseu {
 
 		namespace {
 			uint32 gShapeComboMutations = 0u;
+
 			bool Mute(uint32 bit) {
 				return (gShapeComboMutations & bit) != 0u;
 			}
+
 			bool IsValidIndex(int32 k, uint32 count) {
 				return k >= 1 && (uint32)k < count;
 			}
+
 			bool IsValidGroup(const NkShapeInBetween &g, uint32 count) {
 				if (!IsValidIndex(g.primary, count) || g.shapes.Empty() || g.shapes.Size() != g.at.Size()) {
 					return false;
 				}
 				float32 previous = 0.f;
 				for (usize i = 0; i < g.shapes.Size(); ++i) {
-					if (!IsValidIndex(g.shapes[i], count) || g.shapes[i] == g.primary || !(g.at[i] > previous) || !(g.at[i] < 1.f)) {
+					if (!IsValidIndex(g.shapes[i], count) || g.shapes[i] == g.primary || !(g.at[i] > previous) ||
+						!(g.at[i] < 1.f)) {
 						return false;
 					}
 					previous = g.at[i];
 				}
 				return true;
 			}
+
 			bool IsValidCombination(const NkShapeCombination &c, uint32 count) {
 				if (!IsValidIndex(c.shape, count) || c.drivers.Empty()) {
 					return false;
@@ -45,6 +52,7 @@ namespace nkentseu {
 		void NkShapeComboSetMutations(uint32 bits) noexcept {
 			gShapeComboMutations = bits;
 		}
+
 		uint32 NkShapeComboMutations() noexcept {
 			return gShapeComboMutations;
 		}
@@ -120,8 +128,14 @@ namespace nkentseu {
 						weights[g.shapes[i]] = 0.f;
 					}
 					// La station i : 0 = la base, 1..n = les intermediaires, n+1 = la forme pleine.
-					auto Position = [&](uint32 i) { return i == 0 ? 0.f : (i <= n ? g.at[i - 1] : 1.f); };
-					auto Shape = [&](uint32 i) { return i == 0 ? -1 : (i <= n ? g.shapes[i - 1] : g.primary); };
+					auto Position = [&](uint32 i) {
+						// La position de l'étape i sur [0, 1].
+						return i == 0 ? 0.f : (i <= n ? g.at[i - 1] : 1.f);
+					};
+					auto Shape = [&](uint32 i) {
+						// La forme de l'étape i ; -1 pour le départ.
+						return i == 0 ? -1 : (i <= n ? g.shapes[i - 1] : g.primary);
+					};
 					uint32 s = 0;
 					while (s < n && v > Position(s + 1)) {
 						++s;

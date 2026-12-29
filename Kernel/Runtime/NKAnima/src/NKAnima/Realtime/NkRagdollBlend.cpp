@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // Realtime/NkRagdollBlend.cpp — le ragdoll leger et la bascule (voir l'en-tete).
 // =============================================================================
@@ -12,6 +14,7 @@ namespace nkentseu {
 				char LowerChar(char c) {
 					return (c >= 'A' && c <= 'Z') ? (char)(c + 32) : c;
 				}
+
 				bool Contains(const char *name, const char *word) {
 					for (; *name != '\0'; ++name) {
 						const char *a = name, *b = word;
@@ -24,16 +27,19 @@ namespace nkentseu {
 					}
 					return false;
 				}
+
 				bool IsSpine(const char *name) {
 					return Contains(name, "spine") || Contains(name, "chest") || Contains(name, "neck") ||
 						   Contains(name, "hip") || Contains(name, "pelvis") || Contains(name, "head") ||
 						   Contains(name, "torso") || Contains(name, "colonne") || Contains(name, "cou");
 				}
+
 				/// Distance entre les bouts de deux segments (l1, l2) qui font l'angle `theta`.
 				float32 OpeningAngle(float32 l1, float32 l2, float32 theta) {
 					const float32 d2 = l1 * l1 + l2 * l2 - 2.f * l1 * l2 * std::cos(theta);
 					return std::sqrt(d2 > 0.f ? d2 : 0.f);
 				}
+
 				/// Un repere orthonorme depuis deux directions (u, puis v dans le plan).
 				NkRtQuat FrameRotation(const NkVec3f &u0, const NkVec3f &v0) {
 					const NkVec3f u = Normalize(u0, V3(0.f, 1.f, 0.f));
@@ -94,7 +100,8 @@ namespace nkentseu {
 					// Un joint « branche » (bassin, poitrine) est rigidifie plus bas.
 					if (rig.ChildCount((uint32)parentIndex) > 1u)
 						continue;
-					const float32 l1 = Distance(p[(uint32)gp], p[(uint32)parentIndex]), l2 = Distance(p[(uint32)parentIndex], p[j]);
+					const float32 l1 = Distance(p[(uint32)gp], p[(uint32)parentIndex]),
+								  l2 = Distance(p[(uint32)parentIndex], p[j]);
 					const NkVec3f u = Normalize(Sub(p[(uint32)gp], p[(uint32)parentIndex]), V3(0.f, 1.f, 0.f));
 					const NkVec3f v = Normalize(Sub(p[j], p[(uint32)parentIndex]), V3(0.f, -1.f, 0.f));
 					const float32 theta = std::acos(Clamp(Dot(u, v), -1.f, 1.f)); // 180 deg : tendu
@@ -145,8 +152,8 @@ namespace nkentseu {
 						for (uint32 b = a + 1; b < (uint32)cluster.Size(); ++b) {
 							const uint32 ia = cluster[a], ib = cluster[b];
 							// Le parent de la branche : il garde sa propre flexion.
-							if ((parentIndex >= 0 && (ia == (uint32)parentIndex || ib == (uint32)parentIndex)) && ia != iv && ib != iv &&
-								ia != j && ib != j)
+							if ((parentIndex >= 0 && (ia == (uint32)parentIndex || ib == (uint32)parentIndex)) &&
+								ia != iv && ib != iv && ia != j && ib != j)
 								continue;
 							const float32 l = Distance(p[ia], p[ib]);
 							Constrain(ia, ib, l, l, false);
@@ -193,7 +200,8 @@ namespace nkentseu {
 					return;
 				const NkRtRig &rig = *mRig;
 				const math::NkMat4f *departure = NkRtMutated(NK_RtMutation_Ragdoll_From_Bind) ? mBind.Data() : now;
-				const bool noVelocity = NkRtMutated(NK_RtMutation_Ragdoll_No_Velocity) || prev == nullptr || dtPrev <= 0.f;
+				const bool noVelocity =
+					NkRtMutated(NK_RtMutation_Ragdoll_No_Velocity) || prev == nullptr || dtPrev <= 0.f;
 				const float32 h = settings.substep;
 				const uint32 n = mJoints;
 				for (uint32 j = 0; j < (uint32)mX.Size(); ++j) {
@@ -346,7 +354,8 @@ namespace nkentseu {
 					const NkRtQuat dp = parentIndex >= 0 ? mDelta[(uint32)parentIndex] : QIdentity();
 					const int32 c = rig.FirstChild(j);
 					if (mVirtual[j] >= 0 && c >= 0) {
-						const NkRtQuat f = FrameRotation(Sub(mX[(uint32)c], mX[j]), Sub(mX[(uint32)mVirtual[j]], mX[j]));
+						const NkRtQuat f =
+							FrameRotation(Sub(mX[(uint32)c], mX[j]), Sub(mX[(uint32)mVirtual[j]], mX[j]));
 						mDelta[j] = QNormalize(QMul(f, QConj(mF0[j])));
 					} else if (c >= 0 && Length(mD0[j]) > 1e-6f) {
 						const NkVec3f d0 = QRotate(dp, mD0[j]);
@@ -387,11 +396,12 @@ namespace nkentseu {
 				return ragdoll.Setup(rig, bindWorld, mass);
 			}
 
-			void NkRagdollBlend::Trigger(const math::NkMat4f *now, const math::NkMat4f *prev, float32 dtPrev, uint32 joint,
-										 const NkVec3f &dv) {
+			void NkRagdollBlend::Trigger(const math::NkMat4f *now, const math::NkMat4f *prev, float32 dtPrev,
+										 uint32 joint, const NkVec3f &dv) {
 				if (!ragdoll.Ready())
 					return;
-				if (mPhase == NkRagdollPhase::NK_RagdollPhase_Animated || mPhase == NkRagdollPhase::NK_RagdollPhase_Getting_Up)
+				if (mPhase == NkRagdollPhase::NK_RagdollPhase_Animated ||
+					mPhase == NkRagdollPhase::NK_RagdollPhase_Getting_Up)
 					ragdoll.Start(now, prev, dtPrev);
 				ragdoll.ApplyImpulse(joint, dv);
 				mPhase = NkRagdollPhase::NK_RagdollPhase_Falling;
@@ -400,7 +410,8 @@ namespace nkentseu {
 			}
 
 			void NkRagdollBlend::StartGetUp() {
-				if (mPhase == NkRagdollPhase::NK_RagdollPhase_Ragdoll || mPhase == NkRagdollPhase::NK_RagdollPhase_Falling) {
+				if (mPhase == NkRagdollPhase::NK_RagdollPhase_Ragdoll ||
+					mPhase == NkRagdollPhase::NK_RagdollPhase_Falling) {
 					ragdoll.ReadPose(mFrozen.Data());
 					mPhase = NkRagdollPhase::NK_RagdollPhase_Getting_Up;
 					mTime = 0.f;
@@ -419,7 +430,7 @@ namespace nkentseu {
 			}
 
 			void NkRagdollBlend::Blend(const NkRtRig &rig, const math::NkMat4f *a, const math::NkMat4f *b, float32 t,
-										  math::NkMat4f *out) {
+									   math::NkMat4f *out) {
 				rig.WorldToLocal(a, mLa.Data());
 				rig.WorldToLocal(b, mLb.Data());
 				for (uint32 j = 0; j < rig.Count(); ++j)
@@ -470,7 +481,8 @@ namespace nkentseu {
 				mDeltaFrame = delta;
 			}
 
-			void NkRagdollBlend::Update(const NkRtRig &rig, math::NkMat4f *world, float32 dt, const NkRtGround &ground) {
+			void NkRagdollBlend::Update(const NkRtRig &rig, math::NkMat4f *world, float32 dt,
+										const NkRtGround &ground) {
 				const uint32 n = rig.Count();
 				switch (mPhase) {
 					case NkRagdollPhase::NK_RagdollPhase_Animated:

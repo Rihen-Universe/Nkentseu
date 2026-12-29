@@ -1,5 +1,10 @@
 #pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+
+#ifndef __NKENTSEU_NKANIMA_NKRTEASE_H__
+#define __NKENTSEU_NKANIMA_NKRTEASE_H__
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // Realtime/NkRtEase.h — LES LOIS DE TEMPS d'un mouvement fabrique (13/10/2026).
 //
@@ -41,8 +46,8 @@ namespace nkentseu {
 		namespace rt {
 
 			/**
-			 * @brief La secousse minimale (10u^3 - 15u^4 + 6u^5) : 0 en 0, 1 en 1, vitesse et accélération nulles aux deux
-			 *        bouts.
+			 * @brief La secousse minimale (10u^3 - 15u^4 + 6u^5) : 0 en 0, 1 en 1, vitesse et accélération nulles aux
+			 * deux bouts.
 			 * @param u L'avancement, borné à [0, 1].
 			 * @return La valeur, de 0 à 1.
 			 * @ingroup NKAnima
@@ -56,9 +61,10 @@ namespace nkentseu {
 			struct NkRtEnvelope {
 					float32 attack = 0.f, hold = 0.f, release = 0.f;
 			};
+
 			/**
-			 * @brief Le poids de l'enveloppe à l'instant `t` : il monte à secousse minimale pendant l'attaque, vaut 1 pendant
-			 *        la tenue, redescend à secousse minimale pendant la relâche.
+			 * @brief Le poids de l'enveloppe à l'instant `t` : il monte à secousse minimale pendant l'attaque, vaut 1
+			 * pendant la tenue, redescend à secousse minimale pendant la relâche.
 			 * @param e L'enveloppe.
 			 * @param t Le temps depuis le début de l'enveloppe, en secondes.
 			 * @return Le poids, de 0 à 1 ; 0 avant le début et après la fin.
@@ -67,8 +73,8 @@ namespace nkentseu {
 			[[nodiscard]] float32 NkRtEnvelopeWeight(const NkRtEnvelope &e, float32 t) noexcept;
 
 			/**
-			 * @brief Une fenêtre à bords doux : 0 hors de ]start, end[, 1 au milieu ; elle s'ouvre en `rise` secondes et se
-			 *        referme en `fall`, à secousse minimale.
+			 * @brief Une fenêtre à bords doux : 0 hors de ]start, end[, 1 au milieu ; elle s'ouvre en `rise` secondes
+			 * et se referme en `fall`, à secousse minimale.
 			 * @param t L'instant, en secondes.
 			 * @param start L'ouverture, en secondes.
 			 * @param end La fermeture, en secondes.
@@ -77,11 +83,12 @@ namespace nkentseu {
 			 * @return Le poids, de 0 à 1.
 			 * @ingroup NKAnima
 			 */
-			[[nodiscard]] float32 NkRtWindow(float32 t, float32 start, float32 end, float32 rise, float32 fall) noexcept;
+			[[nodiscard]] float32 NkRtWindow(float32 t, float32 start, float32 end, float32 rise,
+											 float32 fall) noexcept;
 
 			/**
-			 * @brief L'interpolation d'Hermite sur u de 0 à 1 : la valeur `p0` et la pente `m0` au départ, `p1` et `m1` à
-			 *        l'arrivée.
+			 * @brief L'interpolation d'Hermite sur u de 0 à 1 : la valeur `p0` et la pente `m0` au départ, `p1` et `m1`
+			 * à l'arrivée.
 			 * @param u L'avancement, de 0 à 1.
 			 * @param p0 La valeur au départ.
 			 * @param m0 La pente au départ, par unité de u (une vitesse fois la durée).
@@ -119,8 +126,8 @@ namespace nkentseu {
 			[[nodiscard]] float32 NkRtBallisticTime(float32 v0, float32 g) noexcept;
 
 			/**
-			 * @brief Une secousse brève : elle monte en ligne droite de 0 à 1 en `rise` secondes, puis retombe en carré à 0 en
-			 *        `fall`.
+			 * @brief Une secousse brève : elle monte en ligne droite de 0 à 1 en `rise` secondes, puis retombe en carré
+			 * à 0 en `fall`.
 			 * @param u Le temps depuis son début, en secondes.
 			 * @param rise La durée de la montée, en secondes.
 			 * @param fall La durée de la retombée, en secondes.
@@ -132,3 +139,5 @@ namespace nkentseu {
 		} // namespace rt
 	} // namespace anim
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKANIMA_NKRTEASE_H__

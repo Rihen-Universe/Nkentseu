@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // Clip/NkClipEvents.cpp : les evenements d'un clip (voir NkClipEvents.h).
 // =============================================================================
@@ -11,9 +13,11 @@ namespace nkentseu {
 
 		namespace {
 			uint32 gClipEventMutations = 0u;
+
 			bool Mute(uint32 bit) {
 				return (gClipEventMutations & bit) != 0u;
 			}
+
 			constexpr float64 kMaxCycles = 100000.0; // au-dela, un saut de temps absurde : on s'arrete
 
 			/// Dans [lo, hi] avec les bornes ouvertes ou fermees.
@@ -27,6 +31,7 @@ namespace nkentseu {
 		void NkClipEventSetMutations(uint32 bits) noexcept {
 			gClipEventMutations = bits;
 		}
+
 		uint32 NkClipEventMutations() noexcept {
 			return gClipEventMutations;
 		}
@@ -42,8 +47,8 @@ namespace nkentseu {
 			events.Insert(events.Begin() + i, e);
 		}
 
-		uint32 NkClipEventTrack::Collect(float32 duration, bool loop, float32 elapsed0, float32 elapsed1, NkVector<uint32> &out,
-										 bool includeStart) const {
+		uint32 NkClipEventTrack::Collect(float32 duration, bool loop, float32 elapsed0, float32 elapsed1,
+										 NkVector<uint32> &out, bool includeStart) const {
 			const usize start = out.Size();
 			if (events.Empty()) {
 				return 0u;

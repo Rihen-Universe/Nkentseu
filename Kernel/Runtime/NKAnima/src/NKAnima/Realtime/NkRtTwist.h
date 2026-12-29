@@ -1,5 +1,10 @@
 #pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+
+#ifndef __NKENTSEU_NKANIMA_NKRTTWIST_H__
+#define __NKENTSEU_NKANIMA_NKRTTWIST_H__
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkRtTwist.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -61,10 +66,11 @@ namespace nkentseu {
 
 			// ── 1. MESURER ────────────────────────────────────────────────────
 			/**
-			 * @brief Décompose q = balancement * torsion : la torsion tourne autour de `axisUnit`, l'axe du balancement lui
-			 *        est perpendiculaire.
+			 * @brief Décompose q = balancement * torsion : la torsion tourne autour de `axisUnit`, l'axe du balancement
+			 * lui est perpendiculaire.
 			 * @param q La rotation.
-			 * @param axisUnit L'axe de torsion, unitaire, exprimé dans le repère de départ de q (celui que q transforme).
+			 * @param axisUnit L'axe de torsion, unitaire, exprimé dans le repère de départ de q (celui que q
+			 * transforme).
 			 * @param swing Reçoit le balancement.
 			 * @param twist Reçoit la torsion.
 			 * @ingroup NKAnima
@@ -81,26 +87,28 @@ namespace nkentseu {
 			[[nodiscard]] float32 NkRtTwistAngle(const NkRtQuat &q, const NkVec3f &axisUnit) noexcept;
 
 			/**
-			 * @brief La torsion d'un os autour de son propre axe, depuis sa rotation locale de référence : local = refLocal *
-			 *        delta, et la torsion est celle de delta.
+			 * @brief La torsion d'un os autour de son propre axe, depuis sa rotation locale de référence : local =
+			 * refLocal * delta, et la torsion est celle de delta.
 			 * @param refLocal La rotation locale de référence (la pose de liaison).
 			 * @param local La rotation locale courante.
 			 * @param boneAxisLocal L'axe de l'os, dans son propre repère, unitaire.
 			 * @return L'angle, en radians.
 			 * @ingroup NKAnima
 			 */
-			[[nodiscard]] float32 NkRtBoneTwist(const NkRtQuat &refLocal, const NkRtQuat &local, const NkVec3f &boneAxisLocal) noexcept;
+			[[nodiscard]] float32 NkRtBoneTwist(const NkRtQuat &refLocal, const NkRtQuat &local,
+												const NkVec3f &boneAxisLocal) noexcept;
 
 			/**
-			 * @brief La torsion d'un os autour de l'axe de son parent (la main autour de l'avant-bras) : local = delta *
-			 *        refLocal, et la torsion est celle de delta.
+			 * @brief La torsion d'un os autour de l'axe de son parent (la main autour de l'avant-bras) : local = delta
+			 * * refLocal, et la torsion est celle de delta.
 			 * @param refLocal La rotation locale de référence.
 			 * @param local La rotation locale courante.
 			 * @param parentAxisLocal L'axe du parent, dans le repère du parent, unitaire.
 			 * @return L'angle, en radians.
 			 * @ingroup NKAnima
 			 */
-			[[nodiscard]] float32 NkRtChildTwist(const NkRtQuat &refLocal, const NkRtQuat &local, const NkVec3f &parentAxisLocal) noexcept;
+			[[nodiscard]] float32 NkRtChildTwist(const NkRtQuat &refLocal, const NkRtQuat &local,
+												 const NkVec3f &parentAxisLocal) noexcept;
 
 			// ── 2. BORNER ET REPORTER ────────────────────────────────────────
 			/**
@@ -121,10 +129,10 @@ namespace nkentseu {
 			};
 
 			/**
-			 * @brief Borne la torsion de l'os enfant (autour de l'axe de son parent) et reporte l'excédent sur le parent, qui
-			 *        tourne d'autant autour de cet axe.
-			 * Le produit parentLocal * childLocal (l'orientation de l'enfant dans le repère du grand-parent) ne change pas.
-			 * Dans la borne, rien n'est fait : les deux rotations sont rendues au bit près.
+			 * @brief Borne la torsion de l'os enfant (autour de l'axe de son parent) et reporte l'excédent sur le
+			 * parent, qui tourne d'autant autour de cet axe. Le produit parentLocal * childLocal (l'orientation de
+			 * l'enfant dans le repère du grand-parent) ne change pas. Dans la borne, rien n'est fait : les deux
+			 * rotations sont rendues au bit près.
 			 * @param parentLocal La rotation locale du parent ; modifiée en place.
 			 * @param childLocal La rotation locale de l'enfant ; modifiée en place.
 			 * @param childRef La rotation locale de référence de l'enfant.
@@ -138,10 +146,10 @@ namespace nkentseu {
 
 			/**
 			 * @brief L'inverse : borne la torsion d'un os autour de son axe et rend l'excédent à son enfant.
-			 * Pour un squelette dont l'os ne se tord jamais (la pronation est portée par la main, l'avant-bras ne fait que
-			 * plier) et qu'une IK a tordu. L'os tourne en sens inverse autour de son axe, l'enfant d'autant dans l'autre sens
-			 * ; le produit boneLocal * childLocal ne change pas : l'enfant garde son orientation dans le monde, et sa place
-			 * s'il est attaché sur l'axe de l'os.
+			 * Pour un squelette dont l'os ne se tord jamais (la pronation est portée par la main, l'avant-bras ne fait
+			 * que plier) et qu'une IK a tordu. L'os tourne en sens inverse autour de son axe, l'enfant d'autant dans
+			 * l'autre sens ; le produit boneLocal * childLocal ne change pas : l'enfant garde son orientation dans le
+			 * monde, et sa place s'il est attaché sur l'axe de l'os.
 			 * @param boneLocal La rotation locale de l'os ; modifiée en place.
 			 * @param childLocal La rotation locale de l'enfant ; modifiée en place.
 			 * @param boneRef La rotation locale de référence de l'os.
@@ -159,8 +167,10 @@ namespace nkentseu {
 			 * @ingroup NKAnima
 			 */
 			enum NkRtTwistMode : uint32 {
-				NK_RtTwistMode_Follow_Child = 0u, ///< la torsion de l'os SUIVANT se repartit de l'origine (0) au bout (1)
-				NK_RtTwistMode_Hold_Parent = 1u,  ///< la torsion de l'os lui-meme est retenue a l'origine (-1), entiere au bout (0)
+				NK_RtTwistMode_Follow_Child =
+					0u, ///< la torsion de l'os SUIVANT se repartit de l'origine (0) au bout (1)
+				NK_RtTwistMode_Hold_Parent =
+					1u, ///< la torsion de l'os lui-meme est retenue a l'origine (-1), entiere au bout (0)
 			};
 
 			/**
@@ -177,30 +187,32 @@ namespace nkentseu {
 			 */
 			struct NkRtTwistChain {
 					NkRtTwistMode mode = NK_RtTwistMode_Follow_Child;
-					uint32 count = 0;						 ///< le nombre de stations, l'os compris
+					uint32 count = 0;					   ///< le nombre de stations, l'os compris
 					float32 s[kNkRtTwistMaxStations] = {}; ///< leur place le long de l'os, croissante
 					/// La PART de la torsion que porte la peau de chaque station : 0, elle
 					/// reste avec le parent de l'os ; 1, elle tourne de toute la torsion.
 					float32 a[kNkRtTwistMaxStations] = {};
 					uint32 self = 0; ///< le rang de la station de l'os lui-meme
 			};
+
 			/**
 			 * @brief Une chaîne à `twistBones` os de torsion, régulièrement placés.
 			 * Suivre l'enfant : l'os à 0, puis 1/n, 2/n... 1. Retenir le parent : 0, 1/n... (n-1)/n, puis l'os à 1.
 			 * @param mode La façon de répartir.
 			 * @param twistBones Le nombre d'os de torsion, de 1 à kNkRtTwistMaxStations - 1.
-			 * @param jointKeepsShare false : les stations portent toute la torsion (parts 0, 1/n... 1) et l'articulation au
-			 *                        bout ne voit plus aucun saut ; true : l'articulation garde sa part et n os de torsion
-			 *                        font n + 1 sauts égaux, pour une peau dont l'articulation a été faite pour absorber une
-			 *                        torsion.
+			 * @param jointKeepsShare false : les stations portent toute la torsion (parts 0, 1/n... 1) et
+			 * l'articulation au bout ne voit plus aucun saut ; true : l'articulation garde sa part et n os de torsion
+			 *                        font n + 1 sauts égaux, pour une peau dont l'articulation a été faite pour
+			 * absorber une torsion.
 			 * @return La chaîne.
 			 * @ingroup NKAnima
 			 */
-			[[nodiscard]] NkRtTwistChain NkRtMakeTwistChain(NkRtTwistMode mode, uint32 twistBones, bool jointKeepsShare = false) noexcept;
+			[[nodiscard]] NkRtTwistChain NkRtMakeTwistChain(NkRtTwistMode mode, uint32 twistBones,
+															bool jointKeepsShare = false) noexcept;
 
 			/**
-			 * @brief De combien la station `k` tourne autour de l'axe de l'os, dans le repère de l'os : a_k * twist pour
-			 *        suivre l'enfant, -(1 - a_k) * twist pour retenir le parent.
+			 * @brief De combien la station `k` tourne autour de l'axe de l'os, dans le repère de l'os : a_k * twist
+			 * pour suivre l'enfant, -(1 - a_k) * twist pour retenir le parent.
 			 * @param chain La chaîne.
 			 * @param k Le rang de la station.
 			 * @param twist La torsion à répartir, en radians.
@@ -221,10 +233,10 @@ namespace nkentseu {
 			[[nodiscard]] float32 NkRtTwistSkinShare(const NkRtTwistChain &chain, float32 s) noexcept;
 
 			/**
-			 * @brief Le plus grand saut de torsion entre deux voisins le long de la chaîne : ce qu'une peau attachée à ces
-			 *        stations doit absorber sur un seul intervalle.
-			 * C'est la mesure d'un banc : elle lit les angles posés, elle ne les suppose pas. Sans chaîne, ou avec des
-			 * stations qui ne tournent pas, le saut est la torsion entière.
+			 * @brief Le plus grand saut de torsion entre deux voisins le long de la chaîne : ce qu'une peau attachée à
+			 * ces stations doit absorber sur un seul intervalle. C'est la mesure d'un banc : elle lit les angles posés,
+			 * elle ne les suppose pas. Sans chaîne, ou avec des stations qui ne tournent pas, le saut est la torsion
+			 * entière.
 			 * @param chain La chaîne.
 			 * @param twist La torsion à répartir, en radians.
 			 * @param stationAngle L'angle réel de chaque station autour de l'axe, dans le repère de l'os (celui de l'os
@@ -232,13 +244,13 @@ namespace nkentseu {
 			 * @return Le saut signé, en radians.
 			 * @ingroup NKAnima
 			 */
-			[[nodiscard]] float32 NkRtTwistMaxStep(const NkRtTwistChain &chain, float32 twist, const float32 *stationAngle) noexcept;
+			[[nodiscard]] float32 NkRtTwistMaxStep(const NkRtTwistChain &chain, float32 twist,
+												   const float32 *stationAngle) noexcept;
 
 			/**
-			 * @brief Répartit le poids de peau d'un sommet : son poids sur `boneJoint` est partagé entre les deux stations qui
-			 *        encadrent sa place `s` le long de l'os.
-			 * S'il faut plus de cases qu'il n'y en a, les plus faibles influences sont fondues dans la plus forte : la somme
-			 * des poids est gardée.
+			 * @brief Répartit le poids de peau d'un sommet : son poids sur `boneJoint` est partagé entre les deux
+			 * stations qui encadrent sa place `s` le long de l'os. S'il faut plus de cases qu'il n'y en a, les plus
+			 * faibles influences sont fondues dans la plus forte : la somme des poids est gardée.
 			 * @param joints Les joints des influences du sommet ; modifiés en place.
 			 * @param weights Les poids des influences (poids nul : case libre) ; modifiés en place.
 			 * @param influenceCount Le nombre de cases.
@@ -249,9 +261,11 @@ namespace nkentseu {
 			 * @return Le poids déplacé hors de sa station (0 : rien perdu).
 			 * @ingroup NKAnima
 			 */
-			float32 NkRtTwistReweight(uint32 *joints, float32 *weights, uint32 influenceCount, uint32 boneJoint, float32 s,
-									  const NkRtTwistChain &chain, const uint32 *stationJoint) noexcept;
+			float32 NkRtTwistReweight(uint32 *joints, float32 *weights, uint32 influenceCount, uint32 boneJoint,
+									  float32 s, const NkRtTwistChain &chain, const uint32 *stationJoint) noexcept;
 
 		} // namespace rt
 	} // namespace anim
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKANIMA_NKRTTWIST_H__

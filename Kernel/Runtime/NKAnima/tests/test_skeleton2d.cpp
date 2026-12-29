@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKAnima/tests/test_skeleton2d.cpp — LE SQUELETTE 2D (R30, 02/10/2026).
 //
@@ -77,8 +79,8 @@ namespace {
 // (s1)
 TEST_CASE(NKAnima, SKELETON2D_s1_TemplatesAndModeTwo) {
 	anim::NkSkeleton2D s;
-	ASSERT_TRUE(anim::NkMakeSkeleton2D(anim::NkSkeleton2DTemplate::NK_Skeleton2DTemplate_Humanoid, math::NkVec2f(-0.5f, 0.f),
-									   math::NkVec2f(0.5f, 2.f), s));
+	ASSERT_TRUE(anim::NkMakeSkeleton2D(anim::NkSkeleton2DTemplate::NK_Skeleton2DTemplate_Humanoid,
+									   math::NkVec2f(-0.5f, 0.f), math::NkVec2f(0.5f, 2.f), s));
 	ASSERT_EQUAL(16u, s.Count());
 	ASSERT_TRUE(s.Validate());
 	for (uint32 k = 0; k < s.Count(); ++k) {
@@ -95,12 +97,14 @@ TEST_CASE(NKAnima, SKELETON2D_s1_TemplatesAndModeTwo) {
 	ASSERT_TRUE(Close(g.x, -d.x) && Close(g.y, d.y));
 	for (uint8 t = 0; t < (uint8)anim::NkSkeleton2DTemplate::NK_Skeleton2DTemplate_Count; ++t) {
 		anim::NkSkeleton2D m;
-		ASSERT_TRUE(anim::NkMakeSkeleton2D((anim::NkSkeleton2DTemplate)t, math::NkVec2f(-1.f, 0.f), math::NkVec2f(1.f, 1.f), m));
+		ASSERT_TRUE(anim::NkMakeSkeleton2D((anim::NkSkeleton2DTemplate)t, math::NkVec2f(-1.f, 0.f),
+										   math::NkVec2f(1.f, 1.f), m));
 		ASSERT_TRUE(m.Count() >= 1u && m.Validate());
 	}
 	// CONTRE-EPREUVE : un os qui sort du plan (rotation autour de X) -> refuse.
 	anim::NkSkeleton2D tilted = s;
-	tilted.skeleton.bones[3].bindPose = tilted.skeleton.bones[3].bindPose * math::NkMat4f::RotationX(math::NkAngle(30.f));
+	tilted.skeleton.bones[3].bindPose =
+		tilted.skeleton.bones[3].bindPose * math::NkMat4f::RotationX(math::NkAngle(30.f));
 	const char *reason = nullptr;
 	ASSERT_FALSE(tilted.Validate(&reason));
 	ASSERT_TRUE(reason != nullptr);
@@ -118,7 +122,8 @@ TEST_CASE(NKAnima, SKELETON2D_s2_Pose) {
 	b.sx = 1.5f;
 	b.sy = 0.8f;
 	const anim::NkBone2D r = anim::NkBone2DFromMatrix(anim::NkBone2DToMatrix(b));
-	ASSERT_TRUE(Close(r.x, b.x) && Close(r.y, b.y) && Close(r.angle, b.angle) && Close(r.sx, b.sx) && Close(r.sy, b.sy));
+	ASSERT_TRUE(Close(r.x, b.x) && Close(r.y, b.y) && Close(r.angle, b.angle) && Close(r.sx, b.sx) &&
+				Close(r.sy, b.sy));
 	const anim::NkBone2D q = anim::NkBone2DFromTRS(anim::NkBone2DToTRS(b));
 	ASSERT_TRUE(Close(q.angle, b.angle) && Close(q.sx, b.sx));
 
@@ -227,7 +232,8 @@ TEST_CASE(NKAnima, SKELETON2D_s4_BlendOfTwoBoneClips) {
 		anim::NkAddBoneKey2D(single, 0, 0.f, anim::NkBone2D{});
 		anim::NkAnimPose ps;
 		anim::NkSampleClip(single, 0.f, ps);
-		ASSERT_TRUE(Close(anim::NkBone2DFromTRS(ps.bones[1]).x, 1.f) && Close(anim::NkBone2DFromTRS(ps.bones[2]).x, 1.f));
+		ASSERT_TRUE(Close(anim::NkBone2DFromTRS(ps.bones[1]).x, 1.f) &&
+					Close(anim::NkBone2DFromTRS(ps.bones[2]).x, 1.f));
 	}
 	// La COURBE d'une cle d'os : « entree » (a^2) a mi-chemin -> 25 %.
 	anim::NkAnimationClip c;
@@ -264,8 +270,8 @@ TEST_CASE(NKAnima, SKELETON2D_s4_BlendOfTwoBoneClips) {
 // (s5)
 TEST_CASE(NKAnima, SKELETON2D_s5_NkskelFile) {
 	anim::NkSkeleton2D s;
-	ASSERT_TRUE(anim::NkMakeSkeleton2D(anim::NkSkeleton2DTemplate::NK_Skeleton2DTemplate_Humanoid, math::NkVec2f(-0.4f, 0.f),
-									   math::NkVec2f(0.4f, 1.8f), s));
+	ASSERT_TRUE(anim::NkMakeSkeleton2D(anim::NkSkeleton2DTemplate::NK_Skeleton2DTemplate_Humanoid,
+									   math::NkVec2f(-0.4f, 0.f), math::NkVec2f(0.4f, 1.8f), s));
 	anim::NkSlot2DDef main;
 	main.name = "Main";
 	main.bone = s.FindBone("MainD");
@@ -319,8 +325,10 @@ TEST_CASE(NKAnima, SKELETON2D_s6_Slots) {
 	NkString name;
 	bool order = true;
 	ASSERT_TRUE(anim::NkSlot2DProperty("Main", false) == NkString("Emplacement[Main].image"));
-	ASSERT_TRUE(anim::NkParseSlot2DProperty("Emplacement[Main].image", name, order) && name == NkString("Main") && !order);
-	ASSERT_TRUE(anim::NkParseSlot2DProperty("Emplacement[Cape].ordre", name, order) && name == NkString("Cape") && order);
+	ASSERT_TRUE(anim::NkParseSlot2DProperty("Emplacement[Main].image", name, order) && name == NkString("Main") &&
+				!order);
+	ASSERT_TRUE(anim::NkParseSlot2DProperty("Emplacement[Cape].ordre", name, order) && name == NkString("Cape") &&
+				order);
 	ASSERT_FALSE(anim::NkParseSlot2DProperty("Transform.position", name, order));
 	anim::NkSkeleton2D s = Chain();
 	anim::NkSlot2DDef a, b;
@@ -335,10 +343,12 @@ TEST_CASE(NKAnima, SKELETON2D_s6_Slots) {
 	s.slots.PushBack(a);
 	s.slots.PushBack(b);
 	anim::NkAnimationClip c;
-	anim::NkAnimationClip::NkPropertyTrack &pi = c.AddPropertyTrack("", anim::NkSlot2DProperty("Main", false), PK::NK_PropertyKind_Step);
+	anim::NkAnimationClip::NkPropertyTrack &pi =
+		c.AddPropertyTrack("", anim::NkSlot2DProperty("Main", false), PK::NK_PropertyKind_Step);
 	pi.curve.AddKey(0.f, math::NkVec4f(0.f, 0.f, 0.f, 0.f), anim::NkInterpMode::NK_InterpMode_Step);
 	pi.curve.AddKey(0.5f, math::NkVec4f(1.f, 0.f, 0.f, 0.f), anim::NkInterpMode::NK_InterpMode_Step);
-	anim::NkAnimationClip::NkPropertyTrack &po = c.AddPropertyTrack("", anim::NkSlot2DProperty("Main", true), PK::NK_PropertyKind_Step);
+	anim::NkAnimationClip::NkPropertyTrack &po =
+		c.AddPropertyTrack("", anim::NkSlot2DProperty("Main", true), PK::NK_PropertyKind_Step);
 	po.curve.AddKey(0.f, math::NkVec4f(0.f, 0.f, 0.f, 0.f), anim::NkInterpMode::NK_InterpMode_Step);
 	c.duration = 1.f;
 	anim::NkAnimPose p;

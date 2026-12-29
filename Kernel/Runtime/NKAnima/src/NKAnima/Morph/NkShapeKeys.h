@@ -1,5 +1,10 @@
 #pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+
+#ifndef __NKENTSEU_NKANIMA_NKSHAPEKEYS_H__
+#define __NKENTSEU_NKANIMA_NKSHAPEKEYS_H__
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // Morph/ — les FORMES (shape keys de Blender, blend shapes de Maya et d'UE5, morph targets de glTF).
 // -----------------------------------------------------------------------------
 // FICHIER: NKAnima/Morph/NkShapeKeys.h
@@ -59,8 +64,8 @@ namespace nkentseu {
 		/**
 		 * @brief Le nom affiché d'un pinceau.
 		 * @param b Le pinceau.
-		 * @return « Saisir », « Lisser », « Gonfler », « Dégonfler » ou « Effacer » ; « ? » hors de l'énumération. Chaîne
-		 *         statique.
+		 * @return « Saisir », « Lisser », « Gonfler », « Dégonfler » ou « Effacer » ; « ? » hors de l'énumération.
+		 * Chaîne statique.
 		 * @ingroup NKAnima
 		 */
 		const char *NkShapeBrushName(NkShapeBrush b);
@@ -76,19 +81,21 @@ namespace nkentseu {
 		};
 
 		/**
-		 * @brief Le pilote d'une forme : l'angle d'un os, par rapport à son repos, ramené de [angleMin, angleMax] à [0, 1].
+		 * @brief Le pilote d'une forme : l'angle d'un os, par rapport à son repos, ramené de [angleMin, angleMax] à [0,
+		 * 1].
 		 * @ingroup NKAnima
 		 */
 		struct NkShapeDriver {
 				NkShapeDriverKind kind = NkShapeDriverKind::NK_ShapeDriverKind_None;
-				NkString bone;		   ///< le nom de l'os qui pilote
-				uint8 axis = 3;		   ///< 0 X, 1 Y, 2 Z (angle autour de l'axe local), 3 angle total
+				NkString bone;			 ///< le nom de l'os qui pilote
+				uint8 axis = 3;			 ///< 0 X, 1 Y, 2 Z (angle autour de l'axe local), 3 angle total
 				float32 angleMin = 0.f;	 ///< degres : la forme vaut 0 ici...
 				float32 angleMax = 90.f; ///< ...et 1 la
 		};
 
 		/**
-		 * @brief Une forme clé : des positions absolues (une par sommet), sa valeur, son curseur et sa forme de référence.
+		 * @brief Une forme clé : des positions absolues (une par sommet), sa valeur, son curseur et sa forme de
+		 * référence.
 		 * @ingroup NKAnima
 		 */
 		struct NkShapeKey {
@@ -118,6 +125,7 @@ namespace nkentseu {
 				uint32 Count() const {
 					return (uint32)keys.Size();
 				}
+
 				/**
 				 * @brief Le nombre de sommets.
 				 * @return Le nombre de positions de la base ; 0 sans base.
@@ -125,6 +133,7 @@ namespace nkentseu {
 				uint32 VertexCount() const {
 					return keys.Empty() ? 0u : (uint32)keys[0].positions.Size();
 				}
+
 				/**
 				 * @brief La base est-elle posée ?
 				 * @return true s'il y a au moins une forme.
@@ -132,6 +141,7 @@ namespace nkentseu {
 				bool HasBasis() const {
 					return !keys.Empty();
 				}
+
 				/**
 				 * @brief La forme d'un nom.
 				 * @param name Le nom cherché (comparaison exacte).
@@ -151,8 +161,8 @@ namespace nkentseu {
 				 */
 				int32 AddFromBasis(const char *name);
 				/**
-				 * @brief Ajoute une forme depuis des positions données : le maillage déformé tel qu'il est à l'écran devient une
-				 *        cible.
+				 * @brief Ajoute une forme depuis des positions données : le maillage déformé tel qu'il est à l'écran
+				 * devient une cible.
 				 * @param name Le nom voulu, rendu unique.
 				 * @param pos Les positions absolues (copiées).
 				 * @param n Le nombre de sommets ; doit égaler VertexCount().
@@ -201,8 +211,8 @@ namespace nkentseu {
 				 * @param symmetry true : le miroir de chaque sommet reçoit le déplacement en miroir X.
 				 * @param mirror La table des miroirs (-1 : aucun) ; peut être nulle sans symétrie.
 				 */
-				void MoveVertices(uint32 k, const uint32 *verts, const float32 *factors, uint32 n, const math::NkVec3f &delta,
-								  bool symmetry, const NkVector<int32> *mirror);
+				void MoveVertices(uint32 k, const uint32 *verts, const float32 *factors, uint32 n,
+								  const math::NkVec3f &delta, bool symmetry, const NkVector<int32> *mirror);
 				/**
 				 * @brief Un coup de pinceau de sculpture, sauf Saisir (qui passe par MoveVertices).
 				 * @param k L'indice de la forme.
@@ -214,8 +224,8 @@ namespace nkentseu {
 				 * @param mesh Le maillage : les voisins (Lisser), les normales (Gonfler), le miroir.
 				 * @param symmetry true : le miroir de chaque sommet reçoit le coup en miroir X.
 				 */
-				void SculptVertices(uint32 k, NkShapeBrush brush, const uint32 *verts, const float32 *factors, uint32 n, float32 amount,
-									const NkSkinMesh &mesh, bool symmetry);
+				void SculptVertices(uint32 k, NkShapeBrush brush, const uint32 *verts, const float32 *factors, uint32 n,
+									float32 amount, const NkSkinMesh &mesh, bool symmetry);
 				/**
 				 * @brief Le miroir X d'une forme : « sourire.L » donne « sourire.R » (nouvelle forme ou mise à jour).
 				 * @param k L'indice de la forme.
@@ -232,23 +242,23 @@ namespace nkentseu {
 				 */
 				void Evaluate(NkVector<math::NkVec3f> &out, const float32 *values = nullptr) const;
 				/**
-				 * @brief L'apport d'une seule forme à sa valeur pleine, pour la visualiser seule : ses positions moins celles de
-				 *        sa référence.
+				 * @brief L'apport d'une seule forme à sa valeur pleine, pour la visualiser seule : ses positions moins
+				 * celles de sa référence.
 				 * @param k L'indice de la forme ; la base et hors bornes laissent `out` tel quel.
 				 * @param out Reçoit un déplacement par sommet.
 				 */
 				void Delta(uint32 k, NkVector<math::NkVec3f> &out) const;
 				/**
-				 * @brief Les pilotes : pour chaque forme pilotée, sa valeur depuis les rotations locales des os (par rapport au
-				 *        repos).
+				 * @brief Les pilotes : pour chaque forme pilotée, sa valeur depuis les rotations locales des os (par
+				 * rapport au repos).
 				 * @param boneNames Le nom de chaque os.
 				 * @param restLocal Le repos local de chaque os.
 				 * @param poseLocal La pose locale de chaque os.
 				 * @param boneCount Le nombre d'os.
 				 * @return Le nombre de formes dont la valeur a changé.
 				 */
-				uint32 ApplyDrivers(const NkString *boneNames, const math::NkMat4f *restLocal, const math::NkMat4f *poseLocal,
-									uint32 boneCount);
+				uint32 ApplyDrivers(const NkString *boneNames, const math::NkMat4f *restLocal,
+									const math::NkMat4f *poseLocal, uint32 boneCount);
 				/**
 				 * @brief Les valeurs des pistes de formes d'un clip (morphTracks, appariées par nom) à un instant.
 				 * @param clip Le clip.
@@ -264,8 +274,11 @@ namespace nkentseu {
 				 * @param poseLocal La pose locale de l'os.
 				 * @return L'angle, en degrés.
 				 */
-				static float32 DriverAngle(const NkShapeDriver &d, const math::NkMat4f &restLocal, const math::NkMat4f &poseLocal);
+				static float32 DriverAngle(const NkShapeDriver &d, const math::NkMat4f &restLocal,
+										   const math::NkMat4f &poseLocal);
 		};
 
 	} // namespace anim
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKANIMA_NKSHAPEKEYS_H__

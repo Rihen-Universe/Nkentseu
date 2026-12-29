@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
 /**
  * @file NkAnimation.h
@@ -73,22 +76,22 @@ namespace nkentseu {
 		// =========================================================================
 		/**
 		 * @brief La courbe suivie entre une clé et la suivante.
-		 * Step garde la valeur jusqu'à la clé suivante ; Linear interpole en ligne droite ; Cubic se trace en ligne droite
-		 * sur une piste ordinaire et en courbe d'Hermite sur une piste de propriété (NkPropertyTrack::Evaluate) ; les
-		 * autres modes déforment la part d'interpolation (accélération, décélération, les deux, rebond, élastique, léger
-		 * dépassement).
+		 * Step garde la valeur jusqu'à la clé suivante ; Linear interpole en ligne droite ; Cubic se trace en ligne
+		 * droite sur une piste ordinaire et en courbe d'Hermite sur une piste de propriété (NkPropertyTrack::Evaluate)
+		 * ; les autres modes déforment la part d'interpolation (accélération, décélération, les deux, rebond,
+		 * élastique, léger dépassement).
 		 * @ingroup NKAnima
 		 */
 		enum class NkInterpMode : uint8 {
-			NK_InterpMode_Step,		// Valeur constante jusqu'au prochain keyframe
-			NK_InterpMode_Linear,		// Lerp
-			NK_InterpMode_Cubic,		// Spline Catmull-Rom
-			NK_InterpMode_Ease_In,		// Acceleration au départ
-			NK_InterpMode_Ease_Out,	// Décélération à l'arrivée
+			NK_InterpMode_Step,		   // Valeur constante jusqu'au prochain keyframe
+			NK_InterpMode_Linear,	   // Lerp
+			NK_InterpMode_Cubic,	   // Spline Catmull-Rom
+			NK_InterpMode_Ease_In,	   // Acceleration au départ
+			NK_InterpMode_Ease_Out,	   // Décélération à l'arrivée
 			NK_InterpMode_Ease_In_Out, // Les deux
-			NK_InterpMode_Bounce,		// Rebond
-			NK_InterpMode_Elastic,		// Élastique
-			NK_InterpMode_Back,		// Léger dépassement
+			NK_InterpMode_Bounce,	   // Rebond
+			NK_InterpMode_Elastic,	   // Élastique
+			NK_InterpMode_Back,		   // Léger dépassement
 		};
 
 		// =========================================================================
@@ -103,24 +106,34 @@ namespace nkentseu {
 		// =========================================================================
 		/**
 		 * @brief Le mode de tangente d'une clé cubique d'une piste de propriété.
-		 * Auto : pentes de Catmull-Rom sur les temps, bornées (plates aux extrémités, sur un sommet ou un creux : la courbe
-		 * ne déborde pas de ses clés). User : posée à la main, entrée égale à sortie. Break : entrée et sortie
+		 * Auto : pentes de Catmull-Rom sur les temps, bornées (plates aux extrémités, sur un sommet ou un creux : la
+		 * courbe ne déborde pas de ses clés). User : posée à la main, entrée égale à sortie. Break : entrée et sortie
 		 * indépendantes. Flat : pente nulle.
 		 * @ingroup NKAnima
 		 */
-		enum class NkTangentMode : uint8 { NK_TangentMode_Auto = 0, NK_TangentMode_User, NK_TangentMode_Break, NK_TangentMode_Flat };
+		enum class NkTangentMode : uint8 {
+			NK_TangentMode_Auto = 0,
+			NK_TangentMode_User,
+			NK_TangentMode_Break,
+			NK_TangentMode_Flat
+		};
 
 		// =========================================================================
 		// (2026-10-01 soir) La COURBE d'un fondu de transition (et d'un fondu de
 		// clip) : le poids du nouvel etat en fonction de la part du fondu ecoulee.
 		// =========================================================================
 		/**
-		 * @brief La courbe d'un fondu (de transition ou de clip) : le poids du nouvel état en fonction de la part écoulée
-		 *        du fondu.
-		 * NK_FadeCurve_Count compte les courbes ; ce n'est pas une courbe.
+		 * @brief La courbe d'un fondu (de transition ou de clip) : le poids du nouvel état en fonction de la part
+		 * écoulée du fondu. NK_FadeCurve_Count compte les courbes ; ce n'est pas une courbe.
 		 * @ingroup NKAnima
 		 */
-		enum class NkFadeCurve : uint8 { NK_FadeCurve_Linear = 0, NK_FadeCurve_Smooth, NK_FadeCurve_Ease_In, NK_FadeCurve_Ease_Out, NK_FadeCurve_Count };
+		enum class NkFadeCurve : uint8 {
+			NK_FadeCurve_Linear = 0,
+			NK_FadeCurve_Smooth,
+			NK_FadeCurve_Ease_In,
+			NK_FadeCurve_Ease_Out,
+			NK_FadeCurve_Count
+		};
 		/**
 		 * @brief Le poids à la part `u` (0..1) du fondu.
 		 * @param u La part écoulée du fondu, bornée à [0, 1].
@@ -141,15 +154,15 @@ namespace nkentseu {
 		// Mode de lecture
 		// =========================================================================
 		/**
-		 * @brief Le traitement de la fin du clip par le lecteur : une fois puis arrêt, en boucle, en aller-retour, ou figé
-		 *        sur la dernière image.
+		 * @brief Le traitement de la fin du clip par le lecteur : une fois puis arrêt, en boucle, en aller-retour, ou
+		 * figé sur la dernière image.
 		 * @ingroup NKAnima
 		 */
 		enum class NkPlayMode : uint8 {
-			NK_PlayMode_Once,	  // Une seule fois, puis stop
-			NK_PlayMode_Loop,	  // Boucle infinie
+			NK_PlayMode_Once,	   // Une seule fois, puis stop
+			NK_PlayMode_Loop,	   // Boucle infinie
 			NK_PlayMode_Ping_Pong, // Aller-retour
-			NK_PlayMode_Clamp,	  // Figé à la dernière frame
+			NK_PlayMode_Clamp,	   // Figé à la dernière frame
 		};
 
 		// =========================================================================
@@ -171,8 +184,8 @@ namespace nkentseu {
 		/**
 		 * @brief Une piste : des clés triées par temps, et leur évaluation à un instant.
 		 * Le type T se copie et se construit par défaut ; Lerp a une surcharge par type pris en charge, dans le .cpp.
-		 * @note Non synchronisée : une piste se modifie depuis un seul fil ; des lectures concurrentes sans écriture sont
-		 *       sûres.
+		 * @note Non synchronisée : une piste se modifie depuis un seul fil ; des lectures concurrentes sans écriture
+		 * sont sûres.
 		 * @ingroup NKAnima
 		 */
 		template <typename T> class NkAnimationTrack {
@@ -201,8 +214,8 @@ namespace nkentseu {
 				/**
 				 * @brief La valeur de la piste au temps `t`.
 				 * @param t Le temps, en secondes.
-				 * @return T{} si la piste est vide ; la première ou la dernière valeur hors de l'étendue des clés ; sinon
-				 *         l'interpolation entre les deux clés qui encadrent `t`, selon la courbe de la première.
+				 * @return T{} si la piste est vide ; la première ou la dernière valeur hors de l'étendue des clés ;
+				 * sinon l'interpolation entre les deux clés qui encadrent `t`, selon la courbe de la première.
 				 */
 				T Evaluate(float32 t) const {
 					if (mKeys.Empty())
@@ -317,8 +330,8 @@ namespace nkentseu {
 				}
 
 				/**
-				 * @brief La part d'interpolation `a` (0..1) passée par la courbe `m` : ce que suit toute piste ; NkAnimMix
-				 *        l'applique aussi aux pistes d'os depuis le squelette 2D.
+				 * @brief La part d'interpolation `a` (0..1) passée par la courbe `m` : ce que suit toute piste ;
+				 * NkAnimMix l'applique aussi aux pistes d'os depuis le squelette 2D.
 				 * @param a La part d'interpolation entre deux clés, de 0 à 1.
 				 * @param m La courbe.
 				 * @return La part déformée : 0 pour Step, `a` pour Linear et Cubic.
@@ -384,10 +397,9 @@ namespace nkentseu {
 		// et ClipLocalTime (la frise dessine ce que le jeu joue).
 		// =========================================================================
 		/**
-		 * @brief Un clip posé sur une piste de clips : sa place sur la séquence, son rognage, sa vitesse, ses fondus et son
-		 *        influence.
-		 * Données seules : le clip joué est désigné par son nom, que le consommateur résout. Le calcul est celui de la
-		 * frise de l'éditeur (NkTimelineModel), pour que la frise dessine ce que le jeu joue.
+		 * @brief Un clip posé sur une piste de clips : sa place sur la séquence, son rognage, sa vitesse, ses fondus et
+		 * son influence. Données seules : le clip joué est désigné par son nom, que le consommateur résout. Le calcul
+		 * est celui de la frise de l'éditeur (NkTimelineModel), pour que la frise dessine ce que le jeu joue.
 		 * @ingroup NKAnima
 		 */
 		struct NkClipStrip {
@@ -401,6 +413,7 @@ namespace nkentseu {
 				float32 weight = 1.f;	///< influence
 				bool loop = true;		///< au-dela de sa duree : boucle (sinon tient)
 				bool muted = false;
+
 				/**
 				 * @brief La fin du clip sur la séquence.
 				 * @return start + length, en secondes.
@@ -408,9 +421,10 @@ namespace nkentseu {
 				float32 End() const {
 					return start + length;
 				}
+
 				/**
-				 * @brief Le poids du clip au temps `t` de la séquence : 0 hors du clip ou s'il est muet, des rampes linéaires
-				 *        pendant les fondus.
+				 * @brief Le poids du clip au temps `t` de la séquence : 0 hors du clip ou s'il est muet, des rampes
+				 * linéaires pendant les fondus.
 				 * @param t Le temps sur la séquence, en secondes.
 				 * @return Le poids, entre 0 et `weight`.
 				 */
@@ -419,8 +433,8 @@ namespace nkentseu {
 				 * @brief Le temps dans le clip au temps `t` de la séquence, sa durée propre étant `sourceLength`.
 				 * @param t Le temps sur la séquence, en secondes.
 				 * @param sourceLength La durée propre du clip joué, en secondes.
-				 * @return offset + (t - start) * rate, ramené dans [0, sourceLength] : par modulo si `loop`, sinon borné ; 0 si
-				 *         `sourceLength` est nulle.
+				 * @return offset + (t - start) * rate, ramené dans [0, sourceLength] : par modulo si `loop`, sinon
+				 * borné ; 0 si `sourceLength` est nulle.
 				 */
 				float32 LocalTime(float32 t, float32 sourceLength) const;
 		};
@@ -445,12 +459,13 @@ namespace nkentseu {
 		/**
 		 * @brief Un clip : les pistes d'une animation complète (os, formes, UV et sprites, matériau, transformation,
 		 *        caméra, lumière, post-traitement, propriétés nommées, pistes de clips).
-		 * Le clip porte des courbes ; NkAnimationPlayer, les arbres de mélange et la machine à états les échantillonnent,
-		 * le consommateur applique le résultat.
+		 * Le clip porte des courbes ; NkAnimationPlayer, les arbres de mélange et la machine à états les
+		 * échantillonnent, le consommateur applique le résultat.
 		 * @note En lecture seule pendant la lecture. Non synchronisé : il se modifie depuis un seul fil, quand aucun
 		 *       lecteur ne l'échantillonne. Les fabriques Make* rendent un clip que l'appelant libère.
 		 * @note Explications (mode local, pistes de propriétés et de clips, fichier .nkanim) :
-		 *       Docs/reference/fr/NKAnima/NkAnimationClip.md ; exemple compilé : Docs/exemples/Runtime/NKAnima/marche.cpp
+		 *       Docs/reference/fr/NKAnima/NkAnimationClip.md ; exemple compilé :
+		 * Docs/exemples/Runtime/NKAnima/marche.cpp
 		 * @ingroup NKAnima
 		 */
 		class NkAnimationClip {
@@ -482,8 +497,10 @@ namespace nkentseu {
 				/**
 				 * @brief Convertit en place des matrices locales d'os (relatives au parent) en matrices de peau : FK
 				 *        hiérarchique, puis inverseBind.
-				 * Utilisé par le lecteur en mode local (skeletalLocal) ; lit jointParent, jointTopo et jointInverseBind.
-				 * @param boneLocalToSkin En entrée, une matrice locale par articulation ; en sortie, les matrices de peau.
+				 * Utilisé par le lecteur en mode local (skeletalLocal) ; lit jointParent, jointTopo et
+				 * jointInverseBind.
+				 * @param boneLocalToSkin En entrée, une matrice locale par articulation ; en sortie, les matrices de
+				 * peau.
 				 */
 				void ApplyFKSkinning(NkVector<NkMat4f> &boneLocalToSkin) const;
 
@@ -548,16 +565,25 @@ namespace nkentseu {
 				//    l'applique pas : le consommateur (Unkeny) lit Evaluate et ecrit sa
 				//    propriete. Les pistes fixes plus haut (position, albedoColor...)
 				//    restent celles du rendu 3D ; celles-ci servent les editeurs.
-				// (24/11/2026, nkcraft-import-complet) NK_PropertyKind_Quat : une ROTATION (quaternion x y z w) ; segment lineaire =
-				// slerp (la norme glTF), cubique = Hermite puis normalisation, palier = la cle. Ajoute en DERNIER : les
-				// genres d'avant gardent leur numero dans les fichiers.
+				// (24/11/2026, nkcraft-import-complet) NK_PropertyKind_Quat : une ROTATION (quaternion x y z w) ;
+				// segment lineaire = slerp (la norme glTF), cubique = Hermite puis normalisation, palier = la cle.
+				// Ajoute en DERNIER : les genres d'avant gardent leur numero dans les fichiers.
 				/**
 				 * @brief Le genre d'une piste de propriété : comment lire son NkVec4f.
-				 * Nombre (x), vecteur à 2, 3 ou 4 composantes, couleur (rgba, 0..1), paliers (booléen, entier, énumération,
-				 * référence : clés en Step) et rotation (quaternion x y z w). Les numéros sont écrits dans les fichiers : un
-				 * genre neuf s'ajoute à la fin.
+				 * Nombre (x), vecteur à 2, 3 ou 4 composantes, couleur (rgba, 0..1), paliers (booléen, entier,
+				 * énumération, référence : clés en Step) et rotation (quaternion x y z w). Les numéros sont écrits dans
+				 * les fichiers : un genre neuf s'ajoute à la fin.
 				 */
-				enum class NkPropertyKind : uint8 { NK_PropertyKind_Number = 0, NK_PropertyKind_Vec2, NK_PropertyKind_Vec3, NK_PropertyKind_Vec4, NK_PropertyKind_Color, NK_PropertyKind_Step, NK_PropertyKind_Quat };
+				enum class NkPropertyKind : uint8 {
+					NK_PropertyKind_Number = 0,
+					NK_PropertyKind_Vec2,
+					NK_PropertyKind_Vec3,
+					NK_PropertyKind_Vec4,
+					NK_PropertyKind_Color,
+					NK_PropertyKind_Step,
+					NK_PropertyKind_Quat
+				};
+
 				/**
 				 * @brief (2026-10-01 soir) La tangente d'une cle (pentes par seconde, par canal).
 				 */
@@ -566,10 +592,11 @@ namespace nkentseu {
 						NkVec4f in = {0.f, 0.f, 0.f, 0.f};
 						NkVec4f out = {0.f, 0.f, 0.f, 0.f};
 				};
+
 				/**
-				 * @brief Une piste de propriété : la courbe d'une propriété nommée d'un objet, et les tangentes de ses clés.
-				 * `target` est le chemin de l'objet (vide : l'objet animé), `property` le nom « Composant.champ ». NKAnima
-				 * n'applique pas la propriété : le consommateur lit Evaluate et l'écrit.
+				 * @brief Une piste de propriété : la courbe d'une propriété nommée d'un objet, et les tangentes de ses
+				 * clés. `target` est le chemin de l'objet (vide : l'objet animé), `property` le nom « Composant.champ
+				 * ». NKAnima n'applique pas la propriété : le consommateur lit Evaluate et l'écrit.
 				 */
 				struct NkPropertyTrack {
 						NkString target;   ///< chemin de l'objet ("" = l'objet anime)
@@ -580,17 +607,18 @@ namespace nkentseu {
 						/// VIDE = toutes automatiques -- le cas de tout clip d'avant.
 						NkVector<NkPropertyTangent> tangents;
 						/**
-						 * @brief La valeur à `t` : `curve.Evaluate`, sauf sur un segment Cubic qui devient une vraie courbe (Hermite
-						 *        sur les pentes des deux clés), l'interpolation « Courbe » des frises.
+						 * @brief La valeur à `t` : `curve.Evaluate`, sauf sur un segment Cubic qui devient une vraie
+						 * courbe (Hermite sur les pentes des deux clés), l'interpolation « Courbe » des frises.
 						 * @param t Le temps, en secondes.
-						 * @return La valeur, à lire selon `kind` ; en genre Quat, un segment linéaire suit le slerp et un segment
-						 *         cubique est normalisé.
-						 * @note Une piste de propriété se lit par cette fonction, pas par `curve.Evaluate`, qui trace Cubic en droite
-						 *       comme toutes les autres pistes.
+						 * @return La valeur, à lire selon `kind` ; en genre Quat, un segment linéaire suit le slerp et
+						 * un segment cubique est normalisé.
+						 * @note Une piste de propriété se lit par cette fonction, pas par `curve.Evaluate`, qui trace
+						 * Cubic en droite comme toutes les autres pistes.
 						 */
 						NkVec4f Evaluate(float32 t) const;
 						/**
-						 * @brief Les pentes effectives (entrée, sortie) de la clé `k`, canal `c`, en unités par seconde.
+						 * @brief Les pentes effectives (entrée, sortie) de la clé `k`, canal `c`, en unités par
+						 * seconde.
 						 * @param k L'indice de la clé.
 						 * @param c Le canal, de 0 à 3 (x, y, z, w).
 						 * @param in Reçoit la pente d'entrée ; 0 si `k` ou `c` est hors bornes.
@@ -598,13 +626,14 @@ namespace nkentseu {
 						 */
 						void KeySlopes(uint32 k, uint32 c, float32 &in, float32 &out) const;
 				};
+
 				NkVector<NkPropertyTrack> propertyTracks;
 				/**
-				 * @brief La transformation locale d'un nœud au temps `t`, par ses pistes « translation », « rotation » (genre
-				 *        Quat) et « echelle », dont la cible est son nom.
-				 * Seules les composantes animées sont écrites ; les autres gardent ce que l'appelant y a mis (le repos). Une
-				 * piste désactivée ou vide est ignorée. C'est l'unique évaluation de ces pistes : NKCraft (les actions importées)
-				 * et NkAnimationPlayer l'appellent tous deux.
+				 * @brief La transformation locale d'un nœud au temps `t`, par ses pistes « translation », « rotation »
+				 * (genre Quat) et « echelle », dont la cible est son nom. Seules les composantes animées sont écrites ;
+				 * les autres gardent ce que l'appelant y a mis (le repos). Une piste désactivée ou vide est ignorée.
+				 * C'est l'unique évaluation de ces pistes : NKCraft (les actions importées) et NkAnimationPlayer
+				 * l'appellent tous deux.
 				 * @param target Le nom du nœud, cible des pistes.
 				 * @param t Le temps, en secondes.
 				 * @param T La translation, écrite si une piste « translation » est animée.
@@ -617,8 +646,8 @@ namespace nkentseu {
 				 * @brief La piste de propriété (target, property).
 				 * @param target Le chemin de l'objet ("" : l'objet animé).
 				 * @param property Le nom « Composant.champ ».
-				 * @return Un pointeur vers la piste, possédée par le clip et valable jusqu'au prochain ajout de piste ; nullptr
-				 *         si elle manque.
+				 * @return Un pointeur vers la piste, possédée par le clip et valable jusqu'au prochain ajout de piste ;
+				 * nullptr si elle manque.
 				 */
 				NkPropertyTrack *FindPropertyTrack(const NkString &target, const NkString &property);
 				/**
@@ -626,9 +655,11 @@ namespace nkentseu {
 				 * @param target Le chemin de l'objet ("" : l'objet animé).
 				 * @param property Le nom « Composant.champ ».
 				 * @param kind Le genre, posé seulement à la création.
-				 * @return Une référence vers la piste, possédée par le clip et valable jusqu'au prochain ajout de piste.
+				 * @return Une référence vers la piste, possédée par le clip et valable jusqu'au prochain ajout de
+				 * piste.
 				 */
-				NkPropertyTrack &AddPropertyTrack(const NkString &target, const NkString &property, NkPropertyKind kind);
+				NkPropertyTrack &AddPropertyTrack(const NkString &target, const NkString &property,
+												  NkPropertyKind kind);
 
 				// ── (2026-10-01 soir) Pistes de CLIPS non lineaires (NLA) ─────────────
 				// Le clip devient une SEQUENCE : d'autres clips y sont poses (NLA de
@@ -639,14 +670,14 @@ namespace nkentseu {
 
 				// ── Helpers ───────────────────────────────────────────────────────────
 				/**
-				 * @brief Recalcule `duration` : la plus grande durée parmi les pistes non vides (os, formes, pistes fixes,
-				 *        propriétés) et la fin des clips posés.
+				 * @brief Recalcule `duration` : la plus grande durée parmi les pistes non vides (os, formes, pistes
+				 * fixes, propriétés) et la fin des clips posés.
 				 */
 				void RecalcDuration();
 
 				/**
-				 * @brief Ajoute une clé à la piste de l'os `boneIdx` ; les pistes manquantes sont créées et `duration` s'étend
-				 *        jusqu'à `time`.
+				 * @brief Ajoute une clé à la piste de l'os `boneIdx` ; les pistes manquantes sont créées et `duration`
+				 * s'étend jusqu'à `time`.
 				 * @param boneIdx L'indice de l'os.
 				 * @param time Le temps de la clé, en secondes.
 				 * @param mat La matrice de l'os à ce temps : locale si `skeletalLocal`, de peau sinon.
@@ -668,8 +699,8 @@ namespace nkentseu {
 				// (corps v2 + section 'PROP') ; sans elles, toujours en v2, octet pour
 				// octet comme avant.
 				/**
-				 * @brief Écrit le clip au format binaire .nkanim : v2, ou v4 à sections s'il porte des pistes de propriétés ou de
-				 *        clips.
+				 * @brief Écrit le clip au format binaire .nkanim : v2, ou v4 à sections s'il porte des pistes de
+				 * propriétés ou de clips.
 				 * @param path Le chemin du fichier.
 				 * @return false si le fichier n'a pas pu être écrit.
 				 */
@@ -677,8 +708,8 @@ namespace nkentseu {
 				/**
 				 * @brief Lit un clip .nkanim et remplace le contenu de ce clip.
 				 * @param path Le chemin du fichier.
-				 * @return false si le fichier est absent ou vide, d'une autre nature (un contrôleur .nkanimctl ou un .nkanim v3
-				 *         de machine à états) ou d'une version inconnue ; le motif passe par le journal.
+				 * @return false si le fichier est absent ou vide, d'une autre nature (un contrôleur .nkanimctl ou un
+				 * .nkanim v3 de machine à états) ou d'une version inconnue ; le motif passe par le journal.
 				 */
 				bool LoadBinary(const NkString &path);
 
@@ -704,18 +735,19 @@ namespace nkentseu {
 				 * @param name Le nom du clip.
 				 * @param rpm La vitesse, en tours par minute (0,001 au moins).
 				 * @param axis L'axe de rotation ; seule sa composante y est lue.
-				 * @return Un clip neuf, alloué par memory::NkGetDefaultAllocator() : l'appelant le libère par Delete du même
-				 *         allocateur.
+				 * @return Un clip neuf, alloué par memory::NkGetDefaultAllocator() : l'appelant le libère par Delete du
+				 * même allocateur.
 				 */
 				static NkAnimationClip *MakeSpinClip(const NkString &name, float32 rpm, NkVec3f axis = {0, 1, 0});
 				/**
-				 * @brief Fabrique un clip de pulsation de lumière : l'intensité va de `minI` à `maxI` et revient, en boucle.
+				 * @brief Fabrique un clip de pulsation de lumière : l'intensité va de `minI` à `maxI` et revient, en
+				 * boucle.
 				 * @param name Le nom du clip.
 				 * @param minI L'intensité basse, au début et à la fin de la période.
 				 * @param maxI L'intensité haute, à mi-période.
 				 * @param freq La fréquence, en pulsations par seconde (0,001 au moins).
-				 * @return Un clip neuf, alloué par memory::NkGetDefaultAllocator() : l'appelant le libère par Delete du même
-				 *         allocateur.
+				 * @return Un clip neuf, alloué par memory::NkGetDefaultAllocator() : l'appelant le libère par Delete du
+				 * même allocateur.
 				 */
 				static NkAnimationClip *MakeLightPulse(const NkString &name, float32 minI, float32 maxI,
 													   float32 freq = 1.f);
@@ -726,32 +758,31 @@ namespace nkentseu {
 				 * @param to La couleur d'arrivée (rgba, 0..1).
 				 * @param dur La durée, en secondes.
 				 * @param interp La courbe du fondu.
-				 * @return Un clip neuf, alloué par memory::NkGetDefaultAllocator() : l'appelant le libère par Delete du même
-				 *         allocateur.
+				 * @return Un clip neuf, alloué par memory::NkGetDefaultAllocator() : l'appelant le libère par Delete du
+				 * même allocateur.
 				 */
 				static NkAnimationClip *MakeColorFade(const NkString &name, NkVec4f from, NkVec4f to, float32 dur,
 													  NkInterpMode interp = NkInterpMode::NK_InterpMode_Ease_In_Out);
 				/**
-				 * @brief Fabrique un clip de tremblement de caméra : des décalages pseudo-aléatoires de cameraPosition en x et y,
-				 *        atténués jusqu'à zéro.
+				 * @brief Fabrique un clip de tremblement de caméra : des décalages pseudo-aléatoires de cameraPosition
+				 * en x et y, atténués jusqu'à zéro.
 				 * @param name Le nom du clip.
 				 * @param intensity L'amplitude maximale du décalage, dans l'unité de la scène.
 				 * @param dur La durée, en secondes.
 				 * @param freq Le nombre de clés par seconde ; dur * freq vaut au moins 1.
-				 * @return Un clip neuf, alloué par memory::NkGetDefaultAllocator() : l'appelant le libère par Delete du même
-				 *         allocateur.
+				 * @return Un clip neuf, alloué par memory::NkGetDefaultAllocator() : l'appelant le libère par Delete du
+				 * même allocateur.
 				 */
 				static NkAnimationClip *MakeCameraShake(const NkString &name, float32 intensity, float32 dur,
 														float32 freq = 15.f);
 				/**
-				 * @brief Fabrique un clip de démonstration nommé « ProceduralWalk » : chaque os oscille autour de Y (sinusoïde de
-				 *        0,3 rad, déphasée d'un os à l'autre), 17 clés par os.
-				 * Les matrices sont des matrices de peau (le clip n'est pas en mode local) ; chaque os est relevé de 0,15 fois
-				 * son indice.
+				 * @brief Fabrique un clip de démonstration nommé « ProceduralWalk » : chaque os oscille autour de Y
+				 * (sinusoïde de 0,3 rad, déphasée d'un os à l'autre), 17 clés par os. Les matrices sont des matrices de
+				 * peau (le clip n'est pas en mode local) ; chaque os est relevé de 0,15 fois son indice.
 				 * @param boneCount Le nombre d'os.
 				 * @param dur La durée d'un cycle, en secondes.
-				 * @return Un clip neuf, alloué par memory::NkGetDefaultAllocator() : l'appelant le libère par Delete du même
-				 *         allocateur.
+				 * @return Un clip neuf, alloué par memory::NkGetDefaultAllocator() : l'appelant le libère par Delete du
+				 * même allocateur.
 				 */
 				static NkAnimationClip *MakeProceduralWalk(uint32 boneCount, float32 dur = 1.f);
 		};
@@ -808,8 +839,8 @@ namespace nkentseu {
 				float32 ppVignette = 0.f;
 		};
 
-		// (08/12/2026, etude-rig-tripo-12) Les os de torsion appartiennent au SQUELETTE (NKAnima/Rig/NkTwistConstraint.h) :
-		// declaree ici sans inclure Rig, le lecteur ne garde qu'un pointeur.
+		// (08/12/2026) Les os de torsion appartiennent au SQUELETTE
+		// (NKAnima/Rig/NkTwistConstraint.h) : declaree ici sans inclure Rig, le lecteur ne garde qu'un pointeur.
 		class NkTwistConstraint;
 
 		// =========================================================================
@@ -827,15 +858,16 @@ namespace nkentseu {
 				NkString name;
 
 				/**
-				 * @brief La contrainte de torsion du squelette (nullptr : aucune), appliquée dans Update après l'échantillonnage
-				 *        et le mélange, à tout clip : un clip ne porte pas les os de torsion, ils suivent leur source et leur
-				 *        part écrites dans le squelette.
-				 * Elle ne s'applique que si le clip a autant d'inverseBind que l'état a de matrices d'os.
+				 * @brief La contrainte de torsion du squelette (nullptr : aucune), appliquée dans Update après
+				 * l'échantillonnage et le mélange, à tout clip : un clip ne porte pas les os de torsion, ils suivent
+				 * leur source et leur part écrites dans le squelette. Elle ne s'applique que si le clip a autant
+				 * d'inverseBind que l'état a de matrices d'os.
 				 * @param twist La contrainte, non possédée ; nullptr pour aucune.
 				 */
 				void SetTwist(const NkTwistConstraint *twist) {
 					mTwist = twist;
 				}
+
 				/**
 				 * @brief La contrainte de torsion posée par SetTwist.
 				 * @return La contrainte, ou nullptr.
@@ -847,9 +879,11 @@ namespace nkentseu {
 				/**
 				 * @brief Change le clip joué et remet le temps à 0.
 				 * @param clip Le clip, non possédé ; nullptr pour aucun (Update ne fait alors rien).
-				 * @param autoResize Si vrai, l'état prend la taille du clip : matrices d'os à l'identité, poids des formes à 0.
+				 * @param autoResize Si vrai, l'état prend la taille du clip : matrices d'os à l'identité, poids des
+				 * formes à 0.
 				 */
 				void SetClip(const NkAnimationClip *clip, bool autoResize = true);
+
 				/**
 				 * @brief Le même clip, déplacé en mémoire : le pointeur suit, le temps reste.
 				 * @param clip La nouvelle adresse du clip, non possédé.
@@ -881,7 +915,8 @@ namespace nkentseu {
 				 */
 				void Stop();
 				/**
-				 * @brief Place le temps courant, sans le borner ; pendant la lecture, Update le ramène selon le mode de lecture.
+				 * @brief Place le temps courant, sans le borner ; pendant la lecture, Update le ramène selon le mode de
+				 * lecture.
 				 * @param t Le temps, en secondes.
 				 */
 				void SeekTo(float32 t);
@@ -914,9 +949,9 @@ namespace nkentseu {
 				int32 GetFrame() const;
 
 				/**
-				 * @brief Avance le temps, déclenche les marqueurs atteints, échantillonne le clip (et le fondu en cours),
-				 *        applique la torsion, puis calcule l'UV du sprite et la matrice de transformation.
-				 * Sans clip, ne fait rien.
+				 * @brief Avance le temps, déclenche les marqueurs atteints, échantillonne le clip (et le fondu en
+				 * cours), applique la torsion, puis calcule l'UV du sprite et la matrice de transformation. Sans clip,
+				 * ne fait rien.
 				 * @param dt Le pas de temps, en secondes.
 				 */
 				void Update(float32 dt);
@@ -930,8 +965,8 @@ namespace nkentseu {
 				}
 
 				/**
-				 * @brief Fond vers un autre clip pendant `blendDur` secondes ; à la fin du fondu, il devient le clip joué.
-				 * Les deux clips sont échantillonnés au même temps courant.
+				 * @brief Fond vers un autre clip pendant `blendDur` secondes ; à la fin du fondu, il devient le clip
+				 * joué. Les deux clips sont échantillonnés au même temps courant.
 				 * @param next Le clip suivant, non possédé.
 				 * @param blendDur La durée du fondu, en secondes.
 				 */
@@ -950,8 +985,8 @@ namespace nkentseu {
 				 */
 				using MarkerFn = NkFunction<void(const NkString &)>;
 				/**
-				 * @brief Ajoute un marqueur temporel : un événement nommé, déclenché une fois quand le temps l'atteint ; Play
-				 *        réarme les marqueurs.
+				 * @brief Ajoute un marqueur temporel : un événement nommé, déclenché une fois quand le temps l'atteint
+				 * ; Play réarme les marqueurs.
 				 * @param t Le temps du marqueur, en secondes.
 				 * @param ev Le nom de l'événement.
 				 */
@@ -1008,11 +1043,11 @@ namespace nkentseu {
 		/**
 		 * @brief Un espace de mélange 1D : des clips placés sur un axe, mélangés selon un paramètre (par exemple repos,
 		 *        marche et course pilotés par la vitesse).
-		 * SetParameter choisit les deux voisins, mélangés en local par os (translation, rotation et échelle, avant la FK) :
-		 * le mélange est juste sur les rotations. Les phases sont synchronisées : le temps avance en normalisé (0..1) sur
-		 * une durée interpolée entre les deux clips.
-		 * @note Les clips sont en mode skeletalLocal, sur le même squelette ; l'arbre ne les possède pas. Non synchronisé :
-		 *       un arbre par fil.
+		 * SetParameter choisit les deux voisins, mélangés en local par os (translation, rotation et échelle, avant la
+		 * FK) : le mélange est juste sur les rotations. Les phases sont synchronisées : le temps avance en normalisé
+		 * (0..1) sur une durée interpolée entre les deux clips.
+		 * @note Les clips sont en mode skeletalLocal, sur le même squelette ; l'arbre ne les possède pas. Non
+		 * synchronisé : un arbre par fil.
 		 * @ingroup NKAnima
 		 */
 		class NkBlendTree1D {
@@ -1020,13 +1055,14 @@ namespace nkentseu {
 				NkString name;
 
 				/**
-				 * @brief La contrainte de torsion du squelette (nullptr : aucune), appliquée à la fin d'Update, après le mélange
-				 *        et la FK, par le même chemin que NkAnimationPlayer (ApplyToSkin).
+				 * @brief La contrainte de torsion du squelette (nullptr : aucune), appliquée à la fin d'Update, après
+				 * le mélange et la FK, par le même chemin que NkAnimationPlayer (ApplyToSkin).
 				 * @param twist La contrainte, non possédée ; nullptr pour aucune.
 				 */
 				void SetTwist(const NkTwistConstraint *twist) {
 					mTwist = twist;
 				}
+
 				/**
 				 * @brief La contrainte de torsion posée par SetTwist.
 				 * @return La contrainte, ou nullptr.
@@ -1107,8 +1143,8 @@ namespace nkentseu {
 				}
 
 				/**
-				 * @brief La pose locale mélangée (avant la FK) : la machine à états s'en sert pour un fondu local juste entre
-				 *        états.
+				 * @brief La pose locale mélangée (avant la FK) : la machine à états s'en sert pour un fondu local juste
+				 * entre états.
 				 * @return Une matrice locale par os ; vide si les clips ne sont pas en mode skeletalLocal.
 				 */
 				const NkVector<NkMat4f> &GetLocalPose() const {
@@ -1116,8 +1152,8 @@ namespace nkentseu {
 				}
 
 				/**
-				 * @brief Le clip de référence du squelette (parents, ordre, inverseBind), pour refaire la FK après un mélange
-				 *        extérieur des poses locales.
+				 * @brief Le clip de référence du squelette (parents, ordre, inverseBind), pour refaire la FK après un
+				 * mélange extérieur des poses locales.
 				 * @return Le clip de plus petite position, ou nullptr si l'arbre est vide.
 				 */
 				const NkAnimationClip *GetSkeletonClip() const {
@@ -1151,11 +1187,11 @@ namespace nkentseu {
 		/**
 		 * @brief Un espace de mélange 2D : des clips placés en des points du plan, mélangés selon un paramètre 2D (par
 		 *        exemple direction et vitesse).
-		 * Les poids suivent l'inverse du carré de la distance, normalisés (méthode de Shepard) ; un paramètre posé sur un
-		 * point donne le clip pur. Même discipline que le 1D : mélange local par os avant la FK, phases synchronisées sur
-		 * la durée pondérée.
-		 * @note Les clips sont en mode skeletalLocal, sur le même squelette ; l'arbre ne les possède pas. Non synchronisé :
-		 *       un arbre par fil.
+		 * Les poids suivent l'inverse du carré de la distance, normalisés (méthode de Shepard) ; un paramètre posé sur
+		 * un point donne le clip pur. Même discipline que le 1D : mélange local par os avant la FK, phases
+		 * synchronisées sur la durée pondérée.
+		 * @note Les clips sont en mode skeletalLocal, sur le même squelette ; l'arbre ne les possède pas. Non
+		 * synchronisé : un arbre par fil.
 		 * @ingroup NKAnima
 		 */
 		class NkBlendTree2D {
@@ -1163,13 +1199,14 @@ namespace nkentseu {
 				NkString name;
 
 				/**
-				 * @brief La contrainte de torsion du squelette (nullptr : aucune), appliquée à la fin d'Update, après le mélange
-				 *        et la FK, par le même chemin que NkAnimationPlayer (ApplyToSkin).
+				 * @brief La contrainte de torsion du squelette (nullptr : aucune), appliquée à la fin d'Update, après
+				 * le mélange et la FK, par le même chemin que NkAnimationPlayer (ApplyToSkin).
 				 * @param twist La contrainte, non possédée ; nullptr pour aucune.
 				 */
 				void SetTwist(const NkTwistConstraint *twist) {
 					mTwist = twist;
 				}
+
 				/**
 				 * @brief La contrainte de torsion posée par SetTwist.
 				 * @return La contrainte, ou nullptr.
@@ -1211,7 +1248,8 @@ namespace nkentseu {
 				}
 
 				/**
-				 * @brief Calcule les poids, avance le temps normalisé et évalue la pose mélangée ; sans clip, ne fait rien.
+				 * @brief Calcule les poids, avance le temps normalisé et évalue la pose mélangée ; sans clip, ne fait
+				 * rien.
 				 * @param dt Le pas de temps, en secondes.
 				 */
 				void Update(float32 dt);
@@ -1233,7 +1271,8 @@ namespace nkentseu {
 				}
 
 				/**
-				 * @brief Le clip de référence du squelette, pour refaire la FK après un mélange extérieur des poses locales.
+				 * @brief Le clip de référence du squelette, pour refaire la FK après un mélange extérieur des poses
+				 * locales.
 				 * @return Le premier clip ajouté, ou nullptr si l'arbre est vide.
 				 */
 				const NkAnimationClip *GetSkeletonClip() const {
@@ -1304,15 +1343,17 @@ namespace nkentseu {
 
 		// ── Les MUTATIONS des bancs (le negatif dans le meme binaire) ─────────────
 		/**
-		 * @brief Les mutations de banc de la machine à états : chacune remet un ancien comportement, pour qu'un banc prouve
-		 *        qu'il le distingue du neuf.
-		 * Un champ de bits posé par NkAnimStateMachineSetMutations ; 0 en usage normal.
+		 * @brief Les mutations de banc de la machine à états : chacune remet un ancien comportement, pour qu'un banc
+		 * prouve qu'il le distingue du neuf. Un champ de bits posé par NkAnimStateMachineSetMutations ; 0 en usage
+		 * normal.
 		 * @ingroup NKAnima
 		 */
 		enum NkAnimStateMachineMutation : uint32 {
 			NK_AnimStateMachineMutation_None = 0u,
-			NK_AnimStateMachineMutation_Exit_From_Fade_End = 1u << 0, ///< NK_CondKind_Time_In_State compte depuis la FIN du fondu d'entree (l'ancien contrat)
+			NK_AnimStateMachineMutation_Exit_From_Fade_End =
+				1u << 0, ///< NK_CondKind_Time_In_State compte depuis la FIN du fondu d'entree (l'ancien contrat)
 		};
+
 		/**
 		 * @brief Pose les mutations de banc actives.
 		 * @param bits Le champ de bits de NkAnimStateMachineMutation ; 0 rend le comportement normal.
@@ -1328,16 +1369,16 @@ namespace nkentseu {
 		[[nodiscard]] uint32 NkAnimStateMachineMutations() noexcept;
 
 		/**
-		 * @brief La machine à états hiérarchique d'animation : des états feuilles (un clip, un arbre de mélange ou rien)
-		 *        rangés dans des sous-machines, reliés par des transitions à conditions sur des paramètres partagés.
-		 * Les poses ne viennent que des feuilles ; une transition vers une sous-machine descend jusqu'à sa feuille
-		 * d'entrée, et le fondu se fait entre feuilles, quel que soit leur niveau : local par os quand les deux feuilles
-		 * exposent leur pose locale sur le même squelette, matriciel sinon. Les indices d'états sont globaux, une seule
-		 * numérotation pour tous les niveaux. Entre transitions applicables, l'ordre de choix est écrit au-dessus de la
-		 * classe : la plus haute priorité, puis le niveau le plus englobant, puis l'ordre d'ajout.
-		 * @note La définition (états, transitions, paramètres) est séparée de l'exécution (NkRuntime) : une définition sert
-		 *       N personnages. La machine ne possède ni les clips ni les arbres de mélange. Non synchronisée : une machine
-		 *       par fil.
+		 * @brief La machine à états hiérarchique d'animation : des états feuilles (un clip, un arbre de mélange ou
+		 * rien) rangés dans des sous-machines, reliés par des transitions à conditions sur des paramètres partagés. Les
+		 * poses ne viennent que des feuilles ; une transition vers une sous-machine descend jusqu'à sa feuille
+		 * d'entrée, et le fondu se fait entre feuilles, quel que soit leur niveau : local par os quand les deux
+		 * feuilles exposent leur pose locale sur le même squelette, matriciel sinon. Les indices d'états sont globaux,
+		 * une seule numérotation pour tous les niveaux. Entre transitions applicables, l'ordre de choix est écrit
+		 * au-dessus de la classe : la plus haute priorité, puis le niveau le plus englobant, puis l'ordre d'ajout.
+		 * @note La définition (états, transitions, paramètres) est séparée de l'exécution (NkRuntime) : une définition
+		 * sert N personnages. La machine ne possède ni les clips ni les arbres de mélange. Non synchronisée : une
+		 * machine par fil.
 		 * @note Explications (ordre de choix, temps dans un état, fichier .nkanimctl) :
 		 *       Docs/reference/fr/NKAnima/NkAnimStateMachine.md
 		 * @ingroup NKAnima
@@ -1349,7 +1390,8 @@ namespace nkentseu {
 				// une portee est attendu — la valeur du `from = -1` de l'API plate,
 				// qui voulait deja dire « depuis n'importe ou ».
 				/**
-				 * @brief La racine (-1) : le conteneur implicite de tout état ajouté sans parent ; elle n'est pas un état.
+				 * @brief La racine (-1) : le conteneur implicite de tout état ajouté sans parent ; elle n'est pas un
+				 * état.
 				 */
 				static constexpr int32 NK_ROOT = -1;
 
@@ -1391,8 +1433,8 @@ namespace nkentseu {
 				 * @brief Ajoute une sous-machine (un état composite) sous `parent`.
 				 * @param name Le nom de la sous-machine.
 				 * @param parent NK_ROOT ou l'indice d'une sous-machine.
-				 * @return L'indice global, ou -1 (journalisé) si `parent` n'est pas une sous-machine ou si la profondeur
-				 *         dépasserait NK_MAX_DEPTH.
+				 * @return L'indice global, ou -1 (journalisé) si `parent` n'est pas une sous-machine ou si la
+				 * profondeur dépasserait NK_MAX_DEPTH.
 				 */
 				int32 AddSubMachine(const NkString &name, int32 parent = NK_ROOT);
 				/**
@@ -1400,8 +1442,8 @@ namespace nkentseu {
 				 * @param parent NK_ROOT ou l'indice d'une sous-machine.
 				 * @param name Le nom de l'état.
 				 * @param clip Le clip, non possédé ; nullptr : l'état ne pose rien.
-				 * @return L'indice global, ou -1 (journalisé) si `parent` n'est pas une sous-machine ou si la profondeur
-				 *         dépasserait NK_MAX_DEPTH.
+				 * @return L'indice global, ou -1 (journalisé) si `parent` n'est pas une sous-machine ou si la
+				 * profondeur dépasserait NK_MAX_DEPTH.
 				 */
 				int32 AddState(int32 parent, const NkString &name, const NkAnimationClip *clip);
 				/**
@@ -1409,8 +1451,8 @@ namespace nkentseu {
 				 * @param parent NK_ROOT ou l'indice d'une sous-machine.
 				 * @param name Le nom de l'état.
 				 * @param tree L'arbre, non possédé.
-				 * @return L'indice global, ou -1 (journalisé) si `parent` n'est pas une sous-machine ou si la profondeur
-				 *         dépasserait NK_MAX_DEPTH.
+				 * @return L'indice global, ou -1 (journalisé) si `parent` n'est pas une sous-machine ou si la
+				 * profondeur dépasserait NK_MAX_DEPTH.
 				 */
 				int32 AddState(int32 parent, const NkString &name, NkBlendTree1D *tree);
 				/**
@@ -1418,21 +1460,22 @@ namespace nkentseu {
 				 * @param parent NK_ROOT ou l'indice d'une sous-machine.
 				 * @param name Le nom de l'état.
 				 * @param tree2d L'arbre, non possédé.
-				 * @return L'indice global, ou -1 (journalisé) si `parent` n'est pas une sous-machine ou si la profondeur
-				 *         dépasserait NK_MAX_DEPTH.
+				 * @return L'indice global, ou -1 (journalisé) si `parent` n'est pas une sous-machine ou si la
+				 * profondeur dépasserait NK_MAX_DEPTH.
 				 */
 				int32 AddState(int32 parent, const NkString &name, NkBlendTree2D *tree2d);
 				/**
 				 * @brief Ajoute un état sans pose : le consommateur lit son étiquette (SetStateTag).
 				 * @param name Le nom de l'état.
 				 * @param parent NK_ROOT ou l'indice d'une sous-machine.
-				 * @return L'indice global, ou -1 (journalisé) si `parent` n'est pas une sous-machine ou si la profondeur
-				 *         dépasserait NK_MAX_DEPTH.
+				 * @return L'indice global, ou -1 (journalisé) si `parent` n'est pas une sous-machine ou si la
+				 * profondeur dépasserait NK_MAX_DEPTH.
 				 */
 				int32 AddEmptyState(const NkString &name, int32 parent = NK_ROOT);
 
 				/**
-				 * @brief Choisit l'état d'entrée d'une sous-machine ou de la racine ; par défaut, c'est son premier enfant.
+				 * @brief Choisit l'état d'entrée d'une sous-machine ou de la racine ; par défaut, c'est son premier
+				 * enfant.
 				 * @param machine NK_ROOT ou l'indice d'une sous-machine.
 				 * @param state Un enfant direct de `machine`.
 				 * @return false (journalisé) si `state` n'est pas un enfant direct de `machine`.
@@ -1441,14 +1484,14 @@ namespace nkentseu {
 				/**
 				 * @brief L'état d'entrée d'une sous-machine ou de la racine.
 				 * @param machine NK_ROOT ou l'indice d'une sous-machine.
-				 * @return L'état d'entrée (celui de SetEntryState, sinon le premier enfant), ou -1 si `machine` n'est pas valide
-				 *         ou n'a aucun enfant.
+				 * @return L'état d'entrée (celui de SetEntryState, sinon le premier enfant), ou -1 si `machine` n'est
+				 * pas valide ou n'a aucun enfant.
 				 */
 				int32 GetEntryState(int32 machine) const;
 
 				/**
-				 * @brief Pose l'étiquette libre d'un état (0 par défaut) ; la machine ne la lit pas, elle la rend. Unkeny y range
-				 *        l'indice du clip de sprite à jouer.
+				 * @brief Pose l'étiquette libre d'un état (0 par défaut) ; la machine ne la lit pas, elle la rend.
+				 * Unkeny y range l'indice du clip de sprite à jouer.
 				 * @param state L'indice de l'état ; hors bornes, rien ne change.
 				 * @param tag L'étiquette.
 				 */
@@ -1471,17 +1514,17 @@ namespace nkentseu {
 				// celles des appelants existants ET du fichier .nkanim v3. Les
 				// ajouts du 2026-09-29 viennent APRES, jamais entre.
 				/**
-				 * @brief Le genre d'une condition de transition : booléen vrai ou faux, flottant au-dessus ou au-dessous d'un
-				 *        seuil, déclencheur consommé au tir, temps passé dans l'état source.
-				 * Les trois premières valeurs sont figées ; les ajouts viennent après. Time_In_State compte depuis le début du
+				 * @brief Le genre d'une condition de transition : booléen vrai ou faux, flottant au-dessus ou
+				 * au-dessous d'un seuil, déclencheur consommé au tir, temps passé dans l'état source. Les trois
+				 * premières valeurs sont figées ; les ajouts viennent après. Time_In_State compte depuis le début du
 				 * clip de l'état source, fondu d'entrée compris.
 				 */
 				enum class NkCondKind : uint8 {
 					NK_CondKind_Bool_True,
 					NK_CondKind_Float_Greater,
 					NK_CondKind_Float_Less,
-					NK_CondKind_Bool_False,	   // param bool == false (absent = false : la condition tient)
-					NK_CondKind_Trigger,	   // declencheur pose par SetTrigger, CONSOMME quand la transition tire
+					NK_CondKind_Bool_False, // param bool == false (absent = false : la condition tient)
+					NK_CondKind_Trigger,	// declencheur pose par SetTrigger, CONSOMME quand la transition tire
 					// NK_CondKind_Time_In_State, // l'etat source est actif depuis au moins `threshold` s
 					// (10/12/2026) Le temps se compte depuis le DEBUT du clip de l'etat source, fondu d'entree compris,
 					// comme le temps de sortie de Unity : `threshold` 1,4 part quand le clip a joue 1,4 s. Avant, il se
@@ -1502,9 +1545,9 @@ namespace nkentseu {
 								   float32 threshold = 0.f, float32 fadeDur = 0.25f);
 
 				/**
-				 * @brief Ajoute une transition sans condition, à compléter par AddCondition (toutes doivent tenir : ET) ; sans
-				 *        aucune condition, elle tire dès que son état source est actif.
-				 * `from` peut être une sous-machine : la transition tient alors tant que la feuille courante est dedans.
+				 * @brief Ajoute une transition sans condition, à compléter par AddCondition (toutes doivent tenir : ET)
+				 * ; sans aucune condition, elle tire dès que son état source est actif. `from` peut être une
+				 * sous-machine : la transition tient alors tant que la feuille courante est dedans.
 				 * @param from L'état source ; négatif : any-state de la racine, comme dans l'API plate.
 				 * @param to L'état cible.
 				 * @param fadeDur La durée du fondu, en secondes.
@@ -1513,8 +1556,8 @@ namespace nkentseu {
 				 */
 				int32 AddTransitionEx(int32 from, int32 to, float32 fadeDur = 0.25f, int32 priority = 0);
 				/**
-				 * @brief Ajoute une transition « depuis n'importe quel état » de la sous-machine `scope`, applicable tant que la
-				 *        feuille courante est dans `scope`.
+				 * @brief Ajoute une transition « depuis n'importe quel état » de la sous-machine `scope`, applicable
+				 * tant que la feuille courante est dans `scope`.
 				 * @param scope NK_ROOT (de partout) ou l'indice d'une sous-machine.
 				 * @param to L'état cible.
 				 * @param fadeDur La durée du fondu, en secondes.
@@ -1536,16 +1579,16 @@ namespace nkentseu {
 				 */
 				NkFadeCurve GetTransitionCurve(uint32 transition) const;
 				/**
-				 * @brief La transition qui mène de `from` à `to` : la première, any-state comprises, sur le chemin de `from`.
-				 *        Pour un mélangeur.
+				 * @brief La transition qui mène de `from` à `to` : la première, any-state comprises, sur le chemin de
+				 * `from`. Pour un mélangeur.
 				 * @param from L'état source.
 				 * @param to L'état cible.
 				 * @return L'indice de la transition, ou -1.
 				 */
 				int32 FindTransitionTo(int32 from, int32 to) const;
 				/**
-				 * @brief Ajoute une condition à une transition ; le paramètre est déclaré au passage, du genre que la condition
-				 *        implique.
+				 * @brief Ajoute une condition à une transition ; le paramètre est déclaré au passage, du genre que la
+				 * condition implique.
 				 * @param transition L'indice rendu par AddTransitionEx ou AddAnyStateTransition.
 				 * @param param Le nom du paramètre.
 				 * @param kind Le genre de condition.
@@ -1595,8 +1638,8 @@ namespace nkentseu {
 				bool GetBool(const NkString &name) const;
 
 				/**
-				 * @brief Pose un déclencheur : il reste posé jusqu'à ce qu'une transition le consomme (ou ResetTrigger) ; posé
-				 *        pendant un fondu, il tirera à la fin du fondu.
+				 * @brief Pose un déclencheur : il reste posé jusqu'à ce qu'une transition le consomme (ou ResetTrigger)
+				 * ; posé pendant un fondu, il tirera à la fin du fondu.
 				 * @param name Le nom du déclencheur.
 				 */
 				void SetTrigger(const NkString &name);
@@ -1613,8 +1656,8 @@ namespace nkentseu {
 				bool GetTrigger(const NkString &name) const;
 
 				/**
-				 * @brief Déclare un paramètre, son genre et sa valeur par défaut. Facultatif (Set* et AddCondition déclarent
-				 *        aussi) : sert à la sauvegarde et à l'inspecteur, qui veulent la liste complète.
+				 * @brief Déclare un paramètre, son genre et sa valeur par défaut. Facultatif (Set* et AddCondition
+				 * déclarent aussi) : sert à la sauvegarde et à l'inspecteur, qui veulent la liste complète.
 				 * @param name Le nom du paramètre.
 				 * @param kind Son genre.
 				 * @param defaultValue Sa valeur par défaut (0 ou 1 pour un booléen ou un déclencheur).
@@ -1662,10 +1705,10 @@ namespace nkentseu {
 				void ResetParams();
 
 				/**
-				 * @brief Partage les paramètres : cette machine lit et écrit désormais ceux de `owner` (couches haut du corps et
-				 *        locomotion d'un même personnage).
-				 * Si `owner` partage déjà ceux d'une autre machine, c'est à cette dernière qu'on se relie. Un déclencheur partagé
-				 * est consommé par la première machine qui tire dessus.
+				 * @brief Partage les paramètres : cette machine lit et écrit désormais ceux de `owner` (couches haut du
+				 * corps et locomotion d'un même personnage). Si `owner` partage déjà ceux d'une autre machine, c'est à
+				 * cette dernière qu'on se relie. Un déclencheur partagé est consommé par la première machine qui tire
+				 * dessus.
 				 * @param owner La machine qui tient les paramètres, non possédée ; nullptr pour revenir aux siens.
 				 * @return false si le partage créerait un cycle.
 				 */
@@ -1673,7 +1716,8 @@ namespace nkentseu {
 
 				// ── Etat courant ────────────────────────────────────────────────
 				/**
-				 * @brief Force un état sans transition (départ, téléportation) ; une sous-machine y entre par son état d'entrée.
+				 * @brief Force un état sans transition (départ, téléportation) ; une sous-machine y entre par son état
+				 * d'entrée.
 				 * @param idx L'indice de l'état.
 				 */
 				void ForceState(int32 idx);
@@ -1695,6 +1739,7 @@ namespace nkentseu {
 				 * @return Le nom, ou une chaîne vide s'il n'y a pas de feuille courante.
 				 */
 				const NkString &GetCurrentStateName() const;
+
 				/**
 				 * @brief La feuille visée pendant un fondu.
 				 * @return Son indice, ou -1 hors fondu.
@@ -1702,6 +1747,7 @@ namespace nkentseu {
 				int32 GetNextState() const {
 					return mNext;
 				}
+
 				/**
 				 * @brief L'avancement du fondu en cours.
 				 * @return De 0 à 1 ; 0 hors fondu.
@@ -1714,13 +1760,14 @@ namespace nkentseu {
 				 */
 				bool IsInState(int32 state) const;
 				/**
-				 * @brief Le chemin actif : les noms de la racine à la feuille, séparés par « / » (par exemple « Sol/marche »).
+				 * @brief Le chemin actif : les noms de la racine à la feuille, séparés par « / » (par exemple «
+				 * Sol/marche »).
 				 * @return Le chemin.
 				 */
 				NkString GetCurrentPath() const;
 				/**
-				 * @brief Le temps passé dans `state` s'il est actif, depuis le début de son clip, fondu d'entrée compris (avant
-				 *        le 10/12/2026 : depuis la fin du fondu d'entrée).
+				 * @brief Le temps passé dans `state` s'il est actif, depuis le début de son clip, fondu d'entrée
+				 * compris (avant le 10/12/2026 : depuis la fin du fondu d'entrée).
 				 * @param state Une feuille ou une sous-machine.
 				 * @return Le temps, en secondes, ou -1 si `state` n'est pas actif.
 				 */
@@ -1785,8 +1832,8 @@ namespace nkentseu {
 				 */
 				const NkString &GetStateRef(int32 state) const;
 				/**
-				 * @brief Fait d'un état un état-clip désigné par son nom (genre 1), le clip résolu ou non : ce qu'écrit un
-				 *        éditeur qui n'a pas le clip en mémoire.
+				 * @brief Fait d'un état un état-clip désigné par son nom (genre 1), le clip résolu ou non : ce qu'écrit
+				 * un éditeur qui n'a pas le clip en mémoire.
 				 * @param state Une feuille ; une sous-machine ou un indice hors bornes est ignoré.
 				 * @param clipName Le nom du clip.
 				 * @param clip Le clip résolu, non possédé ; nullptr : l'état ne pose rien, comme un clip non résolu.
@@ -1866,7 +1913,8 @@ namespace nkentseu {
 				// ('GRPH') du .nkanimctl, sautee par un lecteur qui ne la connait pas.
 				// Une machine sans disposition s'ecrit octet pour octet comme avant.
 				/**
-				 * @brief Pose la place d'un état dans le graphe de l'éditeur ; la machine la garde et l'écrit, sans la lire.
+				 * @brief Pose la place d'un état dans le graphe de l'éditeur ; la machine la garde et l'écrit, sans la
+				 * lire.
 				 * @param state L'indice de l'état.
 				 * @param x L'abscisse, dans l'unité de l'éditeur.
 				 * @param y L'ordonnée, dans l'unité de l'éditeur.
@@ -1881,7 +1929,8 @@ namespace nkentseu {
 				 */
 				bool GetStatePosition(int32 state, float32 &x, float32 &y) const;
 				/**
-				 * @brief Pose la place d'un pseudo-nœud d'un niveau dans le graphe : « Entrée » ou « N'importe quel état ».
+				 * @brief Pose la place d'un pseudo-nœud d'un niveau dans le graphe : « Entrée » ou « N'importe quel
+				 * état ».
 				 * @param machine NK_ROOT ou une sous-machine ; sinon, rien ne change.
 				 * @param pseudo 0 : Entrée ; 1 : N'importe quel état.
 				 * @param x L'abscisse, dans l'unité de l'éditeur.
@@ -1899,13 +1948,14 @@ namespace nkentseu {
 				bool GetPseudoPosition(int32 machine, int32 pseudo, float32 &x, float32 &y) const;
 
 				/**
-				 * @brief La contrainte de torsion du squelette (nullptr : aucune), appliquée à la fin d'Update, après l'état, le
-				 *        fondu et la FK, par le même chemin que NkAnimationPlayer.
+				 * @brief La contrainte de torsion du squelette (nullptr : aucune), appliquée à la fin d'Update, après
+				 * l'état, le fondu et la FK, par le même chemin que NkAnimationPlayer.
 				 * @param twist La contrainte, non possédée ; nullptr pour aucune.
 				 */
 				void SetTwist(const NkTwistConstraint *twist) {
 					mTwist = twist;
 				}
+
 				/**
 				 * @brief La contrainte de torsion posée par SetTwist.
 				 * @return La contrainte, ou nullptr.
@@ -1919,8 +1969,8 @@ namespace nkentseu {
 
 			public:
 				/**
-				 * @brief Avance la machine : teste les transitions (hors fondu), évalue la feuille courante, avance le fondu et
-				 *        applique la torsion.
+				 * @brief Avance la machine : teste les transitions (hors fondu), évalue la feuille courante, avance le
+				 * fondu et applique la torsion.
 				 * @param dt Le pas de temps, en secondes.
 				 */
 				void Update(float32 dt);
@@ -1934,9 +1984,9 @@ namespace nkentseu {
 				}
 
 				/**
-				 * @brief La fonction d'événement de transition : appelée au déclenchement (`finished` faux) puis à la fin du
-				 *        fondu (`finished` vrai), avec les noms des feuilles.
-				 * Sert au jeu : sons de pas, verrous d'entrée pendant une action.
+				 * @brief La fonction d'événement de transition : appelée au déclenchement (`finished` faux) puis à la
+				 * fin du fondu (`finished` vrai), avec les noms des feuilles. Sert au jeu : sons de pas, verrous
+				 * d'entrée pendant une action.
 				 */
 				using TransitionFn = NkFunction<void(const NkString &from, const NkString &to, bool finished)>;
 
@@ -1956,10 +2006,9 @@ namespace nkentseu {
 				// ⚠️ Les parametres n'y sont PAS (le consommateur les tient), ni
 				// l'horloge interne des blend trees, qui appartiennent a l'appelant.
 				/**
-				 * @brief L'état d'exécution de la machine : tout ce qui change pendant Update, et rien d'autre, dans une valeur
-				 *        de taille fixe copiable bit à bit.
-				 * Sert à sauvegarder une partie et à faire tourner une définition pour N personnages. Les paramètres n'y sont
-				 * pas, ni l'horloge des arbres de mélange.
+				 * @brief L'état d'exécution de la machine : tout ce qui change pendant Update, et rien d'autre, dans
+				 * une valeur de taille fixe copiable bit à bit. Sert à sauvegarder une partie et à faire tourner une
+				 * définition pour N personnages. Les paramètres n'y sont pas, ni l'horloge des arbres de mélange.
 				 */
 				struct NkRuntime {
 						int32 current = -1; // -1 = pas encore demarree : entrera par la racine
@@ -1978,8 +2027,8 @@ namespace nkentseu {
 				 */
 				NkRuntime GetRuntime() const;
 				/**
-				 * @brief Rétablit un état d'exécution ; un indice hors bornes (définition changée depuis) fait repartir la
-				 *        machine de son entrée.
+				 * @brief Rétablit un état d'exécution ; un indice hors bornes (définition changée depuis) fait repartir
+				 * la machine de son entrée.
 				 * @param rt L'état d'exécution, copié.
 				 */
 				void SetRuntime(const NkRuntime &rt);
@@ -1998,8 +2047,8 @@ namespace nkentseu {
 				// LoadBinary relit AUSSI le .nkanim v3 du 29/09 (meme contenu, ancien
 				// emballage) ; il refuse proprement un .nkanim v1/v2, qui est un clip.
 				/**
-				 * @brief Les fonctions qui retrouvent par leur nom les clips et les arbres de mélange au chargement ; un nom non
-				 *        résolu laisse l'état vide, et le journal le dit.
+				 * @brief Les fonctions qui retrouvent par leur nom les clips et les arbres de mélange au chargement ;
+				 * un nom non résolu laisse l'état vide, et le journal le dit.
 				 */
 				struct NkResolver {
 						NkFunction<const NkAnimationClip *(const NkString &)> clip;
@@ -2008,7 +2057,8 @@ namespace nkentseu {
 				};
 
 				/**
-				 * @brief Écrit la définition de la machine au format .nkanimctl (magic 'NKAC'), sans l'état d'exécution.
+				 * @brief Écrit la définition de la machine au format .nkanimctl (magic 'NKAC'), sans l'état
+				 * d'exécution.
 				 * @param path Le chemin du fichier ; l'appelant le nomme en .nkanimctl.
 				 * @return false (journalisé) si le fichier n'a pas pu être écrit.
 				 */
@@ -2017,8 +2067,8 @@ namespace nkentseu {
 				 * @brief Lit une machine .nkanimctl (ou un .nkanim v3 de même contenu) et remplace la définition.
 				 * @param path Le chemin du fichier.
 				 * @param resolver Retrouve les clips et les arbres nommés.
-				 * @return false (journalisé) si le fichier est absent, vide ou illisible ; un .nkanim v1 ou v2, qui est un clip,
-				 *         est refusé.
+				 * @return false (journalisé) si le fichier est absent, vide ou illisible ; un .nkanim v1 ou v2, qui est
+				 * un clip, est refusé.
 				 */
 				bool LoadBinary(const NkString &path, const NkResolver &resolver = NkResolver());
 				/**
@@ -2072,8 +2122,8 @@ namespace nkentseu {
 				struct Transition {
 						int32 from = -1;
 						int32 to = -1;
-						bool any = false;		// « depuis n'importe ou » dans `scope`
-						int32 scope = NK_ROOT;	// portee d'une any-state
+						bool any = false;	   // « depuis n'importe ou » dans `scope`
+						int32 scope = NK_ROOT; // portee d'une any-state
 						NkVector<Condition> conds;
 						float32 fadeDur = 0.25f;
 						int32 priority = 0;
@@ -2118,7 +2168,7 @@ namespace nkentseu {
 				NkVector<State> mStates;
 				NkVector<Transition> mTransitions;
 				NkVector<Param> mParams;
-				NkVector<Pseudo> mPseudos; // disposition des pseudo-noeuds (editeur)
+				NkVector<Pseudo> mPseudos;				   // disposition des pseudo-noeuds (editeur)
 				NkAnimStateMachine *mParamOwner = nullptr; // non nul : parametres partages (ShareParametersWith)
 				int32 mRootEntry = -1;
 				int32 mCurrent = -1;
@@ -2146,7 +2196,6 @@ namespace nkentseu {
 		 * @ingroup NKAnima
 		 */
 		NkMat4f NkBlendLocalTRS(const NkMat4f &A, const NkMat4f &B, float32 a);
-
 
 	} // namespace anim
 } // namespace nkentseu

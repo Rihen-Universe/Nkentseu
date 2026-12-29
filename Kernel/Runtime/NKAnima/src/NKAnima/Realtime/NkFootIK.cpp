@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // Realtime/NkFootIK.cpp — l'IK des pieds sur sol irregulier (voir l'en-tete).
 // =============================================================================
@@ -12,6 +14,7 @@ namespace nkentseu {
 				char LowerChar(char c) {
 					return (c >= 'A' && c <= 'Z') ? (char)(c + 32) : c;
 				}
+
 				bool Contains(const char *name, const char *word) {
 					for (; *name != '\0'; ++name) {
 						const char *a = name, *b = word;
@@ -24,6 +27,7 @@ namespace nkentseu {
 					}
 					return false;
 				}
+
 				bool LooksLikeFoot(const char *name) {
 					return Contains(name, "foot") || Contains(name, "ankle") || Contains(name, "pied") ||
 						   Contains(name, "cheville");
@@ -120,7 +124,8 @@ namespace nkentseu {
 					(uint32)leg.ankle >= n)
 					return false;
 				// La chaine doit descendre : genou sous la hanche, cheville sous le genou.
-				if (!rig.IsInSubtree((uint32)leg.knee, (uint32)leg.hip) || !rig.IsInSubtree((uint32)leg.ankle, (uint32)leg.knee))
+				if (!rig.IsInSubtree((uint32)leg.knee, (uint32)leg.hip) ||
+					!rig.IsInSubtree((uint32)leg.ankle, (uint32)leg.knee))
 					return false;
 				Leg l;
 				l.j = leg;
@@ -153,7 +158,8 @@ namespace nkentseu {
 			}
 
 			void NkFootIK::Apply(const NkRtRig &rig, const math::NkMat4f *local, math::NkMat4f *world,
-								 const math::NkMat4f *footSource, float32 groundRefY, const NkRtGround &ground, float32 dt) {
+								 const math::NkMat4f *footSource, float32 groundRefY, const NkRtGround &ground,
+								 float32 dt) {
 				if (mLegs.Empty() || mPelvisJoint < 0 || NkRtMutated(NK_RtMutation_Footik_Off))
 					return;
 				const NkFootIKSettings &s = settings;

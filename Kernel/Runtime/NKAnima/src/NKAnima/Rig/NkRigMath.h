@@ -1,5 +1,10 @@
 #pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+
+#ifndef __NKENTSEU_NKANIMA_NKRIGMATH_H__
+#define __NKENTSEU_NKANIMA_NKRIGMATH_H__
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // Rig/ — le rig 3D : armature editable (tete/queue/roulis), rig automatique, document du rig.
 // -----------------------------------------------------------------------------
 // FICHIER: NKAnima/Rig/NkRigMath.h
@@ -47,6 +52,7 @@ namespace nkentseu {
 				v.z = z;
 				return v;
 			}
+
 			/**
 			 * @brief La somme de deux vecteurs.
 			 * @param a Le premier vecteur.
@@ -57,6 +63,7 @@ namespace nkentseu {
 			inline NkVec3f Add(const NkVec3f &a, const NkVec3f &b) {
 				return V(a.x + b.x, a.y + b.y, a.z + b.z);
 			}
+
 			/**
 			 * @brief La différence de deux vecteurs.
 			 * @param a Le premier vecteur.
@@ -67,6 +74,7 @@ namespace nkentseu {
 			inline NkVec3f Sub(const NkVec3f &a, const NkVec3f &b) {
 				return V(a.x - b.x, a.y - b.y, a.z - b.z);
 			}
+
 			/**
 			 * @brief Un vecteur multiplié par un nombre.
 			 * @param a Le vecteur.
@@ -77,6 +85,7 @@ namespace nkentseu {
 			inline NkVec3f Mul(const NkVec3f &a, float32 s) {
 				return V(a.x * s, a.y * s, a.z * s);
 			}
+
 			/**
 			 * @brief L'interpolation linéaire entre deux vecteurs.
 			 * @param a La valeur en t = 0.
@@ -88,6 +97,7 @@ namespace nkentseu {
 			inline NkVec3f Lerp(const NkVec3f &a, const NkVec3f &b, float32 t) {
 				return V(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, a.z + (b.z - a.z) * t);
 			}
+
 			/**
 			 * @brief Le produit scalaire.
 			 * @param a Le premier vecteur.
@@ -98,6 +108,7 @@ namespace nkentseu {
 			inline float32 Dot(const NkVec3f &a, const NkVec3f &b) {
 				return a.x * b.x + a.y * b.y + a.z * b.z;
 			}
+
 			/**
 			 * @brief Le produit vectoriel.
 			 * @param a Le premier vecteur.
@@ -108,6 +119,7 @@ namespace nkentseu {
 			inline NkVec3f Cross(const NkVec3f &a, const NkVec3f &b) {
 				return V(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x);
 			}
+
 			/**
 			 * @brief La norme d'un vecteur.
 			 * @param a Le vecteur.
@@ -117,6 +129,7 @@ namespace nkentseu {
 			inline float32 Len(const NkVec3f &a) {
 				return std::sqrt(Dot(a, a));
 			}
+
 			/**
 			 * @brief La distance entre deux points.
 			 * @param a Le premier point.
@@ -127,6 +140,7 @@ namespace nkentseu {
 			inline float32 Dist(const NkVec3f &a, const NkVec3f &b) {
 				return Len(Sub(a, b));
 			}
+
 			/**
 			 * @brief Normalise un vecteur.
 			 * @param a Le vecteur.
@@ -138,6 +152,7 @@ namespace nkentseu {
 				const float32 l = Len(a);
 				return l > 1e-12f ? Mul(a, 1.f / l) : fallback;
 			}
+
 			/**
 			 * @brief Le miroir par le plan x = 0 (la symétrie X du rig).
 			 * @param a Le vecteur.
@@ -189,6 +204,7 @@ namespace nkentseu {
 				m.m32 = o.z;
 				return m;
 			}
+
 			/**
 			 * @brief L'axe X d'un repère (sa première colonne).
 			 * @param m Le repère.
@@ -198,6 +214,7 @@ namespace nkentseu {
 			inline NkVec3f AxisX(const NkMat4f &m) {
 				return V(m.m00, m.m01, m.m02);
 			}
+
 			/**
 			 * @brief L'axe Y d'un repère (sa deuxième colonne).
 			 * @param m Le repère.
@@ -207,6 +224,7 @@ namespace nkentseu {
 			inline NkVec3f AxisY(const NkMat4f &m) {
 				return V(m.m10, m.m11, m.m12);
 			}
+
 			/**
 			 * @brief L'axe Z d'un repère (sa troisième colonne).
 			 * @param m Le repère.
@@ -216,6 +234,7 @@ namespace nkentseu {
 			inline NkVec3f AxisZ(const NkMat4f &m) {
 				return V(m.m20, m.m21, m.m22);
 			}
+
 			/**
 			 * @brief L'origine d'un repère (sa colonne de translation).
 			 * @param m Le repère.
@@ -225,6 +244,7 @@ namespace nkentseu {
 			inline NkVec3f Origin(const NkMat4f &m) {
 				return V(m.m30, m.m31, m.m32);
 			}
+
 			/**
 			 * @brief Un point transformé par une matrice affine (w = 1).
 			 * @param m La matrice.
@@ -233,9 +253,11 @@ namespace nkentseu {
 			 * @ingroup NKAnima
 			 */
 			inline NkVec3f Point(const NkMat4f &m, const NkVec3f &p) {
-				return V(m.m00 * p.x + m.m10 * p.y + m.m20 * p.z + m.m30, m.m01 * p.x + m.m11 * p.y + m.m21 * p.z + m.m31,
+				return V(m.m00 * p.x + m.m10 * p.y + m.m20 * p.z + m.m30,
+						 m.m01 * p.x + m.m11 * p.y + m.m21 * p.z + m.m31,
 						 m.m02 * p.x + m.m12 * p.y + m.m22 * p.z + m.m32);
 			}
+
 			/**
 			 * @brief Une direction transformée par une matrice (w = 0 : la translation ne compte pas).
 			 * @param m La matrice.
@@ -247,10 +269,11 @@ namespace nkentseu {
 				return V(m.m00 * d.x + m.m10 * d.y + m.m20 * d.z, m.m01 * d.x + m.m11 * d.y + m.m21 * d.z,
 						 m.m02 * d.x + m.m12 * d.y + m.m22 * d.z);
 			}
+
 			/**
 			 * @brief La symétrie X d'une matrice : S M S, avec S = diag(-1, 1, 1).
-			 * Une rotation reste une rotation (déterminant inchangé) : c'est ce qui rend le repère d'un os miroir cohérent
-			 * avec l'os de départ.
+			 * Une rotation reste une rotation (déterminant inchangé) : c'est ce qui rend le repère d'un os miroir
+			 * cohérent avec l'os de départ.
 			 * @param m La matrice.
 			 * @return La matrice miroir.
 			 * @ingroup NKAnima
@@ -268,8 +291,8 @@ namespace nkentseu {
 			}
 
 			/**
-			 * @brief Le quaternion de la partie rotation d'une matrice (méthode de Shepperd) ; les axes sont renormalisés, une
-			 *        échelle ne fausse donc pas l'angle.
+			 * @brief Le quaternion de la partie rotation d'une matrice (méthode de Shepperd) ; les axes sont
+			 * renormalisés, une échelle ne fausse donc pas l'angle.
 			 * @param m La matrice.
 			 * @param qx Reçoit la composante x.
 			 * @param qy Reçoit la composante y.
@@ -278,7 +301,8 @@ namespace nkentseu {
 			 * @ingroup NKAnima
 			 */
 			inline void Quaternion(const NkMat4f &m, float32 &qx, float32 &qy, float32 &qz, float32 &qw) {
-				const NkVec3f ax = Norm(AxisX(m), V(1.f, 0.f, 0.f)), ay = Norm(AxisY(m)), az = Norm(AxisZ(m), V(0.f, 0.f, 1.f));
+				const NkVec3f ax = Norm(AxisX(m), V(1.f, 0.f, 0.f)), ay = Norm(AxisY(m)),
+							  az = Norm(AxisZ(m), V(0.f, 0.f, 1.f));
 				// r_ij : ligne i, colonne j (les colonnes sont les axes).
 				const float32 r00 = ax.x, r10 = ax.y, r20 = ax.z;
 				const float32 r01 = ay.x, r11 = ay.y, r21 = ay.z;
@@ -320,7 +344,8 @@ namespace nkentseu {
 			 * @return La distance.
 			 * @ingroup NKAnima
 			 */
-			inline float32 DistanceSegment(const NkVec3f &p, const NkVec3f &a, const NkVec3f &b, float32 *tOut = nullptr) {
+			inline float32 DistanceSegment(const NkVec3f &p, const NkVec3f &a, const NkVec3f &b,
+										   float32 *tOut = nullptr) {
 				const NkVec3f ab = Sub(b, a);
 				const float32 l2 = Dot(ab, ab);
 				float32 t = l2 > 1e-12f ? Dot(Sub(p, a), ab) / l2 : 0.f;
@@ -334,3 +359,5 @@ namespace nkentseu {
 		} // namespace rigm
 	} // namespace anim
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKANIMA_NKRIGMATH_H__

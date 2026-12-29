@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // Motion/ — la couche trajectoire (spline + suivi), le premier des trois etages de Cascadeur.
 // =============================================================================
 // NKAnima/NkMotionPath.h
@@ -19,6 +22,9 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
 #pragma once
+
+#ifndef __NKENTSEU_NKANIMA_NKMOTIONPATH_H__
+#define __NKENTSEU_NKANIMA_NKMOTIONPATH_H__
 
 /**
  * @file NkMotionPath.h
@@ -47,8 +53,8 @@ namespace nkentseu {
 
 				/**
 				 * @brief La position sur la courbe au paramètre `t`.
-				 * @param t Le paramètre, de 0 à 1, réparti uniformément sur les segments (pas sur la longueur d'arc : pour une
-				 *          vitesse constante, voir SampleByDistance).
+				 * @param t Le paramètre, de 0 à 1, réparti uniformément sur les segments (pas sur la longueur d'arc :
+				 * pour une vitesse constante, voir SampleByDistance).
 				 * @return La position ; {0, 0, 0} sans point, le point seul s'il n'y en a qu'un.
 				 */
 				math::NkVec3f SamplePosition(float32 t) const;
@@ -95,7 +101,7 @@ namespace nkentseu {
 		enum class NkPathLoopMode {
 			NK_PathLoopMode_Once,	 // s'arrête à la fin
 			NK_PathLoopMode_Loop,	 // recommence au début
-			NK_PathLoopMode_Pingpong	 // fait des allers-retours
+			NK_PathLoopMode_Pingpong // fait des allers-retours
 		};
 
 		/**
@@ -105,7 +111,7 @@ namespace nkentseu {
 		enum class NkPathTargetMode {
 			NK_PathTargetMode_Global_Root, // déplace le rig entier (translation du root)
 			NK_PathTargetMode_Single_Bone, // pilote la position d'un seul os
-			NK_PathTargetMode_IK_Effector	// but d'un effecteur IK → NkIKSystem fait suivre la chaîne
+			NK_PathTargetMode_IK_Effector  // but d'un effecteur IK → NkIKSystem fait suivre la chaîne
 		};
 
 		/**
@@ -178,3 +184,5 @@ namespace nkentseu {
 
 	} // namespace anim
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKANIMA_NKMOTIONPATH_H__

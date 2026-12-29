@@ -1,5 +1,10 @@
 #pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+
+#ifndef __NKENTSEU_NKANIMA_NKCLIPEVENTS_H__
+#define __NKENTSEU_NKANIMA_NKCLIPEVENTS_H__
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // Clip/NkClipEvents.h : LES EVENEMENTS D'UN CLIP (un pas, un son, une etincelle),
 // traverses entre deux temps de lecture (14/10/2026).
@@ -43,9 +48,12 @@ namespace nkentseu {
 		 */
 		enum NkClipEventMutation : uint32 {
 			NK_ClipEventMutation_None = 0u,
-			NK_ClipEventMutation_Closed = 1u << 0,	 ///< l'intervalle est ferme des deux cotes (un evenement pose sur une image tire deux fois)
-			NK_ClipEventMutation_No_Loop = 1u << 1, ///< les temps sont replies, les cycles ne sont pas parcourus (le passage de la boucle perd des evenements)
+			NK_ClipEventMutation_Closed =
+				1u << 0, ///< l'intervalle est ferme des deux cotes (un evenement pose sur une image tire deux fois)
+			NK_ClipEventMutation_No_Loop = 1u << 1, ///< les temps sont replies, les cycles ne sont pas parcourus (le
+													///< passage de la boucle perd des evenements)
 		};
+
 		/**
 		 * @brief Allume des mutations (bancs seulement) pour toutes les pistes du processus.
 		 * @param bits Une combinaison de NkClipEventMutation ; 0 les éteint toutes.
@@ -72,8 +80,8 @@ namespace nkentseu {
 		/**
 		 * @brief Une piste d'événements sans état : deux temps de lecture donnent la liste des événements traversés.
 		 * En avant, elle rend ceux de ]e0, e1] : des intervalles d'image successifs se touchent sans se recouvrir, donc
-		 * chaque événement tire une fois, même posé pile sur une image. À rebours (e1 < e0), ceux de [e1, e0[, du plus tard
-		 * au plus tôt. Un clip qui boucle rejoue l'événement au temps te à chaque te + k D.
+		 * chaque événement tire une fois, même posé pile sur une image. À rebours (e1 < e0), ceux de [e1, e0[, du plus
+		 * tard au plus tôt. Un clip qui boucle rejoue l'événement au temps te à chaque te + k D.
 		 * @ingroup NKAnima
 		 */
 		class NkClipEventTrack {
@@ -81,8 +89,8 @@ namespace nkentseu {
 				NkVector<NkClipEvent> events; ///< tries par temps (Add les range)
 
 				/**
-				 * @brief Ajoute un événement, inséré à sa place dans l'ordre des temps ; deux événements au même temps gardent
-				 *        leur ordre d'ajout.
+				 * @brief Ajoute un événement, inséré à sa place dans l'ordre des temps ; deux événements au même temps
+				 * gardent leur ordre d'ajout.
 				 * @param time Le temps du clip, en secondes.
 				 * @param name Le nom de l'événement (copié).
 				 */
@@ -94,11 +102,11 @@ namespace nkentseu {
 				 * @param duration La durée du clip, en secondes.
 				 * @param loop true si le clip boucle ; sinon seuls les événements de [0, duration] comptent.
 				 * @param elapsed0 Le temps de lecture de l'image précédente, en secondes.
-				 * @param elapsed1 Le temps de lecture de l'image courante, en secondes ; plus petit que `elapsed0` pour une
-				 *                 lecture à rebours.
+				 * @param elapsed1 Le temps de lecture de l'image courante, en secondes ; plus petit que `elapsed0` pour
+				 * une lecture à rebours.
 				 * @param out Reçoit les indices des événements dans `events`, ajoutés à la suite de son contenu.
-				 * @param includeStart true pour compter aussi les événements posés à `elapsed0` (la première image d'une
-				 *                     lecture).
+				 * @param includeStart true pour compter aussi les événements posés à `elapsed0` (la première image
+				 * d'une lecture).
 				 * @return Le nombre d'indices ajoutés.
 				 */
 				uint32 Collect(float32 duration, bool loop, float32 elapsed0, float32 elapsed1, NkVector<uint32> &out,
@@ -107,3 +115,5 @@ namespace nkentseu {
 
 	} // namespace anim
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKANIMA_NKCLIPEVENTS_H__

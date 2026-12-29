@@ -1,4 +1,10 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKANIMA_NKANIMMIX_H__
+#define __NKENTSEU_NKANIMA_NKANIMMIX_H__
 /**
  * @file NkAnimMix.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -14,7 +20,7 @@
 // @Brief   LE MELANGE D'ANIMATIONS : poses, masques, melange et additif, arbres
 //          de melange 1D / 2D, pistes de clips non lineaires (NLA), couches
 //          d'un controleur, et la pose finale d'une instance.
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // @License Proprietary - All Rights Reserved (see LICENSE)
 //
 // =============================================================================
@@ -121,6 +127,7 @@ namespace nkentseu {
 				 * @brief Vide la pose (os, formes, propriétés).
 				 */
 				void Clear();
+
 				/**
 				 * @brief La pose est-elle vide ?
 				 * @return true sans os, sans forme et sans propriété.
@@ -128,6 +135,7 @@ namespace nkentseu {
 				bool Empty() const {
 					return bones.Empty() && morphs.Empty() && props.Empty();
 				}
+
 				/**
 				 * @brief La propriété (target, property).
 				 * @param target Le chemin de l'objet (vide : l'objet animé).
@@ -142,8 +150,9 @@ namespace nkentseu {
 				 * @param kind Le type de la valeur, si elle est créée.
 				 * @return La valeur, possédée par la pose (valide jusqu'au prochain ajout).
 				 */
-				NkPropValue &Prop(const NkString &target, const NkString &property,
-								  NkAnimationClip::NkPropertyKind kind = NkAnimationClip::NkPropertyKind::NK_PropertyKind_Number);
+				NkPropValue &
+				Prop(const NkString &target, const NkString &property,
+					 NkAnimationClip::NkPropertyKind kind = NkAnimationClip::NkPropertyKind::NK_PropertyKind_Number);
 				/**
 				 * @brief Les os en matrices locales.
 				 * @param out Reçoit une matrice par os.
@@ -155,7 +164,8 @@ namespace nkentseu {
 				 */
 				void FromLocalMatrices(const NkVector<NkMat4f> &in);
 				/**
-				 * @brief Les matrices de peau : FK, puis la torsion du squelette si elle est posée, puis l'inverse de liaison.
+				 * @brief Les matrices de peau : FK, puis la torsion du squelette si elle est posée, puis l'inverse de
+				 * liaison.
 				 * @param out Reçoit une matrice par os.
 				 * @return false sans squelette local ou sans os.
 				 */
@@ -163,8 +173,8 @@ namespace nkentseu {
 		};
 
 		/**
-		 * @brief La pose d'un clip à un instant : os, formes, propriétés ; puis ses pistes de clips (NLA) si `lookup` les
-		 *        retrouve.
+		 * @brief La pose d'un clip à un instant : os, formes, propriétés ; puis ses pistes de clips (NLA) si `lookup`
+		 * les retrouve.
 		 * @param clip Le clip.
 		 * @param t Le temps du clip, en secondes, non replié.
 		 * @param out Reçoit la pose.
@@ -186,8 +196,8 @@ namespace nkentseu {
 
 		// ── LES MASQUES ─────────────────────────────────────────────────────────
 		/**
-		 * @brief Un masque : les parties touchées, des articulations (et leurs descendants) ou des objets (« Bras » couvre
-		 *        « Bras/Main »).
+		 * @brief Un masque : les parties touchées, des articulations (et leurs descendants) ou des objets (« Bras »
+		 * couvre « Bras/Main »).
 		 * @ingroup NKAnima
 		 */
 		struct NkAnimMask {
@@ -195,16 +205,17 @@ namespace nkentseu {
 				 * @brief Une entrée du masque : un chemin, son poids, et si ses descendants sont compris.
 				 */
 				struct Entry {
-						NkString path;		 ///< une articulation, ou un objet (« Bras »)
+						NkString path; ///< une articulation, ou un objet (« Bras »)
 						float32 weight = 1.f;
 						bool children = true; ///< ses descendants aussi
 				};
+
 				NkString name;
 				NkVector<Entry> entries; ///< VIDE = tout, au poids 1
 
 				/**
-				 * @brief Le poids d'une propriété de l'objet `target` (« Bras/Main » est sous « Bras ») ; l'entrée la plus
-				 *        précise l'emporte.
+				 * @brief Le poids d'une propriété de l'objet `target` (« Bras/Main » est sous « Bras ») ; l'entrée la
+				 * plus précise l'emporte.
 				 * @param target Le chemin de l'objet.
 				 * @return Le poids ; 1 pour un masque vide, 0 si aucune entrée ne couvre l'objet.
 				 */
@@ -216,6 +227,7 @@ namespace nkentseu {
 				 */
 				void BoneWeights(const NkAnimationClip &skeleton, NkVector<float32> &out) const;
 		};
+
 		/**
 		 * @brief Le masque d'un nom.
 		 * @param masks Les masques ; peut être nul.
@@ -270,8 +282,8 @@ namespace nkentseu {
 		};
 
 		/**
-		 * @brief Un arbre de mélange 1D (vitesse) ou 2D (vitesse et direction) : des clips placés à des points, des phases
-		 *        synchronisées.
+		 * @brief Un arbre de mélange 1D (vitesse) ou 2D (vitesse et direction) : des clips placés à des points, des
+		 * phases synchronisées.
 		 * @ingroup NKAnima
 		 */
 		struct NkBlendSpaceDef {
@@ -282,8 +294,8 @@ namespace nkentseu {
 				NkVector<NkBlendSample> samples;
 
 				/**
-				 * @brief Les poids des échantillons au point (x, y), de somme 1 : les deux voisins en 1D, une interpolation par
-				 *        bandes de gradient en 2D (exacte sur chaque point).
+				 * @brief Les poids des échantillons au point (x, y), de somme 1 : les deux voisins en 1D, une
+				 * interpolation par bandes de gradient en 2D (exacte sur chaque point).
 				 * @param x Le premier paramètre.
 				 * @param y Le second paramètre (ignoré en 1D).
 				 * @param out Reçoit un poids par échantillon.
@@ -307,17 +319,18 @@ namespace nkentseu {
 		 * @param phase La phase, de 0 à 1.
 		 * @param lookup Retrouve un clip par son nom.
 		 * @param out Reçoit la pose.
-		 * @param outDuration Optionnel (nullptr) : reçoit la durée mélangée, pour avancer la phase (phase += dt / durée).
+		 * @param outDuration Optionnel (nullptr) : reçoit la durée mélangée, pour avancer la phase (phase += dt /
+		 * durée).
 		 * @return false si aucun clip n'a de poids.
 		 * @ingroup NKAnima
 		 */
-		bool NkSampleBlendSpace(const NkBlendSpaceDef &bs, float32 x, float32 y, float32 phase, const NkClipLookup &lookup,
-								NkAnimPose &out, float32 *outDuration = nullptr);
+		bool NkSampleBlendSpace(const NkBlendSpaceDef &bs, float32 x, float32 y, float32 phase,
+								const NkClipLookup &lookup, NkAnimPose &out, float32 *outDuration = nullptr);
 
 		// ── LES PISTES DE CLIPS (NLA) ───────────────────────────────────────────
 		/**
-		 * @brief Pose les pistes de clips à un instant sur la pose du dessous, de la première à la dernière : chaque piste
-		 *        mélange ses clips (fondus et chevauchements), puis remplace (poids, couverture, masque) ou s'ajoute.
+		 * @brief Pose les pistes de clips à un instant sur la pose du dessous, de la première à la dernière : chaque
+		 * piste mélange ses clips (fondus et chevauchements), puis remplace (poids, couverture, masque) ou s'ajoute.
 		 * @param tracks Les pistes.
 		 * @param t L'instant, en secondes.
 		 * @param lookup Retrouve un clip par son nom.
@@ -326,8 +339,8 @@ namespace nkentseu {
 		 * @param depth La profondeur de récursion ; laisser 0.
 		 * @ingroup NKAnima
 		 */
-		void NkEvaluateStrips(const NkVector<NkClipStripTrack> &tracks, float32 t, const NkClipLookup &lookup, NkAnimPose &io,
-							  const NkVector<NkAnimMask> *masks = nullptr, uint32 depth = 0);
+		void NkEvaluateStrips(const NkVector<NkClipStripTrack> &tracks, float32 t, const NkClipLookup &lookup,
+							  NkAnimPose &io, const NkVector<NkAnimMask> *masks = nullptr, uint32 depth = 0);
 
 		// ── LE CONTROLEUR : base, couches, arbres, masques ──────────────────────
 		/**
@@ -356,8 +369,8 @@ namespace nkentseu {
 		static constexpr uint32 NK_ANIM_MAX_LAYERS = 4; ///< base comprise
 
 		/**
-		 * @brief Le contrôleur d'animation : la machine de base, des couches, et les arbres de mélange et masques nommés ;
-		 *        fichier .nkanimctl.
+		 * @brief Le contrôleur d'animation : la machine de base, des couches, et les arbres de mélange et masques
+		 * nommés ; fichier .nkanimctl.
 		 * @ingroup NKAnima
 		 */
 		class NkAnimController {
@@ -413,14 +426,15 @@ namespace nkentseu {
 				bool HasMixing() const;
 
 				/**
-				 * @brief Écrit le contrôleur en octets : la machine de base (ses sections), puis 'LAYR' (une machine complète par
-				 *        couche), 'BLND' et 'MASK'.
-				 * Un lecteur de machine seule (NkAnimStateMachine::LoadBinary) lit la base et saute le reste.
+				 * @brief Écrit le contrôleur en octets : la machine de base (ses sections), puis 'LAYR' (une machine
+				 * complète par couche), 'BLND' et 'MASK'. Un lecteur de machine seule (NkAnimStateMachine::LoadBinary)
+				 * lit la base et saute le reste.
 				 * @param out Reçoit les octets.
 				 */
 				void SaveToBytes(NkVector<nk_uint8> &out) const;
 				/**
-				 * @brief Lit un contrôleur écrit par SaveToBytes ; un fichier de machine seule donne la base sans couche.
+				 * @brief Lit un contrôleur écrit par SaveToBytes ; un fichier de machine seule donne la base sans
+				 * couche.
 				 * @param data Les octets.
 				 * @param size Leur nombre.
 				 * @return false si la machine de base ne se lit pas.
@@ -440,14 +454,15 @@ namespace nkentseu {
 				bool LoadBinary(const NkString &path);
 
 				/**
-				 * @brief Pose la contrainte de torsion du squelette : NkAdvanceController la met dans la pose de sortie et
-				 *        NkAnimPose::ToSkinning l'applique après la FK.
-				 * @param twistConstraint La contrainte, non possédée et non enregistrée ; nullptr (le défaut) pour ne rien
-				 *                        changer.
+				 * @brief Pose la contrainte de torsion du squelette : NkAdvanceController la met dans la pose de sortie
+				 * et NkAnimPose::ToSkinning l'applique après la FK.
+				 * @param twistConstraint La contrainte, non possédée et non enregistrée ; nullptr (le défaut) pour ne
+				 * rien changer.
 				 */
 				void SetTwist(const NkTwistConstraint *twistConstraint) {
 					mTwist = twistConstraint;
 				}
+
 				/**
 				 * @brief La contrainte de torsion du squelette.
 				 * @return La contrainte, non possédée, ou nullptr.
@@ -470,6 +485,7 @@ namespace nkentseu {
 				float32 durCur = 1.f, durNext = 1.f;	 ///< leurs durees melangees
 				int32 lastCur = -1, lastNext = -1;
 		};
+
 		/**
 		 * @brief L'état d'exécution d'une instance : une NkAnimLayerRuntime par couche, la base en [0].
 		 * @ingroup NKAnima
@@ -494,20 +510,22 @@ namespace nkentseu {
 							   NkAnimPose *reference = nullptr);
 
 		/**
-		 * @brief Une image d'une instance : la base puis chaque couche avancent de `dt`, les phases des arbres avancent, et
-		 *        la pose finale est calculée.
-		 * Les paramètres sont ceux de `ctl.base`, que le consommateur pose avant.
+		 * @brief Une image d'une instance : la base puis chaque couche avancent de `dt`, les phases des arbres
+		 * avancent, et la pose finale est calculée. Les paramètres sont ceux de `ctl.base`, que le consommateur pose
+		 * avant.
 		 * @param ctl Le contrôleur.
 		 * @param rt L'état de l'instance ; modifié en place.
 		 * @param dt Le pas de temps, en secondes.
 		 * @param lookup Retrouve un clip par son nom.
 		 * @param out Reçoit la pose finale.
-		 * @param advanceBase false : la base a déjà avancé (le consommateur l'a fait pour ses propres besoins) ; seules ses
-		 *                    phases et les couches avancent.
+		 * @param advanceBase false : la base a déjà avancé (le consommateur l'a fait pour ses propres besoins) ; seules
+		 * ses phases et les couches avancent.
 		 * @ingroup NKAnima
 		 */
-		void NkAdvanceController(NkAnimController &ctl, NkAnimControllerRuntime &rt, float32 dt, const NkClipLookup &lookup,
-								 NkAnimPose &out, bool advanceBase = true);
+		void NkAdvanceController(NkAnimController &ctl, NkAnimControllerRuntime &rt, float32 dt,
+								 const NkClipLookup &lookup, NkAnimPose &out, bool advanceBase = true);
 
 	} // namespace anim
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKANIMA_NKANIMMIX_H__

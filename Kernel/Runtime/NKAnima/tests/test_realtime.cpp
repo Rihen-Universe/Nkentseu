@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKAnima/tests/test_realtime.cpp — LE BANC DE LA PHYSIQUE D'ANIMATION EN TEMPS
 // REEL (Realtime/, 06/10/2026).
@@ -42,15 +44,21 @@ namespace {
 		const char *e = std::getenv("NK_RT_MUTATION");
 		if (e == nullptr)
 			return 0u;
+
 		struct Name {
 				const char *name;
 				uint32 bit;
 		};
+
 		static const Name kNames[] = {
-			{"spring_explicit", NK_RtMutation_Spring_Explicit}, {"footik_no_pelvis", NK_RtMutation_Footik_No_Pelvis},
-			{"footik_off", NK_RtMutation_Footik_Off},			 {"ragdoll_from_bind", NK_RtMutation_Ragdoll_From_Bind},
-			{"ragdoll_no_velocity", NK_RtMutation_Ragdoll_No_Velocity}, {"getup_snap", NK_RtMutation_Getup_Snap},
-			{"cost", NK_RtMutation_Cost},						 {"balance_off", NK_RtMutation_Balance_Off},
+			{"spring_explicit", NK_RtMutation_Spring_Explicit},
+			{"footik_no_pelvis", NK_RtMutation_Footik_No_Pelvis},
+			{"footik_off", NK_RtMutation_Footik_Off},
+			{"ragdoll_from_bind", NK_RtMutation_Ragdoll_From_Bind},
+			{"ragdoll_no_velocity", NK_RtMutation_Ragdoll_No_Velocity},
+			{"getup_snap", NK_RtMutation_Getup_Snap},
+			{"cost", NK_RtMutation_Cost},
+			{"balance_off", NK_RtMutation_Balance_Off},
 		};
 		uint32 b = 0u;
 		for (const Name &n : kNames)
@@ -58,10 +66,12 @@ namespace {
 				b |= n.bit;
 		return b;
 	}
+
 	struct Mutations {
 			Mutations() {
 				NkRtSetMutations(RequestedMutations());
 			}
+
 			~Mutations() {
 				NkRtSetMutations(0u);
 			}
@@ -71,19 +81,23 @@ namespace {
 	struct Box {
 			NkVec3f minimum, maximum;
 	};
+
 	struct TestGround {
 			float32 planY = 0.f;
 			Box boxes[8];
 			uint32 n = 0;
+
 			void Add(const NkVec3f &a, const NkVec3f &b) {
 				boxes[n].minimum = a;
 				boxes[n].maximum = b;
 				++n;
 			}
 	};
+
 	float32 Comp(const NkVec3f &v, int k) {
 		return k == 0 ? v.x : (k == 1 ? v.y : v.z);
 	}
+
 	bool RunTrial(void *u, const NkVec3f &o, const NkVec3f &d, float32 maxD, NkRtRayHit &hit) {
 		const TestGround &s = *static_cast<const TestGround *>(u);
 		float32 best = maxD;
@@ -134,6 +148,7 @@ namespace {
 		hit.normal = n; // le plan : +Y ; une boite plus proche : la normale de sa face
 		return true;
 	}
+
 	NkRtGround Ground(TestGround &s) {
 		NkRtGround g;
 		g.raycast = &RunTrial;
@@ -146,19 +161,23 @@ namespace {
 	struct Character {
 			NkRtTestHumanoid h;
 			NkRtCharacter c;
+
 			void Build(bool twisted) {
 				NkRtMakeTestHumanoid(h, twisted);
 				(void)c.Setup(h.parents.Data(), h.bindLocal.Data(), h.names.Data(), (uint32)h.parents.Size());
 			}
+
 			uint32 N() const {
 				return (uint32)h.parents.Size();
 			}
 	};
+
 	/// Une pose fabriquee en MONDE, par rotations du haut vers le bas.
 	struct Pose {
 			const NkRtRig *rig = nullptr;
 			const NkMat4f *bind = nullptr;
 			NkVector<NkMat4f> world, local;
+
 			void Start(const Character &p) {
 				rig = &p.c.rig;
 				bind = p.h.bindLocal.Data();
@@ -166,22 +185,26 @@ namespace {
 				local.Resize(p.N());
 				rig->LocalToWorld(bind, world.Data());
 			}
+
 			void Move(const NkVec3f &d) {
 				world[0].m30 += d.x;
 				world[0].m31 += d.y;
 				world[0].m32 += d.z;
 				rig->RefreshDescendants(0, bind, world.Data());
 			}
+
 			void RotateVector(int32 j, const NkVec3f &axis, float32 angle) {
 				RotateAbout(world[(uint32)j], QFromAxisAngle(Normalize(axis, V3(1.f, 0.f, 0.f)), angle),
 							Origin(world[(uint32)j]));
 				rig->RefreshDescendants((uint32)j, bind, world.Data());
 			}
+
 			const NkMat4f *Finish() {
 				rig->WorldToLocal(world.Data(), local.Data());
 				return local.Data();
 			}
 	};
+
 	const NkVec3f kX = {1.f, 0.f, 0.f};
 
 	/// La marche sur place qui avance a `v` m/s (le pas : 1 Hz).
@@ -193,11 +216,13 @@ namespace {
 		po.RotateVector(h.thighL, kX, -0.40f * std::sin(ph));
 		po.RotateVector(h.shinL, kX, 0.45f * (std::sin(ph + 1.2f) > 0.f ? std::sin(ph + 1.2f) : 0.f));
 		po.RotateVector(h.thighR, kX, 0.40f * std::sin(ph));
-		po.RotateVector(h.shinR, kX, 0.45f * (std::sin(ph + 1.2f + 3.14159f) > 0.f ? std::sin(ph + 1.2f + 3.14159f) : 0.f));
+		po.RotateVector(h.shinR, kX,
+						0.45f * (std::sin(ph + 1.2f + 3.14159f) > 0.f ? std::sin(ph + 1.2f + 3.14159f) : 0.f));
 		po.RotateVector(h.upperArmL, kX, 0.35f * std::sin(ph));
 		po.RotateVector(h.upperArmR, kX, -0.35f * std::sin(ph));
 		return po.Finish();
 	}
+
 	const NkMat4f *Standing(Pose &po, const Character &p, const NkVec3f &place) {
 		po.Start(p);
 		po.Move(place);
@@ -210,6 +235,7 @@ namespace {
 				return false;
 		return true;
 	}
+
 	float32 Deg(float32 r) {
 		return r * 57.29578f;
 	}
@@ -224,10 +250,12 @@ namespace {
 // =============================================================================
 TEST_CASE(NKAnima, RT1_Spring_converges_without_exploding) {
 	Mutations mut;
+
 	struct Cas {
 			const char *name;
 			float32 k, c, dt;
 	};
+
 	const Cas kCas[2] = {{"defaut 60 i/s", 90.f, 9.f, 1.f / 60.f}, {"raide k=5000 a 15 i/s", 5000.f, 40.f, 1.f / 15.f}};
 	for (const Cas &cas : kCas) {
 		Character p;
@@ -275,7 +303,8 @@ TEST_CASE(NKAnima, RT1_Spring_converges_without_exploding) {
 		if (cas.k < 1000.f)
 			ASSERT_TRUE_MSG(Deg(pic) > 5.f, "le secondaire existe : la queue s'ecarte de plus de 5 deg en mouvement");
 		ASSERT_TRUE_MSG(vmax < 20.f, "sans exploser : vitesse de pointe < 20 m/s");
-		ASSERT_TRUE_MSG(std::fabs(Deg(devEnd - devBefore)) < 0.2f, "converge : l'ecart ne bouge plus (< 0,2 deg en 0,5 s)");
+		ASSERT_TRUE_MSG(std::fabs(Deg(devEnd - devBefore)) < 0.2f,
+						"converge : l'ecart ne bouge plus (< 0,2 deg en 0,5 s)");
 		ASSERT_TRUE_MSG(vEnd < 0.01f, "converge : la pointe est au repos (< 1 cm/s)");
 		ASSERT_TRUE_MSG(worstL < 1e-4f, "les os de la queue gardent leur longueur");
 	}
@@ -319,10 +348,11 @@ TEST_CASE(NKAnima, RT2_Foot_IK_on_a_stair_step) {
 			// Les longueurs des jambes.
 			float32 worstL = 0.f;
 			const int32 bones[6][2] = {{h.thighL, h.shinL}, {h.shinL, h.footL}, {h.footL, h.toeL},
-									{h.thighR, h.shinR}, {h.shinR, h.footR}, {h.footR, h.toeR}};
+									   {h.thighR, h.shinR}, {h.shinR, h.footR}, {h.footR, h.toeR}};
 			for (const auto &o : bones) {
 				const float32 l = Distance(Origin(w[(uint32)o[0]]), Origin(w[(uint32)o[1]]));
-				const float32 l0 = Distance(Origin(p.c.BindWorld()[(uint32)o[0]]), Origin(p.c.BindWorld()[(uint32)o[1]]));
+				const float32 l0 =
+					Distance(Origin(p.c.BindWorld()[(uint32)o[0]]), Origin(p.c.BindWorld()[(uint32)o[1]]));
 				if (std::fabs(l - l0) > worstL)
 					worstL = std::fabs(l - l0);
 			}
@@ -335,14 +365,15 @@ TEST_CASE(NKAnima, RT2_Foot_IK_on_a_stair_step) {
 			const float32 advance = offLine.z;
 			std::printf("[RT2 %s, %s] cheville G %.4f m, D %.4f m de leur sol | bassin %.3f m | jambes %.2e m | "
 						"genou en avant de %.3f m\n",
-						twisted ? "reperes tordus" : "reperes droits", cas == 0 ? "marche +15 cm" : "creux -12 cm", eG, eD,
-						p.c.footIK.PelvisOffset(), worstL, advance);
+						twisted ? "reperes tordus" : "reperes droits", cas == 0 ? "marche +15 cm" : "creux -12 cm", eG,
+						eD, p.c.footIK.PelvisOffset(), worstL, advance);
 			ASSERT_TRUE_MSG(eG < 0.01f, "le pied gauche est pose sur SON sol (a 1 cm)");
 			ASSERT_TRUE_MSG(eD < 0.01f, "le pied droit est pose sur SON sol (a 1 cm)");
 			ASSERT_TRUE_MSG(worstL < 1e-4f, "les os des jambes gardent leur longueur");
 			ASSERT_TRUE_MSG(advance > 0.02f, "le genou plie vers l'avant (> 2 cm hors de la ligne)");
 			if (cas == 1)
-				ASSERT_TRUE_MSG(std::fabs(p.c.footIK.PelvisOffset() + 0.12f) < 0.01f, "le bassin descend du creux (12 cm)");
+				ASSERT_TRUE_MSG(std::fabs(p.c.footIK.PelvisOffset() + 0.12f) < 0.01f,
+								"le bassin descend du creux (12 cm)");
 		}
 	}
 }
@@ -431,7 +462,8 @@ TEST_CASE(NKAnima, RT3_Ragdoll_switch_without_pose_jump) {
 					stretching = p.c.ragdoll.ragdoll.MaxBoneStretch();
 				pelvisRest = Origin(w[0]);
 			}
-			if (after == NkRagdollPhase::NK_RagdollPhase_Getting_Up && phaseBefore == NkRagdollPhase::NK_RagdollPhase_Ragdoll) {
+			if (after == NkRagdollPhase::NK_RagdollPhase_Getting_Up &&
+				phaseBefore == NkRagdollPhase::NK_RagdollPhase_Ragdoll) {
 				startJump = disp;
 				refStart = recent;
 				startSeen = true;
@@ -440,7 +472,8 @@ TEST_CASE(NKAnima, RT3_Ragdoll_switch_without_pose_jump) {
 				endJump = disp > endJump ? disp : endJump;
 				--remainingEnd;
 			}
-			if (after == NkRagdollPhase::NK_RagdollPhase_Animated && phaseBefore == NkRagdollPhase::NK_RagdollPhase_Getting_Up) {
+			if (after == NkRagdollPhase::NK_RagdollPhase_Animated &&
+				phaseBefore == NkRagdollPhase::NK_RagdollPhase_Getting_Up) {
 				endJump = disp;
 				refEnd = recent;
 				remainingEnd = 2u;
@@ -455,12 +488,14 @@ TEST_CASE(NKAnima, RT3_Ragdoll_switch_without_pose_jump) {
 		}
 		const NkVec3f pelvisEnd = before[0];
 		const float32 realignment = std::sqrt((pelvisEnd.x - pelvisRest.x) * (pelvisEnd.x - pelvisRest.x) +
-										   (pelvisEnd.z - pelvisRest.z) * (pelvisEnd.z - pelvisRest.z));
-		std::printf("[RT3 %s] saut a la bascule %.4f m (marche : %.4f m/image) | accel. horiz. bassin max %.4f m/image^2 | "
-					"bassin min %.3f m | sol min %.3f m | etirement %.2f %% | releve %s, saut debut %.4f m (avant : %.4f), fin %.4f m (avant : %.4f) | "
-					"bassin final y %.3f, a %.3f m du bassin couche\n",
-					impact ? "choc" : "effondrement", impactJump, animMax, accelHorizMax, pelvisMin, groundMin, 100.f * stretching,
-					gotUp ? "oui" : "NON", startJump, refStart, endJump, refEnd, pelvisEnd.y, realignment);
+											  (pelvisEnd.z - pelvisRest.z) * (pelvisEnd.z - pelvisRest.z));
+		std::printf(
+			"[RT3 %s] saut a la bascule %.4f m (marche : %.4f m/image) | accel. horiz. bassin max %.4f m/image^2 | "
+			"bassin min %.3f m | sol min %.3f m | etirement %.2f %% | releve %s, saut debut %.4f m (avant : %.4f), fin "
+			"%.4f m (avant : %.4f) | "
+			"bassin final y %.3f, a %.3f m du bassin couche\n",
+			impact ? "choc" : "effondrement", impactJump, animMax, accelHorizMax, pelvisMin, groundMin,
+			100.f * stretching, gotUp ? "oui" : "NON", startJump, refStart, endJump, refEnd, pelvisEnd.y, realignment);
 		ASSERT_TRUE_MSG(finished, "aucune position non finie");
 		ASSERT_TRUE_MSG(impactJump <= 1.5f * animMax + 0.01f, "pas de saut de pose a la bascule");
 		if (!impact)
@@ -468,7 +503,8 @@ TEST_CASE(NKAnima, RT3_Ragdoll_switch_without_pose_jump) {
 		ASSERT_TRUE_MSG(pelvisMin < 0.35f, "le ragdoll tombe (bassin sous 35 cm)");
 		ASSERT_TRUE_MSG(groundMin > -0.005f, "le ragdoll repose SUR le sol");
 		ASSERT_TRUE_MSG(stretching < 0.03f, "les os du ragdoll gardent leur longueur (< 3 %)");
-		ASSERT_TRUE_MSG(startSeen && startJump <= 1.5f * refStart + 0.01f, "le relevement part de la pose couchee sans saut");
+		ASSERT_TRUE_MSG(startSeen && startJump <= 1.5f * refStart + 0.01f,
+						"le relevement part de la pose couchee sans saut");
 		ASSERT_TRUE_MSG(endSeen && endJump <= 1.5f * refEnd + 0.01f, "le relevement finit sans saut");
 		ASSERT_TRUE_MSG(gotUp && std::fabs(pelvisEnd.y - 0.95f) < 0.06f, "il est debout a la fin");
 		ASSERT_TRUE_MSG(realignment < 0.05f, "il se releve LA OU il est tombe");
@@ -510,8 +546,9 @@ TEST_CASE(NKAnima, RT4_Center_of_mass_balance) {
 		if (l > slide)
 			slide = l;
 	}
-	std::printf("[RT4] marge du centre de masse : avant %.3f m, apres %.3f m | bassin deplace de %.3f m | pieds %.4f m\n",
-				marginBefore, margin, Length(p.c.balance.Shift()), slide);
+	std::printf(
+		"[RT4] marge du centre de masse : avant %.3f m, apres %.3f m | bassin deplace de %.3f m | pieds %.4f m\n",
+		marginBefore, margin, Length(p.c.balance.Shift()), slide);
 	ASSERT_TRUE_MSG(marginBefore < 0.f, "le cas est desequilibre au depart (sinon il ne prouve rien)");
 	ASSERT_TRUE_MSG(margin >= 0.015f, "le centre de masse revient au-dessus des appuis (marge >= 1,5 cm)");
 	ASSERT_TRUE_MSG(slide < 0.005f, "les pieds restent plantes (< 5 mm)");
@@ -605,12 +642,14 @@ TEST_CASE(NKAnima, RT5_Cost_per_frame) {
 	std::printf("[RT5] cout par image (%u os, %s, mediane) : marche (equilibre + IK des pieds + ressorts) %.1f us | "
 				"ragdoll %.1f us (%u images)\n",
 				bones, kConstruction, usWalk, usRagdoll, nr);
-	std::printf("[RT5] la meilleure de %u passes ; les passes : marche %.1f %.1f %.1f %.1f %.1f us | ragdoll %.1f %.1f %.1f %.1f %.1f us\n", kPasses,
-				walkPasses[0], walkPasses[1], walkPasses[2], walkPasses[3], walkPasses[4], passesRagdoll[0], passesRagdoll[1],
-				passesRagdoll[2], passesRagdoll[3], passesRagdoll[4]);
+	std::printf("[RT5] la meilleure de %u passes ; les passes : marche %.1f %.1f %.1f %.1f %.1f us | ragdoll %.1f %.1f "
+				"%.1f %.1f %.1f us\n",
+				kPasses, walkPasses[0], walkPasses[1], walkPasses[2], walkPasses[3], walkPasses[4], passesRagdoll[0],
+				passesRagdoll[1], passesRagdoll[2], passesRagdoll[3], passesRagdoll[4]);
 	// Le budget en Debug : 150 us la marche, 300 us le ragdoll (60 i/s = 16 700 us
 	// par image : cent personnages tiennent dans un tiers d'image en Release).
 	ASSERT_TRUE_MSG(nr > 30u, "le ragdoll a bien ete mesure");
 	ASSERT_TRUE_MSG(usWalk < 150.0, "la marche coute moins de 150 us par image (Debug, la meilleure de cinq passes)");
-	ASSERT_TRUE_MSG(usRagdoll < 300.0, "le ragdoll coute moins de 300 us par image (Debug, la meilleure de cinq passes)");
+	ASSERT_TRUE_MSG(usRagdoll < 300.0,
+					"le ragdoll coute moins de 300 us par image (Debug, la meilleure de cinq passes)");
 }

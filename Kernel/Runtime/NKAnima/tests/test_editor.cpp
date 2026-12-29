@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKAnima/tests/test_editor.cpp — ce que les pages Animation et Animateur
 // d'UnkenyEditor demandent au noyau (2026-10-01, feuille de route R21/R22/R35).
@@ -38,14 +40,17 @@ namespace {
 		anim::NkAnimationClip c;
 		c.name = "saut";
 		c.fps = 24.f;
-		anim::NkAnimationClip::NkPropertyTrack &pos = c.AddPropertyTrack("", "Transform.position", PK::NK_PropertyKind_Vec2);
+		anim::NkAnimationClip::NkPropertyTrack &pos =
+			c.AddPropertyTrack("", "Transform.position", PK::NK_PropertyKind_Vec2);
 		pos.curve.AddKey(0.f, math::NkVec4f(0.f, 0.f, 0.f, 0.f), anim::NkInterpMode::NK_InterpMode_Linear);
 		pos.curve.AddKey(1.f, math::NkVec4f(2.f, 4.f, 0.f, 0.f), anim::NkInterpMode::NK_InterpMode_Ease_Out);
 		pos.curve.AddKey(2.f, math::NkVec4f(4.f, 0.f, 0.f, 0.f), anim::NkInterpMode::NK_InterpMode_Linear);
-		anim::NkAnimationClip::NkPropertyTrack &col = c.AddPropertyTrack("Bras/Main", "Sprite.couleur", PK::NK_PropertyKind_Color);
+		anim::NkAnimationClip::NkPropertyTrack &col =
+			c.AddPropertyTrack("Bras/Main", "Sprite.couleur", PK::NK_PropertyKind_Color);
 		col.curve.AddKey(0.f, math::NkVec4f(1.f, 1.f, 1.f, 1.f));
 		col.curve.AddKey(2.f, math::NkVec4f(1.f, 0.f, 0.f, 0.5f));
-		anim::NkAnimationClip::NkPropertyTrack &visible = c.AddPropertyTrack("", "Sprite.visible", PK::NK_PropertyKind_Step);
+		anim::NkAnimationClip::NkPropertyTrack &visible =
+			c.AddPropertyTrack("", "Sprite.visible", PK::NK_PropertyKind_Step);
 		visible.curve.AddKey(0.f, math::NkVec4f(1.f, 0.f, 0.f, 0.f), anim::NkInterpMode::NK_InterpMode_Step);
 		visible.curve.AddKey(1.f, math::NkVec4f(0.f, 0.f, 0.f, 0.f), anim::NkInterpMode::NK_InterpMode_Step);
 		c.RecalcDuration();
@@ -75,7 +80,8 @@ TEST_CASE(NKAnima, EDITOR_e1_ClipPropertiesRoundTrip) {
 	if (pos == nullptr || col == nullptr || visible == nullptr) {
 		return; // l'assertion est deja comptee : ne pas dereferencer
 	}
-	ASSERT_TRUE(pos->kind == PK::NK_PropertyKind_Vec2 && col->kind == PK::NK_PropertyKind_Color && visible->kind == PK::NK_PropertyKind_Step);
+	ASSERT_TRUE(pos->kind == PK::NK_PropertyKind_Vec2 && col->kind == PK::NK_PropertyKind_Color &&
+				visible->kind == PK::NK_PropertyKind_Step);
 	ASSERT_EQUAL(3u, pos->curve.KeyCount());
 	ASSERT_TRUE(pos->curve.GetKey(1).interp == anim::NkInterpMode::NK_InterpMode_Ease_Out);
 	// L'evaluation relue est celle d'origine, en plusieurs instants.

@@ -1,5 +1,10 @@
 #pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+
+#ifndef __NKENTSEU_NKANIMA_NKRAGDOLLBLEND_H__
+#define __NKENTSEU_NKANIMA_NKRAGDOLLBLEND_H__
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // Realtime/NkRagdollBlend.h — LA BASCULE ANIMATION <-> RAGDOLL, avec fondu, et le
 // RELEVEMENT.
@@ -51,20 +56,20 @@ namespace nkentseu {
 					float32 gravity = -9.81f;
 					float32 substep = 1.f / 120.f;
 					uint32 iterations = 8u;
-					float32 damping = 0.35f;	   ///< amortissement de la vitesse (1/s)
-					float32 friction = 0.5f;	   ///< part de la vitesse tangente perdue par sous-pas au contact
-					float32 radius = 0.06f;		   ///< rayon des particules (m)
-					float32 limbMaxBend = 2.6f;	   ///< flexion max d'un membre (rad, genou, coude)
-					float32 spineMaxBend = 0.9f;   ///< flexion max de la colonne et du cou (rad)
-					float32 settleSpeed = 0.12f;   ///< sous cette vitesse (m/s), le corps « repose »
+					float32 damping = 0.35f;	 ///< amortissement de la vitesse (1/s)
+					float32 friction = 0.5f;	 ///< part de la vitesse tangente perdue par sous-pas au contact
+					float32 radius = 0.06f;		 ///< rayon des particules (m)
+					float32 limbMaxBend = 2.6f;	 ///< flexion max d'un membre (rad, genou, coude)
+					float32 spineMaxBend = 0.9f; ///< flexion max de la colonne et du cou (rad)
+					float32 settleSpeed = 0.12f; ///< sous cette vitesse (m/s), le corps « repose »
 			};
 
 			/**
-			 * @brief Un ragdoll léger, propre à NKAnima (aucune dépendance à la physique du monde) : une particule par joint,
-			 *        des contraintes de distance, la gravité, le sol de l'hôte, le frottement.
-			 * Dynamique à positions (Verlet) en sous-pas fixes : stable, bon marché, déterministe. Les rotations des os se
-			 * relisent sur les particules : chaque os tourne de la rotation minimale qui porte sa direction de départ sur sa
-			 * direction courante, après la rotation de son parent ; le bassin et la poitrine lisent un repère complet.
+			 * @brief Un ragdoll léger, propre à NKAnima (aucune dépendance à la physique du monde) : une particule par
+			 * joint, des contraintes de distance, la gravité, le sol de l'hôte, le frottement. Dynamique à positions
+			 * (Verlet) en sous-pas fixes : stable, bon marché, déterministe. Les rotations des os se relisent sur les
+			 * particules : chaque os tourne de la rotation minimale qui porte sa direction de départ sur sa direction
+			 * courante, après la rotation de son parent ; le bassin et la poitrine lisent un repère complet.
 			 * @ingroup NKAnima
 			 */
 			class NkPoseRagdoll {
@@ -103,6 +108,7 @@ namespace nkentseu {
 					void ReadPose(math::NkMat4f *worldOut) const;
 
 					NkRagdollSettings settings;
+
 					/**
 					 * @brief La plus grande vitesse de particule au dernier pas.
 					 * @return La vitesse, en m/s.
@@ -110,6 +116,7 @@ namespace nkentseu {
 					[[nodiscard]] float32 MaxSpeed() const noexcept {
 						return mMaxSpeed;
 					}
+
 					/**
 					 * @brief Le temps passé sous la vitesse de repos (`settings.settleSpeed`).
 					 * @return Le temps, en secondes.
@@ -117,6 +124,7 @@ namespace nkentseu {
 					[[nodiscard]] float32 RestTime() const noexcept {
 						return mRestTime;
 					}
+
 					/**
 					 * @brief Setup a-t-il réussi ?
 					 * @return true si un squelette est posé.
@@ -124,6 +132,7 @@ namespace nkentseu {
 					[[nodiscard]] bool Ready() const noexcept {
 						return mRig != nullptr;
 					}
+
 					/**
 					 * @brief La position de la particule d'un joint.
 					 * @param j L'indice du joint (non vérifié).
@@ -132,11 +141,13 @@ namespace nkentseu {
 					[[nodiscard]] NkVec3f Particle(uint32 j) const {
 						return mX[j];
 					}
+
 					/**
 					 * @brief Le pire écart relatif des os rigides.
 					 * @return L'écart relatif ; 0 pour des longueurs exactes.
 					 */
 					[[nodiscard]] float32 MaxBoneStretch() const;
+
 					/**
 					 * @brief L'avant du corps au repos : des chevilles vers les orteils, sinon +Z.
 					 * @return La direction, unitaire, dans le monde.
@@ -144,6 +155,7 @@ namespace nkentseu {
 					[[nodiscard]] NkVec3f BindForward() const noexcept {
 						return mForward0;
 					}
+
 					/**
 					 * @brief La rotation d'un os depuis le départ, relue à ReadPose.
 					 * @param j L'indice du joint (non vérifié).
@@ -159,20 +171,21 @@ namespace nkentseu {
 							float32 minimum = 0.f, maximum = 0.f;
 							bool isBone = false; ///< un os (rigide), pour MaxBoneStretch
 					};
+
 					void Constrain(uint32 a, uint32 b, float32 minimum, float32 maximum, bool isBone);
 					void Recompute() const;
 
 					const NkRtRig *mRig = nullptr;
 					NkVector<math::NkMat4f> mBind;
-					uint32 mJoints = 0;			   ///< les particules 0..mJoints-1 sont les joints
-					NkVector<NkVec3f> mX, mXPrev;  ///< joints, puis particules virtuelles
+					uint32 mJoints = 0;			  ///< les particules 0..mJoints-1 sont les joints
+					NkVector<NkVec3f> mX, mXPrev; ///< joints, puis particules virtuelles
 					NkVector<float32> mInvMass;
-					NkVector<uint8> mGroundOk;		   ///< le sol sous chaque particule (ce sous-pas)
+					NkVector<uint8> mGroundOk; ///< le sol sous chaque particule (ce sous-pas)
 					NkVector<NkVec3f> mGroundP, mGroundN;
 					NkVector<Constraint> mC;
-					NkVector<int32> mVirtual;	   ///< par joint : sa particule virtuelle, ou -1
-					NkVector<NkVec3f> mVirtLocal;  ///< la particule virtuelle dans le repere du joint
-					NkVector<uint32> mVirtOwner;   ///< par particule virtuelle : son joint
+					NkVector<int32> mVirtual;	  ///< par joint : sa particule virtuelle, ou -1
+					NkVector<NkVec3f> mVirtLocal; ///< la particule virtuelle dans le repere du joint
+					NkVector<uint32> mVirtOwner;  ///< par particule virtuelle : son joint
 					// Le depart : rotations, echelles, directions, reperes.
 					NkVector<NkRtQuat> mR0;
 					NkVector<NkVec3f> mS0, mD0;
@@ -186,26 +199,31 @@ namespace nkentseu {
 			 * @brief La phase de la bascule : animé, chute (fondu vers le ragdoll), ragdoll, relèvement.
 			 * @ingroup NKAnima
 			 */
-			enum class NkRagdollPhase : uint8 { NK_RagdollPhase_Animated = 0, NK_RagdollPhase_Falling, NK_RagdollPhase_Ragdoll, NK_RagdollPhase_Getting_Up };
+			enum class NkRagdollPhase : uint8 {
+				NK_RagdollPhase_Animated = 0,
+				NK_RagdollPhase_Falling,
+				NK_RagdollPhase_Ragdoll,
+				NK_RagdollPhase_Getting_Up
+			};
 
 			/**
 			 * @brief Les durées de la bascule et du relèvement.
 			 * @ingroup NKAnima
 			 */
 			struct NkRagdollBlendSettings {
-					float32 fadeIn = 0.10f;		   ///< s : de l'animation au ragdoll
-					float32 getUpDelay = 0.5f;	   ///< s immobile avant de se relever
-					float32 getUpDuration = 1.1f;  ///< s : de la pose figee a l'animation
+					float32 fadeIn = 0.10f;		  ///< s : de l'animation au ragdoll
+					float32 getUpDelay = 0.5f;	  ///< s immobile avant de se relever
+					float32 getUpDuration = 1.1f; ///< s : de la pose figee a l'animation
 					bool autoGetUp = true;
 			};
 
 			/**
 			 * @brief La machine à états de la bascule entre l'animation et le ragdoll.
-			 * Animé, puis au choc la chute : le ragdoll part de la pose animée courante avec sa vitesse, aucun saut de pose,
-			 * et le fondu monte de 0 à 1 en `fadeIn`. Ragdoll : la physique seule ; immobile pendant `getUpDelay`, le
-			 * relèvement commence. Relèvement : de la pose figée du ragdoll vers l'animation de relèvement que l'hôte joue
-			 * (ventre ou dos, FaceUp), recalée au sol sous le bassin du ragdoll. Le recalage reste appliqué ensuite
-			 * (Relocation) jusqu'à ce que l'hôte le reprenne (TakeRelocation).
+			 * Animé, puis au choc la chute : le ragdoll part de la pose animée courante avec sa vitesse, aucun saut de
+			 * pose, et le fondu monte de 0 à 1 en `fadeIn`. Ragdoll : la physique seule ; immobile pendant
+			 * `getUpDelay`, le relèvement commence. Relèvement : de la pose figée du ragdoll vers l'animation de
+			 * relèvement que l'hôte joue (ventre ou dos, FaceUp), recalée au sol sous le bassin du ragdoll. Le recalage
+			 * reste appliqué ensuite (Relocation) jusqu'à ce que l'hôte le reprenne (TakeRelocation).
 			 * @ingroup NKAnima
 			 */
 			class NkRagdollBlend {
@@ -219,8 +237,8 @@ namespace nkentseu {
 					 */
 					bool Setup(const NkRtRig &rig, const math::NkMat4f *bindWorld, const NkPoseMass *mass = nullptr);
 					/**
-					 * @brief Le choc : le ragdoll part de la dernière pose montrée, à la vitesse tirée de la précédente, et reçoit
-					 *        un changement de vitesse sur un joint.
+					 * @brief Le choc : le ragdoll part de la dernière pose montrée, à la vitesse tirée de la
+					 * précédente, et reçoit un changement de vitesse sur un joint.
 					 * @param now La dernière pose montrée, dans le monde.
 					 * @param prev La pose précédente, dans le monde.
 					 * @param dtPrev Le temps entre `prev` et `now`, en secondes.
@@ -236,8 +254,8 @@ namespace nkentseu {
 					/**
 					 * @brief Calcule une image.
 					 * @param rig Le squelette.
-					 * @param world En entrée, la pose animée (déjà recalée par Relocation si l'hôte ne l'a pas reprise) ; en sortie,
-					 *              la pose finale, en place.
+					 * @param world En entrée, la pose animée (déjà recalée par Relocation si l'hôte ne l'a pas reprise)
+					 * ; en sortie, la pose finale, en place.
 					 * @param dt Le pas de temps, en secondes.
 					 * @param ground Le sol de l'hôte.
 					 */
@@ -253,6 +271,7 @@ namespace nkentseu {
 					[[nodiscard]] NkRagdollPhase Phase() const noexcept {
 						return mPhase;
 					}
+
 					/**
 					 * @brief Le poids du ragdoll dans la pose finale.
 					 * @return Le fondu, de 0 (l'animation) à 1 (le ragdoll).
@@ -260,6 +279,7 @@ namespace nkentseu {
 					[[nodiscard]] float32 Blend() const noexcept {
 						return mBlend;
 					}
+
 					/**
 					 * @brief Le temps passé dans la phase courante.
 					 * @return Le temps, en secondes.
@@ -267,6 +287,7 @@ namespace nkentseu {
 					[[nodiscard]] float32 PhaseTime() const noexcept {
 						return mTime;
 					}
+
 					/**
 					 * @brief Couché sur le dos ou sur le ventre, au début du relèvement.
 					 * @return true sur le dos, false sur le ventre.
@@ -274,13 +295,16 @@ namespace nkentseu {
 					[[nodiscard]] bool FaceUp() const noexcept {
 						return mFaceUp;
 					}
+
 					/**
-					 * @brief Le recalage du personnage (de l'espace de l'animation au monde) depuis le dernier relèvement.
+					 * @brief Le recalage du personnage (de l'espace de l'animation au monde) depuis le dernier
+					 * relèvement.
 					 * @return La matrice, possédée par l'instance ; l'identité sans recalage.
 					 */
 					[[nodiscard]] const math::NkMat4f &Relocation() const noexcept {
 						return mReloc;
 					}
+
 					/**
 					 * @brief Un recalage attend-il d'être repris par l'hôte ?
 					 * @return true si Relocation n'est pas l'identité.
@@ -288,8 +312,10 @@ namespace nkentseu {
 					[[nodiscard]] bool RelocationActive() const noexcept {
 						return mRelocActive;
 					}
+
 					/**
-					 * @brief L'hôte reprend le recalage dans sa propre transformation : il est rendu, puis remis à l'identité.
+					 * @brief L'hôte reprend le recalage dans sa propre transformation : il est rendu, puis remis à
+					 * l'identité.
 					 * @param out Reçoit le recalage.
 					 * @return false s'il n'y en avait pas.
 					 */
@@ -297,7 +323,7 @@ namespace nkentseu {
 
 				private:
 					void Blend(const NkRtRig &rig, const math::NkMat4f *a, const math::NkMat4f *b, float32 t,
-								  math::NkMat4f *out);
+							   math::NkMat4f *out);
 					void ComputeRealignment(const NkRtRig &rig, const math::NkMat4f *anim);
 
 					NkRagdollPhase mPhase = NkRagdollPhase::NK_RagdollPhase_Animated;
@@ -306,7 +332,8 @@ namespace nkentseu {
 					bool mRelocActive = false;
 					bool mRealignmentReady = false;
 					math::NkMat4f mReloc = math::NkMat4f::Identity();
-					math::NkMat4f mDeltaFrame = math::NkMat4f::Identity(); ///< le recalage ajoute a l'image du relevement
+					math::NkMat4f mDeltaFrame =
+						math::NkMat4f::Identity(); ///< le recalage ajoute a l'image du relevement
 					math::NkMat4f mBindPelvis = math::NkMat4f::Identity();
 					NkVector<math::NkMat4f> mRag, mFrozen, mTmp, mLa, mLb;
 			};
@@ -314,3 +341,5 @@ namespace nkentseu {
 		} // namespace rt
 	} // namespace anim
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKANIMA_NKRAGDOLLBLEND_H__

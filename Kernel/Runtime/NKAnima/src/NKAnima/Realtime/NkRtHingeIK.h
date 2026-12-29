@@ -1,5 +1,10 @@
 #pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+
+#ifndef __NKENTSEU_NKANIMA_NKRTHINGEIK_H__
+#define __NKENTSEU_NKANIMA_NKRTHINGEIK_H__
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // Realtime/NkRtHingeIK.h — L'IK A DEUX OS DONT LE MILIEU RESTE UNE CHARNIERE
 // (13/10/2026).
@@ -46,10 +51,9 @@ namespace nkentseu {
 			constexpr float32 kNkRtHingeReach = 0.999f;
 
 			/**
-			 * @brief L'IK à deux os à charnière : tourne la chaîne a, b, c pour que `c` atteigne `target`, le milieu du côté
-			 *        de `poleDir`.
-			 * L'os du haut tourne (loi des cosinus) puis roule autour de son axe pour amener le bout dans le plan (a, b,
-			 * cible) ; l'os du milieu ne fait plus que plier dans ce plan.
+			 * @brief L'IK à deux os à charnière : tourne la chaîne a, b, c pour que `c` atteigne `target`, le milieu du
+			 * côté de `poleDir`. L'os du haut tourne (loi des cosinus) puis roule autour de son axe pour amener le bout
+			 * dans le plan (a, b, cible) ; l'os du milieu ne fait plus que plier dans ce plan.
 			 * @param rig Le squelette (parents et topologie).
 			 * @param local Les matrices locales des os ; lues pour rafraîchir les sous-arbres, jamais écrites.
 			 * @param world Les matrices monde des os ; celles de `a`, `b` et de leurs sous-arbres sont réécrites.
@@ -58,15 +62,18 @@ namespace nkentseu {
 			 * @param c L'os du bout (poignet, cheville).
 			 * @param target La cible du bout, dans le monde.
 			 * @param poleDir La direction, dans le monde, du côté où le milieu doit plier.
-			 * @param reach La part de la longueur des deux os au-delà de laquelle le bout ne va pas (0,999 par défaut : un
-			 *              membre tendu à fond n'a plus de plan de flexion).
+			 * @param reach La part de la longueur des deux os au-delà de laquelle le bout ne va pas (0,999 par défaut :
+			 * un membre tendu à fond n'a plus de plan de flexion).
 			 * @return La distance restante entre le bout et la cible.
 			 * @note `local` n'est pas mis à jour : l'appelant relit dans `world` la nouvelle place de `a` et de `b`.
 			 * @ingroup NKAnima
 			 */
-			float32 NkRtSolveTwoBoneHinge(const NkRtRig &rig, const math::NkMat4f *local, math::NkMat4f *world, uint32 a, uint32 b,
-										  uint32 c, const NkVec3f &target, const NkVec3f &poleDir, float32 reach = kNkRtHingeReach);
+			float32 NkRtSolveTwoBoneHinge(const NkRtRig &rig, const math::NkMat4f *local, math::NkMat4f *world,
+										  uint32 a, uint32 b, uint32 c, const NkVec3f &target, const NkVec3f &poleDir,
+										  float32 reach = kNkRtHingeReach);
 
 		} // namespace rt
 	} // namespace anim
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKANIMA_NKRTHINGEIK_H__

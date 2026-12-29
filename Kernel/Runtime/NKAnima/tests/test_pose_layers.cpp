@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKAnima/tests/test_pose_layers.cpp — LE BANC DE LA PILE DE COUCHES DE POSES
 // (Blend/NkPoseLayers.h, 13/10/2026).
@@ -34,8 +36,11 @@ namespace {
 	struct Mutations {
 			Mutations() {
 				const char *e = std::getenv("NK_RT_MUTATION");
-				NkRtSetMutations((e != nullptr && std::strstr(e, "layers_no_weight") != nullptr) ? (uint32)NK_RtMutation_Layers_No_Weight : 0u);
+				NkRtSetMutations((e != nullptr && std::strstr(e, "layers_no_weight") != nullptr)
+									 ? (uint32)NK_RtMutation_Layers_No_Weight
+									 : 0u);
 			}
+
 			~Mutations() {
 				NkRtSetMutations(0u);
 			}
@@ -45,13 +50,16 @@ namespace {
 		const NkRtQuat q = QFromAxisAngle(Normalize(V3(x, y, z), V3(0.f, 1.f, 0.f)), angle);
 		return NkQuatf(q.x, q.y, q.z, q.w);
 	}
+
 	/// L'angle (radians) entre deux rotations.
 	float32 Gap(const NkQuatf &a, const NkQuatf &b) {
 		return Length(QToRotVec(QMul(QConj(Q(a.x, a.y, a.z, a.w)), Q(b.x, b.y, b.z, b.w))));
 	}
+
 	bool Same(const NkQuatf &a, const NkQuatf &b) {
 		return a.x == b.x && a.y == b.y && a.z == b.z && a.w == b.w;
 	}
+
 	/// Une pose de quatre os, chacun tourne a sa facon (`graine` change les angles).
 	NkAnimPose Pose(float32 seed) {
 		NkAnimPose p;
@@ -88,15 +96,17 @@ TEST_CASE(NKAnima, CP1_A_layer_weighs_what_its_weight_says) {
 			toBase = std::fmax(toBase, Gap(out.bones[j].r, base.bones[j].r));
 			toTarget = std::fmax(toTarget, Gap(out.bones[j].r, target.bones[j].r));
 		}
-		std::printf("  [CP1] poids %.1f : a %.3f rad de la base, a %.3f rad de la couche ; pareil que NkBlendPose : %s\n", (double)w, (double)toBase,
-					(double)toTarget, same ? "oui" : "NON");
+		std::printf(
+			"  [CP1] poids %.1f : a %.3f rad de la base, a %.3f rad de la couche ; pareil que NkBlendPose : %s\n",
+			(double)w, (double)toBase, (double)toTarget, same ? "oui" : "NON");
 		ASSERT_TRUE_MSG(same, "la pile melange par NkBlendPose, au bit pres");
 		if (w == 0.f) {
 			// Au BIT pres (l'angle entre un quaternion et lui-meme n'est pas exactement 0 :
 			// l'instrument `Ecart` ne peut pas le dire, la comparaison des quatre nombres si).
 			bool intact = true;
 			for (usize j = 0; j < 4; ++j) {
-				intact = intact && Same(out.bones[j].r, base.bones[j].r) && out.bones[j].t.x == base.bones[j].t.x && out.bones[j].t.y == base.bones[j].t.y;
+				intact = intact && Same(out.bones[j].r, base.bones[j].r) && out.bones[j].t.x == base.bones[j].t.x &&
+						 out.bones[j].t.y == base.bones[j].t.y;
 			}
 			ASSERT_TRUE_MSG(intact, "a poids 0, la couche ne touche a rien, au bit pres");
 		}
@@ -113,8 +123,10 @@ TEST_CASE(NKAnima, CP1_A_layer_weighs_what_its_weight_says) {
 	}
 	NkAnimPose out;
 	pile.Evaluate(base, out);
-	ASSERT_TRUE_MSG(Same(out.bones[0].r, base.bones[0].r) && Same(out.bones[3].r, base.bones[3].r), "un os au poids 0 garde la base, au bit pres");
-	ASSERT_TRUE_MSG(Gap(out.bones[1].r, target.bones[1].r) < 1e-3f && Gap(out.bones[2].r, target.bones[2].r) < 1e-3f, "un os au poids 1 prend la couche");
+	ASSERT_TRUE_MSG(Same(out.bones[0].r, base.bones[0].r) && Same(out.bones[3].r, base.bones[3].r),
+					"un os au poids 0 garde la base, au bit pres");
+	ASSERT_TRUE_MSG(Gap(out.bones[1].r, target.bones[1].r) < 1e-3f && Gap(out.bones[2].r, target.bones[2].r) < 1e-3f,
+					"un os au poids 1 prend la couche");
 }
 
 // -----------------------------------------------------------------------------
@@ -154,10 +166,12 @@ TEST_CASE(NKAnima, CP2_Layer_order_is_the_priority) {
 		NkVector<float32> parts;
 		float32 partBase = 0.f;
 		pile.Contributions(1u, parts, partBase);
-		std::printf("  [CP2] poids 0,8 puis 0,5 : la base tient %.2f de l'os, la premiere %.2f, la derniere %.2f (somme %.3f)\n", (double)partBase,
-					(double)parts[0], (double)parts[1], (double)(partBase + parts[0] + parts[1]));
+		std::printf("  [CP2] poids 0,8 puis 0,5 : la base tient %.2f de l'os, la premiere %.2f, la derniere %.2f "
+					"(somme %.3f)\n",
+					(double)partBase, (double)parts[0], (double)parts[1], (double)(partBase + parts[0] + parts[1]));
 		ASSERT_TRUE_MSG(same, "deux couches : la base, puis la premiere, puis la derniere (NkBlendPose deux fois)");
-		ASSERT_TRUE_MSG(std::fabs(partBase - 0.1f) < 1e-6f && std::fabs(parts[0] - 0.4f) < 1e-6f && std::fabs(parts[1] - 0.5f) < 1e-6f,
+		ASSERT_TRUE_MSG(std::fabs(partBase - 0.1f) < 1e-6f && std::fabs(parts[0] - 0.4f) < 1e-6f &&
+							std::fabs(parts[1] - 0.5f) < 1e-6f,
 						"la derniere tient 0,5, la premiere 0,8 du reste, la base le reste");
 		ASSERT_TRUE_MSG(std::fabs(partBase + parts[0] + parts[1] - 1.f) < 1e-6f, "les parts font 1");
 	}
@@ -197,5 +211,6 @@ TEST_CASE(NKAnima, CP3_An_additive_layer_adds_its_offset) {
 	float32 partBase = 0.f;
 	p2.Contributions(0u, parts, partBase);
 	ASSERT_TRUE_MSG(same, "une couche additive est NkApplyAdditive, au bit pres");
-	ASSERT_TRUE_MSG(partBase == 1.f && std::fabs(parts[0] - 0.5f) < 1e-6f, "une couche additive ne retire rien a la base");
+	ASSERT_TRUE_MSG(partBase == 1.f && std::fabs(parts[0] - 0.5f) < 1e-6f,
+					"une couche additive ne retire rien a la base");
 }

@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // Blend/NkPoseLayers.cpp — la pile de couches de poses fabriquees (voir NkPoseLayers.h).
 // =============================================================================
@@ -17,6 +19,7 @@ namespace nkentseu {
 				}
 				return l.weight < 0.f ? 0.f : (l.weight > 1.f ? 1.f : l.weight);
 			}
+
 			/// Le poids de la couche sur un os : 1 sans masque, et 1 au-dela du masque (la
 			/// meme regle que NkBlendPose et NkApplyAdditive).
 			float32 LayerBoneWeight(const NkPoseLayer &l, uint32 bone) {

@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKAnimPhysics/NkPoseBalancer.cpp  —  M3.4 : optimiseur de pose.
 // =============================================================================
@@ -85,10 +87,11 @@ namespace nkentseu {
 			return out;
 		}
 
-		NkBalanceCorrection NkPoseBalancer::BalanceByUpperShift(NkVec3f *jointWorld, int32 count, const NkPoseMass &mass,
-															   const bool *plantedMask, const NkVec3f *supportPts,
-															   int32 supportCount, float32 strength, int32 maxIters,
-															   const NkVec3f &groundNormal) {
+		NkBalanceCorrection NkPoseBalancer::BalanceByUpperShift(NkVec3f *jointWorld, int32 count,
+																const NkPoseMass &mass, const bool *plantedMask,
+																const NkVec3f *supportPts, int32 supportCount,
+																float32 strength, int32 maxIters,
+																const NkVec3f &groundNormal) {
 			NkBalanceCorrection out;
 			if (jointWorld == nullptr || count <= 0 || plantedMask == nullptr || supportPts == nullptr ||
 				supportCount <= 0)
@@ -142,8 +145,8 @@ namespace nkentseu {
 				const NkVec3f com = mass.ComputeCOMFromPositions(jointWorld, count);
 				NkVec3f remaining{desired.x - com.x, desired.y - com.y, desired.z - com.z};
 				remaining = RemoveAlong(remaining, n);
-				const float32 rlen = math::NkSqrt(remaining.x * remaining.x + remaining.y * remaining.y +
-												  remaining.z * remaining.z);
+				const float32 rlen =
+					math::NkSqrt(remaining.x * remaining.x + remaining.y * remaining.y + remaining.z * remaining.z);
 				if (rlen < 1e-5f)
 					break;
 				const NkVec3f step{remaining.x * gain, remaining.y * gain, remaining.z * gain};
@@ -229,15 +232,15 @@ namespace nkentseu {
 
 				// Avant : le COM est vers x≈0.87 → hors support.
 				const NkVec3f com0 = mass.ComputeCOMFromPositions(joints.Data(), n);
-				const NkBalanceResult b0 = NkBalance::EvaluateStatic(com0, support.Data(),
-																	 static_cast<int32>(support.Size()));
+				const NkBalanceResult b0 =
+					NkBalance::EvaluateStatic(com0, support.Data(), static_cast<int32>(support.Size()));
 				if (b0.balanced)
 					ok = false; // doit être déséquilibré au départ
 
 				// strength = 1 : doit ramener l'équilibre.
 				NkVector<NkVec3f> j1 = joints;
-				const NkBalanceCorrection c1 = NkPoseBalancer::BalanceByShift(
-					j1.Data(), n, mass, support.Data(), static_cast<int32>(support.Size()), 1.0f);
+				const NkBalanceCorrection c1 = NkPoseBalancer::BalanceByShift(j1.Data(), n, mass, support.Data(),
+																			  static_cast<int32>(support.Size()), 1.0f);
 				if (!c1.wasBalanced && !c1.nowBalanced)
 					ok = false; // la correction pleine doit équilibrer
 				if (c1.marginAfter <= c1.marginBefore)
@@ -245,19 +248,19 @@ namespace nkentseu {
 
 				// strength = 0 : pose inchangée (toujours déséquilibrée).
 				NkVector<NkVec3f> j0 = joints;
-				const NkBalanceCorrection c0 = NkPoseBalancer::BalanceByShift(
-					j0.Data(), n, mass, support.Data(), static_cast<int32>(support.Size()), 0.0f);
+				const NkBalanceCorrection c0 = NkPoseBalancer::BalanceByShift(j0.Data(), n, mass, support.Data(),
+																			  static_cast<int32>(support.Size()), 0.0f);
 				if (c0.nowBalanced)
 					ok = false; // strength 0 ne doit RIEN corriger
-				const float32 shiftLen0 = math::NkSqrt(c0.shift.x * c0.shift.x + c0.shift.y * c0.shift.y +
-													  c0.shift.z * c0.shift.z);
+				const float32 shiftLen0 =
+					math::NkSqrt(c0.shift.x * c0.shift.x + c0.shift.y * c0.shift.y + c0.shift.z * c0.shift.z);
 				if (shiftLen0 > 1e-5f)
 					ok = false;
 
 				// strength = 0.5 : correction partielle (marge intermédiaire, < strength 1).
 				NkVector<NkVec3f> jh = joints;
-				const NkBalanceCorrection ch = NkPoseBalancer::BalanceByShift(
-					jh.Data(), n, mass, support.Data(), static_cast<int32>(support.Size()), 0.5f);
+				const NkBalanceCorrection ch = NkPoseBalancer::BalanceByShift(jh.Data(), n, mass, support.Data(),
+																			  static_cast<int32>(support.Size()), 0.5f);
 				if (ch.marginAfter <= c0.marginAfter)
 					ok = false; // mieux que 0
 				if (ch.marginAfter >= c1.marginAfter + 1e-4f)
@@ -285,8 +288,8 @@ namespace nkentseu {
 				support.PushBack(NkVec3f{-0.15f, 0.0f, 0.10f});
 
 				NkVector<NkVec3f> j = joints;
-				const NkBalanceCorrection c = NkPoseBalancer::BalanceByShift(
-					j.Data(), n, mass, support.Data(), static_cast<int32>(support.Size()), 1.0f);
+				const NkBalanceCorrection c = NkPoseBalancer::BalanceByShift(j.Data(), n, mass, support.Data(),
+																			 static_cast<int32>(support.Size()), 1.0f);
 				if (!c.nowBalanced)
 					ok = false;
 			}
@@ -294,9 +297,9 @@ namespace nkentseu {
 			// --- Test 3 : V2 correction PIEDS PLANTÉS — le haut du corps bouge, les appuis PAS. ---
 			{
 				NkVector<NkVec3f> joints;
-				joints.PushBack(NkVec3f{1.0f, 1.6f, 0.0f}); // tête (penché en x=1)
-				joints.PushBack(NkVec3f{1.0f, 1.0f, 0.0f}); // tronc
-				joints.PushBack(NkVec3f{1.0f, 0.5f, 0.0f}); // bassin
+				joints.PushBack(NkVec3f{1.0f, 1.6f, 0.0f});		// tête (penché en x=1)
+				joints.PushBack(NkVec3f{1.0f, 1.0f, 0.0f});		// tronc
+				joints.PushBack(NkVec3f{1.0f, 0.5f, 0.0f});		// bassin
 				joints.PushBack(NkVec3f{-0.15f, 0.0f, -0.10f}); // pied (planté)
 				joints.PushBack(NkVec3f{0.15f, 0.0f, -0.10f});
 				joints.PushBack(NkVec3f{0.15f, 0.0f, 0.10f});

@@ -1,5 +1,10 @@
 #pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+
+#ifndef __NKENTSEU_NKANIMA_NKSKINMESH_H__
+#define __NKENTSEU_NKANIMA_NKSKINMESH_H__
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // Skin/ — la PEAU : le maillage qu'un squelette deforme, ses poids (automatiques et peints).
 // -----------------------------------------------------------------------------
 // FICHIER: NKAnima/Skin/NkSkinMesh.h
@@ -33,9 +38,9 @@ namespace nkentseu {
 
 		/**
 		 * @brief Le maillage de la peau : positions de repos, triangles et données dérivées.
-		 * Les sommets sont soudés avant tout calcul de voisinage : un maillage glTF double ses sommets le long des coutures
-		 * d'UV, et la diffusion de chaleur s'arrêterait net à chaque couture. Chaque sommet a un représentant (`rep`) ; les
-		 * calculs se font sur les représentants et se recopient sur leurs doubles.
+		 * Les sommets sont soudés avant tout calcul de voisinage : un maillage glTF double ses sommets le long des
+		 * coutures d'UV, et la diffusion de chaleur s'arrêterait net à chaque couture. Chaque sommet a un représentant
+		 * (`rep`) ; les calculs se font sur les représentants et se recopient sur leurs doubles.
 		 * @ingroup NKAnima
 		 */
 		struct NkSkinMesh {
@@ -58,6 +63,7 @@ namespace nkentseu {
 				uint32 VertexCount() const {
 					return (uint32)positions.Size();
 				}
+
 				/**
 				 * @brief Le nombre de triangles.
 				 * @return La taille de `indices` divisée par 3.
@@ -65,6 +71,7 @@ namespace nkentseu {
 				uint32 TriangleCount() const {
 					return (uint32)indices.Size() / 3u;
 				}
+
 				/**
 				 * @brief La diagonale de la boîte englobante.
 				 * @return La distance de `bmin` à `bmax`, dans l'unité du modèle ; 0 avant BuildTopology.
@@ -89,32 +96,36 @@ namespace nkentseu {
 				 * @param pos Les positions des sommets.
 				 * @param n Le nombre de sommets.
 				 * @param idx Les indices des triangles.
-				 * @param nIdx Le nombre d'indices (3 par triangle) ; un triangle qui cite un sommet hors de [0, n) est ignoré.
-				 * @param rep Optionnel (nullptr) : le représentant de chaque sommet ; s'il a `n` entrées, les sommets soudés
-				 *            partagent la même normale.
+				 * @param nIdx Le nombre d'indices (3 par triangle) ; un triangle qui cite un sommet hors de [0, n) est
+				 * ignoré.
+				 * @param rep Optionnel (nullptr) : le représentant de chaque sommet ; s'il a `n` entrées, les sommets
+				 * soudés partagent la même normale.
 				 * @param out Reçoit `n` normales unitaires (redimensionné).
 				 */
 				static void ComputeNormals(const math::NkVec3f *pos, uint32 n, const uint32 *idx, uint32 nIdx,
 										   const NkVector<uint32> *rep, NkVector<math::NkVec3f> &out);
 				/**
-				 * @brief Le point est-il dans le volume fermé ? Parité de rayons sur trois axes, au vote à la majorité : un rayon
-				 *        qui frôle une arête ne décide pas seul.
+				 * @brief Le point est-il dans le volume fermé ? Parité de rayons sur trois axes, au vote à la majorité
+				 * : un rayon qui frôle une arête ne décide pas seul.
 				 * @param p Le point, dans l'espace du modèle.
 				 * @return true si le point est dedans.
 				 */
 				bool Contains(const math::NkVec3f &p) const;
 				/**
-				 * @brief Le milieu du volume sous un rayon `o + t d` : pour poser un os au centre du bras, pas sur sa peau.
-				 * Le rayon entre au premier impact et sort au suivant ; le résultat est le milieu des deux. Avec un seul impact
-				 * (maillage ouvert), c'est ce point.
+				 * @brief Le milieu du volume sous un rayon `o + t d` : pour poser un os au centre du bras, pas sur sa
+				 * peau. Le rayon entre au premier impact et sort au suivant ; le résultat est le milieu des deux. Avec
+				 * un seul impact (maillage ouvert), c'est ce point.
 				 * @param o L'origine du rayon, dans l'espace du modèle.
 				 * @param d La direction du rayon.
 				 * @param out Reçoit le milieu.
 				 * @param thickness Optionnel (nullptr) : reçoit la distance entre l'entrée et la sortie.
 				 * @return false si le rayon manque tout.
 				 */
-				bool RayVolumeMiddle(const math::NkVec3f &o, const math::NkVec3f &d, math::NkVec3f &out, float32 *thickness = nullptr) const;
+				bool RayVolumeMiddle(const math::NkVec3f &o, const math::NkVec3f &d, math::NkVec3f &out,
+									 float32 *thickness = nullptr) const;
 		};
 
 	} // namespace anim
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKANIMA_NKSKINMESH_H__

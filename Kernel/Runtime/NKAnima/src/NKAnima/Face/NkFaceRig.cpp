@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // @File    Kernel/Runtime/NKAnima/src/NKAnima/Face/NkFaceRig.cpp
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
@@ -18,15 +20,19 @@ namespace nkentseu {
 
 			// Les 52 formes standard (ARKit) : HasStandardFace en compte au moins 40.
 			const char *const kArkit[] = {
-				"browDownLeft", "browDownRight", "browInnerUp", "browOuterUpLeft", "browOuterUpRight", "cheekPuff", "cheekSquintLeft",
-				"cheekSquintRight", "eyeBlinkLeft", "eyeBlinkRight", "eyeLookDownLeft", "eyeLookDownRight", "eyeLookInLeft",
-				"eyeLookInRight", "eyeLookOutLeft", "eyeLookOutRight", "eyeLookUpLeft", "eyeLookUpRight", "eyeSquintLeft",
-				"eyeSquintRight", "eyeWideLeft", "eyeWideRight", "jawForward", "jawLeft", "jawOpen", "jawRight", "mouthClose",
-				"mouthDimpleLeft", "mouthDimpleRight", "mouthFrownLeft", "mouthFrownRight", "mouthFunnel", "mouthLeft",
-				"mouthLowerDownLeft", "mouthLowerDownRight", "mouthPressLeft", "mouthPressRight", "mouthPucker", "mouthRight",
-				"mouthRollLower", "mouthRollUpper", "mouthShrugLower", "mouthShrugUpper", "mouthSmileLeft", "mouthSmileRight",
-				"mouthStretchLeft", "mouthStretchRight", "mouthUpperUpLeft", "mouthUpperUpRight", "noseSneerLeft", "noseSneerRight",
-				"tongueOut"};
+				"browDownLeft",		 "browDownRight",	   "browInnerUp",		  "browOuterUpLeft",
+				"browOuterUpRight",	 "cheekPuff",		   "cheekSquintLeft",	  "cheekSquintRight",
+				"eyeBlinkLeft",		 "eyeBlinkRight",	   "eyeLookDownLeft",	  "eyeLookDownRight",
+				"eyeLookInLeft",	 "eyeLookInRight",	   "eyeLookOutLeft",	  "eyeLookOutRight",
+				"eyeLookUpLeft",	 "eyeLookUpRight",	   "eyeSquintLeft",		  "eyeSquintRight",
+				"eyeWideLeft",		 "eyeWideRight",	   "jawForward",		  "jawLeft",
+				"jawOpen",			 "jawRight",		   "mouthClose",		  "mouthDimpleLeft",
+				"mouthDimpleRight",	 "mouthFrownLeft",	   "mouthFrownRight",	  "mouthFunnel",
+				"mouthLeft",		 "mouthLowerDownLeft", "mouthLowerDownRight", "mouthPressLeft",
+				"mouthPressRight",	 "mouthPucker",		   "mouthRight",		  "mouthRollLower",
+				"mouthRollUpper",	 "mouthShrugLower",	   "mouthShrugUpper",	  "mouthSmileLeft",
+				"mouthSmileRight",	 "mouthStretchLeft",   "mouthStretchRight",	  "mouthUpperUpLeft",
+				"mouthUpperUpRight", "noseSneerLeft",	   "noseSneerRight",	  "tongueOut"};
 			constexpr uint32 kArkitCount = (uint32)(sizeof(kArkit) / sizeof(kArkit[0]));
 
 			// LES RAYONS DES ZONES LIBRES (metres, pour une tete de kNkFaceHeadRef d'ecart des paupieres). Une paupiere
@@ -36,11 +42,13 @@ namespace nkentseu {
 					const char *id;
 					float32 radius;
 			};
+
 			const FreeRow kFree[] = {
-				{"brow_center", 0.022f}, {"brow_L", 0.026f},	  {"brow_R", 0.026f},	 {"lid_upper_L", 0.012f}, {"lid_upper_R", 0.012f},
-				{"lid_lower_L", 0.010f}, {"lid_lower_R", 0.010f}, {"cheek_L", 0.024f},	 {"cheek_R", 0.024f},	  {"puff_L", 0.030f},
-				{"puff_R", 0.030f},		 {"mouth", 0.012f},		  {"lip_upper", 0.014f}, {"lip_lower", 0.014f},	  {"nose_L", 0.012f},
-				{"nose_R", 0.012f},		 {"corner_L", 0.016f},	  {"corner_R", 0.016f},	 {"jaw", 0.045f},
+				{"brow_center", 0.022f}, {"brow_L", 0.026f},	  {"brow_R", 0.026f},	   {"lid_upper_L", 0.012f},
+				{"lid_upper_R", 0.012f}, {"lid_lower_L", 0.010f}, {"lid_lower_R", 0.010f}, {"cheek_L", 0.024f},
+				{"cheek_R", 0.024f},	 {"puff_L", 0.030f},	  {"puff_R", 0.030f},	   {"mouth", 0.012f},
+				{"lip_upper", 0.014f},	 {"lip_lower", 0.014f},	  {"nose_L", 0.012f},	   {"nose_R", 0.012f},
+				{"corner_L", 0.016f},	 {"corner_R", 0.016f},	  {"jaw", 0.045f},
 			};
 			constexpr uint32 kFreeCount = (uint32)(sizeof(kFree) / sizeof(kFree[0]));
 
@@ -81,29 +89,37 @@ namespace nkentseu {
 				v.z = z;
 				return v;
 			}
+
 			NkVec3f Add(const NkVec3f &a, const NkVec3f &b) {
 				return V(a.x + b.x, a.y + b.y, a.z + b.z);
 			}
+
 			NkVec3f Sub(const NkVec3f &a, const NkVec3f &b) {
 				return V(a.x - b.x, a.y - b.y, a.z - b.z);
 			}
+
 			NkVec3f Mul(const NkVec3f &a, float32 s) {
 				return V(a.x * s, a.y * s, a.z * s);
 			}
+
 			float32 Dot(const NkVec3f &a, const NkVec3f &b) {
 				return a.x * b.x + a.y * b.y + a.z * b.z;
 			}
+
 			NkVec3f Cross(const NkVec3f &a, const NkVec3f &b) {
 				return V(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x);
 			}
+
 			float32 Len(const NkVec3f &a) {
 				const float32 d = Dot(a, a);
 				return d > 0.f ? math::NkSqrt(d) : 0.f;
 			}
+
 			NkVec3f Norm(const NkVec3f &a, const NkVec3f &fallback) {
 				const float32 l = Len(a);
 				return l > 1e-12f ? Mul(a, 1.f / l) : fallback;
 			}
+
 			float32 Clamp01(float32 v) {
 				return v < 0.f ? 0.f : (v > 1.f ? 1.f : v);
 			}
@@ -128,6 +144,7 @@ namespace nkentseu {
 					float32 d;
 					uint32 n;
 			};
+
 			void HeapPush(NkVector<HeapItem> &h, const HeapItem &it) {
 				h.PushBack(it);
 				uint32 i = (uint32)h.Size() - 1u;
@@ -142,6 +159,7 @@ namespace nkentseu {
 					i = p;
 				}
 			}
+
 			HeapItem HeapPop(NkVector<HeapItem> &h) {
 				const HeapItem top = h[0];
 				h[0] = h[(uint32)h.Size() - 1u];
@@ -254,7 +272,8 @@ namespace nkentseu {
 			}
 		}
 
-		void NkFaceRig::Geodesic(const NkSkinMesh &m, const NkVector<NkVec3f> &pos, uint32 seed, float32 limit, NkVector<float32> &out) {
+		void NkFaceRig::Geodesic(const NkSkinMesh &m, const NkVector<NkVec3f> &pos, uint32 seed, float32 limit,
+								 NkVector<float32> &out) {
 			const uint32 nv = (uint32)pos.Size();
 			out.Resize(nv, -1.f);
 			for (uint32 v = 0; v < nv; ++v) {
@@ -339,7 +358,8 @@ namespace nkentseu {
 			const float32 leftSide = (aBG >= 0 && base[(uint32)aBG].x < xMid) ? -1.f : 1.f;
 			// LA PEAU : la piece de l'ancre du milieu des sourcils (le corps ; ni yeux, ni dents, ni langue a part).
 			NkVector<uint8> peau;
-			Piece(d.mesh, (uint32)(anchorOf("brow_center") >= 0 ? anchorOf("brow_center") : (int32)hs.Handle(0).anchor), peau);
+			Piece(d.mesh, (uint32)(anchorOf("brow_center") >= 0 ? anchorOf("brow_center") : (int32)hs.Handle(0).anchor),
+				  peau);
 
 			uint32 made = 0u;
 			NkVector<NkVec3f> p;
@@ -406,7 +426,8 @@ namespace nkentseu {
 						++bouges;
 					}
 					if (bouges > 0u) {
-						const NkString name = NkString("face.eye_") + NkString(side[c]) + NkString(axe == 0u ? ".yaw" : ".pitch");
+						const NkString name =
+							NkString("face.eye_") + NkString(side[c]) + NkString(axe == 0u ? ".yaw" : ".pitch");
 						add(name.CStr(), -1.f, 1.f);
 					}
 				}

@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKAnimPhysics/NkContactDetector.cpp — impl (voir NkContactDetector.h)
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
@@ -33,8 +36,8 @@ namespace nkentseu {
 			c.inContact = (signedDist <= threshold);
 			c.penetration = -signedDist; // >0 si sous le sol
 			// projection orthogonale de l'extrémité sur le plan.
-			c.point = NkVec3f{footWorld.x - signedDist * n.x, footWorld.y - signedDist * n.y,
-							  footWorld.z - signedDist * n.z};
+			c.point =
+				NkVec3f{footWorld.x - signedDist * n.x, footWorld.y - signedDist * n.y, footWorld.z - signedDist * n.z};
 			return c;
 		}
 
@@ -119,8 +122,8 @@ namespace nkentseu {
 				pm.SetAnthropometric(names);
 
 				// 4 coins d'appui au sol (deux pieds avec une aire).
-				NkVec3f feet[4] = {NkVec3f{-0.15f, 0.f, 0.1f}, NkVec3f{-0.15f, 0.f, -0.1f},
-								   NkVec3f{0.15f, 0.f, 0.1f}, NkVec3f{0.15f, 0.f, -0.1f}};
+				NkVec3f feet[4] = {NkVec3f{-0.15f, 0.f, 0.1f}, NkVec3f{-0.15f, 0.f, -0.1f}, NkVec3f{0.15f, 0.f, 0.1f},
+								   NkVec3f{0.15f, 0.f, -0.1f}};
 				NkVector<NkVec3f> sup;
 				const int32 n = DetectSupportPoints(feet, 4, groundPt, up, thr, sup);
 				if (n != 4)

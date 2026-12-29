@@ -1,7 +1,13 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKANIMA_NKFACECONTROLLER_H__
+#define __NKENTSEU_NKANIMA_NKFACECONTROLLER_H__
 // -----------------------------------------------------------------------------
 // @File    Kernel/Runtime/NKAnima/src/NKAnima/Face/NkFaceController.h
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // @Brief   Le CALCUL facial : Action Units -> poids de blendshapes.
 //
 // POURQUOI CE FICHIER A CHANGE D'ADRESSE (Rodolf, 25/09/2026)
@@ -54,9 +60,8 @@ namespace nkentseu {
 		// de poids blendshapes à envoyer au GPU.
 		// =====================================================================
 		/**
-		 * @brief Le contrôleur facial : les Action Units (indices 1 à 58), leur interpolation, et le vecteur final de poids
-		 *        de blendshapes à envoyer au GPU.
-		 * Une instance par visage, utilisée depuis un seul fil.
+		 * @brief Le contrôleur facial : les Action Units (indices 1 à 58), leur interpolation, et le vecteur final de
+		 * poids de blendshapes à envoyer au GPU. Une instance par visage, utilisée depuis un seul fil.
 		 * @ingroup NKAnima
 		 */
 		class NkFaceController {
@@ -112,8 +117,8 @@ namespace nkentseu {
 				void SetAUTarget(NkActionUnitId au, nk_float32 target);
 
 				/**
-				 * @brief L'intensité d'une Action Unit, posée tout de suite (sans interpolation) ; la cible devient cette
-				 *        intensité.
+				 * @brief L'intensité d'une Action Unit, posée tout de suite (sans interpolation) ; la cible devient
+				 * cette intensité.
 				 * @param au L'Action Unit ; hors de 1 à 58, l'appel est ignoré.
 				 * @param intensity L'intensité, bornée à [0, 1].
 				 */
@@ -149,8 +154,8 @@ namespace nkentseu {
 				void SetGazeDirection(nk_float32 yawDeg, nk_float32 pitchDeg);
 
 				/**
-				 * @brief Le lacet courant du regard, tel que borné par SetGazeDirection : il sert au décalage du regard dans le
-				 *        shader des yeux.
+				 * @brief Le lacet courant du regard, tel que borné par SetGazeDirection : il sert au décalage du regard
+				 * dans le shader des yeux.
 				 * @return Le lacet, en degrés.
 				 */
 				nk_float32 GetGazeYaw() const noexcept {
@@ -167,7 +172,8 @@ namespace nkentseu {
 
 				// ── Update ────────────────────────────────────────────────────────
 				/**
-				 * @brief Avance d'une image : interpolation des Action Units, clignement, puis calcul des poids de blendshapes.
+				 * @brief Avance d'une image : interpolation des Action Units, clignement, puis calcul des poids de
+				 * blendshapes.
 				 * @param dt Le pas de temps, en secondes.
 				 */
 				void Update(nk_float32 dt);
@@ -210,3 +216,5 @@ namespace nkentseu {
 
 	} // namespace anim
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKANIMA_NKFACECONTROLLER_H__

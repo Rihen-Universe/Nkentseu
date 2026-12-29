@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // Motion/NkRootMotion.cpp : le mouvement de la racine d'un clip (voir NkRootMotion.h).
 // =============================================================================
@@ -13,6 +15,7 @@ namespace nkentseu {
 
 		namespace {
 			uint32 gRootMotionMutations = 0u;
+
 			bool Mute(uint32 bit) {
 				return (gRootMotionMutations & bit) != 0u;
 			}
@@ -31,17 +34,19 @@ namespace nkentseu {
 				}
 				return m;
 			}
+
 			RootPose FromMatrix(const NkMat4f &m) {
 				RootPose r;
 				r.o = rt::Origin(m);
 				r.q = rt::QFromMat(m);
 				return r;
 			}
+
 			rt::NkRtQuat Nlerp(const rt::NkRtQuat &a, const rt::NkRtQuat &b, float32 u) {
 				const float32 d = a.x * b.x + a.y * b.y + a.z * b.z + a.w * b.w;
 				const float32 sg = d < 0.f ? -1.f : 1.f;
-				return rt::QNormalize(rt::Q(a.x + (b.x * sg - a.x) * u, a.y + (b.y * sg - a.y) * u, a.z + (b.z * sg - a.z) * u,
-											a.w + (b.w * sg - a.w) * u));
+				return rt::QNormalize(rt::Q(a.x + (b.x * sg - a.x) * u, a.y + (b.y * sg - a.y) * u,
+											a.z + (b.z * sg - a.z) * u, a.w + (b.w * sg - a.w) * u));
 			}
 
 			/// L'os racine a `t` : origine lineaire, orientation NLERP entre deux cles, la
@@ -127,7 +132,8 @@ namespace nkentseu {
 			}
 
 			/// M(t0)^-1 o M(t1), deux instants du MEME cycle.  MUTATION rootmotion_world_frame.
-			NkRootMotionDelta Segment(const NkAnimationClip &clip, float32 t0, float32 t1, const NkRootMotionSettings &s) {
+			NkRootMotionDelta Segment(const NkAnimationClip &clip, float32 t0, float32 t1,
+									  const NkRootMotionSettings &s) {
 				NkRootMotionDelta m0, m1;
 				NkRootMotionAt(clip, t0, s, m0);
 				NkRootMotionAt(clip, t1, s, m1);
@@ -145,6 +151,7 @@ namespace nkentseu {
 		void NkRootMotionSetMutations(uint32 bits) noexcept {
 			gRootMotionMutations = bits;
 		}
+
 		uint32 NkRootMotionMutations() noexcept {
 			return gRootMotionMutations;
 		}
@@ -166,7 +173,8 @@ namespace nkentseu {
 			return b;
 		}
 
-		NkRootMotionDelta NkRootMotionCompose(const NkRootMotionDelta &a, const NkRootMotionDelta &b, const NkVec3f &up) {
+		NkRootMotionDelta NkRootMotionCompose(const NkRootMotionDelta &a, const NkRootMotionDelta &b,
+											  const NkVec3f &up) {
 			NkRootMotionDelta r;
 			r.translation = rt::Add(a.translation, rt::QRotate(rt::QFromAxisAngle(up, a.yaw), b.translation));
 			r.yaw = a.yaw + b.yaw;
@@ -185,7 +193,8 @@ namespace nkentseu {
 			yaw += d.yaw;
 		}
 
-		bool NkRootMotionAt(const NkAnimationClip &clip, float32 t, const NkRootMotionSettings &settings, NkRootMotionDelta &out) {
+		bool NkRootMotionAt(const NkAnimationClip &clip, float32 t, const NkRootMotionSettings &settings,
+							NkRootMotionDelta &out) {
 			out = NkRootMotionDelta();
 			const int32 b = NkRootMotionBone(clip, settings);
 			if (b < 0) {
@@ -213,7 +222,8 @@ namespace nkentseu {
 			return true;
 		}
 
-		NkRootMotionDelta NkRootMotionBetween(const NkAnimationClip &clip, float32 elapsed0, float32 elapsed1, const NkRootMotionSettings &settings) {
+		NkRootMotionDelta NkRootMotionBetween(const NkAnimationClip &clip, float32 elapsed0, float32 elapsed1,
+											  const NkRootMotionSettings &settings) {
 			const int32 b = NkRootMotionBone(clip, settings);
 			if (b < 0) {
 				return NkRootMotionDelta();
@@ -249,7 +259,8 @@ namespace nkentseu {
 			return NkRootMotionCompose(d, start, up);
 		}
 
-		bool NkRootMotionStrip(const NkAnimationClip &clip, float32 t, const NkRootMotionSettings &settings, NkMat4f &rootTransform) {
+		bool NkRootMotionStrip(const NkAnimationClip &clip, float32 t, const NkRootMotionSettings &settings,
+							   NkMat4f &rootTransform) {
 			NkRootMotionDelta m;
 			if (!NkRootMotionAt(clip, t, settings, m)) {
 				return false;

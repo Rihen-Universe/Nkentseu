@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKAnima/tests/test_twist.cpp — LE BANC DE LA TORSION DES OS (Realtime/
 // NkRtTwist.h, 13/10/2026).
@@ -46,6 +48,7 @@ namespace {
 	float32 Deg(float32 rad) {
 		return rad * 180.f / kPi;
 	}
+
 	float32 Rad(float32 deg) {
 		return deg * kPi / 180.f;
 	}
@@ -63,10 +66,12 @@ namespace {
 			b |= NK_RtMutation_Twist_Parent_Frame;
 		return b;
 	}
+
 	struct Mutations {
 			Mutations() {
 				NkRtSetMutations(RequestedMutations());
 			}
+
 			~Mutations() {
 				NkRtSetMutations(0u);
 			}
@@ -75,10 +80,12 @@ namespace {
 	/// Un generateur de nombres (deterministe) dans [0 ; 1[.
 	struct Random {
 			uint32 e = 20261013u;
+
 			float32 Pop() {
 				e = e * 1664525u + 1013904223u;
 				return (float32)((e >> 8) & 0xFFFFu) / 65536.f;
 			}
+
 			NkVec3f Axis() {
 				for (;;) {
 					const NkVec3f v = V3(Pop() * 2.f - 1.f, Pop() * 2.f - 1.f, Pop() * 2.f - 1.f);
@@ -125,11 +132,13 @@ TEST_CASE(NKAnima, TW1_Swing_twist_decomposition) {
 		worstPerp = std::fmax(worstPerp, std::fabs(s.x * a.x + s.y * a.y + s.z * a.z));
 		worstAngle = std::fmax(worstAngle, std::fabs(NkRtTwistAngle(q, a) - torsion));
 		// Le meme angle pour q et -q (la meme rotation).
-		worstSign = std::fmax(worstSign, std::fabs(NkRtTwistAngle(Q(-q.x, -q.y, -q.z, -q.w), a) - NkRtTwistAngle(q, a)));
+		worstSign =
+			std::fmax(worstSign, std::fabs(NkRtTwistAngle(Q(-q.x, -q.y, -q.z, -q.w), a) - NkRtTwistAngle(q, a)));
 	}
-	std::printf("  [TW1] 2000 rotations : recomposition %.2e rad, axe de la torsion %.2e, balancement perpendiculaire %.2e, "
-				"angle rendu a %.2e rad pres, q et -q a %.2e\n",
-				(double)worstRecomposition, (double)worstAxis, (double)worstPerp, (double)worstAngle, (double)worstSign);
+	std::printf(
+		"  [TW1] 2000 rotations : recomposition %.2e rad, axe de la torsion %.2e, balancement perpendiculaire %.2e, "
+		"angle rendu a %.2e rad pres, q et -q a %.2e\n",
+		(double)worstRecomposition, (double)worstAxis, (double)worstPerp, (double)worstAngle, (double)worstSign);
 	ASSERT_TRUE_MSG(worstRecomposition < 1e-3f, "balancement * torsion redonne la rotation (< 1e-3 rad)");
 	ASSERT_TRUE_MSG(worstAxis < 1e-4f, "la torsion tourne autour de l'axe donne");
 	ASSERT_TRUE_MSG(worstPerp < 1e-4f, "l'axe du balancement est perpendiculaire a l'axe de l'os");
@@ -148,10 +157,11 @@ TEST_CASE(NKAnima, TW2_Bone_twist_any_frames) {
 	for (int32 twisted = 0; twisted < 2; ++twisted) {
 		NkRtTestHumanoid h;
 		NkRtMakeTestHumanoid(h, twisted != 0);
-		const NkRtQuat mainRef = QFromMat(h.bindLocal[(usize)h.handR]), beforeRef = QFromMat(h.bindLocal[(usize)h.foreArmR]);
+		const NkRtQuat mainRef = QFromMat(h.bindLocal[(usize)h.handR]),
+					   beforeRef = QFromMat(h.bindLocal[(usize)h.foreArmR]);
 		const NkRtQuat armRef = QFromMat(h.bindLocal[(usize)h.upperArmR]);
-		const NkVec3f forearmAxis = BoneAxis(h, h.handR);	   // dans le repere de l'avant-bras
-		const NkVec3f armAxis = BoneAxis(h, h.foreArmR);	   // dans le repere du bras
+		const NkVec3f forearmAxis = BoneAxis(h, h.handR); // dans le repere de l'avant-bras
+		const NkVec3f armAxis = BoneAxis(h, h.foreArmR);  // dans le repere du bras
 		// La main tourne de 70 degres autour de l'axe de l'avant-bras (repere du parent).
 		const NkRtQuat main70 = QMul(QFromAxisAngle(forearmAxis, Rad(70.f)), mainRef);
 		const float32 tMain = Deg(NkRtChildTwist(mainRef, main70, forearmAxis));
@@ -162,7 +172,8 @@ TEST_CASE(NKAnima, TW2_Bone_twist_any_frames) {
 		// Le bras tourne de -55 degres sur son axe (rotation de l'humerus).
 		const NkRtQuat arm55 = QMul(armRef, QFromAxisAngle(armAxis, Rad(-55.f)));
 		const float32 tArm = Deg(NkRtBoneTwist(armRef, arm55, armAxis));
-		std::printf("  [TW2] reperes %s : main tournee de 70 -> %.3f deg ; coude plie de 80 -> torsion %.4f deg ; bras tourne de "
+		std::printf("  [TW2] reperes %s : main tournee de 70 -> %.3f deg ; coude plie de 80 -> torsion %.4f deg ; bras "
+					"tourne de "
 					"-55 -> %.3f deg\n",
 					twisted ? "quelconques" : "droits", (double)tMain, (double)tElbow, (double)tArm);
 		ASSERT_TRUE_MSG(std::fabs(tMain - 70.f) < 0.05f, "la main tournee de 70 degres autour de l'avant-bras rend 70");
@@ -191,11 +202,13 @@ TEST_CASE(NKAnima, TW3_Twist_limit_and_carry_to_the_parent) {
 		worldBefore.Resize(n);
 		for (uint32 j = 0; j < n; ++j)
 			local[j] = h.bindLocal[j];
-		const NkRtQuat mainRef = QFromMat(h.bindLocal[(usize)h.handR]), beforeRef = QFromMat(h.bindLocal[(usize)h.foreArmR]);
+		const NkRtQuat mainRef = QFromMat(h.bindLocal[(usize)h.handR]),
+					   beforeRef = QFromMat(h.bindLocal[(usize)h.foreArmR]);
 		const NkVec3f axis = BoneAxis(h, h.handR); // l'axe de l'avant-bras, dans son repere
 		// Le coude plie de 50 degres ; la main plie de 25 degres puis tourne de 80.
 		NkRtQuat before = QMul(beforeRef, QFromAxisAngle(AnyPerpendicular(axis), Rad(50.f)));
-		NkRtQuat mainQ = QMul(QFromAxisAngle(axis, Rad(80.f)), QMul(QFromAxisAngle(AnyPerpendicular(axis), Rad(25.f)), mainRef));
+		NkRtQuat mainQ =
+			QMul(QFromAxisAngle(axis, Rad(80.f)), QMul(QFromAxisAngle(AnyPerpendicular(axis), Rad(25.f)), mainRef));
 		auto SetLandmark = [&](const NkRtQuat &qa, const NkRtQuat &qm) {
 			local[(usize)h.foreArmR] = MatFrom(qa, V3(1.f, 1.f, 1.f), Origin(h.bindLocal[(usize)h.foreArmR]));
 			local[(usize)h.handR] = MatFrom(qm, V3(1.f, 1.f, 1.f), Origin(h.bindLocal[(usize)h.handR]));
@@ -212,20 +225,23 @@ TEST_CASE(NKAnima, TW3_Twist_limit_and_carry_to_the_parent) {
 		const float32 orientation = Gap(QFromMat(worldBefore[(usize)h.handR]), QFromMat(world[(usize)h.handR]));
 		const float32 place = Distance(Origin(worldBefore[(usize)h.handR]), Origin(world[(usize)h.handR]));
 		const float32 taken = NkRtBoneTwist(beforeRef, before, axis) - forearmBefore;
-		std::printf("  [TW3] reperes %s : main %.2f -> %.2f deg (borne 20), reportes %.2f deg, l'avant-bras a tourne de %.2f deg sur son "
+		std::printf("  [TW3] reperes %s : main %.2f -> %.2f deg (borne 20), reportes %.2f deg, l'avant-bras a tourne "
+					"de %.2f deg sur son "
 					"axe ; la main dans le monde : orientation a %.2e rad, place a %.2e m\n",
-					twisted ? "quelconques" : "droits", (double)Deg(r.before), (double)Deg(r.after), (double)Deg(r.carried), (double)Deg(taken),
-					(double)orientation, (double)place);
+					twisted ? "quelconques" : "droits", (double)Deg(r.before), (double)Deg(r.after),
+					(double)Deg(r.carried), (double)Deg(taken), (double)orientation, (double)place);
 		ASSERT_TRUE_MSG(std::fabs(Deg(r.before) - 80.f) < 0.1f, "la torsion de la main est mesuree a 80 degres");
 		ASSERT_TRUE_MSG(std::fabs(Deg(r.after) - 20.f) < 0.1f, "apres : la main est a sa borne (20 degres)");
-		ASSERT_TRUE_MSG(std::fabs(Deg(taken) - 60.f) < 0.1f, "l'avant-bras a pris l'excedent (60 degres) autour de son axe");
+		ASSERT_TRUE_MSG(std::fabs(Deg(taken) - 60.f) < 0.1f,
+						"l'avant-bras a pris l'excedent (60 degres) autour de son axe");
 		ASSERT_TRUE_MSG(orientation < 1e-3f, "la main garde son orientation dans le monde (< 1e-3 rad)");
 		ASSERT_TRUE_MSG(place < 1e-5f, "la main garde sa place dans le monde");
 		// Dans la borne : rien n'est touche, au bit pres.
 		NkRtQuat a2 = beforeRef, m2 = QMul(QFromAxisAngle(axis, Rad(12.f)), mainRef);
 		const NkRtQuat a0 = a2, m0 = m2;
 		const NkRtTwistCarry r2 = NkRtLimitTwistCarry(a2, m2, mainRef, axis, bound);
-		ASSERT_TRUE_MSG(r2.carried == 0.f && std::memcmp(&a2, &a0, sizeof(a0)) == 0 && std::memcmp(&m2, &m0, sizeof(m0)) == 0,
+		ASSERT_TRUE_MSG(r2.carried == 0.f && std::memcmp(&a2, &a0, sizeof(a0)) == 0 &&
+							std::memcmp(&m2, &m0, sizeof(m0)) == 0,
 						"dans la borne, les deux rotations sont rendues telles quelles");
 	}
 }
@@ -283,26 +299,32 @@ TEST_CASE(NKAnima, TW4_Twist_bones_share_the_twist) {
 		// torsion), a son origine en HOLD_PARENT (le parent ne tourne pas).
 		const float32 edge = mode == NK_RtTwistMode_Follow_Child ? std::fabs(torsion - before) : 0.f;
 		worstJump = std::fmax(worstJump, edge);
-		std::printf("  [TW4] %s, 2 os de torsion, torsion de 90 deg, %u anneaux : la peau a %.2f deg de s x 90 au plus ; le plus grand saut "
-					"entre voisins %.1f deg (une rampe : 9) ; somme des poids a %.1e de 1 ; poids deplace faute de case %.3f\n",
-					regime == 0 ? "avant-bras (suit la main)" : "bras (retenu a l'epaule)", kRings, (double)Deg(worstGap),
-					(double)Deg(worstJump), (double)worstSum, (double)moved);
+		std::printf(
+			"  [TW4] %s, 2 os de torsion, torsion de 90 deg, %u anneaux : la peau a %.2f deg de s x 90 au plus ; le "
+			"plus grand saut "
+			"entre voisins %.1f deg (une rampe : 9) ; somme des poids a %.1e de 1 ; poids deplace faute de case %.3f\n",
+			regime == 0 ? "avant-bras (suit la main)" : "bras (retenu a l'epaule)", kRings, (double)Deg(worstGap),
+			(double)Deg(worstJump), (double)worstSum, (double)moved);
 		ASSERT_TRUE_MSG(worstSum < 1e-5f, "la somme des poids de chaque sommet reste 1");
 		ASSERT_TRUE_MSG(Deg(worstGap) < 0.5f, "chaque anneau tourne de s x la torsion (a 0,5 degre)");
 		ASSERT_TRUE_MSG(Deg(worstJump) < 15.f, "aucun saut de torsion entre anneaux voisins (< 15 degres pour 90)");
 		ASSERT_TRUE_MSG(moved == 0.f, "aucun poids deplace : quatre cases suffisent a ce sommet");
-		ASSERT_TRUE_MSG(std::fabs(NkRtTwistSkinShare(chain, 0.5f) - 0.5f) < 1e-5f, "a mi-os la peau suit la moitie de la torsion");
+		ASSERT_TRUE_MSG(std::fabs(NkRtTwistSkinShare(chain, 0.5f) - 0.5f) < 1e-5f,
+						"a mi-os la peau suit la moitie de la torsion");
 		// Le plus grand saut entre stations voisines : la moitie de la torsion avec deux
 		// os de torsion poses ; la torsion ENTIERE si aucune station n'a tourne.
 		float32 poses[kNkRtTwistMaxStations] = {}, still[kNkRtTwistMaxStations] = {};
 		for (uint32 k = 0; k < chain.count; ++k) {
 			poses[k] = NkRtTwistStationAngle(chain, k, torsion);
 		}
-		const float32 poseJump = NkRtTwistMaxStep(chain, torsion, poses), rawJump = NkRtTwistMaxStep(chain, torsion, still);
-		std::printf("  [TW4] le plus grand saut entre stations : %.1f deg posees, %.1f deg immobiles (torsion 90)\n", (double)Deg(poseJump),
-					(double)Deg(rawJump));
-		ASSERT_TRUE_MSG(std::fabs(Deg(poseJump) - 45.f) < 0.1f, "deux os de torsion poses : le plus grand saut est la moitie de la torsion");
-		ASSERT_TRUE_MSG(std::fabs(Deg(rawJump) - 90.f) < 0.1f, "des stations immobiles : le saut est la torsion entiere");
+		const float32 poseJump = NkRtTwistMaxStep(chain, torsion, poses),
+					  rawJump = NkRtTwistMaxStep(chain, torsion, still);
+		std::printf("  [TW4] le plus grand saut entre stations : %.1f deg posees, %.1f deg immobiles (torsion 90)\n",
+					(double)Deg(poseJump), (double)Deg(rawJump));
+		ASSERT_TRUE_MSG(std::fabs(Deg(poseJump) - 45.f) < 0.1f,
+						"deux os de torsion poses : le plus grand saut est la moitie de la torsion");
+		ASSERT_TRUE_MSG(std::fabs(Deg(rawJump) - 90.f) < 0.1f,
+						"des stations immobiles : le saut est la torsion entiere");
 		// L'articulation garde sa part : deux os de torsion font TROIS sauts egaux (30
 		// degres pour 90), et la somme des angles ne depasse jamais la torsion.
 		const NkRtTwistChain part = NkRtMakeTwistChain(mode, 2u, true);
@@ -311,9 +333,12 @@ TEST_CASE(NKAnima, TW4_Twist_bones_share_the_twist) {
 			posesPart[k] = NkRtTwistStationAngle(part, k, torsion);
 		}
 		const float32 partJump = NkRtTwistMaxStep(part, torsion, posesPart);
-		std::printf("  [TW4] l'articulation garde sa part : stations a %.0f, %.0f, %.0f deg ; le plus grand saut %.1f deg (torsion 90)\n",
-					(double)Deg(posesPart[0]), (double)Deg(posesPart[1]), (double)Deg(posesPart[2]), (double)Deg(partJump));
-		ASSERT_TRUE_MSG(std::fabs(Deg(partJump) - 30.f) < 0.1f, "l'articulation garde sa part : deux os de torsion, trois sauts de 30 degres");
+		std::printf("  [TW4] l'articulation garde sa part : stations a %.0f, %.0f, %.0f deg ; le plus grand saut %.1f "
+					"deg (torsion 90)\n",
+					(double)Deg(posesPart[0]), (double)Deg(posesPart[1]), (double)Deg(posesPart[2]),
+					(double)Deg(partJump));
+		ASSERT_TRUE_MSG(std::fabs(Deg(partJump) - 30.f) < 0.1f,
+						"l'articulation garde sa part : deux os de torsion, trois sauts de 30 degres");
 	}
 	// Quatre cases pleines : la repartition fond la plus faible influence, la somme tient.
 	{
@@ -323,7 +348,8 @@ TEST_CASE(NKAnima, TW4_Twist_bones_share_the_twist) {
 		float32 weight[4] = {0.60f, 0.25f, 0.10f, 0.05f};
 		const float32 moved = NkRtTwistReweight(joints, weight, 4u, 0u, 0.25f, chain, station);
 		const float32 sum = weight[0] + weight[1] + weight[2] + weight[3];
-		std::printf("  [TW4] quatre cases pleines, s = 0,25 : poids deplace %.3f, somme %.6f\n", (double)moved, (double)sum);
+		std::printf("  [TW4] quatre cases pleines, s = 0,25 : poids deplace %.3f, somme %.6f\n", (double)moved,
+					(double)sum);
 		ASSERT_TRUE_MSG(std::fabs(sum - 1.f) < 1e-5f, "quatre cases pleines : la somme des poids reste 1");
 		ASSERT_TRUE_MSG(moved > 0.f && moved <= 0.051f, "seule la plus faible influence (5 %) est fondue");
 	}
@@ -349,9 +375,11 @@ TEST_CASE(NKAnima, TW5_A_bone_twist_handed_to_its_child) {
 		worldBefore.Resize(n);
 		for (uint32 j = 0; j < n; ++j)
 			local[j] = h.bindLocal[j];
-		const NkRtQuat mainRef = QFromMat(h.bindLocal[(usize)h.handR]), beforeRef = QFromMat(h.bindLocal[(usize)h.foreArmR]);
+		const NkRtQuat mainRef = QFromMat(h.bindLocal[(usize)h.handR]),
+					   beforeRef = QFromMat(h.bindLocal[(usize)h.foreArmR]);
 		const NkVec3f axis = BoneAxis(h, h.handR);
-		NkRtQuat before = QMul(beforeRef, QMul(QFromAxisAngle(AnyPerpendicular(axis), Rad(60.f)), QFromAxisAngle(axis, Rad(30.f))));
+		NkRtQuat before =
+			QMul(beforeRef, QMul(QFromAxisAngle(AnyPerpendicular(axis), Rad(60.f)), QFromAxisAngle(axis, Rad(30.f))));
 		NkRtQuat mainQ = QMul(QFromAxisAngle(AnyPerpendicular(axis), Rad(-15.f)), mainRef);
 		auto SetLandmark = [&](const NkRtQuat &qa, const NkRtQuat &qm) {
 			local[(usize)h.foreArmR] = MatFrom(qa, V3(1.f, 1.f, 1.f), Origin(h.bindLocal[(usize)h.foreArmR]));
@@ -369,13 +397,15 @@ TEST_CASE(NKAnima, TW5_A_bone_twist_handed_to_its_child) {
 		const float32 orientation = Gap(QFromMat(worldBefore[(usize)h.handR]), QFromMat(world[(usize)h.handR]));
 		const float32 place = Distance(Origin(worldBefore[(usize)h.handR]), Origin(world[(usize)h.handR]));
 		const float32 taken = NkRtChildTwist(mainRef, mainQ, axis) - handBefore;
-		std::printf("  [TW5] reperes %s : avant-bras %.2f -> %.2f deg (borne 0), la main a pris %.2f deg ; la main dans le monde : "
+		std::printf("  [TW5] reperes %s : avant-bras %.2f -> %.2f deg (borne 0), la main a pris %.2f deg ; la main "
+					"dans le monde : "
 					"orientation a %.2e rad, place a %.2e m\n",
-					twisted ? "quelconques" : "droits", (double)Deg(r.before), (double)Deg(r.after), (double)Deg(taken), (double)orientation,
-					(double)place);
+					twisted ? "quelconques" : "droits", (double)Deg(r.before), (double)Deg(r.after), (double)Deg(taken),
+					(double)orientation, (double)place);
 		ASSERT_TRUE_MSG(std::fabs(Deg(r.before) - 30.f) < 0.1f, "la torsion de l'avant-bras est mesuree a 30 degres");
 		ASSERT_TRUE_MSG(std::fabs(Deg(r.after)) < 0.1f, "apres : l'avant-bras ne se tord plus");
-		ASSERT_TRUE_MSG(std::fabs(Deg(taken) - 30.f) < 0.1f, "la main a pris les 30 degres autour de l'axe de l'avant-bras");
+		ASSERT_TRUE_MSG(std::fabs(Deg(taken) - 30.f) < 0.1f,
+						"la main a pris les 30 degres autour de l'axe de l'avant-bras");
 		ASSERT_TRUE_MSG(orientation < 1e-3f, "la main garde son orientation dans le monde (< 1e-3 rad)");
 		ASSERT_TRUE_MSG(place < 1e-5f, "la main garde sa place dans le monde");
 	}

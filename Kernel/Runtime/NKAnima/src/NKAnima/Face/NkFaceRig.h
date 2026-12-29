@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // @File    Kernel/Runtime/NKAnima/src/NKAnima/Face/NkFaceRig.h
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
@@ -36,6 +38,9 @@
 // -----------------------------------------------------------------------------
 #pragma once
 
+#ifndef __NKENTSEU_NKANIMA_NKFACERIG_H__
+#define __NKENTSEU_NKANIMA_NKFACERIG_H__
+
 #include "NKAnima/Morph/NkShapeKeys.h"
 
 namespace nkentseu {
@@ -55,11 +60,11 @@ namespace nkentseu {
 
 		/// Les contre-epreuves (bancs seulement ; 0 = le produit).
 		enum NkFaceRigMutation : uint32 {
-			NK_FaceRigMutation_StepFalloff = 1u << 0u,	 ///< le fondu en marche (1 dans la zone)
-			NK_FaceRigMutation_Unbounded = 1u << 1u,	 ///< une zone sans bord (gaussienne jusqu'a 3 R)
-			NK_FaceRigMutation_Additive = 1u << 2u,		 ///< le correctif additif : (a + b) / 2
-			NK_FaceRigMutation_NoGazeShapes = 1u << 3u,	 ///< le regard ne derive pas eyeLook*
-			NK_FaceRigMutation_NoSlide = 1u << 4u,		 ///< sans glisse (translation pure)
+			NK_FaceRigMutation_StepFalloff = 1u << 0u,	///< le fondu en marche (1 dans la zone)
+			NK_FaceRigMutation_Unbounded = 1u << 1u,	///< une zone sans bord (gaussienne jusqu'a 3 R)
+			NK_FaceRigMutation_Additive = 1u << 2u,		///< le correctif additif : (a + b) / 2
+			NK_FaceRigMutation_NoGazeShapes = 1u << 3u, ///< le regard ne derive pas eyeLook*
+			NK_FaceRigMutation_NoSlide = 1u << 4u,		///< sans glisse (translation pure)
 		};
 
 		class NkFaceRig {
@@ -81,11 +86,13 @@ namespace nkentseu {
 				/// La piece d'un sommet : 1 pour tout sommet relie a `seed` par les triangles (soudes).
 				static void Piece(const NkSkinMesh &m, uint32 seed, NkVector<uint8> &out);
 				/// Les distances geodesiques depuis `seed` (par les aretes soudees), jusqu'a `limit` (au-dela : -1).
-				static void Geodesic(const NkSkinMesh &m, const NkVector<math::NkVec3f> &pos, uint32 seed, float32 limit,
-									 NkVector<float32> &out);
+				static void Geodesic(const NkSkinMesh &m, const NkVector<math::NkVec3f> &pos, uint32 seed,
+									 float32 limit, NkVector<float32> &out);
 				/// Le fondu de la zone libre (0 au-dela de 1).
 				static float32 Falloff(float32 s);
 		};
 
 	} // namespace anim
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKANIMA_NKFACERIG_H__

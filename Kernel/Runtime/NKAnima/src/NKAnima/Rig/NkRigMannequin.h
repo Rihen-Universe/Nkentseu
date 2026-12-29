@@ -1,5 +1,10 @@
 #pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+
+#ifndef __NKENTSEU_NKANIMA_NKRIGMANNEQUIN_H__
+#define __NKENTSEU_NKANIMA_NKRIGMANNEQUIN_H__
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // Rig/ — le rig 3D : armature editable (tete/queue/roulis), rig automatique, document du rig.
 // -----------------------------------------------------------------------------
 // FICHIER: NKAnima/Rig/NkRigMannequin.h
@@ -34,13 +39,14 @@ namespace nkentseu {
 		 */
 		enum class NkMannequinKind : uint8 {
 			NK_MannequinKind_Humanoid_T = 0, ///< debout, bras a l'horizontale (pose en T), 1,75 de haut
-			NK_MannequinKind_Humanoid_A,		///< debout, bras a 40 deg sous l'horizontale (pose en A)
-			NK_MannequinKind_Quadruped,		///< un quadrupede (chien d'atelier), tete vers +Z
+			NK_MannequinKind_Humanoid_A,	 ///< debout, bras a 40 deg sous l'horizontale (pose en A)
+			NK_MannequinKind_Quadruped,		 ///< un quadrupede (chien d'atelier), tete vers +Z
 			NK_MannequinKind_Count
 		};
 
 		/**
-		 * @brief Fabrique un mannequin : positions, triangles, normales et topologie, extraits d'une fonction de distance.
+		 * @brief Fabrique un mannequin : positions, triangles, normales et topologie, extraits d'une fonction de
+		 * distance.
 		 * @param kind Le genre de mannequin.
 		 * @param out Le maillage rempli (son contenu précédent est remplacé).
 		 * @param resolution Le nombre de cellules sur la hauteur : 64 à 160 conseillé, ramené entre 32 et 220.
@@ -51,3 +57,5 @@ namespace nkentseu {
 
 	} // namespace anim
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKANIMA_NKRIGMANNEQUIN_H__

@@ -1,4 +1,10 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKANIMA_NKANIMRETARGET_H__
+#define __NKENTSEU_NKANIMA_NKANIMRETARGET_H__
 /**
  * @file NkAnimRetarget.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -10,7 +16,7 @@
 // -----------------------------------------------------------------------------
 // @File    NkAnimRetarget.h
 // @Brief   RECIBLAGE d'animation : rejouer un clip d'un squelette sur un AUTRE.
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // @License Proprietary - All Rights Reserved (see LICENSE)
 //
 // PROBLEME RESOLU
@@ -145,9 +151,9 @@ namespace nkentseu {
 				static uint32 BuildMapByName(const NkSkeletonDef &src, const NkSkeletonDef &dst, NkRetargetMap &out);
 
 				/**
-				 * @brief Le nom normalisé d'un joint : minuscules, sans espaces, sans tirets ni soulignés, et sans préfixe de rig
-				 *        (tout ce qui précède le dernier ':', donc « prefixe:Hips » devient « hips »).
-				 * Exposée pour que l'interface montre pourquoi deux noms s'apparient, ou pas.
+				 * @brief Le nom normalisé d'un joint : minuscules, sans espaces, sans tirets ni soulignés, et sans
+				 * préfixe de rig (tout ce qui précède le dernier ':', donc « prefixe:Hips » devient « hips »). Exposée
+				 * pour que l'interface montre pourquoi deux noms s'apparient, ou pas.
 				 * @param raw Le nom brut.
 				 * @return Le nom normalisé (nouvelle chaîne).
 				 */
@@ -160,8 +166,8 @@ namespace nkentseu {
 				 * @param dst Le squelette cible.
 				 * @param map La table d'appariement, une entrée par joint de `dst`.
 				 * @param srcLocal Les transformations locales du squelette source à un instant donné.
-				 * @param outLocal Reçoit dst.Count() transformations locales, pour tous les joints : les non appariés reçoivent
-				 *                 leur pose de repos.
+				 * @param outLocal Reçoit dst.Count() transformations locales, pour tous les joints : les non appariés
+				 * reçoivent leur pose de repos.
 				 * @param p Les réglages.
 				 * @return false si les tailles sont incohérentes.
 				 */
@@ -173,21 +179,23 @@ namespace nkentseu {
 				/**
 				 * @brief Recible un clip entier : produit un clip joué sur `dst`.
 				 * Les clés sont reprises telles quelles (mêmes temps) : le reciblage change la pose, jamais le rythme.
-				 * @param srcClip Le clip source ; il doit être en mode local (`skeletalLocal`) : un clip déjà converti en
-				 *                matrices de peau a perdu la hiérarchie.
+				 * @param srcClip Le clip source ; il doit être en mode local (`skeletalLocal`) : un clip déjà converti
+				 * en matrices de peau a perdu la hiérarchie.
 				 * @param src Le squelette source.
 				 * @param dst Le squelette cible.
 				 * @param map La table d'appariement, une entrée par joint de `dst`.
 				 * @param outClip Reçoit le clip reciblé.
 				 * @param p Les réglages.
-				 * @return false si le clip source n'est pas local, si la cible est vide ou si la table ne la couvre pas.
+				 * @return false si le clip source n'est pas local, si la cible est vide ou si la table ne la couvre
+				 * pas.
 				 */
 				static bool RetargetClip(const NkAnimationClip &srcClip, const NkSkeletonDef &src,
 										 const NkSkeletonDef &dst, const NkRetargetMap &map, NkAnimationClip &outClip,
 										 const NkRetargetParams &p = NkRetargetParams{});
 
 				/**
-				 * @brief Le rapport de taille entre deux squelettes : la hauteur de repos de la cible sur celle de la source.
+				 * @brief Le rapport de taille entre deux squelettes : la hauteur de repos de la cible sur celle de la
+				 * source.
 				 * @param src Le squelette source.
 				 * @param dst Le squelette cible.
 				 * @return Le rapport ; 1 si l'une des deux hauteurs est dégénérée (plutôt que de diviser par zéro).
@@ -203,3 +211,5 @@ namespace nkentseu {
 
 	} // namespace anim
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKANIMA_NKANIMRETARGET_H__

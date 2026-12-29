@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // Realtime/NkSpringBones.cpp — le mouvement secondaire a ressorts (voir l'en-tete).
 // =============================================================================
@@ -12,6 +14,7 @@ namespace nkentseu {
 				char LowerChar(char c) {
 					return (c >= 'A' && c <= 'Z') ? (char)(c + 32) : c;
 				}
+
 				/// `nom` contient-il `mot` (casse ignoree) ?
 				bool Contains(const char *name, const char *word) {
 					for (; *name != '\0'; ++name) {
@@ -79,7 +82,8 @@ namespace nkentseu {
 				return (int32)mChains.Size() - 1;
 			}
 
-			uint32 NkSpringBones::AddChainsByName(const char *const *words, uint32 wordCount, const NkSpringParams &params) {
+			uint32 NkSpringBones::AddChainsByName(const char *const *words, uint32 wordCount,
+												  const NkSpringParams &params) {
 				if (!mReady)
 					return 0u;
 				const NkRtRig &rig = *mRig;
@@ -214,15 +218,16 @@ namespace nkentseu {
 							const NkVec3f r0 = r;
 							if (explicitStep) {
 								// MUTATION : Euler explicite, un pas par image.
-								const NkVec3f acc = Add(Add(Scale(Sub(tRel, r0), pr.stiffness),
-															Scale(Sub(vTarget, b.v), pr.damping)),
-														Add(Scale(b.v, -pr.drag), g));
+								const NkVec3f acc =
+									Add(Add(Scale(Sub(tRel, r0), pr.stiffness), Scale(Sub(vTarget, b.v), pr.damping)),
+										Add(Scale(b.v, -pr.drag), g));
 								r = Add(r0, Scale(Sub(b.v, vAnchor), h));
 								b.v = Madd(b.v, acc, h);
 							} else {
 								const float32 den = 1.f + h * (pr.damping + pr.drag) + h * h * pr.stiffness;
-								const NkVec3f num =
-									Madd(b.v, Add(Add(Scale(Sub(tRel, r0), pr.stiffness), Scale(vTarget, pr.damping)), g), h);
+								const NkVec3f num = Madd(
+									b.v, Add(Add(Scale(Sub(tRel, r0), pr.stiffness), Scale(vTarget, pr.damping)), g),
+									h);
 								b.v = Scale(num, 1.f / den);
 								r = Add(r0, Scale(Sub(b.v, vAnchor), h));
 							}
@@ -260,13 +265,14 @@ namespace nkentseu {
 									const NkVec3f rt = Sub(r, Scale(groundN, rn));
 									const float32 remaining = b.length * b.length - hn * hn;
 									r = Add(Scale(groundN, hn), Scale(Normalize(rt, AnyPerpendicular(groundN)),
-																	 std::sqrt(remaining > 0.f ? remaining : 0.f)));
+																	  std::sqrt(remaining > 0.f ? remaining : 0.f)));
 								}
 							}
 							if (!explicitStep)
 								b.v = Add(Scale(Sub(r, r0), 1.f / h), vAnchor);
 						}
-						b.p = Add(anchor, r);						b.prevTarget = target;
+						b.p = Add(anchor, r);
+						b.prevTarget = target;
 						b.prevAnchor = anchor;
 						const float32 speed = Length(b.v);
 						if (speed > mLastMaxSpeed)

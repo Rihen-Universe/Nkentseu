@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // Realtime/NkRtHingeIK.cpp — l'IK a deux os a charniere (voir NkRtHingeIK.h).
 // =============================================================================
@@ -8,8 +10,9 @@ namespace nkentseu {
 	namespace anim {
 		namespace rt {
 
-			float32 NkRtSolveTwoBoneHinge(const NkRtRig &rig, const math::NkMat4f *local, math::NkMat4f *world, uint32 a, uint32 b,
-										  uint32 c, const NkVec3f &target, const NkVec3f &poleDir, float32 reach) {
+			float32 NkRtSolveTwoBoneHinge(const NkRtRig &rig, const math::NkMat4f *local, math::NkMat4f *world,
+										  uint32 a, uint32 b, uint32 c, const NkVec3f &target, const NkVec3f &poleDir,
+										  float32 reach) {
 				const NkVec3f S = Origin(world[a]), E = Origin(world[b]), W = Origin(world[c]);
 				const float32 l1 = Distance(S, E), l2 = Distance(E, W);
 				if (l1 < 1e-6f || l2 < 1e-6f) {

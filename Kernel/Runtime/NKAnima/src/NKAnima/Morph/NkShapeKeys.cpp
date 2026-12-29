@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkShapeKeys.cpp — les formes (voir NkShapeKeys.h).
 // =============================================================================
@@ -131,8 +133,8 @@ namespace nkentseu {
 			s.value = v < s.sliderMin ? s.sliderMin : (v > s.sliderMax ? s.sliderMax : v);
 		}
 
-		void NkShapeKeySet::MoveVertices(uint32 k, const uint32 *verts, const float32 *factors, uint32 n, const NkVec3f &delta, bool symmetry,
-										 const NkVector<int32> *mirror) {
+		void NkShapeKeySet::MoveVertices(uint32 k, const uint32 *verts, const float32 *factors, uint32 n,
+										 const NkVec3f &delta, bool symmetry, const NkVector<int32> *mirror) {
 			if (k >= Count() || verts == nullptr) {
 				return;
 			}
@@ -164,24 +166,31 @@ namespace nkentseu {
 
 		const char *NkShapeBrushName(NkShapeBrush b) {
 			switch (b) {
-				case NkShapeBrush::NK_ShapeBrush_Grab: return "Saisir";
-				case NkShapeBrush::NK_ShapeBrush_Smooth: return "Lisser";
-				case NkShapeBrush::NK_ShapeBrush_Inflate: return "Gonfler";
-				case NkShapeBrush::NK_ShapeBrush_Deflate: return "Dégonfler";
-				case NkShapeBrush::NK_ShapeBrush_Erase: return "Effacer";
-				default: return "?";
+				case NkShapeBrush::NK_ShapeBrush_Grab:
+					return "Saisir";
+				case NkShapeBrush::NK_ShapeBrush_Smooth:
+					return "Lisser";
+				case NkShapeBrush::NK_ShapeBrush_Inflate:
+					return "Gonfler";
+				case NkShapeBrush::NK_ShapeBrush_Deflate:
+					return "Dégonfler";
+				case NkShapeBrush::NK_ShapeBrush_Erase:
+					return "Effacer";
+				default:
+					return "?";
 			}
 		}
 
-		void NkShapeKeySet::SculptVertices(uint32 k, NkShapeBrush brush, const uint32 *verts, const float32 *factors, uint32 n, float32 amount,
-										   const NkSkinMesh &mesh, bool symmetry) {
+		void NkShapeKeySet::SculptVertices(uint32 k, NkShapeBrush brush, const uint32 *verts, const float32 *factors,
+										   uint32 n, float32 amount, const NkSkinMesh &mesh, bool symmetry) {
 			if (k == 0 || k >= Count() || verts == nullptr || brush == NkShapeBrush::NK_ShapeBrush_Grab) {
 				return;
 			}
 			NkVector<NkVec3f> &p = keys[k].positions;
 			const uint32 nv = (uint32)p.Size();
 			const NkShapeKey &s = keys[k];
-			const int32 r = (s.relativeTo >= 0 && (uint32)s.relativeTo < Count() && s.relativeTo != (int32)k) ? s.relativeTo : 0;
+			const int32 r =
+				(s.relativeTo >= 0 && (uint32)s.relativeTo < Count() && s.relativeTo != (int32)k) ? s.relativeTo : 0;
 			const NkVector<NkVec3f> &ref = keys[(uint32)r].positions;
 			if ((uint32)ref.Size() != nv) {
 				return;
@@ -255,7 +264,8 @@ namespace nkentseu {
 			if (k == 0 || k >= Count() || (uint32)mirror.Size() != VertexCount()) {
 				return -1;
 			}
-			NkString name = newName != nullptr && newName[0] != '\0' ? NkString(newName) : NkArmature::MirrorName(keys[k].name.CStr());
+			NkString name = newName != nullptr && newName[0] != '\0' ? NkString(newName)
+																	 : NkArmature::MirrorName(keys[k].name.CStr());
 			if (name.Empty()) {
 				name = keys[k].name;
 				name.Append(".miroir");
@@ -299,7 +309,9 @@ namespace nkentseu {
 				if (s.mute || v == 0.f || (uint32)s.positions.Size() != nv) {
 					continue;
 				}
-				const int32 r = (s.relativeTo >= 0 && (uint32)s.relativeTo < Count() && s.relativeTo != (int32)k) ? s.relativeTo : 0;
+				const int32 r = (s.relativeTo >= 0 && (uint32)s.relativeTo < Count() && s.relativeTo != (int32)k)
+									? s.relativeTo
+									: 0;
 				const NkVector<NkVec3f> &ref = keys[(uint32)r].positions;
 				for (uint32 i = 0; i < nv; ++i) {
 					out[i].x += v * (s.positions[i].x - ref[i].x);
@@ -315,7 +327,8 @@ namespace nkentseu {
 				return;
 			}
 			const NkShapeKey &s = keys[k];
-			const int32 r = (s.relativeTo >= 0 && (uint32)s.relativeTo < Count() && s.relativeTo != (int32)k) ? s.relativeTo : 0;
+			const int32 r =
+				(s.relativeTo >= 0 && (uint32)s.relativeTo < Count() && s.relativeTo != (int32)k) ? s.relativeTo : 0;
 			out.Resize(VertexCount());
 			for (uint32 i = 0; i < VertexCount(); ++i) {
 				out[i] = Sub(s.positions[i], keys[(uint32)r].positions[i]);
@@ -343,7 +356,8 @@ namespace nkentseu {
 			return 2.f * std::atan2(c, qw) * k;
 		}
 
-		uint32 NkShapeKeySet::ApplyDrivers(const NkString *boneNames, const NkMat4f *restLocal, const NkMat4f *poseLocal, uint32 boneCount) {
+		uint32 NkShapeKeySet::ApplyDrivers(const NkString *boneNames, const NkMat4f *restLocal,
+										   const NkMat4f *poseLocal, uint32 boneCount) {
 			uint32 changes = 0;
 			for (uint32 k = 1; k < Count(); ++k) {
 				NkShapeKey &s = keys[k];

@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // Realtime/NkRtBend.cpp — l'os d'aide d'une articulation qui plie (voir NkRtBend.h).
 // =============================================================================
@@ -20,7 +22,8 @@ namespace nkentseu {
 				}
 			} // namespace
 
-			NkRtQuat NkRtBendHelperRotation(const NkRtQuat &childRef, const NkRtQuat &childLocal, float32 share) noexcept {
+			NkRtQuat NkRtBendHelperRotation(const NkRtQuat &childRef, const NkRtQuat &childLocal,
+											float32 share) noexcept {
 				// MUTATION bend_no_half : l'os d'aide ne prend rien de la flexion (il reste
 				// avec le parent) -- la peau qui lui est rattachee ne plie plus.
 				const float32 part = NkRtMutated(NK_RtMutation_Bend_No_Half) ? 0.f : share;
@@ -28,15 +31,17 @@ namespace nkentseu {
 				// bit pres. La comparaison se fait sur les rotations RECUES, pas sur leur
 				// ecart calcule : conj(ref) * ref n'est l'identite qu'a l'arrondi pres
 				// (1e-8 sur des reperes quelconques : PL1 l'a montre le 13/10).
-				if (part == 0.f || (childLocal.x == childRef.x && childLocal.y == childRef.y && childLocal.z == childRef.z && childLocal.w == childRef.w)) {
+				if (part == 0.f || (childLocal.x == childRef.x && childLocal.y == childRef.y &&
+									childLocal.z == childRef.z && childLocal.w == childRef.w)) {
 					return childRef;
 				}
 				const NkRtQuat delta = QMul(QConj(childRef), childLocal);
 				return QNormalize(QMul(childRef, QFromRotVec(Scale(QToRotVec(delta), part))));
 			}
 
-			float32 NkRtBendReweight(uint32 *joints, float32 *weights, uint32 influenceCount, const uint32 *parentSide, uint32 parentCount,
-									 const uint32 *childSide, uint32 childCount, uint32 helperJoint) noexcept {
+			float32 NkRtBendReweight(uint32 *joints, float32 *weights, uint32 influenceCount, const uint32 *parentSide,
+									 uint32 parentCount, const uint32 *childSide, uint32 childCount,
+									 uint32 helperJoint) noexcept {
 				if (joints == nullptr || weights == nullptr || parentSide == nullptr || childSide == nullptr) {
 					return 0.f;
 				}
@@ -65,7 +70,8 @@ namespace nkentseu {
 						freeSlot = freeSlot < 0 ? (int32)i : freeSlot;
 						continue;
 					}
-					const bool upper = IsIn(joints[i], parentSide, parentCount), lower = !upper && IsIn(joints[i], childSide, childCount);
+					const bool upper = IsIn(joints[i], parentSide, parentCount),
+							   lower = !upper && IsIn(joints[i], childSide, childCount);
 					if ((upper && upperLarger) || (lower && !upperLarger)) {
 						weights[i] *= guard;
 						if (weights[i] <= 0.f) {
@@ -92,7 +98,8 @@ namespace nkentseu {
 			}
 
 			float32 NkRtBendRadius(float32 angle, float32 b) noexcept {
-				return b <= 0.5f ? NkRtBlendRadius(angle * 0.5f, 2.f * b) : NkRtBlendRadius(angle * 0.5f, 2.f * b - 1.f);
+				return b <= 0.5f ? NkRtBlendRadius(angle * 0.5f, 2.f * b)
+								 : NkRtBlendRadius(angle * 0.5f, 2.f * b - 1.f);
 			}
 
 		} // namespace rt

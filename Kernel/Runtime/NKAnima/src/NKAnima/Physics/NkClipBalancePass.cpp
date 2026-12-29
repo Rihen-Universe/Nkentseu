@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKAnimPhysics/NkClipBalancePass.cpp — M3.6 : pont anim (voir .h).
 // =============================================================================
@@ -12,9 +14,9 @@ namespace nkentseu {
 		using math::NkVec3f;
 
 		int32 NkClipBalancePass::Correct(const NkVec3f *posesIn, int32 frameCount, int32 jointCount,
-										const NkPoseMass &mass, const bool *plantedMask, const NkVec3f *supportPts,
-										int32 supportCount, float32 strength, float32 smoothMaxDeltaPerFrame,
-										NkVector<NkVec3f> &posesOut, const NkVec3f &groundNormal) {
+										 const NkPoseMass &mass, const bool *plantedMask, const NkVec3f *supportPts,
+										 int32 supportCount, float32 strength, float32 smoothMaxDeltaPerFrame,
+										 NkVector<NkVec3f> &posesOut, const NkVec3f &groundNormal) {
 			if (posesIn == nullptr || frameCount <= 0 || jointCount <= 0)
 				return 0;
 			posesOut.Resize(static_cast<uint64>(frameCount) * static_cast<uint64>(jointCount));
@@ -118,7 +120,7 @@ namespace nkentseu {
 			// (a) Correction sans lissage (grande borne) : toutes les frames doivent devenir équilibrées.
 			NkVector<NkVec3f> out;
 			const int32 balAfter = NkClipBalancePass::Correct(clip.Data(), frameCount, jointCount, mass, planted,
-															 support.Data(), sc, 1.0f, 1000.0f, out);
+															  support.Data(), sc, 1.0f, 1000.0f, out);
 			if (balAfter <= balBefore)
 				ok = false;
 			if (balAfter != frameCount)
@@ -140,7 +142,7 @@ namespace nkentseu {
 			// (b) Correction avec lissage serré : le décalage appliqué varie peu entre frames consécutives.
 			NkVector<NkVec3f> outS;
 			NkClipBalancePass::Correct(clip.Data(), frameCount, jointCount, mass, planted, support.Data(), sc, 1.0f,
-									  0.05f, outS);
+									   0.05f, outS);
 			// décalage appliqué à la frame f = (out[f].joint0 - clip[f].joint0) sur x (joint mobile).
 			float32 prevShift = 0.f;
 			bool first = true;

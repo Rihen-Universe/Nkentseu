@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKAnimPhysics/NkAutoPose.cpp  —  M3.5 : auto-posing (voir .h).
 // =============================================================================
@@ -24,18 +26,18 @@ namespace nkentseu {
 			for (int32 i = 0; i < count; ++i) {
 				const NkVec3f a = poseA[i];
 				const NkVec3f b = poseB[i];
-				out[static_cast<uint64>(i)] = NkVec3f{a.x + (b.x - a.x) * u, a.y + (b.y - a.y) * u,
-													  a.z + (b.z - a.z) * u};
+				out[static_cast<uint64>(i)] =
+					NkVec3f{a.x + (b.x - a.x) * u, a.y + (b.y - a.y) * u, a.z + (b.z - a.z) * u};
 			}
 
 			// 2) Correction d'équilibre de l'entre-deux (M3.4).
 			if (supportPts != nullptr && supportCount > 0 && balanceStrength > 0.0f) {
 				if (plantedMask != nullptr) {
-					NkPoseBalancer::BalanceByUpperShift(out.Data(), count, mass, plantedMask, supportPts,
-														supportCount, balanceStrength, 6, groundNormal);
+					NkPoseBalancer::BalanceByUpperShift(out.Data(), count, mass, plantedMask, supportPts, supportCount,
+														balanceStrength, 6, groundNormal);
 				} else {
-					NkPoseBalancer::BalanceByShift(out.Data(), count, mass, supportPts, supportCount,
-												   balanceStrength, groundNormal);
+					NkPoseBalancer::BalanceByShift(out.Data(), count, mass, supportPts, supportCount, balanceStrength,
+												   groundNormal);
 				}
 			}
 		}

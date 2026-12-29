@@ -1,5 +1,10 @@
 #pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+
+#ifndef __NKENTSEU_NKANIMA_NKPOSEMIRROR_H__
+#define __NKENTSEU_NKANIMA_NKPOSEMIRROR_H__
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // Blend/NkPoseMirror.h — LE MIROIR D'UNE POSE (gauche <-> droite) (13/10/2026).
 //
@@ -39,9 +44,9 @@ namespace nkentseu {
 	namespace anim {
 
 		/**
-		 * @brief Le miroir d'une rotation locale par le plan de normale `normal` : (v, w) devient (-v + 2 (v . n) n, w).
-		 * L'identité reste l'identité ; appliqué deux fois, il rend la rotation de départ (exactement si la normale est un
-		 * axe du repère).
+		 * @brief Le miroir d'une rotation locale par le plan de normale `normal` : (v, w) devient (-v + 2 (v . n) n,
+		 * w). L'identité reste l'identité ; appliqué deux fois, il rend la rotation de départ (exactement si la normale
+		 * est un axe du repère).
 		 * @param q La rotation locale.
 		 * @param normal La normale du plan, unitaire, dans le repère local de l'os.
 		 * @return La rotation miroir.
@@ -50,8 +55,8 @@ namespace nkentseu {
 		[[nodiscard]] NkQuatf NkMirrorRotation(const NkQuatf &q, const NkVec3f &normal) noexcept;
 
 		/**
-		 * @brief Le miroir d'une place locale : la position par le plan, la rotation par NkMirrorRotation, l'échelle telle
-		 *        quelle.
+		 * @brief Le miroir d'une place locale : la position par le plan, la rotation par NkMirrorRotation, l'échelle
+		 * telle quelle.
 		 * @param b La place locale de l'os.
 		 * @param normal La normale du plan, unitaire, dans le repère local de l'os.
 		 * @return La place miroir.
@@ -64,8 +69,8 @@ namespace nkentseu {
 		 * `out` prend la taille de `in` ; les morphs et les propriétés sont copiés. `in` et `out` peuvent être la même
 		 * pose.
 		 * @param in La pose de départ.
-		 * @param pairs Pour chaque os `j` de `out`, l'os dont il reçoit le miroir (l'os de l'autre côté ; lui-même pour un
-		 *              os du milieu) ; un indice négatif ou hors de la pose copie l'os `j` tel quel.
+		 * @param pairs Pour chaque os `j` de `out`, l'os dont il reçoit le miroir (l'os de l'autre côté ; lui-même pour
+		 * un os du milieu) ; un indice négatif ou hors de la pose copie l'os `j` tel quel.
 		 * @param normal La normale du plan, unitaire, dans le repère local des os.
 		 * @param out La pose miroir.
 		 * @ingroup NKAnima
@@ -74,3 +79,5 @@ namespace nkentseu {
 
 	} // namespace anim
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKANIMA_NKPOSEMIRROR_H__

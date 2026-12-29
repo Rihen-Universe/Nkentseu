@@ -1,5 +1,10 @@
 #pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+
+#ifndef __NKENTSEU_NKANIMA_NKANIMA_H__
+#define __NKENTSEU_NKANIMA_NKANIMA_H__
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 
 /**
  * @defgroup NKAnima NKAnima
@@ -55,7 +60,7 @@
 #include "NKAnima/Skeleton/NkSkeleton2D.h" // (R30, 02/10) le squelette 2D : contraint au plan, emplacements, IK a deux os, .nkskel
 #include "NKAnima/Clip/NkAnimation.h"
 #include "NKAnima/Clip/NkClipRegistry.h"
-#include "NKAnima/Blend/NkAnimMix.h" // (01/10 soir) le melange : poses, masques, arbres, couches, NLA
+#include "NKAnima/Blend/NkAnimMix.h"	// (01/10 soir) le melange : poses, masques, arbres, couches, NLA
 #include "NKAnima/Blend/NkPoseMirror.h" // (13/10) le miroir gauche / droite d'une pose
 #include "NKAnima/Blend/NkPoseLayers.h" // (13/10 soir) la pile de couches de poses fabriquees
 #include "NKAnima/Retarget/NkAnimRetarget.h"
@@ -68,7 +73,7 @@
 #include "NKAnima/Physics/NkAutoPose.h"
 #include "NKAnima/Physics/NkClipBalancePass.h"
 #include "NKAnima/Edit/NkAnimationEditor.h"
-#include "NKAnima/Rig/NkArmature.h"   // (02/10) le rig 3D
+#include "NKAnima/Rig/NkArmature.h" // (02/10) le rig 3D
 #include "NKAnima/Rig/NkAutoRig.h"
 #include "NKAnima/Rig/NkRigMannequin.h"
 #include "NKAnima/Rig/NkRigDocument.h"
@@ -77,3 +82,5 @@
 #include "NKAnima/Skin/NkSkinWeights.h"
 #include "NKAnima/Morph/NkShapeKeys.h"
 #include "NKAnima/Realtime/NkRealtime.h" // (06/10) la physique d'animation en temps reel
+
+#endif // __NKENTSEU_NKANIMA_NKANIMA_H__

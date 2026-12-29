@@ -1,5 +1,10 @@
 #pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+
+#ifndef __NKENTSEU_NKANIMA_NKSKELETON2D_H__
+#define __NKENTSEU_NKANIMA_NKSKELETON2D_H__
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkSkeleton2D.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -132,23 +137,22 @@ namespace nkentseu {
 
 		// ── LES EMPLACEMENTS (slots) ──────────────────────────────────────────────
 		/**
-		 * @brief Un emplacement : une place de dessin rattachée à un os, qui montre une de ses attaches (main ouverte ou
-		 *        fermée) à un ordre de dessin ; attache et ordre sont animables.
+		 * @brief Un emplacement : une place de dessin rattachée à un os, qui montre une de ses attaches (main ouverte
+		 * ou fermée) à un ordre de dessin ; attache et ordre sont animables.
 		 * @ingroup NKAnima
 		 */
 		struct NkSlot2DDef {
 				NkString name;
-				int32 bone = -1;				  ///< l'os qui le porte
-				NkVector<NkString> attachments;	  ///< ses attaches, par nom (Unkeny : des parties de maillage)
-				int32 attachment = 0;			  ///< l'attache montree au repos (-1 = rien)
-				int32 order = 0;				  ///< l'ordre de dessin au repos (le plus grand devant)
+				int32 bone = -1;				///< l'os qui le porte
+				NkVector<NkString> attachments; ///< ses attaches, par nom (Unkeny : des parties de maillage)
+				int32 attachment = 0;			///< l'attache montree au repos (-1 = rien)
+				int32 order = 0;				///< l'ordre de dessin au repos (le plus grand devant)
 		};
 
 		/**
-		 * @brief Le nom de la piste de propriété qui anime un emplacement (cible vide : l'objet qui porte le squelette ;
-		 *        genre à paliers ; valeur en x).
-		 * « Emplacement[<nom>].image » porte l'indice de l'attache montrée (-1 : rien) ; « Emplacement[<nom>].ordre » porte
-		 * l'ordre de dessin.
+		 * @brief Le nom de la piste de propriété qui anime un emplacement (cible vide : l'objet qui porte le squelette
+		 * ; genre à paliers ; valeur en x). « Emplacement[<nom>].image » porte l'indice de l'attache montrée (-1 :
+		 * rien) ; « Emplacement[<nom>].ordre » porte l'ordre de dessin.
 		 * @param slot Le nom de l'emplacement.
 		 * @param order true pour la piste de l'ordre, false pour celle de l'attache.
 		 * @return Le nom de la propriété.
@@ -174,8 +178,8 @@ namespace nkentseu {
 		 * @ingroup NKAnima
 		 */
 		struct NkSkeleton2D {
-				NkSkeletonDef skeleton;		///< LA structure (repos MONDE, dans le plan)
-				NkVector<float32> lengths;	///< longueur de chaque os, le long de son X local
+				NkSkeletonDef skeleton;	   ///< LA structure (repos MONDE, dans le plan)
+				NkVector<float32> lengths; ///< longueur de chaque os, le long de son X local
 				NkVector<NkSlot2DDef> slots;
 
 				/**
@@ -185,6 +189,7 @@ namespace nkentseu {
 				[[nodiscard]] uint32 Count() const noexcept {
 					return skeleton.Count();
 				}
+
 				/**
 				 * @brief L'os d'un nom (comparaison exacte).
 				 * @param name Le nom cherché.
@@ -193,6 +198,7 @@ namespace nkentseu {
 				[[nodiscard]] int32 FindBone(const char *name) const noexcept {
 					return skeleton.FindBone(name);
 				}
+
 				/**
 				 * @brief Le parent d'un os.
 				 * @param j L'indice de l'os.
@@ -201,6 +207,7 @@ namespace nkentseu {
 				[[nodiscard]] int32 Parent(uint32 j) const noexcept {
 					return skeleton.Parent(j);
 				}
+
 				/**
 				 * @brief Vide le squelette (os, longueurs, emplacements).
 				 */
@@ -216,7 +223,8 @@ namespace nkentseu {
 				 */
 				int32 AddBone(const char *name, int32 parent, const NkBone2D &local, float32 length);
 				/**
-				 * @brief Ajoute un os par sa tête et sa queue en coordonnées du squelette ; l'angle et la longueur en sortent.
+				 * @brief Ajoute un os par sa tête et sa queue en coordonnées du squelette ; l'angle et la longueur en
+				 * sortent.
 				 * @param name Le nom de l'os.
 				 * @param parent L'indice du parent ; -1 pour une racine.
 				 * @param head La tête.
@@ -273,24 +281,24 @@ namespace nkentseu {
 				bool Validate(const char **why = nullptr) const;
 
 				/**
-				 * @brief Prépare un clip à recevoir des clés de ce squelette : mode local, parents, noms des pistes et des
-				 *        joints, ordre, inverse du repos.
+				 * @brief Prépare un clip à recevoir des clés de ce squelette : mode local, parents, noms des pistes et
+				 * des joints, ordre, inverse du repos.
 				 * @param clip Le clip ; modifié en place.
-				 * @param keyBind true : chaque os reçoit une clé à son repos au temps 0 (un os sans clé vaudrait l'identité et le
-				 *                squelette s'effondrerait).
+				 * @param keyBind true : chaque os reçoit une clé à son repos au temps 0 (un os sans clé vaudrait
+				 * l'identité et le squelette s'effondrerait).
 				 */
 				void PrepareClip(NkAnimationClip &clip, bool keyBind = true) const;
 
 				// .nkskel (voir l'en-tete)
 				/**
-				 * @brief Écrit le squelette au format .nkskel : la section 'BONE' (ce qu'un lecteur 3D lit) puis la marque 2D
-				 *        'PL2D'.
+				 * @brief Écrit le squelette au format .nkskel : la section 'BONE' (ce qu'un lecteur 3D lit) puis la
+				 * marque 2D 'PL2D'.
 				 * @param out Reçoit les octets.
 				 */
 				void SaveToBytes(NkVector<nk_uint8> &out) const;
 				/**
-				 * @brief Lit un .nkskel ; un squelette 3D sans marque 2D est accepté s'il reste dans le plan (longueurs déduites
-				 *        des enfants).
+				 * @brief Lit un .nkskel ; un squelette 3D sans marque 2D est accepté s'il reste dans le plan (longueurs
+				 * déduites des enfants).
 				 * @param data Les octets.
 				 * @param size Leur nombre.
 				 * @param was2D Optionnel (nullptr) : reçoit true si la marque 'PL2D' était présente.
@@ -358,17 +366,19 @@ namespace nkentseu {
 		 */
 		enum class NkSkeleton2DTemplate : uint8 {
 			NK_Skeleton2DTemplate_Humanoid = 0, ///< de face : hanches, torse, cou, tete, bras et jambes G/D
-			NK_Skeleton2DTemplate_Quadruped,	 ///< de profil, tourne vers +X : bassin, dos, cou, tete, queue, quatre pattes
-			NK_Skeleton2DTemplate_Bird,		 ///< de profil, tourne vers +X : corps, cou, tete, bec, ailes, queue, pattes
-			NK_Skeleton2DTemplate_Creature,	 ///< une seule racine : aucune forme imposee, on pose le reste
-			NK_Skeleton2DTemplate_Humanoid_Profile, ///< de profil, tourne vers +X (le jeu de plateforme) : G derriere, D devant
+			NK_Skeleton2DTemplate_Quadruped,	///< de profil, tourne vers +X : bassin, dos, cou, tete, queue, quatre
+												///< pattes
+			NK_Skeleton2DTemplate_Bird,		///< de profil, tourne vers +X : corps, cou, tete, bec, ailes, queue, pattes
+			NK_Skeleton2DTemplate_Creature, ///< une seule racine : aucune forme imposee, on pose le reste
+			NK_Skeleton2DTemplate_Humanoid_Profile, ///< de profil, tourne vers +X (le jeu de plateforme) : G derriere,
+													///< D devant
 			NK_Skeleton2DTemplate_Count
 		};
 		/**
 		 * @brief Le nom affiché d'un modèle.
 		 * @param t Le modèle.
-		 * @return « Humanoide », « Quadrupede », « Oiseau », « Creature libre » ou « Humanoide de profil » ; « ? » hors de
-		 *         l'énumération. Chaîne statique.
+		 * @return « Humanoide », « Quadrupede », « Oiseau », « Creature libre » ou « Humanoide de profil » ; « ? » hors
+		 * de l'énumération. Chaîne statique.
 		 * @ingroup NKAnima
 		 */
 		const char *NkSkeleton2DTemplateName(NkSkeleton2DTemplate t);
@@ -408,8 +418,8 @@ namespace nkentseu {
 		bool NkSolveTwoBoneIK2D(const NkVec2f &root, float32 l1, float32 l2, const NkVec2f &target, bool bendPositive,
 								float32 &angle1, float32 &angle2);
 		/**
-		 * @brief L'IK à deux os sur une pose locale 2D : `mid` et son parent tournent pour que le point `effector` arrive
-		 *        sur la cible.
+		 * @brief L'IK à deux os sur une pose locale 2D : `mid` et son parent tournent pour que le point `effector`
+		 * arrive sur la cible.
 		 * @param s Le squelette.
 		 * @param local La pose locale ; modifiée en place.
 		 * @param mid L'os du milieu (l'avant-bras).
@@ -424,8 +434,8 @@ namespace nkentseu {
 		bool NkApplyTwoBoneIK2D(const NkSkeleton2D &s, NkBone2D *local, uint32 mid, const NkVec2f &effector,
 								const NkVec2f &target, bool bendPositive, float32 weight = 1.f);
 		/**
-		 * @brief Le même geste sur une pose monde déjà calculée (le consommateur a sa FK) : seules les rotations locales
-		 *        des deux os changent.
+		 * @brief Le même geste sur une pose monde déjà calculée (le consommateur a sa FK) : seules les rotations
+		 * locales des deux os changent.
 		 * @param worldUpper Le monde de l'os du haut (le parent de l'os du milieu).
 		 * @param worldMid Le monde de l'os du milieu.
 		 * @param localUpper La place locale de l'os du haut ; modifiée en place.
@@ -438,8 +448,8 @@ namespace nkentseu {
 		 * @ingroup NKAnima
 		 */
 		bool NkApplyTwoBoneIK2DWorld(const NkMat4f &worldUpper, const NkMat4f &worldMid, NkBone2D &localUpper,
-									 NkBone2D &localMid, const NkVec2f &effector, const NkVec2f &target, bool bendPositive,
-									 float32 weight = 1.f);
+									 NkBone2D &localMid, const NkVec2f &effector, const NkVec2f &target,
+									 bool bendPositive, float32 weight = 1.f);
 		/**
 		 * @brief Le coude de la chaîne est-il à gauche de la droite racine vers bout ? Pour garder le sens d'un coude
 		 *        pendant qu'on tire.
@@ -474,3 +484,5 @@ namespace nkentseu {
 
 	} // namespace anim
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKANIMA_NKSKELETON2D_H__

@@ -1,5 +1,10 @@
 #pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+
+#ifndef __NKENTSEU_NKANIMA_NKFOOTIK_H__
+#define __NKENTSEU_NKANIMA_NKFOOTIK_H__
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // Realtime/NkFootIK.h — L'IK DES PIEDS SUR SOL IRREGULIER, en temps reel.
 //
@@ -71,25 +76,25 @@ namespace nkentseu {
 					bool grounded = false;
 					NkVec3f groundPoint = {0.f, 0.f, 0.f};
 					NkVec3f groundNormal = {0.f, 1.f, 0.f};
-					float32 offset = 0.f;	   ///< decalage lisse applique (m)
-					float32 plant = 0.f;	   ///< poids d'appui (0..1)
+					float32 offset = 0.f; ///< decalage lisse applique (m)
+					float32 plant = 0.f;  ///< poids d'appui (0..1)
 					NkVec3f target = {0.f, 0.f, 0.f};
-					float32 reachError = 0.f;  ///< distance cheville-cible apres IK (m)
+					float32 reachError = 0.f; ///< distance cheville-cible apres IK (m)
 			};
 
 			/**
 			 * @brief L'IK des pieds d'un personnage sur un sol irrégulier.
-			 * L'animation a été faite sur un sol plat (à `groundRefY`) ; à chaque image, le bassin descend du plus petit
-			 * décalage des pieds en appui, chaque jambe est résolue vers la cheville animée plus son décalage, et le pied
-			 * s'incline sur la normale du sol au prorata de son poids d'appui. Les décalages et le bassin sont lissés par un
-			 * ressort critique dont l'état est gardé ici. Une instance par personnage.
+			 * L'animation a été faite sur un sol plat (à `groundRefY`) ; à chaque image, le bassin descend du plus
+			 * petit décalage des pieds en appui, chaque jambe est résolue vers la cheville animée plus son décalage, et
+			 * le pied s'incline sur la normale du sol au prorata de son poids d'appui. Les décalages et le bassin sont
+			 * lissés par un ressort critique dont l'état est gardé ici. Une instance par personnage.
 			 * @ingroup NKAnima
 			 */
 			class NkFootIK {
 				public:
 					/**
-					 * @brief Pose le squelette, sa pose de repos monde, et les jambes trouvées par leurs noms (foot ou ankle, puis
-					 *        le parent est le genou, son parent la hanche, le premier enfant l'orteil).
+					 * @brief Pose le squelette, sa pose de repos monde, et les jambes trouvées par leurs noms (foot ou
+					 * ankle, puis le parent est le genou, son parent la hanche, le premier enfant l'orteil).
 					 * @param rig Le squelette ; gardé par adresse, il doit vivre plus longtemps que l'instance.
 					 * @param bindWorld La pose de repos monde, une matrice par joint (copiée).
 					 * @param pelvis L'indice du bassin ; -1 pour le parent de la première hanche.
@@ -118,14 +123,16 @@ namespace nkentseu {
 					 * @param rig Le squelette.
 					 * @param local La pose locale, pour rafraîchir les sous-arbres.
 					 * @param world La pose entrante, dans le monde ; corrigée en place.
-					 * @param footSource La pose où lire les pieds animés ; nullptr pour `world`. Un équilibre qui a déjà déplacé le
-					 *                   bassin passe la pose d'avant lui, pour que les pieds restent plantés où l'animation les met.
+					 * @param footSource La pose où lire les pieds animés ; nullptr pour `world`. Un équilibre qui a
+					 * déjà déplacé le bassin passe la pose d'avant lui, pour que les pieds restent plantés où
+					 * l'animation les met.
 					 * @param groundRefY La hauteur du sol sur lequel l'animation a été faite (monde, mètres).
 					 * @param ground Le sol réel de l'hôte.
 					 * @param dt Le pas de temps, en secondes.
 					 */
 					void Apply(const NkRtRig &rig, const math::NkMat4f *local, math::NkMat4f *world,
-							   const math::NkMat4f *footSource, float32 groundRefY, const NkRtGround &ground, float32 dt);
+							   const math::NkMat4f *footSource, float32 groundRefY, const NkRtGround &ground,
+							   float32 dt);
 
 					NkFootIKSettings settings;
 
@@ -136,6 +143,7 @@ namespace nkentseu {
 					[[nodiscard]] uint32 LegCount() const noexcept {
 						return (uint32)mLegs.Size();
 					}
+
 					/**
 					 * @brief L'état de la jambe `i` après la dernière image.
 					 * @param i L'indice de la jambe (non vérifié).
@@ -144,6 +152,7 @@ namespace nkentseu {
 					[[nodiscard]] const NkFootIKLegState &LegState(uint32 i) const {
 						return mLegs[i].st;
 					}
+
 					/**
 					 * @brief Les joints de la jambe `i`.
 					 * @param i L'indice de la jambe (non vérifié).
@@ -152,6 +161,7 @@ namespace nkentseu {
 					[[nodiscard]] const NkFootIKLeg &LegJoints(uint32 i) const {
 						return mLegs[i].j;
 					}
+
 					/**
 					 * @brief Le décalage lissé du bassin à la dernière image.
 					 * @return Le décalage vertical, en mètres (négatif : le bassin descend).
@@ -159,6 +169,7 @@ namespace nkentseu {
 					[[nodiscard]] float32 PelvisOffset() const noexcept {
 						return mPelvis;
 					}
+
 					/**
 					 * @brief Le joint du bassin.
 					 * @return Son indice, ou -1.
@@ -166,6 +177,7 @@ namespace nkentseu {
 					[[nodiscard]] int32 Pelvis() const noexcept {
 						return mPelvisJoint;
 					}
+
 					/**
 					 * @brief La hauteur de cheville au repos, au-dessus du sol du repos.
 					 * @param i L'indice de la jambe (non vérifié).
@@ -183,6 +195,7 @@ namespace nkentseu {
 							float32 off = 0.f, offVel = 0.f;
 							NkFootIKLegState st;
 					};
+
 					const NkRtRig *mRig = nullptr;
 					NkVector<math::NkMat4f> mBind;
 					float32 mBindFloor = 0.f;
@@ -224,3 +237,5 @@ namespace nkentseu {
 		} // namespace rt
 	} // namespace anim
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKANIMA_NKFOOTIK_H__

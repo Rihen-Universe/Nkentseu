@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // Realtime/NkRtTwist.cpp — la torsion des os (voir NkRtTwist.h).
 // =============================================================================
@@ -89,7 +91,8 @@ namespace nkentseu {
 				return Wrap(2.f * std::atan2(p, q.w));
 			}
 
-			float32 NkRtBoneTwist(const NkRtQuat &refLocal, const NkRtQuat &local, const NkVec3f &boneAxisLocal) noexcept {
+			float32 NkRtBoneTwist(const NkRtQuat &refLocal, const NkRtQuat &local,
+								  const NkVec3f &boneAxisLocal) noexcept {
 				// MUTATION twist_parent_frame : la rotation ajoutee est prise du mauvais cote
 				// de la reference (dans le repere du parent). Sans effet si la reference est
 				// l'identite : c'est pourquoi le banc eprouve des reperes QUELCONQUES.
@@ -99,7 +102,8 @@ namespace nkentseu {
 				return NkRtTwistAngle(QMul(QConj(refLocal), local), boneAxisLocal);
 			}
 
-			float32 NkRtChildTwist(const NkRtQuat &refLocal, const NkRtQuat &local, const NkVec3f &parentAxisLocal) noexcept {
+			float32 NkRtChildTwist(const NkRtQuat &refLocal, const NkRtQuat &local,
+								   const NkVec3f &parentAxisLocal) noexcept {
 				return NkRtTwistAngle(QMul(local, QConj(refLocal)), parentAxisLocal);
 			}
 
@@ -159,7 +163,9 @@ namespace nkentseu {
 			NkRtTwistChain NkRtMakeTwistChain(NkRtTwistMode mode, uint32 twistBones, bool jointKeepsShare) noexcept {
 				NkRtTwistChain c;
 				c.mode = mode;
-				const uint32 n = twistBones < 1u ? 1u : (twistBones > kNkRtTwistMaxStations - 1u ? kNkRtTwistMaxStations - 1u : twistBones);
+				const uint32 n = twistBones < 1u ? 1u
+												 : (twistBones > kNkRtTwistMaxStations - 1u ? kNkRtTwistMaxStations - 1u
+																							: twistBones);
 				c.count = n + 1u;
 				// FOLLOW_CHILD : l'os a son origine, puis les os de torsion jusqu'a son bout.
 				// HOLD_PARENT  : les os de torsion depuis l'origine, puis l'os a son bout.
@@ -240,8 +246,8 @@ namespace nkentseu {
 				return worst;
 			}
 
-			float32 NkRtTwistReweight(uint32 *joints, float32 *weights, uint32 influenceCount, uint32 boneJoint, float32 s,
-									  const NkRtTwistChain &chain, const uint32 *stationJoint) noexcept {
+			float32 NkRtTwistReweight(uint32 *joints, float32 *weights, uint32 influenceCount, uint32 boneJoint,
+									  float32 s, const NkRtTwistChain &chain, const uint32 *stationJoint) noexcept {
 				if (joints == nullptr || weights == nullptr || stationJoint == nullptr || chain.count < 2u) {
 					return 0.f;
 				}

@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKAnimPhysics/NkPoseBalancer.h
 // -----------------------------------------------------------------------------
@@ -16,6 +19,9 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
 #pragma once
+
+#ifndef __NKENTSEU_NKANIMA_NKPOSEBALANCER_H__
+#define __NKENTSEU_NKANIMA_NKPOSEBALANCER_H__
 
 /**
  * @file NkPoseBalancer.h
@@ -51,8 +57,8 @@ namespace nkentseu {
 		struct NkPoseBalancer {
 			public:
 				/**
-				 * @brief Correction grossière : glisse le corps entier vers le centroïde des appuis pour ramener le centre de
-				 *        masse au-dessus du support.
+				 * @brief Correction grossière : glisse le corps entier vers le centroïde des appuis pour ramener le
+				 * centre de masse au-dessus du support.
 				 * @param jointWorld Les positions monde des articulations ; modifiées en place.
 				 * @param count Le nombre d'articulations.
 				 * @param mass Le modèle de masse (NkPoseMass) associé à `jointWorld`.
@@ -61,17 +67,17 @@ namespace nkentseu {
 				 * @param strength La part de la correction appliquée, de 0 à 1.
 				 * @param groundNormal La normale du sol ; la composante le long d'elle n'est pas touchée.
 				 * @return L'état avant et après, et le décalage appliqué.
-				 * @note Grossier : tout le personnage glisse. Préférer BalanceByUpperShift dès qu'on connaît les appuis.
+				 * @note Grossier : tout le personnage glisse. Préférer BalanceByUpperShift dès qu'on connaît les
+				 * appuis.
 				 */
-				static NkBalanceCorrection BalanceByShift(math::NkVec3f *jointWorld, int32 count,
-														  const NkPoseMass &mass, const math::NkVec3f *supportPts,
-														  int32 supportCount, float32 strength,
-														  const math::NkVec3f &groundNormal = math::NkVec3f{0.f, 1.f,
-																										   0.f});
+				static NkBalanceCorrection
+				BalanceByShift(math::NkVec3f *jointWorld, int32 count, const NkPoseMass &mass,
+							   const math::NkVec3f *supportPts, int32 supportCount, float32 strength,
+							   const math::NkVec3f &groundNormal = math::NkVec3f{0.f, 1.f, 0.f});
 
 				/**
-				 * @brief Correction à pieds plantés : ne déplace que les articulations non plantées (le haut du corps), par
-				 *        itérations, sans bouger les appuis.
+				 * @brief Correction à pieds plantés : ne déplace que les articulations non plantées (le haut du corps),
+				 * par itérations, sans bouger les appuis.
 				 * @param jointWorld Les positions monde des articulations ; modifiées en place.
 				 * @param count Le nombre d'articulations.
 				 * @param mass Le modèle de masse (NkPoseMass) associé à `jointWorld`.
@@ -79,16 +85,16 @@ namespace nkentseu {
 				 * @param supportPts Les points de contact au sol.
 				 * @param supportCount Le nombre de points de contact.
 				 * @param strength Le curseur réalisme ou intention, de 0 à 1.
-				 * @param maxIters Le nombre d'itérations de convergence (la correction est presque linéaire : 2 ou 3 suffisent).
+				 * @param maxIters Le nombre d'itérations de convergence (la correction est presque linéaire : 2 ou 3
+				 * suffisent).
 				 * @param groundNormal La normale du sol.
 				 * @return L'état avant et après, et le décalage appliqué.
 				 */
-				static NkBalanceCorrection BalanceByUpperShift(math::NkVec3f *jointWorld, int32 count,
-															   const NkPoseMass &mass, const bool *plantedMask,
-															   const math::NkVec3f *supportPts, int32 supportCount,
-															   float32 strength, int32 maxIters = 6,
-															   const math::NkVec3f &groundNormal = math::NkVec3f{
-																   0.f, 1.f, 0.f});
+				static NkBalanceCorrection
+				BalanceByUpperShift(math::NkVec3f *jointWorld, int32 count, const NkPoseMass &mass,
+									const bool *plantedMask, const math::NkVec3f *supportPts, int32 supportCount,
+									float32 strength, int32 maxIters = 6,
+									const math::NkVec3f &groundNormal = math::NkVec3f{0.f, 1.f, 0.f});
 
 				/**
 				 * @brief L'auto-test du module, sans carte graphique.
@@ -105,8 +111,8 @@ namespace nkentseu {
 		struct NkBalanceSmoother {
 			public:
 				/**
-				 * @brief Le décalage lissé à appliquer à cette image : se rapproche de `target` d'au plus `maxDeltaPerFrame`
-				 *        depuis l'image précédente.
+				 * @brief Le décalage lissé à appliquer à cette image : se rapproche de `target` d'au plus
+				 * `maxDeltaPerFrame` depuis l'image précédente.
 				 * @param target Le décalage voulu, dans le monde, en mètres.
 				 * @param maxDeltaPerFrame Le pas maximal par image, en mètres.
 				 * @return Le décalage lissé, en mètres.
@@ -124,3 +130,5 @@ namespace nkentseu {
 
 	} // namespace anim
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKANIMA_NKPOSEBALANCER_H__

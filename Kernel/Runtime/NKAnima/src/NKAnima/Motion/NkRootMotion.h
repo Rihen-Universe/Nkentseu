@@ -1,5 +1,10 @@
 #pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+
+#ifndef __NKENTSEU_NKANIMA_NKROOTMOTION_H__
+#define __NKENTSEU_NKANIMA_NKROOTMOTION_H__
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkRootMotion.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -58,11 +63,15 @@ namespace nkentseu {
 		 */
 		enum NkRootMotionMutation : uint32 {
 			NK_RootMotionMutation_None = 0u,
-			NK_RootMotionMutation_No_Wrap = 1u << 0,	 ///< boucle : les cycles ne sont pas composes (temps replies, difference brute)
-			NK_RootMotionMutation_World_Frame = 1u << 1, ///< le deplacement n'est pas tourne dans le repere du personnage a t0
-			NK_RootMotionMutation_Strip_Off = 1u << 2,	 ///< la pose sur place garde le mouvement de la racine
-			NK_RootMotionMutation_Yaw_Wrapped = 1u << 3, ///< le lacet n'est pas cumule de cle en cle (il se replie a +-180 degres)
+			NK_RootMotionMutation_No_Wrap =
+				1u << 0, ///< boucle : les cycles ne sont pas composes (temps replies, difference brute)
+			NK_RootMotionMutation_World_Frame =
+				1u << 1, ///< le deplacement n'est pas tourne dans le repere du personnage a t0
+			NK_RootMotionMutation_Strip_Off = 1u << 2, ///< la pose sur place garde le mouvement de la racine
+			NK_RootMotionMutation_Yaw_Wrapped =
+				1u << 3, ///< le lacet n'est pas cumule de cle en cle (il se replie a +-180 degres)
 		};
+
 		/**
 		 * @brief Allume des mutations (bancs seulement) pour tout le processus.
 		 * @param bits Une combinaison de NkRootMotionMutation ; 0 les éteint toutes.
@@ -82,10 +91,10 @@ namespace nkentseu {
 		 * @ingroup NKAnima
 		 */
 		struct NkRootMotionSettings {
-				int32 bone = -1;		   ///< l'os qui porte le mouvement ; -1 : la premiere racine du clip
-				bool horizontal = true;	   ///< le deplacement dans le plan du sol
-				bool vertical = false;	   ///< le deplacement le long du haut (un escalier) ; faux : il reste dans la pose
-				bool yaw = true;		   ///< le lacet autour du haut
+				int32 bone = -1;		///< l'os qui porte le mouvement ; -1 : la premiere racine du clip
+				bool horizontal = true; ///< le deplacement dans le plan du sol
+				bool vertical = false;	///< le deplacement le long du haut (un escalier) ; faux : il reste dans la pose
+				bool yaw = true;		///< le lacet autour du haut
 				NkVec3f up = {0.f, 1.f, 0.f};
 		};
 
@@ -115,21 +124,22 @@ namespace nkentseu {
 		 * @return false si le clip n'a pas de racine animée.
 		 * @ingroup NKAnima
 		 */
-		bool NkRootMotionAt(const NkAnimationClip &clip, float32 t, const NkRootMotionSettings &settings, NkRootMotionDelta &out);
+		bool NkRootMotionAt(const NkAnimationClip &clip, float32 t, const NkRootMotionSettings &settings,
+							NkRootMotionDelta &out);
 
 		/**
 		 * @brief Le déplacement entre deux temps de lecture, dans le repère du personnage à `elapsed0`.
 		 * Un clip qui boucle compose ses cycles ; un clip qui ne boucle pas s'arrête à ses bornes.
 		 * @param clip Le clip.
 		 * @param elapsed0 Le temps de lecture de départ, en secondes, non replié (il croît avec le temps joué).
-		 * @param elapsed1 Le temps de lecture d'arrivée, en secondes ; plus petit que `elapsed0` (lecture à rebours), le
-		 *                 résultat est l'inverse.
+		 * @param elapsed1 Le temps de lecture d'arrivée, en secondes ; plus petit que `elapsed0` (lecture à rebours),
+		 * le résultat est l'inverse.
 		 * @param settings Les réglages.
 		 * @return Le déplacement.
 		 * @ingroup NKAnima
 		 */
-		[[nodiscard]] NkRootMotionDelta NkRootMotionBetween(const NkAnimationClip &clip, float32 elapsed0, float32 elapsed1,
-															const NkRootMotionSettings &settings);
+		[[nodiscard]] NkRootMotionDelta NkRootMotionBetween(const NkAnimationClip &clip, float32 elapsed0,
+															float32 elapsed1, const NkRootMotionSettings &settings);
 
 		/**
 		 * @brief La composition : `a` puis `b`, `b` étant dit dans le repère d'arrivée de `a`.
@@ -139,7 +149,8 @@ namespace nkentseu {
 		 * @return Le déplacement composé.
 		 * @ingroup NKAnima
 		 */
-		[[nodiscard]] NkRootMotionDelta NkRootMotionCompose(const NkRootMotionDelta &a, const NkRootMotionDelta &b, const NkVec3f &up);
+		[[nodiscard]] NkRootMotionDelta NkRootMotionCompose(const NkRootMotionDelta &a, const NkRootMotionDelta &b,
+															const NkVec3f &up);
 		/**
 		 * @brief L'inverse : Compose(d, Inverse(d)) est l'identité.
 		 * @param d Le déplacement.
@@ -169,7 +180,10 @@ namespace nkentseu {
 		 * @return false si le clip n'a pas de racine animée (rootTransform intact).
 		 * @ingroup NKAnima
 		 */
-		bool NkRootMotionStrip(const NkAnimationClip &clip, float32 t, const NkRootMotionSettings &settings, NkMat4f &rootTransform);
+		bool NkRootMotionStrip(const NkAnimationClip &clip, float32 t, const NkRootMotionSettings &settings,
+							   NkMat4f &rootTransform);
 
 	} // namespace anim
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKANIMA_NKROOTMOTION_H__

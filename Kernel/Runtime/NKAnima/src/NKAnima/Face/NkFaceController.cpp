@@ -1,6 +1,9 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // -----------------------------------------------------------------------------
 // @File    Kernel/Runtime/NKAnima/src/NKAnima/Face/NkFaceController.cpp
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // @Brief   Le CALCUL facial : Action Units -> poids de blendshapes.
 //
 // POURQUOI CE FICHIER A CHANGE D'ADRESSE (Rodolf, 25/09/2026)

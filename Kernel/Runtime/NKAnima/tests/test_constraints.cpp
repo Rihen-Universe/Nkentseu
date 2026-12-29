@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKAnima/tests/test_constraints.cpp : LE BANC DES CONTRAINTES D'OS
 // (Realtime/NkRtConstraints.h, 14/10/2026) : l'IK d'une chaine de N os, la visee,
@@ -68,6 +70,7 @@ namespace {
 				}
 				NkRtConstraintSetMutations(bits);
 			}
+
 			~Mutations() {
 				NkRtConstraintSetMutations(0u);
 			}
@@ -77,6 +80,7 @@ namespace {
 		// atan2 et non acos : pres de 0, acos en float perd 0,02 degre (l'instrument mentait).
 		return std::atan2(Length(Cross(a, b)), Dot(a, b)) / kDeg;
 	}
+
 	float32 GapMat(const NkMat4f &a, const NkMat4f &b) {
 		float32 m = 0.f;
 		for (int i = 0; i < 4; ++i)
@@ -88,10 +92,12 @@ namespace {
 	/// Un generateur reproductible (le banc ne depend pas de l'horloge).
 	struct Lcg {
 			uint32 s = 12345u;
+
 			float32 U() { // [0, 1)
 				s = s * 1664525u + 1013904223u;
 				return (float32)(s >> 8) / 16777216.f;
 			}
+
 			float32 S() { // [-1, 1)
 				return 2.f * U() - 1.f;
 			}
@@ -103,6 +109,7 @@ namespace {
 			NkRtRig rig;
 			NkVector<NkMat4f> local, world;
 			static constexpr uint32 kN = 10u;
+
 			bool Climb(float32 curvature = 1.f) {
 				int32 parents[kN];
 				const char *names[kN] = {"t0", "t1", "t2", "t3", "t4", "t5", "t6", "t7", "t8", "ventouse"};
@@ -116,7 +123,8 @@ namespace {
 				world.Resize(kN);
 				for (uint32 j = 0; j < kN; ++j) {
 					const float32 a = 0.9f + 1.7f * (float32)j;
-					const NkVec3f axis = Normalize(V3(std::sin(a), std::cos(0.7f * a), std::sin(1.9f * a + 0.3f)), V3(1.f, 0.f, 0.f));
+					const NkVec3f axis =
+						Normalize(V3(std::sin(a), std::cos(0.7f * a), std::sin(1.9f * a + 0.3f)), V3(1.f, 0.f, 0.f));
 					const NkRtQuat q = QFromAxisAngle(axis, curvature * (0.25f + 0.05f * (float32)(j % 3u)));
 					const NkVec3f o = j == 0 ? V3(0.f, 1.f, 0.f) : V3(0.f, j == kN - 1 ? 0.05f : 0.15f, 0.f);
 					local[j] = MatFrom(q, V3(1.f, 1.f, 1.f), o);
@@ -138,6 +146,7 @@ namespace {
 			NkRtTestHumanoid h;
 			NkRtRig rig;
 			NkVector<NkMat4f> local, world;
+
 			bool Climb() {
 				NkRtMakeTestHumanoid(h, true);
 				if (!rig.Build(h.parents.Data(), (uint32)h.parents.Size(), h.names.Data())) {
@@ -197,10 +206,11 @@ TEST_CASE(NKAnima, CT1_IK_on_a_chain_of_nine_joints) {
 		}
 		passesMax = passesMax > r.iterations ? passesMax : r.iterations;
 	}
-	std::printf("  [CT1] 24 cibles (12 sur 9 joints, 12 sur 5 joints a os intermediaires) : bout a %.3f mm, base a %.6f mm, os allonges de "
+	std::printf("  [CT1] 24 cibles (12 sur 9 joints, 12 sur 5 joints a os intermediaires) : bout a %.3f mm, base a "
+				"%.6f mm, os allonges de "
 				"%.6f mm au pire, ventouse a %.2e, os sautes a %.2e de leur ancetre ; %u passes au plus\n",
-				(double)(worstTip * 1000.f), (double)(worstBase * 1000.f), (double)(worstLong * 1000.f), (double)worstSuctionCup, (double)worstRigid,
-				passesMax);
+				(double)(worstTip * 1000.f), (double)(worstBase * 1000.f), (double)(worstLong * 1000.f),
+				(double)worstSuctionCup, (double)worstRigid, passesMax);
 	ASSERT_TRUE_MSG(worstTip < 1e-4f, "le bout de la chaine atteint la cible (0,1 mm)");
 	ASSERT_TRUE_MSG(worstBase < 1e-6f, "la base ne bouge pas");
 	ASSERT_TRUE_MSG(worstLong < 1e-5f, "aucun os ne s'allonge");
@@ -210,15 +220,18 @@ TEST_CASE(NKAnima, CT1_IK_on_a_chain_of_nine_joints) {
 	NkVector<NkMat4f> m = t.world;
 	const NkVec3f base = Origin(m[0]);
 	const NkVec3f target = Add(base, V3(2.f, 0.5f, -1.f));
-	const NkRtChainIKResult r = NkRtSolveChainIK(t.rig, t.local.Data(), m.Data(), chain, 9u, target, NkRtChainIKSettings());
+	const NkRtChainIKResult r =
+		NkRtSolveChainIK(t.rig, t.local.Data(), m.Data(), chain, 9u, target, NkRtChainIKSettings());
 	float32 worstStraight = 0.f;
 	for (uint32 k = 1; k < 9; ++k) {
 		worstStraight = std::fmax(worstStraight, AngleDeg(Sub(Origin(m[k]), base), Sub(target, base)));
 	}
 	const float32 expected = Length(Sub(target, base)) - 1.2f;
-	std::printf("  [CT1] hors d'allonge : joints a %.4f deg de la droite base-cible ; il manque %.4f m (attendu %.4f)\n", (double)worstStraight,
-				(double)r.distance, (double)expected);
-	ASSERT_TRUE_MSG(worstStraight < 0.01f && std::fabs(r.distance - expected) < 1e-4f && !r.reached, "hors d'allonge, la chaine se tend vers la cible");
+	std::printf(
+		"  [CT1] hors d'allonge : joints a %.4f deg de la droite base-cible ; il manque %.4f m (attendu %.4f)\n",
+		(double)worstStraight, (double)r.distance, (double)expected);
+	ASSERT_TRUE_MSG(worstStraight < 0.01f && std::fabs(r.distance - expected) < 1e-4f && !r.reached,
+					"hors d'allonge, la chaine se tend vers la cible");
 }
 
 // -----------------------------------------------------------------------------
@@ -258,7 +271,8 @@ TEST_CASE(NKAnima, CT2_The_pole_picks_the_bend_side) {
 			worstSide = std::fmax(worstSide, AngleDeg(vj, vp));
 		}
 	}
-	std::printf("  [CT2] pole a l'oppose du pli de depart, puis du meme cote : joints interieurs a %.4f deg du demi-plan du pole au pire "
+	std::printf("  [CT2] pole a l'oppose du pli de depart, puis du meme cote : joints interieurs a %.4f deg du "
+				"demi-plan du pole au pire "
 				"(autour de la droite base-cible) ; bout a %.3f mm\n",
 				(double)worstSide, (double)(worstTip * 1000.f));
 	ASSERT_TRUE_MSG(worstSide < 1.f, "chaque joint interieur plie du cote du pole, dans le plan qui le contient");
@@ -300,7 +314,8 @@ TEST_CASE(NKAnima, CT3_The_chain_weight_is_a_true_weight) {
 		worst = std::fmax(worst, Length(Sub(vHalf, Scale(vFull, 0.5f))) / kDeg);
 		angleMax = std::fmax(angleMax, Length(vFull) / kDeg);
 	}
-	std::printf("  [CT3] poids 0 : pose intacte au bit pres = %d ; poids 0,5 : chaque os a %.4f deg de la moitie de sa rotation au poids 1 "
+	std::printf("  [CT3] poids 0 : pose intacte au bit pres = %d ; poids 0,5 : chaque os a %.4f deg de la moitie de sa "
+				"rotation au poids 1 "
 				"(la plus grande y fait %.2f deg)\n",
 				intact ? 1 : 0, (double)worst, (double)angleMax);
 	ASSERT_TRUE_MSG(intact, "au poids 0, la pose donnee au bit pres");
@@ -340,10 +355,12 @@ TEST_CASE(NKAnima, CT4_Aim_without_roll) {
 		minTop = std::fmin(minTop, top.y);
 		worstTail = std::fmax(worstTail, GapMat(m[(uint32)hu.h.tail0], m[head] * hu.local[(uint32)hu.h.tail0]));
 	}
-	std::printf("  [CT4] 15 cibles : visee a %.4f deg, roulis %.4f deg au pire, haut de la tete a y >= %.3f, queue de cheval a %.2e de la tete\n",
+	std::printf("  [CT4] 15 cibles : visee a %.4f deg, roulis %.4f deg au pire, haut de la tete a y >= %.3f, queue de "
+				"cheval a %.2e de la tete\n",
 				(double)worstAim, (double)worstRoll, (double)minTop, (double)worstTail);
 	ASSERT_TRUE_MSG(worstAim < 0.01f, "l'axe d'avant atteint chaque cible");
-	ASSERT_TRUE_MSG(worstRoll < 0.01f && minTop > 0.f, "le haut de la tete reste dans le plan vertical de la visee, du cote du ciel");
+	ASSERT_TRUE_MSG(worstRoll < 0.01f && minTop > 0.f,
+					"le haut de la tete reste dans le plan vertical de la visee, du cote du ciel");
 	ASSERT_TRUE_MSG(worstTail < 1e-5f, "le sous-arbre de l'os suit");
 }
 
@@ -377,16 +394,20 @@ TEST_CASE(NKAnima, CT5_The_cone_and_weight_of_the_aim) {
 	const float32 opening = AngleDeg(a0, before);
 	const float32 offPlane = std::fabs(Dot(before, Normalize(Cross(a0, d100), V3(0.f, 1.f, 0.f))));
 	const float32 expectedRemainder = AngleDeg(a0, d100) - 30.f;
-	std::printf("  [CT5] cone de 30 deg : cible a 20 deg atteinte a %.4f deg ; cible a %.2f deg : axe a %.4f deg du depart, hors du plan %.2e, "
+	std::printf("  [CT5] cone de 30 deg : cible a 20 deg atteinte a %.4f deg ; cible a %.2f deg : axe a %.4f deg du "
+				"depart, hors du plan %.2e, "
 				"reste %.4f deg (attendu %.4f)\n",
-				(double)(r20 / kDeg), (double)AngleDeg(a0, d100), (double)opening, (double)offPlane, (double)(r100 / kDeg), (double)expectedRemainder);
+				(double)(r20 / kDeg), (double)AngleDeg(a0, d100), (double)opening, (double)offPlane,
+				(double)(r100 / kDeg), (double)expectedRemainder);
 	ASSERT_TRUE_MSG(r20 / kDeg < 0.01f, "une cible dans le cone est atteinte");
-	ASSERT_TRUE_MSG(std::fabs(opening - 30.f) < 0.01f && offPlane < 1e-4f, "hors du cone, l'axe s'arrete au bord, vers la cible");
+	ASSERT_TRUE_MSG(std::fabs(opening - 30.f) < 0.01f && offPlane < 1e-4f,
+					"hors du cone, l'axe s'arrete au bord, vers la cible");
 	ASSERT_TRUE_MSG(std::fabs(r100 / kDeg - expectedRemainder) < 0.01f, "la fonction rend l'angle qui manque");
 
 	// Le dosage.
 	s.maxAngle = 3.14159265f;
-	const NkVec3f d = Normalize(V3(std::sin(50.f * kDeg), std::sin(15.f * kDeg), std::cos(50.f * kDeg)), V3(0.f, 0.f, 1.f));
+	const NkVec3f d =
+		Normalize(V3(std::sin(50.f * kDeg), std::sin(15.f * kDeg), std::cos(50.f * kDeg)), V3(0.f, 0.f, 1.f));
 	NkVector<NkMat4f> full = hu.world, half = hu.world;
 	s.weight = 1.f;
 	NkRtAimBone(hu.rig, hu.local.Data(), full.Data(), head, Madd(Origin(full[head]), d, 2.f), s);
@@ -395,8 +416,8 @@ TEST_CASE(NKAnima, CT5_The_cone_and_weight_of_the_aim) {
 	const NkVec3f vFull = QToRotVec(QMul(QConj(q0), QFromMat(full[head])));
 	const NkVec3f vHalf = QToRotVec(QMul(QConj(q0), QFromMat(half[head])));
 	const float32 gap = Length(Sub(vHalf, Scale(vFull, 0.5f))) / kDeg;
-	std::printf("  [CT5] poids 0,5 : la tete a %.4f deg de la moitie de sa rotation au poids 1 (%.2f deg)\n", (double)gap,
-				(double)(Length(vFull) / kDeg));
+	std::printf("  [CT5] poids 0,5 : la tete a %.4f deg de la moitie de sa rotation au poids 1 (%.2f deg)\n",
+				(double)gap, (double)(Length(vFull) / kDeg));
 	ASSERT_TRUE_MSG(gap < 0.01f, "au poids 0,5, la tete fait la moitie de la rotation");
 }
 
@@ -446,7 +467,8 @@ TEST_CASE(NKAnima, CT6_Angle_limits) {
 			}
 		}
 	}
-	std::printf("  [CT6] 400 rotations : %u admises (%u changees), %u bornees ; ellipse a %.6f au pire (1 = le bord), torsion a %.4f deg au-dela "
+	std::printf("  [CT6] 400 rotations : %u admises (%u changees), %u bornees ; ellipse a %.6f au pire (1 = le bord), "
+				"torsion a %.4f deg au-dela "
 				"au pire, direction du balancement a %.4f deg\n",
 				inside, wrongBit, clamped, (double)worstEllipse, (double)worstTwist, (double)worstDirection);
 	ASSERT_TRUE_MSG(inside > 20u && clamped > 20u, "le tirage exerce les deux cas");
@@ -465,7 +487,8 @@ TEST_CASE(NKAnima, CT6_Angle_limits) {
 	NkRtSwingTwistLimit elbow;
 	elbow.twistAxis = Normalize(Origin(hu.local[main]), V3(0.f, 1.f, 0.f)); // l'axe de l'avant-bras, dans son repere
 	elbow.swingAxis = Normalize(Cross(elbow.twistAxis, V3(1.f, 0.f, 0.f)), V3(0.f, 0.f, 1.f));
-	local[forearm] = MatFrom(QMul(refLocal, QFromAxisAngle(elbow.swingAxis, 120.f * kDeg)), V3(1.f, 1.f, 1.f), Origin(local[forearm]));
+	local[forearm] = MatFrom(QMul(refLocal, QFromAxisAngle(elbow.swingAxis, 120.f * kDeg)), V3(1.f, 1.f, 1.f),
+							 Origin(local[forearm]));
 	hu.rig.LocalToWorld(local.Data(), m.Data());
 	elbow.swing1 = 60.f * kDeg;
 	elbow.swing2 = 60.f * kDeg;
@@ -477,7 +500,8 @@ TEST_CASE(NKAnima, CT6_Angle_limits) {
 	NkRtMeasureSwingTwist(QFromMat(l2[forearm]), refLocal, elbow, s1, s2, tw);
 	const float32 bal = std::sqrt(s1 * s1 + s2 * s2) / kDeg;
 	const float32 follows = GapMat(m[main], m[forearm] * local[main]);
-	std::printf("  [CT6] avant-bras plie de 120 deg, borne a 60 : balancement %.4f deg, la main a %.2e de son os\n", (double)bal, (double)follows);
+	std::printf("  [CT6] avant-bras plie de 120 deg, borne a 60 : balancement %.4f deg, la main a %.2e de son os\n",
+				(double)bal, (double)follows);
 	ASSERT_TRUE_MSG(bound && std::fabs(bal - 60.f) < 0.01f, "l'os de la pose est ramene au bord de sa limite");
 	ASSERT_TRUE_MSG(follows < 1e-5f, "la main suit l'avant-bras borne");
 }
@@ -531,7 +555,8 @@ TEST_CASE(NKAnima, CT7_Copy_rotation) {
 		NkVector<NkMat4f> l = hu.local, m;
 		m.Resize(hu.rig.Count());
 		const uint32 thorax = (uint32)hu.h.chest;
-		l[thorax] = MatFrom(QMul(QFromMat(l[thorax]), QFromAxisAngle(V3(0.f, 1.f, 0.f), 40.f * kDeg)), V3(1.f, 1.f, 1.f), Origin(l[thorax]));
+		l[thorax] = MatFrom(QMul(QFromMat(l[thorax]), QFromAxisAngle(V3(0.f, 1.f, 0.f), 40.f * kDeg)),
+							V3(1.f, 1.f, 1.f), Origin(l[thorax]));
 		hu.rig.LocalToWorld(l.Data(), m.Data());
 		const NkMat4f t0 = m[head];
 		NkRtCopyRotation(hu.rig, l.Data(), m.Data(), src, ref, head, s);
@@ -541,7 +566,8 @@ TEST_CASE(NKAnima, CT7_Copy_rotation) {
 	float32 gapTwist = 0.f;
 	{
 		const NkVec3f boneAxis = Normalize(Origin(hu.local[(uint32)hu.h.handL]), V3(0.f, 1.f, 0.f));
-		const NkRtQuat sw = QFromAxisAngle(Normalize(Cross(boneAxis, V3(0.f, 0.f, 1.f)), V3(1.f, 0.f, 0.f)), 30.f * kDeg);
+		const NkRtQuat sw =
+			QFromAxisAngle(Normalize(Cross(boneAxis, V3(0.f, 0.f, 1.f)), V3(1.f, 0.f, 0.f)), 30.f * kDeg);
 		const NkRtQuat tw = QFromAxisAngle(boneAxis, 25.f * kDeg);
 		NkVector<NkMat4f> l = hu.local, m;
 		m.Resize(hu.rig.Count());
@@ -567,10 +593,14 @@ TEST_CASE(NKAnima, CT7_Copy_rotation) {
 		hu.rig.WorldToLocal(m.Data(), l2.Data());
 		gapLocal = Length(QToRotVec(QMul(QConj(QMul(QFromMat(local[head]), D)), QFromMat(l2[head])))) / kDeg;
 	}
-	std::printf("  [CT7] (a) meme rotation du monde a %.4f deg, pivot a %.2e m, queue de cheval a %.2e ; (b) facteur 0,5 a %.4f deg de la moitie ; "
-				"(c) le thorax tourne de 40 deg : la tete bouge de %.2e ; (d) torsion seule a %.4f deg ; (e) repere local a %.4f deg\n",
-				(double)gapFull, (double)pivot, (double)follows, (double)gapHalf, (double)moveParent, (double)gapTwist, (double)gapLocal);
-	ASSERT_TRUE_MSG(gapFull < 0.01f && pivot < 1e-6f && follows < 1e-5f, "la cible prend la rotation du monde de la source, autour de son pivot");
+	std::printf("  [CT7] (a) meme rotation du monde a %.4f deg, pivot a %.2e m, queue de cheval a %.2e ; (b) facteur "
+				"0,5 a %.4f deg de la moitie ; "
+				"(c) le thorax tourne de 40 deg : la tete bouge de %.2e ; (d) torsion seule a %.4f deg ; (e) repere "
+				"local a %.4f deg\n",
+				(double)gapFull, (double)pivot, (double)follows, (double)gapHalf, (double)moveParent, (double)gapTwist,
+				(double)gapLocal);
+	ASSERT_TRUE_MSG(gapFull < 0.01f && pivot < 1e-6f && follows < 1e-5f,
+					"la cible prend la rotation du monde de la source, autour de son pivot");
 	ASSERT_TRUE_MSG(gapHalf < 0.01f, "au facteur 0,5, la moitie de la rotation");
 	ASSERT_TRUE_MSG(moveParent < 1e-5f, "la rotation du parent de la source n'est pas copiee");
 	ASSERT_TRUE_MSG(gapTwist < 0.01f, "torsion seule : la cible ne prend que la torsion");
@@ -597,6 +627,7 @@ namespace {
 			}
 		}
 	}
+
 	/// La distance d'un point a une ligne brisee.
 	float32 DistanceToLine(const NkVec3f &x, const NkVector<NkVec3f> &l) {
 		float32 d = 1e9f;
@@ -624,8 +655,9 @@ TEST_CASE(NKAnima, CT8_The_chain_on_a_curve) {
 	ASSERT_TRUE(t.Climb());
 	const uint32 c[9] = {0, 1, 2, 3, 4, 5, 6, 7, 8};
 	const NkVec3f shift = V3(0.4f, 0.f, 0.f);
-	const NkVec3f pts[5] = {Add(V3(0.f, 1.f, 0.f), shift), Add(V3(0.3f, 1.3f, 0.f), shift), Add(V3(0.f, 1.6f, 0.1f), shift),
-							Add(V3(-0.3f, 1.9f, 0.f), shift), Add(V3(0.f, 2.3f, 0.f), shift)};
+	const NkVec3f pts[5] = {Add(V3(0.f, 1.f, 0.f), shift), Add(V3(0.3f, 1.3f, 0.f), shift),
+							Add(V3(0.f, 1.6f, 0.1f), shift), Add(V3(-0.3f, 1.9f, 0.f), shift),
+							Add(V3(0.f, 2.3f, 0.f), shift)};
 	NkVec3f onBase[5];
 	for (int32 i = 0; i < 5; ++i) {
 		onBase[i] = Sub(pts[i], shift);
@@ -646,7 +678,8 @@ TEST_CASE(NKAnima, CT8_The_chain_on_a_curve) {
 		worstLong = std::fmax(worstLong, std::fabs(after[k] - before[k]));
 	}
 	const float32 base = Distance(Origin(m[0]), Origin(t.world[0]));
-	std::printf("  [CT8] courbe en S : joints a %.4f mm de la courbe au pire, base a %.2e m, os allonges de %.2e mm, hors courbe %.4f m\n",
+	std::printf("  [CT8] courbe en S : joints a %.4f mm de la courbe au pire, base a %.2e m, os allonges de %.2e mm, "
+				"hors courbe %.4f m\n",
 				(double)(worstCurve * 1000.f), (double)base, (double)(worstLong * 1000.f), (double)outside);
 	ASSERT_TRUE_MSG(worstCurve < 5e-4f, "chaque joint est sur la courbe (0,5 mm)");
 	ASSERT_TRUE_MSG(base < 1e-6f && worstLong < 1e-5f, "la base ne bouge pas, aucun os ne s'allonge");
@@ -661,15 +694,18 @@ TEST_CASE(NKAnima, CT8_The_chain_on_a_curve) {
 		const NkVec3f o = Origin(m2[k]);
 		worstStraight = std::fmax(worstStraight, std::sqrt(o.x * o.x + o.z * o.z));
 	}
-	std::printf("  [CT8] courbe de 0,5 m : %.4f m de chaine hors de la courbe (environ 0,75), joints a %.2e m de la droite\n", (double)outside2,
-				(double)worstStraight);
-	ASSERT_TRUE_MSG(outside2 > 0.6f && outside2 < 0.9f && worstStraight < 1e-5f, "une courbe trop courte : la suite continue droit, et c'est dit");
+	std::printf(
+		"  [CT8] courbe de 0,5 m : %.4f m de chaine hors de la courbe (environ 0,75), joints a %.2e m de la droite\n",
+		(double)outside2, (double)worstStraight);
+	ASSERT_TRUE_MSG(outside2 > 0.6f && outside2 < 0.9f && worstStraight < 1e-5f,
+					"une courbe trop courte : la suite continue droit, et c'est dit");
 
 	// Au poids 0 : la pose donnee au bit pres.
 	NkVector<NkMat4f> m3 = t.world;
 	s.weight = 0.f;
 	NkRtSolveSplineIK(t.rig, t.local.Data(), m3.Data(), c, 9u, pts, 5u, s);
-	ASSERT_TRUE_MSG(std::memcmp(m3.Data(), t.world.Data(), sizeof(NkMat4f) * t.world.Size()) == 0, "au poids 0, la pose donnee au bit pres");
+	ASSERT_TRUE_MSG(std::memcmp(m3.Data(), t.world.Data(), sizeof(NkMat4f) * t.world.Size()) == 0,
+					"au poids 0, la pose donnee au bit pres");
 }
 
 namespace {
@@ -729,7 +765,8 @@ TEST_CASE(NKAnima, CT9_Degenerate_cases_break_nothing) {
 	};
 	{
 		NkVector<NkMat4f> m = t.world;
-		NkRtSolveChainIK(t.rig, t.local.Data(), m.Data(), c, 9u, Origin(m[0]), NkRtChainIKSettings()); // la cible sur la base
+		NkRtSolveChainIK(t.rig, t.local.Data(), m.Data(), c, 9u, Origin(m[0]),
+						 NkRtChainIKSettings()); // la cible sur la base
 		Check(m);
 		m = t.world;
 		NkRtChainIKSettings s;
@@ -738,7 +775,8 @@ TEST_CASE(NKAnima, CT9_Degenerate_cases_break_nothing) {
 		NkRtSolveChainIK(t.rig, t.local.Data(), m.Data(), c, 9u, Lerp(Origin(m[0]), Origin(m[8]), 0.8f), s);
 		Check(m);
 		m = t.world;
-		const NkVec3f same[3] = {V3(1.f, 1.f, 1.f), V3(1.f, 1.f, 1.f), V3(1.f, 1.f, 1.f)}; // une courbe de longueur nulle
+		const NkVec3f same[3] = {V3(1.f, 1.f, 1.f), V3(1.f, 1.f, 1.f),
+								 V3(1.f, 1.f, 1.f)}; // une courbe de longueur nulle
 		NkRtSolveSplineIK(t.rig, t.local.Data(), m.Data(), c, 9u, same, 3u, NkRtSplineIKSettings());
 		Check(m);
 	}
@@ -768,7 +806,8 @@ TEST_CASE(NKAnima, CT9_Degenerate_cases_break_nothing) {
 		remainingLimit = Length(QToRotVec(QMul(QConj(ref), q))) / kDeg;
 		finished = finished && std::isfinite(q.x) && std::isfinite(q.w);
 	}
-	std::printf("  [CT9] chaines fausses : pose changee = %u ; cas limites : tout fini = %d, os allonges de %.2e mm ; cone nul : axe tourne de %.4f deg ; "
+	std::printf("  [CT9] chaines fausses : pose changee = %u ; cas limites : tout fini = %d, os allonges de %.2e mm ; "
+				"cone nul : axe tourne de %.4f deg ; "
 				"limites nulles : il reste %.4f deg\n",
 				changed, finished ? 1 : 0, (double)(worstLong * 1000.f), (double)zeroCone, (double)remainingLimit);
 	ASSERT_TRUE_MSG(changed == 0u, "une chaine fausse est refusee, la pose rendue au bit pres");
@@ -819,14 +858,16 @@ TEST_CASE(NKAnima, CT10_Soft_stretch_the_knee_does_not_snap) {
 	const float32 slopeL = (f0 - NkRtSoftReachDistance(ds - e, L, softness)) / e;
 	const float32 slope = std::fabs(slopeR - 1.f) > std::fabs(slopeL - 1.f) ? slopeR : slopeL;
 	const float32 farthest = NkRtSoftReachDistance(2.f * L, L, softness);
-	std::printf("  [CT10] jambe de %.3f m, cible de 0,85 L a 1,10 L par mm : le genou bouge au pire de %.3f deg/mm sans allonge douce, de %.3f "
+	std::printf("  [CT10] jambe de %.3f m, cible de 0,85 L a 1,10 L par mm : le genou bouge au pire de %.3f deg/mm "
+				"sans allonge douce, de %.3f "
 				"deg/mm avec (douceur 5 cm) ; pente a L - s : %.4f ; a 2 L la distance douce vaut %.5f m (< L)\n",
 				(double)L, (double)worst[0], (double)worst[1], (double)slope, (double)farthest);
 	ASSERT_TRUE_MSG(worst[0] > 3.f, "sans allonge douce, le temoin voit le genou claquer");
 	ASSERT_TRUE_MSG(worst[1] < 1.f, "avec l'allonge douce, jamais plus d'un degre par millimetre");
 	// « Sous L » est vrai en reel ; en float, exp(-17) se perd et une cible a 2 L donne
 	// L exactement (mesure) : le critere est « jamais au-dela ».
-	ASSERT_TRUE_MSG(std::fabs(slope - 1.f) < 0.01f && farthest <= L, "la distance douce est continue, de pente 1 a L - s, et ne depasse jamais L");
+	ASSERT_TRUE_MSG(std::fabs(slope - 1.f) < 0.01f && farthest <= L,
+					"la distance douce est continue, de pente 1 a L - s, et ne depasse jamais L");
 }
 
 // -----------------------------------------------------------------------------
@@ -847,10 +888,13 @@ TEST_CASE(NKAnima, CT11_FK_IK_switch_without_jump) {
 	NkVector<NkMat4f> lfk = hu.local, fk;
 	fk.Resize(hu.rig.Count());
 	const NkVec3f forwardAxis = Normalize(Origin(hu.local[c]), V3(0.f, 1.f, 0.f));
-	lfk[a] = MatFrom(QMul(QFromMat(hu.local[a]), QFromAxisAngle(Normalize(V3(0.3f, 0.2f, 0.9f), V3(1.f, 0.f, 0.f)), 1.1f)), V3(1.f, 1.f, 1.f),
-					 Origin(hu.local[a]));
-	lfk[b] = MatFrom(QMul(QFromMat(hu.local[b]), QFromAxisAngle(AnyPerpendicular(forwardAxis), 70.f * kDeg)), V3(1.f, 1.f, 1.f), Origin(hu.local[b]));
-	lfk[c] = MatFrom(QMul(QFromMat(hu.local[c]), QFromAxisAngle(V3(0.f, 1.f, 0.f), 0.6f)), V3(1.f, 1.f, 1.f), Origin(hu.local[c]));
+	lfk[a] =
+		MatFrom(QMul(QFromMat(hu.local[a]), QFromAxisAngle(Normalize(V3(0.3f, 0.2f, 0.9f), V3(1.f, 0.f, 0.f)), 1.1f)),
+				V3(1.f, 1.f, 1.f), Origin(hu.local[a]));
+	lfk[b] = MatFrom(QMul(QFromMat(hu.local[b]), QFromAxisAngle(AnyPerpendicular(forwardAxis), 70.f * kDeg)),
+					 V3(1.f, 1.f, 1.f), Origin(hu.local[b]));
+	lfk[c] = MatFrom(QMul(QFromMat(hu.local[c]), QFromAxisAngle(V3(0.f, 1.f, 0.f), 0.6f)), V3(1.f, 1.f, 1.f),
+					 Origin(hu.local[c]));
 	hu.rig.LocalToWorld(lfk.Data(), fk.Data());
 	// Le passage.
 	const uint32 chain[3] = {a, b, c};
@@ -874,7 +918,8 @@ TEST_CASE(NKAnima, CT11_FK_IK_switch_without_jump) {
 	const float32 orientMain = AngleDeg(TransformDir(r[c], V3(1.f, 0.f, 0.f)), TransformDir(fk[c], V3(1.f, 0.f, 0.f))) +
 							   AngleDeg(TransformDir(r[c], V3(0.f, 1.f, 0.f)), TransformDir(fk[c], V3(0.f, 1.f, 0.f)));
 	const float32 roll = Length(QToRotVec(QMul(QConj(QFromMat(fk[a])), QFromMat(r[a])))) / kDeg;
-	std::printf("  [CT11] (a) depuis la pose FK : os a %.2e de la FK ; (b) depuis le repos : coude a %.4f mm, main a %.4f mm, orientation de la main "
+	std::printf("  [CT11] (a) depuis la pose FK : os a %.2e de la FK ; (b) depuis le repos : coude a %.4f mm, main a "
+				"%.4f mm, orientation de la main "
 				"a %.4f deg ; roulis du bras %.2f deg (non juge : il vient du depart)\n",
 				(double)fromFk, (double)(elbow * 1000.f), (double)(main * 1000.f), (double)orientMain, (double)roll);
 	ASSERT_TRUE_MSG(fromFk < 1e-4f, "a l'image du passage, l'IK rend la pose FK");
@@ -887,7 +932,8 @@ namespace {
 	float32 MaxBend(const NkVector<NkMat4f> &m, const uint32 *c, uint32 n) {
 		float32 worst = 0.f;
 		for (uint32 k = 1; k + 1 < n; ++k) {
-			worst = std::fmax(worst, AngleDeg(Sub(Origin(m[c[k]]), Origin(m[c[k - 1]])), Sub(Origin(m[c[k + 1]]), Origin(m[c[k]]))));
+			worst = std::fmax(
+				worst, AngleDeg(Sub(Origin(m[c[k]]), Origin(m[c[k - 1]])), Sub(Origin(m[c[k + 1]]), Origin(m[c[k]]))));
 		}
 		return worst;
 	}
@@ -913,17 +959,22 @@ TEST_CASE(NKAnima, CT12_The_bend_clamped_during_the_solve) {
 	const NkVec3f chord = Normalize(Sub(Origin(t.world[8]), base), V3(0.f, 1.f, 0.f));
 	// (a) trop pres : il faudrait s'enrouler.
 	NkVector<NkMat4f> m = t.world;
-	const NkRtChainIKResult ra = NkRtSolveChainIK(t.rig, t.local.Data(), m.Data(), c, 9u, Madd(base, chord, 0.35f * 1.2f), s);
+	const NkRtChainIKResult ra =
+		NkRtSolveChainIK(t.rig, t.local.Data(), m.Data(), c, 9u, Madd(base, chord, 0.35f * 1.2f), s);
 	const float32 bendA = MaxBend(m, c, 9u);
 	// (b) loin, a 20 degres de la corde.
 	m = t.world;
 	const NkVec3f dirB = QRotate(QFromAxisAngle(AnyPerpendicular(chord), 20.f * kDeg), chord);
-	const NkRtChainIKResult rb = NkRtSolveChainIK(t.rig, t.local.Data(), m.Data(), c, 9u, Madd(base, dirB, 0.9f * 1.2f), s);
+	const NkRtChainIKResult rb =
+		NkRtSolveChainIK(t.rig, t.local.Data(), m.Data(), c, 9u, Madd(base, dirB, 0.9f * 1.2f), s);
 	const float32 bendB = MaxBend(m, c, 9u);
-	std::printf("  [CT12] pli au repos %.2f deg ; (a) cible a 0,35 L : pli max %.4f deg, il manque %.4f m (atteint = %d) ; (b) cible a 0,9 L : "
+	std::printf("  [CT12] pli au repos %.2f deg ; (a) cible a 0,35 L : pli max %.4f deg, il manque %.4f m (atteint = "
+				"%d) ; (b) cible a 0,9 L : "
 				"pli max %.4f deg, bout a %.4f mm en %u passes\n",
-				(double)bendRest, (double)bendA, (double)ra.distance, ra.reached ? 1 : 0, (double)bendB, (double)(rb.distance * 1000.f), rb.iterations);
+				(double)bendRest, (double)bendA, (double)ra.distance, ra.reached ? 1 : 0, (double)bendB,
+				(double)(rb.distance * 1000.f), rb.iterations);
 	ASSERT_TRUE_MSG(bendRest > 15.f, "le cas mesure part au-dela de la borne");
-	ASSERT_TRUE_MSG(bendA < 15.01f && !ra.reached && ra.distance > 0.05f, "trop pres : aucun joint ne plie au-dela, et la chaine dit qu'elle n'atteint pas");
+	ASSERT_TRUE_MSG(bendA < 15.01f && !ra.reached && ra.distance > 0.05f,
+					"trop pres : aucun joint ne plie au-dela, et la chaine dit qu'elle n'atteint pas");
 	ASSERT_TRUE_MSG(bendB < 15.01f && rb.distance < 1e-4f, "une cible atteignable est atteinte sans plier au-dela");
 }

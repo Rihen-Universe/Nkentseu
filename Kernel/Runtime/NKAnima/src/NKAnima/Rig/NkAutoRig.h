@@ -1,5 +1,10 @@
 #pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+
+#ifndef __NKENTSEU_NKANIMA_NKAUTORIG_H__
+#define __NKENTSEU_NKANIMA_NKAUTORIG_H__
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // Rig/ — le rig 3D : armature editable (tete/queue/roulis), rig automatique, document du rig.
 // -----------------------------------------------------------------------------
 // FICHIER: NKAnima/Rig/NkAutoRig.h
@@ -42,12 +47,17 @@ namespace nkentseu {
 		 * @brief Le gabarit du rig automatique : humanoïde, quadrupède ou chaîne (queue, tentacule, serpent).
 		 * @ingroup NKAnima
 		 */
-		enum class NkRigTemplate : uint8 { NK_RigTemplate_Humanoid = 0, NK_RigTemplate_Quadruped, NK_RigTemplate_Chain, NK_RigTemplate_Count };
+		enum class NkRigTemplate : uint8 {
+			NK_RigTemplate_Humanoid = 0,
+			NK_RigTemplate_Quadruped,
+			NK_RigTemplate_Chain,
+			NK_RigTemplate_Count
+		};
 		/**
 		 * @brief Le nom affiché d'un gabarit.
 		 * @param t Le gabarit.
-		 * @return « Humanoide », « Quadrupede » ou « Chaine (queue, tentacule, serpent) » ; « ? » hors de l'énumération.
-		 *         Chaîne statique.
+		 * @return « Humanoide », « Quadrupede » ou « Chaine (queue, tentacule, serpent) » ; « ? » hors de
+		 * l'énumération. Chaîne statique.
 		 * @ingroup NKAnima
 		 */
 		const char *NkRigTemplateName(NkRigTemplate t);
@@ -63,13 +73,13 @@ namespace nkentseu {
 		};
 
 		/**
-		 * @brief Le compte rendu de la détection des repères : ce qui a été trouvé, ce qui a été supposé, et les mesures du
-		 *        corps.
+		 * @brief Le compte rendu de la détection des repères : ce qui a été trouvé, ce qui a été supposé, et les
+		 * mesures du corps.
 		 * @ingroup NKAnima
 		 */
 		struct NkAutoRigReport {
 				bool ok = false;
-				NkString message;	  ///< ce qui a ete trouve, ce qui a ete suppose
+				NkString message; ///< ce qui a ete trouve, ce qui a ete suppose
 				float32 height = 0.f;
 				float32 groinY = 0.f;
 				float32 halfTrunk = 0.f;
@@ -81,26 +91,27 @@ namespace nkentseu {
 		 * @ingroup NKAnima
 		 */
 		struct NkAutoRigOptions {
-				uint32 slices = 96;		 ///< coupes horizontales du maillage
+				uint32 slices = 96;	   ///< coupes horizontales du maillage
 				uint32 chainLinks = 6; ///< NK_RigTemplate_Chain : nombre d'os
-				uint32 vertebrae = 3;	 ///< humanoide : os de la colonne (bassin compris)
-				/// (08/12/2026, etude-rig-tripo-20, D8) humanoide : la PROFONDEUR (z) de l'epaule est posee au milieu de
-				/// l'avant et de l'arriere du corps, dans la tranche du maillage a sa hauteur et a son ecartement (le
-				/// point de l'axe du bras prolonge sortait du volume, derriere le dos, sur un bras en A tourne vers
+				uint32 vertebrae = 3;  ///< humanoide : os de la colonne (bassin compris)
+				/// (08/12/2026, D8) humanoide : la PROFONDEUR (z) de l'epaule est posee au milieu
+				/// de l'avant et de l'arriere du corps, dans la tranche du maillage a sa hauteur et a son ecartement
+				/// (le point de l'axe du bras prolonge sortait du volume, derriere le dos, sur un bras en A tourne vers
 				/// l'avant). Coude, poignet et main gardent leur calcul. Faux par defaut : les reperes d'avant, au bit.
 				bool landmarksInsideVolume = false;
 		};
 
 		/**
-		 * @brief Les repères d'un gabarit à leur place par défaut dans une boîte, sans maillage : un point de départ que
-		 *        l'utilisateur pose lui-même.
+		 * @brief Les repères d'un gabarit à leur place par défaut dans une boîte, sans maillage : un point de départ
+		 * que l'utilisateur pose lui-même.
 		 * @param t Le gabarit.
 		 * @param bmin Le coin bas de la boîte, dans l'espace du modèle.
 		 * @param bmax Le coin haut de la boîte.
 		 * @param out Reçoit les repères (remplacé).
 		 * @ingroup NKAnima
 		 */
-		void NkRigDefaultLandmarks(NkRigTemplate t, const math::NkVec3f &bmin, const math::NkVec3f &bmax, NkVector<NkRigLandmark> &out);
+		void NkRigDefaultLandmarks(NkRigTemplate t, const math::NkVec3f &bmin, const math::NkVec3f &bmax,
+								   NkVector<NkRigLandmark> &out);
 		/**
 		 * @brief Détecte les repères sur le maillage, en positions de repos.
 		 * @param mesh Le maillage de la peau.
@@ -111,8 +122,8 @@ namespace nkentseu {
 		 * @return false si le maillage n'a aucun triangle ou si la détection échoue.
 		 * @ingroup NKAnima
 		 */
-		bool NkRigDetectLandmarks(const NkSkinMesh &mesh, NkRigTemplate t, const NkAutoRigOptions &opt, NkVector<NkRigLandmark> &out,
-								  NkAutoRigReport *report = nullptr);
+		bool NkRigDetectLandmarks(const NkSkinMesh &mesh, NkRigTemplate t, const NkAutoRigOptions &opt,
+								  NkVector<NkRigLandmark> &out, NkAutoRigReport *report = nullptr);
 		/**
 		 * @brief Le repère d'un id.
 		 * @param l Les repères.
@@ -140,7 +151,8 @@ namespace nkentseu {
 		 * @return false si les repères ne suffisent pas au gabarit.
 		 * @ingroup NKAnima
 		 */
-		bool NkRigBuildArmature(NkRigTemplate t, const NkVector<NkRigLandmark> &l, const NkAutoRigOptions &opt, NkArmature &out);
+		bool NkRigBuildArmature(NkRigTemplate t, const NkVector<NkRigLandmark> &l, const NkAutoRigOptions &opt,
+								NkArmature &out);
 
 		// =====================================================================
 		// LES CONTROLES (Rigify / Control Rig)
@@ -152,14 +164,15 @@ namespace nkentseu {
 		enum class NkRigControlKind : uint8 {
 			NK_RigControlKind_IK_Two_Bone = 0, ///< bras, jambe : cible de l'extremite + pole du coude/genou
 			NK_RigControlKind_Spine,		   ///< la colonne : une poignee au sommet, la chaine se courbe
-			NK_RigControlKind_Root,		   ///< deplace tout le personnage
+			NK_RigControlKind_Root,			   ///< deplace tout le personnage
 			NK_RigControlKind_Look_At,		   ///< la tete vise la cible
 			NK_RigControlKind_Count
 		};
 		/**
 		 * @brief Le nom affiché d'une sorte de contrôle.
 		 * @param k La sorte.
-		 * @return « IK a deux os », « Colonne », « Racine » ou « Regard » ; « ? » hors de l'énumération. Chaîne statique.
+		 * @return « IK a deux os », « Colonne », « Racine » ou « Regard » ; « ? » hors de l'énumération. Chaîne
+		 * statique.
 		 * @ingroup NKAnima
 		 */
 		const char *NkRigControlKindName(NkRigControlKind k);
@@ -169,9 +182,9 @@ namespace nkentseu {
 		 * @ingroup NKAnima
 		 */
 		struct NkRigControl {
-				NkString name;		  ///< « IK_bras.L »
+				NkString name; ///< « IK_bras.L »
 				NkRigControlKind kind = NkRigControlKind::NK_RigControlKind_IK_Two_Bone;
-				NkVector<int32> chain; ///< os, de la racine de la chaine a son bout
+				NkVector<int32> chain;				 ///< os, de la racine de la chaine a son bout
 				math::NkVec3f target{0.f, 0.f, 0.f}; ///< au repos : le bout de la chaine
 				math::NkVec3f pole{0.f, 0.f, 0.f};	 ///< IK : ou pointe le coude / le genou
 				bool active = true;
@@ -199,12 +212,12 @@ namespace nkentseu {
 		 * @return false si la cible est hors de portée (la chaîne se tend alors vers elle).
 		 * @ingroup NKAnima
 		 */
-		bool NkSolveTwoBoneIK(const math::NkVec3f &a, const math::NkVec3f &b, const math::NkVec3f &c, const math::NkVec3f &target,
-							  const math::NkVec3f &pole, math::NkVec3f &bOut, math::NkVec3f &cOut);
+		bool NkSolveTwoBoneIK(const math::NkVec3f &a, const math::NkVec3f &b, const math::NkVec3f &c,
+							  const math::NkVec3f &target, const math::NkVec3f &pole, math::NkVec3f &bOut,
+							  math::NkVec3f &cOut);
 		/**
-		 * @brief La même IK, sur des matrices monde de joints : les trois joints tournent (rotation minimale) pour arriver
-		 *        sur les positions résolues.
-		 * Les enfants de la chaîne ne sont pas touchés : l'appelant refait la FK.
+		 * @brief La même IK, sur des matrices monde de joints : les trois joints tournent (rotation minimale) pour
+		 * arriver sur les positions résolues. Les enfants de la chaîne ne sont pas touchés : l'appelant refait la FK.
 		 * @param world Les matrices monde ; celles de `ia`, `ib` et `ic` sont modifiées.
 		 * @param ia L'indice de la racine de la chaîne.
 		 * @param ib L'indice du milieu.
@@ -214,7 +227,10 @@ namespace nkentseu {
 		 * @return false si la cible est hors de portée.
 		 * @ingroup NKAnima
 		 */
-		bool NkApplyTwoBoneIK(math::NkMat4f *world, uint32 ia, uint32 ib, uint32 ic, const math::NkVec3f &target, const math::NkVec3f &pole);
+		bool NkApplyTwoBoneIK(math::NkMat4f *world, uint32 ia, uint32 ib, uint32 ic, const math::NkVec3f &target,
+							  const math::NkVec3f &pole);
 
 	} // namespace anim
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKANIMA_NKAUTORIG_H__

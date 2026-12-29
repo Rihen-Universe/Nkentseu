@@ -1,14 +1,13 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
 // NkRigSuggestions.cpp
 // =============================================================================
 // Description :
 //   Les conseils du rig (voir NkRigSuggestions.h).
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis — Rihen Universe.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #include "NKAnima/Rig/NkRigSuggestions.h"
@@ -27,11 +26,16 @@ namespace nkentseu {
 
 		const char *NkRigSuggestionKindName(NkRigSuggestionKind k) {
 			switch (k) {
-				case NkRigSuggestionKind::NK_RigSuggestionKind_Placement: return "placement";
-				case NkRigSuggestionKind::NK_RigSuggestionKind_Naming:	  return "nommage";
-				case NkRigSuggestionKind::NK_RigSuggestionKind_Weights:	  return "poids";
-				case NkRigSuggestionKind::NK_RigSuggestionKind_Step:	  return "etape";
-				default:												  return "?";
+				case NkRigSuggestionKind::NK_RigSuggestionKind_Placement:
+					return "placement";
+				case NkRigSuggestionKind::NK_RigSuggestionKind_Naming:
+					return "nommage";
+				case NkRigSuggestionKind::NK_RigSuggestionKind_Weights:
+					return "poids";
+				case NkRigSuggestionKind::NK_RigSuggestionKind_Step:
+					return "etape";
+				default:
+					return "?";
 			}
 		}
 
@@ -48,7 +52,8 @@ namespace nkentseu {
 			/// Les reperes d'EXTREMITE (sur la surface ou au-dela) : ils peuvent etre
 			/// hors du volume sans etre faux.
 			bool IsExtremity(const char *id) {
-				static const char *const kTips[] = {"sommet_tete", "main", "orteils", "museau", "queue_bout", "patte_av", "patte_ar", "debut", "fin"};
+				static const char *const kTips[] = {"sommet_tete", "main",	   "orteils", "museau", "queue_bout",
+													"patte_av",	   "patte_ar", "debut",	  "fin"};
 				const NkString base = WithoutSide(id);
 				for (const char *b : kTips) {
 					if (base == NkString(b)) {
@@ -121,8 +126,7 @@ namespace nkentseu {
 			}
 
 			/// La feuille du sous-arbre de `b` qui maximise `score` (et le chemin vers elle).
-			template <typename F>
-			void BestLeaf(const Structure &s, int32 b, F score, float32 &best, int32 &leaf) {
+			template <typename F> void BestLeaf(const Structure &s, int32 b, F score, float32 &best, int32 &leaf) {
 				const float32 v = score(b);
 				if (s.children[(uint32)b].Empty() && v > best) {
 					best = v;
@@ -240,14 +244,20 @@ namespace nkentseu {
 					BestLeaf(
 						s, e,
 						[&](int32 b) {
-							const float32 y = s.tail[(uint32)b].y < s.head[(uint32)b].y ? s.tail[(uint32)b].y : s.head[(uint32)b].y;
+							const float32 y =
+								s.tail[(uint32)b].y < s.head[(uint32)b].y ? s.tail[(uint32)b].y : s.head[(uint32)b].y;
 							return -y;
 						},
 						low, foot);
 					float32 farthest = -1e30f;
 					int32 main = -1;
 					BestLeaf(
-						s, e, [&](int32 b) { return std::fabs(s.tail[(uint32)b].x - s.xc); }, farthest, main);
+						s, e,
+						[&](int32 b) {
+							// L'écart latéral de l'extrémité par rapport au centre.
+							return std::fabs(s.tail[(uint32)b].x - s.xc);
+						},
+						farthest, main);
 					const bool leg = foot >= 0 && -low < hips - 0.25f * s.h;
 					const bool isArm = !leg && main >= 0 && farthest > 0.15f * s.h;
 					if (!leg && !isArm) {
@@ -266,7 +276,8 @@ namespace nkentseu {
 					const char *last = table[nt - 1u];
 					for (uint32 q = 0; q < nc; ++q) {
 						// Au-dela du gabarit (des doigts d'un seul tenant) : « hand.001 »...
-						const NkString base = q < nt ? NkString(table[q]) : NkString::Format("%s.%03u", last, q - nt + 1u);
+						const NkString base =
+							q < nt ? NkString(table[q]) : NkString::Format("%s.%03u", last, q - nt + 1u);
 						names[(uint32)chain[q]] = SidedName(base.CStr(), left);
 					}
 					(leg ? legs : arm)[left ? 0 : 1] += 1u;
@@ -290,7 +301,8 @@ namespace nkentseu {
 		// LES CONSEILS
 		// =====================================================================
 		namespace {
-			void Placement(const NkRigDocument &d, const NkRigSuggestOptions &o, float32 h, NkVector<NkRigSuggestion> &out) {
+			void Placement(const NkRigDocument &d, const NkRigSuggestOptions &o, float32 h,
+						   NkVector<NkRigSuggestion> &out) {
 				const NkVector<NkRigLandmark> &l = d.landmarks;
 				// LA SYMETRIE des paires .L / .R.
 				for (uint32 i = 0; i < (uint32)l.Size(); ++i) {
@@ -318,8 +330,10 @@ namespace nkentseu {
 					s.kind = NkRigSuggestionKind::NK_RigSuggestionKind_Placement;
 					s.key = NkString::Format("placement:symetrie:%s", WithoutSide(g.id.CStr()).CStr());
 					s.title = NkString::Format("Rendre symétriques « %s » et « %s »", g.label.CStr(), dr.label.CStr());
-					s.detail = NkString::Format("Écart de %.1f cm entre la paire et son miroir X%s.", (double)(gap * 100.f),
-												(g.manual != dr.manual) ? " ; le repère placé à la main fait référence" : " ; les deux vont à leur moyenne");
+					s.detail =
+						NkString::Format("Écart de %.1f cm entre la paire et son miroir X%s.", (double)(gap * 100.f),
+										 (g.manual != dr.manual) ? " ; le repère placé à la main fait référence"
+																 : " ; les deux vont à leur moyenne");
 					s.confidence = 0.95f;
 					s.action.kind = NkRigActionKind::NK_RigActionKind_Move_Landmarks;
 					s.action.ids.PushBack(g.id);
@@ -368,7 +382,8 @@ namespace nkentseu {
 					s.kind = NkRigSuggestionKind::NK_RigSuggestionKind_Placement;
 					s.key = NkString::Format("placement:volume:%s", l[i].id.CStr());
 					s.title = NkString::Format("Ramener « %s » dans le volume", l[i].label.CStr());
-					s.detail = NkString::Format("Le repère est hors du maillage ; le centre des %u sommets de la surface la plus proche (à %.1f cm) "
+					s.detail = NkString::Format("Le repère est hors du maillage ; le centre des %u sommets de la "
+												"surface la plus proche (à %.1f cm) "
 												"est dedans.",
 												count, (double)(Dist(c, l[i].position) * 100.f));
 					s.confidence = 0.85f;
@@ -379,7 +394,8 @@ namespace nkentseu {
 				}
 			}
 
-			void Naming(const NkRigDocument &d, const NkRigSuggestOptions &o, float32 h, NkVector<NkRigSuggestion> &out) {
+			void Naming(const NkRigDocument &d, const NkRigSuggestOptions &o, float32 h,
+						NkVector<NkRigSuggestion> &out) {
 				const NkArmature &a = d.armature;
 				if (a.Count() == 0) {
 					return;
@@ -406,15 +422,21 @@ namespace nkentseu {
 						s.action.bones.PushBack((int32)i);
 						s.action.names.PushBack(names[i]);
 						if (s.action.bones.Size() <= 3u) {
-							examples.Append(NkString::Format("%s%s -> %s", examples.Empty() ? "" : ", ", a.bones[i].name.CStr(), names[i].CStr()).CStr());
+							examples.Append(NkString::Format("%s%s -> %s", examples.Empty() ? "" : ", ",
+															 a.bones[i].name.CStr(), names[i].CStr())
+												.CStr());
 						}
 					}
 					if (!s.action.bones.Empty()) {
-						s.title = NkString::Format("Renommer %u os selon le gabarit humanoïde", (uint32)s.action.bones.Size());
-						const uint32 others = (uint32)s.action.bones.Size() > 3u ? (uint32)s.action.bones.Size() - 3u : 0u;
-						s.detail = NkString::Format("Structure reconnue (colonne, deux bras, deux jambes) : %s%s. Les pistes suivent leurs os ; "
-													"les noms du gabarit donnent ensuite les contrôles IK.",
-													examples.CStr(), others > 0 ? NkString::Format(" (et %u autres)", others).CStr() : "");
+						s.title = NkString::Format("Renommer %u os selon le gabarit humanoïde",
+												   (uint32)s.action.bones.Size());
+						const uint32 others =
+							(uint32)s.action.bones.Size() > 3u ? (uint32)s.action.bones.Size() - 3u : 0u;
+						s.detail = NkString::Format(
+							"Structure reconnue (colonne, deux bras, deux jambes) : %s%s. Les pistes suivent leurs os "
+							"; "
+							"les noms du gabarit donnent ensuite les contrôles IK.",
+							examples.CStr(), others > 0 ? NkString::Format(" (et %u autres)", others).CStr() : "");
 						out.PushBack(s);
 					}
 				}
@@ -426,7 +448,8 @@ namespace nkentseu {
 					s.confidence = 0.75f;
 					s.action.kind = NkRigActionKind::NK_RigActionKind_Rename_Bones;
 					for (uint32 i = 0; i < a.Count(); ++i) {
-						if (covered[i] != 0 || NkArmature::SideOfName(a.bones[i].name.CStr()) != NkBoneSide::NK_BoneSide_Center) {
+						if (covered[i] != 0 ||
+							NkArmature::SideOfName(a.bones[i].name.CStr()) != NkBoneSide::NK_BoneSide_Center) {
 							continue;
 						}
 						const NkVec3f mil = Point(o.object, Lerp(a.bones[i].head, a.bones[i].tail, 0.5f));
@@ -438,8 +461,10 @@ namespace nkentseu {
 					}
 					if (!s.action.bones.Empty()) {
 						s.title = NkString::Format("Nommer le côté de %u os (.L / .R)", (uint32)s.action.bones.Size());
-						s.detail = NkString::Format("« %s » est hors du milieu sans côté dans son nom : la symétrie X, les couleurs et le miroir "
-													"des poids l'ignorent.", a.bones[(uint32)s.action.bones[0]].name.CStr());
+						s.detail = NkString::Format("« %s » est hors du milieu sans côté dans son nom : la symétrie X, "
+													"les couleurs et le miroir "
+													"des poids l'ignorent.",
+													a.bones[(uint32)s.action.bones[0]].name.CStr());
 						out.PushBack(s);
 					}
 				}
@@ -475,9 +500,11 @@ namespace nkentseu {
 						NkRigSuggestion s;
 						s.kind = NkRigSuggestionKind::NK_RigSuggestionKind_Naming;
 						s.key = NkString::Format("nommage:pendant:%s", a.bones[i].name.CStr());
-						s.title = NkString::Format("Renommer « %s » en « %s » (le pendant de « %s »)", a.bones[(uint32)during].name.CStr(), m.CStr(),
-												   a.bones[i].name.CStr());
-						s.detail = NkString("Les deux os sont en miroir X mais leurs noms ne se répondent pas : la symétrie et le miroir des poids "
+						s.title =
+							NkString::Format("Renommer « %s » en « %s » (le pendant de « %s »)",
+											 a.bones[(uint32)during].name.CStr(), m.CStr(), a.bones[i].name.CStr());
+						s.detail = NkString("Les deux os sont en miroir X mais leurs noms ne se répondent pas : la "
+											"symétrie et le miroir des poids "
 											"ne les apparient pas.");
 						s.confidence = 0.7f;
 						s.action.kind = NkRigActionKind::NK_RigActionKind_Rename_Bones;
@@ -490,7 +517,8 @@ namespace nkentseu {
 					s.kind = NkRigSuggestionKind::NK_RigSuggestionKind_Naming;
 					s.key = NkString::Format("nommage:miroir:%s", a.bones[i].name.CStr());
 					s.title = NkString::Format("Créer le miroir de « %s » (%s)", a.bones[i].name.CStr(), m.CStr());
-					s.detail = NkString("Un os de côté sans son pendant : la symétrie X le crée (avec ses descendants de côté).");
+					s.detail = NkString(
+						"Un os de côté sans son pendant : la symétrie X le crée (avec ses descendants de côté).");
 					s.confidence = 0.6f;
 					s.action.kind = NkRigActionKind::NK_RigActionKind_Symmetrize_Bone;
 					s.action.bones.PushBack((int32)i);
@@ -499,7 +527,8 @@ namespace nkentseu {
 			}
 
 			void Weights(const NkRigDocument &d, NkVector<NkRigSuggestion> &out) {
-				if (d.armature.Count() == 0 || d.weights.VertexCount() != d.mesh.VertexCount() || d.mesh.VertexCount() == 0) {
+				if (d.armature.Count() == 0 || d.weights.VertexCount() != d.mesh.VertexCount() ||
+					d.mesh.VertexCount() == 0) {
 					return;
 				}
 				const NkWeightCheck c = d.CheckWeights();
@@ -507,9 +536,12 @@ namespace nkentseu {
 				s.kind = NkRigSuggestionKind::NK_RigSuggestionKind_Weights;
 				if (c.unweighted > 0) {
 					s.key = NkString("poids:auto");
-					s.title = c.unweighted == c.vertices ? NkString("Poser les poids automatiques (chaleur)")
-														: NkString::Format("%u sommets sans poids : poids automatiques (chaleur)", c.unweighted);
-					s.detail = NkString("La diffusion de chaleur donne à chaque sommet les os qui l'entourent (Blender : Automatic Weights).");
+					s.title =
+						c.unweighted == c.vertices
+							? NkString("Poser les poids automatiques (chaleur)")
+							: NkString::Format("%u sommets sans poids : poids automatiques (chaleur)", c.unweighted);
+					s.detail = NkString("La diffusion de chaleur donne à chaque sommet les os qui l'entourent (Blender "
+										": Automatic Weights).");
 					s.confidence = 0.9f;
 					s.action.kind = NkRigActionKind::NK_RigActionKind_Auto_Weights;
 					s.action.method = NkAutoWeightMethod::NK_AutoWeightMethod_Heat;
@@ -529,7 +561,8 @@ namespace nkentseu {
 					NkRigSuggestion n = s;
 					n.key = NkString("poids:limiter");
 					n.title = NkString::Format("Limiter à 4 os par sommet (%u sommets)", c.tooManyInfluences);
-					n.detail = NkString("Le GPU ne lit que 4 influences : les autres seraient perdues sans renormalisation.");
+					n.detail =
+						NkString("Le GPU ne lit que 4 influences : les autres seraient perdues sans renormalisation.");
 					n.confidence = 0.9f;
 					n.action.kind = NkRigActionKind::NK_RigActionKind_Limit_Weights;
 					out.PushBack(n);
@@ -555,9 +588,12 @@ namespace nkentseu {
 					const bool quadruped = (mx.z - mn.z) > 1.2f * (mx.y - mn.y);
 					s.key = NkString("etape:detecter");
 					s.action.kind = NkRigActionKind::NK_RigActionKind_Detect_Landmarks;
-					s.action.rigTemplate = quadruped ? NkRigTemplate::NK_RigTemplate_Quadruped : NkRigTemplate::NK_RigTemplate_Humanoid;
-					s.title = NkString::Format("Détecter les repères du rig automatique (%s)", NkRigTemplateName(s.action.rigTemplate));
-					s.detail = NkString("Le maillage n'a pas de squelette : les repères se placent par la géométrie, puis se corrigent à la main.");
+					s.action.rigTemplate =
+						quadruped ? NkRigTemplate::NK_RigTemplate_Quadruped : NkRigTemplate::NK_RigTemplate_Humanoid;
+					s.title = NkString::Format("Détecter les repères du rig automatique (%s)",
+											   NkRigTemplateName(s.action.rigTemplate));
+					s.detail = NkString("Le maillage n'a pas de squelette : les repères se placent par la géométrie, "
+										"puis se corrigent à la main.");
 					out.PushBack(s);
 					return;
 				}
@@ -566,8 +602,9 @@ namespace nkentseu {
 					s.action.kind = NkRigActionKind::NK_RigActionKind_Build_Rig;
 					s.action.rigTemplate = d.rigTemplate;
 					s.title = NkString("Construire le rig depuis les repères (avec les poids automatiques)");
-					s.detail = NkString::Format("%u repères posés : l'armature, ses contrôles IK et les poids en une seule opération.",
-												(uint32)d.landmarks.Size());
+					s.detail = NkString::Format(
+						"%u repères posés : l'armature, ses contrôles IK et les poids en une seule opération.",
+						(uint32)d.landmarks.Size());
 					out.PushBack(s);
 					return;
 				}
@@ -583,7 +620,8 @@ namespace nkentseu {
 						s.action.kind = NkRigActionKind::NK_RigActionKind_Generate_Controls;
 						s.action.rigTemplate = NkRigTemplate::NK_RigTemplate_Humanoid;
 						s.title = NkString::Format("Créer les contrôles du gabarit (%u IK)", ik);
-						s.detail = NkString("Les os portent les noms du gabarit humanoïde : bras et jambes reçoivent leur IK à deux os, "
+						s.detail = NkString("Les os portent les noms du gabarit humanoïde : bras et jambes reçoivent "
+											"leur IK à deux os, "
 											"la colonne, la racine et le regard leurs poignées.");
 						out.PushBack(s);
 					}
@@ -658,7 +696,8 @@ namespace nkentseu {
 					}
 					const int32 m = d.SymmetrizeBone((uint32)a.bones[0]);
 					ok = m >= 0;
-					message = ok ? NkString::Format("miroir : %s", d.armature.bones[(uint32)m].name.CStr()) : NkString();
+					message =
+						ok ? NkString::Format("miroir : %s", d.armature.bones[(uint32)m].name.CStr()) : NkString();
 					break;
 				}
 				case NkRigActionKind::NK_RigActionKind_Detect_Landmarks: {
@@ -668,7 +707,8 @@ namespace nkentseu {
 				}
 				case NkRigActionKind::NK_RigActionKind_Build_Rig: {
 					ok = d.BuildRig(a.rigTemplate, true, NkAutoWeightMethod::NK_AutoWeightMethod_Heat, nullptr);
-					message = NkString::Format("rig construit : %u os, %u contrôles", d.armature.Count(), (uint32)d.controls.Size());
+					message = NkString::Format("rig construit : %u os, %u contrôles", d.armature.Count(),
+											   (uint32)d.controls.Size());
 					break;
 				}
 				case NkRigActionKind::NK_RigActionKind_Auto_Weights: {

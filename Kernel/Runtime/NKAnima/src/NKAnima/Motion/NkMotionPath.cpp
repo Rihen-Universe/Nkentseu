@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKRenderer/Tools/Animation/NkMotionPath.cpp — animation par courbe (voir .h).
 // =============================================================================
@@ -356,9 +358,9 @@ namespace nkentseu {
 				pf.scaleProfile.PushBack(math::NkVec2f{0.f, 1.f});
 				pf.scaleProfile.PushBack(math::NkVec2f{1.f, 3.f});
 
-				const NkPathFollow::NkPathTarget a = pf.SampleAtDistance(0.f);   // t=0 → scale 1
-				const NkPathFollow::NkPathTarget m = pf.SampleAtDistance(1.5f);  // t≈0.5 → scale ≈2
-				const NkPathFollow::NkPathTarget b = pf.SampleAtDistance(3.f);   // t=1 → scale 3
+				const NkPathFollow::NkPathTarget a = pf.SampleAtDistance(0.f);	// t=0 → scale 1
+				const NkPathFollow::NkPathTarget m = pf.SampleAtDistance(1.5f); // t≈0.5 → scale ≈2
+				const NkPathFollow::NkPathTarget b = pf.SampleAtDistance(3.f);	// t=1 → scale 3
 				if (math::NkAbs(a.scale.x - 1.0f) > 5e-2f)
 					ok = false;
 				if (math::NkAbs(m.scale.x - 2.0f) > 1.5e-1f)

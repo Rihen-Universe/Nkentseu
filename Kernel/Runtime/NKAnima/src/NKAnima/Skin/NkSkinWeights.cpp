@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkSkinWeights.cpp — les poids de peau : stockage, automatiques, peinture,
 // verification (voir NkSkinWeights.h).
@@ -389,10 +391,14 @@ namespace nkentseu {
 		// =====================================================================
 		const char *NkAutoWeightMethodName(NkAutoWeightMethod m) {
 			switch (m) {
-				case NkAutoWeightMethod::NK_AutoWeightMethod_Heat: return "Chaleur (diffusion sur la surface)";
-				case NkAutoWeightMethod::NK_AutoWeightMethod_Geodesic_Voxels: return "Voxels geodesiques (distance dans le volume)";
-				case NkAutoWeightMethod::NK_AutoWeightMethod_Proximity: return "Proximite (os le plus proche)";
-				default: return "?";
+				case NkAutoWeightMethod::NK_AutoWeightMethod_Heat:
+					return "Chaleur (diffusion sur la surface)";
+				case NkAutoWeightMethod::NK_AutoWeightMethod_Geodesic_Voxels:
+					return "Voxels geodesiques (distance dans le volume)";
+				case NkAutoWeightMethod::NK_AutoWeightMethod_Proximity:
+					return "Proximite (os le plus proche)";
+				default:
+					return "?";
 			}
 		}
 
@@ -408,17 +414,21 @@ namespace nkentseu {
 					uint32 Index(int32 x, int32 y, int32 z) const {
 						return (uint32)((z * ny + y) * nx + x);
 					}
+
 					bool InGrid(int32 x, int32 y, int32 z) const {
 						return x >= 0 && y >= 0 && z >= 0 && x < nx && y < ny && z < nz;
 					}
+
 					bool IsSolid(int32 x, int32 y, int32 z) const {
 						return InGrid(x, y, z) && state[Index(x, y, z)] != 0;
 					}
+
 					void Cell(const NkVec3f &p, int32 &x, int32 &y, int32 &z) const {
 						x = (int32)std::floor((p.x - origin.x) / h);
 						y = (int32)std::floor((p.y - origin.y) / h);
 						z = (int32)std::floor((p.z - origin.z) / h);
 					}
+
 					NkVec3f Center(int32 x, int32 y, int32 z) const {
 						return V(origin.x + ((float32)x + 0.5f) * h, origin.y + ((float32)y + 0.5f) * h,
 								 origin.z + ((float32)z + 0.5f) * h);
@@ -516,7 +526,9 @@ namespace nkentseu {
 							float32 d;
 							uint32 i;
 					};
+
 					NkVector<E> t;
+
 					void Push(float32 d, uint32 i) {
 						t.PushBack(E{d, i});
 						uint32 k = (uint32)t.Size() - 1u;
@@ -531,6 +543,7 @@ namespace nkentseu {
 							k = p;
 						}
 					}
+
 					E Pop() {
 						const E r = t[0];
 						t[0] = t[(uint32)t.Size() - 1u];
@@ -561,7 +574,7 @@ namespace nkentseu {
 			/// Les poids DENSES (un par representant et par os deformant) -> les
 			/// influences de chaque sommet, nettoyees, limitees, normalisees.
 			void FillInfluences(const NkSkinMesh &m, const NkVector<int32> &bones, const NkVector<float32> &dense,
-						const NkAutoWeightOptions &opt, NkSkinWeights &out) {
+								const NkAutoWeightOptions &opt, NkSkinWeights &out) {
 				const uint32 n = m.VertexCount(), count = (uint32)bones.Size();
 				out.Resize(n);
 				for (uint32 v = 0; v < n; ++v) {
@@ -579,7 +592,8 @@ namespace nkentseu {
 					out.Normalize(v);
 				}
 				out.Prune(opt.pruneBelow);
-				out.LimitAll(opt.maxInfluences > 0 && opt.maxInfluences <= NkSkinWeights::kSlots ? opt.maxInfluences : 4u);
+				out.LimitAll(opt.maxInfluences > 0 && opt.maxInfluences <= NkSkinWeights::kSlots ? opt.maxInfluences
+																								 : 4u);
 				out.Prune(opt.pruneBelow);
 			}
 
@@ -607,8 +621,8 @@ namespace nkentseu {
 			}
 		} // namespace
 
-		bool NkAutoWeights(const NkSkinMesh &meshIn, const NkArmature &arm, const NkAutoWeightOptions &opt, NkSkinWeights &out,
-						   NkAutoWeightReport *report) {
+		bool NkAutoWeights(const NkSkinMesh &meshIn, const NkArmature &arm, const NkAutoWeightOptions &opt,
+						   NkSkinWeights &out, NkAutoWeightReport *report) {
 			NkAutoWeightReport localReport;
 			NkAutoWeightReport &rp = report != nullptr ? *report : localReport;
 			rp = NkAutoWeightReport{};
@@ -667,7 +681,8 @@ namespace nkentseu {
 			}
 
 			Grid g;
-			rp.solidVoxels = g.Build(m, opt.method == NkAutoWeightMethod::NK_AutoWeightMethod_Heat ? 64u : opt.voxelResolution);
+			rp.solidVoxels =
+				g.Build(m, opt.method == NkAutoWeightMethod::NK_AutoWeightMethod_Heat ? 64u : opt.voxelResolution);
 
 			if (opt.method == NkAutoWeightMethod::NK_AutoWeightMethod_Geodesic_Voxels) {
 				if (rp.solidVoxels == 0) {
@@ -825,7 +840,8 @@ namespace nkentseu {
 				Smooth(m, count, dense, opt.smoothPasses);
 				FillInfluences(m, bones, dense, opt, out);
 				rp.ok = true;
-				rp.message = NkString::Format("voxels geodesiques : %u voxels solides, pas %.4f", rp.solidVoxels, (double)g.h);
+				rp.message =
+					NkString::Format("voxels geodesiques : %u voxels solides, pas %.4f", rp.solidVoxels, (double)g.h);
 				return true;
 			}
 
@@ -851,7 +867,8 @@ namespace nkentseu {
 				if (r[0] == r[1] || r[1] == r[2] || r[2] == r[0]) {
 					continue;
 				}
-				const NkVec3f p[3] = {m.positions[m.welded[r[0]]], m.positions[m.welded[r[1]]], m.positions[m.welded[r[2]]]};
+				const NkVec3f p[3] = {m.positions[m.welded[r[0]]], m.positions[m.welded[r[1]]],
+									  m.positions[m.welded[r[2]]]};
 				const float32 a2 = Len(Cross(Sub(p[1], p[0]), Sub(p[2], p[0])));
 				for (uint32 c = 0; c < 3; ++c) {
 					area[r[c]] += a2 / 6.f;
@@ -893,14 +910,17 @@ namespace nkentseu {
 					order[b] = b;
 				}
 				const float32 *dr = dist.Data() + (usize)r * count;
-				NkSort(order.Data(), order.Data() + count, [dr](uint32 a, uint32 b) { return dr[a] < dr[b]; });
+				NkSort(order.Data(), order.Data() + count, [dr](uint32 a, uint32 b) {
+					// Trie les indices par distance croissante.
+					return dr[a] < dr[b];
+				});
 				int32 chosen = -1;
 				for (uint32 k = 0; k < count && k < 6 && chosen < 0; ++k) {
 					const NkArmatureBone &o = arm.bones[(uint32)bones[order[k]]];
 					float32 t = 0.f;
 					(void)DistanceSegment(p, o.head, o.tail, &t);
-					// (08/12/2026, etude-rig-tripo-19, D8) le point vise peut etre deplace (option), il n'est plus const :
-					// const NkVec3f q = Lerp(o.head, o.tail, t);
+					// (08/12/2026, D8) le point vise peut etre deplace (option), il n'est plus
+					// const : const NkVec3f q = Lerp(o.head, o.tail, t);
 					NkVec3f q = Lerp(o.head, o.tail, t);
 					// L'OPTION innerVisibility : un os sorti du volume (l'epaule derriere le dos) etait rejete
 					// par le test ci-dessous, et le tronc devenait la source de chaleur du bras. Si le point le plus
@@ -925,7 +945,8 @@ namespace nkentseu {
 						}
 					}
 					// Recule d'un voxel vers l'interieur : le sommet est SUR la surface.
-					const NkVec3f departure = Lerp(p, q, g.h / (Dist(p, q) + 1e-12f) > 1.f ? 1.f : g.h / (Dist(p, q) + 1e-12f));
+					const NkVec3f departure =
+						Lerp(p, q, g.h / (Dist(p, q) + 1e-12f) > 1.f ? 1.f : g.h / (Dist(p, q) + 1e-12f));
 					if (rp.solidVoxels == 0 || g.SegmentInside(departure, q)) {
 						chosen = (int32)order[k];
 					}
@@ -1039,7 +1060,8 @@ namespace nkentseu {
 			}
 			FillInfluences(m, bones, dense, opt, out);
 			rp.ok = true;
-			rp.message = NkString::Format("chaleur : %u iterations de gradient conjugue, %u representants", rp.iterations, ns);
+			rp.message =
+				NkString::Format("chaleur : %u iterations de gradient conjugue, %u representants", rp.iterations, ns);
 			return true;
 		}
 
@@ -1048,11 +1070,16 @@ namespace nkentseu {
 		// =====================================================================
 		const char *NkBrushModeName(NkBrushMode m) {
 			switch (m) {
-				case NkBrushMode::NK_BrushMode_Add: return "Ajouter";
-				case NkBrushMode::NK_BrushMode_Subtract: return "Soustraire";
-				case NkBrushMode::NK_BrushMode_Smooth: return "Lisser";
-				case NkBrushMode::NK_BrushMode_Replace: return "Remplacer";
-				default: return "?";
+				case NkBrushMode::NK_BrushMode_Add:
+					return "Ajouter";
+				case NkBrushMode::NK_BrushMode_Subtract:
+					return "Soustraire";
+				case NkBrushMode::NK_BrushMode_Smooth:
+					return "Lisser";
+				case NkBrushMode::NK_BrushMode_Replace:
+					return "Remplacer";
+				default:
+					return "?";
 			}
 		}
 
@@ -1098,17 +1125,22 @@ namespace nkentseu {
 
 			float32 NewPaintValue(const NkWeightBrush &br, float32 previous, float32 average, float32 f) {
 				switch (br.mode) {
-					case NkBrushMode::NK_BrushMode_Add: return previous + f;
-					case NkBrushMode::NK_BrushMode_Subtract: return previous - f;
-					case NkBrushMode::NK_BrushMode_Replace: return previous + (br.value - previous) * f;
-					case NkBrushMode::NK_BrushMode_Smooth: return previous + (average - previous) * f;
-					default: return previous;
+					case NkBrushMode::NK_BrushMode_Add:
+						return previous + f;
+					case NkBrushMode::NK_BrushMode_Subtract:
+						return previous - f;
+					case NkBrushMode::NK_BrushMode_Replace:
+						return previous + (br.value - previous) * f;
+					case NkBrushMode::NK_BrushMode_Smooth:
+						return previous + (average - previous) * f;
+					default:
+						return previous;
 				}
 			}
 		} // namespace
 
-		uint32 NkApplyBrush(NkSkinWeights &w, const NkSkinMesh &mesh, const NkArmature &arm, int32 bone, const NkWeightBrush &br,
-							const uint32 *verts, const float32 *factors, uint32 n) {
+		uint32 NkApplyBrush(NkSkinWeights &w, const NkSkinMesh &mesh, const NkArmature &arm, int32 bone,
+							const NkWeightBrush &br, const uint32 *verts, const float32 *factors, uint32 n) {
 			if (bone < 0 || (uint32)bone >= arm.Count() || verts == nullptr || factors == nullptr) {
 				return 0;
 			}
@@ -1161,7 +1193,8 @@ namespace nkentseu {
 					const int32 mv = mesh.mirror[v];
 					if (mv >= 0 && (uint32)mv != v) {
 						const float32 am = w.Get((uint32)mv, mirrorBone);
-						SetNormalized(w, (uint32)mv, mirrorBone, NewPaintValue(br, am, avgM.Empty() ? 0.f : avgM[i], f), br.autoNormalize);
+						SetNormalized(w, (uint32)mv, mirrorBone, NewPaintValue(br, am, avgM.Empty() ? 0.f : avgM[i], f),
+									  br.autoNormalize);
 						changes += std::fabs(w.Get((uint32)mv, mirrorBone) - am) > 1e-7f ? 1u : 0u;
 					}
 				}
@@ -1169,8 +1202,9 @@ namespace nkentseu {
 			return changes;
 		}
 
-		uint32 NkApplyWeightValues(NkSkinWeights &w, const NkSkinMesh &mesh, const NkArmature &arm, int32 bone, const NkWeightBrush &br,
-								   const uint32 *verts, const float32 *values, uint32 n, float32 force) {
+		uint32 NkApplyWeightValues(NkSkinWeights &w, const NkSkinMesh &mesh, const NkArmature &arm, int32 bone,
+								   const NkWeightBrush &br, const uint32 *verts, const float32 *values, uint32 n,
+								   float32 force) {
 			if (bone < 0 || (uint32)bone >= arm.Count() || verts == nullptr || values == nullptr || !(force > 0.f)) {
 				return 0;
 			}
@@ -1228,7 +1262,8 @@ namespace nkentseu {
 				}
 				const NkSkinInfluence *s = w.Of(v);
 				for (uint32 k = 0; k < NkSkinWeights::kSlots; ++k) {
-					if (s[k].bone >= 0 && (uint32)s[k].bone < arm.Count() && s[k].weight > maxPerBone[(uint32)s[k].bone]) {
+					if (s[k].bone >= 0 && (uint32)s[k].bone < arm.Count() &&
+						s[k].weight > maxPerBone[(uint32)s[k].bone]) {
 						maxPerBone[(uint32)s[k].bone] = s[k].weight;
 					}
 				}
@@ -1253,7 +1288,8 @@ namespace nkentseu {
 				r.Append(NkString::Format("%u sommet(s) dont la somme n'est pas 1 (normaliser). ", wrongSums).CStr());
 			}
 			if (tooManyInfluences > 0) {
-				r.Append(NkString::Format("%u sommet(s) tires par plus de 4 os (limiter a 4). ", tooManyInfluences).CStr());
+				r.Append(
+					NkString::Format("%u sommet(s) tires par plus de 4 os (limiter a 4). ", tooManyInfluences).CStr());
 			}
 			if (!orphanBones.Empty()) {
 				r.Append(NkString::Format("%u os deformant(s) orphelin(s) :", (uint32)orphanBones.Size()).CStr());
@@ -1264,10 +1300,12 @@ namespace nkentseu {
 				r.Append(orphanBones.Size() > 6 ? "... " : ". ");
 			}
 			if (!nonDeformingBones.Empty()) {
-				r.Append(NkString::Format("%u os de controle porte(nt) des poids. ", (uint32)nonDeformingBones.Size()).CStr());
+				r.Append(NkString::Format("%u os de controle porte(nt) des poids. ", (uint32)nonDeformingBones.Size())
+							 .CStr());
 			}
 			if (r.Empty()) {
-				r = NkString::Format("Les poids sont sains : %u sommets, au plus %u os par sommet, sommes a 1.", vertices, maxInfluences);
+				r = NkString::Format("Les poids sont sains : %u sommets, au plus %u os par sommet, sommes a 1.",
+									 vertices, maxInfluences);
 			}
 			return r;
 		}

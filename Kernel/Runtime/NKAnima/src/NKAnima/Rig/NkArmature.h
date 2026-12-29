@@ -1,5 +1,10 @@
 #pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+
+#ifndef __NKENTSEU_NKANIMA_NKARMATURE_H__
+#define __NKENTSEU_NKANIMA_NKARMATURE_H__
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkArmature.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -55,7 +60,13 @@ namespace nkentseu {
 		/**
 		 * @brief La forme d'affichage d'un os : octaèdre, bâton, enveloppe ou os segmenté (B-Bone).
 		 */
-		enum class NkBoneDisplay : uint8 { NK_BoneDisplay_Octahedral = 0, NK_BoneDisplay_Stick, NK_BoneDisplay_Envelope, NK_BoneDisplay_BBone, NK_BoneDisplay_Count };
+		enum class NkBoneDisplay : uint8 {
+			NK_BoneDisplay_Octahedral = 0,
+			NK_BoneDisplay_Stick,
+			NK_BoneDisplay_Envelope,
+			NK_BoneDisplay_BBone,
+			NK_BoneDisplay_Count
+		};
 
 		/**
 		 * @brief Un os de l'armature : tête, queue, roulis, parent, et les réglages de peau, d'affichage, de torsion et
@@ -84,17 +95,18 @@ namespace nkentseu {
 				uint8 segments = 1;
 				/// Repere du joint = repere de l'os * jointOffset (identite pour un os ne ici).
 				math::NkMat4f jointOffset = math::NkMat4f::Identity();
-				/// (07/12/2026, etude-rig-tripo-6) OS DE TORSION : vide pour un os ordinaire. Sinon, le nom
+				/// (07/12/2026) OS DE TORSION : vide pour un os ordinaire. Sinon, le nom
 				/// de l'os SOURCE dont la torsion (decomposition balancement/torsion de sa rotation locale autour
 				/// de l'axe du parent au repos) est recopiee, multipliee par twistFraction : + 0,5 quand la source
 				/// est l'enfant du parent (avant-bras : hand ; cou : head), - 0,5 quand la source est le parent
-				/// lui-meme (bras : l'os garde la moitie de la torsion a l'epaule). Les poids : NkRigDocument::AutoWeights.
+				/// lui-meme (bras : l'os garde la moitie de la torsion a l'epaule). Les poids :
+				/// NkRigDocument::AutoWeights.
 				NkString twistSource;
 				float32 twistFraction = 0.f;
-				/// (08/12/2026, etude-rig-tripo-34, PLAN_epaule_rig) OS D'AIDE : vide pour un os ordinaire. Sinon, le nom
-				/// de l'os SOURCE dont le BALANCEMENT (la rotation locale sans sa torsion autour de l'axe de la source au
-				/// repos) est suivi, multiplie par swingFraction (0,5 : l'aide de l'epaule suit la moitie du bras). Pose
-				/// par NkTwistConstraint (lien kind 1) ; cree par NkAutoRig sous NK_RIG34_AIDE=1 seulement.
+				/// (08/12/2026, PLAN_epaule_rig) OS D'AIDE : vide pour un os ordinaire. Sinon, le
+				/// nom de l'os SOURCE dont le BALANCEMENT (la rotation locale sans sa torsion autour de l'axe de la
+				/// source au repos) est suivi, multiplie par swingFraction (0,5 : l'aide de l'epaule suit la moitie du
+				/// bras). Pose par NkTwistConstraint (lien kind 1) ; cree par NkAutoRig sous NK_RIG34_AIDE=1 seulement.
 				NkString swingSource;
 				float32 swingFraction = 0.f;
 		};
@@ -117,6 +129,7 @@ namespace nkentseu {
 				uint32 Count() const {
 					return (uint32)bones.Size();
 				}
+
 				/**
 				 * @brief L'os d'un nom (comparaison exacte).
 				 * @param name Le nom cherché.
@@ -265,8 +278,8 @@ namespace nkentseu {
 				NkString UniqueName(const char *wanted, int32 skip = -1) const;
 				/**
 				 * @brief La symétrie X : crée ou met à jour le miroir d'un os.
-				 * Nom miroir (.L et .R ; un os de côté sans suffixe reçoit .L ou .R), tête et queue en x vers -x, roulis opposé,
-				 * parent miroir s'il existe.
+				 * Nom miroir (.L et .R ; un os de côté sans suffixe reçoit .L ou .R), tête et queue en x vers -x,
+				 * roulis opposé, parent miroir s'il existe.
 				 * @param i L'indice de l'os.
 				 * @return L'indice du miroir ; -1 pour un os du centre.
 				 */
@@ -274,16 +287,18 @@ namespace nkentseu {
 
 				// ── Import ───────────────────────────────────────────────────────
 				/**
-				 * @brief Une armature depuis des joints (glTF, FBX, clip) : la tête au joint, la queue vers les enfants (ou
-				 *        prolongée pour une feuille), le roulis et le décalage calculés pour que JointMatrix(i) rende exactement
-				 *        `world[i]`.
+				 * @brief Une armature depuis des joints (glTF, FBX, clip) : la tête au joint, la queue vers les enfants
+				 * (ou prolongée pour une feuille), le roulis et le décalage calculés pour que JointMatrix(i) rende
+				 * exactement `world[i]`.
 				 * @param world Le repère monde de chaque joint.
 				 * @param parent Le parent de chaque joint (-1 pour une racine).
 				 * @param names Le nom de chaque joint (copié).
 				 * @param n Le nombre de joints.
 				 * @return L'armature.
 				 */
-				static NkArmature FromJoints(const math::NkMat4f *world, const int32 *parent, const NkString *names, uint32 n);
+				static NkArmature FromJoints(const math::NkMat4f *world, const int32 *parent, const NkString *names,
+											 uint32 n);
+
 				/**
 				 * @brief La relecture des os de torsion et des os d'aide (extras glTF par nœud, ou tout autre format).
 				 * @param sources La source de torsion de chaque os ; nullptr pour aucune.
@@ -294,8 +309,8 @@ namespace nkentseu {
 				 * @return Le nombre d'os de torsion et d'aide dont la source existe dans l'armature (ceux que
 				 *         NkTwistConstraint::Build contraindra).
 				 */
-				uint32 ImportTwist(const NkString *sources, const float32 *fractions, uint32 n, const NkString *swingSources = nullptr,
-								   const float32 *swingFractions = nullptr) {
+				uint32 ImportTwist(const NkString *sources, const float32 *fractions, uint32 n,
+								   const NkString *swingSources = nullptr, const float32 *swingFractions = nullptr) {
 					uint32 constrained = 0;
 					for (uint32 i = 0; i < n && i < Count(); ++i) {
 						bones[i].twistSource = sources != nullptr ? sources[i] : NkString();
@@ -314,8 +329,8 @@ namespace nkentseu {
 
 				// ── Noms et cotes ────────────────────────────────────────────────
 				/**
-				 * @brief Le nom miroir : « bras.L » donne « bras.R », « LeftArm » donne « RightArm », « main_gauche » donne «
-				 *        main_droite »...
+				 * @brief Le nom miroir : « bras.L » donne « bras.R », « LeftArm » donne « RightArm », « main_gauche »
+				 * donne « main_droite »...
 				 * @param name Le nom.
 				 * @return Le nom miroir ; vide si le nom ne dit pas de côté.
 				 */
@@ -338,3 +353,5 @@ namespace nkentseu {
 
 	} // namespace anim
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKANIMA_NKARMATURE_H__

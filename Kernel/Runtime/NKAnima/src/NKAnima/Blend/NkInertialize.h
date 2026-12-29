@@ -1,5 +1,10 @@
 #pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+
+#ifndef __NKENTSEU_NKANIMA_NKINERTIALIZE_H__
+#define __NKENTSEU_NKANIMA_NKINERTIALIZE_H__
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // Blend/NkInertialize.h : LA TRANSITION PAR INERTIE (« inertialization »)
 // (14/10/2026).
@@ -49,10 +54,12 @@ namespace nkentseu {
 		 */
 		enum NkInertializeMutation : uint32 {
 			NK_InertializeMutation_None = 0u,
-			NK_InertializeMutation_Linear = 1u << 0,	   ///< l'ecart decroit en ligne droite (la vitesse saute au depart)
+			NK_InertializeMutation_Linear = 1u << 0, ///< l'ecart decroit en ligne droite (la vitesse saute au depart)
 			NK_InertializeMutation_No_Offset = 1u << 1, ///< aucun ecart garde (la pose saute au depart)
-			NK_InertializeMutation_No_Shorten = 1u << 2, ///< T n'est pas raccourci pour une vitesse forte (l'ecart passe sous zero : rebond)
+			NK_InertializeMutation_No_Shorten =
+				1u << 2, ///< T n'est pas raccourci pour une vitesse forte (l'ecart passe sous zero : rebond)
 		};
+
 		/**
 		 * @brief Allume des mutations (bancs seulement) pour toutes les transitions du processus.
 		 * @param bits Une combinaison de NkInertializeMutation ; 0 les éteint toutes.
@@ -72,11 +79,13 @@ namespace nkentseu {
 		 */
 		struct NkInertialCurve {
 				float32 x0 = 0.f, v0 = 0.f, T = 0.f;
-				float32 a = 0.f, b = 0.f, c = 0.f, a0 = 0.f; ///< les coefficients (t^5, t^4, t^3, et l'acceleration de depart)
+				float32 a = 0.f, b = 0.f, c = 0.f,
+						a0 = 0.f; ///< les coefficients (t^5, t^4, t^3, et l'acceleration de depart)
 				/**
 				 * @brief Arme la courbe et calcule ses coefficients.
-				 * Un écart qui grandit (v0 > 0) est pris à vitesse nulle ; si la vitesse ferait passer l'écart sous zéro avant la
-				 * durée, T est raccourci à -5 x0 / v0 (aucun rebond). Un écart nul ou négatif donne une courbe nulle.
+				 * Un écart qui grandit (v0 > 0) est pris à vitesse nulle ; si la vitesse ferait passer l'écart sous
+				 * zéro avant la durée, T est raccourci à -5 x0 / v0 (aucun rebond). Un écart nul ou négatif donne une
+				 * courbe nulle.
 				 * @param x0 L'écart de départ (positif : une norme ou un angle).
 				 * @param v0 La vitesse de l'écart au départ, par seconde.
 				 * @param duration La durée voulue, en secondes (au moins 1e-6).
@@ -91,11 +100,10 @@ namespace nkentseu {
 		};
 
 		/**
-		 * @brief La transition par inertie d'une pose entière : garde l'écart entre la dernière pose sortie et la première
-		 *        du nouvel état, et le fait décroître jusqu'à zéro.
-		 * Par os, l'écart de position et l'écart de rotation suivent chacun une NkInertialCurve ; l'échelle et les poids
-		 * des formes décroissent par la même loi, sans vitesse. La vitesse de la nouvelle animation à l'instant du
-		 * changement n'entre pas dans v0.
+		 * @brief La transition par inertie d'une pose entière : garde l'écart entre la dernière pose sortie et la
+		 * première du nouvel état, et le fait décroître jusqu'à zéro. Par os, l'écart de position et l'écart de
+		 * rotation suivent chacun une NkInertialCurve ; l'échelle et les poids des formes décroissent par la même loi,
+		 * sans vitesse. La vitesse de la nouvelle animation à l'instant du changement n'entre pas dans v0.
 		 * @ingroup NKAnima
 		 */
 		class NkInertialBlend {
@@ -107,16 +115,19 @@ namespace nkentseu {
 				 * @param prevPrev L'avant-dernière pose sortie.
 				 * @param dt Le temps entre `prevPrev` et `prev`, en secondes.
 				 * @param target La première pose du nouvel état.
-				 * @param duration Le temps voulu pour effacer l'écart, en secondes (raccourci par os si sa vitesse le demande).
+				 * @param duration Le temps voulu pour effacer l'écart, en secondes (raccourci par os si sa vitesse le
+				 * demande).
 				 */
-				void Start(const NkAnimPose &prev, const NkAnimPose &prevPrev, float32 dt, const NkAnimPose &target, float32 duration);
+				void Start(const NkAnimPose &prev, const NkAnimPose &prevPrev, float32 dt, const NkAnimPose &target,
+						   float32 duration);
 				/**
 				 * @brief Ajoute à `pose` l'écart restant au temps `elapsed` depuis Start.
-				 * @param pose La pose du nouvel état, jouée normalement ; modifiée en place, et laissée telle quelle au-delà de
-				 *             la durée.
+				 * @param pose La pose du nouvel état, jouée normalement ; modifiée en place, et laissée telle quelle
+				 * au-delà de la durée.
 				 * @param elapsed Le temps écoulé depuis Start, en secondes.
 				 */
 				void Apply(NkAnimPose &pose, float32 elapsed) const;
+
 				/**
 				 * @brief La transition agit-elle encore ?
 				 * @param elapsed Le temps écoulé depuis Start, en secondes.
@@ -125,6 +136,7 @@ namespace nkentseu {
 				[[nodiscard]] bool Active(float32 elapsed) const noexcept {
 					return mArmed && elapsed < mDuration;
 				}
+
 				/**
 				 * @brief Désarme la transition.
 				 */
@@ -134,18 +146,21 @@ namespace nkentseu {
 
 			private:
 				struct Bone {
-						NkVec3f dir = {0.f, 0.f, 0.f};	///< direction de l'ecart de position
+						NkVec3f dir = {0.f, 0.f, 0.f}; ///< direction de l'ecart de position
 						NkInertialCurve pos;
-						NkVec3f axis = {0.f, 1.f, 0.f};	///< axe de l'ecart de rotation
+						NkVec3f axis = {0.f, 1.f, 0.f}; ///< axe de l'ecart de rotation
 						NkInertialCurve rot;
-						NkVec3f ds = {0.f, 0.f, 0.f};	///< ecart d'echelle
+						NkVec3f ds = {0.f, 0.f, 0.f}; ///< ecart d'echelle
 				};
+
 				NkVector<Bone> mBones;
-				NkVector<float32> mMorphs;	///< ecarts des poids des formes
-				NkInertialCurve mUnit;		///< 1 -> 0 sans vitesse (echelle, formes)
+				NkVector<float32> mMorphs; ///< ecarts des poids des formes
+				NkInertialCurve mUnit;	   ///< 1 -> 0 sans vitesse (echelle, formes)
 				float32 mDuration = 0.f;
 				bool mArmed = false;
 		};
 
 	} // namespace anim
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKANIMA_NKINERTIALIZE_H__

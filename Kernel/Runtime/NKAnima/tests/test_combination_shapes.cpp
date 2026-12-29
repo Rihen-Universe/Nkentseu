@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKAnima/tests/test_combination_shapes.cpp : LE BANC DES FORMES DE COMBINAISON ET
 // DES INTERMEDIAIRES (Morph/NkShapeCombos.h, 14/10/2026).
@@ -49,6 +51,7 @@ namespace {
 				}
 				NkShapeComboSetMutations(bits);
 			}
+
 			~Mutations() {
 				NkShapeComboSetMutations(0u);
 			}
@@ -61,6 +64,7 @@ namespace {
 		v.z = z;
 		return v;
 	}
+
 	float32 Gap(const NkVec3f &a, const NkVec3f &b) {
 		return std::sqrt((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y) + (a.z - b.z) * (a.z - b.z));
 	}
@@ -70,6 +74,7 @@ namespace {
 	struct Face {
 			NkShapeKeySet set;
 			int32 open = -1, middle = -1, smile = -1, corrective = -1;
+
 			void Climb() {
 				const NkVec3f base[3] = {P(0.f, 0.f, 0.f), P(1.f, 0.f, 0.f), P(0.f, 1.f, 0.f)};
 				set.SetBasis(base, 3);
@@ -85,6 +90,7 @@ namespace {
 				f[2] = P(0.f, 1.3f, 0.f);
 				corrective = set.AddFromPositions("sourire_ouvert", f, 3);
 			}
+
 			/// Le maillage pour des curseurs donnes, par les combinaisons.
 			void Play(const NkShapeCombos &c, const float32 *sliders, NkVector<NkVec3f> &out) const {
 				float32 weight[8] = {};
@@ -117,7 +123,8 @@ TEST_CASE(NKAnima, FC1_The_in_between_is_reached_at_its_station) {
 	v.Play(c, cur, out);
 	const bool baseIntact = std::memcmp(out.Data(), v.set.keys[0].positions.Data(), sizeof(NkVec3f) * 3) == 0;
 	const float32 stations[4] = {0.25f, 0.5f, 0.75f, 1.f};
-	const NkVec3f expectedValues[4] = {P(0.15f, -0.25f, 0.f), P(0.3f, -0.5f, 0.f), P(0.15f, -0.75f, 0.f), P(0.f, -1.f, 0.f)};
+	const NkVec3f expectedValues[4] = {P(0.15f, -0.25f, 0.f), P(0.3f, -0.5f, 0.f), P(0.15f, -0.75f, 0.f),
+									   P(0.f, -1.f, 0.f)};
 	float32 worst = 0.f;
 	NkVec3f a50 = P(0.f, 0.f, 0.f);
 	for (int32 i = 0; i < 4; ++i) {
@@ -128,7 +135,8 @@ TEST_CASE(NKAnima, FC1_The_in_between_is_reached_at_its_station) {
 			a50 = out[0];
 		}
 	}
-	std::printf("  [FC1] curseur 0 : base au bit pres = %d ; curseur 0,5 : machoire en (%.4f, %.4f), l'intermediaire en (0,3000, -0,5000) ; "
+	std::printf("  [FC1] curseur 0 : base au bit pres = %d ; curseur 0,5 : machoire en (%.4f, %.4f), l'intermediaire "
+				"en (0,3000, -0,5000) ; "
 				"pire ecart aux 4 stations %.2e\n",
 				baseIntact ? 1 : 0, (double)a50.x, (double)a50.y, (double)worst);
 	ASSERT_TRUE_MSG(baseIntact, "curseur 0 : la base au bit pres");
@@ -181,11 +189,13 @@ TEST_CASE(NKAnima, FC2_The_corrective_lives_on_the_combination) {
 	c.combinations[0].mode = NkShapeComboMode::NK_ShapeComboMode_Min;
 	v.Play(c, cur, out);
 	const float32 minimum = out[2].y;
-	std::printf("  [FC2] joue : sourire seul y = %.4f (1), les deux a 1 y = %.4f (1,3), les deux a 0,5 : produit %.4f (1,075), minimum %.4f (1,15)\n",
+	std::printf("  [FC2] joue : sourire seul y = %.4f (1), les deux a 1 y = %.4f (1,3), les deux a 0,5 : produit %.4f "
+				"(1,075), minimum %.4f (1,15)\n",
 				(double)single, (double)two, (double)product, (double)minimum);
 	ASSERT_TRUE_MSG(std::fabs(single - 1.f) < 1e-6f, "un seul pilote : la corrective dort");
 	ASSERT_TRUE_MSG(std::fabs(two - 1.3f) < 1e-6f, "les deux pilotes pleins : la corrective pleine");
-	ASSERT_TRUE_MSG(std::fabs(product - 1.075f) < 1e-6f && std::fabs(minimum - 1.15f) < 1e-6f, "produit et minimum a mi-course");
+	ASSERT_TRUE_MSG(std::fabs(product - 1.075f) < 1e-6f && std::fabs(minimum - 1.15f) < 1e-6f,
+					"produit et minimum a mi-course");
 }
 
 // -----------------------------------------------------------------------------
@@ -219,7 +229,8 @@ TEST_CASE(NKAnima, FC3_A_shape_driven_by_another_through_a_curve) {
 			a35 = weight;
 		}
 	}
-	std::printf("  [FC3] rampe douce 0,2 -> 0,8 : a 0,35 la joue a fait %.5f de sa course (0,15625 ; la droite donnerait 0,25) ; pire ecart %.2e\n",
+	std::printf("  [FC3] rampe douce 0,2 -> 0,8 : a 0,35 la joue a fait %.5f de sa course (0,15625 ; la droite "
+				"donnerait 0,25) ; pire ecart %.2e\n",
 				(double)a35, (double)worst);
 	ASSERT_TRUE_MSG(worst < 1e-5f, "la corrective suit la courbe de sa pilote");
 }

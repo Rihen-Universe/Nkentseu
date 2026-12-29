@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // Blend/NkInertialize.cpp : la transition par inertie (voir NkInertialize.h).
 // =============================================================================
@@ -13,12 +15,15 @@ namespace nkentseu {
 
 		namespace {
 			uint32 gInertializeMutations = 0u;
+
 			bool Mute(uint32 bit) {
 				return (gInertializeMutations & bit) != 0u;
 			}
+
 			rt::NkRtQuat ToRt(const NkQuatf &q) {
 				return rt::Q(q.x, q.y, q.z, q.w);
 			}
+
 			NkQuatf FromRt(const rt::NkRtQuat &q) {
 				return NkQuatf(q.x, q.y, q.z, q.w);
 			}
@@ -27,6 +32,7 @@ namespace nkentseu {
 		void NkInertializeSetMutations(uint32 bits) noexcept {
 			gInertializeMutations = bits;
 		}
+
 		uint32 NkInertializeMutations() noexcept {
 			return gInertializeMutations;
 		}
@@ -72,11 +78,13 @@ namespace nkentseu {
 		}
 
 		// ── La transition ────────────────────────────────────────────────────────
-		void NkInertialBlend::Start(const NkAnimPose &prev, const NkAnimPose &prevPrev, float32 dt, const NkAnimPose &target, float32 duration) {
+		void NkInertialBlend::Start(const NkAnimPose &prev, const NkAnimPose &prevPrev, float32 dt,
+									const NkAnimPose &target, float32 duration) {
 			mDuration = duration > 1e-6f ? duration : 1e-6f;
 			mArmed = true;
 			mUnit.Set(1.f, 0.f, mDuration);
-			const uint32 n = (uint32)(prev.bones.Size() < target.bones.Size() ? prev.bones.Size() : target.bones.Size());
+			const uint32 n =
+				(uint32)(prev.bones.Size() < target.bones.Size() ? prev.bones.Size() : target.bones.Size());
 			const bool withVelocity = dt > 1e-6f && prevPrev.bones.Size() >= n;
 			const bool noOffset = Mute(NK_InertializeMutation_No_Offset); // MUTATION inertia_no_offset
 			mBones.Resize(n);
@@ -110,7 +118,8 @@ namespace nkentseu {
 				// Echelle.
 				o.ds = rt::Sub(p.s, targetTrs.s);
 			}
-			const uint32 nm = (uint32)(prev.morphs.Size() < target.morphs.Size() ? prev.morphs.Size() : target.morphs.Size());
+			const uint32 nm =
+				(uint32)(prev.morphs.Size() < target.morphs.Size() ? prev.morphs.Size() : target.morphs.Size());
 			mMorphs.Resize(nm);
 			for (uint32 i = 0; i < nm; ++i) {
 				mMorphs[i] = noOffset ? 0.f : prev.morphs[i] - target.morphs[i];

@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKAnimPhysics/NkAutoPose.h
 // -----------------------------------------------------------------------------
@@ -11,6 +14,9 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
 #pragma once
+
+#ifndef __NKENTSEU_NKANIMA_NKAUTOPOSE_H__
+#define __NKENTSEU_NKANIMA_NKAUTOPOSE_H__
 
 /**
  * @file NkAutoPose.h
@@ -35,19 +41,20 @@ namespace nkentseu {
 		struct NkAutoPose {
 			public:
 				/**
-				 * @brief Interpole entre `poseA` et `poseB` (positions monde, linéairement) à `t`, puis corrige l'équilibre de la
-				 *        pose obtenue.
-				 * Avec `plantedMask`, les appuis plantés restent fixes et le reste du corps se décale ; sans, tout le corps se
-				 * décale.
+				 * @brief Interpole entre `poseA` et `poseB` (positions monde, linéairement) à `t`, puis corrige
+				 * l'équilibre de la pose obtenue. Avec `plantedMask`, les appuis plantés restent fixes et le reste du
+				 * corps se décale ; sans, tout le corps se décale.
 				 * @param poseA La première pose : `count` positions monde.
 				 * @param poseB La seconde pose : `count` positions monde.
 				 * @param count Le nombre d'articulations.
 				 * @param t La position entre les deux poses, de 0 (poseA) à 1 (poseB).
 				 * @param mass Les masses des articulations (NkPoseMass), pour le centre de masse.
-				 * @param plantedMask Les articulations plantées (`count` booléens), ou nullptr pour décaler tout le corps.
+				 * @param plantedMask Les articulations plantées (`count` booléens), ou nullptr pour décaler tout le
+				 * corps.
 				 * @param supportPts Les points d'appui au sol, dans le monde.
 				 * @param supportCount Le nombre de points d'appui.
-				 * @param balanceStrength Le dosage, de 0 (interpolation brute) à 1 (centre de masse ramené sur le support).
+				 * @param balanceStrength Le dosage, de 0 (interpolation brute) à 1 (centre de masse ramené sur le
+				 * support).
 				 * @param out Reçoit la pose corrigée (redimensionnée à `count`).
 				 * @param groundNormal La normale du sol (+Y par défaut).
 				 */
@@ -66,3 +73,5 @@ namespace nkentseu {
 
 	} // namespace anim
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKANIMA_NKAUTOPOSE_H__

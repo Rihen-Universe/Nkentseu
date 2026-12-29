@@ -1,5 +1,10 @@
 #pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+
+#ifndef __NKENTSEU_NKANIMA_NKPOSELAYERS_H__
+#define __NKENTSEU_NKANIMA_NKPOSELAYERS_H__
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // Blend/NkPoseLayers.h — LA PILE DE COUCHES DE POSES FABRIQUEES (13/10/2026).
 //
@@ -66,6 +71,7 @@ namespace nkentseu {
 				void Clear() {
 					mLayers.Clear();
 				}
+
 				/**
 				 * @brief Ajoute une couche au-dessus des autres ; la référence rendue se remplit sur place.
 				 * @param name Le nom de la couche.
@@ -73,7 +79,9 @@ namespace nkentseu {
 				 * @param weight Le poids de la couche, de 0 (elle ne touche à rien) à 1.
 				 * @return La couche ajoutée ; la référence reste valide jusqu'au prochain Add ou Clear.
 				 */
-				NkPoseLayer &Add(const char *name, NkPoseLayerMode mode = NkPoseLayerMode::NK_PoseLayerMode_Override, float32 weight = 1.f);
+				NkPoseLayer &Add(const char *name, NkPoseLayerMode mode = NkPoseLayerMode::NK_PoseLayerMode_Override,
+								 float32 weight = 1.f);
+
 				/**
 				 * @brief Le nombre de couches.
 				 * @return Le nombre de couches.
@@ -81,6 +89,7 @@ namespace nkentseu {
 				[[nodiscard]] uint32 Count() const {
 					return (uint32)mLayers.Size();
 				}
+
 				/**
 				 * @brief La couche `i`, de la plus basse (0) à la plus haute.
 				 * @param i L'indice de la couche, inférieur à Count().
@@ -89,6 +98,7 @@ namespace nkentseu {
 				[[nodiscard]] NkPoseLayer &Layer(uint32 i) {
 					return mLayers[i];
 				}
+
 				/**
 				 * @brief La couche `i`, de la plus basse (0) à la plus haute.
 				 * @param i L'indice de la couche, inférieur à Count().
@@ -106,10 +116,10 @@ namespace nkentseu {
 				void Evaluate(const NkAnimPose &base, NkAnimPose &out) const;
 
 				/**
-				 * @brief Qui tient cet os : la part finale de chaque couche de remplacement sur l'os `bone`, et celle de la base,
-				 *        dont la somme vaut 1.
-				 * La part d'une couche de remplacement est ce qu'il reste d'elle après les remplacements posés au-dessus ; une
-				 * couche additive reçoit son poids sur cet os, sans rien retirer aux autres.
+				 * @brief Qui tient cet os : la part finale de chaque couche de remplacement sur l'os `bone`, et celle
+				 * de la base, dont la somme vaut 1. La part d'une couche de remplacement est ce qu'il reste d'elle
+				 * après les remplacements posés au-dessus ; une couche additive reçoit son poids sur cet os, sans rien
+				 * retirer aux autres.
 				 * @param bone L'indice de l'os.
 				 * @param parts Reçoit une part par couche, dans l'ordre des couches.
 				 * @param basePart Reçoit la part de la base.
@@ -122,3 +132,5 @@ namespace nkentseu {
 
 	} // namespace anim
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKANIMA_NKPOSELAYERS_H__

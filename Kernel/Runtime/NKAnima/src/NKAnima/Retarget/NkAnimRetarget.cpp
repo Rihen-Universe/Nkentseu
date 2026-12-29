@@ -1,7 +1,10 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // -----------------------------------------------------------------------------
 // @File    NkAnimRetarget.cpp
 // @Brief   Reciblage d'animation entre squelettes. Voir l'en-tete pour les regles.
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
 
@@ -221,7 +224,8 @@ namespace nkentseu {
 			// Depuis l'unification : les LOCAUX sont convertis UNE fois, ici, par
 			// NkSkeletonDef::FromLocalBind — exactement le chemin qu'un importateur
 			// prendra. Le test 0 verifie que cette conversion se retourne.
-			NkSkeletonDef MakeChain(float32 lift, float32 tiltDeg, const char *prefix, NkVector<NkMat4f> *outLocal = nullptr) {
+			NkSkeletonDef MakeChain(float32 lift, float32 tiltDeg, const char *prefix,
+									NkVector<NkMat4f> *outLocal = nullptr) {
 				NkVector<int32> parents;
 				parents.PushBack(-1);
 				parents.PushBack(0);
@@ -246,13 +250,16 @@ namespace nkentseu {
 					*outLocal = local;
 				return s;
 			}
+
 			bool Near(float32 a, float32 b, float32 eps = 1e-3f) {
 				const float32 d = a - b;
 				return (d < 0.f ? -d : d) <= eps;
 			}
+
 			bool NearV(const NkVec3f &a, const NkVec3f &b, float32 eps = 1e-3f) {
 				return Near(a.x, b.x, eps) && Near(a.y, b.y, eps) && Near(a.z, b.z, eps);
 			}
+
 			bool NearM(const NkMat4f &a, const NkMat4f &b, float32 eps = 1e-4f) {
 				for (int r = 0; r < 4; ++r)
 					for (int c = 0; c < 4; ++c)
@@ -260,6 +267,7 @@ namespace nkentseu {
 							return false;
 				return true;
 			}
+
 			// Position MONDE d'un joint pour une pose LOCALE donnee.
 			NkVec3f WorldOf(const NkSkeletonDef &sk, const NkVector<NkMat4f> &local, uint32 j) {
 				// Par LA conversion du squelette (2026-09-04) -- plus de remontee de
@@ -269,6 +277,7 @@ namespace nkentseu {
 				sk.LocalToWorld(local.Data(), world.Data());
 				return world[j] * NkVec3f{0.f, 0.f, 0.f};
 			}
+
 			// Pose de repos locale de tous les joints (ce que l'ancien `bindLocal` stockait).
 			NkVector<NkMat4f> RestLocal(const NkSkeletonDef &sk) {
 				NkVector<NkMat4f> out;

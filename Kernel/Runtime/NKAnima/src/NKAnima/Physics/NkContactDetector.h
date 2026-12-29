@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKAnimPhysics/NkContactDetector.h
 // -----------------------------------------------------------------------------
@@ -15,6 +18,9 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
 // =============================================================================
 #pragma once
+
+#ifndef __NKENTSEU_NKANIMA_NKCONTACTDETECTOR_H__
+#define __NKENTSEU_NKANIMA_NKCONTACTDETECTOR_H__
 
 /**
  * @file NkContactDetector.h
@@ -36,9 +42,9 @@ namespace nkentseu {
 		 * @ingroup NKAnima
 		 */
 		struct NkGroundContact {
-				bool inContact = false;			  // extrémité au niveau du sol (à `threshold` près)
+				bool inContact = false;				// extrémité au niveau du sol (à `threshold` près)
 				math::NkVec3f point{0.f, 0.f, 0.f}; // extrémité projetée sur le plan du sol
-				float32 penetration = 0.f;		  // >0 sous le sol, <0 au-dessus (distance signée inversée)
+				float32 penetration = 0.f;			// >0 sous le sol, <0 au-dessus (distance signée inversée)
 		};
 
 		/**
@@ -49,8 +55,8 @@ namespace nkentseu {
 			public:
 				/**
 				 * @brief Le contact d'une extrémité avec un sol plan.
-				 * L'extrémité est en contact si sa distance signée au plan est au plus `threshold` (un peu au-dessus du sol
-				 * compte encore).
+				 * L'extrémité est en contact si sa distance signée au plan est au plus `threshold` (un peu au-dessus du
+				 * sol compte encore).
 				 * @param footWorld L'extrémité, dans le monde.
 				 * @param planePoint Un point du plan du sol.
 				 * @param planeNormal La normale du plan, unitaire.
@@ -61,15 +67,16 @@ namespace nkentseu {
 												   const math::NkVec3f &planeNormal, float32 threshold);
 
 				/**
-				 * @brief Détecte les contacts de plusieurs extrémités et rend les points de support (les extrémités en contact,
-				 *        projetées au sol), prêts pour NkBalance::EvaluateStatic.
+				 * @brief Détecte les contacts de plusieurs extrémités et rend les points de support (les extrémités en
+				 * contact, projetées au sol), prêts pour NkBalance::EvaluateStatic.
 				 * @param footWorld Les extrémités, dans le monde.
 				 * @param footCount Le nombre d'extrémités.
 				 * @param planePoint Un point du plan du sol.
 				 * @param planeNormal La normale du plan, unitaire.
 				 * @param threshold La tolérance de contact, en mètres.
 				 * @param outSupport Vidé, puis reçoit les points de support.
-				 * @param outContacts Vidé, puis reçoit le contact de chaque extrémité ; nullptr si le détail n'est pas voulu.
+				 * @param outContacts Vidé, puis reçoit le contact de chaque extrémité ; nullptr si le détail n'est pas
+				 * voulu.
 				 * @return Le nombre d'extrémités en contact.
 				 */
 				static int32 DetectSupportPoints(const math::NkVec3f *footWorld, int32 footCount,
@@ -78,7 +85,8 @@ namespace nkentseu {
 												 NkVector<NkGroundContact> *outContacts = nullptr);
 
 				/**
-				 * @brief L'auto-test du module, sans carte graphique, avec un test d'intégration masse, équilibre et contacts.
+				 * @brief L'auto-test du module, sans carte graphique, avec un test d'intégration masse, équilibre et
+				 * contacts.
 				 * @return true si tous les cas passent.
 				 */
 				static bool SelfTest();
@@ -86,3 +94,5 @@ namespace nkentseu {
 
 	} // namespace anim
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKANIMA_NKCONTACTDETECTOR_H__

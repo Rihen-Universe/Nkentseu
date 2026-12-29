@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // Realtime/NkRtCharacter.cpp — la physique d'animation d'un personnage (voir
 // l'en-tete pour l'ordre d'une image et ses raisons).
@@ -35,8 +37,8 @@ namespace nkentseu {
 				}
 				balance.SetPinnedLegs(rig, ankles.Data(), knees.Data(), (uint32)ankles.Size());
 				(void)springs.Setup(rig, mBindWorld.Data());
-				static const char *const kWords[] = {"ponytail", "hair", "tail", "spring", "jiggle", "cape", "antenna",
-													"meche", "queue", "ressort"};
+				static const char *const kWords[] = {"ponytail", "hair",	"tail",	 "spring", "jiggle",
+													 "cape",	 "antenna", "meche", "queue",  "ressort"};
 				NkSpringParams pr;
 				(void)springs.AddChainsByName(kWords, (uint32)(sizeof(kWords) / sizeof(kWords[0])), pr);
 				(void)ragdoll.Setup(rig, mBindWorld.Data(), &balance.Mass());
@@ -77,7 +79,8 @@ namespace nkentseu {
 					mOut[j] = mAnim[j];
 
 				const NkRagdollPhase phase = ragdoll.Phase();
-				const bool physics = phase == NkRagdollPhase::NK_RagdollPhase_Falling || phase == NkRagdollPhase::NK_RagdollPhase_Ragdoll;
+				const bool physics = phase == NkRagdollPhase::NK_RagdollPhase_Falling ||
+									 phase == NkRagdollPhase::NK_RagdollPhase_Ragdoll;
 				mSupportCount = 0;
 				if (!physics) {
 					// 2. Les appuis : les pieds ANIMES en appui, chacun un petit rectangle.

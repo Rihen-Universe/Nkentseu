@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKAnima/tests/test_events.cpp : LE BANC DES EVENEMENTS D'UN CLIP
 // (Clip/NkClipEvents.h, 14/10/2026).
@@ -38,6 +40,7 @@ namespace {
 				}
 				NkClipEventSetMutations(bits);
 			}
+
 			~Mutations() {
 				NkClipEventSetMutations(0u);
 			}
@@ -90,15 +93,20 @@ TEST_CASE(NKAnima, EV1_Each_event_once_per_cycle) {
 	reader.SetClip(&clip);
 	uint32 readerStep = 0;
 	reader.AddMarker(0.5f, NkString("pied_droit"));
-	reader.SetMarkerCallback([&readerStep](const NkString &) { ++readerStep; });
+	reader.SetMarkerCallback([&readerStep](const NkString &) {
+		// Compte les marqueurs reçus.
+		++readerStep;
+	});
 	reader.Play(NkPlayMode::NK_PlayMode_Loop, 1.f);
 	for (int32 i = 0; i < 180; ++i) {
 		reader.Update(1.f / 60.f);
 	}
-	std::printf("  [EV1] 3 s a 60 Hz : pied_gauche %u (4 : a 0, 1, 2, 3 s), pied_droit %u (3), souffle %u (3), ordre du temps = %d ; "
+	std::printf("  [EV1] 3 s a 60 Hz : pied_gauche %u (4 : a 0, 1, 2, 3 s), pied_droit %u (3), souffle %u (3), ordre "
+				"du temps = %d ; "
 				"pour memoire, le marker du lecteur NkAnimationPlayer a tire %u fois\n",
 				count[0], count[1], count[2], order ? 1 : 0, readerStep);
-	ASSERT_TRUE_MSG(count[0] == 4u && count[1] == 3u && count[2] == 3u, "chaque evenement tire une fois par cycle, meme pose sur une image");
+	ASSERT_TRUE_MSG(count[0] == 4u && count[1] == 3u && count[2] == 3u,
+					"chaque evenement tire une fois par cycle, meme pose sur une image");
 	ASSERT_TRUE_MSG(order, "dans l'ordre du temps");
 }
 
@@ -123,11 +131,14 @@ TEST_CASE(NKAnima, EV2_Time_jumps_and_reverse_play) {
 	for (usize k = 0; correctJump && k < 8u; ++k) {
 		correctJump = jump[k] == expectedJump[k];
 	}
-	const bool backwardCorrect = backward.Size() == 4u && backward[0] == 1u && backward[1] == 0u && backward[2] == 2u && backward[3] == 1u;
+	const bool backwardCorrect =
+		backward.Size() == 4u && backward[0] == 1u && backward[1] == 0u && backward[2] == 2u && backward[3] == 1u;
 	const bool oneCorrect = one.Size() == 2u && one[0] == 1u && one[1] == 2u;
-	std::printf("  [EV2] 0,7 -> 3,2 s : %u evenements (8), dans l'ordre = %d ; 1,6 -> 0,4 s a rebours : %u (4), ordre = %d ; sans boucle 0,3 -> 5 s : "
+	std::printf("  [EV2] 0,7 -> 3,2 s : %u evenements (8), dans l'ordre = %d ; 1,6 -> 0,4 s a rebours : %u (4), ordre "
+				"= %d ; sans boucle 0,3 -> 5 s : "
 				"%u (2) = %d\n",
-				(uint32)jump.Size(), correctJump ? 1 : 0, (uint32)backward.Size(), backwardCorrect ? 1 : 0, (uint32)one.Size(), oneCorrect ? 1 : 0);
+				(uint32)jump.Size(), correctJump ? 1 : 0, (uint32)backward.Size(), backwardCorrect ? 1 : 0,
+				(uint32)one.Size(), oneCorrect ? 1 : 0);
 	ASSERT_TRUE_MSG(correctJump, "un saut de temps traverse tous les cycles, dans l'ordre");
 	ASSERT_TRUE_MSG(backwardCorrect, "a rebours : du plus tard au plus tot");
 	ASSERT_TRUE_MSG(oneCorrect, "un clip qui ne boucle pas : ses evenements une fois");
@@ -140,6 +151,7 @@ TEST_CASE(NKAnima, EV2_Time_jumps_and_reverse_play) {
 	NkVector<uint32> f;
 	q.Collect(1.f, true, 0.6f, 2.6f, f);
 	const bool correctEnd = f.Size() == 4u && f[0] == 0u && f[1] == 1u && f[2] == 0u && f[3] == 1u;
-	std::printf("  [EV2] evenement pose a t = D : %u rencontres (4), ordre milieu / fin / milieu / fin = %d\n", (uint32)f.Size(), correctEnd ? 1 : 0);
+	std::printf("  [EV2] evenement pose a t = D : %u rencontres (4), ordre milieu / fin / milieu / fin = %d\n",
+				(uint32)f.Size(), correctEnd ? 1 : 0);
 	ASSERT_TRUE_MSG(correctEnd, "un evenement pose a la fin du clip tire au debut de chaque cycle, a son rang");
 }

@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKAnima/tests/test_hfsm.cpp — la machine a etats HIERARCHIQUE (2026-09-29).
 //
@@ -104,11 +106,13 @@ namespace {
 			b.PushBack((nk_uint8)((v >> (8 * k)) & 0xFFu));
 		}
 	}
+
 	void PutF32(NkVector<nk_uint8> &b, float32 v) {
 		uint32 u = 0;
 		std::memcpy(&u, &v, 4);
 		PutU32(b, u);
 	}
+
 	void PutStr(NkVector<nk_uint8> &b, const char *s) {
 		const uint32 n = (uint32)std::strlen(s);
 		PutU32(b, n);
@@ -116,6 +120,7 @@ namespace {
 			b.PushBack((nk_uint8)s[i]);
 		}
 	}
+
 	// Un .nkanim ecrit OCTET PAR OCTET d'apres le commentaire de format, pas
 	// par SaveBinary : un aller-retour par le meme code aurait la meme erreur
 	// dans les deux sens. Un os, deux cles (x = 1 puis x = 3).
@@ -124,10 +129,10 @@ namespace {
 		PutU32(b, 0x4E414B4Eu);
 		PutU32(b, version);
 		PutStr(b, "ancien");
-		PutF32(b, 2.f);  // duration
+		PutF32(b, 2.f);	 // duration
 		PutF32(b, 24.f); // fps
-		b.PushBack(1);	   // loop
-		PutU32(b, 1);	   // boneCount
+		b.PushBack(1);	 // loop
+		PutU32(b, 1);	 // boneCount
 		PutStr(b, "os0");
 		b.PushBack(1); // enabled
 		PutU32(b, 2);
@@ -140,15 +145,16 @@ namespace {
 			b.PushBack((nk_uint8)anim::NkInterpMode::NK_InterpMode_Linear);
 		}
 		if (version >= 2) {
-			b.PushBack(1);	 // skeletalLocal
-			PutU32(b, 1);	 // jointParent
+			b.PushBack(1); // skeletalLocal
+			PutU32(b, 1);  // jointParent
 			PutU32(b, (uint32)-1);
-			PutU32(b, 0);	 // inverseBind
-			PutU32(b, 1);	 // topo
+			PutU32(b, 0); // inverseBind
+			PutU32(b, 1); // topo
 			PutU32(b, 0);
 		}
 		return b;
 	}
+
 	// ── L'ORACLE du chemin plat ────────────────────────────────────────────────
 	// NkAnimStateMachine d'AVANT le 2026-09-29 (commit 07a5a050a), recopiee pour
 	// le choix d'etat, le fondu et la pose des clips « legacy » : memes tables
@@ -166,6 +172,7 @@ namespace {
 					mCurrent = (int32)mStates.Size() - 1;
 				return (int32)mStates.Size() - 1;
 			}
+
 			void AddTransition(int32 from, int32 to, const NkString &paramName, Kind kind, float32 threshold,
 							   float32 fadeDur) {
 				Tr tr;
@@ -177,12 +184,15 @@ namespace {
 				tr.fadeDur = fadeDur;
 				mTransitions.PushBack(tr);
 			}
+
 			void SetBool(const NkString &name, bool v) {
 				mBools[name] = v;
 			}
+
 			void SetFloat(const NkString &name, float32 v) {
 				mFloats[name] = v;
 			}
+
 			void ForceState(int32 idx) {
 				if (idx >= 0 && idx < (int32)mStates.Size()) {
 					mCurrent = idx;
@@ -190,13 +200,17 @@ namespace {
 					mFadeT = 0.f;
 				}
 			}
+
 			int32 GetCurrentState() const {
 				return mCurrent;
 			}
+
 			float32 X() const {
 				return mBones.Empty() ? -999.f : mBones[0][3][0];
 			}
+
 			NkVector<NkString> logLines;
+
 			void Update(float32 dt) {
 				if (mCurrent < 0 || mCurrent >= (int32)mStates.Size())
 					return;
@@ -242,6 +256,7 @@ namespace {
 					const anim::NkAnimationClip *clip = nullptr;
 					float32 time = 0.f;
 			};
+
 			struct Tr {
 					int32 from = -1;
 					int32 to = -1;
@@ -250,6 +265,7 @@ namespace {
 					float32 threshold = 0.f;
 					float32 fadeDur = 0.25f;
 			};
+
 			bool CondTrue(const Tr &tr) const {
 				if (tr.kind == Kind::NK_CondKind_Bool_True) {
 					const bool *b = mBools.Find(tr.param);
@@ -259,6 +275,7 @@ namespace {
 				const float32 v = f ? *f : 0.f;
 				return (tr.kind == Kind::NK_CondKind_Float_Greater) ? (v > tr.threshold) : (v < tr.threshold);
 			}
+
 			void Eval(int32 idx, float32 dt, NkVector<math::NkMat4f> &out) {
 				St &st = mStates[(uint32)idx];
 				if (!st.clip)
@@ -270,6 +287,7 @@ namespace {
 				for (uint32 i = 0; i < st.clip->boneCount; i++)
 					out[i] = st.clip->boneTracks[i].Evaluate(st.time);
 			}
+
 			NkVector<St> mStates;
 			NkVector<Tr> mTransitions;
 			NkHashMap<NkString, bool> mBools;
@@ -284,15 +302,19 @@ namespace {
 	// Tirage reproductible (LCG de Numerical Recipes) : une graine = un scenario.
 	struct Random {
 			uint32 e;
+
 			explicit Random(uint32 seed) : e(seed) {
 			}
+
 			uint32 U() {
 				e = e * 1664525u + 1013904223u;
 				return e >> 8;
 			}
+
 			int32 Between(int32 lo, int32 hi) {
 				return lo + (int32)(U() % (uint32)(hi - lo + 1));
 			}
+
 			float32 F(float32 lo, float32 hi) {
 				return lo + (hi - lo) * (float32)(U() % 10001u) / 10000.f;
 			}
@@ -314,7 +336,10 @@ TEST_CASE(NKAnima, HFSM_h0_FlatApiUnchanged) {
 	sm.AddTransition(walk, idle, "speed", Kind::NK_CondKind_Float_Less, 0.2f, 0.f);
 	sm.AddTransition(-1, jump, "jump", Kind::NK_CondKind_Bool_True, 0.f, 0.f);
 	int32 starts = 0, ends = 0;
-	sm.SetTransitionCallback([&](const NkString &, const NkString &, bool finished) { (finished ? ends : starts)++; });
+	sm.SetTransitionCallback([&](const NkString &, const NkString &, bool finished) {
+		// Compte les fins et les débuts de transition.
+		(finished ? ends : starts)++;
+	});
 	sm.Update(0.1f);
 	ASSERT_EQUAL(idle, sm.GetCurrentState());
 	sm.SetFloat("speed", 0.6f);
@@ -445,7 +470,7 @@ TEST_CASE(NKAnima, HFSM_h1_SubMachineEntryExit) {
 	ASSERT_EQUAL(1, sm.GetStateDepth(idle));
 	ASSERT_EQUAL(idle, sm.GetEntryState(ground)); // par defaut : le premier enfant
 	ASSERT_TRUE(sm.SetEntryState(ground, walk));
-	ASSERT_FALSE(sm.SetEntryState(ground, outside)); // pas un enfant : refuse
+	ASSERT_FALSE(sm.SetEntryState(ground, outside));		 // pas un enfant : refuse
 	ASSERT_EQUAL(-1, sm.AddEmptyState("orphelin", outside)); // parent qui n'est pas une sous-machine
 	int32 t = sm.AddTransitionEx(outside, ground, 0.f);
 	sm.AddCondition(t, "entrer", Kind::NK_CondKind_Bool_True);
@@ -489,7 +514,10 @@ TEST_CASE(NKAnima, HFSM_h2_AnyStatePerLevel) {
 	sm.AddCondition(tRoot, "mort", Kind::NK_CondKind_Trigger);
 	ASSERT_EQUAL(-1, sm.AddAnyStateTransition(p.idle, dead, 0.f)); // une feuille n'est pas une portee
 	int32 switches = 0;
-	sm.SetTransitionCallback([&](const NkString &, const NkString &, bool finished) { switches += finished ? 0 : 1; });
+	sm.SetTransitionCallback([&](const NkString &, const NkString &, bool finished) {
+		// Compte les transitions terminées.
+		switches += finished ? 0 : 1;
+	});
 
 	sm.SetBool("lourd", true);
 	sm.Update(0.1f);
@@ -620,10 +648,10 @@ TEST_CASE(NKAnima, HFSM_h5_FadeBetweenLevels) {
 	anim::NkAnimationClip c0 = ClipX("sol", 0.f);
 	anim::NkAnimationClip c2 = ClipX("haut", 10.f);
 	SM sm;
-	const int32 low = sm.AddState("bas", &c0);			 // niveau 0
-	const int32 air = sm.AddSubMachine("Air");			 // niveau 0
-	const int32 summit = sm.AddSubMachine("Cime", air);	 // niveau 1
-	const int32 top = sm.AddState(summit, "haut", &c2);	 // niveau 2
+	const int32 low = sm.AddState("bas", &c0);			// niveau 0
+	const int32 air = sm.AddSubMachine("Air");			// niveau 0
+	const int32 summit = sm.AddSubMachine("Cime", air); // niveau 1
+	const int32 top = sm.AddState(summit, "haut", &c2); // niveau 2
 	ASSERT_EQUAL(2, sm.GetStateDepth(top));
 	const int32 t = sm.AddTransitionEx(low, air, 1.f);
 	sm.AddCondition(t, "monter", Kind::NK_CondKind_Bool_True);
@@ -799,15 +827,15 @@ namespace {
 		NkVector<nk_uint8> b;
 		PutU32(b, 0x4E414B4Eu); // 'NKAN'
 		PutU32(b, 3);
-		PutStr(b, "");   // nom
-		PutF32(b, 0.f);  // duration
+		PutStr(b, "");	 // nom
+		PutF32(b, 0.f);	 // duration
 		PutF32(b, 30.f); // fps
-		b.PushBack(1);	   // loop
-		PutU32(b, 0);	   // boneCount
-		b.PushBack(0);	   // skeletalLocal
-		PutU32(b, 0);	   // jointParent
-		PutU32(b, 0);	   // inverseBind
-		PutU32(b, 0);	   // topo
+		b.PushBack(1);	 // loop
+		PutU32(b, 0);	 // boneCount
+		b.PushBack(0);	 // skeletalLocal
+		PutU32(b, 0);	 // jointParent
+		PutU32(b, 0);	 // inverseBind
+		PutU32(b, 0);	 // topo
 		for (usize i = 8; i < ctl.Size(); ++i) {
 			b.PushBack(ctl[i]);
 		}
@@ -921,8 +949,8 @@ TEST_CASE(NKAnima, HFSM_h9_OneDefinitionTwoCharacters) {
 		ASSERT_EQUAL(r1.sm.GetCurrentState(), e1.current);
 		ASSERT_EQUAL(r2.sm.GetCurrentState(), e2.current);
 	}
-	ASSERT_EQUAL(r1.jump, e1.current);	  // le premier a saute
-	ASSERT_EQUAL(r2.idle, e2.current);	  // le second est retombe
+	ASSERT_EQUAL(r1.jump, e1.current); // le premier a saute
+	ASSERT_EQUAL(r2.idle, e2.current); // le second est retombe
 	// Un index perime (modele change) repart de l'entree au lieu de lire n'importe quoi.
 	SM::NkRuntime wrong;
 	wrong.current = 999;
@@ -931,13 +959,13 @@ TEST_CASE(NKAnima, HFSM_h9_OneDefinitionTwoCharacters) {
 	ASSERT_EQUAL(shared.idle, shared.sm.GetCurrentState());
 }
 
-// (h10) (10/12/2026) NK_CondKind_Time_In_State compte depuis le DEBUT du clip de l'etat source, fondu d'entree compris (le temps de
-// sortie de Unity). ECRIT AVANT LA MESURE : pas de 1/64 s (exact en binaire) ; A -> B si go, fondu 0,25 s (16 pas) ;
-// B -> C apres 1,4 s dans B, fondu 0,25 s. go est pose avant le pas 161 : le fondu vers B se joue aux pas 161 a 176, le
-// clip de B part au pas 161. Le fondu B -> C doit partir au pas 250 (B a joue (250 - 160) / 64 = 1,40625 s, le premier
-// pas ou 1,4 est atteint), et GetTimeInState(B) vaut 0,25 au pas 176 (le fondu d'entree deja joue). L'ancien contrat
-// (depuis la fin du fondu) partait au pas 266 et rendait 0 au pas 176.
-// Contre-epreuve dans le MEME binaire : NK_RT_MUTATION=exit_from_fade_end remet l'ancien contrat ; ce test doit ROUGIR.
+// (h10) (10/12/2026) NK_CondKind_Time_In_State compte depuis le DEBUT du clip de l'etat source, fondu d'entree compris
+// (le temps de sortie de Unity). ECRIT AVANT LA MESURE : pas de 1/64 s (exact en binaire) ; A -> B si go, fondu 0,25 s
+// (16 pas) ; B -> C apres 1,4 s dans B, fondu 0,25 s. go est pose avant le pas 161 : le fondu vers B se joue aux pas
+// 161 a 176, le clip de B part au pas 161. Le fondu B -> C doit partir au pas 250 (B a joue (250 - 160) / 64 = 1,40625
+// s, le premier pas ou 1,4 est atteint), et GetTimeInState(B) vaut 0,25 au pas 176 (le fondu d'entree deja joue).
+// L'ancien contrat (depuis la fin du fondu) partait au pas 266 et rendait 0 au pas 176. Contre-epreuve dans le MEME
+// binaire : NK_RT_MUTATION=exit_from_fade_end remet l'ancien contrat ; ce test doit ROUGIR.
 TEST_CASE(NKAnima, HFSM_h10_AfterFromClipStart) {
 	const char *mut = env::GetEnvVar("NK_RT_MUTATION");
 	const bool previous = mut != nullptr && NkString(mut) == NkString("exit_from_fade_end");

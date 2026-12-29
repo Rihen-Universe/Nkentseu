@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // Realtime/NkLiveBalance.cpp — l'equilibre en temps reel (voir l'en-tete).
 // =============================================================================
@@ -14,9 +16,11 @@ namespace nkentseu {
 				struct P2 {
 						float32 x, z;
 				};
+
 				float32 Cross(const P2 &o, const P2 &a, const P2 &b) {
 					return (a.x - o.x) * (b.z - o.z) - (a.z - o.z) * (b.x - o.x);
 				}
+
 				/// Enveloppe convexe (chaine monotone d'Andrew), sens trigonometrique.
 				uint32 ConvexHull(P2 *p, uint32 n, P2 *h) {
 					// Tri par insertion (n <= 32).
@@ -47,6 +51,7 @@ namespace nkentseu {
 					}
 					return k > 1 ? k - 1 : k;
 				}
+
 				float32 DistSegment(const P2 &q, const P2 &a, const P2 &b) {
 					const float32 ux = b.x - a.x, uz = b.z - a.z;
 					const float32 l2 = ux * ux + uz * uz;
@@ -55,6 +60,7 @@ namespace nkentseu {
 					const float32 dx = q.x - (a.x + ux * t), dz = q.z - (a.z + uz * t);
 					return std::sqrt(dx * dx + dz * dz);
 				}
+
 				float32 HullMargin(const P2 &q, const P2 *h, uint32 k) {
 					if (k == 0)
 						return -1e30f;
@@ -114,7 +120,8 @@ namespace nkentseu {
 				return mPelvis >= 0;
 			}
 
-			void NkLiveBalance::SetPinnedLegs(const NkRtRig &rig, const uint32 *ankles, const uint32 *knees, uint32 count) {
+			void NkLiveBalance::SetPinnedLegs(const NkRtRig &rig, const uint32 *ankles, const uint32 *knees,
+											  uint32 count) {
 				const float32 total = mMass.TotalMass();
 				if (total <= 0.f || ankles == nullptr) {
 					mFollow = 1.f;

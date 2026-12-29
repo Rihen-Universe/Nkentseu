@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKAnimPhysics/NkBalance.cpp — implémentation (voir NkBalance.h)
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
@@ -52,8 +55,7 @@ namespace nkentseu {
 			for (int64 i = 1; i < (int64)p.Size(); ++i) {
 				NkVec2f key = p[(nk_size)i];
 				int64 j = i - 1;
-				while (j >= 0 && (p[(nk_size)j].x > key.x ||
-								  (p[(nk_size)j].x == key.x && p[(nk_size)j].y > key.y))) {
+				while (j >= 0 && (p[(nk_size)j].x > key.x || (p[(nk_size)j].x == key.x && p[(nk_size)j].y > key.y))) {
 					p[(nk_size)(j + 1)] = p[(nk_size)j];
 					--j;
 				}
@@ -74,16 +76,14 @@ namespace nkentseu {
 			NkVector<NkVec2f> h;
 			// bas
 			for (int64 i = 0; i < n; ++i) {
-				while (h.Size() >= 2 &&
-					   Cross2(h[h.Size() - 2], h[h.Size() - 1], pts[(nk_size)i]) <= 0.f)
+				while (h.Size() >= 2 && Cross2(h[h.Size() - 2], h[h.Size() - 1], pts[(nk_size)i]) <= 0.f)
 					h.PopBack();
 				h.PushBack(pts[(nk_size)i]);
 			}
 			// haut
 			const int64 lower = (int64)h.Size() + 1;
 			for (int64 i = n - 2; i >= 0; --i) {
-				while ((int64)h.Size() >= lower &&
-					   Cross2(h[h.Size() - 2], h[h.Size() - 1], pts[(nk_size)i]) <= 0.f)
+				while ((int64)h.Size() >= lower && Cross2(h[h.Size() - 2], h[h.Size() - 1], pts[(nk_size)i]) <= 0.f)
 					h.PopBack();
 				h.PushBack(pts[(nk_size)i]);
 			}

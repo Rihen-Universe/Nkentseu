@@ -1,5 +1,10 @@
 #pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+
+#ifndef __NKENTSEU_NKANIMA_NKRIGDOCUMENT_H__
+#define __NKENTSEU_NKANIMA_NKRIGDOCUMENT_H__
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // Rig/ — le rig 3D : armature editable (tete/queue/roulis), rig automatique, document du rig.
 // -----------------------------------------------------------------------------
 // FICHIER: NKAnima/Rig/NkRigDocument.h
@@ -54,10 +59,10 @@ namespace nkentseu {
 
 		/**
 		 * @brief Le document du rig, et sa pile d'annulation.
-		 * Chaque opération prend une photo des parties qu'elle touche avant d'agir ; annuler rend la photo, refaire rend
-		 * l'état d'après. L'interface (Ctrl+Z) et l'IA appellent ces opérations : aucune n'écrit de code d'annulation. Un
-		 * trait de pinceau est une seule entrée (BeginStroke à EndStroke), un curseur qu'on glisse aussi. Sans interface ;
-		 * utilisé depuis un seul fil.
+		 * Chaque opération prend une photo des parties qu'elle touche avant d'agir ; annuler rend la photo, refaire
+		 * rend l'état d'après. L'interface (Ctrl+Z) et l'IA appellent ces opérations : aucune n'écrit de code
+		 * d'annulation. Un trait de pinceau est une seule entrée (BeginStroke à EndStroke), un curseur qu'on glisse
+		 * aussi. Sans interface ; utilisé depuis un seul fil.
 		 * @ingroup NKAnima
 		 */
 		class NkRigDocument {
@@ -82,6 +87,7 @@ namespace nkentseu {
 				uint32 revision = 0;
 				/// Les parties touchees depuis le dernier `TakeChanges` (masque NkRigPart).
 				uint32 changes = 0;
+
 				/**
 				 * @brief Les parties touchées depuis le dernier appel, puis remise à zéro.
 				 * @return Un masque de NkRigPart.
@@ -108,8 +114,8 @@ namespace nkentseu {
 				 * @brief Prend la photo des parties avant une opération.
 				 * @param label Le nom de l'opération, montré par l'interface (copié).
 				 * @param parts Les parties gardées (masque de NkRigPart).
-				 * @param fusion 0 pour une nouvelle entrée ; une clé non nulle, répétée juste après la même, reste dans la même
-				 *               entrée (un curseur).
+				 * @param fusion 0 pour une nouvelle entrée ; une clé non nulle, répétée juste après la même, reste dans
+				 * la même entrée (un curseur).
 				 */
 				void Begin(const char *label, uint32 parts, uint32 fusion = 0);
 				/**
@@ -117,11 +123,12 @@ namespace nkentseu {
 				 */
 				void Cancel();
 				/**
-				 * @brief Marque des parties modifiées (revision, changes). Les opérations l'appellent ; à appeler après une
-				 *        modification directe des champs.
+				 * @brief Marque des parties modifiées (revision, changes). Les opérations l'appellent ; à appeler après
+				 * une modification directe des champs.
 				 * @param parts Les parties modifiées (masque de NkRigPart).
 				 */
 				void Touch(uint32 parts);
+
 				/**
 				 * @brief Une opération peut-elle être annulée ?
 				 * @return true si la pile d'annulation n'est pas vide.
@@ -129,6 +136,7 @@ namespace nkentseu {
 				bool CanUndo() const {
 					return !mUndo.Empty();
 				}
+
 				/**
 				 * @brief Une opération peut-elle être rétablie ?
 				 * @return true si la pile de rétablissement n'est pas vide.
@@ -136,6 +144,7 @@ namespace nkentseu {
 				bool CanRedo() const {
 					return !mRedo.Empty();
 				}
+
 				/**
 				 * @brief Annule la dernière opération.
 				 * @return false si rien n'est à annuler ou si un trait est en cours.
@@ -156,6 +165,7 @@ namespace nkentseu {
 				 * @return Le nom, possédé par le document ; "" sans opération.
 				 */
 				const char *RedoLabel() const;
+
 				/**
 				 * @brief La profondeur de la pile d'annulation.
 				 * @return Le nombre d'opérations annulables.
@@ -163,6 +173,7 @@ namespace nkentseu {
 				uint32 UndoDepth() const {
 					return (uint32)mUndo.Size();
 				}
+
 				/**
 				 * @brief Vide l'historique (annuler et rétablir).
 				 */
@@ -180,12 +191,12 @@ namespace nkentseu {
 				 * @param tail La queue.
 				 * @param parent L'indice du parent ; -1 pour une racine.
 				 * @param connected true : la tête est collée à la queue du parent.
-				 * @param fusion Une clé non nulle : le geste qui suit (la queue qui suit la souris, même clé) reste dans la même
-				 *               entrée.
+				 * @param fusion Une clé non nulle : le geste qui suit (la queue qui suit la souris, même clé) reste
+				 * dans la même entrée.
 				 * @return L'indice du nouvel os.
 				 */
-				int32 AddBone(const char *name, const math::NkVec3f &head, const math::NkVec3f &tail, int32 parent, bool connected,
-							  uint32 fusion = 0);
+				int32 AddBone(const char *name, const math::NkVec3f &head, const math::NkVec3f &tail, int32 parent,
+							  bool connected, uint32 fusion = 0);
 				/**
 				 * @brief Ajoute un enfant connecté qui part de la queue d'un os ; annulable.
 				 * @param i L'indice de l'os parent.
@@ -291,15 +302,16 @@ namespace nkentseu {
 				 */
 				bool MoveLandmark(const char *id, const math::NkVec3f &p, uint32 fusion = 0);
 				/**
-				 * @brief Construit l'armature et les contrôles depuis les repères, et les poids si demandé : une seule entrée
-				 *        d'annulation pour le tout.
+				 * @brief Construit l'armature et les contrôles depuis les repères, et les poids si demandé : une seule
+				 * entrée d'annulation pour le tout.
 				 * @param t Le gabarit.
 				 * @param autoWeights true pour calculer aussi les poids.
 				 * @param method La méthode des poids automatiques.
 				 * @param report Optionnel (nullptr) : reçoit le compte rendu des poids.
 				 * @return false si la construction échoue.
 				 */
-				bool BuildRig(NkRigTemplate t, bool autoWeights, NkAutoWeightMethod method, NkAutoWeightReport *report = nullptr);
+				bool BuildRig(NkRigTemplate t, bool autoWeights, NkAutoWeightMethod method,
+							  NkAutoWeightReport *report = nullptr);
 				/**
 				 * @brief L'armature depuis des joints existants (un glTF déjà riggé), sans annulation.
 				 * @param world Le repère monde de chaque joint.
@@ -309,8 +321,8 @@ namespace nkentseu {
 				 */
 				void ImportJoints(const math::NkMat4f *world, const int32 *parent, const NkString *names, uint32 n);
 				/**
-				 * @brief Les contrôles du gabarit sur l'armature telle qu'elle est, par les noms du gabarit : un rig importé puis
-				 *        renommé reçoit ses IK ; annulable.
+				 * @brief Les contrôles du gabarit sur l'armature telle qu'elle est, par les noms du gabarit : un rig
+				 * importé puis renommé reçoit ses IK ; annulable.
 				 * @param t Le gabarit.
 				 * @return Le nombre de contrôles ; 0 si aucun nom n'est reconnu (rien n'est fait).
 				 */
@@ -338,11 +350,13 @@ namespace nkentseu {
 				 * @param n Le nombre de sommets.
 				 * @return Le nombre de sommets changés.
 				 */
-				uint32 Dab(int32 bone, const NkWeightBrush &brush, const uint32 *verts, const float32 *factors, uint32 n);
+				uint32 Dab(int32 bone, const NkWeightBrush &brush, const uint32 *verts, const float32 *factors,
+						   uint32 n);
 				/**
 				 * @brief Fin du trait ; un trait qui n'a rien change est retire de l'historique.
 				 */
 				void EndStroke();
+
 				/**
 				 * @brief Un trait est-il en cours ?
 				 * @return true entre BeginStroke et EndStroke.
@@ -350,6 +364,7 @@ namespace nkentseu {
 				bool InStroke() const {
 					return mStroke;
 				}
+
 				/**
 				 * @brief Pose le poids d'un os sur un sommet ; annulable.
 				 * @param v L'indice du sommet.
@@ -380,6 +395,7 @@ namespace nkentseu {
 				 * @return Le nombre de sommets écrits.
 				 */
 				uint32 MirrorWeights(bool fromLeft);
+
 				/**
 				 * @brief Vérifie les poids.
 				 * @return Le résultat de NkCheckWeights.
@@ -423,8 +439,8 @@ namespace nkentseu {
 				 */
 				NkString RenameShape(uint32 k, const char *name);
 				/**
-				 * @brief La valeur d'une forme, comme un curseur : les valeurs successives d'une même forme fusionnent en une
-				 *        entrée.
+				 * @brief La valeur d'une forme, comme un curseur : les valeurs successives d'une même forme fusionnent
+				 * en une entrée.
 				 * @param k L'indice de la forme.
 				 * @param v La valeur.
 				 */
@@ -452,11 +468,11 @@ namespace nkentseu {
 				 * @param delta Le déplacement, dans l'espace du modèle.
 				 * @param fusion La clé de fusion (0 : nouvelle entrée).
 				 */
-				void MoveShapeVertices(uint32 k, const uint32 *verts, const float32 *factors, uint32 n, const math::NkVec3f &delta,
-									   uint32 fusion = 0);
+				void MoveShapeVertices(uint32 k, const uint32 *verts, const float32 *factors, uint32 n,
+									   const math::NkVec3f &delta, uint32 fusion = 0);
 				/**
-				 * @brief Un coup de pinceau de sculpture (Lisser, Gonfler, Dégonfler, Effacer) ; avec la même clé `fusion`, le
-				 *        trait entier est une seule entrée.
+				 * @brief Un coup de pinceau de sculpture (Lisser, Gonfler, Dégonfler, Effacer) ; avec la même clé
+				 * `fusion`, le trait entier est une seule entrée.
 				 * @param k L'indice de la forme.
 				 * @param brush Le pinceau.
 				 * @param verts Les sommets touchés.
@@ -465,8 +481,8 @@ namespace nkentseu {
 				 * @param amount La hauteur de Gonfler ou Dégonfler, dans l'unité du maillage.
 				 * @param fusion La clé de fusion (0 : nouvelle entrée).
 				 */
-				void SculptShape(uint32 k, NkShapeBrush brush, const uint32 *verts, const float32 *factors, uint32 n, float32 amount,
-								 uint32 fusion = 0);
+				void SculptShape(uint32 k, NkShapeBrush brush, const uint32 *verts, const float32 *factors, uint32 n,
+								 float32 amount, uint32 fusion = 0);
 				/**
 				 * @brief Verrouille ou libère les poids d'un os ; annulable.
 				 * @param bone L'indice de l'os.
@@ -474,7 +490,8 @@ namespace nkentseu {
 				 */
 				void LockBoneWeights(uint32 bone, bool on);
 				/**
-				 * @brief Le dégradé : des poids visés par sommet (NkApplyWeightValues), en une seule entrée d'annulation.
+				 * @brief Le dégradé : des poids visés par sommet (NkApplyWeightValues), en une seule entrée
+				 * d'annulation.
 				 * @param bone L'os peint.
 				 * @param verts Les sommets.
 				 * @param values Le poids visé de chaque sommet.
@@ -483,7 +500,8 @@ namespace nkentseu {
 				 * @param brush Les réglages (normalisation, symétrie).
 				 * @return Le nombre de sommets changés.
 				 */
-				uint32 WeightValues(int32 bone, const uint32 *verts, const float32 *values, uint32 n, float32 force, const NkWeightBrush &brush);
+				uint32 WeightValues(int32 bone, const uint32 *verts, const float32 *values, uint32 n, float32 force,
+									const NkWeightBrush &brush);
 				/**
 				 * @brief Le miroir X d'une forme ; annulable.
 				 * @param k L'indice de la forme.
@@ -491,16 +509,16 @@ namespace nkentseu {
 				 */
 				int32 MirrorShape(uint32 k);
 				/**
-				 * @brief Des formes de visage de départ, par déformation de zones de la tête (au-dessus du repère « menton », ou
-				 *        de l'os « head ») ; annulable.
+				 * @brief Des formes de visage de départ, par déformation de zones de la tête (au-dessus du repère «
+				 * menton », ou de l'os « head ») ; annulable.
 				 * @param names Les formes voulues, parmi FaceShapeNames.
 				 * @param reason Optionnel (nullptr) : reçoit la raison d'un refus.
 				 * @return Le nombre de formes créées.
 				 */
 				uint32 AddFaceShapes(const NkVector<NkString> &names, NkString *reason = nullptr);
 				/**
-				 * @brief Les noms des formes de visage connues (machoire_ouverte, sourire, joues_gonflees, sourcils_leves,
-				 *        clin_oeil.L, clin_oeil.R, levres_pincees).
+				 * @brief Les noms des formes de visage connues (machoire_ouverte, sourire, joues_gonflees,
+				 * sourcils_leves, clin_oeil.L, clin_oeil.R, levres_pincees).
 				 * @param n Reçoit le nombre de noms.
 				 * @return Les noms, chaînes statiques.
 				 */
@@ -518,6 +536,7 @@ namespace nkentseu {
 						NkRigTemplate rigTemplate = NkRigTemplate::NK_RigTemplate_Humanoid;
 						NkVector<float32> shapeValues; ///< (27/12/2026) NK_RigPart_Values
 				};
+
 				Photo Capture(const char *label, uint32 parts) const;
 				void Restore(const Photo &p);
 				NkVector<Photo> mUndo, mRedo;
@@ -528,3 +547,5 @@ namespace nkentseu {
 
 	} // namespace anim
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKANIMA_NKRIGDOCUMENT_H__

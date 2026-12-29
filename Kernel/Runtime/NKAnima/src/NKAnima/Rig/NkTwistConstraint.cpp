@@ -1,8 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// (08/12/2026, etude-rig-tripo-10) La contrainte des os de torsion : voir NkTwistConstraint.h.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// (08/12/2026) La contrainte des os de torsion : voir NkTwistConstraint.h.
 #include "NKAnima/Rig/NkTwistConstraint.h"
 #include "NKAnima/Realtime/NkRtMath.h"
-#include "NKPlatform/NkEnv.h" // (08/12/2026, etude-rig-tripo-15) contre-epreuve B1 : env::GetEnvVar
+#include "NKPlatform/NkEnv.h" // (08/12/2026) contre-epreuve B1 : env::GetEnvVar
 
 namespace nkentseu {
 	namespace anim {
@@ -16,7 +18,7 @@ namespace nkentseu {
 				return rt::QNormalize(rt::QMul(rt::QFromMat(world[x]), rt::QConj(rt::QFromMat(rest[x]))));
 			}
 
-			// (08/12/2026, etude-rig-tripo-15) Contre-epreuve B1 de CRITERES_14 : lue une fois par processus.
+			// (08/12/2026) Contre-epreuve B1 de CRITERES_14 : lue une fois par processus.
 			bool MutationB1() {
 				static const int32 read = []() -> int32 {
 					const char *v = env::GetEnvVar("NK_RIG14_MUTATION_B1");
@@ -24,8 +26,9 @@ namespace nkentseu {
 				}();
 				return read == 1;
 			}
-			// (08/12/2026, etude-rig-tripo-34) Contre-epreuve du banc --banc-aide (CRITERES_34 section 3) : NK_RIG34_MUT=1, le
-			// lien d'aide suit q entier (la torsion n'est pas retiree). Lue une fois par processus.
+
+			// (08/12/2026) Contre-epreuve du banc --banc-aide (CRITERES_34 section 3) :
+			// NK_RIG34_MUT=1, le lien d'aide suit q entier (la torsion n'est pas retiree). Lue une fois par processus.
 			bool HelperMutated() {
 				static const int32 read = []() -> int32 {
 					const char *v = env::GetEnvVar("NK_RIG34_MUT");
@@ -41,8 +44,9 @@ namespace nkentseu {
 			const uint32 n = armature.Count();
 			for (uint32 i = 0; i < n; ++i) {
 				const NkArmatureBone &b = armature.bones[i];
-				// (08/12/2026, etude-rig-tripo-34) l'os d'aide : un lien kind 1, u = l'axe tete -> queue de S au repos. Sans
-				// swingSource (tous les rigs d'avant NK_RIG34_AIDE), aucun lien de plus : les liens de torsion sont les memes.
+				// (08/12/2026) l'os d'aide : un lien kind 1, u = l'axe tete -> queue de S au repos.
+				// Sans swingSource (tous les rigs d'avant NK_RIG34_AIDE), aucun lien de plus : les liens de torsion
+				// sont les memes.
 				if (!b.swingSource.Empty() && b.parent >= 0) {
 					const int32 sa = armature.Find(b.swingSource.CStr());
 					if (sa >= 0 && (uint32)sa != i) {
@@ -78,8 +82,8 @@ namespace nkentseu {
 			return (uint32)mLinks.Size();
 		}
 
-		float32 NkTwistConstraint::TwistAngle(const math::NkMat4f *world, const math::NkMat4f *rest, int32 bone, int32 parent,
-											  const math::NkVec3f &axis) {
+		float32 NkTwistConstraint::TwistAngle(const math::NkMat4f *world, const math::NkMat4f *rest, int32 bone,
+											  int32 parent, const math::NkVec3f &axis) {
 			rt::NkRtQuat q = rt::QMul(rt::QConj(Delta(world, rest, parent)), Delta(world, rest, bone));
 			if (q.w < 0.f) {
 				q = rt::Q(-q.x, -q.y, -q.z, -q.w);
@@ -101,15 +105,20 @@ namespace nkentseu {
 			for (uint32 k = 0; k < (uint32)mLinks.Size(); ++k) {
 				const NkTwistLink &l = mLinks[k];
 				if (l.kind == 1u) {
-					// (08/12/2026, etude-rig-tripo-34) LE DEMI-BALANCEMENT de l'os d'aide (NkTwistConstraint.h, NkTwistLink::kind).
-					rt::NkRtQuat q = rt::QMul(rt::QConj(Delta(world, rest, l.sourceParent)), Delta(world, rest, l.source));
+					// (08/12/2026) LE DEMI-BALANCEMENT de l'os d'aide (NkTwistConstraint.h,
+					// NkTwistLink::kind).
+					rt::NkRtQuat q =
+						rt::QMul(rt::QConj(Delta(world, rest, l.sourceParent)), Delta(world, rest, l.source));
 					if (q.w < 0.f) {
 						q = rt::Q(-q.x, -q.y, -q.z, -q.w);
 					}
 					const float32 tu = q.x * l.axis.x + q.y * l.axis.y + q.z * l.axis.z;
 					const float32 nt = math::NkSqrt(tu * tu + q.w * q.w);
-					const rt::NkRtQuat qt = nt > 1e-12f ? rt::Q(tu * l.axis.x / nt, tu * l.axis.y / nt, tu * l.axis.z / nt, q.w / nt) : rt::QIdentity();
-					rt::NkRtQuat sw = HelperMutated() ? q : rt::QMul(q, rt::QConj(qt)); // MUTATION (NK_RIG34_MUT=1 seulement) : q
+					const rt::NkRtQuat qt =
+						nt > 1e-12f ? rt::Q(tu * l.axis.x / nt, tu * l.axis.y / nt, tu * l.axis.z / nt, q.w / nt)
+									: rt::QIdentity();
+					rt::NkRtQuat sw =
+						HelperMutated() ? q : rt::QMul(q, rt::QConj(qt)); // MUTATION (NK_RIG34_MUT=1 seulement) : q
 					if (sw.w < 0.f) {
 						sw = rt::Q(-sw.x, -sw.y, -sw.z, -sw.w);
 					}
@@ -125,8 +134,10 @@ namespace nkentseu {
 					const math::NkMat4f &ra = rest[l.bone];
 					const math::NkMat4f &rpa = rest[(uint32)l.parent];
 					math::NkMat4f ma = ra;
-					rt::SetAxes(ma, rt::QRotate(tota, rt::AxisX(ra)), rt::QRotate(tota, rt::AxisY(ra)), rt::QRotate(tota, rt::AxisZ(ra)));
-					rt::SetOrigin(ma, rt::Add(rt::Origin(world[(uint32)l.parent]), rt::QRotate(dpa, rt::Sub(rt::Origin(ra), rt::Origin(rpa)))));
+					rt::SetAxes(ma, rt::QRotate(tota, rt::AxisX(ra)), rt::QRotate(tota, rt::AxisY(ra)),
+								rt::QRotate(tota, rt::AxisZ(ra)));
+					rt::SetOrigin(ma, rt::Add(rt::Origin(world[(uint32)l.parent]),
+											  rt::QRotate(dpa, rt::Sub(rt::Origin(ra), rt::Origin(rpa)))));
 					world[l.bone] = ma;
 					continue;
 				}
@@ -137,16 +148,19 @@ namespace nkentseu {
 				const math::NkMat4f &rt0 = rest[l.bone];
 				const math::NkMat4f &rp = rest[(uint32)l.parent];
 				math::NkMat4f m = rt0;
-				rt::SetAxes(m, rt::QRotate(tot, rt::AxisX(rt0)), rt::QRotate(tot, rt::AxisY(rt0)), rt::QRotate(tot, rt::AxisZ(rt0)));
-				rt::SetOrigin(m, rt::Add(rt::Origin(world[(uint32)l.parent]), rt::QRotate(dp, rt::Sub(rt::Origin(rt0), rt::Origin(rp)))));
+				rt::SetAxes(m, rt::QRotate(tot, rt::AxisX(rt0)), rt::QRotate(tot, rt::AxisY(rt0)),
+							rt::QRotate(tot, rt::AxisZ(rt0)));
+				rt::SetOrigin(m, rt::Add(rt::Origin(world[(uint32)l.parent]),
+										 rt::QRotate(dp, rt::Sub(rt::Origin(rt0), rt::Origin(rp)))));
 				world[l.bone] = m;
 			}
 		}
 
 		uint32 NkTwistConstraint::ApplyToSkin(math::NkMat4f *skin, const math::NkMat4f *inverseBind, uint32 n) const {
-			// (08/12/2026, etude-rig-tripo-15) La mutation de -14 (contre-epreuve prealable de B1, CRITERES_14) etait
+			// (08/12/2026) La mutation de -14 (contre-epreuve prealable de B1, CRITERES_14) etait
 			// ecrite EN DUR dans ce source (deux blocs « MUTATION TEMPORAIRE ») : elle ne s'active plus que par
-			// NK_RIG14_MUTATION_B1=1, comme les autres mutations du banc. Sans la variable : le code d'avant -14, au bit.
+			// NK_RIG14_MUTATION_B1=1, comme les autres mutations du banc. Sans la variable : le code d'avant -14, au
+			// bit.
 			const bool mutationB1 = MutationB1();
 			// MUTATION (NK_RIG14_MUTATION_B1=1 seulement) : sans lien, tous les os par l'aller-retour.
 			if (mutationB1 && skin != nullptr && inverseBind != nullptr && mLinks.Empty()) {
