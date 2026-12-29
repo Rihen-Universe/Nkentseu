@@ -1,14 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NkImeTest — test minimal du clavier logiciel / IME.
-//
-// Ne dépend QUE de NKWindow + NKEvent (pas de NKCanvas/NKGui) : on affiche le
-// clavier logiciel et on logge chaque caractère/touche reçu. Sur Android, la
-// sortie va dans logcat (tag "NKIME") — vérifiable via :
-//     adb logcat -s NKIME
-//
-// Interaction : toucher l'écran (ré)affiche le clavier ; taper -> logs.
-// =============================================================================
+/**
+ * @file main.cpp
+ * @brief NkImeTest — test minimal du clavier logiciel / IME.
+ * @details Ne dépend QUE de NKWindow + NKEvent (pas de NKCanvas/NKGui) : on affiche le
+ *          clavier logiciel et on logge chaque caractère/touche reçu. Sur Android, la
+ *          sortie va dans logcat (tag "NKIME") — vérifiable via :
+ *              adb logcat -s NKIME
+ *
+ *          Interaction : toucher l'écran (ré)affiche le clavier ; taper -> logs.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKWindow/NKWindow.h"
 #include "NKWindow/NKMain.h"
@@ -55,14 +56,22 @@ int nkmain(const NkEntryState &state) {
 
 	auto &ev = NkEvents();
 
-	ev.AddEventCallback<NkWindowCloseEvent>([&](NkWindowCloseEvent *) { window.Close(); });
+	ev.AddEventCallback<NkWindowCloseEvent>([&](NkWindowCloseEvent *) {
+		// Fermeture demandée : on ferme la fenêtre.
+		window.Close();
+	});
 
 	// Le cœur du test : caractères Unicode remontés par l'IME.
-	ev.AddEventCallback<NkTextInputEvent>(
-		[&](NkTextInputEvent *e) { IMELOG("TEXT U+%04X utf8='%s'", (unsigned)e->GetCodepoint(), e->GetUtf8()); });
+	ev.AddEventCallback<NkTextInputEvent>([&](NkTextInputEvent *e) {
+		// Trace le caractère saisi.
+		IMELOG("TEXT U+%04X utf8='%s'", (unsigned)e->GetCodepoint(), e->GetUtf8());
+	});
 
 	// Touches spéciales (Backspace, Enter, Tab...).
-	ev.AddEventCallback<NkKeyPressEvent>([&](NkKeyPressEvent *e) { IMELOG("KEY %s", NkKeyToString(e->GetKey())); });
+	ev.AddEventCallback<NkKeyPressEvent>([&](NkKeyPressEvent *e) {
+		// Trace la touche enfoncée.
+		IMELOG("KEY %s", NkKeyToString(e->GetKey()));
+	});
 
 	// Toucher l'écran (ré)affiche le clavier.
 	ev.AddEventCallback<NkTouchBeginEvent>([&](NkTouchBeginEvent *) {
