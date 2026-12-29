@@ -236,6 +236,6 @@ Le texte qui fait foi est le fichier [LICENSE](LICENSE).
 Les bibliothèques tierces gardent leurs propres licences : voir
 [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
 
-**Auteur** : Rihen — nkentseu@gmail.com
+**Auteur** : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech (nkentseu@gmail.com)
 
 Mis à jour le 11/12/2026 d'après le code (arborescence, tableaux de modules et d'applications revérifiés contre Nkentseu.jenga, les ROADMAP et les dossiers).

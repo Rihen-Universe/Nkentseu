@@ -8,7 +8,7 @@
 ```
 
 > **Version** : 1.0.0
-> **Auteur** : Rihen
+> **Auteur** : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 > **Date** : 2024-2026
 > **License** : Proprietary - All Rights Reserved (see LICENSE)
 > **Compatibilité** : C++11+, C99+, Windows/Linux/macOS/Android/iOS/Consoles

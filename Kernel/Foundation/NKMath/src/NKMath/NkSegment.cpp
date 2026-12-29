@@ -7,7 +7,7 @@
 //   Contient les définitions des fonctions géométriques non-inline
 //   pour séparer l'interface (header) de l'implémentation (source).
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
 //            Tous droits réservés.
 // =============================================================================

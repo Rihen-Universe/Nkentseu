@@ -1,7 +1,7 @@
 # NKMemory - Module Mémoire Haute Performance
 
 > **Version :** 1.0.0  
-> **Auteur :** Rihen  
+> **Auteur :** TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech  
 > **License :** Proprietary - All Rights Reserved (see LICENSE)  
 > **Date :** 2024-2026
 
@@ -1507,7 +1507,7 @@ install(TARGETS GameExample RUNTIME DESTINATION bin)
 //  - Macros utilitaires pour allocation rapide avec metadata
 //  - Intégration avec NkMemorySystem pour tracking et profiling
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
@@ -1791,7 +1791,7 @@ namespace Game {
 //  - Intégration avec placement new/delete pour gestion C++ safe
 //  - Thread-safe pour ajout/suppression depuis threads de travail
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
@@ -2036,7 +2036,7 @@ void ParticleSystem::Cleanup() {
 //  - Reset frame-based pour libération bulk des messages temporaires
 //  - Intégration avec FastVector (NkStlAdapter) pour files d'attente
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
@@ -2246,7 +2246,7 @@ void NetworkSystem::Send(NetworkMessage* message) {
 //  - Gestion du cycle de vie via NkMemorySystem::New/Delete pour tracking
 //  - Thread-safe pour ajout/suppression depuis threads de travail
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
@@ -2543,7 +2543,7 @@ void EntityManager::Cleanup() {
 //  - API simple : FrameAlloc<T>(args...) et FrameFree(ptr)
 //  - Thread-local optionnel pour éviter les locks dans le fast path
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
@@ -2658,7 +2658,7 @@ void EntityManager::Cleanup() {
 //  2. Boucle de jeu : Update() → Render() → Game::Memory::EndFrame()
 //  3. Shutdown : Game::Memory::Shutdown() avec rapport de fuites
 //
-// Auteur : Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================

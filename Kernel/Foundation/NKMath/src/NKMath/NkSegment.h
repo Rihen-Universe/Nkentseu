@@ -16,7 +16,7 @@
 //   - Méthodes non-inline définies dans NkSegment.cpp (règle projet)
 //   - Alias NkVector2f pour cohérence avec le module mathématique
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
 //            Tous droits réservés.
 // =============================================================================

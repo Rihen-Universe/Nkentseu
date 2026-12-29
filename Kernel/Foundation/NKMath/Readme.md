@@ -65,7 +65,7 @@ int main() {
 ---
 
 > **Version** : 1.0.0
-> **Auteur** : Rihen
+> **Auteur** : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 > **Licence** : Copyright © 2024 Rihen. Tous droits réservés.
 > **Langage** : C++17 (compatible C++14 avec adaptations mineures)
 

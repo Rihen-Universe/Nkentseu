@@ -1,7 +1,7 @@
 # 📚 NKReflection - Module de Réflexion Runtime
 
 > **Version** : 1.0.0
-> **Auteur** : Rihen
+> **Auteur** : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 > **Date** : 2026-02-07
 > **Licence** : Propriétaire - usage régi par le fichier LICENSE à la racine du dépôt
 > **Statut** : ✅ Stable - Production Ready

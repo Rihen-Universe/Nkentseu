@@ -10,7 +10,7 @@
 // Note : La classe template NkRectT<T> reste entièrement dans le header
 //        car ses méthodes doivent être visibles pour l'instanciation.
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
 //            Tous droits réservés.
 // =============================================================================

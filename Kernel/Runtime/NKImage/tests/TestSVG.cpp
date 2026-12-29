@@ -2089,7 +2089,7 @@ namespace {
 } // namespace
 
 static void TestCardinalCircles() {
-	std::printf("\n== LES POINTS CARDINAUX D'UN CERCLE (unkeny-alpha3-2) ==\n");
+	std::printf("\n== LES POINTS CARDINAUX D'UN CERCLE ==\n");
 	// (a) un anneau au trait, a l'echelle 1 : couronne de 18 a 22 px autour de (32,32).
 	JudgeCardinals("K1. un anneau au trait (r 20, trait 4, echelle 1) couvre ses points cardinaux comme la geometrie",
 				   "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"64\" height=\"64\" viewBox=\"0 0 64 64\">"
