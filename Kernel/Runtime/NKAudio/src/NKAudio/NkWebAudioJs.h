@@ -58,6 +58,7 @@
  *                   la contre-épreuve du banc.
  * @return Le taux réel du contexte en Hz, ou 0 si le navigateur n'a pas d'AudioContext.
  */
+// clang-format off
 EM_JS(int, NkWebAudio_JSInit, (int sampleRate, int channels, int bufferSize, int unlock), {
 	if (!window.NkAudioCtx) {
 		var Ctx = window.AudioContext || window.webkitAudioContext;
@@ -67,32 +68,28 @@ EM_JS(int, NkWebAudio_JSInit, (int sampleRate, int channels, int bufferSize, int
 	}
 	var ctx = window.NkAudioCtx;
 	// Le contexte cree hors geste est « suspended » : on essaie (reussit si la page a deja eu un geste) ...
-	if (ctx.state == = 'suspended')
+	if (ctx.state === 'suspended')
 		ctx.resume();
 	// ... et sinon on attend le PREMIER geste. Seuls certains evenements comptent comme une activation de la page
 	// (clic, fin de toucher, touche) : on ecoute tous les gestes et on s'arrete des que le contexte tourne.
-	if (unlock &&ctx.state != = 'running' && !window.NkAudioUnlock) {
-		var gestures = [
-			'pointerdown', 'pointerup', 'mousedown', 'mouseup', 'click', 'touchstart', 'touchend', 'keydown', 'keyup'
-		];
+	if (unlock && ctx.state !== 'running' && !window.NkAudioUnlock) {
+		var gestures = [ 'pointerdown', 'pointerup', 'mousedown', 'mouseup', 'click', 'touchstart', 'touchend', 'keydown', 'keyup' ];
 		var removeListeners = function() {
 			for (var i = 0; i < gestures.length; ++i)
 				window.removeEventListener(gestures[i], tryResume, true);
 			window.NkAudioUnlock = null;
 		};
 		var tryResume = function() {
-			if (window.NkAudioCtx.state == = 'running') {
+			if (window.NkAudioCtx.state === 'running') {
 				removeListeners();
 				return;
 			}
 			var p = window.NkAudioCtx.resume();
 			if (p && p.then)
-				p.then(
-					function() {
-						if (window.NkAudioCtx.state == = 'running')
-							removeListeners();
-					},
-					function(){});
+				p.then(function() {
+					if (window.NkAudioCtx.state === 'running')
+						removeListeners();
+				}, function() {});
 		};
 		window.NkAudioUnlock = tryResume;
 		for (var i = 0; i < gestures.length; ++i)
@@ -126,12 +123,14 @@ EM_JS(int, NkWebAudio_JSInit, (int sampleRate, int channels, int bufferSize, int
 	window.NkAudioNode = node;
 	return ctx.sampleRate; // le taux reel
 });
+// clang-format on
 
 /**
  * @fn NkWebAudio_JSShutdown
  * @brief Débranche le ScriptProcessor et libère le tampon alloué côté C ; le contexte reste, pour être réutilisé.
  * @return Rien.
  */
+// clang-format off
 EM_JS(void, NkWebAudio_JSShutdown, (), {
 	if (window.NkAudioNode) {
 		window.NkAudioNode.disconnect();
@@ -143,25 +142,30 @@ EM_JS(void, NkWebAudio_JSShutdown, (), {
 		window.NkAudioHeapPtr = 0;
 	}
 });
+// clang-format on
 
 /**
  * @fn NkWebAudio_JSResume
  * @brief Relance le contexte s'il est suspendu (sans effet s'il tourne déjà ou n'existe pas).
  * @return Rien.
  */
+// clang-format off
 EM_JS(void, NkWebAudio_JSResume, (), {
-	if (window.NkAudioCtx &&window.NkAudioCtx.state == = 'suspended') {
+	if (window.NkAudioCtx && window.NkAudioCtx.state === 'suspended') {
 		window.NkAudioCtx.resume();
 	}
 });
+// clang-format on
 
 /**
  * @fn NkWebAudio_JSSuspend
  * @brief Suspend le contexte s'il tourne (sans effet sinon).
  * @return Rien.
  */
+// clang-format off
 EM_JS(void, NkWebAudio_JSSuspend, (), {
-	if (window.NkAudioCtx &&window.NkAudioCtx.state == = 'running') {
+	if (window.NkAudioCtx && window.NkAudioCtx.state === 'running') {
 		window.NkAudioCtx.suspend();
 	}
 });
+// clang-format on

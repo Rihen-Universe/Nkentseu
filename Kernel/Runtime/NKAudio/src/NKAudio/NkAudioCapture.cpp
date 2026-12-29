@@ -596,52 +596,49 @@ namespace nkentseu {
 			}
 		}
 
-		EM_JS(int, NkWebMic_JSInit, (int sampleRate, int bufferSize), {
-			if (typeof navigator == = 'undefined' || !navigator.mediaDevices)
-				return 0;
-			try {
-				if (!Module._nkMicCtx)
-					Module._nkMicCtx =
-						new (window.AudioContext || window.webkitAudioContext)({sampleRate : sampleRate});
-				var ctx = Module._nkMicCtx;
-				navigator.mediaDevices.getUserMedia({audio : true, video : false}).then(function(stream) {
-					var src = ctx.createMediaStreamSource(stream);
-					var node = ctx.createScriptProcessor(bufferSize, 1, 1);
-					node.onaudioprocess = function(e) {
-						var input = e.inputBuffer.getChannelData(0);
-						var n = input.length;
-						var ptr = Module._malloc(n * 4);
-						Module.HEAPF32.set(input, ptr >> 2);
-						Module._NkWebMicPush(n, ptr);
-						Module._free(ptr);
-					};
-					src.connect(node);
-					node.connect(ctx.destination);
-					Module._nkMicStream = stream;
-					Module._nkMicNode = node;
-				})["catch"](function(err) {
-					// Le refus du micro est journalise.
-					console.error('getUserMedia refuse:', err);
-				});
-				return ctx.sampleRate | 0;
-			} catch (e) {
-				return 0;
-			}
-		});
+		// clang-format off
+			EM_JS(int, NkWebMic_JSInit, (int sampleRate, int bufferSize), {
+				if (typeof navigator === 'undefined' || !navigator.mediaDevices)
+					return 0;
+				try {
+					if (!Module._nkMicCtx)
+						Module._nkMicCtx = new (window.AudioContext || window.webkitAudioContext)({sampleRate : sampleRate});
+					var ctx = Module._nkMicCtx;
+					navigator.mediaDevices.getUserMedia({audio : true, video : false}).then(function(stream) {
+						var src = ctx.createMediaStreamSource(stream);
+						var node = ctx.createScriptProcessor(bufferSize, 1, 1);
+						node.onaudioprocess = function(e) {
+							var input = e.inputBuffer.getChannelData(0);
+							var n = input.length;
+							var ptr = Module._malloc(n * 4);
+							Module.HEAPF32.set(input, ptr >> 2);
+							Module._NkWebMicPush(n, ptr);
+							Module._free(ptr);
+						};
+						src.connect(node);
+						node.connect(ctx.destination);
+						Module._nkMicStream = stream;
+						Module._nkMicNode = node;
+					})["catch"](function(err) { console.error('getUserMedia refuse:', err); });
+					return ctx.sampleRate | 0;
+				} catch (e) {
+					return 0;
+				}
+			});
+		// clang-format on
 
-		EM_JS(void, NkWebMic_JSStop, (), {
-			if (Module._nkMicNode) {
-				Module._nkMicNode.disconnect();
-				Module._nkMicNode = null;
-			}
-			if (Module._nkMicStream) {
-				Module._nkMicStream.getTracks().forEach(function(t) {
-					// Chaque piste est arretee.
-					t.stop();
-				});
-				Module._nkMicStream = null;
-			}
-		});
+		// clang-format off
+			EM_JS(void, NkWebMic_JSStop, (), {
+				if (Module._nkMicNode) {
+					Module._nkMicNode.disconnect();
+					Module._nkMicNode = null;
+				}
+				if (Module._nkMicStream) {
+					Module._nkMicStream.getTracks().forEach(function(t) { t.stop(); });
+					Module._nkMicStream = null;
+				}
+			});
+		// clang-format on
 
 		NkVector<NkCaptureDeviceInfo> NkAudioCapture::EnumerateDevices() {
 			NkVector<NkCaptureDeviceInfo> out;
