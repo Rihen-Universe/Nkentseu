@@ -1,0 +1,34 @@
+module	kind	old_name	new_name	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# NKCanvas : noms français -> anglais (27/12/2026), appliquée par nk_rename.py --table.
+NKCanvas	field	(anonymous)::Banc::cible	target	Kernel/Runtime/NKCanvas/tests/test_glyphes_logiciel.cpp	
+NKCanvas	variable	(anonymous)::HAUTEUR	HEIGHT	Kernel/Runtime/NKCanvas/tests/test_glyphes_logiciel.cpp	
+NKCanvas	variable	(anonymous)::LARGEUR	WIDTH	Kernel/Runtime/NKCanvas/tests/test_glyphes_logiciel.cpp	
+NKCanvas	local	NKCanvasGuiSubmitE1_OneSubmitPerChangeNotPerCommandTestCase::Run()::voulu	wanted	Kernel/Runtime/NKCanvas/tests/test_gui_submit.cpp	
+NKCanvas	local	NKCanvasGuiSubmitE2_ProbeSeesAWrongClipTestCase::Run()::faux	wrong	Kernel/Runtime/NKCanvas/tests/test_gui_submit.cpp	
+NKCanvas	local	NKCanvasGuiSubmitE2_ProbeSeesAWrongClipTestCase::Run()::garde	guard	Kernel/Runtime/NKCanvas/tests/test_gui_submit.cpp	
+NKCanvas	local	NKCanvasSoftwareCoverageC5_TranslucentRingWithoutCrackTestCase::Run()::vus	seen	Kernel/Runtime/NKCanvas/tests/test_software_coverage.cpp	
+NKCanvas	local	NKCanvasSpriteSheetS3_NamesTestCase::Run()::noms	names	Kernel/Runtime/NKCanvas/tests/test_sprite_sheet.cpp	
+NKCanvas	local	NKCanvasSpriteSheetS5_RealSheetsTestCase::Run()::blanc	white	Kernel/Runtime/NKCanvas/tests/test_sprite_sheet.cpp	
+NKCanvas	local	NKCanvasSpriteSheetS5_RealSheetsTestCase::Run()::chemin	path	Kernel/Runtime/NKCanvas/tests/test_sprite_sheet.cpp	
+NKCanvas	local	NKCanvasSpriteSheetS5_RealSheetsTestCase::Run()::noms	names	Kernel/Runtime/NKCanvas/tests/test_sprite_sheet.cpp	
+NKCanvas	local	NKCanvasSpriteSheetS5_RealSheetsTestCase::Run()::sortie	output	Kernel/Runtime/NKCanvas/tests/test_sprite_sheet.cpp	
+NKCanvas	local	NKCanvasTextK1_K2_K3_DistanceOutlineTestCase::Run()::droit	right	Kernel/Runtime/NKCanvas/tests/test_text_outline_subpixel.cpp	
+NKCanvas	local	NKCanvasTextK1_K2_K3_DistanceOutlineTestCase::Run()::droitPlein	fullRight	Kernel/Runtime/NKCanvas/tests/test_text_outline_subpixel.cpp	
+NKCanvas	local	NKCanvasTextK1_K2_K3_DistanceOutlineTestCase::Run()::gauche	left	Kernel/Runtime/NKCanvas/tests/test_text_outline_subpixel.cpp	
+NKCanvas	local	NKCanvasTextK1_K2_K3_DistanceOutlineTestCase::Run()::gauchePlein	fullLeft	Kernel/Runtime/NKCanvas/tests/test_text_outline_subpixel.cpp	
+NKCanvas	local	NKCanvasTextK1_K2_K3_DistanceOutlineTestCase::Run()::marcheAncien	oldStep	Kernel/Runtime/NKCanvas/tests/test_text_outline_subpixel.cpp	
+NKCanvas	local	NKCanvasTextK1_K2_K3_DistanceOutlineTestCase::Run()::marchePlein	fullStep	Kernel/Runtime/NKCanvas/tests/test_text_outline_subpixel.cpp	
+NKCanvas	local	NKCanvasTextK1_K2_K3_DistanceOutlineTestCase::Run()::marchePleinDefaut	defaultFullStep	Kernel/Runtime/NKCanvas/tests/test_text_outline_subpixel.cpp	
+NKCanvas	local	NKCanvasTextK1_K2_K3_DistanceOutlineTestCase::Run()::mot	word	Kernel/Runtime/NKCanvas/tests/test_text_outline_subpixel.cpp	
+NKCanvas	local	NKCanvasTextS1_S2_SubPixelPositionTestCase::Run()::ecart3	spread3	Kernel/Runtime/NKCanvas/tests/test_text_outline_subpixel.cpp	
+NKCanvas	local	NKCanvasTextS1_S2_SubPixelPositionTestCase::Run()::ecart4	spread4	Kernel/Runtime/NKCanvas/tests/test_text_outline_subpixel.cpp	
+NKCanvas	local	NKCanvasTextS1_S2_SubPixelPositionTestCase::Run()::ecartDefaut	defaultSpread	Kernel/Runtime/NKCanvas/tests/test_text_outline_subpixel.cpp	
+NKCanvas	local	NKCanvasTextS1_S2_SubPixelPositionTestCase::Run()::encre3	ink3	Kernel/Runtime/NKCanvas/tests/test_text_outline_subpixel.cpp	
+NKCanvas	local	NKCanvasTextS1_S2_SubPixelPositionTestCase::Run()::encre4	ink4	Kernel/Runtime/NKCanvas/tests/test_text_outline_subpixel.cpp	
+NKCanvas	local	NKCanvasTextS1_S2_SubPixelPositionTestCase::Run()::encreDefaut	defaultInk	Kernel/Runtime/NKCanvas/tests/test_text_outline_subpixel.cpp	
+NKCanvas	parameter	nkentseu::NkContextDesc::MakeOpenGL()::maj	major	Kernel/Runtime/NKCanvas/src/NKCanvas/Core/NkContextDesc.h	
+NKCanvas	parameter	nkentseu::NkContextDesc::MakeOpenGLES()::maj	major	Kernel/Runtime/NKCanvas/src/NKCanvas/Core/NkContextDesc.h	
+NKCanvas	local	nkentseu::NkDX11Context::CreateDeviceAndSwapchain()::nomAdp	adapterName	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/DirectX/NkDX11Context.cpp	
+NKCanvas	local	nkentseu::NkDX11Context::CreateDeviceAndSwapchain()::warpLongueur	warpLength	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/DirectX/NkDX11Context.cpp	
+NKCanvas	local	nkentseu::NkDX11Context::CreateDeviceAndSwapchain()::warpTampon	warpBuffer	Kernel/Runtime/NKCanvas/src/NKCanvas/Backend/DirectX/NkDX11Context.cpp	

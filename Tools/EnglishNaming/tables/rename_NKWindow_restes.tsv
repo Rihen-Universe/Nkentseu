@@ -1,0 +1,13 @@
+module	kind	old_name	new_name	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# NKWindow : noms français -> anglais (27/12/2026), appliquée par nk_rename.py --table.
+NKWindow	parameter	hauteur	height	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPompeSysteme.h	
+NKWindow	parameter	largeur	width	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPompeSysteme.h	
+NKWindow	function	nkentseu::(anonymous)::Filtre	Filter	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkCrash.cpp	
+NKWindow	function	nkentseu::NkPomperSysteme	NkPumpSystemEvents		
+NKWindow	function	nkentseu::NkPomperSysteme	NkPumpSystemEvents	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPompeSysteme.cpp	
+NKWindow	function	nkentseu::NkPoserRappelImageChargement	NkSetLoadingFrameCallback		
+NKWindow	function	nkentseu::NkPoserRappelImageChargement	NkSetLoadingFrameCallback	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPompeSysteme.cpp	
+NKWindow	parameter	nkentseu::NkPoserRappelImageChargement()::rappel	callback	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPompeSysteme.h	
+NKWindow	typedef	nkentseu::NkRappelImageChargement	NkLoadingFrameCallback	Kernel/Runtime/NKWindow	
+NKWindow	function	nkentseu::NkWin32SansActiver	NkWin32ShowWithoutActivating	Kernel/Runtime/NKWindow/src/NKWindow/Platform/Win32/NkWin32Window.cpp	

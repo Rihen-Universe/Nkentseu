@@ -1,0 +1,5 @@
+module	kind	old_name	new_name	scope	note
+NKRenderer	token	Accesseur	Accessor	Kernel/Runtime/NKRenderer	
+NKRenderer	token	NkIsolesParams	NkIsolatedParams	Kernel/Runtime/NKRenderer	
+NKRenderer	token	NkZrEffet	NkZrEffect	Kernel/Runtime/NKRenderer	
+NKRenderer	token	PortailRect	PortalRect	Kernel/Runtime/NKRenderer	

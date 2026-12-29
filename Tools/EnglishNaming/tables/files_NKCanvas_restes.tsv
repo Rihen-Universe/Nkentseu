@@ -1,0 +1,4 @@
+module	old_path	new_path	alias	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+NKCanvas	Kernel/Runtime/NKCanvas/tests/test_bilineaire_identite.cpp	Kernel/Runtime/NKCanvas/tests/test_bilinear_identity.cpp		Kernel/Runtime/NKCanvas	
+NKCanvas	Kernel/Runtime/NKCanvas/tests/test_glyphes_logiciel.cpp	Kernel/Runtime/NKCanvas/tests/test_software_glyphs.cpp		Kernel/Runtime/NKCanvas	

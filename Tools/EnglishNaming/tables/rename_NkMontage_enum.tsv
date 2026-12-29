@@ -1,0 +1,4 @@
+module	kind	old_name	new_name	scope	note
+NkMontage	enumerator	(anonymous)::Genre::Video	NK_Kind_Video	tools/nkmontage/src/main.cpp	
+NkMontage	enumerator	(anonymous)::Genre::Veil	NK_Kind_Veil	tools/nkmontage/src/main.cpp	
+NkMontage	enumerator	(anonymous)::Genre::Card	NK_Kind_Card	tools/nkmontage/src/main.cpp	

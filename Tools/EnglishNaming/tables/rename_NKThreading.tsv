@@ -1,0 +1,11 @@
+module	kind	old_name	new_name	scope	note
+NKThreading	token	CopieAvecSaPropreIdentite	CopyHasItsOwnIdentity	Kernel/System/NKThreading/tests/test_thread_local.cpp	
+NKThreading	token	DeuxInstancesDeuxFils	TwoInstancesTwoThreads	Kernel/System/NKThreading/tests/test_thread_local.cpp	
+NKThreading	function	nkentseu::threading::NkCrochetAttenteEtat	NkWaitHookState		
+NKThreading	local	nkentseu::threading::NkCrochetAttenteEtat()::etat	state	Kernel/System/NKThreading/src/NKThreading/NkCrochetAttente.h	
+NKThreading	function	nkentseu::threading::NkLireCrochetAttente	NkGetWaitHook		
+NKThreading	function	nkentseu::threading::NkPoserCrochetAttente	NkSetWaitHook		
+NKThreading	field	nkentseu::threading::NkThreadLocal::Maillon::suivant	next	Kernel/System/NKThreading/src/NKThreading/NkThreadLocal.h	
+NKThreading	field	nkentseu::threading::NkThreadLocal::Maillon::valeur	value	Kernel/System/NKThreading/src/NKThreading/NkThreadLocal.h	
+NKThreading	field	nkentseu::threading::NkThreadLocal::Registre::tete	head	Kernel/System/NKThreading/src/NKThreading/NkThreadLocal.h	
+NKThreading	local	nkentseu::threading::NkThreadLocal::Registre::~Registre()::suivant	next	Kernel/System/NKThreading/src/NKThreading/NkThreadLocal.h	

@@ -34,6 +34,9 @@ import re
 import subprocess
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from nk_compile_db import is_private  # noqa: E402
+
 OWN_NAME = "TEUGUIA TADJUIDJE Rodolf Séderis"
 FULL_NAME = OWN_NAME + " — Rihen"
 
@@ -239,6 +242,7 @@ def module_directories(root, module):
     found = []
     for current, dirs, _files in os.walk(root):
         depth = os.path.relpath(current, root).count(os.sep)
+        dirs[:] = [name for name in dirs if not is_private(os.path.join(current, name))]
         dirs[:] = [name for name in dirs if name not in _SKIPPED_DIRS and not name.startswith(".")]
         if module in dirs:
             found.append(os.path.join(current, module))
@@ -263,14 +267,17 @@ def tracked_files(root, directory):
     try:
         output = subprocess.run(["git", "-C", root, "ls-files", "-z", "--", relative],
                                 capture_output=True, check=True).stdout
-        files = [name for name in output.decode("utf-8").split("\0") if name]
+        files = [name for name in output.decode("utf-8").split("\0") if name and not is_private(name)]
         if files:
             return files
     except (OSError, subprocess.CalledProcessError):
         pass
     result = []
     for current, dirs, names in os.walk(directory):
-        dirs[:] = [name for name in dirs if name not in _SKIPPED_DIRS]
+        dirs[:] = [name for name in dirs
+                   if name not in _SKIPPED_DIRS and not is_private(os.path.join(current, name))]
+        if is_private(current):
+            continue
         for name in names:
             result.append(os.path.relpath(os.path.join(current, name), root).replace("\\", "/"))
     return result

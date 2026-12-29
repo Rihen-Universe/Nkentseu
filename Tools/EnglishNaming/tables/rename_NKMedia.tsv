@@ -463,3 +463,14 @@ NKMedia	variable	nkentseu::media::NkH264Encoder::kPlanMarge	kPlaneMargin
 NKMedia	variable	nkentseu::media::NkVideoReader::sMutationCouleurs	sColorsMutation		
 NKMedia	variable	nkentseu::media::pdf::kNkPdfSeuilHorsStructure	kNkPdfOutsideStructureThreshold		
 NKMedia	variable	nkentseu::media::pdf::kNkPdfSeuilPagesColonnes	kNkPdfColumnPagesThreshold		
+NKMedia	parameter	nkentseu::media::NkAacEncoder::EncodeFrame()::droite	right	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Aac/NkAacEncoder.h	
+NKMedia	parameter	nkentseu::media::NkAacEncoder::EncodeFrame()::gauche	left	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Aac/NkAacEncoder.h	
+NKMedia	local	nkentseu::media::NkAacTables::BuildWindow()::cumul	cumulative	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Aac/NkAacTables.cpp	
+NKMedia	parameter	nkentseu::media::NkVideoRecorder::PushVideo()::imageCle	keyFrame	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoRecorder.h	
+NKMedia	parameter	nkentseu::media::pdf::NkPdfStructIndex::Walk()::rang	rank	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfStruct.h	
+NKMedia	parameter	nkentseu::media::pdf::NkPdfStructIndex::Walk()::typeHerite	inheritedType	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfStruct.h	
+NKMedia	parameter	nkentseu::media::pdf::NkPdfType1::Execute()::largeur	width	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfType1.h	
+NKMedia	parameter	nkentseu::media::pdf::NkPdfType1::Execute()::profondeurSeac	seacDepth	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfType1.h	
+NKMedia	parameter	nkentseu::media::pdf::NkPdfType1::GlyphIndex()::nom	name	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfType1.h	
+NKMedia	parameter	nkentseu::media::pdf::NkPdfType1::Load()::longueur1	length1	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfType1.h	
+NKMedia	parameter	nkentseu::media::pdf::NkPdfType1::Outline()::largeur	width	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfType1.h	

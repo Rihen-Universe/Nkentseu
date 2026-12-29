@@ -1,0 +1,43 @@
+module	kind	old_name	new_name	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# NKPlatform : valeurs d'énumération à la convention NK_<Type>_<Mots> et structures préfixées Nk (29/12/2026).
+NKPlatform	enumerator	nkentseu::graphics::NkGPUType::NK_UNKNOWN	NK_GPUType_Unknown		
+NKPlatform	enumerator	nkentseu::graphics::NkGPUType::NK_DISCRETE	NK_GPUType_Discrete		
+NKPlatform	enumerator	nkentseu::graphics::NkGPUType::NK_INTEGRATED	NK_GPUType_Integrated		
+NKPlatform	enumerator	nkentseu::graphics::NkGPUType::NK_VIRTUAL	NK_GPUType_Virtual		
+NKPlatform	enumerator	nkentseu::graphics::NkGPUType::NK_SOFTWARE	NK_GPUType_Software		
+NKPlatform	enumerator	nkentseu::graphics::NkGPUVendor::NK_UNKNOWN	NK_GPUVendor_Unknown		
+NKPlatform	enumerator	nkentseu::graphics::NkGPUVendor::NK_NVIDIA	NK_GPUVendor_Nvidia		
+NKPlatform	enumerator	nkentseu::graphics::NkGPUVendor::NK_AMD	NK_GPUVendor_Amd		
+NKPlatform	enumerator	nkentseu::graphics::NkGPUVendor::NK_INTEL	NK_GPUVendor_Intel		
+NKPlatform	enumerator	nkentseu::graphics::NkGPUVendor::NK_ARM	NK_GPUVendor_ARM		
+NKPlatform	enumerator	nkentseu::graphics::NkGPUVendor::NK_QUALCOMM	NK_GPUVendor_Qualcomm		
+NKPlatform	enumerator	nkentseu::graphics::NkGPUVendor::NK_APPLE	NK_GPUVendor_Apple		
+NKPlatform	enumerator	nkentseu::graphics::NkGPUVendor::NK_IMGTEC	NK_GPUVendor_Imgtec		
+NKPlatform	enumerator	nkentseu::graphics::NkGPUVendor::NK_BROADCOM	NK_GPUVendor_Broadcom		
+NKPlatform	enumerator	nkentseu::graphics::NkGPUVendor::NK_MICROSOFT	NK_GPUVendor_Microsoft		
+NKPlatform	enumerator	nkentseu::graphics::NkGraphicsApi::NK_GFX_API_NONE	NK_GraphicsApi_None		préfixe commun retiré : Gfx_API
+NKPlatform	enumerator	nkentseu::graphics::NkGraphicsApi::NK_GFX_API_OPENGL	NK_GraphicsApi_OpenGL		préfixe commun retiré : Gfx_API
+NKPlatform	enumerator	nkentseu::graphics::NkGraphicsApi::NK_GFX_API_OPENGLES	NK_GraphicsApi_OpenGLES		préfixe commun retiré : Gfx_API
+NKPlatform	enumerator	nkentseu::graphics::NkGraphicsApi::NK_GFX_API_VULKAN	NK_GraphicsApi_Vulkan		préfixe commun retiré : Gfx_API
+NKPlatform	enumerator	nkentseu::graphics::NkGraphicsApi::NK_GFX_API_DX11	NK_GraphicsApi_DX11		préfixe commun retiré : Gfx_API
+NKPlatform	enumerator	nkentseu::graphics::NkGraphicsApi::NK_GFX_API_DX12	NK_GraphicsApi_DX12		préfixe commun retiré : Gfx_API
+NKPlatform	enumerator	nkentseu::graphics::NkGraphicsApi::NK_GFX_API_METAL	NK_GraphicsApi_Metal		préfixe commun retiré : Gfx_API
+NKPlatform	enumerator	nkentseu::graphics::NkGraphicsApi::NK_GFX_API_WEBGL	NK_GraphicsApi_WebGL		préfixe commun retiré : Gfx_API
+NKPlatform	enumerator	nkentseu::graphics::NkGraphicsApi::NK_GFX_API_WEBGL2	NK_GraphicsApi_WebGL2		préfixe commun retiré : Gfx_API
+NKPlatform	enumerator	nkentseu::graphics::NkGraphicsApi::NK_GFX_API_WEBGPU	NK_GraphicsApi_WebGPU		préfixe commun retiré : Gfx_API
+NKPlatform	enumerator	nkentseu::graphics::NkGraphicsApi::NK_GFX_API_SOFTWARE	NK_GraphicsApi_Software		préfixe commun retiré : Gfx_API
+NKPlatform	enumerator	nkentseu::graphics::NkGraphicsApi::NK_GFX_API_GNM	NK_GraphicsApi_Gnm		préfixe commun retiré : Gfx_API
+NKPlatform	enumerator	nkentseu::graphics::NkGraphicsApi::NK_GFX_API_NVN	NK_GraphicsApi_Nvn		préfixe commun retiré : Gfx_API
+NKPlatform	enumerator	nkentseu::graphics::NkGraphicsApi::NK_GFX_API_MAX	NK_GraphicsApi_Max		préfixe commun retiré : Gfx_API
+NKPlatform	enumerator	nkentseu::graphics::NkGraphicsApi::NK_GFX_API_AUTO	NK_GraphicsApi_Auto		préfixe commun retiré : Gfx_API
+NKPlatform	enumerator	nkentseu::platform::NkEndianness::NK_LITTLE	NK_Endianness_Little		
+NKPlatform	enumerator	nkentseu::platform::NkEndianness::NK_BIG	NK_Endianness_Big		
+NKPlatform	enumerator	nkentseu::platform::NkEndianness::NK_UNKNOWN	NK_Endianness_Unknown		
+NKPlatform	struct	nkentseu::platform::CacheInfo	NkCacheInfo		préfixe Nk
+NKPlatform	struct	nkentseu::platform::CPUTopology	NkCPUTopology		préfixe Nk
+NKPlatform	struct	nkentseu::platform::SIMDFeatures	NkSIMDFeatures		préfixe Nk
+NKPlatform	struct	nkentseu::platform::ExtendedFeatures	NkExtendedFeatures		préfixe Nk
+NKPlatform	struct	nkentseu::platform::CPUFeatures	NkCPUFeatures		préfixe Nk
+NKPlatform	struct	nkentseu::platform::PlatformConfig	NkPlatformConfig		préfixe Nk
+NKPlatform	struct	nkentseu::platform::PlatformCapabilities	NkPlatformCapabilities		préfixe Nk

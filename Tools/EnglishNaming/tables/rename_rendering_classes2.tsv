@@ -1,0 +1,14 @@
+module	kind	old_name	new_name	scope	note
+NKRenderer	enum	nkentseu::renderer::NkR32Statut	NkR32Status		
+NKRenderer	enum	nkentseu::renderer::NkRrLiveLight::Cout	Cost		
+NKRenderer	enum	nkentseu::renderer::NkRrNiveauImage	NkRrImageLevel		
+NKRenderer	enum	nkentseu::renderer::NkRrOrigine	NkRrOrigin		
+NKRenderer	enum	nkentseu::renderer::NkRrPartImage	NkRrImagePart		
+NKRenderer	enum	nkentseu::renderer::NkTerrainStatut	NkTerrainStatus		
+NKRenderer	struct	nkentseu::renderer::(anonymous)::SrNiveau	SrLevel	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PathTracer/NkSondesReflet.cpp	
+NKRenderer	struct	nkentseu::renderer::NkCreatureVolumesRapport	NkCreatureVolumesReport		
+NKRenderer	struct	nkentseu::renderer::NkIsolesRapport	NkIsolatedReport		
+NKRenderer	struct	nkentseu::renderer::NkMLSRapport	NkMLSReport		
+NKRenderer	struct	nkentseu::renderer::NkR32Origine	NkR32Origin		
+NKRenderer	struct	nkentseu::renderer::NkR32Os	NkR32Bone		
+NKRenderer	struct	nkentseu::renderer::NkVoxelAOSystem::Rebondir()::PasCone	ConeStep	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/VoxelAO/NkVoxelAOSystem.cpp	

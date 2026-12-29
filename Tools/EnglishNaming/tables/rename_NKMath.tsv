@@ -1,0 +1,2 @@
+module	kind	old_name	new_name	scope	note
+NKMath	field	nkentseu::math::NkProjectedGrid::rogneHorizon	clipHorizon		

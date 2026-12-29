@@ -37,6 +37,7 @@ _TOOL_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, _TOOL_DIR)
 
 from nk_rename_files import include_path  # noqa: E402
+from nk_compile_db import is_private  # noqa: E402
 
 # Genres qui désignent un nom que le code d'un utilisateur peut employer.
 _GENRES_PUBLICS = {"class", "struct", "union", "enum", "enumerator", "function", "method", "field", "variable",
@@ -148,7 +149,7 @@ def identifiants_du_kit(kits):
     par_portee = {}
     for kit in kits:
         for dossier, sous, fichiers in os.walk(kit):
-            sous[:] = [s for s in sous if s not in _EXCLUS]
+            sous[:] = [s for s in sous if s not in _EXCLUS and not is_private(os.path.join(dossier, s))]
             for nom in fichiers:
                 if nom.endswith((".h", ".hpp", ".inl")):
                     try:
@@ -240,7 +241,7 @@ def fichiers_du_projet(projet, extensions):
     """
     trouves = []
     for dossier, sous, fichiers in os.walk(projet):
-        sous[:] = [s for s in sous if s not in _EXCLUS]
+        sous[:] = [s for s in sous if s not in _EXCLUS and not is_private(os.path.join(dossier, s))]
         trouves += [os.path.join(dossier, f) for f in fichiers if f.endswith(extensions)]
     return sorted(trouves)
 
@@ -258,7 +259,7 @@ def base_de_compilation(projet, kits, defines, sortie):
 
     inclusions = []
     for dossier, sous, _fichiers in os.walk(projet):
-        sous[:] = [s for s in sous if s not in _EXCLUS]
+        sous[:] = [s for s in sous if s not in _EXCLUS and not is_private(os.path.join(dossier, s))]
         if os.path.basename(dossier) in ("src", "include"):
             inclusions.append(dossier)
     inclusions = [projet] + inclusions + kits

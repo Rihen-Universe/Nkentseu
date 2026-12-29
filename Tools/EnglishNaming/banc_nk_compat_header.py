@@ -7,7 +7,8 @@ Contrôles, sans compilateur :
   2. les anciens noms des exemples des kits 1.x y sont, vers le bon nouveau nom ;
   3. chaque nom couvert est préfixé (Nk, NK_, NKENTSEU_, nk), et chaque ligne #define a sa ligne « deprecated » ;
   4. aucun nom couvert n'est encore un mot du code de l'arbre (hors commentaires et chaînes) ;
-  5. aucune source suivie n'inclut l'en-tête : il est réservé aux projets d'utilisateurs.
+  5. aucune source suivie n'inclut l'en-tête : il est réservé aux projets d'utilisateurs ;
+  6. l'en-tête du noyau ne reprend aucun nom propre aux tables d'un module à part (Noge, Unkeny).
 La preuve par le compilateur (un projet aux anciens noms compile avec l'en-tête seul, et échoue sans lui) se fait à
 part, avec la base de compilation : voir le message du commit qui ajoute l'outil.
 
@@ -16,6 +17,7 @@ Contre-épreuve : une copie mutée de l'outil, passée par --tool, doit faire é
 """
 
 import argparse
+import glob
 import importlib.util
 import os
 import re
@@ -89,6 +91,15 @@ def main():
     inclus = [f for f in inclus if not f.endswith("NkLegacyNames.h")]
     if inclus:
         fautes.append(f"5. sources qui l'incluent : {inclus[:3]}")
+
+    controles += 1
+    tables = glob.glob(os.path.join(racine, "Tools", "EnglishNaming", "tables", "rename_*.tsv"))
+    tables += glob.glob(os.path.join(racine, "Tools", "EnglishNaming", "rename_table*.tsv"))
+    a_part = [f for f in tables if re.match(r"rename_(Noge|Unkeny)[._]", os.path.basename(f))]
+    propres = set(outil.lire_tables(a_part)) - set(outil.lire_tables([f for f in tables if f not in a_part]))
+    repris = sorted(propres & set(defines))
+    if repris:
+        fautes.append(f"6. {len(repris)} noms de modules à part dans l'en-tête du noyau, ex. {repris[:3]}")
 
     for f in fautes:
         print("FAUTE", f)

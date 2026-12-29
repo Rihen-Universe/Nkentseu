@@ -1,0 +1,4 @@
+module	old_path	new_path	alias	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+NKWindow	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPompeSysteme.cpp	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkSystemPump.cpp		Kernel/Runtime/NKWindow	
+NKWindow	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPompeSysteme.h	Kernel/Runtime/NKWindow/src/NKWindow/Core/NkSystemPump.h		Kernel/Runtime/NKWindow	

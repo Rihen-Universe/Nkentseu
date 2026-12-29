@@ -1,0 +1,8 @@
+module	kind	old_name	new_name	scope	note
+NKReflection	function	(anonymous)::AttenduFaux	ExpectedFalse	Kernel/System/NKReflection/tests/test_generated_reflection.cpp	
+NKReflection	function	(anonymous)::DecalageReel	ActualOffset	Kernel/System/NKReflection/tests/test_offsetof_heritage.cpp	
+NKReflection	local	(anonymous)::DecalageReel()::champ	member	Kernel/System/NKReflection/tests/test_offsetof_heritage.cpp	
+NKReflection	local	(anonymous)::DecalageReel()::debut	base	Kernel/System/NKReflection/tests/test_offsetof_heritage.cpp	
+NKReflection	function	(anonymous)::Decale	OffsetOf	Kernel/System/NKReflection/tests/test_offsetof_heritage.cpp	
+NKReflection	token	DecalagesEgauxAuxMembresReels	OffsetsMatchActualMembers	Kernel/System/NKReflection/tests/test_offsetof_heritage.cpp	
+NKReflection	class	bancdecalage::Derivee	Derived	Kernel/System/NKReflection/tests/test_offsetof_heritage.cpp	

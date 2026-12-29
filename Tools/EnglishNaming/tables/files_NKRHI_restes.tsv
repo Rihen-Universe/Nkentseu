@@ -1,0 +1,9 @@
+module	old_path	new_path	alias	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+NKRHI	Kernel/Runtime/NKRHI/src/NKRHI/Core/NkLiaisonsOrphelines.h	Kernel/Runtime/NKRHI/src/NKRHI/Core/NkOrphanBindings.h		Kernel/Runtime/NKRHI	
+NKRHI	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglContexteApple.h	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglAppleContext.h		Kernel/Runtime/NKRHI	
+NKRHI	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglContexteApple.mm	Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglAppleContext.mm		Kernel/Runtime/NKRHI	
+NKRHI	Kernel/Runtime/NKRHI/src/NKRHI/Tools/NkBancAccel.cpp	Kernel/Runtime/NKRHI/src/NKRHI/Tools/NkAccelBench.cpp		Kernel/Runtime/NKRHI	
+NKRHI	Kernel/Runtime/NKRHI/src/NKRHI/Tools/NkBancAccel.h	Kernel/Runtime/NKRHI/src/NKRHI/Tools/NkAccelBench.h		Kernel/Runtime/NKRHI	
+NKRHI	Kernel/Runtime/NKRHI/src/NKRHI/Tools/NkBancLiaisons.cpp	Kernel/Runtime/NKRHI/src/NKRHI/Tools/NkBindingBench.cpp		Kernel/Runtime/NKRHI	
+NKRHI	Kernel/Runtime/NKRHI/src/NKRHI/Tools/NkBancLiaisons.h	Kernel/Runtime/NKRHI/src/NKRHI/Tools/NkBindingBench.h		Kernel/Runtime/NKRHI	

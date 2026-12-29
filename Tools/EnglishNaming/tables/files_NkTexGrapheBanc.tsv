@@ -1,0 +1,12 @@
+module	old_path	new_path	alias	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+NkTexGrapheBanc	Applications/NkTexGrapheBanc/src/agent_cas.cpp	Applications/NkTexGrapheBanc/src/agent_cases.cpp		Applications/NkTexGrapheBanc	
+NkTexGrapheBanc	Applications/NkTexGrapheBanc/src/agent_jeu.cpp	Applications/NkTexGrapheBanc/src/agent_set.cpp		Applications/NkTexGrapheBanc	
+NkTexGrapheBanc	Applications/NkTexGrapheBanc/src/atelier_cas.cpp	Applications/NkTexGrapheBanc/src/workshop_cases.cpp		Applications/NkTexGrapheBanc	
+NkTexGrapheBanc	Applications/NkTexGrapheBanc/src/ecart_cas.cpp	Applications/NkTexGrapheBanc/src/gap_cases.cpp		Applications/NkTexGrapheBanc	
+NkTexGrapheBanc	Applications/NkTexGrapheBanc/src/ia.cpp	Applications/NkTexGrapheBanc/src/ai.cpp		Applications/NkTexGrapheBanc	
+NkTexGrapheBanc	Applications/NkTexGrapheBanc/src/ia.h	Applications/NkTexGrapheBanc/src/ai.h		Applications/NkTexGrapheBanc	
+NkTexGrapheBanc	Applications/NkTexGrapheBanc/src/ia_cas.cpp	Applications/NkTexGrapheBanc/src/ai_cases.cpp		Applications/NkTexGrapheBanc	
+NkTexGrapheBanc	Applications/NkTexGrapheBanc/src/noeuds_cas.cpp	Applications/NkTexGrapheBanc/src/node_cases.cpp		Applications/NkTexGrapheBanc	
+NkTexGrapheBanc	Applications/NkTexGrapheBanc/src/pile_cas.cpp	Applications/NkTexGrapheBanc/src/stack_cases.cpp		Applications/NkTexGrapheBanc	
+NkTexGrapheBanc	Applications/NkTexGrapheBanc/src/reglages_cas.cpp	Applications/NkTexGrapheBanc/src/settings_cases.cpp		Applications/NkTexGrapheBanc	

@@ -1,0 +1,60 @@
+module	kind	old_name	new_name	scope	note
+NKRenderer	enumerator	nkentseu::renderer::NkToneOperator::NK_OperateurTons_Aces	NK_ToneOperator_Aces		préfixe commun retiré : Operateur_Tons
+NKRenderer	enumerator	nkentseu::renderer::NkToneOperator::NK_OperateurTons_Neutre	NK_ToneOperator_Neutral		préfixe commun retiré : Operateur_Tons
+NKRenderer	enumerator	nkentseu::renderer::NkToneOperator::NK_OperateurTons_Reinhard	NK_ToneOperator_Reinhard		préfixe commun retiré : Operateur_Tons
+NKRenderer	enumerator	nkentseu::renderer::NkToonOverrideBit::NK_TOON_O_INDIRECT	NK_ToonOverrideBit_Indirect		
+NKRenderer	enumerator	nkentseu::renderer::NkProcMaterial::NK_Matiere_Plastique	NK_ProcMaterial_Plastic		préfixe commun retiré : Matiere
+NKRenderer	enumerator	nkentseu::renderer::NkProcMaterial::NK_Matiere_Metal	NK_ProcMaterial_Metal		préfixe commun retiré : Matiere
+NKRenderer	enumerator	nkentseu::renderer::NkProcMaterial::NK_Matiere_Peau	NK_ProcMaterial_Skin		préfixe commun retiré : Matiere
+NKRenderer	enumerator	nkentseu::renderer::NkProcMaterial::NK_Matiere_Tissu	NK_ProcMaterial_Fabric		préfixe commun retiré : Matiere
+NKRenderer	enumerator	nkentseu::renderer::(anonymous)::NkR32Kind::NK_R32Genre_Critere	NK_R32Kind_Criterion	kernel/runtime/nkrenderer/src/nkrenderer/mesh/nkmeshr32.cpp	
+NKRenderer	enumerator	nkentseu::renderer::NkR32LineageType::NK_R32LigneeType_Renomme	NK_R32LineageType_Renamed		préfixe commun retiré : R32_Lignee_Type
+NKRenderer	enumerator	nkentseu::renderer::NkR32LineageType::NK_R32LigneeType_Fusion	NK_R32LineageType_Merge		préfixe commun retiré : R32_Lignee_Type
+NKRenderer	enumerator	nkentseu::renderer::NkR32LineageType::NK_R32LigneeType_Reoriente	NK_R32LineageType_Reoriented		préfixe commun retiré : R32_Lignee_Type
+NKRenderer	enumerator	nkentseu::renderer::NkR32LineageType::NK_R32LigneeType_Supprime	NK_R32LineageType_Removed		préfixe commun retiré : R32_Lignee_Type
+NKRenderer	enumerator	nkentseu::renderer::NkR32Place::NK_R32Lieu_Tube	NK_R32Place_Tube		
+NKRenderer	enumerator	nkentseu::renderer::NkR32Status::NK_R32Statut_Appliquee	NK_R32Status_Applied		préfixe commun retiré : R32_Statut
+NKRenderer	enumerator	nkentseu::renderer::NkR32Status::NK_R32Statut_Reportee	NK_R32Status_Postponed		préfixe commun retiré : R32_Statut
+NKRenderer	enumerator	nkentseu::renderer::NkR32Status::NK_R32Statut_A_Confirmer	NK_R32Status_To_Confirm		préfixe commun retiré : R32_Statut
+NKRenderer	enumerator	nkentseu::renderer::NkR32Verb::NK_R32Verbe_Extruder	NK_R32Verb_Extrude		préfixe commun retiré : R32_Verbe
+NKRenderer	enumerator	nkentseu::renderer::NkR32Verb::NK_R32Verbe_Deplacer	NK_R32Verb_Move		préfixe commun retiré : R32_Verbe
+NKRenderer	enumerator	nkentseu::renderer::NkR32Verb::NK_R32Verbe_Inserer	NK_R32Verb_Insert		préfixe commun retiré : R32_Verbe
+NKRenderer	enumerator	nkentseu::renderer::NkR32Verb::NK_R32Verbe_Supprimer	NK_R32Verb_Delete		préfixe commun retiré : R32_Verbe
+NKRenderer	enumerator	nkentseu::renderer::NkTerrainStatus::NK_TerrainStatut_OK	NK_TerrainStatus_OK		
+NKRenderer	enumerator	nkentseu::renderer::NkSandStatus::NK_SableStatut_OK	NK_SandStatus_OK		préfixe commun retiré : Sable_Statut
+NKRenderer	enumerator	nkentseu::renderer::NkSandStatus::NK_SableStatut_Dimensions_Incompatibles	NK_SandStatus_Incompatible_Dimensions		préfixe commun retiré : Sable_Statut
+NKRenderer	enumerator	nkentseu::renderer::NkMaterialClass::NK_MatiereClasse_Enduit	NK_MaterialClass_Plaster		préfixe commun retiré : Matiere_Classe
+NKRenderer	enumerator	nkentseu::renderer::NkMaterialClass::NK_MatiereClasse_Beton	NK_MaterialClass_Concrete		préfixe commun retiré : Matiere_Classe
+NKRenderer	enumerator	nkentseu::renderer::NkMaterialClass::NK_MatiereClasse_Pierre	NK_MaterialClass_Stone		préfixe commun retiré : Matiere_Classe
+NKRenderer	enumerator	nkentseu::renderer::NkMaterialClass::NK_MatiereClasse_Bois	NK_MaterialClass_Wood		préfixe commun retiré : Matiere_Classe
+NKRenderer	enumerator	nkentseu::renderer::NkMaterialClass::NK_MatiereClasse_Carrelage	NK_MaterialClass_Tiles		préfixe commun retiré : Matiere_Classe
+NKRenderer	enumerator	nkentseu::renderer::NkMaterialClass::NK_MatiereClasse_Metal	NK_MaterialClass_Metal		préfixe commun retiré : Matiere_Classe
+NKRenderer	enumerator	nkentseu::renderer::NkMaterialClass::NK_MatiereClasse_Feuillage	NK_MaterialClass_Foliage		préfixe commun retiré : Matiere_Classe
+NKRenderer	enumerator	nkentseu::renderer::NkMaterialClass::NK_MatiereClasse_Herbe	NK_MaterialClass_Grass		préfixe commun retiré : Matiere_Classe
+NKRenderer	enumerator	nkentseu::renderer::NkMaterialClass::NK_MatiereClasse_Ceramique	NK_MaterialClass_Ceramic		préfixe commun retiré : Matiere_Classe
+NKRenderer	enumerator	nkentseu::renderer::NkMaterialClass::NK_MatiereClasse_Cuir	NK_MaterialClass_Leather		préfixe commun retiré : Matiere_Classe
+NKRenderer	enumerator	nkentseu::renderer::NkMaterialClass::NK_MatiereClasse_Peinture	NK_MaterialClass_Paint		préfixe commun retiré : Matiere_Classe
+NKRenderer	enumerator	nkentseu::renderer::NkMaterialClass::NK_MatiereClasse_Verre	NK_MaterialClass_Glass		préfixe commun retiré : Matiere_Classe
+NKRenderer	enumerator	nkentseu::renderer::NkMaterialClass::NK_MatiereClasse_Emissif	NK_MaterialClass_Emissive		préfixe commun retiré : Matiere_Classe
+NKRenderer	enumerator	nkentseu::renderer::NkMaterialClass::NK_MatiereClasse_Tissu	NK_MaterialClass_Fabric		préfixe commun retiré : Matiere_Classe
+NKRenderer	enumerator	nkentseu::renderer::NkMaterialClass::NK_MatiereClasse_Velours	NK_MaterialClass_Velvet		préfixe commun retiré : Matiere_Classe
+NKRenderer	enumerator	nkentseu::renderer::NkMaterialClass::NK_MatiereClasse_Placage	NK_MaterialClass_Veneer		préfixe commun retiré : Matiere_Classe
+NKRenderer	enumerator	nkentseu::renderer::NkMaterialClass::NK_MatiereClasse_Classes	NK_MaterialClass_Count		préfixe commun retiré : Matiere_Classe
+NKRenderer	enumerator	nkentseu::renderer::NkRrOrigin::NK_RrOrigine_Relue	NK_RrOrigin_Reread		préfixe commun retiré : Rr_Origine
+NKRenderer	enumerator	nkentseu::renderer::NkRrOrigin::NK_RrOrigine_Cuite	NK_RrOrigin_Baked		préfixe commun retiré : Rr_Origine
+NKRenderer	enumerator	nkentseu::renderer::NkRrImageLevel::NK_RrNiveauImage_Telephone	NK_RrImageLevel_Phone		
+NKRenderer	enumerator	nkentseu::renderer::NkRrImagePart::NK_RrPartImage_Post	NK_RrImagePart_Post		préfixe commun retiré : Rr_Part_Image
+NKRenderer	enumerator	nkentseu::renderer::NkRrImagePart::NK_RrPartImage_Ombres	NK_RrImagePart_Shadows		préfixe commun retiré : Rr_Part_Image
+NKRenderer	enumerator	nkentseu::renderer::NkRrImagePart::NK_RrPartImage_Ambiance	NK_RrImagePart_Ambiance		préfixe commun retiré : Rr_Part_Image
+NKRenderer	enumerator	nkentseu::renderer::NkRrImagePart::NK_RrPartImage_Matieres	NK_RrImagePart_Materials		préfixe commun retiré : Rr_Part_Image
+NKRenderer	enumerator	nkentseu::renderer::NkRrImagePart::NK_RrPartImage_Expo_Locale	NK_RrImagePart_Local_Exposure		préfixe commun retiré : Rr_Part_Image
+NKRenderer	enumerator	nkentseu::renderer::NkRrImagePart::NK_RrPartImage_Ciel	NK_RrImagePart_Sky		préfixe commun retiré : Rr_Part_Image
+NKRenderer	enumerator	nkentseu::renderer::NkRrLiveLight::Cost::NK_Cout_Comparer	NK_Cost_Compare		préfixe commun retiré : Cout
+NKRenderer	enumerator	nkentseu::renderer::NkRrLiveLight::Cost::NK_Cout_Grille	NK_Cost_Grid		préfixe commun retiré : Cout
+NKRenderer	enumerator	nkentseu::renderer::NkRrLiveLight::Cost::NK_Cout_Sondes	NK_Cost_Probes		préfixe commun retiré : Cout
+NKRenderer	enumerator	nkentseu::renderer::NkRrLiveLight::Cost::NK_Cout_Lancer	NK_Cost_Launch		préfixe commun retiré : Cout
+NKRenderer	enumerator	nkentseu::renderer::NkRrLiveLight::Stage::NK_Etape_Repos	NK_Stage_Idle		
+NKRenderer	enumerator	nkentseu::renderer::NkRrLiveLight::Stage::NK_Step_Bake	NK_Stage_Bake		
+NKRenderer	enumerator	nkentseu::renderer::NkRrLiveLight::Stage::NK_Etape_Montee	NK_Stage_Rise		
+NKWindow	enumerator	nkentseu::NkContextProfile::NK_ContextProfile_Es	NK_ContextProfile_ES		
+NKWindow	enumerator	nkentseu::NkPixelFormat::NK_PixelFormat_Mjpeg	NK_PixelFormat_MJPEG		

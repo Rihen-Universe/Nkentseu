@@ -40,15 +40,18 @@ Table (`rename_table.tsv`, tabulations, une ligne d'en-tête) :
 """
 
 import argparse
+import bisect
+import hashlib
 import multiprocessing
 import os
+import pickle
 import re
 import sys
 
 _TOOL_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, _TOOL_DIR)
 
-from nk_compile_db import CompileDatabase, normalize_path  # noqa: E402
+from nk_compile_db import CompileDatabase, is_private, normalize_path  # noqa: E402
 
 
 # Dossiers jamais parcourus : sorties de construction, tiers, historique git.
@@ -185,12 +188,15 @@ def iter_source_files(root, scope):
     @return Générateur de chemins absolus.
     """
     start = os.path.join(root, scope) if scope else root
+    if is_private(start):
+        return
     if os.path.isfile(start):
         yield start
         return
 
     for current, dirs, files in os.walk(start):
-        dirs[:] = [name for name in dirs if name not in _EXCLUDED_DIRS]
+        dirs[:] = [name for name in dirs
+                   if name not in _EXCLUDED_DIRS and not is_private(os.path.join(current, name))]
         for name in files:
             if name.lower().endswith(_SOURCE_EXTENSIONS):
                 yield os.path.join(current, name)
@@ -467,6 +473,144 @@ def _name_offset(content, offset, old_short):
     return -1
 
 
+# ---------------------------------------------------------------------------
+# (28/12) Élagage du parcours et cache des analyses : les résultats ne changent pas
+# ---------------------------------------------------------------------------
+
+# Une définition de macro avec ses lignes continuées : nom, puis paramètres et corps.
+_MACRO_WITH_BODY = re.compile(rb"^[ \t]*#[ \t]*define[ \t]+(\w+)((?:[^\n]*\\\r?\n)*[^\n]*)", re.MULTILINE)
+
+
+def build_hit_pattern(paths, rows):
+    """
+    @brief Expression des mots sans lesquels une déclaration ne peut rien donner au renommage.
+
+    Ce sont les anciens noms, et les macros dont le corps (directement ou par une autre
+    macro) en écrit un : leur appel produit le nom sans l'écrire.
+
+    @param paths Fichiers candidats (un fichier qui écrit un ancien nom en est forcément un).
+    @param rows  Lignes de la table.
+    @return Expression compilée sur des octets.
+    """
+    words = {row.old_short.encode() for row in rows if row.kind in _COMPILER_KINDS}
+    if os.environ.get("NK_RENAME_PRUNE") != "strict":  # « strict » : contre-épreuve du banc
+        bodies = []
+        for path in paths:
+            with open(path, "rb") as handle:
+                content = handle.read()
+            if b"#" in content:
+                bodies.extend((m.group(1), set(re.findall(rb"\w+", m.group(2))))
+                              for m in _MACRO_WITH_BODY.finditer(content))
+        grown = True
+        while grown:
+            grown = False
+            for name, body in bodies:
+                if name not in words and not words.isdisjoint(body):
+                    words.add(name)
+                    grown = True
+    if not words:
+        return None
+    return re.compile(rb"\b(?:" + b"|".join(re.escape(w) for w in sorted(words, key=len, reverse=True)) + rb")\b")
+
+
+def _walk_hits(cursor, pattern, read_content, hits, nk_clang, cindex):
+    """
+    @brief Parcours en profondeur comme `walk_preorder`, sans descendre dans un espace de
+           noms, un type ou une fonction dont le texte n'écrit aucun mot cherché.
+    @return Générateur de curseurs.
+    """
+    extent = cursor.extent
+    start, end = extent.start, extent.end
+    if start.file is not None and end.file is not None and start.file.name == end.file.name \
+            and end.offset > start.offset:
+        key = normalize_path(start.file.name)
+        if key not in hits:
+            try:
+                hits[key] = [match.start() for match in pattern.finditer(read_content(key))]
+            except OSError:
+                hits[key] = None
+        offsets = hits[key]
+        if offsets is not None:
+            index = bisect.bisect_left(offsets, start.offset - 1)
+            if index >= len(offsets) or offsets[index] > end.offset:
+                return
+    yield cursor
+    deeper = cursor.kind in (cindex.CursorKind.NAMESPACE, cindex.CursorKind.CLASS_DECL,
+                             cindex.CursorKind.STRUCT_DECL, cindex.CursorKind.CLASS_TEMPLATE,
+                             cindex.CursorKind.LINKAGE_SPEC)
+    for child in cursor.get_children():
+        if deeper:
+            yield from _walk_hits(child, pattern, read_content, hits, nk_clang, cindex)
+        else:
+            yield from child.walk_preorder()
+
+
+_SHARED = {}
+_HASHES = {}
+
+
+def _init_worker(rows, candidate_keys, pattern, cache):
+    """
+    @brief Donne à un processus de la réserve ce qui est commun à tous les travaux (une seule fois).
+    """
+    _SHARED.update(rows=rows, keys=candidate_keys, pattern=pattern, cache=cache)
+    if cache:
+        digest = hashlib.sha1()
+        with open(os.path.abspath(__file__), "rb") as handle:
+            digest.update(handle.read())
+        for row in rows:
+            digest.update(repr((row.kind, row.old_name, row.new_name, row.scope)).encode("utf-8"))
+        _SHARED["digest"] = digest.hexdigest()
+
+
+def _file_hash(path):
+    """
+    @brief Empreinte du contenu d'un fichier (mémorisée), vide s'il a disparu.
+    """
+    if path not in _HASHES:
+        try:
+            with open(path, "rb") as handle:
+                _HASHES[path] = hashlib.sha1(handle.read()).hexdigest()
+        except OSError:
+            _HASHES[path] = ""
+    return _HASHES[path]
+
+
+def _run_job(job):
+    """
+    @brief Un travail de la réserve : le résultat vient du cache si RIEN de ce qu'il a lu n'a changé.
+
+    Sont comparés : l'outil, la table, les arguments, le contenu du fichier et de chaque fichier
+    inclus, et la part de ces fichiers qui est candidate. Une analyse en erreur n'est pas gardée.
+
+    @param job Tuple (chemin, arguments, est_en_tete).
+    @return Résultat de _process_file.
+    """
+    path, arguments, is_header = job
+    keys, cache = _SHARED["keys"], _SHARED["cache"]
+    entry_path = ""
+    if cache:
+        name = hashlib.sha1(repr((_SHARED["digest"], normalize_path(path), arguments, is_header)).encode()).hexdigest()
+        entry_path = os.path.join(cache, name + ".pickle")
+        try:
+            with open(entry_path, "rb") as handle:
+                deps, inside, result = pickle.load(handle)
+            if all(_file_hash(dep) == value for dep, value in deps.items()) \
+                    and inside == sorted(dep for dep in deps if dep in keys):
+                result["cached"] = True
+                return result
+        except (OSError, EOFError, ValueError, pickle.UnpicklingError):
+            pass
+
+    result = _process_file((path, arguments, is_header, _SHARED["rows"], keys))
+    included = result.pop("includes", None)
+    if entry_path and included is not None:
+        deps = {dep: _file_hash(dep) for dep in {normalize_path(path)} | included}
+        with open(entry_path, "wb") as handle:
+            pickle.dump((deps, sorted(dep for dep in deps if dep in keys), result), handle)
+    return result
+
+
 def _process_file(job):
     """
     @brief Analyse un fichier candidat et calcule les remplacements qu'il permet.
@@ -512,7 +656,12 @@ def _process_file(job):
     if errors:
         result["error"] = errors[0]
 
+    if _SHARED.get("cache"):
+        result["includes"] = {normalize_path(inclusion.include.name) for inclusion in unit.get_includes()}
+
     contents = {}
+    hits = {}
+    pattern = _SHARED.get("pattern")
 
     def read_content(file_key):
         if file_key not in contents:
@@ -556,7 +705,9 @@ def _process_file(job):
         if top_file not in candidate_keys:
             continue
 
-        for cursor in top.walk_preorder():
+        walk = top.walk_preorder() if pattern is None else \
+            _walk_hits(top, pattern, read_content, hits, nk_clang, cindex)
+        for cursor in walk:
             kind = cursor.kind
 
             if kind == cindex.CursorKind.OVERLOADED_DECL_REF:
@@ -906,15 +1057,25 @@ def command_apply(options):
             arguments = database.arguments_near(path)
             is_header = path.lower().endswith((".h", ".hpp", ".inl"))
         # Toutes les lignes de la même portée : un fichier peut renommer dans ses en-têtes.
-        jobs.append((path, arguments, is_header, rows, set(candidate_keys)))
+        jobs.append((path, arguments, is_header))
 
-    print(f"{len(rows)} lignes, {len(jobs)} fichiers candidats")
+    print(f"{len(rows)} lignes, {len(jobs)} fichiers candidats", flush=True)
+
+    cache = getattr(options, "cache", None)
+    if cache:
+        cache = os.path.abspath(cache)
+        os.makedirs(cache, exist_ok=True)
+    pattern = None if os.environ.get("NK_RENAME_PRUNE") == "0" else build_hit_pattern(candidates, rows)
+    shared = (rows, set(candidate_keys), pattern, cache)
 
     if options.jobs > 1 and len(jobs) > 1:
-        with multiprocessing.Pool(options.jobs) as pool:
-            results = pool.map(_process_file, jobs, chunksize=1)
+        with multiprocessing.Pool(options.jobs, initializer=_init_worker, initargs=shared) as pool:
+            results = pool.map(_run_job, jobs, chunksize=1)
     else:
-        results = [_process_file(job) for job in jobs]
+        _init_worker(*shared)
+        results = [_run_job(job) for job in jobs]
+    if cache:
+        print(f"cache : {sum(1 for r in results if r.get('cached'))} analyse(s) reprise(s) sur {len(results)}")
 
     edits = {}
     covered = set()
@@ -1048,6 +1209,8 @@ def main():
             command.add_argument("--dry-run", action="store_true")
             command.add_argument("--jobs", type=int, default=4)
             command.add_argument("--report", default=None)
+            command.add_argument("--cache", default=None,
+                                 help="dossier de cache des analyses : un essai puis l'application, sans réanalyser")
             # (25/12) Une base écrite avant un renommage de fichiers cite les anciens noms : sans cette table,
             # les fichiers renommés n'avaient pas d'arguments de compilation et ne passaient qu'au repli texte.
             command.add_argument("--file-table", default=None,

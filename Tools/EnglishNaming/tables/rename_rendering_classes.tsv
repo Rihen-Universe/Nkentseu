@@ -1,0 +1,80 @@
+module	kind	old_name	new_name	scope	note
+NKCanvas	struct	(anonymous)::Banc	Bench	Kernel/Runtime/NKCanvas/tests/test_software_glyphs.cpp	
+NKGraph	namespace	nkentseu::textures::texcalcul	texcompute		
+NKGraph	namespace	nkentseu::textures::texcalcul	texcompute	Kernel/Runtime/NKGraph/src/NKTexture/NkTexDeformNodes.cpp	
+NKGraph	namespace	nkentseu::textures::texcalcul	texcompute	Kernel/Runtime/NKGraph/src/NKTexture/NkTexGraph.cpp	
+NKGraph	namespace	nkentseu::textures::texcalcul	texcompute	Kernel/Runtime/NKGraph/src/NKTexture/NkTexReliefNodes.cpp	
+NKRenderer	class	nkentseu::renderer::NkRrLumiereVive	NkRrLiveLight		
+NKRenderer	enum	nkentseu::renderer::(anonymous)::NkR32Genre	NkR32Kind	Kernel/Runtime/NKRenderer/src/NKRenderer/Mesh/NkMeshR32.cpp	
+NKRenderer	enum	nkentseu::renderer::NkMatiere	NkProcMaterial		
+NKRenderer	enum	nkentseu::renderer::NkMatiereClasse	NkMaterialClass		
+NKRenderer	enum	nkentseu::renderer::NkOperateurTons	NkToneOperator		
+NKRenderer	enum	nkentseu::renderer::NkR32Lieu	NkR32Place		
+NKRenderer	enum	nkentseu::renderer::NkR32LigneeType	NkR32LineageType		
+NKRenderer	enum	nkentseu::renderer::NkR32Verbe	NkR32Verb		
+NKRenderer	enum	nkentseu::renderer::NkRrLumiereVive::Etape	Stage		
+NKRenderer	enum	nkentseu::renderer::NkSableStatut	NkSandStatus		
+NKRenderer	namespace	nkentseu::renderer::pontoidn	oidnbridge		
+NKRenderer	namespace	nkentseu::renderer::pontoidn	oidnbridge	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Denoiser/NkPontOIDN.cpp	
+NKRenderer	struct	(anonymous)::NkPavageMesure	NkPavingMeasure	Kernel/Runtime/NKRenderer/tests/test_ocean_grille.cpp	
+NKRenderer	struct	nkentseu::renderer::(anonymous)::Brouilleur	Scrambler	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Realiste/NkImageSettings.cpp	
+NKRenderer	struct	nkentseu::renderer::(anonymous)::Cellule	Cell	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PathTracer/NkMatieresProcedurales.cpp	
+NKRenderer	struct	nkentseu::renderer::(anonymous)::ChronoPasse	PassTimer	Kernel/Runtime/NKRenderer/src/NKRenderer/Core/NkRenderGraph.cpp	
+NKRenderer	struct	nkentseu::renderer::(anonymous)::Ecrivain	Writer	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Realiste/NkImageSettings.cpp	
+NKRenderer	struct	nkentseu::renderer::(anonymous)::Ellipsoide	Ellipsoid	Kernel/Runtime/NKRenderer/src/NKRenderer/Mesh/NkCreatureVolumes.cpp	
+NKRenderer	struct	nkentseu::renderer::(anonymous)::FbxConvGlobale	FbxConvGlobal	Kernel/Runtime/NKRenderer/src/NKRenderer/Mesh/NkFBXLoader.cpp	
+NKRenderer	struct	nkentseu::renderer::(anonymous)::GrillePortails	PortalGrid	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PathTracer/NkPathTracerCore.cpp	
+NKRenderer	struct	nkentseu::renderer::(anonymous)::Historique	History	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PathTracer/NkPathTracerCore.cpp	
+NKRenderer	struct	nkentseu::renderer::(anonymous)::JNoeud	JNode	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PathTracer/NkSceneArchviz.cpp	
+NKRenderer	struct	nkentseu::renderer::(anonymous)::JonctionRaccord	SeamJunction	Kernel/Runtime/NKRenderer/src/NKRenderer/Mesh/NkCreaturePeau.cpp	
+NKRenderer	struct	nkentseu::renderer::(anonymous)::NkCreatureConge	NkCreatureFillet	Kernel/Runtime/NKRenderer/src/NKRenderer/Mesh/NkCreaturePeau.cpp	
+NKRenderer	struct	nkentseu::renderer::(anonymous)::NkGrille	NkCellGrid	Kernel/Runtime/NKRenderer/src/NKRenderer/Mesh/NkMeshNettoyage.cpp	
+NKRenderer	struct	nkentseu::renderer::(anonymous)::NkSceneProfil	NkSceneProfile	Kernel/Runtime/NKRenderer/src/NKRenderer/Mesh/NkCreatureScene.cpp	
+NKRenderer	struct	nkentseu::renderer::(anonymous)::NkSoude	NkWeld	Kernel/Runtime/NKRenderer/src/NKRenderer/Mesh/NkMeshNettoyage.cpp	
+NKRenderer	struct	nkentseu::renderer::(anonymous)::Noeud	Node	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PathTracer/NkPathTracerCore.cpp	
+NKRenderer	struct	nkentseu::renderer::(anonymous)::Ouverture	Opening	Kernel/Runtime/NKRenderer/src/NKRenderer/Mesh/NkMeshFamilles.cpp	
+NKRenderer	struct	nkentseu::renderer::(anonymous)::PieceBanc	BenchPiece	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Realiste/NkAppliedLight.cpp	
+NKRenderer	struct	nkentseu::renderer::(anonymous)::RNoeud	RNode	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PathTracer/NkSceneArchviz.cpp	
+NKRenderer	struct	nkentseu::renderer::(anonymous)::Releveur	BitCollector	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Realiste/NkImageSettings.cpp	
+NKRenderer	struct	nkentseu::renderer::(anonymous)::RepereCam	CameraFrame	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PathTracer/NkPathTracerCore.cpp	
+NKRenderer	struct	nkentseu::renderer::(anonymous)::SondesGPU	GpuProbes	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PathTracer/NkTracerGPU.cpp	
+NKRenderer	struct	nkentseu::renderer::(anonymous)::Soupe	Soup	Kernel/Runtime/NKRenderer/src/NKRenderer/Mesh/NkMeshFamilles.cpp	
+NKRenderer	struct	nkentseu::renderer::(anonymous)::SrSeaux	SrBuckets	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PathTracer/NkSondesReflet.cpp	
+NKRenderer	struct	nkentseu::renderer::(anonymous)::Tampons	Buffers	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PathTracer/NkPathTracerCore.cpp	
+NKRenderer	struct	nkentseu::renderer::NkAdCritere	NkAdCriterion		
+NKRenderer	struct	nkentseu::renderer::NkClBanc	NkClBench		
+NKRenderer	struct	nkentseu::renderer::NkClMaillage	NkClMesh		
+NKRenderer	struct	nkentseu::renderer::NkCreatureBuildSkin()::NkCreatureAttache	NkCreatureAttachment	Kernel/Runtime/NKRenderer/src/NKRenderer/Mesh/NkCreaturePeau.cpp	
+NKRenderer	struct	nkentseu::renderer::NkCreatureCriteres	NkCreatureCriteria		
+NKRenderer	struct	nkentseu::renderer::NkCreatureMesure	NkCreatureMetrics		
+NKRenderer	struct	nkentseu::renderer::NkEtalonnage	NkColorGrading		
+NKRenderer	struct	nkentseu::renderer::NkEtalonnagePixel	NkColorGradingPixel		
+NKRenderer	struct	nkentseu::renderer::NkFinition	NkFinish		
+NKRenderer	struct	nkentseu::renderer::NkHosekCiel	NkHosekSky		
+NKRenderer	struct	nkentseu::renderer::NkLissageAretesParams	NkEdgeSmoothingParams		
+NKRenderer	struct	nkentseu::renderer::NkLissageRapport	NkSmoothingReport		
+NKRenderer	struct	nkentseu::renderer::NkMatiereParams	NkProcMaterialParams		
+NKRenderer	struct	nkentseu::renderer::NkR32Lignee	NkR32Lineage		
+NKRenderer	struct	nkentseu::renderer::NkR32Peau	NkR32Skin		
+NKRenderer	struct	nkentseu::renderer::NkR32Repere	NkR32Frame		
+NKRenderer	struct	nkentseu::renderer::NkRender3D::DrawSkybox()::ObjBlockCiel	ObjBlockSky	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Render3D/NkRender3D.cpp	
+NKRenderer	struct	nkentseu::renderer::NkRender3D::RenderDrawingMask()::ObjBlockDessin	ObjBlockDrawing	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Render3D/NkRender3D.cpp	
+NKRenderer	struct	nkentseu::renderer::NkRrEffetAmbiance	NkRrAmbianceEffect		
+NKRenderer	struct	nkentseu::renderer::NkRrGrille	NkRrGrid		
+NKRenderer	struct	nkentseu::renderer::NkRrImageSettings::Brume	FogSettings		
+NKRenderer	struct	nkentseu::renderer::NkRrImageSettings::Ombres	ShadowSettings		
+NKRenderer	struct	nkentseu::renderer::NkRrLumierePrecalculee	NkRrBakedLight		
+NKRenderer	struct	nkentseu::renderer::NkRrMatiere	NkRrMaterial		
+NKRenderer	struct	nkentseu::renderer::NkRrScenePreparee	NkRrPreparedScene		
+NKRenderer	struct	nkentseu::renderer::NkRrSondesGPU	NkRrGpuProbes		
+NKRenderer	struct	nkentseu::renderer::NkScArchvizBanc()::Cas	TestCase	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PathTracer/NkSceneArchviz.cpp	
+NKRenderer	struct	nkentseu::renderer::NkScAttribue	NkScAssigned		
+NKRenderer	struct	nkentseu::renderer::NkScCielTypeBanc()::Cas	TestCase	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/PathTracer/NkSceneArchviz.cpp	
+NKRenderer	struct	nkentseu::renderer::NkScLampePiece	NkScRoomLamp		
+NKRenderer	struct	nkentseu::renderer::NkSdGrille	NkSdGrid		
+NKRenderer	struct	nkentseu::renderer::NkTcPaquet	NkTcPacket		
+NKRenderer	struct	nkentseu::renderer::NkTerrainSable	NkTerrainSand		
+NKRenderer	struct	nkentseu::renderer::NkTerrainSableParams	NkTerrainSandParams		
+NKRenderer	struct	nkentseu::renderer::NkVoxelAOSystem::Rebondir()::Prises	Taps	Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/VoxelAO/NkVoxelAOSystem.cpp	
+NKRenderer	struct	nkentseu::renderer::NkVxCiel	NkVxSky		
+NKRenderer	struct	nkentseu::renderer::matgraph::detail::NkMatNoeudIndisponible	NkMatUnavailableNode		

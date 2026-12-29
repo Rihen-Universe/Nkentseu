@@ -1,0 +1,34 @@
+module	kind	old_name	new_name	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# NkSLCheck : noms français -> anglais (27/12/2026), appliquée par nk_rename.py --table.
+NkSLCheck	function	CasAtan	CaseAtan	Applications/NkSLCheck	
+NkSLCheck	parameter	CasAtan()::cible	target	Applications/NkSLCheck/src/main.cpp	
+NkSLCheck	local	CasAtan()::deux	two	Applications/NkSLCheck/src/main.cpp	
+NkSLCheck	parameter	CasAtan()::nom	name	Applications/NkSLCheck/src/main.cpp	
+NkSLCheck	function	CasBlocsEntreEtages	CaseInterStageBlocks	Applications/NkSLCheck	
+NkSLCheck	local	CasBlocsEntreEtages()::blocs	blocks	Applications/NkSLCheck/src/main.cpp	
+NkSLCheck	local	CasBlocsEntreEtages()::couples	pairs	Applications/NkSLCheck/src/main.cpp	
+NkSLCheck	local	CasBlocsEntreEtages()::faux	wrong	Applications/NkSLCheck/src/main.cpp	
+NkSLCheck	local	CasBlocsEntreEtages()::fin	end	Applications/NkSLCheck/src/main.cpp	
+NkSLCheck	local	CasBlocsEntreEtages()::nom	name	Applications/NkSLCheck/src/main.cpp	
+NkSLCheck	function	CasChargeMs	CaseMsLoad	Applications/NkSLCheck	
+NkSLCheck	parameter	CasChargeMs()::cible	target	Applications/NkSLCheck/src/main.cpp	
+NkSLCheck	parameter	CasChargeMs()::nom	name	Applications/NkSLCheck/src/main.cpp	
+NkSLCheck	function	CasEchantillonneur	CaseSampler	Applications/NkSLCheck	
+NkSLCheck	struct	CasEchantillonneur()::(unnamed struct)	CaseSampler	Applications/NkSLCheck	
+NkSLCheck	field	CasEchantillonneur()::(unnamed struct)::attendu	expected	Applications/NkSLCheck	
+NkSLCheck	field	CasEchantillonneur()::(unnamed struct)::texte	text	Applications/NkSLCheck	
+NkSLCheck	function	CasIndiceMatrice	CaseMatrixIndex	Applications/NkSLCheck	
+NkSLCheck	struct	CasIndiceMatrice()::Attendu	Expected	Applications/NkSLCheck	
+NkSLCheck	field	CasIndiceMatrice()::Attendu::texte	text	Applications/NkSLCheck	
+NkSLCheck	parameter	CasIndiceMatrice()::cible	target	Applications/NkSLCheck/src/main.cpp	
+NkSLCheck	parameter	CasIndiceMatrice()::nom	name	Applications/NkSLCheck/src/main.cpp	
+NkSLCheck	function	CorpsDuBloc	BlockBody	Applications/NkSLCheck	
+NkSLCheck	local	CorpsDuBloc()::cle	key	Applications/NkSLCheck/src/main.cpp	
+NkSLCheck	parameter	CorpsDuBloc()::nom	name	Applications/NkSLCheck/src/main.cpp	
+NkSLCheck	function	Juge	Judge	Applications/NkSLCheck	
+NkSLCheck	function	LireNuanceur	ReadShader	Applications/NkSLCheck	
+NkSLCheck	local	LireNuanceur()::autre	other	Applications/NkSLCheck/src/main.cpp	
+NkSLCheck	parameter	LireNuanceur()::chemin	path	Applications/NkSLCheck/src/main.cpp	
+NkSLCheck	variable	kEchantillonneurFS	kSamplerFS	Applications/NkSLCheck	
+NkSLCheck	variable	kIndiceMatriceVS	kMatrixIndexVS	Applications/NkSLCheck	

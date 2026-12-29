@@ -1424,3 +1424,15 @@ NKConverse	parameter	(anonymous)::Ecrire()::texte	text	Kernel/System/NKConverse/
 NKConverse	parameter	(anonymous)::Declarer()::nom	name	Kernel/System/NKConverse/tests/test_service.cpp	
 NKConverse	parameter	(anonymous)::Declarer()::priorite	priority	Kernel/System/NKConverse/tests/test_service.cpp	
 NKConverse	function	(anonymous)::J	JoinPath	Kernel/System/NKConverse/tests/test_magasin.cpp	
+NKConverse	token	DemandeAbsenteNommee	MissingRequestIsNamed	Kernel/System/NKConverse/tests/test_demande_absente.cpp	
+NKConverse	token	ErreurNommeeSansAttente	NamedErrorWithoutWaiting	Kernel/System/NKConverse/tests/test_resident_tue.cpp	
+NKConverse	token	ServiceNommeLeModele	ServiceNamesTheModel	Kernel/System/NKConverse/tests/test_demande_absente.cpp	
+NKConverse	local	nkentseu::converse::NkAICommandEngine::GenerateResident()::demande	request	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	
+NKConverse	local	nkentseu::converse::NkAICommandEngine::GenerateResident()::ecrit	written	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	
+NKConverse	parameter	nkentseu::converse::NkAICommandEngine::GenerateResident()::erreur	error	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	
+NKConverse	local	nkentseu::converse::NkAICommandEngine::GenerateResident()::essai	attempt	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	
+NKConverse	local	nkentseu::converse::NkAICommandEngine::GenerateResident()::fin	exitCode	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	
+NKConverse	parameter	nkentseu::converse::NkAICommandEngine::GenerateResident()::ligne	line	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	
+NKConverse	parameter	nkentseu::converse::NkAICommandEngine::GenerateResident()::sur	onChunk	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	
+NKConverse	local	nkentseu::converse::NkAICommandEngine::GenerateResident()::texte	text	Kernel/System/NKConverse/src/NKConverse/NkConverseService.h	
+NKConverse	parameter	nkentseu::converse::NkFakeAIServer::LimitReached()::nom	name	Kernel/System/NKConverse/src/NKConverse/NkConverseFakeServer.h	

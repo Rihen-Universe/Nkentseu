@@ -30,6 +30,9 @@ import os
 import re
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from nk_compile_db import is_private  # noqa: E402
+
 # Les sigles, dans leur écriture usuelle. Une écriture en capitales seules se retrouve par sa
 # forme en majuscules ; une écriture mêlée (OpenGL, iOS) se reconnaît aussi dans un nom en
 # PascalCase.
@@ -150,6 +153,9 @@ def _word(token):
         return token
     letters = token.rstrip("0123456789")
     digits = token[len(letters):]
+    # (28/12) « Arm » écrit avec une majuscule est le bras, pas le processeur ARM (qui s'écrit en capitales).
+    if letters == "Arm":
+        return token
     if letters.upper() in _BY_UPPER:
         return _BY_UPPER[letters.upper()] + digits
     if not letters:
@@ -440,6 +446,7 @@ def module_directory(root, module):
     found = []
     for current, dirs, _files in os.walk(root):
         depth = os.path.relpath(current, root).count(os.sep)
+        dirs[:] = [name for name in dirs if not is_private(os.path.join(current, name))]
         dirs[:] = [name for name in dirs if name not in ("Build", "Docs", "node_modules") and not name.startswith(".")]
         if module in dirs:
             path = os.path.join(current, module)
@@ -461,7 +468,10 @@ def literal_names(module_dir):
     found = set()
     pattern = re.compile(r'"([A-Za-z_][A-Za-z0-9_]*)"')
     for current, dirs, files in os.walk(module_dir):
-        dirs[:] = [name for name in dirs if name.lower() not in _NOT_OURS_NAMES]
+        dirs[:] = [name for name in dirs
+                   if name.lower() not in _NOT_OURS_NAMES and not is_private(os.path.join(current, name))]
+        if is_private(current):
+            continue
         for name in files:
             if name.lower().endswith((".h", ".hpp", ".inl", ".cpp", ".cc", ".c", ".mm")):
                 with open(os.path.join(current, name), encoding="utf-8", errors="replace") as handle:

@@ -1,5 +1,5 @@
 module	kind	old_name	new_name	scope	note
-# NKECS : noms francais -> anglais (nkcharacter-modele-16, 24/12/2026), appliquee par nk_rename.py --table.
+# NKECS : noms francais -> anglais (24/12/2026), appliquee par nk_rename.py --table.
 NKECS	enum	nkentseu::ecs::NkParallelCommandBuffer::Genre	CommandKind		
 NKECS	enumerator	nkentseu::ecs::NkParallelCommandBuffer::Genre::Ajouter	NK_CommandKind_Add		
 NKECS	enumerator	nkentseu::ecs::NkParallelCommandBuffer::Genre::Appeler	NK_CommandKind_Call		
@@ -212,3 +212,10 @@ NKECS	variable	nkentseu::ecs::NkParallelCommandBuffer::kMaxCreesParFil	kMaxCreat
 NKECS	variable	nkentseu::ecs::NkParallelCommandBuffer::kMaxFils	kMaxThreadBuffers		
 NKECS	variable	nkentseu::ecs::kMarqueRaw	kRawMarker	Kernel/Runtime/NKECS/src/NKECS/Events/NkGameplayEventBus.cpp	
 NKECS	variable	nkentseu::ecs::serialization::detail::kProfondeurRefs	kRefsMaxDepth		
+NKECS	local	nkentseu::ecs::NkComponentPool::OffsetInside()::debut	begin	Kernel/Runtime/NKECS/src/NKECS/Storage/NkComponentPool.h	
+NKECS	local	nkentseu::ecs::NkComponentPool::OffsetInside()::fin	end	Kernel/Runtime/NKECS/src/NKECS/Storage/NkComponentPool.h	
+NKECS	local	nkentseu::ecs::NkComponentPool::PushCopy()::decalage	offset	Kernel/Runtime/NKECS/src/NKECS/Storage/NkComponentPool.h	
+NKECS	local	nkentseu::ecs::NkComponentPool::PushMove()::decalage	offset	Kernel/Runtime/NKECS/src/NKECS/Storage/NkComponentPool.h	
+NKECS	local	nkentseu::ecs::NkScheduler::RebuildDAG()::apres	after	Kernel/Runtime/NKECS/src/NKECS/System/NkScheduler.h	
+NKECS	local	nkentseu::ecs::NkScheduler::RebuildDAG()::avant	before	Kernel/Runtime/NKECS/src/NKECS/System/NkScheduler.h	
+NKECS	local	nkentseu::ecs::NkScheduler::RebuildDAG()::jAvantI	jBeforeI	Kernel/Runtime/NKECS/src/NKECS/System/NkScheduler.h	

@@ -33,8 +33,11 @@ import re
 import subprocess
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from nk_compile_db import is_private  # noqa: E402
+
 SORTIE = "Kernel/Foundation/NKCore/src/NKCore/NkLegacyNames.h"
-MODULES_A_PART = ("Noge",)   # modules au-dessus du noyau, chacun son en-tête (--module)
+MODULES_A_PART = ("Noge", "Unkeny")   # modules au-dessus du noyau (et privés), chacun son en-tête (--module)
 GENRES_EXCLUS = {"local", "parameter", "template_parameter", "token", "namespace"}
 PREFIXES = ("Nk", "NK_", "NKENTSEU_", "nk")
 IDENTIFIANT = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
@@ -70,7 +73,7 @@ def noms_employes(racine, candidats, sortie_rel=SORTIE):
     hors_code = re.compile(r'//[^\n]*|/\*.*?\*/|"(?:[^"\\\n]|\\.)*"|\'(?:[^\'\\\n]|\\.)*\'', re.S)
     vus = set()
     for rel in liste:
-        if not rel or rel.replace("\\", "/") == sortie_rel:
+        if not rel or rel.replace("\\", "/") == sortie_rel or is_private(rel):
             continue
         try:
             texte = open(os.path.join(racine, rel), encoding="utf-8", errors="replace").read()
@@ -142,8 +145,8 @@ def main():
     base = a.tables or os.path.join(racine, "Tools", "EnglishNaming")
     fichiers = sorted(glob.glob(os.path.join(base, "tables", "rename_*.tsv")) +
                       glob.glob(os.path.join(base, "rename_table*.tsv")))
-    # (25/12/2026) Un module qui a son propre en-tête (Noge, au-dessus du noyau) : ses tables n'entrent pas dans
-    # NkLegacyNames.h (le noyau ne nomme rien de Noge), et son en-tête ne prend que ses tables.
+    # (25/12/2026) Un module qui a son propre en-tête (Noge, Unkeny, au-dessus du noyau) : ses tables n'entrent pas dans
+    # NkLegacyNames.h (le noyau ne nomme rien de ces modules), et son en-tête ne prend que ses tables.
     a_part = lambda f, m: os.path.basename(f).startswith(f"rename_{m}.") or os.path.basename(f).startswith(f"rename_{m}_")
     if a.module:
         fichiers = [f for f in fichiers if a_part(f, a.module)]

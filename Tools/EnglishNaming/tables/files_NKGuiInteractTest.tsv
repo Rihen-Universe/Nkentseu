@@ -1,0 +1,9 @@
+module	old_path	new_path	alias	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+NKGuiInteractTest	Applications/NKGuiInteractTest/src/CasBandeFixe.h	Applications/NKGuiInteractTest/src/CaseFixedBand.h		Applications/NKGuiInteractTest	
+NKGuiInteractTest	Applications/NKGuiInteractTest/src/CasBarreMenus.h	Applications/NKGuiInteractTest/src/CaseMenuBar.h		Applications/NKGuiInteractTest	
+NKGuiInteractTest	Applications/NKGuiInteractTest/src/CasDefilementFondMouvant.h	Applications/NKGuiInteractTest/src/CaseScrollMovingBackground.h		Applications/NKGuiInteractTest	
+NKGuiInteractTest	Applications/NKGuiInteractTest/src/CasFocusPanneau.h	Applications/NKGuiInteractTest/src/CasePanelFocus.h		Applications/NKGuiInteractTest	
+NKGuiInteractTest	Applications/NKGuiInteractTest/src/CasHoteDansMenu.h	Applications/NKGuiInteractTest/src/CaseHostInMenu.h		Applications/NKGuiInteractTest	
+NKGuiInteractTest	Applications/NKGuiInteractTest/src/CasOngletsVerticaux.h	Applications/NKGuiInteractTest/src/CaseVerticalTabs.h		Applications/NKGuiInteractTest	
+NKGuiInteractTest	Applications/NKGuiInteractTest/src/CasPastillesOnglets.h	Applications/NKGuiInteractTest/src/CaseTabBadges.h		Applications/NKGuiInteractTest	

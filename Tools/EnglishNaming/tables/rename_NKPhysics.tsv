@@ -1445,3 +1445,11 @@ NKPhysics	parameter	nkentseu::physics::NkVerserP2D()::graine	seed	Kernel/Runtime
 NKPhysics	local	nkentseu::physics::NkVerserP2D()::libre	free	Kernel/Runtime/NKPhysics/src/NKPhysics/NkParticules2DFabrique.cpp	
 NKPhysics	parameter	nkentseu::physics::NkVerserP2D()::rayon	radius	Kernel/Runtime/NKPhysics/src/NKPhysics/NkParticules2DFabrique.cpp	
 NKPhysics	parameter	nkentseu::physics::NkVerserP2D()::rayon	radius	Kernel/Runtime/NKPhysics/src/NKPhysics/NkParticules2DFabrique.h	
+NKPhysics	parameter	(anonymous)::Cost()::garde	guard	Kernel/Runtime/NKPhysics/tests/test_relief.cpp	
+NKPhysics	field	(anonymous)::Hill::garde	guard	Kernel/Runtime/NKPhysics/tests/test_relief.cpp	
+NKPhysics	field	(anonymous)::Slope::garde	guard	Kernel/Runtime/NKPhysics/tests/test_relief.cpp	
+NKPhysics	local	(anonymous)::TestLargeMap()::garde	guard	Kernel/Runtime/NKPhysics/tests/test_relief.cpp	
+NKPhysics	local	nkentseu::physics::NkMeasureBody()::est	estimate	Kernel/Runtime/NKPhysics/src/NKPhysics/NkGarment.cpp	
+NKPhysics	method	nkentseu::physics::NkParticles2D::Predire	Predict		
+NKPhysics	function	nkentseu::physics::NkPourP2D	NkForP2D		
+NKPhysics	local	nkentseu::physics::NkVehicle::StepFixed()::limiteeParCourbe	curveLimited	Kernel/Runtime/NKPhysics/src/NKPhysics/NkVehicle.cpp	

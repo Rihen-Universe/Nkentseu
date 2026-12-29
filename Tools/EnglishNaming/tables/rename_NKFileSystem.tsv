@@ -1,0 +1,18 @@
+module	kind	old_name	new_name	scope	note
+NKFileSystem	local	(anonymous)::NkTfPanne::NkTfPanne()::vide	empty	Kernel/System/NKFileSystem/tests/test_fermeture_ratee.cpp	
+NKFileSystem	local	(anonymous)::NkTvPanne::NkTvPanne()::vide	empty	Kernel/System/NKFileSystem/tests/test_vidage_disque.cpp	
+NKFileSystem	token	CloseRendLeVidage	CloseReturnsFlushStatus	Kernel/System/NKFileSystem/tests/test_fermeture_ratee.cpp	
+NKFileSystem	token	FichierFerme	ClosedFile	Kernel/System/NKFileSystem/tests/test_vidage_disque.cpp	
+NKFileSystem	token	FlushRendLEchec	FlushReportsFailure	Kernel/System/NKFileSystem/tests/test_vidage_disque.cpp	
+NKFileSystem	token	IsEOFApresLaDerniereLigne	IsEOFAfterLastLine	Kernel/System/NKFileSystem/tests/test_corrections.cpp	
+NKFileSystem	token	ReadAllOctetsNuls	ReadAllNullBytes	Kernel/System/NKFileSystem/tests/test_corrections.cpp	
+NKFileSystem	token	ReadLineLongue	ReadLineLong	Kernel/System/NKFileSystem/tests/test_corrections.cpp	
+NKFileSystem	token	SetFileAttributesGardeLesAutres	SetFileAttributesKeepsOthers	Kernel/System/NKFileSystem/tests/test_corrections.cpp	
+NKFileSystem	token	SyncRendLEchec	SyncReportsFailure	Kernel/System/NKFileSystem/tests/test_vidage_disque.cpp	
+NKFileSystem	token	SyncTemoin	SyncControl	Kernel/System/NKFileSystem/tests/test_vidage_disque.cpp	
+NKFileSystem	token	TemoinSansPanne	ControlWithoutFault	Kernel/System/NKFileSystem/tests/test_fermeture_ratee.cpp	
+NKFileSystem	token	TypeDepuisLeNom	TypeFromName	Kernel/System/NKFileSystem/tests/test_corrections.cpp	
+NKFileSystem	token	WatcherOldPathPartout	WatcherOldPathEverywhere	Kernel/System/NKFileSystem/tests/test_corrections.cpp	
+NKFileSystem	token	WatcherRecursif	WatcherRecursive	Kernel/System/NKFileSystem/tests/test_corrections.cpp	
+NKFileSystem	token	WatcherStartEchoue	WatcherStartFails	Kernel/System/NKFileSystem/tests/test_corrections.cpp	
+NKFileSystem	local	nkentseu::NkFile::IsEOF()::fin	atEnd	Kernel/System/NKFileSystem/src/NKFileSystem/NkFile.cpp	

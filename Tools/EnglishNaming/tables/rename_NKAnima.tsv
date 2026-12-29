@@ -1756,3 +1756,16 @@ NKAnima	token	TW4_Les_os_de_torsion_repartissent_la_torsion	TW4_Twist_bones_shar
 NKAnima	token	TW5_La_torsion_d_un_os_rendue_a_son_enfant	TW5_A_bone_twist_handed_to_its_child	Kernel/Runtime/NKAnima/tests/test_torsion.cpp	
 NKAnima	token	TC1_Autour_d_un_axe_les_parts_s_ajoutent	TC1_Around_one_axis_the_parts_add_up	Kernel/Runtime/NKAnima/tests/test_tourner_chaine.cpp	
 NKAnima	token	TC2_Trois_angles_repartis_sur_la_chaine	TC2_Three_angles_spread_over_the_chain	Kernel/Runtime/NKAnima/tests/test_tourner_chaine.cpp	
+NKAnima	parameter	nkentseu::anim::(anonymous)::Norm()::repli	fallback	Kernel/Runtime/NKAnima/src/NKAnima/Face/NkFaceRig.cpp	
+NKAnima	local	nkentseu::anim::NkFaceHandleSet::Build()::nom	name	Kernel/Runtime/NKAnima/src/NKAnima/Face/NkFaceHandles.cpp	
+NKAnima	local	nkentseu::anim::NkFaceRig::Generate()::cote	side	Kernel/Runtime/NKAnima/src/NKAnima/Face/NkFaceRig.cpp	
+NKAnima	local	nkentseu::anim::NkFaceRig::Generate()::ecart	gap	Kernel/Runtime/NKAnima/src/NKAnima/Face/NkFaceRig.cpp	
+NKAnima	local	nkentseu::anim::NkFaceRig::Generate()::ecartV	verticalGap	Kernel/Runtime/NKAnima/src/NKAnima/Face/NkFaceRig.cpp	
+NKAnima	local	nkentseu::anim::NkFaceRig::Generate()::erreurMin	minError	Kernel/Runtime/NKAnima/src/NKAnima/Face/NkFaceRig.cpp	
+NKAnima	local	nkentseu::anim::NkFaceRig::Generate()::gauche	leftSide	Kernel/Runtime/NKAnima/src/NKAnima/Face/NkFaceRig.cpp	
+NKAnima	local	nkentseu::anim::NkFaceRig::Generate()::meilleur	best	Kernel/Runtime/NKAnima/src/NKAnima/Face/NkFaceRig.cpp	
+NKAnima	local	nkentseu::anim::NkFaceRig::Generate()::nom	name	Kernel/Runtime/NKAnima/src/NKAnima/Face/NkFaceRig.cpp	
+NKAnima	local	nkentseu::anim::NkFaceRig::Generate()::sansBord	withoutBorder	Kernel/Runtime/NKAnima/src/NKAnima/Face/NkFaceRig.cpp	
+NKAnima	local	nkentseu::anim::NkFaceRig::Geodesic()::tas	heap	Kernel/Runtime/NKAnima/src/NKAnima/Face/NkFaceRig.cpp	
+NKAnima	local	nkentseu::anim::NkFaceRig::Piece()::pile	stack	Kernel/Runtime/NKAnima/src/NKAnima/Face/NkFaceRig.cpp	
+NKAnima	enumerator	nkentseu::anim::NkRigPart::NK_RigPart_Valeurs	NK_RigPart_Values		

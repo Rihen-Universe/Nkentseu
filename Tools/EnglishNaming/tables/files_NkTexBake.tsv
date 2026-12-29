@@ -1,0 +1,3 @@
+module	old_path	new_path	alias	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+NkTexBake	Tools/NkTexBake/precuire.py	Tools/NkTexBake/prebake.py		Tools/NkTexBake	

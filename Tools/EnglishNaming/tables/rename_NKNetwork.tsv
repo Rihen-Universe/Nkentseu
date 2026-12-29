@@ -774,3 +774,41 @@ NKNetwork	local	nkentseu::net::NkWebSocketServer::TryHandshake()::kRefus	kRefusa
 NKNetwork	field	nkentseu::net::NkWebSocketServer::mProtocoleAccepte	mProtocolAccepted	Kernel/System/NKNetwork	passe 2
 NKNetwork	field	nkentseu::net::NkWebSocketServer::mProtocoleRetenu	mProtocolKept	Kernel/System/NKNetwork	passe 2
 NKNetwork	field	nkentseu::net::NkWebSocketServer::mRefusAuth	mAuthRefusal	Kernel/System/NKNetwork	passe 2
+NKNetwork	function	(anonymous)::AllerRetour	RoundTrip	Kernel/System/NKNetwork/tests/test_adresse_et_quantification.cpp	
+NKNetwork	method	(anonymous)::Bench::Combien	CountOf	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	
+NKNetwork	parameter	(anonymous)::Exchange()::unSeulTenant	singleBlock	Kernel/System/NKNetwork/tests/test_websocket_tls.cpp	
+NKNetwork	parameter	(anonymous)::Frame()::forme	shape	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	
+NKNetwork	local	(anonymous)::Frame()::masque	mask	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	
+NKNetwork	method	(anonymous)::Natif::Combien	CountOf	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	
+NKNetwork	parameter	(anonymous)::Raw::Write()::octets	bytes	Kernel/System/NKNetwork/tests/test_websocket_hote.cpp	
+NKNetwork	parameter	nkentseu::net::(anonymous)::Broadcast()::masque	mask	Kernel/System/NKNetwork/src/NKNetwork/Core/NkNetInterfaces.cpp	
+NKNetwork	local	nkentseu::net::(anonymous)::EmptyBound()::borne	bound	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketHost.cpp	
+NKNetwork	local	nkentseu::net::(anonymous)::IsKeyValid()::octets	bytes	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketHost.cpp	
+NKNetwork	variable	nkentseu::net::(anonymous)::kOctetsEnAttenteMax	kMaxPendingBytes	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketHost.cpp	
+NKNetwork	local	nkentseu::net::NkAddress::NkAddress()::octets	bytes	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkSocket.cpp	
+NKNetwork	local	nkentseu::net::NkNetLocalInterfaces()::defaut	isDefault	Kernel/System/NKNetwork/src/NKNetwork/Core/NkNetInterfaces.cpp	
+NKNetwork	local	nkentseu::net::NkNetLocalInterfaces()::masque	mask	Kernel/System/NKNetwork/src/NKNetwork/Core/NkNetInterfaces.cpp	
+NKNetwork	local	nkentseu::net::NkNetLocalInterfaces()::octets	bytes	Kernel/System/NKNetwork/src/NKNetwork/Core/NkNetInterfaces.cpp	
+NKNetwork	parameter	nkentseu::net::NkNetRandomBytes()::octets	bytes	Kernel/System/NKNetwork/src/NKNetwork/Core/NkNetRandom.cpp	
+NKNetwork	parameter	nkentseu::net::NkWebSocketAppendFrame()::masque	mask	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketProtocol.cpp	
+NKNetwork	local	nkentseu::net::NkWebSocketAppendFrame()::octets	bytes	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketProtocol.cpp	
+NKNetwork	parameter	nkentseu::net::NkWebSocketClient::Append()::octets	bytes	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketClient.cpp	
+NKNetwork	method	nkentseu::net::NkWebSocketClient::Finir	Finish		
+NKNetwork	parameter	nkentseu::net::NkWebSocketClient::ReadFrames()::octets	bytes	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketClient.cpp	
+NKNetwork	parameter	nkentseu::net::NkWebSocketClient::ReadResponse()::octets	bytes	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketClient.cpp	
+NKNetwork	parameter	nkentseu::net::NkWebSocketClient::Receive()::octets	bytes	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketClient.cpp	
+NKNetwork	parameter	nkentseu::net::NkWebSocketClient::Send()::octets	bytes	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketClient.cpp	
+NKNetwork	parameter	nkentseu::net::NkWebSocketClient::SendBinary()::octets	bytes	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketClient.cpp	
+NKNetwork	field	nkentseu::net::NkWebSocketClient::mMasquesPris	mMasksTaken		
+NKNetwork	local	nkentseu::net::NkWebSocketHost::Find()::haut	high	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketHost.cpp	
+NKNetwork	parameter	nkentseu::net::NkWebSocketHost::ReadFrames()::octets	bytes	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketHost.cpp	
+NKNetwork	parameter	nkentseu::net::NkWebSocketHost::ReadOpening()::octets	bytes	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketHost.cpp	
+NKNetwork	local	nkentseu::net::NkWebSocketHost::RefusalCount()::refus	refusal	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketHost.cpp	
+NKNetwork	parameter	nkentseu::net::NkWebSocketHost::Reload()::(lambda)::operator()()::plein	full	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketHost.cpp	
+NKNetwork	local	nkentseu::net::NkWebSocketHost::Reload()::octets	bytes	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketHost.cpp	
+NKNetwork	parameter	nkentseu::net::NkWebSocketHost::Send()::octets	bytes	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketHost.cpp	
+NKNetwork	parameter	nkentseu::net::NkWebSocketHost::SendBinary()::octets	bytes	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketHost.cpp	
+NKNetwork	local	nkentseu::net::NkWebSocketHost::Start()::refus	refusal	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketHost.cpp	
+NKNetwork	local	nkentseu::net::NkWebSocketHost::Start()::vide	empty	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketHost.cpp	
+NKNetwork	field	nkentseu::net::NkWebSocketHost::mOctetsEnAttente	mPendingBytes		
+NKNetwork	parameter	nkentseu::net::NkWebSocketReader::Read()::octets	bytes	Kernel/System/NKNetwork/src/NKNetwork/Transport/NkWebSocketProtocol.cpp	

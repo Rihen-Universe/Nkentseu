@@ -15,7 +15,7 @@ import os
 
 import clang.cindex as cindex
 
-from nk_compile_db import normalize_path
+from nk_compile_db import is_private, normalize_path
 
 
 # Genre d'un curseur, dans le vocabulaire de la table (colonne `kind`).
@@ -284,7 +284,10 @@ def source_files(directory):
     """
     extensions = (".h", ".hpp", ".inl", ".cpp", ".cc", ".cxx")
     found = []
-    for root, _dirs, files in os.walk(directory):
+    for root, dirs, files in os.walk(directory):
+        dirs[:] = [name for name in dirs if not is_private(os.path.join(root, name))]
+        if is_private(root):
+            continue
         for name in files:
             if name.lower().endswith(extensions):
                 found.append(os.path.join(root, name))

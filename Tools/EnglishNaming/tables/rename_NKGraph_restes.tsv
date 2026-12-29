@@ -1,0 +1,85 @@
+module	kind	old_name	new_name	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# NKGraph : noms français -> anglais (27/12/2026), appliquée par nk_rename.py --table.
+NKGraph	parameter	nkentseu::graph::NkNodeGraph::Deserialize()::(lambda)::operator()()::quoi	what	Kernel/Runtime/NKGraph/src/NKGraph/NkNodeGraphIO.inl	
+NKGraph	field	nkentseu::textures::(anonymous)::(unnamed struct)::cle	key	Kernel/Runtime/NKGraph/src/NKTexture/NkTexExamples.cpp	
+NKGraph	field	nkentseu::textures::(anonymous)::(unnamed struct)::lignes	lines	Kernel/Runtime/NKGraph/src/NKTexture/NkTexExamples.cpp	
+NKGraph	local	nkentseu::textures::(anonymous)::Canes()::(lambda)::operator()()::anneau	ring	Kernel/Runtime/NKGraph/src/NKTexture/NkTexShapeNodes.cpp	
+NKGraph	local	nkentseu::textures::(anonymous)::Cracks()::(lambda)::operator()()::bord	edge	Kernel/Runtime/NKGraph/src/NKTexture/NkTexNoiseNodes.cpp	
+NKGraph	local	nkentseu::textures::(anonymous)::Execute()::(lambda)::operator()()::bord	edge	Kernel/Runtime/NKGraph/src/NKTexture/NkTexGraph.cpp	
+NKGraph	local	nkentseu::textures::(anonymous)::Execute()::(lambda)::operator()()::chaine	isWarp	Kernel/Runtime/NKGraph/src/NKTexture/NkTexGraph.cpp	
+NKGraph	local	nkentseu::textures::(anonymous)::Execute()::(lambda)::operator()()::haut	isTop	Kernel/Runtime/NKGraph/src/NKTexture/NkTexGraph.cpp	
+NKGraph	local	nkentseu::textures::(anonymous)::Execute()::(lambda)::operator()()::rang	rank	Kernel/Runtime/NKGraph/src/NKTexture/NkTexGraph.cpp	
+NKGraph	local	nkentseu::textures::(anonymous)::Facets()::(lambda)::operator()()::bord	edge	Kernel/Runtime/NKGraph/src/NKTexture/NkTexNoiseNodes.cpp	
+NKGraph	local	nkentseu::textures::(anonymous)::Fill()::(lambda)::operator()()::cote	side	Kernel/Runtime/NKGraph/src/NKTexture/NkTexReliefNodes.cpp	
+NKGraph	enumerator	nkentseu::textures::(anonymous)::FormulaRead::(unnamed enum)::NK_FOIS	NK_TIMES	Kernel/Runtime/NKGraph/src/NKTexture/NkTexBlendNodes.cpp	
+NKGraph	enumerator	nkentseu::textures::(anonymous)::FormulaRead::(unnamed enum)::NK_LETTRE	NK_LETTER	Kernel/Runtime/NKGraph/src/NKTexture/NkTexBlendNodes.cpp	
+NKGraph	enumerator	nkentseu::textures::(anonymous)::FormulaRead::(unnamed enum)::NK_NOMBRE	NK_NUMBER	Kernel/Runtime/NKGraph/src/NKTexture/NkTexBlendNodes.cpp	
+NKGraph	enumerator	nkentseu::textures::(anonymous)::FormulaRead::(unnamed enum)::NK_PETIT	NK_SMALLER	Kernel/Runtime/NKGraph/src/NKTexture/NkTexBlendNodes.cpp	
+NKGraph	local	nkentseu::textures::(anonymous)::Frieze()::(lambda)::operator()()::dedans	inside	Kernel/Runtime/NKGraph/src/NKTexture/NkTexShapeNodes.cpp	
+NKGraph	field	nkentseu::textures::(anonymous)::Neutral()::(unnamed struct)::cle	key	Kernel/Runtime/NKGraph/src/NKTexture/NkTexAI.cpp	
+NKGraph	local	nkentseu::textures::(anonymous)::Occlusion()::(lambda)::operator()()::ferme	closed	Kernel/Runtime/NKGraph/src/NKTexture/NkTexReliefNodes.cpp	
+NKGraph	local	nkentseu::textures::(anonymous)::Pebbles()::(lambda)::operator()()::haut	isTop	Kernel/Runtime/NKGraph/src/NKTexture/NkTexShapeNodes.cpp	
+NKGraph	local	nkentseu::textures::(anonymous)::Pebbles()::(lambda)::operator()()::rayon	radius	Kernel/Runtime/NKGraph/src/NKTexture/NkTexShapeNodes.cpp	
+NKGraph	local	nkentseu::textures::(anonymous)::Replace()::(lambda)::operator()()::ombre	shadow	Kernel/Runtime/NKGraph/src/NKTexture/NkTexColorNodes.cpp	
+NKGraph	local	nkentseu::textures::(anonymous)::Ridges()::(lambda)::operator()()::avant	before	Kernel/Runtime/NKGraph/src/NKTexture/NkTexNoiseNodes.cpp	
+NKGraph	local	nkentseu::textures::(anonymous)::Ridges()::(lambda)::operator()()::somme	sum	Kernel/Runtime/NKGraph/src/NKTexture/NkTexNoiseNodes.cpp	
+NKGraph	local	nkentseu::textures::(anonymous)::Rosette()::(lambda)::operator()()::anneau	ring	Kernel/Runtime/NKGraph/src/NKTexture/NkTexShapeNodes.cpp	
+NKGraph	local	nkentseu::textures::(anonymous)::Seeder()::(lambda)::operator()()::jeu	clearance	Kernel/Runtime/NKGraph/src/NKTexture/NkTexBaseNodes.cpp	
+NKGraph	local	nkentseu::textures::(anonymous)::Seeder()::(lambda)::operator()()::ordre	order	Kernel/Runtime/NKGraph/src/NKTexture/NkTexBaseNodes.cpp	
+NKGraph	local	nkentseu::textures::(anonymous)::Seeder()::(lambda)::operator()()::qui	picked	Kernel/Runtime/NKGraph/src/NKTexture/NkTexBaseNodes.cpp	
+NKGraph	local	nkentseu::textures::(anonymous)::Seeder()::(lambda)::operator()()::rang_v	rowV	Kernel/Runtime/NKGraph/src/NKTexture/NkTexBaseNodes.cpp	
+NKGraph	local	nkentseu::textures::(anonymous)::SeederCircle()::(lambda)::operator()()::ordre	order	Kernel/Runtime/NKGraph/src/NKTexture/NkTexBaseNodes.cpp	
+NKGraph	enumerator	nkentseu::textures::(anonymous)::SeederCircle()::(unnamed enum)::NOM	NAME	Kernel/Runtime/NKGraph/src/NKTexture/NkTexBaseNodes.cpp	
+NKGraph	local	nkentseu::textures::(anonymous)::SeederFree()::(lambda)::operator()()::ordre	order	Kernel/Runtime/NKGraph/src/NKTexture/NkTexBaseNodes.cpp	
+NKGraph	enumerator	nkentseu::textures::(anonymous)::SeederFree()::(unnamed enum)::NOM	NAME	Kernel/Runtime/NKGraph/src/NKTexture/NkTexBaseNodes.cpp	
+NKGraph	local	nkentseu::textures::(anonymous)::SeederStroke()::(lambda)::operator()()::ligne	line	Kernel/Runtime/NKGraph/src/NKTexture/NkTexBaseNodes.cpp	
+NKGraph	local	nkentseu::textures::(anonymous)::SeederStroke()::(lambda)::operator()()::ordre	order	Kernel/Runtime/NKGraph/src/NKTexture/NkTexBaseNodes.cpp	
+NKGraph	enumerator	nkentseu::textures::(anonymous)::SeederStroke()::(unnamed enum)::NOM	NAME	Kernel/Runtime/NKGraph/src/NKTexture/NkTexBaseNodes.cpp	
+NKGraph	local	nkentseu::textures::(anonymous)::ShapeAdjustable()::(lambda)::operator()()::demi	half	Kernel/Runtime/NKGraph/src/NKTexture/NkTexBaseNodes.cpp	
+NKGraph	local	nkentseu::textures::(anonymous)::ShapeAdjustable()::(lambda)::operator()()::hors	outside	Kernel/Runtime/NKGraph/src/NKTexture/NkTexBaseNodes.cpp	
+NKGraph	local	nkentseu::textures::(anonymous)::Splatter()::(lambda)::operator()()::fin	end	Kernel/Runtime/NKGraph/src/NKTexture/NkTexNoiseNodes.cpp	
+NKGraph	local	nkentseu::textures::(anonymous)::Strata()::(lambda)::operator()()::Limite	Limit	Kernel/Runtime/NKGraph/src/NKTexture/NkTexNoiseNodes.cpp	
+NKGraph	local	nkentseu::textures::(anonymous)::Tiling()::(lambda)::operator()()::bord	edge	Kernel/Runtime/NKGraph/src/NKTexture/NkTexShapeNodes.cpp	
+NKGraph	local	nkentseu::textures::(anonymous)::Tiling()::(lambda)::operator()()::couche	layer	Kernel/Runtime/NKGraph/src/NKTexture/NkTexShapeNodes.cpp	
+NKGraph	local	nkentseu::textures::(anonymous)::Tiling()::(lambda)::operator()()::haut	isTop	Kernel/Runtime/NKGraph/src/NKTexture/NkTexShapeNodes.cpp	
+NKGraph	local	nkentseu::textures::(anonymous)::Tiling()::(lambda)::operator()()::milieu	middle	Kernel/Runtime/NKGraph/src/NKTexture/NkTexShapeNodes.cpp	
+NKGraph	local	nkentseu::textures::(anonymous)::WavesNode()::(lambda)::operator()()::rond	round	Kernel/Runtime/NKGraph/src/NKTexture/NkTexNoiseNodes.cpp	
+NKGraph	local	nkentseu::textures::(anonymous)::Wiremesh()::(lambda)::operator()()::bord	edge	Kernel/Runtime/NKGraph/src/NKTexture/NkTexShapeNodes.cpp	
+NKGraph	local	nkentseu::textures::(anonymous)::Wiremesh()::(lambda)::operator()()::milieu	middle	Kernel/Runtime/NKGraph/src/NKTexture/NkTexShapeNodes.cpp	
+NKGraph	local	nkentseu::textures::NkTexAICompose()::compose	composed	Kernel/Runtime/NKGraph/src/NKTexture/NkTexAI.cpp	
+NKGraph	parameter	nkentseu::textures::NkTexAINarrate()::(lambda)::operator()()::cle	key	Kernel/Runtime/NKGraph/src/NKTexture/NkTexAIWords.cpp	
+NKGraph	field	nkentseu::textures::NkTexAINarrate()::(unnamed struct)::cle	key	Kernel/Runtime/NKGraph/src/NKTexture/NkTexAIWords.cpp	
+NKGraph	field	nkentseu::textures::NkTexAgent::onPlace	inPlace	Kernel/Runtime/NKGraph	
+NKGraph	field	nkentseu::textures::NkTexDisplay()::(unnamed struct)::cle	key	Kernel/Runtime/NKGraph/src/NKTexture/NkTexSettings.cpp	
+NKGraph	parameter	nkentseu::textures::NkTexDocument::Measure()::(lambda)::operator()()::nom	name	Kernel/Runtime/NKGraph/src/NKTexture/NkTexDocument.cpp	
+NKGraph	field	nkentseu::textures::NkTexDocument::Overlay()::(unnamed struct)::nom	name	Kernel/Runtime/NKGraph/src/NKTexture/NkTexDocument.cpp	
+NKGraph	enumerator	nkentseu::textures::NkTexDocument::Push()::(unnamed enum)::AJOUTER	ADD	Kernel/Runtime/NKGraph/src/NKTexture/NkTexStack.cpp	
+NKGraph	enumerator	nkentseu::textures::NkTexDocument::Push()::(unnamed enum)::DOSSIER	FOLDER	Kernel/Runtime/NKGraph/src/NKTexture/NkTexStack.cpp	
+NKGraph	enumerator	nkentseu::textures::NkTexDocument::Push()::(unnamed enum)::LIRE	READ	Kernel/Runtime/NKGraph/src/NKTexture/NkTexStack.cpp	
+NKGraph	enumerator	nkentseu::textures::NkTexDocument::Push()::(unnamed enum)::MASQUE	MASK	Kernel/Runtime/NKGraph/src/NKTexture/NkTexStack.cpp	
+NKGraph	enumerator	nkentseu::textures::NkTexDocument::Push()::(unnamed enum)::RETIRER	REMOVE	Kernel/Runtime/NKGraph/src/NKTexture/NkTexStack.cpp	
+NKGraph	enumerator	nkentseu::textures::NkTexDocument::Push()::(unnamed enum)::SOUS	BELOW	Kernel/Runtime/NKGraph/src/NKTexture/NkTexStack.cpp	
+NKGraph	enumerator	nkentseu::textures::NkTexDocument::Push()::(unnamed enum)::SUR	ABOVE	Kernel/Runtime/NKGraph/src/NKTexture/NkTexStack.cpp	
+NKGraph	local	nkentseu::textures::NkTexDocument::Variant()::(lambda)::operator()()::apres	after	Kernel/Runtime/NKGraph/src/NKTexture/NkTexDocument.cpp	
+NKGraph	local	nkentseu::textures::NkTexDocument::Variant()::(lambda)::operator()()::avant	before	Kernel/Runtime/NKGraph/src/NKTexture/NkTexDocument.cpp	
+NKGraph	field	nkentseu::textures::NkTexDocument::Variant()::(unnamed struct)::nom	name	Kernel/Runtime/NKGraph/src/NKTexture/NkTexDocument.cpp	
+NKGraph	parameter	nkentseu::textures::NkTexDocument::Verb()::(lambda)::operator()()::forme	shape	Kernel/Runtime/NKGraph/src/NKTexture/NkTexDocument.cpp	
+NKGraph	field	nkentseu::textures::NkTexHowItIsMade()::(unnamed struct)::cle	key	Kernel/Runtime/NKGraph/src/NKTexture/NkTexExamples.cpp	
+NKGraph	field	nkentseu::textures::NkTexHowItIsMade()::(unnamed struct)::lignes	lines	Kernel/Runtime/NKGraph/src/NKTexture/NkTexExamples.cpp	
+NKGraph	parameter	nkentseu::textures::NkTexOverlayText()::(lambda)::operator()()::carte	map	Kernel/Runtime/NKGraph/src/NKTexture/NkTexOverlay.cpp	
+NKGraph	parameter	nkentseu::textures::NkTexOverlayText()::(lambda)::operator()()::defaut	fallback	Kernel/Runtime/NKGraph/src/NKTexture/NkTexOverlay.cpp	
+NKGraph	field	nkentseu::textures::NkTexReadColor()::(unnamed struct)::nom	name	Kernel/Runtime/NKGraph/src/NKTexture/NkTexGraph.cpp	
+NKGraph	enumerator	nkentseu::textures::NkTexStackEditor::Add()::(unnamed enum)::DOSSIER	FOLDER	Kernel/Runtime/NKGraph/src/NKTexture/NkTexStack.cpp	
+NKGraph	enumerator	nkentseu::textures::NkTexStackEditor::Add()::(unnamed enum)::FICHIER	FILE	Kernel/Runtime/NKGraph/src/NKTexture/NkTexStack.cpp	
+NKGraph	enumerator	nkentseu::textures::NkTexStackEditor::Add()::(unnamed enum)::FILTRE	FILTER	Kernel/Runtime/NKGraph/src/NKTexture/NkTexStack.cpp	
+NKGraph	enumerator	nkentseu::textures::NkTexStackEditor::Add()::(unnamed enum)::MASQUE	MASK	Kernel/Runtime/NKGraph/src/NKTexture/NkTexStack.cpp	
+NKGraph	enumerator	nkentseu::textures::NkTexStackEditor::Add()::(unnamed enum)::MOTIF	PATTERN	Kernel/Runtime/NKGraph/src/NKTexture/NkTexStack.cpp	
+NKGraph	enumerator	nkentseu::textures::NkTexStackEditor::Add()::(unnamed enum)::SOUS	BELOW	Kernel/Runtime/NKGraph/src/NKTexture/NkTexStack.cpp	
+NKGraph	enumerator	nkentseu::textures::NkTexStackEditor::Add()::(unnamed enum)::SUR	ABOVE	Kernel/Runtime/NKGraph/src/NKTexture/NkTexStack.cpp	
+NKGraph	parameter	nkentseu::textures::NkTexStackEditor::Hide()::(lambda)::operator()()::entree	input	Kernel/Runtime/NKGraph/src/NKTexture/NkTexStack.cpp	
+NKGraph	parameter	nkentseu::textures::NkTexStackEditor::Reload()::(lambda)::operator()()::(lambda)::operator()()::entree	input	Kernel/Runtime/NKGraph/src/NKTexture/NkTexStack.cpp	
+NKGraph	local	nkentseu::textures::NkTexStackEditor::Reload()::(lambda)::operator()()::(lambda)::operator()()::kOrdre	kOrder	Kernel/Runtime/NKGraph/src/NKTexture/NkTexStack.cpp	
+NKGraph	parameter	nkentseu::textures::NkTexStackEditor::Reload()::(lambda)::operator()()::(lambda)::operator()()::prise	socket	Kernel/Runtime/NKGraph/src/NKTexture/NkTexStack.cpp	
+NKGraph	local	nkentseu::textures::NkTexStackEditor::Reload()::(lambda)::operator()()::melange	blend	Kernel/Runtime/NKGraph/src/NKTexture/NkTexStack.cpp	
+NKGraph	parameter	nkentseu::textures::NkTexTooling::Call()::(lambda)::operator()()::quoi	what	Kernel/Runtime/NKGraph/src/NKTexture/NkTexTools.cpp	

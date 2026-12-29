@@ -16,6 +16,15 @@ import json
 import os
 
 
+def is_private(path):
+    """
+    @brief Dit si un chemin est dans le dossier privé (Labo/Prive), qu'aucun outil ne doit parcourir ni lire.
+    @param path Chemin, absolu ou relatif.
+    @return Vrai s'il faut l'écarter.
+    """
+    return "/labo/prive/" in "/" + str(path).replace("\\", "/").lower() + "/"
+
+
 # Arguments de la commande qui concernent la production d'un objet, pas l'analyse.
 # Chacun de ceux-ci est suivi d'une valeur qu'il faut retirer aussi.
 _ARGS_WITH_VALUE_TO_DROP = {"-o", "-MF", "-MT", "-MQ"}
@@ -140,7 +149,8 @@ class CompileDatabase:
         @return Liste triée de chemins de fichiers sources.
         """
         prefix = normalize_path(directory) + "/"
-        found = [entry["file"] for key, entry in self.entries_by_file.items() if key.startswith(prefix)]
+        found = [entry["file"] for key, entry in self.entries_by_file.items()
+                 if key.startswith(prefix) and not is_private(key)]
         return sorted(found)
 
     def arguments_for(self, file_path):

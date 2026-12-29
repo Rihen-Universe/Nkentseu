@@ -123,6 +123,10 @@ CONFORMITY = [
     ("NkGraphicsApi", "NK_GraphicsApi_Opengl", False),
     ("NkGraphicsApi", "NK_GraphicsApi_Dx11", False),
     ("NkSolver", "NK_Solver_Id", False),
+    # (28/12) « Arm » est le bras ; « ARM » en capitales reste le processeur.
+    ("NkAvTorsoKind", "NK_AvTorsoKind_Upper_Arm", True),
+    ("NkAvZone", "NK_AvZone_Zone_Arm_L", True),
+    ("NkCpuArch", "NK_CpuArch_ARM64", True),
 ]
 
 
