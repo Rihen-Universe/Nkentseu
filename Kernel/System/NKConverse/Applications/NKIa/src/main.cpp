@@ -1,6 +1,8 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
-// NKIa — LA COMMANDE DE NOS MODÈLES, comme `ollama` (19/12/2026, ilyana-partout-1).
+// NKIa — LA COMMANDE DE NOS MODÈLES, comme `ollama` (19/12/2026).
 //
 //   NKIa liste                     les modèles trouvés, leur état et OÙ ils sont ; puis le défaut et pourquoi
 //   NKIa ou                        les dossiers du magasin, dans l'ordre de recherche
@@ -12,14 +14,15 @@
 //   NKIa defaut [<nom>]            dit le défaut ; avec un nom, l'écrit dans reglages.txt
 //   NKIa verifier [<nom>]          relit chaque fichier et compare son empreinte au manifeste
 //
-// (19/12/2026, ilyana-partout-2) LE SERVICE ET LE REPLI :
+// (19/12/2026) LE SERVICE ET LE REPLI :
 //   NKIa servir [--port=N] [--moteur=essai] [--duree=S]
 //                                  le service sur 127.0.0.1:11488 (NK_AI_SERVICE_PORT), protocole d'Ollama ; écrit
 //                                  service.txt, l'efface à l'arrêt (Ctrl+C, NKIa arreter, --duree)
 //   NKIa arreter                   demande l'arrêt au service (service.stop) et attend qu'il ait effacé service.txt
 //   NKIa lancer                    lance `NKIa servir` détaché s'il ne tourne pas (ce que fait une application)
 //   NKIa executer --invite F --sortie F [--modele=X] [--tokens=N] [--contexte=N] [--moteur=essai] [--lancer]
-//   NKIa --invite F --sortie F --modele=X ...      (la même chose : le contrat NK_ProviderKind_Process de nos applications)
+//   NKIa --invite F --sortie F --modele=X ...      (la même chose : le contrat NK_ProviderKind_Process de nos
+//   applications)
 //                                  la réponse dans F : par le service s'il tourne, sinon le magasin est lu ICI et le
 //                                  moteur appelé ici (le repli). --moteur=essai ou NK_IA_MOTEUR=essai : le moteur
 //                                  d'essai, aucun modèle chargé (les bancs).
@@ -37,7 +40,7 @@
 #if defined(_WIN32)
 #include <windows.h> // SetConsoleOutputCP : les accents s'affichent dans la console
 #else
-#include <signal.h> // (ilyana-partout-2) Ctrl+C arrête proprement NKIa servir
+#include <signal.h> // Ctrl+C arrête proprement NKIa servir
 #endif
 
 using namespace nkentseu;
@@ -51,12 +54,14 @@ namespace {
 				return argv[i] + n + 1;
 		return nullptr;
 	}
+
 	const char *Argument(int argc, char **argv) {
 		for (int i = 2; i < argc; ++i)
 			if (strncmp(argv[i], "--", 2) != 0)
 				return argv[i];
 		return nullptr;
 	}
+
 	NkString Size(int64 o) {
 		if (o <= 0)
 			return NkString("?");
@@ -74,15 +79,18 @@ namespace {
 		}
 		char t[48];
 		const int64 tenths = (o * 10) / d;
-		snprintf(t, sizeof(t), "%lld,%lld %s", static_cast<long long>(tenths / 10), static_cast<long long>(tenths % 10), u);
+		snprintf(t, sizeof(t), "%lld,%lld %s", static_cast<long long>(tenths / 10), static_cast<long long>(tenths % 10),
+				 u);
 		return NkString(t);
 	}
+
 	int64 TotalSize(const NkAIModel &m) {
 		int64 s = 0;
 		for (usize i = 0; i < m.files.Size(); ++i)
 			s += m.files[i].size;
 		return s;
 	}
+
 	/// Le fichier principal (poids, sinon adaptateur, sinon le premier) : c'est lui que « OÙ » montre.
 	const NkAIModelFile *MainFile(const NkAIModel &m) {
 		const NkAIModelFile *f = m.File("poids");
@@ -102,12 +110,12 @@ namespace {
 			const NkAIModelFile *f = MainFile(m);
 			printf("%-34s %-11s %-8s %-12s %-10s %s%s\n", m.FullName().CStr(), m.format.CStr(),
 				   m.engine.Empty() ? "-" : m.engine.CStr(), NkAIStoreSourceName(m.source), Size(TotalSize(m)).CStr(),
-				   m.full ? "complet : " : "INCOMPLET : ",
-				   m.full ? (f ? f->resolved.CStr() : "") : m.pattern.CStr());
+				   m.full ? "complet : " : "INCOMPLET : ", m.full ? (f ? f->resolved.CStr() : "") : m.pattern.CStr());
 		}
 		NkString why;
 		const NkString d = NkAIDefaultModel(ms, &why);
-		printf("\n%d modèle(s). Défaut : %s (%s)\n", static_cast<int>(ms.Size()), d.Empty() ? "aucun" : d.CStr(), why.CStr());
+		printf("\n%d modèle(s). Défaut : %s (%s)\n", static_cast<int>(ms.Size()), d.Empty() ? "aucun" : d.CStr(),
+			   why.CStr());
 		return 0;
 	}
 
@@ -117,11 +125,14 @@ namespace {
 		for (usize i = 0; i < ds.Size(); ++i)
 			printf("%d. %-12s %-8s %s\n", static_cast<int>(i + 1), NkAIStoreSourceName(ds[i].source),
 				   ds[i].exists ? "présent" : "absent", ds[i].path.CStr());
+		// clang-format off
 		printf("\nVariables : NK_IA_MODELES (le magasin de l'utilisateur), NK_IA_MODELES_PLUS (dossiers en plus, séparés par ;),\n"
 			   "OLLAMA_MODELS, NK_IA_MODELE (le défaut). Fichiers : dossiers.txt et reglages.txt dans le magasin de l'utilisateur.\n");
-		// (19/12/2026, ilyana-partout-2) le service, et la commande du repli
+		// clang-format on
+		// (19/12/2026) le service, et la commande du repli
 		const NkString s = NkAIServiceAddress();
-		printf("\nService : %s\nCommande NKIa (repli des applications) : %s\n", s.Empty() ? "aucun (NKIa servir)" : s.CStr(),
+		printf("\nService : %s\nCommande NKIa (repli des applications) : %s\n",
+			   s.Empty() ? "aucun (NKIa servir)" : s.CStr(),
 			   NkAINKIaCommand().Empty() ? "introuvable" : NkAINKIaCommand().CStr());
 		return 0;
 	}
@@ -193,7 +204,8 @@ namespace {
 		}
 		printf("Déclaré : %s -> %s\n", m.FullName().CStr(), m.manifest.CStr());
 		for (usize k = 0; k < m.files.Size(); ++k)
-			printf("  %-12s sha256:%s %s\n", m.files[k].role.CStr(), m.files[k].hash.CStr(), Size(m.files[k].size).CStr());
+			printf("  %-12s sha256:%s %s\n", m.files[k].role.CStr(), m.files[k].hash.CStr(),
+				   Size(m.files[k].size).CStr());
 		return 0;
 	}
 
@@ -203,7 +215,8 @@ namespace {
 			NkAISearchModels(ms);
 			const int32 i = NkAIFindModel(ms, name);
 			if (i < 0 || !ms[static_cast<usize>(i)].full) {
-				fprintf(stderr, "REFUS : « %s » est %s : le défaut ne change pas\n", name, i < 0 ? "introuvable" : "incomplet");
+				fprintf(stderr, "REFUS : « %s » est %s : le défaut ne change pas\n", name,
+						i < 0 ? "introuvable" : "incomplet");
 				return 2;
 			}
 			if (!NkAIWriteDefault(ms[static_cast<usize>(i)].FullName())) {
@@ -237,7 +250,8 @@ namespace {
 				int64 n = 0;
 				const bool read = NkSha256File(f.resolved.CStr(), hex, n);
 				const bool ok = read && (f.hash.Empty() || hex == f.hash);
-				printf("%s %s %s %s\n", ok ? "BON    " : "FAUX   ", m.FullName().CStr(), f.role.CStr(), f.resolved.CStr());
+				printf("%s %s %s %s\n", ok ? "BON    " : "FAUX   ", m.FullName().CStr(), f.role.CStr(),
+					   f.resolved.CStr());
 				if (!ok)
 					++fake;
 			}
@@ -250,8 +264,9 @@ namespace {
 		return fake == 0 ? 0 : 2;
 	}
 
-	// ═══ (19/12/2026, ilyana-partout-2) LE SERVICE ET LE REPLI ═══
-	/// `--cle=valeur` ou `--cle valeur` (le gabarit NK_ProviderKind_Process écrit `--invite "F"`), à partir du premier argument.
+	// ═══ (19/12/2026) LE SERVICE ET LE REPLI ═══
+	/// `--cle=valeur` ou `--cle valeur` (le gabarit NK_ProviderKind_Process écrit `--invite "F"`), à partir du premier
+	/// argument.
 	const char *Value(int argc, char **argv, const char *key) {
 		const usize n = strlen(key);
 		for (int i = 1; i < argc; ++i) {
@@ -264,23 +279,27 @@ namespace {
 		}
 		return nullptr;
 	}
+
 	bool Present(int argc, char **argv, const char *key) {
 		for (int i = 1; i < argc; ++i)
 			if (strcmp(argv[i], key) == 0)
 				return true;
 		return false;
 	}
+
 	/// Le moteur d'essai est demandé (les bancs) : --moteur=essai ou NK_IA_MOTEUR=essai.
 	bool TestEngineRequested(int argc, char **argv) {
 		const char *m = Value(argc, argv, "--moteur");
 		const char *e = getenv("NK_IA_MOTEUR");
 		return (m && strcmp(m, "essai") == 0) || (e && strcmp(e, "essai") == 0);
 	}
+
 	/// Les moteurs de cette commande : l'essai SEUL (bancs), ou le relais d'Ollama puis la commande de nkinfer.
 	struct Engines {
 			NkAITestEngine test;
 			NkAIOllamaEngine ollama;
 			NkAICommandEngine command;
+
 			void Set(NkVector<NkAIEngine *> &out, bool testOnly) {
 				out.Clear();
 				if (testOnly) {
@@ -330,8 +349,8 @@ namespace {
 			const NkAIEngine *m = ms[i].full ? svc.Engine(ms[i]) : nullptr;
 			printf("  %-34s %s\n", ms[i].FullName().CStr(),
 				   !ms[i].full ? "INCOMPLET, non servi"
-				   : m			  ? m->Name()
-								  : "aucun moteur ne sait le calculer (moteur.<nom> = ... dans reglages.txt)");
+				   : m		   ? m->Name()
+							   : "aucun moteur ne sait le calculer (moteur.<nom> = ... dans reglages.txt)");
 		}
 		fflush(stdout);
 #if defined(_WIN32)
@@ -375,11 +394,13 @@ namespace {
 			NkChrono::Sleep(static_cast<int64>(100));
 		if (NkFile::Exists(NkAIServiceFile().CStr()) && pid != 0u && !NkAIProcessAlive(pid)) {
 			NkFile::Delete(NkAIServiceFile().CStr());
-			printf("Service %s arrêté (pid %u) ; il avait laissé service.txt, effacé.\n", a.CStr(), static_cast<unsigned>(pid));
+			printf("Service %s arrêté (pid %u) ; il avait laissé service.txt, effacé.\n", a.CStr(),
+				   static_cast<unsigned>(pid));
 			return 0;
 		}
 		if (NkFile::Exists(NkAIServiceFile().CStr())) {
-			fprintf(stderr, "REFUS : le service %s (pid %u) ne s'est pas arrêté en 15 s\n", a.CStr(), static_cast<unsigned>(pid));
+			fprintf(stderr, "REFUS : le service %s (pid %u) ne s'est pas arrêté en 15 s\n", a.CStr(),
+					static_cast<unsigned>(pid));
 			return 2;
 		}
 		printf("Service %s arrêté.\n", a.CStr());
@@ -478,7 +499,8 @@ namespace {
 			NkAISearchModels(ms);
 			const int32 i = NkAIFindModel(ms, name.CStr());
 			if (i < 0 || !ms[static_cast<usize>(i)].full) {
-				fprintf(stderr, "REFUS : « %s » est %s (NKIa liste)\n", name.CStr(), i < 0 ? "introuvable" : "incomplet");
+				fprintf(stderr, "REFUS : « %s » est %s (NKIa liste)\n", name.CStr(),
+						i < 0 ? "introuvable" : "incomplet");
 				return 2;
 			}
 			const NkAIModel &m = ms[static_cast<usize>(i)];
@@ -487,12 +509,20 @@ namespace {
 				if (ls[k]->Knows(m))
 					engine = ls[k];
 			if (!engine) {
-				fprintf(stderr, "REFUS : aucun moteur ne sait calculer « %s » (moteur = %s ; moteur.%s = ... dans reglages.txt)\n",
-						name.CStr(), m.engine.CStr(), m.engine.CStr());
+				fprintf(
+					stderr,
+					"REFUS : aucun moteur ne sait calculer « %s » (moteur = %s ; moteur.%s = ... dans reglages.txt)\n",
+					name.CStr(), m.engine.CStr(), m.engine.CStr());
 				return 2;
 			}
 			NkString err;
-			if (!engine->Generate(m, d, [&](const NkString &t) { resp.Append(t); return true; }, err)) {
+			if (!engine->Generate(
+					m, d,
+					[&](const NkString &t) {
+						resp.Append(t);
+						return true;
+					},
+					err)) {
 				fprintf(stderr, "REFUS : %s\n", err.CStr());
 				return 2;
 			}
@@ -526,7 +556,7 @@ int main(int argc, char **argv) {
 		return Default(Argument(argc, argv));
 	if (strcmp(c, "verifier") == 0)
 		return Verify(Argument(argc, argv));
-	// (19/12/2026, ilyana-partout-2) le service et le repli
+	// (19/12/2026) le service et le repli
 	if (strcmp(c, "servir") == 0 || strcmp(c, "serve") == 0)
 		return Serve(argc, argv);
 	if (strcmp(c, "arreter") == 0 || strcmp(c, "stop") == 0)
@@ -542,10 +572,13 @@ int main(int argc, char **argv) {
 		fprintf(stderr, "(défaut du magasin : %s)\n", m.Empty() ? "aucun" : m.CStr());
 		return 0;
 	}
-	if (strcmp(c, "executer") == 0 || strcmp(c, "run") == 0 || (strncmp(c, "--", 2) == 0 && Value(argc, argv, "--invite")))
+	if (strcmp(c, "executer") == 0 || strcmp(c, "run") == 0 ||
+		(strncmp(c, "--", 2) == 0 && Value(argc, argv, "--invite")))
 		return Execute(argc, argv);
+	// clang-format off
 	printf("NKIa : nos modèles, trouvés comme Ollama trouve les siens.\n"
 		   "  NKIa liste | ou | montrer <nom> | declarer <nom> --fichier=<role>=<chemin> ... | defaut [<nom>] | verifier [<nom>]\n"
 		   "  NKIa servir [--port=N] [--moteur=essai] | arreter | lancer | executer --invite F --sortie F [--modele=X]\n");
+	// clang-format on
 	return argc > 1 ? 1 : 0;
 }
