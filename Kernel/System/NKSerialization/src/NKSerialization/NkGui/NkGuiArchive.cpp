@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKSerialization/NkGui/NkGuiArchive.cpp
 // Le lecteur et l'ecrivain `.nkgui`, cote NkArchive.
@@ -16,7 +19,7 @@
 //                      trois formes : `cle = valeur`, `Type "id" { ... }`, et
 //                      « tout le reste », conserve en tranche de source.
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
@@ -33,21 +36,21 @@ namespace nkentseu {
 
 		enum class Tk : nk_uint8 {
 			End = 0,
-			Ident,	 ///< [A-Za-z_][A-Za-z0-9_]* , eventuellement pointe
-			Str,	 ///< "..."
-			Num,	 ///< -?[0-9]+(\.[0-9]+)?
-			Punct	 ///< tout le reste, un ou deux caracteres
+			Ident, ///< [A-Za-z_][A-Za-z0-9_]* , eventuellement pointe
+			Str,   ///< "..."
+			Num,   ///< -?[0-9]+(\.[0-9]+)?
+			Punct  ///< tout le reste, un ou deux caracteres
 		};
 
 		struct Tok {
 				Tk kind = Tk::End;
-				NkString text;	 ///< Ident : le texte. Str : le contenu DECODE.
-				NkString raw;	 ///< le lexeme source exact
-				char p0 = 0;	 ///< Punct : le premier caractere
+				NkString text; ///< Ident : le texte. Str : le contenu DECODE.
+				NkString raw;  ///< le lexeme source exact
+				char p0 = 0;   ///< Punct : le premier caractere
 				nk_uint32 begin = 0;
 				nk_uint32 end = 0;
-				nk_uint32 line = 1;		///< ligne du PREMIER octet
-				nk_uint32 endLine = 1;	///< ligne du DERNIER octet (une chaine peut sauter des lignes)
+				nk_uint32 line = 1;	   ///< ligne du PREMIER octet
+				nk_uint32 endLine = 1; ///< ligne du DERNIER octet (une chaine peut sauter des lignes)
 				nk_uint32 column = 1;
 
 				/// Les lignes COMPLETES qui precedent le jeton, VERBATIM, terminateurs
@@ -70,9 +73,11 @@ namespace nkentseu {
 		inline bool IsSpace(char c) {
 			return c == ' ' || c == '\t' || c == '\r' || c == '\n';
 		}
+
 		inline bool IsDigit(char c) {
 			return c >= '0' && c <= '9';
 		}
+
 		/// ⚠️ C'EST ICI QUE NAIT LA GARANTIE DES CLES RESERVEES. `$` n'est pas un
 		///    caractere d'identifiant, donc aucun fichier `.nkgui` valide ne peut
 		///    nommer une propriete `$type`. La couche d'archive EMPRUNTE cette
@@ -84,11 +89,12 @@ namespace nkentseu {
 
 		class Lexer {
 			public:
-				Lexer(const char *src, nk_uint32 len) : mSrc(src), mLen(len) {}
+				Lexer(const char *src, nk_uint32 len) : mSrc(src), mLen(len) {
+				}
 
 				nk_uint32 FirstOffset() const {
-					if (mLen >= 3 && (nk_uint8)mSrc[0] == 0xEF && (nk_uint8)mSrc[1] == 0xBB
-						&& (nk_uint8)mSrc[2] == 0xBF) {
+					if (mLen >= 3 && (nk_uint8)mSrc[0] == 0xEF && (nk_uint8)mSrc[1] == 0xBB &&
+						(nk_uint8)mSrc[2] == 0xBF) {
 						return 3;
 					}
 					return 0;
@@ -222,8 +228,7 @@ namespace nkentseu {
 					// qui servent a compter la profondeur.
 					const char *kTwo[] = {"->", ">=", "<=", "==", "&&", "||"};
 					for (nk_uint32 i = 0; i < 6; ++i) {
-						if (mPos + 1 < mLen && mSrc[mPos] == kTwo[i][0]
-							&& mSrc[mPos + 1] == kTwo[i][1]) {
+						if (mPos + 1 < mLen && mSrc[mPos] == kTwo[i][0] && mSrc[mPos + 1] == kTwo[i][1]) {
 							Advance();
 							Advance();
 							tok.kind = Tk::Punct;
@@ -565,8 +570,7 @@ namespace nkentseu {
 		///    l'octet) et son contenu n'etait jamais juge : la meme faute etait
 		///    vue dans `appearance` et se taisait dans `appearance(Hover)`.
 		///    **La partie modelisee criait, la partie non modelisee se taisait.**
-		bool LooksLikeBlock(const NkVector<Tok> &toks, nk_size i, bool &hasId,
-							bool &hasState) {
+		bool LooksLikeBlock(const NkVector<Tok> &toks, nk_size i, bool &hasId, bool &hasState) {
 			hasId = false;
 			hasState = false;
 			if (i >= toks.Size() || toks[i].kind != Tk::Ident) {
@@ -576,9 +580,8 @@ namespace nkentseu {
 			// `( Ident )` -- et RIEN d'autre. Une parenthese qui porterait autre
 			// chose (un nombre, deux jetons, rien) reste une tranche verbatim :
 			// on ne devine pas une construction inconnue, on la conserve.
-			if (HeadTakesState(toks[i].text) && j + 2 < toks.Size()
-				&& IsPunct(toks[j], '(')
-				&& toks[j + 1].kind == Tk::Ident && IsPunct(toks[j + 2], ')')) {
+			if (HeadTakesState(toks[i].text) && j + 2 < toks.Size() && IsPunct(toks[j], '(') &&
+				toks[j + 1].kind == Tk::Ident && IsPunct(toks[j + 2], ')')) {
 				hasState = true;
 				j += 3;
 			}
@@ -601,11 +604,12 @@ namespace nkentseu {
 
 		class Parser {
 			public:
-				Parser(const char *src, const NkVector<Tok> &toks) : mSrc(src), mToks(&toks) {}
+				Parser(const char *src, const NkVector<Tok> &toks) : mSrc(src), mToks(&toks) {
+				}
 
 				bool Members(nk_size &i, NkArchive &ar, NkGuiDiag &err, bool *sawComma = nullptr) {
 					NkVector<NkArchiveNode> body;
-					nk_int32 rank = 2;	// 0 et 1 sont pris par $type et $id
+					nk_int32 rank = 2; // 0 et 1 sont pris par $type et $id
 					const NkVector<Tok> &T = *mToks;
 
 					while (i < T.Size() && T[i].kind != Tk::End && !IsPunct(T[i], '}')) {
@@ -629,8 +633,8 @@ namespace nkentseu {
 						}
 						bool hasId = false;
 						bool hasState = false;
-						if (T[i].kind == Tk::Ident && i + 1 < T.Size() && IsPunct(T[i + 1], '=')
-							&& !ar.Has(NkStringView(T[i].text))) {
+						if (T[i].kind == Tk::Ident && i + 1 < T.Size() && IsPunct(T[i + 1], '=') &&
+							!ar.Has(NkStringView(T[i].text))) {
 							if (!Property(i, ar, rank, err)) {
 								return false;
 							}
@@ -722,9 +726,8 @@ namespace nkentseu {
 				///    litteral ne protegerait plus rien et une modification du tableau
 				///    se reemettrait avec l'ancien texte. C'est la prochaine tranche,
 				///    pas un oubli.
-				static void SetTypedValue(NkArchive &ar, const NkString &key,
-										  const NkVector<Tok> &T, nk_size v0, nk_size v1,
-										  const NkString &raw) {
+				static void SetTypedValue(NkArchive &ar, const NkString &key, const NkVector<Tok> &T, nk_size v0,
+										  nk_size v1, const NkString &raw) {
 					const NkStringView k(key);
 					if (v0 == v1) {
 						const Tok &t = T[v0];
@@ -756,8 +759,7 @@ namespace nkentseu {
 								return;
 							}
 						}
-						if (t.kind == Tk::Ident
-							&& (t.text.Compare("true") == 0 || t.text.Compare("false") == 0)) {
+						if (t.kind == Tk::Ident && (t.text.Compare("true") == 0 || t.text.Compare("false") == 0)) {
 							ar.SetBool(k, t.text.Compare("true") == 0);
 							ar.SetLiteral(k, NkStringView(raw));
 							return;
@@ -785,8 +787,7 @@ namespace nkentseu {
 					return whole;
 				}
 
-				bool Block(nk_size &i, NkVector<NkArchiveNode> &body, nk_int32 &rank,
-						   NkGuiDiag &err) {
+				bool Block(nk_size &i, NkVector<NkArchiveNode> &body, nk_int32 &rank, NkGuiDiag &err) {
 					const NkVector<Tok> &T = *mToks;
 					const nk_size head = i;
 					const NkString lead = TakeLead(head);
@@ -794,10 +795,8 @@ namespace nkentseu {
 					bool hasId = false;
 					// `(Etat)`, s'il y en a un -- MEME decoupage que `LooksLikeBlock`,
 					// qui vient de dire oui.
-					const bool hasState = (HeadTakesState(T[head].text) && j + 2 < T.Size()
-										   && IsPunct(T[j], '(')
-										   && T[j + 1].kind == Tk::Ident
-										   && IsPunct(T[j + 2], ')'));
+					const bool hasState = (HeadTakesState(T[head].text) && j + 2 < T.Size() && IsPunct(T[j], '(') &&
+										   T[j + 1].kind == Tk::Ident && IsPunct(T[j + 2], ')'));
 					const nk_size sOpen = j;
 					if (hasState) {
 						j += 3;
@@ -807,8 +806,7 @@ namespace nkentseu {
 					}
 
 					NkArchive child;
-					NkGuiArchive::SetToken(child, NkStringView(NkGuiArchive::KeyType()),
-										   NkStringView(T[head].text));
+					NkGuiArchive::SetToken(child, NkStringView(NkGuiArchive::KeyType()), NkStringView(T[head].text));
 					child.SetSourceOrder(NkStringView(NkGuiArchive::KeyType()), 0);
 					if (hasState) {
 						// La VALEUR est le nom de l'etat ; le LITTERAL est la parenthese
@@ -817,20 +815,16 @@ namespace nkentseu {
 						// revient a l'octet sans que personne ait a normaliser.
 						NkGuiArchive::SetToken(child, NkStringView(NkGuiArchive::KeyState()),
 											   NkStringView(T[sOpen + 1].text));
-						child.SetLiteral(NkStringView(NkGuiArchive::KeyState()),
-										 NkStringView(Slice(sOpen, sOpen + 2)));
+						child.SetLiteral(NkStringView(NkGuiArchive::KeyState()), NkStringView(Slice(sOpen, sOpen + 2)));
 						child.SetSourceOrder(NkStringView(NkGuiArchive::KeyState()), 1);
 					}
 					if (hasId) {
-						child.SetString(NkStringView(NkGuiArchive::KeyId()),
-										NkStringView(T[j].text));
-						child.SetLiteral(NkStringView(NkGuiArchive::KeyId()),
-										 NkStringView(T[j].raw));
-						child.SetSourceOrder(NkStringView(NkGuiArchive::KeyId()),
-											 hasState ? 2 : 1);
+						child.SetString(NkStringView(NkGuiArchive::KeyId()), NkStringView(T[j].text));
+						child.SetLiteral(NkStringView(NkGuiArchive::KeyId()), NkStringView(T[j].raw));
+						child.SetSourceOrder(NkStringView(NkGuiArchive::KeyId()), hasState ? 2 : 1);
 						++j;
 					}
-					const nk_size open = j;	 // le `{`
+					const nk_size open = j; // le `{`
 					// ── L'ESPACEMENT DE L'EN-TETE, TEL QUE LE FICHIER L'A ECRIT ──
 					// Voir `KeyPad()`. Trois conditions, et chacune evite un degat :
 					//  - il faut un jeton avant (un bloc ne commence pas par `{`) ;
@@ -849,14 +843,13 @@ namespace nkentseu {
 								blanks = (mSrc[p] == ' ' || mSrc[p] == '\t');
 							}
 							if (blanks) {
-								NkGuiArchive::SetToken(
-									child, NkStringView(NkGuiArchive::KeyPad()),
-									NkStringView(mSrc + a, (nk_size)(b - a)));
+								NkGuiArchive::SetToken(child, NkStringView(NkGuiArchive::KeyPad()),
+													   NkStringView(mSrc + a, (nk_size)(b - a)));
 							}
 						}
 					}
 					nk_size k = open + 1;
-					mSepStart = 0;	// il a ete consomme par l'en-tete du bloc
+					mSepStart = 0; // il a ete consomme par l'en-tete du bloc
 					bool commas = false;
 					if (!Members(k, child, err, &commas)) {
 						return false;
@@ -891,9 +884,8 @@ namespace nkentseu {
 								blanks = (mSrc[p] == ' ' || mSrc[p] == '\t');
 							}
 							if (blanks) {
-								NkGuiArchive::SetToken(
-									child, NkStringView(NkGuiArchive::KeyEmpty()),
-									NkStringView(mSrc + a, (nk_size)(b - a)));
+								NkGuiArchive::SetToken(child, NkStringView(NkGuiArchive::KeyEmpty()),
+													   NkStringView(mSrc + a, (nk_size)(b - a)));
 							}
 						}
 					}
@@ -914,8 +906,7 @@ namespace nkentseu {
 						NkGuiArchive::SetToken(child, NkStringView(NkGuiArchive::KeyLayout()),
 											   NkStringView(commas ? "inline," : "inline"));
 					} else if (!sameLine && empty) {
-						NkGuiArchive::SetToken(child, NkStringView(NkGuiArchive::KeyLayout()),
-											   NkStringView("block"));
+						NkGuiArchive::SetToken(child, NkStringView(NkGuiArchive::KeyLayout()), NkStringView("block"));
 					}
 
 					NkArchiveNode node;
@@ -952,7 +943,8 @@ namespace nkentseu {
 
 		class Writer {
 			public:
-				Writer(const NkGuiStyle &style) : mStyle(style) {}
+				Writer(const NkGuiStyle &style) : mStyle(style) {
+				}
 
 				NkString Run(const NkArchive &doc) {
 					mOut.Clear();
@@ -964,8 +956,7 @@ namespace nkentseu {
 					}
 					AppendView(mOut, doc.HeaderTrivia());
 					mOut.Append("nkgui ");
-					const NkArchiveNode *ver =
-						doc.FindNode(NkStringView(NkGuiArchive::KeyVersion()));
+					const NkArchiveNode *ver = doc.FindNode(NkStringView(NkGuiArchive::KeyVersion()));
 					if (ver && ver->IsScalar()) {
 						AppendView(mOut, ver->Lexeme());
 						AppendView(mOut, ver->TrailingTrivia());
@@ -984,7 +975,7 @@ namespace nkentseu {
 			private:
 				NkGuiStyle mStyle;
 				NkString mOut;
-				bool mPending = false;	 ///< une ligne est finie mais pas encore fermee
+				bool mPending = false; ///< une ligne est finie mais pas encore fermee
 
 				void NewLine() {
 					if (mStyle.crlf) {
@@ -1154,8 +1145,7 @@ namespace nkentseu {
 						mOut.Append(" }");
 						return;
 					}
-					if (node.value.type == NkArchiveValueType::NK_VALUE_STRING
-						&& !node.HasUsableLiteral()) {
+					if (node.value.type == NkArchiveValueType::NK_VALUE_STRING && !node.HasUsableLiteral()) {
 						Quoted(node.value.text);
 						return;
 					}
@@ -1186,15 +1176,13 @@ namespace nkentseu {
 				/// (plusieurs lignes ou une seule) ne doit pas pouvoir changer l'ordre
 				/// des membres, donc les deux ecrivains lisent la meme liste.
 				static void MergeOrder(const NkArchive &ar, NkVector<Ref> &out) {
-					const NkArchiveNode *body =
-						ar.FindNode(NkStringView(NkGuiArchive::KeyBody()));
+					const NkArchiveNode *body = ar.FindNode(NkStringView(NkGuiArchive::KeyBody()));
 					const nk_size bn = (body && body->IsArray()) ? body->array.Size() : 0;
 					const NkVector<NkArchiveEntry> &ents = ar.Entries();
 					nk_size ei = 0;
 					nk_size bi = 0;
 					while (true) {
-						while (ei < ents.Size()
-							   && NkGuiArchive::IsReservedKey(NkStringView(ents[ei].key))) {
+						while (ei < ents.Size() && NkGuiArchive::IsReservedKey(NkStringView(ents[ei].key))) {
 							++ei;
 						}
 						const bool haveE = ei < ents.Size();
@@ -1225,8 +1213,7 @@ namespace nkentseu {
 				void Members(const NkArchive &ar, nk_uint32 depth) {
 					NkVector<Ref> order;
 					MergeOrder(ar, order);
-					const NkArchiveNode *body =
-						ar.FindNode(NkStringView(NkGuiArchive::KeyBody()));
+					const NkArchiveNode *body = ar.FindNode(NkStringView(NkGuiArchive::KeyBody()));
 					for (nk_size i = 0; i < order.Size(); ++i) {
 						if (order[i].entry) {
 							const NkArchiveEntry &e = ar.Entries()[order[i].idx];
@@ -1255,8 +1242,7 @@ namespace nkentseu {
 				/// Vrai si le bloc n'a AUCUN membre (les cles reservees ne comptent pas :
 				/// elles portent la syntaxe, pas le contenu).
 				static bool IsEmptyBlock(const NkArchive &block) {
-					const NkArchiveNode *body =
-						block.FindNode(NkStringView(NkGuiArchive::KeyBody()));
+					const NkArchiveNode *body = block.FindNode(NkStringView(NkGuiArchive::KeyBody()));
 					if (body && body->IsArray() && !body->array.Empty()) {
 						return false;
 					}
@@ -1274,8 +1260,7 @@ namespace nkentseu {
 				enum class Layout : nk_uint8 { Default = 0, Block, Line, CommaLine };
 
 				static Layout LayoutOf(const NkArchive &block) {
-					const NkArchiveNode *n =
-						block.FindNode(NkStringView(NkGuiArchive::KeyLayout()));
+					const NkArchiveNode *n = block.FindNode(NkStringView(NkGuiArchive::KeyLayout()));
 					if (!n || !n->IsScalar()) {
 						return Layout::Default;
 					}
@@ -1299,8 +1284,8 @@ namespace nkentseu {
 					const Layout lay = LayoutOf(blk);
 					const bool empty = IsEmptyBlock(blk);
 
-					if (lay == Layout::Line || lay == Layout::CommaLine
-						|| (lay == Layout::Default && empty && mStyle.inlineEmptyBlock)) {
+					if (lay == Layout::Line || lay == Layout::CommaLine ||
+						(lay == Layout::Default && empty && mStyle.inlineEmptyBlock)) {
 						BlockOnOneLine(blk, lay == Layout::CommaLine);
 						AppendView(mOut, node.TrailingTrivia());
 						EndLine();
@@ -1324,8 +1309,7 @@ namespace nkentseu {
 					AppendView(mOut, NkGuiArchive::TypeOf(blk));
 					// L'etat colle au type, sans espace : `appearance(Hover)`. Son
 					// lexeme porte deja les parentheses -- voir `KeyState()`.
-					const NkArchiveNode *st =
-						blk.FindNode(NkStringView(NkGuiArchive::KeyState()));
+					const NkArchiveNode *st = blk.FindNode(NkStringView(NkGuiArchive::KeyState()));
 					if (st && st->IsScalar()) {
 						AppendView(mOut, st->Lexeme());
 					}
@@ -1366,11 +1350,9 @@ namespace nkentseu {
 				///
 				/// Rend une vue vide quand il n'y a rien de sûr a reemettre ; l'appelant
 				/// pose alors la forme canonique.
-				NkStringView SeparatorFor(const NkArchive &blk, const NkArchiveNode *body,
-										  const Ref &r) const {
+				NkStringView SeparatorFor(const NkArchive &blk, const NkArchiveNode *body, const Ref &r) const {
 					const NkStringView t = r.entry ? blk.Entries()[r.idx].node.LeadingTrivia()
-												   : (body ? body->array[r.idx].LeadingTrivia()
-														   : NkStringView("", 0u));
+												   : (body ? body->array[r.idx].LeadingTrivia() : NkStringView("", 0u));
 					if (t.Size() == 0 || HasLineBreak(t)) {
 						return NkStringView("", 0u);
 					}
@@ -1384,8 +1366,7 @@ namespace nkentseu {
 				/// c'est ce qui fait qu'un document aux accolades alignees revient a
 				/// l'octet, donc qu'enregistrer n'y deplace QUE la ligne modifiee.
 				void AppendPad(const NkArchive &blk) {
-					const NkArchiveNode *pad =
-						blk.FindNode(NkStringView(NkGuiArchive::KeyPad()));
+					const NkArchiveNode *pad = blk.FindNode(NkStringView(NkGuiArchive::KeyPad()));
 					if (pad && pad->IsScalar()) {
 						AppendView(mOut, pad->Lexeme());
 					} else {
@@ -1398,14 +1379,12 @@ namespace nkentseu {
 					AppendPad(blk);
 					NkVector<Ref> order;
 					MergeOrder(blk, order);
-					const NkArchiveNode *body =
-						blk.FindNode(NkStringView(NkGuiArchive::KeyBody()));
+					const NkArchiveNode *body = blk.FindNode(NkStringView(NkGuiArchive::KeyBody()));
 					for (nk_size i = 0; i < order.Size(); ++i) {
 						// Le separateur du fichier s'il en a ecrit un, la forme
 						// canonique sinon. Le PREMIER membre n'en a jamais : ce qui
 						// le precede est l'accolade, deja posee par `AppendPad`.
-						const NkStringView sep =
-							(i > 0) ? SeparatorFor(blk, body, order[i]) : NkStringView("", 0u);
+						const NkStringView sep = (i > 0) ? SeparatorFor(blk, body, order[i]) : NkStringView("", 0u);
 						if (sep.Size() > 0) {
 							AppendView(mOut, sep);
 						} else {
@@ -1420,8 +1399,7 @@ namespace nkentseu {
 							const NkArchiveNode &n = body->array[order[i].idx];
 							if (n.IsObject()) {
 								BlockHead(n);
-								BlockOnOneLine(*n.object, LayoutOf(*n.object)
-															  == Layout::CommaLine);
+								BlockOnOneLine(*n.object, LayoutOf(*n.object) == Layout::CommaLine);
 							} else {
 								AppendView(mOut, n.Lexeme());
 							}
@@ -1430,8 +1408,7 @@ namespace nkentseu {
 					if (order.Size() == 0) {
 						// Un bloc VIDE rend l'interieur que le fichier avait ecrit
 						// (`{}` aussi bien que `{ }`). Voir `NkGuiArchive::KeyEmpty()`.
-						const NkArchiveNode *v =
-							blk.FindNode(NkStringView(NkGuiArchive::KeyEmpty()));
+						const NkArchiveNode *v = blk.FindNode(NkStringView(NkGuiArchive::KeyEmpty()));
 						if (v && v->IsScalar()) {
 							AppendView(mOut, v->Lexeme());
 							mOut.Append('}');
@@ -1472,8 +1449,7 @@ namespace nkentseu {
 			if (a.Entries().Size() != b.Entries().Size()) {
 				return false;
 			}
-			if (tv && (!EqView(a.HeaderTrivia(), b.HeaderTrivia())
-					   || !EqView(a.FooterTrivia(), b.FooterTrivia()))) {
+			if (tv && (!EqView(a.HeaderTrivia(), b.HeaderTrivia()) || !EqView(a.FooterTrivia(), b.FooterTrivia()))) {
 				return false;
 			}
 			for (nk_size i = 0; i < a.Entries().Size(); ++i) {
@@ -1498,8 +1474,8 @@ namespace nkentseu {
 			if (a.SourceOrder() != b.SourceOrder()) {
 				return false;
 			}
-			if (tv && (!EqView(a.LeadingTrivia(), b.LeadingTrivia())
-					   || !EqView(a.TrailingTrivia(), b.TrailingTrivia()))) {
+			if (tv &&
+				(!EqView(a.LeadingTrivia(), b.LeadingTrivia()) || !EqView(a.TrailingTrivia(), b.TrailingTrivia()))) {
 				return false;
 			}
 			if (a.IsArray()) {
@@ -1550,12 +1526,15 @@ namespace nkentseu {
 		inline bool VHex(char c) {
 			return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F');
 		}
+
 		inline bool VDigit(char c) {
 			return c >= '0' && c <= '9';
 		}
+
 		inline bool VAlpha(char c) {
 			return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_';
 		}
+
 		inline void VSkip(const char *s, nk_size n, nk_size &i) {
 			while (i < n && (s[i] == ' ' || s[i] == '\t' || s[i] == '\r' || s[i] == '\n')) {
 				++i;
@@ -1568,7 +1547,7 @@ namespace nkentseu {
 
 		/// Une chaine, avec les TROIS echappements du format et pas un de plus.
 		nk_size VScanString(const char *s, nk_size n, nk_size i) {
-			++i;  // le guillemet ouvrant
+			++i; // le guillemet ouvrant
 			while (i < n && s[i] != '"') {
 				if (s[i] != '\\') {
 					++i;
@@ -1634,7 +1613,7 @@ namespace nkentseu {
 		}
 
 		nk_size VScanVec2(const char *s, nk_size n, nk_size i) {
-			++i;  // (
+			++i; // (
 			VSkip(s, n, i);
 			i = VScanNumber(s, n, i);
 			if (i == kVBad) {
@@ -1658,7 +1637,7 @@ namespace nkentseu {
 		/// le reste ici : une virgule finale se lit comme un element vide, et
 		/// « element vide » n'existe pas dans le format.
 		nk_size VScanList(const char *s, nk_size n, nk_size i) {
-			++i;  // [
+			++i; // [
 			VSkip(s, n, i);
 			if (i < n && s[i] == ']') {
 				return i + 1;
@@ -1681,7 +1660,7 @@ namespace nkentseu {
 		/// UNE CLE EST UN IDENTIFIANT OU UNE CHAINE. `{ 1 = 2 }` etait refuse par
 		/// l'ancien lecteur, et il le reste.
 		nk_size VScanDict(const char *s, nk_size n, nk_size i) {
-			++i;  // {
+			++i; // {
 			VSkip(s, n, i);
 			if (i < n && s[i] == '}') {
 				return i + 1;
@@ -1911,10 +1890,9 @@ namespace nkentseu {
 			return;
 		}
 		s_done = true;
-		NkSchemaRegistry::SetCurrentVersion(DocumentType(),
-											NkSchemaVersion((nk_uint16)kMajor, (nk_uint16)kMinor, 0));
-		NkSchemaRegistry::RegisterMigration(DocumentType(), NkSchemaVersion(0, 2, 0),
-											NkSchemaVersion(0, 3, 0), NkGMigrate_0_2_To_0_3);
+		NkSchemaRegistry::SetCurrentVersion(DocumentType(), NkSchemaVersion((nk_uint16)kMajor, (nk_uint16)kMinor, 0));
+		NkSchemaRegistry::RegisterMigration(DocumentType(), NkSchemaVersion(0, 2, 0), NkSchemaVersion(0, 3, 0),
+											NkGMigrate_0_2_To_0_3);
 	}
 
 	bool NkGuiArchive::Migrate(NkArchive &doc, NkGuiDiag &err) noexcept {
@@ -1944,8 +1922,7 @@ namespace nkentseu {
 	}
 
 	bool NkGuiArchive::IsToken(const NkArchiveNode &node) noexcept {
-		return node.IsScalar() && node.value.type == NkArchiveValueType::NK_VALUE_STRING
-			   && node.HasUsableLiteral();
+		return node.IsScalar() && node.value.type == NkArchiveValueType::NK_VALUE_STRING && node.HasUsableLiteral();
 	}
 
 	void NkGuiArchive::SetTokenNode(NkArchiveNode &node, NkStringView token) noexcept {
@@ -1995,8 +1972,7 @@ namespace nkentseu {
 		return *b;
 	}
 
-	NkArchiveNode *NkGuiArchive::AddBlock(NkArchive &parent, NkStringView type,
-										  NkStringView id) noexcept {
+	NkArchiveNode *NkGuiArchive::AddBlock(NkArchive &parent, NkStringView type, NkStringView id) noexcept {
 		NkArchive child;
 		SetToken(child, NkStringView(KeyType()), type);
 		child.SetSourceOrder(NkStringView(KeyType()), 0);
@@ -2016,8 +1992,7 @@ namespace nkentseu {
 		if (!src || length == 0) {
 			return opt;
 		}
-		opt.bom = (length >= 3 && (nk_uint8)src[0] == 0xEF && (nk_uint8)src[1] == 0xBB
-				   && (nk_uint8)src[2] == 0xBF);
+		opt.bom = (length >= 3 && (nk_uint8)src[0] == 0xEF && (nk_uint8)src[1] == 0xBB && (nk_uint8)src[2] == 0xBF);
 		opt.crlf = false;
 		for (nk_uint32 i = 0; i + 1 < length; ++i) {
 			if (src[i] == '\r' && src[i + 1] == '\n') {
@@ -2051,8 +2026,7 @@ namespace nkentseu {
 		return opt;
 	}
 
-	bool NkGuiArchive::Read(const char *src, nk_uint32 length, NkArchive &out,
-							NkGuiDiag &err) noexcept {
+	bool NkGuiArchive::Read(const char *src, nk_uint32 length, NkArchive &out, NkGuiDiag &err) noexcept {
 		out.Clear();
 		out.ClearTrivia();
 		if (!src) {
@@ -2146,5 +2120,6 @@ namespace nkentseu {
 } // namespace nkentseu
 
 // =============================================================================
-// Copyright (c) 2024-2026 Rihen. Tous droits reserves.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================

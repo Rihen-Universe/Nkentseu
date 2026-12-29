@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkTextureAssetFormat.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -71,7 +73,8 @@ namespace nkentseu {
 	// =========================================================================
 	/**
 	 * @enum NkTexFormatCode
-	 * @brief Codes STABLES des formats de pixel d'une texture cuite : numerotes a la main, jamais reordonnes ni reutilises (ce ne sont pas les valeurs d'une enumeration du moteur). 1xxx = compresses par blocs.
+	 * @brief Codes STABLES des formats de pixel d'une texture cuite : numerotes a la main, jamais reordonnes ni
+	 * reutilises (ce ne sont pas les valeurs d'une enumeration du moteur). 1xxx = compresses par blocs.
 	 */
 	enum NkTexFormatCode : nk_uint32 {
 		NKTEXFMT_UNKNOWN = 0u,
@@ -117,7 +120,8 @@ namespace nkentseu {
 	// `NkFormatBytesPerPixel` cote RHI).
 	/**
 	 * @fn NkTexFormatBytesPerPixel
-	 * @brief Octets par pixel d'un format non compresse ; 0 pour un format compresse OU un code inconnu (distinguer par NkTexFormatIsCompressed).
+	 * @brief Octets par pixel d'un format non compresse ; 0 pour un format compresse OU un code inconnu (distinguer par
+	 * NkTexFormatIsCompressed).
 	 * @param code Code du format de texture.
 	 * @return Les octets par pixel, ou 0 pour un format compresse ou inconnu.
 	 */
@@ -334,7 +338,8 @@ namespace nkentseu {
 	// Ce que le four assemble.
 	/**
 	 * @struct NkTexBakeSettings
-	 * @brief Tout ce que le four assemble pour une texture : format, dimensions, drapeaux, modes, alignement, niveaux et octets d'en-tete d'une version plus recente (`unknownHeader`).
+	 * @brief Tout ce que le four assemble pour une texture : format, dimensions, drapeaux, modes, alignement, niveaux
+	 * et octets d'en-tete d'une version plus recente (`unknownHeader`).
 	 */
 	struct NkTexBakeSettings {
 			nk_uint32 formatCode = NKTEXFMT_UNKNOWN;
@@ -441,7 +446,8 @@ namespace nkentseu {
 			// ── Encodage ─────────────────────────────────────────────────────
 			/**
 			 * @fn Encode
-			 * @brief Encode `src` dans `out` ; rend false et renseigne `err` (s'il n'est pas nul) si `src` est incoherent (format inconnu, dimensions nulles, niveaux manquants...).
+			 * @brief Encode `src` dans `out` ; rend false et renseigne `err` (s'il n'est pas nul) si `src` est
+			 * incoherent (format inconnu, dimensions nulles, niveaux manquants...).
 			 * @param src Reglages et pixels de la texture a encoder.
 			 * @param out Recoit le payload encode.
 			 * @param err Recoit le message d'erreur ; peut etre nul.
@@ -495,8 +501,7 @@ namespace nkentseu {
 					const nk_uint32 rowPitch = n.rowPitch ? n.rowPitch : (n.width * bpp);
 					// Sur un format par blocs, le nombre de RANGEES est celui des
 					// blocs : une texture de 4 pixels de haut fait UNE rangee.
-					const nk_uint32 rows =
-						NkTexFormatIsCompressed(src.formatCode) ? ((n.height + 3u) / 4u) : n.height;
+					const nk_uint32 rows = NkTexFormatIsCompressed(src.formatCode) ? ((n.height + 3u) / 4u) : n.height;
 					const nk_uint32 size = n.size ? n.size : (rowPitch * rows * (n.depth ? n.depth : 1u));
 					if (size == 0u)
 						return Refuse(err, "taille de niveau nulle");
@@ -527,7 +532,7 @@ namespace nkentseu {
 				nktexdetail::WriteU32(out, levelTableOffset);
 				nktexdetail::WriteU32(out, dataOffset);
 				nktexdetail::WriteU32(out, cursor); // octets de pixels
-				nktexdetail::WriteU32(out, 0u);	  // reserve v1
+				nktexdetail::WriteU32(out, 0u);		// reserve v1
 
 				// Le compte, verifie et non suppose : si la suite d'ecritures
 				// ci-dessus change sans que `kNkTexHeaderSizeV1` suive, on refuse
@@ -552,7 +557,7 @@ namespace nkentseu {
 					nktexdetail::WriteU32(out, offsets[i]);
 					nktexdetail::WriteU32(out, tailles[i]);
 					nktexdetail::WriteU32(out, 0u); // reserve
-					// 8 * 4 = 32
+													// 8 * 4 = 32
 				}
 
 				// ── Pixels ──
@@ -569,7 +574,8 @@ namespace nkentseu {
 			// sont des FENETRES, il n'y a aucune copie de pixels.
 			/**
 			 * @fn Decode
-			 * @brief Decode `data` (`size` octets) dans `out` ; les pixels restent dans `data`, qui doit vivre aussi longtemps que `out`. false et `err` si le payload est tronque ou invalide.
+			 * @brief Decode `data` (`size` octets) dans `out` ; les pixels restent dans `data`, qui doit vivre aussi
+			 * longtemps que `out`. false et `err` si le payload est tronque ou invalide.
 			 * @param data Debut du payload ; il doit vivre aussi longtemps que out.
 			 * @param size Taille du payload en octets.
 			 * @param out Recoit la vue de la texture (en-tete et niveaux, pointant dans data).
@@ -687,7 +693,8 @@ namespace nkentseu {
 	// =========================================================================
 	/**
 	 * @fn NkWriteTextureAsset
-	 * @brief Ecrit un actif texture cuit (en-tete du conteneur, metadonnees, payload) dans `pathDisk` apres avoir relu le payload pour le verifier ; `outId` recoit l'identifiant si non nul. false et `err` en cas d'echec.
+	 * @brief Ecrit un actif texture cuit (en-tete du conteneur, metadonnees, payload) dans `pathDisk` apres avoir relu
+	 * le payload pour le verifier ; `outId` recoit l'identifiant si non nul. false et `err` en cas d'echec.
 	 * @param payload Payload de la texture cuite.
 	 * @param payloadSize Taille du payload en octets.
 	 * @param pathDisk Chemin du fichier ecrit sur le disque.
@@ -697,10 +704,9 @@ namespace nkentseu {
 	 * @param err Recoit le message d'erreur ; peut etre nul.
 	 * @return true si l'actif est ecrit et relu sans faute, false sinon.
 	 */
-	[[nodiscard]] inline nk_bool NkWriteTextureAsset(const nk_uint8 *payload, nk_size payloadSize,
-													  const char *pathDisk, NkStringView pathLogical,
-													  NkStringView pathSource = NkStringView(),
-													  NkAssetId *outId = nullptr, NkString *err = nullptr) noexcept {
+	[[nodiscard]] inline nk_bool NkWriteTextureAsset(const nk_uint8 *payload, nk_size payloadSize, const char *pathDisk,
+													 NkStringView pathLogical, NkStringView pathSource = NkStringView(),
+													 NkAssetId *outId = nullptr, NkString *err = nullptr) noexcept {
 		if (!payload || payloadSize == 0u) {
 			if (err)
 				*err = NkString("payload vide");

@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKSerialization/JSON/NkJSONValue.h
 // Utilitaires de manipulation de chaînes JSON — échappement et unescaping.
@@ -18,7 +21,7 @@
 //  - \t → \\t (tab, 0x09)
 //  - Caractères < 0x20 → \uXXXX (Unicode escape hexadécimal)
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
@@ -220,6 +223,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

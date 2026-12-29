@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // tests/test_smoke.cpp
 // =============================================================================
@@ -145,7 +147,8 @@ static void TestJSONRoundTrip() {
 	EXPECT_TRUE(err.Empty());
 
 	NkString name;
-	EXPECT_TRUE(dst.GetString("name", name)); // avant (25/12) : dst.GetString("name", name); -- retour [[nodiscard]] ignoré
+	EXPECT_TRUE(
+		dst.GetString("name", name)); // avant (25/12) : dst.GetString("name", name); -- retour [[nodiscard]] ignoré
 	EXPECT_STR(name.CStr(), "Nkentseu");
 	nk_uint64 b = 0;
 	EXPECT_TRUE(dst.GetUInt64("build", b)); // avant (25/12) : dst.GetUInt64("build", b); -- retour [[nodiscard]] ignoré
@@ -183,10 +186,12 @@ static void TestJSONNested() {
 	NkArchive dstInner;
 	EXPECT_TRUE(dst.GetObject("inner", dstInner));
 	NkString key;
-	EXPECT_TRUE(dstInner.GetString("key", key)); // avant (25/12) : dstInner.GetString("key", key); -- retour [[nodiscard]] ignoré
+	EXPECT_TRUE(dstInner.GetString(
+		"key", key)); // avant (25/12) : dstInner.GetString("key", key); -- retour [[nodiscard]] ignoré
 	EXPECT_STR(key.CStr(), "value");
 	nk_int64 num = 0;
-	EXPECT_TRUE(dstInner.GetInt64("num", num)); // avant (25/12) : dstInner.GetInt64("num", num); -- retour [[nodiscard]] ignoré
+	EXPECT_TRUE(
+		dstInner.GetInt64("num", num)); // avant (25/12) : dstInner.GetInt64("num", num); -- retour [[nodiscard]] ignoré
 	EXPECT_EQ(num, 777LL);
 }
 
@@ -205,7 +210,8 @@ static void TestXMLRoundTrip() {
 	EXPECT_TRUE(NkXMLReader::ReadArchive(xml.View(), dst, &err));
 
 	NkString title;
-	EXPECT_TRUE(dst.GetString("title", title)); // avant (25/12) : dst.GetString("title", title); -- retour [[nodiscard]] ignoré
+	EXPECT_TRUE(
+		dst.GetString("title", title)); // avant (25/12) : dst.GetString("title", title); -- retour [[nodiscard]] ignoré
 	EXPECT_STR(title.CStr(), "Test XML");
 	nk_int64 v = 0;
 	EXPECT_TRUE(dst.GetInt64("value", v)); // avant (25/12) : dst.GetInt64("value", v); -- retour [[nodiscard]] ignoré
@@ -228,13 +234,16 @@ static void TestYAMLRoundTrip() {
 	EXPECT_TRUE(NkYAMLReader::ReadArchive(yaml.View(), dst, &err));
 
 	NkString name;
-	EXPECT_TRUE(dst.GetString("name", name)); // avant (25/12) : dst.GetString("name", name); -- retour [[nodiscard]] ignoré
+	EXPECT_TRUE(
+		dst.GetString("name", name)); // avant (25/12) : dst.GetString("name", name); -- retour [[nodiscard]] ignoré
 	EXPECT_STR(name.CStr(), "engine");
 	nk_uint64 v = 0;
-	EXPECT_TRUE(dst.GetUInt64("version", v)); // avant (25/12) : dst.GetUInt64("version", v); -- retour [[nodiscard]] ignoré
+	EXPECT_TRUE(
+		dst.GetUInt64("version", v)); // avant (25/12) : dst.GetUInt64("version", v); -- retour [[nodiscard]] ignoré
 	EXPECT_EQ(v, 2026ull);
 	nk_bool rel = true;
-	EXPECT_TRUE(dst.GetBool("release", rel)); // avant (25/12) : dst.GetBool("release", rel); -- retour [[nodiscard]] ignoré
+	EXPECT_TRUE(
+		dst.GetBool("release", rel)); // avant (25/12) : dst.GetBool("release", rel); -- retour [[nodiscard]] ignoré
 	EXPECT_TRUE(!rel);
 }
 
@@ -286,13 +295,16 @@ static void TestNativeRoundTrip() {
 	EXPECT_TRUE(dst.GetBool("flag", flag)); // avant (25/12) : dst.GetBool("flag", flag); -- retour [[nodiscard]] ignoré
 	EXPECT_TRUE(flag);
 	nk_int64 cnt = 0;
-	EXPECT_TRUE(dst.GetInt64("count", cnt)); // avant (25/12) : dst.GetInt64("count", cnt); -- retour [[nodiscard]] ignoré
+	EXPECT_TRUE(
+		dst.GetInt64("count", cnt)); // avant (25/12) : dst.GetInt64("count", cnt); -- retour [[nodiscard]] ignoré
 	EXPECT_EQ(cnt, 1234567890LL);
 	nk_float64 ratio = 0;
-	EXPECT_TRUE(dst.GetFloat64("ratio", ratio)); // avant (25/12) : dst.GetFloat64("ratio", ratio); -- retour [[nodiscard]] ignoré
+	EXPECT_TRUE(dst.GetFloat64(
+		"ratio", ratio)); // avant (25/12) : dst.GetFloat64("ratio", ratio); -- retour [[nodiscard]] ignoré
 	EXPECT_TRUE(ratio > 0.12 && ratio < 0.13);
 	NkString lbl;
-	EXPECT_TRUE(dst.GetString("label", lbl)); // avant (25/12) : dst.GetString("label", lbl); -- retour [[nodiscard]] ignoré
+	EXPECT_TRUE(
+		dst.GetString("label", lbl)); // avant (25/12) : dst.GetString("label", lbl); -- retour [[nodiscard]] ignoré
 	EXPECT_STR(lbl.CStr(), "native test");
 	nk_uint64 big = 0;
 	EXPECT_TRUE(dst.GetUInt64("big", big)); // avant (25/12) : dst.GetUInt64("big", big); -- retour [[nodiscard]] ignoré
@@ -319,15 +331,18 @@ static void TestNativeNested() {
 		printf("    err: %s\n", err.CStr());
 
 	NkString rk;
-	EXPECT_TRUE(out.GetString("root_key", rk)); // avant (25/12) : out.GetString("root_key", rk); -- retour [[nodiscard]] ignoré
+	EXPECT_TRUE(
+		out.GetString("root_key", rk)); // avant (25/12) : out.GetString("root_key", rk); -- retour [[nodiscard]] ignoré
 	EXPECT_STR(rk.CStr(), "root_val");
 	NkArchive childOut;
 	EXPECT_TRUE(out.GetObject("child", childOut));
 	NkString cn;
-	EXPECT_TRUE(childOut.GetString("name", cn)); // avant (25/12) : childOut.GetString("name", cn); -- retour [[nodiscard]] ignoré
+	EXPECT_TRUE(childOut.GetString(
+		"name", cn)); // avant (25/12) : childOut.GetString("name", cn); -- retour [[nodiscard]] ignoré
 	EXPECT_STR(cn.CStr(), "child_node");
 	nk_uint64 cid = 0;
-	EXPECT_TRUE(childOut.GetUInt64("id", cid)); // avant (25/12) : childOut.GetUInt64("id", cid); -- retour [[nodiscard]] ignoré
+	EXPECT_TRUE(
+		childOut.GetUInt64("id", cid)); // avant (25/12) : childOut.GetUInt64("id", cid); -- retour [[nodiscard]] ignoré
 	EXPECT_EQ(cid, 42ull);
 }
 
@@ -498,7 +513,8 @@ static void TestArchiveMerge() {
 	// Merge avec overwrite=false : shared reste "from_a"
 	a.Merge(b, false);
 	NkString shared;
-	EXPECT_TRUE(a.GetString("shared", shared)); // avant (25/12) : a.GetString("shared", shared); -- retour [[nodiscard]] ignoré
+	EXPECT_TRUE(
+		a.GetString("shared", shared)); // avant (25/12) : a.GetString("shared", shared); -- retour [[nodiscard]] ignoré
 	EXPECT_STR(shared.CStr(), "from_a");
 	nk_int64 ob = 0;
 	EXPECT_TRUE(a.GetInt64("only_b", ob)); // avant (25/12) : a.GetInt64("only_b", ob); -- retour [[nodiscard]] ignoré
@@ -506,7 +522,8 @@ static void TestArchiveMerge() {
 
 	// Merge avec overwrite=true : shared devient "from_b"
 	a.Merge(b, true);
-	EXPECT_TRUE(a.GetString("shared", shared)); // avant (25/12) : a.GetString("shared", shared); -- retour [[nodiscard]] ignoré
+	EXPECT_TRUE(
+		a.GetString("shared", shared)); // avant (25/12) : a.GetString("shared", shared); -- retour [[nodiscard]] ignoré
 	EXPECT_STR(shared.CStr(), "from_b");
 }
 

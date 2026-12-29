@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // tests/benchmark_smoke.cpp
 // =============================================================================
@@ -101,7 +103,8 @@ static void BenchNative(int iters) {
 	}
 	auto t1 = Clock::now();
 	double ms = Ms(t1 - t0).count();
-	// printf("[Bench] NkNative encode+decode x%d: %.2f ms total  (%.4f ms/op)  sink=%zu\n", iters, ms, ms / iters, sink);
+	// printf("[Bench] NkNative encode+decode x%d: %.2f ms total  (%.4f ms/op)  sink=%zu\n", iters, ms, ms / iters,
+	// sink);
 	printf("[Bench] NkNative encode+decode x%d: %.2f ms total  (%.4f ms/op)  sink=%zu  echecs=%d\n", iters, ms,
 		   ms / iters, sink, failures);
 	s_failures += failures;

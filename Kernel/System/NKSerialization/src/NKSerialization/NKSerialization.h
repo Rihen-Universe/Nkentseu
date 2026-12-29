@@ -1,10 +1,12 @@
 // =============================================================================
 // FICHIER  : Modules/System/NKSerialization/include/NKSerialization/NKSerialization.h
 // MODULE   : NKSerialization
-// AUTEUR   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // DATE     : 2026-02-07
 // VERSION  : 1.0.0
 // LICENCE  : Proprietaire - usage régi par le fichier LICENSE à la racine du dépôt
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // DESCRIPTION :
 //   Point d'entree unique pour l'ensemble du module NKSerialization.
@@ -420,5 +422,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright (c) 2024-2026 Rihen. Tous droits reserves.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

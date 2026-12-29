@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKSerialization/Asset/NkAssetMetadata.h
 // =============================================================================
@@ -98,7 +100,8 @@ namespace nkentseu {
 
 			/**
 			 * @fn operator<
-			 * @brief Ordre total (mot haut puis mot bas), pour ranger les identifiants dans un tableau trie ou un arbre.
+			 * @brief Ordre total (mot haut puis mot bas), pour ranger les identifiants dans un tableau trie ou un
+			 * arbre.
 			 * @param o Identifiant compare.
 			 * @return true si cet identifiant se range avant o, false sinon.
 			 */
@@ -111,7 +114,8 @@ namespace nkentseu {
 			// textures, etc. avec un chemin logique stable, prefere FromName().
 			/**
 			 * @fn Generate
-			 * @brief Rend un identifiant pseudo-aleatoire (non cryptographique, non reproductible) ; pour les assets transitoires, sinon preferer FromName.
+			 * @brief Rend un identifiant pseudo-aleatoire (non cryptographique, non reproductible) ; pour les assets
+			 * transitoires, sinon preferer FromName.
 			 * @return Un identifiant neuf, non nul.
 			 */
 			[[nodiscard]] static NkAssetId Generate() noexcept {
@@ -137,7 +141,8 @@ namespace nkentseu {
 			// Probabilite negligeable (~10^-38) pour des noms distincts realistes.
 			/**
 			 * @fn FromName
-			 * @brief Rend l'identifiant DETERMINISTE d'un nom logique (meme nom, meme identifiant entre sessions) ; jamais nul.
+			 * @brief Rend l'identifiant DETERMINISTE d'un nom logique (meme nom, meme identifiant entre sessions) ;
+			 * jamais nul.
 			 * @param name Nom logique de l'asset.
 			 * @return L'identifiant derive du nom, jamais nul.
 			 */
@@ -169,7 +174,8 @@ namespace nkentseu {
 			// Format : "{xxxxxxxxxxxxxxxx-yyyyyyyyyyyyyyyy}"
 			/**
 			 * @fn ToString
-			 * @brief Ecrit l'identifiant au format "{HHHHHHHHHHHHHHHH-LLLLLLLLLLLLLLLL}" (hexadecimal, mot haut puis mot bas).
+			 * @brief Ecrit l'identifiant au format "{HHHHHHHHHHHHHHHH-LLLLLLLLLLLLLLLL}" (hexadecimal, mot haut puis
+			 * mot bas).
 			 * @return Le texte de l'identifiant.
 			 */
 			[[nodiscard]] NkString ToString() const noexcept {
@@ -271,7 +277,8 @@ namespace nkentseu {
 			// Chemin physique : "/Game/Meshes/Cube" + rootDir → "C:/Content/Meshes/Cube.nkasset"
 			/**
 			 * @fn ToFilePath
-			 * @brief Rend le chemin physique : `rootDir` + chemin logique sans son premier segment + `ext` (".nkasset" par defaut).
+			 * @brief Rend le chemin physique : `rootDir` + chemin logique sans son premier segment + `ext` (".nkasset"
+			 * par defaut).
 			 * @param rootDir Dossier racine sur le disque.
 			 * @param ext Extension ajoutee au chemin, point compris.
 			 * @return Le chemin physique du fichier.
@@ -297,7 +304,8 @@ namespace nkentseu {
 	// =============================================================================
 	/**
 	 * @enum NkAssetType
-	 * @brief Categorie d'un asset. Les valeurs sont ecrites dans les fichiers : on n'en change jamais le sens, on en ajoute a la fin.
+	 * @brief Categorie d'un asset. Les valeurs sont ecrites dans les fichiers : on n'en change jamais le sens, on en
+	 * ajoute a la fin.
 	 */
 	enum class NkAssetType : nk_uint16 {
 		Unknown = 0,
@@ -411,7 +419,8 @@ namespace nkentseu {
 	// Rend l'extension SANS le point : Material -> "nkmat".
 	/**
 	 * @fn NkAssetExtensionFor
-	 * @brief Extension de fichier d'une categorie, SANS le point (Material -> "nkmat") ; table unique, ne jamais la recopier.
+	 * @brief Extension de fichier d'une categorie, SANS le point (Material -> "nkmat") ; table unique, ne jamais la
+	 * recopier.
 	 * @param t Categorie d'asset.
 	 * @return Son extension sans le point (chaine statique).
 	 */
@@ -470,7 +479,8 @@ namespace nkentseu {
 	// l'en-tete, qui est la verite.
 	/**
 	 * @fn NkAssetTypeFromExtension
-	 * @brief Categorie deduite d'une extension ("nkmat", ".nkmat" ou "NKMAT") ; NkAssetType::Unknown si elle n'est pas connue.
+	 * @brief Categorie deduite d'une extension ("nkmat", ".nkmat" ou "NKMAT") ; NkAssetType::Unknown si elle n'est pas
+	 * connue.
 	 * @param ext Extension, avec ou sans point, casse ignoree.
 	 * @return La categorie deduite, ou NkAssetType::Unknown.
 	 */
@@ -493,18 +503,28 @@ namespace nkentseu {
 				const char *ext;
 				NkAssetType type;
 		};
+
 		// Une seule liste, parcourue dans les deux sens de la table ci-dessus.
 		static const Pair kTable[] = {
-			{"nkmesh", NkAssetType::StaticMesh},	   {"nkskel", NkAssetType::SkeletalMesh},
-			{"nktex", NkAssetType::Texture2D},		   {"nktexc", NkAssetType::TextureCube},
-			{"nkmat", NkAssetType::Material},		   {"nkmati", NkAssetType::MaterialInstance},
-			{"nksnd", NkAssetType::Sound},			   {"nkanim", NkAssetType::Animation},
-			{"nkbp", NkAssetType::Blueprint},		   {"nkdata", NkAssetType::DataTable},
-			{"nkmap", NkAssetType::Map},			   {"nkworld", NkAssetType::World},
-			{"nkprefab", NkAssetType::Prefab},		   {"nkfont", NkAssetType::Font},
-			{"nkshader", NkAssetType::Shader},		   {"nkscript", NkAssetType::Script},
+			{"nkmesh", NkAssetType::StaticMesh},
+			{"nkskel", NkAssetType::SkeletalMesh},
+			{"nktex", NkAssetType::Texture2D},
+			{"nktexc", NkAssetType::TextureCube},
+			{"nkmat", NkAssetType::Material},
+			{"nkmati", NkAssetType::MaterialInstance},
+			{"nksnd", NkAssetType::Sound},
+			{"nkanim", NkAssetType::Animation},
+			{"nkbp", NkAssetType::Blueprint},
+			{"nkdata", NkAssetType::DataTable},
+			{"nkmap", NkAssetType::Map},
+			{"nkworld", NkAssetType::World},
+			{"nkprefab", NkAssetType::Prefab},
+			{"nkfont", NkAssetType::Font},
+			{"nkshader", NkAssetType::Shader},
+			{"nkscript", NkAssetType::Script},
 			{"nkanimctl", NkAssetType::AnimationController},
-			{"nkscene", NkAssetType::Scene},		   {"nksave", NkAssetType::SaveGame},
+			{"nkscene", NkAssetType::Scene},
+			{"nksave", NkAssetType::SaveGame},
 			{"nkmesh2d", NkAssetType::Mesh2D},
 			{"nkasset", NkAssetType::Custom},
 		};
@@ -532,7 +552,8 @@ namespace nkentseu {
 	// =============================================================================
 	/**
 	 * @struct NkAssetMetadata
-	 * @brief Metadonnees d'un asset : identite, chemin, version, position du payload et son CRC32, etiquettes, proprietes libres, dependances, vignette.
+	 * @brief Metadonnees d'un asset : identite, chemin, version, position du payload et son CRC32, etiquettes,
+	 * proprietes libres, dependances, vignette.
 	 */
 	struct NkAssetMetadata {
 			// ── Identité ─────────────────────────────────────────────────────────────
@@ -737,7 +758,8 @@ namespace nkentseu {
 	// =============================================================================
 	/**
 	 * @struct NkAssetFileHeader
-	 * @brief En-tete fixe (40 octets) d'un fichier `.nkasset` : magie, version du format, position, taille et CRC32 du payload, CRC32 de l'en-tete.
+	 * @brief En-tete fixe (40 octets) d'un fichier `.nkasset` : magie, version du format, position, taille et CRC32 du
+	 * payload, CRC32 de l'en-tete.
 	 */
 	struct NkAssetFileHeader {
 			nk_uint8 magic[8] = {'N', 'K', 'A', 'S', 'S', 'E', 'T', '0'};
@@ -757,14 +779,16 @@ namespace nkentseu {
 	// =============================================================================
 	/**
 	 * @class NkAssetIO
-	 * @brief Lecture et ecriture des fichiers `.nkasset` (en-tete, metadonnees, payload) ; fonctions statiques bloquantes.
+	 * @brief Lecture et ecriture des fichiers `.nkasset` (en-tete, metadonnees, payload) ; fonctions statiques
+	 * bloquantes.
 	 */
 	class NkAssetIO {
 		public:
 			// ── Écriture ──────────────────────────────────────────────────────────────
 			/**
 			 * @fn Write
-			 * @brief Ecrit `filePath` : en-tete, metadonnees et payload (`payloadData`, `payloadSize` octets, copies). false en cas d'echec, `err` renseigne.
+			 * @brief Ecrit `filePath` : en-tete, metadonnees et payload (`payloadData`, `payloadSize` octets, copies).
+			 * false en cas d'echec, `err` renseigne.
 			 * @param filePath Chemin du fichier .nkasset a ecrire.
 			 * @param meta Metadonnees de l'asset.
 			 * @param payloadData Debut du payload ; peut etre nul si payloadSize vaut 0.
@@ -851,7 +875,8 @@ namespace nkentseu {
 			// ── Lecture des métadonnées uniquement (sans charger le payload) ──────────
 			/**
 			 * @fn ReadMetadata
-			 * @brief Lit seulement l'en-tete et les metadonnees de `filePath` (le payload n'est pas charge) ; false et `err` si le fichier est invalide.
+			 * @brief Lit seulement l'en-tete et les metadonnees de `filePath` (le payload n'est pas charge) ; false et
+			 * `err` si le fichier est invalide.
 			 * @param filePath Chemin du fichier .nkasset.
 			 * @param out Recoit les metadonnees lues.
 			 * @param err Recoit le message d'erreur ; peut etre nul.
@@ -1011,7 +1036,8 @@ namespace nkentseu {
 	// =============================================================================
 	/**
 	 * @struct NkAssetRecord
-	 * @brief Entree legere du registre : identite, chemin logique, type, chemin disque du `.nkasset` et indicateur de chargement (sans payload).
+	 * @brief Entree legere du registre : identite, chemin logique, type, chemin disque du `.nkasset` et indicateur de
+	 * chargement (sans payload).
 	 */
 	struct NkAssetRecord {
 			NkAssetId id;
@@ -1027,7 +1053,8 @@ namespace nkentseu {
 	// =============================================================================
 	/**
 	 * @class NkAssetRegistry
-	 * @brief Registre global de tous les assets connus du projet (identifiants, chemins, types) ; non protege contre les acces concurrents.
+	 * @brief Registre global de tous les assets connus du projet (identifiants, chemins, types) ; non protege contre
+	 * les acces concurrents.
 	 */
 	class NkAssetRegistry {
 		public:
@@ -1046,7 +1073,8 @@ namespace nkentseu {
 			// Enregistre un asset depuis son chemin disque (lit seulement les métadonnées)
 			/**
 			 * @fn RegisterAsset
-			 * @brief Enregistre l'asset du fichier `diskPath` (seules les metadonnees sont lues) ; met a jour l'entree si l'identifiant existe deja. false et `err` si illisible.
+			 * @brief Enregistre l'asset du fichier `diskPath` (seules les metadonnees sont lues) ; met a jour l'entree
+			 * si l'identifiant existe deja. false et `err` si illisible.
 			 * @param diskPath Chemin du fichier .nkasset sur le disque.
 			 * @param err Recoit le message d'erreur ; peut etre nul.
 			 * @return true si l'asset est enregistre, false sinon.
@@ -1112,7 +1140,8 @@ namespace nkentseu {
 			// ── Lookup ────────────────────────────────────────────────────────────────
 			/**
 			 * @fn FindById
-			 * @brief Entree d'identifiant `id`, ou nullptr ; le pointeur reste valable jusqu'a la prochaine modification du registre.
+			 * @brief Entree d'identifiant `id`, ou nullptr ; le pointeur reste valable jusqu'a la prochaine
+			 * modification du registre.
 			 * @param id Identifiant cherche.
 			 * @return L'entree trouvee, ou nullptr.
 			 */
@@ -1165,14 +1194,15 @@ namespace nkentseu {
 			// Retourne tous les assets ayant un tag
 			/**
 			 * @fn GetByTag
-			 * @brief Reserve a la recherche par etiquette : n'ajoute encore rien dans `out` (les etiquettes sont dans les fichiers, pas dans le registre).
+			 * @brief Reserve a la recherche par etiquette : n'ajoute encore rien dans `out` (les etiquettes sont dans
+			 * les fichiers, pas dans le registre).
 			 * @param tag Etiquette cherchee (pas encore utilisee).
 			 * @param out Laisse inchange pour l'instant.
 			 */
 			void GetByTag(NkStringView tag, NkVector<NkAssetId> &out) const noexcept {
 				(void)tag; // Les tags sont dans les métadonnées complètes, pas dans le record
-				// Pour les tags, il faut charger les métadonnées depuis le disque.
-				// On expose ici juste la signature — implémentation projet-dépendante.
+						   // Pour les tags, il faut charger les métadonnées depuis le disque.
+						   // On expose ici juste la signature — implémentation projet-dépendante.
 			}
 
 			/**
@@ -1186,7 +1216,8 @@ namespace nkentseu {
 
 			/**
 			 * @fn Records
-			 * @brief Toutes les entrees, dans l'ordre d'enregistrement (reference valable jusqu'a la prochaine modification).
+			 * @brief Toutes les entrees, dans l'ordre d'enregistrement (reference valable jusqu'a la prochaine
+			 * modification).
 			 * @return Les entrees du registre.
 			 */
 			[[nodiscard]] const NkVector<NkAssetRecord> &Records() const noexcept {

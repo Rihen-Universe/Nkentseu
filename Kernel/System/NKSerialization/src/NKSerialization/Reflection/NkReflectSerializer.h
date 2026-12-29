@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkReflectSerializer.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -45,7 +48,7 @@
 //
 // Zero-STL : aucune dependance std::, conteneurs/chaines maison, NKMemory.
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Date   : 2026-06-24
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
@@ -127,7 +130,8 @@ namespace nkentseu {
 			 *           enregistre dans NkRegistry).
 			 * @param obj Objet a serialiser ; sa meta-classe est resolue par ResolveClass<T>().
 			 * @param ar Archive qui recoit les proprietes.
-			 * @return Le resultat de SerializeReflected : false si la meta-classe est introuvable ou les arguments invalides.
+			 * @return Le resultat de SerializeReflected : false si la meta-classe est introuvable ou les arguments
+			 * invalides.
 			 */
 			template <typename T> static nk_bool SerializeObject(const T &obj, NkArchive &ar) {
 				const reflection::NkClass *cls = ResolveClass<T>();
@@ -140,7 +144,8 @@ namespace nkentseu {
 			 * @tparam T Type reflechi (voir SerializeObject).
 			 * @param obj Objet a remplir ; sa meta-classe est resolue par ResolveClass<T>().
 			 * @param ar Archive source.
-			 * @return Le resultat de DeserializeReflected : false si la meta-classe est introuvable ou les arguments invalides.
+			 * @return Le resultat de DeserializeReflected : false si la meta-classe est introuvable ou les arguments
+			 * invalides.
 			 */
 			template <typename T> static nk_bool DeserializeObject(T &obj, const NkArchive &ar) {
 				const reflection::NkClass *cls = ResolveClass<T>();
@@ -174,5 +179,6 @@ namespace nkentseu {
 #endif // NKENTSEU_SERIALIZATION_REFLECTION_NKREFLECTSERIALIZER_H
 
 // ============================================================
-// Copyright (c) 2024-2026 Rihen. Tous droits reserves.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

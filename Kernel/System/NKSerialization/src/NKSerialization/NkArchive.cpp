@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKSerialization/NkArchive.cpp
 // Implémentation de l'archive centrale clé/valeur NkArchive.
@@ -9,7 +12,7 @@
 //  - Navigation hiérarchique récursive via SetPath/GetPath
 //  - Méta-données stockées sous clé "__meta__" comme objet imbriqué
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
@@ -250,7 +253,6 @@ namespace nkentseu {
 		kind = NkNodeKind::NK_NODE_OBJECT;
 		object = new NkArchive(arc);
 	}
-
 
 	// =============================================================================
 	// NkArchiveNode — TRIVIA (mise en forme d'origine, facultative)
@@ -1369,6 +1371,6 @@ namespace nkentseu {
 } // namespace nkentseu
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

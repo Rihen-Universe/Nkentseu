@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // tests/test_reflect_serializer.cpp
 // =============================================================================
@@ -122,9 +124,9 @@ static void WireReflection() {
 	// NKENTSEU_REFLECT_PROPERTY_FLAGS (NkRegistry.h) ; la déclaration elle-même ne change pas.
 	NKENTSEU_DISABLE_WARNING_PUSH
 	NKENTSEU_DISABLE_WARNING_CLANG("-Winvalid-offsetof")
-	static reflection::NkProperty s_cacheTokenProp("cacheToken", reflection::NkTypeOf<nk_int32>(),
-												   offsetof(Entity, cacheToken),
-												   static_cast<nk_uint32>(reflection::NkPropertyFlags::NK_PropertyFlags_Transient));
+	static reflection::NkProperty s_cacheTokenProp(
+		"cacheToken", reflection::NkTypeOf<nk_int32>(), offsetof(Entity, cacheToken),
+		static_cast<nk_uint32>(reflection::NkPropertyFlags::NK_PropertyFlags_Transient));
 	NKENTSEU_DISABLE_WARNING_POP
 	const_cast<reflection::NkClass &>(entityClass).AddProperty(&s_cacheTokenProp);
 

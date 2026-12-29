@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKSerialization/NkSerializableRegistry.h
 // =============================================================================
@@ -58,7 +60,8 @@ namespace nkentseu {
 	// =============================================================================
 	/**
 	 * @class NkComponentRegistry
-	 * @brief Registre global des composants serialisables : un type, son nom et ses deux fonctions de (de)serialisation ; a remplir au demarrage, avant tout acces concurrent.
+	 * @brief Registre global des composants serialisables : un type, son nom et ses deux fonctions de (de)serialisation
+	 * ; a remplir au demarrage, avant tout acces concurrent.
 	 */
 	class NkComponentRegistry {
 		public:
@@ -75,7 +78,8 @@ namespace nkentseu {
 
 			/**
 			 * @struct Entry
-			 * @brief Une entree du registre : identifiant du type, nom (chaine statique) et fonctions de (de)serialisation.
+			 * @brief Une entree du registre : identifiant du type, nom (chaine statique) et fonctions de
+			 * (de)serialisation.
 			 */
 			struct Entry {
 					NkTypeId typeId = 0u;
@@ -98,7 +102,8 @@ namespace nkentseu {
 
 			/**
 			 * @fn Register
-			 * @brief Enregistre le type T sous `name` ; sans fonctions fournies, les fonctions generiques sont utilisees. Un type deja enregistre voit ses fonctions mises a jour.
+			 * @brief Enregistre le type T sous `name` ; sans fonctions fournies, les fonctions generiques sont
+			 * utilisees. Un type deja enregistre voit ses fonctions mises a jour.
 			 * @param name Nom stable du type, ecrit dans les archives.
 			 * @param serFn Fonction d'ecriture ; nullptr pour la fonction generique.
 			 * @param deserFn Fonction de lecture ; nullptr pour la fonction generique.
@@ -146,7 +151,8 @@ namespace nkentseu {
 			// ── Lookup ────────────────────────────────────────────────────────────────
 			/**
 			 * @fn Find
-			 * @brief Entree du type `id`, ou nullptr ; le pointeur est valable jusqu'a la prochaine modification du registre.
+			 * @brief Entree du type `id`, ou nullptr ; le pointeur est valable jusqu'a la prochaine modification du
+			 * registre.
 			 * @param id Identifiant du type cherche.
 			 * @return L'entree trouvee, ou nullptr.
 			 */
@@ -184,7 +190,8 @@ namespace nkentseu {
 			// ── Sérialisation/désérialisation ─────────────────────────────────────────
 			/**
 			 * @fn Serialize
-			 * @brief Ecrit l'objet `obj` de type `id` dans `out` ; false si le type n'est pas enregistre ou si l'ecriture echoue.
+			 * @brief Ecrit l'objet `obj` de type `id` dans `out` ; false si le type n'est pas enregistre ou si
+			 * l'ecriture echoue.
 			 * @param id Identifiant du type de l'objet.
 			 * @param obj Adresse de l'objet a ecrire.
 			 * @param out Archive de destination.
@@ -197,7 +204,8 @@ namespace nkentseu {
 
 			/**
 			 * @fn Deserialize
-			 * @brief Relit l'objet `obj` de type `id` depuis `arc` ; false si le type n'est pas enregistre ou si la lecture echoue.
+			 * @brief Relit l'objet `obj` de type `id` depuis `arc` ; false si le type n'est pas enregistre ou si la
+			 * lecture echoue.
 			 * @param id Identifiant du type de l'objet.
 			 * @param obj Adresse de l'objet a remplir.
 			 * @param arc Archive source.

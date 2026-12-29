@@ -1,10 +1,12 @@
 // =============================================================================
 // FICHIER  : Modules/System/NKSerialization/include/NKSerialization/NkSerializationBenchmark.h
 // MODULE   : NKSerialization
-// AUTEUR   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // DATE     : 2026-02-07
 // VERSION  : 1.1.0
 // LICENCE  : Proprietaire - usage régi par le fichier LICENSE à la racine du dépôt
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // DESCRIPTION :
 //   Outil de benchmark comparatif pour les formats de serialisation du module
@@ -779,5 +781,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright (c) 2024-2026 Rihen. Tous droits reserves.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

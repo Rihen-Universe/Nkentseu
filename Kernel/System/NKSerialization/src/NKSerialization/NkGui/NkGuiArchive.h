@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkGuiArchive.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -94,7 +96,7 @@
 //  litteral et repart entre guillemets. C'est visible, et une validation par
 //  role le rattrape -- au contraire d'une sortie qui aurait l'air correcte.
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf / Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
@@ -145,11 +147,11 @@ namespace nkentseu {
 	 *       contenu.
 	 */
 	struct NKENTSEU_SERIALIZATION_API NkGuiStyle {
-			nk_uint32 indent = 2;			 ///< espaces par cran
-			bool crlf = false;				 ///< fins de ligne CRLF
-			bool bom = false;				 ///< le fichier commencait par un BOM UTF-8
-			bool finalNewline = true;		 ///< le fichier finit par un saut de ligne
-			bool inlineEmptyBlock = true;	 ///< `Button "x" { }` sur une ligne
+			nk_uint32 indent = 2;		  ///< espaces par cran
+			bool crlf = false;			  ///< fins de ligne CRLF
+			bool bom = false;			  ///< le fichier commencait par un BOM UTF-8
+			bool finalNewline = true;	  ///< le fichier finit par un saut de ligne
+			bool inlineEmptyBlock = true; ///< `Button "x" { }` sur une ligne
 	};
 
 	// =========================================================================
@@ -182,16 +184,16 @@ namespace nkentseu {
 	 *    dont il signale la faute rend cette faute incorrigible.
 	 */
 	enum class NkGuiValueKind : nk_uint8 {
-		Invalid = 0,  ///< ne correspond a AUCUNE forme de valeur du format
+		Invalid = 0, ///< ne correspond a AUCUNE forme de valeur du format
 		Null,
-		Number,	  ///< -?[0-9]+(.[0-9]+)?
-		String,	  ///< "..."
-		Color,	  ///< #RRGGBB ou #RRGGBBAA, et rien d'autre
-		Vec2,	  ///< (x, y)
-		Ident,	  ///< un identifiant, eventuellement pointe ; `true`/`false` compris
-		Flags,	  ///< A | B | C
-		List,	  ///< [ ... ]
-		Dict	  ///< { cle = valeur, ... }
+		Number, ///< -?[0-9]+(.[0-9]+)?
+		String, ///< "..."
+		Color,	///< #RRGGBB ou #RRGGBBAA, et rien d'autre
+		Vec2,	///< (x, y)
+		Ident,	///< un identifiant, eventuellement pointe ; `true`/`false` compris
+		Flags,	///< A | B | C
+		List,	///< [ ... ]
+		Dict	///< { cle = valeur, ... }
 	};
 
 	/// Le TYPE au nom duquel les migrations `.nkgui` sont enregistrees. Il n'a pas
@@ -250,6 +252,7 @@ namespace nkentseu {
 			static const char *KeyType() noexcept {
 				return "$type";
 			}
+
 			/**
 			 * @fn KeyId
 			 * @brief Le nom entre guillemets qui suit le type, quand il y en a un
@@ -258,6 +261,7 @@ namespace nkentseu {
 			static const char *KeyId() noexcept {
 				return "$id";
 			}
+
 			/**
 			 * @fn KeyBody
 			 * @brief Les membres non-scalaires d'un bloc, dans l'ordre du fichier
@@ -266,6 +270,7 @@ namespace nkentseu {
 			static const char *KeyBody() noexcept {
 				return "$body";
 			}
+
 			/**
 			 * @fn KeyLayout
 			 * @brief La DISPOSITION du bloc, telle que le fichier l'ecrivait
@@ -292,6 +297,7 @@ namespace nkentseu {
 			static const char *KeyLayout() noexcept {
 				return "$layout";
 			}
+
 			/**
 			 * @fn KeyPad
 			 * @brief L'ESPACEMENT ecrit entre l'en-tete d'un bloc et son `{`
@@ -327,6 +333,7 @@ namespace nkentseu {
 			static const char *KeyPad() noexcept {
 				return "$pad";
 			}
+
 			/**
 			 * @fn KeyEmpty
 			 * @brief L'INTERIEUR d'un bloc VIDE, tel que le fichier l'a ecrit
@@ -343,6 +350,7 @@ namespace nkentseu {
 			static const char *KeyEmpty() noexcept {
 				return "$vide";
 			}
+
 			/**
 			 * @fn KeyVersion
 			 * @brief La version du fichier, telle qu'ecrite
@@ -351,6 +359,7 @@ namespace nkentseu {
 			static const char *KeyVersion() noexcept {
 				return "$version";
 			}
+
 			/**
 			 * @fn KeyState
 			 * @brief L'ETAT d'un bloc d'apparence : le `Hover` de `appearance(Hover)`
@@ -403,8 +412,7 @@ namespace nkentseu {
 			 * @param err     rempli seulement en cas d'echec
 			 * @return false en cas de refus ; `out` est alors sans valeur
 			 */
-			static bool Read(const char *src, nk_uint32 length, NkArchive &out,
-							 NkGuiDiag &err) noexcept;
+			static bool Read(const char *src, nk_uint32 length, NkArchive &out, NkGuiDiag &err) noexcept;
 
 			/**
 			 * @fn Write
@@ -472,8 +480,7 @@ namespace nkentseu {
 			 *       MEME `$body` : `NkVector` se réalloue. On s'en sert tout de
 			 *       suite, on ne le garde pas.
 			 */
-			static NkArchiveNode *AddBlock(NkArchive &parent, NkStringView type,
-										   NkStringView id) noexcept;
+			static NkArchiveNode *AddBlock(NkArchive &parent, NkStringView type, NkStringView id) noexcept;
 
 			/**
 			 * @fn EnsureBody
@@ -506,8 +513,7 @@ namespace nkentseu {
 			 * @param b Seconde archive.
 			 * @return true si les deux archives portent le meme document, false sinon.
 			 */
-			static bool Equal(const NkArchive &a, const NkArchive &b,
-							  bool withTrivia = true) noexcept;
+			static bool Equal(const NkArchive &a, const NkArchive &b, bool withTrivia = true) noexcept;
 
 			// -----------------------------------------------------------------
 			// CLASSER UNE VALEUR
@@ -592,7 +598,8 @@ namespace nkentseu {
 			 *    la forme `__meta__ = { schema_version = 0.3.0 }`, une propriete que
 			 *    personne n'a ecrite au milieu d'un document de l'utilisateur.
 			 *    La version d'un `.nkgui` a un seul domicile : `$version`.
-			 * @return true si le document est a la version comprise par ce lecteur, false en cas d'echec (err est rempli).
+			 * @return true si le document est a la version comprise par ce lecteur, false en cas d'echec (err est
+			 * rempli).
 			 */
 			static bool Migrate(NkArchive &doc, NkGuiDiag &err) noexcept;
 
@@ -626,5 +633,6 @@ namespace nkentseu {
 #endif // NKENTSEU_SERIALIZATION_NKGUIARCHIVE_H
 
 // =============================================================================
-// Copyright (c) 2024-2026 Rihen. Tous droits reserves.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================

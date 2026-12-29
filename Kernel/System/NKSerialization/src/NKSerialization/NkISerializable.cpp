@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKSerialization/NkISerializable.cpp — Implémentations non-template
 // =============================================================================
@@ -233,7 +235,10 @@ namespace nkentseu {
 	template <typename T> void NkSerializableRegistry::Register(const char *typeName) noexcept {
 		// Délègue à RegisterFactory avec une lambda qui appelle new T()
 		// La lambda capture rien — convertible en fonction pointer
-		RegisterFactory(typeName, []() -> NkISerializable * { return new T(); });
+		RegisterFactory(typeName, []() -> NkISerializable * {
+			// Fabrique : un objet neuf du type enregistré.
+			return new T();
+		});
 	}
 
 	// =====================================================================

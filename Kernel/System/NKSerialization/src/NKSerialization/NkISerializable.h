@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
 // =============================================================================
 // NKSerialization/NkISerializable.h — v3 (interface unifiée, STL-free)
@@ -28,7 +30,7 @@
  *    • L'enregistrement (Register) doit être fait avant tout accès concurrent
  *    • Typiquement : enregistrer tous les types au démarrage, dans un seul thread
  *
- * @author TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @version 3.0
  * @date 2026
  */
@@ -62,7 +64,7 @@
  *    • L'enregistrement (Register) doit être fait avant tout accès concurrent
  *    • Typiquement : enregistrer tous les types au démarrage, dans un seul thread
  *
- * @author TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @version 3.0
  * @date 2026
  */

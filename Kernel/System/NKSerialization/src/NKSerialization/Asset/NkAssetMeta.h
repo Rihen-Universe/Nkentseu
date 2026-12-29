@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
 // NkAssetMeta.h
 // =============================================================================
@@ -26,16 +27,15 @@
 //     NkAssetId::Generate, lui, repart de la meme graine a chaque lancement.
 //   - Empreinte d'un fichier : FNV-1a 64 de sa taille et de sa date.
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis — Rihen Universe.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 /**
  * @file NkAssetMeta.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Le compagnon .nkmeta d'un fichier de contenu : son identité (GUID) et ses réglages d'import, qui survivent à un déplacement.
+ * @brief Le compagnon .nkmeta d'un fichier de contenu : son identité (GUID) et ses réglages d'import, qui survivent à
+ * un déplacement.
  * @ingroup NKSerialization
  */
 
@@ -110,7 +110,8 @@ namespace nkentseu {
 
 	/**
 	 * @class NkAssetMetaIO
-	 * @brief Lecture et ecriture du fichier compagnon `.nkmeta` d'un fichier du projet (chemin, empreinte, texte) ; fonctions statiques.
+	 * @brief Lecture et ecriture du fichier compagnon `.nkmeta` d'un fichier du projet (chemin, empreinte, texte) ;
+	 * fonctions statiques.
 	 */
 	class NKENTSEU_SERIALIZATION_CLASS_EXPORT NkAssetMetaIO {
 		public:
@@ -147,7 +148,8 @@ namespace nkentseu {
 			static NkString ToText(const NkAssetMeta &meta);
 			/**
 			 * @fn FromText
-			 * @brief Relit `meta` depuis son texte ; rend false et renseigne `error` (s'il n'est pas nul) si le texte est invalide.
+			 * @brief Relit `meta` depuis son texte ; rend false et renseigne `error` (s'il n'est pas nul) si le texte
+			 * est invalide.
 			 * @param text Texte du fichier .nkmeta.
 			 * @param meta Recoit le compagnon relu.
 			 * @param error Recoit le message d'erreur ; peut etre nul.
@@ -156,7 +158,8 @@ namespace nkentseu {
 			static bool FromText(const char *text, NkAssetMeta &meta, NkString *error = nullptr);
 			/**
 			 * @fn Read
-			 * @brief Lit le compagnon `metaPath` dans `meta` ; false si le fichier manque ou est invalide (`error` renseigne).
+			 * @brief Lit le compagnon `metaPath` dans `meta` ; false si le fichier manque ou est invalide (`error`
+			 * renseigne).
 			 * @param metaPath Chemin du fichier .nkmeta.
 			 * @param meta Recoit le compagnon lu.
 			 * @param error Recoit le message d'erreur ; peut etre nul.

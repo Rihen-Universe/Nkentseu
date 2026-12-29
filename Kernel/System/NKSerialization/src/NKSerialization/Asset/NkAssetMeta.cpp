@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
 // NkAssetMeta.cpp
 // =============================================================================
@@ -6,11 +7,9 @@
 //   ordonnees (NkArchive garde l'ordre d'insertion), lecture tolerante, GUID
 //   unique, empreinte d'un fichier.
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis — Rihen Universe.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 #include "NKSerialization/Asset/NkAssetMeta.h"
 
@@ -46,6 +45,7 @@ namespace nkentseu {
 		NkString Hex64(nk_uint64 v) {
 			return NkString::Fmtf("%016llx", static_cast<unsigned long long>(v));
 		}
+
 		nk_uint64 ReadHex64(const NkString &s) {
 			nk_uint64 v = 0u;
 			for (nk_size i = 0; i < s.Length(); ++i) {
@@ -77,14 +77,16 @@ namespace nkentseu {
 			if (t != NkAssetType::Unknown) {
 				return NkString(NkAssetTypeName(t));
 			}
+
 			struct E {
 					const char *ext;
 					const char *nature;
 			};
-			static const E known[] = {{".png", "Image"},	   {".jpg", "Image"},	  {".jpeg", "Image"}, {".bmp", "Image"},
-										{".tga", "Image"},	   {".wav", "Sound"},	  {".ogg", "Sound"},  {".mp3", "Sound"},
-										{".ttf", "Font"},	   {".otf", "Font"},	  {".cpp", "SourceCpp"}, {".h", "SourceCpp"},
-										{".hpp", "SourceCpp"}, {".json", "Data"},	  {".txt", "Text"}};
+
+			static const E known[] = {
+				{".png", "Image"},	   {".jpg", "Image"},	{".jpeg", "Image"},	   {".bmp", "Image"}, {".tga", "Image"},
+				{".wav", "Sound"},	   {".ogg", "Sound"},	{".mp3", "Sound"},	   {".ttf", "Font"},  {".otf", "Font"},
+				{".cpp", "SourceCpp"}, {".h", "SourceCpp"}, {".hpp", "SourceCpp"}, {".json", "Data"}, {".txt", "Text"}};
 			for (const E &e : known) {
 				const char *a = point;
 				const char *b = e.ext;
@@ -169,7 +171,8 @@ namespace nkentseu {
 	NkAssetId NkAssetMetaIO::GenerateUnique() {
 		static nk_uint64 counter = 0u;
 		++counter;
-		const nk_uint64 high = static_cast<nk_uint64>(std::chrono::high_resolution_clock::now().time_since_epoch().count());
+		const nk_uint64 high =
+			static_cast<nk_uint64>(std::chrono::high_resolution_clock::now().time_since_epoch().count());
 		const nk_uint64 wall = static_cast<nk_uint64>(std::chrono::system_clock::now().time_since_epoch().count());
 #if defined(_WIN32)
 		const nk_uint64 process = static_cast<nk_uint64>(_getpid());

@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKSerialization/NkArchive.h
 // Archive centrale clé/valeur servant d'intermédiaire universel entre formats.
@@ -17,7 +20,7 @@
 //   NkArchiveNode   → conteneur polymorphe (scalaire | objet | array)
 //   NkArchive       → table associative ordonnée clé → NkArchiveNode
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
@@ -532,8 +535,7 @@ namespace nkentseu {
 			 * @return true si le bloc ne porte rien, false sinon.
 			 */
 			[[nodiscard]] bool Empty() const noexcept {
-				return leading.Empty() && trailing.Empty() && literal.Empty() && sourceOrder < 0
-					   && sourceLine < 0;
+				return leading.Empty() && trailing.Empty() && literal.Empty() && sourceOrder < 0 && sourceLine < 0;
 			}
 
 	}; // struct NkArchiveTrivia
@@ -1286,7 +1288,8 @@ namespace nkentseu {
 #endif
 			/**
 			 * @fn GetObject
-			 * @brief Copie dans `out` l'archive imbriquee de la cle `key` (voir ci-dessus) ; le nom GetObject est protege contre la macro de Windows.
+			 * @brief Copie dans `out` l'archive imbriquee de la cle `key` (voir ci-dessus) ; le nom GetObject est
+			 * protege contre la macro de Windows.
 			 * @param key Cle de l'archive imbriquee.
 			 * @param out Recoit une copie de l'archive imbriquee.
 			 * @return true si la cle existe et porte une archive imbriquee, false sinon.
@@ -2129,6 +2132,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================
