@@ -17,6 +17,9 @@
 //
 #pragma once
 
+#ifndef __NKENTSEU_PLATFORM_NKX11CLEAN_H__
+#define __NKENTSEU_PLATFORM_NKX11CLEAN_H__
+
 #if defined(__linux__) || defined(__FreeBSD__) || defined(__OpenBSD__)
 
 // Valeurs conservees sous un autre nom, pour le code qui en a reellement besoin
@@ -50,3 +53,5 @@ namespace nkentseu {
 #endif
 
 #endif // Linux / BSD
+
+#endif // __NKENTSEU_PLATFORM_NKX11CLEAN_H__

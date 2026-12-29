@@ -13,7 +13,12 @@
 
 #pragma once
 
+#ifndef __NKENTSEU_PLATFORM_PCH_H__
+#define __NKENTSEU_PLATFORM_PCH_H__
+
 #include <cstddef>
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
+
+#endif // __NKENTSEU_PLATFORM_PCH_H__
