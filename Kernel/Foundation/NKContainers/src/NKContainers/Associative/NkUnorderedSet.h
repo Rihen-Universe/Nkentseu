@@ -72,7 +72,12 @@ namespace nkentseu {
 			}
 
 		private:
-			/** @brief FNV-1a sur une suite d'octets. */
+			/**
+			 * @brief FNV-1a sur une suite d'octets.
+			 * @param data Les octets à hacher
+			 * @param count Leur nombre
+			 * @return Le hachage
+			 */
 			static usize HashBytes(const nk_uint8 *data, usize count) {
 				usize hash = static_cast<usize>(1469598103934665603ull);
 				for (usize i = 0; i < count; ++i) {
@@ -88,6 +93,10 @@ namespace nkentseu {
 			 * Meme correctif que NkUnorderedMapDefaultHasher, meme raison : hacher
 			 * les octets d'un NkString hache un pointeur d'allocateur et un
 			 * pointeur de tas, donc deux chaines egales ne se retrouvent pas.
+			 *
+			 * @tparam U Type de l'élément, exposant Data() et Size()
+			 * @param value L'élément
+			 * @return Le hachage de son contenu
 			 */
 			template <typename U>
 			static auto HashOf(const U &value, int) -> decltype(value.Data(), value.Size(), usize()) {
@@ -98,7 +107,12 @@ namespace nkentseu {
 								 static_cast<usize>(value.Size()) * sizeof(*elements));
 			}
 
-			/** @brief Element sans contenu expose : on hache ses octets, comme avant. */
+			/**
+			 * @brief Element sans contenu expose : on hache ses octets, comme avant.
+			 * @tparam U Type de l'élément
+			 * @param value L'élément
+			 * @return Le hachage de ses octets
+			 */
 			template <typename U> static usize HashOf(const U &value, long) {
 				return HashBytes(reinterpret_cast<const nk_uint8 *>(&value), sizeof(U));
 			}

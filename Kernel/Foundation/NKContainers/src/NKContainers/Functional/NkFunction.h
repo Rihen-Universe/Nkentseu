@@ -57,7 +57,10 @@ namespace nkentseu {
 	// Force l'utilisation de la syntaxe NkFunction<R(Args...)>.
 	// =========================================================================
 
-	/** @brief Déclaration primaire, jamais définie : seule la forme NkFunction<R(Args...)> existe */
+	/**
+	 * @brief Déclaration primaire, jamais définie : seule la forme NkFunction<R(Args...)> existe
+	 * @tparam Signature La signature, écrite R(Args...)
+	 */
 	template <typename Signature> class NkFunction; // Intentionnellement non définie — voir spécialisation
 
 	// =========================================================================
@@ -68,6 +71,11 @@ namespace nkentseu {
 	//   NkFunction<void(int, float)> fn = [](int, float) {};
 	// =========================================================================
 
+	/**
+	 * @brief Enveloppe d'un appelable quelconque (fonction, lambda, foncteur, méthode liée) de signature R(Args...)
+	 * @tparam R Type de retour
+	 * @tparam Args Types des paramètres
+	 */
 	template <typename R, typename... Args> class NkFunction<R(Args...)> {
 		private:
 			// ── Interface interne pour l'effacement de type ────────────────────────
@@ -716,6 +724,8 @@ namespace nkentseu {
 	/**
 	 * @fn NkSwap
 	 * @brief Échange le contenu de deux NkFunction (équivaut à a.Swap(b))
+	 * @tparam R Type de retour
+	 * @tparam Args Types des paramètres
 	 * @param a La première fonction ; elle reçoit le contenu de b.
 	 * @param b La seconde fonction ; elle reçoit le contenu de a.
 	 */

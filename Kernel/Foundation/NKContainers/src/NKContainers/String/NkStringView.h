@@ -100,7 +100,7 @@ namespace nkentseu {
 			 */
 			using ConstReverseIterator = const char *;
 
-			/// Valeur spéciale représentant "non trouvé" ou "infini"
+			/// @brief Valeur spéciale représentant "non trouvé" ou "infini"
 			static constexpr SizeType npos = static_cast<SizeType>(-1);
 
 			// =================================================================
@@ -1966,13 +1966,20 @@ namespace nkentseu {
 		/**
 		 * @struct NkSvLike
 		 * @brief Vrai si un NkStringView se construit depuis const T& (spécialisation plus bas) ; faux par défaut
+		 * @tparam T Type testé
 		 */
 		template <typename T, typename = void> struct NkSvLike : ::nkentseu::traits::NkFalseType {};
 
+		/** @brief Spécialisation vraie : un NkStringView se construit depuis const T& @tparam T Type testé */
 		template <typename T>
 		struct NkSvLike<T, ::nkentseu::traits::NkVoidT<decltype(NkStringView(*static_cast<const T *>(nullptr)))>>
 			: ::nkentseu::traits::NkTrueType {};
 
+		/**
+		 * @brief Vrai si T1 et T2 sont tous deux convertibles en NkStringView
+		 * @tparam T1 Premier type
+		 * @tparam T2 Second type
+		 */
 		template <typename T1, typename T2>
 		inline constexpr bool kBothSvLike = NkSvLike<T1>::value && NkSvLike<T2>::value;
 	} // namespace nkdetail_sv

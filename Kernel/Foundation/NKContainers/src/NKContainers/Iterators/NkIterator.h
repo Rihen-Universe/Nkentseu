@@ -117,22 +117,28 @@ namespace nkentseu {
 			using IteratorCategory = typename Iterator::IteratorCategory; ///< Étiquette de catégorie de l'itérateur
 	};
 
-	/** @brief Spécialisation pour pointeurs non-const */
+	/**
+	 * @brief Spécialisation pour pointeurs non-const
+	 * @tparam T Type pointé
+	 */
 	template <typename T> struct NkIteratorTraits<T *> {
-			using ValueType = T;
-			using Pointer = T *;
-			using Reference = T &;
-			using DifferenceType = nkentseu::ptrdiff;
-			using IteratorCategory = NkRandomAccessIteratorTag;
+			using ValueType = T;								///< Type des éléments parcourus
+			using Pointer = T *;								///< Pointeur vers un élément
+			using Reference = T &;								///< Référence vers un élément
+			using DifferenceType = nkentseu::ptrdiff;			///< Type de la distance entre deux pointeurs
+			using IteratorCategory = NkRandomAccessIteratorTag; ///< Un pointeur est à accès aléatoire
 	};
 
-	/** @brief Spécialisation pour pointeurs const */
+	/**
+	 * @brief Spécialisation pour pointeurs const
+	 * @tparam T Type pointé
+	 */
 	template <typename T> struct NkIteratorTraits<const T *> {
-			using ValueType = T;
-			using Pointer = const T *;
-			using Reference = const T &;
-			using DifferenceType = nkentseu::ptrdiff;
-			using IteratorCategory = NkRandomAccessIteratorTag;
+			using ValueType = T;								///< Type des éléments parcourus
+			using Pointer = const T *;							///< Pointeur vers un élément, lecture seule
+			using Reference = const T &;						///< Référence vers un élément, lecture seule
+			using DifferenceType = nkentseu::ptrdiff;			///< Type de la distance entre deux pointeurs
+			using IteratorCategory = NkRandomAccessIteratorTag; ///< Un pointeur est à accès aléatoire
 	};
 
 	// -------------------------------------------------------------------------
@@ -148,6 +154,7 @@ namespace nkentseu {
 	 * Itérateur wrapper autour d'un pointeur, avec opérations conditionnelles
 	 * activées via SFINAE selon la catégorie.
 	 *
+	 * @note Le paramètre de gabarit C de certains opérateurs est interne (sélection SFINAE) : ne pas le préciser.
 	 * @note Toutes les opérations sont noexcept et inline pour la performance.
 	 * @note Les accès ne vérifient pas la validité du pointeur (performance).
 	 *
@@ -173,10 +180,12 @@ namespace nkentseu {
 			// -----------------------------------------------------------------
 			// Constructeurs
 			// -----------------------------------------------------------------
+			/** @brief Itérateur nul, qui ne désigne rien */
 			NKENTSEU_CONTAINERS_API_FORCE_INLINE
 			constexpr NkIterator() NKENTSEU_NOEXCEPT : mPtr(nullptr) {
 			}
 
+			/** @brief Itérateur placé sur @p ptr @param ptr Élément désigné */
 			NKENTSEU_CONTAINERS_API_FORCE_INLINE
 			explicit constexpr NkIterator(Pointer ptr) NKENTSEU_NOEXCEPT : mPtr(ptr) {
 			}
@@ -448,10 +457,12 @@ namespace nkentseu {
 			using IteratorCategory = Category;		  ///< Étiquette de catégorie de l'itérateur
 
 			// Constructeurs
+			/** @brief Itérateur nul, qui ne désigne rien */
 			NKENTSEU_CONTAINERS_API_FORCE_INLINE
 			constexpr NkConstIterator() NKENTSEU_NOEXCEPT : mPtr(nullptr) {
 			}
 
+			/** @brief Itérateur placé sur @p ptr @param ptr Élément désigné */
 			NKENTSEU_CONTAINERS_API_FORCE_INLINE
 			explicit constexpr NkConstIterator(Pointer ptr) NKENTSEU_NOEXCEPT : mPtr(ptr) {
 			}
@@ -729,20 +740,31 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	// SECTION 7 : SPÉCIALISATIONS NKITERATOR_TRAITS POUR NOS ITÉRATEURS
 	// -------------------------------------------------------------------------
+	/**
+	 * @brief Traits d'un NkIterator
+	 * @tparam T Type des éléments
+	 * @tparam Category Catégorie de l'itérateur
+	 */
 	template <typename T, typename Category> struct NkIteratorTraits<NkIterator<T, Category>> {
-			using ValueType = typename NkIterator<T, Category>::ValueType;
-			using Pointer = typename NkIterator<T, Category>::Pointer;
-			using Reference = typename NkIterator<T, Category>::Reference;
-			using DifferenceType = typename NkIterator<T, Category>::DifferenceType;
-			using IteratorCategory = typename NkIterator<T, Category>::IteratorCategory;
+			using ValueType = typename NkIterator<T, Category>::ValueType;			 ///< Type des éléments parcourus
+			using Pointer = typename NkIterator<T, Category>::Pointer;				 ///< Pointeur vers un élément
+			using Reference = typename NkIterator<T, Category>::Reference;			 ///< Référence vers un élément
+			using DifferenceType = typename NkIterator<T, Category>::DifferenceType; ///< Type de la distance
+			using IteratorCategory = typename NkIterator<T, Category>::IteratorCategory; ///< Étiquette de catégorie
 	};
 
+	/**
+	 * @brief Traits d'un NkConstIterator
+	 * @tparam T Type des éléments
+	 * @tparam Category Catégorie de l'itérateur
+	 */
 	template <typename T, typename Category> struct NkIteratorTraits<NkConstIterator<T, Category>> {
-			using ValueType = typename NkConstIterator<T, Category>::ValueType;
-			using Pointer = typename NkConstIterator<T, Category>::Pointer;
-			using Reference = typename NkConstIterator<T, Category>::Reference;
-			using DifferenceType = typename NkConstIterator<T, Category>::DifferenceType;
-			using IteratorCategory = typename NkConstIterator<T, Category>::IteratorCategory;
+			using ValueType = typename NkConstIterator<T, Category>::ValueType; ///< Type des éléments parcourus
+			using Pointer = typename NkConstIterator<T, Category>::Pointer;		///< Pointeur vers un élément
+			using Reference = typename NkConstIterator<T, Category>::Reference; ///< Référence vers un élément
+			using DifferenceType = typename NkConstIterator<T, Category>::DifferenceType; ///< Type de la distance
+			using IteratorCategory =
+				typename NkConstIterator<T, Category>::IteratorCategory; ///< Étiquette de catégorie
 	};
 
 	// -------------------------------------------------------------------------
@@ -774,10 +796,12 @@ namespace nkentseu {
 			using DifferenceType = typename Traits::DifferenceType;		///< Type de la distance entre deux itérateurs
 			using IteratorCategory = typename Traits::IteratorCategory; ///< Étiquette de catégorie de l'itérateur
 
+			/** @brief Adaptateur sur un itérateur sous-jacent construit par défaut */
 			NKENTSEU_CONTAINERS_API_FORCE_INLINE
 			constexpr NkReverseIterator() NKENTSEU_NOEXCEPT : mIt() {
 			}
 
+			/** @brief Adaptateur inversé placé sur @p it @param it Position sous-jacente */
 			NKENTSEU_CONTAINERS_API_FORCE_INLINE
 			explicit constexpr NkReverseIterator(Iterator it) NKENTSEU_NOEXCEPT : mIt(it) {
 			}
@@ -1070,6 +1094,7 @@ namespace nkentseu {
 	 * @fn GetBegin
 	 * @brief Version const de GetBegin
 	 * @ingroup IteratorUtilities
+	 * @tparam Container Type du conteneur
 	 * @param container Le conteneur (constant) dont on veut le début.
 	 * @return Ce que rend container.Begin().
 	 */
@@ -1083,6 +1108,7 @@ namespace nkentseu {
 	 * @fn GetEnd
 	 * @brief Version const de GetEnd
 	 * @ingroup IteratorUtilities
+	 * @tparam Container Type du conteneur
 	 * @param container Le conteneur (constant) dont on veut la fin.
 	 * @return Ce que rend container.End().
 	 */
@@ -1262,6 +1288,9 @@ namespace nkentseu {
 	 * @fn NkWhileach
 	 * @brief Version conteneur de NkWhileach
 	 * @ingroup IteratorAlgorithms
+	 * @tparam Container Type du conteneur
+	 * @tparam Condition Type du prédicat
+	 * @tparam Operation Type de l'opération
 	 * @param container Le conteneur à parcourir du début à la fin.
 	 * @param cond Le prédicat : le parcours s'arrête au premier élément pour lequel il rend faux.
 	 * @param op L'opération appliquée à chaque élément tant que cond reste vraie.
@@ -1285,15 +1314,22 @@ namespace nkentseu {
 	 */
 	template <typename T> struct NkIsIterator : traits::NkFalseType {};
 
+	/** @brief Un pointeur est un itérateur @tparam T Type pointé */
 	template <typename T> struct NkIsIterator<T *> : traits::NkTrueType {};
 
+	/** @brief Un pointeur vers const est un itérateur @tparam T Type pointé */
 	template <typename T> struct NkIsIterator<const T *> : traits::NkTrueType {};
 
+	/** @brief Un NkIterator est un itérateur @tparam T Type des éléments @tparam Category Catégorie */
 	template <typename T, typename Category> struct NkIsIterator<NkIterator<T, Category>> : traits::NkTrueType {};
 
+	/** @brief Un NkConstIterator est un itérateur @tparam T Type des éléments @tparam Category Catégorie */
 	template <typename T, typename Category> struct NkIsIterator<NkConstIterator<T, Category>> : traits::NkTrueType {};
 
-	/** @brief Variable template constexpr pour NkIsIterator */
+	/**
+	 * @brief Variable template constexpr pour NkIsIterator
+	 * @tparam T Type à tester
+	 */
 	template <typename T> inline constexpr nk_bool NkIsIterator_v = NkIsIterator<T>::value;
 
 } // namespace nkentseu

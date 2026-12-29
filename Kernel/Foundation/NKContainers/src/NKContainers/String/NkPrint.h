@@ -26,6 +26,7 @@ namespace nkentseu {
 	 * @fn NkPrint
 	 * @brief Formate (voir NkFormat) et écrit sur la sortie standard, sans retour à la ligne
 	 * @param fmt Le modèle de format, avec des {} pour les valeurs (voir NkFormat).
+	 * @tparam Args Types des valeurs
 	 * @param args Les valeurs à placer dans le modèle, dans l'ordre.
 	 */
 	template <typename... Args> void NkPrint(NkStringView fmt, const Args &...args) {
@@ -36,6 +37,7 @@ namespace nkentseu {
 	 * @fn NkPrintln
 	 * @brief Formate et écrit sur la sortie standard, suivi d'un retour à la ligne
 	 * @param fmt Le modèle de format, avec des {} pour les valeurs (voir NkFormat).
+	 * @tparam Args Types des valeurs
 	 * @param args Les valeurs à placer dans le modèle, dans l'ordre.
 	 */
 	template <typename... Args> void NkPrintln(NkStringView fmt, const Args &...args) {
@@ -46,6 +48,7 @@ namespace nkentseu {
 	 * @fn NkEPrint
 	 * @brief Formate et écrit sur la sortie d'erreur, sans retour à la ligne
 	 * @param fmt Le modèle de format, avec des {} pour les valeurs (voir NkFormat).
+	 * @tparam Args Types des valeurs
 	 * @param args Les valeurs à placer dans le modèle, dans l'ordre.
 	 */
 	template <typename... Args> void NkEPrint(NkStringView fmt, const Args &...args) {
@@ -56,6 +59,7 @@ namespace nkentseu {
 	 * @fn NkEPrintln
 	 * @brief Formate et écrit sur la sortie d'erreur, suivi d'un retour à la ligne
 	 * @param fmt Le modèle de format, avec des {} pour les valeurs (voir NkFormat).
+	 * @tparam Args Types des valeurs
 	 * @param args Les valeurs à placer dans le modèle, dans l'ordre.
 	 */
 	template <typename... Args> void NkEPrintln(NkStringView fmt, const Args &...args) {

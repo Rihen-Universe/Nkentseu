@@ -745,7 +745,7 @@ namespace nkentseu {
 		 * @note Sélectionne automatiquement MurmurHash3 ou XXHash selon la taille de la graine.
 		 */
 		template <typename SeedType = uint32> struct NKENTSEU_CONTAINERS_API NkSeededStringHash {
-				SeedType seed;
+				SeedType seed; ///< Graine mêlée à chaque hachage
 
 				/**
 				 * @brief Constructeur avec initialisation de la graine.

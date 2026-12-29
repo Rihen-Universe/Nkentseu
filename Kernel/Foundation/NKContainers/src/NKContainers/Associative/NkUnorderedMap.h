@@ -72,7 +72,12 @@ namespace nkentseu {
 			}
 
 		private:
-			/** @brief FNV-1a sur une suite d'octets. */
+			/**
+			 * @brief FNV-1a sur une suite d'octets.
+			 * @param data Les octets à hacher
+			 * @param count Leur nombre
+			 * @return Le hachage
+			 */
 			static usize HashBytes(const nk_uint8 *data, usize count) {
 				usize hash = static_cast<usize>(1469598103934665603ull);
 				for (usize i = 0; i < count; ++i) {
@@ -98,6 +103,10 @@ namespace nkentseu {
 			 * On choisit cette surcharge quand la cle expose Data() et Size(), ce
 			 * que font NkString et les conteneurs contigus, et l'on hache alors
 			 * Size() elements de Data().
+			 *
+			 * @tparam K Type de la clé, exposant Data() et Size()
+			 * @param key La clé
+			 * @return Le hachage de son contenu
 			 */
 			template <typename K> static auto HashOf(const K &key, int) -> decltype(key.Data(), key.Size(), usize()) {
 				const auto *elements = key.Data();
@@ -113,6 +122,10 @@ namespace nkentseu {
 			 * Valable pour les types triviaux sans remplissage ni pointeur. Pour
 			 * tout le reste, fournis ton propre hacheur : deux objets egaux dont
 			 * les octets different ne se retrouveront jamais.
+			 *
+			 * @tparam K Type de la clé
+			 * @param key La clé
+			 * @return Le hachage de ses octets
 			 */
 			template <typename K> static usize HashOf(const K &key, long) {
 				return HashBytes(reinterpret_cast<const nk_uint8 *>(&key), sizeof(K));

@@ -48,10 +48,12 @@ namespace nkentseu {
 
 	/**
 	 * @brief Spécialisation récursive pour NkTupleTypeAt
-	 * @tparam Types Pack de types restants à parcourir
+	 * @tparam Index Position cherchée
+	 * @tparam Head Premier type du pack
+	 * @tparam Tail Types restants à parcourir
 	 */
 	template <usize Index, typename Head, typename... Tail> struct NkTupleTypeAt<Index, Head, Tail...> {
-			using Type = typename NkTupleTypeAt<Index - 1, Tail...>::Type;
+			using Type = typename NkTupleTypeAt<Index - 1, Tail...>::Type; ///< Type à la position Index
 	};
 
 	/**
@@ -60,7 +62,7 @@ namespace nkentseu {
 	 * @tparam Tail Types restants (ignorés)
 	 */
 	template <typename Head, typename... Tail> struct NkTupleTypeAt<0, Head, Tail...> {
-			using Type = Head;
+			using Type = Head; ///< Le premier type
 	};
 
 	// ====================================================================
@@ -602,7 +604,7 @@ namespace nkentseu {
 	template <typename TupleType> struct NkTupleSizeTrait;
 
 	template <typename... Types> struct NkTupleSizeTrait<NkTuple<Types...>> {
-			static constexpr usize value = sizeof...(Types);
+			static constexpr usize value = sizeof...(Types); ///< Nombre d'éléments du tuple
 	};
 
 #if defined(NK_CPP11)

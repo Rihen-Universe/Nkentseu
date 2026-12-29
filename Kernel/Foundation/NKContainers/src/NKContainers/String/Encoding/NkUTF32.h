@@ -39,7 +39,7 @@ namespace nkentseu {
 			// CONSTANTES - Limites de l'espace Unicode
 			// =================================================================
 
-			/// Valeur maximale valide pour un codepoint Unicode (U+10FFFF)
+			/// @brief Valeur maximale valide pour un codepoint Unicode (U+10FFFF)
 			constexpr uint32 NK_MAX_UNICODE = 0x10FFFF;
 
 			// =================================================================

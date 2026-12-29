@@ -388,12 +388,16 @@ namespace nkentseu {
 	// Spécialisation NkIteratorTraits pour NkInitializerList
 	// ====================================================================
 
+	/**
+	 * @brief Traits d'itérateur d'une NkInitializerList (lecture seule, accès aléatoire)
+	 * @tparam T Type des éléments
+	 */
 	template <typename T> struct NkIteratorTraits<NkInitializerList<T>> {
-			using ValueType = T;
-			using Pointer = const T *;
-			using Reference = const T &;
-			using DifferenceType = nkentseu::ptrdiff;
-			using IteratorCategory = NkRandomAccessIteratorTag;
+			using ValueType = T;								///< Type des éléments
+			using Pointer = const T *;							///< Pointeur vers un élément
+			using Reference = const T &;						///< Référence vers un élément
+			using DifferenceType = nkentseu::ptrdiff;			///< Type de la distance
+			using IteratorCategory = NkRandomAccessIteratorTag; ///< Accès aléatoire
 	};
 
 	// ====================================================================
@@ -409,7 +413,7 @@ namespace nkentseu {
 	template <typename T, nkentseu::nk_size N> struct NkInitializerListHelper {
 			T storage[N]; ///< Buffer interne temporaire
 
-			/** @brief Constructeur depuis tableau statique : copie les éléments */
+			/** @brief Constructeur depuis tableau statique : copie les éléments @param arr Tableau source */
 			NKENTSEU_CONTAINERS_API_FORCE_INLINE
 			constexpr NkInitializerListHelper(const T (&arr)[N]) noexcept {
 				for (nkentseu::nk_size i = 0; i < N; ++i) {
@@ -417,22 +421,31 @@ namespace nkentseu {
 				}
 			}
 
-			/** @brief Conversion vers NkInitializerList<T> */
+			/**
+			 * @brief Conversion vers NkInitializerList<T>
+			 * @return Une liste qui voit le tampon interne : elle ne doit pas survivre à cet objet
+			 */
 			[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE constexpr
 			operator NkInitializerList<T>() const noexcept {
 				return NkInitializerList<T>(storage, storage + N);
 			}
 	};
 
-	/** @brief Spécialisation pour liste vide (N=0) */
+	/**
+	 * @brief Spécialisation pour liste vide (N=0)
+	 * @tparam T Type des éléments
+	 */
 	template <typename T> struct NkInitializerListHelper<T, 0> {
+			/** @brief Aide vide */
 			NKENTSEU_CONTAINERS_API_FORCE_INLINE
 			constexpr NkInitializerListHelper() noexcept = default;
 
+			/** @brief Accepte un tableau et l'ignore @tparam N Taille du tableau */
 			template <nkentseu::nk_size N>
 			NKENTSEU_CONTAINERS_API_FORCE_INLINE constexpr NkInitializerListHelper(const T (&)[N]) noexcept {
 			}
 
+			/** @brief Conversion vers une liste vide @return Une liste vide */
 			[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE constexpr
 			operator NkInitializerList<T>() const noexcept {
 				return NkInitializerList<T>();
@@ -471,6 +484,8 @@ namespace nkentseu {
 	/**
 	 * @fn NkMakeInitializerList
 	 * @brief Crée une NkInitializerList depuis un tableau statique
+	 * @tparam T Type des éléments
+	 * @tparam N Taille du tableau
 	 * @param arr Le tableau C à envelopper ; il doit vivre plus longtemps que la liste rendue.
 	 * @return Une liste qui voit les N éléments de arr.
 	 */
@@ -483,6 +498,7 @@ namespace nkentseu {
 	/**
 	 * @fn NkMakeInitializerList
 	 * @brief Crée une NkInitializerList depuis pointeur + taille
+	 * @tparam T Type des éléments
 	 * @param data L'adresse du premier élément ; la mémoire doit vivre plus longtemps que la liste rendue.
 	 * @param size Le nombre d'éléments à voir à partir de data.
 	 * @return Une liste qui voit [data, data + size).
@@ -496,6 +512,7 @@ namespace nkentseu {
 	/**
 	 * @fn NkMakeInitializerList
 	 * @brief Crée une NkInitializerList vide
+	 * @tparam T Type des éléments
 	 * @return Une liste vide.
 	 */
 	template <typename T>
@@ -506,6 +523,7 @@ namespace nkentseu {
 	/**
 	 * @fn NkMakeInitializerList
 	 * @brief Crée une NkInitializerList depuis std::initializer_list
+	 * @tparam T Type des éléments
 	 * @param init La liste d'initialisation du langage à envelopper.
 	 * @return Une liste qui voit les mêmes éléments que init.
 	 */
@@ -522,6 +540,7 @@ namespace nkentseu {
 	/**
 	 * @fn begin
 	 * @brief begin() libre pour NkInitializerList
+	 * @tparam T Type des éléments
 	 * @param list La liste à parcourir.
 	 * @return L'adresse du premier élément (pour la boucle for sur intervalle).
 	 */
@@ -533,6 +552,7 @@ namespace nkentseu {
 	/**
 	 * @fn end
 	 * @brief end() libre pour NkInitializerList
+	 * @tparam T Type des éléments
 	 * @param list La liste à parcourir.
 	 * @return L'adresse juste après le dernier élément (pour la boucle for sur intervalle).
 	 */

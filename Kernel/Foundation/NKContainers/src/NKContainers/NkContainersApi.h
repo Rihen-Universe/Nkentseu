@@ -285,6 +285,7 @@ namespace nkentseu {
 		//     NkDeclType(NkDeclVal<T&>().End())
 		// >> : NkTrueType {};
 
+		/** @brief Spécialisation vraie : begin() et end() existent sur T et rendent le même type */
 		template <typename T>
 		struct NkHasBeginEnd<
 			T,
@@ -292,7 +293,7 @@ namespace nkentseu {
 					NkEnableIf_t<NkIsSame_v<NkDeclType(NkDeclVal<T &>().Begin()), NkDeclType(NkDeclVal<T &>().End())>>>>
 			: NkTrueType {};
 
-		/// Version variable template (pour usage constexpr)
+		/** @brief Valeur booléenne de NkHasBeginEnd<T>, utilisable à la compilation @tparam T Le type testé */
 		template <typename T> inline constexpr bool NkHasBeginEnd_v = NkHasBeginEnd<T>::value;
 
 		// -------------------------------------------------------------------------
@@ -306,7 +307,7 @@ namespace nkentseu {
 		 */
 		template <typename T> using NkIsContainer = NkHasBeginEnd<T>;
 
-		/// Version booléenne constexpr pratique
+		/** @brief Valeur booléenne de NkIsContainer<T> @tparam T Le type testé */
 		template <typename T> inline constexpr bool NkIsContainer_v = NkIsContainer<T>::value;
 
 		/**
@@ -329,7 +330,7 @@ namespace nkentseu {
 
 		template <typename T> struct NkIsAssociativeContainer<T, NkVoidT<typename T::KeyType>> : NkTrueType {};
 
-		/// Variable template pratique
+		/** @brief Valeur booléenne de NkIsAssociativeContainer<T> @tparam T Le type testé */
 		template <typename T> inline constexpr bool NkIsAssociativeContainer_v = NkIsAssociativeContainer<T>::value;
 
 		// -----------------------------------------------------------------
@@ -353,7 +354,7 @@ namespace nkentseu {
 		template <typename T>
 		struct NkIsSequentialContainer : NkBoolConstant<NkHasBeginEnd_v<T> && !NkIsAssociativeContainer_v<T>> {};
 
-		/// Variable template pratique
+		/** @brief Valeur booléenne de NkIsSequentialContainer<T> @tparam T Le type testé */
 		template <typename T> inline constexpr bool NkIsSequentialContainer_v = NkIsSequentialContainer<T>::value;
 
 		// -----------------------------------------------------------------
@@ -381,11 +382,11 @@ namespace nkentseu {
 		};
 
 		template <typename T> struct NkContainerCategory<T, NkEnableIf_t<NkIsSequentialContainer_v<T>>> {
-				using type = NkSequentialContainerTag;
+				using type = NkSequentialContainerTag; ///< Catégorie séquentielle
 		};
 
 		template <typename T> struct NkContainerCategory<T, NkEnableIf_t<NkIsAssociativeContainer_v<T>>> {
-				using type = NkAssociativeContainerTag;
+				using type = NkAssociativeContainerTag; ///< Catégorie associative
 		};
 
 		/**

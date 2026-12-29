@@ -69,11 +69,13 @@ namespace nkentseu {
 	 * @ingroup ContainersResultTypes
 	 */
 	template <typename T> struct NkSuccess {
-			T value;
+			T value; ///< La valeur de succès portée
 
+			/** @brief Porte une copie de @p val @param val La valeur de succès */
 			explicit NkSuccess(const T &val) : value(val) {
 			}
 
+			/** @brief Porte @p val déplacée @param val La valeur de succès */
 			explicit NkSuccess(T &&val) : value(traits::NkMove(val)) {
 			}
 	};
@@ -85,11 +87,13 @@ namespace nkentseu {
 	 * @ingroup ContainersResultTypes
 	 */
 	template <typename E> struct NkError {
-			E error;
+			E error; ///< L'erreur portée
 
+			/** @brief Porte une copie de @p err @param err L'erreur */
 			explicit NkError(const E &err) : error(err) {
 			}
 
+			/** @brief Porte @p err déplacée @param err L'erreur */
 			explicit NkError(E &&err) : error(traits::NkMove(err)) {
 			}
 	};
@@ -169,6 +173,7 @@ namespace nkentseu {
 
 			/**
 			 * @brief Construction depuis NkSuccess (copie)
+			 * @param success La valeur de succès copiée
 			 */
 			NkResult(const NkSuccess<T> &success) : mHasValue(true) {
 				NKENTSEU_CONSTRUCT_VALUE(GetValuePtr(), success.value);
@@ -176,6 +181,7 @@ namespace nkentseu {
 
 			/**
 			 * @brief Construction depuis NkSuccess (déplacement)
+			 * @param success La valeur de succès déplacée
 			 */
 			NkResult(NkSuccess<T> &&success) : mHasValue(true) {
 				NKENTSEU_CONSTRUCT_VALUE(GetValuePtr(), traits::NkMove(success.value));
@@ -183,6 +189,7 @@ namespace nkentseu {
 
 			/**
 			 * @brief Construction depuis NkError (copie)
+			 * @param error L'erreur copiée
 			 */
 			NkResult(const NkError<E> &error) : mHasValue(false) {
 				NKENTSEU_CONSTRUCT_ERROR(GetErrorPtr(), error.error);
@@ -190,13 +197,15 @@ namespace nkentseu {
 
 			/**
 			 * @brief Construction depuis NkError (déplacement)
+			 * @param error L'erreur déplacée
 			 */
 			NkResult(NkError<E> &&error) : mHasValue(false) {
 				NKENTSEU_CONSTRUCT_ERROR(GetErrorPtr(), traits::NkMove(error.error));
 			}
 
 			/**
-			 * @brief Copy constructor
+			 * @brief Constructeur de copie : copie la valeur ou l'erreur
+			 * @param other Le résultat copié
 			 */
 			NkResult(const ThisType &other) : mHasValue(other.mHasValue) {
 				if (mHasValue) {
@@ -207,7 +216,8 @@ namespace nkentseu {
 			}
 
 			/**
-			 * @brief Move constructor
+			 * @brief Constructeur de déplacement : déplace la valeur ou l'erreur
+			 * @param other Le résultat source
 			 */
 			NkResult(ThisType &&other) NKENTSEU_NOEXCEPT : mHasValue(other.mHasValue) {
 				if (mHasValue) {
@@ -751,6 +761,7 @@ namespace nkentseu {
 
 			/**
 			 * @brief Retourne un pointeur non-const vers la valeur stockée
+			 * @return L'adresse du stockage, vue comme T
 			 */
 			T *GetValuePtr() NKENTSEU_NOEXCEPT {
 				return reinterpret_cast<T *>(&mStorage.value[0]);
@@ -758,6 +769,7 @@ namespace nkentseu {
 
 			/**
 			 * @brief Retourne un pointeur const vers la valeur stockée
+			 * @return L'adresse du stockage, vue comme T
 			 */
 			const T *GetValuePtr() const NKENTSEU_NOEXCEPT {
 				return reinterpret_cast<const T *>(&mStorage.value[0]);
@@ -765,6 +777,7 @@ namespace nkentseu {
 
 			/**
 			 * @brief Retourne un pointeur non-const vers l'erreur stockée
+			 * @return L'adresse du stockage, vue comme E
 			 */
 			E *GetErrorPtr() NKENTSEU_NOEXCEPT {
 				return reinterpret_cast<E *>(&mStorage.error[0]);
@@ -772,6 +785,7 @@ namespace nkentseu {
 
 			/**
 			 * @brief Retourne un pointeur const vers l'erreur stockée
+			 * @return L'adresse du stockage, vue comme E
 			 */
 			const E *GetErrorPtr() const NKENTSEU_NOEXCEPT {
 				return reinterpret_cast<const E *>(&mStorage.error[0]);
@@ -818,12 +832,18 @@ namespace nkentseu {
 	 * @ingroup ContainersResultTypes
 	 */
 	struct NKENTSEU_CONTAINERS_CLASS_EXPORT NkSimpleError {
-			const nk_char *message;
-			nk_int32 code;
+			const nk_char *message; ///< Texte de l'erreur (non possédé)
+			nk_int32 code;			///< Code numérique de l'erreur
 
+			/** @brief Erreur inconnue : message « Unknown error », code -1 */
 			NkSimpleError() : message("Unknown error"), code(-1) {
 			}
 
+			/**
+			 * @brief Erreur avec message et code
+			 * @param msg Texte de l'erreur, qui doit survivre à l'objet
+			 * @param c Code numérique
+			 */
 			explicit NkSimpleError(const nk_char *msg, nk_int32 c = -1) : message(msg), code(c) {
 			}
 

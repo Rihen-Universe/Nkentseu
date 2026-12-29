@@ -40,7 +40,12 @@ namespace nkentseu {
 
 	namespace detail {
 
-		/** @brief Échange deux valeurs par déplacement (sans copie) */
+		/**
+		 * @brief Échange deux valeurs par déplacement (sans copie)
+		 * @tparam T Type des valeurs
+		 * @param a Première valeur
+		 * @param b Seconde valeur
+		 */
 		template <typename T> inline void NkSwapValues(T &a, T &b) noexcept {
 			T tmp = traits::NkMove(a);
 			a = traits::NkMove(b);
@@ -50,6 +55,10 @@ namespace nkentseu {
 		/**
 		 * @brief Tri par insertion de [begin, end) : le meilleur choix en dessous de quelques
 		 *        dizaines d'éléments, et la brique sur laquelle le quicksort se replie
+		 * @tparam T Type des éléments
+		 * @tparam Compare Type du comparateur
+		 * @param begin Premier élément
+		 * @param end Position après le dernier élément
 		 * @param precedes Vrai si son premier argument doit précéder le second
 		 */
 		template <typename T, typename Compare> inline void NkInsertionSort(T *begin, T *end, Compare precedes) {
@@ -67,6 +76,11 @@ namespace nkentseu {
 		/**
 		 * @brief Médiane de trois, placée en position `begin` : protège du pire cas
 		 *        sur une séquence déjà ordonnée
+		 * @tparam T Type des éléments
+		 * @tparam Compare Type du comparateur
+		 * @param begin Premier élément
+		 * @param end Position après le dernier élément
+		 * @param precedes Vrai si son premier argument doit précéder le second
 		 * @return Le pivot, rangé en `*begin`
 		 */
 		template <typename T, typename Compare> inline T &NkPivotMedian(T *begin, T *end, Compare precedes) {
@@ -87,6 +101,8 @@ namespace nkentseu {
 	/**
 	 * @fn NkSort
 	 * @brief Trie [begin, end) en place (quicksort, repli sur l'insertion), ordre non stable
+	 * @tparam T Type des éléments
+	 * @tparam Compare Type du comparateur
 	 * @param begin Premier élément
 	 * @param end Position après le dernier élément
 	 * @param precedes `precedes(a, b)` vrai si `a` doit précéder `b`
@@ -130,6 +146,7 @@ namespace nkentseu {
 	/**
 	 * @fn NkSort
 	 * @brief Surcharge par défaut : ordre croissant via `operator<`.
+	 * @tparam T Type des éléments
 	 * @param begin Pointeur sur le premier élément de la plage à trier.
 	 * @param end Pointeur juste après le dernier élément de la plage.
 	 */
@@ -165,7 +182,15 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	namespace detail {
 
-		/** @brief Fusionne [begin, middle) et [middle, end), déjà triées, à l'aide de `buffer` (middle - begin places)
+		/**
+		 * @brief Fusionne [begin, middle) et [middle, end), déjà triées, à l'aide de `buffer` (middle - begin places)
+		 * @tparam T Type des éléments
+		 * @tparam Compare Type du comparateur
+		 * @param begin Début de la moitié gauche
+		 * @param middle Début de la moitié droite
+		 * @param end Position après le dernier élément
+		 * @param buffer Tampon non initialisé d'au moins middle - begin places
+		 * @param precedes Vrai si son premier argument doit précéder le second
 		 */
 		template <typename T, typename Compare>
 		inline void NkStableMerge(T *begin, T *middle, T *end, T *buffer, Compare precedes) {
@@ -192,7 +217,15 @@ namespace nkentseu {
 			}
 		}
 
-		/** @brief Tri fusion récursif de [begin, end) ; insertion en dessous de 16 éléments */
+		/**
+		 * @brief Tri fusion récursif de [begin, end) ; insertion en dessous de 16 éléments
+		 * @tparam T Type des éléments
+		 * @tparam Compare Type du comparateur
+		 * @param begin Premier élément
+		 * @param end Position après le dernier élément
+		 * @param buffer Tampon de fusion
+		 * @param precedes Vrai si son premier argument doit précéder le second
+		 */
 		template <typename T, typename Compare>
 		inline void NkMergeSortRec(T *begin, T *end, T *buffer, Compare precedes) {
 			if (end - begin <= 16) {
@@ -216,6 +249,8 @@ namespace nkentseu {
 	/**
 	 * @fn NkStableSort
 	 * @brief Trie [begin, end) en place, de façon STABLE (tri fusion)
+	 * @tparam T Type des éléments
+	 * @tparam Compare Type du comparateur
 	 * @param begin Premier élément
 	 * @param end Position après le dernier élément
 	 * @param precedes `precedes(a, b)` vrai si `a` doit précéder `b` ; deux éléments égaux gardent leur ordre
@@ -240,6 +275,7 @@ namespace nkentseu {
 	/**
 	 * @fn NkStableSort
 	 * @brief Surcharge par défaut : ordre croissant via `operator<`.
+	 * @tparam T Type des éléments
 	 * @param begin Pointeur sur le premier élément de la plage à trier.
 	 * @param end Pointeur juste après le dernier élément de la plage.
 	 */

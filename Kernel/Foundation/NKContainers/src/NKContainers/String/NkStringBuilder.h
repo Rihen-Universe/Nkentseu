@@ -106,10 +106,10 @@ namespace nkentseu {
 			 */
 			using ConstReverseIterator = const char *;
 
-			/// Capacité initiale par défaut pour les nouveaux builders
+			/// @brief Capacité initiale par défaut pour les nouveaux builders
 			static constexpr SizeType DEFAULT_CAPACITY = 256;
 
-			/// Capacité maximale théorique (évite overflow lors des calculs)
+			/// @brief Capacité maximale théorique (évite overflow lors des calculs)
 			static constexpr SizeType MAX_CAPACITY = (SizeType)-1 - 1;
 
 			// =================================================================

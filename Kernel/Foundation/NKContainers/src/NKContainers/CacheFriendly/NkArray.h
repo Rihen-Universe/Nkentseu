@@ -555,6 +555,7 @@ namespace nkentseu {
 	 * @note Aucun stockage de données : pas de membre mData alloué
 	 * @note operator[] retourne une référence vers un dummy static (assert en debug)
 	 * @note Utile pour la généricité : templates fonctionnant avec N quelconque
+	 * @tparam T Type des éléments
 	 */
 	template <typename T> struct NkArray<T, 0> {
 			// ====================================================================

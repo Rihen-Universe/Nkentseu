@@ -37,16 +37,16 @@ namespace nkentseu {
 			// CONSTANTES - Plages de surrogates UTF-16
 			// =================================================================
 
-			/// Début de la plage des high surrogates (U+D800)
+			/// @brief Début de la plage des high surrogates (U+D800)
 			constexpr uint16 NK_HIGH_SURROGATE_START = 0xD800;
 
-			/// Fin de la plage des high surrogates (U+DBFF)
+			/// @brief Fin de la plage des high surrogates (U+DBFF)
 			constexpr uint16 NK_HIGH_SURROGATE_END = 0xDBFF;
 
-			/// Début de la plage des low surrogates (U+DC00)
+			/// @brief Début de la plage des low surrogates (U+DC00)
 			constexpr uint16 NK_LOW_SURROGATE_START = 0xDC00;
 
-			/// Fin de la plage des low surrogates (U+DFFF)
+			/// @brief Fin de la plage des low surrogates (U+DFFF)
 			constexpr uint16 NK_LOW_SURROGATE_END = 0xDFFF;
 
 			// =================================================================

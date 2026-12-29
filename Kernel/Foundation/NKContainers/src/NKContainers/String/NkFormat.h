@@ -101,7 +101,11 @@ namespace nkentseu {
 	};
 
 	// ── Point d'extension principal : NkFormatter<T> ─────────────────┐
-	/** @brief Point d'extension : spécialiser NkFormatter<T> pour formater un type à soi */
+	/**
+	 * @brief Point d'extension : spécialiser NkFormatter<T> pour formater un type à soi
+	 * @tparam T Type formaté
+	 * @tparam Enable Réservé aux spécialisations conditionnelles
+	 */
 	template <typename T, typename Enable = void> struct NkFormatter; // Spécialisation utilisateur possible
 
 	// ── API publique ─────────────────────────────────────────────────┐
@@ -109,6 +113,7 @@ namespace nkentseu {
 	/**
 	 * @fn NkFormat
 	 * @brief Formatage avec accolades {i:props}
+	 * @tparam Args Types des valeurs à insérer
 	 * @param fmt Le modèle : {} prend l'argument suivant, {i} l'argument d'indice i, et :props ajoute un format
 	 * ({:props}, {i:props}) ; mélanger {} et {i} est refusé.
 	 * @param args Les valeurs à insérer ; chaque type doit avoir son NkFormatter.
@@ -119,6 +124,7 @@ namespace nkentseu {
 	/**
 	 * @fn NkPrintf
 	 * @brief Formatage style printf (%…)
+	 * @tparam Args Types des valeurs à insérer
 	 * @param fmt Le modèle à la manière de printf (%d, %s, %f…).
 	 * @param args Les valeurs à insérer, dans l'ordre des spécificateurs.
 	 * @return Le texte formaté.
@@ -129,6 +135,7 @@ namespace nkentseu {
 	 * @fn NkFormatTo
 	 * @brief Ajoute le résultat d'un NkFormat dans une chaîne existante
 	 * @param out La chaîne à laquelle le résultat est ajouté (son contenu est gardé).
+	 * @tparam Args Types des valeurs à insérer
 	 * @param fmt Le modèle à accolades, comme pour NkFormat().
 	 * @param args Les valeurs à insérer.
 	 */
@@ -138,6 +145,7 @@ namespace nkentseu {
 	 * @fn NkPrintfTo
 	 * @brief Ajoute le résultat d'un NkPrintf dans une chaîne existante
 	 * @param out La chaîne à laquelle le résultat est ajouté (son contenu est gardé).
+	 * @tparam Args Types des valeurs à insérer
 	 * @param fmt Le modèle à la manière de printf, comme pour NkPrintf().
 	 * @param args Les valeurs à insérer.
 	 */
@@ -153,11 +161,13 @@ namespace nkentseu {
 
 	/**
 	 * @fn NkSPrintf
+	 * @tparam N Capacité du tableau, déduite
 	 * @brief Formate dans un TABLEAU, et rend ce tableau. La capacite est DEDUITE du
 	 * type : impossible de se tromper de taille, la terminaison est garantie.
 	 * Remplace `snprintf(buf, sizeof(buf), fmt, ...)`.
 	 * @param buf Le tableau de N caractères qui reçoit le texte, tronqué à N - 1 caractères et toujours terminé par
 	 * '\0'.
+	 * @tparam Args Types des valeurs à insérer
 	 * @param fmt Le modèle à la manière de printf, comme pour NkPrintf().
 	 * @param args Les valeurs à insérer.
 	 * @return buf lui-même.
@@ -179,6 +189,7 @@ namespace nkentseu {
 	 * A n'employer que la : la version ci-dessus est plus sure.
 	 * @param buf Le tampon qui reçoit le texte, tronqué à cap - 1 caractères et terminé par '\0'.
 	 * @param cap La capacité de buf en caractères, '\0' compris ; si elle vaut 0 (ou buf est nul), rien n'est écrit.
+	 * @tparam Args Types des valeurs à insérer
 	 * @param fmt Le modèle à la manière de printf, comme pour NkPrintf().
 	 * @param args Les valeurs à insérer.
 	 * @return buf lui-même.
@@ -279,6 +290,12 @@ namespace nkentseu {
 
 		// ── Groupement des milliers ──────────────────────────────────────────
 
+		/**
+		 * @brief Insère un séparateur tous les trois chiffres, le signe restant devant
+		 * @param digits Les chiffres, avec un signe éventuel
+		 * @param sep Le séparateur
+		 * @return Le texte groupé
+		 */
 		inline NkString NkApplyGrouping(const NkStringView &digits, char sep) {
 			int signLen = 0;
 			if (digits.Size() > 0 && (digits[0] == '-' || digits[0] == '+' || digits[0] == ' '))
@@ -308,6 +325,14 @@ namespace nkentseu {
 
 		// ── Formatage entier ─────────────────────────────────────────────────
 
+		/**
+		 * @brief Met en texte un entier selon la spécification
+		 * @param uval La valeur absolue
+		 * @param isSigned Vrai si le type d'origine est signé
+		 * @param negative Vrai si la valeur est négative
+		 * @param p La spécification de format
+		 * @return Le texte, largeur appliquée
+		 */
 		inline NkString NkFmtInteger(unsigned long long uval, bool isSigned, bool negative, const NkFormatProps &p) {
 			char type = p.type ? p.type : 'd';
 
@@ -384,6 +409,7 @@ namespace nkentseu {
 			return p.ApplyWidth(NkStringView(result), true);
 		}
 
+		/** @brief Met en texte un entier signé @param val La valeur @param p La spécification @return Le texte */
 		inline NkString NkFmtInteger(long long val, const NkFormatProps &p) {
 			bool neg = val < 0;
 			unsigned long long uval =
@@ -391,12 +417,14 @@ namespace nkentseu {
 			return NkFmtInteger(uval, true, neg, p);
 		}
 
+		/** @brief Met en texte un entier non signé @param val La valeur @param p La spécification @return Le texte */
 		inline NkString NkFmtInteger(unsigned long long val, const NkFormatProps &p) {
 			return NkFmtInteger(val, false, false, p);
 		}
 
 		// ── Formatage flottant ───────────────────────────────────────────────
 
+		/** @brief Met en texte un flottant @param val La valeur @param p La spécification @return Le texte */
 		inline NkString NkFmtFloat(double val, const NkFormatProps &p) {
 			char type = p.type ? p.type : 'g';
 			int prec = p.HasPrecision() ? p.precision : 6;
@@ -463,6 +491,11 @@ namespace nkentseu {
 
 		// ── Parseur de spécifications ───────────────────────────────────────
 
+		/**
+		 * @brief Lit la spécification écrite après « : » dans des accolades
+		 * @param spec Le texte de la spécification
+		 * @return Les propriétés de format
+		 */
 		inline NkFormatProps NkParseBraceSpec(NkStringView spec) {
 			NkFormatProps p;
 			p.raw = spec;
@@ -529,6 +562,12 @@ namespace nkentseu {
 			return p;
 		}
 
+		/**
+		 * @brief Lit un spécificateur à la manière de printf
+		 * @param specStart Premier caractère après « % »
+		 * @param typePos La lettre de type
+		 * @return Les propriétés de format
+		 */
 		inline NkFormatProps NkParsePrintfSpec(const char *specStart, const char *typePos) {
 			NkFormatProps p;
 			p.raw = NkStringView(specStart, static_cast<size_t>(typePos - specStart + 1));
@@ -590,6 +629,11 @@ namespace nkentseu {
 		namespace adl {
 
 			// Fallback générique : erreur de compilation si rien n'est trouvé
+			/**
+			 * @brief Repli qui refuse à la compilation un type sans formateur
+			 * @tparam T Le type refusé
+			 * @return Rien d'utilisable : static_assert
+			 */
 			template <typename T> NkString NkToString(const T &, const NkFormatProps &) {
 				static_assert(
 					sizeof(T) == 0,
@@ -599,6 +643,13 @@ namespace nkentseu {
 			}
 
 			// Appel non qualifié – ADL préfère la version de l'utilisateur à fallback
+			/**
+			 * @brief Appelle NkToString trouvée par recherche dépendante des arguments
+			 * @tparam T Type de la valeur
+			 * @param val La valeur
+			 * @param props La spécification
+			 * @return Le texte
+			 */
 			template <typename T> NkString Invoke(const T &val, const NkFormatProps &props) {
 				return NkToString(val, props);
 			}
@@ -614,8 +665,10 @@ namespace nkentseu {
 		//                                                                         std::declval<const NkFormatProps
 		//                                                                         &>()))>>
 		//       : std::true_type {};
+		/** @brief Vrai si NkFormatter<T> offre Convert() ; faux par défaut @tparam T Type testé */
 		template <typename T, typename = void> struct NkHasFormatter : traits::NkFalseType {};
 
+		/** @brief Spécialisation vraie : NkFormatter<T>::Convert() existe @tparam T Type testé */
 		template <typename T>
 		struct NkHasFormatter<T, traits::NkVoidT<decltype(NkFormatter<T>::Convert(
 									 traits::NkDeclval<const T &>(), traits::NkDeclval<const NkFormatProps &>()))>>
@@ -623,6 +676,13 @@ namespace nkentseu {
 
 		// ── NkFmtDispatch principal ──────────────────────────────────────────────
 
+		/**
+		 * @brief Choisit NkFormatter<T>, sinon NkToString
+		 * @tparam T Type de la valeur
+		 * @param val La valeur
+		 * @param p La spécification
+		 * @return Le texte
+		 */
 		template <typename T> NkString NkFmtDispatch(const T &val, const NkFormatProps &p) {
 			if constexpr (NkHasFormatter<T>::value)
 				return NkFormatter<T>::Convert(val, p);
@@ -632,11 +692,18 @@ namespace nkentseu {
 
 		// ── Effacement de type : NkAnyArg ─────────────────────────────────────
 
+		/** @brief Argument de format au type effacé : une adresse et la fonction qui la met en texte */
 		struct NkAnyArg {
-				using Fn = NkString (*)(const void *, const NkFormatProps &);
-				const void *ptr = nullptr;
-				Fn fn = nullptr;
+				using Fn = NkString (*)(const void *, const NkFormatProps &); ///< Fonction de mise en texte
+				const void *ptr = nullptr;									  ///< Adresse de la valeur (non possédée)
+				Fn fn = nullptr;											  ///< Fonction qui lit ptr
 
+				/**
+				 * @brief Construit l'argument pour une valeur, qui doit lui survivre
+				 * @tparam T Type de la valeur
+				 * @param val La valeur
+				 * @return L'argument
+				 */
 				template <typename T> static NkAnyArg Make(const T &val) {
 					NkAnyArg a;
 					a.ptr = static_cast<const void *>(
@@ -647,12 +714,19 @@ namespace nkentseu {
 					return a;
 				}
 
+				/** @brief Met la valeur en texte @param p La spécification @return Le texte */
 				NkString Format(const NkFormatProps &p) const {
 					return fn(ptr, p);
 				}
 		};
 
 		// Gestion des tableaux : stocke l'adresse du premier élément
+		/**
+		 * @brief Fabrique un NkAnyArg, un tableau étant passé comme pointeur sur son premier élément
+		 * @tparam T Type de la valeur
+		 * @param val La valeur
+		 * @return L'argument
+		 */
 		template <typename T> NkAnyArg NkMakeArg(const T &val) {
 			// Ancien : std::is_array_v<T> et std::remove_extent_t<T> (bibliothèque standard retirée le 25/12/2026).
 			if constexpr (traits::NkIsArray_v<T>) {
@@ -682,6 +756,13 @@ namespace nkentseu {
 		// pas, donc chaque « {} » relisait l'argument 0. Releve du 21/10 : 172
 		// chaines du depot ont deux « {} » ou plus (toutes fausses), aucune ne
 		// melange les deux formes.
+		/**
+		 * @brief Exécute un format à accolades
+		 * @tparam Args Types des valeurs à insérer
+		 * @param fmt Le modèle
+		 * @param args Les arguments effacés
+		 * @return Le texte ; un format faux se signale dans le texte
+		 */
 		inline NkString NkRunBrace(NkStringView fmt, const NkVector<NkAnyArg> &args) {
 			NkString out;
 			out.Reserve(fmt.Size() * 2);
@@ -793,6 +874,13 @@ namespace nkentseu {
 
 		// ── Moteur d'exécution pour printf ─────────────────────────────────
 
+		/**
+		 * @brief Exécute un format à la manière de printf
+		 * @tparam Args Types des valeurs à insérer
+		 * @param fmt Le modèle
+		 * @param args Les arguments effacés
+		 * @return Le texte ; un format faux se signale dans le texte
+		 */
 		inline NkString NkRunPrintf(NkStringView fmt, const NkVector<NkAnyArg> &args) {
 			NkString out;
 			out.Reserve(fmt.Size() * 2);
@@ -860,6 +948,7 @@ namespace nkentseu {
 
 #define NK_FORMATTER_SIGNED(Type)                                                                                      \
 	template <> struct NkFormatter<Type> {                                                                             \
+			/** @brief Met la valeur en texte @param v La valeur @param p La spécification @return Le texte */         \
 			static NkString Convert(const Type &v, const NkFormatProps &p) {                                           \
 				return detail::NkFmtInteger(static_cast<long long>(v), p);                                             \
 			}                                                                                                          \
@@ -875,6 +964,7 @@ namespace nkentseu {
 
 #define NK_FORMATTER_UNSIGNED(Type)                                                                                    \
 	template <> struct NkFormatter<Type> {                                                                             \
+			/** @brief Met la valeur en texte @param v La valeur @param p La spécification @return Le texte */         \
 			static NkString Convert(const Type &v, const NkFormatProps &p) {                                           \
 				return detail::NkFmtInteger(static_cast<unsigned long long>(v), p);                                    \
 			}                                                                                                          \
@@ -887,20 +977,37 @@ namespace nkentseu {
 	NK_FORMATTER_UNSIGNED(unsigned long long)
 
 	// ── Flottants ───────────────────────────────────────────────────────
+	// Chaque Convert(v, p) ci-dessous rend le texte de v selon la spécification p.
 
+	/** @brief Formateur de float */
 	template <> struct NkFormatter<float> {
+			/** @brief Met un float en texte
+			 * @param v La valeur
+			 * @param p La spécification
+			 * @return Le texte
+			 */
 			static NkString Convert(const float &v, const NkFormatProps &p) {
 				return detail::NkFmtFloat(static_cast<double>(v), p);
 			}
 	};
 
 	template <> struct NkFormatter<double> {
+			/** @brief Met un double en texte
+			 * @param v La valeur
+			 * @param p La spécification
+			 * @return Le texte
+			 */
 			static NkString Convert(const double &v, const NkFormatProps &p) {
 				return detail::NkFmtFloat(v, p);
 			}
 	};
 
 	template <> struct NkFormatter<long double> {
+			/** @brief Met un long double en texte (précision d'un double)
+			 * @param v La valeur
+			 * @param p La spécification
+			 * @return Le texte
+			 */
 			static NkString Convert(const long double &v, const NkFormatProps &p) {
 				return detail::NkFmtFloat(static_cast<double>(v), p);
 			}
@@ -909,6 +1016,11 @@ namespace nkentseu {
 	// ── bool ────────────────────────────────────────────────────────────
 
 	template <> struct NkFormatter<bool> {
+			/** @brief Met un booléen en texte (« true », « false », ou 0/1 avec un type entier)
+			 * @param v La valeur
+			 * @param p La spécification
+			 * @return Le texte
+			 */
 			static NkString Convert(const bool &v, const NkFormatProps &p) {
 				if (p.type == 'd' || p.type == 'i' || p.type == 'u')
 					return detail::NkFmtInteger(static_cast<unsigned long long>(v ? 1 : 0), p);
@@ -920,6 +1032,11 @@ namespace nkentseu {
 	// ── char ────────────────────────────────────────────────────────────
 
 	template <> struct NkFormatter<char> {
+			/** @brief Met un caractère en texte, ou son code avec un type numérique
+			 * @param v La valeur
+			 * @param p La spécification
+			 * @return Le texte
+			 */
 			static NkString Convert(const char &v, const NkFormatProps &p) {
 				if (p.type && p.type != 'c')
 					return detail::NkFmtInteger(static_cast<unsigned long long>(static_cast<unsigned char>(v)), p);
@@ -932,6 +1049,11 @@ namespace nkentseu {
 	// ── Chaînes C ───────────────────────────────────────────────────────
 
 	template <> struct NkFormatter<const char *> {
+			/** @brief Met une chaîne C en texte ; « <null> » si le pointeur est nul
+			 * @param v La valeur
+			 * @param p La spécification
+			 * @return Le texte
+			 */
 			static NkString Convert(const char *const &v, const NkFormatProps &p) {
 				if (!v)
 					return p.ApplyWidth(NkStringView("<null>"), false);
@@ -944,6 +1066,11 @@ namespace nkentseu {
 	};
 
 	template <> struct NkFormatter<char *> {
+			/** @brief Comme pour const char *
+			 * @param v La valeur
+			 * @param p La spécification
+			 * @return Le texte
+			 */
 			static NkString Convert(char *const &v, const NkFormatProps &p) {
 				return NkFormatter<const char *>::Convert(v, p);
 			}
@@ -952,6 +1079,11 @@ namespace nkentseu {
 	// ── NkString / NkStringView ────────────────────────────────────────
 
 	template <> struct NkFormatter<NkString> {
+			/** @brief Rend la chaîne, tronquée à la précision puis mise à la largeur
+			 * @param v La valeur
+			 * @param p La spécification
+			 * @return Le texte
+			 */
 			static NkString Convert(const NkString &v, const NkFormatProps &p) {
 				// Initialisation directe : résout l'ambiguïté (appelle le constructeur)
 				NkStringView sv(v);
@@ -962,6 +1094,11 @@ namespace nkentseu {
 	};
 
 	template <> struct NkFormatter<NkStringView> {
+			/** @brief Rend la vue, tronquée à la précision puis mise à la largeur
+			 * @param v La valeur
+			 * @param p La spécification
+			 * @return Le texte
+			 */
 			static NkString Convert(const NkStringView &v, const NkFormatProps &p) {
 				NkStringView sv(v);
 				if (p.HasPrecision() && static_cast<int>(sv.Size()) > p.precision)
@@ -975,6 +1112,10 @@ namespace nkentseu {
 	// Ancien : NkFormatter<std::nullptr_t> et Convert(const std::nullptr_t &, ...) ; decltype(nullptr) est le même
 	// type, sans la bibliothèque standard (25/12/2026).
 	template <> struct NkFormatter<decltype(nullptr)> {
+			/** @brief Rend « nullptr »
+			 * @param p La spécification
+			 * @return Le texte
+			 */
 			static NkString Convert(const decltype(nullptr) &, const NkFormatProps &p) {
 				return p.ApplyWidth(NkStringView("nullptr"), false);
 			}
@@ -986,6 +1127,11 @@ namespace nkentseu {
 	// retirée le 25/12/2026 ; mêmes traits, ceux de NKCore/NkTraits.h).
 	template <typename T>
 	struct NkFormatter<T *, traits::NkEnableIf_t<!traits::NkIsSame_v<traits::NkRemoveCV_t<T>, char>>> {
+			/** @brief Rend l'adresse en hexadécimal, précédée de « 0x »
+			 * @param v La valeur
+			 * @param p La spécification
+			 * @return Le texte
+			 */
 			static NkString Convert(T *const &v, const NkFormatProps &p) {
 				// « 0x » + hexadecimal minimal, identique sur toutes les plateformes
 				// (auparavant « %p » de la libc : 16 chiffres sans prefixe sous MinGW)
@@ -1001,6 +1147,8 @@ namespace nkentseu {
 	// API PUBLIQUE (implémentations inline)
 	// ============================================================
 
+	// Définitions des quatre fonctions documentées plus haut (API publique).
+	/** @brief Définition de NkFormat (documentée à sa déclaration) */
 	template <typename... Args> NkString NkFormat(NkStringView fmt, const Args &...args) {
 		NkVector<detail::NkAnyArg> a;
 		a.Reserve(sizeof...(args));
@@ -1008,6 +1156,7 @@ namespace nkentseu {
 		return detail::NkRunBrace(fmt, a);
 	}
 
+	/** @brief Définition de NkPrintf (documentée à sa déclaration) */
 	template <typename... Args> NkString NkPrintf(NkStringView fmt, const Args &...args) {
 		NkVector<detail::NkAnyArg> a;
 		a.Reserve(sizeof...(args));
@@ -1015,10 +1164,12 @@ namespace nkentseu {
 		return detail::NkRunPrintf(fmt, a);
 	}
 
+	/** @brief Définition de NkFormatTo (documentée à sa déclaration) */
 	template <typename... Args> void NkFormatTo(NkString &out, NkStringView fmt, const Args &...args) {
 		out.Append(NkFormat(fmt, args...));
 	}
 
+	/** @brief Définition de NkPrintfTo (documentée à sa déclaration) */
 	template <typename... Args> void NkPrintfTo(NkString &out, NkStringView fmt, const Args &...args) {
 		out.Append(NkPrintf(fmt, args...));
 	}
@@ -1027,6 +1178,7 @@ namespace nkentseu {
 	/**
 	 * @fn NkToString
 	 * @brief Texte d'un conteneur séquentiel : « [a, b, c] »
+	 * @tparam Container Type du conteneur
 	 * @param c Conteneur
 	 * @param props Spécification appliquée à chaque élément
 	 * @return Le texte
@@ -1051,6 +1203,7 @@ namespace nkentseu {
 	/**
 	 * @fn NkToString
 	 * @brief Texte d'un conteneur associatif : « {clé: valeur, ...} »
+	 * @tparam Container Type du conteneur
 	 * @param c Conteneur
 	 * @param props Spécification appliquée à chaque clé et à chaque valeur
 	 * @return Le texte

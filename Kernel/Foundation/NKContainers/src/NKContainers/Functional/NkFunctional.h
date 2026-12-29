@@ -21,6 +21,7 @@ namespace nkentseu {
 	 * @class NkHash
 	 * @brief Fonction de hachage pour les clés dans les conteneurs non triés, similaire à STL::hash.
 	 * @tparam T Type de la clé.
+	 * @tparam Enable Paramètre réservé aux spécialisations conditionnelles.
 	 * @note Les utilisateurs doivent spécialiser cette classe pour leurs types personnalisés.
 	 */
 	template <typename T, typename Enable = void> struct NkHash {
@@ -46,9 +47,11 @@ namespace nkentseu {
 	 *       que `uint64_t` vaut `unsigned long` en LP64 : des spécialisations par type fixe
 	 *       (uint64_t) laissaient `NkHash<unsigned long long>` non défini sur Android/Linux/
 	 *       Harmony. Le mélange dépend de la largeur via `sizeof`. `bool` est exclu.
+	 * @tparam T Le type entier.
 	 */
 	template <typename T>
 	struct NkHash<T, traits::NkEnableIf_t<traits::NkIsIntegral_v<T> && !traits::NkIsSame_v<T, bool>>> {
+			/** @brief Hache un entier en repliant ses bits @param key La clé @return Le hachage */
 			constexpr usize operator()(const T &key) const noexcept {
 				if constexpr (sizeof(T) <= 4) {
 					const uint32_t k = static_cast<uint32_t>(key);
@@ -64,6 +67,11 @@ namespace nkentseu {
 	 * @brief Spécialisation de NkHash pour float32.
 	 */
 	template <> struct NkHash<float32> {
+			/**
+			 * @brief Hache le motif binaire d'un float32
+			 * @param key La clé
+			 * @return Le hachage (valeurs fixes pour NaN, zéro et infinis)
+			 */
 			constexpr usize operator()(const float32 &key) const noexcept {
 				// Handle NaN and infinities
 				if (key != key)
@@ -84,6 +92,11 @@ namespace nkentseu {
 	 * @brief Spécialisation de NkHash pour float64.
 	 */
 	template <> struct NkHash<float64> {
+			/**
+			 * @brief Hache le motif binaire d'un float64
+			 * @param key La clé
+			 * @return Le hachage (valeurs fixes pour NaN, zéro et infinis)
+			 */
 			constexpr usize operator()(const float64 &key) const noexcept {
 				// Handle NaN and infinities
 				if (key != key)
@@ -105,6 +118,7 @@ namespace nkentseu {
 	 * @note Utilise l'algorithme FNV-1a pour un hachage rapide et bien distribué.
 	 */
 	template <> struct NkHash<NkString> {
+			/** @brief Hache le texte d'une chaîne (FNV-1a) @param key La chaîne @return Le hachage */
 			usize operator()(const NkString &key) const noexcept {
 				constexpr usize fnvPrime = sizeof(usize) == 8 ? 1099511628211ULL : 16777619U;
 				constexpr usize fnvOffset = sizeof(usize) == 8 ? 1465739525896755127ULL : 2166136261U;

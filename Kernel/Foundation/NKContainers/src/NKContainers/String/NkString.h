@@ -84,10 +84,10 @@ namespace nkentseu {
 			 */
 			using SizeType = usize;
 
-			/// Valeur spéciale représentant "non trouvé" ou position invalide
+			/// @brief Valeur spéciale représentant "non trouvé" ou position invalide
 			static constexpr SizeType npos = static_cast<SizeType>(-1);
 
-			/// Taille du buffer SSO : chaînes <= cette valeur stockées inline
+			/// @brief Taille du buffer SSO : chaînes <= cette valeur stockées inline
 			static constexpr SizeType SSO_SIZE = NK_STRING_SSO_SIZE;
 
 			// =================================================================
@@ -1602,6 +1602,8 @@ namespace nkentseu {
 			 * @note (08/10) La garde des opérations qui reçoivent un pointeur ou une vue pris
 			 *       dans la chaîne elle-même : s.Append(s), s += s.CStr() + k, s.Insert(5, s).
 			 *       Sans elle, la croissance libère le buffer que l'argument désigne encore.
+			 * @param p Le pointeur testé
+			 * @return Vrai si p pointe dans le buffer
 			 */
 			bool PointsInside(const char *p) const noexcept;
 

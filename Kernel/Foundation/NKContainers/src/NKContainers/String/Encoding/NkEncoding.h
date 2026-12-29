@@ -43,28 +43,28 @@ namespace nkentseu {
 		 */
 		enum class NkEncodingType {
 
-			/// Encodage inconnu ou non détecté
+			/// @brief Encodage inconnu ou non détecté
 			NK_EncodingType_Unknown,
 
-			/// ASCII standard (7 bits, 0-127)
+			/// @brief ASCII standard (7 bits, 0-127)
 			NK_EncodingType_ASCII,
 
-			/// UTF-8 : encodage variable (1-4 bytes), rétro-compatible ASCII
+			/// @brief UTF-8 : encodage variable (1-4 bytes), rétro-compatible ASCII
 			NK_EncodingType_UTF8,
 
-			/// UTF-16 Little Endian (2 ou 4 bytes par codepoint)
+			/// @brief UTF-16 Little Endian (2 ou 4 bytes par codepoint)
 			NK_EncodingType_UTF16_LE,
 
-			/// UTF-16 Big Endian (2 ou 4 bytes par codepoint)
+			/// @brief UTF-16 Big Endian (2 ou 4 bytes par codepoint)
 			NK_EncodingType_UTF16_BE,
 
-			/// UTF-32 Little Endian (4 bytes fixes par codepoint)
+			/// @brief UTF-32 Little Endian (4 bytes fixes par codepoint)
 			NK_EncodingType_UTF32_LE,
 
-			/// UTF-32 Big Endian (4 bytes fixes par codepoint)
+			/// @brief UTF-32 Big Endian (4 bytes fixes par codepoint)
 			NK_EncodingType_UTF32_BE,
 
-			/// Latin-1 / ISO-8859-1 (8 bits, 256 caractères)
+			/// @brief Latin-1 / ISO-8859-1 (8 bits, 256 caractères)
 			NK_EncodingType_Latin_1,
 		};
 
@@ -77,16 +77,16 @@ namespace nkentseu {
 		 */
 		enum class NkConversionResult {
 
-			/// Conversion réussie sans erreur
+			/// @brief Conversion réussie sans erreur
 			NK_ConversionResult_Success,
 
-			/// Source incomplète : données tronquées en fin de buffer
+			/// @brief Source incomplète : données tronquées en fin de buffer
 			NK_ConversionResult_Source_Exhausted,
 
-			/// Buffer destination trop petit pour contenir le résultat
+			/// @brief Buffer destination trop petit pour contenir le résultat
 			NK_ConversionResult_Target_Exhausted,
 
-			/// Séquence de bytes invalide dans l'encodage source
+			/// @brief Séquence de bytes invalide dans l'encodage source
 			NK_ConversionResult_Source_Illegal,
 		};
 
