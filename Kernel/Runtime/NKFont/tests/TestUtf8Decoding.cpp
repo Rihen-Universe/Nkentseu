@@ -23,7 +23,7 @@
 //  Le NEGATIF est dans le meme binaire : la copie exacte de l'ancien decodage passe par les memes mesures, et le
 //  banc doit le voir lire apres le zero et avaler l'octet qui suit un debut orphelin.
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
 //            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
 //            Copie, reproduction, modification, redistribution et usage par une

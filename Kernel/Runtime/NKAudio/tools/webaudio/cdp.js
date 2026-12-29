@@ -1,4 +1,4 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Pilote Chrome (--headless=new --mute-audio) par le protocole de debogage : lit l'etat REEL de l'AudioContext avant et
 // apres un clic (evenement d'entree de confiance), les trames demandees par le navigateur, la console et les erreurs.
 // Usage : node cdp.js <port-chrome> <url-de-la-page>

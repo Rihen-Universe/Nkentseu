@@ -17,7 +17,7 @@
 //  - Peut être inclus par NkDebugBreak.h, NkBuiltin.h, ou systèmes de logging
 //  - Conçu pour être utilisé dans des macros d'assertion type NK_ASSERT()
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
 //            Tous droits réservés.
 // =============================================================================

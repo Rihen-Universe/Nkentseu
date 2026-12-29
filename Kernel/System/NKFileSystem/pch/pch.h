@@ -5,7 +5,7 @@
 // Description :
 //   En-tête précompilé de NKFileSystem : en-têtes C et NK seulement (pas de STL).
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
 //            Tous droits réservés.
 // =============================================================================

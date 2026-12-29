@@ -32,7 +32,7 @@
 //       autre resultat sur au moins un glyphe. Sans lui, (s2) pourrait etre vert
 //       parce que la mesure ne sait pas voir le defaut.
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
 //            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
 //            Copie, reproduction, modification, redistribution et usage par une

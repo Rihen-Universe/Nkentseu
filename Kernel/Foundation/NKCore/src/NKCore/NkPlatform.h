@@ -21,7 +21,7 @@
 //  - Utilise NKPlatform/NkEndianness.h pour détection endianness
 //  - Compatible avec NKCore/Assert/NkAssert.h pour validations debug
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
 //            Tous droits réservés.
 // =============================================================================

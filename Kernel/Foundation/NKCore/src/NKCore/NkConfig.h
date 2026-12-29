@@ -20,7 +20,7 @@
 //  - Utilise NKCore/NkCGXDetect.h pour configuration graphique
 //  - Utilise NKCore/NkMacros.h pour utilitaires de préprocesseur
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
 //            Tous droits réservés.
 // =============================================================================

@@ -3,7 +3,7 @@
 // FICHIER: NKECS/Benchmark/NkECSStressTest.h
 // DESCRIPTION: Benchmark de validation production (100k entités, 50 composants).
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
 //            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
 //            Copie, reproduction, modification, redistribution et usage par une

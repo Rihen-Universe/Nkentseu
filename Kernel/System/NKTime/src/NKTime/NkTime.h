@@ -15,7 +15,7 @@
 //  - Dans les fichiers internes au module : inclure les headers spécifiques
 //  - Éviter l'inclusion multiple dans un même fichier de traduction
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
 //            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
 //            Copie, reproduction, modification, redistribution et usage par une

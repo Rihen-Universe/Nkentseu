@@ -11,7 +11,7 @@
 //  - Gestion cross-platform via détection de plateforme NKPlatform
 //  - Validation des chemins : rejet des caractères interdits Windows/Unix
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Date     : 2024-2026
 // Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
 //            Tous droits réservés.

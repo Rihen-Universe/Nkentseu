@@ -9,7 +9,7 @@
 # NkSortie SANS tampon (nk0). Meilleur de 3 essais (nk0 : 1 essai). Vers un
 # fichier, les octets de NkSortie et de la libc doivent être IDENTIQUES.
 #
-# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 # DATE : 2026-10-22
 # =============================================================================
 set -u

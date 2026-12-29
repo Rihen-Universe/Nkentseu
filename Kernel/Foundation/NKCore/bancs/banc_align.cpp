@@ -27,7 +27,7 @@
 // libc est l'objet de la mesure. Il vise la libc d'Emscripten (dlmalloc) ; il
 // se construit et se lance par banc_align.sh (em++ puis node).
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
 //            Tous droits réservés.
 // =============================================================================

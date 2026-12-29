@@ -51,7 +51,7 @@
 //   sum(scanline[0..W-1] + scanline_fill déversement) = 0 pour un contour fermé.
 //   Cela garantit que l'accumulateur revient à 0 → aucun artefact dans les zones vides.
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
 //            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
 //            Copie, reproduction, modification, redistribution et usage par une

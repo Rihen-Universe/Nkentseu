@@ -6,7 +6,7 @@
 //   Défauts du code de NKCore corrigés, chacun avec son essai (rouge avant la correction, vert après).
 //   NkDebugBreak.h est inclus EN PREMIER : c'est son ordre d'inclusion qui était fautif.
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
 //            Tous droits réservés.
 // =============================================================================

@@ -9,7 +9,7 @@
 // Panne réelle, sans crochet : sous Windows, une autre poignée verrouille le premier mégaoctet du fichier
 // (LockFileEx) : Write passe dans le tampon, le vidage est refusé ; sous Linux, /dev/full.
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
 //            Tous droits réservés.
 // =============================================================================

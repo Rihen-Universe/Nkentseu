@@ -11,7 +11,7 @@
 //  - Fallbacks portables pour les plateformes non supportées
 //  - Singleton thread-safe via initialisation statique locale (C++11+)
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
 //            Tous droits réservés.
 // =============================================================================

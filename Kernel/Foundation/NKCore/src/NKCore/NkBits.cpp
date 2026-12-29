@@ -14,7 +14,7 @@
 //  - Utilise NKCore/NkBits.h pour déclaration des méthodes
 //  - Utilise NKCore/NkTypes.h pour types portables nk_uint32, nk_uint64
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
 //            Tous droits réservés.
 // =============================================================================

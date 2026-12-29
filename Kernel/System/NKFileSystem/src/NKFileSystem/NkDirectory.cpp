@@ -11,7 +11,7 @@
 //  - Filtrage par pattern glob-style (*, ?) implémenté manuellement
 //  - Aucune dépendance STL dans l'implémentation
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Date     : 2024-2026
 // Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
 //            Tous droits réservés.

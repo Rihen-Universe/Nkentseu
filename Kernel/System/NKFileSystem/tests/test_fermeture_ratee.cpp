@@ -13,7 +13,7 @@
 //   - Linux : /dev/full accepte l'ouverture et le tampon, refuse le vidage (ENOSPC).
 // Témoin : sans verrou, la même écriture réussit et se relit à l'octet près.
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
 //            Tous droits réservés.
 // =============================================================================

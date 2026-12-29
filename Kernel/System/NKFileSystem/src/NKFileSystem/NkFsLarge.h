@@ -16,7 +16,7 @@
 // Contre-epreuve des bancs : la variable d'environnement NK_FS_MUTATION=ansi convertit TOUT par la page de code
 // locale (le comportement d'avant : l'API « A » partout).
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
 //            Tous droits réservés.
 // =============================================================================

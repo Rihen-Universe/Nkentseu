@@ -12,7 +12,7 @@
 //  - Thread-safe par conception : aucun état mutable, aucune synchronisation
 //  - Namespace unique : nkentseu (pas de sous-namespace logger)
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Date     : 2024-2026
 // Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
 //            Tous droits réservés.

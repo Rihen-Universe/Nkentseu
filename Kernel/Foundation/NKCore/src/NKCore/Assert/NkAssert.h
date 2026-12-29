@@ -21,7 +21,7 @@
 //  - Utilise NKCore/NkConfig.h pour NKENTSEU_ENABLE_ASSERTS et autres flags
 //  - Utilise NKCore/NkPlatform.h pour NKENTSEU_FILE_NAME, NKENTSEU_LINE_NUMBER, etc.
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
 //            Tous droits réservés.
 // =============================================================================

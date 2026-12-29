@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 # =============================================================================
 # audit_reglages.sh — Pour chaque champ public de configuration : QUI LE LIT ?
 #

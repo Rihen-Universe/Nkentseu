@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 #
 # banc_webaudio.sh — L'AUDIO WEB SE DEBLOQUE AU PREMIER GESTE (08/11)
 # =============================================================================

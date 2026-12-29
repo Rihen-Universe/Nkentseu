@@ -13,7 +13,7 @@
 // à plusieurs gagnants : ROUGE. (L'atomicité entre PROCESSUS est éprouvée par le banc de NKMission, deux processus
 // et 1 000 manches.)
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
 //            Tous droits réservés.
 // =============================================================================

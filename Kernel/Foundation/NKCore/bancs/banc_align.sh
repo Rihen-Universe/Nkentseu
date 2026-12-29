@@ -14,7 +14,7 @@
 # Verdict : la dernière ligne « BANC ALIGNE VERT|ROUGE » ; un arrêt de node sans
 # cette ligne compte ROUGE.
 #
-# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 # DATE : 2026-12-11
 # =============================================================================
 set -u

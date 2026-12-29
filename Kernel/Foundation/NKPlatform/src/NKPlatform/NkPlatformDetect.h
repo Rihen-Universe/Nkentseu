@@ -12,7 +12,7 @@
 //  - Fournit des macros conditionnelles d'exécution (NKENTSEU_WINDOWS_ONLY, etc.)
 //  - Aucune dépendance externe — se base uniquement sur les macros du préprocesseur.
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
 //            Tous droits réservés.
 // =============================================================================

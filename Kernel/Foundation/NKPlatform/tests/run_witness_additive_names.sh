@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 # =========================================================================
 # TEMOIN — noms de macros ADDITIFS (ARM32 / WEB)
 # =========================================================================

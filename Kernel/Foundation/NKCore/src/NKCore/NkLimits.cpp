@@ -10,7 +10,7 @@
 //  - Manipulation bit-level portable pour nk_float32 et nk_float64
 //  - Aucune dépendance à <cmath> ou <limits> pour portabilité maximale
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
 //            Tous droits réservés.
 // =============================================================================

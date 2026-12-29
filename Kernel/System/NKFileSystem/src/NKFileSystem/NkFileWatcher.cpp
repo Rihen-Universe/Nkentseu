@@ -11,7 +11,7 @@
 //  - Gestion propre des ressources : handles, threads, buffers
 //  - Conversion encodage Windows (UTF-16) vers UTF-8 pour cohérence interne
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Date     : 2024-2026
 // Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
 //            Tous droits réservés.

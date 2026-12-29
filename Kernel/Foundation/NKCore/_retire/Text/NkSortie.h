@@ -7,7 +7,7 @@
 //   (Tools/EnglishNaming/file_table.tsv). Inclure le nouveau nom ; ce renvoi sera retiré
 //   quand plus aucun fichier ne l'inclura.
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
 //            Tous droits réservés.
 // =============================================================================

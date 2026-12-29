@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 # =============================================================================
 # banc_mutex_recursif.sh — NkRecursiveMutex est-il VRAIMENT récursif sous Linux ? (09/12/2026, nkcode-173-diag)
 # Compile avec g++ le VRAI NkMutex.cpp et banc_mutex_recursif.cpp (critères m1 à m4 : voir le .cpp), puis lance le banc

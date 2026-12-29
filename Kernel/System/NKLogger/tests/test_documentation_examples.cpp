@@ -19,7 +19,7 @@
 // Contre-epreuve : remettre l'ancien nom dans un exemple ci-dessous, ou retirer
 // la conversion de NkSharedPtr : ce fichier ne compile plus.
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
 //            Tous droits réservés.
 // =============================================================================

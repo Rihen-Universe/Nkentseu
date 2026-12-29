@@ -11,7 +11,7 @@
 //   4. NkFileSystem::SetFileAttributes (Windows) ne perd pas les attributs qu'il ne gère pas ;
 //   5. NkFileWatcher renseigne OldPath sur l'événement NK_RENAMED du nouveau nom (Windows).
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
 //            Tous droits réservés.
 // =============================================================================

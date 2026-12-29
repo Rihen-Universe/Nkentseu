@@ -18,7 +18,7 @@
 //  - Utilise NKPlatform/NkFoundationLog.h pour logging interne
 //  - Headers platform-specific inclus conditionnellement
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
 //            Tous droits réservés.
 // =============================================================================

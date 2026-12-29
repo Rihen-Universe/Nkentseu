@@ -19,7 +19,7 @@
 //  - Utilise NKCore/NkTypes.h pour types fondamentaux portables
 //  - Conçu pour être appelé par les macros NK_ASSERT() du framework
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
 //            Tous droits réservés.
 // =============================================================================

@@ -20,7 +20,7 @@
 //  Le NEGATIF est dans le meme binaire : le defaut est REPRODUIT sur une copie du glyphe (le point de controle du
 //  dernier contour ramene a l'origine), et la mesure doit le voir.
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
 //            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
 //            Copie, reproduction, modification, redistribution et usage par une

@@ -18,7 +18,7 @@
 // Critères annoncés AVANT la mesure : cas 1 ROUGE (rien ne tourne) et cas 3 ROUGE (rien n'est journalisé) sur le code
 // d'avant ; cas 2 et 4 verts des deux côtés ; tout vert après la correction.
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
 //            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
 //            Copie, reproduction, modification, redistribution et usage par une

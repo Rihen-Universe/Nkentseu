@@ -16,7 +16,7 @@
 //  - Compatible avec NKCore/NkTypes.h pour les types fondamentaux
 //  - Peut être inclus avant ou après NKCore.h selon les besoins
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
 //            Tous droits réservés.
 // =============================================================================

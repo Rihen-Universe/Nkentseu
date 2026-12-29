@@ -15,7 +15,7 @@
 // Le composant de l'essai pose -1 dans sa valeur quand on le détruit : une lecture après destruction se voit.
 // Ce banc doit être ROUGE (c1) sur le code d'avant, VERT après la correction.
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
 //            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
 //            Copie, reproduction, modification, redistribution et usage par une
