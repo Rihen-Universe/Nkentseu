@@ -1,13 +1,22 @@
-// -----------------------------------------------------------------------------
-// FICHIER: NKAudio/src/NKAudio/NkAudioBackends.cpp
-// DESCRIPTION: Implémentation du NullBackend + stubs des backends natifs
-//              + enregistrement automatique dans la factory
-// Auteur: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkAudioBackends.cpp
+// =============================================================================
+// Description :
+//   Implémentation du NullBackend + stubs des backends natifs
+//   + enregistrement automatique dans la factory.
+//
 // DATE: 2026
 // VERSION: 2.0.0
 // NOTES: Le NullBackend est entièrement fonctionnel (thread de tick simulé).
 //        Les autres backends ont leurs corps vides prêts à être connectés.
-// -----------------------------------------------------------------------------
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
+// =============================================================================
 
 #include "NkAudioBackends.h"
 #include "NKCore/NkPlatform.h"
@@ -1458,8 +1467,8 @@ namespace nkentseu {
 			}
 		}
 
-		// (08/11) Le JavaScript (AudioContext, ScriptProcessor, DEBLOCAGE PAR LE PREMIER GESTE de l'utilisateur) vit dans
-		// NkWebAudioJs.h, que le banc tools/banc_webaudio.sh compile aussi : voir le defaut qui y est decrit.
+		// (08/11) Le JavaScript (AudioContext, ScriptProcessor, DEBLOCAGE PAR LE PREMIER GESTE de l'utilisateur) vit
+		// dans NkWebAudioJs.h, que le banc tools/banc_webaudio.sh compile aussi : voir le defaut qui y est decrit.
 		// ANCIEN CODE (EM_JS Init/Shutdown/Resume/Suspend, sans ecoute des gestes) : deplace la-bas, sans rien perdre.
 #include "NkWebAudioJs.h"
 
@@ -1533,8 +1542,9 @@ namespace nkentseu {
 			sRegistered = true;
 
 			// Null — toujours disponible (fallback).
-			NkAudioBackendFactory::Register(
-				"Null", []() -> NkIAudioBackend * { return memory::NkGetDefaultAllocator().New<NkNullAudioBackend>(); });
+			NkAudioBackendFactory::Register("Null", []() -> NkIAudioBackend * {
+				return memory::NkGetDefaultAllocator().New<NkNullAudioBackend>();
+			});
 
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
 			NkAudioBackendFactory::Register("WASAPI", []() -> NkIAudioBackend * {
@@ -1559,18 +1569,22 @@ namespace nkentseu {
 // symbol not found ... NkAlsaAudioBackend »), ou l'application ne demarrait pas
 // du tout, sans un mot cote applicatif.
 #if defined(NKENTSEU_PLATFORM_LINUX) && !defined(NKENTSEU_PLATFORM_HARMONYOS) && !defined(NKENTSEU_PLATFORM_ANDROID)
-			NkAudioBackendFactory::Register(
-				"ALSA", []() -> NkIAudioBackend * { return memory::NkGetDefaultAllocator().New<NkAlsaAudioBackend>(); });
+			NkAudioBackendFactory::Register("ALSA", []() -> NkIAudioBackend * {
+				return memory::NkGetDefaultAllocator().New<NkAlsaAudioBackend>();
+			});
 #endif
 
 #if defined(NKENTSEU_PLATFORM_HARMONYOS)
-			NkAudioBackendFactory::Register(
-				"OHAudio", []() -> NkIAudioBackend * { return memory::NkGetDefaultAllocator().New<NkOHAudioBackend>(); });
+			NkAudioBackendFactory::Register("OHAudio", []() -> NkIAudioBackend * {
+				return memory::NkGetDefaultAllocator().New<NkOHAudioBackend>();
+			});
 #endif
 
 #if defined(NKENTSEU_PLATFORM_ANDROID)
-			NkAudioBackendFactory::Register(
-				"AAudio", []() -> NkIAudioBackend * { return memory::NkGetDefaultAllocator().New<AAudioBackend>(); });
+			NkAudioBackendFactory::Register("AAudio", []() -> NkIAudioBackend * {
+				// AAudio : dorsal natif d'Android 8 (API 26) et plus.
+				return memory::NkGetDefaultAllocator().New<AAudioBackend>();
+			});
 			// OpenSL ES : fallback Android 24-25 (AAudio requiert 26+).
 			NkAudioBackendFactory::Register("OpenSLES", []() -> NkIAudioBackend * {
 				return memory::NkGetDefaultAllocator().New<NkOpenSLESAudioBackend>();
@@ -1578,8 +1592,9 @@ namespace nkentseu {
 #endif
 
 #if defined(NKENTSEU_PLATFORM_EMSCRIPTEN)
-			NkAudioBackendFactory::Register(
-				"WebAudio", []() -> NkIAudioBackend * { return memory::NkGetDefaultAllocator().New<NkWebAudioBackend>(); });
+			NkAudioBackendFactory::Register("WebAudio", []() -> NkIAudioBackend * {
+				return memory::NkGetDefaultAllocator().New<NkWebAudioBackend>();
+			});
 #endif
 		}
 
@@ -1587,5 +1602,6 @@ namespace nkentseu {
 } // namespace nkentseu
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

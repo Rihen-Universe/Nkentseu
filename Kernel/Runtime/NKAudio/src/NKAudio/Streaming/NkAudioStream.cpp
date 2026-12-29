@@ -1,10 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-/**
- * @File    NkAudioStream.cpp
- * @Brief   Implementations NkIAudioStream : NkWavStream, NkMemoryStream + factory.
- * @Author  TEUGUIA TADJUIDJE Rodolf Séderis
- * @License Proprietary - All Rights Reserved (see LICENSE)
- */
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkAudioStream.cpp
+// =============================================================================
+// Description :
+//   Implementations NkIAudioStream : NkWavStream, NkMemoryStream + factory.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
+// =============================================================================
 
 #include "NKAudio/Streaming/NkAudioStream.h"
 #include "NKAudio/Streaming/NkContainerAudioStream.h"
@@ -293,8 +299,8 @@ namespace nkentseu {
 					mFile.Seek(mDataStart, NkSeekOrigin::NK_BEGIN);
 					mCurFrame = 0;
 					mEOF = false;
-					logger.Info("[AiffStream] Ouvert : {0} frames, {1} Hz, {2} ch, {3} bps", mFrameCount,
-								mSampleRate, mChannels, mBitsPerSamp);
+					logger.Info("[AiffStream] Ouvert : {0} frames, {1} Hz, {2} ch, {3} bps", mFrameCount, mSampleRate,
+								mChannels, mBitsPerSamp);
 					return true;
 				} else {
 					mFile.Seek(nk_int64((chunkSize + 1) & ~1u), NkSeekOrigin::NK_CURRENT);
@@ -364,8 +370,8 @@ namespace nkentseu {
 					}
 				} else if (mBitsPerSamp == 32) {
 					for (int32 i = 0; i < cnt; ++i) {
-						const int32 v = (int32(src[0]) << 24) | (int32(src[1]) << 16) | (int32(src[2]) << 8) |
-										int32(src[3]);
+						const int32 v =
+							(int32(src[0]) << 24) | (int32(src[1]) << 16) | (int32(src[2]) << 8) | int32(src[3]);
 						dst[i] = float32(v) * (1.0f / 2147483648.0f);
 						src += 4;
 					}
@@ -519,9 +525,8 @@ namespace nkentseu {
 			// (twos/sowt/lpcm) sont streames par NkContainerAudioStream ; MP3 embarque (rare) se
 			// replie sur un decodage RAM complet (voir TryLoadMp3FromContainer, NkMP3Codec n'a
 			// pas d'API incrementale) ; tout autre codec -> nullptr (le caller retombe ailleurs).
-			if (ExtEquals(ext, "mp4") || ExtEquals(ext, "m4a") || ExtEquals(ext, "m4v") ||
-				ExtEquals(ext, "mov") || ExtEquals(ext, "webm") || ExtEquals(ext, "mkv") ||
-				ExtEquals(ext, "3gp") || ExtEquals(ext, "3g2")) {
+			if (ExtEquals(ext, "mp4") || ExtEquals(ext, "m4a") || ExtEquals(ext, "m4v") || ExtEquals(ext, "mov") ||
+				ExtEquals(ext, "webm") || ExtEquals(ext, "mkv") || ExtEquals(ext, "3gp") || ExtEquals(ext, "3g2")) {
 				auto *s = memory::NkGetDefaultAllocator().New<NkContainerAudioStream>();
 				if (s->Open(path))
 					return s;

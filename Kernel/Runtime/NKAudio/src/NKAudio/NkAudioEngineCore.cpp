@@ -1,13 +1,21 @@
-// -----------------------------------------------------------------------------
-// FICHIER: NKAudio/src/NKAudio/NkAudioEngineCore.cpp
-// DESCRIPTION: Implémentation du moteur audio AAA — pool de voix, mixage,
-//              audio 3D, gestion des effets, backend abstraction
-// Auteur: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// DATE: 2026
-// VERSION: 2.0.0
-// NOTES: Architecture lock-free pour le thread audio (temps réel).
-//        Zéro STL. Utilise NkVector et NkAtomic de la fondation.
-// -----------------------------------------------------------------------------
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkAudioEngineCore.cpp
+// =============================================================================
+// Description :
+//   Implémentation du moteur audio AAA — pool de voix, mixage,
+//   audio 3D, gestion des effets, backend abstraction
+//   DATE: 2026
+//   VERSION: 2.0.0
+//   NOTES: Architecture lock-free pour le thread audio (temps réel).
+//          Zéro STL. Utilise NkVector et NkAtomic de la fondation.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
+// =============================================================================
 
 #include "NkAudio.h"
 #include "NkAudioBackends.h"
@@ -209,7 +217,7 @@ namespace nkentseu {
 
 				// ── Source audio ─────────────────────────────────────────────
 				const NkAudioSample *sample = nullptr; ///< Non-owning
-				usize readPos = 0;					 ///< Frame position courante
+				usize readPos = 0;					   ///< Frame position courante
 				bool isProcedural = false;
 
 				// ── Paramètres de lecture ─────────────────────────────────────
@@ -493,7 +501,8 @@ namespace nkentseu {
 
 						// PAUSED inclus : une voix en pause ne doit NI avancer NI etre mixee
 						// (sinon le son continue alors que le curseur est fige).
-						if (voice.state == NkVoiceState::NK_VoiceState_Free || voice.state == NkVoiceState::NK_VoiceState_Finished ||
+						if (voice.state == NkVoiceState::NK_VoiceState_Free ||
+							voice.state == NkVoiceState::NK_VoiceState_Finished ||
 							voice.state == NkVoiceState::NK_VoiceState_Paused)
 							continue;
 
@@ -550,18 +559,18 @@ namespace nkentseu {
 							// source-frame par frame de sortie (SINON il joue trop vite/aigu — ex. 22050
 							// sur 48000 = 2,18× trop rapide). Combiné au pitch. (NormalizeSample n'étant
 							// jamais appelé, la conversion de taux se fait ICI, par voix, sans réalloc.)
-							const float32 rateRatio =
-								(config.sampleRate > 0 && s.sampleRate > 0)
-									? (float32)s.sampleRate / (float32)config.sampleRate
-									: 1.0f;
+							const float32 rateRatio = (config.sampleRate > 0 && s.sampleRate > 0)
+														  ? (float32)s.sampleRate / (float32)config.sampleRate
+														  : 1.0f;
 							const float32 step = finalPitch * rateRatio; // avance source par frame de sortie
 
-							// Determine la qualite de resampling (LINEAR / NK_ResamplingQuality_Sinc_4 / NK_ResamplingQuality_Sinc_8)
+							// Determine la qualite de resampling (LINEAR / NK_ResamplingQuality_Sinc_4 /
+							// NK_ResamplingQuality_Sinc_8)
 							NkResamplingQuality rq = config.resamplingQuality;
 							// Determine l'ordre Lanczos (a) et le nombre de taps
-							int32 sincOrder = (rq == NkResamplingQuality::NK_ResamplingQuality_Sinc_8)	  ? 8
+							int32 sincOrder = (rq == NkResamplingQuality::NK_ResamplingQuality_Sinc_8)	 ? 8
 											  : (rq == NkResamplingQuality::NK_ResamplingQuality_Sinc_4) ? 4
-																				  : 0;
+																										 : 0;
 
 							for (int32 f = 0; f < frameCount; ++f) {
 								// Lecture avec pitch
@@ -597,10 +606,9 @@ namespace nkentseu {
 										mixBuffer[f * channels + c] = a + (b - a) * frac;
 									}
 								} else {
-									// ── Mode NK_ResamplingQuality_Sinc_4 / NK_ResamplingQuality_Sinc_8 (Lanczos windowed sinc) ──
-									// Convolution avec kernel Lanczos centre sur frac.
-									// tap n in [-sincOrder+1 .. sincOrder] contribue avec
-									// kernel(n - frac, sincOrder).
+									// ── Mode NK_ResamplingQuality_Sinc_4 / NK_ResamplingQuality_Sinc_8 (Lanczos
+									// windowed sinc) ── Convolution avec kernel Lanczos centre sur frac. tap n in
+									// [-sincOrder+1 .. sincOrder] contribue avec kernel(n - frac, sincOrder).
 									float32 aF = (float32)sincOrder;
 									for (int32 c = 0; c < channels; ++c) {
 										int32 srcC = (c < sCh) ? c : sCh - 1;
@@ -843,8 +851,10 @@ namespace nkentseu {
 				return false;
 
 			// Configurer le callback
-			mImpl->backend->SetCallback(
-				[this](float32 *buf, int32 frames, int32 channels) { mImpl->AudioCallback(buf, frames, channels); });
+			mImpl->backend->SetCallback([this](float32 *buf, int32 frames, int32 channels) {
+				// Le mixage se fait dans le fil audio.
+				mImpl->AudioCallback(buf, frames, channels);
+			});
 
 			bool ok = mImpl->backend->Initialize(config.sampleRate, config.channels, config.bufferSize);
 
@@ -998,7 +1008,7 @@ namespace nkentseu {
 		// ────── Crossfade musique ────────────────────────────────────────────
 
 		NkAudioHandle NkAudioEngine::PlayMusicCrossfade(const NkAudioSample &newMusic, float32 fadeTime,
-													const NkVoiceParams &params) {
+														const NkVoiceParams &params) {
 			if (!mImpl || !mImpl->initialized || !newMusic.IsValid()) {
 				return AUDIO_HANDLE_INVALID;
 			}
@@ -1282,7 +1292,7 @@ namespace nkentseu {
 		}
 
 		void NkAudioEngine::SetListenerOrientation(float32 fx, float32 fy, float32 fz, float32 ux, float32 uy,
-												 float32 uz) {
+												   float32 uz) {
 			mImpl->listener.forward[0] = fx;
 			mImpl->listener.forward[1] = fy;
 			mImpl->listener.forward[2] = fz;
@@ -1569,5 +1579,6 @@ namespace nkentseu {
 } // namespace nkentseu
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+// Tous droits réservés.
 // ============================================================

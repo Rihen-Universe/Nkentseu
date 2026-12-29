@@ -1,12 +1,19 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// -----------------------------------------------------------------------------
-// FICHIER: NKAudio/tests/NkAudioTests.cpp
-// DESCRIPTION: Tests unitaires et exemples d'utilisation du module NKAudio
-//              Démontre l'usage type DAW / beatmaker / SFX temps réel
-// Auteur: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// DATE: 2026
-// VERSION: 2.0.0
-// -----------------------------------------------------------------------------
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkAudioTests.cpp
+// =============================================================================
+// Description :
+//   Tests unitaires et exemples d'utilisation du module NKAudio
+//   Démontre l'usage type DAW / beatmaker / SFX temps réel
+//   DATE: 2026
+//   VERSION: 2.0.0
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
+// =============================================================================
 
 #include "NKAudio/NkAudio.h"
 #include "NKAudio/NkAudioEffects.h"
@@ -258,7 +265,8 @@ static void TestAudioAnalyzer() {
 	NK_END_TEST()
 
 	NK_TEST("CalculateRms - sine wave")
-	NkAudioSample sine = NkAudioGenerator::GenerateTone(440.0f, 1.0f, NkWaveformType::NK_WaveformType_Sine, 48000, 1.0f);
+	NkAudioSample sine =
+		NkAudioGenerator::GenerateTone(440.0f, 1.0f, NkWaveformType::NK_WaveformType_Sine, 48000, 1.0f);
 	float32 rms = NkAudioAnalyzer::CalculateRms(sine);
 	// RMS d'un sinus d'amplitude 1 = 1/sqrt(2) ≈ 0.707
 	NKENTSEU_ASSERT_NEAR(rms, 0.707f, 0.02f);
@@ -266,7 +274,8 @@ static void TestAudioAnalyzer() {
 	NK_END_TEST()
 
 	NK_TEST("CalculatePeak - sine amplitude 0.8")
-	NkAudioSample sine = NkAudioGenerator::GenerateTone(440.0f, 1.0f, NkWaveformType::NK_WaveformType_Sine, 48000, 0.8f);
+	NkAudioSample sine =
+		NkAudioGenerator::GenerateTone(440.0f, 1.0f, NkWaveformType::NK_WaveformType_Sine, 48000, 0.8f);
 	float32 peak = NkAudioAnalyzer::CalculatePeak(sine);
 	NKENTSEU_ASSERT_NEAR(peak, 0.8f, 0.02f);
 	NkAudioLoader::Free(sine);
@@ -283,7 +292,8 @@ static void TestAudioAnalyzer() {
 
 	NK_TEST("ComputeFft - pic à 440Hz")
 	// Générer sinus 440Hz
-	NkAudioSample sine = NkAudioGenerator::GenerateTone(440.0f, 1.0f, NkWaveformType::NK_WaveformType_Sine, 48000, 0.8f);
+	NkAudioSample sine =
+		NkAudioGenerator::GenerateTone(440.0f, 1.0f, NkWaveformType::NK_WaveformType_Sine, 48000, 0.8f);
 	NkFftResult fft = NkAudioAnalyzer::ComputeFft(sine, 4096, 1);
 
 	// Trouver le bin de magnitude max
@@ -665,8 +675,8 @@ static void TestAudioEngine() {
 // SORTIE du moteur : l'energie de chaque canal et le signe de leur produit.
 
 struct NkPanMeasure {
-		float64 left = 0.0;  ///< somme des carres, canal gauche
-		float64 right = 0.0;  ///< somme des carres, canal droit
+		float64 left = 0.0;	   ///< somme des carres, canal gauche
+		float64 right = 0.0;   ///< somme des carres, canal droit
 		float64 product = 0.0; ///< somme de g*d : negative si un canal est inverse
 };
 

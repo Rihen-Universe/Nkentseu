@@ -1,10 +1,20 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkAudioStream.h
+// =============================================================================
+// Description :
+//   Streaming audio long (musique de fond, ambient) sans charger tout en RAM.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
+// =============================================================================
+
 #pragma once
 /**
  * @File    NkAudioStream.h
- * @Brief   Streaming audio long (musique de fond, ambient) sans charger tout en RAM.
- * @Author  TEUGUIA TADJUIDJE Rodolf Séderis
- * @License Proprietary - All Rights Reserved (see LICENSE)
  *
  * @Architecture
  *  NkIAudioStream est une interface "pull" : le caller demande N frames, le stream
@@ -53,7 +63,8 @@ namespace nkentseu {
 
 				/**
 				 * @fn ReadFrames
-				 * @brief Lit jusqu'à maxFrames trames float32 entrelacées dans outBuf, à partir de la position courante.
+				 * @brief Lit jusqu'à maxFrames trames float32 entrelacées dans outBuf, à partir de la position
+				 * courante.
 				 * @param outBuf    Tampon de sortie, d'au moins maxFrames * GetChannels() valeurs.
 				 * @param maxFrames Nombre de trames demandées.
 				 * @return Le nombre de trames écrites ; 0 à la fin du flux ou en cas d'erreur (IsEOF() les distingue).
@@ -116,7 +127,8 @@ namespace nkentseu {
 
 		/**
 		 * @class NkWavStream
-		 * @brief Flux WAV lu par morceaux dans le fichier (peu de mémoire) ; PCM entier ou flottant converti en float32.
+		 * @brief Flux WAV lu par morceaux dans le fichier (peu de mémoire) ; PCM entier ou flottant converti en
+		 * float32.
 		 * @ingroup AudioStreaming
 		 * @note Passe par NkFile, qui lit aussi les fichiers rangés dans les ressources d'un APK Android.
 		 */
@@ -176,7 +188,8 @@ namespace nkentseu {
 		 * @class NkAiffStream
 		 * @brief Flux AIFF (Apple, gros-boutiste) lu par morceaux dans le fichier, converti en float32.
 		 * @ingroup AudioStreaming
-		 * @note Le PCM 8 bits d'un AIFF est signé, contrairement à celui d'un WAV. L'AIFC compressé est refusé par Open().
+		 * @note Le PCM 8 bits d'un AIFF est signé, contrairement à celui d'un WAV. L'AIFC compressé est refusé par
+		 * Open().
 		 */
 		class NKENTSEU_AUDIO_API NkAiffStream : public NkIAudioStream {
 			public:

@@ -1,11 +1,19 @@
-// -----------------------------------------------------------------------------
-// FICHIER: NKAudio/src/NKAudio/NkAudioAnalyzer.cpp
-// DESCRIPTION: Analyse audio DSP : FFT, RMS, tempo, pitch, spectrogram
-// Auteur: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// DATE: 2026
-// VERSION: 2.0.0
-// NOTES: FFT Cooley-Tukey itérative, détection pitch YIN, tempo autocorrélation
-// -----------------------------------------------------------------------------
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkAudioAnalyzer.cpp
+// =============================================================================
+// Description :
+//   Analyse audio DSP : FFT, RMS, tempo, pitch, spectrogram
+//   DATE: 2026
+//   VERSION: 2.0.0
+//   NOTES: FFT Cooley-Tukey itérative, détection pitch YIN, tempo autocorrélation
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
+// =============================================================================
 
 #include "NkAudio.h"
 #include "NKMemory/NkAllocator.h"
@@ -183,7 +191,7 @@ namespace nkentseu {
 		// ──────────────────────────────────────────────────────────────────────
 
 		NkFftResult NkAudioAnalyzer::ComputeFft(const NkAudioSample &sample, int32 fftSize, int32 windowType,
-											memory::NkAllocator *allocator) {
+												memory::NkAllocator *allocator) {
 			NkFftResult result;
 			if (!sample.IsValid() || fftSize <= 0)
 				return result;
@@ -290,7 +298,7 @@ namespace nkentseu {
 		// ──────────────────────────────────────────────────────────────────────
 
 		void NkAudioAnalyzer::ComputeBandEnergies(const float32 *magnitudes, int32 fftSize, int32 sampleRate,
-												float32 *bands, int32 bandCount) {
+												  float32 *bands, int32 bandCount) {
 			if (!magnitudes || !bands || bandCount <= 0 || fftSize <= 0)
 				return;
 
@@ -326,7 +334,7 @@ namespace nkentseu {
 		// ──────────────────────────────────────────────────────────────────────
 
 		NkVector<NkFftResult> NkAudioAnalyzer::ComputeSpectrogram(const NkAudioSample &sample, int32 windowSize,
-															  int32 hopSize, memory::NkAllocator *allocator) {
+																  int32 hopSize, memory::NkAllocator *allocator) {
 			NkVector<NkFftResult> result;
 			if (!sample.IsValid() || windowSize <= 0 || hopSize <= 0)
 				return result;
@@ -357,7 +365,7 @@ namespace nkentseu {
 		// ──────────────────────────────────────────────────────────────────────
 
 		float32 NkAudioAnalyzer::YinPitchDetect(const float32 *data, int32 count, int32 sampleRate, float32 minFreq,
-											  float32 maxFreq) {
+												float32 maxFreq) {
 			// Plage de lags
 			int32 tauMax = (int32)((float32)sampleRate / minFreq);
 			int32 tauMin = (int32)((float32)sampleRate / maxFreq);
@@ -524,5 +532,6 @@ namespace nkentseu {
 } // namespace nkentseu
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+// Tous droits réservés.
 // ============================================================

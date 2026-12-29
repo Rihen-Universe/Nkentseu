@@ -10,23 +10,29 @@
  */
 
 // =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // NkWebAudioJs.h
 // -----------------------------------------------------------------------------
 // Le JavaScript du dorsal audio Web (Emscripten) : l'AudioContext, le ScriptProcessor, et SURTOUT le deblocage
 // par un geste de l'utilisateur.
 //
 // LE DEFAUT (08/11, « il se pourrait que le web ait des problemes avec l'audio ») : le contexte etait cree au demarrage
-// du programme, donc SANS geste de l'utilisateur. La regle de lecture automatique des navigateurs (Chrome, Edge, Firefox,
-// Safari, l'apercu WebView2 de NKCode) le laisse alors en etat « suspended » ; `resume()` appele hors d'un geste ne
-// debloque rien, et le code ne rappelait `resume()` qu'a Init et Start -- jamais au premier clic ou a la premiere
-// touche. Resultat : une page Web silencieuse, sans la moindre erreur. Mesure : tools/banc_webaudio.sh.
+// du programme, donc SANS geste de l'utilisateur. La regle de lecture automatique des navigateurs (Chrome, Edge,
+// Firefox, Safari, l'apercu WebView2 de NKCode) le laisse alors en etat « suspended » ; `resume()` appele hors d'un
+// geste ne debloque rien, et le code ne rappelait `resume()` qu'a Init et Start -- jamais au premier clic ou a la
+// premiere touche. Resultat : une page Web silencieuse, sans la moindre erreur. Mesure : tools/banc_webaudio.sh.
 //
 // LE GESTE : tant que le contexte n'est pas « running », chaque geste (clic, touche, toucher) rappelle `resume()` ; le
 // dernier ecouteur disparait quand le contexte tourne.
 // Contre-epreuve du banc : -DNK_WEBAUDIO_MUTATION_NO_UNLOCK retire l'ecoute des gestes (l'ancien comportement).
 //
 // Inclus UNE fois par NkAudioBackends.cpp (et par le banc tools/webaudio/test_webaudio.cpp).
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
 // =============================================================================
 
 #include <emscripten/emscripten.h>
@@ -61,28 +67,32 @@ EM_JS(int, NkWebAudio_JSInit, (int sampleRate, int channels, int bufferSize, int
 	}
 	var ctx = window.NkAudioCtx;
 	// Le contexte cree hors geste est « suspended » : on essaie (reussit si la page a deja eu un geste) ...
-	if (ctx.state === 'suspended')
+	if (ctx.state == = 'suspended')
 		ctx.resume();
 	// ... et sinon on attend le PREMIER geste. Seuls certains evenements comptent comme une activation de la page
 	// (clic, fin de toucher, touche) : on ecoute tous les gestes et on s'arrete des que le contexte tourne.
-	if (unlock && ctx.state !== 'running' && !window.NkAudioUnlock) {
-		var gestures = [ 'pointerdown', 'pointerup', 'mousedown', 'mouseup', 'click', 'touchstart', 'touchend', 'keydown', 'keyup' ];
+	if (unlock &&ctx.state != = 'running' && !window.NkAudioUnlock) {
+		var gestures = [
+			'pointerdown', 'pointerup', 'mousedown', 'mouseup', 'click', 'touchstart', 'touchend', 'keydown', 'keyup'
+		];
 		var removeListeners = function() {
 			for (var i = 0; i < gestures.length; ++i)
 				window.removeEventListener(gestures[i], tryResume, true);
 			window.NkAudioUnlock = null;
 		};
 		var tryResume = function() {
-			if (window.NkAudioCtx.state === 'running') {
+			if (window.NkAudioCtx.state == = 'running') {
 				removeListeners();
 				return;
 			}
 			var p = window.NkAudioCtx.resume();
 			if (p && p.then)
-				p.then(function() {
-					if (window.NkAudioCtx.state === 'running')
-						removeListeners();
-				}, function() {});
+				p.then(
+					function() {
+						if (window.NkAudioCtx.state == = 'running')
+							removeListeners();
+					},
+					function(){});
 		};
 		window.NkAudioUnlock = tryResume;
 		for (var i = 0; i < gestures.length; ++i)
@@ -140,7 +150,7 @@ EM_JS(void, NkWebAudio_JSShutdown, (), {
  * @return Rien.
  */
 EM_JS(void, NkWebAudio_JSResume, (), {
-	if (window.NkAudioCtx && window.NkAudioCtx.state === 'suspended') {
+	if (window.NkAudioCtx &&window.NkAudioCtx.state == = 'suspended') {
 		window.NkAudioCtx.resume();
 	}
 });
@@ -151,7 +161,7 @@ EM_JS(void, NkWebAudio_JSResume, (), {
  * @return Rien.
  */
 EM_JS(void, NkWebAudio_JSSuspend, (), {
-	if (window.NkAudioCtx && window.NkAudioCtx.state === 'running') {
+	if (window.NkAudioCtx &&window.NkAudioCtx.state == = 'running') {
 		window.NkAudioCtx.suspend();
 	}
 });

@@ -1,10 +1,18 @@
-// -----------------------------------------------------------------------------
-// FICHIER: NKAudio/src/NKAudio/NkAudioMixer.cpp
-// DESCRIPTION: Mixeur audio offline (composition de pistes, normalisation, fades)
-// Auteur: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// DATE: 2026
-// VERSION: 2.0.0
-// -----------------------------------------------------------------------------
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkAudioMixer.cpp
+// =============================================================================
+// Description :
+//   Mixeur audio offline (composition de pistes, normalisation, fades)
+//   DATE: 2026
+//   VERSION: 2.0.0
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
+// =============================================================================
 
 #include "NkAudio.h"
 #include "NKMemory/NkAllocator.h"
@@ -333,5 +341,6 @@ namespace nkentseu {
 } // namespace nkentseu
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+// Tous droits réservés.
 // ============================================================

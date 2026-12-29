@@ -1,10 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-/**
- * @File    NkAudioStreamPlayer.cpp
- * @Brief   Implementation du player streaming.
- * @Author  TEUGUIA TADJUIDJE Rodolf Séderis
- * @License Proprietary - All Rights Reserved (see LICENSE)
- */
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkAudioStreamPlayer.cpp
+// =============================================================================
+// Description :
+//   Implementation du player streaming.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
+// =============================================================================
 
 #include "NKAudio/Streaming/NkAudioStreamPlayer.h"
 #include "NKMemory/NkAllocator.h"
@@ -63,7 +69,10 @@ namespace nkentseu {
 			mPaused = false;
 			mRunning = true;
 
-			mThread = std::thread([this] { DecoderThreadProc(); });
+			mThread = std::thread([this] {
+				// Le fil du decodeur.
+				DecoderThreadProc();
+			});
 			logger.Info("[StreamPlayer] Init OK : {0} Hz, {1} ch, ring buffer {2} frames.", sampleRate, channels,
 						ringBufferFrames);
 			return true;
@@ -223,8 +232,8 @@ namespace nkentseu {
 				memory::NkAlloc(usize(kChunkFrames) * 8 * sizeof(float32), nullptr, sizeof(float32)));
 			// Buffer de sortie du rééchantillonnage (taux natif -> taux du device).
 			constexpr int32 kResCap = kChunkFrames + 16;
-			float32 *resBuf = static_cast<float32 *>(
-				memory::NkAlloc(usize(kResCap) * 8 * sizeof(float32), nullptr, sizeof(float32)));
+			float32 *resBuf =
+				static_cast<float32 *>(memory::NkAlloc(usize(kResCap) * 8 * sizeof(float32), nullptr, sizeof(float32)));
 			if (!scratch || !resBuf) {
 				logger.Error("[StreamPlayer] Allocation scratch buffer echec.");
 				if (scratch)
@@ -259,7 +268,7 @@ namespace nkentseu {
 				NkIAudioStream *stream = nullptr;
 				bool loop = false;
 				int32 streamCh = 0;
-					int32 streamRate = 0;
+				int32 streamRate = 0;
 				{
 					std::lock_guard<std::mutex> lock(mStreamMutex);
 					stream = mStream;
@@ -288,22 +297,25 @@ namespace nkentseu {
 				int32 srcToRead = kChunkFrames;
 				if (doResample && ratio < 1.0) {
 					srcToRead = (int32)((double)kChunkFrames * ratio) + 2;
-					if (srcToRead > kChunkFrames) srcToRead = kChunkFrames;
-					if (srcToRead < 2) srcToRead = 2;
+					if (srcToRead > kChunkFrames)
+						srcToRead = kChunkFrames;
+					if (srcToRead < 2)
+						srcToRead = 2;
 				}
 				int32 nRead = stream->ReadFrames(scratch, srcToRead);
 				if (nRead == 0) {
 					if (loop) {
 						stream->Seek(0);
 						resFrac = 0.0; // reset resampler (evite un clic a la boucle)
-						for (int32 c = 0; c < 8; ++c) resPrev[c] = 0.0f;
+						for (int32 c = 0; c < 8; ++c)
+							resPrev[c] = 0.0f;
 						continue;
 					} else {
 						mActive = false;
 						continue;
 					}
 				}
-				
+
 				// Reechantillonnage lineaire natif -> device (etat persistant resFrac/resPrev).
 				const float32 *outSrc = scratch;
 				int32 outFrames = nRead;
@@ -312,8 +324,10 @@ namespace nkentseu {
 					int32 of = 0;
 					while (of < kResCap) {
 						int32 i = (int32)pos;
-						if ((double)i > pos) i -= 1; // vrai floor (pos peut etre negatif)
-						if (i > nRead - 2) break;   // il faut l'echantillon i+1 <= nRead-1
+						if ((double)i > pos)
+							i -= 1; // vrai floor (pos peut etre negatif)
+						if (i > nRead - 2)
+							break; // il faut l'echantillon i+1 <= nRead-1
 						const double f = pos - (double)i;
 						for (int32 c = 0; c < streamCh; ++c) {
 							const float32 a = (i < 0) ? resPrev[c] : scratch[usize(i) * usize(streamCh) + c];
@@ -331,7 +345,7 @@ namespace nkentseu {
 				}
 				if (outFrames <= 0)
 					continue;
-				
+
 				// Conversion canaux (mono<->stereo) + ecriture ring buffer.
 				int32 wIdx = wPos % mRingFrames;
 				int32 left = outFrames;

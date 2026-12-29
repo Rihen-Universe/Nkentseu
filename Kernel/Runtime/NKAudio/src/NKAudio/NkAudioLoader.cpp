@@ -1,12 +1,19 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// -----------------------------------------------------------------------------
-// FICHIER: NKAudio/src/NKAudio/NkAudioLoader.cpp
-// DESCRIPTION: Implémentation du chargeur audio (WAV natif, stubs MP3/OGG/FLAC)
-// Auteur: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// DATE: 2026
-// VERSION: 2.0.0
-// NOTES: Zéro STL. Décodeurs intégrés inline (pas de dépendances externes).
-// -----------------------------------------------------------------------------
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkAudioLoader.cpp
+// =============================================================================
+// Description :
+//   Implémentation du chargeur audio (WAV natif, stubs MP3/OGG/FLAC)
+//   DATE: 2026
+//   VERSION: 2.0.0
+//   NOTES: Zéro STL. Décodeurs intégrés inline (pas de dépendances externes).
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
+// =============================================================================
 
 // ============================================================
 // INCLUDES
@@ -256,7 +263,7 @@ namespace nkentseu {
 		}
 
 		NkAudioSample NkAudioLoader::LoadFromMemory(const uint8 *data, usize size, NkAudioFormat format,
-												memory::NkAllocator *allocator) {
+													memory::NkAllocator *allocator) {
 			NkAudioSample invalid{};
 			if (!data || size == 0)
 				return invalid;
@@ -650,5 +657,6 @@ namespace nkentseu {
 } // namespace nkentseu
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+// Tous droits réservés.
 // ============================================================

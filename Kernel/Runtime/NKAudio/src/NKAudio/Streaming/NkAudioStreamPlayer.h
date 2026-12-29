@@ -1,10 +1,20 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkAudioStreamPlayer.h
+// =============================================================================
+// Description :
+//   Player audio streame : decoder thread + ring buffer + crossfade + loop.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
+// =============================================================================
+
 #pragma once
 /**
  * @File    NkAudioStreamPlayer.h
- * @Brief   Player audio streame : decoder thread + ring buffer + crossfade + loop.
- * @Author  TEUGUIA TADJUIDJE Rodolf Séderis
- * @License Proprietary - All Rights Reserved (see LICENSE)
  *
  * @Architecture
  *  Le NkAudioStreamPlayer maintient :
@@ -41,8 +51,8 @@ namespace nkentseu {
 
 		/**
 		 * @class NkAudioStreamPlayer
-		 * @brief Lecteur en continu : un fil de décodage remplit un tampon circulaire depuis un NkIAudioStream, et le fil
-		 *        audio y puise ses trames par ReadFrames(), sans verrou.
+		 * @brief Lecteur en continu : un fil de décodage remplit un tampon circulaire depuis un NkIAudioStream, et le
+		 * fil audio y puise ses trames par ReadFrames(), sans verrou.
 		 * @ingroup AudioStreaming
 		 * @note Un seul producteur (le fil de décodage) et un seul consommateur (le fil audio). Play() prend possession
 		 *       du flux reçu.
@@ -76,7 +86,8 @@ namespace nkentseu {
 				 *               OpenAudioStream()) : le lecteur en prend possession et le libère par
 				 *               memory::NkGetDefaultAllocator().Delete() à Stop(), Shutdown() ou au Play() suivant.
 				 * @param loop   true : reprendre au début à la fin du flux, sans fin.
-				 * @return false si Init() n'a pas réussi ou si stream est nul (le flux n'est alors pas pris) ; true sinon.
+				 * @return false si Init() n'a pas réussi ou si stream est nul (le flux n'est alors pas pris) ; true
+				 * sinon.
 				 */
 				bool Play(NkIAudioStream *stream, bool loop = false) noexcept;
 
@@ -107,8 +118,8 @@ namespace nkentseu {
 				 * @brief Lit jusqu'a maxFrames frames depuis le ring buffer.
 				 * Appel attendu depuis le thread audio - lock-free en lecture.
 				 * Retourne le nombre de frames effectivement ecrites.
-				 * @param outBuf    Tampon de sortie de maxFrames * canaux valeurs, entrelacées ; le volume y est appliqué et
-				 *                  ce qui manque est complété par du silence.
+				 * @param outBuf    Tampon de sortie de maxFrames * canaux valeurs, entrelacées ; le volume y est
+				 * appliqué et ce qui manque est complété par du silence.
 				 * @param maxFrames Nombre de trames demandées par le dorsal.
 				 * @return Le nombre de trames réellement tirées du tampon ; 0 en pause, avant Init() ou tampon vide.
 				 */

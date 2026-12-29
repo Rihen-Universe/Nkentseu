@@ -1,10 +1,20 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkFLACCodec.h
+// =============================================================================
+// Description :
+//   Decodeur FLAC (Free Lossless Audio Codec) from scratch.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
+// =============================================================================
+
 #pragma once
 /**
  * @File    NkFLACCodec.h
- * @Brief   Decodeur FLAC (Free Lossless Audio Codec) from scratch.
- * @Author  TEUGUIA TADJUIDJE Rodolf Séderis
- * @License Proprietary - All Rights Reserved (see LICENSE)
  *
  * @Reference
  *  Spec officielle Xiph.org : https://xiph.org/flac/format.html
@@ -35,9 +45,11 @@ namespace nkentseu {
 
 		/**
 		 * @class NkFLACCodec
-		 * @brief Décodeur FLAC sans dépendance : un fichier FLAC entier en mémoire devient un NkAudioSample float32 entrelacé.
+		 * @brief Décodeur FLAC sans dépendance : un fichier FLAC entier en mémoire devient un NkAudioSample float32
+		 * entrelacé.
 		 * @ingroup AudioCodecs
-		 * @note Classe sans état : seulement des fonctions statiques. Appelée par NkAudioLoader pour NkAudioFormat::NK_AudioFormat_FLAC.
+		 * @note Classe sans état : seulement des fonctions statiques. Appelée par NkAudioLoader pour
+		 * NkAudioFormat::NK_AudioFormat_FLAC.
 		 */
 		class NKENTSEU_AUDIO_API NkFLACCodec {
 			public:
@@ -52,7 +64,7 @@ namespace nkentseu {
 				 *          Le caller libere via NkAudioLoader::Free() ou sample.Free().
 				 */
 				static NkAudioSample Decode(const uint8 *data, usize size,
-										  memory::NkAllocator *allocator = nullptr) noexcept;
+											memory::NkAllocator *allocator = nullptr) noexcept;
 		};
 
 	} // namespace audio

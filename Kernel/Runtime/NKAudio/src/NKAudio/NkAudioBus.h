@@ -1,10 +1,19 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkAudioBus.h
+// =============================================================================
+// Description :
+//   Audio Bus hierarchique (Master -> SFX/Music/Voice/UI -> voix).
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
+// =============================================================================
+
 /**
  * @File    NkAudioBus.h
- * @Brief   Audio Bus hierarchique (Master -> SFX/Music/Voice/UI -> voix).
- *
- * @Author  TEUGUIA TADJUIDJE Rodolf Séderis
- * @License Proprietary - All Rights Reserved (see LICENSE)
  *
  * @Description
  *  Architecture style FMOD/Wwise : les voix sont routees vers des buses
@@ -177,8 +186,8 @@ namespace nkentseu {
 				 * @fn AddEffect
 				 * @brief Ajoute un effet a la chaine du bus.
 				 * @return true si succes, false si chaine pleine (MAX_EFFECTS).
-				 * @param effect Effet ajouté en fin de chaîne ; il reste à l'appelant, le bus ne le détruit pas. nullptr
-				 *               est refusé.
+				 * @param effect Effet ajouté en fin de chaîne ; il reste à l'appelant, le bus ne le détruit pas.
+				 * nullptr est refusé.
 				 */
 				bool AddEffect(NkIAudioEffect *effect) noexcept;
 				/**
@@ -212,8 +221,8 @@ namespace nkentseu {
 				 * @param sourceBus  Bus source declencheur (e.g. "Voice")
 				 * @param amount     Force du ducking [0..1] (1 = silence quand actif)
 				 * @param threshold  Niveau RMS du source au-dessus duquel ducker
-				 * @note Le seuil est seulement mémorisé : aujourd'hui le ducking se déclenche dès que le bus source a une
-				 *       voix active (HasActiveVoice()), quel que soit son niveau.
+				 * @note Le seuil est seulement mémorisé : aujourd'hui le ducking se déclenche dès que le bus source a
+				 * une voix active (HasActiveVoice()), quel que soit son niveau.
 				 */
 				void SetSidechainFromBus(NkAudioBus *sourceBus, float32 amount = 0.7f,
 										 float32 threshold = 0.05f) noexcept;
@@ -238,8 +247,8 @@ namespace nkentseu {
 				 * @fn ProcessChain
 				 * @brief Applique au tampon la chaîne d'effets du bus, puis son volume effectif (prévu pour le fil
 				 *        audio, qui ne l'appelle pas encore).
-				 * @param outBuf   Tampon entrelacé, traité sur place : les effets de la chaîne, puis le volume effectif ;
-				 *                 mis à zéro si le bus est muet.
+				 * @param outBuf   Tampon entrelacé, traité sur place : les effets de la chaîne, puis le volume effectif
+				 * ; mis à zéro si le bus est muet.
 				 * @param frames   Nombre de trames du tampon.
 				 * @param channels Nombre de canaux entrelacés.
 				 * @note Le moteur n'appelle pas encore cette fonction : il applique seulement GetEffectiveVolume() à

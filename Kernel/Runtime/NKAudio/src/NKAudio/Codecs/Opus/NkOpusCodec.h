@@ -1,10 +1,20 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkOpusCodec.h
+// =============================================================================
+// Description :
+//   Decodeur Opus (.opus / Ogg-Opus, RFC 6716 + 7845) pour NKAudio.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
+// =============================================================================
+
 #pragma once
 /**
  * @File    NkOpusCodec.h
- * @Brief   Decodeur Opus (.opus / Ogg-Opus, RFC 6716 + 7845) pour NKAudio.
- * @Author  TEUGUIA TADJUIDJE Rodolf Séderis
- * @License Proprietary - All Rights Reserved (see LICENSE)
  *
  * @Architecture
  *  Fine couche d'adaptation au-dessus du decodeur Opus from-scratch de
@@ -27,11 +37,11 @@ namespace nkentseu {
 
 		/**
 		 * @class NkOpusCodec
-		 * @brief Décodeur Opus (fichier .opus, Ogg-Opus) : adapte le décodeur de NKMedia et rend un NkAudioSample float32
-		 *        entrelacé à 48 kHz.
+		 * @brief Décodeur Opus (fichier .opus, Ogg-Opus) : adapte le décodeur de NKMedia et rend un NkAudioSample
+		 * float32 entrelacé à 48 kHz.
 		 * @ingroup AudioCodecs
-		 * @note Classe sans état : seulement des fonctions statiques. Limites héritées de NKMedia : mono seulement, mode
-		 *       hybride SILK+CELT refusé.
+		 * @note Classe sans état : seulement des fonctions statiques. Limites héritées de NKMedia : mono seulement,
+		 * mode hybride SILK+CELT refusé.
 		 */
 		class NKENTSEU_AUDIO_API NkOpusCodec {
 			public:
@@ -45,7 +55,7 @@ namespace nkentseu {
 				 * @return  NkAudioSample valide si decode OK, vide sinon.
 				 */
 				static NkAudioSample Decode(const uint8 *data, usize size,
-										  memory::NkAllocator *allocator = nullptr) noexcept;
+											memory::NkAllocator *allocator = nullptr) noexcept;
 		};
 
 	} // namespace audio

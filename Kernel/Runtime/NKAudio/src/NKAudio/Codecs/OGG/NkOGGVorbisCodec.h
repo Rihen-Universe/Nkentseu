@@ -1,10 +1,20 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkOGGVorbisCodec.h
+// =============================================================================
+// Description :
+//   Decodeur OGG Vorbis from-scratch (port stb_vorbis adapte Nkentseu).
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
+// =============================================================================
+
 #pragma once
 /**
  * @File    NkOGGVorbisCodec.h
- * @Brief   Decodeur OGG Vorbis from-scratch (port stb_vorbis adapte Nkentseu).
- * @Author  TEUGUIA TADJUIDJE Rodolf Séderis
- * @License Proprietary - All Rights Reserved (see LICENSE)
  *
  * @Reference
  *  Algorithme adapte de stb_vorbis.c v1.22 par Sean Barrett (Public Domain).
@@ -47,10 +57,11 @@ namespace nkentseu {
 
 		/**
 		 * @class NkOGGVorbisCodec
-		 * @brief Décodeur Ogg Vorbis sans dépendance : un fichier .ogg entier en mémoire devient un NkAudioSample float32
-		 *        entrelacé.
+		 * @brief Décodeur Ogg Vorbis sans dépendance : un fichier .ogg entier en mémoire devient un NkAudioSample
+		 * float32 entrelacé.
 		 * @ingroup AudioCodecs
-		 * @note Classe sans état : seulement des fonctions statiques. Appelée par NkAudioLoader pour NkAudioFormat::NK_AudioFormat_OGG.
+		 * @note Classe sans état : seulement des fonctions statiques. Appelée par NkAudioLoader pour
+		 * NkAudioFormat::NK_AudioFormat_OGG.
 		 */
 		class NKENTSEU_AUDIO_API NkOGGVorbisCodec {
 			public:
@@ -63,7 +74,7 @@ namespace nkentseu {
 				 * @return  NkAudioSample valide si decode OK, vide sinon.
 				 */
 				static NkAudioSample Decode(const uint8 *data, usize size,
-										  memory::NkAllocator *allocator = nullptr) noexcept;
+											memory::NkAllocator *allocator = nullptr) noexcept;
 
 				/**
 				 * @brief Encode un NkAudioSample en buffer .ogg memoire.

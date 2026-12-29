@@ -1,12 +1,20 @@
-// -----------------------------------------------------------------------------
-// FICHIER: NKAudio/src/NKAudio/NkAudioBackends.h
-// DESCRIPTION: Backends audio natifs (WASAPI, CoreAudio, ALSA, Null)
-//              Stubs complets prêts à connecter aux API système
-// Auteur: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// DATE: 2026
-// VERSION: 2.0.0
-// NOTES: Chaque backend est enregistré automatiquement via NK_REGISTER_AUDIO_BACKEND
-// -----------------------------------------------------------------------------
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkAudioBackends.h
+// =============================================================================
+// Description :
+//   Backends audio natifs (WASAPI, CoreAudio, ALSA, Null)
+//   Stubs complets prêts à connecter aux API système
+//   DATE: 2026
+//   VERSION: 2.0.0
+//   NOTES: Chaque backend est enregistré automatiquement via NK_REGISTER_AUDIO_BACKEND
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
+// =============================================================================
 
 #pragma once
 
@@ -159,7 +167,8 @@ namespace nkentseu {
 				/**
 				 * @fn GetImpl
 				 * @brief Donne l'état natif WASAPI (client, rendu, événement, fil) au fil audio du .cpp.
-				 * @return Le pointeur interne, alloué par le constructeur et libéré par le destructeur : ne pas le libérer.
+				 * @return Le pointeur interne, alloué par le constructeur et libéré par le destructeur : ne pas le
+				 * libérer.
 				 */
 				WasapiImpl *GetImpl() noexcept {
 					return mImpl;
@@ -724,5 +733,6 @@ namespace nkentseu {
 #endif // NKENTSEU_NKAUDIO_SRC_NKAUDIO_NKAUDIOBACKENDS_H
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+// Tous droits réservés.
 // ============================================================

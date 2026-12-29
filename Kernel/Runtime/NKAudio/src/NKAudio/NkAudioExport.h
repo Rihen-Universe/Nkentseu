@@ -1,11 +1,19 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkAudioExport.h
 // =============================================================================
-// NKAudio/NkAudioExport.h — Shim de compatibilité (DEPRECATED)
-// -----------------------------------------------------------------------------
+// Description :
+// Shim de compatibilité (DEPRECATED).
 // Ce fichier existe uniquement pour ne pas casser le code historique qui
 // incluait NkAudioExport.h. La vraie API publique est dans NkAudioApi.h.
 //
 // Nouveau code : utiliser DIRECTEMENT NkAudioApi.h.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
 // =============================================================================
 
 #pragma once

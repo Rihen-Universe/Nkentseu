@@ -1,10 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-/**
- * @File   TestAudioFormats.cpp
- * @Brief  Test MP3 sur .mpga + OGG skeleton sur .ogg.
- * @Author TEUGUIA TADJUIDJE Rodolf Séderis
- * @License Proprietary - All Rights Reserved (see LICENSE)
- */
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// TestAudioFormats.cpp
+// =============================================================================
+// Description :
+//   Test MP3 sur .mpga + OGG skeleton sur .ogg.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
+// =============================================================================
 #include "NKAudio/NkAudio.h"
 #include "NKAudio/Codecs/MP3/NkMP3Codec.h"
 #include "NKAudio/Codecs/OGG/NkOGGVorbisCodec.h"

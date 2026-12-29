@@ -1,12 +1,20 @@
-// -----------------------------------------------------------------------------
-// FICHIER: NKAudio/src/NKAudio/NkAudioGenerator.cpp
-// DESCRIPTION: Synthèse audio procédurale (oscillateurs, drums, enveloppes)
-//              Moteur de synthèse pour DAW, beatmakers, SFX temps réel
-// Auteur: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// DATE: 2026
-// VERSION: 2.0.0
-// NOTES: Zéro STL. Implémentation AAA-grade des générateurs de sons.
-// -----------------------------------------------------------------------------
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkAudioGenerator.cpp
+// =============================================================================
+// Description :
+//   Synthèse audio procédurale (oscillateurs, drums, enveloppes)
+//   Moteur de synthèse pour DAW, beatmakers, SFX temps réel
+//   DATE: 2026
+//   VERSION: 2.0.0
+//   NOTES: Zéro STL. Implémentation AAA-grade des générateurs de sons.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
+// =============================================================================
 
 // ============================================================
 // INCLUDES
@@ -162,7 +170,8 @@ namespace nkentseu {
 		// ──────────────────────────────────────────────────────────────────────
 
 		NkAudioSample NkAudioGenerator::GenerateTone(float32 frequency, float32 duration, NkWaveformType waveform,
-												 int32 sampleRate, float32 amplitude, memory::NkAllocator *allocator) {
+													 int32 sampleRate, float32 amplitude,
+													 memory::NkAllocator *allocator) {
 			NkAudioSample result{};
 			if (frequency <= 0.0f || duration <= 0.0f || sampleRate <= 0)
 				return result;
@@ -209,7 +218,7 @@ namespace nkentseu {
 		// ──────────────────────────────────────────────────────────────────────
 
 		NkAudioSample NkAudioGenerator::GenerateNoise(float32 duration, NkWaveformType type, int32 sampleRate,
-												  float32 amplitude, memory::NkAllocator *allocator) {
+													  float32 amplitude, memory::NkAllocator *allocator) {
 			return GenerateTone(440.0f, duration, type, sampleRate, amplitude, allocator);
 		}
 
@@ -218,7 +227,7 @@ namespace nkentseu {
 		// ──────────────────────────────────────────────────────────────────────
 
 		NkAudioSample NkAudioGenerator::GenerateChirp(float32 startFreq, float32 endFreq, float32 duration,
-												  int32 sampleRate, memory::NkAllocator *allocator) {
+													  int32 sampleRate, memory::NkAllocator *allocator) {
 			NkAudioSample result{};
 			if (duration <= 0.0f || sampleRate <= 0)
 				return result;
@@ -256,8 +265,8 @@ namespace nkentseu {
 		// ──────────────────────────────────────────────────────────────────────
 
 		NkAudioSample NkAudioGenerator::GenerateChord(const float32 *frequencies, int32 count, float32 duration,
-												  const float32 *amplitudes, int32 sampleRate,
-												  memory::NkAllocator *allocator) {
+													  const float32 *amplitudes, int32 sampleRate,
+													  memory::NkAllocator *allocator) {
 			NkAudioSample result{};
 			if (!frequencies || count <= 0 || duration <= 0.0f || sampleRate <= 0)
 				return result;
@@ -402,8 +411,8 @@ namespace nkentseu {
 		// ──────────────────────────────────────────────────────────────────────
 
 		NkAudioSample NkAudioGenerator::GenerateKick(float32 duration, float32 startFreq, float32 endFreq,
-												 float32 clickAttack, int32 sampleRate,
-												 memory::NkAllocator *allocator) {
+													 float32 clickAttack, int32 sampleRate,
+													 memory::NkAllocator *allocator) {
 			NkAudioSample result{};
 			if (duration <= 0.0f || sampleRate <= 0)
 				return result;
@@ -462,7 +471,7 @@ namespace nkentseu {
 		// ──────────────────────────────────────────────────────────────────────
 
 		NkAudioSample NkAudioGenerator::GenerateSnare(float32 duration, float32 toneFreq, float32 noiseMix,
-												  int32 sampleRate, memory::NkAllocator *allocator) {
+													  int32 sampleRate, memory::NkAllocator *allocator) {
 			NkAudioSample result{};
 			if (duration <= 0.0f || sampleRate <= 0)
 				return result;
@@ -508,7 +517,7 @@ namespace nkentseu {
 		// ──────────────────────────────────────────────────────────────────────
 
 		NkAudioSample NkAudioGenerator::GenerateHihat(float32 duration, bool closed, int32 sampleRate,
-												  memory::NkAllocator *allocator) {
+													  memory::NkAllocator *allocator) {
 			NkAudioSample result{};
 			if (duration <= 0.0f || sampleRate <= 0)
 				return result;
@@ -555,5 +564,6 @@ namespace nkentseu {
 } // namespace nkentseu
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+// Tous droits réservés.
 // ============================================================

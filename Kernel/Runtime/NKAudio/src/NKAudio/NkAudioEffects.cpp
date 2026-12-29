@@ -1,10 +1,18 @@
-// -----------------------------------------------------------------------------
-// FICHIER: NKAudio/src/NKAudio/NkAudioEffects.cpp
-// DESCRIPTION: Implémentation des effets DSP AAA
-// Auteur: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// DATE: 2026
-// VERSION: 2.0.0
-// -----------------------------------------------------------------------------
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkAudioEffects.cpp
+// =============================================================================
+// Description :
+//   Implémentation des effets DSP AAA
+//   DATE: 2026
+//   VERSION: 2.0.0
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
+// =============================================================================
 
 #include "NkAudioEffects.h"
 #include "NKMemory/NkAllocator.h"
@@ -74,7 +82,7 @@ namespace nkentseu {
 		// ====================================================================
 
 		NkDelayEffect::NkDelayEffect(float32 delayTime, float32 feedback, float32 wet, int32 sampleRate,
-								 memory::NkAllocator *allocator)
+									 memory::NkAllocator *allocator)
 			: mDelayTime(delayTime), mFeedback(Clampf(feedback, 0.0f, 0.99f)), mSampleRate(sampleRate),
 			  mAllocator(allocator) {
 			mWetMix = wet;
@@ -503,7 +511,8 @@ namespace nkentseu {
 		// BIQUAD FILTER
 		// ====================================================================
 
-		NkBiquadFilter::NkBiquadFilter(FilterType type, float32 cutoffHz, float32 qFactor, float32 gainDb, int32 sampleRate)
+		NkBiquadFilter::NkBiquadFilter(FilterType type, float32 cutoffHz, float32 qFactor, float32 gainDb,
+									   int32 sampleRate)
 			: mType(type), mCutoffHz(cutoffHz), mQ(qFactor), mGainDb(gainDb), mSampleRate(sampleRate) {
 			mZ1[0] = mZ1[1] = 0.0f;
 			mZ2[0] = mZ2[1] = 0.0f;
@@ -674,9 +683,12 @@ namespace nkentseu {
 		// ====================================================================
 
 		NkEq3BandEffect::NkEq3BandEffect(const Params &params, int32 sampleRate)
-			: mLowShelf(NkBiquadFilter::FilterType::NK_FilterType_Low_Shelf, params.lowFreq, 0.707f, params.lowGainDb, sampleRate),
-			  mMidPeak(NkBiquadFilter::FilterType::NK_FilterType_Peak_Eq, params.midFreq, params.midQ, params.midGainDb, sampleRate),
-			  mHighShelf(NkBiquadFilter::FilterType::NK_FilterType_High_Shelf, params.highFreq, 0.707f, params.highGainDb, sampleRate) {
+			: mLowShelf(NkBiquadFilter::FilterType::NK_FilterType_Low_Shelf, params.lowFreq, 0.707f, params.lowGainDb,
+						sampleRate),
+			  mMidPeak(NkBiquadFilter::FilterType::NK_FilterType_Peak_Eq, params.midFreq, params.midQ, params.midGainDb,
+					   sampleRate),
+			  mHighShelf(NkBiquadFilter::FilterType::NK_FilterType_High_Shelf, params.highFreq, 0.707f,
+						 params.highGainDb, sampleRate) {
 		}
 
 		void NkEq3BandEffect::Process(float32 *buffer, int32 frameCount, int32 channels) {
@@ -761,7 +773,7 @@ namespace nkentseu {
 		// ====================================================================
 
 		NkChorusEffect::NkChorusEffect(float32 rate, float32 depth, float32 feedback, float32 wet, int32 sampleRate,
-								   memory::NkAllocator *allocator)
+									   memory::NkAllocator *allocator)
 			: mRate(rate), mDepth(depth), mFeedback(feedback), mLfoPhase(0.0f), mSampleRate(sampleRate),
 			  mAllocator(allocator) {
 			mWetMix = wet;
@@ -842,5 +854,6 @@ namespace nkentseu {
 } // namespace nkentseu
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+// Tous droits réservés.
 // ============================================================

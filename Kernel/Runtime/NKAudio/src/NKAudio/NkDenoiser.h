@@ -1,6 +1,8 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkDenoiser.h
 // =============================================================================
-// NKAudio/NkDenoiser.h
-// -----------------------------------------------------------------------------
+// Description :
 // DÉBRUITAGE + NORMALISATION hors-ligne (from-scratch, zero-STL). Chaîne :
 //   passe-haut (DC/rumble) → SOUSTRACTION SPECTRALE (STFT + FFT maison, profil de
 //   bruit estimé sur le début) → noise gate (résidu dans les silences) →
@@ -8,7 +10,11 @@
 // Conçu pour nettoyer un enregistrement micro (NkAudioCapture → WAV). Traite chaque
 // canal indépendamment. Pas de temps réel (buffer complet) — usage outil/offline.
 //
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
 // =============================================================================
 #pragma once
 
@@ -92,8 +98,8 @@ namespace nkentseu {
 				// Auto-test headless : bruit blanc + sinus → le plancher de bruit chute, le sinus survit.
 				/**
 				 * @fn SelfTest
-				 * @brief Auto-test sans fenêtre : un sinus noyé dans un bruit blanc garde son sinus et perd son bruit, et un
-				 *        signal faible est remonté par la normalisation.
+				 * @brief Auto-test sans fenêtre : un sinus noyé dans un bruit blanc garde son sinus et perd son bruit,
+				 * et un signal faible est remonté par la normalisation.
 				 * @return true si les trois mesures passent (niveau efficace du bruit de queue baissé de plus de 30 %,
 				 *         celui du sinus gardé à plus de 50 %, crête remontée au-dessus de 0,5).
 				 */

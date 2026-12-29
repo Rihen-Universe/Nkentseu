@@ -1,9 +1,19 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkMP3Codec.cpp
+// =============================================================================
+// Description :
+//   Decodeur MP3 (MPEG-1/2 Layer 3) en style Nkentseu.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
+// =============================================================================
+
 /**
  * @File    NkMP3Codec.cpp
- * @Brief   Decodeur MP3 (MPEG-1/2 Layer 3) en style Nkentseu.
- * @Author  TEUGUIA TADJUIDJE Rodolf Séderis
- * @License Proprietary - All Rights Reserved (see LICENSE)
  *
  * @Acknowledgments
  *  Structure algorithmique et tables empruntees de minimp3 (CC0 public
@@ -1310,12 +1320,18 @@ namespace nkentseu {
 		}                                                                                                              \
 	}
 					S0(0)
-					S2(1) S1(2) S2(3) S1(4) S2(5) S1(6) S2(7)
+					S2(1)
+					S1(2)
+					S2(3)
+					S1(4)
+					S2(5)
+					S1(6)
+					S2(7)
 #undef LOAD
 #undef S0
 #undef S1
 #undef S2
-						dstr[(15 - i) * nch] = Mp3dScalePcm(a[1]);
+					dstr[(15 - i) * nch] = Mp3dScalePcm(a[1]);
 					dstr[(17 + i) * nch] = Mp3dScalePcm(b[1]);
 					dstl[(15 - i) * nch] = Mp3dScalePcm(a[0]);
 					dstl[(17 + i) * nch] = Mp3dScalePcm(b[0]);

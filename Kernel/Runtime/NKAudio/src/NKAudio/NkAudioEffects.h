@@ -1,11 +1,20 @@
-// -----------------------------------------------------------------------------
-// FICHIER: NKAudio/src/NKAudio/NkAudioEffects.h
-// DESCRIPTION: Effets DSP AAA — Delay, Reverb, Compressor, Filters, EQ, etc.
-//              Implémentations concrètes de NkIAudioEffect, STL-free
-// Auteur: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkAudioEffects.h
+// =============================================================================
+// Description :
+//   Effets DSP AAA — Delay, Reverb, Compressor, Filters, EQ, etc.
+//   Implémentations concrètes de NkIAudioEffect, STL-free.
+//
 // DATE: 2026
 // VERSION: 2.0.0
-// -----------------------------------------------------------------------------
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
+// =============================================================================
 
 #pragma once
 
@@ -46,7 +55,7 @@ namespace nkentseu {
 				 * @param allocator Allocateur pour le buffer de délai
 				 */
 				NkDelayEffect(float32 delayTime, float32 feedback, float32 wet, int32 sampleRate,
-							memory::NkAllocator *allocator = nullptr);
+							  memory::NkAllocator *allocator = nullptr);
 
 				~NkDelayEffect() override;
 
@@ -116,7 +125,7 @@ namespace nkentseu {
 				}
 
 				explicit NkReverbEffect(const Params &params, int32 sampleRate = 48000,
-									  memory::NkAllocator *allocator = nullptr);
+										memory::NkAllocator *allocator = nullptr);
 				~NkReverbEffect() override;
 
 				void Process(float32 *buffer, int32 frameCount, int32 channels) override;
@@ -351,8 +360,8 @@ namespace nkentseu {
 			public:
 				/**
 				 * @enum FilterType
-				 * @brief Forme du filtre biquad : passe-bas, passe-haut, passe-bande, coupe-bande, cloche, étagères basse et
-				 *        haute, passe-tout.
+				 * @brief Forme du filtre biquad : passe-bas, passe-haut, passe-bande, coupe-bande, cloche, étagères
+				 * basse et haute, passe-tout.
 				 */
 				enum class FilterType {
 					NK_FilterType_Low_Pass,
@@ -369,11 +378,12 @@ namespace nkentseu {
 				 * @param type      Type de filtre
 				 * @param cutoffHz  Fréquence de coupure/centrale (Hz)
 				 * @param qFactor   Facteur Q (largeur de bande)
-				 * @param gainDb    Gain (uniquement pour NK_FilterType_Peak_Eq, NK_FilterType_Low_Shelf, NK_FilterType_High_Shelf)
+				 * @param gainDb    Gain (uniquement pour NK_FilterType_Peak_Eq, NK_FilterType_Low_Shelf,
+				 * NK_FilterType_High_Shelf)
 				 * @param sampleRate Fréquence d'échantillonnage
 				 */
 				NkBiquadFilter(FilterType type, float32 cutoffHz, float32 qFactor = 0.707f, float32 gainDb = 0.0f,
-							 int32 sampleRate = 48000);
+							   int32 sampleRate = 48000);
 
 				void Process(float32 *buffer, int32 frameCount, int32 channels) override;
 				void Reset() override;
@@ -394,8 +404,8 @@ namespace nkentseu {
 				void SetQ(float32 q);
 				/**
 				 * @fn SetGain
-				 * @brief Change le gain et recalcule les coefficients ; seuls NK_FilterType_Peak_Eq, NK_FilterType_Low_Shelf et NK_FilterType_High_Shelf s'en
-				 *        servent.
+				 * @brief Change le gain et recalcule les coefficients ; seuls NK_FilterType_Peak_Eq,
+				 * NK_FilterType_Low_Shelf et NK_FilterType_High_Shelf s'en servent.
 				 * @param gainDb Gain en dB (positif : accentuer, négatif : atténuer).
 				 */
 				void SetGain(float32 gainDb);
@@ -466,7 +476,8 @@ namespace nkentseu {
 
 				/**
 				 * @fn SetParams
-				 * @brief Reporte les réglages sur les trois filtres internes (étagère basse, cloche médium, étagère haute).
+				 * @brief Reporte les réglages sur les trois filtres internes (étagère basse, cloche médium, étagère
+				 * haute).
 				 * @param params Nouveaux réglages.
 				 */
 				void SetParams(const Params &params);
@@ -497,10 +508,15 @@ namespace nkentseu {
 				 * @enum DistortionType
 				 * @brief Courbe de saturation : douce (tanh), dure (écrêtage), fuzz (asymétrique), overdrive (cubique).
 				 */
-				enum class DistortionType { NK_DistortionType_Soft, NK_DistortionType_Hard, NK_DistortionType_Fuzz, NK_DistortionType_Overdrive };
+				enum class DistortionType {
+					NK_DistortionType_Soft,
+					NK_DistortionType_Hard,
+					NK_DistortionType_Fuzz,
+					NK_DistortionType_Overdrive
+				};
 
 				NkDistortionEffect(DistortionType type = DistortionType::NK_DistortionType_Soft, float32 drive = 5.0f,
-								 float32 output = 0.5f);
+								   float32 output = 0.5f);
 
 				void Process(float32 *buffer, int32 frameCount, int32 channels) override;
 
@@ -550,7 +566,7 @@ namespace nkentseu {
 		class NKENTSEU_AUDIO_API NkChorusEffect : public NkIAudioEffect {
 			public:
 				NkChorusEffect(float32 rate = 0.5f, float32 depth = 0.003f, float32 feedback = 0.3f, float32 wet = 0.5f,
-							 int32 sampleRate = 48000, memory::NkAllocator *allocator = nullptr);
+							   int32 sampleRate = 48000, memory::NkAllocator *allocator = nullptr);
 
 				~NkChorusEffect() override;
 
@@ -584,5 +600,6 @@ namespace nkentseu {
 #endif // NKENTSEU_NKAUDIO_SRC_NKAUDIO_NKAUDIOEFFECTS_H
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

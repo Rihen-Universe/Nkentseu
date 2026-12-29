@@ -1,13 +1,19 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkAudioCapture.h
 // =============================================================================
-// NKAudio/NkAudioCapture.h
-// -----------------------------------------------------------------------------
+// Description :
 // ENREGISTREMENT / CAPTURE audio (entrée microphone) — miroir de la sortie.
 // Format normalisé : Float32 interleaved (comme tout NKAudio). Deux modes de
 // consommation : PULL (`Read` depuis un ring buffer) ou PUSH (callback appelé
 // depuis le thread de capture). Backends : WASAPI capture (Windows), Null
 // (autres plateformes / fallback ; ALSA/CoreAudio/AAudio à venir).
 //
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
 // =============================================================================
 #pragma once
 
@@ -86,7 +92,8 @@ namespace nkentseu {
 				 * @fn Open
 				 * @brief Ouvre le périphérique, négocie le format et alloue le tampon circulaire (ferme d'abord une
 				 *        session ouverte).
-				 * @param config Réglages demandés ; un taux ou un nombre de canaux non positif prend 48000 Hz ou 1 canal.
+				 * @param config Réglages demandés ; un taux ou un nombre de canaux non positif prend 48000 Hz ou 1
+				 * canal.
 				 * @return true si la session est prête pour Start() ; false sans micro, en cas d'erreur du système, ou
 				 *         sur le dorsal Null.
 				 */
@@ -101,7 +108,8 @@ namespace nkentseu {
 				/**
 				 * @fn Start
 				 * @brief Lance le fil de capture : le tampon se remplit et le rappel, s'il existe, est appelé.
-				 * @return false si la session n'est pas ouverte, capture déjà, ou si le fil n'a pu démarrer ; true sinon.
+				 * @return false si la session n'est pas ouverte, capture déjà, ou si le fil n'a pu démarrer ; true
+				 * sinon.
 				 */
 				bool Start();
 				/**
@@ -158,7 +166,8 @@ namespace nkentseu {
 				/**
 				 * @fn BackendName
 				 * @brief Nom du dorsal de capture en service.
-				 * @return « WASAPI », « ALSA », « AAudio », « OHAudio », « getUserMedia » ou « Null » ; chaîne statique.
+				 * @return « WASAPI », « ALSA », « AAudio », « OHAudio », « getUserMedia » ou « Null » ; chaîne
+				 * statique.
 				 */
 				const char *BackendName() const;
 

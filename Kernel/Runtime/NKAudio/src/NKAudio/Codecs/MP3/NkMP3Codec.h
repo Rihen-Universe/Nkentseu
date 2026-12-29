@@ -1,10 +1,20 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkMP3Codec.h
+// =============================================================================
+// Description :
+//   Decodeur MP3 (MPEG-1/2 Layer 3) from scratch, sans dependance.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
+// =============================================================================
+
 #pragma once
 /**
  * @File    NkMP3Codec.h
- * @Brief   Decodeur MP3 (MPEG-1/2 Layer 3) from scratch, sans dependance.
- * @Author  TEUGUIA TADJUIDJE Rodolf Séderis
- * @License Proprietary - All Rights Reserved (see LICENSE)
  *
  * @Reference
  *  ISO/IEC 11172-3 (MPEG-1 audio), ISO/IEC 13818-3 (MPEG-2 audio).
@@ -40,7 +50,8 @@ namespace nkentseu {
 		 * @brief Décodeur MP3 (MPEG-1 et MPEG-2 Layer 3) sans dépendance : un fichier MP3 entier en mémoire devient un
 		 *        NkAudioSample float32 entrelacé.
 		 * @ingroup AudioCodecs
-		 * @note Classe sans état : seulement des fonctions statiques. Appelée par NkAudioLoader pour NkAudioFormat::NK_AudioFormat_MP3.
+		 * @note Classe sans état : seulement des fonctions statiques. Appelée par NkAudioLoader pour
+		 * NkAudioFormat::NK_AudioFormat_MP3.
 		 */
 		class NKENTSEU_AUDIO_API NkMP3Codec {
 			public:
@@ -53,7 +64,7 @@ namespace nkentseu {
 				 * @return  NkAudioSample valide si OK, vide sinon.
 				 */
 				static NkAudioSample Decode(const uint8 *data, usize size,
-										  memory::NkAllocator *allocator = nullptr) noexcept;
+											memory::NkAllocator *allocator = nullptr) noexcept;
 		};
 
 	} // namespace audio

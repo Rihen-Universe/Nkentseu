@@ -1,11 +1,20 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkHrtfDataset.h
+// =============================================================================
+// Description :
+//   HRTF dataset : conteneur des HRIR (Head-Related Impulse Responses)
+//   pour spatialisation 3D AAA via convolution.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
+// =============================================================================
+
 /**
  * @File    NkHrtfDataset.h
- * @Brief   HRTF dataset : conteneur des HRIR (Head-Related Impulse Responses)
- *          pour spatialisation 3D AAA via convolution.
- *
- * @Author  TEUGUIA TADJUIDJE Rodolf Séderis
- * @License Proprietary - All Rights Reserved (see LICENSE)
  *
  * @Description
  *  HRTF (Head-Related Transfer Function) : la signature acoustique de la tete

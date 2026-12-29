@@ -1,9 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-/**
- * @File   TestStreaming.cpp
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @Brief  Test streaming : ouvre un fichier FLAC, joue 3 secondes via le player.
- */
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// TestStreaming.cpp
+// =============================================================================
+// Description :
+//   Test streaming : ouvre un fichier FLAC, joue 3 secondes via le player.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
+// =============================================================================
 #include "NKAudio/NkAudio.h"
 #include "NKAudio/Streaming/NkAudioStream.h"
 #include "NKAudio/Streaming/NkAudioStreamPlayer.h"

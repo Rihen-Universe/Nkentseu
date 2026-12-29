@@ -1,7 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkDenoiser.cpp
 // =============================================================================
-// NKAudio/NkDenoiser.cpp — débruitage + normalisation offline (voir .h).
-// FFT radix-2 iterative maison ; STFT Hann 50% overlap-add ; soustraction spectrale.
+// Description :
+//   Débruitage + normalisation offline (voir .h).
+//   FFT radix-2 iterative maison ; STFT Hann 50% overlap-add ; soustraction spectrale.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
 // =============================================================================
 #include "NKAudio/NkDenoiser.h"
 #include "NKMemory/NKMemory.h"
@@ -15,15 +24,19 @@ namespace nkentseu {
 		static inline float32 NkSin(float32 x) {
 			return ::sinf(x);
 		}
+
 		static inline float32 NkCos(float32 x) {
 			return ::cosf(x);
 		}
+
 		static inline float32 NkSqrt(float32 x) {
 			return ::sqrtf(x);
 		}
+
 		static inline float32 NkPow(float32 x, float32 y) {
 			return ::powf(x, y);
 		}
+
 		static inline float32 NkAbs(float32 x) {
 			return x < 0.0f ? -x : x;
 		}
@@ -153,10 +166,10 @@ namespace nkentseu {
 				for (int32 k = 0; k < half; ++k)
 					prevGain[k] = 1.0f;
 
-				const float32 gFloor = opt.spectralFloor;			// plancher de gain (0..1)
+				const float32 gFloor = opt.spectralFloor; // plancher de gain (0..1)
 				const float32 gFloor2 = gFloor * gFloor;
-				const float32 alpha = opt.overSubtraction;			// sur-soustraction (puissance)
-				const float32 tSmooth = 0.5f;						// lissage temporel (0=aucun)
+				const float32 alpha = opt.overSubtraction; // sur-soustraction (puissance)
+				const float32 tSmooth = 0.5f;			   // lissage temporel (0=aucun)
 
 				// Passe 2 : gain + reconstruction.
 				for (int32 f = 0; f < nFrames; ++f) {

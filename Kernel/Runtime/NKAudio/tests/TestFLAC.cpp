@@ -1,10 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-/**
- * @File   TestFLAC.cpp
- * @Brief  Smoke test : charge un .flac reel via NkFile (Android-friendly) et stats.
- * @Author TEUGUIA TADJUIDJE Rodolf Séderis
- * @License Proprietary - All Rights Reserved (see LICENSE)
- */
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// TestFLAC.cpp
+// =============================================================================
+// Description :
+//   Smoke test : charge un .flac reel via NkFile (Android-friendly) et stats.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
+// =============================================================================
 #include "NKAudio/NkAudio.h"
 #include "NKAudio/Codecs/FLAC/NkFLACCodec.h"
 #include "NKFileSystem/NkFile.h"

@@ -1,10 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-/**
- * @File    NkContainerAudioStream.cpp
- * @Brief   Implementation NkContainerAudioStream (demux + decode AAC/PCM par paquets).
- * @Author  TEUGUIA TADJUIDJE Rodolf Séderis
- * @License Proprietary - All Rights Reserved (see LICENSE)
- */
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkContainerAudioStream.cpp
+// =============================================================================
+// Description :
+//   Implementation NkContainerAudioStream (demux + decode AAC/PCM par paquets).
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
+// =============================================================================
 
 #include "NKAudio/Streaming/NkContainerAudioStream.h"
 #include "NKMedia/NkMediaDemux.h"
@@ -53,8 +59,8 @@ namespace nkentseu {
 				mBitsPerSample = tr->bitsPerSample;
 				mPcmBigEndian = tr->pcmBigEndian;
 				if (PcmBytesPerSample(mBitsPerSample) == 0) {
-					logger.Info("[ContainerAudioStream] PCM {0}-bit non gere (8/16/24 seulement) : {1}",
-								mBitsPerSample, path);
+					logger.Info("[ContainerAudioStream] PCM {0}-bit non gere (8/16/24 seulement) : {1}", mBitsPerSample,
+								path);
 					return false;
 				}
 			} else if (tr->codec == NkString("opus")) {
@@ -74,15 +80,12 @@ namespace nkentseu {
 				// Pre-skip : OpusHead (RFC 7845 par5.1) dans le CodecPrivate de la piste —
 				// uint16 LE a l'offset 10. Repli 312 (valeur libopus standard) si absent.
 				mOpusPreSkipLeft = 312;
-				if (tr->codecPrivate.Size() >= 19 && tr->codecPrivate[0] == 'O' &&
-					tr->codecPrivate[1] == 'p' && tr->codecPrivate[2] == 'u' &&
-					tr->codecPrivate[3] == 's') {
-					mOpusPreSkipLeft =
-						(int32)tr->codecPrivate[10] | ((int32)tr->codecPrivate[11] << 8);
+				if (tr->codecPrivate.Size() >= 19 && tr->codecPrivate[0] == 'O' && tr->codecPrivate[1] == 'p' &&
+					tr->codecPrivate[2] == 'u' && tr->codecPrivate[3] == 's') {
+					mOpusPreSkipLeft = (int32)tr->codecPrivate[10] | ((int32)tr->codecPrivate[11] << 8);
 				}
 			} else {
-				logger.Info("[ContainerAudioStream] Codec '{0}' non gere (AAC/PCM/Opus) : {1}",
-							tr->codec.CStr(), path);
+				logger.Info("[ContainerAudioStream] Codec '{0}' non gere (AAC/PCM/Opus) : {1}", tr->codec.CStr(), path);
 				return false;
 			}
 
@@ -94,8 +97,7 @@ namespace nkentseu {
 				// DiscardPadding WebM (dernier paquet Opus) : ns -> frames 48 kHz a jeter
 				// en FIN de paquet decode (arrondi au plus proche, convention ffmpeg).
 				if (packets[i].discardPaddingNs > 0)
-					ref.discardFrames =
-						(nk_int32)((packets[i].discardPaddingNs * 48 + 500000) / 1000000);
+					ref.discardFrames = (nk_int32)((packets[i].discardPaddingNs * 48 + 500000) / 1000000);
 				mPackets.PushBack(ref);
 				totalBytes += packets[i].size;
 				totalDiscard += ref.discardFrames;
@@ -130,8 +132,7 @@ namespace nkentseu {
 
 			logger.Info("[ContainerAudioStream] Ouvert : {0} ({1}, {2} Hz, {3} ch, {4} paquets, ~{5} frames)", path,
 						(mCodec == Codec::NK_Codec_Aac) ? "AAC" : ((mCodec == Codec::NK_Codec_Opus) ? "Opus" : "PCM"),
-						mSampleRate, mChannels, (long long)mNumPackets,
-						(long long)mApproxFrameCount);
+						mSampleRate, mChannels, (long long)mNumPackets, (long long)mApproxFrameCount);
 			return true;
 		}
 
@@ -146,8 +147,7 @@ namespace nkentseu {
 				if (p.offset + p.size > mBytes.Size())
 					continue; // paquet corrompu/tronque -> saute
 				// DecodePacket renvoie le nombre TOTAL de valeurs int16 (frames × canaux).
-				const int32 vals =
-					mOpus.DecodePacket(mBytes.Data() + p.offset, (int32)p.size, mLeftover.Data());
+				const int32 vals = mOpus.DecodePacket(mBytes.Data() + p.offset, (int32)p.size, mLeftover.Data());
 				int32 n = vals / mChannels; // frames
 				// DiscardPadding (WebM) : jette les dernieres frames du paquet (padding
 				// d'encodeur en fin de flux — ffmpeg fait pareil).

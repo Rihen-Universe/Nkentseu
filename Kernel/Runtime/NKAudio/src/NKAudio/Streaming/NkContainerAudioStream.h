@@ -1,4 +1,18 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkContainerAudioStream.h
+// =============================================================================
+// Description :
+//   NkIAudioStream sur un conteneur vidéo (MP4, MOV, WebM) : la piste audio est
+//   démuxée et décodée par paquets à la demande.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
+// =============================================================================
+
 #pragma once
 /**
  * @File    NkContainerAudioStream.h
@@ -6,8 +20,6 @@
  *          audio ET decode par PAQUETS a la demande (jamais tout en RAM), pour les
  *          longs films/videos (un film de 2h en AAC stereo 44100 decode entier =
  *          ~2,5 Go de float32 -> inacceptable pour une lecture RAM d'un coup).
- * @Author  TEUGUIA TADJUIDJE Rodolf Séderis
- * @License Proprietary - All Rights Reserved (see LICENSE)
  *
  * @Architecture
  *  A l'ouverture : NkMediaDemux extrait la LISTE des paquets (offset+taille dans le
@@ -102,9 +114,9 @@ namespace nkentseu {
 				int32 DecodeNextOpusPacket() noexcept;
 
 				media::NkAacDecoder mDecoder;
-				media::NkOpusDecoder mOpus;	   // Opus-dans-WebM (mono, sortie 48 kHz native)
-				int32 mOpusPreSkipLeft = 0;	   // echantillons de pre-skip (OpusHead) a jeter
-				NkVector<nk_uint8> mBytes; // fichier complet (les paquets pointent dedans)
+				media::NkOpusDecoder mOpus; // Opus-dans-WebM (mono, sortie 48 kHz native)
+				int32 mOpusPreSkipLeft = 0; // echantillons de pre-skip (OpusHead) a jeter
+				NkVector<nk_uint8> mBytes;	// fichier complet (les paquets pointent dedans)
 
 				// Paquets demuxes : (offset, taille) dans mBytes. discardFrames = frames 48 kHz
 				// a JETER en fin de paquet decode (DiscardPadding WebM du dernier paquet Opus).
@@ -113,6 +125,7 @@ namespace nkentseu {
 						usize size;
 						nk_int32 discardFrames = 0;
 				};
+
 				NkVector<PacketRef> mPackets;
 				usize mNumPackets = 0;
 
@@ -122,7 +135,7 @@ namespace nkentseu {
 				nk_int64 mApproxFrameCount = 0;
 
 				Codec mCodec = Codec::NK_Codec_Aac;
-				int32 mBitsPerSample = 16; // PCM seulement
+				int32 mBitsPerSample = 16;	// PCM seulement
 				bool mPcmBigEndian = false; // PCM seulement
 
 				// Reste du dernier paquet decode/converti, pas encore consomme par ReadFrames.
