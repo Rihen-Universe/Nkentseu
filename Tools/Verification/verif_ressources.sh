@@ -99,7 +99,7 @@ for app in NKCode NKUIDesign NogeDemo; do
     esac
   done
 done
-# (d) NKCode LANCE PAR UnkenyEditor (Script/NkEditeurScripts.cpp,
+# (d) NKCode LANCE PAR UnkenyEditor (Script/NkEditorScripts.cpp,
 #     NkEditeurOuvrirTexteExterne) : le dossier courant est alors celui de
 #     l'editeur ou du PROJET DU JEU, jamais celui de NKCode -- son logo et ses
 #     icones etaient des carres vides sur l'ecran de chargement.

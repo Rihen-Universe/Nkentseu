@@ -421,7 +421,7 @@ with workspace("Nkentseu", location="."):
     # ecrit trois fois (PV3DE, NKUIDesign, NKCode).
     with include("Kernel/System/NKConverse/NKConverse.jenga"):
         pass
-    # NKIa (19/12/2026, ilyana-partout-1) : la commande de nos modeles, comme `ollama` (liste, ou, declarer, defaut,
+    # NKIa (19/12/2026) : la commande de nos modeles, comme `ollama` (liste, ou, declarer, defaut,
     # verifier). Le magasin lui-meme est dans NKConverse (NkConverseStore.h), partage par toutes nos applications.
     with include("Kernel/System/NKConverse/Applications/NKIa/NKIa.jenga"):
         pass
@@ -502,7 +502,7 @@ with workspace("Nkentseu", location="."):
 
     with includeprive("Engine/NKEditorKit/NKEditorKit.jenga"):
         pass
-    # (10/12/2026, vfx-4) NKVFXCore (PUBLIC) : le noyau sans hote des effets (lumiere emise, distorsion, ruban), NKMath
+    # (10/12/2026) NKVFXCore (PUBLIC) : le noyau sans hote des effets (lumiere emise, distorsion, ruban), NKMath
     # seul. Unkeny (2D) et NKVFX (3D) le tirent ; inclus AVANT Unkeny, son premier client. Banc : NKVFXCore_Tests (N1-N7)
     # et Kernel/Runtime/NKVFXCore/tests/no_cycle_graph.py (G1-G5).
     with include("Kernel/Runtime/NKVFXCore/NKVFXCore.jenga"):
@@ -572,6 +572,12 @@ with workspace("Nkentseu", location="."):
     # visage ; agent nkcharacter-visage). includeprive : sans effet si les dossiers manquent.
     with includeprive("Kernel/Runtime/NKGeometry/NKGeometry.jenga"):
         pass
+    # (28/12/2026) NKAvatar dans le noyau : d'abord Fit/, la mesure de ressemblance, et son banc NKAvatarFitBanc
+    # SUSPENDU (coordinateur, 28/12 vers 1 h 35) : l'espace de travail ne se chargeait plus (« nkentseudependson :
+    # module inconnu 'NKAvatar' ») et Applications/Likwat/Likwat.jenga déclare déjà un projet "NKAvatar".
+    # REBRANCHÉ (28/12) : le projet s'appelle NKAvatarFit, hors du registre des modules.
+    with includeprive("Kernel/Runtime/NKAvatar/NKAvatar.jenga"):
+        pass
     with includeprive("Applications/NKCharacterStudio/NKCharacterStudio.jenga"):
         pass
     # (24/12/2026) la fenetre du studio : une cible a part, l'outil en ligne de commande ne change pas
@@ -597,7 +603,7 @@ with workspace("Nkentseu", location="."):
 
     with includeprive("Labo/ConquerorProto/ConquerorProto.jenga"):
         pass
-    # (23/12/2026, conquerror-regles-1) Conquerror : le coeur des regles (plateau en graphe), sans rendu, et son banc.
+    # (23/12/2026) Conquerror : le coeur des regles (plateau en graphe), sans rendu, et son banc.
     with includeprive("Labo/Conquerror/Conquerror.jenga"):
         pass
     # (24/12/2026) projets privés de Labo : leurs noms vivent dans Labo/Prive/Prive.jenga, jamais dans ce dépôt public
@@ -641,12 +647,12 @@ with workspace("Nkentseu", location="."):
     with include("Kernel/Runtime/NKVFX/NKVFX.jenga"):
         pass
 
-    # NKPlan (23/12/2026, agent nkplan-1 ; Rodolf, 21/12 : « oui pour le coeur de nkplan ») : le coeur des plans
+    # NKPlan (23/12/2026 ; Rodolf, 21/12 : « oui pour le coeur de nkplan ») : le coeur des plans
     # parametriques (format .nkplan, murs deduits, surfaces nettes, regles), sans interface ni std, et son banc.
     # includeprive() le temps de l'integration : sans le dossier, rien n'est inclus et rien ne casse.
     with includeprive("Kernel/Runtime/NKPlan/NKPlan.jenga"):
         pass
-    # (24/12/2026, nkplan-1) NKPlan.exe, l'application a fenetre (NKEditorKit) : ouvrir, voir en 2D et en 3D, regler.
+    # (24/12/2026) NKPlan.exe, l'application a fenetre (NKEditorKit) : ouvrir, voir en 2D et en 3D, regler.
     with includeprive("Applications/NKPlan/NKPlan.jenga"):
         pass
 
@@ -678,10 +684,10 @@ with workspace("Nkentseu", location="."):
     with includeprive("Kernel/AI/NKInfer/NKInfer.jenga"):
         pass
 
-    # (24/12/2026, petite-carte-1) NKPetiteCarte : entraîner de gros modèles sur de petites cartes (formule du budget
+    # (24/12/2026) NKPetiteCarte : entraîner de gros modèles sur de petites cartes (formule du budget
     # mémoire, planificateur qui choisit les techniques, déchargement couche par couche).
     # (24/12 05:50, coordinateur) avait été mis en commentaire : le module n'était pas inscrit dans config/modules.jenga
-    # (« module inconnu », toutes les constructions en échec). Rétabli par petite-carte-1 après l'inscription et un
+    # (« module inconnu », toutes les constructions en échec). Rétabli après l'inscription et un
     # chargement vérifié (Jenga info).
     with includeprive("Kernel/AI/NKPetiteCarte/NKPetiteCarte.jenga"):
         pass
@@ -727,7 +733,7 @@ with workspace("Nkentseu", location="."):
     with include("Applications/NkFluidGridProbe/NkFluidGridProbe.jenga"):
         pass
 
-    # NkDrapeCuit (03/12/2026, tissus-xpbd-1, § T « les tissus dans le moteur ») : le drape cuit,
+    # NkDrapeCuit (03/12/2026, § T « les tissus dans le moteur ») : le drape cuit,
     # un NkCloth qui tombe une fois sur une scene fixe et s'ecrit en .obj (outil console, sans GPU).
     with include("Applications/NkDrapeCuit/NkDrapeCuit.jenga"):
         pass
@@ -940,7 +946,7 @@ with workspace("Nkentseu", location="."):
     with includeprive("Kernel/AI/Applications/NKQwen2Train/NKQwen2Train.jenga"):
         pass
 
-    # (23/12/2026, taim-1) TAIM (Training AI Model) : l'atelier d'entrainement, interne (depot prive NKAI). Il lie
+    # (23/12/2026) TAIM (Training AI Model) : l'atelier d'entrainement, interne (depot prive NKAI). Il lie
     # NKEditorKit, inclus plus haut ; sans lui, retirerprojetssansdependances() le retire. Plan : ATELIER_ENTRAINEMENT.md.
     with includeprive("Kernel/AI/Applications/TAIM/TAIM.jenga"):
         pass
@@ -1013,13 +1019,13 @@ with workspace("Nkentseu", location="."):
     with includeprive("Kernel/AI/Applications/NKGen3DTest/NKGen3DTest.jenga"):
         pass
 
-    # (24/12/2026, taim-4) NKReglageFinEssai : la course d'essai du réglage fin que TAIM lance (étape 6 du plan).
+    # (24/12/2026) NKReglageFinEssai : la course d'essai du réglage fin que TAIM lance (étape 6 du plan).
     # (26/12/2026) Renommée NKFineTuningTrial avec la refonte en anglais (dossier, fichier .jenga et projet).
     # Ancienne ligne : with includeprive("Kernel/AI/Applications/NKReglageFinEssai/NKReglageFinEssai.jenga"):
     with includeprive("Kernel/AI/Applications/NKFineTuningTrial/NKFineTuningTrial.jenga"):
         pass
 
-    # (24/12/2026, petite-carte-1) NKPetiteCarteBanc : le banc de NKPetiteCarte (formule contre mesure, déchargement
+    # (24/12/2026) NKPetiteCarteBanc : le banc de NKPetiteCarte (formule contre mesure, déchargement
     # au bit près de la référence, gros modèle sur une petite carte simulée, contre-épreuves).
     # (24/12 05:50, coordinateur) avait été mis en commentaire, même raison ; rétabli avec NKPetiteCarte.
     with includeprive("Kernel/AI/Applications/NKPetiteCarteBanc/NKPetiteCarteBanc.jenga"):
@@ -1115,13 +1121,13 @@ with workspace("Nkentseu", location="."):
     with include("Applications/NkRenduLivresProbe/NkRenduLivresProbe.jenga"):
         pass
 
-    # NkRenduDessineProbe (07/12/2026, rendu-dessine-1) -- le rendu dessine 3D
+    # NkRenduDessineProbe (07/12/2026) -- le rendu dessine 3D
     # (aplats, encre, feuilles decoupees) prouve sur l arbre de la bibliotheque,
     # sans fenetre. Meme chaine de liaison que NkRenduLivresProbe : juste apres lui.
     with include("Applications/NkRenduDessineProbe/NkRenduDessineProbe.jenga"):
         pass
 
-    # NkCaptureSprite (08/12/2026, capture-sprite-1) -- un personnage 3D en feuille de sprites 2,5D
+    # NkCaptureSprite (08/12/2026) -- un personnage 3D en feuille de sprites 2,5D
     # (couleur sans eclairage + normales), sans fenetre. Meme chaine de liaison : juste apres lui.
     with include("Applications/NkCaptureSprite/NkCaptureSprite.jenga"):
         pass
@@ -1391,9 +1397,14 @@ with workspace("Nkentseu", location="."):
     with include("Tools/NkTexBake/NkTexBake.jenga"):
         pass
 
-    # (10/12/2026, unkeny-montage-1) Le banc de montage : des films lus par NkVideoReader, cadrés, des voiles et des
+    # (10/12/2026) Le banc de montage : des films lus par NkVideoReader, cadrés, des voiles et des
     # cartons (NKFont), encodés en H.264 (NkH264Encoder), d'après une description en texte. Sans GPU ni fenêtre.
     with include("Tools/NkMontage/NkMontage.jenga"):
+        pass
+
+    # (24/12/2026) Les vidéos explicatives de Rihen : un gabarit texte, les images 3D de
+    # l'atelier de NKCraft, la composition 2D et le film H.264 (NkH264Encoder). Sans GPU ni fenêtre.
+    with include("Tools/NkExplique/NkExplique.jenga"):
         pass
 
     # Banc du sequenceur de Noge : des cles entrent, des images PNG numerotees

@@ -310,7 +310,7 @@ DLLS_SYSTEME = {
     "comctl32.dll", "gdiplus.dll", "oleacc.dll", "propsys.dll", "powrprof.dll",
     "hid.dll", "vulkan-1.dll",
     # (07/10) Performance Data Helper : dans System32 de tout Windows. NKCode l'importe
-    # depuis le 05/10 (Profilage : compteurs du GPU, NkProfilage.cpp) ; la recette
+    # depuis le 05/10 (Profilage : compteurs du GPU, NkProfiling.cpp) ; la recette
     # s'arretait sur lui comme sur une DLL a livrer.
     "pdh.dll",
 }
@@ -558,9 +558,9 @@ Root: HKCU; Subkey: "Software\\Classes\\Directory\\Background\\shell\\NKCode\\co
 Root: HKCU; Subkey: "Software\\Classes\\Drive\\shell\\NKCode"; ValueType: string; ValueData: "Ouvrir avec NKCode"; Flags: uninsdeletekey; Tasks: contextmenu
 Root: HKCU; Subkey: "Software\\Classes\\Drive\\shell\\NKCode\\command"; ValueType: string; ValueData: {_Q3}{{app}}\\NKCode.exe{_Q2} {_Q2}%V{_Q3}; Flags: uninsdeletekey; Tasks: contextmenu
 ; (22/10, point 7b) LES MEMES CLES que le reglage « Integrer a l'explorateur de Windows » du zip
-; (Applications/NKCode/src/NKCode/Project/NkIntegrationSysteme.h, NkClesIntegration : la source ; banc :
+; (Applications/NKCode/src/NKCode/Project/NkIntegrationSystem.h, NkClesIntegration : la source ; banc :
 ; tools/banc_integration.sh, dans une ruche de test). « Ouvrir avec NKCode » sur un FICHIER (*), et le type .jenga :
-; le double-clic ouvre le dossier de son workspace (NKCode lit son argument, Shell/NkOuvrirArgument.h).
+; le double-clic ouvre le dossier de son workspace (NKCode lit son argument, Shell/NkOpenArgument.h).
 Root: HKCU; Subkey: "Software\\Classes\\*\\shell\\NKCode"; ValueType: string; ValueData: "Ouvrir avec NKCode"; Flags: uninsdeletekey; Tasks: contextfichiers
 Root: HKCU; Subkey: "Software\\Classes\\*\\shell\\NKCode"; ValueType: string; ValueName: "Icon"; ValueData: "{{app}}\\NKCode.exe,0"; Tasks: contextfichiers
 Root: HKCU; Subkey: "Software\\Classes\\*\\shell\\NKCode\\command"; ValueType: string; ValueData: {_Q3}{{app}}\\NKCode.exe{_Q2} {_Q2}%1{_Q3}; Flags: uninsdeletekey; Tasks: contextfichiers
@@ -618,7 +618,7 @@ def Main() -> int:
         Log(f"ERREUR : {exe} introuvable — builder d'abord :")
         Log(f"  jenga build --target NKCode --config {args.config}")
         return 1
-    # (10/10) LE PROGRAMME D'AIDE DE LA MISE A JOUR (Applications/NKCode/maj/NkCodeMaj.cpp),
+    # (10/10) LE PROGRAMME D'AIDE DE LA MISE A JOUR (Applications/NKCode/maj/NkCodeUpdate.cpp),
     # construit avec NKCode dans le meme dossier (projet NKCodeMaj, dependance de NKCode).
     # NKCode le copie dans le dossier de preparation et le lance pour echanger les deux
     # versions : sans lui, « Redemarrer pour mettre a jour » ne peut rien faire. Verifie
