@@ -35,7 +35,7 @@ Une couleur désigne une famille : le rendu, la physique, le son, l'animation, l
 
 ## Pour aller plus loin
 
-- **Un seul endroit choisit l'icône** : le module `Editeur/NkEditeurIcones.h`. `NkEditeurIconeDeCarte` sert les cartes, `NkEditeurIconeDeLibelle` les lignes du menu, `NkEditeurIconeDeEntite` l'Outliner.
+- **Un seul endroit choisit l'icône** : le module `Editor/NkEditorIcons.h`. `NkEditeurIconeDeCarte` sert les cartes, `NkEditeurIconeDeLibelle` les lignes du menu, `NkEditeurIconeDeEntite` l'Outliner.
 - **Le jeu d'icônes** (`NkJeuIcones`) : `NK_RIHEN_AD` par défaut (famille D, un trait, lue dans des SVG de `Applications/UnkenyEditor/data/icones/D/`), `NK_AVANT` avec `NK_UNKENY_ICONES=avant`, `NK_RIHEN1` avec `NK_UNKENY_ICONES=rihen1`.
 - **Le choix retenu**, le 02/12/2026 : la famille A (la bande de couleur) pour le Contenu, la famille D (le trait) pour l'interface.
 - **Peindre une icône** par son nom : `NkEditeurDessinerIconeInterface(dl, "menu_annuler", case)`.

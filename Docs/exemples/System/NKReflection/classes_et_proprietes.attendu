@@ -1,0 +1,18 @@
+classe : Monstre
+nombre de propriétés : 3
+  vie : entier 32 bits
+  vitesse : flottant 32 bits
+  nom : chaîne
+une classe inconnue donne un pointeur nul : true
+vie lue : 100
+écriture réussie : true
+vie de l'orque : 250
+vitesse de l'orque : 12
+nom lu : Orque
+une propriété inconnue donne un pointeur nul : true
+propriétés propres : 1
+propriétés avec celles de la base : 4
+la vie est trouvée par la base : true
+Chef dérive de Monstre : true
+Monstre dérive de Chef : false
+classe vue par la référence : Chef

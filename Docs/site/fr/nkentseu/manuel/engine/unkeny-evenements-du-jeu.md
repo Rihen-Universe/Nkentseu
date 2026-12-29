@@ -68,4 +68,4 @@ Les événements de la fenêtre (focus, pause, fermeture, taille), du pointeur s
 - Les minuteries et la possession survivent au rechargement à chaud du script ; un changement de scène les vide.
 - Le détail de chaque langage (Lua, Python, C#, AngelScript), le jeu exporté, le hasard, les scènes, l'interface, l'orientation, le lissage, l'héritage de scripts, le pointeur et les champs de composant : [les événements du jeu en détail](@/manuel/engine/unkeny-evenements-du-jeu-reference).
 - Pour essayer chaque événement dans les six langages : [le guide d'essai](@/manuel/engine/unkeny-guide-essai).
-- Le banc qui prouve tout cela : `Engine/Unkeny/src/Unkeny/Banc/NkUnkenyBancJeuScripts.cpp`, lancé par `UnkenyEditor --selftest`.
+- Le banc qui prouve tout cela : `Engine/Unkeny/src/Unkeny/Banc/NkUnkenyBenchGameScripts.cpp`, lancé par `UnkenyEditor --selftest`.

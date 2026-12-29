@@ -1,0 +1,13 @@
+Soigner : 1 paramètre(s), constante : false
+Manque : 0 paramètre(s), constante : true
+héros : 50, rocher : 70
+la méthode ne rend rien, résultat valide : false
+héros après le soin : 80
+il manque : 20
+sur un objet nul, résultat valide : false
+méthodes de la classe : 2
+Manque trouvée : true
+Voler trouvée : false
+objet créé : true
+points de l'objet neuf : 50
+une classe inconnue ne donne rien : true

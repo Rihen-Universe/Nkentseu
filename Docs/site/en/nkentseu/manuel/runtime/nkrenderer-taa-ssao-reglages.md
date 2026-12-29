@@ -11,7 +11,7 @@ cles: nkrenderer nkpostconfig taa variants ssao ambient occlusion bands stripes 
 Until 02/12/2026, these two settings were only read from the process environment (`NK_TAA_VARIANTE`). An engine that
 wanted to set them (Noge) had to write into that environment, which other parts of the program also read. They are now
 `NkPostConfig` fields (`NKRenderer/Core/NkRendererConfig.h`). The variable stays a measuring tool: when set, it wins
-over the configuration. The rule lives in `NkPostChoix.h`, tested by a bench outside the application
+over the configuration. The rule lives in `NkPostChoice.h`, tested by a bench outside the application
 (`Tests/temps_reel_realiste/outils/banc_post_choix.cpp`).
 
 ## TAA variants: `taaVariantes`
@@ -83,6 +83,6 @@ Noge sets it since 02/12/2026 (its configuration, `NkRenduNoge.cpp`).
 ## In a program
 
 This program sets the three settings in `NkPostConfig`, then shows what the renderer keeps, with and without the
-measurement variable. The choice functions (`NkPostChoix.h`, `NkSsrDecision.h`) are the ones the renderer calls.
+measurement variable. The choice functions (`NkPostChoice.h`, `NkSsrDecision.h`) are the ones the renderer calls.
 
 {{exemple:Runtime/NKRenderer/reglages_post}}

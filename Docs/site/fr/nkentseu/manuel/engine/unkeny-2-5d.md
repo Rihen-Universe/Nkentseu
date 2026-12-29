@@ -36,7 +36,7 @@ Dans la barre de la vue, le bouton **2.5D** montre la scène inclinée (enfoncé
 **À quoi elle sert**
 Tu fais un jeu de plateau, un jeu de stratégie ou un jeu « vu de trois quarts » ; tu veux que le plateau fuie vers le fond, que les pions du fond passent derrière ceux de devant, qu'un pion qui saute laisse son ombre au sol, et qu'un dé roule vraiment. Tu n'as pas besoin d'un moteur 3D pour ça : Unkeny le fait dans son moteur 2D, pour des téléphones modestes.
 
-Tout tient dans trois composants (`Profondeur/NkUnkenyProfondeur.h`) :
+Tout tient dans trois composants (`Profondeur/NkUnkenyDepth.h`) :
 
 - `NkPerspective2D` : la caméra inclinée de la scène. Posée sur n'importe quelle entité, elle fait d'une scène 2D une scène 2.5D. La première active gagne.
 - `NkProfondeur2D` : une entité placée dans la profondeur. Son `NkTransform2D` devient sa place **sur le sol** ; le composant dit si elle est debout (un pion) ou couchée au sol (un plateau), sa hauteur, son saut et son ombre.

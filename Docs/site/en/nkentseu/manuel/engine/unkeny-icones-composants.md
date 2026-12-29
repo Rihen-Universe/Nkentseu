@@ -35,7 +35,7 @@ A colour marks a family: rendering, physics, sound, animation, effects, interfac
 
 ## Going further
 
-- **One place picks the icon**: the module `Editeur/NkEditeurIcones.h`. `NkEditeurIconeDeCarte` serves the cards, `NkEditeurIconeDeLibelle` the menu lines, `NkEditeurIconeDeEntite` the Outliner.
+- **One place picks the icon**: the module `Editor/NkEditorIcons.h`. `NkEditeurIconeDeCarte` serves the cards, `NkEditeurIconeDeLibelle` the menu lines, `NkEditeurIconeDeEntite` the Outliner.
 - **The icon set** (`NkJeuIcones`): `NK_RIHEN_AD` by default (family D, a line style, read from SVGs in `Applications/UnkenyEditor/data/icones/D/`), `NK_AVANT` with `NK_UNKENY_ICONES=avant`, `NK_RIHEN1` with `NK_UNKENY_ICONES=rihen1`.
 - **The chosen set**, on 02/12/2026: family A (the colour band) for the Contenu (Content), family D (the line) for the interface.
 - **Painting an icon** by its name: `NkEditeurDessinerIconeInterface(dl, "menu_annuler", slot)`.

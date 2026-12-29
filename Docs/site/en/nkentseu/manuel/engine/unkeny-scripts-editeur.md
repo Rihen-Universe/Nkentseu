@@ -61,13 +61,13 @@ When you compile a parent Blueprint, its children recompile against that version
 
 ### How NKCode receives the script
 
-Each NKCode that has a folder open listens on a named pipe (a local channel) specific to that folder (`Applications/NKCode/src/NKCode/Shell/NkInstanceUnique.h`). The editor computes the same name and writes the request to it (`Applications/UnkenyEditor/src/Script/NkEditeurNKCodeUnique.h`), without ever blocking the frame. After 20 seconds without an answer (an NKCode older than 1.7.2), the script opens through a new launch and the Journal says so.
+Each NKCode that has a folder open listens on a named pipe (a local channel) specific to that folder (`Applications/NKCode/src/NKCode/Shell/NkInstanceUnique.h`). The editor computes the same name and writes the request to it (`Applications/UnkenyEditor/src/Script/NkEditorUniqueNKCode.h`), without ever blocking the frame. After 20 seconds without an answer (an NKCode older than 1.7.2), the script opens through a new launch and the Journal says so.
 
 ### The benches
 
 - `UnkenyEditor --banc-nkcode-unique`: two then ten openings of the same project make a single launch; counter-tests `NK_WS_MUTATION=nkcode-un-lancement-par-ouverture` and `nkcode-tube-faux`.
 - `UnkenyEditor --banc-glisser-script`: counter-test `NK_WS_MUTATION=depot-script-ignore`.
-- Rule: the « Ajouter un script » (Add a script) list in the Détails shows at most 8 rows of two scripts (`kLignesMax = 8u` in `NkEditeurDetails.cpp`). Beyond that it scrolls with the mouse wheel and a bar appears. With few scripts you do not see this limit.
+- Rule: the « Ajouter un script » (Add a script) list in the Détails shows at most 8 rows of two scripts (`kLignesMax = 8u` in `NkEditorDetails.cpp`). Beyond that it scrolls with the mouse wheel and a bar appears. With few scripts you do not see this limit.
 - `UnkenyEditor --banc-liste-scripts`: the Détails list keeps the same height for 10, 100 and 1,000 scripts; counter-test `NK_WS_MUTATION=liste-scripts-sans-borne`.
 - `UnkenyEditor --banc-bp-enregistrer`: F5 leaves the `.nkbp` unchanged, Ctrl+S writes it, a Blueprint with an error is written then read back with the error, closing asks. Its counter-tests (`NK_WS_MUTATION=`) run from `s0_compiler_ecrit` to `s0_ecrire_avec_le_compile`.
 

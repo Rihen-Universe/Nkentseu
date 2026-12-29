@@ -200,7 +200,7 @@ livre : les scripts C# ne tournent pas encore sur cette plateforme (Linux) ; 1 s
 reste du jeu tourne sans eux"), without an error, and the game runs without those scripts: the player refuses them
 with a message, without crashing. If the output folder held a `mono/` from a build for another platform, it is
 removed. The day our C# runs elsewhere, one function changes (`NkPlateformeJeuCSharp`, in
-`Applications/UnkenyEditor/src/Livraison/NkEditeurConstruire.cpp`).
+`Applications/UnkenyEditor/src/Delivery/NkEditorBuild.cpp`).
 
 ## Randomness and sweeping in scripts
 
@@ -613,4 +613,4 @@ Inputs arrive with the other raw inputs, after actions and before `EveryFrame`.
 - Timers and possession belong to the entity: they survive a hot reload of the class, and a scene change clears them.
 - A thousand damages in the same frame all arrive, in order.
 
-The bench that proves it: `Engine/Unkeny/src/Unkeny/Banc/NkUnkenyBancJeuScripts.cpp`, run by `UnkenyEditor --selftest`.
+The bench that proves it: `Engine/Unkeny/src/Unkeny/Banc/NkUnkenyBenchGameScripts.cpp`, run by `UnkenyEditor --selftest`.

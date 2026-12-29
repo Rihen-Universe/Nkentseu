@@ -1,0 +1,22 @@
+propriétés listées : 3
+volume (affiché : Volume sonore) valeur : 0.5
+  plage : de 0 à 1
+  aide : Le niveau du son
+pleinEcran (affiché : pleinEcran) valeur : true
+version (affiché : version) valeur : 3
+  lecture seule
+volume lu : 0.5
+écrire volume : true
+volume de l'objet : 0.8
+écrire version (lecture seule) : false
+version de l'objet : 3
+écrire une propriété inconnue : false
+lire une propriété inconnue, valide : false
+nom de Haute : Haute
+« Moyenne » trouvé : true
+valeur lue : 1
+« Ultra » trouvé : false
+valeurs : 3
+  Basse = 0
+  Moyenne = 1
+  Haute = 2

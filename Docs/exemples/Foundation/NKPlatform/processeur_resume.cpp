@@ -1,5 +1,5 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Exemple de la documentation (NKPlatform) : le résumé lisible du processeur, écrit par CPUFeatures::ToString.
+// Exemple de la documentation (NKPlatform) : le résumé lisible du processeur, écrit par NkCPUFeatures::ToString.
 // Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à processeur_resume.attendu.
 // Montré seulement dans la documentation de travail (dev) : en 0.1.0-beta.11, ToString était défini « inline » dans
 // NkCPUFeatures.cpp, absent de NKPlatform.lib, et un programme hors du module ne se liait pas (corrigé le 25/11/2026).

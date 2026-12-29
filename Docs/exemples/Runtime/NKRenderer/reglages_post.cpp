@@ -6,7 +6,7 @@
 // pour que la sortie soit la même sur toutes les machines.
 
 #include "NKRenderer/Core/NkRendererConfig.h"
-#include "NKRenderer/Tools/PostProcess/NkPostChoix.h"
+#include "NKRenderer/Tools/PostProcess/NkPostChoice.h"
 #include "NKRenderer/Tools/PostProcess/NkSsrDecision.h"
 #include "NKContainers/String/NkPrint.h"
 
@@ -18,7 +18,7 @@ int main() {
 	// Les réglages se posent dans la configuration, avant NkRenderer::Create (ou par SetPostConfig).
 	NkPostConfig pp;
 	pp.taa = true;
-	pp.taaVariantes = 7168;		// les variantes du TAA retenues par Noge
+	pp.taaVariants = 7168;		// les variantes du TAA retenues par Noge
 	pp.ssao = true;
 	pp.ssaoCentreTexel = true;	// la SSAO lit la profondeur au centre du texel : plus de bandes au sol
 	pp.ssrBasculable = true;	// les reflets pourront s'allumer et s'éteindre en cours de route
@@ -26,8 +26,8 @@ int main() {
 
 	// [extrait:retenir]
 	// Ce que le rendu retient : la variable de mesure, quand elle est posée, l'emporte sur la configuration.
-	NkPrintln("variantes du TAA : {}", renderer::NkTaaVariantesBits(nullptr, pp.taaVariantes));
-	NkPrintln("variantes du TAA avec NK_TAA_VARIANTE=0 : {}", renderer::NkTaaVariantesBits("0", pp.taaVariantes));
+	NkPrintln("variantes du TAA : {}", renderer::NkTaaVariantBits(nullptr, pp.taaVariants));
+	NkPrintln("variantes du TAA avec NK_TAA_VARIANTE=0 : {}", renderer::NkTaaVariantBits("0", pp.taaVariants));
 	NkPrintln("SSAO au centre du texel : {}", renderer::NkSsaoCentreTexel(nullptr, pp.ssaoCentreTexel) ? "oui" : "non");
 	NkPrintln("SSAO au centre du texel avec NK_SSAO_CENTRE_TEXEL=0 : {}",
 			  renderer::NkSsaoCentreTexel("0", pp.ssaoCentreTexel) ? "oui" : "non");
@@ -38,11 +38,11 @@ int main() {
 	// il faut encore NK_SSR=1. Le dernier paramètre est la demande, mise à jour par la variable.
 	using graphics::NkGraphicsApi;
 	bool demande = true;
-	const bool vulkan = renderer::NkSsrDecide(NkGraphicsApi::NK_GFX_API_VULKAN, nullptr, true, false, demande);
+	const bool vulkan = renderer::NkSsrDecide(NkGraphicsApi::NK_GraphicsApi_Vulkan, nullptr, true, false, demande);
 	demande = true;
-	const bool opengl = renderer::NkSsrDecide(NkGraphicsApi::NK_GFX_API_OPENGL, nullptr, true, false, demande);
+	const bool opengl = renderer::NkSsrDecide(NkGraphicsApi::NK_GraphicsApi_OpenGL, nullptr, true, false, demande);
 	demande = true;
-	const bool openglForce = renderer::NkSsrDecide(NkGraphicsApi::NK_GFX_API_OPENGL, "1", true, false, demande);
+	const bool openglForce = renderer::NkSsrDecide(NkGraphicsApi::NK_GraphicsApi_OpenGL, "1", true, false, demande);
 	NkPrintln("reflets sous Vulkan : {}", vulkan ? "oui" : "non");
 	NkPrintln("reflets sous OpenGL : {}", opengl ? "oui" : "non");
 	NkPrintln("reflets sous OpenGL avec NK_SSR=1 : {}", openglForce ? "oui" : "non");

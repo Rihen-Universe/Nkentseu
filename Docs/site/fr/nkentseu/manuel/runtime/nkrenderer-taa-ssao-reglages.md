@@ -11,7 +11,7 @@ cles: nkrenderer nkpostconfig taa variantes ssao occlusion ambiante bandes strie
 Jusqu'au 02/12/2026, ces deux réglages ne se lisaient que dans l'environnement du processus (`NK_TAA_VARIANTE`). Un
 moteur qui voulait les poser (Noge) devait écrire dans cet environnement, que d'autres parties du programme lisent aussi.
 Ils sont désormais des champs de `NkPostConfig` (`NKRenderer/Core/NkRendererConfig.h`). La variable reste un outil de
-mesure : posée, elle l'emporte sur la configuration. La règle tient dans `NkPostChoix.h`, éprouvée par un banc hors de
+mesure : posée, elle l'emporte sur la configuration. La règle tient dans `NkPostChoice.h`, éprouvée par un banc hors de
 l'application (`Tests/temps_reel_realiste/outils/banc_post_choix.cpp`).
 
 ## Les variantes du TAA : `taaVariantes`
@@ -83,6 +83,6 @@ Noge le pose depuis le 02/12/2026 (sa configuration, `NkRenduNoge.cpp`).
 ## Dans un programme
 
 Ce programme pose les trois réglages dans `NkPostConfig`, puis montre ce que le rendu en retient, avec et sans la
-variable de mesure. Les fonctions de choix (`NkPostChoix.h`, `NkSsrDecision.h`) sont celles que le rendu appelle.
+variable de mesure. Les fonctions de choix (`NkPostChoice.h`, `NkSsrDecision.h`) sont celles que le rendu appelle.
 
 {{exemple:Runtime/NKRenderer/reglages_post}}

@@ -1,0 +1,17 @@
+nk_int32 : taille 4, entier signé : true
+nk_float32 : taille 4, flottant : true
+un entier est primitif : true
+un entier est une classe : false
+nk_uint64 trouvé : true
+sa taille est celle de nk_uint64 : true
+valide : true
+catégorie entier 32 bits : true
+Get<nk_int32> : true
+valeur relue : 42
+en entier 64 bits : 42
+en flottant 64 bits : 42
+en booléen : true
+variant vide valide : false
+catégorie chaîne : true
+la copie garde : bonjour
+la source vidée est valide : false

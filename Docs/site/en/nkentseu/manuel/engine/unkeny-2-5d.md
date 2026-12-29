@@ -36,7 +36,7 @@ In the view bar, the **2.5D** button shows the tilted scene (pressed) or the fla
 **What it is for**
 You are making a board game, a strategy game or a "three-quarter view" game; you want the board to recede towards the back, the pawns at the back to pass behind those in front, a jumping pawn to leave its shadow on the ground, and a die that really rolls. You do not need a 3D engine for that: Unkeny does it in its 2D engine, for modest phones.
 
-Everything fits in three components (`Profondeur/NkUnkenyProfondeur.h`):
+Everything fits in three components (`Profondeur/NkUnkenyDepth.h`):
 
 - `NkPerspective2D`: the tilted camera of the scene. Put on any entity, it turns a 2D scene into a 2.5D scene. The first active one wins.
 - `NkProfondeur2D`: an entity placed in depth. Its `NkTransform2D` becomes its place **on the ground**; the component says whether it stands (a pawn) or lies on the ground (a board), its height, its jump and its shadow.

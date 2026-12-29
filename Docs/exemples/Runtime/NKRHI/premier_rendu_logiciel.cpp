@@ -25,7 +25,7 @@ int main() {
 	init.api = init.context.api;
 	init.width = w;
 	init.height = h;
-	NkIDevice *device = NkDeviceFactory::CreateForApi(NkGraphicsApi::NK_GFX_API_SOFTWARE, init);
+	NkIDevice *device = NkDeviceFactory::CreateForApi(NkGraphicsApi::NK_GraphicsApi_Software, init);
 	if (!device) {
 		NkPrintln("peripherique logiciel : echec");
 		return 1;

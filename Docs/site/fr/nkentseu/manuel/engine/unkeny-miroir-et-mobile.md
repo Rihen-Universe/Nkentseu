@@ -73,7 +73,7 @@ L'entité doit porter le composant Miroir 2D : sinon l'appel est refusé (il ren
 
 Le modèle d'animateur **directions4** est fourni par Unkeny, comme **plateforme** : quatre états `bas`, `gauche`, `droite`, `haut`, d'étiquettes 0 à 3 (le clip joué est celui de l'étiquette : branche tes quatre clips), menés par le paramètre réel `direction`.
 
-Les mêmes en C++ (la vraie interface de scripts) sont les classes `TournerCote` et `TournerRpg` de `Applications/UnkenyEditor/src/Script/NkEditeurExempleTourner.cpp` ; la troisième, `LanceurDe`, montre l'accès aux champs des composants : Espace lance le dé de la 2.5D (`SetFieldBool(de, "NkDe2D", "lancer", true)`) et fait sauter un pion (`SetFieldFloat(pion, "NkProfondeur2D", "vitesseZ", 5)`).
+Les mêmes en C++ (la vraie interface de scripts) sont les classes `TournerCote` et `TournerRpg` de `Applications/UnkenyEditor/src/Script/NkEditorExampleRotate.cpp` ; la troisième, `LanceurDe`, montre l'accès aux champs des composants : Espace lance le dé de la 2.5D (`SetFieldBool(de, "NkDe2D", "lancer", true)`) et fait sauter un pion (`SetFieldFloat(pion, "NkProfondeur2D", "vitesseZ", 5)`).
 
 Pourquoi la vitesse et pas **Move By** : Move By téléporte l'entité (il n'a pas de balayage au 2 décembre 2026) ; un personnage qui marche contre un mur le traverserait.
 

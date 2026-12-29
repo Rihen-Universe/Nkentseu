@@ -73,7 +73,7 @@ The entity must carry the Mirror 2D component: otherwise the call is refused (it
 
 The **directions4** animator model ships with Unkeny, like **plateforme**: four states `bas`, `gauche`, `droite`, `haut`, tagged 0 to 3 (the clip played is the tag's clip: plug in your four clips), driven by the float parameter `direction`.
 
-The same in C++ (the real scripting interface) are the classes `TournerCote` and `TournerRpg` in `Applications/UnkenyEditor/src/Script/NkEditeurExempleTourner.cpp`; the third one, `LanceurDe`, shows component field access: Space throws the 2.5D die (`SetFieldBool(die, "NkDe2D", "lancer", true)`) and makes a pawn jump (`SetFieldFloat(pawn, "NkProfondeur2D", "vitesseZ", 5)`).
+The same in C++ (the real scripting interface) are the classes `TournerCote` and `TournerRpg` in `Applications/UnkenyEditor/src/Script/NkEditorExampleRotate.cpp`; the third one, `LanceurDe`, shows component field access: Space throws the 2.5D die (`SetFieldBool(die, "NkDe2D", "lancer", true)`) and makes a pawn jump (`SetFieldFloat(pawn, "NkProfondeur2D", "vitesseZ", 5)`).
 
 Why the velocity and not **Move By**: Move By teleports the entity (it has no sweep as of 2 December 2026); a character walking into a wall would go through it.
 

@@ -68,4 +68,4 @@ Window events (focus, pause, closing, size), pointer-over-object events (hover, 
 - Timers and possession survive the hot reload of the script; a scene change empties them.
 - The detail of each language (Lua, Python, C#, AngelScript), the exported game, randomness, scenes, the interface, orientation, smoothing, script inheritance, the pointer and component fields: [game events in detail](@/manuel/engine/unkeny-evenements-du-jeu-reference).
 - To try each event in the six languages: [the trial guide](@/manuel/engine/unkeny-guide-essai).
-- The bench that proves all this: `Engine/Unkeny/src/Unkeny/Banc/NkUnkenyBancJeuScripts.cpp`, run by `UnkenyEditor --selftest`.
+- The bench that proves all this: `Engine/Unkeny/src/Unkeny/Banc/NkUnkenyBenchGameScripts.cpp`, run by `UnkenyEditor --selftest`.

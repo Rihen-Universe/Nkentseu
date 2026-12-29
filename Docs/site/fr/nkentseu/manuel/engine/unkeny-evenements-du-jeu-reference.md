@@ -203,7 +203,7 @@ Journal (« Mono non livre : les scripts C# ne tournent pas encore sur cette pla
 seront pas joues, le reste du jeu tourne sans eux »), sans erreur, et le jeu tourne sans ces scripts : le joueur
 les refuse en le disant, sans planter. Si le dossier de sortie contenait un `mono/` d'une construction pour une
 autre plateforme, il est retiré. Le jour où notre C# tournera ailleurs, une fonction changera
-(`NkPlateformeJeuCSharp`, dans `Applications/UnkenyEditor/src/Livraison/NkEditeurConstruire.cpp`).
+(`NkPlateformeJeuCSharp`, dans `Applications/UnkenyEditor/src/Delivery/NkEditorBuild.cpp`).
 
 ## Le hasard et le balayage dans les scripts
 
@@ -623,4 +623,4 @@ décide après `EveryDraw`. Les entrées arrivent avec les autres entrées brute
   un changement de scène les vide.
 - Mille dégâts dans la même image arrivent tous, dans l'ordre.
 
-Le banc qui le prouve : `Engine/Unkeny/src/Unkeny/Banc/NkUnkenyBancJeuScripts.cpp`, lancé par `UnkenyEditor --selftest`.
+Le banc qui le prouve : `Engine/Unkeny/src/Unkeny/Banc/NkUnkenyBenchGameScripts.cpp`, lancé par `UnkenyEditor --selftest`.

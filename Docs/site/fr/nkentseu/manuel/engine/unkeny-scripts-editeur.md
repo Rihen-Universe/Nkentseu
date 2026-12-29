@@ -61,13 +61,13 @@ Quand tu compiles un Blueprint parent, ses enfants se recompilent contre cette v
 
 ### Comment NKCode reçoit le script
 
-Chaque NKCode qui a un dossier ouvert écoute sur un tube nommé (un canal local) propre à ce dossier (`Applications/NKCode/src/NKCode/Shell/NkInstanceUnique.h`). L'éditeur calcule le même nom et lui écrit la demande (`Applications/UnkenyEditor/src/Script/NkEditeurNKCodeUnique.h`), sans jamais bloquer l'image. Après 20 secondes sans réponse (un NKCode d'avant la 1.7.2), le script s'ouvre par un nouveau lancement et le Journal le dit.
+Chaque NKCode qui a un dossier ouvert écoute sur un tube nommé (un canal local) propre à ce dossier (`Applications/NKCode/src/NKCode/Shell/NkInstanceUnique.h`). L'éditeur calcule le même nom et lui écrit la demande (`Applications/UnkenyEditor/src/Script/NkEditorUniqueNKCode.h`), sans jamais bloquer l'image. Après 20 secondes sans réponse (un NKCode d'avant la 1.7.2), le script s'ouvre par un nouveau lancement et le Journal le dit.
 
 ### Les bancs
 
 - `UnkenyEditor --banc-nkcode-unique` : deux puis dix ouvertures du même projet font un seul lancement ; contre-épreuves `NK_WS_MUTATION=nkcode-un-lancement-par-ouverture` et `nkcode-tube-faux`.
 - `UnkenyEditor --banc-glisser-script` : contre-épreuve `NK_WS_MUTATION=depot-script-ignore`.
-- Règle : la liste « Ajouter un script » des Détails montre au plus 8 rangées de deux scripts (`kLignesMax = 8u` dans `NkEditeurDetails.cpp`). Au-delà, elle défile à la molette et une barre apparaît. Avec peu de scripts, tu ne vois pas cette limite.
+- Règle : la liste « Ajouter un script » des Détails montre au plus 8 rangées de deux scripts (`kLignesMax = 8u` dans `NkEditorDetails.cpp`). Au-delà, elle défile à la molette et une barre apparaît. Avec peu de scripts, tu ne vois pas cette limite.
 - `UnkenyEditor --banc-liste-scripts` : la liste des Détails reste de la même hauteur pour 10, 100 et 1 000 scripts ; contre-épreuve `NK_WS_MUTATION=liste-scripts-sans-borne`.
 - `UnkenyEditor --banc-bp-enregistrer` : F5 laisse le `.nkbp` inchangé, Ctrl+S l'écrit, un Blueprint en erreur est écrit puis relu en erreur, la fermeture demande. Ses contre-épreuves (`NK_WS_MUTATION=`) vont de `s0_compiler_ecrit` à `s0_ecrire_avec_le_compile`.
 
