@@ -1,38 +1,38 @@
-// =============================================================================
-// Applications/NKFoldTest/src/main.cpp
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// POURQUOI CE PROGRAMME EXISTE
-// -----------------------------------------------------------------------------
-// Le panneau de proprietes du modeleur portait l'etat de pliage de ses groupes
-// dans un `uint32`, UN BIT par groupe, choisi a la main a chaque appel. Mesure du
-// 14/09 : 27 groupes pour 16 bits distincts, SIX bits partages par 17 groupes, et
-// un `prop.g.cam` portant le bit 3 — pas une puissance de deux — dont le XOR
-// bascule sept groupes d'un coup.
-//
-// Effet visible aujourd'hui : plier « SSAO » plie aussi GI, PostFX, Ombres et
-// Transformation. Ce banc exerce la REGLE D'ETAT qui remplace ce masque, et le
-// critere qu'il verifie n'est PAS « ca marche » mais **chacun se plie seul**.
-//
-// L'ATTENDU EST DERIVE, PAS RECOPIE
-// -----------------------------------------------------------------------------
-// Les 27 cles ci-dessous ont ete EXTRAITES du fichier source (les appels a
-// `PaintPropGroup`), pas retapees. Et le banc ne compare a aucun nombre en dur :
-// il verifie une PROPRIETE — plier l'un ne change aucun des autres — qui reste
-// vraie quel que soit le nombre de groupes a venir.
-//
-// SANS FENETRE
-// -----------------------------------------------------------------------------
-// `NkModelerFold.h` n'inclut que `NKCore/NkTypes.h`. La regle a ete sortie du
-// panneau pour etre atteignable, exactement comme `NkVpEditTarget.h` avait ete
-// sorti de NkDemo3D.cpp — un fichier de 18 000 lignes qui exige un device.
-//
-// CE QUI N'EST PAS COUVERT — a dire plutot que de laisser croire
-// -----------------------------------------------------------------------------
-//   * `PaintPropGroup` lui-meme, le chevron, le clic, la hauteur du panneau ;
-//   * le negatif « deplie puis replie rend EXACTEMENT la hauteur de depart » :
-//     il se verifie a l'image, pas ici.
-// =============================================================================
+/**
+ * @file main.cpp
+ * @brief POURQUOI CE PROGRAMME EXISTE
+ * @details Le panneau de proprietes du modeleur portait l'etat de pliage de ses groupes
+ *          dans un `uint32`, UN BIT par groupe, choisi a la main a chaque appel. Mesure du
+ *          14/09 : 27 groupes pour 16 bits distincts, SIX bits partages par 17 groupes, et
+ *          un `prop.g.cam` portant le bit 3 — pas une puissance de deux — dont le XOR
+ *          bascule sept groupes d'un coup.
+ *
+ *          Effet visible aujourd'hui : plier « SSAO » plie aussi GI, PostFX, Ombres et
+ *          Transformation. Ce banc exerce la REGLE D'ETAT qui remplace ce masque, et le
+ *          critere qu'il verifie n'est PAS « ca marche » mais **chacun se plie seul**.
+ *
+ *          L'ATTENDU EST DERIVE, PAS RECOPIE
+ *
+ *          Les 27 cles ci-dessous ont ete EXTRAITES du fichier source (les appels a
+ *          `PaintPropGroup`), pas retapees. Et le banc ne compare a aucun nombre en dur :
+ *          il verifie une PROPRIETE — plier l'un ne change aucun des autres — qui reste
+ *          vraie quel que soit le nombre de groupes a venir.
+ *
+ *          SANS FENETRE
+ *
+ *          `NkModelerFold.h` n'inclut que `NKCore/NkTypes.h`. La regle a ete sortie du
+ *          panneau pour etre atteignable, exactement comme `NkVpEditTarget.h` avait ete
+ *          sorti de NkDemo3D.cpp — un fichier de 18 000 lignes qui exige un device.
+ *
+ *          CE QUI N'EST PAS COUVERT — a dire plutot que de laisser croire
+ *
+ *            * `PaintPropGroup` lui-meme, le chevron, le clic, la hauteur du panneau ;
+ *            * le negatif « deplie puis replie rend EXACTEMENT la hauteur de depart » :
+ *              il se verifie a l'image, pas ici.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKCraft/Shell/NkModelerFold.h"
 
 #include <stdio.h>
@@ -58,13 +58,11 @@ namespace {
 	// Si un groupe s'ajoute demain sans etre repris ici, P3 ne le verra pas —
 	// mais P1 continuera de tester ce qu'il y a, et c'est la propriete qui compte.
 	const char *const kCles[] = {
-		"prop.g.view",	  "prop.g.unit",	"prop.g.amb",	  "prop.g.floor",
-		"prop.g.fog",	  "prop.g.ssao",	"prop.g.gi",	  "prop.g.postfx",
-		"prop.g.shadow",  "prop.g.matp",	"prop.g.out",	  "prop.g.outdst",
-		"prop.g.outmod",  "prop.g.outaid",	"prop.g.outvid",  "prop.g.outins",
-		"prop.g.xform",	  "prop.g.dim",		"prop.g.rel",	  "prop.g.lit",
-		"prop.g.cam",	  "prop.g.edsel",	"prop.g.edtools", "prop.g.edgeo",
-		"prop.g.tool",	  "prop.g.edt",		"prop.g.mod",
+		"prop.g.view",	 "prop.g.unit",	  "prop.g.amb",	   "prop.g.floor",	"prop.g.fog",	  "prop.g.ssao",
+		"prop.g.gi",	 "prop.g.postfx", "prop.g.shadow", "prop.g.matp",	"prop.g.out",	  "prop.g.outdst",
+		"prop.g.outmod", "prop.g.outaid", "prop.g.outvid", "prop.g.outins", "prop.g.xform",	  "prop.g.dim",
+		"prop.g.rel",	 "prop.g.lit",	  "prop.g.cam",	   "prop.g.edsel",	"prop.g.edtools", "prop.g.edgeo",
+		"prop.g.tool",	 "prop.g.edt",	  "prop.g.mod",
 	};
 	const int32 kN = (int32)(sizeof(kCles) / sizeof(kCles[0]));
 
@@ -73,10 +71,8 @@ namespace {
 		printf("\n-- LE ZERO DU COMPTEUR --\n");
 		NkFoldTable t;
 		Cas(t.count == 0 && t.refuses == 0, "Z0 table neuve : 0 groupe connu, 0 refus");
-		Cas(t.IsBent("prop.g.jamais.vu", false) == false,
-			"Z1 groupe inconnu, defaut DEPLIE -> rend deplie");
-		Cas(t.IsBent("prop.g.jamais.vu", true) == true,
-			"Z2 groupe inconnu, defaut PLIE -> rend plie SANS aucun clic");
+		Cas(t.IsBent("prop.g.jamais.vu", false) == false, "Z1 groupe inconnu, defaut DEPLIE -> rend deplie");
+		Cas(t.IsBent("prop.g.jamais.vu", true) == true, "Z2 groupe inconnu, defaut PLIE -> rend plie SANS aucun clic");
 		Cas(t.CountUnfolded(true) == 0, "Z3 aucun groupe connu, defaut plie -> 0 deplie");
 	}
 
@@ -131,8 +127,7 @@ namespace {
 			}
 		}
 		char q[140];
-		snprintf(q, sizeof(q),
-				 "P1 %d x %d = %d comparaisons : plier un groupe n'en change aucun autre (%d faute(s))",
+		snprintf(q, sizeof(q), "P1 %d x %d = %d comparaisons : plier un groupe n'en change aucun autre (%d faute(s))",
 				 (int)kN, (int)(kN - 1), (int)comparaisons, (int)fautes);
 		Cas(fautes == 0, q);
 	}
@@ -163,8 +158,8 @@ namespace {
 			}
 		}
 		char q[120];
-		snprintf(q, sizeof(q), "P2 sur %d groupes : la bascule agit ET est son propre inverse (%d faute(s))",
-				 (int)kN, (int)fautes);
+		snprintf(q, sizeof(q), "P2 sur %d groupes : la bascule agit ET est son propre inverse (%d faute(s))", (int)kN,
+				 (int)fautes);
 		Cas(fautes == 0, q);
 	}
 
@@ -183,16 +178,14 @@ namespace {
 				++pasPlies;
 			}
 		char qf[120];
-		snprintf(qf, sizeof(qf), "F1 les %d groupes sont plies sans aucun clic (%d faute(s))",
-				 (int)kN, (int)pasPlies);
+		snprintf(qf, sizeof(qf), "F1 les %d groupes sont plies sans aucun clic (%d faute(s))", (int)kN, (int)pasPlies);
 		Cas(pasPlies == 0, qf);
 		Cas(t.CountUnfolded(true) == 0, "F2 le nombre de blocs DEPLIES au premier affichage vaut 0");
 		// Premier clic sur un groupe PLIE par defaut : il doit se DEPLIER, et non
 		// se plier une seconde fois. C'est la faute classique d'une bascule qui
 		// part de l'etat stocke au lieu de l'etat EFFECTIF.
 		t.ToggleState(kCles[0], true);
-		Cas(t.IsBent(kCles[0], true) == false,
-			"F3 premier clic sur un groupe plie par defaut -> il se DEPLIE");
+		Cas(t.IsBent(kCles[0], true) == false, "F3 premier clic sur un groupe plie par defaut -> il se DEPLIE");
 		Cas(t.CountUnfolded(true) == 1, "F4 et le compteur de deplies passe a exactement 1");
 	}
 
