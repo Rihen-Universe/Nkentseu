@@ -62,7 +62,7 @@ namespace {
 	constexpr int kIters = 20000;
 
 	// Coût moyen d'un appel, en nanosecondes.
-	float64 NkMesurer(NkLogger &log, const char *quoi) {
+	float64 NkMeasure(NkLogger &log, const char *label) {
 		// Un tour à vide AVANT la mesure : la première ligne paie l'ouverture du
 		// fichier et le premier remplissage de cache. La compter reviendrait à
 		// facturer l'initialisation à chaque ligne.
@@ -74,59 +74,59 @@ namespace {
 		}
 		const float64 totalNs = (float64)(NkChrono::Now() - t0).ToMicroseconds() * 1000.0;
 
-		const float64 parLigne = totalNs / (float64)kIters;
-		::printf("[NKLogger bench] %-28s %8.1f ns / ligne\n", quoi, parLigne);
-		return parLigne;
+		const float64 perLine = totalNs / (float64)kIters;
+		::printf("[NKLogger bench] %-28s %8.1f ns / ligne\n", label, perLine);
+		return perLine;
 	}
 
 } // namespace
 
 int main() {
 	// (1) Puits FICHIER — ce que paie une ligne réellement émise.
-	NkLogger versFichier("bench-fichier");
-	versFichier.ClearSinks();
-	versFichier.AddSink(memory::NkSharedPtr<NkISink>(new NkFileSink("logs/bench_nklogger.log")));
-	versFichier.SetLevel(NkLogLevel::NK_LogLevel_Info);
-	const float64 nsFichier = NkMesurer(versFichier, "puits fichier");
+	NkLogger toFile("bench-fichier");
+	toFile.ClearSinks();
+	toFile.AddSink(memory::NkSharedPtr<NkISink>(new NkFileSink("logs/bench_nklogger.log")));
+	toFile.SetLevel(NkLogLevel::NK_LogLevel_Info);
+	const float64 nsFile = NkMeasure(toFile, "puits fichier");
 
 	// (2) Puits NUL — formatage et distribution, sans écriture.
-	NkLogger versNul("bench-nul");
-	versNul.ClearSinks();
-	versNul.AddSink(memory::NkSharedPtr<NkISink>(new NkNullSink()));
-	versNul.SetLevel(NkLogLevel::NK_LogLevel_Info);
-	const float64 nsNul = NkMesurer(versNul, "puits nul (sans ecriture)");
+	NkLogger toNull("bench-nul");
+	toNull.ClearSinks();
+	toNull.AddSink(memory::NkSharedPtr<NkISink>(new NkNullSink()));
+	toNull.SetLevel(NkLogLevel::NK_LogLevel_Info);
+	const float64 nsNull = NkMeasure(toNull, "puits nul (sans ecriture)");
 
 	// (3) Ligne FILTRÉE — le niveau la rejette avant tout travail.
-	NkLogger filtre("bench-filtre");
-	filtre.ClearSinks();
-	filtre.AddSink(memory::NkSharedPtr<NkISink>(new NkNullSink()));
-	filtre.SetLevel(NkLogLevel::NK_LogLevel_Error); // INFO passe sous le seuil
-	const float64 nsFiltre = NkMesurer(filtre, "ligne filtree (non emise)");
+	NkLogger filtered("bench-filtre");
+	filtered.ClearSinks();
+	filtered.AddSink(memory::NkSharedPtr<NkISink>(new NkNullSink()));
+	filtered.SetLevel(NkLogLevel::NK_LogLevel_Error); // INFO passe sous le seuil
+	const float64 nsFiltered = NkMeasure(filtered, "ligne filtree (non emise)");
 
-	::printf("[NKLogger bench] part ecriture : %.1f ns / ligne\n", nsFichier - nsNul);
+	::printf("[NKLogger bench] part ecriture : %.1f ns / ligne\n", nsFile - nsNull);
 
 	// Le banc doit MESURER, pas seulement tourner. Une durée nulle signifierait
 	// que l'horloge n'a rien vu — cas 5 de la grille, « ça a tourné » pris pour
 	// « ça tient ». On ÉCHOUE plutôt que de publier un zéro rassurant.
-	int echecs = 0;
-	if (!(nsFichier > 0.0)) {
+	int failures = 0;
+	if (!(nsFile > 0.0)) {
 		::printf("[NKLogger bench] ECHEC : duree nulle sur le puits fichier — l'horloge n'a rien vu.\n");
-		++echecs;
+		++failures;
 	}
-	if (!(nsNul > 0.0)) {
+	if (!(nsNull > 0.0)) {
 		::printf("[NKLogger bench] ECHEC : duree nulle sur le puits nul.\n");
-		++echecs;
+		++failures;
 	}
 	// Une ligne rejetée par le niveau doit coûter nettement moins qu'une ligne
 	// émise — sinon le filtrage se ferait APRÈS le travail, ce qui serait un
 	// défaut à part entière.
-	if (!(nsFiltre < nsNul)) {
+	if (!(nsFiltered < nsNull)) {
 		::printf("[NKLogger bench] ECHEC : une ligne FILTREE (%.1f ns) ne coute pas moins "
 				 "qu'une ligne emise (%.1f ns) — le filtrage se ferait APRES le travail.\n",
-				 nsFiltre, nsNul);
-		++echecs;
+				 nsFiltered, nsNull);
+		++failures;
 	}
 
-	::printf("[NKLogger bench] %s\n", echecs == 0 ? "OK" : "ECHECS DETECTES");
-	return echecs == 0 ? 0 : 1;
+	::printf("[NKLogger bench] %s\n", failures == 0 ? "OK" : "ECHECS DETECTES");
+	return failures == 0 ? 0 : 1;
 }

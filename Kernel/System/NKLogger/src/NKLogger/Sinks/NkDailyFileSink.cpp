@@ -31,7 +31,6 @@
 
 #include <ctime>
 #include <cstdio>
-#include <cstring>
 
 #if !defined(_WIN32)
 #include <sys/stat.h>
@@ -302,20 +301,20 @@ namespace nkentseu {
 	NkDailyFileSink::NkDailyFileSink(const NkString &filename, int hour, int minute, usize maxDays)
 		: NkFileSink(filename, false) // Append mode par défaut pour rotation
 		  ,
-		  m_RotationHour(hour), m_RotationMinute(minute), m_MaxDays(maxDays), m_LastCheck(0) {
-		// Initialisation de m_CurrentDate avec la date système courante
+		  mRotationHour(hour), mRotationMinute(minute), mMaxDays(maxDays), mLastCheck(0) {
+		// Initialisation de mCurrentDate avec la date système courante
 		const time_t now = ::time(nullptr);
 
 #ifdef _WIN32
 		// Windows : version thread-safe de localtime
-		localtime_s(&m_CurrentDate, &now);
+		localtime_s(&mCurrentDate, &now);
 #else
 		// POSIX : version thread-safe de localtime
-		localtime_r(&now, &m_CurrentDate);
+		localtime_r(&now, &mCurrentDate);
 #endif
 
-		// Initialisation de m_LastCheck pour permettre vérification immédiate
-		m_LastCheck = NkNowNs();
+		// Initialisation de mLastCheck pour permettre vérification immédiate
+		mLastCheck = NkNowNs();
 	}
 
 	// -------------------------------------------------------------------------
@@ -345,11 +344,11 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	void NkDailyFileSink::SetRotationTime(int hour, int minute) {
 		// Acquisition du mutex hérité pour modification thread-safe
-		threading::NkScopedLock lock(m_Mutex);
+		threading::NkScopedLock lock(mMutex);
 
 		// Mise à jour des paramètres de rotation
-		m_RotationHour = hour;
-		m_RotationMinute = minute;
+		mRotationHour = hour;
+		mRotationMinute = minute;
 	}
 
 	// -------------------------------------------------------------------------
@@ -358,10 +357,10 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	int NkDailyFileSink::GetRotationHour() const {
 		// Acquisition du mutex hérité pour lecture protégée
-		threading::NkScopedLock lock(m_Mutex);
+		threading::NkScopedLock lock(mMutex);
 
 		// Retour de la valeur configurée
-		return m_RotationHour;
+		return mRotationHour;
 	}
 
 	// -------------------------------------------------------------------------
@@ -370,10 +369,10 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	int NkDailyFileSink::GetRotationMinute() const {
 		// Acquisition du mutex hérité pour lecture protégée
-		threading::NkScopedLock lock(m_Mutex);
+		threading::NkScopedLock lock(mMutex);
 
 		// Retour de la valeur configurée
-		return m_RotationMinute;
+		return mRotationMinute;
 	}
 
 	// -------------------------------------------------------------------------
@@ -382,10 +381,10 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	void NkDailyFileSink::SetMaxDays(usize maxDays) {
 		// Acquisition du mutex hérité pour modification thread-safe
-		threading::NkScopedLock lock(m_Mutex);
+		threading::NkScopedLock lock(mMutex);
 
 		// Mise à jour du nombre maximum de jours
-		m_MaxDays = maxDays;
+		mMaxDays = maxDays;
 	}
 
 	// -------------------------------------------------------------------------
@@ -394,10 +393,10 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	usize NkDailyFileSink::GetMaxDays() const {
 		// Acquisition du mutex hérité pour lecture protégée
-		threading::NkScopedLock lock(m_Mutex);
+		threading::NkScopedLock lock(mMutex);
 
 		// Retour de la valeur configurée
-		return m_MaxDays;
+		return mMaxDays;
 	}
 
 	// -------------------------------------------------------------------------
@@ -406,7 +405,7 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	bool NkDailyFileSink::Rotate() {
 		// Acquisition du mutex hérité pour opération thread-safe
-		threading::NkScopedLock lock(m_Mutex);
+		threading::NkScopedLock lock(mMutex);
 
 		// Exécution de la rotation
 		PerformRotation();
@@ -421,7 +420,7 @@ namespace nkentseu {
 	// DESCRIPTION : Vérifie la condition de rotation quotidienne et déclenche si nécessaire
 	// -------------------------------------------------------------------------
 	void NkDailyFileSink::CheckRotation() {
-		// Note : cette méthode est appelée depuis Log() qui détient déjà m_Mutex
+		// Note : cette méthode est appelée depuis Log() qui détient déjà mMutex
 		// Pas besoin d'acquérir le mutex ici : déjà acquis par l'appelant
 
 		// Obtention du timestamp courant en nanosecondes
@@ -429,12 +428,12 @@ namespace nkentseu {
 
 		// Limitation de fréquence : vérifier max une fois par minute
 		// 60000000000ULL = 60 secondes * 1e9 ns/s
-		if (m_LastCheck > 0 && nowNs > m_LastCheck && (nowNs - m_LastCheck) < 60000000000ULL) {
+		if (mLastCheck > 0 && nowNs > mLastCheck && (nowNs - mLastCheck) < 60000000000ULL) {
 			return;
 		}
 
 		// Mise à jour du timestamp de dernière vérification
-		m_LastCheck = nowNs;
+		mLastCheck = nowNs;
 
 		// Conversion du timestamp en time_t pour localtime
 		const time_t nowTime = static_cast<time_t>(nowNs / 1000000000ULL);
@@ -448,20 +447,20 @@ namespace nkentseu {
 #endif
 
 		// Vérification de changement de date (année/mois/jour)
-		const bool dateChanged = (nowDate.tm_year != m_CurrentDate.tm_year) ||
-								 (nowDate.tm_mon != m_CurrentDate.tm_mon) || (nowDate.tm_mday != m_CurrentDate.tm_mday);
+		const bool dateChanged = (nowDate.tm_year != mCurrentDate.tm_year) || (nowDate.tm_mon != mCurrentDate.tm_mon) ||
+								 (nowDate.tm_mday != mCurrentDate.tm_mday);
 
 		if (dateChanged) {
 			// Vérification de l'heure de rotation configurée
-			const bool isAtRotationTime = (nowDate.tm_hour > m_RotationHour) ||
-										  (nowDate.tm_hour == m_RotationHour && nowDate.tm_min >= m_RotationMinute);
+			const bool isAtRotationTime = (nowDate.tm_hour > mRotationHour) ||
+										  (nowDate.tm_hour == mRotationHour && nowDate.tm_min >= mRotationMinute);
 
 			if (isAtRotationTime) {
 				// Condition remplie : exécuter la rotation
 				PerformRotation();
 
 				// Mise à jour de la date courante pour la prochaine comparaison
-				m_CurrentDate = nowDate;
+				mCurrentDate = nowDate;
 			}
 		}
 	}
@@ -471,13 +470,13 @@ namespace nkentseu {
 	// DESCRIPTION : Exécute la séquence complète de rotation quotidienne
 	// -------------------------------------------------------------------------
 	void NkDailyFileSink::PerformRotation() {
-		// Note : doit être appelée avec m_Mutex déjà acquis (via Log() ou Rotate())
+		// Note : doit être appelée avec mMutex déjà acquis (via Log() ou Rotate())
 
 		// Étape 1 : Fermer le fichier courant avant manipulation
 		CloseUnlocked();
 
 		// Étape 2 : Générer le nom de fichier de backup avec la date courante
-		const NkString rotatedFile = GetFilenameForDate(m_CurrentDate);
+		const NkString rotatedFile = GetFilenameForDate(mCurrentDate);
 
 		// Étape 3 : Renommer le fichier courant en backup
 		const NkString currentFile = GetFilenameUnlocked();
@@ -488,7 +487,7 @@ namespace nkentseu {
 		}
 
 		// Étape 4 : Nettoyer les anciens fichiers si conservation limitée
-		if (m_MaxDays > 0) {
+		if (mMaxDays > 0) {
 			CleanOldFiles();
 		}
 
@@ -498,13 +497,13 @@ namespace nkentseu {
 
 	// -------------------------------------------------------------------------
 	// MÉTHODE : CleanOldFiles (privée)
-	// DESCRIPTION : Supprime les fichiers de backup plus anciens que m_MaxDays
+	// DESCRIPTION : Supprime les fichiers de backup plus anciens que mMaxDays
 	// -------------------------------------------------------------------------
 	void NkDailyFileSink::CleanOldFiles() {
-		// Note : doit être appelée avec m_Mutex déjà acquis
+		// Note : doit être appelée avec mMutex déjà acquis
 
 		// Cas spécial : conservation illimitée, rien à faire
-		if (m_MaxDays == 0) {
+		if (mMaxDays == 0) {
 			return;
 		}
 
@@ -608,7 +607,7 @@ namespace nkentseu {
 	// DESCRIPTION : Génère le chemin de fichier de backup pour une date donnée
 	// -------------------------------------------------------------------------
 	NkString NkDailyFileSink::GetFilenameForDate(const tm &date) const {
-		// Note : appelée avec m_Mutex déjà acquis, lecture safe de m_Filename
+		// Note : appelée avec mMutex déjà acquis, lecture safe de mFilename
 
 		// Buffer pour le suffixe de date : ".YYYYMMDD"
 		char suffixBuffer[32];
@@ -679,7 +678,7 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	bool NkDailyFileSink::IsDateTooOld(const tm &date) const {
 		// Cas spéciaux : conservation illimitée ou date invalide
-		if (m_MaxDays == 0 || date.tm_year < 0) {
+		if (mMaxDays == 0 || date.tm_year < 0) {
 			return false;
 		}
 
@@ -704,8 +703,8 @@ namespace nkentseu {
 			return false;
 		}
 
-		// Calcul du seuil : now - m_MaxDays jours (86400 secondes/jour)
-		threshold -= static_cast<time_t>(m_MaxDays) * 86400;
+		// Calcul du seuil : now - mMaxDays jours (86400 secondes/jour)
+		threshold -= static_cast<time_t>(mMaxDays) * 86400;
 
 		// Normalisation de la date candidate à minuit
 		tm candidate = date;
@@ -731,7 +730,7 @@ namespace nkentseu {
 // =============================================================================
 /*
 	1. PERFORMANCE DE CheckRotation() :
-	   - Limitation à une vérification par minute via m_LastCheck
+	   - Limitation à une vérification par minute via mLastCheck
 	   - localtime() appelé uniquement si minute écoulée depuis dernière vérification
 	   - Comparaison de date : simple comparaison d'entiers (tm_year, tm_mon, tm_mday)
 	   - Overhead négligeable en régime normal : < 1 µs par appel Log()
@@ -739,7 +738,7 @@ namespace nkentseu {
 	2. ATOMICITÉ DE PerformRotation() :
 	   - Séquence Close() → rename() → Open() doit être exécutée atomiquement
 	   - Garantit par le fait que cette méthode est appelée uniquement depuis
-		 Log() ou Rotate() qui acquièrent déjà m_Mutex
+		 Log() ou Rotate() qui acquièrent déjà mMutex
 	   - Risk : crash pendant rotation → fichier backup potentiellement partiel
 	   - Mitigation : rotation déclenchée uniquement après écriture complète du message
 
@@ -755,13 +754,13 @@ namespace nkentseu {
 	   - Alternative : timestamp dans le nom pour précision sub-jour (ex: app.log.20240115-043022)
 
 	5. NETTOYAGE DES ANCIENS FICHIERS :
-	   - CleanOldFiles() appelé après chaque rotation si m_MaxDays > 0
+	   - CleanOldFiles() appelé après chaque rotation si mMaxDays > 0
 	   - Parcours du répertoire : O(n) avec n = nombre de fichiers dans le dossier
 	   - Pour grands répertoires : envisager cache ou index pour optimisation
 	   - Suppression via remove() : échecs ignorés silencieusement pour robustesse
 
 	6. THREAD-SAFETY HÉRITÉE :
-	   - Toutes les méthodes publiques acquièrent m_Mutex via NkScopedLock (hérité)
+	   - Toutes les méthodes publiques acquièrent mMutex via NkScopedLock (hérité)
 	   - CheckRotation() et PerformRotation() appelés depuis Log() avec lock déjà acquis
 	   - Safe pour partage entre multiples loggers via NkSharedPtr
 

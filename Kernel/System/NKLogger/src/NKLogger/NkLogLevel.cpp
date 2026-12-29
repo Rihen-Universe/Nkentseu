@@ -18,6 +18,7 @@
 // =============================================================================
 #include "pch.h"
 #include "NKLogger/NkLogLevel.h"
+#include "NKContainers/String/NkStringView.h"
 
 // -------------------------------------------------------------------------
 // SECTION 1 : NAMESPACE ANONYME - UTILITAIRES INTERNES
@@ -194,36 +195,37 @@ namespace nkentseu {
 			return NkLogLevel::NK_LogLevel_Info;
 		}
 
-		// Comparaison exacte case-sensitive pour format compact optimisé
-		if (std::strcmp(str, "TRC") == 0) {
+		// Comparaison exacte case-sensitive pour format compact optimisé (NkStringView du noyau, sans la libc)
+		const NkStringView text(str);
+		if (text == "TRC") {
 			return NkLogLevel::NK_LogLevel_Trace;
 		}
 
-		if (std::strcmp(str, "DBG") == 0) {
+		if (text == "DBG") {
 			return NkLogLevel::NK_LogLevel_Debug;
 		}
 
-		if (std::strcmp(str, "INF") == 0) {
+		if (text == "INF") {
 			return NkLogLevel::NK_LogLevel_Info;
 		}
 
-		if (std::strcmp(str, "WRN") == 0) {
+		if (text == "WRN") {
 			return NkLogLevel::NK_LogLevel_Warn;
 		}
 
-		if (std::strcmp(str, "ERR") == 0) {
+		if (text == "ERR") {
 			return NkLogLevel::NK_LogLevel_Error;
 		}
 
-		if (std::strcmp(str, "CRT") == 0) {
+		if (text == "CRT") {
 			return NkLogLevel::NK_LogLevel_Critical;
 		}
 
-		if (std::strcmp(str, "FTL") == 0) {
+		if (text == "FTL") {
 			return NkLogLevel::NK_LogLevel_Fatal;
 		}
 
-		if (std::strcmp(str, "OFF") == 0) {
+		if (text == "OFF") {
 			return NkLogLevel::NK_LogLevel_Off;
 		}
 

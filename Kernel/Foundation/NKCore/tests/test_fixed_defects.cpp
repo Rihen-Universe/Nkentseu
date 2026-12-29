@@ -1,6 +1,6 @@
 /**
  * @file test_fixed_defects.cpp
- * @brief test_defauts_corriges.cpp
+ * @brief test_fixed_defects.cpp
  * @details Défauts du code de NKCore corrigés, chacun avec son essai (rouge avant la correction, vert après).
  *          NkDebugBreak.h est inclus EN PREMIER : c'est son ordre d'inclusion qui était fautif.
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech

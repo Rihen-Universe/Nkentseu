@@ -84,7 +84,7 @@ namespace nkentseu {
 	 *  - Gère le cycle de vie du FILE* avec RAII via constructeur/destructeur
 	 *
 	 * Thread-safety :
-	 *  - Toutes les méthodes publiques sont thread-safe via m_Mutex
+	 *  - Toutes les méthodes publiques sont thread-safe via mMutex
 	 *  - Les méthodes Unlocked() sont protégées et appellables uniquement avec lock acquis
 	 *  - Safe pour usage depuis multiples threads simultanément
 	 *
@@ -114,17 +114,17 @@ namespace nkentseu {
 	 * class RotatingFileSink : public nkentseu::NkFileSink {
 	 * public:
 	 *     RotatingFileSink(const nkentseu::NkString& path, nkentseu::usize maxSize)
-	 *         : nkentseu::NkFileSink(path), m_MaxSize(maxSize) {}
+	 *         : nkentseu::NkFileSink(path), mMaxSize(maxSize) {}
 	 *
 	 * protected:
 	 *     void CheckRotation() override {
-	 *         if (GetFileSize() >= m_MaxSize) {
+	 *         if (GetFileSize() >= mMaxSize) {
 	 *             RotateFile();  // Implémentation personnalisée
 	 *         }
 	 *     }
 	 *
 	 * private:
-	 *     nkentseu::usize m_MaxSize;
+	 *     nkentseu::usize mMaxSize;
 	 *     void RotateFile() { /\* ... *\/ }
 	 * };
 	 * @endcode
@@ -191,7 +191,7 @@ namespace nkentseu {
 			 * @ingroup FileSinkInterface
 			 *
 			 * @note Filtrage précoce : retour immédiat si !IsEnabled() ou !ShouldLog()
-			 * @note Formatage via m_Formatter->Format() si configuré
+			 * @note Formatage via mFormatter->Format() si configuré
 			 * @note Écriture avec newline automatique après chaque message
 			 * @note Thread-safe : acquisition du mutex pour écriture exclusive
 			 * @note CheckRotation() appelé après écriture pour support extension rotation
@@ -237,7 +237,7 @@ namespace nkentseu {
 			 * @ingroup FileSinkInterface
 			 *
 			 * @note Transfert de propriété : le sink devient propriétaire du formatter
-			 * @note Thread-safe : synchronisé via m_Mutex
+			 * @note Thread-safe : synchronisé via mMutex
 			 * @note Le formatter précédent est automatiquement détruit (RAII)
 			 *
 			 * @example
@@ -254,9 +254,9 @@ namespace nkentseu {
 			 * @param pattern Chaîne de pattern style spdlog à parser
 			 * @ingroup FileSinkInterface
 			 *
-			 * @note Méthode de convenance : crée ou met à jour m_Formatter avec le pattern
+			 * @note Méthode de convenance : crée ou met à jour mFormatter avec le pattern
 			 * @note Équivalent à SetFormatter(MakeUnique<NkLoggerFormatter>(pattern))
-			 * @note Thread-safe : synchronisé via m_Mutex
+			 * @note Thread-safe : synchronisé via mMutex
 			 *
 			 * @example
 			 * @code
@@ -275,7 +275,7 @@ namespace nkentseu {
 			 * @ingroup FileSinkInterface
 			 *
 			 * @note Retourne un pointeur non-possédé : ne pas delete
-			 * @note Thread-safe : lecture protégée via m_Mutex
+			 * @note Thread-safe : lecture protégée via mMutex
 			 * @note Le pointeur peut devenir invalide après SetFormatter() ou destruction
 			 *
 			 * @example
@@ -294,7 +294,7 @@ namespace nkentseu {
 			 * @ingroup FileSinkInterface
 			 *
 			 * @note Retour par valeur : copie du pattern interne (safe pour usage prolongé)
-			 * @note Thread-safe : lecture protégée via m_Mutex
+			 * @note Thread-safe : lecture protégée via mMutex
 			 * @note Utile pour sauvegarde de configuration ou affichage de debug
 			 *
 			 * @example
@@ -322,7 +322,7 @@ namespace nkentseu {
 			 *
 			 * @note Thread-safe : acquisition du mutex avant opération
 			 * @note Crée le répertoire parent si inexistant via NkEnsureParentDirectory()
-			 * @note Mode d'ouverture déterminé par m_Truncate : "wb" ou "ab"
+			 * @note Mode d'ouverture déterminé par mTruncate : "wb" ou "ab"
 			 * @note Buffering désactivé (_IONBF) pour persistance immédiate
 			 *
 			 * @example
@@ -344,7 +344,7 @@ namespace nkentseu {
 			 * @brief Ferme le fichier cible et libère le FILE*
 			 * @ingroup FileSinkConfig
 			 *
-			 * @post FILE* fermé via fclose(), m_FileStream mis à nullptr
+			 * @post FILE* fermé via fclose(), mFileStream mis à nullptr
 			 * @note Thread-safe : acquisition du mutex avant fermeture
 			 * @note Appelée automatiquement dans le destructeur ~NkFileSink()
 			 * @note Safe à appeler multiples fois : no-op si déjà fermé
@@ -362,10 +362,10 @@ namespace nkentseu {
 			/**
 			 * @fn IsOpen
 			 * @brief Vérifie si le fichier cible est actuellement ouvert
-			 * @return true si m_FileStream != nullptr, false sinon
+			 * @return true si mFileStream != nullptr, false sinon
 			 * @ingroup FileSinkConfig
 			 *
-			 * @note Thread-safe : lecture protégée via m_Mutex
+			 * @note Thread-safe : lecture protégée via mMutex
 			 * @note Utile pour debugging ou validation avant Log() manuel
 			 * @note Retourne l'état courant : peut changer après Open()/Close()
 			 *
@@ -386,7 +386,7 @@ namespace nkentseu {
 			 * @ingroup FileSinkConfig
 			 *
 			 * @note Retour par valeur : copie safe pour usage prolongé
-			 * @note Thread-safe : lecture protégée via m_Mutex
+			 * @note Thread-safe : lecture protégée via mMutex
 			 * @note Chemin relatif ou absolu tel que fourni au constructeur/SetFilename()
 			 *
 			 * @example
@@ -405,7 +405,7 @@ namespace nkentseu {
 			 *
 			 * @post Ancien fichier fermé, nouveau fichier ouvert avec même mode
 			 * @post Répertoire parent créé si inexistant
-			 * @note Thread-safe : synchronisé via m_Mutex
+			 * @note Thread-safe : synchronisé via mMutex
 			 * @note Utile pour rotation manuelle ou changement dynamique de destination
 			 *
 			 * @example
@@ -424,7 +424,7 @@ namespace nkentseu {
 			 * @ingroup FileSinkConfig
 			 *
 			 * @note Utilise stat() pour interrogation système de fichiers
-			 * @note Thread-safe : lecture protégée via m_Mutex
+			 * @note Thread-safe : lecture protégée via mMutex
 			 * @note Peut retourner une taille > réalité si buffers non flushés
 			 * @note Utile pour implémentation de rotation basée sur la taille
 			 *
@@ -446,7 +446,7 @@ namespace nkentseu {
 			 * @ingroup FileSinkConfig
 			 *
 			 * @note Si fichier déjà ouvert : fermeture et réouverture avec nouveau mode
-			 * @note Thread-safe : synchronisé via m_Mutex
+			 * @note Thread-safe : synchronisé via mMutex
 			 * @note Utile pour réinitialiser les logs au démarrage d'une session
 			 *
 			 * @example
@@ -465,8 +465,8 @@ namespace nkentseu {
 			 * @return true si mode truncate ("wb"), false si mode append ("ab")
 			 * @ingroup FileSinkConfig
 			 *
-			 * @note Retourne la valeur de m_Truncate
-			 * @note Thread-safe : lecture protégée via m_Mutex
+			 * @note Retourne la valeur de mTruncate
+			 * @note Thread-safe : lecture protégée via mMutex
 			 * @note Utile pour affichage de configuration ou validation de setup
 			 *
 			 * @example
@@ -492,10 +492,10 @@ namespace nkentseu {
 			 * @brief Variantes sans acquisition de mutex pour usage avec lock déjà détenu
 			 *
 			 * Ces méthodes sont conçues pour être appelées uniquement lorsque
-			 * m_Mutex est déjà acquis par l'appelant. Elles évitent la double
+			 * mMutex est déjà acquis par l'appelant. Elles évitent la double
 			 * acquisition de mutex dans les méthodes publiques qui les utilisent.
 			 *
-			 * @warning Ne pas appeler directement sans avoir acquis m_Mutex au préalable
+			 * @warning Ne pas appeler directement sans avoir acquis mMutex au préalable
 			 * @warning Comportement indéfini en cas d'appel concurrent non synchronisé
 			 */
 
@@ -505,14 +505,14 @@ namespace nkentseu {
 			 * @ingroup FileSinkUnlocked
 			 *
 			 * @note Délègue à OpenFile() pour logique d'ouverture réelle
-			 * @note À utiliser uniquement dans des méthodes qui ont déjà locké m_Mutex
+			 * @note À utiliser uniquement dans des méthodes qui ont déjà locké mMutex
 			 *
 			 * @example
 			 * @code
 			 * void NkFileSink::SetFilename(const NkString& filename) {
-			 *     threading::NkScopedLock lock(m_Mutex);  // Acquisition du lock
+			 *     threading::NkScopedLock lock(mMutex);  // Acquisition du lock
 			 *     CloseUnlocked();  // Appel unlocked car lock déjà détenu
-			 *     m_Filename = filename;
+			 *     mFilename = filename;
 			 *     OpenUnlocked();   // Appel unlocked car lock déjà détenu
 			 * }
 			 * @endcode
@@ -523,19 +523,19 @@ namespace nkentseu {
 			 * @brief Ferme le fichier sans acquérir le mutex (prérequis : lock détenu)
 			 * @ingroup FileSinkUnlocked
 			 *
-			 * @note Ferme m_FileStream via fclose() et met à nullptr
-			 * @note À utiliser uniquement dans des méthodes qui ont déjà locké m_Mutex
-			 * @note Safe à appeler multiples fois : no-op si m_FileStream == nullptr
+			 * @note Ferme mFileStream via fclose() et met à nullptr
+			 * @note À utiliser uniquement dans des méthodes qui ont déjà locké mMutex
+			 * @note Safe à appeler multiples fois : no-op si mFileStream == nullptr
 			 */
 			void CloseUnlocked();
 
 			/**
 			 * @brief Retourne le nom de fichier sans acquérir le mutex (prérequis : lock détenu)
-			 * @return Copie de m_Filename
+			 * @return Copie de mFilename
 			 * @ingroup FileSinkUnlocked
 			 *
 			 * @note Retour par valeur : copie safe pour usage prolongé
-			 * @note À utiliser uniquement dans des méthodes qui ont déjà locké m_Mutex
+			 * @note À utiliser uniquement dans des méthodes qui ont déjà locké mMutex
 			 */
 			NkString GetFilenameUnlocked() const;
 
@@ -591,8 +591,8 @@ namespace nkentseu {
 			 * @brief État interne accessible aux classes dérivées pour implémentation
 			 *
 			 * Thread-safety :
-			 *  - Ces membres sont protégés par m_Mutex pour accès concurrent
-			 *  - Les dérivées doivent acquérir m_Mutex avant modification
+			 *  - Ces membres sont protégés par mMutex pour accès concurrent
+			 *  - Les dérivées doivent acquérir mMutex avant modification
 			 *  - Lecture sans lock possible si immutable après construction
 			 */
 
@@ -601,7 +601,7 @@ namespace nkentseu {
 			 * @ingroup FileSinkProtectedMembers
 			 * @note mutable : permet modification dans les méthodes const (IsOpen, etc.)
 			 */
-			mutable threading::NkMutex m_Mutex;
+			mutable threading::NkMutex mMutex;
 
 			// -----------------------------------------------------------------
 			// SECTION 5 : MEMBRES PRIVÉS (IMPLÉMENTATION INTERNE)
@@ -616,17 +616,17 @@ namespace nkentseu {
 			 */
 
 			/**
-			 * @brief Ouvre le fichier avec le mode approprié basé sur m_Truncate
+			 * @brief Ouvre le fichier avec le mode approprié basé sur mTruncate
 			 * @return true si ouvert avec succès, false en cas d'échec
 			 * @ingroup FileSinkPrivate
 			 *
-			 * @note Mode "wb" si m_Truncate == true, "ab" sinon
+			 * @note Mode "wb" si mTruncate == true, "ab" sinon
 			 * @note Crée le répertoire parent si inexistant via NkEnsureParentDirectory()
 			 * @note Désactive le buffering via setvbuf(_IONBF) pour persistance immédiate
 			 * @note Tentative de recréation du répertoire en cas d'échec initial (robustesse)
 			 *
 			 * @par Gestion des erreurs :
-			 *  - fopen() échoue : retour false, m_FileStream reste nullptr
+			 *  - fopen() échoue : retour false, mFileStream reste nullptr
 			 *  - setvbuf() échoue : ignoré silencieusement (non-critique)
 			 *  - Pour debugging : vérifier le code d'erreur errno après échec
 			 */
@@ -645,28 +645,28 @@ namespace nkentseu {
 			 * @ingroup FileSinkMembers
 			 * @note Ownership exclusif via NkUniquePtr : libération automatique
 			 */
-			memory::NkUniquePtr<NkLoggerFormatter> m_Formatter;
+			memory::NkUniquePtr<NkLoggerFormatter> mFormatter;
 
 			/**
 			 * @brief Handle FILE* pour écriture C stdio vers le fichier
 			 * @ingroup FileSinkMembers
 			 * @note nullptr si fichier fermé ou échec d'ouverture
 			 */
-			FILE *m_FileStream;
+			FILE *mFileStream;
 
 			/**
 			 * @brief Chemin du fichier cible (relatif ou absolu)
 			 * @ingroup FileSinkMembers
 			 * @note Modifiable via SetFilename() avec réouverture automatique
 			 */
-			NkString m_Filename;
+			NkString mFilename;
 
 			/**
 			 * @brief Mode d'ouverture : true = truncate ("wb"), false = append ("ab")
 			 * @ingroup FileSinkMembers
 			 * @note Modifiable via SetTruncate() avec réouverture si nécessaire
 			 */
-			bool m_Truncate;
+			bool mTruncate;
 
 	}; // class NkFileSink
 

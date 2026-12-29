@@ -417,11 +417,11 @@ namespace nkentseu {
 	// NkThread::Start() sans argument supplémentaire.
 	//
 	// AVANT (erreur de compilation) :
-	//   m_WorkerThread.Start(&NkAsyncLogger::WorkerThreadEntry, this);
+	//   mWorkerThread.Start(&NkAsyncLogger::WorkerThreadEntry, this);
 	//   //   ↑ Start(ThreadFunc&&) n'attend qu'un seul argument
 	//
 	// APRÈS (correct) :
-	//   m_WorkerThread.Start(
+	//   mWorkerThread.Start(
 	//       nkentseu::NkBindThreadFunc(this, &NkAsyncLogger::WorkerThreadEntry)
 	//   );
 	//   //   ↑ produit un NkFunction<void(void*)> assignable à ThreadFunc
@@ -446,7 +446,7 @@ namespace nkentseu {
 	 *
 	 * @example
 	 *   // Dans NkAsyncLogger::Start() :
-	 *   m_WorkerThread.Start(
+	 *   mWorkerThread.Start(
 	 *       nkentseu::NkBindThreadFunc(this, &NkAsyncLogger::WorkerThreadEntry)
 	 *   );
 	 */
@@ -501,7 +501,7 @@ namespace nkentseu {
 	 * @return       NkFunction<void(void*)> ignorant le void* à l'appel
 	 *
 	 * @example
-	 *   m_WorkerThread.Start(
+	 *   mWorkerThread.Start(
 	 *       nkentseu::NkBindThreadFuncNoArg(this, &MyClass::WorkerLoop)
 	 *   );
 	 */
@@ -548,7 +548,7 @@ namespace nkentseu {
 	 * @example
 	 *   // Fonction statique ou libre :
 	 *   static void WorkerThreadEntry(void* userData) { ... }
-	 *   m_WorkerThread.Start(NkBindThreadFunc(&WorkerThreadEntry));
+	 *   mWorkerThread.Start(NkBindThreadFunc(&WorkerThreadEntry));
 	 */
 	inline NkFunction<void(void *)> NkBindThreadFunc(void (*func)(void *)) {
 		// Wrap explicite en lambda : évite le constructeur NkFunction(T* obj)

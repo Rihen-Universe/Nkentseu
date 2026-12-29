@@ -29,6 +29,7 @@
 #include "NKPlatform/NkPlatformDetect.h"
 #include "NKThreading/NkMutex.h"
 #include "NKThreading/NkScopedLock.h"
+#include "NKContainers/String/NkStringView.h"
 
 #include <cstdio>
 #include <cstdlib>
@@ -52,7 +53,6 @@
 #include <windows.h>
 #else
 #include <unistd.h> // Pour isatty(), fileno()
-#include <cstring>	// Pour strstr()
 #endif
 
 // -------------------------------------------------------------------------
@@ -136,9 +136,9 @@ namespace nkentseu {
 	// DESCRIPTION : Initialisation avec stdout, couleurs activées, pattern couleur
 	// -------------------------------------------------------------------------
 	NkConsoleSink::NkConsoleSink()
-		: m_Stream(NkConsoleStream::NK_ConsoleStream_Out), m_UseColors(true), m_UseStderrForErrors(true) {
+		: mStream(NkConsoleStream::NK_ConsoleStream_Out), mUseColors(true), mUseStderrForErrors(true) {
 		// Configuration du formatter avec pattern supportant les marqueurs de couleur
-		m_Formatter = memory::NkMakeUnique<NkLoggerFormatter>(NkLoggerFormatter::NK_COLOR_PATTERN);
+		mFormatter = memory::NkMakeUnique<NkLoggerFormatter>(NkLoggerFormatter::NK_COLOR_PATTERN);
 	}
 
 	// -------------------------------------------------------------------------
@@ -146,12 +146,12 @@ namespace nkentseu {
 	// DESCRIPTION : Initialisation avec paramètres explicites
 	// -------------------------------------------------------------------------
 	NkConsoleSink::NkConsoleSink(NkConsoleStream stream, bool useColors)
-		: m_Stream(stream), m_UseColors(useColors), m_UseStderrForErrors(true) {
+		: mStream(stream), mUseColors(useColors), mUseStderrForErrors(true) {
 		// Choix du pattern basé sur l'activation des couleurs
 		const char *pattern = useColors ? NkLoggerFormatter::NK_COLOR_PATTERN	 // Pattern avec marqueurs %^/%$
 										: NkLoggerFormatter::NK_DEFAULT_PATTERN; // Pattern standard sans couleurs
 
-		m_Formatter = memory::NkMakeUnique<NkLoggerFormatter>(pattern);
+		mFormatter = memory::NkMakeUnique<NkLoggerFormatter>(pattern);
 	}
 
 	// -------------------------------------------------------------------------
@@ -174,7 +174,7 @@ namespace nkentseu {
 		}
 
 		// Acquisition du mutex pour écriture thread-safe
-		threading::NkScopedLock lock(m_Mutex);
+		threading::NkScopedLock lock(mMutex);
 
 		// Formatage du message avec couleurs si activées et supportées
 #if defined(NKENTSEU_PLATFORM_HARMONYOS)
@@ -182,9 +182,9 @@ namespace nkentseu {
 		// telles quelles dans la trace et la rendraient penible a lire.
 		const bool applyColors = false;
 #else
-		const bool applyColors = m_UseColors && SupportsColors();
+		const bool applyColors = mUseColors && SupportsColors();
 #endif
-		NkString formattedMessage = m_Formatter->Format(message, applyColors);
+		NkString formattedMessage = mFormatter->Format(message, applyColors);
 
 #if defined(NKENTSEU_PLATFORM_HARMONYOS)
 		// HarmonyOS : redirection vers hilog. Meme raisonnement qu'Android — les
@@ -192,27 +192,27 @@ namespace nkentseu {
 		// aucun terminal dans une application HAP.
 		{
 			const NkString tag = message.loggerName;
-			LogLevel niveauHi = LOG_INFO;
+			LogLevel hiLogLevel = LOG_INFO;
 			switch (message.level) {
 				case nkentseu::NkLogLevel::NK_LogLevel_Trace:
 				case nkentseu::NkLogLevel::NK_LogLevel_Debug:
-					niveauHi = LOG_DEBUG;
+					hiLogLevel = LOG_DEBUG;
 					break;
 				case nkentseu::NkLogLevel::NK_LogLevel_Info:
-					niveauHi = LOG_INFO;
+					hiLogLevel = LOG_INFO;
 					break;
 				case nkentseu::NkLogLevel::NK_LogLevel_Warn:
-					niveauHi = LOG_WARN;
+					hiLogLevel = LOG_WARN;
 					break;
 				case nkentseu::NkLogLevel::NK_LogLevel_Error:
-					niveauHi = LOG_ERROR;
+					hiLogLevel = LOG_ERROR;
 					break;
 				case nkentseu::NkLogLevel::NK_LogLevel_Critical:
 				case nkentseu::NkLogLevel::NK_LogLevel_Fatal:
-					niveauHi = LOG_FATAL;
+					hiLogLevel = LOG_FATAL;
 					break;
 				default:
-					niveauHi = LOG_INFO;
+					hiLogLevel = LOG_INFO;
 					break;
 			}
 			// Le domaine tient sur 16 BITS (0x0000-0xFFFF). Au-dela, hilog rejette
@@ -220,7 +220,7 @@ namespace nkentseu {
 			// nos traces invisibles alors que le code s'executait bel et bien.
 			// 0x3200 est la valeur des exemples applicatifs officiels.
 			// %{public}s : sans ce marqueur hilog remplace la chaine par <private>.
-			OH_LOG_Print(LOG_APP, niveauHi, 0x3200, tag.CStr(), "%{public}s", formattedMessage.CStr());
+			OH_LOG_Print(LOG_APP, hiLogLevel, 0x3200, tag.CStr(), "%{public}s", formattedMessage.CStr());
 			return;
 		}
 #endif
@@ -291,7 +291,7 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	void NkConsoleSink::Flush() {
 		// Acquisition du mutex pour opération thread-safe
-		threading::NkScopedLock lock(m_Mutex);
+		threading::NkScopedLock lock(mMutex);
 
 #if defined(NKENTSEU_PLATFORM_ANDROID) || defined(__ANDROID__) || defined(ANDROID)
 		// Android : logcat gère son propre buffering, pas de flush requis
@@ -299,12 +299,12 @@ namespace nkentseu {
 #endif
 
 		// Flush de stdout si configuré comme flux principal ou si erreurs routées vers stderr
-		if (m_Stream == NkConsoleStream::NK_ConsoleStream_Out) {
+		if (mStream == NkConsoleStream::NK_ConsoleStream_Out) {
 			(void)::fflush(stdout);
 		}
 
 		// Flush de stderr si configuré comme flux principal ou si erreurs routées vers stderr
-		if (m_Stream == NkConsoleStream::NK_ConsoleStream_Err || m_UseStderrForErrors) {
+		if (mStream == NkConsoleStream::NK_ConsoleStream_Err || mUseStderrForErrors) {
 			(void)::fflush(stderr);
 		}
 	}
@@ -316,10 +316,10 @@ namespace nkentseu {
 	void NkConsoleSink::SetFormatter(memory::NkUniquePtr<NkLoggerFormatter> formatter) {
 		MarkOwnPattern();
 		// Acquisition du mutex pour modification thread-safe
-		threading::NkScopedLock lock(m_Mutex);
+		threading::NkScopedLock lock(mMutex);
 
 		// Transfert de propriété via move : ancien formatter détruit automatiquement
-		m_Formatter = traits::NkMove(formatter);
+		mFormatter = traits::NkMove(formatter);
 	}
 
 	// -------------------------------------------------------------------------
@@ -329,11 +329,11 @@ namespace nkentseu {
 	void NkConsoleSink::SetPattern(const NkString &pattern) {
 		MarkOwnPattern();
 		// Acquisition du mutex pour modification thread-safe
-		threading::NkScopedLock lock(m_Mutex);
+		threading::NkScopedLock lock(mMutex);
 
 		// Mise à jour du pattern si formatter configuré
-		if (m_Formatter) {
-			m_Formatter->SetPattern(pattern);
+		if (mFormatter) {
+			mFormatter->SetPattern(pattern);
 		}
 	}
 
@@ -343,10 +343,10 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	NkLoggerFormatter *NkConsoleSink::GetFormatter() const {
 		// Acquisition du mutex pour lecture protégée
-		threading::NkScopedLock lock(m_Mutex);
+		threading::NkScopedLock lock(mMutex);
 
 		// Retour du pointeur brut via get() de NkUniquePtr
-		return m_Formatter.Get();
+		return mFormatter.Get();
 	}
 
 	// -------------------------------------------------------------------------
@@ -355,11 +355,11 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	NkString NkConsoleSink::GetPattern() const {
 		// Acquisition du mutex pour lecture protégée
-		threading::NkScopedLock lock(m_Mutex);
+		threading::NkScopedLock lock(mMutex);
 
 		// Délégation au formatter si configuré
-		if (m_Formatter) {
-			return m_Formatter->GetPattern();
+		if (mFormatter) {
+			return mFormatter->GetPattern();
 		}
 
 		// Fallback : chaîne vide si aucun formatter
@@ -372,10 +372,10 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	void NkConsoleSink::SetColorEnabled(bool enable) {
 		// Acquisition du mutex pour modification thread-safe
-		threading::NkScopedLock lock(m_Mutex);
+		threading::NkScopedLock lock(mMutex);
 
 		// Mise à jour du flag de configuration
-		m_UseColors = enable;
+		mUseColors = enable;
 	}
 
 	// -------------------------------------------------------------------------
@@ -384,10 +384,10 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	bool NkConsoleSink::IsColorEnabled() const {
 		// Acquisition du mutex pour lecture protégée
-		threading::NkScopedLock lock(m_Mutex);
+		threading::NkScopedLock lock(mMutex);
 
 		// Retour de la valeur configurée
-		return m_UseColors;
+		return mUseColors;
 	}
 
 	// -------------------------------------------------------------------------
@@ -396,10 +396,10 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	void NkConsoleSink::SetStream(NkConsoleStream stream) {
 		// Acquisition du mutex pour modification thread-safe
-		threading::NkScopedLock lock(m_Mutex);
+		threading::NkScopedLock lock(mMutex);
 
 		// Mise à jour du flux configuré
-		m_Stream = stream;
+		mStream = stream;
 	}
 
 	// -------------------------------------------------------------------------
@@ -408,10 +408,10 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	NkConsoleStream NkConsoleSink::GetStream() const {
 		// Acquisition du mutex pour lecture protégée
-		threading::NkScopedLock lock(m_Mutex);
+		threading::NkScopedLock lock(mMutex);
 
 		// Retour de la valeur configurée
-		return m_Stream;
+		return mStream;
 	}
 
 	// -------------------------------------------------------------------------
@@ -420,10 +420,10 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	void NkConsoleSink::SetUseStderrForErrors(bool enable) {
 		// Acquisition du mutex pour modification thread-safe
-		threading::NkScopedLock lock(m_Mutex);
+		threading::NkScopedLock lock(mMutex);
 
 		// Mise à jour du flag de routage
-		m_UseStderrForErrors = enable;
+		mUseStderrForErrors = enable;
 	}
 
 	// -------------------------------------------------------------------------
@@ -432,10 +432,10 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	bool NkConsoleSink::IsUsingStderrForErrors() const {
 		// Acquisition du mutex pour lecture protégée
-		threading::NkScopedLock lock(m_Mutex);
+		threading::NkScopedLock lock(mMutex);
 
 		// Retour de la valeur configurée
-		return m_UseStderrForErrors;
+		return mUseStderrForErrors;
 	}
 
 	// -------------------------------------------------------------------------
@@ -444,7 +444,7 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	FILE *NkConsoleSink::GetStreamForLevel(NkLogLevel level) {
 		// Routage des erreurs vers stderr si configuré
-		if (m_UseStderrForErrors) {
+		if (mUseStderrForErrors) {
 			if (level == NkLogLevel::NK_LogLevel_Error || level == NkLogLevel::NK_LogLevel_Critical ||
 				level == NkLogLevel::NK_LogLevel_Fatal) {
 				return stderr;
@@ -452,7 +452,7 @@ namespace nkentseu {
 		}
 
 		// Retour du flux configuré par défaut
-		return (m_Stream == NkConsoleStream::NK_ConsoleStream_Out) ? stdout : stderr;
+		return (mStream == NkConsoleStream::NK_ConsoleStream_Out) ? stdout : stderr;
 	}
 
 	// -------------------------------------------------------------------------
@@ -496,8 +496,9 @@ namespace nkentseu {
 				const char *termEnv = getenv("TERM");
 				if (termEnv != nullptr) {
 					// Recherche de terminaux connus pour supporter les couleurs
-					supports = (strstr(termEnv, "xterm") != nullptr) || (strstr(termEnv, "color") != nullptr) ||
-							   (strstr(termEnv, "ansi") != nullptr) || (strstr(termEnv, "256color") != nullptr);
+					const NkStringView term(termEnv);
+					supports = term.Contains("xterm") || term.Contains("color") || term.Contains("ansi") ||
+							   term.Contains("256color");
 				}
 			}
 			checked = true;
@@ -533,7 +534,7 @@ namespace nkentseu {
 #if defined(_WIN32)
 		// Sélection du handle console selon le flux configuré
 		HANDLE consoleHandle =
-			GetStdHandle((m_Stream == NkConsoleStream::NK_ConsoleStream_Out) ? STD_OUTPUT_HANDLE : STD_ERROR_HANDLE);
+			GetStdHandle((mStream == NkConsoleStream::NK_ConsoleStream_Out) ? STD_OUTPUT_HANDLE : STD_ERROR_HANDLE);
 
 		// Application de la couleur uniquement si handle valide
 		if (consoleHandle != INVALID_HANDLE_VALUE) {
@@ -553,7 +554,7 @@ namespace nkentseu {
 #if defined(_WIN32)
 		// Sélection du handle console selon le flux configuré
 		HANDLE consoleHandle =
-			GetStdHandle((m_Stream == NkConsoleStream::NK_ConsoleStream_Out) ? STD_OUTPUT_HANDLE : STD_ERROR_HANDLE);
+			GetStdHandle((mStream == NkConsoleStream::NK_ConsoleStream_Out) ? STD_OUTPUT_HANDLE : STD_ERROR_HANDLE);
 
 		// Réinitialisation uniquement si handle valide
 		if (consoleHandle != INVALID_HANDLE_VALUE) {
@@ -588,7 +589,7 @@ namespace nkentseu {
 	   - Fallback vers attributs par défaut (0x07) après chaque message coloré
 
 	4. THREAD-SAFETY DES ÉCRITURES CONSOLE :
-	   - Toutes les méthodes publiques acquièrent m_Mutex via NkScopedLock
+	   - Toutes les méthodes publiques acquièrent mMutex via NkScopedLock
 	   - fwrite/fputc sont thread-safe sur la plupart des implémentations C stdio
 	   - Pour garantie stricte : mutex global console si écritures depuis multiples sinks
 

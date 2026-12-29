@@ -484,7 +484,7 @@ namespace nkentseu {
 			 * @ingroup FormatterPrivate
 			 *
 			 * @param pattern Chaîne de format à parser (style spdlog)
-			 * @post m_Tokens rempli, m_TokensValid = true
+			 * @post mTokens rempli, mTokensValid = true
 			 * @note Algorithme : parcours caractère par caractère, détection des %
 			 *
 			 * @example Pattern : "Hello %v from %n"
@@ -563,28 +563,28 @@ namespace nkentseu {
 			 * @ingroup FormatterMembers
 			 * @note Utilisée pour regeneration des tokens si SetPattern() appelé
 			 */
-			NkString m_Pattern;
+			NkString mPattern;
 
 			/**
 			 * @brief Tokens parsés : cache pour éviter le reparsing à chaque Format()
 			 * @ingroup FormatterMembers
 			 * @note Vecteur pré-alloué : Reserve(pattern.Size() / 2) pour performance
 			 */
-			NkVector<NkPatternToken> m_Tokens;
+			NkVector<NkPatternToken> mTokens;
 
 			/**
 			 * @brief Indicateur de validité du cache de tokens
 			 * @ingroup FormatterMembers
 			 * @note false après construction ou SetPattern(), true après ParsePattern()
 			 */
-			bool m_TokensValid;
+			bool mTokensValid;
 
 			/**
 			 * @brief Vrai si le motif écrit un « Z » juste après l'heure (ISO 8601 : « 12:30:45.123Z »)
 			 * @note Dans ce cas les jetons de date et d'heure sont écrits en UTC (et non en heure locale), pour que le
 			 * Z dise vrai
 			 */
-			bool m_Utc = false;
+			bool mUtc = false;
 
 	}; // class NkLoggerFormatter
 
@@ -592,7 +592,7 @@ namespace nkentseu {
 	// TYPE ALIAS POUR GESTION DE MÉMOIRE
 	// ---------------------------------------------------------------------
 	/**
-	 * @typedef FormatterPtr
+	 * @typedef NkFormatterPtr
 	 * @brief Pointeur unique vers NkLoggerFormatter pour gestion automatique
 	 * @ingroup LoggerTypes
 	 *
@@ -604,15 +604,15 @@ namespace nkentseu {
 	 * @example
 	 * @code
 	 * // Création avec pattern personnalisé
-	 * FormatterPtr fmt = memory::MakeUnique<NkLoggerFormatter>("[%L] %v");
+	 * NkFormatterPtr fmt = memory::MakeUnique<NkLoggerFormatter>("[%L] %v");
 	 *
 	 * // Transfert de propriété
-	 * void SetFormatter(FormatterPtr&& newFmt) {
+	 * void SetFormatter(NkFormatterPtr&& newFmt) {
 	 *     m_formatter = std::move(newFmt);  // Ancien automatiquement libéré
 	 * }
 	 * @endcode
 	 */
-	using FormatterPtr = memory::NkUniquePtr<NkLoggerFormatter>;
+	using NkFormatterPtr = memory::NkUniquePtr<NkLoggerFormatter>;
 
 	// ---------------------------------------------------------------------
 	// DOCUMENTATION DES TOKENS DE PATTERN (DOXYGEN TABLE)

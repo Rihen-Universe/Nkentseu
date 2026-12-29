@@ -67,18 +67,18 @@ namespace nkentseu {
 	 * @ingroup LoggerSinks
 	 *
 	 * NkRotatingFileSink étend NkFileSink avec une stratégie de rotation :
-	 *  - Rotation déclenchée quand la taille du fichier atteint m_MaxSize
+	 *  - Rotation déclenchée quand la taille du fichier atteint mMaxSize
 	 *  - Fichiers renommés : app.log → app.log.0 → app.log.1 → ... → app.log.N
-	 *  - Conservation de m_MaxFiles fichiers historiques (le plus ancien est supprimé)
+	 *  - Conservation de mMaxFiles fichiers historiques (le plus ancien est supprimé)
 	 *  - Rotation thread-safe via mutex hérité de NkFileSink
 	 *
 	 * Architecture :
 	 *  - Hérite de NkFileSink : réutilisation complète de l'infrastructure fichier
 	 *  - Override de CheckRotation() : point d'extension pour logique de rotation
-	 *  - Cache de taille m_CurrentSize : évite les appels stat() fréquents
+	 *  - Cache de taille mCurrentSize : évite les appels stat() fréquents
 	 *
 	 * Thread-safety :
-	 *  - Toutes les méthodes publiques sont thread-safe via m_Mutex (hérité)
+	 *  - Toutes les méthodes publiques sont thread-safe via mMutex (hérité)
 	 *  - La rotation est atomic : Close() → rename() → Open() protégés par mutex
 	 *  - Safe pour usage depuis multiples threads simultanément
 	 *
@@ -87,8 +87,8 @@ namespace nkentseu {
 	 *  - Échec Open() après rotation : fichier courant perdu, logging suspendu
 	 *  - Pour robustesse : vérifier IsOpen() après Rotate() si critique
 	 *
-	 * @note La rotation est déclenchée après chaque Log() si m_CurrentSize >= m_MaxSize
-	 * @note m_CurrentSize est mis à jour via GetFileSize() : peut être légèrement obsolète
+	 * @note La rotation est déclenchée après chaque Log() si mCurrentSize >= mMaxSize
+	 * @note mCurrentSize est mis à jour via GetFileSize() : peut être légèrement obsolète
 	 *
 	 * @example Usage basique
 	 * @code
@@ -134,7 +134,7 @@ namespace nkentseu {
 			 * @param maxSize Taille maximum en octets avant déclenchement de rotation
 			 * @param maxFiles Nombre maximum de fichiers historiques à conserver (0 = désactivé)
 			 * @post Hérite de NkFileSink : fichier ouvert en mode append par défaut
-			 * @post m_MaxSize, m_MaxFiles initialisés, m_CurrentSize = 0
+			 * @post mMaxSize, mMaxFiles initialisés, mCurrentSize = 0
 			 * @note Thread-safe : construction via mutex hérité de NkFileSink
 			 *
 			 * @par Schéma de rotation :
@@ -181,14 +181,14 @@ namespace nkentseu {
 			 * @ingroup RotatingSinkInterface
 			 *
 			 * @note Appel d'abord NkFileSink::Log() pour écriture normale
-			 * @note Puis mise à jour de m_CurrentSize via GetFileSize()
+			 * @note Puis mise à jour de mCurrentSize via GetFileSize()
 			 * @note CheckRotation() appelé implicitement via override dans NkFileSink::Log()
 			 * @note Thread-safe : synchronisation via mutex hérité
 			 *
 			 * @par Performance :
 			 *  - GetFileSize() utilise stat() : appel système potentiellement coûteux
 			 *  - Pour haute fréquence : envisager estimation incrémentale de la taille
-			 *  - Cache m_CurrentSize réduit mais n'élimine pas totalement les stat()
+			 *  - Cache mCurrentSize réduit mais n'élimine pas totalement les stat()
 			 *
 			 * @example
 			 * @code
@@ -215,7 +215,7 @@ namespace nkentseu {
 			 * @param maxSize Nouvelle limite en octets
 			 * @ingroup RotatingSinkConfig
 			 *
-			 * @note Thread-safe : synchronisé via m_Mutex hérité
+			 * @note Thread-safe : synchronisé via mMutex hérité
 			 * @note Modification effective immédiatement pour les prochains Log()
 			 * @note Ne déclenche pas de rotation rétroactive si taille actuelle > nouveau max
 			 *
@@ -235,7 +235,7 @@ namespace nkentseu {
 			 * @return Limite en octets
 			 * @ingroup RotatingSinkConfig
 			 *
-			 * @note Thread-safe : lecture protégée via m_Mutex hérité
+			 * @note Thread-safe : lecture protégée via mMutex hérité
 			 * @note Utile pour affichage de configuration ou validation de setup
 			 *
 			 * @example
@@ -253,7 +253,7 @@ namespace nkentseu {
 			 * @param maxFiles Nouveau nombre maximum (0 = désactiver la conservation)
 			 * @ingroup RotatingSinkConfig
 			 *
-			 * @note Thread-safe : synchronisé via m_Mutex hérité
+			 * @note Thread-safe : synchronisé via mMutex hérité
 			 * @note Modification effective à la prochaine rotation
 			 * @note Réduction de maxFiles ne supprime pas immédiatement les fichiers excédentaires
 			 *
@@ -273,7 +273,7 @@ namespace nkentseu {
 			 * @return Nombre maximum de fichiers à conserver
 			 * @ingroup RotatingSinkConfig
 			 *
-			 * @note Thread-safe : lecture protégée via m_Mutex hérité
+			 * @note Thread-safe : lecture protégée via mMutex hérité
 			 * @note Utile pour affichage de configuration ou calcul d'espace disque requis
 			 *
 			 * @example
@@ -292,9 +292,9 @@ namespace nkentseu {
 			 * @return true si rotation effectuée avec succès, false en cas d'échec
 			 * @ingroup RotatingSinkConfig
 			 *
-			 * @note Thread-safe : synchronisé via m_Mutex hérité
+			 * @note Thread-safe : synchronisé via mMutex hérité
 			 * @note Utile pour rotation manuelle avant maintenance ou backup
-			 * @note Réinitialise m_CurrentSize à 0 après rotation réussie
+			 * @note Réinitialise mCurrentSize à 0 après rotation réussie
 			 *
 			 * @example
 			 * @code
@@ -325,7 +325,7 @@ namespace nkentseu {
 			 * @ingroup RotatingSinkPrivate
 			 *
 			 * @note Override de NkFileSink::CheckRotation() : point d'extension principal
-			 * @note Comparaison : m_CurrentSize >= m_MaxSize pour déclenchement
+			 * @note Comparaison : mCurrentSize >= mMaxSize pour déclenchement
 			 * @note Appel PerformRotation() si condition remplie
 			 * @note Thread-safe : appelé depuis Log() qui détient déjà le mutex
 			 *
@@ -343,8 +343,8 @@ namespace nkentseu {
 			 *   3. Renommer courant → .0
 			 *   4. Supprimer .maxFiles si existe (dépassement de limite)
 			 *   5. Open() : rouvrir un nouveau fichier courant vide
-			 *   6. Réinitialiser m_CurrentSize à 0
-			 * @note Thread-safe : doit être appelé avec m_Mutex déjà acquis
+			 *   6. Réinitialiser mCurrentSize à 0
+			 * @note Thread-safe : doit être appelé avec mMutex déjà acquis
 			 * @note Gestion d'erreurs : rename() échecs ignorés silencieusement pour robustesse
 			 *
 			 * @warning Ne pas appeler directement sans mutex acquis : risque de corruption
@@ -358,7 +358,7 @@ namespace nkentseu {
 			 * @ingroup RotatingSinkPrivate
 			 *
 			 * @note Format : {base_filename}.{index}
-			 * @note Thread-safe : lecture de m_Filename protégée par mutex appelant
+			 * @note Thread-safe : lecture de mFilename protégée par mutex appelant
 			 * @note Utilise snprintf pour formatage sûr de l'index
 			 *
 			 * @example
@@ -383,7 +383,7 @@ namespace nkentseu {
 			 * @ingroup RotatingSinkMembers
 			 * @note Modifiable via SetMaxSize(), lecture via GetMaxSize()
 			 */
-			usize m_MaxSize;
+			usize mMaxSize;
 
 			/**
 			 * @brief Nombre maximum de fichiers historiques à conserver
@@ -391,7 +391,7 @@ namespace nkentseu {
 			 * @note 0 = désactiver la conservation (rotation sans backup)
 			 * @note Modifiable via SetMaxFiles(), lecture via GetMaxFiles()
 			 */
-			usize m_MaxFiles;
+			usize mMaxFiles;
 
 			/**
 			 * @brief Estimation de la taille courante du fichier en octets
@@ -399,7 +399,7 @@ namespace nkentseu {
 			 * @note Mis à jour après chaque Log() via GetFileSize()
 			 * @note Peut être légèrement obsolète : utilisé pour décision de rotation uniquement
 			 */
-			usize m_CurrentSize;
+			usize mCurrentSize;
 
 	}; // class NkRotatingFileSink
 

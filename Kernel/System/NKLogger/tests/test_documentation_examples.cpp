@@ -31,7 +31,7 @@
 #include "NKLogger/Sinks/NkConsoleSink.h"
 #include "NKLogger/Sinks/NkFileSink.h"
 
-TEST_CASE(NKLoggerExemplesDoc, L107_UsageBasique) {
+TEST_CASE(NKLoggerDocExamples, L107_BasicUsage) {
 	// NkLogger.h, exemple « Usage basique » (ligne 107).
 	nkentseu::NkLogger appLogger("MyApp");
 	appLogger.AddSink(nkentseu::memory::NkMakeShared<nkentseu::NkConsoleSink>());
@@ -40,7 +40,7 @@ TEST_CASE(NKLoggerExemplesDoc, L107_UsageBasique) {
 	appLogger.ClearSinks();
 }
 
-TEST_CASE(NKLoggerExemplesDoc, L181_L186_AddSink) {
+TEST_CASE(NKLoggerDocExamples, L181_L186_AddSink) {
 	// NkLogger.h, exemple de AddSink (lignes 181 et 186).
 	nkentseu::NkLogger logger("Exemple");
 

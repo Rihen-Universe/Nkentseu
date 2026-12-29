@@ -15,11 +15,8 @@
 #ifndef __NKENTSEU_NKLOGGER_PCH_H__
 #define __NKENTSEU_NKLOGGER_PCH_H__
 
-#include <cstddef>
-#include <cstdint>
-#include <cstdio>
-#include <cstdlib>
-#include <cstring>
-#include <ctime>
+// Les types du noyau, comme les modules de Foundation. Les en-têtes C du système (fichiers, calendrier, environnement)
+// sont inclus par les seuls .cpp qui les appellent.
+#include "NKCore/NkTypes.h"
 
 #endif // __NKENTSEU_NKLOGGER_PCH_H__

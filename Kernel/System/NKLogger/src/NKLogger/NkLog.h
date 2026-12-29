@@ -83,7 +83,7 @@ namespace nkentseu {
 	 *
 	 * Thread-safety :
 	 *  - Instance() : thread-safe via static local (C++11 magic statics)
-	 *  - Toutes les méthodes : thread-safe via NkLogger::m_Mutex
+	 *  - Toutes les méthodes : thread-safe via NkLogger::mMutex
 	 *  - API fluide : chaque appel retourne *this pour chaînage safe
 	 *
 	 * @note Cette classe est conçue pour être utilisée via la macro `logger`
@@ -222,8 +222,8 @@ namespace nkentseu {
 			 * @return Référence vers ce logger pour chaînage fluide
 			 * @ingroup LogFluent
 			 *
-			 * @note Modifie m_Name via SetName() protégé de NkLogger
-			 * @note Thread-safe : synchronisé via m_Mutex
+			 * @note Modifie mName via SetName() protégé de NkLogger
+			 * @note Thread-safe : synchronisé via mMutex
 			 * @note Utile pour identifier la source des logs dans des applications multi-modules
 			 *
 			 * @example
@@ -245,8 +245,8 @@ namespace nkentseu {
 			 * @return Référence vers ce logger pour chaînage fluide
 			 * @ingroup LogFluent
 			 *
-			 * @note Modifie m_Level via SetLevel() de NkLogger
-			 * @note Thread-safe : synchronisé via m_Mutex
+			 * @note Modifie mLevel via SetLevel() de NkLogger
+			 * @note Thread-safe : synchronisé via mMutex
 			 * @note Utile pour augmenter temporairement la verbosité pour debugging
 			 *
 			 * @example
@@ -269,7 +269,7 @@ namespace nkentseu {
 			 * @ingroup LogFluent
 			 *
 			 * @note Modifie le formatter via SetPattern() de NkLogger
-			 * @note Thread-safe : synchronisé via m_Mutex
+			 * @note Thread-safe : synchronisé via mMutex
 			 * @note Utile pour adapter le format des logs selon le contexte
 			 *
 			 * @example
@@ -294,7 +294,7 @@ namespace nkentseu {
 			 * @ingroup LogFluent
 			 *
 			 * @note Override de NkLogger::Source() avec retour fluide
-			 * @note Thread-safe : synchronisé via m_Mutex (mutable dans la base)
+			 * @note Thread-safe : synchronisé via mMutex (mutable dans la base)
 			 * @note Les métadonnées sont consommées au prochain appel Log* et réinitialisées
 			 *
 			 * @example
@@ -413,7 +413,7 @@ namespace nkentseu {
 			 * @ingroup LogStaticMembers
 			 * @note true si Initialize() a été appelé, false sinon (defaults appliqués)
 			 */
-			static bool s_Initialized;
+			static bool mInitialized;
 
 	}; // class NkLog
 

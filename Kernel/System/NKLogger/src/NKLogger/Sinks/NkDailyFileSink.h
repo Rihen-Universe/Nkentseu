@@ -72,17 +72,17 @@ namespace nkentseu {
 	 * NkDailyFileSink étend NkFileSink avec une stratégie de rotation temporelle :
 	 *  - Rotation déclenchée quand la date système change ET l'heure de rotation est atteinte
 	 *  - Fichiers renommés avec suffixe date : app.log → app.log.20240115
-	 *  - Conservation configurable : suppression automatique des backups > m_MaxDays
+	 *  - Conservation configurable : suppression automatique des backups > mMaxDays
 	 *  - Rotation thread-safe via mutex hérité de NkFileSink
 	 *
 	 * Architecture :
 	 *  - Hérite de NkFileSink : réutilisation complète de l'infrastructure fichier
 	 *  - Override de CheckRotation() : point d'extension pour logique de rotation
-	 *  - Cache de date m_CurrentDate : évite les recalculs fréquents de localtime
-	 *  - Timestamp m_LastCheck : limite la vérification à une fois par minute
+	 *  - Cache de date mCurrentDate : évite les recalculs fréquents de localtime
+	 *  - Timestamp mLastCheck : limite la vérification à une fois par minute
 	 *
 	 * Thread-safety :
-	 *  - Toutes les méthodes publiques sont thread-safe via m_Mutex (hérité)
+	 *  - Toutes les méthodes publiques sont thread-safe via mMutex (hérité)
 	 *  - La rotation est atomic : Close() → rename() → Open() protégés par mutex
 	 *  - Safe pour usage depuis multiples threads simultanément
 	 *
@@ -140,9 +140,9 @@ namespace nkentseu {
 			 * @param minute Minute de rotation (0-59), défaut 0
 			 * @param maxDays Nombre maximum de jours à conserver (0 = illimité), défaut 0
 			 * @post Hérite de NkFileSink : fichier ouvert en mode append par défaut
-			 * @post m_RotationHour, m_RotationMinute, m_MaxDays initialisés
-			 * @post m_CurrentDate initialisé à la date système courante
-			 * @post m_LastCheck initialisé pour permettre vérification immédiate
+			 * @post mRotationHour, mRotationMinute, mMaxDays initialisés
+			 * @post mCurrentDate initialisé à la date système courante
+			 * @post mLastCheck initialisé pour permettre vérification immédiate
 			 * @note Thread-safe : construction via mutex hérité de NkFileSink
 			 *
 			 * @par Schéma de rotation :
@@ -195,7 +195,7 @@ namespace nkentseu {
 			 * @note Thread-safe : synchronisation via mutex hérité
 			 *
 			 * @par Performance :
-			 *  - Vérification de date limitée à une fois par minute via m_LastCheck
+			 *  - Vérification de date limitée à une fois par minute via mLastCheck
 			 *  - localtime() appelé uniquement si minute écoulée depuis dernière vérification
 			 *  - Overhead minimal en régime normal : comparaison d'entiers uniquement
 			 *
@@ -225,7 +225,7 @@ namespace nkentseu {
 			 * @param minute Nouvelle minute de rotation (0-59)
 			 * @ingroup DailySinkConfig
 			 *
-			 * @note Thread-safe : synchronisé via m_Mutex hérité
+			 * @note Thread-safe : synchronisé via mMutex hérité
 			 * @note Modification effective immédiatement pour les prochains Log()
 			 * @note Ne déclenche pas de rotation rétroactive si l'heure est déjà passée
 			 *
@@ -245,7 +245,7 @@ namespace nkentseu {
 			 * @return Heure de rotation (0-23)
 			 * @ingroup DailySinkConfig
 			 *
-			 * @note Thread-safe : lecture protégée via m_Mutex hérité
+			 * @note Thread-safe : lecture protégée via mMutex hérité
 			 * @note Utile pour affichage de configuration ou validation de setup
 			 *
 			 * @example
@@ -263,7 +263,7 @@ namespace nkentseu {
 			 * @return Minute de rotation (0-59)
 			 * @ingroup DailySinkConfig
 			 *
-			 * @note Thread-safe : lecture protégée via m_Mutex hérité
+			 * @note Thread-safe : lecture protégée via mMutex hérité
 			 * @note Utile pour affichage de configuration ou validation de setup
 			 *
 			 * @example
@@ -282,7 +282,7 @@ namespace nkentseu {
 			 * @param maxDays Nouveau nombre maximum (0 = conservation illimitée)
 			 * @ingroup DailySinkConfig
 			 *
-			 * @note Thread-safe : synchronisé via m_Mutex hérité
+			 * @note Thread-safe : synchronisé via mMutex hérité
 			 * @note Modification effective à la prochaine rotation ou CleanOldFiles()
 			 * @note Réduction de maxDays ne supprime pas immédiatement les fichiers excédentaires
 			 *
@@ -302,7 +302,7 @@ namespace nkentseu {
 			 * @return Nombre maximum de jours à conserver (0 = illimité)
 			 * @ingroup DailySinkConfig
 			 *
-			 * @note Thread-safe : lecture protégée via m_Mutex hérité
+			 * @note Thread-safe : lecture protégée via mMutex hérité
 			 * @note Utile pour affichage de configuration ou calcul d'espace disque requis
 			 *
 			 * @example
@@ -322,9 +322,9 @@ namespace nkentseu {
 			 * @return true si rotation effectuée avec succès, false en cas d'échec
 			 * @ingroup DailySinkConfig
 			 *
-			 * @note Thread-safe : synchronisé via m_Mutex hérité
+			 * @note Thread-safe : synchronisé via mMutex hérité
 			 * @note Utile pour rotation manuelle avant maintenance ou backup externe
-			 * @note Ne met pas à jour m_CurrentDate : la prochaine vérification utilisera la date système
+			 * @note Ne met pas à jour mCurrentDate : la prochaine vérification utilisera la date système
 			 *
 			 * @example
 			 * @code
@@ -355,8 +355,8 @@ namespace nkentseu {
 			 * @ingroup DailySinkPrivate
 			 *
 			 * @note Override de NkFileSink::CheckRotation() : point d'extension principal
-			 * @note Comparaison : date système vs m_CurrentDate + heure de rotation
-			 * @note Limitation : vérification exécutée max une fois par minute via m_LastCheck
+			 * @note Comparaison : date système vs mCurrentDate + heure de rotation
+			 * @note Limitation : vérification exécutée max une fois par minute via mLastCheck
 			 * @note Appel PerformRotation() si condition de rotation remplie
 			 * @note Thread-safe : appelé depuis Log() qui détient déjà le mutex
 			 *
@@ -372,9 +372,9 @@ namespace nkentseu {
 			 *   1. CloseUnlocked() : fermer le fichier courant
 			 *   2. Générer le nom de backup : {base}.YYYYMMDD
 			 *   3. Renommer courant → backup via rename()
-			 *   4. CleanOldFiles() : supprimer les backups > m_MaxDays si configuré
+			 *   4. CleanOldFiles() : supprimer les backups > mMaxDays si configuré
 			 *   5. OpenUnlocked() : rouvrir un nouveau fichier courant vide
-			 * @note Thread-safe : doit être appelé avec m_Mutex déjà acquis
+			 * @note Thread-safe : doit être appelé avec mMutex déjà acquis
 			 * @note Gestion d'erreurs : rename() échecs ignorés silencieusement pour robustesse
 			 *
 			 * @warning Ne pas appeler directement sans mutex acquis : risque de corruption
@@ -382,14 +382,14 @@ namespace nkentseu {
 			void PerformRotation();
 
 			/**
-			 * @brief Supprime les fichiers de backup plus anciens que m_MaxDays
+			 * @brief Supprime les fichiers de backup plus anciens que mMaxDays
 			 * @ingroup DailySinkPrivate
 			 *
 			 * @note Parcours du répertoire contenant le fichier courant
 			 * @note Filtrage par pattern : {baseName}.YYYYMMDD uniquement
 			 * @note Extraction de date via NkExtractRotatedDate() pour validation
-			 * @note Suppression via remove() des fichiers dont la date < (now - m_MaxDays)
-			 * @note Thread-safe : doit être appelé avec m_Mutex déjà acquis
+			 * @note Suppression via remove() des fichiers dont la date < (now - mMaxDays)
+			 * @note Thread-safe : doit être appelé avec mMutex déjà acquis
 			 * @note Multiplateforme : implémentation Windows (FindFirstFile) et POSIX (opendir)
 			 *
 			 * @warning Ne pas appeler directement sans mutex acquis : risque de race condition
@@ -403,7 +403,7 @@ namespace nkentseu {
 			 * @ingroup DailySinkPrivate
 			 *
 			 * @note Format de suffixe fixe : .%04d%02d%02d → .YYYYMMDD
-			 * @note Thread-safe : lecture de m_Filename via GetFilenameUnlocked() (mutex déjà acquis)
+			 * @note Thread-safe : lecture de mFilename via GetFilenameUnlocked() (mutex déjà acquis)
 			 * @note Utilise snprintf pour formatage sûr de la date
 			 *
 			 * @example
@@ -439,17 +439,17 @@ namespace nkentseu {
 			/**
 			 * @brief Vérifie si une date est plus ancienne que le seuil de conservation
 			 * @param date Structure tm contenant la date à évaluer
-			 * @return true si date < (now - m_MaxDays), false sinon
+			 * @return true si date < (now - mMaxDays), false sinon
 			 * @ingroup DailySinkPrivate
 			 *
 			 * @note Comparaison via mktime() pour conversion en time_t portable
-			 * @note Gestion de m_MaxDays = 0 : retourne toujours false (conservation illimitée)
+			 * @note Gestion de mMaxDays = 0 : retourne toujours false (conservation illimitée)
 			 * @note Gestion de date invalide (tm_year < 0) : retourne false par sécurité
 			 * @note Thread-safe : aucune mutation d'état partagé
 			 *
 			 * @example
 			 * @code
-			 * // Avec m_MaxDays = 7 et date système = 2024-01-15 :
+			 * // Avec mMaxDays = 7 et date système = 2024-01-15 :
 			 * IsDateTooOld(2024-01-10) → false (encore dans la fenêtre)
 			 * IsDateTooOld(2024-01-07) → true (à supprimer)
 			 * @endcode
@@ -470,7 +470,7 @@ namespace nkentseu {
 			 * @note Déclenche la rotation quand l'heure système atteint cette valeur
 			 * @note Modifiable via SetRotationTime(), lecture via GetRotationHour()
 			 */
-			int m_RotationHour;
+			int mRotationHour;
 
 			/**
 			 * @brief Minute de rotation configurée (0-59)
@@ -478,7 +478,7 @@ namespace nkentseu {
 			 * @note Déclenche la rotation quand la minute système atteint cette valeur
 			 * @note Modifiable via SetRotationTime(), lecture via GetRotationMinute()
 			 */
-			int m_RotationMinute;
+			int mRotationMinute;
 
 			/**
 			 * @brief Nombre maximum de jours de backups à conserver
@@ -486,7 +486,7 @@ namespace nkentseu {
 			 * @note 0 = conservation illimitée (aucun cleanup automatique)
 			 * @note Modifiable via SetMaxDays(), lecture via GetMaxDays()
 			 */
-			usize m_MaxDays;
+			usize mMaxDays;
 
 			/**
 			 * @brief Date du fichier courant (année/mois/jour uniquement)
@@ -494,7 +494,7 @@ namespace nkentseu {
 			 * @note Utilisé pour comparaison avec la date système dans CheckRotation()
 			 * @note Mis à jour après chaque rotation réussie
 			 */
-			tm m_CurrentDate;
+			tm mCurrentDate;
 
 			/**
 			 * @brief Timestamp de la dernière vérification de rotation (nanosecondes)
@@ -502,7 +502,7 @@ namespace nkentseu {
 			 * @note Limitation : vérification exécutée max une fois par minute
 			 * @note Mis à jour à chaque appel de CheckRotation()
 			 */
-			uint64 m_LastCheck;
+			uint64 mLastCheck;
 
 	}; // class NkDailyFileSink
 

@@ -31,7 +31,7 @@ memory::NkSharedPtr<NkFileSink> ConfigurerFichier(NkLogger &journal) {
 // [extrait:taille]
 // Exemple 2 : rotation par taille, par héritage. Le fragment appelait GetFileSize() dans CheckRotation : GetFileSize
 // prend le mutex du sink, déjà tenu par Log() qui appelle CheckRotation (mutex non récursif : interblocage) ; il lisait
-// aussi m_Filename, qui est PRIVÉ, NkFileRename/NkFileExists/NkFileDelete, qui n'existent pas, et NkString::Format avec des
+// aussi mFilename, qui est PRIVÉ, NkFileRename/NkFileExists/NkFileDelete, qui n'existent pas, et NkString::Format avec des
 // accolades « {0} » : Format est de style printf (« %d »). L'exemple interroge le
 // système de fichiers par NkFile avec GetFilenameUnlocked(), la méthode prévue pour ce cas.
 class SizeRotatingFileSink : public NkFileSink {
@@ -77,7 +77,7 @@ class SizeRotatingFileSink : public NkFileSink {
 
 // [extrait:jour]
 // Exemple 3 : un fichier par jour. NkDateTime (« hypothétique » dans la page) n'existe pas : le jour est un numéro
-// que l'appelant fait avancer, ce qui rend l'exemple déterministe. Le fragment modifiait m_Filename par const_cast,
+// que l'appelant fait avancer, ce qui rend l'exemple déterministe. Le fragment modifiait mFilename par const_cast,
 // membre PRIVÉ : le nom ne peut pas changer dans un NkFileSink existant, la rotation du jour est donc faite en
 // fermant ce sink et en en créant un autre (voir l'usage).
 NkString NomDuJour(const NkString &base, nk_int32 jour) {

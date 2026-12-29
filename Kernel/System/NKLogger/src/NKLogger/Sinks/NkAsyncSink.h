@@ -79,7 +79,7 @@ namespace nkentseu {
 	 * @ingroup LoggerTypes
 	 *
 	 * Définit le comportement du logger asynchrone lorsque la file d'attente
-	 * atteint sa capacité maximale (m_MaxQueueSize).
+	 * atteint sa capacité maximale (mMaxQueueSize).
 	 *
 	 * @note Le choix de la politique impacte la fiabilité vs la performance :
 	 *   - DropOldest : perte de logs anciens, garantie de traitement des récents
@@ -195,7 +195,7 @@ namespace nkentseu {
 			 * @param queueSize Taille maximum de la file d'attente (nombre de messages)
 			 * @param flushInterval Intervalle de flush périodique en millisecondes (0 = désactivé)
 			 * @post File d'attente initialisée avec capacité queueSize
-			 * @post m_FlushInterval configuré pour wake-up périodique du worker si > 0
+			 * @post mFlushInterval configuré pour wake-up périodique du worker si > 0
 			 * @post Worker thread non démarré : appeler Start() explicitement pour activation
 			 * @note Thread-safe : construction sans verrouillage requis (premier accès)
 			 *
@@ -261,10 +261,10 @@ namespace nkentseu {
 			 * @brief Démarre le thread worker de traitement asynchrone
 			 * @ingroup AsyncLoggerLifecycle
 			 *
-			 * @post m_Running = true, m_StopRequested = false
+			 * @post mRunning = true, mStopRequested = false
 			 * @post Thread worker créé et démarré via NkThread::Start()
-			 * @post Worker entre dans sa boucle de traitement : wait/notify sur m_Condition
-			 * @note Thread-safe : vérification atomique de m_Running pour éviter double démarrage
+			 * @post Worker entre dans sa boucle de traitement : wait/notify sur mCondition
+			 * @note Thread-safe : vérification atomique de mRunning pour éviter double démarrage
 			 * @note Idempotent : appel multiple sans effet secondaire si déjà en cours
 			 *
 			 * @example
@@ -285,10 +285,10 @@ namespace nkentseu {
 			 * @brief Arrête proprement le thread worker et vide la file
 			 * @ingroup AsyncLoggerLifecycle
 			 *
-			 * @post m_StopRequested = true, notification du worker via m_Condition.NotifyOne()
+			 * @post mStopRequested = true, notification du worker via mCondition.NotifyOne()
 			 * @post Join() du thread worker : attente de terminaison avant retour
 			 * @post FlushQueue() : vidage des messages restants avant arrêt complet
-			 * @post m_Running = false : logger marqué comme inactif
+			 * @post mRunning = false : logger marqué comme inactif
 			 * @note Thread-safe : synchronisation pour arrêt propre depuis n'importe quel thread
 			 * @note Garantit qu'aucun message en file n'est perdu à l'arrêt
 			 *
@@ -298,7 +298,7 @@ namespace nkentseu {
 			 * asyncLogger->Stop();  // Flush + vidage + arrêt du worker
 			 *
 			 * // Après Stop(), les appels Log() sont ignorés (ShouldLog() peut encore passer,
-			 * // mais Enqueue() échouera car m_Running == false)
+			 * // mais Enqueue() échouera car mRunning == false)
 			 * asyncLogger->Info("This message won't be processed");  // Ignoré
 			 * @endcode
 			 */
@@ -307,10 +307,10 @@ namespace nkentseu {
 			/**
 			 * @fn IsRunning
 			 * @brief Vérifie si le thread worker est actuellement en cours d'exécution
-			 * @return true si m_Running == true, false sinon
+			 * @return true si mRunning == true, false sinon
 			 * @ingroup AsyncLoggerLifecycle
 			 *
-			 * @note Lecture atomique de m_Running : thread-safe sans mutex
+			 * @note Lecture atomique de mRunning : thread-safe sans mutex
 			 * @note Utile pour monitoring, debugging, ou logique conditionnelle
 			 * @note Ne garantit pas que le worker est actif à l'instant T (race condition possible)
 			 *
@@ -337,10 +337,10 @@ namespace nkentseu {
 			/**
 			 * @fn GetQueueSize
 			 * @brief Obtient le nombre courant de messages en attente dans la file
-			 * @return Taille actuelle de m_MessageQueue
+			 * @return Taille actuelle de mMessageQueue
 			 * @ingroup AsyncLoggerQueueConfig
 			 *
-			 * @note Thread-safe : lecture protégée via m_QueueMutex
+			 * @note Thread-safe : lecture protégée via mQueueMutex
 			 * @note Utile pour monitoring, alerting, ou ajustement dynamique de queueSize
 			 * @note Retourne la taille au moment de l'appel : peut changer immédiatement après
 			 *
@@ -361,7 +361,7 @@ namespace nkentseu {
 			 * @param size Nouvelle capacité maximale (nombre de messages)
 			 * @ingroup AsyncLoggerQueueConfig
 			 *
-			 * @note Thread-safe : synchronisé via m_QueueMutex
+			 * @note Thread-safe : synchronisé via mQueueMutex
 			 * @note Modification effective immédiatement pour les prochains Enqueue()
 			 * @note Réduction de size ne supprime pas les messages existants : seul l'ajout futur est affecté
 			 * @note Augmentation de size peut nécessiter réallocation si file dynamique
@@ -381,10 +381,10 @@ namespace nkentseu {
 			/**
 			 * @fn GetMaxQueueSize
 			 * @brief Obtient la taille maximum configurée de la file d'attente
-			 * @return Capacité maximale de m_MessageQueue
+			 * @return Capacité maximale de mMessageQueue
 			 * @ingroup AsyncLoggerQueueConfig
 			 *
-			 * @note Thread-safe : lecture protégée via m_QueueMutex
+			 * @note Thread-safe : lecture protégée via mQueueMutex
 			 * @note Utile pour affichage de configuration ou calculs de capacité
 			 *
 			 * @example
@@ -404,7 +404,7 @@ namespace nkentseu {
 			 * @param ms Intervalle en millisecondes (0 = désactiver le flush périodique)
 			 * @ingroup AsyncLoggerQueueConfig
 			 *
-			 * @note Thread-safe : synchronisé via m_QueueMutex
+			 * @note Thread-safe : synchronisé via mQueueMutex
 			 * @note Modification effective au prochain cycle de wait du worker
 			 * @note Utile pour équilibrer persistance (flush fréquent) vs performance (flush rare)
 			 *
@@ -426,7 +426,7 @@ namespace nkentseu {
 			 * @return Intervalle en millisecondes (0 = désactivé)
 			 * @ingroup AsyncLoggerQueueConfig
 			 *
-			 * @note Thread-safe : lecture protégée via m_QueueMutex
+			 * @note Thread-safe : lecture protégée via mQueueMutex
 			 * @note Utile pour affichage de configuration ou validation de setup
 			 *
 			 * @example
@@ -445,7 +445,7 @@ namespace nkentseu {
 			 * NK_AsyncOverflowPolicy_Drop_Newest, NK_AsyncOverflowPolicy_Block)
 			 * @ingroup AsyncLoggerQueueConfig
 			 *
-			 * @note Thread-safe : synchronisé via m_QueueMutex
+			 * @note Thread-safe : synchronisé via mQueueMutex
 			 * @note Modification effective immédiatement pour les prochains Enqueue() quand file pleine
 			 * @note Choix critique : impacte la fiabilité vs la performance en situation de pic
 			 *
@@ -466,7 +466,7 @@ namespace nkentseu {
 			 * @return NkAsyncOverflowPolicy courant
 			 * @ingroup AsyncLoggerQueueConfig
 			 *
-			 * @note Thread-safe : lecture protégée via m_QueueMutex
+			 * @note Thread-safe : lecture protégée via mQueueMutex
 			 * @note Utile pour affichage de configuration ou validation de comportement attendu
 			 *
 			 * @example
@@ -483,7 +483,7 @@ namespace nkentseu {
 			/**
 			 * @brief Nombre de messages perdus à cause d'un débordement de la file (politiques Drop_Oldest et
 			 * Drop_Newest)
-			 * @note Thread-safe : lecture protégée via m_QueueMutex ; la politique Block ne perd jamais de message
+			 * @note Thread-safe : lecture protégée via mQueueMutex ; la politique Block ne perd jamais de message
 			 */
 			usize GetDroppedCount() const;
 
@@ -503,16 +503,16 @@ namespace nkentseu {
 			 * @brief Boucle principale du thread worker de traitement asynchrone
 			 * @ingroup AsyncLoggerPrivate
 			 *
-			 * @note Exécutée dans le thread dédié m_WorkerThread
-			 * @note Boucle infinie jusqu'à m_StopRequested == true
-			 * @note Wait/Notify sur m_Condition pour économie CPU : sleep quand file vide
+			 * @note Exécutée dans le thread dédié mWorkerThread
+			 * @note Boucle infinie jusqu'à mStopRequested == true
+			 * @note Wait/Notify sur mCondition pour économie CPU : sleep quand file vide
 			 * @note Traitement batch : vidage de plusieurs messages par cycle si disponible
-			 * @note Flush périodique : wake-up toutes les m_FlushInterval ms même si file vide
+			 * @note Flush périodique : wake-up toutes les mFlushInterval ms même si file vide
 			 *
 			 * @par Algorithme :
 			 * @code
-			 * while (!m_StopRequested) {
-			 *     lock(m_QueueMutex);
+			 * while (!mStopRequested) {
+			 *     lock(mQueueMutex);
 			 *     while (queue.empty() && !stop) {
 			 *         if (flushInterval > 0)
 			 *             condition.wait_for(lock, flushInterval);  // Wake-up périodique
@@ -522,7 +522,7 @@ namespace nkentseu {
 			 *     if (!queue.empty()) {
 			 *         msg = queue.pop_front();
 			 *     }
-			 *     unlock(m_QueueMutex);
+			 *     unlock(mQueueMutex);
 			 *     if (hasMessage) process(msg);  // Traitement hors lock pour performance
 			 * }
 			 * @endcode
@@ -558,12 +558,12 @@ namespace nkentseu {
 			 * NK_AsyncOverflowPolicy_Drop_Newest)
 			 * @ingroup AsyncLoggerPrivate
 			 *
-			 * @note Thread-safe : synchronisé via m_QueueMutex pour accès concurrent à la file
-			 * @note Gestion de débordement selon m_OverflowPolicy :
+			 * @note Thread-safe : synchronisé via mQueueMutex pour accès concurrent à la file
+			 * @note Gestion de débordement selon mOverflowPolicy :
 			 *   - NK_AsyncOverflowPolicy_Drop_Oldest : pop_front() avant push_back() si file pleine
 			 *   - NK_AsyncOverflowPolicy_Drop_Newest : retour false sans modification si file pleine
 			 *   - NK_AsyncOverflowPolicy_Block : wait() jusqu'à ce qu'une place se libère (peut bloquer indéfiniment)
-			 * @note Notification du worker via m_Condition.NotifyOne() après ajout réussi
+			 * @note Notification du worker via mCondition.NotifyOne() après ajout réussi
 			 *
 			 * @par Performance :
 			 *  - Cas normal (file non pleine) : O(1) avec mutex uniquement
@@ -580,7 +580,7 @@ namespace nkentseu {
 			 * @param message Message de log à traiter
 			 * @ingroup AsyncLoggerPrivate
 			 *
-			 * @note Acquisition du mutex de base NkLogger (m_Mutex) pour itération thread-safe sur m_Sinks
+			 * @note Acquisition du mutex de base NkLogger (mMutex) pour itération thread-safe sur mSinks
 			 * @note Appel de Log() sur chaque sink non-null : filtrage local appliqué si configuré
 			 * @note Les erreurs dans un sink n'affectent pas les autres : isolation par try/catch optionnel
 			 * @note Exécuté hors du lock de la file : permet traitement parallèle enqueue/process
@@ -599,7 +599,7 @@ namespace nkentseu {
 			 * @ingroup AsyncLoggerPrivate
 			 *
 			 * @note Boucle de vidage : pop + process jusqu'à file vide
-			 * @note Thread-safe : synchronisé via m_QueueMutex pour accès exclusif à la file
+			 * @note Thread-safe : synchronisé via mQueueMutex pour accès exclusif à la file
 			 * @note Utilisé dans Flush() et Stop() pour garantie de persistance
 			 * @note Peut être appelé depuis n'importe quel thread : safe avec synchronisation
 			 *
@@ -624,9 +624,9 @@ namespace nkentseu {
 			 * @brief File d'attente des messages en attente de traitement
 			 * @ingroup AsyncLoggerMembers
 			 * @note NkQueue<NkLogMessage> : copie des messages pour isolation producteur/consommateur
-			 * @note Modifiable via Enqueue/FlushQueue (thread-safe via m_QueueMutex)
+			 * @note Modifiable via Enqueue/FlushQueue (thread-safe via mQueueMutex)
 			 */
-			NkQueue<NkLogMessage> m_MessageQueue;
+			NkQueue<NkLogMessage> mMessageQueue;
 
 			/**
 			 * @brief Taille maximum de la file d'attente (nombre de messages)
@@ -634,7 +634,7 @@ namespace nkentseu {
 			 * @note Défaut : 8192, modifiable via SetMaxQueueSize()
 			 * @note Impacte la mémoire maximale allouée et la capacité d'absorption des pics
 			 */
-			usize m_MaxQueueSize;
+			usize mMaxQueueSize;
 
 			/**
 			 * @brief Intervalle de flush périodique en millisecondes
@@ -642,51 +642,51 @@ namespace nkentseu {
 			 * @note 0 = flush uniquement sur demande (Flush() ou Stop()), >0 = wake-up périodique du worker
 			 * @note Défaut : 1000ms, modifiable via SetFlushInterval()
 			 */
-			uint32 m_FlushInterval;
+			uint32 mFlushInterval;
 
 			/**
 			 * @brief Politique de gestion de débordement de la file
 			 * @ingroup AsyncLoggerMembers
 			 * @note Défaut : NK_AsyncOverflowPolicy_Drop_Oldest, modifiable via SetOverflowPolicy()
-			 * @note Impacte le comportement quand m_MessageQueue.Size() >= m_MaxQueueSize
+			 * @note Impacte le comportement quand mMessageQueue.Size() >= mMaxQueueSize
 			 */
-			NkAsyncOverflowPolicy m_OverflowPolicy;
+			NkAsyncOverflowPolicy mOverflowPolicy;
 
 			/**
 			 * @brief Thread worker dédié au traitement asynchrone des messages
 			 * @ingroup AsyncLoggerMembers
 			 * @note Démarré via Start(), arrêté via Stop()
-			 * @note Exécute WorkerThread() en boucle jusqu'à m_StopRequested
+			 * @note Exécute WorkerThread() en boucle jusqu'à mStopRequested
 			 */
-			threading::NkThread m_WorkerThread;
+			threading::NkThread mWorkerThread;
 
 			/**
-			 * @brief Mutex pour synchronisation des accès à m_MessageQueue
+			 * @brief Mutex pour synchronisation des accès à mMessageQueue
 			 * @ingroup AsyncLoggerMembers
 			 * @note mutable : permet modification dans les méthodes const (GetQueueSize, etc.)
 			 * @note Protège l'enqueue/dequeue concurrent depuis multiples threads producteurs
 			 */
-			mutable threading::NkMutex m_QueueMutex;
+			mutable threading::NkMutex mQueueMutex;
 
 			/**
 			 * @brief Condition variable pour synchronisation worker/producteurs
 			 * @ingroup AsyncLoggerMembers
 			 * @note Utilisé pour wait/notify : worker sleep quand file vide, wake-up sur nouveau message
-			 * @note Supporte wait avec timeout pour flush périodique via m_FlushInterval
+			 * @note Supporte wait avec timeout pour flush périodique via mFlushInterval
 			 */
-			threading::NkConditionVariable m_Condition;
+			threading::NkConditionVariable mCondition;
 
 			/**
 			 * @brief Réveille les producteurs bloqués (politique Block : place libérée) et les Flush() (file vidée)
-			 * @note Utilisée avec m_QueueMutex
+			 * @note Utilisée avec mQueueMutex
 			 */
-			threading::NkConditionVariable m_SpaceOrIdle;
+			threading::NkConditionVariable mSpaceOrIdle;
 
-			/** @brief Vrai tant que le worker traite un message déjà sorti de la file (protégé par m_QueueMutex) */
-			bool m_InFlight = false;
+			/** @brief Vrai tant que le worker traite un message déjà sorti de la file (protégé par mQueueMutex) */
+			bool mInFlight = false;
 
-			/** @brief Messages perdus par débordement (protégé par m_QueueMutex) */
-			usize m_Dropped = 0;
+			/** @brief Messages perdus par débordement (protégé par mQueueMutex) */
+			usize mDropped = 0;
 
 			/**
 			 * @brief Indicateur atomique d'exécution du worker thread
@@ -694,7 +694,7 @@ namespace nkentseu {
 			 * @note true si Start() appelé et worker actif, false sinon
 			 * @note Lecture/écriture atomique : thread-safe sans mutex supplémentaire
 			 */
-			NkAtomicBool m_Running;
+			NkAtomicBool mRunning;
 
 			/**
 			 * @brief Indicateur atomique d'arrêt demandé au worker thread
@@ -703,7 +703,7 @@ namespace nkentseu {
 			 * @note Utilisé par WorkerThread() pour condition de sortie de boucle
 			 * @note Lecture/écriture atomique : thread-safe sans mutex supplémentaire
 			 */
-			NkAtomicBool m_StopRequested;
+			NkAtomicBool mStopRequested;
 
 	}; // class NkAsyncLogger
 

@@ -21,6 +21,7 @@
 
 #include "pch.h"
 #include "NKCore/Text/NkSnprintf.h"
+#include "NKContainers/String/NkStringView.h"
 
 #include "NKLogger/NkLog.h"
 #include "NKLogger/NkLogLevel.h"
@@ -34,9 +35,10 @@
 // et purge. NKLogger ne depend PAS de NKFileSystem (voir NKLogger.jenga) — le
 // listage se fait donc en natif, exactement comme NkDailyFileSink.cpp le fait
 // deja dans ce meme module.
+// Gardés : remove() (cstdio), getenv/strtol (cstdlib), time/localtime (ctime) : appels du système, confinés à ce .cpp.
+// Les comparaisons de chaînes passent par NkStringView (plus de <cstring>).
 #include <cstdio>
 #include <cstdlib>
-#include <cstring>
 #include <ctime>
 
 #if !defined(_WIN32)
@@ -96,14 +98,16 @@ namespace nkentseu {
 				return directory;
 			}
 			const char *requested = ::getenv("NK_LOG_DOSSIER");
-			if (requested != nullptr && requested[0] != '\0' && ::strlen(requested) < sizeof(directory) - 64u) {
+			if (requested != nullptr && requested[0] != '\0' &&
+				nkentseu::NkStringView(requested).Length() < sizeof(directory) - 64u) {
 				nkentseu::NkSnprintf(directory, sizeof(directory), "%s", requested);
 				return directory;
 			}
 #if defined(NKENTSEU_PLATFORM_IOS)
-			const char *bac = ::getenv("HOME");
-			if (bac != nullptr && bac[0] != '\0' && ::strlen(bac) < sizeof(directory) - 64u) {
-				nkentseu::NkSnprintf(directory, sizeof(directory), "%s/Library/Caches/%s", bac,
+			const char *sandboxHome = ::getenv("HOME");
+			if (sandboxHome != nullptr && sandboxHome[0] != '\0' &&
+				nkentseu::NkStringView(sandboxHome).Length() < sizeof(directory) - 64u) {
+				nkentseu::NkSnprintf(directory, sizeof(directory), "%s/Library/Caches/%s", sandboxHome,
 									 kRunLogDirectoryDefault);
 				return directory;
 			}
@@ -194,8 +198,7 @@ namespace nkentseu {
 			::localtime_r(&now, &local);
 #endif
 
-			char buffer[1024 + kRunLogNameCapacity] = {
-				0}; // le bac a sable d'iOS fait deja 200 signes ; avant : 256
+			char buffer[1024 + kRunLogNameCapacity] = {0}; // le bac a sable d'iOS fait deja 200 signes ; avant : 256
 			nkentseu::NkSnprintf(buffer, sizeof(buffer), "%s/%s%04d-%02d-%02d_%02d%02d%02d_%lu%s", NkLogsDirectory(),
 								 kRunLogPrefix, local.tm_year + 1900, local.tm_mon + 1, local.tm_mday, local.tm_hour,
 								 local.tm_min, local.tm_sec, NkCurrentProcessId(), kRunLogSuffix);
@@ -214,20 +217,16 @@ namespace nkentseu {
 				return false;
 			}
 
-			const size_t prefixLength = ::strlen(kRunLogPrefix);
-			const size_t suffixLength = ::strlen(kRunLogSuffix);
-			const size_t nameLength = ::strlen(name);
+			const nkentseu::NkStringView text(name);
+			const nkentseu::NkStringView prefix(kRunLogPrefix);
+			const nkentseu::NkStringView suffix(kRunLogSuffix);
 
 			// Un nom valide porte au moins un horodatage entre les deux
-			if (nameLength <= prefixLength + suffixLength) {
+			if (text.Length() <= prefix.Length() + suffix.Length()) {
 				return false;
 			}
 
-			if (::strncmp(name, kRunLogPrefix, prefixLength) != 0) {
-				return false;
-			}
-
-			return ::strcmp(name + nameLength - suffixLength, kRunLogSuffix) == 0;
+			return text.StartsWith(prefix) && text.EndsWith(suffix);
 		}
 
 		// ---------------------------------------------------------------------
@@ -276,7 +275,7 @@ namespace nkentseu {
 
 				// Retenir le plus ancien rencontre jusqu'ici
 				if (outOldest != nullptr && outSize > 0 &&
-					(outOldest[0] == '\0' || ::strcmp(findData.cFileName, outOldest) < 0)) {
+					(outOldest[0] == '\0' || nkentseu::NkStringView(findData.cFileName).Compare(outOldest) < 0)) {
 					nkentseu::NkSnprintf(outOldest, outSize, "%s", findData.cFileName);
 				}
 
@@ -302,7 +301,7 @@ namespace nkentseu {
 
 				// Retenir le plus ancien rencontre jusqu'ici
 				if (outOldest != nullptr && outSize > 0 &&
-					(outOldest[0] == '\0' || ::strcmp(entry->d_name, outOldest) < 0)) {
+					(outOldest[0] == '\0' || nkentseu::NkStringView(entry->d_name).Compare(outOldest) < 0)) {
 					nkentseu::NkSnprintf(outOldest, outSize, "%s", entry->d_name);
 				}
 			}
@@ -483,9 +482,9 @@ namespace nkentseu {
 				nkentseu::NkSnprintf(out, capacity, "%s", relative);
 			}
 #else
-			char courant[512] = {0};
-			if (::getcwd(courant, sizeof(courant)) != nullptr) {
-				nkentseu::NkSnprintf(out, capacity, "%s/%s", courant, relative);
+			char currentDir[512] = {0};
+			if (::getcwd(currentDir, sizeof(currentDir)) != nullptr) {
+				nkentseu::NkSnprintf(out, capacity, "%s/%s", currentDir, relative);
 			} else {
 				nkentseu::NkSnprintf(out, capacity, "%s", relative);
 			}
@@ -511,10 +510,10 @@ namespace nkentseu {
 	} // namespace
 
 	// -------------------------------------------------------------------------
-	// VARIABLE STATIQUE : s_Initialized
+	// VARIABLE STATIQUE : mInitialized
 	// DESCRIPTION : Indicateur d'initialisation explicite via Initialize()
 	// -------------------------------------------------------------------------
-	bool NkLog::s_Initialized = false;
+	bool NkLog::mInitialized = false;
 
 	// -------------------------------------------------------------------------
 	// MÉTHODE : Constructeur privé
@@ -537,7 +536,7 @@ namespace nkentseu {
 		//   - en Debug il laisse passer `debug` (comme avant) ;
 		//   - en Release il ne laisse passer que `error` et pire. Ce choix n'est
 		//     pas timide, il est MESURE : `NkConsoleSink` envoie error, critical
-		//     et fatal sur STDERR (GetStreamForLevel, m_UseStderrForErrors vaut
+		//     et fatal sur STDERR (GetStreamForLevel, mUseStderrForErrors vaut
 		//     vrai par defaut). La sortie STANDARD d'un binaire Release est donc
 		//     rigoureusement inchangee -- aucun banc qui lit stdout ne devient
 		//     bavard -- et pourtant une erreur se voit enfin.
@@ -730,7 +729,7 @@ namespace nkentseu {
 		instance.SetLevel(level);
 
 		// Marquer comme initialisé explicitement
-		s_Initialized = true;
+		mInitialized = true;
 	}
 
 	// -------------------------------------------------------------------------
@@ -806,7 +805,7 @@ namespace nkentseu {
 	   - Patterns adaptés : couleurs en console, lisible en fichier
 
 	3. THREAD-SAFETY HÉRITÉE :
-	   - Toutes les méthodes de NkLogger sont thread-safe via m_Mutex
+	   - Toutes les méthodes de NkLogger sont thread-safe via mMutex
 	   - NkLog ne rajoute pas de synchronisation : réutilisation de l'infrastructure
 	   - Les sinks partagés doivent être thread-safe individuellement
 

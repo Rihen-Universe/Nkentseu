@@ -62,7 +62,7 @@ void MontrerEtat(const NkRotatingFileSink &sink) {
 // [/extrait]
 
 // [extrait:compteur]
-// Exemple 6 : un sink dérivé. Le fragment « optimisait » en recopiant une estimation dans m_CurrentSize et en appelant
+// Exemple 6 : un sink dérivé. Le fragment « optimisait » en recopiant une estimation dans mCurrentSize et en appelant
 // CheckRotation(), qui n'existent pas (CheckRotation est privée dans NkRotatingFileSink) ; Log() est bien virtuelle,
 // donc on peut compter les messages avant de laisser le sink parent écrire et tourner.
 class SinkTournantCompteur : public NkRotatingFileSink {

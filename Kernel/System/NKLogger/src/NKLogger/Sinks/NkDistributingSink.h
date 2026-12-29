@@ -88,7 +88,7 @@ namespace nkentseu {
 	 *  - Filtrage hérité : ShouldLog/IsEnabled appliqués avant distribution
 	 *
 	 * Thread-safety :
-	 *  - Toutes les méthodes publiques sont thread-safe via m_Mutex
+	 *  - Toutes les méthodes publiques sont thread-safe via mMutex
 	 *  - Log() acquiert le mutex pour itération safe sur la collection
 	 *  - Les sous-sinks partagés doivent être thread-safe individuellement
 	 *
@@ -154,7 +154,7 @@ namespace nkentseu {
 			 * @brief Constructeur par défaut : collection vide de sous-sinks
 			 * @ingroup DistributingSinkCtors
 			 *
-			 * @post m_Sinks vide, prêt pour ajout dynamique via AddSink()
+			 * @post mSinks vide, prêt pour ajout dynamique via AddSink()
 			 * @post Mutex interne initialisé, thread-safe dès la construction
 			 * @note noexcept implicite : aucune allocation, aucune exception possible
 			 *
@@ -173,7 +173,7 @@ namespace nkentseu {
 			 * @ingroup DistributingSinkCtors
 			 *
 			 * @param sinks Vecteur de shared_ptr vers NkISink à ajouter initialement
-			 * @post m_Sinks initialisé avec une copie des shared_ptr fournis
+			 * @post mSinks initialisé avec une copie des shared_ptr fournis
 			 * @post Ownership partagé : les sinks peuvent être réutilisés ailleurs
 			 * @note Thread-safe : construction sans verrouillage requis (premier accès)
 			 *
@@ -193,7 +193,7 @@ namespace nkentseu {
 			 * @brief Destructeur : libération des références partagées
 			 * @ingroup DistributingSinkCtors
 			 *
-			 * @post Décrémentation des refcount des NkSharedPtr dans m_Sinks
+			 * @post Décrémentation des refcount des NkSharedPtr dans mSinks
 			 * @post Les sinks partagés ne sont détruits que si plus aucun propriétaire
 			 * @note noexcept implicite : destruction safe dans tous les contextes
 			 */
@@ -213,7 +213,7 @@ namespace nkentseu {
 			 * @ingroup DistributingSinkInterface
 			 *
 			 * @note Filtrage précoce : retour immédiat si !IsEnabled() ou !ShouldLog()
-			 * @note Itération thread-safe sur m_Sinks via acquisition de m_Mutex
+			 * @note Itération thread-safe sur mSinks via acquisition de mMutex
 			 * @note Appel de Log() sur chaque sous-sink non-null individuellement
 			 * @note Les erreurs dans un sous-sink n'affectent pas les autres (isolation)
 			 *
@@ -237,7 +237,7 @@ namespace nkentseu {
 			 * @brief Force le flush de tous les sous-sinks pour persistance garantie
 			 * @ingroup DistributingSinkInterface
 			 *
-			 * @note Itération thread-safe sur m_Sinks via acquisition de m_Mutex
+			 * @note Itération thread-safe sur mSinks via acquisition de mMutex
 			 * @note Appel de Flush() sur chaque sous-sink non-null individuellement
 			 * @note Critique pour : crash recovery, debugging temps-réel, audits
 			 * @note Les erreurs dans un sous-sink n'affectent pas les autres (isolation)
@@ -258,7 +258,7 @@ namespace nkentseu {
 			 *
 			 * @note Clonage : chaque sous-sink reçoit une copie indépendante du formatter
 			 * @note Pattern-based : le clone est créé via formatter->GetPattern()
-			 * @note Thread-safe : synchronisé via m_Mutex pour modification de la collection
+			 * @note Thread-safe : synchronisé via mMutex pour modification de la collection
 			 * @note Ownership : le formatter source est consommé (move semantics)
 			 *
 			 * @par Pourquoi cloner plutôt que partager ?
@@ -288,7 +288,7 @@ namespace nkentseu {
 			 * @ingroup DistributingSinkInterface
 			 *
 			 * @note Propagation directe : SetPattern(pattern) appelé sur chaque sous-sink
-			 * @note Thread-safe : synchronisé via m_Mutex pour itération sur la collection
+			 * @note Thread-safe : synchronisé via mMutex pour itération sur la collection
 			 * @note Efficace : pas de clonage requis, le pattern est une chaîne immutable
 			 * @note Les sous-sinks peuvent ensuite override localement si nécessaire
 			 *
@@ -309,7 +309,7 @@ namespace nkentseu {
 			 * @ingroup DistributingSinkInterface
 			 *
 			 * @note Retourne le formatter du premier sink : comportement de convenance
-			 * @note Thread-safe : lecture protégée via m_Mutex
+			 * @note Thread-safe : lecture protégée via mMutex
 			 * @note Pointeur non-possédé : ne pas delete, durée de vie liée au sous-sink
 			 * @note Pour accès à tous les formatters : itérer via GetSinks()
 			 *
@@ -330,7 +330,7 @@ namespace nkentseu {
 			 * @ingroup DistributingSinkInterface
 			 *
 			 * @note Retourne le pattern du premier sink : comportement de convenance
-			 * @note Thread-safe : lecture protégée via m_Mutex
+			 * @note Thread-safe : lecture protégée via mMutex
 			 * @note Retour par valeur : copie safe pour usage prolongé
 			 * @note Pour accès à tous les patterns : itérer via GetSinks()
 			 *
@@ -357,9 +357,9 @@ namespace nkentseu {
 			 * @param sink Pointeur partagé vers le sink à ajouter
 			 * @ingroup DistributingSinkManagement
 			 *
-			 * @post Le sink est ajouté en fin de m_Sinks via PushBack()
+			 * @post Le sink est ajouté en fin de mSinks via PushBack()
 			 * @post Ownership partagé : le sink peut être utilisé ailleurs simultanément
-			 * @note Thread-safe : synchronisé via m_Mutex pour modification de la collection
+			 * @note Thread-safe : synchronisé via mMutex pour modification de la collection
 			 * @note Ignoré silencieusement si sink est nullptr (robustesse)
 			 * @note Les futurs appels à Log()/Flush() incluront ce nouveau sink
 			 *
@@ -382,9 +382,9 @@ namespace nkentseu {
 			 * @param sink Pointeur partagé vers le sink à retirer
 			 * @ingroup DistributingSinkManagement
 			 *
-			 * @post Le premier sink correspondant (par adresse pointeur) est retiré de m_Sinks
+			 * @post Le premier sink correspondant (par adresse pointeur) est retiré de mSinks
 			 * @post La référence partagée est décrémentée : destruction si dernier propriétaire
-			 * @note Thread-safe : synchronisé via m_Mutex pour modification de la collection
+			 * @note Thread-safe : synchronisé via mMutex pour modification de la collection
 			 * @note Comparaison par adresse (Get()) : deux shared_ptr vers même objet = égal
 			 * @note Ignoré silencieusement si sink nullptr ou non trouvé dans la collection
 			 *
@@ -404,9 +404,9 @@ namespace nkentseu {
 			 * @brief Supprime tous les sous-sinks de la collection
 			 * @ingroup DistributingSinkManagement
 			 *
-			 * @post m_Sinks vidé via Clear() : toutes les références partagées décrémentées
+			 * @post mSinks vidé via Clear() : toutes les références partagées décrémentées
 			 * @post Les sinks partagés ne sont détruits que si plus aucun propriétaire
-			 * @note Thread-safe : synchronisé via m_Mutex pour modification de la collection
+			 * @note Thread-safe : synchronisé via mMutex pour modification de la collection
 			 * @note Utile pour réinitialisation complète ou changement de configuration majeur
 			 * @note Après Clear(), Log()/Flush() deviennent no-op jusqu'à nouvel ajout
 			 *
@@ -429,7 +429,7 @@ namespace nkentseu {
 			 * @ingroup DistributingSinkManagement
 			 *
 			 * @note Retour par valeur : copie safe pour itération hors lock
-			 * @note Thread-safe : lecture protégée via m_Mutex pendant la copie
+			 * @note Thread-safe : lecture protégée via mMutex pendant la copie
 			 * @note Ownership partagé : les sinks retournés peuvent être utilisés ailleurs
 			 * @note La copie est figée au moment de l'appel : modifications ultérieures non reflétées
 			 *
@@ -451,10 +451,10 @@ namespace nkentseu {
 			/**
 			 * @fn GetSinkCount
 			 * @brief Obtient le nombre courant de sous-sinks dans la collection
-			 * @return Nombre d'éléments dans m_Sinks
+			 * @return Nombre d'éléments dans mSinks
 			 * @ingroup DistributingSinkManagement
 			 *
-			 * @note Thread-safe : lecture protégée via m_Mutex
+			 * @note Thread-safe : lecture protégée via mMutex
 			 * @note Utile pour affichage de statut, validation de configuration, debugging
 			 * @note Retourne la taille au moment de l'appel : peut changer après retour
 			 *
@@ -475,7 +475,7 @@ namespace nkentseu {
 			 * @ingroup DistributingSinkManagement
 			 *
 			 * @note Comparaison par adresse (Get()) : deux shared_ptr vers même objet = égal
-			 * @note Thread-safe : lecture protégée via m_Mutex pendant l'itération
+			 * @note Thread-safe : lecture protégée via mMutex pendant l'itération
 			 * @note Linear search O(n) : acceptable pour petites collections, envisager hash pour grandes
 			 * @note Ignoré silencieusement si sink est nullptr : retourne false
 			 *
@@ -509,21 +509,21 @@ namespace nkentseu {
 			 * @note Ownership partagé via NkSharedPtr : sinks réutilisables ailleurs
 			 * @note Modifiable via AddSink/RemoveSink/ClearSinks (thread-safe)
 			 */
-			NkVector<memory::NkSharedPtr<NkISink>> m_Sinks;
+			NkVector<memory::NkSharedPtr<NkISink>> mSinks;
 
 			/**
-			 * @brief Mutex pour synchronisation thread-safe des opérations sur m_Sinks
+			 * @brief Mutex pour synchronisation thread-safe des opérations sur mSinks
 			 * @ingroup DistributingSinkMembers
 			 * @note mutable : permet modification dans les méthodes const (GetSinks, etc.)
 			 * @note Protège l'itération et la modification de la collection
 			 */
-			mutable threading::NkMutex m_Mutex;
+			mutable threading::NkMutex mMutex;
 
 			/** @brief Dernier motif demandé à SetPattern() : appliqué aussi aux sinks ajoutés ensuite. */
-			NkString m_Pattern;
+			NkString mPattern;
 
 			/** @brief Vrai si SetPattern() a été appelé au moins une fois. */
-			bool m_HasPattern = false;
+			bool mHasPattern = false;
 
 	}; // class NkDistributingSink
 

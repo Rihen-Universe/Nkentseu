@@ -1,0 +1,5 @@
+module	old_path	new_path	alias	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# NKLogger : noms de fichiers (refonte, 29/12/2026), appliquée par nk_rename_files.py --table.
+NKLogger	Kernel/System/NKLogger/tests/test_defauts_corriges.cpp	Kernel/System/NKLogger/tests/test_fixed_defects.cpp			nom français (même nom que dans NKCore)
+NKLogger	Kernel/System/NKLogger/tests/test_logger_asynchrone.cpp	Kernel/System/NKLogger/tests/test_logger_async.cpp			nom français

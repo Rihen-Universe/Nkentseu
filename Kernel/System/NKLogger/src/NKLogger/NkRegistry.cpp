@@ -43,8 +43,8 @@ namespace nkentseu {
 	 * @brief Constructeur privé
 	 */
 	NkRegistry::NkRegistry()
-		: m_GlobalLevel(NkLogLevel::NK_LogLevel_Info), m_GlobalPattern(NkLoggerFormatter::NK_DEFAULT_PATTERN),
-		  m_Initialized(false) {
+		: mGlobalLevel(NkLogLevel::NK_LogLevel_Info), mGlobalPattern(NkLoggerFormatter::NK_DEFAULT_PATTERN),
+		  mInitialized(false) {
 	}
 
 	/**
@@ -72,11 +72,11 @@ namespace nkentseu {
 		// récursif) et interbloquait le fil. On réserve l'initialisation sous verrou, puis on crée le logger hors
 		// verrou.
 		{
-			threading::NkScopedLockMutex lock(instance.m_Mutex);
-			if (instance.m_Initialized) {
+			threading::NkScopedLockMutex lock(instance.mMutex);
+			if (instance.mInitialized) {
 				return;
 			}
-			instance.m_Initialized = true;
+			instance.mInitialized = true;
 		}
 		instance.CreateDefaultLogger();
 	}
@@ -87,7 +87,7 @@ namespace nkentseu {
 	void NkRegistry::Shutdown() {
 		auto &instance = Instance();
 		instance.Clear();
-		instance.m_Initialized = false;
+		instance.mInitialized = false;
 	}
 
 	/**
@@ -97,13 +97,13 @@ namespace nkentseu {
 		if (!logger.IsValid())
 			return false;
 
-		threading::NkScopedLockMutex lock(m_Mutex);
+		threading::NkScopedLockMutex lock(mMutex);
 		NkString name = logger->GetName();
-		if (NkFindLoggerIndex(m_Loggers, name) != static_cast<usize>(-1)) {
+		if (NkFindLoggerIndex(mLoggers, name) != static_cast<usize>(-1)) {
 			return false; // Nom déjà existant
 		}
 
-		m_Loggers.PushBack(NkLoggerEntry(name, logger));
+		mLoggers.PushBack(NkLoggerEntry(name, logger));
 		return true;
 	}
 
@@ -111,10 +111,10 @@ namespace nkentseu {
 	 * @brief Désenregistre un logger du registre
 	 */
 	bool NkRegistry::Unregister(const NkString &name) {
-		threading::NkScopedLockMutex lock(m_Mutex);
-		const usize index = NkFindLoggerIndex(m_Loggers, name);
+		threading::NkScopedLockMutex lock(mMutex);
+		const usize index = NkFindLoggerIndex(mLoggers, name);
 		if (index != static_cast<usize>(-1)) {
-			m_Loggers.Erase(m_Loggers.begin() + index);
+			mLoggers.Erase(mLoggers.begin() + index);
 			return true;
 		}
 
@@ -125,10 +125,10 @@ namespace nkentseu {
 	 * @brief Obtient un logger par son nom
 	 */
 	memory::NkSharedPtr<NkLogger> NkRegistry::Get(const NkString &name) {
-		threading::NkScopedLockMutex lock(m_Mutex);
-		const usize index = NkFindLoggerIndex(m_Loggers, name);
+		threading::NkScopedLockMutex lock(mMutex);
+		const usize index = NkFindLoggerIndex(mLoggers, name);
 		if (index != static_cast<usize>(-1)) {
-			return m_Loggers[index].Second;
+			return mLoggers[index].Second;
 		}
 
 		return memory::NkSharedPtr<NkLogger>();
@@ -138,18 +138,18 @@ namespace nkentseu {
 	 * @brief Obtient un logger par son nom (crée si non existant)
 	 */
 	memory::NkSharedPtr<NkLogger> NkRegistry::GetOrCreate(const NkString &name) {
-		threading::NkScopedLockMutex lock(m_Mutex);
-		const usize index = NkFindLoggerIndex(m_Loggers, name);
+		threading::NkScopedLockMutex lock(mMutex);
+		const usize index = NkFindLoggerIndex(mLoggers, name);
 		if (index != static_cast<usize>(-1)) {
-			return m_Loggers[index].Second;
+			return mLoggers[index].Second;
 		}
 
 		// Création d'un nouveau logger
 		auto logger = memory::NkMakeShared<NkLogger>(name);
-		logger->SetLevel(m_GlobalLevel);
-		logger->SetPattern(m_GlobalPattern);
+		logger->SetLevel(mGlobalLevel);
+		logger->SetPattern(mGlobalPattern);
 
-		m_Loggers.PushBack(NkLoggerEntry(name, logger));
+		mLoggers.PushBack(NkLoggerEntry(name, logger));
 		return logger;
 	}
 
@@ -157,28 +157,28 @@ namespace nkentseu {
 	 * @brief Vérifie si un logger existe
 	 */
 	bool NkRegistry::Exists(const NkString &name) const {
-		threading::NkScopedLockMutex lock(m_Mutex);
-		return NkFindLoggerIndex(m_Loggers, name) != static_cast<usize>(-1);
+		threading::NkScopedLockMutex lock(mMutex);
+		return NkFindLoggerIndex(mLoggers, name) != static_cast<usize>(-1);
 	}
 
 	/**
 	 * @brief Supprime tous les loggers du registre
 	 */
 	void NkRegistry::Clear() {
-		threading::NkScopedLockMutex lock(m_Mutex);
-		m_Loggers.Clear();
-		m_DefaultLogger.Reset();
+		threading::NkScopedLockMutex lock(mMutex);
+		mLoggers.Clear();
+		mDefaultLogger.Reset();
 	}
 
 	/**
 	 * @brief Obtient la liste de tous les noms de loggers
 	 */
 	NkVector<NkString> NkRegistry::GetLoggerNames() const {
-		threading::NkScopedLockMutex lock(m_Mutex);
+		threading::NkScopedLockMutex lock(mMutex);
 		NkVector<NkString> names;
-		names.Reserve(m_Loggers.Size());
+		names.Reserve(mLoggers.Size());
 
-		for (const auto &pair : m_Loggers) {
+		for (const auto &pair : mLoggers) {
 			names.PushBack(pair.First);
 		}
 
@@ -189,19 +189,19 @@ namespace nkentseu {
 	 * @brief Obtient le nombre de loggers enregistrés
 	 */
 	usize NkRegistry::GetLoggerCount() const {
-		threading::NkScopedLockMutex lock(m_Mutex);
-		return m_Loggers.Size();
+		threading::NkScopedLockMutex lock(mMutex);
+		return mLoggers.Size();
 	}
 
 	/**
 	 * @brief Définit le niveau de log global
 	 */
 	void NkRegistry::SetGlobalLevel(NkLogLevel level) {
-		threading::NkScopedLockMutex lock(m_Mutex);
-		m_GlobalLevel = level;
+		threading::NkScopedLockMutex lock(mMutex);
+		mGlobalLevel = level;
 
 		// Appliquer à tous les loggers existants
-		for (auto &pair : m_Loggers) {
+		for (auto &pair : mLoggers) {
 			if (pair.Second.IsValid()) {
 				pair.Second->SetLevel(level);
 			}
@@ -212,19 +212,19 @@ namespace nkentseu {
 	 * @brief Obtient le niveau de log global
 	 */
 	NkLogLevel NkRegistry::GetGlobalLevel() const {
-		threading::NkScopedLockMutex lock(m_Mutex);
-		return m_GlobalLevel;
+		threading::NkScopedLockMutex lock(mMutex);
+		return mGlobalLevel;
 	}
 
 	/**
 	 * @brief Définit le pattern global
 	 */
 	void NkRegistry::SetGlobalPattern(const NkString &pattern) {
-		threading::NkScopedLockMutex lock(m_Mutex);
-		m_GlobalPattern = pattern;
+		threading::NkScopedLockMutex lock(mMutex);
+		mGlobalPattern = pattern;
 
 		// Appliquer à tous les loggers existants
-		for (auto &pair : m_Loggers) {
+		for (auto &pair : mLoggers) {
 			if (pair.Second.IsValid()) {
 				pair.Second->SetPattern(pattern);
 			}
@@ -235,17 +235,17 @@ namespace nkentseu {
 	 * @brief Obtient le pattern global
 	 */
 	NkString NkRegistry::GetGlobalPattern() const {
-		threading::NkScopedLockMutex lock(m_Mutex);
-		return m_GlobalPattern;
+		threading::NkScopedLockMutex lock(mMutex);
+		return mGlobalPattern;
 	}
 
 	/**
 	 * @brief Force le flush de tous les loggers
 	 */
 	void NkRegistry::FlushAll() {
-		threading::NkScopedLockMutex lock(m_Mutex);
+		threading::NkScopedLockMutex lock(mMutex);
 
-		for (auto &pair : m_Loggers) {
+		for (auto &pair : mLoggers) {
 			if (pair.Second.IsValid()) {
 				pair.Second->Flush();
 			}
@@ -256,12 +256,12 @@ namespace nkentseu {
 	 * @brief Définit le logger par défaut
 	 */
 	void NkRegistry::SetDefaultLogger(memory::NkSharedPtr<NkLogger> logger) {
-		threading::NkScopedLockMutex lock(m_Mutex);
-		m_DefaultLogger = logger;
+		threading::NkScopedLockMutex lock(mMutex);
+		mDefaultLogger = logger;
 
 		// S'assurer qu'il est aussi dans le registre
-		if (logger.IsValid() && NkFindLoggerIndex(m_Loggers, logger->GetName()) == static_cast<usize>(-1)) {
-			m_Loggers.PushBack(NkLoggerEntry(logger->GetName(), logger));
+		if (logger.IsValid() && NkFindLoggerIndex(mLoggers, logger->GetName()) == static_cast<usize>(-1)) {
+			mLoggers.PushBack(NkLoggerEntry(logger->GetName(), logger));
 		}
 	}
 
@@ -270,9 +270,9 @@ namespace nkentseu {
 	 */
 	memory::NkSharedPtr<NkLogger> NkRegistry::GetDefaultLogger() {
 		{
-			threading::NkScopedLockMutex lock(m_Mutex);
-			if (m_DefaultLogger.IsValid()) {
-				return m_DefaultLogger;
+			threading::NkScopedLockMutex lock(mMutex);
+			if (mDefaultLogger.IsValid()) {
+				return mDefaultLogger;
 			}
 		}
 		return CreateDefaultLogger();
@@ -284,8 +284,8 @@ namespace nkentseu {
 	memory::NkSharedPtr<NkLogger> NkRegistry::CreateDefaultLogger() {
 		auto logger = memory::NkMakeShared<NkLogger>("default");
 
-		logger->SetLevel(m_GlobalLevel);
-		logger->SetPattern(m_GlobalPattern);
+		logger->SetLevel(mGlobalLevel);
+		logger->SetPattern(mGlobalPattern);
 
 		// Ajouter un sink console par défaut
 		memory::NkSharedPtr<NkISink> consoleSink(new NkConsoleSink());
@@ -293,7 +293,7 @@ namespace nkentseu {
 
 		// Enregistrer le logger
 		Register(logger);
-		m_DefaultLogger = logger;
+		mDefaultLogger = logger;
 
 		return logger;
 	}

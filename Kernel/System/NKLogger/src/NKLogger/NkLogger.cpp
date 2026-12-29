@@ -311,11 +311,11 @@ namespace nkentseu {
 	// DESCRIPTION : Initialise un logger avec nom et configuration par défaut
 	// -------------------------------------------------------------------------
 	NkLogger::NkLogger(const NkString &name)
-		: m_Formatter(memory::NkMakeUnique<NkLoggerFormatter>()), m_Name(name), m_Level(NkLogLevel::NK_LogLevel_Info),
-		  m_Enabled(true), m_SourceLine(0) {
+		: mFormatter(memory::NkMakeUnique<NkLoggerFormatter>()), mName(name), mLevel(NkLogLevel::NK_LogLevel_Info),
+		  mEnabled(true), mSourceLine(0) {
 		// Initialisation des métadonnées de source à vide
-		m_SourceFile.Clear();
-		m_FunctionName.Clear();
+		mSourceFile.Clear();
+		mFunctionName.Clear();
 	}
 
 	// -------------------------------------------------------------------------
@@ -335,11 +335,11 @@ namespace nkentseu {
 	// DESCRIPTION : Ajoute un sink à la liste de destinations thread-safe
 	// -------------------------------------------------------------------------
 	void NkLogger::AddSink(memory::NkSharedPtr<NkISink> sink) {
-		// Acquisition du lock pour modification de m_Sinks
-		threading::NkScopedLockMutex lock(m_Mutex);
+		// Acquisition du lock pour modification de mSinks
+		threading::NkScopedLockMutex lock(mMutex);
 
 		// Ajout en fin de vecteur : ordre d'émission préservé
-		m_Sinks.PushBack(sink);
+		mSinks.PushBack(sink);
 	}
 
 	// -------------------------------------------------------------------------
@@ -347,11 +347,11 @@ namespace nkentseu {
 	// DESCRIPTION : Vide la liste de sinks thread-safe
 	// -------------------------------------------------------------------------
 	void NkLogger::ClearSinks() {
-		// Acquisition du lock pour modification de m_Sinks
-		threading::NkScopedLockMutex lock(m_Mutex);
+		// Acquisition du lock pour modification de mSinks
+		threading::NkScopedLockMutex lock(mMutex);
 
 		// Clear du vecteur : les NkSharedPtr décrémentent leur refcount
-		m_Sinks.Clear();
+		mSinks.Clear();
 	}
 
 	// -------------------------------------------------------------------------
@@ -360,10 +360,10 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	usize NkLogger::GetSinkCount() const {
 		// Acquisition du lock pour lecture protégée
-		threading::NkScopedLockMutex lock(m_Mutex);
+		threading::NkScopedLockMutex lock(mMutex);
 
 		// Retour de la taille courante du vecteur
-		return m_Sinks.Size();
+		return mSinks.Size();
 	}
 
 	// -------------------------------------------------------------------------
@@ -371,11 +371,11 @@ namespace nkentseu {
 	// DESCRIPTION : Définit le formatter principal avec transfert de propriété
 	// -------------------------------------------------------------------------
 	void NkLogger::SetFormatter(memory::NkUniquePtr<NkLoggerFormatter> formatter) {
-		// Acquisition du lock pour modification de m_Formatter
-		threading::NkScopedLockMutex lock(m_Mutex);
+		// Acquisition du lock pour modification de mFormatter
+		threading::NkScopedLockMutex lock(mMutex);
 
 		// Transfert de propriété via move : l'ancien formatter est détruit
-		m_Formatter = traits::NkMove(formatter);
+		mFormatter = traits::NkMove(formatter);
 	}
 
 	// -------------------------------------------------------------------------
@@ -383,12 +383,12 @@ namespace nkentseu {
 	// DESCRIPTION : Met à jour le pattern via le formatter interne
 	// -------------------------------------------------------------------------
 	void NkLogger::SetPattern(const NkString &pattern) {
-		// Acquisition du lock pour modification de m_Formatter
-		threading::NkScopedLockMutex lock(m_Mutex);
+		// Acquisition du lock pour modification de mFormatter
+		threading::NkScopedLockMutex lock(mMutex);
 
 		// Mise à jour du pattern si formatter configuré
-		if (m_Formatter) {
-			m_Formatter->SetPattern(pattern);
+		if (mFormatter) {
+			mFormatter->SetPattern(pattern);
 		}
 	}
 
@@ -397,11 +397,11 @@ namespace nkentseu {
 	// DESCRIPTION : Définit le niveau minimum de log pour filtrage
 	// -------------------------------------------------------------------------
 	void NkLogger::SetLevel(NkLogLevel level) {
-		// Acquisition du lock pour modification de m_Level
-		threading::NkScopedLockMutex lock(m_Mutex);
+		// Acquisition du lock pour modification de mLevel
+		threading::NkScopedLockMutex lock(mMutex);
 
 		// Mise à jour du seuil de filtrage
-		m_Level = level;
+		mLevel = level;
 	}
 
 	// -------------------------------------------------------------------------
@@ -410,10 +410,10 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	NkLogLevel NkLogger::GetLevel() const {
 		// Acquisition du lock pour lecture protégée
-		threading::NkScopedLockMutex lock(m_Mutex);
+		threading::NkScopedLockMutex lock(mMutex);
 
 		// Retour de la valeur courante
-		return m_Level;
+		return mLevel;
 	}
 
 	// -------------------------------------------------------------------------
@@ -422,12 +422,12 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	bool NkLogger::ShouldLog(NkLogLevel level) const {
 		// Filtrage par activation globale du logger
-		if (!m_Enabled) {
+		if (!mEnabled) {
 			return false;
 		}
 
 		// Filtrage par niveau : comparaison d'enum ordonnée
-		return level >= m_Level;
+		return level >= mLevel;
 	}
 
 	// -------------------------------------------------------------------------
@@ -437,7 +437,7 @@ namespace nkentseu {
 	void NkLogger::LogInternal(NkLogLevel level, const NkString &message, const char *sourceFile, uint32 sourceLine,
 							   const char *functionName) {
 		// Filtrage précoce : éviter tout travail si message ignoré
-		if (!m_Enabled || level < m_Level) {
+		if (!mEnabled || level < mLevel) {
 			return;
 		}
 
@@ -450,7 +450,7 @@ namespace nkentseu {
 		// Niveau et contenu du message (sanitizé pour sécurité)
 		logMessage.level = level;
 		logMessage.message = NkSanitizeLogText(message);
-		logMessage.loggerName = NkSanitizeLogText(m_Name);
+		logMessage.loggerName = NkSanitizeLogText(mName);
 
 		// Métadonnées de source optionnelles
 		if (sourceFile) {
@@ -475,10 +475,10 @@ namespace nkentseu {
 		EmitMessage(logMessage);
 
 		// Réinitialisation des métadonnées de source temporaires après usage
-		threading::NkScopedLockMutex lock(m_Mutex);
-		m_SourceFile.Clear();
-		m_FunctionName.Clear();
-		m_SourceLine = 0;
+		threading::NkScopedLockMutex lock(mMutex);
+		mSourceFile.Clear();
+		mFunctionName.Clear();
+		mSourceLine = 0;
 	}
 
 	// -------------------------------------------------------------------------
@@ -486,17 +486,17 @@ namespace nkentseu {
 	// DESCRIPTION : Émission synchrone vers chaque sink, sous le verrou du logger
 	// -------------------------------------------------------------------------
 	void NkLogger::EmitMessage(const NkLogMessage &logMessage) {
-		threading::NkScopedLockMutex lock(m_Mutex);
+		threading::NkScopedLockMutex lock(mMutex);
 
-		for (auto &sink : m_Sinks) {
+		for (auto &sink : mSinks) {
 			if (sink) {
 				// Propagation du pattern du logger vers le sink, SAUF si le sink a son propre motif
 				// (SetPattern/SetFormatter appelés sur lui) : son réglage l'emporte. Le motif n'est réécrit que s'il
 				// diffère (pas de réanalyse inutile).
 				if (!sink->HasOwnPattern()) {
 					NkLoggerFormatter *sinkFormatter = sink->GetFormatter();
-					if (sinkFormatter && m_Formatter && sinkFormatter->GetPattern() != m_Formatter->GetPattern()) {
-						sinkFormatter->SetPattern(m_Formatter->GetPattern());
+					if (sinkFormatter && mFormatter && sinkFormatter->GetPattern() != mFormatter->GetPattern()) {
+						sinkFormatter->SetPattern(mFormatter->GetPattern());
 					}
 				}
 
@@ -514,56 +514,56 @@ namespace nkentseu {
 		if (!ShouldLog(level)) {
 			return;
 		}
-		LogInternal(level, "", m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
+		LogInternal(level, "", mSourceFile.CStr(), mSourceLine, mFunctionName.CStr());
 	}
 
 	void NkLogger::Trace() {
 		if (!ShouldLog(NkLogLevel::NK_LogLevel_Trace)) {
 			return;
 		}
-		LogInternal(NkLogLevel::NK_LogLevel_Trace, "", m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
+		LogInternal(NkLogLevel::NK_LogLevel_Trace, "", mSourceFile.CStr(), mSourceLine, mFunctionName.CStr());
 	}
 
 	void NkLogger::Debug() {
 		if (!ShouldLog(NkLogLevel::NK_LogLevel_Debug)) {
 			return;
 		}
-		LogInternal(NkLogLevel::NK_LogLevel_Debug, "", m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
+		LogInternal(NkLogLevel::NK_LogLevel_Debug, "", mSourceFile.CStr(), mSourceLine, mFunctionName.CStr());
 	}
 
 	void NkLogger::Info() {
 		if (!ShouldLog(NkLogLevel::NK_LogLevel_Info)) {
 			return;
 		}
-		LogInternal(NkLogLevel::NK_LogLevel_Info, "", m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
+		LogInternal(NkLogLevel::NK_LogLevel_Info, "", mSourceFile.CStr(), mSourceLine, mFunctionName.CStr());
 	}
 
 	void NkLogger::Warn() {
 		if (!ShouldLog(NkLogLevel::NK_LogLevel_Warn)) {
 			return;
 		}
-		LogInternal(NkLogLevel::NK_LogLevel_Warn, "", m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
+		LogInternal(NkLogLevel::NK_LogLevel_Warn, "", mSourceFile.CStr(), mSourceLine, mFunctionName.CStr());
 	}
 
 	void NkLogger::Error() {
 		if (!ShouldLog(NkLogLevel::NK_LogLevel_Error)) {
 			return;
 		}
-		LogInternal(NkLogLevel::NK_LogLevel_Error, "", m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
+		LogInternal(NkLogLevel::NK_LogLevel_Error, "", mSourceFile.CStr(), mSourceLine, mFunctionName.CStr());
 	}
 
 	void NkLogger::Critical() {
 		if (!ShouldLog(NkLogLevel::NK_LogLevel_Critical)) {
 			return;
 		}
-		LogInternal(NkLogLevel::NK_LogLevel_Critical, "", m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
+		LogInternal(NkLogLevel::NK_LogLevel_Critical, "", mSourceFile.CStr(), mSourceLine, mFunctionName.CStr());
 	}
 
 	void NkLogger::Fatal() {
 		if (!ShouldLog(NkLogLevel::NK_LogLevel_Fatal)) {
 			return;
 		}
-		LogInternal(NkLogLevel::NK_LogLevel_Fatal, "", m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
+		LogInternal(NkLogLevel::NK_LogLevel_Fatal, "", mSourceFile.CStr(), mSourceLine, mFunctionName.CStr());
 	}
 
 	// -------------------------------------------------------------------------
@@ -574,56 +574,56 @@ namespace nkentseu {
 		if (!ShouldLog(level)) {
 			return;
 		}
-		LogInternal(level, "", m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
+		LogInternal(level, "", mSourceFile.CStr(), mSourceLine, mFunctionName.CStr());
 	}
 
 	void NkLogger::Tracef() {
 		if (!ShouldLog(NkLogLevel::NK_LogLevel_Trace)) {
 			return;
 		}
-		LogInternal(NkLogLevel::NK_LogLevel_Trace, "", m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
+		LogInternal(NkLogLevel::NK_LogLevel_Trace, "", mSourceFile.CStr(), mSourceLine, mFunctionName.CStr());
 	}
 
 	void NkLogger::Debugf() {
 		if (!ShouldLog(NkLogLevel::NK_LogLevel_Debug)) {
 			return;
 		}
-		LogInternal(NkLogLevel::NK_LogLevel_Debug, "", m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
+		LogInternal(NkLogLevel::NK_LogLevel_Debug, "", mSourceFile.CStr(), mSourceLine, mFunctionName.CStr());
 	}
 
 	void NkLogger::Infof() {
 		if (!ShouldLog(NkLogLevel::NK_LogLevel_Info)) {
 			return;
 		}
-		LogInternal(NkLogLevel::NK_LogLevel_Info, "", m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
+		LogInternal(NkLogLevel::NK_LogLevel_Info, "", mSourceFile.CStr(), mSourceLine, mFunctionName.CStr());
 	}
 
 	void NkLogger::Warnf() {
 		if (!ShouldLog(NkLogLevel::NK_LogLevel_Warn)) {
 			return;
 		}
-		LogInternal(NkLogLevel::NK_LogLevel_Warn, "", m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
+		LogInternal(NkLogLevel::NK_LogLevel_Warn, "", mSourceFile.CStr(), mSourceLine, mFunctionName.CStr());
 	}
 
 	void NkLogger::Errorf() {
 		if (!ShouldLog(NkLogLevel::NK_LogLevel_Error)) {
 			return;
 		}
-		LogInternal(NkLogLevel::NK_LogLevel_Error, "", m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
+		LogInternal(NkLogLevel::NK_LogLevel_Error, "", mSourceFile.CStr(), mSourceLine, mFunctionName.CStr());
 	}
 
 	void NkLogger::Criticalf() {
 		if (!ShouldLog(NkLogLevel::NK_LogLevel_Critical)) {
 			return;
 		}
-		LogInternal(NkLogLevel::NK_LogLevel_Critical, "", m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
+		LogInternal(NkLogLevel::NK_LogLevel_Critical, "", mSourceFile.CStr(), mSourceLine, mFunctionName.CStr());
 	}
 
 	void NkLogger::Fatalf() {
 		if (!ShouldLog(NkLogLevel::NK_LogLevel_Fatal)) {
 			return;
 		}
-		LogInternal(NkLogLevel::NK_LogLevel_Fatal, "", m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
+		LogInternal(NkLogLevel::NK_LogLevel_Fatal, "", mSourceFile.CStr(), mSourceLine, mFunctionName.CStr());
 	}
 
 	// -------------------------------------------------------------------------
@@ -631,11 +631,11 @@ namespace nkentseu {
 	// DESCRIPTION : Force l'écriture des buffers de tous les sinks
 	// -------------------------------------------------------------------------
 	void NkLogger::Flush() {
-		// Acquisition du lock pour itération thread-safe sur m_Sinks
-		threading::NkScopedLockMutex lock(m_Mutex);
+		// Acquisition du lock pour itération thread-safe sur mSinks
+		threading::NkScopedLockMutex lock(mMutex);
 
 		// Appel de Flush() sur chaque sink valide
-		for (auto &sink : m_Sinks) {
+		for (auto &sink : mSinks) {
 			if (sink) {
 				sink->Flush();
 			}
@@ -647,9 +647,9 @@ namespace nkentseu {
 	// DESCRIPTION : Retourne le nom du logger (lecture thread-safe)
 	// -------------------------------------------------------------------------
 	const NkString &NkLogger::GetName() const {
-		// Lecture protégée via lock (m_Name est mutable via SetName protégé)
-		threading::NkScopedLockMutex lock(m_Mutex);
-		return m_Name;
+		// Lecture protégée via lock (mName est mutable via SetName protégé)
+		threading::NkScopedLockMutex lock(mMutex);
+		return mName;
 	}
 
 	// -------------------------------------------------------------------------
@@ -657,8 +657,8 @@ namespace nkentseu {
 	// DESCRIPTION : Vérifie l'état d'activation du logger
 	// -------------------------------------------------------------------------
 	bool NkLogger::IsEnabled() const {
-		// Lecture safe : m_Enabled n'est modifié que via SetEnabled (avec lock)
-		return m_Enabled;
+		// Lecture safe : mEnabled n'est modifié que via SetEnabled (avec lock)
+		return mEnabled;
 	}
 
 	// -------------------------------------------------------------------------
@@ -666,9 +666,9 @@ namespace nkentseu {
 	// DESCRIPTION : Active ou désactive le logger thread-safe
 	// -------------------------------------------------------------------------
 	void NkLogger::SetEnabled(bool enabled) {
-		// Acquisition du lock pour modification de m_Enabled
-		threading::NkScopedLockMutex lock(m_Mutex);
-		m_Enabled = enabled;
+		// Acquisition du lock pour modification de mEnabled
+		threading::NkScopedLockMutex lock(mMutex);
+		mEnabled = enabled;
 	}
 
 	// -------------------------------------------------------------------------
@@ -677,12 +677,12 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	NkLogger &NkLogger::Source(const char *sourceFile, uint32 sourceLine, const char *functionName) {
 		// Acquisition du lock pour modification des métadonnées temporaires
-		threading::NkScopedLockMutex lock(m_Mutex);
+		threading::NkScopedLockMutex lock(mMutex);
 
 		// Stockage des valeurs avec gestion des nullptr
-		m_SourceFile = sourceFile ? NkSanitizeLogText(sourceFile) : NkString{};
-		m_SourceLine = sourceLine;
-		m_FunctionName = functionName ? NkSanitizeLogText(functionName) : NkString{};
+		mSourceFile = sourceFile ? NkSanitizeLogText(sourceFile) : NkString{};
+		mSourceLine = sourceLine;
+		mFunctionName = functionName ? NkSanitizeLogText(functionName) : NkString{};
 
 		// Retour de *this pour chaînage fluide
 		return *this;
@@ -693,9 +693,9 @@ namespace nkentseu {
 	// DESCRIPTION : Définit le nom du logger pour classes dérivées
 	// -------------------------------------------------------------------------
 	void NkLogger::SetName(const NkString &name) {
-		// Acquisition du lock pour modification de m_Name
-		threading::NkScopedLockMutex lock(m_Mutex);
-		m_Name = name;
+		// Acquisition du lock pour modification de mName
+		threading::NkScopedLockMutex lock(mMutex);
+		mName = name;
 	}
 
 } // namespace nkentseu
@@ -716,12 +716,12 @@ namespace nkentseu {
 	   - Bénéficie des optimisations et corrections de NkFormatf centralisées
 
 	3. THREAD-SAFETY :
-	   - Toutes les méthodes publiques acquièrent m_Mutex via NkScopedLockMutex
-	   - Les lectures const acquièrent aussi le lock car m_Name est mutable
+	   - Toutes les méthodes publiques acquièrent mMutex via NkScopedLockMutex
+	   - Les lectures const acquièrent aussi le lock car mName est mutable
 	   - Les sinks partagés doivent être thread-safe individuellement
 
 	4. GESTION DES MÉTADONNÉES DE SOURCE :
-	   - Source() stocke temporairement dans m_SourceFile/Line/FunctionName
+	   - Source() stocke temporairement dans mSourceFile/Line/FunctionName
 	   - LogInternal() consomme ces valeurs et les réinitialise après usage
 	   - Pattern fluide : logger.Source(...).Info(...) pour chaînage
 

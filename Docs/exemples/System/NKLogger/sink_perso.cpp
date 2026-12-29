@@ -20,7 +20,7 @@ using namespace nkentseu;
 
 // [extrait:console]
 // Exemple 1 : un sink console minimal. Les six fonctions de NkISink à implémenter : Log, Flush, SetFormatter,
-// SetPattern, GetFormatter, GetPattern. Le fragment écrivait sur stderr par fprintf et rendait m_Formatter.get() (la
+// SetPattern, GetFormatter, GetPattern. Le fragment écrivait sur stderr par fprintf et rendait mFormatter.get() (la
 // classe NkUniquePtr de NKMemory a Get() et non get()) ; ici NkPrintln, et memory::NkMakeUnique (non MakeUnique).
 class SinkConsole : public NkISink {
 	public:
@@ -129,12 +129,12 @@ NkSinkPtr CreerSinkSelonReglage(const NkString &type, const char *niveau, const 
 // [extrait:filtre]
 // Exemple 5 : un filtre qui regarde aussi le nom du logger et un mot-clé. Attention : déclarer ShouldLog avec d'autres
 // paramètres CACHE ShouldLog(NkLogLevel) de la base : l'exemple donne un autre nom au pré-filtre. Le fragment comparait
-// level < m_Level (valable : m_Level est protégé) et message.Contains(NkString), qui est ambigu
+// level < mLevel (valable : mLevel est protégé) et message.Contains(NkString), qui est ambigu
 // (conversion vers NkStringView) : l'exemple passe par Find(const char *).
 class SinkFiltre : public SinkMemoire {
 	public:
 		bool PasseLePrefiltre(NkLogLevel niveau, const NkString &nomDuLogger) const {
-			if (!IsEnabled() || niveau < m_Level) {
+			if (!IsEnabled() || niveau < mLevel) {
 				return false;
 			}
 			if (!mPrefixeLogger.Empty() && !nomDuLogger.StartsWith(mPrefixeLogger.CStr())) {

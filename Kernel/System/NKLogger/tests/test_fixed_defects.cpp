@@ -1,6 +1,6 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// test_defauts_corriges.cpp
+// test_fixed_defects.cpp
 // =============================================================================
 // Description :
 //   Défauts du code de NKLogger corrigés, chacun avec son essai (rouge avant la correction, vert après).
@@ -31,23 +31,23 @@ TEST_CASE(NKLoggerRegistry, InitializeReturns) {
 
 // NkLogger a des fonctions virtuelles : son destructeur doit l'être aussi, sinon détruire un dérivé par un NkLogger*
 // perd le destructeur du dérivé (comportement indéfini). Avant la correction le drapeau restait faux.
-static bool gDeriveDetruit = false;
+static bool gDerivedDestroyed = false;
 
-class DerivedLoggerProbe : public NkLogger {
+class NkDerivedLoggerProbe : public NkLogger {
 	public:
-		DerivedLoggerProbe() : NkLogger("essai") {
+		NkDerivedLoggerProbe() : NkLogger("essai") {
 		}
 
-		~DerivedLoggerProbe() {
-			gDeriveDetruit = true;
+		~NkDerivedLoggerProbe() {
+			gDerivedDestroyed = true;
 		}
 };
 
 TEST_CASE(NKLoggerLogger, VirtualDestructor) {
-	gDeriveDetruit = false;
-	NkLogger *journal = new DerivedLoggerProbe();
-	delete journal;
-	ASSERT_TRUE(gDeriveDetruit);
+	gDerivedDestroyed = false;
+	NkLogger *testLogger = new NkDerivedLoggerProbe();
+	delete testLogger;
+	ASSERT_TRUE(gDerivedDestroyed);
 }
 
 // Les motifs NK_JSON_PATTERN et NK_DETAILED_PATTERN écrivaient la fonction avec %f, qui est la fraction de
@@ -90,20 +90,20 @@ TEST_CASE(NKLoggerFormatter, ZAnnouncesUtc) {
 // sur un sink était écrasé. Maintenant un sink qui a son propre motif le garde ; un sink sans motif propre suit le
 // logger.
 TEST_CASE(NKLoggerLogger, SinkOwnPatternHonored) {
-	NkLogger journal("essai7");
-	journal.SetPattern("LOGGER: %v");
-	auto propre = memory::NkMakeShared<NkConsoleSink>();
-	propre->SetColorEnabled(false);
-	propre->SetPattern("SINK: %v");
+	NkLogger testLogger("essai7");
+	testLogger.SetPattern("LOGGER: %v");
+	auto clean = memory::NkMakeShared<NkConsoleSink>();
+	clean->SetColorEnabled(false);
+	clean->SetPattern("SINK: %v");
 	auto suiveur = memory::NkMakeShared<NkConsoleSink>();
 	suiveur->SetColorEnabled(false);
-	journal.AddSink(propre);
-	journal.AddSink(suiveur);
-	journal.Info("message");
-	ASSERT_TRUE(propre->GetPattern() == "SINK: %v");
+	testLogger.AddSink(clean);
+	testLogger.AddSink(suiveur);
+	testLogger.Info("message");
+	ASSERT_TRUE(clean->GetPattern() == "SINK: %v");
 	ASSERT_TRUE(suiveur->GetPattern() == "LOGGER: %v");
-	journal.SetPattern("AUTRE: %v");
-	journal.Info("message");
-	ASSERT_TRUE(propre->GetPattern() == "SINK: %v");
+	testLogger.SetPattern("AUTRE: %v");
+	testLogger.Info("message");
+	ASSERT_TRUE(clean->GetPattern() == "SINK: %v");
 	ASSERT_TRUE(suiveur->GetPattern() == "AUTRE: %v");
 }

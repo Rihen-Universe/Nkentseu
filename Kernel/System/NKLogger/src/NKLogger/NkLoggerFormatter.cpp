@@ -107,18 +107,18 @@ namespace nkentseu {
 	// MÉTHODE : Constructeur par défaut
 	// DESCRIPTION : Initialise avec NK_DEFAULT_PATTERN et parse les tokens
 	// -------------------------------------------------------------------------
-	NkLoggerFormatter::NkLoggerFormatter() : m_Pattern(NK_DEFAULT_PATTERN), m_TokensValid(false) {
+	NkLoggerFormatter::NkLoggerFormatter() : mPattern(NK_DEFAULT_PATTERN), mTokensValid(false) {
 		// Parsing immédiat du pattern par défaut pour prêt-à-l'emploi
-		ParsePattern(m_Pattern);
+		ParsePattern(mPattern);
 	}
 
 	// -------------------------------------------------------------------------
 	// MÉTHODE : Constructeur avec pattern personnalisé
 	// DESCRIPTION : Initialise avec le pattern fourni et parse les tokens
 	// -------------------------------------------------------------------------
-	NkLoggerFormatter::NkLoggerFormatter(const NkString &pattern) : m_Pattern(pattern), m_TokensValid(false) {
+	NkLoggerFormatter::NkLoggerFormatter(const NkString &pattern) : mPattern(pattern), mTokensValid(false) {
 		// Parsing immédiat du pattern personnalisé
-		ParsePattern(m_Pattern);
+		ParsePattern(mPattern);
 	}
 
 	// -------------------------------------------------------------------------
@@ -127,10 +127,10 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	void NkLoggerFormatter::SetPattern(const NkString &pattern) {
 		// Mise à jour uniquement si changement pour éviter reparsing inutile
-		if (m_Pattern != pattern) {
-			m_Pattern = pattern;
-			m_TokensValid = false;	 // Invalidation du cache
-			ParsePattern(m_Pattern); // Reparsing avec nouveau pattern
+		if (mPattern != pattern) {
+			mPattern = pattern;
+			mTokensValid = false;	// Invalidation du cache
+			ParsePattern(mPattern); // Reparsing avec nouveau pattern
 		}
 	}
 
@@ -140,7 +140,7 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	const NkString &NkLoggerFormatter::GetPattern() const {
 		// Retour direct : pas de copie, lecture efficace
-		return m_Pattern;
+		return mPattern;
 	}
 
 	// -------------------------------------------------------------------------
@@ -158,8 +158,8 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	NkString NkLoggerFormatter::Format(const NkLogMessage &message, bool useColors) {
 		// Regénération des tokens si invalides (premier appel ou après SetPattern)
-		if (!m_TokensValid) {
-			ParsePattern(m_Pattern);
+		if (!mTokensValid) {
+			ParsePattern(mPattern);
 		}
 
 		// Pré-allocation estimée pour éviter réallocation pendant l'append
@@ -167,7 +167,7 @@ namespace nkentseu {
 		result.Reserve(256); // Ajustable selon patterns typiques
 
 		// Parcours séquentiel des tokens : chaque token contribue à la sortie
-		for (const auto &token : m_Tokens) {
+		for (const auto &token : mTokens) {
 			FormatToken(token, message, useColors, result);
 		}
 
@@ -181,10 +181,10 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	void NkLoggerFormatter::ParsePattern(const NkString &pattern) {
 		// Réinitialisation du cache de tokens
-		m_Tokens.Clear();
+		mTokens.Clear();
 
 		// Estimation de capacité : ~1 token tous les 2 caractères en moyenne
-		m_Tokens.Reserve(pattern.Length() / 2);
+		mTokens.Reserve(pattern.Length() / 2);
 
 		// Parcours caractère par caractère du pattern
 		for (usize i = 0; i < pattern.Length(); ++i) {
@@ -279,13 +279,13 @@ namespace nkentseu {
 						// Code inconnu : traiter % + caractère comme littéral
 						token.type = NkPatternToken::Type::NK_PatternToken_Literal;
 						token.value = pattern.SubStr(i, 2);
-						m_Tokens.PushBack(token);
+						mTokens.PushBack(token);
 						++i; // Skip le caractère suivant déjà consommé
 						continue;
 				}
 
 				// Token reconnu : ajout au vecteur sans valeur associée
-				m_Tokens.PushBack(token);
+				mTokens.PushBack(token);
 				++i; // Skip le code caractère déjà traité
 
 			} else {
@@ -300,7 +300,7 @@ namespace nkentseu {
 				NkPatternToken token;
 				token.type = NkPatternToken::Type::NK_PatternToken_Literal;
 				token.value = pattern.SubStr(start, i - start);
-				m_Tokens.PushBack(token);
+				mTokens.PushBack(token);
 
 				// Ajustement de l'index pour la boucle for (qui fera ++i)
 				--i;
@@ -309,21 +309,21 @@ namespace nkentseu {
 
 		// Un « Z » littéral juste après un jeton d'heure (%S, %e, %f) annonce de l'UTC : la date et l'heure sont alors
 		// converties en UTC, sinon le Z mentirait (heure locale étiquetée UTC).
-		m_Utc = false;
-		for (usize i = 1; i < m_Tokens.Size(); ++i) {
-			const NkPatternToken::Type before = m_Tokens[i - 1].type;
+		mUtc = false;
+		for (usize i = 1; i < mTokens.Size(); ++i) {
+			const NkPatternToken::Type before = mTokens[i - 1].type;
 			const bool afterTime = before == NkPatternToken::Type::NK_PatternToken_Second ||
 								   before == NkPatternToken::Type::NK_PatternToken_Millis ||
 								   before == NkPatternToken::Type::NK_PatternToken_Micros;
-			if (afterTime && m_Tokens[i].type == NkPatternToken::Type::NK_PatternToken_Literal &&
-				m_Tokens[i].value.Size() > 0 && m_Tokens[i].value[0] == 'Z') {
-				m_Utc = true;
+			if (afterTime && mTokens[i].type == NkPatternToken::Type::NK_PatternToken_Literal &&
+				mTokens[i].value.Size() > 0 && mTokens[i].value[0] == 'Z') {
+				mUtc = true;
 				break;
 			}
 		}
 
 		// Marquer les tokens comme valides pour les prochains appels Format()
-		m_TokensValid = true;
+		mTokensValid = true;
 	}
 
 	// -------------------------------------------------------------------------
@@ -341,42 +341,42 @@ namespace nkentseu {
 
 			case NkPatternToken::Type::NK_PatternToken_Year: {
 				// Année sur 4 chiffres depuis la structure tm locale
-				const tm timeInfo = m_Utc ? message.GetUTCTime() : message.GetLocalTime();
+				const tm timeInfo = mUtc ? message.GetUTCTime() : message.GetLocalTime();
 				result += FormatNumber(timeInfo.tm_year + 1900, 4);
 				break;
 			}
 
 			case NkPatternToken::Type::NK_PatternToken_Month: {
 				// Mois sur 2 chiffres (tm_mon est 0-based : janvier = 0)
-				const tm timeInfo = m_Utc ? message.GetUTCTime() : message.GetLocalTime();
+				const tm timeInfo = mUtc ? message.GetUTCTime() : message.GetLocalTime();
 				result += FormatNumber(timeInfo.tm_mon + 1, 2);
 				break;
 			}
 
 			case NkPatternToken::Type::NK_PatternToken_Day: {
 				// Jour du mois sur 2 chiffres
-				const tm timeInfo = m_Utc ? message.GetUTCTime() : message.GetLocalTime();
+				const tm timeInfo = mUtc ? message.GetUTCTime() : message.GetLocalTime();
 				result += FormatNumber(timeInfo.tm_mday, 2);
 				break;
 			}
 
 			case NkPatternToken::Type::NK_PatternToken_Hour: {
 				// Heure (0-23) sur 2 chiffres
-				const tm timeInfo = m_Utc ? message.GetUTCTime() : message.GetLocalTime();
+				const tm timeInfo = mUtc ? message.GetUTCTime() : message.GetLocalTime();
 				result += FormatNumber(timeInfo.tm_hour, 2);
 				break;
 			}
 
 			case NkPatternToken::Type::NK_PatternToken_Minute: {
 				// Minute (0-59) sur 2 chiffres
-				const tm timeInfo = m_Utc ? message.GetUTCTime() : message.GetLocalTime();
+				const tm timeInfo = mUtc ? message.GetUTCTime() : message.GetLocalTime();
 				result += FormatNumber(timeInfo.tm_min, 2);
 				break;
 			}
 
 			case NkPatternToken::Type::NK_PatternToken_Second: {
 				// Seconde (0-59) sur 2 chiffres
-				const tm timeInfo = m_Utc ? message.GetUTCTime() : message.GetLocalTime();
+				const tm timeInfo = mUtc ? message.GetUTCTime() : message.GetLocalTime();
 				result += FormatNumber(timeInfo.tm_sec, 2);
 				break;
 			}

@@ -90,10 +90,10 @@ namespace nkentseu {
 	NkRotatingFileSink::NkRotatingFileSink(const NkString &filename, usize maxSize, usize maxFiles)
 		: NkFileSink(filename, false) // Append mode par défaut pour rotation
 		  ,
-		  m_MaxSize(maxSize), m_MaxFiles(maxFiles), m_CurrentSize(0) {
-		// Initialisation de m_CurrentSize via interrogation système
+		  mMaxSize(maxSize), mMaxFiles(maxFiles), mCurrentSize(0) {
+		// Initialisation de mCurrentSize via interrogation système
 		// Note : peut être 0 si fichier nouvellement créé
-		m_CurrentSize = GetFileSize();
+		mCurrentSize = GetFileSize();
 	}
 
 	// -------------------------------------------------------------------------
@@ -117,7 +117,7 @@ namespace nkentseu {
 
 		// Mise à jour de la taille courante après écriture
 		// Note : GetFileSize() utilise stat() : appel système potentiellement coûteux
-		m_CurrentSize = GetFileSize();
+		mCurrentSize = GetFileSize();
 	}
 
 	// -------------------------------------------------------------------------
@@ -126,10 +126,10 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	void NkRotatingFileSink::SetMaxSize(usize maxSize) {
 		// Acquisition du mutex hérité pour modification thread-safe
-		threading::NkScopedLock lock(m_Mutex);
+		threading::NkScopedLock lock(mMutex);
 
 		// Mise à jour de la limite
-		m_MaxSize = maxSize;
+		mMaxSize = maxSize;
 	}
 
 	// -------------------------------------------------------------------------
@@ -138,10 +138,10 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	usize NkRotatingFileSink::GetMaxSize() const {
 		// Acquisition du mutex hérité pour lecture protégée
-		threading::NkScopedLock lock(m_Mutex);
+		threading::NkScopedLock lock(mMutex);
 
 		// Retour de la valeur configurée
-		return m_MaxSize;
+		return mMaxSize;
 	}
 
 	// -------------------------------------------------------------------------
@@ -150,10 +150,10 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	void NkRotatingFileSink::SetMaxFiles(usize maxFiles) {
 		// Acquisition du mutex hérité pour modification thread-safe
-		threading::NkScopedLock lock(m_Mutex);
+		threading::NkScopedLock lock(mMutex);
 
 		// Mise à jour du nombre maximum de fichiers historiques
-		m_MaxFiles = maxFiles;
+		mMaxFiles = maxFiles;
 	}
 
 	// -------------------------------------------------------------------------
@@ -162,10 +162,10 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	usize NkRotatingFileSink::GetMaxFiles() const {
 		// Acquisition du mutex hérité pour lecture protégée
-		threading::NkScopedLock lock(m_Mutex);
+		threading::NkScopedLock lock(mMutex);
 
 		// Retour de la valeur configurée
-		return m_MaxFiles;
+		return mMaxFiles;
 	}
 
 	// -------------------------------------------------------------------------
@@ -174,7 +174,7 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	bool NkRotatingFileSink::Rotate() {
 		// Acquisition du mutex hérité pour opération thread-safe
-		threading::NkScopedLock lock(m_Mutex);
+		threading::NkScopedLock lock(mMutex);
 
 		// Exécution de la rotation
 		PerformRotation();
@@ -189,11 +189,11 @@ namespace nkentseu {
 	// DESCRIPTION : Vérifie la condition de rotation et déclenche si nécessaire
 	// -------------------------------------------------------------------------
 	void NkRotatingFileSink::CheckRotation() {
-		// Note : cette méthode est appelée depuis Log() qui détient déjà m_Mutex
+		// Note : cette méthode est appelée depuis Log() qui détient déjà mMutex
 		// Pas besoin d'acquérir le mutex ici : déjà acquis par l'appelant
 
 		// Vérification de la condition de déclenchement
-		if (m_MaxSize > 0 && m_CurrentSize >= m_MaxSize) {
+		if (mMaxSize > 0 && mCurrentSize >= mMaxSize) {
 			// Condition remplie : exécuter la rotation
 			PerformRotation();
 		}
@@ -204,10 +204,10 @@ namespace nkentseu {
 	// DESCRIPTION : Exécute la séquence complète de rotation des fichiers
 	// -------------------------------------------------------------------------
 	void NkRotatingFileSink::PerformRotation() {
-		// Note : doit être appelée avec m_Mutex déjà acquis (via Log() ou Rotate())
+		// Note : doit être appelée avec mMutex déjà acquis (via Log() ou Rotate())
 
 		// Cas spécial : rotation désactivée si maxFiles = 0
-		if (m_MaxFiles == 0) {
+		if (mMaxFiles == 0) {
 			return;
 		}
 
@@ -217,7 +217,7 @@ namespace nkentseu {
 		// Étape 2 : Décaler les fichiers de backup existants
 		// Algorithme : parcourir de maxFiles-1 vers 1 pour éviter les écrasements
 		// Exemple avec maxFiles=5 : .3→.4, .2→.3, .1→.2, .0→.1
-		for (usize index = m_MaxFiles - 1; index > 0; --index) {
+		for (usize index = mMaxFiles - 1; index > 0; --index) {
 			const NkString sourceFile = GetFilenameForIndex(index - 1);
 			const NkString targetFile = GetFilenameForIndex(index);
 
@@ -239,8 +239,8 @@ namespace nkentseu {
 
 		// Étape 4 : Supprimer le backup le plus ancien si dépassement de limite
 		// Exemple : si maxFiles=5, supprimer .5 après décalage (car .4→.5)
-		if (m_MaxFiles > 0) {
-			const NkString oldestBackup = GetFilenameForIndex(m_MaxFiles);
+		if (mMaxFiles > 0) {
+			const NkString oldestBackup = GetFilenameForIndex(mMaxFiles);
 			if (NkFileExists(oldestBackup)) {
 				(void)::remove(oldestBackup.CStr());
 			}
@@ -250,7 +250,7 @@ namespace nkentseu {
 		OpenUnlocked();
 
 		// Étape 6 : Réinitialiser l'estimation de taille pour le nouveau fichier
-		m_CurrentSize = 0;
+		mCurrentSize = 0;
 	}
 
 	// -------------------------------------------------------------------------
@@ -258,7 +258,7 @@ namespace nkentseu {
 	// DESCRIPTION : Génère le chemin de fichier pour un index de rotation donné
 	// -------------------------------------------------------------------------
 	NkString NkRotatingFileSink::GetFilenameForIndex(usize index) const {
-		// Note : appelée avec m_Mutex déjà acquis, lecture safe de m_Filename
+		// Note : appelée avec mMutex déjà acquis, lecture safe de mFilename
 
 		// Buffer pour le suffixe numérique : ".{index}"
 		char suffixBuffer[32];
@@ -287,7 +287,7 @@ namespace nkentseu {
 	1. ATOMICITÉ DE PerformRotation() :
 	   - Séquence Close() → rename() → Open() doit être exécutée atomiquement
 	   - Garantit par le fait que cette méthode est appelée uniquement depuis
-		 Log() ou Rotate() qui acquièrent déjà m_Mutex
+		 Log() ou Rotate() qui acquièrent déjà mMutex
 	   - Risk : crash pendant rotation → fichier .0 potentiellement partiel
 	   - Mitigation : rotation déclenchée uniquement après écriture complète
 
@@ -314,7 +314,7 @@ namespace nkentseu {
 	   - Pour archivage externe : hook avant suppression pour upload cloud
 
 	6. THREAD-SAFETY HÉRITÉE :
-	   - Toutes les méthodes publiques acquièrent m_Mutex via NkScopedLock (hérité)
+	   - Toutes les méthodes publiques acquièrent mMutex via NkScopedLock (hérité)
 	   - CheckRotation() et PerformRotation() appelés depuis Log() avec lock déjà acquis
 	   - Safe pour partage entre multiples loggers via NkSharedPtr
 

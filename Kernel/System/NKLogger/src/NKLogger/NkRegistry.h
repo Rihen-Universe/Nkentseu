@@ -228,22 +228,22 @@ namespace nkentseu {
 			// ---------------------------------------------------------------------
 
 			/** Map des loggers par nom */
-			NkVector<NkPair<NkString, memory::NkSharedPtr<NkLogger>>> m_Loggers;
+			NkVector<NkPair<NkString, memory::NkSharedPtr<NkLogger>>> mLoggers;
 
 			/** NkLogger par défaut */
-			memory::NkSharedPtr<NkLogger> m_DefaultLogger;
+			memory::NkSharedPtr<NkLogger> mDefaultLogger;
 
 			/** Niveau de log global */
-			NkLogLevel m_GlobalLevel;
+			NkLogLevel mGlobalLevel;
 
 			/** Pattern global */
-			NkString m_GlobalPattern;
+			NkString mGlobalPattern;
 
 			/** Mutex pour la synchronisation thread-safe */
-			mutable threading::NkMutex m_Mutex;
+			mutable threading::NkMutex mMutex;
 
 			/** Indicateur d'initialisation */
-			bool m_Initialized;
+			bool mInitialized;
 	};
 
 	// -------------------------------------------------------------------------

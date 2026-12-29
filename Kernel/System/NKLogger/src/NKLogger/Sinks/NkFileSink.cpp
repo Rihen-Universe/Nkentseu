@@ -214,8 +214,8 @@ namespace nkentseu {
 	// DESCRIPTION : Initialise avec chemin, mode, et ouverture automatique
 	// -------------------------------------------------------------------------
 	NkFileSink::NkFileSink(const NkString &filename, bool truncate)
-		: m_Formatter(memory::NkMakeUnique<NkLoggerFormatter>(NkLoggerFormatter::NK_DEFAULT_PATTERN)),
-		  m_FileStream(nullptr), m_Filename(filename), m_Truncate(truncate) {
+		: mFormatter(memory::NkMakeUnique<NkLoggerFormatter>(NkLoggerFormatter::NK_DEFAULT_PATTERN)),
+		  mFileStream(nullptr), mFilename(filename), mTruncate(truncate) {
 		// Création du répertoire parent si inexistant
 		NkEnsureParentDirectory(filename);
 
@@ -243,10 +243,10 @@ namespace nkentseu {
 		}
 
 		// Acquisition du mutex pour écriture exclusive thread-safe
-		threading::NkScopedLock lock(m_Mutex);
+		threading::NkScopedLock lock(mMutex);
 
 		// Vérification de l'état du fichier : réouverture si nécessaire
-		if (m_FileStream == nullptr) {
+		if (mFileStream == nullptr) {
 			if (!OpenFile()) {
 				// Échec d'ouverture : retour silencieux pour robustesse
 				return;
@@ -256,8 +256,8 @@ namespace nkentseu {
 		// Formatage du message via le formatter configuré
 		// Note : couleurs désactivées pour fichier (paramètre false)
 		NkString formattedMessage;
-		if (m_Formatter) {
-			formattedMessage = m_Formatter->Format(message, false);
+		if (mFormatter) {
+			formattedMessage = mFormatter->Format(message, false);
 		} else {
 			// Fallback minimal si aucun formatter configuré
 			formattedMessage = message.message;
@@ -267,11 +267,11 @@ namespace nkentseu {
 		if (!formattedMessage.Empty()) {
 			// fwrite pour le contenu principal
 			(void)::fwrite(formattedMessage.CStr(), sizeof(char), static_cast<size_t>(formattedMessage.Length()),
-						   m_FileStream);
+						   mFileStream);
 		}
 
 		// Newline automatique après chaque message pour lisibilité
-		(void)::fputc('\n', m_FileStream);
+		(void)::fputc('\n', mFileStream);
 
 		// Vérification de rotation après écriture (extension point)
 		CheckRotation();
@@ -283,11 +283,11 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	void NkFileSink::Flush() {
 		// Acquisition du mutex pour opération thread-safe
-		threading::NkScopedLock lock(m_Mutex);
+		threading::NkScopedLock lock(mMutex);
 
 		// fflush uniquement si fichier ouvert
-		if (m_FileStream != nullptr) {
-			(void)::fflush(m_FileStream);
+		if (mFileStream != nullptr) {
+			(void)::fflush(mFileStream);
 		}
 	}
 
@@ -298,10 +298,10 @@ namespace nkentseu {
 	void NkFileSink::SetFormatter(memory::NkUniquePtr<NkLoggerFormatter> formatter) {
 		MarkOwnPattern();
 		// Acquisition du mutex pour modification thread-safe
-		threading::NkScopedLock lock(m_Mutex);
+		threading::NkScopedLock lock(mMutex);
 
 		// Transfert de propriété via move : ancien formatter détruit automatiquement
-		m_Formatter = traits::NkMove(formatter);
+		mFormatter = traits::NkMove(formatter);
 	}
 
 	// -------------------------------------------------------------------------
@@ -311,11 +311,11 @@ namespace nkentseu {
 	void NkFileSink::SetPattern(const NkString &pattern) {
 		MarkOwnPattern();
 		// Acquisition du mutex pour modification thread-safe
-		threading::NkScopedLock lock(m_Mutex);
+		threading::NkScopedLock lock(mMutex);
 
 		// Mise à jour du pattern si formatter configuré
-		if (m_Formatter) {
-			m_Formatter->SetPattern(pattern);
+		if (mFormatter) {
+			mFormatter->SetPattern(pattern);
 		}
 	}
 
@@ -325,10 +325,10 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	NkLoggerFormatter *NkFileSink::GetFormatter() const {
 		// Acquisition du mutex pour lecture protégée
-		threading::NkScopedLock lock(m_Mutex);
+		threading::NkScopedLock lock(mMutex);
 
 		// Retour du pointeur brut via get() de NkUniquePtr
-		return m_Formatter.Get();
+		return mFormatter.Get();
 	}
 
 	// -------------------------------------------------------------------------
@@ -337,11 +337,11 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	NkString NkFileSink::GetPattern() const {
 		// Acquisition du mutex pour lecture protégée
-		threading::NkScopedLock lock(m_Mutex);
+		threading::NkScopedLock lock(mMutex);
 
 		// Délégation au formatter si configuré
-		if (m_Formatter) {
-			return m_Formatter->GetPattern();
+		if (mFormatter) {
+			return mFormatter->GetPattern();
 		}
 
 		// Fallback : chaîne vide si aucun formatter
@@ -354,7 +354,7 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	bool NkFileSink::Open() {
 		// Acquisition du mutex pour opération thread-safe
-		threading::NkScopedLock lock(m_Mutex);
+		threading::NkScopedLock lock(mMutex);
 
 		// Délégation à la version unlocked car mutex déjà acquis
 		return OpenUnlocked();
@@ -366,7 +366,7 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	void NkFileSink::Close() {
 		// Acquisition du mutex pour opération thread-safe
-		threading::NkScopedLock lock(m_Mutex);
+		threading::NkScopedLock lock(mMutex);
 
 		// Délégation à la version unlocked car mutex déjà acquis
 		CloseUnlocked();
@@ -378,10 +378,10 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	bool NkFileSink::IsOpen() const {
 		// Acquisition du mutex pour lecture protégée
-		threading::NkScopedLock lock(m_Mutex);
+		threading::NkScopedLock lock(mMutex);
 
 		// Retour de l'état du FILE*
-		return m_FileStream != nullptr;
+		return mFileStream != nullptr;
 	}
 
 	// -------------------------------------------------------------------------
@@ -390,7 +390,7 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	NkString NkFileSink::GetFilename() const {
 		// Acquisition du mutex pour lecture protégée
-		threading::NkScopedLock lock(m_Mutex);
+		threading::NkScopedLock lock(mMutex);
 
 		// Délégation à la version unlocked car mutex déjà acquis
 		return GetFilenameUnlocked();
@@ -402,15 +402,15 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	void NkFileSink::SetFilename(const NkString &filename) {
 		// Acquisition du mutex pour modification thread-safe
-		threading::NkScopedLock lock(m_Mutex);
+		threading::NkScopedLock lock(mMutex);
 
 		// Mise à jour uniquement si changement pour éviter réouverture inutile
-		if (m_Filename != filename) {
+		if (mFilename != filename) {
 			// Fermeture de l'ancien fichier
 			CloseUnlocked();
 
 			// Mise à jour du chemin cible
-			m_Filename = filename;
+			mFilename = filename;
 
 			// Création du répertoire parent si nécessaire pour le nouveau chemin
 			NkEnsureParentDirectory(filename);
@@ -426,10 +426,10 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	usize NkFileSink::GetFileSize() const {
 		// Acquisition du mutex pour lecture protégée
-		threading::NkScopedLock lock(m_Mutex);
+		threading::NkScopedLock lock(mMutex);
 
 		// Délégation à l'utilitaire stat()-based
-		return NkGetPathFileSize(m_Filename);
+		return NkGetPathFileSize(mFilename);
 	}
 
 	// -------------------------------------------------------------------------
@@ -438,15 +438,15 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	void NkFileSink::SetTruncate(bool truncate) {
 		// Acquisition du mutex pour modification thread-safe
-		threading::NkScopedLock lock(m_Mutex);
+		threading::NkScopedLock lock(mMutex);
 
 		// Mise à jour uniquement si changement pour éviter réouverture inutile
-		if (m_Truncate != truncate) {
+		if (mTruncate != truncate) {
 			// Mise à jour du mode
-			m_Truncate = truncate;
+			mTruncate = truncate;
 
 			// Réouverture avec le nouveau mode si fichier actuellement ouvert
-			if (m_FileStream != nullptr) {
+			if (mFileStream != nullptr) {
 				CloseUnlocked();
 				OpenUnlocked();
 			}
@@ -459,10 +459,10 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	bool NkFileSink::GetTruncate() const {
 		// Acquisition du mutex pour lecture protégée
-		threading::NkScopedLock lock(m_Mutex);
+		threading::NkScopedLock lock(mMutex);
 
 		// Retour de la valeur du flag
-		return m_Truncate;
+		return mTruncate;
 	}
 
 	// -------------------------------------------------------------------------
@@ -471,27 +471,27 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	bool NkFileSink::OpenFile() {
 		// Validation : chemin non vide requis
-		if (m_Filename.Empty()) {
+		if (mFilename.Empty()) {
 			return false;
 		}
 
 		// Création du répertoire parent si inexistant (robustesse)
-		NkEnsureParentDirectory(m_Filename);
+		NkEnsureParentDirectory(mFilename);
 
-		// Détermination du mode d'ouverture basé sur m_Truncate
-		const char *openMode = m_Truncate ? "wb" : "ab";
+		// Détermination du mode d'ouverture basé sur mTruncate
+		const char *openMode = mTruncate ? "wb" : "ab";
 
 		// Première tentative d'ouverture
-		m_FileStream = ::fopen(m_Filename.CStr(), openMode);
+		mFileStream = ::fopen(mFilename.CStr(), openMode);
 
 		// Seconde tentative après recréation du répertoire (cas edge : race condition)
-		if (m_FileStream == nullptr) {
-			NkEnsureParentDirectory(m_Filename);
-			m_FileStream = ::fopen(m_Filename.CStr(), openMode);
+		if (mFileStream == nullptr) {
+			NkEnsureParentDirectory(mFilename);
+			mFileStream = ::fopen(mFilename.CStr(), openMode);
 		}
 
 		// Échec définitif si toujours nullptr
-		if (m_FileStream == nullptr) {
+		if (mFileStream == nullptr) {
 			return false;
 		}
 
@@ -504,7 +504,7 @@ namespace nkentseu {
 		{
 			const char *previous = ::nkentseu::env::GetEnvVar("NK_JOURNAL_HERITABLE");
 			if (!(previous && previous[0] == '1')) {
-				const intptr_t os = ::_get_osfhandle(::_fileno(m_FileStream));
+				const intptr_t os = ::_get_osfhandle(::_fileno(mFileStream));
 				if (os != -1)
 					::SetHandleInformation(reinterpret_cast<HANDLE>(os), HANDLE_FLAG_INHERIT, 0);
 			}
@@ -513,7 +513,7 @@ namespace nkentseu {
 
 		// Désactivation du buffering C stdio pour persistance immédiate
 		// _IONBF : no buffering, chaque fwrite va directement au système
-		(void)::setvbuf(m_FileStream, nullptr, _IONBF, 0);
+		(void)::setvbuf(mFileStream, nullptr, _IONBF, 0);
 
 		// Succès : fichier ouvert et configuré
 		return true;
@@ -534,13 +534,13 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	void NkFileSink::CloseUnlocked() {
 		// Fermeture uniquement si fichier ouvert
-		if (m_FileStream != nullptr) {
+		if (mFileStream != nullptr) {
 			// Flush implicite dans fclose(), mais explicite pour clarté
-			(void)::fflush(m_FileStream);
+			(void)::fflush(mFileStream);
 
 			// Fermeture et libération du FILE*
-			(void)::fclose(m_FileStream);
-			m_FileStream = nullptr;
+			(void)::fclose(mFileStream);
+			mFileStream = nullptr;
 		}
 	}
 
@@ -550,7 +550,7 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	NkString NkFileSink::GetFilenameUnlocked() const {
 		// Retour par copie de la chaîne interne
-		return m_Filename;
+		return mFilename;
 	}
 
 	// -------------------------------------------------------------------------
@@ -579,7 +579,7 @@ namespace nkentseu {
 	   - Inconvénient : overhead système pour chaque fwrite → envisager buffering pour haute fréquence
 
 	3. THREAD-SAFETY :
-	   - Toutes les méthodes publiques acquièrent m_Mutex via NkScopedLock
+	   - Toutes les méthodes publiques acquièrent mMutex via NkScopedLock
 	   - Les méthodes Unlocked() sont pour usage interne avec lock déjà détenu
 	   - Safe pour partage entre multiples loggers via NkSharedPtr
 

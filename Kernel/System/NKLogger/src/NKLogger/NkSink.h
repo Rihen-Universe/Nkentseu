@@ -320,7 +320,7 @@ namespace nkentseu {
 			 * @ingroup SinkOptionalMethods
 			 *
 			 * @note Niveau par défaut : NkLogLevel::NK_LogLevel_Trace (le plus verbeux)
-			 * @note Filtrage appliqué dans ShouldLog() : level >= m_Level
+			 * @note Filtrage appliqué dans ShouldLog() : level >= mLevel
 			 * @note Thread-safety : synchronisation requise si appelé pendant Log()
 			 *
 			 * @example
@@ -343,7 +343,7 @@ namespace nkentseu {
 			 * @return NkLogLevel représentant le seuil de filtrage actuel
 			 * @ingroup SinkOptionalMethods
 			 *
-			 * @note Retourne la valeur de m_Level : NK_LogLevel_Trace par défaut
+			 * @note Retourne la valeur de mLevel : NK_LogLevel_Trace par défaut
 			 * @note Utile pour affichage de configuration ou validation de setup
 			 * @note Thread-safety : lecture safe si pas de modification concurrente
 			 *
@@ -365,12 +365,12 @@ namespace nkentseu {
 			 * @fn ShouldLog
 			 * @brief Vérifie si un niveau de log donné devrait être traité par ce sink
 			 * @param level Niveau de log à évaluer
-			 * @return true si level >= m_Level, false sinon (message filtré)
+			 * @return true si level >= mLevel, false sinon (message filtré)
 			 * @ingroup SinkOptionalMethods
 			 *
 			 * @note Méthode clé pour le filtrage précoce : éviter le formatage inutile
 			 * @note Utilisée en début de Log() pour short-circuit les messages non pertinents
-			 * @note Thread-safety : lecture safe de m_Level (atomic si nécessaire en dérivée)
+			 * @note Thread-safety : lecture safe de mLevel (atomic si nécessaire en dérivée)
 			 *
 			 * @example
 			 * @code
@@ -421,7 +421,7 @@ namespace nkentseu {
 			 * @return true si le sink traite les messages, false s'il les ignore
 			 * @ingroup SinkOptionalMethods
 			 *
-			 * @note Retourne la valeur de m_Enabled : true par défaut
+			 * @note Retourne la valeur de mEnabled : true par défaut
 			 * @note Utile pour affichage de statut ou logique conditionnelle
 			 * @note Thread-safety : lecture safe si pas de modification concurrente
 			 *
@@ -493,12 +493,12 @@ namespace nkentseu {
 			 * @note Un logger ne propage alors plus SON motif vers ce sink : le réglage propre du sink l'emporte
 			 */
 			[[nodiscard]] bool HasOwnPattern() const noexcept {
-				return m_OwnPattern;
+				return mOwnPattern;
 			}
 
 			/** @brief Marque le motif de ce sink comme propre (à appeler dans SetPattern/SetFormatter des sinks) */
 			void MarkOwnPattern() noexcept {
-				m_OwnPattern = true;
+				mOwnPattern = true;
 			}
 
 		protected:
@@ -522,9 +522,9 @@ namespace nkentseu {
 			 * @brief Niveau minimum de log pour filtrage des messages
 			 * @ingroup SinkProtectedMembers
 			 * @note Défaut : NK_LogLevel_Trace (accepte tous les niveaux)
-			 * @note Comparaison : message.level >= m_Level pour autoriser le log
+			 * @note Comparaison : message.level >= mLevel pour autoriser le log
 			 */
-			NkLogLevel m_Level = NkLogLevel::NK_LogLevel_Trace;
+			NkLogLevel mLevel = NkLogLevel::NK_LogLevel_Trace;
 
 			/**
 			 * @brief Indicateur d'activation/désactivation du sink
@@ -532,7 +532,7 @@ namespace nkentseu {
 			 * @note Défaut : true (sink actif)
 			 * @note Si false : Log() doit être un no-op immédiat
 			 */
-			bool m_Enabled = true;
+			bool mEnabled = true;
 
 			/**
 			 * @brief Nom identifiant ce sink pour logging et configuration
@@ -540,10 +540,10 @@ namespace nkentseu {
 			 * @note Défaut : chaîne vide
 			 * @note Recommandé : définir un nom explicite dans le constructeur dérivé
 			 */
-			NkString m_Name = NkString();
+			NkString mName = NkString();
 
 			/** @brief Vrai après SetPattern/SetFormatter appelés sur ce sink : le motif du logger ne l'écrase plus */
-			bool m_OwnPattern = false;
+			bool mOwnPattern = false;
 
 	}; // class NkISink
 

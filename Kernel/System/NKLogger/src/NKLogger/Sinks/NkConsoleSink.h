@@ -118,7 +118,7 @@ namespace nkentseu {
 	 *  - Routage Android : redirection transparente vers __android_log_print
 	 *
 	 * Thread-safety :
-	 *  - Toutes les méthodes publiques sont thread-safe via m_Mutex
+	 *  - Toutes les méthodes publiques sont thread-safe via mMutex
 	 *  - Les écritures console sont atomic vis-à-vis des autres threads
 	 *  - Safe pour usage depuis multiples threads simultanément
 	 *
@@ -176,7 +176,7 @@ namespace nkentseu {
 			 * @brief Constructeur par défaut : stdout avec couleurs activées
 			 * @ingroup ConsoleSinkCtors
 			 *
-			 * @post m_Stream = NK_ConsoleStream_Out, m_UseColors = true, m_UseStderrForErrors = true
+			 * @post mStream = NK_ConsoleStream_Out, mUseColors = true, mUseStderrForErrors = true
 			 * @post Formatter configuré avec NK_COLOR_PATTERN (support marqueurs %^/%$)
 			 * @note Thread-safe : construction sans verrouillage requis (premier accès)
 			 *
@@ -195,8 +195,8 @@ namespace nkentseu {
 			 *
 			 * @param stream Flux de sortie à utiliser (NK_ConsoleStream_Out ou NK_ConsoleStream_Err)
 			 * @param useColors true pour activer les couleurs si supporté, false pour désactiver
-			 * @post m_Stream, m_UseColors configurés selon paramètres
-			 * @post m_UseStderrForErrors = true par défaut (modifiable via SetUseStderrForErrors)
+			 * @post mStream, mUseColors configurés selon paramètres
+			 * @post mUseStderrForErrors = true par défaut (modifiable via SetUseStderrForErrors)
 			 * @post Formatter configuré avec NK_COLOR_PATTERN si useColors=true, sinon NK_DEFAULT_PATTERN
 			 * @note Thread-safe : construction sans verrouillage requis
 			 *
@@ -235,7 +235,7 @@ namespace nkentseu {
 			 * @ingroup ConsoleSinkInterface
 			 *
 			 * @note Filtrage précoce : retour immédiat si !IsEnabled() ou !ShouldLog()
-			 * @note Formatage via m_Formatter->Format() avec couleurs si supporté
+			 * @note Formatage via mFormatter->Format() avec couleurs si supporté
 			 * @note Routage Android : redirection vers __android_log_print via logcat
 			 * @note Routage Unix/Windows : fwrite vers stdout/stderr selon niveau et config
 			 * @note Flush automatique pour niveaux >= NK_LogLevel_Error pour visibilité immédiate
@@ -263,7 +263,7 @@ namespace nkentseu {
 			 *
 			 * @post fflush() appelé sur stdout et/ou stderr selon configuration
 			 * @note Critique pour : debugging temps-réel, visibilité immédiate des erreurs
-			 * @note Thread-safe : synchronisé via m_Mutex
+			 * @note Thread-safe : synchronisé via mMutex
 			 * @note Sur Android : no-op car logcat gère son propre buffering
 			 *
 			 * @example
@@ -281,7 +281,7 @@ namespace nkentseu {
 			 * @ingroup ConsoleSinkInterface
 			 *
 			 * @note Transfert de propriété : le sink devient propriétaire du formatter
-			 * @note Thread-safe : synchronisé via m_Mutex
+			 * @note Thread-safe : synchronisé via mMutex
 			 * @note Le formatter précédent est automatiquement détruit (RAII)
 			 *
 			 * @example
@@ -298,8 +298,8 @@ namespace nkentseu {
 			 * @param pattern Chaîne de pattern style spdlog à parser
 			 * @ingroup ConsoleSinkInterface
 			 *
-			 * @note Méthode de convenance : crée ou met à jour m_Formatter avec le pattern
-			 * @note Thread-safe : synchronisé via m_Mutex
+			 * @note Méthode de convenance : crée ou met à jour mFormatter avec le pattern
+			 * @note Thread-safe : synchronisé via mMutex
 			 * @note Équivalent à SetFormatter(MakeUnique<NkLoggerFormatter>(pattern))
 			 *
 			 * @example
@@ -319,7 +319,7 @@ namespace nkentseu {
 			 * @ingroup ConsoleSinkInterface
 			 *
 			 * @note Retourne un pointeur non-possédé : ne pas delete
-			 * @note Thread-safe : lecture protégée via m_Mutex
+			 * @note Thread-safe : lecture protégée via mMutex
 			 * @note Le pointeur peut devenir invalide après SetFormatter() ou destruction
 			 *
 			 * @example
@@ -338,7 +338,7 @@ namespace nkentseu {
 			 * @ingroup ConsoleSinkInterface
 			 *
 			 * @note Retour par valeur : copie safe pour usage prolongé
-			 * @note Thread-safe : lecture protégée via m_Mutex
+			 * @note Thread-safe : lecture protégée via mMutex
 			 * @note Utile pour sauvegarde de configuration ou affichage de debug
 			 *
 			 * @example
@@ -364,7 +364,7 @@ namespace nkentseu {
 			 * @param enable true pour activer les couleurs (si supporté), false pour désactiver
 			 * @ingroup ConsoleSinkConfig
 			 *
-			 * @note Thread-safe : synchronisé via m_Mutex
+			 * @note Thread-safe : synchronisé via mMutex
 			 * @note L'activation n'a d'effet que si SupportsColors() retourne true
 			 * @note Sur Android : toujours ignoré car logcat ne supporte pas ANSI
 			 * @note Utile pour forcer désactivation dans des environnements non-interactifs
@@ -382,12 +382,12 @@ namespace nkentseu {
 			/**
 			 * @fn IsColorEnabled
 			 * @brief Vérifie si les couleurs sont activées pour ce sink
-			 * @return true si m_UseColors == true, false sinon
+			 * @return true si mUseColors == true, false sinon
 			 * @ingroup ConsoleSinkConfig
 			 *
 			 * @note Retourne la configuration, pas le support réel du terminal
 			 * @note Pour vérifier le support effectif : appeler SupportsColors()
-			 * @note Thread-safe : lecture protégée via m_Mutex
+			 * @note Thread-safe : lecture protégée via mMutex
 			 *
 			 * @example
 			 * @code
@@ -404,7 +404,7 @@ namespace nkentseu {
 			 * @param stream Nouveau flux à utiliser (NK_ConsoleStream_Out ou NK_ConsoleStream_Err)
 			 * @ingroup ConsoleSinkConfig
 			 *
-			 * @note Thread-safe : synchronisé via m_Mutex
+			 * @note Thread-safe : synchronisé via mMutex
 			 * @note Affecte tous les messages sauf si SetUseStderrForErrors(true) et niveau erreur
 			 * @note Modification effective immédiatement pour les prochains Log()
 			 *
@@ -422,7 +422,7 @@ namespace nkentseu {
 			 * @return NkConsoleStream courant (NK_ConsoleStream_Out ou NK_ConsoleStream_Err)
 			 * @ingroup ConsoleSinkConfig
 			 *
-			 * @note Thread-safe : lecture protégée via m_Mutex
+			 * @note Thread-safe : lecture protégée via mMutex
 			 * @note Utile pour affichage de configuration ou validation de setup
 			 *
 			 * @example
@@ -437,10 +437,10 @@ namespace nkentseu {
 			/**
 			 * @fn SetUseStderrForErrors
 			 * @brief Configure l'usage de stderr pour les niveaux d'erreur
-			 * @param enable true pour router Error/Critical/Fatal vers stderr, false pour tout vers m_Stream
+			 * @param enable true pour router Error/Critical/Fatal vers stderr, false pour tout vers mStream
 			 * @ingroup ConsoleSinkConfig
 			 *
-			 * @note Thread-safe : synchronisé via m_Mutex
+			 * @note Thread-safe : synchronisé via mMutex
 			 * @note Utile pour séparation des flux dans les scripts shell
 			 * @note Affecte uniquement les niveaux NK_LogLevel_Error, NK_LogLevel_Critical, NK_LogLevel_Fatal
 			 *
@@ -458,10 +458,10 @@ namespace nkentseu {
 			/**
 			 * @fn IsUsingStderrForErrors
 			 * @brief Vérifie si le sink route les erreurs vers stderr
-			 * @return true si m_UseStderrForErrors == true, false sinon
+			 * @return true si mUseStderrForErrors == true, false sinon
 			 * @ingroup ConsoleSinkConfig
 			 *
-			 * @note Thread-safe : lecture protégée via m_Mutex
+			 * @note Thread-safe : lecture protégée via mMutex
 			 * @note Utile pour affichage de configuration ou validation de routing
 			 *
 			 * @example
@@ -492,14 +492,14 @@ namespace nkentseu {
 			 * @ingroup ConsoleSinkPrivate
 			 *
 			 * @note Logique de sélection :
-			 *   - Si m_UseStderrForErrors && level >= NK_LogLevel_Error → stderr
-			 *   - Sinon → m_Stream (stdout ou stderr selon configuration)
+			 *   - Si mUseStderrForErrors && level >= NK_LogLevel_Error → stderr
+			 *   - Sinon → mStream (stdout ou stderr selon configuration)
 			 * @note Thread-safe : lecture des membres protégée par mutex appelant
 			 * @note Retourne nullptr en cas d'erreur (rare, pour robustesse)
 			 *
 			 * @example
 			 * @code
-			 * // Avec m_UseStderrForErrors = true :
+			 * // Avec mUseStderrForErrors = true :
 			 * GetStreamForLevel(NK_LogLevel_Info)   → stdout
 			 * GetStreamForLevel(NK_LogLevel_Error)  → stderr
 			 * @endcode
@@ -574,7 +574,7 @@ namespace nkentseu {
 			 * @ingroup ConsoleSinkPrivate
 			 *
 			 * @note Utilise SetConsoleTextAttribute() avec code dérivé de NkLogLevelToWindowsColor
-			 * @note Cible STD_OUTPUT_HANDLE ou STD_ERROR_HANDLE selon m_Stream
+			 * @note Cible STD_OUTPUT_HANDLE ou STD_ERROR_HANDLE selon mStream
 			 * @note Thread-safe : appel Win32 API thread-safe par conception
 			 * @note No-op si handle invalide ou plateforme non-Windows
 			 *
@@ -595,7 +595,7 @@ namespace nkentseu {
 			 * @ingroup ConsoleSinkPrivate
 			 *
 			 * @note Utilise SetConsoleTextAttribute() avec valeur 0x07 (gris sur noir)
-			 * @note Cible STD_OUTPUT_HANDLE ou STD_ERROR_HANDLE selon m_Stream
+			 * @note Cible STD_OUTPUT_HANDLE ou STD_ERROR_HANDLE selon mStream
 			 * @note Thread-safe : appel Win32 API thread-safe par conception
 			 * @note No-op si handle invalide ou plateforme non-Windows
 			 *
@@ -622,14 +622,14 @@ namespace nkentseu {
 			 * @ingroup ConsoleSinkMembers
 			 * @note Ownership exclusif via NkUniquePtr : libération automatique
 			 */
-			memory::NkUniquePtr<NkLoggerFormatter> m_Formatter;
+			memory::NkUniquePtr<NkLoggerFormatter> mFormatter;
 
 			/**
 			 * @brief Flux de console principal pour ce sink (stdout ou stderr)
 			 * @ingroup ConsoleSinkMembers
 			 * @note Modifiable via SetStream(), lecture via GetStream()
 			 */
-			NkConsoleStream m_Stream;
+			NkConsoleStream mStream;
 
 			/**
 			 * @brief Indicateur d'activation des couleurs pour ce sink
@@ -637,15 +637,15 @@ namespace nkentseu {
 			 * @note true = utiliser couleurs si SupportsColors(), false = toujours plain
 			 * @note Modifiable via SetColorEnabled(), lecture via IsColorEnabled()
 			 */
-			bool m_UseColors;
+			bool mUseColors;
 
 			/**
 			 * @brief Indicateur de routage des erreurs vers stderr
 			 * @ingroup ConsoleSinkMembers
-			 * @note true = Error/Critical/Fatal → stderr, false = tout vers m_Stream
+			 * @note true = Error/Critical/Fatal → stderr, false = tout vers mStream
 			 * @note Modifiable via SetUseStderrForErrors(), lecture via IsUsingStderrForErrors()
 			 */
-			bool m_UseStderrForErrors;
+			bool mUseStderrForErrors;
 
 			/**
 			 * @brief Mutex pour synchronisation thread-safe des opérations
@@ -653,7 +653,7 @@ namespace nkentseu {
 			 * @note mutable : permet modification dans les méthodes const (SupportsColors, etc.)
 			 * @note Protège l'accès aux membres et les écritures console concurrentes
 			 */
-			mutable threading::NkMutex m_Mutex;
+			mutable threading::NkMutex mMutex;
 
 	}; // class NkConsoleSink
 

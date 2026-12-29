@@ -1,0 +1,102 @@
+module	kind	old_name	new_name	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# NKLogger : refonte, phase 1 (les noms), 29/12/2026. Table privée, appliquée par nk_rename.py --table.
+NKLogger	function	(anonymous)::AttendreMs	WaitMs		
+NKLogger	class	(anonymous)::SinkAPorte	NkGatedSink		
+NKLogger	method	(anonymous)::SinkAPorte::Fil	Thread		
+NKLogger	field	(anonymous)::SinkAPorte::mFil	mThread		
+NKLogger	class	DerivedLoggerProbe	NkDerivedLoggerProbe		
+NKLogger	local	NKLoggerAsyncBlockWaitsForRoomAndLosesNothingTestCase::Run()::journal	testLogger	Kernel/System/NKLogger/tests/test_logger_asynchrone.cpp	
+NKLogger	local	NKLoggerAsyncCallerNotBlockedWhileSlowSinkWritesTestCase::Run()::journal	testLogger	Kernel/System/NKLogger/tests/test_logger_asynchrone.cpp	
+NKLogger	local	NKLoggerAsyncCallerNotBlockedWhileSlowSinkWritesTestCase::Run()::ouvreur	opener	Kernel/System/NKLogger/tests/test_logger_asynchrone.cpp	
+NKLogger	local	NKLoggerAsyncDropNewestKeepsOldestTestCase::Run()::attendus	expected	Kernel/System/NKLogger/tests/test_logger_asynchrone.cpp	
+NKLogger	local	NKLoggerAsyncDropOldestKeepsNewestTestCase::Run()::attendus	expected	Kernel/System/NKLogger/tests/test_logger_asynchrone.cpp	
+NKLogger	local	NKLoggerAsyncLoggerPatternReachesSinksTestCase::Run()::journal	testLogger	Kernel/System/NKLogger/tests/test_logger_asynchrone.cpp	
+NKLogger	local	NKLoggerAsyncLoggerPatternReachesSinksTestCase::Run()::propre	clean	Kernel/System/NKLogger/tests/test_logger_asynchrone.cpp	
+NKLogger	local	NKLoggerAsyncTwoProducersKeepPerThreadOrderTestCase::Run()::journal	testLogger	Kernel/System/NKLogger/tests/test_logger_asynchrone.cpp	
+NKLogger	local	NKLoggerAsyncTwoProducersKeepPerThreadOrderTestCase::Run()::ordreOk	orderOk	Kernel/System/NKLogger/tests/test_logger_asynchrone.cpp	
+NKLogger	local	NKLoggerAsyncTwoProducersKeepPerThreadOrderTestCase::Run()::suivantA	nextA	Kernel/System/NKLogger/tests/test_logger_asynchrone.cpp	
+NKLogger	local	NKLoggerAsyncTwoProducersKeepPerThreadOrderTestCase::Run()::suivantB	nextB	Kernel/System/NKLogger/tests/test_logger_asynchrone.cpp	
+NKLogger	local	NKLoggerLoggerSinkOwnPatternHonoredTestCase::Run()::journal	testLogger	Kernel/System/NKLogger/tests/test_defauts_corriges.cpp	
+NKLogger	local	NKLoggerLoggerSinkOwnPatternHonoredTestCase::Run()::propre	clean	Kernel/System/NKLogger/tests/test_defauts_corriges.cpp	
+NKLogger	local	NKLoggerLoggerVirtualDestructorTestCase::Run()::journal	testLogger	Kernel/System/NKLogger/tests/test_defauts_corriges.cpp	
+NKLogger	parameter	OverflowWithPolicy()::attendus	expected	Kernel/System/NKLogger/tests/test_logger_asynchrone.cpp	
+NKLogger	local	OverflowWithPolicy()::journal	testLogger	Kernel/System/NKLogger/tests/test_logger_asynchrone.cpp	
+NKLogger	variable	gDeriveDetruit	gDerivedDestroyed		
+NKLogger	typedef	nkentseu::FormatterPtr	NkFormatterPtr		
+NKLogger	field	nkentseu::NkAsyncLogger::m_Condition	mCondition		
+NKLogger	field	nkentseu::NkAsyncLogger::m_Dropped	mDropped		
+NKLogger	field	nkentseu::NkAsyncLogger::m_FlushInterval	mFlushInterval		
+NKLogger	field	nkentseu::NkAsyncLogger::m_InFlight	mInFlight		
+NKLogger	field	nkentseu::NkAsyncLogger::m_MaxQueueSize	mMaxQueueSize		
+NKLogger	field	nkentseu::NkAsyncLogger::m_MessageQueue	mMessageQueue		
+NKLogger	field	nkentseu::NkAsyncLogger::m_OverflowPolicy	mOverflowPolicy		
+NKLogger	field	nkentseu::NkAsyncLogger::m_QueueMutex	mQueueMutex		
+NKLogger	field	nkentseu::NkAsyncLogger::m_Running	mRunning		
+NKLogger	field	nkentseu::NkAsyncLogger::m_SpaceOrIdle	mSpaceOrIdle		
+NKLogger	field	nkentseu::NkAsyncLogger::m_StopRequested	mStopRequested		
+NKLogger	field	nkentseu::NkAsyncLogger::m_WorkerThread	mWorkerThread		
+NKLogger	field	nkentseu::NkConsoleSink::m_Formatter	mFormatter		
+NKLogger	field	nkentseu::NkConsoleSink::m_Mutex	mMutex		
+NKLogger	field	nkentseu::NkConsoleSink::m_Stream	mStream		
+NKLogger	field	nkentseu::NkConsoleSink::m_UseColors	mUseColors		
+NKLogger	field	nkentseu::NkConsoleSink::m_UseStderrForErrors	mUseStderrForErrors		
+NKLogger	field	nkentseu::NkDailyFileSink::m_CurrentDate	mCurrentDate		
+NKLogger	field	nkentseu::NkDailyFileSink::m_LastCheck	mLastCheck		
+NKLogger	field	nkentseu::NkDailyFileSink::m_MaxDays	mMaxDays		
+NKLogger	field	nkentseu::NkDailyFileSink::m_RotationHour	mRotationHour		
+NKLogger	field	nkentseu::NkDailyFileSink::m_RotationMinute	mRotationMinute		
+NKLogger	field	nkentseu::NkDistributingSink::m_HasPattern	mHasPattern		
+NKLogger	field	nkentseu::NkDistributingSink::m_Mutex	mMutex		
+NKLogger	field	nkentseu::NkDistributingSink::m_Pattern	mPattern		
+NKLogger	field	nkentseu::NkDistributingSink::m_Sinks	mSinks		
+NKLogger	field	nkentseu::NkFileSink::m_FileStream	mFileStream		
+NKLogger	field	nkentseu::NkFileSink::m_Filename	mFilename		
+NKLogger	field	nkentseu::NkFileSink::m_Formatter	mFormatter		
+NKLogger	field	nkentseu::NkFileSink::m_Mutex	mMutex		
+NKLogger	field	nkentseu::NkFileSink::m_Truncate	mTruncate		
+NKLogger	field	nkentseu::NkISink::m_Enabled	mEnabled		
+NKLogger	field	nkentseu::NkISink::m_Level	mLevel		
+NKLogger	field	nkentseu::NkISink::m_Name	mName		
+NKLogger	field	nkentseu::NkISink::m_OwnPattern	mOwnPattern		
+NKLogger	variable	nkentseu::NkLog::s_Initialized	mInitialized		
+NKLogger	field	nkentseu::NkLogger::m_Enabled	mEnabled		
+NKLogger	field	nkentseu::NkLogger::m_Formatter	mFormatter		
+NKLogger	field	nkentseu::NkLogger::m_FunctionName	mFunctionName		
+NKLogger	field	nkentseu::NkLogger::m_Level	mLevel		
+NKLogger	field	nkentseu::NkLogger::m_Mutex	mMutex		
+NKLogger	field	nkentseu::NkLogger::m_Name	mName		
+NKLogger	field	nkentseu::NkLogger::m_Sinks	mSinks		
+NKLogger	field	nkentseu::NkLogger::m_SourceFile	mSourceFile		
+NKLogger	field	nkentseu::NkLogger::m_SourceLine	mSourceLine		
+NKLogger	field	nkentseu::NkLoggerFormatter::m_Pattern	mPattern		
+NKLogger	field	nkentseu::NkLoggerFormatter::m_Tokens	mTokens		
+NKLogger	field	nkentseu::NkLoggerFormatter::m_TokensValid	mTokensValid		
+NKLogger	field	nkentseu::NkLoggerFormatter::m_Utc	mUtc		
+NKLogger	field	nkentseu::NkRegistry::m_DefaultLogger	mDefaultLogger		
+NKLogger	field	nkentseu::NkRegistry::m_GlobalLevel	mGlobalLevel		
+NKLogger	field	nkentseu::NkRegistry::m_GlobalPattern	mGlobalPattern		
+NKLogger	field	nkentseu::NkRegistry::m_Initialized	mInitialized		
+NKLogger	field	nkentseu::NkRegistry::m_Loggers	mLoggers		
+NKLogger	field	nkentseu::NkRegistry::m_Mutex	mMutex		
+NKLogger	field	nkentseu::NkRotatingFileSink::m_CurrentSize	mCurrentSize		
+NKLogger	field	nkentseu::NkRotatingFileSink::m_MaxFiles	mMaxFiles		
+NKLogger	field	nkentseu::NkRotatingFileSink::m_MaxSize	mMaxSize		
+# Blocs iOS / POSIX / HarmonyOS et fichiers hors base (banc exclu de la construction) : jetons, portée = le fichier
+NKLogger	token	bac	sandboxHome	Kernel/System/NKLogger/src/NKLogger/NkLog.cpp	
+NKLogger	token	courant	currentDir	Kernel/System/NKLogger/src/NKLogger/NkLog.cpp	
+NKLogger	token	niveauHi	hiLogLevel	Kernel/System/NKLogger/src/NKLogger/Sinks/NkConsoleSink.cpp	
+NKLogger	token	NkMesurer	NkMeasure	Kernel/System/NKLogger/tests/benchmark_smoke.cpp	
+NKLogger	token	quoi	label	Kernel/System/NKLogger/tests/benchmark_smoke.cpp	
+NKLogger	token	parLigne	perLine	Kernel/System/NKLogger/tests/benchmark_smoke.cpp	
+NKLogger	token	versFichier	toFile	Kernel/System/NKLogger/tests/benchmark_smoke.cpp	
+NKLogger	token	nsFichier	nsFile	Kernel/System/NKLogger/tests/benchmark_smoke.cpp	
+NKLogger	token	versNul	toNull	Kernel/System/NKLogger/tests/benchmark_smoke.cpp	
+NKLogger	token	nsNul	nsNull	Kernel/System/NKLogger/tests/benchmark_smoke.cpp	
+NKLogger	token	filtre	filtered	Kernel/System/NKLogger/tests/benchmark_smoke.cpp	
+NKLogger	token	nsFiltre	nsFiltered	Kernel/System/NKLogger/tests/benchmark_smoke.cpp	
+NKLogger	token	echecs	failures	Kernel/System/NKLogger/tests/benchmark_smoke.cpp	
+NKLogger	token	NKLoggerExemplesDoc	NKLoggerDocExamples	Kernel/System/NKLogger/tests/test_documentation_examples.cpp	
+NKLogger	token	L107_UsageBasique	L107_BasicUsage	Kernel/System/NKLogger/tests/test_documentation_examples.cpp	
+# § 5.7 (29/12, visibilité -> préfixe m), ajouté depuis members_NKLogger_refonte.tsv
+# DOUBLON retiré (la ligne « variable » porte mInitialized) : nkentseu::NkLog::s_Initialized	mInitialized		

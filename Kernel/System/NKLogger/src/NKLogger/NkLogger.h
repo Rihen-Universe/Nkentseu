@@ -142,7 +142,7 @@ namespace nkentseu {
 			 *
 			 * @param name Nom lisible pour identification dans les logs
 			 * @post Niveau par défaut : NK_LogLevel_Info, formatter par défaut configuré
-			 * @post Logger activé (m_Enabled = true), liste de sinks vide
+			 * @post Logger activé (mEnabled = true), liste de sinks vide
 			 * @note Le nom est utilisé dans le champ loggerName des NkLogMessage
 			 *
 			 * @example
@@ -178,8 +178,8 @@ namespace nkentseu {
 			 * @ingroup LoggerSinks
 			 *
 			 * @param sink Pointeur partagé vers le sink à ajouter
-			 * @post Le sink est ajouté à m_Sinks et recevra tous les futurs messages
-			 * @note Thread-safe : synchronisé via m_Mutex
+			 * @post Le sink est ajouté à mSinks et recevra tous les futurs messages
+			 * @note Thread-safe : synchronisé via mMutex
 			 * @note Ownership partagé : le sink peut être utilisé par plusieurs loggers
 			 *
 			 * @example
@@ -202,8 +202,8 @@ namespace nkentseu {
 			 * @brief Supprime tous les sinks attachés à ce logger
 			 * @ingroup LoggerSinks
 			 *
-			 * @post m_Sinks vidé, plus aucun message ne sera écrit jusqu'à nouvel ajout
-			 * @note Thread-safe : synchronisé via m_Mutex
+			 * @post mSinks vidé, plus aucun message ne sera écrit jusqu'à nouvel ajout
+			 * @note Thread-safe : synchronisé via mMutex
 			 * @note Les sinks partagés ne sont pas détruits (comptage de références)
 			 *
 			 * @example
@@ -222,7 +222,7 @@ namespace nkentseu {
 			 * @return Nombre de sinks dans la liste interne
 			 * @ingroup LoggerSinks
 			 *
-			 * @note Thread-safe : lecture protégée via m_Mutex
+			 * @note Thread-safe : lecture protégée via mMutex
 			 * @note Utile pour debugging ou validation de configuration
 			 *
 			 * @example
@@ -250,7 +250,7 @@ namespace nkentseu {
 			 * @param formatter Pointeur unique vers le nouveau formatter à adopter
 			 * @post Transfert de propriété : le logger devient propriétaire du formatter
 			 * @post Tous les sinks recevront ce formatter via propagation
-			 * @note Thread-safe : synchronisé via m_Mutex
+			 * @note Thread-safe : synchronisé via mMutex
 			 *
 			 * @example
 			 * @code
@@ -269,7 +269,7 @@ namespace nkentseu {
 			 * @ingroup LoggerFormat
 			 *
 			 * @param pattern Chaîne de pattern style spdlog à parser
-			 * @post Crée ou met à jour m_Formatter avec le nouveau pattern
+			 * @post Crée ou met à jour mFormatter avec le nouveau pattern
 			 * @post Le pattern est propagé aux sinks via SetPattern()
 			 * @note Méthode de convenance : équivalent à SetFormatter(MakeUnique<NkLoggerFormatter>(pattern))
 			 *
@@ -301,8 +301,8 @@ namespace nkentseu {
 			 * @ingroup LoggerLevel
 			 *
 			 * @param level Niveau minimum : seuls les messages >= level seront traités
-			 * @post m_Level mis à jour, filtrage appliqué dans ShouldLog()
-			 * @note Thread-safe : synchronisé via m_Mutex
+			 * @post mLevel mis à jour, filtrage appliqué dans ShouldLog()
+			 * @note Thread-safe : synchronisé via mMutex
 			 * @note Niveau par défaut : NK_LogLevel_Info (équilibre production/debugging)
 			 *
 			 * @example
@@ -323,7 +323,7 @@ namespace nkentseu {
 			 * @return NkLogLevel représentant le seuil de filtrage actuel
 			 * @ingroup LoggerLevel
 			 *
-			 * @note Thread-safe : lecture protégée via m_Mutex
+			 * @note Thread-safe : lecture protégée via mMutex
 			 * @note Utile pour affichage de configuration ou validation
 			 *
 			 * @example
@@ -338,12 +338,12 @@ namespace nkentseu {
 			 * @fn ShouldLog
 			 * @brief Vérifie si un niveau de log donné devrait être traité
 			 * @param level Niveau à évaluer
-			 * @return true si level >= m_Level ET logger activé, false sinon
+			 * @return true si level >= mLevel ET logger activé, false sinon
 			 * @ingroup LoggerLevel
 			 *
 			 * @note Méthode clé pour le filtrage précoce : éviter tout traitement inutile
 			 * @note Utilisée en début de chaque méthode Log* pour short-circuit
-			 * @note Thread-safe : lecture safe de m_Level et m_Enabled
+			 * @note Thread-safe : lecture safe de mLevel et mEnabled
 			 *
 			 * @example
 			 * @code
@@ -564,7 +564,7 @@ namespace nkentseu {
 			 * @note Filtrage précoce : retour immédiat si !ShouldLog(level)
 			 * @note Formatage via FormatString() → NkFormatf() unifié
 			 * @note Source info : utilise les valeurs de Source() si configurées
-			 * @note Thread-safe : synchronisé via m_Mutex pour l'écriture aux sinks
+			 * @note Thread-safe : synchronisé via mMutex pour l'écriture aux sinks
 			 *
 			 * @example
 			 * @code
@@ -582,7 +582,7 @@ namespace nkentseu {
 				// Utilisation directe de NkPrintf de NkFormat.h
 				NkString formattedMessage = NkPrintf(NkStringView(format), traits::NkForward<Args>(args)...);
 
-				LogInternal(level, formattedMessage, m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
+				LogInternal(level, formattedMessage, mSourceFile.CStr(), mSourceLine, mFunctionName.CStr());
 			}
 
 			/**
@@ -643,8 +643,8 @@ namespace nkentseu {
 				if (!ShouldLog(NkLogLevel::NK_LogLevel_Trace))
 					return;
 				NkString message = NkPrintf(NkStringView(format), traits::NkForward<Args>(args)...);
-				LogInternal(NkLogLevel::NK_LogLevel_Trace, message, m_SourceFile.CStr(), m_SourceLine,
-							m_FunctionName.CStr());
+				LogInternal(NkLogLevel::NK_LogLevel_Trace, message, mSourceFile.CStr(), mSourceLine,
+							mFunctionName.CStr());
 			}
 
 			/**
@@ -657,8 +657,8 @@ namespace nkentseu {
 				if (!ShouldLog(NkLogLevel::NK_LogLevel_Debug))
 					return;
 				NkString message = NkPrintf(NkStringView(format), traits::NkForward<Args>(args)...);
-				LogInternal(NkLogLevel::NK_LogLevel_Debug, message, m_SourceFile.CStr(), m_SourceLine,
-							m_FunctionName.CStr());
+				LogInternal(NkLogLevel::NK_LogLevel_Debug, message, mSourceFile.CStr(), mSourceLine,
+							mFunctionName.CStr());
 			}
 
 			/**
@@ -671,8 +671,8 @@ namespace nkentseu {
 				if (!ShouldLog(NkLogLevel::NK_LogLevel_Info))
 					return;
 				NkString message = NkPrintf(NkStringView(format), traits::NkForward<Args>(args)...);
-				LogInternal(NkLogLevel::NK_LogLevel_Info, message, m_SourceFile.CStr(), m_SourceLine,
-							m_FunctionName.CStr());
+				LogInternal(NkLogLevel::NK_LogLevel_Info, message, mSourceFile.CStr(), mSourceLine,
+							mFunctionName.CStr());
 			}
 
 			/**
@@ -685,8 +685,8 @@ namespace nkentseu {
 				if (!ShouldLog(NkLogLevel::NK_LogLevel_Warn))
 					return;
 				NkString message = NkPrintf(NkStringView(format), traits::NkForward<Args>(args)...);
-				LogInternal(NkLogLevel::NK_LogLevel_Warn, message, m_SourceFile.CStr(), m_SourceLine,
-							m_FunctionName.CStr());
+				LogInternal(NkLogLevel::NK_LogLevel_Warn, message, mSourceFile.CStr(), mSourceLine,
+							mFunctionName.CStr());
 			}
 
 			/**
@@ -699,8 +699,8 @@ namespace nkentseu {
 				if (!ShouldLog(NkLogLevel::NK_LogLevel_Error))
 					return;
 				NkString message = NkPrintf(NkStringView(format), traits::NkForward<Args>(args)...);
-				LogInternal(NkLogLevel::NK_LogLevel_Error, message, m_SourceFile.CStr(), m_SourceLine,
-							m_FunctionName.CStr());
+				LogInternal(NkLogLevel::NK_LogLevel_Error, message, mSourceFile.CStr(), mSourceLine,
+							mFunctionName.CStr());
 			}
 
 			/**
@@ -713,8 +713,8 @@ namespace nkentseu {
 				if (!ShouldLog(NkLogLevel::NK_LogLevel_Critical))
 					return;
 				NkString message = NkPrintf(NkStringView(format), traits::NkForward<Args>(args)...);
-				LogInternal(NkLogLevel::NK_LogLevel_Critical, message, m_SourceFile.CStr(), m_SourceLine,
-							m_FunctionName.CStr());
+				LogInternal(NkLogLevel::NK_LogLevel_Critical, message, mSourceFile.CStr(), mSourceLine,
+							mFunctionName.CStr());
 			}
 
 			/**
@@ -727,8 +727,8 @@ namespace nkentseu {
 				if (!ShouldLog(NkLogLevel::NK_LogLevel_Fatal))
 					return;
 				NkString message = NkPrintf(NkStringView(format), traits::NkForward<Args>(args)...);
-				LogInternal(NkLogLevel::NK_LogLevel_Fatal, message, m_SourceFile.CStr(), m_SourceLine,
-							m_FunctionName.CStr());
+				LogInternal(NkLogLevel::NK_LogLevel_Fatal, message, mSourceFile.CStr(), mSourceLine,
+							mFunctionName.CStr());
 			}
 
 			// -----------------------------------------------------------------
@@ -902,7 +902,7 @@ namespace nkentseu {
 			 * @ingroup LoggerSource
 			 *
 			 * @note Les valeurs nullptr/0 sont converties en chaînes vides/0 internes
-			 * @note Thread-safe : écriture protégée via m_Mutex (mutable)
+			 * @note Thread-safe : écriture protégée via mMutex (mutable)
 			 * @note Les métadonnées sont consommées au prochain appel Log* et réinitialisées
 			 *
 			 * @example
@@ -931,9 +931,9 @@ namespace nkentseu {
 			 * @brief Force l'écriture immédiate des buffers de tous les sinks
 			 * @ingroup LoggerUtils
 			 *
-			 * @post Flush() appelé sur chaque sink de m_Sinks
+			 * @post Flush() appelé sur chaque sink de mSinks
 			 * @note Critique pour : crash recovery, debugging temps-réel, audits
-			 * @note Thread-safe : synchronisé via m_Mutex
+			 * @note Thread-safe : synchronisé via mMutex
 			 * @note Appelée automatiquement dans le destructeur ~NkLogger()
 			 *
 			 * @example
@@ -956,7 +956,7 @@ namespace nkentseu {
 			 * @ingroup LoggerUtils
 			 *
 			 * @note Retour par référence : pas de copie, lecture efficace
-			 * @note Thread-safe : lecture safe de m_Name (immutable après construction)
+			 * @note Thread-safe : lecture safe de mName (immutable après construction)
 			 * @note Utile pour logging de debug ou identification dans les erreurs
 			 *
 			 * @example
@@ -976,7 +976,7 @@ namespace nkentseu {
 			 * @return true si le logger traite les messages, false s'il les ignore
 			 * @ingroup LoggerUtils
 			 *
-			 * @note Retourne la valeur de m_Enabled : true par défaut
+			 * @note Retourne la valeur de mEnabled : true par défaut
 			 * @note Thread-safe : lecture safe si pas de modification concurrente
 			 * @note Un logger désactivé ignore tous les appels Log* (no-op immédiat)
 			 *
@@ -998,7 +998,7 @@ namespace nkentseu {
 			 *
 			 * @note État par défaut : true (activé)
 			 * @note Un logger désactivé ignore tous les appels Log* (no-op)
-			 * @note Thread-safe : synchronisé via m_Mutex
+			 * @note Thread-safe : synchronisé via mMutex
 			 * @note Utile pour : debugging conditionnel, feature flags, tests A/B
 			 *
 			 * @example
@@ -1035,7 +1035,7 @@ namespace nkentseu {
 			 * @ingroup LoggerProtected
 			 *
 			 * @note Permet aux dérivées de modifier le nom après construction
-			 * @note Thread-safe : synchronisé via m_Mutex
+			 * @note Thread-safe : synchronisé via mMutex
 			 * @note Usage interne : préférer le constructeur pour initialisation
 			 *
 			 * @example
@@ -1058,8 +1058,8 @@ namespace nkentseu {
 			 * @brief État interne accessible aux classes dérivées
 			 *
 			 * Thread-safety :
-			 *  - Ces membres sont protégés par m_Mutex pour accès concurrent
-			 *  - Les dérivées doivent acquérir m_Mutex avant modification
+			 *  - Ces membres sont protégés par mMutex pour accès concurrent
+			 *  - Les dérivées doivent acquérir mMutex avant modification
 			 *  - Lecture sans lock possible si immutable après construction
 			 */
 
@@ -1068,21 +1068,21 @@ namespace nkentseu {
 			 * @ingroup LoggerProtectedMembers
 			 * @note mutable : permet modification dans les méthodes const (GetName, etc.)
 			 */
-			mutable threading::NkMutex m_Mutex;
+			mutable threading::NkMutex mMutex;
 
 			/**
 			 * @brief Liste des sinks attachés à ce logger
 			 * @ingroup LoggerProtectedMembers
 			 * @note Ownership partagé via NkSharedPtr : sinks réutilisables
 			 */
-			NkVector<memory::NkSharedPtr<NkISink>> m_Sinks;
+			NkVector<memory::NkSharedPtr<NkISink>> mSinks;
 
 			/**
 			 * @brief Formatter principal pour ce logger (optionnel)
 			 * @ingroup LoggerProtectedMembers
 			 * @note Propagé aux sinks via SetPattern()/SetFormatter()
 			 */
-			memory::NkUniquePtr<NkLoggerFormatter> m_Formatter;
+			memory::NkUniquePtr<NkLoggerFormatter> mFormatter;
 
 			// -----------------------------------------------------------------
 			// SECTION 5 : MEMBRES PRIVÉS (IMPLÉMENTATION INTERNE)
@@ -1163,40 +1163,40 @@ namespace nkentseu {
 			 * @ingroup LoggerMembers
 			 * @note Immutable après construction (sauf via SetName protégé)
 			 */
-			NkString m_Name;
+			NkString mName;
 
 			/**
 			 * @brief Niveau minimum de log pour filtrage des messages
 			 * @ingroup LoggerMembers
 			 * @note Défaut : NK_LogLevel_Info, modifiable via SetLevel()
 			 */
-			NkLogLevel m_Level;
+			NkLogLevel mLevel;
 
 			/**
 			 * @brief Indicateur d'activation/désactivation du logger
 			 * @ingroup LoggerMembers
 			 * @note Défaut : true, modifiable via SetEnabled()
 			 */
-			bool m_Enabled;
+			bool mEnabled;
 
 			/**
 			 * @brief Métadonnées de source temporaires pour le prochain log
 			 * @ingroup LoggerMembers
 			 * @note Remplies via Source(), consommées dans LogInternal(), puis réinitialisées
 			 */
-			NkString m_SourceFile;
+			NkString mSourceFile;
 
 			/**
 			 * @brief Numéro de ligne source temporaire
 			 * @ingroup LoggerMembers
 			 */
-			NkString m_FunctionName;
+			NkString mFunctionName;
 
 			/**
 			 * @brief Nom de fonction source temporaire
 			 * @ingroup LoggerMembers
 			 */
-			uint32 m_SourceLine;
+			uint32 mSourceLine;
 
 	}; // class NkLogger
 
@@ -1224,7 +1224,7 @@ namespace nkentseu {
 		}
 
 		// Émission via LogInternal avec métadonnées de source courantes
-		LogInternal(level, formattedMessage, m_SourceFile.CStr(), m_SourceLine, m_FunctionName.CStr());
+		LogInternal(level, formattedMessage, mSourceFile.CStr(), mSourceLine, mFunctionName.CStr());
 	}
 
 	// -------------------------------------------------------------------------

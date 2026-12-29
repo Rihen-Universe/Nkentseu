@@ -19,31 +19,31 @@ namespace nkentseu {
 	}
 
 	void NkISink::SetLevel(NkLogLevel level) {
-		m_Level = level;
+		mLevel = level;
 	}
 
 	NkLogLevel NkISink::GetLevel() const {
-		return m_Level;
+		return mLevel;
 	}
 
 	bool NkISink::ShouldLog(NkLogLevel level) const {
-		return m_Enabled && (static_cast<int>(level) >= static_cast<int>(m_Level));
+		return mEnabled && (static_cast<int>(level) >= static_cast<int>(mLevel));
 	}
 
 	void NkISink::SetEnabled(bool enabled) {
-		m_Enabled = enabled;
+		mEnabled = enabled;
 	}
 
 	bool NkISink::IsEnabled() const {
-		return m_Enabled;
+		return mEnabled;
 	}
 
 	NkString NkISink::GetName() const {
-		return m_Name;
+		return mName;
 	}
 
 	void NkISink::SetName(const NkString &name) {
-		m_Name = name;
+		mName = name;
 	}
 
 } // namespace nkentseu
