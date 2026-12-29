@@ -1,17 +1,20 @@
-// =============================================================================
-// NKFileSystem/NkDirectory.cpp
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Implémentation des opérations sur les répertoires.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkDirectory.cpp
+// =============================================================================
+// Description :
+//   Implémentation des opérations sur les répertoires.
+//
+// Caractéristiques :
 //  - Utilisation des APIs système natives pour chaque plateforme
 //  - Gestion récursive via appels internes privés
 //  - Filtrage par pattern glob-style (*, ?) implémenté manuellement
 //  - Aucune dépendance STL dans l'implémentation
 //
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Date     : 2024-2026
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 // -------------------------------------------------------------------------
@@ -39,12 +42,14 @@
 #include <direct.h>
 #include <shlobj.h>
 #include "NKFileSystem/NkFsLarge.h" // (22/10) chemins UTF-8 -> API larges (UTF-16)
+
 // (22/10) Un dossier du systeme (profil, Documents, AppData...) en UTF-8 : l'API ANSI rendait le nom dans la page de
 // code locale (« C:\Users\Élodie » devenait illisible pour le reste du moteur, qui parle UTF-8).
 static bool NkSpecialFolderUtf8(int csidl, char *out, int cap) {
 	wchar_t w[MAX_PATH];
 	return SHGetFolderPathW(NULL, csidl, NULL, 0, w) == S_OK && nkentseu::NkFsToUtf8(w, out, cap);
 }
+
 // Alias pour compatibilité : mkdir/rmdir sur Windows
 #define mkdir(path, mode) _mkdir(path)
 #define rmdir(path) _rmdir(path)
@@ -936,72 +941,83 @@ namespace nkentseu {
 	}
 
 	// ── LES DOSSIERS DE L'UTILISATEUR, LUS DU SYSTEME (2026-09-05) ──────────────
-// Un chemin VIDE quand le systeme ne le connait pas : inventer un nom anglais
-// sous le profil marcherait sur une machine anglaise et mentirait sur les autres.
-NkPath NkDirectory::GetUserFolder(NkUserFolder which) {
+	// Un chemin VIDE quand le systeme ne le connait pas : inventer un nom anglais
+	// sous le profil marcherait sur une machine anglaise et mentirait sur les autres.
+	NkPath NkDirectory::GetUserFolder(NkUserFolder which) {
 #ifdef _WIN32
-	int csidl = -1;
-	switch (which) {
-		case NkUserFolder::Desktop: csidl = CSIDL_DESKTOPDIRECTORY; break;
-		case NkUserFolder::Documents: csidl = CSIDL_PERSONAL; break;
-		case NkUserFolder::Pictures: csidl = CSIDL_MYPICTURES; break;
-		case NkUserFolder::Music: csidl = CSIDL_MYMUSIC; break;
-		case NkUserFolder::Videos: csidl = CSIDL_MYVIDEO; break;
-		default: break; // Downloads : pas de CSIDL, voir plus bas
-	}
-	char path[MAX_PATH * 3];
-	if (csidl >= 0 && NkSpecialFolderUtf8(csidl, path, static_cast<int>(sizeof(path))) && Exists(path))
-		return NkPath(path);
-	if (which == NkUserFolder::Downloads) {
-		// ⚠️ Windows n'a pas de CSIDL pour « Telechargements » (il n'existe que sous
-		//    la forme d'un KNOWNFOLDERID, qui demanderait ole32 pour liberer le
-		//    resultat). On le cherche sous le profil : un dossier DEPLACE ne sera
-		//    donc pas trouve, et on rend vide plutot qu'un chemin faux.
-		if (NkSpecialFolderUtf8(CSIDL_PROFILE, path, static_cast<int>(sizeof(path)))) {
-			const NkPath p = NkPath(path) / "Downloads";
-			if (Exists(p))
-				return p;
+		int csidl = -1;
+		switch (which) {
+			case NkUserFolder::Desktop:
+				csidl = CSIDL_DESKTOPDIRECTORY;
+				break;
+			case NkUserFolder::Documents:
+				csidl = CSIDL_PERSONAL;
+				break;
+			case NkUserFolder::Pictures:
+				csidl = CSIDL_MYPICTURES;
+				break;
+			case NkUserFolder::Music:
+				csidl = CSIDL_MYMUSIC;
+				break;
+			case NkUserFolder::Videos:
+				csidl = CSIDL_MYVIDEO;
+				break;
+			default:
+				break; // Downloads : pas de CSIDL, voir plus bas
 		}
-	}
-	return NkPath();
-#else
-	static const char *kXdg[] = {"XDG_DESKTOP_DIR", "XDG_DOCUMENTS_DIR", "XDG_DOWNLOAD_DIR",
-				"XDG_PICTURES_DIR", "XDG_MUSIC_DIR", "XDG_VIDEOS_DIR"};
-	static const char *kNoms[] = {"Desktop", "Documents", "Downloads", "Pictures", "Music", "Videos"};
-	const int i = (int)which;
-	if (i < 0 || i >= (int)NkUserFolder::Count)
-		return NkPath();
-	const NkPath home = GetHomeDirectory();
-	// La specification XDG : `~/.config/user-dirs.dirs`, lignes
-	// `XDG_DESKTOP_DIR="$HOME/Bureau"`. C'est LA source sur un Linux localise.
-	const NkPath conf = home / ".config" / "user-dirs.dirs";
-	if (NkFile::Exists(conf)) {
-		const NkString txt = NkFile::ReadAllText(conf);
-		const char *d = txt.CStr();
-		const char *cle = kXdg[i];
-		for (const char *p = d; p && *p;) {
-			const char *fin = strchr(p, '\n');
-			const size_t n = fin ? (size_t)(fin - p) : strlen(p);
-			if (n > strlen(cle) && strncmp(p, cle, strlen(cle)) == 0) {
-				const char *g = (const char *)memchr(p, '"', n);
-				const char *dr = g ? (const char *)memchr(g + 1, '"', n - (size_t)(g + 1 - p)) : nullptr;
-				if (g && dr) {
-					NkString v(g + 1, (nkentseu::usize)(dr - g - 1));
-					if (v.StartsWith("$HOME"))
-						v = home.ToString() + v.SubStr(5);
-					if (Exists(v.CStr()))
-						return NkPath(v);
-				}
+		char path[MAX_PATH * 3];
+		if (csidl >= 0 && NkSpecialFolderUtf8(csidl, path, static_cast<int>(sizeof(path))) && Exists(path))
+			return NkPath(path);
+		if (which == NkUserFolder::Downloads) {
+			// ⚠️ Windows n'a pas de CSIDL pour « Telechargements » (il n'existe que sous
+			//    la forme d'un KNOWNFOLDERID, qui demanderait ole32 pour liberer le
+			//    resultat). On le cherche sous le profil : un dossier DEPLACE ne sera
+			//    donc pas trouve, et on rend vide plutot qu'un chemin faux.
+			if (NkSpecialFolderUtf8(CSIDL_PROFILE, path, static_cast<int>(sizeof(path)))) {
+				const NkPath p = NkPath(path) / "Downloads";
+				if (Exists(p))
+					return p;
 			}
-			p = fin ? fin + 1 : nullptr;
 		}
-	}
-	const NkPath p = home / kNoms[i];
-	return Exists(p) ? p : NkPath();
+		return NkPath();
+#else
+		static const char *kXdg[] = {"XDG_DESKTOP_DIR",	 "XDG_DOCUMENTS_DIR", "XDG_DOWNLOAD_DIR",
+									 "XDG_PICTURES_DIR", "XDG_MUSIC_DIR",	  "XDG_VIDEOS_DIR"};
+		static const char *kNoms[] = {"Desktop", "Documents", "Downloads", "Pictures", "Music", "Videos"};
+		const int i = (int)which;
+		if (i < 0 || i >= (int)NkUserFolder::Count)
+			return NkPath();
+		const NkPath home = GetHomeDirectory();
+		// La specification XDG : `~/.config/user-dirs.dirs`, lignes
+		// `XDG_DESKTOP_DIR="$HOME/Bureau"`. C'est LA source sur un Linux localise.
+		const NkPath conf = home / ".config" / "user-dirs.dirs";
+		if (NkFile::Exists(conf)) {
+			const NkString txt = NkFile::ReadAllText(conf);
+			const char *d = txt.CStr();
+			const char *cle = kXdg[i];
+			for (const char *p = d; p && *p;) {
+				const char *fin = strchr(p, '\n');
+				const size_t n = fin ? (size_t)(fin - p) : strlen(p);
+				if (n > strlen(cle) && strncmp(p, cle, strlen(cle)) == 0) {
+					const char *g = (const char *)memchr(p, '"', n);
+					const char *dr = g ? (const char *)memchr(g + 1, '"', n - (size_t)(g + 1 - p)) : nullptr;
+					if (g && dr) {
+						NkString v(g + 1, (nkentseu::usize)(dr - g - 1));
+						if (v.StartsWith("$HOME"))
+							v = home.ToString() + v.SubStr(5);
+						if (Exists(v.CStr()))
+							return NkPath(v);
+					}
+				}
+				p = fin ? fin + 1 : nullptr;
+			}
+		}
+		const NkPath p = home / kNoms[i];
+		return Exists(p) ? p : NkPath();
 #endif
-}
+	}
 
-NkPath NkDirectory::GetAppDataDirectory() {
+	NkPath NkDirectory::GetAppDataDirectory() {
 #ifdef _WIN32
 		// Windows : CSIDL_APPDATA pointe vers %APPDATA% (Roaming)
 		char path[MAX_PATH * 3];
@@ -1072,6 +1088,6 @@ NkPath NkDirectory::GetAppDataDirectory() {
 */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

@@ -1,16 +1,20 @@
-// =============================================================================
-// NKFileSystem/NkFile.cpp
-// Implémentation de la classe NkFile.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkFile.cpp
+// =============================================================================
+// Description :
+//   Implémentation de la classe NkFile.
+//
+// Caractéristiques :
 //  - Utilise l'API C standard de fichier (fopen/fread/fwrite/fseek)
 //  - Gestion RAII : fermeture automatique dans le destructeur
 //  - Support multiplateforme via détection NKPlatform
 //  - Aucune dépendance STL dans l'implémentation
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Date     : 2024-2026
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 // -------------------------------------------------------------------------
@@ -32,7 +36,7 @@
 // En-têtes plateforme pour les opérations système (stat, GetFileAttributes, etc.)
 #ifdef _WIN32
 #include <windows.h>
-#include <io.h> // (25/12/2026) _commit, _fileno : NkFile::Sync
+#include <io.h>						// (25/12/2026) _commit, _fileno : NkFile::Sync
 #include "NKFileSystem/NkFsLarge.h" // (22/10) NkFsMutationAnsi : la contre-epreuve commune
 #else
 #include <sys/stat.h>
@@ -500,8 +504,8 @@ namespace nkentseu {
 		}
 #elif defined(NKENTSEU_PLATFORM_HARMONYOS)
 		if (mIsAsset) {
-			const int64_t r = OH_ResourceManager_ReadRawFile64(static_cast<RawFile64 *>(mHandle), buffer,
-															   static_cast<int64_t>(size));
+			const int64_t r =
+				OH_ResourceManager_ReadRawFile64(static_cast<RawFile64 *>(mHandle), buffer, static_cast<int64_t>(size));
 			return (r < 0) ? 0 : static_cast<usize>(r);
 		}
 #endif
@@ -664,6 +668,7 @@ namespace nkentseu {
 		nk_int64 PortableFTell64(FILE *f) {
 			return static_cast<nk_int64>(_ftelli64(f));
 		}
+
 		bool PortableFSeek64(FILE *f, nk_int64 offset, int whence) {
 			return _fseeki64(f, static_cast<__int64>(offset), whence) == 0;
 		}
@@ -671,6 +676,7 @@ namespace nkentseu {
 		nk_int64 PortableFTell64(FILE *f) {
 			return static_cast<nk_int64>(ftello(f));
 		}
+
 		bool PortableFSeek64(FILE *f, nk_int64 offset, int whence) {
 			return fseeko(f, static_cast<off_t>(offset), whence) == 0;
 		}
@@ -831,8 +837,8 @@ namespace nkentseu {
 		}
 #endif
 		// CORRIGE 25/12/2026 : feof() ne dit vrai qu'APRES une lecture qui a butte sur la fin ; IsEOF restait donc faux
-		// apres la derniere ligne. On regarde l'octet suivant (puis on le rend) pour repondre "il n'y a plus rien a lire".
-		// Ancien code : return feof(static_cast<FILE *>(mHandle)) != 0;
+		// apres la derniere ligne. On regarde l'octet suivant (puis on le rend) pour repondre "il n'y a plus rien a
+		// lire". Ancien code : return feof(static_cast<FILE *>(mHandle)) != 0;
 		FILE *file = static_cast<FILE *>(mHandle);
 		if (feof(file) != 0) {
 			return true;
@@ -877,7 +883,7 @@ namespace nkentseu {
 #else
 		// POSIX : stat remplit une structure avec les métadonnées du fichier
 		struct stat st;
-		if ((stat(path, &st) == 0) // Succès de l'appel système
+		if ((stat(path, &st) == 0)	  // Succès de l'appel système
 			&& S_ISREG(st.st_mode)) { // Vérification que c'est un fichier régulier
 			return true;
 		}
@@ -1233,6 +1239,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

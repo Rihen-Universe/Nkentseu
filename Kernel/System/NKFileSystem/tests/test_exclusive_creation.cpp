@@ -1,6 +1,9 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// test_exclusive_creation.cpp
 // =============================================================================
-// test_exclusive_creation.cpp — NkFileCreateExclusive (11/12/2026).
+// Description :
+//   NkFileCreateExclusive (11/12/2026).
 //
 // Ce que le banc éprouve :
 //   1. un nom libre est créé, son contenu écrit à l'octet près (une fin de ligne LF reste LF, même sous Windows) ;
@@ -9,6 +12,10 @@
 // Contre-épreuve : NK_FS_MUTATION=exclusif-non-atomique (test d'existence, puis écriture) -> la course a des manches
 // à plusieurs gagnants : ROUGE. (L'atomicité entre PROCESSUS est éprouvée par le banc de NKMission, deux processus
 // et 1 000 manches.)
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>
@@ -52,13 +59,15 @@ TEST_CASE(NKFileSystemExclusive, FreeNameTakenNameMissingParent) {
 
 	// nom pris : refus, et le contenu ne bouge pas
 	const char other[] = "agent: b\n";
-	ASSERT_TRUE(NkFileCreateExclusive(f.CStr(), other, sizeof(other) - 1) == NkCreateExclusiveResult::NK_ALREADY_EXISTS);
+	ASSERT_TRUE(NkFileCreateExclusive(f.CStr(), other, sizeof(other) - 1) ==
+				NkCreateExclusiveResult::NK_ALREADY_EXISTS);
 	ASSERT_TRUE(NkTceSameBytes(NkFile::ReadAllBytes(f.CStr()), content, n));
 
 	// un DOSSIER de ce nom : le nom est pris
 	const NkString d = root + "/dossier";
 	ASSERT_TRUE(NkDirectory::Create(d.CStr()));
-	ASSERT_TRUE(NkFileCreateExclusive(d.CStr(), other, sizeof(other) - 1) == NkCreateExclusiveResult::NK_ALREADY_EXISTS);
+	ASSERT_TRUE(NkFileCreateExclusive(d.CStr(), other, sizeof(other) - 1) ==
+				NkCreateExclusiveResult::NK_ALREADY_EXISTS);
 
 	// dossier parent absent : échec, rien ne reste
 	const NkString g = root + "/absent/verrou.txt";

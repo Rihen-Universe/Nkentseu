@@ -1,8 +1,11 @@
-// =============================================================================
-// NKFileSystem/NkFileSystemApi.h
-// Gestion de la visibilité des symboles et de l'API publique du module NKFileSystem.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkFileSystemApi.h
+// =============================================================================
+// Description :
+//   Gestion de la visibilité des symboles et de l'API publique du module NKFileSystem.
+//
+// Caractéristiques :
 //  - Réutilisation DIRECTE des macros de NKPlatform et NKCore (ZÉRO duplication)
 //  - Macros spécifiques NKFileSystem uniquement pour la configuration de build
 //  - Indépendance totale des modes de build entre modules
@@ -15,9 +18,10 @@
 //  - PAS sur les classes/structs/templates (géré par NKENTSEU_FILESYSTEM_CLASS_EXPORT)
 //  - PAS sur les fonctions inline définies dans les headers
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Date     : 2024-2026
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 /**
@@ -521,6 +525,6 @@
 */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

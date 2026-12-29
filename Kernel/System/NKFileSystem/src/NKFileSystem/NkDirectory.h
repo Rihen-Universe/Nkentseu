@@ -1,9 +1,11 @@
-// =============================================================================
-// NKFileSystem/NkDirectory.h
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Opérations utilitaires sur les répertoires : création, suppression, parcours.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkDirectory.h
+// =============================================================================
+// Description :
+//   Opérations utilitaires sur les répertoires : création, suppression, parcours.
+//
+// Caractéristiques :
 //  - API orientée utilitaire statique : pas d'instanciation requise
 //  - Support des opérations récursives avec contrôle via NkSearchOption
 //  - Filtrage par pattern (glob-style : *, ?) pour l'énumération
@@ -15,9 +17,10 @@
 //  - PAS de NKENTSEU_FILESYSTEM_API sur les méthodes statiques
 //  - PAS de macro sur les fonctions inline/constexpr définies dans le header
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Date     : 2024-2026
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 /**
@@ -65,11 +68,12 @@ namespace nkentseu {
 			// Champs publics — métadonnées de l'entrée
 			// -------------------------------------------------------------
 
-			NkString Name;			   ///< Nom de l'entrée (sans le chemin)
-			NkPath FullPath;		   ///< Chemin complet vers l'entrée
-			bool IsDirectory;		   ///< true si c'est un répertoire
-			bool IsFile;			   ///< true si c'est un fichier régulier
-			bool IsHidden = false;	   ///< true si caché ou système (attribut Windows) ; hors Windows, true si le nom commence par '.'
+			NkString Name;	  ///< Nom de l'entrée (sans le chemin)
+			NkPath FullPath;  ///< Chemin complet vers l'entrée
+			bool IsDirectory; ///< true si c'est un répertoire
+			bool IsFile;	  ///< true si c'est un fichier régulier
+			bool IsHidden =
+				false; ///< true si caché ou système (attribut Windows) ; hors Windows, true si le nom commence par '.'
 			nk_int64 Size;			   ///< Taille en octets (0 pour les répertoires)
 			nk_int64 ModificationTime; ///< Timestamp de dernière modification (epoch)
 
@@ -463,8 +467,8 @@ namespace nkentseu {
 			 */
 			enum class NkDirProbe : nkentseu::uint8 {
 				NK_DirProbe_Unreadable = 0, ///< le dossier n'existe pas, ou son ouverture est refusee
-				NK_DirProbe_Empty,		   ///< ouvert, parcouru, rien qui compte
-				NK_DirProbe_NotEmpty		   ///< au moins un element qui compte -- on s'est arrete la
+				NK_DirProbe_Empty,			///< ouvert, parcouru, rien qui compte
+				NK_DirProbe_NotEmpty		///< au moins un element qui compte -- on s'est arrete la
 			};
 
 			/**
@@ -900,6 +904,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

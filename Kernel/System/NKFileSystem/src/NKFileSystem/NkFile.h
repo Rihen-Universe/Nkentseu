@@ -1,8 +1,11 @@
-// =============================================================================
-// NKFileSystem/NkFile.h
-// Opérations de lecture/écriture de fichiers avec RAII.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkFile.h
+// =============================================================================
+// Description :
+//   Opérations de lecture/écriture de fichiers avec RAII.
+//
+// Caractéristiques :
 //  - Le fichier est automatiquement fermé à la destruction de l'objet (RAII)
 //  - Aucune dépendance STL (fstream/string) dans l'API publique
 //  - Gestion des modes d'ouverture via flags bitmask (NkFileMode)
@@ -14,9 +17,10 @@
 //  - PAS de NKENTSEU_FILESYSTEM_API sur les méthodes (l'export de classe suffit)
 //  - PAS de macro sur les fonctions inline définies dans le header
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Date     : 2024-2026
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 /**
@@ -103,8 +107,11 @@ namespace nkentseu {
 		// -------------------------------------------------------------
 		// Combinaisons prédéfinies — Écriture + Lecture (truncate)
 		// -------------------------------------------------------------
-		NK_WRITE_READ = NK_WRITE | NK_READ,				  ///< Même valeur que NK_READ_WRITE : "r+", SANS troncature (ajouter NK_TRUNCATE pour obtenir "w+")
-		NK_WRITE_READ_BINARY = NK_WRITE_READ | NK_BINARY, ///< Même valeur que NK_READ_WRITE_BINARY : "rb+", SANS troncature (ajouter NK_TRUNCATE pour "wb+")
+		NK_WRITE_READ =
+			NK_WRITE |
+			NK_READ, ///< Même valeur que NK_READ_WRITE : "r+", SANS troncature (ajouter NK_TRUNCATE pour obtenir "w+")
+		NK_WRITE_READ_BINARY = NK_WRITE_READ | NK_BINARY, ///< Même valeur que NK_READ_WRITE_BINARY : "rb+", SANS
+														  ///< troncature (ajouter NK_TRUNCATE pour "wb+")
 
 		// -------------------------------------------------------------
 		// Combinaisons prédéfinies — Lecture + Ajout
@@ -414,7 +421,8 @@ namespace nkentseu {
 			 * @fn GetSize
 			 * @brief Obtient la taille totale du fichier en octets.
 			 * @return Taille en octets, ou -1 en cas d'erreur
-			 * @note Déplace temporairement la position à la fin pour la mesurer, puis la rétablit : la position courante est inchangée
+			 * @note Déplace temporairement la position à la fin pour la mesurer, puis la rétablit : la position
+			 * courante est inchangée
 			 */
 			nk_int64 GetSize() const;
 
@@ -1136,6 +1144,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

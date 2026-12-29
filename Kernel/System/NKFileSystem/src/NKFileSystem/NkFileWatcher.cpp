@@ -1,16 +1,20 @@
-// =============================================================================
-// NKFileSystem/NkFileWatcher.cpp
-// Implémentation de la classe NkFileWatcher.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkFileWatcher.cpp
+// =============================================================================
+// Description :
+//   Implémentation de la classe NkFileWatcher.
+//
+// Caractéristiques :
 //  - Implémentation plateforme via guards conditionnels (_WIN32, __EMSCRIPTEN__)
 //  - Thread de surveillance dédié avec boucle d'événements native
 //  - Gestion propre des ressources : handles, threads, buffers
 //  - Conversion encodage Windows (UTF-16) vers UTF-8 pour cohérence interne
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Date     : 2024-2026
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 // -------------------------------------------------------------------------
@@ -141,9 +145,10 @@ namespace nkentseu {
 		// (22/10) API LARGE (NkFsLarge.h) : un dossier accentue (« Été 2026 ») ne s'ouvrait pas en ANSI, et rien
 		// n'etait surveille, sans un mot
 		const NkFsLarge l(mPath.CStr());
-		HANDLE hDir = l.ok ? CreateFileW(l.w, FILE_LIST_DIRECTORY, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL,
-										 OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OVERLAPPED, NULL)
-						   : INVALID_HANDLE_VALUE;
+		HANDLE hDir =
+			l.ok ? CreateFileW(l.w, FILE_LIST_DIRECTORY, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL,
+							   OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OVERLAPPED, NULL)
+				 : INVALID_HANDLE_VALUE;
 
 		// Gestion d'erreur : retour silencieux si ouverture échoue
 		if (hDir == INVALID_HANDLE_VALUE) {
@@ -370,13 +375,13 @@ namespace nkentseu {
 	}
 
 	// CORRIGE 25/12/2026 (banc WSL) : le fil Linux surveille aussi les sous-dossiers quand la surveillance est
-	// recursive, renseigne OldPath, et dit a Start() si le dossier a pu etre ouvert (via mHandle : 1 = ouvert, 2 = refuse).
-	// L'ancienne version est gardee ci-dessous, entre #if 0 et #endif.
+	// recursive, renseigne OldPath, et dit a Start() si le dossier a pu etre ouvert (via mHandle : 1 = ouvert, 2 =
+	// refuse). L'ancienne version est gardee ci-dessous, entre #if 0 et #endif.
 	namespace {
 		// Un watch inotify et le dossier qu'il surveille : le nom d'un evenement est relatif a ce dossier.
 		struct NkInotifyDir {
-			int Wd;
-			NkString Path;
+				int Wd;
+				NkString Path;
 		};
 
 		const NkInotifyDir *NkInotifyFind(const NkVector<NkInotifyDir> &dirs, int wd) {
@@ -389,7 +394,8 @@ namespace nkentseu {
 		}
 
 		// Pose un watch sur `dir` et, si `recursive`, sur tous ses sous-dossiers.
-		void NkInotifyAddTree(int fd, uint32_t mask, const NkString &dir, bool recursive, NkVector<NkInotifyDir> &dirs) {
+		void NkInotifyAddTree(int fd, uint32_t mask, const NkString &dir, bool recursive,
+							  NkVector<NkInotifyDir> &dirs) {
 			int wd = inotify_add_watch(fd, dir.CStr(), mask);
 			if (wd < 0) {
 				return;
@@ -679,13 +685,14 @@ namespace nkentseu {
 
 // Création du thread plateforme-specific
 #ifdef _WIN32
-		// CORRIGE 25/12/2026 : on ouvre le dossier ICI avant de lancer le fil. Avant : si l'ouverture echouait dans le fil,
-		// il se terminait en silence alors que Start() avait rendu true et que IsWatching() restait true.
+		// CORRIGE 25/12/2026 : on ouvre le dossier ICI avant de lancer le fil. Avant : si l'ouverture echouait dans le
+		// fil, il se terminait en silence alors que Start() avait rendu true et que IsWatching() restait true.
 		{
 			const NkFsLarge probe(mPath.CStr());
-			HANDLE hProbe = probe.ok ? CreateFileW(probe.w, FILE_LIST_DIRECTORY, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
-												   NULL, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, NULL)
-									  : INVALID_HANDLE_VALUE;
+			HANDLE hProbe = probe.ok ? CreateFileW(probe.w, FILE_LIST_DIRECTORY,
+												   FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL,
+												   OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, NULL)
+									 : INVALID_HANDLE_VALUE;
 			if (hProbe == INVALID_HANDLE_VALUE) {
 				mIsWatching = false;
 				return false;
@@ -882,6 +889,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

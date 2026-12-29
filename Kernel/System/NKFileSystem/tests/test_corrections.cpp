@@ -1,12 +1,19 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// test_corrections.cpp
 // =============================================================================
-// test_corrections.cpp — les défauts de NKFileSystem trouvés à la relecture du 24/12 et corrigés le 25/12
-// (Tests/agents_14-10/refonte_defauts_trouves.md). Chaque cas est ROUGE avant sa correction, VERT après :
+// Description :
+//   Les défauts de NKFileSystem trouvés à la relecture du 24/12 et corrigés le 25/12
+//   (Tests/agents_14-10/refonte_defauts_trouves.md). Chaque cas est ROUGE avant sa correction, VERT après :
 //   1. NkFile::ReadLine rend une ligne de plus de 4095 octets en un seul morceau ;
 //   2. NkFile::ReadAll garde les octets nuls (le contenu complet, pas jusqu'au premier zéro) ;
 //   3. NkFileSystem::GetRelativePath calcule un vrai chemin relatif ;
 //   4. NkFileSystem::SetFileAttributes (Windows) ne perd pas les attributs qu'il ne gère pas ;
 //   5. NkFileWatcher renseigne OldPath sur l'événement NK_RENAMED du nouveau nom (Windows).
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>
@@ -18,9 +25,9 @@
 #include "NKFileSystem/NkFileWatcher.h"
 
 #if defined(_WIN32)
-	#include <windows.h>
+#include <windows.h>
 #else
-	#include <unistd.h>
+#include <unistd.h>
 #endif
 
 using namespace nkentseu;
@@ -113,6 +120,7 @@ namespace {
 			static const int kMax = 64;
 			NkFileChangeEvent events[kMax];
 			volatile int count = 0;
+
 			void OnFileChanged(const NkFileChangeEvent &event) override {
 				if (count < kMax) {
 					events[count] = event;
@@ -177,15 +185,18 @@ namespace {
 			static const int kMax = 64;
 			NkFileChangeEvent events[kMax];
 			volatile int count = 0;
+
 			void OnFileChanged(const NkFileChangeEvent &event) override {
 				if (count < kMax) {
 					events[count] = event;
 					count = count + 1;
 				}
 			}
+
 			bool Has(const NkString &path) const {
 				for (int i = 0; i < count; ++i) {
-					if (events[i].Path == path) return true;
+					if (events[i].Path == path)
+						return true;
 				}
 				return false;
 			}
@@ -258,7 +269,8 @@ TEST_CASE(NKFileSystemCorrections, WatcherRecursive) {
 	NkFile::Delete((neuf + "/b.txt").CStr());
 }
 
-// 8. Linux et Windows : Start() rend false quand le dossier à surveiller n'existe pas (avant : true, puis le fil mourait en silence).
+// 8. Linux et Windows : Start() rend false quand le dossier à surveiller n'existe pas (avant : true, puis le fil
+// mourait en silence).
 TEST_CASE(NKFileSystemCorrections, WatcherStartFails) {
 	NkTcRecorderL rec;
 	NkFileWatcher watcher((NkTcRoot() + "/dossier_qui_n_existe_pas").CStr(), &rec, false);
@@ -266,7 +278,8 @@ TEST_CASE(NKFileSystemCorrections, WatcherStartFails) {
 	ASSERT_FALSE(watcher.IsWatching());
 }
 
-// 9. IsEOF dit vrai dès que la dernière ligne est lue (avant : faux jusqu'à une lecture de plus) ; ReadLines garde ses lignes.
+// 9. IsEOF dit vrai dès que la dernière ligne est lue (avant : faux jusqu'à une lecture de plus) ; ReadLines garde ses
+// lignes.
 TEST_CASE(NKFileSystemCorrections, IsEOFAfterLastLine) {
 	NkDirectory::CreateRecursive(NkTcRoot().CStr());
 	const NkString path = NkTcRoot() + "/lignes.txt";

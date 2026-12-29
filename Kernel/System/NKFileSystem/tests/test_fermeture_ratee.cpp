@@ -1,6 +1,9 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// test_fermeture_ratee.cpp
 // =============================================================================
-// test_fermeture_ratee.cpp — une écriture dont la fermeture échoue n'est pas une écriture réussie (25/12/2026).
+// Description :
+//   Une écriture dont la fermeture échoue n'est pas une écriture réussie (25/12/2026).
 // Avant : NkFile::WriteAllBytes (et WriteAllText, AppendAllBytes, AppendAllText) rendait true dès que fwrite avait
 // tout accepté dans son tampon ; le vidage sur le disque se fait à fclose, dont le retour était perdu : une
 // écriture ratée (disque plein, plage verrouillée, erreur d'entrée-sortie) était annoncée réussie.
@@ -9,6 +12,10 @@
 //     passent, le vidage de fclose échoue (violation de verrou) ;
 //   - Linux : /dev/full accepte l'ouverture et le tampon, refuse le vidage (ENOSPC).
 // Témoin : sans verrou, la même écriture réussit et se relit à l'octet près.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>
@@ -16,7 +23,7 @@
 #include "NKFileSystem/NkFile.h"
 #include "NKFileSystem/NkDirectory.h"
 #if defined(_WIN32)
-	#include <windows.h>
+#include <windows.h>
 #endif
 
 using namespace nkentseu;

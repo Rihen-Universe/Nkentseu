@@ -1,10 +1,17 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// test_vidage_disque.cpp
 // =============================================================================
-// test_vidage_disque.cpp — NkFile::Flush rend le résultat de fflush, NkFile::Sync pousse jusqu'au disque
-// (25/12/2026, pour l'écriture sûre des points de sauvegarde de NKGpt).
+// Description :
+//   NkFile::Flush rend le résultat de fflush, NkFile::Sync pousse jusqu'au disque
+//   (25/12/2026, pour l'écriture sûre des points de sauvegarde de NKGpt).
 // Avant : Flush était void (un vidage refusé passait inaperçu) et Sync n'existait pas.
 // Panne réelle, sans crochet : sous Windows, une autre poignée verrouille le premier mégaoctet du fichier
 // (LockFileEx) : Write passe dans le tampon, le vidage est refusé ; sous Linux, /dev/full.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>
@@ -12,7 +19,7 @@
 #include "NKFileSystem/NkFile.h"
 #include "NKFileSystem/NkDirectory.h"
 #if defined(_WIN32)
-	#include <windows.h>
+#include <windows.h>
 #endif
 
 using namespace nkentseu;

@@ -1,6 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkFileExclusive.cpp
 // =============================================================================
-// NKFileSystem/NkFileExclusive.cpp — création exclusive d'un fichier (voir NkFileExclusive.h).
+// Description :
+//   Création exclusive d'un fichier (voir NkFileExclusive.h).
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #include "pch.h"
@@ -9,12 +16,12 @@
 #include "NKPlatform/NkEnv.h"
 
 #if defined(_WIN32)
-	#include <windows.h>
-	#include "NKFileSystem/NkFsLarge.h" // chemin UTF-8 vers l'API large, règle commune du module
+#include <windows.h>
+#include "NKFileSystem/NkFsLarge.h" // chemin UTF-8 vers l'API large, règle commune du module
 #else
-	#include <errno.h>
-	#include <fcntl.h>
-	#include <unistd.h>
+#include <errno.h>
+#include <fcntl.h>
+#include <unistd.h>
 #endif
 
 namespace nkentseu {
@@ -70,8 +77,8 @@ namespace nkentseu {
 			return NkCreateExclusiveResult::NK_FAILED;
 
 		// CREATE_NEW : le système crée le fichier SEULEMENT si le nom est libre, en une opération.
-		HANDLE h = CreateFileW(large.w, GENERIC_WRITE, FILE_SHARE_READ, nullptr, CREATE_NEW, FILE_ATTRIBUTE_NORMAL,
-							   nullptr);
+		HANDLE h =
+			CreateFileW(large.w, GENERIC_WRITE, FILE_SHARE_READ, nullptr, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, nullptr);
 		if (h == INVALID_HANDLE_VALUE) {
 			const DWORD e = GetLastError();
 			if (e == ERROR_FILE_EXISTS || e == ERROR_ALREADY_EXISTS)

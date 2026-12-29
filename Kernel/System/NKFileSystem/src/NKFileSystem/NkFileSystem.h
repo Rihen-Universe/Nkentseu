@@ -1,8 +1,11 @@
-// =============================================================================
-// NKFileSystem/NkFileSystem.h
-// Utilitaires cross-platform pour l'accès aux métadonnées du système de fichiers.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkFileSystem.h
+// =============================================================================
+// Description :
+//   Utilitaires cross-platform pour l'accès aux métadonnées du système de fichiers.
+//
+// Caractéristiques :
 //  - API statique sans état : toutes les méthodes sont des fonctions utilitaires
 //  - Abstraction des APIs natives : Windows API, POSIX statvfs/stat, utime
 //  - Gestion unifiée des chemins via NkPath (normalisation '/' interne)
@@ -14,9 +17,10 @@
 //  - PAS de NKENTSEU_FILESYSTEM_API sur les méthodes (l'export de classe suffit)
 //  - PAS de macro sur les fonctions inline définies dans le header
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Date     : 2024-2026
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 /**
@@ -41,12 +45,12 @@
 // On n'annule QUE les noms dont la collision est constatee (meme discipline que
 // NkX11Clean.h), jamais une liste preventive.
 #if defined(_WIN32)
-	#ifdef GetFreeSpace
-		#undef GetFreeSpace
-	#endif
-	#ifdef CreateSymbolicLink
-		#undef CreateSymbolicLink
-	#endif
+#ifdef GetFreeSpace
+#undef GetFreeSpace
+#endif
+#ifdef CreateSymbolicLink
+#undef CreateSymbolicLink
+#endif
 #endif
 
 // -------------------------------------------------------------------------
@@ -75,7 +79,8 @@ namespace nkentseu {
 	 * @enum NkFileSystemType
 	 * @brief Types de systèmes de fichiers reconnus pour identifier un volume.
 	 * @note NK_UNKNOW est conservé pour compatibilité API (faute de frappe historique).
-	 * @note Seuls NK_NTFS, NK_FAT32 et NK_EXFAT sont produits aujourd'hui (Windows) ; les autres valeurs sont réservées.
+	 * @note Seuls NK_NTFS, NK_FAT32 et NK_EXFAT sont produits aujourd'hui (Windows) ; les autres valeurs sont
+	 * réservées.
 	 */
 	enum class NkFileSystemType {
 		NK_UNKNOW, ///< Type inconnu ou non détecté (compatibilité legacy).
@@ -181,7 +186,8 @@ namespace nkentseu {
 			 * @brief Obtient les informations détaillées d'un lecteur à partir d'un chemin.
 			 * @param path Chemin C-string sur le volume à interroger.
 			 * @return NkDriveInfo contenant les métadonnées du volume, ou objet vide en cas d'erreur.
-			 * @note Windows : seule la lettre de lecteur (« C: ») est lue ; un chemin sans lettre donne un objet vide. POSIX : rend toujours la racine « / ».
+			 * @note Windows : seule la lettre de lecteur (« C: ») est lue ; un chemin sans lettre donne un objet vide.
+			 * POSIX : rend toujours la racine « / ».
 			 */
 			static NkDriveInfo GetDriveInfo(const char *path);
 
@@ -273,7 +279,8 @@ namespace nkentseu {
 			 * @param path Chemin C-string de l'élément à modifier.
 			 * @param attrs Structure NkFileAttributes contenant les nouveaux attributs.
 			 * @return true si la modification a réussi, false sinon.
-			 * @note Windows : seuls IsReadOnly, IsHidden, IsSystem et IsArchive sont posés, et ils REMPLACENT tous les attributs du fichier. POSIX : seul IsReadOnly compte (bits d'écriture de chmod).
+			 * @note Windows : seuls IsReadOnly, IsHidden, IsSystem et IsArchive sont posés, et ils REMPLACENT tous les
+			 * attributs du fichier. POSIX : seul IsReadOnly compte (bits d'écriture de chmod).
 			 */
 			static bool SetFileAttributes(const char *path, const NkFileAttributes &attrs);
 
@@ -331,7 +338,9 @@ namespace nkentseu {
 			 * @fn GetCreationTime
 			 * @brief Obtient l'horodatage de création d'un fichier.
 			 * @param path Chemin C-string de l'élément à interroger.
-			 * @return Date brute, sans conversion : sous Windows un FILETIME (intervalles de 100 ns depuis 1601), sous POSIX des secondes depuis 1970 (la date de changement de l'inode, faute de date de création) ; 0 en cas d'erreur.
+			 * @return Date brute, sans conversion : sous Windows un FILETIME (intervalles de 100 ns depuis 1601), sous
+			 * POSIX des secondes depuis 1970 (la date de changement de l'inode, faute de date de création) ; 0 en cas
+			 * d'erreur.
 			 */
 			static nk_int64 GetCreationTime(const char *path);
 
@@ -439,7 +448,8 @@ namespace nkentseu {
 			 * @brief Vérifie si un nom de fichier est valide (sans chemin).
 			 * @param name Nom de fichier C-string à valider.
 			 * @return true si le nom ne contient pas de caractères interdits, false sinon.
-			 * @note Rejette : < > : " | ? * et caractères de contrôle (< 32), le nom vide et, sous Windows, les noms réservés (CON, NUL, COM1, LPT1...).
+			 * @note Rejette : < > : " | ? * et caractères de contrôle (< 32), le nom vide et, sous Windows, les noms
+			 * réservés (CON, NUL, COM1, LPT1...).
 			 */
 			static bool IsValidFileName(const char *name);
 
@@ -457,7 +467,8 @@ namespace nkentseu {
 			 * @brief Obtient le chemin absolu équivalent d'un chemin relatif.
 			 * @param path Chemin C-string (relatif ou absolu) à résoudre.
 			 * @return NkString contenant le chemin absolu résolu ; si la résolution échoue, le chemin reçu tel quel.
-			 * @note POSIX : la résolution passe par realpath, le chemin doit exister et les liens symboliques sont suivis.
+			 * @note POSIX : la résolution passe par realpath, le chemin doit exister et les liens symboliques sont
+			 * suivis.
 			 */
 			static NkString GetAbsolutePath(const char *path);
 
@@ -475,7 +486,8 @@ namespace nkentseu {
 			 * @param from Chemin C-string de l'origine.
 			 * @param to Chemin C-string de la cible.
 			 * @return NkString contenant `to` tel quel (le calcul d'un chemin relatif n'est pas encore fait).
-			 * @note Implémentation basique : `from` est IGNORÉ et `to` est rendu tel quel, quel que soit le cas (à étendre si nécessaire).
+			 * @note Implémentation basique : `from` est IGNORÉ et `to` est rendu tel quel, quel que soit le cas (à
+			 * étendre si nécessaire).
 			 */
 			static NkString GetRelativePath(const char *from, const char *to);
 
@@ -498,7 +510,8 @@ namespace nkentseu {
 			 * @brief Obtient le type de système de fichiers d'un volume.
 			 * @param path Chemin C-string sur le volume à interroger.
 			 * @return NkFileSystemType identifiant le FS, ou NK_UNKNOW en cas d'erreur.
-			 * @note Windows : seuls NTFS, FAT32 et exFAT sont reconnus ; tout autre type, et tout volume POSIX, rend NK_UNKNOW.
+			 * @note Windows : seuls NTFS, FAT32 et exFAT sont reconnus ; tout autre type, et tout volume POSIX, rend
+			 * NK_UNKNOW.
 			 */
 			static NkFileSystemType GetFileSystemType(const char *path);
 
@@ -512,10 +525,13 @@ namespace nkentseu {
 
 			/**
 			 * @fn GetFileSystemTypeFromName
-			 * @brief Traduit le nom d'un système de fichiers, tel que le rend le système (« NTFS », « exFAT »...), en NkFileSystemType.
+			 * @brief Traduit le nom d'un système de fichiers, tel que le rend le système (« NTFS », « exFAT »...), en
+			 * NkFileSystemType.
 			 * @param name Nom du système de fichiers ; la casse est ignorée.
-			 * @return NK_NTFS, NK_FAT32, NK_EXFAT, NK_EXT4, NK_EXT3, NK_HFS (« HFS » ou « HFS+ »), NK_APFS, NK_NETWORK (« NFS », « SMB », « CIFS »), sinon NK_UNKNOW.
-			 * @note Sans accès au disque : GetDrives() s'en sert, et le banc l'éprouve sans dépendre des volumes de la machine.
+			 * @return NK_NTFS, NK_FAT32, NK_EXFAT, NK_EXT4, NK_EXT3, NK_HFS (« HFS » ou « HFS+ »), NK_APFS, NK_NETWORK
+			 * (« NFS », « SMB », « CIFS »), sinon NK_UNKNOW.
+			 * @note Sans accès au disque : GetDrives() s'en sert, et le banc l'éprouve sans dépendre des volumes de la
+			 * machine.
 			 */
 			static NkFileSystemType GetFileSystemTypeFromName(const char *name);
 
@@ -887,6 +903,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

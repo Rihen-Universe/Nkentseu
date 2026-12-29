@@ -1,7 +1,9 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-#pragma once
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkFsLarge.h
 // =============================================================================
-// NkFsLarge.h — LES CHEMINS UTF-8 VERS LES API LARGES DE WINDOWS (22/10, interne a NKFileSystem).
+// Description :
+//   LES CHEMINS UTF-8 VERS LES API LARGES DE WINDOWS (22/10, interne a NKFileSystem).
 //
 // CONTRAT DU MOTEUR : un chemin `const char*` est en UTF-8. Les API « A » de Windows (GetFileAttributesA,
 // CreateDirectoryA, FindFirstFileA, CreateFileA...) lisent leurs octets dans la PAGE DE CODE LOCALE : un dossier
@@ -13,9 +15,19 @@
 // cesse de marcher, sans recopier chaque appel en double.
 // Contre-epreuve des bancs : la variable d'environnement NK_FS_MUTATION=ansi convertit TOUT par la page de code
 // locale (le comportement d'avant : l'API « A » partout).
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
+
+#pragma once
+
+#ifndef __NKENTSEU_NKFILESYSTEM_NKFSLARGE_H__
+#define __NKENTSEU_NKFILESYSTEM_NKFSLARGE_H__
+
 #if defined(_WIN32)
-	#include <windows.h>
+#include <windows.h>
 
 namespace nkentseu {
 
@@ -29,7 +41,9 @@ namespace nkentseu {
 		if (state < 0) {
 			char v[16] = {0};
 			const DWORD n = GetEnvironmentVariableA("NK_FS_MUTATION", v, static_cast<DWORD>(sizeof(v)));
-			state = (n > 0 && n < sizeof(v) && v[0] == 'a' && v[1] == 'n' && v[2] == 's' && v[3] == 'i' && v[4] == 0) ? 1 : 0;
+			state = (n > 0 && n < sizeof(v) && v[0] == 'a' && v[1] == 'n' && v[2] == 's' && v[3] == 'i' && v[4] == 0)
+						? 1
+						: 0;
 		}
 		return state == 1;
 	}
@@ -43,6 +57,7 @@ namespace nkentseu {
 			static const int kMax = 4096; ///< NTFS accepte bien plus que MAX_PATH avec les API larges
 			wchar_t w[kMax];
 			bool ok = false;
+
 			explicit NkFsLarge(const char *path) noexcept {
 				w[0] = 0;
 				if (!path)
@@ -79,3 +94,5 @@ namespace nkentseu {
 
 } // namespace nkentseu
 #endif
+
+#endif // __NKENTSEU_NKFILESYSTEM_NKFSLARGE_H__

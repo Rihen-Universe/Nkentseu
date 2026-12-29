@@ -1,8 +1,11 @@
-// =============================================================================
-// NKFileSystem/NkPath.h
-// Manipulation cross-platform des chemins de fichiers.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkPath.h
+// =============================================================================
+// Description :
+//   Manipulation cross-platform des chemins de fichiers.
+//
+// Caractéristiques :
 //  - Supporte la notation Windows (C:\\path\\file.txt) et Unix (/path/file.txt)
 //  - Séparateur interne préféré toujours '/' pour cohérence multiplateforme
 //  - Aucune dépendance à std::filesystem pour compatibilité embarquée
@@ -13,9 +16,10 @@
 //  - PAS de NKENTSEU_FILESYSTEM_API sur les méthodes (l'export de classe suffit)
 //  - PAS de macro sur les fonctions inline définies dans le header
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Date     : 2024-2026
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #pragma once
@@ -213,7 +217,8 @@ namespace nkentseu {
 			 * @fn GetDirectory
 			 * @brief Obtient le répertoire parent du chemin.
 			 * @return NkString contenant le chemin du répertoire, ou chaîne vide si aucun parent
-			 * @note Retourne "" pour un chemin sans séparateur (fichier seul), et le répertoire de « /fichier » est aussi vide : le dernier séparateur n'est pas rendu
+			 * @note Retourne "" pour un chemin sans séparateur (fichier seul), et le répertoire de « /fichier » est
+			 * aussi vide : le dernier séparateur n'est pas rendu
 			 */
 			NkString GetDirectory() const;
 
@@ -236,7 +241,8 @@ namespace nkentseu {
 			 * @fn GetExtension
 			 * @brief Obtient l'extension du fichier (incluant le point).
 			 * @return NkString contenant l'extension (ex: ".txt"), ou chaîne vide si aucune
-			 * @note Seule la dernière extension compte (« archive.tar.gz » donne ".gz") ; un nom qui commence par un point (« .gitignore ») n'a PAS d'extension
+			 * @note Seule la dernière extension compte (« archive.tar.gz » donne ".gz") ; un nom qui commence par un
+			 * point (« .gitignore ») n'a PAS d'extension
 			 */
 			NkString GetExtension() const;
 
@@ -450,11 +456,11 @@ namespace nkentseu {
 			 *        { "Applications/NKCode/data/fonts", "data/fonts" } : la premiere vaut
 			 *        pour le depot, la seconde pour un paquet.
 			 * @param variants Les variantes du chemin relatif, essayées dans l'ordre
-			 * @param warnIfMissing Si rien n'est trouvé, un avertissement au journal ; false pour une ressource facultative
+			 * @param warnIfMissing Si rien n'est trouvé, un avertissement au journal ; false pour une ressource
+			 * facultative
 			 * @return Le chemin ABSOLU trouvé, ou une chaîne VIDE
 			 */
-			static NkString LocateResource(std::initializer_list<const char *> variants,
-										   bool warnIfMissing = true);
+			static NkString LocateResource(std::initializer_list<const char *> variants, bool warnIfMissing = true);
 
 			/**
 			 * @fn GetTempDirectory
@@ -479,7 +485,8 @@ namespace nkentseu {
 			 * @brief Valide qu'un chemin ne contient pas de caractères interdits.
 			 * @param path Chemin à valider en format C-string
 			 * @return true si le chemin est valide, false sinon
-			 * @note Rejette : < > " | ? *, les caractères de contrôle (< 32) et le chemin vide ; « : » reste permis (lettre de lecteur)
+			 * @note Rejette : < > " | ? *, les caractères de contrôle (< 32) et le chemin vide ; « : » reste permis
+			 * (lettre de lecteur)
 			 */
 			static bool IsValidPath(const char *path);
 
@@ -618,7 +625,8 @@ namespace nkentseu {
 
 		NKENTSEU_ASSERT(withExt.HasExtension() == true);   // ".gz"
 		NKENTSEU_ASSERT(noExt.HasExtension() == false);
-		NKENTSEU_ASSERT(dotfile.HasExtension() == false);  // ".gitignore" : un nom qui commence par un point n'a pas d'extension
+		NKENTSEU_ASSERT(dotfile.HasExtension() == false);  // ".gitignore" : un nom qui commence par un point n'a pas
+   d'extension
 
 		// Validation de chemins (rejet des caractères interdits)
 		NKENTSEU_ASSERT(NkPath::IsValidPath("/valid/path.txt") == true);
@@ -846,6 +854,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

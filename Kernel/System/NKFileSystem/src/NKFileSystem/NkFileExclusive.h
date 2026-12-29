@@ -1,6 +1,9 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkFileExclusive.h
 // =============================================================================
-// NKFileSystem/NkFileExclusive.h — CRÉER UN FICHIER SEULEMENT SI SON NOM EST LIBRE (11/12/2026).
+// Description :
+//   CRÉER UN FICHIER SEULEMENT SI SON NOM EST LIBRE (11/12/2026).
 //
 // La brique des verrous par fichier : prendre une tâche, réserver un nom. De plusieurs processus qui tentent en même
 // temps de créer le même nom, un seul réussit, et le système le garantit en une seule opération :
@@ -14,6 +17,10 @@
 //
 // En-tête à part (et non une méthode de NkFile) : NkFile.h est lu par des centaines de fichiers du moteur ; le
 // toucher forcerait leur recompilation chez tous ceux qui construisent.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 #pragma once
 
@@ -37,18 +44,19 @@ namespace nkentseu {
 
 	/**
 	 * @fn NkFileCreateExclusive
-	 * @brief Crée `path` SEULEMENT si ce nom est libre, puis y écrit `size` octets tels quels (aucune conversion de fin de
-	 *        ligne). Atomique entre processus d'une même machine : de plusieurs appels simultanés sur le même nom, un seul
+	 * @brief Crée `path` SEULEMENT si ce nom est libre, puis y écrit `size` octets tels quels (aucune conversion de fin
+	 * de ligne). Atomique entre processus d'une même machine : de plusieurs appels simultanés sur le même nom, un seul
 	 *        rend NK_CREATED.
 	 * @param path Chemin UTF-8 du fichier à créer ; son dossier doit exister
 	 * @param data Octets à écrire (peut être nul si size vaut 0)
 	 * @param size Nombre d'octets
-	 * @return NK_CREATED, NK_ALREADY_EXISTS (rien n'est touché) ou NK_FAILED (rien ne reste ; aussi rendu si `path` est nul ou vide, ou si `data` est nul avec `size` > 0)
+	 * @return NK_CREATED, NK_ALREADY_EXISTS (rien n'est touché) ou NK_FAILED (rien ne reste ; aussi rendu si `path` est
+	 * nul ou vide, ou si `data` est nul avec `size` > 0)
 	 * @note Si l'écriture échoue après la création, le fichier que CET appel vient de créer est retiré (il n'a jamais
 	 *       contenu que des octets partiels de cet appel) et le résultat est NK_FAILED.
 	 */
 	NKENTSEU_FILESYSTEM_API NkCreateExclusiveResult NkFileCreateExclusive(const char *path, const void *data,
-																		   usize size);
+																		  usize size);
 
 	/**
 	 * @fn NkFileExclusiveMutation

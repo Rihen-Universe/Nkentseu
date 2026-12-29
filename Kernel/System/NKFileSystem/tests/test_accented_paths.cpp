@@ -1,6 +1,9 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// test_accented_paths.cpp
 // =============================================================================
-// test_accented_paths.cpp — NKFileSystem sur un chemin ACCENTUE (22/10).
+// Description :
+//   NKFileSystem sur un chemin ACCENTUE (22/10).
 //
 // Le contrat du moteur : un chemin `const char*` est en UTF-8. Sous Windows, les API « A » (GetFileAttributesA,
 // CreateDirectoryA, FindFirstFileA...) le lisaient dans la page de code locale : un dossier « Été 2026 » etait
@@ -9,6 +12,10 @@
 // l'ecriture et la lecture, le listage (noms rendus en UTF-8 exact), les attributs et les dates, le chemin absolu,
 // la surveillance (Windows), la suppression.
 // Contre-epreuve : NK_FS_MUTATION=ansi (tout par la page de code locale, le comportement d'avant) -> ROUGE.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>
@@ -20,10 +27,10 @@
 #include "NKFileSystem/NkFileWatcher.h"
 
 #if defined(_WIN32)
-	#include <windows.h>
-	#ifdef GetFileAttributes // la macro de windows.h masquerait NkFileSystem::GetFileAttributes
-		#undef GetFileAttributes
-	#endif
+#include <windows.h>
+#ifdef GetFileAttributes // la macro de windows.h masquerait NkFileSystem::GetFileAttributes
+#undef GetFileAttributes
+#endif
 #endif
 
 using namespace nkentseu;
@@ -33,9 +40,11 @@ namespace {
 	NkString NkTcaRoot() {
 		return NkPath::GetTempDirectory().ToString() + "/nk_fs_accents";
 	}
+
 	NkString NkTcaFolder() {
 		return NkTcaRoot() + "/\xC3\x89t\xC3\xA9 2026 \xC3\xA0 l'\xC5\x93il"; // « Été 2026 à l'œil »
 	}
+
 	bool NkTcaContains(const NkVector<NkString> &v, const NkString &name) {
 		for (usize i = 0; i < v.Size(); ++i)
 			if (NkPath(v[i].CStr()).GetFileName() == name)
@@ -47,6 +56,7 @@ namespace {
 		public:
 			int events = 0;
 			bool sawName = false;
+
 			void OnFileChanged(const NkFileChangeEvent &e) override {
 				++events;
 				if (e.Path.Contains("nouveau \xC3\xA9.txt"))
@@ -73,9 +83,11 @@ TEST_CASE(NKFileSystemAccents, CreateWriteListDelete) {
 	// listage : le fichier et le dossier, leurs noms en UTF-8 EXACT
 	ASSERT_TRUE(NkTcaContains(NkDirectory::GetFiles(folder.CStr(), "*"), fileName));
 	ASSERT_TRUE(NkTcaContains(NkDirectory::GetFiles(folder.CStr(), "*.txt"), fileName));
-	ASSERT_TRUE(NkTcaContains(NkDirectory::GetDirectories(NkTcaRoot().CStr(), "*"), NkPath(folder.CStr()).GetFileName()));
+	ASSERT_TRUE(
+		NkTcaContains(NkDirectory::GetDirectories(NkTcaRoot().CStr(), "*"), NkPath(folder.CStr()).GetFileName()));
 	{
-		const NkVector<NkDirectoryEntry> es = NkDirectory::GetEntries(folder.CStr(), "*", NkSearchOption::NK_TOP_DIRECTORY_ONLY);
+		const NkVector<NkDirectoryEntry> es =
+			NkDirectory::GetEntries(folder.CStr(), "*", NkSearchOption::NK_TOP_DIRECTORY_ONLY);
 		bool seen = false;
 		for (usize i = 0; i < es.Size(); ++i)
 			if (es[i].Name == fileName && es[i].IsFile)

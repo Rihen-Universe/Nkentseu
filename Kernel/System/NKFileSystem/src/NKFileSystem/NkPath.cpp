@@ -1,16 +1,20 @@
-// =============================================================================
-// NKFileSystem/NkPath.cpp
-// Implémentation de la classe NkPath.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkPath.cpp
+// =============================================================================
+// Description :
+//   Implémentation de la classe NkPath.
+//
+// Caractéristiques :
 //  - Normalisation automatique des séparateurs vers '/' en interne
 //  - Décomposition et transformation sans dépendance STL
 //  - Gestion cross-platform via détection de plateforme NKPlatform
 //  - Validation des chemins : rejet des caractères interdits Windows/Unix
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Date     : 2024-2026
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 // -------------------------------------------------------------------------
@@ -23,9 +27,9 @@
 
 #include "pch.h"
 #include "NKFileSystem/NkPath.h"
-#include "NKFileSystem/NkFile.h"	   // LocateResource : Exists (et le paquet Android)
+#include "NKFileSystem/NkFile.h"	  // LocateResource : Exists (et le paquet Android)
 #include "NKFileSystem/NkDirectory.h" // LocateResource : Exists d'un dossier
-#include "NKLogger/NkLog.h"			   // LocateResource : la liste des dossiers essayes
+#include "NKLogger/NkLog.h"			  // LocateResource : la liste des dossiers essayes
 
 // En-têtes C standard pour les fonctions système
 #include <cstdlib>
@@ -787,6 +791,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

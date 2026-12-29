@@ -1,8 +1,11 @@
-// =============================================================================
-// NKFileSystem/NkFileWatcher.h
-// Surveillance cross-platform des changements de fichiers/répertoires.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkFileWatcher.h
+// =============================================================================
+// Description :
+//   Surveillance cross-platform des changements de fichiers/répertoires.
+//
+// Caractéristiques :
 //  - Abstraction des APIs natives : inotify (Linux), ReadDirectoryChangesW (Windows)
 //  - Fallback silencieux sur Web/EMSCRIPTEN (pas de surveillance active)
 //  - Callback orienté objet via interface NkFileWatcherCallback
@@ -14,9 +17,10 @@
 //  - PAS de NKENTSEU_FILESYSTEM_API sur les méthodes (l'export de classe suffit)
 //  - PAS de macro sur les fonctions inline définies dans le header
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Date     : 2024-2026
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 /**
@@ -62,7 +66,8 @@ namespace nkentseu {
 		NK_DELETED,			 ///< Fichier ou répertoire supprimé.
 		NK_MODIFIED,		 ///< Contenu du fichier modifié.
 		NK_RENAMED,			 ///< Fichier ou répertoire renommé ou déplacé.
-		NK_ATTRIBUTE_CHANGED ///< Métadonnées modifiées (permissions, date, etc.) ; rendu par Linux seulement, Windows rend NK_MODIFIED.
+		NK_ATTRIBUTE_CHANGED ///< Métadonnées modifiées (permissions, date, etc.) ; rendu par Linux seulement, Windows
+							 ///< rend NK_MODIFIED.
 	};
 
 	// =====================================================================
@@ -78,8 +83,10 @@ namespace nkentseu {
 	struct NKENTSEU_FILESYSTEM_CLASS_EXPORT NkFileChangeEvent {
 			NkFileChangeType Type; ///< Type de l'événement survenu.
 			NkString Path;		   ///< Chemin complet de l'élément concerné.
-			NkString OldPath;	   ///< Ancien chemin : renseigné sur le NK_RENAMED du nouveau nom (Windows et Linux ; vide sous macOS). Un renommage arrive toujours en deux événements, l'ancien nom puis le nouveau.
-			nk_int64 Timestamp;	   ///< Horodatage de l'événement (epoch Unix).
+			NkString
+				OldPath; ///< Ancien chemin : renseigné sur le NK_RENAMED du nouveau nom (Windows et Linux ; vide sous
+						 ///< macOS). Un renommage arrive toujours en deux événements, l'ancien nom puis le nouveau.
+			nk_int64 Timestamp; ///< Horodatage de l'événement (epoch Unix).
 
 			// -------------------------------------------------------------
 			// Constructeurs
@@ -142,8 +149,8 @@ namespace nkentseu {
 	 *        Un fil dédié, démarré par Start() et arrêté par Stop() (et par le destructeur),
 	 *        attend les notifications du système (ReadDirectoryChangesW sous Windows,
 	 *        inotify sous Linux, kqueue sous macOS ; rien sous Emscripten) et appelle le callback
-	 *        utilisateur depuis ce fil. Windows et Linux suivent les sous-répertoires en mode récursif ; macOS non (à faire).
-	 *        Le watcher ne possède pas le callback ; le chemin surveillé est copié.
+	 *        utilisateur depuis ce fil. Windows et Linux suivent les sous-répertoires en mode récursif ; macOS non (à
+	 * faire). Le watcher ne possède pas le callback ; le chemin surveillé est copié.
 	 */
 	class NKENTSEU_FILESYSTEM_CLASS_EXPORT NkFileWatcher {
 		private:
@@ -258,8 +265,11 @@ namespace nkentseu {
 			 * @brief Démarre la surveillance asynchrone en arrière-plan.
 			 * @return true si le démarrage a réussi, false en cas d'erreur (chemin invalide, callback null, etc.).
 			 * @pre Un chemin non vide et un callback non-null doivent être configurés (sinon Start rend false).
-			 * @note Rend true sans rien faire si la surveillance est déjà active ; sous Emscripten, rend true mais ne surveille rien.
-			 * @note Sous Linux et Windows, Start rend false (et IsWatching reste false) si le dossier ne peut pas être ouvert. Sous macOS, le fil se termine en silence : Start a déjà rendu true et IsWatching reste true (à faire).
+			 * @note Rend true sans rien faire si la surveillance est déjà active ; sous Emscripten, rend true mais ne
+			 * surveille rien.
+			 * @note Sous Linux et Windows, Start rend false (et IsWatching reste false) si le dossier ne peut pas être
+			 * ouvert. Sous macOS, le fil se termine en silence : Start a déjà rendu true et IsWatching reste true (à
+			 * faire).
 			 */
 			bool Start();
 
@@ -823,6 +833,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

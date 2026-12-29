@@ -1,16 +1,20 @@
-// =============================================================================
-// NKFileSystem/NkFileSystem.cpp
-// Implémentation des utilitaires système de fichiers cross-platform.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkFileSystem.cpp
+// =============================================================================
+// Description :
+//   Implémentation des utilitaires système de fichiers cross-platform.
+//
+// Caractéristiques :
 //  - Abstraction des APIs natives via guards conditionnels (_WIN32, POSIX)
 //  - Conversion systématique des chemins via NkPath pour cohérence interne
 //  - Timestamps normalisés en epoch Unix pour portabilité des métadonnées
 //  - Gestion défensive : vérifications null, retours silencieux en cas d'erreur
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Date     : 2024-2026
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 // -------------------------------------------------------------------------
@@ -119,8 +123,8 @@ namespace nkentseu {
 						info.Label = volumeName;
 
 						// Mapping du nom de FS vers NkFileSystemType
-						// CORRIGE 25/12/2026 : la correspondance est maintenant GetFileSystemTypeFromName (eprouvee sans
-						// disque) ; elle reconnait aussi les valeurs d'enumeration qui n'etaient jamais produites.
+						// CORRIGE 25/12/2026 : la correspondance est maintenant GetFileSystemTypeFromName (eprouvee
+						// sans disque) ; elle reconnait aussi les valeurs d'enumeration qui n'etaient jamais produites.
 						// Ancien code, garde :
 						//   if (strcmp(fileSystemName, "NTFS") == 0) { info.Type = NkFileSystemType::NK_NTFS; }
 						//   else if (strcmp(fileSystemName, "FAT32") == 0) { info.Type = NkFileSystemType::NK_FAT32; }
@@ -263,8 +267,9 @@ namespace nkentseu {
 		}
 
 		// Lecture des timestamps via GetFileTime (nécessite handle de fichier)
-		HANDLE hFile = l.ok ? CreateFileW(l.w, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL)
-							: INVALID_HANDLE_VALUE;
+		HANDLE hFile =
+			l.ok ? CreateFileW(l.w, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL)
+				 : INVALID_HANDLE_VALUE;
 
 		if (hFile != INVALID_HANDLE_VALUE) {
 			FILETIME creation;
@@ -340,7 +345,8 @@ namespace nkentseu {
 		}
 		const DWORD current = GetFileAttributesW(l.w);
 		if (current != INVALID_FILE_ATTRIBUTES) {
-			const DWORD managed = FILE_ATTRIBUTE_READONLY | FILE_ATTRIBUTE_HIDDEN | FILE_ATTRIBUTE_SYSTEM | FILE_ATTRIBUTE_ARCHIVE;
+			const DWORD managed =
+				FILE_ATTRIBUTE_READONLY | FILE_ATTRIBUTE_HIDDEN | FILE_ATTRIBUTE_SYSTEM | FILE_ATTRIBUTE_ARCHIVE;
 			winAttrs |= (current & ~managed);
 			// SetFileAttributesW refuse un 0 nu : FILE_ATTRIBUTE_NORMAL quand plus rien n'est posé
 			if (winAttrs & ~static_cast<DWORD>(FILE_ATTRIBUTE_DIRECTORY)) {
@@ -443,8 +449,8 @@ namespace nkentseu {
 #ifdef _WIN32
 		// Windows : modification via SetFileTime avec handle en écriture d'attributs (22/10 : API LARGE)
 		const NkFsLarge l(path);
-		HANDLE hFile = l.ok ? CreateFileW(l.w, FILE_WRITE_ATTRIBUTES, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING,
-										  FILE_ATTRIBUTE_NORMAL, NULL)
+		HANDLE hFile = l.ok ? CreateFileW(l.w, FILE_WRITE_ATTRIBUTES, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL,
+										  OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL)
 							: INVALID_HANDLE_VALUE;
 
 		if (hFile == INVALID_HANDLE_VALUE) {
@@ -480,8 +486,8 @@ namespace nkentseu {
 #ifdef _WIN32
 		// Windows : même pattern que SetCreationTime, mais pour le champ d'accès (22/10 : API LARGE)
 		const NkFsLarge l(path);
-		HANDLE hFile = l.ok ? CreateFileW(l.w, FILE_WRITE_ATTRIBUTES, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING,
-										  FILE_ATTRIBUTE_NORMAL, NULL)
+		HANDLE hFile = l.ok ? CreateFileW(l.w, FILE_WRITE_ATTRIBUTES, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL,
+										  OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL)
 							: INVALID_HANDLE_VALUE;
 
 		if (hFile == INVALID_HANDLE_VALUE) {
@@ -523,8 +529,8 @@ namespace nkentseu {
 #ifdef _WIN32
 		// Windows : même pattern, application sur le champ de dernière écriture (22/10 : API LARGE)
 		const NkFsLarge l(path);
-		HANDLE hFile = l.ok ? CreateFileW(l.w, FILE_WRITE_ATTRIBUTES, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING,
-										  FILE_ATTRIBUTE_NORMAL, NULL)
+		HANDLE hFile = l.ok ? CreateFileW(l.w, FILE_WRITE_ATTRIBUTES, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL,
+										  OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL)
 							: INVALID_HANDLE_VALUE;
 
 		if (hFile == INVALID_HANDLE_VALUE) {
@@ -728,25 +734,36 @@ namespace nkentseu {
 	// =============================================================================
 
 	NkFileSystemType NkFileSystem::GetFileSystemTypeFromName(const char *name) {
-		if (!name) return NkFileSystemType::NK_UNKNOW;
+		if (!name)
+			return NkFileSystemType::NK_UNKNOW;
 		// Comparaison sans casse, sans dépendre d'une fonction propre à une plateforme
 		auto same = [](const char *a, const char *b) {
 			while (*a && *b) {
 				char ca = (*a >= 'A' && *a <= 'Z') ? static_cast<char>(*a + 32) : *a;
 				char cb = (*b >= 'A' && *b <= 'Z') ? static_cast<char>(*b + 32) : *b;
-				if (ca != cb) return false;
-				++a; ++b;
+				if (ca != cb)
+					return false;
+				++a;
+				++b;
 			}
 			return *a == *b;
 		};
-		if (same(name, "NTFS")) return NkFileSystemType::NK_NTFS;
-		if (same(name, "FAT32")) return NkFileSystemType::NK_FAT32;
-		if (same(name, "exFAT")) return NkFileSystemType::NK_EXFAT;
-		if (same(name, "ext4")) return NkFileSystemType::NK_EXT4;
-		if (same(name, "ext3")) return NkFileSystemType::NK_EXT3;
-		if (same(name, "HFS") || same(name, "HFS+")) return NkFileSystemType::NK_HFS;
-		if (same(name, "APFS")) return NkFileSystemType::NK_APFS;
-		if (same(name, "NFS") || same(name, "SMB") || same(name, "CIFS")) return NkFileSystemType::NK_NETWORK;
+		if (same(name, "NTFS"))
+			return NkFileSystemType::NK_NTFS;
+		if (same(name, "FAT32"))
+			return NkFileSystemType::NK_FAT32;
+		if (same(name, "exFAT"))
+			return NkFileSystemType::NK_EXFAT;
+		if (same(name, "ext4"))
+			return NkFileSystemType::NK_EXT4;
+		if (same(name, "ext3"))
+			return NkFileSystemType::NK_EXT3;
+		if (same(name, "HFS") || same(name, "HFS+"))
+			return NkFileSystemType::NK_HFS;
+		if (same(name, "APFS"))
+			return NkFileSystemType::NK_APFS;
+		if (same(name, "NFS") || same(name, "SMB") || same(name, "CIFS"))
+			return NkFileSystemType::NK_NETWORK;
 		return NkFileSystemType::NK_UNKNOW;
 	}
 
@@ -913,6 +930,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================
