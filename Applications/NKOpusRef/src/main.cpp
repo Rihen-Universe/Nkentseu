@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKOpusRef — harnais de validation du décodeur Opus/CELT de NKMedia.
 // -----------------------------------------------------------------------------
@@ -8,7 +11,7 @@
 //
 //   NKOpusRef.exe <clip_opus> <ref48k.wav>
 //
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen — LICENCE : usage régi par le fichier LICENSE à la racine du dépôt
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech (licence : fichier LICENSE à la racine du dépôt)
 // =============================================================================
 #include "NKMedia/NkMediaProbe.h"
 #include "NKMedia/NkMediaDemux.h"
@@ -48,8 +51,8 @@ int main(int argc, char **argv) {
 		return 1;
 	}
 	const media::NkMediaTrack *au = info.FirstAudio();
-	printf("Clip : %s | %s | codec=%s | %d paquets\n", argv[1], info.ContainerName(),
-		   au ? au->codec.CStr() : "?", (int)packets.Size());
+	printf("Clip : %s | %s | codec=%s | %d paquets\n", argv[1], info.ContainerName(), au ? au->codec.CStr() : "?",
+		   (int)packets.Size());
 	if (!au || au->codec != NkString("opus")) {
 		printf("[ERREUR] ce harnais ne gère que l'Opus (CELT). Codec = %s\n", au ? au->codec.CStr() : "?");
 		return 1;
