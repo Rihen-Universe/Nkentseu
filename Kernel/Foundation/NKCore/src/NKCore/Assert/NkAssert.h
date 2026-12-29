@@ -1,8 +1,11 @@
-﻿// =============================================================================
-// NKCore/Assert/NkAssert.h
-// Macros d'assertions runtime et compile-time pour débogage et validation.
+﻿// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkAssert.h
+// =============================================================================
+// Description :
+//   Macros d'assertions runtime et compile-time pour débogage et validation.
+//
+// Caractéristiques :
 //  - Macro NKENTSEU_ASSERT() pour assertions conditionnelles en debug
 //  - Macro NKENTSEU_ASSERT_MSG() avec message personnalisé pour contexte
 //  - Macro NKENTSEU_VERIFY() pour validations toujours exécutées (même en release)
@@ -18,9 +21,9 @@
 //  - Utilise NKCore/NkConfig.h pour NKENTSEU_ENABLE_ASSERTS et autres flags
 //  - Utilise NKCore/NkPlatform.h pour NKENTSEU_FILE_NAME, NKENTSEU_LINE_NUMBER, etc.
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 /**
@@ -122,9 +125,9 @@
 		if (!(condition)) {                                                                                            \
 			nkentseu::NkAssertionInfo info = {#condition, message, file, static_cast<nkentseu::nk_int32>(line), func}; \
 			nkentseu::NkAssertAction action = nkentseu::NkAssertHandler::HandleAssertion(info);                        \
-			if (action == nkentseu::NkAssertAction::NK_AssertAction_Break) {                                                        \
+			if (action == nkentseu::NkAssertAction::NK_AssertAction_Break) {                                           \
 				NKENTSEU_DEBUG_BREAK();                                                                                \
-			} else if (action == nkentseu::NkAssertAction::NK_AssertAction_Abort) {                                                 \
+			} else if (action == nkentseu::NkAssertAction::NK_AssertAction_Abort) {                                    \
 				::abort();                                                                                             \
 			}                                                                                                          \
 		}                                                                                                              \
@@ -328,6 +331,6 @@
 #endif // NKENTSEU_CORE_NKASSERT_H_INCLUDED
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

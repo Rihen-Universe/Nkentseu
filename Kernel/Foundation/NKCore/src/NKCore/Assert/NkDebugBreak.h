@@ -1,8 +1,11 @@
-// =============================================================================
-// NKCore/Assert/NkDebugBreak.h
-// Macro portable pour point d'arrêt débogueur multi-plateforme.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkDebugBreak.h
+// =============================================================================
+// Description :
+//   Macro portable pour point d'arrêt débogueur multi-plateforme.
+//
+// Caractéristiques :
 //  - Macro NKENTSEU_DEBUGBREAK() pour interruption contrôlée du débogueur
 //  - Détection automatique du compilateur (MSVC, GCC, Clang) et architecture
 //  - Implémentations spécifiques : __debugbreak(), int $0x03, __builtin_trap(), SIGTRAP
@@ -16,9 +19,9 @@
 //  - Utilise NKPlatform/NkArchDetect.h (indirectement) pour détection CPU
 //  - Header-only : aucune implémentation .cpp requise
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 /**
@@ -269,6 +272,6 @@
 #endif // NKENTSEU_CORE_NKDEBUGBREAK_H_INCLUDED
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

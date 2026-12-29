@@ -1,8 +1,11 @@
-// =============================================================================
-// NKCore/NkConfig.h
-// Configuration globale du framework NKCore.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkConfig.h
+// =============================================================================
+// Description :
+//   Configuration globale du framework NKCore.
+//
+// Caractéristiques :
 //  - Définition centralisée des modes de build (Debug/Release/Distribution)
 //  - Configuration conditionnelle des fonctionnalités (assertions, logging, profiling)
 //  - Constantes pour allocateurs, conteneurs, mathématiques, strings
@@ -17,9 +20,9 @@
 //  - Utilise NKCore/NkCGXDetect.h pour configuration graphique
 //  - Utilise NKCore/NkMacros.h pour utilitaires de préprocesseur
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 /**
@@ -1197,6 +1200,6 @@
 #endif // NKENTSEU_CORE_NKCONFIG_H_INCLUDED
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

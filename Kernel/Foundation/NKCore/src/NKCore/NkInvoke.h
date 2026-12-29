@@ -1,8 +1,11 @@
-// =============================================================================
-// NKCore/NkInvoke.h
-// Implémentation portable de std::invoke avec détection compile-time.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkInvoke.h
+// =============================================================================
+// Description :
+//   Implémentation portable de std::invoke avec détection compile-time.
+//
+// Caractéristiques :
 //  - Fonction NkInvoke() inspirée de std::invoke (C++17) pour appel uniforme
 //  - Support des fonctions libres, pointeurs de fonction, lambdas, functors
 //  - Support des pointeurs de membre (fonctions et données) avec résolution d'objet
@@ -18,9 +21,9 @@
 //  - Compatible C++14+ avec support constexpr et noexcept propagation
 //  - Header-only : aucune implémentation .cpp requise
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 /**
@@ -186,7 +189,8 @@ namespace nkentseu {
 												!traits::NkIsMemberObjectPointer_v<traits::NkRemoveReference_t<F>>,
 											int> = 0>
 	constexpr auto
-	NkInvoke(F &&function, Args &&...args) noexcept(noexcept(traits::NkForward<F>(function)(traits::NkForward<Args>(args)...)))
+	NkInvoke(F &&function,
+			 Args &&...args) noexcept(noexcept(traits::NkForward<F>(function)(traits::NkForward<Args>(args)...)))
 		-> decltype(traits::NkForward<F>(function)(traits::NkForward<Args>(args)...)) {
 		return traits::NkForward<F>(function)(traits::NkForward<Args>(args)...);
 	}
@@ -209,9 +213,11 @@ namespace nkentseu {
 	template <
 		typename MemFn, typename Obj, typename... Args,
 		typename traits::NkEnableIf_t<traits::NkIsMemberFunctionPointer_v<traits::NkRemoveReference_t<MemFn>>, int> = 0>
-	constexpr auto NkInvoke(MemFn &&memberFunction, Obj &&object, Args &&...args) noexcept(noexcept(
-		(detail::NkInvokeObject(traits::NkForward<Obj>(object)).*memberFunction)(traits::NkForward<Args>(args)...)))
-		-> decltype((detail::NkInvokeObject(traits::NkForward<Obj>(object)).*memberFunction)(traits::NkForward<Args>(args)...)) {
+	constexpr auto NkInvoke(MemFn &&memberFunction, Obj &&object,
+							Args &&...args) noexcept(noexcept((detail::NkInvokeObject(traits::NkForward<Obj>(object)).*
+															   memberFunction)(traits::NkForward<Args>(args)...)))
+		-> decltype((detail::NkInvokeObject(traits::NkForward<Obj>(object)).*
+					 memberFunction)(traits::NkForward<Args>(args)...)) {
 		return (detail::NkInvokeObject(traits::NkForward<Obj>(object)).*
 				memberFunction)(traits::NkForward<Args>(args)...);
 	}
@@ -233,7 +239,8 @@ namespace nkentseu {
 		typename MemObj, typename Obj,
 		typename traits::NkEnableIf_t<traits::NkIsMemberObjectPointer_v<traits::NkRemoveReference_t<MemObj>>, int> = 0>
 	constexpr auto
-	NkInvoke(MemObj &&memberObject, Obj &&object) noexcept(noexcept(detail::NkInvokeObject(traits::NkForward<Obj>(object)).*memberObject))
+	NkInvoke(MemObj &&memberObject,
+			 Obj &&object) noexcept(noexcept(detail::NkInvokeObject(traits::NkForward<Obj>(object)).*memberObject))
 		-> decltype(detail::NkInvokeObject(traits::NkForward<Obj>(object)).*memberObject) {
 		return detail::NkInvokeObject(traits::NkForward<Obj>(object)).*memberObject;
 	}
@@ -361,6 +368,6 @@ namespace nkentseu {
 #endif // NKENTSEU_CORE_NKINVOKE_H_INCLUDED
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

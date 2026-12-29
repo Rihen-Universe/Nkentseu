@@ -1,5 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// NKCore/NkExport.h — Alias vers NkCoreApi.h (export/import NKCore)
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkExport.h
+// =============================================================================
+// Description :
+//   Alias vers NkCoreApi.h (export/import NKCore).
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
 /**
  * @file NkExport.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis

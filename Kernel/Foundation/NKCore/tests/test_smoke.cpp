@@ -1,4 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// test_smoke.cpp
+// =============================================================================
+// Description :
+//   Essais rapides des briques de NKCore : optionnel, variant, atomique, bits, octet.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
+
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>
 
@@ -51,7 +62,10 @@ TEST_CASE(NKCoreSmoke, VariantSetAndVisit) {
 	ASSERT_TRUE(v.HoldsAlternative<float>());
 
 	float visited = 0.0f;
-	v.Visit([&](auto &x) { visited = static_cast<float>(x); });
+	v.Visit([&](auto &x) {
+		// Le visiteur recopie la valeur active.
+		visited = static_cast<float>(x);
+	});
 
 	ASSERT_NEAR(3.5f, visited, 0.0001f);
 }

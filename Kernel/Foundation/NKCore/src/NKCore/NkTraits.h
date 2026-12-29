@@ -1,8 +1,11 @@
-// =============================================================================
-// NKCore/NkTraits.h
-// Implémentation portable des traits de type C++ pour le framework NKCore.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkTraits.h
+// =============================================================================
+// Description :
+//   Implémentation portable des traits de type C++ pour le framework NKCore.
+//
+// Caractéristiques :
 //  - Réimplémentation complète des std::type_traits sans dépendance STL
 //  - Support C++11+ avec fallbacks pour les compilateurs anciens
 //  - Traits supplémentaires pour les types NKCore (NkIsCharacterType, etc.)
@@ -10,9 +13,9 @@
 //  - Compatibilité avec les types NKCore (nk_int8, nk_uint32, etc.)
 //  - Namespace nkentseu::traits avec alias nkentseu::traits_alias
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 /**
@@ -61,11 +64,11 @@
 // n'a `__has_builtin` que depuis VS2022, et il répondrait « non » à des
 // primitives qu'il possède.
 #if defined(_MSC_VER)
-#	define NK_HAS_INTRINSIC(primitive) 1
+#define NK_HAS_INTRINSIC(primitive) 1
 #elif defined(__has_builtin)
-#	define NK_HAS_INTRINSIC(primitive) __has_builtin(primitive)
+#define NK_HAS_INTRINSIC(primitive) __has_builtin(primitive)
 #else
-#	define NK_HAS_INTRINSIC(primitive) 0
+#define NK_HAS_INTRINSIC(primitive) 0
 #endif
 
 // `<type_traits>` disponible : le repli exact, quand la primitive manque.
@@ -76,9 +79,9 @@
 // approximation, et une approximation vaut mieux qu'une erreur de compilation —
 // d'où l'ordre des trois niveaux.
 #if defined(__cplusplus) && __cplusplus >= 201103L
-#	define NK_A_TYPE_TRAITS 1
+#define NK_A_TYPE_TRAITS 1
 #else
-#	define NK_A_TYPE_TRAITS 0
+#define NK_A_TYPE_TRAITS 0
 #endif
 
 // -------------------------------------------------------------------------
@@ -1171,8 +1174,8 @@ namespace nkentseu {
 
 			public:
 				/**
-				 * @brief Le type « dégradé », comme un argument passé par valeur : tableau -> pointeur, fonction -> pointeur
-				 * de fonction, sinon T sans référence, const ni volatile.
+				 * @brief Le type « dégradé », comme un argument passé par valeur : tableau -> pointeur, fonction ->
+				 * pointeur de fonction, sinon T sans référence, const ni volatile.
 				 */
 				using type = NkConditional_t<NkIsArray_v<U>, NkAddPointer_t<NkRemoveExtent_t<U>>,
 											 NkConditional_t<NkIsFunction_v<U>, NkAddPointer_t<U>, NkRemoveCV_t<U>>>;
@@ -1452,7 +1455,8 @@ namespace nkentseu {
 #if NK_HAS_INTRINSIC(__is_base_of)
 		template <typename Base, typename Derived> struct NkIsBaseOf : NkBoolConstant<__is_base_of(Base, Derived)> {};
 #elif NK_A_TYPE_TRAITS
-		template <typename Base, typename Derived> struct NkIsBaseOf : NkBoolConstant<std::is_base_of<Base, Derived>::value> {};
+		template <typename Base, typename Derived>
+		struct NkIsBaseOf : NkBoolConstant<std::is_base_of<Base, Derived>::value> {};
 #else
 		// Faux pour tout : à défaut de savoir, on ne prétend pas.
 		template <typename Base, typename Derived> struct NkIsBaseOf : NkFalseType {};
@@ -1541,27 +1545,31 @@ namespace nkentseu {
 		 * @struct NkIsMemberObjectPointer
 		 *
 		 * Un pointeur de membre s'écrit `M C::*`. C'est un pointeur de fonction membre si M est un type de fonction, un
-		 * pointeur de donnée membre sinon. Un type de fonction ne porte pas de const/volatile : c'est ce qui les distingue.
+		 * pointeur de donnée membre sinon. Un type de fonction ne porte pas de const/volatile : c'est ce qui les
+		 * distingue.
 		 */
 		namespace detail {
 			template <typename T> struct NkMemberPointerDesc {
-				static constexpr bool isMember = false;
-				static constexpr bool isFunction = false;
+					static constexpr bool isMember = false;
+					static constexpr bool isFunction = false;
 			};
+
 			template <typename M, typename C> struct NkMemberPointerDesc<M C::*> {
-				static constexpr bool isMember = true;
-				static constexpr bool isFunction = NkIsSame<const M, M>::value && NkIsSame<volatile M, M>::value;
+					static constexpr bool isMember = true;
+					static constexpr bool isFunction = NkIsSame<const M, M>::value && NkIsSame<volatile M, M>::value;
 			};
 		} // namespace detail
 
 		template <typename T>
-		struct NkIsMemberFunctionPointer
-			: NkBoolConstant<detail::NkMemberPointerDesc<NkRemoveCV_t<T>>::isMember && detail::NkMemberPointerDesc<NkRemoveCV_t<T>>::isFunction> {};
+		struct NkIsMemberFunctionPointer : NkBoolConstant<detail::NkMemberPointerDesc<NkRemoveCV_t<T>>::isMember &&
+														  detail::NkMemberPointerDesc<NkRemoveCV_t<T>>::isFunction> {};
+
 		template <typename T> inline constexpr bool NkIsMemberFunctionPointer_v = NkIsMemberFunctionPointer<T>::value;
 
 		template <typename T>
-		struct NkIsMemberObjectPointer
-			: NkBoolConstant<detail::NkMemberPointerDesc<NkRemoveCV_t<T>>::isMember && !detail::NkMemberPointerDesc<NkRemoveCV_t<T>>::isFunction> {};
+		struct NkIsMemberObjectPointer : NkBoolConstant<detail::NkMemberPointerDesc<NkRemoveCV_t<T>>::isMember &&
+														!detail::NkMemberPointerDesc<NkRemoveCV_t<T>>::isFunction> {};
+
 		template <typename T> inline constexpr bool NkIsMemberObjectPointer_v = NkIsMemberObjectPointer<T>::value;
 
 		/**
@@ -1570,7 +1578,8 @@ namespace nkentseu {
 		 * @tparam T Type à vérifier
 		 * @ingroup ConstructibilityTraits
 		 *
-		 * Retourne true si T peut être copié via memcpy (intrinsèque du compilateur ; repli : arithmétique ou pointeur).
+		 * Retourne true si T peut être copié via memcpy (intrinsèque du compilateur ; repli : arithmétique ou
+		 * pointeur).
 		 */
 #if NK_HAS_INTRINSIC(__is_trivially_copyable)
 		template <typename T> struct NkIsTriviallyCopyable : NkBoolConstant<__is_trivially_copyable(T)> {};
@@ -1668,7 +1677,8 @@ namespace nkentseu {
 #if NK_HAS_INTRINSIC(__is_trivially_destructible)
 		template <typename T> inline constexpr bool NkIsTriviallyDestructible = __is_trivially_destructible(T);
 #elif NK_A_TYPE_TRAITS
-		template <typename T> inline constexpr bool NkIsTriviallyDestructible = std::is_trivially_destructible<T>::value;
+		template <typename T>
+		inline constexpr bool NkIsTriviallyDestructible = std::is_trivially_destructible<T>::value;
 #else
 		// **Faux, et dangereux.** Répondre « oui » pour tout type fait sauter les
 		// destructeurs à qui s'y fie. Conservé faute de mieux en pré-C++11, mais
@@ -1687,7 +1697,8 @@ namespace nkentseu {
 #if NK_HAS_INTRINSIC(__is_trivially_constructible)
 		template <typename T> inline constexpr bool NkIsTriviallyConstructible_v = __is_trivially_constructible(T);
 #elif NK_A_TYPE_TRAITS
-		template <typename T> inline constexpr bool NkIsTriviallyConstructible_v = std::is_trivially_constructible<T>::value;
+		template <typename T>
+		inline constexpr bool NkIsTriviallyConstructible_v = std::is_trivially_constructible<T>::value;
 #else
 		template <typename T> inline constexpr bool NkIsTriviallyConstructible_v = true;
 #endif
@@ -1708,7 +1719,8 @@ namespace nkentseu {
 #if NK_HAS_INTRINSIC(__is_constructible)
 		template <typename T> struct NkIsDefaultConstructible : NkBoolConstant<__is_constructible(T)> {};
 #elif NK_A_TYPE_TRAITS
-		template <typename T> struct NkIsDefaultConstructible : NkBoolConstant<std::is_default_constructible<T>::value> {};
+		template <typename T>
+		struct NkIsDefaultConstructible : NkBoolConstant<std::is_default_constructible<T>::value> {};
 #else
 		// Approximation : « trivialement constructible » implique « constructible »,
 		// mais l'inverse est faux — un type avec constructeur par défaut écrit à la
@@ -1914,6 +1926,6 @@ namespace nkentseu {
 #endif // NKENTSEU_CORE_NKTRAITS_H
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

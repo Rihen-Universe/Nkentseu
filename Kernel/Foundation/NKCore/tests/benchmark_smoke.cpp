@@ -1,4 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// benchmark_smoke.cpp
+// =============================================================================
+// Description :
+//   Bancs de vitesse de NkOptional et de NkAtomic face à la bibliothèque standard.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
+
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>
 
@@ -74,11 +85,20 @@ TEST_CASE(NKCoreBenchmark, AtomicFetchAddNkVsStdAtomic) {
 	options.mStableMode = true;
 
 	auto nkResult = RUN_BENCHMARK_WITH_OPTIONS(
-		"NKCore.NkAtomic.FetchAdd", [&]() { nkSink = nkSink + static_cast<int>(nkCounter.FetchAdd(1)); }, options);
+		"NKCore.NkAtomic.FetchAdd",
+		[&]() {
+			// Incrément atomique maison.
+			nkSink = nkSink + static_cast<int>(nkCounter.FetchAdd(1));
+		},
+		options);
 
 	auto stdResult = RUN_BENCHMARK_WITH_OPTIONS(
 		"NKCore.std::atomic.fetch_add",
-		[&]() { stdSink = stdSink + stdCounter.fetch_add(1, std::memory_order_seq_cst); }, options);
+		[&]() {
+			// Incrément atomique de référence.
+			stdSink = stdSink + stdCounter.fetch_add(1, std::memory_order_seq_cst);
+		},
+		options);
 
 	ASSERT_TRUE(nkResult.mMeanTimeMs > 0.0);
 	ASSERT_TRUE(stdResult.mMeanTimeMs > 0.0);

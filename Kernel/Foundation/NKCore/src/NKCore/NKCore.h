@@ -1,8 +1,11 @@
-// =============================================================================
-// NKCore/NKCore.h
-// Point d'entrée principal du module NKCore.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NKCore.h
+// =============================================================================
+// Description :
+//   Point d'entrée principal du module NKCore.
+//
+// Caractéristiques :
 //  - Fichier "umbrella header" regroupant tous les exports publics du module
 //  - Inclut les types fondamentaux, utilitaires, conteneurs et algorithmes
 //  - Fournit une interface unifiée pour les composants de base du framework
@@ -13,9 +16,9 @@
 //  - Inclut automatiquement NKPlatform/NKPlatform.h pour les dépendances système
 //  - Peut être inclus seul si NKPlatform n'est pas requis
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #pragma once
@@ -41,8 +44,8 @@
  *
  * @note Exemples compilés : Docs/exemples/Foundation/NKCore/.
  * @note Exemple compilé : Docs/exemples/Foundation/NKCore/noyau.cpp (les fragments de a_compiler/NKCore.md)
- * @note Exemples non compilés : Docs/exemples/Foundation/NKCore/a_compiler/NKCore.md (trace des fragments) (l'ancien exemple de ce
- *       bloc, qui citait NkVector et nk_string, y est gardé).
+ * @note Exemples non compilés : Docs/exemples/Foundation/NKCore/a_compiler/NKCore.md (trace des fragments) (l'ancien
+ * exemple de ce bloc, qui citait NkVector et nk_string, y est gardé).
  */
 /** @{ */
 
@@ -183,6 +186,6 @@
 #endif // NKENTSEU_CORE_H_INCLUDED
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

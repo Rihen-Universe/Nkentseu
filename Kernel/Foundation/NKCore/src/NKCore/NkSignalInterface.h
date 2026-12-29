@@ -1,14 +1,20 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkSignalInterface.h
+// =============================================================================
+// Description :
+//   LE SIGNAL ENTRE FILS : « j'ai du neuf a montrer ». Un fil qui ecrit ce que
+//   l'interface lit pendant son dessin (la sortie d'un terminal, une ligne de
+//   construction, la fin d'un tour d'IA) le dit ici ; la coquille de l'interface,
+//   endormie, se reveille et rend une image.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
+
 #pragma once
 // -----------------------------------------------------------------------------
-// @File    Kernel/Foundation/NKCore/src/NKCore/NkSignalInterface.h
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// @Brief   LE SIGNAL ENTRE FILS : « j'ai du neuf a montrer ». Un fil qui ecrit
-//          ce que l'interface lit pendant son dessin (la sortie d'un terminal,
-//          une ligne de construction, la fin d'un tour d'IA) le dit ici ; la
-//          coquille de l'interface, endormie, se reveille et rend une image.
-// @License Proprietary - All Rights Reserved (see LICENSE)
-//
 // (22/12/2026, PLAN_GUI_A_LA_DEMANDE.md, etape 2)
 //   Le rythme « a la demande » dort jusqu'au premier d'un geste, d'un reveil
 //   date ou d'un SIGNAL. Le signal vient d'autres fils, de modules qui ne
@@ -113,13 +119,13 @@ namespace nkentseu {
 	 * producteur est rendu muet par sa contre-épreuve (le témoin ne dépend pas du signal).
 	 */
 	enum NkSourceInterface : int32 {
-		NK_SourceInterface_Pty = 0,	   ///< un terminal a recu une sortie (NkPty::NoterSortieRecue)
-		NK_SourceInterface_Jenga = 1,	   ///< le Jenga embarque de NKCode a pousse une ligne (NkEmbeddedJenga::PushLine)
+		NK_SourceInterface_Pty = 0,		///< un terminal a recu une sortie (NkPty::NoterSortieRecue)
+		NK_SourceInterface_Jenga = 1,	///< le Jenga embarque de NKCode a pousse une ligne (NkEmbeddedJenga::PushLine)
 		NK_SourceInterface_Process = 2, ///< un programme lance par NKCode a ecrit une ligne (NkProcess::Push)
-		NK_SourceInterface_AI = 3,		   ///< un tour d'IA est fini (NKConverse)
-		NK_SourceInterface_Git = 4,	   ///< une commande git est finie (NkGitProc)
-		NK_SourceInterface_Collab = 5,	   ///< la collaboration a recu du neuf (NkCollab)
-		NK_SourceInterface_Count = 6 ///< Nombre de sources (borne des tableaux, pas une source).
+		NK_SourceInterface_AI = 3,		///< un tour d'IA est fini (NKConverse)
+		NK_SourceInterface_Git = 4,		///< une commande git est finie (NkGitProc)
+		NK_SourceInterface_Collab = 5,	///< la collaboration a recu du neuf (NkCollab)
+		NK_SourceInterface_Count = 6	///< Nombre de sources (borne des tableaux, pas une source).
 	};
 
 	namespace signalinterface {
@@ -151,7 +157,8 @@ namespace nkentseu {
 	 * @return L'instant en nanosecondes (horloge du producteur) ; 0 si aucun encore ou si `source` est hors bornes.
 	 */
 	inline int64 NkLastInterfaceSourceInstant(int32 source) noexcept {
-		return (source >= 0 && source < NK_SourceInterface_Count) ? signalinterface::NkSourceInstants()[source].Load() : 0;
+		return (source >= 0 && source < NK_SourceInterface_Count) ? signalinterface::NkSourceInstants()[source].Load()
+																  : 0;
 	}
 
 	/**

@@ -1,8 +1,11 @@
-// =============================================================================
-// NKCore/NkBits.h
-// Manipulation de bits avancée avec optimisations plateforme-spécifiques.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkBits.h
+// =============================================================================
+// Description :
+//   Manipulation de bits avancée avec optimisations plateforme-spécifiques.
+//
+// Caractéristiques :
 //  - Macros NK_POPCOUNT32/64, NK_CTZ32/64, NK_CLZ32/64 avec intrinsics compiler
 //  - Macros NK_BYTESWAP16/32/64 pour changement d'endianness optimisé
 //  - Classe NkBits avec méthodes templates pour opérations bitwise génériques
@@ -17,9 +20,9 @@
 //  - Utilise NKCore/Assert/NkAssert.h pour assertions de débogage
 //  - Compatible avec <intrin.h> sur MSVC, built-ins sur GCC/Clang
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 /**
@@ -902,6 +905,6 @@ namespace nkentseu {
 #endif // NKENTSEU_CORE_NKBITS_H_INCLUDED
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

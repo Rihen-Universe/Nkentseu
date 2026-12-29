@@ -1,7 +1,10 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// banc_sortie_libc.cpp
 // =============================================================================
-// NKCore/bancs/banc_sortie_libc.cpp
-// Le banc de NkSortie CONTRE la libc : même travail, même destination, on
-// compare le temps et les octets écrits.
+// Description :
+//   Le banc de NkSortie CONTRE la libc : même travail, même destination, on
+//   compare le temps et les octets écrits.
 //
 //   banc_sortie_libc <mode> <operation> <n> <fichier-de-mesure>
 //     mode      : nk | libc | nk0 (NkSortie SANS tampon : la contre-épreuve)
@@ -15,9 +18,10 @@
 // Ce banc emploie la bibliothèque standard, et c'est voulu : elle est l'objet
 // de la comparaison (comme NKContainers/tests/test_format_libc.cpp).
 //
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// DATE : 2026-10-22
-// LICENCE : Proprietary - All Rights Reserved (see LICENSE)
+// Date     : 2026-10-22
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 #include "NKCore/Text/NkOutput.h"
 #include "NKCore/Text/NkSnprintf.h"
@@ -65,7 +69,8 @@ int main(int argc, char **argv) {
 	if (std::strcmp(mode, "nk0") == 0)
 		NkOutputSetBufferSize(NkStdStream::NK_StdStream_Output, 0);
 	else if (std::strncmp(mode, "nk", 2) == 0 && mode[2] >= '1' && mode[2] <= '9')
-		NkOutputSetBufferSize(NkStdStream::NK_StdStream_Output, (usize)std::atol(mode + 2) * 1024u); // « nk16 » : 16 Kio
+		NkOutputSetBufferSize(NkStdStream::NK_StdStream_Output,
+							  (usize)std::atol(mode + 2) * 1024u); // « nk16 » : 16 Kio
 	if (!nk)
 		_setmode(_fileno(stdout), _O_BINARY); // « \n » reste « \n », comme NkSortie
 

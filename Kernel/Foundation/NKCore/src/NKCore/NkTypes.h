@@ -1,8 +1,11 @@
-// =============================================================================
-// NKCore/NkTypes.h
-// Définition des types fondamentaux et alias pour le framework NKCore.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkTypes.h
+// =============================================================================
+// Description :
+//   Définition des types fondamentaux et alias pour le framework NKCore.
+//
+// Caractéristiques :
 //  - Types entiers fixes portables (int8, uint32, int64, etc.)
 //  - Types flottants avec précision explicite (float32, float64, float80)
 //  - Types caractères avec support Unicode (char8, char16, char32, wchar)
@@ -14,9 +17,9 @@
 //  - Types avancés : Hash, Handle, ID pour les systèmes internes
 //  - Intégration avec NKPlatform pour détection d'architecture et exports
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 /**
@@ -143,11 +146,11 @@ namespace nkentseu {
 	using uint64 = unsigned __int64;
 #else
 	// GCC/Clang et compatibles : types standards C++
-	using int16 = short;			  ///< Entier signé 16 bits.
-	using uint16 = unsigned short;	  ///< Entier non signé 16 bits.
-	using int32 = int;				  ///< Entier signé 32 bits.
-	using uint32 = unsigned int;	  ///< Entier non signé 32 bits.
-	using int64 = long long;		  ///< Entier signé 64 bits.
+	using int16 = short;			   ///< Entier signé 16 bits.
+	using uint16 = unsigned short;	   ///< Entier non signé 16 bits.
+	using int32 = int;				   ///< Entier signé 32 bits.
+	using uint32 = unsigned int;	   ///< Entier non signé 32 bits.
+	using int64 = long long;		   ///< Entier signé 64 bits.
 	using uint64 = unsigned long long; ///< Entier non signé 64 bits.
 #endif
 
@@ -623,18 +626,18 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	// Types de taille machine
 	// -------------------------------------------------------------------------
-	using nk_size = usize;		 ///< Taille ou nombre d'éléments (non signé, largeur d'un pointeur).
-	using nk_ptrdiff = ptrdiff;	 ///< Différence entre deux pointeurs (signée).
-	using nk_intptr = intptr;	 ///< Entier signé qui peut contenir un pointeur.
-	using nk_uintptr = uintptr;	 ///< Entier non signé qui peut contenir un pointeur.
+	using nk_size = usize;		///< Taille ou nombre d'éléments (non signé, largeur d'un pointeur).
+	using nk_ptrdiff = ptrdiff; ///< Différence entre deux pointeurs (signée).
+	using nk_intptr = intptr;	///< Entier signé qui peut contenir un pointeur.
+	using nk_uintptr = uintptr; ///< Entier non signé qui peut contenir un pointeur.
 
 	// -------------------------------------------------------------------------
 	// Types booléens
 	// -------------------------------------------------------------------------
-	using nk_bool = Bool;		 ///< Booléen du langage (bool).
-	using nk_boolean = Boolean;	 ///< Booléen 8 bits de taille garantie (formats binaires).
-	using nk_bool8 = uint8;		 ///< Booléen stocké sur 8 bits (0 ou 1).
-	using nk_bool32 = bool32;	 ///< Booléen stocké sur 32 bits (alignement GPU, API système).
+	using nk_bool = Bool;		///< Booléen du langage (bool).
+	using nk_boolean = Boolean; ///< Booléen 8 bits de taille garantie (formats binaires).
+	using nk_bool8 = uint8;		///< Booléen stocké sur 8 bits (0 ou 1).
+	using nk_bool32 = bool32;	///< Booléen stocké sur 32 bits (alignement GPU, API système).
 
 	// -------------------------------------------------------------------------
 	// Types caractères
@@ -655,13 +658,13 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	// Types pointeurs
 	// -------------------------------------------------------------------------
-	using nk_ptr = PTR;						///< Pointeur générique.
-	using nk_constbyteptr = ConstBytePtr;	///< Pointeur vers des octets en lecture seule.
-	using nk_constvoidptr = ConstVoidPtr;	///< Pointeur générique en lecture seule.
-	using nk_byteptr = BytePtr;				///< Pointeur vers des octets modifiables.
-	using nk_voidptr = VoidPtr;				///< Pointeur générique modifiable.
-	using nk_uptr = UPTR;					///< Adresse sous forme d'entier non signé.
-	using nk_usize = usize;					///< Autre nom de nk_size.
+	using nk_ptr = PTR;					  ///< Pointeur générique.
+	using nk_constbyteptr = ConstBytePtr; ///< Pointeur vers des octets en lecture seule.
+	using nk_constvoidptr = ConstVoidPtr; ///< Pointeur générique en lecture seule.
+	using nk_byteptr = BytePtr;			  ///< Pointeur vers des octets modifiables.
+	using nk_voidptr = VoidPtr;			  ///< Pointeur générique modifiable.
+	using nk_uptr = UPTR;				  ///< Adresse sous forme d'entier non signé.
+	using nk_usize = usize;				  ///< Autre nom de nk_size.
 
 	// ====================================================================
 	// SECTION 14 : ALIAS COURTS POUR USAGE INTERNE (COMPATIBILITÉ)
@@ -1140,6 +1143,6 @@ namespace nkentseu {
 #endif // NKENTSEU_CORE_NKTYPES_H
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

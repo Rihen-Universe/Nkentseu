@@ -1,8 +1,11 @@
-// =============================================================================
-// NKCore/Assert/NkAssert.cpp
-// Implémentation du gestionnaire d'assertions et callbacks par défaut.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkAssert.cpp
+// =============================================================================
+// Description :
+//   Implémentation du gestionnaire d'assertions et callbacks par défaut.
+//
+// Caractéristiques :
 //  - Définition de la variable statique sAssertCallback pour stockage du handler
 //  - Implémentation des méthodes statiques de NkAssertHandler
 //  - Callback par défaut avec logging stderr et comportement debug/release adaptatif
@@ -15,9 +18,9 @@
 //  - Utilise <cstdio> pour fprintf vers stderr
 //  - Utilise <cstdlib> pour ::abort()
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 // -------------------------------------------------------------------------
@@ -203,6 +206,6 @@ namespace nkentseu {
 // =============================================================================
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

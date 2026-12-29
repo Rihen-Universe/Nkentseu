@@ -1,3 +1,16 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkIGlyphSource.h
+// =============================================================================
+// Description :
+//   Le contrat qui donne les contours d'un glyphe sans savoir quelle bibliothèque
+//   de polices le fournit.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
+
 #pragma once
 /**
  * @file NkIGlyphSource.h
@@ -9,9 +22,6 @@
 // =============================================================================
 // NkIGlyphSource.h — DE QUOI DESSINER UN GLYPHE, SANS SAVOIR QUI LE FOURNIT
 // -----------------------------------------------------------------------------
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// LICENCE : Proprietary - All Rights Reserved (voir LICENSE)
-//
 // =============================================================================
 //  POURQUOI CETTE INTERFACE EXISTE, ET POURQUOI ELLE EST DANS NKCore
 // =============================================================================
@@ -76,7 +86,6 @@ namespace nkentseu {
 			 * @param y Ordonnée du point d'arrivée, Y vers le bas.
 			 */
 			virtual void GlyphLineTo(float32 x, float32 y) noexcept = 0;
-
 
 			/**
 			 * @brief Bezier quadratique (TrueType).

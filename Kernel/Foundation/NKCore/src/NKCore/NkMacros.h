@@ -1,8 +1,17 @@
-// -----------------------------------------------------------------------------
-// NKCore/NkMacros.h — Macros utilitaires générales
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen  Date : 2026  Version : 1.1.0
-// Toutes les macros suivent la convention NKENTSEU_UPPER_SNAKE_CASE.
-// -----------------------------------------------------------------------------
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkMacros.h
+// =============================================================================
+// Description :
+//   Macros utilitaires générales.
+//   Toutes les macros suivent la convention NKENTSEU_UPPER_SNAKE_CASE.
+//
+// Date     : 2026
+// Version  : 1.1.0
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
 
 /**
  * @file NkMacros.h
@@ -276,5 +285,6 @@
 #endif // NKENTSEU_CORE_NKCORE_SRC_NKCORE_NKMACROS_H_INCLUDED
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

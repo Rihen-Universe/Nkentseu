@@ -1,11 +1,15 @@
-// =============================================================================
-// NKCore/Text/NkOutput.cpp
-// Voir NkOutput.h : tampon par flux, politique de vidage de la libc, un appel
-// système par paquet, UTF-8 vers UTF-16 pour la console Windows.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// DATE : 2026-10-22
-// LICENCE : Proprietary - All Rights Reserved (see LICENSE)
+// NkOutput.cpp
+// =============================================================================
+// Description :
+//   Voir NkOutput.h : tampon par flux, politique de vidage de la libc, un appel
+//   système par paquet, UTF-8 vers UTF-16 pour la console Windows.
+//
+// Date     : 2026-10-22
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #include "pch.h"
@@ -25,19 +29,19 @@
 #include <unistd.h>
 #endif
 #if defined(__ANDROID__)
-#include <android/log.h> // (10/12/2026, nkora-unkeny-8) le journal du système : logcat
+#include <android/log.h> // (10/12/2026) le journal du système : logcat
 #endif
 #if defined(__OHOS__)
-// (11/12/2026, harmonyos-1) le journal du système sur HarmonyOS : hilog (lien hilog_ndk.z, NKCore.jenga). Sans lui, les
-// lignes de NkSortie (celles du moteur et du joueur : « [joueur] dorsal graphique », « [Jeu] scène chargée ») n'arrivaient
-// NULLE PART sur HarmonyOS, alors que logcat les a sur Android. Mesuré le 11/12 (harmonyos-2, NKORA dans l'émulateur) :
-// 20 lignes « NkSortie » avec ce correctif, 0 sans. ATTENTION : les Print des SCRIPTS (« [nkora] ECRAN ... ») ne passent
-// PAS par ici (NkJoueurAcheminerPrint, le logger, NkConsoleSink) et restaient absents de hilog le 11/12 : autre chantier.
-// (Ancienne phrase, inexacte : « Sans lui, les Print des scripts d'un jeu Unkeny n'arrivaient NULLE PART sur HarmonyOS
-// (UKBlob le 04/12, NKORA le 11/12 : aucune ligne « [nkora] ECRAN ... ») ».)
+// (11/12/2026) le journal du système sur HarmonyOS : hilog (lien hilog_ndk.z, NKCore.jenga). Sans lui, les
+// lignes de NkSortie (celles du moteur et du joueur : « [joueur] dorsal graphique », « [Jeu] scène chargée »)
+// n'arrivaient NULLE PART sur HarmonyOS, alors que logcat les a sur Android. Mesuré le 11/12 (NKORA dans
+// l'émulateur) : 20 lignes « NkSortie » avec ce correctif, 0 sans. ATTENTION : les Print des SCRIPTS (« [nkora] ECRAN
+// ... ») ne passent PAS par ici (NkJoueurAcheminerPrint, le logger, NkConsoleSink) et restaient absents de hilog le
+// 11/12 : autre chantier. (Ancienne phrase, inexacte : « Sans lui, les Print des scripts d'un jeu Unkeny n'arrivaient
+// NULLE PART sur HarmonyOS (UKBlob le 04/12, NKORA le 11/12 : aucune ligne « [nkora] ECRAN ... ») ».)
 #include <hilog/log.h>
 #endif
-#include "NKPlatform/NkEnv.h" // (10/12/2026, nkora-unkeny-8) la contre-épreuve du journal (NK_WS_MUTATION)
+#include "NKPlatform/NkEnv.h" // (10/12/2026) la contre-épreuve du journal (NK_WS_MUTATION)
 
 namespace nkentseu {
 
@@ -50,8 +54,8 @@ namespace nkentseu {
 		enum StreamKind : int {
 			NK_StreamKind_Unknown = 0,
 			NK_StreamKind_Console = 1, // un terminal : vidé à chaque fin de ligne
-			NK_StreamKind_File = 2, // un fichier ou un tube : vidé quand le tampon est plein
-			NK_StreamKind_None = 3	 // pas de flux (application fenêtrée sans console)
+			NK_StreamKind_File = 2,	   // un fichier ou un tube : vidé quand le tampon est plein
+			NK_StreamKind_None = 3	   // pas de flux (application fenêtrée sans console)
 		};
 
 		// AUCUN constructeur : ces objets sont mis à zéro avant toute
@@ -59,22 +63,23 @@ namespace nkentseu {
 		// pendant l'initialisation des autres variables globales.
 		struct StreamState {
 				char buffer[kMaxBufferSize];
-				usize n;				 // octets retenus
-				usize capacity;			 // 0 = pas encore fixée ; voir EffectiveCapacity
-				bool capacitySet;		 // fixée par NkOutputSetBufferSize
-				bool unbuffered;		 // capacité fixée à 0 : chaque appel va au système
-				bool finished;				 // après la fin du programme : plus rien n'est retenu
-				int kind;				 // Etat
-				volatile long lock;	 // verrou rotatif minimal
-				uint64 systemCalls;			 // appels système faits (pour les bancs)
-				void *handle;			 // la poignée lue au dernier appel système
-				unsigned char pending[4];	 // console Windows : octets UTF-8 d'une séquence incomplète
+				usize n;				  // octets retenus
+				usize capacity;			  // 0 = pas encore fixée ; voir EffectiveCapacity
+				bool capacitySet;		  // fixée par NkOutputSetBufferSize
+				bool unbuffered;		  // capacité fixée à 0 : chaque appel va au système
+				bool finished;			  // après la fin du programme : plus rien n'est retenu
+				int kind;				  // Etat
+				volatile long lock;		  // verrou rotatif minimal
+				uint64 systemCalls;		  // appels système faits (pour les bancs)
+				void *handle;			  // la poignée lue au dernier appel système
+				unsigned char pending[4]; // console Windows : octets UTF-8 d'une séquence incomplète
 				usize pendingCount;
-				char line[1024];		 // (nkora-unkeny-8) la ligne en cours, pour le journal du système
+				char line[1024]; // la ligne en cours, pour le journal du système
 				usize lineLength;
 		};
 
-		// (10/12/2026, nkora-unkeny-8) Le journal qui remplace celui de la plateforme (les bancs) ; nul : la plateforme.
+		// (10/12/2026) Le journal qui remplace celui de la plateforme (les bancs) ; nul : la
+		// plateforme.
 		NkOutputLogCallback gLogCallback = nullptr;
 		void *gLogUserData = nullptr;
 
@@ -201,7 +206,7 @@ namespace nkentseu {
 		}
 #endif
 
-		// ── (10/12/2026, nkora-unkeny-8) Le journal du système ─────────────
+		// ── (10/12/2026) Le journal du système ─────────────
 		// Actif sur Android (logcat), ou quand un banc branche son rappel ; jamais sous la contre-épreuve.
 		bool IsLogActive() noexcept {
 			static int mutation = -1; // lue une fois : -1 inconnue, 0 non, 1 oui
@@ -215,7 +220,7 @@ namespace nkentseu {
 			}
 			if (mutation == 1)
 				return false;
-			// (11/12/2026, harmonyos-1) HarmonyOS aussi (hilog). Avant : « #if defined(__ANDROID__) ».
+			// (11/12/2026) HarmonyOS aussi (hilog). Avant : « #if defined(__ANDROID__) ».
 #if defined(__ANDROID__) || defined(__OHOS__)
 			return true;
 #else
@@ -231,11 +236,13 @@ namespace nkentseu {
 				return;
 			}
 #if defined(__ANDROID__)
-			__android_log_write(stream == NkStdStream::NK_StdStream_Error ? ANDROID_LOG_WARN : ANDROID_LOG_INFO, "NkSortie", f.line);
+			__android_log_write(stream == NkStdStream::NK_StdStream_Error ? ANDROID_LOG_WARN : ANDROID_LOG_INFO,
+								"NkSortie", f.line);
 #elif defined(__OHOS__)
-			// (11/12/2026, harmonyos-1) Même étiquette que sur Android. Domaine 0x3200 et %{public}s : comme NKLogger
+			// (11/12/2026) Même étiquette que sur Android. Domaine 0x3200 et %{public}s : comme NKLogger
 			// (NkConsoleSink.cpp) ; sans %{public}, hilog remplace la ligne par <private>.
-			OH_LOG_Print(LOG_APP, stream == NkStdStream::NK_StdStream_Error ? LOG_WARN : LOG_INFO, 0x3200, "NkSortie", "%{public}s", f.line);
+			OH_LOG_Print(LOG_APP, stream == NkStdStream::NK_StdStream_Error ? LOG_WARN : LOG_INFO, 0x3200, "NkSortie",
+						 "%{public}s", f.line);
 #endif
 		}
 
@@ -259,7 +266,7 @@ namespace nkentseu {
 		}
 
 		bool WriteToSystem(StreamState &f, NkStdStream stream, const char *p, usize n) noexcept {
-			LogBytes(f, stream, p, n); // (nkora-unkeny-8) avant l'appel système, qui peut aller nulle part
+			LogBytes(f, stream, p, n); // avant l'appel système, qui peut aller nulle part
 #if defined(_WIN32)
 			// La poignée se relit à chaque fois : AllocConsole (NKWindow en Debug)
 			// remplace les poignées standard après le démarrage.
@@ -340,9 +347,10 @@ namespace nkentseu {
 		// vide si une fin de ligne a été écrite.
 		bool EndOfCall(StreamState &f, NkStdStream stream, bool hasNewline) noexcept {
 			ResolveKind(f, stream);
-			// (nkora-unkeny-8) avec un journal du système, chaque fin de ligne s'y lit tout de suite (pas au tampon plein).
-			// Avant : if (flux == NkStdStream::Erreur || (hasNewline && f.etat == NK_StreamKind_Console))
-			if (stream == NkStdStream::NK_StdStream_Error || (hasNewline && (f.kind == NK_StreamKind_Console || IsLogActive())))
+			// avec un journal du système, chaque fin de ligne s'y lit tout de suite (pas au tampon
+			// plein). Avant : if (flux == NkStdStream::Erreur || (hasNewline && f.etat == NK_StreamKind_Console))
+			if (stream == NkStdStream::NK_StdStream_Error ||
+				(hasNewline && (f.kind == NK_StreamKind_Console || IsLogActive())))
 				return Flush(f, stream);
 			return true;
 		}
@@ -357,12 +365,13 @@ namespace nkentseu {
 					gError.finished = true;
 				}
 		};
+
 		ExitFlusher gExitFlusher;
 
 	} // namespace
 
-	// (10/12/2026, nkora-unkeny-8) Ce qui était retenu part d'abord au journal d'avant ; une ligne commencée ne passe pas
-	// d'un journal à l'autre.
+	// (10/12/2026) Ce qui était retenu part d'abord au journal d'avant ; une ligne commencée ne passe
+	// pas d'un journal à l'autre.
 	void NkOutputSetLogCallback(NkOutputLogCallback callback, void *userData) noexcept {
 		NkFflushAll();
 		Lock(gOutput);

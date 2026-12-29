@@ -1,8 +1,11 @@
-// =============================================================================
-// NKCore/NkAtomic.h
-// Opérations atomiques multi-plateforme avec support mémoire ordering.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkAtomic.h
+// =============================================================================
+// Description :
+//   Opérations atomiques multi-plateforme avec support mémoire ordering.
+//
+// Caractéristiques :
 //  - Classe template NkAtomic<T> pour opérations atomiques génériques
 //  - Support des ordres mémoire C++11 : Relaxed, Acquire, Release, SeqCst
 //  - Implémentation via intrinsics MSVC ou built-ins GCC/Clang
@@ -19,9 +22,9 @@
 //  - Utilise NKPlatform/NkCompilerDetect.h pour la détection de compilateur
 //  - Respecte NKENTSEU_FORCE_INLINE et NKENTSEU_NOEXCEPT pour compatibilité
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 /**
@@ -30,7 +33,8 @@
  * @brief Les opérations atomiques (NkAtomic, ordres mémoire, verrou tournant) sur toutes les plateformes.
  * @ingroup CoreModule
  * @note Exemple compilé : Docs/exemples/Foundation/NKCore/atomiques.cpp
- * @note Exemple compilé : Docs/exemples/Foundation/NKCore/atomiques_complet.cpp (les fragments de a_compiler/NkAtomic.md)
+ * @note Exemple compilé : Docs/exemples/Foundation/NKCore/atomiques_complet.cpp (les fragments de
+ * a_compiler/NkAtomic.md)
  * @note Exemples non compilés : Docs/exemples/Foundation/NKCore/a_compiler/NkAtomic.md (trace des fragments)
  */
 
@@ -422,8 +426,9 @@ namespace nkentseu {
 			 * @ingroup AtomicOperations
 			 */
 			NKENTSEU_FORCE_INLINE
-			nk_bool CompareExchangeStrong(T &expected, T desired,
-										  NkMemoryOrder order = NkMemoryOrder::NK_MemoryOrder_Seqcst) NKENTSEU_NOEXCEPT {
+			nk_bool
+			CompareExchangeStrong(T &expected, T desired,
+								  NkMemoryOrder order = NkMemoryOrder::NK_MemoryOrder_Seqcst) NKENTSEU_NOEXCEPT {
 				return CompareExchangeWeak(expected, desired, order);
 			}
 
@@ -811,7 +816,8 @@ namespace nkentseu {
 	 * @ingroup AtomicOperations
 	 */
 	template <typename T>
-	NKENTSEU_FORCE_INLINE T NkAtomicIncrement(NkAtomic<T> &atomic, NkMemoryOrder order = NkMemoryOrder::NK_MemoryOrder_Seqcst) {
+	NKENTSEU_FORCE_INLINE T NkAtomicIncrement(NkAtomic<T> &atomic,
+											  NkMemoryOrder order = NkMemoryOrder::NK_MemoryOrder_Seqcst) {
 		return atomic.FetchAdd(static_cast<T>(1), order);
 	}
 
@@ -824,7 +830,8 @@ namespace nkentseu {
 	 * @ingroup AtomicOperations
 	 */
 	template <typename T>
-	NKENTSEU_FORCE_INLINE T NkAtomicDecrement(NkAtomic<T> &atomic, NkMemoryOrder order = NkMemoryOrder::NK_MemoryOrder_Seqcst) {
+	NKENTSEU_FORCE_INLINE T NkAtomicDecrement(NkAtomic<T> &atomic,
+											  NkMemoryOrder order = NkMemoryOrder::NK_MemoryOrder_Seqcst) {
 		return atomic.FetchSub(static_cast<T>(1), order);
 	}
 
@@ -838,7 +845,8 @@ namespace nkentseu {
 	 * @ingroup AtomicOperations
 	 */
 	template <typename T>
-	NKENTSEU_FORCE_INLINE T NkAtomicAdd(NkAtomic<T> &atomic, T value, NkMemoryOrder order = NkMemoryOrder::NK_MemoryOrder_Seqcst) {
+	NKENTSEU_FORCE_INLINE T NkAtomicAdd(NkAtomic<T> &atomic, T value,
+										NkMemoryOrder order = NkMemoryOrder::NK_MemoryOrder_Seqcst) {
 		return atomic.FetchAdd(value, order) + value;
 	}
 
@@ -1036,6 +1044,6 @@ namespace nkentseu {
 #endif // NKENTSEU_NKCORE_NKATOMIC_H_INCLUDED
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

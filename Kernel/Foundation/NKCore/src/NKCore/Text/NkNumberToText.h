@@ -1,3 +1,14 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkNumberToText.h
+// =============================================================================
+// Description :
+//   Conversion de nombres en texte sans la bibliothèque C.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
 /**
  * @file NkNumberToText.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -42,9 +53,10 @@
 // Non couvert (nomme, pas fait) : long double 80 bits (converti en double),
 // positions d'argument « %1$d », caracteres larges.
 //
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // DATE : 2026-09-04
-// LICENCE : Proprietary - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #pragma once
@@ -88,11 +100,12 @@ namespace nkentseu {
 		 * complet (la valeur de retour de snprintf), même si elle dépasse `cap`.
 		 */
 		struct NkCharSink {
-				char *buf;	///< Tampon de destination (nul : on compte seulement).
-				usize cap;	///< Capacité du tampon en caractères, zéro final compris (0 si `buf` est nul).
-				usize len;	///< Caractères produits jusqu'ici, écrits ou non.
+				char *buf; ///< Tampon de destination (nul : on compte seulement).
+				usize cap; ///< Capacité du tampon en caractères, zéro final compris (0 si `buf` est nul).
+				usize len; ///< Caractères produits jusqu'ici, écrits ou non.
 
-				NkCharSink(char *b, usize c) : buf(b), cap(b ? c : 0u), len(0u) {}
+				NkCharSink(char *b, usize c) : buf(b), cap(b ? c : 0u), len(0u) {
+				}
 
 				/**
 				 * @brief Ajoute un caractère (écrit seulement s'il reste de la place ; compté dans tous les cas).
@@ -123,6 +136,7 @@ namespace nkentseu {
 					for (usize i = 0u; i < n; ++i)
 						Put(c);
 				}
+
 				/**
 				 * @brief Termine toujours par '\0' quand il y a un tampon (meme tronque).
 				 */
@@ -140,14 +154,14 @@ namespace nkentseu {
 		 * @brief Une conversion de format décodée : sa lettre et ses drapeaux, comme dans printf.
 		 */
 		struct NkNumSpec {
-				char conv = 'd';	   ///< d i u x X o b B f F e E g G a A c s p
-				bool left = false;	   ///< '-'
-				bool plus = false;	   ///< '+'
-				bool space = false;	   ///< ' '
-				bool alt = false;	   ///< '#'
-				bool zero = false;	   ///< '0'
-				int width = -1;		   ///< -1 = non specifiee
-				int precision = -1;	   ///< -1 = non specifiee
+				char conv = 'd';	///< d i u x X o b B f F e E g G a A c s p
+				bool left = false;	///< '-'
+				bool plus = false;	///< '+'
+				bool space = false; ///< ' '
+				bool alt = false;	///< '#'
+				bool zero = false;	///< '0'
+				int width = -1;		///< -1 = non specifiee
+				int precision = -1; ///< -1 = non specifiee
 		};
 
 		// =====================================================================
@@ -275,9 +289,8 @@ namespace nkentseu {
 			}
 
 			const usize body = (sign ? 1u : 0u) + np + zeros + nd;
-			const usize pad = (sp.width > 0 && static_cast<usize>(sp.width) > body)
-								  ? static_cast<usize>(sp.width) - body
-								  : 0u;
+			const usize pad =
+				(sp.width > 0 && static_cast<usize>(sp.width) > body) ? static_cast<usize>(sp.width) - body : 0u;
 			const bool zeroPad = sp.zero && !sp.left && sp.precision < 0;
 
 			if (!sp.left && !zeroPad)
@@ -308,9 +321,8 @@ namespace nkentseu {
 		template <typename Sink> void NkEmitText(Sink &out, const NkNumSpec &sp, const char *s, usize len) {
 			if (sp.precision >= 0 && len > static_cast<usize>(sp.precision))
 				len = static_cast<usize>(sp.precision);
-			const usize pad = (sp.width > 0 && static_cast<usize>(sp.width) > len)
-								  ? static_cast<usize>(sp.width) - len
-								  : 0u;
+			const usize pad =
+				(sp.width > 0 && static_cast<usize>(sp.width) > len) ? static_cast<usize>(sp.width) - len : 0u;
 			if (!sp.left)
 				out.Fill(' ', pad);
 			out.Put(s, len);
@@ -511,13 +523,13 @@ namespace nkentseu {
 		 * @brief Un double décomposé : ses bits bruts, sa mantisse entière, son exposant et sa catégorie.
 		 */
 		struct NkDoubleBits {
-				uint64 bits = 0u;		///< Les 64 bits IEEE 754 tels quels.
-				uint64 mant = 0u;		///< mantisse entiere (bit cache inclus)
-				int exp = 0;			///< valeur = mant * 2^exp
-				bool negative = false;	///< Signe ; toujours faux pour un NaN (son signe ne s'imprime pas).
-				bool isInf = false;		///< Infini.
-				bool isNan = false;		///< Pas un nombre (NaN).
-				bool isZero = false;	///< Zéro (positif ou négatif selon `negative`).
+				uint64 bits = 0u;	   ///< Les 64 bits IEEE 754 tels quels.
+				uint64 mant = 0u;	   ///< mantisse entiere (bit cache inclus)
+				int exp = 0;		   ///< valeur = mant * 2^exp
+				bool negative = false; ///< Signe ; toujours faux pour un NaN (son signe ne s'imprime pas).
+				bool isInf = false;	   ///< Infini.
+				bool isNan = false;	   ///< Pas un nombre (NaN).
+				bool isZero = false;   ///< Zéro (positif ou négatif selon `negative`).
 		};
 
 		/**
@@ -627,7 +639,8 @@ namespace nkentseu {
 
 				/**
 				 * @brief Reste fractionnaire compare a 1/2 : -1, 0 (egalite exacte), +1
-				 * @return -1 si le reste est inférieur à 1/2 (ou nul), 0 s'il vaut exactement 1/2, +1 s'il est supérieur.
+				 * @return -1 si le reste est inférieur à 1/2 (ou nul), 0 s'il vaut exactement 1/2, +1 s'il est
+				 * supérieur.
 				 */
 				int FracVsHalf() const {
 					if (k == 0u || frac.IsZero())
@@ -872,7 +885,8 @@ namespace nkentseu {
 		/**
 		 * @brief %a : hexadecimal flottant (0x1.8p+1). Rend la longueur.
 		 * @param b Le double décomposé (mantisse, exposant), sans son signe.
-		 * @param prec Le nombre de chiffres hexadécimaux après le point ; négatif : juste ce qu'il faut pour être exact.
+		 * @param prec Le nombre de chiffres hexadécimaux après le point ; négatif : juste ce qu'il faut pour être
+		 * exact.
 		 * @param alt Drapeau '#' : garde le point même sans chiffre après.
 		 * @param upper true : « 0X », « P » et chiffres A-F ; false : minuscules.
 		 * @param out Le tampon de l'appelant, kBodyMax octets ; aucun '\0' n'est ajouté.
@@ -1020,9 +1034,8 @@ namespace nkentseu {
 				sign = ' ';
 
 			const usize bodyLen = (sign ? 1u : 0u) + bl;
-			const usize pad = (sp.width > 0 && static_cast<usize>(sp.width) > bodyLen)
-								  ? static_cast<usize>(sp.width) - bodyLen
-								  : 0u;
+			const usize pad =
+				(sp.width > 0 && static_cast<usize>(sp.width) > bodyLen) ? static_cast<usize>(sp.width) - bodyLen : 0u;
 			const bool zeroPad = sp.zero && !sp.left && !special;
 
 			if (!sp.left && !zeroPad)

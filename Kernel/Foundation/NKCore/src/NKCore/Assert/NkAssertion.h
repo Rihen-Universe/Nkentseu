@@ -1,8 +1,11 @@
-// =============================================================================
-// NKCore/Assert/NkAssertion.h
-// Structure de données pour informations d'assertion échouée et actions associées.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkAssertion.h
+// =============================================================================
+// Description :
+//   Structure de données pour informations d'assertion échouée et actions associées.
+//
+// Caractéristiques :
 //  - Struct NkAssertionInfo : encapsulation des métadonnées d'une assertion échouée
 //  - Enum NkAssertAction : politique de gestion des échecs d'assertion
 //  - Types nk_char et nk_int32 pour portabilité cross-platform
@@ -14,9 +17,9 @@
 //  - Peut être inclus par NkDebugBreak.h, NkBuiltin.h, ou systèmes de logging
 //  - Conçu pour être utilisé dans des macros d'assertion type NK_ASSERT()
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 /**
@@ -248,6 +251,6 @@ namespace nkentseu {
 #endif // NKENTSEU_CORE_NKASSERTION_H_INCLUDED
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

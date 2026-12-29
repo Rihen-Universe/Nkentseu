@@ -1,6 +1,9 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkSnprintf.h
 // =============================================================================
-// NKCore/Text/NkSnprintf.h
-// Facades NkSnprintf / NkVsnprintf : la semantique EXACTE de snprintf, sans libc.
+// Description :
+//   Facades NkSnprintf / NkVsnprintf : la semantique EXACTE de snprintf, sans libc.
 //
 //  - Retour : la longueur qui AURAIT ete ecrite (hors '\0'), meme tronquee.
 //  - Troncature : au plus cap-1 caracteres, toujours termines par '\0'.
@@ -16,9 +19,10 @@
 // Le coeur nombre -> texte est NkNumberToText.h ; le banc differentiel contre la
 // libc est NKContainers/tests/test_format_libc.cpp.
 //
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// DATE : 2026-09-04
-// LICENCE : Proprietary - All Rights Reserved (see LICENSE)
+// Date     : 2026-09-04
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 /**

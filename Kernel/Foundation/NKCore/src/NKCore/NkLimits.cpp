@@ -1,15 +1,18 @@
-// =============================================================================
-// NKCore/NkLimits.cpp
-// Implémentation des méthodes non-constexpr pour limites flottantes.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkLimits.cpp
+// =============================================================================
+// Description :
+//   Implémentation des méthodes non-constexpr pour limites flottantes.
+//
+// Caractéristiques :
 //  - Implémentation des valeurs spéciales IEEE 754 (infinity, NaN) via union
 //  - Manipulation bit-level portable pour nk_float32 et nk_float64
 //  - Aucune dépendance à <cmath> ou <limits> pour portabilité maximale
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #include "NkLimits.h"
@@ -127,6 +130,6 @@ namespace nkentseu {
 // =============================================================================
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

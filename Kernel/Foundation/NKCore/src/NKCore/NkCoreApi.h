@@ -1,8 +1,11 @@
-// =============================================================================
-// NKCore/NkCoreApi.h
-// Gestion de la visibilité des symboles et de l'API publique du module NKCore.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkCoreApi.h
+// =============================================================================
+// Description :
+//   Gestion de la visibilité des symboles et de l'API publique du module NKCore.
+//
+// Caractéristiques :
 //  - Réutilisation DIRECTE des macros de NKPlatform (ZÉRO duplication)
 //  - Macros spécifiques NKCore uniquement pour la configuration de build NKCore
 //  - Indépendance totale des modes de build : NKCore et NKPlatform peuvent
@@ -10,9 +13,9 @@
 //  - Compatibilité multiplateforme et multi-compilateur via NKPlatform
 //  - Aucune redéfinition de deprecated, alignement, pragma, etc.
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #pragma once
@@ -33,7 +36,7 @@
 // NKENTSEU_DEPRECATED_MESSAGE(msg) est employée par NkVersion.h, NkContainersApi.h, NkMathApi.h... mais n'était définie
 // nulle part : on la rattache à NKENTSEU_DEPRECATED_MSG(msg) de NKPlatform.
 #ifndef NKENTSEU_DEPRECATED_MESSAGE
-	#define NKENTSEU_DEPRECATED_MESSAGE(msg) NKENTSEU_DEPRECATED_MSG(msg)
+#define NKENTSEU_DEPRECATED_MESSAGE(msg) NKENTSEU_DEPRECATED_MSG(msg)
 #endif
 
 // -------------------------------------------------------------------------
@@ -259,6 +262,6 @@
 #endif // NKENTSEU_CORE_NKCOREAPI_H
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

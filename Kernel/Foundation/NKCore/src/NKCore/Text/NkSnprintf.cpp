@@ -1,14 +1,18 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkSnprintf.cpp
 // =============================================================================
-// NKCore/Text/NkSnprintf.cpp
-// Moteur printf pilote par va_list : analyse du format, extraction des
-// arguments selon la longueur (hh h l ll j z t L), emission par NkNumberToText.
+// Description :
+//   Moteur printf pilote par va_list : analyse du format, extraction des
+//   arguments selon la longueur (hh h l ll j z t L), emission par NkNumberToText.
 //
 // Aucune fonction de la libc n'est appelee ici : ni snprintf, ni strlen, ni
 // memcpy. Seul <cstdarg> (compilateur) est requis.
 //
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// DATE : 2026-09-04
-// LICENCE : Proprietary - All Rights Reserved (see LICENSE)
+// Date     : 2026-09-04
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #include "pch.h"
@@ -20,7 +24,17 @@ namespace nkentseu {
 
 	namespace {
 
-		enum class NkArgLen { NK_ArgLen_None, NK_ArgLen_Hh, NK_ArgLen_H, NK_ArgLen_L, NK_ArgLen_Ll, NK_ArgLen_J, NK_ArgLen_Z, NK_ArgLen_T, NK_ArgLen_Ld };
+		enum class NkArgLen {
+			NK_ArgLen_None,
+			NK_ArgLen_Hh,
+			NK_ArgLen_H,
+			NK_ArgLen_L,
+			NK_ArgLen_Ll,
+			NK_ArgLen_J,
+			NK_ArgLen_Z,
+			NK_ArgLen_T,
+			NK_ArgLen_Ld
+		};
 
 		/// Lit un entier signe selon la longueur ; rend (negatif, magnitude).
 		void NkReadSigned(va_list &ap, NkArgLen len, bool &negative, uint64 &mag) {

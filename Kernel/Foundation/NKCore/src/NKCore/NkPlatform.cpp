@@ -1,8 +1,11 @@
-﻿// =============================================================================
-// NKCore/NkPlatform.cpp
-// Implémentation des fonctions de détection plateforme runtime.
+﻿// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkPlatform.cpp
+// =============================================================================
+// Description :
+//   Implémentation des fonctions de détection plateforme runtime.
+//
+// Caractéristiques :
 //  - Initialisation lazy thread-safe via NkAtomic guard
 //  - Détection platform-specific : Windows (Win32 API), Linux/Android (POSIX), macOS/iOS (sysctl)
 //  - Détection CPUID pour features SIMD sur x86/x64
@@ -15,9 +18,9 @@
 //  - Utilise NKPlatform/NkFoundationLog.h pour logging interne
 //  - Headers platform-specific inclus conditionnellement
 //
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 // -------------------------------------------------------------------------
@@ -481,13 +484,14 @@ void NkInitializePlatformInfo() {
 #elif defined(NKENTSEU_COMPILER_GCC)
 	sPlatformInfo.compilerName = "GCC";
 	static nk_char compilerVersion[32];
-	nkentseu::NkSnprintf(compilerVersion, sizeof(compilerVersion), "%d.%d.%d", __GNUC__, __GNUC_MINOR__, __GNUC_PATCHLEVEL__);
+	nkentseu::NkSnprintf(compilerVersion, sizeof(compilerVersion), "%d.%d.%d", __GNUC__, __GNUC_MINOR__,
+						 __GNUC_PATCHLEVEL__);
 	sPlatformInfo.compilerVersion = compilerVersion;
 #elif defined(NKENTSEU_COMPILER_CLANG)
 	sPlatformInfo.compilerName = "Clang";
 	static nk_char compilerVersion[32];
 	nkentseu::NkSnprintf(compilerVersion, sizeof(compilerVersion), "%d.%d.%d", __clang_major__, __clang_minor__,
-			 __clang_patchlevel__);
+						 __clang_patchlevel__);
 	sPlatformInfo.compilerVersion = compilerVersion;
 #else
 	sPlatformInfo.compilerName = "Unknown";
@@ -1077,9 +1081,9 @@ namespace nkentseu {
 			// (11/12/2026) LA MÊME CHAÎNE DE CONDITIONS QUE NkAllocateAligned, dans le même ordre : la
 			// libération doit défaire exactement ce que l'allocation a fait. Avant, la libération testait
 			// NKENTSEU_PLATFORM_POSIX, plus large que les branches de l'allocation : sur le Web (Emscripten définit
-			// __unix__, donc UNIX, donc POSIX), et aussi sur les BSD, tvOS, watchOS et visionOS, l'allocation prenait le
-			// repli (malloc décalé) mais la libération appelait free() sur le pointeur DÉCALÉ, que la libc ignore : tout
-			// bloc aligné fuyait (partie NKORA du Web : de 400 Mo à 2 Go, puis « Cannot enlarge memory »). Banc :
+			// __unix__, donc UNIX, donc POSIX), et aussi sur les BSD, tvOS, watchOS et visionOS, l'allocation prenait
+			// le repli (malloc décalé) mais la libération appelait free() sur le pointeur DÉCALÉ, que la libc ignore :
+			// tout bloc aligné fuyait (partie NKORA du Web : de 400 Mo à 2 Go, puis « Cannot enlarge memory »). Banc :
 			// NKCore/bancs/banc_aligne.sh (ROUGE sur l'ancienne chaîne : 8000 allocations, 0 libération).
 			// L'ancienne chaîne, gardée pour mémoire :
 			//   #if defined(NKENTSEU_PLATFORM_WINDOWS)                                        -> _aligned_free(ptr);
@@ -1150,6 +1154,6 @@ namespace nkentseu {
 // =============================================================================
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

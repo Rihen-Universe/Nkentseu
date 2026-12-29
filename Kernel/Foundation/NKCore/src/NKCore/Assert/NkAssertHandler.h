@@ -1,8 +1,11 @@
-// =============================================================================
-// NKCore/Assert/NkAssertHandler.h
-// Gestionnaire global d'assertions avec callback personnalisable.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkAssertHandler.h
+// =============================================================================
+// Description :
+//   Gestionnaire global d'assertions avec callback personnalisable.
+//
+// Caractéristiques :
 //  - Classe statique NkAssertHandler pour gestion centralisée des assertions
 //  - Callback configurables via NkAssertCallback (fonction pointeur)
 //  - Callback par défaut avec comportement debug/release adaptatif
@@ -16,9 +19,9 @@
 //  - Utilise NKCore/NkTypes.h pour types fondamentaux portables
 //  - Conçu pour être appelé par les macros NK_ASSERT() du framework
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 /**
@@ -26,7 +29,8 @@
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le gestionnaire global des assertions échouées, avec un rappel que l'application peut remplacer.
  * @ingroup CoreModule
- * @note Exemple compilé : Docs/exemples/Foundation/NKCore/assertions.cpp (les fragments de a_compiler/NkAssertHandler.md)
+ * @note Exemple compilé : Docs/exemples/Foundation/NKCore/assertions.cpp (les fragments de
+ * a_compiler/NkAssertHandler.md)
  * @note Exemples non compilés : Docs/exemples/Foundation/NKCore/a_compiler/NkAssertHandler.md (trace des fragments)
  */
 
@@ -320,6 +324,6 @@ namespace nkentseu {
 #endif // NKENTSEU_CORE_NKASSERTHANDLER_H_INCLUDED
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

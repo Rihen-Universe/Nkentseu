@@ -1,3 +1,16 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkOutput.h
+// =============================================================================
+// Description :
+//   La sortie standard et la sortie d'erreur sans la bibliothèque C, avec un
+//   tampon par flux.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
+
 /**
  * @file NkOutput.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -43,9 +56,7 @@
 // accents relus justes (la libc affiche « ├ » pour « é »), y compris un « é » à
 // cheval sur deux blocs ; la mutation du découpage est repérée.
 //
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// DATE : 2026-10-22
-// LICENCE : Proprietary - All Rights Reserved (see LICENSE)
+// Date     : 2026-10-22
 // =============================================================================
 #pragma once
 #ifndef NK_CORE_TEXT_NKSORTIE_H_INCLUDED
@@ -137,7 +148,8 @@ namespace nkentseu {
 	 *               réutilise pas sans va_copy.
 	 * @return Le nombre d'octets écrits, ou -1 en cas d'échec.
 	 */
-	NKENTSEU_CORE_API int NkVfprintf(NkStdStream stream, const char *format, va_list args) noexcept NK_PRINTF_FORMAT(2, 0);
+	NKENTSEU_CORE_API int NkVfprintf(NkStdStream stream, const char *format, va_list args) noexcept
+		NK_PRINTF_FORMAT(2, 0);
 
 	/**
 	 * @brief Équivalent de fprintf : écrit un texte formaté sur le flux choisi.
@@ -179,7 +191,7 @@ namespace nkentseu {
 	/**
 	 * @brief Rappel qui reçoit chaque ligne complète écrite sur la sortie ou l'erreur.
 	 *
-	 * (10/12/2026, nkora-unkeny-8) LE JOURNAL DU SYSTÈME. Sur Android, la sortie standard d'une application va dans
+	 * (10/12/2026) LE JOURNAL DU SYSTÈME. Sur Android, la sortie standard d'une application va dans
 	 * /dev/null : les messages des applications (le joueur d'Unkeny, ses scripts, ses bancs) n'atteignaient pas logcat.
 	 * Chaque LIGNE complète écrite sur la sortie ou l'erreur y part aussi (étiquette « NkSortie », info ou
 	 * avertissement), et le flux se vide alors à chaque fin de ligne.

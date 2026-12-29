@@ -1,8 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// banc_aligne.cpp
 // =============================================================================
-// NKCore/bancs/banc_aligne.cpp
-// Le banc de NkAllocateAligned / NkFreeAligned : chaque bloc aligné alloué doit
-// être RENDU à l'allocateur de la libc quand on le libère.
+// Description :
+//   Le banc de NkAllocateAligned / NkFreeAligned : chaque bloc aligné alloué doit
+//   être RENDU à l'allocateur de la libc quand on le libère.
 //
 // Pourquoi (11/12/2026) : sur le Web
 // (Emscripten), NkAllocateAligned prenait le repli (malloc décalé, pointeur
@@ -25,7 +27,10 @@
 // libc est l'objet de la mesure. Il vise la libc d'Emscripten (dlmalloc) ; il
 // se construit et se lance par banc_aligne.sh (em++ puis node).
 //
-// LICENCE : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
 #include "NKCore/NkPlatform.h"
 #include "NKCore/Text/NkOutput.h"
 #include <malloc.h>

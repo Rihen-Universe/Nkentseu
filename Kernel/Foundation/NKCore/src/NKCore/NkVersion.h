@@ -1,8 +1,11 @@
-// =============================================================================
-// NKCore/NkVersion.h
-// Gestion du versioning du framework NKCore.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkVersion.h
+// =============================================================================
+// Description :
+//   Gestion du versioning du framework NKCore.
+//
+// Caractéristiques :
 //  - Définition des macros de version (major/minor/patch) avec encodage 32-bit
 //  - Séparation version framework vs version API publique
 //  - Macros de compatibilité pour les checks conditionnels à la compilation
@@ -10,9 +13,9 @@
 //  - Informations de build automatisées via __DATE__/__TIME__
 //  - Header-only, aucune dépendance runtime
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #pragma once
@@ -429,6 +432,6 @@
 #endif // NKENTSEU_CORE_NKVERSION_H
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

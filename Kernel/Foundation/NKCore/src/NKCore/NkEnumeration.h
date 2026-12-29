@@ -1,8 +1,11 @@
-// =============================================================================
-// NKCore/NkEnumeration.h
-// Wrapper type-safe pour énumérations avec conversion string et opérations bitwise.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkEnumeration.h
+// =============================================================================
+// Description :
+//   Wrapper type-safe pour énumérations avec conversion string et opérations bitwise.
+//
+// Caractéristiques :
 //  - Classe template NkEnumeration<EnumType, BaseType> pour encapsulation type-safe
 //  - Opérateurs bitwise (|, &, |=, &=) pour enums de type flags
 //  - Conversions implicites vers BaseType et EnumType sous-jacents
@@ -17,9 +20,9 @@
 //  - Compatible C++11+ avec support constexpr partiel
 //  - Peut être étendu avec NkTraits.h pour SFINAE/enable_if avancés
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 /**
@@ -27,7 +30,8 @@
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief NkEnumeration : une énumération typée, avec ses comparaisons, ses drapeaux et sa conversion en texte.
  * @ingroup CoreModule
- * @note Exemple compilé : Docs/exemples/Foundation/NKCore/enumeration.cpp (les fragments de a_compiler/NkEnumeration.md)
+ * @note Exemple compilé : Docs/exemples/Foundation/NKCore/enumeration.cpp (les fragments de
+ * a_compiler/NkEnumeration.md)
  * @note Exemples non compilés : Docs/exemples/Foundation/NKCore/a_compiler/NkEnumeration.md (trace des fragments)
  */
 
@@ -55,7 +59,6 @@
 
 namespace nkentseu {
 
-
 	// ====================================================================
 	// SECTION 2b : NkEnumText, LE TEXTE D'UNE ÉNUMÉRATION (SANS ALLOCATION)
 	// ====================================================================
@@ -72,6 +75,7 @@ namespace nkentseu {
 			NkEnumText() noexcept {
 				mText[0] = '\0';
 			}
+
 			NkEnumText(const char *text) noexcept {
 				mText[0] = '\0';
 				Set(text);
@@ -83,6 +87,7 @@ namespace nkentseu {
 				mText[0] = '\0';
 				Append(text);
 			}
+
 			/** @brief Ajoute à la fin (tronqué à la capacité). */
 			void Append(const char *text) noexcept {
 				if (text == nullptr) {
@@ -93,18 +98,23 @@ namespace nkentseu {
 				}
 				mText[mLength] = '\0';
 			}
+
 			[[nodiscard]] const char *CStr() const noexcept {
 				return mText;
 			}
+
 			[[nodiscard]] nk_size Length() const noexcept {
 				return mLength;
 			}
+
 			[[nodiscard]] bool Empty() const noexcept {
 				return mLength == 0;
 			}
+
 			[[nodiscard]] bool operator==(const char *other) const noexcept {
 				return Equals(mText, other);
 			}
+
 			[[nodiscard]] bool operator!=(const char *other) const noexcept {
 				return !Equals(mText, other);
 			}
@@ -123,6 +133,7 @@ namespace nkentseu {
 				}
 				return *a == *b;
 			}
+
 			/** @brief Vrai si `texte` contient `motif` (motif vide : vrai). */
 			static bool Contains(const char *text, const char *pattern) noexcept {
 				if (text == nullptr || pattern == nullptr) {
@@ -587,7 +598,7 @@ namespace nkentseu {
  * @note Utilise l'opérateur == pour comparaison exacte (recommandé)
  */
 #define NK_STRING_TO_ENUM_SET_CONTENT(value_e)                                                                         \
-	if (::nkentseu::NkEnumText::Equals(str, #value_e)) {                                                                 \
+	if (::nkentseu::NkEnumText::Equals(str, #value_e)) {                                                               \
 		e.value = static_cast<BASE_TYPE>(value_e);                                                                     \
 	}
 
@@ -599,7 +610,7 @@ namespace nkentseu {
  * @deprecated API expérimentale
  */
 #define NK_STRING_TO_ENUM_END(fallback_value)                                                                          \
-	if (str == nullptr || str[0] == '\0') {                                                                             \
+	if (str == nullptr || str[0] == '\0') {                                                                            \
 		e.value = static_cast<BASE_TYPE>(fallback_value);                                                              \
 	}                                                                                                                  \
 	return e;                                                                                                          \
@@ -672,8 +683,8 @@ namespace nkentseu {
  *   d'utiliser les macros NK_ENUM_TO_STRING_*2 avec préfixe automatique.
  */
 #define NkEnumeration(enum_name, default_type, tostring, methods, ...)                                                 \
-	enum class Enum##enum_name : default_type{__VA_ARGS__};                                                        \
-	class enum_name {                                                                                                 \
+	enum class Enum##enum_name : default_type{__VA_ARGS__};                                                            \
+	class enum_name {                                                                                                  \
 		protected:                                                                                                     \
 			default_type value;                                                                                        \
                                                                                                                        \
@@ -781,6 +792,6 @@ namespace nkentseu {
 #endif // NKENTSEU_CORE_NKENUMERATION_H_INCLUDED
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

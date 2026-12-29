@@ -1,8 +1,11 @@
-﻿// =============================================================================
-// NKCore/NkPlatform.h
-// Informations plateforme runtime et utilitaires système multi-plateforme.
+﻿// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkPlatform.h
+// =============================================================================
+// Description :
+//   Informations plateforme runtime et utilitaires système multi-plateforme.
+//
+// Caractéristiques :
 //  - Énumérations typées pour plateforme, architecture, affichage, graphiques
 //  - Structure NkPlatformInfo : agrégat complet des capacités système détectées
 //  - Classe NkSourceLocation : capture automatique fichier/fonction/ligne/colonne
@@ -18,9 +21,9 @@
 //  - Utilise NKPlatform/NkEndianness.h pour détection endianness
 //  - Compatible avec NKCore/Assert/NkAssert.h pour validations debug
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 /**
@@ -215,25 +218,25 @@ namespace nkentseu {
 		 *   - NK_PlatformType_Emscripten couvre WebAssembly/Emscripten
 		 */
 		enum class NkPlatformType : nk_uint8 {
-			NK_PlatformType_Unknown = 0,		///< Plateforme non reconnue
-			NK_PlatformType_Windows,			///< Windows (NT kernel)
-			NK_PlatformType_Linux,			///< Linux (glibc/musl)
-			NK_PlatformType_Bsd,				///< BSD générique (fallback)
-			NK_PlatformType_macOS,			///< macOS (Darwin)
-			NK_PlatformType_iOS,				///< iOS (Apple mobile)
-			NK_PlatformType_Android,			///< Android (Linux-based)
-			NK_PlatformType_Harmonyos,		///< HarmonyOS (Huawei)
+			NK_PlatformType_Unknown = 0,	 ///< Plateforme non reconnue
+			NK_PlatformType_Windows,		 ///< Windows (NT kernel)
+			NK_PlatformType_Linux,			 ///< Linux (glibc/musl)
+			NK_PlatformType_Bsd,			 ///< BSD générique (fallback)
+			NK_PlatformType_macOS,			 ///< macOS (Darwin)
+			NK_PlatformType_iOS,			 ///< iOS (Apple mobile)
+			NK_PlatformType_Android,		 ///< Android (Linux-based)
+			NK_PlatformType_Harmonyos,		 ///< HarmonyOS (Huawei)
 			NK_PlatformType_Nintendo_Switch, ///< Nintendo Switch
-			NK_PlatformType_Nintendo_Ds,		///< Nintendo DS/3DS family
-			NK_PlatformType_Psp,				///< PlayStation Portable
-			NK_PlatformType_Emscripten,		///< WebAssembly via Emscripten
-			NK_PlatformType_Wsl,				///< Windows Subsystem for Linux
-			NK_PlatformType_watchOS,			///< watchOS (Apple wearable)
-			NK_PlatformType_tvOS,			///< tvOS (Apple TV)
-			NK_PlatformType_Freebsd,			///< FreeBSD
-			NK_PlatformType_Netbsd,			///< NetBSD
-			NK_PlatformType_Openbsd,			///< OpenBSD
-			NK_PlatformType_Dragonflybsd		///< DragonFly BSD
+			NK_PlatformType_Nintendo_Ds,	 ///< Nintendo DS/3DS family
+			NK_PlatformType_Psp,			 ///< PlayStation Portable
+			NK_PlatformType_Emscripten,		 ///< WebAssembly via Emscripten
+			NK_PlatformType_Wsl,			 ///< Windows Subsystem for Linux
+			NK_PlatformType_watchOS,		 ///< watchOS (Apple wearable)
+			NK_PlatformType_tvOS,			 ///< tvOS (Apple TV)
+			NK_PlatformType_Freebsd,		 ///< FreeBSD
+			NK_PlatformType_Netbsd,			 ///< NetBSD
+			NK_PlatformType_Openbsd,		 ///< OpenBSD
+			NK_PlatformType_Dragonflybsd	 ///< DragonFly BSD
 		};
 
 		/**
@@ -252,17 +255,17 @@ namespace nkentseu {
 		 */
 		enum class NkArchitectureType : nk_uint8 {
 			NK_ArchitectureType_Unknown = 0, ///< Architecture non reconnue
-			NK_ArchitectureType_X86,			///< x86 32-bit (IA-32)
-			NK_ArchitectureType_X64,			///< x86-64 64-bit (AMD64/Intel 64)
-			NK_ArchitectureType_ARM32,		///< ARM 32-bit (ARMv7, etc.)
-			NK_ArchitectureType_ARM64,		///< ARM 64-bit (AArch64)
-			NK_ArchitectureType_Mips,		///< MIPS (embarqué/legacy)
-			NK_ArchitectureType_Riscv_32,		///< RISC-V 32-bit
-			NK_ArchitectureType_Riscv_64,		///< RISC-V 64-bit
-			NK_ArchitectureType_Ppc_32,		///< PowerPC 32-bit
-			NK_ArchitectureType_Ppc_64,		///< PowerPC 64-bit
-			NK_ArchitectureType_WASM,		///< WebAssembly (virtuel)
-			NK_ArchitectureType_ARM9			///< ARM9 (legacy embarqué)
+			NK_ArchitectureType_X86,		 ///< x86 32-bit (IA-32)
+			NK_ArchitectureType_X64,		 ///< x86-64 64-bit (AMD64/Intel 64)
+			NK_ArchitectureType_ARM32,		 ///< ARM 32-bit (ARMv7, etc.)
+			NK_ArchitectureType_ARM64,		 ///< ARM 64-bit (AArch64)
+			NK_ArchitectureType_Mips,		 ///< MIPS (embarqué/legacy)
+			NK_ArchitectureType_Riscv_32,	 ///< RISC-V 32-bit
+			NK_ArchitectureType_Riscv_64,	 ///< RISC-V 64-bit
+			NK_ArchitectureType_Ppc_32,		 ///< PowerPC 32-bit
+			NK_ArchitectureType_Ppc_64,		 ///< PowerPC 64-bit
+			NK_ArchitectureType_WASM,		 ///< WebAssembly (virtuel)
+			NK_ArchitectureType_ARM9		 ///< ARM9 (legacy embarqué)
 		};
 
 		/**
@@ -1443,6 +1446,6 @@ namespace nkentseu {
 #endif // NKENTSEU_CORE_NKPLATFORM_H_INCLUDED
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

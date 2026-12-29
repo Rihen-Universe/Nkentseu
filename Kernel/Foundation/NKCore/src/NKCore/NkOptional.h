@@ -1,8 +1,11 @@
-// =============================================================================
-// NKCore/NkOptional.h
-// Implémentation portable d'un type optionnel sans dépendance STL.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkOptional.h
+// =============================================================================
+// Description :
+//   Implémentation portable d'un type optionnel sans dépendance STL.
+//
+// Caractéristiques :
 //  - Réimplémentation de std::optional sans dépendre de <optional>
 //  - Support C++11+ avec évaluation constexpr là où possible
 //  - Gestion mémoire sécurisée via placement new et destruction explicite
@@ -11,9 +14,9 @@
 //  - Intégration avec NKCore::traits pour NkMove, NkForward, etc.
 //  - Compatible header-only pour une utilisation flexible
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #pragma once
@@ -45,7 +48,8 @@
  * @see NkOptional
  * @see NkNullOpt
  * @note Exemple compilé : Docs/exemples/Foundation/NKCore/optionnel.cpp
- * @note Exemple compilé : Docs/exemples/Foundation/NKCore/optionnel_complet.cpp (les fragments de a_compiler/NkOptional.md)
+ * @note Exemple compilé : Docs/exemples/Foundation/NKCore/optionnel_complet.cpp (les fragments de
+ * a_compiler/NkOptional.md)
  * @note Exemples non compilés : Docs/exemples/Foundation/NKCore/a_compiler/NkOptional.md (trace des fragments)
  */
 
@@ -694,6 +698,6 @@ namespace nkentseu {
 #endif // NKENTSEU_CORE_NKOPTIONAL_H_INCLUDED
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

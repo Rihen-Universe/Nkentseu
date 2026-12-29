@@ -1,8 +1,11 @@
-// =============================================================================
-// NKCore/NkBits.cpp
-// Implémentation des fonctions non-template de manipulation de bits.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkBits.cpp
+// =============================================================================
+// Description :
+//   Implémentation des fonctions non-template de manipulation de bits.
+//
+// Caractéristiques :
 //  - Implémentation de NextPowerOfTwo() pour nk_uint32 et nk_uint64
 //  - Algorithmes bit-twiddling optimisés sans boucles
 //  - Aucune dépendance à des librairies externes
@@ -11,9 +14,9 @@
 //  - Utilise NKCore/NkBits.h pour déclaration des méthodes
 //  - Utilise NKCore/NkTypes.h pour types portables nk_uint32, nk_uint64
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 // -------------------------------------------------------------------------
@@ -151,6 +154,6 @@ namespace nkentseu {
 // =============================================================================
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================
