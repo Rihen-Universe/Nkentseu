@@ -32,6 +32,7 @@
  */
 
 #include "NKConverse/NkConverseProviders.h"
+#include "NKConverse/NkConverseCliToolChat.h" // (29/12/2026) un tour par l'outil officiel déjà connecté
 #include "NKCore/NkAtomic.h"
 #include "NKThreading/NkMutex.h"
 #include "NKThreading/NkScopedLock.h"
@@ -64,11 +65,14 @@ namespace nkentseu::converse {
 			NkProviderSettings settings;
 			NkString key; ///< ⚠️ en memoire seulement, le temps de la requete
 			NkAIRequest request;
+			/// (29/12/2026) non vide : le tour passe par l'outil officiel `toolId` (NkAICliToolChat), sans clé
+			NkString toolId;
 			// ── ecrits par le TRAVAILLEUR ──
 			threading::NkMutex lock;
 			NkString text;				  ///< le texte recu jusqu'ici (sous `lock`)
 			nkentseu::uint32 chunks = 0u; ///< combien de morceaux (sous `lock`)
 			NkAIResponse response;		  ///< lu APRES l'etat publie
+			NkCliToolChatUsage toolUsage; ///< (29/12/2026) le tour par l'outil : jetons mesurés ou estimés, sa fin
 			// ── les atomiques ──
 			nkentseu::NkAtomic<nkentseu::uint8> state{
 				static_cast<nkentseu::uint8>(NkAIChatState::NK_AIChatState_In_Progress)};
@@ -110,7 +114,11 @@ namespace nkentseu::converse {
 			t->text.Append(m);
 			++t->chunks;
 		};
-		NkAIChat(t->settings, t->key, t->request, resp, onChunk, &t->cancelled);
+		// (29/12/2026) l'outil officiel rend sa réponse ENTIÈRE ; « Arrêter » tue l'outil lancé. Avant : NkAIChat seul.
+		if (!t->toolId.Empty())
+			(void)NkAICliToolChat(t->toolId, t->request, resp, t->toolUsage, &t->cancelled);
+		else
+			NkAIChat(t->settings, t->key, t->request, resp, onChunk, &t->cancelled);
 		t->key = NkString(); // la cle ne survit pas a la requete
 		t->response = resp;
 		const NkAIChatState end = t->cancelled.Load(nkentseu::NkMemoryOrder::NK_MemoryOrder_Acquire)
@@ -171,6 +179,47 @@ namespace nkentseu::converse {
 			}
 
 			/**
+			 * @fn LaunchTool
+			 * @brief (29/12/2026) Lance un tour par l'outil officiel `toolId`, déjà accordé, sur un fil détaché. Aucune
+			 *        clé : l'outil garde SA connexion. Même récolte et même annulation que Launch.
+			 * @param r les réglages (le nom affiché ; l'adresse et le modèle ne servent pas).
+			 * @param toolId l'identifiant de l'outil (NkCliTools).
+			 * @param q la requête (messages, outils décrits au format texte par l'hôte).
+			 * @param why vidé, puis reçoit la raison d'un refus.
+			 * @return false si un tour est déjà en vol.
+			 */
+			bool LaunchTool(const NkProviderSettings &r, const NkString &toolId, const NkAIRequest &q, NkString &why) {
+				why = NkString();
+				if (mTask) {
+					why = NkString("une reponse est deja attendue");
+					return false;
+				}
+				NkAIChatTask *t = new NkAIChatTask();
+				t->settings = r;
+				t->toolId = toolId;
+				t->request = q;
+				mTask = t;
+				mClock = nkentseu::NkChrono();
+				mImages = 0u;
+				mToolUsage = NkCliToolChatUsage();
+				nkentseu::threading::NkThread thread([t](void *) {
+					// Le tour par l'outil officiel, sur son propre fil.
+					NkAIChatWork(t);
+				});
+				thread.Detach();
+				return true;
+			}
+
+			/**
+			 * @fn LastToolUsage
+			 * @brief (29/12/2026) Les jetons et la fin du dernier tour récolté par l'outil officiel.
+			 * @return l'usage ; `measured` faux : une estimation, à écrire « estimé ».
+			 */
+			const NkCliToolChatUsage &LastToolUsage() const {
+				return mToolUsage;
+			}
+
+			/**
 			 * @fn TextInProgress
 			 * @brief Le texte reçu jusqu'ici, copié sous le verrou, pour l'afficher pendant le flux.
 			 * @param chunks s'il n'est pas nul, reçoit le nombre de morceaux reçus.
@@ -201,6 +250,7 @@ namespace nkentseu::converse {
 					return false;
 				}
 				out = mTask->response;
+				mToolUsage = mTask->toolUsage; // (29/12/2026) vide hors de l'outil officiel
 				mSeconds = mClock.Elapsed().ToSeconds();
 				mTask->Release();
 				mTask = nullptr;
@@ -243,6 +293,7 @@ namespace nkentseu::converse {
 			nkentseu::NkChrono mClock;
 			nkentseu::uint32 mImages = 0u;
 			nkentseu::float64 mSeconds = 0.0;
+			NkCliToolChatUsage mToolUsage; ///< (29/12/2026) le dernier tour récolté par l'outil officiel
 	};
 
 	// ═══════════════════════════════════════════════════════════════════════
