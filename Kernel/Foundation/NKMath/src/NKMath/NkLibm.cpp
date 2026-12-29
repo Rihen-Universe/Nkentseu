@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NKMath/NkLibm.cpp
 // Voir NkLibm.h. Aucune inclusion de <math.h> ni de <cmath>.
@@ -16,7 +19,7 @@
 // Le compilateur NE DOIT PAS réordonner les calculs flottants (pas de
 // -ffast-math) : les additions « (t - r) - w » portent les bits perdus.
 //
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // DATE : 2026-10-22
 // =============================================================================
 
@@ -101,7 +104,7 @@ namespace nkentseu {
 				const uint64 kTwoOverPi[23] = {
 					0xA2F9836E4E441529ULL, 0xFC2757D1F534DDC0ULL, 0xDB6295993C439041ULL, 0xFE5163ABDEBBC561ULL,
 					0xB7246E3A424DD2E0ULL, 0x06492EEA09D1921CULL, 0xFE1DEB1CB129A73EULL, 0xE88235F52EBB4484ULL,
-					0xE99C7026B45F7E41ULL, NK_LIBM_WORD9, 0x9C845F8BBDF9283BULL, 0x1FF897FFDE05980FULL,
+					0xE99C7026B45F7E41ULL, NK_LIBM_WORD9,		  0x9C845F8BBDF9283BULL, 0x1FF897FFDE05980FULL,
 					0xEF2F118B5A0A6D1FULL, 0x6D367ECF27CB09B7ULL, 0x4F463F669E5FEA2DULL, 0x7527BAC7EBE5F17BULL,
 					0x3D0739F78A5292EAULL, 0x6BFB5FB11F8D5D08ULL, 0x56033046FC7B6BABULL, 0xF0CFBC209AF4361DULL,
 					0xA9E391615EE61B08ULL, 0x6599855F14A06840ULL, 0x8DFFD8804D732731ULL,
@@ -131,10 +134,10 @@ namespace nkentseu {
 				// impair != 0 : rend -1/tan. Remplace le quotient sin/cos (22/10 : 2 ULP
 				// sur 60 points de la référence exacte, contre 1 pour la libm).
 				const float64 kT[13] = {
-					3.33333333333334091986e-01,	 1.33333333333201242699e-01,  5.39682539762260521377e-02,
-					2.18694882948595424599e-02,	 8.86323982359930005737e-03,  3.59207910759131235356e-03,
-					1.45620945432529025516e-03,	 5.88041240820264096874e-04,  2.46463134818469906812e-04,
-					7.81794442939557092300e-05,	 7.14072491382608190305e-05,  -1.85586374855275456654e-05,
+					3.33333333333334091986e-01, 1.33333333333201242699e-01, 5.39682539762260521377e-02,
+					2.18694882948595424599e-02, 8.86323982359930005737e-03, 3.59207910759131235356e-03,
+					1.45620945432529025516e-03, 5.88041240820264096874e-04, 2.46463134818469906812e-04,
+					7.81794442939557092300e-05, 7.14072491382608190305e-05, -1.85586374855275456654e-05,
 					2.59073051863633712884e-05,
 				};
 				const float64 kPio4 = 7.85398163397448278999e-01;
@@ -397,7 +400,7 @@ namespace nkentseu {
 			// ── 2. Trigonométrie ───────────────────────────────────────────
 			float64 Sin(float64 x) noexcept {
 				const uint32 ix = HighWord(x) & 0x7FFFFFFFu;
-				if (ix <= 0x3FE921FBu) { // |x| <= pi/4
+				if (ix <= 0x3FE921FBu) {  // |x| <= pi/4
 					if (ix < 0x3E500000u) // |x| < 2^-26 : sin(x) = x
 						return x;
 					return SinKernel(x, 0.0, 0);
@@ -449,14 +452,14 @@ namespace nkentseu {
 			// ── Les versions float32 : des noyaux de degré moindre, calculés en
 			// double (fdlibm k_sinf / k_cosf par musl), et une réduction courte.
 			namespace {
-				const float64 kSf1 = -0x15555554cbac77.0p-55; // -0,166666666416265235595
-				const float64 kSf2 = 0x111110896efbb2.0p-59;  //  0,0083333293858894631756
-				const float64 kSf3 = -0x1a00f9e2cae774.0p-65; // -0,000198393348360966317347
-				const float64 kSf4 = 0x16cd878c3b46a7.0p-71;  //  0,0000027183114939898219064
-				const float64 kCf0 = -0x1ffffffd0c5e81.0p-54; // -0,499999997251031003120
-				const float64 kCf1 = 0x155553e1053a42.0p-57;  //  0,0416666233237390631894
-				const float64 kCf2 = -0x16c087e80f1e27.0p-62; // -0,00138867637746099294692
-				const float64 kCf3 = 0x199342e0ee5069.0p-68;  //  0,0000243904487962774090654
+				const float64 kSf1 = -0x15555554cbac77.0p-55;		  // -0,166666666416265235595
+				const float64 kSf2 = 0x111110896efbb2.0p-59;		  //  0,0083333293858894631756
+				const float64 kSf3 = -0x1a00f9e2cae774.0p-65;		  // -0,000198393348360966317347
+				const float64 kSf4 = 0x16cd878c3b46a7.0p-71;		  //  0,0000027183114939898219064
+				const float64 kCf0 = -0x1ffffffd0c5e81.0p-54;		  // -0,499999997251031003120
+				const float64 kCf1 = 0x155553e1053a42.0p-57;		  //  0,0416666233237390631894
+				const float64 kCf2 = -0x16c087e80f1e27.0p-62;		  // -0,00138867637746099294692
+				const float64 kCf3 = 0x199342e0ee5069.0p-68;		  //  0,0000243904487962774090654
 				const float64 kPio2f_1 = 1.57079631090164184570e+00;  // 25 premiers bits de pi/2
 				const float64 kPio2f_1t = 1.58932547735281966916e-08; // pi/2 - kPio2f_1
 
@@ -464,11 +467,13 @@ namespace nkentseu {
 						float32 f;
 						uint32 u;
 				};
+
 				inline uint32 BitsF(float32 x) noexcept {
 					WordF m;
 					m.f = x;
 					return m.u;
 				}
+
 				inline float32 DeBitsF(uint32 u) noexcept {
 					WordF m;
 					m.u = u;
@@ -507,7 +512,7 @@ namespace nkentseu {
 
 			float32 Sin(float32 xf) noexcept {
 				const uint32 ix = BitsF(xf) & 0x7FFFFFFFu;
-				if (ix <= 0x3F490FDAu) { // |x| <= pi/4
+				if (ix <= 0x3F490FDAu) {  // |x| <= pi/4
 					if (ix < 0x39800000u) // |x| < 2^-12 : sin(x) = x
 						return xf;
 					return (float32)SinfKernel((float64)xf);
@@ -670,6 +675,7 @@ namespace nkentseu {
 				struct LogfInput {
 						float64 invc, logc;
 				};
+
 				const LogfInput kLogf[16] = {
 					{0.9696969696969697, 0.03077165866675366}, {0.9142857142857143, 0.08961215868968717},
 					{0.8648648648648649, 0.14518200984449783}, {0.8205128205128205, 0.19782574332991992},
@@ -685,9 +691,9 @@ namespace nkentseu {
 
 			float32 Exp(float32 xf) noexcept {
 				const float64 x = (float64)xf;
-				if (!(x < 89.0)) // grand ou NaN
+				if (!(x < 89.0))								 // grand ou NaN
 					return (x != x) ? xf : (float32)(x * 1e300); // infini
-				if (x < -104.0) // sous le plus petit sous-normal float
+				if (x < -104.0)									 // sous le plus petit sous-normal float
 					return 0.0f;
 				// x = (k / 32) ln2 + r ln2 / 32, |r| <= 1/2 ; 2^(k/32) = 2^(k>>5) * 2^((k&31)/32)
 				const float64 kToInteger = 6755399441055744.0;
@@ -707,7 +713,7 @@ namespace nkentseu {
 				uint32 u = BitsF(xf);
 				int32 adjusted = 0;
 				if (u - 0x00800000u >= 0x7F800000u - 0x00800000u) { // hors des normaux positifs
-					if ((u << 1) == 0)									 // log(+-0) = -infini
+					if ((u << 1) == 0)								// log(+-0) = -infini
 						return -1.0f / (xf * xf);
 					if (u == 0x7F800000u) // +infini
 						return xf;
@@ -731,7 +737,7 @@ namespace nkentseu {
 				const int32 k = (int32)(u >> 23) - 127 + adjusted;
 				const LogfInput &e = kLogf[(u >> 19) & 15];
 				const float64 m = (float64)DeBitsF((u & 0x007FFFFFu) | 0x3F800000u); // [1, 2)
-				const float64 r = m * e.invc - 1.0;									  // |r| < 1/31
+				const float64 r = m * e.invc - 1.0;									 // |r| < 1/31
 				const float64 r2 = r * r;
 				// ln(1 + r), degré 5 (erreur < 2e-10)
 				const float64 p = r - 0.5 * r2 + r * r2 * ((1.0 / 3.0) - 0.25 * r + 0.2 * r2);
