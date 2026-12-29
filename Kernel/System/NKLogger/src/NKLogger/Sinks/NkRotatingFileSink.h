@@ -1,35 +1,24 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkRotatingFileSink.h
-// =============================================================================
-// Description :
-//   Sink pour l'écriture dans un fichier avec rotation automatique basée sur la taille.
-//
-// Caractéristiques :
-//  - Héritage de NkFileSink : réutilisation de toute l'infrastructure fichier
-//  - Rotation automatique : basculement vers backup quand taille max atteinte
-//  - Gestion de l'historique : conservation d'un nombre configurable de fichiers
-//  - Thread-safe : synchronisation via mutex hérité de NkFileSink
-//  - Point d'extension CheckRotation() override pour logique personnalisée
-//  - Export contrôlé via NKENTSEU_LOGGER_CLASS_EXPORT sur la classe
-//  - Aucune macro d'export sur les méthodes (héritée de la classe)
-//  - Namespace unique : nkentseu (pas de sous-namespace logger)
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date     : 2024-2026
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkRotatingFileSink.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Une destination fichier qui passe au fichier suivant quand le courant atteint une taille donnée.
+ * @details Sink pour l'écriture dans un fichier avec rotation automatique basée sur la taille.
+ *
+ *          Caractéristiques :
+ *           - Héritage de NkFileSink : réutilisation de toute l'infrastructure fichier
+ *           - Rotation automatique : basculement vers backup quand taille max atteinte
+ *           - Gestion de l'historique : conservation d'un nombre configurable de fichiers
+ *           - Thread-safe : synchronisation via mutex hérité de NkFileSink
+ *           - Point d'extension CheckRotation() override pour logique personnalisée
+ *           - Export contrôlé via NKENTSEU_LOGGER_CLASS_EXPORT sur la classe
+ *           - Aucune macro d'export sur les méthodes (héritée de la classe)
+ *           - Namespace unique : nkentseu (pas de sous-namespace logger)
  * @ingroup LoggerComponents
  * @note Exemple compilé : Docs/exemples/System/NKLogger/fichiers.cpp
  * @note Exemple compilé : Docs/exemples/System/NKLogger/fichier_tournant.cpp (les fragments de
- * a_compiler/NkRotatingFileSink.md)
+ *       a_compiler/NkRotatingFileSink.md)
  * @note Exemples non compilés : Docs/exemples/System/NKLogger/a_compiler/NkRotatingFileSink.md (trace des fragments)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -406,8 +395,3 @@ namespace nkentseu {
 } // namespace nkentseu
 
 #endif // NKENTSEU_NKROTATINGFILESINK_H
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

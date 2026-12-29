@@ -1,33 +1,22 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkNullSink.h
-// =============================================================================
-// Description :
-//   Sink nul qui ignore tous les messages de log (no-op).
-//
-// Caractéristiques :
-//  - Implémentation minimale de NkISink : toutes les méthodes sont des no-op
-//  - Zéro allocation, zéro I/O, zéro overhead : optimal pour désactivation
-//  - Thread-safe par conception : aucun état mutable, aucune synchronisation requise
-//  - Utilité : désactiver le logging en production, testing sans effets de bord
-//  - Export contrôlé via NKENTSEU_LOGGER_CLASS_EXPORT sur la classe
-//  - Aucune macro d'export sur les méthodes (héritée de la classe)
-//  - Namespace unique : nkentseu (pas de sous-namespace logger)
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date     : 2024-2026
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkNullSink.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Une destination nulle : elle accepte chaque ligne et ne l'écrit nulle part.
+ * @details Sink nul qui ignore tous les messages de log (no-op).
+ *
+ *          Caractéristiques :
+ *           - Implémentation minimale de NkISink : toutes les méthodes sont des no-op
+ *           - Zéro allocation, zéro I/O, zéro overhead : optimal pour désactivation
+ *           - Thread-safe par conception : aucun état mutable, aucune synchronisation requise
+ *           - Utilité : désactiver le logging en production, testing sans effets de bord
+ *           - Export contrôlé via NKENTSEU_LOGGER_CLASS_EXPORT sur la classe
+ *           - Aucune macro d'export sur les méthodes (héritée de la classe)
+ *           - Namespace unique : nkentseu (pas de sous-namespace logger)
  * @ingroup LoggerComponents
  * @note Exemple compilé : Docs/exemples/System/NKLogger/asynchrone.cpp
  * @note Exemple compilé : Docs/exemples/System/NKLogger/sink_nul.cpp (les fragments de a_compiler/NkNullSink.md)
  * @note Exemples non compilés : Docs/exemples/System/NKLogger/a_compiler/NkNullSink.md (trace des fragments)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -288,8 +277,3 @@ namespace nkentseu {
 } // namespace nkentseu
 
 #endif // NKENTSEU_NKNULLSINK_H
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

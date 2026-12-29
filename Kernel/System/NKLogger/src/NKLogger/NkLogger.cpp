@@ -1,23 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkLogger.cpp
-// =============================================================================
-// Description :
-//   Implémentation de la classe NkLogger principale.
-//
-// Caractéristiques :
-//  - Inclusion de pch.h en premier pour compilation précompilée
-//  - Aucune macro NKENTSEU_LOGGER_API sur les méthodes (héritée de la classe)
-//  - Utilisation de NkFormatf de NKCore/NkFormat.h pour tout le formatage printf-style
-//  - Sanitization UTF-8 centralisée pour sécurité des outputs
-//  - Synchronisation thread-safe via NKThreading/NkMutex
-//  - Namespace unique : nkentseu (pas de sous-namespace logger)
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date     : 2024-2026
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkLogger.cpp
+ * @brief Implémentation de la classe NkLogger principale.
+ * @details Caractéristiques :
+ *          - Inclusion de pch.h en premier pour compilation précompilée
+ *          - Aucune macro NKENTSEU_LOGGER_API sur les méthodes (héritée de la classe)
+ *          - Utilisation de NkFormatf de NKCore/NkFormat.h pour tout le formatage printf-style
+ *          - Sanitization UTF-8 centralisée pour sécurité des outputs
+ *          - Synchronisation thread-safe via NKThreading/NkMutex
+ *          - Namespace unique : nkentseu (pas de sous-namespace logger)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "pch.h"
 
@@ -740,8 +733,3 @@ namespace nkentseu {
 	   - NkThread::GetCurrentThreadId() abstrait les différences Windows/POSIX
 	   - Sanitization gère UTF-8 indépendamment de l'encodage système
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

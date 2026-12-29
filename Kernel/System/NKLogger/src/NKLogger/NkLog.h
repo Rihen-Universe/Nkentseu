@@ -1,35 +1,24 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkLog.h
-// =============================================================================
-// Description :
-//   Logger par défaut avec API fluide et instance singleton pour usage simplifié.
-//
-// Caractéristiques :
-//  - Singleton thread-safe via Meyer's singleton (static local)
-//  - API fluide chaînable : logger.Named("app").Level(DEBUG).Info("msg {0}", arg)
-//  - Héritage de NkLogger : réutilisation de toute l'infrastructure de logging
-//  - Intégration de NkFormat pour formatage positionnel : "msg {0:hex}", value
-//  - Macro de convenance `logger` pour accès rapide avec métadonnées de source
-//  - Export contrôlé via NKENTSEU_LOGGER_CLASS_EXPORT sur la classe
-//  - Aucune macro d'export sur les méthodes (héritée de la classe)
-//  - Templates sans macros d'export (incompatibles avec l'export DLL)
-//  - Namespace unique : nkentseu (pas de sous-namespace logger)
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date     : 2024-2026
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkLog.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le journal par défaut : une instance unique (singleton) et son API fluide, pour journaliser sans rien créer.
+ * @details Logger par défaut avec API fluide et instance singleton pour usage simplifié.
+ *
+ *          Caractéristiques :
+ *           - Singleton thread-safe via Meyer's singleton (static local)
+ *           - API fluide chaînable : logger.Named("app").Level(DEBUG).Info("msg {0}", arg)
+ *           - Héritage de NkLogger : réutilisation de toute l'infrastructure de logging
+ *           - Intégration de NkFormat pour formatage positionnel : "msg {0:hex}", value
+ *           - Macro de convenance `logger` pour accès rapide avec métadonnées de source
+ *           - Export contrôlé via NKENTSEU_LOGGER_CLASS_EXPORT sur la classe
+ *           - Aucune macro d'export sur les méthodes (héritée de la classe)
+ *           - Templates sans macros d'export (incompatibles avec l'export DLL)
+ *           - Namespace unique : nkentseu (pas de sous-namespace logger)
  * @ingroup LoggerComponents
  * @note Exemple compilé : Docs/exemples/System/NKLogger/global_et_registre.cpp
  * @note Exemple compilé : Docs/exemples/System/NKLogger/logger_global.cpp (les fragments de a_compiler/NkLog.md)
  * @note Exemples non compilés : Docs/exemples/System/NKLogger/a_compiler/NkLog.md (trace des fragments)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -470,8 +459,3 @@ namespace nkentseu {
 #define logger_src logger
 
 #endif // NKENTSEU_NKLOG_H
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

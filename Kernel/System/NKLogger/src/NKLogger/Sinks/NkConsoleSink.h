@@ -1,34 +1,23 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkConsoleSink.h
-// =============================================================================
-// Description :
-//   Sink pour la sortie console (stdout/stderr) avec support des couleurs.
-//
-// Caractéristiques :
-//  - Implémentation concrète de NkISink pour sortie vers terminal/console
-//  - Support multiplateforme : ANSI sur Unix/Linux/macOS, Win32 API sur Windows
-//  - Routage Android vers logcat via __android_log_print
-//  - Couleur conditionnelle : détection automatique du support terminal
-//  - Routage stderr pour erreurs : option configurable pour séparation flux
-//  - Export contrôlé via NKENTSEU_LOGGER_CLASS_EXPORT sur la classe
-//  - Aucune macro d'export sur les méthodes (héritée de la classe)
-//  - Namespace unique : nkentseu (pas de sous-namespace logger)
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date     : 2024-2026
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkConsoleSink.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief La destination console : sortie standard ou d'erreur, avec des couleurs par niveau.
+ * @details Sink pour la sortie console (stdout/stderr) avec support des couleurs.
+ *
+ *          Caractéristiques :
+ *           - Implémentation concrète de NkISink pour sortie vers terminal/console
+ *           - Support multiplateforme : ANSI sur Unix/Linux/macOS, Win32 API sur Windows
+ *           - Routage Android vers logcat via __android_log_print
+ *           - Couleur conditionnelle : détection automatique du support terminal
+ *           - Routage stderr pour erreurs : option configurable pour séparation flux
+ *           - Export contrôlé via NKENTSEU_LOGGER_CLASS_EXPORT sur la classe
+ *           - Aucune macro d'export sur les méthodes (héritée de la classe)
+ *           - Namespace unique : nkentseu (pas de sous-namespace logger)
  * @ingroup LoggerComponents
  * @note Exemple compilé : Docs/exemples/System/NKLogger/premier_journal.cpp
  * @note Exemple compilé : Docs/exemples/System/NKLogger/console.cpp (les fragments de a_compiler/NkConsoleSink.md)
  * @note Exemples non compilés : Docs/exemples/System/NKLogger/a_compiler/NkConsoleSink.md (trace des fragments)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -660,8 +649,3 @@ namespace nkentseu {
 } // namespace nkentseu
 
 #endif // NKENTSEU_NKCONSOLESINK_H
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

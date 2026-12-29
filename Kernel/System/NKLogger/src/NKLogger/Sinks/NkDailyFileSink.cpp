@@ -1,23 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkDailyFileSink.cpp
-// =============================================================================
-// Description :
-//   Implémentation du sink avec rotation automatique quotidienne.
-//
-// Caractéristiques :
-//  - Inclusion de pch.h en premier pour compilation précompilée
-//  - Aucune macro NKENTSEU_LOGGER_API sur les méthodes (héritée de la classe)
-//  - Fonctions utilitaires dans namespace anonyme pour encapsulation
-//  - Rotation thread-safe via mutex hérité de NkFileSink
-//  - Gestion robuste des erreurs rename()/remove() sans propagation d'exceptions
-//  - Namespace unique : nkentseu (pas de sous-namespace logger)
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date     : 2024-2026
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkDailyFileSink.cpp
+ * @brief Implémentation du sink avec rotation automatique quotidienne.
+ * @details Caractéristiques :
+ *          - Inclusion de pch.h en premier pour compilation précompilée
+ *          - Aucune macro NKENTSEU_LOGGER_API sur les méthodes (héritée de la classe)
+ *          - Fonctions utilitaires dans namespace anonyme pour encapsulation
+ *          - Rotation thread-safe via mutex hérité de NkFileSink
+ *          - Gestion robuste des erreurs rename()/remove() sans propagation d'exceptions
+ *          - Namespace unique : nkentseu (pas de sous-namespace logger)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "pch.h"
 #include "NKCore/Text/NkSnprintf.h"
@@ -782,8 +775,3 @@ namespace nkentseu {
 	   - Valider le thread-safety avec tests concurrents (TSan, helgrind, etc.)
 	   - Pour tester la rotation automatique : mock de localtime() ou manipulation d'horloge
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

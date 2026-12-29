@@ -1,31 +1,20 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkLoggerApi.h
-// =============================================================================
-// Description :
-//   Gestion de la visibilité des symboles et de l'API publique du module NKLogger.
-//
-// Caractéristiques :
-//  - Réutilisation DIRECTE des macros de NKPlatform (ZÉRO duplication)
-//  - Dépendance optionnelle vers NKCore pour l'intégration logging avancée
-//  - Macros spécifiques NKLogger uniquement pour la configuration de build
-//  - Indépendance totale des modes de build entre modules
-//  - Compatibilité multiplateforme et multi-compilateur via NKPlatform
-//  - Aucune redéfinition de deprecated, alignement, pragma, etc.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date     : 2024-2026
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkLoggerApi.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Les macros d'export et de mode de construction de NKLogger, posées sur celles de NKPlatform.
+ * @details Gestion de la visibilité des symboles et de l'API publique du module NKLogger.
+ *
+ *          Caractéristiques :
+ *           - Réutilisation DIRECTE des macros de NKPlatform (ZÉRO duplication)
+ *           - Dépendance optionnelle vers NKCore pour l'intégration logging avancée
+ *           - Macros spécifiques NKLogger uniquement pour la configuration de build
+ *           - Indépendance totale des modes de build entre modules
+ *           - Compatibilité multiplateforme et multi-compilateur via NKPlatform
+ *           - Aucune redéfinition de deprecated, alignement, pragma, etc.
  * @ingroup LoggerBuildConfig
  * @note Exemple compilé : Docs/exemples/System/NKLogger/api_logger.cpp (les fragments de a_compiler/NkLoggerApi.md)
  * @note Exemples non compilés : Docs/exemples/System/NKLogger/a_compiler/NkLoggerApi.md (trace des fragments)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -270,8 +259,3 @@
 #endif
 
 #endif // NKENTSEU_LOGGER_NKLOGGERAPI_H
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

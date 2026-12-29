@@ -1,23 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkLog.cpp
-// =============================================================================
-// Description :
-//   Implémentation du logger singleton par défaut avec API fluide.
-//
-// Caractéristiques :
-//  - Inclusion de pch.h en premier pour compilation précompilée
-//  - Aucune macro NKENTSEU_LOGGER_API sur les méthodes (héritée de la classe)
-//  - Initialisation lazy avec defaults raisonnables si Initialize() non appelée
-//  - Sinks console et fichier configurés par défaut pour usage immédiat
-//  - Synchronisation thread-safe via NKThreading/NkMutex (hérité de NkLogger)
-//  - Namespace unique : nkentseu (pas de sous-namespace logger)
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date     : 2024-2026
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkLog.cpp
+ * @brief Implémentation du logger singleton par défaut avec API fluide.
+ * @details Caractéristiques :
+ *          - Inclusion de pch.h en premier pour compilation précompilée
+ *          - Aucune macro NKENTSEU_LOGGER_API sur les méthodes (héritée de la classe)
+ *          - Initialisation lazy avec defaults raisonnables si Initialize() non appelée
+ *          - Sinks console et fichier configurés par défaut pour usage immédiat
+ *          - Synchronisation thread-safe via NKThreading/NkMutex (hérité de NkLogger)
+ *          - Namespace unique : nkentseu (pas de sous-namespace logger)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "pch.h"
 #include "NKCore/Text/NkSnprintf.h"
@@ -829,8 +822,3 @@ namespace nkentseu {
 	   - NkFileSink utilise fopen/fwrite portable, avec fallback en cas d'erreur
 	   - Les chemins de fichiers : utiliser NKCore/NkPath pour normalisation cross-platform
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

@@ -1,22 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkNullSink.cpp
-// =============================================================================
-// Description :
-//   Implémentation du sink nul (no-op) pour désactivation ou testing.
-//
-// Caractéristiques :
-//  - Inclusion de pch.h en premier pour compilation précompilée
-//  - Aucune macro NKENTSEU_LOGGER_API sur les méthodes (héritée de la classe)
-//  - Toutes les méthodes sont des no-op : aucun traitement, aucune allocation
-//  - Thread-safe par conception : aucun état mutable, aucune synchronisation
-//  - Namespace unique : nkentseu (pas de sous-namespace logger)
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date     : 2024-2026
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkNullSink.cpp
+ * @brief Implémentation du sink nul (no-op) pour désactivation ou testing.
+ * @details Caractéristiques :
+ *          - Inclusion de pch.h en premier pour compilation précompilée
+ *          - Aucune macro NKENTSEU_LOGGER_API sur les méthodes (héritée de la classe)
+ *          - Toutes les méthodes sont des no-op : aucun traitement, aucune allocation
+ *          - Thread-safe par conception : aucun état mutable, aucune synchronisation
+ *          - Namespace unique : nkentseu (pas de sous-namespace logger)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "pch.h"
 
@@ -165,8 +158,3 @@ namespace nkentseu {
 	   - Pour variantes : créer de nouvelles classes plutôt que dériver
 	   - Documenter clairement le contrat no-op pour éviter les mauvaises surprises
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

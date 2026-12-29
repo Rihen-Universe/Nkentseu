@@ -1,23 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkLoggerFormatter.cpp
-// =============================================================================
-// Description :
-//   Implémentation du formateur de messages de log basé sur des patterns.
-//
-// Caractéristiques :
-//  - Inclusion de pch.h en premier pour compilation précompilée
-//  - Aucune macro NKENTSEU_LOGGER_API sur les méthodes (héritée de la classe)
-//  - Fonctions internes dans namespace anonyme pour encapsulation
-//  - Réutilisation de NkLogLevel pour conversion niveau → texte/couleur
-//  - Implémentations déterministes sans allocation dynamique imprévue
-//  - Namespace unique : nkentseu (pas de sous-namespace logger)
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date     : 2024-2026
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkLoggerFormatter.cpp
+ * @brief Implémentation du formateur de messages de log basé sur des patterns.
+ * @details Caractéristiques :
+ *          - Inclusion de pch.h en premier pour compilation précompilée
+ *          - Aucune macro NKENTSEU_LOGGER_API sur les méthodes (héritée de la classe)
+ *          - Fonctions internes dans namespace anonyme pour encapsulation
+ *          - Réutilisation de NkLogLevel pour conversion niveau → texte/couleur
+ *          - Implémentations déterministes sans allocation dynamique imprévue
+ *          - Namespace unique : nkentseu (pas de sous-namespace logger)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "pch.h"
 #include "NKCore/Text/NkSnprintf.h"
@@ -581,8 +574,3 @@ namespace nkentseu {
 	   - Ajout de tokens : étendre NkPatternToken::Type + switch dans Parse/Format
 	   - Patterns JSON : échappement des guillemets à gérer dans le message si nécessaire
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

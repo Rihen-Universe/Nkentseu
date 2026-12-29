@@ -1,36 +1,25 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkLogger.h
-// =============================================================================
-// Description :
-//   Classe principale du système de logging, similaire à spdlog.
-//
-// Caractéristiques :
-//  - API unifiée avec support multi-sink et formatage configurable
-//  - Intégration du système NkFormat/NkFormatf pour tout le formatage
-//  - Méthodes de logging typées : Log(level, "msg {0}", args...) via NkFormat
-//  - Méthodes printf-style : Logf(level, "msg %d", args...) via NkFormatf
-//  - Méthodes stream-style : Log(level, "message littéral")
-//  - Synchronisation thread-safe via NKThreading/NkMutex
-//  - Export contrôlé via NKENTSEU_LOGGER_CLASS_EXPORT sur la classe
-//  - Aucune macro d'export sur les méthodes (héritée de la classe)
-//  - Templates sans macros d'export (incompatibles avec l'export DLL)
-//  - Namespace unique : nkentseu (pas de sous-namespace logger)
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date     : 2024-2026
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkLogger.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief NkLogger : un journal nommé, avec son niveau, son motif et ses destinations (sinks).
+ * @details Classe principale du système de logging, similaire à spdlog.
+ *
+ *          Caractéristiques :
+ *           - API unifiée avec support multi-sink et formatage configurable
+ *           - Intégration du système NkFormat/NkFormatf pour tout le formatage
+ *           - Méthodes de logging typées : Log(level, "msg {0}", args...) via NkFormat
+ *           - Méthodes printf-style : Logf(level, "msg %d", args...) via NkFormatf
+ *           - Méthodes stream-style : Log(level, "message littéral")
+ *           - Synchronisation thread-safe via NKThreading/NkMutex
+ *           - Export contrôlé via NKENTSEU_LOGGER_CLASS_EXPORT sur la classe
+ *           - Aucune macro d'export sur les méthodes (héritée de la classe)
+ *           - Templates sans macros d'export (incompatibles avec l'export DLL)
+ *           - Namespace unique : nkentseu (pas de sous-namespace logger)
  * @ingroup LoggerComponents
  * @note Exemple compilé : Docs/exemples/System/NKLogger/premier_journal.cpp
  * @note Exemple compilé : Docs/exemples/System/NKLogger/logger_principal.cpp (les fragments de a_compiler/NkLogger.md)
  * @note Exemples non compilés : Docs/exemples/System/NKLogger/a_compiler/NkLogger.md (trace des fragments)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -1394,8 +1383,3 @@ namespace nkentseu {
 } // namespace nkentseu
 
 #endif // NKENTSEU_NKLOGGER_H
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

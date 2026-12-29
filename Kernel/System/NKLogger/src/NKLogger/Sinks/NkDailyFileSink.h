@@ -1,35 +1,24 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkDailyFileSink.h
-// =============================================================================
-// Description :
-//   Sink pour l'écriture dans un fichier avec rotation automatique quotidienne.
-//
-// Caractéristiques :
-//  - Héritage de NkFileSink : réutilisation de toute l'infrastructure fichier
-//  - Rotation par date : basculement vers backup quand la date change
-//  - Heure de rotation configurable : déclenchement à H:M spécifié (défaut: 00:00)
-//  - Conservation configurable : suppression automatique des backups trop anciens
-//  - Thread-safe : synchronisation via mutex hérité de NkFileSink
-//  - Point d'extension CheckRotation() override pour logique personnalisée
-//  - Export contrôlé via NKENTSEU_LOGGER_CLASS_EXPORT sur la classe
-//  - Aucune macro d'export sur les méthodes (héritée de la classe)
-//  - Namespace unique : nkentseu (pas de sous-namespace logger)
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date     : 2024-2026
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkDailyFileSink.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Une destination fichier qui change de fichier chaque jour.
+ * @details Sink pour l'écriture dans un fichier avec rotation automatique quotidienne.
+ *
+ *          Caractéristiques :
+ *           - Héritage de NkFileSink : réutilisation de toute l'infrastructure fichier
+ *           - Rotation par date : basculement vers backup quand la date change
+ *           - Heure de rotation configurable : déclenchement à H:M spécifié (défaut: 00:00)
+ *           - Conservation configurable : suppression automatique des backups trop anciens
+ *           - Thread-safe : synchronisation via mutex hérité de NkFileSink
+ *           - Point d'extension CheckRotation() override pour logique personnalisée
+ *           - Export contrôlé via NKENTSEU_LOGGER_CLASS_EXPORT sur la classe
+ *           - Aucune macro d'export sur les méthodes (héritée de la classe)
+ *           - Namespace unique : nkentseu (pas de sous-namespace logger)
  * @ingroup LoggerComponents
  * @note Exemple compilé : Docs/exemples/System/NKLogger/fichier_quotidien.cpp (les fragments de
- * a_compiler/NkDailyFileSink.md)
+ *       a_compiler/NkDailyFileSink.md)
  * @note Exemples non compilés : Docs/exemples/System/NKLogger/a_compiler/NkDailyFileSink.md (trace des fragments)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -509,8 +498,3 @@ namespace nkentseu {
 } // namespace nkentseu
 
 #endif // NKENTSEU_NKDAILYFILESINK_H
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

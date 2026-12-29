@@ -1,37 +1,31 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// benchmark_smoke.cpp
-// =============================================================================
-// Description :
-//   Ce qu'une ligne de journal COÛTE, en nanosecondes.
-//
-// POURQUOI CE FICHIER A ÉTÉ RÉÉCRIT LE 2026-08-15 :
-//   Il existait, la ROADMAP l'annonçait comme « micro-bench du chemin Info() »…
-//   et il était ENTIÈREMENT EN COMMENTAIRE. Trente-six lignes dont aucune ne
-//   s'exécutait. Un banc qui ne mesure rien est pire qu'un banc absent : on
-//   croit la question traitée.
-//   Il mesurait par ailleurs le FORMATEUR seul, ce qui n'est pas ce qu'une
-//   application paie — l'écriture domine — et se servait de `timespec_get`
-//   plutôt que de NKTime.
-//
-// CE QU'IL MESURE, ET POURQUOI CES TROIS-LÀ :
-//   1. vers un puits FICHIER  → ce que paie réellement une ligne émise ;
-//   2. vers un puits NUL      → formatage + distribution, sans écriture ; la
-//                               différence avec (1) isole le coût d'écriture ;
-//   3. ligne FILTRÉE par le niveau → ce que coûte une ligne qu'on n'émet pas.
-//      C'est le chiffre qui autorise à laisser des traces dans le code.
-//
-// POURQUOI PAS LE DÉBIT D'IMAGES : parce qu'on a essayé, et que ça n'a rien
-// donné. Mesuré le 15/08 sur `NkCameraDemos --demo=viewer`, le débit varie de
-// 35 à 55 img/s d'une exécution à l'autre sur une boucle plafonnée à 60 — soit
-// un plancher de bruit de ±33 %. Un agrégat pareil ne peut RIEN résoudre en
-// dessous ; le coût d'une ligne s'y noie. On mesure donc là où la dépense se
-// produit, pas là où elle se dilue.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file benchmark_smoke.cpp
+ * @brief Ce qu'une ligne de journal COÛTE, en nanosecondes.
+ * @details POURQUOI CE FICHIER A ÉTÉ RÉÉCRIT LE 2026-08-15 :
+ *            Il existait, la ROADMAP l'annonçait comme « micro-bench du chemin Info() »…
+ *            et il était ENTIÈREMENT EN COMMENTAIRE. Trente-six lignes dont aucune ne
+ *            s'exécutait. Un banc qui ne mesure rien est pire qu'un banc absent : on
+ *            croit la question traitée.
+ *            Il mesurait par ailleurs le FORMATEUR seul, ce qui n'est pas ce qu'une
+ *            application paie — l'écriture domine — et se servait de `timespec_get`
+ *            plutôt que de NKTime.
+ *
+ *          CE QU'IL MESURE, ET POURQUOI CES TROIS-LÀ :
+ *            1. vers un puits FICHIER  → ce que paie réellement une ligne émise ;
+ *            2. vers un puits NUL      → formatage + distribution, sans écriture ; la
+ *                                        différence avec (1) isole le coût d'écriture ;
+ *            3. ligne FILTRÉE par le niveau → ce que coûte une ligne qu'on n'émet pas.
+ *               C'est le chiffre qui autorise à laisser des traces dans le code.
+ *
+ *          POURQUOI PAS LE DÉBIT D'IMAGES : parce qu'on a essayé, et que ça n'a rien
+ *          donné. Mesuré le 15/08 sur `NkCameraDemos --demo=viewer`, le débit varie de
+ *          35 à 55 img/s d'une exécution à l'autre sur une boucle plafonnée à 60 — soit
+ *          un plancher de bruit de ±33 %. Un agrégat pareil ne peut RIEN résoudre en
+ *          dessous ; le coût d'une ligne s'y noie. On mesure donc là où la dépense se
+ *          produit, pas là où elle se dilue.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 // ⚠️ PAS DE `#include <Unitest/...>` ICI, ET C'EST DÉLIBÉRÉ.
 //    Les deux autres fichiers de ce dossier s'appuient sur `Unitest`, cadre

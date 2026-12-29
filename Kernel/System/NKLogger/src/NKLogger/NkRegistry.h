@@ -1,24 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkRegistry.h
-// =============================================================================
-// Description :
-//   Registre global des loggers (similaire à spdlog).
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date     : 2026
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkRegistry.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Le registre global des journaux : création, recherche par nom, journal par défaut, niveau et motif communs.
+ * @details Registre global des loggers (similaire à spdlog).
  * @ingroup LoggerComponents
  * @note Exemple compilé : Docs/exemples/System/NKLogger/global_et_registre.cpp
  * @note Exemple compilé : Docs/exemples/System/NKLogger/registre.cpp (les fragments de a_compiler/NkRegistry.md)
  * @note Exemples non compilés : Docs/exemples/System/NKLogger/a_compiler/NkRegistry.md (trace des fragments)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -49,6 +38,9 @@ namespace nkentseu {
 	 * @class NkRegistry
 	 * @brief Registre global (singleton) des loggers : création, recherche par nom, logger par défaut, niveau et motif
 	 * globaux
+	 * @note Règle de fil : les méthodes qui gèrent les loggers et la configuration globale verrouillent mMutex. Shutdown
+	 *       écrit l'indicateur d'initialisation hors verrou, et CreateDefaultLogger lit le niveau et le motif globaux et
+	 *       écrit le logger par défaut hors verrou : ces deux-là se font sans autre fil sur le registre.
 	 */
 	class NKENTSEU_LOGGER_API NkRegistry {
 		public:

@@ -1,16 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// test_logger_async.cpp
-// =============================================================================
-// Description :
-//   NkAsyncLogger : l'appelant ne bloque pas pendant qu'un sink lent écrit, chaque politique de débordement fait ce
-//   qu'elle dit, l'ordre des messages est conservé, y compris avec plusieurs fils producteurs. Un sink « à porte »
-//   reste bloqué dans Log() tant que la porte est fermée : aucune mesure de durée, l'essai est déterministe.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file test_logger_async.cpp
+ * @brief NkAsyncLogger : l'appelant ne bloque pas pendant qu'un sink lent écrit, chaque politique de débordement fait ce
+ *        qu'elle dit, l'ordre des messages est conservé, y compris avec plusieurs fils producteurs. Un sink « à porte »
+ *        reste bloqué dans Log() tant que la porte est fermée : aucune mesure de durée, l'essai est déterministe.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include <Unitest/TestMacro.h>
 #include <Unitest/Unitest.h>

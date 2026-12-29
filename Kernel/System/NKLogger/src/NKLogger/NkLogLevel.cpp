@@ -1,21 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkLogLevel.cpp
-// =============================================================================
-// Description :
-//   Implémentation des fonctions utilitaires pour NkLogLevel.
-//
-// Caractéristiques :
-//  - Implémentations déterministes sans allocation dynamique
-//  - Comparaisons case-insensitive optimisées pour le parsing config
-//  - Tables de conversion statiques pour performance et simplicité
-//  - Respect strict des spécifications de l'header public
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date     : 2024-2026
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkLogLevel.cpp
+ * @brief Implémentation des fonctions utilitaires pour NkLogLevel.
+ * @details Caractéristiques :
+ *          - Implémentations déterministes sans allocation dynamique
+ *          - Comparaisons case-insensitive optimisées pour le parsing config
+ *          - Tables de conversion statiques pour performance et simplicité
+ *          - Respect strict des spécifications de l'header public
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "pch.h"
 #include "NKLogger/NkLogLevel.h"
 #include "NKContainers/String/NkStringView.h"
@@ -327,8 +321,3 @@ namespace nkentseu {
 	   - Pour personnaliser les couleurs : envisager un système de thème via callback
 	   - Pour l'internationalisation : garder les retours en anglais, traduire en UI
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

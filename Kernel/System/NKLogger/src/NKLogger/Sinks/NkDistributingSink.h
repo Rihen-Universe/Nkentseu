@@ -1,35 +1,24 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkDistributingSink.h
-// =============================================================================
-// Description :
-//   Sink qui distribue les messages de log à plusieurs sous-sinks.
-//
-// Caractéristiques :
-//  - Pattern Composite : agrège plusieurs NkISink pour diffusion broadcast
-//  - Thread-safe : synchronisation via mutex interne pour modifications concurrentes
-//  - Propagation de configuration : SetPattern/SetFormatter appliqués à tous les sous-sinks
-//  - Gestion dynamique : ajout/suppression de sinks à runtime sans interruption
-//  - Filtrage hérité : ShouldLog/IsEnabled de NkISink appliqués avant distribution
-//  - Export contrôlé via NKENTSEU_LOGGER_CLASS_EXPORT sur la classe
-//  - Aucune macro d'export sur les méthodes (héritée de la classe)
-//  - Namespace unique : nkentseu (pas de sous-namespace logger)
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date     : 2024-2026
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkDistributingSink.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Une destination qui renvoie chaque ligne à plusieurs sous-destinations.
+ * @details Sink qui distribue les messages de log à plusieurs sous-sinks.
+ *
+ *          Caractéristiques :
+ *           - Pattern Composite : agrège plusieurs NkISink pour diffusion broadcast
+ *           - Thread-safe : synchronisation via mutex interne pour modifications concurrentes
+ *           - Propagation de configuration : SetPattern/SetFormatter appliqués à tous les sous-sinks
+ *           - Gestion dynamique : ajout/suppression de sinks à runtime sans interruption
+ *           - Filtrage hérité : ShouldLog/IsEnabled de NkISink appliqués avant distribution
+ *           - Export contrôlé via NKENTSEU_LOGGER_CLASS_EXPORT sur la classe
+ *           - Aucune macro d'export sur les méthodes (héritée de la classe)
+ *           - Namespace unique : nkentseu (pas de sous-namespace logger)
  * @ingroup LoggerComponents
  * @note Exemple compilé : Docs/exemples/System/NKLogger/asynchrone.cpp
  * @note Exemple compilé : Docs/exemples/System/NKLogger/sink_distributeur.cpp (les fragments de
- * a_compiler/NkDistributingSink.md)
+ *       a_compiler/NkDistributingSink.md)
  * @note Exemples non compilés : Docs/exemples/System/NKLogger/a_compiler/NkDistributingSink.md (trace des fragments)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -530,8 +519,3 @@ namespace nkentseu {
 } // namespace nkentseu
 
 #endif // NKENTSEU_NKDISTRIBUTINGSINK_H
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

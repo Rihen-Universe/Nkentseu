@@ -1,24 +1,17 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkConsoleSink.cpp
-// =============================================================================
-// Description :
-//   Implémentation du sink pour sortie console avec support couleur multiplateforme.
-//
-// Caractéristiques :
-//  - Inclusion de pch.h en premier pour compilation précompilée
-//  - Aucune macro NKENTSEU_LOGGER_API sur les méthodes (héritée de la classe)
-//  - Fonctions utilitaires dans namespace anonyme pour encapsulation
-//  - Routage Android vers logcat via __android_log_print
-//  - Détection couleur : isatty/TERM sur Unix, GetConsoleMode sur Windows
-//  - Synchronisation thread-safe via NKThreading/NkMutex
-//  - Namespace unique : nkentseu (pas de sous-namespace logger)
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date     : 2024-2026
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkConsoleSink.cpp
+ * @brief Implémentation du sink pour sortie console avec support couleur multiplateforme.
+ * @details Caractéristiques :
+ *          - Inclusion de pch.h en premier pour compilation précompilée
+ *          - Aucune macro NKENTSEU_LOGGER_API sur les méthodes (héritée de la classe)
+ *          - Fonctions utilitaires dans namespace anonyme pour encapsulation
+ *          - Routage Android vers logcat via __android_log_print
+ *          - Détection couleur : isatty/TERM sur Unix, GetConsoleMode sur Windows
+ *          - Synchronisation thread-safe via NKThreading/NkMutex
+ *          - Namespace unique : nkentseu (pas de sous-namespace logger)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "pch.h"
 
@@ -614,8 +607,3 @@ namespace nkentseu {
 	   - Pour Android : tester via adb logcat pour vérification de sortie et tag
 	   - Valider le thread-safety avec tests concurrents (TSan, helgrind, etc.)
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

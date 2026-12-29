@@ -1,28 +1,22 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// test_documentation_examples.cpp
-// =============================================================================
-// Description :
-//   Les exemples des commentaires de NkLogger.h (lignes 107, 181, 186) COMPILENT.
-//
-// POURQUOI (21/10/2026, retour d'apprenants transmis par RihenPlatform) : ces
-// exemples appelaient une fonction de memory:: qui n'existe pas (MakeShared sans
-// le prefixe Nk). Seul memory::NkMakeShared existe (NKMemory/NkSharedPtr.h). Et
-// meme corriges, ils ne compilaient pas : NkLogger::AddSink attend un
-// NkSharedPtr<NkISink>, et NkSharedPtr<NkConsoleSink> ne s'y convertissait pas
-// (pas de conversion vers la base, contrairement a std::shared_ptr). La
-// conversion est ajoutee dans NKMemory (banc NKMemory/tests/test_sharedptr_conversion.cpp).
-//
-// Ce fichier recopie les exemples TELS QUE LA DOCUMENTATION LES ECRIT (seul le
-// nom du fichier journal change, pour ne rien ecrire a la racine), et les
-// execute. Un commentaire qui ment redevient une erreur de compilation ici.
-// Contre-epreuve : remettre l'ancien nom dans un exemple ci-dessous, ou retirer
-// la conversion de NkSharedPtr : ce fichier ne compile plus.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file test_documentation_examples.cpp
+ * @brief Les exemples des commentaires de NkLogger.h (lignes 107, 181, 186) COMPILENT.
+ * @details POURQUOI (21/10/2026, retour d'apprenants transmis par RihenPlatform) : ces
+ *          exemples appelaient une fonction de memory:: qui n'existe pas (MakeShared sans
+ *          le prefixe Nk). Seul memory::NkMakeShared existe (NKMemory/NkSharedPtr.h). Et
+ *          meme corriges, ils ne compilaient pas : NkLogger::AddSink attend un
+ *          NkSharedPtr<NkISink>, et NkSharedPtr<NkConsoleSink> ne s'y convertissait pas
+ *          (pas de conversion vers la base, contrairement a std::shared_ptr). La
+ *          conversion est ajoutee dans NKMemory (banc NKMemory/tests/test_sharedptr_conversion.cpp).
+ *
+ *          Ce fichier recopie les exemples TELS QUE LA DOCUMENTATION LES ECRIT (seul le
+ *          nom du fichier journal change, pour ne rien ecrire a la racine), et les
+ *          execute. Un commentaire qui ment redevient une erreur de compilation ici.
+ *          Contre-epreuve : remettre l'ancien nom dans un exemple ci-dessous, ou retirer
+ *          la conversion de NkSharedPtr : ce fichier ne compile plus.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>

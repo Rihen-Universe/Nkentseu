@@ -1,22 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkLogMessage.cpp
-// =============================================================================
-// Description :
-//   Implémentation de la structure NkLogMessage.
-//
-// Caractéristiques :
-//  - Inclusion de pch.h en premier pour compilation précompilée
-//  - Aucune macro NKENTSEU_LOGGER_API sur les méthodes (héritée de la classe)
-//  - Fonctions internes dans namespace anonyme pour encapsulation
-//  - Implémentations déterministes sans allocation dynamique imprévue
-//  - Gestion multiplateforme du temps haute résolution
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date     : 2024-2026
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkLogMessage.cpp
+ * @brief Implémentation de la structure NkLogMessage.
+ * @details Caractéristiques :
+ *          - Inclusion de pch.h en premier pour compilation précompilée
+ *          - Aucune macro NKENTSEU_LOGGER_API sur les méthodes (héritée de la classe)
+ *          - Fonctions internes dans namespace anonyme pour encapsulation
+ *          - Implémentations déterministes sans allocation dynamique imprévue
+ *          - Gestion multiplateforme du temps haute résolution
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "pch.h"
 
@@ -302,8 +295,3 @@ namespace nkentseu {
 	   - Types uint64/uint32 pour portabilité des tailles quel que soit le compilateur
 	   - Aucune dépendance à des extensions compiler-specific non portables
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

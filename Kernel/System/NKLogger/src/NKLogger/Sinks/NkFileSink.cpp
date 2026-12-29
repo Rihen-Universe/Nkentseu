@@ -1,23 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkFileSink.cpp
-// =============================================================================
-// Description :
-//   Implémentation du sink pour écriture des logs dans un fichier.
-//
-// Caractéristiques :
-//  - Inclusion de pch.h en premier pour compilation précompilée
-//  - Aucune macro NKENTSEU_LOGGER_API sur les méthodes (héritée de la classe)
-//  - Fonctions utilitaires dans namespace anonyme pour encapsulation
-//  - Gestion robuste des erreurs d'E/S sans propagation d'exceptions
-//  - Synchronisation thread-safe via NKThreading/NkMutex
-//  - Namespace unique : nkentseu (pas de sous-namespace logger)
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date     : 2024-2026
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkFileSink.cpp
+ * @brief Implémentation du sink pour écriture des logs dans un fichier.
+ * @details Caractéristiques :
+ *          - Inclusion de pch.h en premier pour compilation précompilée
+ *          - Aucune macro NKENTSEU_LOGGER_API sur les méthodes (héritée de la classe)
+ *          - Fonctions utilitaires dans namespace anonyme pour encapsulation
+ *          - Gestion robuste des erreurs d'E/S sans propagation d'exceptions
+ *          - Synchronisation thread-safe via NKThreading/NkMutex
+ *          - Namespace unique : nkentseu (pas de sous-namespace logger)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "pch.h"
 
@@ -604,8 +597,3 @@ namespace nkentseu {
 	   - NkString utilise SSO : petites chaînes sans allocation heap
 	   - Pour très haute fréquence : envisager buffering avec Flush() périodique
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

@@ -1,23 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkRotatingFileSink.cpp
-// =============================================================================
-// Description :
-//   Implémentation du sink avec rotation automatique basée sur la taille.
-//
-// Caractéristiques :
-//  - Inclusion de pch.h en premier pour compilation précompilée
-//  - Aucune macro NKENTSEU_LOGGER_API sur les méthodes (héritée de la classe)
-//  - Fonctions utilitaires dans namespace anonyme pour encapsulation
-//  - Rotation thread-safe via mutex hérité de NkFileSink
-//  - Gestion robuste des erreurs rename() sans propagation d'exceptions
-//  - Namespace unique : nkentseu (pas de sous-namespace logger)
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date     : 2024-2026
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkRotatingFileSink.cpp
+ * @brief Implémentation du sink avec rotation automatique basée sur la taille.
+ * @details Caractéristiques :
+ *          - Inclusion de pch.h en premier pour compilation précompilée
+ *          - Aucune macro NKENTSEU_LOGGER_API sur les méthodes (héritée de la classe)
+ *          - Fonctions utilitaires dans namespace anonyme pour encapsulation
+ *          - Rotation thread-safe via mutex hérité de NkFileSink
+ *          - Gestion robuste des erreurs rename() sans propagation d'exceptions
+ *          - Namespace unique : nkentseu (pas de sous-namespace logger)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "pch.h"
 #include "NKCore/Text/NkSnprintf.h"
@@ -329,8 +322,3 @@ namespace nkentseu {
 	   - Upload cloud : envoyer .N vers S3/autre après rotation pour archivage distant
 	   - Hook personnalisé : callback avant/après rotation pour intégration monitoring
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

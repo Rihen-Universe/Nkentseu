@@ -1,31 +1,20 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkLogLevel.h
-// =============================================================================
-// Description :
-//   Définition des niveaux de log et fonctions utilitaires de conversion.
-//
-// Caractéristiques :
-//  - Énumération fortement typée pour la sécurité des niveaux de log
-//  - Fonctions de conversion bidirectionnelles (enum ↔ string)
-//  - Support multiplateforme : couleurs ANSI et Windows Console
-//  - Intégration avec les macros d'export NKENTSEU_LOGGER_API
-//  - Zéro dépendance externe hors NKCore/NkTypes.h
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date     : 2024-2026
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkLogLevel.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief NkLogLevel : les niveaux de journal (TRACE à FATAL, OFF) et leur conversion en texte.
+ * @details Définition des niveaux de log et fonctions utilitaires de conversion.
+ *
+ *          Caractéristiques :
+ *           - Énumération fortement typée pour la sécurité des niveaux de log
+ *           - Fonctions de conversion bidirectionnelles (enum ↔ string)
+ *           - Support multiplateforme : couleurs ANSI et Windows Console
+ *           - Intégration avec les macros d'export NKENTSEU_LOGGER_API
+ *           - Zéro dépendance externe hors NKCore/NkTypes.h
  * @ingroup LoggerComponents
  * @note Exemple compilé : Docs/exemples/System/NKLogger/premier_journal.cpp
  * @note Exemple compilé : Docs/exemples/System/NKLogger/niveaux.cpp (les fragments de a_compiler/NkLogLevel.md)
  * @note Exemples non compilés : Docs/exemples/System/NKLogger/a_compiler/NkLogLevel.md (trace des fragments)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -273,8 +262,3 @@ namespace nkentseu {
 } // namespace nkentseu
 
 #endif // NKENTSEU_LOGGER_NKLOGLEVEL_H
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

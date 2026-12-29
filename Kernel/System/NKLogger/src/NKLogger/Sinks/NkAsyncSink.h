@@ -1,35 +1,24 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkAsyncSink.h
-// =============================================================================
-// Description :
-//   Logger asynchrone avec file d'attente pour performances élevées.
-//
-// Caractéristiques :
-//  - Héritage de NkLogger : réutilisation complète de l'infrastructure de logging
-//  - File d'attente lock-free ou mutex-protected pour découplage producteur/consommateur
-//  - Thread worker dédié : traitement des logs en arrière-plan sans bloquer l'appelant
-//  - Flush périodique ou sur demande : garantie de persistance des messages critiques
-//  - Gestion de backpressure : comportement configurable quand la file est pleine
-//  - Export contrôlé via NKENTSEU_LOGGER_CLASS_EXPORT sur la classe
-//  - Aucune macro d'export sur les méthodes (héritée de la classe)
-//  - Namespace unique : nkentseu (pas de sous-namespace logger)
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date     : 2024-2026
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkAsyncSink.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief Une destination asynchrone : les lignes passent par une file d'attente et un fil les écrit plus tard.
+ * @details Logger asynchrone avec file d'attente pour performances élevées.
+ *
+ *          Caractéristiques :
+ *           - Héritage de NkLogger : réutilisation complète de l'infrastructure de logging
+ *           - File d'attente lock-free ou mutex-protected pour découplage producteur/consommateur
+ *           - Thread worker dédié : traitement des logs en arrière-plan sans bloquer l'appelant
+ *           - Flush périodique ou sur demande : garantie de persistance des messages critiques
+ *           - Gestion de backpressure : comportement configurable quand la file est pleine
+ *           - Export contrôlé via NKENTSEU_LOGGER_CLASS_EXPORT sur la classe
+ *           - Aucune macro d'export sur les méthodes (héritée de la classe)
+ *           - Namespace unique : nkentseu (pas de sous-namespace logger)
  * @ingroup LoggerComponents
  * @note Exemple compilé : Docs/exemples/System/NKLogger/asynchrone.cpp
  * @note Exemple compilé : Docs/exemples/System/NKLogger/journal_asynchrone.cpp (les fragments de
- * a_compiler/NkAsyncSink.md)
+ *       a_compiler/NkAsyncSink.md)
  * @note Exemples non compilés : Docs/exemples/System/NKLogger/a_compiler/NkAsyncSink.md (trace des fragments)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -710,8 +699,3 @@ namespace nkentseu {
 } // namespace nkentseu
 
 #endif // NKENTSEU_NKASYNCLOGGER_H
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

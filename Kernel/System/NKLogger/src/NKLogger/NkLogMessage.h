@@ -1,33 +1,22 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkLogMessage.h
-// =============================================================================
-// Description :
-//   Structure contenant toutes les informations d'un message de log.
-//
-// Caractéristiques :
-//  - Structure POD-like avec constructeurs flexibles pour usage optimisé
-//  - Méthodes utilitaires pour conversion temporelle et validation
-//  - Intégration avec NkString pour gestion mémoire cohérente
-//  - Export contrôlé via NKENTSEU_LOGGER_CLASS_EXPORT sur la structure
-//  - Aucune macro d'export sur les méthodes (héritée de la classe)
-//  - Compatible header-only via NKENTSEU_LOGGER_API_INLINE si nécessaire
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date     : 2024-2026
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkLogMessage.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief NkLogMessage : tout ce que porte une ligne de journal (niveau, texte, instant, fil, source, nom du journal).
+ * @details Structure contenant toutes les informations d'un message de log.
+ *
+ *          Caractéristiques :
+ *           - Structure POD-like avec constructeurs flexibles pour usage optimisé
+ *           - Méthodes utilitaires pour conversion temporelle et validation
+ *           - Intégration avec NkString pour gestion mémoire cohérente
+ *           - Export contrôlé via NKENTSEU_LOGGER_CLASS_EXPORT sur la structure
+ *           - Aucune macro d'export sur les méthodes (héritée de la classe)
+ *           - Compatible header-only via NKENTSEU_LOGGER_API_INLINE si nécessaire
  * @ingroup LoggerComponents
  * @note Exemple compilé : Docs/exemples/System/NKLogger/motifs.cpp
  * @note Exemple compilé : Docs/exemples/System/NKLogger/message_journal.cpp (les fragments de
- * a_compiler/NkLogMessage.md)
+ *       a_compiler/NkLogMessage.md)
  * @note Exemples non compilés : Docs/exemples/System/NKLogger/a_compiler/NkLogMessage.md (trace des fragments)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -419,8 +408,3 @@ namespace nkentseu {
 } // namespace nkentseu
 
 #endif // NKENTSEU_LOGGER_NKLOGMESSAGE_H
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

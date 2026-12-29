@@ -1,14 +1,9 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// test_fixed_defects.cpp
-// =============================================================================
-// Description :
-//   Défauts du code de NKLogger corrigés, chacun avec son essai (rouge avant la correction, vert après).
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file test_fixed_defects.cpp
+ * @brief Défauts du code de NKLogger corrigés, chacun avec son essai (rouge avant la correction, vert après).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include <Unitest/TestMacro.h>
 #include <Unitest/Unitest.h>

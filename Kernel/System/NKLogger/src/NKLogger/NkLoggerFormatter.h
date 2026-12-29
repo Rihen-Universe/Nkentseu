@@ -1,35 +1,24 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkLoggerFormatter.h
-// =============================================================================
-// Description :
-//   Système de formatage des messages de log avec patterns et intégration NkFormat.
-//
-// Caractéristiques :
-//  - Réutilisation du système NkFormat pour le formatage positionnel
-//  - Pattern-based formatting style spdlog pour compatibilité développeur
-//  - Tokens de pattern parsés une fois, réutilisés pour chaque message
-//  - Support des couleurs ANSI via tokens spéciaux %^ et %$
-//  - Export contrôlé via NKENTSEU_LOGGER_CLASS_EXPORT sur la classe
-//  - Aucune macro d'export sur les méthodes (héritée de la classe)
-//  - Templates sans macros d'export (incompatibles avec l'export DLL)
-//  - Namespace unique : nkentseu (pas de sous-namespace logger)
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date     : 2024-2026
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
-
 /**
  * @file NkLoggerFormatter.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief NkLoggerFormatter : met une ligne de journal en forme selon un motif (date, niveau, nom, message...).
+ * @details Système de formatage des messages de log avec patterns et intégration NkFormat.
+ *
+ *          Caractéristiques :
+ *           - Réutilisation du système NkFormat pour le formatage positionnel
+ *           - Pattern-based formatting style spdlog pour compatibilité développeur
+ *           - Tokens de pattern parsés une fois, réutilisés pour chaque message
+ *           - Support des couleurs ANSI via tokens spéciaux %^ et %$
+ *           - Export contrôlé via NKENTSEU_LOGGER_CLASS_EXPORT sur la classe
+ *           - Aucune macro d'export sur les méthodes (héritée de la classe)
+ *           - Templates sans macros d'export (incompatibles avec l'export DLL)
+ *           - Namespace unique : nkentseu (pas de sous-namespace logger)
  * @ingroup LoggerComponents
  * @note Exemple compilé : Docs/exemples/System/NKLogger/motifs.cpp
  * @note Exemple compilé : Docs/exemples/System/NKLogger/formateur.cpp (les fragments de
- * a_compiler/NkLoggerFormatter.md)
+ *       a_compiler/NkLoggerFormatter.md)
  * @note Exemples non compilés : Docs/exemples/System/NKLogger/a_compiler/NkLoggerFormatter.md (trace des fragments)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
 #pragma once
@@ -659,8 +648,3 @@ namespace nkentseu {
 } // namespace nkentseu
 
 #endif // NKENTSEU_NKLOGGERFORMATTER_H
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

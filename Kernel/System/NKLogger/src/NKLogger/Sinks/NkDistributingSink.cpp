@@ -1,23 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkDistributingSink.cpp
-// =============================================================================
-// Description :
-//   Implémentation du sink composite pour distribution broadcast aux sous-sinks.
-//
-// Caractéristiques :
-//  - Inclusion de pch.h en premier pour compilation précompilée
-//  - Aucune macro NKENTSEU_LOGGER_API sur les méthodes (héritée de la classe)
-//  - Fonctions utilitaires dans namespace anonyme si nécessaires
-//  - Synchronisation thread-safe via NKThreading/NkMutex pour toutes les opérations
-//  - Clonage de formatter via pattern pour indépendance des sous-sinks
-//  - Namespace unique : nkentseu (pas de sous-namespace logger)
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Date     : 2024-2026
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file NkDistributingSink.cpp
+ * @brief Implémentation du sink composite pour distribution broadcast aux sous-sinks.
+ * @details Caractéristiques :
+ *          - Inclusion de pch.h en premier pour compilation précompilée
+ *          - Aucune macro NKENTSEU_LOGGER_API sur les méthodes (héritée de la classe)
+ *          - Fonctions utilitaires dans namespace anonyme si nécessaires
+ *          - Synchronisation thread-safe via NKThreading/NkMutex pour toutes les opérations
+ *          - Clonage de formatter via pattern pour indépendance des sous-sinks
+ *          - Namespace unique : nkentseu (pas de sous-namespace logger)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "pch.h"
 
@@ -347,8 +340,3 @@ namespace nkentseu {
 	   - Valider le thread-safety avec tests concurrents (TSan, helgrind, etc.)
 	   - Benchmarking : mesurer l'overhead de distribution vs sink unique pour différents n
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================
