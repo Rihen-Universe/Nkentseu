@@ -28,8 +28,6 @@
 #include "NKCore/Text/NkSnprintf.h"
 #include "NKTime/NkTimeSpan.h"
 
-#include <cstdio>
-
 // -------------------------------------------------------------------------
 // SECTION 2 : NAMESPACE ET USING LOCAL
 // -------------------------------------------------------------------------
@@ -368,23 +366,23 @@ namespace nkentseu {
 
 		// Composant jours : affiché uniquement si non nul
 		if (days > 0) {
-			off += nkentseu::NkSnprintf(buf + off, sizeof(buf) - static_cast<size_t>(off), "%lldj ",
+			off += nkentseu::NkSnprintf(buf + off, sizeof(buf) - static_cast<usize>(off), "%lldj ",
 										static_cast<long long>(days));
 		}
 
 		// Composant horaire : toujours affiché avec format HH:MM:SS
-		off += nkentseu::NkSnprintf(buf + off, sizeof(buf) - static_cast<size_t>(off), "%02lld:%02lld:%02lld",
+		off += nkentseu::NkSnprintf(buf + off, sizeof(buf) - static_cast<usize>(off), "%02lld:%02lld:%02lld",
 									static_cast<long long>(hours), static_cast<long long>(mins),
 									static_cast<long long>(secs));
 
 		// Composant milliseconde : affiché si non nul ou si nanosecondes présentes
 		if (ms > 0 || ns > 0) {
-			off += nkentseu::NkSnprintf(buf + off, sizeof(buf) - static_cast<size_t>(off), ".%03lld",
+			off += nkentseu::NkSnprintf(buf + off, sizeof(buf) - static_cast<usize>(off), ".%03lld",
 										static_cast<long long>(ms));
 
 			// Composant nanoseconde : affiché uniquement si non nul
 			if (ns > 0) {
-				nkentseu::NkSnprintf(buf + off, sizeof(buf) - static_cast<size_t>(off), ".%06lld",
+				nkentseu::NkSnprintf(buf + off, sizeof(buf) - static_cast<usize>(off), ".%06lld",
 									 static_cast<long long>(ns));
 			}
 		}

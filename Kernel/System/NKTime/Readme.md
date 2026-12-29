@@ -479,7 +479,7 @@ add_library(nktime
     src/NkElapsedTime.cpp
     src/NkTimeSpan.cpp
     src/NkTimeZone.cpp
-    src/NkTimes.cpp
+    src/NkTimeOfDay.cpp
 )
 
 target_include_directories(nktime PUBLIC

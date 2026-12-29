@@ -16,11 +16,8 @@
 #ifndef __NKENTSEU_TIME_PCH_H__
 #define __NKENTSEU_TIME_PCH_H__
 
-#include <cstddef>
-#include <cstdint>
-#include <cstdio>
-#include <cstdlib>
-#include <cstring>
-#include <ctime>
+// Les types du noyau. Le calendrier et l'horloge du système (<time.h>) sont inclus par les seuls .cpp qui les
+// appellent.
+#include "NKCore/NkTypes.h"
 
 #endif // __NKENTSEU_TIME_PCH_H__

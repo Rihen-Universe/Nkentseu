@@ -7,7 +7,7 @@
 //
 // POURQUOI CE FICHIER EXISTE (2026-08-16) :
 //   NKTime mesurait des DURÉES (`NkChrono`, monotone) et savait REPRÉSENTER des
-//   dates (`NkDate`, `NkTimes`) — mais rien ne donnait **l'heure qu'il est**.
+//   dates (`NkDate`, `NkTimeOfDay`) — mais rien ne donnait **l'heure qu'il est**.
 //   Résultat : quatre endroits du dépôt appelaient `std::time` / `localtime`
 //   chacun dans leur coin — `NkStringAlgorithms.cpp`, `NkDirectory.cpp`,
 //   `NkUIFileBrowser.cpp`, `NkCameraSystem.cpp`. Le même manque résolu quatre

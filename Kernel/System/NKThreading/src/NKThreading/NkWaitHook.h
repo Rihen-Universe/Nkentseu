@@ -12,8 +12,8 @@
  */
 
 #pragma once
-#ifndef __NKENTSEU_THREADING_NKCROCHETATTENTE_H__
-#define __NKENTSEU_THREADING_NKCROCHETATTENTE_H__
+#ifndef __NKENTSEU_THREADING_NKWAITHOOK_H__
+#define __NKENTSEU_THREADING_NKWAITHOOK_H__
 
 #include "NKCore/NkTypes.h"
 #include "NKCore/NkAtomic.h"
@@ -54,4 +54,4 @@ namespace nkentseu {
 	} // namespace threading
 } // namespace nkentseu
 
-#endif // __NKENTSEU_THREADING_NKCROCHETATTENTE_H__
+#endif // __NKENTSEU_THREADING_NKWAITHOOK_H__

@@ -43,7 +43,7 @@ In a C++ file, include what you need:
 #include "NKTime/NkDuration.h"      // NkDuration
 #include "NKTime/NkClock.h"         // NkClock
 #include "NKTime/NkDate.h"          // NkDate
-#include "NKTime/NkTimes.h"         // NkTime (the time of day)
+#include "NKTime/NkTimeOfDay.h"         // NkTime (the time of day)
 #include "NKTime/NkTimeSpan.h"      // NkTimeSpan
 #include "NKTime/NkTimeZone.h"      // NkTimeZone
 #include "NKTime/NkSystemClock.h"   // NkSystemClock
@@ -52,7 +52,7 @@ using namespace nkentseu;   // all the names of NKTime live in nkentseu
 ```
 
 > [!attention] NkTime is the time of day, and NkClock::NkTime is something else
-> The name `NkTime` means two types. In `NkTimes.h`, [[NkTime]] is a time of day (hour, minute, second). In `NkClock.h`, `NkClock::NkTime` is the state of one game frame. Always write `NkClock::NkTime` in full for the second one.
+> The name `NkTime` means two types. In `NkTimeOfDay.h`, [[NkTime]] is a time of day (hour, minute, second). In `NkClock.h`, `NkClock::NkTime` is the state of one game frame. Always write `NkClock::NkTime` in full for the second one.
 
 ## Measure with NkChrono
 
@@ -208,7 +208,7 @@ An [[NkTimeZone]] knows how to go from UTC time to the time of a place. `GetLoca
 
 {{extrait:System/NKTime/fuseaux_et_horloge_murale#fuseaux}}
 
-`ToLocal` goes from UTC to the time of the time zone, `ToUtc` does the way back. You must also give a date, because the offset of a time zone can change during the year (summer time). `GetUtcOffset(date)` gives the offset for a date, `IsDaylightSavingTime(date)` tells whether the date is in summer time. `GetKind()` returns `NK_LOCAL`, `NK_UTC` or `NK_FIXED_OFFSET`.
+`ToLocal` goes from UTC to the time of the time zone, `ToUtc` does the way back. You must also give a date, because the offset of a time zone can change during the year (summer time). `GetUtcOffset(date)` gives the offset for a date, `IsDaylightSavingTime(date)` tells whether the date is in summer time. `GetKind()` returns `NK_Kind_Local`, `NK_Kind_UTC` or `NK_Kind_Fixed_Offset`.
 
 {{extrait:System/NKTime/fuseaux_et_horloge_murale#convertir}}
 

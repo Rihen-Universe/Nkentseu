@@ -30,7 +30,7 @@
 #include "NKTime/NkDate.h"
 #include "NKCore/Assert/NkAssert.h"
 
-#include <ctime>
+#include <time.h> // le calendrier du système (localtime, mktime)
 
 // -------------------------------------------------------------------------
 // SECTION 2 : NAMESPACE PRINCIPAL
@@ -49,7 +49,7 @@ namespace nkentseu {
 		*this = GetCurrent();
 	}
 
-	NkDate::NkDate(int32 y, int32 m, int32 d) : year(y), month(m), day(d) {
+	NkDate::NkDate(int32 y, int32 m, int32 d) : mYear(y), mMonth(m), mDay(d) {
 		// Validation automatique après initialisation des membres
 		// Déclenche NKENTSEU_ASSERT_MSG si les valeurs sont hors plage
 		Validate();
@@ -64,17 +64,17 @@ namespace nkentseu {
 	void NkDate::Validate() const {
 		// Vérification de la plage annuelle [1601, 30827]
 		// Cette plage couvre les dates supportées par les APIs système courantes
-		NKENTSEU_ASSERT_MSG(year >= 1601 && year <= 30827, "Year must be in range [1601, 30827]");
+		NKENTSEU_ASSERT_MSG(mYear >= 1601 && mYear <= 30827, "Year must be in range [1601, 30827]");
 
 		// Vérification de la plage mensuelle [1, 12]
-		NKENTSEU_ASSERT_MSG(month >= 1 && month <= 12, "Month must be in range [1, 12]");
+		NKENTSEU_ASSERT_MSG(mMonth >= 1 && mMonth <= 12, "Month must be in range [1, 12]");
 
 		// Calcul du nombre maximum de jours pour ce mois/année
 		// Prend en compte les années bissextiles pour février
-		const int32 maxDay = DaysInMonth(year, month);
+		const int32 maxDay = DaysInMonth(mYear, mMonth);
 
 		// Vérification de la plage journalière [1, maxDay]
-		NKENTSEU_ASSERT_MSG(day >= 1 && day <= maxDay, "Day invalid for current month/year");
+		NKENTSEU_ASSERT_MSG(mDay >= 1 && mDay <= maxDay, "Day invalid for current month/year");
 	}
 
 	// =============================================================================
@@ -86,7 +86,7 @@ namespace nkentseu {
 	void NkDate::SetYear(int32 y) {
 		// Validation de la nouvelle valeur d'année
 		NKENTSEU_ASSERT_MSG(y >= 1601 && y <= 30827, "Year must be in range [1601, 30827]");
-		year = y;
+		mYear = y;
 
 		// Re-validation complète : un changement d'année peut invalider le jour
 		// Exemple : 29 février 2024 -> année 2023 (non bissextile) = invalide
@@ -96,7 +96,7 @@ namespace nkentseu {
 	void NkDate::SetMonth(int32 m) {
 		// Validation de la nouvelle valeur de mois
 		NKENTSEU_ASSERT_MSG(m >= 1 && m <= 12, "Month must be in range [1, 12]");
-		month = m;
+		mMonth = m;
 
 		// Re-validation complète : un changement de mois peut invalider le jour
 		// Exemple : 31 avril n'existe pas (avril a 30 jours)
@@ -106,7 +106,7 @@ namespace nkentseu {
 	void NkDate::SetDay(int32 d) {
 		// Mise à jour directe du jour
 		// La validation complète vérifie la cohérence avec mois/année
-		day = d;
+		mDay = d;
 		Validate();
 	}
 
@@ -198,7 +198,7 @@ namespace nkentseu {
 		// Formatage ISO 8601 avec zéros de remplissage :
 		// %04d : année sur 4 chiffres (ex: 2024)
 		// %02d : mois/jour sur 2 chiffres (ex: 01, 09, 31)
-		nkentseu::NkSnprintf(buf, sizeof(buf), "%04d-%02d-%02d", year, month, day);
+		nkentseu::NkSnprintf(buf, sizeof(buf), "%04d-%02d-%02d", mYear, mMonth, mDay);
 
 		// Construction de la chaîne NKEntseu depuis le buffer C
 		return NkString(buf);
@@ -212,7 +212,7 @@ namespace nkentseu {
 										 "Juillet", "Août",	   "Septembre", "Octobre", "Novembre", "Décembre"};
 
 		// Conversion month [1,12] -> index [0,11] pour accès au tableau
-		return NkString(months[month - 1]);
+		return NkString(months[mMonth - 1]);
 	}
 
 	// =============================================================================
@@ -223,7 +223,7 @@ namespace nkentseu {
 
 	bool NkDate::operator==(const NkDate &o) const noexcept {
 		// Égalité stricte : tous les composants doivent correspondre
-		return year == o.year && month == o.month && day == o.day;
+		return mYear == o.mYear && mMonth == o.mMonth && mDay == o.mDay;
 	}
 
 	bool NkDate::operator!=(const NkDate &o) const noexcept {
@@ -234,15 +234,15 @@ namespace nkentseu {
 	bool NkDate::operator<(const NkDate &o) const noexcept {
 		// Comparaison lexicographique pour ordre chronologique
 		// 1. Comparer les années d'abord
-		if (year != o.year) {
-			return year < o.year;
+		if (mYear != o.mYear) {
+			return mYear < o.mYear;
 		}
 		// 2. Si années égales, comparer les mois
-		if (month != o.month) {
-			return month < o.month;
+		if (mMonth != o.mMonth) {
+			return mMonth < o.mMonth;
 		}
 		// 3. Si années et mois égaux, comparer les jours
-		return day < o.day;
+		return mDay < o.mDay;
 	}
 
 	bool NkDate::operator<=(const NkDate &o) const noexcept {

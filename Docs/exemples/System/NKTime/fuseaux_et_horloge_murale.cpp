@@ -6,7 +6,7 @@
 #include "NKTime/NkTimeZone.h"
 #include "NKTime/NkSystemClock.h"
 #include "NKTime/NkDate.h"
-#include "NKTime/NkTimes.h"
+#include "NKTime/NkTimeOfDay.h"
 #include "NKContainers/String/NkString.h"
 #include "NKCore/NkTypes.h"
 #include "NKContainers/String/NkPrint.h"

@@ -39,9 +39,6 @@
 #include "NKCore/NkTypes.h"
 #include "NKContainers/String/NkString.h"
 
-// Inclusion de <ctime> pour les fonctions time_t et tm
-#include <ctime>
-
 // -------------------------------------------------------------------------
 // SECTION 3 : NAMESPACE PRINCIPAL ET DÉCLARATION DE LA CLASSE
 // -------------------------------------------------------------------------
@@ -87,21 +84,21 @@ namespace nkentseu {
 			 * @brief @return Année courante [1601, 30827]
 			 */
 			NKTIME_NODISCARD int32 GetYear() const noexcept {
-				return year;
+				return mYear;
 			}
 
 			/**
 			 * @brief @return Mois courant [1, 12]
 			 */
 			NKTIME_NODISCARD int32 GetMonth() const noexcept {
-				return month;
+				return mMonth;
 			}
 
 			/**
 			 * @brief @return Jour courant [1, 31 selon le mois]
 			 */
 			NKTIME_NODISCARD int32 GetDay() const noexcept {
-				return day;
+				return mDay;
 			}
 
 			// -------------------------------------------------------------
@@ -244,9 +241,9 @@ namespace nkentseu {
 			// Stockage des 3 composants de la date. Initialisés à 1970-01-01.
 			// L'ordre des membres est optimisé pour l'alignement mémoire.
 
-			int32 year = 1970; // Année [1601, 30827]
-			int32 month = 1;   // Mois [1, 12]
-			int32 day = 1;	   // Jour [1, 31 selon mois]
+			int32 mYear = 1970; // Année [1601, 30827]
+			int32 mMonth = 1;	// Mois [1, 12]
+			int32 mDay = 1;		// Jour [1, 31 selon mois]
 
 			// -------------------------------------------------------------
 			// SOUS-SECTION 3.8 : Méthodes internes privées
@@ -469,7 +466,7 @@ namespace nkentseu {
 // -----------------------------------------------------------------------------
 /*
 	#include "NKTime/NkDate.h"
-	#include "NKTime/NkTimes.h"
+	#include "NKTime/NkTimeOfDay.h"
 
 	namespace nkentseu {
 

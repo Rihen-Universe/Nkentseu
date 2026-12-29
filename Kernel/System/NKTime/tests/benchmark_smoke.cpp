@@ -18,7 +18,8 @@
 #include "NKTime/NkChrono.h"
 #include "NKPlatform/NkFoundationLog.h"
 
-#include <cstdio>
+// <ctime> reste : timespec_get est le témoin INDÉPENDANT qui chronomètre NkChrono::Now (le mesurer avec lui-même
+// ne prouverait rien).
 #include <ctime>
 
 using namespace nkentseu;

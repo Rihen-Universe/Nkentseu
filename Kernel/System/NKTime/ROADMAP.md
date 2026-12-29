@@ -67,7 +67,7 @@ Légende : Livré · Partiel · En cours · TODO · Abandonné
 ### Calendrier et fuseaux
 - [NkDate](src/NKTime/NkDate.h) : date grégorienne validée, opérateurs
   ==/!=/+/-, plage [1601, 30827].
-- [NkTimes / NkTime](src/NKTime/NkTimes.h) : heure du jour
+- [NkTimes / NkTime](src/NKTime/NkTimeOfDay.h) : heure du jour
   `(hour, minute, second, ms, ns)` validée, sans STL.
 - [NkTimeSpan](src/NKTime/NkTimeSpan.h) : intervalle signé en ns avec
   décomposition calendaire (`GetDays`, `GetHours`, ...).

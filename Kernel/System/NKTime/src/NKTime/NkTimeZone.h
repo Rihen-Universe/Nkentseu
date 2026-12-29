@@ -46,7 +46,7 @@
 #include "NKContainers/String/NkString.h"
 #include "NKTime/NkTimeSpan.h"
 #include "NKTime/NkDate.h"
-#include "NKTime/NkTimes.h"
+#include "NKTime/NkTimeOfDay.h"
 
 // -------------------------------------------------------------------------
 // SECTION 3 : NAMESPACE PRINCIPAL ET DÉCLARATION DE LA CLASSE
@@ -68,9 +68,9 @@ namespace nkentseu {
 
 			/** @brief Nature du fuseau (local, UTC, décalage fixe) */
 			enum class NkKind : uint8 {
-				NK_LOCAL = 0,		///< Fuseau système (DST possible via OS)
-				NK_UTC = 1,			///< UTC fixe (offset = 0, pas de DST)
-				NK_FIXED_OFFSET = 2 ///< Offset fixe en secondes (pas de DST)
+				NK_Kind_Local = 0,		 ///< Fuseau système (DST possible via OS)
+				NK_Kind_UTC = 1,		 ///< UTC fixe (offset = 0, pas de DST)
+				NK_Kind_Fixed_Offset = 2 ///< Offset fixe en secondes (pas de DST)
 			};
 
 			// -------------------------------------------------------------
@@ -163,14 +163,14 @@ namespace nkentseu {
 
 			/**
 			 * @brief Obtient le type de fuseau.
-			 * @return Valeur de l'enum NkKind (NK_LOCAL, NK_UTC, NK_FIXED_OFFSET)
+			 * @return Valeur de l'enum NkKind (NK_Kind_Local, NK_Kind_UTC, NK_Kind_Fixed_Offset)
 			 */
 			NKTIME_NODISCARD NkKind GetKind() const noexcept;
 
 			/**
-			 * @brief Obtient l'offset fixe en secondes (pour le mode NK_FIXED_OFFSET).
+			 * @brief Obtient l'offset fixe en secondes (pour le mode NK_Kind_Fixed_Offset).
 			 * @return Offset en secondes (peut être négatif pour UTC-Ouest)
-			 * @note Retourne 0 pour les modes NK_LOCAL et NK_UTC
+			 * @note Retourne 0 pour les modes NK_Kind_Local et NK_Kind_UTC
 			 */
 			NKTIME_NODISCARD int32 GetFixedOffsetSeconds() const noexcept;
 
@@ -178,8 +178,8 @@ namespace nkentseu {
 			 * @brief Obtient l'offset UTC pour une date donnée.
 			 * @param date Date de référence (utilisée pour le calcul DST en mode Local)
 			 * @return NkTimeSpan représentant l'offset (peut être négatif)
-			 * @note Pour NK_LOCAL, l'offset varie selon la date (DST).
-			 *       Pour NK_UTC et NK_FIXED_OFFSET, l'offset est constant.
+			 * @note Pour NK_Kind_Local, l'offset varie selon la date (DST).
+			 *       Pour NK_Kind_UTC et NK_Kind_Fixed_Offset, l'offset est constant.
 			 */
 			NKTIME_NODISCARD NkTimeSpan GetUtcOffset(const NkDate &date) const noexcept;
 
@@ -187,8 +187,8 @@ namespace nkentseu {
 			 * @brief Vérifie si la date tombe en heure d'été (DST).
 			 * @param date Date à tester
 			 * @return true si DST actif, false sinon
-			 * @note Retourne toujours false pour NK_UTC et NK_FIXED_OFFSET.
-			 *       Pour NK_LOCAL, délègue à l'OS via tm_isdst.
+			 * @note Retourne toujours false pour NK_Kind_UTC et NK_Kind_Fixed_Offset.
+			 *       Pour NK_Kind_Local, délègue à l'OS via tm_isdst.
 			 */
 			NKTIME_NODISCARD bool IsDaylightSavingTime(const NkDate &date) const noexcept;
 
@@ -220,9 +220,9 @@ namespace nkentseu {
 			// Empêche la construction directe avec des paramètres invalides.
 
 			/// Constructeur privé avec paramètres de configuration.
-			/// @param kind Type de fuseau (NK_LOCAL, NK_UTC, NK_FIXED_OFFSET)
+			/// @param kind Type de fuseau (NK_Kind_Local, NK_Kind_UTC, NK_Kind_Fixed_Offset)
 			/// @param name Nom descriptif du fuseau
-			/// @param fixedOffsetSeconds Offset fixe en secondes (pour NK_FIXED_OFFSET)
+			/// @param fixedOffsetSeconds Offset fixe en secondes (pour NK_Kind_Fixed_Offset)
 			NkTimeZone(NkKind kind, const NkString &name, int32 fixedOffsetSeconds = 0) noexcept;
 
 			// -------------------------------------------------------------
@@ -284,7 +284,7 @@ namespace nkentseu {
 // -----------------------------------------------------------------------------
 /*
 	#include "NKTime/NkTimeZone.h"
-	#include "NKTime/NkTimes.h"
+	#include "NKTime/NkTimeOfDay.h"
 	#include "NKTime/NkDate.h"
 	#include "NKCore/Logger/NkLogger.h"
 
@@ -368,18 +368,18 @@ namespace nkentseu {
 		NK_LOG_INFO("Fixed name: {}", fixed.GetName().CStr());  // "UTC+5:30"
 
 		// Type de fuseau
-		if (local.GetKind() == NkTimeZone::NkKind::NK_LOCAL) {
+		if (local.GetKind() == NkTimeZone::NkKind::NK_Kind_Local) {
 			NK_LOG_INFO("Local timezone uses system DST");
 		}
 
-		// Offset fixe (seulement pour NK_FIXED_OFFSET)
+		// Offset fixe (seulement pour NK_Kind_Fixed_Offset)
 		int32 offset = fixed.GetFixedOffsetSeconds();  // 19800 = 5*3600 + 30*60
 		NK_LOG_INFO("Fixed offset: {} seconds ({:+03d}:{:02d})",
 					offset,
 					offset / 3600,
 					(offset % 3600) / 60);
 
-		// Offset dynamique (pour NK_LOCAL, dépend de la date/DST)
+		// Offset dynamique (pour NK_Kind_Local, dépend de la date/DST)
 		NkDate summer(2024, 7, 15);
 		NkDate winter(2024, 1, 15);
 		NkTimeSpan offsetSummer = local.GetUtcOffset(summer);
@@ -511,7 +511,7 @@ namespace nkentseu {
 /*
 	#include "NKTime/NkTimeZone.h"
 	#include "NKTime/NkDate.h"
-	#include "NKTime/NkTimes.h"
+	#include "NKTime/NkTimeOfDay.h"
 
 	namespace nkentseu {
 
@@ -532,7 +532,7 @@ namespace nkentseu {
 		) {
 			// Étape 1 : Convertir vers UTC si nécessaire
 			DateTime utc;
-			if (fromTz.GetKind() != NkTimeZone::NkKind::NK_UTC) {
+			if (fromTz.GetKind() != NkTimeZone::NkKind::NK_Kind_UTC) {
 				utc.date = fromTz.ToUtc(input.date);
 				utc.time = fromTz.ToUtc(input.time, input.date);
 			} else {
@@ -541,7 +541,7 @@ namespace nkentseu {
 
 			// Étape 2 : Convertir depuis UTC vers le fuseau cible
 			DateTime result;
-			if (toTz.GetKind() != NkTimeZone::NkKind::NK_UTC) {
+			if (toTz.GetKind() != NkTimeZone::NkKind::NK_Kind_UTC) {
 				result.date = toTz.ToLocal(utc.date);
 				result.time = toTz.ToLocal(utc.time, utc.date);
 			} else {

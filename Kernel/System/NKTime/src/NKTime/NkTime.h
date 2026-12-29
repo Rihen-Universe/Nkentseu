@@ -68,12 +68,12 @@
 // SECTION 5 : COMPOSANTS CALENDRIERS
 // -------------------------------------------------------------------------
 // NkDate     : date grégorienne (année, mois, jour) avec validation
-// NkTimes    : heure quotidienne (HH:MM:SS.mmm.nnnnnn) sans dépendance STL
+// NkTimeOfDay : heure quotidienne (HH:MM:SS.mmm.nnnnnn) sans dépendance STL
 // NkTimeSpan : durée signée avec décomposition calendaire (analogue TimeSpan)
 // NkTimeZone : fuseaux horaires et conversions UTC/local avec DST
 
 #include "NKTime/NkDate.h"
-#include "NKTime/NkTimes.h"
+#include "NKTime/NkTimeOfDay.h"
 #include "NKTime/NkTimeSpan.h"
 #include "NKTime/NkTimeZone.h"
 
@@ -298,7 +298,7 @@
 		EXPECT_TRUE(date.GetYear() == 2024);
 		EXPECT_TRUE(time.GetHour() == 14);
 		EXPECT_TRUE(span.GetHours() == 2);
-		EXPECT_TRUE(tz.GetKind() == NkTimeZone::NkKind::NK_UTC);
+		EXPECT_TRUE(tz.GetKind() == NkTimeZone::NkKind::NK_Kind_UTC);
 	}
 
 	// L'umbrella header simplifie l'écriture des tests en évitant

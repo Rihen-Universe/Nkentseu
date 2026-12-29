@@ -43,7 +43,7 @@
 
 #include "NKTime/NkTimeApi.h"
 #include "NKTime/NkTimeConstants.h"
-#include "NKTime/NkTimes.h"
+#include "NKTime/NkTimeOfDay.h"
 #include "NKTime/NkDate.h"
 #include "NKCore/NkTypes.h"
 #include "NKContainers/String/NkString.h"
@@ -515,7 +515,7 @@ namespace nkentseu {
 /*
 	#include "NKTime/NkTimeSpan.h"
 	#include "NKTime/NkDate.h"
-	#include "NKTime/NkTimes.h"
+	#include "NKTime/NkTimeOfDay.h"
 
 	void CalendarExtractionExample() {
 		using namespace nkentseu;

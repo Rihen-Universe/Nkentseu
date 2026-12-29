@@ -1,0 +1,14 @@
+module	kind	old_name	new_name	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# NKTime : refonte, phase 1 (les noms), 29/12/2026. Table privée, appliquée par nk_rename.py --table.
+NKTime	local	nkentseu::(anonymous)::CivilToDays()::Y	adjustedYear	Kernel/System/NKTime/src/NKTime/NkTimeZone.cpp	
+NKTime	variable	nkentseu::(anonymous)::g_fineTimer	gFineTimer	Kernel/System/NKTime/src/NKTime/NkChrono.cpp	
+NKTime	variable	nkentseu::(anonymous)::g_minPeriod	gMinPeriod	Kernel/System/NKTime/src/NKTime/NkChrono.cpp	
+NKTime	local	nkentseu::NkSystemClock::UnixMilliseconds()::cent_ns	hundredNs	Kernel/System/NKTime/src/NKTime/NkSystemClock.cpp	
+NKTime	enumerator	nkentseu::NkTimeZone::NkKind::NK_LOCAL	NK_Kind_Local		
+NKTime	enumerator	nkentseu::NkTimeZone::NkKind::NK_UTC	NK_Kind_UTC		
+NKTime	enumerator	nkentseu::NkTimeZone::NkKind::NK_FIXED_OFFSET	NK_Kind_Fixed_Offset		
+# § 5.7 (29/12, visibilité -> préfixe m), ajouté depuis members_NKTime_refonte.tsv
+NKTime	field	nkentseu::NkDate::year	mYear		
+NKTime	field	nkentseu::NkDate::month	mMonth		
+NKTime	field	nkentseu::NkDate::day	mDay		

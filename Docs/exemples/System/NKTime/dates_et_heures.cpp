@@ -4,7 +4,7 @@
 // Aucune date du jour n'est affichée : la sortie doit rester la même demain.
 
 #include "NKTime/NkDate.h"
-#include "NKTime/NkTimes.h"
+#include "NKTime/NkTimeOfDay.h"
 #include "NKTime/NkTimeSpan.h"
 #include "NKCore/NkTypes.h"
 #include "NKContainers/String/NkPrint.h"

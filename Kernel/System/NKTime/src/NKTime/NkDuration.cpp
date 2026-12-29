@@ -28,8 +28,6 @@
 #include "NKCore/Text/NkSnprintf.h"
 #include "NKTime/NkDuration.h"
 
-#include <cstdio>
-
 // -------------------------------------------------------------------------
 // SECTION 2 : NAMESPACE ET USING LOCAL
 // -------------------------------------------------------------------------

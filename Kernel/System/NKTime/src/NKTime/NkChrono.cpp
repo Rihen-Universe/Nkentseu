@@ -14,7 +14,7 @@
 //  - Windows QPC : décomposition (counter/freq)*1e9 + ((counter%freq)*1e9)/freq
 //    garantit que (counter%freq)*1e9 < 1e16 < INT64_MAX (~9.2e18)
 //  - POSIX : clock_nanosleep préféré à nanosleep pour précision monotone
-//  - Aucune dépendance STL : uniquement <cstdio> pour snprintf
+//  - Aucune dépendance STL ni libc : le formatage passe par NkSnprintf (NKCore)
 //
 // Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
@@ -35,8 +35,6 @@
 #include "NKCore/Text/NkSnprintf.h"
 #include "NKTime/NkChrono.h"
 #include "NKPlatform/NkPlatformDetect.h"
-
-#include <cstdio> // snprintf — seule dépendance C standard autorisée
 
 #if defined(NKENTSEU_PLATFORM_EMSCRIPTEN)
 #include <emscripten.h>
@@ -353,7 +351,7 @@ namespace nkentseu {
 		// qu'une fois, et on ne rend qu'une fois. Ce drapeau évite qu'un appel
 		// en double laisse une demande orpheline — c'est la différence entre un
 		// réglage et une fuite.
-		bool g_fineTimer = false;
+		bool gFineTimer = false;
 
 #if defined(NKENTSEU_PLATFORM_WINDOWS) || defined(_WIN32)
 		// Période RÉELLEMENT supportée par la machine, pas une valeur écrite en
@@ -365,29 +363,29 @@ namespace nkentseu {
 		// retenir `wPeriodMin`.
 		// La valeur est mémorisée : `Begin` et `End` DOIVENT présenter la même,
 		// sinon le compteur du système ne redescend pas.
-		unsigned int g_minPeriod = 0;
+		unsigned int gMinPeriod = 0;
 
 		unsigned int MinimumTimerPeriod() noexcept {
 			// Déjà demandée : la même valeur pour Begin et End.
-			if (g_minPeriod != 0) {
-				return g_minPeriod;
+			if (gMinPeriod != 0) {
+				return gMinPeriod;
 			}
 
 			// Première demande : la période la plus fine que la machine annonce.
 			NkWinTimeCaps caps{0, 0};
 			if (::timeGetDevCaps(&caps, sizeof(NkWinTimeCaps)) == 0 && caps.wPeriodMin > 0) {
-				g_minPeriod = caps.wPeriodMin;
+				gMinPeriod = caps.wPeriodMin;
 			} else {
-				g_minPeriod = 1; // repli : la machine n'a pas répondu, on demande le plus fin
+				gMinPeriod = 1; // repli : la machine n'a pas répondu, on demande le plus fin
 			}
-			return g_minPeriod;
+			return gMinPeriod;
 		}
 #endif
 	} // namespace
 
 	void NkChrono::BeginPreciseTiming() noexcept {
 		// Une seule demande par processus.
-		if (g_fineTimer) {
+		if (gFineTimer) {
 			return;
 		}
 #if defined(NKENTSEU_PLATFORM_WINDOWS) || defined(_WIN32)
@@ -401,12 +399,12 @@ namespace nkentseu {
 		// `IsPreciseTimingActive()` répond alors « oui, c'est demandé », ce qui
 		// est exact — la précision y vient de `clock_nanosleep`, sans réglage
 		// global à poser. Répondre « non » ferait croire à un échec.
-		g_fineTimer = true;
+		gFineTimer = true;
 	}
 
 	void NkChrono::EndPreciseTiming() noexcept {
 		// Rien à rendre si rien n'a été demandé.
-		if (!g_fineTimer) {
+		if (!gFineTimer) {
 			return;
 		}
 #if defined(NKENTSEU_PLATFORM_WINDOWS) || defined(_WIN32)
@@ -414,11 +412,11 @@ namespace nkentseu {
 		// `End` avec une autre période laisserait le compteur en l'air.
 		::timeEndPeriod(MinimumTimerPeriod());
 #endif
-		g_fineTimer = false;
+		gFineTimer = false;
 	}
 
 	bool NkChrono::IsPreciseTimingActive() noexcept {
-		return g_fineTimer;
+		return gFineTimer;
 	}
 
 	void NkChrono::SleepMicroseconds(int64 us) noexcept {

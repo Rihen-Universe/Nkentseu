@@ -32,9 +32,8 @@
 #include "pch.h"
 #include "NKTime/NkTimeZone.h"
 
-#include <ctime>
-#include <cstring>
-#include <cstdio>
+// Le calendrier du système (gmtime, localtime, mktime) : NKTime est l'enveloppe du noyau autour de lui.
+#include <time.h>
 
 // -------------------------------------------------------------------------
 // SECTION 2 : NAMESPACE ET USING LOCAL
@@ -162,13 +161,13 @@ namespace nkentseu {
 		/// @note Algorithme de Howard Hinnant : précis, efficace, sans appel système
 		static int64 CivilToDays(int32 y, int32 m, int32 d) noexcept {
 			// Ajustement pour traiter janvier/février comme mois 13/14 de l'année précédente
-			int64 Y = static_cast<int64>(y) - (m <= 2 ? 1 : 0);
+			int64 adjustedYear = static_cast<int64>(y) - (m <= 2 ? 1 : 0);
 
 			// Calcul de l'ère (période de 400 ans dans le calendrier grégorien)
-			const int64 era = (Y >= 0 ? Y : Y - 399) / 400;
+			const int64 era = (adjustedYear >= 0 ? adjustedYear : adjustedYear - 399) / 400;
 
 			// Année dans l'ère (0 à 399)
-			const int64 yoe = Y - era * 400;
+			const int64 yoe = adjustedYear - era * 400;
 
 			// Mois priorisé (mars=0, février=11) pour simplifier le calcul des jours
 			const int64 mp = (m > 2) ? (m - 3) : (m + 9);
@@ -381,12 +380,12 @@ namespace nkentseu {
 
 	NkTimeZone NkTimeZone::GetLocal() noexcept {
 		// Construction du fuseau système local avec nom descriptif
-		return NkTimeZone(NkKind::NK_LOCAL, NkString("Local"));
+		return NkTimeZone(NkKind::NK_Kind_Local, NkString("Local"));
 	}
 
 	NkTimeZone NkTimeZone::GetUtc() noexcept {
 		// Construction du fuseau UTC fixe (offset = 0)
-		return NkTimeZone(NkKind::NK_UTC, NkString("UTC"));
+		return NkTimeZone(NkKind::NK_Kind_UTC, NkString("UTC"));
 	}
 
 	NkTimeZone NkTimeZone::FromName(const NkString &ianaName) noexcept {
@@ -409,12 +408,12 @@ namespace nkentseu {
 				return GetUtc();
 			}
 			// Offset non nul → fuseau à offset fixe
-			return NkTimeZone(NkKind::NK_FIXED_OFFSET, ianaName, offsetSec);
+			return NkTimeZone(NkKind::NK_Kind_Fixed_Offset, ianaName, offsetSec);
 		}
 
 		// Nom IANA inconnu (pas de base de données) → fallback vers local
 		// Note : Dans une version future avec base IANA, charger les données ici
-		return NkTimeZone(NkKind::NK_LOCAL, ianaName);
+		return NkTimeZone(NkKind::NK_Kind_Local, ianaName);
 	}
 
 	// =============================================================================
@@ -443,7 +442,7 @@ namespace nkentseu {
 
 	NkDate NkTimeZone::ToLocal(const NkDate &utcDate) const noexcept {
 		// Cas trivial : UTC vers UTC = identité
-		if (mKind == NkKind::NK_UTC) {
+		if (mKind == NkKind::NK_Kind_UTC) {
 			return utcDate;
 		}
 
@@ -451,7 +450,7 @@ namespace nkentseu {
 		const time_t utcStamp = UtcDateToTimeT(utcDate, 0, 0, 0);
 
 		// Cas offset fixe : ajout simple de l'offset puis conversion
-		if (mKind == NkKind::NK_FIXED_OFFSET) {
+		if (mKind == NkKind::NK_Kind_Fixed_Offset) {
 			tm shifted = {};
 			if (!SafeGmTime(static_cast<time_t>(utcStamp + mFixedOffsetSeconds), shifted)) {
 				return utcDate; // Échec : retour de la date originale
@@ -469,12 +468,12 @@ namespace nkentseu {
 
 	NkDate NkTimeZone::ToUtc(const NkDate &localDate) const noexcept {
 		// Cas trivial : UTC vers UTC = identité
-		if (mKind == NkKind::NK_UTC) {
+		if (mKind == NkKind::NK_Kind_UTC) {
 			return localDate;
 		}
 
 		// Cas offset fixe : soustraction simple de l'offset
-		if (mKind == NkKind::NK_FIXED_OFFSET) {
+		if (mKind == NkKind::NK_Kind_Fixed_Offset) {
 			const time_t localStamp = UtcDateToTimeT(localDate, 0, 0, 0);
 			tm utcTm = {};
 			if (!SafeGmTime(static_cast<time_t>(localStamp - mFixedOffsetSeconds), utcTm)) {
@@ -519,18 +518,18 @@ namespace nkentseu {
 	}
 
 	int32 NkTimeZone::GetFixedOffsetSeconds() const noexcept {
-		// Retour direct de l'offset fixe (0 pour NK_LOCAL et NK_UTC)
+		// Retour direct de l'offset fixe (0 pour NK_Kind_Local et NK_Kind_UTC)
 		return mFixedOffsetSeconds;
 	}
 
 	NkTimeSpan NkTimeZone::GetUtcOffset(const NkDate &date) const noexcept {
 		// Cas UTC : offset toujours nul
-		if (mKind == NkKind::NK_UTC) {
+		if (mKind == NkKind::NK_Kind_UTC) {
 			return NkTimeSpan(0LL);
 		}
 
 		// Cas offset fixe : conversion de secondes vers NkTimeSpan
-		if (mKind == NkKind::NK_FIXED_OFFSET) {
+		if (mKind == NkKind::NK_Kind_Fixed_Offset) {
 			return NkTimeSpan(0LL,									  // days
 							  0LL,									  // hours
 							  0LL,									  // minutes
@@ -548,7 +547,7 @@ namespace nkentseu {
 
 	bool NkTimeZone::IsDaylightSavingTime(const NkDate &date) const noexcept {
 		// DST n'existe que pour le fuseau local
-		if (mKind != NkKind::NK_LOCAL) {
+		if (mKind != NkKind::NK_Kind_Local) {
 			return false;
 		}
 		// Délégation au helper qui utilise tm_isdst via mktime
@@ -586,10 +585,10 @@ namespace nkentseu {
 
 	Gestion du DST (Daylight Saving Time) :
 	--------------------------------------
-	- Pour NK_LOCAL : le DST est déterminé par l'OS via tm_isdst après mktime.
+	- Pour NK_Kind_Local : le DST est déterminé par l'OS via tm_isdst après mktime.
 	- La date de référence est cruciale : 15 juillet vs 15 janvier peuvent
 	  donner des offsets différents dans les zones avec DST.
-	- Pour NK_UTC et NK_FIXED_OFFSET : DST n'existe pas, offset constant.
+	- Pour NK_Kind_UTC et NK_Kind_Fixed_Offset : DST n'existe pas, offset constant.
 
 	Algorithme CivilToDays (Howard Hinnant) :
 	----------------------------------------

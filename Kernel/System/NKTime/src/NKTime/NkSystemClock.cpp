@@ -65,9 +65,9 @@ namespace nkentseu {
 		ULARGE_INTEGER li;
 		li.LowPart = ft.dwLowDateTime;
 		li.HighPart = ft.dwHighDateTime;
-		const int64 cent_ns = (int64)li.QuadPart;
+		const int64 hundredNs = (int64)li.QuadPart;
 		const int64 SECONDS_1601_TO_1970 = 11644473600LL;
-		return (cent_ns / 10000LL) - (SECONDS_1601_TO_1970 * 1000LL);
+		return (hundredNs / 10000LL) - (SECONDS_1601_TO_1970 * 1000LL);
 #else
 		// Hors Windows, l'horloge murale POSIX ; un refus rend l'époque elle-même.
 		struct timespec ts;

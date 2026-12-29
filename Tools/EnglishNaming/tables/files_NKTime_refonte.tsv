@@ -1,0 +1,5 @@
+module	old_path	new_path	alias	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# NKTime : noms de fichiers (refonte, 29/12/2026), appliquée par nk_rename_files.py --table.
+NKTime	Kernel/System/NKTime/src/NKTime/NkTimes.h	Kernel/System/NKTime/src/NKTime/NkTimeOfDay.h			nom vague (§ 5.6) : la classe NkTime, heure du jour (h, min, s, ms, ns)
+NKTime	Kernel/System/NKTime/src/NKTime/NkTimes.cpp	Kernel/System/NKTime/src/NKTime/NkTimeOfDay.cpp			idem

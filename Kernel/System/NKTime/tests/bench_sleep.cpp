@@ -28,8 +28,7 @@
 // =============================================================================
 
 #include "NKTime/NkChrono.h"
-
-#include <cstdio>
+#include "NKCore/Text/NkOutput.h" // NkPrintfOutput : la sortie du noyau, sans la libc
 
 #if defined(_WIN32)
 extern "C" unsigned int __stdcall timeBeginPeriod(unsigned int uPeriod);
@@ -62,19 +61,19 @@ namespace {
 
 	// Une passe : chaque palier demandé, sa moyenne réelle, son pire et son surcoût.
 	void RunPass(const char *title) {
-		::printf("\n--- %s ---\n", title);
-		::printf("  demande   reel moyen   pire   surcout\n");
+		NkPrintfOutput("\n--- %s ---\n", title);
+		NkPrintfOutput("  demande   reel moyen   pire   surcout\n");
 		for (int64 d = 1; d <= 16; d += (d < 4 ? 1 : 4)) {
 			float64 worst = 0.0;
 			const float64 actual = MeasureSleep(d, worst);
-			::printf("  %4lld ms   %8.2f ms  %6.2f  %+7.2f\n", (long long)d, actual, worst, actual - (float64)d);
+			NkPrintfOutput("  %4lld ms   %8.2f ms  %6.2f  %+7.2f\n", (long long)d, actual, worst, actual - (float64)d);
 		}
 	}
 
 } // namespace
 
 int main() {
-	::printf("Sommeil reel de NkChrono::SleepMilliseconds — %d repetitions par palier.\n", REPEAT_COUNT);
+	NkPrintfOutput("Sommeil reel de NkChrono::SleepMilliseconds — %d repetitions par palier.\n", REPEAT_COUNT);
 
 	// Premier régime : la minuterie par défaut de Windows.
 	RunPass("SANS timeBeginPeriod (ce que vit toute app SANS NKRenderer)");
@@ -87,8 +86,8 @@ int main() {
 #endif
 
 	// Ce que la boucle du viewer subit reellement : travail + Sleep(16 - travail).
-	::printf("\n--- Trame simulee : Sleep(16 - travail) ---\n");
-	::printf("  travail   trame reelle   img/s\n");
+	NkPrintfOutput("\n--- Trame simulee : Sleep(16 - travail) ---\n");
+	NkPrintfOutput("  travail   trame reelle   img/s\n");
 	for (int64 workMs = 1; workMs <= 13; workMs += 3) {
 		float64 total = 0.0;
 		for (int i = 0; i < REPEAT_COUNT; ++i) {
@@ -100,7 +99,7 @@ int main() {
 			total += (float64)(NkChrono::Now() - t0).ToMicroseconds() / 1000.0;
 		}
 		const float64 frameMs = total / (float64)REPEAT_COUNT;
-		::printf("  %4lld ms   %9.2f ms   %5.1f\n", (long long)workMs, frameMs, 1000.0 / frameMs);
+		NkPrintfOutput("  %4lld ms   %9.2f ms   %5.1f\n", (long long)workMs, frameMs, 1000.0 / frameMs);
 	}
 
 	return 0;

@@ -1,6 +1,6 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // =============================================================================
-// NKTime/NkTimes.h
+// NKTime/NkTimeOfDay.h
 // Description :
 // Temps quotidien avec précision nanoseconde — sans dépendance STL.
 //
@@ -25,8 +25,8 @@
 
 #pragma once
 
-#ifndef NKENTSEU_TIME_NKTIMES_H
-#define NKENTSEU_TIME_NKTIMES_H
+#ifndef NKENTSEU_TIME_NKTIMEOFDAY_H
+#define NKENTSEU_TIME_NKTIMEOFDAY_H
 
 // -------------------------------------------------------------------------
 // SECTION 1 : EN-TÊTES ET DÉPENDANCES
@@ -40,9 +40,6 @@
 #include "NKPlatform/NkPlatformDetect.h"
 #include "NKCore/NkTypes.h"
 #include "NKContainers/String/NkString.h"
-
-// Inclusion de <ctime> pour les fonctions time_t et tm
-#include <ctime>
 
 // -------------------------------------------------------------------------
 // SECTION 3 : NAMESPACE PRINCIPAL ET DÉCLARATION DE LA CLASSE
@@ -326,10 +323,10 @@ namespace nkentseu {
 
 } // namespace nkentseu
 
-#endif // NKENTSEU_TIME_NKTIMES_H
+#endif // NKENTSEU_TIME_NKTIMEOFDAY_H
 
 // =============================================================================
-// EXEMPLES D'UTILISATION DE NKTIMES.H
+// EXEMPLES D'UTILISATION DE NKTIMEOFDAY.H
 // =============================================================================
 // La classe NkTime permet de manipuler des instants dans la journée avec
 // une précision nanoseconde, sans dépendance à la STL pour une portabilité
@@ -339,7 +336,7 @@ namespace nkentseu {
 // Exemple 1 : Création et accès aux composants
 // -----------------------------------------------------------------------------
 /*
-	#include "NKTime/NkTimes.h"
+	#include "NKTime/NkTimeOfDay.h"
 
 	void TimeAccessExample() {
 		using namespace nkentseu;
@@ -365,7 +362,7 @@ namespace nkentseu {
 // Exemple 2 : Arithmétique temporelle
 // -----------------------------------------------------------------------------
 /*
-	#include "NKTime/NkTimes.h"
+	#include "NKTime/NkTimeOfDay.h"
 
 	void TimeArithmeticExample() {
 		using namespace nkentseu;
@@ -391,7 +388,7 @@ namespace nkentseu {
 // Exemple 3 : Comparaisons et tri
 // -----------------------------------------------------------------------------
 /*
-	#include "NKTime/NkTimes.h"
+	#include "NKTime/NkTimeOfDay.h"
 	#include <vector>
 	#include <algorithm>
 
@@ -423,7 +420,7 @@ namespace nkentseu {
 // Exemple 4 : Conversions numériques et formatage
 // -----------------------------------------------------------------------------
 /*
-	#include "NKTime/NkTimes.h"
+	#include "NKTime/NkTimeOfDay.h"
 	#include <iostream>
 
 	void TimeConversionExample() {
@@ -455,7 +452,7 @@ namespace nkentseu {
 // Exemple 5 : Obtention de l'heure système courante
 // -----------------------------------------------------------------------------
 /*
-	#include "NKTime/NkTimes.h"
+	#include "NKTime/NkTimeOfDay.h"
 	#include "NKCore/Logger/NkLogger.h"
 
 	void GetCurrentTimeExample() {
@@ -483,7 +480,7 @@ namespace nkentseu {
 // Exemple 6 : Gestion des dépassements et normalisation
 // -----------------------------------------------------------------------------
 /*
-	#include "NKTime/NkTimes.h"
+	#include "NKTime/NkTimeOfDay.h"
 
 	void TimeNormalizationExample() {
 		using namespace nkentseu;
@@ -505,7 +502,7 @@ namespace nkentseu {
 // Exemple 7 : Intégration avec d'autres modules NKEntseu
 // -----------------------------------------------------------------------------
 /*
-	#include "NKTime/NkTimes.h"
+	#include "NKTime/NkTimeOfDay.h"
 	#include "NKCore/Config/NkConfig.h"
 	#include "NKPlatform/NkPlatformDetect.h"
 

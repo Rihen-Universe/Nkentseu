@@ -1,6 +1,6 @@
 // =============================================================================
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// NKTime/NkTimes.cpp
+// NKTime/NkTimeOfDay.cpp
 // Description :
 // Implémentation de la classe NkTime.
 //
@@ -27,10 +27,10 @@
 
 #include "pch.h"
 #include "NKCore/Text/NkSnprintf.h"
-#include "NKTime/NkTimes.h"
+#include "NKTime/NkTimeOfDay.h"
 #include "NKCore/Assert/NkAssert.h"
 
-#include <ctime>
+#include <time.h> // le calendrier du système (localtime)
 
 // Inclusion conditionnelle des headers Windows
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
