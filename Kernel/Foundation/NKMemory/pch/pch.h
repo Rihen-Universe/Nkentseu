@@ -12,9 +12,10 @@
 
 #pragma once
 
-#include <stddef.h>
-#include <stdint.h>
-#include <stdlib.h>
-#include <string.h>
-#include <new>
-#include <stdio.h>
+#ifndef __NKENTSEU_MEMORY_PCH_H__
+#define __NKENTSEU_MEMORY_PCH_H__
+
+// Sans bibliothèque standard (29/12/2026) : les types de base viennent du noyau.
+#include "NKCore/NkTypes.h"
+
+#endif // __NKENTSEU_MEMORY_PCH_H__

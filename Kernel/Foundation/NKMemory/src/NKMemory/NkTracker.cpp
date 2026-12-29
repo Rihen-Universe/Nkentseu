@@ -32,6 +32,10 @@
 // -------------------------------------------------------------------------
 #include "NKPlatform/NkFoundationLog.h" // NK_FOUNDATION_LOG_*
 
+// Frontière avec le système (29/12/2026) : le traqueur prend sa mémoire de suivi à malloc/free, hors de tout
+// allocateur suivi, pour ne pas se compter lui-même. Ces deux fonctions venaient du pch, qui n'inclut plus la libc.
+#include <stdlib.h> // malloc, free
+
 // -------------------------------------------------------------------------
 // CONFIGURATION CONDITIONNELLE
 // -------------------------------------------------------------------------

@@ -465,7 +465,7 @@ namespace nkentseu {
 		 * @param bytes Taille à allouer en bytes
 		 * @param tag Catégorie mémoire pour le tracking
 		 * @param allocator Allocateur à utiliser (nullptr = défaut)
-		 * @param alignment Alignement requis (défaut: alignof(std::max_align_t))
+		 * @param alignment Alignement requis (défaut: NK_MEMORY_DEFAULT_ALIGNMENT)
 		 * @return Pointeur vers la mémoire allouée, ou nullptr en cas d'échec
 		 * @ingroup MemoryTaggedAlloc
 		 *

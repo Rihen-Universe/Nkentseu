@@ -498,7 +498,7 @@ namespace nkentseu {
 
 	[THREAD-SAFETY GUARANTEES]
 
-	✓ Toutes les méthodes publiques acquièrent mLock via SpinLockGuard local
+	✓ Toutes les méthodes publiques acquièrent mLock via NkSpinLockGuard local
 	✓ Les allocations/désallocations sont sérialisées : pas de corruption de free-list/liste chaînée
 	✓ Les blocs alloués eux-mêmes ne sont PAS thread-safe : synchronisation externe requise pour accès concurrent aux
    données ✓ Reset() est thread-safe mais bloque tous les threads pendant l'exécution : utiliser hors boucle critique

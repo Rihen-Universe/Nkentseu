@@ -19,15 +19,15 @@ using namespace nkentseu::memory;
 using namespace nkentseu;
 
 namespace {
-	struct ProfileGcNode final : NkGcObject {
+	struct NkTestProfileGcNode final : NkGcObject {
 			static int DestroyedCount;
 
-			~ProfileGcNode() override {
+			~NkTestProfileGcNode() override {
 				++DestroyedCount;
 			}
 	};
 
-	int ProfileGcNode::DestroyedCount = 0;
+	int NkTestProfileGcNode::DestroyedCount = 0;
 } // namespace
 
 TEST_CASE(NKMemorySystem, AllocateFreeAndStats) {
@@ -95,8 +95,8 @@ TEST_CASE(NKMemorySystem, CreateGcDestroyGcAndProfile) {
 	ASSERT_TRUE(memorySystem.GetGcProfile(gameplayGc, &named));
 	ASSERT_EQUAL(0, NkMemCompare(named.Name, "Gameplay", 8u));
 
-	ProfileGcNode::DestroyedCount = 0;
-	ProfileGcNode *node = gameplayGc->New<ProfileGcNode>();
+	NkTestProfileGcNode::DestroyedCount = 0;
+	NkTestProfileGcNode *node = gameplayGc->New<NkTestProfileGcNode>();
 	ASSERT_NOT_NULL(node);
 
 	NkGcProfile withObject{};
@@ -104,7 +104,7 @@ TEST_CASE(NKMemorySystem, CreateGcDestroyGcAndProfile) {
 	ASSERT_EQUAL(1, static_cast<int>(withObject.ObjectCount));
 
 	gameplayGc->Collect();
-	ASSERT_TRUE(ProfileGcNode::DestroyedCount >= 1);
+	ASSERT_TRUE(NkTestProfileGcNode::DestroyedCount >= 1);
 
 	NkGcProfile afterCollect{};
 	ASSERT_TRUE(memorySystem.GetGcProfile(gameplayGc, &afterCollect));

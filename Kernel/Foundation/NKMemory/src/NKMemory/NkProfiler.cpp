@@ -57,9 +57,9 @@ namespace nkentseu {
 	namespace memory {
 
 		// Initialisation des membres statiques de NkMemoryProfiler
-		AllocCallback NkMemoryProfiler::sAllocCB = nullptr;
-		FreeCallback NkMemoryProfiler::sFreeCB = nullptr;
-		ReallocCallback NkMemoryProfiler::sReallocCB = nullptr;
+		NkAllocCallback NkMemoryProfiler::sAllocCB = nullptr;
+		NkFreeCallback NkMemoryProfiler::sFreeCB = nullptr;
+		NkReallocCallback NkMemoryProfiler::sReallocCB = nullptr;
 		NkMemoryProfiler::GlobalStats NkMemoryProfiler::sStats{}; // Zero-initialization
 		NkSpinLock NkMemoryProfiler::sLock;
 
@@ -67,17 +67,17 @@ namespace nkentseu {
 		// Installation des Callbacks (thread-safe)
 		// ====================================================================
 
-		void NkMemoryProfiler::SetAllocCallback(AllocCallback cb) noexcept {
+		void NkMemoryProfiler::SetAllocCallback(NkAllocCallback cb) noexcept {
 			NkSpinLockGuard guard(sLock);
 			sAllocCB = cb;
 		}
 
-		void NkMemoryProfiler::SetFreeCallback(FreeCallback cb) noexcept {
+		void NkMemoryProfiler::SetFreeCallback(NkFreeCallback cb) noexcept {
 			NkSpinLockGuard guard(sLock);
 			sFreeCB = cb;
 		}
 
-		void NkMemoryProfiler::SetReallocCallback(ReallocCallback cb) noexcept {
+		void NkMemoryProfiler::SetReallocCallback(NkReallocCallback cb) noexcept {
 			NkSpinLockGuard guard(sLock);
 			sReallocCB = cb;
 		}
@@ -93,7 +93,7 @@ namespace nkentseu {
 			}
 
 			// Copie locale du callback pour appel hors section critique
-			AllocCallback callback = nullptr;
+			NkAllocCallback callback = nullptr;
 
 			{
 				NkSpinLockGuard guard(sLock);
@@ -133,7 +133,7 @@ namespace nkentseu {
 				return;
 			}
 
-			FreeCallback callback = nullptr;
+			NkFreeCallback callback = nullptr;
 
 			{
 				NkSpinLockGuard guard(sLock);
@@ -167,7 +167,7 @@ namespace nkentseu {
 				return;
 			}
 
-			ReallocCallback callback = nullptr;
+			NkReallocCallback callback = nullptr;
 
 			{
 				NkSpinLockGuard guard(sLock);
@@ -269,20 +269,20 @@ namespace nkentseu {
 	namespace memory {
 
 		// Initialisation minimale des membres statiques
-		AllocCallback NkMemoryProfiler::sAllocCB = nullptr;
-		FreeCallback NkMemoryProfiler::sFreeCB = nullptr;
-		ReallocCallback NkMemoryProfiler::sReallocCB = nullptr;
+		NkAllocCallback NkMemoryProfiler::sAllocCB = nullptr;
+		NkFreeCallback NkMemoryProfiler::sFreeCB = nullptr;
+		NkReallocCallback NkMemoryProfiler::sReallocCB = nullptr;
 		NkMemoryProfiler::GlobalStats NkMemoryProfiler::sStats{};
 		NkSpinLock NkMemoryProfiler::sLock;
 
 		// Toutes les méthodes publiques deviennent des no-ops
-		void NkMemoryProfiler::SetAllocCallback(AllocCallback) noexcept {
+		void NkMemoryProfiler::SetAllocCallback(NkAllocCallback) noexcept {
 		}
 
-		void NkMemoryProfiler::SetFreeCallback(FreeCallback) noexcept {
+		void NkMemoryProfiler::SetFreeCallback(NkFreeCallback) noexcept {
 		}
 
-		void NkMemoryProfiler::SetReallocCallback(ReallocCallback) noexcept {
+		void NkMemoryProfiler::SetReallocCallback(NkReallocCallback) noexcept {
 		}
 
 		void NkMemoryProfiler::NotifyAlloc(void *, nk_size, const nk_char *) noexcept {

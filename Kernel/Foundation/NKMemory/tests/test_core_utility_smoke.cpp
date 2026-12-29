@@ -29,7 +29,7 @@ TEST_CASE(NKCoreUtility, OptionalVariantInvokeSmoke) {
 	ASSERT_TRUE(value.HoldsAlternative<int>());
 	ASSERT_EQUAL(7, value.Get<int>());
 
-	struct Worker {
+	struct NkTestWorker {
 			int base = 3;
 
 			int Add(int x) {
@@ -37,11 +37,11 @@ TEST_CASE(NKCoreUtility, OptionalVariantInvokeSmoke) {
 			}
 	};
 
-	Worker worker;
-	const int result = nkentseu::NkInvoke(&Worker::Add, worker, 9);
+	NkTestWorker worker;
+	const int result = nkentseu::NkInvoke(&NkTestWorker::Add, worker, 9);
 	ASSERT_EQUAL(12, result);
 
-	int &ref = nkentseu::NkInvoke(&Worker::base, worker);
+	int &ref = nkentseu::NkInvoke(&NkTestWorker::base, worker);
 	ref = 10;
 	ASSERT_EQUAL(10, worker.base);
 }

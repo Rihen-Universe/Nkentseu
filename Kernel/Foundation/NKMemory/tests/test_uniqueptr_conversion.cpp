@@ -31,22 +31,22 @@ namespace {
 
 	int gDestroyed = 0;
 
-	struct Base {
-			virtual ~Base() = default;
+	struct NkTestBase {
+			virtual ~NkTestBase() = default;
 			int value = 5;
 	};
 
-	struct Derived : Base {
-			~Derived() override {
+	struct NkTestDerived : NkTestBase {
+			~NkTestDerived() override {
 				++gDestroyed;
 			}
 	};
 
-	struct Unrelated {};
+	struct NkTestUnrelated {};
 
 	// Vrai si NkUniquePtr<A> se construit depuis NkUniquePtr<B>&& (comme Probe de NkIsPointerConvertible,
 	// NkSharedPtr.h)
-	template <typename A, typename B> struct Convertible {
+	template <typename A, typename B> struct NkTestConvertible {
 		private:
 			static char Probe(NkUniquePtr<A>) noexcept;
 			static long Probe(...) noexcept;
@@ -61,11 +61,11 @@ namespace {
 TEST_CASE(NKMemoryUniquePtrConversion, C1_Construction) {
 	gDestroyed = 0;
 	{
-		NkUniquePtr<Derived> d = NkMakeUnique<Derived>();
-		Derived *raw = d.Get();
-		NkUniquePtr<Base> b(static_cast<NkUniquePtr<Derived> &&>(d));
+		NkUniquePtr<NkTestDerived> d = NkMakeUnique<NkTestDerived>();
+		NkTestDerived *raw = d.Get();
+		NkUniquePtr<NkTestBase> b(static_cast<NkUniquePtr<NkTestDerived> &&>(d));
 		ASSERT_TRUE(d.Get() == nullptr);
-		ASSERT_TRUE(static_cast<Base *>(raw) == b.Get());
+		ASSERT_TRUE(static_cast<NkTestBase *>(raw) == b.Get());
 		ASSERT_EQUAL(5, b->value);
 	}
 	ASSERT_EQUAL(1, gDestroyed);
@@ -74,9 +74,9 @@ TEST_CASE(NKMemoryUniquePtrConversion, C1_Construction) {
 TEST_CASE(NKMemoryUniquePtrConversion, C2_Assignment) {
 	gDestroyed = 0;
 	{
-		NkUniquePtr<Base> b = NkMakeUnique<Derived>();
-		NkUniquePtr<Derived> d = NkMakeUnique<Derived>();
-		b = static_cast<NkUniquePtr<Derived> &&>(d);
+		NkUniquePtr<NkTestBase> b = NkMakeUnique<NkTestDerived>();
+		NkUniquePtr<NkTestDerived> d = NkMakeUnique<NkTestDerived>();
+		b = static_cast<NkUniquePtr<NkTestDerived> &&>(d);
 		ASSERT_EQUAL(1, gDestroyed); // l'ancien contenu de b est parti
 		ASSERT_TRUE(d.Get() == nullptr);
 		ASSERT_TRUE(b.Get() != nullptr);
@@ -85,7 +85,7 @@ TEST_CASE(NKMemoryUniquePtrConversion, C2_Assignment) {
 }
 
 TEST_CASE(NKMemoryUniquePtrConversion, C3_OnlyToABase) {
-	ASSERT_TRUE((Convertible<Base, Derived>::value));
-	ASSERT_FALSE((Convertible<Derived, Base>::value));
-	ASSERT_FALSE((Convertible<Unrelated, Derived>::value));
+	ASSERT_TRUE((NkTestConvertible<NkTestBase, NkTestDerived>::value));
+	ASSERT_FALSE((NkTestConvertible<NkTestDerived, NkTestBase>::value));
+	ASSERT_FALSE((NkTestConvertible<NkTestUnrelated, NkTestDerived>::value));
 }

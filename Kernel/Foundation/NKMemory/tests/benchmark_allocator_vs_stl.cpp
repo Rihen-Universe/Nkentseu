@@ -16,10 +16,10 @@
 #include "NKMemory/NkAllocator.h"
 #include "NKMemory/NkFunction.h"
 #include "NKPlatform/NkFoundationLog.h"
+#include "NkTestPlatform.h" // horloge monotone du système (remplace <chrono>, 29/12/2026)
 
-#include <chrono>
+// <new> reste : ce banc compare NKMemory à ::operator new de la bibliothèque standard, c'est son objet.
 #include <new>
-#include <stdio.h>
 
 using namespace nkentseu::memory;
 using namespace nkentseu;
@@ -27,10 +27,10 @@ using namespace nkentseu;
 namespace {
 
 	template <typename Fn> double MeasureNs(Fn &&fn) {
-		const auto t0 = std::chrono::high_resolution_clock::now();
+		const nk_int64 t0 = nkentseu::memory::test::NkTestNowNanoseconds();
 		fn();
-		const auto t1 = std::chrono::high_resolution_clock::now();
-		return std::chrono::duration<double, std::nano>(t1 - t0).count();
+		const nk_int64 t1 = nkentseu::memory::test::NkTestNowNanoseconds();
+		return static_cast<double>(t1 - t0);
 	}
 
 } // namespace

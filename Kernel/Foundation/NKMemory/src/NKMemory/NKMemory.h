@@ -963,7 +963,7 @@ namespace nkentseu {
 
 	[Thread-safety guarantees]
 
-	✓ Toutes les méthodes publiques de NkMemorySystem acquièrent mLock via SpinLockGuard
+	✓ Toutes les méthodes publiques de NkMemorySystem acquièrent mLock via NkSpinLockGuard
 	✓ Les allocations/désallocations sont sérialisées : pas de corruption possible
 	✓ Les objets alloués eux-mêmes ne sont PAS thread-safe : synchronisation externe requise
 	✓ Les GC managés sont thread-safe pour leurs opérations internes, mais l'accès aux objets nécessite synchronisation

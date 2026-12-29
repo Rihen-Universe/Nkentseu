@@ -40,23 +40,23 @@ namespace {
 	 * @note Défini localement car NkSpinLockGuard n'existe pas encore dans NKCore
 	 * @note Évite les oublis de Unlock() et garantit l'exception-safety
 	 */
-	class SpinLockGuard {
+	class NkContainerSpinLockGuard {
 		public:
-			explicit SpinLockGuard(NkSpinLock &lock) noexcept : mLock(&lock) {
+			explicit NkContainerSpinLockGuard(NkSpinLock &lock) noexcept : mLock(&lock) {
 				mLock->Lock();
 			}
 
-			~SpinLockGuard() noexcept {
+			~NkContainerSpinLockGuard() noexcept {
 				if (mLock) {
 					mLock->Unlock();
 				}
 			}
 
 			// Non-copiable, non-movable pour sécurité
-			SpinLockGuard(const SpinLockGuard &) = delete;
-			SpinLockGuard &operator=(const SpinLockGuard &) = delete;
-			SpinLockGuard(SpinLockGuard &&) = delete;
-			SpinLockGuard &operator=(SpinLockGuard &&) = delete;
+			NkContainerSpinLockGuard(const NkContainerSpinLockGuard &) = delete;
+			NkContainerSpinLockGuard &operator=(const NkContainerSpinLockGuard &) = delete;
+			NkContainerSpinLockGuard(NkContainerSpinLockGuard &&) = delete;
+			NkContainerSpinLockGuard &operator=(NkContainerSpinLockGuard &&) = delete;
 
 		private:
 			NkSpinLock *mLock;
@@ -95,7 +95,7 @@ namespace {
 	 * @brief Slot de cache thread-local pour une size class
 	 * @note Un tableau de ces slots par thread (thread_local) pour fast path sans lock
 	 */
-	struct ContainerTlsCacheSlot {
+	struct NkContainerTlsCacheSlot {
 			nkentseu::memory::NkContainerAllocator *Owner; ///< Allocateur propriétaire de ce cache
 			nk_uint64 Generation;						   ///< Génération pour invalidation safe
 			void *Head;									   ///< Tête de la free-list locale
@@ -106,8 +106,8 @@ namespace {
 	 * @brief Cache thread-local global : un slot par size class par thread
 	 * @note thread_local : chaque thread a sa propre copie, pas de synchronisation nécessaire
 	 */
-	thread_local ContainerTlsCacheSlot gContainerTls[nkentseu::memory::NkContainerAllocator::NK_CONTAINER_CLASS_COUNT] =
-		{};
+	thread_local NkContainerTlsCacheSlot
+		gContainerTls[nkentseu::memory::NkContainerAllocator::NK_CONTAINER_CLASS_COUNT] = {};
 
 	/**
 	 * @brief Lock global pour le registry d'instances d'allocateurs
@@ -179,14 +179,14 @@ namespace nkentseu {
 		// ====================================================================
 
 		void NkContainerAllocator::RegisterAllocatorInstance() noexcept {
-			SpinLockGuard guard(::ContainerAllocatorRegistryLock());
+			NkContainerSpinLockGuard guard(::ContainerAllocatorRegistryLock());
 			// Insertion en tête de la liste chaînée globale
 			mRegistryNext = ::ContainerAllocatorRegistryHead();
 			::ContainerAllocatorRegistryHead() = this;
 		}
 
 		void NkContainerAllocator::UnregisterAllocatorInstance() noexcept {
-			SpinLockGuard guard(::ContainerAllocatorRegistryLock());
+			NkContainerSpinLockGuard guard(::ContainerAllocatorRegistryLock());
 
 			// Recherche et retrait de la liste chaînée
 			NkContainerAllocator *previous = nullptr;
@@ -213,7 +213,7 @@ namespace nkentseu {
 				return false;
 			}
 
-			SpinLockGuard guard(::ContainerAllocatorRegistryLock());
+			NkContainerSpinLockGuard guard(::ContainerAllocatorRegistryLock());
 			// Parcours linéaire de la liste globale (petit nombre d'instances attendu)
 			NkContainerAllocator *current = ::ContainerAllocatorRegistryHead();
 			while (current) {
@@ -278,12 +278,12 @@ namespace nkentseu {
 					return cached;
 				}
 				// Fallback : allocation depuis la free-list de la size class (avec lock)
-				SpinLockGuard guard(mClassLocks[classIndex]);
+				NkContainerSpinLockGuard guard(mClassLocks[classIndex]);
 				return AllocateSmallLocked(size, classIndex);
 			}
 
 			// Grande allocation : backing allocator direct (avec lock dédié)
-			SpinLockGuard guard(mLargeLock);
+			NkContainerSpinLockGuard guard(mLargeLock);
 			return AllocateLargeLocked(size, alignment);
 		}
 
@@ -299,7 +299,7 @@ namespace nkentseu {
 			}
 
 			// Accès au slot TLS pour cette size class
-			ContainerTlsCacheSlot &slot = ::gContainerTls[classIndex];
+			NkContainerTlsCacheSlot &slot = ::gContainerTls[classIndex];
 			// Lecture de la génération courante avec ordering acquire pour visibilité
 			const nk_uint64 generation = mGeneration.Load(NkMemoryOrder::NK_MemoryOrder_Acquire);
 
@@ -506,7 +506,7 @@ namespace nkentseu {
 			// Dispatch vers grande ou petite allocation
 			if (header->ClassIndex == NK_CONTAINER_LARGE_CLASS) {
 				// Grande allocation : deallocation directe via backing allocator
-				SpinLockGuard guard(mLargeLock);
+				NkContainerSpinLockGuard guard(mLargeLock);
 				DeallocateLargeLocked(ptr, header);
 				return;
 			}
@@ -538,7 +538,7 @@ namespace nkentseu {
 				return;
 			}
 
-			ContainerTlsCacheSlot &slot = ::gContainerTls[classIndex];
+			NkContainerTlsCacheSlot &slot = ::gContainerTls[classIndex];
 			const nk_uint64 generation = mGeneration.Load(NkMemoryOrder::NK_MemoryOrder_Acquire);
 
 			// Vérification et initialisation du cache TLS
@@ -571,7 +571,7 @@ namespace nkentseu {
 
 				// Flush partiel si cache plein
 				if (slot.Count > NK_CONTAINER_TLS_CACHE_LIMIT) {
-					SpinLockGuard guard(mClassLocks[classIndex]);
+					NkContainerSpinLockGuard guard(mClassLocks[classIndex]);
 					NkSizeClass &sizeClass = mClasses[classIndex];
 					while (slot.Count > NK_CONTAINER_TLS_CACHE_RETAIN) {
 						auto *cached = static_cast<NkFreeNode *>(slot.Head);
@@ -592,7 +592,7 @@ namespace nkentseu {
 			}
 
 			// Fallback : deallocation via free-list de la size class (avec lock)
-			SpinLockGuard guard(mClassLocks[classIndex]);
+			NkContainerSpinLockGuard guard(mClassLocks[classIndex]);
 			DeallocateSmallLocked(ptr, header);
 		}
 
@@ -708,7 +708,7 @@ namespace nkentseu {
 
 			// Invalidation des caches TLS du thread courant pour cet allocateur
 			for (nk_uint32 i = 0u; i < NK_CONTAINER_CLASS_COUNT; ++i) {
-				ContainerTlsCacheSlot &slot = ::gContainerTls[i];
+				NkContainerTlsCacheSlot &slot = ::gContainerTls[i];
 				if (slot.Owner == this) {
 					slot.Generation = nextGeneration;
 					slot.Head = nullptr;
@@ -718,13 +718,13 @@ namespace nkentseu {
 
 			// Libération des grandes allocations (sous lock)
 			{
-				SpinLockGuard guard(mLargeLock);
+				NkContainerSpinLockGuard guard(mLargeLock);
 				ReleaseAllLargeLocked();
 			}
 
 			// Libération des pages de toutes les size classes (locks individuels)
 			for (nk_uint32 i = 0u; i < NK_CONTAINER_CLASS_COUNT; ++i) {
-				SpinLockGuard guard(mClassLocks[i]);
+				NkContainerSpinLockGuard guard(mClassLocks[i]);
 				ReleaseAllPagesLocked();
 			}
 		}
@@ -737,7 +737,7 @@ namespace nkentseu {
 
 			// Stats des size classes (locks individuels)
 			for (nk_uint32 i = 0u; i < NK_CONTAINER_CLASS_COUNT; ++i) {
-				SpinLockGuard guard(mClassLocks[i]);
+				NkContainerSpinLockGuard guard(mClassLocks[i]);
 
 				totalSlots += mClasses[i].TotalSlots;
 				usedSlots += mClasses[i].UsedSlots.Load(NkMemoryOrder::NK_MemoryOrder_Relaxed);
@@ -753,7 +753,7 @@ namespace nkentseu {
 
 			// Stats des grandes allocations (lock dédié)
 			{
-				SpinLockGuard guard(mLargeLock);
+				NkContainerSpinLockGuard guard(mLargeLock);
 				stats.LargeAllocationCount = mLargeAllocationCount;
 				stats.LargeAllocationBytes = mLargeAllocationBytes;
 			}
@@ -838,7 +838,7 @@ namespace nkentseu {
 	- Overhead par petite allocation : sizeof(NkContainerAllocHeader) = 32 bytes (64-bit)
 	- Overhead par page : sizeof(NkPageHeader) = 24 bytes + padding → ~32 bytes
 	- Pages pré-allouées : 64KB par défaut × nombre de size classes actives
-	- TLS cache : 13 slots × sizeof(ContainerTlsCacheSlot) ≈ 13 × 24 = ~312 bytes par thread
+	- TLS cache : 13 slots × sizeof(NkContainerTlsCacheSlot) ≈ 13 × 24 = ~312 bytes par thread
 	- Exemple : 10k allocations petites → ~320KB overhead headers + pages partielles
 
 	[EXTENSIONS POSSIBLES]

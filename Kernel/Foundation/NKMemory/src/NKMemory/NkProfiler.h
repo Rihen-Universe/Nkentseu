@@ -83,7 +83,7 @@ namespace nkentseu {
 		// SECTION 3 : TYPES DE CALLBACKS
 		// -------------------------------------------------------------------------
 		/**
-		 * @typedef AllocCallback
+		 * @typedef NkAllocCallback
 		 * @brief Signature de callback pour notification d'allocation
 		 * @param ptr Pointeur alloué (non-null si succès)
 		 * @param size Taille allouée en bytes
@@ -94,10 +94,10 @@ namespace nkentseu {
 		 * @note Thread-safe : peut être appelé depuis n'importe quel thread
 		 * @note Doit être noexcept : aucune exception ne doit remonter
 		 */
-		using AllocCallback = void (*)(void *ptr, nk_size size, const nk_char *tag) noexcept;
+		using NkAllocCallback = void (*)(void *ptr, nk_size size, const nk_char *tag) noexcept;
 
 		/**
-		 * @typedef FreeCallback
+		 * @typedef NkFreeCallback
 		 * @brief Signature de callback pour notification de libération
 		 * @param ptr Pointeur libéré (peut être nullptr, no-op attendu)
 		 * @param size Taille libérée en bytes (0 si inconnue)
@@ -107,10 +107,10 @@ namespace nkentseu {
 		 * @note Thread-safe : peut être appelé depuis n'importe quel thread
 		 * @note Doit être noexcept : aucune exception ne doit remonter
 		 */
-		using FreeCallback = void (*)(void *ptr, nk_size size) noexcept;
+		using NkFreeCallback = void (*)(void *ptr, nk_size size) noexcept;
 
 		/**
-		 * @typedef ReallocCallback
+		 * @typedef NkReallocCallback
 		 * @brief Signature de callback pour notification de réallocation
 		 * @param oldPtr Ancien pointeur (peut être nullptr pour allocation initiale)
 		 * @param newPtr Nouveau pointeur (peut être nullptr si échec)
@@ -122,7 +122,7 @@ namespace nkentseu {
 		 * @note Si oldPtr == newPtr : resize in-place (pas de copie)
 		 * @note Thread-safe et noexcept requis
 		 */
-		using ReallocCallback = void (*)(void *oldPtr, void *newPtr, nk_size oldSize, nk_size newSize) noexcept;
+		using NkReallocCallback = void (*)(void *oldPtr, void *newPtr, nk_size oldSize, nk_size newSize) noexcept;
 
 		// -------------------------------------------------------------------------
 		// SECTION 4 : CLASSE PRINCIPALE NkMemoryProfiler
@@ -227,7 +227,7 @@ namespace nkentseu {
 				 * NkMemoryProfiler::SetAllocCallback(MyAllocHook);
 				 * @endcode
 				 */
-				static void SetAllocCallback(AllocCallback cb) noexcept;
+				static void SetAllocCallback(NkAllocCallback cb) noexcept;
 
 				/**
 				 * @fn SetFreeCallback
@@ -235,7 +235,7 @@ namespace nkentseu {
 				 * @param cb Fonction à appeler après chaque libération
 				 * @note Thread-safe et comportement identique à SetAllocCallback
 				 */
-				static void SetFreeCallback(FreeCallback cb) noexcept;
+				static void SetFreeCallback(NkFreeCallback cb) noexcept;
 
 				/**
 				 * @fn SetReallocCallback
@@ -243,7 +243,7 @@ namespace nkentseu {
 				 * @param cb Fonction à appeler après chaque réallocation réussie
 				 * @note Thread-safe et comportement identique à SetAllocCallback
 				 */
-				static void SetReallocCallback(ReallocCallback cb) noexcept;
+				static void SetReallocCallback(NkReallocCallback cb) noexcept;
 
 				// =================================================================
 				// @name Notifications Explicites (à appeler depuis les allocateurs)
@@ -332,13 +332,13 @@ namespace nkentseu {
 				// =================================================================
 
 				/** @brief Callback installé pour les allocations */
-				static AllocCallback sAllocCB;
+				static NkAllocCallback sAllocCB;
 
 				/** @brief Callback installé pour les libérations */
-				static FreeCallback sFreeCB;
+				static NkFreeCallback sFreeCB;
 
 				/** @brief Callback installé pour les réallocations */
-				static ReallocCallback sReallocCB;
+				static NkReallocCallback sReallocCB;
 
 				/** @brief Stats globales agrégées (mises à jour atomiquement) */
 				static GlobalStats sStats;

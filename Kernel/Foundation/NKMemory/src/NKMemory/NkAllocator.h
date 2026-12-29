@@ -30,11 +30,35 @@
 #include "NKCore/NkTypes.h"		  // nk_size, nk_bool, nk_uintptr, etc.
 #include "NKCore/NkTraits.h"	  // traits::NkForward pour perfect forwarding
 
+// Imposé par le langage (29/12/2026) : la forme de placement de operator new (new (memoire) T(...), dans New() et
+// NewArray()) n'est déclarée que par <new>, et le noyau n'en a pas d'équivalent. Elle venait jusqu'ici du pch, absent
+// sur Android et HarmonyOS : l'en-tête l'inclut lui-même.
+#include <new>
+
 // -------------------------------------------------------------------------
 // SECTION 2 : CONFIGURATION ET CONSTANTES
 // -------------------------------------------------------------------------
 namespace nkentseu {
 	namespace memory {
+
+		/**
+		 * @brief Type scalaire le plus exigeant en alignement (équivalent du noyau de max_align_t)
+		 * @ingroup MemoryConstants
+		 *
+		 * Reprend la définition de l'en-tête de clang (__stddef_max_align_t.h), sans inclure la bibliothèque
+		 * standard (29/12/2026) : double chez msvc, long double chez Apple, ailleurs la structure de gcc.
+		 * Donne 16 sur x86-64 (Windows llvm-mingw, Linux), 8 chez msvc et sur Apple arm64.
+		 */
+#if defined(_MSC_VER)
+		using NkMaxAlignType = double;
+#elif defined(__APPLE__)
+		using NkMaxAlignType = long double;
+#else
+		struct NkMaxAlignType {
+				long long mLongLong __attribute__((__aligned__(__alignof__(long long))));
+				long double mLongDouble __attribute__((__aligned__(__alignof__(long double))));
+		};
+#endif
 
 		/**
 		 * @brief Alignement mémoire par défaut pour les allocations
@@ -43,7 +67,7 @@ namespace nkentseu {
 		 * Utilisé quand aucun alignement explicite n'est fourni.
 		 * Garantit la compatibilité avec les pointeurs de fonction et données.
 		 */
-		inline constexpr nk_size NK_MEMORY_DEFAULT_ALIGNMENT = alignof(std::max_align_t);
+		inline constexpr nk_size NK_MEMORY_DEFAULT_ALIGNMENT = alignof(NkMaxAlignType);
 
 		// -------------------------------------------------------------------------
 		// SECTION 3 : FLAGS D'ALLOCATION MÉMOIRE
@@ -908,12 +932,12 @@ namespace nkentseu {
 			}
 
 			// Header interne pour tracker metadata du tableau
-			struct ArrayHeader {
+			struct NkArrayHeader {
 					SizeType count;	 ///< Nombre d'éléments
 					SizeType offset; ///< Offset depuis base jusqu'au premier élément
 			};
 
-			const SizeType headerSize = sizeof(ArrayHeader);
+			const SizeType headerSize = sizeof(NkArrayHeader);
 			const SizeType elemAlign = alignof(T);
 			const SizeType baseOffset = NK_ALIGN_UP(headerSize, elemAlign);
 			const SizeType totalBytes = baseOffset + sizeof(T) * count;
@@ -925,7 +949,7 @@ namespace nkentseu {
 			}
 
 			// Initialisation de l'header
-			auto *header = static_cast<ArrayHeader *>(base);
+			auto *header = static_cast<NkArrayHeader *>(base);
 			header->count = count;
 			header->offset = baseOffset;
 
@@ -946,17 +970,17 @@ namespace nkentseu {
 			}
 
 			// Structure doit matcher exactement celle de NewArray
-			struct ArrayHeader {
+			struct NkArrayHeader {
 					SizeType count;
 					SizeType offset;
 			};
 
-			const SizeType headerSize = sizeof(ArrayHeader);
+			const SizeType headerSize = sizeof(NkArrayHeader);
 			const SizeType baseOffset = NK_ALIGN_UP(headerSize, alignof(T));
 
 			// Reconstruction du pointeur de base depuis le pointeur utilisateur
 			auto *base = reinterpret_cast<nk_uint8 *>(ptr) - baseOffset;
-			auto *header = reinterpret_cast<ArrayHeader *>(base);
+			auto *header = reinterpret_cast<NkArrayHeader *>(base);
 
 			// Destruction dans l'ordre inverse (bonne pratique, pas requis pour POD)
 			for (SizeType i = header->count; i-- > 0u;) {

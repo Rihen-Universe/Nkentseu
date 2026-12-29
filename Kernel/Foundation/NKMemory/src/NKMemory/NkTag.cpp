@@ -52,30 +52,30 @@ namespace {
 	 * @brief État thread-safe pour un tag mémoire unique
 	 * @note Utilise des atomiques pour éviter les locks globaux
 	 */
-	struct TagState {
+	struct NkTagState {
 			nkentseu::NkAtomicUInt64 current;	 ///< Octets actuellement alloués
 			nkentseu::NkAtomicUInt64 peak;		 ///< Pic historique d'allocation
 			nkentseu::NkAtomicUInt64 allocCount; ///< Nombre total d'allocations
 			nkentseu::nk_uint64 budget;			 ///< Limite configurée (non-atomique, mise à jour rare)
 
-			TagState() noexcept : current(0), peak(0), allocCount(0), budget(0) {
+			NkTagState() noexcept : current(0), peak(0), allocCount(0), budget(0) {
 			}
 	};
 
 	// Tableau global d'états : indexé par NkMemoryTag (nk_uint8 => 256 entrées max)
-	// Initialisation statique : tous les TagState sont zero-initialized
-	TagState gTagStates[256];
+	// Initialisation statique : tous les NkTagState sont zero-initialized
+	NkTagState gTagStates[256];
 
 	// Configuration globale (mise à jour rare => pas besoin d'atomiques)
-	struct GlobalConfig {
+	struct NkGlobalConfig {
 			nkentseu::nk_bool alertsEnabled;	///< Activer les warnings de dépassement
 			nkentseu::float32 warningThreshold; ///< Seuil d'alerte préventive [0.0 - 1.0]
 
-			constexpr GlobalConfig() noexcept : alertsEnabled(true), warningThreshold(0.9f) {
+			constexpr NkGlobalConfig() noexcept : alertsEnabled(true), warningThreshold(0.9f) {
 			}
 	};
 
-	GlobalConfig gConfig;
+	NkGlobalConfig gConfig;
 
 	// Helper : formatage de taille humaine pour les logs
 	const char *FormatSize(nkentseu::nk_uint64 bytes, char *buffer, nkentseu::nk_size bufferSize) {
@@ -161,7 +161,7 @@ namespace nkentseu {
 			}
 
 			const auto idx = static_cast<nk_uint8>(tag);
-			TagState &state = gTagStates[idx];
+			NkTagState &state = gTagStates[idx];
 
 			// Mise à jour atomique des compteurs
 			state.current.FetchAdd(bytes);
@@ -218,7 +218,7 @@ namespace nkentseu {
 
 		nk_int64 NkMemoryBudget::GetBudgetRemaining(NkMemoryTag tag) noexcept {
 			const auto idx = static_cast<nk_uint8>(tag);
-			const TagState &state = gTagStates[idx];
+			const NkTagState &state = gTagStates[idx];
 
 			// Budget illimité : retourner une grande valeur
 			if (state.budget == 0) {
@@ -233,7 +233,7 @@ namespace nkentseu {
 
 		nk_bool NkMemoryBudget::IsOverBudget(NkMemoryTag tag) noexcept {
 			const auto idx = static_cast<nk_uint8>(tag);
-			const TagState &state = gTagStates[idx];
+			const NkTagState &state = gTagStates[idx];
 
 			// Pas de budget = jamais over
 			if (state.budget == 0) {
@@ -245,7 +245,7 @@ namespace nkentseu {
 
 		NkMemoryTagStats NkMemoryBudget::GetStats(NkMemoryTag tag) noexcept {
 			const auto idx = static_cast<nk_uint8>(tag);
-			const TagState &state = gTagStates[idx];
+			const NkTagState &state = gTagStates[idx];
 
 			NkMemoryTagStats stats;
 			stats.totalAllocated = state.current.Load();
@@ -291,7 +291,7 @@ namespace nkentseu {
 
 			for (NkMemoryTag tag : displayedTags) {
 				const auto idx = static_cast<nk_uint8>(tag);
-				const TagState &state = gTagStates[idx];
+				const NkTagState &state = gTagStates[idx];
 
 				const nk_uint64 used = state.current.Load();
 				const nk_uint64 budget = state.budget;
@@ -516,7 +516,7 @@ namespace nkentseu {
 	   - Stocker : {size, tag, magic} pour validation et notification auto
 
 	2. Histogrammes de taille par tag :
-	   - Ajouter std::array<NkAtomicUInt64, 32> sizeBins par TagState
+	   - Ajouter std::array<NkAtomicUInt64, 32> sizeBins par NkTagState
 	   - Bins logarithmiques : 0-64, 64-128, ..., 1MB+
 
 	3. Callstack sampling en debug :

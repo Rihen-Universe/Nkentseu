@@ -82,7 +82,7 @@ namespace {
 	// Sur C++17+, operator new(size_t, std::align_val_t) gère l'alignement nativement.
 	// Sur C++14, on implémente manuellement avec un header de métadonnées.
 
-	struct AlignedHeader {
+	struct NkAlignedHeader {
 			void *rawPtr;				 // Pointeur brut retourné par ::operator new
 			nkentseu::nk_size totalSize; // Taille totale allouée (pour sized delete)
 	};
@@ -103,7 +103,7 @@ namespace {
 		alignment = MaxSize(alignment, nkentseu::memory::NK_MEMORY_DEFAULT_ALIGNMENT);
 
 		// Sur-allocation pour header + padding d'alignement
-		const nkentseu::nk_size total = size + alignment + sizeof(AlignedHeader);
+		const nkentseu::nk_size total = size + alignment + sizeof(NkAlignedHeader);
 
 		void *raw = nullptr;
 		NKENTSEU_DISABLE_WARNING_PUSH
@@ -121,13 +121,13 @@ namespace {
 		}
 
 		// Calcul de l'adresse alignée pour l'utilisateur
-		nkentseu::nk_uint8 *begin = static_cast<nkentseu::nk_uint8 *>(raw) + sizeof(AlignedHeader);
+		nkentseu::nk_uint8 *begin = static_cast<nkentseu::nk_uint8 *>(raw) + sizeof(NkAlignedHeader);
 		const nkentseu::nk_size beginAddr = reinterpret_cast<nkentseu::nk_size>(begin);
 		const nkentseu::nk_size alignedAddr = NK_ALIGN_UP(beginAddr, alignment);
 		auto *aligned = reinterpret_cast<nkentseu::nk_uint8 *>(alignedAddr);
 
 		// Stockage des métadonnées dans l'header caché
-		auto *header = reinterpret_cast<AlignedHeader *>(aligned - sizeof(AlignedHeader));
+		auto *header = reinterpret_cast<NkAlignedHeader *>(aligned - sizeof(NkAlignedHeader));
 		header->rawPtr = raw;
 		header->totalSize = total;
 
@@ -143,7 +143,7 @@ namespace {
 			return;
 		}
 		auto *aligned = static_cast<nkentseu::nk_uint8 *>(ptr);
-		auto *header = reinterpret_cast<AlignedHeader *>(aligned - sizeof(AlignedHeader));
+		auto *header = reinterpret_cast<NkAlignedHeader *>(aligned - sizeof(NkAlignedHeader));
 
 #if __cpp_sized_deallocation >= 201309L
 		::operator delete(header->rawPtr, header->totalSize);

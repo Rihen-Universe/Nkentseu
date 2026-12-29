@@ -16,9 +16,7 @@
 #include "NKMemory/NkAllocator.h"
 #include "NKMemory/NkContainerAllocator.h"
 #include "NKPlatform/NkFoundationLog.h"
-
-#include <chrono>
-#include <stdio.h>
+#include "NkTestPlatform.h" // horloge monotone du système (remplace <chrono>, 29/12/2026)
 
 using namespace nkentseu::memory;
 using namespace nkentseu;
@@ -57,7 +55,7 @@ TEST_CASE(NKMemoryBenchmark, ContainerAllocatorVsMallocSmallObjects) {
 	nk_size containerFailures = 0u;
 	nk_size mallocFailures = 0u;
 
-	const auto containerBegin = std::chrono::high_resolution_clock::now();
+	const auto containerBegin = nkentseu::memory::test::NkTestNowNanoseconds();
 	for (nk_size i = 0u; i < kSamples; ++i) {
 		const nk_size slot = RandRange(rngContainer, 0u, kSlots - 1u);
 		if (containerSlots[slot]) {
@@ -72,9 +70,9 @@ TEST_CASE(NKMemoryBenchmark, ContainerAllocatorVsMallocSmallObjects) {
 		}
 		containerSlots[slot] = ptr;
 	}
-	const auto containerEnd = std::chrono::high_resolution_clock::now();
+	const auto containerEnd = nkentseu::memory::test::NkTestNowNanoseconds();
 
-	const auto mallocBegin = std::chrono::high_resolution_clock::now();
+	const auto mallocBegin = nkentseu::memory::test::NkTestNowNanoseconds();
 	for (nk_size i = 0u; i < kSamples; ++i) {
 		const nk_size slot = RandRange(rngMalloc, 0u, kSlots - 1u);
 		if (mallocSlots[slot]) {
@@ -89,7 +87,7 @@ TEST_CASE(NKMemoryBenchmark, ContainerAllocatorVsMallocSmallObjects) {
 		}
 		mallocSlots[slot] = ptr;
 	}
-	const auto mallocEnd = std::chrono::high_resolution_clock::now();
+	const auto mallocEnd = nkentseu::memory::test::NkTestNowNanoseconds();
 
 	for (nk_size i = 0u; i < kSlots; ++i) {
 		if (containerSlots[i]) {
@@ -100,10 +98,8 @@ TEST_CASE(NKMemoryBenchmark, ContainerAllocatorVsMallocSmallObjects) {
 		}
 	}
 
-	const double containerNs =
-		std::chrono::duration<double, std::nano>(containerEnd - containerBegin).count() / static_cast<double>(kSamples);
-	const double mallocNs =
-		std::chrono::duration<double, std::nano>(mallocEnd - mallocBegin).count() / static_cast<double>(kSamples);
+	const double containerNs = static_cast<double>(containerEnd - containerBegin) / static_cast<double>(kSamples);
+	const double mallocNs = static_cast<double>(mallocEnd - mallocBegin) / static_cast<double>(kSamples);
 
 	ASSERT_TRUE(containerFailures == 0u);
 	ASSERT_TRUE(mallocFailures == 0u);

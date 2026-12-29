@@ -15,16 +15,14 @@
 
 #include "NKMemory/NkAllocator.h"
 #include "NKPlatform/NkFoundationLog.h"
-
-#include <chrono>
-#include <stdio.h>
+#include "NkTestPlatform.h" // horloge monotone du système (remplace <chrono>, 29/12/2026)
 
 using namespace nkentseu::memory;
 using namespace nkentseu;
 
 namespace {
 
-	struct BenchResult {
+	struct NkTestBenchResult {
 			const char *name;
 			double avgNs;
 			double p99Ns;
@@ -62,7 +60,7 @@ namespace {
 	}
 
 	template <nk_size N>
-	static BenchResult MakeBenchResult(const char *name, nk_int64 (&samples)[N], nk_size failures) {
+	static NkTestBenchResult MakeBenchResult(const char *name, nk_int64 (&samples)[N], nk_size failures) {
 		nk_size valid = 0u;
 		nk_int64 total = 0;
 		for (nk_size i = 0u; i < N; ++i) {
@@ -72,7 +70,7 @@ namespace {
 			}
 		}
 
-		BenchResult result{};
+		NkTestBenchResult result{};
 		result.name = name;
 		result.failures = failures;
 		result.samples = valid;
@@ -92,8 +90,8 @@ namespace {
 	}
 
 	template <typename AllocatorT>
-	static BenchResult BenchSimpleAllocateFree(const char *name, AllocatorT &allocator, nk_size minSize,
-											   nk_size maxSize, nk_size alignment) {
+	static NkTestBenchResult BenchSimpleAllocateFree(const char *name, AllocatorT &allocator, nk_size minSize,
+													 nk_size maxSize, nk_size alignment) {
 		constexpr nk_size kSamples = 2048u;
 		nk_int64 samples[kSamples] = {};
 		nk_uint32 rng = 0x1234ABCDu;
@@ -101,21 +99,21 @@ namespace {
 
 		for (nk_size i = 0u; i < kSamples; ++i) {
 			const nk_size size = RandRange(rng, minSize, maxSize);
-			const auto t0 = std::chrono::high_resolution_clock::now();
+			const auto t0 = nkentseu::memory::test::NkTestNowNanoseconds();
 			void *ptr = allocator.Allocate(size, alignment);
 			if (ptr) {
 				allocator.Deallocate(ptr);
 			} else {
 				++failures;
 			}
-			const auto t1 = std::chrono::high_resolution_clock::now();
-			samples[i] = std::chrono::duration_cast<std::chrono::nanoseconds>(t1 - t0).count();
+			const auto t1 = nkentseu::memory::test::NkTestNowNanoseconds();
+			samples[i] = t1 - t0;
 		}
 
 		return MakeBenchResult(name, samples, failures);
 	}
 
-	static BenchResult BenchLinearAllocator() {
+	static NkTestBenchResult BenchLinearAllocator() {
 		constexpr nk_size kSamples = 2048u;
 		nk_int64 samples[kSamples] = {};
 		nk_uint32 rng = 0xAA551122u;
@@ -124,7 +122,7 @@ namespace {
 		NkLinearAllocator allocator(2u * 1024u * 1024u);
 		for (nk_size i = 0u; i < kSamples; ++i) {
 			const nk_size size = RandRange(rng, 64u, 4096u);
-			const auto t0 = std::chrono::high_resolution_clock::now();
+			const auto t0 = nkentseu::memory::test::NkTestNowNanoseconds();
 			void *ptr = allocator.Allocate(size, 16u);
 			if (!ptr) {
 				allocator.Reset();
@@ -133,14 +131,14 @@ namespace {
 			if (!ptr) {
 				++failures;
 			}
-			const auto t1 = std::chrono::high_resolution_clock::now();
-			samples[i] = std::chrono::duration_cast<std::chrono::nanoseconds>(t1 - t0).count();
+			const auto t1 = nkentseu::memory::test::NkTestNowNanoseconds();
+			samples[i] = t1 - t0;
 		}
 
 		return MakeBenchResult("NkLinearAllocator", samples, failures);
 	}
 
-	static BenchResult BenchFreeListAllocator() {
+	static NkTestBenchResult BenchFreeListAllocator() {
 		constexpr nk_size kSamples = 2048u;
 		constexpr nk_size kSlots = 256u;
 		nk_int64 samples[kSamples] = {};
@@ -158,14 +156,14 @@ namespace {
 			}
 
 			const nk_size size = RandRange(rng, 32u, 4096u);
-			const auto t0 = std::chrono::high_resolution_clock::now();
+			const auto t0 = nkentseu::memory::test::NkTestNowNanoseconds();
 			void *ptr = allocator.Allocate(size, 16u);
 			if (!ptr) {
 				++failures;
 			}
 			slots[slot] = ptr;
-			const auto t1 = std::chrono::high_resolution_clock::now();
-			samples[i] = std::chrono::duration_cast<std::chrono::nanoseconds>(t1 - t0).count();
+			const auto t1 = nkentseu::memory::test::NkTestNowNanoseconds();
+			samples[i] = t1 - t0;
 		}
 
 		for (nk_size i = 0u; i < kSlots; ++i) {
@@ -177,7 +175,7 @@ namespace {
 		return MakeBenchResult("NkFreeListAllocator", samples, failures);
 	}
 
-	static BenchResult BenchBuddyAllocator() {
+	static NkTestBenchResult BenchBuddyAllocator() {
 		constexpr nk_size kSamples = 2048u;
 		nk_int64 samples[kSamples] = {};
 		nk_uint32 rng = 0xB16B00B5u;
@@ -186,36 +184,36 @@ namespace {
 		NkBuddyAllocator allocator(4u * 1024u * 1024u, 32u);
 		for (nk_size i = 0u; i < kSamples; ++i) {
 			const nk_size size = RandRange(rng, 32u, 4096u);
-			const auto t0 = std::chrono::high_resolution_clock::now();
+			const auto t0 = nkentseu::memory::test::NkTestNowNanoseconds();
 			void *ptr = allocator.Allocate(size, 16u);
 			if (ptr) {
 				allocator.Deallocate(ptr);
 			} else {
 				++failures;
 			}
-			const auto t1 = std::chrono::high_resolution_clock::now();
-			samples[i] = std::chrono::duration_cast<std::chrono::nanoseconds>(t1 - t0).count();
+			const auto t1 = nkentseu::memory::test::NkTestNowNanoseconds();
+			samples[i] = t1 - t0;
 		}
 
 		return MakeBenchResult("NkBuddyAllocator", samples, failures);
 	}
 
-	static BenchResult BenchVirtualAllocator() {
+	static NkTestBenchResult BenchVirtualAllocator() {
 		constexpr nk_size kSamples = 256u;
 		nk_int64 samples[kSamples] = {};
 		nk_size failures = 0u;
 
 		NkVirtualAllocator allocator;
 		for (nk_size i = 0u; i < kSamples; ++i) {
-			const auto t0 = std::chrono::high_resolution_clock::now();
+			const auto t0 = nkentseu::memory::test::NkTestNowNanoseconds();
 			void *ptr = allocator.Allocate(4096u, NK_MEMORY_DEFAULT_ALIGNMENT);
 			if (ptr) {
 				allocator.Deallocate(ptr);
 			} else {
 				++failures;
 			}
-			const auto t1 = std::chrono::high_resolution_clock::now();
-			samples[i] = std::chrono::duration_cast<std::chrono::nanoseconds>(t1 - t0).count();
+			const auto t1 = nkentseu::memory::test::NkTestNowNanoseconds();
+			samples[i] = t1 - t0;
 		}
 
 		return MakeBenchResult("NkVirtualAllocator", samples, failures);
@@ -227,7 +225,7 @@ TEST_CASE(NKMemoryBenchmark, AllocatorP99) {
 	NkMallocAllocator mallocAllocator;
 	NkPoolAllocator poolAllocator(128u, 4096u);
 
-	BenchResult results[6] = {};
+	NkTestBenchResult results[6] = {};
 	results[0] = BenchSimpleAllocateFree("NkMallocAllocator", mallocAllocator, 32u, 2048u, 16u);
 	results[1] = BenchLinearAllocator();
 	results[2] = BenchSimpleAllocateFree("NkPoolAllocator", poolAllocator, 64u, 128u, 16u);
@@ -236,7 +234,7 @@ TEST_CASE(NKMemoryBenchmark, AllocatorP99) {
 	results[5] = BenchVirtualAllocator();
 
 	NK_FOUNDATION_LOG_INFO("[NKMemory Benchmark] avg/p99 en nanosecondes");
-	for (const BenchResult &result : results) {
+	for (const NkTestBenchResult &result : results) {
 		NK_FOUNDATION_LOG_INFO("  - %-20s avg=%10.2f ns  p99=%10.2f ns  failures=%llu/%llu", result.name, result.avgNs,
 							   result.p99Ns, static_cast<unsigned long long>(result.failures),
 							   static_cast<unsigned long long>(result.samples));
