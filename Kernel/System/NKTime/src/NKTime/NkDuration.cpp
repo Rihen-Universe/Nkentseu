@@ -1,21 +1,14 @@
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// NKTime/NkDuration.cpp
-// Description :
-// Implémentation de NkDuration::ToString / ToStringPrecise.
-//
-// Design :
-//  - Ce fichier contient UNIQUEMENT les méthodes non-constexpr/non-inline
-//  - ToString/ToStringPrecise utilisent snprintf (allocation NkString)
-//  - Aucune dépendance <cmath> : toutes les opérations sont arithmétiques simples
-//  - Sélection automatique de l'unité la plus lisible pour ToString()
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
+/**
+ * @file NkDuration.cpp
+ * @brief Implémentation de NkDuration::ToString / ToStringPrecise.
+ * @details Design :
+ *          - Ce fichier contient UNIQUEMENT les méthodes non-constexpr/non-inline
+ *          - ToString/ToStringPrecise utilisent snprintf (allocation NkString)
+ *          - Aucune dépendance <cmath> : toutes les opérations sont arithmétiques simples
+ *          - Sélection automatique de l'unité la plus lisible pour ToString()
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 // -------------------------------------------------------------------------
 // SECTION 1 : INCLUSIONS (ordre strict requis)
@@ -175,8 +168,3 @@ namespace nkentseu {
 	- Aucune dépendance à <cmath> : évite les variations de comportement
 	  des fonctions mathématiques entre plateformes.
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

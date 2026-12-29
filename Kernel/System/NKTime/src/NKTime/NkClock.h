@@ -1,30 +1,23 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// =============================================================================
-// NKTime/NkClock.h
-// Description :
-// Orchestrateur de frame — gère NkTime pour la game loop.
-//
-// Design :
-//  - NkClock::NkTime est distinct de ::nkentseu::NkTime (heure du jour HH:MM:SS)
-//  - NkClock::NkTime est un snapshot de frame : delta, fps, frameCount, timeScale
-//  - Deux NkChrono internes :
-//    * mFrameChrono — resetté à chaque Tick() → delta de frame
-//    * mTotalChrono — jamais resetté          → temps depuis construction/Reset()
-//  - Support du pause/resume avec préservation du temps total
-//  - Time scale pour ralentir/accélérer la logique métier sans affecter le rendu
-//
-// Règles d'application des macros :
-//  - NKENTSEU_TIME_CLASS_EXPORT sur la classe uniquement
-//  - PAS de NKENTSEU_TIME_API sur les méthodes (l'export de classe suffit)
-//  - PAS de macro sur les fonctions inline/constexpr définies dans le header
-//  - Struct interne NkTime : exporté via NKENTSEU_TIME_CLASS_EXPORT, méthodes sans macro
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
+/**
+ * @file NkClock.h
+ * @brief Orchestrateur de frame — gère NkTime pour la game loop.
+ * @details Design :
+ *           - NkClock::NkTime est distinct de ::nkentseu::NkTime (heure du jour HH:MM:SS)
+ *           - NkClock::NkTime est un snapshot de frame : delta, fps, frameCount, timeScale
+ *           - Deux NkChrono internes :
+ *             * mFrameChrono — resetté à chaque Tick() → delta de frame
+ *             * mTotalChrono — jamais resetté          → temps depuis construction/Reset()
+ *           - Support du pause/resume avec préservation du temps total
+ *           - Time scale pour ralentir/accélérer la logique métier sans affecter le rendu
+ *
+ *          Règles d'application des macros :
+ *           - NKENTSEU_TIME_CLASS_EXPORT sur la classe uniquement
+ *           - PAS de NKENTSEU_TIME_API sur les méthodes (l'export de classe suffit)
+ *           - PAS de macro sur les fonctions inline/constexpr définies dans le header
+ *           - Struct interne NkTime : exporté via NKENTSEU_TIME_CLASS_EXPORT, méthodes sans macro
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -122,14 +115,14 @@ namespace nkentseu {
 			// SOUS-SECTION 3.2 : Constructeur / Destructeur
 			// -------------------------------------------------------------
 
-			/// Constructeur par défaut : initialise les chronos et l'état.
+			/// @brief Constructeur par défaut : initialise les chronos et l'état.
 			/// @note noexcept : aucune allocation, aucun appel système
 			NkClock() noexcept;
 
-			/// Destructeur par défaut : rien à libérer (RAII simple).
+			/// @brief Destructeur par défaut : rien à libérer (RAII simple).
 			~NkClock() = default;
 
-			// Suppression des copies : NkClock gère un état mutable interne
+			/// @brief Copie interdite : NkClock gère un état mutable interne.
 			NkClock(const NkClock &) = delete;
 			NkClock &operator=(const NkClock &) = delete;
 
@@ -665,8 +658,3 @@ namespace nkentseu {
 		}
 	}
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

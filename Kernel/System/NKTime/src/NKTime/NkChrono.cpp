@@ -1,27 +1,20 @@
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// NKTime/NkChrono.cpp
-// Description :
-// Implémentation de NkChrono et NkElapsedTime::ToString.
-//
-// Design :
-//  - Windows : QueryPerformanceCounter avec décomposition pour éviter l'overflow
-//  - POSIX   : clock_gettime(CLOCK_MONOTONIC) avec résolution ~1 ns
-//  - Emscripten : emscripten_sleep() avec ASYNCIFY pour le Web
-//  - Sleep sub-milliseconde : gestion conservative selon la plateforme
-//
-// Notes de performance :
-//  - Windows QPC : décomposition (counter/freq)*1e9 + ((counter%freq)*1e9)/freq
-//    garantit que (counter%freq)*1e9 < 1e16 < INT64_MAX (~9.2e18)
-//  - POSIX : clock_nanosleep préféré à nanosleep pour précision monotone
-//  - Aucune dépendance STL ni libc : le formatage passe par NkSnprintf (NKCore)
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
+/**
+ * @file NkChrono.cpp
+ * @brief Implémentation de NkChrono et NkElapsedTime::ToString.
+ * @details Design :
+ *           - Windows : QueryPerformanceCounter avec décomposition pour éviter l'overflow
+ *           - POSIX   : clock_gettime(CLOCK_MONOTONIC) avec résolution ~1 ns
+ *           - Emscripten : emscripten_sleep() avec ASYNCIFY pour le Web
+ *           - Sleep sub-milliseconde : gestion conservative selon la plateforme
+ *
+ *          Notes de performance :
+ *           - Windows QPC : décomposition (counter/freq)*1e9 + ((counter%freq)*1e9)/freq
+ *             garantit que (counter%freq)*1e9 < 1e16 < INT64_MAX (~9.2e18)
+ *           - POSIX : clock_nanosleep préféré à nanosleep pour précision monotone
+ *           - Aucune dépendance STL ni libc : le formatage passe par NkSnprintf (NKCore)
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 // -------------------------------------------------------------------------
 // SECTION 1 : INCLUSIONS (ordre strict requis)
@@ -566,8 +559,3 @@ namespace nkentseu {
 	- Support de CLOCK_BOOTTIME pour les mesures incluant le temps de suspend
 	- Intégration avec les timers haute précision (HPET, TSC invariant)
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

@@ -1,71 +1,54 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-//
-// NkLogHeartbeat.h
-// =============================================================================
-// Description :
-//   Battement d'un journal : dire à une boucle quand écrire une ligne périodique, sans fil ni minuterie.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
-#pragma once
 /**
  * @file NkLogHeartbeat.h
- * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @brief NkHeartbeat : dire à une boucle quand écrire une ligne de journal périodique, sans fil ni minuterie.
+ * @details Le BATTEMENT : faire parler un journal pendant que
+ *                             l'application vit, sans le rendre illisible.
+ *
+ *          LE PROBLÈME QU'IL RÉSOUT, et il a été diagnostiqué de travers deux fois avant
+ *          d'être compris (2026-08-15) :
+ *
+ *            Un journal Nkentseu écrit une salve au démarrage — mesuré à 47 lignes sur
+ *            Galaxy S22+ — puis PLUS RIEN. Zéro ligne sur quinze secondes de régime
+ *            établi : rien ne journalise par image, et c'est une bonne propriété.
+ *            Mais pour qui enquête pendant que l'application tourne, le fichier paraît
+ *            FIGÉ. À la fermeture, l'extinction ajoute ses propres lignes — et un fichier
+ *            figé qui se remet à grandir au moment où l'on ferme RESSEMBLE EXACTEMENT à
+ *            un vidage de tampon.
+ *
+ *            D'où le faux diagnostic : « le puits est tamponné, il faut vider plus
+ *            souvent ». Mesuré, c'est faux — `NkFileSink` appelle `setvbuf(_IONBF)`, et
+ *            tuer le processus de force ne perd ni ne révèle aucune ligne. Il n'y a rien
+ *            en attente. **Vider plus souvent une file vide ne produit aucune ligne.**
+ *
+ *            Le manque n'était donc pas une politique de vidage : c'est qu'il n'y avait
+ *            RIEN À DIRE pendant la vie de l'application.
+ *
+ *          CE QUE CE FICHIER FAIT, ET SURTOUT CE QU'IL NE FAIT PAS :
+ *            - il ne journalise RIEN lui-même. Seule l'application sait ce qui vaut la
+ *              peine d'être dit — images par seconde, état d'une machine, compteurs. Ce
+ *              type ne décide que du QUAND ;
+ *            - il n'ouvre AUCUN fil et n'installe aucune minuterie. Le battement est
+ *              interrogé depuis la boucle qui tourne déjà. Un fil de plus pour écrire une
+ *              ligne toutes les deux secondes serait payé en complexité et en réveils ;
+ *            - il est ÉTEINT PAR DÉFAUT (`intervalMs = 0`). Les 47-lignes-puis-zéro sont
+ *              une propriété précieuse, et un battement toujours actif la détruirait :
+ *              un journal qui parle sans arrêt est aussi illisible qu'un journal muet.
+ *              Éteint, `ShouldBeat()` coûte une comparaison d'entier.
+ *
+ *          USAGE :
+ *              NkHeartbeat beat;
+ *              beat.SetInterval(500);            // 0 = éteint ; ici une ligne / 500 ms
+ *              while (running) {
+ *                  ...
+ *                  if (beat.ShouldBeat())
+ *                      logger.Infof("[Viewer] %.1f img/s, %ux%u", fps, w, h);
+ *              }
  * @ingroup LoggerComponents
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
-// =============================================================================
-// NkLogHeartbeat.h — Le BATTEMENT : faire parler un journal pendant que
-//                    l'application vit, sans le rendre illisible.
-//
-// LE PROBLÈME QU'IL RÉSOUT, et il a été diagnostiqué de travers deux fois avant
-// d'être compris (2026-08-15) :
-//
-//   Un journal Nkentseu écrit une salve au démarrage — mesuré à 47 lignes sur
-//   Galaxy S22+ — puis PLUS RIEN. Zéro ligne sur quinze secondes de régime
-//   établi : rien ne journalise par image, et c'est une bonne propriété.
-//   Mais pour qui enquête pendant que l'application tourne, le fichier paraît
-//   FIGÉ. À la fermeture, l'extinction ajoute ses propres lignes — et un fichier
-//   figé qui se remet à grandir au moment où l'on ferme RESSEMBLE EXACTEMENT à
-//   un vidage de tampon.
-//
-//   D'où le faux diagnostic : « le puits est tamponné, il faut vider plus
-//   souvent ». Mesuré, c'est faux — `NkFileSink` appelle `setvbuf(_IONBF)`, et
-//   tuer le processus de force ne perd ni ne révèle aucune ligne. Il n'y a rien
-//   en attente. **Vider plus souvent une file vide ne produit aucune ligne.**
-//
-//   Le manque n'était donc pas une politique de vidage : c'est qu'il n'y avait
-//   RIEN À DIRE pendant la vie de l'application.
-//
-// CE QUE CE FICHIER FAIT, ET SURTOUT CE QU'IL NE FAIT PAS :
-//   - il ne journalise RIEN lui-même. Seule l'application sait ce qui vaut la
-//     peine d'être dit — images par seconde, état d'une machine, compteurs. Ce
-//     type ne décide que du QUAND ;
-//   - il n'ouvre AUCUN fil et n'installe aucune minuterie. Le battement est
-//     interrogé depuis la boucle qui tourne déjà. Un fil de plus pour écrire une
-//     ligne toutes les deux secondes serait payé en complexité et en réveils ;
-//   - il est ÉTEINT PAR DÉFAUT (`intervalMs = 0`). Les 47-lignes-puis-zéro sont
-//     une propriété précieuse, et un battement toujours actif la détruirait :
-//     un journal qui parle sans arrêt est aussi illisible qu'un journal muet.
-//     Éteint, `ShouldBeat()` coûte une comparaison d'entier.
-//
-// USAGE :
-//     NkHeartbeat beat;
-//     beat.SetInterval(500);            // 0 = éteint ; ici une ligne / 500 ms
-//     while (running) {
-//         ...
-//         if (beat.ShouldBeat())
-//             logger.Infof("[Viewer] %.1f img/s, %ux%u", fps, w, h);
-//     }
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+
+#pragma once
 
 #ifndef __NKENTSEU_NKLOGHEARTBEAT_H__
 #define __NKENTSEU_NKLOGHEARTBEAT_H__
@@ -84,8 +67,13 @@ namespace nkentseu {
 	 */
 	class NkHeartbeat {
 		public:
+			/** @brief Construit un battement avec l'intervalle par défaut. */
 			NkHeartbeat() = default;
 
+			/**
+			 * @brief Construit un battement avec son intervalle.
+			 * @param intervalMs Intervalle minimal entre deux lignes, en millisecondes.
+			 */
 			explicit NkHeartbeat(uint32 intervalMs) : mIntervalMs(intervalMs) {
 			}
 

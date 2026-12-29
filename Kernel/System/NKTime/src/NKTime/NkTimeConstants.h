@@ -1,26 +1,19 @@
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// NKTime/NkTimeConstants.h
-// Description :
-// Constantes de conversion temporelle — source de vérité unique du module NKTime.
-//
-// Design :
-//  - Centralisation UNIQUE de toutes les constantes de conversion temporelle
-//  - Élimination des duplications précédentes dans NkDuration.cpp, NkTime.h, etc.
-//  - Utilisation de constexpr pour évaluation à la compilation
-//  - Types explicites (int32/int64) via NKCore/NkTypes.h pour portabilité
-//
-// Règles d'utilisation :
-//  - Dans les .h  : inclure directement ce fichier
-//  - Dans les .cpp: l'inclusion transite via le header correspondant
-//  - JAMAIS de "using namespace nkentseu::time" dans les headers publics
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
+/**
+ * @file NkTimeConstants.h
+ * @brief Constantes de conversion temporelle — source de vérité unique du module NKTime.
+ * @details Design :
+ *           - Centralisation UNIQUE de toutes les constantes de conversion temporelle
+ *           - Élimination des duplications précédentes dans NkDuration.cpp, NkTime.h, etc.
+ *           - Utilisation de constexpr pour évaluation à la compilation
+ *           - Types explicites (int32/int64) via NKCore/NkTypes.h pour portabilité
+ *
+ *          Règles d'utilisation :
+ *           - Dans les .h  : inclure directement ce fichier
+ *           - Dans les .cpp: l'inclusion transite via le header correspondant
+ *           - JAMAIS de "using namespace nkentseu::time" dans les headers publics
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -54,22 +47,22 @@ namespace nkentseu {
 		// des unités de temps plus grandes. Toutes sont exprimées en int64
 		// pour supporter les grandes valeurs sans overflow.
 
-		// Nanosecondes dans une microseconde : 1'000
+		/// @brief Nanosecondes dans une microseconde : 1'000.
 		static constexpr int64 NS_PER_MICROSECOND = 1'000LL;
 
-		// Nanosecondes dans une milliseconde : 1'000'000
+		/// @brief Nanosecondes dans une milliseconde : 1'000'000.
 		static constexpr int64 NS_PER_MILLISECOND = 1'000'000LL;
 
-		// Nanosecondes dans une seconde : 1'000'000'000
+		/// @brief Nanosecondes dans une seconde : 1'000'000'000.
 		static constexpr int64 NS_PER_SECOND = 1'000'000'000LL;
 
-		// Nanosecondes dans une minute : 60 secondes
+		/// @brief Nanosecondes dans une minute : 60 secondes.
 		static constexpr int64 NS_PER_MINUTE = 60LL * NS_PER_SECOND;
 
-		// Nanosecondes dans une heure : 3'600 secondes
+		/// @brief Nanosecondes dans une heure : 3'600 secondes.
 		static constexpr int64 NS_PER_HOUR = 3'600LL * NS_PER_SECOND;
 
-		// Nanosecondes dans un jour : 86'400 secondes
+		/// @brief Nanosecondes dans un jour : 86'400 secondes.
 		static constexpr int64 NS_PER_DAY = 86'400LL * NS_PER_SECOND;
 
 		// -----------------------------------------------------------------
@@ -78,13 +71,13 @@ namespace nkentseu {
 		// Constantes utilitaires pour les calculs basés sur les secondes.
 		// Utiles pour les conversions intermédiaires et les validations.
 
-		// Secondes dans une minute
+		/// @brief Secondes dans une minute.
 		static constexpr int64 SECONDS_PER_MINUTE = 60LL;
 
-		// Secondes dans une heure
+		/// @brief Secondes dans une heure.
 		static constexpr int64 SECONDS_PER_HOUR = 3'600LL;
 
-		// Secondes dans un jour
+		/// @brief Secondes dans un jour.
 		static constexpr int64 SECONDS_PER_DAY = 86'400LL;
 
 		// -----------------------------------------------------------------
@@ -94,22 +87,22 @@ namespace nkentseu {
 		// temporel de la classe NkTime. Elles sont utilisées pour la validation
 		// et la normalisation des valeurs temporelles.
 
-		// Heures dans un jour : plage [0, 23]
+		/// @brief Heures dans un jour : plage [0, 23].
 		static constexpr int32 HOURS_PER_DAY = 24;
 
-		// Minutes dans une heure : plage [0, 59]
+		/// @brief Minutes dans une heure : plage [0, 59].
 		static constexpr int32 MINUTES_PER_HOUR = 60;
 
-		// Secondes dans une minute (version int32) : plage [0, 59]
+		/// @brief Secondes dans une minute (version int32) : plage [0, 59].
 		static constexpr int32 SECONDS_PER_MINUTE_I32 = 60;
 
-		// Millisecondes dans une seconde : plage [0, 999]
+		/// @brief Millisecondes dans une seconde : plage [0, 999].
 		static constexpr int32 MILLISECONDS_PER_SECOND = 1'000;
 
-		// Microsecondes dans une milliseconde : plage [0, 999]
+		/// @brief Microsecondes dans une milliseconde : plage [0, 999].
 		static constexpr int32 MICROSECONDS_PER_MILLISECOND = 1'000;
 
-		// Nanosecondes dans une milliseconde : plage [0, 999'999]
+		/// @brief Nanosecondes dans une milliseconde : plage [0, 999'999].
 		// Utilisé pour extraire la partie nanoseconde résiduelle
 		static constexpr int32 NANOSECONDS_PER_MILLISECOND = 1'000'000;
 
@@ -259,8 +252,3 @@ namespace nkentseu {
 
 	} // namespace nkentseu
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

@@ -1,26 +1,20 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// =============================================================================
-// NKTime/NKTime.h
-// Description :
-// Header d'inclusion unique — importe tout le module NKTime.
-//
-// Design :
-//  - Umbrella header pour une inclusion simplifiée du module NKTime
-//  - Ordre d'inclusion respectant les dépendances internes du module
-//  - Remplacement de NkTimeExport.h par NkTimeApi.h (nouveau standard)
-//  - Aucune logique : uniquement des directives d'inclusion
-//
-// Règles d'utilisation :
-//  - Dans les projets consommateurs : #include "NKTime/NKTime.h" suffit
-//  - Dans les fichiers internes au module : inclure les headers spécifiques
-//  - Éviter l'inclusion multiple dans un même fichier de traduction
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
+/**
+ * @file NkTime.h
+ * @brief NKTime/NKTime.h
+ *        Header d'inclusion unique — importe tout le module NKTime.
+ * @details Design :
+ *           - Umbrella header pour une inclusion simplifiée du module NKTime
+ *           - Ordre d'inclusion respectant les dépendances internes du module
+ *           - Remplacement de NkTimeExport.h par NkTimeApi.h (nouveau standard)
+ *           - Aucune logique : uniquement des directives d'inclusion
+ *
+ *          Règles d'utilisation :
+ *           - Dans les projets consommateurs : #include "NKTime/NKTime.h" suffit
+ *           - Dans les fichiers internes au module : inclure les headers spécifiques
+ *           - Éviter l'inclusion multiple dans un même fichier de traduction
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -332,8 +326,3 @@
 	// #include "NKTime/NkTimeExport.h"          → #include "NKTime/NkTimeApi.h"
 	// (ou via umbrella)                         → #include "NKTime/NKTime.h"
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

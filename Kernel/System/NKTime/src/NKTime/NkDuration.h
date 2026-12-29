@@ -1,30 +1,23 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// =============================================================================
-// NKTime/NkDuration.h
-// Description :
-// Durée à spécifier — API pour sleep, timeout, délais. int64 interne en ns.
-//
-// Design :
-//  - Distinction claire NkDuration vs NkElapsedTime :
-//    * NkDuration    : int64 interne en ns. Utilisée pour SPÉCIFIER une durée
-//                      (NkChrono::Sleep, timeout réseau, période d'un timer).
-//                      Mutable, opérateurs +=/-= disponibles, peut être négative.
-//    * NkElapsedTime : float64 interne en ns. RÉSULTAT d'une mesure de chrono.
-//                      4 champs précalculés en lecture directe, non mutable.
-//  - Toutes les méthodes sont constexpr pour évaluation à la compilation
-//  - Aucune dépendance STL pour compatibilité embarquée et performance
-//
-// Règles d'application des macros :
-//  - NKENTSEU_TIME_CLASS_EXPORT sur la classe uniquement
-//  - PAS de NKENTSEU_TIME_API sur les méthodes (l'export de classe suffit)
-//  - PAS de macro sur les fonctions constexpr/inline définies dans le header
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
+/**
+ * @file NkDuration.h
+ * @brief Durée à spécifier — API pour sleep, timeout, délais. int64 interne en ns.
+ * @details Design :
+ *           - Distinction claire NkDuration vs NkElapsedTime :
+ *             * NkDuration    : int64 interne en ns. Utilisée pour SPÉCIFIER une durée
+ *                               (NkChrono::Sleep, timeout réseau, période d'un timer).
+ *                               Mutable, opérateurs +=/-= disponibles, peut être négative.
+ *             * NkElapsedTime : float64 interne en ns. RÉSULTAT d'une mesure de chrono.
+ *                               4 champs précalculés en lecture directe, non mutable.
+ *           - Toutes les méthodes sont constexpr pour évaluation à la compilation
+ *           - Aucune dépendance STL pour compatibilité embarquée et performance
+ *
+ *          Règles d'application des macros :
+ *           - NKENTSEU_TIME_CLASS_EXPORT sur la classe uniquement
+ *           - PAS de NKENTSEU_TIME_API sur les méthodes (l'export de classe suffit)
+ *           - PAS de macro sur les fonctions constexpr/inline définies dans le header
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -61,17 +54,17 @@ namespace nkentseu {
 			// Tous les constructeurs sont constexpr pour permettre l'évaluation
 			// à la compilation et l'utilisation dans des contextes constexpr.
 
-			/// Constructeur par défaut : durée nulle (0 nanoseconde).
+			/// @brief Constructeur par défaut : durée nulle (0 nanoseconde).
 			constexpr NkDuration() noexcept : mNanoseconds(0) {
 			}
 
-			/// Constructeur explicite depuis un nombre de nanosecondes.
+			/// @brief Constructeur explicite depuis un nombre de nanosecondes.
 			/// @param nanoseconds Valeur de la durée en nanosecondes (peut être négative)
 			/// @note Explicit pour éviter les conversions implicites accidentelles.
 			constexpr explicit NkDuration(int64 nanoseconds) noexcept : mNanoseconds(nanoseconds) {
 			}
 
-			// Constructeur de copie par défaut (constexpr pour compatibilité)
+			/// @brief Constructeur de copie par défaut (constexpr pour compatibilité).
 			constexpr NkDuration(const NkDuration &) noexcept = default;
 
 			// Opérateur d'affectation par défaut (constexpr pour compatibilité)
@@ -866,8 +859,3 @@ namespace nkentseu {
 
 	} // namespace nkentseu
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

@@ -1,25 +1,18 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// =============================================================================
-// NKTime/NkClock.cpp
-// Description :
-// Implémentation de la classe NkClock.
-//
-// Design :
-//  - NkClock::NkTime::From : construction avec clamp pour éviter INF/NaN
-//  - Reset() : préserve timeScale et fixedDelta configurés par l'utilisateur
-//  - Tick() : gère pause en forçant delta=0 tout en incrémentant frameCount
-//  - Toutes les méthodes sont noexcept : pas d'exceptions, pas d'allocation
-//
-// Thread-safety :
-//  - NkClock n'est PAS thread-safe : à utiliser depuis un seul thread
-//  - Les snapshots NkTime retournés sont valides jusqu'au prochain Tick()/Reset()
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
+/**
+ * @file NkClock.cpp
+ * @brief Implémentation de la classe NkClock.
+ * @details Design :
+ *           - NkClock::NkTime::From : construction avec clamp pour éviter INF/NaN
+ *           - Reset() : préserve timeScale et fixedDelta configurés par l'utilisateur
+ *           - Tick() : gère pause en forçant delta=0 tout en incrémentant frameCount
+ *           - Toutes les méthodes sont noexcept : pas d'exceptions, pas d'allocation
+ *
+ *          Thread-safety :
+ *           - NkClock n'est PAS thread-safe : à utiliser depuis un seul thread
+ *           - Les snapshots NkTime retournés sont valides jusqu'au prochain Tick()/Reset()
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 // -------------------------------------------------------------------------
 // SECTION 1 : INCLUSIONS (ordre strict requis)
@@ -226,8 +219,3 @@ namespace nkentseu {
 	- Aucune allocation dynamique, aucun appel système (sauf via NkChrono interne).
 	- Conçu pour être appelé 60-144+ fois par seconde sans overhead mesurable.
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

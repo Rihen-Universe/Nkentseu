@@ -1,30 +1,23 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// =============================================================================
-// NKTime/NkTimeZone.h
-// Description :
-// Fuseaux horaires et conversions UTC/local — sans dépendance STL.
-//
-// Design :
-//  - Trois modes supportés :
-//    * Local       : Fuseau système, DST géré par l'OS via localtime_r/s
-//    * Utc         : UTC fixe, offset = 0, jamais de DST
-//    * FixedOffset : Offset fixe en secondes (ex: UTC+5:30), jamais de DST
-//  - Thread-safety : NkTimeZone est immuable après construction
-//    Toutes les méthodes const sont thread-safe sans verrou
-//  - Correction : ToLocal/ToUtc(NkTime) acceptent une NkDate optionnelle
-//    pour le calcul DST, évitant l'effet de bord de GetCurrent()
-//
-// Règles d'application des macros :
-//  - NKENTSEU_TIME_CLASS_EXPORT sur la classe uniquement
-//  - PAS de NKENTSEU_TIME_API sur les méthodes (l'export de classe suffit)
-//  - PAS de macro sur les fonctions inline définies dans le header
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
+/**
+ * @file NkTimeZone.h
+ * @brief Fuseaux horaires et conversions UTC/local — sans dépendance STL.
+ * @details Design :
+ *           - Trois modes supportés :
+ *             * Local       : Fuseau système, DST géré par l'OS via localtime_r/s
+ *             * Utc         : UTC fixe, offset = 0, jamais de DST
+ *             * FixedOffset : Offset fixe en secondes (ex: UTC+5:30), jamais de DST
+ *           - Thread-safety : NkTimeZone est immuable après construction
+ *             Toutes les méthodes const sont thread-safe sans verrou
+ *           - Correction : ToLocal/ToUtc(NkTime) acceptent une NkDate optionnelle
+ *             pour le calcul DST, évitant l'effet de bord de GetCurrent()
+ *
+ *          Règles d'application des macros :
+ *           - NKENTSEU_TIME_CLASS_EXPORT sur la classe uniquement
+ *           - PAS de NKENTSEU_TIME_API sur les méthodes (l'export de classe suffit)
+ *           - PAS de macro sur les fonctions inline définies dans le header
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -561,8 +554,3 @@ namespace nkentseu {
 
 	} // namespace nkentseu
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

@@ -1,21 +1,14 @@
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// NKTime/NkDate.cpp
-// Description :
-// Implémentation de la classe NkDate.
-//
-// Design :
-//  - Validation automatique des plages de dates grégoriennes
-//  - Gestion multiplateforme via NKPlatform/NkPlatformDetect.h
-//  - Assertions NKENTSEU_ASSERT_MSG pour le debugging en mode développement
-//  - Aucune dépendance STL pour compatibilité embarquée
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
+/**
+ * @file NkDate.cpp
+ * @brief Implémentation de la classe NkDate.
+ * @details Design :
+ *          - Validation automatique des plages de dates grégoriennes
+ *          - Gestion multiplateforme via NKPlatform/NkPlatformDetect.h
+ *          - Assertions NKENTSEU_ASSERT_MSG pour le debugging en mode développement
+ *          - Aucune dépendance STL pour compatibilité embarquée
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 // -------------------------------------------------------------------------
 // SECTION 1 : INCLUSIONS (ordre strict requis)
@@ -293,8 +286,3 @@ namespace nkentseu {
 	- Opérateurs arithmétiques pour ajout/soustraction de jours.
 	- Conversion vers/depuis timestamp Unix pour interopérabilité.
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

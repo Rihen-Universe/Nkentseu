@@ -1,26 +1,17 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// =============================================================================
-// NKTime/NkDate.h
-// Description :
-// Date grégorienne validée — sans dépendance STL.
-//
-// Design :
-//  - Représentation d'une date calendaire avec validation automatique des plages
-//  - Plages valides : year [1601, 30827], month [1, 12], day [1, DaysInMonth]
-//  - Aucune dépendance STL pour compatibilité embarquée et performance
-//  - Thread-safe pour les méthodes statiques d'acquisition système
-//
-// Règles d'application des macros :
-//  - NKENTSEU_TIME_CLASS_EXPORT sur la classe uniquement
-//  - PAS de NKENTSEU_TIME_API sur les méthodes (l'export de classe suffit)
-//  - PAS de macro sur les fonctions inline définies dans le header
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
+/**
+ * @file NkDate.h
+ * @brief Design :
+ *        - Représentation d'une date calendaire avec validation automatique des plages
+ *        - Plages valides : year [1601, 30827], month [1, 12], day [1, DaysInMonth]
+ *        - Aucune dépendance STL pour compatibilité embarquée et performance
+ *        - Thread-safe pour les méthodes statiques d'acquisition système
+ * @details Règles d'application des macros :
+ *          - NKENTSEU_TIME_CLASS_EXPORT sur la classe uniquement
+ *          - PAS de NKENTSEU_TIME_API sur les méthodes (l'export de classe suffit)
+ *          - PAS de macro sur les fonctions inline définies dans le header
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -55,7 +46,7 @@ namespace nkentseu {
 			// SOUS-SECTION 3.1 : Constructeurs
 			// -------------------------------------------------------------
 
-			/// Initialise avec la date système locale courante.
+			/// @brief Initialise avec la date système locale courante.
 			/// @note Appel interne à GetCurrent() pour initialisation cohérente.
 			NkDate() noexcept;
 
@@ -68,7 +59,7 @@ namespace nkentseu {
 			 */
 			NkDate(int32 year, int32 month, int32 day);
 
-			// Constructeur de copie par défaut (noexcept pour optimisation)
+			/// @brief Constructeur de copie par défaut (noexcept pour optimisation).
 			NkDate(const NkDate &) noexcept = default;
 
 			// Opérateur d'affectation par défaut (noexcept pour optimisation)
@@ -507,8 +498,3 @@ namespace nkentseu {
 
 	} // namespace nkentseu
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

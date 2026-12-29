@@ -1,21 +1,14 @@
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// NKTime/NkTimeSpan.cpp
-// Description :
-// Implémentation de la classe NkTimeSpan.
-//
-// Design :
-//  - Toutes les méthodes respectent la noexcept-specification du header
-//  - Utilisation exclusive des constantes de NkTimeConstants.h
-//  - Algorithme de Howard Hinnant pour GetDate() (domaine public)
-//  - Formatage ToString() avec gestion des signes et composants optionnels
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
+/**
+ * @file NkTimeSpan.cpp
+ * @brief Implémentation de la classe NkTimeSpan.
+ * @details Design :
+ *          - Toutes les méthodes respectent la noexcept-specification du header
+ *          - Utilisation exclusive des constantes de NkTimeConstants.h
+ *          - Algorithme de Howard Hinnant pour GetDate() (domaine public)
+ *          - Formatage ToString() avec gestion des signes et composants optionnels
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 // -------------------------------------------------------------------------
 // SECTION 1 : INCLUSIONS (ordre strict requis)
@@ -429,8 +422,3 @@ namespace nkentseu {
 	- static_cast<long long> : garantit la correspondance de type pour printf.
 	- Aucune dépendance STL ou système spécifique.
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

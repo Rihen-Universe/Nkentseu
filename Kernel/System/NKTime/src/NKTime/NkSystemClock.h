@@ -1,35 +1,32 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+/**
+ * @file NkSystemClock.h
+ * @brief NkSystemClock.h — L'heure MURALE : celle des horodatages et des noms de
+ *        fichiers, par opposition à l'horloge monotone de NkChrono.
+ * @details POURQUOI CE FICHIER EXISTE (2026-08-16) :
+ *            NKTime mesurait des DURÉES (`NkChrono`, monotone) et savait REPRÉSENTER des
+ *            dates (`NkDate`, `NkTimeOfDay`) — mais rien ne donnait **l'heure qu'il est**.
+ *            Résultat : quatre endroits du dépôt appelaient `std::time` / `localtime`
+ *            chacun dans leur coin — `NkStringAlgorithms.cpp`, `NkDirectory.cpp`,
+ *            `NkUIFileBrowser.cpp`, `NkCameraSystem.cpp`. Le même manque résolu quatre
+ *            fois localement, avec de la STL, dans un moteur qui n'en veut pas.
+ *
+ *            Les en-têtes du module renvoyaient d'ailleurs vers « NkDateTime (module
+ *            séparé) » — qui n'existe pas. Une promesse d'API sans implémentation, du
+ *            même genre que les réglages fantômes retirés de NKCamera cette semaine.
+ *
+ *          LA DISTINCTION QUI COMPTE, et elle n'est pas cosmétique :
+ *            - `NkChrono` est MONOTONE : il ne recule jamais, il ignore les changements
+ *              d'heure système, et c'est le seul valable pour MESURER une durée ;
+ *            - `NkSystemClock` est MURAL : il donne l'heure du calendrier, il PEUT
+ *              reculer (fuseau, synchronisation réseau, heure d'été), et c'est le seul
+ *              valable pour DATER un événement ou nommer un fichier.
+ *            Mesurer une durée avec l'horloge murale est un défaut classique : un
+ *            ajustement d'horloge pendant la mesure rend une durée négative.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #pragma once
-// =============================================================================
-// Description :
-// NkSystemClock.h — L'heure MURALE : celle des horodatages et des noms de
-//                   fichiers, par opposition à l'horloge monotone de NkChrono.
-//
-// POURQUOI CE FICHIER EXISTE (2026-08-16) :
-//   NKTime mesurait des DURÉES (`NkChrono`, monotone) et savait REPRÉSENTER des
-//   dates (`NkDate`, `NkTimeOfDay`) — mais rien ne donnait **l'heure qu'il est**.
-//   Résultat : quatre endroits du dépôt appelaient `std::time` / `localtime`
-//   chacun dans leur coin — `NkStringAlgorithms.cpp`, `NkDirectory.cpp`,
-//   `NkUIFileBrowser.cpp`, `NkCameraSystem.cpp`. Le même manque résolu quatre
-//   fois localement, avec de la STL, dans un moteur qui n'en veut pas.
-//
-//   Les en-têtes du module renvoyaient d'ailleurs vers « NkDateTime (module
-//   séparé) » — qui n'existe pas. Une promesse d'API sans implémentation, du
-//   même genre que les réglages fantômes retirés de NKCamera cette semaine.
-//
-// LA DISTINCTION QUI COMPTE, et elle n'est pas cosmétique :
-//   - `NkChrono` est MONOTONE : il ne recule jamais, il ignore les changements
-//     d'heure système, et c'est le seul valable pour MESURER une durée ;
-//   - `NkSystemClock` est MURAL : il donne l'heure du calendrier, il PEUT
-//     reculer (fuseau, synchronisation réseau, heure d'été), et c'est le seul
-//     valable pour DATER un événement ou nommer un fichier.
-//   Mesurer une durée avec l'horloge murale est un défaut classique : un
-//   ajustement d'horloge pendant la mesure rend une durée négative.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
 
 #ifndef __NKENTSEU_NKSYSTEMCLOCK_H__
 #define __NKENTSEU_NKSYSTEMCLOCK_H__
@@ -52,7 +49,7 @@ namespace nkentseu {
 			int32 second = 0;	   ///< 0..59
 			int32 millisecond = 0; ///< 0..999
 
-			/// Vrai si la lecture a abouti. Un `false` doit se voir : dater un
+			/// @brief Vrai si la lecture a abouti. Un `false` doit se voir : dater un
 			/// fichier avec une date nulle produit des noms qui se collisionnent
 			/// en silence.
 			bool valid = false;

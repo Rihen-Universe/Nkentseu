@@ -1,32 +1,25 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// =============================================================================
-// NKTime/NkTimeSpan.h
-// Description :
-// Durée signée avec décomposition calendaire — sans dépendance STL.
-//
-// Design :
-//  - NkTimeSpan représente une durée signée de plusieurs jours, heures, minutes,
-//    secondes et nanosecondes. Analogue à .NET System.TimeSpan.
-//  - Stockage : un unique int64 en nanosecondes (source de vérité)
-//  - GetDays/GetHours/... retournent les composants DÉCOMPOSÉS (pas les totaux)
-//
-// Distinction NkTimeSpan vs NkDuration :
-//  - NkTimeSpan : durée signée avec GetDays/Hours/... et GetDate/GetTime
-//                 Usage : intervalles calendaires, différence entre deux dates
-//  - NkDuration : durée simple pour API (Sleep, timeout, période de timer)
-//                 Usage : NkChrono::Sleep(NkDuration::FromMilliseconds(int64(16)))
-//
-// Règles d'application des macros :
-//  - NKENTSEU_TIME_CLASS_EXPORT sur la classe uniquement
-//  - PAS de NKENTSEU_TIME_API sur les méthodes (l'export de classe suffit)
-//  - PAS de macro sur les fonctions constexpr/inline définies dans le header
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
+/**
+ * @file NkTimeSpan.h
+ * @brief Durée signée avec décomposition calendaire — sans dépendance STL.
+ * @details Design :
+ *           - NkTimeSpan représente une durée signée de plusieurs jours, heures, minutes,
+ *             secondes et nanosecondes. Analogue à .NET System.TimeSpan.
+ *           - Stockage : un unique int64 en nanosecondes (source de vérité)
+ *           - GetDays/GetHours/... retournent les composants DÉCOMPOSÉS (pas les totaux)
+ *
+ *          Distinction NkTimeSpan vs NkDuration :
+ *           - NkTimeSpan : durée signée avec GetDays/Hours/... et GetDate/GetTime
+ *                          Usage : intervalles calendaires, différence entre deux dates
+ *           - NkDuration : durée simple pour API (Sleep, timeout, période de timer)
+ *                          Usage : NkChrono::Sleep(NkDuration::FromMilliseconds(int64(16)))
+ *
+ *          Règles d'application des macros :
+ *           - NKENTSEU_TIME_CLASS_EXPORT sur la classe uniquement
+ *           - PAS de NKENTSEU_TIME_API sur les méthodes (l'export de classe suffit)
+ *           - PAS de macro sur les fonctions constexpr/inline définies dans le header
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -65,7 +58,7 @@ namespace nkentseu {
 			// SOUS-SECTION 3.1 : Constructeurs
 			// -------------------------------------------------------------
 
-			/// Constructeur par défaut : durée nulle (0 nanoseconde).
+			/// @brief Constructeur par défaut : durée nulle (0 nanoseconde).
 			NkTimeSpan() noexcept;
 
 			/**
@@ -81,13 +74,13 @@ namespace nkentseu {
 			NkTimeSpan(int64 days, int64 hours, int64 minutes, int64 seconds, int64 milliseconds = 0,
 					   int64 nanoseconds = 0) noexcept;
 
-			/// Construit depuis un total de nanosecondes.
+			/// @brief Construit depuis un total de nanosecondes.
 			/// @param totalNanoseconds Valeur totale en nanosecondes (signée)
 			/// @note Source de vérité unique pour toutes les opérations.
 			constexpr explicit NkTimeSpan(int64 totalNanoseconds) noexcept : mTotalNanoseconds(totalNanoseconds) {
 			}
 
-			// Constructeur de copie par défaut (noexcept pour optimisation)
+			/// @brief Constructeur de copie par défaut (noexcept pour optimisation).
 			NkTimeSpan(const NkTimeSpan &) noexcept = default;
 
 			// Opérateur d'affectation par défaut (noexcept pour optimisation)
@@ -630,8 +623,3 @@ namespace nkentseu {
 
 	} // namespace nkentseu
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

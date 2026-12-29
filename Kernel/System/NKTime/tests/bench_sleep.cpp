@@ -1,31 +1,27 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// =============================================================================
-// Description :
-// bench_sleep.cpp — Ce que `NkChrono::Sleep(n)` dort VRAIMENT.
-//
-// POURQUOI : `NkCameraDemos --demo=viewer` affiche un débit qui varie de 35 à
-// 55 img/s sur une boucle plafonnée à 60 — 57 % d'amplitude, inexpliquée, et
-// devenue le plancher de bruit d'au moins deux bancs d'essai (le mien et celui
-// de l'agent NK3DModeler). On ne cherche pas ici à la résoudre : on cherche à
-// SAVOIR SI LE SOMMEIL EN EST LA CAUSE, ou à l'éliminer.
-//
-// L'HYPOTHÈSE, et elle est écrite noir sur blanc dans le moteur :
-//   `NkChrono.cpp:277` — « Granularité typique : ~15.6 ms sans timeBeginPeriod »
-//   `NkRendererImpl.cpp:116` — `timeBeginPeriod(1)` … mais SEULEMENT là.
-// Une application qui n'initialise pas NKRenderer — le viewer caméra tourne en
-// OpenGL direct — garde donc la résolution de minuterie PAR DÉFAUT de Windows.
-// Or la boucle se cale par `Sleep(16 - travail)`. Si un `Sleep(11)` dort en
-// réalité 15,6 ms, la trame dure 5 + 15,6 = 20,6 ms, soit 48 img/s au lieu de 60
-// — sans qu'aucune ligne de code ne paraisse fautive.
-//
-// CE QU'ON MESURE : la durée réelle de chaque `Sleep(n)` pour n de 1 à 16 ms.
-// Deux régimes : sans, puis avec `timeBeginPeriod(1)`. La différence entre les
-// deux EST la contribution de la minuterie — le reste est ailleurs.
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// =============================================================================
+/**
+ * @file bench_sleep.cpp
+ * @brief bench_sleep.cpp — Ce que `NkChrono::Sleep(n)` dort VRAIMENT.
+ * @details POURQUOI : `NkCameraDemos --demo=viewer` affiche un débit qui varie de 35 à
+ *          55 img/s sur une boucle plafonnée à 60 — 57 % d'amplitude, inexpliquée, et
+ *          devenue le plancher de bruit d'au moins deux bancs d'essai (le mien et celui
+ *          de l'agent NK3DModeler). On ne cherche pas ici à la résoudre : on cherche à
+ *          SAVOIR SI LE SOMMEIL EN EST LA CAUSE, ou à l'éliminer.
+ *
+ *          L'HYPOTHÈSE, et elle est écrite noir sur blanc dans le moteur :
+ *            `NkChrono.cpp:277` — « Granularité typique : ~15.6 ms sans timeBeginPeriod »
+ *            `NkRendererImpl.cpp:116` — `timeBeginPeriod(1)` … mais SEULEMENT là.
+ *          Une application qui n'initialise pas NKRenderer — le viewer caméra tourne en
+ *          OpenGL direct — garde donc la résolution de minuterie PAR DÉFAUT de Windows.
+ *          Or la boucle se cale par `Sleep(16 - travail)`. Si un `Sleep(11)` dort en
+ *          réalité 15,6 ms, la trame dure 5 + 15,6 = 20,6 ms, soit 48 img/s au lieu de 60
+ *          — sans qu'aucune ligne de code ne paraisse fautive.
+ *
+ *          CE QU'ON MESURE : la durée réelle de chaque `Sleep(n)` pour n de 1 à 16 ms.
+ *          Deux régimes : sans, puis avec `timeBeginPeriod(1)`. La différence entre les
+ *          deux EST la contribution de la minuterie — le reste est ailleurs.
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #include "NKTime/NkChrono.h"
 #include "NKCore/Text/NkOutput.h" // NkPrintfOutput : la sortie du noyau, sans la libc

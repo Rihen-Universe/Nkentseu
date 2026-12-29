@@ -1,30 +1,23 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// =============================================================================
-// NKTime/NkElapsedTime.h
-// Description :
-// Résultat d'une mesure de temps — durée exprimée en 4 unités précalculées.
-//
-// Design :
-//  - NkElapsedTime représente la SORTIE d'une mesure (NkChrono::Elapsed, Reset, Now)
-//  - Les 4 unités (ns, µs, ms, s) sont calculées UNE SEULE FOIS à la construction
-//    depuis la source de vérité `nanoseconds`. Accès ultérieur = lecture directe.
-//  - Layout mémoire : 4 × float64 = 32 octets (alignement cache-friendly)
-//
-// Distinction NkElapsedTime vs NkDuration :
-//  - NkElapsedTime : float64 interne — résultat de mesure, lecture seule, champs publics
-//  - NkDuration    : int64 interne  — durée à spécifier, API mutable, méthodes privées
-//
-// Règles d'application des macros :
-//  - NKENTSEU_TIME_CLASS_EXPORT sur la classe/struct uniquement
-//  - PAS de NKENTSEU_TIME_API sur les méthodes (l'export de classe suffit)
-//  - PAS de macro sur les fonctions constexpr/inline définies dans le header
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
+/**
+ * @file NkElapsedTime.h
+ * @brief Résultat d'une mesure de temps — durée exprimée en 4 unités précalculées.
+ * @details Design :
+ *           - NkElapsedTime représente la SORTIE d'une mesure (NkChrono::Elapsed, Reset, Now)
+ *           - Les 4 unités (ns, µs, ms, s) sont calculées UNE SEULE FOIS à la construction
+ *             depuis la source de vérité `nanoseconds`. Accès ultérieur = lecture directe.
+ *           - Layout mémoire : 4 × float64 = 32 octets (alignement cache-friendly)
+ *
+ *          Distinction NkElapsedTime vs NkDuration :
+ *           - NkElapsedTime : float64 interne — résultat de mesure, lecture seule, champs publics
+ *           - NkDuration    : int64 interne  — durée à spécifier, API mutable, méthodes privées
+ *
+ *          Règles d'application des macros :
+ *           - NKENTSEU_TIME_CLASS_EXPORT sur la classe/struct uniquement
+ *           - PAS de NKENTSEU_TIME_API sur les méthodes (l'export de classe suffit)
+ *           - PAS de macro sur les fonctions constexpr/inline définies dans le header
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -68,7 +61,7 @@ namespace nkentseu {
 			// SOUS-SECTION 3.2 : Constructeurs
 			// -------------------------------------------------------------
 
-			/// Constructeur par défaut : durée nulle dans toutes les unités.
+			/// @brief Constructeur par défaut : durée nulle dans toutes les unités.
 			/// @note constexpr pour utilisation dans des contextes compile-time.
 			constexpr NkElapsedTime() noexcept : nanoseconds(0.0), microseconds(0.0), milliseconds(0.0), seconds(0.0) {
 			}
@@ -526,8 +519,3 @@ namespace nkentseu {
 		// - Accesseurs : API publique, lisibilité, documentation auto
 	}
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

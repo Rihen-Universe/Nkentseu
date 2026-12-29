@@ -1,31 +1,24 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// =============================================================================
-// NKTime/NkChrono.h
-// Description :
-// Chronomètre haute précision — sans dépendance STL.
-//
-// Design :
-//  - NkChrono mesure des durées relatives via un timestamp de départ
-//  - Précision plateforme :
-//    * Windows  : QueryPerformanceCounter (~100 ns selon matériel)
-//    * Linux    : clock_gettime(CLOCK_MONOTONIC) (~1 ns)
-//    * macOS    : clock_gettime(CLOCK_MONOTONIC) (~1 ns)
-//  - Séparation claire des responsabilités :
-//    * NkElapsedTime : résultat de mesure (float64, 4 unités précalculées)
-//    * NkDuration    : durée à spécifier (int64 ns, API mutable)
-//    * NkChrono      : orchestrateur de mesure + sleep/yield
-//
-// Règles d'application des macros :
-//  - NKENTSEU_TIME_CLASS_EXPORT sur la classe uniquement
-//  - PAS de NKENTSEU_TIME_API sur les méthodes (l'export de classe suffit)
-//  - PAS de macro sur les fonctions inline/constexpr définies dans le header
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
+/**
+ * @file NkChrono.h
+ * @brief Chronomètre haute précision — sans dépendance STL.
+ * @details Design :
+ *           - NkChrono mesure des durées relatives via un timestamp de départ
+ *           - Précision plateforme :
+ *             * Windows  : QueryPerformanceCounter (~100 ns selon matériel)
+ *             * Linux    : clock_gettime(CLOCK_MONOTONIC) (~1 ns)
+ *             * macOS    : clock_gettime(CLOCK_MONOTONIC) (~1 ns)
+ *           - Séparation claire des responsabilités :
+ *             * NkElapsedTime : résultat de mesure (float64, 4 unités précalculées)
+ *             * NkDuration    : durée à spécifier (int64 ns, API mutable)
+ *             * NkChrono      : orchestrateur de mesure + sleep/yield
+ *
+ *          Règles d'application des macros :
+ *           - NKENTSEU_TIME_CLASS_EXPORT sur la classe uniquement
+ *           - PAS de NKENTSEU_TIME_API sur les méthodes (l'export de classe suffit)
+ *           - PAS de macro sur les fonctions inline/constexpr définies dans le header
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -65,16 +58,17 @@ namespace nkentseu {
 			// SOUS-SECTION 3.1 : Constructeurs
 			// -------------------------------------------------------------
 
-			/// Démarre le chronomètre immédiatement à la construction.
+			/// @brief Démarre le chronomètre immédiatement à la construction.
 			/// @note Capture le timestamp courant via Now() en interne
 			/// @note noexcept : aucune allocation, aucun appel système bloquant
 			NkChrono() noexcept;
 
-			/// Destructeur par défaut : rien à libérer (RAII simple).
+			/// @brief Destructeur par défaut : rien à libérer (RAII simple).
 			~NkChrono() = default;
 
 			// Copie autorisée : NkChrono est triviallement copiable
 			// La copie capture l'état courant du timestamp de départ
+			/// @brief Copie (par défaut) : reprend le même instant de départ.
 			NkChrono(const NkChrono &) = default;
 			NkChrono &operator=(const NkChrono &) = default; ///< Copie (par défaut)
 
@@ -572,8 +566,3 @@ namespace nkentseu {
 
 	} // namespace game
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

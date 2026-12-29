@@ -1,27 +1,20 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// =============================================================================
-// NKTime/NkTimeOfDay.h
-// Description :
-// Temps quotidien avec précision nanoseconde — sans dépendance STL.
-//
-// Design :
-//  - Stockage de 5 composants : heure [0-23], minute [0-59], seconde [0-59],
-//    milliseconde [0-999], nanoseconde [0-999999]
-//  - Constantes de conversion provenant de NkTimeConstants.h (source unique)
-//  - Opérateurs arithmétiques via conversion int64 (total en ns) pour cohérence
-//  - Aucune dépendance à la STL pour compatibilité embarquée et performance
-//
-// Règles d'application des macros :
-//  - NKENTSEU_TIME_CLASS_EXPORT sur la classe uniquement
-//  - PAS de NKENTSEU_TIME_API sur les méthodes (l'export de classe suffit)
-//  - PAS de macro sur les fonctions inline définies dans le header
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
+/**
+ * @file NkTimeOfDay.h
+ * @brief Temps quotidien avec précision nanoseconde — sans dépendance STL.
+ * @details Design :
+ *           - Stockage de 5 composants : heure [0-23], minute [0-59], seconde [0-59],
+ *             milliseconde [0-999], nanoseconde [0-999999]
+ *           - Constantes de conversion provenant de NkTimeConstants.h (source unique)
+ *           - Opérateurs arithmétiques via conversion int64 (total en ns) pour cohérence
+ *           - Aucune dépendance à la STL pour compatibilité embarquée et performance
+ *
+ *          Règles d'application des macros :
+ *           - NKENTSEU_TIME_CLASS_EXPORT sur la classe uniquement
+ *           - PAS de NKENTSEU_TIME_API sur les méthodes (l'export de classe suffit)
+ *           - PAS de macro sur les fonctions inline définies dans le header
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 #pragma once
 
@@ -57,7 +50,7 @@ namespace nkentseu {
 			// SOUS-SECTION 3.1 : Constructeurs
 			// -------------------------------------------------------------
 
-			/// Initialise tous les composants à zéro (représente minuit).
+			/// @brief Initialise tous les composants à zéro (représente minuit).
 			/// @note Constructeur par défaut noexcept pour performance.
 			NkTime() noexcept;
 
@@ -72,12 +65,12 @@ namespace nkentseu {
 			 */
 			NkTime(int32 hour, int32 minute, int32 second, int32 millisecond = 0, int32 nanosecond = 0);
 
-			/// Construit depuis un total de nanosecondes écoulées depuis minuit.
+			/// @brief Construit depuis un total de nanosecondes écoulées depuis minuit.
 			/// @param totalNanoseconds Nanosecondes totales depuis 00:00:00
 			/// @note Conversion automatique vers les 5 composants temporels.
 			explicit NkTime(int64 totalNanoseconds) noexcept;
 
-			// Constructeur de copie par défaut (noexcept pour optimisation)
+			/// @brief Constructeur de copie par défaut (noexcept pour optimisation).
 			NkTime(const NkTime &) noexcept = default;
 
 			// Opérateur d'affectation par défaut (noexcept pour optimisation)
@@ -543,8 +536,3 @@ namespace nkentseu {
 
 	} // namespace nkentseu
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

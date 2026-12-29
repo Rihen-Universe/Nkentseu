@@ -1,26 +1,19 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// =============================================================================
-// NKTime/NkTimeZone.cpp
-// Description :
-// Implémentation de la classe NkTimeZone.
-//
-// Design :
-//  - Constantes provenant exclusivement de time (NkTimeConstants.h)
-//  - Plus de magic numbers dupliqués dans ce fichier
-//  - NkLocalOffsetSecondsForDate : utilise tm_gmtoff si disponible, sinon portable
-//  - NkCivilToDays : algorithme de Howard Hinnant (domaine public)
-//  - ToLocal/ToUtc(NkTime) : date de référence en paramètre explicite
-//
-// Thread-safety :
-//  - Toutes les méthodes const sont thread-safe (NkTimeZone immuable)
-//  - Les appels système (mktime, localtime_r/s) sont protégés par conception
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
+/**
+ * @file NkTimeZone.cpp
+ * @brief Implémentation de la classe NkTimeZone.
+ * @details Design :
+ *           - Constantes provenant exclusivement de time (NkTimeConstants.h)
+ *           - Plus de magic numbers dupliqués dans ce fichier
+ *           - NkLocalOffsetSecondsForDate : utilise tm_gmtoff si disponible, sinon portable
+ *           - NkCivilToDays : algorithme de Howard Hinnant (domaine public)
+ *           - ToLocal/ToUtc(NkTime) : date de référence en paramètre explicite
+ *
+ *          Thread-safety :
+ *           - Toutes les méthodes const sont thread-safe (NkTimeZone immuable)
+ *           - Les appels système (mktime, localtime_r/s) sont protégés par conception
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 // -------------------------------------------------------------------------
 // SECTION 1 : INCLUSIONS (ordre strict requis)
@@ -616,8 +609,3 @@ namespace nkentseu {
 	- ToLocal/ToUtc : conversions arithmétiques simples + normalisation.
 	- Aucune allocation dynamique dans les chemins critiques.
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================

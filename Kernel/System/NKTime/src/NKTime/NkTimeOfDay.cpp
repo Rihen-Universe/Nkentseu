@@ -1,21 +1,14 @@
-// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// NKTime/NkTimeOfDay.cpp
-// Description :
-// Implémentation de la classe NkTime.
-//
-// Design :
-//  - Toutes les méthodes respectent la noexcept-specification du header
-//  - Utilisation exclusive des constantes de NkTimeConstants.h
-//  - Gestion multiplateforme via NKPlatform/NkPlatformDetect.h
-//  - Assertions NKENTSEU_ASSERT_MSG pour le debugging en mode développement
-//
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
-// =============================================================================
+/**
+ * @file NkTimeOfDay.cpp
+ * @brief Implémentation de la classe NkTime.
+ * @details Design :
+ *          - Toutes les méthodes respectent la noexcept-specification du header
+ *          - Utilisation exclusive des constantes de NkTimeConstants.h
+ *          - Gestion multiplateforme via NKPlatform/NkPlatformDetect.h
+ *          - Assertions NKENTSEU_ASSERT_MSG pour le debugging en mode développement
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
 
 // -------------------------------------------------------------------------
 // SECTION 1 : INCLUSIONS (ordre strict requis)
@@ -339,8 +332,3 @@ namespace nkentseu {
 	- Aucune dépendance STL pour compatibilité avec les environnements embarqués.
 	- Gestion conditionnelle des APIs Windows vs POSIX via NKPlatform.
 */
-
-// ============================================================
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
-//            Tous droits réservés.
-// ============================================================
