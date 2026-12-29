@@ -87,9 +87,8 @@ namespace nkentseu {
 
 				/**
 				 * @brief Constructeur : initialise la barrière pour N threads.
-				 * @param numThreads Nombre de threads à synchroniser (doit être > 0).
+				 * @param numThreads Nombre de threads à synchroniser ; 0 est ramené à 1.
 				 * @note Garantie noexcept : aucune allocation ni exception possible.
-				 * @note NKENTSEU_ASSERT vérifie numThreads > 0 en mode debug.
 				 * @note La barrière est immédiatement utilisable après construction.
 				 */
 				explicit NkBarrier(nk_uint32 numThreads) noexcept;

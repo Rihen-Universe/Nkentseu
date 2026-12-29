@@ -78,6 +78,9 @@ namespace nkentseu {
 		 * Pattern d'usage recommandé :
 		 *   while (!condition) { condVar.Wait(lock); }
 		 *   (toujours vérifier la condition après réveil - spurious wakeups)
+		 *
+		 * @note Règle de fil : Wait et WaitFor demandent le mutex associé détenu par le fil appelant ; NotifyOne et
+		 *       NotifyAll se font depuis n'importe quel fil ; la condition testée se lit et s'écrit sous ce mutex.
 		 */
 		class NKENTSEU_THREADING_CLASS_EXPORT NkConditionVariable {
 			public:

@@ -432,19 +432,30 @@ namespace nkentseu {
 				/** @brief Constructeur : crée l'état partagé associé. */
 				NkPromise() noexcept;
 
+				/** @brief Copie supprimée : une seule promesse satisfait l'état. */
 				NkPromise(const NkPromise &) = delete;
+				/** @brief Affectation par copie supprimée. */
 				NkPromise &operator=(const NkPromise &) = delete;
+				/** @brief Déplacement : transfère la responsabilité ; la source devient vide. */
 				NkPromise(NkPromise &&) noexcept = default;
+				/** @brief Affectation par déplacement. */
 				NkPromise &operator=(NkPromise &&) noexcept = default;
+				/** @brief Destructeur : libère la référence sur l'état partagé. */
 				~NkPromise() = default;
 
-				/** @brief Récupère le futur associé (même état partagé). */
+				/**
+				 * @brief Récupère le futur associé (même état partagé).
+				 * @return Un NkFuture<void> lié à cette promesse.
+				 */
 				[[nodiscard]] NkFuture<void> GetFuture() const noexcept;
 
 				/** @brief Signale la fin de l'opération ; ignoré si déjà satisfaite. */
 				void SetValue() noexcept;
 
-				/** @brief Signale une erreur (handle opaque) ; ignoré si déjà satisfaite. */
+				/**
+				 * @brief Signale une erreur (handle opaque) ; ignoré si déjà satisfaite.
+				 * @param ex Handle de l'erreur.
+				 */
 				void SetException(NkExceptionHandle ex) noexcept;
 
 			private:

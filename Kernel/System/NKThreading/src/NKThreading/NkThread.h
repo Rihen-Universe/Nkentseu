@@ -91,6 +91,9 @@ namespace nkentseu {
 		 *   - SetAffinity : pinning sur un core CPU spécifique
 		 *   - SetPriority : ajustement de la priorité de scheduling
 		 *   - GetCurrentCore : requête du core d'exécution courant
+		 *
+		 * @note Règle de fil : l'objet n'a aucun verrou. Join, Detach, Start et l'affectation sur un même NkThread se font
+		 *       depuis un seul fil à la fois.
 		 */
 		class NKENTSEU_THREADING_CLASS_EXPORT NkThread {
 			public:

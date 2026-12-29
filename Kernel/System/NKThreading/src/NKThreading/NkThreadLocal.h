@@ -52,6 +52,11 @@ namespace nkentseu {
 		// Identifiant unique par instance de NkThreadLocal (jamais réutilisé, même si une instance détruite libère son
 		// adresse) : la valeur d'un fil est rangée sous cet identifiant et non sous le type T.
 		namespace detail {
+			/**
+			 * @brief Donne un nouvel identifiant d'instance, à partir de 1.
+			 * @return L'identifiant, différent à chaque appel.
+			 * @note Sûr entre fils : compteur atomique.
+			 */
 			inline nk_uint64 NkThreadLocalNextId() noexcept {
 				static NkAtomic<nk_uint64> compteur(0);
 				return compteur.FetchAdd(1) + 1;

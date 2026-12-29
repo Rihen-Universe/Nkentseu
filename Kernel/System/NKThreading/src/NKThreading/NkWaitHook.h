@@ -20,20 +20,34 @@
 
 namespace nkentseu {
 	namespace threading {
-		/// Le geste appelé pendant l'attente du pool (sur le fil qui attend).
+		/** @brief Le geste appelé pendant l'attente du pool (sur le fil qui attend). */
 		using NkWaitHook = void (*)();
 
-		/// L'état partagé : l'adresse du crochet, 0 sans crochet (une seule instance dans le binaire).
+		/**
+		 * @brief L'état partagé : l'adresse du crochet, 0 sans crochet (une seule instance dans le binaire).
+		 * @return La variable atomique qui porte l'adresse.
+		 * @note Sûr entre fils : la variable est atomique.
+		 */
 		inline NkAtomic<nk_uintptr> &NkWaitHookState() noexcept {
 			static NkAtomic<nk_uintptr> state(0u);
 			return state;
 		}
 
-		/// Pose (ou retire, avec nullptr) le crochet ; lu par chaque Join.
+		/**
+		 * @brief Pose (ou retire, avec nullptr) le crochet.
+		 * @param hook Fonction à appeler pendant l'attente, ou nullptr.
+		 * @note Appelable depuis n'importe quel fil. Join lit le crochet à l'entrée de l'attente : un Join déjà en cours
+		 *       ne voit pas le changement.
+		 */
 		inline void NkSetWaitHook(NkWaitHook hook) noexcept {
 			NkWaitHookState().Store(reinterpret_cast<nk_uintptr>(hook));
 		}
 
+		/**
+		 * @brief Lit le crochet posé.
+		 * @return Le crochet, ou nullptr s'il n'y en a pas.
+		 * @note Appelable depuis n'importe quel fil.
+		 */
 		inline NkWaitHook NkGetWaitHook() noexcept {
 			return reinterpret_cast<NkWaitHook>(NkWaitHookState().Load());
 		}
