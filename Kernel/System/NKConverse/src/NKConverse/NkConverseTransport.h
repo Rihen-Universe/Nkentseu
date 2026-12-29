@@ -1,6 +1,11 @@
 #pragma once
+
+#ifndef __NKENTSEU_NKCONVERSE_NKCONVERSETRANSPORT_H__
+#define __NKENTSEU_NKCONVERSE_NKCONVERSETRANSPORT_H__
 // -----------------------------------------------------------------------------
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // @File    Kernel/System/NKConverse/src/NKConverse/NkConverseTransport.h
 // @Brief   UNE REQUETE HTTP VERS UN FOURNISSEUR DE MODELES, LUE EN FLUX -- par
 //          NKNetwork, ou par `curl` quand le depot n'a pas compile HTTPS.
@@ -51,7 +56,7 @@
 #include <cstdlib>
 #include <cstring>
 #if !defined(_WIN32)
-	#include <unistd.h>
+#include <unistd.h>
 #endif
 
 namespace nkentseu::converse {
@@ -96,9 +101,9 @@ namespace nkentseu::converse {
 	struct NkAIHttpResult {
 			nkentseu::uint32 status = 0u; ///< 0 = personne n'a repondu
 			NkString body;				  ///< le corps ENTIER (aussi en flux)
-			NkString error;			  ///< ce qui a manque, quand `status == 0`
+			NkString error;				  ///< ce qui a manque, quand `status == 0`
 			bool viaCurl = false;
-			bool cancelled = false;		  ///< le lecteur du flux a demande l'arret
+			bool cancelled = false; ///< le lecteur du flux a demande l'arret
 			/**
 			 * @brief Les en-têtes de la réponse (chemin NKNetwork ; vide par curl) : un
 			 *        serveur MCP de l'ancienne ère y rend sa session « Mcp-Session-Id ».
@@ -184,8 +189,9 @@ namespace nkentseu::converse {
 		 * @param cut reçoit true si onRead a demandé l'arrêt.
 		 * @return false si le lancement lui-même échoue.
 		 */
-		inline bool LaunchStreaming(const NkString &line, const nkentseu::NkFunction<bool(const char *, nkentseu::uint32)> &onRead,
-								 nkentseu::int32 &code, bool &cut) {
+		inline bool LaunchStreaming(const NkString &line,
+									const nkentseu::NkFunction<bool(const char *, nkentseu::uint32)> &onRead,
+									nkentseu::int32 &code, bool &cut) {
 			code = -1;
 			cut = false;
 #if defined(_WIN32)
@@ -214,7 +220,8 @@ namespace nkentseu::converse {
 			si.hStdOutput = writeEnd;
 			si.hStdError = writeEnd;
 			si.hStdInput = nullptr;
-			const BOOL ok = CreateProcessW(nullptr, w, nullptr, nullptr, TRUE, CREATE_NO_WINDOW, nullptr, nullptr, &si, &pi);
+			const BOOL ok =
+				CreateProcessW(nullptr, w, nullptr, nullptr, TRUE, CREATE_NO_WINDOW, nullptr, nullptr, &si, &pi);
 			delete[] w;
 			CloseHandle(writeEnd);
 			if (!ok) {
@@ -290,18 +297,23 @@ namespace nkentseu::converse {
 			http.Configure(cfg);
 			nkentseu::net::NkHTTPRequest r;
 			r.url = rq.url;
-			r.method = rq.post ? nkentseu::net::NkHTTPMethod::NK_HTTPMethod_Post : nkentseu::net::NkHTTPMethod::NK_HTTPMethod_Get;
+			r.method = rq.post ? nkentseu::net::NkHTTPMethod::NK_HTTPMethod_Post
+							   : nkentseu::net::NkHTTPMethod::NK_HTTPMethod_Get;
 			r.timeoutMs = rq.timeoutMs;
 			if (rq.post) {
 				r.body = rq.body;
-				if (!HasContentType(rq)) // (11/12/2026, connexion-ia-3) OAuth parle en formulaire : un SEUL Content-Type
+				if (!HasContentType(
+						rq)) // (11/12/2026) OAuth parle en formulaire : un SEUL Content-Type
 					r.AddHeader("Content-Type", "application/json");
 			}
 			for (nkentseu::usize i = 0; i < rq.headers.Size(); ++i)
 				r.AddHeader(rq.headers[i].key.CStr(), rq.headers[i].value.CStr());
 			if (stream && *stream != nullptr) {
 				const NkAIHttpStream *f = stream;
-				r.onBody = [f](nkentseu::uint32 st, const char *d, nkentseu::uint32 n) { return (*f)(st, d, n); };
+				r.onBody = [f](nkentseu::uint32 st, const char *d, nkentseu::uint32 n) {
+					// Passer chaque morceau reçu au rappel de l'appelant.
+					return (*f)(st, d, n);
+				};
 			}
 			const nkentseu::net::NkHTTPResponse resp = http.Send(r);
 			res.status = resp.statusCode;
@@ -346,7 +358,8 @@ namespace nkentseu::converse {
 			line.Append(CurlExe());
 			line.Append("\" -sS -N -i");
 			char d[64];
-			std::snprintf(d, sizeof(d), " --connect-timeout 10 --max-time %u", static_cast<unsigned>(rq.timeoutMs / 1000u + 30u));
+			std::snprintf(d, sizeof(d), " --connect-timeout 10 --max-time %u",
+						  static_cast<unsigned>(rq.timeoutMs / 1000u + 30u));
 			line.Append(d);
 			line.Append(rq.post ? " -X POST" : " -X GET");
 			line.Append(" -H @\"");
@@ -367,7 +380,8 @@ namespace nkentseu::converse {
 			nkentseu::usize headersEnd = 0u;
 			bool inBody = false;
 			nkentseu::usize delivered = 0u;
-			const nkentseu::NkFunction<bool(const char *, nkentseu::uint32)> read = [&](const char *p, nkentseu::uint32 n) {
+			const nkentseu::NkFunction<bool(const char *, nkentseu::uint32)> read = [&](const char *p,
+																						nkentseu::uint32 n) {
 				raw.Append(p, static_cast<NkString::SizeType>(n));
 				while (!inBody) {
 					const NkString::SizeType end = raw.Find("\r\n\r\n", static_cast<NkString::SizeType>(headersEnd));
@@ -377,7 +391,8 @@ namespace nkentseu::converse {
 					nkentseu::uint32 st = 0u;
 					const NkString::SizeType sp = block.Find(' ');
 					if (StartsWith(block, "HTTP/") && sp != NkString::npos)
-						for (NkString::SizeType k = sp + 1; k < block.Length() && block[k] >= '0' && block[k] <= '9'; ++k)
+						for (NkString::SizeType k = sp + 1; k < block.Length() && block[k] >= '0' && block[k] <= '9';
+							 ++k)
 							st = st * 10u + static_cast<nkentseu::uint32>(block[k] - '0');
 					headersEnd = static_cast<nkentseu::usize>(end + 4u);
 					if (st == 0u || (st >= 100u && st < 200u) || block.Find("onnection established") != NkString::npos)
@@ -407,14 +422,16 @@ namespace nkentseu::converse {
 				return;
 			}
 			if (inBody) {
-				res.body = NkString(raw.CStr() + headersEnd, static_cast<NkString::SizeType>(raw.Length() - headersEnd));
+				res.body =
+					NkString(raw.CStr() + headersEnd, static_cast<NkString::SizeType>(raw.Length() - headersEnd));
 				return;
 			}
 			// Aucun en-tete : tout ce que curl a ecrit est son message d'erreur
 			// (« curl: (6) Could not resolve host... »).
 			res.status = 0u;
 			res.error = raw.Length() ? raw : NkString("curl n'a rien rendu");
-			while (res.error.Length() && (res.error[res.error.Length() - 1] == '\n' || res.error[res.error.Length() - 1] == '\r'))
+			while (res.error.Length() &&
+				   (res.error[res.error.Length() - 1] == '\n' || res.error[res.error.Length() - 1] == '\r'))
 				res.error.PopBack();
 			char c[48];
 			std::snprintf(c, sizeof(c), " (code %d)", static_cast<int>(code));
@@ -445,3 +462,5 @@ namespace nkentseu::converse {
 	}
 
 } // namespace nkentseu::converse
+
+#endif // __NKENTSEU_NKCONVERSE_NKCONVERSETRANSPORT_H__

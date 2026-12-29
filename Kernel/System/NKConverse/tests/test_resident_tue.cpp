@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // -----------------------------------------------------------------------------
 // Banc du moteur résident TUÉ entre deux demandes (25/12/2026) : NkConverseService.h,
 // NkIaMoteurCommande::GenererResident et NkAIResidentProcess::ExitedOnItsOwn.
@@ -22,13 +24,16 @@ namespace {
 	bool Has(const NkString &s, const char *part) {
 		return s.Find(part) != NkString::npos;
 	}
+
 	NkString Join(const NkString &a, const char *b) {
 		return (NkPath(a.CStr()) / b).ToString();
 	}
+
 	void WriteText(const NkString &path, const char *text) {
 		NkDirectory::CreateRecursive(NkPath(path.CStr()).GetParent().ToString().CStr());
 		NkFile::WriteAllText(path.CStr(), text);
 	}
+
 	/// Le pid que le faux moteur écrit dans sa réponse (« ..., pid 1234 »), 0 s'il manque.
 	uint32 PidOf(const NkString &reply) {
 		const NkString::SizeType p = reply.Find("pid ");
@@ -72,7 +77,8 @@ TEST_CASE(NKConverseResidentTue, NamedErrorWithoutWaiting) {
 	// Le moteur résident : ce banc lui-même (le faux moteur répond à chaque ligne, avec son pid).
 	char exe[MAX_PATH] = {};
 	ASSERT_TRUE(GetModuleFileNameA(nullptr, exe, MAX_PATH) > 0);
-	const NkString settings = NkString("moteur.nkinfer.format = questions\nmoteur.nkinfer.resident = \"") + exe + "\" --poids=\"{poids}\"\n";
+	const NkString settings =
+		NkString("moteur.nkinfer.format = questions\nmoteur.nkinfer.resident = \"") + exe + "\" --poids=\"{poids}\"\n";
 	WriteText(Join(Join(r, "u"), "reglages.txt"), settings.CStr());
 	NkAICommandEngine engine;
 	NkAIServiceRequest d;
@@ -84,8 +90,20 @@ TEST_CASE(NKConverseResidentTue, NamedErrorWithoutWaiting) {
 	NkString t1, t2, t3, t4, e3, e4;
 	env::SetEnvVar("NK_IA_FAUX_RESIDENT", "1");
 	// 1. Deux demandes de suite : le MÊME processus répond (le moteur reste chargé).
-	const bool ok1 = engine.Generate(ms[static_cast<usize>(b)], d, [&](const NkString &t) { t1.Append(t); return true; }, err);
-	const bool ok2 = engine.Generate(ms[static_cast<usize>(b)], d, [&](const NkString &t) { t2.Append(t); return true; }, err);
+	const bool ok1 = engine.Generate(
+		ms[static_cast<usize>(b)], d,
+		[&](const NkString &t) {
+			t1.Append(t);
+			return true;
+		},
+		err);
+	const bool ok2 = engine.Generate(
+		ms[static_cast<usize>(b)], d,
+		[&](const NkString &t) {
+			t2.Append(t);
+			return true;
+		},
+		err);
 	const uint32 pid = PidOf(t1);
 	// 2. Le moteur est TUÉ entre deux demandes (code 1, comme taskkill /F) : c'est NOTRE enfant, son pid est le sien.
 	bool killed = false;
@@ -98,10 +116,22 @@ TEST_CASE(NKConverseResidentTue, NamedErrorWithoutWaiting) {
 	}
 	// 3. La demande suivante : une erreur NOMMÉE, tout de suite (ni attente, ni relance silencieuse).
 	NkChrono clock;
-	const bool ok3 = engine.Generate(ms[static_cast<usize>(b)], d, [&](const NkString &t) { t3.Append(t); return true; }, e3);
+	const bool ok3 = engine.Generate(
+		ms[static_cast<usize>(b)], d,
+		[&](const NkString &t) {
+			t3.Append(t);
+			return true;
+		},
+		e3);
 	const float64 seconds3 = clock.Elapsed().ToSeconds();
 	// 4. Celle d'après : relancé, un NOUVEAU processus répond.
-	const bool ok4 = engine.Generate(ms[static_cast<usize>(b)], d, [&](const NkString &t) { t4.Append(t); return true; }, e4);
+	const bool ok4 = engine.Generate(
+		ms[static_cast<usize>(b)], d,
+		[&](const NkString &t) {
+			t4.Append(t);
+			return true;
+		},
+		e4);
 	const uint32 launches = engine.Process().Lancements();
 	env::SetEnvVar("NK_IA_FAUX_RESIDENT", "");
 	ASSERT_TRUE(ok1 && Has(t1, "demande 1,"));
@@ -119,9 +149,27 @@ TEST_CASE(NKConverseResidentTue, NamedErrorWithoutWaiting) {
 	NkAICommandEngine engine2;
 	NkString u1, u2, u3, f2;
 	env::SetEnvVar("NK_IA_FAUX_RESIDENT", "3");
-	const bool v1 = engine2.Generate(ms[static_cast<usize>(b)], d, [&](const NkString &t) { u1.Append(t); return true; }, err);
-	const bool v2 = engine2.Generate(ms[static_cast<usize>(b)], d, [&](const NkString &t) { u2.Append(t); return true; }, f2);
-	const bool v3 = engine2.Generate(ms[static_cast<usize>(b)], d, [&](const NkString &t) { u3.Append(t); return true; }, err);
+	const bool v1 = engine2.Generate(
+		ms[static_cast<usize>(b)], d,
+		[&](const NkString &t) {
+			u1.Append(t);
+			return true;
+		},
+		err);
+	const bool v2 = engine2.Generate(
+		ms[static_cast<usize>(b)], d,
+		[&](const NkString &t) {
+			u2.Append(t);
+			return true;
+		},
+		f2);
+	const bool v3 = engine2.Generate(
+		ms[static_cast<usize>(b)], d,
+		[&](const NkString &t) {
+			u3.Append(t);
+			return true;
+		},
+		err);
 	env::SetEnvVar("NK_IA_FAUX_RESIDENT", "");
 	ASSERT_TRUE(v1 && Has(u1, "demande 1,"));
 	ASSERT_FALSE(v2);

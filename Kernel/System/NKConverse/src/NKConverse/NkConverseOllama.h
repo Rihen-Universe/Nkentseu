@@ -1,9 +1,14 @@
 #pragma once
+
+#ifndef __NKENTSEU_NKCONVERSE_NKCONVERSEOLLAMA_H__
+#define __NKENTSEU_NKCONVERSE_NKCONVERSEOLLAMA_H__
 // -----------------------------------------------------------------------------
 // @File    NkConverseOllama.h
 // @Brief   LE DORSAL OLLAMA -- un service HTTP local qui tient le modele.
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // @License Proprietary - All Rights Reserved (see LICENSE)
 //
 // =============================================================================
@@ -88,6 +93,7 @@ namespace nkentseu::converse {
 				}
 				return n > 0u ? n : 300000u;
 			}
+
 			/**
 			 * @brief La température : -1 ne pose rien (le modèle garde son réglage) ; 0 rend la génération
 			 *        reproductible, le réglage des bancs.
@@ -191,8 +197,8 @@ namespace nkentseu::converse {
 					//    Mesure du 20/09 : 8 depassements sur 9 rendent en 10 a 48 s
 					//    quand on rejoue. *Le plafond est une decision de notre
 					//    part, pas un fait sur le modele.*
-					const bool cap = r.error.Find("timeout", 0) != NkString::npos ||
-										 r.error.Find("Timeout", 0) != NkString::npos;
+					const bool cap =
+						r.error.Find("timeout", 0) != NkString::npos || r.error.Find("Timeout", 0) != NkString::npos;
 					if (cap) {
 						// ⚠️ LE GESTE QUI REPARE EN TETE. Un message se tronque a
 						//    l'affichage, et ce qui survit doit etre ce qu'on peut
@@ -204,11 +210,10 @@ namespace nkentseu::converse {
 						//    l'accord suit.
 						char duration[40];
 						if (timeoutMs < 10000u)
-							snprintf(duration, sizeof(duration), "%.1f seconde%s",
-									 (double)timeoutMs / 1000.0, timeoutMs >= 2000u ? "s" : "");
+							snprintf(duration, sizeof(duration), "%.1f seconde%s", (double)timeoutMs / 1000.0,
+									 timeoutMs >= 2000u ? "s" : "");
 						else
-							snprintf(duration, sizeof(duration), "%u secondes",
-									 (unsigned)(timeoutMs / 1000u));
+							snprintf(duration, sizeof(duration), "%u secondes", (unsigned)(timeoutMs / 1000u));
 						char b[256];
 						snprintf(b, sizeof(b),
 								 "Reessayez : pas de reponse en %s. C'est NOTRE plafond "
@@ -232,8 +237,7 @@ namespace nkentseu::converse {
 				//     404 » seul enverrait chercher un defaut de reseau.
 				if (r.statusCode != 200u) {
 					char b[96];
-					snprintf(b, sizeof(b), "REFUS : le service rend %u pour le modele ",
-							 (unsigned)r.statusCode);
+					snprintf(b, sizeof(b), "REFUS : le service rend %u pour le modele ", (unsigned)r.statusCode);
 					out.error = NkString(b);
 					out.error.Append(model);
 					out.error.Append(" -- est-il installe ? ");
@@ -264,8 +268,7 @@ namespace nkentseu::converse {
 						out.error = NkString(b);
 					} else {
 						char b[128];
-						snprintf(b, sizeof(b),
-								 "REFUS : 200, aucun champ `response` dans %u octets de corps -- ",
+						snprintf(b, sizeof(b), "REFUS : 200, aucun champ `response` dans %u octets de corps -- ",
 								 (unsigned)r.body.Length());
 						out.error = NkString(b);
 					}
@@ -326,6 +329,7 @@ namespace nkentseu::converse {
 					v = v * 10u + (nkentseu::uint64)(j[k] - '0');
 				return v;
 			}
+
 			/**
 			 * @brief Le corps JSON. `stream=false` : UNE réponse, pas un flux ; le contrat de `NkIConverseBackend`
 			 *        est « une invite, une réponse ».
@@ -465,3 +469,5 @@ namespace nkentseu::converse {
 	};
 
 } // namespace nkentseu::converse
+
+#endif // __NKENTSEU_NKCONVERSE_NKCONVERSEOLLAMA_H__

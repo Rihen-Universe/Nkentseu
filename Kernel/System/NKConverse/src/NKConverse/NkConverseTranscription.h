@@ -1,6 +1,11 @@
 #pragma once
+
+#ifndef __NKENTSEU_NKCONVERSE_NKCONVERSETRANSCRIPTION_H__
+#define __NKENTSEU_NKCONVERSE_NKCONVERSETRANSCRIPTION_H__
 // -----------------------------------------------------------------------------
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // @File    Kernel/System/NKConverse/src/NKConverse/NkConverseTranscription.h
 // @Brief   LES OREILLES D'EMPRUNT : un WAV part vers un service LOCAL de transcription (127.0.0.1), le texte revient.
 // @License Proprietary - All Rights Reserved (see LICENSE)
@@ -43,7 +48,8 @@
 // tests/test_transcription.cpp ou le banc de mesure.
 // -----------------------------------------------------------------------------
 
-// NkConverseTransport.h D'ABORD : il tire NkConverse.h, qui tient l'ordre winsock2.h puis windows.h pour tout le module.
+// NkConverseTransport.h D'ABORD : il tire NkConverse.h, qui tient l'ordre winsock2.h puis windows.h pour tout le
+// module.
 #include "NKConverse/NkConverseTransport.h"
 #include "NKConverse/NkConverseJson.h"
 #include "NKConverse/NkConverseLocalService.h"
@@ -77,9 +83,9 @@ namespace nkentseu::converse {
 
 	struct NkTranscriptionResult {
 			bool ok = false;
-			NkString text;	 ///< la sortie BRUTE du service, rognée de ses blancs
+			NkString text;		///< la sortie BRUTE du service, rognée de ses blancs
 			uint32 status = 0u; ///< le statut HTTP ; 0 = personne n'a répondu
-			NkString error;	 ///< ce qui a manqué, NOMMÉ ; vide quand `ok`
+			NkString error;		///< ce qui a manqué, NOMMÉ ; vide quand `ok`
 			float64 audioSeconds = 0.0;
 			float64 elapsedSeconds = 0.0; ///< l'aller-retour entier, vu du client
 	};
@@ -89,19 +95,24 @@ namespace nkentseu::converse {
 			const char *v = env::GetEnvVar("NK_TRANSCRIPTION_MUTATION");
 			return v && NkString(v) == name;
 		}
+
 		inline uint16 Le16(const uint8 *p) {
-			return static_cast<uint16>(static_cast<uint16>(p[0]) | static_cast<uint16>(static_cast<uint16>(p[1]) << 8u));
+			return static_cast<uint16>(static_cast<uint16>(p[0]) |
+									   static_cast<uint16>(static_cast<uint16>(p[1]) << 8u));
 		}
+
 		inline uint32 Le32(const uint8 *p) {
 			return static_cast<uint32>(p[0]) | (static_cast<uint32>(p[1]) << 8u) | (static_cast<uint32>(p[2]) << 16u) |
 				   (static_cast<uint32>(p[3]) << 24u);
 		}
+
 		inline bool SameBytes(const uint8 *p, const char *text) {
 			for (usize i = 0; text[i]; ++i)
 				if (p[i] != static_cast<uint8>(text[i]))
 					return false;
 			return true;
 		}
+
 		/// `needle` paraît-il dans les octets ? (la frontière du formulaire ne doit pas paraître dans le WAV)
 		inline bool HasBytes(const uint8 *data, usize n, const NkString &needle) {
 			const usize m = static_cast<usize>(needle.Length());
@@ -117,6 +128,7 @@ namespace nkentseu::converse {
 			}
 			return false;
 		}
+
 		inline void AppendField(NkString &body, const NkString &boundary, const char *name, const NkString &value) {
 			body.Append("--");
 			body.Append(boundary);
@@ -126,11 +138,13 @@ namespace nkentseu::converse {
 			body.Append(value);
 			body.Append("\r\n");
 		}
-		// (26/12/2026, lot 2) L'hôte, la garde de l'adresse et le réglage vivent désormais dans NkConverseLocalService.h,
-		// partagés avec la voix ; ces deux noms restent pour les appelants d'avant (le banc).
+
+		// (26/12/2026, lot 2) L'hôte, la garde de l'adresse et le réglage vivent désormais dans
+		// NkConverseLocalService.h, partagés avec la voix ; ces deux noms restent pour les appelants d'avant (le banc).
 		inline bool IsLoopback(const NkString &url) {
 			return localservicedetail::IsLoopback(url);
 		}
+
 		inline NkString Setting(const char *envName, const char *key) {
 			return localservicedetail::Setting(envName, key);
 		}
@@ -174,13 +188,16 @@ namespace nkentseu::converse {
 			return false;
 		}
 		if (info.format != 1u && info.format != 3u && info.format != 0xFFFEu) {
-			error = NkString::Format("WAV d'un codage que le service ne lit pas (format %u)", static_cast<unsigned>(info.format));
+			error = NkString::Format("WAV d'un codage que le service ne lit pas (format %u)",
+									 static_cast<unsigned>(info.format));
 			return false;
 		}
 		if (info.channels < 1u || info.channels > 8u || info.sampleRate < 8000u || info.sampleRate > 192000u ||
-			(info.bitsPerSample != 8u && info.bitsPerSample != 16u && info.bitsPerSample != 24u && info.bitsPerSample != 32u)) {
-			error = NkString::Format("WAV invraisemblable : %u canaux, %u Hz, %u bits", static_cast<unsigned>(info.channels),
-									 static_cast<unsigned>(info.sampleRate), static_cast<unsigned>(info.bitsPerSample));
+			(info.bitsPerSample != 8u && info.bitsPerSample != 16u && info.bitsPerSample != 24u &&
+			 info.bitsPerSample != 32u)) {
+			error = NkString::Format("WAV invraisemblable : %u canaux, %u Hz, %u bits",
+									 static_cast<unsigned>(info.channels), static_cast<unsigned>(info.sampleRate),
+									 static_cast<unsigned>(info.bitsPerSample));
 			return false;
 		}
 		if (!dat || info.dataBytes == 0u) {
@@ -188,7 +205,7 @@ namespace nkentseu::converse {
 			return false;
 		}
 		const float64 perSecond = static_cast<float64>(info.sampleRate) * static_cast<float64>(info.channels) *
-								   static_cast<float64>(info.bitsPerSample / 8u);
+								  static_cast<float64>(info.bitsPerSample / 8u);
 		info.seconds = static_cast<float64>(info.dataBytes) / perSecond;
 		return true;
 	}
@@ -197,10 +214,10 @@ namespace nkentseu::converse {
 	/// entre deux transcriptions (le service, lui, garde le modèle chargé).
 	class NkTranscriptionClient {
 		public:
-			/// Les réglages : NK_TRANSCRIPTION_URL | transcription.adresse ; NK_TRANSCRIPTION_COMMAND | transcription.commande
-			/// (le PROCESSEUR, toujours la voie de repli) ; NK_TRANSCRIPTION_COMMAND_CARD | transcription.commande.carte et
-			/// NK_TRANSCRIPTION_CARD_MB | transcription.carte.mo (la CARTE et la mémoire libre qu'il lui faut, 1800 Mo par
-			/// défaut) ; NK_TRANSCRIPTION_REMOTE | transcription.distant.
+			/// Les réglages : NK_TRANSCRIPTION_URL | transcription.adresse ; NK_TRANSCRIPTION_COMMAND |
+			/// transcription.commande (le PROCESSEUR, toujours la voie de repli) ; NK_TRANSCRIPTION_COMMAND_CARD |
+			/// transcription.commande.carte et NK_TRANSCRIPTION_CARD_MB | transcription.carte.mo (la CARTE et la
+			/// mémoire libre qu'il lui faut, 1800 Mo par défaut) ; NK_TRANSCRIPTION_REMOTE | transcription.distant.
 			NkTranscriptionClient() : mService(Names()) {
 				using localservicedetail::Setting;
 				const NkString a = Setting("NK_TRANSCRIPTION_URL", "transcription.adresse");
@@ -209,7 +226,8 @@ namespace nkentseu::converse {
 				const NkString mb = Setting("NK_TRANSCRIPTION_CARD_MB", "transcription.carte.mo");
 				mService.SetCardCommand(Setting("NK_TRANSCRIPTION_COMMAND_CARD", "transcription.commande.carte"),
 										mb.Empty() ? 1800u : localservicedetail::Digits(mb));
-				mService.AllowRemote(localservicedetail::Yes(Setting("NK_TRANSCRIPTION_REMOTE", "transcription.distant")));
+				mService.AllowRemote(
+					localservicedetail::Yes(Setting("NK_TRANSCRIPTION_REMOTE", "transcription.distant")));
 			}
 
 			static NkLocalServiceNames Names() {
@@ -223,78 +241,98 @@ namespace nkentseu::converse {
 				n.declarationName = "service-transcription";
 				return n;
 			}
+
 			/// Le partage de la carte (voir NkLocalService::SetCardSharing) ; un dossier vide : aucun partage.
 			void SetCardSharing(const NkString &dir, uint32 reserveMb = 600u) {
 				mService.SetCardSharing(dir, NkString(Names().declarationName), reserveMb);
 			}
+
 			void SetCardMargin(uint32 marginMb) {
 				mService.SetCardMargin(marginMb);
 			}
+
 			/// Le journal des lancements (voir NkLocalService::SetJournal) : la carte, le repli sur le processeur.
 			void SetJournal(const NkString &path) {
 				mService.SetJournal(path);
 			}
+
 			NkString JournalPath() const {
 				return mService.JournalPath();
 			}
+
 			NkString CardDeclarationPath() const {
 				return mService.DeclarationPath();
 			}
+
 			/// Arrête le service que CE client a lancé (son pid seul) et retire sa déclaration de la carte.
 			bool StopLaunchedService(uint32 waitMs = 10000u) {
 				return mService.StopLaunchedService(waitMs);
 			}
+
 			static NkString DefaultAddress() {
 				return NkString::Format("http://127.0.0.1:%u", static_cast<unsigned>(NK_TRANSCRIPTION_PORT));
 			}
+
 			void SetAddress(const NkString &url) {
 				mService.SetAddress(url);
 			}
+
 			const NkString &Address() const {
 				return mService.Address();
 			}
+
 			/// La commande du processeur (la voie de repli).
 			void SetLaunchCommand(const NkString &command) {
 				mService.SetLaunchCommand(command);
 			}
+
 			const NkString &LaunchCommand() const {
 				return mService.LaunchCommand();
 			}
+
 			/// La commande de la carte et la mémoire libre qu'il lui faut ; vide : jamais la carte.
 			void SetCardCommand(const NkString &command, uint32 needMb) {
 				mService.SetCardCommand(command, needMb);
 			}
+
 			void AllowRemote(bool yes) {
 				mService.AllowRemote(yes);
 			}
-			/// Le pid du service que CE client a lancé (0 : aucun). Seul ce pid peut être arrêté par celui qui l'a lancé.
+
+			/// Le pid du service que CE client a lancé (0 : aucun). Seul ce pid peut être arrêté par celui qui l'a
+			/// lancé.
 			uint32 LaunchedProcessId() const {
 				return mService.LaunchedProcessId();
 			}
+
 			bool LaunchedOnCard() const {
 				return mService.LaunchedOnCard();
 			}
+
 			/// Ce qui a été lancé et pourquoi (carte, ou processeur et la raison).
 			const NkString &LaunchNote() const {
 				return mService.LaunchNote();
 			}
 
-			/// Le service répond-il, modèle chargé ? `status` reçoit le statut HTTP (503 : il charge encore ; 0 : personne).
+			/// Le service répond-il, modèle chargé ? `status` reçoit le statut HTTP (503 : il charge encore ; 0 :
+			/// personne).
 			bool IsReady(NkString *error = nullptr, uint32 *status = nullptr) const {
 				return mService.IsReady(error, status);
 			}
 
-			/// Le service répond, ou il est lancé (la carte si elle a la place, sinon le processeur ; le processeur aussi si
-			/// le service de la carte meurt) puis attendu `waitMs` au plus. Rend false, NOMMÉ, si aucune voie ne répond.
-			/// (26/12/2026, lot 2) Le lancement d'avant, une seule commande, est DÉPLACÉ dans NkLocalService (même code,
-			/// même messages) : la voix s'en sert aussi.
+			/// Le service répond, ou il est lancé (la carte si elle a la place, sinon le processeur ; le processeur
+			/// aussi si le service de la carte meurt) puis attendu `waitMs` au plus. Rend false, NOMMÉ, si aucune voie
+			/// ne répond. (26/12/2026, lot 2) Le lancement d'avant, une seule commande, est DÉPLACÉ dans NkLocalService
+			/// (même code, même messages) : la voix s'en sert aussi.
 			bool EnsureRunning(NkString &error, uint32 waitMs = 120000u) {
 				return mService.EnsureRunning(error, waitMs);
 			}
 
-			/// Transcrit les octets d'un fichier WAV. `out.ok` dit si un texte est revenu (il peut être VIDE : le service
-			/// n'a entendu aucune parole). Rien ne part si le WAV ne se lit pas ou si l'adresse n'est pas locale.
-			bool TranscribeWav(const uint8 *data, usize n, const NkTranscriptionRequest &rq, NkTranscriptionResult &out) const {
+			/// Transcrit les octets d'un fichier WAV. `out.ok` dit si un texte est revenu (il peut être VIDE : le
+			/// service n'a entendu aucune parole). Rien ne part si le WAV ne se lit pas ou si l'adresse n'est pas
+			/// locale.
+			bool TranscribeWav(const uint8 *data, usize n, const NkTranscriptionRequest &rq,
+							   NkTranscriptionResult &out) const {
 				using namespace transcriptiondetail;
 				out = NkTranscriptionResult();
 				NkChrono clock;
@@ -312,7 +350,8 @@ namespace nkentseu::converse {
 				}
 				out.audioSeconds = info.seconds;
 
-				// LA FRONTIÈRE du formulaire, absente des octets du WAV (sinon le service couperait le fichier en deux).
+				// LA FRONTIÈRE du formulaire, absente des octets du WAV (sinon le service couperait le fichier en
+				// deux).
 				NkString boundary("----NkTranscriptionBoundary7d1f");
 				for (uint32 k = 0u; HasBytes(data, n, boundary) && k < 64u; ++k)
 					boundary = NkString::Format("----NkTranscriptionBoundary7d1f%u", static_cast<unsigned>(k));
@@ -345,7 +384,8 @@ namespace nkentseu::converse {
 				http.url = mService.Address() + "/inference";
 				http.body = body;
 				http.timeoutMs = rq.timeoutMs;
-				http.headers.PushBack({NkString("Content-Type"), NkString("multipart/form-data; boundary=") + boundary});
+				http.headers.PushBack(
+					{NkString("Content-Type"), NkString("multipart/form-data; boundary=") + boundary});
 				NkAIHttpResult res;
 				(void)NkAIHttp(http, res);
 				out.status = res.status;
@@ -359,7 +399,8 @@ namespace nkentseu::converse {
 				const bool json = doc.Read(res.body);
 				if (res.status != 200u) {
 					const NkString said = json ? doc.TextOf(doc.Root(), "error") : NkString();
-					out.error = NkString::Format("le service de transcription a refusé (%u) : ", static_cast<unsigned>(res.status)) +
+					out.error = NkString::Format("le service de transcription a refusé (%u) : ",
+												 static_cast<unsigned>(res.status)) +
 								(said.Empty() ? res.body.SubStr(0, 200) : said);
 					return false;
 				}
@@ -395,11 +436,13 @@ namespace nkentseu::converse {
 					out.error = NkString("WAV vide ou illisible : ") + path;
 					return false;
 				}
-				return TranscribeWav(reinterpret_cast<const uint8 *>(bytes.Data()), static_cast<usize>(bytes.Size()), rq, out);
+				return TranscribeWav(reinterpret_cast<const uint8 *>(bytes.Data()), static_cast<usize>(bytes.Size()),
+									 rq, out);
 			}
 
 		private:
-			// (26/12/2026, lot 2) L'adresse, les commandes, la garde de l'adresse et le pid lancé : dans NkLocalService.
+			// (26/12/2026, lot 2) L'adresse, les commandes, la garde de l'adresse et le pid lancé : dans
+			// NkLocalService.
 			NkLocalService mService;
 
 			bool AddressAllowed(NkString &error) const {
@@ -408,3 +451,5 @@ namespace nkentseu::converse {
 	};
 
 } // namespace nkentseu::converse
+
+#endif // __NKENTSEU_NKCONVERSE_NKCONVERSETRANSCRIPTION_H__

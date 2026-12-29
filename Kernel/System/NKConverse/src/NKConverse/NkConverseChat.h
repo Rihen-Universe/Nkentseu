@@ -1,6 +1,11 @@
 #pragma once
+
+#ifndef __NKENTSEU_NKCONVERSE_NKCONVERSECHAT_H__
+#define __NKENTSEU_NKCONVERSE_NKCONVERSECHAT_H__
 // -----------------------------------------------------------------------------
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // @File    Kernel/System/NKConverse/src/NKConverse/NkConverseChat.h
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
@@ -21,7 +26,6 @@
 
 namespace nkentseu::converse {
 
-
 	// ── UN TOUR DE PAROLE ───────────────────────────────────────────────────
 	/**
 	 * @enum NkSpeaker
@@ -29,8 +33,8 @@ namespace nkentseu::converse {
 	 * @ingroup ConverseModule
 	 */
 	enum class NkSpeaker : nkentseu::uint8 {
-		NK_Speaker_Me = 0,  ///< l'humain
-		NK_Speaker_AI,		  ///< le dorsal, quel qu'il soit
+		NK_Speaker_Me = 0, ///< l'humain
+		NK_Speaker_AI,	   ///< le dorsal, quel qu'il soit
 		NK_Speaker_Count
 	};
 
@@ -43,6 +47,7 @@ namespace nkentseu::converse {
 	inline const char *NkSpeakerName(NkSpeaker q) {
 		return q == NkSpeaker::NK_Speaker_Me ? "moi" : "ia";
 	}
+
 	/**
 	 * @fn NkSpeakerParse
 	 * @brief Relit un orateur écrit par NkSpeakerName.
@@ -90,6 +95,7 @@ namespace nkentseu::converse {
 				out.Append(*p);
 		}
 	}
+
 	/**
 	 * @fn NkUnescape
 	 * @brief Rend le texte d'origine d'une ligne écrite par NkEscape.
@@ -147,6 +153,7 @@ namespace nkentseu::converse {
 			const nkentseu::NkVector<NkConverseTurn> &Turns() const {
 				return mTurns;
 			}
+
 			/**
 			 * @fn Count
 			 * @brief Le nombre de tours.
@@ -155,6 +162,7 @@ namespace nkentseu::converse {
 			nkentseu::uint32 Count() const {
 				return (nkentseu::uint32)mTurns.Size();
 			}
+
 			/**
 			 * @fn IsEmpty
 			 * @brief Dit si la conversation n'a aucun tour.
@@ -163,6 +171,7 @@ namespace nkentseu::converse {
 			bool IsEmpty() const {
 				return mTurns.Size() == 0;
 			}
+
 			/**
 			 * @fn Clear
 			 * @brief Retire tous les tours (le sujet reste).
@@ -170,6 +179,7 @@ namespace nkentseu::converse {
 			void Clear() {
 				mTurns.Clear();
 			}
+
 			/**
 			 * @fn Add
 			 * @brief Pose un tour à la main, sans dorsal : pour rejouer une conversation enregistrée, ou pour un
@@ -210,9 +220,7 @@ namespace nkentseu::converse {
 				BuildPrompt(req.prompt);
 				NkConverseReply resp;
 				if (!backend->Complete(req, resp) || resp.text.Length() == 0) {
-					error = resp.error.Length() > 0
-								 ? resp.error
-								 : NkString("le dorsal n'a rien rendu");
+					error = resp.error.Length() > 0 ? resp.error : NkString("le dorsal n'a rien rendu");
 					return false;
 				}
 				Add(NkSpeaker::NK_Speaker_AI, resp.text.Data());
@@ -283,7 +291,7 @@ namespace nkentseu::converse {
 	 * @note Exemple compilé : Docs/exemples/System/NKConverse/conversation.cpp (tirer, affiner, écrire, relire).
 	 */
 	struct NkSpecification {
-			NkString name;   ///< l'identite. VIDE = pas de specification.
+			NkString name;	///< l'identite. VIDE = pas de specification.
 			NkString title; ///< lisible, pour l'affichage
 			nkentseu::NkVector<NkString> requirements;
 			nkentseu::NkVector<NkConverseTurn> turns; ///< la tracabilite : d'ou viennent les exigences
@@ -296,6 +304,7 @@ namespace nkentseu::converse {
 			bool IsEmpty() const {
 				return name.Length() == 0;
 			}
+
 			/**
 			 * @fn CountRequirements
 			 * @brief Le nombre d'exigences.
@@ -315,8 +324,7 @@ namespace nkentseu::converse {
 			 * @param specName le nom de la spécification (vide si nul).
 			 * @param out reçoit la spécification (son contenu précédent est remplacé).
 			 */
-			static void FromConversation(const NkConverseConversation &c, const char *specName,
-										   NkSpecification &out) {
+			static void FromConversation(const NkConverseConversation &c, const char *specName, NkSpecification &out) {
 				out = NkSpecification();
 				out.name = NkString(specName ? specName : "");
 				out.title = c.subject;
@@ -341,8 +349,8 @@ namespace nkentseu::converse {
 			 *       sans liste échoue.
 			 * @note Explication longue : Docs/reference/fr/NKConverse/NkSpecification.md.
 			 */
-			static bool Refine(const NkConverseConversation &c, NkIConverseBackend *backend,
-								NkSpecification &spec, NkString &why) {
+			static bool Refine(const NkConverseConversation &c, NkIConverseBackend *backend, NkSpecification &spec,
+							   NkString &why) {
 				why = NkString("");
 				if (!backend) {
 					why = NkString("aucun dorsal branche");
@@ -362,15 +370,14 @@ namespace nkentseu::converse {
 
 				NkConverseReply resp;
 				if (!backend->Complete(req, resp) || resp.text.Length() == 0) {
-					why = resp.error.Length() > 0 ? resp.error
-													  : NkString("le dorsal n'a rien rendu");
+					why = resp.error.Length() > 0 ? resp.error : NkString("le dorsal n'a rien rendu");
 					return false;
 				}
 				nkentseu::NkVector<NkString> read;
 				ReadRequirements(resp.text.Data(), read);
 				if (read.Size() == 0) {
 					why = NkString("aucune exigence lisible dans la reponse "
-										"(attendu : des lignes commencant par « - »)");
+								   "(attendu : des lignes commencant par « - »)");
 					return false;
 				}
 				spec.requirements = read;
@@ -528,3 +535,5 @@ namespace nkentseu::converse {
 	};
 
 } // namespace nkentseu::converse
+
+#endif // __NKENTSEU_NKCONVERSE_NKCONVERSECHAT_H__

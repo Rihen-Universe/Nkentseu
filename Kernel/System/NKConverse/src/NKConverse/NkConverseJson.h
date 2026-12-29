@@ -1,6 +1,11 @@
 #pragma once
+
+#ifndef __NKENTSEU_NKCONVERSE_NKCONVERSEJSON_H__
+#define __NKENTSEU_NKCONVERSE_NKCONVERSEJSON_H__
 // -----------------------------------------------------------------------------
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // @File    Kernel/System/NKConverse/src/NKConverse/NkConverseJson.h
 // @Brief   UN ARBRE JSON PETIT ET COMPLET : lire une reponse de modele, la
 //          parcourir, la modifier, la reecrire.
@@ -82,6 +87,7 @@ namespace nkentseu::converse {
 				out.Append(static_cast<char>(c));
 		}
 	}
+
 	/**
 	 * @fn NkJsonEscape
 	 * @brief Ajoute un texte à une chaîne JSON, échappé, sans les guillemets qui l'entourent.
@@ -91,6 +97,7 @@ namespace nkentseu::converse {
 	inline void NkJsonEscape(const NkString &s, NkString &out) {
 		NkJsonEscape(s.CStr(), out);
 	}
+
 	/**
 	 * @fn NkJsonString
 	 * @brief Ajoute une chaîne JSON complète, guillemets compris : « "..." ».
@@ -102,6 +109,7 @@ namespace nkentseu::converse {
 		NkJsonEscape(s, out);
 		out.Append('"');
 	}
+
 	/**
 	 * @fn NkJsonString
 	 * @brief Ajoute une chaîne JSON complète, guillemets compris : « "..." ».
@@ -126,7 +134,15 @@ namespace nkentseu::converse {
 			 * @enum Kind
 			 * @brief Le genre d'un nœud : nul, booléen, nombre, texte, tableau ou objet.
 			 */
-			enum Kind : uint8 { NK_JsonDoc_Null = 0, NK_JsonDoc_Boolean, NK_JsonDoc_Number, NK_JsonDoc_String, NK_JsonDoc_Array, NK_JsonDoc_Object };
+			enum Kind : uint8 {
+				NK_JsonDoc_Null = 0,
+				NK_JsonDoc_Boolean,
+				NK_JsonDoc_Number,
+				NK_JsonDoc_String,
+				NK_JsonDoc_Array,
+				NK_JsonDoc_Object
+			};
+
 			/**
 			 * @struct Node
 			 * @brief Un nœud du pool : son genre, sa valeur (booléen, texte ou lexème du nombre), ses clés et ses
@@ -135,9 +151,9 @@ namespace nkentseu::converse {
 			struct Node {
 					uint8 kind = NK_JsonDoc_Null;
 					bool b = false;
-					NkString text;			   ///< NK_JsonDoc_String : la chaine decodee ; NK_JsonDoc_Number : le lexeme
-					NkVector<NkString> keys;   ///< NK_JsonDoc_Object : la cle de chaque enfant
-					NkVector<int32> children;   ///< NK_JsonDoc_Object / NK_JsonDoc_Array : indices dans le pool
+					NkString text;			  ///< NK_JsonDoc_String : la chaine decodee ; NK_JsonDoc_Number : le lexeme
+					NkVector<NkString> keys;  ///< NK_JsonDoc_Object : la cle de chaque enfant
+					NkVector<int32> children; ///< NK_JsonDoc_Object / NK_JsonDoc_Array : indices dans le pool
 			};
 
 			// ── LIRE ────────────────────────────────────────────────────────
@@ -170,6 +186,7 @@ namespace nkentseu::converse {
 				mRoot = r;
 				return true;
 			}
+
 			/**
 			 * @fn Read
 			 * @brief Lit un texte JSON complet ; le document est d'abord vidé.
@@ -189,6 +206,7 @@ namespace nkentseu::converse {
 			int32 Root() const {
 				return mRoot;
 			}
+
 			/**
 			 * @fn IsValid
 			 * @brief Dit si un indice désigne un nœud du document.
@@ -198,6 +216,7 @@ namespace nkentseu::converse {
 			bool IsValid(int32 i) const {
 				return i >= 0 && i < static_cast<int32>(mPool.Size());
 			}
+
 			/**
 			 * @fn KindOf
 			 * @brief Le genre d'un nœud.
@@ -207,6 +226,7 @@ namespace nkentseu::converse {
 			uint8 KindOf(int32 i) const {
 				return IsValid(i) ? mPool[static_cast<usize>(i)].kind : static_cast<uint8>(NK_JsonDoc_Null);
 			}
+
 			/**
 			 * @fn IsObject
 			 * @brief Dit si un nœud est un objet.
@@ -216,6 +236,7 @@ namespace nkentseu::converse {
 			bool IsObject(int32 i) const {
 				return KindOf(i) == NK_JsonDoc_Object && IsValid(i);
 			}
+
 			/**
 			 * @fn IsArray
 			 * @brief Dit si un nœud est un tableau.
@@ -225,6 +246,7 @@ namespace nkentseu::converse {
 			bool IsArray(int32 i) const {
 				return KindOf(i) == NK_JsonDoc_Array && IsValid(i);
 			}
+
 			/**
 			 * @fn IsString
 			 * @brief Dit si un nœud est un texte.
@@ -234,6 +256,7 @@ namespace nkentseu::converse {
 			bool IsString(int32 i) const {
 				return KindOf(i) == NK_JsonDoc_String && IsValid(i);
 			}
+
 			/**
 			 * @fn N
 			 * @brief Accès direct à un nœud.
@@ -244,6 +267,7 @@ namespace nkentseu::converse {
 			const Node *N(int32 i) const {
 				return IsValid(i) ? &mPool[static_cast<usize>(i)] : nullptr;
 			}
+
 			/**
 			 * @fn Size
 			 * @brief Le nombre d'enfants d'un objet ou d'un tableau.
@@ -253,6 +277,7 @@ namespace nkentseu::converse {
 			uint32 Size(int32 i) const {
 				return IsValid(i) ? static_cast<uint32>(mPool[static_cast<usize>(i)].children.Size()) : 0u;
 			}
+
 			/**
 			 * @fn Element
 			 * @brief Le k-ième enfant d'un tableau (ou d'un objet).
@@ -265,6 +290,7 @@ namespace nkentseu::converse {
 					return -1;
 				return mPool[static_cast<usize>(tab)].children[k];
 			}
+
 			/**
 			 * @fn Key
 			 * @brief La clé du k-ième membre d'un objet.
@@ -277,6 +303,7 @@ namespace nkentseu::converse {
 					return "";
 				return mPool[static_cast<usize>(obj)].keys[k].CStr();
 			}
+
 			/**
 			 * @fn Member
 			 * @brief Le membre d'un objet, par sa clé.
@@ -293,6 +320,7 @@ namespace nkentseu::converse {
 						return o.children[k - 1];
 				return -1;
 			}
+
 			/**
 			 * @fn Path
 			 * @brief Suit un chemin pointé depuis un nœud, par exemple « message.tool_calls.0.function.name ».
@@ -319,6 +347,7 @@ namespace nkentseu::converse {
 				}
 				return i;
 			}
+
 			/**
 			 * @fn Text
 			 * @brief Le texte d'un nœud : la chaîne décodée, ou le lexème d'un nombre.
@@ -331,6 +360,7 @@ namespace nkentseu::converse {
 					return mPool[static_cast<usize>(i)].text;
 				return NkString(fallback ? fallback : "");
 			}
+
 			/**
 			 * @fn TextOf
 			 * @brief Le texte du nœud atteint par un chemin (voir Chemin et Texte).
@@ -342,6 +372,7 @@ namespace nkentseu::converse {
 			NkString TextOf(int32 obj, const char *path, const char *fallback = "") const {
 				return Text(Path(obj, path), fallback);
 			}
+
 			/**
 			 * @fn Number
 			 * @brief La valeur d'un nombre ; un texte qui contient un nombre (« "2.5" ») est accepté.
@@ -363,6 +394,7 @@ namespace nkentseu::converse {
 				}
 				return fallback;
 			}
+
 			/**
 			 * @fn Boolean
 			 * @brief La valeur d'un booléen ; les textes « true », « vrai », « oui » et « false », « faux », « non »
@@ -434,6 +466,7 @@ namespace nkentseu::converse {
 						out.Append("null");
 				}
 			}
+
 			/**
 			 * @fn Write
 			 * @brief Écrit un nœud en JSON compact.
@@ -455,6 +488,7 @@ namespace nkentseu::converse {
 			int32 NewObject() {
 				return New(NK_JsonDoc_Object);
 			}
+
 			/**
 			 * @fn NewArray
 			 * @brief Crée un tableau vide dans le pool (non rattaché).
@@ -463,6 +497,7 @@ namespace nkentseu::converse {
 			int32 NewArray() {
 				return New(NK_JsonDoc_Array);
 			}
+
 			/**
 			 * @fn NewString
 			 * @brief Crée un nœud texte dans le pool (non rattaché).
@@ -474,6 +509,7 @@ namespace nkentseu::converse {
 				mPool[static_cast<usize>(i)].text = NkString(t ? t : "");
 				return i;
 			}
+
 			/**
 			 * @fn NewNumber
 			 * @brief Crée un nœud nombre dans le pool (non rattaché), écrit avec 9 chiffres significatifs.
@@ -487,6 +523,7 @@ namespace nkentseu::converse {
 				mPool[static_cast<usize>(i)].text = NkString(b);
 				return i;
 			}
+
 			/**
 			 * @fn NewBoolean
 			 * @brief Crée un nœud booléen dans le pool (non rattaché).
@@ -498,6 +535,7 @@ namespace nkentseu::converse {
 				mPool[static_cast<usize>(i)].b = v;
 				return i;
 			}
+
 			/**
 			 * @fn Set
 			 * @brief Pose ou remplace le membre d'un objet.
@@ -518,6 +556,7 @@ namespace nkentseu::converse {
 				o.keys.PushBack(NkString(key ? key : ""));
 				o.children.PushBack(val);
 			}
+
 			/**
 			 * @fn Add
 			 * @brief Ajoute un élément à la fin d'un tableau.
@@ -528,6 +567,7 @@ namespace nkentseu::converse {
 				if (IsArray(tab) && IsValid(val))
 					mPool[static_cast<usize>(tab)].children.PushBack(val);
 			}
+
 			/**
 			 * @fn Copy
 			 * @brief Copie en profondeur un nœud d'un autre document dans celui-ci.
@@ -551,6 +591,7 @@ namespace nkentseu::converse {
 				}
 				return d;
 			}
+
 			/**
 			 * @fn Merge
 			 * @brief Fusion profonde : chaque membre d'un objet patch entre dans l'objet cible.
@@ -591,6 +632,7 @@ namespace nkentseu::converse {
 				mPool.PushBack(n);
 				return static_cast<int32>(mPool.Size()) - 1;
 			}
+
 			void Fail(const char *what) {
 				if (!mError.Empty())
 					return;
@@ -598,10 +640,12 @@ namespace nkentseu::converse {
 				std::snprintf(b, sizeof(b), "JSON illisible a l'octet %u : %s", static_cast<unsigned>(mI), what);
 				mError = NkString(b);
 			}
+
 			void SkipBlanks() {
 				while (mI < mN && (mT[mI] == ' ' || mT[mI] == '\t' || mT[mI] == '\n' || mT[mI] == '\r'))
 					++mI;
 			}
+
 			bool Word(const char *m) {
 				usize k = 0;
 				while (m[k]) {
@@ -612,6 +656,7 @@ namespace nkentseu::converse {
 				mI += k;
 				return true;
 			}
+
 			static void Utf8(uint32 cp, NkString &out) {
 				if (cp < 0x80u)
 					out.Append(static_cast<char>(cp));
@@ -629,6 +674,7 @@ namespace nkentseu::converse {
 					out.Append(static_cast<char>(0x80u | (cp & 0x3Fu)));
 				}
 			}
+
 			bool Hex4(uint32 &v) {
 				v = 0u;
 				for (int k = 0; k < 4; ++k) {
@@ -647,6 +693,7 @@ namespace nkentseu::converse {
 				}
 				return true;
 			}
+
 			bool String(NkString &out) {
 				// mT[mI] == '"'
 				++mI;
@@ -668,18 +715,29 @@ namespace nkentseu::converse {
 						break;
 					const char e = mT[mI++];
 					switch (e) {
-						case 'n': out.Append('\n'); break;
-						case 't': out.Append('\t'); break;
-						case 'r': out.Append('\r'); break;
-						case 'b': out.Append('\b'); break;
-						case 'f': out.Append('\f'); break;
+						case 'n':
+							out.Append('\n');
+							break;
+						case 't':
+							out.Append('\t');
+							break;
+						case 'r':
+							out.Append('\r');
+							break;
+						case 'b':
+							out.Append('\b');
+							break;
+						case 'f':
+							out.Append('\f');
+							break;
 						case 'u': {
 							uint32 cp = 0u;
 							if (!Hex4(cp)) {
 								Fail("\\u sans quatre chiffres hexadecimaux");
 								return false;
 							}
-							if (cp >= 0xD800u && cp <= 0xDBFFu && mI + 6u <= mN && mT[mI] == '\\' && mT[mI + 1] == 'u') {
+							if (cp >= 0xD800u && cp <= 0xDBFFu && mI + 6u <= mN && mT[mI] == '\\' &&
+								mT[mI + 1] == 'u') {
 								mI += 2u;
 								uint32 low = 0u;
 								if (Hex4(low) && low >= 0xDC00u && low <= 0xDFFFu)
@@ -690,13 +748,16 @@ namespace nkentseu::converse {
 							Utf8(cp, out);
 							break;
 						}
-						default: out.Append(e); break; // \" \\ \/
+						default:
+							out.Append(e);
+							break; // \" \\ \/
 					}
 					start = mI;
 				}
 				Fail("chaine jamais fermee");
 				return false;
 			}
+
 			int32 Value(uint32 depth) {
 				if (depth > 128u) {
 					Fail("imbrication trop profonde");
@@ -803,7 +864,8 @@ namespace nkentseu::converse {
 							break;
 					}
 					const int32 n = New(NK_JsonDoc_Number);
-					mPool[static_cast<usize>(n)].text = NkString(mT + start, static_cast<NkString::SizeType>(mI - start));
+					mPool[static_cast<usize>(n)].text =
+						NkString(mT + start, static_cast<NkString::SizeType>(mI - start));
 					return n;
 				}
 				Fail("caractere inattendu");
@@ -812,3 +874,5 @@ namespace nkentseu::converse {
 	};
 
 } // namespace nkentseu::converse
+
+#endif // __NKENTSEU_NKCONVERSE_NKCONVERSEJSON_H__

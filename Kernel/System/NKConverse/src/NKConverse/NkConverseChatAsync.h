@@ -1,6 +1,11 @@
 #pragma once
+
+#ifndef __NKENTSEU_NKCONVERSE_NKCONVERSECHATASYNC_H__
+#define __NKENTSEU_NKCONVERSE_NKCONVERSECHATASYNC_H__
 // -----------------------------------------------------------------------------
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // @File    Kernel/System/NKConverse/src/NKConverse/NkConverseChatAsync.h
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
@@ -28,7 +33,6 @@
 #include "NKTime/NkChrono.h"
 
 namespace nkentseu::converse {
-
 
 	/**
 	 * @enum NkTaskState
@@ -84,7 +88,7 @@ namespace nkentseu::converse {
 			// ── les deux atomiques, un ecrivain chacun ──────────────────────
 			nkentseu::NkAtomic<nkentseu::uint8> state{
 				(nkentseu::uint8)NkTaskState::NK_TaskState_In_Progress}; ///< travailleur -> interface
-			nkentseu::NkAtomicBool cancelled{false};	   ///< interface -> travailleur
+			nkentseu::NkAtomicBool cancelled{false};					 ///< interface -> travailleur
 
 			/** @brief Le compteur de propriétaires : 2 à la création (un par fil). */
 			nkentseu::NkAtomic<nkentseu::uint32> parts{2u};
@@ -140,8 +144,7 @@ namespace nkentseu::converse {
 			t->output = resp.text;
 			end = NkTaskState::NK_TaskState_Finished;
 		} else {
-			t->error = resp.error.Length() > 0 ? resp.error
-											   : NkString("le dorsal n'a rien rendu");
+			t->error = resp.error.Length() > 0 ? resp.error : NkString("le dorsal n'a rien rendu");
 			end = NkTaskState::NK_TaskState_Failed;
 		}
 		t->state.Store((nkentseu::uint8)end, nkentseu::NkMemoryOrder::NK_MemoryOrder_Release);
@@ -208,7 +211,10 @@ namespace nkentseu::converse {
 				// ⚠️ LA SIGNATURE DU FIL EST `void(void*)`, PAS `void()`. Une lambda
 				//    sans parametre compile jusqu'a l'appel, puis echoue dans
 				//    NkFunction -- une erreur qui ne nomme pas son site.
-				nkentseu::threading::NkThread thread([t](void *) { NkAIWork(t); });
+				nkentseu::threading::NkThread thread([t](void *) {
+					// Le travail de la demande, sur son propre fil.
+					NkAIWork(t);
+				});
 				thread.Detach();
 				return true;
 			}
@@ -262,6 +268,7 @@ namespace nkentseu::converse {
 			nkentseu::uint32 Images() const {
 				return mImages;
 			}
+
 			/**
 			 * @fn Seconds
 			 * @brief Le temps écoulé : pendant l'attente, la mesure en direct ; après, la durée de la dernière
@@ -309,12 +316,16 @@ namespace nkentseu::converse {
 					out.error = NkString("dorsal lent : rien a rendre");
 				return out.success;
 			}
+
 			bool IsAvailable() const override {
 				return true;
 			}
+
 			const char *Name() const override {
 				return "lent (banc)";
 			}
 	};
 
 } // namespace nkentseu::converse
+
+#endif // __NKENTSEU_NKCONVERSE_NKCONVERSECHATASYNC_H__

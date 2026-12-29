@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // -----------------------------------------------------------------------------
 // Banc des oreilles d'emprunt (26/12/2026) : NkConverseTranscription.h, le client qui envoie un WAV à un service LOCAL
 // de transcription et rend le texte brut. Chantier « parler à nos agents à la voix », lot 1 (VOIX_POUR_NOS_AGENTS.md).
@@ -36,6 +38,7 @@ namespace {
 			v = v * 10u + static_cast<uint32>(s[i] - '0');
 		return v;
 	}
+
 	bool SameText(const NkString &a, const NkString &b) {
 		if (a.Length() != b.Length())
 			return false;
@@ -44,6 +47,7 @@ namespace {
 				return false;
 		return true;
 	}
+
 	/// La valeur d'un en-tête HTTP (insensible à la casse du nom), « \r\nnom: valeur » cherché dans `head`.
 	NkString Header(const NkString &head, const char *name) {
 		NkString low = head;
@@ -91,9 +95,11 @@ namespace {
 			put(static_cast<uint32>(static_cast<uint16>((i * 37u) % 4000u)), 2u); // des zéros aussi, souvent
 		return w;
 	}
+
 	NkString Join(const NkString &a, const char *b) {
 		return (NkPath(a.CStr()) / b).ToString();
 	}
+
 	NkString WorkDir() {
 		const NkString r = Join(NkDirectory::GetTempDirectory().ToString(), "nkconverse_transcription");
 		NkDirectory::CreateRecursive(r.CStr());
@@ -110,15 +116,18 @@ namespace {
 			NkString forcedBody;
 			NkString forcedType = NkString("application/json");
 			NkString speechWav; ///< (lot 2) les octets que /v1/audio/speech rend
-			NkString speechHeaders; ///< (voix française) en-têtes ajoutés à la réponse, « X-Voix: nina\r\n » par exemple
+			NkString
+				speechHeaders; ///< (voix française) en-têtes ajoutés à la réponse, « X-Voix: nina\r\n » par exemple
 
 			~FakeEars() {
 				Stop();
 			}
+
 			bool Listen(uint16 first) {
 				(void)net::NkSocket::PlatformInit();
 				for (uint16 p = first; p < first + 60u; ++p) {
-					if (mListen.Create(net::NkAddress::Loopback(p), net::NkSocket::Type::NK_Socket_TCP) != net::NkNetResult::NK_NetResult_OK)
+					if (mListen.Create(net::NkAddress::Loopback(p), net::NkSocket::Type::NK_Socket_TCP) !=
+						net::NkNetResult::NK_NetResult_OK)
 						continue;
 					if (mListen.Listen(8u) != net::NkNetResult::NK_NetResult_OK) {
 						mListen.Close();
@@ -130,13 +139,18 @@ namespace {
 				}
 				return false;
 			}
+
 			bool Start(uint16 first) {
 				if (!Listen(first))
 					return false;
 				mStop.Store(false);
-				mThread = new threading::NkThread([this](void *) { Loop(0.0); });
+				mThread = new threading::NkThread([this](void *) {
+					// Le fil du faux service tourne sur sa boucle.
+					Loop(0.0);
+				});
 				return true;
 			}
+
 			void Stop() {
 				if (mThread) {
 					mStop.Store(true);
@@ -147,36 +161,45 @@ namespace {
 				mListen.Close();
 				mPort = 0u;
 			}
+
 			uint16 Port() const {
 				return mPort;
 			}
+
 			NkString Address() const {
 				return NkString::Format("http://127.0.0.1:%u", static_cast<unsigned>(mPort));
 			}
+
 			uint32 Posts() {
 				threading::NkLockGuard g(mLock);
 				return mPosts;
 			}
+
 			NkString LastFile() {
 				threading::NkLockGuard g(mLock);
 				return mFile;
 			}
+
 			NkString LastLanguage() {
 				threading::NkLockGuard g(mLock);
 				return mLanguage;
 			}
+
 			NkString LastContentType() {
 				threading::NkLockGuard g(mLock);
 				return mContentType;
 			}
+
 			uint32 SpeechPosts() {
 				threading::NkLockGuard g(mLock);
 				return mSpeechPosts;
 			}
+
 			NkString LastSpeechBody() {
 				threading::NkLockGuard g(mLock);
 				return mSpeechBody;
 			}
+
 			/// Sert jusqu'à l'arrêt, ou `deadlineSeconds` (> 0) au plus.
 			void Loop(float64 deadlineSeconds) {
 				NkChrono clock;
@@ -212,14 +235,16 @@ namespace {
 				if (!t.Empty())
 					(void)s.Send(t.CStr(), static_cast<uint32>(t.Length()));
 			}
-			static void Answer(net::NkSocket &s, uint32 status, const NkString &body, const char *type = "application/json",
-							   const char *extra = "") {
+
+			static void Answer(net::NkSocket &s, uint32 status, const NkString &body,
+							   const char *type = "application/json", const char *extra = "") {
 				Send(s, NkString::Format("HTTP/1.1 %u %s\r\nContent-Type: %s\r\nContent-Length: %u\r\n"
 										 "%sConnection: close\r\n\r\n",
 										 static_cast<unsigned>(status), status == 200u ? "OK" : "Error", type,
 										 static_cast<unsigned>(body.Length()), extra));
 				Send(s, body);
 			}
+
 			void Serve(net::NkSocket &s) {
 				NkString raw;
 				char buf[8192];
@@ -345,10 +370,10 @@ namespace {
 	/// (initialisation statique) et ne rend jamais la main au banc : /health, /inference (« enfant <pid> »), /stop
 	/// (il sort, code 0) ; 30 s au plus (code 3) ; « bad » : il meurt aussitôt (code 4).
 	/// ⚠️ POURQUOI PAS UN CAS « --filter= » : l'entrée de Unitest (Jenga/Unitest/Entry/Entry.cpp, UNIT_TEST_SIMPLE_MAIN)
-	/// appelle RunUnitTests(0, nullptr) : les arguments sont IGNORÉS. Le 26/12 à 11 h 29, l'enfant ainsi relancé a rejoué
-	/// TOUT le banc, y compris le cas qui le lance : des dizaines d'enfants (tous arrêtés, par leur chemin, le mien).
-	/// Ici : Win32 et Winsock seuls, sans allocation (l'ordre des initialisations statiques n'est pas garanti), comme
-	/// le faux moteur résident de test_service.cpp.
+	/// appelle RunUnitTests(0, nullptr) : les arguments sont IGNORÉS. Le 26/12 à 11 h 29, l'enfant ainsi relancé a
+	/// rejoué TOUT le banc, y compris le cas qui le lance : des dizaines d'enfants (tous arrêtés, par leur chemin, le
+	/// mien). Ici : Win32 et Winsock seuls, sans allocation (l'ordre des initialisations statiques n'est pas garanti),
+	/// comme le faux moteur résident de test_service.cpp.
 	struct FakeChildRaw {
 			static unsigned Digits(const char *s) {
 				unsigned v = 0u;
@@ -356,11 +381,13 @@ namespace {
 					v = v * 10u + static_cast<unsigned>(*s - '0');
 				return v;
 			}
+
 			static int Put(char *d, int at, const char *s) {
 				while (*s)
 					d[at++] = *s++;
 				return at;
 			}
+
 			static int PutU(char *d, int at, unsigned v) {
 				char t[16];
 				int k = 0;
@@ -372,12 +399,14 @@ namespace {
 					d[at++] = t[--k];
 				return at;
 			}
+
 			static bool Starts(const char *a, const char *b) {
 				while (*b)
 					if (*a++ != *b++)
 						return false;
 				return true;
 			}
+
 			/// « content-length: » sans égard à la casse, dans les `n` premiers octets ; 0 s'il manque.
 			static unsigned ContentLength(const char *h, int n) {
 				const char *k = "content-length:";
@@ -400,6 +429,7 @@ namespace {
 				}
 				return 0u;
 			}
+
 			static void Reply(SOCKET c, unsigned status, const char *body) {
 				int len = 0;
 				while (body[len])
@@ -414,15 +444,16 @@ namespace {
 				(void)send(c, h, n, 0);
 				(void)send(c, body, len, 0);
 			}
+
 			FakeChildRaw() {
 				char v[32] = {};
 				if (GetEnvironmentVariableA("NK_TRANSCRIPTION_FAKE_CHILD", v, sizeof(v)) == 0 || v[0] == 0)
 					return;
 				if (v[0] == 'b')
 					ExitProcess(4u);
-				// (26/12/2026, la carte avec repli) Le RÔLE vient de la ligne de commande (deux commandes, un même banc) :
-				// « --role=carte » répond « carte <pid> » ; « --role=meurt » meurt au « chargement » (code 6), comme un
-				// service de la carte que le pilote refuse.
+				// (26/12/2026, la carte avec repli) Le RÔLE vient de la ligne de commande (deux commandes, un même
+				// banc) : « --role=carte » répond « carte <pid> » ; « --role=meurt » meurt au « chargement » (code 6),
+				// comme un service de la carte que le pilote refuse.
 				const char *line = GetCommandLineA();
 				bool card = false;
 				for (const char *p = line; p && *p; ++p) {
@@ -507,6 +538,7 @@ namespace {
 				ExitProcess(3u);
 			}
 	};
+
 	FakeChildRaw sFakeChild;
 #endif
 
@@ -517,8 +549,8 @@ namespace {
 	NkString BenchJournal() {
 		return Join(WorkDir(), "journal_services.txt");
 	}
-	template <class Client>
-	void Hermetic(Client &c) {
+
+	template <class Client> void Hermetic(Client &c) {
 		c.SetCardCommand(NkString(), 0u);
 		c.SetCardSharing(NkString());
 		c.SetCardMargin(1000u);
@@ -857,7 +889,8 @@ TEST_CASE(NKConverseTranscription, CardFirstThenProcessorFallback) {
 	ASSERT_TRUE_MSG(okC, ec.CStr());
 	ASSERT_FALSE(c.LaunchedOnCard());
 	ASSERT_TRUE(SameText(rcx.text, NkString::Format("enfant %u", static_cast<unsigned>(pidC))));
-	ASSERT_TRUE(c.LaunchNote().Find("n'a pas tenu") != NkString::npos && c.LaunchNote().Find("code 6") != NkString::npos);
+	ASSERT_TRUE(c.LaunchNote().Find("n'a pas tenu") != NkString::npos &&
+				c.LaunchNote().Find("code 6") != NkString::npos);
 	ASSERT_TRUE(stopC);
 	ASSERT_FALSE(upD);
 	ASSERT_TRUE(ed.Find("aucune commande processeur") != NkString::npos);
@@ -866,7 +899,8 @@ TEST_CASE(NKConverseTranscription, CardFirstThenProcessorFallback) {
 	// (voix française) LE REPLI N'EST JAMAIS SILENCIEUX : chaque lancement laisse sa ligne au journal ; les deux replis
 	// (carte pleine, carte morte) commencent par « REPLI », le lancement sur la carte et l'échec n'en sont pas.
 	ASSERT_TRUE(a.JournalPath() == BenchJournal());
-	const NkString journal = NkFile::Exists(BenchJournal().CStr()) ? NkFile::ReadAllText(BenchJournal().CStr()) : NkString();
+	const NkString journal =
+		NkFile::Exists(BenchJournal().CStr()) ? NkFile::ReadAllText(BenchJournal().CStr()) : NkString();
 	uint32 fallbacks = 0u, lines = 0u;
 	for (NkString::SizeType p = journal.Find("REPLI "); p != NkString::npos; p = journal.Find("REPLI ", p + 1u))
 		++fallbacks;
@@ -943,7 +977,8 @@ TEST_CASE(NKConverseTranscription, CardSharingCountsDeclaredPeaks) {
 	const bool goneB = !NkFile::Exists(b.CardDeclarationPath().CStr());
 
 	// 3. Une déclaration de CE service laissée par un mort (pid inexistant) est retirée au lancement suivant.
-	ASSERT_TRUE(NkFile::WriteAllText(b.CardDeclarationPath().CStr(), "1800 Mo, 2026-12-26 09:00, mort (pid 4294967)\n"));
+	ASSERT_TRUE(
+		NkFile::WriteAllText(b.CardDeclarationPath().CStr(), "1800 Mo, 2026-12-26 09:00, mort (pid 4294967)\n"));
 	NkTranscriptionClient c;
 	client(c);
 	NkString ec;
@@ -1034,7 +1069,8 @@ TEST_CASE(NKConverseTranscription, SpeechReturnsCheckedWav) {
 
 // ── LA RÉPONSE DIT QUELLE VOIX A PARLÉ (voix française, 26/12/2026) ─────────────────────────────────────────────
 // Le service rend « X-Voix » et « X-Moteur » : le client les rapporte tels quels, sans les deviner. Un service qui ne
-// les rend pas (l'ancien) laisse les deux vides, jamais « nina » par défaut. Contre-épreuve : NK_SPEECH_MUTATION=voix-ignoree.
+// les rend pas (l'ancien) laisse les deux vides, jamais « nina » par défaut. Contre-épreuve :
+// NK_SPEECH_MUTATION=voix-ignoree.
 TEST_CASE(NKConverseTranscription, SpeechReportsVoiceAndEngine) {
 	FakeEars fake;
 	const NkVector<nk_uint8> w = MakeWav(24000u, 0.5);
@@ -1192,8 +1228,9 @@ TEST_CASE(NKConverseTranscription, SpeechMeasureSet) {
 	NkString e;
 	ASSERT_TRUE_MSG(c.EnsureRunning(e, 600000u), e.CStr());
 	// (voix française) Où le service est parti et pourquoi : la mesure le garde à côté de ses WAV.
-	ASSERT_TRUE(NkFile::WriteAllText(Join(NkString(dir), "lancement.txt").CStr(),
-									 (NkString(c.LaunchedOnCard() ? "carte\t" : "processeur\t") + c.LaunchNote() + "\n").CStr()));
+	ASSERT_TRUE(NkFile::WriteAllText(
+		Join(NkString(dir), "lancement.txt").CStr(),
+		(NkString(c.LaunchedOnCard() ? "carte\t" : "processeur\t") + c.LaunchNote() + "\n").CStr()));
 	NkString index;
 	NkString::SizeType p = 0u;
 	uint32 lines = 0u;
@@ -1225,7 +1262,8 @@ TEST_CASE(NKConverseTranscription, SpeechMeasureSet) {
 		index.Append(id);
 		index.Append(NkString::Format("\t%d\t%.3f\t%.3f\t", r.ok ? 1 : 0, r.info.seconds, r.elapsedSeconds));
 		index.Append(why);
-		// (voix française) après l'erreur, pour les lecteurs d'avant : la voix et le moteur que le SERVICE dit avoir pris.
+		// (voix française) après l'erreur, pour les lecteurs d'avant : la voix et le moteur que le SERVICE dit avoir
+		// pris.
 		index.Append("\t");
 		index.Append(r.voice);
 		index.Append("\t");

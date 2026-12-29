@@ -1,7 +1,13 @@
 #pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+
+#ifndef __NKENTSEU_NKCONVERSE_NKCONVERSELOCALCALLBACK_H__
+#define __NKENTSEU_NKCONVERSE_NKCONVERSELOCALCALLBACK_H__
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
-// NkConverseLocalCallback.h — L'ADRESSE DE RETOUR LOCALE D'UNE CONNEXION PAR LE NAVIGATEUR (11/12/2026, connexion-ia-3).
+// NkConverseLocalCallback.h — L'ADRESSE DE RETOUR LOCALE D'UNE CONNEXION PAR LE NAVIGATEUR (11/12/2026).
+//
 //
 // Rodolf (11/12) : « on clique sur un lien, ça nous conduit sur la page web pour valider ». Quand le fournisseur
 // accepte une adresse de retour locale (RFC 8252 : http sur 127.0.0.1, tout port), la page renvoie le navigateur sur
@@ -67,6 +73,7 @@ namespace nkentseu::converse {
 			}
 			return o;
 		}
+
 		/**
 		 * @fn Parameter
 		 * @brief Lit la valeur d'un paramètre dans une chaîne de requête « a=1&b=2 », décodée.
@@ -91,6 +98,7 @@ namespace nkentseu::converse {
 			}
 			return false;
 		}
+
 		/**
 		 * @fn Number
 		 * @brief Écrit un entier non signé en décimal.
@@ -109,7 +117,7 @@ namespace nkentseu::converse {
 				b[i] = r[n - 1u - i];
 			return NkString(b);
 		}
-	} // namespace retourdetail
+	} // namespace callbackdetail
 
 	/**
 	 * @class NkOAuthLocalCallback
@@ -121,6 +129,7 @@ namespace nkentseu::converse {
 			NkOAuthLocalCallback() = default;
 			NkOAuthLocalCallback(const NkOAuthLocalCallback &) = delete;
 			NkOAuthLocalCallback &operator=(const NkOAuthLocalCallback &) = delete;
+
 			~NkOAuthLocalCallback() {
 				Stop();
 			}
@@ -141,7 +150,8 @@ namespace nkentseu::converse {
 				mPath = path ? path : "/callback";
 				(void)net::NkSocket::PlatformInit();
 				for (uint16 p = first; p < first + 40u; ++p) {
-					if (mListener.Create(net::NkAddress::Loopback(p), net::NkSocket::Type::NK_Socket_TCP) != net::NkNetResult::NK_NetResult_OK)
+					if (mListener.Create(net::NkAddress::Loopback(p), net::NkSocket::Type::NK_Socket_TCP) !=
+						net::NkNetResult::NK_NetResult_OK)
 						continue;
 					if (mListener.Listen(4u) != net::NkNetResult::NK_NetResult_OK) {
 						mListener.Close();
@@ -153,6 +163,7 @@ namespace nkentseu::converse {
 				}
 				return mPort != 0u;
 			}
+
 			/**
 			 * @fn Stop
 			 * @brief Ferme l'écoute et toutes les connexions en cours.
@@ -164,6 +175,7 @@ namespace nkentseu::converse {
 				mListener.Close();
 				mPort = 0u;
 			}
+
 			/**
 			 * @fn Active
 			 * @brief Dit si l'écoute est ouverte.
@@ -172,6 +184,7 @@ namespace nkentseu::converse {
 			bool Active() const {
 				return mPort != 0u;
 			}
+
 			/**
 			 * @fn Address
 			 * @brief L'adresse de retour à donner au fournisseur : « http://127.0.0.1:<port><chemin> ».
@@ -212,9 +225,9 @@ namespace nkentseu::converse {
 					const net::NkNetResult r = c.s.Recv(b, sizeof(b), read);
 					if (r == net::NkNetResult::NK_NetResult_OK && read > 0u)
 						c.raw.Append(b, static_cast<NkString::SizeType>(read));
-					// NkSocket : « rien à lire » (non bloquant) rend OK et 0 octet ; le pair qui ferme rend NOT_CONNECTED.
-					// Avant (faux : un client lent était fermé dès qu'il n'avait rien envoyé pendant un sondage) :
-					// const bool ferme = (r == net::NkNetResult::NK_NetResult_OK && lu == 0u);
+					// NkSocket : « rien à lire » (non bloquant) rend OK et 0 octet ; le pair qui ferme rend
+					// NOT_CONNECTED. Avant (faux : un client lent était fermé dès qu'il n'avait rien envoyé pendant un
+					// sondage) : const bool ferme = (r == net::NkNetResult::NK_NetResult_OK && lu == 0u);
 					const bool closed = r != net::NkNetResult::NK_NetResult_OK;
 					const bool old = c.clock.Elapsed().ToSeconds() > 15.0;
 					// La requête ENTIÈRE (jusqu'à la ligne vide) avant de répondre : fermer une connexion dont des
@@ -248,17 +261,22 @@ namespace nkentseu::converse {
 					NkString raw;
 					NkChrono clock;
 			};
+
 			net::NkSocket mListener;
 			uint16 mPort = 0u;
 			NkString mState, mPath;
 			NkVector<Client> mClients;
 
 			static void Reply(net::NkSocket &s, const char *status, const char *message) {
-				const NkString body = NkString("<!DOCTYPE html><html lang=\"fr\"><head><meta charset=\"utf-8\"><title>Connexion</title></head>"
-												"<body style=\"font-family:sans-serif;margin:3em\"><p>") +
-									   message + "</p></body></html>";
-				const NkString t = NkString("HTTP/1.1 ") + status + "\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: " +
-								   callbackdetail::Number(static_cast<uint32>(body.Length())) + "\r\nConnection: close\r\nCache-Control: no-store\r\n\r\n" + body;
+				const NkString body =
+					NkString(
+						"<!DOCTYPE html><html lang=\"fr\"><head><meta charset=\"utf-8\"><title>Connexion</title></head>"
+						"<body style=\"font-family:sans-serif;margin:3em\"><p>") +
+					message + "</p></body></html>";
+				const NkString t = NkString("HTTP/1.1 ") + status +
+								   "\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: " +
+								   callbackdetail::Number(static_cast<uint32>(body.Length())) +
+								   "\r\nConnection: close\r\nCache-Control: no-store\r\n\r\n" + body;
 				(void)s.SetNonBlocking(false);
 				(void)s.Send(t.CStr(), static_cast<uint32>(t.Length()));
 			}
@@ -285,9 +303,11 @@ namespace nkentseu::converse {
 				NkString state, err;
 				(void)callbackdetail::Parameter(req, "state", state);
 				const char *mut = env::GetEnvVar("NK_CONVERSE_MUTATION");
-				const bool withoutState = mut && NkString(mut) == "retour-sans-etat"; // CONTRE-EPREUVE : la garde est levée
+				const bool withoutState =
+					mut && NkString(mut) == "retour-sans-etat"; // CONTRE-EPREUVE : la garde est levée
 				if (!withoutState && state != mState) {
-					Reply(c.s, "400 Bad Request", "Ce retour ne correspond à aucune connexion en cours : il est ignoré.");
+					Reply(c.s, "400 Bad Request",
+						  "Ce retour ne correspond à aucune connexion en cours : il est ignoré.");
 					error = "Retour refusé : l'état ne correspond pas (une autre page a tenté de répondre).";
 					return true;
 				}
@@ -315,6 +335,7 @@ namespace nkentseu::converse {
 		static NkOAuthLocalCallback r;
 		return r;
 	}
+
 	/**
 	 * @fn NkOAuthStartCallback
 	 * @brief Démarre l'écoute de l'application et donne l'adresse de retour (service NkAiConnexionServices du kit).
@@ -328,6 +349,7 @@ namespace nkentseu::converse {
 		address = NkOAuthAppCallback().Address();
 		return true;
 	}
+
 	/**
 	 * @fn NkOAuthProbeCallback
 	 * @brief Sonde l'écoute de l'application (voir NkOAuthLocalCallback::Probe).
@@ -338,6 +360,7 @@ namespace nkentseu::converse {
 	inline bool NkOAuthProbeCallback(NkString &code, NkString &error) {
 		return NkOAuthAppCallback().Probe(code, error);
 	}
+
 	/**
 	 * @fn NkOAuthStopCallback
 	 * @brief Ferme l'écoute de l'application.
@@ -347,3 +370,5 @@ namespace nkentseu::converse {
 	}
 
 } // namespace nkentseu::converse
+
+#endif // __NKENTSEU_NKCONVERSE_NKCONVERSELOCALCALLBACK_H__

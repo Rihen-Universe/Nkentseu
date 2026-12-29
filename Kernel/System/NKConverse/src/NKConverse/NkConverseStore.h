@@ -1,7 +1,12 @@
 #pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+
+#ifndef __NKENTSEU_NKCONVERSE_NKCONVERSESTORE_H__
+#define __NKENTSEU_NKCONVERSE_NKCONVERSESTORE_H__
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
-// NkConverseStore.h — LE MAGASIN DE MODÈLES, CONNU DE TOUTES NOS APPLICATIONS (19/12/2026, ilyana-partout-1).
+// NkConverseStore.h — LE MAGASIN DE MODÈLES, CONNU DE TOUTES NOS APPLICATIONS (19/12/2026).
 //
 // LA DEMANDE (Rodolf, 19/12/2026 02:48) : « [Ilyana] integrer par defaut dans tout nos applications. et nos
 // applications doivent avoir un moyent a eux de trouver nos agent soit depuis un dossier partager ou pas. » puis
@@ -14,7 +19,8 @@
 //      b. les dossiers EN PLUS, en lecture : `NK_IA_MODELES_PLUS` (séparés par `;`) puis `<a>/dossiers.txt` (une
 //         ligne par dossier) : un dossier PARTAGÉ, sur le réseau compris (`\\PC\partage\modeles`, `/Volumes/...`) ;
 //      c. le kit portable : `<dossier de l'exécutable>/modeles` ;
-//      d. Ollama, en lecture seule : `OLLAMA_MODELS`, sinon `<home>/.ollama/models` (ses manifestes JSON lus tels quels).
+//      d. Ollama, en lecture seule : `OLLAMA_MODELS`, sinon `<home>/.ollama/models` (ses manifestes JSON lus tels
+//      quels).
 //   2. LE MANIFESTE, `<magasin>/manifestes/<nom>/<etiquette>`, au format texte de la maison (`cle = valeur`) : nom,
 //      etiquette, format (gguf | adaptateur | points), architecture, base (le `nom:etiquette` du modèle de base d'un
 //      adaptateur), licence, capacites, contexte, priorite, moteur, description, et une ligne par fichier :
@@ -25,7 +31,7 @@
 //      le modèle est « incomplet », il se liste avec son motif et n'est jamais choisi.
 //   4. LE DÉFAUT : `NK_IA_MODELE` > `defaut = ` de `<a>/reglages.txt` > le modèle complet de plus haute `priorite`
 //      (> 0 ; Ilyana porte 100) > RIEN : l'application garde son modèle d'avant (qwen2.5...), rien ne casse.
-//      (25/12/2026, ilyana-outils-1) UNE DEMANDE EXPLICITE ABSENTE N'EST JAMAIS REMPLACÉE EN SILENCE. Si la PREMIÈRE
+//      (25/12/2026) UNE DEMANDE EXPLICITE ABSENTE N'EST JAMAIS REMPLACÉE EN SILENCE. Si la PREMIÈRE
 //      demande écrite (NK_IA_MODELE, sinon `defaut = `) nomme un modèle introuvable ou incomplet (« ilyana:v3 » et le
 //      disque E: débranché), le défaut rendu est CE NOM, et `pourquoi` commence par « REFUS » : l'application le
 //      demande à son service, qui le refuse EN LE NOMMANT (404 « model "ilyana:v3" not found », NK_MODELE_ABSENT ;
@@ -54,14 +60,14 @@
 #include "NKFileSystem/NkFile.h"
 #include "NKFileSystem/NkPath.h"
 #include "NKPlatform/NkEnv.h"
-// (19/12/2026, ilyana-partout-2) Le pid du service (service.txt) : windows.h passe par NkConverse.h, qui tient l'ordre
+// (19/12/2026) Le pid du service (service.txt) : windows.h passe par NkConverse.h, qui tient l'ordre
 // winsock2.h puis windows.h une seule fois pour tout le module.
 #include "NKConverse/NkConverse.h"
 #if !defined(_WIN32)
-	#include <errno.h>
-	#include <signal.h>
-	#include <sys/types.h>
-	#include <unistd.h>
+#include <errno.h>
+#include <signal.h>
+#include <sys/types.h>
+#include <unistd.h>
 #endif
 
 namespace nkentseu::converse {
@@ -77,9 +83,9 @@ namespace nkentseu::converse {
 	 */
 	enum class NkAIStoreSource : uint8 {
 		NK_AIStoreSource_User = 0, ///< le magasin de l'utilisateur (on y écrit)
-		NK_AIStoreSource_Extra,			///< un dossier en plus : partagé, réseau (lecture)
-		NK_AIStoreSource_Portable,		///< à côté de l'exécutable (kit portable, lecture)
-		NK_AIStoreSource_Ollama			///< le magasin d'Ollama (lecture seule, ses manifestes JSON)
+		NK_AIStoreSource_Extra,	   ///< un dossier en plus : partagé, réseau (lecture)
+		NK_AIStoreSource_Portable, ///< à côté de l'exécutable (kit portable, lecture)
+		NK_AIStoreSource_Ollama	   ///< le magasin d'Ollama (lecture seule, ses manifestes JSON)
 	};
 
 	/**
@@ -90,10 +96,14 @@ namespace nkentseu::converse {
 	 */
 	inline const char *NkAIStoreSourceName(NkAIStoreSource s) {
 		switch (s) {
-			case NkAIStoreSource::NK_AIStoreSource_User: return "utilisateur";
-			case NkAIStoreSource::NK_AIStoreSource_Extra: return "partagé";
-			case NkAIStoreSource::NK_AIStoreSource_Portable: return "portable";
-			case NkAIStoreSource::NK_AIStoreSource_Ollama: return "ollama";
+			case NkAIStoreSource::NK_AIStoreSource_User:
+				return "utilisateur";
+			case NkAIStoreSource::NK_AIStoreSource_Extra:
+				return "partagé";
+			case NkAIStoreSource::NK_AIStoreSource_Portable:
+				return "portable";
+			case NkAIStoreSource::NK_AIStoreSource_Ollama:
+				return "ollama";
 		}
 		return "?";
 	}
@@ -120,6 +130,7 @@ namespace nkentseu::converse {
 			const char *v = env::GetEnvVar(name);
 			return (v && *v) ? NkString(v) : NkString();
 		}
+
 		/**
 		 * @fn Mutation
 		 * @brief Dit si une contre-épreuve du magasin est demandée (NK_IA_MAGASIN_MUTATION).
@@ -130,6 +141,7 @@ namespace nkentseu::converse {
 			const char *v = env::GetEnvVar("NK_IA_MAGASIN_MUTATION");
 			return v && NkString(v) == name;
 		}
+
 		/**
 		 * @fn IsBlank
 		 * @brief Dit si un caractère est un blanc (espace, tabulation, retour chariot, saut de ligne).
@@ -139,6 +151,7 @@ namespace nkentseu::converse {
 		inline bool IsBlank(char c) {
 			return c == ' ' || c == '\t' || c == '\r' || c == '\n';
 		}
+
 		/**
 		 * @fn Trim
 		 * @brief Retire les blancs au début et à la fin d'un texte.
@@ -155,6 +168,7 @@ namespace nkentseu::converse {
 				--n;
 			return s.SubStr(static_cast<NkString::SizeType>(d), static_cast<NkString::SizeType>(n - d));
 		}
+
 		/**
 		 * @fn Join
 		 * @brief Joint un chemin et un nom (NkPath).
@@ -165,6 +179,7 @@ namespace nkentseu::converse {
 		inline NkString Join(const NkString &a, const char *b) {
 			return (NkPath(a.CStr()) / b).ToString();
 		}
+
 		/**
 		 * @fn Key
 		 * @brief La forme d'un chemin qui sert à comparer : « / » partout, sans « / » final, en minuscules.
@@ -184,6 +199,7 @@ namespace nkentseu::converse {
 				o.PopBack();
 			return o;
 		}
+
 		/**
 		 * @fn LastChunk
 		 * @brief Le dernier élément d'un chemin, sans les séparateurs de fin.
@@ -200,6 +216,7 @@ namespace nkentseu::converse {
 				--d;
 			return path.SubStr(static_cast<NkString::SizeType>(d), static_cast<NkString::SizeType>(n - d));
 		}
+
 		/**
 		 * @fn ParseInteger
 		 * @brief Lit un entier décimal, éventuellement négatif, sans aucun autre caractère.
@@ -225,6 +242,7 @@ namespace nkentseu::converse {
 			v = less ? -r : r;
 			return true;
 		}
+
 		/**
 		 * @fn FormatInteger
 		 * @brief Écrit un entier signé en décimal.
@@ -245,6 +263,7 @@ namespace nkentseu::converse {
 				t[--i] = '-';
 			return NkString(t + i);
 		}
+
 		/**
 		 * @fn IsSafeName
 		 * @brief Dit si un nom ou une étiquette est sûr : non vide, fait de [a-z0-9._-], sans « .. ».
@@ -262,6 +281,7 @@ namespace nkentseu::converse {
 			}
 			return true;
 		}
+
 		/**
 		 * @fn Lines
 		 * @brief Les lignes d'un texte, rognées, sans les lignes vides ni les commentaires « # ».
@@ -286,6 +306,7 @@ namespace nkentseu::converse {
 				}
 			}
 		}
+
 		/**
 		 * @fn Add
 		 * @brief Ajoute un dossier à la liste, sauf s'il y est déjà (même chemin, comparé par Cle).
@@ -307,7 +328,7 @@ namespace nkentseu::converse {
 			d.exists = NkDirectory::Exists(c.CStr());
 			out.PushBack(d);
 		}
-	} // namespace magasindetail
+	} // namespace storedetail
 
 	/**
 	 * @fn NkAIUserStore
@@ -361,7 +382,8 @@ namespace nkentseu::converse {
 					Add(out, plus[i], NkAIStoreSource::NK_AIStoreSource_Extra);
 			}
 		}
-		Add(out, Join(NkPath::GetExecutableDirectory().ToString(), "modeles"), NkAIStoreSource::NK_AIStoreSource_Portable);
+		Add(out, Join(NkPath::GetExecutableDirectory().ToString(), "modeles"),
+			NkAIStoreSource::NK_AIStoreSource_Portable);
 		Add(out, NkAIOllamaStore(), NkAIStoreSource::NK_AIStoreSource_Ollama);
 	}
 
@@ -375,11 +397,11 @@ namespace nkentseu::converse {
 	 * @ingroup ConverseModule
 	 */
 	struct NkAIModelFile {
-			NkString role;		///< « poids », « adaptateur », « vision », « licence »...
-			NkString hash; ///< 64 chiffres hexadécimaux (SHA-256), vide = non calculée
-			int64 size = 0;	///< octets ; 0 = non vérifiée
-			NkString path;	///< le chemin DÉCLARÉ (externe, lu seulement) ; vide = seulement dans les blobs
-			NkString resolved;	///< où il a été TROUVÉ (blob ou chemin déclaré) ; vide = absent
+			NkString role;	   ///< « poids », « adaptateur », « vision », « licence »...
+			NkString hash;	   ///< 64 chiffres hexadécimaux (SHA-256), vide = non calculée
+			int64 size = 0;	   ///< octets ; 0 = non vérifiée
+			NkString path;	   ///< le chemin DÉCLARÉ (externe, lu seulement) ; vide = seulement dans les blobs
+			NkString resolved; ///< où il a été TROUVÉ (blob ou chemin déclaré) ; vide = absent
 			bool present = false;
 	};
 
@@ -397,14 +419,14 @@ namespace nkentseu::converse {
 			NkString base;		   ///< adaptateur : le `nom:etiquette` de sa base
 			NkString licence;
 			NkString capabilities; ///< « discuter, outils, raisonner, francais »
-			NkString engine;	///< ollama | nkinfer : qui sait l'exécuter
+			NkString engine;	   ///< ollama | nkinfer : qui sait l'exécuter
 			NkString description;
 			int32 context = 0;
 			int32 priority = 0; ///< > 0 : candidat au défaut ; la plus haute gagne
 			NkVector<NkAIModelFile> files;
 			// Rempli par la recherche :
 			NkString manifest; ///< le fichier du manifeste
-			NkString store;	///< le dossier du magasin où il a été trouvé
+			NkString store;	   ///< le dossier du magasin où il a été trouvé
 			NkAIStoreSource source = NkAIStoreSource::NK_AIStoreSource_User;
 			bool full = false;
 			NkString pattern; ///< pourquoi il est incomplet
@@ -417,6 +439,7 @@ namespace nkentseu::converse {
 			NkString FullName() const {
 				return name + ":" + label;
 			}
+
 			/**
 			 * @fn File
 			 * @brief Le fichier du modèle qui a un rôle donné.
@@ -597,6 +620,7 @@ namespace nkentseu::converse {
 				}
 			return false;
 		}
+
 		/**
 		 * @fn Ranger
 		 * @brief Range un modèle trouvé : s'il y est déjà, le premier trouvé gagne.
@@ -611,6 +635,7 @@ namespace nkentseu::converse {
 			else if (Mutation("dernier-gagne"))
 				ms[at] = m;
 		}
+
 		/**
 		 * @fn ReadOurManifests
 		 * @brief Lit les manifestes d'un dossier du magasin (manifestes/<nom>/<étiquette>) et range les modèles.
@@ -638,6 +663,7 @@ namespace nkentseu::converse {
 				}
 			}
 		}
+
 		/**
 		 * @fn RoleOllama
 		 * @brief Traduit un type de couche d'Ollama en rôle de fichier.
@@ -655,6 +681,7 @@ namespace nkentseu::converse {
 				return "licence";
 			return nullptr;
 		}
+
 		/**
 		 * @fn ReadOllama
 		 * @brief Lit les manifestes JSON d'Ollama (manifests/<hôte>/<espace>/<modèle>/<étiquette>), sans jamais les
@@ -716,6 +743,7 @@ namespace nkentseu::converse {
 				}
 			}
 		}
+
 		/**
 		 * @fn Resolve
 		 * @brief Trouve un fichier de modèle : d'abord dans les blobs de tous les magasins (par empreinte), puis au
@@ -742,7 +770,7 @@ namespace nkentseu::converse {
 				return;
 			f.present = true;
 		}
-	} // namespace magasindetail
+	} // namespace storedetail
 
 	/**
 	 * @fn NkAIResolveModels
@@ -762,8 +790,9 @@ namespace nkentseu::converse {
 				Resolve(f, ds);
 				if (!f.present && m.full) {
 					m.full = false;
-					m.pattern = f.resolved.Empty() ? NkString("fichier « ") + f.role + " » introuvable"
-											   : NkString("fichier « ") + f.role + " » de mauvaise taille (" + f.resolved + ")";
+					m.pattern = f.resolved.Empty()
+									? NkString("fichier « ") + f.role + " » introuvable"
+									: NkString("fichier « ") + f.role + " » de mauvaise taille (" + f.resolved + ")";
 				}
 			}
 		}
@@ -891,15 +920,15 @@ namespace nkentseu::converse {
 					*why = NkString("choisi par ") + origins[k] + note;
 				return ms[static_cast<usize>(i)].FullName();
 			}
-			// (25/12/2026, ilyana-outils-1) LA DEMANDE ABSENTE EST RENDUE, NOMMÉE, jamais remplacée par la suivante
+			// (25/12/2026) LA DEMANDE ABSENTE EST RENDUE, NOMMÉE, jamais remplacée par la suivante
 			// (voir l'en-tête, point 4). L'ancien chemin (on notait, puis on retombait sur la demande suivante ou la
 			// priorité) reste ci-dessous, seulement sous la contre-épreuve « demande-absente-repli ».
 			if (!Mutation("demande-absente-repli")) {
 				if (why) {
 					*why = NkString("REFUS : « ") + requests[k] + " », demandé par " + origins[k] + ", est " +
-								(i < 0 ? NkString("introuvable dans le magasin")
-									   : NkString("incomplet (") + ms[static_cast<usize>(i)].pattern + ")") +
-								" ; aucun autre modèle n'est pris à sa place";
+						   (i < 0 ? NkString("introuvable dans le magasin")
+								  : NkString("incomplet (") + ms[static_cast<usize>(i)].pattern + ")") +
+						   " ; aucun autre modèle n'est pris à sa place";
 				}
 				return i >= 0 ? ms[static_cast<usize>(i)].FullName() : requests[k];
 			}
@@ -939,7 +968,7 @@ namespace nkentseu::converse {
 		return NkAIDefaultModel(ms, why);
 	}
 
-	/// (25/12/2026, ilyana-outils-1) Le défaut rendu par NkIaModeleParDefaut est-il une DEMANDE ABSENTE (introuvable,
+	/// (25/12/2026) Le défaut rendu par NkIaModeleParDefaut est-il une DEMANDE ABSENTE (introuvable,
 	/// ou incomplet) ? Ses lecteurs ne l'indexent alors pas comme un modèle du magasin : ils le demandent tel quel à
 	/// un service, qui le refuse en le nommant. `index` reçoit sa place (-1 : introuvable).
 	inline bool NkIaRequestedModelMissing(const NkVector<NkAIModel> &ms, const NkString &name, int32 &index) {
@@ -1059,7 +1088,7 @@ namespace nkentseu::converse {
 	}
 
 	// ═══════════════════════════════════════════════════════════════════════
-	//  (19/12/2026, ilyana-partout-2) LE FICHIER DU SERVICE : service.txt
+	//  (19/12/2026) LE FICHIER DU SERVICE : service.txt
 	// ═══════════════════════════════════════════════════════════════════════
 	/**
 	 * @fn NkAICurrentPid
@@ -1130,3 +1159,5 @@ namespace nkentseu::converse {
 	}
 
 } // namespace nkentseu::converse
+
+#endif // __NKENTSEU_NKCONVERSE_NKCONVERSESTORE_H__

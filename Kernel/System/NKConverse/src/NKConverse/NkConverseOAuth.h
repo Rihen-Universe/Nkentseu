@@ -1,5 +1,10 @@
 #pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+
+#ifndef __NKENTSEU_NKCONVERSE_NKCONVERSEOAUTH_H__
+#define __NKENTSEU_NKCONVERSE_NKCONVERSEOAUTH_H__
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkConverseOAuth.h — L'ECHANGE D'UN CODE OAUTH (PKCE) CONTRE UNE CLE (06/12/2026).
 //
@@ -41,6 +46,7 @@ namespace nkentseu {
 					}
 				}
 			}
+
 			/**
 			 * @fn Field
 			 * @brief Lit la valeur texte d'un champ JSON par une recherche simple, sans analyseur.
@@ -72,6 +78,7 @@ namespace nkentseu {
 				}
 				return false;
 			}
+
 			/**
 			 * @fn Clear
 			 * @brief Écrase de zéros le contenu d'une chaîne, puis la vide, pour ne pas laisser un secret en mémoire.
@@ -141,3 +148,5 @@ namespace nkentseu {
 
 	} // namespace converse
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKCONVERSE_NKCONVERSEOAUTH_H__

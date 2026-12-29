@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // -----------------------------------------------------------------------------
 // Banc d'Ilyana v3 dans nos outils (25/12/2026) : NkConverseMagasin.h (NkIaModeleParDefaut,
 // NkIaRequestedModelMissing) et ses lecteurs de NkConverseFournisseurs.h (NkIaDefautLocal pour le panneau IA du kit,
@@ -27,11 +29,14 @@ namespace {
 	bool Has(const NkString &s, const char *part) {
 		return s.Find(part) != NkString::npos;
 	}
+
 	NkString Join(const NkString &a, const char *b) {
 		return (NkPath(a.CStr()) / b).ToString();
 	}
+
 	NkString Prepare(const char *name) {
-		const NkString r = Join(NkDirectory::GetTempDirectory().ToString(), (NkString("nkconverse_demande_absente_") + name).CStr());
+		const NkString r =
+			Join(NkDirectory::GetTempDirectory().ToString(), (NkString("nkconverse_demande_absente_") + name).CStr());
 		if (NkDirectory::Exists(r.CStr()))
 			NkDirectory::Delete(r.CStr(), true);
 		NkDirectory::CreateRecursive(Join(r, "u").CStr());
@@ -43,6 +48,7 @@ namespace {
 		env::SetEnvVar("NK_IA_COMMANDE", Join(r, "absent.exe").CStr());
 		return r;
 	}
+
 	void Finish(const NkString &r) {
 		env::SetEnvVar("NK_IA_MODELES", "");
 		env::SetEnvVar("NK_IA_MODELES_PLUS", "");
@@ -52,13 +58,16 @@ namespace {
 		env::SetEnvVar("NK_IA_COMMANDE", "");
 		NkDirectory::Delete(r.CStr(), true);
 	}
+
 	void WriteText(const NkString &path, const char *text) {
 		NkDirectory::CreateRecursive(NkPath(path.CStr()).GetParent().ToString().CStr());
 		NkFile::WriteAllText(path.CStr(), text);
 	}
+
 	/// Un modèle de NOTRE moteur (nkinfer) aux petits « poids » de texte, comme les vrais manifestes du magasin :
 	/// la base Bolt E4B (gguf), puis les adaptateurs d'Ilyana sur elle.
-	bool Declare(const NkString &r, const char *name, const char *format, int32 priority, const char *base, NkString *file = nullptr) {
+	bool Declare(const NkString &r, const char *name, const char *format, int32 priority, const char *base,
+				 NkString *file = nullptr) {
 		const NkString weights = Join(r, (NkString(name) + ".gguf").CStr());
 		WriteText(weights, name);
 		if (file)
@@ -77,12 +86,14 @@ namespace {
 		NkString err;
 		return NkAIDeclareModel(m, Join(r, "u"), err);
 	}
+
 	const NkProviderSettings *Provider(const NkVector<NkProviderSettings> &fs, const char *id) {
 		for (usize i = 0; i < fs.Size(); ++i)
 			if (fs[i].id == id)
 				return &fs[i];
 		return nullptr;
 	}
+
 	NkProviderSettings ToService(const NkString &address, const char *model) {
 		NkProviderSettings f;
 		f.id = NkString("nos-modeles");
@@ -91,6 +102,7 @@ namespace {
 		f.model = NkString(model);
 		return f;
 	}
+
 	NkAIRequest Question(const char *text) {
 		NkAIRequest q;
 		NkAIMessage m;
@@ -173,10 +185,11 @@ TEST_CASE(NKConverseDemandeAbsente, ServiceNamesTheModel) {
 	svc.engines.PushBack(&engine);
 	NkString err;
 	ASSERT_TRUE(svc.Start(0u, err));
-	// a. v3 pas encore déclarée : refus nommé (le texte d'Ollama, lu comme NK_MODELE_ABSENT), aucune réponse d'un autre.
+	// a. v3 pas encore déclarée : refus nommé (le texte d'Ollama, lu comme NK_MODELE_ABSENT), aucune réponse d'un
+	// autre.
 	NkAIResponse rep;
 	ASSERT_FALSE(NkAIChat(ToService(svc.Address(), "ilyana:v3"), NkString(), Question("Qui es-tu ?"), rep,
-							  [](const NkString &) {}));
+						  [](const NkString &) {}));
 	ASSERT_TRUE(rep.diag == NkAIDiagnosis::NK_AIDiagnosis_No_Model);
 	ASSERT_TRUE(Has(rep.error, "ilyana:v3"));
 	ASSERT_TRUE(Has(rep.error, "NKIa liste") && !Has(rep.error, "ollama pull")); // pas le faux conseil d'Ollama
@@ -186,14 +199,15 @@ TEST_CASE(NKConverseDemandeAbsente, ServiceNamesTheModel) {
 	ASSERT_TRUE(Declare(r, "ilyana:v3", "adaptateur", 0, "nemotron-bolt:e4b"));
 	NkVector<NkConverseModelInfo> list;
 	NkString reason;
-	ASSERT_TRUE(NkAIListModels(ToService(svc.Address(), "ilyana:v3"), NkString(), list, reason) == NkAIDiagnosis::NK_AIDiagnosis_OK);
+	ASSERT_TRUE(NkAIListModels(ToService(svc.Address(), "ilyana:v3"), NkString(), list, reason) ==
+				NkAIDiagnosis::NK_AIDiagnosis_OK);
 	bool seen = false;
 	for (usize i = 0; i < list.Size(); ++i)
 		seen = seen || list[i].name == "ilyana:v3";
 	ASSERT_TRUE(seen);
 	NkAIResponse rep2;
 	ASSERT_TRUE(NkAIChat(ToService(svc.Address(), "ilyana:v3"), NkString(), Question("Qui es-tu ?"), rep2,
-							 [](const NkString &) {}));
+						 [](const NkString &) {}));
 	ASSERT_TRUE(Has(rep2.text, "ilyana:v3"));
 	// c. Le défaut du magasin n'a pas bougé.
 	NkVector<NkAIModel> ms;

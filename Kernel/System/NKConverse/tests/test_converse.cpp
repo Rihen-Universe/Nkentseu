@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // -----------------------------------------------------------------------------
 // Suite de NKConverse (13/12/2026). Avant elle, le module n'etait eprouve que par les bancs
 // des applications. Ici : rien de reseau, aucun service payant ; des fichiers locaux
@@ -19,13 +21,16 @@ namespace {
 	bool Equals(const NkString &s, const char *expected) {
 		return strcmp(s.Data() ? s.Data() : "", expected) == 0;
 	}
+
 	bool Contains(const NkString &s, const char *chunk) {
 		return strstr(s.Data() ? s.Data() : "", chunk) != nullptr;
 	}
+
 	void Clean(const char *path) {
 		if (NkFile::Exists(path))
 			NkFile::Delete(path);
 	}
+
 	NkConverseRequest Request(const char *prompt, const char *catalog, const char *doc, const char *request) {
 		NkConverseRequest r;
 		r.prompt = NkString(prompt);

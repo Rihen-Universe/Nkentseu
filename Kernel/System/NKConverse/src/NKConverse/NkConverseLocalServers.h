@@ -1,7 +1,12 @@
 #pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+
+#ifndef __NKENTSEU_NKCONVERSE_NKCONVERSELOCALSERVERS_H__
+#define __NKENTSEU_NKCONVERSE_NKCONVERSELOCALSERVERS_H__
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
-// NkConverseLocalServers.h — CHERCHER LES SERVEURS DE MODÈLES DE CETTE MACHINE (11/12/2026, connexion-ia-3).
+// NkConverseLocalServers.h — CHERCHER LES SERVEURS DE MODÈLES DE CETTE MACHINE (11/12/2026).
 //
 // Rodolf (11/12) : « le modèle local reste le défaut ». Ollama (11434), LM Studio (1234), llama.cpp (8080) et vLLM
 // (8000) écoutent sur 127.0.0.1 ; on les cherche à LEUR adresse connue, par la question qui liste leurs modèles
@@ -64,6 +69,7 @@ namespace nkentseu::converse {
 		inline bool IsLocal(const char *a) {
 			return a && NkString(a).StartsWith("http://127.0.0.1:");
 		}
+
 		/**
 		 * @fn Number
 		 * @brief Écrit un entier non signé en décimal, sans bibliothèque standard.
@@ -82,7 +88,7 @@ namespace nkentseu::converse {
 				b[i] = r[n - 1u - i];
 			return NkString(b);
 		}
-	} // namespace locauxdetail
+	} // namespace localdetail
 
 	/**
 	 * @fn NkAIDetectAmong
@@ -121,8 +127,8 @@ namespace nkentseu::converse {
 			}
 			if (!ok && !falsePositive) // CONTRE-EPREUVE : tout candidat compté, même muet
 				continue;
-			report += NkString(k[i].id) + "|" + k[i].name + "|" + k[i].address + "|" + k[i].protocol + "|" + localdetail::Number(models) +
-					   "\n";
+			report += NkString(k[i].id) + "|" + k[i].name + "|" + k[i].address + "|" + k[i].protocol + "|" +
+					  localdetail::Number(models) + "\n";
 			++found;
 		}
 		return found;
@@ -142,3 +148,5 @@ namespace nkentseu::converse {
 	}
 
 } // namespace nkentseu::converse
+
+#endif // __NKENTSEU_NKCONVERSE_NKCONVERSELOCALSERVERS_H__

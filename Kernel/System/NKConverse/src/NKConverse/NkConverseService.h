@@ -1,6 +1,11 @@
 #pragma once
+
+#ifndef __NKENTSEU_NKCONVERSE_NKCONVERSESERVICE_H__
+#define __NKENTSEU_NKCONVERSE_NKCONVERSESERVICE_H__
 // -----------------------------------------------------------------------------
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // @File    Kernel/System/NKConverse/src/NKConverse/NkConverseService.h
 // @Brief   LE SERVICE DE NOS MODÈLES (`NKIa servir`), comme `ollama serve` (19/12/2026).
 // @License Proprietary - All Rights Reserved (see LICENSE)
@@ -77,6 +82,7 @@ namespace nkentseu::converse {
 			NkString role; ///< system | user | assistant | tool
 			NkString content;
 	};
+
 	/**
 	 * @struct NkAIServiceRequest
 	 * @brief Une demande telle que le service la passe au moteur : le modèle demandé, les messages et les options de
@@ -87,10 +93,11 @@ namespace nkentseu::converse {
 	struct NkAIServiceRequest {
 			NkString model; ///< le nom DEMANDÉ (« ilyana », « ilyana:latest »)
 			NkVector<NkAIServiceMessage> messages;
-			int32 tokens = 0;	///< options.num_predict ; 0 = celui du moteur
-			int32 context = 0; ///< options.num_ctx ; 0 = celui du modèle
+			int32 tokens = 0;			///< options.num_predict ; 0 = celui du moteur
+			int32 context = 0;			///< options.num_ctx ; 0 = celui du modèle
 			float32 temperature = -1.f; ///< options.temperature ; < 0 = celle du moteur
 	};
+
 	/**
 	 * @typedef NkAIOnChunk
 	 * @brief Reçoit chaque morceau de la réponse ; rend FAUX pour arrêter (le client est parti, le service s'arrête).
@@ -129,7 +136,7 @@ namespace nkentseu::converse {
 			 * @return false si rien n'a pu être calculé.
 			 */
 			virtual bool Generate(const NkAIModel &m, const NkAIServiceRequest &d, const NkAIOnChunk &onChunk,
-								 NkString &error) = 0;
+								  NkString &error) = 0;
 	};
 
 	namespace servicedetail {
@@ -143,6 +150,7 @@ namespace nkentseu::converse {
 		inline bool IsMutated(const char *name) {
 			return storedetail::Mutation(name);
 		}
+
 		/**
 		 * @fn Last
 		 * @brief Le contenu du dernier message d'un rôle donné.
@@ -156,6 +164,7 @@ namespace nkentseu::converse {
 					return d.messages[i - 1].content;
 			return NkString();
 		}
+
 		/**
 		 * @fn FormatInteger
 		 * @brief Écrit un entier signé en décimal.
@@ -167,6 +176,7 @@ namespace nkentseu::converse {
 			snprintf(b, sizeof(b), "%lld", static_cast<long long>(v));
 			return NkString(b);
 		}
+
 		/**
 		 * @fn Fill
 		 * @brief Remplace chaque occurrence d'un trou par une valeur.
@@ -185,6 +195,7 @@ namespace nkentseu::converse {
 				pos = i + val.Length();
 			}
 		}
+
 		/**
 		 * @fn SingleLine
 		 * @brief Met un texte sur une ligne : les sauts de ligne deviennent des espaces, « | » devient « / », les
@@ -204,6 +215,7 @@ namespace nkentseu::converse {
 			o.Trim();
 			return o;
 		}
+
 		/**
 		 * @fn Now
 		 * @brief L'heure UTC au format d'Ollama (« created_at », par exemple « 2026-12-24T14:05:00Z »).
@@ -219,8 +231,8 @@ namespace nkentseu::converse {
 			(void)gmtime_r(&t, &g);
 #endif
 			char b[40];
-			snprintf(b, sizeof(b), "%04d-%02d-%02dT%02d:%02d:%02dZ", g.tm_year + 1900, g.tm_mon + 1, g.tm_mday, g.tm_hour,
-					 g.tm_min, g.tm_sec);
+			snprintf(b, sizeof(b), "%04d-%02d-%02dT%02d:%02d:%02dZ", g.tm_year + 1900, g.tm_mon + 1, g.tm_mday,
+					 g.tm_hour, g.tm_min, g.tm_sec);
 			return NkString(b);
 		}
 	} // namespace servicedetail
@@ -230,9 +242,10 @@ namespace nkentseu::converse {
 	// ═══════════════════════════════════════════════════════════════════════
 	/**
 	 * @class NkAITestEngine
-	 * @brief LE MOTEUR D'ESSAI : une réponse FIXE (« Réponse d'essai de <modèle>, sans modèle chargé. »), un morceau par mot,
-	 * pour que le flux se voie. Aucun poids lu, aucune carte. C'est un INSTRUMENT de banc, pas un bouchon de confort :
-	 * il prouve toute la chaîne (service, protocole, flux, repli) de façon reproductible. Condition de retrait : aucune.
+	 * @brief LE MOTEUR D'ESSAI : une réponse FIXE (« Réponse d'essai de <modèle>, sans modèle chargé. »), un morceau
+	 * par mot, pour que le flux se voie. Aucun poids lu, aucune carte. C'est un INSTRUMENT de banc, pas un bouchon de
+	 * confort : il prouve toute la chaîne (service, protocole, flux, repli) de façon reproductible. Condition de
+	 * retrait : aucune.
 	 * @ingroup ConverseModule
 	 */
 	class NkAITestEngine final : public NkAIEngine {
@@ -248,13 +261,17 @@ namespace nkentseu::converse {
 			static NkString Text(const NkAIModel &m) {
 				return NkString("Réponse d'essai de ") + m.FullName() + ", sans modèle chargé.";
 			}
+
 			const char *Name() const override {
 				return "essai";
 			}
+
 			bool Knows(const NkAIModel &) const override {
 				return true;
 			}
-			bool Generate(const NkAIModel &m, const NkAIServiceRequest &, const NkAIOnChunk &onChunk, NkString &) override {
+
+			bool Generate(const NkAIModel &m, const NkAIServiceRequest &, const NkAIOnChunk &onChunk,
+						  NkString &) override {
 				(void)calls.FetchAdd(1u);
 				const NkString t = Text(m);
 				if (servicedetail::IsMutated("flux-entier")) {
@@ -274,8 +291,8 @@ namespace nkentseu::converse {
 
 	/**
 	 * @class NkAIOllamaEngine
-	 * @brief LE RELAIS VERS OLLAMA : un modèle du magasin d'Ollama (moteur = ollama) est calculé par Ollama lui-même, par le
-	 * client de production (NkAIChat). Adresse : `address`, sinon NK_IA_OLLAMA, sinon http://127.0.0.1:11434.
+	 * @brief LE RELAIS VERS OLLAMA : un modèle du magasin d'Ollama (moteur = ollama) est calculé par Ollama lui-même,
+	 * par le client de production (NkAIChat). Adresse : `address`, sinon NK_IA_OLLAMA, sinon http://127.0.0.1:11434.
 	 * @ingroup ConverseModule
 	 */
 	class NkAIOllamaEngine final : public NkAIEngine {
@@ -294,14 +311,17 @@ namespace nkentseu::converse {
 				const char *e = env::GetEnvVar("NK_IA_OLLAMA");
 				return (e && *e) ? NkString(e) : NkString("http://127.0.0.1:11434");
 			}
+
 			const char *Name() const override {
 				return "ollama";
 			}
+
 			bool Knows(const NkAIModel &m) const override {
 				return m.engine == "ollama";
 			}
+
 			bool Generate(const NkAIModel &m, const NkAIServiceRequest &d, const NkAIOnChunk &onChunk,
-						 NkString &error) override {
+						  NkString &error) override {
 				NkProviderSettings r;
 				r.id = NkString("ollama-relais");
 				r.kind = NkProviderKind::NK_ProviderKind_Ollama;
@@ -318,7 +338,7 @@ namespace nkentseu::converse {
 				for (usize i = 0; i < d.messages.Size(); ++i) {
 					NkAIMessage x;
 					const NkString &ro = d.messages[i].role;
-					x.role = ro == "system"	   ? NkAIRole::NK_AIRole_System
+					x.role = ro == "system"		 ? NkAIRole::NK_AIRole_System
 							 : ro == "assistant" ? NkAIRole::NK_AIRole_Assistant
 							 : ro == "tool"		 ? NkAIRole::NK_AIRole_Tool
 												 : NkAIRole::NK_AIRole_User;
@@ -346,16 +366,18 @@ namespace nkentseu::converse {
 	};
 
 	/// (19/12/2026) LE PROCESSUS RÉSIDENT : une commande lancée UNE fois, reliée par deux tuyaux (son
-	/// entrée et sa sortie standard), gardée tant que son propriétaire vit. Le propriétaire meurt (ou Arreter) : l'entrée
-	/// du moteur se ferme et il s'arrête de lui-même ; l'objet job « tuer à la fermeture » le garantit même si le service
-	/// est tué. Seuls les deux bouts de tuyau passent à l'enfant (jamais les sockets du service). Windows seulement :
-	/// ailleurs Demarrer refuse, et la commande d'une demande sert comme avant.
+	/// entrée et sa sortie standard), gardée tant que son propriétaire vit. Le propriétaire meurt (ou Arreter) :
+	/// l'entrée du moteur se ferme et il s'arrête de lui-même ; l'objet job « tuer à la fermeture » le garantit même si
+	/// le service est tué. Seuls les deux bouts de tuyau passent à l'enfant (jamais les sockets du service). Windows
+	/// seulement : ailleurs Demarrer refuse, et la commande d'une demande sert comme avant.
 	class NkAIResidentProcess {
 		public:
 			NkAIResidentProcess() = default;
+
 			~NkAIResidentProcess() {
 				Stop();
 			}
+
 			NkAIResidentProcess(const NkAIResidentProcess &) = delete;
 			NkAIResidentProcess &operator=(const NkAIResidentProcess &) = delete;
 
@@ -363,10 +385,12 @@ namespace nkentseu::converse {
 			const NkString &Line() const {
 				return mLine;
 			}
+
 			/// Combien de fois un processus a été lancé (les bancs : une seule fois pour plusieurs demandes).
 			uint32 Lancements() const {
 				return mLancements;
 			}
+
 			bool IsAlive() const {
 #if defined(_WIN32)
 				return mProcess && WaitForSingleObject(mProcess, 0) == WAIT_TIMEOUT;
@@ -374,14 +398,17 @@ namespace nkentseu::converse {
 				return false;
 #endif
 			}
+
 			/// (25/12/2026) Vrai si le processus lancé par Demarrer s'est arrêté SEUL depuis (tué, planté,
-			/// ou --inactif), sans qu'Arreter l'ait demandé ; `code` reçoit son code de sortie (0 : arrêt voulu, --inactif).
-			/// `waitMs` : combien attendre sa fin (un processus qui tenait la carte finit lentement après sa mort).
+			/// ou --inactif), sans qu'Arreter l'ait demandé ; `code` reçoit son code de sortie (0 : arrêt voulu,
+			/// --inactif). `waitMs` : combien attendre sa fin (un processus qui tenait la carte finit lentement après
+			/// sa mort).
 			bool ExitedOnItsOwn(uint32 &code, uint32 waitMs = 0u) const {
 				code = 0u;
 #if defined(_WIN32)
 				DWORD c = 0;
-				if (!mProcess || WaitForSingleObject(mProcess, waitMs) != WAIT_OBJECT_0 || !GetExitCodeProcess(mProcess, &c))
+				if (!mProcess || WaitForSingleObject(mProcess, waitMs) != WAIT_OBJECT_0 ||
+					!GetExitCodeProcess(mProcess, &c))
 					return false;
 				code = static_cast<uint32>(c);
 				return true;
@@ -389,6 +416,7 @@ namespace nkentseu::converse {
 				return false;
 #endif
 			}
+
 			bool Start(const NkString &line, NkString &error) {
 				Stop();
 #if defined(_WIN32)
@@ -405,16 +433,16 @@ namespace nkentseu::converse {
 				}
 				(void)SetHandleInformation(input, HANDLE_FLAG_INHERIT, 0); // nos bouts restent à nous
 				(void)SetHandleInformation(output, HANDLE_FLAG_INHERIT, 0);
-				// Seuls les deux bouts de l'enfant passent : la liste d'héritage (sinon toute poignée héritable du service,
-				// ses sockets compris, vivrait aussi dans l'enfant).
+				// Seuls les deux bouts de l'enfant passent : la liste d'héritage (sinon toute poignée héritable du
+				// service, ses sockets compris, vivrait aussi dans l'enfant).
 				HANDLE herites[2] = {childInput, childOutput};
 				SIZE_T size = 0;
 				(void)InitializeProcThreadAttributeList(nullptr, 1, 0, &size);
 				uint8 *attributes = new uint8[size > 0 ? size : 1];
 				LPPROC_THREAD_ATTRIBUTE_LIST list = reinterpret_cast<LPPROC_THREAD_ATTRIBUTE_LIST>(attributes);
 				bool ok = InitializeProcThreadAttributeList(list, 1, 0, &size) != 0;
-				ok = ok && UpdateProcThreadAttribute(list, 0, PROC_THREAD_ATTRIBUTE_HANDLE_LIST, herites, sizeof(herites), nullptr,
-													 nullptr) != 0;
+				ok = ok && UpdateProcThreadAttribute(list, 0, PROC_THREAD_ATTRIBUTE_HANDLE_LIST, herites,
+													 sizeof(herites), nullptr, nullptr) != 0;
 				const int n = MultiByteToWideChar(CP_UTF8, 0, line.CStr(), -1, nullptr, 0);
 				wchar_t *w = new wchar_t[static_cast<usize>(n > 0 ? n : 1)];
 				w[0] = 0;
@@ -432,8 +460,9 @@ namespace nkentseu::converse {
 				si.lpAttributeList = list;
 				// Suspendu le temps d'entrer dans le job : aucun instant où il pourrait survivre au service.
 				ok = ok && n > 0 &&
-					 CreateProcessW(nullptr, w, nullptr, nullptr, TRUE, CREATE_NO_WINDOW | CREATE_SUSPENDED | EXTENDED_STARTUPINFO_PRESENT,
-									nullptr, nullptr, &si.StartupInfo, &pi) != 0;
+					 CreateProcessW(nullptr, w, nullptr, nullptr, TRUE,
+									CREATE_NO_WINDOW | CREATE_SUSPENDED | EXTENDED_STARTUPINFO_PRESENT, nullptr,
+									nullptr, &si.StartupInfo, &pi) != 0;
 				DeleteProcThreadAttributeList(list);
 				delete[] attributes;
 				delete[] w;
@@ -468,6 +497,7 @@ namespace nkentseu::converse {
 				return false;
 #endif
 			}
+
 			/// Écrit `texte` sur l'entrée du processus ; faux s'il ne la lit plus.
 			bool Write(const NkString &text) {
 #if defined(_WIN32)
@@ -486,6 +516,7 @@ namespace nkentseu::converse {
 				return false;
 #endif
 			}
+
 			/// Une ligne de sa sortie, sans son retour ; faux s'il s'est arrêté.
 			bool ReadLine(NkString &line) {
 				line = NkString();
@@ -493,7 +524,9 @@ namespace nkentseu::converse {
 				for (;;) {
 					if (mStart >= mEnd) {
 						DWORD read = 0;
-						if (!mOutput || !ReadFile(mOutput, mBuffer, static_cast<DWORD>(sizeof(mBuffer)), &read, nullptr) || read == 0)
+						if (!mOutput ||
+							!ReadFile(mOutput, mBuffer, static_cast<DWORD>(sizeof(mBuffer)), &read, nullptr) ||
+							read == 0)
 							return false;
 						mStart = 0;
 						mEnd = static_cast<int32>(read);
@@ -508,7 +541,9 @@ namespace nkentseu::converse {
 				return false;
 #endif
 			}
-			/// Ferme son entrée (il s'arrête de lui-même), l'attend dix secondes, sinon l'arrête ; le job ferme le reste.
+
+			/// Ferme son entrée (il s'arrête de lui-même), l'attend dix secondes, sinon l'arrête ; le job ferme le
+			/// reste.
 			void Stop() {
 #if defined(_WIN32)
 				Close(mInput);
@@ -531,6 +566,7 @@ namespace nkentseu::converse {
 					CloseHandle(h);
 				h = nullptr;
 			}
+
 			HANDLE mProcess = nullptr, mJob = nullptr, mInput = nullptr, mOutput = nullptr;
 #endif
 			NkString mLine;
@@ -548,10 +584,11 @@ namespace nkentseu::converse {
 	 *       Docs/reference/fr/NKConverse/NkAICommandEngine.md.
 	 */
 	/// (19/12/2026) LE MODE RÉSIDENT (format « questions » seulement) : `resident`, sinon
-	///   NK_IA_MOTEUR_<MOTEUR>_RESIDENT, sinon `moteur.<moteur>.resident = ` : une commande (trous {poids}, {adaptateur},
-	///   {modele}, {contexte}) lancée UNE fois (NKBoltTrain --servir), qui garde le modèle chargé tant que le service vit.
-	///   Chaque demande lui part en une ligne « @<tokens> 1 | fr | discuter | ... » ; elle rend « NKR 1| <réponse> » ou
-	///   « NKE <raison> ». Un autre modèle demandé : l'ancien moteur s'arrête, le nouveau démarre.
+	///   NK_IA_MOTEUR_<MOTEUR>_RESIDENT, sinon `moteur.<moteur>.resident = ` : une commande (trous {poids},
+	///   {adaptateur}, {modele}, {contexte}) lancée UNE fois (NKBoltTrain --servir), qui garde le modèle chargé tant
+	///   que le service vit. Chaque demande lui part en une ligne « @<tokens> 1 | fr | discuter | ... » ; elle rend «
+	///   NKR 1| <réponse> » ou « NKE <raison> ». Un autre modèle demandé : l'ancien moteur s'arrête, le nouveau
+	///   démarre.
 	class NkAICommandEngine final : public NkAIEngine {
 		public:
 			NkString engine = NkString("nkinfer");
@@ -579,8 +616,8 @@ namespace nkentseu::converse {
 					e.Append(suffix);
 					r.Append(".");
 					// (19/12/2026) La clé de reglages.txt en minuscules (« moteur.nkinfer.format = », comme
-					// le dit la documentation) : « FORMAT » tel quel ne trouvait jamais la ligne, et le format retombait sur
-					// « texte ».
+					// le dit la documentation) : « FORMAT » tel quel ne trouvait jamais la ligne, et le format
+					// retombait sur « texte ».
 					for (const char *s = suffix; *s; ++s)
 						r.Append((*s >= 'A' && *s <= 'Z') ? static_cast<char>(*s - 'A' + 'a') : *s);
 				}
@@ -589,6 +626,7 @@ namespace nkentseu::converse {
 					return NkString(v);
 				return NkAIStoreSetting(r.CStr());
 			}
+
 			/**
 			 * @fn Template
 			 * @brief Le gabarit de la commande : le champ gabarit, sinon le réglage du moteur.
@@ -597,6 +635,7 @@ namespace nkentseu::converse {
 			NkString Template() const {
 				return commandTemplate.Empty() ? Setting("") : commandTemplate;
 			}
+
 			/**
 			 * @fn Format
 			 * @brief Le format d'échange avec la commande : « texte » (par défaut) ou « questions » (NKBoltTrain
@@ -609,19 +648,23 @@ namespace nkentseu::converse {
 				const NkString f = Setting("FORMAT");
 				return f.Empty() ? NkString("texte") : f;
 			}
+
 			/// La commande du moteur résident, vide sans mode résident (ou hors du format « questions »).
 			NkString Resident() const {
 				if (Format() != "questions")
 					return NkString();
 				return resident.Empty() ? Setting("RESIDENT") : resident;
 			}
+
 			/// Le processus résident (les bancs : combien de lancements, est-il vivant).
 			const NkAIResidentProcess &Process() const {
 				return mResident;
 			}
+
 			const char *Name() const override {
 				return "commande";
 			}
+
 			bool Knows(const NkAIModel &m) const override {
 				return m.engine == engine && (!Template().Empty() || !Resident().Empty());
 			}
@@ -649,6 +692,7 @@ namespace nkentseu::converse {
 				q.Append(SingleLine(Last(d, "user")));
 				return NkString("1 | fr | discuter | ") + q + "\n";
 			}
+
 			/**
 			 * @fn ReadQuestions
 			 * @brief Lit la réponse de NKBoltTrain (« 1 | <réponse> », sauts de ligne échappés en « \n ») ; seule la
@@ -675,6 +719,7 @@ namespace nkentseu::converse {
 				o.Trim();
 				return o;
 			}
+
 			/**
 			 * @fn Transcription
 			 * @brief La conversation en texte (format « texte ») : le message seul s'il n'y en a qu'un, sinon « rôle
@@ -696,7 +741,7 @@ namespace nkentseu::converse {
 			}
 
 			bool Generate(const NkAIModel &m, const NkAIServiceRequest &d, const NkAIOnChunk &onChunk,
-						 NkString &error) override {
+						  NkString &error) override {
 				using namespace servicedetail;
 				NkString weights, adapter;
 				if (const NkAIModelFile *f = m.File("poids"))
@@ -708,7 +753,8 @@ namespace nkentseu::converse {
 					NkAISearchModels(ms);
 					const int32 b = NkAIFindModel(ms, m.base.CStr());
 					if (b < 0 || !ms[static_cast<usize>(b)].full) {
-						error = NkString("la base « ") + m.base + " » de " + m.FullName() + " est absente ou incomplète";
+						error =
+							NkString("la base « ") + m.base + " » de " + m.FullName() + " est absente ou incomplète";
 						return false;
 					}
 					if (const NkAIModelFile *bp = ms[static_cast<usize>(b)].File("poids"))
@@ -726,7 +772,7 @@ namespace nkentseu::converse {
 				NkString g = Template();
 				if (g.Empty()) {
 					error = NkString("aucune commande pour le moteur « ") + engine + " » (moteur." + engine +
-							 " = ... dans reglages.txt)";
+							" = ... dans reglages.txt)";
 					return false;
 				}
 				Fill(g, "{poids}", weights);
@@ -762,24 +808,28 @@ namespace nkentseu::converse {
 		private:
 			NkAIResidentProcess mResident;
 
-			/// Une demande au moteur résident `ligne` (lancé s'il ne vit pas, relancé si la commande a changé). Le moteur
-			/// peut s'être arrêté de lui-même (--inactif : il rend la carte) juste avant la demande : s'il meurt sans rien
-			/// répondre, il est relancé UNE fois et la demande lui est redonnée.
-			bool GenerateResident(const NkString &line, const NkAIServiceRequest &d, const NkAIOnChunk &onChunk, NkString &error) {
+			/// Une demande au moteur résident `ligne` (lancé s'il ne vit pas, relancé si la commande a changé). Le
+			/// moteur peut s'être arrêté de lui-même (--inactif : il rend la carte) juste avant la demande : s'il meurt
+			/// sans rien répondre, il est relancé UNE fois et la demande lui est redonnée.
+			bool GenerateResident(const NkString &line, const NkAIServiceRequest &d, const NkAIOnChunk &onChunk,
+								  NkString &error) {
 				using namespace servicedetail;
 				if (IsMutated("resident-relance")) // contre-épreuve : un lancement par demande, comme avant
 					mResident.Stop();
-				const NkString request = NkString("@") + FormatInteger(d.tokens > 0 ? d.tokens : 256) + " " + Questions(d);
+				const NkString request =
+					NkString("@") + FormatInteger(d.tokens > 0 ? d.tokens : 256) + " " + Questions(d);
 				const int32 essais = IsMutated("resident-sans-reprise") ? 1 : 2; // contre-épreuve : aucune reprise
 				// (25/12/2026) LE MOTEUR TUÉ ENTRE DEUX DEMANDES. Arrêté seul avec un code NON NUL (tué,
-				// planté), il n'est plus relancé en silence : CETTE demande reçoit une erreur nommée, tout de suite, et la
-				// suivante le relance. Le code 0 (--inactif : il a rendu la carte) garde la relance silencieuse d'avant.
-				// Contre-épreuve : resident-tue-relance (la relance silencieuse, aussi pour un moteur tué).
+				// planté), il n'est plus relancé en silence : CETTE demande reçoit une erreur nommée, tout de suite, et
+				// la suivante le relance. Le code 0 (--inactif : il a rendu la carte) garde la relance silencieuse
+				// d'avant. Contre-épreuve : resident-tue-relance (la relance silencieuse, aussi pour un moteur tué).
 				uint32 code = 0u;
-				if (line == mResident.Line() && mResident.ExitedOnItsOwn(code) && code != 0u && !IsMutated("resident-tue-relance")) {
+				if (line == mResident.Line() && mResident.ExitedOnItsOwn(code) && code != 0u &&
+					!IsMutated("resident-tue-relance")) {
 					mResident.Stop();
-					error = NkString("le moteur résident « ") + engine + " » s'est arrêté (code " + FormatInteger(static_cast<int64>(code)) +
-							 ") depuis la demande précédente : tué ou planté ; il sera relancé à la prochaine demande";
+					error = NkString("le moteur résident « ") + engine + " » s'est arrêté (code " +
+							FormatInteger(static_cast<int64>(code)) +
+							") depuis la demande précédente : tué ou planté ; il sera relancé à la prochaine demande";
 					return false;
 				}
 				for (int32 attempt = 0; attempt < essais; ++attempt) {
@@ -788,8 +838,8 @@ namespace nkentseu::converse {
 					NkString l;
 					const bool written = mResident.Write(request);
 					while (written && mResident.ReadLine(l)) {
-						// Cherchées DANS la ligne : le journal du moteur passe par un autre tampon et peut laisser un début
-						// de ligne devant (vu le 19/12 : « [INF] [defréponse : ... »).
+						// Cherchées DANS la ligne : le journal du moteur passe par un autre tampon et peut laisser un
+						// début de ligne devant (vu le 19/12 : « [INF] [defréponse : ... »).
 						NkString::SizeType r = l.Find("NKR "), e = l.Find("NKE ");
 						if (IsMutated("resident-debut-de-ligne")) { // contre-épreuve : en tête de ligne seulement
 							r = l.StartsWith("NKR ") ? 0 : NkString::npos;
@@ -813,14 +863,16 @@ namespace nkentseu::converse {
 						// toute autre ligne est son journal (chargement, temps) : ignorée
 					}
 					// (25/12/2026) MORT PENDANT LA DEMANDE. Un moteur tué juste avant (il tenait la carte et
-					// finissait encore) meurt ici, sans répondre : avec un code non nul, c'est la même erreur nommée qu'en
-					// tête ; la relance silencieuse reste pour le code 0 (--inactif). Mesuré au banc réel du 25/12 05:02 :
-					// tué 1 s avant la question, il avait été relancé en silence.
+					// finissait encore) meurt ici, sans répondre : avec un code non nul, c'est la même erreur nommée
+					// qu'en tête ; la relance silencieuse reste pour le code 0 (--inactif). Mesuré au banc réel du
+					// 25/12 05:02 : tué 1 s avant la question, il avait été relancé en silence.
 					uint32 exitCode = 0u;
-					if (mResident.ExitedOnItsOwn(exitCode, 3000u) && exitCode != 0u && !IsMutated("resident-tue-relance")) {
+					if (mResident.ExitedOnItsOwn(exitCode, 3000u) && exitCode != 0u &&
+						!IsMutated("resident-tue-relance")) {
 						mResident.Stop();
-						error = NkString("le moteur résident « ") + engine + " » s'est arrêté (code " + FormatInteger(static_cast<int64>(exitCode)) +
-								 ") pendant la demande : tué ou planté ; il sera relancé à la prochaine demande";
+						error = NkString("le moteur résident « ") + engine + " » s'est arrêté (code " +
+								FormatInteger(static_cast<int64>(exitCode)) +
+								") pendant la demande : tué ou planté ; il sera relancé à la prochaine demande";
 						return false;
 					}
 					mResident.Stop(); // mort sans répondre : relancé au tour suivant
@@ -851,6 +903,7 @@ namespace nkentseu::converse {
 			NkAIService() = default;
 			NkAIService(const NkAIService &) = delete;
 			NkAIService &operator=(const NkAIService &) = delete;
+
 			~NkAIService() {
 				Stop();
 			}
@@ -868,8 +921,8 @@ namespace nkentseu::converse {
 					NkString a;
 					uint32 pid = 0u;
 					if (NkAIReadServiceFile(a, pid) && pid != 0u && pid != NkAICurrentPid() && NkAIProcessAlive(pid)) {
-						error = NkString("un service tourne déjà : ") + a + " (pid " + servicedetail::FormatInteger(pid) +
-								 ") ; « NKIa arreter » l'arrête";
+						error = NkString("un service tourne déjà : ") + a + " (pid " +
+								servicedetail::FormatInteger(pid) + ") ; « NKIa arreter » l'arrête";
 						return false;
 					}
 				}
@@ -877,8 +930,8 @@ namespace nkentseu::converse {
 				const uint32 first = port ? port : 39480u;
 				const uint32 last = port ? port : 39520u;
 				for (uint32 p = first; p <= last; ++p) {
-					if (mListener.Create(net::NkAddress::Loopback(static_cast<uint16>(p)), net::NkSocket::Type::NK_Socket_TCP) !=
-						net::NkNetResult::NK_NetResult_OK)
+					if (mListener.Create(net::NkAddress::Loopback(static_cast<uint16>(p)),
+										 net::NkSocket::Type::NK_Socket_TCP) != net::NkNetResult::NK_NetResult_OK)
 						continue;
 					if (mListener.Listen(16u) != net::NkNetResult::NK_NetResult_OK) {
 						mListener.Close();
@@ -890,7 +943,7 @@ namespace nkentseu::converse {
 				}
 				if (mPort == 0u) {
 					error = port ? NkString("le port ") + servicedetail::FormatInteger(port) + " de 127.0.0.1 est pris"
-								  : NkString("aucun port libre sur 127.0.0.1");
+								 : NkString("aucun port libre sur 127.0.0.1");
 					return false;
 				}
 				if (writeFile) {
@@ -900,8 +953,9 @@ namespace nkentseu::converse {
 					const NkString stop = storedetail::Join(u, "service.stop");
 					if (NkFile::Exists(stop.CStr()))
 						NkFile::Delete(stop.CStr());
-					const NkString t = NkString("# Écrit par NKIa servir à son démarrage, effacé à son arrêt.\nadresse = ") +
-									   Address() + "\npid = " + servicedetail::FormatInteger(NkAICurrentPid()) + "\n";
+					const NkString t =
+						NkString("# Écrit par NKIa servir à son démarrage, effacé à son arrêt.\nadresse = ") +
+						Address() + "\npid = " + servicedetail::FormatInteger(NkAICurrentPid()) + "\n";
 					if (!NkFile::WriteAllText(NkAIServiceFile().CStr(), t.CStr())) {
 						error = NkString("service.txt non écrit dans ") + u;
 						mListener.Close();
@@ -911,14 +965,17 @@ namespace nkentseu::converse {
 				}
 				mStop.Store(false);
 				mStopRequested.Store(false);
-				mThread = new threading::NkThread([this](void *) { Loop(); });
+				mThread = new threading::NkThread([this](void *) {
+					// Le fil du service tourne sur sa boucle.
+					Loop();
+				});
 				return true;
 			}
 
 			/**
 			 * @fn Stop
-			 * @brief Arrête l'écoute, attend les demandes en cours (elles s'arrêtent au morceau suivant), efface service.txt
-			 * (s'il est le sien) et service.stop.
+			 * @brief Arrête l'écoute, attend les demandes en cours (elles s'arrêtent au morceau suivant), efface
+			 * service.txt (s'il est le sien) et service.stop.
 			 */
 			void Stop() {
 				mStop.Store(true);
@@ -949,6 +1006,7 @@ namespace nkentseu::converse {
 			bool IsRunning() const {
 				return mThread != nullptr;
 			}
+
 			/**
 			 * @fn Port
 			 * @brief Le port d'écoute.
@@ -957,6 +1015,7 @@ namespace nkentseu::converse {
 			uint16 Port() const {
 				return mPort;
 			}
+
 			/**
 			 * @fn Address
 			 * @brief L'adresse du service : « http://127.0.0.1:<port> ».
@@ -965,6 +1024,7 @@ namespace nkentseu::converse {
 			NkString Address() const {
 				return NkString("http://127.0.0.1:") + servicedetail::FormatInteger(mPort);
 			}
+
 			/**
 			 * @fn StopRequested
 			 * @brief Dit si le fichier service.stop a été vu (« NKIa arreter ») ; le propriétaire appelle alors
@@ -974,6 +1034,7 @@ namespace nkentseu::converse {
 			bool StopRequested() const {
 				return mStopRequested.Load();
 			}
+
 			/**
 			 * @fn Conversations
 			 * @brief Le nombre de conversations calculées (generate et chat).
@@ -982,6 +1043,7 @@ namespace nkentseu::converse {
 			uint32 Conversations() const {
 				return mConversations.Load();
 			}
+
 			/**
 			 * @fn Models
 			 * @brief Les modèles que ce service sait calculer : complets dans le magasin, et sus par un moteur.
@@ -995,6 +1057,7 @@ namespace nkentseu::converse {
 					if (ms[i].full && Engine(ms[i]))
 						out.PushBack(ms[i]);
 			}
+
 			/**
 			 * @fn Engine
 			 * @brief Le moteur qui calcule un modèle : le premier de la liste qui le sait.
@@ -1068,27 +1131,34 @@ namespace nkentseu::converse {
 
 			// ── HTTP ──
 			static bool Send(net::NkSocket &s, const NkString &t) {
-				return t.Empty() || s.Send(t.CStr(), static_cast<uint32>(t.Length())) == net::NkNetResult::NK_NetResult_OK;
+				return t.Empty() ||
+					   s.Send(t.CStr(), static_cast<uint32>(t.Length())) == net::NkNetResult::NK_NetResult_OK;
 			}
+
 			static void Reply(net::NkSocket &s, uint32 status, const char *type, const NkString &body) {
 				char b[256];
-				snprintf(b, sizeof(b), "HTTP/1.1 %u %s\r\nContent-Type: %s\r\nContent-Length: %u\r\nConnection: close\r\n\r\n",
+				snprintf(b, sizeof(b),
+						 "HTTP/1.1 %u %s\r\nContent-Type: %s\r\nContent-Length: %u\r\nConnection: close\r\n\r\n",
 						 static_cast<unsigned>(status),
-						 status == 200u ? "OK" : (status == 404u ? "Not Found" : (status == 400u ? "Bad Request" : "Error")),
+						 status == 200u ? "OK"
+										: (status == 404u ? "Not Found" : (status == 400u ? "Bad Request" : "Error")),
 						 type, static_cast<unsigned>(body.Length()));
 				(void)Send(s, NkString(b));
 				(void)Send(s, body);
 			}
+
 			static void Error(net::NkSocket &s, uint32 status, const NkString &message) {
 				NkString j("{\"error\":");
 				NkJsonString(message, j);
 				j.Append("}");
 				Reply(s, status, "application/json; charset=utf-8", j);
 			}
+
 			static bool StreamStart(net::NkSocket &s) {
 				return Send(s, NkString("HTTP/1.1 200 OK\r\nContent-Type: application/x-ndjson\r\nTransfer-Encoding: "
-										   "chunked\r\nConnection: close\r\n\r\n"));
+										"chunked\r\nConnection: close\r\n\r\n"));
 			}
+
 			static bool Chunk(net::NkSocket &s, const NkString &d) {
 				char b[24];
 				snprintf(b, sizeof(b), "%X\r\n", static_cast<unsigned>(d.Length()));
@@ -1097,9 +1167,11 @@ namespace nkentseu::converse {
 				m.Append("\r\n");
 				return Send(s, m);
 			}
+
 			static void StreamEnd(net::NkSocket &s) {
 				(void)Send(s, NkString("0\r\n\r\n"));
 			}
+
 			static NkString Header(const NkString &headers, const char *name) {
 				NkString low = headers;
 				low.ToLower();
@@ -1128,15 +1200,17 @@ namespace nkentseu::converse {
 				NkJsonString(m.architecture, j);
 				j.Append("],\"parameter_size\":\"\",\"quantization_level\":\"\"}");
 			}
+
 			static int64 Size(const NkAIModel &m) {
 				int64 s = 0;
 				for (usize i = 0; i < m.files.Size(); ++i)
 					s += m.files[i].size;
 				return s;
 			}
+
 			/** @brief Une ligne du flux, ou la réponse entière (`fin`). */
 			static NkString Line(bool chat, const NkString &model, const NkString &content, bool end, uint32 chunks,
-								  int64 ns) {
+								 int64 ns) {
 				NkString l("{\"model\":");
 				NkJsonString(model, l);
 				l.Append(",\"created_at\":");
@@ -1202,7 +1276,8 @@ namespace nkentseu::converse {
 				if (i >= 0 && !ms[static_cast<usize>(i)].full)
 					e = e + " (NKIa : incomplet, " + ms[static_cast<usize>(i)].pattern + ")";
 				else if (i >= 0)
-					e = e + " (NKIa : aucun moteur ne sait le calculer ; moteur = " + ms[static_cast<usize>(i)].engine + ")";
+					e = e + " (NKIa : aucun moteur ne sait le calculer ; moteur = " + ms[static_cast<usize>(i)].engine +
+						")";
 				Error(s, 404u, e);
 				return -1;
 			}
@@ -1353,7 +1428,8 @@ namespace nkentseu::converse {
 						const NkString::SizeType p = raw.Find("\r\n\r\n");
 						if (p != NkString::npos) {
 							headersEnd = p + 4u;
-							length = static_cast<uint32>(atoi(Header(NkString("\r\n") + raw.SubStr(0, p + 2), "content-length").CStr()));
+							length = static_cast<uint32>(
+								atoi(Header(NkString("\r\n") + raw.SubStr(0, p + 2), "content-length").CStr()));
 						}
 					}
 					if (headersEnd != NkString::npos && raw.Length() - headersEnd >= length)
@@ -1447,8 +1523,8 @@ namespace nkentseu::converse {
 		memset(&si, 0, sizeof(si));
 		si.cb = sizeof(si);
 		memset(&pi, 0, sizeof(pi));
-		const BOOL ok = CreateProcessW(nullptr, w, nullptr, nullptr, FALSE,
-									   CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP, nullptr, nullptr, &si, &pi);
+		const BOOL ok = CreateProcessW(nullptr, w, nullptr, nullptr, FALSE, CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP,
+									   nullptr, nullptr, &si, &pi);
 		delete[] w;
 		if (!ok) {
 			error = NkString("NKIa servir n'a pas pu être lancé : ") + line;
@@ -1475,3 +1551,5 @@ namespace nkentseu::converse {
 	}
 
 } // namespace nkentseu::converse
+
+#endif // __NKENTSEU_NKCONVERSE_NKCONVERSESERVICE_H__

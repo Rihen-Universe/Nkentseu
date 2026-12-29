@@ -1,6 +1,11 @@
 #pragma once
+
+#ifndef __NKENTSEU_NKCONVERSE_NKCONVERSEFAKESERVER_H__
+#define __NKENTSEU_NKCONVERSE_NKCONVERSEFAKESERVER_H__
 // -----------------------------------------------------------------------------
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // @File    Kernel/System/NKConverse/src/NKConverse/NkConverseFakeServer.h
 // @Brief   UN FAUX SERVEUR DE MODELES, LOCAL, QUI PARLE LES VRAIS PROTOCOLES :
 //          Ollama (/api/tags, /api/show, /api/chat en NDJSON), OpenAI
@@ -78,10 +83,12 @@ namespace nkentseu::converse {
 					NkString parameters = NkString("7.6B");
 					NkString quant = NkString("Q4_K_M");
 					/// (24/12/2026) LA LIMITE DU SERVICE : les `limite` prochaines conversations de CE modele sont
-					/// refusees en 429 (« rate_limit_error »), comme un vrai service au bout de son quota ; 0 : jamais (le defaut,
-					/// celui d'avant), 0xFFFFFFFF : toujours. Les requetes refusees sont comptees dans Requetes().
+					/// refusees en 429 (« rate_limit_error »), comme un vrai service au bout de son quota ; 0 : jamais
+					/// (le defaut, celui d'avant), 0xFFFFFFFF : toujours. Les requetes refusees sont comptees dans
+					/// Requetes().
 					nkentseu::uint32 limit = 0u;
 			};
+
 			/**
 			 * @struct Turn
 			 * @brief Une réponse préparée : des morceaux de texte, des appels d'outils, ou un refus du modèle
@@ -114,6 +121,7 @@ namespace nkentseu::converse {
 			NkFakeAIServer() = default;
 			NkFakeAIServer(const NkFakeAIServer &) = delete;
 			NkFakeAIServer &operator=(const NkFakeAIServer &) = delete;
+
 			~NkFakeAIServer() {
 				Stop();
 			}
@@ -129,7 +137,8 @@ namespace nkentseu::converse {
 				Stop();
 				(void)nkentseu::net::NkSocket::PlatformInit();
 				for (nkentseu::uint16 p = first; p < first + 40u; ++p) {
-					if (mListener.Create(nkentseu::net::NkAddress::Loopback(p), nkentseu::net::NkSocket::Type::NK_Socket_TCP) !=
+					if (mListener.Create(nkentseu::net::NkAddress::Loopback(p),
+										 nkentseu::net::NkSocket::Type::NK_Socket_TCP) !=
 						nkentseu::net::NkNetResult::NK_NetResult_OK)
 						continue;
 					if (mListener.Listen(8u) != nkentseu::net::NkNetResult::NK_NetResult_OK) {
@@ -143,9 +152,13 @@ namespace nkentseu::converse {
 				if (mPort == 0u)
 					return false;
 				mStop.Store(false);
-				mThread = new nkentseu::threading::NkThread([this](void *) { Loop(); });
+				mThread = new nkentseu::threading::NkThread([this](void *) {
+					// Le fil du faux serveur tourne sur sa boucle.
+					Loop();
+				});
 				return true;
 			}
+
 			/**
 			 * @fn Stop
 			 * @brief Arrête le fil du serveur (en l'attendant) et ferme l'écoute.
@@ -160,6 +173,7 @@ namespace nkentseu::converse {
 				mListener.Close();
 				mPort = 0u;
 			}
+
 			/**
 			 * @fn Port
 			 * @brief Le port d'écoute.
@@ -168,6 +182,7 @@ namespace nkentseu::converse {
 			nkentseu::uint16 Port() const {
 				return mPort;
 			}
+
 			/**
 			 * @fn Address
 			 * @brief L'adresse de base du serveur : « http://127.0.0.1:<port> ».
@@ -188,6 +203,7 @@ namespace nkentseu::converse {
 				threading::NkLockGuard g(mLock);
 				mTurns.PushBack(t);
 			}
+
 			/**
 			 * @fn PushText
 			 * @brief Raccourci : ajoute un tour de texte, livré en morceaux.
@@ -200,6 +216,7 @@ namespace nkentseu::converse {
 					t.chunks.PushBack(NkString(chunks[i]));
 				Push(t);
 			}
+
 			/**
 			 * @fn PushTool
 			 * @brief Raccourci : ajoute un tour qui appelle un outil, précédé d'un texte si on le donne.
@@ -217,6 +234,7 @@ namespace nkentseu::converse {
 				t.calls.PushBack(a);
 				Push(t);
 			}
+
 			/**
 			 * @fn RemainingTurns
 			 * @brief Le nombre de tours préparés qui n'ont pas encore servi.
@@ -226,6 +244,7 @@ namespace nkentseu::converse {
 				threading::NkLockGuard g(mLock);
 				return static_cast<nkentseu::uint32>(mTurns.Size());
 			}
+
 			/**
 			 * @fn Requests
 			 * @brief Le nombre de requêtes de conversation reçues.
@@ -235,6 +254,7 @@ namespace nkentseu::converse {
 				threading::NkLockGuard g(mLock);
 				return static_cast<nkentseu::uint32>(mBody.Size());
 			}
+
 			/**
 			 * @fn Request
 			 * @brief Le corps d'une requête de conversation reçue.
@@ -245,6 +265,7 @@ namespace nkentseu::converse {
 				threading::NkLockGuard g(mLock);
 				return i < mBody.Size() ? mBody[i] : NkString();
 			}
+
 			/**
 			 * @fn LastRequest
 			 * @brief Le corps de la dernière requête de conversation reçue.
@@ -254,6 +275,7 @@ namespace nkentseu::converse {
 				threading::NkLockGuard g(mLock);
 				return mBody.Empty() ? NkString() : mBody[mBody.Size() - 1];
 			}
+
 			/**
 			 * @fn Calls
 			 * @brief Le nombre de requêtes reçues, tous chemins confondus (« GET /api/tags »...).
@@ -263,6 +285,7 @@ namespace nkentseu::converse {
 				threading::NkLockGuard g(mLock);
 				return static_cast<nkentseu::uint32>(mPaths.Size());
 			}
+
 			/**
 			 * @fn Paths
 			 * @brief Tous les chemins demandés, un par ligne (« DELETE /api/delete »...).
@@ -275,6 +298,7 @@ namespace nkentseu::converse {
 					t += mPaths[i] + "\n";
 				return t;
 			}
+
 			/**
 			 * @fn Headers
 			 * @brief Les en-têtes de chaque requête reçue, pour que le banc vérifie ce qui est réellement parti.
@@ -288,11 +312,13 @@ namespace nkentseu::converse {
 					t += mHeaders[i] + "\n====\n";
 				return t;
 			}
+
 			/**
 			 * @brief Vrai : /v1/messages exige l'en-tête « anthropic-version » (400 sinon),
 			 *        comme le vrai.
 			 */
 			bool requireVersion = false;
+
 			/**
 			 * @fn ModelNames
 			 * @brief Les noms des modèles encore servis (après un DELETE /api/delete), séparés par des virgules.
@@ -322,7 +348,8 @@ namespace nkentseu::converse {
 				while (!mStop.Load()) {
 					nkentseu::net::NkSocket client;
 					nkentseu::net::NkAddress from;
-					if (mListener.Accept(client, from) == nkentseu::net::NkNetResult::NK_NetResult_OK && client.IsValid()) {
+					if (mListener.Accept(client, from) == nkentseu::net::NkNetResult::NK_NetResult_OK &&
+						client.IsValid()) {
 						(void)client.SetNonBlocking(false);
 						Serve(client);
 						client.Close();
@@ -336,6 +363,7 @@ namespace nkentseu::converse {
 				return t.Empty() || s.Send(t.CStr(), static_cast<nkentseu::uint32>(t.Length())) ==
 										nkentseu::net::NkNetResult::NK_NetResult_OK;
 			}
+
 			/**
 			 * @brief Le JSON aéré : une espace après « : », un retour et deux espaces
 			 *        après « { » et « , » (hors des chaînes).
@@ -364,20 +392,27 @@ namespace nkentseu::converse {
 				}
 				return o;
 			}
-			static void Reply(nkentseu::net::NkSocket &s, nkentseu::uint32 status, const char *type, const NkString &body) {
+
+			static void Reply(nkentseu::net::NkSocket &s, nkentseu::uint32 status, const char *type,
+							  const NkString &body) {
 				char b[256];
-				std::snprintf(b, sizeof(b), "HTTP/1.1 %u %s\r\nContent-Type: %s\r\nContent-Length: %u\r\nConnection: close\r\n\r\n",
+				std::snprintf(b, sizeof(b),
+							  "HTTP/1.1 %u %s\r\nContent-Type: %s\r\nContent-Length: %u\r\nConnection: close\r\n\r\n",
 							  static_cast<unsigned>(status), status == 200u ? "OK" : "Erreur", type,
 							  static_cast<unsigned>(body.Length()));
 				Send(s, NkString(b));
 				Send(s, body);
 			}
+
 			void StreamStart(nkentseu::net::NkSocket &s, const char *type) {
 				char b[200];
-				std::snprintf(b, sizeof(b),
-							  "HTTP/1.1 200 OK\r\nContent-Type: %s\r\nTransfer-Encoding: chunked\r\nConnection: close\r\n\r\n", type);
+				std::snprintf(
+					b, sizeof(b),
+					"HTTP/1.1 200 OK\r\nContent-Type: %s\r\nTransfer-Encoding: chunked\r\nConnection: close\r\n\r\n",
+					type);
 				Send(s, NkString(b));
 			}
+
 			void Chunk(nkentseu::net::NkSocket &s, const NkString &d) {
 				char b[24];
 				std::snprintf(b, sizeof(b), "%X\r\n", static_cast<unsigned>(d.Length()));
@@ -388,6 +423,7 @@ namespace nkentseu::converse {
 				if (pauseMs)
 					nkentseu::NkChrono::Sleep(static_cast<nkentseu::int64>(pauseMs));
 			}
+
 			void StreamEnd(nkentseu::net::NkSocket &s) {
 				Send(s, NkString("0\r\n\r\n"));
 			}
@@ -417,6 +453,7 @@ namespace nkentseu::converse {
 					}
 				return false;
 			}
+
 			/// (24/12/2026) Vrai si la conversation de `nom` doit etre refusee en 429 ; en consomme une.
 			bool LimitReached(const NkString &name) {
 				threading::NkLockGuard g(mLock);
@@ -428,6 +465,7 @@ namespace nkentseu::converse {
 					}
 				return false;
 			}
+
 			Turn Next() {
 				threading::NkLockGuard g(mLock);
 				if (mTurns.Empty()) {
@@ -439,6 +477,7 @@ namespace nkentseu::converse {
 				mTurns.Erase(mTurns.Begin());
 				return t;
 			}
+
 			NkString CallId() {
 				char b[32];
 				std::snprintf(b, sizeof(b), "call_%u", static_cast<unsigned>(++mCallNumber));
@@ -485,8 +524,10 @@ namespace nkentseu::converse {
 				}
 				// (22/12/2026) Comme le vrai service : /v1/messages sans « anthropic-version » est refuse (400).
 				if (requireVersion && path.StartsWith("/v1/messages") && Header(headers, "anthropic-version").Empty()) {
+					// clang-format off
 					Reply(s, 400u, "application/json",
 							 NkString("{\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"anthropic-version: header is required\"}}"));
+					// clang-format on
 					return;
 				}
 
@@ -499,11 +540,13 @@ namespace nkentseu::converse {
 					const bool ok = bearer == NkString("Bearer ") + expectedKey || xkey == expectedKey;
 					if (!ok) {
 						if (!xkey.Empty() || anthropicPath)
+							// clang-format off
 							Reply(s, 401u, "application/json",
 									 NkString("{\"type\":\"error\",\"error\":{\"type\":\"authentication_error\",\"message\":\"invalid x-api-key\"}}"));
 						else
 							Reply(s, 401u, "application/json",
 									 NkString("{\"error\":{\"message\":\"Incorrect API key provided\",\"type\":\"invalid_request_error\"}}"));
+						// clang-format on
 						return;
 					}
 				}
@@ -538,15 +581,19 @@ namespace nkentseu::converse {
 						Reply(s, 404u, "application/json", NkString("{\"error\":\"model not found\"}"));
 						return;
 					}
-					NkString cap(tools ? "{\"capabilities\":[\"completion\",\"tools\"]}" : "{\"capabilities\":[\"completion\"]}");
-				for (nkentseu::usize i = 0; i < models.Size(); ++i) // (16/12/2026) « vision » seulement si on la declare
-					if (models[i].vision && models[i].name == d.TextOf(d.Root(), "model"))
-						cap = NkString(tools ? "{\"capabilities\":[\"completion\",\"vision\",\"tools\"]}" : "{\"capabilities\":[\"completion\",\"vision\"]}");
+					NkString cap(tools ? "{\"capabilities\":[\"completion\",\"tools\"]}"
+									   : "{\"capabilities\":[\"completion\"]}");
+					for (nkentseu::usize i = 0; i < models.Size();
+						 ++i) // (16/12/2026) « vision » seulement si on la declare
+						if (models[i].vision && models[i].name == d.TextOf(d.Root(), "model"))
+							cap = NkString(tools ? "{\"capabilities\":[\"completion\",\"vision\",\"tools\"]}"
+												 : "{\"capabilities\":[\"completion\",\"vision\"]}");
 					Reply(s, 200u, "application/json", pretty ? Prettify(cap) : cap);
 					return;
 				}
 				// (22/12/2026) « Supprimer du disque » : DELETE /api/delete {"model":...} retire le modele de la
-				// liste du faux service (200), un nom inconnu rend 404 comme Ollama. Rien d'autre n'est efface : c'est un faux.
+				// liste du faux service (200), un nom inconnu rend 404 comme Ollama. Rien d'autre n'est efface : c'est
+				// un faux.
 				if (method == "DELETE" && path == "/api/delete") {
 					NkJsonDoc d;
 					NkString name;
@@ -622,16 +669,20 @@ namespace nkentseu::converse {
 					Reply(s, 404u, "application/json", e);
 					return;
 				}
-				// (24/12/2026) la limite du service atteinte pour ce modele : 429, le corps d'erreur de chaque protocole
+				// (24/12/2026) la limite du service atteinte pour ce modele : 429, le corps d'erreur de chaque
+				// protocole
 				if (LimitReached(model)) {
 					if (anthropic)
+						// clang-format off
 						Reply(s, 429u, "application/json",
 								 NkString("{\"type\":\"error\",\"error\":{\"type\":\"rate_limit_error\",\"message\":\"rate limit reached for this model\"}}"));
 					else if (openai)
 						Reply(s, 429u, "application/json",
 								 NkString("{\"error\":{\"message\":\"Rate limit reached for this model\",\"type\":\"rate_limit_error\"}}"));
+					// clang-format on
 					else
-						Reply(s, 429u, "application/json", NkString("{\"error\":\"rate limit reached for this model\"}"));
+						Reply(s, 429u, "application/json",
+							  NkString("{\"error\":\"rate limit reached for this model\"}"));
 					return;
 				}
 				if (ollama && !tools && d.Member(d.Root(), "tools") >= 0) {
@@ -670,8 +721,9 @@ namespace nkentseu::converse {
 					}
 					NkString f("{\"model\":");
 					NkJsonString(model, f);
-					f.Append(",\"message\":{\"role\":\"assistant\",\"content\":\"\"},\"done\":true,\"done_reason\":\"stop\","
-							 "\"prompt_eval_count\":120,\"eval_count\":24}\n");
+					f.Append(
+						",\"message\":{\"role\":\"assistant\",\"content\":\"\"},\"done\":true,\"done_reason\":\"stop\","
+						"\"prompt_eval_count\":120,\"eval_count\":24}\n");
 					Chunk(s, f);
 					StreamEnd(s);
 					return;
@@ -707,19 +759,23 @@ namespace nkentseu::converse {
 						l2.Append("}}]}}]}\n\n");
 						Chunk(s, l2);
 					}
+					// clang-format off
 					Chunk(s, NkString(t.calls.Empty() ? "data: {\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}]}\n\n"
 														   : "data: {\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"tool_calls\"}]}\n\n"));
+					// clang-format on
 					Chunk(s, NkString("data: [DONE]\n\n"));
 					StreamEnd(s);
 					return;
 				}
 				// ANTHROPIC
 				StreamStart(s, "text/event-stream");
+				// clang-format off
 				Chunk(s, NkString("event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"usage\":{\"input_tokens\":120}}}\n\n"));
+				// clang-format on
 				nkentseu::uint32 block = 0u;
 				if (!t.chunks.Empty()) {
 					Chunk(s, NkString("event: content_block_start\ndata: {\"type\":\"content_block_start\",\"index\":0,"
-										"\"content_block\":{\"type\":\"text\",\"text\":\"\"}}\n\n"));
+									  "\"content_block\":{\"type\":\"text\",\"text\":\"\"}}\n\n"));
 					for (nkentseu::usize i = 0; i < t.chunks.Size(); ++i) {
 						NkString l("event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,"
 								   "\"delta\":{\"type\":\"text_delta\",\"text\":");
@@ -727,7 +783,8 @@ namespace nkentseu::converse {
 						l.Append("}}\n\n");
 						Chunk(s, l);
 					}
-					Chunk(s, NkString("event: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":0}\n\n"));
+					Chunk(s, NkString(
+								 "event: content_block_stop\ndata: {\"type\":\"content_block_stop\",\"index\":0}\n\n"));
 					block = 1u;
 				}
 				for (nkentseu::usize k = 0; k < t.calls.Size(); ++k, ++block) {
@@ -754,8 +811,10 @@ namespace nkentseu::converse {
 				}
 				NkString md("event: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"");
 				// (22/12/2026) un refus des garde-fous : HTTP 200, « stop_reason: refusal » et ses details
+				// clang-format off
 				md.Append(t.refusal ? "refusal\",\"stop_details\":{\"type\":\"refusal\",\"category\":\"cyber\",\"explanation\":\"banc\"}"
 								  : (t.calls.Empty() ? "end_turn\"" : "tool_use\""));
+				// clang-format on
 				md.Append("},\"usage\":{\"output_tokens\":24}}\n\n");
 				Chunk(s, md);
 				Chunk(s, NkString("event: message_stop\ndata: {\"type\":\"message_stop\"}\n\n"));
@@ -764,3 +823,5 @@ namespace nkentseu::converse {
 	};
 
 } // namespace nkentseu::converse
+
+#endif // __NKENTSEU_NKCONVERSE_NKCONVERSEFAKESERVER_H__

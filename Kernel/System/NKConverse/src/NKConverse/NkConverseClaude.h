@@ -1,6 +1,11 @@
 #pragma once
+
+#ifndef __NKENTSEU_NKCONVERSE_NKCONVERSECLAUDE_H__
+#define __NKENTSEU_NKCONVERSE_NKCONVERSECLAUDE_H__
 // -----------------------------------------------------------------------------
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // @File    Kernel/System/NKConverse/src/NKConverse/NkConverseClaude.h
 // @Brief   LE DORSAL CLAUDE -- le CLI de Claude Code, lance comme un processus.
 // @License Proprietary - All Rights Reserved (see LICENSE)
@@ -229,9 +234,8 @@ namespace nkentseu::converse {
 	 */
 	inline bool NkClaudeConnectedAccount(const NkString &name) {
 		const NkString d = NkClaudeAccountDir(name);
-		nkentseu::NkPath base = d.Length() == 0
-									? (nkentseu::NkDirectory::GetHomeDirectory() / ".claude")
-									: nkentseu::NkPath(d.Data());
+		nkentseu::NkPath base =
+			d.Length() == 0 ? (nkentseu::NkDirectory::GetHomeDirectory() / ".claude") : nkentseu::NkPath(d.Data());
 		return nkentseu::NkFile::Exists((base / ".credentials.json").ToString().Data());
 	}
 
@@ -245,8 +249,7 @@ namespace nkentseu::converse {
 		const NkString root = NkClaudeAccountsRoot();
 		if (!nkentseu::NkDirectory::Exists(root.Data()))
 			return out;
-		const nkentseu::NkVector<nkentseu::NkDirectoryEntry> e =
-			nkentseu::NkDirectory::GetEntries(root.Data());
+		const nkentseu::NkVector<nkentseu::NkDirectoryEntry> e = nkentseu::NkDirectory::GetEntries(root.Data());
 		for (nkentseu::usize i = 0; i < e.Size(); ++i) {
 			if (!e[i].IsDirectory || e[i].Name == "_shared" || e[i].Name == "." || e[i].Name == "..")
 				continue;
@@ -273,9 +276,9 @@ namespace nkentseu::converse {
 	 * @ingroup ConverseModule
 	 */
 	enum class NkClaudeState : nkentseu::uint8 {
-		NK_ClaudeState_Ready = 0,	   ///< binaire natif present ET un compte authentifie
-		NK_ClaudeState_No_Cli,	   ///< le paquet npm n'est pas installe (ou pas jusqu'au bout)
-		NK_ClaudeState_Not_Connected	   ///< le CLI est la, personne ne s'est authentifie
+		NK_ClaudeState_Ready = 0,	 ///< binaire natif present ET un compte authentifie
+		NK_ClaudeState_No_Cli,		 ///< le paquet npm n'est pas installe (ou pas jusqu'au bout)
+		NK_ClaudeState_Not_Connected ///< le CLI est la, personne ne s'est authentifie
 	};
 
 	/**
@@ -288,13 +291,13 @@ namespace nkentseu::converse {
 	inline NkClaudeState NkClaudeDiagnostic(const NkString &account, NkString &whatToDo) {
 		if (NkClaudeExe().Length() == 0) {
 			whatToDo = NkString("Installez Claude Code, puis relancez : "
-								 "npm install -g @anthropic-ai/claude-code "
-								 "(le CLI n'est pas sur cette machine, ou son binaire natif manque)");
+								"npm install -g @anthropic-ai/claude-code "
+								"(le CLI n'est pas sur cette machine, ou son binaire natif manque)");
 			return NkClaudeState::NK_ClaudeState_No_Cli;
 		}
 		if (!NkClaudeConnectedAccount(account)) {
 			whatToDo = NkString("Connectez-vous : lancez « claude auth login » dans un terminal "
-								 "(ou ouvrez Comptes dans NKCode). Aucun compte authentifie");
+								"(ou ouvrez Comptes dans NKCode). Aucun compte authentifie");
 			if (account.Length() > 0) {
 				whatToDo.Append(" pour « ");
 				whatToDo.Append(account);
@@ -512,3 +515,5 @@ namespace nkentseu::converse {
 	};
 
 } // namespace nkentseu::converse
+
+#endif // __NKENTSEU_NKCONVERSE_NKCONVERSECLAUDE_H__

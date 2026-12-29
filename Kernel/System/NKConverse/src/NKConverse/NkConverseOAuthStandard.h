@@ -1,8 +1,13 @@
 #pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+
+#ifndef __NKENTSEU_NKCONVERSE_NKCONVERSEOAUTHSTANDARD_H__
+#define __NKENTSEU_NKCONVERSE_NKCONVERSEOAUTHSTANDARD_H__
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkConverseOAuthStandard.h — OAUTH 2.0 « STANDARD » : LE CODE PAR LE NAVIGATEUR (RFC 6749 + PKCE RFC 7636) ET LE
-// CODE D'APPAREIL (RFC 8628) (11/12/2026, connexion-ia-3).
+// CODE D'APPAREIL (RFC 8628) (11/12/2026).
 //
 // Rodolf (11/12) : « qu'on clique ça nous permet de générer un code à taper et valider ». OpenRouter a SA forme
 // (NkConverseOAuth.h : JSON, une clé en retour) ; les autres parlent la forme standard, en formulaire :
@@ -36,7 +41,14 @@ namespace nkentseu::converse {
 	 * @enum NkOAuthDeviceState
 	 * @brief L'état d'un sondage du code d'appareil. Les valeurs sont celles de NkAiConnexionServices::appareilSonder.
 	 */
-	enum class NkOAuthDeviceState : uint8 { NK_OAuthDeviceState_Ready = 0, NK_OAuthDeviceState_Pending, NK_OAuthDeviceState_Slow_Down, NK_OAuthDeviceState_Refused, NK_OAuthDeviceState_Expired, NK_OAuthDeviceState_Error };
+	enum class NkOAuthDeviceState : uint8 {
+		NK_OAuthDeviceState_Ready = 0,
+		NK_OAuthDeviceState_Pending,
+		NK_OAuthDeviceState_Slow_Down,
+		NK_OAuthDeviceState_Refused,
+		NK_OAuthDeviceState_Expired,
+		NK_OAuthDeviceState_Error
+	};
 
 	namespace oauthstd {
 		/**
@@ -56,8 +68,8 @@ namespace nkentseu::converse {
 			o.PushBack('=');
 			for (usize i = 0; i < v.Length(); ++i) {
 				const uint8 c = static_cast<uint8>(v.CStr()[i]);
-				const bool free = (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-' || c == '_' ||
-								   c == '.' || c == '~';
+				const bool free = (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') ||
+								  c == '-' || c == '_' || c == '.' || c == '~';
 				if (free) {
 					o.PushBack(static_cast<char>(c));
 				} else {
@@ -67,6 +79,7 @@ namespace nkentseu::converse {
 				}
 			}
 		}
+
 		/**
 		 * @fn Post
 		 * @brief Envoie un formulaire en POST (délai 20 s) et demande une réponse JSON.
@@ -89,6 +102,7 @@ namespace nkentseu::converse {
 			oauthdetail::Clear(body);
 			return joined && res.status != 0u;
 		}
+
 		/**
 		 * @fn Status
 		 * @brief Écrit un statut HTTP en décimal.
@@ -114,7 +128,8 @@ namespace nkentseu::converse {
 	 * @return true si un jeton a été reçu.
 	 */
 	inline bool NkOAuthExchangeCodeStandard(const NkString &tokenAddress, const NkString &code, const NkString &checker,
-											const NkString &redirectAddress, const NkString &clientId, NkString &token, NkString &why) {
+											const NkString &redirectAddress, const NkString &clientId, NkString &token,
+											NkString &why) {
 		NkString body;
 		oauthstd::Field(body, "grant_type", NkString("authorization_code"));
 		oauthstd::Field(body, "code", code);
@@ -132,7 +147,8 @@ namespace nkentseu::converse {
 		oauthdetail::Clear(res.body);
 		if (res.status != 200u || !read) {
 			const NkString e = read ? d.TextOf(d.Root(), "error") : NkString();
-			why = NkString("Code refusé par le service (statut ") + oauthstd::Status(res.status) + (e.Empty() ? "" : ", ") + e + ").";
+			why = NkString("Code refusé par le service (statut ") + oauthstd::Status(res.status) +
+				  (e.Empty() ? "" : ", ") + e + ").";
 			return false;
 		}
 		token = d.TextOf(d.Root(), "access_token");
@@ -160,8 +176,8 @@ namespace nkentseu::converse {
 	 * @return true si les trois champs utiles (code d'appareil, code utilisateur, page) sont arrivés.
 	 */
 	inline bool NkOAuthDeviceRequest(const NkString &deviceAddress, const NkString &clientId, const NkString &scope,
-										NkString &deviceCode, NkString &userCode, NkString &pageAddress, NkString &fullPageAddress,
-										uint32 &intervalS, uint32 &expiresInS, NkString &why) {
+									 NkString &deviceCode, NkString &userCode, NkString &pageAddress,
+									 NkString &fullPageAddress, uint32 &intervalS, uint32 &expiresInS, NkString &why) {
 		NkString body;
 		oauthstd::Field(body, "client_id", clientId);
 		if (!scope.Empty())
@@ -208,8 +224,8 @@ namespace nkentseu::converse {
 	 * @return l'état : prêt (jeton reçu), en attente, ralentir, refusé, expiré ou erreur.
 	 * @note L'appelant attend intervalS entre deux sondages, et 5 s de plus après NK_OAuthDeviceState_Slow_Down.
 	 */
-	inline NkOAuthDeviceState NkOAuthDeviceProbe(const NkString &tokenAddress, const NkString &clientId, const NkString &deviceCode,
-													  NkString &token, NkString &why) {
+	inline NkOAuthDeviceState NkOAuthDeviceProbe(const NkString &tokenAddress, const NkString &clientId,
+												 const NkString &deviceCode, NkString &token, NkString &why) {
 		NkString body;
 		oauthstd::Field(body, "grant_type", NkString("urn:ietf:params:oauth:grant-type:device_code"));
 		oauthstd::Field(body, "device_code", deviceCode);
@@ -244,7 +260,8 @@ namespace nkentseu::converse {
 			return NkOAuthDeviceState::NK_OAuthDeviceState_Expired;
 		}
 		if (!e.Empty() || res.status != 200u) {
-			why = NkString("Refus du service (statut ") + oauthstd::Status(res.status) + (e.Empty() ? "" : ", ") + e + ").";
+			why = NkString("Refus du service (statut ") + oauthstd::Status(res.status) + (e.Empty() ? "" : ", ") + e +
+				  ").";
 			return NkOAuthDeviceState::NK_OAuthDeviceState_Error;
 		}
 		token = d.TextOf(d.Root(), "access_token");
@@ -265,9 +282,11 @@ namespace nkentseu::converse {
 	 * @param why en cas d'échec, la raison.
 	 * @return l'état de NkOAuthDeviceState, converti en entier.
 	 */
-	inline uint8 NkOAuthDeviceProbeKit(const NkString &tokenAddress, const NkString &clientId, const NkString &deviceCode,
-										  NkString &token, NkString &why) {
+	inline uint8 NkOAuthDeviceProbeKit(const NkString &tokenAddress, const NkString &clientId,
+									   const NkString &deviceCode, NkString &token, NkString &why) {
 		return static_cast<uint8>(NkOAuthDeviceProbe(tokenAddress, clientId, deviceCode, token, why));
 	}
 
 } // namespace nkentseu::converse
+
+#endif // __NKENTSEU_NKCONVERSE_NKCONVERSEOAUTHSTANDARD_H__

@@ -1,32 +1,42 @@
 #pragma once
+
+#ifndef __NKENTSEU_NKCONVERSE_NKCONVERSEANT_H__
+#define __NKENTSEU_NKCONVERSE_NKCONVERSEANT_H__
 // -----------------------------------------------------------------------------
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // @File    Kernel/System/NKConverse/src/NKConverse/NkConverseAnt.h
-// @Brief   LA CONSOLE D'ANTHROPIC PAR SON OUTIL OFFICIEL « ant » (22/12/2026, nkagency-27).
+// @Brief   LA CONSOLE D'ANTHROPIC PAR SON OUTIL OFFICIEL « ant » (22/12/2026).
 // @License Proprietary - All Rights Reserved (see LICENSE)
 //
-// Rodolf (22/12, 13:22) : « on peux se connecter que ce soit avec la cles ou avec un sign in un peu comme le fais claude ».
-// CE QUI EST PERMIS (documentation d'Anthropic, lue par le coordinateur le 22/12 : code.claude.com/docs/en/legal-and-compliance) :
-// la connexion au compte de la CONSOLE (facturé au compte de l'utilisateur) par l'outil officiel « ant ». JAMAIS la connexion
-// d'un abonnement : aucun jeton de session n'est recueilli, gardé ni relayé ici.
+// Rodolf (22/12, 13:22) : « on peux se connecter que ce soit avec la cles ou avec un sign in un peu comme le fais
+// claude ». CE QUI EST PERMIS (documentation d'Anthropic, lue par le coordinateur le 22/12 :
+// code.claude.com/docs/en/legal-and-compliance) : la connexion au compte de la CONSOLE (facturé au compte de
+// l'utilisateur) par l'outil officiel « ant ». JAMAIS la connexion d'un abonnement : aucun jeton de session n'est
+// recueilli, gardé ni relayé ici.
 //
 // LE CHEMIN :
-//   - l'utilisateur lance « ant auth login » lui-même, ou sur SON clic (NkAntConnection) : « ant » ouvre le navigateur, il valide ;
-//   - l'application demande, à chaque envoi, un jeton court : « ant auth print-credentials --access-token » (NkAntToken ;
+//   - l'utilisateur lance « ant auth login » lui-même, ou sur SON clic (NkAntConnection) : « ant » ouvre le navigateur,
+//   il valide ;
+//   - l'application demande, à chaque envoi, un jeton court : « ant auth print-credentials --access-token » (NkAntToken
+//   ;
 //     « ant » le rafraîchit lui-même s'il le faut) et l'envoie en « Authorization: Bearer » (jamais en « x-api-key ») ;
 //   - le jeton passe par un TUYAU (le lanceur posé par l'application : NKEditorKit/Services/NkProcessusAvecEntree, sans
 //     fenêtre) : jamais par un fichier, jamais dans un journal ; qui le reçoit l'efface (octets à zéro) après usage.
-// L'EXÉCUTABLE : « ant.exe » trouvé dans le PATH (Windows) ; un « ant.bat » ou « ant.cmd » seul est Apache Ant, l'outil Java
-// du même nom (Anthropic le signale lui-même) : il n'est JAMAIS lancé. Ailleurs, « ant » dans le PATH ; une sortie d'Apache Ant
-// (« Buildfile », « build.xml ») est reconnue et dite. Banc : NK_ANT désigne un FAUX « ant » (un script du banc), jamais le vrai.
-// Rien n'est installé : absent, la fenêtre le dit et montre sa page d'installation officielle (NkAiConnexionPageAnt du kit).
-// Rien n'est lancé au démarrage : chaque fonction part d'un geste (le clic dans la fenêtre, l'envoi d'un message).
+// L'EXÉCUTABLE : « ant.exe » trouvé dans le PATH (Windows) ; un « ant.bat » ou « ant.cmd » seul est Apache Ant, l'outil
+// Java du même nom (Anthropic le signale lui-même) : il n'est JAMAIS lancé. Ailleurs, « ant » dans le PATH ; une sortie
+// d'Apache Ant (« Buildfile », « build.xml ») est reconnue et dite. Banc : NK_ANT désigne un FAUX « ant » (un script du
+// banc), jamais le vrai. Rien n'est installé : absent, la fenêtre le dit et montre sa page d'installation officielle
+// (NkAiConnexionPageAnt du kit). Rien n'est lancé au démarrage : chaque fonction part d'un geste (le clic dans la
+// fenêtre, l'envoi d'un message).
 // -----------------------------------------------------------------------------
 
 /**
  * @file NkConverseAnt.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief La console d'Anthropic par son outil officiel « ant » : jeton court et connexion, après un geste de l'utilisateur.
+ * @brief La console d'Anthropic par son outil officiel « ant » : jeton court et connexion, après un geste de
+ * l'utilisateur.
  * @ingroup ConverseModule
  */
 
@@ -52,6 +62,7 @@ namespace nkentseu::converse {
 				d[i] = 0;
 			s.Clear();
 		}
+
 		/**
 		 * @fn IsBlank
 		 * @brief Dit si un caractère est un blanc (espace, tabulation, retour chariot, saut de ligne).
@@ -61,6 +72,7 @@ namespace nkentseu::converse {
 		inline bool IsBlank(char c) {
 			return c == ' ' || c == '\t' || c == '\r' || c == '\n';
 		}
+
 		/**
 		 * @fn FirstLine
 		 * @brief La première ligne non vide d'un texte, sans ses blancs de tête, coupée à 200 caractères.
@@ -77,6 +89,7 @@ namespace nkentseu::converse {
 			NkString l = s.SubStr(a, b - a);
 			return l.Length() > 200u ? l.SubStr(0, 200) : l;
 		}
+
 		/**
 		 * @fn LooksLikeToken
 		 * @brief Dit si un texte a l'allure d'un jeton : 16 caractères au moins, tous imprimables, sans blanc.
@@ -93,6 +106,7 @@ namespace nkentseu::converse {
 			}
 			return true;
 		}
+
 		/**
 		 * @fn Showable
 		 * @brief La première ligne d'une sortie si elle peut s'afficher : jamais une ligne qui ressemble à un jeton.
@@ -103,6 +117,7 @@ namespace nkentseu::converse {
 			const NkString l = FirstLine(output);
 			return l.Contains(" ") ? l : NkString();
 		}
+
 		/**
 		 * @fn ApacheAnt
 		 * @brief Dit si une sortie vient d'Apache Ant, l'outil de construction Java qui porte le même nom.
@@ -167,7 +182,8 @@ namespace nkentseu::converse {
 				}
 			}
 			state = apache ? 3u : 2u;
-			why = apache ? NkString("seul Apache Ant (« ant.bat ») est dans le PATH") : NkString("« ant » est introuvable dans le PATH");
+			why = apache ? NkString("seul Apache Ant (« ant.bat ») est dans le PATH")
+						 : NkString("« ant » est introuvable dans le PATH");
 			return false;
 		}
 
@@ -181,6 +197,7 @@ namespace nkentseu::converse {
 				NkString command, message;
 				threading::NkThread *thread = nullptr;
 		};
+
 		/**
 		 * @fn C
 		 * @brief L'état unique de la connexion en cours par « ant auth login ».
@@ -280,9 +297,11 @@ namespace nkentseu::converse {
 			const bool gone = f != nullptr && f(k.command, "", 0u, output, code);
 			{
 				threading::NkLockGuard g(k.lock);
-				k.message = !gone ? NkString("« ant » n'a pas pu être lancé")
-								   : (code == 0 ? NkString() : (antdetail::Showable(output).Empty() ? NkString::Format("code %d", code)
-																									  : antdetail::Showable(output)));
+				k.message = !gone
+								? NkString("« ant » n'a pas pu être lancé")
+								: (code == 0 ? NkString()
+											 : (antdetail::Showable(output).Empty() ? NkString::Format("code %d", code)
+																					: antdetail::Showable(output)));
 			}
 			antdetail::Clear(output);
 			k.state.Store(gone && code == 0 ? 1 : 2);
@@ -311,3 +330,5 @@ namespace nkentseu::converse {
 	}
 
 } // namespace nkentseu::converse
+
+#endif // __NKENTSEU_NKCONVERSE_NKCONVERSEANT_H__

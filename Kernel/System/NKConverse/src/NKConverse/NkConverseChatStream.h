@@ -1,6 +1,11 @@
 #pragma once
+
+#ifndef __NKENTSEU_NKCONVERSE_NKCONVERSECHATSTREAM_H__
+#define __NKENTSEU_NKCONVERSE_NKCONVERSECHATSTREAM_H__
 // -----------------------------------------------------------------------------
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // @File    Kernel/System/NKConverse/src/NKConverse/NkConverseChatStream.h
 // @Brief   LA CONVERSATION QUI NE GELE PAS L'INTERFACE, LUE EN FLUX ; et la
 //          SONDE (lister les modeles, tester la connexion) qui ne la gele pas
@@ -40,7 +45,11 @@ namespace nkentseu::converse {
 	 * @brief L'état d'un tour de conversation en flux : en cours, fini ou annulé.
 	 * @ingroup ConverseModule
 	 */
-	enum class NkAIChatState : nkentseu::uint8 { NK_AIChatState_In_Progress = 0, NK_AIChatState_Finished, NK_AIChatState_Cancelled };
+	enum class NkAIChatState : nkentseu::uint8 {
+		NK_AIChatState_In_Progress = 0,
+		NK_AIChatState_Finished,
+		NK_AIChatState_Cancelled
+	};
 
 	/**
 	 * @struct NkAIChatTask
@@ -57,11 +66,12 @@ namespace nkentseu::converse {
 			NkAIRequest request;
 			// ── ecrits par le TRAVAILLEUR ──
 			threading::NkMutex lock;
-			NkString text;					 ///< le texte recu jusqu'ici (sous `lock`)
-			nkentseu::uint32 chunks = 0u;	 ///< combien de morceaux (sous `lock`)
-			NkAIResponse response;			 ///< lu APRES l'etat publie
+			NkString text;				  ///< le texte recu jusqu'ici (sous `lock`)
+			nkentseu::uint32 chunks = 0u; ///< combien de morceaux (sous `lock`)
+			NkAIResponse response;		  ///< lu APRES l'etat publie
 			// ── les atomiques ──
-			nkentseu::NkAtomic<nkentseu::uint8> state{static_cast<nkentseu::uint8>(NkAIChatState::NK_AIChatState_In_Progress)};
+			nkentseu::NkAtomic<nkentseu::uint8> state{
+				static_cast<nkentseu::uint8>(NkAIChatState::NK_AIChatState_In_Progress)};
 			nkentseu::NkAtomicBool cancelled{false};
 			nkentseu::NkAtomic<nkentseu::uint32> parts{2u};
 
@@ -73,6 +83,7 @@ namespace nkentseu::converse {
 			NkAIChatState State() const {
 				return static_cast<NkAIChatState>(state.Load(nkentseu::NkMemoryOrder::NK_MemoryOrder_Acquire));
 			}
+
 			/**
 			 * @fn Release
 			 * @brief Rend sa part de l'objet ; le dernier des deux (interface, fil) qui lâche le libère.
@@ -102,8 +113,9 @@ namespace nkentseu::converse {
 		NkAIChat(t->settings, t->key, t->request, resp, onChunk, &t->cancelled);
 		t->key = NkString(); // la cle ne survit pas a la requete
 		t->response = resp;
-		const NkAIChatState end = t->cancelled.Load(nkentseu::NkMemoryOrder::NK_MemoryOrder_Acquire) ? NkAIChatState::NK_AIChatState_Cancelled
-																					  : NkAIChatState::NK_AIChatState_Finished;
+		const NkAIChatState end = t->cancelled.Load(nkentseu::NkMemoryOrder::NK_MemoryOrder_Acquire)
+									  ? NkAIChatState::NK_AIChatState_Cancelled
+									  : NkAIChatState::NK_AIChatState_Finished;
 		t->state.Store(static_cast<nkentseu::uint8>(end), nkentseu::NkMemoryOrder::NK_MemoryOrder_Release);
 		t->Release();
 	}
@@ -118,6 +130,7 @@ namespace nkentseu::converse {
 			~NkAIChatSend() {
 				Cancel(); // ⚠️ le destructeur annule, il n'attend pas
 			}
+
 			/**
 			 * @fn InProgress
 			 * @brief Dit si un tour est en vol.
@@ -126,6 +139,7 @@ namespace nkentseu::converse {
 			bool InProgress() const {
 				return mTask != nullptr;
 			}
+
 			/**
 			 * @fn Launch
 			 * @brief Lance un tour de conversation en flux sur un fil détaché.
@@ -148,10 +162,14 @@ namespace nkentseu::converse {
 				mTask = t;
 				mClock = nkentseu::NkChrono();
 				mImages = 0u;
-				nkentseu::threading::NkThread thread([t](void *) { NkAIChatWork(t); });
+				nkentseu::threading::NkThread thread([t](void *) {
+					// Le travail de la conversation, sur son propre fil.
+					NkAIChatWork(t);
+				});
 				thread.Detach();
 				return true;
 			}
+
 			/**
 			 * @fn TextInProgress
 			 * @brief Le texte reçu jusqu'ici, copié sous le verrou, pour l'afficher pendant le flux.
@@ -166,6 +184,7 @@ namespace nkentseu::converse {
 					*chunks = mTask->chunks;
 				return mTask->text;
 			}
+
 			/**
 			 * @fn Harvest
 			 * @brief À appeler à chaque image : rend true une seule fois, quand le tour s'achève, et libère la
@@ -187,6 +206,7 @@ namespace nkentseu::converse {
 				mTask = nullptr;
 				return true;
 			}
+
 			/**
 			 * @fn Cancel
 			 * @brief Arrêter : le travailleur coupe la requête au paquet suivant.
@@ -199,6 +219,7 @@ namespace nkentseu::converse {
 				mTask = nullptr;
 				mSeconds = mClock.Elapsed().ToSeconds();
 			}
+
 			/**
 			 * @fn Images
 			 * @brief Le nombre d'images passées pendant l'attente : la preuve que la fenêtre n'a pas gelé.
@@ -207,6 +228,7 @@ namespace nkentseu::converse {
 			nkentseu::uint32 Images() const {
 				return mImages;
 			}
+
 			/**
 			 * @fn Seconds
 			 * @brief Le temps écoulé : pendant l'attente, la mesure en direct ; après, la durée du dernier tour.
@@ -240,6 +262,7 @@ namespace nkentseu::converse {
 			nkentseu::NkVector<NkConverseModelInfo> models;
 			nkentseu::NkAtomicBool finished{false};
 			nkentseu::NkAtomic<nkentseu::uint32> parts{2u};
+
 			/**
 			 * @fn Release
 			 * @brief Rend sa part de l'objet ; le dernier des deux (interface, fil) qui lâche le libère.
@@ -261,6 +284,7 @@ namespace nkentseu::converse {
 			~NkAIProbe() {
 				Forget();
 			}
+
 			/**
 			 * @fn InProgress
 			 * @brief Dit si une sonde est en vol.
@@ -269,6 +293,7 @@ namespace nkentseu::converse {
 			bool InProgress() const {
 				return mTask != nullptr;
 			}
+
 			/**
 			 * @fn Launch
 			 * @brief Lance une sonde sur un fil détaché ; une sonde précédente est d'abord oubliée.
@@ -294,6 +319,7 @@ namespace nkentseu::converse {
 				});
 				thread.Detach();
 			}
+
 			/**
 			 * @fn Harvest
 			 * @brief Rend true une seule fois, quand la sonde a fini ; les sorties sont alors remplies.
@@ -304,7 +330,7 @@ namespace nkentseu::converse {
 			 * @return true quand le résultat vient d'être récolté.
 			 */
 			bool Harvest(NkAIDiagnosis &diag, NkString &message, nkentseu::NkVector<NkConverseModelInfo> &models,
-						  bool &wasTest) {
+						 bool &wasTest) {
 				if (!mTask || !mTask->finished.Load(nkentseu::NkMemoryOrder::NK_MemoryOrder_Acquire))
 					return false;
 				diag = mTask->diag;
@@ -315,6 +341,7 @@ namespace nkentseu::converse {
 				mTask = nullptr;
 				return true;
 			}
+
 			/**
 			 * @fn Forget
 			 * @brief Abandonne la sonde en cours sans l'attendre : son résultat ne sera jamais lu.
@@ -331,3 +358,5 @@ namespace nkentseu::converse {
 	};
 
 } // namespace nkentseu::converse
+
+#endif // __NKENTSEU_NKCONVERSE_NKCONVERSECHATSTREAM_H__

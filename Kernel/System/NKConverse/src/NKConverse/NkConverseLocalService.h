@@ -1,6 +1,11 @@
 #pragma once
+
+#ifndef __NKENTSEU_NKCONVERSE_NKCONVERSELOCALSERVICE_H__
+#define __NKENTSEU_NKCONVERSE_NKCONVERSELOCALSERVICE_H__
 // -----------------------------------------------------------------------------
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // @File    Kernel/System/NKConverse/src/NKConverse/NkConverseLocalService.h
 // @Brief   UN SERVICE LOCAL LANCÉ À LA DEMANDE : l'adresse (locale seulement), /health, le lancement DÉTACHÉ, et le
 //          choix CARTE ou PROCESSEUR. Partagé par les oreilles (NkConverseTranscription.h) et la voix
@@ -36,7 +41,8 @@
 // marge : le geste de 13:45) : chacune doit faire rougir tests/test_transcription.cpp.
 // -----------------------------------------------------------------------------
 
-// NkConverseTransport.h D'ABORD : il tire NkConverse.h, qui tient l'ordre winsock2.h puis windows.h pour tout le module.
+// NkConverseTransport.h D'ABORD : il tire NkConverse.h, qui tient l'ordre winsock2.h puis windows.h pour tout le
+// module.
 #include "NKConverse/NkConverseTransport.h"
 #include "NKConverse/NkConverseStore.h"
 #include "NKContainers/Sequential/NkVector.h"
@@ -56,15 +62,18 @@ namespace nkentseu::converse {
 			const NkString e = storedetail::Env(envName);
 			return e.Empty() ? NkAIStoreSetting(key) : e;
 		}
+
 		inline bool Yes(const NkString &v) {
 			return v == "1" || v == "oui" || v == "yes";
 		}
+
 		inline uint32 Digits(const NkString &s) {
 			uint32 v = 0u;
 			for (NkString::SizeType i = 0; i < s.Length() && s[i] >= '0' && s[i] <= '9'; ++i)
 				v = v * 10u + static_cast<uint32>(s[i] - '0');
 			return v;
 		}
+
 		/// L'hôte de l'adresse (« http://127.0.0.1:11489/x » -> « 127.0.0.1 », « http://[::1]:5/ » -> « ::1 »).
 		inline NkString Host(const NkString &url) {
 			NkString::SizeType p = url.Find("://");
@@ -80,6 +89,7 @@ namespace nkentseu::converse {
 			h.ToLower();
 			return h;
 		}
+
 		inline bool IsLoopback(const NkString &url) {
 			const NkString h = Host(url);
 			return h == "127.0.0.1" || h == "localhost" || h == "::1";
@@ -105,8 +115,9 @@ namespace nkentseu::converse {
 			out.Append(p, static_cast<NkString::SizeType>(n));
 			return out.Length() < 4096u;
 		};
-		if (!transportdetail::LaunchStreaming(NkString("nvidia-smi --query-gpu=memory.free,memory.total --format=csv,noheader,nounits"),
-										   read, code, cut) ||
+		if (!transportdetail::LaunchStreaming(
+				NkString("nvidia-smi --query-gpu=memory.free,memory.total --format=csv,noheader,nounits"), read, code,
+				cut) ||
 			code != 0)
 			return;
 		// Une ligne par carte : « libre, totale ».
@@ -135,6 +146,7 @@ namespace nkentseu::converse {
 				++i;
 		}
 	}
+
 	/// La mémoire LIBRE de la carte, en Mo ; 0 si on ne sait pas.
 	inline uint32 NkCardFreeMb() {
 		uint32 f = 0u, t = 0u;
@@ -142,23 +154,25 @@ namespace nkentseu::converse {
 		return f;
 	}
 
-	/// Les noms qu'un client donne à son service (ils entrent dans les messages d'erreur, pour qu'ils disent quoi régler).
+	/// Les noms qu'un client donne à son service (ils entrent dans les messages d'erreur, pour qu'ils disent quoi
+	/// régler).
 	struct NkLocalServiceNames {
-			const char *what = "le service";			   ///< « le service de transcription »
-			const char *commandEnv = "";				   ///< « NK_TRANSCRIPTION_COMMAND »
-			const char *commandKey = "";				   ///< « transcription.commande »
-			const char *remoteEnv = "";					   ///< « NK_TRANSCRIPTION_REMOTE »
-			const char *remoteKey = "";					   ///< « transcription.distant »
+			const char *what = "le service";				 ///< « le service de transcription »
+			const char *commandEnv = "";					 ///< « NK_TRANSCRIPTION_COMMAND »
+			const char *commandKey = "";					 ///< « transcription.commande »
+			const char *remoteEnv = "";						 ///< « NK_TRANSCRIPTION_REMOTE »
+			const char *remoteKey = "";						 ///< « transcription.distant »
 			const char *mutationEnv = "NK_SERVICE_MUTATION"; ///< la variable des contre-épreuves du client
-			const char *declarationName = "service";		   ///< la déclaration sur la carte : `<partage>/<nom>.txt`
+			const char *declarationName = "service";		 ///< la déclaration sur la carte : `<partage>/<nom>.txt`
 	};
 
-	/// UN SERVICE LOCAL : son adresse, ses commandes (carte, processeur), son lancement. Il ne garde aucun état entre deux
-	/// demandes, sauf le pid du service qu'IL a lancé.
+	/// UN SERVICE LOCAL : son adresse, ses commandes (carte, processeur), son lancement. Il ne garde aucun état entre
+	/// deux demandes, sauf le pid du service qu'IL a lancé.
 	class NkLocalService {
 		public:
-			/// Lit le partage de la carte, commun à nos services : NK_CARD_SHARE_DIR | carte.partage (le dossier des pics
-			/// déclarés), NK_CARD_RESERVE_MB | carte.reserve.mo (600), NK_CARD_MARGIN_MB | carte.marge.mo (1000, sans partage).
+			/// Lit le partage de la carte, commun à nos services : NK_CARD_SHARE_DIR | carte.partage (le dossier des
+			/// pics déclarés), NK_CARD_RESERVE_MB | carte.reserve.mo (600), NK_CARD_MARGIN_MB | carte.marge.mo (1000,
+			/// sans partage).
 			explicit NkLocalService(const NkLocalServiceNames &names = NkLocalServiceNames()) : mNames(names) {
 				using localservicedetail::Setting;
 				mShareDir = Setting("NK_CARD_SHARE_DIR", "carte.partage");
@@ -181,47 +195,59 @@ namespace nkentseu::converse {
 				while (mAddress.Length() && mAddress[mAddress.Length() - 1] == '/')
 					mAddress.PopBack();
 			}
+
 			const NkString &Address() const {
 				return mAddress;
 			}
+
 			/// La commande du PROCESSEUR (toujours la voie de repli).
 			void SetLaunchCommand(const NkString &command) {
 				mCommand = command;
 			}
+
 			const NkString &LaunchCommand() const {
 				return mCommand;
 			}
+
 			/// La commande de la CARTE et la mémoire libre qu'il lui faut (Mo). Vide : jamais la carte.
 			void SetCardCommand(const NkString &command, uint32 needMb) {
 				mCardCommand = command;
 				mCardNeedMb = needMb;
 			}
+
 			const NkString &CardCommand() const {
 				return mCardCommand;
 			}
+
 			uint32 CardNeedMb() const {
 				return mCardNeedMb;
 			}
+
 			void AllowRemote(bool yes) {
 				mRemote = yes;
 			}
-			/// (26/12/2026) LE PARTAGE DE LA CARTE : `dir` = le dossier où chaque travail déclare son pic (vide : aucun) ;
-			/// `name` = le nom de la déclaration de CE service (`<dir>/<name>.txt`) ; `reserveMb` = ce que le système garde.
+
+			/// (26/12/2026) LE PARTAGE DE LA CARTE : `dir` = le dossier où chaque travail déclare son pic (vide :
+			/// aucun) ; `name` = le nom de la déclaration de CE service (`<dir>/<name>.txt`) ; `reserveMb` = ce que le
+			/// système garde.
 			void SetCardSharing(const NkString &dir, const NkString &name, uint32 reserveMb = 600u) {
 				mShareDir = dir;
 				mDeclName = name;
 				mReserveMb = reserveMb;
 			}
+
 			/// Sans dossier de partage : la marge exigée en plus du besoin (Mo).
 			void SetCardMargin(uint32 marginMb) {
 				mMarginMb = marginMb;
 			}
+
 			/// Le chemin de la déclaration de ce service (vide sans partage).
 			NkString DeclarationPath() const {
 				if (mShareDir.Empty() || mDeclName.Empty())
 					return NkString();
 				return (NkPath(mShareDir.CStr()) / (mDeclName + ".txt").CStr()).ToString();
 			}
+
 			/// Arrête le service que CET objet a lancé (son pid, et lui seul) et retire sa déclaration de la carte.
 			bool StopLaunchedService(uint32 waitMs = 10000u) {
 				bool ok = mPid == 0u;
@@ -246,27 +272,32 @@ namespace nkentseu::converse {
 				}
 				return ok;
 			}
-			/// Le pid du service que CET objet a lancé (0 : aucun). Seul ce pid peut être arrêté par celui qui l'a lancé.
+
+			/// Le pid du service que CET objet a lancé (0 : aucun). Seul ce pid peut être arrêté par celui qui l'a
+			/// lancé.
 			uint32 LaunchedProcessId() const {
 				return mPid;
 			}
+
 			/// Vrai si le service lancé par cet objet tourne sur la carte.
 			bool LaunchedOnCard() const {
 				return mOnCard;
 			}
+
 			/// Ce qui a été lancé et pourquoi (« carte : 6200 Mo libres pour 1800 », « processeur : ... »).
 			const NkString &LaunchNote() const {
 				return mNote;
 			}
 
-			/// (26/12/2026 soir, la voix française sur la carte) LE JOURNAL : chaque lancement s'y écrit, une ligne datée
-			/// (le service, la voie choisie et pourquoi, le résultat) ; un REPLI sur le processeur n'est donc jamais
-			/// silencieux. Chemin : SetJournal, sinon NK_SERVICES_JOURNAL | services.journal, sinon
+			/// (26/12/2026 soir, la voix française sur la carte) LE JOURNAL : chaque lancement s'y écrit, une ligne
+			/// datée (le service, la voie choisie et pourquoi, le résultat) ; un REPLI sur le processeur n'est donc
+			/// jamais silencieux. Chemin : SetJournal, sinon NK_SERVICES_JOURNAL | services.journal, sinon
 			/// ~/.nkentseu/journal_services.txt. Contre-épreuve : mutation « journal-muet » (rien n'est écrit).
 			void SetJournal(const NkString &path) {
 				mJournal = path;
 				mJournalSet = true;
 			}
+
 			NkString JournalPath() const {
 				if (mJournalSet)
 					return mJournal;
@@ -279,12 +310,13 @@ namespace nkentseu::converse {
 			bool AddressAllowed(NkString &error) const {
 				if (mRemote || localservicedetail::IsLoopback(mAddress) || Mutation("distant-ouvert"))
 					return true;
-				error = NkString("adresse refusée : la voix ne quitte pas la machine (") + mAddress + ") ; une autre machine exige " +
-						mNames.remoteEnv + "=1 ou " + mNames.remoteKey + " = 1";
+				error = NkString("adresse refusée : la voix ne quitte pas la machine (") + mAddress +
+						") ; une autre machine exige " + mNames.remoteEnv + "=1 ou " + mNames.remoteKey + " = 1";
 				return false;
 			}
 
-			/// Le service répond-il, modèle chargé ? `status` reçoit le statut HTTP (503 : il charge encore ; 0 : personne).
+			/// Le service répond-il, modèle chargé ? `status` reçoit le statut HTTP (503 : il charge encore ; 0 :
+			/// personne).
 			bool IsReady(NkString *error = nullptr, uint32 *status = nullptr) const {
 				NkString why;
 				if (!AddressAllowed(why)) {
@@ -305,14 +337,16 @@ namespace nkentseu::converse {
 				if (res.status == 200u && res.body.Find("ok") != NkString::npos)
 					return true;
 				if (error)
-					*error = res.status == 0u ? NkString(mNames.what) + " ne répond pas sur " + mAddress
-											  : NkString(mNames.what) +
-													NkString::Format(" répond %u sur /health", static_cast<unsigned>(res.status));
+					*error = res.status == 0u
+								 ? NkString(mNames.what) + " ne répond pas sur " + mAddress
+								 : NkString(mNames.what) +
+									   NkString::Format(" répond %u sur /health", static_cast<unsigned>(res.status));
 				return false;
 			}
 
-			/// Le service répond, ou il est lancé (carte si elle a la place, sinon processeur) puis attendu `waitMs` au plus.
-			/// Rend false, NOMMÉ, s'il ne répond pas et qu'aucune commande ne le lance, ou si aucune des voies ne répond.
+			/// Le service répond, ou il est lancé (carte si elle a la place, sinon processeur) puis attendu `waitMs` au
+			/// plus. Rend false, NOMMÉ, s'il ne répond pas et qu'aucune commande ne le lance, ou si aucune des voies ne
+			/// répond.
 			bool EnsureRunning(NkString &error, uint32 waitMs = 120000u) {
 				uint32 status = 0u;
 				if (IsReady(&error, &status))
@@ -325,37 +359,47 @@ namespace nkentseu::converse {
 				if (status != 0u) // il répond déjà, mais charge encore son modèle : on ne lance rien, on attend
 					return Wait(nullptr, waitMs, error);
 				if (mCommand.Empty() && mCardCommand.Empty()) {
-					error = NkString(mNames.what) + " ne répond pas sur " + mAddress + " et aucune commande ne le lance (" +
-							mNames.commandEnv + ", ou " + mNames.commandKey + " dans reglages.txt)";
+					error = NkString(mNames.what) + " ne répond pas sur " + mAddress +
+							" et aucune commande ne le lance (" + mNames.commandEnv + ", ou " + mNames.commandKey +
+							" dans reglages.txt)";
 					return false;
 				}
 				// LA CARTE D'ABORD, si elle a la place.
-				// (26/12/2026, après l'incident de 13:45) LA PLACE NE SE LIT PLUS SEULEMENT DANS LA MÉMOIRE DE L'INSTANT :
-				//   - un dossier de partage réglé et présent (notre machine : celui où chaque travail déclare son pic) :
-				//     place = totale - réserve - pics DÉCLARÉS par les autres ; il faut place >= besoin ET libre >= besoin ;
-				//     la déclaration de ce service s'écrit AVANT le lancement et part s'il ne tient pas (ou à l'arrêt) ;
+				// (26/12/2026, après l'incident de 13:45) LA PLACE NE SE LIT PLUS SEULEMENT DANS LA MÉMOIRE DE
+				// L'INSTANT :
+				//   - un dossier de partage réglé et présent (notre machine : celui où chaque travail déclare son pic)
+				//   :
+				//     place = totale - réserve - pics DÉCLARÉS par les autres ; il faut place >= besoin ET libre >=
+				//     besoin ; la déclaration de ce service s'écrit AVANT le lancement et part s'il ne tient pas (ou à
+				//     l'arrêt) ;
 				//   - sinon : libre >= besoin + marge (réglable).
 				//   Un travail qui démarre n'a pas encore atteint son pic : la mémoire libre de l'instant ment (13:45).
 				if (!mCardCommand.Empty()) {
 					uint32 freeMb = 0u, totalMb = 0u;
 					NkCardMemory(freeMb, totalMb);
 					bool fits = false;
-					const bool sharing = !mShareDir.Empty() && NkDirectory::Exists(mShareDir.CStr()) && !Mutation("partage-ignore");
+					const bool sharing =
+						!mShareDir.Empty() && NkDirectory::Exists(mShareDir.CStr()) && !Mutation("partage-ignore");
 					NkString detail, extra;
 					if (sharing) {
 						CleanStaleDeclaration();
 						const uint32 declared = DeclaredByOthersMb();
-						const int64 place = static_cast<int64>(totalMb) - static_cast<int64>(mReserveMb) - static_cast<int64>(declared);
+						const int64 place =
+							static_cast<int64>(totalMb) - static_cast<int64>(mReserveMb) - static_cast<int64>(declared);
 						fits = freeMb > 0u && place >= static_cast<int64>(mCardNeedMb) && freeMb >= mCardNeedMb;
-						detail = NkString::Format("place déclarée %lld Mo, %u Mo libres pour %u", static_cast<long long>(place),
-												  static_cast<unsigned>(freeMb), static_cast<unsigned>(mCardNeedMb));
+						detail = NkString::Format("place déclarée %lld Mo, %u Mo libres pour %u",
+												  static_cast<long long>(place), static_cast<unsigned>(freeMb),
+												  static_cast<unsigned>(mCardNeedMb));
 						extra = NkString::Format(" ; %u Mo déclarés par les autres", static_cast<unsigned>(declared));
 					} else if (Mutation("partage-ignore")) {
-						fits = freeMb > 0u && freeMb >= mCardNeedMb; // contre-épreuve : la mémoire de l'instant SEULE (13:45)
-						detail = NkString::Format("%u Mo libres pour %u", static_cast<unsigned>(freeMb), static_cast<unsigned>(mCardNeedMb));
+						fits = freeMb > 0u &&
+							   freeMb >= mCardNeedMb; // contre-épreuve : la mémoire de l'instant SEULE (13:45)
+						detail = NkString::Format("%u Mo libres pour %u", static_cast<unsigned>(freeMb),
+												  static_cast<unsigned>(mCardNeedMb));
 					} else {
 						fits = freeMb > 0u && freeMb >= mCardNeedMb + mMarginMb;
-						detail = NkString::Format("%u Mo libres pour %u", static_cast<unsigned>(freeMb), static_cast<unsigned>(mCardNeedMb));
+						detail = NkString::Format("%u Mo libres pour %u", static_cast<unsigned>(freeMb),
+												  static_cast<unsigned>(mCardNeedMb));
 						extra = NkString::Format(" ; marge %u Mo", static_cast<unsigned>(mMarginMb));
 					}
 					if (fits || Mutation("repli-ignore")) {
@@ -363,8 +407,8 @@ namespace nkentseu::converse {
 						if (sharing)
 							WriteDeclaration(0u); // AVANT le lancement : un autre qui compte la place nous voit déjà
 						NkString cardError;
-						// killIfNotReady : un service de la carte resté muet est arrêté (son pid, le nôtre) avant le repli, sinon
-						// il prendrait le port plus tard sous le service du processeur.
+						// killIfNotReady : un service de la carte resté muet est arrêté (son pid, le nôtre) avant le
+						// repli, sinon il prendrait le port plus tard sous le service du processeur.
 						if (LaunchAndWait(mCardCommand, waitMs, cardError, true)) {
 							mOnCard = true;
 							if (sharing)
@@ -373,7 +417,8 @@ namespace nkentseu::converse {
 							return true;
 						}
 						RemoveDeclaration(); // il n'a pas tenu : sa place est rendue
-						// Le service de la carte n'a pas tenu (la carte s'est remplie, le pilote a refusé) : le processeur.
+						// Le service de la carte n'a pas tenu (la carte s'est remplie, le pilote a refusé) : le
+						// processeur.
 						if (mCommand.Empty() || Mutation("repli-mort")) {
 							error = cardError;
 							WriteJournal(mNote + " -> ÉCHEC sur la carte, aucun repli : " + cardError);
@@ -387,7 +432,8 @@ namespace nkentseu::converse {
 					mNote = NkString("processeur : aucune commande carte");
 				}
 				if (mCommand.Empty()) {
-					error = NkString(mNames.what) + " : la carte n'a pas la place et aucune commande processeur n'est réglée (" +
+					error = NkString(mNames.what) +
+							" : la carte n'a pas la place et aucune commande processeur n'est réglée (" +
 							mNames.commandEnv + ")";
 					WriteJournal(mNote + " -> ÉCHEC : " + error);
 					return false;
@@ -415,15 +461,17 @@ namespace nkentseu::converse {
 				if (cut != NkString::npos && cut > 0u)
 					NkDirectory::CreateRecursive(path.SubStr(0, cut).CStr());
 				const NkSystemDateTime t = NkSystemClock::LocalNow();
-				NkString out = NkString::Format("%04d-%02d-%02d %02d:%02d:%02d ", static_cast<int>(t.year), static_cast<int>(t.month),
-												static_cast<int>(t.day), static_cast<int>(t.hour), static_cast<int>(t.minute),
-												static_cast<int>(t.second));
+				NkString out =
+					NkString::Format("%04d-%02d-%02d %02d:%02d:%02d ", static_cast<int>(t.year),
+									 static_cast<int>(t.month), static_cast<int>(t.day), static_cast<int>(t.hour),
+									 static_cast<int>(t.minute), static_cast<int>(t.second));
 				out.Append(mNames.what);
 				out.Append(" : ");
 				out.Append(line);
 				out.Append("\n");
 				(void)NkFile::AppendAllText(path.CStr(), out.CStr());
 			}
+
 			NkLocalServiceNames mNames;
 			NkString mAddress;
 			NkString mCommand;
@@ -433,10 +481,10 @@ namespace nkentseu::converse {
 			uint32 mPid = 0u;
 			bool mOnCard = false;
 			NkString mNote;
-			NkString mJournal;		 ///< le journal réglé par SetJournal (sinon : JournalPath)
+			NkString mJournal; ///< le journal réglé par SetJournal (sinon : JournalPath)
 			bool mJournalSet = false;
-			NkString mShareDir;		 ///< le dossier de partage de la carte (vide : aucun)
-			NkString mDeclName;		 ///< le nom de la déclaration de ce service
+			NkString mShareDir;		  ///< le dossier de partage de la carte (vide : aucun)
+			NkString mDeclName;		  ///< le nom de la déclaration de ce service
 			uint32 mReserveMb = 600u; ///< ce que le système garde sur la carte (PROTOCOLE : Windows et marge)
 			uint32 mMarginMb = 1000u; ///< sans partage : la marge exigée en plus du besoin
 
@@ -450,7 +498,8 @@ namespace nkentseu::converse {
 						continue;
 					const NkString t = NkFile::ReadAllText(files[i].CStr());
 					NkString::SizeType k = 0;
-					while (k < t.Length() && (t[k] == ' ' || t[k] == '\t' || t[k] == '\xEF' || t[k] == '\xBB' || t[k] == '\xBF'))
+					while (k < t.Length() &&
+						   (t[k] == ' ' || t[k] == '\t' || t[k] == '\xEF' || t[k] == '\xBB' || t[k] == '\xBF'))
 						++k;
 					uint32 v = 0u;
 					for (; k < t.Length() && t[k] >= '0' && t[k] <= '9'; ++k)
@@ -459,6 +508,7 @@ namespace nkentseu::converse {
 				}
 				return sum;
 			}
+
 			void WriteDeclaration(uint32 pid) const {
 				const NkString p = DeclarationPath();
 				if (p.Empty())
@@ -467,19 +517,21 @@ namespace nkentseu::converse {
 #if defined(_WIN32)
 				SYSTEMTIME st{};
 				GetLocalTime(&st);
-				line.Append(NkString::Format("%04u-%02u-%02u %02u:%02u, ", static_cast<unsigned>(st.wYear), static_cast<unsigned>(st.wMonth),
-											 static_cast<unsigned>(st.wDay), static_cast<unsigned>(st.wHour),
-											 static_cast<unsigned>(st.wMinute)));
+				line.Append(NkString::Format("%04u-%02u-%02u %02u:%02u, ", static_cast<unsigned>(st.wYear),
+											 static_cast<unsigned>(st.wMonth), static_cast<unsigned>(st.wDay),
+											 static_cast<unsigned>(st.wHour), static_cast<unsigned>(st.wMinute)));
 #endif
 				line.Append(mNames.what);
 				line.Append(NkString::Format(" sur la carte, à côté (pid %u)\n", static_cast<unsigned>(pid)));
 				(void)NkFile::WriteAllText(p.CStr(), line.CStr());
 			}
+
 			void RemoveDeclaration() const {
 				const NkString p = DeclarationPath();
 				if (!p.Empty() && NkFile::Exists(p.CStr()))
 					(void)NkFile::Delete(p.CStr());
 			}
+
 			/// Une déclaration de CE service laissée par un service mort (ou jamais lancé : pid 0) est retirée.
 			void CleanStaleDeclaration() const {
 				const NkString p = DeclarationPath();
@@ -488,7 +540,8 @@ namespace nkentseu::converse {
 				const NkString t = NkFile::ReadAllText(p.CStr());
 				const NkString::SizeType at = t.Find("pid ");
 				uint32 pid = 0u;
-				for (NkString::SizeType k = at == NkString::npos ? t.Length() : at + 4u; k < t.Length() && t[k] >= '0' && t[k] <= '9'; ++k)
+				for (NkString::SizeType k = at == NkString::npos ? t.Length() : at + 4u;
+					 k < t.Length() && t[k] >= '0' && t[k] <= '9'; ++k)
 					pid = pid * 10u + static_cast<uint32>(t[k] - '0');
 				bool alive = false;
 #if defined(_WIN32)
@@ -525,7 +578,8 @@ namespace nkentseu::converse {
 					NkChrono::Sleep(static_cast<int64>(200));
 				}
 				error = NkString(mNames.what) +
-						NkString::Format(" ne répond toujours pas après %u ms : ", static_cast<unsigned>(waitMs)) + last;
+						NkString::Format(" ne répond toujours pas après %u ms : ", static_cast<unsigned>(waitMs)) +
+						last;
 				return false;
 			}
 
@@ -542,8 +596,8 @@ namespace nkentseu::converse {
 				si.cb = sizeof(si);
 				PROCESS_INFORMATION pi{};
 				// DÉTACHÉ et sans console : le service survit à l'application, comme NKIa servir.
-				const BOOL ok = CreateProcessW(nullptr, w, nullptr, nullptr, FALSE, CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP,
-											   nullptr, nullptr, &si, &pi);
+				const BOOL ok = CreateProcessW(nullptr, w, nullptr, nullptr, FALSE,
+											   CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP, nullptr, nullptr, &si, &pi);
 				delete[] w;
 				if (!ok) {
 					error = NkString(mNames.what) + " n'a pas pu être lancé : " + command;
@@ -566,10 +620,13 @@ namespace nkentseu::converse {
 				(void)command;
 				(void)waitMs;
 				(void)killIfNotReady;
-				error = NkString(mNames.what) + " : lancement automatique sous Windows seulement pour l'instant (lancez-le à la main)";
+				error = NkString(mNames.what) +
+						" : lancement automatique sous Windows seulement pour l'instant (lancez-le à la main)";
 				return false;
 #endif
 			}
 	};
 
 } // namespace nkentseu::converse
+
+#endif // __NKENTSEU_NKCONVERSE_NKCONVERSELOCALSERVICE_H__

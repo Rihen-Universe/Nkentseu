@@ -1,8 +1,13 @@
 #pragma once
+
+#ifndef __NKENTSEU_NKCONVERSE_NKCONVERSEMODELS_H__
+#define __NKENTSEU_NKCONVERSE_NKCONVERSEMODELS_H__
 // -----------------------------------------------------------------------------
 // @File    Kernel/System/NKConverse/src/NKConverse/NkConverseModels.h
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // @Brief   LES MODELES REELS D'UN FOURNISSEUR, et ce que chacun SAIT faire --
 //          pour que le panneau IA n'en ecrive aucun en dur.
 // @License Proprietary - All Rights Reserved (see LICENSE)
@@ -41,7 +46,7 @@
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKContainers/String/NkString.h"
 #include "NKNetwork/HTTP/NkHTTPClient.h"
-#include "NKPlatform/NkEnv.h" // (06/12/2026, connexion-ia-2) la contre-epreuve de Compacter
+#include "NKPlatform/NkEnv.h" // (06/12/2026) la contre-epreuve de Compacter
 #include <cstdio>
 
 namespace nkentseu::converse {
@@ -55,13 +60,13 @@ namespace nkentseu::converse {
 	struct NkConverseModelInfo {
 			NkString name;		 ///< « qwen2.5:7b-instruct »
 			NkString parameters; ///< « 7.6B »
-			NkString quant;	 ///< « Q4_K_M »
+			NkString quant;		 ///< « Q4_K_M »
 			NkString family;	 ///< « qwen2 »
 			nkentseu::uint64 bytes = 0;
 			bool thought = false; ///< capacite « thinking »
-			bool vision = false; ///< capacite « vision »
-			bool tools = false; ///< capacite « tools »
-			bool alias = false;	 ///< Claude : un alias du CLI (« opus »), pas un nom complet
+			bool vision = false;  ///< capacite « vision »
+			bool tools = false;	  ///< capacite « tools »
+			bool alias = false;	  ///< Claude : un alias du CLI (« opus »), pas un nom complet
 	};
 
 	// ═══════════════════════════════════════════════════════════════════════
@@ -149,6 +154,7 @@ namespace nkentseu::converse {
 			out = NkString(j.Data() + a, b - a);
 			return true;
 		}
+
 		/**
 		 * @fn Number
 		 * @brief Lit l'entier qui suit « "cle": », dans une plage du texte.
@@ -208,8 +214,8 @@ namespace nkentseu::converse {
 			si.hStdOutput = writeEnd;
 			si.hStdError = writeEnd;
 			si.hStdInput = nullptr;
-			const BOOL ok = CreateProcessW(nullptr, w, nullptr, nullptr, TRUE, CREATE_NO_WINDOW, nullptr, nullptr,
-										   &si, &pi);
+			const BOOL ok =
+				CreateProcessW(nullptr, w, nullptr, nullptr, TRUE, CREATE_NO_WINDOW, nullptr, nullptr, &si, &pi);
 			delete[] w;
 			CloseHandle(writeEnd);
 			if (!ok) {
@@ -240,7 +246,7 @@ namespace nkentseu::converse {
 			return true;
 #endif
 		}
-	} // namespace modelesdetail
+	} // namespace modelsdetail
 
 	// ═══════════════════════════════════════════════════════════════════════
 	//  OLLAMA
@@ -254,7 +260,7 @@ namespace nkentseu::converse {
 	 * @return true si la liste a été lue.
 	 */
 	inline bool NkConverseOllamaModels(const char *host, nkentseu::NkVector<NkConverseModelInfo> &out,
-										NkString &pattern) {
+									   NkString &pattern) {
 		out.Clear();
 		nkentseu::net::NkHTTPClient http;
 		nkentseu::net::NkHTTPClient::Config cfg;
@@ -446,7 +452,8 @@ namespace nkentseu::converse {
 		nkentseu::usize n;
 		char q[4];
 		while ((n = std::fread(b, 1, 3, f)) > 0) {
-			const unsigned v = ((unsigned)b[0] << 16) | ((n > 1 ? (unsigned)b[1] : 0u) << 8) | (n > 2 ? (unsigned)b[2] : 0u);
+			const unsigned v =
+				((unsigned)b[0] << 16) | ((n > 1 ? (unsigned)b[1] : 0u) << 8) | (n > 2 ? (unsigned)b[2] : 0u);
 			q[0] = kT[(v >> 18) & 63];
 			q[1] = kT[(v >> 12) & 63];
 			q[2] = n > 1 ? kT[(v >> 6) & 63] : '=';
@@ -484,3 +491,5 @@ namespace nkentseu::converse {
 	}
 
 } // namespace nkentseu::converse
+
+#endif // __NKENTSEU_NKCONVERSE_NKCONVERSEMODELS_H__

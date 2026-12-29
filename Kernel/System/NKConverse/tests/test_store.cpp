@@ -1,6 +1,8 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // -----------------------------------------------------------------------------
-// Banc du magasin de modèles (19/12/2026, ilyana-partout-1) : NkConverseFingerprint.h et NkConverseStore.h.
+// Banc du magasin de modèles (19/12/2026) : NkConverseFingerprint.h et NkConverseStore.h.
 // Tout se passe dans un dossier temporaire (nkconverse_magasin_test_*) : NK_IA_MODELES, NK_IA_MODELES_PLUS et
 // OLLAMA_MODELS y sont posés ; rien n'est lu ni écrit chez l'utilisateur, aucun réseau, aucune carte graphique.
 // Les « poids » sont de petits fichiers de texte.
@@ -23,15 +25,19 @@ namespace {
 	bool Equals(const NkString &s, const char *expected) {
 		return strcmp(s.CStr(), expected) == 0;
 	}
+
 	bool Contains(const NkString &s, const char *chunk) {
 		return strstr(s.CStr(), chunk) != nullptr;
 	}
+
 	NkString JoinPath(const NkString &a, const char *b) {
 		return (NkPath(a.CStr()) / b).ToString();
 	}
+
 	/// Un dossier temporaire neuf, et l'environnement du magasin posé dedans.
 	NkString Prepare(const char *testCase) {
-		const NkString r = JoinPath(NkDirectory::GetTempDirectory().ToString(), (NkString("nkconverse_magasin_test_") + testCase).CStr());
+		const NkString r = JoinPath(NkDirectory::GetTempDirectory().ToString(),
+									(NkString("nkconverse_magasin_test_") + testCase).CStr());
 		if (NkDirectory::Exists(r.CStr()))
 			NkDirectory::Delete(r.CStr(), true);
 		NkDirectory::CreateRecursive(r.CStr());
@@ -42,6 +48,7 @@ namespace {
 		env::SetEnvVar("NK_IA_MODELE", "");
 		return r;
 	}
+
 	void Finish(const NkString &r) {
 		env::SetEnvVar("NK_IA_MODELES", "");
 		env::SetEnvVar("NK_IA_MODELES_PLUS", "");
@@ -49,14 +56,16 @@ namespace {
 		env::SetEnvVar("NK_IA_MODELE", "");
 		NkDirectory::Delete(r.CStr(), true);
 	}
+
 	void Write(const NkString &path, const char *text) {
 		const NkString d = NkPath(path.CStr()).GetParent().ToString();
 		NkDirectory::CreateRecursive(d.CStr());
 		NkFile::WriteAllText(path.CStr(), text);
 	}
+
 	/// Un modèle à un fichier de poids externe ; déclaré dans `magasin`.
 	bool Declare(const NkString &store, const char *name, const NkString &weights, const char *format, int32 priority,
-				  const char *base = "") {
+				 const char *base = "") {
 		NkAIModel m;
 		NkAILabelName(name, m.name, m.label);
 		m.format = NkString(format);
@@ -76,7 +85,8 @@ TEST_CASE(NKConverseStore, Sha256Vectors) {
 	ASSERT_TRUE(Equals(NkSha256Text("", 0), "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"));
 	ASSERT_TRUE(Equals(NkSha256Text("abc", 3), "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"));
 	const char *m448 = "abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq";
-	ASSERT_TRUE(Equals(NkSha256Text(m448, strlen(m448)), "248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1"));
+	ASSERT_TRUE(
+		Equals(NkSha256Text(m448, strlen(m448)), "248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1"));
 	// Un million de « a », donné par morceaux de 1000 : le flux et le remplissage partiel des blocs.
 	char thousand[1000];
 	for (int32 i = 0; i < 1000; ++i)
@@ -106,7 +116,8 @@ TEST_CASE(NKConverseStore, Sha256File) {
 // ── Les dossiers : l'ordre, le partagé (variable ET dossiers.txt), sans doublon ─────────────
 TEST_CASE(NKConverseStore, FolderOrderAndShared) {
 	const NkString r = Prepare("dossiers");
-	Write(JoinPath(JoinPath(r, "u"), "dossiers.txt"), (NkString("# un partage reseau\n") + JoinPath(r, "reseau") + "\n" + JoinPath(r, "partage") + "\n").CStr());
+	Write(JoinPath(JoinPath(r, "u"), "dossiers.txt"),
+		  (NkString("# un partage reseau\n") + JoinPath(r, "reseau") + "\n" + JoinPath(r, "partage") + "\n").CStr());
 	NkVector<NkAIStoreFolder> ds;
 	NkAIStoreFolders(ds);
 	ASSERT_TRUE(ds.Size() >= 5);
@@ -174,7 +185,7 @@ TEST_CASE(NKConverseStore, DeclareWithoutCopy) {
 	Write(weights, "abc");
 	ASSERT_TRUE(Declare(JoinPath(r, "u"), "essai:v1", weights, "gguf", 0));
 	ASSERT_FALSE(NkDirectory::Exists(JoinPath(JoinPath(r, "u"), "blobs").CStr())); // aucune copie
-	ASSERT_TRUE(Equals(NkFile::ReadAllText(weights.CStr()), "abc"));		  // le fichier n'a pas bougé
+	ASSERT_TRUE(Equals(NkFile::ReadAllText(weights.CStr()), "abc"));			   // le fichier n'a pas bougé
 	NkVector<NkAIModel> ms;
 	NkAISearchModels(ms);
 	const int32 i = NkAIFindModel(ms, "essai:v1");
@@ -190,7 +201,8 @@ TEST_CASE(NKConverseStore, DeclareWithoutCopy) {
 	ASSERT_TRUE(Equals(m.files[0].resolved, weights.CStr()));
 	// Redéclarer range l'ancien manifeste, sans l'écraser.
 	ASSERT_TRUE(Declare(JoinPath(r, "u"), "essai:v1", weights, "gguf", 5));
-	ASSERT_TRUE(NkFile::Exists(JoinPath(JoinPath(JoinPath(JoinPath(r, "u"), "manifestes_anciens"), "essai"), "v1.1").CStr()));
+	ASSERT_TRUE(
+		NkFile::Exists(JoinPath(JoinPath(JoinPath(JoinPath(r, "u"), "manifestes_anciens"), "essai"), "v1.1").CStr()));
 	Finish(r);
 }
 
@@ -200,7 +212,7 @@ TEST_CASE(NKConverseStore, BlobByHashInShared) {
 	const char *hex = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
 	Write(JoinPath(JoinPath(JoinPath(r, "partage"), "blobs"), (NkString("sha256-") + hex).CStr()), "abc");
 	Write(JoinPath(JoinPath(JoinPath(JoinPath(r, "u"), "manifestes"), "partage-seul"), "latest"),
-		   (NkString("nom = partage-seul\nformat = gguf\nfichier = poids sha256:") + hex + " 3\n").CStr());
+		  (NkString("nom = partage-seul\nformat = gguf\nfichier = poids sha256:") + hex + " 3\n").CStr());
 	NkVector<NkAIModel> ms;
 	NkAISearchModels(ms);
 	const int32 i = NkAIFindModel(ms, "partage-seul");
@@ -220,7 +232,7 @@ TEST_CASE(NKConverseStore, WrongSizeIncomplete) {
 	const NkString weights = JoinPath(r, "poids.gguf");
 	Write(weights, "abcd");
 	Write(JoinPath(JoinPath(JoinPath(JoinPath(r, "u"), "manifestes"), "tronque"), "latest"),
-		   (NkString("nom = tronque\npriorite = 50\nfichier = poids sha256:- 999 ") + weights + "\n").CStr());
+		  (NkString("nom = tronque\npriorite = 50\nfichier = poids sha256:- 999 ") + weights + "\n").CStr());
 	NkVector<NkAIModel> ms;
 	NkAISearchModels(ms);
 	const int32 i = NkAIFindModel(ms, "tronque");
@@ -241,9 +253,9 @@ TEST_CASE(NKConverseStore, FirstFoundWins) {
 	const NkString weights = JoinPath(r, "p.gguf");
 	Write(weights, "abc");
 	Write(JoinPath(JoinPath(JoinPath(JoinPath(r, "u"), "manifestes"), "double"), "latest"),
-		   (NkString("nom = double\ndescription = chez-moi\nfichier = poids sha256:- 3 ") + weights + "\n").CStr());
+		  (NkString("nom = double\ndescription = chez-moi\nfichier = poids sha256:- 3 ") + weights + "\n").CStr());
 	Write(JoinPath(JoinPath(JoinPath(JoinPath(r, "partage"), "manifestes"), "double"), "latest"),
-		   (NkString("nom = double\ndescription = partage\nfichier = poids sha256:- 3 ") + weights + "\n").CStr());
+		  (NkString("nom = double\ndescription = partage\nfichier = poids sha256:- 3 ") + weights + "\n").CStr());
 	NkVector<NkAIModel> ms;
 	NkAISearchModels(ms);
 	const int32 i = NkAIFindModel(ms, "double");
@@ -283,10 +295,12 @@ TEST_CASE(NKConverseStore, OllamaReadAsIs) {
 	const char *hex = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
 	const NkString o = JoinPath(r, "ollama");
 	Write(JoinPath(JoinPath(o, "blobs"), (NkString("sha256-") + hex).CStr()), "abc");
+	// clang-format off
 	Write(JoinPath(JoinPath(JoinPath(JoinPath(JoinPath(o, "manifests"), "registry.ollama.ai"), "library"), "qwen-faux"), "7b"),
 		   (NkString("{\"schemaVersion\":2,\"layers\":[{\"mediaType\":\"application/vnd.ollama.image.model\",\"digest\":\"sha256:") + hex +
 			"\",\"size\":3},{\"mediaType\":\"application/vnd.ollama.image.template\",\"digest\":\"sha256:00\",\"size\":9}]}")
 			   .CStr());
+	// clang-format on
 	NkVector<NkAIModel> ms;
 	NkAISearchModels(ms);
 	const int32 i = NkAIFindModel(ms, "qwen-faux:7b");
@@ -307,7 +321,8 @@ TEST_CASE(NKConverseStore, OllamaReadAsIs) {
 TEST_CASE(NKConverseStore, DefaultIlyanaThenNothing) {
 	const NkString r = Prepare("defaut");
 	const NkString u = JoinPath(r, "u");
-	const NkString base = JoinPath(r, "bolt.gguf"), adapt = JoinPath(r, "ilyana.gguf"), other = JoinPath(r, "autre.gguf");
+	const NkString base = JoinPath(r, "bolt.gguf"), adapt = JoinPath(r, "ilyana.gguf"),
+				   other = JoinPath(r, "autre.gguf");
 	Write(base, "base");
 	Write(adapt, "adaptateur");
 	Write(other, "autre");
@@ -335,7 +350,7 @@ TEST_CASE(NKConverseStore, DefaultIlyanaThenNothing) {
 	ASSERT_TRUE(Equals(NkAIDefaultSetting(), "ilyana"));
 	env::SetEnvVar("NK_IA_MODELE", "autre:latest");
 	ASSERT_TRUE(Equals(NkAIDefaultModel(ms), "autre:latest"));
-	// (25/12/2026, ilyana-outils-1) Un choix vers un modèle absent n'est plus remplacé en silence : il est RENDU, et
+	// (25/12/2026) Un choix vers un modèle absent n'est plus remplacé en silence : il est RENDU, et
 	// `pourquoi` le refuse en le nommant (le banc complet : tests/test_demande_absente.cpp). Avant (19/12), on
 	// retombait sur le suivant, ce que ces deux lignes vérifiaient :
 	//   ASSERT_TRUE(Egal(NkIaModeleParDefaut(ms, &pourquoi), "ilyana:latest"));
@@ -373,8 +388,11 @@ TEST_CASE(NKConverseStore, ApplicationSettings) {
 	const char *hex = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
 	const NkString o = JoinPath(r, "ollama");
 	Write(JoinPath(JoinPath(o, "blobs"), (NkString("sha256-") + hex).CStr()), "abc");
-	Write(JoinPath(JoinPath(JoinPath(JoinPath(JoinPath(o, "manifests"), "registry.ollama.ai"), "library"), "qwen-faux"), "7b"),
-		   (NkString("{\"layers\":[{\"mediaType\":\"application/vnd.ollama.image.model\",\"digest\":\"sha256:") + hex + "\",\"size\":3}]}").CStr());
+	Write(JoinPath(JoinPath(JoinPath(JoinPath(JoinPath(o, "manifests"), "registry.ollama.ai"), "library"), "qwen-faux"),
+				   "7b"),
+		  (NkString("{\"layers\":[{\"mediaType\":\"application/vnd.ollama.image.model\",\"digest\":\"sha256:") + hex +
+		   "\",\"size\":3}]}")
+			  .CStr());
 	ASSERT_TRUE(NkAIWriteDefault(NkString("qwen-faux:7b")));
 	NkAIReadSettings(folder, fs, active);
 	ASSERT_TRUE(Equals(Provider(fs, "ollama-local")->model, "qwen-faux:7b"));

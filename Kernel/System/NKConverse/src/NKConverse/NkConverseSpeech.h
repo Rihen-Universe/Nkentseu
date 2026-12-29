@@ -1,6 +1,11 @@
 #pragma once
+
+#ifndef __NKENTSEU_NKCONVERSE_NKCONVERSESPEECH_H__
+#define __NKENTSEU_NKCONVERSE_NKCONVERSESPEECH_H__
 // -----------------------------------------------------------------------------
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // @File    Kernel/System/NKConverse/src/NKConverse/NkConverseSpeech.h
 // @Brief   LA VOIX D'EMPRUNT : un texte part vers un service LOCAL de synthèse (127.0.0.1), un WAV revient.
 // @License Proprietary - All Rights Reserved (see LICENSE)
@@ -18,8 +23,8 @@
 // LES RÉGLAGES (l'environnement d'abord, puis `<magasin de l'utilisateur>/reglages.txt`, hors du dépôt) :
 //   NK_SPEECH_URL          | voix.adresse          l'adresse (http://127.0.0.1:11490 par défaut)
 //   NK_SPEECH_COMMAND      | voix.commande         la ligne qui lance le service sur le PROCESSEUR
-//   NK_SPEECH_COMMAND_CARD | voix.commande.carte   la ligne qui le lance sur la CARTE ; NK_SPEECH_CARD_MB | voix.carte.mo
-//   NK_SPEECH_VOICE        | voix.voix             la voix par défaut (le service choisit sinon)
+//   NK_SPEECH_COMMAND_CARD | voix.commande.carte   la ligne qui le lance sur la CARTE ; NK_SPEECH_CARD_MB |
+//   voix.carte.mo NK_SPEECH_VOICE        | voix.voix             la voix par défaut (le service choisit sinon)
 //   NK_SPEECH_REMOTE       | voix.distant          1 : une autre machine est permise (sinon : refusée, nommée)
 //   Le lancement, la carte et son repli : NkConverseLocalService.h (le même chemin que les oreilles).
 //
@@ -30,7 +35,8 @@
 // rougir tests/test_transcription.cpp ou le banc de mesure.
 // -----------------------------------------------------------------------------
 
-// NkConverseTransport.h D'ABORD : il tire NkConverse.h, qui tient l'ordre winsock2.h puis windows.h pour tout le module.
+// NkConverseTransport.h D'ABORD : il tire NkConverse.h, qui tient l'ordre winsock2.h puis windows.h pour tout le
+// module.
 #include "NKConverse/NkConverseTransport.h"
 #include "NKConverse/NkConverseJson.h"
 #include "NKConverse/NkConverseLocalService.h"
@@ -55,13 +61,14 @@ namespace nkentseu::converse {
 
 	struct NkSpeechResult {
 			bool ok = false;
-			NkVector<uint8> wav; ///< le WAV ENTIER, tel que le service l'a rendu
-			NkWavInfo info;		 ///< son en-tête lu (durée, fréquence)
-			uint32 status = 0u;	 ///< le statut HTTP ; 0 = personne n'a répondu
-			NkString error;		 ///< ce qui a manqué, NOMMÉ ; vide quand `ok`
+			NkVector<uint8> wav;		  ///< le WAV ENTIER, tel que le service l'a rendu
+			NkWavInfo info;				  ///< son en-tête lu (durée, fréquence)
+			uint32 status = 0u;			  ///< le statut HTTP ; 0 = personne n'a répondu
+			NkString error;				  ///< ce qui a manqué, NOMMÉ ; vide quand `ok`
 			float64 elapsedSeconds = 0.0; ///< l'aller-retour entier, vu du client
 			/// (26/12/2026 soir) QUI a parlé, tel que le service le dit (en-têtes X-Voix et X-Moteur) : « nina » et
-			/// « libra » pour le français sur la carte, « ff_siwis » et « kokoro » au repli. Vide : le service ne l'a pas dit.
+			/// « libra » pour le français sur la carte, « ff_siwis » et « kokoro » au repli. Vide : le service ne l'a
+			/// pas dit.
 			NkString voice;
 			NkString engine;
 	};
@@ -109,54 +116,71 @@ namespace nkentseu::converse {
 				n.declarationName = "service-voix";
 				return n;
 			}
+
 			void SetCardSharing(const NkString &dir, uint32 reserveMb = 600u) {
 				mService.SetCardSharing(dir, NkString(Names().declarationName), reserveMb);
 			}
+
 			void SetCardMargin(uint32 marginMb) {
 				mService.SetCardMargin(marginMb);
 			}
+
 			bool StopLaunchedService(uint32 waitMs = 10000u) {
 				return mService.StopLaunchedService(waitMs);
 			}
+
 			static NkString DefaultAddress() {
 				return NkString::Format("http://127.0.0.1:%u", static_cast<unsigned>(NK_SPEECH_PORT));
 			}
+
 			void SetAddress(const NkString &url) {
 				mService.SetAddress(url);
 			}
+
 			const NkString &Address() const {
 				return mService.Address();
 			}
+
 			void SetLaunchCommand(const NkString &command) {
 				mService.SetLaunchCommand(command);
 			}
+
 			void SetCardCommand(const NkString &command, uint32 needMb) {
 				mService.SetCardCommand(command, needMb);
 			}
+
 			void AllowRemote(bool yes) {
 				mService.AllowRemote(yes);
 			}
+
 			void SetDefaultVoice(const NkString &voice) {
 				mVoice = voice;
 			}
+
 			uint32 LaunchedProcessId() const {
 				return mService.LaunchedProcessId();
 			}
+
 			bool LaunchedOnCard() const {
 				return mService.LaunchedOnCard();
 			}
+
 			const NkString &LaunchNote() const {
 				return mService.LaunchNote();
 			}
+
 			void SetJournal(const NkString &path) {
 				mService.SetJournal(path);
 			}
+
 			NkString JournalPath() const {
 				return mService.JournalPath();
 			}
+
 			bool IsReady(NkString *error = nullptr, uint32 *status = nullptr) const {
 				return mService.IsReady(error, status);
 			}
+
 			bool EnsureRunning(NkString &error, uint32 waitMs = 120000u) {
 				return mService.EnsureRunning(error, waitMs);
 			}
@@ -185,7 +209,8 @@ namespace nkentseu::converse {
 					body.Append(",\"language\":");
 					NkJsonString(rq.language, body);
 				}
-				body.Append(NkString::Format(",\"response_format\":\"wav\",\"speed\":%.2f}", static_cast<double>(rq.speed)));
+				body.Append(
+					NkString::Format(",\"response_format\":\"wav\",\"speed\":%.2f}", static_cast<double>(rq.speed)));
 
 				NkAIHttpRequest http;
 				http.post = true;
@@ -209,8 +234,9 @@ namespace nkentseu::converse {
 						if (said.Empty())
 							said = doc.TextOf(doc.Root(), "error");
 					}
-					out.error = NkString::Format("le service de voix a refusé (%u) : ", static_cast<unsigned>(res.status)) +
-								(said.Empty() ? res.body.SubStr(0, 200) : said);
+					out.error =
+						NkString::Format("le service de voix a refusé (%u) : ", static_cast<unsigned>(res.status)) +
+						(said.Empty() ? res.body.SubStr(0, 200) : said);
 					return false;
 				}
 				const uint8 *bytes = reinterpret_cast<const uint8 *>(res.body.CStr());
@@ -257,3 +283,5 @@ namespace nkentseu::converse {
 	};
 
 } // namespace nkentseu::converse
+
+#endif // __NKENTSEU_NKCONVERSE_NKCONVERSESPEECH_H__

@@ -1,6 +1,11 @@
 #pragma once
+
+#ifndef __NKENTSEU_NKCONVERSE_NKCONVERSE_H__
+#define __NKENTSEU_NKCONVERSE_NKCONVERSE_H__
 // -----------------------------------------------------------------------------
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // @File    Kernel/System/NKConverse/src/NKConverse/NkConverse.h
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
@@ -59,7 +64,8 @@
 /**
  * @file NkConverse.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief La requête, la réponse, l'interface d'un dorsal de conversation, et trois dorsaux (fichier, processus, conserve).
+ * @brief La requête, la réponse, l'interface d'un dorsal de conversation, et trois dorsaux (fichier, processus,
+ * conserve).
  * @ingroup ConverseModule
  */
 
@@ -70,17 +76,16 @@
 #include <cstdlib>
 #include <cstring>
 #if defined(_WIN32)
-	// (2026-10-01) WINSOCK2 AVANT WINDOWS.H : le transport des fournisseurs
-	// (NkConverseTransport.h) et le faux serveur des bancs tirent NKNetwork, qui
-	// inclut winsock2.h. Apres un windows.h deja lu, mingw avertit, et sans
-	// WIN32_LEAN_AND_MEAN les deux versions de winsock se redefinissent l'une
-	// l'autre. L'ordre se tient ici, une fois.
-	#include <winsock2.h>
-	#include <windows.h>
+// (2026-10-01) WINSOCK2 AVANT WINDOWS.H : le transport des fournisseurs
+// (NkConverseTransport.h) et le faux serveur des bancs tirent NKNetwork, qui
+// inclut winsock2.h. Apres un windows.h deja lu, mingw avertit, et sans
+// WIN32_LEAN_AND_MEAN les deux versions de winsock se redefinissent l'une
+// l'autre. L'ordre se tient ici, une fois.
+#include <winsock2.h>
+#include <windows.h>
 #endif
 
 namespace nkentseu::converse {
-
 
 	// ── LA REQUETE ET LA REPONSE ────────────────────────────────────────────
 	/**
@@ -229,9 +234,11 @@ namespace nkentseu::converse {
 					out.error = NkString("Fichier de reponse vide.");
 				return out.success;
 			}
+
 			bool IsAvailable() const override {
 				return true;
 			}
+
 			const char *Name() const override {
 				return "fichier";
 			}
@@ -322,9 +329,7 @@ namespace nkentseu::converse {
 				}
 				if (!nkentseu::NkFile::Exists(outputPath.Data())) {
 					char b[112];
-					snprintf(b, sizeof(b),
-							 "REFUS : le generateur a rendu %d et n'a pas ecrit ",
-							 (int)lastCode);
+					snprintf(b, sizeof(b), "REFUS : le generateur a rendu %d et n'a pas ecrit ", (int)lastCode);
 					out.error = NkString(b);
 					out.error.Append(outputPath);
 					return false;
@@ -339,6 +344,7 @@ namespace nkentseu::converse {
 			bool IsAvailable() const override {
 				return commandTemplate.Length() > 0;
 			}
+
 			const char *Name() const override {
 				return name.Data() ? name.Data() : "processus";
 			}
@@ -426,6 +432,7 @@ namespace nkentseu::converse {
 					++n;
 				return n;
 			}
+
 			/**
 			 * @brief Lance la ligne et ATTEND sa fin. Rend faux si le lancement lui-même échoue ; `code` reçoit le
 			 *        code de sortie du processus.
@@ -443,8 +450,8 @@ namespace nkentseu::converse {
 				si.cb = sizeof(si);
 				memset(&pi, 0, sizeof(pi));
 				// CREATE_NO_WINDOW : pas de console qui surgit devant l'editeur.
-				const BOOL ok = CreateProcessW(nullptr, w, nullptr, nullptr, FALSE,
-											   CREATE_NO_WINDOW, nullptr, nullptr, &si, &pi);
+				const BOOL ok =
+					CreateProcessW(nullptr, w, nullptr, nullptr, FALSE, CREATE_NO_WINDOW, nullptr, nullptr, &si, &pi);
 				delete[] w;
 				if (!ok)
 					return false;
@@ -499,9 +506,11 @@ namespace nkentseu::converse {
 					out.error = NkString("backend en conserve : rien a rendre");
 				return out.success;
 			}
+
 			bool IsAvailable() const override {
 				return available;
 			}
+
 			const char *Name() const override {
 				return "conserve";
 			}
@@ -513,3 +522,5 @@ namespace nkentseu::converse {
 	// constater que le modele n'est pas pret). Un booleen aurait rendu tout ca
 	// muet.
 } // namespace nkentseu::converse
+
+#endif // __NKENTSEU_NKCONVERSE_NKCONVERSE_H__

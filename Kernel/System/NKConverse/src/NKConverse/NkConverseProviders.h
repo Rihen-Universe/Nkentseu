@@ -1,6 +1,11 @@
 #pragma once
+
+#ifndef __NKENTSEU_NKCONVERSE_NKCONVERSEPROVIDERS_H__
+#define __NKENTSEU_NKCONVERSE_NKCONVERSEPROVIDERS_H__
 // -----------------------------------------------------------------------------
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // @File    Kernel/System/NKConverse/src/NKConverse/NkConverseProviders.h
 // @Brief   LES FOURNISSEURS DE MODELES, UNE SEULE COUCHE : Ollama, tout serveur
 //          compatible OpenAI, l'API d'Anthropic, le CLI Claude, un modele local
@@ -50,7 +55,8 @@
 /**
  * @file NkConverseProviders.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Les fournisseurs de modèles : réglages, clés et coffre, liste des modèles, test, conversation en flux avec outils.
+ * @brief Les fournisseurs de modèles : réglages, clés et coffre, liste des modèles, test, conversation en flux avec
+ * outils.
  * @ingroup ConverseModule
  */
 
@@ -79,10 +85,10 @@ namespace nkentseu::converse {
 	 * @ingroup ConverseModule
 	 */
 	enum class NkProviderKind : nkentseu::uint8 {
-		NK_ProviderKind_Ollama = 0,	///< http://127.0.0.1:11434, /api/tags, /api/chat en NDJSON
+		NK_ProviderKind_Ollama = 0, ///< http://127.0.0.1:11434, /api/tags, /api/chat en NDJSON
 		NK_ProviderKind_OpenAI,		///< /v1/models, /v1/chat/completions en SSE (LM Studio, llama.cpp, vLLM...)
 		NK_ProviderKind_Anthropic,	///< https://api.anthropic.com/v1/messages en SSE, cle x-api-key
-		NK_ProviderKind_Claude_Cli,	///< le CLI de Claude Code (NkConverseClaude.h), sans cle a saisir
+		NK_ProviderKind_Claude_Cli, ///< le CLI de Claude Code (NkConverseClaude.h), sans cle a saisir
 		NK_ProviderKind_Process,	///< un modele local lance comme un processus (NKDesignLLM, GGUF)
 		NK_ProviderKind_Count
 	};
@@ -96,14 +102,21 @@ namespace nkentseu::converse {
 	 */
 	inline const char *NkProviderKindKey(NkProviderKind g) {
 		switch (g) {
-			case NkProviderKind::NK_ProviderKind_Ollama: return "ollama";
-			case NkProviderKind::NK_ProviderKind_OpenAI: return "openai";
-			case NkProviderKind::NK_ProviderKind_Anthropic: return "anthropic";
-			case NkProviderKind::NK_ProviderKind_Claude_Cli: return "claude-cli";
-			case NkProviderKind::NK_ProviderKind_Process: return "processus";
-			default: return "";
+			case NkProviderKind::NK_ProviderKind_Ollama:
+				return "ollama";
+			case NkProviderKind::NK_ProviderKind_OpenAI:
+				return "openai";
+			case NkProviderKind::NK_ProviderKind_Anthropic:
+				return "anthropic";
+			case NkProviderKind::NK_ProviderKind_Claude_Cli:
+				return "claude-cli";
+			case NkProviderKind::NK_ProviderKind_Process:
+				return "processus";
+			default:
+				return "";
 		}
 	}
+
 	/**
 	 * @fn NkProviderKindName
 	 * @brief Le nom affiché d'un genre de fournisseur (« Ollama », « Claude (API Anthropic) »...).
@@ -112,14 +125,21 @@ namespace nkentseu::converse {
 	 */
 	inline const char *NkProviderKindName(NkProviderKind g) {
 		switch (g) {
-			case NkProviderKind::NK_ProviderKind_Ollama: return "Ollama";
-			case NkProviderKind::NK_ProviderKind_OpenAI: return "Serveur compatible OpenAI";
-			case NkProviderKind::NK_ProviderKind_Anthropic: return "Claude (API Anthropic)";
-			case NkProviderKind::NK_ProviderKind_Claude_Cli: return "Claude (CLI Claude Code)";
-			case NkProviderKind::NK_ProviderKind_Process: return "Modèle local (processus GGUF)";
-			default: return "?";
+			case NkProviderKind::NK_ProviderKind_Ollama:
+				return "Ollama";
+			case NkProviderKind::NK_ProviderKind_OpenAI:
+				return "Serveur compatible OpenAI";
+			case NkProviderKind::NK_ProviderKind_Anthropic:
+				return "Claude (API Anthropic)";
+			case NkProviderKind::NK_ProviderKind_Claude_Cli:
+				return "Claude (CLI Claude Code)";
+			case NkProviderKind::NK_ProviderKind_Process:
+				return "Modèle local (processus GGUF)";
+			default:
+				return "?";
 		}
 	}
+
 	/**
 	 * @fn NkProviderKindHelp
 	 * @brief Ce que l'utilisateur doit savoir d'un genre de fournisseur, en une ligne (adresses habituelles, clé,
@@ -129,10 +149,12 @@ namespace nkentseu::converse {
 	 */
 	inline const char *NkProviderKindHelp(NkProviderKind g) {
 		switch (g) {
+				// clang-format off
 			case NkProviderKind::NK_ProviderKind_Ollama:
 				return "Ollama sur ce PC ou un PC du réseau (http://IP:11434) ; « ollama pull qwen2.5:7b » installe un modèle.";
 			case NkProviderKind::NK_ProviderKind_OpenAI:
 				return "LM Studio (http://127.0.0.1:1234/v1), llama.cpp server (:8080/v1), vLLM (:8000/v1), ou un service en ligne.";
+			// clang-format on
 			case NkProviderKind::NK_ProviderKind_Anthropic:
 				// (27/12/2026, aucune marque tierce dans nos phrases) avant : « ... ; l'invite part chez Anthropic. »
 				return "La clé se saisit ici et se range HORS du dépôt ; l'invite part chez ce service en ligne.";
@@ -140,9 +162,11 @@ namespace nkentseu::converse {
 				return "Le CLI « claude » déjà connecté (NKCode > Comptes) : aucune clé à saisir.";
 			case NkProviderKind::NK_ProviderKind_Process:
 				return "L'exécutable (NKDesignLLM.exe) et le modèle (.gguf ou nom Ollama) ; sans serveur.";
-			default: return "";
+			default:
+				return "";
 		}
 	}
+
 	/**
 	 * @fn NkProviderKindFromKey
 	 * @brief Relit un genre de fournisseur depuis sa clé.
@@ -155,6 +179,7 @@ namespace nkentseu::converse {
 				return static_cast<NkProviderKind>(i);
 		return NkProviderKind::NK_ProviderKind_Ollama;
 	}
+
 	/**
 	 * @fn NkDefaultAddress
 	 * @brief L'adresse habituelle d'un genre de fournisseur (Ollama local, LM Studio, API Anthropic).
@@ -163,10 +188,14 @@ namespace nkentseu::converse {
 	 */
 	inline const char *NkDefaultAddress(NkProviderKind g) {
 		switch (g) {
-			case NkProviderKind::NK_ProviderKind_Ollama: return "http://127.0.0.1:11434";
-			case NkProviderKind::NK_ProviderKind_OpenAI: return "http://127.0.0.1:1234/v1";
-			case NkProviderKind::NK_ProviderKind_Anthropic: return "https://api.anthropic.com";
-			default: return "";
+			case NkProviderKind::NK_ProviderKind_Ollama:
+				return "http://127.0.0.1:11434";
+			case NkProviderKind::NK_ProviderKind_OpenAI:
+				return "http://127.0.0.1:1234/v1";
+			case NkProviderKind::NK_ProviderKind_Anthropic:
+				return "https://api.anthropic.com";
+			default:
+				return "";
 		}
 	}
 
@@ -177,9 +206,10 @@ namespace nkentseu::converse {
 	 */
 	enum class NkToolMode : nkentseu::uint8 {
 		NK_ToolMode_Auto = 0, ///< natifs si le fournisseur et le modele les annoncent, texte sinon
-		NK_ToolMode_Native,	 ///< le champ `tools` de l'API
-		NK_ToolMode_Text	 ///< des blocs <outil> dans le texte (tout modele qui suit une consigne)
+		NK_ToolMode_Native,	  ///< le champ `tools` de l'API
+		NK_ToolMode_Text	  ///< des blocs <outil> dans le texte (tout modele qui suit une consigne)
 	};
+
 	/**
 	 * @fn NkToolModeKey
 	 * @brief La clé d'un mode d'outils : « natifs », « texte » ou « auto ».
@@ -204,7 +234,7 @@ namespace nkentseu::converse {
 			NkProviderKind kind = NkProviderKind::NK_ProviderKind_Ollama;
 			NkString name;	  ///< ce qui s'affiche (« Ollama (autre PC) »)
 			NkString address; ///< l'URL du service ; NK_ProviderKind_Process : l'executable
-			NkString model;  ///< vide = le premier que le serveur liste
+			NkString model;	  ///< vide = le premier que le serveur liste
 			/** @brief La température ; < 0 : non envoyée (le modèle garde la sienne). Anthropic la borne à 1. */
 			float32 temperature = 0.7f;
 			/**
@@ -236,7 +266,8 @@ namespace nkentseu::converse {
 			 * @return true si l'invite part ailleurs que sur 127.*, localhost ou [::1].
 			 */
 			bool Remote() const {
-				if (kind == NkProviderKind::NK_ProviderKind_Anthropic || kind == NkProviderKind::NK_ProviderKind_Claude_Cli)
+				if (kind == NkProviderKind::NK_ProviderKind_Anthropic ||
+					kind == NkProviderKind::NK_ProviderKind_Claude_Cli)
 					return true;
 				if (kind == NkProviderKind::NK_ProviderKind_Process)
 					return false;
@@ -264,6 +295,7 @@ namespace nkentseu::converse {
 			b = nkentseu::NkDirectory::GetHomeDirectory().ToString();
 		return (nkentseu::NkPath(b.CStr()) / "Nkentseu" / "IA").ToString();
 	}
+
 	/**
 	 * @fn NkAIFolder
 	 * @brief Le dossier des réglages et des clés : NK_IA_DOSSIER s'il est posé, sinon celui de l'utilisateur.
@@ -361,6 +393,7 @@ namespace nkentseu::converse {
 			bool (*write)(const char *name, const NkString &value) = nullptr;
 			bool (*clear)(const char *name) = nullptr;
 	};
+
 	/**
 	 * @fn NkAIAppVault
 	 * @brief Le coffre unique de l'application (vide tant qu'elle n'en a pas posé).
@@ -370,6 +403,7 @@ namespace nkentseu::converse {
 		static NkAIVault c;
 		return c;
 	}
+
 	/**
 	 * @fn NkAISetVault
 	 * @brief Pose le coffre de secrets de l'application, une fois au démarrage.
@@ -378,12 +412,13 @@ namespace nkentseu::converse {
 	 * @param clear efface un secret.
 	 */
 	inline void NkAISetVault(bool (*read)(const char *, NkString &), bool (*write)(const char *, const NkString &),
-								bool (*clear)(const char *)) {
+							 bool (*clear)(const char *)) {
 		NkAIVault &c = NkAIAppVault();
 		c.read = read;
 		c.write = write;
 		c.clear = clear;
 	}
+
 	/**
 	 * @fn NkAIIsVariableSet
 	 * @brief Dit si une variable d'environnement est posée et non vide.
@@ -394,6 +429,7 @@ namespace nkentseu::converse {
 		const char *v = nkentseu::env::GetEnvVar(name);
 		return v != nullptr && *v != '\0';
 	}
+
 	/**
 	 * @fn NkAIActiveVault
 	 * @brief Dit si le coffre sert : les trois fonctions sont posées, et le dossier et le coffre sont déplacés
@@ -408,6 +444,7 @@ namespace nkentseu::converse {
 			return false;
 		return NkAIIsVariableSet("NK_IA_DOSSIER") == NkAIIsVariableSet("NK_COFFRE_ESPACE");
 	}
+
 	/**
 	 * @fn NkAIVaultName
 	 * @brief Le nom d'une clé de fournisseur dans le coffre : « ia/NK_IA_CLE_<ID> » (identifiant en majuscules, « - »
@@ -426,6 +463,7 @@ namespace nkentseu::converse {
 		}
 		return v;
 	}
+
 	/**
 	 * @fn NkAIVaultWriteVerified
 	 * @brief Écrit une clé au coffre puis la relit.
@@ -582,11 +620,12 @@ namespace nkentseu::converse {
 	 * @ingroup ConverseModule
 	 */
 	struct NkAIMigrationReport {
-			bool refused = false; ///< rien n'a ete tente (coffre absent, banc sans dossier propre) : `message` dit pourquoi
-			int32 found = 0;	  ///< fichiers <id>.cle non vides
-			int32 migrated = 0;	  ///< copiees, relues identiques, PUIS effacees du disque
-			int32 kept = 0;	  ///< laissees en clair, intactes : la copie ou la relecture a echoue
-			NkString message;	  ///< une phrase pour l'utilisateur (vide : rien a dire)
+			bool refused =
+				false;		 ///< rien n'a ete tente (coffre absent, banc sans dossier propre) : `message` dit pourquoi
+			int32 found = 0; ///< fichiers <id>.cle non vides
+			int32 migrated = 0; ///< copiees, relues identiques, PUIS effacees du disque
+			int32 kept = 0;		///< laissees en clair, intactes : la copie ou la relecture a echoue
+			NkString message;	///< une phrase pour l'utilisateur (vide : rien a dire)
 	};
 
 	/**
@@ -602,7 +641,8 @@ namespace nkentseu::converse {
 		NkAIMigrationReport b;
 		if (!NkAIActiveVault()) {
 			b.refused = true;
-			b.message = NkString("cles d'IA : coffre non branche (ou dossier et coffre de banc incoherents), rien migre");
+			b.message =
+				NkString("cles d'IA : coffre non branche (ou dossier et coffre de banc incoherents), rien migre");
 			return b;
 		}
 		const char *cachee = nkentseu::env::GetEnvVar("NK_FENETRE_CACHEE");
@@ -903,7 +943,8 @@ namespace nkentseu::converse {
 		NkProviderSettings &n = out[k];
 		n.name = NkString("Nos modèles (") + d + ")";
 		if (missing) // (25/12/2026) le libellé nomme l'absence avant même la première demande
-			n.name = NkString("Nos modèles (") + d + " : ABSENT, " + (pm ? NkString("incomplet") : NkString("introuvable")) + ")";
+			n.name = NkString("Nos modèles (") + d + " : ABSENT, " +
+					 (pm ? NkString("incomplet") : NkString("introuvable")) + ")";
 		n.model = d;
 		n.kind = NkProviderKind::NK_ProviderKind_Ollama;
 		n.address = service.Empty() ? NkString("http://127.0.0.1:11488") : service;
@@ -911,8 +952,8 @@ namespace nkentseu::converse {
 			n.context = pm->context;
 		if (service.Empty()) {
 			// (19/12/2026) LE REPLI SANS SERVICE : la commande NKIa lit le magasin elle-même et
-			// calcule (contrat NK_ProviderKind_Process, `NKIa --invite F --sortie F --modele=X`). Introuvable (ou contre-épreuve
-			// NK_IA_MAGASIN_MUTATION=sans-repli) : comme avant, « nos-modeles » est listé, pas actif.
+			// calcule (contrat NK_ProviderKind_Process, `NKIa --invite F --sortie F --modele=X`). Introuvable (ou
+			// contre-épreuve NK_IA_MAGASIN_MUTATION=sans-repli) : comme avant, « nos-modeles » est listé, pas actif.
 			const NkString nkia = storedetail::Mutation("sans-repli") ? NkString() : NkAINKIaCommand();
 			// (25/12/2026) Une demande absente, sans service ni NKIa : « nos-modeles » devient quand même
 			// actif (plus bas) ; sa demande échoue en nommant le service absent, au lieu de partir en silence vers
@@ -995,7 +1036,8 @@ namespace nkentseu::converse {
 							cur->maxOutput = static_cast<nkentseu::int32>(std::atoi(v.CStr()));
 						else if (k == "outils")
 							cur->tools = v == "natifs" ? NkToolMode::NK_ToolMode_Native
-													  : (v == "texte" ? NkToolMode::NK_ToolMode_Text : NkToolMode::NK_ToolMode_Auto);
+													   : (v == "texte" ? NkToolMode::NK_ToolMode_Text
+																	   : NkToolMode::NK_ToolMode_Auto);
 						else if (k == "compte")
 							cur->account = v;
 					}
@@ -1020,7 +1062,7 @@ namespace nkentseu::converse {
 	 * @note Aucune clé n'entre dans ce fichier : elles vont au coffre ou dans cles/<id>.cle (NkAIWriteKey).
 	 */
 	inline bool NkAIWriteSettings(const NkString &folder, const nkentseu::NkVector<NkProviderSettings> &fs,
-								   const NkString &active) {
+								  const NkString &active) {
 		nkentseu::NkDirectory::CreateRecursive(folder.CStr());
 		NkString t("nkfournisseurs 1\n");
 		t.Append("# Les fournisseurs de modeles de Nkentseu (Unkeny, NKCraft, NKCode...).\n");
@@ -1043,7 +1085,8 @@ namespace nkentseu::converse {
 			t.Append(r.model);
 			std::snprintf(b, sizeof(b), "\ntemperature = %.2f", static_cast<double>(r.temperature));
 			t.Append(b);
-			std::snprintf(b, sizeof(b), "\ncontexte = %d\nsortie = %d", static_cast<int>(r.context), static_cast<int>(r.maxOutput));
+			std::snprintf(b, sizeof(b), "\ncontexte = %d\nsortie = %d", static_cast<int>(r.context),
+						  static_cast<int>(r.maxOutput));
 			t.Append(b);
 			t.Append("\noutils = ");
 			t.Append(NkToolModeKey(r.tools));
@@ -1074,7 +1117,7 @@ namespace nkentseu::converse {
 	 * @ingroup ConverseModule
 	 */
 	struct NkToolCall {
-			NkString id;		///< celui du fournisseur (« call_1 », « toolu_... ») ; pose s'il manque
+			NkString id; ///< celui du fournisseur (« call_1 », « toolu_... ») ; pose s'il manque
 			NkString name;
 			NkString arguments; ///< un OBJET JSON, en texte (« {} » s'il n'y en a pas)
 	};
@@ -1091,8 +1134,8 @@ namespace nkentseu::converse {
 			NkAIRole role = NkAIRole::NK_AIRole_User;
 			NkString text;
 			nkentseu::NkVector<NkToolCall> calls; ///< NK_AIRole_Assistant : les outils qu'il a appeles
-			NkString callId;	///< NK_AIRole_Tool : l'appel auquel ce resultat repond
-			NkString toolName;	///< NK_AIRole_Tool : son nom (Ollama le veut, le format texte aussi)
+			NkString callId;					  ///< NK_AIRole_Tool : l'appel auquel ce resultat repond
+			NkString toolName;					  ///< NK_AIRole_Tool : son nom (Ollama le veut, le format texte aussi)
 			/**
 			 * @brief LES IMAGES du message, des PNG en base64 (NK_AIRole_User
 			 *        seulement : OpenAI n'en prend pas dans un résultat d'outil). Vide : le corps envoyé est, octet
@@ -1141,17 +1184,18 @@ namespace nkentseu::converse {
 	 */
 	enum class NkAIDiagnosis : nkentseu::uint8 {
 		NK_AIDiagnosis_OK = 0,
-		NK_AIDiagnosis_No_Server,	 ///< personne ne repond a l'adresse
-		NK_AIDiagnosis_No_Model,	 ///< le serveur repond, le modele n'y est pas
-		NK_AIDiagnosis_No_Key,		 ///< aucune cle pour un fournisseur qui en exige une
-		NK_AIDiagnosis_Key_Refused,		 ///< 401 / 403
-		NK_AIDiagnosis_No_Transport, ///< https sans TLS compile ni curl ; CLI absent ; executable absent
-		NK_AIDiagnosis_Tools_Refused,	 ///< le modele ne sait pas les outils natifs (l'hote repasse en texte)
-		NK_AIDiagnosis_Timeout,			 ///< NOTRE plafond d'attente, pas une panne du modele
-		NK_AIDiagnosis_Cancelled,			 ///< l'utilisateur a arrete
-		NK_AIDiagnosis_Unreadable,		 ///< 200, mais rien a lire
-		NK_AIDiagnosis_Error			 ///< un autre refus du service, avec son message
+		NK_AIDiagnosis_No_Server,	  ///< personne ne repond a l'adresse
+		NK_AIDiagnosis_No_Model,	  ///< le serveur repond, le modele n'y est pas
+		NK_AIDiagnosis_No_Key,		  ///< aucune cle pour un fournisseur qui en exige une
+		NK_AIDiagnosis_Key_Refused,	  ///< 401 / 403
+		NK_AIDiagnosis_No_Transport,  ///< https sans TLS compile ni curl ; CLI absent ; executable absent
+		NK_AIDiagnosis_Tools_Refused, ///< le modele ne sait pas les outils natifs (l'hote repasse en texte)
+		NK_AIDiagnosis_Timeout,		  ///< NOTRE plafond d'attente, pas une panne du modele
+		NK_AIDiagnosis_Cancelled,	  ///< l'utilisateur a arrete
+		NK_AIDiagnosis_Unreadable,	  ///< 200, mais rien a lire
+		NK_AIDiagnosis_Error		  ///< un autre refus du service, avec son message
 	};
+
 	/**
 	 * @fn NkAIDiagnosisName
 	 * @brief Le nom lisible d'un diagnostic, pour le journal.
@@ -1160,17 +1204,28 @@ namespace nkentseu::converse {
 	 */
 	inline const char *NkAIDiagnosisName(NkAIDiagnosis d) {
 		switch (d) {
-			case NkAIDiagnosis::NK_AIDiagnosis_OK: return "ok";
-			case NkAIDiagnosis::NK_AIDiagnosis_No_Server: return "serveur absent";
-			case NkAIDiagnosis::NK_AIDiagnosis_No_Model: return "modele absent";
-			case NkAIDiagnosis::NK_AIDiagnosis_No_Key: return "cle absente";
-			case NkAIDiagnosis::NK_AIDiagnosis_Key_Refused: return "cle refusee";
-			case NkAIDiagnosis::NK_AIDiagnosis_No_Transport: return "transport absent";
-			case NkAIDiagnosis::NK_AIDiagnosis_Tools_Refused: return "outils refuses";
-			case NkAIDiagnosis::NK_AIDiagnosis_Timeout: return "delai";
-			case NkAIDiagnosis::NK_AIDiagnosis_Cancelled: return "annule";
-			case NkAIDiagnosis::NK_AIDiagnosis_Unreadable: return "illisible";
-			default: return "erreur";
+			case NkAIDiagnosis::NK_AIDiagnosis_OK:
+				return "ok";
+			case NkAIDiagnosis::NK_AIDiagnosis_No_Server:
+				return "serveur absent";
+			case NkAIDiagnosis::NK_AIDiagnosis_No_Model:
+				return "modele absent";
+			case NkAIDiagnosis::NK_AIDiagnosis_No_Key:
+				return "cle absente";
+			case NkAIDiagnosis::NK_AIDiagnosis_Key_Refused:
+				return "cle refusee";
+			case NkAIDiagnosis::NK_AIDiagnosis_No_Transport:
+				return "transport absent";
+			case NkAIDiagnosis::NK_AIDiagnosis_Tools_Refused:
+				return "outils refuses";
+			case NkAIDiagnosis::NK_AIDiagnosis_Timeout:
+				return "delai";
+			case NkAIDiagnosis::NK_AIDiagnosis_Cancelled:
+				return "annule";
+			case NkAIDiagnosis::NK_AIDiagnosis_Unreadable:
+				return "illisible";
+			default:
+				return "erreur";
 		}
 	}
 
@@ -1184,12 +1239,12 @@ namespace nkentseu::converse {
 	 */
 	struct NkAIResponse {
 			bool ok = false;
-			NkString text; ///< ce que le modele a ECRIT (blocs <outil> compris en mode texte)
+			NkString text;						  ///< ce que le modele a ECRIT (blocs <outil> compris en mode texte)
 			nkentseu::NkVector<NkToolCall> calls; ///< ses appels NATIFS
 			NkAIDiagnosis diag = NkAIDiagnosis::NK_AIDiagnosis_Error;
-			NkString error;		 ///< le motif, le geste qui repare en tete
+			NkString error; ///< le motif, le geste qui repare en tete
 			nkentseu::uint32 status = 0u;
-			NkString sentBody;	 ///< LES OCTETS envoyes (cle exclue : elle est en en-tete)
+			NkString sentBody; ///< LES OCTETS envoyes (cle exclue : elle est en en-tete)
 			nkentseu::uint64 inputTokens = 0u, outputTokens = 0u;
 			NkString finishReason;
 			bool viaCurl = false;
@@ -1339,6 +1394,7 @@ namespace nkentseu::converse {
 				a.Append("/v1");
 			return a;
 		}
+
 		/**
 		 * @fn BaseSimple
 		 * @brief Une adresse de base sans « / » final, ou une adresse par défaut si elle est vide.
@@ -1382,7 +1438,8 @@ namespace nkentseu::converse {
 				j.Append(",\"description\":");
 				NkJsonString(tools[i].description, j);
 				j.Append(",\"parameters\":");
-				j.Append(tools[i].schema.Empty() ? NkString("{\"type\":\"object\",\"properties\":{}}") : tools[i].schema);
+				j.Append(tools[i].schema.Empty() ? NkString("{\"type\":\"object\",\"properties\":{}}")
+												 : tools[i].schema);
 				j.Append("}}");
 			}
 			j.Append(']');
@@ -1430,8 +1487,8 @@ namespace nkentseu::converse {
 				j.Append("{\"role\":\"");
 				j.Append(m.role == NkAIRole::NK_AIRole_System	   ? "system"
 						 : m.role == NkAIRole::NK_AIRole_Assistant ? "assistant"
-						 : m.role == NkAIRole::NK_AIRole_Tool		? "tool"
-															: "user");
+						 : m.role == NkAIRole::NK_AIRole_Tool	   ? "tool"
+																   : "user");
 				j.Append("\",\"content\":");
 				NkJsonString(m.text, j);
 				if (m.role == NkAIRole::NK_AIRole_Assistant && q.nativeTools && m.calls.Size() > 0) {
@@ -1518,8 +1575,8 @@ namespace nkentseu::converse {
 				j.Append("{\"role\":\"");
 				j.Append(m.role == NkAIRole::NK_AIRole_System	   ? "system"
 						 : m.role == NkAIRole::NK_AIRole_Assistant ? "assistant"
-						 : m.role == NkAIRole::NK_AIRole_Tool		? "tool"
-															: "user");
+						 : m.role == NkAIRole::NK_AIRole_Tool	   ? "tool"
+																   : "user");
 				j.Append("\",\"content\":");
 				if (m.images.Size() > 0) { // (16/12/2026) OpenAI : des morceaux, chaque image en « data: »
 					j.Append("[{\"type\":\"text\",\"text\":");
@@ -1664,7 +1721,9 @@ namespace nkentseu::converse {
 				if (m.images.Size() > 0) { // (16/12/2026) Anthropic : des blocs, l'image d'abord
 					j.Append('[');
 					for (nkentseu::usize k = 0; k < m.images.Size(); ++k) {
+						// clang-format off
 						j.Append("{\"type\":\"image\",\"source\":{\"type\":\"base64\",\"media_type\":\"image/png\",\"data\":\"");
+						// clang-format on
 						j.Append(m.images[k]);
 						j.Append("\"}},");
 					}
@@ -1693,7 +1752,7 @@ namespace nkentseu::converse {
 					NkJsonString(q.tools[i].description, j);
 					j.Append(",\"input_schema\":");
 					j.Append(q.tools[i].schema.Empty() ? NkString("{\"type\":\"object\",\"properties\":{}}")
-														: q.tools[i].schema);
+													   : q.tools[i].schema);
 					j.Append('}');
 				}
 				j.Append(']');
@@ -1740,6 +1799,7 @@ namespace nkentseu::converse {
 						Line(l);
 					}
 				}
+
 				/**
 				 * @fn Terminate
 				 * @brief Décode la dernière ligne restée sans saut de ligne, à la fin de la réponse.
@@ -1767,6 +1827,7 @@ namespace nkentseu::converse {
 					indices.PushBack(idx);
 					return static_cast<nkentseu::int32>(calls.Size()) - 1;
 				}
+
 				/**
 				 * @fn AddText
 				 * @brief Ajoute un morceau de texte lisible à la réponse et le passe à onText s'il est posé.
@@ -1850,7 +1911,8 @@ namespace nkentseu::converse {
 						for (uint32 k = 0; k < d.Size(tc); ++k) {
 							const int32 c = d.Element(tc, k);
 							const int32 idxN = d.Member(c, "index");
-							const nkentseu::int32 idx = idxN >= 0 ? static_cast<nkentseu::int32>(d.Number(idxN)) : static_cast<nkentseu::int32>(k);
+							const nkentseu::int32 idx = idxN >= 0 ? static_cast<nkentseu::int32>(d.Number(idxN))
+																  : static_cast<nkentseu::int32>(k);
 							NkToolCall &a = calls[static_cast<nkentseu::usize>(CallForIndex(idx))];
 							const NkString id = d.TextOf(c, "id");
 							if (!id.Empty())
@@ -1956,7 +2018,7 @@ namespace nkentseu::converse {
 			return m.Empty() ? d.Write(r) : m;
 		}
 
-	} // namespace protocoles
+	} // namespace protocols
 
 	// ═══════════════════════════════════════════════════════════════════════
 	//  LE DIAGNOSTIC D'UNE REPONSE HTTP
@@ -1980,23 +2042,26 @@ namespace nkentseu::converse {
 			if (e.Find("timeout") != NkString::npos || e.Find("Timeout") != NkString::npos ||
 				e.Find("timed out") != NkString::npos) {
 				pattern = NkString("Réessayez : pas de réponse dans le délai. C'est NOTRE plafond d'attente, pas une "
-								 "panne du modèle (le premier appel le charge depuis le disque).");
+								   "panne du modèle (le premier appel le charge depuis le disque).");
 				return NkAIDiagnosis::NK_AIDiagnosis_Timeout;
 			}
 			if (e.Find("ne s'est pas lance") != NkString::npos) {
-				pattern = NkString("Construisez avec NK_ENABLE_TLS=1, ou installez curl : ce dépôt n'a pas HTTPS et curl "
-								 "est introuvable (") +
-						e + ")";
+				pattern =
+					NkString("Construisez avec NK_ENABLE_TLS=1, ou installez curl : ce dépôt n'a pas HTTPS et curl "
+							 "est introuvable (") +
+					e + ")";
 				return NkAIDiagnosis::NK_AIDiagnosis_No_Transport;
 			}
 			if (r.kind == NkProviderKind::NK_ProviderKind_Ollama)
-				pattern = NkString("Lancez Ollama (« ollama serve », ou l'application) ou corrigez l'adresse : personne "
-								 "ne répond à ") +
-						r.address;
+				pattern =
+					NkString("Lancez Ollama (« ollama serve », ou l'application) ou corrigez l'adresse : personne "
+							 "ne répond à ") +
+					r.address;
 			else if (r.kind == NkProviderKind::NK_ProviderKind_OpenAI)
-				pattern = NkString("Lancez le serveur (LM Studio : Developer > Start Server ; llama.cpp : llama-server) "
-								 "ou corrigez l'adresse : personne ne répond à ") +
-						r.address;
+				pattern =
+					NkString("Lancez le serveur (LM Studio : Developer > Start Server ; llama.cpp : llama-server) "
+							 "ou corrigez l'adresse : personne ne répond à ") +
+					r.address;
 			else
 				pattern = NkString("Vérifiez la connexion internet ou l'adresse : personne ne répond à ") + r.address;
 			if (!e.Empty()) {
@@ -2024,14 +2089,15 @@ namespace nkentseu::converse {
 			// (25/12/2026) NOTRE service (« nos-modeles ») : « ollama pull » serait un faux conseil (Ollama
 			// refuse les adaptateurs d'Ilyana : ETAT_ilyana-v3-banc.md, 25/12) ; on nomme le magasin et NKIa.
 			if (r.id == "nos-modeles")
-				pattern = NkString("« ") + r.model + " » est absent du magasin de nos modèles (NKIa liste ; un adaptateur se " +
-						"déclare par NKIa declarer) -- le service répond, mais ce modèle n'y est pas (" + msg + ")";
+				pattern = NkString("« ") + r.model +
+						  " » est absent du magasin de nos modèles (NKIa liste ; un adaptateur se " +
+						  "déclare par NKIa declarer) -- le service répond, mais ce modèle n'y est pas (" + msg + ")";
 			else if (r.kind == NkProviderKind::NK_ProviderKind_Ollama)
 				pattern = NkString("Installez le modèle : « ollama pull ") + r.model +
-						" » -- le serveur répond, mais ce modèle n'y est pas (" + msg + ")";
+						  " » -- le serveur répond, mais ce modèle n'y est pas (" + msg + ")";
 			else
 				pattern = NkString("Choisissez un modèle de la liste (Réglages > Actualiser) : « ") + r.model +
-						" » est inconnu du serveur (" + msg + ")";
+						  " » est inconnu du serveur (" + msg + ")";
 			return NkAIDiagnosis::NK_AIDiagnosis_No_Model;
 		}
 		char b[64];
@@ -2070,7 +2136,7 @@ namespace nkentseu::converse {
 				rq.headers.PushBack(k);
 			}
 		}
-	} // namespace protocoles
+	} // namespace protocols
 
 	// ═══════════════════════════════════════════════════════════════════════
 	//  LISTER LES MODELES
@@ -2085,7 +2151,7 @@ namespace nkentseu::converse {
 	 * @return le diagnostic (NK_AIDiagnosis_OK si la liste a été lue).
 	 */
 	inline NkAIDiagnosis NkAIListModels(const NkProviderSettings &r, const NkString &key,
-									  nkentseu::NkVector<NkConverseModelInfo> &out, NkString &pattern) {
+										nkentseu::NkVector<NkConverseModelInfo> &out, NkString &pattern) {
 		out.Clear();
 		pattern = NkString();
 		switch (r.kind) {
@@ -2103,7 +2169,9 @@ namespace nkentseu::converse {
 					return NkAIDiagnose(r, h, pattern);
 				NkString m2;
 				if (!NkConverseOllamaModels(base.CStr(), out, m2)) {
-					pattern = m2.Empty() ? NkString("Aucun modèle installé : « ollama pull qwen2.5:7b » en installe un.") : m2;
+					pattern = m2.Empty()
+								  ? NkString("Aucun modèle installé : « ollama pull qwen2.5:7b » en installe un.")
+								  : m2;
 					return NkAIDiagnosis::NK_AIDiagnosis_No_Model;
 				}
 				return NkAIDiagnosis::NK_AIDiagnosis_OK;
@@ -2112,13 +2180,14 @@ namespace nkentseu::converse {
 			case NkProviderKind::NK_ProviderKind_Anthropic: {
 				if (r.kind == NkProviderKind::NK_ProviderKind_Anthropic && key.Empty()) {
 					pattern = NkString("Saisissez la clé dans Réglages (ou la variable ANTHROPIC_API_KEY) : aucune clé "
-									 "pour ce fournisseur.");
+									   "pour ce fournisseur.");
 					return NkAIDiagnosis::NK_AIDiagnosis_No_Key;
 				}
 				NkAIHttpRequest rq;
 				rq.post = false;
-				rq.url = (r.kind == NkProviderKind::NK_ProviderKind_OpenAI ? protocols::BaseOpenAI(r.address)
-																	: protocols::BaseSimple(r.address, NkDefaultAddress(r.kind)) + "/v1") +
+				rq.url = (r.kind == NkProviderKind::NK_ProviderKind_OpenAI
+							  ? protocols::BaseOpenAI(r.address)
+							  : protocols::BaseSimple(r.address, NkDefaultAddress(r.kind)) + "/v1") +
 						 "/models";
 				rq.timeoutMs = 8000u;
 				protocols::KeyHeaders(r, key, rq);
@@ -2162,7 +2231,8 @@ namespace nkentseu::converse {
 				pattern = NkString("Saisissez le modèle : le chemin d'un .gguf, ou un nom Ollama installé.");
 				return out.Empty() ? NkAIDiagnosis::NK_AIDiagnosis_No_Model : NkAIDiagnosis::NK_AIDiagnosis_OK;
 			}
-			default: break;
+			default:
+				break;
 		}
 		pattern = NkString("genre de fournisseur inconnu");
 		return NkAIDiagnosis::NK_AIDiagnosis_Error;
@@ -2182,7 +2252,7 @@ namespace nkentseu::converse {
 	 * @return le diagnostic (NK_AIDiagnosis_OK si la connexion est bonne).
 	 */
 	inline NkAIDiagnosis NkAITestConnection(const NkProviderSettings &r, const NkString &key, NkString &message,
-										nkentseu::NkVector<NkConverseModelInfo> *models = nullptr) {
+											nkentseu::NkVector<NkConverseModelInfo> *models = nullptr) {
 		nkentseu::NkVector<NkConverseModelInfo> list;
 		if (r.kind == NkProviderKind::NK_ProviderKind_Process) {
 			if (r.address.Empty() || !nkentseu::NkFile::Exists(r.address.CStr())) {
@@ -2200,7 +2270,7 @@ namespace nkentseu::converse {
 			bool found = false;
 			for (nkentseu::usize i = 0; i < list.Size(); ++i)
 				found = found || list[i].name == r.model ||
-						 (r.kind == NkProviderKind::NK_ProviderKind_Ollama && list[i].name == r.model + ":latest");
+						(r.kind == NkProviderKind::NK_ProviderKind_Ollama && list[i].name == r.model + ":latest");
 			if (!found) {
 				NkString installed;
 				for (nkentseu::usize i = 0; i < list.Size() && i < 6u; ++i) {
@@ -2238,14 +2308,18 @@ namespace nkentseu::converse {
 	 */
 	inline bool NkAINativeTools(const NkProviderSettings &r, nkentseu::int32 modelTools) {
 		if (r.tools == NkToolMode::NK_ToolMode_Native)
-			return r.kind != NkProviderKind::NK_ProviderKind_Claude_Cli && r.kind != NkProviderKind::NK_ProviderKind_Process;
+			return r.kind != NkProviderKind::NK_ProviderKind_Claude_Cli &&
+				   r.kind != NkProviderKind::NK_ProviderKind_Process;
 		if (r.tools == NkToolMode::NK_ToolMode_Text)
 			return false;
 		switch (r.kind) {
-			case NkProviderKind::NK_ProviderKind_Ollama: return modelTools != 0; // inconnu : on essaie (refus -> texte)
+			case NkProviderKind::NK_ProviderKind_Ollama:
+				return modelTools != 0; // inconnu : on essaie (refus -> texte)
 			case NkProviderKind::NK_ProviderKind_OpenAI:
-			case NkProviderKind::NK_ProviderKind_Anthropic: return true;
-			default: return false;
+			case NkProviderKind::NK_ProviderKind_Anthropic:
+				return true;
+			default:
+				return false;
 		}
 	}
 
@@ -2294,8 +2368,8 @@ namespace nkentseu::converse {
 	 * @return true si le fournisseur a répondu (rep.ok) ; false sinon, rep.error dit pourquoi.
 	 */
 	inline bool NkAIChat(const NkProviderSettings &r, const NkString &key, const NkAIRequest &q, NkAIResponse &resp,
-							 const nkentseu::NkFunction<void(const NkString &)> &onText,
-							 const nkentseu::NkAtomicBool *cancel = nullptr) {
+						 const nkentseu::NkFunction<void(const NkString &)> &onText,
+						 const nkentseu::NkAtomicBool *cancel = nullptr) {
 		resp = NkAIResponse();
 		if (r.model.Empty() && r.kind != NkProviderKind::NK_ProviderKind_Claude_Cli) {
 			resp.diag = NkAIDiagnosis::NK_AIDiagnosis_No_Model;
@@ -2424,7 +2498,8 @@ namespace nkentseu::converse {
 				resp.diag = NkAIDiagnosis::NK_AIDiagnosis_No_Model;
 				resp.error = NkString("Installez le modèle : « ollama pull ") + r.model + " » (" + dec.error + ")";
 				if (r.id == "nos-modeles") // (25/12/2026) notre service : le magasin, pas « ollama pull »
-					resp.error = NkString("« ") + r.model + " » est absent du magasin de nos modèles (NKIa liste) (" + dec.error + ")";
+					resp.error = NkString("« ") + r.model + " » est absent du magasin de nos modèles (NKIa liste) (" +
+								 dec.error + ")";
 			}
 			return false;
 		}
@@ -2440,3 +2515,5 @@ namespace nkentseu::converse {
 	}
 
 } // namespace nkentseu::converse
+
+#endif // __NKENTSEU_NKCONVERSE_NKCONVERSEPROVIDERS_H__

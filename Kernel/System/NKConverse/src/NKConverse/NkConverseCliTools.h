@@ -1,8 +1,13 @@
 #pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+
+#ifndef __NKENTSEU_NKCONVERSE_NKCONVERSECLITOOLS_H__
+#define __NKENTSEU_NKCONVERSE_NKCONVERSECLITOOLS_H__
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
-// NkConverseCliTools.h — LE PONT VERS LES OUTILS OFFICIELS EN LIGNE DE COMMANDE DES FOURNISSEURS (11/12/2026,
-// connexion-ia-3).
+// NkConverseCliTools.h — LE PONT VERS LES OUTILS OFFICIELS EN LIGNE DE COMMANDE DES FOURNISSEURS (11/12/2026).
+//
 //
 // Rodolf (11/12) : NKAgency et NKCode peuvent se servir de Claude Code, Codex, Gemini CLI, Grok… quand l'utilisateur y
 // est DÉJÀ connecté, mais SEULEMENT après un geste explicite de sa part. Un outil tiers observé le 11/12 fait de
@@ -29,7 +34,8 @@
 /**
  * @file NkConverseCliTools.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Le pont vers les outils officiels en ligne de commande des fournisseurs, lancés après l'accord de l'utilisateur.
+ * @brief Le pont vers les outils officiels en ligne de commande des fournisseurs, lancés après l'accord de
+ * l'utilisateur.
  * @ingroup ConverseModule
  */
 #include "NKConverse/NkConverse.h"
@@ -44,12 +50,12 @@ namespace nkentseu::converse {
 	 * @ingroup ConverseModule
 	 */
 	struct NkCliTool {
-			const char *id;			 ///< stable : « claude-code », « codex », « gemini-cli », « grok-build », « copilot-cli »
-			const char *name;		 ///< ce qui s'affiche (le nom exact de l'outil : mention permise, en texte simple)
-			const char *executable;	 ///< le nom de la commande
-			const char *args;		 ///< les arguments d'une réponse sans tête ; « {invite} » = l'invite en argument
-			const char *connection;	 ///< comment l'utilisateur se connecte, dans SON terminal (nous ne le faisons pas)
-			const char *source;		 ///< où ces drapeaux sont écrits, et quand on l'a lu
+			const char *id;	  ///< stable : « claude-code », « codex », « gemini-cli », « grok-build », « copilot-cli »
+			const char *name; ///< ce qui s'affiche (le nom exact de l'outil : mention permise, en texte simple)
+			const char *executable; ///< le nom de la commande
+			const char *args;		///< les arguments d'une réponse sans tête ; « {invite} » = l'invite en argument
+			const char *connection; ///< comment l'utilisateur se connecte, dans SON terminal (nous ne le faisons pas)
+			const char *source;		///< où ces drapeaux sont écrits, et quand on l'a lu
 	};
 
 	/**
@@ -62,19 +68,23 @@ namespace nkentseu::converse {
 	 */
 	inline const NkCliTool *NkCliTools(int32 &n) {
 		static const NkCliTool k[] = {
-			{"claude-code", "Claude Code (Anthropic)", "claude", "-p --safe-mode --tools \"\" --strict-mcp-config --no-session-persistence --output-format text",
+			{"claude-code", "Claude Code (Anthropic)", "claude",
+			 "-p --safe-mode --tools \"\" --strict-mcp-config --no-session-persistence --output-format text",
 			 "claude, puis /login", "drapeaux vérifiés sur le binaire (NkConverseClaude.h) ; conditions lues le 11/12"},
-			{"codex", "Codex (OpenAI)", "codex", "exec --skip-git-repo-check --sandbox read-only -", "codex login (ou codex login --device-auth)",
+			{"codex", "Codex (OpenAI)", "codex", "exec --skip-git-repo-check --sandbox read-only -",
+			 "codex login (ou codex login --device-auth)",
 			 "developers.openai.com/codex (11/12) ; « - » = invite lue sur l'entrée"},
 			{"gemini-cli", "Gemini CLI (Google)", "gemini", "", "gemini, puis « Login with Google »",
 			 "geminicli.com (11/12) : entrée par tuyau = mode non interactif"},
 			{"grok-build", "Grok Build (xAI)", "grok", "-p \"{invite}\"", "grok login (ou grok login --device-auth)",
 			 "xai-org/grok-build, guide 02-authentication (11/12) : grok -p sans tête"},
-			{"copilot-cli", "Copilot CLI (GitHub)", "copilot", "-p \"{invite}\"", "copilot, puis /login", "docs.github.com/copilot (11/12)"},
+			{"copilot-cli", "Copilot CLI (GitHub)", "copilot", "-p \"{invite}\"", "copilot, puis /login",
+			 "docs.github.com/copilot (11/12)"},
 		};
 		n = static_cast<int32>(sizeof(k) / sizeof(k[0]));
 		return k;
 	}
+
 	/**
 	 * @fn NkCliToolFind
 	 * @brief Cherche un outil connu par son identifiant (« codex », « gemini-cli »...).
@@ -92,6 +102,7 @@ namespace nkentseu::converse {
 
 	namespace toolsdetail {
 		constexpr int32 kMax = 16;
+
 		/**
 		 * @struct State
 		 * @brief L'état partagé des outils : ceux que l'utilisateur a accordés, les remplacements des bancs, le
@@ -104,6 +115,7 @@ namespace nkentseu::converse {
 				int32 nReplaced = 0;
 				uint32 launches = 0; ///< combien de fois un outil a été lancé (le banc le lit)
 		};
+
 		/**
 		 * @fn E
 		 * @brief L'état unique des outils.
@@ -113,6 +125,7 @@ namespace nkentseu::converse {
 			static State e;
 			return e;
 		}
+
 		/**
 		 * @fn SafeArgument
 		 * @brief Prépare une invite pour la passer en argument : guillemets, %, ^, !, retours et tabulations
@@ -136,7 +149,7 @@ namespace nkentseu::converse {
 			}
 			return o.Length() <= 6000u;
 		}
-	} // namespace outilsdetail
+	} // namespace toolsdetail
 
 	/**
 	 * @fn NkCliToolGrant
@@ -151,6 +164,7 @@ namespace nkentseu::converse {
 		if (e.nGranted < toolsdetail::kMax)
 			e.granted[e.nGranted++] = id;
 	}
+
 	/**
 	 * @fn NkCliToolRemove
 	 * @brief Retire l'accord donné à un outil.
@@ -165,6 +179,7 @@ namespace nkentseu::converse {
 				return;
 			}
 	}
+
 	/**
 	 * @fn NkCliToolGranted
 	 * @brief Dit si l'utilisateur a accordé un outil.
@@ -178,6 +193,7 @@ namespace nkentseu::converse {
 				return true;
 		return false;
 	}
+
 	/**
 	 * @fn NkCliToolLaunches
 	 * @brief Combien de fois un outil a été lancé depuis le démarrage (les bancs le lisent).
@@ -186,6 +202,7 @@ namespace nkentseu::converse {
 	inline uint32 NkCliToolLaunches() {
 		return toolsdetail::E().launches;
 	}
+
 	/**
 	 * @fn NkCliToolReplace
 	 * @brief Bancs seulement : remplace l'exécutable d'un outil par un faux outil (jamais le vrai dans un banc).
@@ -220,6 +237,7 @@ namespace nkentseu::converse {
 					return e.replacedBy[i];
 			return NkString("\"") + o.executable + "\"";
 		}
+
 		/**
 		 * @fn Launch
 		 * @brief Le seul portail de lancement d'un outil : il vérifie l'accord, puis passe par le lanceur de
@@ -232,7 +250,8 @@ namespace nkentseu::converse {
 		 * @param why reçoit la raison d'un refus (outil non accordé, aucun lanceur).
 		 * @return true si l'outil a été lancé.
 		 */
-		inline bool Launch(const NkCliTool &o, const NkString &args, const NkString &input, NkString &output, int32 &code, NkString &why) {
+		inline bool Launch(const NkCliTool &o, const NkString &args, const NkString &input, NkString &output,
+						   int32 &code, NkString &why) {
 			const char *mut = env::GetEnvVar("NK_CONVERSE_MUTATION");
 			const bool withoutGesture = mut && NkString(mut) == "outil-sans-geste"; // CONTRE-EPREUVE : l'accord ignoré
 			if (!withoutGesture && !NkCliToolGranted(NkString(o.id))) {
@@ -252,7 +271,7 @@ namespace nkentseu::converse {
 			}
 			return true;
 		}
-	} // namespace outilsdetail
+	} // namespace toolsdetail
 
 	/**
 	 * @fn NkCliToolVerify
@@ -308,7 +327,8 @@ namespace nkentseu::converse {
 				if (hole != NkString::npos) {
 					NkString safeArg;
 					if (!toolsdetail::SafeArgument(prompt, safeArg)) {
-						out.error = NkString("REFUS : invite trop longue pour « ") + o->executable + " » (passée en argument, 6 000 caractères au plus).";
+						out.error = NkString("REFUS : invite trop longue pour « ") + o->executable +
+									" » (passée en argument, 6 000 caractères au plus).";
 						return false;
 					}
 					args = args.SubStr(0, hole) + safeArg + args.SubStr(hole + 8u);
@@ -322,7 +342,8 @@ namespace nkentseu::converse {
 					return false;
 				}
 				if (lastCode != 0) {
-					out.error = NkString("« ") + o->executable + " » a rendu une erreur (est-il connecté ? " + o->connection + ") : " + output;
+					out.error = NkString("« ") + o->executable + " » a rendu une erreur (est-il connecté ? " +
+								o->connection + ") : " + output;
 					return false;
 				}
 				out.text = output;
@@ -331,9 +352,11 @@ namespace nkentseu::converse {
 					out.error = "L'outil n'a rien répondu.";
 				return out.success;
 			}
+
 			bool IsAvailable() const override {
 				return NkCliToolGranted(id); // indisponible tant que l'utilisateur n'a rien accordé
 			}
+
 			const char *Name() const override {
 				const NkCliTool *o = NkCliToolFind(id);
 				return o ? o->name : "outil";
@@ -341,3 +364,5 @@ namespace nkentseu::converse {
 	};
 
 } // namespace nkentseu::converse
+
+#endif // __NKENTSEU_NKCONVERSE_NKCONVERSECLITOOLS_H__
