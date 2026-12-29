@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKSL_NKSHADERANNOTATIONS_H__
+#define __NKENTSEU_NKSL_NKSHADERANNOTATIONS_H__
 /**
  * @file NkShaderAnnotations.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -64,19 +69,19 @@ namespace nkentseu {
 	 * @ingroup NKSL
 	 */
 	enum class NkShaderAnnotationKind : uint32 {
-		NK_ShaderAnnotationKind_Param,		  // @param sur uniform numerique generique
-		NK_ShaderAnnotationKind_Color,		  // @color sur uniform vec3/vec4
-		NK_ShaderAnnotationKind_Range,		  // @range sur uniform numerique (slider sans default-edit)
-		NK_ShaderAnnotationKind_Texture_2D,	  // @texture2D sur sampler2D
+		NK_ShaderAnnotationKind_Param,		   // @param sur uniform numerique generique
+		NK_ShaderAnnotationKind_Color,		   // @color sur uniform vec3/vec4
+		NK_ShaderAnnotationKind_Range,		   // @range sur uniform numerique (slider sans default-edit)
+		NK_ShaderAnnotationKind_Texture_2D,	   // @texture2D sur sampler2D
 		NK_ShaderAnnotationKind_Texture_Cube,  // @cubemap sur samplerCube
-		NK_ShaderAnnotationKind_Texture_3D,	  // @texture3D sur sampler3D
+		NK_ShaderAnnotationKind_Texture_3D,	   // @texture3D sur sampler3D
 		NK_ShaderAnnotationKind_Texture_Array, // @textureArray sur sampler2DArray
-		NK_ShaderAnnotationKind_Enum,		  // @enum sur const int (dropdown UI)
-		NK_ShaderAnnotationKind_Group,		  // @group("section") - separateur UI
-		NK_ShaderAnnotationKind_Hidden,		  // @hidden marque un param a ne pas exposer
-		NK_ShaderAnnotationKind_Material,	  // @material(name=) header du shader
-		NK_ShaderAnnotationKind_Stage,		  // @stage(vertex|fragment|compute) override explicite
-		NK_ShaderAnnotationKind_Entry,		  // @entry("main") override point d'entree
+		NK_ShaderAnnotationKind_Enum,		   // @enum sur const int (dropdown UI)
+		NK_ShaderAnnotationKind_Group,		   // @group("section") - separateur UI
+		NK_ShaderAnnotationKind_Hidden,		   // @hidden marque un param a ne pas exposer
+		NK_ShaderAnnotationKind_Material,	   // @material(name=) header du shader
+		NK_ShaderAnnotationKind_Stage,		   // @stage(vertex|fragment|compute) override explicite
+		NK_ShaderAnnotationKind_Entry,		   // @entry("main") override point d'entree
 		// ── Alias types natifs (= @param + glslType pre-rempli) ─────────────
 		NK_ShaderAnnotationKind_Type_Float,
 		NK_ShaderAnnotationKind_Type_Int,
@@ -102,9 +107,19 @@ namespace nkentseu {
 	struct NkShaderAnnotationValue {
 			/**
 			 * @enum Type
-			 * @brief Le type rangé : NK_ShaderAnnotationValue_None (absente), entier (i), réel ou vecteur (f), chaîne (s), booléen (b).
+			 * @brief Le type rangé : NK_ShaderAnnotationValue_None (absente), entier (i), réel ou vecteur (f), chaîne
+			 * (s), booléen (b).
 			 */
-			enum class Type : uint32 { NK_ShaderAnnotationValue_None, NK_ShaderAnnotationValue_Int, NK_ShaderAnnotationValue_Float, NK_ShaderAnnotationValue_Vec2, NK_ShaderAnnotationValue_Vec3, NK_ShaderAnnotationValue_Vec4, NK_ShaderAnnotationValue_String, NK_ShaderAnnotationValue_Bool };
+			enum class Type : uint32 {
+				NK_ShaderAnnotationValue_None,
+				NK_ShaderAnnotationValue_Int,
+				NK_ShaderAnnotationValue_Float,
+				NK_ShaderAnnotationValue_Vec2,
+				NK_ShaderAnnotationValue_Vec3,
+				NK_ShaderAnnotationValue_Vec4,
+				NK_ShaderAnnotationValue_String,
+				NK_ShaderAnnotationValue_Bool
+			};
 			Type type = Type::NK_ShaderAnnotationValue_None;
 			float32 f[4] = {0, 0, 0, 0}; // vecN values (f[0] = scalaire)
 			int32 i = 0;
@@ -229,3 +244,5 @@ namespace nkentseu {
 	};
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKSL_NKSHADERANNOTATIONS_H__

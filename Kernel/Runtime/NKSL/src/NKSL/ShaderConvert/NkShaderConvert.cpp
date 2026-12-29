@@ -1,5 +1,7 @@
 // =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // NkShaderConvert.cpp
 // Implémentation de NkShaderFileResolver, NkShaderConverter, NkShaderCache.
 // =============================================================================
@@ -378,7 +380,7 @@ namespace nkentseu {
 									 : (stage == NkSLStage::NK_SLStage_Fragment) ? spv::ExecutionModelFragment
 									 : (stage == NkSLStage::NK_SLStage_Compute)	 ? spv::ExecutionModelGLCompute
 									 : (stage == NkSLStage::NK_SLStage_Geometry) ? spv::ExecutionModelGeometry
-																		 : spv::ExecutionModelFragment;
+																				 : spv::ExecutionModelFragment;
 
 			// ── Semantics des attributs de vertex (input layout DX) ────────────────
 			// Par defaut SPIRV-Cross nomme TOUS les inputs vertex "TEXCOORD<location>".
@@ -886,9 +888,8 @@ namespace nkentseu {
 	// par faire — aurait laisse la sonde prouver une propriete que le moteur
 	// n'aurait plus eue au premier changement de hachage : le juge et le juge
 	// venus du meme endroit, mais divergents.
-	uint64 NkShaderCache::ComputeKeyForVersion(const NkString &source, NkSLStage stage,
-												const NkString &targetFormat,
-												uint32 generatorVersion) noexcept {
+	uint64 NkShaderCache::ComputeKeyForVersion(const NkString &source, NkSLStage stage, const NkString &targetFormat,
+											   uint32 generatorVersion) noexcept {
 		uint64 h = 14695981039346656037ULL;
 		h = Fnv1a64(source.CStr(), strlen(source.CStr()), h);
 		h = Fnv1a64(&stage, sizeof(stage), h);

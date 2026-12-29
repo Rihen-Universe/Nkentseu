@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKSL_NKSLAST_H__
+#define __NKENTSEU_NKSL_NKSLAST_H__
 /**
  * @file NkSLAST.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -33,9 +38,9 @@ namespace nkentseu {
 		NK_SLNodeKind_Decl_Uniform_Block, // uniform Block { ... } name;
 		NK_SLNodeKind_Decl_Storage_Block, // buffer Block { ... } name;
 		NK_SLNodeKind_Decl_Push_Constant, // layout(push_constant) uniform Block { ... }
-		NK_SLNodeKind_Decl_Input,		   // in type name;
-		NK_SLNodeKind_Decl_Output,		   // out type name;
-		NK_SLNodeKind_Decl_Param,		   // paramètre de fonction
+		NK_SLNodeKind_Decl_Input,		  // in type name;
+		NK_SLNodeKind_Decl_Output,		  // out type name;
+		NK_SLNodeKind_Decl_Param,		  // paramètre de fonction
 
 		// Types
 		NK_SLNodeKind_Type_Basic,
@@ -48,10 +53,10 @@ namespace nkentseu {
 		NK_SLNodeKind_Expr_Unary,
 		NK_SLNodeKind_Expr_Binary,
 		NK_SLNodeKind_Expr_Ternary,
-		NK_SLNodeKind_Expr_Call,	// foo(a, b)
-		NK_SLNodeKind_Expr_Index,	// a[i]
+		NK_SLNodeKind_Expr_Call,   // foo(a, b)
+		NK_SLNodeKind_Expr_Index,  // a[i]
 		NK_SLNodeKind_Expr_Member, // a.b
-		NK_SLNodeKind_Expr_Cast,	// type(expr)
+		NK_SLNodeKind_Expr_Cast,   // type(expr)
 		NK_SLNodeKind_Expr_Assign,
 
 		// Statements
@@ -451,3 +456,5 @@ namespace nkentseu {
 	};
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKSL_NKSLAST_H__

@@ -1,5 +1,7 @@
 // =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // NkSLFeatures.cpp
 // Implémentation des générateurs pour les features avancées NkSL.
 // =============================================================================
@@ -34,22 +36,23 @@ namespace nkentseu {
 		// Attributs du mesh shader
 		char buf[256];
 		nkentseu::NkSnprintf(buf, sizeof(buf),
-				 "[NumThreads(%u, %u, %u)]\n"
-				 "[OutputTopology(\"%s\")]\n",
-				 layout.groupSizeX, layout.groupSizeY, layout.groupSizeZ, layout.topology.CStr());
+							 "[NumThreads(%u, %u, %u)]\n"
+							 "[OutputTopology(\"%s\")]\n",
+							 layout.groupSizeX, layout.groupSizeY, layout.groupSizeZ, layout.topology.CStr());
 		out += NkString(buf);
 
 		nkentseu::NkSnprintf(buf, sizeof(buf),
-				 "void main(\n"
-				 "    uint  gtid : SV_GroupThreadID,\n"
-				 "    uint  gid  : SV_GroupID,\n"
-				 "    out vertices  MeshVertex  verts[%u],\n"
-				 "    out primitives MeshPrimitive prims[%u],\n"
-				 "    out indices uint3 tris[%u])\n",
-				 layout.maxVertices, layout.maxPrimitives, layout.maxPrimitives);
+							 "void main(\n"
+							 "    uint  gtid : SV_GroupThreadID,\n"
+							 "    uint  gid  : SV_GroupID,\n"
+							 "    out vertices  MeshVertex  verts[%u],\n"
+							 "    out primitives MeshPrimitive prims[%u],\n"
+							 "    out indices uint3 tris[%u])\n",
+							 layout.maxVertices, layout.maxPrimitives, layout.maxPrimitives);
 		out += NkString(buf);
 		out += "{\n";
-		nkentseu::NkSnprintf(buf, sizeof(buf), "    SetMeshOutputCounts(%u, %u);\n", layout.maxVertices, layout.maxPrimitives);
+		nkentseu::NkSnprintf(buf, sizeof(buf), "    SetMeshOutputCounts(%u, %u);\n", layout.maxVertices,
+							 layout.maxPrimitives);
 		out += NkString(buf);
 
 		// Corps généré depuis la source NkSL
@@ -85,18 +88,19 @@ namespace nkentseu {
 
 		// Type mesh
 		char buf[256];
-		nkentseu::NkSnprintf(buf, sizeof(buf), "using NkMesh = metal::mesh<MeshVertex, MeshPrimitive, %u, %u, topology::%s>;\n\n",
-				 layout.maxVertices, layout.maxPrimitives, layout.topology == "triangle" ? "triangle" : "line");
+		nkentseu::NkSnprintf(
+			buf, sizeof(buf), "using NkMesh = metal::mesh<MeshVertex, MeshPrimitive, %u, %u, topology::%s>;\n\n",
+			layout.maxVertices, layout.maxPrimitives, layout.topology == "triangle" ? "triangle" : "line");
 		out += NkString(buf);
 
 		// Entry point
 		nkentseu::NkSnprintf(buf, sizeof(buf),
-				 "[[mesh, max_total_threads_per_mesh_grid(%u)]]\n"
-				 "void main_entry(\n"
-				 "    NkMesh mesh_out,\n"
-				 "    uint tid [[thread_index_in_threadgroup]],\n"
-				 "    uint gid [[threadgroup_position_in_grid]])\n",
-				 layout.groupSizeX);
+							 "[[mesh, max_total_threads_per_mesh_grid(%u)]]\n"
+							 "void main_entry(\n"
+							 "    NkMesh mesh_out,\n"
+							 "    uint tid [[thread_index_in_threadgroup]],\n"
+							 "    uint gid [[threadgroup_position_in_grid]])\n",
+							 layout.groupSizeX);
 		out += NkString(buf);
 		out += "{\n";
 		out += "    // === User mesh shader code ===\n";
@@ -121,9 +125,9 @@ namespace nkentseu {
 		out += "struct HS_PatchData {\n";
 		char buf[256];
 		nkentseu::NkSnprintf(buf, sizeof(buf),
-				 "    float edges[%u]  : SV_TessFactor;\n"
-				 "    float inside[%u] : SV_InsideTessFactor;\n",
-				 numEdges, numInside);
+							 "    float edges[%u]  : SV_TessFactor;\n"
+							 "    float inside[%u] : SV_InsideTessFactor;\n",
+							 numEdges, numInside);
 		out += NkString(buf);
 		out += "};\n\n";
 
@@ -146,13 +150,13 @@ namespace nkentseu {
 
 		// Hull shader main
 		nkentseu::NkSnprintf(buf, sizeof(buf),
-				 "[domain(\"%s\")]\n"
-				 "[partitioning(\"%s\")]\n"
-				 "[outputtopology(\"%s\")]\n"
-				 "[outputcontrolpoints(%u)]\n"
-				 "[patchconstantfunc(\"%s\")]\n",
-				 layout.domain.CStr(), layout.partitioning.CStr(), layout.outputTopology.CStr(),
-				 layout.outputControlPoints, layout.patchConstantFunc.CStr());
+							 "[domain(\"%s\")]\n"
+							 "[partitioning(\"%s\")]\n"
+							 "[outputtopology(\"%s\")]\n"
+							 "[outputcontrolpoints(%u)]\n"
+							 "[patchconstantfunc(\"%s\")]\n",
+							 layout.domain.CStr(), layout.partitioning.CStr(), layout.outputTopology.CStr(),
+							 layout.outputControlPoints, layout.patchConstantFunc.CStr());
 		out += NkString(buf);
 		out += "VS_Output main(\n";
 		out += "    InputPatch<VS_Output, " + NkFormat("{0}", layout.outputControlPoints) + "> patch,\n";
@@ -317,13 +321,13 @@ namespace nkentseu {
 
 		char buf[256];
 		nkentseu::NkSnprintf(buf, sizeof(buf),
-				 "struct NkBindlessResources {\n"
-				 "    array<texture2d<float>,   %u> textures  [[id(0)]];\n"
-				 "    array<texture3d<float>,   %u> textures3D[[id(1)]];\n"
-				 "    array<texturecube<float>,  %u> cubes     [[id(2)]];\n"
-				 "    array<sampler,            %u> samplers  [[id(3)]];\n"
-				 "};\n\n",
-				 cfg.maxDescriptors, cfg.maxDescriptors, cfg.maxDescriptors, cfg.maxDescriptors);
+							 "struct NkBindlessResources {\n"
+							 "    array<texture2d<float>,   %u> textures  [[id(0)]];\n"
+							 "    array<texture3d<float>,   %u> textures3D[[id(1)]];\n"
+							 "    array<texturecube<float>,  %u> cubes     [[id(2)]];\n"
+							 "    array<sampler,            %u> samplers  [[id(3)]];\n"
+							 "};\n\n",
+							 cfg.maxDescriptors, cfg.maxDescriptors, cfg.maxDescriptors, cfg.maxDescriptors);
 		out += NkString(buf);
 
 		out += "// Push constants\n";

@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkSLCodeGenBytecode.cpp — AST NkSL → bytecode NkSLByteProgram
 // =============================================================================
@@ -111,7 +113,8 @@ namespace nkentseu {
 				continue;
 
 			// Variables globales in/out
-			if (child->kind == NkSLNodeKind::NK_SLNodeKind_Decl_Var || child->kind == NkSLNodeKind::NK_SLNodeKind_Decl_Input ||
+			if (child->kind == NkSLNodeKind::NK_SLNodeKind_Decl_Var ||
+				child->kind == NkSLNodeKind::NK_SLNodeKind_Decl_Input ||
 				child->kind == NkSLNodeKind::NK_SLNodeKind_Decl_Output) {
 				auto *v = static_cast<NkSLVarDeclNode *>(child);
 				if (!v->type)
@@ -123,9 +126,9 @@ namespace nkentseu {
 					s.kind = SymKind::NK_SymKind_Sampler;
 					s.type = bt;
 					s.offset = samplerIdx;
-					s.isShadow =
-						(bt == NkSLBaseType::NK_SLBaseType_Sampler_2D_Shadow || bt == NkSLBaseType::NK_SLBaseType_Sampler_Cube_Shadow ||
-						 bt == NkSLBaseType::NK_SLBaseType_Sampler_2D_Array_Shadow);
+					s.isShadow = (bt == NkSLBaseType::NK_SLBaseType_Sampler_2D_Shadow ||
+								  bt == NkSLBaseType::NK_SLBaseType_Sampler_Cube_Shadow ||
+								  bt == NkSLBaseType::NK_SLBaseType_Sampler_2D_Array_Shadow);
 					if (v->binding.HasBinding())
 						s.offset = (uint32)v->binding.binding;
 					mSyms[v->name] = s;
@@ -414,7 +417,8 @@ namespace nkentseu {
 			case NkSLNodeKind::NK_SLNodeKind_Expr_Literal: {
 				auto *lit = static_cast<NkSLLiteralNode *>(n);
 				float val = (lit->baseType == NkSLBaseType::NK_SLBaseType_Bool) ? (lit->boolVal ? 1.f : 0.f)
-							: (lit->baseType == NkSLBaseType::NK_SLBaseType_Int || lit->baseType == NkSLBaseType::NK_SLBaseType_Uint)
+							: (lit->baseType == NkSLBaseType::NK_SLBaseType_Int ||
+							   lit->baseType == NkSLBaseType::NK_SLBaseType_Uint)
 								? (float)lit->intVal
 								: (float)lit->floatVal;
 				uint16 r = AllocReg();
@@ -684,8 +688,9 @@ namespace nkentseu {
 					else
 						Emit(bop, r, r0, r1);
 					// count résultat : scalaire pour dot/length/distance, sinon count arg0
-					*outCount = (bop == NkSLOp::NK_SLOp_Op_Dot || bop == NkSLOp::NK_SLOp_Op_Length || bop == NkSLOp::NK_SLOp_Op_Distance ||
-								 bop == NkSLOp::NK_SLOp_Op_Any || bop == NkSLOp::NK_SLOp_Op_All)
+					*outCount = (bop == NkSLOp::NK_SLOp_Op_Dot || bop == NkSLOp::NK_SLOp_Op_Length ||
+								 bop == NkSLOp::NK_SLOp_Op_Distance || bop == NkSLOp::NK_SLOp_Op_Any ||
+								 bop == NkSLOp::NK_SLOp_Op_All)
 									? 1
 									: c0;
 					return r;
@@ -724,7 +729,8 @@ namespace nkentseu {
 						s.kind = SymKind::NK_SymKind_Local;
 						s.reg = argRegs[i];
 						s.count = argCounts[i];
-						s.type = fn->params[i]->type ? fn->params[i]->type->baseType : NkSLBaseType::NK_SLBaseType_Float;
+						s.type =
+							fn->params[i]->type ? fn->params[i]->type->baseType : NkSLBaseType::NK_SLBaseType_Float;
 						mSyms.Push(fn->params[i]->name, s); // masque l'externe le temps de l'inline
 					}
 					uint16 resReg = AllocReg();

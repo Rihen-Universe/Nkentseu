@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKSL_NKSHADERCONVERT_H__
+#define __NKENTSEU_NKSL_NKSHADERCONVERT_H__
 /**
  * @file NkShaderConvert.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -217,7 +222,7 @@ namespace nkentseu {
 			 * @brief Dit si SPIR-V vers MSL est compilé.
 			 * @return Vrai si NK_RHI_SPIRVCROSS_ENABLED est défini.
 			 */
-			static bool CanSpirvToMsl();  // NK_RHI_SPIRVCROSS_ENABLED
+			static bool CanSpirvToMsl(); // NK_RHI_SPIRVCROSS_ENABLED
 
 			/**
 			 * @fn GlslToSpirv
@@ -514,8 +519,8 @@ namespace nkentseu {
 			 * @note Sert aux bancs, pour prouver qu'une autre version de générateur donne une autre clé ; le
 			 *       moteur appelle ComputeKey.
 			 */
-			static uint64 ComputeKeyForVersion(const NkString &source, NkSLStage stage,
-												const NkString &targetFormat, uint32 generatorVersion) noexcept;
+			static uint64 ComputeKeyForVersion(const NkString &source, NkSLStage stage, const NkString &targetFormat,
+											   uint32 generatorVersion) noexcept;
 
 			/**
 			 * @fn Load
@@ -605,3 +610,5 @@ namespace nkentseu {
 	};
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKSL_NKSHADERCONVERT_H__

@@ -1,5 +1,7 @@
 // =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // NkSLCodeGenGLSLVulkan.cpp  — v4.0
 //
 // Backend GLSL 4.50+ pour Vulkan.
@@ -53,6 +55,7 @@ namespace nkentseu {
 			return "gl_VertexIndex";
 		if (name == "gl_InstanceID")
 			return "gl_InstanceIndex";
+
 		// (13/11/2026, plan RTX etape 2) les constantes du lancer de rayons en ligne -> GL_EXT_ray_query
 		static const struct {
 				const char *nksl;
@@ -67,6 +70,7 @@ namespace nkentseu {
 						 {"RAY_QUERY_COMMITTED_NONE", "gl_RayQueryCommittedIntersectionNoneEXT"},
 						 {"RAY_QUERY_COMMITTED_TRIANGLE", "gl_RayQueryCommittedIntersectionTriangleEXT"},
 						 {"RAY_QUERY_CANDIDATE_TRIANGLE", "gl_RayQueryCandidateIntersectionTriangleEXT"}};
+
 		// NK_NKSL_RQ_MUTATION=constante : la contre-epreuve du banc -- l'impact retenu « triangle » devient « aucun »
 		static const bool mutation = [] {
 			const char *m = env::GetEnvVar("NK_NKSL_RQ_MUTATION");
@@ -118,8 +122,8 @@ namespace nkentseu {
 		int binding = b.HasBinding() ? b.binding : mAutoBinding++;
 
 		if (b.HasInputAttachment()) {
-			nkentseu::NkSnprintf(buf, sizeof(buf), "layout(input_attachment_index=%d, set=%d, binding=%d) ", b.inputAttachment, set,
-					 binding);
+			nkentseu::NkSnprintf(buf, sizeof(buf), "layout(input_attachment_index=%d, set=%d, binding=%d) ",
+								 b.inputAttachment, set, binding);
 			return NkString(buf);
 		}
 
@@ -127,7 +131,8 @@ namespace nkentseu {
 			nkentseu::NkSnprintf(buf, sizeof(buf), "layout(set=%d, binding=%d, %s) ", set, binding, extra);
 		} else if (b.HasImageFormat()) {
 			// Storage image : le qualifier de format est obligatoire en GLSL Vulkan.
-			nkentseu::NkSnprintf(buf, sizeof(buf), "layout(set=%d, binding=%d, %s) ", set, binding, b.imageFormat.CStr());
+			nkentseu::NkSnprintf(buf, sizeof(buf), "layout(set=%d, binding=%d, %s) ", set, binding,
+								 b.imageFormat.CStr());
 		} else {
 			nkentseu::NkSnprintf(buf, sizeof(buf), "layout(set=%d, binding=%d) ", set, binding);
 		}
@@ -158,7 +163,8 @@ namespace nkentseu {
 											"#extension GL_EXT_shader_explicit_arithmetic_types_float16 : require");
 		// (13/11/2026, plan RTX etape 2) le lancer de rayons en ligne : l'extension, si un rayQueryEXT est ecrit
 		mOutput = NkSLInjectExtensionIfUsed(mOutput, "rayQueryEXT", "#extension GL_EXT_ray_query : require");
-		mOutput = NkSLInjectExtensionIfUsed(mOutput, "accelerationStructureEXT", "#extension GL_EXT_ray_query : require");
+		mOutput =
+			NkSLInjectExtensionIfUsed(mOutput, "accelerationStructureEXT", "#extension GL_EXT_ray_query : require");
 
 		NkSLCompileResult res;
 		res.success = mErrors.Empty();
@@ -213,8 +219,9 @@ namespace nkentseu {
 		// Taille de workgroup compute.
 		if (mStage == NkSLStage::NK_SLStage_Compute) {
 			char lsbuf[96];
-			nkentseu::NkSnprintf(lsbuf, sizeof(lsbuf), "layout(local_size_x = %u, local_size_y = %u, local_size_z = %u) in;",
-					 mLocalSizeX, mLocalSizeY, mLocalSizeZ);
+			nkentseu::NkSnprintf(lsbuf, sizeof(lsbuf),
+								 "layout(local_size_x = %u, local_size_y = %u, local_size_z = %u) in;", mLocalSizeX,
+								 mLocalSizeY, mLocalSizeZ);
 			EmitLine(NkString(lsbuf));
 			EmitNewLine();
 		}
@@ -279,7 +286,8 @@ namespace nkentseu {
 				// (rare en Vulkan, mais supporté)
 				line += LayoutQualifier(v->binding, false, false, false);
 				line += "uniform ";
-			} else if (v->storage == NkSLStorageQual::NK_SLStorageQual_In || v->storage == NkSLStorageQual::NK_SLStorageQual_Out) {
+			} else if (v->storage == NkSLStorageQual::NK_SLStorageQual_In ||
+					   v->storage == NkSLStorageQual::NK_SLStorageQual_Out) {
 				// Vulkan GLSL EXIGE une location explicite sur toute l'interface
 				// in/out, sinon glslang refuse de generer le SPIR-V. Auto-assignation
 				// dans l'ordre de declaration (compteurs separes in/out) quand la
@@ -334,8 +342,9 @@ namespace nkentseu {
 
 		// Type SANS dimension d'array + array postfixée C-style `type nom[N]` (cohérent
 		// avec le générateur GL ; évite que TypeToString perde l'array des structs).
-		NkString typeStr =
-			(v->type->baseType == NkSLBaseType::NK_SLBaseType_Struct) ? v->type->typeName : BaseTypeToString(v->type->baseType);
+		NkString typeStr = (v->type->baseType == NkSLBaseType::NK_SLBaseType_Struct)
+							   ? v->type->typeName
+							   : BaseTypeToString(v->type->baseType);
 		line += typeStr + " " + v->name;
 		if (v->type->arraySize > 0) {
 			char buf[32];

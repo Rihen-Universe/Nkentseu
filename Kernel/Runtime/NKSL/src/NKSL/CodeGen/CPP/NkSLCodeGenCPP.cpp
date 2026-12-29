@@ -1,5 +1,7 @@
 // =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // NkSLCodeGenCPP.cpp
 // Génération C++ (software rasterizer) depuis l'AST NkSL.
 //
@@ -302,7 +304,7 @@ namespace nkentseu {
 			// Entry point : génère une fonction statique
 			NkString stageName = (mStage == NkSLStage::NK_SLStage_Vertex)	  ? "vertex"
 								 : (mStage == NkSLStage::NK_SLStage_Fragment) ? "fragment"
-																	  : "compute";
+																			  : "compute";
 			EmitLine("// Entry point: " + stageName);
 			if (mStage == NkSLStage::NK_SLStage_Compute)
 				EmitLine("// (compute: la taille de workgroup local_size est gérée "
@@ -334,7 +336,8 @@ namespace nkentseu {
 			auto *p = fn->params[i];
 			if (i > 0)
 				sig += ", ";
-			if (p->storage == NkSLStorageQual::NK_SLStorageQual_Out || p->storage == NkSLStorageQual::NK_SLStorageQual_Inout) {
+			if (p->storage == NkSLStorageQual::NK_SLStorageQual_Out ||
+				p->storage == NkSLStorageQual::NK_SLStorageQual_Inout) {
 				sig += TypeToCPP(p->type) + "& " + p->name;
 			} else if (NkSLTypeIsMatrix(p->type->baseType) || p->type->baseType == NkSLBaseType::NK_SLBaseType_Struct) {
 				sig += "const " + TypeToCPP(p->type) + "& " + p->name;

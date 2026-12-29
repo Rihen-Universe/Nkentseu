@@ -1,5 +1,7 @@
 // =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // NkSLCodeGen_MSL.cpp
 // Génération MSL 2.0+ depuis l'AST NkSL.
 //
@@ -67,7 +69,7 @@ namespace nkentseu {
 			case NkSLBaseType::NK_SLBaseType_Vec4:
 				return "float4";
 			case NkSLBaseType::NK_SLBaseType_Double:
-				return "float"; // Metal ne supporte pas double sur GPU
+				return "float";					   // Metal ne supporte pas double sur GPU
 			case NkSLBaseType::NK_SLBaseType_Half: // FP16 natif (additif) — mot-clé MSL natif
 				return "half";
 			case NkSLBaseType::NK_SLBaseType_Dvec2:
@@ -332,7 +334,7 @@ namespace nkentseu {
 			bool isDepthOnly = (mStage == NkSLStage::NK_SLStage_Fragment) && mOutputVars.Empty() && !mWritesDepth;
 			NkString outType = (mStage == NkSLStage::NK_SLStage_Vertex)						? "VertexOut"
 							   : (mStage == NkSLStage::NK_SLStage_Fragment && !isDepthOnly) ? "FragOut"
-																					: "void";
+																							: "void";
 			NkString sig = BuildEntryPointSignature(fn);
 			EmitLine(sig);
 			EmitLine("{");
@@ -360,7 +362,8 @@ namespace nkentseu {
 			if (p->storage == NkSLStorageQual::NK_SLStorageQual_Inout)
 				sig += "thread ";
 			sig += TypeToMSL(p->type);
-			if (p->storage == NkSLStorageQual::NK_SLStorageQual_Out || p->storage == NkSLStorageQual::NK_SLStorageQual_Inout)
+			if (p->storage == NkSLStorageQual::NK_SLStorageQual_Out ||
+				p->storage == NkSLStorageQual::NK_SLStorageQual_Inout)
 				sig += "&";
 			if (!p->name.Empty())
 				sig += " " + p->name;

@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkShaderAnnotations.cpp
 // Implementation du preprocesseur d'annotations semantiques pour GLSL Vulkan.
@@ -405,7 +407,8 @@ namespace nkentseu {
 					a.defaultPath = kv.val.s;
 			} else if (kv.key.Empty()) {
 				// Positionnel : par convention le 1er positionnel = name
-				if (idx == 0 && a.name.Empty() && kv.val.type == NkShaderAnnotationValue::Type::NK_ShaderAnnotationValue_String) {
+				if (idx == 0 && a.name.Empty() &&
+					kv.val.type == NkShaderAnnotationValue::Type::NK_ShaderAnnotationValue_String) {
 					a.name = kv.val.s;
 				}
 			}
@@ -490,7 +493,8 @@ namespace nkentseu {
 								if (!a.name.Empty())
 									currentGroup = a.name;
 								else if (!args.Empty() &&
-										 args[0].val.type == NkShaderAnnotationValue::Type::NK_ShaderAnnotationValue_String) {
+										 args[0].val.type ==
+											 NkShaderAnnotationValue::Type::NK_ShaderAnnotationValue_String) {
 									currentGroup = args[0].val.s;
 								}
 							} else if (kind == NkShaderAnnotationKind::NK_ShaderAnnotationKind_Stage) {

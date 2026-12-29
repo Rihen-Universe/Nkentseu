@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkGLSLCompiler.cpp
 // Compilation GLSL → SPIR-V via libglslang (Vulkan SDK).
@@ -191,7 +193,8 @@ namespace nkentseu {
 	void NkGLSLCompilerShutdown() {
 	}
 
-	NkGLSLCompileResult NkGLSLToSPIRV(NkSLStage /*stage*/, const char * /*glslSrc*/, const char * /*entry*/, uint32 /*spirvVersion*/) {
+	NkGLSLCompileResult NkGLSLToSPIRV(NkSLStage /*stage*/, const char * /*glslSrc*/, const char * /*entry*/,
+									  uint32 /*spirvVersion*/) {
 		NkGLSLCompileResult r;
 		r.errorLog = "NkGLSLToSPIRV: NKGLSlang desactive a la compilation "
 					 "(rebuild avec NK_ENABLE_GLSLANG=1)";

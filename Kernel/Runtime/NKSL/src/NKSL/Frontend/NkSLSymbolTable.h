@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKSL_NKSLSYMBOLTABLE_H__
+#define __NKENTSEU_NKSL_NKSLSYMBOLTABLE_H__
 /**
  * @file NkSLSymbolTable.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -58,7 +63,8 @@ namespace nkentseu {
 			/**
 			 * @fn IsVector
 			 * @brief Indique si le type est un vecteur.
-			 * @return true de NK_SLBaseType_Ivec2 à NK_SLBaseType_Dvec4 : les vecteurs, mais aussi, à tort, uint, float et double.
+			 * @return true de NK_SLBaseType_Ivec2 à NK_SLBaseType_Dvec4 : les vecteurs, mais aussi, à tort, uint, float
+			 * et double.
 			 * @note DÉFAUT CONNU (24/12/2026) : même cause que IsScalar, l'énumération entrelace les deux familles.
 			 */
 			bool IsVector() const {
@@ -108,7 +114,8 @@ namespace nkentseu {
 			 */
 			bool IsFloat() const {
 				return base == NkSLBaseType::NK_SLBaseType_Float || base == NkSLBaseType::NK_SLBaseType_Half ||
-					   (base >= NkSLBaseType::NK_SLBaseType_Vec2 && base <= NkSLBaseType::NK_SLBaseType_Vec4) || IsMatrix();
+					   (base >= NkSLBaseType::NK_SLBaseType_Vec2 && base <= NkSLBaseType::NK_SLBaseType_Vec4) ||
+					   IsMatrix();
 			}
 
 			/**
@@ -466,3 +473,5 @@ namespace nkentseu {
 	};
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKSL_NKSLSYMBOLTABLE_H__

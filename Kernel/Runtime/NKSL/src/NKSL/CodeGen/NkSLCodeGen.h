@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKSL_NKSLCODEGEN_H__
+#define __NKENTSEU_NKSL_NKSLCODEGEN_H__
 /**
  * @file NkSLCodeGen.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -396,7 +401,7 @@ namespace nkentseu {
 	};
 
 	// =============================================================================
-	// (15/12/2026, rendu-tr-socle-10) L'INDICE SUR UNE MATRICE, COMMUN AUX DEUX GENERATEURS HLSL (DX11 et DX12 : une
+	// (15/12/2026) L'INDICE SUR UNE MATRICE, COMMUN AUX DEUX GENERATEURS HLSL (DX11 et DX12 : une
 	// regle, un chemin ; arbitrage du coordinateur). En GLSL, M[i] est la COLONNE i ; en HLSL (column_major, M * v ->
 	// mul(M, v)), la LIGNE i. Une matrice indicee s'emet donc transpose(M)[i]. Definis dans NkSLCodeGenHLSL.cpp.
 	// =============================================================================
@@ -423,7 +428,7 @@ namespace nkentseu {
 	 *       NK_MUTATION_INDICE_LIGNE=1 rend l'ancienne traduction (contre-épreuve des bancs).
 	 */
 	NkString NkSL_IndexHLSL(NkSLIndexNode *idx, const NkString &tab, const NkString &innerArray, const NkString &index,
-							 const NkVector<NkString> &singles, const NkVector<NkString> &arrays);
+							const NkVector<NkString> &singles, const NkVector<NkString> &arrays);
 	/**
 	 * @fn NkSL_ScanMatrixLocals
 	 * @brief Relève les variables locales de type matrice d'un sous-arbre (corps de fonction).
@@ -500,14 +505,16 @@ namespace nkentseu {
 			NkVector<NkSLVarDeclNode *> mInputVars, mOutputVars, mUniforms;
 			NkVector<NkSLBlockDeclNode *> mCBuffers, mSBuffers;
 			NkVector<NkString> mMatrixNames;
-			// (15/12/2026, rendu-tr-socle-9) L'INDICE SUR UNE MATRICE (NK_SLNodeKind_Expr_Index) : les noms des matrices SEULES
-			// (membres de cbuffer prefixes, membres de struct, locales en minuscules, uniformes globales) et des TABLEAUX
-			// de matrices (models[128] : models[i] est une matrice, models[i][j] une colonne). Voir NkSLCodeGenHLSL.cpp.
+			// (15/12/2026) L'INDICE SUR UNE MATRICE (NK_SLNodeKind_Expr_Index) : les noms des
+			// matrices SEULES (membres de cbuffer prefixes, membres de struct, locales en minuscules, uniformes
+			// globales) et des TABLEAUX de matrices (models[128] : models[i] est une matrice, models[i][j] une
+			// colonne). Voir NkSLCodeGenHLSL.cpp.
 			NkVector<NkString> mIndexedMatrixNames, mMatrixArrayNames;
-			// (15/12/2026, rendu-tr-socle-11) L'ECHANTILLONNEUR DU MATERIAU : une texture 2D de la classe « wrap » au binding
-			// < 12 lit l'echantillonneur de SON descripteur (<nom>_smp, registre s<binding>), comme Vulkan ; le reste lit le
-			// bassin s12..s15. Voir NkSLCodeGenHLSL.cpp. mTexParams : les parametres sampler2D de la fonction en cours ;
-			// mFunctions : les fonctions du programme (leurs parametres disent ou l'appel passe aussi l'echantillonneur).
+			// (15/12/2026) L'ECHANTILLONNEUR DU MATERIAU : une texture 2D de la classe « wrap » au
+			// binding < 12 lit l'echantillonneur de SON descripteur (<nom>_smp, registre s<binding>), comme Vulkan ; le
+			// reste lit le bassin s12..s15. Voir NkSLCodeGenHLSL.cpp. mTexParams : les parametres sampler2D de la
+			// fonction en cours ; mFunctions : les fonctions du programme (leurs parametres disent ou l'appel passe
+			// aussi l'echantillonneur).
 			bool HasOwnSampler(NkSLVarDeclNode *v) const;
 			NkString SamplerName(const NkString &texObj) const;
 			bool IsTextureParameter(const NkString &function, uint32 nbArgs, uint32 i) const;
@@ -602,7 +609,7 @@ namespace nkentseu {
 			NkVector<NkSLVarDeclNode *> mInputVars, mOutputVars, mUniforms;
 			NkVector<NkSLBlockDeclNode *> mCBuffers, mSBuffers;
 			NkVector<NkString> mMatrixNames;
-			// (15/12/2026, rendu-tr-socle-10) L'INDICE SUR UNE MATRICE, comme DX11 (NkSL_IndexHLSL) : les matrices
+			// (15/12/2026) L'INDICE SUR UNE MATRICE, comme DX11 (NkSL_IndexHLSL) : les matrices
 			// SEULES (membres de cbuffer prefixes, de push constants, de struct, locales, globales) et les TABLEAUX.
 			NkVector<NkString> mIndexedMatrixNames, mMatrixArrayNames;
 			bool mWritesDepth = false;
@@ -802,3 +809,5 @@ namespace nkentseu {
 	};
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKSL_NKSLCODEGEN_H__

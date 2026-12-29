@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKSL_NKGLSLCOMPILER_H__
+#define __NKENTSEU_NKSL_NKGLSLCOMPILER_H__
 /**
  * @file NkGLSLCompiler.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -41,7 +46,8 @@ namespace nkentseu {
 	 *       le recopier avant l'appel suivant. glslang est initialisé une fois par processus au premier appel.
 	 *       Version SPIR-V ajoutée le 10/11/2026 (plan RTX, étape 0) ; NkSLCompileOptions.spirvVersion la porte.
 	 */
-	NkGLSLCompileResult NkGLSLToSPIRV(NkSLStage stage, const char *glslSrc, const char *entry = "main", uint32 spirvVersion = 100u);
+	NkGLSLCompileResult NkGLSLToSPIRV(NkSLStage stage, const char *glslSrc, const char *entry = "main",
+									  uint32 spirvVersion = 100u);
 	/**
 	 * @fn NkGLSLCompilerInit
 	 * @brief Initialise glslang pour le processus (glslang::InitializeProcess).
@@ -56,3 +62,5 @@ namespace nkentseu {
 	void NkGLSLCompilerShutdown();
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKSL_NKGLSLCOMPILER_H__

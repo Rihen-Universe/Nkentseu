@@ -1,5 +1,7 @@
 // =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // NkSLCompiler.cpp  — v4.0
 //
 // CORRECTIONS v4.0 :
@@ -65,7 +67,8 @@ namespace nkentseu {
 			res.target = target;
 			res.stage = stage;
 			NkSLCompileError e;
-			e.message = NkString("rayQuery / accelerationStructure : non pris en charge pour la cible ") + NkSLTargetName(target) +
+			e.message = NkString("rayQuery / accelerationStructure : non pris en charge pour la cible ") +
+						NkSLTargetName(target) +
 						" (GLSL Vulkan et SPIR-V seulement ; DX12 avec DXR au plan RTX etape 5, Metal plus tard)";
 			res.errors.PushBack(e);
 			NKSL_ERR("%s\n", e.message.CStr());
@@ -424,9 +427,8 @@ namespace nkentseu {
 						res.errors.PushBack(labeled);
 					}
 					if (res.errors.Empty())
-						res.AddError(
-							0, "[glslang/SPIR-V] compilation SPIR-V echouee, aucun detail remonte par glslang",
-							true);
+						res.AddError(0, "[glslang/SPIR-V] compilation SPIR-V echouee, aucun detail remonte par glslang",
+									 true);
 				}
 				break;
 			}
@@ -869,7 +871,7 @@ namespace nkentseu {
 							result += NkString(lineBuf);
 							result += Preprocess(incSrc, baseDir, errors, includedFiles);
 							nkentseu::NkSnprintf(lineBuf, sizeof(lineBuf), "#line %u \"%s\"\n", line + 1,
-									 filename.Empty() ? "shader" : filename.CStr());
+												 filename.Empty() ? "shader" : filename.CStr());
 							result += NkString(lineBuf);
 						} else {
 							if (errors)
@@ -1054,7 +1056,10 @@ namespace nkentseu {
 #ifdef NKSL_HAS_GLSLANG
 		// InitializeProcess() est appelé une seule fois, même depuis plusieurs threads
 		static std::once_flag sInitFlag;
-		std::call_once(sInitFlag, []() { glslang::InitializeProcess(); });
+		std::call_once(sInitFlag, []() {
+			// Initialise glslang une seule fois.
+			glslang::InitializeProcess();
+		});
 
 		EShLanguage lang;
 		switch (stage) {

@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkSLVM.cpp — Interpréteur du bytecode NkSL
 // =============================================================================
@@ -52,7 +54,10 @@ namespace nkentseu {
 	// mat (column-major) × vec / mat × mat / vec × mat
 	static NkSLValue VMatMul(const NkSLValue &A, const NkSLValue &B) {
 		// dimensions par count : 9=mat3, 16=mat4 ; 2/3/4 = vec
-		auto isMat = [](uint8 c) { return c == 9 || c == 16; };
+		auto isMat = [](uint8 c) {
+			// Le code désigne-t-il une matrice (9 ou 16 composantes) ?
+			return c == 9 || c == 16;
+		};
 		if (isMat(A.count) && (B.count == 3 || B.count == 4)) {
 			int n = A.count == 16 ? 4 : 3;
 			NkSLValue r;
@@ -91,7 +96,10 @@ namespace nkentseu {
 			return r;
 		}
 		// fallback : produit composante (broadcast)
-		return VBin(A, B, [](float x, float y) { return x * y; });
+		return VBin(A, B, [](float x, float y) {
+			// Produit composante par composante.
+			return x * y;
+		});
 	}
 
 	static NkSLValue VTranspose(const NkSLValue &A) {
@@ -266,22 +274,40 @@ namespace nkentseu {
 				}
 
 				case NkSLOp::NK_SLOp_Op_Add:
-					A = VBin(reg[in.b], reg[in.c], [](float x, float y) { return x + y; });
+					A = VBin(reg[in.b], reg[in.c], [](float x, float y) {
+						// Addition.
+						return x + y;
+					});
 					break;
 				case NkSLOp::NK_SLOp_Op_Sub:
-					A = VBin(reg[in.b], reg[in.c], [](float x, float y) { return x - y; });
+					A = VBin(reg[in.b], reg[in.c], [](float x, float y) {
+						// Soustraction.
+						return x - y;
+					});
 					break;
 				case NkSLOp::NK_SLOp_Op_Mul:
-					A = VBin(reg[in.b], reg[in.c], [](float x, float y) { return x * y; });
+					A = VBin(reg[in.b], reg[in.c], [](float x, float y) {
+						// Multiplication.
+						return x * y;
+					});
 					break;
 				case NkSLOp::NK_SLOp_Op_Div:
-					A = VBin(reg[in.b], reg[in.c], [](float x, float y) { return y != 0.f ? x / y : 0.f; });
+					A = VBin(reg[in.b], reg[in.c], [](float x, float y) {
+						// Division ; zéro si le diviseur est nul.
+						return y != 0.f ? x / y : 0.f;
+					});
 					break;
 				case NkSLOp::NK_SLOp_Op_Mod:
-					A = VBin(reg[in.b], reg[in.c], [](float x, float y) { return std::fmod(x, y); });
+					A = VBin(reg[in.b], reg[in.c], [](float x, float y) {
+						// Reste de la division.
+						return std::fmod(x, y);
+					});
 					break;
 				case NkSLOp::NK_SLOp_Op_Neg:
-					A = VUnary(reg[in.b], [](float x) { return -x; });
+					A = VUnary(reg[in.b], [](float x) {
+						// Opposé.
+						return -x;
+					});
 					break;
 				case NkSLOp::NK_SLOp_Op_Matmul:
 					A = VMatMul(reg[in.b], reg[in.c]);
@@ -337,22 +363,40 @@ namespace nkentseu {
 					break;
 				}
 				case NkSLOp::NK_SLOp_Op_Cmp_Lt:
-					A = VBin(reg[in.b], reg[in.c], [](float x, float y) { return x < y ? 1.f : 0.f; });
+					A = VBin(reg[in.b], reg[in.c], [](float x, float y) {
+						// Comparaison : inférieur.
+						return x < y ? 1.f : 0.f;
+					});
 					break;
 				case NkSLOp::NK_SLOp_Op_Cmp_Gt:
-					A = VBin(reg[in.b], reg[in.c], [](float x, float y) { return x > y ? 1.f : 0.f; });
+					A = VBin(reg[in.b], reg[in.c], [](float x, float y) {
+						// Comparaison : supérieur.
+						return x > y ? 1.f : 0.f;
+					});
 					break;
 				case NkSLOp::NK_SLOp_Op_Cmp_Le:
-					A = VBin(reg[in.b], reg[in.c], [](float x, float y) { return x <= y ? 1.f : 0.f; });
+					A = VBin(reg[in.b], reg[in.c], [](float x, float y) {
+						// Comparaison : inférieur ou égal.
+						return x <= y ? 1.f : 0.f;
+					});
 					break;
 				case NkSLOp::NK_SLOp_Op_Cmp_Ge:
-					A = VBin(reg[in.b], reg[in.c], [](float x, float y) { return x >= y ? 1.f : 0.f; });
+					A = VBin(reg[in.b], reg[in.c], [](float x, float y) {
+						// Comparaison : supérieur ou égal.
+						return x >= y ? 1.f : 0.f;
+					});
 					break;
 				case NkSLOp::NK_SLOp_Op_Cmp_Eq:
-					A = VBin(reg[in.b], reg[in.c], [](float x, float y) { return x == y ? 1.f : 0.f; });
+					A = VBin(reg[in.b], reg[in.c], [](float x, float y) {
+						// Comparaison : égal.
+						return x == y ? 1.f : 0.f;
+					});
 					break;
 				case NkSLOp::NK_SLOp_Op_Cmp_Ne:
-					A = VBin(reg[in.b], reg[in.c], [](float x, float y) { return x != y ? 1.f : 0.f; });
+					A = VBin(reg[in.b], reg[in.c], [](float x, float y) {
+						// Comparaison : différent.
+						return x != y ? 1.f : 0.f;
+					});
 					break;
 
 				case NkSLOp::NK_SLOp_Op_Dot:
@@ -362,11 +406,17 @@ namespace nkentseu {
 					A = VScalar(VLen(reg[in.b]));
 					break;
 				case NkSLOp::NK_SLOp_Op_Distance:
-					A = VScalar(VLen(VBin(reg[in.b], reg[in.c], [](float x, float y) { return x - y; })));
+					A = VScalar(VLen(VBin(reg[in.b], reg[in.c], [](float x, float y) {
+						// Différence, dont on prend ensuite la longueur.
+						return x - y;
+					})));
 					break;
 				case NkSLOp::NK_SLOp_Op_Normalize: {
 					float l = VLen(reg[in.b]);
-					A = VUnary(reg[in.b], [l](float x) { return l > 1e-12f ? x / l : 0.f; });
+					A = VUnary(reg[in.b], [l](float x) {
+						// Divise par la longueur ; zéro si elle est quasi nulle.
+						return l > 1e-12f ? x / l : 0.f;
+					});
 					break;
 				}
 				case NkSLOp::NK_SLOp_Op_Cross: {
@@ -420,10 +470,16 @@ namespace nkentseu {
 					break;
 				}
 				case NkSLOp::NK_SLOp_Op_Saturate:
-					A = VUnary(reg[in.b], [](float x) { return x < 0.f ? 0.f : (x > 1.f ? 1.f : x); });
+					A = VUnary(reg[in.b], [](float x) {
+						// Borne dans [0, 1].
+						return x < 0.f ? 0.f : (x > 1.f ? 1.f : x);
+					});
 					break;
 				case NkSLOp::NK_SLOp_Op_Step: { // step(edge,x) edge=b x=c
-					A = VBin(reg[in.b], reg[in.c], [](float e, float x) { return x < e ? 0.f : 1.f; });
+					A = VBin(reg[in.b], reg[in.c], [](float e, float x) {
+						// Marche : 0 sous le seuil, 1 sinon.
+						return x < e ? 0.f : 1.f;
+					});
 					break;
 				}
 				case NkSLOp::NK_SLOp_Op_Smoothstep: { // smoothstep(e0,e1,x) e0=b e1=c x=reg[imm]
@@ -443,70 +499,136 @@ namespace nkentseu {
 					break;
 				}
 				case NkSLOp::NK_SLOp_Op_Pow:
-					A = VBin(reg[in.b], reg[in.c], [](float x, float y) { return std::pow(x, y); });
+					A = VBin(reg[in.b], reg[in.c], [](float x, float y) {
+						// Puissance.
+						return std::pow(x, y);
+					});
 					break;
 				case NkSLOp::NK_SLOp_Op_Min:
-					A = VBin(reg[in.b], reg[in.c], [](float x, float y) { return x < y ? x : y; });
+					A = VBin(reg[in.b], reg[in.c], [](float x, float y) {
+						// Minimum.
+						return x < y ? x : y;
+					});
 					break;
 				case NkSLOp::NK_SLOp_Op_Max:
-					A = VBin(reg[in.b], reg[in.c], [](float x, float y) { return x > y ? x : y; });
+					A = VBin(reg[in.b], reg[in.c], [](float x, float y) {
+						// Maximum.
+						return x > y ? x : y;
+					});
 					break;
 				case NkSLOp::NK_SLOp_Op_Sqrt:
-					A = VUnary(reg[in.b], [](float x) { return std::sqrt(x); });
+					A = VUnary(reg[in.b], [](float x) {
+						// Racine carrée.
+						return std::sqrt(x);
+					});
 					break;
 				case NkSLOp::NK_SLOp_Op_Invsqrt:
-					A = VUnary(reg[in.b], [](float x) { return x > 0.f ? 1.f / std::sqrt(x) : 0.f; });
+					A = VUnary(reg[in.b], [](float x) {
+						// Inverse de la racine carrée ; zéro si x n'est pas positif.
+						return x > 0.f ? 1.f / std::sqrt(x) : 0.f;
+					});
 					break;
 				case NkSLOp::NK_SLOp_Op_Abs:
-					A = VUnary(reg[in.b], [](float x) { return std::fabs(x); });
+					A = VUnary(reg[in.b], [](float x) {
+						// Valeur absolue.
+						return std::fabs(x);
+					});
 					break;
 				case NkSLOp::NK_SLOp_Op_Sign:
-					A = VUnary(reg[in.b], [](float x) { return (x > 0.f) - (x < 0.f); });
+					A = VUnary(reg[in.b], [](float x) {
+						// Signe : -1, 0 ou 1.
+						return (x > 0.f) - (x < 0.f);
+					});
 					break;
 				case NkSLOp::NK_SLOp_Op_Floor:
-					A = VUnary(reg[in.b], [](float x) { return std::floor(x); });
+					A = VUnary(reg[in.b], [](float x) {
+						// Partie entière inférieure.
+						return std::floor(x);
+					});
 					break;
 				case NkSLOp::NK_SLOp_Op_Ceil:
-					A = VUnary(reg[in.b], [](float x) { return std::ceil(x); });
+					A = VUnary(reg[in.b], [](float x) {
+						// Partie entière supérieure.
+						return std::ceil(x);
+					});
 					break;
 				case NkSLOp::NK_SLOp_Op_Fract:
-					A = VUnary(reg[in.b], [](float x) { return x - std::floor(x); });
+					A = VUnary(reg[in.b], [](float x) {
+						// Partie fractionnaire.
+						return x - std::floor(x);
+					});
 					break;
 				case NkSLOp::NK_SLOp_Op_Exp:
-					A = VUnary(reg[in.b], [](float x) { return std::exp(x); });
+					A = VUnary(reg[in.b], [](float x) {
+						// Exponentielle.
+						return std::exp(x);
+					});
 					break;
 				case NkSLOp::NK_SLOp_Op_Log:
-					A = VUnary(reg[in.b], [](float x) { return std::log(x); });
+					A = VUnary(reg[in.b], [](float x) {
+						// Logarithme népérien.
+						return std::log(x);
+					});
 					break;
 				case NkSLOp::NK_SLOp_Op_Exp_2:
-					A = VUnary(reg[in.b], [](float x) { return std::exp2(x); });
+					A = VUnary(reg[in.b], [](float x) {
+						// Exponentielle de base 2.
+						return std::exp2(x);
+					});
 					break;
 				case NkSLOp::NK_SLOp_Op_Log_2:
-					A = VUnary(reg[in.b], [](float x) { return std::log2(x); });
+					A = VUnary(reg[in.b], [](float x) {
+						// Logarithme de base 2.
+						return std::log2(x);
+					});
 					break;
 				case NkSLOp::NK_SLOp_Op_Sin:
-					A = VUnary(reg[in.b], [](float x) { return std::sin(x); });
+					A = VUnary(reg[in.b], [](float x) {
+						// Sinus.
+						return std::sin(x);
+					});
 					break;
 				case NkSLOp::NK_SLOp_Op_Cos:
-					A = VUnary(reg[in.b], [](float x) { return std::cos(x); });
+					A = VUnary(reg[in.b], [](float x) {
+						// Cosinus.
+						return std::cos(x);
+					});
 					break;
 				case NkSLOp::NK_SLOp_Op_Tan:
-					A = VUnary(reg[in.b], [](float x) { return std::tan(x); });
+					A = VUnary(reg[in.b], [](float x) {
+						// Tangente.
+						return std::tan(x);
+					});
 					break;
 				case NkSLOp::NK_SLOp_Op_Asin:
-					A = VUnary(reg[in.b], [](float x) { return std::asin(x); });
+					A = VUnary(reg[in.b], [](float x) {
+						// Arc sinus.
+						return std::asin(x);
+					});
 					break;
 				case NkSLOp::NK_SLOp_Op_Acos:
-					A = VUnary(reg[in.b], [](float x) { return std::acos(x); });
+					A = VUnary(reg[in.b], [](float x) {
+						// Arc cosinus.
+						return std::acos(x);
+					});
 					break;
 				case NkSLOp::NK_SLOp_Op_Atan:
-					A = VUnary(reg[in.b], [](float x) { return std::atan(x); });
+					A = VUnary(reg[in.b], [](float x) {
+						// Arc tangente.
+						return std::atan(x);
+					});
 					break;
 				case NkSLOp::NK_SLOp_Op_Radians:
-					A = VUnary(reg[in.b], [](float x) { return x * 0.01745329252f; });
+					A = VUnary(reg[in.b], [](float x) {
+						// Degrés en radians.
+						return x * 0.01745329252f;
+					});
 					break;
 				case NkSLOp::NK_SLOp_Op_Degrees:
-					A = VUnary(reg[in.b], [](float x) { return x * 57.2957795131f; });
+					A = VUnary(reg[in.b], [](float x) {
+						// Radians en degrés.
+						return x * 57.2957795131f;
+					});
 					break;
 				case NkSLOp::NK_SLOp_Op_Transpose:
 					A = VTranspose(reg[in.b]);

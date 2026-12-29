@@ -1,5 +1,7 @@
 // =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // NkSLCodeGen_Advanced.cpp  — v3.0
 //
 // CORRECTION BUG: SemanticFor() ne prend plus de static local.
@@ -48,7 +50,8 @@ namespace nkentseu {
 			return args[0] + "[" + args[1] + "] = " + args[2];
 		// Atomiques sur tampon (2026-09-05), meme forme que les imageAtomic* : sans valeur de retour, dit.
 		if ((funcName == "atomicAdd" || funcName == "atomicMin" || funcName == "atomicMax" || funcName == "atomicAnd" ||
-			 funcName == "atomicOr" || funcName == "atomicXor" || funcName == "atomicExchange") && args.Size() >= 2)
+			 funcName == "atomicOr" || funcName == "atomicXor" || funcName == "atomicExchange") &&
+			args.Size() >= 2)
 			return NkString("Interlocked") + NkString(funcName.CStr() + 6) + "(" + args[0] + ", " + args[1] + ")";
 		if (funcName == "atomicCompSwap" && args.Size() >= 3)
 			return "InterlockedCompareStore(" + args[0] + ", " + args[1] + ", " + args[2] + ")";
@@ -218,7 +221,8 @@ namespace nkentseu {
 			return args[0] + "_tex.write(" + args[2] + ", uint2(" + args[1] + "))";
 		// Atomiques sur tampon (2026-09-05) : atomic_fetch_*_explicit sur l'adresse du membre, memory_order_relaxed.
 		if ((funcName == "atomicAdd" || funcName == "atomicMin" || funcName == "atomicMax" || funcName == "atomicAnd" ||
-			 funcName == "atomicOr" || funcName == "atomicXor") && args.Size() >= 2) {
+			 funcName == "atomicOr" || funcName == "atomicXor") &&
+			args.Size() >= 2) {
 			NkString op(funcName.CStr() + 6);
 			NkString lower;
 			for (uint32 k = 0; k < op.Size(); ++k)
@@ -227,7 +231,8 @@ namespace nkentseu {
 				   ", memory_order_relaxed)";
 		}
 		if (funcName == "atomicExchange" && args.Size() >= 2)
-			return "atomic_exchange_explicit((volatile device atomic_uint*)&" + args[0] + ", " + args[1] + ", memory_order_relaxed)";
+			return "atomic_exchange_explicit((volatile device atomic_uint*)&" + args[0] + ", " + args[1] +
+				   ", memory_order_relaxed)";
 		if (funcName == "imageAtomicAdd" && args.Size() >= 3)
 			return "atomic_fetch_add_explicit((volatile device atomic_int*)&" + args[0] + "[" + args[1] + "], " +
 				   args[2] + ", memory_order_relaxed)";
@@ -327,10 +332,10 @@ namespace nkentseu {
 		char buf[256];
 		if (isReadWrite) {
 			nkentseu::NkSnprintf(buf, sizeof(buf), "RWStructuredBuffer<%s> %s : register(u%d);", b->blockName.CStr(),
-					 b->instanceName.Empty() ? b->blockName.ToLower().CStr() : b->instanceName.CStr(), reg);
+								 b->instanceName.Empty() ? b->blockName.ToLower().CStr() : b->instanceName.CStr(), reg);
 		} else {
 			nkentseu::NkSnprintf(buf, sizeof(buf), "StructuredBuffer<%s> %s : register(t%d);", b->blockName.CStr(),
-					 b->instanceName.Empty() ? b->blockName.ToLower().CStr() : b->instanceName.CStr(), reg);
+								 b->instanceName.Empty() ? b->blockName.ToLower().CStr() : b->instanceName.CStr(), reg);
 		}
 		EmitLine(NkString(buf));
 	}

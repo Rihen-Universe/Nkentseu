@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKSL_NKSLCODEGENBYTECODE_H__
+#define __NKENTSEU_NKSL_NKSLCODEGENBYTECODE_H__
 /**
  * @file NkSLCodeGenBytecode.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -44,7 +49,14 @@ namespace nkentseu {
 
 		private:
 			// ── Catégories de symboles ───────────────────────────────────────────
-			enum class SymKind : uint8 { NK_SymKind_Input, NK_SymKind_Output, NK_SymKind_Uniform, NK_SymKind_Local, NK_SymKind_Sampler, NK_SymKind_UBO_Instance };
+			enum class SymKind : uint8 {
+				NK_SymKind_Input,
+				NK_SymKind_Output,
+				NK_SymKind_Uniform,
+				NK_SymKind_Local,
+				NK_SymKind_Sampler,
+				NK_SymKind_UBO_Instance
+			};
 
 			struct Sym {
 					SymKind kind;
@@ -82,7 +94,8 @@ namespace nkentseu {
 					 * @fn Find
 					 * @brief Cherche un symbole sans le créer.
 					 * @param n Le nom cherché.
-					 * @return La liaison la plus récente de ce nom, ou nullptr ; le pointeur vaut jusqu'au prochain ajout.
+					 * @return La liaison la plus récente de ce nom, ou nullptr ; le pointeur vaut jusqu'au prochain
+					 * ajout.
 					 */
 					Sym *Find(const NkString &n) {
 						for (usize i = names.Size(); i-- > 0;)
@@ -176,3 +189,5 @@ namespace nkentseu {
 	};
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKSL_NKSLCODEGENBYTECODE_H__

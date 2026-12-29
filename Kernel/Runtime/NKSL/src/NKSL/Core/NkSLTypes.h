@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKSL_NKSLTYPES_H__
+#define __NKENTSEU_NKSL_NKSLTYPES_H__
 /**
  * @file NkSLTypes.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -15,9 +20,10 @@
  *   - MSL 2.0 et plus (Metal), natif ou par SPIRV-Cross embarqué ;
  *   - C++ (rendu logiciel).
  *
- * Version 4.0 : NK_SLTarget_GLSL_Vulkan ; NK_SLTarget_HLSL_DX11 (SM 5, renommé) ; NK_SLTarget_HLSL_DX12 (SM 6 et plus) ; NK_SLTarget_HLSL reste un
- * alias de NK_SLTarget_HLSL_DX11. Dépendances embarquées en sous-modules git, aucune dépendance système : glslang
- * (https://github.com/KhronosGroup/glslang) et SPIRV-Cross (https://github.com/KhronosGroup/SPIRV-Cross).
+ * Version 4.0 : NK_SLTarget_GLSL_Vulkan ; NK_SLTarget_HLSL_DX11 (SM 5, renommé) ; NK_SLTarget_HLSL_DX12 (SM 6 et plus)
+ * ; NK_SLTarget_HLSL reste un alias de NK_SLTarget_HLSL_DX11. Dépendances embarquées en sous-modules git, aucune
+ * dépendance système : glslang (https://github.com/KhronosGroup/glslang) et SPIRV-Cross
+ * (https://github.com/KhronosGroup/SPIRV-Cross).
  */
 #include "NKCore/NkTypes.h"
 #include "NKContainers/Sequential/NkVector.h"
@@ -49,18 +55,19 @@ namespace nkentseu {
 	 * @enum NkSLTarget
 	 * @brief Les cibles de compilation de NkSL.
 	 * @ingroup NKSL
-	 * @note NK_SLTarget_HLSL est un alias de NK_SLTarget_HLSL_DX11, gardé pour la compatibilité (à éviter dans le code neuf).
+	 * @note NK_SLTarget_HLSL est un alias de NK_SLTarget_HLSL_DX11, gardé pour la compatibilité (à éviter dans le code
+	 * neuf).
 	 */
 	enum class NkSLTarget : uint32 {
-		NK_SLTarget_GLSL,			// OpenGL 4.30+      (bindings aplatis)
-		NK_SLTarget_GLSL_Vulkan,		// Vulkan GLSL 4.50+ (layout set+binding)    ← NOUVEAU
-		NK_SLTarget_SPIRV,			// Vulkan SPIR-V binaire
-		NK_SLTarget_HLSL_DX11,		// DirectX 11  SM5   (fxc, register classiques)
-		NK_SLTarget_HLSL_DX12,		// DirectX 12  SM6+  (dxc, space N, wave ops)  ← NOUVEAU
-		NK_SLTarget_MSL,				// Metal 2.0+        (génération native AST)
+		NK_SLTarget_GLSL,			 // OpenGL 4.30+      (bindings aplatis)
+		NK_SLTarget_GLSL_Vulkan,	 // Vulkan GLSL 4.50+ (layout set+binding)    ← NOUVEAU
+		NK_SLTarget_SPIRV,			 // Vulkan SPIR-V binaire
+		NK_SLTarget_HLSL_DX11,		 // DirectX 11  SM5   (fxc, register classiques)
+		NK_SLTarget_HLSL_DX12,		 // DirectX 12  SM6+  (dxc, space N, wave ops)  ← NOUVEAU
+		NK_SLTarget_MSL,			 // Metal 2.0+        (génération native AST)
 		NK_SLTarget_MSL_SPIRV_Cross, // Metal via SPIRV-Cross
-		NK_SLTarget_Cplusplus,		// Software rasterizer (C++ généré)
-		NK_SLTarget_Bytecode,		// Software rasterizer (bytecode NkSL exécuté par NkSLVM) ← NOUVEAU
+		NK_SLTarget_Cplusplus,		 // Software rasterizer (C++ généré)
+		NK_SLTarget_Bytecode,		 // Software rasterizer (bytecode NkSL exécuté par NkSLVM) ← NOUVEAU
 		NK_SLTarget_Count,
 
 		// Alias de rétrocompatibilité (ne pas utiliser dans le nouveau code)
@@ -160,7 +167,8 @@ namespace nkentseu {
 		NK_SLStage_Compute = 1 << 5,
 		NK_SLStage_Mesh = 1 << 6, // Mesh shaders (DX12/Vulkan 1.2+/Metal 3)
 		NK_SLStage_Task = 1 << 7, // Amplification / Task
-		NK_SLStage_All_Graphics = NK_SLStage_Vertex | NK_SLStage_Fragment | NK_SLStage_Geometry | NK_SLStage_Tess_Ctrl | NK_SLStage_Tess_Eval,
+		NK_SLStage_All_Graphics =
+			NK_SLStage_Vertex | NK_SLStage_Fragment | NK_SLStage_Geometry | NK_SLStage_Tess_Ctrl | NK_SLStage_Tess_Eval,
 		NK_SLStage_All = NK_SLStage_All_Graphics | NK_SLStage_Compute | NK_SLStage_Mesh | NK_SLStage_Task
 	};
 
@@ -375,7 +383,7 @@ namespace nkentseu {
 		NK_SLBaseType_Iimage_2D_Array,
 		NK_SLBaseType_Uimage_2D_Array, // <- derniere image
 		// Vulkan specifics
-		NK_SLBaseType_Subpass_Input,	 // subpassInput (Vulkan input attachment)
+		NK_SLBaseType_Subpass_Input,	// subpassInput (Vulkan input attachment)
 		NK_SLBaseType_Subpass_Input_MS, // subpassInputMS (multisampled)
 		// Struct / Array
 		NK_SLBaseType_Struct,
@@ -444,9 +452,11 @@ namespace nkentseu {
 	 * @return true pour mat2, mat3, mat4 et les matrices rectangulaires matNxM.
 	 */
 	inline bool NkSLTypeIsMatrix(NkSLBaseType t) {
-		return t == NkSLBaseType::NK_SLBaseType_Mat2 || t == NkSLBaseType::NK_SLBaseType_Mat3 || t == NkSLBaseType::NK_SLBaseType_Mat4 ||
-			   t == NkSLBaseType::NK_SLBaseType_Mat2x3 || t == NkSLBaseType::NK_SLBaseType_Mat2x4 || t == NkSLBaseType::NK_SLBaseType_Mat3x2 ||
-			   t == NkSLBaseType::NK_SLBaseType_Mat3x4 || t == NkSLBaseType::NK_SLBaseType_Mat4x2 || t == NkSLBaseType::NK_SLBaseType_Mat4x3;
+		return t == NkSLBaseType::NK_SLBaseType_Mat2 || t == NkSLBaseType::NK_SLBaseType_Mat3 ||
+			   t == NkSLBaseType::NK_SLBaseType_Mat4 || t == NkSLBaseType::NK_SLBaseType_Mat2x3 ||
+			   t == NkSLBaseType::NK_SLBaseType_Mat2x4 || t == NkSLBaseType::NK_SLBaseType_Mat3x2 ||
+			   t == NkSLBaseType::NK_SLBaseType_Mat3x4 || t == NkSLBaseType::NK_SLBaseType_Mat4x2 ||
+			   t == NkSLBaseType::NK_SLBaseType_Mat4x3;
 	}
 
 	// =============================================================================
@@ -486,7 +496,12 @@ namespace nkentseu {
 	 * @brief Le qualificatif de précision GLSL (lowp, mediump, highp), ou aucun.
 	 * @ingroup NKSL
 	 */
-	enum class NkSLPrecision : uint32 { NK_SLPrecision_None, NK_SLPrecision_Lowp, NK_SLPrecision_Mediump, NK_SLPrecision_Highp };
+	enum class NkSLPrecision : uint32 {
+		NK_SLPrecision_None,
+		NK_SLPrecision_Lowp,
+		NK_SLPrecision_Mediump,
+		NK_SLPrecision_Highp
+	};
 
 	// =============================================================================
 	// Métadonnées de binding
@@ -803,3 +818,5 @@ namespace nkentseu {
 	};
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKSL_NKSLTYPES_H__

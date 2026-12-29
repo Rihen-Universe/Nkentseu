@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkSLSemantic.cpp
 // =============================================================================
@@ -220,7 +222,8 @@ namespace nkentseu {
 		if (v->initializer) {
 			NkSLResolvedType initType = TypeOf(v->initializer);
 			NkSLResolvedType declType = NkSLResolvedType::FromNode(v->type);
-			if (initType.base != NkSLBaseType::NK_SLBaseType_Unknown && declType.base != NkSLBaseType::NK_SLBaseType_Unknown) {
+			if (initType.base != NkSLBaseType::NK_SLBaseType_Unknown &&
+				declType.base != NkSLBaseType::NK_SLBaseType_Unknown) {
 				if (!NkSLSymbolTable::IsAssignable(initType, declType)) {
 					Error(v->line, "Type mismatch in initialization of '" + v->name + "': cannot assign '" +
 									   TypeName(initType) + "' to '" + TypeName(declType) + "'");
@@ -545,7 +548,8 @@ namespace nkentseu {
 			Error(id->line, "Undeclared identifier '" + id->name + "'");
 			return {NkSLBaseType::NK_SLBaseType_Unknown};
 		}
-		if (sym->kind == NkSLSymbolKind::NK_SLSymbolKind_Function || sym->kind == NkSLSymbolKind::NK_SLSymbolKind_Builtin_Func)
+		if (sym->kind == NkSLSymbolKind::NK_SLSymbolKind_Function ||
+			sym->kind == NkSLSymbolKind::NK_SLSymbolKind_Builtin_Func)
 			return NkSLResolvedType{NkSLBaseType::NK_SLBaseType_Unknown}; // fonction, pas un type
 		return sym->type;
 	}
@@ -652,23 +656,35 @@ namespace nkentseu {
 		static const struct {
 				const char *name;
 				NkSLBaseType t;
-		} kConstructors[] = {{"float", NkSLBaseType::NK_SLBaseType_Float},	  {"int", NkSLBaseType::NK_SLBaseType_Int},
-							 {"uint", NkSLBaseType::NK_SLBaseType_Uint},	  {"bool", NkSLBaseType::NK_SLBaseType_Bool},
+		} kConstructors[] = {{"float", NkSLBaseType::NK_SLBaseType_Float},
+							 {"int", NkSLBaseType::NK_SLBaseType_Int},
+							 {"uint", NkSLBaseType::NK_SLBaseType_Uint},
+							 {"bool", NkSLBaseType::NK_SLBaseType_Bool},
 							 // FP16 natif (additif) — conversion EXPLICITE uniquement (pas
 							 // d'entrée dans IsImplicitlyConvertible) : mirrors le comportement
 							 // réel GLSL float16_t (narrowing float->half toujours explicite ;
 							 // on reste conservateur aussi pour le widening half->float ici).
 							 {"half", NkSLBaseType::NK_SLBaseType_Half},
-							 {"vec2", NkSLBaseType::NK_SLBaseType_Vec2},	  {"vec3", NkSLBaseType::NK_SLBaseType_Vec3},
-							 {"vec4", NkSLBaseType::NK_SLBaseType_Vec4},	  {"ivec2", NkSLBaseType::NK_SLBaseType_Ivec2},
-							 {"ivec3", NkSLBaseType::NK_SLBaseType_Ivec3},	  {"ivec4", NkSLBaseType::NK_SLBaseType_Ivec4},
-							 {"uvec2", NkSLBaseType::NK_SLBaseType_Uvec2},	  {"uvec3", NkSLBaseType::NK_SLBaseType_Uvec3},
-							 {"uvec4", NkSLBaseType::NK_SLBaseType_Uvec4},	  {"mat2", NkSLBaseType::NK_SLBaseType_Mat2},
-							 {"mat3", NkSLBaseType::NK_SLBaseType_Mat3},	  {"mat4", NkSLBaseType::NK_SLBaseType_Mat4},
-							 {"mat2x2", NkSLBaseType::NK_SLBaseType_Mat2},	  {"mat2x3", NkSLBaseType::NK_SLBaseType_Mat2x3},
-							 {"mat2x4", NkSLBaseType::NK_SLBaseType_Mat2x4}, {"mat3x2", NkSLBaseType::NK_SLBaseType_Mat3x2},
-							 {"mat3x4", NkSLBaseType::NK_SLBaseType_Mat3x4}, {"mat4x2", NkSLBaseType::NK_SLBaseType_Mat4x2},
-							 {"mat4x3", NkSLBaseType::NK_SLBaseType_Mat4x3}, {nullptr, NkSLBaseType::NK_SLBaseType_Unknown}};
+							 {"vec2", NkSLBaseType::NK_SLBaseType_Vec2},
+							 {"vec3", NkSLBaseType::NK_SLBaseType_Vec3},
+							 {"vec4", NkSLBaseType::NK_SLBaseType_Vec4},
+							 {"ivec2", NkSLBaseType::NK_SLBaseType_Ivec2},
+							 {"ivec3", NkSLBaseType::NK_SLBaseType_Ivec3},
+							 {"ivec4", NkSLBaseType::NK_SLBaseType_Ivec4},
+							 {"uvec2", NkSLBaseType::NK_SLBaseType_Uvec2},
+							 {"uvec3", NkSLBaseType::NK_SLBaseType_Uvec3},
+							 {"uvec4", NkSLBaseType::NK_SLBaseType_Uvec4},
+							 {"mat2", NkSLBaseType::NK_SLBaseType_Mat2},
+							 {"mat3", NkSLBaseType::NK_SLBaseType_Mat3},
+							 {"mat4", NkSLBaseType::NK_SLBaseType_Mat4},
+							 {"mat2x2", NkSLBaseType::NK_SLBaseType_Mat2},
+							 {"mat2x3", NkSLBaseType::NK_SLBaseType_Mat2x3},
+							 {"mat2x4", NkSLBaseType::NK_SLBaseType_Mat2x4},
+							 {"mat3x2", NkSLBaseType::NK_SLBaseType_Mat3x2},
+							 {"mat3x4", NkSLBaseType::NK_SLBaseType_Mat3x4},
+							 {"mat4x2", NkSLBaseType::NK_SLBaseType_Mat4x2},
+							 {"mat4x3", NkSLBaseType::NK_SLBaseType_Mat4x3},
+							 {nullptr, NkSLBaseType::NK_SLBaseType_Unknown}};
 
 		for (int i = 0; kConstructors[i].name; i++) {
 			if (call->callee == kConstructors[i].name)

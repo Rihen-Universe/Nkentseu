@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkSLCodeGenMSL_SpirvCross.cpp  — v3.0
 //
@@ -31,7 +33,6 @@
 
 #define NKSL_MSL_LOG(...) logger_src.Infof("[NkSL/MSL-SC] " __VA_ARGS__)
 #define NKSL_MSL_ERR(...) logger_src.Errorf("[NkSL/MSL-SC] " __VA_ARGS__)
-
 
 namespace nkentseu {
 
@@ -140,8 +141,7 @@ namespace nkentseu {
 		// lus ici -- le MSL suit les conventions Vulkan du moteur (NDC, profondeur
 		// [0,1]), que NkMetalCommandBuffer reproduit (viewport).
 		(void)opts;
-		NkShaderConvertResult conv =
-			NkShaderConverter::SpirvToMsl(spirvWords.Data(), (uint32)spirvWords.Size(), stage);
+		NkShaderConvertResult conv = NkShaderConverter::SpirvToMsl(spirvWords.Data(), (uint32)spirvWords.Size(), stage);
 		if (!conv.success || conv.source.Empty()) {
 			res.success = false;
 			res.AddError(0, NkString("SPIRV-Cross error: ") + conv.errors);

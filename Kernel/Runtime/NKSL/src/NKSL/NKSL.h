@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKSL_NKSL_H__
+#define __NKENTSEU_NKSL_NKSL_H__
 /**
  * @file NKSL.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -25,3 +30,5 @@
 // ── ShaderConvert (glslang + SPIRV-Cross) ────────────────────────────────────
 #include "NKSL/ShaderConvert/NkShaderConvert.h"
 #include "NKSL/ShaderConvert/NkShaderAnnotations.h"
+
+#endif // __NKENTSEU_NKSL_NKSL_H__

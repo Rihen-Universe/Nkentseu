@@ -1,7 +1,9 @@
 // =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // NkSLCodeGenHLSL_DX12.cpp  — v4.0
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
 // Backend HLSL SM6+ pour DirectX 12.
 //
@@ -52,7 +54,7 @@
 #include "NKCore/Text/NkSnprintf.h"
 #include "NKSL/Frontend/NkSLSemantic.h"
 #include <cstring>
-#include "NKPlatform/NkEnv.h" // (15/12/2026, rendu-tr-socle-10) NK_MUTATION_ATAN2, la contre-epreuve d'atan
+#include "NKPlatform/NkEnv.h" // (15/12/2026) NK_MUTATION_ATAN2, la contre-epreuve d'atan
 
 namespace nkentseu {
 
@@ -406,11 +408,11 @@ namespace nkentseu {
 			return "ddx_fine";
 		if (name == "dFdyFine")
 			return "ddy_fine";
-		// (15/12/2026, rendu-tr-socle-10) atan(x) a UN argument reste atan ; seul atan(y, x) est atan2, et GenCall le traduit
-		// deja sur le nombre d'arguments (comme DX11, NkSLCodeGenHLSL.cpp). La ligne d'avant traduisait TOUT atan : le PBR
-		// ne compilait pas sous DX12 (« atan2 : 1 argument », le soleil de la brume) et NKCraft n'y rendait aucune image. Le
-		// repli muet sur Vulkan (dxcompiler.dll absente) le cachait. NK_MUTATION_ATAN2=1 : l'ancienne traduction.
-		// Ancien code, garde : if (name == "atan") return "atan2";
+		// (15/12/2026) atan(x) a UN argument reste atan ; seul atan(y, x) est atan2, et GenCall le
+		// traduit deja sur le nombre d'arguments (comme DX11, NkSLCodeGenHLSL.cpp). La ligne d'avant traduisait TOUT
+		// atan : le PBR ne compilait pas sous DX12 (« atan2 : 1 argument », le soleil de la brume) et NKCraft n'y
+		// rendait aucune image. Le repli muet sur Vulkan (dxcompiler.dll absente) le cachait. NK_MUTATION_ATAN2=1 :
+		// l'ancienne traduction. Ancien code, garde : if (name == "atan") return "atan2";
 		if (name == "atan") {
 			const char *mutAtan = env::GetEnvVar("NK_MUTATION_ATAN2");
 			if (mutAtan && mutAtan[0] == '1')
@@ -546,7 +548,7 @@ namespace nkentseu {
 		mCBuffers.Clear();
 		mSBuffers.Clear();
 		mMatrixNames.Clear();
-		// (15/12/2026, rendu-tr-socle-10) l'indice sur une matrice, comme DX11 (NkSL_IndexHLSL)
+		// (15/12/2026) l'indice sur une matrice, comme DX11 (NkSL_IndexHLSL)
 		mIndexedMatrixNames.Clear();
 		mMatrixArrayNames.Clear();
 		mWritesDepth = false;
@@ -555,7 +557,8 @@ namespace nkentseu {
 		for (auto *node : prog->children) {
 			if (!node)
 				continue;
-			if (node->kind == NkSLNodeKind::NK_SLNodeKind_Decl_Var || node->kind == NkSLNodeKind::NK_SLNodeKind_Decl_Input ||
+			if (node->kind == NkSLNodeKind::NK_SLNodeKind_Decl_Var ||
+				node->kind == NkSLNodeKind::NK_SLNodeKind_Decl_Input ||
 				node->kind == NkSLNodeKind::NK_SLNodeKind_Decl_Output) {
 				auto *v = static_cast<NkSLVarDeclNode *>(node);
 				if (v->storage == NkSLStorageQual::NK_SLStorageQual_In)
@@ -564,9 +567,9 @@ namespace nkentseu {
 					mOutputVars.PushBack(v);
 				else if (v->storage == NkSLStorageQual::NK_SLStorageQual_Uniform)
 					mUniforms.PushBack(v);
-				// (15/12/2026, rendu-tr-socle-10) une globale de type matrice, seule ou tableau (indice), comme DX11
-				if (node->kind == NkSLNodeKind::NK_SLNodeKind_Decl_Var && v->type && NkSLTypeIsMatrix(v->type->baseType) &&
-					!v->name.Empty())
+				// (15/12/2026) une globale de type matrice, seule ou tableau (indice), comme DX11
+				if (node->kind == NkSLNodeKind::NK_SLNodeKind_Decl_Var && v->type &&
+					NkSLTypeIsMatrix(v->type->baseType) && !v->name.Empty())
 					(v->type->arraySize != 0 ? mMatrixArrayNames : mIndexedMatrixNames).PushBack(v->name);
 			} else if (node->kind == NkSLNodeKind::NK_SLNodeKind_Decl_Uniform_Block ||
 					   node->kind == NkSLNodeKind::NK_SLNodeKind_Decl_Push_Constant) {
@@ -574,7 +577,7 @@ namespace nkentseu {
 			} else if (node->kind == NkSLNodeKind::NK_SLNodeKind_Decl_Storage_Block) {
 				mSBuffers.PushBack(static_cast<NkSLBlockDeclNode *>(node));
 			} else if (node->kind == NkSLNodeKind::NK_SLNodeKind_Decl_Function) {
-				// (15/12/2026, rendu-tr-socle-10) les locales de type matrice, seules ou tableaux (indice), comme DX11
+				// (15/12/2026) les locales de type matrice, seules ou tableaux (indice), comme DX11
 				NkSL_ScanMatrixLocals(node, mIndexedMatrixNames, mMatrixArrayNames);
 				// ⚠️ LA DECLARATION DE `_Depth` DOIT SUIVRE LA MEME REGLE QUE SA
 				// REFERENCE. `BuiltinToHLSL` rend `output._Depth` des qu'un shader
@@ -760,7 +763,7 @@ namespace nkentseu {
 				EmitLine(TypeToHLSL(m->type) + " " + m->name.ToLower() + DX12_ArrSuffix(m->type) + ";");
 				if (m->type && NkSLTypeIsMatrix(m->type->baseType)) {
 					mMatrixNames.PushBack(m->name.ToLower());
-					// (15/12/2026, rendu-tr-socle-10) seule ou tableau, pour l'indice sur une matrice
+					// (15/12/2026) seule ou tableau, pour l'indice sur une matrice
 					(m->type->arraySize != 0 ? mMatrixArrayNames : mIndexedMatrixNames).PushBack(m->name.ToLower());
 				}
 			}
@@ -788,7 +791,7 @@ namespace nkentseu {
 			EmitLine(TypeToHLSL(m->type) + " " + mn + DX12_ArrSuffix(m->type) + ";");
 			if (m->type && NkSLTypeIsMatrix(m->type->baseType)) {
 				mMatrixNames.PushBack(mn);
-				// (15/12/2026, rendu-tr-socle-10) seule ou tableau, pour l'indice sur une matrice
+				// (15/12/2026) seule ou tableau, pour l'indice sur une matrice
 				(m->type->arraySize != 0 ? mMatrixArrayNames : mIndexedMatrixNames).PushBack(mn);
 			}
 		}
@@ -837,7 +840,7 @@ namespace nkentseu {
 		for (auto *m : s->members) {
 			EmitLine(TypeToHLSL(m->type) + " " + m->name.ToLower() + DX12_ArrSuffix(m->type) + ";");
 			if (m->type && NkSLTypeIsMatrix(m->type->baseType)) {
-				// (15/12/2026, rendu-tr-socle-10) seule ou tableau, pour l'indice sur une matrice
+				// (15/12/2026) seule ou tableau, pour l'indice sur une matrice
 				(m->type->arraySize != 0 ? mMatrixArrayNames : mIndexedMatrixNames).PushBack(m->name.ToLower());
 				mMatrixNames.PushBack(m->name.ToLower()); // membres de struct matriciels → mul()
 			}
@@ -1030,7 +1033,8 @@ namespace nkentseu {
 			if (!node)
 				continue;
 			if (node->kind == NkSLNodeKind::NK_SLNodeKind_Decl_Uniform_Block ||
-				node->kind == NkSLNodeKind::NK_SLNodeKind_Decl_Push_Constant || node->kind == NkSLNodeKind::NK_SLNodeKind_Decl_Storage_Block)
+				node->kind == NkSLNodeKind::NK_SLNodeKind_Decl_Push_Constant ||
+				node->kind == NkSLNodeKind::NK_SLNodeKind_Decl_Storage_Block)
 				GenDecl(node);
 		}
 
@@ -1038,7 +1042,8 @@ namespace nkentseu {
 		for (auto *node : prog->children) {
 			if (!node)
 				continue;
-			if (node->kind == NkSLNodeKind::NK_SLNodeKind_Decl_Var || node->kind == NkSLNodeKind::NK_SLNodeKind_Decl_Input ||
+			if (node->kind == NkSLNodeKind::NK_SLNodeKind_Decl_Var ||
+				node->kind == NkSLNodeKind::NK_SLNodeKind_Decl_Input ||
 				node->kind == NkSLNodeKind::NK_SLNodeKind_Decl_Output)
 				GenDecl(node);
 		}
@@ -1360,8 +1365,8 @@ namespace nkentseu {
 					bool lhsMat = lhs.StartsWith("mul(");
 					// Casts/constructeurs de matrice (mat3(m)→(float3x3)(…), float3x3(…),
 					// nksl_inverse(…)) produisent une matrice → mul() requis.
-					// (15/12/2026, rendu-tr-socle-10) SAUF un indice, comme DX11 : `M[i] * v` s'emet transpose(M)[i] * v (la
-					// colonne i, un VECTEUR : mul y ferait un produit scalaire). Ancien : if (!lhsMat) {
+					// (15/12/2026) SAUF un indice, comme DX11 : `M[i] * v` s'emet transpose(M)[i] *
+					// v (la colonne i, un VECTEUR : mul y ferait un produit scalaire). Ancien : if (!lhsMat) {
 					if (!lhsMat && !(b->left && b->left->kind == NkSLNodeKind::NK_SLNodeKind_Expr_Index)) {
 						static const char *kMatPfx[] = {"(float2x2)",	 "(float3x3)", "(float4x4)", "(float2x3)",
 														"(float3x2)",	 "(float2x4)", "(float4x2)", "(float3x4)",
@@ -1430,16 +1435,18 @@ namespace nkentseu {
 				return GenExpr(m->object) + "." + m->member.ToLower();
 			}
 			case NkSLNodeKind::NK_SLNodeKind_Expr_Index: {
-				// (15/12/2026, rendu-tr-socle-10) MEME DEFAUT QUE DX11 : M[i] est la colonne i en GLSL, la LIGNE i en HLSL
-				// (column_major ne change que le rangement). CORRIGE (arbitrage du coordinateur) par la fonction PARTAGEE avec
-				// DX11, NkSL_IndexHLSL (NkSLCodeGenHLSL.cpp) : une matrice indicee s'emet transpose(M)[i]. Meme mutant
-				// NK_MUTATION_INDICE_LIGNE=1 (l'ancienne traduction), meme cas NkSLCheck sur la sortie DX12.
-				// Ancien code, garde : return GenExpr(idx->array) + "[" + GenExpr(idx->index) + "]";
+				// (15/12/2026) MEME DEFAUT QUE DX11 : M[i] est la colonne i en GLSL, la LIGNE i en
+				// HLSL (column_major ne change que le rangement). CORRIGE (arbitrage du coordinateur) par la fonction
+				// PARTAGEE avec DX11, NkSL_IndexHLSL (NkSLCodeGenHLSL.cpp) : une matrice indicee s'emet
+				// transpose(M)[i]. Meme mutant NK_MUTATION_INDICE_LIGNE=1 (l'ancienne traduction), meme cas NkSLCheck
+				// sur la sortie DX12. Ancien code, garde : return GenExpr(idx->array) + "[" + GenExpr(idx->index) +
+				// "]";
 				auto *idx = static_cast<NkSLIndexNode *>(node);
 				NkSLNode *inner = NkSL_InnerIndex(idx);
 				const NkString tab = GenExpr(idx->array);
 				const NkString innerArray = inner ? GenExpr(inner) : NkString();
-				return NkSL_IndexHLSL(idx, tab, innerArray, GenExpr(idx->index), mIndexedMatrixNames, mMatrixArrayNames);
+				return NkSL_IndexHLSL(idx, tab, innerArray, GenExpr(idx->index), mIndexedMatrixNames,
+									  mMatrixArrayNames);
 			}
 			case NkSLNodeKind::NK_SLNodeKind_Expr_Cast: {
 				auto *c = static_cast<NkSLCastNode *>(node);
@@ -1553,9 +1560,9 @@ namespace nkentseu {
 			}
 			if (callee == "textureOffset" && argStrs.Size() >= 3)
 				return tex + ".Sample(" + smp + ", " + argStrs[1] + ", " + argStrs[2] + ")";
-			// (15/12/2026, rendu-tr-socle-11) texelFetch(sampler2DMS, coord, echantillon) : Texture2DMS::Load prend
-			// l'echantillon A PART, comme DX11 (NkSLCodeGenHLSL.cpp). Le int3 ci-dessous ne convient qu'a Texture2D, et dxc
-			// refusait pp_resolvems. NK_MUTATION_CHARGE_MS=1 : la contre-epreuve, l'ancienne traduction.
+			// (15/12/2026) texelFetch(sampler2DMS, coord, echantillon) : Texture2DMS::Load prend
+			// l'echantillon A PART, comme DX11 (NkSLCodeGenHLSL.cpp). Le int3 ci-dessous ne convient qu'a Texture2D, et
+			// dxc refusait pp_resolvems. NK_MUTATION_CHARGE_MS=1 : la contre-epreuve, l'ancienne traduction.
 			if (callee == "texelFetch" && argStrs.Size() >= 3) {
 				const char *mutMs = env::GetEnvVar("NK_MUTATION_CHARGE_MS");
 				NkString ms = argStrs[0]; // copie : ToLower change l'objet
@@ -1643,7 +1650,8 @@ namespace nkentseu {
 			// utilisateur doit fournir texture + sampler (DX12 les sépare ; le param de la
 			// fonction a été éclaté en <name>_tex / <name>_smp dans GenFunction).
 			bool expanded = false;
-			if (i < (uint32)call->args.Size() && call->args[i] && call->args[i]->kind == NkSLNodeKind::NK_SLNodeKind_Expr_Ident) {
+			if (i < (uint32)call->args.Size() && call->args[i] &&
+				call->args[i]->kind == NkSLNodeKind::NK_SLNodeKind_Expr_Ident) {
 				NkString anLow = static_cast<NkSLIdentNode *>(call->args[i])->name;
 				anLow.ToLower();
 				for (auto *v : mUniforms)

@@ -1,5 +1,7 @@
 // =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // NkSLCodeGenHLSL_Structs.cpp  — v3.0
 //
 // CORRECTIONS BUG CRITIQUE:
@@ -391,10 +393,10 @@ namespace nkentseu {
 		bool isDepthOnly = (mStage == NkSLStage::NK_SLStage_Fragment) && mOutputVars.Empty() && !mWritesDepth;
 		NkString inStructName = (mStage == NkSLStage::NK_SLStage_Vertex)	 ? "VertexIn"
 								: (mStage == NkSLStage::NK_SLStage_Fragment) ? "FragIn"
-																	 : "";
+																			 : "";
 		NkString outStructName = (mStage == NkSLStage::NK_SLStage_Vertex)					  ? "VertexOut"
 								 : (mStage == NkSLStage::NK_SLStage_Fragment && !isDepthOnly) ? "FragOut"
-																					  : "void";
+																							  : "void";
 
 		NkString qualifier;
 		if (mStage == NkSLStage::NK_SLStage_Vertex)
@@ -423,7 +425,7 @@ namespace nkentseu {
 			char buf[256];
 			NkString instName = b->instanceName.Empty() ? b->blockName.ToLower() : b->instanceName;
 			nkentseu::NkSnprintf(buf, sizeof(buf), "%s %s& %s [[buffer(%d)]]", addrSpace.CStr(), b->blockName.CStr(),
-					 instName.CStr(), bidx);
+								 instName.CStr(), bidx);
 			sig += NkString(buf);
 			first = false;
 		}
@@ -437,8 +439,8 @@ namespace nkentseu {
 					sig += ", ";
 				int bidx = v->binding.HasBinding() ? v->binding.binding : texIdx;
 				char buf[256];
-				nkentseu::NkSnprintf(buf, sizeof(buf), "%s %s_tex [[texture(%d)]]", BaseTypeToMSL(v->type->baseType).CStr(),
-						 v->name.CStr(), bidx);
+				nkentseu::NkSnprintf(buf, sizeof(buf), "%s %s_tex [[texture(%d)]]",
+									 BaseTypeToMSL(v->type->baseType).CStr(), v->name.CStr(), bidx);
 				sig += NkString(buf);
 				first = false;
 				sig += ", ";

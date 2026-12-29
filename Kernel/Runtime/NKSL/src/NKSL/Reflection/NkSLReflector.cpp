@@ -1,5 +1,7 @@
 // =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // NkSLReflector.cpp  — v3.0
 //
 // Reflection automatique depuis l'AST NkSL.
@@ -259,8 +261,8 @@ namespace nkentseu {
 	uint32 NkSLReflector::ComputeBlockSize(NkSLBlockDeclNode *b) {
 		if (!b)
 			return 0;
-		const bool std430 =
-			(b->storage == NkSLStorageQual::NK_SLStorageQual_Buffer || b->storage == NkSLStorageQual::NK_SLStorageQual_Push_Constant);
+		const bool std430 = (b->storage == NkSLStorageQual::NK_SLStorageQual_Buffer ||
+							 b->storage == NkSLStorageQual::NK_SLStorageQual_Push_Constant);
 		uint32 offset = 0;
 		uint32 maxAlign = std430 ? 1u : 16u; // std140 : taille de bloc multiple de 16
 		for (auto *m : b->members) {
@@ -323,16 +325,16 @@ namespace nkentseu {
 					break;
 			}
 			nkentseu::NkSnprintf(buf, sizeof(buf),
-					 "    {\n"
-					 "      \"name\": \"%s\",\n"
-					 "      \"kind\": \"%s\",\n"
-					 "      \"set\": %u,\n"
-					 "      \"binding\": %u,\n"
-					 "      \"size_bytes\": %u,\n"
-					 "      \"array_size\": %u\n"
-					 "    }%s\n",
-					 r.name.CStr(), kindStr, r.set, r.binding, r.sizeBytes, r.arraySize,
-					 (i + 1 < (uint32)reflection.resources.Size()) ? "," : "");
+								 "    {\n"
+								 "      \"name\": \"%s\",\n"
+								 "      \"kind\": \"%s\",\n"
+								 "      \"set\": %u,\n"
+								 "      \"binding\": %u,\n"
+								 "      \"size_bytes\": %u,\n"
+								 "      \"array_size\": %u\n"
+								 "    }%s\n",
+								 r.name.CStr(), kindStr, r.set, r.binding, r.sizeBytes, r.arraySize,
+								 (i + 1 < (uint32)reflection.resources.Size()) ? "," : "");
 			json += NkString(buf);
 		}
 
@@ -343,8 +345,8 @@ namespace nkentseu {
 			const auto &vi = reflection.vertexInputs[i];
 			char buf[256];
 			nkentseu::NkSnprintf(buf, sizeof(buf), "    { \"name\": \"%s\", \"location\": %u, \"components\": %u }%s\n",
-					 vi.name.CStr(), vi.location, vi.components,
-					 (i + 1 < (uint32)reflection.vertexInputs.Size()) ? "," : "");
+								 vi.name.CStr(), vi.location, vi.components,
+								 (i + 1 < (uint32)reflection.vertexInputs.Size()) ? "," : "");
 			json += NkString(buf);
 		}
 
@@ -354,8 +356,8 @@ namespace nkentseu {
 		for (uint32 i = 0; i < (uint32)reflection.stageOutputs.Size(); i++) {
 			const auto &so = reflection.stageOutputs[i];
 			char buf[256];
-			nkentseu::NkSnprintf(buf, sizeof(buf), "    { \"name\": \"%s\", \"location\": %u }%s\n", so.name.CStr(), so.location,
-					 (i + 1 < (uint32)reflection.stageOutputs.Size()) ? "," : "");
+			nkentseu::NkSnprintf(buf, sizeof(buf), "    { \"name\": \"%s\", \"location\": %u }%s\n", so.name.CStr(),
+								 so.location, (i + 1 < (uint32)reflection.stageOutputs.Size()) ? "," : "");
 			json += NkString(buf);
 		}
 
@@ -402,16 +404,17 @@ namespace nkentseu {
 
 			if (r.kind == NkSLResourceKind::NK_SLResourceKind_Push_Constant) {
 				nkentseu::NkSnprintf(buf, sizeof(buf),
-						 "// Push constant: %s (%u bytes)\n"
-						 "%s.AddPushConstant(\"%s\", NK_SHADER_STAGE_ALL, 0, %u);\n",
-						 r.name.CStr(), r.sizeBytes, varName.CStr(), r.name.CStr(), r.sizeBytes);
+									 "// Push constant: %s (%u bytes)\n"
+									 "%s.AddPushConstant(\"%s\", NK_SHADER_STAGE_ALL, 0, %u);\n",
+									 r.name.CStr(), r.sizeBytes, varName.CStr(), r.name.CStr(), r.sizeBytes);
 			} else {
-				nkentseu::NkSnprintf(buf, sizeof(buf),
-						 "// %s: set=%u binding=%u%s\n"
-						 "%s.AddBinding(%u, %u, %s, 1, NK_SHADER_STAGE_ALL); // %s\n",
-						 r.name.CStr(), r.set, r.binding,
-						 r.sizeBytes > 0 ? (" size=" + ::nkentseu::NkFormat("{0}", r.sizeBytes) + " bytes").CStr() : "",
-						 varName.CStr(), r.set, r.binding, bindingType, r.name.CStr());
+				nkentseu::NkSnprintf(
+					buf, sizeof(buf),
+					"// %s: set=%u binding=%u%s\n"
+					"%s.AddBinding(%u, %u, %s, 1, NK_SHADER_STAGE_ALL); // %s\n",
+					r.name.CStr(), r.set, r.binding,
+					r.sizeBytes > 0 ? (" size=" + ::nkentseu::NkFormat("{0}", r.sizeBytes) + " bytes").CStr() : "",
+					varName.CStr(), r.set, r.binding, bindingType, r.name.CStr());
 			}
 			cpp += NkString(buf);
 		}
@@ -438,8 +441,8 @@ namespace nkentseu {
 					fmtStr = "NK_FORMAT_R32G32B32A32_FLOAT";
 					break;
 			}
-			nkentseu::NkSnprintf(buf, sizeof(buf), "%s_vertex.AddAttribute(%u, 0, %s, %u); // %s\n", varName.CStr(), vi.location,
-					 fmtStr, stride, vi.name.CStr());
+			nkentseu::NkSnprintf(buf, sizeof(buf), "%s_vertex.AddAttribute(%u, 0, %s, %u); // %s\n", varName.CStr(),
+								 vi.location, fmtStr, stride, vi.name.CStr());
 			cpp += NkString(buf);
 			stride += size;
 		}
