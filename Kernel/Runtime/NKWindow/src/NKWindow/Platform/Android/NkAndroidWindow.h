@@ -44,12 +44,12 @@ namespace nkentseu {
 
 			NkSafeAreaInsets mSafeArea{};
 			/// La DEMANDE (ce que SetScreenOrientation a pris), pas la forme de l'écran : voir mView.
-			NkScreenOrientation mOrientation = NkScreenOrientation::NK_SCREEN_ORIENTATION_AUTO;
-			/// (02/12/2026, unkeny-suite-11) CE QUE L'ÉCRAN MONTRE : l'angle (0, 90, 180, 270, dans le sens de
+			NkScreenOrientation mOrientation = NkScreenOrientation::NK_ScreenOrientation_Auto;
+			/// (02/12/2026) CE QUE L'ÉCRAN MONTRE : l'angle (0, 90, 180, 270, dans le sens de
 			/// NkWindowOrientationChangedEvent ; -1 avant la première lecture) et la forme (portrait ou paysage), relus
 			/// à chaque changement de configuration. NkWindowOrientationChangedEvent n'est émis que s'ils changent.
 			int32 mRotationDeg = -1;
-			NkScreenOrientation mView = NkScreenOrientation::NK_SCREEN_ORIENTATION_AUTO;
+			NkScreenOrientation mView = NkScreenOrientation::NK_ScreenOrientation_Auto;
 	};
 
 	class NkWindow;
@@ -59,7 +59,7 @@ namespace nkentseu {
 	void NkAndroidRegisterWindow(NkWindow *window);
 	void NkAndroidUnregisterWindow(NkWindow *window);
 	bool NkAndroidHideSystemUI(struct android_app *app); // Masquer status bar + navigation bar
-	/// @brief (02/12/2026, unkeny-suite-11) L'ÉCRAN A PEUT-ÊTRE TOURNÉ : relit l'angle (Display.getRotation), la forme
+	/// @brief (02/12/2026) L'ÉCRAN A PEUT-ÊTRE TOURNÉ : relit l'angle (Display.getRotation), la forme
 	///        (la configuration, sinon la taille) et la zone sûre de `window`. Émet NkWindowOrientationChangedEvent si
 	///        l'angle ou la forme a changé, NkWindowSafeAreaChangedEvent si la zone sûre a changé ; rien sinon (un
 	///        redimensionnement sans rotation n'émet rien). Appelée par le système d'événements sur
@@ -88,11 +88,11 @@ namespace nkentseu {
 	/// indiscernable d'un ecran allume.
 	bool NkAndroidScreenOn(struct android_app *app, bool *out_of_service);
 
-	/// (06/12/2026, nkora-12) LA SONDE DE LA SAISIE, eteinte par defaut. `adb shell setprop debug.nkwindow.sonde 1`
+	/// (06/12/2026) LA SONDE DE LA SAISIE, eteinte par defaut. `adb shell setprop debug.nkwindow.sonde 1`
 	/// AVANT le lancement : chaque touche recue par la file native (action, code, drapeaux, caractere) et chaque texte
 	/// remonte par l'IME (NkNativeActivity) s'ecrivent au journal, etiquette « NkSonde ». Lue une fois par processus.
 	bool NkAndroidProbeInput();
-	/// (06/12/2026, nkora-12) LA CONTRE-EPREUVE DU PONT IME : `adb shell setprop debug.nkwindow.mutation ime-muet` AVANT
+	/// (06/12/2026) LA CONTRE-EPREUVE DU PONT IME : `adb shell setprop debug.nkwindow.mutation ime-muet` AVANT
 	/// le lancement : le texte que l'IME remonte par NkNativeActivity est JETE, comme sous l'ancienne NativeActivity.
 	/// Un banc de saisie doit alors rougir. Lue une fois par processus ; absente sur un telephone ordinaire.
 	bool NkAndroidMutationImeMuted();
@@ -100,7 +100,7 @@ namespace nkentseu {
 	/// (NkAndroidEventSystem.cpp, NkAndroidFollowKeyboard) : IsSoftKeyboardVisible le suit. Un clavier ferme par le retour
 	/// du systeme n'est plus « visible » (avant : vrai jusqu'au prochain HideSoftKeyboard du jeu).
 	void NkAndroidRecordRealKeyboard(bool visible);
-	/// (16/12/2026, nkora-vitesse-10) Pose la taille des tampons d'une fenetre : l x h pixels de l'ecran (0, 0 : toute la fenetre), reduits par la
+	/// (16/12/2026) Pose la taille des tampons d'une fenetre : l x h pixels de l'ecran (0, 0 : toute la fenetre), reduits par la
 	/// regle de NKWindow/Core/NkReducedSurface.h s'il y en a une. Retient la taille REELLE, que la fenetre native ne dit plus.
 	void NkAndroidSetBuffers(ANativeWindow *nw, int32 l, int32 h);
 	void NkAndroidRealSize(ANativeWindow *nw, int32 &l, int32 &h);

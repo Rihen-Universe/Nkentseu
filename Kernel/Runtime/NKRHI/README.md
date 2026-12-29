@@ -80,6 +80,6 @@ Chacun est écrit dans le bloc du symbole concerné. Les plus graves :
 ## Construction et tests
 
 - Module décrit dans `NKRHI.jenga` ; en-tête précompilé `pch/pch.h`.
-- Bancs : `Tools/NkBancLiaisons.h` (liaisons orphelines, erreurs du périphérique, effacement des tampons, objets
-  vivants) et `Tools/NkBancAccel.h` (structures d'accélération), lancés par NKCraft (`NK_REALISTE=banc_...`).
+- Bancs : `Tools/NkBindingBench.h` (liaisons orphelines, erreurs du périphérique, effacement des tampons, objets
+  vivants) et `Tools/NkAccelBench.h` (structures d'accélération), lancés par NKCraft (`NK_REALISTE=banc_...`).
 - L'état détaillé de chaque brique est dans la [ROADMAP](ROADMAP.md).

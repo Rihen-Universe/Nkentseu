@@ -67,7 +67,7 @@
 >   tous les niveaux et entre machines (`ShareParametersWith`) ;
 > - état d'exécution séparé de la définition (`NkRuntime`, copiable bit à
 >   bit) : une définition, N personnages — c'est ainsi qu'Unkeny s'en sert
->   (`Engine/Unkeny/src/Unkeny/Anim/NkUnkenyAnimateur.h`, premier consommateur
+>   (`Engine/Unkeny/src/Unkeny/Anim/NkUnkenyAnimator.h`, premier consommateur
 >   2D du module) ;
 > - **`.nkanim` v3** = le corps v2 d'un clip + des sections étiquetées, dont
 >   `'HFSM'`. Un **clip** s'écrit toujours en **v2**, octet pour octet ; v1/v2

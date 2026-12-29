@@ -373,7 +373,7 @@ namespace nkentseu {
 		}
 
 		bool NkBuildPrimitiveData(const char *name, NkVector<NkVertex3D> &v, NkVector<uint32> &idx) {
-			auto Est = [&](const char *n) {
+			auto Is = [&](const char *n) {
 				const char *a = name, *b = n;
 				if (a == nullptr)
 					return false;
@@ -383,21 +383,21 @@ namespace nkentseu {
 				}
 				return *a == 0 && *b == 0;
 			};
-			if (Est("cube"))
+			if (Is("cube"))
 				NkBuildCubeData(v, idx);
-			else if (Est("sphere"))
+			else if (Is("sphere"))
 				NkBuildSphereData(NK_PRIMITIVE_SPHERE_STACKS, NK_PRIMITIVE_SPHERE_SLICES, v, idx);
-			else if (Est("icosphere"))
+			else if (Is("icosphere"))
 				NkBuildIcosphereData(NK_PRIMITIVE_ICOSPHERE_SUBDIVISIONS, v, idx);
-			else if (Est("plane"))
+			else if (Is("plane"))
 				NkBuildPlaneData(v, idx);
-			else if (Est("quad"))
+			else if (Is("quad"))
 				NkBuildQuadData(v, idx);
-			else if (Est("cylinder"))
+			else if (Is("cylinder"))
 				NkBuildCylinderData(NK_PRIMITIVE_CYLINDER_SEGMENTS, v, idx);
-			else if (Est("cone"))
+			else if (Is("cone"))
 				NkBuildConeData(NK_PRIMITIVE_CONE_SEGMENTS, v, idx);
-			else if (Est("capsule"))
+			else if (Is("capsule"))
 				NkBuildCapsuleData(NK_PRIMITIVE_CAPSULE_SEGMENTS, NK_PRIMITIVE_CAPSULE_RINGS, v, idx);
 			else
 				return false;

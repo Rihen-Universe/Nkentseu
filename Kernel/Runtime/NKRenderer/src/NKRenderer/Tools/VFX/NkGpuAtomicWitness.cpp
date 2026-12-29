@@ -70,28 +70,28 @@ void main() {
 			NkShaderDesc sd;
 			sd.debugName = "atomic_witness";
 			const NkGraphicsApi api = device->GetApi();
-			if (api == NkGraphicsApi::NK_GFX_API_DX11 || api == NkGraphicsApi::NK_GFX_API_DX12) {
+			if (api == NkGraphicsApi::NK_GraphicsApi_DX11 || api == NkGraphicsApi::NK_GraphicsApi_DX12) {
 				hl = NkShaderConverter::GlslToHlsl(gl.source, NkSLStage::NK_SLStage_Compute, 50u, "atomic_witness");
 				if (!hl.success) {
 					res.why = "GLSL -> HLSL refuse";
 					return res;
 				}
 				sd.AddHLSL(NkShaderStage::NK_SLStage_Compute, hl.source.CStr(), "main");
-			} else if (api == NkGraphicsApi::NK_GFX_API_VULKAN) {
+			} else if (api == NkGraphicsApi::NK_GraphicsApi_Vulkan) {
 				sp = NkShaderConverter::GlslToSpirv(gl.source, NkSLStage::NK_SLStage_Compute, "atomic_witness");
 				if (!sp.success) {
 					res.why = "GLSL -> SPIR-V refuse";
 					return res;
 				}
 				sd.AddSPIRV(NkShaderStage::NK_SLStage_Compute, sp.binary.Data(), (uint64)sp.binary.Size());
-			} else if (api == NkGraphicsApi::NK_GFX_API_METAL) {
+			} else if (api == NkGraphicsApi::NK_GraphicsApi_Metal) {
 				ms = NkShaderConverter::GlslToMsl(gl.source, NkSLStage::NK_SLStage_Compute, "atomic_witness");
 				if (!ms.success) {
 					res.why = "GLSL -> MSL refuse";
 					return res;
 				}
 				sd.AddMSL(NkShaderStage::NK_SLStage_Compute, ms.source.CStr(), "main");
-			} else if (api == NkGraphicsApi::NK_GFX_API_OPENGL) {
+			} else if (api == NkGraphicsApi::NK_GraphicsApi_OpenGL) {
 				glo = slc.Compile(src, NkSLStage::NK_SLStage_Compute, NkSLTarget::NK_SLTarget_GLSL);
 				if (!glo.success) {
 					res.why = "NkSL -> GLSL(GL) refuse";

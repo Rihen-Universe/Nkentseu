@@ -119,7 +119,7 @@ namespace nkentseu {
 			const double alpha = (n > 512) ? 4.0 : 6.0;
 			const double i0a = BesselI0(kPi * alpha);
 			// w[p], p=0..half (noyau Kaiser-Bessel), puis somme cumulée + racine.
-			double cumul = 0.0;
+			double cumulative = 0.0;
 			double total = 0.0;
 			// pré-calcul du total.
 			for (int32 p = 0; p <= half; ++p) {
@@ -128,8 +128,8 @@ namespace nkentseu {
 			}
 			for (int32 kk = 0; kk < half; ++kk) {
 				const double t = (2.0 * (double)kk / (double)half) - 1.0;
-				cumul += BesselI0(kPi * alpha * ::sqrt(1.0 - t * t)) / i0a;
-				const float32 v = (float32)::sqrt(cumul / total);
+				cumulative += BesselI0(kPi * alpha * ::sqrt(1.0 - t * t)) / i0a;
+				const float32 v = (float32)::sqrt(cumulative / total);
 				out[kk] = v;			// moitié gauche
 				out[n - 1 - kk] = v;	// moitié droite (symétrie)
 			}

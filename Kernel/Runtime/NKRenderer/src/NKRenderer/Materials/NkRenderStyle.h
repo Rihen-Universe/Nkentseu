@@ -27,7 +27,7 @@
 //
 // Usage :
 //     NkApplyRenderStyle(cfg.postProcess, style);                 // à l'init
-//     NkStyledMaterial m = NkCreateStyledMaterial(mats, style, {NK_Matiere_Peau, {0.8f, 0.6f, 0.5f}});
+//     NkStyledMaterial m = NkCreateStyledMaterial(mats, style, {NK_ProcMaterial_Skin, {0.8f, 0.6f, 0.5f}});
 //     m.ApplyTo(drawCall);                                        // matière + paramètres d'objet
 // =============================================================================
 #pragma once
@@ -47,19 +47,19 @@ namespace nkentseu {
 			NK_RenderStyle_Rihen = 2,
 		};
 
-		enum class NkMatiere : uint8 {
-			NK_Matiere_Plastique = 0,
-			NK_Matiere_Metal = 1,
-			NK_Matiere_Peau = 2,
-			NK_Matiere_Tissu = 3,
+		enum class NkProcMaterial : uint8 {
+			NK_ProcMaterial_Plastic = 0,
+			NK_ProcMaterial_Metal = 1,
+			NK_ProcMaterial_Skin = 2,
+			NK_ProcMaterial_Fabric = 3,
 		};
 
 		// Ce que l'appelant décrit : la matière et sa couleur. La rugosité < 0
 		// prend celle de la matière (plastique 0,45 ; métal 0,3 ; peau 0,5 ;
 		// tissu 0,75).
 		struct NkStyledMaterialDesc {
-				NkMatiere matiere = NkMatiere::NK_Matiere_Plastique;
-				NkVec3f couleur = {0.8f, 0.8f, 0.8f};
+				NkProcMaterial matiere = NkProcMaterial::NK_ProcMaterial_Plastic;
+				NkVec3f color = {0.8f, 0.8f, 0.8f};
 				float32 rugosite = -1.f;
 		};
 

@@ -57,8 +57,8 @@ namespace {
 			explicit NkTfPanne(const char *name) {
 #if defined(_WIN32)
 				mPath = NkTfRoot() + "/" + name;
-				NkVector<nk_uint8> vide;
-				NkFile::WriteAllBytes(mPath.CStr(), vide);
+				NkVector<nk_uint8> empty;
+				NkFile::WriteAllBytes(mPath.CStr(), empty);
 				mHandle = CreateFileA(mPath.CStr(), GENERIC_READ | GENERIC_WRITE,
 									  FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING,
 									  FILE_ATTRIBUTE_NORMAL, nullptr);
@@ -116,7 +116,7 @@ namespace {
 } // namespace
 
 // Témoin : sans panne, WriteAllBytes réussit et le fichier se relit à l'octet près.
-TEST_CASE(NKFileSystemFermetureRatee, TemoinSansPanne) {
+TEST_CASE(NKFileSystemFermetureRatee, ControlWithoutFault) {
 	const NkString path = NkTfRoot() + "/temoin.bin";
 	const NkVector<nk_uint8> data = NkTfData();
 	ASSERT_TRUE(NkFile::WriteAllBytes(path.CStr(), data));
@@ -152,7 +152,7 @@ TEST_CASE(NKFileSystemFermetureRatee, AppendAll) {
 }
 
 // 4. Close rend l'échec du vidage à qui écrit lui-même (Write accepte, Close refuse), et reste idempotent.
-TEST_CASE(NKFileSystemFermetureRatee, CloseRendLeVidage) {
+TEST_CASE(NKFileSystemFermetureRatee, CloseReturnsFlushStatus) {
 	NkTfPanne panne("close.bin");
 	ASSERT_TRUE(panne.Ready());
 	NkFile f(panne.Path().CStr(), NkFileMode::NK_WRITE_BINARY);

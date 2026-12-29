@@ -29,11 +29,11 @@ namespace nkentseu {
 
 		static int32 ToUiBtn(NkMouseButton b) {
 			switch (b) {
-				case NkMouseButton::NK_MB_LEFT:
+				case NkMouseButton::NK_MouseButton_Left:
 					return 0;
-				case NkMouseButton::NK_MB_RIGHT:
+				case NkMouseButton::NK_MouseButton_Right:
 					return 1;
-				case NkMouseButton::NK_MB_MIDDLE:
+				case NkMouseButton::NK_MouseButton_Middle:
 					return 2;
 				default:
 					return static_cast<int32>(b);
@@ -251,14 +251,14 @@ namespace nkentseu {
 				// Clavier (partagé)
 				events.AddEventCallback<NkKeyPressEvent>(
 					[&vp](NkKeyPressEvent *e) {
-						if (e->GetKey() != NkKey::NK_UNKNOWN)
+						if (e->GetKey() != NkKey::NK_Key_Unknown)
 							vp.localInput.SetKey(e->GetKey(), true);
 					},
 					osWinId);
 
 				events.AddEventCallback<NkKeyReleaseEvent>(
 					[&vp](NkKeyReleaseEvent *e) {
-						if (e->GetKey() != NkKey::NK_UNKNOWN)
+						if (e->GetKey() != NkKey::NK_Key_Unknown)
 							vp.localInput.SetKey(e->GetKey(), false);
 					},
 					osWinId);
@@ -405,7 +405,7 @@ namespace nkentseu {
 
 			// Partage le pixel format avec la fenêtre principale si OpenGL/WGL
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
-			if (mApi == NkGraphicsApi::NK_GFX_API_OPENGL && mMainWindow) {
+			if (mApi == NkGraphicsApi::NK_GraphicsApi_OpenGL && mMainWindow) {
 				cfg.native.win32PixelFormatShareWindowHandle = reinterpret_cast<uintptr>(mMainWindow->mData.mHwnd);
 			}
 #endif

@@ -1,7 +1,7 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // NkAngelScriptMachine : voir NkAngelScriptMachine.h. AngelScript reste tiers (Externals/Libs/NKAngelScript).
 #include "NKScripting/AngelScript/NkAngelScriptMachine.h"
-#include "NKScripting/AngelScript/NkAsContainers.h" // (06/12/2026, ukblob-langages-5) array<T>, s[i], substr, find
+#include "NKScripting/AngelScript/NkAsContainers.h" // (06/12/2026) array<T>, s[i], substr, find
 
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKContainers/String/NkString.h"
@@ -142,7 +142,7 @@ namespace nkentseu {
 				return false;
 			}
 
-			/// (02/12/2026, scripts-communs-8) Contre-épreuve NK_WS_MUTATION=sc8_as_socle, lue une fois : le socle ne pose
+			/// (02/12/2026) Contre-épreuve NK_WS_MUTATION=sc8_as_socle, lue une fois : le socle ne pose
 			/// plus la fabrique des chaînes (un script qui écrit une chaîne littérale ne compile plus).
 			bool MutationAsCore() noexcept {
 				static int read = -1;
@@ -157,7 +157,7 @@ namespace nkentseu {
 				return read == 1;
 			}
 
-			/// (06/12/2026, ukblob-langages-5) Vrai si NK_WS_MUTATION vaut `nom` (lu à chaque appel : rare, au chargement).
+			/// (06/12/2026) Vrai si NK_WS_MUTATION vaut `nom` (lu à chaque appel : rare, au chargement).
 			bool NamedMutation(const char *name) noexcept {
 				const char *v = env::GetEnvVar("NK_WS_MUTATION");
 				return v != nullptr && NkStringView(v) == NkStringView(name);
@@ -198,7 +198,7 @@ namespace nkentseu {
 			if (!MutationAsCore()) {
 				r(m->RegisterStringFactory("string", &gStringFactory));
 			}
-			// (06/12/2026, ukblob-langages-5) Le tableau array<T> (T[]) et les méthodes de texte, sur NkVector et NkString
+			// (06/12/2026) Le tableau array<T> (T[]) et les méthodes de texte, sur NkVector et NkString
 			// (NkAsConteneurs ; jamais les modules d'extension d'AngelScript, qui sont en std::). Contre-épreuve :
 			// NK_WS_MUTATION=as_sans_conteneurs -> les sondes SondeTableau / SondeChaineIndex / SondeChaineSub ne
 			// compilent plus.
@@ -359,7 +359,7 @@ namespace nkentseu {
 				g->SetReturnObject(&t);
 			}
 
-			/// (07/12/2026, ukblob-langages-7) LES OPÉRATEURS ENTRE DEUX VALEURS. AngelScript refuse tout opérateur binaire
+			/// (07/12/2026) LES OPÉRATEURS ENTRE DEUX VALEURS. AngelScript refuse tout opérateur binaire
 			/// entre deux objets qui ne le surchargent pas, même quand chacun se convertit en nombre (as_compiler.cpp :
 			/// « No matching operator that takes the types 'Unkeny::Valeur' and 'Unkeny::Valeur' ») : « GetX(a) - GetX(b) »
 			/// ou « FindByName("A") == FindByName("B") » ne compilaient pas, alors que C#, Lua et Python les acceptent. Les
@@ -464,7 +464,7 @@ namespace nkentseu {
 							return false;
 						}
 						if (!AcceptNatives(module, natives, count, mNativeCount)) {
-							return false; // (07/12/2026, ukblob-langages-8) le plafond, nomme (LastError)
+							return false; // (07/12/2026) le plafond, nomme (LastError)
 						}
 						mError[0] = '\0';
 						bool ok = mEngine->SetDefaultNamespace(module) >= 0;
@@ -501,7 +501,7 @@ namespace nkentseu {
 							return false;
 						}
 						const char *section = nameSection != nullptr ? nameSection : "script";
-						// (06/12/2026, ukblob-langages-5 ; décision du coordinateur : « tous les .as d'un projet se
+						// (06/12/2026 ; décision : « tous les .as d'un projet se
 						// compilent en UN SEUL module par projet, donc l'état est partagé entre fichiers, comme le C# d'un
 						// projet »). Avant, chaque fichier était SON module (LoadFromFile, gardé tel quel) : une
 						// globale d'UKOutils.as n'était pas vue de Niveau.as, et un héritier en tenait une COPIE.
@@ -513,7 +513,7 @@ namespace nkentseu {
 						return LoadIntoProject(section, source);
 					}
 
-					/// (ukblob-langages-5) Le fichier `section` rejoint LE MODULE DU PROJET (la machine sert un projet ;
+					/// Le fichier `section` rejoint LE MODULE DU PROJET (la machine sert un projet ;
 					/// les fichiers d'un autre projet y entreraient aussi). Tout le projet se recompile : une classe
 					/// d'AngelScript ne voit que son module. Un fichier déjà compilé tel quel n'est pas recompilé. Un échec
 					/// laisse servir le module d'avant ; le fichier ATTEND alors (il utilise peut-être un fichier qui vient
@@ -628,10 +628,10 @@ namespace nkentseu {
 					bool LoadFromFile(const char *section, const char *source) noexcept {
 						char name[32] = {};
 						(void)NkSnprintf(name, sizeof(name), "nkas_%u", static_cast<unsigned int>(mNextModule++));
-						// (02/12/2026, scripts-communs-11) L'HÉRITAGE ENTRE FICHIERS : « class Niveau : NiveauBase » dont la
+						// (02/12/2026) L'HÉRITAGE ENTRE FICHIERS : « class Niveau : NiveauBase » dont la
 						// base vit dans un AUTRE module (son fichier). Le module de l'héritier reçoit d'abord les sections du
 						// module de la base (la base, et ses propres parentes), puis la sienne. La base doit être chargée
-						// avant (l'hôte s'en charge : NkScriptsTexte). Contre-épreuve : NK_WS_MUTATION=sc11_as_sans_parent
+						// avant (l'hôte s'en charge : NkTextScripts). Contre-épreuve : NK_WS_MUTATION=sc11_as_sans_parent
 						// (le module de l'héritier seul) -> la compilation échoue (« G06_NiveauBase » inconnue), (her1) et
 						// le G06 AngelScript ROUGES.
 						char className[64];
@@ -659,7 +659,7 @@ namespace nkentseu {
 							mod->Discard();
 							return false;
 						}
-						// (scripts-communs-11) les sections héritées, copiées tant que `mp` est sûr
+						// les sections héritées, copiées tant que `mp` est sûr
 						NkVector<NkString> inherited;
 						NkVector<NkString> sourcesInherited;
 						if (mp != nullptr) {
@@ -681,7 +681,7 @@ namespace nkentseu {
 						ModuleAs m;
 						m.module = mod;
 						m.section = NkString(section);
-						// (scripts-communs-11) les sections héritées (copiées AVANT le retrait d'un module de même section :
+						// les sections héritées (copiées AVANT le retrait d'un module de même section :
 						// mp peut pointer dans mModules), puis la sienne
 						if (mp != nullptr) {
 							m.sections = inherited;
@@ -705,7 +705,7 @@ namespace nkentseu {
 					bool HasClass(const char *className) const noexcept override {
 						return IsReady() && className != nullptr && TypeOf(className) != nullptr;
 					}
-					/// (02/12/2026, scripts-communs-12) La ligne de la fonction AngelScript qui appelle la native en cours.
+					/// (02/12/2026) La ligne de la fonction AngelScript qui appelle la native en cours.
 					int32 CurrentLine() const noexcept override {
 						asIScriptContext *ctx = asGetActiveContext();
 						if (ctx == nullptr) {
@@ -780,14 +780,14 @@ namespace nkentseu {
 									uint32 count) noexcept override {
 						return CallInternal(instance, method, args, count, nullptr);
 					}
-					/// (10/12/2026, nkora-lua-7) La valeur rendue : lue par GetAddressOfReturnValue AVANT Fermer (qui rend
+					/// (10/12/2026) La valeur rendue : lue par GetAddressOfReturnValue AVANT Fermer (qui rend
 					/// le contexte), selon le type de retour de la méthode (void : NK_ValueKind_None).
 					NkCallResult CallWithValue(void *instance, const char *method, const NkValue *args, uint32 count,
 											  NkValue &output) noexcept override {
 						output = NkValue();
 						return CallInternal(instance, method, args, count, &output);
 					}
-					/// (nkora-lua-7) Le corps de Call (inchangé), et `output` : nul, rien n'est lu (comme avant).
+					/// Le corps de Call (inchangé), et `output` : nul, rien n'est lu (comme avant).
 					NkCallResult CallInternal(void *instance, const char *method, const NkValue *args, uint32 count,
 										   NkValue *output) noexcept {
 						AsSlot *c = IsReady() ? Slot(instance) : nullptr;
@@ -830,7 +830,7 @@ namespace nkentseu {
 								LogExecution(r, f);
 								result = NkCallResult::NK_CallResult_Error;
 							} else if (output != nullptr) {
-								// (nkora-lua-7) Une référence rendue : l'adresse lue est celle du pointeur vers la valeur.
+								// Une référence rendue : l'adresse lue est celle du pointeur vers la valeur.
 								asDWORD flags = 0u;
 								const int tid = f->GetReturnTypeId(&flags);
 								void *p = tid != asTYPEID_VOID ? mContext->GetAddressOfReturnValue() : nullptr;
@@ -874,7 +874,7 @@ namespace nkentseu {
 					/// La première erreur d'une compilation (la plus utile), avec son fichier et sa ligne.
 					void LogMessage(const char *section, int line, int column, const char *message) noexcept {
 						if (mError[0] == '\0') {
-							// (07/12/2026, ukblob-langages-7) L'INDICE : « a && b » entre deux résultats de natives (deux
+							// (07/12/2026) L'INDICE : « a && b » entre deux résultats de natives (deux
 							// Unkeny::Valeur) ne compile pas, et le message d'AngelScript ne dit pas quoi écrire. && || ^^ ne se
 							// surchargent pas : on dit la forme qui marche. Contre-épreuve : NK_WS_MUTATION=as_sans_indice.
 							const NkString m(message != nullptr ? message : "");
@@ -905,7 +905,7 @@ namespace nkentseu {
 					struct ModuleAs {
 							asIScriptModule *module = nullptr;
 							NkString section;
-							// (02/12/2026, scripts-communs-11) L'HÉRITAGE : les sections du module, la sienne EN DERNIER
+							// (02/12/2026) L'HÉRITAGE : les sections du module, la sienne EN DERNIER
 							// (avant elle, celles de sa classe parente, et de la parente de celle-ci...). Un héritier les
 							// reprend toutes : une classe d'AngelScript ne voit que les classes de son propre module.
 							NkVector<NkString> sections;
@@ -940,7 +940,7 @@ namespace nkentseu {
 						return nullptr;
 					}
 
-					/// (scripts-communs-11) Le module dont la PROPRE section déclare la classe `classe` (le fichier de la
+					/// Le module dont la PROPRE section déclare la classe `classe` (le fichier de la
 					/// base : « Contenu/Scripts/G06_NiveauBase.as » pour « G06_NiveauBase »), le plus récent ; sinon un
 					/// module qui la déclare (une copie chez un héritier, ou un fichier qui en déclare plusieurs).
 					const ModuleAs *ClassModule(const char *className) const noexcept {
@@ -1146,7 +1146,7 @@ namespace nkentseu {
 						const AsValue model;
 						r(m->RegisterObjectProperty("Valeur", "double x", static_cast<int>(Offset(&model, &model.x))));
 						r(m->RegisterObjectProperty("Valeur", "double y", static_cast<int>(Offset(&model, &model.y))));
-						// (06/12/2026, ukblob-langages-5) le genre (0 rien, 1 réel, 2 entier, 3 booléen, 4 texte, 5 entité,
+						// (06/12/2026) le genre (0 rien, 1 réel, 2 entier, 3 booléen, 4 texte, 5 entité,
 						// 6 vec2), comme `genre` en C# : GetFieldBool / GetFieldVec2 disent ainsi si le champ a été lu.
 						r(m->RegisterObjectProperty("Valeur", "const uint genre", static_cast<int>(Offset(&model, &model.kind))));
 						r(m->RegisterObjectMethod("Valeur", "double opImplConv() const", asFUNCTION(ValueToDouble), asCALL_GENERIC));
@@ -1155,7 +1155,7 @@ namespace nkentseu {
 						r(m->RegisterObjectMethod("Valeur", "int opImplConv() const", asFUNCTION(ValueToInt), asCALL_GENERIC));
 						r(m->RegisterObjectMethod("Valeur", "bool opImplConv() const", asFUNCTION(ValueToBool), asCALL_GENERIC));
 						r(m->RegisterObjectMethod("Valeur", "string opImplConv() const", asFUNCTION(ValueToText), asCALL_GENERIC));
-						// (07/12/2026, ukblob-langages-7) les opérateurs entre deux valeurs (voir ValuePlus).
+						// (07/12/2026) les opérateurs entre deux valeurs (voir ValuePlus).
 						if (!NamedMutation("as_valeur_sans_operateurs")) {
 							r(m->RegisterObjectMethod("Valeur", "double opAdd(const Valeur &in) const", asFUNCTION(ValuePlus), asCALL_GENERIC));
 							r(m->RegisterObjectMethod("Valeur", "double opSub(const Valeur &in) const", asFUNCTION(ValueMinus), asCALL_GENERIC));
@@ -1175,7 +1175,7 @@ namespace nkentseu {
 					NkString mPrelude;
 					uint32 mNextModule = 0u;
 					NkVector<ModuleAs> mModules;
-					// (06/12/2026, ukblob-langages-5) LE MODULE DU PROJET : ses fichiers (sections) et leurs sources, dans
+					// (06/12/2026) LE MODULE DU PROJET : ses fichiers (sections) et leurs sources, dans
 					// l'ordre de leur premier chargement ; puis ceux qui attendent (leur compilation a échoué).
 					NkVector<NkString> mProjectSections;
 					NkVector<NkString> mProjectSources;

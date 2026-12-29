@@ -75,18 +75,18 @@ namespace nkentseu {
 				// elle qui donne sa teinte a l'eclairage indirect (un mur rouge
 				// colore en rouge le sol voisin). 0.5 gris = neutre.
 				math::NkVec3f albedo = {0.5f, 0.5f, 0.5f};
-				// (02/12/2026, noge-rendu-7) LA FORME (NkVoxelForme) : NK_VoxelForme_Boite (défaut) marque tout voxel
+				// (02/12/2026) LA FORME (NkVoxelShape) : NK_VoxelForme_Boite (défaut) marque tout voxel
 				// qui recouvre la boîte, comme avant, au bit ; NK_VoxelForme_Ellipsoide l'ellipsoïde inscrit dans la boîte,
-				// `opacity` au cœur, qui s'éteint sur la part `bordDoux` du rayon (voir OpaciteAuPoint). Une couronne
+				// `opacity` au cœur, qui s'éteint sur la part `bordDoux` du rayon (voir OpacityAtPoint). Une couronne
 				// d'arbre en boîte faisait au sol des taches à angles droits.
-				uint8 forme = 0;
-				float32 bordDoux = 0.35f;
+				uint8 shape = 0;
+				float32 softEdge = 0.35f;
 		};
 
-		/// (02/12/2026, noge-rendu-7) la forme d'un NkVoxelOccluder
-		enum NkVoxelForme : uint8 {
-			NK_VoxelForme_Boite = 0,	  ///< la boîte pleine (tout voxel qui la recouvre)
-			NK_VoxelForme_Ellipsoide = 1 ///< l'ellipsoïde inscrit, au bord doux
+		/// (02/12/2026) la forme d'un NkVoxelOccluder
+		enum NkVoxelShape : uint8 {
+			NK_VoxelShape_Box = 0,	  ///< la boîte pleine (tout voxel qui la recouvre)
+			NK_VoxelShape_Ellipsoid = 1 ///< l'ellipsoïde inscrit, au bord doux
 		};
 
 		struct NkVoxelAOConfig {
@@ -109,12 +109,12 @@ namespace nkentseu {
 				// désactive le test : l'indirect devient uniforme (pas d'ombres
 				// portées dans le rebond), mais l'injection est ~8× plus rapide.
 				uint32 giShadowSteps = 12;
-				// (03/12/2026, cour-temps-reel-5) LES CONES A NIVEAUX. 0 (le defaut) : la grille d'avant, une seule
+				// (03/12/2026) LES CONES A NIVEAUX. 0 (le defaut) : la grille d'avant, une seule
 				// resolution, au bit. n > 0 : la texture devient un ATLAS de largeur 2 x resX ou se rangent, le long de x,
 				// la grille puis n niveaux reduits de moitie (resX, resY, resZ multiples de 2^n) ; le nuanceur (chemin
 				// uCam.voxelMax.w >= 2, qui porte alors giScale) y lit des cones qui s'elargissent avec la distance.
 				// Voir Televerser() et Include/NkVoxelAO.glsli.
-				uint32 niveaux = 0;
+				uint32 levels = 0;
 		};
 
 		class NkVoxelAOSystem {
@@ -143,7 +143,7 @@ namespace nkentseu {
 				}
 
 				/**
-				 * @brief (02/12/2026, noge-rendu-7) L'opacité qu'un occludeur donne au point `p`. Ellipsoïde : `opacity`
+				 * @brief (02/12/2026) L'opacité qu'un occludeur donne au point `p`. Ellipsoïde : `opacity`
 				 *        (bornée à 1) au cœur, puis une pente linéaire sur la part `bordDoux` du rayon normalisé, 0 au bord
 				 *        et dehors. Boîte : `opacity` si `p` est dedans (Build, lui, marque tout voxel qui RECOUVRE la
 				 *        boîte : la règle d'avant). Fonction pure, sans grille ni GPU ; Build l'appelle au centre de chaque
@@ -152,27 +152,27 @@ namespace nkentseu {
 				 * @param p Le point, repère monde.
 				 * @return L'opacité, toujours dans [0, 1] (0 pour une opacité négative ou NaN, un point NaN).
 				 */
-				static float32 OpaciteAuPoint(const NkVoxelOccluder &o, const math::NkVec3f &p) noexcept;
+				static float32 OpacityAtPoint(const NkVoxelOccluder &o, const math::NkVec3f &p) noexcept;
 
 				/**
-				 * @brief (02/12/2026, noge-rendu-7) Écrit un occludeur dans une grille d'opacité et d'albédo (le maximum
+				 * @brief (02/12/2026) Écrit un occludeur dans une grille d'opacité et d'albédo (le maximum
 				 *        des opacités par voxel ; l'albédo suit l'occludeur le plus opaque). Le chemin de Build, rendu
 				 *        statique pour qu'un banc le juge sans GPU. Boîte : la règle d'avant, au bit. Ellipsoïde : le centre
-				 *        de chaque voxel par OpaciteAuPoint ; un ellipsoïde qui ne contient aucun centre de voxel marque
+				 *        de chaque voxel par OpacityAtPoint ; un ellipsoïde qui ne contient aucun centre de voxel marque
 				 *        le voxel de son centre, au prorata de son volume (une petite couronne n'est pas perdue).
 				 * @param occ L'occludeur.
 				 * @param cfg La grille (bornes, résolution) ; une résolution nulle ou des bornes plates : rien.
-				 * @param opacite resX x resY x resZ octets, indice (z resY + y) resX + x ; nul : rien.
+				 * @param opacity resX x resY x resZ octets, indice (z resY + y) resX + x ; nul : rien.
 				 * @param albedoRGB 3 octets par voxel ; nul : rien.
 				 * @return Le nombre de voxels qui passent de vides à marqués.
 				 */
-				static uint32 VoxeliserOccludeur(const NkVoxelOccluder &occ, const NkVoxelAOConfig &cfg, uint8 *opacite,
+				static uint32 VoxeliserOccludeur(const NkVoxelOccluder &occ, const NkVoxelAOConfig &cfg, uint8 *opacity,
 												 uint8 *albedoRGB) noexcept;
 
 				void Clear() {
-					Attendre();
+					Wait();
 					mOccluders.Clear();
-					mTris.Clear(); // (09/11/2026) les triangles aussi
+					mTriangles.Clear(); // (09/11/2026) les triangles aussi
 					mDirty = true;
 				}
 
@@ -195,7 +195,7 @@ namespace nkentseu {
 				}
 
 				/**
-				 * @brief (02/12/2026, noge-rendu-4) Le facteur d'occlusion que le nuanceur PBR calculerait au point `p`
+				 * @brief (02/12/2026) Le facteur d'occlusion que le nuanceur PBR calculerait au point `p`
 				 *        de normale `n`, recalculé sur le CPU : le chemin des bornes posées de Include/NkVoxelAO.glsli
 				 *        (quatre cônes, départ à trois voxels de la surface, pas d'un voxel qui grandit de 30 %, lecture
 				 *        trilinéaire de l'opacité comme un échantillonneur linéaire en bord bloqué). Instrument de banc :
@@ -206,9 +206,9 @@ namespace nkentseu {
 				 * @return 1 dégagé, 0 occlus ; 1 sans bornes posées ou sans grille bâtie.
 				 */
 				float32 OcclusionConesCPU(const math::NkVec3f &p, const math::NkVec3f &n) const;
-				/// (02/12/2026, noge-rendu-4) l'opacité de la grille telle que Build l'a écrite (indice (z resY + y) resX
+				/// (02/12/2026) l'opacité de la grille telle que Build l'a écrite (indice (z resY + y) resX
 				/// + x, 0 à 255), pour les bancs qui la vident sur disque ; vide avant le premier Build.
-				const NkVector<uint8> &OpaciteCPU() const {
+				const NkVector<uint8> &CPUOpacity() const {
 					return mOpacity;
 				}
 
@@ -217,17 +217,17 @@ namespace nkentseu {
 				// triangle ne marque que les voxels qu'il TRAVERSE (recouvrement
 				// triangle-boite par axes separateurs, Akenine-Moller 2001), et y laisse
 				// sa normale : l'injection eclaire alors la face, pas un gradient.
-				// (08/12/2026, cour-temps-reel-39) deuxSens : une face mince ouverte (une feuille) ; lue seulement par
+				// (08/12/2026) bothWays : une face mince ouverte (une feuille) ; lue seulement par
 				// la couverture par axe « F » (NK_VOXEL_COUV_AXES=F), qui compte sa part dans les deux sens de chaque axe.
-				// (08/12/2026, cour-temps-reel-40) ancienneCouv : les voxels que ce triangle couvre gardent l'ancien
+				// (08/12/2026) oldCoverage : les voxels que ce triangle couvre gardent l'ancien
 				// calcul de la couverture (le plus grand des deux sens) ; lu seulement par « P » (NK_VOXEL_COUV_AXES=P).
 				// void RegisterTriangle(const math::NkVec3f &a, const math::NkVec3f &b, const math::NkVec3f &c,
-				//					  const math::NkVec3f &albedo, float32 opacity = 1.f, bool deuxSens = false); // (avant -40)
+				//					  const math::NkVec3f &albedo, float32 opacity = 1.f, bool bothWays = false); // (avant -40)
 				void RegisterTriangle(const math::NkVec3f &a, const math::NkVec3f &b, const math::NkVec3f &c,
-									  const math::NkVec3f &albedo, float32 opacity = 1.f, bool deuxSens = false,
-									  bool ancienneCouv = false);
+									  const math::NkVec3f &albedo, float32 opacity = 1.f, bool bothWays = false,
+									  bool oldCoverage = false);
 				uint32 GetTriangleCount() const {
-					return (uint32)mTris.Size();
+					return (uint32)mTriangles.Size();
 				}
 
 				// (09/11/2026) PRE-FILTRAGE de la grille televersee : flou en boite separable
@@ -236,19 +236,19 @@ namespace nkentseu {
 				// l'epaisseur d'un mur, qu'il touche ou saute selon le pixel -- des bandes.
 				// Le flou donne a chaque mur une epaisseur que le pas ne saute plus. 0 (le
 				// defaut) : rien ne change.
-				void SetFiltre(uint32 rayon) {
-					mFiltre = rayon;
+				void SetFilter(uint32 radius) {
+					mFilter = radius;
 				}
 
-				// (03/12/2026, cour-temps-reel-5) Les cones a niveaux (NkVoxelAOConfig::niveaux) et l'echelle de la
+				// (03/12/2026) Les cones a niveaux (NkVoxelAOConfig::niveaux) et l'echelle de la
 				// radiance qui va avec, appliques au PROCHAIN Reconfigure (ResetBounds rend la grille d'origine, sans
 				// niveaux). niveaux 0 : la grille d'avant, giScale d'origine.
-				void SetNiveaux(uint32 niveaux, float32 giScale) {
-					mNiveauxVoulus = niveaux;
-					mEchelleVoulue = giScale;
+				void SetLevels(uint32 levels, float32 giScale) {
+					mWantedLevels = levels;
+					mWantedScale = giScale;
 				}
 
-				// (03/12/2026, cour-temps-reel-6) LA COUVERTURE des petits triangles, appliquee au PROCHAIN Build. false (le
+				// (03/12/2026) LA COUVERTURE des petits triangles, appliquee au PROCHAIN Build. false (le
 				// defaut) : tout voxel touche par un triangle est plein (son opacite), au bit. true : un triangle qui ne
 				// depasse pas deux voxels sur deux axes au moins est echantillonne (pas d'un quart de voxel) et ne remplit
 				// chaque voxel qu'a la part de sa face qu'il couvre (aire x composante dominante de la normale / face du
@@ -256,15 +256,15 @@ namespace nkentseu {
 				// deux sens (une lame fermee compte une fois, un plan decoupe en petits triangles compte plein). Les lames de
 				// 3,5 cm tous les 13 cm d'une pergola faisaient un toit plein (banc o de la cour, mesures\vox) ; ici ~27 %.
 				// Les grands triangles (murs, sols) restent pleins : la grille reste etanche. Voir VoxelizeTriangles().
-				void SetCouverture(bool oui) {
-					mCouverture = oui;
+				void SetCoverage(bool oui) {
+					mCoverage = oui;
 				}
 				/// Le nombre de petits triangles echantillonnes au dernier Build (0 sans la couverture).
-				uint32 GetCouvertureTriangles() const {
+				uint32 GetTriangleCoverage() const {
 					return mCouvTriangles;
 				}
 
-				// (06/12/2026, cour-temps-reel-7) LE REBOND MULTIPLE, avec les cones a niveaux seulement (niveaux > 0). L'injection
+				// (06/12/2026) LE REBOND MULTIPLE, avec les cones a niveaux seulement (niveaux > 0). L'injection
 				// donne UN rebond (chaque voxel renvoie la lumiere directe et le ciel qu'il voit) ; le traceur de la cour en fait
 				// douze. Ici, apres l'injection, `n` passes au processeur : chaque voxel de surface (occupe, un voisin vide)
 				// lit les six cones de NkComputeVoxelGINiveaux (Include/NkVoxelAO.glsli) sur l'atlas de la passe precedente et
@@ -284,13 +284,13 @@ namespace nkentseu {
 				uint32 GetLastRebondsVoxels() const {
 					return mRebondsVoxels;
 				}
-				/// (06/12/2026, cour-temps-reel-9) L'EMPREINTE de la grille apres le rebond (FNV-1a 32 bits sur ses octets,
+				/// (06/12/2026) L'EMPREINTE de la grille apres le rebond (FNV-1a 32 bits sur ses octets,
 				/// calculee hors du chronometre ; 0 sans rebond) : le temoin qui dit si deux calculs du rebond donnent le meme
 				/// resultat au bit (banc t, NK_VOXEL_REBONDS_ANCIEN=1 contre le chemin rapide).
-				uint32 GetLastRebondsEmpreinte() const {
-					return mRebondsEmpreinte;
+				uint32 GetLastBouncesFingerprint() const {
+					return mBouncesFingerprint;
 				}
-				/// (cour-temps-reel-9) La part du temps du rebond passee a construire l'atlas et ses plans (ms).
+				/// La part du temps du rebond passee a construire l'atlas et ses plans (ms).
 				float32 GetLastRebondsAtlasMs() const {
 					return mRebondsAtlasMs;
 				}
@@ -303,9 +303,9 @@ namespace nkentseu {
 				// rayon qui sort par le haut voit le ciel de radiance `radiance`. Irradiance du
 				// ciel = pi x radiance x (part des rayons qui le voient). 0 rayon (defaut) :
 				// rien ne change.
-				void SetCielInjecte(const math::NkVec3f &radiance, uint32 rayons) {
+				void SetCielInjecte(const math::NkVec3f &radiance, uint32 rays) {
 					mCielRad = radiance;
-					mCielRayons = rayons;
+					mSkyRays = rays;
 				}
 
 				// Voxelize les occluders enregistrés en CPU et upload dans la
@@ -330,23 +330,23 @@ namespace nkentseu {
 				// géométrie a été re-bakée). Retourne true si un calcul a eu lieu.
 				bool InjectLightingIfDirty(const NkVector<NkLightDesc> &lights);
 
-				// (21/12/2026, rendu-tr-socle-23) L'INJECTION EN FOND (NkLumiereVive.h) : le calcul seul, sur un autre fil que celui
+				// (21/12/2026) L'INJECTION EN FOND (NkLiveLight.h) : le calcul seul, sur un autre fil que celui
 				// de l'image, puis la montee par tranches. Entre-temps Clear, Build, Reconfigure, ResetBounds, InjectLighting et
-				// Shutdown appellent d'abord la fonction de PoserAttente : elle attend la fin du calcul.
+				// Shutdown appellent d'abord la fonction de SetPending : elle attend la fin du calcul.
 				bool InjecterCalcul(const NkVector<NkLightDesc> &lights);
 				bool TeleverserTranches(uint32 z0, uint32 nb);
-				usize OctetsTranche() const noexcept;
+				usize SliceBytes() const noexcept;
 				/// Le groupe de fils des boucles ; nul : le groupe global.
-				void SetGroupe(threading::NkThreadPool *g) noexcept {
-					mGroupe = g;
+				void SetGroup(threading::NkThreadPool *g) noexcept {
+					mGroup = g;
 				}
-				void PoserAttente(void (*f)(void *), void *ctx) noexcept {
-					mAttente = f;
-					mAttenteCtx = ctx;
+				void SetPending(void (*f)(void *), void *ctx) noexcept {
+					mWaiting = f;
+					mWaitingCtx = ctx;
 				}
 				/// Vrai : les memes lumieres pour l'injection (ombres et cookies a part).
-				static bool MemeLumiere(const NkLightDesc &a, const NkLightDesc &b);
-				static bool MemesLumieres(const NkVector<NkLightDesc> &avant, const NkVector<NkLightDesc> &lights);
+				static bool SameLight(const NkLightDesc &a, const NkLightDesc &b);
+				static bool SameLights(const NkVector<NkLightDesc> &before, const NkVector<NkLightDesc> &lights);
 
 				// Intensité de l'indirect appliquée par les shaders (0 = GI éteint,
 				// le rendu retombe sur l'ambiant uniforme + AO seul). Sert de
@@ -388,26 +388,26 @@ namespace nkentseu {
 					return mCfg;
 				}
 
-				/// (21/12/2026, rendu-tr-socle-22) Le sens, l'attenuation et la distance d'une lumiere vue de `c` ; faux : elle ne
-				/// l'eclaire pas. La loi de l'injection, partagee avec NkVoxelSondes : CELLE DE L'IMAGE DIRECTE (NkLoiLumiere.h).
+				/// (21/12/2026) Le sens, l'attenuation et la distance d'une lumiere vue de `c` ; faux : elle ne
+				/// l'eclaire pas. La loi de l'injection, partagee avec NkVoxelSondes : CELLE DE L'IMAGE DIRECTE (NkLightLaw.h).
 				/// `dMin` : la distance sous laquelle 1/d^2 ne monte plus. Une face de cote s : 0,4 s (I x l'angle solide au plus
 				/// 2 pi, reparti sur s^2 : une face ne recoit jamais plus que la moitie de ce que la lampe emet).
-				static bool VersLumiere(const NkLightDesc &L, const math::NkVec3f &c, math::NkVec3f &toLight, float32 &atten, float32 &dist,
+				static bool TowardLight(const NkLightDesc &L, const math::NkVec3f &c, math::NkVec3f &toLight, float32 &atten, float32 &dist,
 										float32 dMin = 0.01f);
 
 			private:
-				friend class NkVoxelRayons; // (21/12/2026) NkVoxelSondes : les triangles et l'opacite de la grille
+				friend class NkVoxelRadii; // (21/12/2026) NkVoxelSondes : les triangles et l'opacite de la grille
 				NkIDevice *mDevice = nullptr;
-				threading::NkThreadPool *mGroupe = nullptr;
-				void (*mAttente)(void *) = nullptr;
-				void *mAttenteCtx = nullptr;
-				threading::NkThreadPool &Groupe() const;
-				void Attendre() const {
-					if (mAttente)
-						mAttente(mAttenteCtx);
+				threading::NkThreadPool *mGroup = nullptr;
+				void (*mWaiting)(void *) = nullptr;
+				void *mWaitingCtx = nullptr;
+				threading::NkThreadPool &Group() const;
+				void Wait() const {
+					if (mWaiting)
+						mWaiting(mWaitingCtx);
 				}
 				const NkVector<uint8> &TexelsCalcules() const noexcept {
-					return mCfg.niveaux > 0u ? mAtlas : mUpload;
+					return mCfg.levels > 0u ? mAtlas : mUpload;
 				}
 				NkVoxelAOConfig mCfg;
 
@@ -419,46 +419,46 @@ namespace nkentseu {
 				struct NkVoxelTri {
 						math::NkVec3f a, b, c, albedo;
 						float32 opacity;
-						bool deuxSens = false; // (cour-temps-reel-39) face mince ouverte : voir RegisterTriangle
-						bool ancienneCouv = false; // (cour-temps-reel-40) l'ancien calcul pour ses voxels : voir RegisterTriangle
+						bool bothWays = false; // face mince ouverte : voir RegisterTriangle
+						bool oldCoverage = false; // l'ancien calcul pour ses voxels : voir RegisterTriangle
 				};
-				NkVector<NkVoxelTri> mTris;
+				NkVector<NkVoxelTri> mTriangles;
 				bool mBoundsCustom = false;
 				NkVoxelAOConfig mCfgInit;
 				// Normale de surface par voxel (somme des normales des triangles qui le
 				// traversent ; vide sans triangle) : l'injection la prefere au gradient.
 				NkVector<float32> mTriNormal;
-				uint32 mFiltre = 0;
-				// (cour-temps-reel-5) les cones a niveaux voulus (SetNiveaux), l'atlas televerse, et la largeur de la texture
-				uint32 mNiveauxVoulus = 0;
-				float32 mEchelleVoulue = 16.f;
+				uint32 mFilter = 0;
+				// les cones a niveaux voulus (SetLevels), l'atlas televerse, et la largeur de la texture
+				uint32 mWantedLevels = 0;
+				float32 mWantedScale = 16.f;
 				NkVector<uint8> mAtlas;
-				// (cour-temps-reel-6) la couverture des petits triangles (SetCouverture) et ses deux sommes par voxel
+				// la couverture des petits triangles (SetCoverage) et ses deux sommes par voxel
 				// (normale dominante positive, negative), allouees seulement quand elle est voulue
-				bool mCouverture = false;
+				bool mCoverage = false;
 				uint32 mCouvTriangles = 0;
 				NkVector<float32> mCouvPlus, mCouvMoins;
-				// (cour-temps-reel-7) le rebond multiple (SetRebonds), son cout et ses voxels de surface
+				// le rebond multiple (SetRebonds), son cout et ses voxels de surface
 				uint32 mRebonds = 0;
 				float32 mLastRebondsMs = 0.f;
 				uint32 mRebondsVoxels = 0;
-				uint32 mRebondsEmpreinte = 0; // (cour-temps-reel-9) voir GetLastRebondsEmpreinte
-				float32 mRebondsAtlasMs = 0.f; // (cour-temps-reel-9) voir GetLastRebondsAtlasMs
-				// (cour-temps-reel-9) les plans du chemin rapide, a la disposition de l'atlas (2 resX x resY x resZ) :
+				uint32 mBouncesFingerprint = 0; // voir GetLastBouncesFingerprint
+				float32 mRebondsAtlasMs = 0.f; // voir GetLastRebondsAtlasMs
+				// les plans du chemin rapide, a la disposition de l'atlas (2 resX x resY x resZ) :
 				// l'opacite seule (un octet par texel) et le BLOC VIDE (1 si les 2x2x2 texels a partir de celui-ci, bords
 				// serres, ont tous une opacite nulle : un echantillon trilineaire de base ce texel vaut alors 0 exactement).
-				NkVector<uint8> mPlanAlpha, mPlanVide;
+				NkVector<uint8> mPlanAlpha, mPlanEmpty;
 				void Rebondir();
-				// (cour-temps-reel-7) l'atlas de Televerser, sans le televersement (le rebond multiple le relit)
-				// (cour-temps-reel-9) enFils : les tranches z de chaque niveau en fils (le rebond seulement ; Televerser
+				// l'atlas de Televerser, sans le televersement (le rebond multiple le relit)
+				// enFils : les tranches z de chaque niveau en fils (le rebond seulement ; Televerser
 				// garde le calcul en un fil). Chaque texel se calcule seul : le resultat est le meme au bit.
-				bool ConstruireAtlas(const NkVector<uint8> &grille, bool enFils = false);
+				bool BuildAtlas(const NkVector<uint8> &grille, bool enFils = false);
 				void Televerser(const NkVector<uint8> &grille);
-				static uint32 LargeurTexture(const NkVoxelAOConfig &c) {
-					return c.niveaux > 0 ? 2u * c.resX : c.resX;
+				static uint32 TextureWidth(const NkVoxelAOConfig &c) {
+					return c.levels > 0 ? 2u * c.resX : c.resX;
 				}
 				math::NkVec3f mCielRad = {0.f, 0.f, 0.f};
-				uint32 mCielRayons = 0;
+				uint32 mSkyRays = 0;
 				float32 CielVisible(const math::NkVec3f &c, const math::NkVec3f &n) const;
 				void Filtrer(NkVector<uint8> &rgba) const;
 				uint32 VoxelizeTriangles();

@@ -27,25 +27,25 @@
 
 namespace nkentseu {
 	namespace renderer {
-		namespace pontoidn {
+		namespace oidnbridge {
 
 			/**
 			 * @brief Charge la bibliotheque (une seule tentative par processus).
-			 * @param raison Reçoit la raison si elle manque.
+			 * @param reason Reçoit la raison si elle manque.
 			 * @return Faux si la bibliothèque manque.
 			 */
-			bool Charger(const char **raison);
+			bool Charger(const char **reason);
 			/**
 			 * @brief Le filtre RT sur une image en memoire (voir NkDenoiseImage).
 			 * @param img L'image à débruiter.
-			 * @param bilan Reçoit le bilan du passage, et `bilan->raison` en cas d'échec.
+			 * @param summary Reçoit le bilan du passage, et `bilan->raison` en cas d'échec.
 			 * @return Faux : rien d'ecrit, la raison est dans `bilan->raison`.
 			 */
-			bool Debruiter(const NkDenoiseImage &img, NkDenoiseBilan *bilan);
+			bool Debruiter(const NkDenoiseImage &img, NkDenoiseSummary *summary);
 			/**
 			 * @brief Rend le peripherique, les filtres et les tampons gardes.
 			 */
-			void Liberer();
+			void Release();
 
 		} // namespace pontoidn
 	} // namespace renderer

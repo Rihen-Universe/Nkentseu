@@ -72,7 +72,7 @@ namespace nkentseu {
 		/**
 		 * @brief Lit un `.nkscene` v2 (squelette, profils, resolution) dans `doc`.
 		 *
-		 * @param[in]  texte Le document, zero-termine.
+		 * @param[in]  text Le document, zero-termine.
 		 * @param[out] doc Le document C0 ; `generateur` vaut 2 et `densite` 0
 		 *                 (espacement automatique).
 		 * @param[out] pourquoi Refus nomme, avec le numero de ligne.
@@ -81,7 +81,7 @@ namespace nkentseu {
 		 * @param[in]  capAvertissements La capacité de `avertissements`, en octets.
 		 * @return false au premier refus : un document a moitie lu n'est pas rendu.
 		 */
-		bool NkCreatureLireScene(const char *texte, NkR32Document &doc, char *pourquoi, uint32 cap,
+		bool NkCreatureReadScene(const char *text, NkR32Document &doc, char *pourquoi, uint32 cap,
 								 char *avertissements = nullptr, uint32 capAvertissements = 0u);
 
 		/**
@@ -99,7 +99,7 @@ namespace nkentseu {
 		 * en double, `miroir` sur un os qui n'est pas en `_g`.
 		 * @note La version sans `volumes` REFUSE toujours la section (G3) : un appelant qui
 		 *       ne sait pas poser les muscles ne les perd pas en silence.
-		 * @param[in]  texte Le document, zero-termine.
+		 * @param[in]  text Le document, zero-termine.
 		 * @param[out] doc Le document C0, comme dans la version sans `volumes`.
 		 * @param[out] volumes Reçoit les volumes lus, miroirs compris, dans l'ordre du document.
 		 * @param[out] pourquoi Refus nomme, avec le numero de ligne.
@@ -108,7 +108,7 @@ namespace nkentseu {
 		 * @param[in]  capAvertissements La capacité de `avertissements`, en octets.
 		 * @return false au premier refus : un document a moitie lu n'est pas rendu.
 		 */
-		bool NkCreatureLireScene(const char *texte, NkR32Document &doc, NkVector<NkCreatureVolume> &volumes,
+		bool NkCreatureReadScene(const char *text, NkR32Document &doc, NkVector<NkCreatureVolume> &volumes,
 								 char *pourquoi, uint32 cap, char *avertissements = nullptr,
 								 uint32 capAvertissements = 0u);
 

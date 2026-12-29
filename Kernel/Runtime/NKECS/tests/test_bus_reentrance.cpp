@@ -31,21 +31,21 @@ int main(int argc, char **argv) {
 	const int32 cas = argc > 1 ? (argv[1][0] - '0') : 0;
 	NkGameplayEventBus bus;
 	NkGameplayEventBus::SubscriptionId id = 0;
-	int32 appels = 0;
+	int32 calls = 0;
 	bool ok = false;
 
 	if (cas == 1) {
 		id = bus.Subscribe<Evt>([&](const Evt &) {
-			++appels;
+			++calls;
 			bus.Unsubscribe<Evt>(id);
 		});
 		bus.Emit<Evt>(Evt{1});
 		bus.Emit<Evt>(Evt{2});
-		ok = (appels == 1);
+		ok = (calls == 1);
 	} else if (cas == 2) {
 		int32 vus = 0;
 		id = bus.Subscribe<Evt>([&](const Evt &e) {
-			++appels;
+			++calls;
 			vus += e.v;
 			if (e.v == 1) {
 				bus.Queue<Evt>(Evt{10});
@@ -53,23 +53,23 @@ int main(int argc, char **argv) {
 		});
 		bus.Emit<Evt>(Evt{1});
 		bus.Drain();
-		ok = (appels == 2 && vus == 11);
+		ok = (calls == 2 && vus == 11);
 	} else if (cas == 3) {
 		id = bus.Subscribe<Evt>([&](const Evt &) {
-			++appels;
+			++calls;
 			bus.Unsubscribe<Evt>(id);
 		});
 		bus.Queue<Evt>(Evt{1});
 		bus.Drain();
 		bus.Queue<Evt>(Evt{2});
 		bus.Drain();
-		ok = (appels == 1);
+		ok = (calls == 1);
 	} else if (cas == 4) {
-		id = bus.Subscribe<Evt>([&](const Evt &) { ++appels; });
+		id = bus.Subscribe<Evt>([&](const Evt &) { ++calls; });
 		bus.Emit<Evt>(Evt{1});
 		bus.Emit<Evt>(Evt{2});
-		ok = (appels == 2);
+		ok = (calls == 2);
 	}
-	NkPrintln("cas {} : appels {} : {}", cas, appels, ok ? "OK" : "ECHEC");
+	NkPrintln("cas {} : appels {} : {}", cas, calls, ok ? "OK" : "ECHEC");
 	return ok ? 0 : 1;
 }

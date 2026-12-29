@@ -3,7 +3,7 @@
 // Implémentation de la configuration de plateforme et détection hardware.
 //
 // Design :
-//  - Initialisation des structures PlatformConfig et PlatformCapabilities
+//  - Initialisation des structures NkPlatformConfig et NkPlatformCapabilities
 //  - Détection runtime de la mémoire, CPU, et affichage via APIs système
 //  - Fallbacks portables pour les plateformes non supportées
 //  - Singleton thread-safe via initialisation statique locale (C++11+)
@@ -49,7 +49,7 @@ namespace nkentseu {
 		// ====================================================================
 		// Initialisation des valeurs de configuration déterminées à la compilation.
 
-		PlatformConfig::PlatformConfig()
+		NkPlatformConfig::NkPlatformConfig()
 			: platformName(GetPlatformName()), archName(GetArchName()), compilerName(GetCompilerName()),
 			  compilerVersion(NKENTSEU_COMPILER_VERSION), isDebugBuild(NKENTSEU_DEBUG_BUILD),
 			  isReleaseBuild(NKENTSEU_RELEASE_BUILD), is64Bit(Is64Bit()), isLittleEndian(IsLittleEndian()),
@@ -60,10 +60,10 @@ namespace nkentseu {
 			// ou des fonctions inline déterministes. Aucune détection runtime ici.
 		}
 
-		const PlatformConfig &GetPlatformConfig() {
+		const NkPlatformConfig &GetPlatformConfig() {
 			// Initialisation statique locale : thread-safe en C++11+
 			// La configuration est déterminée une seule fois au premier appel
-			static PlatformConfig config;
+			static NkPlatformConfig config;
 			return config;
 		}
 
@@ -72,7 +72,7 @@ namespace nkentseu {
 		// ====================================================================
 		// Détection runtime des capacités matérielles via APIs système.
 
-		PlatformCapabilities::PlatformCapabilities()
+		NkPlatformCapabilities::NkPlatformCapabilities()
 			: totalPhysicalMemory(0), availablePhysicalMemory(0), pageSize(0), processorCount(0),
 			  logicalProcessorCount(0), hasDisplay(false), primaryScreenWidth(0), primaryScreenHeight(0), hasSSE(false),
 			  hasSSE2(false), hasAVX(false), hasAVX2(false), hasNEON(false) {
@@ -194,10 +194,10 @@ namespace nkentseu {
 #endif
 		}
 
-		const PlatformCapabilities &GetPlatformCapabilities() {
+		const NkPlatformCapabilities &GetPlatformCapabilities() {
 			// Initialisation statique locale : thread-safe en C++11+
 			// La détection hardware est effectuée une seule fois au premier appel
-			static PlatformCapabilities caps;
+			static NkPlatformCapabilities caps;
 			return caps;
 		}
 

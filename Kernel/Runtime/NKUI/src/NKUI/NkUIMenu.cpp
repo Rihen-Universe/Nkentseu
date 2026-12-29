@@ -121,7 +121,7 @@ namespace nkentseu {
 			dl.AddRectFilled(rect, t.colors.bgHeader);
 			dl.AddLine({rect.x, rect.y + rect.h}, {rect.x + rect.w, rect.y + rect.h}, t.colors.border, 1.f);
 			(void)font;
-			if (ctx.input.IsKeyPressed(NkKey::NK_ESCAPE)) {
+			if (ctx.input.IsKeyPressed(NkKey::NK_Key_Escape)) {
 				CloseAllMenus(ctx);
 			}
 			// Clic en dehors de la menubar et des panneaux de menu -> ferme tout.
@@ -460,7 +460,7 @@ namespace nkentseu {
 			pdl.PushClipRect(pr);
 
 			// Ferme si Escape
-			if (ctx.input.IsKeyPressed(NkKey::NK_ESCAPE)) {
+			if (ctx.input.IsKeyPressed(NkKey::NK_Key_Escape)) {
 				pe->open = false;
 				pdl.PopClipRect();
 				return false;
@@ -548,7 +548,7 @@ namespace nkentseu {
 				}
 			}
 			// Escape ferme aussi
-			if (ctx.input.IsKeyPressed(NkKey::NK_ESCAPE)) {
+			if (ctx.input.IsKeyPressed(NkKey::NK_Key_Escape)) {
 				sModalOpen = false;
 				if (open)
 					*open = false;

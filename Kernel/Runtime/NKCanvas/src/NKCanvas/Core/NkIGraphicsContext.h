@@ -140,7 +140,7 @@ namespace nkentseu {
 			virtual bool OnResize(uint32 width, uint32 height) = 0;
 			/**
 			 * @fn ChangeSamples
-			 * @brief (03/12/2026, antialiasing-1) LE LISSAGE CHANGE EN COURS DE ROUTE (un menu du jeu, un script) : les
+			 * @brief (03/12/2026) LE LISSAGE CHANGE EN COURS DE ROUTE (un menu du jeu, un script) : les
 			 * echantillons du MSAA de la fenetre, 0 ou 1 = coupe. Rend les echantillons OBTENUS (1 = sans MSAA), ou -1
 			 * quand ce dorsal ne sait pas les changer sans recreer la fenetre (le reglage vaut alors au prochain
 			 * demarrage, et l'application le dit). DX11 recree sa cible ; OpenGL de bureau coupe ou rallume le MSAA de
@@ -222,7 +222,7 @@ namespace nkentseu {
 			/**
 			 * @fn GetApi
 			 * @brief L'API graphique du contexte.
-			 * @return L'API, par exemple NK_GFX_API_VULKAN.
+			 * @return L'API, par exemple NK_GraphicsApi_Vulkan.
 			 */
 			virtual NkGraphicsApi GetApi() const = 0;
 			/**

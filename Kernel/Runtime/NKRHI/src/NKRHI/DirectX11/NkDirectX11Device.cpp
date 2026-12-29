@@ -2,7 +2,7 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // NkRHI_Device_DX11.cpp — Backend DirectX 11.1
 //
-// LEVIER NK_DX11_WARP (rendu-tr-socle-33, 22/12/2026) : NK_DX11_WARP=1 (exactement) cree le peripherique en WARP, le
+// LEVIER NK_DX11_WARP (22/12/2026) : NK_DX11_WARP=1 (exactement) cree le peripherique en WARP, le
 // rasteriseur logiciel de Windows (le PROCESSEUR seul, aucun adaptateur materiel enumere ni ouvert) : pour mesurer
 // le rendu DX11 quand la carte est prise. Prouve : journal « Adaptateur : Microsoft Basic Render Driver (VendorId
 // 0x1414 ; levier NK_DX11_WARP 1) », le processus absent de nvidia-smi ; l'image WARP = l'image DX11 de la carte
@@ -13,7 +13,7 @@
 #include "NkDirectX11CommandBuffer.h"
 #include "NKRHI/Core/NkGpuPolicy.h"
 #include "NKLogger/NkLog.h"
-#include "NKRHI/Core/NkLiaisonsOrphelines.h" // (02/12/2026, trr23)
+#include "NKRHI/Core/NkOrphanBindings.h" // (02/12/2026, trr23)
 #include "NKMemory/NkAllocator.h"
 #include "NKSL/ShaderConvert/NkShaderConvert.h" // NkShaderCache : cache du DXBC compilé
 #include <cstring>
@@ -179,7 +179,7 @@ namespace nkentseu {
 		}
 		D3D_FEATURE_LEVEL createdLevel = D3D_FEATURE_LEVEL_11_0;
 
-		// (rendu-tr-socle-33, 22/12/2026) LE LEVIER NK_DX11_WARP. Avec NK_DX11_WARP=1 (exactement), le peripherique
+		// (22/12/2026) LE LEVIER NK_DX11_WARP. Avec NK_DX11_WARP=1 (exactement), le peripherique
 		// est cree DIRECTEMENT en WARP (le rasteriseur logiciel de Windows, sur le processeur) : aucun adaptateur
 		// materiel n'est enumere ni ouvert. Sert a mesurer le rendu DX11 quand la carte est prise (Ilyana).
 		// Sans la variable (ou toute autre valeur) : le chemin d'avant, inchange (WARP n'y reste qu'un repli quand
@@ -308,27 +308,27 @@ namespace nkentseu {
 			return false;
 		}
 
-		// (rendu-tr-socle-33) le nom de l'adaptateur retenu (« Microsoft Basic Render Driver » sous WARP) : la preuve
+		// le nom de l'adaptateur retenu (« Microsoft Basic Render Driver » sous WARP) : la preuve
 		// du levier NK_DX11_WARP dans le journal. Lecture seule, aucun effet sur le rendu.
 		{
-			IDXGIDevice *dxgiDevNom = nullptr;
-			IDXGIAdapter *adaptNom = nullptr;
-			if (SUCCEEDED(mDevice->QueryInterface(__uuidof(IDXGIDevice), (void **)&dxgiDevNom)) && dxgiDevNom &&
-				SUCCEEDED(dxgiDevNom->GetAdapter(&adaptNom)) && adaptNom) {
-				DXGI_ADAPTER_DESC descNom{};
-				if (SUCCEEDED(adaptNom->GetDesc(&descNom))) {
-					char nom[128];
+			IDXGIDevice *dxgiDevName = nullptr;
+			IDXGIAdapter *adapterName = nullptr;
+			if (SUCCEEDED(mDevice->QueryInterface(__uuidof(IDXGIDevice), (void **)&dxgiDevName)) && dxgiDevName &&
+				SUCCEEDED(dxgiDevName->GetAdapter(&adapterName)) && adapterName) {
+				DXGI_ADAPTER_DESC descName{};
+				if (SUCCEEDED(adapterName->GetDesc(&descName))) {
+					char name[128];
 					uint32 n = 0;
-					for (; n + 1 < 128u && descNom.Description[n] != 0; ++n) {
-						nom[n] = (descNom.Description[n] < 128) ? static_cast<char>(descNom.Description[n]) : '?';
+					for (; n + 1 < 128u && descName.Description[n] != 0; ++n) {
+						name[n] = (descName.Description[n] < 128) ? static_cast<char>(descName.Description[n]) : '?';
 					}
-					nom[n] = '\0';
-					NK_DX11_LOG("Adaptateur : %s (VendorId 0x%04X ; levier NK_DX11_WARP %s)\n", nom,
-								(unsigned)descNom.VendorId, forceWarp ? "1" : "absent");
+					name[n] = '\0';
+					NK_DX11_LOG("Adaptateur : %s (VendorId 0x%04X ; levier NK_DX11_WARP %s)\n", name,
+								(unsigned)descName.VendorId, forceWarp ? "1" : "absent");
 				}
 			}
-			NK_DX11_SAFE(adaptNom);
-			NK_DX11_SAFE(dxgiDevNom);
+			NK_DX11_SAFE(adapterName);
+			NK_DX11_SAFE(dxgiDevName);
 		}
 
 		// InfoQueue. DIAG TEMP : couche debug forcée → ne PAS muter (les messages partent
@@ -583,7 +583,7 @@ namespace nkentseu {
 
 	void NkDirectX11Device::Shutdown() {
 		WaitIdle();
-		ChronoLiberer(); // (15/12/2026, A3) les requetes du chrono GPU
+		ChronoRelease(); // (15/12/2026, A3) les requetes du chrono GPU
 		DrainDX11InfoQueue(mInfoQueue);
 		NK_DX11_SAFE(mInfoQueue);
 		DestroySwapchain();
@@ -1151,7 +1151,7 @@ namespace nkentseu {
 		uint32 pitch = rp > 0 ? rp : NkFormatRowPitch(desc.format, w);
 		D3D11_BOX box{x, y, z, x + w, y + h, z + d2};
 		uint32 sub = D3D11CalcSubresource(mip, layer, desc.mipLevels ? desc.mipLevels : 1);
-		// (15/12/2026, rendu-tr-socle-12) LES DERNIERS NIVEAUX D'UNE TEXTURE PAR BLOCS RESTAIENT NOIRS. D3D11 refuse, sans
+		// (15/12/2026) LES DERNIERS NIVEAUX D'UNE TEXTURE PAR BLOCS RESTAIENT NOIRS. D3D11 refuse, sans
 		// erreur rendue, une zone dont les bords ne tombent pas sur un bloc : les niveaux 2x2 et 1x1 d'un actif cuit (BC1 a
 		// BC7) n'etaient jamais ecrits et valaient zero. Vu de loin, ou ces niveaux servent, le gazon devenait une bande
 		// noire a l'horizon (DirectX 11 seul). La zone va jusqu'au bord du bloc, comme la taille physique du niveau.
@@ -1666,7 +1666,7 @@ namespace nkentseu {
 			return;
 		if (it->generation != mGenerationDestructions) { // (trr23) jamais une vue d'une ressource detruite
 			threading::NkScopedLockMutex lock(mMutex);
-			VerifierJeu(*it);
+			CheckSet(*it);
 		}
 		for (uint32 i = 0; i < it->count; i++) {
 			auto &s = it->slots[i];
@@ -1757,7 +1757,7 @@ namespace nkentseu {
 			if (dx)
 				dx->Execute(this);
 		}
-		VerifierRetrait("Submit (ExecuteCommandList)", S_OK); // (trr23) un retrait du peripherique ne reste pas muet
+		CheckRemoval("Submit (ExecuteCommandList)", S_OK); // (trr23) un retrait du peripherique ne reste pas muet
 		if (fence.IsValid()) {
 			auto it = mFences.Find(fence.id);
 			if (it)
@@ -1771,9 +1771,9 @@ namespace nkentseu {
 			return;
 		const UINT syncInterval = mVsync ? 1u : 0u;
 		const UINT flags = (!mVsync && mAllowTearing) ? DXGI_PRESENT_ALLOW_TEARING : 0u;
-		SonderFond();
+		ProbeBackground();
 		HRESULT phr = mSwapchain->Present(syncInterval, flags);
-		VerifierRetrait("Present", phr); // (trr23) lu, jamais ignore
+		CheckRemoval("Present", phr); // (trr23) lu, jamais ignore
 		// DIAG gated (NK_DX11_PRESENT_DIAG) : log si Present ne renvoie pas S_OK
 		// (DXGI_STATUS_OCCLUDED=0x087A0001, DEVICE_REMOVED=0x887A0005...) + la taille
 		// courante -> sert à diagnostiquer le "figeage après maximize" (occlusion).
@@ -1790,22 +1790,22 @@ namespace nkentseu {
 
 	NkGPUFormat NkDirectX11Device::GetSwapchainFormat() const {
 		// NK_DX11_FORMAT_ANCIEN=1 : CONTRE-EPREUVE, le mot faux d'avant le 16/12/2026
-		static const bool sAncien = [] {
+		static const bool sOld = [] {
 			const char *v = getenv("NK_DX11_FORMAT_ANCIEN");
 			return v && v[0] == '1';
 		}();
-		return sAncien ? NkGPUFormat::NK_GPUFormat_BGRA8_SRGB : NkGPUFormat::NK_GPUFormat_BGRA8_Unorm;
+		return sOld ? NkGPUFormat::NK_GPUFormat_BGRA8_SRGB : NkGPUFormat::NK_GPUFormat_BGRA8_Unorm;
 	}
 
-	// (16/12/2026, nkcraft-textures-5) NK_DX11_FOND=<fichier> et NK_DX11_FOND_IMAGE=<n> : l'image n telle qu'elle part a l'ecran,
+	// (16/12/2026) NK_DX11_FOND=<fichier> et NK_DX11_FOND_IMAGE=<n> : l'image n telle qu'elle part a l'ecran,
 	// relue dans la chaine d'echange avant sa presentation (« largeur hauteur », puis les octets BGRA). Sans la variable : rien.
-	void NkDirectX11Device::SonderFond() {
-		static const char *const sFichier = getenv("NK_DX11_FOND");
-		if (!sFichier || !sFichier[0])
+	void NkDirectX11Device::ProbeBackground() {
+		static const char *const sFile = getenv("NK_DX11_FOND");
+		if (!sFile || !sFile[0])
 			return;
 		static const char *const sQuand = getenv("NK_DX11_FOND_IMAGE");
-		static int sReste = sQuand ? atoi(sQuand) : 60;
-		if (sReste < 0 || sReste-- > 0)
+		static int sRemaining = sQuand ? atoi(sQuand) : 60;
+		if (sRemaining < 0 || sRemaining-- > 0)
 			return;
 		ID3D11Texture2D *bb = nullptr, *lu = nullptr;
 		if (FAILED(mSwapchain->GetBuffer(0, __uuidof(ID3D11Texture2D), (void **)&bb)) || !bb)
@@ -1820,7 +1820,7 @@ namespace nkentseu {
 		if (SUCCEEDED(mDevice->CreateTexture2D(&d, nullptr, &lu)) && lu) {
 			mContext->CopyResource(lu, bb);
 			if (SUCCEEDED(mContext->Map(lu, 0, D3D11_MAP_READ, 0, &m))) {
-				if (FILE *f = fopen(sFichier, "wb")) {
+				if (FILE *f = fopen(sFile, "wb")) {
 					fprintf(f, "%u %u\n", d.Width, d.Height);
 					for (UINT y = 0; y < d.Height; ++y)
 						fwrite((const char *)m.pData + (size_t)y * m.RowPitch, 4u, d.Width, f);
@@ -1875,18 +1875,18 @@ namespace nkentseu {
 		frame.frameNumber = mFrameNumber;
 		// (15/12/2026, A3) le chrono GPU : la tranche de cette image est recoltee (elle date de MAX_FRAMES images), puis
 		// rouverte sous une nouvelle requete disjointe ; les horodatages de l'image ne s'ecrivent que dans une tranche ouverte.
-		if (mChronoCree && mContext) {
-			ChronoRecolter(mFrameIndex);
+		if (mChronoCreated && mContext) {
+			ChronoCollect(mFrameIndex);
 			mContext->Begin(mChronoDisjoint[mFrameIndex]);
-			mChronoEtat[mFrameIndex] = 1;
+			mChronoState[mFrameIndex] = 1;
 		}
 		return true;
 	}
 
 	void NkDirectX11Device::EndFrame(NkFrameContext &) {
-		if (mChronoCree && mContext && mChronoEtat[mFrameIndex] == 1) { // (15/12/2026, A3) fin de la requete disjointe
+		if (mChronoCreated && mContext && mChronoState[mFrameIndex] == 1) { // (15/12/2026, A3) fin de la requete disjointe
 			mContext->End(mChronoDisjoint[mFrameIndex]);
-			mChronoEtat[mFrameIndex] = 2;
+			mChronoState[mFrameIndex] = 2;
 		}
 		DrainDX11InfoQueue(mInfoQueue);
 		mFrameIndex = (mFrameIndex + 1) % MAX_FRAMES;
@@ -1894,25 +1894,25 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	// (15/12/2026, rendu-tr-socle-3, A3) LE CHRONO GPU DX11 (modele : NkVulkanDevice::VkChronoEcrire / ChronoRecolter)
+	// (15/12/2026, A3) LE CHRONO GPU DX11 (modele : NkVulkanDevice::VkChronoEcrire / ChronoCollect)
 	// =============================================================================
-	void NkDirectX11Device::ChronoLiberer() {
+	void NkDirectX11Device::ChronoRelease() {
 		for (uint32 f = 0; f < MAX_FRAMES; ++f) {
 			NK_DX11_SAFE(mChronoDisjoint[f]);
 			for (uint32 i = 0; i < kNkDx11Chronos * 2u; ++i)
-				NK_DX11_SAFE(mChronoRequetes[f][i]);
-			mChronoEtat[f] = 0;
-			mChronoDebuts[f] = 0;
-			mChronoFins[f] = 0;
+				NK_DX11_SAFE(mChronoQueries[f][i]);
+			mChronoState[f] = 0;
+			mChronoBegins[f] = 0;
+			mChronoEnds[f] = 0;
 		}
-		mChronoCree = false;
+		mChronoCreated = false;
 	}
 
-	void NkDirectX11Device::Dx11ChronoEcrire(ID3D11DeviceContext *ctx, uint32 idx) {
+	void NkDirectX11Device::Dx11ChronoWrite(ID3D11DeviceContext *ctx, uint32 idx) {
 		const uint32 k = idx >> 1;
 		if (ctx == nullptr || k >= kNkDx11Chronos || mChronoRefuse || mDevice == nullptr)
 			return;
-		if (!mChronoCree) {
+		if (!mChronoCreated) {
 			// la premiere demande cree les requetes ; la mesure commence a l'image suivante (BeginFrame ouvre la tranche)
 			D3D11_QUERY_DESC qd{};
 			qd.Query = D3D11_QUERY_TIMESTAMP;
@@ -1922,51 +1922,51 @@ namespace nkentseu {
 			for (uint32 f = 0; f < MAX_FRAMES && ok; ++f) {
 				ok = SUCCEEDED(mDevice->CreateQuery(&qdj, &mChronoDisjoint[f]));
 				for (uint32 i = 0; i < kNkDx11Chronos * 2u && ok; ++i)
-					ok = SUCCEEDED(mDevice->CreateQuery(&qd, &mChronoRequetes[f][i]));
+					ok = SUCCEEDED(mDevice->CreateQuery(&qd, &mChronoQueries[f][i]));
 			}
 			if (!ok) {
-				ChronoLiberer();
+				ChronoRelease();
 				mChronoRefuse = true;
 				NK_DX11_LOG("chrono GPU absent : CreateQuery(TIMESTAMP) refuse\n");
 				return;
 			}
-			mChronoCree = true;
+			mChronoCreated = true;
 			return;
 		}
 		const uint32 f = mFrameIndex;
-		if (mChronoEtat[f] != 1)
+		if (mChronoState[f] != 1)
 			return;
 		const uint64 bit = 1ull << k;
-		const bool fin = (idx & 1u) != 0u;
-		if (fin ? ((mChronoFins[f] & bit) || !(mChronoDebuts[f] & bit)) : (mChronoDebuts[f] & bit))
+		const bool end = (idx & 1u) != 0u;
+		if (end ? ((mChronoEnds[f] & bit) || !(mChronoBegins[f] & bit)) : (mChronoBegins[f] & bit))
 			return;
-		ctx->End(mChronoRequetes[f][idx]); // sur le contexte differe : la requete part avec la liste de commandes
-		if (fin)
-			mChronoFins[f] |= bit;
+		ctx->End(mChronoQueries[f][idx]); // sur le contexte differe : la requete part avec la liste de commandes
+		if (end)
+			mChronoEnds[f] |= bit;
 		else
-			mChronoDebuts[f] |= bit;
+			mChronoBegins[f] |= bit;
 	}
 
-	void NkDirectX11Device::ChronoRecolter(uint32 tranche) {
-		if (tranche >= MAX_FRAMES || mChronoEtat[tranche] == 0 || mContext == nullptr)
+	void NkDirectX11Device::ChronoCollect(uint32 slice) {
+		if (slice >= MAX_FRAMES || mChronoState[slice] == 0 || mContext == nullptr)
 			return;
-		if (mChronoEtat[tranche] == 1) // une image ouverte sans EndFrame : fermee ici
-			mContext->End(mChronoDisjoint[tranche]);
-		mChronoEtat[tranche] = 0;
-		const uint64 complets = mChronoDebuts[tranche] & mChronoFins[tranche];
-		mChronoDebuts[tranche] = 0;
-		mChronoFins[tranche] = 0;
+		if (mChronoState[slice] == 1) // une image ouverte sans EndFrame : fermee ici
+			mContext->End(mChronoDisjoint[slice]);
+		mChronoState[slice] = 0;
+		const uint64 complets = mChronoBegins[slice] & mChronoEnds[slice];
+		mChronoBegins[slice] = 0;
+		mChronoEnds[slice] = 0;
 		if (complets == 0)
 			return;
 		// La tranche date de MAX_FRAMES images : elle est presque toujours prete. Sinon, attente BORNEE (250 ms), comme
 		// Vulkan attend la barriere de cette image dans BeginFrame ; au-dela, la tranche est jetee et comptee perdue.
-		const ULONGLONG limite = GetTickCount64() + 250u;
+		const ULONGLONG limit = GetTickCount64() + 250u;
 		D3D11_QUERY_DATA_TIMESTAMP_DISJOINT dj{};
 		HRESULT hr;
-		while ((hr = mContext->GetData(mChronoDisjoint[tranche], &dj, sizeof(dj), 0)) == S_FALSE && GetTickCount64() < limite)
+		while ((hr = mContext->GetData(mChronoDisjoint[slice], &dj, sizeof(dj), 0)) == S_FALSE && GetTickCount64() < limit)
 			SwitchToThread();
 		if (hr != S_OK || dj.Disjoint || dj.Frequency == 0) {
-			++mChronoPerdues; // horloge disjointe (frequence changee) ou resultat absent : rien de faux n'est rendu
+			++mChronoLost; // horloge disjointe (frequence changee) ou resultat absent : rien de faux n'est rendu
 			return;
 		}
 		const float64 nsParTic = 1e9 / (float64)dj.Frequency;
@@ -1976,20 +1976,20 @@ namespace nkentseu {
 			UINT64 v[2] = {0, 0};
 			bool ok = true;
 			for (uint32 j = 0; j < 2u && ok; ++j) {
-				while ((hr = mContext->GetData(mChronoRequetes[tranche][2u * k + j], &v[j], sizeof(UINT64), 0)) == S_FALSE &&
-					   GetTickCount64() < limite)
+				while ((hr = mContext->GetData(mChronoQueries[slice][2u * k + j], &v[j], sizeof(UINT64), 0)) == S_FALSE &&
+					   GetTickCount64() < limit)
 					SwitchToThread();
 				ok = (hr == S_OK);
 			}
 			if (!ok || v[1] < v[0]) {
-				++mChronoPerdues;
+				++mChronoLost;
 				continue;
 			}
-			if (mChronoResN[k] == kNkDx11ChronoAnneau) { // plein : le plus ancien est perdu
-				mChronoResLu[k] = (mChronoResLu[k] + 1u) % kNkDx11ChronoAnneau;
+			if (mChronoResN[k] == kNkDx11ChronoRing) { // plein : le plus ancien est perdu
+				mChronoResLu[k] = (mChronoResLu[k] + 1u) % kNkDx11ChronoRing;
 				--mChronoResN[k];
 			}
-			const uint32 s = (mChronoResLu[k] + mChronoResN[k]) % kNkDx11ChronoAnneau;
+			const uint32 s = (mChronoResLu[k] + mChronoResN[k]) % kNkDx11ChronoRing;
 			// t0 converti seul, la duree convertie a part : un grand compteur de tics ne mange pas la precision de l'ecart
 			mChronoRes[k][s][0] = (uint64)((float64)v[0] * nsParTic);
 			mChronoRes[k][s][1] = mChronoRes[k][s][0] + (uint64)((float64)(v[1] - v[0]) * nsParTic);
@@ -2003,7 +2003,7 @@ namespace nkentseu {
 		const uint32 s = mChronoResLu[index];
 		t0 = mChronoRes[index][s][0];
 		t1 = mChronoRes[index][s][1];
-		mChronoResLu[index] = (s + 1u) % kNkDx11ChronoAnneau;
+		mChronoResLu[index] = (s + 1u) % kNkDx11ChronoRing;
 		--mChronoResN[index];
 		return true;
 	}
@@ -2042,7 +2042,7 @@ namespace nkentseu {
 		mDevice->CheckFeatureSupport(D3D11_FEATURE_D3D11_OPTIONS2, &opts, sizeof(opts));
 		mCaps.tessellationShaders = true;
 		mCaps.geometryShaders = true;
-		mCaps.computeShaders = NkDeviceInitComputeEnabledForApi(mInit, NkGraphicsApi::NK_GFX_API_DX11);
+		mCaps.computeShaders = NkDeviceInitComputeEnabledForApi(mInit, NkGraphicsApi::NK_GraphicsApi_DX11);
 		mCaps.drawIndirect = true;
 		mCaps.multiViewport = true;
 		mCaps.independentBlend = true;
@@ -2085,7 +2085,7 @@ namespace nkentseu {
 		return it;
 	}
 
-	// (02/12/2026, trr23) LES LIAISONS ORPHELINES (NkLiaisonsOrphelines.h). Le jeu et le framebuffer gardent des
+	// (02/12/2026, trr23) LES LIAISONS ORPHELINES (NkOrphanBindings.h). Le jeu et le framebuffer gardent des
 	// pointeurs BRUTS de vues ; une texture, un tampon ou un echantillonneur detruit fait monter la generation, et la
 	// porte suivante (GetDescSet, GetFBO, ApplyDescSet) reverifie : la vue d'un objet disparu est RETIREE, jamais relue.
 	// Le cout : une comparaison d'entiers par liaison tant que rien n'est detruit. Avant : `return it;` sans verification.
@@ -2093,7 +2093,7 @@ namespace nkentseu {
 		auto it = mDescSets.Find(id);
 		if (it && it->generation != mGenerationDestructions) {
 			threading::NkScopedLockMutex lock(mMutex);
-			VerifierJeu(*it);
+			CheckSet(*it);
 		}
 		return it;
 	}
@@ -2102,47 +2102,47 @@ namespace nkentseu {
 		auto it = mFramebuffers.Find(id);
 		if (it && it->generation != mGenerationDestructions) {
 			threading::NkScopedLockMutex lock(mMutex);
-			VerifierFramebuffer(*it);
+			CheckFramebuffer(*it);
 		}
 		return it;
 	}
 
-	void NkDirectX11Device::NoterLiaisonOrpheline(const char *quoi, uint64 id, uint32 liaison) {
-		++mLiaisonsOrphelines;
-		if (mLiaisonsOrphelines <= kNkRhiLiaisonsJournalMax)
+	void NkDirectX11Device::RecordOrphanBinding(const char *what, uint64 id, uint32 binding) {
+		++mOrphanBindings;
+		if (mOrphanBindings <= kNkRhiBindingLogMax)
 			NK_DX11_ERR("LIAISON ORPHELINE : %s #%llu detruit(e) encore lie(e) (liaison %u) : vue retiree, jamais relue "
 						"(%llu en tout)\n",
-						quoi, (unsigned long long)id, (unsigned)liaison, (unsigned long long)mLiaisonsOrphelines);
+						what, (unsigned long long)id, (unsigned)binding, (unsigned long long)mOrphanBindings);
 	}
 
-	void NkDirectX11Device::VerifierJeu(NkDX11DescSet &ds) {
-		if (NkRhiLiaisonsMutation())
+	void NkDirectX11Device::CheckSet(NkDX11DescSet &ds) {
+		if (NkRhiBindingMutation())
 			return; // la contre-epreuve du banc : la verification coupee (le comportement d'avant)
 		for (uint32 i = 0; i < ds.count; i++) {
 			auto &s = ds.slots[i];
-			bool touche = false;
+			bool hit = false;
 			if (s.bufId != 0 && !mBuffers.Find(s.bufId)) {
-				NoterLiaisonOrpheline("tampon", s.bufId, s.slot);
+				RecordOrphanBinding("tampon", s.bufId, s.slot);
 				s.buf = nullptr;
 				s.srv = nullptr;
 				s.uav = nullptr;
 				s.bufId = 0;
-				touche = true;
+				hit = true;
 			}
 			if (s.texId != 0 && !mTextures.Find(s.texId)) {
-				NoterLiaisonOrpheline("texture", s.texId, s.slot);
+				RecordOrphanBinding("texture", s.texId, s.slot);
 				s.srv = nullptr;
 				s.uav = nullptr;
 				s.texId = 0;
-				touche = true;
+				hit = true;
 			}
 			if (s.sampId != 0 && !mSamplers.Find(s.sampId)) {
-				NoterLiaisonOrpheline("echantillonneur", s.sampId, s.slot);
+				RecordOrphanBinding("echantillonneur", s.sampId, s.slot);
 				s.ss = nullptr;
 				s.sampId = 0;
-				touche = true;
+				hit = true;
 			}
-			if (touche) { // le genre suit ce qui reste (seulement pour une liaison retouchee ici)
+			if (hit) { // le genre suit ce qui reste (seulement pour une liaison retouchee ici)
 				if (s.kind == NkDX11DescSet::Slot::NK_Slot_Buffer)
 					s.kind = s.buf ? NkDX11DescSet::Slot::NK_Slot_Buffer : NkDX11DescSet::Slot::NK_Slot_None;
 				else if (s.srv || s.uav)
@@ -2154,17 +2154,17 @@ namespace nkentseu {
 		ds.generation = mGenerationDestructions;
 	}
 
-	void NkDirectX11Device::VerifierFramebuffer(NkDX11Framebuffer &fb) {
-		if (NkRhiLiaisonsMutation())
+	void NkDirectX11Device::CheckFramebuffer(NkDX11Framebuffer &fb) {
+		if (NkRhiBindingMutation())
 			return;
 		for (uint32 i = 0; i < fb.rtvCount && i < 8; i++)
 			if (fb.colorTexIds[i] != 0 && !mTextures.Find(fb.colorTexIds[i])) {
-				NoterLiaisonOrpheline("cible de couleur", fb.colorTexIds[i], i);
+				RecordOrphanBinding("cible de couleur", fb.colorTexIds[i], i);
 				fb.rtvs[i] = nullptr;
 				fb.colorTexIds[i] = 0;
 			}
 		if (fb.depthTexId != 0 && !mTextures.Find(fb.depthTexId)) {
-			NoterLiaisonOrpheline("cible de profondeur", fb.depthTexId, 0);
+			RecordOrphanBinding("cible de profondeur", fb.depthTexId, 0);
 			fb.dsv = nullptr;
 			fb.depthTexId = 0;
 		}
@@ -2173,23 +2173,23 @@ namespace nkentseu {
 
 	// (02/12/2026, trr23, demande de noyaux-vitesse) le retour lu, jamais ignore : un HRESULT d'echec, ou un retrait du
 	// peripherique, devient l'erreur nommee de NkIDevice (la premiere, journalisee une fois).
-	void NkDirectX11Device::VerifierRetrait(const char *ou, HRESULT hr) {
-		if (mErreurPeripherique != NkErreurPeripherique::NK_ErreurPeripherique_Aucune || NkRhiSoumissionMutation())
+	void NkDirectX11Device::CheckRemoval(const char *ou, HRESULT hr) {
+		if (mDeviceError != NkDeviceError::NK_DeviceError_None || NkRhiSubmitMutation())
 			return;
 		HRESULT rr = mDevice ? mDevice->GetDeviceRemovedReason() : S_OK;
 		if (SUCCEEDED(hr) && SUCCEEDED(rr))
 			return;
 		const HRESULT code = FAILED(rr) ? rr : hr;
-		NkErreurPeripherique e = NkErreurPeripherique::NK_ErreurPeripherique_Soumission_Refusee;
+		NkDeviceError e = NkDeviceError::NK_DeviceError_Submit_Refused;
 		if (code == DXGI_ERROR_DEVICE_REMOVED || code == DXGI_ERROR_DEVICE_HUNG || code == DXGI_ERROR_DEVICE_RESET ||
 			code == DXGI_ERROR_DRIVER_INTERNAL_ERROR)
-			e = NkErreurPeripherique::NK_ErreurPeripherique_Peripherique_Perdu;
+			e = NkDeviceError::NK_DeviceError_Device_Lost;
 		else if (code == E_OUTOFMEMORY)
-			e = NkErreurPeripherique::NK_ErreurPeripherique_Memoire_Epuisee;
+			e = NkDeviceError::NK_DeviceError_Out_Of_Memory;
 		else if (hr == DXGI_STATUS_OCCLUDED || hr == DXGI_ERROR_WAS_STILL_DRAWING)
 			return; // pas des erreurs : une fenetre cachee, une image pas encore prete
-		if (NoterErreurPeripherique(e, ou, (int64)(uint32)code))
-			NK_DX11_ERR("ERREUR DU PERIPHERIQUE : %s\n", mErreurPeripheriqueTexte);
+		if (RecordDeviceError(e, ou, (int64)(uint32)code))
+			NK_DX11_ERR("ERREUR DU PERIPHERIQUE : %s\n", mDeviceErrorText);
 	}
 
 	// =============================================================================

@@ -436,7 +436,7 @@ namespace nkentseu {
 											uint32 width, uint32 height, uint32 depth, uint32 mipLevel = 0,
 											uint32 arrayLayer = 0, uint32 rowPitch = 0) = 0;
 
-			// (19/11/2026, temps-reel-realiste-9) La meme ecriture, SANS ATTENDRE que la carte l'ait faite : les pixels
+			// (19/11/2026) La meme ecriture, SANS ATTENDRE que la carte l'ait faite : les pixels
 			// sont recopies avant le retour, la copie part sur la file de l'image, et ce qui est soumis apres la voit.
 			// Vulkan l'implemente (tampon de transit libere quand sa barriere de fin est passee) ; par defaut, les autres
 			// dorsaux font l'ecriture ordinaire.
@@ -1056,47 +1056,47 @@ namespace nkentseu {
 			// reste : l'application le lit ici au lieu de deviner.
 			// =========================================================================
 			/**
-			 * @enum NkErreurPeripherique
+			 * @enum NkDeviceError
 			 * @brief Première erreur grave rendue par le périphérique (appareil perdu, mémoire épuisée, soumission refusée).
 			 */
-			enum class NkErreurPeripherique : uint32 {
-				NK_ErreurPeripherique_Aucune = 0,			   ///< tout va bien
-				NK_ErreurPeripherique_Peripherique_Perdu = 1, ///< VK_ERROR_DEVICE_LOST, DXGI_ERROR_DEVICE_REMOVED / HUNG / RESET
-				NK_ErreurPeripherique_Memoire_Epuisee = 2,	   ///< VK_ERROR_OUT_OF_*_MEMORY, E_OUTOFMEMORY
-				NK_ErreurPeripherique_Soumission_Refusee = 3  ///< tout autre echec d'une soumission
+			enum class NkDeviceError : uint32 {
+				NK_DeviceError_None = 0,			   ///< tout va bien
+				NK_DeviceError_Device_Lost = 1, ///< VK_ERROR_DEVICE_LOST, DXGI_ERROR_DEVICE_REMOVED / HUNG / RESET
+				NK_DeviceError_Out_Of_Memory = 2,	   ///< VK_ERROR_OUT_OF_*_MEMORY, E_OUTOFMEMORY
+				NK_DeviceError_Submit_Refused = 3  ///< tout autre echec d'une soumission
 			};
 
 			/**
-			 * @fn GetErreurPeripherique
+			 * @fn GetDeviceError
 			 * @brief Donne la première erreur du périphérique ; un appareil perdu le reste.
 			 * @return NK_AUCUNE tant que tout va bien, sinon la première erreur notée.
 			 */
-			NkErreurPeripherique GetErreurPeripherique() const {
-				return mErreurPeripherique;
+			NkDeviceError GetDeviceError() const {
+				return mDeviceError;
 			}
 
 			/**
-			 * @fn GetErreurPeripheriqueTexte
+			 * @fn GetDeviceErrorText
 			 * @brief Donne le texte de la première erreur : son nom, l'appel du dorsal qui l'a rendue et son code.
 			 * @return Une chaîne de la forme « <nom> (<appel>, code 0x<hex>) », vide s'il n'y a pas d'erreur.
 			 */
-			const char *GetErreurPeripheriqueTexte() const {
-				return mErreurPeripheriqueTexte;
+			const char *GetDeviceErrorText() const {
+				return mDeviceErrorText;
 			}
 
 			/**
-			 * @fn NomErreurPeripherique
+			 * @fn DeviceErrorName
 			 * @brief Donne le nom court d'une erreur du périphérique.
 			 * @param e Erreur.
 			 * @return « aucune », « peripherique perdu », « memoire epuisee » ou « soumission refusee ».
 			 */
-			static const char *NomErreurPeripherique(NkErreurPeripherique e) {
+			static const char *DeviceErrorName(NkDeviceError e) {
 				switch (e) {
-					case NkErreurPeripherique::NK_ErreurPeripherique_Aucune:
+					case NkDeviceError::NK_DeviceError_None:
 						return "aucune";
-					case NkErreurPeripherique::NK_ErreurPeripherique_Peripherique_Perdu:
+					case NkDeviceError::NK_DeviceError_Device_Lost:
 						return "peripherique perdu";
-					case NkErreurPeripherique::NK_ErreurPeripherique_Memoire_Epuisee:
+					case NkDeviceError::NK_DeviceError_Out_Of_Memory:
 						return "memoire epuisee";
 					default:
 						return "soumission refusee";
@@ -1111,33 +1111,33 @@ namespace nkentseu {
 			 * @param code Code brut du dorsal.
 			 * @return Vrai si cette erreur est la première, donc gardée.
 			 */
-			bool NoterErreurPeripherique(NkErreurPeripherique e, const char *ou, int64 code) {
-				if (e == NkErreurPeripherique::NK_ErreurPeripherique_Aucune || mErreurPeripherique != NkErreurPeripherique::NK_ErreurPeripherique_Aucune)
+			bool RecordDeviceError(NkDeviceError e, const char *ou, int64 code) {
+				if (e == NkDeviceError::NK_DeviceError_None || mDeviceError != NkDeviceError::NK_DeviceError_None)
 					return false;
-				mErreurPeripherique = e;
+				mDeviceError = e;
 				// le texte, sans la bibliotheque du C : « <nom> (<ou>, code 0x<hex>) »
 				uint32 n = 0;
-				auto ajouter = [&](const char *s) {
-					while (s && *s && n + 1 < sizeof(mErreurPeripheriqueTexte))
-						mErreurPeripheriqueTexte[n++] = *s++;
+				auto add = [&](const char *s) {
+					while (s && *s && n + 1 < sizeof(mDeviceErrorText))
+						mDeviceErrorText[n++] = *s++;
 				};
-				ajouter(NomErreurPeripherique(e));
-				ajouter(" (");
-				ajouter(ou);
-				ajouter(", code 0x");
+				add(DeviceErrorName(e));
+				add(" (");
+				add(ou);
+				add(", code 0x");
 				const uint64 v = (uint64)code;
 				for (int32 k = 15; k >= 0; --k) {
 					const uint32 h = (uint32)((v >> (k * 4)) & 0xF);
-					if (n + 1 < sizeof(mErreurPeripheriqueTexte) && (h != 0 || k < 8))
-						mErreurPeripheriqueTexte[n++] = (char)(h < 10 ? '0' + h : 'A' + (h - 10));
+					if (n + 1 < sizeof(mDeviceErrorText) && (h != 0 || k < 8))
+						mDeviceErrorText[n++] = (char)(h < 10 ? '0' + h : 'A' + (h - 10));
 				}
-				ajouter(")");
-				mErreurPeripheriqueTexte[n] = 0;
+				add(")");
+				mDeviceErrorText[n] = 0;
 				return true;
 			}
 
-			NkErreurPeripherique mErreurPeripherique = NkErreurPeripherique::NK_ErreurPeripherique_Aucune;
-			char mErreurPeripheriqueTexte[128] = {};
+			NkDeviceError mDeviceError = NkDeviceError::NK_DeviceError_None;
+			char mDeviceErrorText[128] = {};
 
 		public:
 

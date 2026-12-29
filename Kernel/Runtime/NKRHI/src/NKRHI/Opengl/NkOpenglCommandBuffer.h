@@ -277,15 +277,15 @@ namespace nkentseu {
 						GLint iboSize = 0;
 						if (ibo)
 							glGetBufferParameteriv(GL_ELEMENT_ARRAY_BUFFER, GL_BUFFER_SIZE, &iboSize);
-						const uint64 besoin = byteOff + (uint64)idxCnt * (idxFmt == GL_UNSIGNED_SHORT ? 2u : 4u);
+						const uint64 needed = byteOff + (uint64)idxCnt * (idxFmt == GL_UNSIGNED_SHORT ? 2u : 4u);
 						fprintf(stderr,
 								"[GLTRACE] tir=%d idxCnt=%u fmt=%s off=%llu vtxOff=%d | vao=%d ibo=%d "
 								"iboOctets=%d besoin=%llu%s | prog=%d vbo=%d fbo=%d | pipeline.id=%llu "
 								"mVAO=%u mProg=%u\n",
 								++sDrawNo, idxCnt, idxFmt == GL_UNSIGNED_SHORT ? "u16" : "u32",
 								(unsigned long long)byteOff, vtxOff, vao, ibo, iboSize,
-								(unsigned long long)besoin,
-								(iboSize > 0 && besoin > (uint64)iboSize) ? "  <<< DEBORDE" : "",
+								(unsigned long long)needed,
+								(iboSize > 0 && needed > (uint64)iboSize) ? "  <<< DEBORDE" : "",
 								prog, vbo, fbo, (unsigned long long)mBoundPipeline.id, mCurrentVAO, mCurrentProgram);
 						fflush(stderr);
 					}

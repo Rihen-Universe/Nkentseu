@@ -63,8 +63,8 @@ namespace nkentseu {
 
 		/**
 		 * @brief Informations sur la hiérarchie de cache du CPU
-		 * @struct CacheInfo
-		 * @ingroup CPUFeatures
+		 * @struct NkCacheInfo
+		 * @ingroup NkCPUFeatures
 		 *
 		 * Contient les tailles et caractéristiques des différents niveaux
 		 * de cache du processeur. Les valeurs sont en kilo-octets (KB)
@@ -73,7 +73,7 @@ namespace nkentseu {
 		 * @note Les valeurs par défaut sont conservatrices et peuvent être
 		 * mises à jour par la détection runtime si disponible.
 		 */
-		struct NKENTSEU_CLASS_EXPORT CacheInfo {
+		struct NKENTSEU_CLASS_EXPORT NkCacheInfo {
 				/**
 				 * @brief Taille d'une ligne de cache en octets
 				 * @value Typiquement 64 pour les CPU modernes
@@ -103,7 +103,7 @@ namespace nkentseu {
 				/**
 				 * @brief Constructeur par défaut avec valeurs conservatrices
 				 */
-				CacheInfo();
+				NkCacheInfo();
 		};
 
 		// -----------------------------------------------------------------
@@ -112,13 +112,13 @@ namespace nkentseu {
 
 		/**
 		 * @brief Informations sur la topologie du processeur
-		 * @struct CPUTopology
-		 * @ingroup CPUFeatures
+		 * @struct NkCPUTopology
+		 * @ingroup NkCPUFeatures
 		 *
 		 * Décrit l'organisation physique et logique des cœurs du CPU,
 		 * incluant le support de l'Hyper-Threading/SMT.
 		 */
-		struct NKENTSEU_CLASS_EXPORT CPUTopology {
+		struct NKENTSEU_CLASS_EXPORT NkCPUTopology {
 				/**
 				 * @brief Nombre de cœurs physiques réels
 				 */
@@ -142,7 +142,7 @@ namespace nkentseu {
 				/**
 				 * @brief Constructeur par défaut avec valeurs minimales
 				 */
-				CPUTopology();
+				NkCPUTopology();
 		};
 
 		// -----------------------------------------------------------------
@@ -151,8 +151,8 @@ namespace nkentseu {
 
 		/**
 		 * @brief Détection des extensions SIMD disponibles
-		 * @struct SIMDFeatures
-		 * @ingroup CPUFeatures
+		 * @struct NkSIMDFeatures
+		 * @ingroup NkCPUFeatures
 		 *
 		 * Liste exhaustive des jeux d'instructions vectoriels supportés
 		 * par le CPU. Utilisé pour sélectionner le chemin de code optimal
@@ -160,7 +160,7 @@ namespace nkentseu {
 		 *
 		 * @example
 		 * @code
-		 * const auto& cpu = CPUFeatures::Get();
+		 * const auto& cpu = NkCPUFeatures::Get();
 		 * if (cpu.simd.hasAVX2) {
 		 *     ProcessDataAVX2(data);
 		 * } else if (cpu.simd.hasSSE42) {
@@ -170,7 +170,7 @@ namespace nkentseu {
 		 * }
 		 * @endcode
 		 */
-		struct NKENTSEU_CLASS_EXPORT SIMDFeatures {
+		struct NKENTSEU_CLASS_EXPORT NkSIMDFeatures {
 				// -----------------------------------------------------------------
 				// Fonctionnalités x86/x64
 				// -----------------------------------------------------------------
@@ -236,7 +236,7 @@ namespace nkentseu {
 				/**
 				 * @brief Constructeur par défaut avec toutes les fonctionnalités désactivées
 				 */
-				SIMDFeatures();
+				NkSIMDFeatures();
 		};
 
 		// -----------------------------------------------------------------
@@ -245,13 +245,13 @@ namespace nkentseu {
 
 		/**
 		 * @brief Fonctionnalités CPU supplémentaires (sécurité, mémoire, performance)
-		 * @struct ExtendedFeatures
-		 * @ingroup CPUFeatures
+		 * @struct NkExtendedFeatures
+		 * @ingroup NkCPUFeatures
 		 *
 		 * Contient les détections pour les extensions spécialisées :
 		 * chiffrement matériel, manipulation de bits, virtualisation, etc.
 		 */
-		struct NKENTSEU_CLASS_EXPORT ExtendedFeatures {
+		struct NKENTSEU_CLASS_EXPORT NkExtendedFeatures {
 				// -----------------------------------------------------------------
 				// Sécurité et chiffrement
 				// -----------------------------------------------------------------
@@ -316,17 +316,17 @@ namespace nkentseu {
 				/**
 				 * @brief Constructeur par défaut avec toutes les fonctionnalités désactivées
 				 */
-				ExtendedFeatures();
+				NkExtendedFeatures();
 		};
 
 		// =================================================================
-		// SECTION 4 : CLASSE PRINCIPALE CPUFeatures
+		// SECTION 4 : CLASSE PRINCIPALE NkCPUFeatures
 		// =================================================================
 
 		/**
 		 * @brief Structure complète des fonctionnalités CPU détectées
-		 * @struct CPUFeatures
-		 * @ingroup CPUFeatures
+		 * @struct NkCPUFeatures
+		 * @ingroup NkCPUFeatures
 		 *
 		 * Singleton thread-safe qui détecte et stocke toutes les capacités
 		 * du processeur hôte. Utilise CPUID sur x86/x64 et les APIs système
@@ -338,7 +338,7 @@ namespace nkentseu {
 		 * @example
 		 * @code
 		 * // Obtenir l'instance singleton
-		 * const auto& cpu = nkentseu::platform::CPUFeatures::Get();
+		 * const auto& cpu = nkentseu::platform::NkCPUFeatures::Get();
 		 *
 		 * // Vérifier une fonctionnalité SIMD
 		 * if (cpu.simd.hasAVX2) {
@@ -354,7 +354,7 @@ namespace nkentseu {
 		 * NK_FOUNDATION_LOG_INFO("CPU: %s", cpu.ToString());
 		 * @endcode
 		 */
-		struct NKENTSEU_CLASS_EXPORT CPUFeatures {
+		struct NKENTSEU_CLASS_EXPORT NkCPUFeatures {
 				// -----------------------------------------------------------------
 				// Constantes de capacité pour les chaînes
 				// -----------------------------------------------------------------
@@ -395,16 +395,16 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 
 				/** @brief Informations de topologie */
-				CPUTopology topology;
+				NkCPUTopology topology;
 
 				/** @brief Informations de cache */
-				CacheInfo cache;
+				NkCacheInfo cache;
 
 				/** @brief Fonctionnalités SIMD */
-				SIMDFeatures simd;
+				NkSIMDFeatures simd;
 
 				/** @brief Fonctionnalités étendues */
-				ExtendedFeatures extended;
+				NkExtendedFeatures extended;
 
 				// -----------------------------------------------------------------
 				// Informations de fréquence
@@ -428,13 +428,13 @@ namespace nkentseu {
 
 				/**
 				 * @brief Obtenir l'instance singleton (initialisation paresseuse thread-safe)
-				 * @return Référence constante vers l'instance CPUFeatures
+				 * @return Référence constante vers l'instance NkCPUFeatures
 				 * @ingroup CPUFeaturesAPI
 				 *
 				 * @note Thread-safe en C++11+ grâce à l'initialisation statique locale.
 				 * La détection n'est effectuée qu'une seule fois, au premier appel.
 				 */
-				NKENTSEU_NO_INLINE static const CPUFeatures &Get();
+				NKENTSEU_NO_INLINE static const NkCPUFeatures &Get();
 
 				// -----------------------------------------------------------------
 				// Méthodes d'affichage et de sérialisation
@@ -462,7 +462,7 @@ namespace nkentseu {
 				 * @example
 				 * @code
 				 * // Usage rapide pour logging
-				 * NK_FOUNDATION_LOG_INFO("CPU: %s", CPUFeatures::Get().ToString());
+				 * NK_FOUNDATION_LOG_INFO("CPU: %s", NkCPUFeatures::Get().ToString());
 				 * @endcode
 				 */
 				const char *ToString() const;
@@ -475,7 +475,7 @@ namespace nkentseu {
 				/**
 				 * @brief Constructeur privé (singleton pattern)
 				 */
-				CPUFeatures();
+				NkCPUFeatures();
 
 				/**
 				 * @brief Détecter le vendor et le brand string du CPU
@@ -528,25 +528,17 @@ namespace nkentseu {
 		};
 
 		// =================================================================
-		// SECTION 5 : ALIASES ET API DE CONVENANCE (NOMENCLATURE NK)
+		// SECTION 5 : API DE CONVENANCE (NOMENCLATURE NK)
 		// =================================================================
-		// Aliases pour compatibilité avec l'API existante utilisant le préfixe Nk.
-		// Ces alias n'ajoutent pas de surcoût et sont résolus à la compilation.
-
-		/** @brief Alias pour CacheInfo (compatibilité API Nk) */
-		using NkCacheInfo = CacheInfo;
-
-		/** @brief Alias pour CPUTopology (compatibilité API Nk) */
-		using NkCPUTopology = CPUTopology;
-
-		/** @brief Alias pour SIMDFeatures (compatibilité API Nk) */
-		using NkSIMDFeatures = SIMDFeatures;
-
-		/** @brief Alias pour ExtendedFeatures (compatibilité API Nk) */
-		using NkExtendedFeatures = ExtendedFeatures;
-
-		/** @brief Alias pour CPUFeatures (compatibilité API Nk) */
-		using NkCPUFeatures = CPUFeatures;
+		// Les structures portent désormais elles-mêmes le préfixe Nk (NkCacheInfo, NkCPUTopology,
+		// NkSIMDFeatures, NkExtendedFeatures, NkCPUFeatures). Les alias `using NkX = X;` qui se
+		// trouvaient ici n'ont plus d'objet : gardés en commentaire pour mémoire, pas en code
+		// (un alias d'un type vers lui-même ne compile pas).
+		//   using NkCacheInfo = CacheInfo;
+		//   using NkCPUTopology = CPUTopology;
+		//   using NkSIMDFeatures = SIMDFeatures;
+		//   using NkExtendedFeatures = ExtendedFeatures;
+		//   using NkCPUFeatures = CPUFeatures;
 
 		// -----------------------------------------------------------------
 		// Fonctions inline de convenance (API Nk officielle)
@@ -555,12 +547,12 @@ namespace nkentseu {
 		// couramment vérifiées, sans avoir à accéder aux structures internes.
 
 		/**
-		 * @brief Obtenir l'instance CPUFeatures via l'alias Nk
+		 * @brief Obtenir l'instance NkCPUFeatures via l'alias Nk
 		 * @return Référence constante vers l'instance singleton
 		 * @ingroup CPUFeaturesAPI
 		 */
 		NKENTSEU_API_INLINE const NkCPUFeatures &NkGetCPUFeatures() {
-			return CPUFeatures::Get();
+			return NkCPUFeatures::Get();
 		}
 
 		/**
@@ -569,7 +561,7 @@ namespace nkentseu {
 		 * @ingroup CPUFeaturesChecks
 		 */
 		NKENTSEU_API_INLINE bool NkHasSSE2() {
-			return CPUFeatures::Get().simd.hasSSE2;
+			return NkCPUFeatures::Get().simd.hasSSE2;
 		}
 
 		/**
@@ -578,7 +570,7 @@ namespace nkentseu {
 		 * @ingroup CPUFeaturesChecks
 		 */
 		NKENTSEU_API_INLINE bool NkHasAVX() {
-			return CPUFeatures::Get().simd.hasAVX;
+			return NkCPUFeatures::Get().simd.hasAVX;
 		}
 
 		/**
@@ -587,7 +579,7 @@ namespace nkentseu {
 		 * @ingroup CPUFeaturesChecks
 		 */
 		NKENTSEU_API_INLINE bool NkHasAVX2() {
-			return CPUFeatures::Get().simd.hasAVX2;
+			return NkCPUFeatures::Get().simd.hasAVX2;
 		}
 
 		/**
@@ -596,7 +588,7 @@ namespace nkentseu {
 		 * @ingroup CPUFeaturesChecks
 		 */
 		NKENTSEU_API_INLINE bool NkHasAVX512() {
-			return CPUFeatures::Get().simd.hasAVX512F;
+			return NkCPUFeatures::Get().simd.hasAVX512F;
 		}
 
 		/**
@@ -605,7 +597,7 @@ namespace nkentseu {
 		 * @ingroup CPUFeaturesChecks
 		 */
 		NKENTSEU_API_INLINE bool NkHasNEON() {
-			return CPUFeatures::Get().simd.hasNEON;
+			return NkCPUFeatures::Get().simd.hasNEON;
 		}
 
 		/**
@@ -614,7 +606,7 @@ namespace nkentseu {
 		 * @ingroup CPUFeaturesChecks
 		 */
 		NKENTSEU_API_INLINE bool NkHasFMA() {
-			return CPUFeatures::Get().simd.hasFMA;
+			return NkCPUFeatures::Get().simd.hasFMA;
 		}
 
 		/**
@@ -623,7 +615,7 @@ namespace nkentseu {
 		 * @ingroup CPUFeaturesInfo
 		 */
 		NKENTSEU_API_INLINE int32_t NkGetCacheLineSize() {
-			return CPUFeatures::Get().cache.lineSize;
+			return NkCPUFeatures::Get().cache.lineSize;
 		}
 
 		/**
@@ -632,7 +624,7 @@ namespace nkentseu {
 		 * @ingroup CPUFeaturesInfo
 		 */
 		NKENTSEU_API_INLINE int32_t NkGetPhysicalCoreCount() {
-			return CPUFeatures::Get().topology.numPhysicalCores;
+			return NkCPUFeatures::Get().topology.numPhysicalCores;
 		}
 
 		/**
@@ -641,7 +633,7 @@ namespace nkentseu {
 		 * @ingroup CPUFeaturesInfo
 		 */
 		NKENTSEU_API_INLINE int32_t NkGetLogicalCoreCount() {
-			return CPUFeatures::Get().topology.numLogicalCores;
+			return NkCPUFeatures::Get().topology.numLogicalCores;
 		}
 
 		// -----------------------------------------------------------------

@@ -336,7 +336,7 @@ namespace nkentseu {
 		// — et jamais depuis `dst` en cours de modification : sinon le schéma
 		// cesserait d'être explicite, et l'ordre de parcours changerait le résultat.
 		// =====================================================================
-		void NkFluidGrid::AdvectFluxUnePasse(NkVector<float32> &dst, const NkVector<float32> &src, float32 dt,
+		void NkFluidGrid::AdvectFluxSinglePass(NkVector<float32> &dst, const NkVector<float32> &src, float32 dt,
 											 int32 bnd) {
 			const float32 dt0 = dt / mParams.cellSize; // pas en CELLULES
 			const uint32 sy = mNx + 2;
@@ -405,9 +405,9 @@ namespace nkentseu {
 		//        fluide. C'est lui qui dit si le profil est lisse (même sens) ou
 		//        s'il passe par un extremum (sens opposés).
 		// =====================================================================
-		static float32 NkFluxLimite(NkFluidFluxLimiter lim, float32 d, float32 du) {
+		static float32 NkLimitedFlux(NkFluidFluxLimiter lim, float32 d, float32 du) {
 			switch (lim) {
-				case NkFluidFluxLimiter::NK_FluidFluxLimiter_Aucun:
+				case NkFluidFluxLimiter::NK_FluidFluxLimiter_None:
 					// psi = 1 : Lax-Wendroff NU. ⚠️ TÉMOIN NÉGATIF du banc — il
 					// oscille et fabrique des densités négatives (Godunov), tout en
 					// conservant la masse exactement. C'est sa raison d'être.
@@ -442,7 +442,7 @@ namespace nkentseu {
 		// UN SOUS-PAS D'ORDRE SUPÉRIEUR — van Leer 1979, Sweby 1984.
 		// Pré-enregistrement : PLAN_ORDRE_SUPERIEUR.md.
 		//
-		// ⚠️ FONCTION SÉPARÉE, ET C'EST LE CŒUR DE LA GARANTIE. `AdvectFluxUnePasse`
+		// ⚠️ FONCTION SÉPARÉE, ET C'EST LE CŒUR DE LA GARANTIE. `AdvectFluxSinglePass`
 		// n'est pas touchée d'une ligne : le chemin par défaut rend donc les chiffres
 		// du 12/09 AU BIT, et cette propriété se LIT DANS LE DIFF au lieu de reposer
 		// sur une mesure. Un `if` placé dans la boucle intérieure aurait laissé le
@@ -482,7 +482,7 @@ namespace nkentseu {
 		// rendrait cette mesure impossible en faisant croire à une stabilité qui
 		// n'appartiendrait plus au schéma.
 		// =====================================================================
-		void NkFluidGrid::AdvectFluxUnePasseLimitee(NkVector<float32> &dst, const NkVector<float32> &src, float32 dt,
+		void NkFluidGrid::AdvectFluxSinglePassLimited(NkVector<float32> &dst, const NkVector<float32> &src, float32 dt,
 													int32 bnd) {
 			const float32 dt0 = dt / mParams.cellSize; // pas en CELLULES
 			const uint32 sy = mNx + 2;
@@ -506,7 +506,7 @@ namespace nkentseu {
 						const float32 phi = (u > 0.f) ? src[id - 1] : src[id];
 						const float32 d = src[id] - src[id - 1];
 						const float32 du = (u > 0.f) ? (src[id - 1] - src[id - 2]) : (src[id + 1] - src[id]);
-						const float32 F = c * phi + 0.5f * ac * (1.f - ac) * NkFluxLimite(lim, d, du);
+						const float32 F = c * phi + 0.5f * ac * (1.f - ac) * NkLimitedFlux(lim, d, du);
 						dst[id - 1] -= F;
 						dst[id] += F;
 					}
@@ -522,7 +522,7 @@ namespace nkentseu {
 						const float32 d = src[id] - src[id - sy];
 						const float32 du =
 							(v > 0.f) ? (src[id - sy] - src[id - 2 * sy]) : (src[id + sy] - src[id]);
-						const float32 F = c * phi + 0.5f * ac * (1.f - ac) * NkFluxLimite(lim, d, du);
+						const float32 F = c * phi + 0.5f * ac * (1.f - ac) * NkLimitedFlux(lim, d, du);
 						dst[id - sy] -= F;
 						dst[id] += F;
 					}
@@ -538,7 +538,7 @@ namespace nkentseu {
 						const float32 d = src[id] - src[id - sz];
 						const float32 du =
 							(w > 0.f) ? (src[id - sz] - src[id - 2 * sz]) : (src[id + sz] - src[id]);
-						const float32 F = c * phi + 0.5f * ac * (1.f - ac) * NkFluxLimite(lim, d, du);
+						const float32 F = c * phi + 0.5f * ac * (1.f - ac) * NkLimitedFlux(lim, d, du);
 						dst[id - sz] -= F;
 						dst[id] += F;
 					}
@@ -599,24 +599,24 @@ namespace nkentseu {
 		void NkFluidGrid::AdvectScalarFlux(NkVector<float32> &dst, const NkVector<float32> &src, float32 dt,
 										   int32 bnd) {
 			const uint32 n = (mStats.advectSubsteps > 0) ? mStats.advectSubsteps : 1u;
-			const bool ordre1 = (mParams.advectFluxLimiter == NkFluidFluxLimiter::NK_FluidFluxLimiter_Ordre_1);
+			const bool order1 = (mParams.advectFluxLimiter == NkFluidFluxLimiter::NK_FluidFluxLimiter_Order_1);
 			if (n == 1) {
-				if (ordre1)
-					AdvectFluxUnePasse(dst, src, dt, bnd);
+				if (order1)
+					AdvectFluxSinglePass(dst, src, dt, bnd);
 				else
-					AdvectFluxUnePasseLimitee(dst, src, dt, bnd);
+					AdvectFluxSinglePassLimited(dst, src, dt, bnd);
 				return;
 			}
 			const float32 dts = dt / (float32)n;
-			if (ordre1)
-				AdvectFluxUnePasse(dst, src, dts, bnd);
+			if (order1)
+				AdvectFluxSinglePass(dst, src, dts, bnd);
 			else
-				AdvectFluxUnePasseLimitee(dst, src, dts, bnd);
+				AdvectFluxSinglePassLimited(dst, src, dts, bnd);
 			for (uint32 s = 1; s < n; ++s) {
-				if (ordre1)
-					AdvectFluxUnePasse(mScratchA, dst, dts, bnd);
+				if (order1)
+					AdvectFluxSinglePass(mScratchA, dst, dts, bnd);
 				else
-					AdvectFluxUnePasseLimitee(mScratchA, dst, dts, bnd);
+					AdvectFluxSinglePassLimited(mScratchA, dst, dts, bnd);
 				for (uint32 i = 0; i < mCount; ++i)
 					dst[i] = mScratchA[i];
 			}
@@ -823,7 +823,7 @@ namespace nkentseu {
 			mStats.pressureOmega = omega;
 			mStats.pressureResidual0 = residual0;
 
-			const float32 seuil = mParams.pressureTolerance * residual0;
+			const float32 threshold = mParams.pressureTolerance * residual0;
 			const uint32 every = (mParams.residualCheckEvery == 0) ? 1u : mParams.residualCheckEvery;
 
 			uint32 iter = 0;
@@ -858,13 +858,13 @@ namespace nkentseu {
 									residual = r;
 							}
 						}
-					if (residual < seuil)
+					if (residual < threshold)
 						break;
 				}
 			}
 			mStats.pressureIters = iter;
 			mStats.pressureResidual = residual;
-			mStats.pressureCapHit = (iter >= mParams.pressureIterations) && (residual >= seuil);
+			mStats.pressureCapHit = (iter >= mParams.pressureIterations) && (residual >= threshold);
 
 			// u <- u - grad(p), AUX FACES.
 			//
@@ -1499,10 +1499,10 @@ namespace nkentseu {
 			// courante pour qu'aucune phase ne soit comptee deux fois ni oubliee — la
 			// somme des parts est ensuite comparee au total, et c'est la garde (s0g).
 			int64 jal = t0;
-#define NK_PHASE(champ)                                                                                          \
+#define NK_PHASE(field)                                                                                          \
 	do {                                                                                                         \
 		const int64 nk_t = ::nkentseu::NkChrono::Now().nanoseconds;                                              \
-		mStats.champ = (float32)((float64)(nk_t - jal) / 1.0e6);                                                 \
+		mStats.field = (float32)((float64)(nk_t - jal) / 1.0e6);                                                 \
 		jal = nk_t;                                                                                              \
 	} while (0)
 
@@ -1531,9 +1531,9 @@ namespace nkentseu {
 			// divergence AVANT projection ne sert qu'aux temoins. Il s'ETEINT donc sur
 			// le chemin temps reel — `MeasureDivergence` est `const`, la couper ne
 			// touche AUCUN champ. Le zero pose ici ne dit pas « divergence nulle », il
-			// dit « pas mesuree » : c'est `temoinsEteints` qui le distingue.
-			mStats.temoinsEteints = !mParams.temoinsMesure;
-			if (mParams.temoinsMesure)
+			// dit « pas mesuree » : c'est `controlsOff` qui le distingue.
+			mStats.controlsOff = !mParams.measureControls;
+			if (mParams.measureControls)
 				MeasureDivergence(mStats.divBeforeMean, mStats.divBeforeMax, false);
 			else
 				mStats.divBeforeMean = mStats.divBeforeMax = 0.f;
@@ -1548,7 +1548,7 @@ namespace nkentseu {
 			}
 			NK_PHASE(msProjection);
 
-			if (mParams.temoinsMesure) {
+			if (mParams.measureControls) {
 				MeasureDivergence(mStats.divAfterMean, mStats.divAfterMax, false);
 				MeasureDivergence(mStats.divAfterMeanStrict, mStats.divAfterMaxStrict, true);
 			} else {
@@ -1571,9 +1571,9 @@ namespace nkentseu {
 			mStats.advectSubsteps = 1;
 			mStats.advectSubstepCapHit = false;
 			if (mParams.advectFluxConservative) {
-				const float32 cible = (mParams.advectCFLTarget > 0.f) ? mParams.advectCFLTarget : 0.9f;
-				if (mStats.advectCFL > cible) {
-					uint32 ni = (uint32)NkCeil(mStats.advectCFL / cible);
+				const float32 target = (mParams.advectCFLTarget > 0.f) ? mParams.advectCFLTarget : 0.9f;
+				if (mStats.advectCFL > target) {
+					uint32 ni = (uint32)NkCeil(mStats.advectCFL / target);
 					if (ni < 1u)
 						ni = 1u;
 					const uint32 cap = (mParams.advectMaxSubsteps > 0) ? mParams.advectMaxSubsteps : 1u;
@@ -1644,7 +1644,7 @@ namespace nkentseu {
 				jal = nk_t;
 			}
 
-			if (mParams.temoinsMesure) {
+			if (mParams.measureControls) {
 				// SECONDE passe de vorticite : la premiere servait le confinement et decrivait
 				// le champ AVANT advection et projection. Ce que l'appelant lit dans les stats
 				// doit decrire le champ QU'IL VOIT, pas un etat intermediaire — sinon

@@ -674,10 +674,10 @@ int main(int argc, char **argv) {
 		// déjà levier coupé, --sans-garde-sat : c'est alors le CHECK ci-dessus qui rougit.)
 		if (NkBoxBox3DSATGuard()) {
 			NkBoxBox3DSATGuard() = false;
-			const int32 sansGarde = compterFantomes(false);
+			const int32 unguarded = compterFantomes(false);
 			NkBoxBox3DSATGuard() = true;
-			logger.Infof("  vague 14, contre-epreuve levier coupe : %d fantome(s) (le GJK seul)\n", sansGarde);
-			CHECK(sansGarde > 0, "contre-epreuve : levier des 15 axes coupe, les fantomes du GJK reviennent");
+			logger.Infof("  vague 14, contre-epreuve levier coupe : %d fantome(s) (le GJK seul)\n", unguarded);
+			CHECK(unguarded > 0, "contre-epreuve : levier des 15 axes coupe, les fantomes du GJK reviennent");
 		}
 		// Et deux boîtes qui se touchent VRAIMENT (2 mm de recouvrement, mêmes poses tournées) restent
 		// en contact : la correction ne doit pas tout couper.

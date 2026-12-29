@@ -259,27 +259,27 @@ namespace nkentseu {
 				NkVec3f move(0.f, 0.f, 0.f);
 
 				// ZQSD accepté à côté de WASD : le clavier de Rihen est AZERTY.
-				if (NkInput.IsKeyDown(NkKey::NK_W) || NkInput.IsKeyDown(NkKey::NK_Z)) {
+				if (NkInput.IsKeyDown(NkKey::NK_Key_W) || NkInput.IsKeyDown(NkKey::NK_Key_Z)) {
 					move = move + forward;
 				}
 
-				if (NkInput.IsKeyDown(NkKey::NK_S)) {
+				if (NkInput.IsKeyDown(NkKey::NK_Key_S)) {
 					move = move - forward;
 				}
 
-				if (NkInput.IsKeyDown(NkKey::NK_D)) {
+				if (NkInput.IsKeyDown(NkKey::NK_Key_D)) {
 					move = move + right;
 				}
 
-				if (NkInput.IsKeyDown(NkKey::NK_A) || NkInput.IsKeyDown(NkKey::NK_Q)) {
+				if (NkInput.IsKeyDown(NkKey::NK_Key_A) || NkInput.IsKeyDown(NkKey::NK_Key_Q)) {
 					move = move - right;
 				}
 
-				if (NkInput.IsKeyDown(NkKey::NK_SPACE)) {
+				if (NkInput.IsKeyDown(NkKey::NK_Key_Space)) {
 					move.y += 1.f;
 				}
 
-				if (NkInput.IsKeyDown(NkKey::NK_C)) {
+				if (NkInput.IsKeyDown(NkKey::NK_Key_C)) {
 					move.y -= 1.f;
 				}
 
@@ -541,26 +541,26 @@ namespace nkentseu {
 							break;
 						}
 						case NkXrActionUsage::NK_XrActionUsage_Menu: {
-							boolValue = NkInput.IsKeyDown(NkKey::NK_TAB);
+							boolValue = NkInput.IsKeyDown(NkKey::NK_Key_Tab);
 							break;
 						}
 						case NkXrActionUsage::NK_XrActionUsage_Move: {
 							// Flèches, PAS ZQSD/WASD : ceux-là appartiennent au
 							// déplacement de la tête simulée — les partager
 							// ferait bouger la tête ET le stick à chaque appui.
-							if (NkInput.IsKeyDown(NkKey::NK_RIGHT)) {
+							if (NkInput.IsKeyDown(NkKey::NK_Key_Right)) {
 								vec2Value.x += 1.f;
 							}
 
-							if (NkInput.IsKeyDown(NkKey::NK_LEFT)) {
+							if (NkInput.IsKeyDown(NkKey::NK_Key_Left)) {
 								vec2Value.x -= 1.f;
 							}
 
-							if (NkInput.IsKeyDown(NkKey::NK_UP)) {
+							if (NkInput.IsKeyDown(NkKey::NK_Key_Up)) {
 								vec2Value.y += 1.f;
 							}
 
-							if (NkInput.IsKeyDown(NkKey::NK_DOWN)) {
+							if (NkInput.IsKeyDown(NkKey::NK_Key_Down)) {
 								vec2Value.y -= 1.f;
 							}
 							break;
@@ -582,23 +582,23 @@ namespace nkentseu {
 							break;
 						}
 						case NkXrActionUsage::NK_XrActionUsage_Grab_Left: {
-							boolValue = NkInput.IsKeyDown(NkKey::NK_LSHIFT);
+							boolValue = NkInput.IsKeyDown(NkKey::NK_Key_Left_Shift);
 							break;
 						}
 						case NkXrActionUsage::NK_XrActionUsage_Move_Right: {
-							if (NkInput.IsKeyDown(NkKey::NK_L)) {
+							if (NkInput.IsKeyDown(NkKey::NK_Key_L)) {
 								vec2Value.x += 1.f;
 							}
 
-							if (NkInput.IsKeyDown(NkKey::NK_J)) {
+							if (NkInput.IsKeyDown(NkKey::NK_Key_J)) {
 								vec2Value.x -= 1.f;
 							}
 
-							if (NkInput.IsKeyDown(NkKey::NK_I)) {
+							if (NkInput.IsKeyDown(NkKey::NK_Key_I)) {
 								vec2Value.y += 1.f;
 							}
 
-							if (NkInput.IsKeyDown(NkKey::NK_K)) {
+							if (NkInput.IsKeyDown(NkKey::NK_Key_K)) {
 								vec2Value.y -= 1.f;
 							}
 							break;

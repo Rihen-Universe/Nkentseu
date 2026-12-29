@@ -461,7 +461,7 @@ void ConfigureRacingWheelMapper(NkGenericHidMapper& mapper, uint64 wheelDeviceId
 // -----------------------------------------------------------------------------
 void OnHidButtonEvent(const NkHidButtonEvent& event, NkGenericHidMapper& mapper) {
 	uint32 logicalButton = 0;
-	NkButtonState state = NkButtonState::NK_RELEASED;
+	NkButtonState state = NkButtonState::NK_ButtonState_Released;
 
 	// Résolution du mapping
 	if (!mapper.MapButtonEvent(event, logicalButton, state)) {
@@ -472,22 +472,22 @@ void OnHidButtonEvent(const NkHidButtonEvent& event, NkGenericHidMapper& mapper)
 	// Dispatch vers le système d'entrée logique
 	switch (logicalButton) {
 		case 0: // Action "A"
-			if (state == NkButtonState::NK_PRESSED) {
+			if (state == NkButtonState::NK_ButtonState_Pressed) {
 				// PlayerInput::Confirm();
 			}
 			break;
 		case 1: // Action "B"
-			if (state == NkButtonState::NK_PRESSED) {
+			if (state == NkButtonState::NK_ButtonState_Pressed) {
 				// PlayerInput::Cancel();
 			}
 			break;
 		case 2: // Action "X"
-			if (state == NkButtonState::NK_PRESSED) {
+			if (state == NkButtonState::NK_ButtonState_Pressed) {
 				// PlayerInput::Interact();
 			}
 			break;
 		case 3: // Action "Y"
-			if (state == NkButtonState::NK_PRESSED) {
+			if (state == NkButtonState::NK_ButtonState_Pressed) {
 				// PlayerInput::Jump();
 			}
 			break;
@@ -552,7 +552,7 @@ void OnHidConnectEvent(const NkHidConnectEvent& event, NkGenericHidMapper& globa
 	const auto deviceId = event.GetDeviceId();
 
 	// Détection du type de périphérique par VID/PID ou usagePage
-	if (info.usagePage == static_cast<uint16>(NkHidUsagePage::NK_HID_PAGE_SIMULATION)) {
+	if (info.usagePage == static_cast<uint16>(NkHidUsagePage::NK_HidUsagePage_Simulation)) {
 		// Configuration automatique pour périphérique de simulation
 		ConfigureRacingWheelMapper(globalMapper, deviceId);
 		NK_LOG_INFO("Mapper configuré pour périphérique simulation: {}", info.name);
@@ -715,7 +715,7 @@ private:
 		}
 
 		uint32 logicalButton = 0;
-		NkButtonState state = NkButtonState::NK_RELEASED;
+		NkButtonState state = NkButtonState::NK_ButtonState_Released;
 
 		if (mHidMapper->MapButtonEvent(event, logicalButton, state)) {
 			// Traitement de l'entrée logique

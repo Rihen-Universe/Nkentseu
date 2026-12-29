@@ -327,7 +327,7 @@ namespace nkentseu {
 	// CapacitÃ©s
 	// =============================================================================
 	NkGraphicsApi NkMetalComputeContext::GetApi() const {
-		return NkGraphicsApi::NK_GFX_API_METAL;
+		return NkGraphicsApi::NK_GraphicsApi_Metal;
 	}
 
 	uint32 NkMetalComputeContext::GetMaxGroupSizeX() const {

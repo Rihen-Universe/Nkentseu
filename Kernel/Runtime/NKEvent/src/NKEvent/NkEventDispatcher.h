@@ -148,7 +148,7 @@ namespace nkentseu {
 			}
 
 			NkEventType::Value GetEventType() const noexcept {
-				return mEvent ? mEvent->GetType() : NkEventType::NK_NONE;
+				return mEvent ? mEvent->GetType() : NkEventType::NK_EventType_None;
 			}
 
 		private:
@@ -243,7 +243,7 @@ namespace nkentseu {
 	// Utilisation typique :
 	//   @code
 	//   // Dans la boucle de jeu
-	//   if (NkInput.IsKeyDown(NkKey::NK_SPACE)) {
+	//   if (NkInput.IsKeyDown(NkKey::NK_Key_Space)) {
 	//       Player::Jump();
 	//   }
 	//
@@ -252,7 +252,7 @@ namespace nkentseu {
 	//   Camera::RotateYaw(yaw);
 	//
 	//   // Input manette pour joueur 0
-	//   if (NkInput.IsGamepadDown(0, NkGamepadButton::NK_GP_SOUTH)) {
+	//   if (NkInput.IsGamepadDown(0, NkGamepadButton::NK_GamepadButton_South)) {
 	//       Player::Fire(0);
 	//   }
 	//   @endcode
@@ -408,7 +408,7 @@ namespace nkentseu {
 	//   Toutes les méthodes étant const, pas de risque de race condition.
 	//   Initialisée inline : pas de problème d'ordre d'initialisation statique.
 	// Utilisation :
-	//   - Accès direct : NkInput.IsKeyDown(NkKey::NK_SPACE)
+	//   - Accès direct : NkInput.IsKeyDown(NkKey::NK_Key_Space)
 	//   - Pas besoin d'instancier : déjà disponible partout après inclusion.
 	// Notes :
 	//   - Les pointeurs internes sont nullptr jusqu'à injection par NkSystem.
@@ -427,21 +427,21 @@ namespace nkentseu {
 	//   Classification des périphériques d'entrée pour NkInputCode.
 	//   Permet d'unifier clavier, souris et manette dans un code générique.
 	// Valeurs :
-	//   - NK_KEYBOARD     : Touches du clavier (NkKey)
-	//   - NK_MOUSE        : Boutons de souris (NkMouseButton)
-	//   - NK_MOUSEWHEEL   : Molette de souris (horizontal/vertical)
-	//   - NK_GAMEPAD      : Boutons de manette (NkGamepadButton)
-	//   - NK_GAMEPAD_AXIS : Axes analogiques de manette (NkGamepadAxis)
+	//   - NK_InputDevice_Keyboard     : Touches du clavier (NkKey)
+	//   - NK_InputDevice_Mouse        : Boutons de souris (NkMouseButton)
+	//   - NK_InputDevice_Mousewheel   : Molette de souris (horizontal/vertical)
+	//   - NK_InputDevice_Gamepad      : Boutons de manette (NkGamepadButton)
+	//   - NK_InputDevice_Gamepad_Axis : Axes analogiques de manette (NkGamepadAxis)
 	// Utilisation :
 	//   - Champ 'device' de NkInputCode pour identification du périphérique.
 	//   - Routage dans NkAxisResolver pour lecture de la valeur appropriée.
 	// -------------------------------------------------------------------------
 	enum class NkInputDevice : uint32 {
-		NK_KEYBOARD = 0,
-		NK_MOUSE = 1,
-		NK_MOUSEWHEEL = 2,
-		NK_GAMEPAD = 3,
-		NK_GAMEPAD_AXIS = 4
+		NK_InputDevice_Keyboard = 0,
+		NK_InputDevice_Mouse = 1,
+		NK_InputDevice_Mousewheel = 2,
+		NK_InputDevice_Gamepad = 3,
+		NK_InputDevice_Gamepad_Axis = 4
 	};
 
 	// -------------------------------------------------------------------------
@@ -467,7 +467,7 @@ namespace nkentseu {
 	//   - Transport dans les callbacks NkActionSubscriber / NkAxisSubscriber.
 	// -------------------------------------------------------------------------
 	struct NkInputCode {
-			NkInputDevice device = NkInputDevice::NK_KEYBOARD;
+			NkInputDevice device = NkInputDevice::NK_InputDevice_Keyboard;
 			uint32 code = 0;
 			uint32 modifier = 0;
 
@@ -480,23 +480,23 @@ namespace nkentseu {
 			}
 
 			static NkInputCode Key(NkKey k, uint32 mod = 0) noexcept {
-				return {NkInputDevice::NK_KEYBOARD, static_cast<uint32>(k), mod};
+				return {NkInputDevice::NK_InputDevice_Keyboard, static_cast<uint32>(k), mod};
 			}
 
 			static NkInputCode Mouse(NkMouseButton b, uint32 mod = 0) noexcept {
-				return {NkInputDevice::NK_MOUSE, static_cast<uint32>(b), mod};
+				return {NkInputDevice::NK_InputDevice_Mouse, static_cast<uint32>(b), mod};
 			}
 
 			static NkInputCode Wheel(bool horizontal = false) noexcept {
-				return {NkInputDevice::NK_MOUSEWHEEL, horizontal ? 1u : 0u, 0};
+				return {NkInputDevice::NK_InputDevice_Mousewheel, horizontal ? 1u : 0u, 0};
 			}
 
 			static NkInputCode Gamepad(NkGamepadButton b, uint32 mod = 0) noexcept {
-				return {NkInputDevice::NK_GAMEPAD, static_cast<uint32>(b), mod};
+				return {NkInputDevice::NK_InputDevice_Gamepad, static_cast<uint32>(b), mod};
 			}
 
 			static NkInputCode GamepadAxis(NkGamepadAxis a) noexcept {
-				return {NkInputDevice::NK_GAMEPAD_AXIS, static_cast<uint32>(a), 0};
+				return {NkInputDevice::NK_InputDevice_Gamepad_Axis, static_cast<uint32>(a), 0};
 			}
 
 			// -----------------------------------------------------------------
@@ -517,18 +517,18 @@ namespace nkentseu {
 			/// @brief Ecrit le code sous la forme « appareil:entree ».
 			NkString ToString() const {
 				switch (device) {
-					case NkInputDevice::NK_MOUSE:
+					case NkInputDevice::NK_InputDevice_Mouse:
 						return NkString("Mouse:") +
 							   NkMouseButtonToString(static_cast<NkMouseButton>(code));
-					case NkInputDevice::NK_MOUSEWHEEL:
+					case NkInputDevice::NK_InputDevice_Mousewheel:
 						return NkString(code == 1u ? "Wheel:H" : "Wheel:V");
-					case NkInputDevice::NK_GAMEPAD:
+					case NkInputDevice::NK_InputDevice_Gamepad:
 						return NkString("Gamepad:") +
 							   NkGamepadButtonCanonicalName(static_cast<NkGamepadButton>(code));
-					case NkInputDevice::NK_GAMEPAD_AXIS:
+					case NkInputDevice::NK_InputDevice_Gamepad_Axis:
 						return NkString("GamepadAxis:") +
 							   NkGamepadAxisCanonicalName(static_cast<NkGamepadAxis>(code));
-					case NkInputDevice::NK_KEYBOARD:
+					case NkInputDevice::NK_InputDevice_Keyboard:
 					default:
 						return NkString("Key:") + NkKeyToString(static_cast<NkKey>(code));
 				}
@@ -567,7 +567,7 @@ namespace nkentseu {
 
 				if (NkInputNameEquals(device, "Mouse")) {
 					const NkMouseButton b = NkMouseButtonFromString(input);
-					if (b == NkMouseButton::NK_MB_UNKNOWN)
+					if (b == NkMouseButton::NK_MouseButton_Unknown)
 						return result;
 					if (valid != nullptr)
 						*valid = true;
@@ -582,7 +582,7 @@ namespace nkentseu {
 				}
 				if (NkInputNameEquals(device, "Gamepad")) {
 					const NkGamepadButton b = NkGamepadButtonFromString(input);
-					if (b == NkGamepadButton::NK_GP_UNKNOWN)
+					if (b == NkGamepadButton::NK_GamepadButton_Unknown)
 						return result;
 					if (valid != nullptr)
 						*valid = true;
@@ -595,7 +595,7 @@ namespace nkentseu {
 				}
 				if (NkInputNameEquals(device, "Key")) {
 					const NkKey k = NkKeyFromString(input);
-					if (k == NkKey::NK_UNKNOWN)
+					if (k == NkKey::NK_Key_Unknown)
 						return result;
 					if (valid != nullptr)
 						*valid = true;
@@ -886,7 +886,7 @@ namespace nkentseu {
 	//   // Association de la touche Espace à "Jump"
 	//   actionMgr.AddCommand(NkActionCommand(
 	//       "Jump",
-	//       NkInputCode::Key(NkKey::NK_SPACE)
+	//       NkInputCode::Key(NkKey::NK_Key_Space)
 	//   ));
 	//
 	//   // Dans la boucle d'événements :
@@ -962,9 +962,9 @@ namespace nkentseu {
 	//   @code
 	//   NkAxisResolver resolver = [](NkInputDevice dev, uint32 code) -> float {
 	//       switch (dev) {
-	//           case NkInputDevice::NK_KEYBOARD:
+	//           case NkInputDevice::NK_InputDevice_Keyboard:
 	//               return NkInput.IsKeyDown(static_cast<NkKey>(code)) ? 1.f : 0.f;
-	//           case NkInputDevice::NK_GAMEPAD_AXIS:
+	//           case NkInputDevice::NK_InputDevice_Gamepad_Axis:
 	//               return NkInput.GamepadAxis(0, static_cast<NkGamepadAxis>(code));
 	//           default:
 	//               return 0.f;
@@ -1023,14 +1023,14 @@ namespace nkentseu {
 	//   // Association du stick gauche X de la manette 0
 	//   axisMgr.AddCommand(NkAxisCommand(
 	//       "MoveHorizontal",
-	//       NkInputCode::GamepadAxis(NkGamepadAxis::NK_GP_AXIS_LX),
+	//       NkInputCode::GamepadAxis(NkGamepadAxis::NK_GamepadAxis_LX),
 	//       1.2f,   // scale: +20% de sensibilité
 	//       0.1f    // minInterval: deadzone de 10%
 	//   ));
 	//
 	//   // Dans la boucle de jeu :
 	//   axisMgr.UpdateAxes([](NkInputDevice dev, uint32 code) -> float {
-	//       if (dev == NkInputDevice::NK_GAMEPAD_AXIS) {
+	//       if (dev == NkInputDevice::NK_InputDevice_Gamepad_Axis) {
 	//           return NkInput.GamepadAxis(0, static_cast<NkGamepadAxis>(code));
 	//       }
 	//       return 0.f;
@@ -1444,7 +1444,7 @@ public:
 
 private:
 	bool OnKeyPress(NkKeyPressEvent& e) {
-		if (e.GetKey() == NkKey::NK_ESCAPE) {
+		if (e.GetKey() == NkKey::NK_Key_Escape) {
 			// UIManager::TogglePause();
 			return true;  // Consommé : ne pas propager
 		}
@@ -1457,8 +1457,8 @@ private:
 	}
 
 	bool OnMouseButton(NkMouseButtonEvent& e) {
-		if (e.GetButton() == NkMouseButton::NK_MB_LEFT
-			&& e.GetState() == NkButtonState::NK_PRESSED) {
+		if (e.GetButton() == NkMouseButton::NK_MouseButton_Left
+			&& e.GetState() == NkButtonState::NK_ButtonState_Pressed) {
 			// StartDrag(e.GetX(), e.GetY());
 		}
 		return false;
@@ -1475,7 +1475,7 @@ private:
 		const auto playerIdx = e.GetGamepadIndex();
 		const auto button = e.GetButton();
 
-		if (button == NkGamepadButton::NK_GP_SOUTH) {
+		if (button == NkGamepadButton::NK_GamepadButton_South) {
 			// Player::Jump(playerIdx);
 		}
 		return false;
@@ -1486,9 +1486,9 @@ private:
 		const auto axis = e.GetAxis();
 		const auto value = e.GetValue();
 
-		if (axis == NkGamepadAxis::NK_GP_AXIS_LX) {
+		if (axis == NkGamepadAxis::NK_GamepadAxis_LX) {
 			// Player::SetHorizontalInput(playerIdx, value);
-		} else if (axis == NkGamepadAxis::NK_GP_AXIS_LY) {
+		} else if (axis == NkGamepadAxis::NK_GamepadAxis_LY) {
 			// Player::SetVerticalInput(playerIdx, value);
 		}
 		return false;
@@ -1504,16 +1504,16 @@ void GameLoop::Update() {
 	float moveX = 0.f;
 	float moveY = 0.f;
 
-	if (NkInput.IsKeyDown(NkKey::NK_A) || NkInput.IsKeyDown(NkKey::NK_LEFT)) {
+	if (NkInput.IsKeyDown(NkKey::NK_Key_A) || NkInput.IsKeyDown(NkKey::NK_Key_Left)) {
 		moveX = -1.f;
 	}
-	if (NkInput.IsKeyDown(NkKey::NK_D) || NkInput.IsKeyDown(NkKey::NK_RIGHT)) {
+	if (NkInput.IsKeyDown(NkKey::NK_Key_D) || NkInput.IsKeyDown(NkKey::NK_Key_Right)) {
 		moveX = +1.f;
 	}
-	if (NkInput.IsKeyDown(NkKey::NK_W) || NkInput.IsKeyDown(NkKey::NK_UP)) {
+	if (NkInput.IsKeyDown(NkKey::NK_Key_W) || NkInput.IsKeyDown(NkKey::NK_Key_Up)) {
 		moveY = +1.f;
 	}
-	if (NkInput.IsKeyDown(NkKey::NK_S) || NkInput.IsKeyDown(NkKey::NK_DOWN)) {
+	if (NkInput.IsKeyDown(NkKey::NK_Key_S) || NkInput.IsKeyDown(NkKey::NK_Key_Down)) {
 		moveY = -1.f;
 	}
 
@@ -1554,12 +1554,12 @@ void GameLoop::Update() {
 		}
 
 		// Mouvement avec stick gauche
-		float lx = NkInput.GamepadAxis(playerIdx, NkGamepadAxis::NK_GP_AXIS_LX);
-		float ly = NkInput.GamepadAxis(playerIdx, NkGamepadAxis::NK_GP_AXIS_LY);
+		float lx = NkInput.GamepadAxis(playerIdx, NkGamepadAxis::NK_GamepadAxis_LX);
+		float ly = NkInput.GamepadAxis(playerIdx, NkGamepadAxis::NK_GamepadAxis_LY);
 		// Player::Move(playerIdx, lx, ly);
 
 		// Action avec bouton SOUTH
-		if (NkInput.IsGamepadDown(playerIdx, NkGamepadButton::NK_GP_SOUTH)) {
+		if (NkInput.IsGamepadDown(playerIdx, NkGamepadButton::NK_GamepadButton_South)) {
 			// Player::Jump(playerIdx);
 		}
 
@@ -1586,12 +1586,12 @@ void SetupActionBindings(NkActionManager& actionMgr) {
 
 	actionMgr.AddCommand(NkActionCommand(
 		"Jump",
-		NkInputCode::Key(NkKey::NK_SPACE)  // Clavier : Espace
+		NkInputCode::Key(NkKey::NK_Key_Space)  // Clavier : Espace
 	));
 
 	actionMgr.AddCommand(NkActionCommand(
 		"Jump",
-		NkInputCode::Gamepad(NkGamepadButton::NK_GP_SOUTH)  // Manette : A/Cross
+		NkInputCode::Gamepad(NkGamepadButton::NK_GamepadButton_South)  // Manette : A/Cross
 	));
 
 	// Action "Fire" : déclenchée par clic gauche ou bouton X de manette
@@ -1599,12 +1599,12 @@ void SetupActionBindings(NkActionManager& actionMgr) {
 
 	actionMgr.AddCommand(NkActionCommand(
 		"Fire",
-		NkInputCode::Mouse(NkMouseButton::NK_MB_LEFT)  // Souris : clic gauche
+		NkInputCode::Mouse(NkMouseButton::NK_MouseButton_Left)  // Souris : clic gauche
 	));
 
 	actionMgr.AddCommand(NkActionCommand(
 		"Fire",
-		NkInputCode::Gamepad(NkGamepadButton::NK_GP_EAST)  // Manette : B/Circle
+		NkInputCode::Gamepad(NkGamepadButton::NK_GamepadButton_East)  // Manette : B/Circle
 	));
 
 	// Action "Pause" : déclenchée par Échap ou bouton Start
@@ -1612,12 +1612,12 @@ void SetupActionBindings(NkActionManager& actionMgr) {
 
 	actionMgr.AddCommand(NkActionCommand(
 		"Pause",
-		NkInputCode::Key(NkKey::NK_ESCAPE)  // Clavier : Échap
+		NkInputCode::Key(NkKey::NK_Key_Escape)  // Clavier : Échap
 	));
 
 	actionMgr.AddCommand(NkActionCommand(
 		"Pause",
-		NkInputCode::Gamepad(NkGamepadButton::NK_GP_START)  // Manette : Start
+		NkInputCode::Gamepad(NkGamepadButton::NK_GamepadButton_Start)  // Manette : Start
 	));
 }
 
@@ -1667,7 +1667,7 @@ void SetupAxisBindings(NkAxisManager& axisMgr) {
 	// Manette : stick gauche X avec scale 1.2 et deadzone 10%
 	axisMgr.AddCommand(NkAxisCommand(
 		"MoveHorizontal",
-		NkInputCode::GamepadAxis(NkGamepadAxis::NK_GP_AXIS_LX),
+		NkInputCode::GamepadAxis(NkGamepadAxis::NK_GamepadAxis_LX),
 		1.2f,   // scale: +20% sensibilité
 		0.1f    // minInterval: deadzone 10%
 	));
@@ -1684,7 +1684,7 @@ void SetupAxisBindings(NkAxisManager& axisMgr) {
 	// Manette : stick droit Y avec inversion et deadzone
 	axisMgr.AddCommand(NkAxisCommand(
 		"LookY",
-		NkInputCode::GamepadAxis(NkGamepadAxis::NK_GP_AXIS_RY),
+		NkInputCode::GamepadAxis(NkGamepadAxis::NK_GamepadAxis_RY),
 		-1.0f,  // scale: inversion pour contrôle "flight stick"
 		0.15f   // minInterval: deadzone 15%
 	));
@@ -1715,25 +1715,25 @@ void GameInputHandler::OnLookY(
 NkAxisResolver BuildDefaultAxisResolver() {
 	return [](NkInputDevice device, uint32 code) -> float {
 		switch (device) {
-			case NkInputDevice::NK_KEYBOARD: {
+			case NkInputDevice::NK_InputDevice_Keyboard: {
 				// Inputs clavier binaires : 0 ou 1
 				const NkKey key = static_cast<NkKey>(code);
 				return NkInput.IsKeyDown(key) ? 1.f : 0.f;
 			}
 
-			case NkInputDevice::NK_MOUSE: {
+			case NkInputDevice::NK_InputDevice_Mouse: {
 				// Boutons souris binaires : 0 ou 1
 				const NkMouseButton btn = static_cast<NkMouseButton>(code);
 				return NkInput.IsMouseDown(btn) ? 1.f : 0.f;
 			}
 
-			case NkInputDevice::NK_GAMEPAD_AXIS: {
+			case NkInputDevice::NK_InputDevice_Gamepad_Axis: {
 				// Axes de manette : valeurs analogiques [-1, +1] ou [0, +1]
 				const NkGamepadAxis axis = static_cast<NkGamepadAxis>(code);
 				return NkInput.GamepadAxis(0, axis);  // Slot joueur 0
 			}
 
-			case NkInputDevice::NK_MOUSEWHEEL: {
+			case NkInputDevice::NK_InputDevice_Mousewheel: {
 				// Molette : code 0 = vertical, 1 = horizontal
 				// Retourne le delta accumulé depuis le dernier appel
 				// (nécessite un état interne ou délégation à NkInput)
@@ -1759,7 +1759,7 @@ void RebindJumpToNewKey(NkActionManager& actionMgr, NkKey newKey) {
 	// Suppression de l'ancienne association (si existante)
 	actionMgr.RemoveCommand(NkActionCommand(
 		"Jump",
-		NkInputCode::Key(NkKey::NK_SPACE)  // Ancienne touche
+		NkInputCode::Key(NkKey::NK_Key_Space)  // Ancienne touche
 	));
 
 	// Ajout de la nouvelle association
@@ -1776,7 +1776,7 @@ void RebindJumpToGamepadButton(NkActionManager& actionMgr, NkGamepadButton newBt
 	// Suppression de l'ancienne association manette
 	actionMgr.RemoveCommand(NkActionCommand(
 		"Jump",
-		NkInputCode::Gamepad(NkGamepadButton::NK_GP_SOUTH)
+		NkInputCode::Gamepad(NkGamepadButton::NK_GamepadButton_South)
 	));
 
 	// Ajout de la nouvelle association
@@ -1800,10 +1800,10 @@ void TestNkInputQuery() {
 	// NkInput.SetGamepadSystem(&mockGamepads);
 
 	// Test clavier : touche non pressée par défaut
-	NK_ASSERT(NkInput.IsKeyDown(NkKey::NK_SPACE) == false);
+	NK_ASSERT(NkInput.IsKeyDown(NkKey::NK_Key_Space) == false);
 
-	// Simulation : mockEvents.keyboard.OnKeyPress(NkKey::NK_SPACE, ...);
-	// NK_ASSERT(NkInput.IsKeyDown(NkKey::NK_SPACE) == true);
+	// Simulation : mockEvents.keyboard.OnKeyPress(NkKey::NK_Key_Space, ...);
+	// NK_ASSERT(NkInput.IsKeyDown(NkKey::NK_Key_Space) == true);
 
 	// Test souris : position par défaut (0,0)
 	NK_ASSERT(NkInput.MouseX() == 0);
@@ -1845,11 +1845,11 @@ public:
 
 			actionMgr->AddCommand(NkActionCommand(
 				"Jump",
-				NkInputCode::Key(NkKey::NK_SPACE)
+				NkInputCode::Key(NkKey::NK_Key_Space)
 			));
 			actionMgr->AddCommand(NkActionCommand(
 				"Jump",
-				NkInputCode::Gamepad(NkGamepadButton::NK_GP_SOUTH)
+				NkInputCode::Gamepad(NkGamepadButton::NK_GamepadButton_South)
 			));
 		}
 
@@ -1858,7 +1858,7 @@ public:
 			axisMgr->CreateAxis("Move", NK_AXIS_SUBSCRIBER(OnMove));
 			axisMgr->AddCommand(NkAxisCommand(
 				"Move",
-				NkInputCode::GamepadAxis(NkGamepadAxis::NK_GP_AXIS_LX),
+				NkInputCode::GamepadAxis(NkGamepadAxis::NK_GamepadAxis_LX),
 				1.0f,
 				0.1f
 			));
@@ -1867,7 +1867,7 @@ public:
 
 	void Update() {
 		// Polling direct pour les inputs critiques (réactivité maximale)
-		if (NkInput.IsKeyDown(NkKey::NK_P)) {
+		if (NkInput.IsKeyDown(NkKey::NK_Key_P)) {
 			// DebugToggle();
 		}
 
@@ -1910,7 +1910,7 @@ private:
 
 	NkAxisResolver BuildDefaultAxisResolver() {
 		return [](NkInputDevice dev, uint32 code) -> float {
-			if (dev == NkInputDevice::NK_GAMEPAD_AXIS) {
+			if (dev == NkInputDevice::NK_InputDevice_Gamepad_Axis) {
 				return NkInput.GamepadAxis(0, static_cast<NkGamepadAxis>(code));
 			}
 			return 0.f;

@@ -13,8 +13,8 @@
 namespace nkentseu {
 	namespace renderer {
 
-		math::NkVec3f NkBrumeCouleurHorizon(const NkSkyParams &ciel) {
-			NkHosekCiel hc;
+		math::NkVec3f NkFogHorizonColor(const NkSkyParams &ciel) {
+			NkHosekSky hc;
 			NkHosekCielPreparer(ciel, hc);
 			const float32 el = 0.05234f; // sin(3 degrés)
 			const float32 co = math::NkSqrt(1.f - el * el);

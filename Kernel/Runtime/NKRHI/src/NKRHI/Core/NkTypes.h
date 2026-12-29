@@ -442,8 +442,8 @@ namespace nkentseu {
 		if (NkFormatIsBlockCompressed(f)) {
 			uint32 bw = 4u, bh = 4u;
 			NkFormatBlockDim(f, bw, bh);
-			const uint32 blocsX = (width + bw - 1u) / bw; // arrondi AU BLOC SUPERIEUR
-			return blocsX * NkFormatBytesPerBlock(f);
+			const uint32 blocksX = (width + bw - 1u) / bw; // arrondi AU BLOC SUPERIEUR
+			return blocksX * NkFormatBytesPerBlock(f);
 		}
 		return width * NkFormatBytesPerPixel(f);
 	}
@@ -464,9 +464,9 @@ namespace nkentseu {
 		if (NkFormatIsBlockCompressed(f)) {
 			uint32 bw = 4u, bh = 4u;
 			NkFormatBlockDim(f, bw, bh);
-			const uint64 blocsX = (width + bw - 1u) / bw;
-			const uint64 blocsY = (height + bh - 1u) / bh;
-			return blocsX * blocsY * NkFormatBytesPerBlock(f);
+			const uint64 blocksX = (width + bw - 1u) / bw;
+			const uint64 blocksY = (height + bh - 1u) / bh;
+			return blocksX * blocksY * NkFormatBytesPerBlock(f);
 		}
 		return uint64(NkFormatRowPitch(f, width)) * uint64(height);
 	}

@@ -28,7 +28,7 @@
 //  les voit.
 //  LE RANGEMENT : 2 tranches par sonde, AJOUTEES au volume des sondes apres la carte de lumiere (memes W et H) : aucune
 //  liaison de plus. Tranche paire : le niveau 0 (N x N texels, octaedre, bord d'un texel) ; tranche impaire : les niveaux
-//  1 a kSrNiveaux - 1 (N / 2^k), puis la place de la sonde. rgb = radiance ; a = 1 / distance (m).
+//  1 a kSrLevels - 1 (N / 2^k), puis la place de la sonde. rgb = radiance ; a = 1 / distance (m).
 // =============================================================================
 
 #include "NKCore/NkTypes.h"
@@ -39,32 +39,32 @@
 namespace nkentseu {
 	namespace renderer {
 
-		constexpr int32 kSrNiveaux = 6; ///< niveaux de flou, le net compris
+		constexpr int32 kSrLevels = 6; ///< niveaux de flou, le net compris
 		constexpr int32 kSrMax = 32;	///< sondes au plus (la boucle du nuanceur)
 
 		/**
 		 * @brief Les réglages des sondes de reflet : nombre, rayons, part de ciel, dégagement, yeux, et les
 		 *        options datées (énergie des pics, lampes, flou par seaux, complément).
 		 */
-		struct NkSrReglages {
-				int32 nombre = 16;		  ///< sondes demandees
-				int32 rayons = 64;		  ///< rayons par texel du niveau 0
+		struct NkSrSettings {
+				int32 number = 16;		  ///< sondes demandees
+				int32 rays = 64;		  ///< rayons par texel du niveau 0
 				float32 cielMax = 0.25f;  ///< au-dela de cette part de ciel, une place est DEHORS : pas de sonde de reflet
 				float32 degage = 0.35f;	  ///< metres libres autour d'une sonde
 				NkVector<float32> yeux;	  ///< trois flottants par oeil : les vues, les etapes d'une visite
-				/// (15/12/2026, rendu-tr-socle-12) L'ENERGIE DES PICS. L'indirect d'un mur arrive par de rares rayons tres clairs (la
+				/// (15/12/2026) L'ENERGIE DES PICS. L'indirect d'un mur arrive par de rares rayons tres clairs (la
 				/// tache de soleil, 2 % de la sphere) : borner chaque texel a six fois la moyenne de ses autres rayons en jetait les
 				/// deux tiers (boule d'or de la piece d'essai : 0,39 du traceur). Vrai : ce que la borne retire est rendu aux texels
 				/// voisins (un pave du seizieme de la carte), sans point brillant ni perte. Faux (le defaut) : comme avant, au bit.
 				bool energie = false;
-				/// (22/12/2026, rendu-tr-socle-27) LES LAMPES POSEES DANS L'IMAGE (NkTcSources, la scene du traceur). Vrai (le defaut) :
+				/// (22/12/2026) LES LAMPES POSEES DANS L'IMAGE (NkTcSources, la scene du traceur). Vrai (le defaut) :
 				/// comme avant, au bit. Faux : aucune, et la scene du traceur n'est pas lue -- les sondes de la lumiere vive
-				/// (NkVxSondesCuire) : leurs lampes sont celles de l'image, dont le reflet net vient deja de la lumiere directe.
+				/// (NkVxProbesBake) : leurs lampes sont celles de l'image, dont le reflet net vient deja de la lumiere directe.
 				bool lampes = true;
-				/// (22/12/2026, rendu-tr-socle-27) LE FLOU DES NIVEAUX PAR SEAUX : les memes poids, la meme coupe, sans lire toute la
+				/// (22/12/2026) LE FLOU DES NIVEAUX PAR SEAUX : les memes poids, la meme coupe, sans lire toute la
 				/// source pour chaque texel (2,2 s -> quelques dixiemes pour 16 sondes de cote 192). Faux (le defaut) : comme avant, au bit.
-				bool flouSeaux = false;
-				/// (22/12/2026, rendu-tr-socle-27) TOUJOURS min(completer, kSrMax) sondes au moins : celles que la piece n'a pas placees
+				bool blurBuckets = false;
+				/// (22/12/2026) TOUJOURS min(completer, kSrMax) sondes au moins : celles que la piece n'a pas placees
 				/// sont vides, loin et aveugles (le nuanceur ne les prend jamais) ; la taille du volume ne depend alors que de la grille,
 				/// et la lumiere vive cree sa texture au chargement. 0 (le defaut) : les seules placees, comme avant, au bit.
 				int32 completer = 0;
@@ -75,9 +75,9 @@ namespace nkentseu {
 		 */
 		struct NkSrStats {
 				float64 ms = 0.0;
-				uint64 rayons = 0;
-				int32 candidates = 0, sondes = 0, cote = 0;
-				int32 lampesVues = 0; ///< lampes posees, toutes sondes confondues
+				uint64 rays = 0;
+				int32 candidates = 0, sondes = 0, side = 0;
+				int32 seenLamps = 0; ///< lampes posees, toutes sondes confondues
 		};
 
 		/**
@@ -86,7 +86,7 @@ namespace nkentseu {
 		 * @param H La hauteur des tranches.
 		 * @return Un multiple de 32, 256 au plus ; 0 si les tranches sont trop petites.
 		 */
-		int32 NkSrCote(int32 W, int32 H);
+		int32 NkSrSide(int32 W, int32 H);
 
 		/**
 		 * @brief Choisit les places des sondes de reflet.
@@ -99,43 +99,43 @@ namespace nkentseu {
 		 * @param candidates Reçoit le nombre de places candidates (peut être nul).
 		 * @return Le nombre de places choisies.
 		 */
-		int32 NkSrPlacer(const NkSdVolume &v, const NkSrReglages &r, NkVector<float32> &pos, int32 *candidates = nullptr);
+		int32 NkSrPlacer(const NkSdVolume &v, const NkSrSettings &r, NkVector<float32> &pos, int32 *candidates = nullptr);
 
 		/**
 		 * @brief Cuit les sondes de reflet sur la scene PREPAREE du traceur et les ajoute au volume (`v.D` et
 		 *        `v.reflets` grandissent), avec les lampes de cette scene (NkTcSources).
 		 * @param r Les réglages des sondes de reflet.
 		 * @param sondes Les réglages des sondes d'irradiance.
-		 * @param rayonsLot Comme NkClCuire : le traceur de la carte graphique ; nul ou refusé, le processeur.
+		 * @param batchRays Comme NkClBake : le traceur de la carte graphique ; nul ou refusé, le processeur.
 		 * @param v Le volume, qui grandit.
 		 * @param st Reçoit le compte rendu (peut être nul).
-		 * @param groupe Le groupe de fils de calcul (peut être nul).
+		 * @param group Le groupe de fils de calcul (peut être nul).
 		 * @return false si les réglages ou le volume ne conviennent pas (aucune tranche, volume déjà doté de
 		 *         reflets, trop de tranches), si aucune place n'est choisie, ou si un lot échoue.
 		 */
-		bool NkSrCuire(const NkSrReglages &r, const NkSdReglages &sondes,
-					   bool (*rayonsLot)(const float32 *, int32, const float32 *, int32, const uint64 *, float32,
-										 const NkTcReglages &, float32 *, float32 *, uint8 *, uint64 *),
-					   NkSdVolume &v, NkSrStats *st, threading::NkThreadPool *groupe = nullptr);
+		bool NkSrBake(const NkSrSettings &r, const NkSdSettings &sondes,
+					   bool (*batchRays)(const float32 *, int32, const float32 *, int32, const uint64 *, float32,
+										 const NkTcSettings &, float32 *, float32 *, uint8 *, uint64 *),
+					   NkSdVolume &v, NkSrStats *st, threading::NkThreadPool *group = nullptr);
 
 		/**
-		 * @brief Écrit les sondes de reflet dans un fichier (comme NkClEcrire).
-		 * @param chemin Le chemin du fichier.
-		 * @param cle La clé de la carte de lumière (NkClCle), mêlée aux réglages d'ici.
+		 * @brief Écrit les sondes de reflet dans un fichier (comme NkClWrite).
+		 * @param path Le chemin du fichier.
+		 * @param key La clé de la carte de lumière (NkClKey), mêlée aux réglages d'ici.
 		 * @param r Les réglages.
 		 * @param v Le volume, qui doit porter des reflets.
 		 * @return false si le chemin est vide, si le volume n'a pas de reflets, ou si l'écriture échoue.
 		 */
-		bool NkSrEcrire(const char *chemin, uint64 cle, const NkSrReglages &r, const NkSdVolume &v);
+		bool NkSrWrite(const char *path, uint64 key, const NkSrSettings &r, const NkSdVolume &v);
 		/**
 		 * @brief Relit les sondes de reflet d'un fichier (comme NkClRelire).
-		 * @param chemin Le chemin du fichier.
-		 * @param cle La clé de la carte de lumière (NkClCle), mêlée aux réglages d'ici.
+		 * @param path Le chemin du fichier.
+		 * @param key La clé de la carte de lumière (NkClKey), mêlée aux réglages d'ici.
 		 * @param r Les réglages.
 		 * @param v Le volume, sans reflets encore, qui les reçoit.
 		 * @return false si le fichier manque, ou si son en-tête, sa clé ou sa taille ne correspondent pas.
 		 */
-		bool NkSrRelire(const char *chemin, uint64 cle, const NkSrReglages &r, NkSdVolume &v);
+		bool NkSrRelire(const char *path, uint64 key, const NkSrSettings &r, NkSdVolume &v);
 
 	} // namespace renderer
 } // namespace nkentseu

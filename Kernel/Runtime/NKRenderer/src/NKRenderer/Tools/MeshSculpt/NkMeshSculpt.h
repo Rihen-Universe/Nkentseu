@@ -160,7 +160,7 @@ namespace nkentseu {
 		 * @brief La mutation du masque, lue en un seul endroit pour les brosses et l'outil Transform.
 		 * @return true si NK_MASQUE_IGNORE=1 : les poids du masque sont ignorés.
 		 */
-		bool NkSculptMasqueIgnore() noexcept;
+		bool NkSculptMaskIgnored() noexcept;
 
 		/**
 		 * @brief Applique un trait de brosse au maillage ; un trait nul (force nulle, vide ou hors du maillage)

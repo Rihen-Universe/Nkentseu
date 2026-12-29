@@ -77,8 +77,8 @@ TEST_CASE(NKCanvasSpriteSheet, S3_Names) {
 	g.lines = 1;
 	NkSpriteSheet s;
 	s.BuildGrid(90, 30, g);
-	const char *noms[2] = {"Burger", "Pizza"};
-	s.SetNames(noms, 2);
+	const char *names[2] = {"Burger", "Pizza"};
+	s.SetNames(names, 2);
 	ASSERT_TRUE(s.Find("Burger") != nullptr);
 	ASSERT_EQUAL(0, s.Find("Burger")->left);
 	ASSERT_EQUAL(30, s.Find("Pizza")->left);
@@ -119,8 +119,8 @@ TEST_CASE(NKCanvasSpriteSheet, S4_SyntheticDetection) {
 TEST_CASE(NKCanvasSpriteSheet, S5_RealSheets) {
 	const char *p1 = env::GetEnvVar("NK_PLANCHE_1");
 	const char *p2 = env::GetEnvVar("NK_PLANCHE_2");
-	const char *sortie = env::GetEnvVar("NK_PLANCHE_SORTIE");
-	const math::NkColor blanc(255, 255, 255, 255);
+	const char *output = env::GetEnvVar("NK_PLANCHE_SORTIE");
+	const math::NkColor white(255, 255, 255, 255);
 	if (p1 != nullptr) {
 		NkImage im;
 		ASSERT_TRUE(im.Load(p1, 4));
@@ -137,9 +137,9 @@ TEST_CASE(NKCanvasSpriteSheet, S5_RealSheets) {
 		g.usefulH = 0.76f;
 		NkSpriteSheet s;
 		ASSERT_EQUAL(16, s.BuildGrid(im.Width(), im.Height(), g));
-		const char *noms[16] = {"Burger", "Ice Cream", "Salad", "Donut", "Pizza", "Croissant", "Fried Eggs", "Fries",
+		const char *names[16] = {"Burger", "Ice Cream", "Salad", "Donut", "Pizza", "Croissant", "Fried Eggs", "Fries",
 								"French bread", "Pancake", "Noodles", "Hot Dog", "Cheese", "Bread", "Sandwich", "Milk"};
-		s.SetNames(noms, 16);
+		s.SetNames(names, 16);
 		NkSheetGrid brute = g; // les cases entieres, pour verifier l'exclusion
 		brute.usefulX = 0.f;
 		brute.usefulY = 0.f;
@@ -147,30 +147,30 @@ TEST_CASE(NKCanvasSpriteSheet, S5_RealSheets) {
 		brute.usefulH = 1.f;
 		NkSpriteSheet cases;
 		cases.BuildGrid(im.Width(), im.Height(), brute);
-		s.Tighten(im, blanc, 60);
+		s.Tighten(im, white, 60);
 		for (int32 i = 0; i < 16; ++i) {
 			const math::NkRect2i r = s.Get(i)->rect;
 			const math::NkRect2i c = cases.Get(i)->rect;
 			ASSERT_TRUE(r.width >= 30 && r.height >= 30);
 			ASSERT_TRUE(r.left >= c.left + static_cast<int32>(0.30f * static_cast<float32>(c.width)));
 			ASSERT_TRUE(r.top + r.height <= c.top + static_cast<int32>(0.81f * static_cast<float32>(c.height)));
-			if (sortie != nullptr) {
+			if (output != nullptr) {
 				NkImage rec = im.Crop(r.left, r.top, r.width, r.height);
-				char chemin[400];
+				char path[400];
 				int32 k = 0;
-				for (; sortie[k] != 0 && k < 380; ++k) {
-					chemin[k] = sortie[k];
+				for (; output[k] != 0 && k < 380; ++k) {
+					path[k] = output[k];
 				}
-				chemin[k++] = '/';
-				chemin[k++] = 'a';
-				chemin[k++] = static_cast<char>('0' + i / 10);
-				chemin[k++] = static_cast<char>('0' + i % 10);
-				chemin[k++] = '.';
-				chemin[k++] = 'p';
-				chemin[k++] = 'n';
-				chemin[k++] = 'g';
-				chemin[k] = 0;
-				rec.Save(chemin);
+				path[k++] = '/';
+				path[k++] = 'a';
+				path[k++] = static_cast<char>('0' + i / 10);
+				path[k++] = static_cast<char>('0' + i % 10);
+				path[k++] = '.';
+				path[k++] = 'p';
+				path[k++] = 'n';
+				path[k++] = 'g';
+				path[k] = 0;
+				rec.Save(path);
 			}
 		}
 	}
@@ -178,7 +178,7 @@ TEST_CASE(NKCanvasSpriteSheet, S5_RealSheets) {
 		NkImage im;
 		ASSERT_TRUE(im.Load(p2, 4));
 		NkSpriteSheet s;
-		ASSERT_EQUAL(72, s.BuildAuto(im, blanc, 45, 12, 8));
+		ASSERT_EQUAL(72, s.BuildAuto(im, white, 45, 12, 8));
 	}
 }
 

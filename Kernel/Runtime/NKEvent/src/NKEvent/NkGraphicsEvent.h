@@ -7,7 +7,7 @@
 //   Définition de la hiérarchie des événements liés au rendu graphique et
 //   à la gestion du contexte GPU au sein du moteur NkEntseu.
 //
-// Catégorie : NK_CAT_GRAPHICS
+// Catégorie : NK_EventCategory_Graphics
 //
 // Responsabilités :
 //   - Fournir des types d'événements fortement typés pour le cycle de vie
@@ -72,23 +72,23 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	inline const char *NkGraphicsApiToString(NkGraphicsApi api) noexcept {
 		switch (api) {
-			case NkGraphicsApi::NK_GFX_API_OPENGL:
+			case NkGraphicsApi::NK_GraphicsApi_OpenGL:
 				return "OpenGL";
-			case NkGraphicsApi::NK_GFX_API_OPENGLES:
+			case NkGraphicsApi::NK_GraphicsApi_OpenGLES:
 				return "OpenGLES";
-			case NkGraphicsApi::NK_GFX_API_VULKAN:
+			case NkGraphicsApi::NK_GraphicsApi_Vulkan:
 				return "Vulkan";
-			case NkGraphicsApi::NK_GFX_API_DX11:
+			case NkGraphicsApi::NK_GraphicsApi_DX11:
 				return "D3D11";
-			case NkGraphicsApi::NK_GFX_API_DX12:
+			case NkGraphicsApi::NK_GraphicsApi_DX12:
 				return "D3D12";
-			case NkGraphicsApi::NK_GFX_API_METAL:
+			case NkGraphicsApi::NK_GraphicsApi_Metal:
 				return "Metal";
-			case NkGraphicsApi::NK_GFX_API_WEBGL:
+			case NkGraphicsApi::NK_GraphicsApi_WebGL:
 				return "WebGL";
-			case NkGraphicsApi::NK_GFX_API_WEBGPU:
+			case NkGraphicsApi::NK_GraphicsApi_WebGPU:
 				return "WebGPU";
-			case NkGraphicsApi::NK_GFX_API_SOFTWARE:
+			case NkGraphicsApi::NK_GraphicsApi_Software:
 				return "Software";
 			default:
 				return "None";
@@ -102,12 +102,12 @@ namespace nkentseu {
 	//   Niveaux de pression mémoire GPU utilisés pour signaler l'état de la
 	//   mémoire vidéo et déclencher des stratégies de libération adaptatives.
 	// Valeurs :
-	//   - NK_GPU_MEM_NORMAL   : Mémoire suffisante, aucun action requise.
-	//   - NK_GPU_MEM_LOW      : Avertissement, libérer les caches non essentiels.
-	//   - NK_GPU_MEM_CRITICAL : Urgence, libérer toutes ressources temporaires.
-	//   - NK_GPU_MEM_MAX      : Valeur sentinelle pour les itérations.
+	//   - NK_GpuMemoryLevel_Normal   : Mémoire suffisante, aucun action requise.
+	//   - NK_GpuMemoryLevel_Low      : Avertissement, libérer les caches non essentiels.
+	//   - NK_GpuMemoryLevel_Critical : Urgence, libérer toutes ressources temporaires.
+	//   - NK_GpuMemoryLevel_Max      : Valeur sentinelle pour les itérations.
 	// -------------------------------------------------------------------------
-	enum class NkGpuMemoryLevel : uint32 { NK_GPU_MEM_NORMAL = 0, NK_GPU_MEM_LOW, NK_GPU_MEM_CRITICAL, NK_GPU_MEM_MAX };
+	enum class NkGpuMemoryLevel : uint32 { NK_GpuMemoryLevel_Normal = 0, NK_GpuMemoryLevel_Low, NK_GpuMemoryLevel_Critical, NK_GpuMemoryLevel_Max };
 
 	// =========================================================================
 	// Section : Hiérarchie des classes d'événements graphiques
@@ -122,13 +122,13 @@ namespace nkentseu {
 	// Héritage :
 	//   - Public : NkEvent
 	// Catégorie :
-	//   - NK_CAT_GRAPHICS (via macro NK_EVENT_CATEGORY_FLAGS)
+	//   - NK_EventCategory_Graphics (via macro NK_EVENT_CATEGORY_FLAGS)
 	// Utilisation :
 	//   Ne pas instancier directement. Utiliser les classes dérivées.
 	// -------------------------------------------------------------------------
 	class NkGraphicsEvent : public NkEvent {
 		public:
-			NK_EVENT_CATEGORY_FLAGS(NkEventCategory::NK_CAT_GRAPHICS)
+			NK_EVENT_CATEGORY_FLAGS(NkEventCategory::NK_EventCategory_Graphics)
 
 		protected:
 			explicit NkGraphicsEvent(uint64 windowId = 0) noexcept : NkEvent(windowId) {
@@ -149,7 +149,7 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	class NkGraphicsContextReadyEvent final : public NkGraphicsEvent {
 		public:
-			NK_EVENT_TYPE_FLAGS(NK_APP_RENDER)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_App_Render)
 
 			NkGraphicsContextReadyEvent(NkGraphicsApi api, uint32 width, uint32 height, uint64 windowId = 0) noexcept
 				: NkGraphicsEvent(windowId), mApi(api), mWidth(width), mHeight(height) {
@@ -176,7 +176,7 @@ namespace nkentseu {
 			}
 
 		private:
-			NkGraphicsApi mApi = NkGraphicsApi::NK_GFX_API_NONE;
+			NkGraphicsApi mApi = NkGraphicsApi::NK_GraphicsApi_None;
 			uint32 mWidth = 0;
 			uint32 mHeight = 0;
 	};
@@ -196,7 +196,7 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	class NkGraphicsContextLostEvent final : public NkGraphicsEvent {
 		public:
-			NK_EVENT_TYPE_FLAGS(NK_APP_CLOSE)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_App_Close)
 
 			NkGraphicsContextLostEvent(NkString reason = {}, uint64 windowId = 0)
 				: NkGraphicsEvent(windowId), mReason(traits::NkMove(reason)) {
@@ -231,7 +231,7 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	class NkGraphicsContextResizeEvent final : public NkGraphicsEvent {
 		public:
-			NK_EVENT_TYPE_FLAGS(NK_APP_UPDATE)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_App_Update)
 
 			NkGraphicsContextResizeEvent(uint32 width, uint32 height, uint32 prevW = 0, uint32 prevH = 0,
 										 uint64 windowId = 0) noexcept
@@ -286,7 +286,7 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	class NkGraphicsFrameBeginEvent final : public NkGraphicsEvent {
 		public:
-			NK_EVENT_TYPE_FLAGS(NK_APP_TICK)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_App_Tick)
 
 			NkGraphicsFrameBeginEvent(uint64 frameIndex = 0, uint32 frameInFlight = 0, uint64 windowId = 0) noexcept
 				: NkGraphicsEvent(windowId), mFrameIndex(frameIndex), mFrameInFlight(frameInFlight) {
@@ -327,7 +327,7 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	class NkGraphicsFrameEndEvent final : public NkGraphicsEvent {
 		public:
-			NK_EVENT_TYPE_FLAGS(NK_APP_LAUNCH)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_App_Launch)
 
 			NkGraphicsFrameEndEvent(uint64 frameIndex = 0, float64 gpuTimeMs = 0.0, float64 cpuTimeMs = 0.0,
 									uint64 windowId = 0) noexcept
@@ -375,7 +375,7 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	class NkGraphicsGpuMemoryEvent final : public NkGraphicsEvent {
 		public:
-			NK_EVENT_TYPE_FLAGS(NK_APP_TICK)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_App_Tick)
 
 			NkGraphicsGpuMemoryEvent(NkGpuMemoryLevel level, uint32 availableMb = 0, uint32 totalMb = 0,
 									 uint64 windowId = 0) noexcept
@@ -405,11 +405,11 @@ namespace nkentseu {
 			}
 
 			bool IsCritical() const noexcept {
-				return mLevel == NkGpuMemoryLevel::NK_GPU_MEM_CRITICAL;
+				return mLevel == NkGpuMemoryLevel::NK_GpuMemoryLevel_Critical;
 			}
 
 		private:
-			NkGpuMemoryLevel mLevel = NkGpuMemoryLevel::NK_GPU_MEM_NORMAL;
+			NkGpuMemoryLevel mLevel = NkGpuMemoryLevel::NK_GpuMemoryLevel_Normal;
 			uint32 mAvailableMb = 0;
 			uint32 mTotalMb = 0;
 	};
@@ -426,7 +426,7 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	class NkGraphicsVSyncEvent final : public NkGraphicsEvent {
 		public:
-			NK_EVENT_TYPE_FLAGS(NK_APP_RENDER)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_App_Render)
 
 			NkGraphicsVSyncEvent(uint32 displayIndex = 0, uint32 refreshRateHz = 60, uint64 windowId = 0) noexcept
 				: NkGraphicsEvent(windowId), mDisplayIndex(displayIndex), mRefreshRateHz(refreshRateHz) {
@@ -539,12 +539,12 @@ void OnGraphicsFrameEnd(const NkGraphicsFrameEndEvent& event) {
 // -----------------------------------------------------------------------------
 void OnGpuMemoryPressure(const NkGraphicsGpuMemoryEvent& event) {
 	switch (event.GetLevel()) {
-		case NkGpuMemoryLevel::NK_GPU_MEM_LOW:
+		case NkGpuMemoryLevel::NK_GpuMemoryLevel_Low:
 			// Libération des caches de textures non utilisées récemment
 			// TextureCache::Trim(0.3f); // Libérer 30% du cache
 			break;
 
-		case NkGpuMemoryLevel::NK_GPU_MEM_CRITICAL:
+		case NkGpuMemoryLevel::NK_GpuMemoryLevel_Critical:
 			// Libération agressive : LOD minimum, suppression des assets hors écran
 			// TextureCache::Trim(0.7f);
 			// MeshPool::ReleaseUnused();
@@ -558,7 +558,7 @@ void OnGpuMemoryPressure(const NkGraphicsGpuMemoryEvent& event) {
 
 	NK_LOG_INFO(
 		"Mémoire GPU : {} ({}/{} MB)",
-		event.GetLevel() == NkGpuMemoryLevel::NK_GPU_MEM_CRITICAL ? "CRITIQUE" : "ATTENTION",
+		event.GetLevel() == NkGpuMemoryLevel::NK_GpuMemoryLevel_Critical ? "CRITIQUE" : "ATTENTION",
 		event.GetAvailableMb(),
 		event.GetTotalMb()
 	);
@@ -630,7 +630,7 @@ void RegisterGraphicsEventListeners(NkEventManager& eventManager) {
 void DispatchTestGraphicsEvents(NkEventManager& eventManager) {
 	// Simulation d'un contexte OpenGL 1920x1080 prêt
 	NkGraphicsContextReadyEvent readyEvent(
-		NkGraphicsApi::NK_GFX_API_OPENGL,
+		NkGraphicsApi::NK_GraphicsApi_OpenGL,
 		1920,
 		1080,
 		1 // windowId
@@ -649,7 +649,7 @@ void DispatchTestGraphicsEvents(NkEventManager& eventManager) {
 
 	// Simulation d'une alerte mémoire critique
 	NkGraphicsGpuMemoryEvent memoryEvent(
-		NkGpuMemoryLevel::NK_GPU_MEM_CRITICAL,
+		NkGpuMemoryLevel::NK_GpuMemoryLevel_Critical,
 		128,    // 128 Mo disponibles
 		2048,   // 2 Go totaux
 		1       // windowId

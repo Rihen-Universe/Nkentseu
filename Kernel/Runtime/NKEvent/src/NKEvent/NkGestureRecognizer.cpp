@@ -375,12 +375,12 @@ namespace nkentseu {
 				duration <= static_cast<float64>(mConfig.swipeMaxMs)) {
 				const float32 speed = static_cast<float32>(path * 1000.0 / duration);
 				if (speed >= mConfig.swipeMinSpeed) {
-					NkSwipeDirection dir = NkSwipeDirection::NK_SWIPE_NONE;
+					NkSwipeDirection dir = NkSwipeDirection::NK_SwipeDirection_None;
 					if (math::NkFabs(mTravelX) >= math::NkFabs(mTravelY)) {
-						dir = mTravelX > 0.f ? NkSwipeDirection::NK_SWIPE_RIGHT : NkSwipeDirection::NK_SWIPE_LEFT;
+						dir = mTravelX > 0.f ? NkSwipeDirection::NK_SwipeDirection_Right : NkSwipeDirection::NK_SwipeDirection_Left;
 					} else {
 						// y vers le BAS : un doigt qui monte a un trajet negatif.
-						dir = mTravelY > 0.f ? NkSwipeDirection::NK_SWIPE_DOWN : NkSwipeDirection::NK_SWIPE_UP;
+						dir = mTravelY > 0.f ? NkSwipeDirection::NK_SwipeDirection_Down : NkSwipeDirection::NK_SwipeDirection_Up;
 					}
 					NkGestureSwipeEvent e(dir, speed, mMaxFingers, mWindowId);
 					Emit(e);
@@ -434,8 +434,8 @@ namespace nkentseu {
 		const NkCallGuard guard(mInCall);
 		mEmittedThisCall = 0;
 		const NkEventType::Value type = event.GetType();
-		if (type != NkEventType::NK_TOUCH_BEGIN && type != NkEventType::NK_TOUCH_MOVE &&
-			type != NkEventType::NK_TOUCH_END && type != NkEventType::NK_TOUCH_CANCEL) {
+		if (type != NkEventType::NK_EventType_Touch_Begin && type != NkEventType::NK_EventType_Touch_Move &&
+			type != NkEventType::NK_EventType_Touch_End && type != NkEventType::NK_EventType_Touch_Cancel) {
 			return 0;
 		}
 		const NkTouchEvent &touch = static_cast<const NkTouchEvent &>(event);
@@ -449,7 +449,7 @@ namespace nkentseu {
 		// ⚠️ L'ANNULATION EFFACE TOUT, quel que soit le contenu de l'evenement :
 		//    Android n'y met que le premier doigt, alors que le systeme a repris
 		//    TOUS les contacts. Aucun geste ne part d'une sequence annulee.
-		if (type == NkEventType::NK_TOUCH_CANCEL) {
+		if (type == NkEventType::NK_EventType_Touch_Cancel) {
 			for (uint32 i = 0; i < NK_MAX_TOUCH_POINTS; ++i) {
 				mContacts[i].active = false;
 			}
@@ -462,7 +462,7 @@ namespace nkentseu {
 
 		const uint32 n = touch.GetNumTouches();
 
-		if (type == NkEventType::NK_TOUCH_BEGIN) {
+		if (type == NkEventType::NK_EventType_Touch_Begin) {
 			const bool wasEmpty = (mCount == 0);
 			bool added = false;
 			for (uint32 k = 0; k < n; ++k) {
@@ -508,7 +508,7 @@ namespace nkentseu {
 		}
 		ProcessMotion(timeMs);
 
-		if (type == NkEventType::NK_TOUCH_END) {
+		if (type == NkEventType::NK_EventType_Touch_End) {
 			bool removed = false;
 			for (uint32 k = 0; k < n; ++k) {
 				const int32 slot = FindContact(touch.GetTouch(k).id);

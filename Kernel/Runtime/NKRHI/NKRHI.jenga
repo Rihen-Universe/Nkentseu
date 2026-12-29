@@ -82,7 +82,7 @@ with project("NKRHI"):
 
     with filter("system:macOS || system:iOS"):
         files(["src/NKRHI/Metal/**.mm"])
-    # Contexte NSOpenGL 4.1 core du device GL (NkOpenglContexteApple.mm) :
+    # Contexte NSOpenGL 4.1 core du device GL (NkOpenglAppleContext.mm) :
     # macOS seulement, garde par NKENTSEU_PLATFORM_MACOS dans le fichier.
     with filter("system:macOS"):
         files(["src/NKRHI/Opengl/**.mm"])

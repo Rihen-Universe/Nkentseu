@@ -11,22 +11,22 @@ namespace nkentseu {
 	namespace renderer {
 
 		namespace {
-			bool MutationCube(const char *nom) noexcept {
+			bool MutationCube(const char *name) noexcept {
 				const char *m = env::GetEnvVar("NK_CUBE_MUTATION");
-				return m != nullptr && NkString(m) == NkString(nom);
+				return m != nullptr && NkString(m) == NkString(name);
 			}
 		} // namespace
 
 		void NkCubeAtlasCase(uint32 face, float32 &umin, float32 &vmin, float32 &umax, float32 &vmax) noexcept {
 			const uint32 f = face < NK_CUBE_FACES ? face : NK_CUBE_FACES - 1;
-			const float32 colonne = static_cast<float32>(f % NK_CUBE_ATLAS_COLONNES);
-			const float32 ligne = static_cast<float32>(f / NK_CUBE_ATLAS_COLONNES);
+			const float32 column = static_cast<float32>(f % NK_CUBE_ATLAS_COLONNES);
+			const float32 line = static_cast<float32>(f / NK_CUBE_ATLAS_COLONNES);
 			// Un demi-texel de chaque cote : un texel entier entre deux cases voisines.
 			const float32 marge = 0.5f / static_cast<float32>(NK_CUBE_ATLAS_TEXELS);
-			umin = colonne / static_cast<float32>(NK_CUBE_ATLAS_COLONNES) + marge;
-			umax = (colonne + 1.f) / static_cast<float32>(NK_CUBE_ATLAS_COLONNES) - marge;
-			vmin = ligne / static_cast<float32>(NK_CUBE_ATLAS_LIGNES) + marge;
-			vmax = (ligne + 1.f) / static_cast<float32>(NK_CUBE_ATLAS_LIGNES) - marge;
+			umin = column / static_cast<float32>(NK_CUBE_ATLAS_COLONNES) + marge;
+			umax = (column + 1.f) / static_cast<float32>(NK_CUBE_ATLAS_COLONNES) - marge;
+			vmin = line / static_cast<float32>(NK_CUBE_ATLAS_ROWS) + marge;
+			vmax = (line + 1.f) / static_cast<float32>(NK_CUBE_ATLAS_ROWS) - marge;
 		}
 
 		NkVec2f NkCubeAtlasUV(uint32 face, const NkVec2f &uvFace) noexcept {
@@ -53,7 +53,7 @@ namespace nkentseu {
 					uvs[v].x = 1.f - uvs[v].x; // contre-epreuve : uv n'est plus celui d'avant
 			}
 			// « uv2-ancien » : uv2 = {0, 0} comme avant, pour comparer l'image du cube avant et apres (meme binaire).
-			const bool ancienUv2 = MutationCube("uv2-ancien");
+			const bool oldUv2 = MutationCube("uv2-ancien");
 			// PackColor(255, 255, 255) de NkMeshSystem.cpp : a << 24 | b << 16 | g << 8 | r.
 			const uint32 white = (255u << 24) | (255u << 16) | (255u << 8) | 255u;
 			sommets.Clear();
@@ -72,7 +72,7 @@ namespace nkentseu {
 					// sa case : la peinture sur le modele de Nogee ecrit dans uv2, sans toucher a `uv`, que les
 					// materiaux qui se repetent sur les cubes (PV3DE, Tutoriels3D, Sandbox...) lisent.
 					vt.uv2 = NkCubeAtlasUV(static_cast<uint32>(f), uvs[v]);
-					if (ancienUv2)
+					if (oldUv2)
 						vt.uv2 = {0, 0}; // contre-epreuve d'image : le cube d'avant, a comparer a l'ecran
 					vt.color = white;
 				}

@@ -236,7 +236,7 @@ namespace nkentseu {
 			/**
 			 * @fn GetApi
 			 * @brief L'API du contexte.
-			 * @return L'API, par exemple NK_GFX_API_VULKAN.
+			 * @return L'API, par exemple NK_GraphicsApi_Vulkan.
 			 */
 			virtual NkGraphicsApi GetApi() const = 0;
 			/**

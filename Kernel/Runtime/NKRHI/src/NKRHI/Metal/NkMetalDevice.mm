@@ -774,12 +774,12 @@ namespace nkentseu {
 				while ((p = strstr(p, "// nk_rsrc ")) != nullptr) {
 					unsigned ens = 0, bnd = 0;
 					if (sscanf(p, "// nk_rsrc %u %u", &ens, &bnd) == 2) {
-						const uint32 cle = (ens << 16) | (bnd & 0xFFFFu);
+						const uint32 key = (ens << 16) | (bnd & 0xFFFFu);
 						bool deja = false;
 						for (uint32 k = 0; k < sh.ressources.Size(); ++k)
-							deja = deja || sh.ressources[k] == cle;
+							deja = deja || sh.ressources[k] == key;
 						if (!deja)
-							sh.ressources.PushBack(cle);
+							sh.ressources.PushBack(key);
 					}
 					p += 11;
 				}
@@ -795,16 +795,16 @@ namespace nkentseu {
 			//    (vertex / fragment / kernel) ; s'il y en a plusieurs, on refuse
 			//    plutot que de deviner.
 			if (!func) {
-				MTLFunctionType voulu = MTLFunctionTypeVertex;
+				MTLFunctionType wanted = MTLFunctionTypeVertex;
 				if (s.stage == NkShaderStage::NK_SLStage_Fragment)
-					voulu = MTLFunctionTypeFragment;
+					wanted = MTLFunctionTypeFragment;
 				else if (s.stage == NkShaderStage::NK_SLStage_Compute)
-					voulu = MTLFunctionTypeKernel;
+					wanted = MTLFunctionTypeKernel;
 				id<MTLFunction> trouvee = nil;
 				uint32 candidates = 0;
-				for (NSString *nom in lib.functionNames) {
-					id<MTLFunction> f = [lib newFunctionWithName:nom];
-					if (f && f.functionType == voulu) {
+				for (NSString *name in lib.functionNames) {
+					id<MTLFunction> f = [lib newFunctionWithName:name];
+					if (f && f.functionType == wanted) {
 						++candidates;
 						trouvee = f;
 					}
@@ -1061,13 +1061,13 @@ namespace nkentseu {
 		const uint64 sig = f.Signature();
 		if (sig == pipe->baseSig)
 			return pipe->rpso;
-		for (uint32 i = 0; i < pipe->variantes.Size(); ++i)
-			if (pipe->variantes[i].sig == sig)
-				return pipe->variantes[i].rpso; // nullptr si la construction a echoue : ne pas reessayer
+		for (uint32 i = 0; i < pipe->variants.Size(); ++i)
+			if (pipe->variants[i].sig == sig)
+				return pipe->variants[i].rpso; // nullptr si la construction a echoue : ne pas reessayer
 		NkMetalPipeline::Variante v;
 		v.sig = sig;
 		v.rpso = pipe->vert ? BuildRenderPipeline(pipe->desc, pipe->vert, pipe->frag, f) : nullptr;
-		pipe->variantes.PushBack(v);
+		pipe->variants.PushBack(v);
 		return v.rpso;
 	}
 
@@ -1114,9 +1114,9 @@ namespace nkentseu {
 			CFRelease(it->vert);
 		if (it->frag)
 			CFRelease(it->frag);
-		for (uint32 i = 0; i < it->variantes.Size(); ++i)
-			if (it->variantes[i].rpso)
-				CFRelease(it->variantes[i].rpso);
+		for (uint32 i = 0; i < it->variants.Size(); ++i)
+			if (it->variants[i].rpso)
+				CFRelease(it->variants[i].rpso);
 		mPipelines.Erase(h.id);
 		h.id = 0;
 	}

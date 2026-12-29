@@ -419,14 +419,14 @@ namespace nkentseu {
 								continue;
 							if (mSystems[i].desc.ConflictsWith(mSystems[j].desc)) {
 								// j s'exécute avant i si j a une priorité plus basse
-								const bool jAvantI = mSystems[j].desc.priority <= mSystems[i].desc.priority;
-								const uint32 apres = jAvantI ? i : j; // celui qui attendrait par cette arête implicite
-								const uint32 avant = jAvantI ? j : i;
+								const bool jBeforeI = mSystems[j].desc.priority <= mSystems[i].desc.priority;
+								const uint32 after = jBeforeI ? i : j; // celui qui attendrait par cette arête implicite
+								const uint32 before = jBeforeI ? j : i;
 								// (26/12/2026) L'ordre EXPLICITE l'emporte : si « avant » déclare After<apres>, l'arête
 								// implicite dirait l'inverse et formerait un cycle (le groupe était alors abandonné sans
 								// rien dire). On ne l'ajoute pas ; l'arête explicite suffit.
-								if (!DeclaresAfter(mSystems[avant], mSystems[apres]))
-									mSystems[apres].dependsOn.PushBack(avant);
+								if (!DeclaresAfter(mSystems[before], mSystems[after]))
+									mSystems[after].dependsOn.PushBack(before);
 							}
 						}
 					}

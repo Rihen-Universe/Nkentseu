@@ -55,13 +55,13 @@
  */
 
 #include "NKConverse/NkConverseJson.h"
-#include "NKConverse/NkConverseStore.h" // (19/12/2026, ilyana-partout-1) le magasin de modeles et son defaut
+#include "NKConverse/NkConverseStore.h" // (19/12/2026) le magasin de modeles et son defaut
 #include "NKConverse/NkConverseModels.h"
 #include "NKConverse/NkConverseTransport.h"
 #include "NKFileSystem/NkDirectory.h"
 #include "NKFileSystem/NkFile.h"
 #include "NKFileSystem/NkPath.h"
-#include "NKPlatform/NkEnv.h" // (06/12/2026, connexion-ia-2) env::GetEnvVar : la coherence du coffre et du dossier
+#include "NKPlatform/NkEnv.h" // (06/12/2026) env::GetEnvVar : la coherence du coffre et du dossier
 
 #include <cstdio>
 #include <cstdlib>
@@ -345,10 +345,10 @@ namespace nkentseu::converse {
 	}
 
 	// ═══════════════════════════════════════════════════════════════════════
-	//  (06/12/2026, connexion-ia-2) LE COFFRE DE L'OS, BRANCHE PAR L'APPLICATION
+	//  (06/12/2026) LE COFFRE DE L'OS, BRANCHE PAR L'APPLICATION
 	// ═══════════════════════════════════════════════════════════════════════
 	// La cle allait EN CLAIR dans <dossier>/cles/<id>.cle. NKConverse (Kernel) ne connait aucun coffre :
-	// l'application pose ici le sien (NKEditorKit/Services/NkCoffreIa.h : Gestionnaire d'identification Windows,
+	// l'application pose ici le sien (NKEditorKit/Services/NkAiVault.h : Gestionnaire d'identification Windows,
 	// Trousseau, libsecret), puis migre au demarrage (NkAIMigrateKeysToVault). Rien de pose : l'ancien fichier.
 	/**
 	 * @struct NkAIVault
@@ -490,7 +490,7 @@ namespace nkentseu::converse {
 						*source = NkString("variable ") + vars[k];
 					return true;
 				}
-		// 2 bis. (06/12/2026, connexion-ia-2) Le coffre de l'OS : la cle propre au fournisseur, puis celle du genre
+		// 2 bis. (06/12/2026) Le coffre de l'OS : la cle propre au fournisseur, puis celle du genre
 		// (« ia/ANTHROPIC_API_KEY » : la rangee par la fenetre « Se connecter a une IA »).
 		if (NkAIActiveVault()) {
 			const NkAIVault &k = NkAIAppVault();
@@ -537,7 +537,7 @@ namespace nkentseu::converse {
 	 */
 	inline bool NkAIWriteKey(const NkString &folder, const NkString &id, const NkString &key, NkString &why) {
 		const NkString f = NkAIKeyPath(folder, id);
-		// (06/12/2026, connexion-ia-2) LE COFFRE, quand l'application l'a branche : la cle n'est JAMAIS ecrite en
+		// (06/12/2026) LE COFFRE, quand l'application l'a branche : la cle n'est JAMAIS ecrite en
 		// clair ; une ancienne copie en clair n'est effacee qu'apres la relecture verifiee de la nouvelle.
 		if (NkAIActiveVault()) {
 			const NkAIVault &k = NkAIAppVault();
@@ -703,7 +703,7 @@ namespace nkentseu::converse {
 	}
 
 	// ═══════════════════════════════════════════════════════════════════════
-	//  (19/12/2026, ilyana-partout-1) LE MAGASIN DE MODELES DANS TOUTES NOS APPLICATIONS
+	//  (19/12/2026) LE MAGASIN DE MODELES DANS TOUTES NOS APPLICATIONS
 	// ═══════════════════════════════════════════════════════════════════════
 	/**
 	 * @fn NkAIServiceAddress
@@ -760,7 +760,7 @@ namespace nkentseu::converse {
 		nkentseu::NkVector<NkAIModel> ms;
 		NkAISearchModels(ms);
 		const NkString d = storedetail::Mutation("sans-defaut-local") ? NkString() : NkAIDefaultModel(ms);
-		// (25/12/2026, ilyana-outils-1) Une demande INTROUVABLE (NkIaRequestedModelMissing, index -1) est rendue telle
+		// (25/12/2026) Une demande INTROUVABLE (NkIaRequestedModelMissing, index -1) est rendue telle
 		// quelle : le service de l'application la refusera en la nommant, au lieu de la constante d'avant. Avant :
 		//   if (d.Empty() || (forOllama && ms[static_cast<usize>(NkAIFindModel(ms, d.CStr()))].engine != "ollama"))
 		// indexait -1 pour un nom absent du magasin.
@@ -789,7 +789,7 @@ namespace nkentseu::converse {
 		const NkString d = storedetail::Mutation("sans-defaut-local") ? NkString() : NkAIDefaultModel(ms);
 		if (model)
 			*model = d;
-		// (25/12/2026, ilyana-outils-1) Une demande introuvable (index -1) passe par NKIa, qui la refuse en la nommant.
+		// (25/12/2026) Une demande introuvable (index -1) passe par NKIa, qui la refuse en la nommant.
 		// Avant : `ms[static_cast<usize>(NkAIFindModel(ms, d.CStr()))].engine == "ollama"`, indexé sans garde.
 		int32 i = -1;
 		const bool introuvable = NkIaRequestedModelMissing(ms, d, i) && i < 0;
@@ -828,7 +828,7 @@ namespace nkentseu::converse {
 		const NkString d = storedetail::Mutation("sans-defaut-local") ? NkString() : NkAIDefaultModel(ms);
 		if (d.Empty())
 			return false;
-		// (25/12/2026, ilyana-outils-1) Une demande introuvable (index -1) va à NOTRE service, qui la refuse en la
+		// (25/12/2026) Une demande introuvable (index -1) va à NOTRE service, qui la refuse en la
 		// nommant (404, NK_MODELE_ABSENT). Avant : `ms[...NkAIFindModel(ms, d.CStr())].moteur`, indexé sans garde.
 		int32 i = -1;
 		const bool missing = NkIaRequestedModelMissing(ms, d, i);
@@ -845,7 +845,7 @@ namespace nkentseu::converse {
 			protocol = NkString("service");
 			return true;
 		}
-		// (25/12/2026, ilyana-outils-1) une demande absente, même sans NKIa, reste « a-lancer » : le lancement échoue
+		// (25/12/2026) une demande absente, même sans NKIa, reste « a-lancer » : le lancement échoue
 		// en nommant NKIa introuvable, au lieu de rendre faux (le kit reprenait alors son modèle d'avant, en silence).
 		if (NkAINKIaCommand().Empty() && !missing)
 			return false;
@@ -875,7 +875,7 @@ namespace nkentseu::converse {
 		const NkString d = NkAIDefaultModel(ms);
 		if (d.Empty())
 			return;
-		// (25/12/2026, ilyana-outils-1) LA DEMANDE ABSENTE (NkConverseMagasin.h, point 4) : « nos-modeles » la porte sous
+		// (25/12/2026) LA DEMANDE ABSENTE (NkConverseMagasin.h, point 4) : « nos-modeles » la porte sous
 		// SON nom, et son libellé le dit (« ABSENT ») ; le service (ou NKIa en processus) la refusera en la nommant.
 		// Jamais le défaut suivant à sa place. Une demande introuvable (index -1) suit le chemin de notre moteur.
 		// Avant : `const NkAIModel &m = ms[static_cast<usize>(NkAIFindModel(ms, d.CStr()))];` (indexé sans garde).
@@ -902,7 +902,7 @@ namespace nkentseu::converse {
 		}
 		NkProviderSettings &n = out[k];
 		n.name = NkString("Nos modèles (") + d + ")";
-		if (missing) // (25/12/2026, ilyana-outils-1) le libellé nomme l'absence avant même la première demande
+		if (missing) // (25/12/2026) le libellé nomme l'absence avant même la première demande
 			n.name = NkString("Nos modèles (") + d + " : ABSENT, " + (pm ? NkString("incomplet") : NkString("introuvable")) + ")";
 		n.model = d;
 		n.kind = NkProviderKind::NK_ProviderKind_Ollama;
@@ -910,11 +910,11 @@ namespace nkentseu::converse {
 		if (pm && pm->context > 0)
 			n.context = pm->context;
 		if (service.Empty()) {
-			// (19/12/2026, ilyana-partout-2) LE REPLI SANS SERVICE : la commande NKIa lit le magasin elle-même et
+			// (19/12/2026) LE REPLI SANS SERVICE : la commande NKIa lit le magasin elle-même et
 			// calcule (contrat NK_ProviderKind_Process, `NKIa --invite F --sortie F --modele=X`). Introuvable (ou contre-épreuve
 			// NK_IA_MAGASIN_MUTATION=sans-repli) : comme avant, « nos-modeles » est listé, pas actif.
 			const NkString nkia = storedetail::Mutation("sans-repli") ? NkString() : NkAINKIaCommand();
-			// (25/12/2026, ilyana-outils-1) Une demande absente, sans service ni NKIa : « nos-modeles » devient quand même
+			// (25/12/2026) Une demande absente, sans service ni NKIa : « nos-modeles » devient quand même
 			// actif (plus bas) ; sa demande échoue en nommant le service absent, au lieu de partir en silence vers
 			// « ollama-local ». Avant : `if (nkia.Empty()) { if (actif == "nos-modeles") actif = ...; return; }`.
 			if (nkia.Empty() && !missing) {
@@ -925,7 +925,7 @@ namespace nkentseu::converse {
 			if (!nkia.Empty()) {
 				n.kind = NkProviderKind::NK_ProviderKind_Process;
 				n.address = nkia;
-				if (!missing) // (25/12/2026, ilyana-outils-1) le libellé « ABSENT » posé plus haut n'est pas recouvert
+				if (!missing) // (25/12/2026) le libellé « ABSENT » posé plus haut n'est pas recouvert
 					n.name = NkString("Nos modèles (") + d + ", sans service)";
 			}
 		}
@@ -950,11 +950,11 @@ namespace nkentseu::converse {
 								 NkString &active) {
 		out.Clear();
 		active = NkString();
-		NkAIIsolateStore(folder); // (19/12/2026, ilyana-partout-2) un banc ne voit jamais le magasin réel
+		NkAIIsolateStore(folder); // (19/12/2026) un banc ne voit jamais le magasin réel
 		const NkString f = (nkentseu::NkPath(folder.CStr()) / "fournisseurs.txt").ToString();
 		if (!nkentseu::NkFile::Exists(f.CStr())) {
 			NkAIDefaultProviders(out);
-			NkAIApplyStore(out, active); // (19/12/2026, ilyana-partout-1)
+			NkAIApplyStore(out, active); // (19/12/2026)
 			return;
 		}
 		const NkString t = nkentseu::NkFile::ReadAllText(f.CStr());
@@ -1007,7 +1007,7 @@ namespace nkentseu::converse {
 		}
 		if (out.Empty())
 			NkAIDefaultProviders(out);
-		NkAIApplyStore(out, active); // (19/12/2026, ilyana-partout-1)
+		NkAIApplyStore(out, active); // (19/12/2026)
 	}
 
 	/**
@@ -2021,7 +2021,7 @@ namespace nkentseu::converse {
 			return NkAIDiagnosis::NK_AIDiagnosis_Tools_Refused;
 		}
 		if (h.status == 404u && (msg.Find("model") != NkString::npos || msg.Find("modele") != NkString::npos)) {
-			// (25/12/2026, ilyana-outils-1) NOTRE service (« nos-modeles ») : « ollama pull » serait un faux conseil (Ollama
+			// (25/12/2026) NOTRE service (« nos-modeles ») : « ollama pull » serait un faux conseil (Ollama
 			// refuse les adaptateurs d'Ilyana : ETAT_ilyana-v3-banc.md, 25/12) ; on nomme le magasin et NKIa.
 			if (r.id == "nos-modeles")
 				pattern = NkString("« ") + r.model + " » est absent du magasin de nos modèles (NKIa liste ; un adaptateur se " +
@@ -2053,7 +2053,7 @@ namespace nkentseu::converse {
 		inline void KeyHeaders(const NkProviderSettings &r, const NkString &key, NkAIHttpRequest &rq) {
 			if (r.kind == NkProviderKind::NK_ProviderKind_Anthropic) {
 				NkAIHeader k;
-				// (22/12/2026, nkagency-27) un jeton de la console (« ant ») part en Bearer ; une clé d'API, en x-api-key. Avant :
+				// (22/12/2026) un jeton de la console (« ant ») part en Bearer ; une clé d'API, en x-api-key. Avant :
 				// k.key = NkString("x-api-key");
 				// k.value = cle;
 				k.key = NkString(r.bearerToken ? "Authorization" : "x-api-key");
@@ -2423,7 +2423,7 @@ namespace nkentseu::converse {
 			if (resp.diag == NkAIDiagnosis::NK_AIDiagnosis_Error && dec.error.Find("not found") != NkString::npos) {
 				resp.diag = NkAIDiagnosis::NK_AIDiagnosis_No_Model;
 				resp.error = NkString("Installez le modèle : « ollama pull ") + r.model + " » (" + dec.error + ")";
-				if (r.id == "nos-modeles") // (25/12/2026, ilyana-outils-1) notre service : le magasin, pas « ollama pull »
+				if (r.id == "nos-modeles") // (25/12/2026) notre service : le magasin, pas « ollama pull »
 					resp.error = NkString("« ") + r.model + " » est absent du magasin de nos modèles (NKIa liste) (" + dec.error + ")";
 			}
 			return false;

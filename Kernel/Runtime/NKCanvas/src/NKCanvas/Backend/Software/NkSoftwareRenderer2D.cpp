@@ -160,12 +160,12 @@ namespace nkentseu {
 					out[c] = a[c] + (b[c] - a[c]) * f;
 			}
 
-			/// (23/12/2026) La contre-epreuve du banc test_glyphes_logiciel.cpp : NK_SW_MUTATION=texel-proche
+			/// (23/12/2026) La contre-epreuve du banc test_software_glyphs.cpp : NK_SW_MUTATION=texel-proche
 			/// remet la loi d'avant (toute texture lue au texel le plus proche, son filtre ignore). Lue une seule fois.
 			/// (25/12/2026) MISE EN COMMENTAIRE : la meme variable est desormais relue a chaque
-			/// SubmitBatches par NkSW_ReadBilinMode (NK_SW_BILIN_TEXEL_NEAREST), pour que test_bilineaire_identite.cpp
+			/// SubmitBatches par NkSW_ReadBilinMode (NK_SW_BILIN_TEXEL_NEAREST), pour que test_bilinear_identity.cpp
 			/// chronometre la loi d'avant, la reference et la voie rapide en alternance DANS LE MEME processus. Lancee avec
-			/// NK_SW_MUTATION=texel-proche, la contre-epreuve de test_glyphes_logiciel.cpp ne change pas.
+			/// NK_SW_MUTATION=texel-proche, la contre-epreuve de test_software_glyphs.cpp ne change pas.
 			// static bool NkSW_MutationTexelProche() {
 			// 	static int32 lu = -1;
 			// 	if (lu < 0) {
@@ -186,7 +186,7 @@ namespace nkentseu {
 			// octet -> flottant, 12 interpolations et QUATRE divisions (la modulation `t * couleur / 255`).
 			// CE QUI CHANGE : rien dans le calcul. Ce sont les MEMES operations IEEE, dans le MEME ordre, voie par voie en
 			// SSE2 (une voie = un canal) : donc les memes octets que NkSW_SampleLevel suivi de nk_f2b (banc
-			// NKCanvas_Tests test_bilineaire_identite.cpp, 0 octet different). On gagne : quatre canaux par instruction,
+			// NKCanvas_Tests test_bilinear_identity.cpp, 0 octet different). On gagne : quatre canaux par instruction,
 			// UNE division vectorielle, la ligne (y0, y1, ty) calculee une fois par span quand v ne varie pas le long du
 			// span (texte, images droites), et la 2e ligne sautee quand ty == 0 EXACTEMENT (a + (b - a) * 0 == a, au bit) ;
 			// (23 h) la couleur (4 facteurs) et le poids ty posés une fois par span quand ils n'y varient pas. Le saut des
@@ -354,7 +354,7 @@ namespace nkentseu {
 				NK_SW2D_ERR("Invalid context");
 				return false;
 			}
-			if (ctx->GetApi() != NkGraphicsApi::NK_GFX_API_SOFTWARE) {
+			if (ctx->GetApi() != NkGraphicsApi::NK_GraphicsApi_Software) {
 				NK_SW2D_ERR("Requires Software context");
 				return false;
 			}
@@ -760,7 +760,7 @@ namespace nkentseu {
 			// POURQUOI : l'atlas d'Inter est SURECHANTILLONNE en largeur (le « d » de 12,5 px : 10 texels pour 5,5 px) ;
 			// lu au texel le plus proche, un texel sur deux n'etait jamais lu, et une hampe posee entre deux centres de
 			// pixel disparaissait : dans TAIM `--backend=software`, chaque « d » se dessinait en « c » (« coublons »).
-			// Banc : NKCanvas_Tests, test_glyphes_logiciel.cpp (650 glyphes faux sur 1862 avant, le « d » a 13 tailles
+			// Banc : NKCanvas_Tests, test_software_glyphs.cpp (650 glyphes faux sur 1862 avant, le « d » a 13 tailles
 			// sur 19). Une texture posee a 1 texel par pixel ne bouge pas : le bilineaire lu au centre d'un texel rend
 			// ce texel. Contre-epreuve : NK_SW_MUTATION=texel-proche remet la loi d'avant (le texel le plus proche pour
 			// toutes les textures, le filtre ignore).

@@ -77,7 +77,7 @@ namespace nkentseu::converse {
 					 */
 					NkString parameters = NkString("7.6B");
 					NkString quant = NkString("Q4_K_M");
-					/// (24/12/2026, nkagency-37) LA LIMITE DU SERVICE : les `limite` prochaines conversations de CE modele sont
+					/// (24/12/2026) LA LIMITE DU SERVICE : les `limite` prochaines conversations de CE modele sont
 					/// refusees en 429 (« rate_limit_error »), comme un vrai service au bout de son quota ; 0 : jamais (le defaut,
 					/// celui d'avant), 0xFFFFFFFF : toujours. Les requetes refusees sont comptees dans Requetes().
 					nkentseu::uint32 limit = 0u;
@@ -315,7 +315,7 @@ namespace nkentseu::converse {
 			nkentseu::NkVector<Turn> mTurns;
 			nkentseu::NkVector<NkString> mBody;
 			nkentseu::NkVector<NkString> mPaths;
-			nkentseu::NkVector<NkString> mHeaders; ///< (22/12/2026, nkagency-27) « METHODE /chemin » puis les en-tetes recus
+			nkentseu::NkVector<NkString> mHeaders; ///< (22/12/2026) « METHODE /chemin » puis les en-tetes recus
 			nkentseu::uint32 mCallNumber = 0u;
 
 			void Loop() {
@@ -418,10 +418,10 @@ namespace nkentseu::converse {
 				return false;
 			}
 			/// (24/12/2026) Vrai si la conversation de `nom` doit etre refusee en 429 ; en consomme une.
-			bool LimitReached(const NkString &nom) {
+			bool LimitReached(const NkString &name) {
 				threading::NkLockGuard g(mLock);
 				for (nkentseu::usize i = 0; i < models.Size(); ++i)
-					if (models[i].name == nom && models[i].limit != 0u) {
+					if (models[i].name == name && models[i].limit != 0u) {
 						if (models[i].limit != 0xFFFFFFFFu)
 							--models[i].limit;
 						return true;
@@ -481,9 +481,9 @@ namespace nkentseu::converse {
 				{
 					threading::NkLockGuard g(mLock);
 					mPaths.PushBack(method + " " + path);
-					mHeaders.PushBack(method + " " + path + headers); // (22/12/2026, nkagency-27) les en-tetes recus
+					mHeaders.PushBack(method + " " + path + headers); // (22/12/2026) les en-tetes recus
 				}
-				// (22/12/2026, nkagency-27) Comme le vrai service : /v1/messages sans « anthropic-version » est refuse (400).
+				// (22/12/2026) Comme le vrai service : /v1/messages sans « anthropic-version » est refuse (400).
 				if (requireVersion && path.StartsWith("/v1/messages") && Header(headers, "anthropic-version").Empty()) {
 					Reply(s, 400u, "application/json",
 							 NkString("{\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"anthropic-version: header is required\"}}"));
@@ -518,7 +518,7 @@ namespace nkentseu::converse {
 						NkJsonString(models[i].name, j);
 						j.Append(",\"model\":");
 						NkJsonString(models[i].name, j);
-						// (22/12/2026, nkagency-27) la taille et la quantification de CE modele. Avant, pour tous :
+						// (22/12/2026) la taille et la quantification de CE modele. Avant, pour tous :
 						// j.Append(",\"size\":4683087332,\"details\":{\"family\":\"qwen2\",\"parameter_size\":\"7.6B\","
 						// 		 "\"quantization_level\":\"Q4_K_M\"}}");
 						j.Append(",\"size\":4683087332,\"details\":{\"family\":\"qwen2\",\"parameter_size\":");
@@ -545,7 +545,7 @@ namespace nkentseu::converse {
 					Reply(s, 200u, "application/json", pretty ? Prettify(cap) : cap);
 					return;
 				}
-				// (22/12/2026, nkagency-26) « Supprimer du disque » : DELETE /api/delete {"model":...} retire le modele de la
+				// (22/12/2026) « Supprimer du disque » : DELETE /api/delete {"model":...} retire le modele de la
 				// liste du faux service (200), un nom inconnu rend 404 comme Ollama. Rien d'autre n'est efface : c'est un faux.
 				if (method == "DELETE" && path == "/api/delete") {
 					NkJsonDoc d;
@@ -622,7 +622,7 @@ namespace nkentseu::converse {
 					Reply(s, 404u, "application/json", e);
 					return;
 				}
-				// (24/12/2026, nkagency-37) la limite du service atteinte pour ce modele : 429, le corps d'erreur de chaque protocole
+				// (24/12/2026) la limite du service atteinte pour ce modele : 429, le corps d'erreur de chaque protocole
 				if (LimitReached(model)) {
 					if (anthropic)
 						Reply(s, 429u, "application/json",
@@ -753,7 +753,7 @@ namespace nkentseu::converse {
 					}
 				}
 				NkString md("event: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"");
-				// (22/12/2026, nkagency-27) un refus des garde-fous : HTTP 200, « stop_reason: refusal » et ses details
+				// (22/12/2026) un refus des garde-fous : HTTP 200, « stop_reason: refusal » et ses details
 				md.Append(t.refusal ? "refusal\",\"stop_details\":{\"type\":\"refusal\",\"category\":\"cyber\",\"explanation\":\"banc\"}"
 								  : (t.calls.Empty() ? "end_turn\"" : "tool_use\""));
 				md.Append("},\"usage\":{\"output_tokens\":24}}\n\n");

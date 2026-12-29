@@ -48,7 +48,7 @@
 namespace nkentseu {
 
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
-	// (04/12/2026, unkeny-precompile-4) LA SONDE DU CHARGEUR VULKAN. Le joueur d'Unkeny charge vulkan-1.dll A LA DEMANDE
+	// (04/12/2026) LA SONDE DU CHARGEUR VULKAN. Le joueur d'Unkeny charge vulkan-1.dll A LA DEMANDE
 	// (UnkenyPlayer.jenga, /DELAYLOAD) : le premier appel vk* charge la DLL, et si elle manque, l'assistant du chargement
 	// differe leve une exception et le processus meurt. Avant tout appel Vulkan, on charge donc la DLL NOUS-MEMES, par
 	// la meme recherche que lui (LoadLibrary, sans drapeau : le dossier de l'exe d'abord, puis le systeme) : absente,
@@ -394,7 +394,7 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	// (21/12/2026, nkagency-22) LA CAPTURE : garder l'image presentee, puis la lire
+	// (21/12/2026) LA CAPTURE : garder l'image presentee, puis la lire
 	// =============================================================================
 	void NkVulkanContext::KeepLastFrame(bool keep) {
 		mKeepImage = keep;
@@ -638,7 +638,7 @@ namespace nkentseu {
 	}
 
 	NkGraphicsApi NkVulkanContext::GetApi() const {
-		return NkGraphicsApi::NK_GFX_API_VULKAN;
+		return NkGraphicsApi::NK_GraphicsApi_Vulkan;
 	}
 
 	NkContextDesc NkVulkanContext::GetDesc() const {
@@ -655,7 +655,7 @@ namespace nkentseu {
 
 	NkContextInfo NkVulkanContext::GetInfo() const {
 		NkContextInfo i;
-		i.api = NkGraphicsApi::NK_GFX_API_VULKAN;
+		i.api = NkGraphicsApi::NK_GraphicsApi_Vulkan;
 		i.renderer = mData.rendererName;
 		i.vendor = mData.rendererName;
 		i.version = "Vulkan";
@@ -1212,7 +1212,7 @@ namespace nkentseu {
 		ci.imageExtent = mData.swapExtent;
 		ci.imageArrayLayers = 1;
 		ci.imageUsage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT;
-		// (21/12/2026, nkagency-22) lisible quand la surface le permet : la capture (CopyForCapture) copie l'image.
+		// (21/12/2026) lisible quand la surface le permet : la capture (CopyForCapture) copie l'image.
 		mReadableChain = (caps.supportedUsageFlags & VK_IMAGE_USAGE_TRANSFER_SRC_BIT) != 0;
 		mChainExtent = ci.imageExtent;
 		if (mReadableChain)
@@ -1502,12 +1502,12 @@ namespace nkentseu {
 	}
 
 	NkGraphicsApi NkVulkanContext::GetApi() const {
-		return NkGraphicsApi::NK_GFX_API_VULKAN;
+		return NkGraphicsApi::NK_GraphicsApi_Vulkan;
 	}
 
 	NkContextInfo NkVulkanContext::GetInfo() const {
 		NkContextInfo info{};
-		info.api = NkGraphicsApi::NK_GFX_API_VULKAN;
+		info.api = NkGraphicsApi::NK_GraphicsApi_Vulkan;
 		info.renderer = "Unavailable";
 		info.vendor = "Unavailable";
 		info.version = "Vulkan headers missing";

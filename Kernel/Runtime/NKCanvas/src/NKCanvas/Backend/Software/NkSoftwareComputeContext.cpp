@@ -57,7 +57,7 @@ namespace nkentseu {
 	}
 
 	void NkSoftwareComputeContext::InitFromGraphicsContext(NkIGraphicsContext *gfx) {
-		mIsValid = (gfx && gfx->IsValid() && gfx->GetApi() == NkGraphicsApi::NK_GFX_API_SOFTWARE);
+		mIsValid = (gfx && gfx->IsValid() && gfx->GetApi() == NkGraphicsApi::NK_GraphicsApi_Software);
 		mCurrentPipeline = nullptr;
 		memset(mBoundBuffers, 0, sizeof(mBoundBuffers));
 		if (!mIsValid) {
@@ -219,7 +219,7 @@ namespace nkentseu {
 	}
 
 	NkGraphicsApi NkSoftwareComputeContext::GetApi() const {
-		return NkGraphicsApi::NK_GFX_API_SOFTWARE;
+		return NkGraphicsApi::NK_GraphicsApi_Software;
 	}
 
 	uint32 NkSoftwareComputeContext::GetMaxGroupSizeX() const {

@@ -137,45 +137,45 @@ namespace nkentseu {
 		using A = NkGamepadAxis;
 		const uint32 m = static_cast<uint32>(r.Buttons);
 		auto button = [&](B b, uint32 mask) { s.buttons[static_cast<uint32>(b)] = (m & mask) != 0u; };
-		button(B::NK_GP_SOUTH, 0x4u);	   // A
-		button(B::NK_GP_EAST, 0x8u);	   // B
-		button(B::NK_GP_WEST, 0x10u);	   // X
-		button(B::NK_GP_NORTH, 0x20u);	   // Y
-		button(B::NK_GP_START, 0x1u);	   // Menu
-		button(B::NK_GP_BACK, 0x2u);	   // View
-		button(B::NK_GP_DPAD_UP, 0x40u);
-		button(B::NK_GP_DPAD_DOWN, 0x80u);
-		button(B::NK_GP_DPAD_LEFT, 0x100u);
-		button(B::NK_GP_DPAD_RIGHT, 0x200u);
-		button(B::NK_GP_LB, 0x400u);
-		button(B::NK_GP_RB, 0x800u);
-		button(B::NK_GP_LSTICK, 0x1000u);
-		button(B::NK_GP_RSTICK, 0x2000u);
+		button(B::NK_GamepadButton_South, 0x4u);	   // A
+		button(B::NK_GamepadButton_East, 0x8u);	   // B
+		button(B::NK_GamepadButton_West, 0x10u);	   // X
+		button(B::NK_GamepadButton_North, 0x20u);	   // Y
+		button(B::NK_GamepadButton_Start, 0x1u);	   // Menu
+		button(B::NK_GamepadButton_Back, 0x2u);	   // View
+		button(B::NK_GamepadButton_DPad_Up, 0x40u);
+		button(B::NK_GamepadButton_DPad_Down, 0x80u);
+		button(B::NK_GamepadButton_DPad_Left, 0x100u);
+		button(B::NK_GamepadButton_DPad_Right, 0x200u);
+		button(B::NK_GamepadButton_LB, 0x400u);
+		button(B::NK_GamepadButton_RB, 0x800u);
+		button(B::NK_GamepadButton_Left_Stick, 0x1000u);
+		button(B::NK_GamepadButton_Right_Stick, 0x2000u);
 		// Les palettes (manette Elite) : masques en clair, parce que l'enumeration
 		// ne les declare qu'a partir d'un contrat d'API (0x30000) que tous les
 		// en-tetes ne supposent pas.
-		button(B::NK_GP_PADDLE_1, 0x4000u);
-		button(B::NK_GP_PADDLE_2, 0x8000u);
-		button(B::NK_GP_PADDLE_3, 0x10000u);
-		button(B::NK_GP_PADDLE_4, 0x20000u);
+		button(B::NK_GamepadButton_Paddle_1, 0x4000u);
+		button(B::NK_GamepadButton_Paddle_2, 0x8000u);
+		button(B::NK_GamepadButton_Paddle_3, 0x10000u);
+		button(B::NK_GamepadButton_Paddle_4, 0x20000u);
 
 		const float32 lt = static_cast<float32>(r.LeftTrigger);
 		const float32 rt = static_cast<float32>(r.RightTrigger);
-		s.axes[static_cast<uint32>(A::NK_GP_AXIS_LX)] = static_cast<float32>(r.LeftThumbstickX);
-		s.axes[static_cast<uint32>(A::NK_GP_AXIS_LY)] = static_cast<float32>(r.LeftThumbstickY);
-		s.axes[static_cast<uint32>(A::NK_GP_AXIS_RX)] = static_cast<float32>(r.RightThumbstickX);
-		s.axes[static_cast<uint32>(A::NK_GP_AXIS_RY)] = static_cast<float32>(r.RightThumbstickY);
-		s.axes[static_cast<uint32>(A::NK_GP_AXIS_LT)] = lt;
-		s.axes[static_cast<uint32>(A::NK_GP_AXIS_RT)] = rt;
-		s.buttons[static_cast<uint32>(B::NK_GP_LT_DIGITAL)] = lt > 0.5f;
-		s.buttons[static_cast<uint32>(B::NK_GP_RT_DIGITAL)] = rt > 0.5f;
+		s.axes[static_cast<uint32>(A::NK_GamepadAxis_LX)] = static_cast<float32>(r.LeftThumbstickX);
+		s.axes[static_cast<uint32>(A::NK_GamepadAxis_LY)] = static_cast<float32>(r.LeftThumbstickY);
+		s.axes[static_cast<uint32>(A::NK_GamepadAxis_RX)] = static_cast<float32>(r.RightThumbstickX);
+		s.axes[static_cast<uint32>(A::NK_GamepadAxis_RY)] = static_cast<float32>(r.RightThumbstickY);
+		s.axes[static_cast<uint32>(A::NK_GamepadAxis_LT)] = lt;
+		s.axes[static_cast<uint32>(A::NK_GamepadAxis_RT)] = rt;
+		s.buttons[static_cast<uint32>(B::NK_GamepadButton_LT_Digital)] = lt > 0.5f;
+		s.buttons[static_cast<uint32>(B::NK_GamepadButton_RT_Digital)] = rt > 0.5f;
 		// La croix en axes aussi, dans la convention de NkWin32Gamepad (haut = +).
-		const bool right = s.buttons[static_cast<uint32>(B::NK_GP_DPAD_RIGHT)];
-		const bool left = s.buttons[static_cast<uint32>(B::NK_GP_DPAD_LEFT)];
-		const bool top = s.buttons[static_cast<uint32>(B::NK_GP_DPAD_UP)];
-		const bool bottom = s.buttons[static_cast<uint32>(B::NK_GP_DPAD_DOWN)];
-		s.axes[static_cast<uint32>(A::NK_GP_AXIS_DPAD_X)] = right ? 1.f : (left ? -1.f : 0.f);
-		s.axes[static_cast<uint32>(A::NK_GP_AXIS_DPAD_Y)] = top ? 1.f : (bottom ? -1.f : 0.f);
+		const bool right = s.buttons[static_cast<uint32>(B::NK_GamepadButton_DPad_Right)];
+		const bool left = s.buttons[static_cast<uint32>(B::NK_GamepadButton_DPad_Left)];
+		const bool top = s.buttons[static_cast<uint32>(B::NK_GamepadButton_DPad_Up)];
+		const bool bottom = s.buttons[static_cast<uint32>(B::NK_GamepadButton_DPad_Down)];
+		s.axes[static_cast<uint32>(A::NK_GamepadAxis_DPad_X)] = right ? 1.f : (left ? -1.f : 0.f);
+		s.axes[static_cast<uint32>(A::NK_GamepadAxis_DPad_Y)] = top ? 1.f : (bottom ? -1.f : 0.f);
 	}
 
 	/**
@@ -350,9 +350,9 @@ namespace nkentseu {
 				NkGamepadSnapshot &s = mSnapshots[free];
 				s.Clear();
 				s.info.index = static_cast<uint32>(free);
-				s.info.type = NkGamepadType::NK_GP_TYPE_XBOX;
-				s.info.numButtons = static_cast<uint32>(NkGamepadButton::NK_GAMEPAD_BUTTON_MAX);
-				s.info.numAxes = static_cast<uint32>(NkGamepadAxis::NK_GAMEPAD_AXIS_MAX);
+				s.info.type = NkGamepadType::NK_GamepadType_Xbox;
+				s.info.numButtons = static_cast<uint32>(NkGamepadButton::NK_GamepadButton_Max);
+				s.info.numAxes = static_cast<uint32>(NkGamepadAxis::NK_GamepadAxis_Max);
 				s.info.hasRumble = true;
 				s.info.hasTriggerRumble = true;
 				std::snprintf(s.info.id, sizeof(s.info.id), "WGI_%d", free);

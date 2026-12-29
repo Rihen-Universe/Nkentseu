@@ -38,15 +38,15 @@ namespace nkentseu {
 			// ⚠️ LE NOMBRE DE CASES EST BORNE (au plus ~2N + 64) : une boite tres plate
 			//    ou un point perdu tres loin agrandit la case au lieu d'exploser la
 			//    memoire. C'est la case qui s'adapte, jamais le budget.
-			struct NkGrille {
+			struct NkCellGrid {
 					const NkVec3f *p = nullptr;
 					uint32 n = 0;
 					float32 s = 1.f, inv = 1.f;
 					float32 mx = 0.f, my = 0.f, mz = 0.f;
 					int32 nx = 1, ny = 1, nz = 1;
-					NkVector<uint32> debut, ordre;
+					NkVector<uint32> begin, order;
 
-					int32 Cle(float32 v, float32 m, int32 nmax) const {
+					int32 Key(float32 v, float32 m, int32 nmax) const {
 						int32 c = (int32)((v - m) * inv);
 						if (c < 0)
 							c = 0;
@@ -60,7 +60,7 @@ namespace nkentseu {
 
 					// `taille` <= 0 : taille choisie pour ~1 point par case en volume.
 					// `parPoint` : budget de cases par point (au plus parPoint x N + 64).
-					void Construire(const NkVec3f *pts, uint32 cnt, float32 taille, float64 parPoint = 2.0) {
+					void Build(const NkVec3f *pts, uint32 cnt, float32 size, float64 parPoint = 2.0) {
 						p = pts;
 						n = cnt;
 						float32 Mx = pts[0].x, My = pts[0].y, Mz = pts[0].z;
@@ -81,49 +81,49 @@ namespace nkentseu {
 						if (ez > emax) emax = ez;
 						if (emax <= 0.f)
 							emax = 1.f;
-						const float32 plancher = emax * 1e-6f;
-						if (taille <= 0.f) {
-							const float32 vol = (ex > plancher ? ex : plancher) * (ey > plancher ? ey : plancher) *
-												(ez > plancher ? ez : plancher);
-							taille = cbrtf(vol / (float32)(cnt > 0 ? cnt : 1));
+						const float32 floorValue = emax * 1e-6f;
+						if (size <= 0.f) {
+							const float32 vol = (ex > floorValue ? ex : floorValue) * (ey > floorValue ? ey : floorValue) *
+												(ez > floorValue ? ez : floorValue);
+							size = cbrtf(vol / (float32)(cnt > 0 ? cnt : 1));
 						}
-						if (taille < plancher)
-							taille = plancher;
+						if (size < floorValue)
+							size = floorValue;
 						const float64 budget = parPoint * (float64)cnt + 64.0;
 						for (;;) {
-							const float64 cx = (float64)(int64)(ex / taille) + 1.0;
-							const float64 cy = (float64)(int64)(ey / taille) + 1.0;
-							const float64 cz = (float64)(int64)(ez / taille) + 1.0;
+							const float64 cx = (float64)(int64)(ex / size) + 1.0;
+							const float64 cy = (float64)(int64)(ey / size) + 1.0;
+							const float64 cz = (float64)(int64)(ez / size) + 1.0;
 							if (cx * cy * cz <= budget) {
 								nx = (int32)cx;
 								ny = (int32)cy;
 								nz = (int32)cz;
 								break;
 							}
-							taille *= 1.25f;
+							size *= 1.25f;
 						}
-						s = taille;
-						inv = 1.f / taille;
+						s = size;
+						inv = 1.f / size;
 						const uint32 nc = (uint32)nx * (uint32)ny * (uint32)nz;
-						debut.Resize(nc + 1u);
+						begin.Resize(nc + 1u);
 						for (uint32 c = 0; c <= nc; ++c)
-							debut[c] = 0;
+							begin[c] = 0;
 						NkVector<uint32> caseDe;
 						caseDe.Resize(cnt);
 						for (uint32 i = 0; i < cnt; ++i) {
-							const uint32 c = Case(Cle(pts[i].x, mx, nx), Cle(pts[i].y, my, ny), Cle(pts[i].z, mz, nz));
+							const uint32 c = Case(Key(pts[i].x, mx, nx), Key(pts[i].y, my, ny), Key(pts[i].z, mz, nz));
 							caseDe[i] = c;
-							++debut[c + 1u];
+							++begin[c + 1u];
 						}
 						for (uint32 c = 0; c < nc; ++c)
-							debut[c + 1u] += debut[c];
-						ordre.Resize(cnt);
+							begin[c + 1u] += begin[c];
+						order.Resize(cnt);
 						NkVector<uint32> rempli;
 						rempli.Resize(nc);
 						for (uint32 c = 0; c < nc; ++c)
-							rempli[c] = debut[c];
+							rempli[c] = begin[c];
 						for (uint32 i = 0; i < cnt; ++i)
-							ordre[rempli[caseDe[i]]++] = i;
+							order[rempli[caseDe[i]]++] = i;
 					}
 
 					// Points par case OCCUPEE. Un nuage de SURFACE dans une case taillee
@@ -131,9 +131,9 @@ namespace nkentseu {
 					// en garder 16. Mesure 18/11 : 100 k points, 1338 ms pour deux passes.
 					float32 Occupation() const {
 						uint32 occ = 0;
-						const uint32 nc = (uint32)debut.Size() - 1u;
+						const uint32 nc = (uint32)begin.Size() - 1u;
 						for (uint32 c = 0; c < nc; ++c)
-							if (debut[c + 1u] > debut[c])
+							if (begin[c + 1u] > begin[c])
 								++occ;
 						return occ ? (float32)n / (float32)occ : 0.f;
 					}
@@ -146,21 +146,21 @@ namespace nkentseu {
 					// volumique, l'estimation est plus grande que d_k : la couronne 1 suffit
 					// encore. (Premier essai : viser ~2 points par case -> case < d_k, couronne
 					// 2 et 125 cases par requete : plus lent, mesure 18/11.)
-					void ConstruireKnn(const NkVec3f *pts, uint32 cnt, uint32 k) {
-						Construire(pts, cnt, 0.f, 8.0);
+					void BuildKnn(const NkVec3f *pts, uint32 cnt, uint32 k) {
+						Build(pts, cnt, 0.f, 8.0);
 						const float32 occ = Occupation();
 						if (occ > 0.f)
-							Construire(pts, cnt, 1.1f * s * sqrtf((float32)k / (3.14159265f * occ)), 8.0);
+							Build(pts, cnt, 1.1f * s * sqrtf((float32)k / (3.14159265f * occ)), 8.0);
 					}
 
 					// Les k plus proches voisins de `q` (indice `soi` EXCLU), distances au
 					// CARRE triees croissantes dans d2[0..rendu). Parcours par COURONNES :
 					// apres la couronne r, tout point non visite est a >= r.s de q (q est
 					// dans la case centrale) ; on s'arrete des que le k-ieme le prouve.
-					uint32 Knn(const NkVec3f &q, uint32 soi, uint32 k, float32 *d2, uint32 *id) const {
+					uint32 Knn(const NkVec3f &q, uint32 self, uint32 k, float32 *d2, uint32 *id) const {
 						// Pointeurs nus : l'operateur [] de NkVector verifie l'indice, meme en Release.
-						const uint32 *deb = debut.Data(), *ord = ordre.Data();
-						const int32 cx = Cle(q.x, mx, nx), cy = Cle(q.y, my, ny), cz = Cle(q.z, mz, nz);
+						const uint32 *deb = begin.Data(), *ord = order.Data();
+						const int32 cx = Key(q.x, mx, nx), cy = Key(q.y, my, ny), cz = Key(q.z, mz, nz);
 						int32 rmax = nx;
 						if (ny > rmax) rmax = ny;
 						if (nz > rmax) rmax = nz;
@@ -174,8 +174,8 @@ namespace nkentseu {
 									const int32 y = cy + dy;
 									if (y < 0 || y >= ny)
 										continue;
-									const bool bordYZ = (dz == -r || dz == r || dy == -r || dy == r);
-									const int32 pas = bordYZ ? 1 : (2 * r > 0 ? 2 * r : 1);
+									const bool edgeYZ = (dz == -r || dz == r || dy == -r || dy == r);
+									const int32 pas = edgeYZ ? 1 : (2 * r > 0 ? 2 * r : 1);
 									for (int32 dx = -r; dx <= r; dx += pas) {
 										const int32 x = cx + dx;
 										if (x < 0 || x >= nx)
@@ -205,7 +205,7 @@ namespace nkentseu {
 										}
 										for (uint32 t = deb[c]; t < deb[c + 1u]; ++t) {
 											const uint32 j = ord[t];
-											if (j == soi)
+											if (j == self)
 												continue;
 											const float32 dd = D2(q, p[j]);
 											if (cntK == k && dd >= d2[k - 1u])
@@ -228,23 +228,23 @@ namespace nkentseu {
 							// pour s'arreter a la couronne 1. Marge 1e-4 case (arrondi de `inv`).
 							{
 								const float32 tol = 1e-4f * s, inf = 3.0e38f;
-								float32 borne = inf;
+								float32 bound = inf;
 								const float32 bx0 = (cx - r > 0) ? q.x - (mx + (float32)(cx - r) * s) : inf;
 								const float32 bx1 = (cx + r < nx - 1) ? mx + (float32)(cx + r + 1) * s - q.x : inf;
 								const float32 by0 = (cy - r > 0) ? q.y - (my + (float32)(cy - r) * s) : inf;
 								const float32 by1 = (cy + r < ny - 1) ? my + (float32)(cy + r + 1) * s - q.y : inf;
 								const float32 bz0 = (cz - r > 0) ? q.z - (mz + (float32)(cz - r) * s) : inf;
 								const float32 bz1 = (cz + r < nz - 1) ? mz + (float32)(cz + r + 1) * s - q.z : inf;
-								if (bx0 < borne) borne = bx0;
-								if (bx1 < borne) borne = bx1;
-								if (by0 < borne) borne = by0;
-								if (by1 < borne) borne = by1;
-								if (bz0 < borne) borne = bz0;
-								if (bz1 < borne) borne = bz1;
-								if (borne >= inf)
+								if (bx0 < bound) bound = bx0;
+								if (bx1 < bound) bound = bx1;
+								if (by0 < bound) bound = by0;
+								if (by1 < bound) bound = by1;
+								if (bz0 < bound) bound = bz0;
+								if (bz1 < bound) bound = bz1;
+								if (bound >= inf)
 									break; // toute la grille est visitee
-								borne -= tol;
-								if (cntK == k && borne > 0.f && d2[k - 1u] <= borne * borne)
+								bound -= tol;
+								if (cntK == k && bound > 0.f && d2[k - 1u] <= bound * bound)
 									break;
 							}
 						}
@@ -253,12 +253,12 @@ namespace nkentseu {
 
 					// Tous les points a distance <= h de q (soi compris).
 					void Boule(const NkVec3f &q, float32 h, NkVector<uint32> &outIds) const {
-						const uint32 *deb = debut.Data(), *ord = ordre.Data();
+						const uint32 *deb = begin.Data(), *ord = order.Data();
 						outIds.Clear();
 						const float32 h2 = h * h;
-						const int32 x0 = Cle(q.x - h, mx, nx), x1 = Cle(q.x + h, mx, nx);
-						const int32 y0 = Cle(q.y - h, my, ny), y1 = Cle(q.y + h, my, ny);
-						const int32 z0 = Cle(q.z - h, mz, nz), z1 = Cle(q.z + h, mz, nz);
+						const int32 x0 = Key(q.x - h, mx, nx), x1 = Key(q.x + h, mx, nx);
+						const int32 y0 = Key(q.y - h, my, ny), y1 = Key(q.y + h, my, ny);
+						const int32 z0 = Key(q.z - h, mz, nz), z1 = Key(q.z + h, mz, nz);
 						for (int32 z = z0; z <= z1; ++z)
 							for (int32 y = y0; y <= y1; ++y)
 								for (int32 x = x0; x <= x1; ++x) {
@@ -275,17 +275,17 @@ namespace nkentseu {
 			// ── VALEURS PROPRES D'UNE MATRICE 3x3 SYMETRIQUE (Jacobi cyclique) ──────
 			// Rend le vecteur propre de la PLUS PETITE valeur propre : la normale du
 			// plan des moindres carres.
-			void NkPlusPetitVecteurPropre(const float64 a_[3][3], float64 outV[3]) {
+			void NkSmallestEigenvector(const float64 a_[3][3], float64 outV[3]) {
 				float64 a[3][3], v[3][3];
 				for (int32 i = 0; i < 3; ++i)
 					for (int32 j = 0; j < 3; ++j) {
 						a[i][j] = a_[i][j];
 						v[i][j] = (i == j) ? 1.0 : 0.0;
 					}
-				for (int32 balayage = 0; balayage < 32; ++balayage) {
-					const float64 hors = fabs(a[0][1]) + fabs(a[0][2]) + fabs(a[1][2]);
+				for (int32 sweep = 0; sweep < 32; ++sweep) {
+					const float64 outside = fabs(a[0][1]) + fabs(a[0][2]) + fabs(a[1][2]);
 					const float64 diag = fabs(a[0][0]) + fabs(a[1][1]) + fabs(a[2][2]);
-					if (hors <= 1e-15 * (diag > 1e-300 ? diag : 1e-300))
+					if (outside <= 1e-15 * (diag > 1e-300 ? diag : 1e-300))
 						break;
 					for (int32 pp = 0; pp < 2; ++pp)
 						for (int32 qq = pp + 1; qq < 3; ++qq) {
@@ -320,7 +320,7 @@ namespace nkentseu {
 			}
 
 			// Resout M x = b (6x6), pivot partiel. false si singulier.
-			bool NkResoudre6(float64 M[6][6], float64 b[6], float64 x[6]) {
+			bool NkSolve6(float64 M[6][6], float64 b[6], float64 x[6]) {
 				for (int32 c = 0; c < 6; ++c) {
 					int32 piv = c;
 					for (int32 r = c + 1; r < 6; ++r)
@@ -355,7 +355,7 @@ namespace nkentseu {
 			}
 
 			// ── L'IDENTITE SOUDEE D'UN MAILLAGE D'EDITION ───────────────────────────
-			struct NkSoude {
+			struct NkWeld {
 					NkVector<uint32> idDe;	 // coin -> sommet soude
 					NkVector<NkVec3f> pos;	 // sommet soude -> position
 					NkVector<uint8> sel;	 // sommet soude -> une de ses copies est choisie
@@ -363,7 +363,7 @@ namespace nkentseu {
 					uint32 nSel = 0;
 			};
 
-			void NkSouder(const NkEditMesh &m, NkSoude &s, bool avecFaces) {
+			void NkSouder(const NkEditMesh &m, NkWeld &s, bool withFaces) {
 				NkVector<uint32> canon;
 				m.BuildVertexMerge(canon);
 				const uint32 n = m.VertCount();
@@ -389,24 +389,24 @@ namespace nkentseu {
 				}
 				s.fs.Clear();
 				s.fv.Clear();
-				if (!avecFaces)
+				if (!withFaces)
 					return;
 				s.fs.PushBack(0);
-				NkVector<NkEmId> boucle;
+				NkVector<NkEmId> loop;
 				for (uint32 f = 0; f < m.FaceCount(); ++f) {
 					if (!m.faces[f].alive)
 						continue;
-					m.GetFaceVerts((NkEmId)f, boucle);
-					if (boucle.Size() < 3)
+					m.GetFaceVerts((NkEmId)f, loop);
+					if (loop.Size() < 3)
 						continue;
-					for (uint32 k = 0; k < (uint32)boucle.Size(); ++k)
-						s.fv.PushBack(s.idDe[boucle[k]]);
+					for (uint32 k = 0; k < (uint32)loop.Size(); ++k)
+						s.fv.PushBack(s.idDe[loop[k]]);
 					s.fs.PushBack((uint32)s.fv.Size());
 				}
 			}
 
 			// Ecrit les positions soudees MOBILES sur toutes leurs copies.
-			bool NkRecopier(NkEditMesh &m, const NkSoude &s, const NkVec3f *nouv, const uint8 *mobile) {
+			bool NkRecopier(NkEditMesh &m, const NkWeld &s, const NkVec3f *nouv, const uint8 *mobile) {
 				bool change = false;
 				for (uint32 i = 0; i < m.VertCount(); ++i) {
 					const uint32 w = s.idDe[i];
@@ -428,10 +428,10 @@ namespace nkentseu {
 		// =====================================================================
 		// 1. POINTS ISOLES
 		// =====================================================================
-		uint32 NkPointsIsoles(const NkVec3f *p, uint32 n, const NkIsolesParams &prm, uint8 *aberrant,
-							  NkIsolesRapport *rapport, float32 *distMoy) noexcept {
+		uint32 NkPointsIsoles(const NkVec3f *p, uint32 n, const NkIsolatedParams &prm, uint8 *aberrant,
+							  NkIsolatedReport *rapport, float32 *distMoy) noexcept {
 			if (rapport)
-				*rapport = NkIsolesRapport{};
+				*rapport = NkIsolatedReport{};
 			if (!p || !aberrant || n == 0)
 				return 0;
 			for (uint32 i = 0; i < n; ++i)
@@ -441,44 +441,44 @@ namespace nkentseu {
 					rapport->points = n;
 				return 0;
 			}
-			const uint32 kDemande = (prm.voisins < 1) ? 1u : (prm.voisins > 64 ? 64u : (uint32)prm.voisins);
+			const uint32 kRequest = (prm.neighbors < 1) ? 1u : (prm.neighbors > 64 ? 64u : (uint32)prm.neighbors);
 			const int32 passes = (prm.passes < 1) ? 1 : prm.passes;
 			// Les points encore en lice, et leurs positions recopiees (la grille veut un tableau).
-			NkVector<uint32> vivant;
+			NkVector<uint32> alive;
 			NkVector<NkVec3f> q;
 			NkVector<float32> dm;
-			vivant.Resize(n);
+			alive.Resize(n);
 			for (uint32 i = 0; i < n; ++i)
-				vivant[i] = i;
+				alive[i] = i;
 			float32 d2[64];
 			uint32 ids[64];
 			uint32 nb = 0;
-			float64 moy = 0.0, et = 0.0, seuil = 0.0;
+			float64 moy = 0.0, et = 0.0, threshold = 0.0;
 			// LA PASSE SUIVANTE NE REFAIT QUE CE QUI A CHANGE. Un point dont aucun des k
 			// voisins n'a ete retire garde EXACTEMENT les memes voisins (retirer des
 			// points n'en rapproche aucun) : sa distance moyenne est reprise telle quelle.
 			// Seuls les voisins des retires sont recalcules. Le juge exterieur recalcule
 			// tout, a force brute : c'est lui qui garde cette economie.
-			const uint32 k0 = (kDemande > n - 1u) ? n - 1u : kDemande;
+			const uint32 k0 = (kRequest > n - 1u) ? n - 1u : kRequest;
 			NkVector<uint32> voisDe; // k0 voisins (indices GLOBAUX) par point
 			NkVector<float32> dmDe;	 // distance moyenne par point (indice global)
 			voisDe.Resize(n * k0);
 			dmDe.Resize(n);
 			uint32 kPrec = 0;
 			for (int32 pass = 0; pass < passes; ++pass) {
-				const uint32 m = (uint32)vivant.Size();
+				const uint32 m = (uint32)alive.Size();
 				if (m < 2u)
 					break;
-				const uint32 k = (kDemande > m - 1u) ? m - 1u : kDemande;
+				const uint32 k = (kRequest > m - 1u) ? m - 1u : kRequest;
 				q.Resize(m);
 				dm.Resize(m);
 				for (uint32 t = 0; t < m; ++t)
-					q[t] = p[vivant[t]];
-				NkGrille g;
+					q[t] = p[alive[t]];
+				NkCellGrid g;
 				bool grille = false;
-				float64 somme = 0.0;
+				float64 sum = 0.0;
 				for (uint32 t = 0; t < m; ++t) {
-					const uint32 i = vivant[t];
+					const uint32 i = alive[t];
 					uint32 *vi = voisDe.Data() + (uint64)i * k0;
 					bool refaire = (pass == 0 || k != kPrec);
 					for (uint32 u = 0; u < k && !refaire; ++u)
@@ -486,43 +486,43 @@ namespace nkentseu {
 							refaire = true;
 					if (!refaire) {
 						dm[t] = dmDe[i];
-						somme += (float64)dm[t];
+						sum += (float64)dm[t];
 						continue;
 					}
 					if (!grille) {
-						g.ConstruireKnn(q.Data(), m, k);
+						g.BuildKnn(q.Data(), m, k);
 						grille = true;
 					}
 					const uint32 c = g.Knn(q[t], t, k, d2, ids);
 					for (uint32 u = 0; u < c; ++u)
-						vi[u] = vivant[ids[u]];
+						vi[u] = alive[ids[u]];
 					float64 acc = 0.0;
 					for (uint32 u = 0; u < c; ++u)
 						acc += sqrt((float64)d2[u]);
 					dm[t] = (c > 0) ? (float32)(acc / (float64)c) : 0.f;
 					dmDe[i] = dm[t];
-					somme += (float64)dm[t];
+					sum += (float64)dm[t];
 				}
 				kPrec = k;
-				moy = somme / (float64)m;
+				moy = sum / (float64)m;
 				float64 sq = 0.0;
 				for (uint32 t = 0; t < m; ++t) {
 					const float64 e = (float64)dm[t] - moy;
 					sq += e * e;
 				}
 				et = sqrt(sq / (float64)(m - 1u));
-				seuil = moy + (float64)prm.ecartsTypes * et;
+				threshold = moy + (float64)prm.standardDeviations * et;
 				uint32 retires = 0, w = 0;
 				for (uint32 t = 0; t < m; ++t) {
 					if (distMoy)
-						distMoy[vivant[t]] = dm[t];
-					if ((float64)dm[t] > seuil) {
-						aberrant[vivant[t]] = 1;
+						distMoy[alive[t]] = dm[t];
+					if ((float64)dm[t] > threshold) {
+						aberrant[alive[t]] = 1;
 						++retires;
 					} else
-						vivant[w++] = vivant[t];
+						alive[w++] = alive[t];
 				}
-				vivant.Resize(w);
+				alive.Resize(w);
 				nb += retires;
 				if (retires == 0)
 					break;
@@ -530,9 +530,9 @@ namespace nkentseu {
 			if (rapport) {
 				rapport->points = n;
 				rapport->aberrants = nb;
-				rapport->moyenne = (float32)moy;
-				rapport->ecartType = (float32)et;
-				rapport->seuil = (float32)seuil;
+				rapport->mean = (float32)moy;
+				rapport->standardDeviation = (float32)et;
+				rapport->threshold = (float32)threshold;
 			}
 			return nb;
 		}
@@ -541,54 +541,54 @@ namespace nkentseu {
 		// 2. LISSER EN GARDANT LES ARETES
 		// =====================================================================
 		bool NkLisserAretes(NkVec3f *pos, uint32 nv, const uint32 *faceStart, uint32 nf, const uint32 *faceVerts,
-							const uint8 *mobile, const NkLissageAretesParams &prm, NkLissageRapport *rapport) noexcept {
+							const uint8 *mobile, const NkEdgeSmoothingParams &prm, NkSmoothingReport *rapport) noexcept {
 			if (rapport)
-				*rapport = NkLissageRapport{};
+				*rapport = NkSmoothingReport{};
 			if (!pos || !faceStart || !faceVerts || nv == 0 || nf == 0)
 				return false;
 			// Sommet -> faces (CSR).
-			NkVector<uint32> vfDebut, vf;
-			vfDebut.Resize(nv + 1u);
+			NkVector<uint32> vfStart, vf;
+			vfStart.Resize(nv + 1u);
 			for (uint32 i = 0; i <= nv; ++i)
-				vfDebut[i] = 0;
+				vfStart[i] = 0;
 			for (uint32 f = 0; f < nf; ++f)
 				for (uint32 t = faceStart[f]; t < faceStart[f + 1u]; ++t)
 					if (faceVerts[t] < nv)
-						++vfDebut[faceVerts[t] + 1u];
+						++vfStart[faceVerts[t] + 1u];
 			for (uint32 i = 0; i < nv; ++i)
-				vfDebut[i + 1u] += vfDebut[i];
-			vf.Resize(vfDebut[nv]);
+				vfStart[i + 1u] += vfStart[i];
+			vf.Resize(vfStart[nv]);
 			{
 				NkVector<uint32> r;
 				r.Resize(nv);
 				for (uint32 i = 0; i < nv; ++i)
-					r[i] = vfDebut[i];
+					r[i] = vfStart[i];
 				for (uint32 f = 0; f < nf; ++f)
 					for (uint32 t = faceStart[f]; t < faceStart[f + 1u]; ++t)
 						if (faceVerts[t] < nv)
 							vf[r[faceVerts[t]]++] = f;
 			}
 			// Face -> faces qui partagent un sommet avec elle (elle comprise), sans doublon.
-			NkVector<uint32> ffDebut, ff, marque;
-			ffDebut.Resize(nf + 1u);
-			marque.Resize(nf);
+			NkVector<uint32> ffStart, ff, mark;
+			ffStart.Resize(nf + 1u);
+			mark.Resize(nf);
 			for (uint32 f = 0; f < nf; ++f)
-				marque[f] = 0xFFFFFFFFu;
-			ffDebut[0] = 0;
+				mark[f] = 0xFFFFFFFFu;
+			ffStart[0] = 0;
 			for (uint32 f = 0; f < nf; ++f) {
 				for (uint32 t = faceStart[f]; t < faceStart[f + 1u]; ++t) {
 					const uint32 v = faceVerts[t];
 					if (v >= nv)
 						continue;
-					for (uint32 u = vfDebut[v]; u < vfDebut[v + 1u]; ++u) {
+					for (uint32 u = vfStart[v]; u < vfStart[v + 1u]; ++u) {
 						const uint32 g = vf[u];
-						if (marque[g] != f) {
-							marque[g] = f;
+						if (mark[g] != f) {
+							mark[g] = f;
 							ff.PushBack(g);
 						}
 					}
 				}
-				ffDebut[f + 1u] = (uint32)ff.Size();
+				ffStart[f + 1u] = (uint32)ff.Size();
 			}
 			// Centres, normales unitaires (Newell), aires.
 			NkVector<NkVec3f> c, nrm, nrm2;
@@ -623,32 +623,32 @@ namespace nkentseu {
 			float64 sd = 0.0;
 			uint64 nd = 0;
 			for (uint32 f = 0; f < nf; ++f)
-				for (uint32 u = ffDebut[f]; u < ffDebut[f + 1u]; ++u)
+				for (uint32 u = ffStart[f]; u < ffStart[f + 1u]; ++u)
 					if (ff[u] != f) {
 						sd += sqrt((float64)D2(c[f], c[ff[u]]));
 						++nd;
 					}
 			float32 sigmaC = (nd > 0) ? (float32)(sd / (float64)nd) : 1.f;
-			sigmaC *= (prm.rayonSpatial > 0.f) ? prm.rayonSpatial : 1.f;
+			sigmaC *= (prm.spatialRadius > 0.f) ? prm.spatialRadius : 1.f;
 			if (sigmaC <= 0.f)
 				sigmaC = 1.f;
 			const float32 invC = 1.f / (2.f * sigmaC * sigmaC);
-			const bool avecWs = (prm.sigmaNormales > 0.f);
-			const float32 invS = avecWs ? 1.f / (2.f * prm.sigmaNormales * prm.sigmaNormales) : 0.f;
+			const bool withWs = (prm.sigmaNormales > 0.f);
+			const float32 invS = withWs ? 1.f / (2.f * prm.sigmaNormales * prm.sigmaNormales) : 0.f;
 			// Filtrage des normales (centres FIXES, ceux de l'entree).
 			// Le poids SPATIAL (aire x Wc) ne depend que des centres FIXES : calcule une fois.
 			const int32 itN = (prm.iterNormales < 0) ? 0 : prm.iterNormales;
 			NkVector<float32> wc;
 			wc.Resize((uint32)ff.Size());
 			{
-				const uint32 *fd = ffDebut.Data(), *fl = ff.Data();
+				const uint32 *fd = ffStart.Data(), *fl = ff.Data();
 				for (uint32 f = 0; f < nf; ++f)
 					for (uint32 u = fd[f]; u < fd[f + 1u]; ++u)
 						wc[u] = aire[fl[u]] * expf(-D2(c[f], c[fl[u]]) * invC);
 			}
 			{
 				// Pointeurs nus : l'operateur [] de NkVector verifie l'indice, meme en Release.
-				const uint32 *fd = ffDebut.Data(), *fl = ff.Data();
+				const uint32 *fd = ffStart.Data(), *fl = ff.Data();
 				const float32 *wp = wc.Data();
 				NkVec3f *N = nrm.Data(), *N2 = nrm2.Data();
 				for (int32 it = 0; it < itN; ++it) {
@@ -658,7 +658,7 @@ namespace nkentseu {
 						for (uint32 u = fd[f]; u < fd[f + 1u]; ++u) {
 							const NkVec3f &ng = N[fl[u]];
 							float32 w = wp[u];
-							if (avecWs)
+							if (withWs)
 								w *= expf(-D2(nf0, ng) * invS);
 							sx += w * ng.x;
 							sy += w * ng.y;
@@ -672,11 +672,11 @@ namespace nkentseu {
 				}
 			}
 			// Les sommets suivent les normales filtrees (Sun et al. 2007).
-			NkVector<NkVec3f> depart, delta;
-			depart.Resize(nv);
+			NkVector<NkVec3f> start, delta;
+			start.Resize(nv);
 			delta.Resize(nv);
 			for (uint32 i = 0; i < nv; ++i)
-				depart[i] = pos[i];
+				start[i] = pos[i];
 			const int32 itS = (prm.iterSommets < 0) ? 0 : prm.iterSommets;
 			for (int32 it = 0; it < itS; ++it) {
 				for (uint32 f = 0; f < nf; ++f) {
@@ -688,11 +688,11 @@ namespace nkentseu {
 					delta[v] = V(0.f, 0.f, 0.f);
 					if (mobile && !mobile[v])
 						continue;
-					const uint32 cnt = vfDebut[v + 1u] - vfDebut[v];
+					const uint32 cnt = vfStart[v + 1u] - vfStart[v];
 					if (cnt == 0)
 						continue;
 					float32 dx = 0.f, dy = 0.f, dz = 0.f;
-					for (uint32 u = vfDebut[v]; u < vfDebut[v + 1u]; ++u) {
+					for (uint32 u = vfStart[v]; u < vfStart[v + 1u]; ++u) {
 						const uint32 f = vf[u];
 						const float32 h = Dot(nrm[f], Sub(c[f], pos[v]));
 						dx += nrm[f].x * h;
@@ -712,7 +712,7 @@ namespace nkentseu {
 			uint32 nm = 0;
 			for (uint32 v = 0; v < nv; ++v)
 				if (!mobile || mobile[v]) {
-					dep += sqrt((float64)D2(pos[v], depart[v]));
+					dep += sqrt((float64)D2(pos[v], start[v]));
 					++nm;
 				}
 			if (rapport) {
@@ -720,7 +720,7 @@ namespace nkentseu {
 				rapport->sommets = nv;
 				rapport->sommetsMobiles = nm;
 				rapport->sigmaCentres = sigmaC;
-				rapport->deplacementMoyen = (nm > 0) ? (float32)(dep / (float64)nm) : 0.f;
+				rapport->meanDisplacement = (nm > 0) ? (float32)(dep / (float64)nm) : 0.f;
 			}
 			return dep > 0.0;
 		}
@@ -729,14 +729,14 @@ namespace nkentseu {
 		// 3. PROJETER SUR UNE SURFACE LISSE (MLS)
 		// =====================================================================
 		bool NkProjeterMLS(const NkVec3f *src, uint32 n, const uint8 *mobile, const NkProjectionMLSParams &prm,
-						   NkVec3f *out, NkMLSRapport *rapport) noexcept {
+						   NkVec3f *out, NkMLSReport *rapport) noexcept {
 			if (rapport)
-				*rapport = NkMLSRapport{};
+				*rapport = NkMLSReport{};
 			if (!src || !out || n < 2)
 				return false;
 			// Espacement : distance moyenne au plus proche voisin.
-			NkGrille g0;
-			g0.ConstruireKnn(src, n, 1u);
+			NkCellGrid g0;
+			g0.BuildKnn(src, n, 1u);
 			float64 se = 0.0;
 			{
 				float32 d2[1];
@@ -746,11 +746,11 @@ namespace nkentseu {
 						se += sqrt((float64)d2[0]);
 			}
 			const float32 esp = (float32)(se / (float64)n);
-			const float32 h = esp * ((prm.rayonRelatif > 0.f) ? prm.rayonRelatif : 4.f);
+			const float32 h = esp * ((prm.relativeRadius > 0.f) ? prm.relativeRadius : 4.f);
 			if (h <= 0.f)
 				return false;
-			NkGrille g;
-			g.Construire(src, n, h);
+			NkCellGrid g;
+			g.Build(src, n, h);
 			NkVector<NkVec3f> res;
 			res.Resize(n);
 			NkVector<uint32> vois;
@@ -802,7 +802,7 @@ namespace nkentseu {
 							C[r][s2] += w * e[r] * e[s2];
 				}
 				float64 nn[3];
-				NkPlusPetitVecteurPropre(C, nn);
+				NkSmallestEigenvector(C, nn);
 				const float64 ln = sqrt(nn[0] * nn[0] + nn[1] * nn[1] + nn[2] * nn[2]);
 				if (ln < 1e-12) {
 					++pauvres;
@@ -816,7 +816,7 @@ namespace nkentseu {
 				const float64 ox = (float64)p.x - hp * nn[0], oy = (float64)p.y - hp * nn[1],
 							  oz = (float64)p.z - hp * nn[2];
 				float64 a0 = 0.0;
-				if (prm.ordre >= 2 && nb >= 6u) {
+				if (prm.order >= 2 && nb >= 6u) {
 					// Repere (u, v, n) ; coordonnees a l'echelle 1/h pour le conditionnement.
 					float64 ux, uy, uz;
 					if (fabs(nn[0]) < 0.9) {
@@ -855,7 +855,7 @@ namespace nkentseu {
 								M[r][s2] += w * phi[r] * phi[s2];
 						}
 					}
-					if (NkResoudre6(M, b, x))
+					if (NkSolve6(M, b, x))
 						a0 = x[0] * (float64)h;
 				}
 				res[i] = V((float32)(ox + a0 * nn[0]), (float32)(oy + a0 * nn[1]), (float32)(oz + a0 * nn[2]));
@@ -867,10 +867,10 @@ namespace nkentseu {
 			if (rapport) {
 				rapport->points = n;
 				rapport->projetes = projetes;
-				rapport->tropPeuDeVoisins = pauvres;
+				rapport->tooFewNeighbors = pauvres;
 				rapport->espacement = esp;
-				rapport->rayon = h;
-				rapport->deplacementMoyen = (projetes > 0) ? (float32)(dep / (float64)projetes) : 0.f;
+				rapport->radius = h;
+				rapport->meanDisplacement = (projetes > 0) ? (float32)(dep / (float64)projetes) : 0.f;
 			}
 			return projetes > 0 && dep > 0.0;
 		}
@@ -883,7 +883,7 @@ namespace nkentseu {
 		// sait pas le faire : il ne compacte que les sommets portes par une face restante,
 		// donc un nuage (aucune face) n'y perdait rien et un sommet libre non marque y
 		// disparaissait. Attributs de face transportes ; selection videe (comme Blender).
-		static bool NkSupprimerSoudes(NkEditMesh &m, const NkSoude &s, const uint8 *aSuppr) {
+		static bool NkSupprimerSoudes(NkEditMesh &m, const NkWeld &s, const uint8 *aSuppr) {
 			NkVector<NkVertex3D> pv;
 			NkVector<uint32> fs, fv, nfs, nfv;
 			NkVector<NkEditMesh::FaceAttrib> fa, nfa;
@@ -891,15 +891,15 @@ namespace nkentseu {
 			const uint32 nv = (uint32)pv.Size();
 			NkVector<int32> remap;
 			remap.Resize(nv);
-			NkVector<NkVertex3D> garde;
+			NkVector<NkVertex3D> guard;
 			uint32 retires = 0;
 			for (uint32 i = 0; i < nv; ++i) {
 				if (i < (uint32)s.idDe.Size() && aSuppr[s.idDe[i]]) {
 					remap[i] = -1;
 					++retires;
 				} else {
-					remap[i] = (int32)garde.Size();
-					garde.PushBack(pv[i]);
+					remap[i] = (int32)guard.Size();
+					guard.PushBack(pv[i]);
 				}
 			}
 			if (retires == 0)
@@ -907,10 +907,10 @@ namespace nkentseu {
 			nfs.PushBack(0);
 			const uint32 nf = (fs.Size() > 0) ? (uint32)fs.Size() - 1u : 0u;
 			for (uint32 f = 0; f < nf; ++f) {
-				bool touche = false;
-				for (uint32 t = fs[f]; t < fs[f + 1u] && !touche; ++t)
-					touche = (remap[fv[t]] < 0);
-				if (touche)
+				bool hit = false;
+				for (uint32 t = fs[f]; t < fs[f + 1u] && !hit; ++t)
+					hit = (remap[fv[t]] < 0);
+				if (hit)
 					continue;
 				for (uint32 t = fs[f]; t < fs[f + 1u]; ++t)
 					nfv.PushBack((uint32)remap[fv[t]]);
@@ -919,17 +919,17 @@ namespace nkentseu {
 				a.sel = 0;
 				nfa.PushBack(a);
 			}
-			m.BuildFromPolygons(garde.Data(), (uint32)garde.Size(), nfs.Data(), (uint32)nfs.Size() - 1u, nfv.Data(),
+			m.BuildFromPolygons(guard.Data(), (uint32)guard.Size(), nfs.Data(), (uint32)nfs.Size() - 1u, nfv.Data(),
 								nfa.Data());
 			for (uint32 i = 0; i < m.VertCount(); ++i)
 				m.verts[i].sel = 0;
 			return true;
 		}
 
-		bool NkEditNettoyerIsoles(NkEditMesh &m, const NkIsolesParams &prm, NkIsolesRapport *r) {
+		bool NkEditCleanIsolated(NkEditMesh &m, const NkIsolatedParams &prm, NkIsolatedReport *r) {
 			if (r)
-				*r = NkIsolesRapport{};
-			NkSoude s;
+				*r = NkIsolatedReport{};
+			NkWeld s;
 			NkSouder(m, s, true);
 			if (s.nSel == 0)
 				return false;
@@ -937,15 +937,15 @@ namespace nkentseu {
 			const uint32 nf = (s.fs.Size() > 0) ? (uint32)s.fs.Size() - 1u : 0u;
 			// ── QUE DESIGNE LA SELECTION ? Une face dont TOUS les sommets sont choisis ->
 			//    MAILLAGE (ilots). Aucune -> NUAGE (SOR sur les sommets choisis).
-			NkVector<uint8> faceChoisie;
-			faceChoisie.Resize(nf);
+			NkVector<uint8> pickedFace;
+			pickedFace.Resize(nf);
 			uint32 nFaces = 0;
 			for (uint32 f = 0; f < nf; ++f) {
-				bool tous = true;
-				for (uint32 t = s.fs[f]; t < s.fs[f + 1u] && tous; ++t)
-					tous = (s.sel[s.fv[t]] != 0);
-				faceChoisie[f] = tous ? 1 : 0;
-				nFaces += tous ? 1u : 0u;
+				bool all = true;
+				for (uint32 t = s.fs[f]; t < s.fs[f + 1u] && all; ++t)
+					all = (s.sel[s.fv[t]] != 0);
+				pickedFace[f] = all ? 1 : 0;
+				nFaces += all ? 1u : 0u;
 			}
 			if (nFaces > 0) {
 				// Composantes connexes des faces choisies (par sommets soudes partages) :
@@ -954,7 +954,7 @@ namespace nkentseu {
 				parent.Resize(nw);
 				for (uint32 w = 0; w < nw; ++w)
 					parent[w] = w;
-				auto Racine = [&parent](uint32 x) -> uint32 {
+				auto Root = [&parent](uint32 x) -> uint32 {
 					while (parent[x] != x) {
 						parent[x] = parent[parent[x]];
 						x = parent[x];
@@ -962,11 +962,11 @@ namespace nkentseu {
 					return x;
 				};
 				for (uint32 f = 0; f < nf; ++f) {
-					if (!faceChoisie[f])
+					if (!pickedFace[f])
 						continue;
-					const uint32 a = Racine(s.fv[s.fs[f]]);
+					const uint32 a = Root(s.fv[s.fs[f]]);
 					for (uint32 t = s.fs[f] + 1u; t < s.fs[f + 1u]; ++t) {
-						const uint32 b = Racine(s.fv[t]);
+						const uint32 b = Root(s.fv[t]);
 						if (a != b)
 							parent[b] = a;
 					}
@@ -976,8 +976,8 @@ namespace nkentseu {
 				for (uint32 w = 0; w < nw; ++w)
 					facesDe[w] = 0;
 				for (uint32 f = 0; f < nf; ++f)
-					if (faceChoisie[f])
-						++facesDe[Racine(s.fv[s.fs[f]])];
+					if (pickedFace[f])
+						++facesDe[Root(s.fv[s.fs[f]])];
 				uint32 plusGrande = 0;
 				for (uint32 w = 0; w < nw; ++w)
 					if (facesDe[w] > plusGrande)
@@ -993,7 +993,7 @@ namespace nkentseu {
 				for (uint32 w = 0; w < nw; ++w) {
 					if (!s.sel[w])
 						continue;
-					const uint32 c = facesDe[Racine(w)];
+					const uint32 c = facesDe[Root(w)];
 					// c == 0 : sommet choisi sans face choisie -- un point LIBRE, isole par
 					// definition ; il part (il n'appartient a aucune surface).
 					if (c == 0 || (c < plusGrande && (float32)c <= rel * (float32)plusGrande)) {
@@ -1002,7 +1002,7 @@ namespace nkentseu {
 					}
 				}
 				for (uint32 w = 0; w < nw; ++w)
-					if (s.sel[w] && Racine(w) == w && facesDe[w] > 0 && facesDe[w] < plusGrande &&
+					if (s.sel[w] && Root(w) == w && facesDe[w] > 0 && facesDe[w] < plusGrande &&
 						(float32)facesDe[w] <= rel * (float32)plusGrande)
 						++ilots;
 				if (r) {
@@ -1042,10 +1042,10 @@ namespace nkentseu {
 			return NkSupprimerSoudes(m, s, aSuppr.Data());
 		}
 
-		bool NkEditLisserAretes(NkEditMesh &m, const NkLissageAretesParams &prm, NkLissageRapport *r) {
+		bool NkEditLisserAretes(NkEditMesh &m, const NkEdgeSmoothingParams &prm, NkSmoothingReport *r) {
 			if (r)
-				*r = NkLissageRapport{};
-			NkSoude s;
+				*r = NkSmoothingReport{};
+			NkWeld s;
 			NkSouder(m, s, true);
 			if (s.nSel == 0 || s.fs.Size() < 2)
 				return false;
@@ -1055,10 +1055,10 @@ namespace nkentseu {
 			return NkRecopier(m, s, s.pos.Data(), s.sel.Data());
 		}
 
-		bool NkEditProjeterMLS(NkEditMesh &m, const NkProjectionMLSParams &prm, NkMLSRapport *r) {
+		bool NkEditProjeterMLS(NkEditMesh &m, const NkProjectionMLSParams &prm, NkMLSReport *r) {
 			if (r)
-				*r = NkMLSRapport{};
-			NkSoude s;
+				*r = NkMLSReport{};
+			NkWeld s;
 			NkSouder(m, s, false);
 			if (s.nSel == 0 || s.pos.Size() < 2)
 				return false;

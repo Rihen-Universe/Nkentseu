@@ -35,18 +35,18 @@ namespace nkentseu {
 
 		// Compteur de diagnostic. Pas d'atomique : une course benigne fausserait au
 		// pire le rang d'une ligne de journal, jamais un resultat de calcul.
-		static uint64 sAppels = 0;
-		++sAppels;
+		static uint64 sCalls = 0;
+		++sCalls;
 
 		// Les 8 premiers appels, puis un sur 10 000 : assez pour que ca se voie des
 		// le premier pas, pas assez pour noyer un journal d'entrainement (le chemin
 		// NKAI en emettrait 2 700 par pas).
-		if (sAppels <= 8 || (sAppels % 10000) == 0) {
+		if (sCalls <= 8 || (sCalls % 10000) == 0) {
 			logger.Warnf("[NkRHI] ClearBuffer NON IMPLEMENTE sur ce backend : l'appel ne met RIEN a zero "
 						 "(appel #%llu). Seul le backend Vulkan le surcharge (vkCmdFillBuffer). Un appelant "
 						 "qui a besoin de la garantie doit la VERIFIER par un temoin ecriture/relecture, pas "
 						 "se fier a la presence de la signature.",
-						 (unsigned long long)sAppels);
+						 (unsigned long long)sCalls);
 		}
 	}
 
@@ -72,16 +72,16 @@ namespace nkentseu {
 		(void)layerCount;
 
 		// Meme cadence que ClearBuffer : les 8 premiers appels, puis un sur 10 000.
-		static uint64 sAppels = 0;
-		++sAppels;
+		static uint64 sCalls = 0;
+		++sCalls;
 
-		if (sAppels <= 8 || (sAppels % 10000) == 0) {
+		if (sCalls <= 8 || (sCalls % 10000) == 0) {
 			logger.Warnf("[NkRHI] ClearTexture NON IMPLEMENTE sur ce backend : l'appel ne met RIEN a zero "
 						 "(appel #%llu). AUCUN des six backends ne le surcharge a ce jour. Si vous lisez ce "
 						 "message, vous etes le premier appelant : implementez la surcharge de votre backend "
 						 "(Vulkan : vkCmdClearColorImage / vkCmdClearDepthStencilImage) plutot que de retirer "
 						 "cet avertissement.",
-						 (unsigned long long)sAppels);
+						 (unsigned long long)sCalls);
 		}
 	}
 

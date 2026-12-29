@@ -5890,8 +5890,10 @@ namespace nkentseu {
 				///    molette, et le focus clavier. La manette, le tactile, la fenetre et
 				///    les customs attendent leur acheminement -- et
 				///    `NkGuiEventHasSources()` continue de le dire.
-				static void Expose(NkGuiContext &ctx, NkGuiMountReport &rap, const NkString &id,
-									const NkRect &r) noexcept {
+				// (28/12/2026) ExposeWidget, et non Expose : X11/X.h definit la macro `Expose` (un numero d'evenement), qui
+				// cassait cette declaration sous Linux des que la fenetre etait incluse avant le monteur.
+				static void ExposeWidget(NkGuiContext &ctx, NkGuiMountReport &rap, const NkString &id,
+										  const NkRect &r) noexcept {
 					NkGuiListeners *tab = NkGuiListenersSet();
 					if (!tab || !tab->HasListeners() || id.Empty() || r.w <= 0.f || r.h <= 0.f)
 						return;
@@ -6016,7 +6018,7 @@ namespace nkentseu {
 					//     nom de son parent, ce qui est pire que pas de nom.
 					if (!container && id.Size() > 0u)
 						NkGuiIntrospectCler(ctx, id.CStr());
-					Expose(ctx, rap, id, r);
+					ExposeWidget(ctx, rap, id, r);
 					NkGuiMountItem it;
 					it.id = id;
 					it.role = NkString(role);

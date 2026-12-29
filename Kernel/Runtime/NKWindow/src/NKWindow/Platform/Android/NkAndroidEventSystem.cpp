@@ -38,7 +38,7 @@
 #include <jni.h>
 #include <sys/system_properties.h>
 
-#include "NKWindow/Core/NkReducedSurface.h" // (16/12/2026, nkora-vitesse-10)
+#include "NKWindow/Core/NkReducedSurface.h" // (16/12/2026)
 
 #define NKLOGD(...) logger.Debugf(__VA_ARGS__)
 
@@ -50,7 +50,7 @@ namespace nkentseu {
 	static NkEventSystem *gAndroidEventSystem = nullptr;
 	static NkWindowId gFocusedWindowId = NK_INVALID_WINDOW_ID;
 
-	// (06/12/2026, nkora-12) Une propriete systeme lue UNE fois (-1 : pas encore lue). Deux fils peuvent la lire en meme
+	// (06/12/2026) Une propriete systeme lue UNE fois (-1 : pas encore lue). Deux fils peuvent la lire en meme
 	// temps (le fil natif, le fil de l'interface par JNI) : ils ecrivent la meme valeur, l'ecart est sans effet.
 	static bool PropertyEquals(const char *name, const char *expected, int32 &cache) {
 		if (cache < 0) {
@@ -161,7 +161,7 @@ namespace nkentseu {
 		}
 
 		const nkentseu::NkVector<NkWindow *> windows = NkAndroidGetWindowsSnapshot();
-		for (auto it = windows.rbegin(); it != windows.gives(); ++it) {
+		for (auto it = windows.rbegin(); it != windows.rend(); ++it) {
 			NkWindow *window = *it;
 			if (!window) {
 				continue;
@@ -198,7 +198,7 @@ namespace nkentseu {
 			window.mData.mPrevWidth = window.mData.mWidth;
 			window.mData.mPrevHeight = window.mData.mHeight;
 			if (window.mData.mNativeWindow) {
-				int32 width = 0, height = 0; // (16/12/2026, nkora-vitesse-10) avant : ANativeWindow_getWidth, getHeight
+				int32 width = 0, height = 0; // (16/12/2026) avant : ANativeWindow_getWidth, getHeight
 				NkAndroidWindowSize(window.mData.mNativeWindow, width, height);
 				window.mData.mWidth = static_cast<uint32>(width);
 				window.mData.mHeight = static_cast<uint32>(height);
@@ -220,7 +220,7 @@ namespace nkentseu {
 			if (window.mData.mNativeWindow) {
 				ANativeWindow_acquire(window.mData.mNativeWindow);
 				// ANativeWindow_setBuffersGeometry(window.mData.mNativeWindow, 0, 0, WINDOW_FORMAT_RGBA_8888); (avant la surface reduite)
-				NkAndroidSetBuffers(window.mData.mNativeWindow, 0, 0); // (16/12/2026, nkora-vitesse-10)
+				NkAndroidSetBuffers(window.mData.mNativeWindow, 0, 0); // (16/12/2026)
 			}
 		}
 
@@ -228,7 +228,7 @@ namespace nkentseu {
 		window.mData.mPrevHeight = window.mData.mHeight;
 
 		if (window.mData.mNativeWindow) {
-			int32 width = 0, height = 0; // (16/12/2026, nkora-vitesse-10) avant : ANativeWindow_getWidth, getHeight
+			int32 width = 0, height = 0; // (16/12/2026) avant : ANativeWindow_getWidth, getHeight
 			NkAndroidWindowSize(window.mData.mNativeWindow, width, height);
 			window.mData.mWidth = static_cast<uint32>(width);
 			window.mData.mHeight = static_cast<uint32>(height);
@@ -242,7 +242,7 @@ namespace nkentseu {
 		NkTouchPoint point;
 		point.id = static_cast<uint64>(AMotionEvent_getPointerId(ev, static_cast<size_t>(idx)));
 		point.phase = phase;
-		// (16/12/2026, nkora-vitesse-10) en pixels de la SURFACE (reduite ou non) ; avant : sans NkSurfaceScale()
+		// (16/12/2026) en pixels de la SURFACE (reduite ou non) ; avant : sans NkSurfaceScale()
 		point.clientX = AMotionEvent_getX(ev, static_cast<size_t>(idx)) * NkSurfaceScale();
 		point.clientY = AMotionEvent_getY(ev, static_cast<size_t>(idx)) * NkSurfaceScale();
 		point.screenX = AMotionEvent_getRawX(ev, static_cast<size_t>(idx));
@@ -286,40 +286,44 @@ namespace nkentseu {
 	// l'activite sous les pieds du jeu.
 	static bool IsSystemKey(NkKey key) {
 		switch (key) {
-			case NkKey::NK_MEDIA_VOLUME_UP:
-			case NkKey::NK_MEDIA_VOLUME_DOWN:
-			case NkKey::NK_MEDIA_MUTE:
-			case NkKey::NK_MEDIA_PLAY_PAUSE:
-			case NkKey::NK_MEDIA_STOP:
-			case NkKey::NK_MEDIA_NEXT:
-			case NkKey::NK_MEDIA_PREV:
-			case NkKey::NK_HEADSET_HOOK:
-			case NkKey::NK_CAMERA:
-			case NkKey::NK_FOCUS:
-			case NkKey::NK_CALL:
-			case NkKey::NK_ENDCALL:
-			case NkKey::NK_POWER:
-			case NkKey::NK_HOME_BUTTON:
-			case NkKey::NK_APP_SWITCH:
+			case NkKey::NK_Key_Media_Volume_Up:
+			case NkKey::NK_Key_Media_Volume_Down:
+			case NkKey::NK_Key_Media_Mute:
+			case NkKey::NK_Key_Media_Play_Pause:
+			case NkKey::NK_Key_Media_Stop:
+			case NkKey::NK_Key_Media_Next:
+			case NkKey::NK_Key_Media_Prev:
+			case NkKey::NK_Key_Headset_Hook:
+			case NkKey::NK_Key_Camera:
+			case NkKey::NK_Key_Focus:
+			case NkKey::NK_Key_Call:
+			case NkKey::NK_Key_Endcall:
+			case NkKey::NK_Key_Power:
+			case NkKey::NK_Key_Home_Button:
+			case NkKey::NK_Key_App_Switch:
 			// Ajoutes le 2026-09-03 avec l'inventaire : eux aussi appartiennent
 			// au systeme. Les reclamer priverait l'utilisateur de son
 			// assistant, de sa luminosite ou de sa mise en veille -- pour un
 			// jeu qui, la plupart du temps, ne voulait que le savoir.
-			case NkKey::NK_ASSIST:
-			case NkKey::NK_VOICE_ASSIST:
-			case NkKey::NK_BRIGHTNESS_UP:
-			case NkKey::NK_BRIGHTNESS_DOWN:
-			case NkKey::NK_SLEEP:
-			case NkKey::NK_WAKEUP:
-			case NkKey::NK_NOTIFICATION:
-			case NkKey::NK_SETTINGS:
-			case NkKey::NK_MEDIA_PLAY:
-			case NkKey::NK_MEDIA_PAUSE:
+			case NkKey::NK_Key_Assist:
+			case NkKey::NK_Key_Voice_Assist:
+			case NkKey::NK_Key_Brightness_Up:
+			case NkKey::NK_Key_Brightness_Down:
+			case NkKey::NK_Key_Sleep:
+			case NkKey::NK_Key_Wakeup:
+			case NkKey::NK_Key_Notification:
+			case NkKey::NK_Key_Settings:
+			case NkKey::NK_Key_Media_Play:
+			case NkKey::NK_Key_Media_Pause:
 				return true;
 			default:
 				return false;
 		}
 	}
+
+	// (25/12/2026) les touchers remis à NKWindow (donc au jeu) : le bilan de la pompe du chargement compare ce compte
+	// au début et à la fin du chargement (NkAndroidBilanAttente) ; il ne doit pas bouger pendant le chargement.
+	static uint32 gTouchersRemisAuJeu = 0;
 
 	static int32_t OnAndroidInputEvent(android_app * /*app*/, AInputEvent *ev) {
 		if (!gAndroidEventSystem || !ev) {
@@ -327,6 +331,9 @@ namespace nkentseu {
 		}
 
 		const int32_t evType = AInputEvent_getType(ev);
+		if (evType == AINPUT_EVENT_TYPE_MOTION) {
+			++gTouchersRemisAuJeu;
+		}
 		const int32_t source = AInputEvent_getSource(ev);
 
 		const bool isGamepadSource =
@@ -347,7 +354,7 @@ namespace nkentseu {
 			const int32_t action = AKeyEvent_getAction(ev);
 			const NkKey key = AKeyToNkKey(keycode);
 			bool handledKey = false;
-			if (key != NkKey::NK_UNKNOWN) {
+			if (key != NkKey::NK_Key_Unknown) {
 				NkModifierState mods{};
 				const int32_t meta = AKeyEvent_getMetaState(ev);
 				mods.shift = (meta & AMETA_SHIFT_ON) != 0;
@@ -358,11 +365,11 @@ namespace nkentseu {
 				// fait de le RECLAMER au systeme est conditionnel.
 				const bool isSystemKey = IsSystemKey(key);
 				if (action == AKEY_EVENT_ACTION_DOWN) {
-					NkKeyPressEvent event(key, NkScancode::NK_SC_UNKNOWN, mods, static_cast<uint32>(keycode));
+					NkKeyPressEvent event(key, NkScancode::NK_Scancode_Unknown, mods, static_cast<uint32>(keycode));
 					gAndroidEventSystem->Enqueue_Public(event, targetWinId);
 					handledKey = !isSystemKey;
 				} else if (action == AKEY_EVENT_ACTION_UP) {
-					NkKeyReleaseEvent event(key, NkScancode::NK_SC_UNKNOWN, mods, static_cast<uint32>(keycode));
+					NkKeyReleaseEvent event(key, NkScancode::NK_Scancode_Unknown, mods, static_cast<uint32>(keycode));
 					gAndroidEventSystem->Enqueue_Public(event, targetWinId);
 					handledKey = !isSystemKey;
 				}
@@ -383,7 +390,7 @@ namespace nkentseu {
 				}
 			}
 
-			// (06/12/2026, nkora-12) LA SONDE : ce que la file native recoit VRAIMENT. Une action 2
+			// (06/12/2026) LA SONDE : ce que la file native recoit VRAIMENT. Une action 2
 			// (AKEY_EVENT_ACTION_MULTIPLE) porte une chaine de caracteres que l'API native ne sait pas lire : le texte
 			// qu'elle transporte est perdu ici, et seule cette ligne le montre.
 			if (NkAndroidProbeInput()) {
@@ -421,7 +428,7 @@ namespace nkentseu {
 				switch (act) {
 					case AMOTION_EVENT_ACTION_DOWN:
 					case AMOTION_EVENT_ACTION_POINTER_DOWN: {
-						points[0] = AndroidMotionToTouchPoint(ev, ptrIdx, NkTouchPhase::NK_TOUCH_PHASE_BEGAN);
+						points[0] = AndroidMotionToTouchPoint(ev, ptrIdx, NkTouchPhase::NK_TouchPhase_Began);
 						NkTouchBeginEvent event(points, 1);
 						gAndroidEventSystem->Enqueue_Public(event, targetWinId);
 						break;
@@ -430,7 +437,7 @@ namespace nkentseu {
 						const int32_t n = static_cast<int32_t>(AMotionEvent_getPointerCount(ev));
 						count = 0;
 						for (int32_t i = 0; i < n && count < NK_MAX_TOUCH_POINTS; ++i) {
-							points[count++] = AndroidMotionToTouchPoint(ev, i, NkTouchPhase::NK_TOUCH_PHASE_MOVED);
+							points[count++] = AndroidMotionToTouchPoint(ev, i, NkTouchPhase::NK_TouchPhase_Moved);
 						}
 						NkTouchMoveEvent event(points, count);
 						gAndroidEventSystem->Enqueue_Public(event, targetWinId);
@@ -438,13 +445,13 @@ namespace nkentseu {
 					}
 					case AMOTION_EVENT_ACTION_UP:
 					case AMOTION_EVENT_ACTION_POINTER_UP: {
-						points[0] = AndroidMotionToTouchPoint(ev, ptrIdx, NkTouchPhase::NK_TOUCH_PHASE_ENDED);
+						points[0] = AndroidMotionToTouchPoint(ev, ptrIdx, NkTouchPhase::NK_TouchPhase_Ended);
 						NkTouchEndEvent event(points, 1);
 						gAndroidEventSystem->Enqueue_Public(event, targetWinId);
 						break;
 					}
 					case AMOTION_EVENT_ACTION_CANCEL: {
-						points[0] = AndroidMotionToTouchPoint(ev, 0, NkTouchPhase::NK_TOUCH_PHASE_CANCELLED);
+						points[0] = AndroidMotionToTouchPoint(ev, 0, NkTouchPhase::NK_TouchPhase_Cancelled);
 						NkTouchCancelEvent event(points, 1);
 						gAndroidEventSystem->Enqueue_Public(event, targetWinId);
 						break;
@@ -456,7 +463,7 @@ namespace nkentseu {
 			}
 
 			if (isMouseSource) {
-				const float x = AMotionEvent_getX(ev, 0) * NkSurfaceScale(); // (16/12/2026, nkora-vitesse-10)
+				const float x = AMotionEvent_getX(ev, 0) * NkSurfaceScale(); // (16/12/2026)
 				const float y = AMotionEvent_getY(ev, 0) * NkSurfaceScale();
 				switch (act) {
 					case AMOTION_EVENT_ACTION_MOVE: {
@@ -466,13 +473,13 @@ namespace nkentseu {
 						break;
 					}
 					case AMOTION_EVENT_ACTION_DOWN: {
-						NkMouseButtonPressEvent event(NkMouseButton::NK_MB_LEFT, static_cast<int32>(x),
+						NkMouseButtonPressEvent event(NkMouseButton::NK_MouseButton_Left, static_cast<int32>(x),
 													  static_cast<int32>(y));
 						gAndroidEventSystem->Enqueue_Public(event, targetWinId);
 						break;
 					}
 					case AMOTION_EVENT_ACTION_UP: {
-						NkMouseButtonReleaseEvent event(NkMouseButton::NK_MB_LEFT, static_cast<int32>(x),
+						NkMouseButtonReleaseEvent event(NkMouseButton::NK_MouseButton_Left, static_cast<int32>(x),
 														static_cast<int32>(y));
 						gAndroidEventSystem->Enqueue_Public(event, targetWinId);
 						break;
@@ -488,7 +495,7 @@ namespace nkentseu {
 	}
 
 	// =========================================================================
-	// (10/12/2026, nkora-unkeny-14) LA FENETRE A GRANDI D'UN COTE : LA BANDE NOIRE DU HAUT
+	// (10/12/2026) LA FENETRE A GRANDI D'UN COTE : LA BANDE NOIRE DU HAUT
 	// =========================================================================
 	// Constat (NKORA, emulateur Pixel 6, APK 4) : SHORT_EDGES se pose au premier focus, APRES la creation de la surface
 	// (NkAndroidWindow.cpp, NkAndroidRequestCutout). La fenetre passe de 1080x2272 a 1080x2400 (dumpsys : frame
@@ -501,9 +508,9 @@ namespace nkentseu {
 	// contenu (ANativeWindow_setBuffersGeometry : getWidth/getHeight et EGL la suivent), puis le redimensionnement et la
 	// zone sure, comme APP_CMD_WINDOW_RESIZED. Si les deux cotes different d'une taille posee avant (une rotation), la
 	// main est rendue au defaut (0, 0). Une trace « tampons poses » va au logcat (balise NkSortie) pour les bancs.
-	// Contre-epreuve : l'APK construit sans ce correctif (export_android5 de nkora-unkeny-13) garde la bande (banc
-	// emulateur juger_emu.sh de nkora-unkeny-14).
-	// (10/12/2026, nkora-unkeny-14, plus tard) CE CONSTAT ETAIT INCOMPLET : sur l'APK 6, cette regle ne trouve « rien a
+	// Contre-epreuve : l'APK construit sans ce correctif (export_android5) garde la bande (banc
+	// emulateur juger_emu.sh).
+	// (10/12/2026, plus tard) CE CONSTAT ETAIT INCOMPLET : sur l'APK 6, cette regle ne trouve « rien a
 	// poser » (contenu 1080x2125, fenetre native 1080x2272) et la bande reste. La vraie cause est la course au premier
 	// focus : SHORT_EDGES n'etait jamais pose (voir NkAndroidWindow.cpp, « LA COURSE AU PREMIER FOCUS »). La regle est
 	// gardee : sans effet quand la decoupe est posee, et sa trace « [NKWindow] contenu ... » sert au diagnostic.
@@ -546,7 +553,7 @@ namespace nkentseu {
 		}
 		const bool visible = (sNkContentRestBottom - bottom) * 100 > fh * 15;
 		const uint32 height =
-			visible && fh > bottom ? static_cast<uint32>(static_cast<float32>(fh - bottom) * NkSurfaceScale()) : 0u; // (16/12/2026, nkora-vitesse-10)
+			visible && fh > bottom ? static_cast<uint32>(static_cast<float32>(fh - bottom) * NkSurfaceScale()) : 0u; // (16/12/2026)
 		if (visible == sNkKeyboardVisible && height == sNkKeyboardHeight) {
 			return;
 		}
@@ -575,18 +582,18 @@ namespace nkentseu {
 			return;
 		}
 		ANativeWindow *nw = window.mData.mNativeWindow;
-		// (16/12/2026, nkora-vitesse-10) la taille REELLE : celle des tampons, sauf pour une surface reduite. Avant : getWidth, getHeight.
+		// (16/12/2026) la taille REELLE : celle des tampons, sauf pour une surface reduite. Avant : getWidth, getHeight.
 		int32 fl = 0, fh = 0;
 		NkAndroidRealSize(nw, fl, fh);
 		const bool oneSide = (cl == fl && ch > fh) || (ch == fh && cl > fl);
 		const bool bothSides = cl != fl && ch != fh;
 		const char *what = "rien a poser";
 		if (oneSide) {
-			NkAndroidSetBuffers(nw, cl, ch); // avant (16/12/2026, nkora-vitesse-10) : ANativeWindow_setBuffersGeometry(nw, cl, ch, ...)
+			NkAndroidSetBuffers(nw, cl, ch); // avant (16/12/2026) : ANativeWindow_setBuffersGeometry(nw, cl, ch, ...)
 			sNkBuffersSet = true;
 			what = "tampons poses a la taille du contenu (la decoupe)";
 		} else if (bothSides && (sNkBuffersSet || (NkSurfaceScale() < 1.f && (cl > ch) != (fl > fh)))) {
-			NkAndroidSetBuffers(nw, 0, 0); // avant (16/12/2026, nkora-vitesse-10) : ANativeWindow_setBuffersGeometry(nw, 0, 0, ...)
+			NkAndroidSetBuffers(nw, 0, 0); // avant (16/12/2026) : ANativeWindow_setBuffersGeometry(nw, 0, 0, ...)
 			sNkBuffersSet = false;
 			what = "taille posee rendue au defaut (rotation)";
 		}
@@ -605,7 +612,7 @@ namespace nkentseu {
 		// (14/12/2026, nkora-clavier-2) le clavier virtuel, d'apres le meme rectangle (voir NkAndroidFollowKeyboard)
 		// NkAndroidFollowKeyboard(app, id, static_cast<int32>(taille.x), static_cast<int32>(taille.y)); (avant la surface reduite)
 		NkAndroidRealSize(nw, fl, fh);
-		NkAndroidFollowKeyboard(app, id, fl, fh); // (16/12/2026, nkora-vitesse-10)
+		NkAndroidFollowKeyboard(app, id, fl, fh); // (16/12/2026)
 	}
 
 	static void OnAndroidAppCmd(android_app *app, int32_t cmd) {
@@ -670,15 +677,15 @@ namespace nkentseu {
 					}
 					NkWindowResizeEvent event(window.mData.mWidth, window.mData.mHeight, prevWidth, prevHeight);
 					gAndroidEventSystem->Enqueue_Public(event, id);
-					// (02/12/2026, unkeny-suite-11) Apres une rotation, la zone sure est recalculee ici (pas encore
+					// (02/12/2026) Apres une rotation, la zone sure est recalculee ici (pas encore
 					// a APP_CMD_CONFIG_CHANGED) ; l'orientation n'est emise qu'une fois (elle ne change plus).
 					NkAndroidOnDisplayChanged(window);
 				});
 				break;
 			}
 			case APP_CMD_CONTENT_RECT_CHANGED: {
-				// (10/12/2026, nkora-unkeny-14) la vue de contenu a change de taille : voir NkAndroidFollowContent.
-				// (15/12/2026, nkora-demarrage-3) ET la zone sure relue : les barres qui se cachent (plein écran immersif) changent
+				// (10/12/2026) la vue de contenu a change de taille : voir NkAndroidFollowContent.
+				// (15/12/2026) ET la zone sure relue : les barres qui se cachent (plein écran immersif) changent
 				// le rectangle de contenu, pas la taille de la fenêtre (posée plein écran) ; sans cette relecture, une zone lue
 				// barres encore visibles le restait. NkAndroidOnDisplayChanged n'émet que ce qui change.
 				// Avant : ForEachAndroidWindow([&](NkWindow &window, NkWindowId id) { NkAndroidFollowContent(window, app, id); });
@@ -689,7 +696,7 @@ namespace nkentseu {
 				break;
 			}
 			case APP_CMD_CONFIG_CHANGED: {
-				// (02/12/2026, unkeny-suite-11) L'ECRAN A TOURNE (ou la configuration a change) : le manifeste de
+				// (02/12/2026) L'ECRAN A TOURNE (ou la configuration a change) : le manifeste de
 				// Jenga declare configChanges=orientation|screenSize, l'activite n'est donc pas recreee et la colle
 				// vient de relire app->config. NkWindowOrientationChangedEvent si l'angle ou la forme change.
 				ForEachAndroidWindow([&](NkWindow &window, NkWindowId /*id*/) { NkAndroidOnDisplayChanged(window); });
@@ -772,6 +779,10 @@ namespace nkentseu {
 		mData = nullptr;
 	}
 
+	namespace {
+		void NkAndroidRejouerAttente(android_app *app); // (25/12/2026) plus bas, avec la pompe du chargement
+	}
+
 	void NkEventSystem::PumpOS() {
 		if (mPumping) {
 			return;
@@ -788,6 +799,10 @@ namespace nkentseu {
 			mPumping = false;
 			return;
 		}
+
+		// (25/12/2026) les commandes du cycle de vie notées pendant le chargement, rendues à NKWindow maintenant que le
+		// jeu est construit (voir NkAndroidPomperFile)
+		NkAndroidRejouerAttente(app);
 
 		int events = 0;
 		while (true) {
@@ -811,6 +826,127 @@ namespace nkentseu {
 		}
 
 		mPumping = false;
+	}
+
+	// (25/12/2026) LA POMPE DU CHARGEMENT (NKWindow/Core/NkSystemPump.cpp) : le chargement d'un jeu tenait le fil de
+	// la colle sans servir sa file (un toucher attendait plus de 5 s : « l'application ne répond pas »). Le fil appelant
+	// est-il celui de la colle (son ALooper) ; puis la lecture de la file, qui rend aussi la fenêtre native et sa taille.
+	// RIEN N'EST REMIS AU JEU PENDANT CETTE LECTURE : Enqueue livre tout de suite aux rappels de l'application (voir
+	// NkEventSystem::DeliverOnPumpThread), et le jeu est à moitié construit (un redimensionnement ou un toucher livré là
+	// toucherait un rendu en chantier). Pendant la pompe, la colle appelle donc deux gestionnaires d'attente :
+	//   - les commandes du cycle de vie : la colle fait son travail (fenêtre, état, configuration), la commande est
+	//     NOTÉE et rejouée vers les gestionnaires de NKWindow par le premier PumpOS de la boucle (le jeu chargé) ;
+	//   - les entrées : les touchers sont CONSOMMÉS (Android les tient pour lus : plus d'ANR) et comptés, jamais remis ;
+	//     les touches sont rendues au système (volume, retour : son geste par défaut).
+	// Contre-épreuve `setprop debug.nkwindow.mutation pompedirecte` : la pompe garde les gestionnaires de NKWindow (les
+	// événements arrivent au jeu pendant le chargement ; le bilan le compte).
+	namespace {
+		struct NkAndroidWait {
+				int32_t commandes[32];
+				uint32 nbCommandes = 0;
+				uint32 commandesVues = 0;
+				uint32 touchers = 0;
+				uint32 touches = 0;
+		};
+		NkAndroidWait gAttente;
+
+		void OnAttenteAppCmd(android_app * /*app*/, int32_t cmd) {
+			++gAttente.commandesVues;
+			if (gAttente.nbCommandes > 0 && gAttente.commandes[gAttente.nbCommandes - 1] == cmd) {
+				return; // la même commande deux fois de suite : une seule relecture suffit (l'état est relu au rejeu)
+			}
+			if (gAttente.nbCommandes < 32) {
+				gAttente.commandes[gAttente.nbCommandes++] = cmd;
+			} else {
+				gAttente.commandes[31] = cmd; // plein : la dernière place suit la commande la plus récente
+			}
+		}
+
+		int32_t OnAttenteInputEvent(android_app * /*app*/, AInputEvent *ev) {
+			if (AInputEvent_getType(ev) == AINPUT_EVENT_TYPE_MOTION) {
+				++gAttente.touchers;
+				return 1;
+			}
+			++gAttente.touches;
+			return 0;
+		}
+
+		// Le premier PumpOS de la boucle : les commandes notées pendant le chargement, rejouées dans l'ordre.
+		void NkAndroidRejouerAttente(android_app *app) {
+			if (gAttente.nbCommandes == 0) {
+				return;
+			}
+			const uint32 n = gAttente.nbCommandes;
+			gAttente.nbCommandes = 0;
+			bool detruite = false;
+			for (uint32 i = 0; i < n; ++i) {
+				OnAndroidAppCmd(app, gAttente.commandes[i]);
+				detruite = detruite || gAttente.commandes[i] == APP_CMD_DESTROY;
+			}
+			// la fermeture demandée pendant le chargement : ce que PumpOS aurait mis en file
+			if (detruite && gAndroidEventSystem) {
+				ForEachAndroidWindow([&](NkWindow & /*window*/, NkWindowId id) {
+					NkWindowCloseEvent event(false);
+					gAndroidEventSystem->Enqueue_Public(event, id);
+				});
+			}
+			__android_log_print(ANDROID_LOG_INFO, "NkChargement", "commandes du chargement rejouees par la boucle : %u",
+								(unsigned)n);
+		}
+	} // namespace
+
+	bool NkAndroidFilDeLaFenetre() noexcept {
+		android_app *app = nk_android_global_app;
+		return app != nullptr && app->looper != nullptr && ALooper_forThread() == app->looper;
+	}
+
+	void NkAndroidPomperFile(bool directe, void **fenetreNative, int32 *width, int32 *height) noexcept {
+		*fenetreNative = nullptr;
+		*width = 0;
+		*height = 0;
+		android_app *app = nk_android_global_app;
+		if (!app || !app->looper) {
+			return;
+		}
+		if (!app->destroyRequested) {
+			void (*cmdAvant)(android_app *, int32_t) = app->onAppCmd;
+			int32_t (*entreeAvant)(android_app *, AInputEvent *) = app->onInputEvent;
+			if (!directe) {
+				app->onAppCmd = OnAttenteAppCmd;
+				app->onInputEvent = OnAttenteInputEvent;
+			}
+			int events = 0;
+			while (true) {
+				android_poll_source *source = nullptr;
+				const int pollResult = ALooper_pollOnce(0, nullptr, &events, reinterpret_cast<void **>(&source));
+				if (pollResult < 0) {
+					break;
+				}
+				if (source) {
+					source->process(app, source);
+				}
+				if (app->destroyRequested) {
+					break; // la commande est notée : le rejeu met la fermeture en file
+				}
+			}
+			app->onAppCmd = cmdAvant;
+			app->onInputEvent = entreeAvant;
+		}
+		if (app->window) {
+			*fenetreNative = app->window;
+			*width = static_cast<int32>(ANativeWindow_getWidth(app->window));
+			*height = static_cast<int32>(ANativeWindow_getHeight(app->window));
+		}
+	}
+
+	// Le bilan du chargement : ce que la pompe a consommé ou noté, et les événements remis au jeu jusqu'ici.
+	void NkAndroidBilanAttente(uint32 *touchers, uint32 *touches, uint32 *commandes, uint64 *livres,
+							   uint32 *touchersRemis) noexcept {
+		*touchers = gAttente.touchers;
+		*touches = gAttente.touches;
+		*commandes = gAttente.commandesVues;
+		*livres = gAndroidEventSystem ? gAndroidEventSystem->GetTotalEventCount() : 0u;
+		*touchersRemis = gTouchersRemisAuJeu;
 	}
 
 	const char *NkEventSystem::GetPlatformName() const noexcept {

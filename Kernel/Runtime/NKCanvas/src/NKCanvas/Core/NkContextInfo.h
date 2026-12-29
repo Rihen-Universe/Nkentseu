@@ -19,7 +19,7 @@ namespace nkentseu {
 	 * @ingroup CanvasModule
 	 */
 	struct NkContextInfo {
-			NkGraphicsApi api = NkGraphicsApi::NK_GFX_API_NONE;
+			NkGraphicsApi api = NkGraphicsApi::NK_GraphicsApi_None;
 			const char *renderer = "";
 			const char *vendor = "";
 			const char *version = "";

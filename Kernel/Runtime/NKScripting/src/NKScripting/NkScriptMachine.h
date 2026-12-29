@@ -13,7 +13,7 @@
 //   - dire sa dernière ERREUR, en texte.
 // Le moteur garde le reste : QUAND appeler quoi (son vocabulaire), et ce que font
 // ses natives. Unkeny : Engine/Unkeny/src/Unkeny/Script/NkUnkenyScriptsTexte.*
-// (les noms d'NkUnkenyVocabulaire.h, la table NkUnkHoteV1). Noge : ses hôtes
+// (les noms d'NkUnkenyVocabulary.h, la table NkUnkHostV1). Noge : ses hôtes
 // (Engine/Noge/src/Noge/ECS/Scripting) s'appuient sur les fonctions de bas niveau
 // des machines (NkLuaMachine.h : ouvrir, appeler protégé).
 //
@@ -32,7 +32,7 @@
 #pragma once
 
 #include "NKCore/NkTypes.h"
-#include "NKContainers/String/NkString.h" // (10/12/2026, nkora-lua-7) le texte rendu (CallWithValue)
+#include "NKContainers/String/NkString.h" // (10/12/2026) le texte rendu (CallWithValue)
 
 namespace nkentseu {
 	namespace scripting {
@@ -163,9 +163,9 @@ namespace nkentseu {
 				static constexpr uint32 kErrorSize = 512u;
 				// static constexpr uint32 kMaxNatives = 160u; (avant le 14/12/2026)
 				/// @brief Le plafond des natives d'une machine : SetNatives refuse au-delà, en le disant.
-				/// @note (06/12/2026, ukblob-langages-2) 96 -> 160 : la table d'Unkeny en compte 100 ; au-dela du plafond, une
+				/// @note (06/12/2026) 96 -> 160 : la table d'Unkeny en compte 100 ; au-dela du plafond, une
 				/// native est ignoree EN SILENCE (Unkeny.DrawCircle valait nil).
-				/// @note (14/12/2026, nkora-vitesse-4) 160 -> 192 : la table d'Unkeny en compte 156 avec les mineures 31 et 32 de l'ABI
+				/// @note (14/12/2026) 160 -> 192 : la table d'Unkeny en compte 156 avec les mineures 31 et 32 de l'ABI
 				/// (données du joueur, préchargement), et la 33 arrive. Coût : 32 places de NkNative (24 octets) par machine Lua,
 				/// AngelScript, C# et Python, et 32 relais de plus dans la table de PocketPy (PyNativeTable).
 				static constexpr uint32 kMaxNatives = 192u;
@@ -243,7 +243,7 @@ namespace nkentseu {
 										uint32 count) noexcept = 0;
 				/**
 				 * @fn CallWithValue
-				 * @brief (10/12/2026, nkora-lua-7) Appelle `method` comme Call, et rend dans `output` la VALEUR que la
+				 * @brief (10/12/2026) Appelle `method` comme Call, et rend dans `output` la VALEUR que la
 				 *        méthode rend (le Blueprint lit ainsi une valeur calculée par un script Lua, Python, AngelScript ou
 				 *        C#). NK_ValueKind_None : la méthode ne rend rien, ou un genre que NkValue ne dit pas (une table, un objet).
 				 *        Un texte rendu est COPIÉ par la machine : valide jusqu'à son prochain CallWithValue.
@@ -272,7 +272,7 @@ namespace nkentseu {
 				}
 				/**
 				 * @fn CurrentLine
-				 * @brief (02/12/2026, scripts-communs-12) La LIGNE du script qui appelle la native en cours (1 = la
+				 * @brief (02/12/2026) La LIGNE du script qui appelle la native en cours (1 = la
 				 *        première) ; 0 : aucune, ou une machine qui ne sait pas la dire. L'hôte la met dans un refus
 				 *        nommé (Unkeny : Send vers une cible introuvable). Lua et AngelScript la disent.
 				 * @return Le numéro de ligne (1 = la première), ou 0.
@@ -283,20 +283,20 @@ namespace nkentseu {
 
 			protected:
 				void SetError(const char *text) noexcept;
-				/// @brief (07/12/2026, ukblob-langages-8) LE PLAFOND DES NATIVES, BRUYANT. Chaque SetNatives l'appelle
+				/// @brief (07/12/2026) LE PLAFOND DES NATIVES, BRUYANT. Chaque SetNatives l'appelle
 				///        AVANT de poser quoi que ce soit : faux (et LastError nomme la premiere native qui n'aurait pas
 				///        existe, le nombre demande et le plafond) si les `nombre` natives valides (nom et fonction non nuls)
 				///        ne tiennent pas dans kMaxNatives apres les `alreadySet`. La machine n'en pose alors AUCUNE : un
 				///        langage a moitie branche ne se fait pas passer pour un langage complet. Avant, les natives
-				///        au-dela etaient ignorees en silence (Unkeny.DrawCircle valait nil, ukblob-langages-2).
+				///        au-dela etaient ignorees en silence (Unkeny.DrawCircle valait nil).
 				///        Contre-epreuve : NK_WS_MUTATION=natives_plafond_muet (toujours vrai : l'ancien silence).
 				bool AcceptNatives(const char *module, const NkNative *natives, uint32 count, uint32 alreadySet) noexcept;
-				/// @brief (10/12/2026, nkora-lua-7) La valeur RENDUE par une méthode (CallWithValue), gardée par la
+				/// @brief (10/12/2026) La valeur RENDUE par une méthode (CallWithValue), gardée par la
 				///        machine : un texte est copié dans mReturnedText (le texte du script meurt avec sa pile). Sous la
 				///        mutation av_valeur_muette : NK_ValueKind_None.
 				NkValue KeepReturnedValue(const NkValue &v) noexcept;
 				char mError[kErrorSize] = {};
-				NkString mReturnedText; ///< (nkora-lua-7) le texte rendu par le dernier CallWithValue
+				NkString mReturnedText; ///< le texte rendu par le dernier CallWithValue
 		};
 
 		/**
@@ -325,7 +325,7 @@ namespace nkentseu {
 
 		/**
 		 * @fn NkClassParent
-		 * @brief (02/12/2026, scripts-communs-11) L'HÉRITAGE ENTRE FICHIERS : la classe PARENTE que `source` donne à
+		 * @brief (02/12/2026) L'HÉRITAGE ENTRE FICHIERS : la classe PARENTE que `source` donne à
 		 *        `className`, écrite à la manière du langage : Python « class Classe(Parent): », C# et AngelScript
 		 *        « class Classe : Parent ». Lua n'écrit pas de parent dans la déclaration (une métatable, posée par le
 		 *        script : `setmetatable(Classe, {__index = Unkeny.Class("Parent")})`) : toujours faux.

@@ -87,8 +87,8 @@ namespace nkentseu {
 				return NkTexHandle::Null();
 			}
 
-			NkTexView vue;
-			if (!NkTexturePayload::Decode(payload.Data(), payload.Size(), vue, &err)) {
+			NkTexView view;
+			if (!NkTexturePayload::Decode(payload.Data(), payload.Size(), view, &err)) {
 				// Ce n'est pas une erreur : un `.nktex` d'ancienne generation porte
 				// des REGLAGES d'import, pas des pixels. On le dit, sans crier.
 				return NkTexHandle::Null();
@@ -97,18 +97,18 @@ namespace nkentseu {
 			// Les options de l'appelant si elles existent (choix du filtre, nom de
 			// debogage) ; le FICHIER tranche pour tout ce qu'il porte lui-meme.
 			NkLoadOptions opts = optsAppelant ? *optsAppelant : NkLoadOptions{};
-			opts.srgb = vue.IsSrgb();
+			opts.srgb = view.IsSrgb();
 			opts.genMipmaps = false; // ils sont DANS le fichier
-			opts.useClampEdge = (vue.addressMode == NKTEXADDR_CLAMP);
+			opts.useClampEdge = (view.addressMode == NKTEXADDR_CLAMP);
 			opts.debugName = diskPath.CStr();
-			return texLib->CreateFromBaked(vue, opts);
+			return texLib->CreateFromBaked(view, opts);
 		}
 
-		// Compteur du message de repli — voir `CompteRepliDit`.
-		static nk_uint32 s_repliDit = 0u;
+		// Compteur du message de repli — voir `ReportedFallbackCount`.
+		static nk_uint32 s_fallbackReported = 0u;
 
-		nk_uint32 NkTextureAssetIO::CompteRepliDit() noexcept {
-			return s_repliDit;
+		nk_uint32 NkTextureAssetIO::ReportedFallbackCount() noexcept {
+			return s_fallbackReported;
 		}
 
 		NkTexHandle NkTextureAssetIO::Load(const NkString &diskPath, NkTextureLibrary *texLib) noexcept {
@@ -125,8 +125,8 @@ namespace nkentseu {
 			// Repli : l'actif ne porte que des REGLAGES d'import, il faut decoder
 			// l'image source. On le DIT UNE FOIS par execution — repete a chaque
 			// texture, le message deviendrait du bruit que personne ne lit.
-			if (s_repliDit == 0u) {
-				++s_repliDit;
+			if (s_fallbackReported == 0u) {
+				++s_fallbackReported;
 				logger.Warn("[NkTextureAssetIO] '{0}' ne porte pas de texture cuite : repli sur le codec (decodage a "
 							"chaque chargement). Passe-le au four pour supprimer ce cout. Ce message ne sera pas "
 							"repete.\n",

@@ -54,11 +54,11 @@ namespace nkentseu {
 				return 0;
 			// (2026-10-01) RESOLU : tel quel, puis sous la racine trouvee en remontant
 			// depuis l'executable (NkRendererResourcePath.h).
-			const NkString racine = NkRendererResolvePath(assetRootDir);
-			mScanRoot = racine;
+			const NkString root = NkRendererResolvePath(assetRootDir);
+			mScanRoot = root;
 
 			NkVector<NkString> files;
-			files = NkDirectory::GetFiles(racine.CStr(), "*.nkasset", NkSearchOption::NK_ALL_DIRECTORIES);
+			files = NkDirectory::GetFiles(root.CStr(), "*.nkasset", NkSearchOption::NK_ALL_DIRECTORIES);
 
 			uint32 added = 0;
 			for (nk_size i = 0; i < files.Size(); ++i) {

@@ -20,14 +20,14 @@ using namespace nkentseu;
 
 constinit NkAtomic<uint32> gCompteur{1u};
 constinit NkAtomic<ecs::NkComponentId> gIdentifiant{ecs::kInvalidComponentId};
-constinit NkAtomicFlag gVerrou;
+constinit NkAtomicFlag gLock;
 
 int main() {
 	// L'initialisation constante vaut sa valeur de départ avant tout code dynamique.
 	const bool ok = gCompteur.Load() == 1u && gIdentifiant.Load() == ecs::kInvalidComponentId;
-	const uint32 avant = gCompteur.FetchAdd(1u);
-	const bool prise = !gVerrou.TestAndSet();
-	NkPrintln("compteur : depart {}, apres FetchAdd {}", avant, gCompteur.Load());
-	NkPrintln("init constante : {}, verrou pris : {}", ok ? "oui" : "non", prise ? "oui" : "non");
-	return (ok && prise && avant == 1u) ? 0 : 1;
+	const uint32 before = gCompteur.FetchAdd(1u);
+	const bool acquired = !gLock.TestAndSet();
+	NkPrintln("compteur : depart {}, apres FetchAdd {}", before, gCompteur.Load());
+	NkPrintln("init constante : {}, verrou pris : {}", ok ? "oui" : "non", acquired ? "oui" : "non");
+	return (ok && acquired && before == 1u) ? 0 : 1;
 }

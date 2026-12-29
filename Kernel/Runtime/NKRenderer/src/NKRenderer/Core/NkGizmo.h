@@ -668,11 +668,11 @@ namespace nkentseu {
 					// ne surveille rien. Lue UNE FOIS : une variable d'environnement
 					// relue a chaque image couterait un appel systeme par image sur un
 					// chemin qui tourne des milliers de fois par seconde.
-					static const bool sVideSansPick = []() {
+					static const bool sEmptyNoPick = []() {
 						const char *v = getenv("NK_GIZMO_VIDE_SANS_PICK");
 						return v && v[0] && v[0] != '0';
 					}();
-					mPeutDesigner = sVideSansPick || (mRayFn != nullptr);
+					mPeutDesigner = sEmptyNoPick || (mRayFn != nullptr);
 					for (int32 i = 0; i < count && !mPeutDesigner; i++) {
 						if (mPickR[i] > 0.f)
 							mPeutDesigner = true;

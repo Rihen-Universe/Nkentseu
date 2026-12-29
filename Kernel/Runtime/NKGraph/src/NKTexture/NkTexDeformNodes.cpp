@@ -4,15 +4,15 @@
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
 // LES NOEUDS « DEFORMER » (16/12/2026) : ce qui deplace, etire, elargit ou redistribue une image sans l'inventer.
-// Regles du fichier : voir NkTexInterne.h. L'image d'entree se raccorde : la lire en un point replie (View::Read) suffit,
+// Regles du fichier : voir NkTexInternal.h. L'image d'entree se raccorde : la lire en un point replie (View::Read) suffit,
 // tant que le deplacement lui-meme se raccorde (un nombre ENTIER de tours, un champ deja sans couture).
 
-#include "NKTexture/NkTexInterne.h"
+#include "NKTexture/NkTexInternal.h"
 
 namespace nkentseu {
 	namespace textures {
 
-		namespace texcalcul {
+		namespace texcompute {
 			void Distances(const View &e, uint32 k, float32 threshold, bool inside, float32 scope, NkTexImage &o) {
 				const WithoutMask all;
 				const int32 T = e.size;
@@ -43,7 +43,7 @@ namespace nkentseu {
 				});
 			}
 		} // namespace texcalcul
-		using namespace texcalcul;
+		using namespace texcompute;
 
 		namespace {
 			using G = NkTexCategory;

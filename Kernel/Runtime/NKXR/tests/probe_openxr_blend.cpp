@@ -71,16 +71,16 @@
 
 // Voie 3 du backend : registre Khronos -> manifeste JSON -> DLL du runtime.
 // Meme sequence que LoadActiveRuntimeDirect dans NkXrOpenXRBackend.cpp.
-static HMODULE ChargerRuntimeActif(char *outPath, size_t cap) {
+static HMODULE LoadActiveRuntime(char *outPath, size_t cap) {
 	char manifeste[1024] = {};
-	DWORD taille = sizeof(manifeste);
+	DWORD size = sizeof(manifeste);
 
 	// XR_RUNTIME_JSON prime sur le registre (comportement du loader Khronos).
 	const char *envJson = getenv("XR_RUNTIME_JSON");
 	if (envJson != nullptr && *envJson != '\0') {
 		snprintf(manifeste, sizeof(manifeste), "%s", envJson);
 	} else if (RegGetValueA(HKEY_LOCAL_MACHINE, "SOFTWARE\\Khronos\\OpenXR\\1", "ActiveRuntime",
-							RRF_RT_REG_SZ | RRF_RT_REG_EXPAND_SZ, nullptr, manifeste, &taille) != ERROR_SUCCESS) {
+							RRF_RT_REG_SZ | RRF_RT_REG_EXPAND_SZ, nullptr, manifeste, &size) != ERROR_SUCCESS) {
 		printf("        aucun ActiveRuntime au registre\n");
 		return nullptr;
 	}
@@ -96,13 +96,13 @@ static HMODULE ChargerRuntimeActif(char *outPath, size_t cap) {
 	fclose(f);
 	json[lus] = '\0';
 
-	const char *cle = strstr(json, "\"library_path\"");
-	if (cle == nullptr) {
+	const char *key = strstr(json, "\"library_path\"");
+	if (key == nullptr) {
 		printf("        library_path absent de %s\n", manifeste);
 		return nullptr;
 	}
 
-	const char *deb = strchr(cle + 14, '"');
+	const char *deb = strchr(key + 14, '"');
 	if (deb == nullptr) {
 		return nullptr;
 	}
@@ -123,31 +123,31 @@ static HMODULE ChargerRuntimeActif(char *outPath, size_t cap) {
 	libPath[n] = '\0';
 
 	// Chemin relatif = relatif au DOSSIER du manifeste (spec loader).
-	char complet[1024] = {};
-	const bool absolu = (libPath[1] == ':') || (libPath[0] == '\\') || (libPath[0] == '/');
-	if (absolu) {
-		snprintf(complet, sizeof(complet), "%s", libPath);
+	char complete[1024] = {};
+	const bool absolute = (libPath[1] == ':') || (libPath[0] == '\\') || (libPath[0] == '/');
+	if (absolute) {
+		snprintf(complete, sizeof(complete), "%s", libPath);
 	} else {
-		snprintf(complet, sizeof(complet), "%s", manifeste);
-		char *s1 = strrchr(complet, '\\');
-		char *s2 = strrchr(complet, '/');
+		snprintf(complete, sizeof(complete), "%s", manifeste);
+		char *s1 = strrchr(complete, '\\');
+		char *s2 = strrchr(complete, '/');
 		char *s = (s2 > s1) ? s2 : s1;
 		if (s != nullptr) {
-			snprintf(s + 1, sizeof(complet) - size_t(s + 1 - complet), "%s", libPath);
+			snprintf(s + 1, sizeof(complete) - size_t(s + 1 - complete), "%s", libPath);
 		}
 	}
 
-	HMODULE lib = LoadLibraryA(complet);
+	HMODULE lib = LoadLibraryA(complete);
 	if (lib == nullptr) {
-		printf("        chargement KO : %s (GetLastError=%lu)\n", complet, GetLastError());
+		printf("        chargement KO : %s (GetLastError=%lu)\n", complete, GetLastError());
 		return nullptr;
 	}
 
-	snprintf(outPath, cap, "%s", complet);
+	snprintf(outPath, cap, "%s", complete);
 	return lib;
 }
 
-static const char *NomMode(XrEnvironmentBlendMode m) {
+static const char *ModeName(XrEnvironmentBlendMode m) {
 	switch (m) {
 		case XR_ENVIRONMENT_BLEND_MODE_OPAQUE: return "OPAQUE (monde reel masque)";
 		case XR_ENVIRONMENT_BLEND_MODE_ADDITIVE: return "ADDITIVE (ecran transparent)";
@@ -198,7 +198,7 @@ int main() {
 			lib = nullptr;
 		}
 
-		lib = ChargerRuntimeActif(venuDe, sizeof(venuDe));
+		lib = LoadActiveRuntime(venuDe, sizeof(venuDe));
 		printf("voie 3 — runtime actif du registre : %s\n", lib ? venuDe : "indisponible");
 		if (lib != nullptr) {
 			auto negocier =
@@ -281,10 +281,10 @@ int main() {
 				props[i].type = XR_TYPE_EXTENSION_PROPERTIES;
 			}
 
-			uint32_t ecrit = 0;
+			uint32_t written = 0;
 			bool passthrough = false;
-			if (XR_SUCCEEDED(enumExt(nullptr, cap, &ecrit, props))) {
-				for (uint32_t i = 0; i < ecrit; ++i) {
+			if (XR_SUCCEEDED(enumExt(nullptr, cap, &written, props))) {
+				for (uint32_t i = 0; i < written; ++i) {
 					if (strcmp(props[i].extensionName, "XR_FB_passthrough") == 0) {
 						passthrough = true;
 					}
@@ -318,7 +318,7 @@ int main() {
 		} else {
 			printf("modes annonces : %u\n", n);
 			for (uint32_t i = 0; i < n && i < 8; ++i) {
-				printf("  %u/%u : %s (valeur %d)\n", i + 1, n, NomMode(modes[i]), (int)modes[i]);
+				printf("  %u/%u : %s (valeur %d)\n", i + 1, n, ModeName(modes[i]), (int)modes[i]);
 			}
 
 			// ── La regle de NkXrOpenXRBackend, rejouee ────────────────────
@@ -333,19 +333,19 @@ int main() {
 			}
 
 			const XrEnvironmentBlendMode choisi = opaqueAnnonce ? XR_ENVIRONMENT_BLEND_MODE_OPAQUE : modes[0];
-			printf("\nregle rejouee -> mode soumis : %s\n", NomMode(choisi));
+			printf("\nregle rejouee -> mode soumis : %s\n", ModeName(choisi));
 			printf("  (OPAQUE annonce par le runtime : %s)\n", opaqueAnnonce ? "oui" : "NON");
 
 			// ── LE CONTROLE QUI PEUT TOMBER ───────────────────────────────
-			bool choisiEstAnnonce = false;
+			bool chosenIsAdvertised = false;
 			for (uint32_t i = 0; i < n && i < 8; ++i) {
 				if (modes[i] == choisi) {
-					choisiEstAnnonce = true;
+					chosenIsAdvertised = true;
 					break;
 				}
 			}
 
-			if (!choisiEstAnnonce) {
+			if (!chosenIsAdvertised) {
 				printf("\n[ECHEC 4] le mode soumis n'est PAS dans la liste annoncee — "
 					   "soumission invalide au regard de la spec.\n");
 				code = 4;

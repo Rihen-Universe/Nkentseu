@@ -77,13 +77,13 @@ namespace {
 
 	int gP = 0, gF = 0;
 
-	void UCHECK(bool ok, const char *quoi) {
+	void UCHECK(bool ok, const char *what) {
 		if (ok) {
 			++gP;
-			std::fprintf(stderr, "  [ok]    %s\n", quoi);
+			std::fprintf(stderr, "  [ok]    %s\n", what);
 		} else {
 			++gF;
-			std::fprintf(stderr, "  [ROUGE] %s\n", quoi);
+			std::fprintf(stderr, "  [ROUGE] %s\n", what);
 		}
 	}
 
@@ -94,11 +94,11 @@ namespace {
 	// `clearcoatRoughness` en NkSL, `ccRough` dans un repli). Juger sur les noms
 	// aurait produit un rouge qui ne dit rien sur la mémoire.
 	const char *kRef = "MMVFFFFFFFFVVVV"; // 15 membres
-	const uint32 kRefTaille = 240u;
+	const uint32 kRefSize = 240u;
 
 	// std140 : M4 -> align 16 taille 64 ; V4 -> align 16 taille 16 ;
 	//          F  -> align 4  taille 4  ; le total est arrondi au multiple de 16.
-	uint32 TailleStd140(const char *seq) {
+	uint32 Std140Size(const char *seq) {
 		uint32 off = 0;
 		for (uint32 i = 0; seq[i]; ++i) {
 			uint32 a = (seq[i] == 'F') ? 4u : 16u;
@@ -114,15 +114,15 @@ namespace {
 	// être lancé d'ailleurs. On remonte jusqu'à trouver `Nkentseu.jenga`, et on
 	// ÉCHOUE si on ne le trouve pas — un instrument qui ne trouve pas son sujet
 	// ne doit pas rendre un verdict.
-	NkString gRacine;
+	NkString gRoot;
 
-	bool TrouveRacine() {
+	bool FindRootResult() {
 		NkString p = "";
 		for (uint32 k = 0; k < 8u; ++k) {
 			NkString marqueur = p;
 			marqueur += "Nkentseu.jenga";
 			if (NkFile::Exists(marqueur.CStr())) {
-				gRacine = p;
+				gRoot = p;
 				return true;
 			}
 			p += "../";
@@ -130,8 +130,8 @@ namespace {
 		return false;
 	}
 
-	NkString Lire(const char *relatif) {
-		NkString p = gRacine;
+	NkString Read(const char *relatif) {
+		NkString p = gRoot;
 		p += relatif;
 		if (!NkFile::Exists(p.CStr()))
 			return NkString("");
@@ -142,7 +142,7 @@ namespace {
 	// Indispensable, et pas une précaution de style : les blocs que nous lisons
 	// portent des commentaires qui CITENT des noms de membres et des types. Sans
 	// ce retrait, la sonde compterait ses propres explications.
-	NkString SansCommentaires(const NkString &src) {
+	NkString WithoutComments(const NkString &src) {
 		NkString out;
 		const char *s = src.CStr();
 		const uint32 n = (uint32)src.Size();
@@ -163,49 +163,49 @@ namespace {
 		return out;
 	}
 
-	bool EstAlnum(char c) {
+	bool IsAlnum(char c) {
 		return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_';
 	}
 
 	// Extrait le corps { ... } du n-ième bloc dont l'entête contient `nom`.
 	// Rend faux quand il n'y en a pas d'autre : c'est ainsi qu'on ÉNUMÈRE les
 	// sept copies sans en supposer le nombre.
-	bool CorpsDuBloc(const NkString &texteSansCom, const char *nom, uint32 index, NkString &corps) {
-		const char *s = texteSansCom.CStr();
-		const uint32 n = (uint32)texteSansCom.Size();
+	bool BlockBody(const NkString &textWithoutComments, const char *name, uint32 index, NkString &body) {
+		const char *s = textWithoutComments.CStr();
+		const uint32 n = (uint32)textWithoutComments.Size();
 		uint32 lnom = 0;
-		while (nom[lnom])
+		while (name[lnom])
 			++lnom;
-		uint32 vus = 0;
+		uint32 seen = 0;
 		for (uint32 i = 0; i + lnom <= n; ++i) {
 			bool eq = true;
 			for (uint32 k = 0; k < lnom && eq; ++k)
-				eq = (s[i + k] == nom[k]);
+				eq = (s[i + k] == name[k]);
 			if (!eq)
 				continue;
 			// jeton entier, jamais une sous-chaîne (le corpus a payé « d= » trouvé
 			// dans « id= » : on cherche un JETON, pas un `contains`).
-			if (i > 0 && EstAlnum(s[i - 1]))
+			if (i > 0 && IsAlnum(s[i - 1]))
 				continue;
-			if (i + lnom < n && EstAlnum(s[i + lnom]))
+			if (i + lnom < n && IsAlnum(s[i + lnom]))
 				continue;
 			// On saute ce qui separe le nom de son accolade : un saut de ligne
 			// (GLSL), un `: register(b1)` (HLSL), rien (MSL). On s arrete sur un
 			// `;` ou une virgule -- c est la que `ObjBlock ob{};` doit etre ecarte,
 			// et c'est pourquoi l'appelant passe « struct ObjBlock » et pas
 			// « ObjBlock » : sans le mot-cle, la sonde comptait 16 copies pour 7.
-			uint32 j = i + lnom, garde = 0;
+			uint32 j = i + lnom, guard = 0;
 			// ⚠️ ON NE S'ARRETE PAS SUR UNE VIRGULE : le HLSL SM6 ecrit
 			// `register(b1, space0)`. S'y arreter faisait rendre a la sonde un FAUX
 			// ROUGE sur DX12 -- pendant que DX11, qui ecrit `register(b1)`, passait.
 			// Deux backends, un seul defaut, et il etait dans l'instrument.
-			while (j < n && s[j] != '{' && s[j] != ';' && garde < 160u) {
+			while (j < n && s[j] != '{' && s[j] != ';' && guard < 160u) {
 				++j;
-				++garde;
+				++guard;
 			}
 			if (j >= n || s[j] != '{')
 				continue; // une mention, pas une déclaration
-			if (vus++ != index) {
+			if (seen++ != index) {
 				i = j;
 				continue;
 			}
@@ -220,7 +220,7 @@ namespace {
 			}
 			if (d >= n)
 				return false;
-			corps = texteSansCom.SubStr(j + 1, d - j - 1);
+			body = textWithoutComments.SubStr(j + 1, d - j - 1);
 			return true;
 		}
 		return false;
@@ -228,30 +228,30 @@ namespace {
 
 	// Séquence de types d'un corps de bloc. Gère `mat4 a, b;` et `float x,y,z,w;`
 	// et les orthographes HLSL/MSL (float4x4, float4).
-	NkString SequenceTypes(const NkString &corps) {
+	NkString SequenceTypes(const NkString &body) {
 		NkString seq;
-		const char *s = corps.CStr();
-		const uint32 n = (uint32)corps.Size();
+		const char *s = body.CStr();
+		const uint32 n = (uint32)body.Size();
 		uint32 i = 0;
 		while (i < n) {
-			while (i < n && !EstAlnum(s[i]))
+			while (i < n && !IsAlnum(s[i]))
 				++i;
 			uint32 d = i;
-			while (i < n && EstAlnum(s[i]))
+			while (i < n && IsAlnum(s[i]))
 				++i;
 			if (i == d)
 				break;
-			NkString mot = corps.SubStr(d, i - d);
+			NkString word = body.SubStr(d, i - d);
 			char t = 0;
 			// Les SIX orthographes du meme type. Le C++ ecrit NkMat4f/NkVec4f/float32,
 			// le GLSL mat4/vec4/float, le HLSL et le MSL float4x4/float4/float. Ne
 			// connaitre qu'un dialecte faisait sortir une sequence VIDE, donc un rouge
 			// qui accusait le code au lieu de la sonde.
-			if (mot == "mat4" || mot == "float4x4" || mot == "NkMat4f")
+			if (word == "mat4" || word == "float4x4" || word == "NkMat4f")
 				t = 'M';
-			else if (mot == "vec4" || mot == "float4" || mot == "NkVec4f")
+			else if (word == "vec4" || word == "float4" || word == "NkVec4f")
 				t = 'V';
-			else if (mot == "float" || mot == "float32")
+			else if (word == "float" || word == "float32")
 				t = 'F';
 			if (t == 0)
 				continue; // un identifiant, une qualification (layout, std140…)
@@ -281,81 +281,81 @@ namespace {
 	}
 
 	// Les NOMS déclarés, dans l'ordre (dernier identifiant avant `,` ou `;`).
-	NkString NomsDuBloc(const NkString &corps) {
+	NkString BlockNames(const NkString &body) {
 		NkString out;
-		const char *s = corps.CStr();
-		const uint32 n = (uint32)corps.Size();
+		const char *s = body.CStr();
+		const uint32 n = (uint32)body.Size();
 		uint32 i = 0;
 		while (i < n) {
-			uint32 fin = i;
-			while (fin < n && s[fin] != ';')
-				++fin;
+			uint32 end = i;
+			while (end < n && s[end] != ';')
+				++end;
 			// dans [i, fin) : découpe par virgules, garde le dernier jeton de chaque
 			uint32 d = i;
-			while (d <= fin) {
+			while (d <= end) {
 				uint32 e = d;
-				while (e < fin && s[e] != ',')
+				while (e < end && s[e] != ',')
 					++e;
 				// dernier jeton de [d, e)
 				uint32 b = e;
-				while (b > d && !EstAlnum(s[b - 1]))
+				while (b > d && !IsAlnum(s[b - 1]))
 					--b;
 				uint32 a = b;
-				while (a > d && EstAlnum(s[a - 1]))
+				while (a > d && IsAlnum(s[a - 1]))
 					--a;
 				if (b > a) {
-					NkString mot = corps.SubStr(a, b - a);
-					if (mot != "mat4" && mot != "vec4" && mot != "float" && mot != "float4" &&
-						mot != "float4x4" && mot != "NkMat4f" && mot != "NkVec4f" && mot != "float32") {
+					NkString word = body.SubStr(a, b - a);
+					if (word != "mat4" && word != "vec4" && word != "float" && word != "float4" &&
+						word != "float4x4" && word != "NkMat4f" && word != "NkVec4f" && word != "float32") {
 						if (!out.Empty())
 							out += " ";
-						out += mot;
+						out += word;
 					}
 				}
-				if (e >= fin)
+				if (e >= end)
 					break;
 				d = e + 1;
 			}
-			i = fin + 1;
+			i = end + 1;
 		}
 		return out;
 	}
 
 	// ── Un site de déclaration ──────────────────────────────────────────────
 	struct Site {
-			const char *chemin;
-			const char *bloc;
-			const char *quoi;
+			const char *path;
+			const char *block;
+			const char *what;
 	};
 
-	bool VerifieSite(const NkString &texte, const char *nomBloc, uint32 index, const char *quoi, bool vivant,
-					 NkString *nomsSortie) {
-		NkString corps;
-		if (!CorpsDuBloc(texte, nomBloc, index, corps)) {
-			if (vivant)
-				UCHECK(false, quoi);
+	bool VerifieSite(const NkString &text, const char *blockName, uint32 index, const char *what, bool alive,
+					 NkString *outputNames) {
+		NkString body;
+		if (!BlockBody(text, blockName, index, body)) {
+			if (alive)
+				UCHECK(false, what);
 			return false;
 		}
-		NkString seq = SequenceTypes(corps);
+		NkString seq = SequenceTypes(body);
 		const bool ok = (seq == kRef);
 		if (!ok)
-			std::fprintf(stderr, "     %-46s sequence '%s' (attendu '%s', %u octets std140 au lieu de %u)\n", quoi,
-						 seq.CStr(), kRef, TailleStd140(seq.CStr()), kRefTaille);
-		if (nomsSortie)
-			*nomsSortie = NomsDuBloc(corps);
-		if (vivant)
-			UCHECK(ok, quoi);
+			std::fprintf(stderr, "     %-46s sequence '%s' (attendu '%s', %u octets std140 au lieu de %u)\n", what,
+						 seq.CStr(), kRef, Std140Size(seq.CStr()), kRefSize);
+		if (outputNames)
+			*outputNames = BlockNames(body);
+		if (alive)
+			UCHECK(ok, what);
 		return ok;
 	}
 
 	// ── (u5)(u6) les générateurs ────────────────────────────────────────────
-	void TemoinGenerateurs(const NkString &srcVert, const NkString &srcFrag) {
+	void GeneratorControl(const NkString &srcVert, const NkString &srcFrag) {
 		NkSLCompiler c;
-		struct Cible {
+		struct Target {
 				NkSLTarget t;
-				const char *nom;
+				const char *name;
 		};
-		const Cible cibles[5] = {
+		const Target targets[5] = {
 			{NkSLTarget::NK_SLTarget_GLSL, "GLSL-OpenGL"},	  {NkSLTarget::NK_SLTarget_GLSL_Vulkan, "GLSL-Vulkan"},
 			{NkSLTarget::NK_SLTarget_HLSL_DX11, "HLSL-DX11"},  {NkSLTarget::NK_SLTarget_HLSL_DX12, "HLSL-DX12"},
 			{NkSLTarget::NK_SLTarget_MSL, "MSL-Metal"},
@@ -369,60 +369,60 @@ namespace {
 		// La regle du corpus s'applique : une tolerance s'ecrit `<=`, jamais `==`,
 		// pour qu'elle laisse passer sa propre disparition. Le jour ou MSL declarera
 		// ses blocs, ce temoin verdira SANS qu'on y touche.
-		uint32 manquants = 0, manquantsHorsMSL = 0;
+		uint32 missing = 0, missingOutsideMSL = 0;
 		for (uint32 i = 0; i < 5u; ++i) {
 			for (uint32 e = 0; e < 2u; ++e) {
 				const NkString &src = (e == 0u) ? srcVert : srcFrag;
 				const NkSLStage st = (e == 0u) ? NkSLStage::NK_SLStage_Vertex : NkSLStage::NK_SLStage_Fragment;
-				NkSLCompileResult r = c.Compile(src, st, cibles[i].t);
+				NkSLCompileResult r = c.Compile(src, st, targets[i].t);
 				// ⚠️ On ne juge PAS sur `r.success` : le corpus a mesuré qu'un shader
 				// appelant une fonction inexistante rend `success` sur ces cibles. Le
 				// verdict porte sur le TEXTE produit.
-				NkString sansCom = SansCommentaires(r.source);
-				NkString corps;
-				char quoi[192];
-				std::snprintf(quoi, sizeof(quoi), "(u5) %-11s %-8s : le bloc ObjectUBO genere garde les 15 membres",
-							  cibles[i].nom, (e == 0u) ? "vertex" : "fragment");
-				if (!CorpsDuBloc(sansCom, "ObjectUBO", 0, corps)) {
+				NkString withoutComments = WithoutComments(r.source);
+				NkString body;
+				char what[192];
+				std::snprintf(what, sizeof(what), "(u5) %-11s %-8s : le bloc ObjectUBO genere garde les 15 membres",
+							  targets[i].name, (e == 0u) ? "vertex" : "fragment");
+				if (!BlockBody(withoutComments, "ObjectUBO", 0, body)) {
 					std::fprintf(stderr, "     %s : aucun bloc ObjectUBO dans %u octets generes (success=%d)\n",
-								 cibles[i].nom, (unsigned)r.source.Size(), r.success ? 1 : 0);
+								 targets[i].name, (unsigned)r.source.Size(), r.success ? 1 : 0);
 					// Le texte produit est DEPOSE : un rouge qui ne laisse pas de quoi
 					// comprendre oblige a relancer, et la relance est justement ce qu'on
 					// ne peut pas faire quand personne ne regarde.
 					{
 						char dest[256];
-						std::snprintf(dest, sizeof(dest), "Build/Tests/sonde_ubo_%s_%s.txt", cibles[i].nom,
+						std::snprintf(dest, sizeof(dest), "Build/Tests/sonde_ubo_%s_%s.txt", targets[i].name,
 									  (e == 0u) ? "vertex" : "fragment");
 						NkFile::WriteAllText(dest, r.source);
 						std::fprintf(stderr, "        texte genere depose dans %s\n", dest);
 					}
-					++manquants;
-					if (cibles[i].t != NkSLTarget::NK_SLTarget_MSL)
-						++manquantsHorsMSL;
+					++missing;
+					if (targets[i].t != NkSLTarget::NK_SLTarget_MSL)
+						++missingOutsideMSL;
 					// Pas de UCHECK ici : le verdict est rendu APRES la boucle, sur
 					// l'ENSEMBLE des backends. Un rouge par backend aurait fige la
 					// dette MSL en six lignes rouges permanentes, et six rouges
 					// permanents se desarment.
 					continue;
 				}
-				NkString seq = SequenceTypes(corps);
+				NkString seq = SequenceTypes(body);
 				if (seq != kRef) {
-					std::fprintf(stderr, "     %s %s : sequence generee '%s'\n", cibles[i].nom,
+					std::fprintf(stderr, "     %s %s : sequence generee '%s'\n", targets[i].name,
 								 (e == 0u) ? "VS" : "FS", seq.CStr());
-					++manquants;
-					if (cibles[i].t != NkSLTarget::NK_SLTarget_MSL)
-						++manquantsHorsMSL;
+					++missing;
+					if (targets[i].t != NkSLTarget::NK_SLTarget_MSL)
+						++missingOutsideMSL;
 					continue;
 				}
-				UCHECK(true, quoi);
+				UCHECK(true, what);
 			}
 		}
 		std::fprintf(stderr,
 					 "     (u5) backends qui ne reemettent PAS le bloc : %u au total, dont %u hors MSL\n",
-					 manquants, manquantsHorsMSL);
-		UCHECK(manquantsHorsMSL == 0u,
+					 missing, missingOutsideMSL);
+		UCHECK(missingOutsideMSL == 0u,
 			   "(u5) AUCUN backend hors MSL ne perd le bloc uniforme (MSL : dette datee, cf. en-tete)");
-		UCHECK(manquants <= 2u,
+		UCHECK(missing <= 2u,
 			   "(u5b) et le manque MSL ne s'est pas ETENDU : au plus les deux etages Metal");
 
 		// (u6) SPIR-V : le SEUL chemin qui traverse un vrai compilateur (glslang).
@@ -439,14 +439,14 @@ namespace {
 								 ((uint32)r.bytecode[2] << 16) | ((uint32)r.bytecode[3] << 24);
 				magique = (m == 0x07230203u);
 			}
-			char quoi[160];
-			std::snprintf(quoi, sizeof(quoi),
+			char what[160];
+			std::snprintf(what, sizeof(what),
 						  "(u6) SPIR-V %-8s : mot magique 0x07230203 (glslang, PAS le drapeau success)",
 						  (e == 0u) ? "vertex" : "fragment");
 			std::fprintf(stderr, "     SPIR-V %s : %u octets, success=%d, magique=%s\n",
 						 (e == 0u) ? "VS" : "FS", (unsigned)r.bytecode.Size(), r.success ? 1 : 0,
 						 magique ? "oui" : "NON");
-			UCHECK(magique, quoi);
+			UCHECK(magique, what);
 		}
 	}
 
@@ -454,7 +454,7 @@ namespace {
 	// La forme RÉDUITE, écrite ici EXACTEMENT comme le nuanceur l'écrit. C'est
 	// l'unique endroit où les deux se rejoignent, et (w3) va relire le fichier
 	// pour vérifier que le nuanceur dit bien ça.
-	void FormeReduite(float32 wetK, float32 waterK, const math::NkVec3f &albDry, float32 rogDry, float32 f0Dry,
+	void ReducedShape(float32 wetK, float32 waterK, const math::NkVec3f &albDry, float32 rogDry, float32 f0Dry,
 					  math::NkVec3f &alb, float32 &rog, float32 &f0) {
 		alb = albDry * (1.f - 0.8f * wetK);
 		rog = math::NkClamp(rogDry * (1.f - 0.4f * wetK), 0.f, 1.f);
@@ -463,7 +463,7 @@ namespace {
 		f0 = f0Dry + (f0Water - f0Dry) * waterK;
 	}
 
-	void TemoinFormule(const NkString &fragBrut) {
+	void FormulaControl(const NkString &rawFrag) {
 		using namespace nkentseu::math;
 
 		// (w1) À SEC, L'IDENTITÉ EXACTE. Pas « à 1e-6 près » : bit pour bit. C'est
@@ -473,7 +473,7 @@ namespace {
 			const NkVec3f alb0 = {0.7f, 0.31f, 0.9f};
 			NkVec3f a;
 			float32 r, f;
-			FormeReduite(0.f, 0.f, alb0, 0.42f, 0.04f, a, r, f);
+			ReducedShape(0.f, 0.f, alb0, 0.42f, 0.04f, a, r, f);
 			const bool exact = (a.x == alb0.x && a.y == alb0.y && a.z == alb0.z && r == 0.42f && f == 0.04f);
 			UCHECK(exact, "(w1) a sec, la formule du nuanceur est l'IDENTITE EXACTE (bit pour bit)");
 		}
@@ -484,8 +484,8 @@ namespace {
 		// chose que `NkApplyWetness`, qui est la fonction dont les témoins (d) de
 		// NKPhysics_Tests garantissent qu'elle est bien Lagarde 3b.
 		{
-			float32 pire = 0.f;
-			float32 pireF0 = 0.f;
+			float32 worst = 0.f;
+			float32 worstF0 = 0.f;
 			for (uint32 iw = 0; iw <= 10u; ++iw) {
 				for (uint32 ip = 0; ip <= 10u; ++ip) {
 					for (uint32 il = 0; il <= 4u; ++il) {
@@ -499,21 +499,21 @@ namespace {
 						const NkWetShading ref = NkApplyWetness(albDry, 0.53f, 0.04f, w, m);
 						NkVec3f a;
 						float32 r, f;
-						FormeReduite(w * por, w * lay, albDry, 0.53f, 0.04f, a, r, f);
+						ReducedShape(w * por, w * lay, albDry, 0.53f, 0.04f, a, r, f);
 						const float32 e = NkMax(NkMax(NkFabs(a.x - ref.albedo.x), NkFabs(a.y - ref.albedo.y)),
 												NkMax(NkFabs(a.z - ref.albedo.z), NkFabs(r - ref.roughness)));
-						if (e > pire)
-							pire = e;
+						if (e > worst)
+							worst = e;
 						const float32 ef = NkFabs(f - ref.f0);
-						if (ef > pireF0)
-							pireF0 = ef;
+						if (ef > worstF0)
+							worstF0 = ef;
 					}
 				}
 			}
 			std::fprintf(stderr,
 						 "     (w2) 605 points (wet x porosite x pellicule) : ecart max albedo/rugosite %.3g, F0 %.3g\n",
-						 (double)pire, (double)pireF0);
-			UCHECK(pire < 1e-6f && pireF0 < 1e-6f,
+						 (double)worst, (double)worstF0);
+			UCHECK(worst < 1e-6f && worstF0 < 1e-6f,
 				   "(w2) la forme REDUITE du nuanceur EGALE NkApplyWetness (Lagarde 3b) partout");
 		}
 
@@ -525,10 +525,10 @@ namespace {
 			const NkVec3f albDry = {0.62f, 0.44f, 0.21f};
 			const NkWetShading ref = NkApplyWetness(albDry, 0.53f, 0.04f, 1.f, m);
 			// le mauvais coefficient : 0.4 au lieu de 0.8 sur l'albedo
-			const float32 faux = albDry.x * (1.f - 0.4f * 1.f);
+			const float32 wrong = albDry.x * (1.f - 0.4f * 1.f);
 			std::fprintf(stderr, "     (w2b) coefficient errone 0.4 : %.4f contre %.4f attendu -> ecart %.4f\n",
-						 (double)faux, (double)ref.albedo.x, (double)NkFabs(faux - ref.albedo.x));
-			UCHECK(NkFabs(faux - ref.albedo.x) > 1e-3f,
+						 (double)wrong, (double)ref.albedo.x, (double)NkFabs(wrong - ref.albedo.x));
+			UCHECK(NkFabs(wrong - ref.albedo.x) > 1e-3f,
 				   "(w2b) CONTRE-EPREUVE : un coefficient errone SORT de la bande de (w2)");
 		}
 
@@ -536,11 +536,11 @@ namespace {
 		// prouverait une formule que personne n'écrit — la faute exacte que le
 		// corpus appelle « une justification écrite se croit ».
 		{
-			NkString sansCom = SansCommentaires(fragBrut);
-			const bool a = sansCom.Contains("albedo *= (1.0 - 0.8 * wetK);");
-			const bool b = sansCom.Contains("rog     = clamp(rog * (1.0 - 0.4 * wetK), 0.0, 1.0);");
-			const bool d = sansCom.Contains("F0 = mix(F0, vec3(f0Water), waterK);");
-			const bool e = sansCom.Contains("float nWater  = 1.33;");
+			NkString withoutComments = WithoutComments(rawFrag);
+			const bool a = withoutComments.Contains("albedo *= (1.0 - 0.8 * wetK);");
+			const bool b = withoutComments.Contains("rog     = clamp(rog * (1.0 - 0.4 * wetK), 0.0, 1.0);");
+			const bool d = withoutComments.Contains("F0 = mix(F0, vec3(f0Water), waterK);");
+			const bool e = withoutComments.Contains("float nWater  = 1.33;");
 			if (!(a && b && d && e))
 				std::fprintf(stderr, "     (w3) manquant : albedo=%d rugosite=%d F0=%d n=%d\n", a ? 1 : 0, b ? 1 : 0,
 							 d ? 1 : 0, e ? 1 : 0);
@@ -551,7 +551,7 @@ namespace {
 
 } // namespace
 
-// Appelée depuis le main() de la suite (test_eau_sph.cpp). Rend le nombre
+// Appelée depuis le main() de la suite (test_water_sph.cpp). Rend le nombre
 // d'échecs, pour que la suite ne puisse pas sortir 0 sur une sonde rouge.
 int NkSondeUBOMouillage() {
 	gP = 0;
@@ -559,7 +559,7 @@ int NkSondeUBOMouillage() {
 	std::fprintf(stderr, "=== LE BLOC UNIFORME PARTAGE : le mouillage branche sur le PBR ===\n");
 
 	// (u0) LA SONDE TROUVE-T-ELLE SON SUJET ?
-	if (!TrouveRacine()) {
+	if (!FindRootResult()) {
 		std::fprintf(stderr, "  [ROUGE] (u0) racine du depot introuvable depuis le repertoire courant.\n");
 		std::fprintf(stderr, "          Lancer la suite depuis la racine du worktree. La sonde REFUSE de\n");
 		std::fprintf(stderr, "          rendre un verdict plutot que d'en rendre un vide.\n");
@@ -570,16 +570,16 @@ int NkSondeUBOMouillage() {
 	// (u1) LA RÉFÉRENCE ELLE-MÊME EST-ELLE COHÉRENTE ? Un attendu faux fait
 	// corriger du code juste : on le vérifie avant de juger quoi que ce soit.
 	{
-		const uint32 t = TailleStd140(kRef);
+		const uint32 t = Std140Size(kRef);
 		std::fprintf(stderr, "     (u1) reference : %u membres, sequence '%s', %u octets std140\n",
 					 (unsigned)15, kRef, t);
-		UCHECK(t == kRefTaille, "(u1) la reference std140 fait bien 240 octets");
+		UCHECK(t == kRefSize, "(u1) la reference std140 fait bien 240 octets");
 	}
 
-	const NkString cpp = SansCommentaires(
-		Lire("Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Render3D/NkRender3D.cpp"));
-	const NkString cppBrut =
-		Lire("Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Render3D/NkRender3D.cpp");
+	const NkString cpp = WithoutComments(
+		Read("Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Render3D/NkRender3D.cpp"));
+	const NkString rawCpp =
+		Read("Kernel/Runtime/NKRenderer/src/NKRenderer/Tools/Render3D/NkRender3D.cpp");
 	if (cpp.Empty()) {
 		std::fprintf(stderr, "  [ROUGE] (u2) NkRender3D.cpp illisible depuis la racine trouvee.\n");
 		return 1;
@@ -590,14 +590,14 @@ int NkSondeUBOMouillage() {
 	{
 		uint32 copies = 0, bonnes = 0;
 		for (uint32 i = 0; i < 32u; ++i) {
-			NkString corps;
-			if (!CorpsDuBloc(cpp, "struct ObjBlock", i, corps))
+			NkString body;
+			if (!BlockBody(cpp, "struct ObjBlock", i, body))
 				break;
 			++copies;
-			if (SequenceTypes(corps) == kRef)
+			if (SequenceTypes(body) == kRef)
 				++bonnes;
 			else
-				std::fprintf(stderr, "     ObjBlock #%u : sequence '%s'\n", i, SequenceTypes(corps).CStr());
+				std::fprintf(stderr, "     ObjBlock #%u : sequence '%s'\n", i, SequenceTypes(body).CStr());
 		}
 		std::fprintf(stderr, "     (u2) copies locales ObjBlock : %u trouvees, %u conformes\n", copies, bonnes);
 		UCHECK(copies > 0u && copies == bonnes,
@@ -606,35 +606,35 @@ int NkSondeUBOMouillage() {
 		// La garde de taille : chaque copie doit en avoir une, et à 240. C'est
 		// elle qui transforme une copie oubliee -- ici ou a une fusion -- en
 		// ERREUR DE COMPILATION au lieu d'un octet lu de travers.
-		uint32 gardes = 0, pos = 0;
+		uint32 guards = 0, pos = 0;
 		const char *needle = "static_assert(sizeof(ObjBlock) == 240";
 		for (;;) {
-			const NkString::SizeType f = cppBrut.Find(needle, pos);
+			const NkString::SizeType f = rawCpp.Find(needle, pos);
 			if (f == NkString::npos)
 				break;
-			++gardes;
+			++guards;
 			pos = (uint32)f + 8u;
 		}
-		std::fprintf(stderr, "     (u2) gardes de taille a 240 : %u pour %u copies\n", gardes, copies);
-		UCHECK(gardes == copies,
+		std::fprintf(stderr, "     (u2) gardes de taille a 240 : %u pour %u copies\n", guards, copies);
+		UCHECK(guards == copies,
 			   "(u2b) chaque copie porte SA garde de taille : une copie oubliee ne compilera pas");
 	}
 
 	// (u3)(u4) LES DEUX NUANCEURS VIVANTS.
-	const NkString vertBrut = Lire("Resources/NKRenderer/Shaders/PBR/NkSL/pbr.vert.nksl");
-	const NkString fragBrut = Lire("Resources/NKRenderer/Shaders/PBR/NkSL/pbr.frag.nksl");
-	if (vertBrut.Empty() || fragBrut.Empty()) {
+	const NkString rawVert = Read("Resources/NKRenderer/Shaders/PBR/NkSL/pbr.vert.nksl");
+	const NkString rawFrag = Read("Resources/NKRenderer/Shaders/PBR/NkSL/pbr.frag.nksl");
+	if (rawVert.Empty() || rawFrag.Empty()) {
 		std::fprintf(stderr, "  [ROUGE] (u3) les nuanceurs VIVANTS sont introuvables : rien a juger.\n");
 		return gF + 1;
 	}
-	NkString nomsV, nomsF;
-	const NkString vertSansCom = SansCommentaires(vertBrut);
-	const NkString fragSansCom = SansCommentaires(fragBrut);
-	VerifieSite(vertSansCom, "ObjectUBO", 0, "(u3) NkSL pbr.vert.nksl (VIVANT) : meme disposition", true, &nomsV);
-	VerifieSite(fragSansCom, "ObjectUBO", 0, "(u3) NkSL pbr.frag.nksl (VIVANT) : meme disposition", true, &nomsF);
-	if (nomsV != nomsF)
-		std::fprintf(stderr, "     (u4) vertex : %s\n     (u4) fragment: %s\n", nomsV.CStr(), nomsF.CStr());
-	UCHECK(!nomsV.Empty() && nomsV == nomsF,
+	NkString namesV, namesF;
+	const NkString vertWithoutComments = WithoutComments(rawVert);
+	const NkString fragWithoutComments = WithoutComments(rawFrag);
+	VerifieSite(vertWithoutComments, "ObjectUBO", 0, "(u3) NkSL pbr.vert.nksl (VIVANT) : meme disposition", true, &namesV);
+	VerifieSite(fragWithoutComments, "ObjectUBO", 0, "(u3) NkSL pbr.frag.nksl (VIVANT) : meme disposition", true, &namesF);
+	if (namesV != namesF)
+		std::fprintf(stderr, "     (u4) vertex : %s\n     (u4) fragment: %s\n", namesV.CStr(), namesF.CStr());
+	UCHECK(!namesV.Empty() && namesV == namesF,
 		   "(u4) les deux etages declarent les MEMES NOMS (regle GLSL du bloc partage)");
 
 	// (u5)(u6) les generateurs et glslang.
@@ -644,16 +644,16 @@ int NkSondeUBOMouillage() {
 	// sien. Une sonde qui ne reproduit qu'une PARTIE du chemin du produit ne
 	// mesure pas ce produit.
 	{
-		const NkString cheminV = gRacine + "Resources/NKRenderer/Shaders/PBR/NkSL/pbr.vert.nksl";
-		const NkString cheminF = gRacine + "Resources/NKRenderer/Shaders/PBR/NkSL/pbr.frag.nksl";
-		const NkString vertResolu = renderer::NkShaderIncludeResolver::Resolve(vertBrut, cheminV);
-		const NkString fragResolu = renderer::NkShaderIncludeResolver::Resolve(fragBrut, cheminF);
+		const NkString pathV = gRoot + "Resources/NKRenderer/Shaders/PBR/NkSL/pbr.vert.nksl";
+		const NkString pathF = gRoot + "Resources/NKRenderer/Shaders/PBR/NkSL/pbr.frag.nksl";
+		const NkString resolvedVert = renderer::NkShaderIncludeResolver::Resolve(rawVert, pathV);
+		const NkString fragResolu = renderer::NkShaderIncludeResolver::Resolve(rawFrag, pathF);
 		std::fprintf(stderr, "     includes resolus : vertex %u -> %u octets, fragment %u -> %u octets\n",
-					 (unsigned)vertBrut.Size(), (unsigned)vertResolu.Size(), (unsigned)fragBrut.Size(),
+					 (unsigned)rawVert.Size(), (unsigned)resolvedVert.Size(), (unsigned)rawFrag.Size(),
 					 (unsigned)fragResolu.Size());
-		UCHECK(fragResolu.Size() > fragBrut.Size(),
+		UCHECK(fragResolu.Size() > rawFrag.Size(),
 			   "(u4b) les #include du fragment sont bien resolus (sinon la sonde jugerait un texte tronque)");
-		TemoinGenerateurs(vertResolu, fragResolu);
+		GeneratorControl(resolvedVert, fragResolu);
 	}
 
 	// (u7) L'INVENTAIRE DES DECLARATIONS QUE PERSONNE NE CHARGE. Elles ne font
@@ -678,23 +678,23 @@ int NkSondeUBOMouillage() {
 		uint32 divergentes = 0, lues = 0;
 		std::fprintf(stderr, "  -- (u7) declarations qu'AUCUN chargeur n'ouvre (inventaire, pas un verdict) --\n");
 		for (uint32 i = 0; i < 8u; ++i) {
-			NkString t = SansCommentaires(Lire(morts[i].chemin));
+			NkString t = WithoutComments(Read(morts[i].path));
 			if (t.Empty()) {
-				std::fprintf(stderr, "     %-34s : fichier absent\n", morts[i].quoi);
+				std::fprintf(stderr, "     %-34s : fichier absent\n", morts[i].what);
 				continue;
 			}
-			NkString corps;
-			if (!CorpsDuBloc(t, morts[i].bloc, 0, corps)) {
-				std::fprintf(stderr, "     %-34s : aucun bloc ObjectUBO\n", morts[i].quoi);
+			NkString body;
+			if (!BlockBody(t, morts[i].block, 0, body)) {
+				std::fprintf(stderr, "     %-34s : aucun bloc ObjectUBO\n", morts[i].what);
 				continue;
 			}
 			++lues;
-			NkString seq = SequenceTypes(corps);
+			NkString seq = SequenceTypes(body);
 			const bool conforme = (seq == kRef);
 			if (!conforme)
 				++divergentes;
-			std::fprintf(stderr, "     %-34s : '%s' -> %u octets  %s\n", morts[i].quoi, seq.CStr(),
-						 TailleStd140(seq.CStr()), conforme ? "conforme" : "DIVERGENTE");
+			std::fprintf(stderr, "     %-34s : '%s' -> %u octets  %s\n", morts[i].what, seq.CStr(),
+						 Std140Size(seq.CStr()), conforme ? "conforme" : "DIVERGENTE");
 		}
 		std::fprintf(stderr,
 					 "     (u7) %u declarations mortes lues, %u divergent de la disposition reelle.\n"
@@ -706,7 +706,7 @@ int NkSondeUBOMouillage() {
 
 	// (w1)(w2)(w3) la formule.
 	std::fprintf(stderr, "  -- la formule de mouillage : du papier au nuanceur --\n");
-	TemoinFormule(fragBrut);
+	FormulaControl(rawFrag);
 
 	std::fprintf(stderr, "=== bloc uniforme + mouillage : %d passes, %d echecs ===\n", gP, gF);
 	return gF;

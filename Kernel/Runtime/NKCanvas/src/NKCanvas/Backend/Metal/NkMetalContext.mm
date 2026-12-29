@@ -88,7 +88,7 @@ namespace nkentseu {
 #endif
 		}
 
-		// (16/12/2026, nkora-ios-1) LE PERIPHERIQUE DE LA COUCHE, quel que soit celui qui l'a creee. Celle que NKWindow
+		// (16/12/2026) LE PERIPHERIQUE DE LA COUCHE, quel que soit celui qui l'a creee. Celle que NKWindow
 		// prepare (surf.metalLayer) n'en a pas : sans lui, nextDrawable rend nil a chaque image, donc un ecran noir sans
 		// erreur de construction. Avant : pose seulement sur la couche creee ici.
 		layer.device = device;
@@ -106,7 +106,7 @@ namespace nkentseu {
 			return false;
 
 		// Library par dÃ©faut (shaders .metal compilÃ©s dans le bundle)
-		// (16/12/2026, nkora-ios-1) « NSError *err = nil; » retire : jamais lu, un avertissement sur iOS et macOS.
+		// (16/12/2026) « NSError *err = nil; » retire : jamais lu, un avertissement sur iOS et macOS.
 		id<MTLLibrary> lib = [device newDefaultLibrary];
 		if (lib) {
 			mData.library = (void *)CFBridgingRetain(lib);
@@ -214,14 +214,14 @@ namespace nkentseu {
 	bool NkMetalContext::BeginFrame() {
 		if (!mIsValid)
 			return false;
-		// (16/12/2026, nkora-ios-1) UNE RESERVE D'OBJETS PAR IMAGE (Apple, « Managing Autorelease Pools ») : le drawable,
+		// (16/12/2026) UNE RESERVE D'OBJETS PAR IMAGE (Apple, « Managing Autorelease Pools ») : le drawable,
 		// le tampon de commandes et le descripteur sont rendus « autorelease ». Sur iOS, la boucle du jeu ne revient
 		// jamais a celle du systeme : sans cette reserve ils ne seraient jamais rendus, et la couche n'a que trois
 		// drawables. Ce qui doit survivre a la fonction est retenu par CFBridgingRetain.
 		@autoreleasepool {
 		CAMetalLayer *layer = (__bridge CAMetalLayer *)mData.layer;
 
-		id<MTLTexture> cible = nil;
+		id<MTLTexture> target = nil;
 		if (mKeepLast) {
 			// Mode capture : texture hors ecran, au format et a la taille de la surface.
 			id<MTLTexture> he = (__bridge id<MTLTexture>)mHorsEcran;
@@ -238,8 +238,8 @@ namespace nkentseu {
 				he = [device newTextureWithDescriptor:td];
 				mHorsEcran = he ? (void *)CFBridgingRetain(he) : nullptr;
 			}
-			cible = he;
-			if (!cible) {
+			target = he;
+			if (!target) {
 				NK_MTL_ERR("texture hors ecran %ux%u impossible\n", mData.width, mData.height);
 				return false;
 			}
@@ -250,7 +250,7 @@ namespace nkentseu {
 				return false;
 			}
 			mData.currentDrawable = (void *)CFBridgingRetain(drawable);
-			cible = drawable.texture;
+			target = drawable.texture;
 		}
 
 		id<MTLCommandQueue> queue = (__bridge id<MTLCommandQueue>)mData.commandQueue;
@@ -259,7 +259,7 @@ namespace nkentseu {
 
 		// Render pass descriptor
 		MTLRenderPassDescriptor *rpd = [MTLRenderPassDescriptor renderPassDescriptor];
-		rpd.colorAttachments[0].texture = cible;
+		rpd.colorAttachments[0].texture = target;
 		rpd.colorAttachments[0].loadAction = MTLLoadActionClear;
 		rpd.colorAttachments[0].storeAction = MTLStoreActionStore;
 		rpd.colorAttachments[0].clearColor = MTLClearColorMake(mClear[0], mClear[1], mClear[2], mClear[3]);
@@ -294,7 +294,7 @@ namespace nkentseu {
 	void NkMetalContext::Present() {
 		if (!mIsValid)
 			return;
-		@autoreleasepool { // (16/12/2026, nkora-ios-1) voir BeginFrame
+		@autoreleasepool { // (16/12/2026) voir BeginFrame
 		id<MTLCommandBuffer> cmdb = (__bridge_transfer id<MTLCommandBuffer>)mData.commandBuffer;
 		id<CAMetalDrawable> drw = (__bridge_transfer id<CAMetalDrawable>)mData.currentDrawable;
 		mData.commandBuffer = nullptr;
@@ -407,7 +407,7 @@ namespace nkentseu {
 	}
 
 	NkGraphicsApi NkMetalContext::GetApi() const {
-		return NkGraphicsApi::NK_GFX_API_METAL;
+		return NkGraphicsApi::NK_GraphicsApi_Metal;
 	}
 
 	NkContextDesc NkMetalContext::GetDesc() const {
@@ -424,7 +424,7 @@ namespace nkentseu {
 
 	NkContextInfo NkMetalContext::GetInfo() const {
 		NkContextInfo i;
-		i.api = NkGraphicsApi::NK_GFX_API_METAL;
+		i.api = NkGraphicsApi::NK_GraphicsApi_Metal;
 		i.renderer = mData.renderer;
 		i.vendor = "Apple";
 		i.version = "Metal";

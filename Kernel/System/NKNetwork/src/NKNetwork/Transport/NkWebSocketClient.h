@@ -30,9 +30,9 @@
 //   - Les mêmes événements que le serveur (NkWebSocketProtocol.h), `client` à 0.
 //   - Un seul fil, comme le serveur.
 //   - Avant le 23/12/2026 : « PAS DE CHIFFREMENT ici (ws://, pas wss://). »
-//     (nkora-enligne-16) wss:// avec `options.tls` : NkTlsClient (Schannel sous Windows, mbed-TLS ailleurs si
+//     wss:// avec `options.tls` : NkTlsClient (Schannel sous Windows, mbed-TLS ailleurs si
 //     NKNetwork est construit avec NK_ENABLE_TLS=1). Avant le 23/12 : « La poignée de main TLS se fait d'UN SEUL
-//     TENANT, dans le Poll où la connexion TCP aboutit ». (nkora-enligne-17) Elle se fait PAR ÉTAPES : chaque Poll
+//     TENANT, dans le Poll où la connexion TCP aboutit ». Elle se fait PAR ÉTAPES : chaque Poll
 //     l'avance avec ce qui est arrivé et rend la main (NkTlsClient::HandshakeStep) ; le tout reste borné par
 //     openingMs. La prise est bloquante dès la connexion TCP faite, et la lecture n'a lieu que si elle est prête
 //     (Select à 0 ms) : Poll n'attend pas le serveur.
@@ -55,7 +55,7 @@
 #include "NKContainers/String/NkString.h"
 #include "NKNetwork/NkNetworkApi.h"
 #include "NKNetwork/Transport/NkSocket.h"
-#include "NKNetwork/Transport/NkTlsClient.h" // (nkora-enligne-16) wss://
+#include "NKNetwork/Transport/NkTlsClient.h" // wss://
 #include "NKNetwork/Transport/NkWebSocketProtocol.h"
 #include "NKTime/NkChrono.h"
 
@@ -86,13 +86,13 @@ namespace nkentseu {
 				uint32 pingAfterMs = 20000u;
 				uint32 pongWaitMs = 15000u;
 				uint32 closingMs = 2000u;
-				/// (nkora-enligne-16, 23/12/2026) wss:// : le TLS sur la connexion. `host` est alors aussi le nom attendu
+				/// (23/12/2026) wss:// : le TLS sur la connexion. `host` est alors aussi le nom attendu
 				/// dans le certificat (et le SNI) ; vide : l'adresse. Faux (défaut) : ws://, comme avant.
 				bool tls = false;
 				/// L'ÉPINGLE (les bancs : un certificat fait sur place, jamais mis dans un magasin de confiance) : les
 				/// octets DER exacts du certificat du serveur. Vide : les autorités du système.
 				NkVector<uint8> tlsPinnedDer;
-				/// (nkora-enligne-17, 23/12/2026) Contre-épreuve des bancs SEULEMENT : la poignée de main TLS d'un seul tenant,
+				/// (23/12/2026) Contre-épreuve des bancs SEULEMENT : la poignée de main TLS d'un seul tenant,
 				/// comme avant le 23/12 (Poll attend le serveur). Faux : par étapes, Poll ne l'attend jamais.
 				bool tlsMutationOneShot = false;
 		};
@@ -213,7 +213,7 @@ namespace nkentseu {
 				}
 				/**
 				 * @fn TlsCertificateRejected
-				 * @brief (nkora-enligne-17) wss:// : la dernière connexion a fini parce que le CERTIFICAT du serveur est refusé
+				 * @brief wss:// : la dernière connexion a fini parce que le CERTIFICAT du serveur est refusé
 				 * (autorité inconnue, autre nom, épingle) ; revenir à la charge n'y changerait rien. Remis à faux par Connect.
 				 * @return vrai si le certificat du serveur a ete refuse
 				 */
@@ -230,18 +230,18 @@ namespace nkentseu {
 				void Append(NkWebSocketOpcode code, const void *octets, usize size);
 				void Drain();
 				void Delays();
-				void Finir(uint16 code, const NkString &reason, const NkString &received = NkString());
+				void Finish(uint16 code, const NkString &reason, const NkString &received = NkString());
 				void Cut();
 				void Push(NkWebSocketEvent &&event);
-				/// (nkora-enligne-16) wss:// : la poignée de main TLS (faux : fini, l'événement Closed dit pourquoi), et
+				/// wss:// : la poignée de main TLS (faux : fini, l'événement Closed dit pourquoi), et
 				/// la lecture qui passe par le TLS quand il y en a un.
 				bool OpenTls();
 				NkNetResult Receive(uint8 *octets, uint32 size, uint32 &read);
 
 				NkSocket mSocket;
-				NkTlsClient mTls; ///< (nkora-enligne-16) wss:// seulement
-				bool mTlsEnCours = false;		  ///< (nkora-enligne-17) la poignée de main TLS avance, un pas par Poll
-				bool mTlsCertificatRefuse = false; ///< (nkora-enligne-17) voir TlsCertificateRejected
+				NkTlsClient mTls; ///< wss:// seulement
+				bool mTlsEnCours = false;		  ///< la poignée de main TLS avance, un pas par Poll
+				bool mTlsCertificatRefuse = false; ///< voir TlsCertificateRejected
 				NkAddress mServeur;
 				NkWebSocketClientOptions mOptions;
 				NkWebSocketClientState mState = NkWebSocketClientState::NK_WebSocketClientState_Closed;
@@ -258,7 +258,7 @@ namespace nkentseu {
 
 				/// Des masques tirés d'avance : un appel au système pour 64 trames, pas pour chacune.
 				uint8 mMasks[256] = {};
-				usize mMasquesPris = sizeof(mMasks);
+				usize mMasksTaken = sizeof(mMasks);
 
 				NkChrono mClock;
 				uint64 mMaintenant = 0u;

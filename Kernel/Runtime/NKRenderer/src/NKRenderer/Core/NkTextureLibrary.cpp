@@ -118,13 +118,13 @@ namespace nkentseu {
 			e.ownsTexture = ownsTexture;
 			e.ownsSampler = ownsSampler;
 			e.bytes = (dbgFormat == NkGPUFormat::NK_GPUFormat_Undefined) ? EstimateBytes(w, h, mips, 4)
-															   : OctetsChaine(dbgFormat, w, h, mips);
+															   : StringBytes(dbgFormat, w, h, mips);
 			mTotalBytes += e.bytes;
 			mTextures.Insert(out.id, e);
 			return out;
 		}
 
-		uint64 NkTextureLibrary::OctetsChaine(NkGPUFormat format, uint32 w, uint32 h, uint32 mips, uint32 layers) {
+		uint64 NkTextureLibrary::StringBytes(NkGPUFormat format, uint32 w, uint32 h, uint32 mips, uint32 layers) {
 			uint64 total = 0;
 			uint32 cw = w, ch = h;
 			for (uint32 m = 0; m < mips; m++) {
@@ -376,9 +376,9 @@ namespace nkentseu {
 		// =====================================================================
 		// Taille d'un fichier, pour que « combien de Mo lus » soit un chiffre et
 		// pas une estimation.
-		static nk_uint64 TailleFichierOctets(const NkString &chemin) noexcept {
+		static nk_uint64 FileSizeBytes(const NkString &path) noexcept {
 			NkFile f;
-			if (!f.Open(chemin.CStr(), NkFileMode::NK_READ_BINARY))
+			if (!f.Open(path.CStr(), NkFileMode::NK_READ_BINARY))
 				return 0u;
 			const nk_uint64 n = nk_uint64(f.Size());
 			f.Close();
@@ -406,18 +406,18 @@ namespace nkentseu {
 			// de cuisson. Source modifiee ou option changee -> autre nom -> autre
 			// fichier -> recuisson. Il n'existe donc pas d'etat « actif perime » :
 			// un actif perime n'est pas invalide, il est introuvable.
-			NkTexOvenSettings reglagesCuisson = ReglagesDepuisOptions(opts);
+			NkTexOvenSettings bakeSettings = SettingsFromOptions(opts);
 			// NK_TEX_FORMAT=raw : forcer le BRUT partout. Le defaut est AUTO (le
 			// four regarde l'image et decide) ; cet interrupteur existe pour
 			// comparer, et pour le jour ou une compression abimerait quelque chose
 			// qu'on n'a pas su detecter.
 			{
-				static const bool s_brutForce = [] {
+				static const bool s_bruteForce = [] {
 					const char *v = std::getenv("NK_TEX_FORMAT");
 					return v && v[0] == 'r' && v[1] == 'a' && v[2] == 'w';
 				}();
-				if (s_brutForce)
-					reglagesCuisson.compression = NKTEXFMT_UNKNOWN;
+				if (s_bruteForce)
+					bakeSettings.compression = NKTEXFMT_UNKNOWN;
 			}
 
 			// 🔴 CE QUE LE DORSAL ACCEPTE, DEMANDE AU DORSAL.
@@ -427,36 +427,36 @@ namespace nkentseu {
 			// en BC1 pour un dorsal qui refuse les blocs (le logiciel), obtient un
 			// handle nul, retombe sur le codec, et RECOMMENCE au lancement
 			// suivant : un cache qui ne sert jamais et qui coute a chaque fois.
-			if (reglagesCuisson.compression == NKTEXFMT_AUTO && mDevice && !mDevice->GetCaps().textureCompressionBC) {
-				static bool s_dit = false;
-				if (!s_dit) {
-					s_dit = true;
+			if (bakeSettings.compression == NKTEXFMT_AUTO && mDevice && !mDevice->GetCaps().textureCompressionBC) {
+				static bool s_reported = false;
+				if (!s_reported) {
+					s_reported = true;
 					logger.Info("[NkTextureCache] ce dorsal n'annonce pas la compression BC : les actifs seront "
 								"cuits en BRUT. Ce message ne sera pas repete.\n");
 				}
-				reglagesCuisson.compression = NKTEXFMT_UNKNOWN;
+				bakeSettings.compression = NKTEXFMT_UNKNOWN;
 			}
 
-			nk_uint64 empreinte = 0u;
-			NkString cheminCuit;
-			if (NkTextureCache::Actif()) {
-				empreinte = NkTextureCache::Empreinte(path.CStr(), reglagesCuisson);
-				if (empreinte != 0u) {
-					cheminCuit = NkTextureCache::Chemin(empreinte);
-					if (NkTextureCache::Existe(cheminCuit)) {
+			nk_uint64 fingerprint = 0u;
+			NkString bakedPath;
+			if (NkTextureCache::Active()) {
+				fingerprint = NkTextureCache::Fingerprint(path.CStr(), bakeSettings);
+				if (fingerprint != 0u) {
+					bakedPath = NkTextureCache::Path(fingerprint);
+					if (NkTextureCache::Existe(bakedPath)) {
 						// LECTURE = tout ce que fait `LoadBaked` MOINS ce que
 						// `CreateFromBaked` a compte comme televersement pendant
 						// CET appel. Sans la soustraction, les deux postes se
 						// compteraient deux fois et leur somme ne voudrait rien
 						// dire.
-						const float64 televAvant = NkTextureCache::MsTeleversement();
+						const float64 uploadBefore = NkTextureCache::MsTeleversement();
 						NkChrono chronoCuit;
-						NkTexHandle cuit = NkTextureAssetIO::LoadBaked(cheminCuit, this, &opts);
+						NkTexHandle cuit = NkTextureAssetIO::LoadBaked(bakedPath, this, &opts);
 						const float64 totalCuit = chronoCuit.Elapsed().ToMilliseconds();
-						const float64 televPendant = NkTextureCache::MsTeleversement() - televAvant;
-						NkTextureCache::AjouterMsLecture(totalCuit - televPendant, TailleFichierOctets(cheminCuit));
+						const float64 televPendant = NkTextureCache::MsTeleversement() - uploadBefore;
+						NkTextureCache::AddReadMs(totalCuit - televPendant, FileSizeBytes(bakedPath));
 						if (cuit.IsValid()) {
-							NkTextureCache::CompterTouche();
+							NkTextureCache::CountHit();
 							mPathCache.Insert(path, cuit);
 							if (auto *e = mTextures.Find(cuit.id))
 								e->path = path;
@@ -466,7 +466,7 @@ namespace nkentseu {
 						// decode. Un cache abime qui rendrait la texture d'erreur
 						// serait pire que pas de cache du tout.
 						logger.Warn("[NkTextureLibrary] actif cuit illisible, retour au codec : {0}\n",
-									cheminCuit.CStr());
+									bakedPath.CStr());
 					}
 				}
 			}
@@ -484,8 +484,8 @@ namespace nkentseu {
 			// Le decodage inclut la lecture du fichier source : `NkImage::Load`
 			// fait les deux, et les separer demanderait d'ouvrir le codec. On le
 			// DIT plutot que de laisser croire a un decodage pur.
-			NkTextureCache::AjouterMsDecodage(chronoDecodage.Elapsed().ToMilliseconds());
-			NkTextureCache::AjouterMsLecture(0.0, TailleFichierOctets(path));
+			NkTextureCache::AddDecodeMs(chronoDecodage.Elapsed().ToMilliseconds());
+			NkTextureCache::AddReadMs(0.0, FileSizeBytes(path));
 
 			NkSamplerHandle samp = PickSampler(opts);
 			const char *dbg = opts.debugName ? opts.debugName : path.CStr();
@@ -498,11 +498,11 @@ namespace nkentseu {
 			} else {
 				out = UploadColorTexture(img.pixels, img.width, img.height, opts.srgb, opts.genMipmaps, samp, dbg);
 			}
-			NkTextureCache::AjouterMsTeleversement(chronoUpload.Elapsed().ToMilliseconds());
+			NkTextureCache::AddUploadMs(chronoUpload.Elapsed().ToMilliseconds());
 			// Le manque se paie UNE fois : on cuit MAINTENANT, depuis les pixels
 			// deja decodes — jamais un second decodage — puis on libere.
-			if (out.IsValid() && empreinte != 0u && !cheminCuit.Empty())
-				CuireDansLeCache(path, cheminCuit, img, reglagesCuisson);
+			if (out.IsValid() && fingerprint != 0u && !bakedPath.Empty())
+				BakeIntoCache(path, bakedPath, img, bakeSettings);
 
 			FreeImageData(img);
 
@@ -580,12 +580,12 @@ namespace nkentseu {
 			if (ignoreSrgb < 0) {
 				// (23/10) sans std::getenv ni std::strcmp (garde std) : comparaison caractère par caractère
 				const char *m = nkentseu::env::GetEnvVar("NK_RENDU_MUTATION");
-				const char *voulu = "srgb-ignore";
+				const char *wanted = "srgb-ignore";
 				int32 k = 0;
-				while (m != nullptr && m[k] != '\0' && m[k] == voulu[k]) {
+				while (m != nullptr && m[k] != '\0' && m[k] == wanted[k]) {
 					++k;
 				}
-				ignoreSrgb = (m != nullptr && m[k] == '\0' && voulu[k] == '\0') ? 1 : 0;
+				ignoreSrgb = (m != nullptr && m[k] == '\0' && wanted[k] == '\0') ? 1 : 0;
 			}
 			d.format = (desc.srgb && desc.format == NkGPUFormat::NK_GPUFormat_RGBA8_Unorm && ignoreSrgb == 0) ? NkGPUFormat::NK_GPUFormat_RGBA8_SRGB
 																										: desc.format;
@@ -616,8 +616,8 @@ namespace nkentseu {
 		// =====================================================================
 		// Cuisson d'un manque de cache
 		// =====================================================================
-		void NkTextureLibrary::CuireDansLeCache(const NkString &source, const NkString &cheminCuit,
-												const NkImageData &img, const NkTexOvenSettings &reglages) {
+		void NkTextureLibrary::BakeIntoCache(const NkString &source, const NkString &bakedPath,
+												const NkImageData &img, const NkTexOvenSettings &settings) {
 			// `LoadWithNKImage` rend TOUJOURS du RGBA dense : RGBA8 en LDR, RGBA128F
 			// en HDR. Le four n'a donc pas a redecouvrir le format.
 			const nk_uint8 *pixels =
@@ -625,14 +625,14 @@ namespace nkentseu {
 			const NkImagePixelFormat fmt =
 				img.isHDR ? NkImagePixelFormat::NK_ImagePixelFormat_RGBA128_F : NkImagePixelFormat::NK_ImagePixelFormat_RGBA32;
 			if (!pixels || img.width == 0 || img.height == 0) {
-				NkTextureCache::CompterRefus();
+				NkTextureCache::CountRefusal();
 				return;
 			}
 
 			// En HDR le chemin de televersement d'aujourd'hui ne pose qu'un seul
 			// niveau (`UploadHDRTexture`, mipLevels = 1) : l'actif doit dire la MEME
 			// chose, sinon le cache changerait le rendu au lieu de l'accelerer.
-			NkTexOvenSettings r = reglages;
+			NkTexOvenSettings r = settings;
 			if (img.isHDR) {
 				r.sRGB = false;
 				r.generateMips = false;
@@ -641,33 +641,33 @@ namespace nkentseu {
 			NkVector<nk_uint8> payload;
 			NkString err;
 			if (!NkTextureOven::BakeFromPixels(pixels, img.width, img.height, fmt, 0u, r, payload, &err)) {
-				static bool s_ditRefus = false;
-				if (!s_ditRefus) {
-					s_ditRefus = true;
+				static bool s_refusalReported = false;
+				if (!s_refusalReported) {
+					s_refusalReported = true;
 					logger.Warn("[NkTextureCache] « {0} » n'est pas cuisinable ({1}) : cette famille restera decodee a "
 								"chaque chargement. Ce message ne sera pas repete.\n",
 								source.CStr(), err.CStr());
 				}
-				NkTextureCache::CompterRefus();
+				NkTextureCache::CountRefusal();
 				return;
 			}
-			NkTextureCache::NoterDecision(NkTextureOven::LastDecision());
-			if (NkTextureCache::Ecrire(cheminCuit, payload.Data(), payload.Size(), source)) {
+			NkTextureCache::RecordDecision(NkTextureOven::LastDecision());
+			if (NkTextureCache::Write(bakedPath, payload.Data(), payload.Size(), source)) {
 				NkTextureCache::CompterManque();
 				// UNE LIGNE PAR CUISSON : c'est ce qui manquait. Sans elle, la
 				// premiere course est lente et personne ne sait pourquoi.
 				logger.Info("[NkTextureCache] cuit : {0} -> {1} ({2}, {3} Mo)\n", source.CStr(),
-							NkTextureOven::LastDecision().CStr(), cheminCuit.CStr(),
+							NkTextureOven::LastDecision().CStr(), bakedPath.CStr(),
 							double(payload.Size()) / 1048576.0);
 			} else {
-				NkTextureCache::CompterRefus();
+				NkTextureCache::CountRefusal();
 			}
 		}
 
 		// =====================================================================
 		// Actif deja cuit — televersement sans decodage
 		// =====================================================================
-		NkGPUFormat NkTextureLibrary::FormatGpuDepuisCode(uint32 code) {
+		NkGPUFormat NkTextureLibrary::GpuFormatFromCode(uint32 code) {
 			switch (code) {
 				case NKTEXFMT_R8_UNORM:
 					return NkGPUFormat::NK_GPUFormat_R8_Unorm;
@@ -696,36 +696,36 @@ namespace nkentseu {
 			}
 		}
 
-		NkTexHandle NkTextureLibrary::CreateFromBaked(const NkTexView &vue, const NkLoadOptions &opts) {
+		NkTexHandle NkTextureLibrary::CreateFromBaked(const NkTexView &view, const NkLoadOptions &opts) {
 			if (!mDevice)
 				return NkTexHandle::Null();
-			if (vue.levels.Size() == 0 || vue.width == 0 || vue.height == 0) {
+			if (view.levels.Size() == 0 || view.width == 0 || view.height == 0) {
 				logger.Error("[NkTextureLibrary] actif cuit vide\n");
 				return NkTexHandle::Null();
 			}
 
-			const NkGPUFormat fmt = FormatGpuDepuisCode(vue.formatCode);
+			const NkGPUFormat fmt = GpuFormatFromCode(view.formatCode);
 			if (fmt == NkGPUFormat::NK_GPUFormat_Undefined) {
 				logger.Error("[NkTextureLibrary] actif cuit : format {0} non televersable par ce RHI\n",
-							 NkTexFormatName(vue.formatCode));
+							 NkTexFormatName(view.formatCode));
 				return NkTexHandle::Null();
 			}
 
-			const uint32 mips = vue.mipCount > 0 ? vue.mipCount : 1u;
-			const bool cube = vue.IsCubemap();
+			const uint32 mips = view.mipCount > 0 ? view.mipCount : 1u;
+			const bool cube = view.IsCubemap();
 
 			NkTextureDesc d;
 			d.type = cube ? NkTextureType::NK_TextureType_Cube : NkTextureType::NK_TextureType_Tex_2D;
 			d.format = fmt;
-			d.width = vue.width;
-			d.height = vue.height;
+			d.width = view.width;
+			d.height = view.height;
 			d.depth = 1;
-			d.arrayLayers = cube ? 6u : vue.arrayLayers;
+			d.arrayLayers = cube ? 6u : view.arrayLayers;
 			d.mipLevels = mips;
 			d.bindFlags = NkBindFlags::NK_BindFlags_Shader_Resource;
 			d.usage = NkResourceUsage::NK_ResourceUsage_Default;
 			d.initialData = nullptr; // VOIR l'en-tete : surtout pas les pixels ici
-			d.rowPitch = vue.levels[0].rowPitch;
+			d.rowPitch = view.levels[0].rowPitch;
 			d.debugName = opts.debugName ? opts.debugName : "BakedTexture";
 
 			NkTextureHandle rhi = mDevice->CreateTexture(d);
@@ -734,30 +734,30 @@ namespace nkentseu {
 
 			// Chaque niveau, tel quel. L'ordre du fichier est mip 0..N-1 pour la
 			// couche 0, puis la couche 1, etc.
-			NkChrono chronoEcriture;
-			uint64 octets = 0;
-			for (nk_size i = 0; i < vue.levels.Size(); ++i) {
-				const NkTexLevelView &n = vue.levels[i];
+			NkChrono writeTimer;
+			uint64 bytes = 0;
+			for (nk_size i = 0; i < view.levels.Size(); ++i) {
+				const NkTexLevelView &n = view.levels[i];
 				const uint32 mip = uint32(i % nk_size(mips));
-				const uint32 couche = uint32(i / nk_size(mips));
-				if (!mDevice->WriteTextureRegion(rhi, n.data, 0, 0, 0, n.width, n.height, 1, mip, couche,
+				const uint32 layer = uint32(i / nk_size(mips));
+				if (!mDevice->WriteTextureRegion(rhi, n.data, 0, 0, 0, n.width, n.height, 1, mip, layer,
 												 n.rowPitch)) {
 					logger.Error("[NkTextureLibrary] actif cuit : televersement du niveau {0} refuse\n", mip);
 					mDevice->DestroyTexture(rhi);
 					return NkTexHandle::Null();
 				}
-				octets += n.size;
+				bytes += n.size;
 			}
 
-			NkTextureCache::AjouterMsTeleversement(chronoEcriture.Elapsed().ToMilliseconds());
+			NkTextureCache::AddUploadMs(writeTimer.Elapsed().ToMilliseconds());
 
 			NkLoadOptions o = opts;
-			o.useClampEdge = (vue.addressMode == NKTEXADDR_CLAMP);
+			o.useClampEdge = (view.addressMode == NKTEXADDR_CLAMP);
 			NkSamplerHandle samp = PickSampler(o);
-			NkTexHandle out = WrapRHI(rhi, samp, vue.width, vue.height, mips, d.debugName, false, true, fmt);
+			NkTexHandle out = WrapRHI(rhi, samp, view.width, view.height, mips, d.debugName, false, true, fmt);
 			if (out.IsValid()) {
 				logger.Info("[NkTextureLibrary] actif cuit televerse SANS decodage : {0}x{1}, {2} niveaux, {3} o\n",
-							vue.width, vue.height, mips, (unsigned long long)octets);
+							view.width, view.height, mips, (unsigned long long)bytes);
 			}
 			return out;
 		}

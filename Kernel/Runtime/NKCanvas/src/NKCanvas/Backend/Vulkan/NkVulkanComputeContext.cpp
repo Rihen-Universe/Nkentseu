@@ -439,7 +439,7 @@ namespace nkentseu {
 	// â”€â”€ CapacitÃ©s
 	// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 	NkGraphicsApi NkVulkanComputeContext::GetApi() const {
-		return NkGraphicsApi::NK_GFX_API_VULKAN;
+		return NkGraphicsApi::NK_GraphicsApi_Vulkan;
 	}
 
 	uint32 NkVulkanComputeContext::GetMaxGroupSizeX() const {
@@ -554,7 +554,7 @@ namespace nkentseu {
 	}
 
 	NkGraphicsApi NkVulkanComputeContext::GetApi() const {
-		return NkGraphicsApi::NK_GFX_API_VULKAN;
+		return NkGraphicsApi::NK_GraphicsApi_Vulkan;
 	}
 
 	uint32 NkVulkanComputeContext::GetMaxGroupSizeX() const {

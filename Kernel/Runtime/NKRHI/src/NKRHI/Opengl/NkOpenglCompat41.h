@@ -49,11 +49,11 @@ namespace nkentseu {
 
 	// Ce que ce contexte refuse, en une ligne lisible (pour le journal).
 	/**
-	 * @fn NkGLCompat41Refus
+	 * @fn NkGLCompat41Refused
 	 * @brief Ce que ce contexte 4.1 refuse (calcul, images en lecture-écriture, instance de base non nulle).
 	 * @return Une ligne lisible pour le journal (chaîne constante, non possédée).
 	 */
-	const char *NkGLCompat41Refus();
+	const char *NkGLCompat41Refused();
 
 #if defined(NK_GL_SIMULER_41)
 	// Simulation : vide les pointeurs qu'un contexte 4.1 d'Apple laisserait nuls.

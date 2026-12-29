@@ -40,12 +40,12 @@ namespace nkentseu {
 				 * @fn EncodeFrame
 				 * @brief Code la fenêtre [bloc k, bloc k+1] de 2048 échantillons par canal en une trame brute
 				 *        (raw_data_block).
-				 * @param gauche Les 2048 échantillons du canal gauche, à l'échelle int16 (+-32767).
-				 * @param droite Les 2048 échantillons du canal droit, à la même échelle.
+				 * @param left Les 2048 échantillons du canal gauche, à l'échelle int16 (+-32767).
+				 * @param right Les 2048 échantillons du canal droit, à la même échelle.
 				 * @param trame La trame produite.
 				 * @return false si le codeur n'est pas ouvert ou si un canal est nul.
 				 */
-				bool EncodeFrame(const float32 *gauche, const float32 *droite, NkVector<uint8> &trame);
+				bool EncodeFrame(const float32 *left, const float32 *right, NkVector<uint8> &trame);
 				/**
 				 * @fn AudioSpecificConfig
 				 * @brief L'AudioSpecificConfig de 2 octets : AAC LC, la fréquence, 2 canaux.

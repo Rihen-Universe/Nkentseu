@@ -139,27 +139,27 @@ namespace nkentseu {
 		// Ces valeurs seront mises à jour par les fonctions de détection.
 
 		// -------------------------------------------------------------------------
-		// Constructeur CacheInfo
+		// Constructeur NkCacheInfo
 		// -------------------------------------------------------------------------
-		CacheInfo::CacheInfo()
+		NkCacheInfo::NkCacheInfo()
 			: lineSize(64), l1DataSize(32), l1InstructionSize(32), l2Size(256), l3Size(8192) {
 			// Valeurs par défaut typiques pour un CPU moderne
 			// Seront écrasées par DetectCache() si la détection réussit
 		}
 
 		// -------------------------------------------------------------------------
-		// Constructeur CPUTopology
+		// Constructeur NkCPUTopology
 		// -------------------------------------------------------------------------
-		CPUTopology::CPUTopology()
+		NkCPUTopology::NkCPUTopology()
 			: numPhysicalCores(1), numLogicalCores(1), numSockets(1), hasHyperThreading(false) {
 			// Minimum : 1 cœur physique, 1 logique, 1 socket
 			// Seront mis à jour par DetectTopology()
 		}
 
 		// -------------------------------------------------------------------------
-		// Constructeur SIMDFeatures
+		// Constructeur NkSIMDFeatures
 		// -------------------------------------------------------------------------
-		SIMDFeatures::SIMDFeatures()
+		NkSIMDFeatures::NkSIMDFeatures()
 			: hasMMX(false), hasSSE(false), hasSSE2(false), hasSSE3(false), hasSSSE3(false), hasSSE41(false),
 			  hasSSE42(false), hasAVX(false), hasAVX2(false), hasAVX512F(false), hasAVX512DQ(false), hasAVX512BW(false),
 			  hasAVX512VL(false), hasFMA(false), hasFMA4(false), hasNEON(false), hasSVE(false), hasSVE2(false) {
@@ -168,9 +168,9 @@ namespace nkentseu {
 		}
 
 		// -------------------------------------------------------------------------
-		// Constructeur ExtendedFeatures
+		// Constructeur NkExtendedFeatures
 		// -------------------------------------------------------------------------
-		ExtendedFeatures::ExtendedFeatures()
+		NkExtendedFeatures::NkExtendedFeatures()
 			: hasAES(false), hasSHA(false), hasRDRAND(false), hasRDSEED(false), hasCLFLUSH(false), hasCLFLUSHOPT(false),
 			  hasPREFETCHWT1(false), hasMOVBE(false), hasPOPCNT(false), hasLZCNT(false), hasBMI1(false), hasBMI2(false),
 			  hasADX(false), hasVMX(false), hasSVM(false) {
@@ -179,13 +179,13 @@ namespace nkentseu {
 		}
 
 		// ====================================================================
-		// SECTION 3 : IMPLÉMENTATION DE CPUFeatures
+		// SECTION 3 : IMPLÉMENTATION DE NkCPUFeatures
 		// ====================================================================
 
 		// -------------------------------------------------------------------------
 		// Constructeur principal (privé)
 		// -------------------------------------------------------------------------
-		NKENTSEU_NO_INLINE CPUFeatures::CPUFeatures()
+		NKENTSEU_NO_INLINE NkCPUFeatures::NkCPUFeatures()
 			: vendor{0}, brand{0}, family(0), model(0), stepping(0), baseFrequency(0), maxFrequency(0) {
 			// Appel séquentiel des fonctions de détection
 			// L'ordre n'est pas critique car chaque fonction est indépendante
@@ -200,10 +200,10 @@ namespace nkentseu {
 		// -------------------------------------------------------------------------
 		// Singleton : obtention de l'instance
 		// -------------------------------------------------------------------------
-		NKENTSEU_NO_INLINE const CPUFeatures &CPUFeatures::Get() {
+		NKENTSEU_NO_INLINE const NkCPUFeatures &NkCPUFeatures::Get() {
 			// Initialisation statique locale : thread-safe en C++11+
 			// La détection n'est effectuée qu'une seule fois, au premier appel
-			static CPUFeatures instance;
+			static NkCPUFeatures instance;
 			return instance;
 		}
 
@@ -224,7 +224,7 @@ namespace nkentseu {
 		 * Abstraction des différences entre MSVC (__cpuidex) et GCC/Clang (inline asm).
 		 * Les registres de sortie sont copiés dans les pointeurs fournis.
 		 */
-		void CPUFeatures::CPUID(int32_t function, int32_t subfunction, int32_t *eax, int32_t *ebx,
+		void NkCPUFeatures::CPUID(int32_t function, int32_t subfunction, int32_t *eax, int32_t *ebx,
 													int32_t *ecx, int32_t *edx) {
 			int32_t regs[4] = {0};
 
@@ -250,7 +250,7 @@ namespace nkentseu {
 		// SECTION 5 : DÉTECTION DU VENDOR ET DU BRAND STRING
 		// ====================================================================
 
-		NKENTSEU_NO_INLINE void CPUFeatures::DetectVendorAndBrand() {
+		NKENTSEU_NO_INLINE void NkCPUFeatures::DetectVendorAndBrand() {
 #if defined(NKENTSEU_ARCH_X86) || defined(NKENTSEU_ARCH_X86_64)
 			// -----------------------------------------------------------------
 			// x86/x64 : utilisation de CPUID pour obtenir vendor et brand
@@ -350,7 +350,7 @@ namespace nkentseu {
 		// SECTION 6 : DÉTECTION DE LA TOPOLOGIE CPU
 		// ====================================================================
 
-		NKENTSEU_NO_INLINE void CPUFeatures::DetectTopology() {
+		NKENTSEU_NO_INLINE void NkCPUFeatures::DetectTopology() {
 			// Initialisation avec des valeurs conservatrices
 			topology.numLogicalCores = 1;
 			topology.numPhysicalCores = 1;
@@ -438,7 +438,7 @@ namespace nkentseu {
 		// SECTION 7 : DÉTECTION DES INFORMATIONS DE CACHE
 		// ====================================================================
 
-		NKENTSEU_NO_INLINE void CPUFeatures::DetectCache() {
+		NKENTSEU_NO_INLINE void NkCPUFeatures::DetectCache() {
 #if defined(NKENTSEU_ARCH_X86) || defined(NKENTSEU_ARCH_X86_64)
 			// -----------------------------------------------------------------
 			// x86/x64 : détection via CPUID
@@ -523,7 +523,7 @@ namespace nkentseu {
 			// -----------------------------------------------------------------
 			// Plateformes non supportées : conserver les valeurs par défaut
 			// -----------------------------------------------------------------
-			// Les valeurs par défaut ont été initialisées dans le constructeur CacheInfo
+			// Les valeurs par défaut ont été initialisées dans le constructeur NkCacheInfo
 #endif
 		}
 
@@ -531,7 +531,7 @@ namespace nkentseu {
 		// SECTION 8 : DÉTECTION DES FONCTIONNALITÉS SIMD
 		// ====================================================================
 
-		NKENTSEU_NO_INLINE void CPUFeatures::DetectSIMDFeatures() {
+		NKENTSEU_NO_INLINE void NkCPUFeatures::DetectSIMDFeatures() {
 #if defined(NKENTSEU_ARCH_X86) || defined(NKENTSEU_ARCH_X86_64)
 			// -----------------------------------------------------------------
 			// x86/x64 : détection via CPUID leaves 1 et 7
@@ -620,7 +620,7 @@ namespace nkentseu {
 		// SECTION 9 : DÉTECTION DES FONCTIONNALITÉS ÉTENDUES
 		// ====================================================================
 
-		NKENTSEU_NO_INLINE void CPUFeatures::DetectExtendedFeatures() {
+		NKENTSEU_NO_INLINE void NkCPUFeatures::DetectExtendedFeatures() {
 #if defined(NKENTSEU_ARCH_X86) || defined(NKENTSEU_ARCH_X86_64)
 			// -----------------------------------------------------------------
 			// x86/x64 : détection via CPUID leaves 1, 7, et 0x80000001
@@ -680,7 +680,7 @@ namespace nkentseu {
 		// SECTION 10 : DÉTECTION DE LA FRÉQUENCE CPU
 		// ====================================================================
 
-		NKENTSEU_NO_INLINE void CPUFeatures::DetectFrequency() {
+		NKENTSEU_NO_INLINE void NkCPUFeatures::DetectFrequency() {
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
 			// -----------------------------------------------------------------
 			// Windows : lecture du registre ~MHz via RegOpenKeyEx
@@ -748,7 +748,7 @@ namespace nkentseu {
 		// SECTION 11 : MÉTHODES TOSTRING (SÉRIALISATION)
 		// ====================================================================
 
-		void CPUFeatures::ToString(char *outBuffer, size_t outBufferSize) const {
+		void NkCPUFeatures::ToString(char *outBuffer, size_t outBufferSize) const {
 			if (!outBuffer || outBufferSize == 0u) {
 				return;
 			}
@@ -824,7 +824,7 @@ namespace nkentseu {
 			::snprintf(outBuffer, static_cast<size_t>(outBufferSize), "%s", buffer);
 		}
 
-		const char *CPUFeatures::ToString() const {
+		const char *NkCPUFeatures::ToString() const {
 			// Buffer statique interne : NON THREAD-SAFE
 			// Ne pas conserver le pointeur retourné entre les appels
 			static char sBuffer[2048];

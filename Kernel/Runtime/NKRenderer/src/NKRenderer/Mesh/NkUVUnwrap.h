@@ -93,12 +93,12 @@ namespace nkentseu {
 		// Le critere n'est pas une opinion, il se compte : un ilot depliable est
 		// homeomorphe a un DISQUE, donc sa caracteristique d'Euler V - E + F vaut
 		// 1. Une sphere fermee donne 2, un tore 0, un anneau (deux bords) 0.
-		enum class NkUVRefus : uint32 {
-			NK_UVRefus_Aucun = 0,
-			NK_UVRefus_Maillage_Vide,	 // aucune face vivante
-			NK_UVRefus_Ilot_Non_Disque,	 // Euler != 1 : voir `refusEuler` pour le chiffre trouve
-			NK_UVRefus_Arete_Non_Manifold, // plus de deux faces sur une arete : « l'autre cote » n'existe pas
-			NK_UVRefus_Solveur_Non_Converge, // le gradient conjugue n'a pas atteint la tolerance
+		enum class NkUVRefusal : uint32 {
+			NK_UVRefusal_None = 0,
+			NK_UVRefusal_Empty_Mesh,	 // aucune face vivante
+			NK_UVRefusal_Island_Not_Disk,	 // Euler != 1 : voir `eulerRefusal` pour le chiffre trouve
+			NK_UVRefusal_Non_Manifold_Edge, // plus de deux faces sur une arete : « l'autre cote » n'existe pas
+			NK_UVRefusal_Solver_Not_Converged, // le gradient conjugue n'a pas atteint la tolerance
 			// ── COINS SOUDES : LA COUTURE NE PEUT PAS ETRE REPRESENTEE ──────
 			// Il n'existe qu'UN champ `uv` par `Vert`. Si un maillage arrive avec
 			// ses sommets SOUDES (un sommet partage par plusieurs faces, comme un
@@ -116,10 +116,10 @@ namespace nkentseu {
 			// reponse est de dupliquer les sommets le long des coutures avant de
 			// deplier (ce que le solveur ne fait pas : il ne touche pas a la
 			// topologie).
-			NK_UVRefus_Coins_Soudes,
+			NK_UVRefusal_Welded_Corners,
 		};
 
-		const char *NkUVRefusName(NkUVRefus r) noexcept;
+		const char *NkUVRefusalName(NkUVRefusal r) noexcept;
 
 		struct NkUVIslandInfo {
 			uint32 firstFace = 0; // offset dans le tableau de faces rendu par NkUVUnwrap
@@ -199,9 +199,9 @@ namespace nkentseu {
 		};
 
 		struct NkUVResult {
-			NkUVRefus refus = NkUVRefus::NK_UVRefus_Aucun;
-			uint32 refusIsland = 0xFFFFFFFFu; // ilot fautif, si refus
-			int32 refusEuler = 0;			  // le chiffre trouve, pas seulement « != 1 »
+			NkUVRefusal refusal = NkUVRefusal::NK_UVRefusal_None;
+			uint32 islandRefusal = 0xFFFFFFFFu; // ilot fautif, si refus
+			int32 eulerRefusal = 0;			  // le chiffre trouve, pas seulement « != 1 »
 			uint32 islandCount = 0;
 			// Coins qu'une couture separait mais que le partage d'un meme `Vert`
 			// a forces a se rejoindre. 0 sur un maillage ou un Vert est un coin.
@@ -279,23 +279,23 @@ namespace nkentseu {
 		// eprouvees. Elle existe parce qu'aucun appelant du produit ne pouvait
 		// les enchainer -- la sequence n'etait ecrite que dans un cas de banc.
 		//
-		// `NkUVAutoBilan` publie les chiffres de chaque etape, y compris le
+		// `NkUVAutoSummary` publie les chiffres de chaque etape, y compris le
 		// nombre de coutures RETROUVEES apres la reconstruction : un appariement
 		// incomplet ferait rougir le depliage pour une raison etrangere au
 		// depliage, et il faut pouvoir le distinguer.
-		struct NkUVAutoBilan {
+		struct NkUVAutoSummary {
 			uint32 facesVisitees = 0; // par le parcours du dual
 			uint32 facesTotal = 0;
 			uint32 coutures = 0;
 			uint32 couturesRetrouvees = 0;
-			uint32 sommetsAvant = 0;
-			uint32 sommetsApres = 0;
+			uint32 verticesBefore = 0;
+			uint32 verticesAfter = 0;
 			uint32 sommetsDupliques = 0;
 			uint32 pairesRecouvrement = 0;
 			float32 aireRecouvrement = 0.f;
 		};
 		bool NkUVUnwrapAuto(NkEditMesh &mesh, const NkUVUnwrapParams &base, NkUVResult &outResult,
-							NkUVAutoBilan *outBilan = nullptr) noexcept;
+							NkUVAutoSummary *outSummary = nullptr) noexcept;
 
 		uint32 NkUVCountOverlaps(const NkEditMesh &mesh, float32 *outArea = nullptr) noexcept;
 

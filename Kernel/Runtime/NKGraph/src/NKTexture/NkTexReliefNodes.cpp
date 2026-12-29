@@ -4,15 +4,15 @@
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
 // LES NOEUDS « RELIEF » (16/12/2026) : ce qui se lit dans une hauteur (creux, cretes, ombre, pente, usure) et ce qui en
-// fabrique une (biseau, terrasses, zones remplies). Regles du fichier : voir NkTexInterne.h.
+// fabrique une (biseau, terrasses, zones remplies). Regles du fichier : voir NkTexInternal.h.
 // Une « hauteur de relief » se dit en fraction de tuile : l'ombre ne depend ni des points ni de la taille reelle.
 
-#include "NKTexture/NkTexInterne.h"
+#include "NKTexture/NkTexInternal.h"
 
 namespace nkentseu {
 	namespace textures {
 
-		namespace texcalcul {
+		namespace texcompute {
 			void BlurGray(const View &e, uint32 k, float32 sigma, NkTexImage &o) {
 				const WithoutMask all;
 				const int32 T = e.size;
@@ -40,7 +40,7 @@ namespace nkentseu {
 				});
 			}
 		} // namespace texcalcul
-		using namespace texcalcul;
+		using namespace texcompute;
 
 		namespace {
 			using G = NkTexCategory;
@@ -77,7 +77,7 @@ namespace nkentseu {
 				const float32 r = e.r[0], top = e.r[1], f = e.r[2];
 				ForEachPixelGray(e, o, [&](float32 u, float32 v, float32 *s) {
 					const float32 h = e.ReadGray(0, u, v);
-					float32 ferme = 0.f;
+					float32 closed = 0.f;
 					for (int32 k = 0; k < 12; ++k) { // dans chaque direction, l'horizon le plus haut cache une part du ciel
 						const float32 t = kTurn * ((float32)k + 0.5f) / 12.f, c = math::NkCos(t), z = math::NkSin(t);
 						float32 pente = 0.f;
@@ -85,9 +85,9 @@ namespace nkentseu {
 							const float32 d = r * (float32)(i * i) / 64.f, q = (e.ReadGray(0, u + d * c, v + d * z) - h) * top / d;
 							pente = q > pente ? q : pente;
 						}
-						ferme += pente / math::NkSqrt(1.f + pente * pente) / 12.f;
+						closed += pente / math::NkSqrt(1.f + pente * pente) / 12.f;
 					}
-					s[0] = Clamp(1.f - f * ferme, 0.f, 1.f);
+					s[0] = Clamp(1.f - f * closed, 0.f, 1.f);
 				});
 				return true;
 			}
@@ -226,11 +226,11 @@ namespace nkentseu {
 					const Zone &q = z[(usize)c];
 					const float32 mx = math::NkAtan2((float32)q.sx, (float32)q.cx) / kTurn, my = math::NkAtan2((float32)q.sy, (float32)q.cy) / kTurn;
 					auto Tire = [&](float32 a, float32 b, float32 d) { return 1.f - Absolute(2.f * Frac(a * mx + b * my + d + draw) - 1.f); };
-					const float32 cote = math::NkSqrt((float32)q.n) / (float32)T, t = kTurn * Tire(5.f, 11.f, 0.3f);
+					const float32 side = math::NkSqrt((float32)q.n) / (float32)T, t = kTurn * Tire(5.f, 11.f, 0.3f);
 					const float32 dx = Frac(u - mx + 0.5f) - 0.5f, dy = Frac(v - my + 0.5f) - 0.5f;
 					s[0] = Tire(13.f, 17.f, 0.f);
-					s[1] = Clamp(cote, 0.f, 1.f);
-					s[2] = Clamp(0.5f + slope * (dx * math::NkCos(t) + dy * math::NkSin(t)) / cote, 0.f, 1.f);
+					s[1] = Clamp(side, 0.f, 1.f);
+					s[2] = Clamp(0.5f + slope * (dx * math::NkCos(t) + dy * math::NkSin(t)) / side, 0.f, 1.f);
 				});
 				return true;
 			}

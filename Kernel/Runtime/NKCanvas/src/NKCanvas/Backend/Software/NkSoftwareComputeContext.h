@@ -41,7 +41,7 @@ namespace nkentseu {
 			 * @fn InitFromGraphicsContext
 			 * @brief Se branche sur un contexte graphique logiciel ; devient invalide (journal d'erreur) si gfx est
 			 *        nul, invalide ou d'une autre API.
-			 * @param gfx Un contexte graphique NK_GFX_API_SOFTWARE valide.
+			 * @param gfx Un contexte graphique NK_GraphicsApi_Software valide.
 			 */
 			void InitFromGraphicsContext(NkIGraphicsContext *gfx);
 

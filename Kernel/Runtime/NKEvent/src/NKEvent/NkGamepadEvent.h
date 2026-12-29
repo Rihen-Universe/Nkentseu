@@ -10,7 +10,7 @@
 //   Définition complète de la hiérarchie des événements pour les manettes de
 //   jeu et joysticks au sein du moteur NkEntseu.
 //
-// Catégorie : NK_CAT_GAMEPAD
+// Catégorie : NK_EventCategory_Gamepad
 //
 // Responsabilités :
 //   - Fournir un système d'événements unifié pour tous les types de manettes.
@@ -60,27 +60,27 @@ namespace nkentseu {
 	//   Classification des familles de manettes pour l'adaptation des
 	//   prompts visuels et des comportements spécifiques.
 	// Valeurs :
-	//   - NK_GP_TYPE_XBOX        : Manettes Microsoft (360, One, Series X|S)
-	//   - NK_GP_TYPE_PLAYSTATION : Manettes Sony (DualShock 3/4, DualSense)
-	//   - NK_GP_TYPE_NINTENDO    : Manettes Nintendo (Joy-Con, Pro Controller)
-	//   - NK_GP_TYPE_STEAM       : Steam Controller et compatibles
-	//   - NK_GP_TYPE_STADIA      : Manette Google Stadia
-	//   - NK_GP_TYPE_GENERIC     : Périphérique HID générique non identifié
-	//   - NK_GP_TYPE_MOBILE      : Manettes mobiles (iOS MFi, Android)
+	//   - NK_GamepadType_Xbox        : Manettes Microsoft (360, One, Series X|S)
+	//   - NK_GamepadType_Playstation : Manettes Sony (DualShock 3/4, DualSense)
+	//   - NK_GamepadType_Nintendo    : Manettes Nintendo (Joy-Con, Pro Controller)
+	//   - NK_GamepadType_Steam       : Steam Controller et compatibles
+	//   - NK_GamepadType_Stadia      : Manette Google Stadia
+	//   - NK_GamepadType_Generic     : Périphérique HID générique non identifié
+	//   - NK_GamepadType_Mobile      : Manettes mobiles (iOS MFi, Android)
 	// Utilisation :
 	//   - Sélection des icônes de boutons dans l'interface utilisateur.
 	//   - Adaptation des schémas de contrôle par plateforme.
 	// -------------------------------------------------------------------------
 	enum class NkGamepadType : uint32 {
-		NK_GP_TYPE_UNKNOWN = 0,
-		NK_GP_TYPE_XBOX,
-		NK_GP_TYPE_PLAYSTATION,
-		NK_GP_TYPE_NINTENDO,
-		NK_GP_TYPE_STEAM,
-		NK_GP_TYPE_STADIA,
-		NK_GP_TYPE_GENERIC,
-		NK_GP_TYPE_MOBILE,
-		NK_GP_TYPE_MAX
+		NK_GamepadType_Unknown = 0,
+		NK_GamepadType_Xbox,
+		NK_GamepadType_Playstation,
+		NK_GamepadType_Nintendo,
+		NK_GamepadType_Steam,
+		NK_GamepadType_Stadia,
+		NK_GamepadType_Generic,
+		NK_GamepadType_Mobile,
+		NK_GamepadType_Max
 	};
 
 	// -------------------------------------------------------------------------
@@ -98,19 +98,19 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	inline const char *NkGamepadTypeToString(NkGamepadType t) noexcept {
 		switch (t) {
-			case NkGamepadType::NK_GP_TYPE_XBOX:
+			case NkGamepadType::NK_GamepadType_Xbox:
 				return "Xbox";
-			case NkGamepadType::NK_GP_TYPE_PLAYSTATION:
+			case NkGamepadType::NK_GamepadType_Playstation:
 				return "PlayStation";
-			case NkGamepadType::NK_GP_TYPE_NINTENDO:
+			case NkGamepadType::NK_GamepadType_Nintendo:
 				return "Nintendo";
-			case NkGamepadType::NK_GP_TYPE_STEAM:
+			case NkGamepadType::NK_GamepadType_Steam:
 				return "Steam";
-			case NkGamepadType::NK_GP_TYPE_STADIA:
+			case NkGamepadType::NK_GamepadType_Stadia:
 				return "Stadia";
-			case NkGamepadType::NK_GP_TYPE_GENERIC:
+			case NkGamepadType::NK_GamepadType_Generic:
 				return "Generic";
-			case NkGamepadType::NK_GP_TYPE_MOBILE:
+			case NkGamepadType::NK_GamepadType_Mobile:
 				return "Mobile";
 			default:
 				return "Unknown";
@@ -134,32 +134,32 @@ namespace nkentseu {
 	//   - Nintendo : B/A/Y/X, L/R, ZL/ZR, -/+, Capture, Home button
 	// -------------------------------------------------------------------------
 	enum class NkGamepadButton : uint32 {
-		NK_GP_UNKNOWN = 0,
-		NK_GP_SOUTH,
-		NK_GP_EAST,
-		NK_GP_WEST,
-		NK_GP_NORTH,
-		NK_GP_LB,
-		NK_GP_RB,
-		NK_GP_LT_DIGITAL,
-		NK_GP_RT_DIGITAL,
-		NK_GP_LSTICK,
-		NK_GP_RSTICK,
-		NK_GP_DPAD_UP,
-		NK_GP_DPAD_DOWN,
-		NK_GP_DPAD_LEFT,
-		NK_GP_DPAD_RIGHT,
-		NK_GP_START,
-		NK_GP_BACK,
-		NK_GP_GUIDE,
-		NK_GP_TOUCHPAD,
-		NK_GP_CAPTURE,
-		NK_GP_MIC,
-		NK_GP_PADDLE_1,
-		NK_GP_PADDLE_2,
-		NK_GP_PADDLE_3,
-		NK_GP_PADDLE_4,
-		NK_GAMEPAD_BUTTON_MAX
+		NK_GamepadButton_Unknown = 0,
+		NK_GamepadButton_South,
+		NK_GamepadButton_East,
+		NK_GamepadButton_West,
+		NK_GamepadButton_North,
+		NK_GamepadButton_LB,
+		NK_GamepadButton_RB,
+		NK_GamepadButton_LT_Digital,
+		NK_GamepadButton_RT_Digital,
+		NK_GamepadButton_Left_Stick,
+		NK_GamepadButton_Right_Stick,
+		NK_GamepadButton_DPad_Up,
+		NK_GamepadButton_DPad_Down,
+		NK_GamepadButton_DPad_Left,
+		NK_GamepadButton_DPad_Right,
+		NK_GamepadButton_Start,
+		NK_GamepadButton_Back,
+		NK_GamepadButton_Guide,
+		NK_GamepadButton_Touchpad,
+		NK_GamepadButton_Capture,
+		NK_GamepadButton_Mic,
+		NK_GamepadButton_Paddle_1,
+		NK_GamepadButton_Paddle_2,
+		NK_GamepadButton_Paddle_3,
+		NK_GamepadButton_Paddle_4,
+		NK_GamepadButton_Max
 	};
 
 	// -------------------------------------------------------------------------
@@ -176,53 +176,53 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	inline const char *NkGamepadButtonToString(NkGamepadButton b) noexcept {
 		switch (b) {
-			case NkGamepadButton::NK_GP_SOUTH:
+			case NkGamepadButton::NK_GamepadButton_South:
 				return "South(A/Cross)";
-			case NkGamepadButton::NK_GP_EAST:
+			case NkGamepadButton::NK_GamepadButton_East:
 				return "East(B/Circle)";
-			case NkGamepadButton::NK_GP_WEST:
+			case NkGamepadButton::NK_GamepadButton_West:
 				return "West(X/Square)";
-			case NkGamepadButton::NK_GP_NORTH:
+			case NkGamepadButton::NK_GamepadButton_North:
 				return "North(Y/Triangle)";
-			case NkGamepadButton::NK_GP_LB:
+			case NkGamepadButton::NK_GamepadButton_LB:
 				return "LB/L1";
-			case NkGamepadButton::NK_GP_RB:
+			case NkGamepadButton::NK_GamepadButton_RB:
 				return "RB/R1";
-			case NkGamepadButton::NK_GP_LT_DIGITAL:
+			case NkGamepadButton::NK_GamepadButton_LT_Digital:
 				return "LT";
-			case NkGamepadButton::NK_GP_RT_DIGITAL:
+			case NkGamepadButton::NK_GamepadButton_RT_Digital:
 				return "RT";
-			case NkGamepadButton::NK_GP_LSTICK:
+			case NkGamepadButton::NK_GamepadButton_Left_Stick:
 				return "L3";
-			case NkGamepadButton::NK_GP_RSTICK:
+			case NkGamepadButton::NK_GamepadButton_Right_Stick:
 				return "R3";
-			case NkGamepadButton::NK_GP_DPAD_UP:
+			case NkGamepadButton::NK_GamepadButton_DPad_Up:
 				return "DUp";
-			case NkGamepadButton::NK_GP_DPAD_DOWN:
+			case NkGamepadButton::NK_GamepadButton_DPad_Down:
 				return "DDown";
-			case NkGamepadButton::NK_GP_DPAD_LEFT:
+			case NkGamepadButton::NK_GamepadButton_DPad_Left:
 				return "DLeft";
-			case NkGamepadButton::NK_GP_DPAD_RIGHT:
+			case NkGamepadButton::NK_GamepadButton_DPad_Right:
 				return "DRight";
-			case NkGamepadButton::NK_GP_START:
+			case NkGamepadButton::NK_GamepadButton_Start:
 				return "Start";
-			case NkGamepadButton::NK_GP_BACK:
+			case NkGamepadButton::NK_GamepadButton_Back:
 				return "Back";
-			case NkGamepadButton::NK_GP_GUIDE:
+			case NkGamepadButton::NK_GamepadButton_Guide:
 				return "Guide";
-			case NkGamepadButton::NK_GP_TOUCHPAD:
+			case NkGamepadButton::NK_GamepadButton_Touchpad:
 				return "Touchpad";
-			case NkGamepadButton::NK_GP_CAPTURE:
+			case NkGamepadButton::NK_GamepadButton_Capture:
 				return "Capture";
-			case NkGamepadButton::NK_GP_MIC:
+			case NkGamepadButton::NK_GamepadButton_Mic:
 				return "Mic";
-			case NkGamepadButton::NK_GP_PADDLE_1:
+			case NkGamepadButton::NK_GamepadButton_Paddle_1:
 				return "Paddle1";
-			case NkGamepadButton::NK_GP_PADDLE_2:
+			case NkGamepadButton::NK_GamepadButton_Paddle_2:
 				return "Paddle2";
-			case NkGamepadButton::NK_GP_PADDLE_3:
+			case NkGamepadButton::NK_GamepadButton_Paddle_3:
 				return "Paddle3";
-			case NkGamepadButton::NK_GP_PADDLE_4:
+			case NkGamepadButton::NK_GamepadButton_Paddle_4:
 				return "Paddle4";
 			default:
 				return "Unknown";
@@ -245,15 +245,15 @@ namespace nkentseu {
 	//   - Les valeurs sont déjà normalisées et filtrées avant émission.
 	// -------------------------------------------------------------------------
 	enum class NkGamepadAxis : uint32 {
-		NK_GP_AXIS_LX = 0,
-		NK_GP_AXIS_LY,
-		NK_GP_AXIS_RX,
-		NK_GP_AXIS_RY,
-		NK_GP_AXIS_LT,
-		NK_GP_AXIS_RT,
-		NK_GP_AXIS_DPAD_X,
-		NK_GP_AXIS_DPAD_Y,
-		NK_GAMEPAD_AXIS_MAX
+		NK_GamepadAxis_LX = 0,
+		NK_GamepadAxis_LY,
+		NK_GamepadAxis_RX,
+		NK_GamepadAxis_RY,
+		NK_GamepadAxis_LT,
+		NK_GamepadAxis_RT,
+		NK_GamepadAxis_DPad_X,
+		NK_GamepadAxis_DPad_Y,
+		NK_GamepadAxis_Max
 	};
 
 	// -------------------------------------------------------------------------
@@ -287,58 +287,58 @@ namespace nkentseu {
 	/// @brief Nom stable d'un bouton de manette, destine aux fichiers.
 	inline const char *NkGamepadButtonCanonicalName(NkGamepadButton b) noexcept {
 		switch (b) {
-			case NkGamepadButton::NK_GP_SOUTH: return "SOUTH";
-			case NkGamepadButton::NK_GP_EAST: return "EAST";
-			case NkGamepadButton::NK_GP_WEST: return "WEST";
-			case NkGamepadButton::NK_GP_NORTH: return "NORTH";
-			case NkGamepadButton::NK_GP_LB: return "LB";
-			case NkGamepadButton::NK_GP_RB: return "RB";
-			case NkGamepadButton::NK_GP_LT_DIGITAL: return "LT";
-			case NkGamepadButton::NK_GP_RT_DIGITAL: return "RT";
-			case NkGamepadButton::NK_GP_LSTICK: return "LSTICK";
-			case NkGamepadButton::NK_GP_RSTICK: return "RSTICK";
-			case NkGamepadButton::NK_GP_DPAD_UP: return "DPAD_UP";
-			case NkGamepadButton::NK_GP_DPAD_DOWN: return "DPAD_DOWN";
-			case NkGamepadButton::NK_GP_DPAD_LEFT: return "DPAD_LEFT";
-			case NkGamepadButton::NK_GP_DPAD_RIGHT: return "DPAD_RIGHT";
-			case NkGamepadButton::NK_GP_START: return "START";
-			case NkGamepadButton::NK_GP_BACK: return "BACK";
-			case NkGamepadButton::NK_GP_GUIDE: return "GUIDE";
-			case NkGamepadButton::NK_GP_TOUCHPAD: return "TOUCHPAD";
-			case NkGamepadButton::NK_GP_CAPTURE: return "CAPTURE";
-			case NkGamepadButton::NK_GP_MIC: return "MIC";
-			case NkGamepadButton::NK_GP_PADDLE_1: return "PADDLE_1";
-			case NkGamepadButton::NK_GP_PADDLE_2: return "PADDLE_2";
-			case NkGamepadButton::NK_GP_PADDLE_3: return "PADDLE_3";
-			case NkGamepadButton::NK_GP_PADDLE_4: return "PADDLE_4";
+			case NkGamepadButton::NK_GamepadButton_South: return "SOUTH";
+			case NkGamepadButton::NK_GamepadButton_East: return "EAST";
+			case NkGamepadButton::NK_GamepadButton_West: return "WEST";
+			case NkGamepadButton::NK_GamepadButton_North: return "NORTH";
+			case NkGamepadButton::NK_GamepadButton_LB: return "LB";
+			case NkGamepadButton::NK_GamepadButton_RB: return "RB";
+			case NkGamepadButton::NK_GamepadButton_LT_Digital: return "LT";
+			case NkGamepadButton::NK_GamepadButton_RT_Digital: return "RT";
+			case NkGamepadButton::NK_GamepadButton_Left_Stick: return "LSTICK";
+			case NkGamepadButton::NK_GamepadButton_Right_Stick: return "RSTICK";
+			case NkGamepadButton::NK_GamepadButton_DPad_Up: return "DPAD_UP";
+			case NkGamepadButton::NK_GamepadButton_DPad_Down: return "DPAD_DOWN";
+			case NkGamepadButton::NK_GamepadButton_DPad_Left: return "DPAD_LEFT";
+			case NkGamepadButton::NK_GamepadButton_DPad_Right: return "DPAD_RIGHT";
+			case NkGamepadButton::NK_GamepadButton_Start: return "START";
+			case NkGamepadButton::NK_GamepadButton_Back: return "BACK";
+			case NkGamepadButton::NK_GamepadButton_Guide: return "GUIDE";
+			case NkGamepadButton::NK_GamepadButton_Touchpad: return "TOUCHPAD";
+			case NkGamepadButton::NK_GamepadButton_Capture: return "CAPTURE";
+			case NkGamepadButton::NK_GamepadButton_Mic: return "MIC";
+			case NkGamepadButton::NK_GamepadButton_Paddle_1: return "PADDLE_1";
+			case NkGamepadButton::NK_GamepadButton_Paddle_2: return "PADDLE_2";
+			case NkGamepadButton::NK_GamepadButton_Paddle_3: return "PADDLE_3";
+			case NkGamepadButton::NK_GamepadButton_Paddle_4: return "PADDLE_4";
 			default: return "UNKNOWN";
 		}
 	}
 
 	/// @brief Convertit un nom canonique en bouton de manette.
-	/// @return Le bouton, ou NK_GP_UNKNOWN si le nom est inconnu.
+	/// @return Le bouton, ou NK_GamepadButton_Unknown si le nom est inconnu.
 	inline NkGamepadButton NkGamepadButtonFromString(const char *name) noexcept {
 		if (name == nullptr || *name == '\0')
-			return NkGamepadButton::NK_GP_UNKNOWN;
-		for (uint32 v = 1; v <= static_cast<uint32>(NkGamepadButton::NK_GP_PADDLE_4); ++v) {
+			return NkGamepadButton::NK_GamepadButton_Unknown;
+		for (uint32 v = 1; v <= static_cast<uint32>(NkGamepadButton::NK_GamepadButton_Paddle_4); ++v) {
 			const NkGamepadButton button = static_cast<NkGamepadButton>(v);
 			if (NkInputNameEquals(NkGamepadButtonCanonicalName(button), name))
 				return button;
 		}
-		return NkGamepadButton::NK_GP_UNKNOWN;
+		return NkGamepadButton::NK_GamepadButton_Unknown;
 	}
 
 	/// @brief Nom stable d'un axe de manette, destine aux fichiers.
 	inline const char *NkGamepadAxisCanonicalName(NkGamepadAxis a) noexcept {
 		switch (a) {
-			case NkGamepadAxis::NK_GP_AXIS_LX: return "LEFT_X";
-			case NkGamepadAxis::NK_GP_AXIS_LY: return "LEFT_Y";
-			case NkGamepadAxis::NK_GP_AXIS_RX: return "RIGHT_X";
-			case NkGamepadAxis::NK_GP_AXIS_RY: return "RIGHT_Y";
-			case NkGamepadAxis::NK_GP_AXIS_LT: return "TRIGGER_LEFT";
-			case NkGamepadAxis::NK_GP_AXIS_RT: return "TRIGGER_RIGHT";
-			case NkGamepadAxis::NK_GP_AXIS_DPAD_X: return "DPAD_X";
-			case NkGamepadAxis::NK_GP_AXIS_DPAD_Y: return "DPAD_Y";
+			case NkGamepadAxis::NK_GamepadAxis_LX: return "LEFT_X";
+			case NkGamepadAxis::NK_GamepadAxis_LY: return "LEFT_Y";
+			case NkGamepadAxis::NK_GamepadAxis_RX: return "RIGHT_X";
+			case NkGamepadAxis::NK_GamepadAxis_RY: return "RIGHT_Y";
+			case NkGamepadAxis::NK_GamepadAxis_LT: return "TRIGGER_LEFT";
+			case NkGamepadAxis::NK_GamepadAxis_RT: return "TRIGGER_RIGHT";
+			case NkGamepadAxis::NK_GamepadAxis_DPad_X: return "DPAD_X";
+			case NkGamepadAxis::NK_GamepadAxis_DPad_Y: return "DPAD_Y";
 			default: return "UNKNOWN";
 		}
 	}
@@ -346,32 +346,32 @@ namespace nkentseu {
 	/// @brief Convertit un nom canonique en axe de manette.
 	inline NkGamepadAxis NkGamepadAxisFromString(const char *name) noexcept {
 		if (name == nullptr || *name == '\0')
-			return NkGamepadAxis::NK_GP_AXIS_DPAD_Y;
-		for (uint32 v = 0; v <= static_cast<uint32>(NkGamepadAxis::NK_GP_AXIS_DPAD_Y); ++v) {
+			return NkGamepadAxis::NK_GamepadAxis_DPad_Y;
+		for (uint32 v = 0; v <= static_cast<uint32>(NkGamepadAxis::NK_GamepadAxis_DPad_Y); ++v) {
 			const NkGamepadAxis axis = static_cast<NkGamepadAxis>(v);
 			if (NkInputNameEquals(NkGamepadAxisCanonicalName(axis), name))
 				return axis;
 		}
-		return NkGamepadAxis::NK_GP_AXIS_DPAD_Y;
+		return NkGamepadAxis::NK_GamepadAxis_DPad_Y;
 	}
 
 	inline const char *NkGamepadAxisToString(NkGamepadAxis a) noexcept {
 		switch (a) {
-			case NkGamepadAxis::NK_GP_AXIS_LX:
+			case NkGamepadAxis::NK_GamepadAxis_LX:
 				return "LeftX";
-			case NkGamepadAxis::NK_GP_AXIS_LY:
+			case NkGamepadAxis::NK_GamepadAxis_LY:
 				return "LeftY";
-			case NkGamepadAxis::NK_GP_AXIS_RX:
+			case NkGamepadAxis::NK_GamepadAxis_RX:
 				return "RightX";
-			case NkGamepadAxis::NK_GP_AXIS_RY:
+			case NkGamepadAxis::NK_GamepadAxis_RY:
 				return "RightY";
-			case NkGamepadAxis::NK_GP_AXIS_LT:
+			case NkGamepadAxis::NK_GamepadAxis_LT:
 				return "TriggerLeft";
-			case NkGamepadAxis::NK_GP_AXIS_RT:
+			case NkGamepadAxis::NK_GamepadAxis_RT:
 				return "TriggerRight";
-			case NkGamepadAxis::NK_GP_AXIS_DPAD_X:
+			case NkGamepadAxis::NK_GamepadAxis_DPad_X:
 				return "DPadX";
-			case NkGamepadAxis::NK_GP_AXIS_DPAD_Y:
+			case NkGamepadAxis::NK_GamepadAxis_DPad_Y:
 				return "DPadY";
 			default:
 				return "Unknown";
@@ -410,7 +410,7 @@ namespace nkentseu {
 			uint32 index = 0;
 			char id[128] = {};
 			char name[128] = {};
-			NkGamepadType type = NkGamepadType::NK_GP_TYPE_UNKNOWN;
+			NkGamepadType type = NkGamepadType::NK_GamepadType_Unknown;
 			uint16 vendorId = 0;
 			uint16 productId = 0;
 			uint32 numButtons = 0;
@@ -441,7 +441,7 @@ namespace nkentseu {
 	// Héritage :
 	//   - Public : NkEvent
 	// Catégorie :
-	//   - NK_CAT_GAMEPAD (via macro NK_EVENT_CATEGORY_FLAGS)
+	//   - NK_EventCategory_Gamepad (via macro NK_EVENT_CATEGORY_FLAGS)
 	// Fonctionnalités :
 	//   - Fournit un accès constant à l'index du joueur via GetGamepadIndex().
 	//   - Propage l'identifiant de fenêtre source à la classe parente NkEvent.
@@ -450,7 +450,7 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	class NkGamepadEvent : public NkEvent {
 		public:
-			NK_EVENT_CATEGORY_FLAGS(NkEventCategory::NK_CAT_GAMEPAD)
+			NK_EVENT_CATEGORY_FLAGS(NkEventCategory::NK_EventCategory_Gamepad)
 
 			uint32 GetGamepadIndex() const noexcept {
 				return mGamepadIndex;
@@ -481,7 +481,7 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	class NkGamepadConnectEvent final : public NkGamepadEvent {
 		public:
-			NK_EVENT_TYPE_FLAGS(NK_GAMEPAD_CONNECT)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_Gamepad_Connect)
 
 			explicit NkGamepadConnectEvent(const NkGamepadInfo &info, uint64 windowId = 0) noexcept
 				: NkGamepadEvent(info.index, windowId), mInfo(info) {
@@ -520,7 +520,7 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	class NkGamepadDisconnectEvent final : public NkGamepadEvent {
 		public:
-			NK_EVENT_TYPE_FLAGS(NK_GAMEPAD_DISCONNECT)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_Gamepad_Disconnect)
 
 			NkGamepadDisconnectEvent(uint32 index, uint64 windowId = 0) noexcept : NkGamepadEvent(index, windowId) {
 			}
@@ -542,7 +542,7 @@ namespace nkentseu {
 	//   Factorise les données communes aux événements press/release.
 	// Données transportées :
 	//   - button      : Identifiant du bouton dans le layout universel.
-	//   - state       : État du bouton (NK_PRESSED / NK_RELEASED).
+	//   - state       : État du bouton (NK_ButtonState_Pressed / NK_ButtonState_Released).
 	//   - analogValue : Valeur analogique [0,1] pour les gâchettes mappées en bouton.
 	// Notes :
 	//   - Classe protégée : ne pas instancier directement.
@@ -569,8 +569,8 @@ namespace nkentseu {
 				: NkGamepadEvent(index, windowId), mButton(button), mState(state), mAnalogValue(analogValue) {
 			}
 
-			NkGamepadButton mButton = NkGamepadButton::NK_GP_UNKNOWN;
-			NkButtonState mState = NkButtonState::NK_RELEASED;
+			NkGamepadButton mButton = NkGamepadButton::NK_GamepadButton_Unknown;
+			NkButtonState mState = NkButtonState::NK_ButtonState_Released;
 			float32 mAnalogValue = 0.f;
 	};
 
@@ -583,7 +583,7 @@ namespace nkentseu {
 	//   - Appui physique sur un bouton de la manette.
 	//   - Activation logicielle simulée (pour tests, macros ou accessibilité).
 	// Données transportées :
-	//   - Identifiant du bouton, état NK_PRESSED, valeur analogique optionnelle.
+	//   - Identifiant du bouton, état NK_ButtonState_Pressed, valeur analogique optionnelle.
 	// Utilisation typique :
 	//   - Déclenchement d'actions de jeu (saut, tir, interaction...).
 	//   - Début d'une séquence de contrôle (ex: combo, charge d'attaque...).
@@ -593,11 +593,11 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	class NkGamepadButtonPressEvent final : public NkGamepadButtonEvent {
 		public:
-			NK_EVENT_TYPE_FLAGS(NK_GAMEPAD_BUTTON_PRESSED)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_Gamepad_Button_Pressed)
 
 			NkGamepadButtonPressEvent(uint32 index, NkGamepadButton button, float32 analogValue = 1.f,
 									  uint64 windowId = 0) noexcept
-				: NkGamepadButtonEvent(index, button, NkButtonState::NK_PRESSED, analogValue, windowId) {
+				: NkGamepadButtonEvent(index, button, NkButtonState::NK_ButtonState_Pressed, analogValue, windowId) {
 			}
 
 			NkEvent *Clone() const override {
@@ -618,7 +618,7 @@ namespace nkentseu {
 	//   - Relâchement physique d'un bouton de la manette.
 	//   - Désactivation logicielle simulée.
 	// Données transportées :
-	//   - Identifiant du bouton, état NK_RELEASED.
+	//   - Identifiant du bouton, état NK_ButtonState_Released.
 	// Utilisation typique :
 	//   - Fin d'une action continue (ex: visée, accélération...).
 	//   - Détection de combos basés sur le timing des relâchements.
@@ -627,10 +627,10 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	class NkGamepadButtonReleaseEvent final : public NkGamepadButtonEvent {
 		public:
-			NK_EVENT_TYPE_FLAGS(NK_GAMEPAD_BUTTON_RELEASED)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_Gamepad_Button_Released)
 
 			NkGamepadButtonReleaseEvent(uint32 index, NkGamepadButton button, uint64 windowId = 0) noexcept
-				: NkGamepadButtonEvent(index, button, NkButtonState::NK_RELEASED, 0.f, windowId) {
+				: NkGamepadButtonEvent(index, button, NkButtonState::NK_ButtonState_Released, 0.f, windowId) {
 			}
 
 			NkEvent *Clone() const override {
@@ -709,7 +709,7 @@ namespace nkentseu {
 			}
 
 		private:
-			NkGamepadAxis mAxis = NkGamepadAxis::NK_GP_AXIS_LX;
+			NkGamepadAxis mAxis = NkGamepadAxis::NK_GamepadAxis_LX;
 			float32 mValue = 0.f;
 			float32 mPrevValue = 0.f;
 			float32 mDelta = 0.f;
@@ -741,7 +741,7 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	class NkGamepadRumbleEvent final : public NkGamepadEvent {
 		public:
-			NK_EVENT_TYPE_FLAGS(NK_GAMEPAD_RUMBLE)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_Gamepad_Rumble)
 
 			NkGamepadRumbleEvent(uint32 index, float32 motorLow = 0.f, float32 motorHigh = 0.f,
 								 float32 triggerLeft = 0.f, float32 triggerRight = 0.f, uint32 durationMs = 100,
@@ -813,7 +813,7 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	class NkGamepadBatteryEvent final : public NkGamepadEvent {
 		public:
-			NK_EVENT_TYPE_FLAGS(NK_GAMEPAD_CONNECT)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_Gamepad_Connect)
 
 			NkGamepadBatteryEvent(uint32 index, float32 level = -1.f, bool isCharging = false,
 								  uint64 windowId = 0) noexcept
@@ -879,7 +879,7 @@ void OnGamepadConnected(const NkGamepadConnectEvent& event) {
 
 	// Attribution d'un profil de contrôle selon le type de manette
 	// ControlProfile profile;
-	// if (info.type == NkGamepadType::NK_GP_TYPE_PLAYSTATION) {
+	// if (info.type == NkGamepadType::NK_GamepadType_Playstation) {
 	//     profile = ControlProfile::LoadPlayStationLayout();
 	// } else {
 	//     profile = ControlProfile::LoadDefaultLayout();
@@ -928,31 +928,31 @@ void OnGamepadButtonPressed(const NkGamepadButtonPressEvent& event) {
 
 	// Mapping des actions selon le bouton pressé
 	switch (button) {
-		case NkGamepadButton::NK_GP_SOUTH:  // A / Cross
+		case NkGamepadButton::NK_GamepadButton_South:  // A / Cross
 			// PlayerActions::Jump(playerIndex);
 			break;
 
-		case NkGamepadButton::NK_GP_EAST:  // B / Circle
+		case NkGamepadButton::NK_GamepadButton_East:  // B / Circle
 			// PlayerActions::Cancel(playerIndex);
 			break;
 
-		case NkGamepadButton::NK_GP_WEST:  // X / Square
+		case NkGamepadButton::NK_GamepadButton_West:  // X / Square
 			// PlayerActions::Interact(playerIndex);
 			break;
 
-		case NkGamepadButton::NK_GP_NORTH:  // Y / Triangle
+		case NkGamepadButton::NK_GamepadButton_North:  // Y / Triangle
 			// PlayerActions::SpecialAbility(playerIndex);
 			break;
 
-		case NkGamepadButton::NK_GP_LT_DIGITAL:
-		case NkGamepadButton::NK_GP_RT_DIGITAL:
+		case NkGamepadButton::NK_GamepadButton_LT_Digital:
+		case NkGamepadButton::NK_GamepadButton_RT_Digital:
 			// Gestion des gâchettes avec valeur analogique
 			if (analogValue > 0.5f) {
 				// PlayerActions::Aim(playerIndex);  // Seuil à 50% d'enfoncement
 			}
 			break;
 
-		case NkGamepadButton::NK_GP_GUIDE:
+		case NkGamepadButton::NK_GamepadButton_Guide:
 			// Ouverture du menu système / pause
 			// UIManager::ToggleSystemMenu(playerIndex);
 			break;
@@ -970,8 +970,8 @@ void OnGamepadButtonReleased(const NkGamepadButtonReleaseEvent& event) {
 
 	// Actions de relâchement si nécessaire
 	switch (button) {
-		case NkGamepadButton::NK_GP_LT_DIGITAL:
-		case NkGamepadButton::NK_GP_RT_DIGITAL:
+		case NkGamepadButton::NK_GamepadButton_LT_Digital:
+		case NkGamepadButton::NK_GamepadButton_RT_Digital:
 			// PlayerActions::StopAiming(playerIndex);
 			break;
 
@@ -997,37 +997,37 @@ void OnGamepadAxisChanged(const NkGamepadAxisEvent& event) {
 
 	// Application d'une courbe de réponse non-linéaire pour les sticks
 	float32 adjustedValue = value;
-	if (axis == NkGamepadAxis::NK_GP_AXIS_LX ||
-		axis == NkGamepadAxis::NK_GP_AXIS_LY ||
-		axis == NkGamepadAxis::NK_GP_AXIS_RX ||
-		axis == NkGamepadAxis::NK_GP_AXIS_RY) {
+	if (axis == NkGamepadAxis::NK_GamepadAxis_LX ||
+		axis == NkGamepadAxis::NK_GamepadAxis_LY ||
+		axis == NkGamepadAxis::NK_GamepadAxis_RX ||
+		axis == NkGamepadAxis::NK_GamepadAxis_RY) {
 		// Courbe exponentielle pour plus de précision au centre
 		// adjustedValue = math::NkSign(value) * math::NkPow(math::NkFabs(value), 1.5f);
 	}
 
 	// Dispatch vers le contrôleur approprié
 	switch (axis) {
-		case NkGamepadAxis::NK_GP_AXIS_LX:
+		case NkGamepadAxis::NK_GamepadAxis_LX:
 			// PlayerMovement::SetHorizontalInput(playerIndex, adjustedValue);
 			break;
 
-		case NkGamepadAxis::NK_GP_AXIS_LY:
+		case NkGamepadAxis::NK_GamepadAxis_LY:
 			// PlayerMovement::SetVerticalInput(playerIndex, adjustedValue);
 			break;
 
-		case NkGamepadAxis::NK_GP_AXIS_RX:
+		case NkGamepadAxis::NK_GamepadAxis_RX:
 			// CameraControl::SetHorizontalLook(playerIndex, adjustedValue);
 			break;
 
-		case NkGamepadAxis::NK_GP_AXIS_RY:
+		case NkGamepadAxis::NK_GamepadAxis_RY:
 			// CameraControl::SetVerticalLook(playerIndex, adjustedValue);
 			break;
 
-		case NkGamepadAxis::NK_GP_AXIS_LT:
+		case NkGamepadAxis::NK_GamepadAxis_LT:
 			// VehicleControl::SetBrake(playerIndex, adjustedValue);
 			break;
 
-		case NkGamepadAxis::NK_GP_AXIS_RT:
+		case NkGamepadAxis::NK_GamepadAxis_RT:
 			// VehicleControl::SetThrottle(playerIndex, adjustedValue);
 			break;
 
@@ -1176,7 +1176,7 @@ void DispatchTestGamepadEvents(NkEventManager& eventManager) {
 	// Simulation de connexion d'une manette Xbox
 	NkGamepadInfo xboxInfo;
 	xboxInfo.index = TEST_PLAYER_INDEX;
-	xboxInfo.type = NkGamepadType::NK_GP_TYPE_XBOX;
+	xboxInfo.type = NkGamepadType::NK_GamepadType_Xbox;
 	xboxInfo.vendorId = 0x045E;
 	xboxInfo.productId = 0x028E;
 	xboxInfo.numButtons = 16;
@@ -1192,7 +1192,7 @@ void DispatchTestGamepadEvents(NkEventManager& eventManager) {
 	// Simulation d'appui sur le bouton A (SOUTH)
 	NkGamepadButtonPressEvent buttonEvent(
 		TEST_PLAYER_INDEX,
-		NkGamepadButton::NK_GP_SOUTH,
+		NkGamepadButton::NK_GamepadButton_South,
 		1.0f,  // analogValue
 		0      // windowId
 	);
@@ -1201,7 +1201,7 @@ void DispatchTestGamepadEvents(NkEventManager& eventManager) {
 	// Simulation de mouvement du stick gauche (LX = 0.5, LY = -0.3)
 	NkGamepadAxisEvent axisEventX(
 		TEST_PLAYER_INDEX,
-		NkGamepadAxis::NK_GP_AXIS_LX,
+		NkGamepadAxis::NK_GamepadAxis_LX,
 		0.5f,   // value: légèrement à droite
 		0.0f,   // prevValue: centre
 		0.08f,  // deadzone
@@ -1211,7 +1211,7 @@ void DispatchTestGamepadEvents(NkEventManager& eventManager) {
 
 	NkGamepadAxisEvent axisEventY(
 		TEST_PLAYER_INDEX,
-		NkGamepadAxis::NK_GP_AXIS_LY,
+		NkGamepadAxis::NK_GamepadAxis_LY,
 		-0.3f,  // value: légèrement vers le bas (Y- = bas)
 		0.0f,   // prevValue
 		0.08f,

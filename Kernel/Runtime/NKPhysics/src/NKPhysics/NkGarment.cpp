@@ -82,22 +82,22 @@ namespace nkentseu {
 			o.legLength = Avg((o.lFoot - o.lUpLeg).Len(), (o.rFoot - o.rUpLeg).Len());
 			o.armLength = Avg((o.lHand - o.lUpperArm).Len(), (o.rHand - o.rUpperArm).Len());
 			// rayons depuis les capsules (0 si le mannequin n'en a pas -> estimés)
-			auto est = [&](float32 v, float32 fallbackFrac) {
+			auto estimate = [&](float32 v, float32 fallbackFrac) {
 				if (v > 0.f)
 					return v;
 				if (estimatedRadii)
 					++*estimatedRadii;
 				return fallbackFrac * o.height;
 			};
-			o.waistRadius = est(math::NkMax(m.RadiusOf(J[NK_HumanBone_Hips]), m.RadiusTo(J[NK_HumanBone_Spine])), 0.085f);
-			o.chestRadius = est(math::NkMax(m.RadiusOf(J[NK_HumanBone_Chest]), m.RadiusTo(J[NK_HumanBone_Chest])), 0.09f);
-			o.neckRadius = est(J[NK_HumanBone_Neck] >= 0 ? math::NkMax(m.RadiusOf(J[NK_HumanBone_Neck]), m.RadiusTo(J[NK_HumanBone_Neck])) : 0.f, 0.035f);
-			o.headRadius = est(J[NK_HumanBone_Head] >= 0 ? math::NkMax(m.RadiusOf(J[NK_HumanBone_Head]), m.RadiusTo(J[NK_HumanBone_Head])) : 0.f, 0.06f);
-			o.thighRadius = est(Avg(m.RadiusOf(J[NK_HumanBone_L_Upper_Leg]), m.RadiusOf(J[NK_HumanBone_R_Upper_Leg])), 0.05f);
-			o.calfRadius = est(J[NK_HumanBone_L_Lower_Leg] >= 0 ? Avg(m.RadiusOf(J[NK_HumanBone_L_Lower_Leg]), m.RadiusOf(J[NK_HumanBone_R_Lower_Leg])) : 0.f, 0.035f);
-			o.upperArmRadius = est(Avg(m.RadiusOf(J[NK_HumanBone_L_Upper_ARM]), m.RadiusOf(J[NK_HumanBone_R_Upper_ARM])), 0.03f);
-			o.forearmRadius = est(J[NK_HumanBone_L_Forearm] >= 0 ? Avg(m.RadiusOf(J[NK_HumanBone_L_Forearm]), m.RadiusOf(J[NK_HumanBone_R_Forearm])) : 0.f, 0.025f);
-			o.pelvisRadius = est(math::NkMax(m.RadiusTo(J[NK_HumanBone_L_Upper_Leg]), m.RadiusTo(J[NK_HumanBone_R_Upper_Leg])), 0.07f);
+			o.waistRadius = estimate(math::NkMax(m.RadiusOf(J[NK_HumanBone_Hips]), m.RadiusTo(J[NK_HumanBone_Spine])), 0.085f);
+			o.chestRadius = estimate(math::NkMax(m.RadiusOf(J[NK_HumanBone_Chest]), m.RadiusTo(J[NK_HumanBone_Chest])), 0.09f);
+			o.neckRadius = estimate(J[NK_HumanBone_Neck] >= 0 ? math::NkMax(m.RadiusOf(J[NK_HumanBone_Neck]), m.RadiusTo(J[NK_HumanBone_Neck])) : 0.f, 0.035f);
+			o.headRadius = estimate(J[NK_HumanBone_Head] >= 0 ? math::NkMax(m.RadiusOf(J[NK_HumanBone_Head]), m.RadiusTo(J[NK_HumanBone_Head])) : 0.f, 0.06f);
+			o.thighRadius = estimate(Avg(m.RadiusOf(J[NK_HumanBone_L_Upper_Leg]), m.RadiusOf(J[NK_HumanBone_R_Upper_Leg])), 0.05f);
+			o.calfRadius = estimate(J[NK_HumanBone_L_Lower_Leg] >= 0 ? Avg(m.RadiusOf(J[NK_HumanBone_L_Lower_Leg]), m.RadiusOf(J[NK_HumanBone_R_Lower_Leg])) : 0.f, 0.035f);
+			o.upperArmRadius = estimate(Avg(m.RadiusOf(J[NK_HumanBone_L_Upper_ARM]), m.RadiusOf(J[NK_HumanBone_R_Upper_ARM])), 0.03f);
+			o.forearmRadius = estimate(J[NK_HumanBone_L_Forearm] >= 0 ? Avg(m.RadiusOf(J[NK_HumanBone_L_Forearm]), m.RadiusOf(J[NK_HumanBone_R_Forearm])) : 0.f, 0.025f);
+			o.pelvisRadius = estimate(math::NkMax(m.RadiusTo(J[NK_HumanBone_L_Upper_Leg]), m.RadiusTo(J[NK_HumanBone_R_Upper_Leg])), 0.07f);
 			o.valid = true;
 			return true;
 		}

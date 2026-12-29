@@ -8,14 +8,14 @@
 // Un SEMEUR pose des elements ; pour chacun il tire une place, une taille, un angle, et il lit les images branchees sur ses
 // reglages au CENTRE de l'element (View::At). Ses sorties : le masque, la hauteur, un gris par element, et la position
 // DANS l'element (en largeur, en hauteur), avec quoi un autre noeud peut dessiner a l'interieur.
-// Regles du fichier : voir NkTexInterne.h.
+// Regles du fichier : voir NkTexInternal.h.
 
-#include "NKTexture/NkTexInterne.h"
+#include "NKTexture/NkTexInternal.h"
 
 namespace nkentseu {
 	namespace textures {
 
-		using namespace texcalcul;
+		using namespace texcompute;
 
 		namespace {
 			using G = NkTexCategory;
@@ -94,24 +94,24 @@ namespace nkentseu {
 				const bool straight = e.MaxAt(ROT) == 0.f && !e.pim[ROT] && e.MaxAt(ROT_A) == 0.f && e.r[ALT] == 0.f && !e.pim[ALT];
 				const int32 kx = (int32)Clamp((straight ? 0.5f * wm : distant) * (float32)C + move + 0.5f, 0.f, 6.f), ky = (int32)Clamp((straight ? 0.5f * hm : distant) * (float32)R + move + 0.5f, 0.f, 6.f);
 				ForEachPixelGray(e, o, [&](float32 u, float32 v, float32 *s) {
-					float32 ordre = -1e30f;
+					float32 order = -1e30f;
 					const int32 j0 = Floor(v * (float32)R);
 					for (int32 j = j0 - ky; j <= j0 + ky; ++j) {
 						const int32 b = Mod(j, R);
-						const float32 rang_v = ((float32)j + 0.5f) / (float32)R, dec = e.At(DEC, 0.5f, rang_v) * (float32)(b & 1) + e.At(DEC_A, 0.5f, rang_v) * Random(b, 3, g + 1u);
+						const float32 rowV = ((float32)j + 0.5f) / (float32)R, dec = e.At(DEC, 0.5f, rowV) * (float32)(b & 1) + e.At(DEC_A, 0.5f, rowV) * Random(b, 3, g + 1u);
 						const int32 i0 = Floor(u * (float32)C - dec);
 						for (int32 i = i0 - kx; i <= i0 + kx; ++i) {
 							const int32 a = Mod(i, C);
 							Element m;
 							m.cx = ((float32)i + 0.5f + dec) / (float32)C;
-							m.cy = rang_v;
+							m.cy = rowV;
 							if (Random(a, b, g + 2u) >= e.At(PRE, m.cx, m.cy))
 								continue;
 							const float32 px = m.cx, py = m.cy; // les images se lisent a sa place sur la grille
 							const float32 t = e.At(TAI, px, py) * (1.f - e.At(TAI_A, px, py) * Random(a, b, g + 3u));
-							const float32 q = e.At(PRO_A, px, py) * (Random(a, b, g + 4u) - 0.5f), jeu = e.At(ESP, px, py) * (1.f + e.At(ESP_A, px, py) * (2.f * Random(a, b, g + 5u) - 1.f));
-							m.w = t * e.At(LAR, px, py) * (1.f + q) / (float32)C - jeu;
-							m.h = t * e.At(HAU, px, py) * (1.f - q) / (float32)R - jeu;
+							const float32 q = e.At(PRO_A, px, py) * (Random(a, b, g + 4u) - 0.5f), clearance = e.At(ESP, px, py) * (1.f + e.At(ESP_A, px, py) * (2.f * Random(a, b, g + 5u) - 1.f));
+							m.w = t * e.At(LAR, px, py) * (1.f + q) / (float32)C - clearance;
+							m.h = t * e.At(HAU, px, py) * (1.f - q) / (float32)R - clearance;
 							m.angle = kPi / 180.f * (e.At(ROT, px, py) + e.At(ROT_A, px, py) * (2.f * Random(a, b, g + 6u) - 1.f) + e.At(ALT, px, py) * (float32)((a + b) & 1));
 							const float32 des = e.At(DES, px, py);
 							m.cx += des * (Random(a, b, g + 7u) - 0.5f) / (float32)C;
@@ -120,10 +120,10 @@ namespace nkentseu {
 							m.top = 1.f - e.At(REL_A, px, py) * Random(a, b, g + 9u);
 							m.order = emp == NK_Push_Row ? 1e-3f * (float32)i - (float32)j : Random(a, b, g + 10u); // celle du haut couvre celle du bas
 							if (count) {
-								const int32 qui = choice == 1 ? a : choice == 2 ? b : choice == 3 ? a + b : (int32)(Random(a, b, g + 11u) * (float32)count);
-								m.input = rank[qui % count];
+								const int32 picked = choice == 1 ? a : choice == 2 ? b : choice == 3 ? a + b : (int32)(Random(a, b, g + 11u) * (float32)count);
+								m.input = rank[picked % count];
 							}
-							Place(e, m, u, v, shape, emp, e.At(PEN, px, py), s, ordre);
+							Place(e, m, u, v, shape, emp, e.At(PEN, px, py), s, order);
 						}
 					}
 				});
@@ -131,8 +131,8 @@ namespace nkentseu {
 			}
 
 			bool SeederCircle(const View &e, float32, NkTexImage *o, NkString &) {
-				enum { NOM, ANN, RAY, TAI, TAI_A, LAR, HAU, ROT, ROT_A, SUI, DEC, PRE, REP, FOR, EMP, GRA };
-				const int32 N = e.Integer(NOM), A = e.Integer(ANN), rep = e.Integer(REP), shape = e.Integer(FOR), emp = e.Integer(EMP);
+				enum { NAME, ANN, RAY, TAI, TAI_A, LAR, HAU, ROT, ROT_A, SUI, DEC, PRE, REP, FOR, EMP, GRA };
+				const int32 N = e.Integer(NAME), A = e.Integer(ANN), rep = e.Integer(REP), shape = e.Integer(FOR), emp = e.Integer(EMP);
 				const uint32 g = e.Seed(GRA);
 				const bool follow = e.Integer(SUI) == 0;
 				int32 rank[3] = {};
@@ -140,7 +140,7 @@ namespace nkentseu {
 				const float32 wm = e.MaxAt(TAI) * e.MaxAt(LAR), hm = e.MaxAt(TAI) * e.MaxAt(HAU), distant = 0.5f * math::NkSqrt(wm * wm + hm * hm);
 				const int32 edge = e.MaxAt(RAY) + distant > 0.5f ? 1 : 0; // elle deborde de sa case : ses voisines aussi
 				ForEachPixelGray(e, o, [&](float32 u, float32 v, float32 *s) {
-					float32 ordre = -1e30f;
+					float32 order = -1e30f;
 					const float32 x = u * (float32)rep, y = v * (float32)rep;
 					const int32 x0 = Floor(x), y0 = Floor(y);
 					for (int32 j = y0 - edge; j <= y0 + edge; ++j)
@@ -173,7 +173,7 @@ namespace nkentseu {
 									m.order = emp == NK_Push_Row ? -(float32)r : Random(a, b, g + 10u);
 									if (count)
 										m.input = rank[(r + PositiveMod(n, N)) % count];
-									Place(e, m, x, y, shape, emp, 0.f, s, ordre);
+									Place(e, m, x, y, shape, emp, 0.f, s, order);
 								}
 							}
 						}
@@ -182,8 +182,8 @@ namespace nkentseu {
 			}
 
 			bool SeederStroke(const View &e, float32, NkTexImage *o, NkString &) {
-				enum { LIG, NOM, TRA, AMP, FOI, DEP, TAI, TAI_A, LAR, HAU, ROT, ROT_A, SUI, PRE, FOR, EMP, GRA };
-				const int32 L = e.Integer(LIG), N = e.Integer(NOM), stroke = e.Integer(TRA), shape = e.Integer(FOR), emp = e.Integer(EMP), times = e.Integer(FOI);
+				enum { LIG, NAME, TRA, AMP, FOI, DEP, TAI, TAI_A, LAR, HAU, ROT, ROT_A, SUI, PRE, FOR, EMP, GRA };
+				const int32 L = e.Integer(LIG), N = e.Integer(NAME), stroke = e.Integer(TRA), shape = e.Integer(FOR), emp = e.Integer(EMP), times = e.Integer(FOI);
 				const uint32 g = e.Seed(GRA);
 				const bool follow = e.Integer(SUI) == 0;
 				const float32 ampMore = stroke == 1 ? 0.f : e.MaxAt(AMP); // vague, droit, zigzag
@@ -195,16 +195,16 @@ namespace nkentseu {
 					return stroke == 0 ? math::NkSin(kTurn * t) : 4.f * Absolute(Frac(t - 0.25f) - 0.5f) - 1.f;
 				};
 				ForEachPixelGray(e, o, [&](float32 u, float32 v, float32 *s) {
-					float32 ordre = -1e30f;
+					float32 order = -1e30f;
 					const int32 j0 = Floor(v * (float32)L), i0 = Floor(u * (float32)N);
 					for (int32 j = j0 - ky; j <= j0 + ky; ++j)
 						for (int32 i = i0 - kx; i <= i0 + kx; ++i) {
 							const int32 a = Mod(i, N), b = Mod(j, L);
 							Element m;
 							m.cx = ((float32)i + 0.5f) / (float32)N;
-							const float32 ligne = ((float32)j + 0.5f) / (float32)L, amp = stroke == 1 ? 0.f : e.At(AMP, m.cx, ligne); // lus sur la ligne au repos
-							const float32 t = (float32)times * m.cx + e.At(DEP, 0.5f, ligne) * (float32)b;
-							m.cy = ligne + amp * Stroke(t);
+							const float32 line = ((float32)j + 0.5f) / (float32)L, amp = stroke == 1 ? 0.f : e.At(AMP, m.cx, line); // lus sur la ligne au repos
+							const float32 t = (float32)times * m.cx + e.At(DEP, 0.5f, line) * (float32)b;
+							m.cy = line + amp * Stroke(t);
 							if (Absolute(v - m.cy) > distant || Random(a, b, g + 2u) >= e.At(PRE, m.cx, m.cy))
 								continue;
 							const float32 px = m.cx, py = m.cy, q = e.At(TAI, px, py) * (1.f - e.At(TAI_A, px, py) * Random(a, b, g + 3u));
@@ -216,7 +216,7 @@ namespace nkentseu {
 							m.order = emp == NK_Push_Row ? (float32)i : Random(a, b, g + 10u);
 							if (count)
 								m.input = rank[a % count];
-							Place(e, m, u, v, shape, emp, 0.f, s, ordre);
+							Place(e, m, u, v, shape, emp, 0.f, s, order);
 						}
 				});
 				return true;
@@ -225,8 +225,8 @@ namespace nkentseu {
 			/// SANS GRILLE : on lance les elements un a un, du plus gros au plus petit, et on garde ceux qui ne touchent personne.
 			/// Tout se decide en fractions de tuile : le meme semis a toutes les tailles.
 			bool SeederFree(const View &e, float32, NkTexImage *o, NkString &) {
-				enum { NOM, TAI, PET, ESP, REC, LAR, HAU, ROT, ROT_A, PRE, REL_A, PEN, FOR, EMP, GRA };
-				const int32 N = e.Integer(NOM), shape = e.Integer(FOR), emp = e.Integer(EMP);
+				enum { NAME, TAI, PET, ESP, REC, LAR, HAU, ROT, ROT_A, PRE, REL_A, PEN, FOR, EMP, GRA };
+				const int32 N = e.Integer(NAME), shape = e.Integer(FOR), emp = e.Integer(EMP);
 				const uint32 g = e.Seed(GRA);
 				int32 rank[3] = {};
 				const int32 count = Connected(e, rank);
@@ -291,7 +291,7 @@ namespace nkentseu {
 				for (usize q = 0; q < el.Size(); ++q)
 					Cells(el[q], [&](usize c) { list[(usize)(start[c] + place[c]++)] = (int32)q; });
 				ForEachPixelGray(e, o, [&](float32 u, float32 v, float32 *s) {
-					float32 ordre = -1e30f;
+					float32 order = -1e30f;
 					const usize c = (usize)(Floor(v * (float32)K) * K + Floor(u * (float32)K));
 					for (int32 q = start[c]; q < start[c + 1u]; ++q) {
 						Element m = el[(usize)list[(usize)q]];
@@ -300,7 +300,7 @@ namespace nkentseu {
 							m.cx += math::NkFloor(u - m.cx + 0.5f);
 							m.cy += math::NkFloor(v - m.cy + 0.5f);
 						}
-						Place(e, m, u, v, shape, emp, pen, s, ordre);
+						Place(e, m, u, v, shape, emp, pen, s, order);
 					}
 				});
 				return true;
@@ -350,9 +350,9 @@ namespace nkentseu {
 						const float32 pas = kTurn / e.r[COT], r = math::NkSqrt(x * x + y * y * (w * w) / (h * h));
 						float32 t = math::NkAtan2(x, -y * w / h);
 						t -= pas * math::NkFloor(t / pas + 0.5f); // 0 a la pointe la plus proche
-						const float32 ap = (w - round) * math::NkCos(0.5f * pas), demi = (w - round) * math::NkSin(0.5f * pas), at = 0.5f * pas - Absolute(t);
-						const float32 n = r * math::NkCos(at) - ap, l = r * math::NkSin(at), hors = l > demi ? l - demi : 0.f;
-						d = (n > 0.f || hors > 0.f ? math::NkSqrt((n > 0.f ? n * n : 0.f) + hors * hors) : n) - round;
+						const float32 ap = (w - round) * math::NkCos(0.5f * pas), half = (w - round) * math::NkSin(0.5f * pas), at = 0.5f * pas - Absolute(t);
+						const float32 n = r * math::NkCos(at) - ap, l = r * math::NkSin(at), outside = l > half ? l - half : 0.f;
+						d = (n > 0.f || outside > 0.f ? math::NkSqrt((n > 0.f ? n * n : 0.f) + outside * outside) : n) - round;
 					} else { // un arc ; ouvert a 360 : un anneau
 						const float32 r = math::NkSqrt(x * x + y * y), t = Absolute(math::NkAtan2(x, -y)), ep = 0.5f * e.r[EPA] * little, R = little - ep;
 						if (t <= open || open >= kPi - 1e-4f)

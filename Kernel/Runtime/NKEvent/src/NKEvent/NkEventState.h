@@ -71,13 +71,13 @@ namespace nkentseu {
 	//   Décrit l'état courant du cycle de vie d'une fenêtre graphique.
 	//   Utilisé dans les événements de fenêtre et pour le polling d'état.
 	// Valeurs :
-	//   - NK_WINDOW_UNDEFINED   : État non initialisé ou inconnu
-	//   - NK_WINDOW_CREATED     : Fenêtre créée et visible à l'écran
-	//   - NK_WINDOW_MINIMIZED   : Fenêtre réduite dans la barre des tâches
-	//   - NK_WINDOW_MAXIMIZED   : Fenêtre agrandie pour occuper l'écran
+	//   - NK_WindowState_Undefined   : État non initialisé ou inconnu
+	//   - NK_WindowState_Created     : Fenêtre créée et visible à l'écran
+	//   - NK_WindowState_Minimized   : Fenêtre réduite dans la barre des tâches
+	//   - NK_WindowState_Maximized   : Fenêtre agrandie pour occuper l'écran
 	//   - NK_WINDOW_FULLSCREEN  : Fenêtre en mode plein écran exclusif
 	//   - NK_WINDOW_HIDDEN      : Fenêtre masquée mais non détruite
-	//   - NK_WINDOW_CLOSED      : Fenêtre fermée, handle système détruit
+	//   - NK_WindowState_Closed      : Fenêtre fermée, handle système détruit
 	// Utilisation :
 	//   - Déclenchement d'actions conditionnelles selon l'état de la fenêtre.
 	//   - Adaptation du rendu (pause en minimized, ajustement en fullscreen...).
@@ -86,28 +86,28 @@ namespace nkentseu {
 			using Code = uint32;
 
 			enum Value : Code {
-				NK_WINDOW_UNDEFINED = 0,
-				NK_WINDOW_CREATED,
-				NK_WINDOW_MINIMIZED,
-				NK_WINDOW_MAXIMIZED,
-				NK_WINDOW_FULLSCREEN,
-				NK_WINDOW_HIDDEN,
-				NK_WINDOW_CLOSED
+				NK_WindowState_Undefined = 0,
+				NK_WindowState_Created,
+				NK_WindowState_Minimized,
+				NK_WindowState_Maximized,
+				NK_WindowState_Fullscreen,
+				NK_WindowState_Hidden,
+				NK_WindowState_Closed
 			};
 
 			static const char *ToString(Code v) noexcept {
 				switch (v) {
-					case NK_WINDOW_CREATED:
+					case NK_WindowState_Created:
 						return "Created";
-					case NK_WINDOW_MINIMIZED:
+					case NK_WindowState_Minimized:
 						return "Minimized";
-					case NK_WINDOW_MAXIMIZED:
+					case NK_WindowState_Maximized:
 						return "Maximized";
-					case NK_WINDOW_FULLSCREEN:
+					case NK_WindowState_Fullscreen:
 						return "Fullscreen";
-					case NK_WINDOW_HIDDEN:
+					case NK_WindowState_Hidden:
 						return "Hidden";
-					case NK_WINDOW_CLOSED:
+					case NK_WindowState_Closed:
 						return "Closed";
 					default:
 						return "Undefined";
@@ -122,10 +122,10 @@ namespace nkentseu {
 	//   Indique la relation spatiale entre un curseur/contact et une zone
 	//   définie (bouton UI, zone de drop, hotspot interactif...).
 	// Valeurs :
-	//   - NK_REGION_UNDEFINED : Relation non initialisée ou inconnue
-	//   - NK_REGION_ENTERED   : Le curseur vient juste d'entrer dans la zone
-	//   - NK_REGION_INSIDE    : Le curseur est actuellement à l'intérieur
-	//   - NK_REGION_EXITED    : Le curseur vient juste de quitter la zone
+	//   - NK_RegionState_Undefined : Relation non initialisée ou inconnue
+	//   - NK_RegionState_Entered   : Le curseur vient juste d'entrer dans la zone
+	//   - NK_RegionState_Inside    : Le curseur est actuellement à l'intérieur
+	//   - NK_RegionState_Exited    : Le curseur vient juste de quitter la zone
 	// Utilisation :
 	//   - Déclenchement d'effets hover/tooltip à l'entrée.
 	//   - Gestion des états visuels des boutons (normal/hover/pressed).
@@ -134,15 +134,15 @@ namespace nkentseu {
 	struct NkRegionState {
 			using Code = uint32;
 
-			enum Value : Code { NK_REGION_UNDEFINED = 0, NK_REGION_ENTERED, NK_REGION_INSIDE, NK_REGION_EXITED };
+			enum Value : Code { NK_RegionState_Undefined = 0, NK_RegionState_Entered, NK_RegionState_Inside, NK_RegionState_Exited };
 
 			static const char *ToString(Code v) noexcept {
 				switch (v) {
-					case NK_REGION_ENTERED:
+					case NK_RegionState_Entered:
 						return "Entered";
-					case NK_REGION_INSIDE:
+					case NK_RegionState_Inside:
 						return "Inside";
-					case NK_REGION_EXITED:
+					case NK_RegionState_Exited:
 						return "Exited";
 					default:
 						return "Undefined";
@@ -157,9 +157,9 @@ namespace nkentseu {
 	//   Décrit l'état de connexion d'un périphérique d'entrée (manette,
 	//   HID générique, périphérique audio...) au système.
 	// Valeurs :
-	//   - NK_CONNECTION_UNDEFINED   : État non initialisé ou inconnu
-	//   - NK_CONNECTION_ESTABLISHED : Périphérique connecté et opérationnel
-	//   - NK_CONNECTION_TERMINATED  : Périphérique déconnecté ou retiré
+	//   - NK_ConnectionState_Undefined   : État non initialisé ou inconnu
+	//   - NK_ConnectionState_Established : Périphérique connecté et opérationnel
+	//   - NK_ConnectionState_Terminated  : Périphérique déconnecté ou retiré
 	// Utilisation :
 	//   - Mise à jour de l'interface selon la disponibilité des périphériques.
 	//   - Gestion dynamique des slots joueurs pour les manettes.
@@ -168,13 +168,13 @@ namespace nkentseu {
 	struct NkConnectionState {
 			using Code = uint32;
 
-			enum Value : Code { NK_CONNECTION_UNDEFINED = 0, NK_CONNECTION_ESTABLISHED, NK_CONNECTION_TERMINATED };
+			enum Value : Code { NK_ConnectionState_Undefined = 0, NK_ConnectionState_Established, NK_ConnectionState_Terminated };
 
 			static const char *ToString(Code v) noexcept {
 				switch (v) {
-					case NK_CONNECTION_ESTABLISHED:
+					case NK_ConnectionState_Established:
 						return "Established";
-					case NK_CONNECTION_TERMINATED:
+					case NK_ConnectionState_Terminated:
 						return "Terminated";
 					default:
 						return "Undefined";
@@ -189,10 +189,10 @@ namespace nkentseu {
 	//   Décrit la nature d'un changement de dimensions d'une fenêtre ou
 	//   d'un framebuffer de rendu.
 	// Valeurs :
-	//   - NK_RESIZE_UNDEFINED : Changement non initialisé ou inconnu
-	//   - NK_RESIZE_EXPANDED  : Nouvelle dimension > ancienne (agrandissement)
-	//   - NK_RESIZE_REDUCED   : Nouvelle dimension < ancienne (réduction)
-	//   - NK_RESIZE_NO_CHANGE : Dimensions identiques (déplacement seulement)
+	//   - NK_ResizeState_Undefined : Changement non initialisé ou inconnu
+	//   - NK_ResizeState_Expanded  : Nouvelle dimension > ancienne (agrandissement)
+	//   - NK_ResizeState_Reduced   : Nouvelle dimension < ancienne (réduction)
+	//   - NK_ResizeState_No_Change : Dimensions identiques (déplacement seulement)
 	// Utilisation :
 	//   - Optimisation du re-rendu selon la direction du redimensionnement.
 	//   - Adaptation des effets de transition UI (zoom in/out).
@@ -201,15 +201,15 @@ namespace nkentseu {
 	struct NkResizeState {
 			using Code = uint32;
 
-			enum Value : Code { NK_RESIZE_UNDEFINED = 0, NK_RESIZE_EXPANDED, NK_RESIZE_REDUCED, NK_RESIZE_NO_CHANGE };
+			enum Value : Code { NK_ResizeState_Undefined = 0, NK_ResizeState_Expanded, NK_ResizeState_Reduced, NK_ResizeState_No_Change };
 
 			static const char *ToString(Code v) noexcept {
 				switch (v) {
-					case NK_RESIZE_EXPANDED:
+					case NK_ResizeState_Expanded:
 						return "Expanded";
-					case NK_RESIZE_REDUCED:
+					case NK_ResizeState_Reduced:
 						return "Reduced";
-					case NK_RESIZE_NO_CHANGE:
+					case NK_ResizeState_No_Change:
 						return "NoChange";
 					default:
 						return "Undefined";
@@ -224,10 +224,10 @@ namespace nkentseu {
 	//   Classification qualitative de la valeur d'un axe analogique.
 	//   Permet de déclencher des actions logiques sans seuils codés en dur.
 	// Valeurs :
-	//   - NK_AXIS_UNDEFINED : État non initialisé ou valeur invalide
-	//   - NK_AXIS_NEUTRAL   : Valeur dans la zone morte (|value| < deadzone)
-	//   - NK_AXIS_POSITIVE  : Valeur dépasse le seuil positif (+deadzone)
-	//   - NK_AXIS_NEGATIVE  : Valeur dépasse le seuil négatif (-deadzone)
+	//   - NK_AxisState_Undefined : État non initialisé ou valeur invalide
+	//   - NK_AxisState_Neutral   : Valeur dans la zone morte (|value| < deadzone)
+	//   - NK_AxisState_Positive  : Valeur dépasse le seuil positif (+deadzone)
+	//   - NK_AxisState_Negative  : Valeur dépasse le seuil négatif (-deadzone)
 	// Méthode utilitaire :
 	//   - Classify() : Classe une valeur normalisée [-1,1] avec deadzone configurable
 	// Utilisation :
@@ -238,15 +238,15 @@ namespace nkentseu {
 	struct NkAxisState {
 			using Code = uint32;
 
-			enum Value : Code { NK_AXIS_UNDEFINED = 0, NK_AXIS_NEUTRAL, NK_AXIS_POSITIVE, NK_AXIS_NEGATIVE };
+			enum Value : Code { NK_AxisState_Undefined = 0, NK_AxisState_Neutral, NK_AxisState_Positive, NK_AxisState_Negative };
 
 			static const char *ToString(Code v) noexcept {
 				switch (v) {
-					case NK_AXIS_NEUTRAL:
+					case NK_AxisState_Neutral:
 						return "Neutral";
-					case NK_AXIS_POSITIVE:
+					case NK_AxisState_Positive:
 						return "Positive";
-					case NK_AXIS_NEGATIVE:
+					case NK_AxisState_Negative:
 						return "Negative";
 					default:
 						return "Undefined";
@@ -255,12 +255,12 @@ namespace nkentseu {
 
 			static Value Classify(float value, float deadzone = 0.1f) noexcept {
 				if (value > deadzone) {
-					return NK_AXIS_POSITIVE;
+					return NK_AxisState_Positive;
 				}
 				if (value < -deadzone) {
-					return NK_AXIS_NEGATIVE;
+					return NK_AxisState_Negative;
 				}
-				return NK_AXIS_NEUTRAL;
+				return NK_AxisState_Neutral;
 			}
 	};
 
@@ -271,14 +271,14 @@ namespace nkentseu {
 	//   Décrit les dimensions spatiales d'un contrôle analogique multi-axe.
 	//   Utile pour l'abstraction des schémas de contrôle complexes.
 	// Valeurs :
-	//   - NK_AXIS_DIR_UNDEFINED          : Direction non spécifiée
-	//   - NK_AXIS_DIR_HORIZONTAL         : 1D horizontal (axe X seul)
-	//   - NK_AXIS_DIR_VERTICAL           : 1D vertical (axe Y seul)
-	//   - NK_AXIS_DIR_DEPTH              : 1D profondeur (axe Z seul)
-	//   - NK_AXIS_DIR_HORIZONTAL_VERTICAL : 2D XY (stick analogique standard)
-	//   - NK_AXIS_DIR_HORIZONTAL_DEPTH   : 2D XZ (contrôle de vol/simulation)
-	//   - NK_AXIS_DIR_VERTICAL_DEPTH     : 2D YZ (contrôle spécialisé)
-	//   - NK_AXIS_DIR_ALL                : 3D XYZ (contrôle spatial complet)
+	//   - NK_AxisDirection_Undefined          : Direction non spécifiée
+	//   - NK_AxisDirection_Horizontal         : 1D horizontal (axe X seul)
+	//   - NK_AxisDirection_Vertical           : 1D vertical (axe Y seul)
+	//   - NK_AxisDirection_Depth              : 1D profondeur (axe Z seul)
+	//   - NK_AxisDirection_Horizontal_Vertical : 2D XY (stick analogique standard)
+	//   - NK_AxisDirection_Horizontal_Depth   : 2D XZ (contrôle de vol/simulation)
+	//   - NK_AxisDirection_Vertical_Depth     : 2D YZ (contrôle spécialisé)
+	//   - NK_AxisDirection_All                : 3D XYZ (contrôle spatial complet)
 	// Utilisation :
 	//   - Configuration dynamique des schémas de contrôle par type de périphérique.
 	//   - Adaptation des prompts UI selon la dimensionalité des contrôles.
@@ -288,31 +288,31 @@ namespace nkentseu {
 			using Code = uint32;
 
 			enum Value : Code {
-				NK_AXIS_DIR_UNDEFINED = 0,
-				NK_AXIS_DIR_HORIZONTAL,
-				NK_AXIS_DIR_VERTICAL,
-				NK_AXIS_DIR_DEPTH,
-				NK_AXIS_DIR_HORIZONTAL_VERTICAL,
-				NK_AXIS_DIR_HORIZONTAL_DEPTH,
-				NK_AXIS_DIR_VERTICAL_DEPTH,
-				NK_AXIS_DIR_ALL
+				NK_AxisDirection_Undefined = 0,
+				NK_AxisDirection_Horizontal,
+				NK_AxisDirection_Vertical,
+				NK_AxisDirection_Depth,
+				NK_AxisDirection_Horizontal_Vertical,
+				NK_AxisDirection_Horizontal_Depth,
+				NK_AxisDirection_Vertical_Depth,
+				NK_AxisDirection_All
 			};
 
 			static const char *ToString(Code v) noexcept {
 				switch (v) {
-					case NK_AXIS_DIR_HORIZONTAL:
+					case NK_AxisDirection_Horizontal:
 						return "Horizontal";
-					case NK_AXIS_DIR_VERTICAL:
+					case NK_AxisDirection_Vertical:
 						return "Vertical";
-					case NK_AXIS_DIR_DEPTH:
+					case NK_AxisDirection_Depth:
 						return "Depth";
-					case NK_AXIS_DIR_HORIZONTAL_VERTICAL:
+					case NK_AxisDirection_Horizontal_Vertical:
 						return "HorizVert";
-					case NK_AXIS_DIR_HORIZONTAL_DEPTH:
+					case NK_AxisDirection_Horizontal_Depth:
 						return "HorizDepth";
-					case NK_AXIS_DIR_VERTICAL_DEPTH:
+					case NK_AxisDirection_Vertical_Depth:
 						return "VertDepth";
-					case NK_AXIS_DIR_ALL:
+					case NK_AxisDirection_All:
 						return "All";
 					default:
 						return "Undefined";
@@ -327,10 +327,10 @@ namespace nkentseu {
 	//   État générique de disponibilité d'un périphérique, service ou
 	//   ressource système au sein du moteur.
 	// Valeurs :
-	//   - NK_STATUS_UNDEFINED    : État non initialisé ou inconnu
-	//   - NK_STATUS_CONNECTED    : Opérationnel et fonctionnel
-	//   - NK_STATUS_DISCONNECTED : Déconnecté mais récupérable (reconnectable)
-	//   - NK_STATUS_UNAVAILABLE  : Non disponible (erreur matérielle, driver absent...)
+	//   - NK_StatusState_Undefined    : État non initialisé ou inconnu
+	//   - NK_StatusState_Connected    : Opérationnel et fonctionnel
+	//   - NK_StatusState_Disconnected : Déconnecté mais récupérable (reconnectable)
+	//   - NK_StatusState_Unavailable  : Non disponible (erreur matérielle, driver absent...)
 	// Utilisation :
 	//   - Gestion robuste des ressources avec fallback en cas d'indisponibilité.
 	//   - Affichage d'état dans les menus de configuration système.
@@ -340,19 +340,19 @@ namespace nkentseu {
 			using Code = uint32;
 
 			enum Value : Code {
-				NK_STATUS_UNDEFINED = 0,
-				NK_STATUS_CONNECTED,
-				NK_STATUS_DISCONNECTED,
-				NK_STATUS_UNAVAILABLE
+				NK_StatusState_Undefined = 0,
+				NK_StatusState_Connected,
+				NK_StatusState_Disconnected,
+				NK_StatusState_Unavailable
 			};
 
 			static const char *ToString(Code v) noexcept {
 				switch (v) {
-					case NK_STATUS_CONNECTED:
+					case NK_StatusState_Connected:
 						return "Connected";
-					case NK_STATUS_DISCONNECTED:
+					case NK_StatusState_Disconnected:
 						return "Disconnected";
-					case NK_STATUS_UNAVAILABLE:
+					case NK_StatusState_Unavailable:
 						return "Unavailable";
 					default:
 						return "Undefined";
@@ -367,10 +367,10 @@ namespace nkentseu {
 	//   Phase d'une opération de glisser-déposer (drag & drop) dans l'interface.
 	//   Permet de gérer le cycle de vie complet d'un drag operation.
 	// Valeurs :
-	//   - NK_DRAGGED_UNDEFINED : État non initialisé ou opération invalide
-	//   - NK_DRAGGED_ACTIVE    : L'objet est en cours de glissement (drag en cours)
-	//   - NK_DRAGGED_DROPPED   : L'objet a été déposé sur une cible valide
-	//   - NK_DRAGGED_CANCELLED : L'opération a été annulée (Échap, clic droit...)
+	//   - NK_DraggedState_Undefined : État non initialisé ou opération invalide
+	//   - NK_DraggedState_Active    : L'objet est en cours de glissement (drag en cours)
+	//   - NK_DraggedState_Dropped   : L'objet a été déposé sur une cible valide
+	//   - NK_DraggedState_Cancelled : L'opération a été annulée (Échap, clic droit...)
 	// Utilisation :
 	//   - Gestion des états visuels pendant le drag (opacité, curseur...).
 	//   - Validation des drop targets selon l'état de l'opération.
@@ -379,15 +379,15 @@ namespace nkentseu {
 	struct NkDraggedState {
 			using Code = uint32;
 
-			enum Value : Code { NK_DRAGGED_UNDEFINED = 0, NK_DRAGGED_ACTIVE, NK_DRAGGED_DROPPED, NK_DRAGGED_CANCELLED };
+			enum Value : Code { NK_DraggedState_Undefined = 0, NK_DraggedState_Active, NK_DraggedState_Dropped, NK_DraggedState_Cancelled };
 
 			static const char *ToString(Code v) noexcept {
 				switch (v) {
-					case NK_DRAGGED_ACTIVE:
+					case NK_DraggedState_Active:
 						return "Active";
-					case NK_DRAGGED_DROPPED:
+					case NK_DraggedState_Dropped:
 						return "Dropped";
-					case NK_DRAGGED_CANCELLED:
+					case NK_DraggedState_Cancelled:
 						return "Cancelled";
 					default:
 						return "Undefined";
@@ -402,9 +402,9 @@ namespace nkentseu {
 	//   Indique si une fenêtre possède actuellement le focus clavier système.
 	//   Critique pour la gestion des inputs et de la pause automatique.
 	// Valeurs :
-	//   - NK_FOCUS_UNDEFINED : État non initialisé ou inconnu
-	//   - NK_FOCUS_GAINED    : La fenêtre vient d'obtenir le focus clavier
-	//   - NK_FOCUS_LOST      : La fenêtre vient de perdre le focus clavier
+	//   - NK_FocusState_Undefined : État non initialisé ou inconnu
+	//   - NK_FocusState_Gained    : La fenêtre vient d'obtenir le focus clavier
+	//   - NK_FocusState_Lost      : La fenêtre vient de perdre le focus clavier
 	// Utilisation :
 	//   - Pause automatique du jeu lors de la perte de focus.
 	//   - Désactivation des raccourcis clavier quand la fenêtre n'est pas active.
@@ -413,13 +413,13 @@ namespace nkentseu {
 	struct NkFocusState {
 			using Code = uint32;
 
-			enum Value : Code { NK_FOCUS_UNDEFINED = 0, NK_FOCUS_GAINED, NK_FOCUS_LOST };
+			enum Value : Code { NK_FocusState_Undefined = 0, NK_FocusState_Gained, NK_FocusState_Lost };
 
 			static const char *ToString(Code v) noexcept {
 				switch (v) {
-					case NK_FOCUS_GAINED:
+					case NK_FocusState_Gained:
 						return "Gained";
-					case NK_FOCUS_LOST:
+					case NK_FocusState_Lost:
 						return "Lost";
 					default:
 						return "Undefined";
@@ -457,8 +457,8 @@ namespace nkentseu {
 			bool pressed[KEY_COUNT] = {};
 			bool repeated[KEY_COUNT] = {};
 			NkModifierState modifiers;
-			NkKey lastKey = NkKey::NK_UNKNOWN;
-			NkScancode lastScancode = NkScancode::NK_SC_UNKNOWN;
+			NkKey lastKey = NkKey::NK_Key_Unknown;
+			NkScancode lastScancode = NkScancode::NK_Scancode_Unknown;
 
 			bool IsKeyPressed(NkKey key) const noexcept {
 				uint32 idx = static_cast<uint32>(key);
@@ -529,8 +529,8 @@ namespace nkentseu {
 				memory::NkMemSet(pressed, 0, sizeof(pressed));
 				memory::NkMemSet(repeated, 0, sizeof(repeated));
 				modifiers = {};
-				lastKey = NkKey::NK_UNKNOWN;
-				lastScancode = NkScancode::NK_SC_UNKNOWN;
+				lastKey = NkKey::NK_Key_Unknown;
+				lastScancode = NkScancode::NK_Scancode_Unknown;
 			}
 	};
 
@@ -612,15 +612,15 @@ namespace nkentseu {
 			}
 
 			bool IsLeftDown() const noexcept {
-				return buttons.IsDown(NkMouseButton::NK_MB_LEFT);
+				return buttons.IsDown(NkMouseButton::NK_MouseButton_Left);
 			}
 
 			bool IsRightDown() const noexcept {
-				return buttons.IsDown(NkMouseButton::NK_MB_RIGHT);
+				return buttons.IsDown(NkMouseButton::NK_MouseButton_Right);
 			}
 
 			bool IsMiddleDown() const noexcept {
-				return buttons.IsDown(NkMouseButton::NK_MB_MIDDLE);
+				return buttons.IsDown(NkMouseButton::NK_MouseButton_Middle);
 			}
 
 			void OnMove(int32 nx, int32 ny, int32 nsx, int32 nsy) noexcept {
@@ -848,8 +848,8 @@ namespace nkentseu {
 	//   - Les tableaux utilisent l'index uint32 de l'enum pour l'accès direct.
 	// -------------------------------------------------------------------------
 	struct NkGamepadInputState {
-			static constexpr uint32 BUTTON_COUNT = static_cast<uint32>(NkGamepadButton::NK_GAMEPAD_BUTTON_MAX);
-			static constexpr uint32 AXIS_COUNT = static_cast<uint32>(NkGamepadAxis::NK_GAMEPAD_AXIS_MAX);
+			static constexpr uint32 BUTTON_COUNT = static_cast<uint32>(NkGamepadButton::NK_GamepadButton_Max);
+			static constexpr uint32 AXIS_COUNT = static_cast<uint32>(NkGamepadAxis::NK_GamepadAxis_Max);
 
 			bool connected = false;
 			NkGamepadInfo info;
@@ -1032,7 +1032,7 @@ namespace nkentseu {
 	//   const auto& state = EventSystem::Instance().GetInputState();
 	//
 	//   // Clavier : détection de touche avec modificateur
-	//   if (state.keyboard.IsKeyPressed(NkKey::NK_SPACE)
+	//   if (state.keyboard.IsKeyPressed(NkKey::NK_Key_Space)
 	//       && state.keyboard.IsCtrlDown()) {
 	//       ToggleDebugOverlay();
 	//   }
@@ -1043,13 +1043,13 @@ namespace nkentseu {
 	//   }
 	//
 	//   // Manette : tir avec bouton SOUTH sur joueur 1
-	//   if (state.gamepads.IsButtonDown(0, NkGamepadButton::NK_GP_SOUTH)) {
+	//   if (state.gamepads.IsButtonDown(0, NkGamepadButton::NK_GamepadButton_South)) {
 	//       FireWeapon(0);
 	//   }
 	//
 	//   // Manette : mouvement avec stick gauche
-	//   float lx = state.gamepads.GetAxis(0, NkGamepadAxis::NK_GP_AXIS_LX);
-	//   float ly = state.gamepads.GetAxis(0, NkGamepadAxis::NK_GP_AXIS_LY);
+	//   float lx = state.gamepads.GetAxis(0, NkGamepadAxis::NK_GamepadAxis_LX);
+	//   float ly = state.gamepads.GetAxis(0, NkGamepadAxis::NK_GamepadAxis_LY);
 	//   MovePlayer(0, lx, ly);
 	//   @endcode
 	// -------------------------------------------------------------------------
@@ -1128,20 +1128,20 @@ void GameLoop::Update() {
 	float moveX = 0.f;
 	float moveY = 0.f;
 
-	if (inputState.keyboard.IsKeyPressed(NkKey::NK_A)
-		|| inputState.keyboard.IsKeyPressed(NkKey::NK_LEFT)) {
+	if (inputState.keyboard.IsKeyPressed(NkKey::NK_Key_A)
+		|| inputState.keyboard.IsKeyPressed(NkKey::NK_Key_Left)) {
 		moveX = -1.f;
 	}
-	if (inputState.keyboard.IsKeyPressed(NkKey::NK_D)
-		|| inputState.keyboard.IsKeyPressed(NkKey::NK_RIGHT)) {
+	if (inputState.keyboard.IsKeyPressed(NkKey::NK_Key_D)
+		|| inputState.keyboard.IsKeyPressed(NkKey::NK_Key_Right)) {
 		moveX = +1.f;
 	}
-	if (inputState.keyboard.IsKeyPressed(NkKey::NK_W)
-		|| inputState.keyboard.IsKeyPressed(NkKey::NK_UP)) {
+	if (inputState.keyboard.IsKeyPressed(NkKey::NK_Key_W)
+		|| inputState.keyboard.IsKeyPressed(NkKey::NK_Key_Up)) {
 		moveY = +1.f;
 	}
-	if (inputState.keyboard.IsKeyPressed(NkKey::NK_S)
-		|| inputState.keyboard.IsKeyPressed(NkKey::NK_DOWN)) {
+	if (inputState.keyboard.IsKeyPressed(NkKey::NK_Key_S)
+		|| inputState.keyboard.IsKeyPressed(NkKey::NK_Key_Down)) {
 		moveY = -1.f;
 	}
 
@@ -1157,8 +1157,8 @@ void GameLoop::Update() {
 	}
 
 	// Action avec modificateur : sprint avec Shift
-	if (inputState.keyboard.IsKeyPressed(NkKey::NK_LSHIFT)
-		|| inputState.keyboard.IsKeyPressed(NkKey::NK_RSHIFT)) {
+	if (inputState.keyboard.IsKeyPressed(NkKey::NK_Key_Left_Shift)
+		|| inputState.keyboard.IsKeyPressed(NkKey::NK_Key_Right_Shift)) {
 		// PlayerController::EnableSprint(true);
 	}
 
@@ -1172,7 +1172,7 @@ void GameLoop::Update() {
 	}
 
 	// Clic droit pour menu contextuel à la position du curseur
-	if (inputState.mouse.IsButtonPressed(NkMouseButton::NK_MB_RIGHT)) {
+	if (inputState.mouse.IsButtonPressed(NkMouseButton::NK_MouseButton_Right)) {
 		// UIManager::ShowContextMenu(inputState.mouse.x, inputState.mouse.y);
 	}
 
@@ -1185,12 +1185,12 @@ void GameLoop::Update() {
 		}
 
 		// Mouvement avec stick gauche
-		float lx = gamepad->GetAxis(NkGamepadAxis::NK_GP_AXIS_LX);
-		float ly = gamepad->GetAxis(NkGamepadAxis::NK_GP_AXIS_LY);
+		float lx = gamepad->GetAxis(NkGamepadAxis::NK_GamepadAxis_LX);
+		float ly = gamepad->GetAxis(NkGamepadAxis::NK_GamepadAxis_LY);
 		// PlayerController::Move(playerIdx, lx, ly);
 
 		// Action avec bouton SOUTH (A/Cross)
-		if (gamepad->IsButtonDown(NkGamepadButton::NK_GP_SOUTH)) {
+		if (gamepad->IsButtonDown(NkGamepadButton::NK_GamepadButton_South)) {
 			// PlayerController::Jump(playerIdx);
 		}
 
@@ -1230,18 +1230,18 @@ void GameLoop::Update() {
 void HandleSteeringInput(const NkGamepadInputState& gamepad) {
 	// Classification qualitative de l'axe de direction
 	const auto axisState = gamepad.GetAxisState(
-		NkGamepadAxis::NK_GP_AXIS_LX,
+		NkGamepadAxis::NK_GamepadAxis_LX,
 		0.15f  // deadzone de 15%
 	);
 
 	switch (axisState) {
-		case NkAxisState::NK_AXIS_POSITIVE:
+		case NkAxisState::NK_AxisState_Positive:
 			// VehicleController::TurnRight();
 			break;
-		case NkAxisState::NK_AXIS_NEGATIVE:
+		case NkAxisState::NK_AxisState_Negative:
 			// VehicleController::TurnLeft();
 			break;
-		case NkAxisState::NK_AXIS_NEUTRAL:
+		case NkAxisState::NK_AxisState_Neutral:
 		default:
 			// VehicleController::CenterSteering();
 			break;
@@ -1254,7 +1254,7 @@ void HandleSteeringInput(const NkGamepadInputState& gamepad) {
 void OnWindowFocusChanged(const NkWindowFocusEvent& event) {
 	const auto& inputState = EventSystem::Instance().GetInputState();
 
-	if (event.GetFocusState() == NkFocusState::NK_FOCUS_LOST) {
+	if (event.GetFocusState() == NkFocusState::NK_FocusState_Lost) {
 		// Perte de focus : pause automatique et nettoyage des inputs
 		// Game::Pause();
 		inputState.Clear();  // Évite les inputs "fantômes" au retour de focus
@@ -1444,10 +1444,10 @@ private:
 
 	struct InputSpec {
 		InputType type = InputType::KEYBOARD;
-		NkKey key = NkKey::NK_UNKNOWN;
-		NkMouseButton mouseButton = NkMouseButton::NK_MB_UNKNOWN;
+		NkKey key = NkKey::NK_Key_Unknown;
+		NkMouseButton mouseButton = NkMouseButton::NK_MouseButton_Unknown;
 		uint32 gamepadSlot = 0;
-		NkGamepadButton gamepadButton = NkGamepadButton::NK_GP_UNKNOWN;
+		NkGamepadButton gamepadButton = NkGamepadButton::NK_GamepadButton_Unknown;
 	};
 
 	std::unordered_map<NkString, InputSpec> mBindings;
@@ -1461,14 +1461,14 @@ void TestNkEventState() {
 
 	// Test initial : tous les inputs doivent être inactifs
 	NK_ASSERT(!state.IsAnyInputActive());
-	NK_ASSERT(!state.keyboard.IsKeyPressed(NkKey::NK_SPACE));
+	NK_ASSERT(!state.keyboard.IsKeyPressed(NkKey::NK_Key_Space));
 	NK_ASSERT(!state.mouse.IsLeftDown());
 	NK_ASSERT(state.gamepads.connectedCount == 0);
 
 	// Simulation d'appui sur une touche
 	NkModifierState mods{};
-	state.keyboard.OnKeyPress(NkKey::NK_SPACE, NkScancode::NK_SC_SPACE, mods);
-	NK_ASSERT(state.keyboard.IsKeyPressed(NkKey::NK_SPACE));
+	state.keyboard.OnKeyPress(NkKey::NK_Key_Space, NkScancode::NK_Scancode_Space, mods);
+	NK_ASSERT(state.keyboard.IsKeyPressed(NkKey::NK_Key_Space));
 	NK_ASSERT(state.IsAnyInputActive());
 
 	// Simulation de mouvement de souris
@@ -1487,8 +1487,8 @@ void TestNkEventState() {
 	NK_ASSERT(state.gamepads.GetSlot(0)->IsConnected());
 
 	// Simulation d'appui sur un bouton de manette
-	state.gamepads.GetSlot(0)->OnButtonPress(NkGamepadButton::NK_GP_SOUTH);
-	NK_ASSERT(state.gamepads.IsButtonDown(0, NkGamepadButton::NK_GP_SOUTH));
+	state.gamepads.GetSlot(0)->OnButtonPress(NkGamepadButton::NK_GamepadButton_South);
+	NK_ASSERT(state.gamepads.IsButtonDown(0, NkGamepadButton::NK_GamepadButton_South));
 
 	// Test de Clear()
 	state.Clear();

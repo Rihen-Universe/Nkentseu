@@ -15,7 +15,7 @@
 
 #include "NKWindow/Core/NkWindow.h"
 #include "NKWindow/Core/NkWindowAudit.h" // refus NOMME
-#include "NKWindow/Core/NkWindowPlace.h" // (21/12/2026, fenetres-place-1) la place retenue, voie generique
+#include "NKWindow/Core/NkWindowPlace.h" // (21/12/2026) la place retenue, voie generique
 #include "NKLogger/NkLog.h" // SetMousePositionClient DIT ses refus : jamais un repli muet
 #include "NKWindow/Core/NkWESystem.h"
 #include "NKEvent/NkEventSystem.h"
@@ -551,7 +551,7 @@ namespace nkentseu {
 			SetClickThrough(true);
 
 		mIsOpen = true;
-		// (21/12/2026, fenetres-place-1) la place retenue (Core/NkWindowPlace.h, voie generique). Construite, NON PROUVEE
+		// (21/12/2026) la place retenue (Core/NkWindowPlace.h, voie generique). Construite, NON PROUVEE
 		// sous X11 : le gestionnaire de fenetres peut decaler la position de son cadre.
 		NkPlaceReturnGeneric(*this, config);
 		return true;
@@ -565,7 +565,7 @@ namespace nkentseu {
 		if (!mIsOpen) {
 			return;
 		}
-		NkPlaceRetainGeneric(*this, mConfig); // (21/12/2026, fenetres-place-1) avant toute destruction
+		NkPlaceRetainGeneric(*this, mConfig); // (21/12/2026) avant toute destruction
 		mIsOpen = false;
 
 		NkXLibUnregisterWindow(mData.mXid);
@@ -1271,7 +1271,7 @@ namespace nkentseu {
 	}
 
 	NkScreenOrientation NkWindow::GetScreenOrientation() const {
-		return NkScreenOrientation::NK_SCREEN_ORIENTATION_AUTO;
+		return NkScreenOrientation::NK_ScreenOrientation_Auto;
 	}
 
 	void NkWindow::SetAutoRotateEnabled(bool) {

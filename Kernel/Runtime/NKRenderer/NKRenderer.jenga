@@ -167,7 +167,7 @@ with project("NKRenderer"):
             # PROPRE main() : sans cette exclusion, la suite sans nom en lierait DEUX.
             # Mesure sur l arbre fusionne : tests/ porte exactement deux fichiers a main().
             excludefiles(["tests/test_texture_asset.cpp"])
-            # La suite fournit son main() (test_eau_sph.cpp, temoins §6.6) : pas
+            # La suite fournit son main() (test_water_sph.cpp, temoins §6.6) : pas
             # d AutoMain Unitest. Mot propre de Jenga 2.6, comme NKPhysics.
             testownmain()
             # LA LISTE DE LIENS ETAIT INCOMPLETE, et personne ne l avait vu : cette

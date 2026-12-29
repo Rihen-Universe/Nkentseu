@@ -20,9 +20,9 @@ namespace nkentseu {
 
 	namespace {
 
-		constexpr uint32 kNbKeys = static_cast<uint32>(NkKey::NK_KEY_MAX);
-		constexpr uint32 kNbMouse = static_cast<uint32>(NkMouseButton::NK_MOUSE_BUTTON_MAX);
-		constexpr uint32 kNbPadButtons = static_cast<uint32>(NkGamepadButton::NK_GAMEPAD_BUTTON_MAX);
+		constexpr uint32 kNbKeys = static_cast<uint32>(NkKey::NK_Key_Max);
+		constexpr uint32 kNbMouse = static_cast<uint32>(NkMouseButton::NK_MouseButton_Max);
+		constexpr uint32 kNbPadButtons = static_cast<uint32>(NkGamepadButton::NK_GamepadButton_Max);
 
 		// Cles internes des reservations : un NkInputCode ne sait pas nommer le
 		// deplacement de la souris ni un geste, et NkInputDevice ne doit pas
@@ -44,10 +44,10 @@ namespace nkentseu {
 		NkGamepadAxis Twin(NkGamepadAxis a, bool &isStick) noexcept {
 			isStick = true;
 			switch (a) {
-				case NkGamepadAxis::NK_GP_AXIS_LX: return NkGamepadAxis::NK_GP_AXIS_LY;
-				case NkGamepadAxis::NK_GP_AXIS_LY: return NkGamepadAxis::NK_GP_AXIS_LX;
-				case NkGamepadAxis::NK_GP_AXIS_RX: return NkGamepadAxis::NK_GP_AXIS_RY;
-				case NkGamepadAxis::NK_GP_AXIS_RY: return NkGamepadAxis::NK_GP_AXIS_RX;
+				case NkGamepadAxis::NK_GamepadAxis_LX: return NkGamepadAxis::NK_GamepadAxis_LY;
+				case NkGamepadAxis::NK_GamepadAxis_LY: return NkGamepadAxis::NK_GamepadAxis_LX;
+				case NkGamepadAxis::NK_GamepadAxis_RX: return NkGamepadAxis::NK_GamepadAxis_RY;
+				case NkGamepadAxis::NK_GamepadAxis_RY: return NkGamepadAxis::NK_GamepadAxis_RX;
 				default:                           break;
 			}
 			isStick = false;
@@ -90,7 +90,7 @@ namespace nkentseu {
 	NkInputBinding NkInputBinding::Code(NkInputActionId action, const NkInputCode &code) noexcept {
 		NkInputBinding b;
 		b.action = action;
-		b.source.kind = NkInputSourceKind::NK_INPUT_SRC_CODE;
+		b.source.kind = NkInputSourceKind::NK_InputSourceKind_Code;
 		b.source.code = code;
 		return b;
 	}
@@ -111,7 +111,7 @@ namespace nkentseu {
 											   const NkInputCode &negative) noexcept {
 		NkInputBinding b;
 		b.action = action;
-		b.source.kind = NkInputSourceKind::NK_INPUT_SRC_COMPOSITE;
+		b.source.kind = NkInputSourceKind::NK_InputSourceKind_Composite;
 		b.source.parts[0] = positive;
 		b.source.parts[1] = negative;
 		b.source.partCount = 2;
@@ -123,7 +123,7 @@ namespace nkentseu {
 											   const NkInputCode &down) noexcept {
 		NkInputBinding b;
 		b.action = action;
-		b.source.kind = NkInputSourceKind::NK_INPUT_SRC_COMPOSITE;
+		b.source.kind = NkInputSourceKind::NK_InputSourceKind_Composite;
 		b.source.parts[0] = right;
 		b.source.parts[1] = left;
 		b.source.parts[2] = up;
@@ -135,7 +135,7 @@ namespace nkentseu {
 	NkInputBinding NkInputBinding::Stick(NkInputActionId action, bool right) noexcept {
 		NkInputBinding b;
 		b.action = action;
-		b.source.kind = NkInputSourceKind::NK_INPUT_SRC_STICK;
+		b.source.kind = NkInputSourceKind::NK_InputSourceKind_Stick;
 		b.source.rightStick = right;
 		return b;
 	}
@@ -143,14 +143,14 @@ namespace nkentseu {
 	NkInputBinding NkInputBinding::MouseDelta(NkInputActionId action) noexcept {
 		NkInputBinding b;
 		b.action = action;
-		b.source.kind = NkInputSourceKind::NK_INPUT_SRC_MOUSE_DELTA;
+		b.source.kind = NkInputSourceKind::NK_InputSourceKind_Mouse_Delta;
 		return b;
 	}
 
 	NkInputBinding NkInputBinding::Gesture(NkInputActionId action, NkInputGesture gesture) noexcept {
 		NkInputBinding b;
 		b.action = action;
-		b.source.kind = NkInputSourceKind::NK_INPUT_SRC_GESTURE;
+		b.source.kind = NkInputSourceKind::NK_InputSourceKind_Gesture;
 		b.source.gesture = gesture;
 		return b;
 	}
@@ -159,7 +159,7 @@ namespace nkentseu {
 												float32 h) noexcept {
 		NkInputBinding b;
 		b.action = action;
-		b.source.kind = NkInputSourceKind::NK_INPUT_SRC_SCREEN_BUTTON;
+		b.source.kind = NkInputSourceKind::NK_InputSourceKind_Screen_Button;
 		b.source.zoneX = x;
 		b.source.zoneY = y;
 		b.source.zoneW = w;
@@ -170,7 +170,7 @@ namespace nkentseu {
 	NkInputBinding NkInputBinding::ScreenStick(NkInputActionId action, float32 x, float32 y, float32 w, float32 h,
 											   float32 radius) noexcept {
 		NkInputBinding b = ScreenButton(action, x, y, w, h);
-		b.source.kind = NkInputSourceKind::NK_INPUT_SRC_SCREEN_STICK;
+		b.source.kind = NkInputSourceKind::NK_InputSourceKind_Screen_Stick;
 		b.source.radius = radius > 0.f ? radius : 0.08f;
 		return b;
 	}
@@ -308,7 +308,7 @@ namespace nkentseu {
 
 	NkInputValueType NkInputMap::ActionType(NkInputActionId id) const noexcept {
 		if (id < 0 || id >= ActionCount()) {
-			return NkInputValueType::NK_INPUT_BUTTON;
+			return NkInputValueType::NK_InputValueType_Button;
 		}
 		return mDefs[static_cast<uint32>(id)].type;
 	}
@@ -486,11 +486,11 @@ namespace nkentseu {
 			}
 			for (uint32 i = 0; i < ctx.bindings.Size(); ++i) {
 				const NkInputSource &s = ctx.bindings[i].source;
-				if (s.kind == NkInputSourceKind::NK_INPUT_SRC_CODE && s.code.device == code.device &&
+				if (s.kind == NkInputSourceKind::NK_InputSourceKind_Code && s.code.device == code.device &&
 					s.code.code == code.code) {
 					return true;
 				}
-				if (s.kind == NkInputSourceKind::NK_INPUT_SRC_COMPOSITE) {
+				if (s.kind == NkInputSourceKind::NK_InputSourceKind_Composite) {
 					for (uint32 p = 0; p < s.partCount; ++p) {
 						if (s.parts[p].device == code.device && s.parts[p].code == code.code) {
 							return true;
@@ -519,7 +519,7 @@ namespace nkentseu {
 			const NkInputContext &ctx = mContexts[c];
 			for (uint32 i = 0; ctx.enabled && i < ctx.bindings.Size(); ++i) {
 				const NkInputSource &s = ctx.bindings[i].source;
-				if (s.kind == NkInputSourceKind::NK_INPUT_SRC_GESTURE && s.gesture == gesture) {
+				if (s.kind == NkInputSourceKind::NK_InputSourceKind_Gesture && s.gesture == gesture) {
 					return true;
 				}
 			}
@@ -554,7 +554,7 @@ namespace nkentseu {
 			}
 			for (uint32 i = 0; i < ctx.bindings.Size(); ++i) {
 				const NkInputSource &s = ctx.bindings[i].source;
-				if (s.kind != NkInputSourceKind::NK_INPUT_SRC_SCREEN_STICK || !Inside(s, f.u, f.v)) {
+				if (s.kind != NkInputSourceKind::NK_InputSourceKind_Screen_Stick || !Inside(s, f.u, f.v)) {
 					continue;
 				}
 				bool taken = false;
@@ -589,7 +589,7 @@ namespace nkentseu {
 				return false;
 			}
 			if (mRebind.active) {
-				if (mRebind.escapeCancels && k->GetKey() == NkKey::NK_ESCAPE) {
+				if (mRebind.escapeCancels && k->GetKey() == NkKey::NK_Key_Escape) {
 					CancelRebind();
 				} else {
 					FinishRebind(NkInputCode::Key(k->GetKey()));
@@ -646,7 +646,7 @@ namespace nkentseu {
 			}
 			mMouseDX += static_cast<float32>(m->GetDeltaX());
 			mMouseDY += static_cast<float32>(m->GetDeltaY());
-			return AnyKindBinding(NkInputSourceKind::NK_INPUT_SRC_MOUSE_DELTA);
+			return AnyKindBinding(NkInputSourceKind::NK_InputSourceKind_Mouse_Delta);
 		}
 		if (const auto *w = e.As<NkMouseWheelVerticalEvent>()) {
 			if (!mAcceptKeyboardMouse) {
@@ -668,52 +668,52 @@ namespace nkentseu {
 		}
 		// ── Gestes ──
 		if (const auto *g = e.As<NkGestureTapEvent>()) {
-			const uint32 i = g->GetTapCount() >= 2u ? static_cast<uint32>(NkInputGesture::NK_INPUT_GESTURE_DOUBLE_TAP)
-													: static_cast<uint32>(NkInputGesture::NK_INPUT_GESTURE_TAP);
+			const uint32 i = g->GetTapCount() >= 2u ? static_cast<uint32>(NkInputGesture::NK_InputGesture_Double_Tap)
+													: static_cast<uint32>(NkInputGesture::NK_InputGesture_Tap);
 			mGestureImpulse[i] = 1.f;
 			return AnyGestureBinding(static_cast<NkInputGesture>(i));
 		}
 		if (e.As<NkGestureLongPressEvent>() != nullptr) {
-			mGestureImpulse[static_cast<uint32>(NkInputGesture::NK_INPUT_GESTURE_LONG_PRESS)] = 1.f;
-			return AnyGestureBinding(NkInputGesture::NK_INPUT_GESTURE_LONG_PRESS);
+			mGestureImpulse[static_cast<uint32>(NkInputGesture::NK_InputGesture_Long_Press)] = 1.f;
+			return AnyGestureBinding(NkInputGesture::NK_InputGesture_Long_Press);
 		}
 		if (const auto *g = e.As<NkGestureSwipeEvent>()) {
-			NkInputGesture k = NkInputGesture::NK_INPUT_GESTURE_SWIPE_LEFT;
+			NkInputGesture k = NkInputGesture::NK_InputGesture_Swipe_Left;
 			if (g->IsRight()) {
-				k = NkInputGesture::NK_INPUT_GESTURE_SWIPE_RIGHT;
+				k = NkInputGesture::NK_InputGesture_Swipe_Right;
 			} else if (g->IsUp()) {
-				k = NkInputGesture::NK_INPUT_GESTURE_SWIPE_UP;
+				k = NkInputGesture::NK_InputGesture_Swipe_Up;
 			} else if (g->IsDown()) {
-				k = NkInputGesture::NK_INPUT_GESTURE_SWIPE_DOWN;
+				k = NkInputGesture::NK_InputGesture_Swipe_Down;
 			}
 			mGestureImpulse[static_cast<uint32>(k)] = 1.f;
 			return AnyGestureBinding(k);
 		}
 		if (const auto *g = e.As<NkGesturePinchEvent>()) {
-			mGestureImpulse[static_cast<uint32>(NkInputGesture::NK_INPUT_GESTURE_PINCH)] += g->GetScaleDelta();
-			return AnyGestureBinding(NkInputGesture::NK_INPUT_GESTURE_PINCH);
+			mGestureImpulse[static_cast<uint32>(NkInputGesture::NK_InputGesture_Pinch)] += g->GetScaleDelta();
+			return AnyGestureBinding(NkInputGesture::NK_InputGesture_Pinch);
 		}
 		if (const auto *g = e.As<NkGestureRotateEvent>()) {
-			mGestureImpulse[static_cast<uint32>(NkInputGesture::NK_INPUT_GESTURE_ROTATE)] += g->GetAngleDelta();
-			return AnyGestureBinding(NkInputGesture::NK_INPUT_GESTURE_ROTATE);
+			mGestureImpulse[static_cast<uint32>(NkInputGesture::NK_InputGesture_Rotate)] += g->GetAngleDelta();
+			return AnyGestureBinding(NkInputGesture::NK_InputGesture_Rotate);
 		}
 		if (const auto *g = e.As<NkGesturePanEvent>()) {
 			mPanX += g->GetDeltaX();
 			mPanY += g->GetDeltaY();
-			return AnyGestureBinding(NkInputGesture::NK_INPUT_GESTURE_PAN);
+			return AnyGestureBinding(NkInputGesture::NK_InputGesture_Pan);
 		}
 
 		// ── Doigts ──
 		const NkEventType::Value type = e.GetType();
-		if (type == NkEventType::NK_TOUCH_CANCEL) {
+		if (type == NkEventType::NK_EventType_Touch_Cancel) {
 			for (uint32 d = 0; d < NK_MAX_TOUCH_POINTS; ++d) {
 				mFingers[d].active = false;
 				mFingers[d].stickContext = -1;
 			}
 			return true;
 		}
-		if (type != NkEventType::NK_TOUCH_BEGIN && type != NkEventType::NK_TOUCH_MOVE &&
-			type != NkEventType::NK_TOUCH_END) {
+		if (type != NkEventType::NK_EventType_Touch_Begin && type != NkEventType::NK_EventType_Touch_Move &&
+			type != NkEventType::NK_EventType_Touch_End) {
 			return false;
 		}
 		const NkTouchEvent &t = static_cast<const NkTouchEvent &>(e);
@@ -731,7 +731,7 @@ namespace nkentseu {
 					free = static_cast<int32>(d);
 				}
 			}
-			if (type == NkEventType::NK_TOUCH_BEGIN && slot < 0) {
+			if (type == NkEventType::NK_EventType_Touch_Begin && slot < 0) {
 				if (free < 0) {
 					continue;
 				}
@@ -756,12 +756,12 @@ namespace nkentseu {
 				const NkInputContext &ctx = mContexts[c];
 				for (uint32 i = 0; ctx.enabled && i < ctx.bindings.Size() && !taken; ++i) {
 					const NkInputSource &s = ctx.bindings[i].source;
-					if (s.kind == NkInputSourceKind::NK_INPUT_SRC_SCREEN_BUTTON && Inside(s, f.u, f.v)) {
+					if (s.kind == NkInputSourceKind::NK_InputSourceKind_Screen_Button && Inside(s, f.u, f.v)) {
 						taken = true;
 					}
 				}
 			}
-			if (type == NkEventType::NK_TOUCH_END) {
+			if (type == NkEventType::NK_EventType_Touch_End) {
 				f.active = false;
 				f.stickContext = -1;
 				f.stickBinding = -1;
@@ -810,15 +810,15 @@ namespace nkentseu {
 
 	float32 NkInputMap::CodeValue(const NkInputCode &c, const NkGamepadSystem *pads) const noexcept {
 		switch (c.device) {
-			case NkInputDevice::NK_KEYBOARD:
+			case NkInputDevice::NK_InputDevice_Keyboard:
 				return (c.code < kNbKeys && mKeys[c.code]) ? 1.f : 0.f;
-			case NkInputDevice::NK_MOUSE:
+			case NkInputDevice::NK_InputDevice_Mouse:
 				return (c.code < kNbMouse && mMouse[c.code]) ? 1.f : 0.f;
-			case NkInputDevice::NK_MOUSEWHEEL:
+			case NkInputDevice::NK_InputDevice_Mousewheel:
 				return c.code == 1u ? mWheelH : mWheelV;
-			case NkInputDevice::NK_GAMEPAD:
+			case NkInputDevice::NK_InputDevice_Gamepad:
 				return PadButton(static_cast<NkGamepadButton>(c.code), pads) ? 1.f : 0.f;
-			case NkInputDevice::NK_GAMEPAD_AXIS:
+			case NkInputDevice::NK_InputDevice_Gamepad_Axis:
 				return PadAxis(static_cast<NkGamepadAxis>(c.code), pads);
 		}
 		return 0.f;
@@ -838,12 +838,12 @@ namespace nkentseu {
 		(void)index;
 		const NkInputSource &s = b.source;
 		switch (s.kind) {
-			case NkInputSourceKind::NK_INPUT_SRC_CODE: {
+			case NkInputSourceKind::NK_InputSourceKind_Code: {
 				const float32 v = CodeValue(s.code, pads);
 				// Zone morte RADIALE sur UN axe de stick : il faut son jumeau, la
 				// longueur du vecteur est la seule mesure juste.
-				if (s.code.device == NkInputDevice::NK_GAMEPAD_AXIS &&
-					b.modifiers.deadZone == NkInputDeadZone::NK_INPUT_DEADZONE_RADIAL) {
+				if (s.code.device == NkInputDevice::NK_InputDevice_Gamepad_Axis &&
+					b.modifiers.deadZone == NkInputDeadZone::NK_InputDeadZone_Radial) {
 					bool stick = false;
 					const NkGamepadAxis twin = Twin(static_cast<NkGamepadAxis>(s.code.code), stick);
 					if (stick) {
@@ -852,7 +852,7 @@ namespace nkentseu {
 				}
 				return NkVec2f(v, 0.f);
 			}
-			case NkInputSourceKind::NK_INPUT_SRC_COMPOSITE: {
+			case NkInputSourceKind::NK_InputSourceKind_Composite: {
 				if (s.partCount >= 4) {
 					const float32 x = CodeValue(s.parts[0], pads) - CodeValue(s.parts[1], pads);
 					const float32 y = CodeValue(s.parts[2], pads) - CodeValue(s.parts[3], pads);
@@ -860,20 +860,20 @@ namespace nkentseu {
 				}
 				return NkVec2f(CodeValue(s.parts[0], pads) - CodeValue(s.parts[1], pads), 0.f);
 			}
-			case NkInputSourceKind::NK_INPUT_SRC_STICK: {
-				const NkGamepadAxis ax = s.rightStick ? NkGamepadAxis::NK_GP_AXIS_RX : NkGamepadAxis::NK_GP_AXIS_LX;
-				const NkGamepadAxis ay = s.rightStick ? NkGamepadAxis::NK_GP_AXIS_RY : NkGamepadAxis::NK_GP_AXIS_LY;
+			case NkInputSourceKind::NK_InputSourceKind_Stick: {
+				const NkGamepadAxis ax = s.rightStick ? NkGamepadAxis::NK_GamepadAxis_RX : NkGamepadAxis::NK_GamepadAxis_LX;
+				const NkGamepadAxis ay = s.rightStick ? NkGamepadAxis::NK_GamepadAxis_RY : NkGamepadAxis::NK_GamepadAxis_LY;
 				return NkVec2f(PadAxis(ax, pads), PadAxis(ay, pads));
 			}
-			case NkInputSourceKind::NK_INPUT_SRC_MOUSE_DELTA:
+			case NkInputSourceKind::NK_InputSourceKind_Mouse_Delta:
 				return NkVec2f(mMouseDX, mMouseDY);
-			case NkInputSourceKind::NK_INPUT_SRC_GESTURE: {
-				if (s.gesture == NkInputGesture::NK_INPUT_GESTURE_PAN) {
+			case NkInputSourceKind::NK_InputSourceKind_Gesture: {
+				if (s.gesture == NkInputGesture::NK_InputGesture_Pan) {
 					return NkVec2f(mPanX, mPanY);
 				}
 				return NkVec2f(mGestureImpulse[static_cast<uint32>(s.gesture)], 0.f);
 			}
-			case NkInputSourceKind::NK_INPUT_SRC_SCREEN_BUTTON: {
+			case NkInputSourceKind::NK_InputSourceKind_Screen_Button: {
 				for (uint32 d = 0; d < NK_MAX_TOUCH_POINTS; ++d) {
 					const NkFinger &f = mFingers[d];
 					// Un doigt qui tient un joystick ne presse pas un bouton en y
@@ -884,7 +884,7 @@ namespace nkentseu {
 				}
 				return NkVec2f(0.f, 0.f);
 			}
-			case NkInputSourceKind::NK_INPUT_SRC_SCREEN_STICK: {
+			case NkInputSourceKind::NK_InputSourceKind_Screen_Stick: {
 				for (uint32 d = 0; d < NK_MAX_TOUCH_POINTS; ++d) {
 					const NkFinger &f = mFingers[d];
 					const NkInputSource *sensor = nullptr;
@@ -911,7 +911,7 @@ namespace nkentseu {
 				}
 				return NkVec2f(0.f, 0.f);
 			}
-			case NkInputSourceKind::NK_INPUT_SRC_NONE:
+			case NkInputSourceKind::NK_InputSourceKind_None:
 				break;
 		}
 		return NkVec2f(0.f, 0.f);
@@ -920,10 +920,10 @@ namespace nkentseu {
 	NkVec2f NkInputMap::ApplyModifiers(const NkInputModifiers &m, NkVec2f v, bool radialPair, NkBindingState &state,
 									   float32 dt) noexcept {
 		// ── 1. Zone morte ──
-		if (m.deadZone == NkInputDeadZone::NK_INPUT_DEADZONE_AXIAL) {
+		if (m.deadZone == NkInputDeadZone::NK_InputDeadZone_Axial) {
 			v.x = DeadZone1(v.x, m.deadZoneMin, m.deadZoneMax);
 			v.y = DeadZone1(v.y, m.deadZoneMin, m.deadZoneMax);
-		} else if (m.deadZone == NkInputDeadZone::NK_INPUT_DEADZONE_RADIAL) {
+		} else if (m.deadZone == NkInputDeadZone::NK_InputDeadZone_Radial) {
 			const float32 len = Length(v);
 			const float32 k = DeadZone1(len, m.deadZoneMin, m.deadZoneMax);
 			if (len > 0.f) {
@@ -994,34 +994,34 @@ namespace nkentseu {
 	void NkInputMap::Reserve(const NkInputBinding &b) noexcept {
 		const NkInputSource &s = b.source;
 		switch (s.kind) {
-			case NkInputSourceKind::NK_INPUT_SRC_CODE:
+			case NkInputSourceKind::NK_InputSourceKind_Code:
 				ReserveKey(kResCode, CodeKey(s.code));
 				break;
-			case NkInputSourceKind::NK_INPUT_SRC_COMPOSITE:
+			case NkInputSourceKind::NK_InputSourceKind_Composite:
 				for (uint32 p = 0; p < s.partCount; ++p) {
 					ReserveKey(kResCode, CodeKey(s.parts[p]));
 				}
 				break;
-			case NkInputSourceKind::NK_INPUT_SRC_STICK: {
-				const NkGamepadAxis ax = s.rightStick ? NkGamepadAxis::NK_GP_AXIS_RX : NkGamepadAxis::NK_GP_AXIS_LX;
-				const NkGamepadAxis ay = s.rightStick ? NkGamepadAxis::NK_GP_AXIS_RY : NkGamepadAxis::NK_GP_AXIS_LY;
+			case NkInputSourceKind::NK_InputSourceKind_Stick: {
+				const NkGamepadAxis ax = s.rightStick ? NkGamepadAxis::NK_GamepadAxis_RX : NkGamepadAxis::NK_GamepadAxis_LX;
+				const NkGamepadAxis ay = s.rightStick ? NkGamepadAxis::NK_GamepadAxis_RY : NkGamepadAxis::NK_GamepadAxis_LY;
 				ReserveKey(kResCode, CodeKey(NkInputCode::GamepadAxis(ax)));
 				ReserveKey(kResCode, CodeKey(NkInputCode::GamepadAxis(ay)));
 				break;
 			}
-			case NkInputSourceKind::NK_INPUT_SRC_MOUSE_DELTA:
+			case NkInputSourceKind::NK_InputSourceKind_Mouse_Delta:
 				ReserveKey(kResMouseDelta, 0u);
 				break;
-			case NkInputSourceKind::NK_INPUT_SRC_GESTURE:
+			case NkInputSourceKind::NK_InputSourceKind_Gesture:
 				ReserveKey(kResGesture, static_cast<uint32>(s.gesture));
 				break;
-			case NkInputSourceKind::NK_INPUT_SRC_SCREEN_BUTTON:
-			case NkInputSourceKind::NK_INPUT_SRC_SCREEN_STICK:
+			case NkInputSourceKind::NK_InputSourceKind_Screen_Button:
+			case NkInputSourceKind::NK_InputSourceKind_Screen_Stick:
 				// Le doigt est reserve par ZONE : deux contextes peuvent poser
 				// des boutons a des endroits differents sans se gener.
 				ReserveKey(kResTouch, static_cast<uint32>(s.zoneX * 1000.f) * 1000u + static_cast<uint32>(s.zoneY * 1000.f));
 				break;
-			case NkInputSourceKind::NK_INPUT_SRC_NONE:
+			case NkInputSourceKind::NK_InputSourceKind_None:
 				break;
 		}
 	}
@@ -1029,28 +1029,28 @@ namespace nkentseu {
 	bool NkInputMap::IsReserved(const NkInputBinding &b) const noexcept {
 		const NkInputSource &s = b.source;
 		switch (s.kind) {
-			case NkInputSourceKind::NK_INPUT_SRC_CODE:
+			case NkInputSourceKind::NK_InputSourceKind_Code:
 				return KeyReserved(kResCode, CodeKey(s.code));
-			case NkInputSourceKind::NK_INPUT_SRC_COMPOSITE:
+			case NkInputSourceKind::NK_InputSourceKind_Composite:
 				for (uint32 p = 0; p < s.partCount; ++p) {
 					if (KeyReserved(kResCode, CodeKey(s.parts[p]))) {
 						return true;
 					}
 				}
 				return false;
-			case NkInputSourceKind::NK_INPUT_SRC_STICK: {
-				const NkGamepadAxis ax = s.rightStick ? NkGamepadAxis::NK_GP_AXIS_RX : NkGamepadAxis::NK_GP_AXIS_LX;
+			case NkInputSourceKind::NK_InputSourceKind_Stick: {
+				const NkGamepadAxis ax = s.rightStick ? NkGamepadAxis::NK_GamepadAxis_RX : NkGamepadAxis::NK_GamepadAxis_LX;
 				return KeyReserved(kResCode, CodeKey(NkInputCode::GamepadAxis(ax)));
 			}
-			case NkInputSourceKind::NK_INPUT_SRC_MOUSE_DELTA:
+			case NkInputSourceKind::NK_InputSourceKind_Mouse_Delta:
 				return KeyReserved(kResMouseDelta, 0u);
-			case NkInputSourceKind::NK_INPUT_SRC_GESTURE:
+			case NkInputSourceKind::NK_InputSourceKind_Gesture:
 				return KeyReserved(kResGesture, static_cast<uint32>(s.gesture));
-			case NkInputSourceKind::NK_INPUT_SRC_SCREEN_BUTTON:
-			case NkInputSourceKind::NK_INPUT_SRC_SCREEN_STICK:
+			case NkInputSourceKind::NK_InputSourceKind_Screen_Button:
+			case NkInputSourceKind::NK_InputSourceKind_Screen_Stick:
 				return KeyReserved(kResTouch,
 								   static_cast<uint32>(s.zoneX * 1000.f) * 1000u + static_cast<uint32>(s.zoneY * 1000.f));
-			case NkInputSourceKind::NK_INPUT_SRC_NONE:
+			case NkInputSourceKind::NK_InputSourceKind_None:
 				break;
 		}
 		return false;
@@ -1114,7 +1114,7 @@ namespace nkentseu {
 			// ── Les ACCORDS tenus bloquent leur touche seule (Ctrl+S n'est pas S) ──
 			for (uint32 i = 0; i < ctx.bindings.Size(); ++i) {
 				const NkInputBinding &b = ctx.bindings[i];
-				if (b.chordCount > 0 && b.source.kind == NkInputSourceKind::NK_INPUT_SRC_CODE && ChordHeld(b, pads) &&
+				if (b.chordCount > 0 && b.source.kind == NkInputSourceKind::NK_InputSourceKind_Code && ChordHeld(b, pads) &&
 					math::NkFabs(CodeValue(b.source.code, pads)) >= 0.5f && mChordBlockedCount < 32) {
 					mChordBlocked[mChordBlockedCount] = b.source.code;
 					++mChordBlockedCount;
@@ -1133,7 +1133,7 @@ namespace nkentseu {
 					continue;
 				}
 				bool blocked = false;
-				if (b.chordCount == 0 && b.source.kind == NkInputSourceKind::NK_INPUT_SRC_CODE) {
+				if (b.chordCount == 0 && b.source.kind == NkInputSourceKind::NK_InputSourceKind_Code) {
 					for (int32 k = 0; k < mChordBlockedCount; ++k) {
 						if (mChordBlocked[k] == b.source.code) {
 							blocked = true;
@@ -1141,9 +1141,9 @@ namespace nkentseu {
 					}
 				}
 
-				const bool radialPair = b.source.kind == NkInputSourceKind::NK_INPUT_SRC_CODE &&
-										b.source.code.device == NkInputDevice::NK_GAMEPAD_AXIS &&
-										b.modifiers.deadZone == NkInputDeadZone::NK_INPUT_DEADZONE_RADIAL;
+				const bool radialPair = b.source.kind == NkInputSourceKind::NK_InputSourceKind_Code &&
+										b.source.code.device == NkInputDevice::NK_InputDevice_Gamepad_Axis &&
+										b.modifiers.deadZone == NkInputDeadZone::NK_InputDeadZone_Radial;
 				NkVec2f v = EvaluateSource(b, ci, static_cast<int32>(i), pads);
 				v = ApplyModifiers(b.modifiers, v, radialPair, st, dt);
 				if (blocked || !ChordHeld(b, pads)) {
@@ -1158,25 +1158,25 @@ namespace nkentseu {
 				st.sincePress += dt;
 				NkVec2f out(0.f, 0.f);
 				switch (b.trigger.kind) {
-					case NkInputTriggerKind::NK_INPUT_TRIGGER_DOWN:
+					case NkInputTriggerKind::NK_InputTriggerKind_Down:
 						out = v;
 						break;
-					case NkInputTriggerKind::NK_INPUT_TRIGGER_PRESSED:
+					case NkInputTriggerKind::NK_InputTriggerKind_Pressed:
 						out = edgeDown ? v : NkVec2f(0.f, 0.f);
 						break;
-					case NkInputTriggerKind::NK_INPUT_TRIGGER_RELEASED:
+					case NkInputTriggerKind::NK_InputTriggerKind_Released:
 						out = edgeUp ? NkVec2f(st.lastX, st.lastY) : NkVec2f(0.f, 0.f);
 						break;
-					case NkInputTriggerKind::NK_INPUT_TRIGGER_HOLD: {
+					case NkInputTriggerKind::NK_InputTriggerKind_Hold: {
 						const float32 held = active ? (st.wasActive ? st.heldTime + dt : 0.f) : 0.f;
 						out = (active && held + kEpsTime >= b.trigger.time) ? v : NkVec2f(0.f, 0.f);
 						break;
 					}
-					case NkInputTriggerKind::NK_INPUT_TRIGGER_TAP:
+					case NkInputTriggerKind::NK_InputTriggerKind_Tap:
 						out = (edgeUp && st.heldTime <= b.trigger.time + kEpsTime) ? NkVec2f(st.lastX, st.lastY)
 																		  : NkVec2f(0.f, 0.f);
 						break;
-					case NkInputTriggerKind::NK_INPUT_TRIGGER_DOUBLE_TAP:
+					case NkInputTriggerKind::NK_InputTriggerKind_Double_Tap:
 						if (edgeDown && st.sincePress <= b.trigger.time + kEpsTime) {
 							out = v;
 							st.sincePress = 1.0e9f; // un triple appui n'est pas deux doubles
@@ -1185,7 +1185,7 @@ namespace nkentseu {
 						}
 						break;
 				}
-				if (b.trigger.kind != NkInputTriggerKind::NK_INPUT_TRIGGER_DOUBLE_TAP && edgeDown) {
+				if (b.trigger.kind != NkInputTriggerKind::NK_InputTriggerKind_Double_Tap && edgeDown) {
 					st.sincePress = 0.f;
 				}
 				if (active) {
@@ -1198,13 +1198,13 @@ namespace nkentseu {
 				// ── Vers le type de l'action ──
 				NkVec2f &sum = mSums[static_cast<uint32>(b.action)];
 				switch (mDefs[static_cast<uint32>(b.action)].type) {
-					case NkInputValueType::NK_INPUT_BUTTON:
+					case NkInputValueType::NK_InputValueType_Button:
 						sum.x += Length(out);
 						break;
-					case NkInputValueType::NK_INPUT_AXIS1D:
+					case NkInputValueType::NK_InputValueType_Axis_1D:
 						sum.x += out.x;
 						break;
-					case NkInputValueType::NK_INPUT_AXIS2D:
+					case NkInputValueType::NK_InputValueType_Axis_2D:
 						sum.x += out.x;
 						sum.y += out.y;
 						break;
@@ -1234,15 +1234,15 @@ namespace nkentseu {
 			if (mBound[a] != 0) {
 				NkVec2f v = mSums[a];
 				switch (mDefs[a].type) {
-					case NkInputValueType::NK_INPUT_BUTTON:
+					case NkInputValueType::NK_InputValueType_Button:
 						v.x = math::NkClamp(v.x, 0.f, 1.f);
 						v.y = 0.f;
 						break;
-					case NkInputValueType::NK_INPUT_AXIS1D:
+					case NkInputValueType::NK_InputValueType_Axis_1D:
 						v.x = math::NkClamp(v.x, -1.f, 1.f);
 						v.y = 0.f;
 						break;
-					case NkInputValueType::NK_INPUT_AXIS2D: {
+					case NkInputValueType::NK_InputValueType_Axis_2D: {
 						const float32 len = Length(v);
 						if (len > 1.f) {
 							v.x /= len;
@@ -1268,7 +1268,7 @@ namespace nkentseu {
 		mMouseDY = 0.f;
 		mPanX = 0.f;
 		mPanY = 0.f;
-		for (uint32 g = 0; g < static_cast<uint32>(NkInputGesture::NK_INPUT_GESTURE_COUNT); ++g) {
+		for (uint32 g = 0; g < static_cast<uint32>(NkInputGesture::NK_InputGesture_Count); ++g) {
 			mGestureImpulse[g] = 0.f;
 		}
 
@@ -1284,9 +1284,9 @@ namespace nkentseu {
 			const NkInputActionState &s = mStates[static_cast<uint32>(c.action)];
 			bool fire = false;
 			switch (c.phase) {
-				case NkInputPhase::NK_INPUT_STARTED:   fire = s.pressed;  break;
-				case NkInputPhase::NK_INPUT_ONGOING:   fire = s.down;     break;
-				case NkInputPhase::NK_INPUT_COMPLETED: fire = s.released; break;
+				case NkInputPhase::NK_InputPhase_Started:   fire = s.pressed;  break;
+				case NkInputPhase::NK_InputPhase_Ongoing:   fire = s.down;     break;
+				case NkInputPhase::NK_InputPhase_Completed: fire = s.released; break;
 			}
 			if (fire) {
 				c.callback(c.action, c.phase, s);
@@ -1310,7 +1310,7 @@ namespace nkentseu {
 		mMouseDY = 0.f;
 		mPanX = 0.f;
 		mPanY = 0.f;
-		for (uint32 g = 0; g < static_cast<uint32>(NkInputGesture::NK_INPUT_GESTURE_COUNT); ++g) {
+		for (uint32 g = 0; g < static_cast<uint32>(NkInputGesture::NK_InputGesture_Count); ++g) {
 			mGestureImpulse[g] = 0.f;
 		}
 		ResetBindingStates();
@@ -1330,7 +1330,7 @@ namespace nkentseu {
 		}
 		for (uint32 i = 0; i < mCallbacks.Size(); ++i) {
 			NkCallbackEntry &c = mCallbacks[i];
-			if (c.phase != NkInputPhase::NK_INPUT_COMPLETED || c.action < 0 || c.action >= ActionCount() || !c.callback) {
+			if (c.phase != NkInputPhase::NK_InputPhase_Completed || c.action < 0 || c.action >= ActionCount() || !c.callback) {
 				continue;
 			}
 			const NkInputActionState &s = mStates[static_cast<uint32>(c.action)];
@@ -1424,8 +1424,8 @@ namespace nkentseu {
 			return false;
 		}
 		const NkInputSource &s = c->bindings[static_cast<uint32>(binding)].source;
-		const bool code = s.kind == NkInputSourceKind::NK_INPUT_SRC_CODE && part < 0;
-		const bool piece = s.kind == NkInputSourceKind::NK_INPUT_SRC_COMPOSITE && part >= 0 &&
+		const bool code = s.kind == NkInputSourceKind::NK_InputSourceKind_Code && part < 0;
+		const bool piece = s.kind == NkInputSourceKind::NK_InputSourceKind_Composite && part >= 0 &&
 						   part < static_cast<int32>(s.partCount);
 		if (!code && !piece) {
 			return false;
@@ -1478,8 +1478,8 @@ namespace nkentseu {
 				continue;
 			}
 			static const NkGamepadAxis kAxes[] = {
-				NkGamepadAxis::NK_GP_AXIS_LX, NkGamepadAxis::NK_GP_AXIS_LY, NkGamepadAxis::NK_GP_AXIS_RX,
-				NkGamepadAxis::NK_GP_AXIS_RY, NkGamepadAxis::NK_GP_AXIS_LT, NkGamepadAxis::NK_GP_AXIS_RT,
+				NkGamepadAxis::NK_GamepadAxis_LX, NkGamepadAxis::NK_GamepadAxis_LY, NkGamepadAxis::NK_GamepadAxis_RX,
+				NkGamepadAxis::NK_GamepadAxis_RY, NkGamepadAxis::NK_GamepadAxis_LT, NkGamepadAxis::NK_GamepadAxis_RT,
 			};
 			for (NkGamepadAxis a : kAxes) {
 				if (math::NkFabs(pads->GetAxis(p, a)) > 0.5f) {
@@ -1530,7 +1530,7 @@ namespace nkentseu {
 			const bool connected = pads != nullptr && pads->IsConnected(p);
 			for (uint32 b = 1; b < kNbPadButtons; ++b) {
 				const bool down = connected && pads->IsButtonDown(p, static_cast<NkGamepadButton>(b));
-				const bool wanted = joinButton == NkGamepadButton::NK_GP_UNKNOWN || static_cast<uint32>(joinButton) == b;
+				const bool wanted = joinButton == NkGamepadButton::NK_GamepadButton_Unknown || static_cast<uint32>(joinButton) == b;
 				if (joined < 0 && down && !mBefore[p][b] && wanted && PlayerForGamepad(static_cast<int32>(p)) < 0) {
 					for (int32 i = 0; i < mCount; ++i) {
 						const int32 g = mMaps[i]->GetGamepad();

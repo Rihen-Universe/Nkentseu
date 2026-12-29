@@ -371,7 +371,7 @@ namespace nkentseu {
 	}
 
 	NkScreenOrientation NkWindow::GetScreenOrientation() const {
-		return NkScreenOrientation::NK_SCREEN_ORIENTATION_LANDSCAPE;
+		return NkScreenOrientation::NK_ScreenOrientation_Landscape;
 	}
 
 	void NkWindow::SetAutoRotateEnabled(bool) {

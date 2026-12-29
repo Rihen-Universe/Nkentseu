@@ -2,7 +2,7 @@
 // -----------------------------------------------------------------------------
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // @File    Kernel/System/NKConverse/src/NKConverse/NkConverseService.h
-// @Brief   LE SERVICE DE NOS MODÈLES (`NKIa servir`), comme `ollama serve` (19/12/2026, ilyana-partout-2).
+// @Brief   LE SERVICE DE NOS MODÈLES (`NKIa servir`), comme `ollama serve` (19/12/2026).
 // @License Proprietary - All Rights Reserved (see LICENSE)
 //
 // Rodolf (19/12/2026 02:48) : « nos applications doivent avoir un moyent a eux de trouver nos agent [...] » ; « un peu
@@ -27,7 +27,7 @@
 //       NkAIOllamaEngine   les modèles du magasin d'Ollama (moteur = ollama), relayés à Ollama par NkAIChat ;
 //       NkAICommandEngine nos modèles (moteur = nkinfer) : une commande réglée (`moteur.nkinfer = ` dans
 //                          reglages.txt, ou NK_IA_MOTEUR_NKINFER), lancée à chaque demande (NKBoltTrain --repondre) ;
-//                          (19/12/2026, ilyana-moteur-1) OU RÉSIDENTE (`moteur.nkinfer.resident = `, NKBoltTrain
+//                          (19/12/2026) OU RÉSIDENTE (`moteur.nkinfer.resident = `, NKBoltTrain
 //                          --servir) : lancée une fois, elle GARDE le modèle chargé tant que le service vit.
 //     Un seul calcul à la fois (une carte graphique) ; les listes répondent pendant un calcul.
 //
@@ -35,7 +35,7 @@
 // réponse d'essai en un seul morceau), pid-ignore (un pid mort passe pour vivant), sans-repli (pas de repli NKIa sans
 // service), resident-relance (le moteur résident relancé à chaque demande), resident-sans-reprise (un moteur résident
 // mort sans répondre n'est pas relancé), resident-debut-de-ligne (« NKR » cherché en tête de ligne seulement) ; chacune
-// doit faire rougir tests/test_service.cpp. (25/12/2026, ilyana-outils-1) resident-tue-relance (un moteur TUÉ entre deux
+// doit faire rougir tests/test_service.cpp. (25/12/2026) resident-tue-relance (un moteur TUÉ entre deux
 // demandes est relancé en silence au lieu d'une erreur nommée) : doit faire rougir tests/test_resident_tue.cpp.
 // -----------------------------------------------------------------------------
 
@@ -345,7 +345,7 @@ namespace nkentseu::converse {
 			}
 	};
 
-	/// (19/12/2026, ilyana-moteur-1) LE PROCESSUS RÉSIDENT : une commande lancée UNE fois, reliée par deux tuyaux (son
+	/// (19/12/2026) LE PROCESSUS RÉSIDENT : une commande lancée UNE fois, reliée par deux tuyaux (son
 	/// entrée et sa sortie standard), gardée tant que son propriétaire vit. Le propriétaire meurt (ou Arreter) : l'entrée
 	/// du moteur se ferme et il s'arrête de lui-même ; l'objet job « tuer à la fermeture » le garantit même si le service
 	/// est tué. Seuls les deux bouts de tuyau passent à l'enfant (jamais les sockets du service). Windows seulement :
@@ -374,7 +374,7 @@ namespace nkentseu::converse {
 				return false;
 #endif
 			}
-			/// (25/12/2026, ilyana-outils-1) Vrai si le processus lancé par Demarrer s'est arrêté SEUL depuis (tué, planté,
+			/// (25/12/2026) Vrai si le processus lancé par Demarrer s'est arrêté SEUL depuis (tué, planté,
 			/// ou --inactif), sans qu'Arreter l'ait demandé ; `code` reçoit son code de sortie (0 : arrêt voulu, --inactif).
 			/// `waitMs` : combien attendre sa fin (un processus qui tenait la carte finit lentement après sa mort).
 			bool ExitedOnItsOwn(uint32 &code, uint32 waitMs = 0u) const {
@@ -547,7 +547,7 @@ namespace nkentseu::converse {
 	 * @note Explication longue (gabarit, trous, formats « texte » et « questions ») :
 	 *       Docs/reference/fr/NKConverse/NkAICommandEngine.md.
 	 */
-	/// (19/12/2026, ilyana-moteur-1) LE MODE RÉSIDENT (format « questions » seulement) : `resident`, sinon
+	/// (19/12/2026) LE MODE RÉSIDENT (format « questions » seulement) : `resident`, sinon
 	///   NK_IA_MOTEUR_<MOTEUR>_RESIDENT, sinon `moteur.<moteur>.resident = ` : une commande (trous {poids}, {adaptateur},
 	///   {modele}, {contexte}) lancée UNE fois (NKBoltTrain --servir), qui garde le modèle chargé tant que le service vit.
 	///   Chaque demande lui part en une ligne « @<tokens> 1 | fr | discuter | ... » ; elle rend « NKR 1| <réponse> » ou
@@ -765,29 +765,29 @@ namespace nkentseu::converse {
 			/// Une demande au moteur résident `ligne` (lancé s'il ne vit pas, relancé si la commande a changé). Le moteur
 			/// peut s'être arrêté de lui-même (--inactif : il rend la carte) juste avant la demande : s'il meurt sans rien
 			/// répondre, il est relancé UNE fois et la demande lui est redonnée.
-			bool GenerateResident(const NkString &ligne, const NkAIServiceRequest &d, const NkAIOnChunk &sur, NkString &erreur) {
+			bool GenerateResident(const NkString &line, const NkAIServiceRequest &d, const NkAIOnChunk &onChunk, NkString &error) {
 				using namespace servicedetail;
 				if (IsMutated("resident-relance")) // contre-épreuve : un lancement par demande, comme avant
 					mResident.Stop();
-				const NkString demande = NkString("@") + FormatInteger(d.tokens > 0 ? d.tokens : 256) + " " + Questions(d);
+				const NkString request = NkString("@") + FormatInteger(d.tokens > 0 ? d.tokens : 256) + " " + Questions(d);
 				const int32 essais = IsMutated("resident-sans-reprise") ? 1 : 2; // contre-épreuve : aucune reprise
-				// (25/12/2026, ilyana-outils-1) LE MOTEUR TUÉ ENTRE DEUX DEMANDES. Arrêté seul avec un code NON NUL (tué,
+				// (25/12/2026) LE MOTEUR TUÉ ENTRE DEUX DEMANDES. Arrêté seul avec un code NON NUL (tué,
 				// planté), il n'est plus relancé en silence : CETTE demande reçoit une erreur nommée, tout de suite, et la
 				// suivante le relance. Le code 0 (--inactif : il a rendu la carte) garde la relance silencieuse d'avant.
 				// Contre-épreuve : resident-tue-relance (la relance silencieuse, aussi pour un moteur tué).
 				uint32 code = 0u;
-				if (ligne == mResident.Line() && mResident.ExitedOnItsOwn(code) && code != 0u && !IsMutated("resident-tue-relance")) {
+				if (line == mResident.Line() && mResident.ExitedOnItsOwn(code) && code != 0u && !IsMutated("resident-tue-relance")) {
 					mResident.Stop();
-					erreur = NkString("le moteur résident « ") + engine + " » s'est arrêté (code " + FormatInteger(static_cast<int64>(code)) +
+					error = NkString("le moteur résident « ") + engine + " » s'est arrêté (code " + FormatInteger(static_cast<int64>(code)) +
 							 ") depuis la demande précédente : tué ou planté ; il sera relancé à la prochaine demande";
 					return false;
 				}
-				for (int32 essai = 0; essai < essais; ++essai) {
-					if ((!mResident.IsAlive() || mResident.Line() != ligne) && !mResident.Start(ligne, erreur))
+				for (int32 attempt = 0; attempt < essais; ++attempt) {
+					if ((!mResident.IsAlive() || mResident.Line() != line) && !mResident.Start(line, error))
 						return false;
 					NkString l;
-					const bool ecrit = mResident.Write(demande);
-					while (ecrit && mResident.ReadLine(l)) {
+					const bool written = mResident.Write(request);
+					while (written && mResident.ReadLine(l)) {
 						// Cherchées DANS la ligne : le journal du moteur passe par un autre tampon et peut laisser un début
 						// de ligne devant (vu le 19/12 : « [INF] [defréponse : ... »).
 						NkString::SizeType r = l.Find("NKR "), e = l.Find("NKE ");
@@ -796,36 +796,36 @@ namespace nkentseu::converse {
 							e = l.StartsWith("NKE ") ? 0 : NkString::npos;
 						}
 						if (r != NkString::npos) {
-							const NkString texte = ReadQuestions(l.SubStr(r + 4));
-							if (texte.Empty()) {
-								erreur = NkString("le moteur « ") + engine + " » a rendu une réponse vide";
+							const NkString text = ReadQuestions(l.SubStr(r + 4));
+							if (text.Empty()) {
+								error = NkString("le moteur « ") + engine + " » a rendu une réponse vide";
 								return false;
 							}
-							(void)sur(texte);
+							(void)onChunk(text);
 							return true;
 						}
 						if (e != NkString::npos) {
-							erreur = NkString("le moteur résident « ") + engine + " » : " + l.SubStr(e + 4);
+							error = NkString("le moteur résident « ") + engine + " » : " + l.SubStr(e + 4);
 							if (!mResident.IsAlive())
 								mResident.Stop();
 							return false;
 						}
 						// toute autre ligne est son journal (chargement, temps) : ignorée
 					}
-					// (25/12/2026, ilyana-outils-1) MORT PENDANT LA DEMANDE. Un moteur tué juste avant (il tenait la carte et
+					// (25/12/2026) MORT PENDANT LA DEMANDE. Un moteur tué juste avant (il tenait la carte et
 					// finissait encore) meurt ici, sans répondre : avec un code non nul, c'est la même erreur nommée qu'en
 					// tête ; la relance silencieuse reste pour le code 0 (--inactif). Mesuré au banc réel du 25/12 05:02 :
 					// tué 1 s avant la question, il avait été relancé en silence.
-					uint32 fin = 0u;
-					if (mResident.ExitedOnItsOwn(fin, 3000u) && fin != 0u && !IsMutated("resident-tue-relance")) {
+					uint32 exitCode = 0u;
+					if (mResident.ExitedOnItsOwn(exitCode, 3000u) && exitCode != 0u && !IsMutated("resident-tue-relance")) {
 						mResident.Stop();
-						erreur = NkString("le moteur résident « ") + engine + " » s'est arrêté (code " + FormatInteger(static_cast<int64>(fin)) +
+						error = NkString("le moteur résident « ") + engine + " » s'est arrêté (code " + FormatInteger(static_cast<int64>(exitCode)) +
 								 ") pendant la demande : tué ou planté ; il sera relancé à la prochaine demande";
 						return false;
 					}
 					mResident.Stop(); // mort sans répondre : relancé au tour suivant
 				}
-				erreur = NkString("le moteur résident « ") + engine + " » s'est arrêté avant de répondre : " + ligne;
+				error = NkString("le moteur résident « ") + engine + " » s'est arrêté avant de répondre : " + line;
 				return false;
 			}
 	};

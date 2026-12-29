@@ -65,7 +65,7 @@ JNIEXPORT void JNICALL Java_com_nkentseu_window_NkNativeActivity_nkCommitText(JN
 	if (len <= 0) {
 		return;
 	}
-	// (06/12/2026, nkora-12) la sonde (debug.nkwindow.sonde=1) et la contre-epreuve (debug.nkwindow.mutation=ime-muet :
+	// (06/12/2026) la sonde (debug.nkwindow.sonde=1) et la contre-epreuve (debug.nkwindow.mutation=ime-muet :
 	// le texte de l'IME est jete, comme sous l'ancienne NativeActivity)
 	const bool muted = nkentseu::NkAndroidMutationImeMuted();
 	if (nkentseu::NkAndroidProbeInput()) {
@@ -95,8 +95,8 @@ JNIEXPORT void JNICALL Java_com_nkentseu_window_NkNativeActivity_nkCommitText(JN
 			}
 		}
 		if (cp == '\n' || cp == '\r') {
-			EmitKey(nkentseu::NkKey::NK_ENTER, nkentseu::NkScancode::NK_SC_ENTER, AKEY_EVENT_ACTION_DOWN, win);
-			EmitKey(nkentseu::NkKey::NK_ENTER, nkentseu::NkScancode::NK_SC_ENTER, AKEY_EVENT_ACTION_UP, win);
+			EmitKey(nkentseu::NkKey::NK_Key_Enter, nkentseu::NkScancode::NK_Scancode_Enter, AKEY_EVENT_ACTION_DOWN, win);
+			EmitKey(nkentseu::NkKey::NK_Key_Enter, nkentseu::NkScancode::NK_Scancode_Enter, AKEY_EVENT_ACTION_UP, win);
 			continue;
 		}
 		if (cp < 0x20 || cp == 0x7F) {
@@ -115,41 +115,41 @@ JNIEXPORT void JNICALL Java_com_nkentseu_window_NkNativeActivity_nkKeyEvent(JNIE
 	if (win == nkentseu::NK_INVALID_WINDOW_ID) {
 		return;
 	}
-	if (nkentseu::NkAndroidProbeInput()) { // (06/12/2026, nkora-12) la sonde
+	if (nkentseu::NkAndroidProbeInput()) { // (06/12/2026) la sonde
 		__android_log_print(ANDROID_LOG_INFO, "NkSonde", "ime : touche remontee action=%d code=%d",
 							static_cast<int>(action), static_cast<int>(keyCode));
 	}
-	nkentseu::NkKey key = nkentseu::NkKey::NK_UNKNOWN;
-	nkentseu::NkScancode sc = nkentseu::NkScancode::NK_SC_UNKNOWN;
+	nkentseu::NkKey key = nkentseu::NkKey::NK_Key_Unknown;
+	nkentseu::NkScancode sc = nkentseu::NkScancode::NK_Scancode_Unknown;
 	switch (keyCode) {
 		case AKEYCODE_DEL:
-			key = nkentseu::NkKey::NK_BACK;
-			sc = nkentseu::NkScancode::NK_SC_BACKSPACE;
+			key = nkentseu::NkKey::NK_Key_Back;
+			sc = nkentseu::NkScancode::NK_Scancode_Backspace;
 			break;
 		case AKEYCODE_FORWARD_DEL:
-			key = nkentseu::NkKey::NK_DELETE;
-			sc = nkentseu::NkScancode::NK_SC_DELETE;
+			key = nkentseu::NkKey::NK_Key_Delete;
+			sc = nkentseu::NkScancode::NK_Scancode_Delete;
 			break;
 		case AKEYCODE_ENTER:
 		case AKEYCODE_NUMPAD_ENTER:
-			key = nkentseu::NkKey::NK_ENTER;
-			sc = nkentseu::NkScancode::NK_SC_ENTER;
+			key = nkentseu::NkKey::NK_Key_Enter;
+			sc = nkentseu::NkScancode::NK_Scancode_Enter;
 			break;
 		case AKEYCODE_TAB:
-			key = nkentseu::NkKey::NK_TAB;
-			sc = nkentseu::NkScancode::NK_SC_TAB;
+			key = nkentseu::NkKey::NK_Key_Tab;
+			sc = nkentseu::NkScancode::NK_Scancode_Tab;
 			break;
 		case AKEYCODE_DPAD_LEFT:
-			key = nkentseu::NkKey::NK_LEFT;
+			key = nkentseu::NkKey::NK_Key_Left;
 			break;
 		case AKEYCODE_DPAD_RIGHT:
-			key = nkentseu::NkKey::NK_RIGHT;
+			key = nkentseu::NkKey::NK_Key_Right;
 			break;
 		case AKEYCODE_DPAD_UP:
-			key = nkentseu::NkKey::NK_UP;
+			key = nkentseu::NkKey::NK_Key_Up;
 			break;
 		case AKEYCODE_DPAD_DOWN:
-			key = nkentseu::NkKey::NK_DOWN;
+			key = nkentseu::NkKey::NK_Key_Down;
 			break;
 		default:
 			return;
@@ -169,7 +169,7 @@ JNIEXPORT void *NkAndroidImeJniAnchor() {
 	return anchor[0];
 }
 
-// (06/12/2026, nkora-12) L'ENREGISTREMENT EXPLICITE DES NATIVES. Le .so d'une NativeActivity est ouvert par
+// (06/12/2026) L'ENREGISTREMENT EXPLICITE DES NATIVES. Le .so d'une NativeActivity est ouvert par
 // l'activite elle-meme (loadNativeCode), PAS par System.loadLibrary : la machine Java ne le compte pas parmi ses
 // bibliotheques et ne trouve donc pas Java_com_nkentseu_window_NkNativeActivity_* par leur nom (UnsatisfiedLinkError
 // au premier caractere, sur le fil de l'interface : l'application meurt). RegisterNatives les lie sans dependre de

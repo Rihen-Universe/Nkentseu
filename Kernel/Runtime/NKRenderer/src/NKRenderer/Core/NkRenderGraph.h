@@ -98,7 +98,7 @@ namespace nkentseu {
 				// Writes (outputs non-render-target : compute storage)
 				NkVector<NkGraphResId> storageWrites;
 
-				// (19/12/2026, rendu-tr-socle-13) A2 : LES ECRITURES FAITES PAR LE RAPPEL LUI-MEME (WritesExterne). Le
+				// (19/12/2026) A2 : LES ECRITURES FAITES PAR LE RAPPEL LUI-MEME (WritesExterne). Le
 				// sous-systeme garde sa propre passe de rendu et ses barrieres (ex : l'atlas d'ombres, son FBO interne) ;
 				// le graphe n'ajoute AUCUNE barriere avant, mais il sait qui ecrit : l'arete vers les lecteurs (tri), la
 				// passe gardee en vie (elimination) et l'etat ou le rappel laisse la ressource (externalFinal, meme indice).
@@ -175,11 +175,11 @@ namespace nkentseu {
 					return *this;
 				}
 
-				// (19/12/2026, rendu-tr-socle-13) A2 : la ressource est ecrite par le rappel, qui la laisse dans
-				// `etatFinal` (voir externalWrites). Aucune barriere n'est posee par le graphe pour cette ecriture.
-				NkPassBuilder &WritesExterne(NkGraphResId r, NkResourceState etatFinal) {
+				// (19/12/2026) A2 : la ressource est ecrite par le rappel, qui la laisse dans
+				// `finalState` (voir externalWrites). Aucune barriere n'est posee par le graphe pour cette ecriture.
+				NkPassBuilder &WritesExterne(NkGraphResId r, NkResourceState finalState) {
 					externalWrites.PushBack(r);
-					externalFinal.PushBack(etatFinal);
+					externalFinal.PushBack(finalState);
 					return *this;
 				}
 
@@ -305,13 +305,13 @@ namespace nkentseu {
 				NkString DumpDOT() const;
 				NkString DumpTimings() const;
 
-				// (09/12/2026, hall-temps-reel-12) LE CHRONO GPU D'UNE PASSE HORS DU GRAPHE (NK_CHRONO_PASSES, la meme table
+				// (09/12/2026) LE CHRONO GPU D'UNE PASSE HORS DU GRAPHE (NK_CHRONO_PASSES, la meme table
 				// que les passes du graphe, rapportee avec elles par « [CHRONO-GPU] ») : la passe miroir des reflets plans,
-				// rendue avant le graphe, dans le meme cmd. ChronoDebutHors rend l'indice du chrono, -1 sans la variable ;
+				// rendue avant le graphe, dans le meme cmd. ChronoBeginOutside rend l'indice du chrono, -1 sans la variable ;
 				// avec NK_CHRONO_PASSES_MUTATION, le chrono est ferme aussitot (passe VIDE, la contre-epreuve) et rend -1.
-				// ChronoFinHors(cmd, -1) ne fait rien. Sans la variable : rien n'est ecrit.
-				static int32 ChronoDebutHors(NkICommandBuffer *cmd, const char *nom);
-				static void ChronoFinHors(NkICommandBuffer *cmd, int32 chrono);
+				// ChronoEndOutside(cmd, -1) ne fait rien. Sans la variable : rien n'est ecrit.
+				static int32 ChronoBeginOutside(NkICommandBuffer *cmd, const char *name);
+				static void ChronoEndOutside(NkICommandBuffer *cmd, int32 chrono);
 
 				bool IsCompiled() const noexcept {
 					return mCompiled;

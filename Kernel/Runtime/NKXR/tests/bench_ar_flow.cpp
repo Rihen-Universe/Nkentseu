@@ -67,17 +67,17 @@ int main() {
 
 	const uint32 w = (uint32)img.Width();
 	const uint32 h = (uint32)img.Height();
-	const uint32 canaux = (uint32)img.Channels();
+	const uint32 channels = (uint32)img.Channels();
 
-	NkVector<uint8> gris;
-	gris.Resize((usize)w * h);
+	NkVector<uint8> gray;
+	gray.Resize((usize)w * h);
 	const uint8 *px = img.Pixels();
 	for (usize i = 0; i < (usize)w * h; ++i) {
-		if (canaux >= 3) {
-			gris[i] = (uint8)(((uint32)px[i * canaux] * 77 + (uint32)px[i * canaux + 1] * 150 +
-							   (uint32)px[i * canaux + 2] * 29) >> 8);
+		if (channels >= 3) {
+			gray[i] = (uint8)(((uint32)px[i * channels] * 77 + (uint32)px[i * channels + 1] * 150 +
+							   (uint32)px[i * channels + 2] * 29) >> 8);
 		} else {
-			gris[i] = px[i * canaux];
+			gray[i] = px[i * channels];
 		}
 	}
 
@@ -95,33 +95,33 @@ int main() {
 	std::printf("  (pixels)     (deg)     (deg)     (deg)                (px)\n");
 
 	const int32 decalages[] = { 1, 2, 4, 8, 16, 32, 48, 64, 96, 128 };
-	int echecs = 0;
+	int failures = 0;
 	int valides = 0;
 
 	NkVector<uint8> decalee;
 	decalee.Resize((usize)w * h);
 
 	for (int32 dx : decalages) {
-		NkArImageFlow flux;
+		NkArImageFlow flow;
 		NkArFlowConfig cfg;
-		flux.Initialize(cfg);
+		flow.Initialize(cfg);
 
 		// 1re image : la référence. 2e : la même, décalée d'une valeur connue.
-		(void)flux.Track(gris.Data(), w, h, k);
-		DecalerX(gris.Data(), decalee.Data(), w, h, dx);
-		const NkArFlowResult r = flux.Track(decalee.Data(), w, h, k);
+		(void)flow.Track(gray.Data(), w, h, k);
+		DecalerX(gray.Data(), decalee.Data(), w, h, dx);
+		const NkArFlowResult r = flow.Track(decalee.Data(), w, h, k);
 
 		// SIGNE — corrigé le 2026-08-17, après m'être trompé une première fois.
 		// Le contenu décalé vers la DROITE signifie que la caméra a tourné vers
 		// la GAUCHE (tournez la tête à gauche : la scène défile à droite). Or
 		// `NkArFlowResult::yawRad` déclare « tourner à gauche > 0 ». La vérité
 		// est donc POSITIVE, et mon premier signe était faux — pas le code.
-		const float32 veriteDeg = atanf((float32)dx / k.fx) * 180.f / 3.14159265f;
+		const float32 truthDeg = atanf((float32)dx / k.fx) * 180.f / 3.14159265f;
 		const float32 mesureDeg = r.yawRad * 180.f / 3.14159265f;
-		const float32 erreurDeg = r.valid ? (mesureDeg - veriteDeg) : 0.f;
+		const float32 errorDeg = r.valid ? (mesureDeg - truthDeg) : 0.f;
 
-		std::printf("  %8d  %8.3f  %8.3f  %+8.3f  %7u  %7.2f   %s\n", dx, veriteDeg,
-					r.valid ? mesureDeg : 0.f, r.valid ? erreurDeg : 0.f, r.inliers, r.residualPixels,
+		std::printf("  %8d  %8.3f  %8.3f  %+8.3f  %7u  %7.2f   %s\n", dx, truthDeg,
+					r.valid ? mesureDeg : 0.f, r.valid ? errorDeg : 0.f, r.inliers, r.residualPixels,
 					r.valid ? "oui" : "NON");
 
 		if (r.valid) {
@@ -129,16 +129,16 @@ int main() {
 
 			// Tolérance : 15 % de l'angle imposé, plancher à 0,05 deg pour les
 			// tout petits décalages où la quantification domine.
-			const float32 tol = (veriteDeg < 0.f ? -veriteDeg : veriteDeg) * 0.15f + 0.05f;
-			const float32 err = erreurDeg < 0.f ? -erreurDeg : erreurDeg;
+			const float32 tol = (truthDeg < 0.f ? -truthDeg : truthDeg) * 0.15f + 0.05f;
+			const float32 err = errorDeg < 0.f ? -errorDeg : errorDeg;
 			if (err > tol) {
-				++echecs;
+				++failures;
 			}
 		}
 	}
 
 	std::printf("\n%d/%d decalages suivis, %d hors tolerance (15%% + 0,05 deg).\n", valides,
-				(int)(sizeof(decalages) / sizeof(decalages[0])), echecs);
+				(int)(sizeof(decalages) / sizeof(decalages[0])), failures);
 	std::printf("RAPPEL : decalages ENTIERS, donc cas le plus favorable. Le terrain ajoute\n");
 	std::printf("le flou de bouge, l'obturateur deroulant et la parallaxe. BORNE SUPERIEURE.\n");
 	return 0;

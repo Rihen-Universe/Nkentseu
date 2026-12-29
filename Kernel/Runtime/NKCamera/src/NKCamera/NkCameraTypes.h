@@ -50,7 +50,7 @@ namespace nkentseu {
 				return "NV12";
 			case NkPixelFormat::NK_PixelFormat_Yuyv:
 				return "YUYV";
-			case NkPixelFormat::NK_PixelFormat_Mjpeg:
+			case NkPixelFormat::NK_PixelFormat_MJPEG:
 				return "MJPEG";
 			default:
 				return "UNKNOWN";
@@ -429,7 +429,7 @@ namespace nkentseu {
 	};
 
 	// ---------------------------------------------------------------------------
-	// NkCameraPermission / NkCameraErrorCode — (15/12/2026, unkeny-photo-1)
+	// NkCameraPermission / NkCameraErrorCode — (15/12/2026)
 	// ---------------------------------------------------------------------------
 	// `GetLastError()` rend une phrase : bonne pour un journal, inutilisable pour choisir le message à montrer au
 	// joueur. Chaque situation qui mérite SON message porte donc un code.

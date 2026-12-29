@@ -80,7 +80,7 @@ namespace nkentseu {
 		 * @return false si la peau ne se construit pas.
 		 * @post Deterministe : meme document -> meme maillage AU BIT.
 		 */
-		bool NkCreatureConstruirePeau(const NkR32Document &doc, NkR32Peau &out, char *pourquoi, uint32 cap);
+		bool NkCreatureBuildSkin(const NkR32Document &doc, NkR32Skin &out, char *pourquoi, uint32 cap);
 
 	}  // namespace renderer
 }  // namespace nkentseu

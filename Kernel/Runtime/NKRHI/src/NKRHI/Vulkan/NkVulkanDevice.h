@@ -8,7 +8,7 @@
  * @file NkVulkanDevice.h
  * @brief Le dorsal Vulkan de NkIDevice : objets Vulkan derrière les poignées, variantes MSAA, liaisons orphelines.
  * @note Compilé seulement avec NK_RHI_VK_ENABLED. On ne crée pas ce périphérique à la main :
- *       NkDeviceFactory::CreateForApi(NK_GFX_API_VULKAN, init). Les méthodes publiques hors de NkIDevice servent
+ *       NkDeviceFactory::CreateForApi(NK_GraphicsApi_Vulkan, init). Les méthodes publiques hors de NkIDevice servent
  *       à NkVulkanCommandBuffer (accès interne), à l'XR et aux bancs ; elles ne sont pas une API stable.
  *       Cet en-tête inclut encore <string> (NkVkShader::Stage::entryPoint) : défaut connu de la règle sans std.
  * @ingroup RHIModule
@@ -119,7 +119,7 @@ namespace nkentseu {
 	/**
 	 * @struct NkVkPipeline
 	 * @brief Un pipeline Vulkan : pipeline, disposition, et variantes à d'autres nombres d'échantillons.
-	 * @note Les variantes MSAA sont créées à la demande (VariantePipelineEchantillons) et rangées dans `variantes`.
+	 * @note Les variantes MSAA sont créées à la demande (PipelineSampleVariant) et rangées dans `variantes`.
 	 */
 	struct NkVkPipeline {
 			VkPipeline pipeline = VK_NULL_HANDLE;
@@ -132,7 +132,7 @@ namespace nkentseu {
 			// variantes[0..2] : 2, 4, 8 echantillons ; [3] : 1 (un pipeline MS lie dans une passe 1x)
 			uint32 samples = 1;
 			NkGraphicsPipelineDesc desc;
-			uint64 variantes[4] = {0, 0, 0, 0};
+			uint64 variants[4] = {0, 0, 0, 0};
 	};
 
 	/**
@@ -147,7 +147,7 @@ namespace nkentseu {
 	/**
 	 * @struct NkVkFramebuffer
 	 * @brief Un framebuffer Vulkan, sa passe, et les textures de ses vues.
-	 * @note Une cible détruite le rend ORPHELIN : la passe est alors refusée (NkLiaisonsOrphelines.h).
+	 * @note Une cible détruite le rend ORPHELIN : la passe est alors refusée (NkOrphanBindings.h).
 	 */
 	struct NkVkFramebuffer {
 			VkFramebuffer framebuffer = VK_NULL_HANDLE;
@@ -156,12 +156,12 @@ namespace nkentseu {
 			NkRenderPassHandle renderPassHandle{};	  // Handle public du meme RP (pour GetFramebufferRenderPass)
 			uint32 colorCount = 0;					  // # color attachments du RP associe
 			bool hasDepth = false;					  // RP a-t-il un depth attachment
-			// (02/12/2026, trr23) les textures des vues du VkFramebuffer, et la verification (NkLiaisonsOrphelines.h) :
+			// (02/12/2026, trr23) les textures des vues du VkFramebuffer, et la verification (NkOrphanBindings.h) :
 			// une cible detruite rend le framebuffer ORPHELIN, et la passe est refusee.
 			uint64 texIds[9] = {};
 			uint32 nTex = 0;
 			uint64 generation = 0;
-			bool orphelin = false;
+			bool orphan = false;
 	};
 
 	/**
@@ -176,31 +176,31 @@ namespace nkentseu {
 	/**
 	 * @struct NkVkDescSet
 	 * @brief Un jeu de descripteurs Vulkan, la réserve qui l'a donné, et ce qu'il lie (pour les liaisons orphelines).
-	 * @note Au-delà de kMaxLiens éléments liés, les suivants ne sont pas suivis : limite connue.
+	 * @note Au-delà de kMaxLinks éléments liés, les suivants ne sont pas suivis : limite connue.
 	 */
 	struct NkVkDescSet {
 			VkDescriptorSet set = VK_NULL_HANDLE;
 			uint64 layoutId = 0;
-			VkDescriptorPool pool = VK_NULL_HANDLE; // (21/12/2026, rendu-tr-socle-21) le pool qui l'a donne : c'est a lui qu'on le rend
+			VkDescriptorPool pool = VK_NULL_HANDLE; // (21/12/2026) le pool qui l'a donne : c'est a lui qu'on le rend
 			// (02/12/2026, trr23) ce que le jeu lie, par identifiant (cle = liaison | element << 16) : quand une texture,
 			// un tampon ou un echantillonneur est detruit, la generation du dispositif monte, et le jeu est reverifie a sa
-			// prochaine liaison ; ORPHELIN, il est refuse (NkLiaisonsOrphelines.h). Au-dela de kMaxLiens elements (un
+			// prochaine liaison ; ORPHELIN, il est refuse (NkOrphanBindings.h). Au-dela de kMaxLinks elements (un
 			// tableau sans liaison fixe), les suivants ne sont pas suivis : limite connue.
 			/**
 			 * @struct Lien
 			 * @brief Une liaison suivie : la clé (liaison | élément << 16) et l'identifiant de la ressource liée.
 			 */
-			struct Lien {
-					uint32 cle = 0;
+			struct Link {
+					uint32 key = 0;
 					uint64 texId = 0;
 					uint64 bufId = 0;
 					uint64 sampId = 0;
 			};
-			static constexpr uint32 kMaxLiens = 48;
-			Lien liens[kMaxLiens];
-			uint32 nLiens = 0;
+			static constexpr uint32 kMaxLinks = 48;
+			Link links[kMaxLinks];
+			uint32 nLinks = 0;
 			uint64 generation = 0;
-			bool orphelin = false;
+			bool orphan = false;
 	};
 
 	/**
@@ -243,7 +243,7 @@ namespace nkentseu {
 			}
 
 			NkGraphicsApi GetApi() const override {
-				return NkGraphicsApi::NK_GFX_API_VULKAN;
+				return NkGraphicsApi::NK_GraphicsApi_Vulkan;
 			}
 
 			bool IsSwapchainSrgb() const override {
@@ -348,7 +348,7 @@ namespace nkentseu {
 
 			void OnResize(uint32 w, uint32 h) override;
 
-			// (18/11/2026, temps-reel-realiste-3) LE CHRONO GPU VULKAN, le contrat de NkOpenglTimestamp.cpp : le tampon de
+			// (18/11/2026) LE CHRONO GPU VULKAN, le contrat de NkOpenglTimestamp.cpp : le tampon de
 			// commandes ecrit WriteTimestamp(2k) puis (2k + 1) ; GetTimestampResult(k) rend, en NANOSECONDES, le plus
 			// ancien resultat disponible du chrono k et le consomme, sans jamais bloquer. Avant : aucun horodatage en
 			// Vulkan (plan du 17/11, « instrument manquant »). Rien n'est cree tant que personne ne mesure.
@@ -542,17 +542,17 @@ namespace nkentseu {
 			 */
 			uint32 GetVkPipelineSamples(uint64 id) const;
 			/**
-			 * @fn VariantePipelineEchantillons
+			 * @fn PipelineSampleVariant
 			 * @brief La variante d'un pipeline graphique à `echantillons` échantillons pour la passe `rp`.
 			 * @param p Le pipeline d'origine.
-			 * @param echantillons 1, 2, 4 ou 8 ; une autre valeur rend `p`.
+			 * @param samples 1, 2, 4 ou 8 ; une autre valeur rend `p`.
 			 * @param rp La passe visée ; invalide : celle de la description d'origine.
 			 * @return La variante, créée à la première demande puis gardée ; `p` lui-même s'il est inconnu, de calcul,
 			 *         déjà au bon nombre, ou si la création échoue.
 			 * @note La variante est rangée par nombre d'échantillons seulement : une même variante sert ensuite
 			 *       quelle que soit `rp`.
 			 */
-			NkPipelineHandle VariantePipelineEchantillons(NkPipelineHandle p, uint32 echantillons, NkRenderPassHandle rp);
+			NkPipelineHandle PipelineSampleVariant(NkPipelineHandle p, uint32 samples, NkRenderPassHandle rp);
 			/**
 			 * @fn GetVkDescSet
 			 * @brief Le VkDescriptorSet d'un jeu de descripteurs.
@@ -560,69 +560,69 @@ namespace nkentseu {
 			 * @return Le jeu natif, VK_NULL_HANDLE si l'identifiant est inconnu.
 			 */
 			VkDescriptorSet GetVkDescSet(uint64 id) const;
-			// (02/12/2026, trr23) LES LIAISONS ORPHELINES (NkLiaisonsOrphelines.h) : faux = le jeu (le framebuffer) lie
+			// (02/12/2026, trr23) LES LIAISONS ORPHELINES (NkOrphanBindings.h) : faux = le jeu (le framebuffer) lie
 			// une ressource detruite ; la liaison (la passe) est alors refusee, comptee et journalisee.
 			/**
-			 * @fn JeuUtilisable
+			 * @fn SetUsable
 			 * @brief (trr23) Dit si un jeu de descripteurs peut être lié.
 			 * @param setId L'identifiant du jeu.
 			 * @return Faux si le jeu lie une ressource détruite (liaison refusée, comptée et journalisée) ; vrai pour
-			 *         un jeu inconnu, et toujours vrai sous la contre-épreuve NkRhiLiaisonsMutation.
+			 *         un jeu inconnu, et toujours vrai sous la contre-épreuve NkRhiBindingMutation.
 			 * @note Le jeu n'est revérifié que si une destruction a eu lieu depuis sa dernière vérification.
 			 */
-			bool JeuUtilisable(uint64 setId);
+			bool SetUsable(uint64 setId);
 			/**
-			 * @fn FramebufferUtilisable
+			 * @fn FramebufferUsable
 			 * @brief (trr23) Dit si un framebuffer peut servir à une passe.
 			 * @param fbId L'identifiant du framebuffer.
 			 * @return Faux si une de ses cibles est détruite (passe refusée, comptée et journalisée) ; vrai pour un
-			 *         framebuffer inconnu, et toujours vrai sous la contre-épreuve NkRhiLiaisonsMutation.
+			 *         framebuffer inconnu, et toujours vrai sous la contre-épreuve NkRhiBindingMutation.
 			 */
-			bool FramebufferUtilisable(uint64 fbId);
+			bool FramebufferUsable(uint64 fbId);
 			/**
-			 * @fn LiaisonsOrphelines
+			 * @fn OrphanBindings
 			 * @brief Le nombre de liaisons orphelines vues depuis la création.
 			 * @return Le compteur, jamais remis à zéro.
 			 */
-			uint64 LiaisonsOrphelines() const {
-				return mLiaisonsOrphelines;
+			uint64 OrphanBindings() const {
+				return mOrphanBindings;
 			}
 			/**
-			 * @fn ObjetsVivants
+			 * @fn LiveObjects
 			 * @brief (trr23) Le nombre d'objets vivants, pour les bancs de fuite.
 			 * @return Textures + tampons + échantillonneurs + pipelines + jeux + framebuffers.
 			 */
-			uint64 ObjetsVivants() const {
+			uint64 LiveObjects() const {
 				return (uint64)mTextures.Size() + (uint64)mBuffers.Size() + (uint64)mSamplers.Size() +
 					   (uint64)mPipelines.Size() + (uint64)mDescSets.Size() + (uint64)mFramebuffers.Size();
 			}
 			/**
-			 * @fn VerifierResultat
+			 * @fn CheckResult
 			 * @brief (trr23, demande de noyaux-vitesse) Le retour d'un appel Vulkan LU : un échec devient l'erreur
 			 *        nommée de NkIDevice (la première est gardée et journalisée).
-			 * @param ou Le nom de l'appel vérifié (texte journalisé, relevé par RetourLu).
+			 * @param ou Le nom de l'appel vérifié (texte journalisé, relevé par ReadbackRead).
 			 * @param r Le retour ; VK_SUCCESS, VK_TIMEOUT, VK_NOT_READY et VK_SUBOPTIMAL_KHR ne sont pas des erreurs.
 			 * @return `r`, inchangé.
 			 */
-			VkResult VerifierResultat(const char *ou, VkResult r);
+			VkResult CheckResult(const char *ou, VkResult r);
 			/**
-			 * @fn BancSimulerRetour
+			 * @fn BenchSimulateReadback
 			 * @brief (trr23) Le banc des erreurs : le MÊME chemin que vkQueueSubmit, sans rien soumettre.
 			 * @param ou Le nom de l'appel simulé.
-			 * @param r Le retour simulé, passé à VerifierResultat.
+			 * @param r Le retour simulé, passé à CheckResult.
 			 */
-			void BancSimulerRetour(const char *ou, VkResult r) {
-				VerifierResultat(ou, r);
+			void BenchSimulateReadback(const char *ou, VkResult r) {
+				CheckResult(ou, r);
 			}
 			/**
-			 * @fn RetourLu
+			 * @fn ReadbackRead
 			 * @brief (trr24, demande de noyaux-vitesse) Dit si le retour de l'appel nommé `ou` a été lu par
-			 *        VerifierResultat depuis la création du périphérique.
+			 *        CheckResult depuis la création du périphérique.
 			 * @param ou Le nom de l'appel, comparé au texte (« vkQueueSubmit (EndOneShot) »...).
-			 * @return Vrai s'il a été lu. Le relevé n'est tenu qu'avec NK_RHI_RETOURS_LUS=1 (NkRhiRetoursLus) : sans
+			 * @return Vrai s'il a été lu. Le relevé n'est tenu qu'avec NK_RHI_RETOURS_LUS=1 (NkRhiReadbackLogging) : sans
 			 *         elle, toujours faux. 32 noms au plus sont relevés.
 			 */
-			bool RetourLu(const char *ou) const;
+			bool ReadbackRead(const char *ou) const;
 			/**
 			 * @fn IsComputePipeline
 			 * @brief Dit si un pipeline est un pipeline de calcul.
@@ -656,7 +656,7 @@ namespace nkentseu {
 			 * @brief Ferme, soumet et attend un tampon ouvert par BeginOneShot, puis le libère.
 			 * @param cmd Le tampon rendu par BeginOneShot.
 			 * @note Bloque le fil appelant (vkQueueWaitIdle sur la file graphique) ; les retours passent par
-			 *       VerifierResultat.
+			 *       CheckResult.
 			 */
 			void EndOneShot(VkCommandBuffer cmd);
 
@@ -674,28 +674,28 @@ namespace nkentseu {
 					VkAccelerationStructureKHR as = VK_NULL_HANDLE;
 					VkBuffer buffer = VK_NULL_HANDLE;
 					VkDeviceMemory memory = VK_NULL_HANDLE;
-					uint64 taille = 0;
-					uint64 adresse = 0;
-					bool haut = false; ///< TLAS (sinon BLAS)
+					uint64 size = 0;
+					uint64 address = 0;
+					bool top = false; ///< TLAS (sinon BLAS)
 			};
-			bool CarteAExtensionsRT() const;
-			bool ChargerFonctionsRT();
-			bool CreerTamponRT(uint64 taille, VkBufferUsageFlags usage, bool visible, VkBuffer &b, VkDeviceMemory &m, void **map);
-			void DetruireTamponRT(VkBuffer &b, VkDeviceMemory &m);
-			uint64 AdresseTamponRT(VkBuffer b) const;
-			NkAccelStructHandle ConstruireAS(bool haut, const VkAccelerationStructureGeometryKHR &geo, uint32 primitives,
-											const char *nom);
-			void DetruireAccels();
+			bool AdapterHasRTExtensions() const;
+			bool LoadRTFunctions();
+			bool CreateBufferRT(uint64 size, VkBufferUsageFlags usage, bool visible, VkBuffer &b, VkDeviceMemory &m, void **map);
+			void DestroyBufferRT(VkBuffer &b, VkDeviceMemory &m);
+			uint64 BufferAddressRT(VkBuffer b) const;
+			NkAccelStructHandle BuildAS(bool top, const VkAccelerationStructureGeometryKHR &geo, uint32 primitives,
+											const char *name);
+			void DestroyAccels();
 			NkUnorderedMap<uint64, NkVkAccel> mAccels;
-			bool mRtActif = false;
+			bool mRtActive = false;
 			bool mRtUpdateAfterBind = false;
 			uint64 mRtAlignScratch = 256;
 			PFN_vkCreateAccelerationStructureKHR mVkCreateAS = nullptr;
 			PFN_vkDestroyAccelerationStructureKHR mVkDestroyAS = nullptr;
-			PFN_vkGetAccelerationStructureBuildSizesKHR mVkTaillesAS = nullptr;
-			PFN_vkCmdBuildAccelerationStructuresKHR mVkCmdConstruireAS = nullptr;
-			PFN_vkGetAccelerationStructureDeviceAddressKHR mVkAdresseAS = nullptr;
-			PFN_vkGetBufferDeviceAddress mVkAdresseTampon = nullptr;
+			PFN_vkGetAccelerationStructureBuildSizesKHR mVkASSizes = nullptr;
+			PFN_vkCmdBuildAccelerationStructuresKHR mVkCmdBuildAS = nullptr;
+			PFN_vkGetAccelerationStructureDeviceAddressKHR mVkASAddress = nullptr;
+			PFN_vkGetBufferDeviceAddress mVkBufferAddress = nullptr;
 
 			// Helpers internes : assument que mMutex est DEJA pris par l'appelant.
 			// Permettent a CreateTexture/WriteTextureRegion de creer/detruire des
@@ -750,11 +750,11 @@ namespace nkentseu {
 			NkAtomic<uint64> mNextId{0};
 			// (02/12/2026, trr23) les liaisons orphelines
 			uint64 mGenerationDestructions = 1; // monte a chaque texture, tampon ou echantillonneur detruit
-			uint64 mLiaisonsOrphelines = 0;
+			uint64 mOrphanBindings = 0;
 			// (02/12/2026, trr24) les appels dont le retour a ete lu (NK_RHI_RETOURS_LUS=1 seulement) : des litteraux,
 			// gardes par leur adresse, journalises a l'extinction
-			const char *mRetoursLus[32] = {};
-			uint32 mNbRetoursLus = 0;
+			const char *mReadbacks[32] = {};
+			uint32 mReadbackCount = 0;
 
 			NkVector<VkExtensionProperties> mExtensions;
 
@@ -785,10 +785,10 @@ namespace nkentseu {
 			bool mCreatingSwapchainRenderPass = false;
 
 			VkDescriptorPool mDescPool = VK_NULL_HANDLE; // celui qui donne : le dernier ouvert
-			// (21/12/2026, rendu-tr-socle-21) TOUS les pools de descripteurs. Un pool plein ne refuse plus : un autre s'ouvre, de la
+			// (21/12/2026) TOUS les pools de descripteurs. Un pool plein ne refuse plus : un autre s'ouvre, de la
 			// meme taille (un pool par 12 288 jeux ; NK_VK_POOL_UNIQUE=1 : un seul, le refus d'avant, la contre-epreuve).
 			NkVector<VkDescriptorPool> mDescPools;
-			bool OuvrirDescPool();
+			bool OpenDescPool();
 			VkCommandPool mOneShotPool = VK_NULL_HANDLE;
 
 			static constexpr uint32 MAX_FRAMES = 3;
@@ -798,39 +798,39 @@ namespace nkentseu {
 			bool mFrameAcquired = false;
 			bool mFrameSubmitted = false;
 
-			// (18/11/2026, temps-reel-realiste-3) le chrono GPU : une tranche de requetes par image en vol
+			// (18/11/2026) le chrono GPU : une tranche de requetes par image en vol
 			static constexpr uint32 kNkVkChronos = 64;	   ///< chronos (2 requetes chacun) par tranche
-			static constexpr uint32 kNkVkChronoAnneau = 8; ///< resultats gardes par chrono entre deux lectures
+			static constexpr uint32 kNkVkChronoRing = 8; ///< resultats gardes par chrono entre deux lectures
 			VkQueryPool mChronoPool = VK_NULL_HANDLE;
 			bool mChronoRefuse = false;
-			float64 mChronoPeriodeNs = 1.0;
-			uint64 mChronoDebuts[MAX_FRAMES] = {}, mChronoFins[MAX_FRAMES] = {}; ///< requetes ecrites, par tranche
-			bool mChronoRemis[MAX_FRAMES] = {};									  ///< tranche remise a zero dans cette image
-			uint64 mChronoRes[kNkVkChronos][kNkVkChronoAnneau][2] = {};
+			float64 mChronoPeriodNs = 1.0;
+			uint64 mChronoBegins[MAX_FRAMES] = {}, mChronoEnds[MAX_FRAMES] = {}; ///< requetes ecrites, par tranche
+			bool mChronoSubmitted[MAX_FRAMES] = {};									  ///< tranche remise a zero dans cette image
+			uint64 mChronoRes[kNkVkChronos][kNkVkChronoRing][2] = {};
 			uint32 mChronoResN[kNkVkChronos] = {}, mChronoResLu[kNkVkChronos] = {};
-			void ChronoRecolter(uint32 tranche);
+			void ChronoCollect(uint32 slice);
 
-			// (19/11/2026, temps-reel-realiste-9) les ecritures de texture SANS ATTENTE en vol : liberees quand leur
+			// (19/11/2026) les ecritures de texture SANS ATTENTE en vol : liberees quand leur
 			// barriere de fin est passee (ecriture suivante, debut d'image, destruction de leur texture, arret)
-			struct NkVkEnvoiDiffere {
+			struct NkVkDeferredSubmit {
 					VkFence fence = VK_NULL_HANDLE;
 					VkCommandBuffer cmd = VK_NULL_HANDLE;
 					NkBufferHandle stage;
 					uint64 tex = 0u;
-					uint64 taille = 0u; ///< la taille du tampon de transit (il est garde pour un envoi suivant)
+					uint64 size = 0u; ///< la taille du tampon de transit (il est garde pour un envoi suivant)
 			};
-			NkVector<NkVkEnvoiDiffere> mEnvoisDifferes;
-			threading::NkMutex mEnvoisMutex;
+			NkVector<NkVkDeferredSubmit> mDeferredSubmits;
+			threading::NkMutex mSubmitsMutex;
 			// les tampons de transit liberes, GARDES pour les envois suivants (128 Mo au plus) : ni allocation ni premiere
 			// ecriture de pages a chaque envoi (le volume des sondes, 32 Mo, coutait jusqu'a 77 ms : serie z10)
-			struct NkVkTransitLibre {
+			struct NkVkFreeTransit {
 					NkBufferHandle h;
-					uint64 taille = 0u;
+					uint64 size = 0u;
 			};
-			NkVector<NkVkTransitLibre> mTransitsLibres;
-			uint64 mTransitsLibresOctets = 0u;
+			NkVector<NkVkFreeTransit> mFreeTransits;
+			uint64 mFreeTransitsBytes = 0u;
 			/// libere les envois finis ; `attendre` : attend ceux de la texture `tex` (0 : tous) avant
-			void EnvoisDifferesRecolter(bool attendre, uint64 tex);
+			void CollectDeferredSubmits(bool wait, uint64 tex);
 
 			NkUnorderedMap<uint64, NkVkBuffer> mBuffers;
 			NkUnorderedMap<uint64, NkVkTexture> mTextures;
@@ -870,7 +870,7 @@ namespace nkentseu {
 			}
 
 			NkGraphicsApi GetApi() const override {
-				return NkGraphicsApi::NK_GFX_API_VULKAN;
+				return NkGraphicsApi::NK_GraphicsApi_Vulkan;
 			}
 
 			const NkDeviceCaps &GetCaps() const override {

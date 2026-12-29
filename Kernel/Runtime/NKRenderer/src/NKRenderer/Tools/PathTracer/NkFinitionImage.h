@@ -42,10 +42,10 @@ namespace nkentseu {
 		 * @brief Les réglages de la finition : halo, étoiles, vignette, aberration, contraste, saturation et
 		 *        chaleur ; neutres par défaut.
 		 */
-		struct NkFinition {
+		struct NkFinish {
 				float32 bloom = 0.f;		 ///< part de la lumiere au-dessus du seuil rediffusee en halo (0 : aucun)
-				float32 bloomSeuil = 1.f;	 ///< luminance exposee au-dessus de laquelle la lumiere diffuse (1 = le blanc)
-				float32 bloomRayon = 0.01f;	 ///< rayon de la premiere gaussienne, en fraction de la hauteur de l'image
+				float32 bloomThreshold = 1.f;	 ///< luminance exposee au-dessus de laquelle la lumiere diffuse (1 = le blanc)
+				float32 bloomRadius = 0.01f;	 ///< rayon de la premiere gaussienne, en fraction de la hauteur de l'image
 				float32 eblouissement = 0.f; ///< part rediffusee en etoiles (0 : aucune)
 				int32 branches = 6;			 ///< branches des etoiles (paire, 4 a 16)
 				float32 vignette = 0.f;		 ///< dosage de la loi cos^4 (0 : aucune, 1 : toute)
@@ -57,7 +57,7 @@ namespace nkentseu {
 				 * @brief La finition change-t-elle l'image ?
 				 * @return true si au moins un réglage s'écarte du neutre.
 				 */
-				bool Actif() const {
+				bool Active() const {
 					return bloom > 0.f || eblouissement > 0.f || vignette > 0.f || aberration > 0.f || contraste != 1.f ||
 						   saturation != 1.f || chaleur != 0.f;
 				}
@@ -69,10 +69,10 @@ namespace nkentseu {
 		 * @param rgb L'image, L x H x 3, modifiée en place.
 		 * @param L La largeur, en pixels.
 		 * @param H La hauteur, en pixels.
-		 * @param tanDemiV La tangente du demi-angle vertical de la vue (la vignette suit l'angle vrai de chaque
+		 * @param tanHalfV La tangente du demi-angle vertical de la vue (la vignette suit l'angle vrai de chaque
 		 *        pixel).
 		 */
-		void NkFinitionAppliquer(const NkFinition &f, float32 *rgb, int32 L, int32 H, float32 tanDemiV);
+		void NkFinitionAppliquer(const NkFinish &f, float32 *rgb, int32 L, int32 H, float32 tanHalfV);
 
 		/**
 		 * @brief LE BANC (sans scene) de la finition, sur des images synthetiques.

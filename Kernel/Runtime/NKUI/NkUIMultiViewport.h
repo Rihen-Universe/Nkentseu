@@ -200,7 +200,7 @@ namespace nkentseu {
 
 			private:
 				NkIDevice *mDevice = nullptr;
-				NkGraphicsApi mApi = NkGraphicsApi::NK_GFX_API_OPENGL;
+				NkGraphicsApi mApi = NkGraphicsApi::NK_GraphicsApi_OpenGL;
 				NkWindow *mMainWindow = nullptr;
 				bool mEnabled = false;
 				int32 mMainViewW = 0;

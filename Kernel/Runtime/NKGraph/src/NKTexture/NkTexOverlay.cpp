@@ -373,8 +373,8 @@ namespace nkentseu {
 			const graph::NkNode *s = g.Find(so);
 
 			// Ce qui alimente une carte de la sortie : « noeud.prise », ou une constante.
-			auto Source = [&](const char *carte, const char *defaut, bool &reliee) {
-				const graph::NkLink *l = g.IncomingOf(so, s->FindSocket(carte, graph::NkSocketDir::NK_SocketDir_Input));
+			auto Source = [&](const char *map, const char *fallback, bool &reliee) {
+				const graph::NkLink *l = g.IncomingOf(so, s->FindSocket(map, graph::NkSocketDir::NK_SocketDir_Input));
 				reliee = l != nullptr;
 				if (l) {
 					const graph::NkNode *n = g.Find(l->fromNode);
@@ -383,10 +383,10 @@ namespace nkentseu {
 					o.Append(n->sockets[(usize)l->fromSocket].name);
 					return o;
 				}
-				const graph::NkGraphValue *v = g.SocketDefault(so, carte, graph::NkSocketDir::NK_SocketDir_Input);
+				const graph::NkGraphValue *v = g.SocketDefault(so, map, graph::NkSocketDir::NK_SocketDir_Input);
 				if (v && v->IsSet())
 					return v->numbers.Size() >= 3 ? NkTexWriteColor(v->numbers.Data()) : NkTexWriteNumber(v->numbers[0]);
-				return NkString(defaut);
+				return NkString(fallback);
 			};
 			bool colR = false, roughR = false, setR = false, topR = false;
 			const NkString col = Source("couleur", "0.5", colR), rough = Source("rugosite", "0.5", roughR), set = Source("metal", "0", setR), top = Source("hauteur", "0.5", topR);
@@ -419,7 +419,7 @@ namespace nkentseu {
 			const bool full = !mo->structure && c.quantity >= 0.999f;
 			if (full)
 				L.t = NkString(); // tout est couvert : le motif ne servirait a personne
-			auto Place = [&](const char *noeud, const NkString &source, bool reliee, const char *carte) {
+			auto Place = [&](const char *noeud, const NkString &source, bool reliee, const char *map) {
 				// l'ancienne source devient le fond de la couche
 				NkString f("relier ");
 				if (reliee)
@@ -435,7 +435,7 @@ namespace nkentseu {
 					L.Said(f.CStr(), " -> ", noeud, ".fond");
 				if (!full)
 					L.Said("relier ", value.CStr(), " -> ", noeud, ".masque");
-				L.Said("relier ", noeud, " -> sortie.", carte);
+				L.Said("relier ", noeud, " -> sortie.", map);
 			};
 
 			// ── 3 bis. UNE VRAIE MATIERE : le modele de la bibliotheque, entier, sous le masque ──

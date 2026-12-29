@@ -116,7 +116,7 @@ namespace nkentseu {
 		 * @return Le nombre de particules ajoutées ; 0 si le corps n'est pas le dernier ou si ses particules ne sont
 		 *         pas les dernières.
 		 */
-		uint32 NkPourP2D(NkParticles2D &p, uint32 body, const NkVec2f &pos, float32 radius, int32 n,
+		uint32 NkForP2D(NkParticles2D &p, uint32 body, const NkVec2f &pos, float32 radius, int32 n,
 						   uint32 &seed) noexcept;
 		/**
 		 * @brief Cristal : reseau hexagonal d'atomes lies, en bloc 13 x 8 ou en disque.

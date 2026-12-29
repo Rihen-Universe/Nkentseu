@@ -255,7 +255,7 @@ namespace nkentseu {
 			return static_cast<int32>(Open(p, preset));
 		}
 
-		uint32 NkPourP2D(NkParticles2D &p, uint32 ci, const NkVec2f &pos, float32 radius, int32 n, uint32 &seed) noexcept {
+		uint32 NkForP2D(NkParticles2D &p, uint32 ci, const NkVec2f &pos, float32 radius, int32 n, uint32 &seed) noexcept {
 			if (ci >= p.bodies.Size() || ci + 1u != p.bodies.Size()) {
 				return 0;
 			}

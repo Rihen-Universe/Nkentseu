@@ -1421,13 +1421,13 @@ namespace nkentseu {
 						::strncpy(result.path, e.path, 511);
 					}
 				}
-				if (selected && cfg.allowRename && ctx.input.IsKeyPressed(NkKey::NK_F2)) {
+				if (selected && cfg.allowRename && ctx.input.IsKeyPressed(NkKey::NK_Key_F2)) {
 					state.renaming = true;
 					state.renamingIdx = idx;
 					::strncpy(state.renameBuffer, e.name, 255);
 				}
 				if (selected && (cfg.allowDelete || cfg.allowPermanentDelete) &&
-					ctx.input.IsKeyPressed(NkKey::NK_DELETE)) {
+					ctx.input.IsKeyPressed(NkKey::NK_Key_Delete)) {
 					state.confirmDeletePending = true;
 					state.confirmPermanentDelete = ctx.input.ctrl;
 					::strncpy(state.confirmDeletePath, e.path, 511);
@@ -1551,7 +1551,7 @@ namespace nkentseu {
 
 			// ── Navigation clavier ───────────────────────────────────────────────────
 			if (!state.renaming && !state.creatingDir && !state.creatingFile && !state.searchFocused) {
-				if (ctx.input.IsKeyPressed(NkKey::NK_UP) && state.numSelected > 0) {
+				if (ctx.input.IsKeyPressed(NkKey::NK_Key_Up) && state.numSelected > 0) {
 					int32 c = state.selected[0] - 1;
 					if (c < 0)
 						c = 0;
@@ -1561,7 +1561,7 @@ namespace nkentseu {
 					if (ty < 0.f)
 						state.scrollY += ty;
 				}
-				if (ctx.input.IsKeyPressed(NkKey::NK_DOWN) && state.numSelected > 0) {
+				if (ctx.input.IsKeyPressed(NkKey::NK_Key_Down) && state.numSelected > 0) {
 					int32 c = state.selected[0] + 1;
 					if (c >= state.numEntries)
 						c = state.numEntries - 1;
@@ -1571,7 +1571,7 @@ namespace nkentseu {
 					if (by > r.h)
 						state.scrollY = createH + (c + 1) * rowH - r.h;
 				}
-				if (ctx.input.IsKeyPressed(NkKey::NK_ENTER) && state.numSelected > 0) {
+				if (ctx.input.IsKeyPressed(NkKey::NK_Key_Enter) && state.numSelected > 0) {
 					NkUIFileBrowserResult tmp{};
 					const NkUIFileEntry &e = state.entries[state.selected[0]];
 					if (e.type == NkUIFileType::NK_UIFileType_Directory) {
@@ -1584,7 +1584,7 @@ namespace nkentseu {
 					}
 					result = tmp;
 				}
-				if (ctx.input.ctrl && ctx.input.IsKeyPressed(NkKey::NK_A)) {
+				if (ctx.input.ctrl && ctx.input.IsKeyPressed(NkKey::NK_Key_A)) {
 					state.numSelected = 0;
 					for (int32 i = 0; i < state.numEntries && state.numSelected < NkUIFileBrowserState::MAX_SELECTED;
 						 ++i)
@@ -1831,12 +1831,12 @@ namespace nkentseu {
 								::strncpy(result.path, e.path, 511);
 							}
 						}
-						if (sel && cfg.allowRename && ctx.input.IsKeyPressed(NkKey::NK_F2)) {
+						if (sel && cfg.allowRename && ctx.input.IsKeyPressed(NkKey::NK_Key_F2)) {
 							state.renaming = true;
 							state.renamingIdx = i;
 							::strncpy(state.renameBuffer, e.name, 255);
 						}
-						if (sel && ctx.input.IsKeyPressed(NkKey::NK_DELETE)) {
+						if (sel && ctx.input.IsKeyPressed(NkKey::NK_Key_Delete)) {
 							state.confirmDeletePending = true;
 							state.confirmPermanentDelete = ctx.input.ctrl;
 							::strncpy(state.confirmDeletePath, e.path, 511);

@@ -304,20 +304,20 @@ namespace nkentseu {
 
 		const NkScancode scLinux = NkScancodeFromLinux(key);
 		const NkScancode scX = NkScancodeFromXKeycode(key);
-		NkScancode sc = (scLinux != NkScancode::NK_SC_UNKNOWN) ? scLinux : scX;
+		NkScancode sc = (scLinux != NkScancode::NK_Scancode_Unknown) ? scLinux : scX;
 		// Prefer keysym (layout-aware, robust across compositor keycode quirks),
 		// then fall back to scancode mapping.
 		NkKey nkKey = WlXkbSymToNkKey(sym);
-		if (nkKey == NkKey::NK_UNKNOWN)
+		if (nkKey == NkKey::NK_Key_Unknown)
 			nkKey = NkScancodeToKey(sc);
-		if (nkKey == NkKey::NK_UNKNOWN && scX != NkScancode::NK_SC_UNKNOWN) {
+		if (nkKey == NkKey::NK_Key_Unknown && scX != NkScancode::NK_Scancode_Unknown) {
 			nkKey = NkScancodeToKey(scX);
-			if (nkKey != NkKey::NK_UNKNOWN) {
+			if (nkKey != NkKey::NK_Key_Unknown) {
 				sc = scX;
 			}
 		}
-		if (sym == XKB_KEY_Escape || sc == NkScancode::NK_SC_ESCAPE) {
-			nkKey = NkKey::NK_ESCAPE;
+		if (sym == XKB_KEY_Escape || sc == NkScancode::NK_Scancode_Escape) {
+			nkKey = NkKey::NK_Key_Escape;
 		}
 
 		const NkModifierState mods = WlBuildMods(ctx->xkbState);
@@ -443,19 +443,19 @@ namespace nkentseu {
 		NkMouseButton mapped;
 		switch (button) {
 			case BTN_RIGHT:
-				mapped = NkMouseButton::NK_MB_RIGHT;
+				mapped = NkMouseButton::NK_MouseButton_Right;
 				break;
 			case BTN_MIDDLE:
-				mapped = NkMouseButton::NK_MB_MIDDLE;
+				mapped = NkMouseButton::NK_MouseButton_Middle;
 				break;
 			case BTN_SIDE:
-				mapped = NkMouseButton::NK_MB_BACK;
+				mapped = NkMouseButton::NK_MouseButton_Back;
 				break;
 			case BTN_EXTRA:
-				mapped = NkMouseButton::NK_MB_FORWARD;
+				mapped = NkMouseButton::NK_MouseButton_Forward;
 				break;
 			default:
-				mapped = NkMouseButton::NK_MB_LEFT;
+				mapped = NkMouseButton::NK_MouseButton_Left;
 				break;
 		}
 

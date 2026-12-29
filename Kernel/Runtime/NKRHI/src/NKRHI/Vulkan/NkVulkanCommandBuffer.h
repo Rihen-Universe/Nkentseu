@@ -129,11 +129,11 @@ namespace nkentseu {
 			bool mRecording = false;
 			VkPipelineLayout mBoundLayout = VK_NULL_HANDLE;
 			bool mIsCompute = false;
-			uint32 mPasseEchantillons = 1;	  // (12/11) MSAA : les echantillons de la passe courante
-			// (02/12/2026, trr23) les liaisons orphelines refusees (NkLiaisonsOrphelines.h) : un bit par indice de jeu
+			uint32 mPassSamples = 1;	  // (12/11) MSAA : les echantillons de la passe courante
+			// (02/12/2026, trr23) les liaisons orphelines refusees (NkOrphanBindings.h) : un bit par indice de jeu
 			// refuse, et la passe refusee ; tant qu'ils tiennent, les traces et les envois de calcul sont sautes.
-			uint32 mJeuxRejetes = 0;
-			bool mPasseRejetee = false;
+			uint32 mRejectedSets = 0;
+			bool mPassRejected = false;
 			NkRenderPassHandle mPasseHandle{}; // et sa passe (pour creer la variante d'un pipeline)
 			float mClearColor[4] = {0.f, 0.f, 0.f, 1.f};
 			float mClearDepth = 1.f;

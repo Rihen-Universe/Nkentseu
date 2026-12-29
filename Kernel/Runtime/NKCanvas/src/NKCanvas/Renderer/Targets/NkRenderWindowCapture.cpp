@@ -16,13 +16,13 @@
 #include "NKImage/Core/NkImage.h"				 // NkImage::Create / Save (multi-format)
 #include "NKContainers/Sequential/NkVector.h"
 #if !defined(NKENTSEU_PLATFORM_IOS)
-#include "NKCanvas/Backend/OpenGL/NkOpenGLContext.h" // (03/12/2026, antialiasing-1) la capture en OpenGL
+#include "NKCanvas/Backend/OpenGL/NkOpenGLContext.h" // (03/12/2026) la capture en OpenGL
 #endif
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
-#include "NKCanvas/Backend/DirectX/NkDXContext.h" // (03/12/2026, antialiasing-4) la capture en DX12
+#include "NKCanvas/Backend/DirectX/NkDXContext.h" // (03/12/2026) la capture en DX12
 #endif
 #if NKENTSEU_ENABLE_VULKAN_BACKEND
-#include "NKCanvas/Backend/Vulkan/NkVulkanContext.h" // (21/12/2026, nkagency-22) la capture en Vulkan
+#include "NKCanvas/Backend/Vulkan/NkVulkanContext.h" // (21/12/2026) la capture en Vulkan
 #endif
 #include <cstring>
 
@@ -104,7 +104,7 @@ namespace nkentseu {
 			back->Release();
 			return ok;
 		}
-		// (03/12/2026, antialiasing-4) Readback DX12 : l'image gardee par EndFrame AVANT sa presentation
+		// (03/12/2026) Readback DX12 : l'image gardee par EndFrame AVANT sa presentation
 		// (NkDX12Context::KeepLastFrame, pose par PrepareCapture) ; sans PrepareCapture, false.
 		static bool NkReadbackDX12(NkIGraphicsContext *ctx, NkImage &out) noexcept {
 			NkVector<uint8> px;
@@ -166,7 +166,7 @@ namespace nkentseu {
 		}
 
 #if !defined(NKENTSEU_PLATFORM_IOS)
-		// OpenGL, OpenGL ES, WebGL (03/12/2026, antialiasing-1) : le contexte garde l'image lue JUSTE AVANT sa
+		// OpenGL, OpenGL ES, WebGL (03/12/2026) : le contexte garde l'image lue JUSTE AVANT sa
 		// presentation quand PrepareCapture l'a demande (NkOpenGLContext::KeepLastFrame). Avant : false, toujours.
 		static bool NkReadbackOpenGL(NkIGraphicsContext *ctx, NkImage &out) noexcept {
 			auto *gl = static_cast<NkOpenGLContext *>(ctx);
@@ -186,13 +186,13 @@ namespace nkentseu {
 		}
 
 		static bool NkIsOpenGL(NkGraphicsApi api) noexcept {
-			return api == NkGraphicsApi::NK_GFX_API_OPENGL || api == NkGraphicsApi::NK_GFX_API_OPENGLES ||
-				   api == NkGraphicsApi::NK_GFX_API_WEBGL;
+			return api == NkGraphicsApi::NK_GraphicsApi_OpenGL || api == NkGraphicsApi::NK_GraphicsApi_OpenGLES ||
+				   api == NkGraphicsApi::NK_GraphicsApi_WebGL;
 		}
 #endif
 
 #if NKENTSEU_ENABLE_VULKAN_BACKEND
-		// (21/12/2026, nkagency-22) Readback Vulkan : l'image copiee par EndFrame AVANT sa presentation
+		// (21/12/2026) Readback Vulkan : l'image copiee par EndFrame AVANT sa presentation
 		// (NkVulkanContext::KeepLastFrame, pose par PrepareCapture) ; sans PrepareCapture, false.
 		static bool NkReadbackVulkan(NkIGraphicsContext *ctx, NkImage &out) noexcept {
 			NkVector<uint8> px;
@@ -216,16 +216,16 @@ namespace nkentseu {
 				static_cast<NkOpenGLContext *>(mContext)->KeepLastFrame(keep);
 #endif
 #if defined(NKENTSEU_PLATFORM_MACOS) || defined(NKENTSEU_PLATFORM_IOS)
-			if (mContext->GetApi() == NkGraphicsApi::NK_GFX_API_METAL)
+			if (mContext->GetApi() == NkGraphicsApi::NK_GraphicsApi_Metal)
 				static_cast<NkMetalContext *>(mContext)->KeepLastFrame(keep);
 #endif
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
-			if (mContext->GetApi() == NkGraphicsApi::NK_GFX_API_DX12)
-				static_cast<NkDX12Context *>(mContext)->KeepLastFrame(keep); // (03/12/2026, antialiasing-4)
+			if (mContext->GetApi() == NkGraphicsApi::NK_GraphicsApi_DX12)
+				static_cast<NkDX12Context *>(mContext)->KeepLastFrame(keep); // (03/12/2026)
 #endif
 #if NKENTSEU_ENABLE_VULKAN_BACKEND
-			if (mContext->GetApi() == NkGraphicsApi::NK_GFX_API_VULKAN)
-				static_cast<NkVulkanContext *>(mContext)->KeepLastFrame(keep); // (21/12/2026, nkagency-22)
+			if (mContext->GetApi() == NkGraphicsApi::NK_GraphicsApi_Vulkan)
+				static_cast<NkVulkanContext *>(mContext)->KeepLastFrame(keep); // (21/12/2026)
 #endif
 		}
 
@@ -241,26 +241,26 @@ namespace nkentseu {
 				return false;
 			switch (mContext->GetApi()) {
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
-				case NkGraphicsApi::NK_GFX_API_DX11:
+				case NkGraphicsApi::NK_GraphicsApi_DX11:
 					return NkReadbackDX11(mContext, out);
-				case NkGraphicsApi::NK_GFX_API_DX12:
-					return NkReadbackDX12(mContext, out); // (03/12/2026, antialiasing-4)
+				case NkGraphicsApi::NK_GraphicsApi_DX12:
+					return NkReadbackDX12(mContext, out); // (03/12/2026)
 #endif
 #if defined(NKENTSEU_PLATFORM_MACOS) || defined(NKENTSEU_PLATFORM_IOS)
-				case NkGraphicsApi::NK_GFX_API_METAL:
+				case NkGraphicsApi::NK_GraphicsApi_Metal:
 					return NkReadbackMetal(mContext, out);
 #endif
-				case NkGraphicsApi::NK_GFX_API_SOFTWARE:
+				case NkGraphicsApi::NK_GraphicsApi_Software:
 					return NkReadbackSoftware(mContext, out);
 #if !defined(NKENTSEU_PLATFORM_IOS)
-				case NkGraphicsApi::NK_GFX_API_OPENGL:
-				case NkGraphicsApi::NK_GFX_API_OPENGLES:
-				case NkGraphicsApi::NK_GFX_API_WEBGL:
+				case NkGraphicsApi::NK_GraphicsApi_OpenGL:
+				case NkGraphicsApi::NK_GraphicsApi_OpenGLES:
+				case NkGraphicsApi::NK_GraphicsApi_WebGL:
 					return NkReadbackOpenGL(mContext, out);
 #endif
 #if NKENTSEU_ENABLE_VULKAN_BACKEND
-				case NkGraphicsApi::NK_GFX_API_VULKAN:
-					return NkReadbackVulkan(mContext, out); // (21/12/2026, nkagency-22)
+				case NkGraphicsApi::NK_GraphicsApi_Vulkan:
+					return NkReadbackVulkan(mContext, out); // (21/12/2026)
 #endif
 				default:
 					return false;

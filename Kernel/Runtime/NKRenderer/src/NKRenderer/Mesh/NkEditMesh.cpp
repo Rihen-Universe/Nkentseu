@@ -99,7 +99,7 @@ namespace nkentseu {
 				// bas qui valent `lo ^ hi`, minuscules entre sommets voisins. Un modulo
 				// par puissance de deux ne regarderait que ceux-la : 131 072 aretes dans
 				// 18 seaux. Ce n'est pas une precaution, c'est le defaut deja paye.
-				static uint64 Melange(uint64 x) {
+				static uint64 Blend(uint64 x) {
 					x += 0x9E3779B97F4A7C15ull;
 					x = (x ^ (x >> 30)) * 0xBF58476D1CE4E5B9ull;
 					x = (x ^ (x >> 27)) * 0x94D049BB133111EBull;
@@ -107,7 +107,7 @@ namespace nkentseu {
 				}
 
 				uint32 Slot(uint64 k) const {
-					return (uint32)(Melange(k) & (uint64)mMask);
+					return (uint32)(Blend(k) & (uint64)mMask);
 				}
 
 				void Alloc(uint32 cap) {
@@ -124,15 +124,15 @@ namespace nkentseu {
 				}
 
 				void Grow() {
-					NkVector<Case> ancien;
-					ancien.Resize(mCap);
+					NkVector<Case> old;
+					old.Resize(mCap);
 					for (uint32 i = 0; i < mCap; ++i)
-						ancien[i] = mStore[i];
+						old[i] = mStore[i];
 					const uint32 vieuxCap = mCap;
 					Alloc(mCap << 1);
 					for (uint32 i = 0; i < vieuxCap; ++i)
-						if (ancien[i].used)
-							Insert(ancien[i].key, ancien[i].val);
+						if (old[i].used)
+							Insert(old[i].key, old[i].val);
 				}
 
 				NkVector<Case> mStore;
@@ -334,7 +334,7 @@ namespace nkentseu {
 		// en cas de doute il ne s'etend pas. Une face n'herite donc que si
 		// TOUTES ses voisines portent le meme trait -- une bande entre tracé et
 		// non-tracé reste dehors.
-		static uint8 EM_TraitUnanime(const uint8 *traits, uint32 n) {
+		static uint8 EM_UnanimousStroke(const uint8 *traits, uint32 n) {
 			if (n == 0 || !traits)
 				return 0u;
 			const uint8 t0 = traits[0];
@@ -346,24 +346,24 @@ namespace nkentseu {
 			return t0;
 		}
 
-		static uint16 EM_MaterialDominant(const uint16 *mats, const float32 *poids, uint32 n) {
-			if (n == 0 || !mats || !poids)
+		static uint16 EM_MaterialDominant(const uint16 *mats, const float32 *weights, uint32 n) {
+			if (n == 0 || !mats || !weights)
 				return 0;
 			NkVector<uint16> ids;
 			NkVector<float32> tot;
 			for (uint32 i = 0; i < n; ++i) {
 				uint32 k = 0;
-				bool trouve = false;
+				bool found = false;
 				for (; k < (uint32)ids.Size(); ++k)
 					if (ids[k] == mats[i]) {
-						trouve = true;
+						found = true;
 						break;
 					}
-				if (!trouve) {
+				if (!found) {
 					ids.PushBack(mats[i]);
-					tot.PushBack(poids[i]);
+					tot.PushBack(weights[i]);
 				} else
-					tot[k] += poids[i];
+					tot[k] += weights[i];
 			}
 			uint16 best = ids[0];
 			float32 bestA = tot[0];
@@ -420,14 +420,14 @@ namespace nkentseu {
 		// retenu — la perte, comptee et non supposee. Le compteur est ACCUMULATIF :
 		// une operation cree plusieurs faces, et c'est leur total qui interesse.
 		static NkEditMesh::FaceAttrib EM_AttribFromNeighbours(const uint16 *mats, const uint8 *smooths, const uint8 *traits,
-															  const float32 *poids, uint32 n, uint32 *outLost) {
+															  const float32 *weights, uint32 n, uint32 *outLost) {
 			NkEditMesh::FaceAttrib a;
 			if (n == 0)
 				return a; // aucune voisine : slot 0 et FLAT, faute de mieux — et rien de perdu
-			a.material = EM_MaterialDominant(mats, poids, n);
+			a.material = EM_MaterialDominant(mats, weights, n);
 			a.smooth = EM_SmoothMerged(smooths, n);
-			// Unanimite : en cas de doute le trait ne s'etend pas (voir EM_TraitUnanime).
-			a.trait = EM_TraitUnanime(traits, n);
+			// Unanimite : en cas de doute le trait ne s'etend pas (voir EM_UnanimousStroke).
+			a.stroke = EM_UnanimousStroke(traits, n);
 			// UNE FACE SANS MERE NE PORTE PAS LE TRAIT, et c'est un choix, pas un
 			// oubli. Ces faces naissent ENTRE des voisines (la bande d'un biseau, le
 			// pont d'une coupe) : leur faire heriter du trait l'elargirait a chaque
@@ -641,27 +641,27 @@ namespace nkentseu {
 		// sommet dont les faces S'ANNULENT (somme sous kNkEmSinusDegenere de la somme des longueurs). Au-dessus
 		// de l'ancien seuil, rien ne change (le meme `Len()`, au bit pres).
 		static const float32 kNkEmSinusDegenere = 1e-5f;
-		static inline float32 NkEmLongueurBrute(const NkVec3f &v) {
+		static inline float32 NkEmRawLength(const NkVec3f &v) {
 			return sqrtf(v.x * v.x + v.y * v.y + v.z * v.z);
 		}
 		// La longueur d'une normale, `Len()` d'abord ; sous son seuil, la longueur brute si elle depasse
 		// `kNkEmSinusDegenere * reference` (reference : |e1| |e2| pour une face, la somme des longueurs pour un
 		// sommet). 0 si le vecteur est vraiment degenere.
 		// CONTRE-EPREUVE : `NK_EM_NORMALES_SEUIL_LEN=1` (lu une fois) rend l'ancien seuil absolu de Len().
-		static bool NkEmNormalesSeuilLen() {
+		static bool NkEmNormalsThresholdLen() {
 			static const int32 v = [] {
 				const char *e = getenv("NK_EM_NORMALES_SEUIL_LEN");
 				return (e && e[0] == '1') ? 1 : 0;
 			}();
 			return v != 0;
 		}
-		static inline float32 NkEmLongueurNormale(const NkVec3f &n, float32 reference) {
+		static inline float32 NkEmNormalLength(const NkVec3f &n, float32 reference) {
 			const float32 l = n.Len();
 			if (l > 1e-8f)
 				return l;
-			if (NkEmNormalesSeuilLen())
+			if (NkEmNormalsThresholdLen())
 				return 0.f;
-			const float32 brute = NkEmLongueurBrute(n);
+			const float32 brute = NkEmRawLength(n);
 			return (brute > 0.f && brute > kNkEmSinusDegenere * reference) ? brute : 0.f;
 		}
 
@@ -683,8 +683,8 @@ namespace nkentseu {
 					continue;
 				const NkVec3f p0 = verts[loop[0]].pos, p1 = verts[loop[1]].pos, p2 = verts[loop[2]].pos;
 				NkVec3f n = NkEmFaceCross(p0, p1, p2);
-				// (09/11/2026) le seuil de la face, pas celui de Len() (voir NkEmLongueurNormale)
-				const float32 l = NkEmLongueurNormale(n, NkEmLongueurBrute(p1 - p0) * NkEmLongueurBrute(p2 - p0));
+				// (09/11/2026) le seuil de la face, pas celui de Len() (voir NkEmNormalLength)
+				const float32 l = NkEmNormalLength(n, NkEmRawLength(p1 - p0) * NkEmRawLength(p2 - p0));
 				faces[f].normal = (l > 0.f) ? n * (1.f / l) : NkVec3f{0.f, 1.f, 0.f};
 				fn[f] = n;
 				if (faces[f].smooth)
@@ -697,7 +697,7 @@ namespace nkentseu {
 			for (uint32 i = 0; i < nv; ++i)
 				flatAcc[i] = {0.f, 0.f, 0.f};
 			// (09/11/2026) la SOMME DES LONGUEURS des normales versees a chaque sommet : la reference du seuil
-			// relatif (NkEmLongueurNormale), qui distingue des faces qui s'annulent de faces simplement petites
+			// relatif (NkEmNormalLength), qui distingue des faces qui s'annulent de faces simplement petites
 			NkVector<float32> flatMag, smoothMag;
 			flatMag.Resize(nv, 0.f);
 			// 3) Accumulation SMOOTH (par sommet SOUDÉ) : seules les faces smooth y
@@ -724,7 +724,7 @@ namespace nkentseu {
 				if (loop.Size() < 3)
 					continue;
 				const bool sm = anySmooth && faces[f].smooth != 0;
-				const float32 mf = NkEmLongueurBrute(fn[f]);
+				const float32 mf = NkEmRawLength(fn[f]);
 				for (uint32 k = 0; k < (uint32)loop.Size(); ++k) {
 					const uint32 v = loop[k];
 					if (v >= nv)
@@ -749,17 +749,17 @@ namespace nkentseu {
 			//    COIN (comme Blender le ferait avec des « loops »).
 			for (uint32 i = 0; i < nv; ++i) {
 				NkVec3f n = flatAcc[i];
-				float32 somme = flatMag[i];
+				float32 sum = flatMag[i];
 				if (anySmooth && vertSmooth[i]) {
 					const uint32 c = C(i);
 					if (c < nv) {
 						n = n + smoothAcc[c];
-						somme += smoothMag[c];
+						sum += smoothMag[c];
 					}
 				}
-				// (09/11/2026) le seuil du sommet, pas celui de Len() (voir NkEmLongueurNormale). Contre-epreuve :
+				// (09/11/2026) le seuil du sommet, pas celui de Len() (voir NkEmNormalLength). Contre-epreuve :
 				// `NK_EM_NORMALES_SEUIL_LEN=1`, l'ancien seuil absolu (les taches blanches du niveau 2 reviennent).
-				const float32 l = NkEmLongueurNormale(n, somme);
+				const float32 l = NkEmNormalLength(n, sum);
 				verts[i].normal = (l > 0.f) ? n * (1.f / l) : NkVec3f{0.f, 1.f, 0.f};
 			}
 		}
@@ -1373,7 +1373,7 @@ namespace nkentseu {
 					a.material = faces[f].material;
 					a.smooth = faces[f].smooth;
 					a.sel = faces[f].sel;
-					a.trait = faces[f].trait;
+					a.stroke = faces[f].stroke;
 					a.origine = faces[f].origine; // R32 : l'adresse suit la meme parente
 					ofaceAttrib->PushBack(a);
 				}
@@ -1404,9 +1404,9 @@ namespace nkentseu {
 		// Voir l'en-tete pour le choix du repere a ROTATION MINIMALE. Le maillage
 		// est bati en polygones (quads entre deux anneaux, plus les bouchons), puis
 		// remis a BuildFromPolygons : une seule porte de construction.
-		bool NkEditMesh::BuildSweep(const NkVec2f *profil, uint32 np, const NkVec3f *chemin, uint32 nc, bool ferme,
+		bool NkEditMesh::BuildSweep(const NkVec2f *profil, uint32 np, const NkVec3f *path, uint32 nc, bool closed,
 									bool bouchons, const NkVec3f *refInitiale) {
-			if (!profil || !chemin || np < 2 || nc < 2)
+			if (!profil || !path || np < 2 || nc < 2)
 				return false;
 			// SENS DU CONTOUR : aire signee (lacet de Gauss). POSITIVE -> on parcourt
 			// le profil a l'envers. Le sens vise est celui du cube du depot, pas celui
@@ -1428,9 +1428,9 @@ namespace nkentseu {
 			NkVector<NkVec3f> T;
 			T.Resize(nc);
 			for (uint32 i = 0; i < nc; ++i) {
-				NkVec3f t = (i == 0)			? (chemin[1] - chemin[0])
-							: (i + 1u == nc)	? (chemin[nc - 1] - chemin[nc - 2])
-												: (chemin[i + 1] - chemin[i - 1]);
+				NkVec3f t = (i == 0)			? (path[1] - path[0])
+							: (i + 1u == nc)	? (path[nc - 1] - path[nc - 2])
+												: (path[i + 1] - path[i - 1]);
 				const float32 l = sqrtf(t.x * t.x + t.y * t.y + t.z * t.z);
 				T[i] = l > 1e-9f ? NkVec3f{t.x / l, t.y / l, t.z / l} : NkVec3f{0.f, 0.f, 1.f};
 			}
@@ -1458,7 +1458,7 @@ namespace nkentseu {
 				if (i > 0) {
 					// DOUBLE REFLEXION : deux reflexions transportent le repere sans
 					// torsion parasite (Wang 2008). C'est trois produits scalaires.
-					const NkVec3f v1 = chemin[i] - chemin[i - 1];
+					const NkVec3f v1 = path[i] - path[i - 1];
 					const float32 c1 = v1.x * v1.x + v1.y * v1.y + v1.z * v1.z;
 					NkVec3f rL = r, tL = T[i - 1];
 					if (c1 > 1e-18f) {
@@ -1482,9 +1482,9 @@ namespace nkentseu {
 				const NkVec3f b{T[i].y * r.z - T[i].z * r.y, T[i].z * r.x - T[i].x * r.z, T[i].x * r.y - T[i].y * r.x};
 				for (uint32 k = 0; k < np; ++k) {
 					NkVertex3D q{};
-					q.pos = {chemin[i].x + r.x * profil[k].x + b.x * profil[k].y,
-							 chemin[i].y + r.y * profil[k].x + b.y * profil[k].y,
-							 chemin[i].z + r.z * profil[k].x + b.z * profil[k].y};
+					q.pos = {path[i].x + r.x * profil[k].x + b.x * profil[k].y,
+							 path[i].y + r.y * profil[k].x + b.y * profil[k].y,
+							 path[i].z + r.z * profil[k].x + b.z * profil[k].y};
 					q.normal = r;
 					q.tangent = T[i];
 					q.uv = {(float32)k / (float32)(np - 1), (float32)i / (float32)(nc - 1)};
@@ -1493,7 +1493,7 @@ namespace nkentseu {
 				}
 			}
 			faceStart.PushBack(0u);
-			const uint32 nSeg = ferme ? np : np - 1u;
+			const uint32 nSeg = closed ? np : np - 1u;
 			for (uint32 i = 0; i + 1u < nc; ++i)
 				for (uint32 k = 0; k < nSeg; ++k) {
 					const uint32 k2 = (k + 1u) % np;
@@ -1504,7 +1504,7 @@ namespace nkentseu {
 					faceVerts.PushBack(d);
 					faceStart.PushBack((uint32)faceVerts.Size());
 				}
-			if (ferme && bouchons) {
+			if (closed && bouchons) {
 				for (uint32 k = 0; k < np; ++k)
 					faceVerts.PushBack(np - 1u - k); // premier anneau, sens inverse
 				faceStart.PushBack((uint32)faceVerts.Size());
@@ -1572,7 +1572,7 @@ namespace nkentseu {
 					// « qui survit » seulement aux operations passant par un AUTRE chemin --
 					// la distinction que ce fichier a deja payee sur `smooth`, et qui ne se
 					// voit pas tant qu'on ne l'exerce pas.
-					fc.trait = faceAttrib[f].trait;
+					fc.stroke = faceAttrib[f].stroke;
 					fc.origine = faceAttrib[f].origine; // R32 : meme parente que le trait
 				}
 				faces.PushBack(fc);
@@ -1634,7 +1634,7 @@ namespace nkentseu {
 			RecomputeNormals();
 			if (phOn) {
 				ph.msRecomputeNormals += chT.Elapsed().ToMilliseconds();
-				ph.appels++;
+				ph.calls++;
 			}
 		}
 
@@ -1660,13 +1660,13 @@ namespace nkentseu {
 			return c * (1.f / (float32)lp.Size());
 		}
 
-		uint32 NkEditMesh::TraceTrait(const NkVec3f &point, float32 rayon, uint8 numero) {
+		uint32 NkEditMesh::TraceStroke(const NkVec3f &point, float32 radius, uint8 numero) {
 		//   RAYON NUL OU NEGATIF = RIEN, ET ON LE DIT PAR LE RETOUR. Marquer la
 		//   face la plus proche « pour faire quelque chose » ferait apparaitre un
 		//   trait la ou le geste n'a rien touche.
-			if (rayon <= 0.f || numero == 0u)
+			if (radius <= 0.f || numero == 0u)
 				return 0u;
-			const float32 r2 = rayon * rayon;
+			const float32 r2 = radius * radius;
 			uint32 n = 0u;
 			for (uint32 f = 0; f < (uint32)faces.Size(); ++f) {
 				if (!faces[f].alive)
@@ -1677,39 +1677,39 @@ namespace nkentseu {
 					continue;
 		//     ADDITIF : on n'efface pas ce qu'un tampon precedent a pose. C'est ce
 		//     qui permet de DESSINER un trait en plusieurs touches.
-				faces[f].trait = numero;
+				faces[f].stroke = numero;
 				++n;
 			}
 			return n;
 		}
 
-		uint32 NkEditMesh::EffaceTrait(uint8 numero) {
+		uint32 NkEditMesh::EraseStroke(uint8 numero) {
 			uint32 n = 0u;
 			for (uint32 f = 0; f < (uint32)faces.Size(); ++f) {
-				if (!faces[f].alive || faces[f].trait == 0u)
+				if (!faces[f].alive || faces[f].stroke == 0u)
 					continue;
-				if (numero != 0u && faces[f].trait != numero)
+				if (numero != 0u && faces[f].stroke != numero)
 					continue;
-				faces[f].trait = 0u;
+				faces[f].stroke = 0u;
 				++n;
 			}
 			return n;
 		}
 
-		uint32 NkEditMesh::CompteTrait(uint8 numero) const {
+		uint32 NkEditMesh::CountStroke(uint8 numero) const {
 			uint32 n = 0u;
 			for (uint32 f = 0; f < (uint32)faces.Size(); ++f)
-				if (faces[f].alive && faces[f].trait == numero)
+				if (faces[f].alive && faces[f].stroke == numero)
 					++n;
 			return n;
 		}
 
-		uint32 NkEditMesh::CompteTraitInterieur(uint8 numero) const {
+		uint32 NkEditMesh::CountInnerStroke(uint8 numero) const {
 			if (numero == 0u)
 				return 0u;
 			uint32 n = 0u;
 			for (uint32 f = 0; f < (uint32)faces.Size(); ++f) {
-				if (!faces[f].alive || faces[f].trait != numero)
+				if (!faces[f].alive || faces[f].stroke != numero)
 					continue;
 				// Le tour de la face : chaque demi-arete a une jumelle, donc une voisine.
 				const NkEmId h0 = faces[f].hedge;
@@ -1717,7 +1717,7 @@ namespace nkentseu {
 					continue;
 				bool toutes = true;
 				NkEmId h = h0;
-				uint32 garde = 0u;
+				uint32 guard = 0u;
 				do {
 					const NkEmId t = hedges[h].twin;
 					// UN BORD COMPTE COMME UNE VOISINE ABSENTE : la face n'est pas
@@ -1725,19 +1725,19 @@ namespace nkentseu {
 					// ferait passer un trait de bord pour un trait solide.
 					if (t == NK_EM_INVALID || hedges[t].face == NK_EM_INVALID ||
 						!faces[hedges[t].face].alive ||
-						faces[hedges[t].face].trait != numero) {
+						faces[hedges[t].face].stroke != numero) {
 						toutes = false;
 						break;
 					}
 					h = hedges[h].next;
-				} while (h != h0 && ++garde < 64u);
+				} while (h != h0 && ++guard < 64u);
 				if (toutes)
 					++n;
 			}
 			return n;
 		}
 
-		uint32 NkEditMesh::SelectionnerTrait(uint8 numero) {
+		uint32 NkEditMesh::SelectStroke(uint8 numero) {
 		//   LA SELECTION PRECEDENTE EST REMPLACEE, PAS COMPLETEE. « Creuse ici »
 		//   designe le trait, pas le trait PLUS ce qui trainait d'avant -- un
 		//   verbe qui s'appliquerait en plus a une ancienne selection ferait des
@@ -1747,9 +1747,9 @@ namespace nkentseu {
 			for (uint32 f = 0; f < (uint32)faces.Size(); ++f) {
 				if (!faces[f].alive)
 					continue;
-				const bool dedans = (faces[f].trait == numero);
-				faces[f].sel = dedans ? 1u : 0u;
-				if (dedans)
+				const bool within = (faces[f].stroke == numero);
+				faces[f].sel = within ? 1u : 0u;
+				if (within)
 					++n;
 			}
 		//   LES SOMMETS SUIVENT LES FACES : les operations lisent la selection de
@@ -1760,7 +1760,7 @@ namespace nkentseu {
 				verts[v].sel = 0u;
 			NkVector<NkEmId> lp;
 			for (uint32 f = 0; f < (uint32)faces.Size(); ++f) {
-				if (!faces[f].alive || faces[f].trait != numero)
+				if (!faces[f].alive || faces[f].stroke != numero)
 					continue;
 				lp.Clear();
 				GetFaceVerts((NkEmId)f, lp);
@@ -2058,10 +2058,10 @@ namespace nkentseu {
 			if (nfAlive == nf && nhAlive == nh) {
 				// INSTRUMENT : combien de fois paie-t-on les DEUX boucles de
 				// cartographie pour decouvrir qu'il n'y a rien a compacter ?
-				NkEmIpPhasesGet().compactRien++;
+				NkEmIpPhasesGet().compactNothing++;
 				return; // rien de mort : on ne recopie pas pour rien
 			}
-			NkEmIpPhasesGet().compactFait++;
+			NkEmIpPhasesGet().compactDone++;
 			NkVector<Hedge> nhv;
 			nhv.Resize(nhAlive);
 			for (uint32 h = 0; h < nh; ++h) {
@@ -2199,19 +2199,19 @@ namespace nkentseu {
 
 			// Fermeture de l'ensemble, en un pas.
 			NkVector<NkEmId> A;
-			NkEmFlatMap dansA((uint32)touchees.Size() * 4u + 16u);
-			auto ajouter = [&](NkEmId h) {
+			NkEmFlatMap insideA((uint32)touchees.Size() * 4u + 16u);
+			auto add = [&](NkEmId h) {
 				if (h == NK_EM_INVALID || h >= (NkEmId)hedges.Size())
 					return;
-				if (dansA.Find((uint64)h))
+				if (insideA.Find((uint64)h))
 					return;
-				dansA.Insert((uint64)h, 1u);
+				insideA.Insert((uint64)h, 1u);
 				A.PushBack(h);
 			};
 			for (uint32 k = 0; k < (uint32)touchees.Size(); ++k) {
-				ajouter(touchees[k]);
+				add(touchees[k]);
 				if (touchees[k] < (NkEmId)hedges.Size())
-					ajouter(hedges[touchees[k]].twin);
+					add(hedges[touchees[k]].twin);
 			}
 			for (uint32 k = 0; k < (uint32)A.Size(); ++k)
 				hedges[A[k]].twin = NK_EM_INVALID;
@@ -2241,11 +2241,11 @@ namespace nkentseu {
 				const uint64 d = C(hedges[hedges[h].next].origin);
 				if (o == d)
 					continue; // arete degeneree
-				const uint32 *trouve = map.Find((d << 32) | o);
-				if (trouve && hedges[*trouve].twin == NK_EM_INVALID) {
-					hedges[h].twin = (NkEmId)*trouve;
-					hedges[*trouve].twin = h;
-				} else if (!trouve) {
+				const uint32 *found = map.Find((d << 32) | o);
+				if (found && hedges[*found].twin == NK_EM_INVALID) {
+					hedges[h].twin = (NkEmId)*found;
+					hedges[*found].twin = h;
+				} else if (!found) {
 					map.Insert((o << 32) | d, (uint32)h);
 				}
 			}
@@ -2459,14 +2459,14 @@ namespace nkentseu {
 				const NkEmId f = selFaces[s];
 				const NkEmId start = faces[f].hedge;
 				NkEmId h = start;
-				uint32 garde = 0;
+				uint32 guard = 0;
 				do {
 					const uint32 o = hedges[h].origin;
 					if (o < nv0 && vmap[o] >= 0)
 						hedges[h].origin = (NkEmId)vmap[o];
 					touchees.PushBack(h); // son sommet d'origine a change
 					h = hedges[h].next;
-				} while (h != start && h != NK_EM_INVALID && ++garde < 100000u);
+				} while (h != start && h != NK_EM_INVALID && ++guard < 100000u);
 			}
 
 			// -- 7. LES PAROIS : un quad par arete de BORD de region --------------
@@ -2476,7 +2476,7 @@ namespace nkentseu {
 				// a une reallocation, et le piege a deja ete paye ailleurs.
 				const uint16 mat = faces[f].material;
 				const uint8 sm = faces[f].smooth;
-				const uint8 tr = faces[f].trait; // LE TRAIT SUIT LA MERE, comme le reste
+				const uint8 tr = faces[f].stroke; // LE TRAIT SUIT LA MERE, comme le reste
 				const uint32 org = faces[f].origine; // R32 : l'origine aussi
 				const uint32 b = selStart[s], e = selStart[s + 1], n = e - b;
 				for (uint32 k = 0; k < n; ++k) {
@@ -2502,7 +2502,7 @@ namespace nkentseu {
 					fa.alive = 1;
 					fa.material = mat; // heritage de la face MERE, comme le chemin actuel
 					fa.smooth = sm;
-					fa.trait = tr;
+					fa.stroke = tr;
 					fa.origine = org;
 					faces.PushBack(fa);
 				}
@@ -2571,7 +2571,7 @@ namespace nkentseu {
 			RecomputeNormals();
 			if (ipOn) {
 				ip.msRecomputeNormals += chI.Elapsed().ToMilliseconds();
-				ip.appels++;
+				ip.calls++;
 			}
 			ApplyVertSel(vsel);
 			return true;
@@ -2960,7 +2960,7 @@ namespace nkentseu {
 			// d'arete repeignait le maillage entier en slot 0 et le rendait FLAT.
 			NkVector<NkEditMesh::FaceAttrib> fa;
 			ToPolygons(pv, fs, fv, &fa);
-			const uint32 faceCountAvant = (fs.Size() > 0) ? (uint32)fs.Size() - 1u : 0u;
+			const uint32 faceCountBefore = (fs.Size() > 0) ? (uint32)fs.Size() - 1u : 0u;
 			// Faces incidentes a chaque arete (par INDICE de sommet, comme selA/selB).
 			// Construit en UNE passe sur les faces emises par ToPolygons : c'est la
 			// meme numerotation que `fa`, donc aucun decalage possible.
@@ -2970,7 +2970,7 @@ namespace nkentseu {
 					const uint32 lo = (a < b) ? a : b, hi = (a < b) ? b : a;
 					return ((uint64)lo << 32) | (uint64)hi;
 				};
-				for (uint32 f = 0; f < faceCountAvant; ++f) {
+				for (uint32 f = 0; f < faceCountBefore; ++f) {
 					const uint32 s0 = fs[f], e0 = fs[f + 1u], n0 = e0 - s0;
 					if (n0 < 2u)
 						continue;
@@ -3031,7 +3031,7 @@ namespace nkentseu {
 					uint16 mats[2];
 					uint8 sms[2];
 					uint8 trs[2];
-					float32 poids[2];
+					float32 weights[2];
 					uint32 nn = 0;
 					const float32 lg = (pv[a].pos - pv[b].pos).Len();
 					if (q) {
@@ -3040,18 +3040,18 @@ namespace nkentseu {
 						if (f0 > 0u && (f0 - 1u) < (uint32)fa.Size()) {
 							mats[nn] = fa[f0 - 1u].material;
 							sms[nn] = fa[f0 - 1u].smooth;
-							poids[nn] = lg;
+							weights[nn] = lg;
 							++nn;
 						}
 						if (f1 > 0u && (f1 - 1u) < (uint32)fa.Size()) {
 							mats[nn] = fa[f1 - 1u].material;
 							sms[nn] = fa[f1 - 1u].smooth;
-							trs[nn] = fa[f1 - 1u].trait;
-							poids[nn] = lg;
+							trs[nn] = fa[f1 - 1u].stroke;
+							weights[nn] = lg;
 							++nn;
 						}
 					}
-					fa.PushBack(EM_AttribFromNeighbours(mats, sms, trs, poids, nn, &perdus));
+					fa.PushBack(EM_AttribFromNeighbours(mats, sms, trs, weights, nn, &perdus));
 				}
 			}
 			const uint32 nfc = (uint32)fs.Size() - 1u;
@@ -3085,7 +3085,7 @@ namespace nkentseu {
 		// NKEditMeshHarness DOIT alors rougir ; s'il reste vert, il ne teste rien.
 		// Lu une seule fois : un getenv par face serait une mesure qui coute.
 		bool NkEditMesh::DeleteSelected(NkEditMesh::DeleteMode mode) {
-			static const bool gardeSelApresSuppr = (getenv("NK_DEL_KEEPSEL") != nullptr);
+			static const bool keepSelAfterDelete = (getenv("NK_DEL_KEEPSEL") != nullptr);
 			NkVector<NkVertex3D> pv;
 			NkVector<uint32> fs, fv;
 			// MATERIAU PAR FACE : transporte a travers le round-trip. Les faces survivantes gardent leur index ; la face supprimee ne laisse rien.
@@ -3142,7 +3142,7 @@ namespace nkentseu {
 						remap[vi] = (int32)nv2.Size();
 						nv2.PushBack(pv[vi]);
 						// APRES UNE SUPPRESSION, LA SELECTION EST VIDE (voir plus bas).
-						vsel.PushBack(gardeSelApresSuppr ? verts[vi].sel : (uint8)0);
+						vsel.PushBack(keepSelAfterDelete ? verts[vi].sel : (uint8)0);
 					}
 					nfv.PushBack((uint32)remap[vi]);
 				}
@@ -3155,7 +3155,7 @@ namespace nkentseu {
 					// deduction depuis les sommets. La laisser allumee rendrait le vidage
 					// des sommets purement decoratif -- un ecran a 0 et un second X qui
 					// supprime quand meme.
-					if (!gardeSelApresSuppr)
+					if (!keepSelAfterDelete)
 						fa.sel = 0;
 					nfm.PushBack(fa);
 				}
@@ -3817,16 +3817,16 @@ namespace nkentseu {
 			// Balayage du DISQUE du sommet plutot que de toutes les aretes : c'est
 			// precisement ce que le cycle disque apporte.
 			if (lo < (uint32)verts.Size()) {
-				const NkEmId tete = verts[lo].diskEdge;
-				NkEmId e = tete;
-				uint32 garde = 0;
+				const NkEmId head = verts[lo].diskEdge;
+				NkEmId e = head;
+				uint32 guard = 0;
 				while (e != NK_EM_INVALID) {
 					if (e < (NkEmId)edges.Size() && edges[e].alive && edges[e].v0 == lo && edges[e].v1 == hi)
 						return e;
 					e = DiskNext(e, lo);
 					// Garde-fou : un cycle rompu ferait tourner l'editeur sans fin,
 					// ce qui est pire qu'une mauvaise reponse — on sort.
-					if (e == tete || ++garde > (uint32)edges.Size() + 4u)
+					if (e == head || ++guard > (uint32)edges.Size() + 4u)
 						break;
 				}
 			}
@@ -3837,13 +3837,13 @@ namespace nkentseu {
 			out.Clear();
 			if (e >= (NkEmId)edges.Size() || !edges[e].alive)
 				return 0;
-			const NkEmId tete = edges[e].hedge;
-			NkEmId h = tete;
-			uint32 garde = 0;
+			const NkEmId head = edges[e].hedge;
+			NkEmId h = head;
+			uint32 guard = 0;
 			while (h != NK_EM_INVALID && h < (NkEmId)hedges.Size()) {
 				out.PushBack(h);
 				h = hedges[h].rNext;
-				if (h == tete || ++garde > (uint32)hedges.Size() + 4u)
+				if (h == head || ++guard > (uint32)hedges.Size() + 4u)
 					break;
 			}
 			return (uint32)out.Size();
@@ -3853,9 +3853,9 @@ namespace nkentseu {
 			out.Clear();
 			if (e >= (NkEmId)edges.Size() || !edges[e].alive)
 				return 0;
-			const NkEmId tete = edges[e].hedge;
-			NkEmId h = tete;
-			uint32 garde = 0;
+			const NkEmId head = edges[e].hedge;
+			NkEmId h = head;
+			uint32 guard = 0;
 			while (h != NK_EM_INVALID) {
 				if (h >= (NkEmId)hedges.Size())
 					break;
@@ -3871,7 +3871,7 @@ namespace nkentseu {
 						out.PushBack(f);
 				}
 				h = hedges[h].rNext;
-				if (h == tete || ++garde > (uint32)hedges.Size() + 4u)
+				if (h == head || ++guard > (uint32)hedges.Size() + 4u)
 					break;
 			}
 			return (uint32)out.Size();
@@ -3909,13 +3909,13 @@ namespace nkentseu {
 			// coin de cube.
 			const uint32 r = VertOwner(v);
 			const uint32 rr = (r < (uint32)verts.Size()) ? r : v;
-			const NkEmId tete = verts[rr].diskEdge;
-			NkEmId e = tete;
-			uint32 garde = 0;
+			const NkEmId head = verts[rr].diskEdge;
+			NkEmId e = head;
+			uint32 guard = 0;
 			while (e != NK_EM_INVALID && e < (NkEmId)edges.Size()) {
 				out.PushBack(e);
 				e = DiskNext(e, rr);
-				if (e == tete || ++garde > (uint32)edges.Size() + 4u)
+				if (e == head || ++guard > (uint32)edges.Size() + 4u)
 					break;
 			}
 			return (uint32)out.Size();
@@ -3954,18 +3954,18 @@ namespace nkentseu {
 		void NkEditMesh::DiskAppend(uint32 r, NkEmId e) {
 			if (r >= (uint32)verts.Size() || e >= (NkEmId)edges.Size())
 				return;
-			const NkEmId tete = verts[r].diskEdge;
-			if (tete == NK_EM_INVALID) {
+			const NkEmId head = verts[r].diskEdge;
+			if (head == NK_EM_INVALID) {
 				verts[r].diskEdge = e;
 				DiskSetNext(e, r, e);
 				DiskSetPrev(e, r, e);
 				return;
 			}
-			const NkEmId queue = DiskPrev(tete, r);
-			DiskSetNext(e, r, tete);
+			const NkEmId queue = DiskPrev(head, r);
+			DiskSetNext(e, r, head);
 			DiskSetPrev(e, r, queue);
 			DiskSetNext(queue, r, e);
-			DiskSetPrev(tete, r, e);
+			DiskSetPrev(head, r, e);
 		}
 
 		// Meme greffe, meme raison d'ordre, pour le cycle radial. La TETE est
@@ -3974,18 +3974,18 @@ namespace nkentseu {
 		void NkEditMesh::RadialAppend(NkEmId e, NkEmId h) {
 			if (e >= (NkEmId)edges.Size() || h >= (NkEmId)hedges.Size())
 				return;
-			const NkEmId tete = edges[e].hedge;
-			if (tete == NK_EM_INVALID) {
+			const NkEmId head = edges[e].hedge;
+			if (head == NK_EM_INVALID) {
 				edges[e].hedge = h;
 				hedges[h].rNext = h;
 				hedges[h].rPrev = h;
 				return;
 			}
-			const NkEmId queue = hedges[tete].rPrev;
-			hedges[h].rNext = tete;
+			const NkEmId queue = hedges[head].rPrev;
+			hedges[h].rNext = head;
 			hedges[h].rPrev = queue;
 			hedges[queue].rNext = h;
-			hedges[tete].rPrev = h;
+			hedges[head].rPrev = h;
 		}
 
 		NkEmId NkEditMesh::AddWireEdge(uint32 a, uint32 b) {
@@ -4004,14 +4004,14 @@ namespace nkentseu {
 			// les aretes. C'est precisement ce que le cycle disque apporte, et ce
 			// balayage etait le second cout lineaire de la fonction.
 			{
-				const NkEmId tete = verts[lo].diskEdge;
-				NkEmId x = tete;
-				uint32 garde = 0;
+				const NkEmId head = verts[lo].diskEdge;
+				NkEmId x = head;
+				uint32 guard = 0;
 				while (x != NK_EM_INVALID && x < (NkEmId)edges.Size()) {
 					if (edges[x].alive && edges[x].v0 == lo && edges[x].v1 == hi)
 						return x; // deja presente (bord de face ou filaire)
 					x = DiskNext(x, lo);
-					if (x == tete || ++garde > (uint32)edges.Size() + 4u)
+					if (x == head || ++guard > (uint32)edges.Size() + 4u)
 						break;
 				}
 			}
@@ -5128,16 +5128,16 @@ namespace nkentseu {
 				// milieu ne touchent que l'arc. Leur donner un attribut « propre »
 				// ferait apparaitre une couture de couleur au milieu d'un chanfrein,
 				// la ou la geometrie est continue.
-				NkEditMesh::FaceAttrib atBande;
+				NkEditMesh::FaceAttrib atBand;
 				{
 					const uint16 mats[2] = {W.faces[W.hedges[h].face].material,
 											W.faces[W.hedges[tw].face].material};
 					const uint8 sms[2] = {W.faces[W.hedges[h].face].smooth,
 										  W.faces[W.hedges[tw].face].smooth};
-					const uint8 trs[2] = {W.faces[W.hedges[h].face].trait, W.faces[W.hedges[tw].face].trait};
-					const float32 poids[2] = {(np[A[0]].pos - np[B[(uint32)seg]].pos).Len(),
+					const uint8 trs[2] = {W.faces[W.hedges[h].face].stroke, W.faces[W.hedges[tw].face].stroke};
+					const float32 weights[2] = {(np[A[0]].pos - np[B[(uint32)seg]].pos).Len(),
 											  (np[A[(uint32)seg]].pos - np[B[0]].pos).Len()};
-					atBande = EM_AttribFromNeighbours(mats, sms, trs, poids, 2u, &perdus);
+					atBand = EM_AttribFromNeighbours(mats, sms, trs, weights, 2u, &perdus);
 				}
 				for (int32 j = 0; j < seg; ++j) {
 					const uint32 st = (uint32)nfv.Size();
@@ -5145,7 +5145,7 @@ namespace nkentseu {
 					pushCorner(st, A[(uint32)j]);
 					pushCorner(st, A[(uint32)(j + 1)]);
 					pushCorner(st, B[(uint32)(seg - j - 1)]);
-					endFace(st, 3u, atBande);
+					endFace(st, 3u, atBand);
 				}
 			}
 			// (c) faces de RACCORD aux sommets (anneau des points autour du sommet, parcouru
@@ -5178,7 +5178,7 @@ namespace nkentseu {
 						if (fh != NK_EM_INVALID && fh < (NkEmId)W.faces.Size() && W.faces[fh].alive) {
 							cmats.PushBack(W.faces[fh].material);
 							csms.PushBack(W.faces[fh].smooth);
-							ctrs.PushBack(W.faces[fh].trait);
+							ctrs.PushBack(W.faces[fh].stroke);
 							// ⚠ VAUT ZERO quand les deux aretes du coin sont chanfreinees
 							// (ptPrev == ptNext, le recul est un point unique). Toutes les
 							// ponderations sont alors nulles et l'indice le plus bas
@@ -5220,7 +5220,7 @@ namespace nkentseu {
 				// UN SEUL attribut pour tout le raccord, eventail compris : un coin de
 				// chanfrein est UNE surface, comme la bande. Les triangles de l'eventail
 				// ne sont qu'une triangulation, pas des faces distinctes pour l'oeil.
-				const NkEditMesh::FaceAttrib atCoin =
+				const NkEditMesh::FaceAttrib atCorner =
 					EM_AttribFromNeighbours(cmats.Data(), csms.Data(), ctrs.Data(), cpoids.Data(), (uint32)cmats.Size(),
 											&perdus);
 				if (rn <= 4u) {
@@ -5228,7 +5228,7 @@ namespace nkentseu {
 					for (uint32 k = 0; k < rn; ++k)
 						nfv.PushBack(rr[k]);
 					nfs.PushBack((uint32)nfv.Size());
-					nfa.PushBack(atCoin);
+					nfa.PushBack(atCorner);
 					continue;
 				}
 				// COIN ARRONDI (bevel à plusieurs segments) : l'anneau est très NON PLAN.
@@ -5269,7 +5269,7 @@ namespace nkentseu {
 						nfv.PushBack(rr[k]);
 						nfv.PushBack(rr[(k + 1u) % rn]);
 						nfs.PushBack((uint32)nfv.Size());
-						nfa.PushBack(atCoin);
+						nfa.PushBack(atCorner);
 					}
 				}
 			}
@@ -6014,7 +6014,7 @@ namespace nkentseu {
 							uint16 mats[2];
 							uint8 sms[2];
 							uint8 trs[2];
-							float32 poids[2];
+							float32 weights[2];
 							uint32 nn = 0;
 							// Les deux voisines partagent le MEME segment : longueurs
 							// egales, donc c'est l'indice le plus bas qui tranche. On passe
@@ -6027,18 +6027,18 @@ namespace nkentseu {
 								if (f0 > 0u && (f0 - 1u) < (uint32)fm.Size()) {
 									mats[nn] = fm[f0 - 1u].material;
 									sms[nn] = fm[f0 - 1u].smooth;
-									poids[nn] = lg;
+									weights[nn] = lg;
 									++nn;
 								}
 								if (f1 > 0u && (f1 - 1u) < (uint32)fm.Size()) {
 									mats[nn] = fm[f1 - 1u].material;
 									sms[nn] = fm[f1 - 1u].smooth;
-									trs[nn] = fm[f1 - 1u].trait;
-									poids[nn] = lg;
+									trs[nn] = fm[f1 - 1u].stroke;
+									weights[nn] = lg;
 									++nn;
 								}
 							}
-							nfm.PushBack(EM_AttribFromNeighbours(mats, sms, trs, poids, nn, &perdus));
+							nfm.PushBack(EM_AttribFromNeighbours(mats, sms, trs, weights, nn, &perdus));
 						}
 					}
 				}
@@ -6160,7 +6160,7 @@ namespace nkentseu {
 			parent.Resize(WFC);
 			for (uint32 i = 0; i < WFC; ++i)
 				parent[i] = i;
-			auto trouver = [&](uint32 x) {
+			auto find = [&](uint32 x) {
 				while (parent[x] != x) {
 					parent[x] = parent[parent[x]]; // compression de chemin
 					x = parent[x];
@@ -6176,7 +6176,7 @@ namespace nkentseu {
 				const NkEmId fa2 = W.hedges[h].face, fb2 = W.hedges[tw].face;
 				if (fa2 == NK_EM_INVALID || fb2 == NK_EM_INVALID || fa2 >= WFC || fb2 >= WFC)
 					continue;
-				const uint32 ra = trouver(fa2), rb = trouver(fb2);
+				const uint32 ra = find(fa2), rb = find(fb2);
 				if (ra != rb)
 					parent[ra] = rb;
 			}
@@ -6189,7 +6189,7 @@ namespace nkentseu {
 				cnt[i] = 0;
 			for (uint32 f = 0; f < WFC; ++f)
 				if (W.faces[f].alive)
-					cnt[trouver(f)]++;
+					cnt[find(f)]++;
 			deb[0] = 0;
 			for (uint32 i = 0; i < WFC; ++i)
 				deb[i + 1u] = deb[i] + cnt[i];
@@ -6203,7 +6203,7 @@ namespace nkentseu {
 			for (uint32 f = 0; f < WFC; ++f) {
 				if (!W.faces[f].alive)
 					continue;
-				const uint32 r = trouver(f), k = fill[r]++;
+				const uint32 r = find(f), k = fill[r]++;
 				// Les DEUX attributs sont ranges par la MEME table de parente et au
 				// meme rang : aucun des deux ne peut se retrouver aligne sur une autre
 				// face que l'autre.
@@ -6276,7 +6276,7 @@ namespace nkentseu {
 				// contour : elle prend le materiau retenu pour cette region.
 				{
 					const NkEmId fh = W.hedges[h0].face;
-					nfm.PushBack((fh != NK_EM_INVALID && fh < WFC) ? attribRegion[trouver(fh)]
+					nfm.PushBack((fh != NK_EM_INVALID && fh < WFC) ? attribRegion[find(fh)]
 																	 : NkEditMesh::FaceAttrib{});
 				}
 				nfs.PushBack((uint32)nfv.Size());
@@ -6685,7 +6685,7 @@ namespace nkentseu {
 					// La matrice du gizmo fait autorite quand elle est la : le geste
 					// enregistre est ALORS exactement celui qui a ete vu.
 					const NkMat4f M =
-						T.aMatrice ? T.matrice : (NkMat4f::Translate(T.translate) * R * S);
+						T.hasMatrix ? T.matrix : (NkMat4f::Translate(T.translate) * R * S);
 					// La reflexion d'un axe : S·M·S. On la compose pour chaque axe
 					// symetrise, donc jusqu'a huit combinaisons -- exactement les
 					// huit octants que Blender traite.
@@ -6703,8 +6703,8 @@ namespace nkentseu {
 					uint32 bouges = 0;
 					for (uint32 i = 0; i < vc; ++i) {
 						// MEME porte de mutation que les brosses : un seul `getenv`, deux sites.
-						const float32 libre = NkSculptMasqueIgnore() ? 1.f : (1.f - m.MaskAt(i));
-						if (libre <= 0.f)
+						const float32 free = NkSculptMaskIgnored() ? 1.f : (1.f - m.MaskAt(i));
+						if (free <= 0.f)
 							continue; // entierement protege : pas un octet
 						const NkVec3f p = m.verts[i].pos;
 						const NkVec3f rel = p - T.pivot;
@@ -6718,7 +6718,7 @@ namespace nkentseu {
 						//    pour une translation le long de X, la moyenne vaut zero, et
 						//    l'anneau reste sur le plan. C'est ce que fait Blender.
 						const float32 kEps = 1e-6f;
-						NkVec3f somme{0.f, 0.f, 0.f};
+						NkVec3f sum{0.f, 0.f, 0.f};
 						uint32 nCombi = 0;
 						for (int32 cx = 0; cx < 2; ++cx) {
 							if (cx == 1 && !(T.symX && rel.x <= kEps))
@@ -6742,15 +6742,15 @@ namespace nkentseu {
 										Mv = refl(Mv, 1);
 									if (cz == 1)
 										Mv = refl(Mv, 2);
-									somme = somme + (T.pivot + (Mv * rel));
+									sum = sum + (T.pivot + (Mv * rel));
 									++nCombi;
 								}
 							}
 						}
 						if (nCombi == 0)
 							continue;
-						const NkVec3f q = somme * (1.f / (float32)nCombi);
-						const NkVec3f d = (q - p) * libre;
+						const NkVec3f q = sum * (1.f / (float32)nCombi);
+						const NkVec3f d = (q - p) * free;
 						if (d.x == 0.f && d.y == 0.f && d.z == 0.f)
 							continue;
 						m.verts[i].pos = p + d;
@@ -6771,14 +6771,14 @@ namespace nkentseu {
 					//    la meme somme. Et l'EXISTENCE du tableau compte aussi : liberer
 					//    la memoire est un changement, meme quand la somme valait deja 0.
 					const bool avaitTableau = m.MaskExists();
-					const float32 avant = m.MaskSum();
+					const float32 before = m.MaskSum();
 					if (maskAll.mode == 1u)
-						m.MaskFillAll(maskAll.poids);
+						m.MaskFillAll(maskAll.weights);
 					else if (maskAll.mode == 2u)
 						m.MaskInvert();
 					else
 						m.MaskClearAll();
-					return (m.MaskExists() != avaitTableau) || (m.MaskSum() != avant);
+					return (m.MaskExists() != avaitTableau) || (m.MaskSum() != before);
 				}
 				case NkMeshEditOp::NK_MeshEditOp_Extrude:
 					return m.ExtrudeSelectedFaces(extrude);
@@ -6825,8 +6825,8 @@ namespace nkentseu {
 				case NkMeshEditOp::NK_MeshEditOp_Shrink_Fatten:
 					return m.ShrinkFattenSelected(shrinkfatten);
 				// (18/11/2026) LE NETTOYAGE : un appel chacune, la logique vit dans NkMeshNettoyage.
-				case NkMeshEditOp::NK_MeshEditOp_Nettoyer_Isoles:
-					return NkEditNettoyerIsoles(m, isoles);
+				case NkMeshEditOp::NK_MeshEditOp_Clean_Isolated:
+					return NkEditCleanIsolated(m, isoles);
 				case NkMeshEditOp::NK_MeshEditOp_Lisser_Aretes:
 					return NkEditLisserAretes(m, lissage);
 				case NkMeshEditOp::NK_MeshEditOp_Projeter_Surface:
@@ -6936,13 +6936,13 @@ namespace nkentseu {
 
 		// ── L'ECHANTILLONNAGE D'UN CHAMP : L'IMPLANTATION, UNE SEULE FOIS ──────
 		// Cf. la declaration dans NkEditMesh.h pour la regle et ses raisons.
-		void NkMaskSampleField(const NkVec3f *src, const float32 *poids, uint32 n, const NkVec3f *dst,
+		void NkMaskSampleField(const NkVec3f *src, const float32 *weights, uint32 n, const NkVec3f *dst,
 							   float32 *out, uint32 m, float32 tol) noexcept {
 			if (!dst || !out || m == 0)
 				return;
 			for (uint32 i = 0; i < m; ++i)
 				out[i] = 0.f;
-			if (!src || !poids || n == 0)
+			if (!src || !weights || n == 0)
 				return;
 			// Maille de la grille : la diagonale de la boite / 64, bornee. Trop fine,
 			// on visite trop de cellules ; trop large, chaque cellule redevient une
@@ -6963,58 +6963,58 @@ namespace nkentseu {
 				diag = 1.f;
 			const float32 cell = diag / 64.f;
 			const float32 invCell = 1.f / cell;
-			struct Cle {
+			struct Key {
 					int32 x, y, z;
 			};
-			auto cleDe = [&](const NkVec3f &p) {
-				Cle k;
+			auto keyOf = [&](const NkVec3f &p) {
+				Key k;
 				k.x = (int32)floorf((p.x - mn.x) * invCell);
 				k.y = (int32)floorf((p.y - mn.y) * invCell);
 				k.z = (int32)floorf((p.z - mn.z) * invCell);
 				return k;
 			};
-			auto hachage = [](const Cle &k) {
+			auto hachage = [](const Key &k) {
 				return (uint64)((uint64)(uint32)(k.x * 73856093) ^ (uint64)(uint32)(k.y * 19349663) ^
 								(uint64)(uint32)(k.z * 83492791));
 			};
 			uint32 cap = 1u;
 			while (cap < n * 2u)
 				cap <<= 1;
-			NkVector<uint64> cles;
-			NkVector<int32> tete;
-			NkVector<int32> suivant;
-			cles.Resize(cap);
-			tete.Resize(cap);
-			suivant.Resize(n);
+			NkVector<uint64> keys;
+			NkVector<int32> head;
+			NkVector<int32> next;
+			keys.Resize(cap);
+			head.Resize(cap);
+			next.Resize(n);
 			for (uint32 i = 0; i < cap; ++i) {
-				cles[i] = 0xFFFFFFFFFFFFFFFFull;
-				tete[i] = -1;
+				keys[i] = 0xFFFFFFFFFFFFFFFFull;
+				head[i] = -1;
 			}
-			auto emplacement = [&](uint64 h) {
+			auto slotOf = [&](uint64 h) {
 				uint32 slot = (uint32)(h & (uint64)(cap - 1u));
-				while (cles[slot] != 0xFFFFFFFFFFFFFFFFull && cles[slot] != h)
+				while (keys[slot] != 0xFFFFFFFFFFFFFFFFull && keys[slot] != h)
 					slot = (slot + 1u) & (cap - 1u);
 				return slot;
 			};
 			for (uint32 i = 0; i < n; ++i) {
-				const uint64 h = hachage(cleDe(src[i]));
-				const uint32 slot = emplacement(h);
-				cles[slot] = h;
-				suivant[i] = tete[slot];
-				tete[slot] = (int32)i;
+				const uint64 h = hachage(keyOf(src[i]));
+				const uint32 slot = slotOf(h);
+				keys[slot] = h;
+				next[i] = head[slot];
+				head[slot] = (int32)i;
 			}
 			// Parcourt les cellules d'un cube de rayon `rayon` autour du point.
-			auto parcourir = [&](const NkVec3f &p, int32 rayon, auto &&visiter) {
-				const Cle k0 = cleDe(p);
-				for (int32 dx = -rayon; dx <= rayon; ++dx)
-					for (int32 dy = -rayon; dy <= rayon; ++dy)
-						for (int32 dz = -rayon; dz <= rayon; ++dz) {
-							const Cle k{k0.x + dx, k0.y + dy, k0.z + dz};
+			auto parcourir = [&](const NkVec3f &p, int32 radius, auto &&visiter) {
+				const Key k0 = keyOf(p);
+				for (int32 dx = -radius; dx <= radius; ++dx)
+					for (int32 dy = -radius; dy <= radius; ++dy)
+						for (int32 dz = -radius; dz <= radius; ++dz) {
+							const Key k{k0.x + dx, k0.y + dy, k0.z + dz};
 							const uint64 h = hachage(k);
-							const uint32 slot = emplacement(h);
-							if (cles[slot] != h)
+							const uint32 slot = slotOf(h);
+							if (keys[slot] != h)
 								continue;
-							for (int32 j = tete[slot]; j >= 0; j = suivant[(uint32)j])
+							for (int32 j = head[slot]; j >= 0; j = next[(uint32)j])
 								visiter((uint32)j);
 						}
 			};
@@ -7025,8 +7025,8 @@ namespace nkentseu {
 				// LOIN des sources doit quand meme trouver ses plus proches, sinon il
 				// naitrait a zero par accident de maillage.
 				float32 best = 1e30f;
-				for (int32 rayon = 1; rayon <= 8 && best > 1e29f; rayon += (rayon < 3 ? 1 : 3))
-					parcourir(p, rayon, [&](uint32 j) {
+				for (int32 radius = 1; radius <= 8 && best > 1e29f; radius += (radius < 3 ? 1 : 3))
+					parcourir(p, radius, [&](uint32 j) {
 						const NkVec3f q = src[j] - p;
 						const float32 d2 = q.x * q.x + q.y * q.y + q.z * q.z;
 						if (d2 < best)
@@ -7038,40 +7038,40 @@ namespace nkentseu {
 				// distance trouvee, donc elle vaut pour un maillage de 1 cm comme de
 				// 10 m. A distance nulle (point conserve), seul lui-meme entre.
 				const float32 dmin = sqrtf(best);
-				const float32 seuil = dmin * (1.f + tol) + epsAbs;
-				const float32 seuil2 = seuil * seuil;
-				float32 somme = 0.f;
+				const float32 threshold = dmin * (1.f + tol) + epsAbs;
+				const float32 threshold2 = threshold * threshold;
+				float32 sum = 0.f;
 				uint32 cnt = 0;
-				for (int32 rayon = 1; rayon <= 8 && cnt == 0; rayon += (rayon < 3 ? 1 : 3))
-					parcourir(p, rayon, [&](uint32 j) {
+				for (int32 radius = 1; radius <= 8 && cnt == 0; radius += (radius < 3 ? 1 : 3))
+					parcourir(p, radius, [&](uint32 j) {
 						const NkVec3f q = src[j] - p;
 						const float32 d2 = q.x * q.x + q.y * q.y + q.z * q.z;
-						if (d2 <= seuil2) {
-							somme += poids[j];
+						if (d2 <= threshold2) {
+							sum += weights[j];
 							++cnt;
 						}
 					});
 				if (cnt > 0)
-					out[v] = somme / (float32)cnt;
+					out[v] = sum / (float32)cnt;
 			}
 		}
 
 		// ── LE REPORT DU MASQUE A TRAVERS UNE OPERATION ────────────────────────
 		// N'est plus qu'un APPELANT de l'echantillonnage : le jour ou la regle
 		// changera, elle changera pour les trois usages a la fois.
-		uint32 NkEditMesh::MaskTransferFrom(const NkEditMesh &avant, float32 tol) {
-			if (!avant.MaskExists() || avant.VertCount() == 0 || VertCount() == 0)
+		uint32 NkEditMesh::MaskTransferFrom(const NkEditMesh &before, float32 tol) {
+			if (!before.MaskExists() || before.VertCount() == 0 || VertCount() == 0)
 				return 0;
 			NkVector<NkVec3f> src, dst;
-			src.Resize(avant.VertCount());
-			for (uint32 i = 0; i < avant.VertCount(); ++i)
-				src[i] = avant.verts[i].pos;
+			src.Resize(before.VertCount());
+			for (uint32 i = 0; i < before.VertCount(); ++i)
+				src[i] = before.verts[i].pos;
 			dst.Resize(VertCount());
 			for (uint32 i = 0; i < VertCount(); ++i)
 				dst[i] = verts[i].pos;
 			NkVector<float32> out;
 			out.Resize(VertCount());
-			NkMaskSampleField(src.Data(), avant.vertMask.Data(), (uint32)src.Size(), dst.Data(),
+			NkMaskSampleField(src.Data(), before.vertMask.Data(), (uint32)src.Size(), dst.Data(),
 							  out.Data(), (uint32)dst.Size(), tol);
 			MaskEnsure();
 			uint32 poses = 0;
@@ -7185,7 +7185,7 @@ namespace nkentseu {
 				// precedents : un lecteur v11 s'arrete avant et lit exactement ce
 				// qu'il lisait hier.
 				w.U8(c.maskAll.mode);
-				w.F32(c.maskAll.poids);
+				w.F32(c.maskAll.weights);
 				// v13 : L'OUTIL TRANSFORM DE SCULPTURE. En fin, comme les douze
 				// paliers precedents.
 				w.F32(c.sculptXform.translate.x);
@@ -7206,23 +7206,23 @@ namespace nkentseu {
 				// v14 : la MATRICE du geste (le gizmo n'a pas d'euler a donner).
 				for (int32 col = 0; col < 4; ++col)
 					for (int32 row = 0; row < 4; ++row)
-						w.F32(c.sculptXform.matrice[col][row]);
-				w.U8(c.sculptXform.aMatrice);
+						w.F32(c.sculptXform.matrix[col][row]);
+				w.U8(c.sculptXform.hasMatrix);
 				// v15 : la SYMETRIE DU MODE au moment du coup de brosse.
 				w.U8(c.sculpt.symX);
 				w.U8(c.sculpt.symY);
 				w.U8(c.sculpt.symZ);
 				// v16 : LE NETTOYAGE, en fin comme les quinze paliers precedents.
-				w.I32(c.isoles.voisins);
-				w.F32(c.isoles.ecartsTypes);
+				w.I32(c.isoles.neighbors);
+				w.F32(c.isoles.standardDeviations);
 				w.I32(c.isoles.passes);
 				w.F32(c.isoles.ilotRelatif);
 				w.F32(c.lissage.sigmaNormales);
-				w.F32(c.lissage.rayonSpatial);
+				w.F32(c.lissage.spatialRadius);
 				w.I32(c.lissage.iterNormales);
 				w.I32(c.lissage.iterSommets);
-				w.F32(c.projMLS.rayonRelatif);
-				w.I32(c.projMLS.ordre);
+				w.F32(c.projMLS.relativeRadius);
+				w.I32(c.projMLS.order);
 			}
 		}
 
@@ -7350,10 +7350,10 @@ namespace nkentseu {
 							const NkEditMesh::FaceAttrib at = attrDe(f);
 							const uint16 mats[2] = {at.material, at.material};
 							const uint8 sms[2] = {at.smooth, at.smooth};
-							const uint8 trs[2] = {at.trait, at.trait};
+							const uint8 trs[2] = {at.stroke, at.stroke};
 							const float32 lg = (ov[ia].pos - ov[ib].pos).Len();
-							const float32 poids[2] = {lg, lg};
-							nfa.PushBack(EM_AttribFromNeighbours(mats, sms, trs, poids, 2u, nullptr));
+							const float32 weights[2] = {lg, lg};
+							nfa.PushBack(EM_AttribFromNeighbours(mats, sms, trs, weights, 2u, nullptr));
 						}
 					}
 				}
@@ -8324,7 +8324,7 @@ namespace nkentseu {
 				// MaskAll, ces valeurs ne sont jamais lues.
 				if (ver >= 12) {
 					c.maskAll.mode = r.U8();
-					c.maskAll.poids = r.F32();
+					c.maskAll.weights = r.F32();
 				}
 				if (ver >= 13) {
 					c.sculptXform.translate.x = r.F32();
@@ -8346,8 +8346,8 @@ namespace nkentseu {
 				if (ver >= 14) {
 					for (int32 col = 0; col < 4; ++col)
 						for (int32 row = 0; row < 4; ++row)
-							c.sculptXform.matrice[col][row] = r.F32();
-					c.sculptXform.aMatrice = r.U8();
+							c.sculptXform.matrix[col][row] = r.F32();
+					c.sculptXform.hasMatrix = r.U8();
 				}
 				if (ver >= 15) {
 					c.sculpt.symX = r.U8();
@@ -8355,16 +8355,16 @@ namespace nkentseu {
 					c.sculpt.symZ = r.U8();
 				}
 				if (ver >= 16) {
-					c.isoles.voisins = r.I32();
-					c.isoles.ecartsTypes = r.F32();
+					c.isoles.neighbors = r.I32();
+					c.isoles.standardDeviations = r.F32();
 					c.isoles.passes = r.I32();
 					c.isoles.ilotRelatif = r.F32();
 					c.lissage.sigmaNormales = r.F32();
-					c.lissage.rayonSpatial = r.F32();
+					c.lissage.spatialRadius = r.F32();
 					c.lissage.iterNormales = r.I32();
 					c.lissage.iterSommets = r.I32();
-					c.projMLS.rayonRelatif = r.F32();
-					c.projMLS.ordre = r.I32();
+					c.projMLS.relativeRadius = r.F32();
+					c.projMLS.order = r.I32();
 				}
 				// ⚠️ ver < 10 : `faceSel` RESTE VIDE, et ce n'est pas un oubli. Une
 				//    session d'hier n'a jamais porte d'intention de face : lui en

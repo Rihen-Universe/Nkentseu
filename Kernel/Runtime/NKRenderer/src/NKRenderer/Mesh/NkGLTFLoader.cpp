@@ -238,12 +238,12 @@ namespace nkentseu {
 						}
 						gn.mesh = (int32)ObjGetInt(*node, "mesh", -1);
 						ObjGetString(*node, "name", gn.name); // optionnel : vide si absent
-						// (08/12/2026, etude-rig-tripo-11, K4) l'os de torsion, en extras du noeud (facultatif).
+						// (08/12/2026, K4) l'os de torsion, en extras du noeud (facultatif).
 						const NkArchiveNode *extrasNoeud = node->FindNode(NkStringView("extras"));
 						if (extrasNoeud && extrasNoeud->IsObject() && extrasNoeud->object) {
 							ObjGetString(*extrasNoeud->object, "twistSource", gn.twistSource);
 							gn.twistFraction = ObjGetFloat(*extrasNoeud->object, "twistFraction", 0.f); // un nombre, pas un tableau
-							// (08/12/2026, etude-rig-tripo-34) l'os d'aide (facultatif, absent sans NK_RIG34_AIDE).
+							// (08/12/2026) l'os d'aide (facultatif, absent sans NK_RIG34_AIDE).
 							ObjGetString(*extrasNoeud->object, "swingSource", gn.swingSource);
 							gn.swingFraction = ObjGetFloat(*extrasNoeud->object, "swingFraction", 0.f);
 						}
@@ -687,19 +687,19 @@ namespace nkentseu {
 			// copie l'image sans la transformer les ecrit tels quels (NkGLTFImage::encodedPng).
 			// Variable d'environnement NK_MUTATION_PNG_REENCODE=1 (contre-epreuve) : rien n'est
 			// garde, l'import revient au re-encodage.
-			void GarderPngOrigine(const uint8 *octets, usize taille, NkGLTFImage &out) {
+			void GarderPngOrigine(const uint8 *bytes, usize size, NkGLTFImage &out) {
 				static const uint8 kSignature[8] = {0x89u, 0x50u, 0x4Eu, 0x47u, 0x0Du, 0x0Au, 0x1Au, 0x0Au};
-				if (!out.valid || !octets || taille < 8u)
+				if (!out.valid || !bytes || size < 8u)
 					return;
 				const char *mut = env::GetEnvVar("NK_MUTATION_PNG_REENCODE"); // (28/11, sans-std) etait getenv
 				if (mut && mut[0] == '1')
 					return;
 				for (uint32 i = 0; i < 8u; ++i) {
-					if (octets[i] != kSignature[i])
+					if (bytes[i] != kSignature[i])
 						return;
 				}
-				out.encodedPng.Resize((nk_size)taille);
-				memcpy(out.encodedPng.Data(), octets, (size_t)taille);
+				out.encodedPng.Resize((nk_size)size);
+				memcpy(out.encodedPng.Data(), bytes, (size_t)size);
 			}
 
 			// Decode une image glTF (entry de images[]) en RGBA8 dans out.decoded.
@@ -760,16 +760,16 @@ namespace nkentseu {
 				}
 			}
 
-			// (02/12/2026, noge-rendu-8) LA MUTATION DE L'ENROULEMENT (voir LoadGLTF, « L'ENROULEMENT DU DÉPÔT ») :
+			// (02/12/2026) LA MUTATION DE L'ENROULEMENT (voir LoadGLTF, « L'ENROULEMENT DU DÉPÔT ») :
 			// NK_IMPORT_GLTF_SANS_ENROULEMENT=1 garde l'ordre du fichier, comme avant (la contre-épreuve). Le nom est
 			// celui qu'avait la mutation de l'import de NKCraft (NkImpRetournerEnroulement), pour que ses bancs
 			// gardent leur contre-épreuve. Lue une fois.
-			bool GLTFOrdreDuFichier() {
-				static const bool sOrdre = [] {
+			bool GLTFFileOrder() {
+				static const bool sOrder = [] {
 					const char *v = env::GetEnvVar("NK_IMPORT_GLTF_SANS_ENROULEMENT");
 					return v != nullptr && v[0] == '1';
 				}();
-				return sOrdre;
+				return sOrder;
 			}
 
 		} // namespace
@@ -965,7 +965,7 @@ namespace nkentseu {
 					const RawBuffer *weightBuf = primSkinned ? bufOf(aWeight) : nullptr;
 					if (!jointBuf || !weightBuf)
 						primSkinned = false;
-					// (08/12/2026, etude-rig-tripo-8) JOINTS_1 / WEIGHTS_1 : les influences 5 a 8 (glTF le permet).
+					// (08/12/2026) JOINTS_1 / WEIGHTS_1 : les influences 5 a 8 (glTF le permet).
 					AccessorInfo aJoint1 = ResolveAccessor(*accessors, *bufferViews, ObjGetInt(attrs, "JOINTS_1", -1));
 					AccessorInfo aWeight1 = ResolveAccessor(*accessors, *bufferViews, ObjGetInt(attrs, "WEIGHTS_1", -1));
 					const bool second = primSkinned && aJoint1.valid && aWeight1.valid && aJoint1.compCount >= 4 && aWeight1.compCount >= 4;
@@ -1057,12 +1057,12 @@ namespace nkentseu {
 							// ⚠️ CONDITION DE RETRAIT : cette compensation disparait le jour ou
 							//    le nuanceur separe les deux espaces (un decodage pour la
 							//    texture et la teinte, aucun pour la couleur de sommet).
-							auto versSrgb = [](float32 x) {
+							auto toSrgb = [](float32 x) {
 								return x <= 0.0031308f ? 12.92f * x : 1.055f * powf(x, 1.f / 2.4f) - 0.055f;
 							};
-							v.color = PackRGBA8((uint8)(clamp01(versSrgb(clamp01(r))) * 255.f + 0.5f),
-												(uint8)(clamp01(versSrgb(clamp01(g))) * 255.f + 0.5f),
-												(uint8)(clamp01(versSrgb(clamp01(b))) * 255.f + 0.5f),
+							v.color = PackRGBA8((uint8)(clamp01(toSrgb(clamp01(r))) * 255.f + 0.5f),
+												(uint8)(clamp01(toSrgb(clamp01(g))) * 255.f + 0.5f),
+												(uint8)(clamp01(toSrgb(clamp01(b))) * 255.f + 0.5f),
 												(uint8)(clamp01(a) * 255.f + 0.5f)); // l'alpha n'est PAS une couleur
 						} else {
 							v.color = PackRGBA8(255, 255, 255, 255);
@@ -1119,7 +1119,7 @@ namespace nkentseu {
 							sv.boneWeight[2] = w2;
 							sv.boneWeight[3] = w3;
 							out.skinnedVertices.PushBack(sv);
-							// (08/12/2026, etude-rig-tripo-8) Le second jeu (JOINTS_1, WEIGHTS_1), s'il existe.
+							// (08/12/2026) Le second jeu (JOINTS_1, WEIGHTS_1), s'il existe.
 							if (jointBuf1 != nullptr && weightBuf1 != nullptr) {
 								while (out.extraJoints.Size() + 4u < out.skinnedVertices.Size() * 4u) {
 									out.extraJoints.PushBack(0.f);
@@ -1224,10 +1224,10 @@ namespace nkentseu {
 					// suit l'ordre du fichier, donc sort du volume). Les sommets et les normales ne changent pas. Les
 					// correctifs d'aval sont retirés en même temps et gardés en commentaire (NkMobilier.cpp,
 					// NkModelerImport.h). Banc : NkIleDemo --banc=enroulement, e6 (et e4, le mobilier).
-					// MUTATION : NK_IMPORT_GLTF_SANS_ENROULEMENT=1, l'ordre du fichier (GLTFOrdreDuFichier).
+					// MUTATION : NK_IMPORT_GLTF_SANS_ENROULEMENT=1, l'ordre du fichier (GLTFFileOrder).
 					// Limite connue, non traitée ici : un noeud CUIT de déterminant négatif (miroir) renverse encore
 					// l'enroulement (la norme le demande) ; aucun fichier mesuré n'en porte.
-					if (!GLTFOrdreDuFichier()) {
+					if (!GLTFFileOrder()) {
 						for (uint32 ii = 0; ii + 2 < idxCount; ii += 3) {
 							const uint32 echange = out.indices[firstIndex + ii + 1];
 							out.indices[firstIndex + ii + 1] = out.indices[firstIndex + ii + 2];
@@ -1609,7 +1609,7 @@ namespace nkentseu {
 									if (gc.times[k] > ga.duration)
 										ga.duration = gc.times[k];
 								}
-								gc.interpFichier = gc.interp;
+								gc.fileInterp = gc.interp;
 								if (gc.interp == NkGLTFInterp::NK_GLTFInterp_Cubicspline)
 									gc.interp = NkGLTFInterp::NK_GLTFInterp_Linear;
 								ga.channels.PushBack(traits::NkMove(gc));
@@ -1646,7 +1646,7 @@ namespace nkentseu {
 								if (gc.times[k] > ga.duration)
 									ga.duration = gc.times[k];
 							}
-							gc.interpFichier = gc.interp;
+							gc.fileInterp = gc.interp;
 							if (gc.interp == NkGLTFInterp::NK_GLTFInterp_Cubicspline)
 								gc.interp = NkGLTFInterp::NK_GLTFInterp_Linear;
 							ga.channels.PushBack(traits::NkMove(gc));

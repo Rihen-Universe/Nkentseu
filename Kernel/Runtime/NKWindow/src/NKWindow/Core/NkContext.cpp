@@ -112,10 +112,10 @@ namespace nkentseu {
 		}
 
 		static bool NkIsSurfaceOnlyApi(graphics::NkGraphicsApi api) {
-			return api == graphics::NkGraphicsApi::NK_GFX_API_VULKAN ||
-				   api == graphics::NkGraphicsApi::NK_GFX_API_DX11 || api == graphics::NkGraphicsApi::NK_GFX_API_DX12 ||
-				   api == graphics::NkGraphicsApi::NK_GFX_API_METAL ||
-				   api == graphics::NkGraphicsApi::NK_GFX_API_SOFTWARE;
+			return api == graphics::NkGraphicsApi::NK_GraphicsApi_Vulkan ||
+				   api == graphics::NkGraphicsApi::NK_GraphicsApi_DX11 || api == graphics::NkGraphicsApi::NK_GraphicsApi_DX12 ||
+				   api == graphics::NkGraphicsApi::NK_GraphicsApi_Metal ||
+				   api == graphics::NkGraphicsApi::NK_GraphicsApi_Software;
 		}
 
 		static bool NkShouldRequestExplicitGL(const NkContextConfig &config) {
@@ -224,7 +224,7 @@ namespace nkentseu {
 				case NkContextProfile::NK_ContextProfile_Compatibility:
 					profileMask = kWglContextCompatibilityBit;
 					break;
-				case NkContextProfile::NK_ContextProfile_Es:
+				case NkContextProfile::NK_ContextProfile_ES:
 					profileMask = kWglContextEs2ProfileBit;
 					break;
 				default:
@@ -378,7 +378,7 @@ namespace nkentseu {
 				case NkContextProfile::NK_ContextProfile_Compatibility:
 					profileMask = kGlxContextCompatibilityBit;
 					break;
-				case NkContextProfile::NK_ContextProfile_Es:
+				case NkContextProfile::NK_ContextProfile_ES:
 					profileMask = kGlxContextEs2ProfileBit;
 					break;
 				default:
@@ -771,7 +771,7 @@ namespace nkentseu {
 				NkSetContextError(context, 1153, "eglInitialize failed (Wayland).");
 				return false;
 			}
-			const bool isES = (context.config.profile == NkContextProfile::NK_ContextProfile_Es);
+			const bool isES = (context.config.profile == NkContextProfile::NK_ContextProfile_ES);
 			if (eglBindAPI(isES ? EGL_OPENGL_ES_API : EGL_OPENGL_API) != EGL_TRUE) {
 				if (!externalDisplay)
 					eglTerminate(eglDisplay);
@@ -983,7 +983,7 @@ namespace nkentseu {
 #else
 			NkSetContextError(context, 1402,
 							  "Compilation Objective-C requise pour NSOpenGLContext (macOS). "
-							  "Utiliser un fichier .mm ou passer à Metal (NK_GFX_API_METAL).");
+							  "Utiliser un fichier .mm ou passer à Metal (NK_GraphicsApi_Metal).");
 			return false;
 #endif // __OBJC__
 
@@ -1020,7 +1020,7 @@ namespace nkentseu {
 #else
 			NkSetContextError(context, 1501,
 							  "Compilation Objective-C requise pour EAGLContext (iOS). "
-							  "Utiliser un fichier .mm ou passer à Metal (NK_GFX_API_METAL).");
+							  "Utiliser un fichier .mm ou passer à Metal (NK_GraphicsApi_Metal).");
 			return false;
 #endif // __OBJC__
 
@@ -1091,7 +1091,7 @@ namespace nkentseu {
 
 	void NkContextResetHints() {
 		gHints = {};
-		gHints.api = graphics::NkGraphicsApi::NK_GFX_API_OPENGL;
+		gHints.api = graphics::NkGraphicsApi::NK_GraphicsApi_OpenGL;
 		gHints.versionMajor = 3;
 		gHints.versionMinor = 3;
 		gHints.profile = NkContextProfile::NK_ContextProfile_Core;
@@ -1141,8 +1141,8 @@ namespace nkentseu {
 	void NkContextWindowHint(NkContextHint hint, int32 value) {
 		switch (hint) {
 			case NkContextHint::NK_ContextHint_API:
-				if (value >= static_cast<int32>(graphics::NkGraphicsApi::NK_GFX_API_NONE) &&
-					value < static_cast<int32>(graphics::NkGraphicsApi::NK_GFX_API_MAX))
+				if (value >= static_cast<int32>(graphics::NkGraphicsApi::NK_GraphicsApi_None) &&
+					value < static_cast<int32>(graphics::NkGraphicsApi::NK_GraphicsApi_Max))
 					gHints.api = static_cast<graphics::NkGraphicsApi>(value);
 				break;
 			case NkContextHint::NK_ContextHint_Version_Major:
@@ -1155,7 +1155,7 @@ namespace nkentseu {
 				break;
 			case NkContextHint::NK_ContextHint_Profile:
 				if (value >= static_cast<int32>(NkContextProfile::NK_ContextProfile_Any) &&
-					value <= static_cast<int32>(NkContextProfile::NK_ContextProfile_Es))
+					value <= static_cast<int32>(NkContextProfile::NK_ContextProfile_ES))
 					gHints.profile = static_cast<NkContextProfile>(value);
 				break;
 			case NkContextHint::NK_ContextHint_Debug:
@@ -1217,7 +1217,7 @@ namespace nkentseu {
 	}
 
 	void NkContextApplyWindowHints(NkWindowConfig &config) {
-		if (gHints.api != graphics::NkGraphicsApi::NK_GFX_API_OPENGL)
+		if (gHints.api != graphics::NkGraphicsApi::NK_GraphicsApi_OpenGL)
 			return;
 		ApplyGlxVisualHint(gHints, config);
 	}
@@ -1254,7 +1254,7 @@ namespace nkentseu {
 			return true;
 		}
 
-		if (outContext.config.api != graphics::NkGraphicsApi::NK_GFX_API_OPENGL) {
+		if (outContext.config.api != graphics::NkGraphicsApi::NK_GraphicsApi_OpenGL) {
 			NkSetContextError(outContext, 1203,
 							  "Seul OpenGL utilise le mode contexte natif dans NKWindow. "
 							  "Vulkan/Metal/DX utilisent le mode surface-only.");
@@ -1274,7 +1274,7 @@ namespace nkentseu {
 		}
 
 		if (context.mode == NkContextMode::NK_ContextMode_Graphics_Context &&
-			context.config.api == graphics::NkGraphicsApi::NK_GFX_API_OPENGL) {
+			context.config.api == graphics::NkGraphicsApi::NK_GraphicsApi_OpenGL) {
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
 			HDC hdc = static_cast<HDC>(context.nativeDeviceContext);
 			HGLRC rc = static_cast<HGLRC>(context.nativeContext);
@@ -1355,7 +1355,7 @@ namespace nkentseu {
 			return false;
 		if (context.mode == NkContextMode::NK_ContextMode_Surface_Only)
 			return true;
-		if (context.config.api != graphics::NkGraphicsApi::NK_GFX_API_OPENGL) {
+		if (context.config.api != graphics::NkGraphicsApi::NK_GraphicsApi_OpenGL) {
 			NkSetContextError(context, 1301, "MakeCurrent disponible seulement pour OpenGL.");
 			return false;
 		}
@@ -1458,7 +1458,7 @@ namespace nkentseu {
 			return;
 		if (context.mode == NkContextMode::NK_ContextMode_Surface_Only)
 			return;
-		if (context.config.api != graphics::NkGraphicsApi::NK_GFX_API_OPENGL)
+		if (context.config.api != graphics::NkGraphicsApi::NK_GraphicsApi_OpenGL)
 			return;
 
 #if defined(NKENTSEU_PLATFORM_WINDOWS)

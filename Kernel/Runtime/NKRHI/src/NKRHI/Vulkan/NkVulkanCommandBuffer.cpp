@@ -51,14 +51,14 @@ namespace nkentseu {
 			return false;
 		}
 		mRecording = true;
-		mJeuxRejetes = 0; // (trr23)
-		mPasseRejetee = false;
+		mRejectedSets = 0; // (trr23)
+		mPassRejected = false;
 		if (mDev) // (18/11/2026) le chrono GPU : la remise a zero de la tranche de l'image, hors passe de rendu
 			mDev->VkChronoDebutCommandes(mCmdBuf);
 		return true;
 	}
 
-	// (18/11/2026, temps-reel-realiste-3) le chrono GPU : pair = debut du chrono idx / 2, impair = sa fin
+	// (18/11/2026) le chrono GPU : pair = debut du chrono idx / 2, impair = sa fin
 	void NkVulkanCommandBuffer::WriteTimestamp(uint32 idx) {
 		if (mDev && mRecording)
 			mDev->VkChronoEcrire(mCmdBuf, idx);
@@ -82,9 +82,9 @@ namespace nkentseu {
 		if (vkFb == VK_NULL_HANDLE)
 			return false;
 		// (02/12/2026, trr23) une cible detruite encore liee : la passe est REFUSEE (le VkFramebuffer garde une vue
-		// liberee) ; ses traces sont sautes et EndRenderPass ne ferme rien. NkLiaisonsOrphelines.h.
-		if (!mDev->FramebufferUtilisable(fb.id)) {
-			mPasseRejetee = true;
+		// liberee) ; ses traces sont sautes et EndRenderPass ne ferme rien. NkOrphanBindings.h.
+		if (!mDev->FramebufferUsable(fb.id)) {
+			mPassRejected = true;
 			return false;
 		}
 
@@ -131,13 +131,13 @@ namespace nkentseu {
 		vkCmdBeginRenderPass(mCmdBuf, &rpbi, VK_SUBPASS_CONTENTS_INLINE);
 		// (12/11/2026, MSAA) les echantillons de la passe : BindGraphicsPipeline y accorde le pipeline
 		mPasseHandle = rp.IsValid() ? rp : mDev->GetFramebufferRenderPass(fb);
-		mPasseEchantillons = rp.IsValid() ? mDev->GetVkRenderPassSamples(rp.id) : mDev->GetVkFramebufferSamples(fb.id);
+		mPassSamples = rp.IsValid() ? mDev->GetVkRenderPassSamples(rp.id) : mDev->GetVkFramebufferSamples(fb.id);
 		return true;
 	}
 
 	void NkVulkanCommandBuffer::EndRenderPass() {
-		if (mPasseRejetee) { // (trr23) la passe refusee n'a rien ouvert
-			mPasseRejetee = false;
+		if (mPassRejected) { // (trr23) la passe refusee n'a rien ouvert
+			mPassRejected = false;
 			return;
 		}
 		vkCmdEndRenderPass(mCmdBuf);
@@ -204,14 +204,14 @@ namespace nkentseu {
 	void NkVulkanCommandBuffer::BindGraphicsPipeline(NkPipelineHandle p) {
 		// (12/11/2026, MSAA) un pipeline cree pour d'autres echantillons que ceux de la passe courante : sa
 		// variante a ces echantillons (creee une fois par le dorsal) -- en 1x partout, rien ne change
-		if (mPasseEchantillons > 1 || mDev->GetVkPipelineSamples(p.id) > 1)
-			if (mDev->GetVkPipelineSamples(p.id) != mPasseEchantillons)
-				p = mDev->VariantePipelineEchantillons(p, mPasseEchantillons, mPasseHandle);
+		if (mPassSamples > 1 || mDev->GetVkPipelineSamples(p.id) > 1)
+			if (mDev->GetVkPipelineSamples(p.id) != mPassSamples)
+				p = mDev->PipelineSampleVariant(p, mPassSamples, mPasseHandle);
 		const VkPipeline vkp = mDev->GetVkPipeline(p.id);
 		if (vkp == VK_NULL_HANDLE) {
-			static bool dit = false;
-			if (!dit) {
-				dit = true;
+			static bool reported = false;
+			if (!reported) {
+				reported = true;
 				logger.Errorf("[NkRHI_VK][ERR] BindGraphicsPipeline : pipeline id=%llu INTROUVABLE — non lie. "
 						  "Lier VK_NULL_HANDLE est un comportement indefini ; le tirage qui suit "
 						  "ne dessinera rien. (dit une seule fois)\n",
@@ -227,9 +227,9 @@ namespace nkentseu {
 	void NkVulkanCommandBuffer::BindComputePipeline(NkPipelineHandle p) {
 		const VkPipeline vkp = mDev->GetVkPipeline(p.id);
 		if (vkp == VK_NULL_HANDLE) {
-			static bool dit = false;
-			if (!dit) {
-				dit = true;
+			static bool reported = false;
+			if (!reported) {
+				reported = true;
 				logger.Errorf("[NkRHI_VK][ERR] BindComputePipeline : pipeline id=%llu INTROUVABLE — non lie. "
 						  "(dit une seule fois)\n",
 						  (unsigned long long)p.id);
@@ -243,13 +243,13 @@ namespace nkentseu {
 
 	void NkVulkanCommandBuffer::BindDescriptorSet(NkDescSetHandle set, uint32 idx, uint32 *off, uint32 cnt) {
 		// (02/12/2026, trr23) un jeu qui lie une ressource detruite est REFUSE (jamais lie : sa vue est liberee) ; les
-		// traces qui suivent sont sautes jusqu'a une liaison saine au meme indice. NkLiaisonsOrphelines.h.
+		// traces qui suivent sont sautes jusqu'a une liaison saine au meme indice. NkOrphanBindings.h.
 		const uint32 bit = idx < 32 ? (1u << idx) : 0u;
-		if (!mDev->JeuUtilisable(set.id)) {
-			mJeuxRejetes |= bit;
+		if (!mDev->SetUsable(set.id)) {
+			mRejectedSets |= bit;
 			return;
 		}
-		mJeuxRejetes &= ~bit;
+		mRejectedSets &= ~bit;
 		VkDescriptorSet ds = mDev->GetVkDescSet(set.id);
 		auto bp = mIsCompute ? VK_PIPELINE_BIND_POINT_COMPUTE : VK_PIPELINE_BIND_POINT_GRAPHICS;
 		vkCmdBindDescriptorSets(mCmdBuf, bp, mBoundLayout, idx, 1, &ds, cnt, off);
@@ -317,38 +317,38 @@ namespace nkentseu {
 	// ── Draw (les publiques comptent dans NkICommandBuffer, patron NVI) ──────────
 	// (02/12/2026, trr23) chaque trace et chaque envoi est saute tant qu'un jeu refuse ou une passe refusee tient
 	void NkVulkanCommandBuffer::DrawImpl(uint32 v, uint32 i, uint32 fv, uint32 fi) {
-		if (mJeuxRejetes != 0 || mPasseRejetee)
+		if (mRejectedSets != 0 || mPassRejected)
 			return;
 		vkCmdDraw(mCmdBuf, v, i, fv, fi);
 	}
 
 	void NkVulkanCommandBuffer::DrawIndexedImpl(uint32 idx, uint32 inst, uint32 fi, int32 vo, uint32 fInst) {
-		if (mJeuxRejetes != 0 || mPasseRejetee)
+		if (mRejectedSets != 0 || mPassRejected)
 			return;
 		vkCmdDrawIndexed(mCmdBuf, idx, inst, fi, vo, fInst);
 	}
 
 	void NkVulkanCommandBuffer::DrawIndirectImpl(NkBufferHandle buf, uint64 off, uint32 cnt, uint32 stride) {
-		if (mJeuxRejetes != 0 || mPasseRejetee)
+		if (mRejectedSets != 0 || mPassRejected)
 			return;
 		vkCmdDrawIndirect(mCmdBuf, mDev->GetVkBuffer(buf.id), off, cnt, stride);
 	}
 
 	void NkVulkanCommandBuffer::DrawIndexedIndirectImpl(NkBufferHandle buf, uint64 off, uint32 cnt, uint32 stride) {
-		if (mJeuxRejetes != 0 || mPasseRejetee)
+		if (mRejectedSets != 0 || mPassRejected)
 			return;
 		vkCmdDrawIndexedIndirect(mCmdBuf, mDev->GetVkBuffer(buf.id), off, cnt, stride);
 	}
 
 	// ── Compute ───────────────────────────────────────────────────────────────────
 	void NkVulkanCommandBuffer::Dispatch(uint32 gx, uint32 gy, uint32 gz) {
-		if (mJeuxRejetes != 0)
+		if (mRejectedSets != 0)
 			return;
 		vkCmdDispatch(mCmdBuf, gx, gy, gz);
 	}
 
 	void NkVulkanCommandBuffer::DispatchIndirect(NkBufferHandle buf, uint64 off) {
-		if (mJeuxRejetes != 0)
+		if (mRejectedSets != 0)
 			return;
 		vkCmdDispatchIndirect(mCmdBuf, mDev->GetVkBuffer(buf.id), off);
 	}

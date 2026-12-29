@@ -89,7 +89,7 @@ namespace nkentseu {
 				uint32 turnsMax = 20;	///< les reponses du modele dans une demande
 				uint32 budget = 24000u; ///< les caracteres envoyes (hors images et outils) : l'ancien se resume
 				bool reduced = false;	///< les outils essentiels seulement, pour un petit modele
-				bool onPlace = false;	///< calcule sans autre fil (un banc, un serveur)
+				bool inPlace = false;	///< calcule sans autre fil (un banc, un serveur)
 				NkString context;		///< ce que l'application sait et que la matiere ne dit pas : l'objet choisi
 				NkTexTooling tools; ///< la table des outils appliquee a l'atelier
 

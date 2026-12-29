@@ -10,7 +10,7 @@
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
 
 #include "NkDXContext.h"
-#include "NKPlatform/NkEnv.h" // (03/12/2026, antialiasing-4) la contre-epreuve NK_LISSAGE_MUTATION de la capture
+#include "NKPlatform/NkEnv.h" // (03/12/2026) la contre-epreuve NK_LISSAGE_MUTATION de la capture
 #include <cstdio>
 
 #pragma comment(lib, "d3d12.lib")
@@ -447,7 +447,7 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	// (03/12/2026, antialiasing-4) LA CAPTURE : garder l'image presentee, puis la lire
+	// (03/12/2026) LA CAPTURE : garder l'image presentee, puis la lire
 	// =============================================================================
 	void NkDX12Context::KeepLastFrame(bool keep) {
 		const char *m = nkentseu::env::GetEnvVar("NK_LISSAGE_MUTATION");
@@ -736,7 +736,7 @@ namespace nkentseu {
 		NK_DX12_LOG("Shutting down...");
 
 		FlushGPU();
-		mReadback.Reset(); // (antialiasing-4) le tampon de la capture
+		mReadback.Reset(); // le tampon de la capture
 		mKeptImage = false;
 		DestroySwapchainDependents();
 
@@ -844,7 +844,7 @@ namespace nkentseu {
 			return;
 		}
 
-		// (03/12/2026, antialiasing-4) la capture : l'image gardee AVANT sa presentation (KeepLastFrame).
+		// (03/12/2026) la capture : l'image gardee AVANT sa presentation (KeepLastFrame).
 		if (mKeepImage) {
 			CopyForCapture(frame);
 		}
@@ -931,7 +931,7 @@ namespace nkentseu {
 	}
 
 	NkGraphicsApi NkDX12Context::GetApi() const {
-		return NkGraphicsApi::NK_GFX_API_DX12;
+		return NkGraphicsApi::NK_GraphicsApi_DX12;
 	}
 
 	NkContextDesc NkDX12Context::GetDesc() const {
@@ -948,7 +948,7 @@ namespace nkentseu {
 
 	NkContextInfo NkDX12Context::GetInfo() const {
 		NkContextInfo i;
-		i.api = NkGraphicsApi::NK_GFX_API_DX12;
+		i.api = NkGraphicsApi::NK_GraphicsApi_DX12;
 		i.renderer = mData.renderer;
 		i.vendor = mData.vendor;
 		i.version = "DirectX 12";

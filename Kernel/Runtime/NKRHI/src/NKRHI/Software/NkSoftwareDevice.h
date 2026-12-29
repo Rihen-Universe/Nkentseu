@@ -1166,7 +1166,7 @@ namespace nkentseu {
 			}
 
 			NkGraphicsApi GetApi() const override {
-				return NkGraphicsApi::NK_GFX_API_SOFTWARE;
+				return NkGraphicsApi::NK_GraphicsApi_Software;
 			}
 
 			const NkDeviceCaps &GetCaps() const override {

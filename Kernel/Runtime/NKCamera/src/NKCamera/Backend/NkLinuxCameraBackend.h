@@ -217,7 +217,7 @@ namespace nkentseu {
 				mHeight = fmt.fmt.pix.height;
 				mFPS = config.fps;
 				mFormat = (fmt.fmt.pix.pixelformat == V4L2_PIX_FMT_YUYV) ? NkPixelFormat::NK_PixelFormat_Yuyv
-																		 : NkPixelFormat::NK_PixelFormat_Mjpeg;
+																		 : NkPixelFormat::NK_PixelFormat_MJPEG;
 
 				// FPS
 				struct v4l2_streamparm parm = {};
@@ -839,7 +839,7 @@ namespace nkentseu {
 				NkSnprintf(name, sizeof(name), "frame_%06u", frameIdx); // std::snprintf avant corr-nkcamera
 				const NkString basePath = mRecordImageDir + "/" + NkString(name);
 
-				if (frame.format == NkPixelFormat::NK_PixelFormat_Mjpeg) {
+				if (frame.format == NkPixelFormat::NK_PixelFormat_MJPEG) {
 					const NkString jpgPath = basePath + ".jpg";
 					// Avant corr-nkcamera (la bibliothèque C) :
 					// FILE *fp = std::fopen(jpgPath.CStr(), "wb");

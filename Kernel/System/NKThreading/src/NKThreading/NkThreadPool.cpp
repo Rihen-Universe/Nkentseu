@@ -34,6 +34,7 @@
 #include "NKCore/NkTraits.h"
 #include "NKPlatform/NkCPUFeatures.h"
 #include "NKThreading/NkConditionVariable.h"
+#include "NKThreading/NkCrochetAttente.h" // (25/12/2026) le geste pendant l'attente de Join (chargement Android)
 #include "NKThreading/NkThread.h"
 #include "NKContainers/Sequential/NkVector.h"
 
@@ -280,6 +281,26 @@ namespace nkentseu {
 				}
 			}
 
+			// (25/12/2026) Un crochet d'attente posé (NkCrochetAttente.h : le chargement d'une application Android) :
+			// on attend par tranches de 25 ms et on l'appelle entre deux tranches, verrou rendu. Sans crochet : l'attente
+			// d'avant, telle quelle.
+			const NkCrochetAttente crochet = NkGetWaitHook();
+			if (crochet != nullptr) {
+				for (;;) {
+					{
+						NkScopedLockMutex lock(mMutex);
+						if (mQueue.Empty() && mActiveWorkers == 0u) {
+							return;
+						}
+						(void)mIdle.WaitFor(lock, 25u);
+						if (mQueue.Empty() && mActiveWorkers == 0u) {
+							return;
+						}
+					}
+					crochet();
+				}
+			}
+
 			NkScopedLockMutex lock(mMutex);
 			while (!mQueue.Empty() || mActiveWorkers > 0u) {
 				mIdle.Wait(lock);
@@ -346,7 +367,7 @@ namespace nkentseu {
 			return mNumWorkers;
 		}
 
-		// (19/11/2026, temps-reel-realiste-9) la priorite de tous les workers (un groupe de fond passe sous le fil de l'image)
+		// (19/11/2026) la priorite de tous les workers (un groupe de fond passe sous le fil de l'image)
 		void NkThreadPoolImpl::SetWorkerPriority(nk_int32 priority) {
 			for (nk_size i = 0; i < mWorkers.Size(); ++i)
 				mWorkers[i].SetPriority(priority);

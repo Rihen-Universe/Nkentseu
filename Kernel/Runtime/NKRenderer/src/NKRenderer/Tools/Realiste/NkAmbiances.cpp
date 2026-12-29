@@ -29,7 +29,7 @@ namespace nkentseu {
 				// est plus GRIS que le ciel clair du jour (moins bleu) : la froide sortait plus chaude que le jour
 				{"froide", "Froide", 200.f, 55.f, 3.f, 20000.f, {0.85f, 0.92f, 1.0f}, 5.f, 1.2f, "jour", true, 0.18f, 0.95f, 0.85f, -0.6f, 0},
 			};
-			bool Egal(const char *a, const char *b) {
+			bool Equal(const char *a, const char *b) {
 				if (!a || !b)
 					return false;
 				while (*a && *a == *b) {
@@ -40,15 +40,15 @@ namespace nkentseu {
 			}
 		} // namespace
 
-		int32 NkAmbianceNombre() {
+		int32 NkAmbienceCount() {
 			return 5;
 		}
 		const NkAmbiance &NkAmbianceDe(int32 k) {
 			return kAmbiances[k < 0 ? 0 : (k > 4 ? 4 : k)];
 		}
-		int32 NkAmbianceIndex(const char *nom) {
+		int32 NkAmbianceIndex(const char *name) {
 			for (int32 k = 0; k < 5; ++k)
-				if (Egal(kAmbiances[k].nom, nom))
+				if (Equal(kAmbiances[k].name, name))
 					return k;
 			return -1;
 		}

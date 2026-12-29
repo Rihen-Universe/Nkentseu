@@ -66,12 +66,12 @@ namespace nkentseu {
 				::nkentseu::NkShaderHandle LoadOrCompileVF(const NkString &materialName, const NkString &fallbackVS,
 														   const NkString &fallbackFS);
 
-				// (20/11/2026, temps-reel-realiste-15) UNE VARIANTE a la place d'un nuanceur : apres
-				// SetVariante("PBR", "PBRSsr"), LoadOrCompileVF("PBR") charge PBRSsr (la variante des reflets
+				// (20/11/2026) UNE VARIANTE a la place d'un nuanceur : apres
+				// SetVariant("PBR", "PBRSsr"), LoadOrCompileVF("PBR") charge PBRSsr (la variante des reflets
 				// dans l'ecran) ; si la variante ne se compile pas, le nuanceur d'origine, comme avant. A poser
 				// AVANT le premier chargement (NkRender3D et le systeme de materiaux demandent « PBR » a l'Init).
 				// Sans appel : rien ne change. Un nom vide retire la variante.
-				void SetVariante(const NkString &nom, const NkString &variante);
+				void SetVariant(const NkString &name, const NkString &variant);
 
 				// ── Hot-reload (polling en développement) ────────────────────────────
 				void PollHotReload();
@@ -117,7 +117,7 @@ namespace nkentseu {
 
 			private:
 				NkIDevice *mDevice = nullptr;
-				NkGraphicsApi mApi = NkGraphicsApi::NK_GFX_API_OPENGL;
+				NkGraphicsApi mApi = NkGraphicsApi::NK_GraphicsApi_OpenGL;
 				NkShaderBackend *mBackend = nullptr;
 				// Backend NkSL secondaire (toujours créé) : utilisé par LoadOrCompileVF
 				// pour les matériaux ayant un .nksl en VRAI dialecte (opt-in par-shader,
@@ -125,7 +125,7 @@ namespace nkentseu {
 				NkShaderBackend *mNkSLBackend = nullptr;
 				NkHashMap<uint64, NkShaderProgram> mPrograms;
 				NkHashMap<NkString, ::nkentseu::NkShaderHandle> mByName;
-				NkHashMap<NkString, NkString> mVariantes; // (trr15) SetVariante
+				NkHashMap<NkString, NkString> mVariants; // (trr15) SetVariant
 				NkHashMap<NkString, uint64> mFileMtime;
 				uint64 mNextId = 1;
 				bool mPendingReload = false;

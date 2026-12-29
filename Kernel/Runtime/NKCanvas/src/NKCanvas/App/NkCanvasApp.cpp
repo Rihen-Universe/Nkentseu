@@ -18,7 +18,7 @@
 //      de redimensionnement ne viendra le dire.
 // =============================================================================
 #include "NKCanvas/App/NkCanvasApp.h"
-#include "NKCanvas/Core/NkIGraphicsContext.h" // (nkora-plantage-07) IsValid du contexte : la perte du peripherique
+#include "NKCanvas/Core/NkIGraphicsContext.h" // IsValid du contexte : la perte du peripherique
 
 #include "NKEvent/NkEventSystem.h"
 #include "NKEvent/NkKeyboardEvent.h"
@@ -39,7 +39,7 @@
 // s'inclut qu'une fois, dans le fichier qui EST le point d'entree.
 // On declare donc le seul symbole dont on a besoin.
 #include "NKWindow/Platform/Android/NkAndroidWindow.h"
-#include <sys/system_properties.h> // (06/12/2026, orientation-mobile-1) la contre-epreuve sur l'appareil
+#include <sys/system_properties.h> // (06/12/2026) la contre-epreuve sur l'appareil
 struct android_app;
 namespace nkentseu {
 	extern android_app *nk_android_global_app;
@@ -49,7 +49,7 @@ namespace nkentseu {
 namespace nkentseu {
 	namespace renderer {
 
-		// (06/12/2026, orientation-mobile-1) LA CONTRE-EPREUVE DE LA REPRISE DE SURFACE : « rotation_ancienne » remet
+		// (06/12/2026) LA CONTRE-EPREUVE DE LA REPRISE DE SURFACE : « rotation_ancienne » remet
 		// l'ancien comportement (la cible n'etait pas redimensionnee au retour de la surface). Sur un ordinateur :
 		// NK_CANVAS_MUTATION ; sur Android, ou un jeu ne recoit pas de variable d'environnement : la propriete
 		// systeme debug.nk.mutation (`adb shell setprop debug.nk.mutation rotation_ancienne`, puis relancer le jeu).
@@ -64,7 +64,7 @@ namespace nkentseu {
 			return m != nullptr && NkString(m) == name;
 		}
 
-		// (16/12/2026, nkora-ios-1) --toucher=S,X,Y : UN TOUCHER JOUE PAR L'APPLICATION ELLE-MEME, S secondes apres
+		// (16/12/2026) --toucher=S,X,Y : UN TOUCHER JOUE PAR L'APPLICATION ELLE-MEME, S secondes apres
 		// l'ouverture, en (X, Y) de 0 a 1 dans la fenetre, leve 0,12 s plus tard. Repetable (16 au plus). Il entre par la
 		// file d'evenements, comme un vrai doigt. Pour les bancs sans main ni outil exterieur : le simulateur d'iPhone de
 		// GitHub, ou aucune commande d'Apple ne touche l'ecran. Contre-epreuve : NK_CANVAS_MUTATION=toucher_ignore.
@@ -118,13 +118,13 @@ namespace nkentseu {
 					p.pressure = 1.f;
 					if (set) {
 						t.pose = true;
-						p.phase = NkTouchPhase::NK_TOUCH_PHASE_BEGAN;
+						p.phase = NkTouchPhase::NK_TouchPhase_Began;
 						NkTouchBeginEvent e(&p, 1u);
 						NkEvents().Enqueue_Public(e, window.GetId());
 						logger.Info("[nkcanvasapp] --toucher : pose en ({0}, {1}) a {2} s", p.clientX, p.clientY, time);
 					} else {
 						t.lifted = true;
-						p.phase = NkTouchPhase::NK_TOUCH_PHASE_ENDED;
+						p.phase = NkTouchPhase::NK_TouchPhase_Ended;
 						NkTouchEndEvent e(&p, 1u);
 						NkEvents().Enqueue_Public(e, window.GetId());
 					}
@@ -164,10 +164,10 @@ namespace nkentseu {
 						logger.Warnf("[nkcanvasapp] %s ignoree : forme attendue SECONDES,X,Y (X et Y de 0 a 1 ; 16 au plus)\n", a.CStr());
 					}
 				} else if (a.StartsWith("--lissage=")) {
-					// (03/12/2026, antialiasing-1) --lissage=N : 0 coupe, 2/4/8 echantillons (Config().lissage)
+					// (03/12/2026) --lissage=N : 0 coupe, 2/4/8 echantillons (Config().lissage)
 					mSmoothingLine = NkString(a.SubStr(10)).ToInt32();
 				} else if (a == "--texte-coupe" || a == "--texte-coupe=1") {
-					// (03/12/2026, antialiasing-2) le texte sans lissage (Config().textSmoothingOff)
+					// (03/12/2026) le texte sans lissage (Config().textSmoothingOff)
 					mTextSmoothingOffLine = 1;
 				} else if (a == "--texte-coupe=0") {
 					mTextSmoothingOffLine = 0;
@@ -285,14 +285,14 @@ namespace nkentseu {
 				// Recreer la surface AVANT de reprendre le rendu.
 				const bool recreated = (mTarget != nullptr) ? mTarget->RecreateSurface() : false;
 				mSurfaceAlive = true;
-				// (06/12/2026, orientation-mobile-1) LA CIBLE SUIT LA NOUVELLE SURFACE. Photos de Rodolf : un
+				// (06/12/2026) LA CIBLE SUIT LA NOUVELLE SURFACE. Photos de Rodolf : un
 				// telephone tourne pendant que la surface est detruite puis recreee (arriere-plan, ou la rotation
 				// elle-meme selon l'appareil) : en paysage, ecran tout noir ; en portrait, le haut de l'image dans
 				// un carre en bas de l'ecran. La cause : la remise a zero ci-dessous fait passer la mesure
 				// suivante pour la « premiere » (RefreshLayout), qui ne redimensionne PAS la cible ; le jeu se
 				// mettait en page a la nouvelle taille (OnLayout) pendant que le rendu gardait l'ancienne (vue par
 				// defaut, glViewport decale hors du cadre). Reproduit dans l'emulateur : accueil, rotation, retour
-				// -> paysage 100 % sombre (banc rotation.sh, R6a, orientation-mobile-1). La cible est maintenant
+				// -> paysage 100 % sombre (banc rotation.sh, R6a). La cible est maintenant
 				// redimensionnee ICI, a la taille de la fenetre, des qu'elle differe de la derniere connue.
 				if (mTarget != nullptr && !NkCanvasMutation("rotation_ancienne")) {
 					const math::NkVec2u t = mWindow.GetSize();
@@ -353,7 +353,7 @@ namespace nkentseu {
 				}
 
 				RefreshLayout(false);
-				PlayTouches(mWindow, mTime); // (16/12/2026, nkora-ios-1) --toucher= ; rien sans l'option
+				PlayTouches(mWindow, mTime); // (16/12/2026) --toucher= ; rien sans l'option
 				PumpEvents();
 				if (!mRunning) {
 					break;
@@ -366,7 +366,7 @@ namespace nkentseu {
 				OnRender(*mTarget);
 				mTarget->Display();
 
-				// (28/11/2026, nkora-plantage-07) LE PERIPHERIQUE PERDU (DXGI_ERROR_DEVICE_REMOVED...) : le contexte
+				// (28/11/2026) LE PERIPHERIQUE PERDU (DXGI_ERROR_DEVICE_REMOVED...) : le contexte
 				// s'est marque invalide. Avant, rien ne le regardait : l'ecran restait fige, la logique continuait, et
 				// chaque texture echouait a chaque image (NKORA 0.7 chez Rodolf, 28/11, 17 h 30).
 				if (mTarget->GetContext() != nullptr && !mTarget->GetContext()->IsValid()) {
@@ -437,28 +437,28 @@ namespace nkentseu {
 
 			auto fromText = [](const char *t) -> NkGraphicsApi {
 				if (t == nullptr) {
-					return NkGraphicsApi::NK_GFX_API_NONE;
+					return NkGraphicsApi::NK_GraphicsApi_None;
 				}
 				const NkString v(t);
 				if (v == "opengl" || v == "gl") {
-					return NkGraphicsApi::NK_GFX_API_OPENGL;
+					return NkGraphicsApi::NK_GraphicsApi_OpenGL;
 				}
 				if (v == "vulkan" || v == "vk") {
-					return NkGraphicsApi::NK_GFX_API_VULKAN;
+					return NkGraphicsApi::NK_GraphicsApi_Vulkan;
 				}
 				if (v == "dx11" || v == "d3d11") {
-					return NkGraphicsApi::NK_GFX_API_DX11;
+					return NkGraphicsApi::NK_GraphicsApi_DX11;
 				}
 				if (v == "dx12" || v == "d3d12") {
-					return NkGraphicsApi::NK_GFX_API_DX12;
+					return NkGraphicsApi::NK_GraphicsApi_DX12;
 				}
 				if (v == "metal") {
-					return NkGraphicsApi::NK_GFX_API_METAL;
+					return NkGraphicsApi::NK_GraphicsApi_Metal;
 				}
 				if (v == "software" || v == "sw") {
-					return NkGraphicsApi::NK_GFX_API_SOFTWARE;
+					return NkGraphicsApi::NK_GraphicsApi_Software;
 				}
-				return NkGraphicsApi::NK_GFX_API_NONE;
+				return NkGraphicsApi::NK_GraphicsApi_None;
 			};
 
 			// -- 1. Ligne de commande ------------------------------------
@@ -467,7 +467,7 @@ namespace nkentseu {
 				if (a.StartsWith("--backend=")) {
 					const NkString name = a.SubStr(10);
 					const NkGraphicsApi api = fromText(name.Data());
-					if (api != NkGraphicsApi::NK_GFX_API_NONE) {
+					if (api != NkGraphicsApi::NK_GraphicsApi_None) {
 						logger.Info("[nkcanvasapp] backend demande par --backend={0}", name.Data());
 						return api;
 					}
@@ -487,7 +487,7 @@ namespace nkentseu {
 				const char *raw = env::GetEnvVar("NK_GFX_BACKEND");
 				if (raw != nullptr && raw[0] != '\0') {
 					const NkGraphicsApi api = fromText(raw);
-					if (api != NkGraphicsApi::NK_GFX_API_NONE) {
+					if (api != NkGraphicsApi::NK_GraphicsApi_None) {
 						logger.Info("[nkcanvasapp] backend demande par NK_GFX_BACKEND={0}", raw);
 						return api;
 					}
@@ -496,7 +496,7 @@ namespace nkentseu {
 			}
 
 			// -- 3. Defaut de l'application ------------------------------
-			if (mConfig.backend != NkGraphicsApi::NK_GFX_API_NONE) {
+			if (mConfig.backend != NkGraphicsApi::NK_GraphicsApi_None) {
 				logger.Info("[nkcanvasapp] backend impose par l'application = {0}",
 							NkGraphicsApiName(mConfig.backend));
 				return mConfig.backend;
@@ -506,14 +506,14 @@ namespace nkentseu {
 			// Ce ne sont pas des preferences : ce sont les backends reellement
 			// cables et eprouves sur chaque plateforme.
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
-			const NkGraphicsApi defaultValue = NkGraphicsApi::NK_GFX_API_DX11;
+			const NkGraphicsApi defaultValue = NkGraphicsApi::NK_GraphicsApi_DX11;
 #elif defined(NKENTSEU_PLATFORM_IOS)
-			// (16/12/2026, nkora-ios-1) iOS = METAL, et lui seul : NKCanvas.jenga y exclut OpenGL et Vulkan. Le defaut
+			// (16/12/2026) iOS = METAL, et lui seul : NKCanvas.jenga y exclut OpenGL et Vulkan. Le defaut
 			// etait OPENGLES, comme Android : un dorsal qui n'est pas dans le binaire, donc aucune fenetre.
-			const NkGraphicsApi defaultValue = NkGraphicsApi::NK_GFX_API_METAL;
+			const NkGraphicsApi defaultValue = NkGraphicsApi::NK_GraphicsApi_Metal;
 #elif defined(NKENTSEU_PLATFORM_ANDROID) || defined(__ANDROID__) || defined(NKENTSEU_PLATFORM_HARMONYOS) || \
 	defined(NKENTSEU_ENABLE_EMSCRIPTEN)
-			const NkGraphicsApi defaultValue = NkGraphicsApi::NK_GFX_API_OPENGLES;
+			const NkGraphicsApi defaultValue = NkGraphicsApi::NK_GraphicsApi_OpenGLES;
 #elif defined(NKENTSEU_PLATFORM_MACOS)
 			// macOS (decision de Rihen, 2026-10-01) : Vulkan si disponible, puis
 			// Metal, OpenGL, logiciel. Le premier de l'ordre est rendu ici ;
@@ -521,7 +521,7 @@ namespace nkentseu {
 			mDefaultBackend = true;
 			const NkGraphicsApi defaultValue = OrdreMacOS()[0];
 #else
-			const NkGraphicsApi defaultValue = NkGraphicsApi::NK_GFX_API_OPENGL;
+			const NkGraphicsApi defaultValue = NkGraphicsApi::NK_GraphicsApi_OpenGL;
 #endif
 			logger.Info("[nkcanvasapp] backend par defaut de la plateforme = {0}", NkGraphicsApiName(defaultValue));
 			return defaultValue;
@@ -535,11 +535,11 @@ namespace nkentseu {
 		NkVector<NkGraphicsApi> NkCanvasApp::OrdreMacOS() {
 			NkVector<NkGraphicsApi> ordre;
 #if defined(NKENTSEU_ENABLE_VULKAN_BACKEND) && NKENTSEU_ENABLE_VULKAN_BACKEND
-			ordre.PushBack(NkGraphicsApi::NK_GFX_API_VULKAN);
+			ordre.PushBack(NkGraphicsApi::NK_GraphicsApi_Vulkan);
 #endif
-			ordre.PushBack(NkGraphicsApi::NK_GFX_API_METAL);
-			ordre.PushBack(NkGraphicsApi::NK_GFX_API_OPENGL);
-			ordre.PushBack(NkGraphicsApi::NK_GFX_API_SOFTWARE);
+			ordre.PushBack(NkGraphicsApi::NK_GraphicsApi_Metal);
+			ordre.PushBack(NkGraphicsApi::NK_GraphicsApi_OpenGL);
+			ordre.PushBack(NkGraphicsApi::NK_GraphicsApi_Software);
 			return ordre;
 		}
 #endif
@@ -670,7 +670,7 @@ namespace nkentseu {
 			NkContextDesc desc;
 			desc.api = mResolvedBackend;
 			ChooseCard(desc);
-			// (03/12/2026, antialiasing-1) LE LISSAGE DE LA FENETRE, sur chaque dorsal qui sait le faire. Avant : DX11
+			// (03/12/2026) LE LISSAGE DE LA FENETRE, sur chaque dorsal qui sait le faire. Avant : DX11
 			// a 4 (son defaut), OpenGL a 0, Vulkan a 1 ; les formes pleines et les images tournees sortaient en
 			// escalier partout sauf sur DX11. Contre-epreuve des bancs : --lissage=0.
 			{
@@ -690,7 +690,7 @@ namespace nkentseu {
 				mSmoothing = l;
 				SetSmoothing(desc, l);
 			}
-			// (03/12/2026, antialiasing-2) LE TEXTE COUPE, resolu avant les polices (NkCanvasGuiApp le lit a leur
+			// (03/12/2026) LE TEXTE COUPE, resolu avant les polices (NkCanvasGuiApp le lit a leur
 			// televersement) : la ligne de commande, puis l'environnement, puis la configuration.
 			{
 				bool t = mConfig.textSmoothingOff;
@@ -712,12 +712,12 @@ namespace nkentseu {
 			attempts.PushBack(mResolvedBackend);
 			mRequestedBackend = mResolvedBackend;
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
-			// (04/12/2026, unkeny-precompile-4) LE REPLI D'UN JEU LIVRE (Config().backendFallback, pose par le joueur
+			// (04/12/2026) LE REPLI D'UN JEU LIVRE (Config().backendFallback, pose par le joueur
 			// d'Unkeny) : apres le dorsal demande, DX11, OpenGL puis le logiciel. Le premier qui s'initialise est retenu ;
 			// chaque dorsal ecarte l'est dans le journal (boucle ci-dessous), et le repli lui-meme aussi, plus bas.
 			if (mConfig.backendFallback) {
-				const NkGraphicsApi fallback[3] = {NkGraphicsApi::NK_GFX_API_DX11, NkGraphicsApi::NK_GFX_API_OPENGL,
-												NkGraphicsApi::NK_GFX_API_SOFTWARE};
+				const NkGraphicsApi fallback[3] = {NkGraphicsApi::NK_GraphicsApi_DX11, NkGraphicsApi::NK_GraphicsApi_OpenGL,
+												NkGraphicsApi::NK_GraphicsApi_Software};
 				for (uint32 k = 0; k < 3u; ++k) {
 					if (fallback[k] != mResolvedBackend)
 						attempts.PushBack(fallback[k]);
@@ -779,7 +779,7 @@ namespace nkentseu {
 			// Le backend RETENU, pas celui demande : quand les deux different,
 			// c'est la seule ligne qui permet de le savoir.
 			logger.Info("[nkcanvasapp] {0} — backend graphique retenu = {1}", mConfig.title, NkGraphicsApiName(desc.api));
-			// (03/12/2026, antialiasing-1) Ce que la fenetre a VRAIMENT obtenu (le meme nombre : DX11 rend sa cible
+			// (03/12/2026) Ce que la fenetre a VRAIMENT obtenu (le meme nombre : DX11 rend sa cible
 			// telle quelle, OpenGL lit GL_SAMPLES ; -1 : un dorsal sans MSAA dans NKCanvas).
 			{
 				NkIGraphicsContext *ctx = mTarget->GetContext();
@@ -792,7 +792,7 @@ namespace nkentseu {
 			return true;
 		}
 
-		// (03/12/2026, antialiasing-1) Le lissage dans la description du contexte. `l` : 0 coupe, sinon les echantillons.
+		// (03/12/2026) Le lissage dans la description du contexte. `l` : 0 coupe, sinon les echantillons.
 		void NkCanvasApp::SetSmoothing(NkContextDesc &desc, int32 l) noexcept {
 			const uint32 n = l >= 2 ? static_cast<uint32>(l) : 0u;
 			desc.dx11.msaaSamples = n >= 2u ? n : 1u;
@@ -811,7 +811,7 @@ namespace nkentseu {
 #endif
 		}
 
-		// (03/12/2026, antialiasing-2) Le texte coupe que le dorsal d'interface applique. La contre-epreuve des bancs
+		// (03/12/2026) Le texte coupe que le dorsal d'interface applique. La contre-epreuve des bancs
 		// (NK_LISSAGE_MUTATION=texte-ignore) le lit sans le transmettre : un banc qui reste vert sous elle ne prouve rien.
 		bool NkCanvasApp::TextSmoothingOffForBackend() const noexcept {
 			if (!mTextSmoothingOff)
@@ -841,7 +841,7 @@ namespace nkentseu {
 		}
 
 		// =====================================================================
-		// ResumeAfterLoss — (28/11/2026, nkora-plantage-07)
+		// ResumeAfterLoss — (28/11/2026)
 		// =====================================================================
 		//  UNE reprise par perte : l'application lache ses identifiants de dorsal
 		//  et sauve ce qui doit l'etre (OnDeviceLost), la cible (contexte +
@@ -866,7 +866,7 @@ namespace nkentseu {
 				NkContextDesc desc;
 				desc.api = mResolvedBackend;
 				ChooseCard(desc);
-				SetSmoothing(desc, mSmoothing); // (03/12/2026, antialiasing-1) la cible refaite garde son lissage
+				SetSmoothing(desc, mSmoothing); // (03/12/2026) la cible refaite garde son lissage
 				mTarget = alloc.New<NkRenderWindow>(mWindow, desc);
 				if (mTarget != nullptr && !mTarget->IsValid()) {
 					alloc.Delete(mTarget);
@@ -1045,7 +1045,7 @@ namespace nkentseu {
 
 		bool NkCanvasApp::KeepScreenOn(bool active) {
 #if defined(NKENTSEU_PLATFORM_ANDROID) || defined(__ANDROID__)
-			return NkAndroidGarderEcranAllume(nk_android_global_app, active);
+			return NkAndroidKeepScreenOn(nk_android_global_app, active);
 #else
 			// Pas un silence : un refus qui se voit. Le jour ou quelqu'un
 			// cherchera pourquoi son ecran s'eteint sur cette cible, la ligne
@@ -1059,7 +1059,7 @@ namespace nkentseu {
 
 		bool NkCanvasApp::PinScreen(bool active) {
 #if defined(NKENTSEU_PLATFORM_ANDROID) || defined(__ANDROID__)
-			return NkAndroidEpinglerEcran(nk_android_global_app, active);
+			return NkAndroidPinScreen(nk_android_global_app, active);
 #else
 			logger.Warnf("[nkcanvasapp] epinglage d'ecran : non implemente ici (demande : %s)\n",
 						 active ? "oui" : "non");
@@ -1073,7 +1073,7 @@ namespace nkentseu {
 		void NkCanvasApp::MeasurePauseReason() {
 #if defined(NKENTSEU_PLATFORM_ANDROID) || defined(__ANDROID__)
 			bool horsService = true;
-			const bool allume = NkAndroidEcranAllume(nk_android_global_app, &horsService);
+			const bool allume = NkAndroidScreenOn(nk_android_global_app, &horsService);
 			// ⚠️ « je n'ai pas pu demander » n'est pas « l'ecran est allume ».
 			// Les confondre ferait passer un echec de mesure pour un fait.
 			mPauseReason = horsService ? Reason::NK_Reason_Unknown

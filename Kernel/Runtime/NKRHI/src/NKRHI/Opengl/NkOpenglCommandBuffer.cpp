@@ -119,9 +119,9 @@ namespace nkentseu {
 	void NkOpenGLCommandBuffer::GL_BindGraphicsPipeline(NkPipelineHandle p) {
 		const uint32 prog = NkOpenglGetProgramID(mDev, p.id);
 		if (prog == 0) {
-			static bool dit = false;
-			if (!dit) {
-				dit = true;
+			static bool reported = false;
+			if (!reported) {
+				reported = true;
 				logger.Errorf("[NkRHI_GL][ERR] BindGraphicsPipeline : pipeline id=%llu INTROUVABLE — non lie. "
 							  "Lier 0 debinderait le programme courant, et le tirage suivant dessinerait "
 							  "sans programme. (dit une seule fois)\n",
@@ -299,28 +299,28 @@ namespace nkentseu {
 		glBindFramebuffer(GL_FRAMEBUFFER, 0);
 		glDeleteFramebuffers(1, &fbo);
 #else
-		// (16/11/2026, reconstruction-3d) le TYPE relu suit le format interne de la texture : une cible RGBA16F est
+		// (16/11/2026) le TYPE relu suit le format interne de la texture : une cible RGBA16F est
 		// relue en demi-flottants (8 octets par pixel), RGBA32F en flottants (16), comme Vulkan copie ses pixels.
 		// Avant, tout etait converti en RGBA8 (4 octets) : une cible flottante relue donnait des valeurs absurdes
 		// (13 200, nan) a qui lisait 8 octets par pixel (banc NKSplatBancGPU --api=opengl, G1 a G4).
 		// Un appelant qui a dimensionne son tampon a 4 octets par pixel garde l'ancienne conversion en RGBA8
 		// (bornee a [0, 1]) : seul un tampon assez grand recoit les flottants.
-		GLint interne = 0;
-		glGetTextureLevelParameteriv(texId, (GLint)r.mipLevel, GL_TEXTURE_INTERNAL_FORMAT, &interne);
-		GLint64 tailleTampon = 0;
-		glGetNamedBufferParameteri64v(bufId, GL_BUFFER_SIZE, &tailleTampon);
+		GLint internal = 0;
+		glGetTextureLevelParameteriv(texId, (GLint)r.mipLevel, GL_TEXTURE_INTERNAL_FORMAT, &internal);
+		GLint64 bufferSize = 0;
+		glGetNamedBufferParameteri64v(bufId, GL_BUFFER_SIZE, &bufferSize);
 		const GLint64 pixels = (GLint64)r.width * (GLint64)r.height;
-		const GLint64 place = tailleTampon - (GLint64)r.bufferOffset;
+		const GLint64 room = bufferSize - (GLint64)r.bufferOffset;
 		GLenum type = GL_UNSIGNED_BYTE;
-		GLsizei octetsPixel = 4;
-		if (interne == GL_RGBA16F && place >= pixels * 8) {
+		GLsizei pixelBytes = 4;
+		if (internal == GL_RGBA16F && room >= pixels * 8) {
 			type = GL_HALF_FLOAT;
-			octetsPixel = 8;
-		} else if (interne == GL_RGBA32F && place >= pixels * 16) {
+			pixelBytes = 8;
+		} else if (internal == GL_RGBA32F && room >= pixels * 16) {
 			type = GL_FLOAT;
-			octetsPixel = 16;
+			pixelBytes = 16;
 		}
-		glGetTextureImage(texId, (GLint)r.mipLevel, GL_RGBA, type, (GLsizei)(r.width * r.height) * octetsPixel,
+		glGetTextureImage(texId, (GLint)r.mipLevel, GL_RGBA, type, (GLsizei)(r.width * r.height) * pixelBytes,
 						  (void *)r.bufferOffset);
 #endif
 		glBindBuffer(GL_PIXEL_PACK_BUFFER, 0);

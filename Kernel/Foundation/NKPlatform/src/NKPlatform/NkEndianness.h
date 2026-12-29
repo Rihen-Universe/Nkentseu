@@ -84,13 +84,13 @@ namespace nkentseu {
 		 */
 		enum class NkEndianness : uint8_t {
 			/** @brief Little-endian : octet de poids faible en premier (x86, ARM moderne) */
-			NK_LITTLE = 0,
+			NK_Endianness_Little = 0,
 
 			/** @brief Big-endian : octet de poids fort en premier (réseau, certains CPU embarqués) */
-			NK_BIG = 1,
+			NK_Endianness_Big = 1,
 
 			/** @brief Endianness inconnue ou non détectée */
-			NK_UNKNOWN = 2
+			NK_Endianness_Unknown = 2
 		};
 
 		/**
@@ -101,26 +101,26 @@ namespace nkentseu {
 		 * Cette fonction constexpr permet d'évaluer l'endianness à la compilation,
 		 * permettant au compilateur d'optimiser les branches conditionnelles.
 		 *
-		 * @note Sur les plateformes courantes (Windows, Linux x86/ARM), retourne NK_LITTLE.
+		 * @note Sur les plateformes courantes (Windows, Linux x86/ARM), retourne NK_Endianness_Little.
 		 *
 		 * @example
 		 * @code
-		 * if constexpr (NkGetCompileTimeEndianness() == NkEndianness::NK_LITTLE) {
+		 * if constexpr (NkGetCompileTimeEndianness() == NkEndianness::NK_Endianness_Little) {
 		 *     // Code optimisé pour little-endian
 		 * }
 		 * @endcode
 		 */
 		NKENTSEU_FORCE_INLINE constexpr NkEndianness NkGetCompileTimeEndianness() {
 #if defined(__BYTE_ORDER__) && defined(__ORDER_LITTLE_ENDIAN__) && __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__
-			return NkEndianness::NK_LITTLE;
+			return NkEndianness::NK_Endianness_Little;
 #elif defined(__BYTE_ORDER__) && defined(__ORDER_BIG_ENDIAN__) && __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
-			return NkEndianness::NK_BIG;
+			return NkEndianness::NK_Endianness_Big;
 #elif defined(_WIN32) || defined(__i386__) || defined(__x86_64__) || defined(__arm__) || defined(__aarch64__)
-			return NkEndianness::NK_LITTLE;
+			return NkEndianness::NK_Endianness_Little;
 #elif defined(__BIG_ENDIAN__) || defined(_BIG_ENDIAN)
-			return NkEndianness::NK_BIG;
+			return NkEndianness::NK_Endianness_Big;
 #else
-			return NkEndianness::NK_UNKNOWN;
+			return NkEndianness::NK_Endianness_Unknown;
 #endif
 		}
 
@@ -141,11 +141,11 @@ namespace nkentseu {
 			} test = {0x01020304};
 
 			if (test.bytes[0] == 0x04) {
-				return NkEndianness::NK_LITTLE;
+				return NkEndianness::NK_Endianness_Little;
 			} else if (test.bytes[0] == 0x01) {
-				return NkEndianness::NK_BIG;
+				return NkEndianness::NK_Endianness_Big;
 			} else {
-				return NkEndianness::NK_UNKNOWN;
+				return NkEndianness::NK_Endianness_Unknown;
 			}
 		}
 
@@ -157,7 +157,7 @@ namespace nkentseu {
 		 * Fonction constexpr évaluée à la compilation pour optimisation.
 		 */
 		NKENTSEU_FORCE_INLINE constexpr bool NkIsLittleEndian() {
-			return NkGetCompileTimeEndianness() == NkEndianness::NK_LITTLE;
+			return NkGetCompileTimeEndianness() == NkEndianness::NK_Endianness_Little;
 		}
 
 		/**
@@ -168,7 +168,7 @@ namespace nkentseu {
 		 * Fonction constexpr évaluée à la compilation pour optimisation.
 		 */
 		NKENTSEU_FORCE_INLINE constexpr bool NkIsBigEndian() {
-			return NkGetCompileTimeEndianness() == NkEndianness::NK_BIG;
+			return NkGetCompileTimeEndianness() == NkEndianness::NK_Endianness_Big;
 		}
 
 		// -----------------------------------------------------------------
@@ -190,11 +190,11 @@ namespace nkentseu {
 		NKENTSEU_FORCE_INLINE constexpr NkEndianness NkToEndianness(Endianness value) {
 			switch (value) {
 				case Endianness::Little:
-					return NkEndianness::NK_LITTLE;
+					return NkEndianness::NK_Endianness_Little;
 				case Endianness::Big:
-					return NkEndianness::NK_BIG;
+					return NkEndianness::NK_Endianness_Big;
 				default:
-					return NkEndianness::NK_UNKNOWN;
+					return NkEndianness::NK_Endianness_Unknown;
 			}
 		}
 
@@ -204,9 +204,9 @@ namespace nkentseu {
 		 */
 		NKENTSEU_FORCE_INLINE constexpr Endianness NkToLegacyEndianness(NkEndianness value) {
 			switch (value) {
-				case NkEndianness::NK_LITTLE:
+				case NkEndianness::NK_Endianness_Little:
 					return Endianness::Little;
-				case NkEndianness::NK_BIG:
+				case NkEndianness::NK_Endianness_Big:
 					return Endianness::Big;
 				default:
 					return Endianness::Unknown;

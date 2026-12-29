@@ -165,14 +165,14 @@ namespace nkentseu {
 				NkMaterial *SetToonSmooth(float32 v);
 				NkMaterial *SetToonShadow(NkVec3f color);
 				NkMaterial *SetOutline(float32 width, NkVec3f color = {0, 0, 0});
-				// RENDU DESSINE (07/12/2026, rendu-dessine-1), Toon seulement : aplats a
+				// RENDU DESSINE (07/12/2026), Toon seulement : aplats a
 				// palette (seuil de lumiere recue, couleur lineaire), encre d'ecran (px),
 				// decoupe alpha des plaques de feuilles. Cf. NkMaterialInstance.
-				NkMaterial *SetToonPalette(const float32 *seuils, const NkVec3f *couleurs, uint32 n);
-				NkMaterial *SetEncre(float32 largeurPx, NkVec3f couleur = {0, 0, 0}, float32 interieurPx = 0.f);
-				NkMaterial *SetDecoupeAlpha(float32 seuil);
-				// (07/12/2026, rendu-dessine-2) aplats de palette exacts a l'ecran, meme en scene realiste.
-				NkMaterial *SetCouleursExactes(bool oui);
+				NkMaterial *SetToonPalette(const float32 *seuils, const NkVec3f *colors, uint32 n);
+				NkMaterial *SetInk(float32 widthPx, NkVec3f color = {0, 0, 0}, float32 innerPx = 0.f);
+				NkMaterial *SetAlphaCutout(float32 threshold);
+				// (07/12/2026) aplats de palette exacts a l'ecran, meme en scene realiste.
+				NkMaterial *SetExactColors(bool oui);
 				// (26/12/2026) lumiere indirecte des aplats (Toon a palette) : 0 aucune, 1 avant les bandes,
 				// 2 apres les bandes. Cf. NkMaterialInstance::SetToonIndirect.
 				NkMaterial *SetToonIndirect(int32 mode, float32 gainSondes, float32 niveauConstant);
@@ -195,8 +195,8 @@ namespace nkentseu {
 				// Permet a un materiau de specifier comment il interagit avec
 				// les shadow maps, en surcharge des defaults globaux.
 				NkMaterial *SetReceiveShadow(bool b);		// false = skip shadow sample
-				// (06/12/2026, cour-temps-reel-11) l'eau en deux passes (NkMaterialInstance::SetEauDeuxPasses)
-				NkMaterial *SetEauDeuxPasses(bool b);
+				// (06/12/2026) l'eau en deux passes (NkMaterialInstance::SetWaterTwoPasses)
+				NkMaterial *SetWaterTwoPasses(bool b);
 				NkMaterial *SetShadowBiasMul(float32 m);	// multiplicateur shadowBias
 				NkMaterial *SetCastShadowAlphaTest(bool b); // V1 reserve : alpha-tested
 				bool GetReceiveShadow() const;

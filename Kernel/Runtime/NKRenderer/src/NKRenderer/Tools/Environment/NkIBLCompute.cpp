@@ -229,7 +229,7 @@ void main() {
 			NkShaderDesc sd;
 			sd.debugName = name;
 			const NkGraphicsApi api = mDevice->GetApi();
-			if (api == NkGraphicsApi::NK_GFX_API_DX11 || api == NkGraphicsApi::NK_GFX_API_DX12) {
+			if (api == NkGraphicsApi::NK_GraphicsApi_DX11 || api == NkGraphicsApi::NK_GraphicsApi_DX12) {
 				// SM5.0 pour DX11 ET DX12 (chemin fxc prouvé par NkTensorGpu).
 				hl = NkShaderConverter::GlslToHlsl(gl.source, NkSLStage::NK_SLStage_Compute, 50u, name);
 				if (!hl.success) {
@@ -237,21 +237,21 @@ void main() {
 					return false;
 				}
 				sd.AddHLSL(NkShaderStage::NK_SLStage_Compute, hl.source.CStr(), "main");
-			} else if (api == NkGraphicsApi::NK_GFX_API_VULKAN) {
+			} else if (api == NkGraphicsApi::NK_GraphicsApi_Vulkan) {
 				sp = NkShaderConverter::GlslToSpirv(gl.source, NkSLStage::NK_SLStage_Compute, name);
 				if (!sp.success) {
 					logger.Warnf("[NkIBLCompute] GLSL->SPIRV KO (%s) — fallback CPU\n", name);
 					return false;
 				}
 				sd.AddSPIRV(NkShaderStage::NK_SLStage_Compute, sp.binary.Data(), (uint64)sp.binary.Size());
-			} else if (api == NkGraphicsApi::NK_GFX_API_METAL) {
+			} else if (api == NkGraphicsApi::NK_GraphicsApi_Metal) {
 				ms = NkShaderConverter::GlslToMsl(gl.source, NkSLStage::NK_SLStage_Compute, name);
 				if (!ms.success) {
 					logger.Warnf("[NkIBLCompute] GLSL->MSL KO (%s) — fallback CPU\n", name);
 					return false;
 				}
 				sd.AddMSL(NkShaderStage::NK_SLStage_Compute, ms.source.CStr(), "main");
-			} else if (api == NkGraphicsApi::NK_GFX_API_OPENGL) {
+			} else if (api == NkGraphicsApi::NK_GraphicsApi_OpenGL) {
 				glo = slc.Compile(src, NkSLStage::NK_SLStage_Compute, NkSLTarget::NK_SLTarget_GLSL);
 				if (!glo.success) {
 					logger.Warnf("[NkIBLCompute] NkSL->GLSL(GL) KO (%s) — fallback CPU\n", name);

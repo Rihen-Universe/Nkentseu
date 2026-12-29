@@ -33,21 +33,21 @@ namespace nkentseu {
 	 */
 	inline const char *NkGraphicsApiName(NkGraphicsApi api) {
 		switch (api) {
-			case NkGraphicsApi::NK_GFX_API_OPENGL:
+			case NkGraphicsApi::NK_GraphicsApi_OpenGL:
 				return "OpenGL";
-			case NkGraphicsApi::NK_GFX_API_OPENGLES:
+			case NkGraphicsApi::NK_GraphicsApi_OpenGLES:
 				return "OpenGL ES";
-			case NkGraphicsApi::NK_GFX_API_WEBGL:
+			case NkGraphicsApi::NK_GraphicsApi_WebGL:
 				return "WebGL";
-			case NkGraphicsApi::NK_GFX_API_VULKAN:
+			case NkGraphicsApi::NK_GraphicsApi_Vulkan:
 				return "Vulkan";
-			case NkGraphicsApi::NK_GFX_API_DX11:
+			case NkGraphicsApi::NK_GraphicsApi_DX11:
 				return "DirectX 11";
-			case NkGraphicsApi::NK_GFX_API_DX12:
+			case NkGraphicsApi::NK_GraphicsApi_DX12:
 				return "DirectX 12";
-			case NkGraphicsApi::NK_GFX_API_METAL:
+			case NkGraphicsApi::NK_GraphicsApi_Metal:
 				return "Metal";
-			case NkGraphicsApi::NK_GFX_API_SOFTWARE:
+			case NkGraphicsApi::NK_GraphicsApi_Software:
 				return "Software";
 			default:
 				return "None";
@@ -65,52 +65,52 @@ namespace nkentseu {
 	inline bool NkGraphicsApiIsAvailable(NkGraphicsApi api) {
 		switch (api) {
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
-			case NkGraphicsApi::NK_GFX_API_OPENGL:
+			case NkGraphicsApi::NK_GraphicsApi_OpenGL:
 				return true;
-			case NkGraphicsApi::NK_GFX_API_VULKAN:
+			case NkGraphicsApi::NK_GraphicsApi_Vulkan:
 				return NKENTSEU_ENABLE_VULKAN_BACKEND != 0;
-			case NkGraphicsApi::NK_GFX_API_DX11:
+			case NkGraphicsApi::NK_GraphicsApi_DX11:
 				return true;
-			case NkGraphicsApi::NK_GFX_API_DX12:
+			case NkGraphicsApi::NK_GraphicsApi_DX12:
 				return true;
-			case NkGraphicsApi::NK_GFX_API_SOFTWARE:
+			case NkGraphicsApi::NK_GraphicsApi_Software:
 				return true;
 #elif defined(NKENTSEU_PLATFORM_MACOS)
-			case NkGraphicsApi::NK_GFX_API_OPENGL:
+			case NkGraphicsApi::NK_GraphicsApi_OpenGL:
 				return true;
-			case NkGraphicsApi::NK_GFX_API_VULKAN:
+			case NkGraphicsApi::NK_GraphicsApi_Vulkan:
 				return NKENTSEU_ENABLE_VULKAN_BACKEND != 0;
-			case NkGraphicsApi::NK_GFX_API_METAL:
+			case NkGraphicsApi::NK_GraphicsApi_Metal:
 				return true;
-			case NkGraphicsApi::NK_GFX_API_SOFTWARE:
+			case NkGraphicsApi::NK_GraphicsApi_Software:
 				return true;
 #elif defined(NKENTSEU_PLATFORM_IOS)
-			case NkGraphicsApi::NK_GFX_API_OPENGLES:
+			case NkGraphicsApi::NK_GraphicsApi_OpenGLES:
 				return true;
-			case NkGraphicsApi::NK_GFX_API_VULKAN:
+			case NkGraphicsApi::NK_GraphicsApi_Vulkan:
 				return NKENTSEU_ENABLE_VULKAN_BACKEND != 0;
-			case NkGraphicsApi::NK_GFX_API_METAL:
+			case NkGraphicsApi::NK_GraphicsApi_Metal:
 				return true;
-			case NkGraphicsApi::NK_GFX_API_SOFTWARE:
+			case NkGraphicsApi::NK_GraphicsApi_Software:
 				return true;
 #elif defined(NKENTSEU_PLATFORM_ANDROID)
-			case NkGraphicsApi::NK_GFX_API_OPENGLES:
+			case NkGraphicsApi::NK_GraphicsApi_OpenGLES:
 				return true;
-			case NkGraphicsApi::NK_GFX_API_VULKAN:
+			case NkGraphicsApi::NK_GraphicsApi_Vulkan:
 				return NKENTSEU_ENABLE_VULKAN_BACKEND != 0;
-			case NkGraphicsApi::NK_GFX_API_SOFTWARE:
+			case NkGraphicsApi::NK_GraphicsApi_Software:
 				return true;
 #elif defined(NKENTSEU_PLATFORM_EMSCRIPTEN)
-			case NkGraphicsApi::NK_GFX_API_WEBGL:
+			case NkGraphicsApi::NK_GraphicsApi_WebGL:
 				return true;
-			case NkGraphicsApi::NK_GFX_API_SOFTWARE:
+			case NkGraphicsApi::NK_GraphicsApi_Software:
 				return true;
 #else
-			case NkGraphicsApi::NK_GFX_API_OPENGL:
+			case NkGraphicsApi::NK_GraphicsApi_OpenGL:
 				return true;
-			case NkGraphicsApi::NK_GFX_API_VULKAN:
+			case NkGraphicsApi::NK_GraphicsApi_Vulkan:
 				return NKENTSEU_ENABLE_VULKAN_BACKEND != 0;
-			case NkGraphicsApi::NK_GFX_API_SOFTWARE:
+			case NkGraphicsApi::NK_GraphicsApi_Software:
 				return true;
 #endif
 			default:

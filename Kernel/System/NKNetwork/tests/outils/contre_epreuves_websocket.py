@@ -78,7 +78,7 @@ def commande_de(base, source):
     return None
 
 
-def lire_banc(sortie):
+def read_bench(sortie):
     """{témoin: vert ?} d'après « n/m assertions »."""
     vus = {}
     for ligne in re.sub(r"\x1b\[[0-9;]*m", "", sortie).splitlines():
@@ -88,7 +88,7 @@ def lire_banc(sortie):
     return vus
 
 
-class Verrou:
+class Lock:
     def __init__(self, dossier):
         self.dossier = dossier
 
@@ -118,8 +118,8 @@ def main():
     ap.add_argument("--seules", default="")
     ap.add_argument("--verrou", default="")
     o = ap.parse_args()
-    systeme = "Windows" if WINDOWS else "Linux"
-    cible = "%s-%s" % (o.config, systeme)
+    system_name = "Windows" if WINDOWS else "Linux"
+    cible = "%s-%s" % (o.config, system_name)
     with open("Build/compile_commands.json", encoding="utf-8") as f:
         base = json.load(f)
     objets = "Build/Obj/%s/NKNetwork_Tests" % cible
@@ -139,13 +139,13 @@ def main():
     os.makedirs(dossier, exist_ok=True)
     durees = {}
 
-    def epreuve(nom, source, ancien, neuf):
+    def epreuve(label, source, ancien, neuf):
         """Compile la copie, la lie, lance le banc. Rend ({témoin: vert}, code) ; code None : le banc ne finit pas."""
         with open(source, encoding="utf-8", newline="") as f:
             texte = f.read()
         if ancien is not None:
             if texte.count(ancien) != 1:
-                raise SystemExit("%s : %d fois « %s » dans %s" % (nom, texte.count(ancien), ancien[:70], source))
+                raise SystemExit("%s : %d fois « %s » dans %s" % (label, texte.count(ancien), ancien[:70], source))
             texte = texte.replace(ancien, neuf)
         copie = os.path.join(dossier, os.path.basename(source))
         objet, exe = os.path.join(dossier, "copie.obj"), os.path.join(dossier, "banc" + (".exe" if WINDOWS else ""))
@@ -157,7 +157,7 @@ def main():
         clang = compiler[0]
         lieur = clang[:-9] + "clang++.exe" if clang.endswith("clang.exe") else (clang if clang.endswith("++") else clang + "++")
         cible_clang = [m for m in compiler if m.startswith("--target=")]
-        with Verrou(o.verrou):
+        with Lock(o.verrou):
             # La copie vit ailleurs : les en-têtes voisins (« pch/ », le dossier du fichier) restent ceux du dépôt.
             r = subprocess.run(compiler + ["-I" + os.path.abspath(os.path.dirname(source)), "-Wno-unused", "-o", objet, copie], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
             if r.returncode == 0:
@@ -165,35 +165,35 @@ def main():
                                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         if r.returncode != 0:
             erreurs = [l for l in r.stdout.decode("utf-8", "replace").splitlines() if "error" in l or "undefined" in l]
-            raise SystemExit("%s : la copie ne se construit pas\n%s" % (nom, "\n".join(erreurs[:6])))
+            raise SystemExit("%s : la copie ne se construit pas\n%s" % (label, "\n".join(erreurs[:6])))
         debut = time.monotonic()
         try:
             r = subprocess.run([exe, "--no-colors", "--no-progress", "--filter=NKNetworkWebSocketHost"], cwd=dossier, stdout=subprocess.PIPE,
                                stderr=subprocess.STDOUT, timeout=180)
-            with open(os.path.join(dossier, "banc_%s.txt" % nom), "wb") as f:
+            with open(os.path.join(dossier, "banc_%s.txt" % label), "wb") as f:
                 f.write(r.stdout)
-            return lire_banc(r.stdout.decode("utf-8", "replace")), r.returncode
+            return read_bench(r.stdout.decode("utf-8", "replace")), r.returncode
         except subprocess.TimeoutExpired as e:
-            return lire_banc((e.stdout or b"").decode("utf-8", "replace")), None
+            return read_bench((e.stdout or b"").decode("utf-8", "replace")), None
         finally:
-            durees[nom] = time.monotonic() - debut
+            durees[label] = time.monotonic() - debut
 
     print("CONTRE-ÉPREUVES DE NKNETWORK (%s)\n" % cible)
     sain, code = epreuve("intacte", HOTE, None, None)
-    tous = sorted(sain, key=lambda n: int(re.match(r"H(\d+)", n).group(1)))
-    rouges = [n for n in tous if not sain[n]]
-    print("  [%s] la copie intacte : %d témoins, rouges : %s, code %s" % (" OK " if code == 0 and len(tous) == 20 and not rouges else "ECHEC", len(tous), rouges or "aucun", code) + ", %.1f s" % durees["intacte"], flush=True)
-    echecs = 0 if code == 0 and len(tous) == 20 and not rouges else 1
+    all = sorted(sain, key=lambda n: int(re.match(r"H(\d+)", n).group(1)))
+    rouges = [n for n in all if not sain[n]]
+    print("  [%s] la copie intacte : %d témoins, rouges : %s, code %s" % (" OK " if code == 0 and len(all) == 20 and not rouges else "ECHEC", len(all), rouges or "aucun", code) + ", %.1f s" % durees["intacte"], flush=True)
+    echecs = 0 if code == 0 and len(all) == 20 and not rouges else 1
     seules = [n for n in o.seules.split(",") if n]
-    for nom, source, ancien, neuf, temoin, ou in BORNES:
-        if systeme[0] not in ou or (seules and nom not in seules):
+    for label, source, ancien, neuf, temoin, ou in BORNES:
+        if system_name[0] not in ou or (seules and label not in seules):
             continue
-        vus, code = epreuve(nom, source, ancien, neuf)
-        tombes = [n.split("_")[0] for n in tous if not vus.get(n, False)]
+        vus, code = epreuve(label, source, ancien, neuf)
+        tombes = [n.split("_")[0] for n in all if not vus.get(n, False)]
         ok = temoin[:-1] in tombes and code != 0
         echecs += 0 if ok else 1
-        suite = "" if len(vus) == len(tous) else (" (banc arrêté en route, code %s)" % code)
-        print("  [%s] sans « %s » : %s tombe%s ; en tout %s" % (" OK " if ok else "ECHEC", nom, temoin[:-1], suite, ", ".join(tombes) or "aucun") + ", %.1f s" % durees[nom], flush=True)
+        suite = "" if len(vus) == len(all) else (" (banc arrêté en route, code %s)" % code)
+        print("  [%s] sans « %s » : %s tombe%s ; en tout %s" % (" OK " if ok else "ECHEC", label, temoin[:-1], suite, ", ".join(tombes) or "aucun") + ", %.1f s" % durees[label], flush=True)
     print("\n%s" % ("TOUTES LES BORNES SONT PROUVÉES" if echecs == 0 else "%d ÉCHEC(S)" % echecs))
     return 0 if echecs == 0 else 1
 

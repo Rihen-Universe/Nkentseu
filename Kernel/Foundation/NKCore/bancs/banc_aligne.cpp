@@ -4,7 +4,7 @@
 // Le banc de NkAllocateAligned / NkFreeAligned : chaque bloc aligné alloué doit
 // être RENDU à l'allocateur de la libc quand on le libère.
 //
-// Pourquoi (11/12/2026, plateformes-3 puis plateformes-4) : sur le Web
+// Pourquoi (11/12/2026) : sur le Web
 // (Emscripten), NkAllocateAligned prenait le repli (malloc décalé, pointeur
 // d'origine rangé juste avant le bloc) mais NkFreeAligned prenait la branche
 // « POSIX » (Emscripten définit __unix__) : free() recevait le pointeur DÉCALÉ,
@@ -33,71 +33,71 @@
 namespace {
 
 	// Octets vivants de l'allocateur de la libc (blocs alloués et non rendus).
-	nkentseu::nk_size OctetsVivants() {
+	nkentseu::nk_size LiveBytes() {
 		struct mallinfo info = mallinfo();
 		return static_cast<nkentseu::nk_size>(info.uordblks);
 	}
 
 	// Lit n depuis la ligne de commande (chiffres décimaux seulement).
-	int LireEntier(const char *texte, int defaut) {
-		if (texte == nullptr || texte[0] == '\0') {
-			return defaut;
+	int ReadInt(const char *text, int fallback) {
+		if (text == nullptr || text[0] == '\0') {
+			return fallback;
 		}
-		int valeur = 0;
-		for (const char *c = texte; *c != '\0'; ++c) {
+		int value = 0;
+		for (const char *c = text; *c != '\0'; ++c) {
 			if (*c < '0' || *c > '9') {
-				return defaut;
+				return fallback;
 			}
-			valeur = valeur * 10 + (*c - '0');
+			value = value * 10 + (*c - '0');
 		}
-		return valeur > 0 ? valeur : defaut;
+		return value > 0 ? value : fallback;
 	}
 
 } // namespace
 
 int main(int argc, char **argv) {
 	using namespace nkentseu;
-	const int n = LireEntier(argc > 1 ? argv[1] : nullptr, 2000);
-	const nk_size taille = 64 * 1024;
-	const nk_size alignements[] = {16, 64, 256, 4096};
-	const nk_size depart = OctetsVivants();
-	bool vert = true;
+	const int n = ReadInt(argc > 1 ? argv[1] : nullptr, 2000);
+	const nk_size size = 64 * 1024;
+	const nk_size alignments[] = {16, 64, 256, 4096};
+	const nk_size depart = LiveBytes();
+	bool green = true;
 	NkPrintfOutput("[banc_aligne] %d blocs de %u octets par alignement ; octets vivants au depart %u\n", n,
-				   static_cast<unsigned>(taille), static_cast<unsigned>(depart));
-	for (nk_size alignement : alignements) {
+				   static_cast<unsigned>(size), static_cast<unsigned>(depart));
+	for (nk_size alignement : alignments) {
 		int allocations = 0;
 		int liberations = 0;
 		int desalignes = 0;
 		for (int i = 0; i < n; ++i) {
-			const nk_size avant = OctetsVivants();
-			nk_ptr bloc = memory::NkAllocateAligned(taille, alignement);
-			if (bloc == nullptr) {
+			const nk_size before = LiveBytes();
+			nk_ptr block = memory::NkAllocateAligned(size, alignement);
+			if (block == nullptr) {
 				continue;
 			}
-			if (!memory::NkIsPointerAligned(bloc, alignement)) {
+			if (!memory::NkIsPointerAligned(block, alignement)) {
 				++desalignes;
 			}
 			// On écrit aux deux bouts : le bloc doit être entièrement utilisable.
-			nk_uint8 *octets = static_cast<nk_uint8 *>(bloc);
-			octets[0] = 1;
-			octets[taille - 1] = 2;
-			if (OctetsVivants() > avant) {
+			nk_uint8 *bytes = static_cast<nk_uint8 *>(block);
+			bytes[0] = 1;
+			bytes[size - 1] = 2;
+			if (LiveBytes() > before) {
 				++allocations;
 			}
-			memory::NkFreeAligned(bloc);
-			if (OctetsVivants() == avant) {
+			memory::NkFreeAligned(block);
+			if (LiveBytes() == before) {
 				++liberations;
 			}
 		}
 		const bool ok = allocations == n && liberations == n && desalignes == 0;
-		vert = vert && ok;
+		green = green && ok;
 		NkPrintfOutput("[banc_aligne] alignement %u : %d allocations, %d liberations, %d desalignes : %s\n",
 					   static_cast<unsigned>(alignement), allocations, liberations, desalignes, ok ? "OK" : "ECHEC");
 	}
-	const nk_size fin = OctetsVivants();
-	NkPrintfOutput("[banc_aligne] octets vivants a la fin %u (depart %u, ecart %d)\n", static_cast<unsigned>(fin),
-				   static_cast<unsigned>(depart), static_cast<int>(fin) - static_cast<int>(depart));
-	NkPrintfOutput("BANC ALIGNE %s\n", vert ? "VERT" : "ROUGE");
+	const nk_size end = LiveBytes();
+	NkPrintfOutput("[banc_aligne] octets vivants a la fin %u (depart %u, ecart %d)\n", static_cast<unsigned>(end),
+				   static_cast<unsigned>(depart), static_cast<int>(end) - static_cast<int>(depart));
+	NkPrintfOutput("BANC ALIGNE %s\n", green ? "VERT" : "ROUGE");
 	NkFflushAll();
-	return vert ? 0 : 1;
+	return green ? 0 : 1;
 }

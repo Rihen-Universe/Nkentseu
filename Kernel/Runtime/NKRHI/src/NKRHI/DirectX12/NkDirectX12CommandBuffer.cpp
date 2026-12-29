@@ -6,7 +6,7 @@
 #include "NkDirectX12CommandBuffer.h"
 #include "NkDirectX12Device.h"
 #include "NKLogger/NkLog.h"
-#include "NKRHI/Core/NkLiaisonsOrphelines.h" // (trr25) NkRhiEffacementMutation : la contre-epreuve de ClearBuffer
+#include "NKRHI/Core/NkOrphanBindings.h" // (trr25) NkRhiClearMutation : la contre-epreuve de ClearBuffer
 #include <algorithm>
 #include <cstring>
 #include <cstdlib>
@@ -62,17 +62,17 @@ namespace nkentseu {
 			mCmdList->SetDescriptorHeaps(2, heaps);
 		ResetMergedBindings(); // état de binding propre en début d'enregistrement
 		mRecording = true;
-		mPasseRejetee = false; // (trr23)
-		mChronoMasque[0] = mChronoMasque[1] = 0; // (15/12/2026, A3)
+		mPassRejected = false; // (trr23)
+		mChronoMask[0] = mChronoMask[1] = 0; // (15/12/2026, A3)
 		return true;
 	}
 
 	void NkDirectX12CommandBuffer::End() {
 		if (!mCmdList || !mRecording)
 			return;
-		if ((mChronoMasque[0] | mChronoMasque[1]) != 0 && mDev) { // (15/12/2026, A3) les horodatages de ce tampon
-			mDev->Dx12ChronoResoudre(mCmdList.Get(), mChronoTranche, mChronoMasque);
-			mChronoMasque[0] = mChronoMasque[1] = 0;
+		if ((mChronoMask[0] | mChronoMask[1]) != 0 && mDev) { // (15/12/2026, A3) les horodatages de ce tampon
+			mDev->Dx12ChronoResolve(mCmdList.Get(), mChronoSlice, mChronoMask);
+			mChronoMask[0] = mChronoMask[1] = 0;
 		}
 		mCmdList->Close();
 		mRecording = false;
@@ -98,12 +98,12 @@ namespace nkentseu {
 		if (!fbo)
 			return false;
 		// (02/12/2026, trr23) une cible detruite encore liee : la passe est REFUSEE (ses indices RTV designent une
-		// ressource liberee) ; ses traces sont sautes jusqu'a EndRenderPass. NkLiaisonsOrphelines.h.
-		if (!mDev->FramebufferUtilisable(fb.id)) {
-			mPasseRejetee = true;
+		// ressource liberee) ; ses traces sont sautes jusqu'a EndRenderPass. NkOrphanBindings.h.
+		if (!mDev->FramebufferUsable(fb.id)) {
+			mPassRejected = true;
 			return false;
 		}
-		mPasseRejetee = false;
+		mPassRejected = false;
 
 		// Nouvelle passe → état de binding fusionné remis à zéro (le renderer re-lie SET 0
 		// au début de chaque passe ; on ne veut pas qu'un descripteur d'une passe précédente
@@ -164,8 +164,8 @@ namespace nkentseu {
 	void NkDirectX12CommandBuffer::EndRenderPass() {
 		if (!mCmdList)
 			return;
-		if (mPasseRejetee) { // (trr23) la passe refusee n'a rien ouvert
-			mPasseRejetee = false;
+		if (mPassRejected) { // (trr23) la passe refusee n'a rien ouvert
+			mPassRejected = false;
 			return;
 		}
 		for (uint32 i = 0; i < mActiveColorCount; i++) {
@@ -297,14 +297,14 @@ namespace nkentseu {
 				case NkDescriptorType::NK_DescriptorType_Uniform_Buffer:
 				case NkDescriptorType::NK_DescriptorType_Uniform_Buffer_Dynamic:
 					// (02/12/2026, trr23) *Lie(e) : l'objet detruit donne le descripteur NUL (avant : Get*Index, UINT_MAX,
-					// non copie, et le bloc de l'anneau gardait un descripteur perime). NkLiaisonsOrphelines.h.
+					// non copie, et le bloc de l'anneau gardait un descripteur perime). NkOrphanBindings.h.
 					if (b.bufId != 0 && b.slot < kMergedCbv)
-						mMergedCbv[b.slot] = mDev->CbvBufferLie(b.bufId);
+						mMergedCbv[b.slot] = mDev->CbvBoundBuffer(b.bufId);
 					break;
 				case NkDescriptorType::NK_DescriptorType_Sampled_Texture:
 				case NkDescriptorType::NK_DescriptorType_Input_Attachment:
 					if (b.texId != 0 && b.slot < kMergedSrv)
-						mMergedSrv[b.slot] = mDev->SrvTextureLiee(b.texId);
+						mMergedSrv[b.slot] = mDev->SrvBoundTexture(b.texId);
 					break;
 				case NkDescriptorType::NK_DescriptorType_Storage_Buffer:
 				case NkDescriptorType::NK_DescriptorType_Storage_Buffer_Dynamic:
@@ -323,15 +323,15 @@ namespace nkentseu {
 					if (b.bufId != 0) {
 						if (mIsCompute) {
 							if (b.slot < kMergedUav)
-								mMergedUav[b.slot] = mDev->UavBufferLie(b.bufId); // (trr23)
+								mMergedUav[b.slot] = mDev->UavBoundBuffer(b.bufId); // (trr23)
 						} else {
-							mMergedSrv[kStorageBufferSrvReg] = mDev->SrvBufferLie(b.bufId); // (trr23)
+							mMergedSrv[kStorageBufferSrvReg] = mDev->SrvBoundBuffer(b.bufId); // (trr23)
 						}
 					}
 					break;
 				case NkDescriptorType::NK_DescriptorType_Storage_Texture:
 					if (b.texId != 0 && b.slot < kMergedUav)
-						mMergedUav[b.slot] = mDev->UavTextureLiee(b.texId); // (trr23)
+						mMergedUav[b.slot] = mDev->UavBoundTexture(b.texId); // (trr23)
 					break;
 				case NkDescriptorType::NK_DescriptorType_Sampler:
 					if (b.sampId != 0 && b.slot < kMergedSamp)
@@ -339,7 +339,7 @@ namespace nkentseu {
 					break;
 				case NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler:
 					if (b.texId != 0 && b.slot < kMergedSrv)
-						mMergedSrv[b.slot] = mDev->SrvTextureLiee(b.texId); // (trr23)
+						mMergedSrv[b.slot] = mDev->SrvBoundTexture(b.texId); // (trr23)
 					if (b.sampId != 0 && b.slot < kMergedSamp)
 						mMergedSamp[b.slot] = mDev->GetSamplerHeapIndex(b.sampId);
 					break;
@@ -602,14 +602,14 @@ namespace nkentseu {
 	// Draw
 	// =============================================================================
 	void NkDirectX12CommandBuffer::DrawImpl(uint32 vtx, uint32 inst, uint32 firstVtx, uint32 firstInst) {
-		if (!mCmdList || mPasseRejetee) // (trr23) rien dans une passe refusee
+		if (!mCmdList || mPassRejected) // (trr23) rien dans une passe refusee
 			return;
 		mCmdList->DrawInstanced(vtx, inst, firstVtx, firstInst);
 	}
 
 	void NkDirectX12CommandBuffer::DrawIndexedImpl(uint32 idx, uint32 inst, uint32 firstIdx, int32 vtxOff,
 												   uint32 firstInst) {
-		if (!mCmdList || mPasseRejetee) // (trr23)
+		if (!mCmdList || mPassRejected) // (trr23)
 			return;
 		mCmdList->DrawIndexedInstanced(idx, inst, firstIdx, vtxOff, firstInst);
 	}
@@ -655,10 +655,10 @@ namespace nkentseu {
 								   r.size);
 	}
 
-	// (02/12/2026, trr25 ; demande du coordinateur, defaut signale par noyaux-vitesse-3) LE REMPLISSAGE D'UN TAMPON SUR
+	// (02/12/2026, trr25) LE REMPLISSAGE D'UN TAMPON SUR
 	// DX12. Avant : le corps de base (un avertissement, RIEN d'efface) et NkTensorGpu::Clear rendait VRAI. Une vue RAW
 	// (R32_TYPELESS) de la plage [offset, offset + size) est ecrite deux fois : dans l'anneau visible des nuanceurs (la
-	// poignee GPU) et dans l'emplacement CPU garde (EmplacementEffacementCPU, lu par le pilote a l'enregistrement) ;
+	// poignee GPU) et dans l'emplacement CPU garde (ClearSlotCPU, lu par le pilote a l'enregistrement) ;
 	// ClearUnorderedAccessViewUint remplit chaque mot de 32 bits avec `value`, puis une barriere UAV ordonne la suite. Le
 	// tampon doit avoir une vue UAV (un tampon de stockage : ALLOW_UNORDERED_ACCESS) ; il est dans l'etat COMMON (promu
 	// implicitement) ou UNORDERED_ACCESS (apres un Dispatch du meme enregistrement). Le contrat de Vulkan
@@ -676,18 +676,18 @@ namespace nkentseu {
 		}
 		const D3D12_RESOURCE_DESC rd = res->GetDesc();
 		const uint64 total = (uint64)rd.Width;
-		const uint64 octets = (size == UINT64_MAX) ? (offset < total ? total - offset : 0) : size;
-		if ((offset % 4) != 0 || (octets % 4) != 0 || octets == 0 || offset + octets > total ||
+		const uint64 bytes = (size == UINT64_MAX) ? (offset < total ? total - offset : 0) : size;
+		if ((offset % 4) != 0 || (bytes % 4) != 0 || bytes == 0 || offset + bytes > total ||
 			(rd.Flags & D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS) == 0) {
 			logger.Warnf("[NkRHI_DX12] ClearBuffer REFUSE : offset=%llu size=%llu (tampon de %llu octets%s) ; il faut des "
 						 "multiples de 4 dans le tampon, et un tampon de stockage (UAV). RIEN n'a ete efface.",
-						 (unsigned long long)offset, (unsigned long long)octets, (unsigned long long)total,
+						 (unsigned long long)offset, (unsigned long long)bytes, (unsigned long long)total,
 						 (rd.Flags & D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS) ? "" : ", SANS UAV");
 			return;
 		}
-		const D3D12_CPU_DESCRIPTOR_HANDLE cpu = mDev->EmplacementEffacementCPU();
-		const UINT anneau = mDev->AllocCbvSrvUavRing(1);
-		if (cpu.ptr == 0 || anneau == UINT_MAX) {
+		const D3D12_CPU_DESCRIPTOR_HANDLE cpu = mDev->ClearSlotCPU();
+		const UINT ring = mDev->AllocCbvSrvUavRing(1);
+		if (cpu.ptr == 0 || ring == UINT_MAX) {
 			logger.Warnf("[NkRHI_DX12] ClearBuffer REFUSE : plus de place pour les descripteurs (%s), RIEN n'a ete efface.",
 						 cpu.ptr == 0 ? "reserve CPU pleine" : "anneau de l'image plein");
 			return;
@@ -696,7 +696,7 @@ namespace nkentseu {
 		uavd.ViewDimension = D3D12_UAV_DIMENSION_BUFFER;
 		uavd.Format = DXGI_FORMAT_R32_TYPELESS;
 		uavd.Buffer.FirstElement = offset / 4u;
-		uavd.Buffer.NumElements = (UINT)(octets / 4u);
+		uavd.Buffer.NumElements = (UINT)(bytes / 4u);
 		uavd.Buffer.StructureByteStride = 0;
 		uavd.Buffer.Flags = D3D12_BUFFER_UAV_FLAG_RAW;
 		ID3D12Device *d3d = static_cast<ID3D12Device *>(mDev->GetNativeDevice());
@@ -704,12 +704,12 @@ namespace nkentseu {
 			logger.Warnf("[NkRHI_DX12] ClearBuffer REFUSE : aucun peripherique natif, RIEN n'a ete efface.");
 			return;
 		}
-		d3d->CreateUnorderedAccessView(res, nullptr, &uavd, mDev->CbvSrvUavRing().CPUFrom(anneau));
+		d3d->CreateUnorderedAccessView(res, nullptr, &uavd, mDev->CbvSrvUavRing().CPUFrom(ring));
 		d3d->CreateUnorderedAccessView(res, nullptr, &uavd, cpu);
-		if (NkRhiEffacementMutation()) // la contre-epreuve du banc : l'ancien « vrai » menteur
+		if (NkRhiClearMutation()) // la contre-epreuve du banc : l'ancien « vrai » menteur
 			return;
-		const UINT valeurs[4] = {value, value, value, value};
-		mCmdList->ClearUnorderedAccessViewUint(mDev->CbvSrvUavRing().GPUFrom(anneau), cpu, res, valeurs, 0, nullptr);
+		const UINT values[4] = {value, value, value, value};
+		mCmdList->ClearUnorderedAccessViewUint(mDev->CbvSrvUavRing().GPUFrom(ring), cpu, res, values, 0, nullptr);
 		D3D12_RESOURCE_BARRIER b{};
 		b.Type = D3D12_RESOURCE_BARRIER_TYPE_UAV;
 		b.UAV.pResource = res;
@@ -901,21 +901,21 @@ namespace nkentseu {
 		(void)name;
 	}
 
-	// (15/12/2026, rendu-tr-socle-3, A3) le chrono GPU : EndQuery dans CE tampon, retenue dans son masque pour etre
+	// (15/12/2026, A3) le chrono GPU : EndQuery dans CE tampon, retenue dans son masque pour etre
 	// resolue a sa fermeture (End) ; une tranche par image en vol, tenue par le peripherique.
 	void NkDirectX12CommandBuffer::WriteTimestamp(uint32 idx) {
 		if (!mDev || !mCmdList || !mRecording || idx >= 128u)
 			return;
-		uint32 tranche = 0;
-		if (!mDev->Dx12ChronoEcrire(mCmdList.Get(), idx, &tranche))
+		uint32 slice = 0;
+		if (!mDev->Dx12ChronoWrite(mCmdList.Get(), idx, &slice))
 			return;
-		if ((mChronoMasque[0] | mChronoMasque[1]) != 0 && tranche != mChronoTranche) {
+		if ((mChronoMask[0] | mChronoMask[1]) != 0 && slice != mChronoSlice) {
 			// une image a change pendant l'enregistrement de ce tampon : les requetes de l'ancienne tranche sont resolues
-			mDev->Dx12ChronoResoudre(mCmdList.Get(), mChronoTranche, mChronoMasque);
-			mChronoMasque[0] = mChronoMasque[1] = 0;
+			mDev->Dx12ChronoResolve(mCmdList.Get(), mChronoSlice, mChronoMask);
+			mChronoMask[0] = mChronoMask[1] = 0;
 		}
-		mChronoTranche = tranche;
-		mChronoMasque[idx >> 6] |= 1ull << (idx & 63u);
+		mChronoSlice = slice;
+		mChronoMask[idx >> 6] |= 1ull << (idx & 63u);
 	}
 
 } // namespace nkentseu

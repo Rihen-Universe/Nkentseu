@@ -16,7 +16,7 @@
 // SPECIFICATION : 04-generateur-creatures-nkcraft.md §2.1 et §6.
 //
 // CE MODULE MESURE, IL NE JUGE PAS. Il rend des chiffres ; les seuils du §6
-// vivent dans NkCreatureCriteres, a un seul endroit, et le banc les applique.
+// vivent dans NkCreatureCriteria, a un seul endroit, et le banc les applique.
 //
 // ⚠️ CE QU'IL NE MESURE PAS (et le dit)
 //   - la fidelite de la peau aux VOLUMES du blockout : il n'y a pas de volumes
@@ -45,11 +45,11 @@ namespace nkentseu {
 	namespace renderer {
 
 		/** @brief Les poids du banc de pose. */
-		enum class NkCreaturePoids : uint8 {
+		enum class NkCreatureWeights : uint8 {
 			/** 0 / 0,25 / 0,5 / 0,75 / 1 a travers les trois boucles (04 §9 : poids par construction). */
-			NK_CreaturePoids_Construction = 0,
+			NK_CreatureWeights_Construction = 0,
 			/** Tout ou rien a l'anneau du joint : le TEMOIN, qui doit faire moins bien. */
-			NK_CreaturePoids_Rigide
+			NK_CreatureWeights_Rigid
 		};
 
 		/**
@@ -70,7 +70,7 @@ namespace nkentseu {
 		};
 
 		/** @brief Les chiffres du §6 sur une peau. */
-		struct NkCreatureMesure {
+		struct NkCreatureMetrics {
 				// ── faces de la cage ─────────────────────────────────────────
 				uint32 faces = 0u;
 				uint32 quads = 0u;
@@ -80,15 +80,15 @@ namespace nkentseu {
 				uint32 valence4 = 0u;
 				float32 partValence4 = 0.f;
 				/** @brief Σ (4 - valence) sur la cage subdivisee. */
-				int32 sommeEcarts = 0;
+				int32 deviationSum = 0;
 				/** @brief 8 - 8g par composante fermee (§2.1). */
-				int32 sommeAttendue = 0;
+				int32 expectedSum = 0;
 				// ── variete ──────────────────────────────────────────────────
 				int32 euler = 0;
 				int32 genre = -1;
-				uint32 composantes = 0u;
+				uint32 components = 0u;
 				uint32 aretesNonManifold = 0u;
-				uint32 aretesBord = 0u;
+				uint32 boundaryEdges = 0u;
 				/**
 				 * (23/12) Aretes ORIENTEES parcourues deux fois dans le meme sens : 0 sur une
 				 * surface orientee de facon coherente (toutes les faces du meme cote).
@@ -98,7 +98,7 @@ namespace nkentseu {
 				uint32 aretesOrienteesDoublesTable = 0u;
 				uint32 autoIntersections = 0u;
 				/** @brief Les os des deux faces de la premiere auto-intersection trouvee. */
-				char intersectionOs[2][NK_R32_NOM_MAX] = {{0}, {0}};
+				char intersectionOs[2][NK_R32_NAME_MAX] = {{0}, {0}};
 				/** @brief Leur adresse : lieu, s0, s1, a0. */
 				uint32 intersectionLieu[2] = {0u, 0u};
 				float32 intersectionS[2][2] = {{0.f, 0.f}, {0.f, 0.f}};
@@ -123,22 +123,22 @@ namespace nkentseu {
 				uint32 polesJonction = 0u;
 				int32 distancePoleJonctionMin = 0;
 				// ── symetrie (plan x = 0) ────────────────────────────────────
-				float32 ecartSymetrie = 0.f;
+				float32 symmetryDeviation = 0.f;
 				/**
 				 * (23/12, lot 3) LA SYMETRIE DES LIAISONS : aretes dont l'image miroir (les miroirs
-				 * de ses deux bouts) n'est PAS une arete. `ecartSymetrie` compare des POSITIONS :
+				 * de ses deux bouts) n'est PAS une arete. `symmetryDeviation` compare des POSITIONS :
 				 * un pont G2a decale d'un demi-pas a des positions symetriques et des liaisons
 				 * chirales, invisible pour lui (trouve par les muscles du lot 2).
 				 */
-				uint32 aretesSansMiroir = 0u;
+				uint32 edgesWithoutMirror = 0u;
 				/** @brief Les os ou commence la premiere arete sans miroir (diagnostic). */
-				char areteSansMiroirOs[2][32] = {{0}, {0}};
+				char edgeWithoutBoneMirror[2][32] = {{0}, {0}};
 				// ── regularite des quads ─────────────────────────────────────
 				uint32 facesRegulieres = 0u;
 				float32 partReguliere = 0.f;
 				float32 rapportCotesMax = 0.f;
 				/** @brief L'os et le lieu (0 tube, 1 debut, 2 fin) du quad le plus allonge. */
-				char rapportOs[NK_R32_NOM_MAX] = {0};
+				char rapportOs[NK_R32_NAME_MAX] = {0};
 				uint32 rapportLieu = 0u;
 				// ── banc de pose : chaque articulation pliee a 90 degres ──────
 				// Les champs sans suffixe sont ceux du skinning JUGE (quaternions
@@ -147,16 +147,16 @@ namespace nkentseu {
 				// la premiere definition (ecart a une normale melangee) comptait aussi
 				// des faces seulement plus tournees que prevu (bras : 39 contre 22).
 				uint32 articulationsPliees = 0u;
-				float32 perteVolumeLocalePire = 0.f;
-				float32 perteVolumeTotalePire = 0.f;
+				float32 worstLocalVolumeLoss = 0.f;
+				float32 worstTotalVolumeLoss = 0.f;
 				uint32 facesRetournees = 0u;
-				float32 perteVolumeLocaleLineaire = 0.f;
+				float32 linearLocalVolumeLoss = 0.f;
 				uint32 facesRetourneesLineaire = 0u;
 				/** @brief L'articulation (os enfant) qui a le plus de pliures, et combien. */
-				char articulationPire[NK_R32_NOM_MAX] = {0};
-				uint32 pliuresPire = 0u;
+				char worstJoint[NK_R32_NAME_MAX] = {0};
+				uint32 worstFolds = 0u;
 				/** @brief L'articulation qui perd le plus de volume (juge). */
-				char articulationPerte[NK_R32_NOM_MAX] = {0};
+				char jointLoss[NK_R32_NAME_MAX] = {0};
 		};
 
 		/**
@@ -167,24 +167,24 @@ namespace nkentseu {
 		 * @param m Reçoit les mesures.
 		 * @param pourquoi Reçoit la raison d'un échec.
 		 * @param cap La capacité de `pourquoi`, en octets.
-		 * @param poids Les poids du banc de pose (construction, ou le temoin rigide).
+		 * @param weights Les poids du banc de pose (construction, ou le temoin rigide).
 		 * @return true si la mesure est faite ; false si la peau ne porte pas l'adresse de ses sommets ou si
 		 *         les repères des os ne se calculent pas (raison dans `pourquoi`).
 		 */
-		bool NkCreatureMesurer(const NkR32Document &doc, const NkR32Peau &peau, NkCreatureMesure &m, char *pourquoi,
-							   uint32 cap, NkCreaturePoids poids = NkCreaturePoids::NK_CreaturePoids_Construction);
+		bool NkCreatureMeasure(const NkR32Document &doc, const NkR32Skin &peau, NkCreatureMetrics &m, char *pourquoi,
+							   uint32 cap, NkCreatureWeights weights = NkCreatureWeights::NK_CreatureWeights_Construction);
 
 		/** @brief Les seuils du §6, a UN seul endroit. */
-		struct NkCreatureCriteres {
+		struct NkCreatureCriteria {
 				float32 partQuads = 1.f;
 				float32 partValence4 = 0.95f;
 				uint32 bouclesMin = 2u;
 				uint32 bouclesMax = 3u;
 				int32 distancePole = 2;
-				float32 ecartSymetrie = 1e-6f;
+				float32 symmetryDeviation = 1e-6f;
 				float32 rapportCotes = 3.f;
 				float32 partReguliere = 0.95f;
-				float32 perteVolume = 0.15f;
+				float32 volumeLoss = 0.15f;
 		};
 
 	}  // namespace renderer

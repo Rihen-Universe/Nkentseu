@@ -22,7 +22,7 @@ using namespace nkentseu::reflection;
 
 namespace {
 
-	bool AttenduFaux() {
+	bool ExpectedFalse() {
 		const char *v = env::GetEnvVar("NKREFLECTION_REFLET_ATTENDU_FAUX");
 		return v != nullptr && v[0] == '1';
 	}
@@ -67,7 +67,7 @@ TEST_CASE(NKReflectionGeneratedReflection, ReflectionWithoutMacro) {
 	if (regen == nullptr) {
 		return;
 	}
-	const nk_usize expectedRegen = offsetof(monjeu::Vie, regenParS) + (AttenduFaux() ? sizeof(monjeu::float32) : 0u);
+	const nk_usize expectedRegen = offsetof(monjeu::Vie, regenParS) + (ExpectedFalse() ? sizeof(monjeu::float32) : 0u);
 	ASSERT_EQUAL(expectedRegen, regen->GetOffset());
 	ASSERT_EQUAL(offsetof(monjeu::Vie, points), health->GetProperty("points")->GetOffset());
 	ASSERT_TRUE(&regen->GetType() == &NkTypeOf<nk_float32>());

@@ -31,18 +31,18 @@ TEST_CASE(NKEventInputFromString, KeyWithAndWithoutPrefix) {
 
 	const NkInputCode a = NkInputCode::FromString("Key:NK_SPACE", &ok);
 	ASSERT_TRUE(ok);
-	ASSERT_TRUE(a.device == NkInputDevice::NK_KEYBOARD);
-	ASSERT_TRUE(static_cast<NkKey>(a.code) == NkKey::NK_SPACE);
+	ASSERT_TRUE(a.device == NkInputDevice::NK_InputDevice_Keyboard);
+	ASSERT_TRUE(static_cast<NkKey>(a.code) == NkKey::NK_Key_Space);
 
 	// Sans prefixe d'appareil : on suppose une touche.
 	const NkInputCode b = NkInputCode::FromString("SPACE", &ok);
 	ASSERT_TRUE(ok);
-	ASSERT_TRUE(static_cast<NkKey>(b.code) == NkKey::NK_SPACE);
+	ASSERT_TRUE(static_cast<NkKey>(b.code) == NkKey::NK_Key_Space);
 
 	// Casse indifferente, des deux cotes.
 	const NkInputCode c = NkInputCode::FromString("key:left", &ok);
 	ASSERT_TRUE(ok);
-	ASSERT_TRUE(static_cast<NkKey>(c.code) == NkKey::NK_LEFT);
+	ASSERT_TRUE(static_cast<NkKey>(c.code) == NkKey::NK_Key_Left);
 }
 
 TEST_CASE(NKEventInputFromString, MouseWheelAndGamepad) {
@@ -50,32 +50,32 @@ TEST_CASE(NKEventInputFromString, MouseWheelAndGamepad) {
 
 	const NkInputCode m = NkInputCode::FromString("Mouse:LEFT", &ok);
 	ASSERT_TRUE(ok);
-	ASSERT_TRUE(m.device == NkInputDevice::NK_MOUSE);
-	ASSERT_TRUE(static_cast<NkMouseButton>(m.code) == NkMouseButton::NK_MB_LEFT);
+	ASSERT_TRUE(m.device == NkInputDevice::NK_InputDevice_Mouse);
+	ASSERT_TRUE(static_cast<NkMouseButton>(m.code) == NkMouseButton::NK_MouseButton_Left);
 
 	const NkInputCode w = NkInputCode::FromString("Wheel:H", &ok);
 	ASSERT_TRUE(ok);
-	ASSERT_TRUE(w.device == NkInputDevice::NK_MOUSEWHEEL);
+	ASSERT_TRUE(w.device == NkInputDevice::NK_InputDevice_Mousewheel);
 	ASSERT_EQUAL(1u, w.code);
 
 	const NkInputCode g = NkInputCode::FromString("Gamepad:SOUTH", &ok);
 	ASSERT_TRUE(ok);
-	ASSERT_TRUE(g.device == NkInputDevice::NK_GAMEPAD);
-	ASSERT_TRUE(static_cast<NkGamepadButton>(g.code) == NkGamepadButton::NK_GP_SOUTH);
+	ASSERT_TRUE(g.device == NkInputDevice::NK_InputDevice_Gamepad);
+	ASSERT_TRUE(static_cast<NkGamepadButton>(g.code) == NkGamepadButton::NK_GamepadButton_South);
 
 	const NkInputCode ax = NkInputCode::FromString("GamepadAxis:LEFT_X", &ok);
 	ASSERT_TRUE(ok);
-	ASSERT_TRUE(ax.device == NkInputDevice::NK_GAMEPAD_AXIS);
-	ASSERT_TRUE(static_cast<NkGamepadAxis>(ax.code) == NkGamepadAxis::NK_GP_AXIS_LX);
+	ASSERT_TRUE(ax.device == NkInputDevice::NK_InputDevice_Gamepad_Axis);
+	ASSERT_TRUE(static_cast<NkGamepadAxis>(ax.code) == NkGamepadAxis::NK_GamepadAxis_LX);
 }
 
 TEST_CASE(NKEventInputFromString, RoundTripWithoutLoss) {
 	const NkInputCode codes[] = {
-		NkInputCode::Key(NkKey::NK_ESCAPE),
-		NkInputCode::Key(NkKey::NK_NUM1),
-		NkInputCode::Mouse(NkMouseButton::NK_MB_RIGHT),
-		NkInputCode::Gamepad(NkGamepadButton::NK_GP_NORTH),
-		NkInputCode::GamepadAxis(NkGamepadAxis::NK_GP_AXIS_RY),
+		NkInputCode::Key(NkKey::NK_Key_Escape),
+		NkInputCode::Key(NkKey::NK_Key_Num_1),
+		NkInputCode::Mouse(NkMouseButton::NK_MouseButton_Right),
+		NkInputCode::Gamepad(NkGamepadButton::NK_GamepadButton_North),
+		NkInputCode::GamepadAxis(NkGamepadAxis::NK_GamepadAxis_RY),
 	};
 
 	for (const NkInputCode &expected : codes) {
@@ -110,15 +110,15 @@ TEST_CASE(NKEventInputFromString, InvalidTextIsRejected) {
 }
 
 TEST_CASE(NKEventInputFromString, DirectConversions) {
-	ASSERT_TRUE(NkKeyFromString("NK_A") == NkKey::NK_A);
-	ASSERT_TRUE(NkKeyFromString("a") == NkKey::NK_A);
-	ASSERT_TRUE(NkKeyFromString("inexistant") == NkKey::NK_UNKNOWN);
+	ASSERT_TRUE(NkKeyFromString("NK_A") == NkKey::NK_Key_A);
+	ASSERT_TRUE(NkKeyFromString("a") == NkKey::NK_Key_A);
+	ASSERT_TRUE(NkKeyFromString("inexistant") == NkKey::NK_Key_Unknown);
 
-	ASSERT_TRUE(NkMouseButtonFromString("MIDDLE") == NkMouseButton::NK_MB_MIDDLE);
-	ASSERT_TRUE(NkMouseButtonFromString("rien") == NkMouseButton::NK_MB_UNKNOWN);
+	ASSERT_TRUE(NkMouseButtonFromString("MIDDLE") == NkMouseButton::NK_MouseButton_Middle);
+	ASSERT_TRUE(NkMouseButtonFromString("rien") == NkMouseButton::NK_MouseButton_Unknown);
 
-	ASSERT_TRUE(NkGamepadButtonFromString("DPAD_UP") == NkGamepadButton::NK_GP_DPAD_UP);
-	ASSERT_TRUE(NkGamepadButtonFromString("dpad_up") == NkGamepadButton::NK_GP_DPAD_UP);
+	ASSERT_TRUE(NkGamepadButtonFromString("DPAD_UP") == NkGamepadButton::NK_GamepadButton_DPad_Up);
+	ASSERT_TRUE(NkGamepadButtonFromString("dpad_up") == NkGamepadButton::NK_GamepadButton_DPad_Up);
 
 	// Le prefixe est ignore des deux cotes : "NK_GP_SOUTH" repond a "SOUTH".
 	ASSERT_TRUE(NkInputNameEquals("NK_GP_SOUTH", "SOUTH"));

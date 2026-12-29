@@ -153,7 +153,7 @@ namespace nkentseu {
 	 *       NkDeviceInitApi, NkDeviceInitWidth et NkDeviceInitHeight plutôt que les champs.
 	 */
 	struct NkDeviceInitInfo {
-			NkGraphicsApi api = NkGraphicsApi::NK_GFX_API_NONE;
+			NkGraphicsApi api = NkGraphicsApi::NK_GraphicsApi_None;
 			NkContextDesc context{};
 			NkSurfaceDesc surface{};
 
@@ -172,7 +172,7 @@ namespace nkentseu {
 	 * @return init.api s'il est posé, sinon init.context.api.
 	 */
 	inline NkGraphicsApi NkDeviceInitApi(const NkDeviceInitInfo &init) {
-		if (init.api != NkGraphicsApi::NK_GFX_API_NONE)
+		if (init.api != NkGraphicsApi::NK_GraphicsApi_None)
 			return init.api;
 		return init.context.api;
 	}

@@ -121,8 +121,8 @@ namespace nkentseu {
 
 		private:
 			// (15/12/2026, A3) les requetes d'horodatage ecrites par CE tampon, resolues a sa fermeture (End)
-			uint64 mChronoMasque[2] = {0, 0};
-			uint32 mChronoTranche = 0;
+			uint64 mChronoMask[2] = {0, 0};
+			uint32 mChronoSlice = 0;
 			NkDirectX12Device *mDev = nullptr;
 			ComPtr<ID3D12GraphicsCommandList> mCmdList;
 			ComPtr<ID3D12CommandAllocator> mAllocator; // propre (non partagé avec frames)
@@ -134,7 +134,7 @@ namespace nkentseu {
 			// éviter SetRoot*/Draw sur une command list sans root sig (SIGSEGV driver).
 			bool mRootSigBound = false;
 			// (02/12/2026, trr23) la passe refusee (une cible detruite encore liee) : ses traces sont sautes
-			bool mPasseRejetee = false;
+			bool mPassRejected = false;
 			uint64 mActiveColorTexIds[8]{};
 			uint32 mActiveColorCount = 0;
 			uint64 mActiveDepthTexId = 0;

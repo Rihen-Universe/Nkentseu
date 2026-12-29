@@ -33,14 +33,14 @@
 namespace nkentseu {
 	namespace renderer {
 
-		const char *NkUVRefusName(NkUVRefus r) noexcept {
+		const char *NkUVRefusalName(NkUVRefusal r) noexcept {
 			switch (r) {
-				case NkUVRefus::NK_UVRefus_Aucun: return "NK_UV_OK";
-				case NkUVRefus::NK_UVRefus_Maillage_Vide: return "NK_UV_MAILLAGE_VIDE";
-				case NkUVRefus::NK_UVRefus_Ilot_Non_Disque: return "NK_UV_ILOT_NON_DISQUE";
-				case NkUVRefus::NK_UVRefus_Arete_Non_Manifold: return "NK_UV_ARETE_NON_MANIFOLD";
-				case NkUVRefus::NK_UVRefus_Solveur_Non_Converge: return "NK_UV_SOLVEUR_NON_CONVERGE";
-				case NkUVRefus::NK_UVRefus_Coins_Soudes: return "NK_UV_COINS_SOUDES";
+				case NkUVRefusal::NK_UVRefusal_None: return "NK_UV_OK";
+				case NkUVRefusal::NK_UVRefusal_Empty_Mesh: return "NK_UV_MAILLAGE_VIDE";
+				case NkUVRefusal::NK_UVRefusal_Island_Not_Disk: return "NK_UV_ILOT_NON_DISQUE";
+				case NkUVRefusal::NK_UVRefusal_Non_Manifold_Edge: return "NK_UV_ARETE_NON_MANIFOLD";
+				case NkUVRefusal::NK_UVRefusal_Solver_Not_Converged: return "NK_UV_SOLVEUR_NON_CONVERGE";
+				case NkUVRefusal::NK_UVRefusal_Welded_Corners: return "NK_UV_COINS_SOUDES";
 			}
 			return "NK_UV_INCONNU";
 		}
@@ -136,7 +136,7 @@ namespace nkentseu {
 				out[2].y = py;
 			}
 
-			struct Tri {
+			struct Triangle {
 					uint32 var[3] = {0, 0, 0};	 // variable UV (classe de coin) par sommet
 					uint32 vert[3] = {0, 0, 0};	 // Vert porteur, pour ecrire le resultat
 					uint32 face = 0;
@@ -305,11 +305,11 @@ uint32 NkUVSeamsFromDualSpanningTree(const NkEditMesh &m, NkVector<NkEmId> &outS
 		// couvrante, et la propriete utilisee tient composante par composante.
 		NkVector<NkEmId> fe;
 		NkVector<NkEmId> ef;
-		for (uint32 racine = 0; racine < F; ++racine) {
-			if (!m.faces[racine].alive || visited[racine])
+		for (uint32 root = 0; root < F; ++root) {
+			if (!m.faces[root].alive || visited[root])
 				continue;
-			visited[racine] = 1u;
-			queue.PushBack(racine);
+			visited[root] = 1u;
+			queue.PushBack(root);
 			while (head < (uint32)queue.Size()) {
 			const uint32 f = queue[head++];
 			// Aretes de la face : on passe par les demi-aretes du bord.
@@ -366,7 +366,7 @@ uint32 NkUVSeamsFromDualSpanningTree(const NkEditMesh &m, NkVector<NkEmId> &outS
 			const uint32 faceCount = (uint32)mesh.faces.Size();
 			const uint32 vertCount = (uint32)mesh.verts.Size();
 			if (faceCount == 0u || vertCount == 0u) {
-				outResult.refus = NkUVRefus::NK_UVRefus_Maillage_Vide;
+				outResult.refusal = NkUVRefusal::NK_UVRefusal_Empty_Mesh;
 				return false;
 			}
 
@@ -399,7 +399,7 @@ uint32 NkUVSeamsFromDualSpanningTree(const NkEditMesh &m, NkVector<NkEmId> &outS
 				}
 			}
 			if (liveFaces.Size() == 0u) {
-				outResult.refus = NkUVRefus::NK_UVRefus_Maillage_Vide;
+				outResult.refusal = NkUVRefusal::NK_UVRefusal_Empty_Mesh;
 				return false;
 			}
 
@@ -439,7 +439,7 @@ uint32 NkUVSeamsFromDualSpanningTree(const NkEditMesh &m, NkVector<NkEmId> &outS
 					// « L'autre cote » n'a pas de sens sur une arete a plus de deux
 					// faces, et en choisir un au hasard serait un mensonge — c'est
 					// deja la position de NkEditMesh (cf. EdgeOtherFace).
-					outResult.refus = NkUVRefus::NK_UVRefus_Arete_Non_Manifold;
+					outResult.refusal = NkUVRefusal::NK_UVRefusal_Non_Manifold_Edge;
 					return false;
 				}
 				if (isSeam[e]) continue;
@@ -508,7 +508,7 @@ uint32 NkUVSeamsFromDualSpanningTree(const NkEditMesh &m, NkVector<NkEmId> &outS
 			if (outResult.weldedCorners != 0u) {
 				// On refuse AVANT de calculer Euler : sinon le refus sortirait sous
 				// le nom du symptome au lieu de celui de la cause.
-				outResult.refus = NkUVRefus::NK_UVRefus_Coins_Soudes;
+				outResult.refusal = NkUVRefusal::NK_UVRefusal_Welded_Corners;
 				return false;
 			}
 
@@ -605,9 +605,9 @@ uint32 NkUVSeamsFromDualSpanningTree(const NkEditMesh &m, NkVector<NkEmId> &outS
 					// AUCUNE UV N'A ETE ECRITE A CE STADE, et c'est deliberé : un
 					// refus qui laisserait des UV a moitie posees ferait croire a un
 					// demi-succes.
-					outResult.refus = NkUVRefus::NK_UVRefus_Ilot_Non_Disque;
-					outResult.refusIsland = is;
-					outResult.refusEuler = islands[is].euler;
+					outResult.refusal = NkUVRefusal::NK_UVRefusal_Island_Not_Disk;
+					outResult.islandRefusal = is;
+					outResult.eulerRefusal = islands[is].euler;
 					if (outIslands) *outIslands = islands;
 					return false;
 				}
@@ -621,7 +621,7 @@ uint32 NkUVSeamsFromDualSpanningTree(const NkEditMesh &m, NkVector<NkEmId> &outS
 
 			// Triangles par ilot (eventail).
 			for (uint32 is = 0; is < islandCount; ++is) {
-				NkVector<Tri> tris;
+				NkVector<Triangle> tris;
 				NkVector<uint32> varRoots; // variable -> racine de coin
 				uint32 nVar = 0u;
 
@@ -631,7 +631,7 @@ uint32 NkUVSeamsFromDualSpanningTree(const NkEditMesh &m, NkVector<NkEmId> &outS
 					const uint32 n = faceCornerCount[gf];
 					const uint32 c0 = faceCornerStart[gf];
 					for (uint32 k = 0; k + 2u < n; ++k) {
-						Tri t;
+						Triangle t;
 						const uint32 ci[3] = {c0, c0 + k + 1u, c0 + k + 2u};
 						for (uint32 s = 0; s < 3u; ++s) {
 							const uint32 root = ufCorner.Find(ci[s]);
@@ -726,7 +726,7 @@ uint32 NkUVSeamsFromDualSpanningTree(const NkEditMesh &m, NkVector<NkEmId> &outS
 				b.Resize(nRows, 0.0);
 
 				for (uint32 ti = 0; ti < (uint32)tris.Size(); ++ti) {
-					const Tri &t = tris[ti];
+					const Triangle &t = tris[ti];
 					Vec2d p[3];
 					ProjectTriangle(mesh.verts[t.vert[0]].pos, mesh.verts[t.vert[1]].pos,
 									mesh.verts[t.vert[2]].pos, p);
@@ -929,7 +929,7 @@ uint32 NkUVSeamsFromDualSpanningTree(const NkEditMesh &m, NkVector<NkEmId> &outS
 		// (u2) RECOUVREMENT
 		// =====================================================================
 		uint32 NkUVCountOverlaps(const NkEditMesh &mesh, float32 *outArea) noexcept {
-			NkVector<Vec2d> tri; // 3 entrees par triangle, a plat
+			NkVector<Vec2d> sorting; // 3 entrees par triangle, a plat
 			NkVector<NkEmId> fv;
 			for (uint32 f = 0; f < (uint32)mesh.faces.Size(); ++f) {
 				if (!mesh.faces[f].alive) continue;
@@ -943,11 +943,11 @@ uint32 NkUVSeamsFromDualSpanningTree(const NkEditMesh &m, NkVector<NkEmId> &outS
 						Vec2d p;
 						p.x = (float64)mesh.verts[ids[s]].uv.x;
 						p.y = (float64)mesh.verts[ids[s]].uv.y;
-						tri.PushBack(p);
+						sorting.PushBack(p);
 					}
 				}
 			}
-			const uint32 triCount = (uint32)tri.Size() / 3u;
+			const uint32 triCount = (uint32)sorting.Size() / 3u;
 			uint32 pairs = 0u;
 			float64 total = 0.0;
 
@@ -956,12 +956,12 @@ uint32 NkUVSeamsFromDualSpanningTree(const NkEditMesh &m, NkVector<NkEmId> &outS
 			// plus grand, se mettrait a signaler des recouvrements qui n'existent
 			// pas. On compare a l'aire du plus petit des deux triangles.
 			for (uint32 i = 0; i < triCount; ++i) {
-				Vec2d A[3] = {tri[i * 3u], tri[i * 3u + 1u], tri[i * 3u + 2u]};
+				Vec2d A[3] = {sorting[i * 3u], sorting[i * 3u + 1u], sorting[i * 3u + 2u]};
 				float64 aA = PolyArea(A, 3);
 				if (aA < 0.0) aA = -aA;
 				if (aA <= 0.0) continue;
 				for (uint32 j = i + 1u; j < triCount; ++j) {
-					Vec2d B[3] = {tri[j * 3u], tri[j * 3u + 1u], tri[j * 3u + 2u]};
+					Vec2d B[3] = {sorting[j * 3u], sorting[j * 3u + 1u], sorting[j * 3u + 2u]};
 					float64 aB = PolyArea(B, 3);
 					if (aB < 0.0) aB = -aB;
 					if (aB <= 0.0) continue;
@@ -1165,7 +1165,7 @@ uint32 NkUVSeamsFromDualSpanningTree(const NkEditMesh &m, NkVector<NkEmId> &outS
 		// lineaire -- et le nombre de coutures RETROUVEES est publie, parce qu'un
 		// appariement incomplet ferait rougir le depliage pour une raison qui n'a
 		// rien a voir avec le depliage.
-		static uint64 NkUVCleArete(const NkVec3f &a, const NkVec3f &b) noexcept {
+		static uint64 NkUVEdgeKey(const NkVec3f &a, const NkVec3f &b) noexcept {
 			// Cle SYMETRIQUE : une arete n'a pas de sens, et `RebuildEdges` peut
 			// rendre ses deux extremites dans l'ordre inverse.
 			uint32 ba[3], bb[3];
@@ -1180,8 +1180,8 @@ uint32 NkUVSeamsFromDualSpanningTree(const NkEditMesh &m, NkVector<NkEmId> &outS
 		}
 
 		bool NkUVUnwrapAuto(NkEditMesh &mesh, const NkUVUnwrapParams &base, NkUVResult &outResult,
-							NkUVAutoBilan *outBilan) noexcept {
-			NkUVAutoBilan bilan;
+							NkUVAutoSummary *outSummary) noexcept {
+			NkUVAutoSummary summary;
 			outResult = NkUVResult{};
 
 			// 0. LA TABLE D'ARETES DOIT EXISTER AVANT DE PARCOURIR LE DUAL.
@@ -1199,25 +1199,25 @@ uint32 NkUVSeamsFromDualSpanningTree(const NkEditMesh &m, NkVector<NkEmId> &outS
 
 			// 1. LES COUTURES, sur la topologie d'origine.
 			NkVector<NkEmId> seams;
-			bilan.facesTotal = (uint32)mesh.faces.Size();
-			bilan.coutures =
-				NkUVSeamsFromDualSpanningTree(mesh, seams, 0u, &bilan.facesVisitees);
-			if (bilan.coutures == 0u) {
+			summary.facesTotal = (uint32)mesh.faces.Size();
+			summary.coutures =
+				NkUVSeamsFromDualSpanningTree(mesh, seams, 0u, &summary.facesVisitees);
+			if (summary.coutures == 0u) {
 				// AUCUNE COUTURE N'EST UN ETAT NOMME, pas un demi-succes : sur une
 				// surface fermee, deplier sans coupe n'a pas de sens, et se taire
 				// ici produirait exactement le repli muet que le negatif interdit.
-				outResult.refus = NkUVRefus::NK_UVRefus_Ilot_Non_Disque;
-				if (outBilan)
-					*outBilan = bilan;
+				outResult.refusal = NkUVRefusal::NK_UVRefusal_Island_Not_Disk;
+				if (outSummary)
+					*outSummary = summary;
 				return false;
 			}
 
 			// 2. MEMORISER LES EXTREMITES AVANT LA DECOUPE -- les indices, eux, ne
 			//    survivront pas a la duplication des sommets.
 			NkVector<NkVec3f> aPos, bPos;
-			aPos.Reserve(bilan.coutures);
-			bPos.Reserve(bilan.coutures);
-			for (uint32 k = 0; k < bilan.coutures; ++k) {
+			aPos.Reserve(summary.coutures);
+			bPos.Reserve(summary.coutures);
+			for (uint32 k = 0; k < summary.coutures; ++k) {
 				const NkEmId e = seams[k];
 				aPos.PushBack(mesh.verts[mesh.edges[e].v0].pos);
 				bPos.PushBack(mesh.verts[mesh.edges[e].v1].pos);
@@ -1226,48 +1226,48 @@ uint32 NkUVSeamsFromDualSpanningTree(const NkEditMesh &m, NkVector<NkEmId> &outS
 			// 3. LA DE-SOUDURE. `keepGeometry` : une de-soudure de couture est
 			//    TOPOLOGIQUE -- deplacer les positions deformerait le modele qu'on
 			//    cherche seulement a deplier.
-			bilan.sommetsAvant = (uint32)mesh.verts.Size();
+			summary.verticesBefore = (uint32)mesh.verts.Size();
 			uint32 dup = 0u;
-			if (!mesh.SplitEdges(seams.Data(), bilan.coutures, /*keepGeometry*/ true, &dup)) {
-				outResult.refus = NkUVRefus::NK_UVRefus_Coins_Soudes;
-				if (outBilan)
-					*outBilan = bilan;
+			if (!mesh.SplitEdges(seams.Data(), summary.coutures, /*keepGeometry*/ true, &dup)) {
+				outResult.refusal = NkUVRefusal::NK_UVRefusal_Welded_Corners;
+				if (outSummary)
+					*outSummary = summary;
 				return false;
 			}
 			mesh.RebuildEdges();
-			bilan.sommetsDupliques = dup;
-			bilan.sommetsApres = (uint32)mesh.verts.Size();
+			summary.sommetsDupliques = dup;
+			summary.verticesAfter = (uint32)mesh.verts.Size();
 
 			// 4. RETROUVER LES COUTURES par position, en une passe.
-			NkHashMap<uint64, NkEmId> parCle;
+			NkHashMap<uint64, NkEmId> perKey;
 			for (uint32 e = 0; e < (uint32)mesh.edges.Size(); ++e) {
 				if (!mesh.edges[e].alive)
 					continue;
-				const uint64 c = NkUVCleArete(mesh.verts[mesh.edges[e].v0].pos,
+				const uint64 c = NkUVEdgeKey(mesh.verts[mesh.edges[e].v0].pos,
 											  mesh.verts[mesh.edges[e].v1].pos);
-				if (!parCle.Find(c))
-					parCle.Insert(c, (NkEmId)e);
+				if (!perKey.Find(c))
+					perKey.Insert(c, (NkEmId)e);
 			}
 			NkVector<NkEmId> seams2;
-			seams2.Reserve(bilan.coutures);
-			for (uint32 k = 0; k < bilan.coutures; ++k) {
-				const NkEmId *id = parCle.Find(NkUVCleArete(aPos[k], bPos[k]));
+			seams2.Reserve(summary.coutures);
+			for (uint32 k = 0; k < summary.coutures; ++k) {
+				const NkEmId *id = perKey.Find(NkUVEdgeKey(aPos[k], bPos[k]));
 				if (id)
 					seams2.PushBack(*id);
 			}
-			bilan.couturesRetrouvees = (uint32)seams2.Size();
+			summary.couturesRetrouvees = (uint32)seams2.Size();
 
 			// 5. LE DEPLIAGE, avec les coutures de la NOUVELLE topologie.
 			NkUVUnwrapParams pr = base;
 			pr.seams = seams2.Data();
-			pr.seamCount = bilan.couturesRetrouvees;
+			pr.seamCount = summary.couturesRetrouvees;
 			const bool ok = NkUVUnwrap(mesh, pr, outResult);
 			if (ok) {
 				NkUVMeasureDistortion(mesh, outResult.distortion);
-				bilan.pairesRecouvrement = NkUVCountOverlaps(mesh, &bilan.aireRecouvrement);
+				summary.pairesRecouvrement = NkUVCountOverlaps(mesh, &summary.aireRecouvrement);
 			}
-			if (outBilan)
-				*outBilan = bilan;
+			if (outSummary)
+				*outSummary = summary;
 			return ok;
 		}
 

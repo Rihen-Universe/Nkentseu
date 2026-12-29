@@ -392,7 +392,7 @@ namespace nkentseu {
 			}
 			mInCalc = ap;
 			mEffect = e;
-			if (onPlace) {
+			if (inPlace) {
 				tools.Compute();
 				tools.Conclude(mEffect);
 				Finish(ap, mEffect);

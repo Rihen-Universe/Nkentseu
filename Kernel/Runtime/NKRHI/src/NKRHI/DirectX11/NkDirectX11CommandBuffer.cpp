@@ -6,7 +6,7 @@
 #include "NkDirectX11CommandBuffer.h"
 #include "NkDirectX11Device.h"
 #include "NKLogger/NkLog.h"					 // (trr26) ClearBuffer : un refus se dit, il ne se tait pas
-#include "NKRHI/Core/NkLiaisonsOrphelines.h" // (trr26) NkRhiEffacementMutation : la contre-epreuve de ClearBuffer
+#include "NKRHI/Core/NkOrphanBindings.h" // (trr26) NkRhiClearMutation : la contre-epreuve de ClearBuffer
 #include <cstring>
 #include <algorithm>
 
@@ -18,7 +18,7 @@ namespace nkentseu {
 	}
 
 	NkDirectX11CommandBuffer::~NkDirectX11CommandBuffer() {
-		LibererVuesEffacement();
+		ReleaseClearViews();
 		if (mCmdList) {
 			mCmdList->Release();
 			mCmdList = nullptr;
@@ -36,7 +36,7 @@ namespace nkentseu {
 			mCmdList->Release();
 			mCmdList = nullptr;
 		}
-		LibererVuesEffacement(); // (trr26) la liste qui les lisait est rendue
+		ReleaseClearViews(); // (trr26) la liste qui les lisait est rendue
 		// Le contexte différé est déjà prêt à enregistrer après CreateDeferredContext
 		return true;
 	}
@@ -55,19 +55,19 @@ namespace nkentseu {
 			mCmdList->Release();
 			mCmdList = nullptr;
 		}
-		LibererVuesEffacement(); // (trr26)
+		ReleaseClearViews(); // (trr26)
 		if (mDeferred)
 			mDeferred->ClearState();
 	}
 
 	// (02/12/2026, trr26) Les vues des effacements du dernier enregistrement, rendues apres la liste qui les lisait.
-	void NkDirectX11CommandBuffer::LibererVuesEffacement() {
-		for (uint32 i = 0; i < mNbVuesEffacement; ++i) {
-			if (mVuesEffacement[i])
-				mVuesEffacement[i]->Release();
-			mVuesEffacement[i] = nullptr;
+	void NkDirectX11CommandBuffer::ReleaseClearViews() {
+		for (uint32 i = 0; i < mClearViewCount; ++i) {
+			if (mClearViews[i])
+				mClearViews[i]->Release();
+			mClearViews[i] = nullptr;
 		}
-		mNbVuesEffacement = 0;
+		mClearViewCount = 0;
 	}
 
 	// (02/12/2026, trr26 ; demande du coordinateur) LE REMPLISSAGE D'UN TAMPON SUR DX11. Avant : le corps de base (un
@@ -76,7 +76,7 @@ namespace nkentseu {
 	// tampon de stockage seulement (BIND_UNORDERED_ACCESS et ALLOW_RAW_VIEWS, NkDirectX11Device::CreateBuffer). Une vue
 	// RAW (R32_TYPELESS) de la plage est creee ; ClearUnorderedAccessViewUint, enregistre dans le contexte differe, remplit
 	// chaque mot de 32 bits (une vue RAW ne lit que la premiere valeur). DX11 ordonne seul les acces : aucune barriere.
-	// La vue est gardee jusqu'au prochain enregistrement (LibererVuesEffacement). Un refus est ecrit, jamais tu.
+	// La vue est gardee jusqu'au prochain enregistrement (ReleaseClearViews). Un refus est ecrit, jamais tu.
 	void NkDirectX11CommandBuffer::ClearBuffer(NkBufferHandle buffer, uint32 value, uint64 offset, uint64 size) {
 		if (!mDeferred || !mDev || !mDev->D3D()) {
 			logger.Warnf("[NkRHI_DX11] ClearBuffer REFUSE : aucun contexte differe, RIEN n'a ete efface.");
@@ -91,41 +91,41 @@ namespace nkentseu {
 		D3D11_BUFFER_DESC bd{};
 		buf->GetDesc(&bd);
 		const uint64 total = (uint64)bd.ByteWidth;
-		const uint64 octets = (size == UINT64_MAX) ? (offset < total ? total - offset : 0) : size;
+		const uint64 bytes = (size == UINT64_MAX) ? (offset < total ? total - offset : 0) : size;
 		const bool brute = (bd.BindFlags & D3D11_BIND_UNORDERED_ACCESS) != 0 &&
 						   (bd.MiscFlags & D3D11_RESOURCE_MISC_BUFFER_ALLOW_RAW_VIEWS) != 0;
-		if ((offset % 4) != 0 || (octets % 4) != 0 || octets == 0 || offset > total || octets > total - offset ||
+		if ((offset % 4) != 0 || (bytes % 4) != 0 || bytes == 0 || offset > total || bytes > total - offset ||
 			!brute) {
 			logger.Warnf("[NkRHI_DX11] ClearBuffer REFUSE : offset=%llu size=%llu (tampon de %llu octets%s) ; il faut des "
 						 "multiples de 4 dans le tampon, et un tampon de stockage (UAV). RIEN n'a ete efface.",
-						 (unsigned long long)offset, (unsigned long long)octets, (unsigned long long)total,
+						 (unsigned long long)offset, (unsigned long long)bytes, (unsigned long long)total,
 						 brute ? "" : ", SANS UAV");
 			return;
 		}
-		if (mNbVuesEffacement >= kVuesEffacementMax) {
+		if (mClearViewCount >= kMaxClearViews) {
 			logger.Warnf("[NkRHI_DX11] ClearBuffer REFUSE : plus de %u effacements dans un enregistrement, RIEN n'a ete "
 						 "efface.",
-						 (unsigned)kVuesEffacementMax);
+						 (unsigned)kMaxClearViews);
 			return;
 		}
 		D3D11_UNORDERED_ACCESS_VIEW_DESC ud{};
 		ud.Format = DXGI_FORMAT_R32_TYPELESS;
 		ud.ViewDimension = D3D11_UAV_DIMENSION_BUFFER;
 		ud.Buffer.FirstElement = (UINT)(offset / 4u);
-		ud.Buffer.NumElements = (UINT)(octets / 4u);
+		ud.Buffer.NumElements = (UINT)(bytes / 4u);
 		ud.Buffer.Flags = D3D11_BUFFER_UAV_FLAG_RAW;
-		ID3D11UnorderedAccessView *vue = nullptr;
-		const HRESULT hr = mDev->D3D()->CreateUnorderedAccessView(buf, &ud, &vue);
-		if (FAILED(hr) || !vue) {
+		ID3D11UnorderedAccessView *view = nullptr;
+		const HRESULT hr = mDev->D3D()->CreateUnorderedAccessView(buf, &ud, &view);
+		if (FAILED(hr) || !view) {
 			logger.Warnf("[NkRHI_DX11] ClearBuffer REFUSE : vue UAV impossible (hr=0x%08X), RIEN n'a ete efface.",
 						 (unsigned)hr);
 			return;
 		}
-		mVuesEffacement[mNbVuesEffacement++] = vue;
-		if (NkRhiEffacementMutation()) // la contre-epreuve du banc : l'ancien corps, qui n'efface rien
+		mClearViews[mClearViewCount++] = view;
+		if (NkRhiClearMutation()) // la contre-epreuve du banc : l'ancien corps, qui n'efface rien
 			return;
-		const UINT valeurs[4] = {value, value, value, value};
-		mDeferred->ClearUnorderedAccessViewUint(vue, valeurs);
+		const UINT values[4] = {value, value, value, value};
+		mDeferred->ClearUnorderedAccessViewUint(view, values);
 	}
 
 	void NkDirectX11CommandBuffer::Execute(NkDirectX11Device *dev) {
@@ -138,32 +138,32 @@ namespace nkentseu {
 				for (auto &pr : mPendingReadbacks) {
 					ID3D11Buffer *dstBuf = dev->GetDXBuffer(pr.bufId);
 					D3D11_MAPPED_SUBRESOURCE msTex{}, msBuf{};
-					// (16/11/2026, reconstruction-3d) la taille d'un pixel vient du FORMAT de la texture : une cible
+					// (16/11/2026) la taille d'un pixel vient du FORMAT de la texture : une cible
 					// RGBA16F a 8 octets par pixel, RGBA32F 16. Avant, 4 octets etaient copies quel que soit le
 					// format : une cible RGBA16F relue rendait la moitie gauche de chaque ligne, le reste NOIR
 					// (banc NKSplatBancGPU --api=dx11, G1 a G4).
 					D3D11_TEXTURE2D_DESC sd{};
 					pr.staging->GetDesc(&sd);
-					size_t octetsPixel = 4;
+					size_t pixelBytes = 4;
 					switch (sd.Format) {
 						case DXGI_FORMAT_R16G16B16A16_FLOAT:
 						case DXGI_FORMAT_R16G16B16A16_UNORM:
 						case DXGI_FORMAT_R32G32_FLOAT:
-							octetsPixel = 8;
+							pixelBytes = 8;
 							break;
 						case DXGI_FORMAT_R32G32B32A32_FLOAT:
-							octetsPixel = 16;
+							pixelBytes = 16;
 							break;
 						case DXGI_FORMAT_R16G16_FLOAT:
 						case DXGI_FORMAT_R32_FLOAT:
-							octetsPixel = 4;
+							pixelBytes = 4;
 							break;
 						case DXGI_FORMAT_R16_FLOAT:
 						case DXGI_FORMAT_R8G8_UNORM:
-							octetsPixel = 2;
+							pixelBytes = 2;
 							break;
 						case DXGI_FORMAT_R8_UNORM:
-							octetsPixel = 1;
+							pixelBytes = 1;
 							break;
 						default:
 							break;
@@ -176,11 +176,11 @@ namespace nkentseu {
 							// et jamais au-dela du tampon de relecture.
 							D3D11_BUFFER_DESC bdsc{};
 							dstBuf->GetDesc(&bdsc);
-							if ((size_t)pr.width * pr.height * octetsPixel > (size_t)bdsc.ByteWidth)
-								octetsPixel = 4;
-							const size_t ligne = (size_t)pr.width * octetsPixel;
-							for (uint32 y = 0; y < pr.height && ((size_t)y + 1) * ligne <= (size_t)bdsc.ByteWidth; ++y)
-								memcpy(d + (size_t)y * ligne, s + (size_t)y * msTex.RowPitch, ligne);
+							if ((size_t)pr.width * pr.height * pixelBytes > (size_t)bdsc.ByteWidth)
+								pixelBytes = 4;
+							const size_t line = (size_t)pr.width * pixelBytes;
+							for (uint32 y = 0; y < pr.height && ((size_t)y + 1) * line <= (size_t)bdsc.ByteWidth; ++y)
+								memcpy(d + (size_t)y * line, s + (size_t)y * msTex.RowPitch, line);
 							ctx->Unmap(dstBuf, 0);
 						}
 						ctx->Unmap(pr.staging, 0);
@@ -327,15 +327,15 @@ namespace nkentseu {
 		constexpr UINT kMaxSamplerSlot = 12; // < D3D11_COMMONSHADER_SAMPLER_SLOT_COUNT (16), réserve s12..s15
 		constexpr UINT kMaxSrvSlot = D3D11_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT;		 // 128
 		constexpr UINT kMaxCBufSlot = D3D11_COMMONSHADER_CONSTANT_BUFFER_API_SLOT_COUNT; // 14 (b0..b13)
-		// (15/12/2026, rendu-tr-socle-11) L'ECHANTILLONNEUR DU DESCRIPTEUR en s<binding> (< 12), que les nuanceurs NkSL
+		// (15/12/2026) L'ECHANTILLONNEUR DU DESCRIPTEUR en s<binding> (< 12), que les nuanceurs NkSL
 		// lisent pour leurs textures « wrap » (NkSLCodeGenHLSL.cpp, HasOwnSampler), comme Vulkan. Sans
 		// echantillonneur fourni : celui du bassin (wrap, s12), donc l'image d'avant. GetDescSet a deja retire ceux
-		// qui sont detruits (VerifierJeu) : aucun pointeur pendant.
-		ID3D11SamplerState *const *bassin = mDev->PoolSamplers();
-		auto lierEchantillonneur = [&](UINT slot, ID3D11SamplerState *ss) {
+		// qui sont detruits (CheckSet) : aucun pointeur pendant.
+		ID3D11SamplerState *const *sharedPool = mDev->PoolSamplers();
+		auto bindSampler = [&](UINT slot, ID3D11SamplerState *ss) {
 			if (slot >= kMaxSamplerSlot)
 				return;
-			ID3D11SamplerState *e = ss ? ss : (bassin ? bassin[0] : nullptr);
+			ID3D11SamplerState *e = ss ? ss : (sharedPool ? sharedPool[0] : nullptr);
 			if (!e)
 				return;
 			mDeferred->VSSetSamplers(slot, 1, &e);
@@ -392,7 +392,7 @@ namespace nkentseu {
 						mDeferred->CSSetShaderResources(slot, 1, &s.srv);
 						if (s.uav)
 							mDeferred->CSSetUnorderedAccessViews(slot, 1, &s.uav, nullptr);
-						lierEchantillonneur(slot, nullptr); // (rendu-tr-socle-11) aucun fourni : le bassin
+						bindSampler(slot, nullptr); // aucun fourni : le bassin
 					}
 					break;
 				case NkDX11DescSet::Slot::NK_Slot_Sampler:
@@ -406,9 +406,9 @@ namespace nkentseu {
 						mDeferred->VSSetShaderResources(slot, 1, &s.srv);
 						mDeferred->PSSetShaderResources(slot, 1, &s.srv);
 						mDeferred->CSSetShaderResources(slot, 1, &s.srv);
-						// (15/12/2026, rendu-tr-socle-11) l'echantillonneur du descripteur, lie (voir lierEchantillonneur).
+						// (15/12/2026) l'echantillonneur du descripteur, lie (voir bindSampler).
 						// Ancien commentaire : « Sampler par-descripteur ignoré (pool partagé, cf. ci-dessus). »
-						lierEchantillonneur(slot, s.ss);
+						bindSampler(slot, s.ss);
 					}
 					break;
 				default:
@@ -597,11 +597,11 @@ namespace nkentseu {
 		}
 	}
 
-	// (15/12/2026, rendu-tr-socle-3, A3) le chrono GPU : la requete d'horodatage est fermee sur le contexte differe (elle
+	// (15/12/2026, A3) le chrono GPU : la requete d'horodatage est fermee sur le contexte differe (elle
 	// s'execute avec la liste de commandes) ; le peripherique tient les tranches, la requete disjointe et les resultats.
 	void NkDirectX11CommandBuffer::WriteTimestamp(uint32 idx) {
 		if (mDev != nullptr && mDeferred != nullptr)
-			mDev->Dx11ChronoEcrire(mDeferred, idx);
+			mDev->Dx11ChronoWrite(mDeferred, idx);
 	}
 
 } // namespace nkentseu

@@ -2,7 +2,7 @@
 // NKEvent/NkMouseEvent.h
 // Hiérarchie complète des événements souris.
 //
-// Catégorie : NK_CAT_MOUSE | NK_CAT_INPUT
+// Catégorie : NK_EventCategory_Mouse | NK_EventCategory_Input
 //
 // Architecture :
 //   - NkMouseButton          : énumération des boutons souris supportés
@@ -28,7 +28,7 @@
 //
 // Usage typique :
 //   if (auto* move = event.As<NkMouseMoveEvent>()) {
-//       if (move->IsButtonDown(NkMouseButton::NK_MB_RIGHT)) {
+//       if (move->IsButtonDown(NkMouseButton::NK_MouseButton_Right)) {
 //           Camera::Rotate(move->GetDeltaX(), move->GetDeltaY());
 //       }
 //   }
@@ -63,16 +63,16 @@ namespace nkentseu {
 	/// @brief Représente les boutons physiques d'une souris ou d'un périphérique de pointage
 	/// @note Utilisé par les événements de bouton pour identifier quelle action déclencher
 	enum class NkMouseButton : uint32 {
-		NK_MB_UNKNOWN = 0,	///< Bouton non identifié ou événement générique
-		NK_MB_LEFT,			///< Bouton gauche : action principale (clic, sélection)
-		NK_MB_RIGHT,		///< Bouton droit : action contextuelle (menu, options)
-		NK_MB_MIDDLE,		///< Bouton central : molette cliquable (pan, ouverture lien)
-		NK_MB_BACK,			///< Bouton latéral arrière : navigation historique (précédent)
-		NK_MB_FORWARD,		///< Bouton latéral avant : navigation historique (suivant)
-		NK_MB_6,			///< Bouton supplémentaire 6 : défini par l'application
-		NK_MB_7,			///< Bouton supplémentaire 7 : défini par l'application
-		NK_MB_8,			///< Bouton supplémentaire 8 : défini par l'application
-		NK_MOUSE_BUTTON_MAX ///< Sentinelle : nombre de valeurs valides (pour validation)
+		NK_MouseButton_Unknown = 0,	///< Bouton non identifié ou événement générique
+		NK_MouseButton_Left,			///< Bouton gauche : action principale (clic, sélection)
+		NK_MouseButton_Right,		///< Bouton droit : action contextuelle (menu, options)
+		NK_MouseButton_Middle,		///< Bouton central : molette cliquable (pan, ouverture lien)
+		NK_MouseButton_Back,			///< Bouton latéral arrière : navigation historique (précédent)
+		NK_MouseButton_Forward,		///< Bouton latéral avant : navigation historique (suivant)
+		NK_MouseButton_6,			///< Bouton supplémentaire 6 : défini par l'application
+		NK_MouseButton_7,			///< Bouton supplémentaire 7 : défini par l'application
+		NK_MouseButton_8,			///< Bouton supplémentaire 8 : défini par l'application
+		NK_MouseButton_Max ///< Sentinelle : nombre de valeurs valides (pour validation)
 	};
 
 	/// @brief Convertit une valeur NkMouseButton en chaîne lisible pour le débogage
@@ -81,23 +81,23 @@ namespace nkentseu {
 	/// @note Fonction noexcept pour usage dans les contextes critiques
 	inline const char *NkMouseButtonToString(NkMouseButton b) noexcept {
 		switch (b) {
-			case NkMouseButton::NK_MB_LEFT:
+			case NkMouseButton::NK_MouseButton_Left:
 				return "LEFT";
-			case NkMouseButton::NK_MB_RIGHT:
+			case NkMouseButton::NK_MouseButton_Right:
 				return "RIGHT";
-			case NkMouseButton::NK_MB_MIDDLE:
+			case NkMouseButton::NK_MouseButton_Middle:
 				return "MIDDLE";
-			case NkMouseButton::NK_MB_BACK:
+			case NkMouseButton::NK_MouseButton_Back:
 				return "BACK";
-			case NkMouseButton::NK_MB_FORWARD:
+			case NkMouseButton::NK_MouseButton_Forward:
 				return "FORWARD";
-			case NkMouseButton::NK_MB_6:
+			case NkMouseButton::NK_MouseButton_6:
 				return "MB6";
-			case NkMouseButton::NK_MB_7:
+			case NkMouseButton::NK_MouseButton_7:
 				return "MB7";
-			case NkMouseButton::NK_MB_8:
+			case NkMouseButton::NK_MouseButton_8:
 				return "MB8";
-			case NkMouseButton::NK_MB_UNKNOWN:
+			case NkMouseButton::NK_MouseButton_Unknown:
 			default:
 				return "UNKNOWN";
 		}
@@ -105,19 +105,19 @@ namespace nkentseu {
 
 	/// @brief Convertit un nom en bouton de souris. L'inverse de NkMouseButtonToString.
 	/// @param nom "LEFT", "left", "NK_MB_LEFT" : les trois conviennent.
-	/// @return Le bouton, ou NkMouseButton::NK_MB_UNKNOWN si le nom est inconnu.
+	/// @return Le bouton, ou NkMouseButton::NK_MouseButton_Unknown si le nom est inconnu.
 	/// @note Parcourt la table de NkMouseButtonToString : aucune divergence possible.
 	inline NkMouseButton NkMouseButtonFromString(const char *name) noexcept {
 		if (name == nullptr || *name == '\0')
-			return NkMouseButton::NK_MB_UNKNOWN;
-		for (uint32 v = 0; v < static_cast<uint32>(NkMouseButton::NK_MOUSE_BUTTON_MAX); ++v) {
+			return NkMouseButton::NK_MouseButton_Unknown;
+		for (uint32 v = 0; v < static_cast<uint32>(NkMouseButton::NK_MouseButton_Max); ++v) {
 			const NkMouseButton button = static_cast<NkMouseButton>(v);
-			if (button == NkMouseButton::NK_MB_UNKNOWN)
+			if (button == NkMouseButton::NK_MouseButton_Unknown)
 				continue;
 			if (NkInputNameEquals(NkMouseButtonToString(button), name))
 				return button;
 		}
-		return NkMouseButton::NK_MB_UNKNOWN;
+		return NkMouseButton::NK_MouseButton_Unknown;
 	}
 
 	// =====================================================================
@@ -127,8 +127,8 @@ namespace nkentseu {
 	/// @brief Représente l'état actuel d'un bouton souris (pressé ou relâché)
 	/// @note Utilisé en interne par NkMouseButtonEvent pour distinguer press/release
 	enum class NkButtonState : uint32 {
-		NK_RELEASED = 0, ///< Bouton relâché : aucune pression détectée
-		NK_PRESSED = 1	 ///< Bouton pressé : pression active détectée
+		NK_ButtonState_Released = 0, ///< Bouton relâché : aucune pression détectée
+		NK_ButtonState_Pressed = 1	 ///< Bouton pressé : pression active détectée
 	};
 
 	// =====================================================================
@@ -145,7 +145,7 @@ namespace nkentseu {
 	 *   - Shift + clic pour sélection de plage
 	 *
 	 * @note Chaque bit du masque correspond à un NkMouseButton :
-	 *       bit 0 = NK_MB_UNKNOWN, bit 1 = NK_MB_LEFT, etc.
+	 *       bit 0 = NK_MouseButton_Unknown, bit 1 = NK_MB_LEFT, etc.
 	 *
 	 * @note Utiliser les méthodes Set(), Clear(), IsDown() pour manipulation sûre.
 	 */
@@ -193,7 +193,7 @@ namespace nkentseu {
 	/**
 	 * @brief Classe de base polymorphe pour tous les événements liés à la souris
 	 *
-	 * Catégories associées : NK_CAT_MOUSE | NK_CAT_INPUT
+	 * Catégories associées : NK_EventCategory_Mouse | NK_EventCategory_Input
 	 *
 	 * Cette classe sert de point d'ancrage commun pour tous les événements
 	 * de pointage : mouvement, clics, molette, entrée/sortie de zone.
@@ -207,11 +207,11 @@ namespace nkentseu {
 	class NKENTSEU_EVENT_CLASS_EXPORT NkMouseEvent : public NkEvent {
 		public:
 			/// @brief Retourne les flags de catégorie combinés (MOUSE + INPUT)
-			/// @return uint32 avec les bits NK_CAT_MOUSE et NK_CAT_INPUT activés
+			/// @return uint32 avec les bits NK_EventCategory_Mouse et NK_EventCategory_Input activés
 			/// @note Permet le filtrage par catégorie souris OU entrée générique
 			NKENTSEU_EVENT_API uint32 GetCategoryFlags() const override {
-				return static_cast<uint32>(NkEventCategory::NK_CAT_MOUSE) |
-					   static_cast<uint32>(NkEventCategory::NK_CAT_INPUT);
+				return static_cast<uint32>(NkEventCategory::NK_EventCategory_Mouse) |
+					   static_cast<uint32>(NkEventCategory::NK_EventCategory_Input);
 			}
 
 		protected:
@@ -247,7 +247,7 @@ namespace nkentseu {
 	class NKENTSEU_EVENT_CLASS_EXPORT NkMouseMoveEvent final : public NkMouseEvent {
 		public:
 			/// @brief Associe le type d'événement NK_MOUSE_MOVE à cette classe
-			NK_EVENT_TYPE_FLAGS(NK_MOUSE_MOVE)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_Mouse_Move)
 
 			/**
 			 * @brief Constructeur avec toutes les données de mouvement
@@ -329,7 +329,7 @@ namespace nkentseu {
 			}
 
 			/// @brief Vérifie si un bouton spécifique est enfoncé pendant le mouvement
-			/// @param b Le bouton à tester (ex: NK_MB_RIGHT pour drag contextuel)
+			/// @param b Le bouton à tester (ex: NK_MouseButton_Right pour drag contextuel)
 			/// @return true si le bouton est actif dans le masque mButtons
 			NKENTSEU_EVENT_API_INLINE bool IsButtonDown(NkMouseButton b) const noexcept {
 				return mButtons.IsDown(b);
@@ -372,7 +372,7 @@ namespace nkentseu {
 	class NKENTSEU_EVENT_CLASS_EXPORT NkMouseRawEvent final : public NkMouseEvent {
 		public:
 			/// @brief Associe le type d'événement NK_MOUSE_RAW à cette classe
-			NK_EVENT_TYPE_FLAGS(NK_MOUSE_RAW)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_Mouse_Raw)
 
 			/**
 			 * @brief Constructeur avec deltas bruts du capteur
@@ -453,7 +453,7 @@ namespace nkentseu {
 			}
 
 			/// @brief Retourne l'état actuel du bouton (pressé ou relâché)
-			/// @return NkButtonState indiquant NK_PRESSED ou NK_RELEASED
+			/// @return NkButtonState indiquant NK_ButtonState_Pressed ou NK_ButtonState_Released
 			NKENTSEU_EVENT_API_INLINE NkButtonState GetState() const noexcept {
 				return mState;
 			}
@@ -498,25 +498,25 @@ namespace nkentseu {
 			/// @brief Raccourci : indique si le bouton gauche est concerné
 			/// @return true si GetButton() == NK_MB_LEFT
 			NKENTSEU_EVENT_API_INLINE bool IsLeft() const noexcept {
-				return mButton == NkMouseButton::NK_MB_LEFT;
+				return mButton == NkMouseButton::NK_MouseButton_Left;
 			}
 
 			/// @brief Raccourci : indique si le bouton droit est concerné
-			/// @return true si GetButton() == NK_MB_RIGHT
+			/// @return true si GetButton() == NK_MouseButton_Right
 			NKENTSEU_EVENT_API_INLINE bool IsRight() const noexcept {
-				return mButton == NkMouseButton::NK_MB_RIGHT;
+				return mButton == NkMouseButton::NK_MouseButton_Right;
 			}
 
 			/// @brief Raccourci : indique si le bouton central est concerné
-			/// @return true si GetButton() == NK_MB_MIDDLE
+			/// @return true si GetButton() == NK_MouseButton_Middle
 			NKENTSEU_EVENT_API_INLINE bool IsMiddle() const noexcept {
-				return mButton == NkMouseButton::NK_MB_MIDDLE;
+				return mButton == NkMouseButton::NK_MouseButton_Middle;
 			}
 
 		protected:
 			/// @brief Constructeur protégé — réservé aux classes dérivées
 			/// @param button Bouton concerné par l'événement
-			/// @param state État du bouton (NK_PRESSED ou NK_RELEASED)
+			/// @param state État du bouton (NK_ButtonState_Pressed ou NK_ButtonState_Released)
 			/// @param x Position horizontale client au moment de l'événement
 			/// @param y Position verticale client au moment de l'événement
 			/// @param screenX Position horizontale écran au moment de l'événement
@@ -564,7 +564,7 @@ namespace nkentseu {
 	class NKENTSEU_EVENT_CLASS_EXPORT NkMouseButtonPressEvent final : public NkMouseButtonEvent {
 		public:
 			/// @brief Associe le type d'événement NK_MOUSE_BUTTON_PRESSED à cette classe
-			NK_EVENT_TYPE_FLAGS(NK_MOUSE_BUTTON_PRESSED)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_Mouse_Button_Pressed)
 
 			/**
 			 * @brief Constructeur avec données de pression de bouton
@@ -580,7 +580,7 @@ namespace nkentseu {
 			NKENTSEU_EVENT_API NkMouseButtonPressEvent(NkMouseButton button, int32 x, int32 y, int32 screenX = 0,
 													   int32 screenY = 0, uint32 clickCount = 1,
 													   const NkModifierState &mods = {}, uint64 windowId = 0) noexcept
-				: NkMouseButtonEvent(button, NkButtonState::NK_PRESSED, x, y, screenX, screenY, clickCount, mods,
+				: NkMouseButtonEvent(button, NkButtonState::NK_ButtonState_Pressed, x, y, screenX, screenY, clickCount, mods,
 									 windowId) {
 			}
 
@@ -619,7 +619,7 @@ namespace nkentseu {
 	class NKENTSEU_EVENT_CLASS_EXPORT NkMouseButtonReleaseEvent final : public NkMouseButtonEvent {
 		public:
 			/// @brief Associe le type d'événement NK_MOUSE_BUTTON_RELEASED à cette classe
-			NK_EVENT_TYPE_FLAGS(NK_MOUSE_BUTTON_RELEASED)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_Mouse_Button_Released)
 
 			/**
 			 * @brief Constructeur avec données de relâchement de bouton
@@ -635,7 +635,7 @@ namespace nkentseu {
 			NKENTSEU_EVENT_API NkMouseButtonReleaseEvent(NkMouseButton button, int32 x, int32 y, int32 screenX = 0,
 														 int32 screenY = 0, uint32 clickCount = 1,
 														 const NkModifierState &mods = {}, uint64 windowId = 0) noexcept
-				: NkMouseButtonEvent(button, NkButtonState::NK_RELEASED, x, y, screenX, screenY, clickCount, mods,
+				: NkMouseButtonEvent(button, NkButtonState::NK_ButtonState_Released, x, y, screenX, screenY, clickCount, mods,
 									 windowId) {
 			}
 
@@ -684,7 +684,7 @@ namespace nkentseu {
 	class NKENTSEU_EVENT_CLASS_EXPORT NkMouseDoubleClickEvent final : public NkMouseButtonEvent {
 		public:
 			/// @brief Associe le type d'événement NK_MOUSE_DOUBLE_CLICK à cette classe
-			NK_EVENT_TYPE_FLAGS(NK_MOUSE_DOUBLE_CLICK)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_Mouse_Double_Click)
 
 			/**
 			 * @brief Constructeur avec données de double-clic
@@ -700,7 +700,7 @@ namespace nkentseu {
 			NKENTSEU_EVENT_API NkMouseDoubleClickEvent(NkMouseButton button, int32 x, int32 y, int32 screenX = 0,
 													   int32 screenY = 0, const NkModifierState &mods = {},
 													   uint64 windowId = 0) noexcept
-				: NkMouseButtonEvent(button, NkButtonState::NK_PRESSED, x, y, screenX, screenY,
+				: NkMouseButtonEvent(button, NkButtonState::NK_ButtonState_Pressed, x, y, screenX, screenY,
 									 2, // clickCount = 2 pour double-clic
 									 mods, windowId) {
 			}
@@ -866,8 +866,8 @@ namespace nkentseu {
 	 */
 	class NKENTSEU_EVENT_CLASS_EXPORT NkMouseScrollEvent final : public NkMouseEvent {
 		public:
-			/// @brief Associe le type d'événement NK_MOUSE_SCROLL à cette classe
-			NK_EVENT_TYPE_FLAGS(NK_MOUSE_SCROLL)
+			/// @brief Associe le type d'événement NK_EventType_Mouse_Scroll à cette classe
+			NK_EVENT_TYPE_FLAGS(NK_EventType_Mouse_Scroll)
 
 			/**
 			 * @brief Constructeur avec paramètres de scroll unifié 2D
@@ -1005,7 +1005,7 @@ namespace nkentseu {
 	class NKENTSEU_EVENT_CLASS_EXPORT NkMouseWheelVerticalEvent final : public NkMouseWheelEvent {
 		public:
 			/// @brief Associe le type d'événement NK_MOUSE_WHEEL_VERTICAL à cette classe
-			NK_EVENT_TYPE_FLAGS(NK_MOUSE_WHEEL_VERTICAL)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_Mouse_Wheel_Vertical)
 
 			/**
 			 * @brief Constructeur avec paramètres de scroll vertical
@@ -1072,7 +1072,7 @@ namespace nkentseu {
 	class NKENTSEU_EVENT_CLASS_EXPORT NkMouseWheelHorizontalEvent final : public NkMouseWheelEvent {
 		public:
 			/// @brief Associe le type d'événement NK_MOUSE_WHEEL_HORIZONTAL à cette classe
-			NK_EVENT_TYPE_FLAGS(NK_MOUSE_WHEEL_HORIZONTAL)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_Mouse_Wheel_Horizontal)
 
 			/**
 			 * @brief Constructeur avec paramètres de scroll horizontal
@@ -1140,7 +1140,7 @@ namespace nkentseu {
 	class NKENTSEU_EVENT_CLASS_EXPORT NkMouseEnterEvent final : public NkMouseEvent {
 		public:
 			/// @brief Associe le type d'événement NK_MOUSE_ENTER à cette classe
-			NK_EVENT_TYPE_FLAGS(NK_MOUSE_ENTER)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_Mouse_Enter)
 
 			/// @brief Constructeur avec identifiant de fenêtre
 			/// @param windowId Identifiant de la fenêtre concernée par l'entrée
@@ -1177,7 +1177,7 @@ namespace nkentseu {
 	class NKENTSEU_EVENT_CLASS_EXPORT NkMouseLeaveEvent final : public NkMouseEvent {
 		public:
 			/// @brief Associe le type d'événement NK_MOUSE_LEAVE à cette classe
-			NK_EVENT_TYPE_FLAGS(NK_MOUSE_LEAVE)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_Mouse_Leave)
 
 			/// @brief Constructeur avec identifiant de fenêtre
 			/// @param windowId Identifiant de la fenêtre concernée par la sortie
@@ -1216,7 +1216,7 @@ namespace nkentseu {
 	class NKENTSEU_EVENT_CLASS_EXPORT NkMouseWindowEnterEvent final : public NkMouseEvent {
 		public:
 			/// @brief Associe le type d'événement NK_MOUSE_WINDOW_ENTER à cette classe
-			NK_EVENT_TYPE_FLAGS(NK_MOUSE_WINDOW_ENTER)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_Mouse_Window_Enter)
 
 			/// @brief Constructeur avec identifiant de fenêtre
 			/// @param windowId Identifiant de la fenêtre concernée par l'entrée
@@ -1250,7 +1250,7 @@ namespace nkentseu {
 	class NKENTSEU_EVENT_CLASS_EXPORT NkMouseWindowLeaveEvent final : public NkMouseEvent {
 		public:
 			/// @brief Associe le type d'événement NK_MOUSE_WINDOW_LEAVE à cette classe
-			NK_EVENT_TYPE_FLAGS(NK_MOUSE_WINDOW_LEAVE)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_Mouse_Window_Leave)
 
 			/// @brief Constructeur avec identifiant de fenêtre
 			/// @param windowId Identifiant de la fenêtre concernée par la sortie
@@ -1310,7 +1310,7 @@ namespace nkentseu {
 	class NKENTSEU_EVENT_CLASS_EXPORT NkMouseCaptureBeginEvent final : public NkMouseEvent {
 		public:
 			/// @brief Associe le type d'événement NK_MOUSE_CAPTURE_BEGIN à cette classe
-			NK_EVENT_TYPE_FLAGS(NK_MOUSE_CAPTURE_BEGIN)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_Mouse_Capture_Begin)
 
 			/// @brief Constructeur avec identifiant de fenêtre
 			/// @param windowId Identifiant de la fenêtre qui capture la souris
@@ -1348,7 +1348,7 @@ namespace nkentseu {
 	class NKENTSEU_EVENT_CLASS_EXPORT NkMouseCaptureEndEvent final : public NkMouseEvent {
 		public:
 			/// @brief Associe le type d'événement NK_MOUSE_CAPTURE_END à cette classe
-			NK_EVENT_TYPE_FLAGS(NK_MOUSE_CAPTURE_END)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_Mouse_Capture_End)
 
 			/// @brief Constructeur avec identifiant de fenêtre
 			/// @param windowId Identifiant de la fenêtre qui libère la capture
@@ -1407,7 +1407,7 @@ namespace nkentseu {
 		void OnMouseMove(nkentseu::NkMouseMoveEvent& event) {
 			using namespace nkentseu;
 
-			if (mDraggedItem && event.IsButtonDown(NkMouseButton::NK_MB_LEFT)) {
+			if (mDraggedItem && event.IsButtonDown(NkMouseButton::NK_MouseButton_Left)) {
 				// Mise à jour de la position avec offset pour stabilité
 				Vec2 newPos = { event.GetX(), event.GetY() } + mDragOffset;
 				mDraggedItem->SetPosition(newPos);
@@ -1615,7 +1615,7 @@ namespace nkentseu {
 			using namespace nkentseu;
 
 			// Détection de drag après press + mouvement significatif
-			if (mIsPotentialDrag && event.IsButtonDown(NkMouseButton::NK_MB_LEFT)) {
+			if (mIsPotentialDrag && event.IsButtonDown(NkMouseButton::NK_MouseButton_Left)) {
 				int32 distance = NkDistance(mDragStartPos, {event.GetX(), event.GetY()});
 				if (distance > kDragThreshold) {
 					StartDragOperation(mDragStartItem, event.GetX(), event.GetY());

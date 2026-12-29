@@ -364,28 +364,28 @@ namespace nkentseu {
 			return this;
 		}
 
-		// (07/12/2026, rendu-dessine-1) rendu dessine
-		NkMaterial *NkMaterial::SetToonPalette(const float32 *seuils, const NkVec3f *couleurs, uint32 n) {
+		// (07/12/2026) rendu dessine
+		NkMaterial *NkMaterial::SetToonPalette(const float32 *seuils, const NkVec3f *colors, uint32 n) {
 			if (mInstance)
-				mInstance->SetToonPalette(seuils, couleurs, n);
+				mInstance->SetToonPalette(seuils, colors, n);
 			return this;
 		}
 
-		NkMaterial *NkMaterial::SetEncre(float32 largeurPx, NkVec3f couleur, float32 interieurPx) {
+		NkMaterial *NkMaterial::SetInk(float32 widthPx, NkVec3f color, float32 innerPx) {
 			if (mInstance)
-				mInstance->SetEncre(largeurPx, couleur, interieurPx);
+				mInstance->SetInk(widthPx, color, innerPx);
 			return this;
 		}
 
-		NkMaterial *NkMaterial::SetDecoupeAlpha(float32 seuil) {
+		NkMaterial *NkMaterial::SetAlphaCutout(float32 threshold) {
 			if (mInstance)
-				mInstance->SetDecoupeAlpha(seuil);
+				mInstance->SetAlphaCutout(threshold);
 			return this;
 		}
 
-		NkMaterial *NkMaterial::SetCouleursExactes(bool oui) {
+		NkMaterial *NkMaterial::SetExactColors(bool oui) {
 			if (mInstance)
-				mInstance->SetCouleursExactes(oui);
+				mInstance->SetExactColors(oui);
 			return this;
 		}
 
@@ -467,9 +467,9 @@ namespace nkentseu {
 			return this;
 		}
 
-		NkMaterial *NkMaterial::SetEauDeuxPasses(bool b) {
+		NkMaterial *NkMaterial::SetWaterTwoPasses(bool b) {
 			if (mInstance)
-				mInstance->SetEauDeuxPasses(b);
+				mInstance->SetWaterTwoPasses(b);
 			return this;
 		}
 

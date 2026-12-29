@@ -62,18 +62,18 @@ namespace nkentseu {
 				//       affirmait que Blender distingue les trois etats par la taille
 				//       AUTANT que par la couleur. Rien dans les captures ne le soutient.
 				//       Il les distingue par la COULEUR. Je retire l'affirmation.
-				static constexpr float32 kSommetDemi = 2.0f;		///< non selectionne (mesure)
-				static constexpr float32 kSommetDemiSel = 2.0f;		///< selectionne (mesure)
+				static constexpr float32 kHalfVertex = 2.0f;		///< non selectionne (mesure)
+				static constexpr float32 kHalfVertexSel = 2.0f;		///< selectionne (mesure)
 				/// ⚠️ NON MESURE dans Blender : aucune capture ne montre un sommet ACTIF
 				///    isole dont on puisse prendre la taille. On le garde un cran plus
 				///    gros pour qu'il se distingue meme quand tout est selectionne, et
 				///    c'est un CHOIX assume, pas un releve.
-				static constexpr float32 kSommetDemiActif = 2.4f;	///< actif (NON MESURE)
+				static constexpr float32 kHalfVertexActive = 2.4f;	///< actif (NON MESURE)
 
 				// ── CENTRES DE FACE : memes etats, un cran plus discret au repos
-				static constexpr float32 kFaceDemi = 1.4f;
-				static constexpr float32 kFaceDemiSel = 1.8f;
-				static constexpr float32 kFaceDemiActif = 2.0f;
+				static constexpr float32 kHalfFace = 1.4f;
+				static constexpr float32 kHalfFaceSel = 1.8f;
+				static constexpr float32 kHalfFaceActive = 2.0f;
 
 				/// ⚠️ ZERO : BLENDER N'EN DESSINE PAS. Mesure du 18/09 sur 053421 et
 				///    054024 -- le sommet est un carre PLEIN, noir ou orange, et rien
@@ -132,7 +132,7 @@ namespace nkentseu {
 				//    ⚠️ LE SEPTIEME MARQUEUR N'EST PAS UN PROBLEME DE PROFONDEUR : tripler
 				//       le decalage ne le fait pas apparaitre. Sa cause est ailleurs, et
 				//       elle n'est pas encore trouvee.
-				static constexpr float32 kDecalVersCamera = 2.2f;
+				static constexpr float32 kShiftTowardCamera = 2.2f;
 
 				// ── COULEURS ───────────────────────────────────────────────────
 				// Palette Blender Edit Mode : cage quasi NOIRE, selection ORANGE
@@ -162,7 +162,7 @@ namespace nkentseu {
 				///    raison : on ne recopie pas un nombre lu dans une capture d'un
 				///    autre moteur. On pose, on rend, on mesure, on corrige.
 				static NkVec4f SommetSel() { return NkVec4f{1.f, 0.155f, 0.f, 1.f}; }
-				static NkVec4f Actif() { return NkVec4f{1.f, 1.f, 1.f, 1.f}; }
+				static NkVec4f Active() { return NkVec4f{1.f, 1.f, 1.f, 1.f}; }
 				static NkVec4f Lisere() { return NkVec4f{0.f, 0.f, 0.f, 0.9f}; }
 
 				static NkVec4f Arete() { return NkVec4f{0.f, 0.f, 0.f, 1.f}; }
@@ -224,17 +224,17 @@ namespace nkentseu {
 				}
 
 				/// La demi-taille MONDE d'un marqueur, a la profondeur `d`, pour
-				/// une demi-taille ECRAN `demiPx`. `thY` est la demi-tangente du
-				/// champ vertical, `hauteurCible` la hauteur de la cible EN
+				/// une demi-taille ECRAN `halfPx`. `thY` est la demi-tangente du
+				/// champ vertical, `targetHeight` la hauteur de la cible EN
 				/// PIXELS.
-				/// ⚠️ `hauteurCible` est celle de la CIBLE DE RENDU, pas de la
+				/// ⚠️ `targetHeight` est celle de la CIBLE DE RENDU, pas de la
 				///    fenetre : le modeleur rend son viseur hors ecran.
-				static float32 DemiMonde(float32 demiPx, float32 thY, float32 hauteurCible, float32 d) {
-					if (hauteurCible < 1.f)
-						hauteurCible = 1.f;
+				static float32 HalfWorld(float32 halfPx, float32 thY, float32 targetHeight, float32 d) {
+					if (targetHeight < 1.f)
+						targetHeight = 1.f;
 					if (d < 1e-3f)
 						d = 1e-3f;
-					return demiPx * ((2.f * thY) / hauteurCible) * d;
+					return halfPx * ((2.f * thY) / targetHeight) * d;
 				}
 		};
 

@@ -17,21 +17,21 @@ namespace nkentseu {
 	 */
 	inline const char *NkGraphicsApiName(NkGraphicsApi api) {
 		switch (api) {
-			case NkGraphicsApi::NK_GFX_API_OPENGL:
+			case NkGraphicsApi::NK_GraphicsApi_OpenGL:
 				return "OpenGL";
-			case NkGraphicsApi::NK_GFX_API_OPENGLES:
+			case NkGraphicsApi::NK_GraphicsApi_OpenGLES:
 				return "OpenGL ES";
-			case NkGraphicsApi::NK_GFX_API_WEBGL:
+			case NkGraphicsApi::NK_GraphicsApi_WebGL:
 				return "WebGL";
-			case NkGraphicsApi::NK_GFX_API_VULKAN:
+			case NkGraphicsApi::NK_GraphicsApi_Vulkan:
 				return "Vulkan";
-			case NkGraphicsApi::NK_GFX_API_DX11:
+			case NkGraphicsApi::NK_GraphicsApi_DX11:
 				return "DirectX 11";
-			case NkGraphicsApi::NK_GFX_API_DX12:
+			case NkGraphicsApi::NK_GraphicsApi_DX12:
 				return "DirectX 12";
-			case NkGraphicsApi::NK_GFX_API_METAL:
+			case NkGraphicsApi::NK_GraphicsApi_Metal:
 				return "Metal";
-			case NkGraphicsApi::NK_GFX_API_SOFTWARE:
+			case NkGraphicsApi::NK_GraphicsApi_Software:
 				return "Software";
 			default:
 				return "None";

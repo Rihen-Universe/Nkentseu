@@ -104,7 +104,7 @@ namespace nkentseu {
 				TerminateProcess(GetCurrentProcess(), code); // un essai : pas de fenetre de Windows, pas de vidage
 		}
 
-		LONG WINAPI Filtre(EXCEPTION_POINTERS *ep) {
+		LONG WINAPI Filter(EXCEPTION_POINTERS *ep) {
 			if (ep && ep->ExceptionRecord)
 				Signal(ep->ExceptionRecord->ExceptionCode, ep);
 			return EXCEPTION_CONTINUE_SEARCH;
@@ -368,7 +368,7 @@ namespace nkentseu {
 		}
 		CloseHandle(fl);
 
-		SetUnhandledExceptionFilter(Filtre);
+		SetUnhandledExceptionFilter(Filter);
 		AddVectoredExceptionHandler(1, Veh);
 		// EXCEPTION A LA GARDE std (08/12/2026, motivee) : signal(SIGABRT) est le SEUL moyen de voir un abort() de la
 		// bibliotheque C ; le plan l'exige et la garde n'a pas de mecanisme d'exception, d'ou ce commentaire.

@@ -163,7 +163,7 @@ namespace nkentseu {
 		// Le blanc en unites HDR depend de l'exposition : blanc = 7.24 / exposition.
 		static constexpr float32 kNkAcesWhitePoint = 7.24f;
 
-		// ── LE STYLE DE RENDU DE LA SCENE (07/12/2026, rendu-dessine-2) ─────
+		// ── LE STYLE DE RENDU DE LA SCENE (07/12/2026) ─────
 		// Ordre de Rodolf : « en fonction de ce que l'utilisateur veut, aller sur un ton realiste, toon ou custom ».
 		// Le style decide de la FIN de la chaine (pp_tonemap), jamais des reglages enregistres : revenir au Realiste
 		// rend l'image d'avant au bit, quels que soient les reglages poses entre-temps.
@@ -173,21 +173,21 @@ namespace nkentseu {
 		//                  saturation, ni table, ni vignette, ni grain.
 		//   PERSONNALISE : la courbe choisie (NkPostConfig::courbe), l'exposition, le contraste et la saturation
 		//                  (appliques meme sans colorGrading) ; halo, SSAO, table, vignette, grain comme configures.
-		enum class NkStyleRendu : uint8 {
-			NK_StyleRendu_Realiste = 0,
-			NK_StyleRendu_Dessine = 1,
-			NK_StyleRendu_Personnalise = 2,
+		enum class NkRenderLook : uint8 {
+			NK_RenderLook_Realistic = 0,
+			NK_RenderLook_Drawn = 1,
+			NK_RenderLook_Custom = 2,
 		};
 		// Courbe de tons du style Personnalise (le Realiste garde ACES). AUCUNE borne simplement la couleur a [0, 1].
 		// NEUTRE : la courbe « PBR Neutral » de Khronos (couleurs de base intactes jusqu'a 0,76, compression au-dela).
-		// (07/12, rendu-dessine-3) Ancien nom : `enum class NkCourbeTons` (rendu-dessine-2). Renomme parce que
-		// renderer::NkCourbeTons existe deja : la courbe a points de l'etalonnage (Tools/PostProcess/NkEtalonnage.h) ;
-		// tout fichier qui incluait les deux (NKCraft : NkDemo3D.cpp, NkRenduRealiste.cpp) ne compilait plus.
-		enum class NkOperateurTons : uint8 {
-			NK_OperateurTons_Aces = 0,
-			NK_OperateurTons_Neutre = 1,
-			NK_OperateurTons_Reinhard = 2,
-			NK_OperateurTons_Aucune = 3,
+		// (07/12) Ancien nom : `enum class NkToneCurve`. Renomme parce que
+		// renderer::NkCourbeTons existe deja : la courbe a points de l'etalonnage (Tools/PostProcess/NkColorGrading.h) ;
+		// tout fichier qui incluait les deux (NKCraft : NkDemo3D.cpp, NkRealisticRender.cpp) ne compilait plus.
+		enum class NkToneOperator : uint8 {
+			NK_ToneOperator_Aces = 0,
+			NK_ToneOperator_Neutral = 1,
+			NK_ToneOperator_Reinhard = 2,
+			NK_ToneOperator_None = 3,
 		};
 
 		struct NkPostConfig {
@@ -216,13 +216,13 @@ namespace nkentseu {
 				float32 bloomThreshold = 1.f;
 				float32 bloomStrength = 1.5f;	// intensite de la halo
 				uint32 bloomPasses = 6;
-				// (09/12/2026, hall-temps-reel-5) LE HALO DU TRACEUR (NkFinitionImage, Halo) : > 0, la loi du traceur, son
+				// (09/12/2026) LE HALO DU TRACEUR (NkFinitionImage, Halo) : > 0, la loi du traceur, son
 				// rayon en fraction de la HAUTEUR rendue. Le seuil se lit alors en lumiere EXPOSEE (bloomThreshold /
 				// exposition, sans le blanc d'ACES : le traceur irradie des 1, le temps reel des 7,24) et les six niveaux de
 				// la remontee sont ponderes pour rendre trois gaussiennes r, 2r, 4r (0,5 0,3 0,2) au lieu de l'eparpillement
 				// unique (0,7 : 55 % de l'energie dans les 4 premiers pixels, le traceur 28 % ; outils\halo_sim.py du
 				// chantier). 0 : le halo d'avant, au bit.
-				float32 bloomRayonTraceur = 0.f;
+				float32 tracerBloomRadius = 0.f;
 				// SSAO (ground-truth ambient occlusion)
 				bool ssao = true;
 				float32 ssaoRadius = 0.5f; // en METRES depuis la v1 (rayon monde projete)
@@ -236,28 +236,28 @@ namespace nkentseu {
 				/// passe tourne en demi-resolution sur la profondeur pleine : le centre de ses pixels tombe sur la frontiere
 				/// de deux texels, que les dorsaux tranchent chacun a leur maniere (bandes du sol sous OpenGL). Faux par
 				/// defaut : le calcul d'avant, au bit (PV3DE, NKCraft). NK_SSAO_CENTRE_TEXEL=1 ou 0, outil de mesure,
-				/// l'emporte (NkPostChoix.h).
+				/// l'emporte (NkPostChoice.h).
 				bool ssaoCentreTexel = false;
-				/// @brief (22/12/2026, rendu-tr-socle-31) L'OMBRE DE CONTACT : la passe SSAO en mode « contact » (seuls
+				/// @brief (22/12/2026) L'OMBRE DE CONTACT : la passe SSAO en mode « contact » (seuls
 				/// comptent les occludeurs qui font face au point ET sont au-dessus de lui, pp_ssao.frag.nksl), quand la SSAO
 				/// (ssao) est eteinte. Le trait sombre sous une boule posee, au traceur : la lumiere du ciel et des rebonds
 				/// qui ne passe plus pres du contact, que la grille de sondes, trop grossiere, ne porte pas. Faux ici (rien ne
 				/// change pour PV3DE, NogeDemo, l'ancien rendu) ; vrai dans la configuration commune (NkRrImageConfig : la vue
 				/// de NKCraft, Noge sous l'image commune) et dans la description de la scene (occlusion.contact). Quand ssao
-				/// est vraie, la SSAO l'emporte, au bit. NK_OMBRE_CONTACT=0 : l'avant, au bit (aucune passe ; NkPostChoix.h).
+				/// est vraie, la SSAO l'emporte, au bit. NK_OMBRE_CONTACT=0 : l'avant, au bit (aucune passe ; NkPostChoice.h).
 				/// Les valeurs : mesurees contre le traceur (Tests\agents_14-10\ETAT_rendu-tr-socle-31.md).
 				bool contact = false;
 				/// Mesure (passage 4 de rendu-tr-socle-31, piece_a4 contre le traceur) : rayon 0,5 m et force 3 comblent 0,79
 				/// de l'ecart du sol sous la boule, l'image entiere bouge de +0,04/255, le bas de la boule ne bouge pas ;
 				/// force 4 : 1,00 mais l'image +0,07 ; rayon 0,8 ou 1 : trop sombre (1,67 ; 1,80) ; 0,15 m : rien (0,08).
-				/// (22/12/2026, rendu-tr-socle-32) L'OMBRE DE CONTACT PAR RAYONS (NkContactRayons, pp_ssao.frag.nksl) : le rayon
+				/// (22/12/2026) L'OMBRE DE CONTACT PAR RAYONS (NkContactRayons, pp_ssao.frag.nksl) : le rayon
 				/// est la LONGUEUR des rayons montants (l'epaisseur supposee d'un objet : 0,3 fois), la force multiplie
 				/// l'occlusion moyenne des rayons (dans [0, 1]), le biais est l'ecart minimal derriere la surface vue. Mesure
 				/// (passage 3 de rendu-tr-socle-32) : 0,35 m et 2 mettent le creux au contact (y 452, comme le traceur),
 				/// comblent 1,02 du sol et 0,85 du bord, l'image entiere 7,27 -> 7,25 ; 0,5 m : le sol plus loin trop sombre.
-				// float32 contactRayon = 0.5f;  // (rendu-tr-socle-31, la somme des occludeurs vus)
-				// float32 contactForce = 3.f;   // (rendu-tr-socle-31)
-				float32 contactRayon = 0.35f; // en METRES : la longueur des rayons
+				// float32 contactRadius = 0.5f;  // (la somme des occludeurs vus)
+				// float32 contactForce = 3.f;   //
+				float32 contactRadius = 0.35f; // en METRES : la longueur des rayons
 				float32 contactBiais = 0.01f; // en METRES, comme ssaoBias
 				float32 contactForce = 2.f;   // l'occlusion moyenne des rayons, multipliee
 				bool hbao = false; // upgrade vers HBAO (qualite > SSAO)
@@ -275,18 +275,18 @@ namespace nkentseu {
 				/// lu par pp_taa.frag.nksl et pp_taau.frag.nksl (1024 : le poids anti-clignotement d'Unreal en mouvement ;
 				/// 2048 : la confiance gardee quand la boite rogne peu ; 4096 : l'image courante filtree). -1 (le defaut) ou
 				/// 0 : aucune, le TAA d'avant. Noge y pose 7168 au lieu d'ecrire dans l'environnement du processus.
-				/// NK_TAA_VARIANTE, outil de mesure, l'emporte quand elle est posee (NkPostChoix.h).
-				int32 taaVariantes = -1;
+				/// NK_TAA_VARIANTE, outil de mesure, l'emporte quand elle est posee (NkPostChoice.h).
+				int32 taaVariants = -1;
 				// Color grading
 				bool colorGrading = false;
-				// (07/12/2026, rendu-dessine-2) Lu par pp_tonemap dans le style PERSONNALISE seulement (avant : par
+				// (07/12/2026) Lu par pp_tonemap dans le style PERSONNALISE seulement (avant : par
 				// AUCUN nuanceur ; le Realiste l'ignore toujours, pour rester au bit). En log autour de 0,18, sur la
 				// luminance apres la courbe, les rapports des canaux gardes. Borne a [0,01 ; 5].
 				float32 contrast = 1.f;
 				float32 saturation = 1.f;
-				// (07/12/2026, rendu-dessine-2) Le style de rendu et la courbe du Personnalise (voir NkStyleRendu).
-				NkStyleRendu styleRendu = NkStyleRendu::NK_StyleRendu_Realiste;
-				NkOperateurTons courbe = NkOperateurTons::NK_OperateurTons_Aces;
+				// (07/12/2026) Le style de rendu et la courbe du Personnalise (voir NkRenderLook).
+				NkRenderLook renderLook = NkRenderLook::NK_RenderLook_Realistic;
+				NkToneOperator curve = NkToneOperator::NK_ToneOperator_Aces;
 				// Phase L : 3D LUT cinema (16^3 par defaut identity).
 				// Si lutStrength > 0, le tonemap blend la mapped color avec LUT(mapped).
 				// User peut uploader son LUT custom via NkRenderer::SetColorGradingLUT().
@@ -326,7 +326,7 @@ namespace nkentseu {
 				// Bornes de l'EXPOSURE resultante (key / luma), appliquees dans le tonemap.
 				float32 autoExposureMinExp = 0.05f;
 				float32 autoExposureMaxExp = 40.f;
-				// (28/11/2026, noge-realisme-2) LA TOLERANCE AVEC HYSTERESIS, en IL : l'exposition ne repart que si la
+				// (28/11/2026) LA TOLERANCE AVEC HYSTERESIS, en IL : l'exposition ne repart que si la
 				// cible s'ecarte de plus de autoExposureToleranceIL, puis va jusqu'a moins de autoExposureArretIL
 				// (PP_AutoExposure). 0 : l'adaptation continue d'avant, a l'identique (NKCraft, le film, PV3DE). Noge
 				// pose 0,25 / 0,05 (Noge/Rendu/NkRenduNoge.h). Override : NK_AUTOEXP_TOLERANCE=<IL> (0 : coupee).
@@ -337,7 +337,7 @@ namespace nkentseu {
 				/// @brief (02/12/2026, trr22) Les reflets dans l'ecran BASCULABLES en cours de route : SetPostConfig avec un
 				/// autre « ssr » les allume ou les eteint a l'image suivante (NkRendererImpl::BasculerReflets), sans recreer
 				/// le renderer ni perdre la scene. Lu a la CREATION seulement : les liaisons 32 a 35 du jeu global y sont
-				/// reservees sur les dorsaux ou la configuration allume les reflets (NkSsrParDefaut : Vulkan, DX11). Faux par
+				/// reservees sur les dorsaux ou la configuration allume les reflets (NkSsrDefaults : Vulkan, DX11). Faux par
 				/// defaut : un changement de « ssr » apres la creation reste sans effet, comme avant (PV3DE, Noge, le film).
 				/// NKCraft le pose, pour sa case « Reflets d'ecran ».
 				bool ssrBasculable = false;
@@ -346,7 +346,7 @@ namespace nkentseu {
 				float32 vignetteIntens = 0.4f;
 				/// @brief (02/12/2026, trr26) LE GRAIN DE FILM, lu par pp_tonemap (avant trr26 : par AUCUNE passe) : apres la
 				/// table de couleurs, chaque pixel x (1 + 0,25 force n (1 - luminance)), n un bruit triangulaire dans
-				/// ]-1, 1[ fixe par pixel (NkGrainFilm, NkEtalonnage.h : la meme loi pour le traceur final). Faux : rien
+				/// ]-1, 1[ fixe par pixel (NkGrainFilm, NkColorGrading.h : la meme loi pour le traceur final). Faux : rien
 				/// (le rendu au bit).
 				bool filmGrain = false;
 				/// @brief La force du grain, de 0 a 1 (lue seulement si filmGrain).
@@ -462,7 +462,7 @@ namespace nkentseu {
 		// =====================================================================
 		struct NkRendererConfig {
 				// Backend & resolution
-				NkGraphicsApi api = NkGraphicsApi::NK_GFX_API_OPENGL;
+				NkGraphicsApi api = NkGraphicsApi::NK_GraphicsApi_OpenGL;
 				uint32 width = 1280;
 				uint32 height = 720;
 
@@ -538,7 +538,7 @@ namespace nkentseu {
 				// =================================================================
 				// Presets
 				// =================================================================
-				static NkRendererConfig ForGame(NkGraphicsApi api = NkGraphicsApi::NK_GFX_API_OPENGL, uint32 w = 1920,
+				static NkRendererConfig ForGame(NkGraphicsApi api = NkGraphicsApi::NK_GraphicsApi_OpenGL, uint32 w = 1920,
 												uint32 h = 1080) {
 					NkRendererConfig c;
 					c.api = api;
@@ -563,7 +563,7 @@ namespace nkentseu {
 					return c;
 				}
 
-				static NkRendererConfig ForFilm(NkGraphicsApi api = NkGraphicsApi::NK_GFX_API_VULKAN, uint32 w = 3840,
+				static NkRendererConfig ForFilm(NkGraphicsApi api = NkGraphicsApi::NK_GraphicsApi_Vulkan, uint32 w = 3840,
 												uint32 h = 2160) {
 					NkRendererConfig c;
 					c.api = api;
@@ -594,7 +594,7 @@ namespace nkentseu {
 					return c;
 				}
 
-				static NkRendererConfig ForArchviz(NkGraphicsApi api = NkGraphicsApi::NK_GFX_API_VULKAN,
+				static NkRendererConfig ForArchviz(NkGraphicsApi api = NkGraphicsApi::NK_GraphicsApi_Vulkan,
 												   uint32 w = 2560, uint32 h = 1440) {
 					NkRendererConfig c;
 					c.api = api;
@@ -620,7 +620,7 @@ namespace nkentseu {
 					return c;
 				}
 
-				static NkRendererConfig ForMobile(NkGraphicsApi api = NkGraphicsApi::NK_GFX_API_OPENGLES,
+				static NkRendererConfig ForMobile(NkGraphicsApi api = NkGraphicsApi::NK_GraphicsApi_OpenGLES,
 												  uint32 w = 1280, uint32 h = 720) {
 					NkRendererConfig c;
 					c.api = api;
@@ -642,7 +642,7 @@ namespace nkentseu {
 					return c;
 				}
 
-				static NkRendererConfig For2D(NkGraphicsApi api = NkGraphicsApi::NK_GFX_API_OPENGL, uint32 w = 1920,
+				static NkRendererConfig For2D(NkGraphicsApi api = NkGraphicsApi::NK_GraphicsApi_OpenGL, uint32 w = 1920,
 											  uint32 h = 1080) {
 					NkRendererConfig c;
 					c.api = api;
@@ -661,7 +661,7 @@ namespace nkentseu {
 					return c;
 				}
 
-				static NkRendererConfig ForEditor(NkGraphicsApi api = NkGraphicsApi::NK_GFX_API_OPENGL, uint32 w = 2560,
+				static NkRendererConfig ForEditor(NkGraphicsApi api = NkGraphicsApi::NK_GraphicsApi_OpenGL, uint32 w = 2560,
 												  uint32 h = 1440) {
 					NkRendererConfig c;
 					c.api = api;
@@ -686,7 +686,7 @@ namespace nkentseu {
 
 				// Minimal : juste un device + un command buffer, rien d'autre.
 				// Utile pour tests ou pour batir son propre pipeline custom.
-				static NkRendererConfig ForMinimal(NkGraphicsApi api = NkGraphicsApi::NK_GFX_API_OPENGL, uint32 w = 800,
+				static NkRendererConfig ForMinimal(NkGraphicsApi api = NkGraphicsApi::NK_GraphicsApi_OpenGL, uint32 w = 800,
 												   uint32 h = 600) {
 					NkRendererConfig c;
 					c.api = api;
@@ -703,7 +703,7 @@ namespace nkentseu {
 					return c;
 				}
 
-				static NkRendererConfig ForOffscreen(NkGraphicsApi api = NkGraphicsApi::NK_GFX_API_VULKAN,
+				static NkRendererConfig ForOffscreen(NkGraphicsApi api = NkGraphicsApi::NK_GraphicsApi_Vulkan,
 													 uint32 w = 3840, uint32 h = 2160) {
 					NkRendererConfig c = ForFilm(api, w, h);
 					c.subsystems = c.subsystems | NK_SubsystemFlags_Offscreen;
@@ -869,12 +869,12 @@ namespace nkentseu {
 
 					// ── Etage 1 : la cible (compilation) ─────────────────────────
 #if defined(NKENTSEU_PLATFORM_ANDROID) || defined(NKENTSEU_PLATFORM_IOS) || defined(NKENTSEU_PLATFORM_HARMONYOS) || defined(NKENTSEU_PLATFORM_EMSCRIPTEN)
-					c.api = NkGraphicsApi::NK_GFX_API_OPENGLES;
+					c.api = NkGraphicsApi::NK_GraphicsApi_OpenGLES;
 					c.quality = NkRenderQuality::NK_RenderQuality_Mobile;
 					c.width = w ? w : 1280;
 					c.height = h ? h : 720;
 #else
-					c.api = NkGraphicsApi::NK_GFX_API_OPENGL;
+					c.api = NkGraphicsApi::NK_GraphicsApi_OpenGL;
 					c.quality = NkRenderQuality::NK_RenderQuality_High;
 					c.width = w ? w : 1920;
 					c.height = h ? h : 1080;

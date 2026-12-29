@@ -19,7 +19,7 @@ namespace nkentseu {
 #define NK_STONES "ajouter facettes p genre=pierre echelle=3 graine=4\najouter seuil m bas=0.1 haut=0.2\nrelier p.bords -> m.entree\n"
 #define NK_SPOTS "ajouter eclaboussures t echelle=2 graine=3\n"
 			const struct {
-					const char *cle, *lignes;
+					const char *key, *lines;
 			} kExamples[] = {
 				{"uniforme", "ajouter uniforme vue couleur=#c8643c"},
 				{"valeur", "ajouter valeur vue valeur=0.6"},
@@ -93,8 +93,8 @@ namespace nkentseu {
 			NkString t, r;
 			const NkString key(n.key);
 			for (const auto &k : kExamples)
-				if (key == NkString(k.cle))
-					t = NkString(k.lignes);
+				if (key == NkString(k.key))
+					t = NkString(k.lines);
 			if (t.Empty()) { // un type ajoute sans son exemple : ses entrees recoivent les sujets, selon leur prise
 				t = NkString(NK_CLOUD NK_LEAVES "ajouter ") + key + NkString(" vue\n");
 				for (uint32 i = 0; i < n.nInputs; ++i)
@@ -107,7 +107,7 @@ namespace nkentseu {
 
 		const char *NkTexHowItIsMade(const char *key) {
 			static const struct {
-					const char *cle, *lignes;
+					const char *key, *lines;
 			} kRedone[] = {
 				// les brins d'une maille penchent d'un cote puis de l'autre : des rayures, branchees sur la rotation
 				{"maille", "ajouter onde cote repeter_x=14 profil=creneau\n"
@@ -151,8 +151,8 @@ namespace nkentseu {
 							 "ajouter math refait operation=maximum\nrelier gros.hauteur -> refait.a\nrelier plus_bas -> refait.b\n"},
 			};
 			for (const auto &k : kRedone)
-				if (NkString(k.cle) == NkString(key))
-					return k.lignes;
+				if (NkString(k.key) == NkString(key))
+					return k.lines;
 			return nullptr;
 		}
 		NkString NkTexRemakeText(const NkTexDocument &d, const char *key, NkString &last) {

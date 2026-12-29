@@ -172,7 +172,7 @@ namespace nkentseu {
 		if (msg == WM_NCCALCSIZE && wp == TRUE && owner && owner->mData.mBorderless) {
 			NCCALCSIZE_PARAMS *p = reinterpret_cast<NCCALCSIZE_PARAMS *>(lp);
 			if (IsZoomed(hwnd)) { // maximise : le client est la zone de travail de SON ecran (NkWin32Maximized.h)
-				// (17/12/2026, fenetres-natives-3, W1) Rodolf : « corriger vraiment tout ce qui touche au redimensionnement
+				// (17/12/2026, W1) Rodolf : « corriger vraiment tout ce qui touche au redimensionnement
 				// maximisation et fermeture ». Le cadre retire etait celui du PROCESSUS (GetSystemMetrics), pas celui de
 				// l'ecran ou la fenetre s'agrandit : quelques pixels debordaient sur l'ecran voisin d'une autre echelle. Et
 				// une barre des taches masquee ne pouvait plus revenir sous une fenetre agrandie. L'ecran est celui du
@@ -414,15 +414,15 @@ namespace nkentseu {
 				if (r) {
 					RedrawWindow(hwnd, NULL, NULL, RDW_INVALIDATE | RDW_NOERASE | RDW_INTERNALPAINT | RDW_UPDATENOW);
 
-					NkWindowResizeEvent::ResizeState state = NkWindowResizeEvent::ResizeState::NK_NOT_CHANGE; // (17/12, W1) surface egale : plus de valeur indeterminee
+					NkWindowResizeEvent::ResizeState state = NkWindowResizeEvent::ResizeState::NK_ResizeState_Not_Change; // (17/12, W1) surface egale : plus de valeur indeterminee
 
 					float32 newarea = owner->GetConfig().width * owner->GetConfig().height;
 					float32 area = (uint32)(r->right - r->left) * (float32)(r->bottom - r->top);
 
 					if (newarea > area) {
-						state = NkWindowResizeEvent::ResizeState::NK_EXPANDED;
+						state = NkWindowResizeEvent::ResizeState::NK_ResizeState_Expanded;
 					} else if (newarea < area) {
-						state = NkWindowResizeEvent::ResizeState::NK_REDUCED;
+						state = NkWindowResizeEvent::ResizeState::NK_ResizeState_Reduced;
 					}
 
 					NkWindowResizeEvent evt((uint32)(r->right - r->left), (uint32)(r->bottom - r->top),
@@ -443,15 +443,15 @@ namespace nkentseu {
 					RedrawWindow(hwnd, NULL, NULL,
 								 RDW_INVALIDATE | RDW_NOERASE | RDW_INTERNALPAINT | RDW_UPDATENOW);
 
-				NkWindowResizeEvent::ResizeState state = NkWindowResizeEvent::ResizeState::NK_NOT_CHANGE; // (17/12, W1) surface egale : plus de valeur indeterminee
+				NkWindowResizeEvent::ResizeState state = NkWindowResizeEvent::ResizeState::NK_ResizeState_Not_Change; // (17/12, W1) surface egale : plus de valeur indeterminee
 
 				float32 newarea = owner->GetConfig().width * owner->GetConfig().height;
 				float32 area = nw * (float32)nh;
 
 				if (newarea > area) {
-					state = NkWindowResizeEvent::ResizeState::NK_EXPANDED;
+					state = NkWindowResizeEvent::ResizeState::NK_ResizeState_Expanded;
 				} else if (newarea < area) {
-					state = NkWindowResizeEvent::ResizeState::NK_REDUCED;
+					state = NkWindowResizeEvent::ResizeState::NK_ResizeState_Reduced;
 				}
 
 				NkWindowResizeEvent evt(nw, nh, owner ? owner->GetConfig().width : 0u,
@@ -530,11 +530,11 @@ namespace nkentseu {
 				const int curCount = GetSystemMetrics(SM_CMONITORS);
 				NkDisplayChange change;
 				if (sPrevMonitorCount < 0 || curCount == sPrevMonitorCount)
-					change = NkDisplayChange::NK_DISPLAY_RESOLUTION_CHANGED;
+					change = NkDisplayChange::NK_DisplayChange_Resolution_Changed;
 				else if (curCount > sPrevMonitorCount)
-					change = NkDisplayChange::NK_DISPLAY_ADDED;
+					change = NkDisplayChange::NK_DisplayChange_Added;
 				else
-					change = NkDisplayChange::NK_DISPLAY_REMOVED;
+					change = NkDisplayChange::NK_DisplayChange_Removed;
 				sPrevMonitorCount = curCount;
 
 				NkDisplayInfo info = owner ? owner->GetCurrentMonitor() : NkDisplayInfo{};
@@ -570,15 +570,15 @@ namespace nkentseu {
 				NkMouseButtons buttons;
 				SHORT mk = LOWORD(wp);
 				if (mk & MK_LBUTTON)
-					buttons.Set(NkMouseButton::NK_MB_LEFT);
+					buttons.Set(NkMouseButton::NK_MouseButton_Left);
 				if (mk & MK_RBUTTON)
-					buttons.Set(NkMouseButton::NK_MB_RIGHT);
+					buttons.Set(NkMouseButton::NK_MouseButton_Right);
 				if (mk & MK_MBUTTON)
-					buttons.Set(NkMouseButton::NK_MB_MIDDLE);
+					buttons.Set(NkMouseButton::NK_MouseButton_Middle);
 				if (mk & MK_XBUTTON1)
-					buttons.Set(NkMouseButton::NK_MB_BACK);
+					buttons.Set(NkMouseButton::NK_MouseButton_Back);
 				if (mk & MK_XBUTTON2)
-					buttons.Set(NkMouseButton::NK_MB_FORWARD);
+					buttons.Set(NkMouseButton::NK_MouseButton_Forward);
 				NkMouseMoveEvent evt(x, y, (int32)pt.x, (int32)pt.y, x - sWin32Data.mPrevMouseX,
 									 y - sWin32Data.mPrevMouseY, buttons, NkWin32_CurrentMods(), winId);
 				sWin32Data.mPrevMouseX = x;
@@ -647,17 +647,17 @@ namespace nkentseu {
 	break
 
 			case WM_LBUTTONDOWN:
-				NK_MB_PRESS(NK_MB_LEFT);
+				NK_MB_PRESS(NK_MouseButton_Left);
 			case WM_LBUTTONUP:
-				NK_MB_RELEASE(NK_MB_LEFT);
+				NK_MB_RELEASE(NK_MouseButton_Left);
 			case WM_RBUTTONDOWN:
-				NK_MB_PRESS(NK_MB_RIGHT);
+				NK_MB_PRESS(NK_MouseButton_Right);
 			case WM_RBUTTONUP:
-				NK_MB_RELEASE(NK_MB_RIGHT);
+				NK_MB_RELEASE(NK_MouseButton_Right);
 			case WM_MBUTTONDOWN:
-				NK_MB_PRESS(NK_MB_MIDDLE);
+				NK_MB_PRESS(NK_MouseButton_Middle);
 			case WM_MBUTTONUP:
-				NK_MB_RELEASE(NK_MB_MIDDLE);
+				NK_MB_RELEASE(NK_MouseButton_Middle);
 
 #undef NK_MB_PRESS
 #undef NK_MB_RELEASE
@@ -699,9 +699,9 @@ namespace nkentseu {
 				POINT pt = {GET_X_LPARAM(lp), GET_Y_LPARAM(lp)};
 				POINT sp = pt;
 				ClientToScreen(hwnd, &sp);
-				NkMouseButton btn = (msg == WM_LBUTTONDBLCLK)	? NkMouseButton::NK_MB_LEFT
-									: (msg == WM_RBUTTONDBLCLK) ? NkMouseButton::NK_MB_RIGHT
-																: NkMouseButton::NK_MB_MIDDLE;
+				NkMouseButton btn = (msg == WM_LBUTTONDBLCLK)	? NkMouseButton::NK_MouseButton_Left
+									: (msg == WM_RBUTTONDBLCLK) ? NkMouseButton::NK_MouseButton_Right
+																: NkMouseButton::NK_MouseButton_Middle;
 				NkModifierState mods = NkWin32_CurrentMods();
 				NkMouseButtonPressEvent press(btn, pt.x, pt.y, sp.x, sp.y, 2, mods, winId);
 				EnqueueForWindow(press);
@@ -715,7 +715,7 @@ namespace nkentseu {
 				POINT pt = {GET_X_LPARAM(lp), GET_Y_LPARAM(lp)};
 				POINT sp = pt;
 				ClientToScreen(hwnd, &sp);
-				NkMouseButton btn = (HIWORD(wp) & XBUTTON1) ? NkMouseButton::NK_MB_BACK : NkMouseButton::NK_MB_FORWARD;
+				NkMouseButton btn = (HIWORD(wp) & XBUTTON1) ? NkMouseButton::NK_MouseButton_Back : NkMouseButton::NK_MouseButton_Forward;
 				if (msg == WM_XBUTTONDOWN) {
 					NkMouseButtonPressEvent e(btn, pt.x, pt.y, sp.x, sp.y, 1, NkWin32_CurrentMods(), winId);
 					EnqueueForWindow(e);
@@ -748,9 +748,9 @@ namespace nkentseu {
 				bool isRep = (lp >> 30) & 1;
 				NkScancode nkSc = NkScancodeFromWin32(sc, isExt);
 				NkKey k = NkScancodeToKey(nkSc);
-				if (k == NkKey::NK_UNKNOWN)
+				if (k == NkKey::NK_Key_Unknown)
 					k = NkWin32_VkeyToNkKey((UINT)wp, isExt);
-				if (k != NkKey::NK_UNKNOWN) {
+				if (k != NkKey::NK_Key_Unknown) {
 					bool isPress = (msg == WM_KEYDOWN || msg == WM_SYSKEYDOWN);
 					NkModifierState mods = NkWin32_CurrentMods();
 					UINT nativeKey = (UINT)wp;
@@ -821,7 +821,7 @@ namespace nkentseu {
 
 			case WM_IME_STARTCOMPOSITION: {
 				NkWin32ImeApplyZone(hwnd);
-				NkTextCompositionEvent e(NkCompositionPhase::NK_COMPOSITION_BEGIN, "", 0, winId);
+				NkTextCompositionEvent e(NkCompositionPhase::NK_CompositionPhase_Begin, "", 0, winId);
 				EnqueueForWindow(e);
 				// En mode « dessinee par l'application », ne pas laisser l'IME
 				// ouvrir sa fenetre de composition (recette de Chromium et SDL).
@@ -838,7 +838,7 @@ namespace nkentseu {
 					char text[NkTextCompositionEvent::TEXT_CAPACITY];
 					int32 cursor = 0;
 					NkWin32ImeReadComposition(hwnd, text, sizeof(text), cursor);
-					NkTextCompositionEvent e(NkCompositionPhase::NK_COMPOSITION_UPDATE, text, cursor, winId);
+					NkTextCompositionEvent e(NkCompositionPhase::NK_CompositionPhase_Update, text, cursor, winId);
 					EnqueueForWindow(e);
 				}
 				NkWin32ImeApplyZone(hwnd);
@@ -848,7 +848,7 @@ namespace nkentseu {
 			}
 
 			case WM_IME_ENDCOMPOSITION: {
-				NkTextCompositionEvent e(NkCompositionPhase::NK_COMPOSITION_END, "", 0, winId);
+				NkTextCompositionEvent e(NkCompositionPhase::NK_CompositionPhase_End, "", 0, winId);
 				EnqueueForWindow(e);
 				break;
 			}
@@ -1032,7 +1032,7 @@ namespace nkentseu {
 					NkMouseButtons nothingBottom;
 					NkMouseMoveEvent here((int)pt.x, (int)pt.y, (int32)sp.x, (int32)sp.y, 0, 0, nothingBottom, NkWin32_CurrentMods(), winId);
 					EnqueueForWindow(here);
-					NkMouseButtonPressEvent evt(NkMouseButton::NK_MB_LEFT, pt.x, pt.y, sp.x, sp.y, 1, NkWin32_CurrentMods(), winId);
+					NkMouseButtonPressEvent evt(NkMouseButton::NK_MouseButton_Left, pt.x, pt.y, sp.x, sp.y, 1, NkWin32_CurrentMods(), winId);
 					EnqueueForWindow(evt);
 				}
 				break;
@@ -1046,7 +1046,7 @@ namespace nkentseu {
 					NkMouseButtons nothingTop;
 					NkMouseMoveEvent here((int)pt.x, (int)pt.y, (int32)sp.x, (int32)sp.y, 0, 0, nothingTop, NkWin32_CurrentMods(), winId);
 					EnqueueForWindow(here);
-					NkMouseButtonReleaseEvent evt(NkMouseButton::NK_MB_LEFT, pt.x, pt.y, sp.x, sp.y, 1, NkWin32_CurrentMods(), winId);
+					NkMouseButtonReleaseEvent evt(NkMouseButton::NK_MouseButton_Left, pt.x, pt.y, sp.x, sp.y, 1, NkWin32_CurrentMods(), winId);
 					EnqueueForWindow(evt);
 				}
 				break;

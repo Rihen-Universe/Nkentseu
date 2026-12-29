@@ -676,28 +676,28 @@ void main() {
 			NkShaderDesc sd;
 			sd.debugName = name;
 			const NkGraphicsApi api = mDevice->GetApi();
-			if (api == NkGraphicsApi::NK_GFX_API_DX11 || api == NkGraphicsApi::NK_GFX_API_DX12) {
+			if (api == NkGraphicsApi::NK_GraphicsApi_DX11 || api == NkGraphicsApi::NK_GraphicsApi_DX12) {
 				hl = NkShaderConverter::GlslToHlsl(gl.source, NkSLStage::NK_SLStage_Compute, 50u, name);
 				if (!hl.success) {
 					mFail = "GLSL -> HLSL refuse";
 					return false;
 				}
 				sd.AddHLSL(NkShaderStage::NK_SLStage_Compute, hl.source.CStr(), "main");
-			} else if (api == NkGraphicsApi::NK_GFX_API_VULKAN) {
+			} else if (api == NkGraphicsApi::NK_GraphicsApi_Vulkan) {
 				sp = NkShaderConverter::GlslToSpirv(gl.source, NkSLStage::NK_SLStage_Compute, name);
 				if (!sp.success) {
 					mFail = "GLSL -> SPIR-V refuse";
 					return false;
 				}
 				sd.AddSPIRV(NkShaderStage::NK_SLStage_Compute, sp.binary.Data(), (uint64)sp.binary.Size());
-			} else if (api == NkGraphicsApi::NK_GFX_API_METAL) {
+			} else if (api == NkGraphicsApi::NK_GraphicsApi_Metal) {
 				ms = NkShaderConverter::GlslToMsl(gl.source, NkSLStage::NK_SLStage_Compute, name);
 				if (!ms.success) {
 					mFail = "GLSL -> MSL refuse";
 					return false;
 				}
 				sd.AddMSL(NkShaderStage::NK_SLStage_Compute, ms.source.CStr(), "main");
-			} else if (api == NkGraphicsApi::NK_GFX_API_OPENGL) {
+			} else if (api == NkGraphicsApi::NK_GraphicsApi_OpenGL) {
 				glo = slc.Compile(src, NkSLStage::NK_SLStage_Compute, NkSLTarget::NK_SLTarget_GLSL);
 				if (!glo.success) {
 					mFail = "NkSL -> GLSL(GL) refuse";
@@ -953,7 +953,7 @@ void main() {
 			mOwner->mStats = NkSPHStats{};
 			mOwner->mStats.boundary = mBoundary;
 			if (const char *pf = std::getenv("NK_SPH_PROFILE"); pf && pf[0] == '1') {
-				mProfile = device->GetCaps().timestampQueries || device->GetApi() == NkGraphicsApi::NK_GFX_API_OPENGL;
+				mProfile = device->GetCaps().timestampQueries || device->GetApi() == NkGraphicsApi::NK_GraphicsApi_OpenGL;
 				std::fprintf(stderr, "[NkSPHStoreGPU] profil par passe : %s\n", mProfile ? "chronos GPU armes (un par sorte de noyau)" : "REFUSE : pas de chrono GPU sur ce device (Vulkan n'en a pas) -- dit");
 			}
 			std::fprintf(stderr,

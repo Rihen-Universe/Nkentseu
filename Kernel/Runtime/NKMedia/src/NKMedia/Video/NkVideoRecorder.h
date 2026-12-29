@@ -97,12 +97,12 @@ namespace nkentseu {
 				 * @param pixels width x height pixels dans la disposition fmt ; copiés, l'appelant garde la mémoire.
 				 * @param fmt NK_VideoInputFormat_RGBA32 (capture DX11), NK_VideoInputFormat_RGB24 ou NK_VideoInputFormat_BGR24.
 				 * @param flipVertical Vrai pour un tampon rangé de bas en haut (OpenGL) : l'image est retournée.
-				 * @param imageCle Vrai pour que cette image soit une IDR en H.264 (23/10) ; le direct en demande une
+				 * @param keyFrame Vrai pour que cette image soit une IDR en H.264 (23/10) ; le direct en demande une
 				 *        toutes les 2 s d'horloge, quel que soit le nombre d'images jetées par une file pleine.
 				 * @return Faux si rien n'est ouvert ou si pixels est nul. Vrai sinon, y compris quand la file est pleine
 				 *         et l'image abandonnée (comptée par DroppedFrames).
 				 */
-				bool PushVideo(const uint8 *pixels, NkVideoInputFormat fmt, bool flipVertical = false, bool imageCle = false);
+				bool PushVideo(const uint8 *pixels, NkVideoInputFormat fmt, bool flipVertical = false, bool keyFrame = false);
 				/**
 				 * @fn PushAudio
 				 * @brief Copie des échantillons audio dans la file de la piste trackIdx ; sans effet en mode MJPEG.

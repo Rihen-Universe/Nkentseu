@@ -51,11 +51,11 @@ namespace nkentseu {
 
 	/// Etat d'un pointeur au moment ou l'evenement a ete emis.
 	enum class NkPointerPhase : uint8 {
-		NK_POINTER_NONE = 0, ///< L'evenement lu ne concerne pas le pointeur
-		NK_POINTER_DOWN,	 ///< Appui : clic gauche enfonce, ou doigt pose
-		NK_POINTER_MOVE,	 ///< Deplacement (bouton enfonce ou non, cf. `pressed`)
-		NK_POINTER_UP,		 ///< Relache : clic gauche relache, ou doigt leve
-		NK_POINTER_CANCEL	 ///< Le systeme a repris la main (appel entrant, geste OS)
+		NK_PointerPhase_None = 0, ///< L'evenement lu ne concerne pas le pointeur
+		NK_PointerPhase_Down,	 ///< Appui : clic gauche enfonce, ou doigt pose
+		NK_PointerPhase_Move,	 ///< Deplacement (bouton enfonce ou non, cf. `pressed`)
+		NK_PointerPhase_Up,		 ///< Relache : clic gauche relache, ou doigt leve
+		NK_PointerPhase_Cancel	 ///< Le systeme a repris la main (appel entrant, geste OS)
 	};
 
 	/// Un geste, quelle que soit sa provenance.
@@ -68,12 +68,12 @@ namespace nkentseu {
 	struct NkPointer {
 			float32 x = 0.f;
 			float32 y = 0.f;
-			NkPointerPhase phase = NkPointerPhase::NK_POINTER_NONE;
+			NkPointerPhase phase = NkPointerPhase::NK_PointerPhase_None;
 			uint32 id = 0;			///< Identifiant du contact (0 = souris, ou premier doigt)
 			bool fromTouch = false; ///< true = doigt. Utile pour dimensionner les cibles.
 
 			bool IsValid() const noexcept {
-				return phase != NkPointerPhase::NK_POINTER_NONE;
+				return phase != NkPointerPhase::NK_PointerPhase_None;
 			}
 	};
 
@@ -91,23 +91,23 @@ namespace nkentseu {
 
 		// --- Souris -------------------------------------------------------
 		if (const auto *press = event.As<NkMouseButtonPressEvent>()) {
-			if (press->GetButton() != NkMouseButton::NK_MB_LEFT) {
+			if (press->GetButton() != NkMouseButton::NK_MouseButton_Left) {
 				return false;
 			}
 			outPtr.x = static_cast<float32>(press->GetX());
 			outPtr.y = static_cast<float32>(press->GetY());
-			outPtr.phase = NkPointerPhase::NK_POINTER_DOWN;
+			outPtr.phase = NkPointerPhase::NK_PointerPhase_Down;
 			outPtr.id = 0;
 			outPtr.fromTouch = false;
 			return true;
 		}
 		if (const auto *release = event.As<NkMouseButtonReleaseEvent>()) {
-			if (release->GetButton() != NkMouseButton::NK_MB_LEFT) {
+			if (release->GetButton() != NkMouseButton::NK_MouseButton_Left) {
 				return false;
 			}
 			outPtr.x = static_cast<float32>(release->GetX());
 			outPtr.y = static_cast<float32>(release->GetY());
-			outPtr.phase = NkPointerPhase::NK_POINTER_UP;
+			outPtr.phase = NkPointerPhase::NK_PointerPhase_Up;
 			outPtr.id = 0;
 			outPtr.fromTouch = false;
 			return true;
@@ -115,7 +115,7 @@ namespace nkentseu {
 		if (const auto *move = event.As<NkMouseMoveEvent>()) {
 			outPtr.x = static_cast<float32>(move->GetX());
 			outPtr.y = static_cast<float32>(move->GetY());
-			outPtr.phase = NkPointerPhase::NK_POINTER_MOVE;
+			outPtr.phase = NkPointerPhase::NK_PointerPhase_Move;
 			outPtr.id = 0;
 			outPtr.fromTouch = false;
 			return true;
@@ -133,7 +133,7 @@ namespace nkentseu {
 			}
 			outPtr.x = begin->GetTouch(0).clientX;
 			outPtr.y = begin->GetTouch(0).clientY;
-			outPtr.phase = NkPointerPhase::NK_POINTER_DOWN;
+			outPtr.phase = NkPointerPhase::NK_PointerPhase_Down;
 			outPtr.id = 1;
 			outPtr.fromTouch = true;
 			return true;
@@ -144,7 +144,7 @@ namespace nkentseu {
 			}
 			outPtr.x = move->GetTouch(0).clientX;
 			outPtr.y = move->GetTouch(0).clientY;
-			outPtr.phase = NkPointerPhase::NK_POINTER_MOVE;
+			outPtr.phase = NkPointerPhase::NK_PointerPhase_Move;
 			outPtr.id = 1;
 			outPtr.fromTouch = true;
 			return true;
@@ -155,7 +155,7 @@ namespace nkentseu {
 			}
 			outPtr.x = end->GetTouch(0).clientX;
 			outPtr.y = end->GetTouch(0).clientY;
-			outPtr.phase = NkPointerPhase::NK_POINTER_UP;
+			outPtr.phase = NkPointerPhase::NK_PointerPhase_Up;
 			outPtr.id = 1;
 			outPtr.fromTouch = true;
 			return true;
@@ -165,7 +165,7 @@ namespace nkentseu {
 		// entrant, un geste systeme. Une application qui la confond avec un
 		// relache valide un appui que l'utilisateur n'a jamais confirme.
 		if (const auto *cancel = event.As<NkTouchCancelEvent>()) {
-			outPtr.phase = NkPointerPhase::NK_POINTER_CANCEL;
+			outPtr.phase = NkPointerPhase::NK_PointerPhase_Cancel;
 			outPtr.id = 1;
 			outPtr.fromTouch = true;
 			if (cancel->GetNumTouches() > 0) {

@@ -8,7 +8,7 @@
 // est refuse par le banc (« chaque noeud du catalogue se calcule »).
 
 #include "NKTexture/NkTexGraph.h"
-#include "NKTexture/NkTexInterne.h"
+#include "NKTexture/NkTexInternal.h"
 
 namespace nkentseu {
 	namespace textures {

@@ -149,7 +149,7 @@
 // 	es.SetEventCallback<NkKeyPressEvent>([&](NkKeyPressEvent *) { ++keyPressCallbacks; });
 
 // 	NkModifierState mods{};
-// 	impl.QueuePending(NkEvent(NkKeyData(NkKey::NK_A, NkButtonState::NK_PRESSED, mods)));
+// 	impl.QueuePending(NkEvent(NkKeyData(NkKey::NK_Key_A, NkButtonState::NK_ButtonState_Pressed, mods)));
 
 // 	es.PollEvents();
 // 	ASSERT_EQUAL(1, keyPressCallbacks);
@@ -171,16 +171,16 @@
 // 	es.SetEventCallback<NkKeyPressEvent>([&](NkKeyPressEvent *) { ++keyPressCallbacks; });
 
 // 	NkModifierState mods{};
-// 	impl.QueuePending(NkEvent(NkKeyData(NkKey::NK_A, NkButtonState::NK_PRESSED, mods)));
-// 	impl.QueuePending(NkEvent(NkKeyData(NkKey::NK_B, NkButtonState::NK_PRESSED, mods)));
+// 	impl.QueuePending(NkEvent(NkKeyData(NkKey::NK_Key_A, NkButtonState::NK_ButtonState_Pressed, mods)));
+// 	impl.QueuePending(NkEvent(NkKeyData(NkKey::NK_Key_B, NkButtonState::NK_ButtonState_Pressed, mods)));
 
 // 	NkEvent out;
 // 	ASSERT_TRUE(es.PollEvent(out));
 // 	ASSERT_EQUAL(NkEventType::NK_KEY_PRESS, out.type);
-// 	ASSERT_EQUAL(NkKey::NK_A, out.data.key.key);
+// 	ASSERT_EQUAL(NkKey::NK_Key_A, out.data.key.key);
 
 // 	ASSERT_TRUE(es.PollEvent(out));
-// 	ASSERT_EQUAL(NkKey::NK_B, out.data.key.key);
+// 	ASSERT_EQUAL(NkKey::NK_Key_B, out.data.key.key);
 
 // 	ASSERT_FALSE(es.PollEvent(out));
 // 	ASSERT_EQUAL(1, impl.pollCalls);
@@ -202,11 +202,11 @@
 // 	es.SetEventCallback<NkMouseButtonEvent>([&](NkMouseButtonEvent *) { ++mouseBaseCallbacks; });
 
 // 	NkModifierState mods{};
-// 	impl.QueuePending(NkEvent(NkKeyData(NkKey::NK_SPACE, NkButtonState::NK_PRESSED, mods)));
+// 	impl.QueuePending(NkEvent(NkKeyData(NkKey::NK_Key_Space, NkButtonState::NK_ButtonState_Pressed, mods)));
 
 // 	NkMouseButtonData mb{};
-// 	mb.button = NkMouseButton::NK_MB_LEFT;
-// 	mb.state = NkButtonState::NK_PRESSED;
+// 	mb.button = NkMouseButton::NK_MouseButton_Left;
+// 	mb.state = NkButtonState::NK_ButtonState_Pressed;
 // 	mb.x = 12;
 // 	mb.y = 34;
 // 	impl.QueuePending(NkEvent(mb));
@@ -226,9 +226,9 @@
 // 	using namespace nkentseu;
 
 // 	// Valeurs X11 courantes (xev): Esc=9, A=38, Space=65.
-// 	ASSERT_EQUAL(NkKey::NK_ESCAPE, NkKeycodeMap::NkKeyFromX11Keycode(9));
-// 	ASSERT_EQUAL(NkKey::NK_A, NkKeycodeMap::NkKeyFromX11Keycode(38));
-// 	ASSERT_EQUAL(NkKey::NK_SPACE, NkKeycodeMap::NkKeyFromX11Keycode(65));
+// 	ASSERT_EQUAL(NkKey::NK_Key_Escape, NkKeycodeMap::NkKeyFromX11Keycode(9));
+// 	ASSERT_EQUAL(NkKey::NK_Key_A, NkKeycodeMap::NkKeyFromX11Keycode(38));
+// 	ASSERT_EQUAL(NkKey::NK_Key_Space, NkKeycodeMap::NkKeyFromX11Keycode(65));
 // }
 
 TEST_CASE(NKWindowSmoke, BasicTypesAvailable) {

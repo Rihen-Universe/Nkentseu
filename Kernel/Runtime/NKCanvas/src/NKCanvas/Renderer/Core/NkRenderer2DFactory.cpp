@@ -50,21 +50,21 @@ namespace nkentseu {
 
 			switch (api) {
 				// ── Software ─────────────────────────────────────────────────────────
-				case NkGraphicsApi::NK_GFX_API_SOFTWARE:
+				case NkGraphicsApi::NK_GraphicsApi_Software:
 					r2d = alloc.New<NkSoftwareRenderer2D>();
 					break;
 
 				// ── OpenGL / OpenGL ES / WebGL / Vulkan ───────────────────────────────
 				// iOS = Metal uniquement : ces renderers sont exclus du build.
-				case NkGraphicsApi::NK_GFX_API_OPENGL:
-				case NkGraphicsApi::NK_GFX_API_OPENGLES:
-				case NkGraphicsApi::NK_GFX_API_WEBGL:
+				case NkGraphicsApi::NK_GraphicsApi_OpenGL:
+				case NkGraphicsApi::NK_GraphicsApi_OpenGLES:
+				case NkGraphicsApi::NK_GraphicsApi_WebGL:
 #if !defined(NKENTSEU_PLATFORM_IOS)
 					r2d = alloc.New<NkOpenGLRenderer2D>();
 #endif
 					break;
 
-				case NkGraphicsApi::NK_GFX_API_VULKAN:
+				case NkGraphicsApi::NK_GraphicsApi_Vulkan:
 #if !defined(NKENTSEU_PLATFORM_IOS)
 					r2d = alloc.New<NkVulkanRenderer2D>();
 #endif
@@ -72,19 +72,19 @@ namespace nkentseu {
 
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
 				// ── DirectX 11 ───────────────────────────────────────────────────────
-				case NkGraphicsApi::NK_GFX_API_DX11:
+				case NkGraphicsApi::NK_GraphicsApi_DX11:
 					r2d = alloc.New<NkDX11Renderer2D>();
 					break;
 
 				// ── DirectX 12 ───────────────────────────────────────────────────────
-				case NkGraphicsApi::NK_GFX_API_DX12:
+				case NkGraphicsApi::NK_GraphicsApi_DX12:
 					r2d = alloc.New<NkDX12Renderer2D>();
 					break;
 #endif
 
 #if defined(NKENTSEU_PLATFORM_MACOS) || defined(NKENTSEU_PLATFORM_IOS)
 				// ── Metal ─────────────────────────────────────────────────────────────
-				case NkGraphicsApi::NK_GFX_API_METAL:
+				case NkGraphicsApi::NK_GraphicsApi_Metal:
 					r2d = alloc.New<NkMetalRenderer2D>();
 					break;
 #endif
@@ -122,19 +122,19 @@ namespace nkentseu {
 		// =============================================================================
 		bool NkRenderer2DFactory::IsApiSupported(NkGraphicsApi api) {
 			switch (api) {
-				case NkGraphicsApi::NK_GFX_API_SOFTWARE:
-				case NkGraphicsApi::NK_GFX_API_OPENGL:
-				case NkGraphicsApi::NK_GFX_API_OPENGLES:
-				case NkGraphicsApi::NK_GFX_API_WEBGL:
-				case NkGraphicsApi::NK_GFX_API_VULKAN:
+				case NkGraphicsApi::NK_GraphicsApi_Software:
+				case NkGraphicsApi::NK_GraphicsApi_OpenGL:
+				case NkGraphicsApi::NK_GraphicsApi_OpenGLES:
+				case NkGraphicsApi::NK_GraphicsApi_WebGL:
+				case NkGraphicsApi::NK_GraphicsApi_Vulkan:
 					return true;
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
-				case NkGraphicsApi::NK_GFX_API_DX11:
-				case NkGraphicsApi::NK_GFX_API_DX12:
+				case NkGraphicsApi::NK_GraphicsApi_DX11:
+				case NkGraphicsApi::NK_GraphicsApi_DX12:
 					return true;
 #endif
 #if defined(NKENTSEU_PLATFORM_MACOS) || defined(NKENTSEU_PLATFORM_IOS)
-				case NkGraphicsApi::NK_GFX_API_METAL:
+				case NkGraphicsApi::NK_GraphicsApi_Metal:
 					return true; // NkMetalRenderer2D (2026-09-30)
 #endif
 				default:

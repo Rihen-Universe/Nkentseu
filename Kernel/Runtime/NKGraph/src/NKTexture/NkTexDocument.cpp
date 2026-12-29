@@ -883,8 +883,8 @@ namespace nkentseu {
 						return false;
 				return true;
 			};
-			auto Missing = [&](const char *forme) {
-				Append(rep, "forme attendue : ", forme);
+			auto Missing = [&](const char *shape) {
+				Append(rep, "forme attendue : ", shape);
 				return false;
 			};
 
@@ -1678,19 +1678,19 @@ namespace nkentseu {
 				float32 x = 0.f;
 				const bool count = NkTexReadNumber(v, x);
 				struct {
-						const char *nom;
+						const char *name;
 						float32 mini, maxi;
 						float32 *ou;
 				} T[] = {{"quantite", 0.01f, 1.f, &c.quantity}, {"echelle", 1.f, 256.f, &c.scale}, {"opacite", 0.f, 1.f, &c.opacity}, {"rugosite", 0.f, 1.f, &c.roughness}, {"metal", 0.f, 1.f, &c.metal}, {"relief", -1.f, 1.f, &c.relief}};
 				bool known = false, good = false;
 				for (auto &t : T)
-					if (Equals(k.CStr(), t.nom)) {
+					if (Equals(k.CStr(), t.name)) {
 						known = true;
 						good = count && x >= t.mini && x <= t.maxi;
 						if (good)
 							*t.ou = x;
 						else
-							Append(rep, "couche : ", t.nom, " attend un nombre de ", NkTexWriteNumber(t.mini).CStr(), (NkString(" a ") + NkTexWriteNumber(t.maxi)).CStr());
+							Append(rep, "couche : ", t.name, " attend un nombre de ", NkTexWriteNumber(t.mini).CStr(), (NkString(" a ") + NkTexWriteNumber(t.maxi)).CStr());
 					}
 				c.aRelief = c.aRelief || (good && Equals(k.CStr(), "relief"));
 				if (Equals(k.CStr(), "graine")) {
@@ -1752,7 +1752,7 @@ namespace nkentseu {
 			float32 size = 1.f, count = 1.f; // « taille=2 » : deux fois plus gros ; « nombre=2 » : deux fois plus d'elements
 			static const char *const kOthers[][2] = {{"luminosite", "lumiere"}, {"clarte", "lumiere"}, {"seed", "graine"}, {"scale", "echelle"}, {"couleur", "teinte"}, {"rugosity", "rugosite"}, {"grosseur", "taille"}, {"size", "taille"}, {"quantite", "nombre"}, {"brillance", "brillant"}, {"brillante", "brillant"}, {"mate", "mat"}, {"chaud", "chaleur"}, {"temperature", "chaleur"}};
 			struct {
-					const char *nom;
+					const char *name;
 					float32 *v;
 					float32 mini, maxi;
 			} T[] = {{"graine", &seed, 0.f, 999.f}, {"teinte", &hue, -180.f, 180.f}, {"echelle", &ech, 0.1f, 8.f}, {"saturation", &sat, 0.f, 4.f}, {"lumiere", &light, 0.f, 4.f}, {"rugosite", &rough, -1.f, 1.f}, {"relief", &relief, 0.f, 20.f}, {"taille", &size, 0.125f, 10.f}, {"nombre", &count, 0.1f, 8.f}, {"mat", &mat, 0.f, 1.f}, {"brillant", &shiny, 0.f, 1.f}, {"chaleur", &heat, -1.f, 1.f}};
@@ -1762,7 +1762,7 @@ namespace nkentseu {
 					if (Equals(NkTexNormalize(m.key[i].CStr()).CStr(), a[0]))
 						m.key[i] = NkString(a[1]);
 				for (auto &t : T)
-					if (Equals(t.nom, NkTexNormalize(m.key[i].CStr()).CStr()))
+					if (Equals(t.name, NkTexNormalize(m.key[i].CStr()).CStr()))
 						seen = NkTexReadNumber(m.value[i].CStr(), *t.v) && *t.v >= t.mini && *t.v <= t.maxi;
 				if (!seen) {
 					Append(rep, "variante : « ", m.key[i].CStr(), "=", m.value[i].CStr(), " » refuse. Permis : graine (0 a 999), teinte (-180 a 180), taille (0.125 a 10, 2 : plus gros), nombre (0.1 a 8, 2 : plus d'elements), saturation et lumiere (0 a 4), chaleur (-1 froid a 1 chaud), mat et brillant (0 a 1), rugosite (-1 brillant a 1 mat), relief (0 a 20, multiplie).");
@@ -1780,12 +1780,12 @@ namespace nkentseu {
 				float32 q[3] = {c[0], c[1], c[2]};
 				NkTexTint(q, hue, sat, light, c);
 				if (heat != 0.f) {
-					const float32 avant = 0.2126f * c[0] + 0.7152f * c[1] + 0.0722f * c[2];
+					const float32 before = 0.2126f * c[0] + 0.7152f * c[1] + 0.0722f * c[2];
 					c[0] *= 1.f + 0.45f * heat;
 					c[2] *= 1.f - 0.45f * heat;
-					const float32 apres = 0.2126f * c[0] + 0.7152f * c[1] + 0.0722f * c[2];
-					for (int32 k = 0; k < 3 && apres > 1e-6f; ++k)
-						c[k] *= avant / apres;
+					const float32 after = 0.2126f * c[0] + 0.7152f * c[1] + 0.0722f * c[2];
+					for (int32 k = 0; k < 3 && after > 1e-6f; ++k)
+						c[k] *= before / after;
 				}
 			};
 			static const char *const kScales[] = {"echelle_x", "echelle_y", "colonnes", "rangees", "repeter_x", "repeter_y", "fils_x", "fils_y"};
@@ -1983,7 +1983,7 @@ namespace nkentseu {
 			NkTexMaps c;
 			if (!Compute(256, c, &rep, what[0] != 0))
 				return false;
-			auto One = [&](const char *nom, const NkTexImage &im) {
+			auto One = [&](const char *name, const NkTexImage &im) {
 				for (int32 k = 0; k < im.channels; ++k) {
 					float64 s = 0.0, s2 = 0.0;
 					float32 mn = 1e9f, mx = -1e9f;
@@ -1999,14 +1999,14 @@ namespace nkentseu {
 					}
 					const float64 moy = s / n, va = s2 / n - moy * moy;
 					char b[200];
-					NkSnprintf(b, sizeof(b), "%s%s : moyenne %.3f, de %.3f a %.3f, ecart type %.3f, satures %.1f %%\n", nom,
+					NkSnprintf(b, sizeof(b), "%s%s : moyenne %.3f, de %.3f a %.3f, ecart type %.3f, satures %.1f %%\n", name,
 							   im.channels == 1 ? "" : (k == 0 ? " rouge" : k == 1 ? " vert" : " bleu"), moy, (double)mn, (double)mx,
 							   math::NkSqrt(va > 0.0 ? va : 0.0), 100.0 * (double)sat / (double)n);
 					rep.Append(b);
 				}
 				char b[120];
 				const float32 q = NkTexSeam(im);
-				NkSnprintf(b, sizeof(b), "%s : raccord %.2f (%s)\n", nom, (double)q, q < 2.f ? "sans couture" : "COUTURE VISIBLE");
+				NkSnprintf(b, sizeof(b), "%s : raccord %.2f (%s)\n", name, (double)q, q < 2.f ? "sans couture" : "COUTURE VISIBLE");
 				rep.Append(b);
 			};
 			if (what[0] && !Equals(what, "couleur") && !Equals(what, "hauteur") && !Equals(what, "normale") && !Equals(what, "orm")) {

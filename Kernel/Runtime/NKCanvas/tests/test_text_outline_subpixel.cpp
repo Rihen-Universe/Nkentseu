@@ -5,7 +5,7 @@
 // LOGICIEL (NkSWScan.h) avec son echantillonnage de texture (le texel le plus proche, comme
 // NkSoftwareRenderer2D), a partir d'une NkGuiDrawList et d'une NkGuiFont (Inter embarquee).
 // (23/12/2026) « comme NkSoftwareRenderer2D » n'est plus vrai pour une texture LINEAIRE : le dorsal
-// la lit desormais en bilineaire (le « d » perdait sa hampe, test_glyphes_logiciel.cpp). Ce banc garde sa copie au
+// la lit desormais en bilineaire (le « d » perdait sa hampe, test_software_glyphs.cpp). Ce banc garde sa copie au
 // texel le plus proche : ses criteres ont ete mesures avec elle ; elle reste la loi d'une police « texte coupe ».
 //
 // ORIGINE (19/11/2026, Rodolf sur les captures du Ludo NKORA) : (1) au zoom, le contour fonce des libelles (« Jouer »)
@@ -315,19 +315,19 @@ TEST_CASE(NKCanvasText, S1_S2_SubPixelPosition) {
 	ASSERT_TRUE(Load(gSub12, SMALL_SIZE, 3, 0.f));
 	ASSERT_TRUE(Load(gSub12x4, SMALL_SIZE, 4, 0.f));
 	ASSERT_TRUE(Load(gDefault12, SMALL_SIZE, 0, 0.f));
-	float32 ecart3 = 0.f, encre3 = 0.f, ecart4 = 0.f, encre4 = 0.f, ecartDefaut = 0.f, encreDefaut = 0.f;
-	MeasurePositions(gSub12, ecart3, encre3);
-	MeasurePositions(gSub12x4, ecart4, encre4);
-	MeasurePositions(gDefault12, ecartDefaut, encreDefaut);
+	float32 spread3 = 0.f, ink3 = 0.f, spread4 = 0.f, ink4 = 0.f, defaultSpread = 0.f, defaultInk = 0.f;
+	MeasurePositions(gSub12, spread3, ink3);
+	MeasurePositions(gSub12x4, spread4, ink4);
+	MeasurePositions(gDefault12, defaultSpread, defaultInk);
 	NkPrintfOutput("[texte] (s1) ecart de position : 3 positions %.3f px, 4 positions %.3f px, face par defaut %.3f px ; "
 				   "(s2) encre %.3f / %.3f\n",
-				   static_cast<double>(ecart3), static_cast<double>(ecart4), static_cast<double>(ecartDefaut),
-				   static_cast<double>(encre3), static_cast<double>(encre4));
-	ASSERT_TRUE(ecart3 <= AcceptedGap(3));
-	ASSERT_TRUE(ecart4 <= AcceptedGap(4));
-	ASSERT_TRUE(ecartDefaut > 0.35f); // le critere sait rougir
-	ASSERT_TRUE(encre3 <= 0.04f);
-	ASSERT_TRUE(encre4 <= 0.04f);
+				   static_cast<double>(spread3), static_cast<double>(spread4), static_cast<double>(defaultSpread),
+				   static_cast<double>(ink3), static_cast<double>(ink4));
+	ASSERT_TRUE(spread3 <= AcceptedGap(3));
+	ASSERT_TRUE(spread4 <= AcceptedGap(4));
+	ASSERT_TRUE(defaultSpread > 0.35f); // le critere sait rougir
+	ASSERT_TRUE(ink3 <= 0.04f);
+	ASSERT_TRUE(ink4 <= 0.04f);
 }
 
 TEST_CASE(NKCanvasText, K1_K2_K3_DistanceOutline) {
@@ -338,31 +338,31 @@ TEST_CASE(NKCanvasText, K1_K2_K3_DistanceOutline) {
 	DrawO(gSub66, false);
 	const int32 y = WidestLine(gInk);
 	ASSERT_TRUE(y > 0);
-	const float32 gauchePlein = LeftEdge(gInk, y), droitPlein = RightEdge(gInk, y);
-	const float32 marchePlein = ContourStep(gInk);
+	const float32 fullLeft = LeftEdge(gInk, y), fullRight = RightEdge(gInk, y);
+	const float32 fullStep = ContourStep(gInk);
 
 	DrawO(gContour66, false);
 	const float32 marche = ContourStep(gInk);
-	const float32 gauche = LeftEdge(gInk, y), droit = RightEdge(gInk, y);
+	const float32 left = LeftEdge(gInk, y), right = RightEdge(gInk, y);
 
 	DrawO(gDefault66, false);
-	const float32 marchePleinDefaut = ContourStep(gInk);
+	const float32 defaultFullStep = ContourStep(gInk);
 	DrawO(gDefault66, true);
-	const float32 marcheAncien = ContourStep(gInk);
+	const float32 oldStep = ContourStep(gInk);
 
 	NkPrintfOutput("[texte] (k1) marche du bord : O plein %.3f px ; contour par distance %.3f px ; O plein de la face "
 				   "par defaut %.3f px, son ancien contour %.3f px ; (k2) epaisseur gauche %.3f droite %.3f px (attendu %.1f)\n",
-				   static_cast<double>(marchePlein), static_cast<double>(marche), static_cast<double>(marchePleinDefaut),
-				   static_cast<double>(marcheAncien), static_cast<double>(gauchePlein - gauche),
-				   static_cast<double>(droit - droitPlein), static_cast<double>(RADIUS));
-	ASSERT_TRUE(marche <= marchePlein + ACCEPTED_STEP);
-	ASSERT_TRUE(marcheAncien > marchePlein + ACCEPTED_STEP); // le meme critere, sur l ancien contour : il rougit
-	ASSERT_TRUE(math::NkFabs(gauchePlein - gauche - RADIUS) <= 0.3f);
-	ASSERT_TRUE(math::NkFabs(droit - droitPlein - RADIUS) <= 0.3f);
+				   static_cast<double>(fullStep), static_cast<double>(marche), static_cast<double>(defaultFullStep),
+				   static_cast<double>(oldStep), static_cast<double>(fullLeft - left),
+				   static_cast<double>(right - fullRight), static_cast<double>(RADIUS));
+	ASSERT_TRUE(marche <= fullStep + ACCEPTED_STEP);
+	ASSERT_TRUE(oldStep > fullStep + ACCEPTED_STEP); // le meme critere, sur l ancien contour : il rougit
+	ASSERT_TRUE(math::NkFabs(fullLeft - left - RADIUS) <= 0.3f);
+	ASSERT_TRUE(math::NkFabs(right - fullRight - RADIUS) <= 0.3f);
 
 	// (k3) un quad par glyphe visible
 	NkGuiDrawList dl;
-	const char *mot = "Jouer";
-	dl.AddTextRange(gContour66.Face(), gContour66.TexId(), math::NkVec2f(10.f, 100.f), mot, mot + 5, NkColor{0, 0, 0, 255});
+	const char *word = "Jouer";
+	dl.AddTextRange(gContour66.Face(), gContour66.TexId(), math::NkVec2f(10.f, 100.f), word, word + 5, NkColor{0, 0, 0, 255});
 	ASSERT_EQUAL(10u, static_cast<uint32>(dl.idx.Size() / 3u));
 }

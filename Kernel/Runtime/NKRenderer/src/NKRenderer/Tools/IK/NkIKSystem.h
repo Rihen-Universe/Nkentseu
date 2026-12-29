@@ -52,8 +52,8 @@ namespace nkentseu {
 
 		struct TagIKChain {};
 
-		using NkIKRigId = NkRendHandle<TagIKRig>;
-		using NkIKChainId = NkRendHandle<TagIKChain>;
+		using NkIKRigId = NkRenderHandle<TagIKRig>;
+		using NkIKChainId = NkRenderHandle<TagIKChain>;
 
 		// =========================================================================
 		// Algorithme de résolution

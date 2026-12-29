@@ -132,7 +132,7 @@ namespace nkentseu {
 				addr = D3D11_TEXTURE_ADDRESS_MIRROR;
 			sd.AddressU = sd.AddressV = sd.AddressW = addr;
 			sd.MinLOD = 0.f;
-			// (mips-1) « au plus proche » ignore les niveaux reduits : le pixel art reste net (sans niveaux : sans effet)
+			// « au plus proche » ignore les niveaux reduits : le pixel art reste net (sans niveaux : sans effet)
 			sd.MaxLOD = (e->filter == NkTextureFilter::NK_TextureFilter_Nearest) ? 0.f : D3D11_FLOAT32_MAX;
 			gDX11Registry.device->CreateSamplerState(&sd, &e->sampler);
 		}
@@ -140,7 +140,7 @@ namespace nkentseu {
 		// =============================================================================
 		// Callbacks dispatch table NkTexture
 		// =============================================================================
-		// (mips-1) Creation commune : `n` niveaux (n = 1 : le chemin d'avant, inchange), niv[l] = pixels du niveau l.
+		// Creation commune : `n` niveaux (n = 1 : le chemin d'avant, inchange), niv[l] = pixels du niveau l.
 		static uint32 DX11_CreateTextureN(uint32 w, uint32 h, uint32 n, const uint8 *const *level) {
 			if (!gDX11Registry.device || w == 0 || h == 0 || n == 0 || n > 16u)
 				return 0;
@@ -202,7 +202,7 @@ namespace nkentseu {
 			return DX11_CreateTextureN(w, h, 1u, level);
 		}
 
-		// (mips-1) Texture avec niveaux reduits (NkTextureBackend::CreateMips).
+		// Texture avec niveaux reduits (NkTextureBackend::CreateMips).
 		static uint32 DX11_CreateTextureMips(uint32 w, uint32 h, uint32 n, const uint8 *const *level) {
 			return DX11_CreateTextureN(w, h, n, level);
 		}
@@ -265,7 +265,7 @@ namespace nkentseu {
 		bool NkDX11Renderer2D::Initialize(NkIGraphicsContext *ctx) {
 			if (mIsValid)
 				return false;
-			if (!ctx || ctx->GetApi() != NkGraphicsApi::NK_GFX_API_DX11) {
+			if (!ctx || ctx->GetApi() != NkGraphicsApi::NK_GraphicsApi_DX11) {
 				NK_DX11_2D_ERR("Requires a DX11 graphics context");
 				return false;
 			}
@@ -309,7 +309,7 @@ namespace nkentseu {
 			{
 				NkTextureBackend backend{};
 				backend.Create = &NkDX11Renderer2D::CreateDX11Texture;
-				backend.CreateMips = &DX11_CreateTextureMips; // (mips-1)
+				backend.CreateMips = &DX11_CreateTextureMips; //
 				backend.Update = &NkDX11Renderer2D::UpdateDX11Texture;
 				backend.Destroy = &NkDX11Renderer2D::DeleteDX11Texture;
 				backend.SetFilter = &NkDX11Renderer2D::SetDX11TextureFilter;

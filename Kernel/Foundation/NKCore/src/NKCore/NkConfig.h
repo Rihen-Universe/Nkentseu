@@ -912,7 +912,7 @@
 // Options activées selon la plateforme cible détectée.
 
 /**
- * @defgroup PlatformConfig Configuration Plateforme-Spécifique
+ * @defgroup NkPlatformConfig Configuration Plateforme-Spécifique
  * @brief Macros activées conditionnellement selon la plateforme cible
  * @ingroup CoreConfiguration
  *
@@ -952,14 +952,14 @@
 /**
  * @brief Utiliser les APIs Win32 natives
  * @def NKENTSEU_USE_WIN32_API
- * @ingroup PlatformConfig
+ * @ingroup NkPlatformConfig
  */
 #define NKENTSEU_USE_WIN32_API
 
 /**
  * @brief Activer le support Unicode (UTF-16 via WCHAR)
  * @def NKENTSEU_ENABLE_UNICODE
- * @ingroup PlatformConfig
+ * @ingroup NkPlatformConfig
  * @note Défini par défaut sauf si NKENTSEU_DISABLE_UNICODE est spécifié
  */
 #if !defined(NKENTSEU_DISABLE_UNICODE)
@@ -975,12 +975,12 @@
 /**
  * @brief Utiliser les APIs POSIX natives
  * @def NKENTSEU_USE_POSIX_API
- * @ingroup PlatformConfig
+ * @ingroup NkPlatformConfig
  */
 #define NKENTSEU_USE_POSIX_API
 #endif
 
-/** @} */ // End of PlatformConfig
+/** @} */ // End of NkPlatformConfig
 
 // -------------------------------------------------------------------------
 // SECTION 15 : CONFIGURATION GRAPHIQUE (SI NKGRAPHICS LIÉ)

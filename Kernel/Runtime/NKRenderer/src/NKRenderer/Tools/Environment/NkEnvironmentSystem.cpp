@@ -26,7 +26,7 @@
 #include "NKThreading/NkThread.h"		   // (18/11/2026, trr8) le ciel hors du fil de l'image
 #include "NKCore/NkAtomic.h"
 #include "NKMemory/NkUtils.h"
-#include "NKPlatform/NkEnv.h" // (08/12/2026, cour-temps-reel-23) NK_EAU23_INSTRUMENT, la variable de banc de l'instrument
+#include "NKPlatform/NkEnv.h" // (08/12/2026) NK_EAU23_INSTRUMENT, la variable de banc de l'instrument
 #include <cstdint>
 #include <cstring>
 #include <cmath>
@@ -45,21 +45,21 @@ namespace nkentseu {
 		//        + Pref data (sum_mip 6*(prefSize>>mip)^2*4)
 		static constexpr uint32 kIBLMagic = 0x4E4B4942u; // 'NKIB'
 		static constexpr uint32 kIBLVersion = 2u;
-		// (08/12/2026, cour-temps-reel-30) irradiance et prefiltre en demi-flottants (NK_IBL_DEMI_FLOTTANT=1, 8 octets par
-		// texel) : un en-tete distinct ET une cle distincte (IBLCleDemi). Les fichiers RGBA8 d'avant gardent leur nom et
+		// (08/12/2026) irradiance et prefiltre en demi-flottants (NK_IBL_DEMI_FLOTTANT=1, 8 octets par
+		// texel) : un en-tete distinct ET une cle distincte (IBLHalfKey). Les fichiers RGBA8 d'avant gardent leur nom et
 		// leur en-tete : ils restent valables, au bit. Un fichier demi n'est jamais lu comme des octets, ni l'inverse.
 		// (14/12/2026, rendu-tr-socle, A1) la table (A, B) d'un fichier demi passe en RG16F (4 octets par texel au lieu de 2) :
 		// la version change, un fichier demi d'avant (table RG8) est refuse puis refait. Avant : 0x80000002u.
-		static constexpr uint32 kIBLVersionDemi = 0x80000003u;
+		static constexpr uint32 kIBLHalfVersion = 0x80000003u;
 		// les octets d'un texel de la table (A, B) : RG16F avec les cubes en demi (8 octets par texel), RG8 sinon
-		static uint32 IBLOctetsLut(uint32 octetsTexel) {
-			return octetsTexel == 8u ? 4u : 2u;
+		static uint32 IBLLutBytes(uint32 texelBytes) {
+			return texelBytes == 8u ? 4u : 2u;
 		}
-		static uint32 IBLCleDemi(uint32 h, bool demi) {
-			return demi ? (h ^ 0x44454D49u) * 0x01000193u : h; // 'DEMI'
+		static uint32 IBLHalfKey(uint32 h, bool half) {
+			return half ? (h ^ 0x44454D49u) * 0x01000193u : h; // 'DEMI'
 		}
-		static uint32 IBLVersionPour(uint32 octetsTexel) {
-			return octetsTexel == 8u ? kIBLVersionDemi : kIBLVersion;
+		static uint32 IBLVersionFor(uint32 texelBytes) {
+			return texelBytes == 8u ? kIBLHalfVersion : kIBLVersion;
 		}
 
 		static uint32 IBLHash(const NkVec3f &sky, const NkVec3f &hor, const NkVec3f &gnd, uint32 irrSz, uint32 prefSz,
@@ -120,11 +120,11 @@ namespace nkentseu {
 			// La temperature de l'etoile change TOUT le ciel alien : l'oublier
 			// servirait l'eclairage d'une autre etoile depuis le cache.
 			mf(P.alienTempK);
-			// (03/12/2026, cour-temps-reel-2) l'echelle de stockage change les octets des cubes : dans la cle, SEULEMENT
+			// (03/12/2026) l'echelle de stockage change les octets des cubes : dans la cle, SEULEMENT
 			// hors de 1 (les caches d'avant restent valables, au bit)
-			if (P.echelleStockage != 1.f)
-				mf(P.echelleStockage);
-			// (06/12/2026, cour-temps-reel-12) le sol eclaire change le bas des cubes : dans la cle, SEULEMENT s'il est
+			if (P.storageScale != 1.f)
+				mf(P.storageScale);
+			// (06/12/2026) le sol eclaire change le bas des cubes : dans la cle, SEULEMENT s'il est
 			// demande (les caches d'avant restent valables, au bit)
 			if (P.solEclaire) {
 				mf(1.f);
@@ -140,7 +140,9 @@ namespace nkentseu {
 			if (dir && dir[0]) {
 				cacheDir = NkPath(dir) / "ibl";
 			} else {
-				cacheDir = NkPath::GetExecutableDirectory() / "cache" / "ibl";
+				// (24/12/2026) NkRendererCacheDir (sous Android : HOME/cache). AVANT :
+				// NkPath::GetExecutableDirectory() / "cache" / "ibl" (sous Android, non inscriptible).
+				cacheDir = NkPath(NkRendererCacheDir()) / "ibl";
 			}
 			NkDirectory::CreateRecursive(cacheDir);
 			return cacheDir / buf;
@@ -150,7 +152,7 @@ namespace nkentseu {
 		// Retourne true si le cache est valide et a ete uploade.
 		static bool TryLoadIBLCache(const NkPath &path, uint32 hash, NkIDevice *device, NkTextureHandle brdfLUT,
 									NkTextureHandle irr, NkTextureHandle pref, uint32 irrSz, uint32 prefSz,
-									uint32 prefM, uint32 lutSz, uint32 octetsTexel) {
+									uint32 prefM, uint32 lutSz, uint32 texelBytes) {
 			FILE *f = fopen(path.CStr(), "rb");
 			if (!f) {
 				logger.Info("[IBL] Cache miss (fichier absent) : {0}\n", path.CStr());
@@ -162,8 +164,8 @@ namespace nkentseu {
 				fclose(f);
 				return false;
 			}
-			// (cour-temps-reel-30) la version dit le format : 4 octets par texel (kIBLVersion) ou 8 (kIBLVersionDemi)
-			if (hdr[0] != kIBLMagic || hdr[1] != IBLVersionPour(octetsTexel) || hdr[2] != hash || hdr[3] != irrSz || hdr[4] != prefSz ||
+			// la version dit le format : 4 octets par texel (kIBLVersion) ou 8 (kIBLHalfVersion)
+			if (hdr[0] != kIBLMagic || hdr[1] != IBLVersionFor(texelBytes) || hdr[2] != hash || hdr[3] != irrSz || hdr[4] != prefSz ||
 				hdr[5] != prefM || hdr[6] != lutSz) {
 				logger.Info("[IBL] Cache invalide (hash ou tailles differentes) : {0}\n", path.CStr());
 				logger.Info("[IBL]   magic={0:#x} ver={1} hash={2:#x} irr={3} pref={4} mips={5} lut={6}\n", hdr[0],
@@ -174,7 +176,7 @@ namespace nkentseu {
 
 			// LUT
 			{
-				std::vector<uint8_t> buf(lutSz * lutSz * IBLOctetsLut(octetsTexel)); // (rendu-tr-socle, A1) etait * 2
+				std::vector<uint8_t> buf(lutSz * lutSz * IBLLutBytes(texelBytes)); // (rendu-tr-socle, A1) etait * 2
 				if (fread(buf.data(), 1, buf.size(), f) != buf.size()) {
 					fclose(f);
 					return false;
@@ -183,7 +185,7 @@ namespace nkentseu {
 			}
 			// Irradiance (6 faces)
 			for (uint32 face = 0; face < 6; face++) {
-				std::vector<uint8_t> buf(irrSz * irrSz * octetsTexel); // (cour-temps-reel-30) etait * 4
+				std::vector<uint8_t> buf(irrSz * irrSz * texelBytes); // etait * 4
 				if (fread(buf.data(), 1, buf.size(), f) != buf.size()) {
 					fclose(f);
 					return false;
@@ -196,7 +198,7 @@ namespace nkentseu {
 				if (mipSz < 1)
 					mipSz = 1;
 				for (uint32 face = 0; face < 6; face++) {
-					std::vector<uint8_t> buf(mipSz * mipSz * octetsTexel); // (cour-temps-reel-30) etait * 4
+					std::vector<uint8_t> buf(mipSz * mipSz * texelBytes); // etait * 4
 					if (fread(buf.data(), 1, buf.size(), f) != buf.size()) {
 						fclose(f);
 						return false;
@@ -211,8 +213,8 @@ namespace nkentseu {
 
 		static void SaveIBLCache(const NkPath &path, uint32 hash, uint32 irrSz, uint32 prefSz, uint32 prefM,
 								 uint32 lutSz, const uint8_t *lutData, const std::vector<std::vector<uint8_t>> &irrData,
-								 const std::vector<std::vector<std::vector<uint8_t>>> &prefData, uint32 octetsTexel) {
-			// (cour-temps-reel-30) les tampons portent deja leur taille (4 ou 8 octets par texel) : seul l'en-tete change
+								 const std::vector<std::vector<std::vector<uint8_t>>> &prefData, uint32 texelBytes) {
+			// les tampons portent deja leur taille (4 ou 8 octets par texel) : seul l'en-tete change
 			FILE *f = fopen(path.CStr(), "wb");
 			if (!f) {
 				// ⚠ `Errorf` = famille printf : `%s`, pas `{0}` (le chemin était perdu).
@@ -220,9 +222,9 @@ namespace nkentseu {
 							  path.CStr());
 				return;
 			}
-			uint32 hdr[7] = {kIBLMagic, IBLVersionPour(octetsTexel), hash, irrSz, prefSz, prefM, lutSz};
+			uint32 hdr[7] = {kIBLMagic, IBLVersionFor(texelBytes), hash, irrSz, prefSz, prefM, lutSz};
 			fwrite(hdr, 4, 7, f);
-			fwrite(lutData, 1, lutSz * lutSz * IBLOctetsLut(octetsTexel), f); // (rendu-tr-socle, A1) etait * 2
+			fwrite(lutData, 1, lutSz * lutSz * IBLLutBytes(texelBytes), f); // (rendu-tr-socle, A1) etait * 2
 			for (uint32 face = 0; face < 6; face++)
 				fwrite(irrData[face].data(), 1, irrData[face].size(), f);
 			for (uint32 mip = 0; mip < prefM; mip++)
@@ -636,14 +638,14 @@ namespace nkentseu {
 		// (10/11/2026) le ciel Hosek-Wilkie tel que le montre le nuanceur (voir l'en-tete). La cuisson
 		// reprend NkRender3D (bloc « HOSEK-WILKIE : cuisson par image ») : les deux doivent rester
 		// d'accord.
-		void NkHosekCielPreparer(const NkSkyParams &P, NkHosekCiel &c) {
+		void NkHosekCielPreparer(const NkSkyParams &P, NkHosekSky &c) {
 			NkVec3f s = {-P.sunDirection.x, -P.sunDirection.y, -P.sunDirection.z};
 			const float32 sl = math::NkSqrt(s.x * s.x + s.y * s.y + s.z * s.z);
 			if (sl > 1e-6f)
 				s = {s.x / sl, s.y / sl, s.z / sl};
 			else
 				s = {0.f, 1.f, 0.f};
-			c.versSoleil = s;
+			c.towardSun = s;
 			c.sol = P.ground;
 			const float32 elev = math::NkAsin(s.y < -1.f ? -1.f : (s.y > 1.f ? 1.f : s.y));
 			NkHosekCookRGB(P.turbidity, P.ground, elev < 0.0087f ? 0.0087f : elev, c.cur);
@@ -652,9 +654,9 @@ namespace nkentseu {
 			NkHosekCookRGB(P.turbidity, P.ground, kRefElev, ref);
 			const NkVec3f zr = NkHosekEvalRGB(ref, 1.f, 1.5707963f - kRefElev);
 			const float32 lumRef = 0.2126f * zr.x + 0.7152f * zr.y + 0.0722f * zr.z;
-			c.echelle = P.sunIntensity / (lumRef > 1e-6f ? lumRef : 1e-6f);
-			c.fondu = elev > 0.f ? 1.f : (elev < -0.14f ? 0.f : 1.f + elev / 0.14f);
-			// (06/12/2026, cour-temps-reel-12) NkSkyParams::solEclaire : le sol sous l'horizon est un sol lambertien
+			c.scale = P.sunIntensity / (lumRef > 1e-6f ? lumRef : 1e-6f);
+			c.fade = elev > 0.f ? 1.f : (elev < -0.14f ? 0.f : 1.f + elev / 0.14f);
+			// (06/12/2026) NkSkyParams::solEclaire : le sol sous l'horizon est un sol lambertien
 			// eclaire. E ciel horizontal = somme de L(dir) x cos(theta) x dOmega sur la demi-sphere du haut (8 x 16
 			// directions, au milieu de chaque case ; L au-dessus de l'horizon ne lit pas c.sol), plus le soleil.
 			if (P.solEclaire) {
@@ -680,11 +682,11 @@ namespace nkentseu {
 						 P.ground.z * (e[2] + es * P.sunColor.z) * invPi};
 			}
 		}
-		NkVec3f NkHosekCielEval(const NkHosekCiel &c, float32 dx, float32 dy, float32 dz) {
-			float32 cg = dx * c.versSoleil.x + dy * c.versSoleil.y + dz * c.versSoleil.z;
+		NkVec3f NkHosekCielEval(const NkHosekSky &c, float32 dx, float32 dy, float32 dz) {
+			float32 cg = dx * c.towardSun.x + dy * c.towardSun.y + dz * c.towardSun.z;
 			cg = cg < -1.f ? -1.f : (cg > 1.f ? 1.f : cg);
 			const NkVec3f h = NkHosekEvalRGB(c.cur, dy, math::NkAcos(cg));
-			const float32 k = c.echelle * c.fondu;
+			const float32 k = c.scale * c.fade;
 			NkVec3f r = {h.x * k, h.y * k, h.z * k};
 			if (dy < 0.f) { // sous l'horizon : la couleur du sol, en 0,1 de hauteur (comme le nuanceur)
 				const float32 t = -dy / 0.10f > 1.f ? 1.f : -dy / 0.10f;
@@ -692,8 +694,8 @@ namespace nkentseu {
 			}
 			return r;
 		}
-		void NkHosekCielTable(const NkSkyParams &P, float32 facteur, int32 W, int32 H, NkVector<float32> &rgb) {
-			NkHosekCiel c;
+		void NkHosekCielTable(const NkSkyParams &P, float32 factor, int32 W, int32 H, NkVector<float32> &rgb) {
+			NkHosekSky c;
 			NkHosekCielPreparer(P, c);
 			rgb.Resize((usize)W * (usize)H * 3u);
 			for (int32 j = 0; j < H; ++j) {
@@ -703,9 +705,9 @@ namespace nkentseu {
 					const float32 ph = 6.28318531f * ((float32)i + 0.5f) / (float32)W;
 					const NkVec3f r = NkHosekCielEval(c, st * math::NkCos(ph), ct, st * math::NkSin(ph));
 					const usize o = ((usize)j * (usize)W + (usize)i) * 3u;
-					rgb[o] = r.x * facteur;
-					rgb[o + 1] = r.y * facteur;
-					rgb[o + 2] = r.z * facteur;
+					rgb[o] = r.x * factor;
+					rgb[o + 1] = r.y * factor;
+					rgb[o + 2] = r.z * factor;
 				}
 			}
 		}
@@ -818,8 +820,8 @@ namespace nkentseu {
 				// plateformes a assets empaquetes — meme reserve que ReadFile.
 				// (2026-10-01) RESOLU : repertoire courant, puis la racine trouvee en
 				// remontant depuis l'executable (NkRendererResourcePath.h).
-				const NkString cheminPrague = NkRendererResolvePath("Resources/NKRenderer/Sky/SkyModelDataset.dat");
-				const char *path = cheminPrague.CStr();
+				const NkString praguePath = NkRendererResolvePath("Resources/NKRenderer/Sky/SkyModelDataset.dat");
+				const char *path = praguePath.CStr();
 				sPragueState =
 					praguedata::arpragueskymodelground_state_alloc_init(path, 0.5, 60.0, 0.3);
 				if (!sPragueState) {
@@ -1074,7 +1076,7 @@ namespace nkentseu {
 		// traite ici) pendant que le nuanceur du ciel montrait Hosek -- le ciel vu et le ciel qui
 		// eclaire divergeaient, exactement ce que ce point d'entree devait empecher. Cuit une fois
 		// par LoadProceduralEx, lu ici en lecture seule par les fils.
-		static NkHosekCiel sHosekIBL;
+		static NkHosekSky sHosekIBL;
 		static inline NkVec3f SampleSkyModel(float dx, float dy, float dz, const NkSkyParams &P) {
 			if (P.model == NkSkyModel::NK_SkyModel_Hosek)
 				return ApplyClouds(NkHosekCielEval(sHosekIBL, dx, dy, dz), dx, dy, dz, P);
@@ -1205,14 +1207,14 @@ namespace nkentseu {
 			outBias = B / float(numSamples);
 		}
 
-		// (09/12/2026, hall-temps-reel-10) LA TABLE (A, B) DU TRACEUR : la meme integrale que IntegrateBRDF, avec l'ombrage
-		// que le traceur de chemins prend (NkTraceurChemins.cpp G1 : Smith SEPARABLE exact, a2 = rugosite^4) au lieu de
+		// (09/12/2026) LA TABLE (A, B) DU TRACEUR : la meme integrale que IntegrateBRDF, avec l'ombrage
+		// que le traceur de chemins prend (NkPathTracerCore.cpp G1 : Smith SEPARABLE exact, a2 = rugosite^4) au lieu de
 		// l'approximation de Karis (k = a/2), qui le sous-estime au rasant (G1 exact 0,775 contre 0,667 a rugosite 0,5,
 		// n.v 0,2). 256 echantillons : a 1 % de 16 384 (outils/table_ab.py, mesures/c_echantillons.txt).
 		static inline float G1SmithExact(float c, float a2) {
 			return 2.f * c / (c + math::NkSqrt(a2 + (1.f - a2) * c * c) + 1e-12f);
 		}
-		static inline void IntegrateBRDFTraceur(float NoV, float roughness, uint32 numSamples, float &outScale,
+		static inline void IntegrateTracerBRDF(float NoV, float roughness, uint32 numSamples, float &outScale,
 												float &outBias) {
 			const float Vx = math::NkSqrt(math::NkMax(0.f, 1.f - NoV * NoV));
 			const float Vz = NoV;
@@ -1241,28 +1243,28 @@ namespace nkentseu {
 			outBias = B / float(numSamples);
 		}
 		// la table entiere (x = n.v, y = rugosite, comme celle d'avant), en octets ARRONDIS (la table d'avant tronque)
-		static void RemplirTableBrdfTraceur(uint8 *donnees, uint32 taille, ::nkentseu::threading::NkThreadPool &pool) {
+		static void FillTracerBrdfTable(uint8 *data, uint32 size, ::nkentseu::threading::NkThreadPool &pool) {
 			pool.ParallelFor(
-				taille,
+				size,
 				[&](nk_size yi) {
 					const uint32 y = (uint32)yi;
-					const float roughness = (float(y) + 0.5f) / float(taille);
-					for (uint32 x = 0; x < taille; x++) {
-						const float NoV = (float(x) + 0.5f) / float(taille);
+					const float roughness = (float(y) + 0.5f) / float(size);
+					for (uint32 x = 0; x < size; x++) {
+						const float NoV = (float(x) + 0.5f) / float(size);
 						float A = 0.f;
 						float B = 0.f;
-						IntegrateBRDFTraceur(NoV, roughness, 256u, A, B);
-						const uint32 idx = (y * taille + x) * 2u;
-						donnees[idx + 0] = (uint8)(NkClamp(A, 0.f, 1.f) * 255.f + 0.5f);
-						donnees[idx + 1] = (uint8)(NkClamp(B, 0.f, 1.f) * 255.f + 0.5f);
+						IntegrateTracerBRDF(NoV, roughness, 256u, A, B);
+						const uint32 idx = (y * size + x) * 2u;
+						data[idx + 0] = (uint8)(NkClamp(A, 0.f, 1.f) * 255.f + 0.5f);
+						data[idx + 1] = (uint8)(NkClamp(B, 0.f, 1.f) * 255.f + 0.5f);
 					}
 				},
 				/*grainSize=*/8);
 			pool.Join();
 		}
 		// la cle du cache disque : sans la table du traceur, celle d'avant
-		static uint32 IBLCleTable(uint32 h, bool traceur) {
-			return traceur ? (h ^ 0x54524143u) * 0x01000193u : h; // 'TRAC'
+		static uint32 IBLTableKey(uint32 h, bool tracer) {
+			return tracer ? (h ^ 0x54524143u) * 0x01000193u : h; // 'TRAC'
 		}
 
 		// (14/12/2026, rendu-tr-socle, D2 + A1) LA TABLE (A, B) EN RG16F, 1024 ECHANTILLONS, pour les deux modeles (G de Karis,
@@ -1277,37 +1279,37 @@ namespace nkentseu {
 		// (cosinus, sinus, racines) et la boucle de chaque texel ne fait plus que des produits (la table d'avant refaisait le
 		// repere et les fonctions transcendantes a chaque echantillon : 2 s pour 256 echantillons, journal hbNc). H est pose dans
 		// le repere canonique (Hx = sin t cos phi, Hz = cos t), comme la reference Python (table_d2.py) : le banc compare au texel.
-		static constexpr uint32 kLutEchantillonsDemi = 1024u;
-		static uint16 NkIBLFloatVersDemi(float32 f);
-		static bool NkIBLDemiPour(NkIDevice *device);
-		static void RemplirTableBrdfDemi(uint16 *donnees, uint32 taille, bool smithExact,
+		static constexpr uint32 kHalfLutSamples = 1024u;
+		static uint16 NkIBLFloatToHalf(float32 f);
+		static bool NkIBLHalfFor(NkIDevice *device);
+		static void FillHalfBrdfTable(uint16 *data, uint32 size, bool smithExact,
 										 ::nkentseu::threading::NkThreadPool &pool) {
 			pool.ParallelFor(
-				taille,
+				size,
 				[&](nk_size yi) {
 					const uint32 y = (uint32)yi;
-					const float rug = (float(y) + 0.5f) / float(taille);
+					const float rug = (float(y) + 0.5f) / float(size);
 					const float a = rug * rug;
 					const float a2 = a * a;
 					const float k = a / 2.f; // G de Karis : k = rugosite^2 / 2 (comme G_Smith_IBL)
-					float hx[kLutEchantillonsDemi];
-					float hz[kLutEchantillonsDemi];
-					for (uint32 i = 0; i < kLutEchantillonsDemi; i++) {
+					float hx[kHalfLutSamples];
+					float hz[kHalfLutSamples];
+					for (uint32 i = 0; i < kHalfLutSamples; i++) {
 						float xiX, xiY;
-						Hammersley(i, kLutEchantillonsDemi, xiX, xiY);
+						Hammersley(i, kHalfLutSamples, xiX, xiY);
 						const float phi = 6.28318530718f * xiX;
 						const float ct = math::NkSqrt((1.f - xiY) / (1.f + (a2 - 1.f) * xiY));
 						const float st = math::NkSqrt(math::NkMax(0.f, 1.f - ct * ct));
 						hx[i] = st * math::NkCos(phi);
 						hz[i] = ct;
 					}
-					for (uint32 x = 0; x < taille; x++) {
-						const float NoV = (float(x) + 0.5f) / float(taille);
+					for (uint32 x = 0; x < size; x++) {
+						const float NoV = (float(x) + 0.5f) / float(size);
 						const float Vx = math::NkSqrt(math::NkMax(0.f, 1.f - NoV * NoV));
 						const float gV = smithExact ? G1SmithExact(NoV, a2) : G_Schlick(NoV, k);
 						float A = 0.f;
 						float B = 0.f;
-						for (uint32 i = 0; i < kLutEchantillonsDemi; i++) {
+						for (uint32 i = 0; i < kHalfLutSamples; i++) {
 							float VoH = Vx * hx[i] + NoV * hz[i];
 							const float NoL = 2.f * VoH * hz[i] - NoV;
 							if (NoL > 0.f) {
@@ -1321,59 +1323,59 @@ namespace nkentseu {
 								B += Fc * G_Vis;
 							}
 						}
-						const uint32 idx = (y * taille + x) * 2u;
-						donnees[idx + 0] = NkIBLFloatVersDemi(A / float(kLutEchantillonsDemi));
-						donnees[idx + 1] = NkIBLFloatVersDemi(B / float(kLutEchantillonsDemi));
+						const uint32 idx = (y * size + x) * 2u;
+						data[idx + 0] = NkIBLFloatToHalf(A / float(kHalfLutSamples));
+						data[idx + 1] = NkIBLFloatToHalf(B / float(kHalfLutSamples));
 					}
 				},
 				/*grainSize=*/8);
 			pool.Join();
 		}
 		// les octets d'un texel de la table pour ce dispositif : 4 (RG16F) sous le contrat demi, 2 (RG8) sinon
-		static uint32 NkLutOctetsPour(NkIDevice *device) {
-			return NkIBLDemiPour(device) ? 4u : 2u;
+		static uint32 NkLutBytesFor(NkIDevice *device) {
+			return NkIBLHalfFor(device) ? 4u : 2u;
 		}
 		// (rendu-tr-socle, D2) NK_LUT_VIDAGE=<chemin> : la table telle qu'elle part vers la carte (octets bruts, x = n.v,
 		// y = rugosite), pour le banc (outils\lut_banc.py : comparaison au texel avec la reference Python). Absente : rien.
-		static void VidangerLut(const uint8 *donnees, usize octets) {
-			static const char *const sChemin = env::GetEnvVar("NK_LUT_VIDAGE");
-			if (sChemin == nullptr || sChemin[0] == 0)
+		static void VidangerLut(const uint8 *data, usize bytes) {
+			static const char *const sPath = env::GetEnvVar("NK_LUT_VIDAGE");
+			if (sPath == nullptr || sPath[0] == 0)
 				return;
-			NkVector<nk_uint8> copie;
-			copie.Resize(octets);
-			memory::NkMemCopy(copie.Data(), donnees, octets);
-			const bool ok = NkFile::WriteAllBytes(sChemin, copie);
-			NkPrintfOutput("[environnement] NK_LUT_VIDAGE : %u octets -> %s (%s)\n", (unsigned)octets, sChemin,
+			NkVector<nk_uint8> copy;
+			copy.Resize(bytes);
+			memory::NkMemCopy(copy.Data(), data, bytes);
+			const bool ok = NkFile::WriteAllBytes(sPath, copy);
+			NkPrintfOutput("[environnement] NK_LUT_VIDAGE : %u octets -> %s (%s)\n", (unsigned)bytes, sPath,
 						   ok ? "ecrit" : "ECHEC");
 		}
 
-		void NkEnvironmentSystem::SetTableBrdfTraceur(bool traceur) {
-			if (traceur == mTableBrdfTraceur)
+		void NkEnvironmentSystem::SetTracerBrdfTable(bool tracer) {
+			if (tracer == mTracerBrdfTable)
 				return;
-			mTableBrdfTraceur = traceur;
+			mTracerBrdfTable = tracer;
 			if (!mBrdfLUT.IsValid() || !mDevice)
 				return;
 			const uint32 lutSize = mCfg.brdfLUTSize > 0 ? mCfg.brdfLUTSize : 256;
 			// (rendu-tr-socle, A1) 4 octets par texel (RG16F) sous le contrat demi, 2 (RG8) sinon ; etait * 2u partout
-			const usize octetsLut = (usize)NkLutOctetsPour(mDevice);
-			if (!traceur) {
+			const usize lutBytes = (usize)NkLutBytesFor(mDevice);
+			if (!tracer) {
 				// retour a la table d'avant : celle qu'on garde si elle est la, sinon au prochain ciel
-				if (mLutFaite && !mLutGardeeTraceur && mLutGardee.Size() == (usize)lutSize * lutSize * octetsLut)
+				if (mLutFaite && !mTracerKeptLut && mLutGardee.Size() == (usize)lutSize * lutSize * lutBytes)
 					mDevice->WriteTexture(mBrdfLUT, mLutGardee.Data());
 				return;
 			}
 			NkVector<uint8> table;
-			table.Resize((usize)lutSize * lutSize * octetsLut);
+			table.Resize((usize)lutSize * lutSize * lutBytes);
 			const NkElapsedTime tLut0 = NkChrono::Now();
-			if (octetsLut == 4u)
-				RemplirTableBrdfDemi(reinterpret_cast<uint16 *>(table.Data()), lutSize, true,
+			if (lutBytes == 4u)
+				FillHalfBrdfTable(reinterpret_cast<uint16 *>(table.Data()), lutSize, true,
 									 ::nkentseu::threading::NkThreadPool::GetGlobal());
 			else
-				RemplirTableBrdfTraceur(table.Data(), lutSize, ::nkentseu::threading::NkThreadPool::GetGlobal());
+				FillTracerBrdfTable(table.Data(), lutSize, ::nkentseu::threading::NkThreadPool::GetGlobal());
 			VidangerLut(table.Data(), table.Size());
 			mDevice->WriteTexture(mBrdfLUT, table.Data());
 			NkPrintfOutput("[environnement] TABLE BRDF DU TRACEUR (Smith separable exact, %u echantillons, %s) ecrite en %.1f ms\n",
-						   octetsLut == 4u ? kLutEchantillonsDemi : 256u, octetsLut == 4u ? "RG16F" : "RG8",
+						   lutBytes == 4u ? kHalfLutSamples : 256u, lutBytes == 4u ? "RG16F" : "RG8",
 						   (NkChrono::Now() - tLut0).ToMilliseconds());
 		}
 
@@ -1381,7 +1383,7 @@ namespace nkentseu {
 			Shutdown();
 		}
 
-		// (08/12/2026, cour-temps-reel-29) LES CUBES D'IBL EN DEMI-FLOTTANTS, derriere NK_IBL_DEMI_FLOTTANT=1 (variable de
+		// (08/12/2026) LES CUBES D'IBL EN DEMI-FLOTTANTS, derriere NK_IBL_DEMI_FLOTTANT=1 (variable de
 		// banc ; absente, rien ne change au bit). En RGBA8, l'irradiance et le prefiltre gardaient au plus 1 / ech = 4 x la
 		// force du soleil (ech = 0,25 / force, NkRenduRealiste) : l'aureole d'un ciel de Hosek (trouble 6, soleil a 58 deg)
 		// monte a ~8 x force, le temps reel l'ecretait a 9,72 (ETAT_cour-temps-reel-28, etape 2b). En RGBA16F : ni borne ni
@@ -1396,20 +1398,20 @@ namespace nkentseu {
 		// Avant :
 		// 	static const char *const sV = env::GetEnvVar("NK_IBL_DEMI_FLOTTANT");
 		// 	return sV != nullptr && sV[0] == '1';
-		static bool NkIBLDemiDemande() {
+		static bool NkIBLHalfRequested() {
 			static const char *const sO = env::GetEnvVar("NK_IBL_OCTETS");
 			return !(sO != nullptr && sO[0] == '1');
 		}
 		// La variable d'abord : absente, le dispositif n'est meme pas interroge (rien ne change, pas meme un appel).
-		static bool NkIBLDemiPour(NkIDevice *device) {
-			if (!NkIBLDemiDemande() || device == nullptr)
+		static bool NkIBLHalfFor(NkIDevice *device) {
+			if (!NkIBLHalfRequested() || device == nullptr)
 				return false;
 			const NkGraphicsApi api = device->GetApi();
-			return api == NkGraphicsApi::NK_GFX_API_DX11 || api == NkGraphicsApi::NK_GFX_API_DX12 ||
-				   api == NkGraphicsApi::NK_GFX_API_VULKAN || api == NkGraphicsApi::NK_GFX_API_OPENGL;
+			return api == NkGraphicsApi::NK_GraphicsApi_DX11 || api == NkGraphicsApi::NK_GraphicsApi_DX12 ||
+				   api == NkGraphicsApi::NK_GraphicsApi_Vulkan || api == NkGraphicsApi::NK_GraphicsApi_OpenGL;
 		}
 		// Arrondi au plus proche (au pair en cas d'egalite), sous-normaux compris ; au-dela de 65504 : l'infini.
-		static uint16 NkIBLFloatVersDemi(float32 f) {
+		static uint16 NkIBLFloatToHalf(float32 f) {
 			union {
 				float32 f;
 				uint32 u;
@@ -1417,11 +1419,11 @@ namespace nkentseu {
 			c.f = f;
 			const uint32 x = c.u;
 			const uint32 signe = (x >> 16) & 0x8000u;
-			const uint32 eBrut = (x >> 23) & 0xFFu;
+			const uint32 eRaw = (x >> 23) & 0xFFu;
 			uint32 m = x & 0x7FFFFFu;
-			if (eBrut == 0xFFu)
+			if (eRaw == 0xFFu)
 				return (uint16)(signe | 0x7C00u | (m != 0u ? 0x200u : 0u));
-			const int32 e = (int32)eBrut - 127 + 15;
+			const int32 e = (int32)eRaw - 127 + 15;
 			if (e >= 31)
 				return (uint16)(signe | 0x7C00u);
 			if (e <= 0) {
@@ -1430,19 +1432,19 @@ namespace nkentseu {
 				m |= 0x800000u;
 				const uint32 dec = (uint32)(14 - e);
 				uint32 r = m >> dec;
-				const uint32 reste = m & ((1u << dec) - 1u);
+				const uint32 remaining = m & ((1u << dec) - 1u);
 				const uint32 moitie = 1u << (dec - 1u);
-				if (reste > moitie || (reste == moitie && (r & 1u) != 0u))
+				if (remaining > moitie || (remaining == moitie && (r & 1u) != 0u))
 					r++;
 				return (uint16)(signe | r);
 			}
 			uint32 h = signe | ((uint32)e << 10) | (m >> 13);
-			const uint32 reste = m & 0x1FFFu;
-			if (reste > 0x1000u || (reste == 0x1000u && (h & 1u) != 0u))
+			const uint32 remaining = m & 0x1FFFu;
+			if (remaining > 0x1000u || (remaining == 0x1000u && (h & 1u) != 0u))
 				h++; // une retenue passe dans l'exposant : c'est le bon arrondi
 			return (uint16)h;
 		}
-		static float32 NkIBLDemiVersFloat(uint16 h) {
+		static float32 NkIBLHalfToFloat(uint16 h) {
 			const uint32 e = ((uint32)h >> 10) & 0x1Fu;
 			const uint32 m = (uint32)h & 0x3FFu;
 			union {
@@ -1457,21 +1459,21 @@ namespace nkentseu {
 			}
 			return c.f;
 		}
-		// (08/12/2026, cour-temps-reel-32) LoadFromHDR en demi : la radiance d'un .hdr (le soleil) peut depasser 65504, que
-		// NkIBLFloatVersDemi rend infinie (inf, puis NaN au filtrage) ; elle est bornee a 65504 ; un NaN ou un negatif -> 0.
+		// (08/12/2026) LoadFromHDR en demi : la radiance d'un .hdr (le soleil) peut depasser 65504, que
+		// NkIBLFloatToHalf rend infinie (inf, puis NaN au filtrage) ; elle est bornee a 65504 ; un NaN ou un negatif -> 0.
 		// Seul LoadFromHDR l'appelle : le ciel procedural garde ses valeurs au bit.
-		static float32 NkIBLBorneDemi(float32 v) {
+		static float32 NkIBLClampHalf(float32 v) {
 			if (v > 65504.f)
 				return 65504.f;
 			return v > 0.f ? v : 0.f;
 		}
 		// Un texel RGB (alpha 1) : en octets bornes (l'expression d'avant, au bit) ou en demi-flottants sans borne.
-		static void NkIBLEcrireTexel(uint8 *buf, usize texel, float32 r, float32 g, float32 b, float32 ech, bool demi) {
-			if (demi) {
+		static void NkIBLWriteTexel(uint8 *buf, usize texel, float32 r, float32 g, float32 b, float32 ech, bool half) {
+			if (half) {
 				uint16 *d = reinterpret_cast<uint16 *>(buf) + texel * 4u;
-				d[0] = NkIBLFloatVersDemi(r * ech);
-				d[1] = NkIBLFloatVersDemi(g * ech);
-				d[2] = NkIBLFloatVersDemi(b * ech);
+				d[0] = NkIBLFloatToHalf(r * ech);
+				d[1] = NkIBLFloatToHalf(g * ech);
+				d[2] = NkIBLFloatToHalf(b * ech);
 				d[3] = (uint16)0x3C00u; // 1,0
 				return;
 			}
@@ -1491,13 +1493,13 @@ namespace nkentseu {
 			const uint32 prefSize = mCfg.prefilterSize > 0 ? mCfg.prefilterSize : 128;
 			const uint32 prefMips = mCfg.prefilterMips > 0 ? mCfg.prefilterMips : 5;
 			const uint32 lutSize = mCfg.brdfLUTSize > 0 ? mCfg.brdfLUTSize : 256;
-			// (cour-temps-reel-29) NK_IBL_DEMI_FLOTTANT=1 : irradiance et prefiltre en RGBA16F (voir NkIBLDemiPour)
-			const bool demi29 = NkIBLDemiPour(mDevice);
-			const NkGPUFormat fmtIBL = demi29 ? NkGPUFormat::NK_GPUFormat_RGBA16_Float : NkGPUFormat::NK_GPUFormat_RGBA8_Unorm;
+			// NK_IBL_DEMI_FLOTTANT=1 : irradiance et prefiltre en RGBA16F (voir NkIBLHalfFor)
+			const bool half29 = NkIBLHalfFor(mDevice);
+			const NkGPUFormat fmtIBL = half29 ? NkGPUFormat::NK_GPUFormat_RGBA16_Float : NkGPUFormat::NK_GPUFormat_RGBA8_Unorm;
 			// (rendu-tr-socle, A1) le contrat se dit toujours (il est le defaut) ; NK_IBL_OCTETS=1 : celui d'avant
-			if (NkIBLDemiDemande())
+			if (NkIBLHalfRequested())
 				NkPrintfOutput("[environnement] CONTRAT DE COULEUR : %s\n",
-							   demi29 ? "irradiance et prefiltre en demi-flottants (RGBA16F), sans borne ; table (A, B) en RG16F"
+							   half29 ? "irradiance et prefiltre en demi-flottants (RGBA16F), sans borne ; table (A, B) en RG16F"
 									  : "REPLI : dorsal hors DX11/DX12/Vulkan/OpenGL, cubes en RGBA8 bornes, table en RG8");
 			else
 				NkPrintfOutput("[environnement] CONTRAT DE COULEUR : NK_IBL_OCTETS=1, celui d'avant (cubes RGBA8, table RG8)\n");
@@ -1513,9 +1515,9 @@ namespace nkentseu {
 				mPrefilter = mDevice->CreateTexture(td);
 			}
 			{
-				// (rendu-tr-socle, A1 + D2) RG16F sous le contrat demi (voir RemplirTableBrdfDemi) ; etait NK_GPUFormat_RG8_Unorm
+				// (rendu-tr-socle, A1 + D2) RG16F sous le contrat demi (voir FillHalfBrdfTable) ; etait NK_GPUFormat_RG8_Unorm
 				auto td = NkTextureDesc::Tex2D(lutSize, lutSize,
-											   demi29 ? NkGPUFormat::NK_GPUFormat_RG16_Float : NkGPUFormat::NK_GPUFormat_RG8_Unorm, 1);
+											   half29 ? NkGPUFormat::NK_GPUFormat_RG16_Float : NkGPUFormat::NK_GPUFormat_RG8_Unorm, 1);
 				td.debugName = "BRDFLUT";
 				mBrdfLUT = mDevice->CreateTexture(td);
 			}
@@ -1575,7 +1577,7 @@ namespace nkentseu {
 		}
 
 		bool NkEnvironmentSystem::RefreshBakedSkyVisual(const NkSkyParams &P) {
-			AttendreIBL(false); // (trr8) les tables du ciel sont partagees avec le calcul de fond
+			WaitIBL(false); // (trr8) les tables du ciel sont partagees avec le calcul de fond
 			// MODELES CUITS EN QUASI TEMPS REEL (Prague, soleil alien). Mesure a
 			// la sonde : recuire la table de Prague coute ~11 ms, celle du ciel
 			// alien moins encore (formule, pas splines) ; reecrire la cubemap
@@ -1625,32 +1627,32 @@ namespace nkentseu {
 			return true;
 		}
 
-		// (18/11/2026, temps-reel-realiste-8) LE CIEL HORS DU FIL DE L'IMAGE (critere S, Tests\temps_reel_realiste\listes\
+		// (18/11/2026) LE CIEL HORS DU FIL DE L'IMAGE (critere S, Tests\temps_reel_realiste\listes\
 		// critere_s_ciel_suit_soleil.txt). Un soleil qui bouge refaisait ici, a chaque image, le ciel et son IBL (~850 ms).
-		struct NkEnvironmentSystem::NkIBLDiffere {
-				struct Ecriture {
+		struct NkEnvironmentSystem::NkIBLDeferred {
+				struct Writing {
 						NkTextureHandle t;
 						uint32 w = 0, h = 0, mip = 0, face = 0;
-						bool entiere = false;
-						NkVector<uint8> octets;
+						bool whole = false;
+						NkVector<uint8> bytes;
 				};
 				threading::NkThread fil;
-				NkAtomic<int32> etat; // 0 libre, 1 en calcul, 2 fini (a envoyer)
-				NkSkyParams P, attente;
-				bool aAttente = false;
-				NkVector<Ecriture> ecritures;
-				NkElapsedTime tDemande, tFin;
-				usize envoi = 0; // (19/11) les ecritures deja envoyees (l'envoi par tranches)
+				NkAtomic<int32> state; // 0 libre, 1 en calcul, 2 fini (a envoyer)
+				NkSkyParams P, pending;
+				bool aWaiting = false;
+				NkVector<Writing> ecritures;
+				NkElapsedTime tRequest, tEnd;
+				usize submit = 0; // (19/11) les ecritures deja envoyees (l'envoi par tranches)
 				int32 tranches = 0;
-				float64 msEnvoi = 0.0, msEnvoiMax = 0.0;
-				NkIBLDiffere() {
-					etat.Store(0);
+				float64 msSubmit = 0.0, msMaxSubmit = 0.0;
+				NkIBLDeferred() {
+					state.Store(0);
 				}
 		};
 
 		// (19/11/2026, trr9) le ciel de fond SOUS le fil de l'image : ses fils en priorite basse (NK_FOND_PRIORITE_NORMALE=1 :
 		// la contre-epreuve, la priorite d'avant)
-		static bool FondPrioriteNormale() {
+		static bool BackgroundNormalPriority() {
 			static const bool s = getenv("NK_FOND_PRIORITE_NORMALE") != nullptr;
 			return s;
 		}
@@ -1660,55 +1662,55 @@ namespace nkentseu {
 			static bool sPose = false;
 			if (!sPose) {
 				sPose = true;
-				if (!FondPrioriteNormale())
+				if (!BackgroundNormalPriority())
 					sPool.SetWorkerPriority(-1);
 			}
 			return sPool;
 		}
 
-		void NkEnvironmentSystem::EcrireIBL(NkTextureHandle t, const void *data, uint32 w, uint32 h, uint32 mip, uint32 face,
-											usize octets, bool entiere) {
-			if (!mEcritureDifferee || !mDiffere) {
-				if (entiere)
+		void NkEnvironmentSystem::WriteIBL(NkTextureHandle t, const void *data, uint32 w, uint32 h, uint32 mip, uint32 face,
+											usize bytes, bool whole) {
+			if (!mDeferredWrite || !mDeferred) {
+				if (whole)
 					mDevice->WriteTexture(t, data);
 				else
 					mDevice->WriteTextureRegion(t, data, 0, 0, 0, w, h, 1, mip, face);
 				return;
 			}
-			mDiffere->ecritures.PushBack(NkIBLDiffere::Ecriture{});
-			NkIBLDiffere::Ecriture &e = mDiffere->ecritures[mDiffere->ecritures.Size() - 1u];
+			mDeferred->ecritures.PushBack(NkIBLDeferred::Writing{});
+			NkIBLDeferred::Writing &e = mDeferred->ecritures[mDeferred->ecritures.Size() - 1u];
 			e.t = t;
 			e.w = w;
 			e.h = h;
 			e.mip = mip;
 			e.face = face;
-			e.entiere = entiere;
-			e.octets.Resize(octets);
-			memory::NkMemCopy(e.octets.Data(), data, octets);
+			e.whole = whole;
+			e.bytes.Resize(bytes);
+			memory::NkMemCopy(e.bytes.Data(), data, bytes);
 		}
 
 		void NkEnvironmentSystem::LancerIBL(const NkSkyParams &P) {
-			NkIBLDiffere &d = *mDiffere;
+			NkIBLDeferred &d = *mDeferred;
 			d.P = P;
 			d.ecritures.Clear();
-			d.tDemande = NkChrono::Now();
-			d.etat.Store(1);
+			d.tRequest = NkChrono::Now();
+			d.state.Store(1);
 			d.fil = threading::NkThread([this](void *) {
-				mEcritureDifferee = true;
-				CalculerIBLProcedural(mDiffere->P);
-				mEcritureDifferee = false;
-				mDiffere->tFin = NkChrono::Now();
-				mDiffere->etat.Store(2);
+				mDeferredWrite = true;
+				CalculerIBLProcedural(mDeferred->P);
+				mDeferredWrite = false;
+				mDeferred->tEnd = NkChrono::Now();
+				mDeferred->state.Store(2);
 			});
-			if (!FondPrioriteNormale())
+			if (!BackgroundNormalPriority())
 				d.fil.SetPriority(-1); // (trr9)
 		}
 
 		// (19/11, trr8) L'ENVOI PAR TRANCHES : chaque ecriture de texture coute de 1,5 a 25 ms sur le fil de l'image (mesure z7 :
 		// 48 ecritures, 71 a 1133 ms d'un bloc) ; `tout` faux : des ecritures jusqu'a NK_IBL_BUDGET_MS (4 ms par defaut, une au
 		// moins), la suite a l'image suivante (le ciel visible part le premier, puis l'irradiance, puis le prefiltre).
-		void NkEnvironmentSystem::EnvoyerIBL(bool tout) {
-			NkIBLDiffere &d = *mDiffere;
+		void NkEnvironmentSystem::EnvoyerIBL(bool all) {
+			NkIBLDeferred &d = *mDeferred;
 			if (d.fil.Joinable())
 				d.fil.Join();
 			static float64 sBudget = -1.0;
@@ -1718,79 +1720,79 @@ namespace nkentseu {
 					sBudget = atof(b);
 			}
 			const NkElapsedTime t0 = NkChrono::Now();
-			while (d.envoi < d.ecritures.Size()) {
-				const NkIBLDiffere::Ecriture &e = d.ecritures[d.envoi];
-				++d.envoi;
+			while (d.submit < d.ecritures.Size()) {
+				const NkIBLDeferred::Writing &e = d.ecritures[d.submit];
+				++d.submit;
 				if (e.t.IsValid()) {
 					// (19/11, trr9) sans attendre la carte (une ecriture attendait jusqu'a 65 ms : serie z8)
-					if (e.entiere)
-						mDevice->WriteTexture(e.t, e.octets.Data());
+					if (e.whole)
+						mDevice->WriteTexture(e.t, e.bytes.Data());
 					else
-						mDevice->WriteTextureRegionAsync(e.t, e.octets.Data(), 0, 0, 0, e.w, e.h, 1, e.mip, e.face);
+						mDevice->WriteTextureRegionAsync(e.t, e.bytes.Data(), 0, 0, 0, e.w, e.h, 1, e.mip, e.face);
 				}
-				if (!tout && (NkChrono::Now() - t0).ToMilliseconds() >= sBudget)
+				if (!all && (NkChrono::Now() - t0).ToMilliseconds() >= sBudget)
 					break;
 			}
 			const float64 ms = (NkChrono::Now() - t0).ToMilliseconds();
-			d.msEnvoi += ms;
-			if (ms > d.msEnvoiMax)
-				d.msEnvoiMax = ms;
+			d.msSubmit += ms;
+			if (ms > d.msMaxSubmit)
+				d.msMaxSubmit = ms;
 			++d.tranches;
-			if (d.envoi < d.ecritures.Size())
+			if (d.submit < d.ecritures.Size())
 				return; // la suite a l'image suivante
-			// (03/12/2026, cour-temps-reel-2) les cubes de ce ciel sont tous sur la carte : leur echelle devient la bonne
-			mEchelleStockage = d.P.echelleStockage > 0.f ? d.P.echelleStockage : 1.f;
+			// (03/12/2026) les cubes de ce ciel sont tous sur la carte : leur echelle devient la bonne
+			mStorageScale = d.P.storageScale > 0.f ? d.P.storageScale : 1.f;
 			NkPrintfOutput("[environnement] ciel de fond envoye : %d ecriture(s) en %d tranche(s), calcul %.0f ms, envoi %.1f ms "
 						   "(tranche la plus longue %.1f ms), retard %.0f ms (demande -> envoi)%s\n",
-						   (int)d.ecritures.Size(), (int)d.tranches, (d.tFin - d.tDemande).ToMilliseconds(), d.msEnvoi, d.msEnvoiMax,
-						   (NkChrono::Now() - d.tDemande).ToMilliseconds(), d.aAttente ? " ; un autre attend" : "");
+						   (int)d.ecritures.Size(), (int)d.tranches, (d.tEnd - d.tRequest).ToMilliseconds(), d.msSubmit, d.msMaxSubmit,
+						   (NkChrono::Now() - d.tRequest).ToMilliseconds(), d.aWaiting ? " ; un autre attend" : "");
 			d.ecritures.Clear();
-			d.envoi = 0;
+			d.submit = 0;
 			d.tranches = 0;
-			d.msEnvoi = 0.0;
-			d.msEnvoiMax = 0.0;
-			d.etat.Store(0);
+			d.msSubmit = 0.0;
+			d.msMaxSubmit = 0.0;
+			d.state.Store(0);
 		}
 
-		void NkEnvironmentSystem::AttendreIBL(bool oublierAttente) {
-			if (!mDiffere)
+		void NkEnvironmentSystem::WaitIBL(bool forgetPending) {
+			if (!mDeferred)
 				return;
-			if (mDiffere->etat.Load() != 0)
+			if (mDeferred->state.Load() != 0)
 				EnvoyerIBL(true);
-			if (oublierAttente)
-				mDiffere->aAttente = false;
+			if (forgetPending)
+				mDeferred->aWaiting = false;
 		}
 
 		void NkEnvironmentSystem::Pump() {
 			mPompe = true; // (19/11) l'application pompe : le ciel de fond devient possible
-			if (!mDiffere || !mDevice)
+			if (!mDeferred || !mDevice)
 				return;
-			NkIBLDiffere &d = *mDiffere;
-			if (d.etat.Load() == 2)
+			NkIBLDeferred &d = *mDeferred;
+			if (d.state.Load() == 2)
 				EnvoyerIBL(false);
-			if (d.etat.Load() == 0 && d.aAttente) {
-				d.aAttente = false;
-				LancerIBL(d.attente);
+			if (d.state.Load() == 0 && d.aWaiting) {
+				d.aWaiting = false;
+				LancerIBL(d.pending);
 			}
 		}
 
 		void NkEnvironmentSystem::LoadProceduralEx(const NkSkyParams &P) {
 			if (!mDevice)
 				return;
-			static const bool sSynchrone = getenv("NK_IBL_SYNCHRONE") != nullptr;
+			static const bool sSynchronous = getenv("NK_IBL_SYNCHRONE") != nullptr;
 			// le premier ciel, la contre-epreuve, ou une application qui n'appelle pas Pump() (19/11 : NKCraft rejoue le debut
 			// d'image sans NkRendererImpl::BeginFrame ; ses ciels de fond n'etaient jamais envoyes) : sur ce fil, comme avant
-			if (sSynchrone || !mIBLPremier || !mPompe) {
-				AttendreIBL(true);
+			if (sSynchronous || !mIBLPremier || !mPompe) {
+				WaitIBL(true);
 				CalculerIBLProcedural(P);
 				mIBLPremier = true;
 				return;
 			}
-			if (!mDiffere)
-				mDiffere = new NkIBLDiffere();
-			if (mDiffere->etat.Load() != 0) { // un calcul tourne : celui-ci attend (le dernier demande gagne)
-				mDiffere->attente = P;
-				mDiffere->aAttente = true;
+			if (!mDeferred)
+				mDeferred = new NkIBLDeferred();
+			if (mDeferred->state.Load() != 0) { // un calcul tourne : celui-ci attend (le dernier demande gagne)
+				mDeferred->pending = P;
+				mDeferred->aWaiting = true;
 				return;
 			}
 			LancerIBL(P);
@@ -1799,16 +1801,16 @@ namespace nkentseu {
 		void NkEnvironmentSystem::CalculerIBLProcedural(const NkSkyParams &P) {
 			if (!mDevice)
 				return;
-			// (18/11/2026, temps-reel-realiste-8) LE CHRONO de chaque morceau (un soleil qui bouge refait tout ceci a chaque
+			// (18/11/2026) LE CHRONO de chaque morceau (un soleil qui bouge refait tout ceci a chaque
 			// image : ~670 ms mesures sur la vitrine) ; une ligne par appel sur la sortie. Mesure seule.
 			const NkElapsedTime tC0 = NkChrono::Now();
 			NkElapsedTime tC1 = tC0, tC2 = tC0, tC3 = tC0, tC4 = tC0, tC5 = tC0, tC6 = tC0;
-			// (03/12/2026, cour-temps-reel-2) L'ECHELLE DE STOCKAGE (NkSkyParams::echelleStockage) : les cubes 8 bits stockent
+			// (03/12/2026) L'ECHELLE DE STOCKAGE (NkSkyParams::storageScale) : les cubes 8 bits stockent
 			// la valeur x ech (x 1 : les memes octets qu'avant, au bit). Sur ce fil (synchrone), les cubes sont ecrits ici
 			// meme : leur echelle devient celle de la carte ; en fond, a la fin de l'envoi (EnvoyerIBL).
-			const float ech = P.echelleStockage > 0.f ? P.echelleStockage : 1.f;
-			if (!mEcritureDifferee)
-				mEchelleStockage = ech;
+			const float ech = P.storageScale > 0.f ? P.storageScale : 1.f;
+			if (!mDeferredWrite)
+				mStorageScale = ech;
 			// Alias locaux : le corps ci-dessous n'a pas change de forme, seuls
 			// les points d'echantillonnage passent desormais par SampleSkyModel.
 			const NkVec3f &skyTop = P.skyTop;
@@ -1823,17 +1825,17 @@ namespace nkentseu {
 				NkAlienBake(P);
 			if (P.model == NkSkyModel::NK_SkyModel_Hosek)
 				NkHosekCielPreparer(P, sHosekIBL);
-			// (08/12/2026, cour-temps-reel-23) INSTRUMENT DE BANC, pas un correctif : sous la seule variable de banc
+			// (08/12/2026) INSTRUMENT DE BANC, pas un correctif : sous la seule variable de banc
 			// NK_EAU23_INSTRUMENT=<dossier>, chaque calcul de l'IBL ecrit la table lat-long 256 x 128 (convention de
 			// NkHosekCielTable) de ce que lit le mip 0 du prefiltre (meme expression, meme troncature 8 bits), ramenee a
 			// la radiance (/ ech), et son NkSkyParams (ETAT_cour-temps-reel-23, etape 1). Variable absente : rien ne change.
-			if (const char *dossier23 = env::GetEnvVar("NK_EAU23_INSTRUMENT")) {
+			if (const char *folder23 = env::GetEnvVar("NK_EAU23_INSTRUMENT")) {
 				static int32 sN23 = 0;
 				const int32 n23 = sN23++;
 				constexpr int32 kW23 = 256, kH23 = 128;
-				NkVector<nk_uint8> octets23;
-				octets23.Resize((usize)kW23 * (usize)kH23 * 3u * sizeof(float32));
-				float32 *t23 = (float32 *)octets23.Data();
+				NkVector<nk_uint8> bytes23;
+				bytes23.Resize((usize)kW23 * (usize)kH23 * 3u * sizeof(float32));
+				float32 *t23 = (float32 *)bytes23.Data();
 				for (int32 j = 0; j < kH23; ++j) {
 					const float32 th = 3.14159265f * ((float32)j + 0.5f) / (float32)kH23;
 					const float32 st = math::NkSin(th), ct = math::NkCos(th);
@@ -1841,10 +1843,10 @@ namespace nkentseu {
 						const float32 ph = 6.28318531f * ((float32)i + 0.5f) / (float32)kW23;
 						const NkVec3f s = SampleSkyModel(st * math::NkCos(ph), ct, st * math::NkSin(ph), P);
 						const usize o = ((usize)j * (usize)kW23 + (usize)i) * 3u;
-						if (NkIBLDemiPour(mDevice)) { // (cour-temps-reel-29) ce que lit le cube en demi-flottants
-							t23[o] = NkIBLDemiVersFloat(NkIBLFloatVersDemi(s.x * ech)) / ech;
-							t23[o + 1] = NkIBLDemiVersFloat(NkIBLFloatVersDemi(s.y * ech)) / ech;
-							t23[o + 2] = NkIBLDemiVersFloat(NkIBLFloatVersDemi(s.z * ech)) / ech;
+						if (NkIBLHalfFor(mDevice)) { // ce que lit le cube en demi-flottants
+							t23[o] = NkIBLHalfToFloat(NkIBLFloatToHalf(s.x * ech)) / ech;
+							t23[o + 1] = NkIBLHalfToFloat(NkIBLFloatToHalf(s.y * ech)) / ech;
+							t23[o + 2] = NkIBLHalfToFloat(NkIBLFloatToHalf(s.z * ech)) / ech;
 							continue;
 						}
 						t23[o] = (float32)(uint8_t)(NkClamp(s.x * ech, 0.f, 1.f) * 255.f) / 255.f / ech;
@@ -1852,15 +1854,15 @@ namespace nkentseu {
 						t23[o + 2] = (float32)(uint8_t)(NkClamp(s.z * ech, 0.f, 1.f) * 255.f) / 255.f / ech;
 					}
 				}
-				char chemin23[600];
-				nkentseu::NkSnprintf(chemin23, sizeof(chemin23), "%s/ciel_rt23_%d.f32", dossier23, (int)n23);
-				const bool ok23 = NkFile::WriteAllBytes(chemin23, octets23);
+				char path23[600];
+				nkentseu::NkSnprintf(path23, sizeof(path23), "%s/ciel_rt23_%d.f32", folder23, (int)n23);
+				const bool ok23 = NkFile::WriteAllBytes(path23, bytes23);
 				NkPrintfOutput("[eau23] IBL %d : modele %d, vers le soleil %.5f %.5f %.5f, trouble %.3f, soleil %.4f, nuages %d, "
 							   "sol eclaire %d, ech %.6f, differe %d -> %s : %s\n",
 							   (int)n23, (int)P.model, (double)-P.sunDirection.x, (double)-P.sunDirection.y,
 							   (double)-P.sunDirection.z, (double)P.turbidity, (double)P.sunIntensity, P.clouds ? 1 : 0,
-							   P.solEclaire ? 1 : 0, (double)ech, mEcritureDifferee ? 1 : 0, chemin23, ok23 ? "ecrite" : "ECHEC");
-				// (cour-temps-reel-24, 08/12) meme instrument : l'albedo de sol (P.ground) que recoit Hosek pour CE cube
+							   P.solEclaire ? 1 : 0, (double)ech, mDeferredWrite ? 1 : 0, path23, ok23 ? "ecrite" : "ECHEC");
+				// (08/12) meme instrument : l'albedo de sol (P.ground) que recoit Hosek pour CE cube
 				NkPrintfOutput("[eau24] IBL %d : sol (P.ground, albedo de Hosek) %.5f %.5f %.5f\n", (int)n23, (double)P.ground.x,
 							   (double)P.ground.y, (double)P.ground.z);
 			}
@@ -1874,7 +1876,7 @@ namespace nkentseu {
 			const uint32 prefMips = mCfg.prefilterMips > 0 ? mCfg.prefilterMips : 5;
 			const uint32 lutSize = mCfg.brdfLUTSize > 0 ? mCfg.brdfLUTSize : 256;
 
-			auto &pool = mEcritureDifferee ? PoolIBL() : ::nkentseu::threading::NkThreadPool::GetGlobal(); // (trr8) le fond a son groupe
+			auto &pool = mDeferredWrite ? PoolIBL() : ::nkentseu::threading::NkThreadPool::GetGlobal(); // (trr8) le fond a son groupe
 
 			// ── Phase N v1 : skybox cubemap procedural (gradient direct) ────
 			// En mode PROCEDURAL on n'a pas de "vrai HDR" — on sample le
@@ -1903,24 +1905,24 @@ namespace nkentseu {
 				pool.ParallelFor(6, [&](nk_size f) { skyFaceWork((uint32)f); }, 1);
 				pool.Join();
 				for (uint32 f = 0; f < 6; f++)
-					EcrireIBL(mSkyEnvCube, skyData[f].data(), prefSize, prefSize, 0, f, (usize)prefSize * prefSize * 4u * sizeof(float), false);
+					WriteIBL(mSkyEnvCube, skyData[f].data(), prefSize, prefSize, 0, f, (usize)prefSize * prefSize * 4u * sizeof(float), false);
 			}
 
 			// ── Cache disque ────────────────────────────────────────────────────
 			tC2 = NkChrono::Now();
 			uint32 hash = IBLHashSky(P, irrSize, prefSize, prefMips, lutSize);
-			// (cour-temps-reel-29) cubes en demi-flottants : le cache disque (en octets RGBA8) n'est ni lu ni ecrit
-			const bool demi29 = NkIBLDemiPour(mDevice);
-			const usize octetsTexel29 = demi29 ? 8u : 4u;
-			// (08/12/2026, cour-temps-reel-30) le cache disque accepte les demi-flottants : cle et en-tete distincts (IBLCleDemi,
-			// kIBLVersionDemi), tampons de 8 octets par texel. Sans la variable, la cle et le fichier sont ceux d'avant, au bit.
-			// Avant : if (mCfg.enableCache && !mEcritureDifferee && !demi29) -- le cache etait saute sous la variable.
-			hash = IBLCleDemi(hash, demi29);
-			hash = IBLCleTable(hash, mTableBrdfTraceur); // (hall-temps-reel-10) sans la table du traceur : la cle d'avant
-			if (mCfg.enableCache && !mEcritureDifferee) { // (trr8) pas de cache disque pour un ciel de fond
+			// cubes en demi-flottants : le cache disque (en octets RGBA8) n'est ni lu ni ecrit
+			const bool half29 = NkIBLHalfFor(mDevice);
+			const usize texelBytes29 = half29 ? 8u : 4u;
+			// (08/12/2026) le cache disque accepte les demi-flottants : cle et en-tete distincts (IBLHalfKey,
+			// kIBLHalfVersion), tampons de 8 octets par texel. Sans la variable, la cle et le fichier sont ceux d'avant, au bit.
+			// Avant : if (mCfg.enableCache && !mDeferredWrite && !demi29) -- le cache etait saute sous la variable.
+			hash = IBLHalfKey(hash, half29);
+			hash = IBLTableKey(hash, mTracerBrdfTable); // sans la table du traceur : la cle d'avant
+			if (mCfg.enableCache && !mDeferredWrite) { // (trr8) pas de cache disque pour un ciel de fond
 				auto path = IBLCachePath(mCfg.cacheDir, hash);
 				if (TryLoadIBLCache(path, hash, mDevice, mBrdfLUT, mIrradiance, mPrefilter, irrSize, prefSize, prefMips,
-									lutSize, (uint32)octetsTexel29)) {
+									lutSize, (uint32)texelBytes29)) {
 					NkPrintfOutput("[environnement] ciel procedural %.1f ms (Hosek %.1f, cube %.1f, cache LU %.1f)\n",
 								   (NkChrono::Now() - tC0).ToMilliseconds(), (tC1 - tC0).ToMilliseconds(), (tC2 - tC1).ToMilliseconds(),
 								   (NkChrono::Now() - tC2).ToMilliseconds());
@@ -1932,40 +1934,40 @@ namespace nkentseu {
 			// ── BRDF LUT ────────────────────────────────────────────────────────
 			// 32 samples suffisent pour un gradient sky sans hautes frequences.
 			// (rendu-tr-socle, A1) etait lutSize * lutSize * 2 : 4 octets par texel (RG16F) sous le contrat demi
-			const uint32 octetsLut = NkLutOctetsPour(mDevice);
-			std::vector<uint8_t> lutData(lutSize * lutSize * octetsLut);
+			const uint32 lutBytes = NkLutBytesFor(mDevice);
+			std::vector<uint8_t> lutData(lutSize * lutSize * lutBytes);
 			// (18/11/2026, trr8) la LUT ne depend pas du ciel : deja ecrite a cette taille, elle n'est ni recalculee ni
 			// reecrite (ses octets sont gardes pour le cache disque) ; NK_IBL_SYNCHRONE=1 la recalcule (contre-epreuve)
-			static const bool sLutChaqueFois = getenv("NK_IBL_SYNCHRONE") != nullptr;
-			// const bool lutGardee = !sLutChaqueFois && mLutFaite && mLutTaille == lutSize && mLutGardee.Size() == lutData.size();
-			// (hall-temps-reel-10) la table gardee doit etre celle qu'on demande (la table du traceur ou celle d'avant)
-			const bool lutGardee = !sLutChaqueFois && mLutFaite && mLutTaille == lutSize && mLutGardee.Size() == lutData.size() &&
-								   mLutGardeeTraceur == mTableBrdfTraceur;
+			static const bool sLutEveryTime = getenv("NK_IBL_SYNCHRONE") != nullptr;
+			// const bool lutGardee = !sLutEveryTime && mLutFaite && mLutSize == lutSize && mLutGardee.Size() == lutData.size();
+			// la table gardee doit etre celle qu'on demande (la table du traceur ou celle d'avant)
+			const bool lutGardee = !sLutEveryTime && mLutFaite && mLutSize == lutSize && mLutGardee.Size() == lutData.size() &&
+								   mTracerKeptLut == mTracerBrdfTable;
 			if (lutGardee)
 				memory::NkMemCopy(lutData.data(), mLutGardee.Data(), mLutGardee.Size());
-			if (mBrdfLUT.IsValid() && !lutGardee && mTableBrdfTraceur) {
-				// (hall-temps-reel-10) la table du traceur (SetTableBrdfTraceur)
-				if (octetsLut == 4u) // (rendu-tr-socle, A1) RG16F, 1024 echantillons
-					RemplirTableBrdfDemi(reinterpret_cast<uint16 *>(lutData.data()), lutSize, true, pool);
+			if (mBrdfLUT.IsValid() && !lutGardee && mTracerBrdfTable) {
+				// la table du traceur (SetTracerBrdfTable)
+				if (lutBytes == 4u) // (rendu-tr-socle, A1) RG16F, 1024 echantillons
+					FillHalfBrdfTable(reinterpret_cast<uint16 *>(lutData.data()), lutSize, true, pool);
 				else
-					RemplirTableBrdfTraceur(lutData.data(), lutSize, pool);
+					FillTracerBrdfTable(lutData.data(), lutSize, pool);
 				VidangerLut(lutData.data(), lutData.size());
-				EcrireIBL(mBrdfLUT, lutData.data(), lutSize, lutSize, 0, 0, lutData.size(), true);
+				WriteIBL(mBrdfLUT, lutData.data(), lutSize, lutSize, 0, 0, lutData.size(), true);
 				mLutGardee.Resize(lutData.size());
 				memory::NkMemCopy(mLutGardee.Data(), lutData.data(), lutData.size());
-				mLutTaille = lutSize;
+				mLutSize = lutSize;
 				mLutFaite = true;
-				mLutGardeeTraceur = true;
-			} else if (mBrdfLUT.IsValid() && !lutGardee && octetsLut == 4u) {
-				// (rendu-tr-socle, A1 + D2) la table par defaut en RG16F, 1024 echantillons (RemplirTableBrdfDemi)
-				RemplirTableBrdfDemi(reinterpret_cast<uint16 *>(lutData.data()), lutSize, false, pool);
+				mTracerKeptLut = true;
+			} else if (mBrdfLUT.IsValid() && !lutGardee && lutBytes == 4u) {
+				// (rendu-tr-socle, A1 + D2) la table par defaut en RG16F, 1024 echantillons (FillHalfBrdfTable)
+				FillHalfBrdfTable(reinterpret_cast<uint16 *>(lutData.data()), lutSize, false, pool);
 				VidangerLut(lutData.data(), lutData.size());
-				EcrireIBL(mBrdfLUT, lutData.data(), lutSize, lutSize, 0, 0, lutData.size(), true);
+				WriteIBL(mBrdfLUT, lutData.data(), lutSize, lutSize, 0, 0, lutData.size(), true);
 				mLutGardee.Resize(lutData.size());
 				memory::NkMemCopy(mLutGardee.Data(), lutData.data(), lutData.size());
-				mLutTaille = lutSize;
+				mLutSize = lutSize;
 				mLutFaite = true;
-				mLutGardeeTraceur = false;
+				mTracerKeptLut = false;
 			} else if (mBrdfLUT.IsValid() && !lutGardee) {
 				const uint32 N = 32;
 				pool.ParallelFor(
@@ -1984,12 +1986,12 @@ namespace nkentseu {
 					},
 					/*grainSize=*/8);
 				pool.Join();
-				EcrireIBL(mBrdfLUT, lutData.data(), lutSize, lutSize, 0, 0, lutData.size(), true);
+				WriteIBL(mBrdfLUT, lutData.data(), lutSize, lutSize, 0, 0, lutData.size(), true);
 				mLutGardee.Resize(lutData.size());
 				memory::NkMemCopy(mLutGardee.Data(), lutData.data(), lutData.size());
-				mLutTaille = lutSize;
+				mLutSize = lutSize;
 				mLutFaite = true;
-				mLutGardeeTraceur = false; // (hall-temps-reel-10)
+				mTracerKeptLut = false; //
 			}
 			tC4 = NkChrono::Now();
 
@@ -1999,7 +2001,7 @@ namespace nkentseu {
 			if (mIrradiance.IsValid()) {
 				auto irrFaceWork = [&](uint32 face) {
 					auto &buf = irrData[face];
-					buf.assign(irrSize * irrSize * octetsTexel29, 0);
+					buf.assign(irrSize * irrSize * texelBytes29, 0);
 					const float kPI = 3.14159265358979f;
 					const uint32 nTheta = 4;
 					const uint32 nPhi = 16;
@@ -2038,36 +2040,36 @@ namespace nkentseu {
 							Cx *= scale;
 							Cy *= scale;
 							Cz *= scale;
-							// (cour-temps-reel-29) octets bornes (au bit, l'expression d'avant) ou demi-flottants sans borne
-							NkIBLEcrireTexel(buf.data(), (usize)y * irrSize + x, Cx, Cy, Cz, ech, demi29);
+							// octets bornes (au bit, l'expression d'avant) ou demi-flottants sans borne
+							NkIBLWriteTexel(buf.data(), (usize)y * irrSize + x, Cx, Cy, Cz, ech, half29);
 						}
 					}
 				};
 				pool.ParallelFor(6, [&](nk_size f) { irrFaceWork((uint32)f); }, 1);
 				pool.Join();
 				for (uint32 f = 0; f < 6; f++)
-					EcrireIBL(mIrradiance, irrData[f].data(), irrSize, irrSize, 0, f, irrData[f].size(), false);
-				// (03/12/2026, cour-temps-reel-2) le temoin de l'ecretage : les canaux d'irradiance satures (255)
-				// (cour-temps-reel-29) en demi-flottants : le maximum stocke (x 1 / ech, en unites du ciel), rien n'est ecrete
-				int32 satures = 0, canaux = 0;
-				float32 maxDemi29 = 0.f;
+					WriteIBL(mIrradiance, irrData[f].data(), irrSize, irrSize, 0, f, irrData[f].size(), false);
+				// (03/12/2026) le temoin de l'ecretage : les canaux d'irradiance satures (255)
+				// en demi-flottants : le maximum stocke (x 1 / ech, en unites du ciel), rien n'est ecrete
+				int32 satures = 0, channels = 0;
+				float32 maxHalf29 = 0.f;
 				for (uint32 f = 0; f < 6; f++)
-					for (usize i = 0; i + 3 < irrData[f].size() / (octetsTexel29 / 4u); i += 4) {
+					for (usize i = 0; i + 3 < irrData[f].size() / (texelBytes29 / 4u); i += 4) {
 						for (usize c = 0; c < 3; ++c) {
-							if (demi29)
-								maxDemi29 = math::NkMax(maxDemi29, NkIBLDemiVersFloat(reinterpret_cast<const uint16 *>(irrData[f].data())[i + c]));
+							if (half29)
+								maxHalf29 = math::NkMax(maxHalf29, NkIBLHalfToFloat(reinterpret_cast<const uint16 *>(irrData[f].data())[i + c]));
 							else
 								satures += irrData[f][i + c] == 255 ? 1 : 0;
 						}
-						canaux += 3;
+						channels += 3;
 					}
-				if (demi29)
+				if (half29)
 					NkPrintfOutput("[environnement] IBL : echelle de stockage %.6f ; irradiance en demi-flottants : maximum %.4f "
 								   "(x 1/ech = %.3f) sur %d canaux, aucun ecretage\n",
-								   (double)ech, (double)maxDemi29, (double)(maxDemi29 / ech), (int)canaux);
+								   (double)ech, (double)maxHalf29, (double)(maxHalf29 / ech), (int)channels);
 				else
 					NkPrintfOutput("[environnement] IBL : echelle de stockage %.6f ; irradiance : %d canal(aux) ecrete(s) sur %d\n",
-								   (double)ech, (int)satures, (int)canaux);
+								   (double)ech, (int)satures, (int)channels);
 			}
 
 			tC5 = NkChrono::Now();
@@ -2085,7 +2087,7 @@ namespace nkentseu {
 
 					auto prefFaceWork = [&](uint32 face) {
 						auto &buf = mipBufs[face];
-						buf.assign(mipSize * mipSize * octetsTexel29, 0); // (cour-temps-reel-29) 8 octets en demi-flottants
+						buf.assign(mipSize * mipSize * texelBytes29, 0); // 8 octets en demi-flottants
 						for (uint32 y = 0; y < mipSize; y++) {
 							for (uint32 x = 0; x < mipSize; x++) {
 								float u = ((float)x + 0.5f) / (float)mipSize * 2.f - 1.f;
@@ -2095,7 +2097,7 @@ namespace nkentseu {
 								float Vx = Nx, Vy = Ny, Vz = Nz;
 								if (roughness < 1e-3f) {
 									NkVec3f s = SampleSkyModel(Nx, Ny, Nz, P);
-									NkIBLEcrireTexel(buf.data(), (usize)y * mipSize + x, s.x, s.y, s.z, ech, demi29);
+									NkIBLWriteTexel(buf.data(), (usize)y * mipSize + x, s.x, s.y, s.z, ech, half29);
 									continue;
 								}
 								float Cx = 0.f, Cy = 0.f, Cz = 0.f, sumW = 0.f;
@@ -2121,25 +2123,25 @@ namespace nkentseu {
 								Cx *= inv;
 								Cy *= inv;
 								Cz *= inv;
-								NkIBLEcrireTexel(buf.data(), (usize)y * mipSize + x, Cx, Cy, Cz, ech, demi29); // (cour-temps-reel-29)
+								NkIBLWriteTexel(buf.data(), (usize)y * mipSize + x, Cx, Cy, Cz, ech, half29); //
 							}
 						}
 					};
 					pool.ParallelFor(6, [&](nk_size f) { prefFaceWork((uint32)f); }, 1);
 					pool.Join();
 					for (uint32 f = 0; f < 6; f++)
-						EcrireIBL(mPrefilter, mipBufs[f].data(), mipSize, mipSize, mip, f, mipBufs[f].size(), false);
+						WriteIBL(mPrefilter, mipBufs[f].data(), mipSize, mipSize, mip, f, mipBufs[f].size(), false);
 				}
 			}
 			tC6 = NkChrono::Now();
 
 			// ── Sauvegarde du cache pour les prochains lancements ───────────────
-			// (cour-temps-reel-29) pas de cache disque en demi-flottants (son format est en octets RGBA8)
-			// (cour-temps-reel-30) il les accepte desormais (cle et en-tete distincts) ; avant : ... && !demi29)
-			if (mCfg.enableCache && !mEcritureDifferee) { // (trr8) un fichier par soleil : pas pour un ciel de fond
+			// pas de cache disque en demi-flottants (son format est en octets RGBA8)
+			// il les accepte desormais (cle et en-tete distincts) ; avant : ... && !demi29)
+			if (mCfg.enableCache && !mDeferredWrite) { // (trr8) un fichier par soleil : pas pour un ciel de fond
 				auto path = IBLCachePath(mCfg.cacheDir, hash);
 				SaveIBLCache(path, hash, irrSize, prefSize, prefMips, lutSize, lutData.data(), irrData, prefData,
-							 (uint32)octetsTexel29);
+							 (uint32)texelBytes29);
 			}
 			NkPrintfOutput("[environnement] ciel procedural %.1f ms (Hosek %.1f, cube %.1f, cache %.1f, LUT BRDF %.1f, irradiance %.1f, "
 						   "prefiltre %.1f, sauvegarde %.1f)\n",
@@ -2154,24 +2156,24 @@ namespace nkentseu {
 		// shader GPU). Hash de cache = path + tailles config (pas le mtime
 		// pour cette v0 — clear cache manuel si on swap le .hdr).
 		bool NkEnvironmentSystem::LoadFromHDR(const NkString &path) {
-			// (08/12/2026, cour-temps-reel-29) REPLI EXPLICITE : sous NK_IBL_DEMI_FLOTTANT=1 les cubes sont en RGBA16F, et ce
+			// (08/12/2026) REPLI EXPLICITE : sous NK_IBL_DEMI_FLOTTANT=1 les cubes sont en RGBA16F, et ce
 			// chemin (octets RGBA8, noyaux GPU, cache disque) n'est pas converti : il refuse au lieu d'ecrire des octets
 			// dans des demi-flottants (un faux signal). La variable ne vise que le ciel procedural.
-			// (08/12/2026, cour-temps-reel-32) le refus est REMPLACE (garde en commentaire) : sous la variable, ce chemin
+			// (08/12/2026) le refus est REMPLACE (garde en commentaire) : sous la variable, ce chemin
 			// stocke la RADIANCE BRUTE lineaire, sans Reinhard, comme le traceur lit son ciel (table float32 lineaire lue
-			// telle quelle, NkTraceurChemins.cpp) ; le noyau GPU (octets Reinhard) est evite ; le cache a sa cle demi.
+			// telle quelle, NkPathTracerCore.cpp) ; le noyau GPU (octets Reinhard) est evite ; le cache a sa cle demi.
 			// Sans la variable, rien ne change au bit (les expressions d'avant, a l'identique).
-			// if (NkIBLDemiPour(mDevice)) {
+			// if (NkIBLHalfFor(mDevice)) {
 			// 	NkPrintfOutput("[environnement] NK_IBL_DEMI_FLOTTANT : LoadFromHDR '%s' REFUSE (chemin en octets non converti)\n",
 			// 				   path.CStr());
 			// 	return false;
 			// }
-			const bool demiHdr = NkIBLDemiPour(mDevice);
-			if (demiHdr)
+			const bool halfHdr = NkIBLHalfFor(mDevice);
+			if (halfHdr)
 				NkPrintfOutput("[environnement] LoadFromHDR en demi (radiance brute) : '%s'\n", path.CStr());
 			if (!mDevice)
 				return false;
-			AttendreIBL(true); // (trr8) une image HDR remplace le ciel de fond (et celui qui attendait)
+			WaitIBL(true); // (trr8) une image HDR remplace le ciel de fond (et celui qui attendait)
 			if (path.Empty()) {
 				logger.Warnf("[NkEnvironmentSystem] LoadFromHDR : path vide\n");
 				return false;
@@ -2219,9 +2221,9 @@ namespace nkentseu {
 			mix(lutSize);
 			mix(kIBLVersion);
 			mix(0x48445201u); // marker "HDR1" pour ne pas collisionner avec LoadProcedural
-			hash = IBLCleDemi(hash, demiHdr); // (cour-temps-reel-32) sans la variable : la cle d'avant
-			hash = IBLCleTable(hash, mTableBrdfTraceur); // (hall-temps-reel-10) sans la table du traceur : la cle d'avant
-			const uint32 octetsTexel = demiHdr ? 8u : 4u; // (cour-temps-reel-32) RGBA16F sous la variable, RGBA8 sinon
+			hash = IBLHalfKey(hash, halfHdr); // sans la variable : la cle d'avant
+			hash = IBLTableKey(hash, mTracerBrdfTable); // sans la table du traceur : la cle d'avant
+			const uint32 texelBytes = halfHdr ? 8u : 4u; // RGBA16F sous la variable, RGBA8 sinon
 
 			auto &pool = ::nkentseu::threading::NkThreadPool::GetGlobal();
 
@@ -2261,16 +2263,16 @@ namespace nkentseu {
 			// son IBL par 24 (mesure M1, ETAT_rendu-tr-socle : spheres a plus de 7 sous un ciel de 1). La remise a 1 plus bas est
 			// gardee. NK_HDR_ECHELLE_AVANT=1 : le defaut d'avant (la contre-epreuve).
 			{
-				static const bool sEchelleAvant = env::GetEnvVar("NK_HDR_ECHELLE_AVANT") != nullptr;
-				if (!sEchelleAvant)
-					mEchelleStockage = 1.f;
+				static const bool sScaleBefore = env::GetEnvVar("NK_HDR_ECHELLE_AVANT") != nullptr;
+				if (!sScaleBefore)
+					mStorageScale = 1.f;
 			}
 			if (mCfg.enableCache) {
 				auto cpath = IBLCachePath(mCfg.cacheDir, hash);
-				// (cour-temps-reel-30) 4 octets par texel : sous NK_IBL_DEMI_FLOTTANT=1 ce chemin refuse plus haut (repli de -29)
-				// (cour-temps-reel-32) le refus est leve : 8 octets par texel sous la variable (octetsTexel)
+				// 4 octets par texel : sous NK_IBL_DEMI_FLOTTANT=1 ce chemin refuse plus haut (repli de -29)
+				// le refus est leve : 8 octets par texel sous la variable (texelBytes)
 				if (TryLoadIBLCache(cpath, hash, mDevice, mBrdfLUT, mIrradiance, mPrefilter, irrSize, prefSize,
-									prefMips, lutSize, octetsTexel)) {
+									prefMips, lutSize, texelBytes)) {
 					// `hdr` se libere toute seule en sortant de la portee.
 					return true;
 				}
@@ -2278,28 +2280,28 @@ namespace nkentseu {
 
 			// ── BRDF LUT (identique a LoadProcedural — universel) ───────────
 			// (rendu-tr-socle, A1) etait lutSize * lutSize * 2 : 4 octets par texel (RG16F) sous le contrat demi
-			const uint32 octetsLut = NkLutOctetsPour(mDevice);
-			std::vector<uint8_t> lutData(lutSize * lutSize * octetsLut);
+			const uint32 lutBytes = NkLutBytesFor(mDevice);
+			std::vector<uint8_t> lutData(lutSize * lutSize * lutBytes);
 			// (rendu-tr-socle, A1 + D2) sous le contrat demi : la table gardee si elle est la (elle ne depend pas du ciel), sinon
-			// RemplirTableBrdfDemi (1024 echantillons, RG16F), gardee a son tour. Le contrat d'avant (NK_IBL_OCTETS=1) la
+			// FillHalfBrdfTable (1024 echantillons, RG16F), gardee a son tour. Le contrat d'avant (NK_IBL_OCTETS=1) la
 			// recalcule comme avant, au bit et au meme cout (les deux branches d'apres).
-			const bool lutGardeeHdr = octetsLut == 4u && mBrdfLUT.IsValid() && mLutFaite && mLutTaille == lutSize &&
-									  mLutGardee.Size() == lutData.size() && mLutGardeeTraceur == mTableBrdfTraceur;
+			const bool lutGardeeHdr = lutBytes == 4u && mBrdfLUT.IsValid() && mLutFaite && mLutSize == lutSize &&
+									  mLutGardee.Size() == lutData.size() && mTracerKeptLut == mTracerBrdfTable;
 			if (lutGardeeHdr) {
 				memory::NkMemCopy(lutData.data(), mLutGardee.Data(), mLutGardee.Size());
 				mDevice->WriteTexture(mBrdfLUT, lutData.data());
-			} else if (mBrdfLUT.IsValid() && octetsLut == 4u) {
-				RemplirTableBrdfDemi(reinterpret_cast<uint16 *>(lutData.data()), lutSize, mTableBrdfTraceur, pool);
+			} else if (mBrdfLUT.IsValid() && lutBytes == 4u) {
+				FillHalfBrdfTable(reinterpret_cast<uint16 *>(lutData.data()), lutSize, mTracerBrdfTable, pool);
 				VidangerLut(lutData.data(), lutData.size());
 				mDevice->WriteTexture(mBrdfLUT, lutData.data());
 				mLutGardee.Resize(lutData.size());
 				memory::NkMemCopy(mLutGardee.Data(), lutData.data(), lutData.size());
-				mLutTaille = lutSize;
+				mLutSize = lutSize;
 				mLutFaite = true;
-				mLutGardeeTraceur = mTableBrdfTraceur;
-			} else if (mBrdfLUT.IsValid() && mTableBrdfTraceur) {
-				// (hall-temps-reel-10) la table du traceur (SetTableBrdfTraceur)
-				RemplirTableBrdfTraceur(lutData.data(), lutSize, pool);
+				mTracerKeptLut = mTracerBrdfTable;
+			} else if (mBrdfLUT.IsValid() && mTracerBrdfTable) {
+				// la table du traceur (SetTracerBrdfTable)
+				FillTracerBrdfTable(lutData.data(), lutSize, pool);
 				mDevice->WriteTexture(mBrdfLUT, lutData.data());
 			} else if (mBrdfLUT.IsValid()) {
 				const uint32 N = 32;
@@ -2336,12 +2338,12 @@ namespace nkentseu {
 			// (fxc cs_5_0 ; GL/VK/DX12 sont a 5/255 pres) — comme le resultat
 			// alimente le cache disque, DX11 reste sur le CPU par defaut.
 			// NK_IBL_GPU=1 force le GPU (debug), NK_IBL_GPU=0 force le CPU.
-			const bool dx11 = mDevice->GetApi() == NkGraphicsApi::NK_GFX_API_DX11;
+			const bool dx11 = mDevice->GetApi() == NkGraphicsApi::NK_GraphicsApi_DX11;
 			const bool envForceOn = envGpu != nullptr && envGpu[0] == '1';
 			const bool envForceOff = envGpu != nullptr && envGpu[0] == '0';
-			// (cour-temps-reel-32) && !demiHdr : le noyau NkIBLCompute sort des octets Reinhard ; sous la variable, le CPU
+			// && !halfHdr : le noyau NkIBLCompute sort des octets Reinhard ; sous la variable, le CPU
 			const bool wantGpu = mCfg.gpuConvolution && !envForceOff && (!dx11 || envForceOn) &&
-								 mIrradiance.IsValid() && mPrefilter.IsValid() && !demiHdr;
+								 mIrradiance.IsValid() && mPrefilter.IsValid() && !halfHdr;
 			if (wantGpu) {
 				const float64 tGpu0 = ::nkentseu::NkChrono::Now().nanoseconds;
 
@@ -2426,7 +2428,7 @@ namespace nkentseu {
 			if (mIrradiance.IsValid() && !gpuDone) {
 				auto irrFaceWork = [&](uint32 face) {
 					auto &buf = irrData[face];
-					buf.assign(irrSize * irrSize * octetsTexel, 0); // (cour-temps-reel-32) 4 sans la variable
+					buf.assign(irrSize * irrSize * texelBytes, 0); // 4 sans la variable
 					const float kPI = 3.14159265358979f;
 					const uint32 nTheta = 4;
 					const uint32 nPhi = 16;
@@ -2464,9 +2466,9 @@ namespace nkentseu {
 							Cx *= scale;
 							Cy *= scale;
 							Cz *= scale;
-							if (demiHdr) { // (cour-temps-reel-32) la radiance brute, sans Reinhard
-								NkIBLEcrireTexel(buf.data(), (usize)y * irrSize + x, NkIBLBorneDemi(Cx), NkIBLBorneDemi(Cy),
-												 NkIBLBorneDemi(Cz), 1.f, true);
+							if (halfHdr) { // la radiance brute, sans Reinhard
+								NkIBLWriteTexel(buf.data(), (usize)y * irrSize + x, NkIBLClampHalf(Cx), NkIBLClampHalf(Cy),
+												 NkIBLClampHalf(Cz), 1.f, true);
 								continue;
 							}
 							// Clamp + tonemap simple Reinhard pour eviter saturation
@@ -2489,7 +2491,7 @@ namespace nkentseu {
 				for (uint32 f = 0; f < 6; f++)
 					mDevice->WriteTextureRegion(mIrradiance, irrData[f].data(), 0, 0, 0, irrSize, irrSize, 1, 0, f);
 			}
-			mEchelleStockage = 1.f; // (03/12/2026, cour-temps-reel-2) un HDR ecrit ses cubes sans echelle de stockage
+			mStorageScale = 1.f; // (03/12/2026) un HDR ecrit ses cubes sans echelle de stockage
 
 			// ── Prefilter GGX par mip (CPU, fallback / verify) ──────────────
 			// 32 samples : qualite correcte pour HDR a hautes frequences (vs
@@ -2505,7 +2507,7 @@ namespace nkentseu {
 
 					auto prefFaceWork = [&](uint32 face) {
 						auto &buf = mipBufs[face];
-						buf.assign(mipSize * mipSize * octetsTexel, 0); // (cour-temps-reel-32) 4 sans la variable
+						buf.assign(mipSize * mipSize * texelBytes, 0); // 4 sans la variable
 						for (uint32 y = 0; y < mipSize; y++) {
 							for (uint32 x = 0; x < mipSize; x++) {
 								float u = ((float)x + 0.5f) / (float)mipSize * 2.f - 1.f;
@@ -2515,9 +2517,9 @@ namespace nkentseu {
 								float Vx = Nx, Vy = Ny, Vz = Nz;
 								if (roughness < 1e-3f) {
 									NkVec3f s = SampleEquirect(Nx, Ny, Nz, hdr);
-									if (demiHdr) { // (cour-temps-reel-32) la radiance brute, sans Reinhard
-										NkIBLEcrireTexel(buf.data(), (usize)y * mipSize + x, NkIBLBorneDemi(s.x),
-														 NkIBLBorneDemi(s.y), NkIBLBorneDemi(s.z), 1.f, true);
+									if (halfHdr) { // la radiance brute, sans Reinhard
+										NkIBLWriteTexel(buf.data(), (usize)y * mipSize + x, NkIBLClampHalf(s.x),
+														 NkIBLClampHalf(s.y), NkIBLClampHalf(s.z), 1.f, true);
 										continue;
 									}
 									s.x = s.x / (1.f + s.x);
@@ -2553,9 +2555,9 @@ namespace nkentseu {
 								Cx *= inv;
 								Cy *= inv;
 								Cz *= inv;
-								if (demiHdr) { // (cour-temps-reel-32) la radiance brute, sans Reinhard
-									NkIBLEcrireTexel(buf.data(), (usize)y * mipSize + x, NkIBLBorneDemi(Cx),
-													 NkIBLBorneDemi(Cy), NkIBLBorneDemi(Cz), 1.f, true);
+								if (halfHdr) { // la radiance brute, sans Reinhard
+									NkIBLWriteTexel(buf.data(), (usize)y * mipSize + x, NkIBLClampHalf(Cx),
+													 NkIBLClampHalf(Cy), NkIBLClampHalf(Cz), 1.f, true);
 									continue;
 								}
 								// Reinhard tonemap
@@ -2621,9 +2623,9 @@ namespace nkentseu {
 			// cache check, regenere a chaque boot ~10ms negligeable).
 			if (mCfg.enableCache) {
 				auto cpath = IBLCachePath(mCfg.cacheDir, hash);
-				// (cour-temps-reel-32) octetsTexel : 8 sous la variable (le refus de -29 est leve), 4 sinon
+				// texelBytes : 8 sous la variable (le refus de -29 est leve), 4 sinon
 				SaveIBLCache(cpath, hash, irrSize, prefSize, prefMips, lutSize, lutData.data(), irrData, prefData,
-							 octetsTexel); // (cour-temps-reel-30) octets : sous la variable ce chemin refuse plus haut
+							 texelBytes); // octets : sous la variable ce chemin refuse plus haut
 			}
 
 			// `hdr` se libere toute seule en sortant de la portee.
@@ -2631,11 +2633,11 @@ namespace nkentseu {
 		}
 
 		void NkEnvironmentSystem::Shutdown() {
-			if (mDiffere) { // (trr8) le calcul de fond se termine avant que ses textures disparaissent
-				if (mDiffere->fil.Joinable())
-					mDiffere->fil.Join();
-				delete mDiffere;
-				mDiffere = nullptr;
+			if (mDeferred) { // (trr8) le calcul de fond se termine avant que ses textures disparaissent
+				if (mDeferred->fil.Joinable())
+					mDeferred->fil.Join();
+				delete mDeferred;
+				mDeferred = nullptr;
 			}
 			mIBLPremier = false;
 			mLutFaite = false;

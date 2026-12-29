@@ -751,14 +751,14 @@ namespace nkentseu {
 			const uint32 triCount = (uint32)tl_ready.Size();
 			if (triCount == 0)
 				return;
-			const swraster::ReadyTri *tris = tl_ready.Data();
+			const swraster::ReadyTri *triangles = tl_ready.Data();
 
 			// ── Étape 2 : rasterise les triangles pré-projetés dans un clip rect (= une tuile).
 			// Chaque tuile possède ses pixels de façon exclusive → aucune écriture concurrente,
 			// donc AUCUN verrou. NB : les fragment shaders doivent être read-only (appelés en //).
 			auto rasterRect = [&](int32 tX0, int32 tY0, int32 tX1, int32 tY1) {
 				for (uint32 t = 0; t < triCount; ++t)
-					swraster::RasterScreenTriangle(tris[t].s[0], tris[t].s[1], tris[t].s[2], r.colorBuf, r.depthBuf,
+					swraster::RasterScreenTriangle(triangles[t].s[0], triangles[t].s[1], triangles[t].s[2], r.colorBuf, r.depthBuf,
 												   r.W, r.H, tX0, tY0, tX1, tY1, r.shader, r.uniforms, texPtr, &tb, st);
 			};
 
@@ -775,7 +775,7 @@ namespace nkentseu {
 			float bbx0 = 1e30f, bby0 = 1e30f, bbx1 = -1e30f, bby1 = -1e30f;
 			for (uint32 t = 0; t < triCount; ++t)
 				for (int k = 0; k < 3; ++k) {
-					const float x = tris[t].s[k].sx, y = tris[t].s[k].sy;
+					const float x = triangles[t].s[k].sx, y = triangles[t].s[k].sy;
 					if (x < bbx0)
 						bbx0 = x;
 					if (x > bbx1)

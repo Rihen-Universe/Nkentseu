@@ -689,7 +689,7 @@ namespace nkentseu {
 			NkString error;
 			if (!a.Read(arguments, error))
 				return Reject(e, o, NkString("les arguments ne sont pas un objet JSON lisible (") + error + NkString(")."));
-			auto Missing = [&](const char *quoi) { return Reject(e, o, NkString("il manque « ") + NkString(quoi) + NkString(" ».")); };
+			auto Missing = [&](const char *what) { return Reject(e, o, NkString("il manque « ") + NkString(what) + NkString(" ».")); };
 			auto Closed = [&]() { // rien d'ouvert : lire n'a pas d'objet
 				e.ok = true;
 				e.text = NkString("Aucune matière n'est ouverte. partir_de en commence une depuis la bibliothèque ; creer_noeud part d'un gris uni.");

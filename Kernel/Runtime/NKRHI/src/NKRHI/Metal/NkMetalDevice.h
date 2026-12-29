@@ -8,7 +8,7 @@
  * @file NkMetalDevice.h
  * @brief Le dorsal Apple Metal de NkIDevice (macOS, iOS), implanté en Objective-C++.
  * @note Compilé seulement avec NK_RHI_METAL_ENABLED. Hors Objective-C++, les objets Metal sont vus comme des
- *       pointeurs opaques (void*). Créé par NkDeviceFactory::CreateForApi(NK_GFX_API_METAL, init).
+ *       pointeurs opaques (void*). Créé par NkDeviceFactory::CreateForApi(NK_GraphicsApi_Metal, init).
  * @ingroup RHIModule
  */
 #include "NKRHI/Core/NkIDevice.h"
@@ -145,7 +145,7 @@ namespace nkentseu {
 					uint64 sig = 0;
 					void *rpso = nullptr;
 			};
-			NkVector<Variante> variantes;
+			NkVector<Variante> variants;
 	};
 
 	struct NkMetalRenderPass {
@@ -198,7 +198,7 @@ namespace nkentseu {
 			}
 
 			NkGraphicsApi GetApi() const override {
-				return NkGraphicsApi::NK_GFX_API_METAL;
+				return NkGraphicsApi::NK_GraphicsApi_Metal;
 			}
 
 			const NkDeviceCaps &GetCaps() const override {

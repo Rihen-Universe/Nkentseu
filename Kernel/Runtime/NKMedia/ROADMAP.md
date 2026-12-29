@@ -1211,7 +1211,7 @@ zero-STL, `nkentseu::media`.
   et 41,5 Mo en 1080x1080. Impossible d'en faire une vidéo web légère.
 - **Un léger quadrillage de blocs** apparaît dans les dégradés sombres, même sur une image I (première image
   décodée par Edge).
-- **Le QP est fixe** : pas de contrôle de débit. `NkFamilleDirect.h` (kit) et `NkDirect.h` (NKCode)
+- **Le QP est fixe** : pas de contrôle de débit. `NkFamilyLive.h` (kit) et `NkLive.h` (NKCode)
   demandent un débit constant pour le direct RTMP, sinon le serveur coupe.
 - **Il n'y a pas d'encodeur AAC** : le direct part muet, et une vidéo ne peut pas porter de son AAC.
 - **Le conteneur est sain** : Edge lit le MP4 (avc1 « probably », dimensions, durée exacte, première image

@@ -238,7 +238,7 @@ namespace nkentseu {
 				b1.image = image;
 				b1.srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
 				b1.dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
-				b1.subresourceRange = {VK_IMAGE_ASPECT_COLOR_BIT, mipLevel, 1, 0, 1}; // (mips-1) un niveau a la fois
+				b1.subresourceRange = {VK_IMAGE_ASPECT_COLOR_BIT, mipLevel, 1, 0, 1}; // un niveau a la fois
 				vkCmdPipelineBarrier(cmd,
 									 transitionFromUndefined ? VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT
 															 : VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT,
@@ -319,7 +319,7 @@ namespace nkentseu {
 		// ── NkTextureBackend dispatch — implementations statiques ──────────────────
 		// =============================================================================
 
-		// (mips-1) Creation commune : `n` niveaux (n = 1 : le chemin d'avant, inchange), niv[l] = pixels du niveau l.
+		// Creation commune : `n` niveaux (n = 1 : le chemin d'avant, inchange), niv[l] = pixels du niveau l.
 		static uint32 VkCreateTextureN(uint32 w, uint32 h, uint32 n, const uint8 *const *level) {
 			VkDevice dev = gVkTexRegistry.device;
 			VkPhysicalDevice phys = gVkTexRegistry.physicalDevice;
@@ -368,7 +368,7 @@ namespace nkentseu {
 			// ── Upload des pixels (UNDEFINED -> TRANSFER_DST -> SHADER_READ_ONLY) ─
 			if (rgba) {
 				bool ok = true;
-				for (uint32 l = 0; l < n && ok; ++l) { // (mips-1) un envoi par niveau (n = 1 : un seul, comme avant)
+				for (uint32 l = 0; l < n && ok; ++l) { // un envoi par niveau (n = 1 : un seul, comme avant)
 					uint32 lw = w >> l, lh = h >> l;
 					if (lw == 0)
 						lw = 1;
@@ -450,7 +450,7 @@ namespace nkentseu {
 			return VkCreateTextureN(w, h, 1u, level);
 		}
 
-		// (mips-1) NkTextureBackend::CreateMips. Le sampler est partage et deja trilineaire (maxLod illimite).
+		// NkTextureBackend::CreateMips. Le sampler est partage et deja trilineaire (maxLod illimite).
 		static uint32 VkCreateTextureMips(uint32 w, uint32 h, uint32 n, const uint8 *const *level) {
 			return VkCreateTextureN(w, h, n, level);
 		}
@@ -510,7 +510,7 @@ namespace nkentseu {
 		bool NkVulkanRenderer2D::Initialize(NkIGraphicsContext *ctx) {
 			if (mIsValid)
 				return false;
-			if (!ctx || ctx->GetApi() != NkGraphicsApi::NK_GFX_API_VULKAN) {
+			if (!ctx || ctx->GetApi() != NkGraphicsApi::NK_GraphicsApi_Vulkan) {
 				NK_VK2D_ERR("Requires Vulkan context");
 				return false;
 			}
@@ -559,7 +559,7 @@ namespace nkentseu {
 			{
 				NkTextureBackend backend{};
 				backend.Create = &NkVulkanRenderer2D::CreateVulkanTexture;
-				backend.CreateMips = &VkCreateTextureMips; // (mips-1)
+				backend.CreateMips = &VkCreateTextureMips; //
 				backend.Update = &NkVulkanRenderer2D::UpdateVulkanTexture;
 				backend.Destroy = &NkVulkanRenderer2D::DeleteVulkanTexture;
 				backend.SetFilter = &NkVulkanRenderer2D::SetVulkanTextureFilter;

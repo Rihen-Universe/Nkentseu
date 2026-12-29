@@ -91,46 +91,46 @@ namespace nkentseu {
 	// Événements HIGH : ne jamais dropper (lifecycle fenêtre, clavier, destroy)
 	// Événements NORMAL : peuvent être droppés sous pression (mouse move, etc.)
 	// =========================================================================
-	enum class NkEventPriority { HIGH, NORMAL };
+	enum class NkEventPriority { NK_EventPriority_High, NK_EventPriority_Normal };
 
 	/// @brief Retourne la priorité d'un type d'événement.
 	/// Les événements HIGH ne sont jamais droppés en cas de saturation.
 	inline NkEventPriority NkGetEventPriority(NkEventType::Value t) noexcept {
 		switch (t) {
 			// Lifecycle fenêtre — critique (destruction/fermeture irréversible)
-			case NkEventType::NK_WINDOW_CREATE:
-			case NkEventType::NK_WINDOW_CLOSE:
-			case NkEventType::NK_WINDOW_DESTROY:
-			case NkEventType::NK_WINDOW_FOCUS_GAINED:
-			case NkEventType::NK_WINDOW_FOCUS_LOST:
-			case NkEventType::NK_WINDOW_MINIMIZE:
-			case NkEventType::NK_WINDOW_MAXIMIZE:
-			case NkEventType::NK_WINDOW_RESTORE:
-			case NkEventType::NK_WINDOW_FULLSCREEN:
-			case NkEventType::NK_WINDOW_WINDOWED:
-			case NkEventType::NK_WINDOW_SHOWN:
-			case NkEventType::NK_WINDOW_HIDDEN:
+			case NkEventType::NK_EventType_Window_Create:
+			case NkEventType::NK_EventType_Window_Close:
+			case NkEventType::NK_EventType_Window_Destroy:
+			case NkEventType::NK_EventType_Window_Focus_Gained:
+			case NkEventType::NK_EventType_Window_Focus_Lost:
+			case NkEventType::NK_EventType_Window_Minimize:
+			case NkEventType::NK_EventType_Window_Maximize:
+			case NkEventType::NK_EventType_Window_Restore:
+			case NkEventType::NK_EventType_Window_Fullscreen:
+			case NkEventType::NK_EventType_Window_Windowed:
+			case NkEventType::NK_EventType_Window_Shown:
+			case NkEventType::NK_EventType_Window_Hidden:
 			// Clavier — chaque frappe est sémantique
-			case NkEventType::NK_KEY_PRESSED:
-			case NkEventType::NK_KEY_REPEATED:
-			case NkEventType::NK_KEY_RELEASED:
-			case NkEventType::NK_TEXT_INPUT:
-			case NkEventType::NK_CHAR_ENTERED:
+			case NkEventType::NK_EventType_Key_Pressed:
+			case NkEventType::NK_EventType_Key_Repeated:
+			case NkEventType::NK_EventType_Key_Released:
+			case NkEventType::NK_EventType_Text_Input:
+			case NkEventType::NK_EventType_Char_Entered:
 			// Boutons souris — chaque clic est sémantique
-			case NkEventType::NK_MOUSE_BUTTON_PRESSED:
-			case NkEventType::NK_MOUSE_BUTTON_RELEASED:
-			case NkEventType::NK_MOUSE_DOUBLE_CLICK:
+			case NkEventType::NK_EventType_Mouse_Button_Pressed:
+			case NkEventType::NK_EventType_Mouse_Button_Released:
+			case NkEventType::NK_EventType_Mouse_Double_Click:
 			// App lifecycle
-			case NkEventType::NK_APP_CLOSE:
-			case NkEventType::NK_APP_LAUNCH:
+			case NkEventType::NK_EventType_App_Close:
+			case NkEventType::NK_EventType_App_Launch:
 			// Gamepad boutons
-			case NkEventType::NK_GAMEPAD_CONNECT:
-			case NkEventType::NK_GAMEPAD_DISCONNECT:
-			case NkEventType::NK_GAMEPAD_BUTTON_PRESSED:
-			case NkEventType::NK_GAMEPAD_BUTTON_RELEASED:
-				return NkEventPriority::HIGH;
+			case NkEventType::NK_EventType_Gamepad_Connect:
+			case NkEventType::NK_EventType_Gamepad_Disconnect:
+			case NkEventType::NK_EventType_Gamepad_Button_Pressed:
+			case NkEventType::NK_EventType_Gamepad_Button_Released:
+				return NkEventPriority::NK_EventPriority_High;
 			default:
-				return NkEventPriority::NORMAL;
+				return NkEventPriority::NK_EventPriority_Normal;
 		}
 	}
 
@@ -155,7 +155,7 @@ namespace nkentseu {
 			// CORRECTION 3 : push dans la file correspondant à la priorité.
 			// Retourne false uniquement pour NORMAL (drop-oldest), jamais pour HIGH.
 			bool Push(NkEventPtr ev, NkEventPriority prio) {
-				if (prio == NkEventPriority::HIGH) {
+				if (prio == NkEventPriority::NK_EventPriority_High) {
 					return PushInto(mHighSlots, kHighCapacity, mHighHead, mHighTail, traits::NkMove(ev),
 									/*allowDrop=*/false);
 				} else {
@@ -335,10 +335,10 @@ namespace nkentseu {
 				const NkEventType::Value type = T::GetStaticType();
 				NK_EVENTSYS_ANDROID_TRACE("[AddEventCallback<T>] step type=%u", static_cast<unsigned>(type));
 
-				if (type >= NkEventType::NK_EVENT_COUNT) {
+				if (type >= NkEventType::NK_EventType_Event_Count) {
 					NK_EVENTSYS_ANDROID_TRACE("[AddEventCallback<T>] invalid type=%u count=%u -> skip",
 											  static_cast<unsigned>(type),
-											  static_cast<unsigned>(NkEventType::NK_EVENT_COUNT));
+											  static_cast<unsigned>(NkEventType::NK_EventType_Event_Count));
 					return;
 				}
 

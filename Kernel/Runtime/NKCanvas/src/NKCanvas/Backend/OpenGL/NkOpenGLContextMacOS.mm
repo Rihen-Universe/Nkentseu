@@ -19,10 +19,10 @@
 #import <AppKit/AppKit.h>
 #import <OpenGL/OpenGL.h>
 
-// (18/12/2026, unkeny-ci-1) NSOpenGL* est declare obsolete depuis macOS 10.14. Le dorsal OpenGL du Mac est VOULU (option
+// (18/12/2026) NSOpenGL* est declare obsolete depuis macOS 10.14. Le dorsal OpenGL du Mac est VOULU (option
 // --backend=opengl, Metal reste le defaut) et l'API fonctionne : on ne la remplace pas, on dit ici qu'on la connait. Le jour
 // ou le dorsal OpenGL quitte le Mac, ce bloc part avec lui.
-// (18/12/2026, unkeny-ci-2) CE QUE LA CI A PROUVE : 30 des 40 avertissements -Wdeprecated-declarations du run 50305139958
+// (18/12/2026) CE QUE LA CI A PROUVE : 30 des 40 avertissements -Wdeprecated-declarations du run 50305139958
 // etaient dans ce fichier (NSOpenGLPixelFormat, NSOpenGLPFA*, NSOpenGLContext) et cette pragma les tait (run 50311404068 :
 // 40 -> 10 sur arm, 41 -> 11 sur Intel). Les 10 autres n'etaient PAS ici, contrairement a ce que ce commentaire supposait
 // (« tous dans ce fichier ») : ils sont dans NkOpenGLContext.cpp (glGetString, glReadPixels...), tus la-bas par
@@ -86,8 +86,8 @@ namespace nkentseu {
 		};
 
 		const bool veut41 = gl.majorVersion >= 4;
-		struct Essai { bool accel, msaa, profil41; const char *name; };
-		const Essai essais[] = {
+		struct Attempt { bool accel, msaa, profil41; const char *name; };
+		const Attempt essais[] = {
 			{true, true, veut41, "demande complete"},
 			{true, false, veut41, "sans MSAA"},
 			{false, false, veut41, "sans acceleration exigee"},
@@ -95,7 +95,7 @@ namespace nkentseu {
 		};
 		NkVector<NSOpenGLPixelFormatAttribute> attribs;
 		NSOpenGLPixelFormat *pf = nil;
-		for (const Essai &e : essais) {
+		for (const Attempt &e : essais) {
 			construire(e.accel, e.msaa, e.profil41, attribs);
 			pf = [[NSOpenGLPixelFormat alloc] initWithAttributes:attribs.Data()];
 			if (pf) {

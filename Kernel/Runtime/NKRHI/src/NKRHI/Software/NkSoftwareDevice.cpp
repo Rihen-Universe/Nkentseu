@@ -729,7 +729,7 @@ namespace nkentseu {
 
 		CreateSwapchainObjects();
 
-		mCaps.computeShaders = NkDeviceInitComputeEnabledForApi(mInit, NkGraphicsApi::NK_GFX_API_SOFTWARE);
+		mCaps.computeShaders = NkDeviceInitComputeEnabledForApi(mInit, NkGraphicsApi::NK_GraphicsApi_Software);
 		mCaps.drawIndirect = false;
 		mCaps.multiViewport = false;
 		mCaps.independentBlend = true;
@@ -2818,12 +2818,12 @@ namespace nkentseu {
 		// Clear depth
 		auto *fbit = mFramebuffers.Find(mSwapchainFB.id);
 		if (fbit) {
-			auto *dit = mTextures.Find(fbit->depthId);
-			if (dit && !dit->mips.Empty()) {
+			auto *reported = mTextures.Find(fbit->depthId);
+			if (reported && !reported->mips.Empty()) {
 				float32 one = 1.0f;
-				uint32 count = dit->Width() * dit->Height();
+				uint32 count = reported->Width() * reported->Height();
 				for (uint32 i = 0; i < count; i++)
-					memcpy(dit->mips[0].Data() + i * 4, &one, 4);
+					memcpy(reported->mips[0].Data() + i * 4, &one, 4);
 			}
 		}
 		frame.frameIndex = mFrameIndex;

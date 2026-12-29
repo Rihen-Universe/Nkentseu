@@ -962,10 +962,10 @@ void main() {
 		void NkRender2D::DrawOffscreen(NkRectF dst, NkTexHandle tex, NkVec4f tint) {
 			// La regle vit dans NkOffscreenTarget.h et se lit ICI, pas chez
 			// l'appelant : c'est ce qui empeche la derive de recommencer.
-			const bool basHaut =
+			const bool bottomTop =
 				mDevice && NkOffscreenStoredIsBottomUp(mDevice->GetApi());
 			// On echange les bornes de V, rien d'autre.
-			DrawSprite(dst, tex, tint, basHaut ? NkRectF{0.f, 1.f, 1.f, -1.f} : NkRectF{0.f, 0.f, 1.f, 1.f});
+			DrawSprite(dst, tex, tint, bottomTop ? NkRectF{0.f, 1.f, 1.f, -1.f} : NkRectF{0.f, 0.f, 1.f, 1.f});
 		}
 
 		void NkRender2D::DrawSpriteRotated(NkRectF dst, NkTexHandle tex, float32 angleDeg, NkVec2f pivot, NkVec4f tint,

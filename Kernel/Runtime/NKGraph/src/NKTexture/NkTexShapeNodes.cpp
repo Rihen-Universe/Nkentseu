@@ -5,14 +5,14 @@
 // -----------------------------------------------------------------------------
 // LES NOEUDS « FORMES ET SEMIS » (16/12/2026). Rodolf : « aussi unreal est riche en noeud pour la creation de texture y
 // pense a se rapprocher pareil pour substance painter ». Chacun : sa ligne de catalogue et son calcul, ici, au processeur.
-// Regles du fichier : voir NkTexInterne.h.
+// Regles du fichier : voir NkTexInternal.h.
 
-#include "NKTexture/NkTexInterne.h"
+#include "NKTexture/NkTexInternal.h"
 
 namespace nkentseu {
 	namespace textures {
 
-		using namespace texcalcul;
+		using namespace texcompute;
 
 		namespace {
 			using G = NkTexCategory;
@@ -73,38 +73,38 @@ namespace nkentseu {
 				ForEachPixelGray(e, o, [&](float32 u, float32 v, float32 *s) {
 					const float32 x = u * (float32)C, y = v * (float32)R, fx = Frac(x), fy = Frac(y);
 					int32 ix = Floor(x), iy = Floor(y);
-					float32 bord = 0.f, milieu = 0.5f;
+					float32 edge = 0.f, middle = 0.5f;
 					if (category == 0)
-						Staggered(x, y, C, R, 0.8660254f, bord, milieu, ix, iy);
+						Staggered(x, y, C, R, 0.8660254f, edge, middle, ix, iy);
 					else if (category == 1)
-						Staggered(x, y, C, R, 0.5f, bord, milieu, ix, iy);
+						Staggered(x, y, C, R, 0.5f, edge, middle, ix, iy);
 					else if (category == 2) { // une trame penchee d'une demi-case par rangee, chaque case coupee en deux
 						const float32 q = x - 0.5f * y, a = Frac(q), c = 1.f - a - fy;
-						const bool haut = c < 0.f;
-						bord = 0.8660254f * (haut ? Min(Min(1.f - a, 1.f - fy), -c) : Min(Min(a, fy), c));
-						milieu = 0.2886751f;
-						ix = 2 * Mod(Floor(q), C) + (haut ? 1 : 0);
+						const bool isTop = c < 0.f;
+						edge = 0.8660254f * (isTop ? Min(Min(1.f - a, 1.f - fy), -c) : Min(Min(a, fy), c));
+						middle = 0.2886751f;
+						ix = 2 * Mod(Floor(q), C) + (isTop ? 1 : 0);
 					} else if (category == 3) { // en batons rompus
 						const int32 k = PositiveMod(ix - iy, 2 * blade);
-						const bool couche = k < blade;
-						const float32 a = couche ? (float32)k + fx : (float32)(2 * blade - 1 - k) + fy, b = couche ? fy : fx;
-						bord = Min(Min(a, (float32)blade - a), Min(b, 1.f - b));
-						ix = couche ? Mod(ix - k, C) : Mod(ix, C) + C;
-						iy = couche ? Mod(iy, R) : Mod(iy - (2 * blade - 1 - k), R);
+						const bool layer = k < blade;
+						const float32 a = layer ? (float32)k + fx : (float32)(2 * blade - 1 - k) + fy, b = layer ? fy : fx;
+						edge = Min(Min(a, (float32)blade - a), Min(b, 1.f - b));
+						ix = layer ? Mod(ix - k, C) : Mod(ix, C) + C;
+						iy = layer ? Mod(iy, R) : Mod(iy - (2 * blade - 1 - k), R);
 					} else { // un octogone, et un petit carre sur la pointe a chaque coin
 						const float32 dx = Min(fx, 1.f - fx), dy = Min(fy, 1.f - fy), c = 0.29f, q = (dx + dy - c) * 0.7071068f;
 						if (q < 0.f) {
-							bord = -q;
-							milieu = c * 0.7071068f;
+							edge = -q;
+							middle = c * 0.7071068f;
 							ix = Mod(fx < 0.5f ? ix : ix + 1, C) + C;
 							iy = Mod(fy < 0.5f ? iy : iy + 1, R);
 						} else
-							bord = Min(Min(dx, dy), q);
+							edge = Min(Min(dx, dy), q);
 					}
-					const float32 d = bord * step; // en fraction de tuile, comme le joint
+					const float32 d = edge * step; // en fraction de tuile, comme le joint
 					s[0] = joint > 0.f ? SmoothStep(0.5f * joint, 0.5f * joint + soft, d) : 1.f;
 					s[1] = Random(ix, iy, g);
-					s[2] = Clamp(bord / milieu, 0.f, 1.f);
+					s[2] = Clamp(edge / middle, 0.f, 1.f);
 				});
 				return true;
 			}
@@ -180,13 +180,13 @@ namespace nkentseu {
 						return; // hors de la rosace, aucun angle : au bord de la tuile il ferait une couture
 					s[2] = Frac(tour + 1.f);
 					const float32 q = tour * branches + torsion * d, onde = 0.5f + 0.5f * math::NkCos(2.f * kPi * q);
-					const float32 anneau = circles > 0.f ? 0.5f - 0.5f * math::NkCos(2.f * kPi * d * circles) : 1.f;
+					const float32 ring = circles > 0.f ? 0.5f - 0.5f * math::NkCos(2.f * kPi * d * circles) : 1.f;
 					if (category == 0) // petales : leur longueur suit l'angle
-						s[0] = Clamp((onde * 0.75f + 0.25f - d) * 4.f, 0.f, 1.f) * (0.55f + 0.45f * anneau);
+						s[0] = Clamp((onde * 0.75f + 0.25f - d) * 4.f, 0.f, 1.f) * (0.55f + 0.45f * ring);
 					else if (category == 1)
-						s[0] = onde * (0.4f + 0.6f * anneau);
+						s[0] = onde * (0.4f + 0.6f * ring);
 					else if (category == 2)
-						s[0] = anneau;
+						s[0] = ring;
 					else // spirale : autant de bras que de branches, `circles` tours
 						s[0] = 0.5f + 0.5f * math::NkCos(2.f * kPi * (tour * branches + d * Max(circles, 1.f)));
 					s[0] *= s[1];
@@ -239,11 +239,11 @@ namespace nkentseu {
 				ForEachPixelGray(e, o, [&](float32 u, float32 v, float32 *s) {
 					const float32 x = u * (float32)C, y = v * (float32)R;
 					if (category == 2) { // en nid d'abeille : le bord des cases
-						float32 bord = 0.f, milieu = 1.f;
+						float32 edge = 0.f, middle = 1.f;
 						int32 a = 0, b = 0;
-						Staggered(x, y, C, R, 0.8660254f, bord, milieu, a, b);
-						s[0] = Round(bord / thread);
-						s[1] = Cover(bord, gx);
+						Staggered(x, y, C, R, 0.8660254f, edge, middle, a, b);
+						s[0] = Round(edge / thread);
+						s[1] = Cover(edge, gx);
 					} else {
 						const float32 p = category == 1 ? x + y : x, q = category == 1 ? x - y + (float32)R : y;
 						const int32 ip = Floor(p + 0.5f), iq = Floor(q + 0.5f);
@@ -271,10 +271,10 @@ namespace nkentseu {
 					const float32 d = Frac(q + 0.5f) - 0.5f;				 // 0 sur le noeud
 					const float32 large = 1.f - 0.18f * random * Random(i, 2, g);
 					const float32 r = Round((2.f * Frac(x) - 1.f) / large);
-					const float32 anneau = SmoothStep(band, 0.f, Absolute(d)), gorge = SmoothStep(0.25f * band, 0.f, Absolute(d - 0.6f * band));
-					s[0] = r * (0.86f + 0.14f * anneau - 0.22f * gorge) * (1.f - 0.15f * random * Random(i, 3, g));
+					const float32 ring = SmoothStep(band, 0.f, Absolute(d)), gorge = SmoothStep(0.25f * band, 0.f, Absolute(d - 0.6f * band));
+					s[0] = r * (0.86f + 0.14f * ring - 0.22f * gorge) * (1.f - 0.15f * random * Random(i, 3, g));
 					s[1] = Random(i, Mod(Floor(q), N), g);
-					s[2] = r > 0.f ? anneau : 0.f;
+					s[2] = r > 0.f ? ring : 0.f;
 				});
 				return true;
 			}
@@ -286,7 +286,7 @@ namespace nkentseu {
 				ForEachPixelGray(e, o, [&](float32 u, float32 v, float32 *s) {
 					for (int32 l = 0; l < sizes; ++l) {
 						const int32 n = N << l;
-						const float32 x = u * (float32)n, y = v * (float32)n, haut = 1.f / (float32)(1 + l); // les petits sont bas
+						const float32 x = u * (float32)n, y = v * (float32)n, isTop = 1.f / (float32)(1 + l); // les petits sont bas
 						const uint32 gl = g + 131u * (uint32)l;
 						const int32 i0 = Floor(x), j0 = Floor(y);
 						for (int32 j = j0 - 1; j <= j0 + 1; ++j)
@@ -295,22 +295,22 @@ namespace nkentseu {
 								if (Random(a, b, gl + 4u) >= presence)
 									continue;
 								const float32 dx = (float32)i + 0.2f + 0.6f * Random(a, b, gl + 1u) - x, dy = (float32)j + 0.2f + 0.6f * Random(a, b, gl + 2u) - y;
-								const float32 rayon = 0.34f + 0.28f * Random(a, b, gl + 3u), d2 = dx * dx + dy * dy;
-								if (d2 >= rayon * rayon)
+								const float32 radius = 0.34f + 0.28f * Random(a, b, gl + 3u), d2 = dx * dx + dy * dy;
+								if (d2 >= radius * radius)
 									continue;
-								float32 d = math::NkSqrt(d2) / rayon;
+								float32 d = math::NkSqrt(d2) / radius;
 								if (angles > 0.f) { // cinq facettes au hasard rognent le rond
 									float32 f = 0.f;
 									const float32 t0 = 2.f * kPi * Random(a, b, gl + 5u);
 									for (int32 k = 0; k < 5; ++k) {
 										const float32 t = t0 + 2.f * kPi * ((float32)k + 0.6f * Random(a * 5 + k, b, gl + 6u)) / 5.f;
-										f = Max(f, (dx * math::NkCos(t) + dy * math::NkSin(t)) / (rayon * 0.78f));
+										f = Max(f, (dx * math::NkCos(t) + dy * math::NkSin(t)) / (radius * 0.78f));
 									}
 									d = Blend(d, f, angles);
 								}
 								if (d >= 1.f)
 									continue;
-								const float32 h = haut * math::NkPow(Round(d), 1.f - 0.8f * flat) * (0.8f + 0.2f * Random(a, b, gl + 7u));
+								const float32 h = isTop * math::NkPow(Round(d), 1.f - 0.8f * flat) * (0.8f + 0.2f * Random(a, b, gl + 7u));
 								if (h > s[0]) {
 									s[0] = h;
 									s[1] = Random(a, b, gl);
@@ -341,17 +341,17 @@ namespace nkentseu {
 					const float32 x = u * (float32)n, fx = Frac(x), a = Absolute(2.f * fx - 1.f);
 					const float32 t = (dl - 0.5f * border) / Max(0.5f - 0.5f * border, 0.001f), h = fy < 0.5f ? 0.5f * t : 1.f - 0.5f * t; // 0 en haut, 1 en bas
 					const float32 c = 1.f - t; // 0 au milieu de la bande, 1 a son bord
-					bool dedans = false;
+					bool inside = false;
 					switch (m) {
-						case 0: dedans = a < h; break;									   // triangles
-						case 1: dedans = a + c < 0.85f && a + c > 0.35f; break;			   // losanges creux
-						case 2: dedans = Absolute(h - 0.2f - 0.4f * a) < 0.12f || Absolute(h - 0.5f - 0.4f * a) < 0.06f; break; // zigzags
-						case 3: dedans = (a < 0.28f && c < 0.8f) || (c < 0.28f && a < 0.8f); break; // croix
-						case 4: dedans = a * a + c * c < 0.36f; break;					   // points
-						case 5: dedans = ((Floor(x * 2.f) + Floor(h * 3.999f)) & 1) != 0; break; // carres
-						default: dedans = a < 0.5f; break;								   // rayures
+						case 0: inside = a < h; break;									   // triangles
+						case 1: inside = a + c < 0.85f && a + c > 0.35f; break;			   // losanges creux
+						case 2: inside = Absolute(h - 0.2f - 0.4f * a) < 0.12f || Absolute(h - 0.5f - 0.4f * a) < 0.06f; break; // zigzags
+						case 3: inside = (a < 0.28f && c < 0.8f) || (c < 0.28f && a < 0.8f); break; // croix
+						case 4: inside = a * a + c * c < 0.36f; break;					   // points
+						case 5: inside = ((Floor(x * 2.f) + Floor(h * 3.999f)) & 1) != 0; break; // carres
+						default: inside = a < 0.5f; break;								   // rayures
 					}
-					s[0] = dedans ? 1.f : 0.f;
+					s[0] = inside ? 1.f : 0.f;
 					s[2] = Random(Mod(Floor(x), n), b, g + 5u);
 				});
 				return true;

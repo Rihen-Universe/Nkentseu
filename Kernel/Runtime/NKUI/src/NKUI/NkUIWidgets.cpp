@@ -1595,13 +1595,13 @@ namespace nkentseu {
 			NkTextRepeatState &rep = AccessWidgetState(sRepeatStore, id, NkTextRepeatState{});
 
 			if (ctx.IsFocused(id)) {
-				if (ctx.input.IsKeyPressed(NkKey::NK_ESCAPE) || ctx.input.IsKeyPressed(NkKey::NK_TAB)) {
+				if (ctx.input.IsKeyPressed(NkKey::NK_Key_Escape) || ctx.input.IsKeyPressed(NkKey::NK_Key_Tab)) {
 					ctx.SetFocus(NKUI_ID_NONE);
 				} else {
 					const bool moveLeft =
-						ConsumeRepeat(ctx, NkKey::NK_LEFT, true, opts.repeatDelay, opts.repeatRate, rep.left);
+						ConsumeRepeat(ctx, NkKey::NK_Key_Left, true, opts.repeatDelay, opts.repeatRate, rep.left);
 					const bool moveRight =
-						ConsumeRepeat(ctx, NkKey::NK_RIGHT, true, opts.repeatDelay, opts.repeatRate, rep.right);
+						ConsumeRepeat(ctx, NkKey::NK_Key_Right, true, opts.repeatDelay, opts.repeatRate, rep.right);
 					if (moveLeft) {
 						edit.caretByte = NkFindPrevUTF8Index(buf, edit.caretByte);
 						edit.preferredX = -1.f;
@@ -1610,18 +1610,18 @@ namespace nkentseu {
 						edit.caretByte = NkFindNextUTF8Index(buf, edit.caretByte);
 						edit.preferredX = -1.f;
 					}
-					if (ctx.input.IsKeyPressed(NkKey::NK_HOME)) {
+					if (ctx.input.IsKeyPressed(NkKey::NK_Key_Home)) {
 						edit.caretByte = 0;
 						edit.preferredX = -1.f;
 					}
-					if (ctx.input.IsKeyPressed(NkKey::NK_END)) {
+					if (ctx.input.IsKeyPressed(NkKey::NK_Key_End)) {
 						edit.caretByte = static_cast<int32>(::strlen(buf));
 						edit.preferredX = -1.f;
 					}
 
-					const bool eraseBack = ConsumeRepeat(ctx, NkKey::NK_BACK, opts.repeatBackspace, opts.repeatDelay,
+					const bool eraseBack = ConsumeRepeat(ctx, NkKey::NK_Key_Back, opts.repeatBackspace, opts.repeatDelay,
 														 opts.repeatRate, rep.backspace);
-					const bool eraseDel = ConsumeRepeat(ctx, NkKey::NK_DELETE, opts.repeatDelete, opts.repeatDelay,
+					const bool eraseDel = ConsumeRepeat(ctx, NkKey::NK_Key_Delete, opts.repeatDelete, opts.repeatDelay,
 														opts.repeatRate, rep.del);
 					if (eraseBack) {
 						int32 newCaret = edit.caretByte;
@@ -1839,17 +1839,17 @@ namespace nkentseu {
 			bool changed = false;
 			bool insertedNewLineFromChars = false;
 			if (ctx.IsFocused(id)) {
-				if (ctx.input.IsKeyPressed(NkKey::NK_ESCAPE)) {
+				if (ctx.input.IsKeyPressed(NkKey::NK_Key_Escape)) {
 					ctx.SetFocus(NKUI_ID_NONE);
 				} else {
 					const bool moveLeft =
-						ConsumeRepeat(ctx, NkKey::NK_LEFT, true, opts.repeatDelay, opts.repeatRate, rep.left);
+						ConsumeRepeat(ctx, NkKey::NK_Key_Left, true, opts.repeatDelay, opts.repeatRate, rep.left);
 					const bool moveRight =
-						ConsumeRepeat(ctx, NkKey::NK_RIGHT, true, opts.repeatDelay, opts.repeatRate, rep.right);
+						ConsumeRepeat(ctx, NkKey::NK_Key_Right, true, opts.repeatDelay, opts.repeatRate, rep.right);
 					const bool moveUp =
-						ConsumeRepeat(ctx, NkKey::NK_UP, true, opts.repeatDelay, opts.repeatRate, rep.up);
+						ConsumeRepeat(ctx, NkKey::NK_Key_Up, true, opts.repeatDelay, opts.repeatRate, rep.up);
 					const bool moveDown =
-						ConsumeRepeat(ctx, NkKey::NK_DOWN, true, opts.repeatDelay, opts.repeatRate, rep.down);
+						ConsumeRepeat(ctx, NkKey::NK_Key_Down, true, opts.repeatDelay, opts.repeatRate, rep.down);
 
 					if (moveLeft) {
 						edit.caretByte = NkFindPrevUTF8Index(buf, edit.caretByte);
@@ -1861,11 +1861,11 @@ namespace nkentseu {
 					}
 
 					int32 caretLine = NkFindLineIndexForCaret(lines, lineCount, edit.caretByte);
-					if (ctx.input.IsKeyPressed(NkKey::NK_HOME)) {
+					if (ctx.input.IsKeyPressed(NkKey::NK_Key_Home)) {
 						edit.caretByte = lines[caretLine].start;
 						edit.preferredX = -1.f;
 					}
-					if (ctx.input.IsKeyPressed(NkKey::NK_END)) {
+					if (ctx.input.IsKeyPressed(NkKey::NK_Key_End)) {
 						edit.caretByte = lines[caretLine].end;
 						edit.preferredX = -1.f;
 					}
@@ -1884,9 +1884,9 @@ namespace nkentseu {
 														  targetX, opts.multilineCharSpacing);
 					}
 
-					const bool eraseBack = ConsumeRepeat(ctx, NkKey::NK_BACK, opts.repeatBackspace, opts.repeatDelay,
+					const bool eraseBack = ConsumeRepeat(ctx, NkKey::NK_Key_Back, opts.repeatBackspace, opts.repeatDelay,
 														 opts.repeatRate, rep.backspace);
-					const bool eraseDel = ConsumeRepeat(ctx, NkKey::NK_DELETE, opts.repeatDelete, opts.repeatDelay,
+					const bool eraseDel = ConsumeRepeat(ctx, NkKey::NK_Key_Delete, opts.repeatDelete, opts.repeatDelay,
 														opts.repeatRate, rep.del);
 					if (eraseBack) {
 						int32 newCaret = edit.caretByte;
@@ -1937,7 +1937,7 @@ namespace nkentseu {
 
 					if (opts.allowEnterNewLine && !insertedNewLineFromChars) {
 						const bool addEnter =
-							ConsumeRepeat(ctx, NkKey::NK_ENTER, true, opts.repeatDelay, opts.repeatRate, rep.enter);
+							ConsumeRepeat(ctx, NkKey::NK_Key_Enter, true, opts.repeatDelay, opts.repeatRate, rep.enter);
 						if (addEnter) {
 							int32 newCaret = edit.caretByte;
 							if (NkInsertCharAt(buf, bufSize, edit.caretByte, '\n', &newCaret)) {

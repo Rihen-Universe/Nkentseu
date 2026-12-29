@@ -358,7 +358,7 @@ namespace nkentseu {
 	}
 
 	NkGraphicsApi NkDX12ComputeContext::GetApi() const {
-		return NkGraphicsApi::NK_GFX_API_DX12;
+		return NkGraphicsApi::NK_GraphicsApi_DX12;
 	}
 
 	uint32 NkDX12ComputeContext::GetMaxGroupSizeX() const {

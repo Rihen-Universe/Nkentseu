@@ -173,11 +173,11 @@ namespace nkentseu {
 			// chaque point garde le sien pour le multi-touch.
 			const auto toPhase = [](OH_NativeXComponent_TouchEventType t) {
 				switch (t) {
-					case OH_NATIVEXCOMPONENT_DOWN: return NkTouchPhase::NK_TOUCH_PHASE_BEGAN;
-					case OH_NATIVEXCOMPONENT_MOVE: return NkTouchPhase::NK_TOUCH_PHASE_MOVED;
-					case OH_NATIVEXCOMPONENT_UP: return NkTouchPhase::NK_TOUCH_PHASE_ENDED;
-					case OH_NATIVEXCOMPONENT_CANCEL: return NkTouchPhase::NK_TOUCH_PHASE_CANCELLED;
-					default: return NkTouchPhase::NK_TOUCH_PHASE_STATIONARY;
+					case OH_NATIVEXCOMPONENT_DOWN: return NkTouchPhase::NK_TouchPhase_Began;
+					case OH_NATIVEXCOMPONENT_MOVE: return NkTouchPhase::NK_TouchPhase_Moved;
+					case OH_NATIVEXCOMPONENT_UP: return NkTouchPhase::NK_TouchPhase_Ended;
+					case OH_NATIVEXCOMPONENT_CANCEL: return NkTouchPhase::NK_TouchPhase_Cancelled;
+					default: return NkTouchPhase::NK_TouchPhase_Stationary;
 				}
 			};
 

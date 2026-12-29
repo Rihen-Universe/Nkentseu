@@ -46,6 +46,10 @@ namespace nkentseu {
 			NK_RigPart_Landmarks = 8u,
 			NK_RigPart_Controls = 16u,
 			NK_RigPart_All = 31u,
+			/// (27/12/2026, rig du visage) Les VALEURS des formes seules (pas leurs sommets) : la photo d'un glisser de
+			/// poignee du visage. Avec ~100 formes de 33 306 sommets, une photo « Formes » pese ~40 Mo ; celle-ci 400
+			/// octets. Rendre une photo de valeurs touche NK_RigPart_Shapes (les sommets affiches changent).
+			NK_RigPart_Values = 32u,
 		};
 
 		/**
@@ -64,10 +68,10 @@ namespace nkentseu {
 				NkShapeKeySet shapes;
 				NkVector<NkRigLandmark> landmarks;
 				NkRigTemplate rigTemplate = NkRigTemplate::NK_RigTemplate_Humanoid;
-				/// (08/12/2026, etude-rig-tripo-19, D8) poids par la chaleur : visibilite vers la partie de l'os qui
+				/// (08/12/2026, D8) poids par la chaleur : visibilite vers la partie de l'os qui
 				/// est DANS le volume (NkAutoWeightOptions::innerVisibility). Faux par defaut : la chaleur d'avant.
 				bool weightInnerVisibility = false;
-				/// (08/12/2026, etude-rig-tripo-20, D8) reperes : la profondeur de l'epaule au milieu du corps
+				/// (08/12/2026, D8) reperes : la profondeur de l'epaule au milieu du corps
 				/// (NkAutoRigOptions::landmarksInsideVolume). Faux par defaut : les reperes d'avant.
 				bool landmarksInsideVolume = false;
 				NkVector<NkRigControl> controls;
@@ -512,6 +516,7 @@ namespace nkentseu {
 						NkVector<NkRigLandmark> landmarks;
 						NkVector<NkRigControl> controls;
 						NkRigTemplate rigTemplate = NkRigTemplate::NK_RigTemplate_Humanoid;
+						NkVector<float32> shapeValues; ///< (27/12/2026) NK_RigPart_Values
 				};
 				Photo Capture(const char *label, uint32 parts) const;
 				void Restore(const Photo &p);

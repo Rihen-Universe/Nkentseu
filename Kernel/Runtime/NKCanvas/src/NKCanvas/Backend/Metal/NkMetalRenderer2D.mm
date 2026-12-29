@@ -62,7 +62,7 @@ fragment float4 nk2d_fs(Nk2DOut i [[stage_in]], texture2d<float> tex [[texture(0
 				NkTextureWrap wrap = NkTextureWrap::NK_TextureWrap_Clamp;
 				uint32 width = 0, height = 0;
 				bool vivante = false;
-				uint32 niveaux = 1; // (mips-1) niveaux reduits de la texture (1 = le niveau 0 seul)
+				uint32 niveaux = 1; // niveaux reduits de la texture (1 = le niveau 0 seul)
 		};
 
 		static struct {
@@ -85,7 +85,7 @@ fragment float4 nk2d_fs(Nk2DOut i [[stage_in]], texture2d<float> tex [[texture(0
 				(f == NkTextureFilter::NK_TextureFilter_Nearest) ? MTLSamplerMinMagFilterNearest : MTLSamplerMinMagFilterLinear;
 			sd.minFilter = mm;
 			sd.magFilter = mm;
-			// (mips-1) trilineaire quand la texture a des niveaux ; « au plus proche » les ignore (pixel art net)
+			// trilineaire quand la texture a des niveaux ; « au plus proche » les ignore (pixel art net)
 			sd.mipFilter = (avecNiveaux && f != NkTextureFilter::NK_TextureFilter_Nearest) ? MTLSamplerMipFilterLinear
 																			  : MTLSamplerMipFilterNotMipmapped;
 			MTLSamplerAddressMode a = MTLSamplerAddressModeClampToEdge;
@@ -139,7 +139,7 @@ fragment float4 nk2d_fs(Nk2DOut i [[stage_in]], texture2d<float> tex [[texture(0
 			return (uint32)gMtl2D.entrees.Size();
 		}
 
-		// (mips-1) NkTextureBackend::CreateMips : memes octets que les autres dorsaux (NkBuildMipChain). NON EPROUVE ici
+		// NkTextureBackend::CreateMips : memes octets que les autres dorsaux (NkBuildMipChain). NON EPROUVE ici
 		// (aucune machine Apple) : meme logique que Mtl2DCreer, un replaceRegion par niveau.
 		static uint32 Mtl2DCreerMips(uint32 w, uint32 h, uint32 n, const uint8 *const *niv) {
 			if (!gMtl2D.device || w == 0 || h == 0 || n < 2u || !niv)
@@ -216,7 +216,7 @@ fragment float4 nk2d_fs(Nk2DOut i [[stage_in]], texture2d<float> tex [[texture(0
 		bool NkMetalRenderer2D::Initialize(NkIGraphicsContext *ctx) {
 			if (mIsValid)
 				return false;
-			if (!ctx || ctx->GetApi() != NkGraphicsApi::NK_GFX_API_METAL) {
+			if (!ctx || ctx->GetApi() != NkGraphicsApi::NK_GraphicsApi_Metal) {
 				NK_MTL2D_ERR("contexte Metal requis\n");
 				return false;
 			}
@@ -240,8 +240,8 @@ fragment float4 nk2d_fs(Nk2DOut i [[stage_in]], texture2d<float> tex [[texture(0
 																						   mipmapped:NO];
 				td.usage = MTLTextureUsageShaderRead;
 				id<MTLTexture> blanche = [gMtl2D.device newTextureWithDescriptor:td];
-				const uint32 blanc = 0xFFFFFFFFu;
-				Mtl2DEcrire(blanche, 0, 0, 1, 1, (const uint8 *)&blanc);
+				const uint32 white = 0xFFFFFFFFu;
+				Mtl2DEcrire(blanche, 0, 0, 1, 1, (const uint8 *)&white);
 				mTextureBlanche = blanche ? (void *)CFBridgingRetain(blanche) : nullptr;
 				id<MTLSamplerState> s = Mtl2DSampler(NkTextureFilter::NK_TextureFilter_Linear, NkTextureWrap::NK_TextureWrap_Clamp);
 				mSamplerBlanc = s ? (void *)CFBridgingRetain(s) : nullptr;
@@ -273,7 +273,7 @@ fragment float4 nk2d_fs(Nk2DOut i [[stage_in]], texture2d<float> tex [[texture(0
 			{
 				NkTextureBackend backend{};
 				backend.Create = &Mtl2DCreer;
-				backend.CreateMips = &Mtl2DCreerMips; // (mips-1) non eprouve ici
+				backend.CreateMips = &Mtl2DCreerMips; // non eprouve ici
 				backend.Update = &Mtl2DMettreAJour;
 				backend.Destroy = &Mtl2DDetruire;
 				backend.SetFilter = &Mtl2DFiltre;

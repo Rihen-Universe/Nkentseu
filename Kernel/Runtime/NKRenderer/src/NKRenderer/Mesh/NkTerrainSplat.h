@@ -63,11 +63,11 @@
 // La phrase ci-dessus était vraie à l'heure où elle a été posée. La laisser
 // seule ferait de ce paragraphe exactement ce qu'il dénonce trois écrans plus
 // haut — un commentaire qui ment sur le code — simplement dans l'autre sens.
-// `NkTerrainSable.{h,cpp}` porte le champ de hauteur déformable et la relaxation
+// `NkTerrainSand.{h,cpp}` porte le champ de hauteur déformable et la relaxation
 // à l'angle de repos ; banc `NkSableCheck`, 35 critères, 0 rouge.
 // **Les deux ne se remplacent pas, et CELUI-CI RENSEIGNE L'AUTRE** : c'est le
 // poids de `NK_TerrainCouche_Roche` produit ici qui interdit le creusement là-bas
-// (`NkSableDeformabiliteDepuisPoids` : `déformabilité = 1 - w[ROCHE]`).
+// (`NkSandDeformabilityFromWeights` : `déformabilité = 1 - w[ROCHE]`).
 // ⚠️ Et c'est bien la couche **2**. Un lot de travail a demandé « la roche,
 // couche 0 dominante » : coder cet énoncé aurait rendu l'HERBE indéformable et
 // la ROCHE molle, avec un banc tout vert. L'énumération ci-dessous fait foi, et
@@ -88,18 +88,18 @@ namespace nkentseu {
 		// ensuite réconcilier avec celui-là.
 		// ⚠️ NON TRANCHÉ : ces quatre matières, leur ordre, et toute couleur
 		// d'aperçu sont les yeux de Rodolf. Adopté ≠ décidé.
-		enum NkTerrainCouche : uint8 {
-			NK_TerrainCouche_Herbe = 0, // Grass
-			NK_TerrainCouche_Terre = 1, // Dirt — c'est ici que « le sable » atterrit, COMME COUCHE
-			NK_TerrainCouche_Roche = 2, // Rock
-			NK_TerrainCouche_Neige = 3, // Snow
+		enum NkTerrainLayer : uint8 {
+			NK_TerrainLayer_Grass = 0, // Grass
+			NK_TerrainLayer_Dirt = 1, // Dirt — c'est ici que « le sable » atterrit, COMME COUCHE
+			NK_TerrainLayer_Rock = 2, // Rock
+			NK_TerrainLayer_Snow = 3, // Snow
 		};
 
 		// Un jeu de quatre poids. `w[NK_TERRAIN_*]`, somme = 1.
-		struct NkTerrainPoids {
+		struct NkTerrainWeights {
 				float32 w[4] = {1.f, 0.f, 0.f, 0.f};
 
-				float32 Somme() const {
+				float32 Sum() const {
 					return w[0] + w[1] + w[2] + w[3];
 				}
 				uint8 Dominante() const {
@@ -121,7 +121,7 @@ namespace nkentseu {
 
 				// ── LES ALTITUDES SONT DES FRACTIONS, JAMAIS DES UNITÉS ─────
 				// Un seuil en unités de monde se périmerait dès qu'on change
-				// `hauteurParNiveau`, et se mettrait à crier rouge sur un
+				// `heightPerLevel`, et se mettrait à crier rouge sur un
 				// montage correct. Ce sont des fractions de l'étendue RÉELLE
 				// (hMin..hMax) du terrain mesuré.
 				float32 fracTerre0 = 0.05f; // fin du règne de la terre : début de transition
@@ -163,7 +163,7 @@ namespace nkentseu {
 		// `hMin`/`hMax` sont l'étendue MESURÉE du terrain. Si elle est nulle
 		// (terrain plat), les deux transitions s'effondrent : règle posée,
 		// fNeige = 0 et fTerre = 1, donc wTerre = reste.
-		NkTerrainPoids NkTerrainPoidsDepuisPente(float32 angleDeg, float32 hauteur, float32 hMin,
+		NkTerrainWeights NkTerrainWeightsFromSlope(float32 angleDeg, float32 height, float32 hMin,
 												 float32 hMax, const NkTerrainSplatParams &p);
 
 		// Calcule les poids de CHAQUE sommet du maillage, dans l'ordre des
@@ -171,8 +171,8 @@ namespace nkentseu {
 		// L'angle vient de la normale du sommet : acos(clamp(n.y, -1, 1)).
 		// `hMin`/`hMax` sont mesurés sur le maillage lui-même : un seuil dérivé
 		// du terrain qu'il juge, jamais recopié.
-		NkTerrainStatut NkTerrainPoidsDuMaillage(const NkEditMesh &mesh, const NkTerrainSplatParams &p,
-												 NkVector<NkTerrainPoids> &out);
+		NkTerrainStatus NkTerrainMeshWeights(const NkEditMesh &mesh, const NkTerrainSplatParams &p,
+												 NkVector<NkTerrainWeights> &out);
 
 		// ── LA SPLATMAP, AU FORMAT QUE LE NUANCEUR DÉCLARE ──────────────────
 		// RGBA8 : R = herbe, G = terre, B = roche, A = neige — l'ordre de
@@ -182,11 +182,11 @@ namespace nkentseu {
 		// propriété du FORMAT, pas de la loi — et c'est précisément pourquoi le
 		// nuanceur renormalise à la lecture (l.20-21) et pourquoi le contrôle
 		// « somme = 1 » se mesure sur les poids FLOTTANTS, en amont.
-		// `outSomme255Max`, quand il est fourni, reçoit le plus grand écart à
+		// `outSum255Max`, quand il est fourni, reçoit le plus grand écart à
 		// 255 constaté : l'erreur de quantification, mesurée au lieu d'être
 		// supposée.
-		NkTerrainStatut NkTerrainSplatmapDepuisPoids(const NkTerrainPoids *poids, uint32 N, uint32 M,
-													 NkImage &out, uint32 *outSomme255Max = nullptr);
+		NkTerrainStatus NkTerrainSplatmapFromWeights(const NkTerrainWeights *weights, uint32 N, uint32 M,
+													 NkImage &out, uint32 *outSum255Max = nullptr);
 
 	} // namespace renderer
 } // namespace nkentseu

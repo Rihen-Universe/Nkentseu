@@ -21,7 +21,7 @@ namespace nkentseu {
 			}
 		} // namespace
 
-		bool NkSculptMasqueIgnore() noexcept {
+		bool NkSculptMaskIgnored() noexcept {
 			static const bool sIgnore = []() {
 				const char *v = std::getenv("NK_MASQUE_IGNORE");
 				return v && v[0] && v[0] != '0';
@@ -254,12 +254,12 @@ namespace nkentseu {
 				add.Resize(vc);
 				for (uint32 i = 0; i < vc; ++i)
 					add[i] = 0.f;
-				uint32 groupesTouches = 0;
+				uint32 touchedGroups = 0;
 				for (uint32 g = 0; g < vc; ++g) {
 					if (gCnt[g] == 0)
 						continue;
 					float32 acc = 0.f;
-					bool touche = false;
+					bool hit = false;
 					for (uint32 p = 0; p < count; ++p) {
 						const NkSculptPoint &pt = points[p];
 						const float32 r = (pt.radius > 0.f) ? pt.radius : brush.radius;
@@ -278,15 +278,15 @@ namespace nkentseu {
 						if (w == 0.f)
 							continue;
 						acc += w;
-						touche = true;
+						hit = true;
 					}
-					if (touche) {
+					if (hit) {
 						add[g] = acc;
-						++groupesTouches;
+						++touchedGroups;
 					}
 				}
-				out.groupsInRadius = groupesTouches;
-				if (groupesTouches == 0)
+				out.groupsInRadius = touchedGroups;
+				if (touchedGroups == 0)
 					return out; // aucun octet ecrit, masque compris
 				mesh.MaskEnsure();
 				uint32 poses = 0;
@@ -295,17 +295,17 @@ namespace nkentseu {
 					const uint32 c = canon[i];
 					if (c >= vc || add[c] == 0.f)
 						continue;
-					const float32 avant = mesh.vertMask[i];
-					float32 apres = avant + add[c];
-					if (apres < 0.f)
-						apres = 0.f;
-					if (apres > 1.f)
-						apres = 1.f;
-					if (apres == avant)
+					const float32 before = mesh.vertMask[i];
+					float32 after = before + add[c];
+					if (after < 0.f)
+						after = 0.f;
+					if (after > 1.f)
+						after = 1.f;
+					if (after == before)
 						continue; // deja sature : ne pas compter un sommet qui n'a pas change
-					mesh.vertMask[i] = apres;
+					mesh.vertMask[i] = after;
 					++poses;
-					const float32 m = (apres > avant) ? (apres - avant) : (avant - apres);
+					const float32 m = (after > before) ? (after - before) : (before - after);
 					if (m > maxDelta)
 						maxDelta = m;
 				}
@@ -418,8 +418,8 @@ namespace nkentseu {
 				const uint32 c = canon[i];
 				if (c >= vc)
 					continue;
-				const NkVec3f &dBrut = disp[c];
-				if (dBrut.x == 0.f && dBrut.y == 0.f && dBrut.z == 0.f)
+				const NkVec3f &dRaw = disp[c];
+				if (dRaw.x == 0.f && dRaw.y == 0.f && dRaw.z == 0.f)
 					continue;
 				// ── LE MASQUE PROTEGE, ET IL PROTEGE **TOUTES** LES BROSSES ────────
 				// Ici, au SEUL point d'ecriture des positions : toute primitive --
@@ -436,8 +436,8 @@ namespace nkentseu {
 				// banc qui disent « le masque protege » DOIVENT alors rougir ; sans
 				// ce negatif, ils pourraient etre verts pour une autre raison (un
 				// trait qui rate le maillage rend aussi « rien n'a bouge »).
-				const float32 protege = NkSculptMasqueIgnore() ? 0.f : mesh.MaskAt(i);
-				const NkVec3f d = (protege > 0.f) ? dBrut * (1.f - protege) : dBrut;
+				const float32 protege = NkSculptMaskIgnored() ? 0.f : mesh.MaskAt(i);
+				const NkVec3f d = (protege > 0.f) ? dRaw * (1.f - protege) : dRaw;
 				if (d.x == 0.f && d.y == 0.f && d.z == 0.f)
 					continue; // entierement protege : ce sommet ne compte pas comme deplace
 				mesh.verts[i].pos = mesh.verts[i].pos + d;

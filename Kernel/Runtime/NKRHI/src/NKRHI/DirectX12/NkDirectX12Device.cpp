@@ -9,7 +9,7 @@
 #include "NKRHI/Core/NkGpuPolicy.h"
 #include "NKContainers/Functional/NkFunction.h"
 #include "NKLogger/NkLog.h"
-#include "NKRHI/Core/NkLiaisonsOrphelines.h" // (02/12/2026, trr23)
+#include "NKRHI/Core/NkOrphanBindings.h" // (02/12/2026, trr23)
 #include "NKMemory/NkAllocator.h"
 #include "NKSL/ShaderConvert/NkShaderConvert.h" // NkShaderCache : cache du DXIL/DXBC compilé
 #include <cstring>
@@ -119,7 +119,7 @@ namespace nkentseu {
 	// =============================================================================
 #ifdef NK_HAS_DXC
 	namespace {
-		bool NkDxcDisponible(); // (trr21) defini plus bas, avec NkDxcCompileHLSL
+		bool NkDxcAvailable(); // (trr21) defini plus bas, avec NkDxcCompileHLSL
 	}
 #endif
 
@@ -130,9 +130,9 @@ namespace nkentseu {
 		// l'echec venait 4 minutes plus tard (banc temps-reel-realiste-21_mesures/outils/dx12_refus.sh). NK_DISABLE_DXC
 		// (outil de banc : FXC voulu) garde l'ancien chemin. Rien n'est encore cree ici : rien a liberer.
 		{
-			char coupe[4];
-			const bool fxcVoulu = GetEnvironmentVariableA("NK_DISABLE_DXC", coupe, (DWORD)sizeof(coupe)) > 0;
-			if (!fxcVoulu && !NkDxcDisponible()) {
+			char cut[4];
+			const bool fxcWanted = GetEnvironmentVariableA("NK_DISABLE_DXC", cut, (DWORD)sizeof(cut)) > 0;
+			if (!fxcWanted && !NkDxcAvailable()) {
 				NK_DX12_ERR("le device DX12 REFUSE de demarrer : DXC introuvable (voir DXC INTROUVABLE ci-dessus).\n");
 				return false;
 			}
@@ -1350,9 +1350,9 @@ namespace nkentseu {
 		// ci-dessous declare `{w, h}` en TEXELS (c'est ce que D3D12 attend pour un
 		// format BC, avec RowPitch en octets d'une rangee de blocs). Corriger un cote
 		// sans l'autre redonne un plantage ou une image decalee.
-		const bool blocs = NkFormatIsBlockCompressed(it->desc.format);
+		const bool blocks = NkFormatIsBlockCompressed(it->desc.format);
 		uint32 bw = 1, bh = 1;
-		if (blocs) {
+		if (blocks) {
 			NkFormatBlockDim(it->desc.format, bw, bh);
 			if (bw == 0)
 				bw = 1;
@@ -1376,11 +1376,11 @@ namespace nkentseu {
 		// l'autre : la premiere lisait hors du tampon SOURCE (plantage CPU dans
 		// memmove), celle-ci declare au GPU une region que le format interdit
 		// (plantage dans D3D12Core, pendant la copie). Il fallait les deux.
-		const uint32 wAlign = blocs ? (((w + bw - 1) / bw) * bw) : w;
-		const uint32 hAlign = blocs ? (((h + bh - 1) / bh) * bh) : h;
+		const uint32 wAlign = blocks ? (((w + bw - 1) / bw) * bw) : w;
+		const uint32 hAlign = blocks ? (((h + bh - 1) / bh) * bh) : h;
 		uint32 rp = rowPitch > 0 ? rowPitch : NkFormatRowPitch(it->desc.format, w);
 		// Rangees a recopier : de BLOCS si le format est par blocs, de pixels sinon.
-		const uint32 rowCount = blocs ? ((h + bh - 1) / bh) : h;
+		const uint32 rowCount = blocks ? ((h + bh - 1) / bh) : h;
 		// RowPitch du placed-footprint aligné sur 256 (D3D12_TEXTURE_DATA_PITCH_ALIGNMENT),
 		// sinon CopyTextureRegion -> faute GPU -> "Removing Device".
 		const uint32 kPitchAlign = 256u;
@@ -1507,7 +1507,7 @@ namespace nkentseu {
 		}
 
 		// (02/12/2026, trr21, 03 h 25) LE CHARGEMENT DE DXC, une fois par processus, sorti de NkDxcCompileHLSL pour que
-		// NkDirectX12Device::Initialize refuse TOT le device sans elle (NkDxcDisponible) : le premier jet laissait FXC tenter
+		// NkDirectX12Device::Initialize refuse TOT le device sans elle (NkDxcAvailable) : le premier jet laissait FXC tenter
 		// chaque nuanceur, 4 minutes avant l'echec (banc dx12_refus.sh, 03 h 11). Rend DxcCreateInstance, ou nullptr.
 		static NkDxcCreateInstanceFn NkDxcCharger() {
 			static NkDxcCreateInstanceFn createInstance = nullptr;
@@ -1522,31 +1522,31 @@ namespace nkentseu {
 				// Arbitrage du coordinateur, 02/12. Sans la DLL : le message DXC INTROUVABLE (une fois), puis l'ancien repli
 				// FXC, qui refuse les nuanceurs PBR (X4510, 16 echantillonneurs au plus). Banc :
 				// Tests/agents_14-10/temps-reel-realiste-21_mesures/outils/dx12_refus.sh.
-				// Ce qui etait la (noge-rendu-3, 02/12/2026), garde pour memoire :
+				// Ce qui etait la (02/12/2026), garde pour memoire :
 				//   HMODULE dll = LoadLibraryA("dxcompiler.dll");
 				//   si echec : NK_DXCOMPILER=<chemin complet>, puis %VULKAN_SDK%\Bin\dxcompiler.dll (LoadLibraryExA,
 				//   LOAD_WITH_ALTERED_SEARCH_PATH) ; sans eux, FXC.
 				HMODULE dll = nullptr;
-				char cheminDxc[MAX_PATH];
-				cheminDxc[0] = '\0';
-				const DWORD n = GetModuleFileNameA(nullptr, cheminDxc, (DWORD)sizeof(cheminDxc));
-				DWORD dossier = 0; // longueur du dossier de l'exe, separateur compris
-				if (n > 0 && n < (DWORD)sizeof(cheminDxc)) {
+				char dxcPath[MAX_PATH];
+				dxcPath[0] = '\0';
+				const DWORD n = GetModuleFileNameA(nullptr, dxcPath, (DWORD)sizeof(dxcPath));
+				DWORD folder = 0; // longueur du dossier de l'exe, separateur compris
+				if (n > 0 && n < (DWORD)sizeof(dxcPath)) {
 					for (DWORD i = 0; i < n; ++i)
-						if (cheminDxc[i] == '\\' || cheminDxc[i] == '/')
-							dossier = i + 1;
+						if (dxcPath[i] == '\\' || dxcPath[i] == '/')
+							folder = i + 1;
 				}
-				const char *nomDll = "dxcompiler.dll";
+				const char *dllName = "dxcompiler.dll";
 				DWORD k = 0;
-				while (nomDll[k] != '\0')
+				while (dllName[k] != '\0')
 					++k;
-				if (dossier > 0 && dossier + k < (DWORD)sizeof(cheminDxc)) {
+				if (folder > 0 && folder + k < (DWORD)sizeof(dxcPath)) {
 					for (DWORD i = 0; i <= k; ++i)
-						cheminDxc[dossier + i] = nomDll[i];
+						dxcPath[folder + i] = dllName[i];
 					// LOAD_WITH_ALTERED_SEARCH_PATH : les dependances de la DLL se cherchent d'abord dans SON dossier.
-					dll = LoadLibraryExA(cheminDxc, nullptr, LOAD_WITH_ALTERED_SEARCH_PATH);
+					dll = LoadLibraryExA(dxcPath, nullptr, LOAD_WITH_ALTERED_SEARCH_PATH);
 				} else {
-					cheminDxc[0] = '\0';
+					dxcPath[0] = '\0';
 				}
 				if (dll)
 					createInstance = (NkDxcCreateInstanceFn)GetProcAddress(dll, "DxcCreateInstance");
@@ -1557,13 +1557,13 @@ namespace nkentseu {
 								"depot), puis reconstruire l'application avec Jenga : son postbuild copie dxcompiler.dll, "
 								"dxil.dll et leurs licences a cote de l'executable (Tools\\Dxc\\copier_dxc.py). Ou lancer "
 								"avec --backend=vulkan.\n",
-								cheminDxc[0] ? cheminDxc : "dxcompiler.dll (dossier de l'executable inconnu)");
+								dxcPath[0] ? dxcPath : "dxcompiler.dll (dossier de l'executable inconnu)");
 			}
 			return createInstance;
 		}
 
 		// (trr21) vrai si la DXC a cote de l'executable se charge (le message DXC INTROUVABLE, sinon, une fois)
-		bool NkDxcDisponible() {
+		bool NkDxcAvailable() {
 			return NkDxcCharger() != nullptr;
 		}
 
@@ -1572,7 +1572,7 @@ namespace nkentseu {
 		// CreateGraphicsPipelineState E_INVALIDARG, la scene ne se peint pas (NogeDemo DX12 dans Build, cache du 02/12
 		// 00 h 07 : 69 blobs FXC ; banc des stries, 03 h 39). Vrai si le blob est un conteneur DXBC qui porte une partie
 		// « DXIL » (ce que DXC produit) ; faux pour le DXBC de FXC (parties SHEX / SHDR) ou un blob illisible.
-		bool NkBlobEstDxil(const uint8 *p, usize n) {
+		bool NkBlobIsDxil(const uint8 *p, usize n) {
 			if (!p || n < 32u || p[0] != 'D' || p[1] != 'X' || p[2] != 'B' || p[3] != 'C')
 				return false;
 			const uint32 parts = (uint32)p[28] | ((uint32)p[29] << 8) | ((uint32)p[30] << 16) | ((uint32)p[31] << 24);
@@ -1721,8 +1721,8 @@ namespace nkentseu {
 						// (trr21) un DXBC de FXC range sous la cle du DXIL par un exe d'avant le 02/12 : ignore, recompile
 						// par DXC et reecrit (le cache se guerit seul). Sans DXC (NK_DISABLE_DXC), l'ancien chemin.
 						static uint32 sIgnores = 0;
-						if (NkDxcDisponible() &&
-							!NkBlobEstDxil((const uint8 *)cached.binary.Data(), (usize)cached.binary.Size())) {
+						if (NkDxcAvailable() &&
+							!NkBlobIsDxil((const uint8 *)cached.binary.Data(), (usize)cached.binary.Size())) {
 							if (sIgnores++ == 0)
 								NK_DX12_ERR("cache des nuanceurs : un DXBC de FXC sous la cle du DXIL (exe d'avant le "
 											"02/12/2026) ; ignore, recompile par DXC et reecrit.\n");
@@ -2363,7 +2363,7 @@ namespace nkentseu {
 		}
 		if (!lists.empty())
 			mGraphicsQueue->ExecuteCommandLists((UINT)lists.size(), lists.Data());
-		VerifierRetrait("Submit (ExecuteCommandLists)", S_OK); // (trr23) un retrait ne reste pas muet
+		CheckRemoval("Submit (ExecuteCommandLists)", S_OK); // (trr23) un retrait ne reste pas muet
 		if (fence.IsValid()) {
 			auto it = mFences.Find(fence.id);
 			if (it) {
@@ -3061,7 +3061,7 @@ namespace nkentseu {
 		const UINT syncInterval = mVsync ? 1u : 0u;
 		const UINT flags = (!mVsync && mAllowTearing && mTearingSupported) ? DXGI_PRESENT_ALLOW_TEARING : 0u;
 		HRESULT phr = mSwapchain->Present(syncInterval, flags);
-		VerifierRetrait("Present", phr); // (trr23) l'erreur nommee de NkIDevice
+		CheckRemoval("Present", phr); // (trr23) l'erreur nommee de NkIDevice
 		if (FAILED(phr)) {
 			HRESULT rr = mDevice ? mDevice->GetDeviceRemovedReason() : 0;
 			NK_DX12_ERR("Present FAILED hr=0x%X deviceRemovedReason=0x%X\n", (unsigned)phr, (unsigned)rr);
@@ -3163,9 +3163,9 @@ namespace nkentseu {
 		mFrameData[mFrameIndex].WaitAndReset(mGraphicsQueue.Get());
 		ResetDescriptorRingForFrame(mFrameIndex); // ring de descripteurs : nouvelle frame
 		// (15/12/2026, A3) le chrono GPU : la barriere de cette image est passee, sa tranche est lue puis rouverte
-		if (mChronoTas) {
-			ChronoRecolter(mFrameIndex);
-			mChronoArme[mFrameIndex] = true;
+		if (mChronoHeap) {
+			ChronoCollect(mFrameIndex);
+			mChronoArmed[mFrameIndex] = true;
 		}
 		frame.frameIndex = mFrameIndex;
 		frame.frameNumber = mFrameNumber;
@@ -3174,13 +3174,13 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	// (15/12/2026, rendu-tr-socle-3, A3) LE CHRONO GPU DX12 (modele : NkVulkanDevice::VkChronoEcrire / ChronoRecolter)
+	// (15/12/2026, A3) LE CHRONO GPU DX12 (modele : NkVulkanDevice::VkChronoEcrire / ChronoCollect)
 	// =============================================================================
-	bool NkDirectX12Device::Dx12ChronoEcrire(ID3D12GraphicsCommandList *cl, uint32 idx, uint32 *tranche) {
+	bool NkDirectX12Device::Dx12ChronoWrite(ID3D12GraphicsCommandList *cl, uint32 idx, uint32 *slice) {
 		const uint32 k = idx >> 1;
 		if (cl == nullptr || k >= kNkDx12Chronos || mChronoRefuse || !mDevice || !mGraphicsQueue)
 			return false;
-		if (!mChronoTas) {
+		if (!mChronoHeap) {
 			// la premiere demande cree le tas et le tampon de relecture ; la mesure commence a l'image suivante
 			UINT64 freq = 0;
 			D3D12_QUERY_HEAP_DESC qh{};
@@ -3198,94 +3198,94 @@ namespace nkentseu {
 			rd.SampleDesc = {1, 0};
 			rd.Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
 			if (FAILED(mGraphicsQueue->GetTimestampFrequency(&freq)) || freq == 0 ||
-				FAILED(mDevice->CreateQueryHeap(&qh, IID_PPV_ARGS(&mChronoTas))) ||
+				FAILED(mDevice->CreateQueryHeap(&qh, IID_PPV_ARGS(&mChronoHeap))) ||
 				FAILED(mDevice->CreateCommittedResource(&hp, D3D12_HEAP_FLAG_NONE, &rd, D3D12_RESOURCE_STATE_COPY_DEST, nullptr,
-														IID_PPV_ARGS(&mChronoRelecture)))) {
-				mChronoTas.Reset();
-				mChronoRelecture.Reset();
+														IID_PPV_ARGS(&mChronoReadback)))) {
+				mChronoHeap.Reset();
+				mChronoReadback.Reset();
 				mChronoRefuse = true;
 				NK_DX12_LOG("chrono GPU absent : tas de requetes TIMESTAMP refuse (frequence %llu)\n", (unsigned long long)freq);
 				return false;
 			}
 			mChronoNsParTic = 1e9 / (float64)freq;
 			for (uint32 f = 0; f < MAX_FRAMES; ++f)
-				mChronoArme[f] = false;
+				mChronoArmed[f] = false;
 			return false;
 		}
 		const uint32 f = mFrameIndex;
-		if (!mChronoArme[f])
+		if (!mChronoArmed[f])
 			return false;
 		const uint64 bit = 1ull << k;
-		const bool fin = (idx & 1u) != 0u;
-		if (fin ? ((mChronoFins[f] & bit) || !(mChronoDebuts[f] & bit)) : (mChronoDebuts[f] & bit))
+		const bool end = (idx & 1u) != 0u;
+		if (end ? ((mChronoEnds[f] & bit) || !(mChronoBegins[f] & bit)) : (mChronoBegins[f] & bit))
 			return false;
-		cl->EndQuery(mChronoTas.Get(), D3D12_QUERY_TYPE_TIMESTAMP, f * kNkDx12Chronos * 2u + idx);
-		if (fin)
-			mChronoFins[f] |= bit;
+		cl->EndQuery(mChronoHeap.Get(), D3D12_QUERY_TYPE_TIMESTAMP, f * kNkDx12Chronos * 2u + idx);
+		if (end)
+			mChronoEnds[f] |= bit;
 		else
-			mChronoDebuts[f] |= bit;
-		if (tranche)
-			*tranche = f;
+			mChronoBegins[f] |= bit;
+		if (slice)
+			*slice = f;
 		return true;
 	}
 
-	void NkDirectX12Device::Dx12ChronoResoudre(ID3D12GraphicsCommandList *cl, uint32 tranche, const uint64 masque[2]) {
-		if (cl == nullptr || !mChronoTas || !mChronoRelecture || tranche >= MAX_FRAMES)
+	void NkDirectX12Device::Dx12ChronoResolve(ID3D12GraphicsCommandList *cl, uint32 slice, const uint64 mask[2]) {
+		if (cl == nullptr || !mChronoHeap || !mChronoReadback || slice >= MAX_FRAMES)
 			return;
 		// des suites contigues de requetes ecrites par CE tampon : une resolution chacune (jamais une requete non ecrite)
-		const uint32 base = tranche * kNkDx12Chronos * 2u;
+		const uint32 base = slice * kNkDx12Chronos * 2u;
 		uint32 i = 0;
 		while (i < kNkDx12Chronos * 2u) {
-			if (!(masque[i >> 6] & (1ull << (i & 63u)))) {
+			if (!(mask[i >> 6] & (1ull << (i & 63u)))) {
 				++i;
 				continue;
 			}
 			uint32 j = i;
-			while (j < kNkDx12Chronos * 2u && (masque[j >> 6] & (1ull << (j & 63u))))
+			while (j < kNkDx12Chronos * 2u && (mask[j >> 6] & (1ull << (j & 63u))))
 				++j;
-			cl->ResolveQueryData(mChronoTas.Get(), D3D12_QUERY_TYPE_TIMESTAMP, base + i, j - i, mChronoRelecture.Get(),
+			cl->ResolveQueryData(mChronoHeap.Get(), D3D12_QUERY_TYPE_TIMESTAMP, base + i, j - i, mChronoReadback.Get(),
 								 (UINT64)(base + i) * sizeof(UINT64));
 			for (uint32 q = i; q < j; ++q)
-				mChronoResolus[tranche][q >> 6] |= 1ull << (q & 63u);
+				mChronoResolved[slice][q >> 6] |= 1ull << (q & 63u);
 			i = j;
 		}
 	}
 
-	void NkDirectX12Device::ChronoRecolter(uint32 tranche) {
-		if (tranche >= MAX_FRAMES || !mChronoArme[tranche] || !mChronoRelecture)
+	void NkDirectX12Device::ChronoCollect(uint32 slice) {
+		if (slice >= MAX_FRAMES || !mChronoArmed[slice] || !mChronoReadback)
 			return;
-		const uint64 complets = mChronoDebuts[tranche] & mChronoFins[tranche];
-		const uint32 base = tranche * kNkDx12Chronos * 2u;
+		const uint64 complets = mChronoBegins[slice] & mChronoEnds[slice];
+		const uint32 base = slice * kNkDx12Chronos * 2u;
 		if (complets != 0) {
 			D3D12_RANGE lu{(SIZE_T)base * sizeof(UINT64), (SIZE_T)(base + kNkDx12Chronos * 2u) * sizeof(UINT64)};
 			void *p = nullptr;
-			if (SUCCEEDED(mChronoRelecture->Map(0, &lu, &p)) && p) {
+			if (SUCCEEDED(mChronoReadback->Map(0, &lu, &p)) && p) {
 				const UINT64 *v = (const UINT64 *)p + base;
 				for (uint32 k = 0; k < kNkDx12Chronos; ++k) {
 					const uint32 q0 = 2u * k, q1 = 2u * k + 1u;
-					const bool resolus = (mChronoResolus[tranche][q0 >> 6] & (1ull << (q0 & 63u))) &&
-										 (mChronoResolus[tranche][q1 >> 6] & (1ull << (q1 & 63u)));
-					if (!(complets & (1ull << k)) || !resolus || v[q1] < v[q0])
+					const bool resolved = (mChronoResolved[slice][q0 >> 6] & (1ull << (q0 & 63u))) &&
+										 (mChronoResolved[slice][q1 >> 6] & (1ull << (q1 & 63u)));
+					if (!(complets & (1ull << k)) || !resolved || v[q1] < v[q0])
 						continue;
-					if (mChronoResN[k] == kNkDx12ChronoAnneau) { // plein : le plus ancien est perdu
-						mChronoResLu[k] = (mChronoResLu[k] + 1u) % kNkDx12ChronoAnneau;
+					if (mChronoResN[k] == kNkDx12ChronoRing) { // plein : le plus ancien est perdu
+						mChronoResLu[k] = (mChronoResLu[k] + 1u) % kNkDx12ChronoRing;
 						--mChronoResN[k];
 					}
-					const uint32 s = (mChronoResLu[k] + mChronoResN[k]) % kNkDx12ChronoAnneau;
+					const uint32 s = (mChronoResLu[k] + mChronoResN[k]) % kNkDx12ChronoRing;
 					// t0 converti seul, la duree a part : un grand compteur de tics ne mange pas la precision de l'ecart
 					mChronoRes[k][s][0] = (uint64)((float64)v[q0] * mChronoNsParTic);
 					mChronoRes[k][s][1] = mChronoRes[k][s][0] + (uint64)((float64)(v[q1] - v[q0]) * mChronoNsParTic);
 					++mChronoResN[k];
 				}
-				D3D12_RANGE rien{0, 0};
-				mChronoRelecture->Unmap(0, &rien);
+				D3D12_RANGE nothing{0, 0};
+				mChronoReadback->Unmap(0, &nothing);
 			}
 		}
-		mChronoArme[tranche] = false;
-		mChronoDebuts[tranche] = 0;
-		mChronoFins[tranche] = 0;
-		mChronoResolus[tranche][0] = 0;
-		mChronoResolus[tranche][1] = 0;
+		mChronoArmed[slice] = false;
+		mChronoBegins[slice] = 0;
+		mChronoEnds[slice] = 0;
+		mChronoResolved[slice][0] = 0;
+		mChronoResolved[slice][1] = 0;
 	}
 
 	bool NkDirectX12Device::GetTimestampResult(uint32 index, uint64 &t0, uint64 &t1) {
@@ -3294,7 +3294,7 @@ namespace nkentseu {
 		const uint32 s = mChronoResLu[index];
 		t0 = mChronoRes[index][s][0];
 		t1 = mChronoRes[index][s][1];
-		mChronoResLu[index] = (s + 1u) % kNkDx12ChronoAnneau;
+		mChronoResLu[index] = (s + 1u) % kNkDx12ChronoRing;
 		--mChronoResN[index];
 		return true;
 	}
@@ -3332,7 +3332,7 @@ namespace nkentseu {
 
 		mCaps.tessellationShaders = true;
 		mCaps.geometryShaders = true;
-		mCaps.computeShaders = NkDeviceInitComputeEnabledForApi(mInit, NkGraphicsApi::NK_GFX_API_DX12);
+		mCaps.computeShaders = NkDeviceInitComputeEnabledForApi(mInit, NkGraphicsApi::NK_GraphicsApi_DX12);
 		mCaps.drawIndirect = true;
 		mCaps.multiViewport = true;
 		mCaps.independentBlend = true;
@@ -3410,63 +3410,63 @@ namespace nkentseu {
 		return it ? it->uavIdx : UINT_MAX;
 	}
 
-	// (02/12/2026, trr23) LES LIAISONS ORPHELINES (NkLiaisonsOrphelines.h) -------------------------------------------
-	UINT NkDirectX12Device::LiaisonOrpheline(const char *quoi, uint64 id, UINT nul) {
-		if (NkRhiLiaisonsMutation())
+	// (02/12/2026, trr23) LES LIAISONS ORPHELINES (NkOrphanBindings.h) -------------------------------------------
+	UINT NkDirectX12Device::OrphanBinding(const char *what, uint64 id, UINT isNull) {
+		if (NkRhiBindingMutation())
 			return UINT_MAX; // la contre-epreuve du banc : le comportement d'avant (rien de copie, le bloc garde l'ancien)
-		++mLiaisonsOrphelines;
-		if (mLiaisonsOrphelines <= kNkRhiLiaisonsJournalMax)
+		++mOrphanBindings;
+		if (mOrphanBindings <= kNkRhiBindingLogMax)
 			NK_DX12_ERR("LIAISON ORPHELINE : %s #%llu detruit(e) encore lie(e) : descripteur nul a la place (%llu en tout)\n",
-						quoi, (unsigned long long)id, (unsigned long long)mLiaisonsOrphelines);
-		return nul;
+						what, (unsigned long long)id, (unsigned long long)mOrphanBindings);
+		return isNull;
 	}
 
-	UINT NkDirectX12Device::SrvTextureLiee(uint64 id) {
+	UINT NkDirectX12Device::SrvBoundTexture(uint64 id) {
 		auto it = mTextures.Find(id);
-		return it ? it->srvIdx : LiaisonOrpheline("texture (SRV)", id, mNullSrvIdx);
+		return it ? it->srvIdx : OrphanBinding("texture (SRV)", id, mNullSrvIdx);
 	}
 
-	UINT NkDirectX12Device::UavTextureLiee(uint64 id) {
+	UINT NkDirectX12Device::UavBoundTexture(uint64 id) {
 		auto it = mTextures.Find(id);
-		return it ? it->uavIdx : LiaisonOrpheline("texture (UAV)", id, mNullUavIdx);
+		return it ? it->uavIdx : OrphanBinding("texture (UAV)", id, mNullUavIdx);
 	}
 
-	UINT NkDirectX12Device::CbvBufferLie(uint64 id) {
+	UINT NkDirectX12Device::CbvBoundBuffer(uint64 id) {
 		auto it = mBuffers.Find(id);
-		return it ? it->cbvIdx : LiaisonOrpheline("tampon (CBV)", id, mDefaultCbvIdx);
+		return it ? it->cbvIdx : OrphanBinding("tampon (CBV)", id, mDefaultCbvIdx);
 	}
 
-	UINT NkDirectX12Device::SrvBufferLie(uint64 id) {
+	UINT NkDirectX12Device::SrvBoundBuffer(uint64 id) {
 		auto it = mBuffers.Find(id);
-		return it ? it->srvIdx : LiaisonOrpheline("tampon (SRV)", id, mNullSrvIdx);
+		return it ? it->srvIdx : OrphanBinding("tampon (SRV)", id, mNullSrvIdx);
 	}
 
-	UINT NkDirectX12Device::UavBufferLie(uint64 id) {
+	UINT NkDirectX12Device::UavBoundBuffer(uint64 id) {
 		auto it = mBuffers.Find(id);
-		return it ? it->uavIdx : LiaisonOrpheline("tampon (UAV)", id, mNullUavIdx);
+		return it ? it->uavIdx : OrphanBinding("tampon (UAV)", id, mNullUavIdx);
 	}
 
-	bool NkDirectX12Device::FramebufferUtilisable(uint64 fbId) {
+	bool NkDirectX12Device::FramebufferUsable(uint64 fbId) {
 		auto *fb = mFramebuffers.Find(fbId);
 		if (!fb)
 			return false;
-		if (NkRhiLiaisonsMutation())
+		if (NkRhiBindingMutation())
 			return true;
 		for (UINT i = 0; i < fb->rtvCount && i < 8; ++i)
 			if (fb->colorTexIds[i] != 0 && !mTextures.Find(fb->colorTexIds[i])) {
-				LiaisonOrpheline("cible de couleur (passe refusee)", fb->colorTexIds[i], 0);
+				OrphanBinding("cible de couleur (passe refusee)", fb->colorTexIds[i], 0);
 				return false;
 			}
 		if (fb->depthTexId != 0 && !mTextures.Find(fb->depthTexId)) {
-			LiaisonOrpheline("cible de profondeur (passe refusee)", fb->depthTexId, 0);
+			OrphanBinding("cible de profondeur (passe refusee)", fb->depthTexId, 0);
 			return false;
 		}
 		return true;
 	}
 
-	// (02/12/2026, trr23, demande de noyaux-vitesse) le retour lu, jamais ignore (voir NkIDevice::NkErreurPeripherique)
-	void NkDirectX12Device::VerifierRetrait(const char *ou, HRESULT hr) {
-		if (mErreurPeripherique != NkErreurPeripherique::NK_ErreurPeripherique_Aucune || NkRhiSoumissionMutation())
+	// (02/12/2026, trr23, demande de noyaux-vitesse) le retour lu, jamais ignore (voir NkIDevice::NkDeviceError)
+	void NkDirectX12Device::CheckRemoval(const char *ou, HRESULT hr) {
+		if (mDeviceError != NkDeviceError::NK_DeviceError_None || NkRhiSubmitMutation())
 			return;
 		const HRESULT rr = mDevice ? mDevice->GetDeviceRemovedReason() : S_OK;
 		if (SUCCEEDED(hr) && SUCCEEDED(rr))
@@ -3474,14 +3474,14 @@ namespace nkentseu {
 		if (SUCCEEDED(rr) && (hr == DXGI_STATUS_OCCLUDED || hr == DXGI_ERROR_WAS_STILL_DRAWING))
 			return; // pas des erreurs : une fenetre cachee, une image pas encore prete
 		const HRESULT code = FAILED(rr) ? rr : hr;
-		NkErreurPeripherique e = NkErreurPeripherique::NK_ErreurPeripherique_Soumission_Refusee;
+		NkDeviceError e = NkDeviceError::NK_DeviceError_Submit_Refused;
 		if (code == DXGI_ERROR_DEVICE_REMOVED || code == DXGI_ERROR_DEVICE_HUNG || code == DXGI_ERROR_DEVICE_RESET ||
 			code == DXGI_ERROR_DRIVER_INTERNAL_ERROR)
-			e = NkErreurPeripherique::NK_ErreurPeripherique_Peripherique_Perdu;
+			e = NkDeviceError::NK_DeviceError_Device_Lost;
 		else if (code == E_OUTOFMEMORY)
-			e = NkErreurPeripherique::NK_ErreurPeripherique_Memoire_Epuisee;
-		if (NoterErreurPeripherique(e, ou, (int64)(uint32)code))
-			NK_DX12_ERR("ERREUR DU PERIPHERIQUE : %s\n", mErreurPeripheriqueTexte);
+			e = NkDeviceError::NK_DeviceError_Out_Of_Memory;
+		if (RecordDeviceError(e, ou, (int64)(uint32)code))
+			NK_DX12_ERR("ERREUR DU PERIPHERIQUE : %s\n", mDeviceErrorText);
 	}
 
 	UINT NkDirectX12Device::GetSamplerHeapIndex(uint64 id) const {

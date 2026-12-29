@@ -43,11 +43,11 @@ namespace nkentseu {
 		/// Les parametres qu'un appelant (ou un modele de langue) remplit. Tout est
 		/// optionnel : zero = « prends ton defaut », et chaque constructeur borne ce
 		/// qu'il recoit. Un objet sort TOUJOURS, meme d'un formulaire vide.
-		struct NkFamilleParams {
-				char famille[24] = {0};
+		struct NkFamilyParams {
+				char family[24] = {0};
 				char style[24] = {0};
-				float32 largeur = 0.f, hauteur = 0.f, profondeur = 0.f;
-				int32 nombre = 0;   ///< battants, etages, marches, pieds... selon la famille
+				float32 width = 0.f, height = 0.f, depth = 0.f;
+				int32 number = 0;   ///< battants, etages, marches, pieds... selon la famille
 				int32 fenetres = 0; ///< maison : fenetres par facade et par etage
 				bool detaille = true;
 		};
@@ -65,21 +65,21 @@ namespace nkentseu {
 		///    seconde mecanique aurait diverge de la premiere.
 		/// ⚠️ ET UNE PARTIE RESTE UNE PARTIE : parente ne veut pas dire fondue. Elle
 		///    garde son nom, sa matiere, sa selection ; on peut la casser du parent.
-		enum class NkFamilleLiaison : uint8 {
-			NK_FamilleLiaison_Fixe = 0,     ///< solidaire du parent
-			NK_FamilleLiaison_Charniere,    ///< tourne autour de `axe` passant par `pivot` (butees en DEGRES)
-			NK_FamilleLiaison_Glissiere,    ///< coulisse le long de `axe` (butees en METRES)
+		enum class NkJointFamily : uint8 {
+			NK_JointFamily_Fixed = 0,     ///< solidaire du parent
+			NK_JointFamily_Hinge,    ///< tourne autour de `axe` passant par `pivot` (butees en DEGRES)
+			NK_JointFamily_Slider,    ///< coulisse le long de `axe` (butees en METRES)
 		};
 
-		struct NkFamillePiece {
-				char nom[24] = {0};
+		struct NkFamilyPart {
+				char name[24] = {0};
 				char matiere[24] = {0};
 				NkVector<NkVertex3D> verts;
 				NkVector<uint32> indices;
 				uint32 faces = 0; ///< faces AVANT triangulation (n-gons) : la mesure « simple contre detaille »
 				// ── ARTICULATION ───────────────────────────────────────────────
 				int32 parent = -1;  ///< indice d'une piece DEJA emise, ou -1
-				NkFamilleLiaison liaison = NkFamilleLiaison::NK_FamilleLiaison_Fixe;
+				NkJointFamily binding = NkJointFamily::NK_JointFamily_Fixed;
 				/// Le pivot est en coordonnees OBJET, comme les sommets : c'est le
 				/// point que la rotation ne doit pas bouger (l'arete des gonds, l'axe
 				/// d'une roue). Il vaut (0,0,0) tant qu'aucune famille ne le place --
@@ -91,16 +91,16 @@ namespace nkentseu {
 
 		/// Construit la famille. Rend le nombre de pieces, ou -1 avec `pourquoi`.
 		/// `out` est vide au depart ; il est rempli dans l'ordre de construction.
-		int32 NkFamilleConstruire(const NkFamilleParams &p, NkVector<NkFamillePiece> &out, char *pourquoi,
+		int32 NkFamilyBuild(const NkFamilyParams &p, NkVector<NkFamilyPart> &out, char *pourquoi,
 								  uint32 capPourquoi);
 
 		/// La famille est-elle construite ici ?
-		bool NkFamilleConnue(const char *famille);
+		bool NkFamilyKnown(const char *family);
 
 		/// Le nom de la i-eme famille, ou nullptr au-dela. Sert a ecrire la liste sans
 		/// la recopier a la main (une liste recopiee se perime : c'est arrive au
 		/// lexique de reconnaissance, qui connaissait des familles inexistantes).
-		const char *NkFamilleNom(int32 i);
+		const char *NkFamilyName(int32 i);
 
 		/// ── LE FORMULAIRE, AVEC SES VALEURS AUTORISEES (Q10.1) ─────────────────
 		/// ⚠️ DEFAUT PAYE LE 21/09 : le modele a ecrit `silhouette vase` -- un mot pris
@@ -110,7 +110,7 @@ namespace nkentseu {
 		///    et le meme texte sert a l'invite ET au controle.
 		/// Ecrit dans `out` les lignes du formulaire de `famille`. Rend faux si la
 		/// famille est inconnue.
-		bool NkFamilleFormulaire(const char *famille, char *out, uint32 cap);
+		bool NkFamilyForm(const char *family, char *out, uint32 cap);
 
 		/// ── LES DIMENSIONS PLAUSIBLES D'UNE FAMILLE (25/09) ───────────────────
 		/// Rodolf a vu un objet mis a l'echelle d'un assemblage haut de 5,30 m, et
@@ -127,12 +127,12 @@ namespace nkentseu {
 		///    confondre laisserait passer une porte de 8 m parce qu'elle se construit.
 		/// Rend faux si la famille n'a pas de dimensions ecrites. `axe` : 0 largeur,
 		/// 1 hauteur, 2 profondeur.
-		bool NkFamilleDimensionPlausible(const char *famille, int32 axe, float32 *lo, float32 *hi, float32 *defaut);
+		bool NkFamilyPlausibleDimension(const char *family, int32 axe, float32 *lo, float32 *hi, float32 *fallback);
 
 		/// `valeur` est-elle autorisee pour `champ` de `famille` ? Rend vrai aussi
 		/// quand le champ est libre (un nombre). Quand elle est refusee, `remplacement`
 		/// recoit la valeur par defaut -- on CORRIGE au lieu de rejeter le document.
-		bool NkFamilleValeurAutorisee(const char *famille, const char *champ, const char *valeur, char *remplacement,
+		bool NkFamilyAllowedValue(const char *family, const char *field, const char *value, char *remplacement,
 									  uint32 cap);
 
 	} // namespace renderer

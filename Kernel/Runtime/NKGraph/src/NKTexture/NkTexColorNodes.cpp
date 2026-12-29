@@ -3,16 +3,16 @@
 // @File    Kernel/Runtime/NKGraph/src/NKTexture/NkTexColorNodes.cpp
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
-// LES NOEUDS « COULEUR » (16/12/2026) : choisir, remplacer, accorder et varier des couleurs. Regles : voir NkTexInterne.h.
+// LES NOEUDS « COULEUR » (16/12/2026) : choisir, remplacer, accorder et varier des couleurs. Regles : voir NkTexInternal.h.
 // Les couleurs du graphe sont LINEAIRES. Ce qu'un oeil juge (un ecart, un contraste, des paliers egaux) se mesure sur la
 // couleur telle qu'on la voit (sRGB), puis revient en lineaire ; un GRIS est une mesure : il n'est jamais converti.
 
-#include "NKTexture/NkTexInterne.h"
+#include "NKTexture/NkTexInternal.h"
 
 namespace nkentseu {
 	namespace textures {
 
-		using namespace texcalcul;
+		using namespace texcompute;
 
 		namespace {
 			using G = NkTexCategory;
@@ -60,9 +60,9 @@ namespace nkentseu {
 				o[1].Create(T, T, 1);
 				ForEachPixel(o[0], T, 3, [&](int32 x, int32 y, float32, float32, float32 *p) {
 					const float32 c[3] = {e.Channel(0, x, y, 0), e.Channel(0, x, y, 1), e.Channel(0, x, y, 2)};
-					const float32 m = Resembles(c, seen, tol, soft), ombre = Clamp(Luminance(c) / ld, 0.f, 4.f); // l'ombre et la lumiere restent
+					const float32 m = Resembles(c, seen, tol, soft), shadow = Clamp(Luminance(c) / ld, 0.f, 4.f); // l'ombre et la lumiere restent
 					for (int32 q = 0; q < 3; ++q)
-						p[q] = Blend(c[q], Clamp(by[q] * ombre, 0.f, 1.f), m);
+						p[q] = Blend(c[q], Clamp(by[q] * shadow, 0.f, 1.f), m);
 					o[1].px[(usize)(y * T + x)] = m;
 				});
 				return true;

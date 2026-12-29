@@ -6,7 +6,7 @@
 #include "NkOpenglDevice.h"
 #include "NkOpenglCommandBuffer.h"
 #include "NKRHI/Core/NkGpuPolicy.h"
-#include "NKRHI/Core/NkLiaisonsOrphelines.h" // (02/12/2026, trr24) NkRhiRetoursLus, NkRhiSoumissionMutation
+#include "NKRHI/Core/NkOrphanBindings.h" // (02/12/2026, trr24) NkRhiReadbackLogging, NkRhiSubmitMutation
 #include "NKLogger/NkLog.h"
 #include "NKMemory/NkAllocator.h"
 #include "NKContainers/Associative/NkUnorderedMap.h"
@@ -15,11 +15,13 @@
 #include <cstdarg>
 
 // ── Contexte NSOpenGL 4.1 core (macOS) ──────────────────────────────────────
-// Contexte (NkOpenglContexteApple.mm) et doublures 4.2-4.5 des fonctions que ce
+// Contexte (NkOpenglAppleContext.mm) et doublures 4.2-4.5 des fonctions que ce
 // device appelle (NkOpenglCompat41.cpp) : macOS plafonne a OpenGL 4.1 core.
 #include "NkOpenglCompat41.h" // NK_GL_41 : macOS, ou simulation NK_GL_SIMULER_41
+#include "NkOpenglEsNative.h"  // (24/12/2026) GLSL de bureau -> GL ES natif (Android, HarmonyOS)
+#include "NKWindow/Core/NkSystemPump.h" // (25/12/2026) les événements et l'image pendant le chargement (Android)
 #if defined(NKENTSEU_PLATFORM_MACOS)
-#include "NkOpenglContexteApple.h"
+#include "NkOpenglAppleContext.h"
 #endif
 #if defined(NK_GL_41)
 #include <cstdlib> // atoi (NkGL41AdapterLigne)
@@ -62,6 +64,9 @@
 #if defined(NKENTSEU_PLATFORM_ANDROID) || defined(NKENTSEU_PLATFORM_HARMONYOS)
 #include <glad/egl.h>
 #include <unistd.h> // usleep (repli eglCreateWindowSurface, cf. commentaire plus bas)
+#if defined(NKENTSEU_PLATFORM_ANDROID)
+#include <sys/system_properties.h> // (25/12/2026) contre-epreuve de l'alpha opaque : debug.nkrhi.mutation
+#endif
 extern "C" int gladLoadGLES2(GLADloadfunc load);
 // Loader glad "dlopen" (ouvre libGLESv2.so directement) : NKCanvas s'en sert
 // EXCLUSIVEMENT sur mobile car eglGetProcAddress ne resout PAS toujours les
@@ -115,12 +120,12 @@ static void NkWebGladPostCallback(void *, const char *name, GLADapiproc, int len
 	}
 	// Memoire des erreurs deja dites : table fixe, sans allocation (chemin
 	// appele a chaque commande GL). `name` est un litteral de glad : stable.
-	struct NkVue {
+	struct NkViewInfo {
 		GLenum err;
 		const char *name;
 		unsigned cap;
 	};
-	static NkVue sVues[32];
+	static NkViewInfo sVues[32];
 	static int sNb = 0;
 	for (int i = 0; i < sNb; ++i)
 		if (sVues[i].err == err && sVues[i].cap == cap && strcmp(sVues[i].name, name) == 0)
@@ -162,27 +167,27 @@ namespace nkentseu {
 	// Globaux parce que le callback de GLAD est une fonction C sans contexte.
 	// `gTotales` compte tout ; `gCompressees` ne compte que les televersements de
 	// texture compressee — c'est celui qu'un banc exige a zero.
-	static uint32 gNkGlErreursTotales = 0;
-	static uint32 gNkGlErreursCompressees = 0;
+	static uint32 gNkGlTotalErrors = 0;
+	static uint32 gNkGlCompressedErrors = 0;
 
 	uint32 NkOpenGLDevice::GetCompressedUploadErrors() const {
-		return gNkGlErreursCompressees;
+		return gNkGlCompressedErrors;
 	}
 
-	static void NkGladPostCallback(void *ret, const char *nom, GLADapiproc proc, int nArgs, ...) {
+	static void NkGladPostCallback(void *ret, const char *name, GLADapiproc proc, int nArgs, ...) {
 		(void)ret;
 		(void)proc;
 		(void)nArgs;
 		const GLenum e = glad_glGetError();
 		if (e == GL_NO_ERROR)
 			return;
-		++gNkGlErreursTotales;
-		if (nom && strstr(nom, "Compressed") != nullptr)
-			++gNkGlErreursCompressees;
+		++gNkGlTotalErrors;
+		if (name && strstr(name, "Compressed") != nullptr)
+			++gNkGlCompressedErrors;
 		// Au JOURNAL, pas sur stderr : les 25 lignes du 2026-09-05 sont parties
 		// dans un terminal que personne ne relisait.
 		NkLog::Instance().Errorf("[NkRHI_GL] erreur %u (0x%04X) dans %s", (unsigned)e, (unsigned)e,
-								 nom ? nom : "?");
+								 name ? name : "?");
 	}
 
 
@@ -190,14 +195,14 @@ namespace nkentseu {
 		// Lu UNE fois : le diagnostic est sur un chemin chaud (chaque liaison
 		// de tampon), une lecture d'environnement par appel couterait plus que
 		// la trace elle-meme.
-		static const bool actif = []() noexcept {
+		static const bool active = []() noexcept {
 			// Deux sources, une seule garde : la variable d'environnement (bureau,
 			// CI) et celle que la page pose depuis `?diag=1` (Emscripten mappe
 			// Module.ENV sur getenv). Cote utilisateur, l'URL suffit.
 			const char *v = ::getenv("NK_WEB_DIAG");
 			return v && v[0] && v[0] != '0';
 		}();
-		return actif;
+		return active;
 	}
 
 	namespace {
@@ -391,6 +396,79 @@ namespace nkentseu {
 	} // namespace
 #endif
 
+#if defined(NKENTSEU_PLATFORM_ANDROID)
+	// (25/12/2026) L'IMAGE DE CHARGEMENT QUI SUIT LA FENETRE. Sur le telephone de Rodolf (25/12), la premiere image bleu
+	// nuit couvrait la MOITIE HAUTE de l'ecran, le reste noir : la fenetre a change de taille apres elle (NKWindow
+	// demande la rotation a la creation de la fenetre ; mise a l'echelle de l'ecran), et personne n'a pose d'image
+	// pendant le chargement : le vieux tampon restait affiche, rogne. Mesure sur l'emulateur (1080x2340 puis 1440x3088
+	// pendant le chargement) : 57 % de l'ecran en bleu, la colonne du milieu bleue sur 76 % de la hauteur (2340/3088).
+	// La pompe du chargement (NKWindow/Core/NkSystemPump.h) rappelle donc ce geste quand la fenetre change et toutes
+	// les secondes : effacer le tampon par defaut en bleu nuit et l'echanger, l'etat GL rendu tel quel (le chargement
+	// peut etre au milieu d'un rendu hors ecran : ciel, eclairage indirect). Aucun verrou du peripherique n'est pris.
+	// (26/12/2026) L'echange se fait SANS attendre la synchronisation verticale pendant le chargement (intervalle 0,
+	// l'intervalle demande est rendu a la premiere vraie image) : avec l'intervalle 1, un echange bloquait le fil du
+	// chargement jusqu'a plusieurs secondes sur un appareil sature, et ces blocages s'ajoutaient aux trous de la pompe.
+	// Etat du fichier, pas du peripherique : un seul peripherique GL charge a la fois sur Android.
+	namespace {
+		struct NkGlImageLoading {
+				bool active = false;
+				void *dpy = nullptr;
+				void *surf = nullptr;
+				void *fenetre = nullptr; // l'ANativeWindow de la surface EGL ; une autre fenetre : rien n'est pose
+				int intervalle = 1;      // l'intervalle d'echange demande par le jeu, rendu a la fin du chargement
+		};
+		NkGlImageLoading gImageChargement;
+
+		void NkGlReposerImageChargement(void *utilisateur, void *fenetreNative, int32 /*largeur*/, int32 /*hauteur*/) {
+			NkGlImageLoading *e = static_cast<NkGlImageLoading *>(utilisateur);
+			if (e == nullptr || !e->active || e->dpy == nullptr || e->surf == nullptr || fenetreNative != e->fenetre) {
+				return;
+			}
+			GLint fbDessin = 0, fbLecture = 0;
+			glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &fbDessin);
+			glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &fbLecture);
+			GLboolean mask[4] = {GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE};
+			GLfloat fond[4] = {0.f, 0.f, 0.f, 0.f};
+			glGetBooleanv(GL_COLOR_WRITEMASK, mask);
+			glGetFloatv(GL_COLOR_CLEAR_VALUE, fond);
+			const GLboolean ciseaux = glIsEnabled(GL_SCISSOR_TEST);
+			glBindFramebuffer(GL_FRAMEBUFFER, 0);
+			if (ciseaux)
+				glDisable(GL_SCISSOR_TEST);
+			glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+			glClearColor(0.06f, 0.08f, 0.13f, 1.f); // le bleu nuit de la premiere image (Initialize)
+			glClear(GL_COLOR_BUFFER_BIT);
+			(void)eglSwapBuffers(reinterpret_cast<EGLDisplay>(e->dpy), reinterpret_cast<EGLSurface>(e->surf));
+			glClearColor(fond[0], fond[1], fond[2], fond[3]);
+			glColorMask(mask[0], mask[1], mask[2], mask[3]);
+			if (ciseaux)
+				glEnable(GL_SCISSOR_TEST);
+			glBindFramebuffer(GL_DRAW_FRAMEBUFFER, static_cast<GLuint>(fbDessin));
+			glBindFramebuffer(GL_READ_FRAMEBUFFER, static_cast<GLuint>(fbLecture));
+		}
+
+		// La fin du chargement (premiere vraie image, ou arret) : le rappel retire, le bilan au journal.
+		// Pendant le chargement, la pompe entre deux creations de ressources : Render3D cree des milliers de tampons
+		// uniformes a la suite (mesure sur l'emulateur, arm64 traduit : 52 s sans pompe entre le debut de son
+		// initialisation et sa premiere compilation). Un booleen lu d'abord : hors chargement, rien ne coute.
+		inline void NkGlPomperChargement(const char *lieu) {
+			if (gImageChargement.active) {
+				NkPumpSystemEvents(lieu);
+			}
+		}
+
+		void NkGlFinImageChargement() {
+			if (gImageChargement.active) {
+				gImageChargement.active = false;
+				// L'intervalle d'echange voulu par le jeu revient avant sa premiere vraie image.
+				eglSwapInterval(reinterpret_cast<EGLDisplay>(gImageChargement.dpy),
+								static_cast<EGLint>(gImageChargement.intervalle));
+				NkSetLoadingFrameCallback(nullptr, nullptr);
+			}
+		}
+	} // namespace
+#endif
+
 	NkOpenGLDevice::~NkOpenGLDevice() {
 		if (mIsValid)
 			Shutdown();
@@ -521,12 +599,12 @@ namespace nkentseu {
 
 		mWglSwapIntervalExt = reinterpret_cast<BOOL(WINAPI *)(int)>(NkOpenGLGetProcAddressCompat("wglSwapIntervalEXT"));
 		if (mWglSwapIntervalExt) {
-			// (21/12/2026, rendu-tr-socle-20) NK_GL_SYNCHRO=0 : sans attendre l'ecran, POUR MESURER le temps d'une image. Avec
+			// (21/12/2026) NK_GL_SYNCHRO=0 : sans attendre l'ecran, POUR MESURER le temps d'une image. Avec
 			// l'attente, une image qui depasse 16,7 ms en compte 33,3 (deux balayages), quelle que soit sa duree. Absente :
 			// l'intervalle demande, comme avant.
 			const char *synchro = ::getenv("NK_GL_SYNCHRO");
-			const bool sansAttente = synchro != nullptr && synchro[0] == '0';
-			mWglSwapIntervalExt(sansAttente ? 0 : static_cast<int>(init.context.opengl.swapInterval));
+			const bool noWait = synchro != nullptr && synchro[0] == '0';
+			mWglSwapIntervalExt(noWait ? 0 : static_cast<int>(init.context.opengl.swapInterval));
 		}
 
 #elif defined(NKENTSEU_WINDOWING_XLIB)
@@ -892,6 +970,39 @@ namespace nkentseu {
 #endif
 		eglSwapInterval(eglDisplay, static_cast<EGLint>(init.context.opengl.swapInterval));
 		NK_GL_LOG("EGL OK (%d.%d)\n", (int)eglMaj, (int)eglMin);
+		// (25/12/2026) UNE PREMIERE IMAGE TOUT DE SUITE. Le chargement d'un jeu (nuanceurs, lieu, eclairage) tient la
+		// fenetre NOIRE de longues secondes avant sa premiere image (sur l'emulateur : 17 a 30 s a chaud, 240 s juste
+		// apres son demarrage a froid) ; Rodolf (son telephone, 25/12) a vu « la page noire ». On
+		// pose donc des maintenant une image unie bleu nuit, opaque : l'application se voit vivante pendant le
+		// chargement. Contre-epreuve sur l'appareil : `setprop debug.nkrhi.mutation sanspremiere` saute ce geste.
+		// Effet de bord mesure (25/12, emulateur qui remet en portrait un jeu qui demande le paysage) : l'initialisation,
+		// retardee d'environ 0,6 s par ce swap, peut lire la taille paysage, et un cadrage calcule une seule fois au
+		// demarrage en garde la trace. Sur un appareil qui suit le paysage, les deux tailles sont les memes.
+		{
+			bool sauterPremiere = false;
+#if defined(NKENTSEU_PLATFORM_ANDROID)
+			char mutationPremiere[PROP_VALUE_MAX] = {0};
+			sauterPremiere = __system_property_get("debug.nkrhi.mutation", mutationPremiere) > 0 &&
+							 ::strcmp(mutationPremiere, "sanspremiere") == 0;
+#endif
+			if (!sauterPremiere) {
+				glClearColor(0.06f, 0.08f, 0.13f, 1.f);
+				glClear(GL_COLOR_BUFFER_BIT);
+				const EGLBoolean premiereOk = eglSwapBuffers(eglDisplay, eglSurface);
+				NK_GL_LOG("premiere image bleu nuit posee (swap ok=%d)\n", (int)premiereOk);
+#if defined(NKENTSEU_PLATFORM_ANDROID)
+				// (25/12/2026) et elle suit la fenetre pendant tout le chargement (voir NkGlReposerImageChargement) ; la
+				// pompe du chargement veille jusqu'a la premiere vraie image (SubmitAndPresent).
+				gImageChargement.active = true;
+				gImageChargement.dpy = eglDisplay;
+				gImageChargement.surf = eglSurface;
+				gImageChargement.fenetre = nativeWindow;
+				gImageChargement.intervalle = static_cast<int>(init.context.opengl.swapInterval);
+				eglSwapInterval(eglDisplay, 0); // echanges du chargement sans attente (voir NkGlImageChargement)
+				NkSetLoadingFrameCallback(&NkGlReposerImageChargement, &gImageChargement);
+#endif
+			}
+		}
 
 #elif defined(NKENTSEU_PLATFORM_EMSCRIPTEN)
 		// ── Contexte WebGL (Emscripten) ─────────────────────────────────────────
@@ -948,25 +1059,25 @@ namespace nkentseu {
 		// Jusqu'ici : refus nomme, faute de chemin de contexte et parce que ce
 		// device exigeait 4.3 quand macOS plafonne a 4.1. Le repli de NKRenderer
 		// apres Metal tombait donc sur le rendu logiciel.
-		// Maintenant : contexte NSOpenGL 4.1 core (NkOpenglContexteApple.mm),
+		// Maintenant : contexte NSOpenGL 4.1 core (NkOpenglAppleContext.mm),
 		// glad charge depuis OpenGL.framework, puis DOUBLURES des fonctions
 		// 4.2-4.5 que ce device appelle (NkOpenglCompat41.cpp) : le reste du
 		// fichier ne change pas. Ce qui n'a pas de doublure est refuse par son nom.
 		{
 			const bool vsync = static_cast<int>(init.context.opengl.swapInterval) != 0;
-			if (!NkGLAppleCreerContexte((void *)init.surface.view, vsync, mNsglContexte, mNsglFormat)) {
+			if (!NkGLAppleCreateContext((void *)init.surface.view, vsync, mNsglContexte, mNsglFormat)) {
 				NK_GL_ERR("macOS : contexte NSOpenGL 4.1 core refuse\n");
 				return false;
 			}
 			if (!gladLoaderLoadGL()) {
 				NK_GL_ERR("macOS : gladLoaderLoadGL (OpenGL.framework) a echoue\n");
-				NkGLAppleDetruire(mNsglContexte, mNsglFormat);
+				NkGLAppleDestroy(mNsglContexte, mNsglFormat);
 				return false;
 			}
 			const int doublures = NkGLCompat41Installer();
 			NK_GL_LOG("macOS : OpenGL %s (%s), %d doublures 4.2-4.5 posees\n",
 					  (const char *)glGetString(GL_VERSION), (const char *)glGetString(GL_RENDERER), doublures);
-			NK_GL_LOG("macOS : refus nommes en 4.1 core : %s\n", NkGLCompat41Refus());
+			NK_GL_LOG("macOS : refus nommes en 4.1 core : %s\n", NkGLCompat41Refused());
 		}
 #elif defined(NKENTSEU_PLATFORM_IOS)
 		// ── REFUS NOMME sur iOS ─────────────────────────────────────────────────
@@ -992,7 +1103,7 @@ namespace nkentseu {
 		// macOS : 4.1 core suffit, le calcul et les SSBO sont refuses par nom.
 		if (major < 4 || (major == 4 && minor < 1)) {
 			NK_GL_ERR("OpenGL 4.1 core requis sur macOS (obtenu %d.%d)\n", major, minor);
-			NkGLAppleDetruire(mNsglContexte, mNsglFormat);
+			NkGLAppleDestroy(mNsglContexte, mNsglFormat);
 			return false;
 		}
 #else
@@ -1006,7 +1117,7 @@ namespace nkentseu {
 		// pointeurs 4.2-4.5 vides, doublures posees, comme sur macOS.
 		NkGLCompat41Simuler();
 		NK_GL_LOG("simulation 4.1 : %d doublures posees ; refus nommes : %s\n", NkGLCompat41Installer(),
-				  NkGLCompat41Refus());
+				  NkGLCompat41Refused());
 #endif
 
 		mWidth = NkDeviceInitWidth(init);
@@ -1077,6 +1188,9 @@ namespace nkentseu {
 	}
 
 	void NkOpenGLDevice::Shutdown() {
+#if defined(NKENTSEU_PLATFORM_ANDROID)
+		NkGlFinImageChargement(); // (25/12/2026) un arret pendant le chargement : plus de rappel vers ce peripherique
+#endif
 		WaitIdle();
 		// Détruire toutes les ressources restantes
 		mBuffers.ForEach([](const uint64 &, GLBuffer &b) { glDeleteBuffers(1, &b.id); });
@@ -1151,7 +1265,7 @@ namespace nkentseu {
 			mEglDisplay = nullptr;
 		}
 #elif defined(NKENTSEU_PLATFORM_MACOS)
-		NkGLAppleDetruire(mNsglContexte, mNsglFormat);
+		NkGLAppleDestroy(mNsglContexte, mNsglFormat);
 #elif defined(NKENTSEU_PLATFORM_EMSCRIPTEN)
 		if (mWebGLContext) {
 			emscripten_webgl_make_context_current(0);
@@ -1184,7 +1298,7 @@ namespace nkentseu {
 	static bool NkGLHasAnisotropicFilter();
 
 	static void NkGLClearErrors() {
-		for (int garde = 0; garde < 64 && glGetError() != GL_NO_ERROR; ++garde) {
+		for (int guard = 0; guard < 64 && glGetError() != GL_NO_ERROR; ++guard) {
 		}
 	}
 
@@ -1219,13 +1333,13 @@ namespace nkentseu {
 #if defined(NKENTSEU_PLATFORM_EMSCRIPTEN)
 		return false;
 #else
-		GLint maj = 0, min = 0;
-		if (!NkGLQueryCap(GL_MAJOR_VERSION, maj) || !NkGLQueryCap(GL_MINOR_VERSION, min))
+		GLint update = 0, min = 0;
+		if (!NkGLQueryCap(GL_MAJOR_VERSION, update) || !NkGLQueryCap(GL_MINOR_VERSION, min))
 			return false;
 #if defined(NK_OPENGL_ES)
-		return (maj > 3) || (maj == 3 && min >= 1);
+		return (update > 3) || (update == 3 && min >= 1);
 #else
-		return (maj > 4) || (maj == 4 && min >= 3);
+		return (update > 4) || (update == 4 && min >= 3);
 #endif
 #endif
 	}
@@ -1343,7 +1457,7 @@ namespace nkentseu {
 		// du reste du moteur heriterait des INVALID_ENUM d'ici et accuserait un
 		// innocent.
 		NkGLClearErrors();
-		mCaps.computeShaders = NkDeviceInitComputeEnabledForApi(mInit, NkGraphicsApi::NK_GFX_API_OPENGL);
+		mCaps.computeShaders = NkDeviceInitComputeEnabledForApi(mInit, NkGraphicsApi::NK_GraphicsApi_OpenGL);
 #if defined(NK_GL_41)
 		// 4.1 core : ni calcul ni SSBO -- on le DIT au moteur au lieu de le laisser
 		// tirer des dispatch que la doublure refuserait (NkOpenglCompat41.cpp).
@@ -1420,6 +1534,9 @@ namespace nkentseu {
 	// Buffers
 	// =============================================================================
 	NkBufferHandle NkOpenGLDevice::CreateBuffer(const NkBufferDesc &desc) {
+#if defined(NKENTSEU_PLATFORM_ANDROID)
+		NkGlPomperChargement("gl : creation d'un tampon"); // (25/12/2026) voir NkGlPomperChargement
+#endif
 		if (desc.sizeBytes == 0)
 			return {};
 		threading::NkScopedLockMutex lock(mMutex);
@@ -1508,6 +1625,9 @@ namespace nkentseu {
 	}
 
 	bool NkOpenGLDevice::WriteBuffer(NkBufferHandle buf, const void *data, uint64 size, uint64 offset) {
+#if defined(NKENTSEU_PLATFORM_ANDROID)
+		NkGlPomperChargement("gl : ecriture d'un tampon"); // (25/12/2026) avant le verrou du peripherique
+#endif
 		threading::NkScopedLockMutex lock(mMutex);
 		GLBuffer *buffer = mBuffers.Find(buf.id);
 		if (!buffer || !data)
@@ -1674,6 +1794,9 @@ namespace nkentseu {
 	// Textures
 	// =============================================================================
 	NkTextureHandle NkOpenGLDevice::CreateTexture(const NkTextureDesc &desc) {
+#if defined(NKENTSEU_PLATFORM_ANDROID)
+		NkGlPomperChargement("gl : creation d'une texture"); // (25/12/2026) avant le verrou du peripherique
+#endif
 		threading::NkScopedLockMutex lock(mMutex);
 		GLuint id = 0;
 		GLenum target = ToGLTextureTarget(desc.type, desc.samples);
@@ -1752,7 +1875,7 @@ namespace nkentseu {
 		if (NkFormatIsBlockCompressed(desc.format) && internal == 0) {
 			NK_GL_ERR("texture par blocs refusee : aucun format interne OpenGL pour l'enum %d\n",
 					  (int)desc.format);
-			++gNkGlErreursCompressees;
+			++gNkGlCompressedErrors;
 			return {};
 		}
 
@@ -1761,12 +1884,12 @@ namespace nkentseu {
 			// y lirait les octets compresses comme des pixels bruts : aucune
 			// erreur, une image fausse. C'est `glCompressedTexSubImage`, et il
 			// veut la TAILLE EN OCTETS du niveau, pas un pas de ligne.
-			const GLsizei taille = (GLsizei)NkFormatImageSize(desc.format, desc.width, desc.height);
+			const GLsizei size = (GLsizei)NkFormatImageSize(desc.format, desc.width, desc.height);
 #if defined(NK_OPENGL_ES)
 			glBindTexture(target, id);
-			glCompressedTexSubImage2D(target, 0, 0, 0, desc.width, desc.height, internal, taille, desc.initialData);
+			glCompressedTexSubImage2D(target, 0, 0, 0, desc.width, desc.height, internal, size, desc.initialData);
 #else
-			glCompressedTextureSubImage2D(id, 0, 0, 0, desc.width, desc.height, internal, taille, desc.initialData);
+			glCompressedTextureSubImage2D(id, 0, 0, 0, desc.width, desc.height, internal, size, desc.initialData);
 #endif
 			// 🔴 LU, PAS SUPPOSE. Un televersement compresse qui echoue ne rend
 			// rien : la texture reste noire et le chiffre de chargement, lui,
@@ -1840,6 +1963,9 @@ namespace nkentseu {
 
 	bool NkOpenGLDevice::WriteTextureRegion(NkTextureHandle t, const void *pixels, uint32 x, uint32 y, uint32 z,
 											uint32 w, uint32 h, uint32 d2, uint32 mip, uint32 layer, uint32 rowPitch) {
+#if defined(NKENTSEU_PLATFORM_ANDROID)
+		NkGlPomperChargement("gl : ecriture d'une texture"); // (25/12/2026) voir NkGlPomperChargement
+#endif
 		GLTexture *texture = mTextures.Find(t.id);
 		if (!texture || !pixels)
 			return false;
@@ -1849,30 +1975,30 @@ namespace nkentseu {
 		// d'erreur, une image fausse. Et l'offset/la taille se comptent en
 		// BLOCS, d'ou `NkFormatImageSize` plutot qu'un pas de ligne.
 		if (NkFormatIsBlockCompressed(desc.format)) {
-			const GLenum interne = ToGLInternalFormat(desc.format);
-			if (interne == 0) {
+			const GLenum internal = ToGLInternalFormat(desc.format);
+			if (internal == 0) {
 				NK_GL_ERR("niveau %u refuse : aucun format interne OpenGL pour l'enum %d\n", (unsigned)mip,
 						  (int)desc.format);
-				++gNkGlErreursCompressees;
+				++gNkGlCompressedErrors;
 				return false;
 			}
-			const GLsizei taille = (GLsizei)NkFormatImageSize(desc.format, w, h);
+			const GLsizei size = (GLsizei)NkFormatImageSize(desc.format, w, h);
 #if defined(NK_OPENGL_ES)
 			glBindTexture(texture->target, texture->id);
 			if (desc.type == NkTextureType::NK_TextureType_Cube)
 				glCompressedTexSubImage2D(GLenum(GL_TEXTURE_CUBE_MAP_POSITIVE_X + layer), (GLint)mip, (GLint)x,
-										  (GLint)y, (GLsizei)w, (GLsizei)h, interne, taille, pixels);
+										  (GLint)y, (GLsizei)w, (GLsizei)h, internal, size, pixels);
 			else
 				glCompressedTexSubImage2D(texture->target, (GLint)mip, (GLint)x, (GLint)y, (GLsizei)w, (GLsizei)h,
-										  interne, taille, pixels);
+										  internal, size, pixels);
 			glBindTexture(texture->target, 0);
 #else
 			if (desc.type == NkTextureType::NK_TextureType_Cube || desc.arrayLayers > 1)
 				glCompressedTextureSubImage3D(texture->id, (GLint)mip, (GLint)x, (GLint)y, (GLint)layer, (GLsizei)w,
-											  (GLsizei)h, 1, interne, taille, pixels);
+											  (GLsizei)h, 1, internal, size, pixels);
 			else
 				glCompressedTextureSubImage2D(texture->id, (GLint)mip, (GLint)x, (GLint)y, (GLsizei)w, (GLsizei)h,
-											  interne, taille, pixels);
+											  internal, size, pixels);
 #endif
 			// Le verdict du pilote, LU. Sans ça, un niveau refuse laisse la
 			// texture noire et personne ne l'apprend avant de regarder l'ecran.
@@ -2407,9 +2533,9 @@ namespace nkentseu {
 #if defined(NK_GL_41)
 	namespace {
 
-		struct NkGL41Liaison {
-				char nom[96] = {0};
-				int liaison = 0;
+		struct NkGL41Binding {
+				char name[96] = {0};
+				int binding = 0;
 				int nombre = 1;	   // > 1 : tableau d'echantillonneurs (unites consecutives)
 				bool bloc = false; // bloc UBO, sinon echantillonneur
 		};
@@ -2438,33 +2564,33 @@ namespace nkentseu {
 			return nullptr;
 		}
 
-		void NkGL41AdapterLigne(const char *ligne, const char *fin, bool sommet, NkString &out,
-								NkVector<NkGL41Liaison> &liaisons, bool &mainRenomme) {
-			const char *p = ligne;
-			while (p < fin && (*p == ' ' || *p == '\t'))
+		void NkGL41AdapterLigne(const char *line, const char *end, bool sommet, NkString &out,
+								NkVector<NkGL41Binding> &liaisons, bool &mainRenomme) {
+			const char *p = line;
+			while (p < end && (*p == ' ' || *p == '\t'))
 				++p;
 
 			// ── 1. En-tete et extension 420pack ─────────────────────────────────
-			if (fin - p >= 8 && strncmp(p, "#version", 8) == 0) {
+			if (end - p >= 8 && strncmp(p, "#version", 8) == 0) {
 				out += "#version 410 core\n";
 				return;
 			}
-			if (fin - p >= 10 && strncmp(p, "#extension", 10) == 0 &&
-				NkGL41Sous(p, fin, "shading_language_420pack") != nullptr)
+			if (end - p >= 10 && strncmp(p, "#extension", 10) == 0 &&
+				NkGL41Sous(p, end, "shading_language_420pack") != nullptr)
 				return; // retiree : ses bindings le sont aussi
 
 			// ── 3. main du vertex shader : renomme (le vrai main est ajoute) ────
 			if (sommet && !mainRenomme) {
-				const char *v = NkGL41Mot(p, fin, "void");
-				const char *m = NkGL41Mot(p, fin, "main");
+				const char *v = NkGL41Mot(p, end, "void");
+				const char *m = NkGL41Mot(p, end, "main");
 				if (v == p && m) {
 					const char *q = m + 4;
-					while (q < fin && (*q == ' ' || *q == '\t'))
+					while (q < end && (*q == ' ' || *q == '\t'))
 						++q;
-					if (q < fin && *q == '(' && memchr(q, ';', (size_t)(fin - q)) == nullptr) {
-						out.Append(ligne, (uint32)(m - ligne));
+					if (q < end && *q == '(' && memchr(q, ';', (size_t)(end - q)) == nullptr) {
+						out.Append(line, (uint32)(m - line));
 						out += "nk_main_gl41";
-						out.Append(m + 4, (uint32)(fin - (m + 4)));
+						out.Append(m + 4, (uint32)(end - (m + 4)));
 						out += "\n";
 						mainRenomme = true;
 						return;
@@ -2473,31 +2599,31 @@ namespace nkentseu {
 			}
 
 			// ── 2. layout(...) : binding et set retires, binding collecte ───────
-			const char *lay = NkGL41Mot(p, fin, "layout");
+			const char *lay = NkGL41Mot(p, end, "layout");
 			const char *ouvre = nullptr;
 			if (lay) {
 				ouvre = lay + 6;
-				while (ouvre < fin && (*ouvre == ' ' || *ouvre == '\t'))
+				while (ouvre < end && (*ouvre == ' ' || *ouvre == '\t'))
 					++ouvre;
-				if (ouvre >= fin || *ouvre != '(')
+				if (ouvre >= end || *ouvre != '(')
 					lay = nullptr;
 			}
 			const char *ferme = ouvre;
 			if (lay) {
-				while (ferme < fin && *ferme != ')')
+				while (ferme < end && *ferme != ')')
 					++ferme;
-				if (ferme >= fin)
+				if (ferme >= end)
 					lay = nullptr;
 			}
 			if (!lay) {
-				out.Append(ligne, (uint32)(fin - ligne));
+				out.Append(line, (uint32)(end - line));
 				out += "\n";
 				return;
 			}
 
 			char gardes[160] = {0};
 			size_t nGardes = 0;
-			int liaison = -1;
+			int binding = -1;
 			for (const char *q = ouvre + 1; q < ferme;) {
 				const char *qe = q;
 				while (qe < ferme && *qe != ',')
@@ -2515,7 +2641,7 @@ namespace nkentseu {
 					const char *v = ts + 7;
 					while (v < te && (*v == ' ' || *v == '=' || *v == '\t'))
 						++v;
-					liaison = atoi(v);
+					binding = atoi(v);
 				} else if (!estSet && tl > 0 && nGardes + tl + 2 < sizeof(gardes)) {
 					if (nGardes) {
 						gardes[nGardes++] = ',';
@@ -2529,16 +2655,16 @@ namespace nkentseu {
 			}
 
 			const char *reste = ferme + 1;
-			if (liaison >= 0 && NkGL41Mot(reste, fin, "uniform") != nullptr) {
-				NkGL41Liaison l;
-				l.liaison = liaison;
-				const char *nom = nullptr;
+			if (binding >= 0 && NkGL41Mot(reste, end, "uniform") != nullptr) {
+				NkGL41Binding l;
+				l.binding = binding;
+				const char *name = nullptr;
 				size_t lNom = 0;
-				if (NkGL41Sous(reste, fin, "sampler") != nullptr) {
+				if (NkGL41Sous(reste, end, "sampler") != nullptr) {
 					// echantillonneur : dernier identifiant avant ';', [N] eventuel
-					const char *e = (const char *)memchr(reste, ';', (size_t)(fin - reste));
+					const char *e = (const char *)memchr(reste, ';', (size_t)(end - reste));
 					if (!e)
-						e = fin;
+						e = end;
 					while (e > reste && (e[-1] == ' ' || e[-1] == '\t'))
 						--e;
 					if (e > reste && e[-1] == ']') {
@@ -2554,49 +2680,49 @@ namespace nkentseu {
 					const char *s = e;
 					while (s > reste && NkGL41Ident(s[-1]))
 						--s;
-					nom = s;
+					name = s;
 					lNom = (size_t)(e - s);
 				} else {
 					// bloc UBO : premier identifiant apres « uniform »
 					l.bloc = true;
-					const char *s = NkGL41Mot(reste, fin, "uniform") + 7;
-					while (s < fin && !NkGL41Ident(*s))
+					const char *s = NkGL41Mot(reste, end, "uniform") + 7;
+					while (s < end && !NkGL41Ident(*s))
 						++s;
 					const char *e = s;
-					while (e < fin && NkGL41Ident(*e))
+					while (e < end && NkGL41Ident(*e))
 						++e;
-					nom = s;
+					name = s;
 					lNom = (size_t)(e - s);
 				}
-				if (nom && lNom > 0 && lNom < sizeof(l.nom)) {
-					memcpy(l.nom, nom, lNom);
-					l.nom[lNom] = '\0';
+				if (name && lNom > 0 && lNom < sizeof(l.name)) {
+					memcpy(l.name, name, lNom);
+					l.name[lNom] = '\0';
 					liaisons.PushBack(l);
 				}
 			}
 
-			out.Append(ligne, (uint32)(lay - ligne));
+			out.Append(line, (uint32)(lay - line));
 			if (nGardes) {
 				out += "layout(";
 				out.Append(gardes, (uint32)nGardes);
 				out += ") ";
 			}
-			while (reste < fin && (*reste == ' ' || *reste == '\t'))
+			while (reste < end && (*reste == ' ' || *reste == '\t'))
 				++reste;
-			out.Append(reste, (uint32)(fin - reste));
+			out.Append(reste, (uint32)(end - reste));
 			out += "\n";
 		}
 
 		NkString NkGL41AdapterGLSL(const char *src, bool sommet, bool remapperProfondeur,
-								   NkVector<NkGL41Liaison> &liaisons) {
+								   NkVector<NkGL41Binding> &liaisons) {
 			NkString out;
 			bool mainRenomme = false;
 			const char *p = src;
 			const char *end = src + strlen(src);
 			while (p < end) {
 				const char *nl = (const char *)memchr(p, '\n', (size_t)(end - p));
-				const char *fin = nl ? nl : end;
-				const char *le = fin;
+				const char *end = nl ? nl : end;
+				const char *le = end;
 				if (le > p && le[-1] == '\r')
 					--le;
 				NkGL41AdapterLigne(p, le, sommet && remapperProfondeur, out, liaisons, mainRenomme);
@@ -2617,32 +2743,32 @@ namespace nkentseu {
 		}
 
 		// Apres le link : repose PAR NOM les bindings retires du texte.
-		void NkGL41ReposerLiaisons(GLuint prog, const NkVector<NkGL41Liaison> &liaisons) {
-			GLint avant = 0;
-			glGetIntegerv(GL_CURRENT_PROGRAM, &avant);
+		void NkGL41ReposerLiaisons(GLuint prog, const NkVector<NkGL41Binding> &liaisons) {
+			GLint before = 0;
+			glGetIntegerv(GL_CURRENT_PROGRAM, &before);
 			glUseProgram(prog);
 			for (uint32 i = 0; i < liaisons.Size(); i++) {
-				const NkGL41Liaison &l = liaisons[i];
+				const NkGL41Binding &l = liaisons[i];
 				if (l.bloc) {
-					const GLuint idx = glGetUniformBlockIndex(prog, l.nom);
+					const GLuint idx = glGetUniformBlockIndex(prog, l.name);
 					if (idx != GL_INVALID_INDEX)
-						glUniformBlockBinding(prog, idx, (GLuint)l.liaison);
+						glUniformBlockBinding(prog, idx, (GLuint)l.binding);
 				} else {
-					const GLint loc = glGetUniformLocation(prog, l.nom);
+					const GLint loc = glGetUniformLocation(prog, l.name);
 					if (loc < 0)
 						continue; // retire par le compilateur (inutilise) : rien a lier
 					if (l.nombre > 1) {
 						GLint unites[32];
 						const int n = l.nombre < 32 ? l.nombre : 32;
 						for (int k = 0; k < n; ++k)
-							unites[k] = l.liaison + k;
+							unites[k] = l.binding + k;
 						glUniform1iv(loc, n, unites);
 					} else {
-						glUniform1i(loc, l.liaison);
+						glUniform1i(loc, l.binding);
 					}
 				}
 			}
-			glUseProgram((GLuint)avant);
+			glUseProgram((GLuint)before);
 		}
 
 	} // namespace
@@ -2752,23 +2878,23 @@ namespace nkentseu {
 		return nullptr;
 	}
 
-	inline NkString NkFusionnerCookiesBudget(const char *src) {
+	inline NkString NkMergeBudgetCookies(const char *src) {
 		NkString out;
 		const char *p = src;
 		const char *end = src + strlen(src);
 		while (p < end) {
 			const char *nl = (const char *)memchr(p, '\n', (size_t)(end - p));
 			const char *lineEnd = nl ? nl : end;
-			NkString ligne;
-			ligne.Append(p, (uint32)(lineEnd - p));
-			char *c = (char *)ligne.CStr();
-			char *ce = c + ligne.Length();
+			NkString line;
+			line.Append(p, (uint32)(lineEnd - p));
+			char *c = (char *)line.CStr();
+			char *ce = c + line.Length();
 			const bool declaration = strstr(c, "uniform") != nullptr && strstr(c, "sampler") != nullptr &&
 									 NkBudgetChiffreCookie(c, ce) != nullptr;
 			if (!declaration) {
 				for (char *d = NkBudgetChiffreCookie(c, ce); d; d = NkBudgetChiffreCookie(d + 1, ce))
 					*d = '0'; // meme longueur : remplacement en place
-				out.Append(c, ligne.Length());
+				out.Append(c, line.Length());
 				out += "\n";
 			}
 			p = nl ? nl + 1 : end;
@@ -2788,15 +2914,15 @@ namespace nkentseu {
 			const char *nl = (const char *)memchr(p, '\n', (size_t)(end - p));
 			const char *lineEnd = nl ? nl : end;
 
-			NkString ligne;
-			ligne.Append(p, (uint32)(lineEnd - p));
-			const char *c = ligne.CStr();
-			const char *nom = strstr(c, "tShadowAtlasRaw");
+			NkString line;
+			line.Append(p, (uint32)(lineEnd - p));
+			const char *c = line.CStr();
+			const char *name = strstr(c, "tShadowAtlasRaw");
 			const char *pcss = strstr(c, "mode == 4");
 
-			if (nom && strstr(c, "uniform") != nullptr) {
+			if (name && strstr(c, "uniform") != nullptr) {
 				// la DECLARATION disparait : c'est elle qui coute l'unite.
-			} else if (nom) {
+			} else if (name) {
 				// usage unique (recherche de bloqueurs PCSS) : valeur neutre.
 				// 1.0 = « rien de plus proche que le plan » -> aucun bloqueur.
 				// Code mort de toute facon : le test ci-dessous ne passe plus.
@@ -2809,7 +2935,7 @@ namespace nkentseu {
 				out += (pcss + 9);
 				out += "\n";
 			} else {
-				out += ligne;
+				out += line;
 				out += "\n";
 			}
 			p = nl ? nl + 1 : end;
@@ -2828,6 +2954,13 @@ namespace nkentseu {
 		glCompileShader(s);
 		GLint ok = 0;
 		glGetShaderiv(s, GL_COMPILE_STATUS, &ok);
+		// (25/12/2026) pendant le chargement, les événements du système entre deux compilations (NkSystemPump.h).
+		// Android seulement : ailleurs NKRHI ne lie pas NKWindow (ses en-têtes seuls).
+#if defined(NKENTSEU_PLATFORM_ANDROID)
+		if (NkChargementEnCours()) {
+			NkPumpSystemEvents("gl : compilation d'un nuanceur");
+		}
+#endif
 		if (!ok) {
 			char buf[2048];
 			glGetShaderInfoLog(s, 2048, nullptr, buf);
@@ -2883,7 +3016,7 @@ namespace nkentseu {
 		// (NkGL41AdapterGLSL). Remap de profondeur dans le VS seulement s'il est
 		// le DERNIER etage avant la rasterisation : un geometry/tessellation
 		// shader le rendrait faux -- refus nomme dans ce cas.
-		NkVector<NkGL41Liaison> liaisons41;
+		NkVector<NkGL41Binding> liaisons41;
 		bool etageApresSommet = false;
 		for (uint32 i = 0; i < desc.stages.Size(); i++) {
 			const GLenum e = ToGLShaderStage(desc.stages[i].stage);
@@ -2895,6 +3028,22 @@ namespace nkentseu {
 		if (glad_glClipControl == nullptr && etageApresSommet)
 			NK_GL_ERR("4.1 : refus nomme -- profondeur non remappee (geometry/tessellation shader present, "
 					  "pas de glClipControl)\n");
+#endif
+#if defined(NK_OPENGL_ES) && !defined(NKENTSEU_PLATFORM_EMSCRIPTEN)
+		// (24/12/2026) GL ES NATIF (Android, HarmonyOS) : la version GLSL ES du contexte, pour
+		// l'en-tete pose sur le GLSL de bureau du generateur NkSL (NkOpenglEsNative.h). Mesure : l'emulateur Android sur
+		// la vraie carte donne 3.1 (GLSL ES 3.10) ; les telephones recents 3.2. Un contexte 3.0 recoit 310 es et le
+		// pilote le refuse par son nom au journal.
+		GLint esMajeur = 3, esMineur = 0;
+		glGetIntegerv(GL_MAJOR_VERSION, &esMajeur);
+		glGetIntegerv(GL_MINOR_VERSION, &esMineur);
+		const int versionEs = NkGlslEsVersionForContext((int)esMajeur, (int)esMineur);
+		static bool sVersionEsDite = false;
+		if (!sVersionEsDite) {
+			sVersionEsDite = true;
+			NK_GL_LOG("GL ES %d.%d : le GLSL de bureau recoit l'en-tete \"#version %d es\" et ses precisions\n",
+					  (int)esMajeur, (int)esMineur, versionEs);
+		}
 #endif
 
 		for (uint32 i = 0; i < desc.stages.Size(); i++) {
@@ -2910,22 +3059,35 @@ namespace nkentseu {
 #elif defined(NK_GL_41)
 			NkString adapte41 = NkGL41AdapterGLSL(src, glStage == GL_VERTEX_SHADER, remapperProfondeur, liaisons41);
 			src = adapte41.CStr();
+#elif defined(NK_OPENGL_ES)
+			// (24/12/2026) GL ES natif : seul un source de BUREAU est reecrit (en-tete ES et
+			// precisions) ; un source deja ES (Render2D en ES, SPIRV-Cross en 320 es) passe tel quel.
+			NkString adapteEs;
+			if (NkGlslIsDesktop(src)) {
+				adapteEs = NkGlslDesktopToEs(src, versionEs);
+				src = adapteEs.CStr();
+			} else if (NkGlslEsExceedsContext(src, versionEs)) {
+				// (24/12/2026) un source deja ES plus recent que le contexte (« 320 es » de
+				// SPIRV-Cross sur un contexte 3.1 : Decal, Trail) est ramene a la version du contexte.
+				adapteEs = NkGlslEsClampToContext(src, versionEs);
+				src = adapteEs.CStr();
+			}
 #endif
 			// Cookies de lumiere d'abord (sans cout pour l'image), PCSS ensuite
-			// si cela ne suffit pas (cf. NkFusionnerCookiesBudget). Meme garde que
+			// si cela ne suffit pas (cf. NkMergeBudgetCookies). Meme garde que
 			// le bloc suivant : sur bureau large, rien ne se passe.
-			NkString cookiesFusionnes;
+			NkString mergedCookies;
 			if (glStage == GL_FRAGMENT_SHADER && mCaps.maxFragmentTextureUnits > 0 &&
 				NkCountDeclaredSamplers(src) > mCaps.maxFragmentTextureUnits) {
-				cookiesFusionnes = NkFusionnerCookiesBudget(src);
-				const uint32 avant = NkCountDeclaredSamplers(src);
-				const uint32 apres = NkCountDeclaredSamplers(cookiesFusionnes.CStr());
-				if (apres < avant) {
+				mergedCookies = NkMergeBudgetCookies(src);
+				const uint32 before = NkCountDeclaredSamplers(src);
+				const uint32 after = NkCountDeclaredSamplers(mergedCookies.CStr());
+				if (after < before) {
 					fprintf(stderr,
 							"[NkRHI_GL] budget d'unites de texture : %u demandees pour %u "
 							"accordees -> cookies de lumiere fusionnes sur le slot 0, %u restantes\n",
-							(unsigned)avant, (unsigned)mCaps.maxFragmentTextureUnits, (unsigned)apres);
-					src = cookiesFusionnes.CStr();
+							(unsigned)before, (unsigned)mCaps.maxFragmentTextureUnits, (unsigned)after);
+					src = mergedCookies.CStr();
 				}
 			}
 			// BUDGET D'UNITES DE TEXTURE — aucune plateforme n'est interrogee.
@@ -2965,6 +3127,11 @@ namespace nkentseu {
 		glLinkProgram(prog);
 		GLint ok = 0;
 		glGetProgramiv(prog, GL_LINK_STATUS, &ok);
+#if defined(NKENTSEU_PLATFORM_ANDROID)
+		if (NkChargementEnCours()) { // (25/12/2026) voir CompileGLStage
+			NkPumpSystemEvents("gl : edition de liens d'un programme");
+		}
+#endif
 		if (!ok) {
 			char buf[2048];
 			glGetProgramInfoLog(prog, 2048, nullptr, buf);
@@ -3547,7 +3714,7 @@ namespace nkentseu {
 			GLDescSet *set = mDescSets.Find(w.set.id);
 			if (!set)
 				continue;
-			if (w.binding >= GLDescSet::kMaxLiaisons) // (trr19) garde : jamais hors du tableau
+			if (w.binding >= GLDescSet::kMaxBindings) // (trr19) garde : jamais hors du tableau
 				continue;
 			auto &b = set->bindings[w.binding];
 			b.type = w.type;
@@ -3584,7 +3751,7 @@ namespace nkentseu {
 		const NkDescriptorSetLayoutDesc &layout = layoutObj->desc;
 		for (uint32 i = 0; i < layout.bindings.Size(); i++) {
 			auto &lb = layout.bindings[i];
-			if (lb.binding >= GLDescSet::kMaxLiaisons) // (trr19) garde : jamais hors du tableau
+			if (lb.binding >= GLDescSet::kMaxBindings) // (trr19) garde : jamais hors du tableau
 				continue;
 			auto &b = ds.bindings[lb.binding];
 			switch (b.type) {
@@ -3732,6 +3899,11 @@ namespace nkentseu {
 	}
 
 	void NkOpenGLDevice::SubmitAndPresent(NkICommandBuffer *cb) {
+#if defined(NKENTSEU_PLATFORM_ANDROID)
+		// (25/12/2026) la premiere vraie image : fin du chargement, l'image bleu nuit ne se repose plus (le rejeu qui
+		// suit dessine dans le tampon par defaut) ; la boucle sert desormais les evenements a chaque image.
+		NkGlFinImageChargement();
+#endif
 		Submit(&cb, 1, {});
 		if (mInit.presentCallback) {
 			mInit.presentCallback();
@@ -3753,6 +3925,63 @@ namespace nkentseu {
 			// qu'aucune erreur GL ne soit levee.
 			EGLDisplay dpy = reinterpret_cast<EGLDisplay>(mEglDisplay);
 			EGLSurface surf = reinterpret_cast<EGLSurface>(mEglSurface);
+			// (25/12/2026) L'ALPHA DU TAMPON ARRIERE REMIS A 1 AVANT LE SWAP : UNE ASSURANCE, PAS UNE CAUSE PROUVEE.
+			// La configuration EGL demande 8 bits d'alpha (une couche RGBA : HarmonyOS n'affiche rien sans, voir
+			// NKCanvas, NkOpenGLContext::InitEGL). HYPOTHESE : si le compositeur melange la fenetre selon cet alpha et
+			// que les passes 3D y laissent moins que 1, la fenetre devient transparente et la page reste NOIRE (Rodolf,
+			// son telephone, 25/12 : « s'installe bien mais la page est noire »). MESURE sur l'emulateur (25/12) : alpha
+			// deja 255 au centre avant le geste ; l'hypothese n'y est donc pas reproduite. On ecrit quand meme alpha = 1 sur
+			// tout le tampon arriere, couleurs intactes (masque d'ecriture), puis l'etat GL est rendu tel quel. Les 8
+			// premieres images disent au journal l'alpha lu au centre, avant et apres.
+			// Contre-epreuve sur l'appareil : `setprop debug.nkrhi.mutation alphalibre` saute ce geste.
+			{
+				bool sauter = false;
+#if defined(NKENTSEU_PLATFORM_ANDROID)
+				char mutation[PROP_VALUE_MAX] = {0};
+				sauter = __system_property_get("debug.nkrhi.mutation", mutation) > 0 &&
+						 ::strcmp(mutation, "alphalibre") == 0;
+#endif
+				GLint fbDessin = 0, fbLecture = 0;
+				glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &fbDessin);
+				glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &fbLecture);
+				glBindFramebuffer(GL_FRAMEBUFFER, 0);
+				static int sAlphaLog = 0;
+				const bool journal = sAlphaLog < 8;
+				EGLint lw = 0, lh = 0;
+				GLubyte before[4] = {0, 0, 0, 0};
+				if (journal) {
+					eglQuerySurface(dpy, surf, EGL_WIDTH, &lw);
+					eglQuerySurface(dpy, surf, EGL_HEIGHT, &lh);
+					glReadPixels(lw / 2, lh / 2, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, before);
+				}
+				if (!sauter) {
+					GLboolean mask[4] = {GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE};
+					GLfloat fond[4] = {0.f, 0.f, 0.f, 0.f};
+					glGetBooleanv(GL_COLOR_WRITEMASK, mask);
+					glGetFloatv(GL_COLOR_CLEAR_VALUE, fond);
+					const GLboolean ciseaux = glIsEnabled(GL_SCISSOR_TEST);
+					if (ciseaux)
+						glDisable(GL_SCISSOR_TEST);
+					glColorMask(GL_FALSE, GL_FALSE, GL_FALSE, GL_TRUE);
+					glClearColor(0.f, 0.f, 0.f, 1.f);
+					glClear(GL_COLOR_BUFFER_BIT);
+					glColorMask(mask[0], mask[1], mask[2], mask[3]);
+					glClearColor(fond[0], fond[1], fond[2], fond[3]);
+					if (ciseaux)
+						glEnable(GL_SCISSOR_TEST);
+				}
+				if (journal) {
+					GLubyte after[4] = {0, 0, 0, 0};
+					glReadPixels(lw / 2, lh / 2, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, after);
+					++sAlphaLog;
+					logger.Infof("[NkRHI_GL][ES] alpha du tampon arriere au centre (%dx%d) : avant=%u apres=%u "
+								 "(rvb %u,%u,%u)%s\n",
+								 (int)lw, (int)lh, (unsigned)before[3], (unsigned)after[3], (unsigned)after[0],
+								 (unsigned)after[1], (unsigned)after[2], sauter ? " [mutation alphalibre]" : "");
+				}
+				glBindFramebuffer(GL_DRAW_FRAMEBUFFER, static_cast<GLuint>(fbDessin));
+				glBindFramebuffer(GL_READ_FRAMEBUFFER, static_cast<GLuint>(fbLecture));
+			}
 			EGLBoolean swapOk = eglSwapBuffers(dpy, surf);
 			static int sSwapLog = 0;
 			if (!swapOk || sSwapLog < 8) {
@@ -3778,26 +4007,26 @@ namespace nkentseu {
 #endif
 		// (02/12/2026, trr24, demande de noyaux-vitesse) LA PERTE DU CONTEXTE, lue apres la presentation : un contexte
 		// reinitialise par le pilote (GL_GUILTY / INNOCENT / UNKNOWN_CONTEXT_RESET) devient l'erreur nommee de NkIDevice
-		// (GetErreurPeripherique, « peripherique perdu »), la premiere, journalisee une fois. LIMITE : sans contexte
+		// (GetDeviceError, « peripherique perdu »), la premiere, journalisee une fois. LIMITE : sans contexte
 		// robuste (strategie LOSE_CONTEXT_ON_RESET), le pilote peut ne jamais la signaler (GL_NO_ERROR) ; l'appel reste
 		// sans danger. Contre-epreuve : NK_RHI_SOUMISSION_MUTATION ; banc : NK_RHI_GL_PERTE_SIMULEE (voir
-		// NkLiaisonsOrphelines.h).
-		if (glad_glGetGraphicsResetStatus && !NkRhiSoumissionMutation()) {
-			GLenum etat = glad_glGetGraphicsResetStatus();
+		// NkOrphanBindings.h).
+		if (glad_glGetGraphicsResetStatus && !NkRhiSubmitMutation()) {
+			GLenum state = glad_glGetGraphicsResetStatus();
 			const char *ou = "glGetGraphicsResetStatus (SubmitAndPresent)";
-			static bool sReleveDit = false;
-			if (NkRhiRetoursLus() && !sReleveDit) {
-				sReleveDit = true;
+			static bool sReportLogged = false;
+			if (NkRhiReadbackLogging() && !sReportLogged) {
+				sReportLogged = true;
 				NK_GL_LOG("RETOUR LU : %s\n", ou);
 			}
-			static bool sSimulee = false;
-			if (etat == GL_NO_ERROR && NkRhiGlPerteSimulee() && !sSimulee) {
-				sSimulee = true;
-				etat = GL_UNKNOWN_CONTEXT_RESET;
+			static bool sSimulated = false;
+			if (state == GL_NO_ERROR && NkRhiGlSimulatedLoss() && !sSimulated) {
+				sSimulated = true;
+				state = GL_UNKNOWN_CONTEXT_RESET;
 				ou = "glGetGraphicsResetStatus (SubmitAndPresent) (banc)";
 			}
-			if (etat != GL_NO_ERROR && NoterErreurPeripherique(NkErreurPeripherique::NK_ErreurPeripherique_Peripherique_Perdu, ou, (int64)etat))
-				NK_GL_ERR("ERREUR DU PERIPHERIQUE : %s\n", mErreurPeripheriqueTexte);
+			if (state != GL_NO_ERROR && RecordDeviceError(NkDeviceError::NK_DeviceError_Device_Lost, ou, (int64)state))
+				NK_GL_ERR("ERREUR DU PERIPHERIQUE : %s\n", mDeviceErrorText);
 		}
 	}
 
@@ -3992,7 +4221,7 @@ namespace nkentseu {
 		}
 #if defined(NKENTSEU_PLATFORM_MACOS)
 		// NSOpenGL ne suit pas seul la taille de sa vue : [contexte update].
-		NkGLAppleMettreAJour(mNsglContexte);
+		NkGLAppleUpdate(mNsglContexte);
 #endif
 		if (mInit.resizeCallback) {
 			mInit.resizeCallback(w, h);

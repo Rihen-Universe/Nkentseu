@@ -1,5 +1,5 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// NkVfxEffet.cpp — voir NkVfxEffet.h (24/12/2026, nogee-materiaux-1).
+// NkVfxEffet.cpp — voir NkVfxEffet.h (24/12/2026).
 // =============================================================================
 
 #include "NKVFX/NkVfxEffet.h"
@@ -28,8 +28,8 @@ namespace nkentseu {
 				return *m == '\0' && *name == '\0';
 			}
 
-			/// (24/12/2026, nogee-materiaux-2) LA FORME « TRAIT » EN 3D. La goutte de pluie (l'étincelle) est un trait de
-			/// pos - vitesse/30 à pos, la convention d'Unkeny 2D (NkUnkenyRenduEffets.cpp : « ce que l'oeil garde d'une
+			/// (24/12/2026) LA FORME « TRAIT » EN 3D. La goutte de pluie (l'étincelle) est un trait de
+			/// pos - vitesse/30 à pos, la convention d'Unkeny 2D (NkUnkenyEffectsRender.cpp : « ce que l'oeil garde d'une
 			/// goutte qui tombe »). L'instance 3D n'a qu'une taille et une rotation dans l'écran (24 octets, rien pour
 			/// étirer) : le trait devient une CHAÎNE de sprites, de 1 à kSpritesPerStreak, espacés d'environ une taille.
 			/// AVANT : la forme était ignorée, la goutte restait un point de 3,5 cm (cause H2 de la pluie invisible).
@@ -58,7 +58,7 @@ namespace nkentseu {
 					bool Start(NkIDevice *device) noexcept {
 						mDevice = device;
 						mCapacity = system.cap > 0u ? system.cap : 1u;
-						// (24/12/2026, nogee-materiaux-2) un émetteur à forme « trait » : jusqu'à kSpritesPerStreak instances
+						// (24/12/2026) un émetteur à forme « trait » : jusqu'à kSpritesPerStreak instances
 						// par particule (voir Pas) ; le tampon d'instances est agrandi d'autant, jamais dépassé.
 						bool streak = false;
 						for (uint32 e = 0; e < system.emitterCount; ++e)
@@ -150,7 +150,7 @@ namespace nkentseu {
 						stats.alive += n;
 						if (n == 0u || mDevice == nullptr || !mVbo.IsValid())
 							return;
-						// (24/12/2026, nogee-materiaux-2) les INSTANCES, plus nombreuses que les particules quand un trait
+						// (24/12/2026) les INSTANCES, plus nombreuses que les particules quand un trait
 						// est une chaîne (Pas) ; avant : n particules (égal tant que la forme était ignorée).
 						// mDevice->WriteBuffer(mVbo, instances.Data(), n * static_cast<uint32>(sizeof(renderer::NkParticleInstance)));
 						// stats.uploadBytes += n * static_cast<uint32>(sizeof(renderer::NkParticleInstance));
@@ -166,7 +166,7 @@ namespace nkentseu {
 					uint32 DrawCount() const override {
 						return mVbo.IsValid() ? static_cast<uint32>(instances.Size()) : 0u;
 					}
-					/// (24/12/2026, nogee-materiaux-2) les PARTICULES vivantes (avant : les instances, égales tant que la
+					/// (24/12/2026) les PARTICULES vivantes (avant : les instances, égales tant que la
 					/// forme « trait » n'était pas une chaîne). DrawCount, lui, compte les instances à tirer.
 					uint32 AliveCount() const override {
 						return mAlive;

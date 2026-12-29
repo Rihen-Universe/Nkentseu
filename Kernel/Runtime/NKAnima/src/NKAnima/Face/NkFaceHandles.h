@@ -35,7 +35,10 @@
 namespace nkentseu {
 	namespace anim {
 
-		constexpr uint32 kNkFaceHandleMaxMotors = 6u;
+		// (27/12/2026, lot 2) 6 -> 8 : la table garde ses moteurs, le rig ajoute ses deux moteurs libres
+		// (« face.<id>.u / .v », NkFaceRig.h), et la levre basse prend mouthClose.
+		// constexpr uint32 kNkFaceHandleMaxMotors = 6u;
+		constexpr uint32 kNkFaceHandleMaxMotors = 8u;
 
 		/// Une ligne de la table (donnee constante, NkFaceHandles.cpp).
 		struct NkFaceHandleDef {
@@ -50,6 +53,10 @@ namespace nkentseu {
 				float32 aboveMargin;
 				const char *showWhen; ///< la poignee ne se montre que si cette forme depasse `showAbove` (la langue)
 				float32 showAbove;
+				/// (27/12/2026, lot 2) La BORNE d'un moteur par la valeur d'une autre forme : `cap` ne depasse pas la valeur
+				/// de `capBy` (mouthClose ne ferme que ce que jawOpen ouvre). nullptr : aucune.
+				const char *cap;
+				const char *capBy;
 		};
 
 		/// Une poignee construite sur un jeu de formes.
@@ -67,6 +74,11 @@ namespace nkentseu {
 				int32 side = 0;				 ///< 0 milieu, 1 gauche (du personnage), 2 droite
 				int32 showWhen = -1;		 ///< la forme qui la montre (-1 : toujours)
 				float32 showAbove = 0.f;
+				/// (27/12/2026, lot 2) 1 : un moteur LIBRE du rig (« face.<id>.u / .v ») ; le glisser le resout APRES les
+				/// formes standard, sur ce qu'elles n'ont pas su faire.
+				uint8 freeMotor[kNkFaceHandleMaxMotors] = {};
+				/// La forme dont la valeur borne ce moteur (-1 : aucune).
+				int32 capBy[kNkFaceHandleMaxMotors] = {-1, -1, -1, -1, -1, -1, -1, -1};
 		};
 
 		/// Les mutations de la contre-epreuve (bancs seulement ; 0 = le produit).

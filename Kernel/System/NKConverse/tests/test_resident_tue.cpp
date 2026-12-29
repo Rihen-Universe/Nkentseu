@@ -1,6 +1,6 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // -----------------------------------------------------------------------------
-// Banc du moteur résident TUÉ entre deux demandes (25/12/2026, ilyana-outils-1) : NkConverseService.h,
+// Banc du moteur résident TUÉ entre deux demandes (25/12/2026) : NkConverseService.h,
 // NkIaMoteurCommande::GenererResident et NkAIResidentProcess::ExitedOnItsOwn.
 //
 // LA DEMANDE (le coordinateur, 25/12 vers 4 h 30, pour Ilyana v3 dans nos outils) : `NKIa servir` garde un moteur
@@ -41,7 +41,7 @@ namespace {
 	}
 } // namespace
 
-TEST_CASE(NKConverseResidentTue, ErreurNommeeSansAttente) {
+TEST_CASE(NKConverseResidentTue, NamedErrorWithoutWaiting) {
 #if defined(_WIN32)
 	const NkString r = Join(NkDirectory::GetTempDirectory().ToString(), "nkconverse_resident_tue");
 	if (NkDirectory::Exists(r.CStr()))

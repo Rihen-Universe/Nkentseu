@@ -138,21 +138,21 @@ namespace nkentseu {
 				NkWindowConfig window;
 
 				/**
-				 * NK_GFX_API_NONE = "choisis pour moi" : la coquille resout
+				 * NK_GraphicsApi_None = "choisis pour moi" : la coquille resout
 				 * selon la plateforme, apres avoir consulte la ligne de commande
 				 * et l'environnement. Poser une valeur precise ici la propose
 				 * comme DEFAUT DE L'APPLICATION — la ligne de commande et
 				 * l'environnement restent prioritaires.
 				 *
-				 * ⚠️ NE PAS y mettre NK_GFX_API_AUTO : cette valeur existe dans
+				 * ⚠️ NE PAS y mettre NK_GraphicsApi_Auto : cette valeur existe dans
 				 * l'enumeration et AUCUNE fabrique ne sait la resoudre. Elle
 				 * rendait "Unknown or unsupported API: None" et fermait la
 				 * fenetre aussitot ouverte.
 				 */
-				NkGraphicsApi backend = NkGraphicsApi::NK_GFX_API_NONE;
+				NkGraphicsApi backend = NkGraphicsApi::NK_GraphicsApi_None;
 
 				/**
-				 * (03/12/2026, antialiasing-1 ; Rodolf, 02/12 : « l'antialiasing doit etre fonctionnel sur tous nos
+				 * (03/12/2026 ; Rodolf, 02/12 : « l'antialiasing doit etre fonctionnel sur tous nos
 				 * jeux et applications » ; « bien sur, le concepteur peut le desactiver s'il veut ») LE LISSAGE DE
 				 * L'APPLICATION. -1 : le defaut de la plateforme (NkCanvasLissageParDefaut : 4 sur un ordinateur, 2 sur
 				 * un telephone). 0 : COUPE, partout (pas de MSAA, pas de frange des traits de NKGui : le pixel art).
@@ -163,7 +163,7 @@ namespace nkentseu {
 				 */
 				int32 smoothing = -1;
 				/**
-				 * (03/12/2026, antialiasing-2 ; Rodolf, 02/12 : « un jeu en pixel art doit pouvoir le couper
+				 * (03/12/2026 ; Rodolf, 02/12 : « un jeu en pixel art doit pouvoir le couper
 				 * entierement, texte compris s'il le veut ») LE TEXTE COUPE. Faux (defaut) : le texte garde le lissage
 				 * de l'atlas de sa police (niveaux de gris), meme quand `lissage` vaut 0. Vrai : l'atlas est seuille a
 				 * 50 % (encre ou fond, rien entre) et lu au plus proche : des lettres en escalier, comme le reste du
@@ -171,7 +171,7 @@ namespace nkentseu {
 				 */
 				bool textSmoothingOff = false;
 				/**
-				 * (04/12/2026, unkeny-precompile-4) LE REPLI DE DORSAL D'UN JEU LIVRE. Faux (defaut) : un dorsal
+				 * (04/12/2026) LE REPLI DE DORSAL D'UN JEU LIVRE. Faux (defaut) : un dorsal
 				 * demande (--backend, NK_GFX_BACKEND, `backend`) est CELUI-LA, sans substitution, et la coquille se
 				 * ferme s'il ne s'initialise pas (un banc doit mesurer ce qu'il demande). Vrai, sous Windows : s'il est
 				 * refuse (Vulkan sans vulkan-1.dll ni pilote, par exemple), la coquille essaie DX11, puis OpenGL, puis
@@ -323,7 +323,7 @@ namespace nkentseu {
 
 				/**
 				 * @fn Smoothing
-				 * @brief (03/12/2026, antialiasing-1) LE LISSAGE EN VIGUEUR : 0 = coupe, sinon les echantillons voulus
+				 * @brief (03/12/2026) LE LISSAGE EN VIGUEUR : 0 = coupe, sinon les echantillons voulus
 				 * (Config().lissage resolu par la ligne de commande, l'environnement et la plateforme).
 				 * @return Le nombre d'échantillons voulu, 0 si le lissage est coupé.
 				 */
@@ -361,7 +361,7 @@ namespace nkentseu {
 				static int32 DefaultSmoothing() noexcept;
 				/**
 				 * @fn TextSmoothingOff
-				 * @brief (03/12/2026, antialiasing-2) LE TEXTE COUPE EN VIGUEUR (Config().textSmoothingOff resolu par
+				 * @brief (03/12/2026) LE TEXTE COUPE EN VIGUEUR (Config().textSmoothingOff resolu par
 				 *        la ligne de
 				 * commande et l'environnement).
 				 * @return Vrai si le texte coupé est en vigueur.
@@ -397,7 +397,7 @@ namespace nkentseu {
 
 				/**
 				 * @fn RequestedBackend
-				 * @brief (04/12/2026, unkeny-precompile-4) LE DORSAL DEMANDE et LE DORSAL RETENU (valables des OnInit).
+				 * @brief (04/12/2026) LE DORSAL DEMANDE et LE DORSAL RETENU (valables des OnInit).
 				 *        Ils
 				 * different seulement apres un REPLI DE DORSAL (Config().backendFallback) : l'application peut alors le
 				 * dire dans SON journal (le journal du logger d'une version Release ne garde que les erreurs).
@@ -543,7 +543,7 @@ namespace nkentseu {
 				}
 
 				// =====================================================
-				// (28/11/2026, nkora-plantage-07) LA PERTE DU PERIPHERIQUE
+				// (28/11/2026) LA PERTE DU PERIPHERIQUE
 				// =====================================================
 				// Le contexte se marque invalide (DirectX 11 : Present rend
 				// DXGI_ERROR_DEVICE_REMOVED, et la raison est au journal) ; la
@@ -564,7 +564,7 @@ namespace nkentseu {
 				virtual void OnDeviceUnrecoverable() {
 				}
 				/**
-				 * (03/12/2026, antialiasing-2) TextSmoothingOff() vient de changer (ChangeTextSmoothingOff) :
+				 * (03/12/2026) TextSmoothingOff() vient de changer (ChangeTextSmoothingOff) :
 				 *        NkCanvasGuiApp
 				 * retéléverse ses polices.
 				 */
@@ -646,7 +646,7 @@ namespace nkentseu {
 				static NkVector<NkGraphicsApi> OrdreMacOS();
 #endif
 				/**
-				 * (03/12/2026, antialiasing-1) le lissage dans la description du contexte (creation et reprise)
+				 * (03/12/2026) le lissage dans la description du contexte (creation et reprise)
 				 */
 				static void SetSmoothing(NkContextDesc &desc, int32 smoothing) noexcept;
 				void PumpEvents();
@@ -659,7 +659,7 @@ namespace nkentseu {
 				void DispatchTyped(const NkEvent &event);
 				void RefreshLayout(bool force);
 				/**
-				 * (nkora-plantage-07) recree la cible UNE fois apres une perte du peripherique (voir le .cpp)
+				 * recree la cible UNE fois apres une perte du peripherique (voir le .cpp)
 				 */
 				void ResumeAfterLoss();
 				/**
@@ -671,11 +671,11 @@ namespace nkentseu {
 				NkCanvasAppConfig mConfig;
 				NkWindow mWindow;
 				NkRenderWindow *mTarget = nullptr;
-				NkGraphicsApi mResolvedBackend = NkGraphicsApi::NK_GFX_API_NONE;
+				NkGraphicsApi mResolvedBackend = NkGraphicsApi::NK_GraphicsApi_None;
 				/**
-				 * (04/12/2026, unkeny-precompile-4) le dorsal resolu AVANT les essais (RequestedBackend)
+				 * (04/12/2026) le dorsal resolu AVANT les essais (RequestedBackend)
 				 */
-				NkGraphicsApi mRequestedBackend = NkGraphicsApi::NK_GFX_API_NONE;
+				NkGraphicsApi mRequestedBackend = NkGraphicsApi::NK_GraphicsApi_None;
 				// Vrai quand le dorsal vient du DEFAUT de la plateforme (ni
 				// --backend, ni NK_GFX_BACKEND, ni Config().backend) : sur macOS,
 				// CreateWindowAndTarget essaie alors l'ordre complet
@@ -698,11 +698,11 @@ namespace nkentseu {
 				// telephone 3x a encoche (NkLayoutInfo) et dessine a sa densite reelle : une capture montre ce que le
 				// telephone montrera, au lieu d'un rendu 1x. 0 / non pose = ce que la fenetre declare.
 				float32 mForcedDensity = 0.f;
-				// (03/12/2026, antialiasing-1) le lissage resolu, et ce que la fenetre a vraiment obtenu
+				// (03/12/2026) le lissage resolu, et ce que la fenetre a vraiment obtenu
 				int32 mSmoothingLine = -2; // --lissage=N lu (-2 : absent)
 				int32 mSmoothing = 4;
 				int32 mSamples = 1;
-				// (03/12/2026, antialiasing-2) le texte coupe : --texte-coupe lu (-1 : absent), et sa valeur resolue
+				// (03/12/2026) le texte coupe : --texte-coupe lu (-1 : absent), et sa valeur resolue
 				int32 mTextSmoothingOffLine = -1;
 				bool mTextSmoothingOff = false;
 				bool mForcedSafeZone = false;
@@ -716,7 +716,7 @@ namespace nkentseu {
 				Reason mPauseReason = Reason::NK_Reason_Unknown; ///< renseigne a chaque OnPause
 				uint32 mLastWidth = 0;
 				uint32 mLastHeight = 0;
-				int32 mDeviceLosses = 0; ///< (nkora-plantage-07) les pertes du peripherique reprises
+				int32 mDeviceLosses = 0; ///< les pertes du peripherique reprises
 		};
 
 	} // namespace renderer

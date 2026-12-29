@@ -287,7 +287,7 @@ namespace {
 	}
 	// Coût moyen d'un rayon (µs), le meilleur de cinq passages (le bruit de la machine
 	// ne peut qu'ajouter du temps).
-	float64 Cost(const collision::NkWorld &w, const Radii &R, uint32 a, uint32 b, uint32 &garde) {
+	float64 Cost(const collision::NkWorld &w, const Radii &R, uint32 a, uint32 b, uint32 &guard) {
 		float64 best = 1e30;
 		for (int32 p = 0; p < 5; ++p) {
 			NkChrono ch;
@@ -299,7 +299,7 @@ namespace {
 			}
 			const float64 us = ch.Elapsed().microseconds / (float64)(b - a);
 			best = us < best ? us : best;
-			garde += n;
+			guard += n;
 		}
 		return best;
 	}
@@ -350,15 +350,15 @@ namespace {
 		Check(all.errMax <= 1e-3, "R1 erreur max du point <= 1 mm");
 
 		// R2 : le coût
-		uint32 garde = 0;
+		uint32 guard = 0;
 		float64 total = 0.0;
 		for (uint32 f = 0; f < 3u; ++f) {
-			const float64 us = Cost(w, R, R.start[f], R.start[f + 1u], garde);
+			const float64 us = Cost(w, R, R.start[f], R.start[f + 1u], guard);
 			total += us * (float64)(R.start[f + 1u] - R.start[f]);
 			Say("  R2 %s : %.3f µs par rayon", names[f], us);
 		}
 		const float64 mean = total / (float64)R.start[3];
-		Say("  R2 moyenne des 10 000 : %.3f µs par rayon (garde %u)", mean, garde);
+		Say("  R2 moyenne des 10 000 : %.3f µs par rayon (garde %u)", mean, guard);
 #if defined(NDEBUG)
 		Check(mean <= 2.0, "R2 coût moyen <= 2 µs par rayon (Release)");
 #else
@@ -412,12 +412,12 @@ namespace {
 
 	// ── (V1) la pente de 10 % ─────────────────────────────────────────────────
 	struct Slope {
-			float64 disp = 0.0, pitch = 0.0, garde = 0.0, disp2 = 0.0;
+			float64 disp = 0.0, pitch = 0.0, guard = 0.0, disp2 = 0.0;
 			uint32 ground = 0;
 	};
 	// `boite` : la même pente faite d'une BOÎTE ORIENTÉE (le sol que la voiture
 	// connaissait déjà) — le témoin qui sépare « le rayon du champ » de « la voiture ».
-	// `ancienne` (25/11, monde-ouvert-2) : la retenue d'avant le 25/11, qui n'anticipe que
+	// `ancienne` (25/11) : la retenue d'avant le 25/11, qui n'anticipe que
 	// la gravité (`staticFrictionForces = false`). `travers` : la pente monte vers +x, la
 	// voiture la prend EN TRAVERS (champ seulement).
 	Slope RollSlope(bool brake, bool box = false, int32 subStep = 1, bool old = false, bool across = false) {
@@ -479,7 +479,7 @@ namespace {
 		p.pitch = math::NkAsin((float64)b->orientation.Forward().y) * 180.0 / kPi;
 		for (uint32 i = 0; i < 4u; ++i)
 			p.ground += car->Wheel(i).grounded ? 1u : 0u;
-		p.garde = (float64)b->position.y - 0.1 * (float64)(across ? b->position.x : b->position.z); // centre au-dessus du sol
+		p.guard = (float64)b->position.y - 0.1 * (float64)(across ? b->position.x : b->position.z); // centre au-dessus du sol
 		delete car;
 		return p;
 	}
@@ -489,9 +489,9 @@ namespace {
 		const Slope p = RollSlope(true);
 		Say("  V1 déplacement de t = 2 s à 12 s : %.3f mm ; tangage %.3f° (attendu %.3f°) ; roues au sol %u/4 ; "
 			 "centre %.3f m au-dessus du sol",
-			 p.disp * 1e3, p.pitch, target, p.ground, p.garde);
+			 p.disp * 1e3, p.pitch, target, p.ground, p.guard);
 		Check(p.disp <= 0.01, "V1 garée sur 10 % : déplacement <= 1 cm en 10 s");
-		// ── V1b (25/11, monde-ouvert-2, critère du coordinateur annoncé AVANT la mesure) ──
+		// ── V1b (25/11, critère du coordinateur annoncé AVANT la mesure) ──
 		// La retenue anticipe aussi les forces et couples du pas (`staticFrictionForces`,
 		// NkVehicle.h). Critère : <= 1 mm en 10 s, sur le champ ET sur la boîte (le défaut
 		// était celui de la voiture, pas du sol). Contre-épreuve, même binaire : l'ancienne
@@ -526,7 +526,7 @@ namespace {
 		// normale nulle) et la voiture se couche sur le VENTRE. Le témoin qui voit la
 		// différence est donc la hauteur de caisse : sur ses roues, son centre est à
 		// ~1,08 m du sol ; sur le ventre, à 0,5 m. Critère : centre >= 0,9 m.
-		Check(p.garde >= 0.9, "V1 la voiture repose sur ses ROUES (centre >= 0,9 m au-dessus du sol)");
+		Check(p.guard >= 0.9, "V1 la voiture repose sur ses ROUES (centre >= 0,9 m au-dessus du sol)");
 		const Slope free = RollSlope(false);
 		Say("  V1 information, frein desserré : déplacement %.3f m en 10 s", free.disp);
 		const Slope bt = RollSlope(true, true);
@@ -541,15 +541,15 @@ namespace {
 		const Slope old = RollSlope(true);
 		collision::NkUseLegacyHeightfieldRay(false);
 		Say("  contre-épreuve (ancien chemin) : tangage %.3f°, déplacement %.3f mm, roues au sol %u/4, centre %.3f m",
-			 old.pitch, old.disp * 1e3, old.ground, old.garde);
+			 old.pitch, old.disp * 1e3, old.ground, old.guard);
 		Say("  (l'ancienne contre-épreuve « perd la pente », fausse, voir plus haut : %s)",
 			 Ab(old.pitch - target) > 1.0 ? "rouge" : "verte");
-		Check(old.garde < 0.9, "V1 contre-épreuve : avec l'ancien chemin, la voiture est couchée sur le ventre");
+		Check(old.guard < 0.9, "V1 contre-épreuve : avec l'ancien chemin, la voiture est couchée sur le ventre");
 	}
 
 	// ── (V2) la colline ───────────────────────────────────────────────────────
 	struct Hill {
-			float64 gapMax = 0.0, minBelow = 0.0, zEnd = 0.0, garde = 1e30;
+			float64 gapMax = 0.0, minBelow = 0.0, zEnd = 0.0, guard = 1e30;
 			uint32 inAir = 0, wheelImages = 0, contacts = 0;
 	};
 	Hill RollHill() {
@@ -595,7 +595,7 @@ namespace {
 			}
 			// information : la garde au sol de la caisse (son centre moins la hauteur sous lui)
 			const float64 g = (float64)b->position.y - HD(c, b->position.x, b->position.z);
-			r.garde = g < r.garde ? g : r.garde;
+			r.guard = g < r.guard ? g : r.guard;
 			if (f % 240 == 0) // trace : toutes les 4 s
 				Say("    t %.0f s : z %.2f m, v %.2f m/s, contacts entrés %u, roues au sol %u%u%u%u", (float64)f / 60.0,
 					 (float64)b->position.z, (float64)v, r.contacts, car->Wheel(0).grounded ? 1u : 0u,
@@ -632,7 +632,7 @@ namespace {
 		const float64 air = r.wheelImages ? (float64)r.inAir / (float64)r.wheelImages : 1.0;
 		Say("  V2 écart max roue au sol %.3f mm ; plus bas sous le sol %.3f mm ; en l'air %.2f %% (%u/%u) ; z final "
 			 "%.1f m ; centre de la caisse au plus bas %.3f m au-dessus du sol",
-			 r.gapMax * 1e3, r.minBelow * 1e3, air * 100.0, r.inAir, r.wheelImages, r.zEnd, r.garde);
+			 r.gapMax * 1e3, r.minBelow * 1e3, air * 100.0, r.inAir, r.wheelImages, r.zEnd, r.guard);
 		const bool ok1 = r.gapMax <= 0.02, ok2 = r.minBelow >= -0.02, ok3 = air <= 0.01, ok4 = r.zEnd >= 60.0;
 		Check(ok1, "V2 roue au sol : |bas de la roue - sol exact| <= 2 cm");
 		Check(ok2, "V2 aucune roue à plus de 2 cm sous le sol");

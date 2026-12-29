@@ -35,12 +35,12 @@ namespace nkentseu {
 			return sV2 == 1;
 		}
 
-		/// (18/11/2026, temps-reel-realiste-5) vrai : sous OpenGL, la cible des vecteurs de mouvement est rasterisee
+		/// (18/11/2026) vrai : sous OpenGL, la cible des vecteurs de mouvement est rasterisee
 		/// COMME Geometry (pragma « @gl-flip-y » de motion.vert.nksl), donc rangee comme la profondeur ; le TAA et la
 		/// sonde d'affichage la lisent par le meme retournement que la profondeur. faux : NK_MOTION_GL_FLIP=0, la
 		/// contre-epreuve (NkRender3D::FlushMotionVectors rend la passe a son orientation d'avant, lue comme avant).
 		/// Sans effet hors OpenGL.
-		inline bool NkMotionCommeGeometrieGL() {
+		inline bool NkMotionLikeGeometryGL() {
 			static int32 sOui = -1;
 			if (sOui < 0) {
 				const char *v = env::GetEnvVar("NK_MOTION_GL_FLIP");
@@ -49,9 +49,9 @@ namespace nkentseu {
 			return sOui == 1;
 		}
 
-		/// (25/11/2026, temps-reel-realiste-18) un reel positif lu sans la bibliotheque standard (« 0.67 » ou « 0,67 ») ;
+		/// (25/11/2026) un reel positif lu sans la bibliotheque standard (« 0.67 » ou « 0,67 ») ;
 		/// -1 si le texte n'en est pas un
-		inline float32 NkAgrandirLireReel(const char *v) {
+		inline float32 NkUpscaleReadReal(const char *v) {
 			if (!v || !v[0])
 				return -1.f;
 			float32 r = 0.f, pas = 0.f;
@@ -72,14 +72,14 @@ namespace nkentseu {
 			return chiffre ? r : -1.f;
 		}
 
-		/// (25/11/2026, temps-reel-realiste-18) E1, L'AGRANDISSEMENT TEMPOREL (plan du rendu § 14.5, nuanceur PP_TAAU) :
+		/// (25/11/2026) E1, L'AGRANDISSEMENT TEMPOREL (plan du rendu § 14.5, nuanceur PP_TAAU) :
 		/// NK_AGRANDIR=<e> (0,25 <= e < 1, ex. 0,6667 : 1920x1080 affiches, 1280x720 calcules) rend la scene a e fois la
 		/// taille affichee et la reconstruit a la taille affichee dans la passe du TAA (v2 seul). Absente, hors bornes, ou
 		/// sous NK_TAA_V1=1 : 0, et RIEN ne change (chaque image identique au bit, critere_e1.txt, I).
-		inline float32 NkAgrandirEchelle() {
+		inline float32 NkUpscaleScale() {
 			static float32 sE = -2.f;
 			if (sE < -1.5f) {
-				sE = NkAgrandirLireReel(env::GetEnvVar("NK_AGRANDIR"));
+				sE = NkUpscaleReadReal(env::GetEnvVar("NK_AGRANDIR"));
 				if (sE < 0.25f || sE >= 0.999f || !NkTAAVersion2())
 					sE = 0.f;
 			}
@@ -87,13 +87,13 @@ namespace nkentseu {
 		}
 
 		/// la taille calculee d'un cote affiche (au moins 1)
-		inline uint32 NkAgrandirTaille(uint32 affiche, float32 e) {
+		inline uint32 NkUpscaleSize(uint32 affiche, float32 e) {
 			const uint32 t = (uint32)((float32)affiche * e + 0.5f);
 			return t > 0u ? t : 1u;
 		}
 
 		/// NK_AGRANDIR_SANS_REJET=1 : E1 sans le rejet par le voisinage (la contre-epreuve du fantome, critere F)
-		inline bool NkAgrandirSansRejet() {
+		inline bool NkUpscaleNoRejection() {
 			static int32 s = -1;
 			if (s < 0) {
 				const char *v = env::GetEnvVar("NK_AGRANDIR_SANS_REJET");
@@ -104,10 +104,10 @@ namespace nkentseu {
 
 		/// NK_AGRANDIR_NOYAU=<k> : le noyau de reconstruction exp(-k d^2), d en pixels affiches (0 = le defaut du
 		/// nuanceur, 2,29) ; NK_AGRANDIR_PHASES=<n> : le nombre de phases de la gigue (defaut : 8 / e^2 arrondi, 18 a 2/3)
-		inline float32 NkAgrandirNoyau() {
+		inline float32 NkUpscaleKernel() {
 			static float32 s = -2.f;
 			if (s < -1.5f) {
-				s = NkAgrandirLireReel(env::GetEnvVar("NK_AGRANDIR_NOYAU"));
+				s = NkUpscaleReadReal(env::GetEnvVar("NK_AGRANDIR_NOYAU"));
 				if (s < 0.f)
 					s = 0.f;
 			}
@@ -115,16 +115,16 @@ namespace nkentseu {
 		}
 
 		/// NK_AGRANDIR_NETTETE=<f> (0 a 1) : la nettete de sortie de E1 (PP_Nettete, a la presentation, jamais dans
-		/// l'historique) ; 0 = la presentation d'avant (le Blit). Absente : kNkAgrandirNetteteDefaut.
+		/// l'historique) ; 0 = la presentation d'avant (le Blit). Absente : kNkUpscaleDefaultSharpness.
 		/// (25/11, 17 h 20, MESURE maison, D2 « zone de detail » rapportee a l'etire : 0 -> 0,58 / 0,70 / 0,67 ; 0,5 ->
 		/// 0,51 / 0,64 / 0,61 ; 1 -> 0,53 / 0,66 / 0,65, trop : elle depasse le natif) : 0,5. Avant : 0 (gardee ici).
-		constexpr float32 kNkAgrandirNetteteDefaut = 0.5f;
+		constexpr float32 kNkUpscaleDefaultSharpness = 0.5f;
 		inline float32 NkAgrandirNettete() {
 			static float32 s = -2.f;
 			if (s < -1.5f) {
-				s = NkAgrandirLireReel(env::GetEnvVar("NK_AGRANDIR_NETTETE"));
+				s = NkUpscaleReadReal(env::GetEnvVar("NK_AGRANDIR_NETTETE"));
 				if (s < 0.f)
-					s = kNkAgrandirNetteteDefaut;
+					s = kNkUpscaleDefaultSharpness;
 				if (s > 1.f)
 					s = 1.f;
 			}
@@ -132,7 +132,7 @@ namespace nkentseu {
 		}
 
 		inline uint32 NkAgrandirPhases(float32 e) {
-			const float32 lu = NkAgrandirLireReel(env::GetEnvVar("NK_AGRANDIR_PHASES"));
+			const float32 lu = NkUpscaleReadReal(env::GetEnvVar("NK_AGRANDIR_PHASES"));
 			if (lu >= 1.f)
 				return (uint32)(lu + 0.5f);
 			if (e <= 0.f)

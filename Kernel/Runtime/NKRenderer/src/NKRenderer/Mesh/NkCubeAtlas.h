@@ -3,7 +3,7 @@
 // =============================================================================
 // NkCubeAtlas.h  — NKRenderer (Mesh/)
 // =============================================================================
-// LE CUBE PRIMITIF, UNE SEULE SOURCE, ET SON DEPLIAGE (25/12/2026, nogee-materiaux-2).
+// LE CUBE PRIMITIF, UNE SEULE SOURCE, ET SON DEPLIAGE (25/12/2026).
 //
 // NkBuildCubeData construit les 24 sommets et 36 indices du cube de NkMeshSystem::GetCube() ;
 // BuildPrimitives l'appelle, et la peinture de Nogee aussi (la geometrie cote processeur ne vit
@@ -28,7 +28,7 @@ namespace nkentseu {
 
 		static constexpr uint32 NK_CUBE_FACES = 6;		   ///< faces du cube
 		static constexpr uint32 NK_CUBE_ATLAS_COLONNES = 3; ///< colonnes de l'atlas de uv2
-		static constexpr uint32 NK_CUBE_ATLAS_LIGNES = 2;	   ///< lignes de l'atlas de uv2
+		static constexpr uint32 NK_CUBE_ATLAS_ROWS = 2;	   ///< lignes de l'atlas de uv2
 		/// La resolution de reference de l'atlas : la marge entre deux cases y vaut un texel.
 		static constexpr uint32 NK_CUBE_ATLAS_TEXELS = 1024;
 

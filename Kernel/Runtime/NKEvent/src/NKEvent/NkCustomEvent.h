@@ -2,7 +2,7 @@
 // NKEvent/NkCustomEvents.h
 // Événements personnalisés définis par l'application.
 //
-// Catégorie : NK_CAT_CUSTOM
+// Catégorie : NK_EventCategory_Custom
 //
 // Architecture :
 //   - NkCustomEvent        : payload inline fixe (128 octets max) pour POD simples
@@ -104,9 +104,9 @@ namespace nkentseu {
 	 */
 	class NKENTSEU_EVENT_CLASS_EXPORT NkCustomEvent final : public NkEvent {
 		public:
-			/// @brief Associe le type NK_CUSTOM et la catégorie NK_CAT_CUSTOM à cette classe
-			NK_EVENT_TYPE_FLAGS(NK_CUSTOM)
-			NK_EVENT_CATEGORY_FLAGS(NkEventCategory::NK_CAT_CUSTOM)
+			/// @brief Associe le type NK_CUSTOM et la catégorie NK_EventCategory_Custom à cette classe
+			NK_EVENT_TYPE_FLAGS(NK_EventType_Custom)
+			NK_EVENT_CATEGORY_FLAGS(NkEventCategory::NK_EventCategory_Custom)
 
 			/**
 			 * @brief Constructeur avec identifiant applicatif et fenêtre source
@@ -284,9 +284,9 @@ namespace nkentseu {
 	 */
 	class NKENTSEU_EVENT_CLASS_EXPORT NkCustomPtrEvent final : public NkEvent {
 		public:
-			/// @brief Associe le type NK_CUSTOM et la catégorie NK_CAT_CUSTOM à cette classe
-			NK_EVENT_TYPE_FLAGS(NK_CUSTOM)
-			NK_EVENT_CATEGORY_FLAGS(NkEventCategory::NK_CAT_CUSTOM)
+			/// @brief Associe le type NK_CUSTOM et la catégorie NK_EventCategory_Custom à cette classe
+			NK_EVENT_TYPE_FLAGS(NK_EventType_Custom)
+			NK_EVENT_CATEGORY_FLAGS(NkEventCategory::NK_EventCategory_Custom)
 
 			/**
 			 * @brief Constructeur avec données copiées et métadonnées
@@ -449,9 +449,9 @@ namespace nkentseu {
 	 */
 	class NKENTSEU_EVENT_CLASS_EXPORT NkCustomStringEvent final : public NkEvent {
 		public:
-			/// @brief Associe le type NK_CUSTOM et la catégorie NK_CAT_CUSTOM à cette classe
-			NK_EVENT_TYPE_FLAGS(NK_CUSTOM)
-			NK_EVENT_CATEGORY_FLAGS(NkEventCategory::NK_CAT_CUSTOM)
+			/// @brief Associe le type NK_CUSTOM et la catégorie NK_EventCategory_Custom à cette classe
+			NK_EVENT_TYPE_FLAGS(NK_EventType_Custom)
+			NK_EVENT_CATEGORY_FLAGS(NkEventCategory::NK_EventCategory_Custom)
 
 			/**
 			 * @brief Constructeur avec identifiant, tag et message

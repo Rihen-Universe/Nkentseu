@@ -68,8 +68,8 @@ namespace nkentseu {
 					return nullptr;
 				}
 				const NkGraphicsApi api = ctx->GetApi();
-				if (api != NkGraphicsApi::NK_GFX_API_OPENGL && api != NkGraphicsApi::NK_GFX_API_OPENGLES &&
-					api != NkGraphicsApi::NK_GFX_API_WEBGL) {
+				if (api != NkGraphicsApi::NK_GraphicsApi_OpenGL && api != NkGraphicsApi::NK_GraphicsApi_OpenGLES &&
+					api != NkGraphicsApi::NK_GraphicsApi_WebGL) {
 					return nullptr;
 				}
 				return static_cast<NkOpenGLContextData *>(ctx->GetNativeContextData());
@@ -88,7 +88,7 @@ namespace nkentseu {
 					return d->getProcAddress;
 				}
 #if defined(NKENTSEU_PLATFORM_EMSCRIPTEN)
-				if (ctx && ctx->GetApi() == NkGraphicsApi::NK_GFX_API_WEBGL) {
+				if (ctx && ctx->GetApi() == NkGraphicsApi::NK_GraphicsApi_WebGL) {
 					static auto kWebGLFallbackLoader = +[](const char *name) -> void * {
 						return reinterpret_cast<void *>(emscripten_webgl_get_proc_address(name));
 					};
@@ -119,7 +119,7 @@ namespace nkentseu {
 			 * @return Le HGLRC, ou nullptr si ctx est nul ou n'est pas OpenGL (OpenGL ES exclu).
 			 */
 			static HGLRC GetWGLContext(NkIGraphicsContext *ctx) {
-				auto *d = NkGetNativeAs<NkOpenGLContextData>(ctx, NkGraphicsApi::NK_GFX_API_OPENGL);
+				auto *d = NkGetNativeAs<NkOpenGLContextData>(ctx, NkGraphicsApi::NK_GraphicsApi_OpenGL);
 				return d ? d->hglrc : nullptr;
 			}
 
@@ -130,31 +130,31 @@ namespace nkentseu {
 			 * @return Le HDC, ou nullptr si ctx est nul ou n'est pas OpenGL.
 			 */
 			static HDC GetWGLDC(NkIGraphicsContext *ctx) {
-				auto *d = NkGetNativeAs<NkOpenGLContextData>(ctx, NkGraphicsApi::NK_GFX_API_OPENGL);
+				auto *d = NkGetNativeAs<NkOpenGLContextData>(ctx, NkGraphicsApi::NK_GraphicsApi_OpenGL);
 				return d ? d->hdc : nullptr;
 			}
 #endif
 
 #if defined(NKENTSEU_WINDOWING_XLIB) || defined(NKENTSEU_WINDOWING_XCB)
 			static GLXContext GetGLXContext(NkIGraphicsContext *ctx) {
-				auto *d = NkGetNativeAs<NkOpenGLContextData>(ctx, NkGraphicsApi::NK_GFX_API_OPENGL);
+				auto *d = NkGetNativeAs<NkOpenGLContextData>(ctx, NkGraphicsApi::NK_GraphicsApi_OpenGL);
 				return d ? d->context : nullptr;
 			}
 
 			static Display *GetGLXDisplay(NkIGraphicsContext *ctx) {
-				auto *d = NkGetNativeAs<NkOpenGLContextData>(ctx, NkGraphicsApi::NK_GFX_API_OPENGL);
+				auto *d = NkGetNativeAs<NkOpenGLContextData>(ctx, NkGraphicsApi::NK_GraphicsApi_OpenGL);
 				return d ? static_cast<Display *>(d->display) : nullptr;
 			}
 #endif
 
 #if defined(NKENTSEU_WINDOWING_WAYLAND) || defined(NKENTSEU_PLATFORM_ANDROID)
 			static EGLContext GetEGLContext(NkIGraphicsContext *ctx) {
-				auto *d = NkGetNativeAs<NkOpenGLContextData>(ctx, NkGraphicsApi::NK_GFX_API_OPENGLES);
+				auto *d = NkGetNativeAs<NkOpenGLContextData>(ctx, NkGraphicsApi::NK_GraphicsApi_OpenGLES);
 				return d ? d->eglContext : EGL_NO_CONTEXT;
 			}
 
 			static EGLDisplay GetEGLDisplay(NkIGraphicsContext *ctx) {
-				auto *d = NkGetNativeAs<NkOpenGLContextData>(ctx, NkGraphicsApi::NK_GFX_API_OPENGLES);
+				auto *d = NkGetNativeAs<NkOpenGLContextData>(ctx, NkGraphicsApi::NK_GraphicsApi_OpenGLES);
 				return d ? d->eglDisplay : EGL_NO_DISPLAY;
 			}
 #endif
@@ -168,7 +168,7 @@ namespace nkentseu {
 			 * @return Les données NkVulkanContextData, ou nullptr si ctx est nul ou d'une autre API.
 			 */
 			static NkVulkanContextData *Vulkan(NkIGraphicsContext *ctx) {
-				return NkGetNativeAs<NkVulkanContextData>(ctx, NkGraphicsApi::NK_GFX_API_VULKAN);
+				return NkGetNativeAs<NkVulkanContextData>(ctx, NkGraphicsApi::NK_GraphicsApi_Vulkan);
 			}
 
 			/**
@@ -282,7 +282,7 @@ namespace nkentseu {
 			 * @return Les données NkDX11ContextData, ou nullptr si ctx est nul ou d'une autre API.
 			 */
 			static NkDX11ContextData *DX11(NkIGraphicsContext *ctx) {
-				return NkGetNativeAs<NkDX11ContextData>(ctx, NkGraphicsApi::NK_GFX_API_DX11);
+				return NkGetNativeAs<NkDX11ContextData>(ctx, NkGraphicsApi::NK_GraphicsApi_DX11);
 			}
 
 			/**
@@ -349,7 +349,7 @@ namespace nkentseu {
 			 * @return Les données NkDX12ContextData, ou nullptr si ctx est nul ou d'une autre API.
 			 */
 			static NkDX12ContextData *DX12(NkIGraphicsContext *ctx) {
-				return NkGetNativeAs<NkDX12ContextData>(ctx, NkGraphicsApi::NK_GFX_API_DX12);
+				return NkGetNativeAs<NkDX12ContextData>(ctx, NkGraphicsApi::NK_GraphicsApi_DX12);
 			}
 
 			/**
@@ -451,7 +451,7 @@ namespace nkentseu {
 #if defined(NKENTSEU_PLATFORM_MACOS) || defined(NKENTSEU_PLATFORM_IOS)
 			// ── Metal ─────────────────────────────────────────────────────────────
 			static NkMetalContextData *Metal(NkIGraphicsContext *ctx) {
-				return NkGetNativeAs<NkMetalContextData>(ctx, NkGraphicsApi::NK_GFX_API_METAL);
+				return NkGetNativeAs<NkMetalContextData>(ctx, NkGraphicsApi::NK_GraphicsApi_Metal);
 			}
 
 			// Retourne id<MTLDevice> — le caller doit caster : (__bridge id<MTLDevice>)ptr
@@ -485,7 +485,7 @@ namespace nkentseu {
 			 * @return Les données NkSoftwareContextData, ou nullptr si ctx est nul ou d'une autre API.
 			 */
 			static NkSoftwareContextData *Software(NkIGraphicsContext *ctx) {
-				return NkGetNativeAs<NkSoftwareContextData>(ctx, NkGraphicsApi::NK_GFX_API_SOFTWARE);
+				return NkGetNativeAs<NkSoftwareContextData>(ctx, NkGraphicsApi::NK_GraphicsApi_Software);
 			}
 
 			/**
@@ -497,7 +497,7 @@ namespace nkentseu {
 			 *         NkSoftwareContext.
 			 */
 			static NkSoftwareFramebuffer *GetSoftwareBackBuffer(NkIGraphicsContext *ctx) {
-				if (!ctx || ctx->GetApi() != NkGraphicsApi::NK_GFX_API_SOFTWARE)
+				if (!ctx || ctx->GetApi() != NkGraphicsApi::NK_GraphicsApi_Software)
 					return nullptr;
 				auto *sw = dynamic_cast<NkSoftwareContext *>(ctx);
 				return sw ? &sw->GetBackBuffer() : nullptr;
@@ -511,7 +511,7 @@ namespace nkentseu {
 			 *         NkSoftwareContext.
 			 */
 			static NkSoftwareFramebuffer *GetSoftwareFrontBuffer(NkIGraphicsContext *ctx) {
-				if (!ctx || ctx->GetApi() != NkGraphicsApi::NK_GFX_API_SOFTWARE)
+				if (!ctx || ctx->GetApi() != NkGraphicsApi::NK_GraphicsApi_Software)
 					return nullptr;
 				auto *sw = dynamic_cast<NkSoftwareContext *>(ctx);
 				return sw ? &sw->GetFrontBuffer() : nullptr;

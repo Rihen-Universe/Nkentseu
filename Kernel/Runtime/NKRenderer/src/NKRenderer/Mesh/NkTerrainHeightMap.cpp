@@ -9,50 +9,50 @@
 namespace nkentseu {
 	namespace renderer {
 
-		const char *NkTerrainStatutNom(NkTerrainStatut s) {
+		const char *NkTerrainStatusName(NkTerrainStatus s) {
 			switch (s) {
-				case NkTerrainStatut::NK_TerrainStatut_OK:
+				case NkTerrainStatus::NK_TerrainStatus_OK:
 					return "NK_OK";
-				case NkTerrainStatut::NK_TerrainStatut_Image_Invalide:
+				case NkTerrainStatus::NK_TerrainStatus_Invalid_Image:
 					return "NK_IMAGE_INVALIDE";
-				case NkTerrainStatut::NK_TerrainStatut_Image_Trop_Petite:
+				case NkTerrainStatus::NK_TerrainStatus_Image_Too_Small:
 					return "NK_IMAGE_TROP_PETITE";
-				case NkTerrainStatut::NK_TerrainStatut_Canal_Absent:
+				case NkTerrainStatus::NK_TerrainStatus_Missing_Channel:
 					return "NK_CANAL_ABSENT";
-				case NkTerrainStatut::NK_TerrainStatut_Format_Inconnu:
+				case NkTerrainStatus::NK_TerrainStatus_Unknown_Format:
 					return "NK_FORMAT_INCONNU";
 			}
 			return "?";
 		}
 
-		NkTerrainStatut NkTerrainLireNiveaux(const NkImage &img, const NkTerrainParams &p,
-											 NkVector<float32> &outNiveaux, uint32 &outN, uint32 &outM) {
-			outNiveaux.Clear();
+		NkTerrainStatus NkTerrainReadLevels(const NkImage &img, const NkTerrainParams &p,
+											 NkVector<float32> &outLevels, uint32 &outN, uint32 &outM) {
+			outLevels.Clear();
 			outN = 0;
 			outM = 0;
 
 			if (!img.IsValid())
-				return NkTerrainStatut::NK_TerrainStatut_Image_Invalide;
+				return NkTerrainStatus::NK_TerrainStatus_Invalid_Image;
 
 			const int32 w = img.Width(), h = img.Height();
 			if (w <= 0 || h <= 0)
-				return NkTerrainStatut::NK_TerrainStatut_Image_Invalide;
+				return NkTerrainStatus::NK_TerrainStatus_Invalid_Image;
 
-			const int32 canaux = img.Channels();
-			if (p.canal < 0 || p.canal >= canaux)
-				return NkTerrainStatut::NK_TerrainStatut_Canal_Absent;
+			const int32 channels = img.Channels();
+			if (p.channel < 0 || p.channel >= channels)
+				return NkTerrainStatus::NK_TerrainStatus_Missing_Channel;
 
 			const NkImagePixelFormat fmt = img.Format();
-			const bool flottant = (fmt == NkImagePixelFormat::NK_ImagePixelFormat_RGBA128_F || fmt == NkImagePixelFormat::NK_ImagePixelFormat_RGB96_F);
+			const bool floating = (fmt == NkImagePixelFormat::NK_ImagePixelFormat_RGBA128_F || fmt == NkImagePixelFormat::NK_ImagePixelFormat_RGB96_F);
 			const bool entier =
 				(fmt == NkImagePixelFormat::NK_ImagePixelFormat_Gray_8 || fmt == NkImagePixelFormat::NK_ImagePixelFormat_Gray_A16 ||
 				 fmt == NkImagePixelFormat::NK_ImagePixelFormat_RGB24 || fmt == NkImagePixelFormat::NK_ImagePixelFormat_RGBA32);
-			if (!flottant && !entier)
-				return NkTerrainStatut::NK_TerrainStatut_Format_Inconnu;
+			if (!floating && !entier)
+				return NkTerrainStatus::NK_TerrainStatus_Unknown_Format;
 
 			outN = (uint32)w;
 			outM = (uint32)h;
-			outNiveaux.Resize(outN * outM);
+			outLevels.Resize(outN * outM);
 
 			// ⚠️ ON PASSE PAR `RowPtr`, PAS PAR `GetPixel`. `GetPixel` rend un
 			// `NkColor` 8 bits et REFUSE les images HDR (il rend (0,0,0,0) au lieu
@@ -61,30 +61,30 @@ namespace nkentseu {
 			// existe pour rendre impossible.
 			const int32 bpp = img.BytesPP();
 			for (uint32 j = 0; j < outM; ++j) {
-				const uint8 *ligne = img.RowPtr((int32)j);
+				const uint8 *line = img.RowPtr((int32)j);
 				for (uint32 i = 0; i < outN; ++i) {
 					float32 niveau;
-					if (flottant) {
-						const float32 *pf = (const float32 *)(ligne + (usize)i * (usize)bpp);
-						niveau = pf[p.canal];
+					if (floating) {
+						const float32 *pf = (const float32 *)(line + (usize)i * (usize)bpp);
+						niveau = pf[p.channel];
 					} else {
-						niveau = (float32)(ligne[(usize)i * (usize)bpp + (usize)p.canal]);
+						niveau = (float32)(line[(usize)i * (usize)bpp + (usize)p.channel]);
 					}
-					outNiveaux[j * outN + i] = niveau;
+					outLevels[j * outN + i] = niveau;
 				}
 			}
-			return NkTerrainStatut::NK_TerrainStatut_OK;
+			return NkTerrainStatus::NK_TerrainStatus_OK;
 		}
 
-		NkTerrainStatut NkTerrainDepuisNiveaux(const float32 *niveaux, uint32 N, uint32 M,
+		NkTerrainStatus NkTerrainFromLevels(const float32 *levels, uint32 N, uint32 M,
 											   const NkTerrainParams &p, NkEditMesh &out) {
-			if (niveaux == nullptr || N == 0u || M == 0u)
-				return NkTerrainStatut::NK_TerrainStatut_Image_Invalide;
+			if (levels == nullptr || N == 0u || M == 0u)
+				return NkTerrainStatus::NK_TerrainStatus_Invalid_Image;
 			// Le refus nommé. Voir la note du header : (N-1)(M-1) = 0, et
 			// fabriquer un quad depuis un pixel reviendrait à inventer trois
 			// hauteurs que l'image ne dit pas.
 			if (N < 2u || M < 2u)
-				return NkTerrainStatut::NK_TerrainStatut_Image_Trop_Petite;
+				return NkTerrainStatus::NK_TerrainStatus_Image_Too_Small;
 
 			const uint32 nv = NkTerrainNbSommets(N, M);
 			const uint32 nq = NkTerrainNbQuads(N, M);
@@ -113,7 +113,7 @@ namespace nkentseu {
 					// colonnes à l'envers) rougit. On ne la défend pas par un
 					// raisonnement — le dépôt a déjà payé « sept flips, une cause ».
 					s.pos.x = x0 + (float32)i * p.pasX;
-					s.pos.y = NkTerrainHauteurDepuisNiveau(p, niveaux[k]);
+					s.pos.y = NkTerrainHeightFromLevel(p, levels[k]);
 					s.pos.z = z0 + (float32)j * p.pasZ;
 					// Normale provisoire : `RecomputeNormals()` l'écrase plus bas.
 					// Elle n'est pas laissée à zéro pour qu'un maillage lu avant
@@ -188,18 +188,18 @@ namespace nkentseu {
 			// voisins deviendraient un seul sommet pour le calcul de normale.
 			// Ce n'est pas une panne du terrain, c'est une échelle inutilisable ;
 			// mais elle serait SILENCIEUSE, donc elle est écrite ici.
-			return NkTerrainStatut::NK_TerrainStatut_OK;
+			return NkTerrainStatus::NK_TerrainStatus_OK;
 		}
 
-		NkTerrainStatut NkTerrainDepuisHeightMap(const NkImage &img, const NkTerrainParams &p, NkEditMesh &out) {
-			NkVector<float32> niveaux;
+		NkTerrainStatus NkTerrainFromHeightMap(const NkImage &img, const NkTerrainParams &p, NkEditMesh &out) {
+			NkVector<float32> levels;
 			uint32 N = 0, M = 0;
-			const NkTerrainStatut st = NkTerrainLireNiveaux(img, p, niveaux, N, M);
-			if (st != NkTerrainStatut::NK_TerrainStatut_OK)
+			const NkTerrainStatus st = NkTerrainReadLevels(img, p, levels, N, M);
+			if (st != NkTerrainStatus::NK_TerrainStatus_OK)
 				return st;
 			// `out` n'est touché qu'ici : un statut != NK_OK laisse l'appelant
 			// avec le maillage qu'il avait, jamais avec un demi-terrain.
-			return NkTerrainDepuisNiveaux(niveaux.Data(), N, M, p, out);
+			return NkTerrainFromLevels(levels.Data(), N, M, p, out);
 		}
 
 	} // namespace renderer

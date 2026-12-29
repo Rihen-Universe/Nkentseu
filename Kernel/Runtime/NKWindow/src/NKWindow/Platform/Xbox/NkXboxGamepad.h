@@ -54,53 +54,53 @@ namespace nkentseu {
 
 					snapshot.connected = true;
 					snapshot.info.index = i;
-					snapshot.info.type = NkGamepadType::NK_GP_TYPE_XBOX;
-					snapshot.info.numButtons = static_cast<uint32>(NkGamepadButton::NK_GAMEPAD_BUTTON_MAX);
-					snapshot.info.numAxes = static_cast<uint32>(NkGamepadAxis::NK_GAMEPAD_AXIS_MAX);
+					snapshot.info.type = NkGamepadType::NK_GamepadType_Xbox;
+					snapshot.info.numButtons = static_cast<uint32>(NkGamepadButton::NK_GamepadButton_Max);
+					snapshot.info.numAxes = static_cast<uint32>(NkGamepadAxis::NK_GamepadAxis_Max);
 					snapshot.info.hasRumble = true;
 					CopyText(snapshot.info.id, sizeof(snapshot.info.id), "Xbox_XInput");
 					CopyText(snapshot.info.name, sizeof(snapshot.info.name), "Xbox Controller");
 
 					const WORD buttons = state.Gamepad.wButtons;
-					SetButton(snapshot, NkGamepadButton::NK_GP_SOUTH, (buttons & XINPUT_GAMEPAD_A) != 0);
-					SetButton(snapshot, NkGamepadButton::NK_GP_EAST, (buttons & XINPUT_GAMEPAD_B) != 0);
-					SetButton(snapshot, NkGamepadButton::NK_GP_WEST, (buttons & XINPUT_GAMEPAD_X) != 0);
-					SetButton(snapshot, NkGamepadButton::NK_GP_NORTH, (buttons & XINPUT_GAMEPAD_Y) != 0);
-					SetButton(snapshot, NkGamepadButton::NK_GP_LB, (buttons & XINPUT_GAMEPAD_LEFT_SHOULDER) != 0);
-					SetButton(snapshot, NkGamepadButton::NK_GP_RB, (buttons & XINPUT_GAMEPAD_RIGHT_SHOULDER) != 0);
-					SetButton(snapshot, NkGamepadButton::NK_GP_START, (buttons & XINPUT_GAMEPAD_START) != 0);
-					SetButton(snapshot, NkGamepadButton::NK_GP_BACK, (buttons & XINPUT_GAMEPAD_BACK) != 0);
-					SetButton(snapshot, NkGamepadButton::NK_GP_LSTICK, (buttons & XINPUT_GAMEPAD_LEFT_THUMB) != 0);
-					SetButton(snapshot, NkGamepadButton::NK_GP_RSTICK, (buttons & XINPUT_GAMEPAD_RIGHT_THUMB) != 0);
-					SetButton(snapshot, NkGamepadButton::NK_GP_DPAD_UP, (buttons & XINPUT_GAMEPAD_DPAD_UP) != 0);
-					SetButton(snapshot, NkGamepadButton::NK_GP_DPAD_DOWN, (buttons & XINPUT_GAMEPAD_DPAD_DOWN) != 0);
-					SetButton(snapshot, NkGamepadButton::NK_GP_DPAD_LEFT, (buttons & XINPUT_GAMEPAD_DPAD_LEFT) != 0);
-					SetButton(snapshot, NkGamepadButton::NK_GP_DPAD_RIGHT, (buttons & XINPUT_GAMEPAD_DPAD_RIGHT) != 0);
+					SetButton(snapshot, NkGamepadButton::NK_GamepadButton_South, (buttons & XINPUT_GAMEPAD_A) != 0);
+					SetButton(snapshot, NkGamepadButton::NK_GamepadButton_East, (buttons & XINPUT_GAMEPAD_B) != 0);
+					SetButton(snapshot, NkGamepadButton::NK_GamepadButton_West, (buttons & XINPUT_GAMEPAD_X) != 0);
+					SetButton(snapshot, NkGamepadButton::NK_GamepadButton_North, (buttons & XINPUT_GAMEPAD_Y) != 0);
+					SetButton(snapshot, NkGamepadButton::NK_GamepadButton_LB, (buttons & XINPUT_GAMEPAD_LEFT_SHOULDER) != 0);
+					SetButton(snapshot, NkGamepadButton::NK_GamepadButton_RB, (buttons & XINPUT_GAMEPAD_RIGHT_SHOULDER) != 0);
+					SetButton(snapshot, NkGamepadButton::NK_GamepadButton_Start, (buttons & XINPUT_GAMEPAD_START) != 0);
+					SetButton(snapshot, NkGamepadButton::NK_GamepadButton_Back, (buttons & XINPUT_GAMEPAD_BACK) != 0);
+					SetButton(snapshot, NkGamepadButton::NK_GamepadButton_Left_Stick, (buttons & XINPUT_GAMEPAD_LEFT_THUMB) != 0);
+					SetButton(snapshot, NkGamepadButton::NK_GamepadButton_Right_Stick, (buttons & XINPUT_GAMEPAD_RIGHT_THUMB) != 0);
+					SetButton(snapshot, NkGamepadButton::NK_GamepadButton_DPad_Up, (buttons & XINPUT_GAMEPAD_DPAD_UP) != 0);
+					SetButton(snapshot, NkGamepadButton::NK_GamepadButton_DPad_Down, (buttons & XINPUT_GAMEPAD_DPAD_DOWN) != 0);
+					SetButton(snapshot, NkGamepadButton::NK_GamepadButton_DPad_Left, (buttons & XINPUT_GAMEPAD_DPAD_LEFT) != 0);
+					SetButton(snapshot, NkGamepadButton::NK_GamepadButton_DPad_Right, (buttons & XINPUT_GAMEPAD_DPAD_RIGHT) != 0);
 
 					const float32 lt = static_cast<float32>(state.Gamepad.bLeftTrigger) / 255.0f;
 					const float32 rt = static_cast<float32>(state.Gamepad.bRightTrigger) / 255.0f;
-					SetAxis(snapshot, NkGamepadAxis::NK_GP_AXIS_LT, lt);
-					SetAxis(snapshot, NkGamepadAxis::NK_GP_AXIS_RT, rt);
-					SetButton(snapshot, NkGamepadButton::NK_GP_LT_DIGITAL, lt > 0.5f);
-					SetButton(snapshot, NkGamepadButton::NK_GP_RT_DIGITAL, rt > 0.5f);
+					SetAxis(snapshot, NkGamepadAxis::NK_GamepadAxis_LT, lt);
+					SetAxis(snapshot, NkGamepadAxis::NK_GamepadAxis_RT, rt);
+					SetButton(snapshot, NkGamepadButton::NK_GamepadButton_LT_Digital, lt > 0.5f);
+					SetButton(snapshot, NkGamepadButton::NK_GamepadButton_RT_Digital, rt > 0.5f);
 
 					const float32 lx = NormalizeStick(state.Gamepad.sThumbLX, XINPUT_GAMEPAD_LEFT_THUMB_DEADZONE);
 					const float32 ly = NormalizeStick(state.Gamepad.sThumbLY, XINPUT_GAMEPAD_LEFT_THUMB_DEADZONE);
 					const float32 rx = NormalizeStick(state.Gamepad.sThumbRX, XINPUT_GAMEPAD_RIGHT_THUMB_DEADZONE);
 					const float32 ry = NormalizeStick(state.Gamepad.sThumbRY, XINPUT_GAMEPAD_RIGHT_THUMB_DEADZONE);
-					SetAxis(snapshot, NkGamepadAxis::NK_GP_AXIS_LX, lx);
-					SetAxis(snapshot, NkGamepadAxis::NK_GP_AXIS_LY, ly);
-					SetAxis(snapshot, NkGamepadAxis::NK_GP_AXIS_RX, rx);
-					SetAxis(snapshot, NkGamepadAxis::NK_GP_AXIS_RY, ry);
+					SetAxis(snapshot, NkGamepadAxis::NK_GamepadAxis_LX, lx);
+					SetAxis(snapshot, NkGamepadAxis::NK_GamepadAxis_LY, ly);
+					SetAxis(snapshot, NkGamepadAxis::NK_GamepadAxis_RX, rx);
+					SetAxis(snapshot, NkGamepadAxis::NK_GamepadAxis_RY, ry);
 
 					const float32 dpadX =
-						(snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GP_DPAD_RIGHT)] ? 1.0f : 0.0f) -
-						(snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GP_DPAD_LEFT)] ? 1.0f : 0.0f);
+						(snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_DPad_Right)] ? 1.0f : 0.0f) -
+						(snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_DPad_Left)] ? 1.0f : 0.0f);
 					const float32 dpadY =
-						(snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GP_DPAD_UP)] ? 1.0f : 0.0f) -
-						(snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GP_DPAD_DOWN)] ? 1.0f : 0.0f);
-					SetAxis(snapshot, NkGamepadAxis::NK_GP_AXIS_DPAD_X, dpadX);
-					SetAxis(snapshot, NkGamepadAxis::NK_GP_AXIS_DPAD_Y, dpadY);
+						(snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_DPad_Up)] ? 1.0f : 0.0f) -
+						(snapshot.buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_DPad_Down)] ? 1.0f : 0.0f);
+					SetAxis(snapshot, NkGamepadAxis::NK_GamepadAxis_DPad_X, dpadX);
+					SetAxis(snapshot, NkGamepadAxis::NK_GamepadAxis_DPad_Y, dpadY);
 				}
 #else
 				// Fallback if no native Xbox gamepad API is available in this build.

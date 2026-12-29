@@ -38,46 +38,46 @@ struct Transform {
 	float32 x = 0.f;
 };
 
-static const char *g_ordre[8];
-static uint32 g_nombre = 0;
-static void Noter(const char *nom) {
-	if (g_nombre < 8) {
-		g_ordre[g_nombre++] = nom;
+static const char *g_order[8];
+static uint32 g_count = 0;
+static void Record(const char *name) {
+	if (g_count < 8) {
+		g_order[g_count++] = name;
 	}
 }
 
 class InputSystem : public NkSystem {
 	public:
 		NkSystemDesc Describe() const override { return NkSystemDesc{}.Writes<Velocity>().Named("Input"); }
-		void Execute(NkWorld &, float32) override { Noter("Input"); }
+		void Execute(NkWorld &, float32) override { Record("Input"); }
 };
 class MovementSystem : public NkSystem {
 	public:
 		NkSystemDesc Describe() const override {
 			return NkSystemDesc{}.Writes<Transform>().Reads<Velocity>().After<InputSystem>().Named("Movement");
 		}
-		void Execute(NkWorld &, float32) override { Noter("Movement"); }
+		void Execute(NkWorld &, float32) override { Record("Movement"); }
 };
-class SansLienA : public NkSystem {
+class UnlinkedA : public NkSystem {
 	public:
 		NkSystemDesc Describe() const override { return NkSystemDesc{}.Named("A"); }
-		void Execute(NkWorld &, float32) override { Noter("A"); }
+		void Execute(NkWorld &, float32) override { Record("A"); }
 };
-class SansLienB : public NkSystem {
+class UnlinkedB : public NkSystem {
 	public:
 		NkSystemDesc Describe() const override { return NkSystemDesc{}.Named("B"); }
-		void Execute(NkWorld &, float32) override { Noter("B"); }
+		void Execute(NkWorld &, float32) override { Record("B"); }
 };
 class CycleB;
 class CycleA : public NkSystem {
 	public:
 		NkSystemDesc Describe() const override { return NkSystemDesc{}.After<CycleB>().Named("CycleA"); }
-		void Execute(NkWorld &, float32) override { Noter("CycleA"); }
+		void Execute(NkWorld &, float32) override { Record("CycleA"); }
 };
 class CycleB : public NkSystem {
 	public:
 		NkSystemDesc Describe() const override { return NkSystemDesc{}.After<CycleA>().Named("CycleB"); }
-		void Execute(NkWorld &, float32) override { Noter("CycleB"); }
+		void Execute(NkWorld &, float32) override { Record("CycleB"); }
 };
 
 // Un sink qui compte les messages d'erreur.
@@ -91,7 +91,7 @@ class PuitDErreurs : public NkISink {
 		}
 		void Flush() override {}
 		void SetFormatter(memory::NkUniquePtr<NkLoggerFormatter> formateur) override { mFormateur = traits::NkMove(formateur); }
-		void SetPattern(const NkString &motif) override { mFormateur->SetPattern(motif); }
+		void SetPattern(const NkString &pattern) override { mFormateur->SetPattern(pattern); }
 		NkLoggerFormatter *GetFormatter() const override { return mFormateur.Get(); }
 		NkString GetPattern() const override { return mFormateur->GetPattern(); }
 		uint32 erreurs = 0;
@@ -122,20 +122,20 @@ int main(int argc, char **argv) {
 	} else if (cas == 3) {
 		Lancer<CycleA, CycleB>(*s);
 	} else if (cas == 4) {
-		Lancer<SansLienA, SansLienB>(*s);
+		Lancer<UnlinkedA, UnlinkedB>(*s);
 	}
 	s->Init(*monde);
 	s->Run(*monde, 0.016f);
 	s->Shutdown(*monde);
 
 	if (cas == 1 || cas == 2) {
-		ok = (g_nombre == 2 && g_ordre[0][0] == 'I' && g_ordre[1][0] == 'M');
+		ok = (g_count == 2 && g_order[0][0] == 'I' && g_order[1][0] == 'M');
 	} else if (cas == 3) {
-		ok = (g_nombre == 0 && puit->erreurs >= 1);
+		ok = (g_count == 0 && puit->erreurs >= 1);
 	} else if (cas == 4) {
-		ok = (g_nombre == 2 && puit->erreurs == 0);
+		ok = (g_count == 2 && puit->erreurs == 0);
 	}
-	NkPrintln("cas {} : exécutés {}, erreurs journalisées {} : {}", cas, g_nombre, puit->erreurs, ok ? "OK" : "ECHEC");
+	NkPrintln("cas {} : exécutés {}, erreurs journalisées {} : {}", cas, g_count, puit->erreurs, ok ? "OK" : "ECHEC");
 	delete s;
 	delete monde;
 	return ok ? 0 : 1;

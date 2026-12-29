@@ -127,11 +127,11 @@ namespace nkentseu {
 			/// Le neutre d'une cle de « variante », ou -1 si ce n'en est pas une.
 			float32 Neutral(const NkString &key) {
 				static const struct {
-						const char *cle;
+						const char *key;
 						float32 neutre;
 				} k[] = {{"lumiere", 1.f}, {"relief", 1.f}, {"taille", 1.f}, {"nombre", 1.f}, {"saturation", 1.f}, {"mat", 0.f}, {"brillant", 0.f}, {"chaleur", 0.f}, {"teinte", 0.f}};
 				for (auto &e : k)
-					if (Equals(key.CStr(), e.cle))
+					if (Equals(key.CStr(), e.key))
 						return e.neutre;
 				return -1.f;
 			}
@@ -242,7 +242,7 @@ namespace nkentseu {
 			auto Letter = [](char c) { return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9'); };
 			for (uint32 i = 0; i < NkTexPresetCount(); ++i) {
 				NkString one; // « ciel_etoile » se cherche « ciel etoile », « ciel etoilee », « ciels etoiles »
-				bool compose = false, named = !word;
+				bool composed = false, named = !word;
 				NkString part;
 				for (const char *q = NkTexPresetAt(i).wordsKeys;; ++q) {
 					if (Letter(*q)) {
@@ -254,10 +254,10 @@ namespace nkentseu {
 					part = NkString();
 					if (*q == '_') {
 						one.Append(' ');
-						compose = true;
+						composed = true;
 						continue;
 					}
-					for (const char *s = p.CStr(); compose && named && *s; ++s) {
+					for (const char *s = p.CStr(); composed && named && *s; ++s) {
 						if (*s != ' ')
 							continue;
 						const char *a = s + 1, *b = one.CStr();
@@ -270,7 +270,7 @@ namespace nkentseu {
 							return &NkTexPresetAt(i);
 					}
 					one = NkString();
-					compose = false;
+					composed = false;
 					named = !word;
 					if (!*q)
 						break;

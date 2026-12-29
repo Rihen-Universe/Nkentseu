@@ -42,7 +42,7 @@ namespace nkentseu {
 			constexpr usize kOpeningMax = 8192u;
 			/// Les événements que le programme n'a pas encore pris : au-delà, le serveur ne lit plus.
 			constexpr usize kEventsMax = 8192u;
-			constexpr usize kOctetsEnAttenteMax = 16u * 1024u * 1024u;
+			constexpr usize kMaxPendingBytes = 16u * 1024u * 1024u;
 			/// Les refus écrits au journal par seconde : un client malveillant ne remplit pas le disque de l'hôte.
 			constexpr uint32 kLinesPerSecond = 10u;
 			/// Un tampon d'envoi vidé rend sa mémoire au-delà de cette taille.
@@ -76,9 +76,9 @@ namespace nkentseu {
 				if (howMany != 1u || key.Length() != 24u) {
 					return false;
 				}
-				uint8 octets[32] = {};
-				usize size = sizeof(octets);
-				return encoding::base64::NkDecode(NkStringView(key.CStr(), key.Length()), octets, &size) && size == 16u;
+				uint8 bytes[32] = {};
+				usize size = sizeof(bytes);
+				return encoding::base64::NkDecode(NkStringView(key.CStr(), key.Length()), bytes, &size) && size == 16u;
 			}
 
 			/// « GET /chemin HTTP/1.1 », les en-têtes obligatoires, et rien d'ambigu.
@@ -109,9 +109,9 @@ namespace nkentseu {
 							  {b.pingAfterMs, "pingAfterMs"},
 							  {b.pongWaitMs, "pongWaitMs"},
 							  {b.closingMs, "closingMs"}};
-				for (const auto &borne : bornes) {
-					if (borne.value == 0u) {
-						return borne.name;
+				for (const auto &bound : bornes) {
+					if (bound.value == 0u) {
+						return bound.name;
 					}
 				}
 				return nullptr;
@@ -201,9 +201,9 @@ namespace nkentseu {
 		bool NkWebSocketHost::Start(const NkAddress &adresse, const NkWebSocketLimits &bornes) {
 			Stop(0u);
 			mError.Clear();
-			const char *vide = EmptyBound(bornes);
-			if (vide != nullptr) {
-				mError = NkString("la borne ") + vide + " ne peut pas être nulle";
+			const char *empty = EmptyBound(bornes);
+			if (empty != nullptr) {
+				mError = NkString("la borne ") + empty + " ne peut pas être nulle";
 				return false;
 			}
 			if (!adresse.HasHost()) {
@@ -222,9 +222,9 @@ namespace nkentseu {
 			mBounds = bornes;
 			mEvents.Clear();
 			mPremier = 0u;
-			mOctetsEnAttente = 0u;
-			for (uint64 &refus : mRefusal) {
-				refus = 0u;
+			mPendingBytes = 0u;
+			for (uint64 &refusal : mRefusal) {
+				refusal = 0u;
 			}
 			mLogWindow = 0u;
 			mLogLines = 0u;
@@ -341,10 +341,10 @@ namespace nkentseu {
 			const float64 seconds = static_cast<float64>(mMaintenant - link.rechargeA) * 0.001;
 			link.rechargeA = mMaintenant;
 			const float64 messages = static_cast<float64>(mBounds.messagesPerSecond);
-			const float64 octets = static_cast<float64>(mBounds.bytesPerSecond);
-			const auto fill = [](float64 &bucket, float64 addition, float64 plein) { bucket = bucket + addition < plein ? bucket + addition : plein; };
+			const float64 bytes = static_cast<float64>(mBounds.bytesPerSecond);
+			const auto fill = [](float64 &bucket, float64 addition, float64 full) { bucket = bucket + addition < full ? bucket + addition : full; };
 			fill(link.tokensMessages, seconds * messages, messages);
-			fill(link.tokensBytes, seconds * octets, octets);
+			fill(link.tokensBytes, seconds * bytes, bytes);
 			// Un client qui dépasse d'un peu garde sa place ; celui qui envoie plus d'une fois et demie son débit, sans
 			// s'arrêter, épuise cette réserve.
 			fill(link.patience, seconds * messages * 0.5, 4.0 * messages);
@@ -357,7 +357,7 @@ namespace nkentseu {
 				if (link.state == State::NK_State_Open) {
 					// BORNE bytesPerSecond : ce qui dépasse n'est pas LU ; TCP fait ralentir le client.
 					wanted = link.tokensBytes < static_cast<float64>(wanted) ? static_cast<uint32>(link.tokensBytes) : wanted;
-					if (wanted == 0u || EnAttente() >= kEventsMax || mOctetsEnAttente >= kOctetsEnAttenteMax) {
+					if (wanted == 0u || EnAttente() >= kEventsMax || mPendingBytes >= kMaxPendingBytes) {
 						return;
 					}
 				}
@@ -382,10 +382,10 @@ namespace nkentseu {
 			}
 		}
 
-		void NkWebSocketHost::ReadOpening(NkLink &link, const uint8 *octets, usize size) {
+		void NkWebSocketHost::ReadOpening(NkLink &link, const uint8 *bytes, usize size) {
 			// La fin des en-têtes peut tomber entre deux morceaux : on reprend trois octets plus tôt.
 			const usize before = link.request.Length();
-			link.request.Append(reinterpret_cast<const char *>(octets), size);
+			link.request.Append(reinterpret_cast<const char *>(bytes), size);
 			usize end = 0u;
 			for (usize i = before > 3u ? before : 3u; i < link.request.Length() && end == 0u; ++i) {
 				const char *p = link.request.CStr() + i - 3u;
@@ -403,7 +403,7 @@ namespace nkentseu {
 			link.request = NkString();
 			Open(link, request);
 			if (link.state == State::NK_State_Open && end - before < size) {
-				ReadFrames(link, octets + (end - before), size - (end - before));
+				ReadFrames(link, bytes + (end - before), size - (end - before));
 			}
 		}
 
@@ -461,11 +461,11 @@ namespace nkentseu {
 			Drain(link);
 		}
 
-		void NkWebSocketHost::ReadFrames(NkLink &link, const uint8 *octets, usize size) {
+		void NkWebSocketHost::ReadFrames(NkLink &link, const uint8 *bytes, usize size) {
 			usize i = 0u;
 			while (i < size && !link.deaf && link.state != State::NK_State_Dead) {
 				ReadResult read = ReadResult::NK_WebSocketReadResult_Need_More;
-				i += link.reader.Read(octets + i, size - i, read);
+				i += link.reader.Read(bytes + i, size - i, read);
 				const bool opened = link.state == State::NK_State_Open;
 				switch (read) {
 					case ReadResult::NK_WebSocketReadResult_Message:
@@ -581,7 +581,7 @@ namespace nkentseu {
 
 		// ── Écrire ──
 
-		bool NkWebSocketHost::Send(NkLink &link, NkWebSocketOpcode code, const void *octets, usize size) {
+		bool NkWebSocketHost::Send(NkLink &link, NkWebSocketOpcode code, const void *bytes, usize size) {
 			constexpr usize kHeader = 10u;
 			if (link.state != State::NK_State_Open) {
 				return false;
@@ -596,7 +596,7 @@ namespace nkentseu {
 				Cut(link, "trop lent");
 				return false;
 			}
-			NkWebSocketAppendFrame(link.output, code, octets, size, nullptr);
+			NkWebSocketAppendFrame(link.output, code, bytes, size, nullptr);
 			Drain(link);
 			return link.state == State::NK_State_Open;
 		}
@@ -636,10 +636,10 @@ namespace nkentseu {
 				   Send(*link, NkWebSocketOpcode::NK_WebSocketOpcode_Text, text.CStr(), text.Length());
 		}
 
-		bool NkWebSocketHost::SendBinary(uint32 client, const void *octets, usize size) {
+		bool NkWebSocketHost::SendBinary(uint32 client, const void *bytes, usize size) {
 			NkLink *link = FindOpen(client);
-			return link != nullptr && (octets != nullptr || size == 0u) &&
-				   Send(*link, NkWebSocketOpcode::NK_WebSocketOpcode_Binary, octets, size);
+			return link != nullptr && (bytes != nullptr || size == 0u) &&
+				   Send(*link, NkWebSocketOpcode::NK_WebSocketOpcode_Binary, bytes, size);
 		}
 
 		uint32 NkWebSocketHost::BroadcastText(const NkString &text, uint32 sauf) {
@@ -775,13 +775,13 @@ namespace nkentseu {
 
 		NkWebSocketHost::NkLink *NkWebSocketHost::Find(uint32 client) const noexcept {
 			usize bas = 0u;
-			usize haut = mLinks.Size();
-			while (bas < haut) {
-				const usize middle = bas + (haut - bas) / 2u;
+			usize high = mLinks.Size();
+			while (bas < high) {
+				const usize middle = bas + (high - bas) / 2u;
 				if (mLinks[middle]->number < client) {
 					bas = middle + 1u;
 				} else {
-					haut = middle;
+					high = middle;
 				}
 			}
 			return bas < mLinks.Size() && mLinks[bas]->number == client ? mLinks[bas] : nullptr;
@@ -812,14 +812,14 @@ namespace nkentseu {
 
 		uint64 NkWebSocketHost::RefusalCount() const noexcept {
 			uint64 total = 0u;
-			for (const uint64 refus : mRefusal) {
-				total += refus;
+			for (const uint64 refusal : mRefusal) {
+				total += refusal;
 			}
 			return total;
 		}
 
 		void NkWebSocketHost::Push(NkWebSocketEvent &&event) {
-			mOctetsEnAttente += event.data.Length();
+			mPendingBytes += event.data.Length();
 			mEvents.PushBack(traits::NkMove(event));
 		}
 
@@ -828,7 +828,7 @@ namespace nkentseu {
 				return false;
 			}
 			event = traits::NkMove(mEvents[mPremier++]);
-			mOctetsEnAttente -= event.data.Length();
+			mPendingBytes -= event.data.Length();
 			if (mPremier == mEvents.Size()) {
 				mEvents.Clear();
 				mPremier = 0u;

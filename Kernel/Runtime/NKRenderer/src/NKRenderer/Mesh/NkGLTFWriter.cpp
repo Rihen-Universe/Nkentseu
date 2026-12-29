@@ -23,21 +23,21 @@ namespace nkentseu {
 		using math::NkVec3f;
 
 		namespace {
-			struct Tampon {
-					NkVector<nk_uint8> octets;
+			struct Buffer {
+					NkVector<nk_uint8> bytes;
 					void Aligner() {
-						while (octets.Size() % 4u) {
-							octets.PushBack(0);
+						while (bytes.Size() % 4u) {
+							bytes.PushBack(0);
 						}
 					}
-					uint32 Ajouter(const void *p, usize n) {
+					uint32 Add(const void *p, usize n) {
 						Aligner();
-						const uint32 debut = (uint32)octets.Size();
+						const uint32 begin = (uint32)bytes.Size();
 						const nk_uint8 *b = (const nk_uint8 *)p;
 						for (usize i = 0; i < n; ++i) {
-							octets.PushBack(b[i]);
+							bytes.PushBack(b[i]);
 						}
-						return debut;
+						return begin;
 					}
 			};
 
@@ -55,7 +55,7 @@ namespace nkentseu {
 				j.Append(b);
 			}
 			/// Une chaine JSON (guillemets et barres echappes).
-			void Texte(NkString &j, const NkString &s) {
+			void Text(NkString &j, const NkString &s) {
 				j.Append("\"");
 				for (usize i = 0; i < s.Size(); ++i) {
 					const char c = s[(uint32)i];
@@ -73,14 +73,14 @@ namespace nkentseu {
 				j.Append("\"");
 			}
 
-			struct Vue {
+			struct View {
 					uint32 offset, length;
 					int32 target; ///< 34962 ARRAY_BUFFER, 34963 ELEMENT_ARRAY_BUFFER, 0 aucun
 			};
-			struct Accesseur {
-					uint32 vue;
+			struct Accessor {
+					uint32 view;
 					uint32 composant; ///< 5126 FLOAT, 5123 UNSIGNED_SHORT, 5125 UNSIGNED_INT
-					uint32 nombre;
+					uint32 number;
 					const char *type;
 					bool bornes = false;
 					float32 mn[3] = {0, 0, 0}, mx[3] = {0, 0, 0};
@@ -88,44 +88,44 @@ namespace nkentseu {
 		} // namespace
 
 		bool NkWriteGLB(const NkString &path, const NkGLTFWriteDesc &d, NkString *why) {
-			auto Refus = [&](const char *m) {
+			auto Refusal = [&](const char *m) {
 				if (why != nullptr) {
 					*why = NkString(m);
 				}
 				return false;
 			};
 			if (d.positions == nullptr || d.vertexCount == 0 || d.indices == nullptr || d.indexCount < 3) {
-				return Refus("maillage vide (positions ou triangles absents)");
+				return Refusal("maillage vide (positions ou triangles absents)");
 			}
 			const bool peau = d.jointCount > 0 && d.jointWorld != nullptr && d.jointParent != nullptr && d.joints4 != nullptr &&
 							  d.weights4 != nullptr;
 			for (uint32 i = 0; i < d.indexCount; ++i) {
 				if (d.indices[i] >= d.vertexCount) {
-					return Refus("un indice de triangle depasse le nombre de sommets");
+					return Refusal("un indice de triangle depasse le nombre de sommets");
 				}
 			}
-			Tampon bin;
-			NkVector<Vue> vues;
-			NkVector<Accesseur> acc;
-			auto VueDe = [&](const void *p, usize n, int32 cible) -> uint32 {
-				Vue v;
-				v.offset = bin.Ajouter(p, n);
+			Buffer bin;
+			NkVector<View> views;
+			NkVector<Accessor> acc;
+			auto ViewOf = [&](const void *p, usize n, int32 target) -> uint32 {
+				View v;
+				v.offset = bin.Add(p, n);
 				v.length = (uint32)n;
-				v.target = cible;
-				vues.PushBack(v);
-				return (uint32)vues.Size() - 1u;
+				v.target = target;
+				views.PushBack(v);
+				return (uint32)views.Size() - 1u;
 			};
-			auto Acc = [&](uint32 vue, uint32 comp, uint32 n, const char *type) -> uint32 {
-				Accesseur a;
-				a.vue = vue;
+			auto Acc = [&](uint32 view, uint32 comp, uint32 n, const char *type) -> uint32 {
+				Accessor a;
+				a.view = view;
 				a.composant = comp;
-				a.nombre = n;
+				a.number = n;
 				a.type = type;
 				acc.PushBack(a);
 				return (uint32)acc.Size() - 1u;
 			};
 			auto Bornes = [&](uint32 a, const NkVec3f *p, uint32 n) {
-				Accesseur &x = acc[a];
+				Accessor &x = acc[a];
 				x.bornes = true;
 				for (uint32 c = 0; c < 3; ++c) {
 					x.mn[c] = 1e30f;
@@ -149,23 +149,23 @@ namespace nkentseu {
 					f3[i * 3 + 1] = p[i].y;
 					f3[i * 3 + 2] = p[i].z;
 				}
-				return VueDe(f3.Data(), (usize)nv * 12u, 34962);
+				return ViewOf(f3.Data(), (usize)nv * 12u, 34962);
 			};
 			const uint32 aPos = Acc(Vec3(d.positions), 5126, nv, "VEC3");
 			Bornes(aPos, d.positions, nv);
 			int32 aNor = -1, aUv = -1, aJoi = -1, aPoi = -1;
 			int32 aJoi1 = -1;
 			int32 aPoi1 = -1;
-			// (08/12/2026, etude-rig-tripo-8) LE SECOND JEU D'INFLUENCES (CRITERES_8, L) : ecrit seulement si
+			// (08/12/2026) LE SECOND JEU D'INFLUENCES (CRITERES_8, L) : ecrit seulement si
 			// l'appelant le donne, qu'un sommet y a un poids non nul, et sans la contre-epreuve.
-			const char *quatreSeul = env::GetEnvVar("NK_EXPORT_GLTF_4_INFLUENCES");
-			bool second = d.joints4b != nullptr && d.weights4b != nullptr && !(quatreSeul != nullptr && quatreSeul[0] == '1');
+			const char *fourOnly = env::GetEnvVar("NK_EXPORT_GLTF_4_INFLUENCES");
+			bool second = d.joints4b != nullptr && d.weights4b != nullptr && !(fourOnly != nullptr && fourOnly[0] == '1');
 			if (second) {
-				bool nonNul = false;
-				for (uint32 i = 0; i < nv * 4u && !nonNul; ++i) {
-					nonNul = d.weights4b[i] > 0.f;
+				bool nonNull = false;
+				for (uint32 i = 0; i < nv * 4u && !nonNull; ++i) {
+					nonNull = d.weights4b[i] > 0.f;
 				}
-				second = nonNul;
+				second = nonNull;
 			}
 			if (d.normals != nullptr) {
 				aNor = (int32)Acc(Vec3(d.normals), 5126, nv, "VEC3");
@@ -177,7 +177,7 @@ namespace nkentseu {
 					f2[i * 2] = d.uvs[i].x;
 					f2[i * 2 + 1] = d.uvs[i].y;
 				}
-				aUv = (int32)Acc(VueDe(f2.Data(), (usize)nv * 8u, 34962), 5126, nv, "VEC2");
+				aUv = (int32)Acc(ViewOf(f2.Data(), (usize)nv * 8u, 34962), 5126, nv, "VEC2");
 			}
 			if (peau) {
 				NkVector<uint16> j4;
@@ -221,22 +221,22 @@ namespace nkentseu {
 						w4[i * 4] = 1.f;
 					}
 				}
-				aJoi = (int32)Acc(VueDe(j4.Data(), (usize)nv * 8u, 34962), 5123, nv, "VEC4");
-				aPoi = (int32)Acc(VueDe(w4.Data(), (usize)nv * 16u, 34962), 5126, nv, "VEC4");
+				aJoi = (int32)Acc(ViewOf(j4.Data(), (usize)nv * 8u, 34962), 5123, nv, "VEC4");
+				aPoi = (int32)Acc(ViewOf(w4.Data(), (usize)nv * 16u, 34962), 5126, nv, "VEC4");
 				if (second) {
-					aJoi1 = (int32)Acc(VueDe(j4b.Data(), (usize)nv * 8u, 34962), 5123, nv, "VEC4");
-					aPoi1 = (int32)Acc(VueDe(w4b.Data(), (usize)nv * 16u, 34962), 5126, nv, "VEC4");
+					aJoi1 = (int32)Acc(ViewOf(j4b.Data(), (usize)nv * 8u, 34962), 5123, nv, "VEC4");
+					aPoi1 = (int32)Acc(ViewOf(w4b.Data(), (usize)nv * 16u, 34962), 5126, nv, "VEC4");
 				}
 			}
-			// (07/12/2026, etude-rig-tripo-4) L'ENROULEMENT, A LA SORTIE : le symetrique de LoadGLTF. Si
+			// (07/12/2026) L'ENROULEMENT, A LA SORTIE : le symetrique de LoadGLTF. Si
 			// l'appelant donne des indices dans l'enroulement du depot, on echange ICI les deux derniers
 			// indices de chaque triangle ; les sommets et les normales ne changent pas. Sans cela, chaque
 			// triangle exporte par NkAnimaEditor sortait retourne (6 126 sur 6 126 sur le modele d'etude ;
 			// banc : NkAnimaEditor --banc-rig, r3). MUTATION : NK_EXPORT_GLTF_SANS_ENROULEMENT=1.
 			NkVector<uint32> idxNorme;
-			const uint32 *idxSortie = d.indices;
-			const char *sansEnroulement = env::GetEnvVar("NK_EXPORT_GLTF_SANS_ENROULEMENT");
-			if (d.enroulementDuDepot && !(sansEnroulement != nullptr && sansEnroulement[0] == '1')) {
+			const uint32 *outputIdx = d.indices;
+			const char *withoutWinding = env::GetEnvVar("NK_EXPORT_GLTF_SANS_ENROULEMENT");
+			if (d.enroulementDuDepot && !(withoutWinding != nullptr && withoutWinding[0] == '1')) {
 				idxNorme.Resize(d.indexCount);
 				for (uint32 i = 0; i < d.indexCount; ++i) {
 					idxNorme[i] = d.indices[i];
@@ -245,15 +245,15 @@ namespace nkentseu {
 					idxNorme[i + 1] = d.indices[i + 2];
 					idxNorme[i + 2] = d.indices[i + 1];
 				}
-				idxSortie = idxNorme.Data();
+				outputIdx = idxNorme.Data();
 			}
-			const uint32 aIdx = Acc(VueDe(idxSortie, (usize)d.indexCount * 4u, 34963), 5125, d.indexCount, "SCALAR");
+			const uint32 aIdx = Acc(ViewOf(outputIdx, (usize)d.indexCount * 4u, 34963), 5125, d.indexCount, "SCALAR");
 			// Les cibles de morph.
 			NkVector<int32> aMorphPos, aMorphNor;
 			for (uint32 m = 0; m < (uint32)d.morphs.Size(); ++m) {
 				const NkGLTFWriteMorph &mo = d.morphs[m];
 				if (mo.dPos == nullptr) {
-					return Refus("une forme n'a pas de deltas de position");
+					return Refusal("une forme n'a pas de deltas de position");
 				}
 				const uint32 a = Acc(Vec3(mo.dPos), 5126, nv, "VEC3");
 				Bornes(a, mo.dPos, nv);
@@ -262,23 +262,23 @@ namespace nkentseu {
 			}
 			// (22/11/2026, nkavatar-p4) LES PARTIES (NkGLTFWritePart) : leurs attributs, leurs indices, leur image. Rien sans
 			// partie : le fichier d'avant, octet pour octet.
-			struct PartieAcc {
+			struct AccPart {
 					int32 pos = -1, nor = -1, uv = -1, joi = -1, poi = -1, idx = -1, image = -1;
 			};
-			NkVector<PartieAcc> pa;
-			NkVector<uint32> vuesImages;
+			NkVector<AccPart> pa;
+			NkVector<uint32> imageViews;
 			for (uint32 k = 0; k < (uint32)d.parts.Size(); ++k) {
 				const NkGLTFWritePart &p = d.parts[k];
 				if (p.positions == nullptr || p.vertexCount == 0 || p.indices == nullptr || p.indexCount < 3) {
-					return Refus("une partie est vide (positions ou triangles absents)");
+					return Refusal("une partie est vide (positions ou triangles absents)");
 				}
 				for (uint32 i = 0; i < p.indexCount; ++i) {
 					if (p.indices[i] >= p.vertexCount) {
-						return Refus("un indice de triangle d'une partie depasse ses sommets");
+						return Refusal("un indice de triangle d'une partie depasse ses sommets");
 					}
 				}
 				const uint32 n = p.vertexCount;
-				PartieAcc a;
+				AccPart a;
 				NkVector<float32> g;
 				auto V3 = [&](const NkVec3f *q) -> uint32 {
 					g.Resize(n * 3u);
@@ -287,7 +287,7 @@ namespace nkentseu {
 						g[i * 3 + 1] = q[i].y;
 						g[i * 3 + 2] = q[i].z;
 					}
-					return VueDe(g.Data(), (usize)n * 12u, 34962);
+					return ViewOf(g.Data(), (usize)n * 12u, 34962);
 				};
 				a.pos = (int32)Acc(V3(p.positions), 5126, n, "VEC3");
 				Bornes((uint32)a.pos, p.positions, n);
@@ -300,7 +300,7 @@ namespace nkentseu {
 						g[i * 2] = p.uvs[i].x;
 						g[i * 2 + 1] = p.uvs[i].y;
 					}
-					a.uv = (int32)Acc(VueDe(g.Data(), (usize)n * 8u, 34962), 5126, n, "VEC2");
+					a.uv = (int32)Acc(ViewOf(g.Data(), (usize)n * 8u, 34962), 5126, n, "VEC2");
 				}
 				if (peau && p.joints4 != nullptr && p.weights4 != nullptr) {
 					NkVector<uint16> j4;
@@ -324,17 +324,17 @@ namespace nkentseu {
 							w4[i * 4] = 1.f;
 						}
 					}
-					a.joi = (int32)Acc(VueDe(j4.Data(), (usize)n * 8u, 34962), 5123, n, "VEC4");
-					a.poi = (int32)Acc(VueDe(w4.Data(), (usize)n * 16u, 34962), 5126, n, "VEC4");
+					a.joi = (int32)Acc(ViewOf(j4.Data(), (usize)n * 8u, 34962), 5123, n, "VEC4");
+					a.poi = (int32)Acc(ViewOf(w4.Data(), (usize)n * 16u, 34962), 5126, n, "VEC4");
 				}
-				a.idx = (int32)Acc(VueDe(p.indices, (usize)p.indexCount * 4u, 34963), 5125, p.indexCount, "SCALAR");
+				a.idx = (int32)Acc(ViewOf(p.indices, (usize)p.indexCount * 4u, 34963), 5125, p.indexCount, "SCALAR");
 				if (!p.baseColorPng.Empty() && p.uvs != nullptr) {
 					const NkVector<nk_uint8> png = NkFile::ReadAllBytes(p.baseColorPng.CStr());
 					if (png.Size() < 8u) {
-						return Refus("la texture d'une partie est illisible");
+						return Refusal("la texture d'une partie est illisible");
 					}
-					a.image = (int32)vuesImages.Size();
-					vuesImages.PushBack(VueDe(png.Data(), png.Size(), 0));
+					a.image = (int32)imageViews.Size();
+					imageViews.PushBack(ViewOf(png.Data(), png.Size(), 0));
 				}
 				pa.PushBack(a);
 			}
@@ -348,7 +348,7 @@ namespace nkentseu {
 						ibm[j * 16 + e] = m.data[e];
 					}
 				}
-				aIbm = (int32)Acc(VueDe(ibm.Data(), (usize)d.jointCount * 64u, 0), 5126, d.jointCount, "MAT4");
+				aIbm = (int32)Acc(ViewOf(ibm.Data(), (usize)d.jointCount * 64u, 0), 5126, d.jointCount, "MAT4");
 			}
 			bin.Aligner();
 
@@ -384,9 +384,9 @@ namespace nkentseu {
 						j.Append(",");
 					}
 					j.Append("{\"name\":");
-					char defaut[24];
-					std::snprintf(defaut, sizeof(defaut), "joint_%u", k);
-					Texte(j, d.jointNames != nullptr && !d.jointNames[k].Empty() ? d.jointNames[k] : NkString(defaut));
+					char fallback[24];
+					std::snprintf(fallback, sizeof(fallback), "joint_%u", k);
+					Text(j, d.jointNames != nullptr && !d.jointNames[k].Empty() ? d.jointNames[k] : NkString(fallback));
 					const int32 p = d.jointParent[k];
 					const NkMat4f local = (p >= 0 && (uint32)p < d.jointCount) ? d.jointWorld[p].Inverse() * d.jointWorld[k] : d.jointWorld[k];
 					j.Append(",\"matrix\":[");
@@ -408,10 +408,10 @@ namespace nkentseu {
 					if (enfants) {
 						j.Append("]");
 					}
-					// (08/12/2026, etude-rig-tripo-11, K4) l'os de torsion : son os suivi et sa part, en extras du noeud.
-					const char *sansTorsion = env::GetEnvVar("NK_EXPORT_GLTF_SANS_TORSION");
-					const bool torsionEcrite = !(sansTorsion != nullptr && sansTorsion[0] == '1');
-					// (08/12/2026, etude-rig-tripo-34) avant, un seul extras pour la torsion :
+					// (08/12/2026, K4) l'os de torsion : son os suivi et sa part, en extras du noeud.
+					const char *withoutTwist = env::GetEnvVar("NK_EXPORT_GLTF_SANS_TORSION");
+					const bool torsionEcrite = !(withoutTwist != nullptr && withoutTwist[0] == '1');
+					// (08/12/2026) avant, un seul extras pour la torsion :
 					// if (torsionEcrite && d.jointTwistSource != nullptr && !d.jointTwistSource[k].Empty()) {
 					//     j.Append(",\"extras\":{\"twistSource\":"); Texte(j, d.jointTwistSource[k]);
 					//     j.Append(",\"twistFraction\":"); Num(j, ...); j.Append("}"); }
@@ -423,13 +423,13 @@ namespace nkentseu {
 						j.Append(",\"extras\":{");
 						if (torsionIci) {
 							j.Append("\"twistSource\":");
-							Texte(j, d.jointTwistSource[k]);
+							Text(j, d.jointTwistSource[k]);
 							j.Append(",\"twistFraction\":");
 							Num(j, d.jointTwistFraction != nullptr ? d.jointTwistFraction[k] : 0.f);
 						}
 						if (aideIci) {
 							j.Append(torsionIci ? ",\"swingSource\":" : "\"swingSource\":");
-							Texte(j, d.jointSwingSource[k]);
+							Text(j, d.jointSwingSource[k]);
 							j.Append(",\"swingFraction\":");
 							Num(j, d.jointSwingFraction != nullptr ? d.jointSwingFraction[k] : 0.f);
 						}
@@ -440,7 +440,7 @@ namespace nkentseu {
 				j.Append(",");
 			}
 			j.Append("{\"name\":");
-			Texte(j, d.name);
+			Text(j, d.name);
 			j.Append(",\"mesh\":0");
 			if (peau) {
 				j.Append(",\"skin\":0");
@@ -448,7 +448,7 @@ namespace nkentseu {
 			j.Append("}");
 			for (uint32 k = 0; k < (uint32)pa.Size(); ++k) { // (22/11/2026) les parties
 				j.Append(",{\"name\":");
-				Texte(j, d.parts[k].name);
+				Text(j, d.parts[k].name);
 				j.Append(",\"mesh\":");
 				Ent(j, 1u + k);
 				if (peau && pa[k].joi >= 0) {
@@ -459,7 +459,7 @@ namespace nkentseu {
 			j.Append("]");
 			// Le maillage.
 			j.Append(",\"meshes\":[{\"name\":");
-			Texte(j, d.name);
+			Text(j, d.name);
 			j.Append(",\"primitives\":[{\"attributes\":{\"POSITION\":");
 			Ent(j, aPos);
 			if (aNor >= 0) {
@@ -512,15 +512,15 @@ namespace nkentseu {
 					if (m > 0) {
 						j.Append(",");
 					}
-					Texte(j, d.morphs[m].name);
+					Text(j, d.morphs[m].name);
 				}
 				j.Append("]}");
 			}
 			j.Append("}");
 			for (uint32 k = 0; k < (uint32)pa.Size(); ++k) { // (22/11/2026) les maillages des parties (sans formes)
-				const PartieAcc &a = pa[k];
+				const AccPart &a = pa[k];
 				j.Append(",{\"name\":");
-				Texte(j, d.parts[k].name);
+				Text(j, d.parts[k].name);
 				j.Append(",\"primitives\":[{\"attributes\":{\"POSITION\":");
 				Ent(j, a.pos);
 				if (a.nor >= 0) {
@@ -558,7 +558,7 @@ namespace nkentseu {
 			for (uint32 k = 0; k < (uint32)pa.Size(); ++k) { // (22/11/2026) un materiau par partie
 				const NkGLTFWritePart &p = d.parts[k];
 				j.Append(",{\"name\":");
-				Texte(j, p.name);
+				Text(j, p.name);
 				j.Append(",\"pbrMetallicRoughness\":{\"baseColorFactor\":[");
 				for (uint32 c = 0; c < 4; ++c) {
 					if (c > 0) {
@@ -584,15 +584,15 @@ namespace nkentseu {
 			}
 			j.Append("]");
 			// (22/11/2026) les images embarquees et leurs textures (une texture par image)
-			if (!vuesImages.Empty()) {
+			if (!imageViews.Empty()) {
 				j.Append(",\"images\":[");
-				for (uint32 i = 0; i < (uint32)vuesImages.Size(); ++i) {
+				for (uint32 i = 0; i < (uint32)imageViews.Size(); ++i) {
 					j.Append(i > 0 ? ",{\"bufferView\":" : "{\"bufferView\":");
-					Ent(j, vuesImages[i]);
+					Ent(j, imageViews[i]);
 					j.Append(",\"mimeType\":\"image/png\"}");
 				}
 				j.Append("],\"textures\":[");
-				for (uint32 i = 0; i < (uint32)vuesImages.Size(); ++i) {
+				for (uint32 i = 0; i < (uint32)imageViews.Size(); ++i) {
 					j.Append(i > 0 ? ",{\"source\":" : "{\"source\":");
 					Ent(j, i);
 					j.Append("}");
@@ -615,13 +615,13 @@ namespace nkentseu {
 			// Les accesseurs, les vues, le tampon.
 			j.Append(",\"accessors\":[");
 			for (uint32 a = 0; a < (uint32)acc.Size(); ++a) {
-				const Accesseur &x = acc[a];
+				const Accessor &x = acc[a];
 				j.Append(a > 0 ? ",{\"bufferView\":" : "{\"bufferView\":");
-				Ent(j, x.vue);
+				Ent(j, x.view);
 				j.Append(",\"componentType\":");
 				Ent(j, x.composant);
 				j.Append(",\"count\":");
-				Ent(j, x.nombre);
+				Ent(j, x.number);
 				j.Append(",\"type\":\"");
 				j.Append(x.type);
 				j.Append("\"");
@@ -643,32 +643,32 @@ namespace nkentseu {
 				j.Append("}");
 			}
 			j.Append("],\"bufferViews\":[");
-			for (uint32 v = 0; v < (uint32)vues.Size(); ++v) {
+			for (uint32 v = 0; v < (uint32)views.Size(); ++v) {
 				j.Append(v > 0 ? ",{\"buffer\":0,\"byteOffset\":" : "{\"buffer\":0,\"byteOffset\":");
-				Ent(j, vues[v].offset);
+				Ent(j, views[v].offset);
 				j.Append(",\"byteLength\":");
-				Ent(j, vues[v].length);
-				if (vues[v].target != 0) {
+				Ent(j, views[v].length);
+				if (views[v].target != 0) {
 					j.Append(",\"target\":");
-					Ent(j, vues[v].target);
+					Ent(j, views[v].target);
 				}
 				j.Append("}");
 			}
 			j.Append("],\"buffers\":[{\"byteLength\":");
-			Ent(j, (long long)bin.octets.Size());
+			Ent(j, (long long)bin.bytes.Size());
 			j.Append("}]}");
 
 			// ── L'ASSEMBLAGE .glb ──────────────────────────────────────────────
 			while (j.Size() % 4u) {
 				j.Append(" ");
 			}
-			const uint32 lj = (uint32)j.Size(), lb = (uint32)bin.octets.Size();
+			const uint32 lj = (uint32)j.Size(), lb = (uint32)bin.bytes.Size();
 			const uint32 total = 12u + 8u + lj + 8u + lb;
-			NkVector<nk_uint8> sortie;
-			sortie.Reserve(total);
+			NkVector<nk_uint8> output;
+			output.Reserve(total);
 			auto U32 = [&](uint32 v) {
 				for (uint32 k = 0; k < 4; ++k) {
-					sortie.PushBack((nk_uint8)((v >> (8u * k)) & 0xFFu));
+					output.PushBack((nk_uint8)((v >> (8u * k)) & 0xFFu));
 				}
 			};
 			U32(0x46546C67u); // 'glTF'
@@ -677,15 +677,15 @@ namespace nkentseu {
 			U32(lj);
 			U32(0x4E4F534Au); // 'JSON'
 			for (uint32 i = 0; i < lj; ++i) {
-				sortie.PushBack((nk_uint8)j[i]);
+				output.PushBack((nk_uint8)j[i]);
 			}
 			U32(lb);
 			U32(0x004E4942u); // 'BIN\0'
 			for (uint32 i = 0; i < lb; ++i) {
-				sortie.PushBack(bin.octets[i]);
+				output.PushBack(bin.bytes[i]);
 			}
-			if (!NkFile::WriteAllBytes(path.CStr(), sortie)) {
-				return Refus("ecriture du fichier refusee");
+			if (!NkFile::WriteAllBytes(path.CStr(), output)) {
+				return Refusal("ecriture du fichier refusee");
 			}
 			return true;
 		}

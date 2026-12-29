@@ -135,7 +135,7 @@ namespace nkentseu {
 
 			// Cas 3 : Adresse IPv4 en notation dotted-decimal (a.b.c.d)
 			// Parsing manuel strict (sans sscanf) : 4 octets 0-255 séparés par des points
-			uint32 octets[4] = {0, 0, 0, 0};
+			uint32 bytes[4] = {0, 0, 0, 0};
 			usize pos = 0;
 			bool parsedOk = true;
 
@@ -154,7 +154,7 @@ namespace nkentseu {
 					}
 					++pos;
 				}
-				octets[byte] = value;
+				bytes[byte] = value;
 
 				// Séparateur '.' attendu entre les octets (pas après le dernier)
 				if (parsedOk && byte < 3) {
@@ -167,10 +167,10 @@ namespace nkentseu {
 			}
 
 			if (parsedOk && host[pos] == '\0') {
-				mIP.ipv4[0] = static_cast<uint8>(octets[0]);
-				mIP.ipv4[1] = static_cast<uint8>(octets[1]);
-				mIP.ipv4[2] = static_cast<uint8>(octets[2]);
-				mIP.ipv4[3] = static_cast<uint8>(octets[3]);
+				mIP.ipv4[0] = static_cast<uint8>(bytes[0]);
+				mIP.ipv4[1] = static_cast<uint8>(bytes[1]);
+				mIP.ipv4[2] = static_cast<uint8>(bytes[2]);
+				mIP.ipv4[3] = static_cast<uint8>(bytes[3]);
 				mFamily = Family::NK_Family_V4;
 				mValid = true;
 				return;

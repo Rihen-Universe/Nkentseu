@@ -89,7 +89,7 @@ namespace nkentseu {
 				// Phase H.5b : blur cross-bilateral / gaussian apres GTAO pour
 				// denoise le noise du random rotation per-pixel.
 				void DrawSSAOBlurPass(NkICommandBuffer *cmd, NkTextureHandle aoSrc, uint32 ssaoW, uint32 ssaoH);
-				// (22/12/2026, rendu-tr-socle-32) le meme flou, avec la profondeur (binding 1) : sous l'ombre de contact
+				// (22/12/2026) le meme flou, avec la profondeur (binding 1) : sous l'ombre de contact
 				// (NkPostConfig::contact), un voisin ne compte que s'il est sur la meme surface que le centre
 				// (pp_ssaoblur.frag.nksl). depthSrc invalide, ou sans ombre de contact : le flou d'avant, au bit.
 				void DrawSSAOBlurPass(NkICommandBuffer *cmd, NkTextureHandle aoSrc, NkTextureHandle depthSrc, uint32 ssaoW,
@@ -164,34 +164,34 @@ namespace nkentseu {
 								  NkTextureHandle depth, const NkMat4f &reproj, bool useHistory,
 								  NkRenderPassHandle rp, NkTextureHandle motion = NkTextureHandle{});
 
-				// (25/11/2026, temps-reel-realiste-18) E1, L'AGRANDISSEMENT TEMPOREL (NK_AGRANDIR, NkTAAVersion.h) : la
+				// (25/11/2026) E1, L'AGRANDISSEMENT TEMPOREL (NK_AGRANDIR, NkTAAVersion.h) : la
 				// meme passe que RunTAAInPass, avec le nuanceur PP_TAAU. ldrIn, depth et motion sont a la taille CALCULEE
-				// (renduW x renduH), histIn et la cible a la taille affichee (OnResize) ; gigue = la gigue de l'image en
+				// (renderW x renderH), histIn et la cible a la taille affichee (OnResize) ; gigue = la gigue de l'image en
 				// NDC (NkRender3D::GetRenderJitter, [3][0] et [3][1]). EnsureTAAUShader se demande a la construction du
 				// graphe : faux = le nuanceur manque, et le graphe garde le TAA natif (le repli est ecrit au journal).
 				bool EnsureTAAUShader();
 				void RunTAAUInPass(NkICommandBuffer *cmd, NkTextureHandle ldrIn, NkTextureHandle histIn,
 								   NkTextureHandle depth, const NkMat4f &reproj, bool useHistory, NkRenderPassHandle rp,
-								   NkTextureHandle motion, uint32 renduW, uint32 renduH, float32 gigueNdcX,
+								   NkTextureHandle motion, uint32 renderW, uint32 renderH, float32 gigueNdcX,
 								   float32 gigueNdcY);
 
 				// (12/11/2026) LA RESOLUTION DU MSAA, dans la passe « MSAA_Resolve » du graphe (couleur 1x +
 				// profondeur 1x attachees) : lit la couleur et la profondeur multi-echantillonnees de la passe
 				// Geometry, ecrit leur moyenne ponderee (couleur) et la plus proche (profondeur). Faux si rien n'a ete fait.
-				bool RunResolveMSInPass(NkICommandBuffer *cmd, NkTextureHandle couleurMS, NkTextureHandle profondeurMS,
-										uint32 echantillons, NkRenderPassHandle rp);
+				bool RunResolveMSInPass(NkICommandBuffer *cmd, NkTextureHandle colorMS, NkTextureHandle depthMS,
+										uint32 samples, NkRenderPassHandle rp);
 
 				bool IsTAAEnabled() const;
 				/**
-				 * @brief (02/12/2026, temps-reel-realiste-28) Le TAA du feuillage est-il demande pour cette image ? Le bit
-				 * 8192 des variantes du TAA (NkPostConfig::taaVariantes, ou NK_TAA_VARIANTE qui l'emporte ; NkPostChoix.h).
+				 * @brief (02/12/2026) Le TAA du feuillage est-il demande pour cette image ? Le bit
+				 * 8192 des variantes du TAA (NkPostConfig::taaVariantes, ou NK_TAA_VARIANTE qui l'emporte ; NkPostChoice.h).
 				 * Vrai : NkRendererImpl range le masque du feuillage dans la cible du mouvement (RGBA16F, nuanceurs
 				 * MotionMasque et MotionFeuillage) et RunTAAInPass prend le nuanceur PP_TAAF ; sous le masque seulement, la
 				 * boite de variance s'elargit (NK_TAA_FEUILLAGE_GAMMA, 2,0 par defaut) et l'historique pese plus a faible
 				 * vitesse (NK_TAA_FEUILLAGE_MELANGE, 0,95 par defaut). Faux (le defaut) : le TAA d'avant, au bit.
 				 * @return Vrai si le TAA est actif et que le bit 8192 est pose.
 				 */
-				bool TAAMasqueFeuillage() const;
+				bool TAAFoliageMask() const;
 
 				// ── LA SONDE DES VECTEURS DE MOUVEMENT ───────────────────────────
 				// Encode la cible RG16F dans la cible courante : r = 0,5 + x*amp,
@@ -252,12 +252,12 @@ namespace nkentseu {
 				// FONCTION selon sa destination, donc il choisissait un SIGNE sans
 				// savoir qu'il le faisait. Maintenant il declare une DESTINATION, et
 				// la regle est appliquee au seul endroit qui la connait.
-				enum class NkBlitCible {
-					NK_BlitCible_Ecran,
-					NK_BlitCible_Cible,
+				enum class NkBlitTarget {
+					NK_BlitTarget_Screen,
+					NK_BlitTarget_Target,
 				};
 				void ExecuteBlit(NkICommandBuffer *cmd, NkTextureHandle src,
-								 NkBlitCible cible = NkBlitCible::NK_BlitCible_Ecran);
+								 NkBlitTarget target = NkBlitTarget::NK_BlitTarget_Screen);
 
 				// Variante d'ExecuteBlit vers une cible OFF-SCREEN (framebuffer du
 				// graph) au lieu du swapchain : sert a recopier le resultat du TAA dans
@@ -266,18 +266,18 @@ namespace nkentseu {
 				// distincte plutot qu'un parametre. rp = render pass de la passe
 				// appelante (cf. NkRenderGraph::GetPassRenderPass).
 				void ExecuteBlitToRT(NkICommandBuffer *cmd, NkTextureHandle src, NkRenderPassHandle rp);
-				// (25/11/2026, temps-reel-realiste-18) E1, LA NETTETE DE SORTIE (nuanceur PP_Nettete) : la presentation
+				// (25/11/2026) E1, LA NETTETE DE SORTIE (nuanceur PP_Nettete) : la presentation
 				// de TAA_Present (meme destination, meme orientation qu'ExecuteBlit) avec un lobe negatif adaptatif au
 				// contraste, force 0 a 1. Faux si son nuanceur ou son pipeline manque : l'appelant fait alors le Blit.
-				bool RunNetteteInPass(NkICommandBuffer *cmd, NkTextureHandle src, NkBlitCible cible, NkRenderPassHandle rp,
+				bool RunNetteteInPass(NkICommandBuffer *cmd, NkTextureHandle src, NkBlitTarget target, NkRenderPassHandle rp,
 									  float32 force);
 
-				// (19/11/2026, temps-reel-realiste-10) LE MODE FILM (NkFilmRendu.h) : la moyenne cumulee des sous-images en
+				// (19/11/2026) LE MODE FILM (NkRenderFilm.h) : la moyenne cumulee des sous-images en
 				// lumiere LINEAIRE, avant tout ce qui lit la scene HDR. `copie` faux (FilmAccum) : sortie = moyenne +
 				// (courant - moyenne) x poids (poids 1 : la moyenne repart ; 0 : figee) ; vrai (FilmStore) : la sortie recopie
 				// `courant` (la moyenne gardee pour la sous-image suivante). Pipelines et jeux a eux (cibles RGBA32F).
-				bool RunFilmInPass(NkICommandBuffer *cmd, NkTextureHandle courant, NkTextureHandle moyenne, float32 poids,
-								   NkRenderPassHandle rp, bool copie);
+				bool RunFilmInPass(NkICommandBuffer *cmd, NkTextureHandle current, NkTextureHandle mean, float32 weights,
+								   NkRenderPassHandle rp, bool copy);
 
 				// Phase L : upload une LUT 3D de color grading utilisateur.
 				// rgba = size^3 voxels RGBA8, voxel (i,j,k) a l'index
@@ -289,27 +289,27 @@ namespace nkentseu {
 				// par renderer->GetPostProcess()->SetColorGradingLUT(...).
 				bool SetColorGradingLUT(const uint8 *rgba, uint32 size);
 
-				/// @brief (02/12/2026, trr25) La table de l'ETALONNAGE DES COULEURS (NkEtalonnage.h, NkEtalonnageCuire) en
+				/// @brief (02/12/2026, trr25) La table de l'ETALONNAGE DES COULEURS (NkColorGrading.h, NkGradingBake) en
 				/// REELS : RGBA16F sur la carte (une table 8 bits indexee en lineaire perdait les ombres). Une operation de
 				/// reglage, pas un appel par image (WaitIdle interne si la texture est recreee). Un appel a
 				/// SetColorGradingLUT (8 bits) reprend ensuite la main, comme avant. L'effet suit la configuration :
 				/// colorGrading vrai et lutStrength > 0.
 				/// @param rgba size^3 x 4 reels, l'ordre de SetColorGradingLUT ; @param size 2 a 64.
-				/// @param indexRacine vrai : la table est indexee par la RACINE CARREE de la couleur (pp_tonemap le lit au
-				/// signe de p1.w) ; la cuisson doit le savoir (NkEtalonnageCuire, indexRacine).
+				/// @param rootIndex vrai : la table est indexee par la RACINE CARREE de la couleur (pp_tonemap le lit au
+				/// signe de p1.w) ; la cuisson doit le savoir (NkGradingBake, rootIndex).
 				/// @return faux si la taille, les donnees, le peripherique ou la texture manquent (la table d'avant reste).
-				bool SetColorGradingLUTReels(const float32 *rgba, uint32 size, bool indexRacine);
+				bool SetColorGradingLUTReels(const float32 *rgba, uint32 size, bool rootIndex);
 
-				/// @brief (trr25) L'encodage de la couleur que lit la table dans pp_tonemap, a donner a NkEtalonnageCuire :
+				/// @brief (trr25) L'encodage de la couleur que lit la table dans pp_tonemap, a donner a NkGradingBake :
 				/// 1 (lineaire) si la chaine d'affichage est sRGB ou si NkPostConfig::gamma ne depasse pas 1,01 ; sinon
 				/// NkPostConfig::gamma (la couleur y est encodee x^(1/gamma) avant la table).
-				float32 GammaCouleurLUT() const;
+				float32 ColorGammaLUT() const;
 
 				/// @brief (15/12/2026, A1-bis) LE SEUL ENDROIT qui decide de l'encodage de sortie (p0.y de pp_tonemap).
-				/// 1 : la chaine d'affichage est sRGB (la carte encode) ; kNkGammaSortieSrgb : la vraie courbe sRGB, la
+				/// 1 : la chaine d'affichage est sRGB (la carte encode) ; kNkOutputGammaSrgb : la vraie courbe sRGB, la
 				/// meme que le traceur (NK_SORTIE_SRGB=1, et seulement si NkPostConfig::gamma vaut 2,2, son defaut) ;
 				/// sinon NkPostConfig::gamma, une puissance (le defaut : les images d'avant, au bit).
-				float32 GammaSortie() const;
+				float32 OutputGamma() const;
 
 			private:
 				NkIDevice *mDevice = nullptr;
@@ -326,7 +326,7 @@ namespace nkentseu {
 				NkTextureHandle mLUTTex;
 				uint32 mLUTSize = 16; // sync avec mCfg.lutSize
 				bool mLUTReels = false;	 // (trr25) la texture est RGBA16F (SetColorGradingLUTReels), sinon RGBA8
-				bool mLUTRacine = false; // (trr25) la table est indexee par la racine carree (p1.w < 0 pour pp_tonemap)
+				bool mRootLUT = false; // (trr25) la table est indexee par la racine carree (p1.w < 0 pour pp_tonemap)
 
 				// Phase H.2 : bloom mipchain via NkRenderTarget (6 niveaux,
 				// W/2..W/64, RGBA16F sans depth). Chaque mip a son render pass
@@ -399,7 +399,7 @@ namespace nkentseu {
 				/// cesse d'arriver.
 				bool ResolvedExposure(float32 *out, bool *stale) const;
 
-				/// (18/11/2026, temps-reel-realiste-6) EXPOSITION LOCALE, Unreal 5 « Local Exposure » en petit : une grille
+				/// (18/11/2026) EXPOSITION LOCALE, Unreal 5 « Local Exposure » en petit : une grille
 				/// de log2 L (~W/32 x H/32, ecrite dans la passe AutoExposure) et, au rendu des tons, une base bilaterale
 				/// comprimee au-dela d'un genou (variante PP_TonemapLE). `hautes` / `ombres` : contraste des hautes
 				/// lumieres / des ombres (1 = rien) ; `hautes` <= 0 : eteinte, le rendu des tons d'origine AU BIT.
@@ -407,17 +407,17 @@ namespace nkentseu {
 				/// critere_x_exposition_locale.txt.
 				void SetExpositionLocale(float32 hautes, float32 ombres);
 
-				/// (18/11/2026, temps-reel-realiste-7) LA FORCE de l'exposition locale, le reglage d'usage. 0 : eteinte
+				/// (18/11/2026) LA FORCE de l'exposition locale, le reglage d'usage. 0 : eteinte
 				/// (le rendu des tons d'origine au bit) ; 1 : le reglage plein (contraste des hautes lumieres
-				/// kExpoLocaleHautesPleine, des ombres kExpoLocaleOmbresPleine) ; entre les deux, le contraste glisse
+				/// kLocalExpoFullHighlights, des ombres kLocalExpoFullShadows) ; entre les deux, le contraste glisse
 				/// lineairement : la compression (en EV, au-dela du genou) est proportionnelle a la force. Elle agit sur
 				/// toutes les hautes lumieres, la baie ET la tache de soleil (comme Unreal 5). Defaut :
-				/// kExpoLocaleForceDefaut (plan RENDU_TEMPS_REEL_PLAN_17-11.md §12).
-				static constexpr float32 kExpoLocaleHautesPleine = 0.15f;
-				static constexpr float32 kExpoLocaleOmbresPleine = 0.85f;
+				/// kLocalExpoDefaultStrength (plan RENDU_TEMPS_REEL_PLAN_17-11.md §12).
+				static constexpr float32 kLocalExpoFullHighlights = 0.15f;
+				static constexpr float32 kLocalExpoFullShadows = 0.85f;
 				// 0,5 (serie_y2) : la tache garde son eclat (L* 94,6, traceur 95,9) ; la baie b* -1,8 (traceur -1,4)
-				static constexpr float32 kExpoLocaleForceDefaut = 0.5f;
-				static void ExpositionLocaleDepuisForce(float32 force, float32 *hautes, float32 *ombres);
+				static constexpr float32 kLocalExpoDefaultStrength = 0.5f;
+				static void LocalExposureFromStrength(float32 force, float32 *hautes, float32 *ombres);
 				void SetExpositionLocaleForce(float32 force);
 
 			private:
@@ -446,7 +446,7 @@ namespace nkentseu {
 				bool EnsureTAAPipeline(NkRenderPassHandle rp);
 				NkPipelineHandle mPipeTAA;
 				::nkentseu::NkShaderHandle mShaderTAA;
-				// (02/12/2026, trr28) LE TAA DU FEUILLAGE (TAAMasqueFeuillage) : le nuanceur PP_TAAF (charge a la premiere
+				// (02/12/2026, trr28) LE TAA DU FEUILLAGE (TAAFoliageMask) : le nuanceur PP_TAAF (charge a la premiere
 				// demande, jamais sans le bit 8192) et son pipeline (lazy, la disposition et les 112 octets de PP_TAA)
 				bool EnsureTAAFPipeline(NkRenderPassHandle rp);
 				NkPipelineHandle mPipeTAAF;
@@ -489,7 +489,7 @@ namespace nkentseu {
 				static constexpr int kTAADescSets = 6;
 				NkDescSetHandle mTAASets[kTAADescSets];
 				int mTAASetCursor = 0;
-				// (22/12/2026, rendu-tr-socle-32) le flou de la SSAO : 2 samplers (l'occlusion + la profondeur)
+				// (22/12/2026) le flou de la SSAO : 2 samplers (l'occlusion + la profondeur)
 				NkDescSetHandle mSSAOBlurLayout;
 				static constexpr int kSSAOBlurDescSets = 6;
 				NkDescSetHandle mSSAOBlurSets[kSSAOBlurDescSets];
@@ -543,7 +543,7 @@ namespace nkentseu {
 				NkPipelineHandle mPipeBlitRT;
 				// (19/11/2026, trr10) le mode film (RunFilmInPass)
 				::nkentseu::NkShaderHandle mShaderFilm;
-				NkPipelineHandle mPipeFilm, mPipeFilmCopie;
+				NkPipelineHandle mPipeFilm, mPipeFilmCopy;
 				NkDescSetHandle mFilmLayout;
 				static constexpr int kFilmDescSets = 8;
 				NkDescSetHandle mFilmSets[kFilmDescSets];
@@ -578,15 +578,15 @@ namespace nkentseu {
 							   const void *pushConst, uint32 pcSize);
 		};
 
-		/// (23/11/2026, temps-reel-realiste-17) LA VIGNETTE DU TRACEUR dans le rendu des tons (pp_tonemap, sans l'exposition
+		/// (23/11/2026) LA VIGNETTE DU TRACEUR dans le rendu des tons (pp_tonemap, sans l'exposition
 		/// locale) : la loi de NkFinitionImage (1 - v + v cos^4 de l'angle a l'axe, sur la lumiere lineaire avant ACES), la dose
-		/// v etant NkPostConfig::vignetteIntens. `tanDemiV` : tangente du demi-champ vertical, `aspect` : largeur / hauteur.
-		/// tanDemiV <= 0 : la vignette d'avant (1 - |uv|^2 k apres ACES). Globale : une application, une loi.
-		void NkPostVignetteTraceur(float32 tanDemiV, float32 aspect);
+		/// v etant NkPostConfig::vignetteIntens. `tanHalfV` : tangente du demi-champ vertical, `aspect` : largeur / hauteur.
+		/// tanHalfV <= 0 : la vignette d'avant (1 - |uv|^2 k apres ACES). Globale : une application, une loi.
+		void NkTracerPostVignette(float32 tanHalfV, float32 aspect);
 		/// (23/11/2026, trr17) LA FINITION DU TRACEUR entiere (NkFinitionImage) : la vignette ci-dessus PUIS l'etalonnage --
 		/// contraste (log autour de 0,18), saturation (NkPostConfig::saturation), chaleur (rouge x (1 + 0,1 c), bleu x (1 - 0,1 c))
-		/// -- sur la lumiere lineaire exposee, avant ACES ; la saturation d'apres ACES ne s'applique plus. tanDemiV <= 0 : la
-		/// finition d'avant. NkPostVignetteTraceur(t, a) vaut NkPostFinitionTraceur(t, 1, 0).
-		void NkPostFinitionTraceur(float32 tanDemiV, float32 contraste, float32 chaleur);
+		/// -- sur la lumiere lineaire exposee, avant ACES ; la saturation d'apres ACES ne s'applique plus. tanHalfV <= 0 : la
+		/// finition d'avant. NkTracerPostVignette(t, a) vaut NkTracerPostFinish(t, 1, 0).
+		void NkTracerPostFinish(float32 tanHalfV, float32 contraste, float32 chaleur);
 	} // namespace renderer
 } // namespace nkentseu

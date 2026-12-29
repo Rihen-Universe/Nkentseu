@@ -170,19 +170,19 @@ namespace nkentseu {
 				// Prioritaire sur useFixedCascadeCenter/useFixedCascadeRadius quand actif.
 				// A laisser false pour les grands mondes ouverts (cascade qui suit la camera).
 				bool autoFitDirectional = false;
-				// (18/11/2026, temps-reel-realiste-6) AUTO-FIT SERRE (avec autoFitDirectional) : l'ombre ne s'etend
+				// (18/11/2026) AUTO-FIT SERRE (avec autoFitDirectional) : l'ombre ne s'etend
 				// que du cote oppose au soleil (H x L.xz / |L.y|, pas +- H / |L.y| en x ET en z), et le rayon est la
 				// demi-etendue de la boite VUE DU SOLEIL (plan de la lumiere), pas sa demi-diagonale 3D. Sejour
 				// archviz : texel 6,1 -> ~3 cm a 2048 (listes\critere_t_tache.txt, T6). False : l'ajustement d'avant.
 				bool autoFitSerre = false;
-				// (19/11/2026, temps-reel-realiste-11) LES BORNES IMPOSEES (avec autoFitDirectional) : la boite des
+				// (19/11/2026) LES BORNES IMPOSEES (avec autoFitDirectional) : la boite des
 				// porteurs est coupee a [autoFitMin, autoFitMax]. La maison assemblee de l'archviz : un paysage de 4 km
 				// porte ombre, la cascade s'ajustait a 4 km (texel de plusieurs metres) et la tache de soleil du sejour
 				// disparaissait. Une intersection vide garde la boite des porteurs. False : l'ajustement d'avant.
 				bool autoFitBornes = false;
 				NkVec3f autoFitMin = {0.f, 0.f, 0.f};
 				NkVec3f autoFitMax = {0.f, 0.f, 0.f};
-				// (28/11/2026, noge-rendu-stable-2) LA SPHERE STABLE (mondes ouverts ; la configuration de Noge,
+				// (28/11/2026) LA SPHERE STABLE (mondes ouverts ; la configuration de Noge,
 				// Noge/Rendu/NkRenduNoge.h). Chaque cascade est la sphere qui englobe SA tranche de vue
 				// [decoupe c-1, decoupe c] : son rayon ne depend que des decoupes, du champ et du rapport d'aspect (ni
 				// de la position ni de l'orientation de la camera), donc le texel est constant et l'accroche au texel
@@ -326,8 +326,8 @@ namespace nkentseu {
 				void AllocSlotsDirectional(const NkCamera3D &mainCam, const NkLightDesc &light, uint32 lightIdx);
 				void AllocSlotsSpot(const NkLightDesc &light, uint32 lightIdx);
 				void AllocSlotsPoint(const NkLightDesc &light, uint32 lightIdx);
-				// (22/12/2026, rendu-tr-socle-30) une lumiere (le corps de l'ancienne boucle), et le partage de l'atlas plein par priorite
-				void AllocSlotsUne(const NkCamera3D &mainCam, const NkVector<NkLightDesc> &lights, uint32 i);
+				// (22/12/2026) une lumiere (le corps de l'ancienne boucle), et le partage de l'atlas plein par priorite
+				void AllocSlotsOne(const NkCamera3D &mainCam, const NkVector<NkLightDesc> &lights, uint32 i);
 				void AllocSlotsParPriorite(const NkCamera3D &mainCam, const NkVector<NkLightDesc> &lights, uint32 numLights);
 
 				// Helper : calcule splits CSM log+uniform blend.
@@ -384,9 +384,9 @@ namespace nkentseu {
 				// Au moins une ombre figee ne correspond plus a la scene
 				// (recalcule par AllocSlotsForLights a chaque frame).
 				bool mPendingRecalc = false;
-				// (22/12/2026, rendu-tr-socle-30) une lumiere n'a pas eu toute sa place (AllocSlotsParPriorite) ; le partage en cours (les
+				// (22/12/2026) une lumiere n'a pas eu toute sa place (AllocSlotsParPriorite) ; le partage en cours (les
 				// echecs y sont attendus : pas d'avertissement) ; le dernier partage dit au journal
-				bool mPlein = false, mPleinTait = false;
+				bool mFull = false, mFullSilent = false;
 				uint32 mPrioritePrivees = 0xFFFFFFFFu, mPrioriteReduites = 0xFFFFFFFFu;
 				uint32 mActiveSlotCount = 0;
 				int32 mFirstSlotPerLight[kMaxLightsShadow]; // -1 si pas de shadow

@@ -573,7 +573,7 @@ namespace nkentseu {
 		}
 
 		void NkParticles2D::SubStep(float32 h, int32 k) noexcept {
-			Predire(h);
+			Predict(h);
 			BuildGrid();
 			SolveGrab();
 			SolveLinks(h);
@@ -592,7 +592,7 @@ namespace nkentseu {
 			DampLinks();
 		}
 
-		void NkParticles2D::Predire(float32 h) noexcept {
+		void NkParticles2D::Predict(float32 h) noexcept {
 			const float32 damp = Clampf(1.f - settings.airDamp * h, 0.f, 1.f);
 			const float32 agitation = settings.temperature * 0.7f * math::NkSqrt(h);
 			for (uint32 i = 0; i < particles.Size(); ++i) {

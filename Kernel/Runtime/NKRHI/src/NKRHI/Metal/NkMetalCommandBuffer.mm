@@ -68,10 +68,10 @@ namespace nkentseu {
 	// les premieres sont journalisees, avec le nom de l'erreur Metal.
 	static void NkMtlSurveiller(id<MTLCommandBuffer> cb) {
 		static int sJournalisees = 0;
-		[cb addCompletedHandler:^(id<MTLCommandBuffer> fini) {
-		  if (fini.error && sJournalisees < 8) {
+		[cb addCompletedHandler:^(id<MTLCommandBuffer> finished) {
+		  if (finished.error && sJournalisees < 8) {
 			  ++sJournalisees;
-			  printf("[NkRHI_Metal][ERR] command buffer en erreur : %s\n", [fini.error.localizedDescription UTF8String]);
+			  printf("[NkRHI_Metal][ERR] command buffer en erreur : %s\n", [finished.error.localizedDescription UTF8String]);
 		  }
 		}];
 	}
@@ -359,10 +359,10 @@ namespace nkentseu {
 				continue;
 			for (auto &b : ds->bindings) {
 				if (nbLus > 0) {
-					const uint32 cle = (e << 16) | (b.slot & 0xFFFFu);
+					const uint32 key = (e << 16) | (b.slot & 0xFFFFu);
 					bool lu = false;
 					for (uint32 k = 0; k < nbLus && !lu; ++k)
-						lu = pipe->ressources[k] == cle;
+						lu = pipe->ressources[k] == key;
 					if (!lu)
 						continue;
 				}

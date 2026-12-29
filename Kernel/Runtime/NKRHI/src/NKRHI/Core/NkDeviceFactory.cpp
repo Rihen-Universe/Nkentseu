@@ -42,13 +42,13 @@ namespace nkentseu {
 
 	NkIDevice *NkDeviceFactory::Create(const NkDeviceInitInfo &init) {
 		const NkGraphicsApi api = NkDeviceInitApi(init);
-		if (api == NkGraphicsApi::NK_GFX_API_NONE) {
-			logger_src.Infof("[NkDeviceFactory] API non specifiee (init.api/context.api == NK_GFX_API_NONE)\n");
+		if (api == NkGraphicsApi::NK_GraphicsApi_None) {
+			logger_src.Infof("[NkDeviceFactory] API non specifiee (init.api/context.api == NK_GraphicsApi_None)\n");
 			return nullptr;
 		}
 		NkDeviceInitInfo effectiveInit = init;
 		effectiveInit.api = api;
-		if (effectiveInit.context.api == NkGraphicsApi::NK_GFX_API_NONE) {
+		if (effectiveInit.context.api == NkGraphicsApi::NK_GraphicsApi_None) {
 			effectiveInit.context.api = api;
 		}
 		return CreateForApi(api, effectiveInit);
@@ -60,7 +60,7 @@ namespace nkentseu {
 		init.context = NkContextDesc::MakeMetal();
 		init.context.metal.metalLayer = caMetalLayer;
 		init.context.metal.preferredDevice = preferredDevice;
-		return CreateForApi(NkGraphicsApi::NK_GFX_API_METAL, init);
+		return CreateForApi(NkGraphicsApi::NK_GraphicsApi_Metal, init);
 #else
 		(void)caMetalLayer;
 		(void)preferredDevice;
@@ -73,7 +73,7 @@ namespace nkentseu {
 		NkIDevice *dev = nullptr;
 
 		switch (api) {
-			case NkGraphicsApi::NK_GFX_API_OPENGL:
+			case NkGraphicsApi::NK_GraphicsApi_OpenGL:
 #if !defined(NKENTSEU_PLATFORM_IOS)
 				dev = nkentseu::memory::NkGetDefaultAllocator().New<NkOpenGLDevice>();
 #else
@@ -81,7 +81,7 @@ namespace nkentseu {
 #endif
 				break;
 
-			case NkGraphicsApi::NK_GFX_API_VULKAN:
+			case NkGraphicsApi::NK_GraphicsApi_Vulkan:
 #if defined(NK_RHI_VULKAN_COMPILED)
 				dev = nkentseu::memory::NkGetDefaultAllocator().New<NkVulkanDevice>();
 #else
@@ -89,7 +89,7 @@ namespace nkentseu {
 #endif
 				break;
 
-			case NkGraphicsApi::NK_GFX_API_DX11:
+			case NkGraphicsApi::NK_GraphicsApi_DX11:
 #ifdef NK_RHI_DX11_ENABLED
 				dev = nkentseu::memory::NkGetDefaultAllocator().New<NkDirectX11Device>();
 #elif defined(NKENTSEU_PLATFORM_WINDOWS)
@@ -97,7 +97,7 @@ namespace nkentseu {
 #endif
 				break;
 
-			case NkGraphicsApi::NK_GFX_API_DX12:
+			case NkGraphicsApi::NK_GraphicsApi_DX12:
 #ifdef NK_RHI_DX12_ENABLED
 				dev = nkentseu::memory::NkGetDefaultAllocator().New<NkDirectX12Device>();
 #elif defined(NKENTSEU_PLATFORM_WINDOWS)
@@ -105,7 +105,7 @@ namespace nkentseu {
 #endif
 				break;
 
-			case NkGraphicsApi::NK_GFX_API_METAL:
+			case NkGraphicsApi::NK_GraphicsApi_Metal:
 #ifdef NK_RHI_METAL_ENABLED
 				dev = nkentseu::memory::NkGetDefaultAllocator().New<NkMetalDevice>();
 #else
@@ -113,7 +113,7 @@ namespace nkentseu {
 #endif
 				break;
 
-			case NkGraphicsApi::NK_GFX_API_SOFTWARE:
+			case NkGraphicsApi::NK_GraphicsApi_Software:
 				dev = nkentseu::memory::NkGetDefaultAllocator().New<NkSoftwareDevice>();
 				break;
 
@@ -143,7 +143,7 @@ namespace nkentseu {
 				continue;
 			NkDeviceInitInfo effectiveInit = init;
 			effectiveInit.api = api;
-			if (effectiveInit.context.api == NkGraphicsApi::NK_GFX_API_NONE) {
+			if (effectiveInit.context.api == NkGraphicsApi::NK_GraphicsApi_None) {
 				effectiveInit.context.api = api;
 			}
 			NkIDevice *dev = CreateForApi(api, effectiveInit);
@@ -161,25 +161,25 @@ namespace nkentseu {
 	bool NkDeviceFactory::IsApiSupported(NkGraphicsApi api) {
 		switch (api) {
 #if !defined(NKENTSEU_PLATFORM_IOS)
-			case NkGraphicsApi::NK_GFX_API_OPENGL:
+			case NkGraphicsApi::NK_GraphicsApi_OpenGL:
 				return true;
 #endif
-			case NkGraphicsApi::NK_GFX_API_SOFTWARE:
+			case NkGraphicsApi::NK_GraphicsApi_Software:
 				return true;
 #if defined(NK_RHI_VULKAN_COMPILED)
-			case NkGraphicsApi::NK_GFX_API_VULKAN:
+			case NkGraphicsApi::NK_GraphicsApi_Vulkan:
 				return true;
 #endif
 #ifdef NK_RHI_DX11_ENABLED
-			case NkGraphicsApi::NK_GFX_API_DX11:
+			case NkGraphicsApi::NK_GraphicsApi_DX11:
 				return true;
 #endif
 #ifdef NK_RHI_DX12_ENABLED
-			case NkGraphicsApi::NK_GFX_API_DX12:
+			case NkGraphicsApi::NK_GraphicsApi_DX12:
 				return true;
 #endif
 #ifdef NK_RHI_METAL_ENABLED
-			case NkGraphicsApi::NK_GFX_API_METAL:
+			case NkGraphicsApi::NK_GraphicsApi_Metal:
 				return true;
 #endif
 			default:
@@ -203,7 +203,7 @@ namespace nkentseu {
 
 #if defined(NKENTSEU_PLATFORM_IOS)
 		// iOS = Metal uniquement (pas de device OpenGL/Vulkan).
-		order.PushBack(NkGraphicsApi::NK_GFX_API_METAL);
+		order.PushBack(NkGraphicsApi::NK_GraphicsApi_Metal);
 
 #elif defined(NKENTSEU_PLATFORM_MACOS)
 		// METAL D'ABORD (2026-09-30). Les trois points qui l'avaient fait passer
@@ -220,32 +220,32 @@ namespace nkentseu {
 		// Vulkan s'il est disponible -- compile (SDK Vulkan / MoltenVK au build)
 		// ET un pilote a l'execution --, puis Metal, OpenGL, logiciel.
 #if defined(NK_RHI_VULKAN_COMPILED)
-		order.PushBack(NkGraphicsApi::NK_GFX_API_VULKAN);
+		order.PushBack(NkGraphicsApi::NK_GraphicsApi_Vulkan);
 #endif
-		order.PushBack(NkGraphicsApi::NK_GFX_API_METAL);
-		order.PushBack(NkGraphicsApi::NK_GFX_API_OPENGL);
+		order.PushBack(NkGraphicsApi::NK_GraphicsApi_Metal);
+		order.PushBack(NkGraphicsApi::NK_GraphicsApi_OpenGL);
 
 #elif defined(NKENTSEU_PLATFORM_WINDOWS)
 		// Vulkan offre les meilleures perfs et la meilleure portabilité multi-GPU.
 		// DX12 ensuite (contrôle bas-niveau natif Windows).
 		// DX11 comme fallback legacy.
 		// OpenGL pour les machines sans DX ou Vulkan.
-		order.PushBack(NkGraphicsApi::NK_GFX_API_VULKAN);
-		order.PushBack(NkGraphicsApi::NK_GFX_API_DX12);
-		order.PushBack(NkGraphicsApi::NK_GFX_API_DX11);
-		order.PushBack(NkGraphicsApi::NK_GFX_API_OPENGL);
+		order.PushBack(NkGraphicsApi::NK_GraphicsApi_Vulkan);
+		order.PushBack(NkGraphicsApi::NK_GraphicsApi_DX12);
+		order.PushBack(NkGraphicsApi::NK_GraphicsApi_DX11);
+		order.PushBack(NkGraphicsApi::NK_GraphicsApi_OpenGL);
 
 #elif defined(NKENTSEU_PLATFORM_ANDROID)
-		order.PushBack(NkGraphicsApi::NK_GFX_API_VULKAN);
-		order.PushBack(NkGraphicsApi::NK_GFX_API_OPENGL);
+		order.PushBack(NkGraphicsApi::NK_GraphicsApi_Vulkan);
+		order.PushBack(NkGraphicsApi::NK_GraphicsApi_OpenGL);
 
 #else
 		// Linux, Emscripten, inconnu : Vulkan puis OpenGL
-		order.PushBack(NkGraphicsApi::NK_GFX_API_VULKAN);
-		order.PushBack(NkGraphicsApi::NK_GFX_API_OPENGL);
+		order.PushBack(NkGraphicsApi::NK_GraphicsApi_Vulkan);
+		order.PushBack(NkGraphicsApi::NK_GraphicsApi_OpenGL);
 #endif
 
-		order.PushBack(NkGraphicsApi::NK_GFX_API_SOFTWARE);
+		order.PushBack(NkGraphicsApi::NK_GraphicsApi_Software);
 		return order;
 	}
 
@@ -253,20 +253,20 @@ namespace nkentseu {
 
 	NkVector<NkGraphicsApi> NkDeviceFactory::GetSupportedApis() {
 		NkVector<NkGraphicsApi> apis;
-		apis.PushBack(NkGraphicsApi::NK_GFX_API_OPENGL);
+		apis.PushBack(NkGraphicsApi::NK_GraphicsApi_OpenGL);
 #if defined(NK_RHI_VULKAN_COMPILED)
-		apis.PushBack(NkGraphicsApi::NK_GFX_API_VULKAN);
+		apis.PushBack(NkGraphicsApi::NK_GraphicsApi_Vulkan);
 #endif
 #ifdef NK_RHI_DX11_ENABLED
-		apis.PushBack(NkGraphicsApi::NK_GFX_API_DX11);
+		apis.PushBack(NkGraphicsApi::NK_GraphicsApi_DX11);
 #endif
 #ifdef NK_RHI_DX12_ENABLED
-		apis.PushBack(NkGraphicsApi::NK_GFX_API_DX12);
+		apis.PushBack(NkGraphicsApi::NK_GraphicsApi_DX12);
 #endif
 #ifdef NK_RHI_METAL_ENABLED
-		apis.PushBack(NkGraphicsApi::NK_GFX_API_METAL);
+		apis.PushBack(NkGraphicsApi::NK_GraphicsApi_Metal);
 #endif
-		apis.PushBack(NkGraphicsApi::NK_GFX_API_SOFTWARE);
+		apis.PushBack(NkGraphicsApi::NK_GraphicsApi_Software);
 		return apis;
 	}
 
@@ -274,30 +274,30 @@ namespace nkentseu {
 	// PREMIER par CreateAutoDetect, l'ordre de la plateforme servant de repli.
 	// Meme variable que NkCanvasApp et NKCraft. Sert a la CI (le meme tutoriel
 	// capture en Metal et en logiciel) et a qui teste un Mac a la main.
-	static NkGraphicsApi NkApiDepuisEnvironnement() {
+	static NkGraphicsApi NkApiFromEnvironment() {
 		const char *v = getenv("NK_GFX_BACKEND");
 		if (!v || !*v)
-			return NkGraphicsApi::NK_GFX_API_NONE;
+			return NkGraphicsApi::NK_GraphicsApi_None;
 		char n[16] = {0};
 		for (uint32 i = 0; i < 15 && v[i]; ++i)
 			n[i] = (char)((v[i] >= 'A' && v[i] <= 'Z') ? v[i] + 32 : v[i]);
 		if (!strcmp(n, "metal") || !strcmp(n, "mtl"))
-			return NkGraphicsApi::NK_GFX_API_METAL;
+			return NkGraphicsApi::NK_GraphicsApi_Metal;
 		if (!strcmp(n, "opengl") || !strcmp(n, "gl"))
-			return NkGraphicsApi::NK_GFX_API_OPENGL;
+			return NkGraphicsApi::NK_GraphicsApi_OpenGL;
 		if (!strcmp(n, "vulkan") || !strcmp(n, "vk"))
-			return NkGraphicsApi::NK_GFX_API_VULKAN;
+			return NkGraphicsApi::NK_GraphicsApi_Vulkan;
 		if (!strcmp(n, "dx11") || !strcmp(n, "d3d11"))
-			return NkGraphicsApi::NK_GFX_API_DX11;
+			return NkGraphicsApi::NK_GraphicsApi_DX11;
 		if (!strcmp(n, "dx12") || !strcmp(n, "d3d12"))
-			return NkGraphicsApi::NK_GFX_API_DX12;
+			return NkGraphicsApi::NK_GraphicsApi_DX12;
 		if (!strcmp(n, "software") || !strcmp(n, "sw") || !strcmp(n, "logiciel"))
-			return NkGraphicsApi::NK_GFX_API_SOFTWARE;
+			return NkGraphicsApi::NK_GraphicsApi_Software;
 		logger_src.Infof("[NkDeviceFactory] NK_GFX_BACKEND=%s inconnu : ordre de la plateforme\n", v);
-		return NkGraphicsApi::NK_GFX_API_NONE;
+		return NkGraphicsApi::NK_GraphicsApi_None;
 	}
 
-	// (11/12/2026, kits-correctifs-1) NK_GPU=<nvidia|amd|intel|dediee|integree|N> : la CARTE, porte de
+	// (11/12/2026) NK_GPU=<nvidia|amd|intel|dediee|integree|N> : la CARTE, porte de
 	// secours a cote de NK_GFX_BACKEND (l'API). Sur un portable a deux cartes (Optimus : Intel + NVIDIA), un
 	// apprenant dont la fenetre restait noire n'avait aucun moyen d'essayer l'autre carte sans recompiler.
 	// MEME NOM et memes valeurs que NkCanvasApp (ChoisirLaCarte, NKCanvas), qui la lisait deja pour ses
@@ -306,7 +306,7 @@ namespace nkentseu {
 	//   dediee (ou performance) : la carte la plus puissante ; integree (ou economie) : la plus econome ;
 	//   un nombre N : la N-ieme carte (0 = la premiere), dans l'ordre du pilote.
 	// La variable l'emporte sur le choix du programme, et le journal le dit. Lue par CreateAutoDetect.
-	static void NkCarteDepuisEnvironnement(NkDeviceInitInfo &init) {
+	static void NkAdapterFromEnvironment(NkDeviceInitInfo &init) {
 		const char *v = getenv("NK_GPU");
 		if (!v || !*v)
 			return;
@@ -338,17 +338,17 @@ namespace nkentseu {
 	}
 
 	NkIDevice *NkDeviceFactory::CreateAutoDetect(NkDeviceInitInfo &init) {
-		NkCarteDepuisEnvironnement(init);
+		NkAdapterFromEnvironment(init);
 		NkVector<NkGraphicsApi> order = GetPlatformPriorityOrder();
-		const NkGraphicsApi voulu = NkApiDepuisEnvironnement();
-		if (voulu != NkGraphicsApi::NK_GFX_API_NONE) {
-			NkVector<NkGraphicsApi> avecVoulu;
-			avecVoulu.PushBack(voulu);
+		const NkGraphicsApi wanted = NkApiFromEnvironment();
+		if (wanted != NkGraphicsApi::NK_GraphicsApi_None) {
+			NkVector<NkGraphicsApi> wantsWith;
+			wantsWith.PushBack(wanted);
 			for (uint32 i = 0; i < (uint32)order.Size(); ++i)
-				if (order[i] != voulu)
-					avecVoulu.PushBack(order[i]);
-			order = avecVoulu;
-			logger_src.Infof("[NkDeviceFactory] NK_GFX_BACKEND : %s essaye en premier\n", NkGraphicsApiName(voulu));
+				if (order[i] != wanted)
+					wantsWith.PushBack(order[i]);
+			order = wantsWith;
+			logger_src.Infof("[NkDeviceFactory] NK_GFX_BACKEND : %s essaye en premier\n", NkGraphicsApiName(wanted));
 		}
 
 #if defined(NKENTSEU_PLATFORM_MACOS)
@@ -365,14 +365,14 @@ namespace nkentseu {
 
 			NkDeviceInitInfo effectiveInit = init;
 			effectiveInit.api = api;
-			if (effectiveInit.context.api == NkGraphicsApi::NK_GFX_API_NONE)
+			if (effectiveInit.context.api == NkGraphicsApi::NK_GraphicsApi_None)
 				effectiveInit.context.api = api;
 
 			NkIDevice *dev = CreateForApi(api, effectiveInit);
 			if (dev && dev->IsValid()) {
 				// Mise à jour de l'init appelant pour refléter l'API choisie
 				init.api = api;
-				if (init.context.api == NkGraphicsApi::NK_GFX_API_NONE)
+				if (init.context.api == NkGraphicsApi::NK_GraphicsApi_None)
 					init.context.api = api;
 				logger_src.Infof("[NkDeviceFactory] CreateAutoDetect: API selectionnee = %s\n", NkGraphicsApiName(api));
 				return dev;

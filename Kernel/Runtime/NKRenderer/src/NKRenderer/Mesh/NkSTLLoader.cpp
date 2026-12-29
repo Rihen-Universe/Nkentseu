@@ -41,10 +41,10 @@ namespace nkentseu {
 					n = {0.f, 1.f, 0.f};
 
 				uint32 white = PackRGBA(255, 255, 255);
-				const NkVec3f tri[3] = {a, b, c};
+				const NkVec3f sorting[3] = {a, b, c};
 				for (int32 i = 0; i < 3; ++i) {
 					NkVertex3D v{};
-					v.pos = tri[i];
+					v.pos = sorting[i];
 					v.normal = n;
 					v.tangent = {0.f, 0.f, 0.f};
 					v.uv = {0.f, 0.f};

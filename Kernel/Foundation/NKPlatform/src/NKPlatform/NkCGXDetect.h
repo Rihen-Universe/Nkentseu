@@ -228,8 +228,8 @@ namespace nkentseu {
 		 *
 		 * @note
 		 *   - Les alias NK_API_* sont fournis pour compatibilité avec l'ancien code
-		 *   - NK_GFX_API_MAX indique le nombre total d'APIs (pour itération)
-		 *   - NK_GFX_API_SOFTWARE est le fallback universel si aucune API hardware n'est disponible
+		 *   - NK_GraphicsApi_Max indique le nombre total d'APIs (pour itération)
+		 *   - NK_GraphicsApi_Software est le fallback universel si aucune API hardware n'est disponible
 		 *
 		 * @example
 		 * @code
@@ -237,7 +237,7 @@ namespace nkentseu {
 		 * bool IsApiSupported(nkentseu::platform::graphics::NkGraphicsApi api) {
 		 *     switch (api) {
 		 *         #if defined(NKENTSEU_GRAPHICS_VULKAN_AVAILABLE)
-		 *         case nkentseu::platform::graphics::NkGraphicsApi::NK_GFX_API_VULKAN:
+		 *         case nkentseu::platform::graphics::NkGraphicsApi::NK_GraphicsApi_Vulkan:
 		 *             return CheckVulkanDrivers();
 		 *         #endif
 		 *         // ... autres cas
@@ -248,21 +248,21 @@ namespace nkentseu {
 		 */
 		enum class NkGraphicsApi : unsigned int {
 			// Valeurs canoniques utilisées par les événements NKWindow
-			NK_GFX_API_NONE = 0, ///< Aucune API (état invalide ou non-initialisé)
-			NK_GFX_API_OPENGL,	 ///< OpenGL 3.3+ (desktop cross-platform)
-			NK_GFX_API_OPENGLES, ///< OpenGL ES 2.0 / 3.x (mobile/embarqué)
-			NK_GFX_API_VULKAN,	 ///< Vulkan 1.0+ (moderne, cross-platform)
-			NK_GFX_API_DX11,	 ///< Direct3D 11 (Windows)
-			NK_GFX_API_DX12,	 ///< Direct3D 12 (Windows 10+, Xbox)
-			NK_GFX_API_METAL,	 ///< Metal (macOS, iOS, tvOS)
-			NK_GFX_API_WEBGL,	 ///< WebGL 1.0 (navigateur via Emscripten)
-			NK_GFX_API_WEBGL2,	 ///< WebGL 2.0 (navigateur via Emscripten)
-			NK_GFX_API_WEBGPU,	 ///< WebGPU (navigateur moderne, expérimental)
-			NK_GFX_API_SOFTWARE, ///< Rasterisation logicielle (fallback universel)
-			NK_GFX_API_GNM,		 ///< GNM (PlayStation 4/5, API propriétaire Sony)
-			NK_GFX_API_NVN,		 ///< NVN (Nintendo Switch, API NVIDIA)
-			NK_GFX_API_MAX,		 ///< Valeur sentinelle : nombre total d'APIs
-			NK_GFX_API_AUTO,	 ///< Selection automatique selon plateforme (preference utilisateur)
+			NK_GraphicsApi_None = 0, ///< Aucune API (état invalide ou non-initialisé)
+			NK_GraphicsApi_OpenGL,	 ///< OpenGL 3.3+ (desktop cross-platform)
+			NK_GraphicsApi_OpenGLES, ///< OpenGL ES 2.0 / 3.x (mobile/embarqué)
+			NK_GraphicsApi_Vulkan,	 ///< Vulkan 1.0+ (moderne, cross-platform)
+			NK_GraphicsApi_DX11,	 ///< Direct3D 11 (Windows)
+			NK_GraphicsApi_DX12,	 ///< Direct3D 12 (Windows 10+, Xbox)
+			NK_GraphicsApi_Metal,	 ///< Metal (macOS, iOS, tvOS)
+			NK_GraphicsApi_WebGL,	 ///< WebGL 1.0 (navigateur via Emscripten)
+			NK_GraphicsApi_WebGL2,	 ///< WebGL 2.0 (navigateur via Emscripten)
+			NK_GraphicsApi_WebGPU,	 ///< WebGPU (navigateur moderne, expérimental)
+			NK_GraphicsApi_Software, ///< Rasterisation logicielle (fallback universel)
+			NK_GraphicsApi_Gnm,		 ///< GNM (PlayStation 4/5, API propriétaire Sony)
+			NK_GraphicsApi_Nvn,		 ///< NVN (Nintendo Switch, API NVIDIA)
+			NK_GraphicsApi_Max,		 ///< Valeur sentinelle : nombre total d'APIs
+			NK_GraphicsApi_Auto,	 ///< Selection automatique selon plateforme (preference utilisateur)
 		};
 
 		// ====================================================================
@@ -290,10 +290,10 @@ namespace nkentseu {
 		 * void ApplyGPUWorkarounds(nkentseu::platform::graphics::NkGPUVendor vendor) {
 		 *     using namespace nkentseu::platform::graphics;
 		 *
-		 *     if (vendor == NkGPUVendor::NK_NVIDIA) {
+		 *     if (vendor == NkGPUVendor::NK_GPUVendor_Nvidia) {
 		 *         // Workaround pour les drivers NVIDIA anciens
 		 *         EnableNvidiaSpecificFixes();
-		 *     } else if (vendor == NkGPUVendor::NK_INTEL) {
+		 *     } else if (vendor == NkGPUVendor::NK_GPUVendor_Intel) {
 		 *         // Optimisations pour GPU intégrés Intel
 		 *         ReduceTextureResolution();
 		 *     }
@@ -301,16 +301,16 @@ namespace nkentseu {
 		 * @endcode
 		 */
 		enum class NkGPUVendor : uint16_t {
-			NK_UNKNOWN = 0x0000,  ///< Vendor non identifié ou inconnu
-			NK_NVIDIA = 0x10DE,	  ///< NVIDIA Corporation
-			NK_AMD = 0x1002,	  ///< AMD / ATI Technologies
-			NK_INTEL = 0x8086,	  ///< Intel Corporation (GPU intégrés)
-			NK_ARM = 0x13B5,	  ///< ARM Holdings (Mali GPU)
-			NK_QUALCOMM = 0x5143, ///< Qualcomm (Adreno GPU)
-			NK_APPLE = 0x106B,	  ///< Apple Inc. (M-series, GPU intégrés)
-			NK_IMGTEC = 0x1010,	  ///< Imagination Technologies (PowerVR)
-			NK_BROADCOM = 0x14E4, ///< Broadcom (VideoCore, Raspberry Pi)
-			NK_MICROSOFT = 0x1414 ///< Microsoft (Software renderer, WARP)
+			NK_GPUVendor_Unknown = 0x0000,  ///< Vendor non identifié ou inconnu
+			NK_GPUVendor_Nvidia = 0x10DE,	  ///< NVIDIA Corporation
+			NK_GPUVendor_Amd = 0x1002,	  ///< AMD / ATI Technologies
+			NK_GPUVendor_Intel = 0x8086,	  ///< Intel Corporation (GPU intégrés)
+			NK_GPUVendor_ARM = 0x13B5,	  ///< ARM Holdings (Mali GPU)
+			NK_GPUVendor_Qualcomm = 0x5143, ///< Qualcomm (Adreno GPU)
+			NK_GPUVendor_Apple = 0x106B,	  ///< Apple Inc. (M-series, GPU intégrés)
+			NK_GPUVendor_Imgtec = 0x1010,	  ///< Imagination Technologies (PowerVR)
+			NK_GPUVendor_Broadcom = 0x14E4, ///< Broadcom (VideoCore, Raspberry Pi)
+			NK_GPUVendor_Microsoft = 0x1414 ///< Microsoft (Software renderer, WARP)
 		};
 
 		// ====================================================================
@@ -327,10 +327,10 @@ namespace nkentseu {
 		 * selon les capacités matérielles (mémoire, bande passante, etc.).
 		 *
 		 * @note
-		 *   - NK_DISCRETE : GPU dédié avec mémoire vidéo propre
-		 *   - NK_INTEGRATED : GPU partagé avec la RAM système
-		 *   - NK_VIRTUAL : GPU virtualisé (VM, cloud gaming)
-		 *   - NK_SOFTWARE : Émulation logicielle sans accélération hardware
+		 *   - NK_GPUType_Discrete : GPU dédié avec mémoire vidéo propre
+		 *   - NK_GPUType_Integrated : GPU partagé avec la RAM système
+		 *   - NK_GPUType_Virtual : GPU virtualisé (VM, cloud gaming)
+		 *   - NK_GPUType_Software : Émulation logicielle sans accélération hardware
 		 *
 		 * @example
 		 * @code
@@ -339,15 +339,15 @@ namespace nkentseu {
 		 *     using namespace nkentseu::platform::graphics;
 		 *
 		 *     switch (gpuType) {
-		 *         case NkGPUType::NK_DISCRETE:
+		 *         case NkGPUType::NK_GPUType_Discrete:
 		 *             SetQualityPreset(HIGH);
 		 *             EnableRayTracing();
 		 *             break;
-		 *         case NkGPUType::NK_INTEGRATED:
+		 *         case NkGPUType::NK_GPUType_Integrated:
 		 *             SetQualityPreset(MEDIUM);
 		 *             LimitTextureMemory(512 * 1024 * 1024);  // 512 MB max
 		 *             break;
-		 *         case NkGPUType::NK_SOFTWARE:
+		 *         case NkGPUType::NK_GPUType_Software:
 		 *             SetQualityPreset(LOW);
 		 *             DisablePostProcessing();
 		 *             break;
@@ -359,11 +359,11 @@ namespace nkentseu {
 		 * @endcode
 		 */
 		enum class NkGPUType : uint8_t {
-			NK_UNKNOWN = 0,	   ///< Type non déterminé
-			NK_DISCRETE = 1,   ///< GPU dédié (carte graphique séparée)
-			NK_INTEGRATED = 2, ///< GPU intégré au CPU (iGPU)
-			NK_VIRTUAL = 3,	   ///< GPU virtualisé (VM, cloud)
-			NK_SOFTWARE = 4	   ///< Renderer logiciel (pas d'accélération hardware)
+			NK_GPUType_Unknown = 0,	   ///< Type non déterminé
+			NK_GPUType_Discrete = 1,   ///< GPU dédié (carte graphique séparée)
+			NK_GPUType_Integrated = 2, ///< GPU intégré au CPU (iGPU)
+			NK_GPUType_Virtual = 3,	   ///< GPU virtualisé (VM, cloud)
+			NK_GPUType_Software = 4	   ///< Renderer logiciel (pas d'accélération hardware)
 		};
 
 		// ====================================================================
@@ -473,75 +473,75 @@ namespace nkentseu {
 
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
 /** @brief L'API graphique choisie par défaut pour la cible (une valeur de NkGraphicsApi). */
-#define NKENTSEU_GRAPHICS_DEFAULT nkentseu::platform::graphics::NkGraphicsApi::NK_GFX_API_DX11
+#define NKENTSEU_GRAPHICS_DEFAULT nkentseu::platform::graphics::NkGraphicsApi::NK_GraphicsApi_DX11
 /** @brief L'API graphique moderne préférée sur la cible (une valeur de NkGraphicsApi). */
-#define NKENTSEU_GRAPHICS_MODERN nkentseu::platform::graphics::NkGraphicsApi::NK_GFX_API_DX12
+#define NKENTSEU_GRAPHICS_MODERN nkentseu::platform::graphics::NkGraphicsApi::NK_GraphicsApi_DX12
 
 #elif defined(NKENTSEU_PLATFORM_LINUX) || defined(NKENTSEU_PLATFORM_FREEBSD) || defined(NKENTSEU_PLATFORM_OPENBSD) ||  \
 	defined(NKENTSEU_PLATFORM_NETBSD)
-#define NKENTSEU_GRAPHICS_DEFAULT nkentseu::platform::graphics::NkGraphicsApi::NK_GFX_API_OPENGL
-#define NKENTSEU_GRAPHICS_MODERN nkentseu::platform::graphics::NkGraphicsApi::NK_GFX_API_VULKAN
+#define NKENTSEU_GRAPHICS_DEFAULT nkentseu::platform::graphics::NkGraphicsApi::NK_GraphicsApi_OpenGL
+#define NKENTSEU_GRAPHICS_MODERN nkentseu::platform::graphics::NkGraphicsApi::NK_GraphicsApi_Vulkan
 
 #elif defined(NKENTSEU_PLATFORM_MACOS)
-#define NKENTSEU_GRAPHICS_DEFAULT nkentseu::platform::graphics::NkGraphicsApi::NK_GFX_API_METAL
-#define NKENTSEU_GRAPHICS_MODERN nkentseu::platform::graphics::NkGraphicsApi::NK_GFX_API_METAL
+#define NKENTSEU_GRAPHICS_DEFAULT nkentseu::platform::graphics::NkGraphicsApi::NK_GraphicsApi_Metal
+#define NKENTSEU_GRAPHICS_MODERN nkentseu::platform::graphics::NkGraphicsApi::NK_GraphicsApi_Metal
 
 #elif defined(NKENTSEU_PLATFORM_IOS) || defined(NKENTSEU_PLATFORM_TVOS) || defined(NKENTSEU_PLATFORM_WATCHOS) ||       \
 	defined(NKENTSEU_PLATFORM_VISIONOS)
-#define NKENTSEU_GRAPHICS_DEFAULT nkentseu::platform::graphics::NkGraphicsApi::NK_GFX_API_METAL
-#define NKENTSEU_GRAPHICS_MODERN nkentseu::platform::graphics::NkGraphicsApi::NK_GFX_API_METAL
+#define NKENTSEU_GRAPHICS_DEFAULT nkentseu::platform::graphics::NkGraphicsApi::NK_GraphicsApi_Metal
+#define NKENTSEU_GRAPHICS_MODERN nkentseu::platform::graphics::NkGraphicsApi::NK_GraphicsApi_Metal
 
 #elif defined(NKENTSEU_PLATFORM_ANDROID)
-#define NKENTSEU_GRAPHICS_DEFAULT nkentseu::platform::graphics::NkGraphicsApi::NK_GFX_API_OPENGLES
-#define NKENTSEU_GRAPHICS_MODERN nkentseu::platform::graphics::NkGraphicsApi::NK_GFX_API_VULKAN
+#define NKENTSEU_GRAPHICS_DEFAULT nkentseu::platform::graphics::NkGraphicsApi::NK_GraphicsApi_OpenGLES
+#define NKENTSEU_GRAPHICS_MODERN nkentseu::platform::graphics::NkGraphicsApi::NK_GraphicsApi_Vulkan
 
 #elif defined(NKENTSEU_PLATFORM_EMSCRIPTEN)
-#define NKENTSEU_GRAPHICS_DEFAULT nkentseu::platform::graphics::NkGraphicsApi::NK_GFX_API_WEBGL2
-#define NKENTSEU_GRAPHICS_MODERN nkentseu::platform::graphics::NkGraphicsApi::NK_GFX_API_WEBGPU
+#define NKENTSEU_GRAPHICS_DEFAULT nkentseu::platform::graphics::NkGraphicsApi::NK_GraphicsApi_WebGL2
+#define NKENTSEU_GRAPHICS_MODERN nkentseu::platform::graphics::NkGraphicsApi::NK_GraphicsApi_WebGPU
 
 #elif defined(NKENTSEU_PLATFORM_PS5)
-#define NKENTSEU_GRAPHICS_DEFAULT nkentseu::platform::graphics::NkGraphicsApi::NK_GFX_API_VULKAN
-#define NKENTSEU_GRAPHICS_MODERN nkentseu::platform::graphics::NkGraphicsApi::NK_GFX_API_VULKAN
+#define NKENTSEU_GRAPHICS_DEFAULT nkentseu::platform::graphics::NkGraphicsApi::NK_GraphicsApi_Vulkan
+#define NKENTSEU_GRAPHICS_MODERN nkentseu::platform::graphics::NkGraphicsApi::NK_GraphicsApi_Vulkan
 
 #elif defined(NKENTSEU_PLATFORM_PS4) || defined(NKENTSEU_PLATFORM_PS3) || defined(NKENTSEU_PLATFORM_PSP) ||            \
 	defined(NKENTSEU_PLATFORM_PSVITA)
-#define NKENTSEU_GRAPHICS_DEFAULT nkentseu::platform::graphics::NkGraphicsApi::NK_GFX_API_GNM
-#define NKENTSEU_GRAPHICS_MODERN nkentseu::platform::graphics::NkGraphicsApi::NK_GFX_API_GNM
+#define NKENTSEU_GRAPHICS_DEFAULT nkentseu::platform::graphics::NkGraphicsApi::NK_GraphicsApi_Gnm
+#define NKENTSEU_GRAPHICS_MODERN nkentseu::platform::graphics::NkGraphicsApi::NK_GraphicsApi_Gnm
 
 #elif defined(NKENTSEU_PLATFORM_XBOX_SERIES) || defined(NKENTSEU_PLATFORM_XBOXONE)
-#define NKENTSEU_GRAPHICS_DEFAULT nkentseu::platform::graphics::NkGraphicsApi::NK_GFX_API_DX12
-#define NKENTSEU_GRAPHICS_MODERN nkentseu::platform::graphics::NkGraphicsApi::NK_GFX_API_DX12
+#define NKENTSEU_GRAPHICS_DEFAULT nkentseu::platform::graphics::NkGraphicsApi::NK_GraphicsApi_DX12
+#define NKENTSEU_GRAPHICS_MODERN nkentseu::platform::graphics::NkGraphicsApi::NK_GraphicsApi_DX12
 
 #elif defined(NKENTSEU_PLATFORM_XBOX360) || defined(NKENTSEU_PLATFORM_XBOX_ORIGINAL)
-#define NKENTSEU_GRAPHICS_DEFAULT nkentseu::platform::graphics::NkGraphicsApi::NK_GFX_API_DX11
-#define NKENTSEU_GRAPHICS_MODERN nkentseu::platform::graphics::NkGraphicsApi::NK_GFX_API_DX11
+#define NKENTSEU_GRAPHICS_DEFAULT nkentseu::platform::graphics::NkGraphicsApi::NK_GraphicsApi_DX11
+#define NKENTSEU_GRAPHICS_MODERN nkentseu::platform::graphics::NkGraphicsApi::NK_GraphicsApi_DX11
 
 #elif defined(NKENTSEU_PLATFORM_SWITCH)
-#define NKENTSEU_GRAPHICS_DEFAULT nkentseu::platform::graphics::NkGraphicsApi::NK_GFX_API_NVN
-#define NKENTSEU_GRAPHICS_MODERN nkentseu::platform::graphics::NkGraphicsApi::NK_GFX_API_VULKAN
+#define NKENTSEU_GRAPHICS_DEFAULT nkentseu::platform::graphics::NkGraphicsApi::NK_GraphicsApi_Nvn
+#define NKENTSEU_GRAPHICS_MODERN nkentseu::platform::graphics::NkGraphicsApi::NK_GraphicsApi_Vulkan
 
 #elif defined(NKENTSEU_PLATFORM_WIIU) || defined(NKENTSEU_PLATFORM_WII) || defined(NKENTSEU_PLATFORM_GAMECUBE) ||      \
 	defined(NKENTSEU_PLATFORM_N64) || defined(NKENTSEU_PLATFORM_3DS) || defined(NKENTSEU_PLATFORM_NDS) ||              \
 	defined(NKENTSEU_PLATFORM_GBA) || defined(NKENTSEU_PLATFORM_GAMEBOY)
-#define NKENTSEU_GRAPHICS_DEFAULT nkentseu::platform::graphics::NkGraphicsApi::NK_GFX_API_OPENGL
-#define NKENTSEU_GRAPHICS_MODERN nkentseu::platform::graphics::NkGraphicsApi::NK_GFX_API_OPENGL
+#define NKENTSEU_GRAPHICS_DEFAULT nkentseu::platform::graphics::NkGraphicsApi::NK_GraphicsApi_OpenGL
+#define NKENTSEU_GRAPHICS_MODERN nkentseu::platform::graphics::NkGraphicsApi::NK_GraphicsApi_OpenGL
 
 #elif defined(NKENTSEU_PLATFORM_SEGA)
-#define NKENTSEU_GRAPHICS_DEFAULT nkentseu::platform::graphics::NkGraphicsApi::NK_GFX_API_OPENGL
-#define NKENTSEU_GRAPHICS_MODERN nkentseu::platform::graphics::NkGraphicsApi::NK_GFX_API_OPENGL
+#define NKENTSEU_GRAPHICS_DEFAULT nkentseu::platform::graphics::NkGraphicsApi::NK_GraphicsApi_OpenGL
+#define NKENTSEU_GRAPHICS_MODERN nkentseu::platform::graphics::NkGraphicsApi::NK_GraphicsApi_OpenGL
 
 #elif defined(NKENTSEU_PLATFORM_HARMONYOS)
-#define NKENTSEU_GRAPHICS_DEFAULT nkentseu::platform::graphics::NkGraphicsApi::NK_GFX_API_OPENGLES
-#define NKENTSEU_GRAPHICS_MODERN nkentseu::platform::graphics::NkGraphicsApi::NK_GFX_API_VULKAN
+#define NKENTSEU_GRAPHICS_DEFAULT nkentseu::platform::graphics::NkGraphicsApi::NK_GraphicsApi_OpenGLES
+#define NKENTSEU_GRAPHICS_MODERN nkentseu::platform::graphics::NkGraphicsApi::NK_GraphicsApi_Vulkan
 
 #elif defined(NKENTSEU_PLATFORM_EMBEDDED)
-#define NKENTSEU_GRAPHICS_DEFAULT nkentseu::platform::graphics::NkGraphicsApi::NK_GFX_API_SOFTWARE
-#define NKENTSEU_GRAPHICS_MODERN nkentseu::platform::graphics::NkGraphicsApi::NK_GFX_API_SOFTWARE
+#define NKENTSEU_GRAPHICS_DEFAULT nkentseu::platform::graphics::NkGraphicsApi::NK_GraphicsApi_Software
+#define NKENTSEU_GRAPHICS_MODERN nkentseu::platform::graphics::NkGraphicsApi::NK_GraphicsApi_Software
 
 #else
   // Fallback universel si aucune plateforme spécifique n'est détectée
-#define NKENTSEU_GRAPHICS_DEFAULT nkentseu::platform::graphics::NkGraphicsApi::NK_GFX_API_OPENGL
-#define NKENTSEU_GRAPHICS_MODERN nkentseu::platform::graphics::NkGraphicsApi::NK_GFX_API_VULKAN
+#define NKENTSEU_GRAPHICS_DEFAULT nkentseu::platform::graphics::NkGraphicsApi::NK_GraphicsApi_OpenGL
+#define NKENTSEU_GRAPHICS_MODERN nkentseu::platform::graphics::NkGraphicsApi::NK_GraphicsApi_Vulkan
 #endif
 
 /** @} */ // End of DefaultAPIMacros
@@ -851,7 +851,7 @@ NKENTSEU_LINUX_ONLY(
  * if (gpuVendorId == NKENTSEU_GPU_VENDOR_NVIDIA_ID) { /\* ... *\/ }
  *
  * // Nouveau style recommandé
- * if (gpuVendor == nkentseu::platform::graphics::NkGPUVendor::NK_NVIDIA) { /\* ... *\/ }
+ * if (gpuVendor == nkentseu::platform::graphics::NkGPUVendor::NK_GPUVendor_Nvidia) { /\* ... *\/ }
  * @endcode
  */
 /** @{ */

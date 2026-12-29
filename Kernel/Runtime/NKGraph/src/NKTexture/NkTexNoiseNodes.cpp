@@ -4,15 +4,15 @@
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
 // LES NOEUDS « BRUITS » (16/12/2026) : ce que la nature dessine au hasard (cretes, cristaux, craquelures, fibres, vagues,
-// veines, labyrinthes, grain, eclaboussures, strates). Regles du fichier : voir NkTexInterne.h.
+// veines, labyrinthes, grain, eclaboussures, strates). Regles du fichier : voir NkTexInternal.h.
 // Une onde se raccorde quand elle fait un nombre ENTIER de tours sur la tuile, dans les deux sens : `Waves` y veille.
 
-#include "NKTexture/NkTexInterne.h"
+#include "NKTexture/NkTexInternal.h"
 
 namespace nkentseu {
 	namespace textures {
 
-		using namespace texcalcul;
+		using namespace texcompute;
 
 		namespace {
 			using G = NkTexCategory;
@@ -23,18 +23,18 @@ namespace nkentseu {
 				const float32 net = 1.f + 3.f * e.r[3];
 				const uint32 g = e.Seed(4);
 				ForEachPixelGray(e, o, [&](float32 u, float32 v, float32 *s) {
-					float32 somme = 0.f, tot = 0.f, amp = 0.5f, avant = 1.f;
+					float32 sum = 0.f, tot = 0.f, amp = 0.5f, before = 1.f;
 					// un bruit de pentes, un peu deplace par un autre ; chaque taille part d'un autre endroit de la tuile
 					const float32 d = 0.35f / (float32)n, du = d * GradientNoise(u, v, n, n, g + 71u), dv = d * GradientNoise(u, v, n, n, g + 83u);
 					for (int32 k = 0; k < oct; ++k) {
 						const float32 a = Clamp(1.3f * Absolute(GradientNoise(u + du + Random(k, 1, g), v + dv + Random(k, 2, g), n << k, n << k, g + 101u * (uint32)k)), 0.f, 1.f);
 						const float32 q = math::NkPow(category == 0 ? 1.f - a : a, category == 2 ? 1.f : net);
-						somme += amp * q * (category == 0 ? avant : 1.f); // une crete porte le detail, une vallee reste lisse
+						sum += amp * q * (category == 0 ? before : 1.f); // une crete porte le detail, une vallee reste lisse
 						tot += amp;
-						avant = q;
+						before = q;
 						amp *= 0.5f;
 					}
-					s[0] = somme / tot;
+					s[0] = sum / tot;
 				});
 				return true;
 			}
@@ -85,17 +85,17 @@ namespace nkentseu {
 				const uint32 g = e.Seed(4);
 				ForEachPixelGray(e, o, [&](float32 u, float32 v, float32 *s) {
 					int32 a = 0, b = 0;
-					float32 rx = 0.f, ry = 0.f, bord = 0.f;
-					Cell(u * (float32)N, v * (float32)N, N, of, g, a, b, rx, ry, bord);
+					float32 rx = 0.f, ry = 0.f, edge = 0.f;
+					Cell(u * (float32)N, v * (float32)N, N, of, g, a, b, rx, ry, edge);
 					if (category == 0) { // un cristal : un plan penche au hasard
 						const float32 t = kTurn * Random(a, b, g + 11u);
 						s[0] = Clamp(0.35f + 0.3f * Random(a, b, g + 12u) + slope * 0.5f * (rx * math::NkCos(t) + ry * math::NkSin(t)), 0.f, 1.f);
 					} else if (category == 1) // un coup de marteau : un creux rond
 						s[0] = Clamp(1.f - slope + slope * 1.4f * (rx * rx + ry * ry), 0.f, 1.f);
 					else // une pierre taillee : le milieu plat, les bords abattus
-						s[0] = Clamp(bord / (0.02f + 0.5f * slope), 0.f, 1.f) * (0.75f + 0.25f * Random(a, b, g + 12u));
+						s[0] = Clamp(edge / (0.02f + 0.5f * slope), 0.f, 1.f) * (0.75f + 0.25f * Random(a, b, g + 12u));
 					s[1] = Random(a, b, g + 6u);
-					s[2] = Clamp(bord * 2.f, 0.f, 1.f);
+					s[2] = Clamp(edge * 2.f, 0.f, 1.f);
 				});
 				return true;
 			}
@@ -112,15 +112,15 @@ namespace nkentseu {
 						const float32 x = u * (float32)n + twisted * 1.6f * (Fbm(u, v, 2 * n, 2 * n, 3, gl + 31u) - 0.5f);
 						const float32 y = v * (float32)n + twisted * 1.6f * (Fbm(u, v, 2 * n, 2 * n, 3, gl + 47u) - 0.5f);
 						int32 a = 0, b = 0;
-						float32 rx = 0.f, ry = 0.f, bord = 0.f;
-						Cell(x, y, n, 1.f, gl, a, b, rx, ry, bord);
+						float32 rx = 0.f, ry = 0.f, edge = 0.f;
+						Cell(x, y, n, 1.f, gl, a, b, rx, ry, edge);
 						// la largeur varie le long d'une fissure ; les fines s'arretent parfois
 						const float32 w = large * (float32)N * (0.35f + 1.3f * ValueNoise(u, v, n, n, gl + 5u)) * (l ? SmoothStep(0.3f, 0.6f, ValueNoise(u, v, N, N, gl + 9u)) : 1.f);
-						const float32 f = w > 1e-5f ? 1.f - SmoothStep(0.35f * w, w, bord < 0.f ? 0.f : bord) : 0.f, fort = f / (float32)(1 + l);
+						const float32 f = w > 1e-5f ? 1.f - SmoothStep(0.35f * w, w, edge < 0.f ? 0.f : edge) : 0.f, fort = f / (float32)(1 + l);
 						s[0] = fort > s[0] ? fort : s[0];
 						if (!l)
 							s[1] = Random(a, b, g + 6u);
-						const float32 plaque = Clamp(bord * 4.f, 0.f, 1.f); // le bord d'une plaque se releve
+						const float32 plaque = Clamp(edge * 4.f, 0.f, 1.f); // le bord d'une plaque se releve
 						s[2] = plaque < s[2] ? Blend(s[2], plaque, l ? 0.35f : 1.f) : s[2];
 					}
 				});
@@ -185,8 +185,8 @@ namespace nkentseu {
 				ForEachPixelGray(e, o, [&](float32 u, float32 v, float32 *s) {
 					for (int32 k = 0; k < n; ++k) {
 						const float32 q = kTurn * (w[k].a * u + w[k].b * v + w[k].phase);
-						const float32 rond = 0.5f + 0.5f * math::NkSin(q), pointe = 1.f - Absolute(math::NkSin(0.5f * q)); // la houle, ou la crete
-						s[0] += w[k].weight * Blend(rond, pointe, ridge);
+						const float32 round = 0.5f + 0.5f * math::NkSin(q), pointe = 1.f - Absolute(math::NkSin(0.5f * q)); // la houle, ou la crete
+						s[0] += w[k].weight * Blend(round, pointe, ridge);
 					}
 					s[0] /= total;
 				});
@@ -271,16 +271,16 @@ namespace nkentseu {
 								for (int32 k = 0; k < jets; ++k) {
 									const float32 z = Random(a * 16 + k, b, gl + 6u), w = kTurn * ((float32)k + 0.9f * Random(a * 16 + k, b, gl + 7u)) / (float32)jets;
 									const float32 cx = math::NkCos(w), sx = math::NkSin(w), le = (-dx * cx - dy * sx) / r, tr = Absolute(dx * sx - dy * cx) / r;
-									const float32 L = 1.f + torn * (0.15f + 1.35f * z * z), fin = 0.05f + 0.09f * Random(a * 16 + k, b, gl + 8u);
+									const float32 L = 1.f + torn * (0.15f + 1.35f * z * z), end = 0.05f + 0.09f * Random(a * 16 + k, b, gl + 8u);
 									if (le > 0.5f && le < L) { // la trainee, large au depart, mince au bout
 										const float32 e2 = (L - le) / (L - 0.5f), g2 = (0.03f + 0.2f * e2 * e2 * e2) * (torn < 0.3f ? torn / 0.3f : 1.f) - tr;
 										h = g2 > h ? g2 : h;
 									}
-									const float32 p1 = fin - math::NkSqrt((le - L) * (le - L) + tr * tr);
+									const float32 p1 = end - math::NkSqrt((le - L) * (le - L) + tr * tr);
 									h = p1 > h ? p1 : h;
 									const float32 L2 = L + 0.2f + 0.5f * Random(a * 16 + k, b, gl + 9u); // une goutte detachee, plus loin
-									if (L2 + fin < loin && z > 0.35f) {
-										const float32 p2 = 0.7f * fin - math::NkSqrt((le - L2) * (le - L2) + tr * tr);
+									if (L2 + end < loin && z > 0.35f) {
+										const float32 p2 = 0.7f * end - math::NkSqrt((le - L2) * (le - L2) + tr * tr);
 										h = p2 > h ? p2 : h;
 									}
 								}
@@ -304,13 +304,13 @@ namespace nkentseu {
 				const uint32 g = e.Seed(4);
 				ForEachPixelGray(e, o, [&](float32 u, float32 v, float32 *s) {
 					const float32 y = (v + wave * (Fbm(u, v, large, large, 4, g + 41u) - 0.5f)) * (float32)N;
-					auto Limite = [&](int32 i) { return (float32)i + unequal * (Random(Mod(i, N), 0, g + 2u) - 0.5f); };
+					auto Limit = [&](int32 i) { return (float32)i + unequal * (Random(Mod(i, N), 0, g + 2u) - 0.5f); };
 					int32 i = Floor(y);
-					if (y < Limite(i))
+					if (y < Limit(i))
 						--i;
-					else if (y >= Limite(i + 1))
+					else if (y >= Limit(i + 1))
 						++i;
-					const float32 a = Limite(i), b = Limite(i + 1), t = (y - a) / (b - a);
+					const float32 a = Limit(i), b = Limit(i + 1), t = (y - a) / (b - a);
 					s[0] = Random(Mod(i, N), 1, g);
 					s[1] = t;
 					s[2] = Clamp(4.f * (t < 1.f - t ? t : 1.f - t), 0.f, 1.f);

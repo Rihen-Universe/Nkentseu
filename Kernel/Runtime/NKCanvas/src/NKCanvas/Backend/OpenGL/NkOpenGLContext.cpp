@@ -10,7 +10,7 @@
 #include "NKPlatform/NkPlatformDetect.h"
 #include "NKLogger/NkLog.h"
 #include "NKMemory/NkAllocator.h"
-#include "NKPlatform/NkEnv.h" // (03/12/2026, antialiasing-3) la contre-epreuve NK_LISSAGE_MUTATION
+#include "NKPlatform/NkEnv.h" // (03/12/2026) la contre-epreuve NK_LISSAGE_MUTATION
 
 #include <cstdlib>
 #include <cstring>
@@ -70,7 +70,7 @@
 #elif defined(NKENTSEU_PLATFORM_EMSCRIPTEN)
 #include <emscripten/html5.h>
 #include <GLES3/gl3.h>
-// (15/12/2026, serveur-unkeny-2, lot S1.3) Linux SANS AFFICHAGE (NKENTSEU_FORCE_WINDOWING_NOOP_ONLY, NK_NO_GLAD2) : aucune
+// (15/12/2026, lot S1.3) Linux SANS AFFICHAGE (NKENTSEU_FORCE_WINDOWING_NOOP_ONLY, NK_NO_GLAD2) : aucune
 // branche ci-dessus ne s'appliquait, GL_RENDERER etc. manquaient et NKCanvas ne se compilait pas. Seul l'en-tete de GL (sans glx,
 // sans lien) : le contexte reste inutilisable sans fenetre, et aucun objet n'en est tire par un serveur.
 #elif defined(NKENTSEU_PLATFORM_LINUX)
@@ -79,11 +79,11 @@
 // Apple ne livre pas GL/gl.h : le cœur GL 3.2+ vit dans OpenGL/gl3.h.
 // Branche ABSENTE jusqu'à la première CI macOS (aucun header GL inclus →
 // GL_RENDERER inconnu).
-// (18/12/2026, unkeny-ci-2) Apple declare tout OpenGL obsolete depuis macOS 10.14 : 10 avertissements
+// (18/12/2026) Apple declare tout OpenGL obsolete depuis macOS 10.14 : 10 avertissements
 // -Wdeprecated-declarations dans CE fichier (run 50311404068 : glGetString l. 347-349, glGetIntegerv 566, glDisable 583,
 // glEnable 589, glPixelStorei 613, glReadPixels 614 lus ; les 2 restants non imprimes, sans doute glReadPixels 1764 et
 // 1798). Le dorsal OpenGL du Mac est VOULU (--backend=opengl, Metal reste le defaut) : GL_SILENCE_DEPRECATION, le
-// moyen qu'Apple donne, tait les seuls avertissements d'OpenGL (comme NKRHI/Opengl/NkOpenglContexteApple.mm).
+// moyen qu'Apple donne, tait les seuls avertissements d'OpenGL (comme NKRHI/Opengl/NkOpenglAppleContext.mm).
 #ifndef GL_SILENCE_DEPRECATION
 #define GL_SILENCE_DEPRECATION 1
 #endif
@@ -455,15 +455,15 @@ namespace nkentseu {
 #if !defined(NKENTSEU_WINDOWING_WAYLAND) && !defined(NKENTSEU_PLATFORM_ANDROID) &&                                     \
 	!defined(NKENTSEU_PLATFORM_HARMONYOS) && !defined(NKENTSEU_PLATFORM_EMSCRIPTEN) && !defined(NKENTSEU_PLATFORM_IOS)
 		if (gl.runtime.validateVersion) {
-			int maj = 0, min = 0;
-			glGetIntegerv(GL_MAJOR_VERSION, &maj);
+			int major = 0, min = 0;
+			glGetIntegerv(GL_MAJOR_VERSION, &major);
 			glGetIntegerv(GL_MINOR_VERSION, &min);
-			if (maj < gl.majorVersion || (maj == gl.majorVersion && min < gl.minorVersion)) {
+			if (major < gl.majorVersion || (major == gl.majorVersion && min < gl.minorVersion)) {
 				// Non fatal : le rendu 2D NKCanvas ne requiert pas la version demandee
 				// (souvent 4.6 par defaut). Beaucoup de pilotes plafonnent plus bas
 				// (ex. WSLg/llvmpipe = 4.2) -> on avertit et on continue avec ce qu'on a.
 				NK_GL_LOG("GL %d.%d demande, %d.%d obtenu - on continue (suffisant pour la 2D)\n", gl.majorVersion,
-						  gl.minorVersion, maj, min);
+						  gl.minorVersion, major, min);
 			}
 		}
 #endif
@@ -524,7 +524,7 @@ namespace nkentseu {
 		// le temps de trouver la vraie sequence.
 		(void)mSkipNextPresent;
 		if (mKeepImage) {
-			KeepImageBeforePresent(); // (03/12/2026, antialiasing-1) la capture lit l'image AVANT l'echange
+			KeepImageBeforePresent(); // (03/12/2026) la capture lit l'image AVANT l'echange
 		}
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
 		SwapWGL();
@@ -541,18 +541,18 @@ namespace nkentseu {
 #endif
 	}
 
-	// (03/12/2026, antialiasing-1) LA CAPTURE EN OPENGL (voir NkOpenGLContext.h). Le tampon arriere est lu tel qu'il
+	// (03/12/2026) LA CAPTURE EN OPENGL (voir NkOpenGLContext.h). Le tampon arriere est lu tel qu'il
 	// sera presente ; glReadPixels resout lui-meme un tampon par defaut multi-echantillonne. Les rangees GL vont de
 	// bas en haut : elles sont rangees de haut en bas, comme les autres dorsaux.
 	void NkOpenGLContext::KeepLastFrame(bool keep) {
 		mKeepImage = keep;
 	}
 
-	// (03/12/2026, antialiasing-1) Le tampon par defaut garde les echantillons de sa creation ; OpenGL de bureau sait
+	// (03/12/2026) Le tampon par defaut garde les echantillons de sa creation ; OpenGL de bureau sait
 	// seulement les ignorer (GL_MULTISAMPLE coupe) ou les reprendre. OpenGL ES n'a pas cet interrupteur : -1, le
 	// reglage vaut au prochain demarrage.
 	//
-	// (03/12/2026, antialiasing-3) SOUS WINDOWS, CET INTERRUPTEUR N'ETAIT JAMAIS COMPILE. NKCanvas s'y construit sans
+	// (03/12/2026) SOUS WINDOWS, CET INTERRUPTEUR N'ETAIT JAMAIS COMPILE. NKCanvas s'y construit sans
 	// glad (NK_NO_GLAD2, NKCanvas.jenga) : l'en-tete est alors <GL/gl.h> de Windows, qui s'arrete a OpenGL 1.1 et ne
 	// definit ni GL_MULTISAMPLE ni GL_SAMPLES (OpenGL 1.3). Le « #if defined(GL_MULTISAMPLE) » ci-dessous tombait dans
 	// sa branche « -1 » : couper le lissage en jeu n'appelait aucun glDisable, et le journal annoncait « MSAA x1 » pour
@@ -574,7 +574,7 @@ namespace nkentseu {
 			glGetIntegerv(GL_SAMPLES, &obtained); // les autres plateformes : la question au pilote
 			mObtainedSamples = static_cast<int32>(obtained);
 		}
-		// (03/12/2026, antialiasing-3) LA CONTRE-EPREUVE DES BANCS : NK_LISSAGE_MUTATION=gl-interrupteur-ignore rend la
+		// (03/12/2026) LA CONTRE-EPREUVE DES BANCS : NK_LISSAGE_MUTATION=gl-interrupteur-ignore rend la
 		// meme reponse sans toucher l'interrupteur (ce que faisait Windows avant ce correctif). Un banc du changement en
 		// cours de jeu qui reste vert sous elle ne prouve rien.
 		const char *mutation = nkentseu::env::GetEnvVar("NK_LISSAGE_MUTATION");
@@ -890,7 +890,7 @@ namespace nkentseu {
 
 	bool NkOpenGLContext::InitWGL(const NkSurfaceDesc &surf, const NkOpenGLDesc &gl) {
 #ifdef NK_NO_GLAD2
-		// (03/12/2026, antialiasing-3) local a cette fonction : un champ de plus dans NkOpenGLContextData.h changerait
+		// (03/12/2026) local a cette fonction : un champ de plus dans NkOpenGLContextData.h changerait
 		// la disposition lue par NkNativeContextAccess.h, donc par tous ses utilisateurs.
 		using NkReadAttributeFormatWgl = BOOL(WINAPI *)(HDC, int, int, UINT, const int *, int *);
 		NkReadAttributeFormatWgl readAttributeFormat = nullptr;
@@ -904,7 +904,7 @@ namespace nkentseu {
 
 		// Ã‰tape 1 â€” Bootstrap avec NkWGLFallbackPixelFormat (configurable utilisateur)
 		//
-		// (03/12/2026, antialiasing-1) L'AMORCE SE FAIT SUR UNE FENETRE JETABLE, plus sur la vraie. Windows ne pose le
+		// (03/12/2026) L'AMORCE SE FAIT SUR UNE FENETRE JETABLE, plus sur la vraie. Windows ne pose le
 		// format de pixel d'une fenetre qu'UNE fois : l'amorce le posait sur la vraie fenetre, et le SetPixelFormat
 		// final (format ARB : MSAA, sRGB...) echouait en silence. Mesure du banc du lissage (UnkenyPlayer
 		// --banc-lissage --backend=opengl, RTX 3070, pilote 616.92) : WGL_SAMPLES_ARB=4 demande, GL_SAMPLES=0 obtenu,
@@ -956,7 +956,7 @@ namespace nkentseu {
 		mData._wglCreateCtxARB = (PFNWGLCREATECONTEXTATTRIBSARBPROC)wglGetProcAddress("wglCreateContextAttribsARB");
 		mData._wglChoosePFARB = (PFNWGLCHOOSEPIXELFORMATARBPROC)wglGetProcAddress("wglChoosePixelFormatARB");
 		mData._wglSwapIntervalEXT = (PFNWGLSWAPINTERVALEXTPROC)wglGetProcAddress("wglSwapIntervalEXT");
-		// (03/12/2026, antialiasing-3) la lecture des echantillons du format retenu, comme la branche glad (etape 3)
+		// (03/12/2026) la lecture des echantillons du format retenu, comme la branche glad (etape 3)
 		readAttributeFormat = (NkReadAttributeFormatWgl)wglGetProcAddress("wglGetPixelFormatAttribivARB");
 		if (!mData._wglCreateCtxARB || !mData._wglChoosePFARB) {
 			NK_GL_ERR("WGL ARB extensions not found â€” driver too old?\n");
@@ -1002,7 +1002,7 @@ namespace nkentseu {
 								 0};
 		int pixFmt = 0;
 		UINT numFmt = 0;
-		// (03/12/2026, antialiasing-1) LE LISSAGE DEMANDE N'EMPECHE JAMAIS DE DEMARRER : un pilote sans format
+		// (03/12/2026) LE LISSAGE DEMANDE N'EMPECHE JAMAIS DE DEMARRER : un pilote sans format
 		// multi-echantillonne a ce nombre d'echantillons (une machine virtuelle, un pilote logiciel) rendait « failed »
 		// et la fenetre ne s'ouvrait pas. On retente alors SANS echantillons, et le journal le dit (comme le repli EGL).
 		int pfNoMsaa[sizeof(pfAttribs) / sizeof(pfAttribs[0])];
@@ -1024,7 +1024,7 @@ namespace nkentseu {
 			return false;
 		}
 		{
-			// (03/12/2026, antialiasing-1) les echantillons du format RETENU, lus a la source (GL_SAMPLES, lu plus tard,
+			// (03/12/2026) les echantillons du format RETENU, lus a la source (GL_SAMPLES, lu plus tard,
 			// rendait 0 alors que le bord etait lisse : il depend du tampon lie a ce moment-la)
 			const int key = WGL_SAMPLES_ARB;
 			int value = 0;
@@ -1039,7 +1039,7 @@ namespace nkentseu {
 			return false;
 		}
 		{
-			// (03/12/2026, antialiasing-3) les echantillons du format RETENU, lus a la source, comme la branche glad :
+			// (03/12/2026) les echantillons du format RETENU, lus a la source, comme la branche glad :
 			// cette branche (celle de Windows) ne les lisait pas, et la fenetre se croyait sans MSAA.
 			const int key = WGL_SAMPLES_ARB;
 			int value = 0;
@@ -1052,7 +1052,7 @@ namespace nkentseu {
 		PIXELFORMATDESCRIPTOR finalPfd = {};
 		DescribePixelFormat(mData.hdc, pixFmt, sizeof(finalPfd), &finalPfd);
 		if (!SetPixelFormat(mData.hdc, pixFmt, &finalPfd)) {
-			// (03/12/2026, antialiasing-1) plus jamais en silence : c'est ainsi que le MSAA se perdait
+			// (03/12/2026) plus jamais en silence : c'est ainsi que le MSAA se perdait
 			NK_GL_ERR("SetPixelFormat final refuse (format deja pose sur cette fenetre ?)\n");
 		}
 
@@ -1262,7 +1262,7 @@ namespace nkentseu {
 			const int *fbAttribs = windowVisualId ? fbAttribsWithVisual : fbAttribsNoVisual;
 			int count = 0;
 			GLXFBConfig *cfgs = glXChooseFBConfig(mData.display, screen, fbAttribs, &count);
-			// (11/12/2026, plateformes-2) LE REPLI GLX, comme celui de WGL (antialiasing-1) et d'EGL : le lissage ou
+			// (11/12/2026) LE REPLI GLX, comme celui de WGL et d'EGL : le lissage ou
 			// l'alpha demandes n'empechent jamais de demarrer. Sous Xvfb (llvmpipe, le banc Linux de NKORA), AUCUNE
 			// configuration n'a d'echantillons, et le visuel 24 bits de la fenetre n'en a aucune avec alpha 8 : le jeu
 			// s'arretait sur « glXChooseFBConfig failed » (mesure 07:25 : 240 configurations, 0 multi-echantillonnee).
@@ -1333,13 +1333,13 @@ namespace nkentseu {
 		// (« GL x demande, y obtenu - on continue »).
 		if (fn && !runningInWsl) {
 			static bool sErreurGlx = false;
-			struct Garde {
+			struct Guard {
 				static int Handler(Display *, XErrorEvent *) {
 					sErreurGlx = true;
 					return 0;
 				}
 			};
-			int (*ancien)(Display *, XErrorEvent *) = XSetErrorHandler(&Garde::Handler);
+			int (*ancien)(Display *, XErrorEvent *) = XSetErrorHandler(&Guard::Handler);
 			const int essais[][2] = {{gl.majorVersion, gl.minorVersion}, {4, 5}, {4, 3}, {3, 3}};
 			for (const auto &v : essais) {
 				const bool plusBas = (v[0] < gl.majorVersion) || (v[0] == gl.majorVersion && v[1] < gl.minorVersion);
@@ -1463,13 +1463,13 @@ namespace nkentseu {
 			return false;
 		}
 
-		EGLint maj, min;
+		EGLint major, min;
 		logger.Warn("[NkOpenGL][DBG] InitEGL before eglInitialize");
-		if (!eglInitialize(mData.eglDisplay, &maj, &min)) {
+		if (!eglInitialize(mData.eglDisplay, &major, &min)) {
 			NK_GL_ERR("eglInitialize failed\n");
 			return false;
 		}
-		logger.Warnf("[NkOpenGL][DBG] InitEGL eglInitialize OK %d.%d", (int)maj, (int)min);
+		logger.Warnf("[NkOpenGL][DBG] InitEGL eglInitialize OK %d.%d", (int)major, (int)min);
 #ifndef NK_NO_GLAD2
 		// Recharge glad EGL avec le display : charge les fonctions dependantes du display.
 		gladLoaderLoadEGL(mData.eglDisplay);

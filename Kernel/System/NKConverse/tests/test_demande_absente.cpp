@@ -1,6 +1,6 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // -----------------------------------------------------------------------------
-// Banc d'Ilyana v3 dans nos outils (25/12/2026, ilyana-outils-1) : NkConverseMagasin.h (NkIaModeleParDefaut,
+// Banc d'Ilyana v3 dans nos outils (25/12/2026) : NkConverseMagasin.h (NkIaModeleParDefaut,
 // NkIaRequestedModelMissing) et ses lecteurs de NkConverseFournisseurs.h (NkIaDefautLocal pour le panneau IA du kit,
 // NkIaLireReglages pour UnkenyEditor, NKCraft, NKUIDesign, NKLettering, NkAnimaEditor, NkIaModeleLocalParDefaut,
 // NkIaGabaritDuMagasin), puis le service de nos modèles (NkConverseService.h) avec le client de production.
@@ -14,7 +14,7 @@
 // chargé : le moteur d'essai répond une phrase fixe.
 //
 // CONTRE-ÉPREUVE : NK_IA_MAGASIN_MUTATION=demande-absente-repli (l'ancien repli muet sur le défaut suivant) doit
-// faire rougir DemandeAbsenteNommee.
+// faire rougir MissingRequestIsNamed.
 // -----------------------------------------------------------------------------
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>
@@ -103,7 +103,7 @@ namespace {
 } // namespace
 
 // ── 1. Demandée et absente : rendue sous son nom, refusée en la nommant, jamais remplacée ──────────────────────────
-TEST_CASE(NKConverseDemandeAbsente, DemandeAbsenteNommee) {
+TEST_CASE(NKConverseDemandeAbsente, MissingRequestIsNamed) {
 	const NkString r = Prepare("nommee");
 	NkString v3File;
 	ASSERT_TRUE(Declare(r, "nemotron-bolt:e4b", "gguf", 0, ""));
@@ -164,7 +164,7 @@ TEST_CASE(NKConverseDemandeAbsente, DemandeAbsenteNommee) {
 }
 
 // ── 2. Le service de nos modèles : v3 servie sous son nom une fois déclarée ; un nom absent refusé EN LE NOMMANT ─────
-TEST_CASE(NKConverseDemandeAbsente, ServiceNommeLeModele) {
+TEST_CASE(NKConverseDemandeAbsente, ServiceNamesTheModel) {
 	const NkString r = Prepare("service");
 	ASSERT_TRUE(Declare(r, "nemotron-bolt:e4b", "gguf", 0, ""));
 	ASSERT_TRUE(Declare(r, "ilyana", "adaptateur", 100, "nemotron-bolt:e4b"));

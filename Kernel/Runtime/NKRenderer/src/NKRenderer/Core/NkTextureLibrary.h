@@ -131,19 +131,19 @@ namespace nkentseu {
 				// donc creee VIDE et chaque niveau televerse par
 				// `WriteTextureRegion`, l'entree du RHI prevue pour ça et que
 				// personne n'utilisait encore pour un mip.
-				NkTexHandle CreateFromBaked(const NkTexView &vue, const NkLoadOptions &opts = {});
+				NkTexHandle CreateFromBaked(const NkTexView &view, const NkLoadOptions &opts = {});
 
 				// Traduction du code de format STABLE du fichier vers le format
 				// GPU. Rend NK_UNDEFINED si le format n'est pas televersable — ce
 				// qui est le cas de TOUS les formats par blocs aujourd'hui.
-				static NkGPUFormat FormatGpuDepuisCode(uint32 code);
+				static NkGPUFormat GpuFormatFromCode(uint32 code);
 
 				// La SEULE traduction des options de chargement vers les reglages de
 				// cuisson. Elle est publique pour qu'un banc puisse la comparer aux
 				// defauts du four : ces quatre champs entrent dans l'empreinte du
 				// cache, et un desaccord rendrait toute pre-cuisson introuvable sans
 				// qu'aucune erreur ne sorte.
-				[[nodiscard]] static NkTexOvenSettings ReglagesDepuisOptions(const NkLoadOptions &opts) noexcept {
+				[[nodiscard]] static NkTexOvenSettings SettingsFromOptions(const NkLoadOptions &opts) noexcept {
 					NkTexOvenSettings r;
 					r.sRGB = opts.srgb;
 					r.generateMips = opts.genMipmaps;
@@ -241,8 +241,8 @@ namespace nkentseu {
 
 				// Cuit les pixels DEJA decodes et les ecrit dans le cache d'actifs.
 				// Appelee sur un manque de cache, jamais sur une touche.
-				void CuireDansLeCache(const NkString &source, const NkString &cheminCuit, const NkImageData &img,
-									  const NkTexOvenSettings &reglages);
+				void BakeIntoCache(const NkString &source, const NkString &bakedPath, const NkImageData &img,
+									  const NkTexOvenSettings &settings);
 				void FreeImageData(NkImageData &data);
 				NkSamplerHandle PickSampler(const NkLoadOptions &opts) const;
 
@@ -260,7 +260,7 @@ namespace nkentseu {
 				// C'est `NkFormatImageSize` qui tranche, la meme fonction que les
 				// dorsaux utilisent pour televerser — un seul calcul, donc pas
 				// d'ecart possible entre ce qu'on envoie et ce qu'on compte.
-				static uint64 OctetsChaine(NkGPUFormat format, uint32 w, uint32 h, uint32 mips, uint32 layers = 1);
+				static uint64 StringBytes(NkGPUFormat format, uint32 w, uint32 h, uint32 mips, uint32 layers = 1);
 		};
 
 	} // namespace renderer

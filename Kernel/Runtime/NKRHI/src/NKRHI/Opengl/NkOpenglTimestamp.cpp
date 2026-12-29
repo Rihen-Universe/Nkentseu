@@ -52,8 +52,8 @@ namespace nkentseu {
 		if (index >= kTsIdx)
 			return;
 		if (!NK_GL_QUERY_COUNTER || !NK_GL_GET_QUERY_UI64 || !glad_glGenQueries) {
-			if (!mTsAbsentDit) {
-				mTsAbsentDit = true;
+			if (!mTsMissingReported) {
+				mTsMissingReported = true;
 				fprintf(stderr, "[NkGL] chrono GPU absent : glQueryCounter(GL_TIMESTAMP) indisponible sur ce contexte -- le HUD dira « -- »\n");
 			}
 			return;

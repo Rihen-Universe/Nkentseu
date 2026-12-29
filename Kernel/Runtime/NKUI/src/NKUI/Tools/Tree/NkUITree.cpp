@@ -168,14 +168,14 @@ namespace nkentseu {
 				dc.font->RenderText(dl, {inputR.x + 2.f, inputR.y + 2.f}, state.renameBuffer, {230, 230, 230, 255});
 
 				// keyboard handling
-				if (ctx.input.IsKeyPressed(NkKey::NK_ENTER)) {
+				if (ctx.input.IsKeyPressed(NkKey::NK_Key_Enter)) {
 					if (dc.cb->onRename)
 						dc.cb->onRename(node, state.renameBuffer, dc.cb->userData);
 					dc.result->event = NkUITreeEvent::NK_UITreeEvent_Node_Renamed;
 					dc.result->node = node;
 					state.renaming = false;
 					state.renamingNode = NKUI_TREE_NODE_NONE;
-				} else if (ctx.input.IsKeyPressed(NkKey::NK_ESCAPE)) {
+				} else if (ctx.input.IsKeyPressed(NkKey::NK_Key_Escape)) {
 					state.renaming = false;
 					state.renamingNode = NKUI_TREE_NODE_NONE;
 				} else {
@@ -191,7 +191,7 @@ namespace nkentseu {
 						}
 					}
 					// backspace
-					if (ctx.input.IsKeyPressed(NkKey::NK_BACK)) {
+					if (ctx.input.IsKeyPressed(NkKey::NK_Key_Back)) {
 						int32 len = (int32)strlen(state.renameBuffer);
 						if (len > 0)
 							state.renameBuffer[len - 1] = '\0';
@@ -245,7 +245,7 @@ namespace nkentseu {
 				}
 
 				// F2 rename
-				if (ctx.input.IsKeyPressed(NkKey::NK_F2) && cfg.allowRename && dc.cb->onRename) {
+				if (ctx.input.IsKeyPressed(NkKey::NK_Key_F2) && cfg.allowRename && dc.cb->onRename) {
 					char labelBuf[256] = {};
 					SafeGetLabel(*dc.cb, node, labelBuf, sizeof(labelBuf));
 					strncpy(state.renameBuffer, labelBuf, 255);

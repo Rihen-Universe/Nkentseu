@@ -158,10 +158,10 @@ namespace nkentseu {
 			uint8 mPushCpu[256] = {}; // shadow CPU des push constants (uploadé en b13)
 			// (trr26) Les vues RAW des effacements (ClearBuffer) de l'enregistrement : la liste differee les lit a son
 			// execution ; rendues au prochain Begin ou Reset, ou a la destruction. Pleine : ClearBuffer refuse (journal).
-			static constexpr uint32 kVuesEffacementMax = 32;
-			ID3D11UnorderedAccessView *mVuesEffacement[kVuesEffacementMax] = {};
-			uint32 mNbVuesEffacement = 0;
-			void LibererVuesEffacement();
+			static constexpr uint32 kMaxClearViews = 32;
+			ID3D11UnorderedAccessView *mClearViews[kMaxClearViews] = {};
+			uint32 mClearViewCount = 0;
+			void ReleaseClearViews();
 	};
 
 } // namespace nkentseu

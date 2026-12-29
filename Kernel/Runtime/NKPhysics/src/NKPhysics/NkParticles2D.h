@@ -1051,7 +1051,7 @@ namespace nkentseu {
 				};
 
 				void SubStep(float32 h, int32 k) noexcept;
-				void Predire(float32 h) noexcept;
+				void Predict(float32 h) noexcept;
 				void SolveGrab() noexcept;
 				void SolveLinks(float32 h) noexcept;
 				void SolvePressure(float32 h) noexcept;

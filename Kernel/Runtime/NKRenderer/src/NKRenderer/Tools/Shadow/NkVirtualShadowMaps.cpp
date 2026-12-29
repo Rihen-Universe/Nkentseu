@@ -6,7 +6,7 @@
 #include "NKRenderer/Tools/Render3D/NkRender3D.h"
 #include "NKLogger/NkLog.h"
 #include "NKPlatform/NkEnv.h" // (15/12/2026) NK_OMBRE_BANDE_AVANT, la contre-epreuve de la bande de fondu
-#include "NKRenderer/Core/NkLoiLumiere.h" // (rendu-tr-socle-30) NkLumiereValeurPourVue : l'ordre du partage de l'atlas plein
+#include "NKRenderer/Core/NkLightLaw.h" // NkLightValueForView : l'ordre du partage de l'atlas plein
 #include <cmath>
 #include <algorithm>
 
@@ -135,11 +135,11 @@ namespace nkentseu {
 			// [0,1] -> la moitié near du frustum lumière était CLIPPÉE -> casters absents
 			// de l'atlas -> ombres manquantes/dépendantes de la hauteur (bug GL only ;
 			// VK/DX11/DX12 corrects). On bake donc clipZ01 + depthRemap=0 sur GL aussi.
-			return api == ::nkentseu::NkGraphicsApi::NK_GFX_API_VULKAN ||
-				   api == ::nkentseu::NkGraphicsApi::NK_GFX_API_METAL ||
-				   api == ::nkentseu::NkGraphicsApi::NK_GFX_API_DX11 ||
-				   api == ::nkentseu::NkGraphicsApi::NK_GFX_API_DX12 ||
-				   api == ::nkentseu::NkGraphicsApi::NK_GFX_API_OPENGL;
+			return api == ::nkentseu::NkGraphicsApi::NK_GraphicsApi_Vulkan ||
+				   api == ::nkentseu::NkGraphicsApi::NK_GraphicsApi_Metal ||
+				   api == ::nkentseu::NkGraphicsApi::NK_GraphicsApi_DX11 ||
+				   api == ::nkentseu::NkGraphicsApi::NK_GraphicsApi_DX12 ||
+				   api == ::nkentseu::NkGraphicsApi::NK_GraphicsApi_OpenGL;
 		}
 
 		void NkVirtualShadowMaps::ApplyDepthClipCorrection(NkMat4f &m) const {
@@ -301,7 +301,7 @@ namespace nkentseu {
 					}
 				}
 			} else if (mCfg.stableSphereFit) {
-				// (28/11/2026, noge-rendu-stable-2) LA SPHERE STABLE (voir NkVirtualShadowMapsConfig). La tranche
+				// (28/11/2026) LA SPHERE STABLE (voir NkVirtualShadowMapsConfig). La tranche
 				// [n, f] : ses coins sont a la distance radiale (n ou f) x k de l'axe, k^2 = tan^2(fovY/2) (1 + a^2).
 				// Le centre sur l'axe a la distance z = (n + f)(1 + k^2) / 2 egalise les coins proches et lointains ;
 				// au-dela de f, le centre est f (la sphere du coin lointain contient alors les coins proches).
@@ -416,8 +416,8 @@ namespace nkentseu {
 					tilePx = 64;
 				NkShadowTileRect rect;
 				if (!mPacker.Allocate(tilePx, tilePx, rect)) {
-					mPlein = true; // (rendu-tr-socle-30) AllocSlotsParPriorite
-					if (!mPleinTait)
+					mFull = true; // AllocSlotsParPriorite
+					if (!mFullSilent)
 						logger.Warn("[NkVSM] Atlas plein, skip cascade {0} pour light {1}\n", c, lightIdx);
 					break;
 				}
@@ -495,8 +495,8 @@ namespace nkentseu {
 			uint32 tilePx = mCfg.spotTile > 0 ? mCfg.spotTile : 512;
 			NkShadowTileRect rect;
 			if (!mPacker.Allocate(tilePx, tilePx, rect)) {
-				mPlein = true; // (rendu-tr-socle-30) AllocSlotsParPriorite
-				if (!mPleinTait)
+				mFull = true; // AllocSlotsParPriorite
+				if (!mFullSilent)
 					logger.Warn("[NkVSM] Atlas plein, skip spot light {0}\n", lightIdx);
 				return;
 			}
@@ -527,11 +527,11 @@ namespace nkentseu {
 			// « la limite coupe et tue la partie de l'ombre qui sort »). La
 			// portee, elle, reste dans lightPosOrDir.w : attenuation et biais
 			// gardent leur echelle.
-			// (22/12/2026, rendu-tr-socle-30) LE PLAN PROCHE AU-DELA DE LA SOURCE : 10 cm, ou 1,1 fois son rayon s'il est plus grand.
+			// (22/12/2026) LE PLAN PROCHE AU-DELA DE LA SOURCE : 10 cm, ou 1,1 fois son rayon s'il est plus grand.
 			// Un luminaire (NkLumiereDeLuminaire) a sa lampe au milieu de son emetteur (le cube du banc de Noge, 20 cm) : a 10 cm, ses
 			// faces tombaient sur le plan proche et sa carte l'aurait mis dans le noir. Rien ne bouge sous 9 cm de rayon (0,05 par defaut).
-			const float32 procheP = light.sourceRadius * 1.1f > 0.1f ? light.sourceRadius * 1.1f : 0.1f;
-			NkMat4f lightProj = NkMat4f::Perspective(NkAngle(fovDeg), 1.f, procheP, farP * 2.f);
+			const float32 nearP = light.sourceRadius * 1.1f > 0.1f ? light.sourceRadius * 1.1f : 0.1f;
+			NkMat4f lightProj = NkMat4f::Perspective(NkAngle(fovDeg), 1.f, nearP, farP * 2.f);
 
 			s.renderMatrix = lightProj * lightView;
 			ApplyDepthClipCorrection(s.renderMatrix); // [-1,1]->[0,1] sur VK/DX
@@ -599,19 +599,19 @@ namespace nkentseu {
 			// ombre se tranchait net a la limite (Rihen). La portee reste dans
 			// lightPosOrDir.w -- attenuation, biais et fondu gardent leur
 			// echelle.
-			// (22/12/2026, rendu-tr-socle-30) LE PLAN PROCHE AU-DELA DE LA SOURCE : 10 cm, ou 1,1 fois son rayon s'il est plus grand.
+			// (22/12/2026) LE PLAN PROCHE AU-DELA DE LA SOURCE : 10 cm, ou 1,1 fois son rayon s'il est plus grand.
 			// Un luminaire (NkLumiereDeLuminaire) a sa lampe au milieu de son emetteur (le cube du banc de Noge, 20 cm) : a 10 cm, ses
 			// faces tombaient sur le plan proche et sa carte l'aurait mis dans le noir. Rien ne bouge sous 9 cm de rayon (0,05 par defaut).
-			const float32 procheP = light.sourceRadius * 1.1f > 0.1f ? light.sourceRadius * 1.1f : 0.1f;
-			NkMat4f lightProj = NkMat4f::Perspective(NkAngle(fovDeg), 1.f, procheP, farP * 2.f);
+			const float32 nearP = light.sourceRadius * 1.1f > 0.1f ? light.sourceRadius * 1.1f : 0.1f;
+			NkMat4f lightProj = NkMat4f::Perspective(NkAngle(fovDeg), 1.f, nearP, farP * 2.f);
 
 			for (uint32 f = 0; f < 6; f++) {
 				if (mActiveSlotCount >= kMaxShadowSlots)
 					break;
 				NkShadowTileRect rect;
 				if (!mPacker.Allocate(tilePx, tilePx, rect)) {
-					mPlein = true; // (rendu-tr-socle-30) AllocSlotsParPriorite
-					if (!mPleinTait)
+					mFull = true; // AllocSlotsParPriorite
+					if (!mFullSilent)
 						logger.Warn("[NkVSM] Atlas plein, skip point face {0} light {1}\n", f, lightIdx);
 					break;
 				}
@@ -662,18 +662,18 @@ namespace nkentseu {
 			uint32 numLights = lights.Size();
 			if (numLights > kMaxLightsShadow)
 				numLights = kMaxLightsShadow;
-			// (22/12/2026, rendu-tr-socle-30) le corps de cette boucle est devenu AllocSlotsUne ; l'atlas plein, on recommence par priorite
-			mPlein = false;
+			// (22/12/2026) le corps de cette boucle est devenu AllocSlotsOne ; l'atlas plein, on recommence par priorite
+			mFull = false;
 			for (uint32 i = 0; i < numLights; i++)
 				if (lights[i].castShadow)
-					AllocSlotsUne(mainCam, lights, i);
-			if (mPlein)
+					AllocSlotsOne(mainCam, lights, i);
+			if (mFull)
 				AllocSlotsParPriorite(mainCam, lights, numLights);
 			for (uint32 s = 0; s < mActiveSlotCount; s++)
 				mSlotsPrev[s] = mSlots[s];
 		}
 
-		void NkVirtualShadowMaps::AllocSlotsUne(const NkCamera3D &mainCam, const NkVector<NkLightDesc> &lights, uint32 i) {
+		void NkVirtualShadowMaps::AllocSlotsOne(const NkCamera3D &mainCam, const NkVector<NkLightDesc> &lights, uint32 i) {
 			{
 				uint32 slotStart = mActiveSlotCount;
 
@@ -795,14 +795,14 @@ namespace nkentseu {
 					cache.renderedOnce = true;
 				}
 			}
-			// INSTANTANE pour la frame suivante : (rendu-tr-socle-30) il est pris dans AllocSlotsForLights, apres toutes les lumieres
+			// INSTANTANE pour la frame suivante : il est pris dans AllocSlotsForLights, apres toutes les lumieres
 		}
 
-		// (22/12/2026, rendu-tr-socle-30) L'ATLAS PLEIN SE PARTAGE PAR PRIORITE. Constate sur le banc de NKCraft a deux lampes : une
+		// (22/12/2026) L'ATLAS PLEIN SE PARTAGE PAR PRIORITE. Constate sur le banc de NKCraft a deux lampes : une
 		// ponctuelle prend six tuiles ; les deux lampes, premieres de la liste, avaient pris l'atlas et le SOLEIL, dernier, n'avait plus
 		// de cascade (« Atlas plein, skip cascade 0 pour light 2 ») : sans ombre, il traversait les murs et le sol devenait blanc.
 		// Desormais, si une lumiere n'a pas eu toute sa place, on recommence : les directionnelles d'abord, puis les autres par ce
-		// qu'elles comptent pour la vue (NkLumiereValeurPourVue, celle du budget d'ombres) ; chacune ENTIERE (toutes ses tuiles) ou pas
+		// qu'elles comptent pour la vue (NkLightValueForView, celle du budget d'ombres) ; chacune ENTIERE (toutes ses tuiles) ou pas
 		// du tout, a sa taille, sinon a la moitie, sinon au quart. Tant que tout tient, rien ne change (le premier essai, au bit).
 		void NkVirtualShadowMaps::AllocSlotsParPriorite(const NkCamera3D &mainCam, const NkVector<NkLightDesc> &lights, uint32 numLights) {
 			for (uint32 i = 0; i < kMaxLightsShadow; i++) {
@@ -812,43 +812,43 @@ namespace nkentseu {
 			mPacker.Reset(mCfg.atlasSize, mCfg.atlasSize);
 			mActiveSlotCount = 0;
 			// l'ordre : les directionnelles, puis les autres par valeur decroissante (a valeur egale, l'ordre de la liste)
-			uint32 ordre[kMaxLightsShadow];
+			uint32 order[kMaxLightsShadow];
 			uint32 n = 0;
 			for (uint32 i = 0; i < numLights; i++)
 				if (lights[i].castShadow && lights[i].type == NkLightType::NK_LightType_Directional)
-					ordre[n++] = i;
+					order[n++] = i;
 			const uint32 premiereLampe = n;
 			const NkVec3f oeil = mainCam.GetData().position;
 			for (uint32 i = 0; i < numLights; i++)
 				if (lights[i].castShadow && lights[i].type != NkLightType::NK_LightType_Directional) {
 					uint32 k = n++;
-					const float32 v = NkLumiereValeurPourVue(lights[i], oeil);
-					while (k > premiereLampe && NkLumiereValeurPourVue(lights[ordre[k - 1u]], oeil) < v) {
-						ordre[k] = ordre[k - 1u];
+					const float32 v = NkLightValueForView(lights[i], oeil);
+					while (k > premiereLampe && NkLightValueForView(lights[order[k - 1u]], oeil) < v) {
+						order[k] = order[k - 1u];
 						--k;
 					}
-					ordre[k] = i;
+					order[k] = i;
 				}
-			const uint32 tuilePoint = mCfg.pointFaceTile, tuileSpot = mCfg.spotTile, tuileCascade = mCfg.cascadeBaseTile;
+			const uint32 pointTile = mCfg.pointFaceTile, spotTile = mCfg.spotTile, cascadeTile = mCfg.cascadeBaseTile;
 			uint32 privees = 0, reduites = 0;
-			mPleinTait = true;
+			mFullSilent = true;
 			for (uint32 k = 0; k < n; k++) {
-				const uint32 i = ordre[k];
+				const uint32 i = order[k];
 				bool placee = false;
 				for (uint32 r = 0; r < 3u && !placee; r++) {
-					const NkShadowAtlasPacker packerAvant = mPacker;
-					const uint32 slotsAvant = mActiveSlotCount;
-					const NkLightShadowCache cacheAvant = mLightCache[i];
-					mCfg.pointFaceTile = (tuilePoint >> r) > 64u ? (tuilePoint >> r) : 64u;
-					mCfg.spotTile = (tuileSpot >> r) > 64u ? (tuileSpot >> r) : 64u;
-					mCfg.cascadeBaseTile = (tuileCascade >> r) > 64u ? (tuileCascade >> r) : 64u;
-					mPlein = false;
-					AllocSlotsUne(mainCam, lights, i);
-					placee = !mPlein;
+					const NkShadowAtlasPacker packBefore = mPacker;
+					const uint32 slotsBefore = mActiveSlotCount;
+					const NkLightShadowCache cacheBefore = mLightCache[i];
+					mCfg.pointFaceTile = (pointTile >> r) > 64u ? (pointTile >> r) : 64u;
+					mCfg.spotTile = (spotTile >> r) > 64u ? (spotTile >> r) : 64u;
+					mCfg.cascadeBaseTile = (cascadeTile >> r) > 64u ? (cascadeTile >> r) : 64u;
+					mFull = false;
+					AllocSlotsOne(mainCam, lights, i);
+					placee = !mFull;
 					if (!placee) { // pas entiere : on la retire, et on essaie plus petit
-						mPacker = packerAvant;
-						mActiveSlotCount = slotsAvant;
-						mLightCache[i] = cacheAvant;
+						mPacker = packBefore;
+						mActiveSlotCount = slotsBefore;
+						mLightCache[i] = cacheBefore;
 						mFirstSlotPerLight[i] = -1;
 						mSlotCountPerLight[i] = 0;
 					} else if (r > 0u)
@@ -856,11 +856,11 @@ namespace nkentseu {
 				}
 				privees += placee ? 0u : 1u;
 			}
-			mCfg.pointFaceTile = tuilePoint;
-			mCfg.spotTile = tuileSpot;
-			mCfg.cascadeBaseTile = tuileCascade;
-			mPleinTait = false;
-			mPlein = true; // le bilan de l'image : l'atlas etait plein
+			mCfg.pointFaceTile = pointTile;
+			mCfg.spotTile = spotTile;
+			mCfg.cascadeBaseTile = cascadeTile;
+			mFullSilent = false;
+			mFull = true; // le bilan de l'image : l'atlas etait plein
 			if (privees != mPrioritePrivees || reduites != mPrioriteReduites) { // au journal quand le partage change
 				mPrioritePrivees = privees;
 				mPrioriteReduites = reduites;
@@ -911,21 +911,21 @@ namespace nkentseu {
 			// V=0 en haut. Le sample atlasUV.y = p.y*0.5+0.5 est correct en VK/GL mais
 			// INVERSE en V sur DX → ombre décalée/mobile. Sur DX on échantillonne donc en
 			// V = 1 - (p.y*0.5+0.5) = -p.y*0.5+0.5.
-			const auto _api = mDevice ? mDevice->GetApi() : ::nkentseu::NkGraphicsApi::NK_GFX_API_OPENGL;
-			float32 shadowYFlip = (_api == ::nkentseu::NkGraphicsApi::NK_GFX_API_DX11 ||
-								   _api == ::nkentseu::NkGraphicsApi::NK_GFX_API_DX12)
+			const auto _api = mDevice ? mDevice->GetApi() : ::nkentseu::NkGraphicsApi::NK_GraphicsApi_OpenGL;
+			float32 shadowYFlip = (_api == ::nkentseu::NkGraphicsApi::NK_GraphicsApi_DX11 ||
+								   _api == ::nkentseu::NkGraphicsApi::NK_GraphicsApi_DX12)
 									  ? 1.f
 									  : 0.f;
 			b.globalCfg = NkVec4f{float32(mActiveSlotCount), float32(softMode), depthRemap, shadowYFlip};
-			// (15/12/2026, rendu-tr-socle-12) LA BANDE DE FONDU SUIT LA MARGE (biasParams.w, NkShadowAtlas.glsli). L'ajustement
+			// (15/12/2026) LA BANDE DE FONDU SUIT LA MARGE (biasParams.w, NkShadowAtlas.glsli). L'ajustement
 			// serre borde la boite des porteurs de 5 % (radius x 1,05, ComputeDirectionalCascade) : un bord de porteur tombe a
 			// (1 - 1/1,05) / 2 = 2,4 % du bord de la cascade, et les 8 % de fondu du nuanceur mordaient dedans. Le sol au pied du
 			// mur de la baie recevait le soleil A TRAVERS le mur, sur 16 cm (piece d'essai, Y 0,97 contre 0,29 au traceur).
 			// 0 : les 8 % d'avant, au bit (toutes les applications sans ajustement serre). NK_OMBRE_BANDE_AVANT=1 : la contre-epreuve.
-			static const bool sBandeAvant = env::GetEnvVar("NK_OMBRE_BANDE_AVANT") != nullptr;
-			const float32 bande = (mCfg.autoFitSerre && !sBandeAvant) ? 0.5f * (1.f - 1.f / 1.05f) : 0.f;
+			static const bool sBandBefore = env::GetEnvVar("NK_OMBRE_BANDE_AVANT") != nullptr;
+			const float32 band = (mCfg.autoFitSerre && !sBandBefore) ? 0.5f * (1.f - 1.f / 1.05f) : 0.f;
 			// b.biasParams = NkVec4f{mCfg.shadowBias, mCfg.normalBias, mCfg.softness, 0.f};
-			b.biasParams = NkVec4f{mCfg.shadowBias, mCfg.normalBias, mCfg.softness, bande};
+			b.biasParams = NkVec4f{mCfg.shadowBias, mCfg.normalBias, mCfg.softness, band};
 
 			if (mCurFrameSlot < mUBOSlotsRing.Size() && mUBOSlotsRing[mCurFrameSlot].IsValid()) {
 				mDevice->WriteBuffer(mUBOSlotsRing[mCurFrameSlot], &b, sizeof(b));
@@ -942,7 +942,7 @@ namespace nkentseu {
 
 			// Sync ring frame slot avec NkRender3D pour eviter le data hazard
 			// entre frames in flight (CPU vs GPU).
-			// (23/12/2026, nogee-materiaux-1) L'ANNEAU DE L'IMAGE EN COURS. La passe « Shadows » s'exécute AVANT
+			// (23/12/2026) L'ANNEAU DE L'IMAGE EN COURS. La passe « Shadows » s'exécute AVANT
 			// NkRender3D::Flush, qui seul pose son indice (GetFrameIndex() % n) : GetFrameSlot() rendait ici celui de l'image
 			// PRÉCÉDENTE. La table des emplacements partait dans l'anneau d'avant et l'éclairage, qui lit l'anneau de l'image
 			// en cours, voyait la table d'une image plus tôt. Invisible tant que les lumières à ombre ne changent pas ; quand
@@ -951,10 +951,10 @@ namespace nkentseu {
 			// processeur écrivait dans un anneau que la carte pouvait encore lire. Maintenant le même indice que Flush.
 			// Contre-épreuve NK_VSM_ANNEAU_ANCIEN=1 : l'indice d'avant. AVANT :
 			//     mCurFrameSlot = mRender3D->GetFrameSlot();
-			static const bool sAnneauAncien = env::GetEnvVar("NK_VSM_ANNEAU_ANCIEN") != nullptr;
+			static const bool sOldRing = env::GetEnvVar("NK_VSM_ANNEAU_ANCIEN") != nullptr;
 			// le modulo de NkRender3D (son jeu de descripteurs i lie l'anneau i), pas celui de l'anneau d'ici
 			const uint32 nImages = mRender3D->GetFramesInFlight();
-			if (!sAnneauAncien && mDevice != nullptr && nImages > 0)
+			if (!sOldRing && mDevice != nullptr && nImages > 0)
 				mCurFrameSlot = mDevice->GetFrameIndex() % nImages;
 			else
 				mCurFrameSlot = mRender3D->GetFrameSlot();

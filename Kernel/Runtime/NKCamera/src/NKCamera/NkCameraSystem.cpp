@@ -562,7 +562,7 @@ namespace nkentseu {
 			return true;
 		}
 
-		if (frame.format == NkPixelFormat::NK_PixelFormat_Mjpeg) {
+		if (frame.format == NkPixelFormat::NK_PixelFormat_MJPEG) {
 			// Décodage MJPEG via NkJPEGCodec (baseline DCT JFIF/Exif).
 			// Sortie codec : NK_ImagePixelFormat_RGB24 ou NK_ImagePixelFormat_Gray_8 — on convertit en RGBA8 ici.
 			NkImage img = NkJPEGCodec::Decode(frame.data.Data(), (usize)frame.data.Size());

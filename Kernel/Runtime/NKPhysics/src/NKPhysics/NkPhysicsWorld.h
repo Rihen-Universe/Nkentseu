@@ -93,7 +93,7 @@ namespace nkentseu {
 		// Nombre maximal de sommets d'un polygone 2D DYNAMIQUE (copie tenue par le
 		// monde). NkColClip n'en lit deja que 8 ; au-dela, le polygone est tronque.
 		// (2026-10-01) 40 au lieu de 16 : la copie sert aussi les CHAINES 2D (le
-		// contour exact d'un decor concave, Unkeny NkForme2D::NK_CHAINE), dont
+		// contour exact d'un decor concave, Unkeny NkShape2D::NK_Shape2D_Chain), dont
 		// 32 points et le point de fermeture. Un polygone n'en lit toujours que 8.
 		/** @brief Le nombre maximal de sommets d'un polygone ou d'une chaîne 2D copiés par le monde (40). */
 		static constexpr uint32 NK_VERTICES_2D_MAX = 40u;
@@ -317,7 +317,7 @@ namespace nkentseu {
 				bool Raycast2D(const NkVec2f &origin, const NkVec2f &direction, float32 maxDistance, NkBodyId &outBody,
 							   collision::NkRayHit2D &hit, uint32 layerMask = 0xFFFFFFFFu, bool ignoreTriggers = true,
 							   NkBodyId ignore = NK_INVALID_BODY) const;
-				// (04/12/2026, tags-calques-1) Le meme rayon, qui ne voit que les corps dont le SECOND filtre
+				// (04/12/2026) Le meme rayon, qui ne voit que les corps dont le SECOND filtre
 				// (SetBodyFilter : le calque d'une entite d'Unkeny) est dans `filterMask`.
 				/**
 				 * @brief Même rayon 2D, qui ne voit que les corps dont le second filtre (SetBodyFilter) est dans
@@ -337,7 +337,7 @@ namespace nkentseu {
 				bool Raycast2D(const NkVec2f &origin, const NkVec2f &direction, float32 maxDistance, NkBodyId &outBody,
 							   collision::NkRayHit2D &hit, uint32 layerMask, bool ignoreTriggers, NkBodyId ignore,
 							   uint32 filterMask) const;
-				// (04/12/2026, tags-calques-1) Le SECOND filtre de collision du corps (independant de layer/mask) :
+				// (04/12/2026) Le SECOND filtre de collision du corps (independant de layer/mask) :
 				// deux corps se rencontrent si chacun est dans le `filterMask` de l'autre. Par defaut 1 / tout.
 				/**
 				 * @brief Pose le second filtre de collision d'un corps, indépendant de la couche et du masque : deux

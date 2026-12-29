@@ -4,15 +4,15 @@
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
 // LES NOEUDS « MELANGER ET CALCULER » (16/12/2026) : poser une matiere sur une autre par le relief, choisir une part des
-// gris, les etirer, les comparer, ou ecrire sa propre formule. Regles du fichier : voir NkTexInterne.h.
+// gris, les etirer, les comparer, ou ecrire sa propre formule. Regles du fichier : voir NkTexInternal.h.
 
 #include "NKCore/Text/NkSnprintf.h"
-#include "NKTexture/NkTexInterne.h"
+#include "NKTexture/NkTexInternal.h"
 
 namespace nkentseu {
 	namespace textures {
 
-		using namespace texcalcul;
+		using namespace texcompute;
 
 		namespace {
 			using G = NkTexCategory;
@@ -149,7 +149,7 @@ namespace nkentseu {
 							uint8 op;
 							float32 v;
 					};
-					enum : uint8 { NK_NOMBRE, NK_LETTRE, NK_PLUS, NK_MOINS, NK_FOIS, NK_DIVISE, NK_PUISSANCE, NK_OPPOSE, NK_GRAND, NK_PETIT, NK_FONCTION };
+					enum : uint8 { NK_NUMBER, NK_LETTER, NK_PLUS, NK_MOINS, NK_TIMES, NK_DIVISE, NK_PUISSANCE, NK_OPPOSE, NK_GRAND, NK_SMALLER, NK_FONCTION };
 					NkVector<Step> step;
 					const char *p = nullptr, *start = nullptr;
 					NkString fault;
@@ -201,7 +201,7 @@ namespace nkentseu {
 							if (*p == '.')
 								for (++p; *p >= '0' && *p <= '9'; ++p)
 									v += (f *= 0.1f) * (float32)(*p - '0');
-							return Place(NK_NOMBRE, v, 1);
+							return Place(NK_NUMBER, v, 1);
 						}
 						char word[16] = {};
 						int32 l = 0;
@@ -210,9 +210,9 @@ namespace nkentseu {
 							if (l < 15)
 								word[l++] = (char)(*p | 32);
 						if (l == 1 && word[0] >= 'a' && word[0] <= 'd')
-							return Place(NK_LETTRE, (float32)(word[0] - 'a'), 1);
+							return Place(NK_LETTER, (float32)(word[0] - 'a'), 1);
 						if (Equals(word, "u") || Equals(word, "v") || Equals(word, "pi"))
-							return Equals(word, "pi") ? Place(NK_NOMBRE, kPi, 1) : Place(NK_LETTRE, word[0] == 'u' ? 4.f : 5.f, 1);
+							return Equals(word, "pi") ? Place(NK_NUMBER, kPi, 1) : Place(NK_LETTER, word[0] == 'u' ? 4.f : 5.f, 1);
 						int32 n = 0;
 						const Fct *const k = Fcts(n);
 						for (int32 i = 0; i < n; ++i)
@@ -253,7 +253,7 @@ namespace nkentseu {
 							if (!times && !Consume('/'))
 								return;
 							Factor();
-							Place(times ? NK_FOIS : NK_DIVISE, 0.f, -1);
+							Place(times ? NK_TIMES : NK_DIVISE, 0.f, -1);
 						}
 					}
 					void Sum() {
@@ -272,7 +272,7 @@ namespace nkentseu {
 						if (!big && !(fault.Empty() && Consume('<')))
 							return;
 						Sum();
-						Place(big ? NK_GRAND : NK_PETIT, 0.f, -1);
+						Place(big ? NK_GRAND : NK_SMALLER, 0.f, -1);
 					}
 					bool Read(const char *text) {
 						p = start = text ? text : "";
@@ -289,16 +289,16 @@ namespace nkentseu {
 						for (const Step &q : step) {
 							float32 *const t = s + n; // t[-1] : le dernier pose
 							switch (q.op) {
-								case NK_NOMBRE: s[n++] = q.v; break;
-								case NK_LETTRE: s[n++] = letters[(int32)q.v]; break;
+								case NK_NUMBER: s[n++] = q.v; break;
+								case NK_LETTER: s[n++] = letters[(int32)q.v]; break;
 								case NK_PLUS: t[-2] += t[-1]; --n; break;
 								case NK_MOINS: t[-2] -= t[-1]; --n; break;
-								case NK_FOIS: t[-2] *= t[-1]; --n; break;
+								case NK_TIMES: t[-2] *= t[-1]; --n; break;
 								case NK_DIVISE: t[-2] = t[-1] != 0.f ? t[-2] / t[-1] : 0.f; --n; break;
 								case NK_PUISSANCE: t[-2] = t[-2] > 0.f ? math::NkPow(t[-2], t[-1]) : 0.f; --n; break;
 								case NK_OPPOSE: t[-1] = -t[-1]; break;
 								case NK_GRAND: t[-2] = t[-2] > t[-1] ? 1.f : 0.f; --n; break;
-								case NK_PETIT: t[-2] = t[-2] < t[-1] ? 1.f : 0.f; --n; break;
+								case NK_SMALLER: t[-2] = t[-2] < t[-1] ? 1.f : 0.f; --n; break;
 								default:
 									switch ((int32)q.v) {
 										case 0: t[-1] = math::NkSin(t[-1]); break;

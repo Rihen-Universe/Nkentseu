@@ -45,32 +45,32 @@ namespace nkentseu {
 
 		/** @brief Un muscle M1 : un ellipsoïde « fondu » accroché à un os. */
 		struct NkCreatureVolume {
-				char nom[NK_R32_NOM_MAX] = {0};
+				char name[NK_R32_NAME_MAX] = {0};
 				/** @brief L'os porteur (son repère et sa section donnent les unités). */
-				char os[NK_R32_NOM_MAX] = {0};
+				char os[NK_R32_NAME_MAX] = {0};
 				/** @brief Centre le long de l'os, en fraction de sa longueur. */
 				float32 s = 0.5f;
 				/**
 				 * @brief Direction du décalage (monde), projetée perpendiculairement à l'os :
 				 *        l'avant pour une cuisse, le dos pour le cou, le bas pour le ventre.
 				 */
-				NkVec3f avant = {0.f, 0.f, 1.f};
+				NkVec3f before = {0.f, 0.f, 1.f};
 				/** @brief Décalage du centre vers l'avant, en rayons r de la section à s. */
-				float32 decalageAvant = 0.f;
+				float32 offsetBefore = 0.f;
 				/** @brief Demi-axe le long de l'os, en longueurs L. */
-				float32 demiAxeLong = 0.45f;
+				float32 longHalfAxis = 0.45f;
 				/** @brief Demi-axe vers l'avant, en rayons r. */
-				float32 demiAxeAvant = 1.6f;
+				float32 forwardHalfAxis = 1.6f;
 				/** @brief Demi-axe en travers, en rayons r. */
-				float32 demiAxeTravers = 1.3f;
+				float32 crossHalfAxis = 1.3f;
 				/** @brief Rayon de fusion k, en rayons r. */
 				float32 fusion = 0.5f;
 		};
 
 		/** @brief Ce que la pose a fait (affiché par le banc, jugé ailleurs). */
-		struct NkCreatureVolumesRapport {
+		struct NkCreatureVolumesReport {
 				uint32 sommetsDeplaces = 0u;
-				float32 deplacementMax = 0.f;
+				float32 maxDisplacement = 0.f;
 		};
 
 		/**
@@ -78,14 +78,14 @@ namespace nkentseu {
 		 * @param doc Le document de la créature (squelette et sections).
 		 * @param peau La peau, modifiée en place.
 		 * @param volumes Les volumes à poser.
-		 * @param nombre Le nombre de volumes.
+		 * @param number Le nombre de volumes.
 		 * @param rapport Reçoit ce que la pose a fait.
 		 * @param pourquoi Reçoit le refus nommé.
 		 * @param cap La capacité de `pourquoi`, en octets.
 		 * @return false avec un refus nommé : os inconnu, demi-axe ou fusion nuls, peau sans adresses.
 		 */
-		bool NkCreaturePoserVolumes(const NkR32Document &doc, NkR32Peau &peau, const NkCreatureVolume *volumes,
-									uint32 nombre, NkCreatureVolumesRapport &rapport, char *pourquoi, uint32 cap);
+		bool NkCreaturePlaceVolumes(const NkR32Document &doc, NkR32Skin &peau, const NkCreatureVolume *volumes,
+									uint32 number, NkCreatureVolumesReport &rapport, char *pourquoi, uint32 cap);
 
 		/**
 		 * @brief Distance signée (approchée, IQ) du point p à l'ellipsoïde du volume v ; r et L lus sur doc.
@@ -93,12 +93,12 @@ namespace nkentseu {
 		 * @param v Le volume.
 		 * @param p Le point, en coordonnées monde.
 		 * @param distance Reçoit la distance signée.
-		 * @param rayonSection Reçoit le rayon de la section de l'os.
+		 * @param sectionRadius Reçoit le rayon de la section de l'os.
 		 * @return false si les repères des os ne se calculent pas ou si le volume est refusé (os inconnu,
 		 *         demi-axe ou fusion nuls, direction avant dégénérée).
 		 */
 		bool NkCreatureDistanceVolume(const NkR32Document &doc, const NkCreatureVolume &v, const NkVec3f &p,
-									  float32 &distance, float32 &rayonSection);
+									  float32 &distance, float32 &sectionRadius);
 
 		/**
 		 * @brief (lot 5, le squelette visible) Le repere monde de l'ellipsoide du volume v :
@@ -108,11 +108,11 @@ namespace nkentseu {
 		 * @param v Le volume.
 		 * @param centre Reçoit le centre de l'ellipsoïde.
 		 * @param axes Reçoit les trois axes unitaires.
-		 * @param demiAxes Reçoit les trois demi-axes, en unités monde.
+		 * @param halfAxes Reçoit les trois demi-axes, en unités monde.
 		 * @return false si les repères des os ne se calculent pas ou si le volume est refusé.
 		 */
 		bool NkCreatureRepereVolume(const NkR32Document &doc, const NkCreatureVolume &v, NkVec3f &centre,
-									NkVec3f axes[3], float32 demiAxes[3]);
+									NkVec3f axes[3], float32 halfAxes[3]);
 
 		/**
 		 * @brief L'union lisse polynomiale (smin) de rayon k.

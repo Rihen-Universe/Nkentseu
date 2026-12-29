@@ -191,7 +191,7 @@ namespace nkentseu {
 		// -----------------------------------------------------------------------------
 		// NkTextureBackend::Create
 		// -----------------------------------------------------------------------------
-		// (mips-1) Creation commune : `n` niveaux (n = 1 : le chemin d'avant, inchange), niv[l] = pixels du niveau l.
+		// Creation commune : `n` niveaux (n = 1 : le chemin d'avant, inchange), niv[l] = pixels du niveau l.
 		static uint32 DX12_CreateTextureN(uint32 w, uint32 h, uint32 n, const uint8 *const *level) {
 			if (!gDX12Registry.device || w == 0 || h == 0 || n == 0 || n > 16u)
 				return 0;
@@ -345,7 +345,7 @@ namespace nkentseu {
 			return DX12_CreateTextureN(w, h, 1u, level);
 		}
 
-		// (mips-1) NkTextureBackend::CreateMips. Le sampler statique est lineaire, maxLOD illimite.
+		// NkTextureBackend::CreateMips. Le sampler statique est lineaire, maxLOD illimite.
 		static uint32 DX12_CreateTextureMips(uint32 w, uint32 h, uint32 n, const uint8 *const *level) {
 			return DX12_CreateTextureN(w, h, n, level);
 		}
@@ -492,7 +492,7 @@ namespace nkentseu {
 		bool NkDX12Renderer2D::Initialize(NkIGraphicsContext *ctx) {
 			if (mIsValid)
 				return false;
-			if (!ctx || ctx->GetApi() != NkGraphicsApi::NK_GFX_API_DX12) {
+			if (!ctx || ctx->GetApi() != NkGraphicsApi::NK_GraphicsApi_DX12) {
 				NK_DX12_2D_ERR("Requires a DX12 context");
 				return false;
 			}
@@ -585,7 +585,7 @@ namespace nkentseu {
 
 				NkTextureBackend backend{};
 				backend.Create = &NkDX12Renderer2D::CreateDX12Texture;
-				backend.CreateMips = &DX12_CreateTextureMips; // (mips-1)
+				backend.CreateMips = &DX12_CreateTextureMips; //
 				backend.Update = &NkDX12Renderer2D::UpdateDX12Texture;
 				backend.Destroy = &NkDX12Renderer2D::DeleteDX12Texture;
 				backend.SetFilter = &NkDX12Renderer2D::SetDX12TextureFilter;

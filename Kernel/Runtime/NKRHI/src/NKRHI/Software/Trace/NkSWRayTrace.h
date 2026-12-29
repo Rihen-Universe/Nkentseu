@@ -249,7 +249,7 @@ namespace nkentseu {
 		 *       Any) est sûre depuis plusieurs fils ; Build ne l'est pas.
 		 */
 		struct BVH {
-				const Tri *tris = nullptr;
+				const Tri *triangles = nullptr;
 				int n = 0;
 				NkVector<int> idx;
 				NkVector<BVHNode> nodes;
@@ -261,7 +261,7 @@ namespace nkentseu {
 				 * @return La moyenne de ses trois sommets.
 				 */
 				V3 Centroid(int t) const {
-					const Tri &tr = tris[t];
+					const Tri &tr = triangles[t];
 					return V3((tr.v0.x + tr.v1.x + tr.v2.x) / 3.f, (tr.v0.y + tr.v1.y + tr.v2.y) / 3.f,
 							  (tr.v0.z + tr.v1.z + tr.v2.z) / 3.f);
 				}
@@ -279,7 +279,7 @@ namespace nkentseu {
 					const int nodeIdx = (int)nodes.Size();
 					AABB b, cb;
 					for (int i = 0; i < count; ++i) {
-						const Tri &tr = tris[idx[start + i]];
+						const Tri &tr = triangles[idx[start + i]];
 						b.Grow(tr.v0);
 						b.Grow(tr.v1);
 						b.Grow(tr.v2);
@@ -329,7 +329,7 @@ namespace nkentseu {
 				 * @param cnt Leur nombre ; 0 ou moins : BVH vide.
 				 */
 				void Build(const Tri *t, int cnt) {
-					tris = t;
+					triangles = t;
 					n = cnt;
 					idx.Clear();
 					nodes.Clear();
@@ -366,7 +366,7 @@ namespace nkentseu {
 							for (int i = 0; i < nd.count; ++i) {
 								const int ti = idx[nd.start + i];
 								float t;
-								if (IntersectMT(r, tris[ti], tMin, t) && t < tBest) {
+								if (IntersectMT(r, triangles[ti], tMin, t) && t < tBest) {
 									tBest = t;
 									hit = ti;
 								}
@@ -402,7 +402,7 @@ namespace nkentseu {
 							for (int i = 0; i < nd.count; ++i) {
 								const int ti = idx[nd.start + i];
 								float t;
-								if (IntersectMT(r, tris[ti], tMin, t) && t < maxT)
+								if (IntersectMT(r, triangles[ti], tMin, t) && t < maxT)
 									return true;
 							}
 						} else if (sp < 62) {
@@ -575,14 +575,14 @@ namespace nkentseu {
 		 * @brief La couleur vue le long d'un rayon, avec réflexions récursives pondérées par Fresnel-Schlick.
 		 * @param r Le rayon.
 		 * @param bvh La scène.
-		 * @param tris Les triangles du BVH.
+		 * @param triangles Les triangles du BVH.
 		 * @param lightDir La direction dans laquelle va la lumière.
 		 * @param sky La couleur rendue quand rien n'est touché.
 		 * @param depth Le rebond courant (0 pour un rayon caméra).
 		 * @param q Les réglages ; la récursion s'arrête à q.maxDepth.
 		 * @return La couleur.
 		 */
-		static V3 TraceRay(const Ray &r, const BVH &bvh, const Tri *tris, const V3 &lightDir, const V3 &sky, int depth,
+		static V3 TraceRay(const Ray &r, const BVH &bvh, const Tri *triangles, const V3 &lightDir, const V3 &sky, int depth,
 						   const Quality &q) {
 			float t;
 			const int hit = bvh.Closest(r, 1e-3f, t);
@@ -590,13 +590,13 @@ namespace nkentseu {
 				return sky;
 
 			const V3 hp = r.o + r.d * t;
-			V3 nrm = TriNormal(tris[hit]);
+			V3 nrm = TriNormal(triangles[hit]);
 			if (Dot(nrm, r.d) > 0.f)
 				nrm = nrm * -1.f;
 
-			V3 col = Shade(hp, nrm, tris[hit].color, lightDir, bvh, q);
+			V3 col = Shade(hp, nrm, triangles[hit].color, lightDir, bvh, q);
 
-			const float refl = tris[hit].reflect;
+			const float refl = triangles[hit].reflect;
 			if (refl > 0.f && depth < q.maxDepth) {
 				float cosI = -Dot(r.d, nrm);
 				if (cosI < 0.f)
@@ -605,7 +605,7 @@ namespace nkentseu {
 				Ray rr;
 				rr.d = Normalize(r.d - nrm * (2.f * Dot(r.d, nrm))); // réflexion
 				rr.o = hp + nrm * 1e-3f;
-				const V3 rc = TraceRay(rr, bvh, tris, lightDir, sky, depth + 1, q);
+				const V3 rc = TraceRay(rr, bvh, triangles, lightDir, sky, depth + 1, q);
 				col = col * (1.f - fres) + rc * fres;
 			}
 			return col;
@@ -622,7 +622,7 @@ namespace nkentseu {
 		 * @param H Sa hauteur en pixels.
 		 * @param view La matrice de vue (convention NKRHI).
 		 * @param proj La matrice de projection, perspective ou orthographique.
-		 * @param tris Les triangles de la scène.
+		 * @param triangles Les triangles de la scène.
 		 * @param n Leur nombre.
 		 * @param lightDir La direction dans laquelle va la lumière.
 		 * @param skyColor La couleur du fond.
@@ -632,7 +632,7 @@ namespace nkentseu {
 		 *       seule, sans verrou). NK_SW_RT_NOMT=1 (lue une fois) force un seul fil.
 		 */
 		static inline void RenderScene(uint8 *out, int W, int H, const math::NkMat4f &view, const math::NkMat4f &proj,
-									   const Tri *tris, int n, const V3 &lightDir, const V3 &skyColor,
+									   const Tri *triangles, int n, const V3 &lightDir, const V3 &skyColor,
 									   const Quality &q = Quality{},
 									   bool bgra = false) // bgra: backbuffer natif Windows
 		{
@@ -640,7 +640,7 @@ namespace nkentseu {
 
 			// Construction du BVH (une fois) → toutes les intersections passent par lui.
 			BVH bvh;
-			bvh.Build(tris, n);
+			bvh.Build(triangles, n);
 
 			// Une ligne d'image = une tâche. Pixels indépendants + BVH read-only → sans verrou.
 			auto renderRow = [&](int y) {
@@ -653,7 +653,7 @@ namespace nkentseu {
 					r.o = V3(wn.x, wn.y, wn.z);
 					r.d = Normalize(V3(wf.x - wn.x, wf.y - wn.y, wf.z - wn.z));
 
-					const V3 c = TraceRay(r, bvh, tris, lightDir, skyColor, 0, q);
+					const V3 c = TraceRay(r, bvh, triangles, lightDir, skyColor, 0, q);
 					uint8 *o = out + ((usize)y * W + x) * 4u;
 					const uint8 R = (uint8)(Clamp01(c.x) * 255.f + .5f), G = (uint8)(Clamp01(c.y) * 255.f + .5f),
 								B = (uint8)(Clamp01(c.z) * 255.f + .5f);
@@ -691,11 +691,11 @@ namespace nkentseu {
 		/**
 		 * @fn BuildDemoScene
 		 * @brief Remplit la scène de démonstration : un sol réfléchissant, un cube rouge, une sphère bleue.
-		 * @param tris Le tableau à remplir.
+		 * @param triangles Le tableau à remplir.
 		 * @param cap Sa capacité en triangles ; ce qui dépasse est omis.
 		 * @return Le nombre de triangles écrits (1 550 si la capacité suffit).
 		 */
-		static inline int BuildDemoScene(Tri *tris, int cap) {
+		static inline int BuildDemoScene(Tri *triangles, int cap) {
 			auto pushQuad = [](Tri *t, int &k, int c, V3 a, V3 b, V3 cc, V3 d, V3 col, float refl = 0.f) {
 				if (k + 2 > c)
 					return;
@@ -704,15 +704,15 @@ namespace nkentseu {
 			};
 			int n = 0;
 			const V3 g(0.75f, 0.75f, 0.78f);
-			pushQuad(tris, n, cap, V3(-6, 0, -6), V3(6, 0, -6), V3(6, 0, 6), V3(-6, 0, 6), g, 0.25f);
+			pushQuad(triangles, n, cap, V3(-6, 0, -6), V3(6, 0, -6), V3(6, 0, 6), V3(-6, 0, 6), g, 0.25f);
 			const float m = -0.7f, p = 0.7f, y0 = 0.3f, y1 = 1.7f;
 			const V3 rc(0.85f, 0.22f, 0.18f);
-			pushQuad(tris, n, cap, V3(m, y1, m), V3(p, y1, m), V3(p, y1, p), V3(m, y1, p), rc);
-			pushQuad(tris, n, cap, V3(m, y0, p), V3(p, y0, p), V3(p, y0, m), V3(m, y0, m), rc);
-			pushQuad(tris, n, cap, V3(m, y0, p), V3(m, y1, p), V3(p, y1, p), V3(p, y0, p), rc);
-			pushQuad(tris, n, cap, V3(p, y0, m), V3(p, y1, m), V3(m, y1, m), V3(m, y0, m), rc);
-			pushQuad(tris, n, cap, V3(m, y0, m), V3(m, y1, m), V3(m, y1, p), V3(m, y0, p), rc);
-			pushQuad(tris, n, cap, V3(p, y0, p), V3(p, y1, p), V3(p, y1, m), V3(p, y0, m), rc);
+			pushQuad(triangles, n, cap, V3(m, y1, m), V3(p, y1, m), V3(p, y1, p), V3(m, y1, p), rc);
+			pushQuad(triangles, n, cap, V3(m, y0, p), V3(p, y0, p), V3(p, y0, m), V3(m, y0, m), rc);
+			pushQuad(triangles, n, cap, V3(m, y0, p), V3(m, y1, p), V3(p, y1, p), V3(p, y0, p), rc);
+			pushQuad(triangles, n, cap, V3(p, y0, m), V3(p, y1, m), V3(m, y1, m), V3(m, y0, m), rc);
+			pushQuad(triangles, n, cap, V3(m, y0, m), V3(m, y1, m), V3(m, y1, p), V3(m, y0, p), rc);
+			pushQuad(triangles, n, cap, V3(p, y0, p), V3(p, y1, p), V3(p, y1, m), V3(p, y0, m), rc);
 			const float PI = 3.14159265f;
 			const V3 sc(2.3f, 1.0f, -0.2f);
 			const float rad = 1.0f;
@@ -725,7 +725,7 @@ namespace nkentseu {
 				const float t0 = PI * i / STK, t1 = PI * (i + 1) / STK;
 				for (int j = 0; j < SLI; ++j) {
 					const float p0 = 2 * PI * j / SLI, p1 = 2 * PI * (j + 1) / SLI;
-					pushQuad(tris, n, cap, sp(t0, p0), sp(t1, p0), sp(t1, p1), sp(t0, p1), sb, 0.4f);
+					pushQuad(triangles, n, cap, sp(t0, p0), sp(t1, p0), sp(t1, p1), sp(t0, p1), sb, 0.4f);
 				}
 			}
 			return n;
@@ -747,8 +747,8 @@ namespace nkentseu {
 		static inline void RenderLive(uint8 *backbuf, int W, int H, uint32 frame, bool bgra) {
 			if (!backbuf || W <= 0 || H <= 0)
 				return;
-			static Tri tris[4096];
-			const int n = BuildDemoScene(tris, 4096);
+			static Tri triangles[4096];
+			const int n = BuildDemoScene(triangles, 4096);
 			const float ang = (float)frame * 0.01f; // orbite lente
 			const float R = 6.5f;
 			const math::NkVec3f eye(sinf(ang) * R + 0.9f, 3.2f, cosf(ang) * R);
@@ -757,7 +757,7 @@ namespace nkentseu {
 			const math::NkMat4f proj =
 				math::NkMat4f::Perspective(math::NkAngle(45.f), (float)W / (float)H, 0.1f, 100.f);
 			const V3 lightDir = Normalize(V3(-0.6f, -1.0f, -0.4f));
-			RenderScene(backbuf, W, H, view, proj, tris, n, lightDir, V3(0.55f, 0.75f, 0.95f), Quality::Live(), bgra);
+			RenderScene(backbuf, W, H, view, proj, triangles, n, lightDir, V3(0.55f, 0.75f, 0.95f), Quality::Live(), bgra);
 		}
 
 		// ── Self-test : ray-trace une scène (sol + cube + ombre) → fichier PPM ────
@@ -769,8 +769,8 @@ namespace nkentseu {
 		 * @note Déclenché par NK_SW_RT_TEST=1. Tampons statiques : un seul appelant à la fois.
 		 */
 		static inline void SelfTest(const char *ppmPath) {
-			static Tri tris[4096];
-			const int n = BuildDemoScene(tris, 4096);
+			static Tri triangles[4096];
+			const int n = BuildDemoScene(triangles, 4096);
 
 			const int W = 640, H = 360;
 			static uint8 buf[W * H * 4];
@@ -780,7 +780,7 @@ namespace nkentseu {
 			const math::NkMat4f proj =
 				math::NkMat4f::Perspective(math::NkAngle(45.f), (float)W / (float)H, 0.1f, 100.f);
 			const V3 lightDir = Normalize(V3(-0.6f, -1.0f, -0.4f)); // descendante, vers -x/-z
-			RenderScene(buf, W, H, view, proj, tris, n, lightDir, V3(0.55f, 0.75f, 0.95f), Quality::Full(), false);
+			RenderScene(buf, W, H, view, proj, triangles, n, lightDir, V3(0.55f, 0.75f, 0.95f), Quality::Full(), false);
 
 			// Écriture PPM (P6) — format trivial, test uniquement
 			FILE *f = fopen(ppmPath, "wb");

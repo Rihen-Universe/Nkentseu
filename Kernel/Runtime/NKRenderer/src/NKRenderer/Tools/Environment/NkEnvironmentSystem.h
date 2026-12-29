@@ -150,19 +150,19 @@ namespace nkentseu {
 		// Sert a l'IBL (la cubemap d'eclairage suit enfin le ciel affiche), au traceur de chemins
 		// et a la reference Cycles (la meme table).
 		struct NkSkyParams; // plus bas
-		struct NkHosekCiel {
+		struct NkHosekSky {
 				NkHosekSkyCoeffs cur;
-				float32 echelle = 1.f, fondu = 1.f;
-				NkVec3f versSoleil = {0.f, 1.f, 0.f};
+				float32 scale = 1.f, fade = 1.f;
+				NkVec3f towardSun = {0.f, 1.f, 0.f};
 				NkVec3f sol = {0.10f, 0.08f, 0.06f};
 		};
-		void NkHosekCielPreparer(const NkSkyParams &P, NkHosekCiel &c);
+		void NkHosekCielPreparer(const NkSkyParams &P, NkHosekSky &c);
 		/// radiance du ciel dans la direction (dx, dy, dz) unitaire, Y en haut
-		NkVec3f NkHosekCielEval(const NkHosekCiel &c, float32 dx, float32 dy, float32 dz);
+		NkVec3f NkHosekCielEval(const NkHosekSky &c, float32 dx, float32 dy, float32 dz);
 		/// La table lat-long (W x H, RGB a plat) de la radiance x `facteur` : texel (i, j) =
 		/// theta = pi (j + 0,5) / H depuis le zenith, phi = 2 pi (i + 0,5) / W ;
 		/// direction = (sin theta cos phi, cos theta, sin theta sin phi).
-		void NkHosekCielTable(const NkSkyParams &P, float32 facteur, int32 W, int32 H, NkVector<float32> &rgb);
+		void NkHosekCielTable(const NkSkyParams &P, float32 factor, int32 W, int32 H, NkVector<float32> &rgb);
 		/// (13/11/2026, Rodolf : « pour le ciel, ajouter les nuages et tout, c'est déjà possible sur NKCraft ») LA
 		/// COUCHE DE NUAGES du ciel procedural, exposee telle quelle : c'est la fonction du point d'entree unique
 		/// (SampleSkyModel, le ciel du temps reel), pas une copie. Le traceur la recoit en table (NkSceneArchviz).
@@ -231,13 +231,13 @@ namespace nkentseu {
 				// 5 778 K = notre soleil ; 3 000 K = naine rouge ; 15 000 K =
 				// etoile bleue. La teinte du MONDE entier en decoule.
 				float32 alienTempK = 5778.f;
-				// (03/12/2026, cour-temps-reel-2) L'ECHELLE DE STOCKAGE DE L'IBL. Les cubes d'irradiance et de prefiltre sont
+				// (03/12/2026) L'ECHELLE DE STOCKAGE DE L'IBL. Les cubes d'irradiance et de prefiltre sont
 				// en 8 bits, bornes a [0, 1] ; le ciel physique (Hosek) a une radiance proportionnelle a sunIntensity (45 pour
 				// un soleil de 45 klux) : son irradiance y etait ECRETEE a 1, et le temps reel de la cour avait des ombres
-				// trente fois trop noires. Les cubes stockent la valeur x echelleStockage ; Render3D divise la force de
-				// l'IBL par l'echelle des cubes envoyes (GetEchelleStockage). 1 : rien ne change (le defaut, au bit).
-				float32 echelleStockage = 1.f;
-				// (06/12/2026, cour-temps-reel-12) LE SOL ECLAIRE SOUS L'HORIZON (ciel de Hosek). Le ciel y est multiplie par
+				// trente fois trop noires. Les cubes stockent la valeur x storageScale ; Render3D divise la force de
+				// l'IBL par l'echelle des cubes envoyes (GetStorageScale). 1 : rien ne change (le defaut, au bit).
+				float32 storageScale = 1.f;
+				// (06/12/2026) LE SOL ECLAIRE SOUS L'HORIZON (ciel de Hosek). Le ciel y est multiplie par
 				// son echelle (sunIntensity / luminance de reference, ~45) mais le sol prenait `ground` TEL QUEL (0,25) :
 				// 180 fois plus sombre que le ciel, et un chrome qui regarde vers le bas (l'echelle de la piscine) refletait
 				// du noir. Vrai : sous l'horizon, la radiance d'un sol lambertien d'albedo `ground` (le meme albedo que
@@ -345,15 +345,15 @@ namespace nkentseu {
 					return mBrdfLUT;
 				}
 
-				// (09/12/2026, hall-temps-reel-10) LA TABLE (A, B) DU TRACEUR : vrai, la table integre ce que le traceur de
-				// chemins integre (NkTraceurChemins.cpp EvalBase : Smith SEPARABLE exact, a2 = rugosite^4, Schlick F(v.h)),
+				// (09/12/2026) LA TABLE (A, B) DU TRACEUR : vrai, la table integre ce que le traceur de
+				// chemins integre (NkPathTracerCore.cpp EvalBase : Smith SEPARABLE exact, a2 = rugosite^4, Schlick F(v.h)),
 				// 256 echantillons, arrondie ; faux, la table d'avant (Karis, k = a/2, 32 echantillons, tronquee), au bit.
 				// Mesure (outils/table_ab.py de hall-temps-reel-10) : la table d'avant rend F0 x A + B de 6 a 22 % SOUS ce
 				// que le traceur integre aux angles rasants (parquet, n.v 0,2 a 0,35 : 0,88 a 0,93 ; murs rugueux : 0,78 a
 				// 0,86). La table est reecrite tout de suite si elle existe ; la cle du cache disque la distingue.
-				void SetTableBrdfTraceur(bool traceur);
-				bool GetTableBrdfTraceur() const {
-					return mTableBrdfTraceur;
+				void SetTracerBrdfTable(bool tracer);
+				bool GetTracerBrdfTable() const {
+					return mTracerBrdfTable;
 				}
 
 				NkSamplerHandle GetEnvSampler() const {
@@ -364,10 +364,10 @@ namespace nkentseu {
 					return mLutSampler;
 				}
 
-				// (03/12/2026, cour-temps-reel-2) l'echelle de stockage des cubes d'IBL ENVOYES a la carte
-				// (NkSkyParams::echelleStockage) ; 1 sans echelle.
-				float32 GetEchelleStockage() const {
-					return mEchelleStockage;
+				// (03/12/2026) l'echelle de stockage des cubes d'IBL ENVOYES a la carte
+				// (NkSkyParams::storageScale) ; 1 sans echelle.
+				float32 GetStorageScale() const {
+					return mStorageScale;
 				}
 
 				// Phase N v1 : cubemap dedie au skybox (RGBA32F, mip 0, sans
@@ -381,31 +381,31 @@ namespace nkentseu {
 					return mSkyEnvCube;
 				}
 
-				// (18/11/2026, temps-reel-realiste-8) LE CIEL HORS DU FIL DE L'IMAGE : apres le premier ciel (synchrone),
+				// (18/11/2026) LE CIEL HORS DU FIL DE L'IMAGE : apres le premier ciel (synchrone),
 				// LoadProceduralEx lance le calcul du ciel et de son IBL sur un fil a part (le dernier demande gagne) ; Pump(),
 				// au debut de chaque image, envoie les textures d'un calcul fini et lance le suivant. NK_IBL_SYNCHRONE=1 :
 				// tout sur le fil de l'image, comme avant (contre-epreuve).
 				void Pump();
 
 			private:
-				struct NkIBLDiffere; // (trr8) le calcul de fond (NkEnvironmentSystem.cpp)
-				NkIBLDiffere *mDiffere = nullptr;
+				struct NkIBLDeferred; // (trr8) le calcul de fond (NkEnvironmentSystem.cpp)
+				NkIBLDeferred *mDeferred = nullptr;
 				bool mIBLPremier = false;		// (trr8) le premier ciel est fait
-				float32 mEchelleStockage = 1.f; // (03/12/2026, cour-temps-reel-2) l'echelle des cubes envoyes
+				float32 mStorageScale = 1.f; // (03/12/2026) l'echelle des cubes envoyes
 				bool mPompe = false; // (19/11, trr8) Pump() a deja ete appele : sans lui, le ciel reste synchrone (une application
 									 // qui ne l'appelle pas n'enverrait jamais un ciel calcule en fond)
-				bool mEcritureDifferee = false; // (trr8) vrai pendant le calcul de fond : les ecritures sont gardees
+				bool mDeferredWrite = false; // (trr8) vrai pendant le calcul de fond : les ecritures sont gardees
 				bool mLutFaite = false;			// (trr8) la LUT BRDF ne depend pas du ciel : une fois
-				uint32 mLutTaille = 0;
+				uint32 mLutSize = 0;
 				NkVector<uint8> mLutGardee;
-				bool mTableBrdfTraceur = false;	 // (hall-temps-reel-10) SetTableBrdfTraceur
-				bool mLutGardeeTraceur = false;	 // (hall-temps-reel-10) la table gardee est celle du traceur
+				bool mTracerBrdfTable = false;	 // SetTracerBrdfTable
+				bool mTracerKeptLut = false;	 // la table gardee est celle du traceur
 				void CalculerIBLProcedural(const NkSkyParams &params); // (trr8) l'ancien corps de LoadProceduralEx
-				void EcrireIBL(NkTextureHandle t, const void *data, uint32 w, uint32 h, uint32 mip, uint32 face, usize octets,
-							   bool entiere);
+				void WriteIBL(NkTextureHandle t, const void *data, uint32 w, uint32 h, uint32 mip, uint32 face, usize bytes,
+							   bool whole);
 				void LancerIBL(const NkSkyParams &params);
-				void EnvoyerIBL(bool tout);
-				void AttendreIBL(bool oublierAttente);
+				void EnvoyerIBL(bool all);
+				void WaitIBL(bool forgetPending);
 
 				NkIDevice *mDevice = nullptr;
 				NkEnvironmentConfig mCfg;

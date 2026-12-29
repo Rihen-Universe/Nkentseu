@@ -14,13 +14,14 @@
 #include "NKTime/NkChrono.h" // cap FPS : pacing haute précision (Now/Sleep)
 #include "NKPlatform/NkEnv.h" // (12/11) NK_MSAA
 #include "NKRenderer/Tools/PostProcess/NkTAAVersion.h" // (17/11) historique du TAA : RGBA16F (v2) / RGBA8 (v1)
-#include "NKRenderer/Tools/PostProcess/NkLireReel.h"	 // (02/12/2026, trr20) les reglages des reflets, sans atof
-#include "NKRenderer/Tools/PostProcess/NkPostChoix.h" // (22/12/2026, rendu-tr-socle-31) l'ombre de contact : NkOmbreContact
+#include "NKRenderer/Tools/PostProcess/NkReadReal.h"	 // (02/12/2026, trr20) les reglages des reflets, sans atof
+#include "NKRenderer/Tools/PostProcess/NkPostChoice.h" // (22/12/2026) l'ombre de contact : NkContactShadow
 #include "NKRenderer/Tools/PostProcess/NkSsrDecision.h" // (02/12/2026, trr20) la decision des reflets (Vulkan, DX11)
-#include "NKRenderer/Tools/PostProcess/NkFilmRendu.h" // (19/11, trr10) le mode film : la moyenne des sous-images en HDR
+#include "NKRenderer/Tools/PostProcess/NkRenderFilm.h" // (19/11, trr10) le mode film : la moyenne des sous-images en HDR
 #include <cstdlib>			 // getenv (NK_FPS_CAP)
 #include <cstdio>			 // sonde NK_AGENT_TONELDR
 #include "NKImage/Core/NkImage.h" // sonde NK_AGENT_TONELDR : PNG du transient
+#include "NKWindow/Core/NkSystemPump.h" // (25/12/2026) les evenements du systeme pendant le chargement (Android)
 
 // Windows : ::Sleep() a une granularité ~15,6 ms par défaut -> le sleep du pacing
 // FPS déborde le spin -> jitter (saccade/clignotement des ombres). timeBeginPeriod(1)
@@ -33,6 +34,19 @@ extern "C" unsigned int __stdcall timeEndPeriod(unsigned int uPeriod);
 
 namespace nkentseu {
 	namespace renderer {
+
+		// (25/12/2026) Entre deux etapes du chargement, les evenements du systeme (Android : sans eux, un toucher
+		// pendant le chargement faisait declarer l'application « ne repond pas ») ; voir NKWindow/Core/NkSystemPump.h.
+		// Android seulement : ailleurs, NKRenderer ne lie pas NKWindow pour si peu.
+		static inline void PomperChargement(const char *lieu) {
+#if defined(NKENTSEU_PLATFORM_ANDROID)
+			if (NkChargementEnCours()) {
+				NkPumpSystemEvents(lieu);
+			}
+#else
+			(void)lieu;
+#endif
+		}
 
 		// Helper : alloue via le NkAllocator par defaut (NkAllocator::New utilise
 		// _aligned_malloc, donc NkUniquePtr::Reset peut faire _aligned_free
@@ -172,7 +186,7 @@ namespace nkentseu {
 				NkRSetLastError(NkRResult::NK_RResult_Err_Unknown, "NkShaderLibrary::Init failed");
 				return false;
 			}
-			// (20/11/2026, temps-reel-realiste-15) LES REFLETS DANS L'ECRAN : postProcess.ssr (ForFilm, ForArchviz) ou
+			// (20/11/2026) LES REFLETS DANS L'ECRAN : postProcess.ssr (ForFilm, ForArchviz) ou
 			// NK_SSR=1 les demandent, NK_SSR=0 les coupe ; Vulkan et rendu en avant seulement (les bindings 32 a 35 du jeu
 			// global n'existent que sous Vulkan ; le rendu differe n'a pas la variante). La variante PBRSsr du nuanceur
 			// PBR s'enregistre ICI, avant que NkRender3D et le systeme de materiaux ne demandent « PBR ». Coupes : le
@@ -183,12 +197,12 @@ namespace nkentseu {
 				// par banc_ssr_decision.cpp) ; les lignes d'avant, gardees en commentaire pour memoire :
 				//   if (v && v[0] == '1') mCfg.postProcess.ssr = true;
 				//   else if (v && v[0] == '0') mCfg.postProcess.ssr = false;
-				//   const bool vulkan = mDevice->GetApi() == NkGraphicsApi::NK_GFX_API_VULKAN;
+				//   const bool vulkan = mDevice->GetApi() == NkGraphicsApi::NK_GraphicsApi_Vulkan;
 				// (01/12/2026, trr19) OpenGL, DX11 et DX12 aussi (NkSsrDorsalPossible : les jeux emules de NKRHI ont
 				// maintenant les bindings 32 a 35 ; le signe du Y vient de NkRender3D::SigneYEcran). Hors Vulkan, A LA
 				// DEMANDE seulement (NK_SSR=1) : la configuration seule (ForArchviz) ne les allume pas, pour que les rendus
 				// existants de ces dorsaux ne changent pas sans variable (question a Rodolf : le defaut partout). Avant :
-				//   mSsrActif = mCfg.postProcess.ssr && vulkan && !mCfg.deferred;
+				//   mSsrActive = mCfg.postProcess.ssr && vulkan && !mCfg.deferred;
 				//   const bool demandeExplicite = v && v[0] == '1';
 				// (02/12/2026, trr20) PAR DEFAUT SOUS DX11 AUSSI (arbitrage du coordinateur, par delegation de Rodolf, 02/12 :
 				// l'accord avec Vulkan y est de 1 % du signal, critere_ssr19) : la configuration (postProcess.ssr : ForFilm,
@@ -196,11 +210,11 @@ namespace nkentseu {
 				// defaut quand il passera sous 2 %, mesure) et DX12 (non mesure) : a la demande seulement (NK_SSR=1).
 				// PV3DE GARDE SON RENDU AU BIT, sur tous les dorsaux : sa configuration ne demande pas les reflets
 				// (postProcess.ssr faux, NkPatientRenderer.cpp), il ne passe donc pas par ce chemin ; et hors Vulkan les
-				// liaisons 32 a 35 ne s'ajoutent au jeu global que si les reflets sont actifs (DemandeLiaisonsSsr, dans
+				// liaisons 32 a 35 ne s'ajoutent au jeu global que si les reflets sont actifs (RequestSsrBindings, dans
 				// InitRender3D) : son jeu global reste celui d'avant. Avant (trr19) :
 				//   const bool dorsalOk = vulkan || (demandeExplicite && NkSsrDorsalPossible(mDevice->GetApi()));
-				//   mSsrActif = mCfg.postProcess.ssr && dorsalOk && !mCfg.deferred;
-				// La regle des dorsaux par defaut (Vulkan, DX11) est NkSsrParDefaut, dans NkSsrDecision.h.
+				//   mSsrActive = mCfg.postProcess.ssr && dorsalOk && !mCfg.deferred;
+				// La regle des dorsaux par defaut (Vulkan, DX11) est NkSsrDefaults, dans NkSsrDecision.h.
 				// NOTE (mesure du 02/12) : aucune application de production ne demande les reflets par sa configuration
 				// (NKCraft, NogeDemo, PV3DE : postProcess.ssr faux) ; seuls le palier ULTRA ou CINEMATIC, ForFilm et
 				// ForArchviz (differe : coupe) les demandent. Dans NKCraft, sous Vulkan comme sous DX11, c'est NK_SSR=1.
@@ -268,20 +282,24 @@ namespace nkentseu {
 			// Shadow + Environment doivent etre init AVANT Render3D pour que ce dernier
 			// puisse binder le ShadowUBO/atlas et les cubemaps IBL dans son frame set.
 			if (needsR3D) {
+				PomperChargement("rendu : avant l'etape 7 (ombres)");
 				logger.Info("[NkRendererImpl]  step 7: InitShadow\n");
 				if (!InitShadow())
 					return false;
 			}
 			if (needsR3D) {
+				PomperChargement("rendu : avant l'etape 8 (environnement)");
 				logger.Info("[NkRendererImpl]  step 8: InitEnvironment\n");
 				if (!InitEnvironment())
 					return false;
 			}
 			if (needsR3D) {
+				PomperChargement("rendu : avant l'etape 9 (rendu 3D)");
 				logger.Info("[NkRendererImpl]  step 9: InitRender3D\n");
 				if (!InitRender3D())
 					return false;
 			}
+			PomperChargement("rendu : apres l'etape 9");
 
 			// Planar reflection system (auto). Init apres Render3D + Materials.
 			// L'utilisateur enregistre des plans via GetPlanarReflection()->Register().
@@ -307,6 +325,7 @@ namespace nkentseu {
 					mRender3D->SetVoxelAO(mVoxelAO.Get());
 			}
 
+			PomperChargement("rendu : avant l'etape 10");
 			if (mCfg.Has(NK_SubsystemFlags_Text)) {
 				logger.Info("[NkRendererImpl]  step10: InitTextRenderer\n");
 				if (!InitTextRenderer())
@@ -400,9 +419,9 @@ namespace nkentseu {
 			// (02/12/2026, trr20) hors Vulkan, les liaisons des reflets dans le jeu global SEULEMENT s'ils sont actifs (decide
 			// dans Init, plus haut) ; avant Init, qui cree le jeu global ; a chaque creation (un rechargement passe ici aussi)
 			// (02/12/2026, trr22) ET si les reflets sont basculables (postProcess.ssrBasculable) sur un dorsal ou la
-			// configuration les allume (NkSsrParDefaut) : la bascule en cours de route ne change pas le jeu global. Avant :
-			//   mRender3D->DemandeLiaisonsSsr(mSsrActif);
-			mRender3D->DemandeLiaisonsSsr(mSsrActif || (mSsrBasculable && NkSsrParDefaut(mDevice->GetApi())));
+			// configuration les allume (NkSsrDefaults) : la bascule en cours de route ne change pas le jeu global. Avant :
+			//   mRender3D->RequestSsrBindings(mSsrActive);
+			mRender3D->RequestSsrBindings(mSsrActive || (mSsrBasculable && NkSsrDefaults(mDevice->GetApi())));
 			if (!mRender3D->Init(mDevice, mMeshSystem.Get(), mMaterials.Get(), mRenderGraph.Get(), mShadow.Get(),
 								 mEnvironment.Get(), mShaders.Get(), mResources.Get(), mCfg.framesInFlight)) {
 				mRender3D.Reset();
@@ -412,7 +431,7 @@ namespace nkentseu {
 			// (20/11/2026, trr16) la cible des reflets en seconde sortie de Geometry : avant toute creation de pipeline
 			if (mSsrMrt)
 				mRender3D->SetSsrMrt(true);
-			if (mSsrBasculable && mSsrActif && !mRender3D->LiaisonsSsrPresentes()) // (trr22) ne peut arriver : garde
+			if (mSsrBasculable && mSsrActive && !mRender3D->SsrBindingsPresent()) // (trr22) ne peut arriver : garde
 				logger.Error("[NkRendererImpl] reflets actifs sans les liaisons 32 a 35 du jeu global\n");
 			// Initialise la taille courante du Render3D à la résolution configurée :
 			// OnResize n'est appelé QUE sur un vrai changement de taille (cf. BeginFrame
@@ -515,7 +534,7 @@ namespace nkentseu {
 			}
 			mPostProcess->SetConfig(mCfg.postProcess);
 			// (20/11/2026, trr15) les passes de preparation des reflets dans l'ecran (sans nuanceur charge : a la demande)
-			if (mSsrActif)
+			if (mSsrActive)
 				mReflets.Init(mDevice, mShaders.Get(), mResources.Get());
 			return true;
 		}
@@ -615,10 +634,10 @@ namespace nkentseu {
 			mTAAHasPrev = false;
 			// (20/11/2026, trr15) meme regle pour les cibles des reflets dans l'ecran : neuves, donc vides
 			mSsrHasPrev = false;
-			mSsrHistValide = false; // (trr16) l'historique et le reflet resolu aussi
+			mSsrHistValid = false; // (trr16) l'historique et le reflet resolu aussi
 			mSsrResolu = false;
 			if (mRender3D)
-				mRender3D->CoupeSsr(); // la passe Geometry du graphe neuf les rendra, avec ses cibles
+				mRender3D->SsrCut(); // la passe Geometry du graphe neuf les rendra, avec ses cibles
 			// Compteur de rebuilds : un rebuild par frame passerait inapercu tout en
 			// desarmant en permanence les effets temporels (l'accumulation du TAA ne
 			// demarrerait jamais). On trace donc les premiers, puis par paliers.
@@ -863,9 +882,9 @@ namespace nkentseu {
 			}
 			if (aeExposure < 0.0001f)
 				aeExposure = 0.0001f;
-			// (09/12/2026, hall-temps-reel-5) le halo du traceur (bloomRayonTraceur > 0) : le seuil en lumiere exposee
+			// (09/12/2026) le halo du traceur (tracerBloomRadius > 0) : le seuil en lumiere exposee
 			const float thr = mCfg.postProcess.bloomThreshold *
-							  (mCfg.postProcess.bloomRayonTraceur > 0.f ? 1.f : renderer::kNkAcesWhitePoint) / aeExposure;
+							  (mCfg.postProcess.tracerBloomRadius > 0.f ? 1.f : renderer::kNkAcesWhitePoint) / aeExposure;
 
 			// [MESURE cas4 — TEMPORAIRE, a retirer apres le run de Rodolf]
 			// On ne trace QUE les transitions (>1 % d'ecart) : la fonction est
@@ -899,20 +918,20 @@ namespace nkentseu {
 		// Construit un graphe de rendu opt-in en fonction des sous-systemes actifs.
 		// Si l'utilisateur a desactive RENDER3D, on n'ajoute ni Shadow ni Geometry.
 		// Si POST_PROCESS est off, on ecrit Geometry directement dans Swapchain.
-		// (09/12/2026, hall-temps-reel-5) LE HALO DU TRACEUR (NkPostConfig::bloomRayonTraceur) : l'eparpillement de la
+		// (09/12/2026) LE HALO DU TRACEUR (NkPostConfig::tracerBloomRadius) : l'eparpillement de la
 		// remontee `niveau` (0 : mip1 -> mip0 ; 4 : mip5 -> mip4) pour que les six niveaux pesent ce que pesent trois
 		// gaussiennes r, 2r, 4r (0,5 0,3 0,2 ; r = rayon x hauteur, NkFinitionImage::Halo). Chaque gaussienne va aux deux
 		// niveaux dont le sigma equivalent l'encadre, en log2 ; ces sigmas sont ceux de la chaine (13 prises, tente 3x3)
 		// mesures sur une impulsion a 1080 de large (outils\halo_sim.py du chantier : la marge cumulee de la regle suit
 		// celle du traceur a 1 % pres, de 1 a 128 px) et suivent la largeur rendue. Poids w_k -> eparpillement :
 		// w_0 = 1 - s_0, w_k = s_0 ... s_(k-1) (1 - s_k), w_5 = s_0 ... s_4.
-		static float NkBloomEparpillementTraceur(int niveau, float32 rayon, uint32 renduW, uint32 renduH) {
+		static float NkTracerBloomScatter(int niveau, float32 radius, uint32 renderW, uint32 renderH) {
 			static const float32 kSigma1080[6] = {1.12f, 3.86f, 8.39f, 15.92f, 31.26f, 71.05f};
 			float32 w[6] = {0.f, 0.f, 0.f, 0.f, 0.f, 0.f}, l[6];
-			const float32 echelle = (float32)(renduW > 0u ? renduW : 1u) / 1080.f;
+			const float32 scale = (float32)(renderW > 0u ? renderW : 1u) / 1080.f;
 			for (int k = 0; k < 6; ++k)
-				l[k] = math::NkLog2(kSigma1080[k] * echelle);
-			const float32 r0 = math::NkMax(0.5f, rayon * (float32)renduH);
+				l[k] = math::NkLog2(kSigma1080[k] * scale);
+			const float32 r0 = math::NkMax(0.5f, radius * (float32)renderH);
 			const float32 sg[3] = {r0, 2.f * r0, 4.f * r0}, pds[3] = {0.5f, 0.3f, 0.2f};
 			for (int j = 0; j < 3; ++j) {
 				const float32 t = math::NkLog2(sg[j]);
@@ -929,11 +948,11 @@ namespace nkentseu {
 					w[k + 1] += pds[j] * f;
 				}
 			}
-			float32 reste = 1.f, s = 1.f; // reste = s_0 ... s_(k-1)
+			float32 remaining = 1.f, s = 1.f; // reste = s_0 ... s_(k-1)
 			for (int k = 0; k <= niveau && k < 5; ++k) {
-				s = reste > 1e-6f ? 1.f - w[k] / reste : 1.f;
+				s = remaining > 1e-6f ? 1.f - w[k] / remaining : 1.f;
 				s = s < 0.f ? 0.f : (s > 1.f ? 1.f : s);
-				reste *= s;
+				remaining *= s;
 			}
 			return s;
 		}
@@ -954,7 +973,7 @@ namespace nkentseu {
 			return sOn;
 		}
 
-		// (24/12/2026, nogee-materiaux-2, lot 6) NK_VFX_REACTIF=0 : pas de masque « réactif » des particules pour le TAA
+		// (24/12/2026, lot 6) NK_VFX_REACTIF=0 : pas de masque « réactif » des particules pour le TAA
 		// (l'interrupteur et la contre-épreuve). Lu une fois, comme NK_MOTION : BuildDefaultRenderGraph et BeginFrame
 		// doivent lire la même valeur, sinon BeginFrame rebâtirait le graphe à chaque image.
 		static bool NkVfxReactifPermis() {
@@ -992,14 +1011,14 @@ namespace nkentseu {
 			return sAmp;
 		}
 
-		// (28/11/2026, noge-realisme-2) L'ORIGINE FLOTTANTE (NkRenderer::DecalerHistorique) : les matrices de l'image
+		// (28/11/2026) L'ORIGINE FLOTTANTE (NkRenderer::DecalerHistorique) : les matrices de l'image
 		// d'avant passent dans le nouveau repere de rendu, VP' = VP x Translation(d). NK_NOGE_HISTORIQUE_RECALE=0 (lue par
 		// Noge, qui n'appelle alors pas) : la contre-epreuve.
 		void NkRendererImpl::DecalerHistorique(const math::NkVec3f &d) {
 			const NkMat4f t = NkMat4f::Translation(d);
 			mTAAPrevViewProj = mTAAPrevViewProj * t;
 			mSsrPrevViewProj = mSsrPrevViewProj * t;
-			mSsrVPAvant = mSsrVPAvant * t;
+			mSsrPreviousVP = mSsrPreviousVP * t;
 			if (mRender3D)
 				mRender3D->DecalerHistorique(d);
 		}
@@ -1027,8 +1046,8 @@ namespace nkentseu {
 			// simple et sa resolution de profondeur est laissee au pilote : pas « la plus proche ») ;
 			// les autres dorsaux (DX12, Metal, OpenGL ES) : pas eprouves, 1x
 			const NkGraphicsApi api = mDevice->GetApi();
-			if (api != NkGraphicsApi::NK_GFX_API_DX11 && api != NkGraphicsApi::NK_GFX_API_VULKAN &&
-				api != NkGraphicsApi::NK_GFX_API_OPENGL) {
+			if (api != NkGraphicsApi::NK_GraphicsApi_DX11 && api != NkGraphicsApi::NK_GraphicsApi_Vulkan &&
+				api != NkGraphicsApi::NK_GraphicsApi_OpenGL) {
 				logger.Info("[NkRenderer] MSAA x{0} demande : pas eprouve sur ce dorsal, 1x\n", n);
 				return 1;
 			}
@@ -1055,15 +1074,15 @@ namespace nkentseu {
 			static bool sLu = false;
 			if (!sLu) {
 				sLu = true;
-				const char *const noms[8] = {"NK_SSR_EPAISSEUR", "NK_SSR_DISTANCE", "NK_SSR_SONDE", "NK_SSR_SIGNE",
+				const char *const names[8] = {"NK_SSR_EPAISSEUR", "NK_SSR_DISTANCE", "NK_SSR_SONDE", "NK_SSR_SIGNE",
 											 "NK_SSR_ALTERNE", "NK_SSR_MIROIR_X", "NK_SSR_POIDS", "NK_SSR_PHASE_FIXE"};
-				// (02/12/2026, trr20) NkLireReelSigne (NkLireReel.h, au bit comme atof sur un texte bien forme ; banc
+				// (02/12/2026, trr20) NkReadSignedReal (NkReadReal.h, au bit comme atof sur un texte bien forme ; banc
 				// banc_lire_reel.cpp) au lieu de la bibliotheque C ; un texte qui n'est pas un reel laisse le defaut (atof
 				// rendait 0). Avant :
 				//   if (const char *v = env::GetEnvVar(noms[k])) if (v[0]) sVal[k] = (float32)atof(v);
 				for (uint32 k = 0; k < 8u; ++k) {
 					float32 lu = 0.f;
-					if (NkLireReelSigne(env::GetEnvVar(noms[k]), lu))
+					if (NkReadSignedReal(env::GetEnvVar(names[k]), lu))
 						sVal[k] = lu;
 				}
 			}
@@ -1075,7 +1094,7 @@ namespace nkentseu {
 		// R4) : sous OpenGL, le reflet seul avec -1 s'ecarte de celui de Vulkan de 6,13 (44 % du signal), avec +1 de 1,03
 		// (7 %). Les cibles de la scene sont dans le meme sens sur les quatre dorsaux (la geometrie OpenGL est retournee
 		// a la compilation, flip_vert_y) ; seul le VS plein ecran du ciel ne l'est pas. Le signe est donc NK_SSR_SIGNE seul,
-		// comme avant ; la ligne du 1er jet, gardee : return (r3d ? r3d->SigneYEcran() : 1.f) * NkSsrReglage(3);
+		// comme avant ; la ligne du 1er jet, gardee : return (r3d ? r3d->ScreenYSign() : 1.f) * NkSsrReglage(3);
 		static float32 NkSsrSigneY(const NkRender3D *r3d) {
 			(void)r3d;
 			return NkSsrReglage(3);
@@ -1083,18 +1102,18 @@ namespace nkentseu {
 
 		// (trr16) le bloc des passes SsrTrace / SsrResolve / SsrStore (Include/NkSsrPasse.glsli), pour l'image COURANTE
 		// (mSsrPrevViewProj vient d'etre pose par SsrPrep) ; passe2.x (historique) et .z (copie) : a l'appelant
-		void NkRendererImpl::RemplirBlocSsr(NkRefletsEcran::BlocPasse &b) const {
+		void NkRendererImpl::FillSsrBlock(NkScreenReflections::PassBlock &b) const {
 			const NkMat4f &proj = mRender3D->GetRenderProj();
 			b.ssrPrevViewProj = mSsrPrevViewProj;
 			b.invViewProj = mSsrPrevViewProj.Inverse();
-			b.vpAvant = mSsrVPAvant;
+			b.vpBefore = mSsrPreviousVP;
 			b.ssrParams = NkVec4f{1.f, NkSsrSigneY(mRender3D.Get()), NkSsrReglage(0), NkSsrReglage(1)}; // (trr19) le signe
-			// (25/11/2026, trr18) RenduW / RenduH : la taille calculee sous E1, mCfg.width / height sinon
-			b.ssrParams2 = NkVec4f{0.05f, NkSsrReglage(5), proj[1][1] * 0.5f * (float32)RenduH(), 0.f};
-			b.viewport[0] = (float32)RenduW();
-			b.viewport[1] = (float32)RenduH();
-			b.demi[0] = (float32)NkRefletsEcran::TailleDemi(RenduW());
-			b.demi[1] = (float32)NkRefletsEcran::TailleDemi(RenduH());
+			// (25/11/2026, trr18) RenderW / RenderH : la taille calculee sous E1, mCfg.width / height sinon
+			b.ssrParams2 = NkVec4f{0.05f, NkSsrReglage(5), proj[1][1] * 0.5f * (float32)RenderH(), 0.f};
+			b.viewport[0] = (float32)RenderW();
+			b.viewport[1] = (float32)RenderH();
+			b.half[0] = (float32)NkScreenReflections::HalfSize(RenderW());
+			b.half[1] = (float32)NkScreenReflections::HalfSize(RenderH());
 			// le centre de la camera : le point que la viewProj envoie a l'infini (clip w = 0, x = y = 0), jitter compris
 			const NkVec4f c = b.invViewProj * NkVec4f{0.f, 0.f, 1.f, 0.f};
 			const float32 cw = (c.w > 1e-20f || c.w < -1e-20f) ? c.w : 1.f;
@@ -1103,9 +1122,9 @@ namespace nkentseu {
 			// (15 h 20) en mode film, la phase suit la SOUS-IMAGE (NkFilm().k, que l'application remet a 0 a chaque image de
 			// sortie) et non le compte d'images depuis le lancement : deux courses de la meme liste rendent la meme image
 			// (p_on contre p_on5 : 4,7 % de pixels differents avec la phase libre)
-			const NkFilmRendu &filmSsr = NkFilm();
-			const uint32 compteSsr = filmSsr.actif ? (uint32)(filmSsr.k > 0 ? filmSsr.k : 0) : mSsrPhase;
-			const uint32 ph = NkSsrReglage(7) > 0.5f ? 0u : (compteSsr % 4u);
+			const NkRenderFilm &filmSsr = NkFilm();
+			const uint32 ssrCount = filmSsr.active ? (uint32)(filmSsr.k > 0 ? filmSsr.k : 0) : mSsrPhase;
+			const uint32 ph = NkSsrReglage(7) > 0.5f ? 0u : (ssrCount % 4u);
 			b.passe = NkVec4f{kPhase[ph][0], kPhase[ph][1], proj[2][2], proj[3][2]};
 			b.passe2 = NkVec4f{0.f, NkSsrReglage(6), 0.f, 0.f};
 		}
@@ -1138,31 +1157,31 @@ namespace nkentseu {
 			const bool hasVFX = (mVFX.Get() != nullptr);
 			const bool hasOverlay = (mOverlay.Get() != nullptr);
 
-			// ── (25/11/2026, temps-reel-realiste-18) E1, L'AGRANDISSEMENT TEMPOREL (plan du rendu § 14.5) ─────────────
+			// ── (25/11/2026) E1, L'AGRANDISSEMENT TEMPOREL (plan du rendu § 14.5) ─────────────
 			// NK_AGRANDIR=<e> (NkTAAVersion.h) : la scene (profondeur, G-buffer, HDR, reflets, vecteurs, SSAO, halo,
 			// tonemap) est rendue a e fois la taille affichee ; la passe du TAA devient E1 (nuanceur PP_TAAU) et ecrit la
 			// taille affichee. Il faut le TAA v2, la 3D, le post-traitement et pas le mode film (qui a sa propre moyenne).
 			// Sans la variable : rw x rh == mCfg.width x height, chaque cible et chaque passe sont celles d'avant.
 			{
-				const float32 e = NkAgrandirEchelle();
-				bool actif = e > 0.f && has3D && hasPP && !mFilmDansGraphe && mPostProcess && mPostProcess->IsTAAEnabled();
-				if (actif && !mPostProcess->EnsureTAAUShader()) {
+				const float32 e = NkUpscaleScale();
+				bool active = e > 0.f && has3D && hasPP && !mFilmInGraph && mPostProcess && mPostProcess->IsTAAEnabled();
+				if (active && !mPostProcess->EnsureTAAUShader()) {
 					logger.Info("[E1] REPLI : le nuanceur PP_TAAU manque, le TAA natif reste ({0}x{1})\n", mCfg.width,
 								mCfg.height);
-					actif = false;
+					active = false;
 				}
-				mAgrandirActif = actif;
-				mRenduW = actif ? NkAgrandirTaille(mCfg.width, e) : mCfg.width;
-				mRenduH = actif ? NkAgrandirTaille(mCfg.height, e) : mCfg.height;
-				const uint32 phases = actif ? NkAgrandirPhases(e) : 8u;
+				mUpscaleActive = active;
+				mRenderW = active ? NkUpscaleSize(mCfg.width, e) : mCfg.width;
+				mRenderH = active ? NkUpscaleSize(mCfg.height, e) : mCfg.height;
+				const uint32 phases = active ? NkAgrandirPhases(e) : 8u;
 				if (mRender3D)
-					mRender3D->SetTailleRendu(actif ? mRenduW : 0u, actif ? mRenduH : 0u, phases);
+					mRender3D->SetRenderSize(active ? mRenderW : 0u, active ? mRenderH : 0u, phases);
 				if (e > 0.f)
 					logger.Info("[E1] {0} : rendu {1}x{2}, affiche {3}x{4}, gigue {5} phases\n",
-								actif ? "ACTIF" : "INACTIF (TAA, 3D, post-traitement ou film)", mRenduW, mRenduH,
+								active ? "ACTIF" : "INACTIF (TAA, 3D, post-traitement ou film)", mRenderW, mRenderH,
 								mCfg.width, mCfg.height, phases);
 			}
-			// (trr18) dans la suite, RenduW() / RenduH() = la taille de la SCENE ; mCfg.width / height = l'affichee
+			// (trr18) dans la suite, RenderW() / RenderH() = la taille de la SCENE ; mCfg.width / height = l'affichee
 
 			// Swapchain (toujours imported — c'est l'output final de la frame).
 			// Si une cible finale externe est fournie (viewport editeur sur device
@@ -1180,10 +1199,10 @@ namespace nkentseu {
 			NkGraphResId mainColor = colorId;
 			NkGraphResId mainDepth = NK_INVALID_RES_ID;
 			if (has3D) {
-				mainDepth = g.CreateTransient("MainDepth", NkTextureDesc::DepthStencil(RenduW(), RenduH()));
+				mainDepth = g.CreateTransient("MainDepth", NkTextureDesc::DepthStencil(RenderW(), RenderH()));
 				if (hasPP) {
 					mainColor = g.CreateTransient(
-						"HDR", NkTextureDesc::RenderTarget(RenduW(), RenduH(), NkGPUFormat::NK_GPUFormat_RGBA16_Float));
+						"HDR", NkTextureDesc::RenderTarget(RenderW(), RenderH(), NkGPUFormat::NK_GPUFormat_RGBA16_Float));
 				}
 			}
 
@@ -1192,7 +1211,7 @@ namespace nkentseu {
 			// gere son BeginRenderPass / EndRenderPass en interne. Cette passe
 			// est juste un point d'ordonnancement — le RenderGraph ne touche pas
 			// au RenderPass automatique (pas de SetColor/SetDepth declares).
-			// (19/12/2026, rendu-tr-socle-13) A2 (PLAN outils-rendu-tr § 2.a), L'ATLAS D'OMBRES DANS LE GRAPHE : importe
+			// (19/12/2026) A2 (PLAN outils-rendu-tr § 2.a), L'ATLAS D'OMBRES DANS LE GRAPHE : importe
 			// (« ShadowAtlas », SHADER_READ, l'etat ou RenderAllShadows le laisse toujours : sa propre barriere apres sa passe,
 			// ou rien quand tout est en cache), declare ECRIT par le rappel de « Shadows » (WritesExterne, aucune barriere
 			// ajoutee) et LU par les passes qui eclairent (Geometry, DeferredLight, ForwardRest). Le graphe voit l'arete et
@@ -1202,10 +1221,10 @@ namespace nkentseu {
 			// le graphe elimine « Shadows », l'atlas n'est plus ecrit, les ombres portees disparaissent.
 			NkGraphResId atlasOmbres = NK_INVALID_RES_ID;
 			if (hasShadow) {
-				static const bool kOmbresHors = env::GetEnvVar("NK_GRAPHE_OMBRES_HORS") != nullptr;
+				static const bool kShadowsOutside = env::GetEnvVar("NK_GRAPHE_OMBRES_HORS") != nullptr;
 				static const bool kOmbresMutation = env::GetEnvVar("NK_GRAPHE_OMBRES_MUTATION") != nullptr;
 				const NkTextureHandle atlas = mShadow->GetAtlasTexture();
-				if (kOmbresHors || !atlas.IsValid()) {
+				if (kShadowsOutside || !atlas.IsValid()) {
 					g.AddPass("Shadows", NkPassType::NK_PassType_Shadow)
 						.SetAlwaysExecute(true) // outputs hors-graph (FBO interne au ShadowSystem)
 						.Execute([this](NkICommandBuffer *cmd) { mShadow->RenderAllShadows(cmd); });
@@ -1232,11 +1251,11 @@ namespace nkentseu {
 			NkGraphResId ssrPasseIds[4] = {NK_INVALID_RES_ID, NK_INVALID_RES_ID, NK_INVALID_RES_ID, NK_INVALID_RES_ID};
 			if (useDeferred) {
 				NkGraphResId gbufA = g.CreateTransient(
-					"GBufAlbedo", NkTextureDesc::RenderTarget(RenduW(), RenduH(), NkGPUFormat::NK_GPUFormat_RGBA8_Unorm));
+					"GBufAlbedo", NkTextureDesc::RenderTarget(RenderW(), RenderH(), NkGPUFormat::NK_GPUFormat_RGBA8_Unorm));
 				NkGraphResId gbufN = g.CreateTransient(
-					"GBufNormal", NkTextureDesc::RenderTarget(RenduW(), RenduH(), NkGPUFormat::NK_GPUFormat_RGBA16_Float));
+					"GBufNormal", NkTextureDesc::RenderTarget(RenderW(), RenderH(), NkGPUFormat::NK_GPUFormat_RGBA16_Float));
 				NkGraphResId gbufE = g.CreateTransient(
-					"GBufEmissive", NkTextureDesc::RenderTarget(RenduW(), RenduH(), NkGPUFormat::NK_GPUFormat_RGBA16_Float));
+					"GBufEmissive", NkTextureDesc::RenderTarget(RenderW(), RenderH(), NkGPUFormat::NK_GPUFormat_RGBA16_Float));
 
 				auto &geom = g.AddPass("DeferredGeom", NkPassType::NK_PassType_Geometry);
 				geom.SetColor(0, gbufA, NkLoadOp::NK_LoadOp_Clear, {0.f, 0.f, 0.f, 0.f})
@@ -1250,7 +1269,7 @@ namespace nkentseu {
 				lit.Reads(gbufN);
 				lit.Reads(gbufE);
 				lit.Reads(mainDepth);
-				if (atlasOmbres != NK_INVALID_RES_ID) // (19/12/2026, rendu-tr-socle-13) A2 : l'eclairage lit l'atlas
+				if (atlasOmbres != NK_INVALID_RES_ID) // (19/12/2026) A2 : l'eclairage lit l'atlas
 					lit.Reads(atlasOmbres);
 				// LA COULEUR DE FOND DEMANDEE, pas une valeur ecrite en dur.
 				// C'est cette passe qui efface la cible en rendu DIFFERE :
@@ -1274,7 +1293,7 @@ namespace nkentseu {
 				auto &fwd = g.AddPass("ForwardRest", NkPassType::NK_PassType_Geometry);
 				fwd.SetColor(0, mainColor, NkLoadOp::NK_LoadOp_Load)
 					.SetDepth(mainDepth, NkLoadOp::NK_LoadOp_Load);
-				if (atlasOmbres != NK_INVALID_RES_ID) // (19/12/2026, rendu-tr-socle-13) A2 : les transparents lisent l'atlas
+				if (atlasOmbres != NK_INVALID_RES_ID) // (19/12/2026) A2 : les transparents lisent l'atlas
 					fwd.Reads(atlasOmbres);
 				fwd.Execute([this](NkICommandBuffer *cmd) { mRender3D->FlushForwardRest(cmd); });
 			} else if (has3D) {
@@ -1284,19 +1303,19 @@ namespace nkentseu {
 				// Seulement en forward avec post-traitement (sans HDR transient, la passe ecrit dans la chaine
 				// d'echange, qui n'a pas d'echantillons) ; 1 (le defaut) : le graphe d'avant, a l'identique.
 				const uint32 ms = MsaaEffectif(hasPP);
-				mMsaaActif = ms;
+				mMsaaActive = ms;
 				if (ms > 1) {
-					NkTextureDesc cd = NkTextureDesc::RenderTarget(RenduW(), RenduH(), NkGPUFormat::NK_GPUFormat_RGBA16_Float);
+					NkTextureDesc cd = NkTextureDesc::RenderTarget(RenderW(), RenderH(), NkGPUFormat::NK_GPUFormat_RGBA16_Float);
 					cd.samples = (NkSampleCount)ms;
 					cd.debugName = "HDR_MS";
-					NkTextureDesc dd = NkTextureDesc::DepthStencil(RenduW(), RenduH());
+					NkTextureDesc dd = NkTextureDesc::DepthStencil(RenderW(), RenderH());
 					dd.samples = (NkSampleCount)ms;
 					dd.debugName = "MainDepth_MS";
 					const NkGraphResId hdrMS = g.CreateTransient("HDR_MS", cd);
 					const NkGraphResId depthMS = g.CreateTransient("MainDepth_MS", dd);
 					auto &geom = g.AddPass("Geometry", NkPassType::NK_PassType_Geometry);
 					geom.SetColor(0, hdrMS, NkLoadOp::NK_LoadOp_Clear, mClearColor).SetDepth(depthMS, NkLoadOp::NK_LoadOp_Clear, 1.f);
-					if (atlasOmbres != NK_INVALID_RES_ID) // (19/12/2026, rendu-tr-socle-13) A2 : la scene lit l'atlas
+					if (atlasOmbres != NK_INVALID_RES_ID) // (19/12/2026) A2 : la scene lit l'atlas
 						geom.Reads(atlasOmbres);
 					geom.Execute([this](NkICommandBuffer *cmd) { mRender3D->Flush(cmd); });
 					auto &rs = g.AddPass("MSAA_Resolve", NkPassType::NK_PassType_Post_Process);
@@ -1310,14 +1329,14 @@ namespace nkentseu {
 																	mRenderGraph->GetPassRenderPass("MSAA_Resolve"));
 					});
 				} else {
-					if (mSsrActif && hasPP && mainColor != colorId && mainDepth != NK_INVALID_RES_ID) {
-						static const char *const kNomsSsr[4] = {"SsrCouleur", "SsrNiv1", "SsrNiv2", "SsrNiv3"};
+					if (mSsrActive && hasPP && mainColor != colorId && mainDepth != NK_INVALID_RES_ID) {
+						static const char *const kSsrNames[4] = {"SsrCouleur", "SsrNiv1", "SsrNiv2", "SsrNiv3"};
 						for (uint32 n = 0; n < 4u; ++n) {
-							auto sd = NkTextureDesc::RenderTarget(NkRefletsEcran::TailleNiveau(RenduW(), n),
-																  NkRefletsEcran::TailleNiveau(RenduH(), n),
+							auto sd = NkTextureDesc::RenderTarget(NkScreenReflections::LevelSize(RenderW(), n),
+																  NkScreenReflections::LevelSize(RenderH(), n),
 																  NkGPUFormat::NK_GPUFormat_RGBA16_Float);
-							sd.debugName = kNomsSsr[n];
-							ssrIds[n] = g.CreateTransient(kNomsSsr[n], sd);
+							sd.debugName = kSsrNames[n];
+							ssrIds[n] = g.CreateTransient(kSsrNames[n], sd);
 						}
 						if (ssrIds[0] == NK_INVALID_RES_ID || ssrIds[1] == NK_INVALID_RES_ID || ssrIds[2] == NK_INVALID_RES_ID ||
 							ssrIds[3] == NK_INVALID_RES_ID)
@@ -1325,13 +1344,13 @@ namespace nkentseu {
 						// (trr16) la passe a part : la pre-passe (pleine), la marche (DEMI-resolution), le resultat et
 						// l'historique (pleins) ; tous RGBA16F. Une cible manque : pas de reflet du tout (le chemin d'avant).
 						if (mSsrPasse && ssrIds[0] != NK_INVALID_RES_ID) {
-							static const char *const kNomsPasse[4] = {"SsrGeo", "SsrTrace", "SsrRes", "SsrHist"};
+							static const char *const kPassNames[4] = {"SsrGeo", "SsrTrace", "SsrRes", "SsrHist"};
 							for (uint32 n = 0; n < 4u; ++n) {
-								const uint32 tw = n == 1u ? NkRefletsEcran::TailleDemi(RenduW()) : RenduW();
-								const uint32 th = n == 1u ? NkRefletsEcran::TailleDemi(RenduH()) : RenduH();
+								const uint32 tw = n == 1u ? NkScreenReflections::HalfSize(RenderW()) : RenderW();
+								const uint32 th = n == 1u ? NkScreenReflections::HalfSize(RenderH()) : RenderH();
 								auto pdsc = NkTextureDesc::RenderTarget(tw, th, NkGPUFormat::NK_GPUFormat_RGBA16_Float);
-								pdsc.debugName = kNomsPasse[n];
-								ssrPasseIds[n] = g.CreateTransient(kNomsPasse[n], pdsc);
+								pdsc.debugName = kPassNames[n];
+								ssrPasseIds[n] = g.CreateTransient(kPassNames[n], pdsc);
 								if (ssrPasseIds[n] == NK_INVALID_RES_ID)
 									ssrIds[0] = NK_INVALID_RES_ID;
 							}
@@ -1340,9 +1359,9 @@ namespace nkentseu {
 					auto &geom = g.AddPass("Geometry", NkPassType::NK_PassType_Geometry);
 					geom.SetColor(0, mainColor, NkLoadOp::NK_LoadOp_Clear, mClearColor)
 						.SetDepth(mainDepth, NkLoadOp::NK_LoadOp_Clear, 1.f);
-					if (atlasOmbres != NK_INVALID_RES_ID) // (19/12/2026, rendu-tr-socle-13) A2 : la scene lit l'atlas
+					if (atlasOmbres != NK_INVALID_RES_ID) // (19/12/2026) A2 : la scene lit l'atlas
 						geom.Reads(atlasOmbres);
-					// (19/12/2026, rendu-tr-socle-13) PERIME depuis A2 : l'atlas est de nouveau dans le graphe (« ShadowAtlas »,
+					// (19/12/2026) PERIME depuis A2 : l'atlas est de nouveau dans le graphe (« ShadowAtlas »,
 					// lu ci-dessus) ; le texte d'avant reste vrai pour NK_GRAPHE_OMBRES_HORS=1 :
 					// shadowId n'est plus dans le graph (NkShadowSystem gere son atlas
 					// hors-graph). Le sequencing Shadows->Geometry est garanti par
@@ -1363,13 +1382,13 @@ namespace nkentseu {
 							if (mRender3D) {
 								const NkTextureHandle tCoul = mRenderGraph->GetResourceTexture(s0);
 								const NkTextureHandle tHist = mRenderGraph->GetResourceTexture(sHist);
-								const NkTextureHandle ciblesSsr[4] = {tCoul, tHist, tCoul, tCoul};
+								const NkTextureHandle ssrTargets[4] = {tCoul, tHist, tCoul, tCoul};
 								NkSsrAvancerAlternance();
 								const NkVec4f parSsr1{(mSsrResolu && !sSsrEteintParAlternance) ? 1.f : 0.f,
 													  NkSsrSigneY(mRender3D.Get()), // (trr19) le signe du dorsal
 													  NkSsrReglage(0), NkSsrReglage(1)};
 								const NkVec4f parSsr2{0.05f, 0.f, 0.f, NkSsrReglage(2)};
-								mRender3D->SetSsr(ciblesSsr, mSsrPrevViewProj, parSsr1, parSsr2);
+								mRender3D->SetSsr(ssrTargets, mSsrPrevViewProj, parSsr1, parSsr2);
 								mRender3D->SetSsrGeo(!mSsrMrt && !sSsrEteintParAlternance);
 							}
 							mRender3D->Flush(cmd);
@@ -1381,7 +1400,7 @@ namespace nkentseu {
 						const NkGraphResId s0 = ssrIds[0], s1 = ssrIds[1], s2 = ssrIds[2], s3 = ssrIds[3];
 						geom.Execute([this, s0, s1, s2, s3](NkICommandBuffer *cmd) {
 							if (mRender3D) {
-								const NkTextureHandle ciblesSsr[4] = {
+								const NkTextureHandle ssrTargets[4] = {
 									mRenderGraph->GetResourceTexture(s0), mRenderGraph->GetResourceTexture(s1),
 									mRenderGraph->GetResourceTexture(s2), mRenderGraph->GetResourceTexture(s3)};
 								// .y = +1 : la fenetre d'affichage Vulkan est retournee (NkViewport::flipY), le haut de l'image
@@ -1391,15 +1410,15 @@ namespace nkentseu {
 								const NkVec4f parSsr1{(mSsrHasPrev && !sSsrEteintParAlternance) ? 1.f : 0.f,
 													  NkSsrSigneY(mRender3D.Get()), // (trr19) le signe du dorsal
 													  NkSsrReglage(0), NkSsrReglage(1)};
-								const NkVec4f parSsr2{0.05f, NkSsrReglage(5), projSsr[1][1] * 0.5f * (float32)RenduH(), NkSsrReglage(2)};
-								mRender3D->SetSsr(ciblesSsr, mSsrPrevViewProj, parSsr1, parSsr2);
+								const NkVec4f parSsr2{0.05f, NkSsrReglage(5), projSsr[1][1] * 0.5f * (float32)RenderH(), NkSsrReglage(2)};
+								mRender3D->SetSsr(ssrTargets, mSsrPrevViewProj, parSsr1, parSsr2);
 							}
 							mRender3D->Flush(cmd);
 						});
 					}
 				}
 				if (mRender3D)
-					mRender3D->SetSceneSamples(mMsaaActif);
+					mRender3D->SetSceneSamples(mMsaaActive);
 			}
 
 			// ── VECTEURS DE MOUVEMENT PAR PIXEL (17/09/2026) ──────────────────
@@ -1424,35 +1443,35 @@ namespace nkentseu {
 			// (NkTAAVersion.h), la passe suit le TAA : sans elle, un objet qui bouge se reprojette par la profondeur
 			// comme s'il etait immobile, et seule la borne de l'historique limite sa traine. NK_TAA_V1=1 garde la
 			// condition d'avant (NK_MOTION seul), pour que la contre-epreuve soit le chemin d'avant entier.
-			const bool motionPourTAA = NkTAAVersion2() && mPostProcess && mPostProcess->IsTAAEnabled();
+			const bool motionForTAA = NkTAAVersion2() && mPostProcess && mPostProcess->IsTAAEnabled();
 			NkGraphResId motionId = NK_INVALID_RES_ID;
-			// (02/12/2026, temps-reel-realiste-28) LE MASQUE DU FEUILLAGE pour le TAA du feuillage (bit 8192 des variantes,
-			// NkPostProcessStack::TAAMasqueFeuillage ; la demande de noge-rendu-8) : la cible passe en RGBA16F et la passe y
+			// (02/12/2026) LE MASQUE DU FEUILLAGE pour le TAA du feuillage (bit 8192 des variantes,
+			// NkPostProcessStack::TAAFoliageMask ; une demande de Noge) : la cible passe en RGBA16F et la passe y
 			// range le masque en .b (NkRender3D::FlushMotionVectors). Sans lui (le defaut) : RG16F et la passe d'avant, au bit.
-			const bool masqueFeuillage = motionPourTAA && mPostProcess->TAAMasqueFeuillage();
-			// (24/12/2026, nogee-materiaux-2, lot 6) LE MASQUE « RÉACTIF » DES PARTICULES : sous le TAA v2, quand des particules
+			const bool foliageMask = motionForTAA && mPostProcess->TAAFoliageMask();
+			// (24/12/2026, lot 6) LE MASQUE « RÉACTIF » DES PARTICULES : sous le TAA v2, quand des particules
 			// vivent, la cible passe aussi en RGBA16F (la passe du mouvement prend le chemin du masque : .rg le vecteur, .b le
 			// feuillage, .a = 0) et la passe « VfxReactif » (après « VFX », plus bas) écrit en .a moins la réactivité des
 			// particules plus minces que deux pixels ; pp_taa.frag.nksl y relève le poids de l'image courante. Sans particule
 			// vivante, ou sous NK_VFX_REACTIF=0 (l'interrupteur et la contre-épreuve) : RG16F et la passe d'avant, au bit.
 			// Le graphe n'est bâti qu'au démarrage et aux changements (taille, options) : au démarrage aucune particule ne vit.
 			// La première image où des particules vivent le rebâtit donc une fois (BeginFrame, « même aplomb » que l'encre
-			// du rendu dessiné) ; mMasqueReactifPose rend la décision collante pour la suite.
+			// du rendu dessiné) ; mReactiveMaskSet rend la décision collante pour la suite.
 			// (première version, mesurée inerte le 24/12 vers 08 h 25 : le graphe bâti sans particule ne la posait jamais ;
 			// deuxième, inerte vers 09 h 05 : GetActiveParticleCount reste à 0 quand l'appelant avance son stockage, d'où
 			// ADesInstancesADessiner, le critère même de la passe VFX)
 			// const char *envReactif = env::GetEnvVar("NK_VFX_REACTIF");
 			// const bool reactifPermis = !(envReactif && envReactif[0] == '0');
-			// const bool masqueReactif =
-			// 	reactifPermis && motionPourTAA && hasVFX && mVFX->GetActiveParticleCount() > 0u;
-			const bool masqueReactif = NkVfxReactifPermis() && motionPourTAA && hasVFX &&
-									   (mMasqueReactifPose || mVFX->ADesInstancesADessiner());
-			mMasqueReactifPose = masqueReactif;
-			if (has3D && mainDepth != NK_INVALID_RES_ID && (NkMotionEnabledEnv() || motionPourTAA)) {
-				// auto mdesc = NkTextureDesc::RenderTarget(RenduW(), RenduH(), NkGPUFormat::NK_GPUFormat_RG16_Float); // (avant trr28)
-				// (lot 6) RGBA16F aussi sous le masque réactif ; avant : masqueFeuillage seul
-				auto mdesc = NkTextureDesc::RenderTarget(RenduW(), RenduH(),
-														 (masqueFeuillage || masqueReactif) ? NkGPUFormat::NK_GPUFormat_RGBA16_Float
+			// const bool reactiveMask =
+			// 	reactifPermis && motionForTAA && hasVFX && mVFX->GetActiveParticleCount() > 0u;
+			const bool reactiveMask = NkVfxReactifPermis() && motionForTAA && hasVFX &&
+									   (mReactiveMaskSet || mVFX->ADesInstancesADessiner());
+			mReactiveMaskSet = reactiveMask;
+			if (has3D && mainDepth != NK_INVALID_RES_ID && (NkMotionEnabledEnv() || motionForTAA)) {
+				// auto mdesc = NkTextureDesc::RenderTarget(RenderW(), RenderH(), NkGPUFormat::NK_GPUFormat_RG16_Float); // (avant trr28)
+				// (lot 6) RGBA16F aussi sous le masque réactif ; avant : foliageMask seul
+				auto mdesc = NkTextureDesc::RenderTarget(RenderW(), RenderH(),
+														 (foliageMask || reactiveMask) ? NkGPUFormat::NK_GPUFormat_RGBA16_Float
 																							 : NkGPUFormat::NK_GPUFormat_RG16_Float);
 				mdesc.debugName = "MotionVec";
 				motionId = g.CreateTransient("MotionVec", mdesc);
@@ -1465,12 +1484,12 @@ namespace nkentseu {
 					mv.SetColor(0, motionId, NkLoadOp::NK_LoadOp_Clear, {0.f, 0.f, 0.f, 0.f})
 						.SetDepth(mainDepth, NkLoadOp::NK_LoadOp_Load);
 					// mv.Execute([this](NkICommandBuffer *cmd) { // (avant trr28)
-					// (lot 6) le chemin du masque (RGBA16F) aussi sous le masque réactif ; avant : masqueFeuillage seul
-					const bool cibleMasque = masqueFeuillage || masqueReactif;
-					mv.Execute([this, cibleMasque](NkICommandBuffer *cmd) {
+					// (lot 6) le chemin du masque (RGBA16F) aussi sous le masque réactif ; avant : foliageMask seul
+					const bool maskTarget = foliageMask || reactiveMask;
+					mv.Execute([this, maskTarget](NkICommandBuffer *cmd) {
 						if (mRender3D)
 							mRender3D->FlushMotionVectors(cmd, mRenderGraph->GetPassRenderPass("MotionVectors"),
-														  cibleMasque);
+														  maskTarget);
 					});
 				}
 			}
@@ -1503,25 +1522,25 @@ namespace nkentseu {
 					mSsrHasPrev = mReflets.RunPrepInPass(cmd, mRenderGraph->GetResourceTexture(hdrSsr),
 														 mRenderGraph->GetResourceTexture(profSsr), projSsr[2][2], projSsr[3][2],
 														 mRenderGraph->GetPassRenderPass("SsrPrep"));
-					mSsrVPAvant = mSsrPrevViewProj; // (trr16) celle de l'image d'avant : l'historique de SsrResolve
+					mSsrPreviousVP = mSsrPrevViewProj; // (trr16) celle de l'image d'avant : l'historique de SsrResolve
 					mSsrPrevViewProj = mRender3D->GetRenderViewProj();
 				});
 				static const char *const kPassesNiv[3] = {"SsrNiv1", "SsrNiv2", "SsrNiv3"};
 				for (uint32 n = 1; n <= 3u; ++n) {
 					const NkGraphResId src = ssrIds[n - 1];
-					const uint32 sw = NkRefletsEcran::TailleNiveau(RenduW(), n - 1);
-					const uint32 sh = NkRefletsEcran::TailleNiveau(RenduH(), n - 1);
-					const char *nom = kPassesNiv[n - 1];
-					auto &np = g.AddPass(nom, NkPassType::NK_PassType_Post_Process);
+					const uint32 sw = NkScreenReflections::LevelSize(RenderW(), n - 1);
+					const uint32 sh = NkScreenReflections::LevelSize(RenderH(), n - 1);
+					const char *name = kPassesNiv[n - 1];
+					auto &np = g.AddPass(name, NkPassType::NK_PassType_Post_Process);
 					np.Reads(src);
 					np.SetColor(0, ssrIds[n], NkLoadOp::NK_LoadOp_Clear, {0.f, 0.f, 0.f, 60000.f});
-					np.Execute([this, src, sw, sh, nom](NkICommandBuffer *cmd) {
+					np.Execute([this, src, sw, sh, name](NkICommandBuffer *cmd) {
 						if (!sSsrEteintParAlternance)
 							(void)mReflets.RunNivInPass(cmd, mRenderGraph->GetResourceTexture(src), sw, sh,
-													mRenderGraph->GetPassRenderPass(nom));
+													mRenderGraph->GetPassRenderPass(name));
 					});
 				}
-				// (20/11/2026, trr16) LA MARCHE, LA RECONSTRUCTION, LA COPIE (passe a part ; NkRefletsEcran.h) : apres la
+				// (20/11/2026, trr16) LA MARCHE, LA RECONSTRUCTION, LA COPIE (passe a part ; NkScreenReflections.h) : apres la
 				// pyramide de CETTE image ; le resultat (SsrRes, puis SsrHist) est lu par le rendu de l'image suivante.
 				if (mSsrPasse) {
 					const NkGraphResId idCoul = ssrIds[0], idN1 = ssrIds[1], idN2 = ssrIds[2], idN3 = ssrIds[3];
@@ -1537,8 +1556,8 @@ namespace nkentseu {
 					tp.Execute([this, idCoul, idN1, idN2, idN3, idGeo](NkICommandBuffer *cmd) {
 						if (!mRender3D || sSsrEteintParAlternance || !mSsrHasPrev)
 							return;
-						NkRefletsEcran::BlocPasse b;
-						RemplirBlocSsr(b);
+						NkScreenReflections::PassBlock b;
+						FillSsrBlock(b);
 						const NkTextureHandle niv[3] = {mRenderGraph->GetResourceTexture(idN1),
 														mRenderGraph->GetResourceTexture(idN2),
 														mRenderGraph->GetResourceTexture(idN3)};
@@ -1555,12 +1574,12 @@ namespace nkentseu {
 					rsp.Execute([this, idCoul, idTrace, idHist, idGeo](NkICommandBuffer *cmd) {
 						mSsrResolu = false;
 						if (!mRender3D || sSsrEteintParAlternance || !mSsrHasPrev) {
-							mSsrHistValide = false;
+							mSsrHistValid = false;
 							return;
 						}
-						NkRefletsEcran::BlocPasse b;
-						RemplirBlocSsr(b);
-						b.passe2.x = mSsrHistValide ? 1.f : 0.f;
+						NkScreenReflections::PassBlock b;
+						FillSsrBlock(b);
+						b.passe2.x = mSsrHistValid ? 1.f : 0.f;
 						mSsrResolu = mReflets.RunResolveInPass(cmd, b, mRenderGraph->GetResourceTexture(idCoul),
 															   mRenderGraph->GetResourceTexture(idTrace),
 															   mRenderGraph->GetResourceTexture(idHist),
@@ -1574,25 +1593,25 @@ namespace nkentseu {
 					stp.SetColor(0, idHist, NkLoadOp::NK_LoadOp_Clear, {0.f, 0.f, 0.f, 0.f});
 					stp.Execute([this, idRes, idCoul, idGeo](NkICommandBuffer *cmd) {
 						if (!mSsrResolu) {
-							mSsrHistValide = false;
+							mSsrHistValid = false;
 							return;
 						}
-						NkRefletsEcran::BlocPasse b;
-						RemplirBlocSsr(b);
+						NkScreenReflections::PassBlock b;
+						FillSsrBlock(b);
 						b.passe2.z = 1.f; // la copie
 						const NkTextureHandle tRes = mRenderGraph->GetResourceTexture(idRes);
-						mSsrHistValide = mReflets.RunResolveInPass(cmd, b, mRenderGraph->GetResourceTexture(idCoul), tRes,
+						mSsrHistValid = mReflets.RunResolveInPass(cmd, b, mRenderGraph->GetResourceTexture(idCoul), tRes,
 																   tRes, mRenderGraph->GetResourceTexture(idGeo),
 																   mRenderGraph->GetPassRenderPass("SsrStore"));
-						mSsrResolu = mSsrHistValide;
+						mSsrResolu = mSsrHistValid;
 						mSsrPhase++;
 					});
 				}
 			}
 
-			// ── RENDU DESSINE : L'ENCRE D'ECRAN (07/12/2026, rendu-dessine-1) ──
+			// ── RENDU DESSINE : L'ENCRE D'ECRAN (07/12/2026) ──
 			// Deux passes, SEULEMENT quand un objet soumis porte un materiau Toon a
-			// encre (NkRender3D::IsDessinActif, collant ; reconstruction a l'aplomb
+			// encre (NkRender3D::IsDrawingActive, collant ; reconstruction a l'aplomb
 			// de BeginFrame comme le lisere de selection). Sans encre : ni cible, ni
 			// passe, le graphe et l'image d'avant au bit.
 			//   1) DessinMasque : les objets a encre, profondeur PRINCIPALE en lecture
@@ -1601,25 +1620,25 @@ namespace nkentseu {
 			//      post-traitement : l'encre prend l'exposition, le TAA et le FXAA comme
 			//      le reste de l'image). Avant les transparents (VFX) : une vitre devant
 			//      un arbre dessine le laisse voir avec son trait.
-			if (has3D && mRender3D && mRender3D->IsDessinActif() && mainDepth != NK_INVALID_RES_ID) {
-				auto ddesc = NkTextureDesc::RenderTarget(RenduW(), RenduH(), NkGPUFormat::NK_GPUFormat_RGBA16_Float);
+			if (has3D && mRender3D && mRender3D->IsDrawingActive() && mainDepth != NK_INVALID_RES_ID) {
+				auto ddesc = NkTextureDesc::RenderTarget(RenderW(), RenderH(), NkGPUFormat::NK_GPUFormat_RGBA16_Float);
 				ddesc.debugName = "DessinMasque";
-				const NkGraphResId masqueId = g.CreateTransient("DessinMasque", ddesc);
-				if (masqueId != NK_INVALID_RES_ID) {
+				const NkGraphResId maskId = g.CreateTransient("DessinMasque", ddesc);
+				if (maskId != NK_INVALID_RES_ID) {
 					auto &dm = g.AddPass("DessinMasque", NkPassType::NK_PassType_Geometry);
-					dm.SetColor(0, masqueId, NkLoadOp::NK_LoadOp_Clear, {0.f, 0.f, 0.f, 0.f})
+					dm.SetColor(0, maskId, NkLoadOp::NK_LoadOp_Clear, {0.f, 0.f, 0.f, 0.f})
 						.SetDepth(mainDepth, NkLoadOp::NK_LoadOp_Load);
 					dm.Execute([this](NkICommandBuffer *cmd) {
 						if (mRender3D)
-							mRender3D->RenderDessinMasque(cmd);
+							mRender3D->RenderDrawingMask(cmd);
 					});
 					auto &de = g.AddPass("DessinEncre", NkPassType::NK_PassType_Post_Process);
-					de.Reads(masqueId);
+					de.Reads(maskId);
 					de.SetColor(0, mainColor, NkLoadOp::NK_LoadOp_Load);
-					const uint32 dw = RenduW(), dh = RenduH();
-					de.Execute([this, masqueId, dw, dh](NkICommandBuffer *cmd) {
+					const uint32 dw = RenderW(), dh = RenderH();
+					de.Execute([this, maskId, dw, dh](NkICommandBuffer *cmd) {
 						if (mRender3D)
-							mRender3D->CompositeDessinEncre(cmd, mRenderGraph->GetResourceTexture(masqueId), dw, dh);
+							mRender3D->CompositeInkDraw(cmd, mRenderGraph->GetResourceTexture(maskId), dw, dh);
 					});
 				}
 			}
@@ -1645,9 +1664,9 @@ namespace nkentseu {
 							cmd->WriteTimestamp(3);
 						}
 					});
-				// (24/12/2026, nogee-materiaux-2, lot 6) LE MASQUE « RÉACTIF » (voir masqueReactif plus haut) : les mêmes
+				// (24/12/2026, lot 6) LE MASQUE « RÉACTIF » (voir reactiveMask plus haut) : les mêmes
 				// particules, dans l'alpha de la cible du mouvement, chargée (le vecteur et le feuillage y restent).
-				if (masqueReactif && motionId != NK_INVALID_RES_ID) {
+				if (reactiveMask && motionId != NK_INVALID_RES_ID) {
 					g.AddPass("VfxReactif", NkPassType::NK_PassType_Transparent)
 						.Reads(mainDepth)
 						.SetColor(0, motionId, NkLoadOp::NK_LoadOp_Load)
@@ -1658,12 +1677,12 @@ namespace nkentseu {
 				}
 			}
 
-			// ── (19/11/2026, temps-reel-realiste-10) LE MODE FILM (NkFilmRendu.h) ───────────────────────────────────────
+			// ── (19/11/2026) LE MODE FILM (NkRenderFilm.h) ───────────────────────────────────────
 			// La moyenne des sous-images en lumiere LINEAIRE, avant tout ce qui lit la scene HDR (halo, exposition, rendu
 			// des tons). Cibles FIXES, comme le TAA : FilmAccum (scene + moyenne d'avant -> FilmOut), FilmStore (FilmOut ->
 			// la moyenne gardee) ; ce qui suit lit FilmOut. FilmAccum avance NkFilm().k jusqu'a n (puis la moyenne est figee).
-			mFilmVu = NkFilm().actif;
-			mFilmDansGraphe = false;
+			mFilmVu = NkFilm().active;
+			mFilmInGraph = false;
 			if (mFilmVu && has3D && hasPP && mPostProcess && mainColor != colorId) {
 				auto fdesc = NkTextureDesc::RenderTarget(mCfg.width, mCfg.height, NkGPUFormat::NK_GPUFormat_RGBA32_Float);
 				fdesc.debugName = "FilmOut";
@@ -1677,12 +1696,12 @@ namespace nkentseu {
 					fa.SetColor(0, filmOut, NkLoadOp::NK_LoadOp_Clear, {0, 0, 0, 1});
 					const NkGraphResId hdrFilm = mainColor;
 					fa.Execute([this, hdrFilm, filmMoy](NkICommandBuffer *cmd) {
-						NkFilmRendu &f = NkFilm();
+						NkRenderFilm &f = NkFilm();
 						const int32 n = f.n > 0 ? f.n : 1;
-						const float32 poids = f.k <= 0 ? 1.f : (f.k < n ? 1.f / (float32)(f.k + 1) : 0.f);
+						const float32 weights = f.k <= 0 ? 1.f : (f.k < n ? 1.f / (float32)(f.k + 1) : 0.f);
 						if (mPostProcess &&
 							mPostProcess->RunFilmInPass(cmd, mRenderGraph->GetResourceTexture(hdrFilm), mRenderGraph->GetResourceTexture(filmMoy),
-														poids, mRenderGraph->GetPassRenderPass("FilmAccum"), false) &&
+														weights, mRenderGraph->GetPassRenderPass("FilmAccum"), false) &&
 							f.k < n) {
 							f.k = f.k < 0 ? 1 : f.k + 1;
 							f.faites = f.k;
@@ -1697,7 +1716,7 @@ namespace nkentseu {
 															  mRenderGraph->GetPassRenderPass("FilmStore"), true);
 					});
 					mainColor = filmOut;
-					mFilmDansGraphe = true;
+					mFilmInGraph = true;
 				}
 			}
 
@@ -1709,16 +1728,16 @@ namespace nkentseu {
 			NkGraphResId ssaoTex = NK_INVALID_RES_ID;
 			NkGraphResId ssaoBlurredTex = NK_INVALID_RES_ID;
 			// const bool hasSSAO =
-			// 	has3D && hasPP && mPostProcess && mCfg.postProcess.ssao && mainDepth != NK_INVALID_RES_ID; // (avant rendu-tr-socle-31)
-			// (22/12/2026, rendu-tr-socle-31) L'OMBRE DE CONTACT fait tourner la meme passe, a petit rayon, quand la SSAO est
-			// eteinte (NkPostConfig::contact, NkPostChoix.h) ; NK_OMBRE_CONTACT=0 : pas de passe, le graphe d'avant, au bit.
-			const bool ombreContact =
-				NkOmbreContact(env::GetEnvVar("NK_OMBRE_CONTACT"), mCfg.postProcess.ssao, mCfg.postProcess.contact);
-			const bool hasSSAO = has3D && hasPP && mPostProcess && (mCfg.postProcess.ssao || ombreContact) &&
+			// 	has3D && hasPP && mPostProcess && mCfg.postProcess.ssao && mainDepth != NK_INVALID_RES_ID; // (avant la SSAO du chemin temps reel, 12/2026)
+			// (22/12/2026) L'OMBRE DE CONTACT fait tourner la meme passe, a petit rayon, quand la SSAO est
+			// eteinte (NkPostConfig::contact, NkPostChoice.h) ; NK_OMBRE_CONTACT=0 : pas de passe, le graphe d'avant, au bit.
+			const bool contactShadow =
+				NkContactShadow(env::GetEnvVar("NK_OMBRE_CONTACT"), mCfg.postProcess.ssao, mCfg.postProcess.contact);
+			const bool hasSSAO = has3D && hasPP && mPostProcess && (mCfg.postProcess.ssao || contactShadow) &&
 								 mainDepth != NK_INVALID_RES_ID;
 			if (hasSSAO) {
-				uint32 sw = RenduW() / 2 ? RenduW() / 2 : 1;
-				uint32 sh = RenduH() / 2 ? RenduH() / 2 : 1;
+				uint32 sw = RenderW() / 2 ? RenderW() / 2 : 1;
+				uint32 sh = RenderH() / 2 ? RenderH() / 2 : 1;
 				ssaoTex = g.CreateTransient("SSAO", NkTextureDesc::RenderTarget(sw, sh, NkGPUFormat::NK_GPUFormat_R8_Unorm));
 
 				auto &sp = g.AddPass("SSAO", NkPassType::NK_PassType_Post_Process);
@@ -1754,17 +1773,17 @@ namespace nkentseu {
 					g.CreateTransient("SSAO_Blurred", NkTextureDesc::RenderTarget(sw, sh, NkGPUFormat::NK_GPUFormat_R8_Unorm));
 				auto &bp = g.AddPass("SSAO_Blur", NkPassType::NK_PassType_Post_Process);
 				bp.Reads(ssaoTex);
-				// (22/12/2026, rendu-tr-socle-32) la profondeur aussi : sous l'ombre de contact, le flou ne mele plus
+				// (22/12/2026) la profondeur aussi : sous l'ombre de contact, le flou ne mele plus
 				// deux surfaces (pp_ssaoblur.frag.nksl)
 				bp.Reads(mainDepth);
 				bp.SetColor(0, ssaoBlurredTex, NkLoadOp::NK_LoadOp_Clear, {1.f, 1.f, 1.f, 1.f});
 				NkGraphResId aoId = ssaoTex;
-				NkGraphResId depthFlouId = mainDepth;
-				bp.Execute([this, aoId, depthFlouId, sw, sh](NkICommandBuffer *cmd) {
+				NkGraphResId blurDepthId = mainDepth;
+				bp.Execute([this, aoId, blurDepthId, sw, sh](NkICommandBuffer *cmd) {
 					NkTextureHandle aoTex = mRenderGraph->GetResourceTexture(aoId);
 					if (mPostProcess && aoTex.IsValid()) {
 						// mPostProcess->DrawSSAOBlurPass(cmd, aoTex, sw, sh); // (avant rendu-tr-socle-32)
-						mPostProcess->DrawSSAOBlurPass(cmd, aoTex, mRenderGraph->GetResourceTexture(depthFlouId), sw, sh);
+						mPostProcess->DrawSSAOBlurPass(cmd, aoTex, mRenderGraph->GetResourceTexture(blurDepthId), sw, sh);
 					}
 				});
 			}
@@ -1784,8 +1803,8 @@ namespace nkentseu {
 				// Cree les transients pyramide.
 				for (int i = 0; i < kBloomMipsRG; i++) {
 					uint32 div = 1u << (i + 1); // mip 0 = W/2, mip 5 = W/64
-					uint32 bw = RenduW() / div ? RenduW() / div : 1;
-					uint32 bh = RenduH() / div ? RenduH() / div : 1;
+					uint32 bw = RenderW() / div ? RenderW() / div : 1;
+					uint32 bh = RenderH() / div ? RenderH() / div : 1;
 					char name[32];
 					nkentseu::NkSnprintf(name, sizeof(name), "BloomMip%d", i);
 					bloomMip[i] =
@@ -1809,8 +1828,8 @@ namespace nkentseu {
 					dp.Reads(src);
 					dp.SetColor(0, bloomMip[i], NkLoadOp::NK_LoadOp_Clear, {0, 0, 0, 1});
 					uint32 div = 1u << i; // mip i source resolution = W/(2^i) avant downsample
-					uint32 srcW = (i == 0) ? RenduW() : (RenduW() / div ? RenduW() / div : 1);
-					uint32 srcH = (i == 0) ? RenduH() : (RenduH() / div ? RenduH() / div : 1);
+					uint32 srcW = (i == 0) ? RenderW() : (RenderW() / div ? RenderW() / div : 1);
+					uint32 srcH = (i == 0) ? RenderH() : (RenderH() / div ? RenderH() / div : 1);
 					// SEUIL CALCULE A L'EXECUTION. On capture le RANG de la passe, pas
 					// une valeur : `threshold` est un push constant (cf.
 					// DrawBloomDownPass), donc le reevaluer chaque frame ne recree
@@ -1839,10 +1858,10 @@ namespace nkentseu {
 					// (lerp, poids kNkBloomScatter), elle ne l'additionne plus.
 					up.SetColor(0, bloomMip[i], NkLoadOp::NK_LoadOp_Load);
 					uint32 div = 1u << (i + 2); // mip i+1 = W/(2^(i+2))
-					uint32 srcW = RenduW() / div ? RenduW() / div : 1;
-					uint32 srcH = RenduH() / div ? RenduH() / div : 1;
+					uint32 srcW = RenderW() / div ? RenderW() / div : 1;
+					uint32 srcH = RenderH() / div ? RenderH() / div : 1;
 					NkGraphResId src = bloomMip[i + 1];
-					const int niveau = i; // (09/12/2026, hall-temps-reel-5) le halo du traceur : l'eparpillement par niveau
+					const int niveau = i; // (09/12/2026) le halo du traceur : l'eparpillement par niveau
 					up.Execute([this, src, srcW, srcH, niveau](NkICommandBuffer *cmd) {
 						NkTextureHandle srcTex = mRenderGraph->GetResourceTexture(src);
 						if (mPostProcess && srcTex.IsValid()) {
@@ -1865,9 +1884,9 @@ namespace nkentseu {
 								if (sScatter > 1.f)
 									sScatter = 1.f;
 							}
-							const float32 rayonTr = mCfg.postProcess.bloomRayonTraceur;
+							const float32 radiusTr = mCfg.postProcess.tracerBloomRadius;
 							mPostProcess->DrawBloomUpPass(cmd, srcTex, srcW, srcH,
-														  rayonTr > 0.f ? NkBloomEparpillementTraceur(niveau, rayonTr, RenduW(), RenduH())
+														  radiusTr > 0.f ? NkTracerBloomScatter(niveau, radiusTr, RenderW(), RenderH())
 																		: sScatter);
 						}
 					});
@@ -1917,15 +1936,15 @@ namespace nkentseu {
 				// toutes les frames echantillonnent au meme point dans le pixel et
 				// l'accumulation temporelle n'apporte STRICTEMENT rien.
 				// (19/11, trr10) le mode film fait son propre anticrenelage (la moyenne) : ni TAA ni FXAA par-dessus
-				const bool taaOn = mPostProcess && mPostProcess->IsTAAEnabled() && has3D && !mFilmDansGraphe;
+				const bool taaOn = mPostProcess && mPostProcess->IsTAAEnabled() && has3D && !mFilmInGraph;
 				if (mRender3D)
 					mRender3D->SetTAAJitterEnabled(taaOn);
-				const bool fxaaOn = !taaOn && !mFilmDansGraphe && mPostProcess && mPostProcess->IsFXAAEnabled();
+				const bool fxaaOn = !taaOn && !mFilmInGraph && mPostProcess && mPostProcess->IsFXAAEnabled();
 				NkGraphResId postTargetId = colorId;
 				NkGraphResId toneTexId = NK_INVALID_RES_ID;
 				if (fxaaOn || taaOn) {
 					// (trr18) a la taille de la SCENE : sous E1, c'est l'image courante que la passe du TAA agrandit
-					auto tdesc = NkTextureDesc::RenderTarget(RenduW(), RenduH(), NkGPUFormat::NK_GPUFormat_RGBA8_Unorm);
+					auto tdesc = NkTextureDesc::RenderTarget(RenderW(), RenderH(), NkGPUFormat::NK_GPUFormat_RGBA8_Unorm);
 					tdesc.debugName = "ToneLDR_Transient";
 					toneTexId = g.CreateTransient("ToneLDR", tdesc);
 					if (toneTexId != NK_INVALID_RES_ID) {
@@ -2149,7 +2168,7 @@ namespace nkentseu {
 							}
 							const NkMat4f cur =
 								sDejitter ? mRender3D->GetRenderViewProjNoJitter() : mRender3D->GetRenderViewProj();
-							// (18/11/2026, temps-reel-realiste-2) LA REPROJECTION EN DOUBLE PRECISION. Composee en float,
+							// (18/11/2026) LA REPROJECTION EN DOUBLE PRECISION. Composee en float,
 							// elle ne valait PAS l'identite camera immobile dans NKCraft (camera a ~40 m de l'origine,
 							// plan proche a 1 cm) : termes en z et w faux de 1e-4 (journal NK_TAA_JOURNAL), donc une
 							// « vitesse » de plus de 0,1 pixel par image sur 99,5 % des pixels (sonde du TAA, bit 512).
@@ -2187,26 +2206,26 @@ namespace nkentseu {
 								if (mvId != NK_INVALID_RES_ID)
 									mvTex = mRenderGraph->GetResourceTexture(mvId);
 							}
-							// (18/11/2026, temps-reel-realiste-2) NK_TAA_JOURNAL=1 : la reprojection telle qu'envoyee, une
+							// (18/11/2026) NK_TAA_JOURNAL=1 : la reprojection telle qu'envoyee, une
 							// image sur 20 (camera immobile, elle doit valoir l'identite : diagonale 1, translation 0)
 							{
-								static int sJournal = -1;
-								static int sCompte = 0;
-								if (sJournal < 0) {
+								static int sLog = -1;
+								static int sCount = 0;
+								if (sLog < 0) {
 									const char *v = getenv("NK_TAA_JOURNAL");
-									sJournal = (v && v[0] == '1') ? 1 : 0;
+									sLog = (v && v[0] == '1') ? 1 : 0;
 								}
-								if (sJournal && (sCompte++ % 20) == 0)
+								if (sLog && (sCount++ % 20) == 0)
 									logger.Info("[TAA] reproj diag {0} {1} {2} {3} trans {4} {5} {6} | taille {7}x{8} prec {9}\n",
 												reproj[0][0], reproj[1][1], reproj[2][2], reproj[3][3], reproj[3][0], reproj[3][1],
 												reproj[3][2], mCfg.width, mCfg.height, mTAAHasPrev ? 1 : 0);
 							}
 							// (25/11/2026, trr18) E1 : la meme passe, le nuanceur PP_TAAU (la scene a la taille calculee,
 							// la sortie et l'historique a la taille affichee) ; sans NK_AGRANDIR, l'appel d'avant
-							if (mAgrandirActif) {
+							if (mUpscaleActive) {
 								const NkMat4f &gig = mRender3D->GetRenderJitter();
 								mPostProcess->RunTAAUInPass(cmd, ldr, hist, depth, reproj, mTAAHasPrev,
-															mRenderGraph->GetPassRenderPass("TAA"), mvTex, RenduW(), RenduH(),
+															mRenderGraph->GetPassRenderPass("TAA"), mvTex, RenderW(), RenderH(),
 															gig[3][0], gig[3][1]);
 							} else
 								mPostProcess->RunTAAInPass(cmd, ldr, hist, depth, reproj, mTAAHasPrev,
@@ -2283,16 +2302,16 @@ namespace nkentseu {
 							// apparait : erreur sur l'objet 1 457 621 -> 541 534.
 							// TEMOIN : FXAA, qui ecrit dans `colorId` SANS blit, rendait
 							// deja l'image droite.
-							using NkBlitCible = NkPostProcessStack::NkBlitCible;
-							const NkBlitCible cibleBlit =
-								mFinalColorOverride.IsValid() ? NkBlitCible::NK_BlitCible_Cible : NkBlitCible::NK_BlitCible_Ecran;
+							using NkBlitTarget = NkPostProcessStack::NkBlitTarget;
+							const NkBlitTarget blitTarget =
+								mFinalColorOverride.IsValid() ? NkBlitTarget::NK_BlitTarget_Target : NkBlitTarget::NK_BlitTarget_Screen;
 							// (25/11/2026, trr18) E1 : la nettete de sortie (NK_AGRANDIR_NETTETE > 0) remplace le Blit, a
 							// la presentation seulement ; sans E1, ou force 0, ou nuanceur absent : le Blit d'avant
-							const float32 nettete = mAgrandirActif ? NkAgrandirNettete() : 0.f;
+							const float32 nettete = mUpscaleActive ? NkAgrandirNettete() : 0.f;
 							if (nettete <= 0.f || sPresentHist ||
-								!mPostProcess->RunNetteteInPass(cmd, res, cibleBlit,
+								!mPostProcess->RunNetteteInPass(cmd, res, blitTarget,
 																mRenderGraph->GetPassRenderPass("TAA_Present"), nettete))
-								mPostProcess->ExecuteBlit(cmd, res, cibleBlit);
+								mPostProcess->ExecuteBlit(cmd, res, blitTarget);
 						});
 					}
 				}
@@ -2324,24 +2343,24 @@ namespace nkentseu {
 							mDbgTonePending = false;
 							mDbgToneDone = true;
 							mDevice->WaitIdle();
-							const bool isDX12 = mDevice->GetApi() == NkGraphicsApi::NK_GFX_API_DX12;
+							const bool isDX12 = mDevice->GetApi() == NkGraphicsApi::NK_GraphicsApi_DX12;
 							const uint32 srcPitch = isDX12 ? ((mDbgToneW * 4u + 255u) & ~255u) : mDbgToneW * 4u;
 							NkMappedMemory mapped = mDevice->MapBuffer(mDbgToneBuf);
-							const char *chemin = std::getenv("NK_AGENT_TONELDR");
+							const char *path = std::getenv("NK_AGENT_TONELDR");
 							bool ok = false;
-							if (mapped.IsValid() && chemin && chemin[0]) {
+							if (mapped.IsValid() && path && path[0]) {
 								NkImage img;
 								if (img.Create(mDbgToneW, mDbgToneH, math::NkColor(0, 0, 0, 255), 4)) {
 									// lignes TELLES QUE STOCKEES : aucun retournement, meme sur OpenGL
 									for (uint32 row = 0; row < mDbgToneH; ++row)
 										memcpy(img.Pixels() + (uint64)row * mDbgToneW * 4u,
 											   (const uint8 *)mapped.ptr + (uint64)row * srcPitch, mDbgToneW * 4u);
-									ok = img.Save(chemin);
+									ok = img.Save(path);
 								}
 								mDevice->UnmapBuffer(mDbgToneBuf);
 							}
 							std::printf("[toneldr] transient ToneLDR %ux%u, lignes telles que stockees -> %s : %s\n",
-										mDbgToneW, mDbgToneH, chemin ? chemin : "?", ok ? "ecrit" : "ECHEC");
+										mDbgToneW, mDbgToneH, path ? path : "?", ok ? "ecrit" : "ECHEC");
 							std::fflush(stdout);
 						}
 						// NK_AGENT_TONELDR_TRAME=<n> : n'armer qu'a partir de la trame n. Sans
@@ -2548,7 +2567,7 @@ namespace nkentseu {
 			// retourne DX11 et DX12. Garde comme instrument : c'est la seule facon de
 			// decomposer ApplyRenderSize a taille egale. Inerte sans la variable.
 			{
-				static int sQuel = -1; static uint32 sTrame = 5; static bool sFait = false;
+				static int sQuel = -1; static uint32 sTrame = 5; static bool sDone = false;
 				if (sQuel == -1) {
 					sQuel = 0;
 					if (const char *v = std::getenv("NK_AGENT_ONRESIZE")) {
@@ -2562,20 +2581,20 @@ namespace nkentseu {
 					}
 					if (const char *t = std::getenv("NK_AGENT_ONRESIZE_TRAME")) sTrame = (uint32)std::atoi(t);
 				}
-				if (sQuel > 0 && !sFait && mFrameCounter >= sTrame) {
-					sFait = true;
+				if (sQuel > 0 && !sDone && mFrameCounter >= sTrame) {
+					sDone = true;
 					const uint32 w0 = mCfg.width, h0 = mCfg.height;
-					const char *nom = "aucun";
-					if (sQuel == 1 && mRender2D) { mRender2D->OnResize(w0, h0); nom = "Render2D"; }
-					if (sQuel == 2 && mRender3D) { mRender3D->OnResize(w0, h0); nom = "Render3D"; }
-					if (sQuel == 3 && mOverlay) { mOverlay->OnResize(w0, h0); nom = "Overlay"; }
-					if (sQuel == 4 && mPostProcess) { mPostProcess->OnResize(w0, h0); nom = "PostProcess"; }
+					const char *name = "aucun";
+					if (sQuel == 1 && mRender2D) { mRender2D->OnResize(w0, h0); name = "Render2D"; }
+					if (sQuel == 2 && mRender3D) { mRender3D->OnResize(w0, h0); name = "Render3D"; }
+					if (sQuel == 3 && mOverlay) { mOverlay->OnResize(w0, h0); name = "Overlay"; }
+					if (sQuel == 4 && mPostProcess) { mPostProcess->OnResize(w0, h0); name = "PostProcess"; }
 					const bool attend = (sQuel != 6);
 					const bool refait = (sQuel != 7);
 					if (attend && mDevice) mDevice->WaitIdle();
 					if (refait) RebuildRenderGraph();
 					std::printf("[onresize-seul] OnResize=%s (%u, %u) a la trame %u | WaitIdle=%d RebuildRenderGraph=%d\n",
-								sQuel <= 4 ? nom : "aucun", w0, h0, mFrameCounter, attend ? 1 : 0, refait ? 1 : 0);
+								sQuel <= 4 ? name : "aucun", w0, h0, mFrameCounter, attend ? 1 : 0, refait ? 1 : 0);
 					std::fflush(stdout);
 				}
 			}
@@ -2589,15 +2608,15 @@ namespace nkentseu {
 			// la frame (avant l'exécution du graph dans Present), comme pour un resize.
 			if (mRender3D.Get() && mRender3D->ConsumeSelOutlineGraphDirty())
 				RebuildRenderGraph();
-			// (07/12/2026, rendu-dessine-1) Meme aplomb pour l'encre du rendu dessine :
+			// (07/12/2026) Meme aplomb pour l'encre du rendu dessine :
 			// la premiere soumission d'un materiau a encre ajoute ses deux passes.
 			if (mRender3D.Get() && mRender3D->ConsumeDessinGraphDirty())
 				RebuildRenderGraph();
-			// (24/12/2026, nogee-materiaux-2, lot 6) le masque « reactif » des particules se decide dans FlushGraphRebuilds,
+			// (24/12/2026, lot 6) le masque « reactif » des particules se decide dans FlushGraphRebuilds,
 			// appele juste plus bas : une vue hors ecran (NogeeVue3D) appelle FlushGraphRebuilds SANS BeginFrame, et c'est
 			// elle qui porte les particules et le TAA dans Nogee (mesure a 10 h 21 : le renderer de BeginFrame, celui de
 			// l'interface, disait « vfx 0 taa 0 » ; la condition posee ici ne voyait jamais la pluie).
-			// if (!mMasqueReactifPose && mVFX.Get() && mVFX->ADesInstancesADessiner() && NkVfxReactifPermis() &&
+			// if (!mReactiveMaskSet && mVFX.Get() && mVFX->ADesInstancesADessiner() && NkVfxReactifPermis() &&
 			// 	NkTAAVersion2() && mPostProcess.Get() && mPostProcess->IsTAAEnabled())
 			// 	RebuildRenderGraph(); // (avant 09 h 40 : la meme condition, mais muette ; mesuree inerte dans Nogee)
 
@@ -2636,7 +2655,7 @@ namespace nkentseu {
 			// Phase M.2 : upload du UBO de la collection si dirty.
 			if (mMaterialCollection)
 				mMaterialCollection->Upload();
-			// (11/12/2026, kits-correctifs-1) LA PROJECTION 2D PAR DEFAUT, A CHAQUE IMAGE. Render2D ne
+			// (11/12/2026) LA PROJECTION 2D PAR DEFAUT, A CHAQUE IMAGE. Render2D ne
 			// recevait sa projection que de Begin(cmd, w, h), que personne ne disait obligatoire : le
 			// cours « Ma salle » (etapes 3 et 5, kit R3D) dessinait sans l'appeler, gardait une matrice
 			// NULLE, et la fenetre ne montrait que la couleur d'effacement de la passe Overlay2D. Un
@@ -2649,11 +2668,11 @@ namespace nkentseu {
 				// Lecture maison (env::GetEnvVar, comparaison a la main) : aucun std:: ajoute.
 				bool projectionRetiree = false;
 				if (const char *mutation = env::GetEnvVar("NK_RENDERER_MUTATION")) {
-					const char *attendu = "projection-2d-absente";
+					const char *expected = "projection-2d-absente";
 					usize i = 0;
-					while (attendu[i] != '\0' && mutation[i] == attendu[i])
+					while (expected[i] != '\0' && mutation[i] == expected[i])
 						++i;
-					projectionRetiree = (attendu[i] == '\0' && mutation[i] == '\0');
+					projectionRetiree = (expected[i] == '\0' && mutation[i] == '\0');
 				}
 				if (!projectionRetiree) {
 					const uint32 w2 = (mRenderOverrideW != 0) ? mRenderOverrideW : mCfg.width;
@@ -2871,7 +2890,7 @@ namespace nkentseu {
 			// On compare l'ACTIVATION, pas la valeur : passer la force de 0,5 a
 			// 0,6 ne change aucune passe.
 			const bool autoChanged = old.AutoExposureRequested() != pp.AutoExposureRequested();
-			// (22/12/2026, rendu-tr-socle-31) old.contact : l'ombre de contact ajoute la passe SSAO, comme la SSAO
+			// (22/12/2026) old.contact : l'ombre de contact ajoute la passe SSAO, comme la SSAO
 			if (old.ssao != pp.ssao || old.contact != pp.contact || old.bloom != pp.bloom || old.fxaa != pp.fxaa ||
 				old.toneMapping != pp.toneMapping || old.aces != pp.aces || old.taa != pp.taa ||
 				autoChanged) {
@@ -2883,7 +2902,7 @@ namespace nkentseu {
 							pp.AutoExposureRequested() ? 1 : 0);
 			}
 			// (02/12/2026, trr22) LES REFLETS DANS L'ECRAN BASCULES EN COURS DE ROUTE (renderer cree avec ssrBasculable) :
-			// la decision est prise TOUT DE SUITE (RefletsEcranActifs repond juste des le retour), le travail du GPU a
+			// la decision est prise TOUT DE SUITE (ScreenReflectionsActive repond juste des le retour), le travail du GPU a
 			// l'aplomb de la frame suivante (FlushGraphRebuilds -> BasculerReflets). Sans ssrBasculable : comme avant, un
 			// autre « ssr » est retenu dans la configuration et sans effet.
 			const bool ssrChange = mSsrBasculable && old.ssr != pp.ssr;
@@ -2891,7 +2910,7 @@ namespace nkentseu {
 			if (ssrChange) {
 				// (avalanche : cocher puis decocher dans la meme image annule la bascule ; seule la derniere demande compte)
 				mSsrPrevu = PrevoirReflets(mCfg.postProcess.ssr);
-				mSsrABasculer = mSsrPrevu != mSsrActif;
+				mSsrABasculer = mSsrPrevu != mSsrActive;
 				if (mSsrABasculer)
 					mPostGraphDirty = true;
 			}
@@ -2902,37 +2921,37 @@ namespace nkentseu {
 		// (02/12/2026, trr22) voir la declaration
 		bool NkRendererImpl::PrevoirReflets(bool &configSsr) const {
 			const char *v = env::GetEnvVar("NK_SSR");
-			bool actif = NkSsrDecide(mDevice->GetApi(), v, NkSsrDorsalPossible(mDevice->GetApi()), mCfg.deferred, configSsr);
+			bool active = NkSsrDecide(mDevice->GetApi(), v, NkSsrDorsalPossible(mDevice->GetApi()), mCfg.deferred, configSsr);
 			// une bascule ne peut allumer les reflets que si le jeu global a leurs liaisons (creees a l'Init de Render3D ;
 			// a l'Init du renderer, Render3D n'existe pas encore : la garde ne joue pas, les liaisons suivront la decision)
-			if (actif && mRender3D && !mRender3D->LiaisonsSsrPresentes()) {
+			if (active && mRender3D && !mRender3D->SsrBindingsPresent()) {
 				logger.Error("[NkRendererImpl] reflets demandes en cours de route, mais le jeu global n'a pas les liaisons "
 							 "32 a 35 : creer le renderer avec postProcess.ssrBasculable\n");
-				actif = false;
+				active = false;
 			}
-			return actif;
+			return active;
 		}
 
 		// (02/12/2026, trr22) LA DECISION DES REFLETS (deplacee d'Init, telle quelle) : NkSsrDecide, la passe a part, la
 		// seconde sortie de Geometry, la variante du nuanceur PBR (posee si actifs, RETIREE sinon quand ils sont
 		// basculables : une bascule vers l'eteint rend le nuanceur d'origine).
 		void NkRendererImpl::DeciderReflets() {
-			mSsrActif = PrevoirReflets(mCfg.postProcess.ssr);
+			mSsrActive = PrevoirReflets(mCfg.postProcess.ssr);
 			// (20/11/2026, trr16) la passe a part par defaut ; NK_SSR_ANCIEN=1 : la marche du -15 (variante PBRSsr)
-			const char *ancien = env::GetEnvVar("NK_SSR_ANCIEN");
-			mSsrPasse = mSsrActif && !(ancien && ancien[0] == '1');
+			const char *old = env::GetEnvVar("NK_SSR_ANCIEN");
+			mSsrPasse = mSsrActive && !(old && old[0] == '1');
 			// (15 h 15) la normale et la rugosite en SECONDE SORTIE de Geometry (MRT) par defaut : la pre-passe redessinee
 			// (NK_SSR_PREPASSE=1, gardee pour comparer) coutait 2,53 ms a elle seule (p_alt, 13 dessins, 2 candidats :
 			// la maison entiere se redessine, comme MotionVectors)
 			const char *prepasse = env::GetEnvVar("NK_SSR_PREPASSE");
 			mSsrMrt = mSsrPasse && !(prepasse && prepasse[0] == '1');
-			if (mSsrActif)
-				mShaders->SetVariante("PBR", mSsrPasse ? "PBRSsrP" : "PBRSsr");
+			if (mSsrActive)
+				mShaders->SetVariant("PBR", mSsrPasse ? "PBRSsrP" : "PBRSsr");
 			else if (mSsrBasculable)
-				mShaders->SetVariante("PBR", "");
+				mShaders->SetVariant("PBR", "");
 			if (mCfg.postProcess.ssr)
 				logger.Info("[NkRendererImpl] reflets dans l'ecran : {0}\n",
-							!mSsrActif ? "demandes mais coupes (rendu en avant seul ; OpenGL et DX12 : NK_SSR=1)"
+							!mSsrActive ? "demandes mais coupes (rendu en avant seul ; OpenGL et DX12 : NK_SSR=1)"
 									   : (mSsrPasse ? "ACTIFS (passe a part, variante PBRSsrP)"
 													: "ACTIFS (marche dans le rendu, variante PBRSsr : NK_SSR_ANCIEN)"));
 		}
@@ -2946,19 +2965,19 @@ namespace nkentseu {
 			mSsrABasculer = false;
 			if (!mDevice || !mRender3D)
 				return;
-			const bool avant = mSsrActif;
+			const bool before = mSsrActive;
 			DeciderReflets();
-			if (mSsrActif == avant)
+			if (mSsrActive == before)
 				return;
 			mDevice->WaitIdle();
-			mRender3D->ReconstruirePourSsr(mSsrMrt);
-			if (mSsrActif)
+			mRender3D->RebuildForSsr(mSsrMrt);
+			if (mSsrActive)
 				mReflets.Init(mDevice, mShaders.Get(), mResources.Get());
 			else
 				mReflets.Shutdown();
 			mSsrPhase = 0;
 			// (02/12/2026, trr23) LE TEMOIN QUI FUIT (banc de fuite des bascules, rien sans la variable) : une texture de
-			// 64 x 64 creee a chaque bascule et JAMAIS rendue. L'instrument (NkRhiObjetsVivants, la ligne « BANC reflets :
+			// 64 x 64 creee a chaque bascule et JAMAIS rendue. L'instrument (NkRhiLiveObjects, la ligne « BANC reflets :
 			// etat final » de NKCraft) doit la voir monter d'une unite par bascule ; sinon la mesure ne prouve rien.
 			{
 				static const bool sFuite = env::GetEnvVar("NK_SSR_FUITE_TEMOIN") != nullptr;
@@ -2968,7 +2987,7 @@ namespace nkentseu {
 			static uint32 sBascules = 0;
 			++sBascules;
 			logger.Info("[NkRendererImpl] reflets dans l'ecran BASCULES (#{0}) : {1}\n", sBascules,
-						mSsrActif ? "allumes" : "eteints");
+						mSsrActive ? "allumes" : "eteints");
 		}
 
 		void NkRendererImpl::SetWireframe(bool e) {
@@ -2978,11 +2997,11 @@ namespace nkentseu {
 		}
 
 		void NkRendererImpl::FlushGraphRebuilds() {
-			if (NkFilm().actif != mFilmVu) // (19/11, trr10) le mode film allume ou eteint : ses passes entrent ou sortent
+			if (NkFilm().active != mFilmVu) // (19/11, trr10) le mode film allume ou eteint : ses passes entrent ou sortent
 				mPostGraphDirty = true;
-			// (24/12/2026, nogee-materiaux-2, lot 6) LE MASQUE « REACTIF » DES PARTICULES : la premiere image ou des
+			// (24/12/2026, lot 6) LE MASQUE « REACTIF » DES PARTICULES : la premiere image ou des
 			// particules sont a dessiner sous le TAA v2 pose la cible RGBA16F et la passe VfxReactif (une seule fois :
-			// mMasqueReactifPose est collant). Ici et non dans BeginFrame : une vue hors ecran (NogeeVue3D) n'appelle que
+			// mReactiveMaskSet est collant). Ici et non dans BeginFrame : une vue hors ecran (NogeeVue3D) n'appelle que
 			// FlushGraphRebuilds. Les conditions sont celles de BuildDefaultRenderGraph, sans quoi on rebatirait a chaque
 			// image. Le prix : l'historique du TAA repart une fois, a l'apparition du premier effet. L'etat des six
 			// conditions est DIT a chaque changement (une ligne par transition) : un masque qui ne se pose pas dit laquelle
@@ -2990,16 +3009,16 @@ namespace nkentseu {
 			{
 				const bool aVfx = mVFX.Get() != nullptr;
 				const bool aInstances = aVfx && mVFX->ADesInstancesADessiner();
-				const bool taaActif = mPostProcess.Get() && mPostProcess->IsTAAEnabled();
-				const uint32 etat = (aVfx ? 1u : 0u) | (aInstances ? 2u : 0u) | (NkVfxReactifPermis() ? 4u : 0u) |
-									(NkTAAVersion2() ? 8u : 0u) | (taaActif ? 16u : 0u) | (mMasqueReactifPose ? 32u : 0u);
-				if (etat != mEtatReactifDit) {
-					mEtatReactifDit = etat;
+				const bool taaActive = mPostProcess.Get() && mPostProcess->IsTAAEnabled();
+				const uint32 state = (aVfx ? 1u : 0u) | (aInstances ? 2u : 0u) | (NkVfxReactifPermis() ? 4u : 0u) |
+									(NkTAAVersion2() ? 8u : 0u) | (taaActive ? 16u : 0u) | (mReactiveMaskSet ? 32u : 0u);
+				if (state != mReactiveStateReported) {
+					mReactiveStateReported = state;
 					logger.Info("[NkRendererImpl] masque reactif : vfx {0} instances {1} permis {2} taa2 {3} taa {4} pose {5}\n",
 								aVfx ? 1 : 0, aInstances ? 1 : 0, NkVfxReactifPermis() ? 1 : 0, NkTAAVersion2() ? 1 : 0,
-								taaActif ? 1 : 0, mMasqueReactifPose ? 1 : 0);
+								taaActive ? 1 : 0, mReactiveMaskSet ? 1 : 0);
 				}
-				if (etat == 31u) { // tout est la, sauf le masque
+				if (state == 31u) { // tout est la, sauf le masque
 					logger.Info("[NkRendererImpl] masque reactif : des particules sous le TAA v2, reconstruction du graphe\n");
 					mPostGraphDirty = true;
 				}

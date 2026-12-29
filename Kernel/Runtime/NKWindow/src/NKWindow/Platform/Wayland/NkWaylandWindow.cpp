@@ -258,7 +258,7 @@ namespace nkentseu {
 			info->announced = true;
 			if (gOutputsBootstrapped) {
 				const int32 idx = IndexOfOutput(info);
-				EmitDisplayEvent(NkDisplayChange::NK_DISPLAY_ADDED, info, idx >= 0 ? static_cast<uint32>(idx) : 0u);
+				EmitDisplayEvent(NkDisplayChange::NK_DisplayChange_Added, info, idx >= 0 ? static_cast<uint32>(idx) : 0u);
 			}
 		}
 	}
@@ -474,14 +474,14 @@ namespace nkentseu {
 
 	static void OnRegistryGlobalRemove(void *, ::wl_registry *, uint32_t name) {
 		// Hot-unplug : un global disparaît. Si c'est un wl_output suivi, on
-		// l'enlève de la liste et on émet NK_DISPLAY_REMOVED.
+		// l'enlève de la liste et on émet NK_DisplayChange_Removed.
 		auto &outs = WaylandOutputs();
 		for (usize i = 0; i < outs.Size(); ++i) {
 			NkWaylandOutputInfo *info = outs[i];
 			if (info->registryName != name)
 				continue;
 
-			EmitDisplayEvent(NkDisplayChange::NK_DISPLAY_REMOVED, info, static_cast<uint32>(i));
+			EmitDisplayEvent(NkDisplayChange::NK_DisplayChange_Removed, info, static_cast<uint32>(i));
 
 			if (gCurrentOutput == info)
 				gCurrentOutput = nullptr;
@@ -1008,7 +1008,7 @@ namespace nkentseu {
 		wl_display_roundtrip(mData.mDisplay);
 
 		// Les outputs présents au démarrage sont désormais énumérés : on passe
-		// en mode « hot-plug » (les wl_output suivants émettront NK_DISPLAY_ADDED).
+		// en mode « hot-plug » (les wl_output suivants émettront NK_DisplayChange_Added).
 		gOutputsBootstrapped = true;
 
 		if (!mData.mCompositor || !mData.mWmBase) {
@@ -1729,7 +1729,7 @@ namespace nkentseu {
 	}
 
 	NkScreenOrientation NkWindow::GetScreenOrientation() const {
-		return NkScreenOrientation::NK_SCREEN_ORIENTATION_LANDSCAPE;
+		return NkScreenOrientation::NK_ScreenOrientation_Landscape;
 	}
 
 	void NkWindow::SetAutoRotateEnabled(bool) {

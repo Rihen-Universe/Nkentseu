@@ -45,7 +45,7 @@
 // ce fichier fait, douze lignes plus haut, au commentaire « Splatmap 4-layer »
 // posé au-dessus d'un code qui ne mélange rien.
 //   · « mélange de textures par pente » -> ÉCRIT : `NkTerrainSplat.{h,cpp}`.
-//   · « sable, terre déformable »       -> ÉCRIT : `NkTerrainSable.{h,cpp}`, un
+//   · « sable, terre déformable »       -> ÉCRIT : `NkTerrainSand.{h,cpp}`, un
 //     champ de hauteur déformable avec relaxation à l'angle de repos (banc
 //     `NkSableCheck`, 35 critères, 0 rouge). Il n'écrit JAMAIS dans ce
 //     fichier-ci : la hauteur dite par l'image reste la hauteur dite par
@@ -66,15 +66,15 @@ namespace nkentseu {
 		// Le refus 1x1 ci-dessous est un RÉSULTAT, pas une panne. Un `false` le
 		// rendrait indiscernable d'une image absente ou d'un canal manquant, et
 		// l'appelant retomberait sur « ça n'a pas marché ».
-		enum class NkTerrainStatut : uint8 {
-			NK_TerrainStatut_OK = 0,
-			NK_TerrainStatut_Image_Invalide,	  ///< pixels absents, largeur ou hauteur <= 0
-			NK_TerrainStatut_Image_Trop_Petite, ///< N < 2 ou M < 2 — voir la note ci-dessous
-			NK_TerrainStatut_Canal_Absent,	  ///< `canal` >= nombre de canaux de l'image
-			NK_TerrainStatut_Format_Inconnu,	  ///< NkImagePixelFormat non traité
+		enum class NkTerrainStatus : uint8 {
+			NK_TerrainStatus_OK = 0,
+			NK_TerrainStatus_Invalid_Image,	  ///< pixels absents, largeur ou hauteur <= 0
+			NK_TerrainStatus_Image_Too_Small, ///< N < 2 ou M < 2 — voir la note ci-dessous
+			NK_TerrainStatus_Missing_Channel,	  ///< `canal` >= nombre de canaux de l'image
+			NK_TerrainStatus_Unknown_Format,	  ///< NkImagePixelFormat non traité
 		};
 
-		const char *NkTerrainStatutNom(NkTerrainStatut s);
+		const char *NkTerrainStatusName(NkTerrainStatus s);
 
 		// ── LE REFUS 1x1 EST UN CHOIX, ET VOICI SA RAISON ───────────────────
 		// Une image N x M donne (N-1)(M-1) quads. Pour N = M = 1 cela fait ZÉRO.
@@ -91,7 +91,7 @@ namespace nkentseu {
 				float32 pasZ = 1.f;
 
 				// ── LOI DE HAUTEUR ──────────────────────────────────────────
-				//     hauteur = hauteurMin + niveau * hauteurParNiveau
+				//     hauteur = hauteurMin + niveau * heightPerLevel
 				//
 				// ⚠️ POURQUOI UN PAS PAR NIVEAU, ET PAS UN `hauteurMax`.
 				// Avec (max - min) / 255, aucune hauteur attendue n'est
@@ -101,17 +101,17 @@ namespace nkentseu {
 				// c'est-à-dire qu'on perdrait exactement le test qui mord. Avec
 				// un pas par niveau puissance de deux (1/32, 1/64…), TOUTES les
 				// hauteurs attendues sont exactes en float32.
-				// `DepuisMinMax` reste là pour l'usage courant, qui pense en
+				// `FromMinMax` reste là pour l'usage courant, qui pense en
 				// min/max et se moque du bit.
-				float32 hauteurMin = 0.f;
-				float32 hauteurParNiveau = 1.f / 255.f;
+				float32 minHeight = 0.f;
+				float32 heightPerLevel = 1.f / 255.f;
 
 				// ── UN CANAL NOMMÉ, PAS UNE LUMINANCE ───────────────────────
 				// Une luminance 0.2126R + 0.7152G + 0.0722B rendrait l'attendu
 				// non calculable au bit. Un canal est une LECTURE ; une
 				// luminance est un CALCUL, et un calcul se glisse entre ce que
 				// l'image dit et ce que le sommet vaut.
-				int32 canal = 0;
+				int32 channel = 0;
 
 				// Centre le terrain sur l'origine (sinon le coin (0,0) de
 				// l'image est à x=0, z=0).
@@ -123,13 +123,13 @@ namespace nkentseu {
 				bool lisse = true;
 
 				// Usage courant : min/max, au prix du bit (voir ci-dessus).
-				static NkTerrainParams DepuisMinMax(float32 hMin, float32 hMax, float32 pasX = 1.f,
+				static NkTerrainParams FromMinMax(float32 hMin, float32 hMax, float32 pasX = 1.f,
 													float32 pasZ = 1.f) {
 					NkTerrainParams p;
 					p.pasX = pasX;
 					p.pasZ = pasZ;
-					p.hauteurMin = hMin;
-					p.hauteurParNiveau = (hMax - hMin) / 255.f;
+					p.minHeight = hMin;
+					p.heightPerLevel = (hMax - hMin) / 255.f;
 					return p;
 				}
 		};
@@ -138,8 +138,8 @@ namespace nkentseu {
 		// Elle est publique pour qu'un appelant — et surtout un banc — puisse
 		// calculer l'attendu SANS redemander au maillage ce qu'il est justement
 		// en train de vérifier.
-		inline float32 NkTerrainHauteurDepuisNiveau(const NkTerrainParams &p, float32 niveau) {
-			return p.hauteurMin + niveau * p.hauteurParNiveau;
+		inline float32 NkTerrainHeightFromLevel(const NkTerrainParams &p, float32 niveau) {
+			return p.minHeight + niveau * p.heightPerLevel;
 		}
 
 		// ── COMBIEN DE SOMMETS, COMBIEN DE TRIANGLES ────────────────────────
@@ -187,12 +187,12 @@ namespace nkentseu {
 		// Séparée de la construction, et c'est délibéré : un banc doit pouvoir
 		// confronter L'IMAGE au maillage sans re-décoder l'image lui-même, avec
 		// les mêmes conventions de canal et de ligne.
-		// Sortie : `outNiveaux[j * outN + i]`, ligne 0 = ligne du HAUT de l'image.
+		// Sortie : `outLevels[j * outN + i]`, ligne 0 = ligne du HAUT de l'image.
 		// Formats entiers -> 0..255. Formats flottants -> la valeur brute, sans
 		// plafond (c'est le seul chemin qui échappe aux 256 paliers du 8 bits ;
 		// NKImage n'a pas de gris 16 bits entier — voir la feuille de route).
-		NkTerrainStatut NkTerrainLireNiveaux(const NkImage &img, const NkTerrainParams &p,
-											 NkVector<float32> &outNiveaux, uint32 &outN, uint32 &outM);
+		NkTerrainStatus NkTerrainReadLevels(const NkImage &img, const NkTerrainParams &p,
+											 NkVector<float32> &outLevels, uint32 &outN, uint32 &outM);
 
 		// ── LA PORTE ────────────────────────────────────────────────────────
 		// Construit `out` par `NkEditMesh::BuildFromPolygons` (quads, n-gons),
@@ -200,11 +200,11 @@ namespace nkentseu {
 		// `out` est entièrement remplacé. En cas de statut != NK_OK, `out` n'est
 		// PAS touché : un maillage à moitié construit se confond avec un
 		// maillage construit.
-		NkTerrainStatut NkTerrainDepuisHeightMap(const NkImage &img, const NkTerrainParams &p, NkEditMesh &out);
+		NkTerrainStatus NkTerrainFromHeightMap(const NkImage &img, const NkTerrainParams &p, NkEditMesh &out);
 
 		// Variante sans image : les niveaux sont déjà en main (génération
 		// procédurale, sortie d'un autre étage). Même géométrie, mêmes formules.
-		NkTerrainStatut NkTerrainDepuisNiveaux(const float32 *niveaux, uint32 N, uint32 M,
+		NkTerrainStatus NkTerrainFromLevels(const float32 *levels, uint32 N, uint32 M,
 											   const NkTerrainParams &p, NkEditMesh &out);
 
 	} // namespace renderer

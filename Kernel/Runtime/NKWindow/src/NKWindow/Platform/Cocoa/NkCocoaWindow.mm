@@ -16,7 +16,7 @@
 #include "NKWindow/Platform/Cocoa/NkCocoaTitleBar.h" // (14/12/2026) la barre de titre integree (boutons du systeme)
 #include "NKWindow/Core/NkWindow.h"
 #include "NKWindow/Core/NkWindowAudit.h" // refus NOMME
-#include "NKWindow/Core/NkWindowPlace.h" // (21/12/2026, fenetres-place-1) la place retenue, voie generique
+#include "NKWindow/Core/NkWindowPlace.h" // (21/12/2026) la place retenue, voie generique
 #include "NKLogger/NkLog.h" // SetMousePositionClient DIT ses refus : jamais un repli muet
 #include "NKWindow/Core/NkWESystem.h"
 #include "NKEvent/NkEventSystem.h"
@@ -33,16 +33,16 @@
 #include <unistd.h> // (17/12/2026, M1) usleep : les gestes postes par la sonde de la CI
 
 // =============================================================================
-// (17/12/2026, M1, fenetres-mac-1) LES CONTRE-EPREUVES DES BANCS, dans le meme binaire. Chaque variable rend UN
+// (17/12/2026, M1) LES CONTRE-EPREUVES DES BANCS, dans le meme binaire. Chaque variable rend UN
 // comportement d'avant M1, et le banc de CI (.github/scripts/banc-fenetre-mac.sh) doit alors rougir sur SON temoin :
 //   NK_MAC_BARRE=boutons-systeme  les boutons du systeme restent visibles (l'etat du 14/12)
 //   NK_MAC_GLISSER=sans-dezoom    tirer une fenetre agrandie ne la rend pas a sa taille sous le pointeur
 //   NK_MAC_REDIM=fige             aucune image pendant le redimensionnement en direct
 //   NK_MAC_PLACER=ecran           placer a gauche/droite prend l'ecran ENTIER (sous la barre des menus et le Dock)
 //   NK_MAC_CURSEUR=refus          SetCursor refuse, comme avant (aucun curseur natif)
-//   NK_MAC_BANDE=appkit           (fenetres-mac-2) la souris remonte de la vue au cadre d'AppKit, qui glisse la fenetre
+//   NK_MAC_BANDE=appkit           la souris remonte de la vue au cadre d'AppKit, qui glisse la fenetre
 //                                 et l'agrandit au double-clic dans la bande de titre (l'etat du 14/12)
-//   NK_MAC_RESTAURER=appkit       (fenetres-mac-3) Restore() d'une fenetre agrandie rend la main a `zoom:` d'AppKit
+//   NK_MAC_RESTAURER=appkit       Restore() d'une fenetre agrandie rend la main a `zoom:` d'AppKit
 //                                 (l'etat du 14/12), au lieu de NOTRE cadre d'avant l'agrandissement
 // Sans ces variables : rien ne change.
 // =============================================================================
@@ -121,7 +121,7 @@ static bool NkCocoaMutation(const char *variable, const char *value) {
 	return NO;
 }
 
-// (17/12/2026, M1, fenetres-mac-2) LA SOURIS S'ARRETE ICI, comme le clavier plus bas. mouseDownCanMoveWindow ne suffisait
+// (17/12/2026, M1) LA SOURIS S'ARRETE ICI, comme le clavier plus bas. mouseDownCanMoveWindow ne suffisait
 // pas : une NSView qui n'implemente pas mouseDown: le fait REMONTER a sa vue parente, le cadre du theme d'AppKit
 // (NSThemeFrame), qui le traite comme un clic de SA barre de titre -- glisser la fenetre, double-clic = agrandir -- et
 // avale les glissements dans sa boucle de suivi. Vu par la CI le 17/12 (run 50100576141) : bande de titre glissee ->
@@ -224,7 +224,7 @@ static bool NkCocoaMutation(const char *variable, const char *value) {
 // =============================================================================
 @interface NkCocoaWindowDelegate : NSObject <NSWindowDelegate>
 @property(nonatomic, assign) nkentseu::NkWindow *nkWindow;
-// (17/12/2026, M1, fenetres-mac-1) Ce que la fenetre retient entre deux gestes, sans toucher a NkWindowData (en-tete lu
+// (17/12/2026, M1) Ce que la fenetre retient entre deux gestes, sans toucher a NkWindowData (en-tete lu
 // par des unites ARC et non ARC) : le delegue n'existe que dans ce fichier.
 @property(nonatomic, assign) NSRect frameBeforeMaximized;	 ///< le cadre d'avant le zoom (windowShouldZoom:toFrame:)
 @property(nonatomic, assign) BOOL hasFrameBeforeMaximized;
@@ -235,7 +235,7 @@ static bool NkCocoaMutation(const char *variable, const char *value) {
 @property(nonatomic, assign) double lastResizeFrame;	 ///< instant de la derniere image rendue pendant le suivi
 @property(nonatomic, assign) long resizeFrames;			 ///< sonde de la CI : images rendues pendant le suivi
 @property(nonatomic, assign) long resizesSeen;			 ///< sonde de la CI : redimensionnements en direct commences
-// (17/12/2026, fenetres-mac-3) Sonde de la CI : ce qu'AppKit demande a windowShouldZoom:toFrame: (appels, dernier cadre
+// (17/12/2026) Sonde de la CI : ce qu'AppKit demande a windowShouldZoom:toFrame: (appels, dernier cadre
 // demande, et si la fenetre etait deja agrandie a cet appel). Lus par la sonde des gestes, jamais pour decider.
 @property(nonatomic, assign) long zoomsSeen;
 @property(nonatomic, assign) NSRect lastZoomRequested;
@@ -261,9 +261,9 @@ namespace nkentseu {
 
 // (17/12/2026, M1) LE CADRE D'AVANT L'AGRANDISSEMENT. AppKit le garde pour lui (le « user state » que `zoom:` rend) ;
 // on le retient aussi : tirer la barre d'une fenetre agrandie la rend a CETTE taille, sous le pointeur.
-// (17/12/2026, fenetres-mac-3) Et Restore() rend CE cadre : celui d'AppKit ne revenait pas (voir NkWindow::Restore).
+// (17/12/2026) Et Restore() rend CE cadre : celui d'AppKit ne revenait pas (voir NkWindow::Restore).
 - (BOOL)windowShouldZoom:(NSWindow *)window toFrame:(NSRect)newFrame {
-	(void)newFrame; // (fenetres-mac-3) lu desormais par la sonde ci-dessous ; garde : sans effet
+	(void)newFrame; // lu desormais par la sonde ci-dessous ; garde : sans effet
 	self.zoomsSeen = self.zoomsSeen + 1;
 	self.lastZoomRequested = newFrame;
 	self.lastZoomSinceMaximized = [window isZoomed];
@@ -501,7 +501,7 @@ namespace nkentseu {
 @end
 
 // =============================================================================
-// (17/12/2026, M1, fenetres-mac-1) LA CIBLE DU MENU DE NOTRE BOUTON AGRANDIR (NkCocoaTitleBarMaximizeMenu) : le menu
+// (17/12/2026, M1) LA CIBLE DU MENU DE NOTRE BOUTON AGRANDIR (NkCocoaTitleBarMaximizeMenu) : le menu
 // du bouton vert du Mac, mais sous NOTRE bouton. Une entree = une etiquette (tag) :
 //   1 plein ecran (ou le quitter), 2 placer a gauche, 3 placer a droite, 4 remplir (ou restaurer), 5 centrer.
 // =============================================================================
@@ -835,7 +835,7 @@ namespace nkentseu {
 							  // ici : on rapporte un changement de résolution sur le moniteur
 							  // courant (l'app peut ré-énumérer via EnumerateMonitors()).
 							  NkDisplayInfo info = self->GetCurrentMonitor();
-							  NkSystemDisplayEvent evt(NkDisplayChange::NK_DISPLAY_RESOLUTION_CHANGED, info,
+							  NkSystemDisplayEvent evt(NkDisplayChange::NK_DisplayChange_Resolution_Changed, info,
 													   self->GetId());
 							  NkWESystem::Events().Enqueue_Public(evt, self->GetId());
 							}];
@@ -871,7 +871,7 @@ namespace nkentseu {
 		// (14/12/2026) NK_SONDE_FENETRE_MAC : l'etat d'AVANT (une fenetre sans cadre naît Borderless). Sinon : rien.
 		if (!config.frame)
 			NkCocoaProbeWindow(mData.mNSWindow, "creation (sans cadre)");
-		// (21/12/2026, fenetres-place-1) la place retenue (Core/NkWindowPlace.h, voie generique, eprouvee sous Windows
+		// (21/12/2026) la place retenue (Core/NkWindowPlace.h, voie generique, eprouvee sous Windows
 		// par l'essai L de NkWindowSonde). NON PROUVEE sur un Mac.
 		NkPlaceReturnGeneric(*this, config);
 		return true;
@@ -881,7 +881,7 @@ namespace nkentseu {
 		if (!mIsOpen) {
 			return;
 		}
-		NkPlaceRetainGeneric(*this, mConfig); // (21/12/2026, fenetres-place-1) avant toute destruction
+		NkPlaceRetainGeneric(*this, mConfig); // (21/12/2026) avant toute destruction
 
 		const NkWindowId closingId = mId;
 
@@ -1217,7 +1217,7 @@ namespace nkentseu {
 			return;
 		}
 		if ((w.styleMask & NSWindowStyleMaskFullScreen) == 0 && [w isZoomed]) {
-			// (17/12/2026, fenetres-mac-3) LE CADRE D'AVANT EST LE NOTRE, PAS LE « USER STATE » D'APPKIT. Run 50110766896
+			// (17/12/2026) LE CADRE D'AVANT EST LE NOTRE, PAS LE « USER STATE » D'APPKIT. Run 50110766896
 			// (xcode-27) : apres notre Maximize (205,195 614x406 -> 0,60 1024x677), `zoom:` laissait la fenetre au cadre
 			// agrandi, dans les deux courses ; dans la meme course, la memoire du delegue (frameBeforeMaximized, prise par
 			// windowShouldZoom:toFrame: AVANT chaque agrandissement, quel qu'en soit l'auteur : notre bouton, performZoom:,
@@ -1369,7 +1369,7 @@ namespace nkentseu {
 		return mData.mNSWindow && [mData.mNSWindow isZoomed];
 	}
 
-	// (17/12/2026, M1, fenetres-mac-1) LE GLISSER NATIF, ET LA FENETRE AGRANDIE QUI SE DEZOOME SOUS LE POINTEUR.
+	// (17/12/2026, M1) LE GLISSER NATIF, ET LA FENETRE AGRANDIE QUI SE DEZOOME SOUS LE POINTEUR.
 	// `performWindowDragWithEvent:` rend le deplacement au SYSTEME : c'est lui qui range alors la fenetre (bords de
 	// l'ecran, Mission Control, autre bureau), comme une barre de titre du Mac. Avant, l'evenement passe etait
 	// `[NSApp currentEvent]` tel quel : quand le kit lance le glisser APRES son image (armement a 5 px), ce peut etre un
@@ -1381,7 +1381,7 @@ namespace nkentseu {
 	//   L'ancien corps, garde pour la lecture :
 	//     NSEvent *ev = [NSApp currentEvent];
 	//     if (ev) [mData.mNSWindow performWindowDragWithEvent:ev];
-	// (17/12/2026, fenetres-mac-2) La voie prise par le dernier appel, LUE par la sonde de la CI (NK_SONDE_FENETRE_MAC) :
+	// (17/12/2026) La voie prise par le dernier appel, LUE par la sonde de la CI (NK_SONDE_FENETRE_MAC) :
 	// 0 jamais appele, 1 plein ecran, 2 bouton deja relache, 3 appui refait, 4 appui courant, 5 glissement courant.
 	static int sNkCocoaDragPath = 0;
 
@@ -1428,7 +1428,7 @@ namespace nkentseu {
 	}
 
 	NkScreenOrientation NkWindow::GetScreenOrientation() const {
-		return NkScreenOrientation::NK_SCREEN_ORIENTATION_LANDSCAPE;
+		return NkScreenOrientation::NK_ScreenOrientation_Landscape;
 	}
 
 	void NkWindow::SetAutoRotateEnabled(bool) {
@@ -1462,7 +1462,7 @@ namespace nkentseu {
 		}
 	}
 
-	// (17/12/2026, M1, fenetres-mac-1) LES CURSEURS DU MAC. NkWindowCursor.cpp refusait macOS (« non cables ») : ils le
+	// (17/12/2026, M1) LES CURSEURS DU MAC. NkWindowCursor.cpp refusait macOS (« non cables ») : ils le
 	// sont ici, l'Objective-C ne vivant que dans un .mm. Les diagonales n'ont pas de nom public avant macOS 15 : celles
 	// des bords de fenetre du systeme (`_windowResize...`, lues si elles existent), sinon la croix. Le curseur est rendu
 	// par la vue (cursorUpdate:, zones de curseur) et pose tout de suite seulement s'il CHANGE et que la souris est sur
@@ -1649,7 +1649,7 @@ namespace nkentseu {
 			   w.titlebarAppearsTransparent;
 	}
 
-	// (17/12/2026, M1, fenetres-mac-1) NOS BOUTONS, PAS CEUX DU SYSTEME. Rodolf (17/12) : « biensur ca doit etre sur nos
+	// (17/12/2026, M1) NOS BOUTONS, PAS CEUX DU SYSTEME. Rodolf (17/12) : « biensur ca doit etre sur nos
 	// system personaliser pas ceux natif ». Les trois boutons d'une fenetre a barre integree sont CACHES (pas retires :
 	// AppKit les garde, le menu Fenetre -- performZoom:, performMiniaturize: -- et le plein ecran continuent d'agir).
 	// AppKit les remontre parfois (sortie du plein ecran, fenetre redevenue cle) : appele a chacun de ces moments et a
@@ -1737,7 +1737,7 @@ namespace nkentseu {
 			w.titlebarAppearsTransparent = YES;
 			w.titleVisibility = NSWindowTitleHidden; // le titre reste connu de Mission Control et du menu Fenetre
 			w.movableByWindowBackground = NO;
-			// (17/12/2026, fenetres-mac-2) EXPERIENCE DE LA CI, jamais pour l'utilisateur (la variable n'existe que dans le
+			// (17/12/2026) EXPERIENCE DE LA CI, jamais pour l'utilisateur (la variable n'existe que dans le
 			// banc) : une fenetre que le systeme ne deplace plus par sa barre. La course « immobile » dit si la bande de
 			// titre reste alors immobile ET si performWindowDragWithEvent: (BeginDragMove) la deplace encore.
 			if (NkCocoaMutation("NK_MAC_BANDE", "immobile"))
@@ -1843,7 +1843,7 @@ namespace nkentseu {
 	}
 
 	// =========================================================================
-	// (17/12/2026, M1, fenetres-mac-1) PLACER A GAUCHE / A DROITE, et le menu de notre bouton agrandir
+	// (17/12/2026, M1) PLACER A GAUCHE / A DROITE, et le menu de notre bouton agrandir
 	// =========================================================================
 	// Rodolf (17/12) : « pas d'agrandissement ni de basculade a droite pour agrandire la fenetre comme les applications
 	// autre ». Le systeme range une fenetre qu'on TIRE contre un bord (glisser natif, BeginDragMove) ; ces fonctions
@@ -1916,7 +1916,7 @@ namespace nkentseu {
 			d.placedFrame = n;
 		}
 		[w setFrame:n display:YES animate:YES];
-		// (17/12/2026, fenetres-mac-2) Le cadre que la fenetre A, pas celui demande : AppKit peut le contraindre (barre de
+		// (17/12/2026) Le cadre que la fenetre A, pas celui demande : AppKit peut le contraindre (barre de
 		// titre sous la barre des menus, hauteur ramenee a l'ecran utile), et Restore() comme le glisser ne
 		// reconnaitraient plus une fenetre placee. Si le cadre n'a pas encore bouge (animation pas finie), le demande.
 		if (d != nil) {
@@ -1976,7 +1976,7 @@ namespace nkentseu {
 	}
 
 	// =========================================================================
-	// (17/12/2026, M1, fenetres-mac-1) LA SONDE DES GESTES DE LA CI (NK_SONDE_FENETRE_MAC), lue par
+	// (17/12/2026, M1) LA SONDE DES GESTES DE LA CI (NK_SONDE_FENETRE_MAC), lue par
 	// .github/scripts/banc-fenetre-mac.sh. Chaque ligne est LUE SUR APPKIT (cadres, etats, boutons, curseur), jamais sur
 	// notre propre etat. Aucun Mac chez Rihen : c'est le seul temoin de M1 qui ne soit pas une lecture du code.
 	//   T0 (4 s apres l'integration, dans la boucle de l'application) : boutons caches, notre agrandir, restaurer, dezoom
@@ -1987,7 +1987,7 @@ namespace nkentseu {
 	//   T2 (6 s plus tard) : Cmd+Q (terminate:) -> la demande va aux fenetres, et terminate: revient (annule).
 	// Les gestes reels exigent que le runner laisse poster des evenements : sinon la sonde le DIT (recus=0) et le banc
 	// marque ces temoins INCONNU, jamais VERT. Sans la variable : rien de tout cela n'existe.
-	// (17/12/2026, fenetres-mac-2) UN TEMOIN QUI NE PEUT PAS VOIR LE DIT : sa ligne porte « -> NON OBSERVABLE (raison) » a
+	// (17/12/2026) UN TEMOIN QUI NE PEUT PAS VOIR LE DIT : sa ligne porte « -> NON OBSERVABLE (raison) » a
 	// la place du verdict, et le banc l'ecrit INCONNU (ni VERT, ni ROUGE comme un defaut). Raisons : le cadre de reference
 	// est deja le cadre agrandi (ecran plus petit que l'application) ; l'appui du geste n'est pas arrive ou le pointeur
 	// n'a pas atteint son point d'arrivee ; aucun redimensionnement du systeme n'a commence ; la contre-epreuve donne ici
@@ -2076,7 +2076,7 @@ namespace nkentseu {
 	// Notre petite boucle : elle envoie les evenements a AppKit (comme la pompe) SANS les traduire pour l'application,
 	// et appelle BeginDragMove comme le kit : `quand` 1 sur l'appui, 2 sur le premier glissement (le kit arme a 5 px), 0
 	// jamais. Elle rend la main au relachement, ou au bout de `duree`.
-	// (17/12/2026, fenetres-mac-2) ... au relachement du `relaches`-ieme appui. Avant : au premier relachement suivi de
+	// (17/12/2026) ... au relachement du `relaches`-ieme appui. Avant : au premier relachement suivi de
 	// 50 ms sans evenement -- un double-clic (90 ms entre les deux clics) s'y arretait apres le premier, et le second
 	// clic, puis le geste suivant, tombaient dans la boucle d'apres (run 50100576141 : « appui=2 glisse=21 »).
 	static NkCocoaProbeSummary NkCocoaProbeLoop(NkWindow *f, double duration, int when, int releases) {
@@ -2114,7 +2114,7 @@ namespace nkentseu {
 		return bilan;
 	}
 
-	// (17/12/2026, fenetres-mac-2) LES RESTES DU GESTE D'AVANT (un relachement tardif, des evenements rendus par AppKit)
+	// (17/12/2026) LES RESTES DU GESTE D'AVANT (un relachement tardif, des evenements rendus par AppKit)
 	// partent a AppKit comme dans la pompe, AVANT le geste suivant : ils ne sont pas comptes pour lui.
 	static void NkCocoaProbeFlush() {
 		bool empty = false;
@@ -2135,7 +2135,7 @@ namespace nkentseu {
 		}
 	}
 
-	// (17/12/2026, fenetres-mac-2) LE POINTEUR EST-IL ARRIVE AU BOUT DU GESTE ? Lu sur AppKit apres coup. Un geste dont le
+	// (17/12/2026) LE POINTEUR EST-IL ARRIVE AU BOUT DU GESTE ? Lu sur AppKit apres coup. Un geste dont le
 	// pointeur n'a pas atteint son point d'arrivee (point hors de l'ecran ramene au bord, runner qui refuse de poster) n'a
 	// rien montre : son temoin est NON OBSERVABLE.
 	static bool NkCocoaProbePointerArrived(NSPoint expected) {
@@ -2227,7 +2227,7 @@ namespace nkentseu {
 		sProbe.resizeStart = w.frame;
 		const NSRect r = w.frame;
 		// Le coin bas droit, a 1 pt DANS la fenetre (1re tentative), puis a 3 pt DEHORS (la zone de bord d'AppKit
-		// deborde du cadre) si AppKit n'a pas ouvert de redimensionnement. (fenetres-mac-2) L'arrivee reste dans l'ecran
+		// deborde du cadre) si AppKit n'a pas ouvert de redimensionnement. L'arrivee reste dans l'ecran
 		// (60 pt a droite, 40 pt plus bas) : un point hors de l'ecran est ramene au bord par le systeme.
 		const CGFloat gap = sProbe.attempt == 0 ? -1.0 : 3.0;
 		const NSPoint corner = NSMakePoint(NSMaxX(r) + gap, NSMinY(r) - gap);
@@ -2256,7 +2256,7 @@ namespace nkentseu {
 		printf("[fenetre-mac] gestes : debut\n");
 		// 1. Les boutons du systeme
 		printf("[fenetre-mac] gestes : boutons du systeme caches=%d/3\n", NkCocoaProbeButtonsHidden(w));
-		// Le cadre de reference : 60 % de la partie utile de l'ecran. (17/12/2026, fenetres-mac-2) Il doit etre PLUS PETIT
+		// Le cadre de reference : 60 % de la partie utile de l'ecran. (17/12/2026) Il doit etre PLUS PETIT
 		// que l'ecran utile, sinon agrandir, restaurer, dezoomer et placer ne changent rien de visible et leurs temoins ne
 		// peuvent pas rougir (run 50100576141 : ecran utile 1024x677, minimum de NKCode 1280x720 : F0 etait le cadre
 		// agrandi). Quand le minimum de l'application l'empeche, la SONDE pose le sien (30 % de l'ecran utile) le temps des
@@ -2297,7 +2297,7 @@ namespace nkentseu {
 				   useful.size.width, useful.size.height);
 		else
 			printf("[fenetre-mac] gestes : notre agrandir -> NON OBSERVABLE (%s)\n", kNkCocoaProbeIndistinct);
-		// (17/12/2026, fenetres-mac-3) Avant Restore() : la memoire du delegue et le compte des appels de
+		// (17/12/2026) Avant Restore() : la memoire du delegue et le compte des appels de
 		// windowShouldZoom:toFrame:, pour dire APRES ce qu'AppKit a demande (ligne informative, jamais un temoin).
 		const bool memoryBefore = d != nil && d.hasFrameBeforeMaximized;
 		const NSRect memoryFrame = d != nil ? d.frameBeforeMaximized : NSZeroRect;
@@ -2313,7 +2313,7 @@ namespace nkentseu {
 		} else {
 			printf("[fenetre-mac] gestes : notre restaurer -> NON OBSERVABLE (%s)\n", kNkCocoaProbeIndistinct);
 		}
-		// (17/12/2026, fenetres-mac-3) LA CAUSE COTE APPKIT, informative. Sous NK_MAC_RESTAURER=appkit (course mutations),
+		// (17/12/2026) LA CAUSE COTE APPKIT, informative. Sous NK_MAC_RESTAURER=appkit (course mutations),
 		// Restore() appelle `zoom:` : on dit si AppKit a consulte le delegue, quel cadre il demandait, et si la fenetre
 		// etait deja agrandie a cet appel. Aucun appel : AppKit n'avait pas de cadre d'avant ; le cadre agrandi demande
 		// alors que la fenetre l'etait deja : AppKit se croyait dans l'etat de l'utilisateur, ou en avait retenu un faux.
@@ -2361,7 +2361,7 @@ namespace nkentseu {
 		{
 			const NSRect attG = NkCocoaProbeHalf(useful, mini, true);
 			const NSRect attD = NkCocoaProbeHalf(useful, mini, false);
-			// (17/12/2026, fenetres-mac-2) LA CONTRE-EPREUVE NK_MAC_PLACER=ecran SE VOIT-ELLE ICI ? La moitie de l'ecran ENTIER
+			// (17/12/2026) LA CONTRE-EPREUVE NK_MAC_PLACER=ecran SE VOIT-ELLE ICI ? La moitie de l'ecran ENTIER
 			// est donnee a AppKit, comme la mutation la donne, puis relue : AppKit garde la barre de titre sous la barre des
 			// menus et ramene la hauteur a l'ecran utile (run 50100576141 : 0,0 1280x768 -> 0,17 1280x720). Si elle revient
 			// egale a la moitie de l'ecran utile, rien ne separe ici le correctif de son absence : NON OBSERVABLE.
@@ -2533,7 +2533,7 @@ namespace nkentseu {
 			NkCocoaProbeLaunchResize(w, d);
 			return;
 		}
-		// (17/12/2026, fenetres-mac-2) LE VERDICT DU REDIMENSIONNEMENT. Sans aucun suivi du systeme, rien n'a ete vu : le
+		// (17/12/2026) LE VERDICT DU REDIMENSIONNEMENT. Sans aucun suivi du systeme, rien n'a ete vu : le
 		// geste n'a pas touche de bord (ce n'est pas un defaut de M1, qui ne decide pas l'ouverture du suivi).
 		if (followed > 0)
 			printf("[fenetre-mac] gestes : redimensionnement en direct -> %s (suivis=%ld images=%ld)\n",
@@ -2546,7 +2546,7 @@ namespace nkentseu {
 			   [w isKeyWindow] ? 1 : 0);
 		const NSRect f0 = sProbe.frame;
 		// (e) Un glisser dans la bande de titre SANS BeginDragMove : AppKit ne doit pas deplacer la fenetre lui-meme (sinon
-		//     le contenu -- nos menus -- ne recevrait pas ses clics dans cette bande). (fenetres-mac-2) La vue qu'AppKit
+		//     le contenu -- nos menus -- ne recevrait pas ses clics dans cette bande). La vue qu'AppKit
 		//     touche a ce point est dite (diagnostic) : la vue de contenu attendue.
 		{
 			[w setFrame:f0 display:YES];
@@ -2661,7 +2661,7 @@ namespace nkentseu {
 			NkCocoaProbeWait(0.6); // l'animation d'AppKit finit avant la lecture
 		}
 		[w setFrame:f0 display:YES];
-		// (17/12/2026, fenetres-mac-2) La taille minimale de l'application lui est rendue.
+		// (17/12/2026) La taille minimale de l'application lui est rendue.
 		if (sProbe.miniPlaced) {
 			[w setContentMinSize:sProbe.miniApp];
 			printf("[fenetre-mac] gestes : minimum de l'application rendu (%.0fx%.0f)\n", sProbe.miniApp.width,

@@ -99,7 +99,7 @@ namespace nkentseu {
 
 		NkString NkTexDisplay(const char *key) {
 			static const struct {
-					const char *cle, *vu;
+					const char *key, *vu;
 			} kSeen[] = {{"a", "image 1"}, {"b", "image 2"}, {"cotes", "côtés"}, {"decalage", "décalage"},
 						{"decalage_alea", "décalage au hasard"}, {"decaler_x", "décaler en x"}, {"decaler_y", "décaler en y"},
 						{"deformation", "déformation"}, {"densite", "densité"}, {"desordre", "désordre"}, {"echelle_x", "échelle x"},
@@ -112,7 +112,7 @@ namespace nkentseu {
 					{"inegal", "inégal"}, {"lisere", "liseré"}, {"dome", "dôme"}, {"alterne", "alterné"}, {"tisse", "tissé"}, {"soude", "soudé"}, {"melange", "mélange"}, {"petales", "pétales"},
 					{"martele", "martelé"}, {"densite", "densité"}, {"dechire", "déchiré"}, {"croix", "croix"}, {"epaisseur", "épaisseur"}, {"position", "position"}, {"croisement", "croisement"}, {"difference", "différence"}, {"ecran", "écran"}, {"etoile", "étoile"}, {"lineaire", "linéaire"}};
 			for (const auto &q : kSeen)
-				if (NkString(key) == NkString(q.cle))
+				if (NkString(key) == NkString(q.key))
 					return NkString(q.vu);
 			NkString r;
 			for (const char *c = key; *c; ++c)

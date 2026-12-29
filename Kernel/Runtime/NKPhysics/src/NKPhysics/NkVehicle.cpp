@@ -500,7 +500,7 @@ namespace nkentseu {
 				// plus celle qui annule le glissement (elle ne le dépasse jamais). Le cercle passe
 				// ensuite, inchangé : le gaz sur une roue motrice lui retire du latéral. Pic 0
 				// (défaut) : branche non prise, le contact d'avant au bit.
-				bool limiteeParCourbe = false, auDelaDuPic = false;
+				bool curveLimited = false, auDelaDuPic = false;
 				const float32 picDerive = w.hostSlipPeakRad;
 				if (picDerive > 0.f) {
 					const float32 aDerive = math::NkAtan2(math::NkFabs(vLat), math::NkFabs(vLong)); // [0, pi/2]
@@ -520,13 +520,13 @@ namespace nkentseu {
 					const float32 Jcourbe = f * Jmax;
 					if (math::NkFabs(Jlat) > Jcourbe) {
 						Jlat = Jlat > 0.f ? Jcourbe : -Jcourbe;
-						limiteeParCourbe = true;
+						curveLimited = true;
 					}
 				}
 				const float32 Jn = std::sqrt(Jlat * Jlat + Jlong * Jlong);
 				const bool slides = Jn > Jmax && Jn > 1e-12f;
 				// Avant (première version, 23/12) : w.sliding = slides; (identique pneu à courbe éteint : les deux drapeaux restent faux)
-				w.sliding = slides || (limiteeParCourbe && auDelaDuPic);
+				w.sliding = slides || (curveLimited && auDelaDuPic);
 				if (slides) {
 					const float32 s = Jmax / Jn;
 					Jlat *= s;
@@ -562,7 +562,7 @@ namespace nkentseu {
 				// son moteur emporte n'est pas tenue), et la gomme ne glisse pas.
 				// (23/12) une roue que le pneu à courbe laisse dériver n'est pas tenue non plus : les passes
 				// de retenue lui rendraient l'adhérence pleine (faux quand le pneu à courbe est éteint).
-				const bool tenue = boundedHold && !slides && !limiteeParCourbe &&
+				const bool tenue = boundedHold && !slides && !curveLimited &&
 								   math::NkFabs(vLongEnd * mLong + JlongEngine) <= JresistBudget;
 				if (tenue && mTuning.staticFriction && mTuning.staticFrictionForces && nTenues < kTenuesMax) {
 					WheelHold &t = tenues[nTenues++];

@@ -123,7 +123,7 @@ de 3 cellules de rayon est un disque grossier (± 1 cellule de bord sur 6).
 
 ## 2. LA SCÈNE — celle des deux images, à l'identique
 
-Exactement `ConstruirePanache(g, false, 255, epsilon)` de `rendu.cpp`, la scène
+Exactement `ConstruirePanache(g, false, 255, epsilon)` de `render.cpp`, la scène
 des images `fumee_jet_sans_confinement_2026-09-07.png` et
 `fumee_panache_confinement_2026-09-07.png` :
 
@@ -196,7 +196,7 @@ la même chose, c'est le confondant des parois qui parle — on le dira.
 |---|---|---|
 | **(n3a) déterminisme** | scène B jouée deux fois | `D` **identique au dernier chiffre** (le solveur n'a aucun aléa) |
 | **(n3b) invariance par translation** | scène B, boîte ET source déplacées de `(+1,3 ; +0,2 ; −0,7)` m | `D` identique à **1e-4 relatif** (les coordonnées monde changent, la physique non ; un instrument qui lirait le monde au lieu de la grille rougirait ici) |
-| **(n3c) fidélité de la copie** | la scène reconstruite par ce lot, à ses paramètres par défaut, contre `ConstruirePanache` de `rendu.cpp` **appelée telle quelle** | `D` final **identique au dernier chiffre** — une copie qui dérive est le piège classique, et ce contrôle le voit |
+| **(n3c) fidélité de la copie** | la scène reconstruite par ce lot, à ses paramètres par défaut, contre `ConstruirePanache` de `render.cpp` **appelée telle quelle** | `D` final **identique au dernier chiffre** — une copie qui dérive est le piège classique, et ce contrôle le voit |
 | **(n3d) la caméra** | — | **par construction** : l'instrument ne lit aucun pixel. Dit, pas éprouvé : on n'écrit pas un témoin qui ne peut pas rougir. |
 
 ---
@@ -205,7 +205,7 @@ la même chose, c'est le confondant des parois qui parle — on le dira.
 
 - **Aucune ligne du solveur ne change.** Seuls des accesseurs en lecture sur
   `omega` sont ajoutés à `NkFluidGrid.h`, et `ConstruirePanache` / `EcrirePng`
-  de `rendu.cpp` cessent d'être `static` pour être réutilisées.
+  de `render.cpp` cessent d'être `static` pour être réutilisées.
 - **Aucun verdict sur « ça tournoie à l'œil ».** Si (n2b) rend un panache à
   1 cm, son image est rendue **avec la même caméra** que les deux du 07/09 et
   versionnée comme aide à l'œil — elle ne prouve rien de plus que ce que la

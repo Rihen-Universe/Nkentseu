@@ -33,7 +33,7 @@
 namespace nkentseu {
 	using namespace math;
 
-	// (17/12/2026, M1, fenetres-mac-1) La pompe est-elle en train d'envoyer un evenement ? (NkCocoaEventSystem.h)
+	// (17/12/2026, M1) La pompe est-elle en train d'envoyer un evenement ? (NkCocoaEventSystem.h)
 	static int sCocoaPumpDepth = 0;
 	static bool sCocoaResizeDuringSend = false;
 	static unsigned long sCocoaSystemPresses = 0; // appuis rendus au systeme (sonde NK_SONDE_FENETRE_MAC)
@@ -60,7 +60,7 @@ namespace nkentseu {
 		return sCocoaSystemPresses;
 	}
 
-	// (17/12/2026, fenetres-mac-2) Sonde de la CI : combien d'appuis gauches la pompe a sortis de la file. Un geste dont
+	// (17/12/2026) Sonde de la CI : combien d'appuis gauches la pompe a sortis de la file. Un geste dont
 	// l'appui n'est jamais arrive (coin hors de l'ecran, sous le Dock) n'a rien pu montrer : le banc le dit INCONNU.
 	static unsigned long sCocoaPressesSeen = 0;
 
@@ -153,7 +153,7 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	// (14/12/2026, fenetres-natives-2) Cmd FAIT CE QUE Ctrl FAIT AILLEURS (NkCocoaKeyboard.h)
+	// (14/12/2026) Cmd FAIT CE QUE Ctrl FAIT AILLEURS (NkCocoaKeyboard.h)
 	// -----------------------------------------------------------------------------
 	// Arbitrage de Rodolf : « sur macOS, Cmd fait ce que fait Ctrl pour les raccourcis (copier, coller, enregistrer,
 	// annuler...), comme toute application Mac. Ctrl reste lu aussi, sauf conflit. » Avant : CocoaNsMods mettait Cmd
@@ -348,7 +348,7 @@ namespace nkentseu {
 				// rend des images par le delegue de la fenetre (NkCocoaPumpEnter, NkCocoaEventSystem.h).
 				sCocoaResizeDuringSend = false;
 				if ([ev type] == NSEventTypeLeftMouseDown)
-					++sCocoaPressesSeen; // (fenetres-mac-2) sonde de la CI ; un simple compte, rien ne change
+					++sCocoaPressesSeen; // sonde de la CI ; un simple compte, rien ne change
 				NkCocoaPumpEnter();
 				[NSApp sendEvent:ev];
 				NkCocoaPumpExit();
@@ -373,15 +373,15 @@ namespace nkentseu {
 						unsigned short macKC = [ev keyCode];
 						NkScancode sc = NkScancodeFromMac(macKC);
 						NkKey key = NkScancodeToKey(sc);
-						if (key == NkKey::NK_UNKNOWN)
+						if (key == NkKey::NK_Key_Unknown)
 							key = NkKeycodeMap::NkKeyFromMacKeyCode(macKC);
 
 						// (14/12/2026) Cmd fait Ctrl (CocoaModsShortcut), sauf combinaison du menu du systeme.
 						sCocoaCmdLastKey = ([ev modifierFlags] & NSEventModifierFlagCommand) != 0;
-						if (key != NkKey::NK_UNKNOWN) {
+						if (key != NkKey::NK_Key_Unknown) {
 							NkModifierState mods = CocoaModsShortcut(ev, true);
 							CocoaProbeCmdReport(ev, mods);
-							// (18/12/2026, unkeny-ci-2) Le code natif est le CARACTERE que la disposition donne a la
+							// (18/12/2026) Le code natif est le CARACTERE que la disposition donne a la
 							// touche sans modificateur (le premier de charactersIgnoringModifiers ; Maj seule y compte,
 							// Cmd et Ctrl non) : NkLayoutKey (NKEvent/NkLayoutKey.h) y lit la lettre
 							// d'un AZERTY (la touche a la place du Q rend 'a'). La position reste dans `sc` et `key`.
@@ -436,14 +436,14 @@ namespace nkentseu {
 						const unsigned short macKC = [ev keyCode];
 						const NkScancode sc = NkScancodeFromMac(macKC);
 						NkKey key = NkScancodeToKey(sc);
-						if (key == NkKey::NK_UNKNOWN)
+						if (key == NkKey::NK_Key_Unknown)
 							key = NkKeycodeMap::NkKeyFromMacKeyCode(macKC);
-						if (key == NkKey::NK_UNKNOWN)
+						if (key == NkKey::NK_Key_Unknown)
 							break;
 						// (14/12/2026) Cmd seul enfonce : `ctrl` aussi (survol « Ctrl enfonce » des applications).
 						sCocoaCmdLastKey = ([ev modifierFlags] & NSEventModifierFlagCommand) != 0;
 						const NkModifierState mods = CocoaModsShortcut(ev, false);
-						// (18/12/2026, unkeny-ci-2) Un modificateur n'a pas de lettre : code natif 0. Son code de
+						// (18/12/2026) Un modificateur n'a pas de lettre : code natif 0. Son code de
 						// position (0x36 a 0x3C) se lirait sinon comme les chiffres '6' a '9' par NkLayoutKey
 						// (le code natif du Mac est le caractere, voir NSEventTypeKeyDown plus haut).
 						// Avant : `const uint32 nativeKey = static_cast<uint32>(macKC);`
@@ -473,11 +473,11 @@ namespace nkentseu {
 						NkMouseButtons btns;
 						NSUInteger pb = [NSEvent pressedMouseButtons];
 						if (pb & (1u << 0))
-							btns.Set(NkMouseButton::NK_MB_LEFT);
+							btns.Set(NkMouseButton::NK_MouseButton_Left);
 						if (pb & (1u << 1))
-							btns.Set(NkMouseButton::NK_MB_RIGHT);
+							btns.Set(NkMouseButton::NK_MouseButton_Right);
 						if (pb & (1u << 2))
-							btns.Set(NkMouseButton::NK_MB_MIDDLE);
+							btns.Set(NkMouseButton::NK_MouseButton_Middle);
 						NkMouseMoveEvent e((int32)p.x, (int32)p.y, (int32)screen.x, (int32)screen.y,
 										   (int32)([ev deltaX] * scale), (int32)([ev deltaY] * scale), btns,
 										   CocoaModsShortcut(ev, false)); // (14/12/2026) Cmd fait Ctrl
@@ -494,22 +494,22 @@ namespace nkentseu {
 					case NSEventTypeRightMouseUp:
 					case NSEventTypeOtherMouseDown:
 					case NSEventTypeOtherMouseUp: {
-						NkMouseButton btn = NkMouseButton::NK_MB_UNKNOWN;
+						NkMouseButton btn = NkMouseButton::NK_MouseButton_Unknown;
 						NSEventType t = [ev type];
 						if (t == NSEventTypeLeftMouseDown || t == NSEventTypeLeftMouseUp)
-							btn = NkMouseButton::NK_MB_LEFT;
+							btn = NkMouseButton::NK_MouseButton_Left;
 						else if (t == NSEventTypeRightMouseDown || t == NSEventTypeRightMouseUp)
-							btn = NkMouseButton::NK_MB_RIGHT;
+							btn = NkMouseButton::NK_MouseButton_Right;
 						else {
 							NSInteger n = [ev buttonNumber];
 							if (n == 2)
-								btn = NkMouseButton::NK_MB_MIDDLE;
+								btn = NkMouseButton::NK_MouseButton_Middle;
 							else if (n == 3)
-								btn = NkMouseButton::NK_MB_BACK;
+								btn = NkMouseButton::NK_MouseButton_Back;
 							else if (n == 4)
-								btn = NkMouseButton::NK_MB_FORWARD;
+								btn = NkMouseButton::NK_MouseButton_Forward;
 						}
-						if (btn != NkMouseButton::NK_MB_UNKNOWN) {
+						if (btn != NkMouseButton::NK_MouseButton_Unknown) {
 							const NSPoint p = CocoaClientPx(ev);
 							const NSPoint screen = CocoaScreenPx();
 							// (14/12/2026) Cmd+clic fait Ctrl+clic (aller a la definition, ajouter a la selection) ;

@@ -111,8 +111,8 @@ namespace nkentseu {
 					NkVector<int32> mPageObjects;
 
 					int32 IndexDePage(const NkPdfDoc &doc, const NkPdfVal &pg) const;
-					void Walk(const NkPdfDoc &doc, const NkPdfVal &noeud, const NkString &typeHerite,
-								   int32 pageHeritee, int32 niveau, NkVector<int32> &vus, int32 &rang);
+					void Walk(const NkPdfDoc &doc, const NkPdfVal &noeud, const NkString &inheritedType,
+								   int32 pageHeritee, int32 niveau, NkVector<int32> &vus, int32 &rank);
 			};
 
 			// Part du texte d'un document qui n'est rattachee a AUCUN noeud de

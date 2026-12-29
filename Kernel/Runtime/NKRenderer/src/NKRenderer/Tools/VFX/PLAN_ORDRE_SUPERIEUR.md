@@ -53,7 +53,7 @@ décalée et le bilan par face sont **déjà** posés. L'ordre supérieur n'est 
 
 | fichier | sites | quoi |
 |---|---:|---|
-| `advection_flux.cpp` | 3 aiguillages de scène + (h2) + (h1) + (h3) | les trois scènes (`ScenePanache`, `SceneMasse`, `SceneDixSecondes`) prennent le limiteur ; les contrôles neufs |
+| `flux_advection.cpp` | 3 aiguillages de scène + (h2) + (h1) + (h3) | les trois scènes (`ScenePanache`, `SceneMasse`, `SceneDixSecondes`) prennent le limiteur ; les contrôles neufs |
 | `main.cpp` | 1 | le mode `NK_FLUID_MAC=8` |
 
 ---

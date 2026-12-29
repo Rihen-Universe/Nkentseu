@@ -101,7 +101,7 @@ namespace nkentseu {
 				// (24/11/2026, nkcraft-import-complet) SANS PERTE : l'interpolation DU FICHIER et, en CUBICSPLINE, les
 				// tangentes d'entree et de sortie de chaque cle (memes unites que les valeurs, par seconde). `interp`
 				// reste LINEAR pour les consommateurs d'avant (EvaluateGLTFPose...) ; l'import de NKCraft lit celles-ci.
-				NkGLTFInterp interpFichier = NkGLTFInterp::NK_GLTFInterp_Linear;
+				NkGLTFInterp fileInterp = NkGLTFInterp::NK_GLTFInterp_Linear;
 				NkVector<NkVec4f> inTangents, outTangents; // T/R/S en CUBICSPLINE (sinon vides)
 				NkVector<float32> weightIn, weightOut;	   // WEIGHTS en CUBICSPLINE (n cles x nbTargets)
 		};
@@ -188,11 +188,11 @@ namespace nkentseu {
 				NkMat4f matrix = NkMat4f::Identity();
 				int32 mesh = -1; // index dans meshes[] (-1 = aucun)
 				NkVector<int32> children;
-				// (08/12/2026, etude-rig-tripo-11, K4) L'OS DE TORSION (extras.twistSource, extras.twistFraction du
+				// (08/12/2026, K4) L'OS DE TORSION (extras.twistSource, extras.twistFraction du
 				// noeud, ecrits par NkWriteGLB) : vide et 0 si le fichier n'en porte pas. Hors du chemin de rendu.
 				NkString twistSource;
 				float32 twistFraction = 0.f;
-				// (08/12/2026, etude-rig-tripo-34) L'OS D'AIDE (extras.swingSource, extras.swingFraction du noeud, ecrits
+				// (08/12/2026) L'OS D'AIDE (extras.swingSource, extras.swingFraction du noeud, ecrits
 				// par NkWriteGLB seulement si la source n'est pas vide) : vide et 0 sinon. Hors du chemin de rendu.
 				NkString swingSource;
 				float32 swingFraction = 0.f;
@@ -214,7 +214,7 @@ namespace nkentseu {
 				NkVector<int32> skinJoints;				   // skins[0].joints[] = node indices
 				NkVector<NkMat4f> inverseBind;			   // inverseBindMatrices[] (par joint)
 				int32 skinRootNode = -1;				   // skins[0].skeleton (optionnel)
-				// (08/12/2026, etude-rig-tripo-8) Les influences 5 a 8 (JOINTS_1, WEIGHTS_1), 4 par sommet,
+				// (08/12/2026) Les influences 5 a 8 (JOINTS_1, WEIGHTS_1), 4 par sommet,
 				// paralleles a skinnedVertices ; VIDES si aucune primitive n'en a (plus courtes : les manquants
 				// valent 0). Poids BRUTS du fichier (les 8 font 1) ; boneWeight, lui, reste renormalise sur
 				// les 4 premieres pour le GPU, comme avant. Le poids brut k (0 a 3) du fichier vaut donc
@@ -328,7 +328,7 @@ namespace nkentseu {
 		// Retourne true si au moins une primitive a ete chargee.
 		// En cas d'echec (fichier introuvable, JSON invalide, aucune geometrie),
 		// retourne false et log un warning ; `out` reste vide.
-		// (02/12/2026, noge-rendu-8) L'ENROULEMENT RENDU EST CELUI DU DEPOT, pas celui du fichier : la norme glTF
+		// (02/12/2026) L'ENROULEMENT RENDU EST CELUI DU DEPOT, pas celui du fichier : la norme glTF
 		// enroule CCW vu de dehors, le depot a l'inverse (le dessus de NkMeshSystem::CreatePlaneMesh) ; les deux
 		// derniers indices de chaque triangle sont echanges au chargement, les sommets et les normales ne changent
 		// pas. Un appelant ne retourne donc plus rien lui-meme. NK_IMPORT_GLTF_SANS_ENROULEMENT=1 garde l'ordre du

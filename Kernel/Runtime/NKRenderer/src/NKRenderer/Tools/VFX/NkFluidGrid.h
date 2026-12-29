@@ -118,9 +118,9 @@ namespace nkentseu {
 				// même pas le code d'ordre supérieur — il appelle la fonction
 				// d'origine, INTACTE, pour que « les chiffres d'aujourd'hui au
 				// bit » se lise dans le diff avant d'être mesuré.
-				NK_FluidFluxLimiter_Ordre_1 = 0,
+				NK_FluidFluxLimiter_Order_1 = 0,
 				// Lax-Wendroff NU. ⚠️ TÉMOIN NÉGATIF, jamais un réglage.
-				NK_FluidFluxLimiter_Aucun = 1,
+				NK_FluidFluxLimiter_None = 1,
 				// Le plus prudent : min(|d|, |du|). Diffuse plus que van Leer.
 				NK_FluidFluxLimiter_Min_Mod = 2,
 				// Van Leer 1979 — lisse, différentiable, le choix par défaut de
@@ -219,9 +219,9 @@ namespace nkentseu {
 				// ce que coutait deja le semi-lagrangien (107,4 contre 104,5 ms/pas).
 				bool advectFluxConservative = true;
 				// ORDRE DU SCHEMA EN FLUX. `Ordre1` = le donor-cell nu, qui appelle
-				// `AdvectFluxUnePasse` -- fonction jamais touchee, de sorte que la
+				// `AdvectFluxSinglePass` -- fonction jamais touchee, de sorte que la
 				// bit-identite de ce mode avec les chiffres du 12/09 se LIT DANS LE
-				// DIFF. Les autres valeurs passent par `AdvectFluxUnePasseLimitee`.
+				// DIFF. Les autres valeurs passent par `AdvectFluxSinglePassLimited`.
 				// ⚠️ DEFAUT PASSE A `VanLeer` LE 2026-09-13. C'etait le choix ECRIT
 				// DANS LE PLAN AVANT de connaitre les chiffres, et il n'a pas ete
 				// revise apres : superbee rend 1,6 % de Tmax en plus pour 3,5 % de
@@ -325,7 +325,7 @@ namespace nkentseu {
 				// aussi le comptage des NaN, qu'un chemin temps reel a tout interet a
 				// garder. Le balayage de Tmax reste lui aussi : le bandeau l'affiche,
 				// et c'est un seul parcours sans arithmetique.
-				bool temoinsMesure = true;
+				bool measureControls = true;
 				bool advectionEnabled = true;  // faux -> témoin (d) transport rouge
 				bool buoyancyEnabled = true;   // faux -> témoin (c) rouge
 
@@ -432,7 +432,7 @@ namespace nkentseu {
 				// qu'ils alimentent valent alors ZERO — et ce zero ne dit pas « mesure
 				// a zero », il dit « PAS MESURE ». C'est pour cela que ce drapeau
 				// existe : un zero sans drapeau serait un mensonge silencieux.
-				bool temoinsEteints = false;
+				bool controlsOff = false;
 
 				// ADVECTION EN FLUX : le nombre de Courant reellement vu au dernier
 				// pas, et le nombre de SOUS-PAS qu'il a fallu pour rester sous la
@@ -603,12 +603,12 @@ namespace nkentseu {
 				float32 MaxCFL(float32 dt) const;
 				// UN sous-pas de donor-cell : un flux par FACE, retranche a l'amont
 				// et ajoute a l'aval, tous calcules depuis `src`.
-				void AdvectFluxUnePasse(NkVector<float32> &dst, const NkVector<float32> &src, float32 dt, int32 bnd);
+				void AdvectFluxSinglePass(NkVector<float32> &dst, const NkVector<float32> &src, float32 dt, int32 bnd);
 				// UN sous-pas d'ORDRE SUPERIEUR : le meme flux donor-cell, PLUS un
 				// flux ANTIDIFFUSIF limite sur la meme face. Fonction SEPAREE, pour
-				// que `AdvectFluxUnePasse` reste intacte au bit. Voir
+				// que `AdvectFluxSinglePass` reste intacte au bit. Voir
 				// PLAN_ORDRE_SUPERIEUR.md, § 2 et § 3.
-				void AdvectFluxUnePasseLimitee(NkVector<float32> &dst, const NkVector<float32> &src, float32 dt,
+				void AdvectFluxSinglePassLimited(NkVector<float32> &dst, const NkVector<float32> &src, float32 dt,
 											   int32 bnd);
 				// L'advection en flux complete, SOUS-CYCLEE pour respecter le CFL.
 				void AdvectScalarFlux(NkVector<float32> &dst, const NkVector<float32> &src, float32 dt, int32 bnd);

@@ -149,7 +149,7 @@ namespace nkentseu {
 				float64 msLinkTwins = 0.0;
 				float64 msRebuildEdges = 0.0;
 				float64 msRecomputeNormals = 0.0;
-				uint64 appels = 0;
+				uint64 calls = 0;
 		};
 		// ── SONDE DE PHASES DU CHEMIN EN PLACE ──────────────────────────────────
 		// Les quatre passes de remise en etat d'`ExtrudeSelectedFacesInPlace`. C'est
@@ -162,10 +162,10 @@ namespace nkentseu {
 				float64 msVertHedge = 0.0;
 				float64 msLinkTwins = 0.0;
 				float64 msRecomputeNormals = 0.0;
-				uint64 appels = 0;
+				uint64 calls = 0;
 				uint64 twinsLocaux = 0; ///< combien de fois le chemin LOCAL a ete pris
-				uint64 compactRien = 0; ///< CompactDead sorti sans rien compacter
-				uint64 compactFait = 0; ///< CompactDead a reellement recopie
+				uint64 compactNothing = 0; ///< CompactDead sorti sans rien compacter
+				uint64 compactDone = 0; ///< CompactDead a reellement recopie
 		};
 		NkEmIpPhases &NkEmIpPhasesGet();
 
@@ -298,7 +298,7 @@ namespace nkentseu {
 		//
 		// `out` recoit `m` valeurs. Un point de destination qui ne trouve AUCUNE
 		// source (cas impossible sur un maillage, garde par prudence) recoit 0.
-		void NkMaskSampleField(const NkVec3f *src, const float32 *poids, uint32 n, const NkVec3f *dst,
+		void NkMaskSampleField(const NkVec3f *src, const float32 *weights, uint32 n, const NkVec3f *dst,
 							   float32 *out, uint32 m, float32 tol = 0.02f) noexcept;
 
 		class NkEditMesh {
@@ -486,7 +486,7 @@ namespace nkentseu {
 						uint16 material = 0;
 						// LE TRAIT, cote FACE. Il voyage par `FaceAttrib`, comme le materiau et
 						// l'ombrage, et pour la meme raison : une seule table de parente.
-						uint8 trait = 0;
+						uint8 stroke = 0;
 						// L'ORIGINE D'ADRESSE (R32, 29/09, Rihen). Voir FaceAttrib::origine.
 						uint32 origine = 0;
 				};
@@ -556,7 +556,7 @@ namespace nkentseu {
 						// numeroteront des traits distincts (« lisse ici, creuse la »), et ce
 						// jour-la il faudra une table de zones NOMMEES -- un vrai lot, pas un
 						// ajout. Tant qu'on trace puis qu'on agit, 0 ou 1 suffit.
-						uint8 trait = 0;
+						uint8 stroke = 0;
 						// ── L'ORIGINE D'ADRESSE (R32, 29/09, Rihen) ─────────────────────
 						// Le CINQUIEME attribut annonce ci-dessus : il s'ajoute ici et suit
 						// la meme parente. 0 = aucune origine. Sinon, un identifiant OPAQUE
@@ -691,10 +691,10 @@ namespace nkentseu {
 				/// ⚠️ Le seuil est un parametre, pas une constante cachee : « masque »
 				///    n'a pas le meme sens pour un affichage (tout ce qui se voit) et
 				///    pour un critere de banc (ce qui protege vraiment).
-				uint32 MaskedCount(float32 seuil = 0.001f) const {
+				uint32 MaskedCount(float32 threshold = 0.001f) const {
 					uint32 n = 0;
 					for (uint32 i = 0; i < (uint32)vertMask.Size(); ++i)
-						if (vertMask[i] >= seuil)
+						if (vertMask[i] >= threshold)
 							++n;
 					return n;
 				}
@@ -753,7 +753,7 @@ namespace nkentseu {
 				//
 				// Rend le nombre de sommets qui ont recu un poids non nul. Sans masque
 				// dans `avant`, ne fait rien et rend 0 -- le cout est alors nul.
-				uint32 MaskTransferFrom(const NkEditMesh &avant, float32 tol = 0.02f);
+				uint32 MaskTransferFrom(const NkEditMesh &before, float32 tol = 0.02f);
 
 				/// Inverser : ce qui etait protege devient libre, et l'inverse.
 				/// ⚠️ SUR UN MAILLAGE SANS MASQUE, inverser MASQUE TOUT -- c'est le
@@ -951,7 +951,7 @@ namespace nkentseu {
 				// L'intention est-elle encore a jour ? A appeler en TETE de toute operation
 				// qui consomme une selection de faces.
 				void RefreshFaceSel();
-				bool FaceSelAJour() const { return faceSelOk; }
+				bool FaceSelUpToDate() const { return faceSelOk; }
 				// Les (au plus 2) faces incidentes à l'arête (a,b) — pour la normale d'arête.
 				// Renvoie le nombre de faces trouvées (0..2).
 				uint32 EdgeFaces(uint32 a, uint32 b, NkEmId &f0, NkEmId &f1) const;
@@ -1053,14 +1053,14 @@ namespace nkentseu {
 				//     face qui se subdivise le transmet a ses filles par la meme parente
 				//     que le materiau. Il n'y a qu'UNE verite sur ou il est.
 				//
-				// TraceTrait marque les faces dont le CENTRE tombe a moins de `rayon` du
+				// TraceStroke marque les faces dont le CENTRE tombe a moins de `rayon` du
 				// point donne, et rend leur nombre. Additif : plusieurs appels dessinent
 				// un trait continu, exactement comme les tampons d'une brosse.
-				uint32 TraceTrait(const NkVec3f &point, float32 rayon, uint8 numero = 1);
+				uint32 TraceStroke(const NkVec3f &point, float32 radius, uint8 numero = 1);
 				// Efface tout (numero = 0) ou un trait donne. Rend le nombre efface.
-				uint32 EffaceTrait(uint8 numero = 0);
+				uint32 EraseStroke(uint8 numero = 0);
 				// Combien de faces vivantes portent ce trait.
-				uint32 CompteTrait(uint8 numero = 1) const;
+				uint32 CountStroke(uint8 numero = 1) const;
 				// COMBIEN DE FACES DU TRAIT ONT TOUTES LEURS VOISINES TRACEES.
 				//
 				// [!] CE N'EST PAS LA CONDITION DE SURVIE DU TRAIT, ET JE L'AI CRU.
@@ -1083,7 +1083,7 @@ namespace nkentseu {
 				//     mais il ne doit fonder AUCUN refus tant que la vraie condition
 				//     n'est pas trouvee. *Une loi refutee qu'on laisse ecrite comme vraie
 				//     devient la consigne du lecteur suivant.*
-				uint32 CompteTraitInterieur(uint8 numero = 1) const;
+				uint32 CountInnerStroke(uint8 numero = 1) const;
 				//
 				// [!] LA DESIGNATION PASSE PAR `sel`, ET AUCUN VERBE N'EST A ECRIRE.
 				//     Sept verbes du contrat operent deja « sur la selection » (subdivide,
@@ -1095,7 +1095,7 @@ namespace nkentseu {
 				//     `sel` est ce qu'on designe maintenant et chaque clic l'efface ; un
 				//     trait doit survivre aux trois gestes qui separent le trace de la
 				//     demande.
-				uint32 SelectionnerTrait(uint8 numero = 1);
+				uint32 SelectStroke(uint8 numero = 1);
 				void SelectNone();
 				bool AnyVertSelected() const;
 
@@ -1550,7 +1550,7 @@ namespace nkentseu {
 				// ronde doit avoir son dos EN HAUT ; c'est le seul moyen de le dire.
 				// Le vecteur est orthogonalise a la tangente ; s'il lui est colineaire,
 				// il est ignore et le choix arbitraire reprend.
-				bool BuildSweep(const NkVec2f *profil, uint32 np, const NkVec3f *chemin, uint32 nc, bool ferme = true,
+				bool BuildSweep(const NkVec2f *profil, uint32 np, const NkVec3f *path, uint32 nc, bool closed = true,
 								bool bouchons = true, const NkVec3f *refInitiale = nullptr);
 
 				// ── DISSOLVE (Ctrl+X) — fusion en n-gon, PAS un trou ────────────────
@@ -1751,7 +1751,7 @@ namespace nkentseu {
 			// AJOUTEES EN FIN (18/11/2026, serialisees en uint8) : LE NETTOYAGE
 			// (NkMeshNettoyage.h). Commandes, donc annulables et rejouables, sur la
 			// SELECTION et l'identite soudee.
-			NK_MeshEditOp_Nettoyer_Isoles,	 // points isoles (SOR) : les sommets aberrants sont supprimes
+			NK_MeshEditOp_Clean_Isolated,	 // points isoles (SOR) : les sommets aberrants sont supprimes
 			NK_MeshEditOp_Lisser_Aretes,	 // filtrage bilateral des normales, aretes gardees
 			NK_MeshEditOp_Projeter_Surface	 // projection MLS (plan ou polynome local)
 		};
@@ -1790,7 +1790,7 @@ namespace nkentseu {
 		// « l'inverse de rien ».
 		struct NkMaskAllParams {
 			uint8 mode = 0;
-			float32 poids = 1.f;
+			float32 weights = 1.f;
 		};
 
 		// ── L'OUTIL TRANSFORM DE SCULPTURE ─────────────────────────────────
@@ -1817,11 +1817,11 @@ namespace nkentseu {
 			// aller-retour lossy (une rotation n'a pas d'euler unique, une echelle
 			// negative se cache dans la rotation) : le geste vu a l'ecran et le
 			// geste enregistre pourraient differer sans que rien ne le dise.
-			// Quand `aMatrice` vaut 1, `matrice` fait autorite et les trois champs
+			// Quand `hasMatrix` vaut 1, `matrice` fait autorite et les trois champs
 			// ci-dessus ne sont plus lus. Ils restent pour la porte ECRITE
 			// (NK_SCULPT_XFORM, verbes), ou une matrice serait illisible.
-			NkMat4f matrice = NkMat4f::Identity(); ///< en REPERE OBJET, deja centree sur le pivot
-			uint8 aMatrice = 0;
+			NkMat4f matrix = NkMat4f::Identity(); ///< en REPERE OBJET, deja centree sur le pivot
+			uint8 hasMatrix = 0;
 		};
 
 		struct NkMeshEditCommand {				NkMeshEditOp op = NkMeshEditOp::NK_MeshEditOp_None;
@@ -1873,8 +1873,8 @@ namespace nkentseu {
 				NkVector<NkVec3f> sculptPoints;  // centres des tampons
 				NkVector<NkVec3f> sculptNormals; // normale au point de pose (meme taille)
 				// (18/11/2026) LE NETTOYAGE : les VALEURS du geste (serialisees, v16).
-				NkIsolesParams isoles;			 // (op == NettoyerIsoles)
-				NkLissageAretesParams lissage;	 // (op == LisserAretes)
+				NkIsolatedParams isoles;			 // (op == NettoyerIsoles)
+				NkEdgeSmoothingParams lissage;	 // (op == LisserAretes)
 				NkProjectionMLSParams projMLS;	 // (op == ProjeterSurface)
 
 				// Pose la sélection sur `m` puis exécute l'op. true si la géométrie a changé.

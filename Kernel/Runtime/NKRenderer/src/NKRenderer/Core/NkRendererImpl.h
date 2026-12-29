@@ -26,7 +26,7 @@
 #include "NKRenderer/Tools/Shadow/NkVirtualShadowMaps.h"
 #include "NKRenderer/Tools/Environment/NkEnvironmentSystem.h"
 #include "NKRenderer/Tools/PostProcess/NkPostProcessStack.h"
-#include "NKRenderer/Tools/PostProcess/NkRefletsEcran.h" // (20/11/2026, trr15) les reflets dans l'ecran
+#include "NKRenderer/Tools/PostProcess/NkScreenReflections.h" // (20/11/2026, trr15) les reflets dans l'ecran
 #include "NKRenderer/Tools/Overlay/NkOverlayRenderer.h"
 #include "NKRenderer/Tools/Offscreen/NkOffscreenTarget.h"
 #include "NKRenderer/Tools/VFX/NkVFXSystem.h"
@@ -162,8 +162,8 @@ namespace nkentseu {
 				}
 				void SetWireframe(bool e) override;
 				void FlushGraphRebuilds() override;
-				bool RefletsEcranActifs() const override {
-					return mSsrABasculer ? mSsrPrevu : mSsrActif;
+				bool ScreenReflectionsActive() const override {
+					return mSsrABasculer ? mSsrPrevu : mSsrActive;
 				}
 
 				// Runtime subsystem toggle
@@ -203,7 +203,7 @@ namespace nkentseu {
 				const NkRendererConfig &GetConfig() const override {
 					return mCfg;
 				}
-				// (28/11/2026, noge-realisme-2) l'origine flottante : l'historique recale (NkRenderer.h)
+				// (28/11/2026) l'origine flottante : l'historique recale (NkRenderer.h)
 				void DecalerHistorique(const math::NkVec3f &d) override;
 
 			private:
@@ -220,11 +220,11 @@ namespace nkentseu {
 				// Depart de la frame courante (ns) : sert au cpuTimeMs des stats.
 				float64 mCpuFrameStartNs = 0.0;
 				uint32 mFrameCounter = 0; // throttle counter for hot-reload polling
-				// (24/12/2026, nogee-materiaux-2, lot 6) vrai quand le graphe courant porte le masque « réactif » des
+				// (24/12/2026, lot 6) vrai quand le graphe courant porte le masque « réactif » des
 				// particules (cible du mouvement RGBA16F et passe VfxReactif). Collant : une fois des particules vues sous le
 				// TAA v2, le masque reste jusqu'à la fin (pas de reconstruction à chaque apparition). Voir BuildDefaultRenderGraph.
-				bool mMasqueReactifPose = false;
-				uint32 mEtatReactifDit = 0xFFFFFFFFu; // les six conditions du masque, dites a chaque changement (BeginFrame)
+				bool mReactiveMaskSet = false;
+				uint32 mReactiveStateReported = 0xFFFFFFFFu; // les six conditions du masque, dites a chaque changement (BeginFrame)
 				NkFrameContext mFrameCtx;
 				bool mInitialized = false;
 				NkRendererStats mStats;
@@ -286,30 +286,30 @@ namespace nkentseu {
 				// pas d'historique exploitable, la passe se comporte en passe-plat.
 				NkMat4f mTAAPrevViewProj = NkMat4f::Identity();
 				bool mTAAHasPrev = false;
-				// (25/11/2026, temps-reel-realiste-18) E1, L'AGRANDISSEMENT TEMPOREL (NK_AGRANDIR, NkTAAVersion.h) : la
+				// (25/11/2026) E1, L'AGRANDISSEMENT TEMPOREL (NK_AGRANDIR, NkTAAVersion.h) : la
 				// taille CALCULEE de la scene, posee par BuildDefaultRenderGraph (== mCfg.width x height sans E1 ; 0 avant
-				// le premier graphe : RenduW / RenduH rendent alors la taille affichee), et E1 actif dans ce graphe
-				uint32 mRenduW = 0, mRenduH = 0;
-				bool mAgrandirActif = false;
-				uint32 RenduW() const {
-					return (mAgrandirActif && mRenduW) ? mRenduW : mCfg.width;
+				// le premier graphe : RenderW / RenderH rendent alors la taille affichee), et E1 actif dans ce graphe
+				uint32 mRenderW = 0, mRenderH = 0;
+				bool mUpscaleActive = false;
+				uint32 RenderW() const {
+					return (mUpscaleActive && mRenderW) ? mRenderW : mCfg.width;
 				}
-				uint32 RenduH() const {
-					return (mAgrandirActif && mRenduH) ? mRenduH : mCfg.height;
+				uint32 RenderH() const {
+					return (mUpscaleActive && mRenderH) ? mRenderH : mCfg.height;
 				}
 				// SetPostConfig a change le JEU de passes (SSAO/bloom/FXAA...) :
 				// reconstruire le graphe a l'aplomb de la frame suivante, jamais en
 				// pleine frame (meme patron que l'outline de selection).
 				bool mPostGraphDirty = false;
-				// (19/11/2026, trr10) le mode film (NkFilmRendu.h) : l'etat vu a la derniere construction du graphe, et
+				// (19/11/2026, trr10) le mode film (NkRenderFilm.h) : l'etat vu a la derniere construction du graphe, et
 				// si ses passes y sont (il faut aussi le HDR du post-traitement)
 				bool mFilmVu = false;
-				bool mFilmDansGraphe = false;
-				// (20/11/2026, temps-reel-realiste-15) LES REFLETS DANS L'ECRAN (NkRefletsEcran, Include/NkSsr.glsli) :
-				// mSsrActif decide a l'Initialize (postProcess.ssr ou NK_SSR=1, Vulkan, rendu en avant) ; la viewProj
+				bool mFilmInGraph = false;
+				// (20/11/2026) LES REFLETS DANS L'ECRAN (NkScreenReflections, Include/NkSsr.glsli) :
+				// mSsrActive decide a l'Initialize (postProcess.ssr ou NK_SSR=1, Vulkan, rendu en avant) ; la viewProj
 				// de l'image qui a rempli les cibles, et si elles sont valides (false apres une reconstruction du graphe).
-				bool mSsrActif = false;
-				// (02/12/2026, trr22) LA DECISION DES REFLETS, a un seul endroit (Init et BasculerReflets) : mSsrActif,
+				bool mSsrActive = false;
+				// (02/12/2026, trr22) LA DECISION DES REFLETS, a un seul endroit (Init et BasculerReflets) : mSsrActive,
 				// mSsrPasse, mSsrMrt et la variante du nuanceur PBR, depuis mCfg.postProcess.ssr et NK_SSR.
 				void DeciderReflets();
 				// (trr22) la reponse de la decision, sans rien poser (NkSsrDecide et la garde des liaisons ; configSsr mis a
@@ -324,18 +324,18 @@ namespace nkentseu {
 				void BasculerReflets();
 				bool mSsrHasPrev = false;
 				NkMat4f mSsrPrevViewProj = NkMat4f::Identity();
-				NkRefletsEcran mReflets;
-				// (20/11/2026, temps-reel-realiste-16) LA PASSE A PART (NK_SSR=1 ; NK_SSR_ANCIEN=1 : la marche du -15 dans le
+				NkScreenReflections mReflets;
+				// (20/11/2026) LA PASSE A PART (NK_SSR=1 ; NK_SSR_ANCIEN=1 : la marche du -15 dans le
 				// nuanceur en avant, gardee pour comparer) : pre-passe SsrGeo, marche SsrTrace a demi-resolution,
 				// SsrResolve + SsrStore ; le rendu de l'image suivante lit SsrHist (Include/NkSsrLire.glsli).
-				// mSsrVPAvant : la viewProj de l'image d'avant (l'historique) ; mSsrHistValide : SsrHist est rempli ;
+				// mSsrPreviousVP : la viewProj de l'image d'avant (l'historique) ; mSsrHistValid : SsrHist est rempli ;
 				// mSsrResolu : le reflet de l'image precedente existe (le rendu peut le lire) ; mSsrPhase : la phase.
-				void RemplirBlocSsr(NkRefletsEcran::BlocPasse &b) const;
+				void FillSsrBlock(NkScreenReflections::PassBlock &b) const;
 				bool mSsrPasse = false;
 				bool mSsrMrt = false; // la cible SsrGeo en seconde sortie de Geometry (sinon : la pre-passe, NK_SSR_PREPASSE=1)
-				bool mSsrHistValide = false;
+				bool mSsrHistValid = false;
 				bool mSsrResolu = false;
-				NkMat4f mSsrVPAvant = NkMat4f::Identity();
+				NkMat4f mSsrPreviousVP = NkMat4f::Identity();
 				uint32 mSsrPhase = 0;
 				void ApplyRenderSize(uint32 w, uint32 h, bool touchDevice);
 
@@ -344,7 +344,7 @@ namespace nkentseu {
 				// (12/11/2026) LE MSAA : le nombre d'echantillons de la passe Geometry (msaaSamples, ou NK_MSAA=<n>
 				// pour un banc), borne a 2, 4 ou 8 et a ce que le materiel accepte ; 1 sans post-traitement.
 				uint32 MsaaEffectif(bool hasPP) const;
-				uint32 mMsaaActif = 1;
+				uint32 mMsaaActive = 1;
 
 				// Seuil du bright pass, ancre sur le BLANC AFFICHE (donc divise par
 				// l'exposition effective). A APPELER A L'EXECUTION DE LA PASSE, pas

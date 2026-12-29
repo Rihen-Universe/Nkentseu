@@ -21,7 +21,7 @@
 //
 // Flux recommandé :
 //   NkContextInit();
-//   NkContextWindowHint(NK_ContextHint_API, NK_GFX_API_OPENGL);
+//   NkContextWindowHint(NK_ContextHint_API, NK_GraphicsApi_OpenGL);
 //   NkContextApplyWindowHints(windowCfg);   // avant window.Create
 //   window.Create(windowCfg);
 //   NkContext ctx;
@@ -57,7 +57,7 @@ namespace nkentseu {
 		NK_ContextProfile_Any = 0,
 		NK_ContextProfile_Core,
 		NK_ContextProfile_Compatibility,
-		NK_ContextProfile_Es, // OpenGL ES (Android, HarmonyOS, iOS, Web)
+		NK_ContextProfile_ES, // OpenGL ES (Android, HarmonyOS, iOS, Web)
 	};
 
 	// ── Hints de configuration ────────────────────────────────────────────────
@@ -150,7 +150,7 @@ namespace nkentseu {
 	 * @ingroup NKWindow
 	 */
 	struct NkContextConfig {
-			graphics::NkGraphicsApi api = graphics::NkGraphicsApi::NK_GFX_API_OPENGL;
+			graphics::NkGraphicsApi api = graphics::NkGraphicsApi::NK_GraphicsApi_OpenGL;
 			uint32 versionMajor = 3;
 			uint32 versionMinor = 3;
 			NkContextProfile profile = NkContextProfile::NK_ContextProfile_Core;

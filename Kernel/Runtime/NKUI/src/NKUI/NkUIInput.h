@@ -23,7 +23,7 @@
  *    state.SetMousePos(x, y);          // depuis l'événement platform
  *    state.SetMouseButton(0, pressed); // bouton gauche
  *    state.AddInputChar(codepoint);    // caractère tapé
- *    state.SetKey(NkKey::NK_TAB, true);   // touche enfoncée
+ *    state.SetKey(NkKey::NK_Key_Tab, true);   // touche enfoncée
  *    ctx.Feed(state);                  // transmis au contexte UI
  */
 #include "NKUI/NkUIExport.h"
@@ -69,9 +69,9 @@ namespace nkentseu {
 				float32 mouseDownDuration[5] = {};
 
 				// Clavier
-				bool keyDown[static_cast<int32>(NkKey::NK_KEY_MAX)] = {};
-				bool keyPressed[static_cast<int32>(NkKey::NK_KEY_MAX)] = {};
-				bool keyReleased[static_cast<int32>(NkKey::NK_KEY_MAX)] = {};
+				bool keyDown[static_cast<int32>(NkKey::NK_Key_Max)] = {};
+				bool keyPressed[static_cast<int32>(NkKey::NK_Key_Max)] = {};
+				bool keyReleased[static_cast<int32>(NkKey::NK_Key_Max)] = {};
 				bool ctrl = false, shift = false, alt = false;
 
 				// Texte saisi (codepoints UTF-32)
@@ -108,7 +108,7 @@ namespace nkentseu {
 						mouseReleased[i] = false;
 						mouseDblClick[i] = false;
 					}
-					for (int32 i = 0; i < (int32)NkKey::NK_KEY_MAX; ++i) {
+					for (int32 i = 0; i < (int32)NkKey::NK_Key_Max; ++i) {
 						keyPressed[i] = false;
 						keyReleased[i] = false;
 					}
@@ -160,24 +160,24 @@ namespace nkentseu {
 				/**
 				 * @fn SetKey
 				 * @brief Pose l'état d'une touche et en déduit le front de l'image.
-				 * @param key La touche ; NkKey::NK_UNKNOWN (0) et les valeurs hors bornes sont ignorées.
+				 * @param key La touche ; NkKey::NK_Key_Unknown (0) et les valeurs hors bornes sont ignorées.
 				 * @param down Vrai à l'appui, faux au relâchement ; un changement lève keyPressed ou keyReleased, et
 				 *            Ctrl, Maj, Alt (gauche ou droite) tiennent ctrl, shift, alt à jour.
 				 */
 				void SetKey(NkKey key, bool down) noexcept {
 					const int32 k = static_cast<int32>(key);
-					if (k <= 0 || k >= (int32)NkKey::NK_KEY_MAX)
+					if (k <= 0 || k >= (int32)NkKey::NK_Key_Max)
 						return;
 					if (down && !keyDown[k])
 						keyPressed[k] = true;
 					if (!down && keyDown[k])
 						keyReleased[k] = true;
 					keyDown[k] = down;
-					if (key == NkKey::NK_LCTRL || key == NkKey::NK_RCTRL)
+					if (key == NkKey::NK_Key_Left_Ctrl || key == NkKey::NK_Key_Right_Ctrl)
 						ctrl = down;
-					if (key == NkKey::NK_LSHIFT || key == NkKey::NK_RSHIFT)
+					if (key == NkKey::NK_Key_Left_Shift || key == NkKey::NK_Key_Right_Shift)
 						shift = down;
-					if (key == NkKey::NK_LALT || key == NkKey::NK_RALT)
+					if (key == NkKey::NK_Key_Left_Alt || key == NkKey::NK_Key_Right_Alt)
 						alt = down;
 				}
 

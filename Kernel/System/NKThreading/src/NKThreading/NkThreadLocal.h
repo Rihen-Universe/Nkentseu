@@ -231,18 +231,18 @@ namespace nkentseu {
 				/** @brief Maillon d'une valeur d'un fil pour une instance. */
 				struct Maillon {
 					nk_uint64 id;
-					T valeur;
-					Maillon *suivant;
+					T value;
+					Maillon *next;
 				};
 
 				/** @brief Valeurs d'un fil, pour toutes les instances de ce T ; libérées à la fin du fil. */
 				struct Registre {
-					Maillon *tete = nullptr;
+					Maillon *head = nullptr;
 					~Registre() {
-						while (tete) {
-							Maillon *suivant = tete->suivant;
-							delete tete;
-							tete = suivant;
+						while (head) {
+							Maillon *next = head->next;
+							delete head;
+							head = next;
 						}
 					}
 				};
@@ -337,14 +337,14 @@ namespace nkentseu {
 			// Avant le 25/12/2026, « thread_local T value » ici donnait UNE valeur par type, partagée par toutes les
 			// instances de NkThreadLocal<T>. Une instance détruite laisse son maillon jusqu'à la fin du fil.
 			thread_local Registre registre;
-			for (Maillon *m = registre.tete; m != nullptr; m = m->suivant) {
+			for (Maillon *m = registre.head; m != nullptr; m = m->next) {
 				if (m->id == mId) {
-					return m->valeur;
+					return m->value;
 				}
 			}
-			Maillon *neuf = mHasInitialValue ? new Maillon{mId, mInitialValue, registre.tete} : new Maillon{mId, T{}, registre.tete};
-			registre.tete = neuf;
-			return neuf->valeur;
+			Maillon *neuf = mHasInitialValue ? new Maillon{mId, mInitialValue, registre.head} : new Maillon{mId, T{}, registre.head};
+			registre.head = neuf;
+			return neuf->value;
 		}
 
 		// ---------------------------------------------------------------------

@@ -71,7 +71,7 @@ namespace nkentseu {
 				uint32 maxParticles = 1000;
 				bool worldSpace = true;
 				bool loop = true;
-				// (24/12/2026, nogee-materiaux-1) UN STOCKAGE FOURNI PAR L'APPELANT : un effet .nkvfx (NKVFX/NkVfxEffet.h)
+				// (24/12/2026) UN STOCKAGE FOURNI PAR L'APPELANT : un effet .nkvfx (NKVFX/NkVfxEffet.h)
 				// tient lui-même ses particules (le producteur de NKVFXCore). Il doit venir de memory::NkGetDefaultAllocator() :
 				// CreateEmitter le prend (Init), et NkVFXSystem le DÉTRUIT avec l'émetteur ; refusé par Init, il est détruit
 				// aussitôt et l'émetteur reprend le stockage de simTarget, en le disant. Nul : comme avant.
@@ -181,7 +181,7 @@ namespace nkentseu {
 				// ── Update & Render ───────────────────────────────────────────────────
 				void Update(float32 dt, const NkCamera3DData &cam);
 				void Render(NkICommandBuffer *cmd, const NkCamera3DData &cam);
-				/// (24/12/2026, nogee-materiaux-2, lot 6) LE MASQUE « RÉACTIF » POUR LE TAA : les mêmes instances que Render,
+				/// (24/12/2026, lot 6) LE MASQUE « RÉACTIF » POUR LE TAA : les mêmes instances que Render,
 				/// dessinées dans la cible du mouvement (RGBA16F, passe « VfxReactif » de NkRendererImpl, `rp` sa passe de
 				/// rendu) par le nuanceur ParticlesReactif, qui n'écrit que l'alpha, par MIN : moins la réactivité de chaque
 				/// particule plus mince que deux pixels. pp_taa.frag.nksl y relève le poids de l'image courante. Faux : le
@@ -203,7 +203,7 @@ namespace nkentseu {
 				uint32 GetActiveParticleCount() const {
 					return mTotalParticles;
 				}
-				// (24/12/2026, nogee-materiaux-2, lot 6) vrai si un émetteur a des instances à tirer à cette image : le critère
+				// (24/12/2026, lot 6) vrai si un émetteur a des instances à tirer à cette image : le critère
 				// de Render (DrawCount), pas GetActiveParticleCount, qui n'est tenu que par Update (un stockage fourni par
 				// l'appelant, comme l'atelier des effets de Nogee, avance sans lui : mesuré, le compte restait à 0).
 				bool ADesInstancesADessiner() const;
@@ -269,10 +269,10 @@ namespace nkentseu {
 				NkBufferHandle mQuadVB; // les six coins du quad, statiques, binding 0 -- partages par tous les emetteurs (2026-09-04)
 				NkTexHandle mFallbackTex;
 				NkPipelineHandle PipelineFor(NkBlendMode mode);
-				bool mBlendFallbackDit[8] = {};
+				bool mBlendFallbackReported[8] = {};
 				NkPipelineHandle mPipeTrail;
 				NkPipelineHandle mPipeDecal;
-				// (24/12/2026, nogee-materiaux-2, lot 6) le masque réactif (RenderReactif) : créés à la première demande
+				// (24/12/2026, lot 6) le masque réactif (RenderReactif) : créés à la première demande
 				NkPipelineHandle mPipeReactif;
 				bool mReactifEssaye = false;
 

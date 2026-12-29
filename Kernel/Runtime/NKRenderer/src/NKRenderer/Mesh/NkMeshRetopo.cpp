@@ -38,7 +38,7 @@ namespace nkentseu {
 			// dupliquent les sommets par face et aucune arete n'est partagee.
 			struct Topo {
 					NkVector<NkVec3f> pos;
-					NkVector<uint32> tri;	  ///< 3 indices par triangle (soudes)
+					NkVector<uint32> sorting;	  ///< 3 indices par triangle (soudes)
 					NkVector<uint32> triFace; ///< id de la face NkEditMesh d'origine
 					NkVector<NkVec3f> nrm;	  ///< normale par triangle
 
@@ -118,9 +118,9 @@ namespace nkentseu {
 					const uint32 a = remap[fv[0]], b = remap[fv[1]], c = remap[fv[2]];
 					if (a == b || b == c || a == c)
 						continue;
-					t.tri.PushBack(a);
-					t.tri.PushBack(b);
-					t.tri.PushBack(c);
+					t.sorting.PushBack(a);
+					t.sorting.PushBack(b);
+					t.sorting.PushBack(c);
 					t.triFace.PushBack(f);
 					const NkVec3f n = NormV(CrossV(Sub(t.pos[b], t.pos[a]), Sub(t.pos[c], t.pos[a])));
 					t.nrm.PushBack(n);
@@ -131,7 +131,7 @@ namespace nkentseu {
 				em.Init(nTri * 3u);
 				for (uint32 f = 0; f < nTri; ++f) {
 					for (uint32 s = 0; s < 3; ++s) {
-						const uint32 a = t.tri[f * 3 + s], b = t.tri[f * 3 + (s + 1) % 3];
+						const uint32 a = t.sorting[f * 3 + s], b = t.sorting[f * 3 + (s + 1) % 3];
 						const int32 e = em.Find(t, a, b);
 						if (e < 0) {
 							t.ea.PushBack(a < b ? a : b);
@@ -260,7 +260,7 @@ namespace nkentseu {
 				float32 best = -1.f;
 				NkVec3f bd{1.f, 0.f, 0.f};
 				for (uint32 s = 0; s < 3; ++s) {
-					const NkVec3f e = Sub(t.pos[t.tri[f * 3 + (s + 1) % 3]], t.pos[t.tri[f * 3 + s]]);
+					const NkVec3f e = Sub(t.pos[t.sorting[f * 3 + (s + 1) % 3]], t.pos[t.sorting[f * 3 + s]]);
 					const float32 l = LenV(e);
 					if (l > best) {
 						best = l;
@@ -280,7 +280,7 @@ namespace nkentseu {
 						continue;
 					NkVec3f acc{0.f, 0.f, 0.f};
 					for (uint32 s = 0; s < 3; ++s) {
-						const uint32 a = t.tri[f * 3 + s], b = t.tri[f * 3 + (s + 1) % 3];
+						const uint32 a = t.sorting[f * 3 + s], b = t.sorting[f * 3 + (s + 1) % 3];
 						const int32 e = em.Find(t, a, b);
 						if (e < 0)
 							continue;
@@ -347,10 +347,10 @@ namespace nkentseu {
 				// Sommets opposes a l'arete dans chaque triangle.
 				uint32 w0 = 0xFFFFFFFFu, w1 = 0xFFFFFFFFu;
 				for (uint32 s = 0; s < 3; ++s) {
-					const uint32 x0 = t.tri[(uint32)f0 * 3 + s];
+					const uint32 x0 = t.sorting[(uint32)f0 * 3 + s];
 					if (x0 != u && x0 != v)
 						w0 = x0;
-					const uint32 x1 = t.tri[(uint32)f1 * 3 + s];
+					const uint32 x1 = t.sorting[(uint32)f1 * 3 + s];
 					if (x1 != u && x1 != v)
 						w1 = x1;
 				}
@@ -436,7 +436,7 @@ namespace nkentseu {
 				uint32 w0 = q[0], u = q[1], w1 = q[2], v = q[3];
 				bool uThenV = false;
 				for (uint32 s = 0; s < 3; ++s)
-					if (t.tri[f0 * 3 + s] == u && t.tri[f0 * 3 + (s + 1) % 3] == v)
+					if (t.sorting[f0 * 3 + s] == u && t.sorting[f0 * 3 + (s + 1) % 3] == v)
 						uThenV = true;
 				const uint32 cyc[4] = {w0, u, w1, v};
 				if (uThenV) {
@@ -453,7 +453,7 @@ namespace nkentseu {
 				if (used[f])
 					continue;
 				for (uint32 s = 0; s < 3; ++s)
-					faceVerts.PushBack(emitVert(t.tri[f * 3 + s]));
+					faceVerts.PushBack(emitVert(t.sorting[f * 3 + s]));
 				faceStart.PushBack((uint32)faceVerts.Size());
 				st.trisOut++;
 			}

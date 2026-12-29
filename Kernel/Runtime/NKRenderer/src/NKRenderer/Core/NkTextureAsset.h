@@ -136,7 +136,7 @@ namespace nkentseu {
 				// processus. Il doit valoir 1 quel que soit le nombre de textures
 				// non cuites : « dit une fois » n'est verifiable que si le compte
 				// est lisible — un message dans un journal ne prouve rien a un banc.
-				[[nodiscard]] static nk_uint32 CompteRepliDit() noexcept;
+				[[nodiscard]] static nk_uint32 ReportedFallbackCount() noexcept;
 		};
 
 	} // namespace renderer

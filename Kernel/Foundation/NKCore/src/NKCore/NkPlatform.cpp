@@ -550,7 +550,7 @@ void NkInitializePlatformInfo() {
 	// --------------------------------------------------------
 
 	sPlatformInfo.endianness = NkGetEndianness();
-	sPlatformInfo.isLittleEndian = (sPlatformInfo.endianness == NkEndianness::NK_LITTLE);
+	sPlatformInfo.isLittleEndian = (sPlatformInfo.endianness == NkEndianness::NK_Endianness_Little);
 	sPlatformInfo.is64Bit = NkIs64Bit();
 
 	// --------------------------------------------------------
@@ -849,9 +849,9 @@ const nk_char *NkGetBuildType() {
 
 NkEndianness NkGetEndianness() {
 	// Mise en cache du résultat pour éviter de recalculer à chaque appel
-	static NkEndianness endianness = NkEndianness::NK_UNKNOWN;
+	static NkEndianness endianness = NkEndianness::NK_Endianness_Unknown;
 
-	if (endianness == NkEndianness::NK_UNKNOWN) {
+	if (endianness == NkEndianness::NK_Endianness_Unknown) {
 		// Test classique : écrire un multi-byte value et lire le premier byte
 		union {
 				nk_uint32 i;
@@ -861,9 +861,9 @@ NkEndianness NkGetEndianness() {
 		// Little-endian : byte de poids faible à l'adresse basse (c[0] = 0x04)
 		// Big-endian : byte de poids fort à l'adresse basse (c[0] = 0x01)
 		if (test.c[0] == 0x01) {
-			endianness = NkEndianness::NK_BIG;
+			endianness = NkEndianness::NK_Endianness_Big;
 		} else {
-			endianness = NkEndianness::NK_LITTLE;
+			endianness = NkEndianness::NK_Endianness_Little;
 		}
 	}
 
@@ -1074,7 +1074,7 @@ namespace nkentseu {
 				return; // free(nullptr) est no-op, mais on évite l'appel pour cohérence
 			}
 
-			// (11/12/2026, plateformes-4) LA MÊME CHAÎNE DE CONDITIONS QUE NkAllocateAligned, dans le même ordre : la
+			// (11/12/2026) LA MÊME CHAÎNE DE CONDITIONS QUE NkAllocateAligned, dans le même ordre : la
 			// libération doit défaire exactement ce que l'allocation a fait. Avant, la libération testait
 			// NKENTSEU_PLATFORM_POSIX, plus large que les branches de l'allocation : sur le Web (Emscripten définit
 			// __unix__, donc UNIX, donc POSIX), et aussi sur les BSD, tvOS, watchOS et visionOS, l'allocation prenait le

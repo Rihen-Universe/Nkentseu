@@ -646,7 +646,7 @@ namespace nkentseu {
 			// alpha-testée dans l'atlas (bug DX11/DX12 « ombre pointillée déplacée »).
 			slOpts.disableAutoYFlip = src.Contains("@gl-no-flip-y");
 			slOpts.glFlipYPosition = (target == NkSLTarget::NK_SLTarget_GLSL) && !slOpts.disableAutoYFlip;
-			// (18/11/2026, temps-reel-realiste-5) LE PRAGMA INVERSE, « @gl-flip-y » : un VS de GEOMETRIE (matrices en
+			// (18/11/2026) LE PRAGMA INVERSE, « @gl-flip-y » : un VS de GEOMETRIE (matrices en
 			// convention Vulkan) qui n'a que des constantes poussees, et que le heuristique « 2D pur » ne retournerait pas.
 			// Cas mesure : motion.vert.nksl, rasterise a l'envers de Geometry sous GL (fantome du TAA).
 			slOpts.glForceFlipYPosition = slOpts.glFlipYPosition && src.Contains("@gl-flip-y");
@@ -677,16 +677,16 @@ namespace nkentseu {
 
 		NkString NkShaderBackendNkSL::Transpile(const NkString &nksl, NkGraphicsApi target) const {
 			switch (target) {
-				case NkGraphicsApi::NK_GFX_API_OPENGL:
-				case NkGraphicsApi::NK_GFX_API_OPENGLES:
+				case NkGraphicsApi::NK_GraphicsApi_OpenGL:
+				case NkGraphicsApi::NK_GraphicsApi_OpenGLES:
 					return TranspileToGL(nksl);
-				case NkGraphicsApi::NK_GFX_API_VULKAN:
+				case NkGraphicsApi::NK_GraphicsApi_Vulkan:
 					return TranspileToVK(nksl);
-				case NkGraphicsApi::NK_GFX_API_DX11:
+				case NkGraphicsApi::NK_GraphicsApi_DX11:
 					return TranspileToDX11(nksl);
-				case NkGraphicsApi::NK_GFX_API_DX12:
+				case NkGraphicsApi::NK_GraphicsApi_DX12:
 					return TranspileToDX12(nksl);
-				case NkGraphicsApi::NK_GFX_API_METAL:
+				case NkGraphicsApi::NK_GraphicsApi_Metal:
 					return TranspileToMSL(nksl);
 				default:
 					return TranspileToGL(nksl);
@@ -893,16 +893,16 @@ namespace nkentseu {
 			if (useNkSL)
 				return alloc.New<NkShaderBackendNkSL>(api);
 			switch (api) {
-				case NkGraphicsApi::NK_GFX_API_OPENGL:
-				case NkGraphicsApi::NK_GFX_API_OPENGLES:
+				case NkGraphicsApi::NK_GraphicsApi_OpenGL:
+				case NkGraphicsApi::NK_GraphicsApi_OpenGLES:
 					return alloc.New<NkShaderBackendGL>();
-				case NkGraphicsApi::NK_GFX_API_VULKAN:
+				case NkGraphicsApi::NK_GraphicsApi_Vulkan:
 					return alloc.New<NkShaderBackendVK>();
-				case NkGraphicsApi::NK_GFX_API_DX11:
+				case NkGraphicsApi::NK_GraphicsApi_DX11:
 					return alloc.New<NkShaderBackendDX11>();
-				case NkGraphicsApi::NK_GFX_API_DX12:
+				case NkGraphicsApi::NK_GraphicsApi_DX12:
 					return alloc.New<NkShaderBackendDX12>();
-				case NkGraphicsApi::NK_GFX_API_METAL:
+				case NkGraphicsApi::NK_GraphicsApi_Metal:
 					return alloc.New<NkShaderBackendMSL>();
 				default:
 					return alloc.New<NkShaderBackendGL>();

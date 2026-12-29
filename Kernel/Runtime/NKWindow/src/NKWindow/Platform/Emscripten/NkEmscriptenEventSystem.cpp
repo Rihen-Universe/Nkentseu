@@ -308,10 +308,10 @@ namespace nkentseu {
 
 		NkScancode scancode = NkScancodeFromDOMCode(ke->code);
 		NkKey key = NkScancodeToKey(scancode);
-		if (key == NkKey::NK_UNKNOWN) {
+		if (key == NkKey::NK_Key_Unknown) {
 			key = NkKeycodeMap::NkKeyFromDomCode(ke->code);
 		}
-		if (key == NkKey::NK_UNKNOWN) {
+		if (key == NkKey::NK_Key_Unknown) {
 			return EM_FALSE;
 		}
 
@@ -352,10 +352,10 @@ namespace nkentseu {
 
 		NkScancode scancode = NkScancodeFromDOMCode(ke->code);
 		NkKey key = NkScancodeToKey(scancode);
-		if (key == NkKey::NK_UNKNOWN) {
+		if (key == NkKey::NK_Key_Unknown) {
 			key = NkKeycodeMap::NkKeyFromDomCode(ke->code);
 		}
-		if (key == NkKey::NK_UNKNOWN) {
+		if (key == NkKey::NK_Key_Unknown) {
 			return EM_FALSE;
 		}
 
@@ -410,9 +410,9 @@ namespace nkentseu {
 			return EM_FALSE;
 		}
 
-		const NkMouseButton button = (me->button == 2)	 ? NkMouseButton::NK_MB_RIGHT
-									 : (me->button == 1) ? NkMouseButton::NK_MB_MIDDLE
-														 : NkMouseButton::NK_MB_LEFT;
+		const NkMouseButton button = (me->button == 2)	 ? NkMouseButton::NK_MouseButton_Right
+									 : (me->button == 1) ? NkMouseButton::NK_MouseButton_Middle
+														 : NkMouseButton::NK_MouseButton_Left;
 
 		const CanvasCoords mapped =
 			MapCssToCanvas(CurrentCanvasSelector(), static_cast<int32>(me->targetX), static_cast<int32>(me->targetY));
@@ -440,9 +440,9 @@ namespace nkentseu {
 			return EM_FALSE;
 		}
 
-		const NkMouseButton button = (me->button == 2)	 ? NkMouseButton::NK_MB_RIGHT
-									 : (me->button == 1) ? NkMouseButton::NK_MB_MIDDLE
-														 : NkMouseButton::NK_MB_LEFT;
+		const NkMouseButton button = (me->button == 2)	 ? NkMouseButton::NK_MouseButton_Right
+									 : (me->button == 1) ? NkMouseButton::NK_MouseButton_Middle
+														 : NkMouseButton::NK_MouseButton_Left;
 
 		const CanvasCoords mapped =
 			MapCssToCanvas(CurrentCanvasSelector(), static_cast<int32>(me->targetX), static_cast<int32>(me->targetY));
@@ -499,7 +499,7 @@ namespace nkentseu {
 
 		for (int i = 0; i < te->numTouches && count < NK_MAX_TOUCH_POINTS; ++i) {
 			const EmscriptenTouchPoint &tp = te->touches[i];
-			if (!tp.isChanged && phase != NkTouchPhase::NK_TOUCH_PHASE_MOVED) {
+			if (!tp.isChanged && phase != NkTouchPhase::NK_TouchPhase_Moved) {
 				continue;
 			}
 
@@ -520,22 +520,22 @@ namespace nkentseu {
 		}
 
 		switch (phase) {
-			case NkTouchPhase::NK_TOUCH_PHASE_BEGAN: {
+			case NkTouchPhase::NK_TouchPhase_Began: {
 				NkTouchBeginEvent event(points, count);
 				gWASMEventSystem->Enqueue_Public(event, targetWindowId);
 				break;
 			}
-			case NkTouchPhase::NK_TOUCH_PHASE_MOVED: {
+			case NkTouchPhase::NK_TouchPhase_Moved: {
 				NkTouchMoveEvent event(points, count);
 				gWASMEventSystem->Enqueue_Public(event, targetWindowId);
 				break;
 			}
-			case NkTouchPhase::NK_TOUCH_PHASE_ENDED: {
+			case NkTouchPhase::NK_TouchPhase_Ended: {
 				NkTouchEndEvent event(points, count);
 				gWASMEventSystem->Enqueue_Public(event, targetWindowId);
 				break;
 			}
-			case NkTouchPhase::NK_TOUCH_PHASE_CANCELLED: {
+			case NkTouchPhase::NK_TouchPhase_Cancelled: {
 				NkTouchCancelEvent event(points, count);
 				gWASMEventSystem->Enqueue_Public(event, targetWindowId);
 				break;
@@ -546,22 +546,22 @@ namespace nkentseu {
 	}
 
 	EMSCRIPTEN_KEEPALIVE EM_BOOL OnTouchStart(int, const EmscriptenTouchEvent *te, void *) {
-		PushTouchEvents(te, NkTouchPhase::NK_TOUCH_PHASE_BEGAN);
+		PushTouchEvents(te, NkTouchPhase::NK_TouchPhase_Began);
 		return gWebInputOpts.captureTouch ? EM_TRUE : EM_FALSE;
 	}
 
 	EMSCRIPTEN_KEEPALIVE EM_BOOL OnTouchMove(int, const EmscriptenTouchEvent *te, void *) {
-		PushTouchEvents(te, NkTouchPhase::NK_TOUCH_PHASE_MOVED);
+		PushTouchEvents(te, NkTouchPhase::NK_TouchPhase_Moved);
 		return gWebInputOpts.captureTouch ? EM_TRUE : EM_FALSE;
 	}
 
 	EMSCRIPTEN_KEEPALIVE EM_BOOL OnTouchEnd(int, const EmscriptenTouchEvent *te, void *) {
-		PushTouchEvents(te, NkTouchPhase::NK_TOUCH_PHASE_ENDED);
+		PushTouchEvents(te, NkTouchPhase::NK_TouchPhase_Ended);
 		return gWebInputOpts.captureTouch ? EM_TRUE : EM_FALSE;
 	}
 
 	EMSCRIPTEN_KEEPALIVE EM_BOOL OnTouchCancel(int, const EmscriptenTouchEvent *te, void *) {
-		PushTouchEvents(te, NkTouchPhase::NK_TOUCH_PHASE_CANCELLED);
+		PushTouchEvents(te, NkTouchPhase::NK_TouchPhase_Cancelled);
 		return gWebInputOpts.captureTouch ? EM_TRUE : EM_FALSE;
 	}
 

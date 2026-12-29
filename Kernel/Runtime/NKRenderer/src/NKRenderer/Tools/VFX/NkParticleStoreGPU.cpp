@@ -105,28 +105,28 @@ void main() {
 			NkShaderDesc sd;
 			sd.debugName = "particles_sim";
 			const NkGraphicsApi api = mDevice->GetApi();
-			if (api == NkGraphicsApi::NK_GFX_API_DX11 || api == NkGraphicsApi::NK_GFX_API_DX12) {
+			if (api == NkGraphicsApi::NK_GraphicsApi_DX11 || api == NkGraphicsApi::NK_GraphicsApi_DX12) {
 				hl = NkShaderConverter::GlslToHlsl(gl.source, NkSLStage::NK_SLStage_Compute, 50u, "particles_sim");
 				if (!hl.success) {
 					mFail = "GLSL -> HLSL refuse";
 					return false;
 				}
 				sd.AddHLSL(NkShaderStage::NK_SLStage_Compute, hl.source.CStr(), "main");
-			} else if (api == NkGraphicsApi::NK_GFX_API_VULKAN) {
+			} else if (api == NkGraphicsApi::NK_GraphicsApi_Vulkan) {
 				sp = NkShaderConverter::GlslToSpirv(gl.source, NkSLStage::NK_SLStage_Compute, "particles_sim");
 				if (!sp.success) {
 					mFail = "GLSL -> SPIR-V refuse";
 					return false;
 				}
 				sd.AddSPIRV(NkShaderStage::NK_SLStage_Compute, sp.binary.Data(), (uint64)sp.binary.Size());
-			} else if (api == NkGraphicsApi::NK_GFX_API_METAL) {
+			} else if (api == NkGraphicsApi::NK_GraphicsApi_Metal) {
 				ms = NkShaderConverter::GlslToMsl(gl.source, NkSLStage::NK_SLStage_Compute, "particles_sim");
 				if (!ms.success) {
 					mFail = "GLSL -> MSL refuse";
 					return false;
 				}
 				sd.AddMSL(NkShaderStage::NK_SLStage_Compute, ms.source.CStr(), "main");
-			} else if (api == NkGraphicsApi::NK_GFX_API_OPENGL) {
+			} else if (api == NkGraphicsApi::NK_GraphicsApi_OpenGL) {
 				glo = slc.Compile(src, NkSLStage::NK_SLStage_Compute, NkSLTarget::NK_SLTarget_GLSL);
 				if (!glo.success) {
 					mFail = "NkSL -> GLSL(GL) refuse";

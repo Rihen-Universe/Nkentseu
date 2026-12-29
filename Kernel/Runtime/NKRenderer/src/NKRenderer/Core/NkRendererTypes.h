@@ -43,22 +43,22 @@ namespace nkentseu {
         // =====================================================================
         // SECTION A — Handles renderer (haut niveau)
         // =====================================================================
-        template <typename Tag> struct NkRendHandle {
+        template <typename Tag> struct NkRenderHandle {
                 uint64 id = 0;
 
                 constexpr bool IsValid() const noexcept {
                     return id != 0;
                 }
 
-                constexpr bool operator==(const NkRendHandle &o) const noexcept {
+                constexpr bool operator==(const NkRenderHandle &o) const noexcept {
                     return id == o.id;
                 }
 
-                constexpr bool operator!=(const NkRendHandle &o) const noexcept {
+                constexpr bool operator!=(const NkRenderHandle &o) const noexcept {
                     return id != o.id;
                 }
 
-                static constexpr NkRendHandle Null() noexcept {
+                static constexpr NkRenderHandle Null() noexcept {
                     return {0};
                 }
         };
@@ -85,17 +85,17 @@ namespace nkentseu {
 
         struct TagRAnimClip {};
 
-        using NkTexHandle = NkRendHandle<TagRTexture>;
-        using NkMeshHandle = NkRendHandle<TagRMesh>;
-        using NkShaderHandle = NkRendHandle<TagRShader>;
-        using NkMatHandle = NkRendHandle<TagRMaterial>;
-        using NkMatInstHandle = NkRendHandle<TagRMatInst>;
-        using NkFontHandle = NkRendHandle<TagRFont>;
-        using NkTargetHandle = NkRendHandle<TagRTarget>;
-        using NkEnvMapHandle = NkRendHandle<TagREnvMap>;
-        using NkIBLHandle = NkRendHandle<TagRIBL>;
-        using NkSkeletonHandle = NkRendHandle<TagRSkeleton>;
-        using NkAnimClipHandle = NkRendHandle<TagRAnimClip>;
+        using NkTexHandle = NkRenderHandle<TagRTexture>;
+        using NkMeshHandle = NkRenderHandle<TagRMesh>;
+        using NkShaderHandle = NkRenderHandle<TagRShader>;
+        using NkMatHandle = NkRenderHandle<TagRMaterial>;
+        using NkMatInstHandle = NkRenderHandle<TagRMatInst>;
+        using NkFontHandle = NkRenderHandle<TagRFont>;
+        using NkTargetHandle = NkRenderHandle<TagRTarget>;
+        using NkEnvMapHandle = NkRenderHandle<TagREnvMap>;
+        using NkIBLHandle = NkRenderHandle<TagRIBL>;
+        using NkSkeletonHandle = NkRenderHandle<TagRSkeleton>;
+        using NkAnimClipHandle = NkRenderHandle<TagRAnimClip>;
 
         // =====================================================================
         // SECTION B — Blend / Render queue
@@ -373,7 +373,7 @@ namespace nkentseu {
                 // Au choix PAR LUMIERE, comme Unreal. DEFAUT = PHYSIQUE depuis le
                 // 10 aout (decision de Rihen) : c'est la loi correcte, l'heritee
                 // ne reste que pour relire les scenes reglees a l'oeil avant elle.
-                //   2 = LUMINAIRE : un emissif dans la grille seulement. Les trois : NkLoiLumiere.h, lu par l'image et le rebond.
+                //   2 = LUMINAIRE : un emissif dans la grille seulement. Les trois : NkLightLaw.h, lu par l'image et le rebond.
                 int32 attenuationMode = 1;
                 // ── TAILLE DE LA SOURCE (14/10/2026, etude RENDU T31) ─────────
                 // Le reflet d'une lampe sur une surface lisse a la largeur de la

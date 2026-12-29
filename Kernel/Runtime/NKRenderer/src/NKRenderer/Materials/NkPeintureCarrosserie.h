@@ -20,7 +20,7 @@
 // vernis vu (1 - poids x albedo), comme le Principled de Cycles.
 //
 // Les lecteurs : le temps reel (CarPaint/NkSL/carpaint.frag.nksl = pbr.frag.nksl avec
-// NK_PEINTURE_CARROSSERIE), le traceur de chemins (NkTraceurChemins.cpp et traceur_chemins.comp.nksl :
+// NK_PEINTURE_CARROSSERIE), le traceur de chemins (NkPathTracerCore.cpp et traceur_chemins.comp.nksl :
 // meme hachage des cellules, meme inclinaison) et la reference Cycles des bancs
 // (Tests/rendu_realiste/outils/reference_cycles2.py). Qui change une formule ici change les trois.
 #pragma once
@@ -42,19 +42,19 @@ namespace nkentseu {
 		 * @param densite La densité (le champ anisotropy du matériau), bornée à [0, 1].
 		 * @return Le côté de la paillette, en mètres.
 		 */
-		inline float32 NkCpTaillePaillette(float32 densite) {
+		inline float32 NkCpFlakeSize(float32 densite) {
 			const float32 d = densite < 0.f ? 0.f : (densite > 1.f ? 1.f : densite);
 			return 1.f / (kNkCpDensiteMin * (float32)math::NkPow((float64)kNkCpDensiteRapport, (float64)d));
 		}
 		/**
-		 * @brief L'inverse de NkCpTaillePaillette : la densité qui donne un côté de paillette.
-		 * @param tailleM Le côté de la paillette, en mètres ; hors de [0,5 mm ; 25 mm], la densité est bornée.
+		 * @brief L'inverse de NkCpFlakeSize : la densité qui donne un côté de paillette.
+		 * @param sizeM Le côté de la paillette, en mètres ; hors de [0,5 mm ; 25 mm], la densité est bornée.
 		 * @return La densité, dans [0, 1].
 		 */
-		inline float32 NkCpDensiteDepuisTaille(float32 tailleM) {
-			if (tailleM <= 0.f)
+		inline float32 NkCpDensityFromSize(float32 sizeM) {
+			if (sizeM <= 0.f)
 				return 1.f;
-			const float64 d = math::NkLog(1.0 / ((float64)kNkCpDensiteMin * (float64)tailleM)) / math::NkLog((float64)kNkCpDensiteRapport);
+			const float64 d = math::NkLog(1.0 / ((float64)kNkCpDensiteMin * (float64)sizeM)) / math::NkLog((float64)kNkCpDensiteRapport);
 			return d < 0.0 ? 0.f : (d > 1.0 ? 1.f : (float32)d);
 		}
 

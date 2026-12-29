@@ -484,9 +484,9 @@ namespace nkentseu {
 		inline bool NkNodeGraph::Deserialize(const char *text, NkString *outError) {
 			if (outError)
 				*outError = NkString("");
-			auto rejected = [&](const NkString &quoi) {
+			auto rejected = [&](const NkString &what) {
 				if (outError)
-					*outError = quoi;
+					*outError = what;
 				// ⚠️ ON VIDE. Un graphe a moitie charge est la pire des reponses :
 				// il porte des noeuds justes et des liens faux, et l'appelant qui
 				// ignore le `false` compile un materiau qui a l'air complet.

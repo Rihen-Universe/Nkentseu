@@ -2,7 +2,7 @@
 // NKEvent/NkApplicationEvent.h
 // Hiérarchie des événements liés au cycle de vie de l'application.
 //
-// Catégorie : NK_CAT_APPLICATION
+// Catégorie : NK_EventCategory_Application
 //
 // Architecture :
 //   - NkAppEvent           : classe de base abstraite pour tous les événements application
@@ -56,7 +56,7 @@ namespace nkentseu {
 	/**
 	 * @brief Classe de base polymorphe pour tous les événements liés à l'application
 	 *
-	 * Catégorie associée : NK_CAT_APPLICATION
+	 * Catégorie associée : NK_EventCategory_Application
 	 *
 	 * Cette classe sert de point d'ancrage commun pour tous les événements
 	 * du cycle de vie applicatif : lancement, tick, update, render, fermeture.
@@ -67,7 +67,7 @@ namespace nkentseu {
 	class NKENTSEU_EVENT_CLASS_EXPORT NkAppEvent : public NkEvent {
 		public:
 			/// @brief Implémente le filtrage par catégorie APPLICATION pour tous les dérivés
-			NK_EVENT_CATEGORY_FLAGS(NkEventCategory::NK_CAT_APPLICATION)
+			NK_EVENT_CATEGORY_FLAGS(NkEventCategory::NK_EventCategory_Application)
 
 		protected:
 			/// @brief Constructeur protégé — réservé aux classes dérivées
@@ -98,7 +98,7 @@ namespace nkentseu {
 	class NKENTSEU_EVENT_CLASS_EXPORT NkAppLaunchEvent final : public NkAppEvent {
 		public:
 			/// @brief Associe le type d'événement NK_APP_LAUNCH à cette classe
-			NK_EVENT_TYPE_FLAGS(NK_APP_LAUNCH)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_App_Launch)
 
 			/**
 			 * @brief Constructeur avec les arguments de ligne de commande
@@ -172,7 +172,7 @@ namespace nkentseu {
 	class NKENTSEU_EVENT_CLASS_EXPORT NkAppTickEvent final : public NkAppEvent {
 		public:
 			/// @brief Associe le type d'événement NK_APP_TICK à cette classe
-			NK_EVENT_TYPE_FLAGS(NK_APP_TICK)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_App_Tick)
 
 			/**
 			 * @brief Constructeur avec les informations de timing
@@ -245,7 +245,7 @@ namespace nkentseu {
 	class NKENTSEU_EVENT_CLASS_EXPORT NkAppUpdateEvent final : public NkAppEvent {
 		public:
 			/// @brief Associe le type d'événement NK_APP_UPDATE à cette classe
-			NK_EVENT_TYPE_FLAGS(NK_APP_UPDATE)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_App_Update)
 
 			/**
 			 * @brief Constructeur avec les paramètres de mise à jour
@@ -309,7 +309,7 @@ namespace nkentseu {
 	class NKENTSEU_EVENT_CLASS_EXPORT NkAppRenderEvent final : public NkAppEvent {
 		public:
 			/// @brief Associe le type d'événement NK_APP_RENDER à cette classe
-			NK_EVENT_TYPE_FLAGS(NK_APP_RENDER)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_App_Render)
 
 			/**
 			 * @brief Constructeur avec les paramètres de rendu
@@ -388,7 +388,7 @@ namespace nkentseu {
 	class NKENTSEU_EVENT_CLASS_EXPORT NkAppCloseEvent final : public NkAppEvent {
 		public:
 			/// @brief Associe le type d'événement NK_APP_CLOSE à cette classe
-			NK_EVENT_TYPE_FLAGS(NK_APP_CLOSE)
+			NK_EVENT_TYPE_FLAGS(NK_EventType_App_Close)
 
 			/**
 			 * @brief Constructeur avec indicateur de fermeture forcée
@@ -708,7 +708,7 @@ namespace nkentseu {
 
 	6. EXTENSIBILITÉ :
 	   - Pour ajouter un nouvel événement application :
-		 a) Dériver de NkAppEvent (hérite automatiquement de NK_CAT_APPLICATION)
+		 a) Dériver de NkAppEvent (hérite automatiquement de NK_EventCategory_Application)
 		 b) Utiliser NK_EVENT_TYPE_FLAGS avec un nouveau type dans NkEventType
 		 c) Implémenter Clone() et ToString() pour cohérence avec l'infrastructure
 */

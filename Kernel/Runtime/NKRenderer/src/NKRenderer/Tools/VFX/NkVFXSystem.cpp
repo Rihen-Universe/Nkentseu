@@ -19,7 +19,7 @@
 namespace nkentseu {
 	namespace renderer {
 
-		// (15/12/2026, rendu-tr-socle-12) la disposition de NkVertex3D, la meme que NkPostProcessStack et NkRender3D
+		// (15/12/2026) la disposition de NkVertex3D, la meme que NkPostProcessStack et NkRender3D
 		static void DispositionSommets3D(NkGraphicsPipelineDesc &pd) {
 			pd.vertexLayout.AddBinding(0, sizeof(NkVertex3D), false)
 				.AddAttribute(0, 0, NkGPUFormat::NK_GPUFormat_RGB32_Float, 0, "POSITION", 0)
@@ -109,7 +109,7 @@ namespace nkentseu {
 				mFallbackTex = mTexLib->Create(td);
 			}
 			const NkBlendDesc familles[3] = {NkBlendDesc::Additive(), NkBlendDesc::Alpha(), NkBlendDesc::Opaque()};
-			const char *noms[3] = {"ParticlesBillboard.Additive", "ParticlesBillboard.Alpha", "ParticlesBillboard.Opaque"};
+			const char *names[3] = {"ParticlesBillboard.Additive", "ParticlesBillboard.Alpha", "ParticlesBillboard.Opaque"};
 			for (uint32 f = 0; f < 3; ++f) {
 					NkGraphicsPipelineDesc pd;
 					pd.rasterizer = NkRasterizerDesc::Default();
@@ -117,7 +117,7 @@ namespace nkentseu {
 					pd.depthStencil = NkDepthStencilDesc::Default();
 					pd.depthStencil.depthWriteEnable = false;
 					pd.blend = familles[f];
-					pd.debugName = noms[f];
+					pd.debugName = names[f];
 					pd.shader = particleShader;
 					if (mTexLayout.IsValid())
 						pd.descriptorSetLayouts.PushBack(mTexLayout); // borne 2 : la texture
@@ -155,7 +155,7 @@ namespace nkentseu {
 				pd.depthStencil.depthWriteEnable = false;
 				pd.blend = NkBlendDesc::Alpha();
 				pd.debugName = "TrailMesh";
-				// (15/12/2026, rendu-tr-socle-12) LA DISPOSITION DES SOMMETS : le nuanceur lit les six attributs de NkVertex3D (et
+				// (15/12/2026) LA DISPOSITION DES SOMMETS : le nuanceur lit les six attributs de NkVertex3D (et
 				// RenderTrail ecrit des NkVertex3D) ; sans elle, DirectX 12 refusait le pipeline (CreateGraphicsPipelineState
 				// 0x80070057, numInputElems = 0). Les autres dorsaux l'acceptaient et n'auraient lu que des zeros.
 				DispositionSommets3D(pd);
@@ -241,12 +241,12 @@ namespace nkentseu {
 		// des que le device a le compute ; sans compute -> CPU dit. Un solveur (SPH) force
 		// le CPU (dit dans CreateEmitter), et un refus du stockage GPU (NkSL, pipeline, tampon)
 		// retombe sur le CPU en le disant -- jamais en silence.
-		static NkSimTarget NkResolveSimTarget(NkIDevice *dev, NkSimTarget demande, uint64 id) {
+		static NkSimTarget NkResolveSimTarget(NkIDevice *dev, NkSimTarget requested, uint64 id) {
 			const bool compute = dev && dev->GetCaps().computeShaders;
-			if (demande == NkSimTarget::NK_SimTarget_CPU)
+			if (requested == NkSimTarget::NK_SimTarget_CPU)
 				return NkSimTarget::NK_SimTarget_CPU;
 			if (!compute) {
-				if (demande == NkSimTarget::NK_SimTarget_Auto)
+				if (requested == NkSimTarget::NK_SimTarget_Auto)
 					std::fprintf(stderr, "[NkVFX] emetteur %llu : simTarget=AUTO -> CPU (pas de compute sur ce device)\n",
 								 (unsigned long long)id);
 				else
@@ -264,7 +264,7 @@ namespace nkentseu {
 			e->enabled = true;
 			e->spawnAccum = 0.f;
 			e->resolved = NkResolveSimTarget(mDevice, desc.simTarget, e->id.id);
-			// (24/12/2026, nogee-materiaux-1) le stockage FOURNI (NkEmitterDesc::store) passe d'abord ; la copie de la
+			// (24/12/2026) le stockage FOURNI (NkEmitterDesc::store) passe d'abord ; la copie de la
 			// description ne le garde pas (il appartient désormais à l'émetteur).
 			e->desc.store = nullptr;
 			if (desc.store) {
@@ -646,8 +646,8 @@ namespace nkentseu {
 			// Repli Alpha, dit UNE fois par mode -- une degradation qui se tait est
 			// exactement le defaut qu'on vient de corriger.
 			const uint32 k = (uint32)mode < 8u ? (uint32)mode : 7u;
-			if (!mBlendFallbackDit[k]) {
-				mBlendFallbackDit[k] = true;
+			if (!mBlendFallbackReported[k]) {
+				mBlendFallbackReported[k] = true;
 				std::fprintf(stderr, "[NkVFX] NkBlendMode %u non honore (pas de fabrique NkBlendDesc) : rendu en Alpha\n",
 							 (unsigned)mode);
 			}
@@ -666,7 +666,7 @@ namespace nkentseu {
 			mProfile.drawMs += (float32)((::nkentseu::NkChrono::Now().nanoseconds - t0) / 1.0e6);
 		}
 
-		// (24/12/2026, nogee-materiaux-2, lot 6) LE MASQUE « RÉACTIF » POUR LE TAA (voir l'en-tête et
+		// (24/12/2026, lot 6) LE MASQUE « RÉACTIF » POUR LE TAA (voir l'en-tête et
 		// ParticlesReactif/NkSL/particlesreactif.vert.nksl). Le pipeline des particules, avec : le nuanceur ParticlesReactif,
 		// la passe de rendu de la cible du mouvement, l'ALPHA SEUL écrit (masque 0x8), par MIN (le nuanceur écrit moins la
 		// réactivité : la plus forte gagne ; la cible est effacée à 0). Ni test ni écriture de profondeur : exactement là où

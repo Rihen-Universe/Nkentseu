@@ -50,9 +50,9 @@ namespace nkentseu {
 		auto &alloc = ::nkentseu::memory::NkGetDefaultAllocator();
 
 		switch (desc.api) {
-			case NkGraphicsApi::NK_GFX_API_OPENGL:
-			case NkGraphicsApi::NK_GFX_API_OPENGLES:
-			case NkGraphicsApi::NK_GFX_API_WEBGL:
+			case NkGraphicsApi::NK_GraphicsApi_OpenGL:
+			case NkGraphicsApi::NK_GraphicsApi_OpenGLES:
+			case NkGraphicsApi::NK_GraphicsApi_WebGL:
 #if !defined(NKENTSEU_PLATFORM_IOS)
 				ctx = alloc.New<NkOpenGLContext>();
 #else
@@ -60,7 +60,7 @@ namespace nkentseu {
 #endif
 				break;
 
-			case NkGraphicsApi::NK_GFX_API_VULKAN:
+			case NkGraphicsApi::NK_GraphicsApi_Vulkan:
 #if NKENTSEU_ENABLE_VULKAN_BACKEND
 				ctx = alloc.New<NkVulkanContext>();
 #else
@@ -70,21 +70,21 @@ namespace nkentseu {
 				break;
 
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
-			case NkGraphicsApi::NK_GFX_API_DX11:
+			case NkGraphicsApi::NK_GraphicsApi_DX11:
 				ctx = alloc.New<NkDX11Context>();
 				break;
-			case NkGraphicsApi::NK_GFX_API_DX12:
+			case NkGraphicsApi::NK_GraphicsApi_DX12:
 				ctx = alloc.New<NkDX12Context>();
 				break;
 #endif
 
 #if defined(NKENTSEU_PLATFORM_MACOS) || defined(NKENTSEU_PLATFORM_IOS)
-			case NkGraphicsApi::NK_GFX_API_METAL:
+			case NkGraphicsApi::NK_GraphicsApi_Metal:
 				ctx = alloc.New<NkMetalContext>();
 				break;
 #endif
 
-			case NkGraphicsApi::NK_GFX_API_SOFTWARE:
+			case NkGraphicsApi::NK_GraphicsApi_Software:
 				ctx = alloc.New<NkSoftwareContext>();
 				break;
 
@@ -130,25 +130,25 @@ namespace nkentseu {
 
 			NkContextDesc desc;
 			switch (api) {
-				case NkGraphicsApi::NK_GFX_API_OPENGL:
+				case NkGraphicsApi::NK_GraphicsApi_OpenGL:
 					desc = NkContextDesc::MakeOpenGL();
 					break;
-				case NkGraphicsApi::NK_GFX_API_OPENGLES:
+				case NkGraphicsApi::NK_GraphicsApi_OpenGLES:
 					desc = NkContextDesc::MakeOpenGLES();
 					break;
-				case NkGraphicsApi::NK_GFX_API_VULKAN:
+				case NkGraphicsApi::NK_GraphicsApi_Vulkan:
 					desc = NkContextDesc::MakeVulkan();
 					break;
-				case NkGraphicsApi::NK_GFX_API_DX11:
+				case NkGraphicsApi::NK_GraphicsApi_DX11:
 					desc = NkContextDesc::MakeDirectX11();
 					break;
-				case NkGraphicsApi::NK_GFX_API_DX12:
+				case NkGraphicsApi::NK_GraphicsApi_DX12:
 					desc = NkContextDesc::MakeDirectX12();
 					break;
-				case NkGraphicsApi::NK_GFX_API_METAL:
+				case NkGraphicsApi::NK_GraphicsApi_Metal:
 					desc = NkContextDesc::MakeMetal();
 					break;
-				case NkGraphicsApi::NK_GFX_API_SOFTWARE:
+				case NkGraphicsApi::NK_GraphicsApi_Software:
 					desc = NkContextDesc::MakeSoftware();
 					break;
 				default:
@@ -178,8 +178,8 @@ namespace nkentseu {
 
 		auto &alloc = ::nkentseu::memory::NkGetDefaultAllocator();
 		switch (api) {
-			case NkGraphicsApi::NK_GFX_API_OPENGL:
-			case NkGraphicsApi::NK_GFX_API_OPENGLES: {
+			case NkGraphicsApi::NK_GraphicsApi_OpenGL:
+			case NkGraphicsApi::NK_GraphicsApi_OpenGLES: {
 #if !defined(NKENTSEU_PLATFORM_IOS)
 				auto *ctx = alloc.New<NkOpenGLComputeContext>();
 				if (!ctx->Init(desc)) {
@@ -195,7 +195,7 @@ namespace nkentseu {
 #endif
 			}
 
-			case NkGraphicsApi::NK_GFX_API_VULKAN:
+			case NkGraphicsApi::NK_GraphicsApi_Vulkan:
 #if NKENTSEU_ENABLE_VULKAN_BACKEND
 			{
 				auto *ctx = alloc.New<NkVulkanComputeContext>();
@@ -213,7 +213,7 @@ namespace nkentseu {
 #endif
 
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
-			case NkGraphicsApi::NK_GFX_API_DX11: {
+			case NkGraphicsApi::NK_GraphicsApi_DX11: {
 				auto *ctx = alloc.New<NkDX11ComputeContext>();
 				if (!ctx->Init(desc)) {
 					NK_FACTORY_ERR("DX11 standalone compute init failed\n");
@@ -223,7 +223,7 @@ namespace nkentseu {
 				NK_FACTORY_LOG("Compute context created: %s\n", NkGraphicsApiName(api));
 				return ctx;
 			}
-			case NkGraphicsApi::NK_GFX_API_DX12: {
+			case NkGraphicsApi::NK_GraphicsApi_DX12: {
 				auto *ctx = alloc.New<NkDX12ComputeContext>();
 				if (!ctx->Init(desc)) {
 					NK_FACTORY_ERR("DX12 standalone compute init failed\n");
@@ -236,7 +236,7 @@ namespace nkentseu {
 #endif
 
 #if defined(NKENTSEU_PLATFORM_MACOS) || defined(NKENTSEU_PLATFORM_IOS)
-			case NkGraphicsApi::NK_GFX_API_METAL: {
+			case NkGraphicsApi::NK_GraphicsApi_Metal: {
 				auto *ctx = alloc.New<NkMetalComputeContext>();
 				if (!ctx->Init(desc)) {
 					NK_FACTORY_ERR("Metal standalone compute init failed\n");
@@ -247,7 +247,7 @@ namespace nkentseu {
 				return ctx;
 			}
 #endif
-			case NkGraphicsApi::NK_GFX_API_SOFTWARE: {
+			case NkGraphicsApi::NK_GraphicsApi_Software: {
 				auto *ctx = alloc.New<NkSoftwareComputeContext>();
 				if (!ctx->Init(desc)) {
 					NK_FACTORY_ERR("Software standalone compute init failed\n");
@@ -278,15 +278,15 @@ namespace nkentseu {
 						   NkGraphicsApiName(gfx->GetApi()));
 			return nullptr;
 		}
-		if (!gfx->SupportsCompute() && gfx->GetApi() != NkGraphicsApi::NK_GFX_API_SOFTWARE) {
+		if (!gfx->SupportsCompute() && gfx->GetApi() != NkGraphicsApi::NK_GraphicsApi_Software) {
 			NK_FACTORY_ERR("ComputeFromGraphics: API %s does not support compute\n", NkGraphicsApiName(gfx->GetApi()));
 			return nullptr;
 		}
 
 		auto &alloc = ::nkentseu::memory::NkGetDefaultAllocator();
 		switch (gfx->GetApi()) {
-			case NkGraphicsApi::NK_GFX_API_OPENGL:
-			case NkGraphicsApi::NK_GFX_API_OPENGLES: {
+			case NkGraphicsApi::NK_GraphicsApi_OpenGL:
+			case NkGraphicsApi::NK_GraphicsApi_OpenGLES: {
 #if !defined(NKENTSEU_PLATFORM_IOS)
 				auto *c = alloc.New<NkOpenGLComputeContext>();
 				c->InitFromGraphicsContext(gfx);
@@ -299,7 +299,7 @@ namespace nkentseu {
 				return nullptr;
 #endif
 			}
-			case NkGraphicsApi::NK_GFX_API_VULKAN: {
+			case NkGraphicsApi::NK_GraphicsApi_Vulkan: {
 #if NKENTSEU_ENABLE_VULKAN_BACKEND
 				auto *c = alloc.New<NkVulkanComputeContext>();
 				c->InitFromGraphicsContext(gfx);
@@ -314,7 +314,7 @@ namespace nkentseu {
 #endif
 			}
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
-			case NkGraphicsApi::NK_GFX_API_DX11: {
+			case NkGraphicsApi::NK_GraphicsApi_DX11: {
 				auto *c = alloc.New<NkDX11ComputeContext>();
 				c->InitFromGraphicsContext(gfx);
 				if (!c->IsValid()) {
@@ -323,7 +323,7 @@ namespace nkentseu {
 				}
 				return c;
 			}
-			case NkGraphicsApi::NK_GFX_API_DX12: {
+			case NkGraphicsApi::NK_GraphicsApi_DX12: {
 				auto *c = alloc.New<NkDX12ComputeContext>();
 				c->InitFromGraphicsContext(gfx);
 				if (!c->IsValid()) {
@@ -334,7 +334,7 @@ namespace nkentseu {
 			}
 #endif
 #if defined(NKENTSEU_PLATFORM_MACOS) || defined(NKENTSEU_PLATFORM_IOS)
-			case NkGraphicsApi::NK_GFX_API_METAL: {
+			case NkGraphicsApi::NK_GraphicsApi_Metal: {
 				auto *c = alloc.New<NkMetalComputeContext>();
 				c->InitFromGraphicsContext(gfx);
 				if (!c->IsValid()) {
@@ -344,7 +344,7 @@ namespace nkentseu {
 				return c;
 			}
 #endif
-			case NkGraphicsApi::NK_GFX_API_SOFTWARE: {
+			case NkGraphicsApi::NK_GraphicsApi_Software: {
 				auto *c = alloc.New<NkSoftwareComputeContext>();
 				c->InitFromGraphicsContext(gfx);
 				if (!c->IsValid()) {

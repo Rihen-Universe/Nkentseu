@@ -178,7 +178,7 @@ namespace nkentseu {
 	}
 
 	NkGraphicsApi NkSoftwareContext::GetApi() const {
-		return NkGraphicsApi::NK_GFX_API_SOFTWARE;
+		return NkGraphicsApi::NK_GraphicsApi_Software;
 	}
 
 	NkContextDesc NkSoftwareContext::GetDesc() const {
@@ -195,7 +195,7 @@ namespace nkentseu {
 
 	NkContextInfo NkSoftwareContext::GetInfo() const {
 		NkContextInfo i;
-		i.api = NkGraphicsApi::NK_GFX_API_SOFTWARE;
+		i.api = NkGraphicsApi::NK_GraphicsApi_Software;
 		i.renderer = "Software CPU";
 		i.vendor = "NkEngine";
 		i.version = "1.0";

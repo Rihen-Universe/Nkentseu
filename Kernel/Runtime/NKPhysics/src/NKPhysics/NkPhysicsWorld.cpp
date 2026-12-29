@@ -214,7 +214,7 @@ namespace nkentseu {
 			// Polygone ou triangle 2D : le monde en garde une COPIE (voir NkVertices2D).
 			// (2026-10-01) La CHAINE 2D aussi : elle ne possedait pas plus ses sommets
 			// que le polygone, et un decor concave cree depuis un tampon de
-			// l'appelant (Unkeny, AjouterCorps) aurait pointe dans une pile morte.
+			// l'appelant (Unkeny, AddBody) aurait pointe dans une pile morte.
 			const bool chain = shape.type == NkShapeType::NK_ShapeType_Chain_2D && shape.verts != nullptr && shape.vertCount >= 2u;
 			const bool polygon = ((shape.type == NkShapeType::NK_ShapeType_Polygon_2D || shape.type == NkShapeType::NK_ShapeType_Triangle_2D) &&
 								   shape.verts != nullptr && shape.vertCount >= 3u) ||
@@ -564,7 +564,7 @@ namespace nkentseu {
 			}
 		}
 
-		// (04/12/2026, tags-calques-1) Le corps du rayon 2D, avec le second filtre (`filterMask`, tout par defaut).
+		// (04/12/2026) Le corps du rayon 2D, avec le second filtre (`filterMask`, tout par defaut).
 		bool NkPhysicsWorld::Raycast2D(const NkVec2f &origin, const NkVec2f &direction, float32 maxDistance, NkBodyId &outBody,
 									   collision::NkRayHit2D &hit, uint32 layerMask, bool ignoreTriggers, NkBodyId ignore,
 									   uint32 filterMask) const {

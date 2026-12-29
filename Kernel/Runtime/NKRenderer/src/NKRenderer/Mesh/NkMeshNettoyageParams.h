@@ -33,7 +33,7 @@ namespace nkentseu {
 		// Pour chaque point : d = distance MOYENNE a ses `voisins` plus proches
 		// voisins, le point lui-meme EXCLU (convention PCL ; Open3D compte le point
 		// a distance 0 -- un ecart qu'il faut connaitre avant de comparer).
-		// Seuil = moyenne(d) + `ecartsTypes` x ecart-type(d), sur l'ensemble traite.
+		// Seuil = moyenne(d) + `standardDeviations` x ecart-type(d), sur l'ensemble traite.
 		// Un point dont d DEPASSE STRICTEMENT le seuil est aberrant.
 		// ⚠️ DEUX PASSES PAR DEFAUT, ET C'EST MESURE (18/11, banc NKNettoyageHarness) :
 		//    en une passe (la definition d'Open3D et de PCL), les aberrants GONFLENT
@@ -51,16 +51,16 @@ namespace nkentseu {
 		//    simplement PEU DENSES (arete locale 2,1 x la moyenne) et trouait la surface.
 		//    Sur un maillage, « points isoles » = les MORCEAUX DETACHES : une composante
 		//    connexe dont le nombre de faces est <= `ilotRelatif` x celui de la plus grande
-		//    part entiere ; la surface n'est jamais trouee. SOR (voisins, ecartsTypes,
+		//    part entiere ; la surface n'est jamais trouee. SOR (voisins, standardDeviations,
 		//    passes) ne sert qu'aux NUAGES (sommets sans face). L'enveloppe d'edition choisit
 		//    selon la selection : au moins une face entierement choisie -> maillage.
 		/**
 		 * @brief Les réglages du retrait des points isolés : filtre statistique (SOR) sur un nuage, morceaux
 		 *        détachés sur un maillage.
 		 */
-		struct NkIsolesParams {
-				int32 voisins = 16;		 ///< k, borne a [1, 64]
-				float32 ecartsTypes = 3.f; ///< n ; plus petit = plus severe
+		struct NkIsolatedParams {
+				int32 neighbors = 16;		 ///< k, borne a [1, 64]
+				float32 standardDeviations = 3.f; ///< n ; plus petit = plus severe
 				int32 passes = 2;		 ///< passes successives (>= 1) ; s'arrete si une passe ne retire rien
 				float32 ilotRelatif = 0.01f; ///< maillage : ilot si faces <= ilotRelatif x la plus grande composante
 		};
@@ -76,9 +76,9 @@ namespace nkentseu {
 		/**
 		 * @brief Les réglages du lissage qui garde les arêtes (filtrage bilatéral des normales).
 		 */
-		struct NkLissageAretesParams {
+		struct NkEdgeSmoothingParams {
 				float32 sigmaNormales = 0.35f; ///< ecart de normales (norme de n_i - n_j) ; <= 0 : coupe
-				float32 rayonSpatial = 1.f;	   ///< x la distance moyenne des centres de faces voisines
+				float32 spatialRadius = 1.f;	   ///< x la distance moyenne des centres de faces voisines
 				int32 iterNormales = 20;	   ///< passes de filtrage des normales
 				int32 iterSommets = 10;		   ///< passes de mise a jour des sommets
 		};
@@ -87,7 +87,7 @@ namespace nkentseu {
 		// Pour chaque point : voisins dans une boule de rayon h, poids de Wendland
 		// (1 - d/h)^4 (1 + 4 d/h), plan local par la covariance ponderee, puis
 		// (ordre 2) polynome z = f(x, y) de degre 2 dans ce plan ; le point est
-		// projete sur ce graphe. h = `rayonRelatif` x l'espacement moyen (distance
+		// projete sur ce graphe. h = `relativeRadius` x l'espacement moyen (distance
 		// moyenne au plus proche voisin). Ordre 1 = plan seul.
 		// ⚠️ LE RAYON PAR DEFAUT EST MESURE, PAS DEVINE (18/11, banc) : a 4 x l'espacement,
 		//    ~8 points EFFICACES (poids de Wendland : N_eff ~ 0,91 rho h^2) pour 6
@@ -100,8 +100,8 @@ namespace nkentseu {
 		 * @brief Les réglages de la projection sur une surface lisse par moindres carrés mobiles (MLS).
 		 */
 		struct NkProjectionMLSParams {
-				float32 rayonRelatif = 10.f; ///< h / espacement moyen
-				int32 ordre = 2;			///< 1 = plan, 2 = polynome de degre 2
+				float32 relativeRadius = 10.f; ///< h / espacement moyen
+				int32 order = 2;			///< 1 = plan, 2 = polynome de degre 2
 		};
 
 	} // namespace renderer

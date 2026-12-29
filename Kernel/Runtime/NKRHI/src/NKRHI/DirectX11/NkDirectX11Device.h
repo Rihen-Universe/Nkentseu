@@ -7,7 +7,7 @@
  * @file NkDirectX11Device.h
  * @brief Le dorsal DirectX 11.1 de NkIDevice : objets D3D11 derrière les poignées, constantes poussées émulées.
  * @note Compilé seulement avec NK_RHI_DX11_ENABLED (Windows). On ne crée pas ce périphérique à la main :
- *       NkDeviceFactory::CreateForApi(NK_GFX_API_DX11, init). Les méthodes publiques hors de NkIDevice servent
+ *       NkDeviceFactory::CreateForApi(NK_GraphicsApi_DX11, init). Les méthodes publiques hors de NkIDevice servent
  *       à NkDirectX11CommandBuffer (accès interne) et aux bancs ; elles ne sont pas une API stable.
  * @ingroup RHIModule
  */
@@ -130,7 +130,7 @@ namespace nkentseu {
 	/**
 	 * @struct NkDX11Framebuffer
 	 * @brief Un framebuffer D3D11 : ses vues RTV/DSV et les textures dont elles viennent.
-	 * @note Une cible détruite voit sa vue retirée à la vérification suivante (NkLiaisonsOrphelines.h).
+	 * @note Une cible détruite voit sa vue retirée à la vérification suivante (NkOrphanBindings.h).
 	 */
 	struct NkDX11Framebuffer {
 			ID3D11RenderTargetView *rtvs[8] = {};
@@ -138,7 +138,7 @@ namespace nkentseu {
 			ID3D11DepthStencilView *dsv = nullptr;
 			uint32 w = 0, h = 0;
 			// (02/12/2026, trr23) les textures des vues ci-dessus (rtvs[i] <- colorTexIds[i], dsv <- depthTexId) et la
-			// generation de leur derniere verification (NkLiaisonsOrphelines.h) : une cible detruite est retiree.
+			// generation de leur derniere verification (NkOrphanBindings.h) : une cible detruite est retiree.
 			uint64 colorTexIds[8] = {};
 			uint64 depthTexId = 0;
 			uint64 generation = 0;
@@ -223,7 +223,7 @@ namespace nkentseu {
 			}
 
 			NkGraphicsApi GetApi() const override {
-				return NkGraphicsApi::NK_GFX_API_DX11;
+				return NkGraphicsApi::NK_GraphicsApi_DX11;
 			}
 
 			const NkDeviceCaps &GetCaps() const override {
@@ -269,7 +269,7 @@ namespace nkentseu {
 			}
 
 			/// Le format REEL de la chaine d'echange (CreateSwapchain : B8G8R8A8_UNORM, vue de rendu sans description), comme
-			/// DirectX 12. (16/12/2026, nkcraft-textures-5) Il disait NK_GPUFormat_BGRA8_SRGB : une cible creee « comme l'ecran » (la capture
+			/// DirectX 12. (16/12/2026) Il disait NK_GPUFormat_BGRA8_SRGB : une cible creee « comme l'ecran » (la capture
 			/// de NkEditorRHIRenderer) encodait une seconde fois, et la photo sortait delavee. L'ecran, lui, n'a jamais lu ce mot.
 			NkGPUFormat GetSwapchainFormat() const override;
 
@@ -318,7 +318,7 @@ namespace nkentseu {
 				return mFrameNumber;
 			}
 
-			// (15/12/2026, rendu-tr-socle-3, A3) LE CHRONO GPU DX11, le contrat de NkVulkanDevice : le tampon de commandes
+			// (15/12/2026, A3) LE CHRONO GPU DX11, le contrat de NkVulkanDevice : le tampon de commandes
 			// ecrit WriteTimestamp(2k) puis (2k + 1) ; GetTimestampResult(k) rend, en NANOSECONDES, le plus ancien resultat
 			// disponible du chrono k et le consomme. Requetes D3D11_QUERY_TIMESTAMP fermees sur le contexte DIFFERE (elles
 			// partent avec la liste de commandes), encadrees par une D3D11_QUERY_TIMESTAMP_DISJOINT par image sur le contexte
@@ -329,14 +329,14 @@ namespace nkentseu {
 				return 1.f; // les resultats sont deja convertis en nanosecondes (frequence de la requete disjointe)
 			}
 			/**
-			 * @fn Dx11ChronoEcrire
+			 * @fn Dx11ChronoWrite
 			 * @brief Écrit l'horodatage `idx` (chrono idx >> 1, début si pair, fin si impair) ; appelé par
 			 *        NkDirectX11CommandBuffer::WriteTimestamp.
 			 * @param ctx Le contexte (différé) qui enregistre ; nul : rien.
 			 * @param idx L'indice de requête (2k ou 2k + 1).
 			 * @note La première demande crée les requêtes et n'écrit rien : la mesure commence à l'image suivante.
 			 */
-			void Dx11ChronoEcrire(ID3D11DeviceContext *ctx, uint32 idx);
+			void Dx11ChronoWrite(ID3D11DeviceContext *ctx, uint32 idx);
 
 			void OnResize(uint32 w, uint32 h) override;
 
@@ -433,7 +433,7 @@ namespace nkentseu {
 			 */
 			const NkDX11Pipeline *GetPipeline(uint64 id) const;
 			// (02/12/2026, trr23) NON const : le jeu et le framebuffer sont VERIFIES avant d'etre rendus (une ressource
-			// detruite depuis leur derniere verification voit sa vue retiree : NkLiaisonsOrphelines.h). Avant : const.
+			// detruite depuis leur derniere verification voit sa vue retiree : NkOrphanBindings.h). Avant : const.
 			/**
 			 * @fn GetDescSet
 			 * @brief L'état interne d'un jeu de descripteurs, vérifié avant d'être rendu.
@@ -452,31 +452,31 @@ namespace nkentseu {
 			const NkDX11Framebuffer *GetFBO(uint64 id);
 
 			/**
-			 * @fn LiaisonsOrphelines
+			 * @fn OrphanBindings
 			 * @brief (trr23) Le nombre de liaisons orphelines retirées (une vue d'une ressource détruite encore liée).
 			 * @return Le compteur, jamais remis à zéro.
 			 */
-			uint64 LiaisonsOrphelines() const {
-				return mLiaisonsOrphelines;
+			uint64 OrphanBindings() const {
+				return mOrphanBindings;
 			}
 
 			/**
-			 * @fn BancSimulerRetour
+			 * @fn BenchSimulateReadback
 			 * @brief (trr23) Le banc des erreurs du périphérique : passe un HRESULT par le MÊME chemin que Submit et
-			 *        Present (VerifierRetrait), sans rien soumettre. Réservé au banc NkRhiBancErreurs.
+			 *        Present (CheckRemoval), sans rien soumettre. Réservé au banc NkRhiErrorBench.
 			 * @param ou Le nom de l'appel simulé.
 			 * @param hr Le retour simulé.
 			 */
-			void BancSimulerRetour(const char *ou, HRESULT hr) {
-				VerifierRetrait(ou, hr);
+			void BenchSimulateReadback(const char *ou, HRESULT hr) {
+				CheckRemoval(ou, hr);
 			}
 
 			/**
-			 * @fn ObjetsVivants
+			 * @fn LiveObjects
 			 * @brief (trr23) Le nombre d'objets vivants, pour les bancs de fuite.
 			 * @return Textures + tampons + échantillonneurs + pipelines + jeux + framebuffers.
 			 */
-			uint64 ObjetsVivants() const {
+			uint64 LiveObjects() const {
 				return (uint64)mTextures.Size() + (uint64)mBuffers.Size() + (uint64)mSamplers.Size() +
 					   (uint64)mPipelines.Size() + (uint64)mDescSets.Size() + (uint64)mFramebuffers.Size();
 			}
@@ -497,7 +497,7 @@ namespace nkentseu {
 
 		private:
 			void CreateSwapchain(uint32 w, uint32 h);
-			void SonderFond(); ///< NK_DX11_FOND : l'image relue avant sa présentation
+			void ProbeBackground(); ///< NK_DX11_FOND : l'image relue avant sa présentation
 			void DestroySwapchain();
 			void ResizeSwapchain(uint32 w, uint32 h);
 			void QueryCaps();
@@ -518,14 +518,14 @@ namespace nkentseu {
 
 			NkAtomic<uint64> mNextId{0};
 
-			// (02/12/2026, trr23) les liaisons orphelines (NkLiaisonsOrphelines.h)
-			void VerifierJeu(NkDX11DescSet &ds);
-			void VerifierFramebuffer(NkDX11Framebuffer &fb);
-			void NoterLiaisonOrpheline(const char *quoi, uint64 id, uint32 liaison);
+			// (02/12/2026, trr23) les liaisons orphelines (NkOrphanBindings.h)
+			void CheckSet(NkDX11DescSet &ds);
+			void CheckFramebuffer(NkDX11Framebuffer &fb);
+			void RecordOrphanBinding(const char *what, uint64 id, uint32 binding);
 			uint64 mGenerationDestructions = 1; // monte a chaque texture, tampon ou echantillonneur detruit
-			uint64 mLiaisonsOrphelines = 0;
+			uint64 mOrphanBindings = 0;
 			// (trr23) le retour de la presentation et du retrait lu : NkIDevice::NoterErreurPeripherique
-			void VerifierRetrait(const char *ou, HRESULT hr);
+			void CheckRemoval(const char *ou, HRESULT hr);
 
 			ID3D11Device1 *mDevice = nullptr;
 			ID3D11DeviceContext1 *mContext = nullptr;
@@ -560,19 +560,19 @@ namespace nkentseu {
 			uint64 mFrameNumber = 0;
 			static constexpr uint32 MAX_FRAMES = 3;
 
-			// (15/12/2026, rendu-tr-socle-3, A3) le chrono GPU : une tranche de requetes par image en vol
+			// (15/12/2026, A3) le chrono GPU : une tranche de requetes par image en vol
 			static constexpr uint32 kNkDx11Chronos = 64;	 ///< chronos (2 requetes chacun) par tranche
-			static constexpr uint32 kNkDx11ChronoAnneau = 8; ///< resultats gardes par chrono entre deux lectures
-			ID3D11Query *mChronoRequetes[MAX_FRAMES][kNkDx11Chronos * 2] = {};
+			static constexpr uint32 kNkDx11ChronoRing = 8; ///< resultats gardes par chrono entre deux lectures
+			ID3D11Query *mChronoQueries[MAX_FRAMES][kNkDx11Chronos * 2] = {};
 			ID3D11Query *mChronoDisjoint[MAX_FRAMES] = {};
-			bool mChronoCree = false, mChronoRefuse = false;
-			uint8 mChronoEtat[MAX_FRAMES] = {}; ///< 0 : rien ; 1 : disjointe ouverte (ecriture permise) ; 2 : fermee, a recolter
-			uint64 mChronoDebuts[MAX_FRAMES] = {}, mChronoFins[MAX_FRAMES] = {}; ///< requetes ecrites, par tranche
-			uint64 mChronoRes[kNkDx11Chronos][kNkDx11ChronoAnneau][2] = {};
+			bool mChronoCreated = false, mChronoRefuse = false;
+			uint8 mChronoState[MAX_FRAMES] = {}; ///< 0 : rien ; 1 : disjointe ouverte (ecriture permise) ; 2 : fermee, a recolter
+			uint64 mChronoBegins[MAX_FRAMES] = {}, mChronoEnds[MAX_FRAMES] = {}; ///< requetes ecrites, par tranche
+			uint64 mChronoRes[kNkDx11Chronos][kNkDx11ChronoRing][2] = {};
 			uint32 mChronoResN[kNkDx11Chronos] = {}, mChronoResLu[kNkDx11Chronos] = {};
-			uint64 mChronoPerdues = 0; ///< tranches jetees (horloge disjointe, ou resultat absent apres l'attente bornee)
-			void ChronoRecolter(uint32 tranche);
-			void ChronoLiberer();
+			uint64 mChronoLost = 0; ///< tranches jetees (horloge disjointe, ou resultat absent apres l'attente bornee)
+			void ChronoCollect(uint32 slice);
+			void ChronoRelease();
 
 			HWND mHwnd = nullptr;
 			bool mVsync = true;

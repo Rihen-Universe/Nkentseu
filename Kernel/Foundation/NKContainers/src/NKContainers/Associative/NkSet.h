@@ -1238,13 +1238,13 @@ namespace nkentseu {
  * --------------------------------------------------------------------------
  * @code
  * // Pattern 1: Filtrage de valeurs valides
- * bool EstValide(int x) { return x > 0 && x < 100; }
+ * bool IsValid(int x) { return x > 0 && x < 100; }
  *
  * void exempleFiltrage(const nkentseu::NkVector<int>& inputs) {
  *     nkentseu::NkSet<int> valides;
  *
  *     for (int val : inputs) {
- *         if (EstValide(val)) {
+ *         if (IsValid(val)) {
  *             valides.Insert(val);  // Doublons automatiquement éliminés
  *         }
  *     }

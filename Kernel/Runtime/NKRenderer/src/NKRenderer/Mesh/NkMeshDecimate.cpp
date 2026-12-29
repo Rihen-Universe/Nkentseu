@@ -133,25 +133,25 @@ namespace nkentseu {
 
 			struct Ctx {
 					NkVector<V3> pos;
-					NkVector<uint32> tri;	 ///< 3 indices par triangle
+					NkVector<uint32> sorting;	 ///< 3 indices par triangle
 					NkVector<uint16> triMat; ///< materiau de la FACE MERE de chaque triangle
 					NkVector<uint8> triDead; ///< 1 = triangle supprime
 					NkVector<uint8> vertDead;
 					NkVector<uint32> stamp; ///< incremente a chaque modification d'un sommet
 					NkVector<Quadric> quad;
 					NkVector<NkVector<uint32>> vtri; ///< triangles incidents a chaque sommet
-					uint32 liveTris = 0;
+					uint32 liveTriangles = 0;
 
 					V3 TriNormal(uint32 t) const {
-						const V3 &A = pos[tri[t * 3 + 0]];
-						const V3 &B = pos[tri[t * 3 + 1]];
-						const V3 &C = pos[tri[t * 3 + 2]];
+						const V3 &A = pos[sorting[t * 3 + 0]];
+						const V3 &B = pos[sorting[t * 3 + 1]];
+						const V3 &C = pos[sorting[t * 3 + 2]];
 						return Norm(Cross(Sub(B, A), Sub(C, A)));
 					}
 					float64 TriArea(uint32 t) const {
-						const V3 &A = pos[tri[t * 3 + 0]];
-						const V3 &B = pos[tri[t * 3 + 1]];
-						const V3 &C = pos[tri[t * 3 + 2]];
+						const V3 &A = pos[sorting[t * 3 + 0]];
+						const V3 &B = pos[sorting[t * 3 + 1]];
+						const V3 &C = pos[sorting[t * 3 + 2]];
 						return 0.5 * Len(Cross(Sub(B, A), Sub(C, A)));
 					}
 			};
@@ -163,7 +163,7 @@ namespace nkentseu {
 					const uint32 t = c.vtri[u][k];
 					if (c.triDead[t])
 						continue;
-					const uint32 *T = &c.tri[t * 3];
+					const uint32 *T = &c.sorting[t * 3];
 					if (T[0] == v || T[1] == v || T[2] == v)
 						out.PushBack(t);
 				}
@@ -177,7 +177,7 @@ namespace nkentseu {
 					if (c.triDead[t])
 						continue;
 					for (uint32 s = 0; s < 3; ++s) {
-						const uint32 w = c.tri[t * 3 + s];
+						const uint32 w = c.sorting[t * 3 + s];
 						if (w == u)
 							continue;
 						bool seen = false;
@@ -204,7 +204,7 @@ namespace nkentseu {
 					return false;
 				NkVector<uint32> opp;
 				for (uint32 k = 0; k < (uint32)ef.Size(); ++k) {
-					const uint32 *T = &c.tri[ef[k] * 3];
+					const uint32 *T = &c.sorting[ef[k] * 3];
 					for (uint32 s = 0; s < 3; ++s)
 						if (T[s] != u && T[s] != v)
 							opp.PushBack(T[s]);
@@ -256,7 +256,7 @@ namespace nkentseu {
 						const uint32 t = c.vtri[w][k];
 						if (c.triDead[t])
 							continue;
-						const uint32 *T = &c.tri[t * 3];
+						const uint32 *T = &c.sorting[t * 3];
 						// Les faces portant l'arete disparaissent : rien a verifier.
 						bool hasU = false, hasV = false;
 						for (uint32 s = 0; s < 3; ++s) {
@@ -322,19 +322,19 @@ namespace nkentseu {
 		// compare avant/apres, pas un compte fige : le nombre juste depend du
 		// maillage, mais « il ne doit pas diminuer sans qu'on le dise » vaut toujours.
 		static uint32 SlotsDistincts(const NkEditMesh &m) {
-			NkVector<uint16> vus;
+			NkVector<uint16> seen;
 			for (uint32 f = 0; f < (uint32)m.faces.Size(); ++f) {
 				if (!m.faces[f].alive)
 					continue;
 				const uint16 s = m.faces[f].material;
-				bool trouve = false;
-				for (uint32 k = 0; k < (uint32)vus.Size() && !trouve; ++k)
-					if (vus[k] == s)
-						trouve = true;
-				if (!trouve)
-					vus.PushBack(s);
+				bool found = false;
+				for (uint32 k = 0; k < (uint32)seen.Size() && !found; ++k)
+					if (seen[k] == s)
+						found = true;
+				if (!found)
+					seen.PushBack(s);
 			}
-			return (uint32)vus.Size();
+			return (uint32)seen.Size();
 		}
 
 		bool NkMeshDecimate::DecimateQEM(NkEditMesh &m, const NkDecimateParams &p, NkDecimateStats *out) {
@@ -384,16 +384,16 @@ namespace nkentseu {
 					const uint32 a = remap[fv[0]], b = remap[fv[k]], d = remap[fv[k + 1]];
 					if (a == b || b == d || a == d)
 						continue; // triangle degenere : rien a decimer dedans
-					c.tri.PushBack(a);
-					c.tri.PushBack(b);
-					c.tri.PushBack(d);
+					c.sorting.PushBack(a);
+					c.sorting.PushBack(b);
+					c.sorting.PushBack(d);
 					// MATERIAU DE LA FACE MERE. Un eventail decoupe UNE face : ses
 					// triangles heritent tous du meme index, sans ambiguite — il n'y a
 					// pas de fusion ici, donc pas de regle a arbitrer.
 					c.triMat.PushBack(m.faces[f].material);
 				}
 			}
-			const uint32 nTri = (uint32)c.tri.Size() / 3u;
+			const uint32 nTri = (uint32)c.sorting.Size() / 3u;
 			const uint32 nVert = (uint32)c.pos.Size();
 			if (nTri == 0)
 				return false;
@@ -411,13 +411,13 @@ namespace nkentseu {
 				c.quad[v] = Quadric();
 				c.vtri[v].Clear();
 			}
-			c.liveTris = nTri;
+			c.liveTriangles = nTri;
 			st.trisBefore = nTri;
 			st.vertsBefore = nVert;
 
 			for (uint32 t = 0; t < nTri; ++t)
 				for (uint32 s = 0; s < 3; ++s)
-					c.vtri[c.tri[t * 3 + s]].PushBack(t);
+					c.vtri[c.sorting[t * 3 + s]].PushBack(t);
 
 			// ── 2. QUADRIQUES ───────────────────────────────────────────────────
 			// Ponderees par l'AIRE : un grand triangle contraint davantage la surface
@@ -427,11 +427,11 @@ namespace nkentseu {
 				const V3 n = c.TriNormal(t);
 				if (Len(n) < 1e-12)
 					continue;
-				const V3 &A = c.pos[c.tri[t * 3]];
+				const V3 &A = c.pos[c.sorting[t * 3]];
 				const float64 d = -Dot(n, A);
 				const float64 w = c.TriArea(t);
 				for (uint32 s = 0; s < 3; ++s)
-					c.quad[c.tri[t * 3 + s]].AddPlane(n.x, n.y, n.z, d, w);
+					c.quad[c.sorting[t * 3 + s]].AddPlane(n.x, n.y, n.z, d, w);
 			}
 
 			// BORD : plan virtuel PERPENDICULAIRE a la face, passant par l'arete. Il
@@ -508,7 +508,7 @@ namespace nkentseu {
 			// ── 4. BOUCLE ───────────────────────────────────────────────────────
 			HeapItem it;
 			NkVector<uint32> ef, nb;
-			while (c.liveTris > target && heap.Pop(it)) {
+			while (c.liveTriangles > target && heap.Pop(it)) {
 				const uint32 u = it.u, v = it.v;
 				if (c.vertDead[u] || c.vertDead[v])
 					continue;
@@ -539,7 +539,7 @@ namespace nkentseu {
 				for (uint32 k = 0; k < (uint32)ef.Size(); ++k) {
 					if (!c.triDead[ef[k]]) {
 						c.triDead[ef[k]] = 1;
-						c.liveTris--;
+						c.liveTriangles--;
 					}
 				}
 				for (uint32 k = 0; k < (uint32)c.vtri[v].Size(); ++k) {
@@ -547,8 +547,8 @@ namespace nkentseu {
 					if (c.triDead[t])
 						continue;
 					for (uint32 s = 0; s < 3; ++s)
-						if (c.tri[t * 3 + s] == v)
-							c.tri[t * 3 + s] = u;
+						if (c.sorting[t * 3 + s] == v)
+							c.sorting[t * 3 + s] = u;
 					c.vtri[u].PushBack(t);
 				}
 				c.pos[u] = np;
@@ -586,7 +586,7 @@ namespace nkentseu {
 					continue;
 				outMat.PushBack((t < (uint32)c.triMat.Size()) ? c.triMat[t] : (uint16)0);
 				for (uint32 s = 0; s < 3; ++s) {
-					const uint32 vi = c.tri[t * 3 + s];
+					const uint32 vi = c.sorting[t * 3 + s];
 					if (newIdx[vi] == 0xFFFFFFFFu) {
 						newIdx[vi] = (uint32)outV.Size();
 						NkVertex3D nv{};

@@ -68,7 +68,7 @@ namespace nkentseu {
 	// Plusieurs catégories peuvent être combinées via les opérateurs | et &.
 	//
 	// Usage typique :
-	//   NkEventCategory::Value filter = NK_CAT_INPUT | NK_CAT_KEYBOARD;
+	//   NkEventCategory::Value filter = NK_EventCategory_Input | NK_EventCategory_Keyboard;
 	//   if (NkCategoryHas(event.GetCategoryFlags(), filter)) { ... }
 	// =====================================================================
 
@@ -76,21 +76,21 @@ namespace nkentseu {
 			/// @brief Valeurs de catégorie (flags de bits)
 			/// Chaque valeur est un bit unique pour permettre les combinaisons.
 			enum Value : uint32 {
-				NK_CAT_NONE = 0,			  ///< Aucune catégorie (valeur par défaut)
-				NK_CAT_APPLICATION = BIT(1),  ///< Événements liés au cycle de vie de l'application
-				NK_CAT_INPUT = BIT(2),		  ///< Entrées utilisateur génériques (clavier, souris, tactile)
-				NK_CAT_KEYBOARD = BIT(3),	  ///< Entrées clavier spécifiques
-				NK_CAT_MOUSE = BIT(4),		  ///< Entrées souris spécifiques
-				NK_CAT_WINDOW = BIT(5),		  ///< Événements de gestion de fenêtre
-				NK_CAT_GRAPHICS = BIT(6),	  ///< Événements graphiques et de rendu
-				NK_CAT_TOUCH = BIT(7),		  ///< Événements tactiles et gestures multi-touch
-				NK_CAT_GAMEPAD = BIT(8),	  ///< Entrées manettes de jeu (gamepads)
-				NK_CAT_CUSTOM = BIT(9),		  ///< Événements personnalisés définis par l'utilisateur
-				NK_CAT_TRANSFER = BIT(10),	  ///< Transfert de données ou fichiers (D&D, clipboard)
-				NK_CAT_GENERIC_HID = BIT(11), ///< Périphériques HID génériques non catégorisés
-				NK_CAT_DROP = BIT(12),		  ///< Opérations de Drag & Drop
-				NK_CAT_SYSTEM = BIT(13),	  ///< Événements système (énergie, locale, affichage)
-				NK_CAT_ALL = 0xFFFFFFFFu	  ///< Toutes les catégories (masque complet)
+				NK_EventCategory_None = 0,			  ///< Aucune catégorie (valeur par défaut)
+				NK_EventCategory_Application = BIT(1),  ///< Événements liés au cycle de vie de l'application
+				NK_EventCategory_Input = BIT(2),		  ///< Entrées utilisateur génériques (clavier, souris, tactile)
+				NK_EventCategory_Keyboard = BIT(3),	  ///< Entrées clavier spécifiques
+				NK_EventCategory_Mouse = BIT(4),		  ///< Entrées souris spécifiques
+				NK_EventCategory_Window = BIT(5),		  ///< Événements de gestion de fenêtre
+				NK_EventCategory_Graphics = BIT(6),	  ///< Événements graphiques et de rendu
+				NK_EventCategory_Touch = BIT(7),		  ///< Événements tactiles et gestures multi-touch
+				NK_EventCategory_Gamepad = BIT(8),	  ///< Entrées manettes de jeu (gamepads)
+				NK_EventCategory_Custom = BIT(9),		  ///< Événements personnalisés définis par l'utilisateur
+				NK_EventCategory_Transfer = BIT(10),	  ///< Transfert de données ou fichiers (D&D, clipboard)
+				NK_EventCategory_Generic_HID = BIT(11), ///< Périphériques HID génériques non catégorisés
+				NK_EventCategory_Drop = BIT(12),		  ///< Opérations de Drag & Drop
+				NK_EventCategory_System = BIT(13),	  ///< Événements système (énergie, locale, affichage)
+				NK_EventCategory_All = 0xFFFFFFFFu	  ///< Toutes les catégories (masque complet)
 			};
 
 			/// @brief Convertit une valeur de catégorie en chaîne lisible pour le débogage
@@ -100,7 +100,7 @@ namespace nkentseu {
 
 			/// @brief Convertit une chaîne en valeur de catégorie (parsing inverse)
 			/// @param str La chaîne à parser (case-insensitive)
-			/// @return La valeur de catégorie correspondante, ou NK_CAT_NONE si inconnue
+			/// @return La valeur de catégorie correspondante, ou NK_EventCategory_None si inconnue
 			static NkEventCategory::Value FromString(const NkString &str);
 	};
 
@@ -146,16 +146,16 @@ namespace nkentseu {
 
 	/// @brief Retourne true si aucune catégorie n'est définie dans le set
 	/// @param set Le set de catégories à tester
-	/// @return true si set == NK_CAT_NONE
+	/// @return true si set == NK_EventCategory_None
 	inline bool NkCategoryEmpty(NkEventCategory::Value set) {
-		return set == NkEventCategory::NK_CAT_NONE;
+		return set == NkEventCategory::NK_EventCategory_None;
 	}
 
 	/// @brief Retourne true si toutes les catégories sont définies (masque complet)
 	/// @param set Le set de catégories à tester
-	/// @return true si set == NK_CAT_ALL
+	/// @return true si set == NK_EventCategory_All
 	inline bool NkCategoryFull(NkEventCategory::Value set) {
-		return set == NkEventCategory::NK_CAT_ALL;
+		return set == NkEventCategory::NK_EventCategory_All;
 	}
 
 	// =====================================================================
@@ -165,7 +165,7 @@ namespace nkentseu {
 	// Organisation :
 	//   - NK_NONE : valeur nulle par défaut
 	//   - Groupes thématiques : Application, Window, Input, System, etc.
-	//   - NK_EVENT_COUNT : sentinelle finale pour validation et itération
+	//   - NK_EventType_Event_Count : sentinelle finale pour validation et itération
 	//
 	// Bonnes pratiques :
 	//   - Ne jamais réordonner les valeurs existantes (compatibilité binaire)
@@ -176,143 +176,143 @@ namespace nkentseu {
 	struct NKENTSEU_EVENT_CLASS_EXPORT NkEventType {
 			/// @brief Valeurs de type d'événement — énumération exhaustive
 			enum Value : uint32 {
-				NK_NONE = 0, ///< Type invalide / non initialisé (valeur par défaut)
+				NK_EventType_None = 0, ///< Type invalide / non initialisé (valeur par défaut)
 
 				// -----------------------------------------------------------------
 				// Groupe : Application — Cycle de vie et logique métier
 				// -----------------------------------------------------------------
-				NK_APP_LAUNCH, ///< Lancement initial de l'application
-				NK_APP_TICK,   ///< Tick logique de la boucle principale (frame update)
-				NK_APP_UPDATE, ///< Mise à jour de la logique métier (après les inputs)
-				NK_APP_RENDER, ///< Demande de rendu graphique (avant swap)
-				NK_APP_CLOSE,  ///< Demande de fermeture gracieuse de l'application
+				NK_EventType_App_Launch, ///< Lancement initial de l'application
+				NK_EventType_App_Tick,   ///< Tick logique de la boucle principale (frame update)
+				NK_EventType_App_Update, ///< Mise à jour de la logique métier (après les inputs)
+				NK_EventType_App_Render, ///< Demande de rendu graphique (avant swap)
+				NK_EventType_App_Close,  ///< Demande de fermeture gracieuse de l'application
 
 				// -----------------------------------------------------------------
 				// Groupe : Fenêtre — Gestion des fenêtres natives
 				// -----------------------------------------------------------------
-				NK_WINDOW_CREATE,		///< Fenêtre créée et prête à l'emploi
-				NK_WINDOW_CLOSE,		///< Fenêtre en cours de fermeture (requête utilisateur)
-				NK_WINDOW_DESTROY,		///< Fenêtre détruite et ressources libérées
-				NK_WINDOW_PAINT,		///< Demande de repaint (invalidation région)
-				NK_WINDOW_RESIZE,		///< Redimensionnement en cours (live resize)
-				NK_WINDOW_RESIZE_BEGIN, ///< Début d'une opération de redimensionnement
-				NK_WINDOW_RESIZE_END,	///< Fin d'une opération de redimensionnement
-				NK_WINDOW_MOVE,			///< Déplacement de la fenêtre en cours
-				NK_WINDOW_MOVE_BEGIN,	///< Début d'une opération de déplacement
-				NK_WINDOW_MOVE_END,		///< Fin d'une opération de déplacement
-				NK_WINDOW_FOCUS_GAINED, ///< La fenêtre a obtenu le focus clavier
-				NK_WINDOW_FOCUS_LOST,	///< La fenêtre a perdu le focus clavier
-				NK_WINDOW_MINIMIZE,		///< Fenêtre minimisée (taskbar / dock)
-				NK_WINDOW_MAXIMIZE,		///< Fenêtre maximisée (plein écran travail)
-				NK_WINDOW_RESTORE,		///< Fenêtre restaurée à sa taille normale
-				NK_WINDOW_FULLSCREEN,	///< Passage en mode plein écran exclusif
-				NK_WINDOW_WINDOWED,		///< Retour en mode fenêtré standard
-				NK_WINDOW_DPI_CHANGE,	///< Changement de facteur d'échelle DPI (multi-écran)
-				NK_WINDOW_THEME_CHANGE, ///< Changement de thème système (clair/sombre)
-				NK_WINDOW_SHOWN,		///< Fenêtre rendue visible à l'écran
-				NK_WINDOW_HIDDEN,		///< Fenêtre masquée (toujours en mémoire)
+				NK_EventType_Window_Create,		///< Fenêtre créée et prête à l'emploi
+				NK_EventType_Window_Close,		///< Fenêtre en cours de fermeture (requête utilisateur)
+				NK_EventType_Window_Destroy,		///< Fenêtre détruite et ressources libérées
+				NK_EventType_Window_Paint,		///< Demande de repaint (invalidation région)
+				NK_EventType_Window_Resize,		///< Redimensionnement en cours (live resize)
+				NK_EventType_Window_Resize_Begin, ///< Début d'une opération de redimensionnement
+				NK_EventType_Window_Resize_End,	///< Fin d'une opération de redimensionnement
+				NK_EventType_Window_Move,			///< Déplacement de la fenêtre en cours
+				NK_EventType_Window_Move_Begin,	///< Début d'une opération de déplacement
+				NK_EventType_Window_Move_End,		///< Fin d'une opération de déplacement
+				NK_EventType_Window_Focus_Gained, ///< La fenêtre a obtenu le focus clavier
+				NK_EventType_Window_Focus_Lost,	///< La fenêtre a perdu le focus clavier
+				NK_EventType_Window_Minimize,		///< Fenêtre minimisée (taskbar / dock)
+				NK_EventType_Window_Maximize,		///< Fenêtre maximisée (plein écran travail)
+				NK_EventType_Window_Restore,		///< Fenêtre restaurée à sa taille normale
+				NK_EventType_Window_Fullscreen,	///< Passage en mode plein écran exclusif
+				NK_EventType_Window_Windowed,		///< Retour en mode fenêtré standard
+				NK_EventType_Window_DPI_Change,	///< Changement de facteur d'échelle DPI (multi-écran)
+				NK_EventType_Window_Theme_Change, ///< Changement de thème système (clair/sombre)
+				NK_EventType_Window_Shown,		///< Fenêtre rendue visible à l'écran
+				NK_EventType_Window_Hidden,		///< Fenêtre masquée (toujours en mémoire)
 
-				NK_WINDOW_VIRTUAL_KEYBOARD_CHANGED,
-				NK_WINDOW_SAFE_AREA_CHANGED,
-				NK_WINDOW_ORIENTATION_CHANGED,
-				NK_WINDOW_SURFACE_DESTROYED,
-				NK_WINDOW_SURFACE_CREATED,
+				NK_EventType_Window_Virtual_Keyboard_Changed,
+				NK_EventType_Window_Safe_Area_Changed,
+				NK_EventType_Window_Orientation_Changed,
+				NK_EventType_Window_Surface_Destroyed,
+				NK_EventType_Window_Surface_Created,
 
 				// -----------------------------------------------------------------
 				// Groupe : Clavier — Entrées texte et touches
 				// -----------------------------------------------------------------
-				NK_KEY_PRESSED,	 ///< Touche pressée pour la première fois (edge-triggered)
-				NK_KEY_REPEATED, ///< Touche maintenue avec auto-repeat (OS-level)
-				NK_KEY_RELEASED, ///< Touche relâchée (fin de l'interaction)
-				NK_TEXT_INPUT,	 ///< Entrée texte Unicode après traitement IME/compose
-				NK_CHAR_ENTERED, ///< Caractère individuel saisi (pour édition texte)
+				NK_EventType_Key_Pressed,	 ///< Touche pressée pour la première fois (edge-triggered)
+				NK_EventType_Key_Repeated, ///< Touche maintenue avec auto-repeat (OS-level)
+				NK_EventType_Key_Released, ///< Touche relâchée (fin de l'interaction)
+				NK_EventType_Text_Input,	 ///< Entrée texte Unicode après traitement IME/compose
+				NK_EventType_Char_Entered, ///< Caractère individuel saisi (pour édition texte)
 
 				// -----------------------------------------------------------------
 				// Groupe : Souris — Pointage, clics et scroll
 				// -----------------------------------------------------------------
-				NK_MOUSE_MOVE,			   ///< Déplacement du curseur en coordonnées écran
-				NK_MOUSE_RAW,			   ///< Mouvement brut (delta sans accélération, pour FPS)
-				NK_MOUSE_BUTTON_PRESSED,   ///< Bouton de souris pressé (gauche, droit, milieu...)
-				NK_MOUSE_BUTTON_RELEASED,  ///< Bouton de souris relâché
-				NK_MOUSE_DOUBLE_CLICK,	   ///< Double-clic détecté (timing OS)
-				NK_MOUSE_WHEEL_VERTICAL,   ///< Scroll molette verticale (lignes ou pixels)
-				NK_MOUSE_WHEEL_HORIZONTAL, ///< Scroll molette horizontale (souris premium)
-				NK_MOUSE_SCROLL,		   ///< Scroll unifié (trackpad ou molette) avec vecteur X+Y
-				NK_MOUSE_ENTER,			   ///< Curseur entre dans la zone client de la fenêtre
-				NK_MOUSE_LEAVE,			   ///< Curseur quitte la zone client de la fenêtre
-				NK_MOUSE_WINDOW,		   ///< Souris positionnée dans la fenêtre (polling)
-				NK_MOUSE_WINDOW_ENTER,	   ///< Curseur entre dans les bounds de la fenêtre
-				NK_MOUSE_WINDOW_LEAVE,	   ///< Curseur quitte les bounds de la fenêtre
-				NK_MOUSE_CAPTURE_BEGIN,	   ///< Début de capture souris (drag, caméra libre)
-				NK_MOUSE_CAPTURE_END,	   ///< Fin de capture souris (relâchement)
+				NK_EventType_Mouse_Move,			   ///< Déplacement du curseur en coordonnées écran
+				NK_EventType_Mouse_Raw,			   ///< Mouvement brut (delta sans accélération, pour FPS)
+				NK_EventType_Mouse_Button_Pressed,   ///< Bouton de souris pressé (gauche, droit, milieu...)
+				NK_EventType_Mouse_Button_Released,  ///< Bouton de souris relâché
+				NK_EventType_Mouse_Double_Click,	   ///< Double-clic détecté (timing OS)
+				NK_EventType_Mouse_Wheel_Vertical,   ///< Scroll molette verticale (lignes ou pixels)
+				NK_EventType_Mouse_Wheel_Horizontal, ///< Scroll molette horizontale (souris premium)
+				NK_EventType_Mouse_Scroll,		   ///< Scroll unifié (trackpad ou molette) avec vecteur X+Y
+				NK_EventType_Mouse_Enter,			   ///< Curseur entre dans la zone client de la fenêtre
+				NK_EventType_Mouse_Leave,			   ///< Curseur quitte la zone client de la fenêtre
+				NK_EventType_Mouse_Window,		   ///< Souris positionnée dans la fenêtre (polling)
+				NK_EventType_Mouse_Window_Enter,	   ///< Curseur entre dans les bounds de la fenêtre
+				NK_EventType_Mouse_Window_Leave,	   ///< Curseur quitte les bounds de la fenêtre
+				NK_EventType_Mouse_Capture_Begin,	   ///< Début de capture souris (drag, caméra libre)
+				NK_EventType_Mouse_Capture_End,	   ///< Fin de capture souris (relâchement)
 
 				// -----------------------------------------------------------------
 				// Groupe : Manette — Gamepads et contrôleurs
 				// -----------------------------------------------------------------
-				NK_GAMEPAD_CONNECT,			///< Manette connectée (hotplug)
-				NK_GAMEPAD_DISCONNECT,		///< Manette déconnectée (hot-unplug)
-				NK_GAMEPAD_BUTTON_PRESSED,	///< Bouton de manette pressé (A, B, X, Y, Start...)
-				NK_GAMEPAD_BUTTON_RELEASED, ///< Bouton de manette relâché
-				NK_GAMEPAD_AXIS_MOTION,		///< Axe analogique déplacé (stick, gâchette analogique)
-				NK_GAMEPAD_RUMBLE,			///< Commande de vibration (retour haptique)
-				NK_GAMEPAD_STICK,			///< Stick analogique avec position normalisée [-1, 1]
-				NK_GAMEPAD_TRIGGERED,		///< Gâchette numérique ou analogique (LT/RT)
+				NK_EventType_Gamepad_Connect,			///< Manette connectée (hotplug)
+				NK_EventType_Gamepad_Disconnect,		///< Manette déconnectée (hot-unplug)
+				NK_EventType_Gamepad_Button_Pressed,	///< Bouton de manette pressé (A, B, X, Y, Start...)
+				NK_EventType_Gamepad_Button_Released, ///< Bouton de manette relâché
+				NK_EventType_Gamepad_Axis_Motion,		///< Axe analogique déplacé (stick, gâchette analogique)
+				NK_EventType_Gamepad_Rumble,			///< Commande de vibration (retour haptique)
+				NK_EventType_Gamepad_Stick,			///< Stick analogique avec position normalisée [-1, 1]
+				NK_EventType_Gamepad_Triggered,		///< Gâchette numérique ou analogique (LT/RT)
 
 				// -----------------------------------------------------------------
 				// Groupe : HID générique — Périphériques non catégorisés
 				// -----------------------------------------------------------------
-				NK_GENERIC_CONNECT,			///< Périphérique HID connecté (non gamepad)
-				NK_GENERIC_DISCONNECT,		///< Périphérique HID déconnecté
-				NK_GENERIC_BUTTON_PRESSED,	///< Bouton HID pressé (mapping générique)
-				NK_GENERIC_BUTTON_RELEASED, ///< Bouton HID relâché
-				NK_GENERIC_AXIS_MOTION,		///< Axe HID déplacé (potentiomètre, joystick...)
-				NK_GENERIC_RUMBLE,			///< Vibration HID (si supportée)
-				NK_GENERIC_STICK,			///< Stick HID avec coordonnées normalisées
-				NK_GENERIC_TRIGGERED,		///< Gâchette ou trigger HID activé
+				NK_EventType_Generic_Connect,			///< Périphérique HID connecté (non gamepad)
+				NK_EventType_Generic_Disconnect,		///< Périphérique HID déconnecté
+				NK_EventType_Generic_Button_Pressed,	///< Bouton HID pressé (mapping générique)
+				NK_EventType_Generic_Button_Released, ///< Bouton HID relâché
+				NK_EventType_Generic_Axis_Motion,		///< Axe HID déplacé (potentiomètre, joystick...)
+				NK_EventType_Generic_Rumble,			///< Vibration HID (si supportée)
+				NK_EventType_Generic_Stick,			///< Stick HID avec coordonnées normalisées
+				NK_EventType_Generic_Triggered,		///< Gâchette ou trigger HID activé
 
 				// -----------------------------------------------------------------
 				// Groupe : Tactile / Gestures — Écrans tactiles et multi-touch
 				// -----------------------------------------------------------------
-				NK_TOUCH_BEGIN,		   ///< Contact tactile initial (finger down)
-				NK_TOUCH_MOVE,		   ///< Contact tactile déplacé (finger drag)
-				NK_TOUCH_END,		   ///< Contact tactile terminé (finger up)
-				NK_TOUCH_CANCEL,	   ///< Contact tactile annulé (système ou conflit)
-				NK_TOUCH_PRESSED,	   ///< Appui tactile détecté (pression seuil)
-				NK_TOUCH_RELEASED,	   ///< Relâchement tactile détecté
-				NK_GESTURE_PINCH,	   ///< Geste pincement/zoom à deux doigts
-				NK_GESTURE_ROTATE,	   ///< Geste rotation à deux doigts
-				NK_GESTURE_PAN,		   ///< Geste panoramique/défilement à plusieurs doigts
-				NK_GESTURE_SWIPE,	   ///< Geste balayage rapide (directionnel)
-				NK_GESTURE_TAP,		   ///< Geste tap simple (clic tactile)
-				NK_GESTURE_LONG_PRESS, ///< Geste appui long (context menu trigger)
+				NK_EventType_Touch_Begin,		   ///< Contact tactile initial (finger down)
+				NK_EventType_Touch_Move,		   ///< Contact tactile déplacé (finger drag)
+				NK_EventType_Touch_End,		   ///< Contact tactile terminé (finger up)
+				NK_EventType_Touch_Cancel,	   ///< Contact tactile annulé (système ou conflit)
+				NK_EventType_Touch_Pressed,	   ///< Appui tactile détecté (pression seuil)
+				NK_EventType_Touch_Released,	   ///< Relâchement tactile détecté
+				NK_EventType_Gesture_Pinch,	   ///< Geste pincement/zoom à deux doigts
+				NK_EventType_Gesture_Rotate,	   ///< Geste rotation à deux doigts
+				NK_EventType_Gesture_Pan,		   ///< Geste panoramique/défilement à plusieurs doigts
+				NK_EventType_Gesture_Swipe,	   ///< Geste balayage rapide (directionnel)
+				NK_EventType_Gesture_Tap,		   ///< Geste tap simple (clic tactile)
+				NK_EventType_Gesture_Long_Press, ///< Geste appui long (context menu trigger)
 
 				// -----------------------------------------------------------------
 				// Groupe : Drag & Drop — Transfert interactif de données
 				// -----------------------------------------------------------------
-				NK_DROP_FILE,  ///< Fichier déposé depuis l'explorateur
-				NK_DROP_TEXT,  ///< Texte déposé depuis une autre application
-				NK_DROP_IMAGE, ///< Image déposée (bitmap, PNG, JPEG...)
-				NK_DROP_ENTER, ///< Curseur avec données entre dans zone de dépôt
-				NK_DROP_OVER,  ///< Curseur avec données survole zone de dépôt (feedback)
-				NK_DROP_LEAVE, ///< Curseur avec données quitte zone de dépôt
+				NK_EventType_Drop_File,  ///< Fichier déposé depuis l'explorateur
+				NK_EventType_Drop_Text,  ///< Texte déposé depuis une autre application
+				NK_EventType_Drop_Image, ///< Image déposée (bitmap, PNG, JPEG...)
+				NK_EventType_Drop_Enter, ///< Curseur avec données entre dans zone de dépôt
+				NK_EventType_Drop_Over,  ///< Curseur avec données survole zone de dépôt (feedback)
+				NK_EventType_Drop_Leave, ///< Curseur avec données quitte zone de dépôt
 
 				// -----------------------------------------------------------------
 				// Groupe : Système — Événements OS et environnement
 				// -----------------------------------------------------------------
-				NK_SYSTEM_POWER,   ///< Changement d'état d'alimentation (veille, réveil, batterie)
-				NK_SYSTEM_LOCALE,  ///< Changement de locale système (langue, région)
-				NK_SYSTEM_DISPLAY, ///< Changement de configuration d'affichage (ajout/retrait écran)
-				NK_SYSTEM_MEMORY,  ///< Notification de pression mémoire (low memory warning)
+				NK_EventType_System_Power,   ///< Changement d'état d'alimentation (veille, réveil, batterie)
+				NK_EventType_System_Locale,  ///< Changement de locale système (langue, région)
+				NK_EventType_System_Display, ///< Changement de configuration d'affichage (ajout/retrait écran)
+				NK_EventType_System_Memory,  ///< Notification de pression mémoire (low memory warning)
 
 				// -----------------------------------------------------------------
 				// Groupe : Transfert — Échanges de données asynchrones
 				// -----------------------------------------------------------------
-				NK_TRANSFER, ///< Transfert de données ou fichier en cours/terminé
+				NK_EventType_Transfer, ///< Transfert de données ou fichier en cours/terminé
 
 				// -----------------------------------------------------------------
 				// Groupe : Personnalisé — Extension par l'utilisateur
 				// -----------------------------------------------------------------
-				NK_CUSTOM, ///< Événement défini par l'utilisateur (type générique)
+				NK_EventType_Custom, ///< Événement défini par l'utilisateur (type générique)
 
 				// -----------------------------------------------------------------
 				// AJOUTES APRES NK_CUSTOM (29/09), ET C'EST VOULU : un type insere
@@ -320,11 +320,11 @@ namespace nkentseu {
 				// et une session enregistree ou une table indexee par type
 				// relirait faux. Ici, aucune valeur existante ne bouge.
 				// -----------------------------------------------------------------
-				NK_TEXT_COMPOSITION, ///< Composition IME en cours (NkTextCompositionEvent)
+				NK_EventType_Text_Composition, ///< Composition IME en cours (NkTextCompositionEvent)
 
 				/// @brief Sentinelle finale — doit toujours rester en dernière position
 				/// Utilisée pour la validation de plage et l'itération sécurisée
-				NK_EVENT_COUNT
+				NK_EventType_Event_Count
 			};
 
 			/// @brief Convertit un type d'événement en chaîne lisible pour le débogage
@@ -367,7 +367,7 @@ namespace nkentseu {
 // Exemple d'usage dans une classe dérivée :
 //   class NkKeyPressEvent : public NkEvent {
 //       NK_EVENT_TYPE_FLAGS(NK_KEY_PRESSED)
-//       NK_EVENT_CATEGORY_FLAGS(NkEventCategory::NK_CAT_INPUT | NkEventCategory::NK_CAT_KEYBOARD)
+//       NK_EVENT_CATEGORY_FLAGS(NkEventCategory::NK_EventCategory_Input | NkEventCategory::NK_EventCategory_Keyboard)
 //       // ... implémentation ...
 //   };
 // =====================================================================
@@ -404,7 +404,7 @@ namespace nkentseu {
 
 /// @brief Implémente la méthode GetCategoryFlags() pour le filtrage par catégorie
 /// @param category_ Expression de flags NkEventCategory::Value
-/// @note Supporte les combinaisons : NK_CAT_INPUT | NK_CAT_KEYBOARD
+/// @note Supporte les combinaisons : NK_EventCategory_Input | NK_EventCategory_Keyboard
 #define NK_EVENT_CATEGORY_FLAGS(category_)                                                                             \
 	NKENTSEU_EVENT_API uint32 GetCategoryFlags() const override {                                                      \
 		return static_cast<uint32>(category_);                                                                         \
@@ -542,7 +542,7 @@ namespace nkentseu {
 			/// @brief Retourne true si l'événement a un type valide (différent de NK_NONE)
 			/// @return bool indiquant si GetType() != NkEventType::NK_NONE
 			bool IsValid() const {
-				return GetType() != NkEventType::NK_NONE;
+				return GetType() != NkEventType::NK_EventType_None;
 			}
 
 			/// @brief Retourne true si l'événement correspond au type spécifié
@@ -676,8 +676,8 @@ namespace nkentseu {
 		// Macros pour éviter la duplication de code boilerplate
 		NK_EVENT_TYPE_FLAGS(NK_KEY_PRESSED)
 		NK_EVENT_CATEGORY_FLAGS(
-			nkentseu::NkEventCategory::NK_CAT_INPUT |
-			nkentseu::NkEventCategory::NK_CAT_KEYBOARD
+			nkentseu::NkEventCategory::NK_EventCategory_Input |
+			nkentseu::NkEventCategory::NK_EventCategory_Keyboard
 		)
 
 		// Constructeur avec paramètres spécifiques
@@ -778,7 +778,7 @@ namespace nkentseu {
 		}
 
 		// Filtrage par catégorie pour optimisation
-		if (event.HasCategory(NkEventCategory::NK_CAT_INPUT)) {
+		if (event.HasCategory(NkEventCategory::NK_EventCategory_Input)) {
 			// Casting type-safe vers un type spécifique
 			if (auto* keyEvent = event.As<NkKeyPressEvent>()) {
 				HandleKeyPress(*keyEvent);
@@ -820,7 +820,7 @@ namespace nkentseu {
 		}
 
 		// Combinaison avec filtrage par catégorie
-		if (event.HasCategory(NkEventCategory::NK_CAT_GAMEPAD)) {
+		if (event.HasCategory(NkEventCategory::NK_EventCategory_Gamepad)) {
 			inputMapper.MapGamepadEvent(event);
 		}
 	}
@@ -935,7 +935,7 @@ namespace nkentseu {
 					}
 				},
 				// Filtre supplémentaire par catégorie (optionnel)
-				NkEventCategory::NK_CAT_KEYBOARD
+				NkEventCategory::NK_EventCategory_Keyboard
 			);
 
 			// Filtrer les événements souris uniquement sur fenêtre active

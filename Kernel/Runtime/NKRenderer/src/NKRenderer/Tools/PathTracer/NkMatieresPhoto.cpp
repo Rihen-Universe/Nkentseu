@@ -38,41 +38,41 @@ namespace nkentseu {
 				static Tables t;
 				return t;
 			}
-			uint8 VersSrgb(float32 l) {
+			uint8 ToSrgb(float32 l) {
 				int32 i = (int32)(l * 4095.f + 0.5f);
 				i = i < 0 ? 0 : (i > 4095 ? 4095 : i);
 				return Tab().srgb[i];
 			}
-			uint8 Octet(float32 v01) {
+			uint8 Byte(float32 v01) {
 				const int32 v = (int32)(v01 * 255.f + 0.5f);
 				return (uint8)(v < 0 ? 0 : (v > 255 ? 255 : v));
 			}
 
 			// « polyhaven/parquet_chene » -> « polyhaven_parquet_chene »
-			void NomPlat(const char *nom, char *out, int32 cap) {
+			void FlatName(const char *name, char *out, int32 cap) {
 				int32 i = 0;
-				for (; nom[i] && i < cap - 1; ++i)
-					out[i] = (nom[i] == '/' || nom[i] == '\\' || nom[i] == ':') ? '_' : nom[i];
+				for (; name[i] && i < cap - 1; ++i)
+					out[i] = (name[i] == '/' || name[i] == '\\' || name[i] == ':') ? '_' : name[i];
 				out[i] = 0;
 			}
 
 			// une image source, en RGBA, ramenee a `taille` x `taille` (moyenne par cellule : sans crenelage)
-			bool Charger(const char *racine, const char *nom, const char *fichier, int32 taille, NkImage &out) {
+			bool Charger(const char *root, const char *name, const char *file, int32 size, NkImage &out) {
 				char ch[700];
-				NkSnprintf(ch, sizeof(ch), "%s/%s/%s", racine, nom, fichier);
+				NkSnprintf(ch, sizeof(ch), "%s/%s/%s", root, name, file);
 				NkImage im;
 				if (!im.Load(ch, 4) || im.Width() <= 0 || im.Height() <= 0 || im.Channels() != 4) {
 					NkPrintfOutput("[photo] image ILLISIBLE : %s\n", ch);
 					return false;
 				}
-				out = im.Resize(taille, taille, NkResizeFilter::NK_ResizeFilter_Area);
-				return out.Width() == taille && out.Height() == taille && out.Channels() == 4;
+				out = im.Resize(size, size, NkResizeFilter::NK_ResizeFilter_Area);
+				return out.Width() == size && out.Height() == size && out.Channels() == 4;
 			}
 
 			// les metres d'une repetition (echelle.txt : « 2.250 », la virgule aussi)
-			float32 LireEchelle(const char *racine, const char *nom) {
+			float32 ReadScale(const char *root, const char *name) {
 				char ch[700];
-				NkSnprintf(ch, sizeof(ch), "%s/%s/echelle.txt", racine, nom);
+				NkSnprintf(ch, sizeof(ch), "%s/%s/echelle.txt", root, name);
 				if (!NkFile::Exists(ch))
 					return 1.f;
 				const NkString t = NkFile::ReadAllText(ch);
@@ -96,7 +96,7 @@ namespace nkentseu {
 			}
 
 			// LA MEDIANE du canal `c` (octets) d'une image RGBA : un histogramme de 256 cases
-			int32 Mediane(const NkImage &im, int32 c) {
+			int32 Median(const NkImage &im, int32 c) {
 				uint32 hist[256] = {0};
 				const int32 w = im.Width(), h = im.Height();
 				for (int32 y = 0; y < h; ++y) {
@@ -105,10 +105,10 @@ namespace nkentseu {
 						++hist[l[x * 4 + c]];
 				}
 				const uint64 moitie = ((uint64)w * (uint64)h + 1u) / 2u;
-				uint64 cumul = 0;
+				uint64 total = 0;
 				for (int32 v = 0; v < 256; ++v) {
-					cumul += hist[v];
-					if (cumul >= moitie)
+					total += hist[v];
+					if (total >= moitie)
 						return v;
 				}
 				return 255;
@@ -122,15 +122,15 @@ namespace nkentseu {
 			}
 
 			// LA COULEUR CUITE : couleur x (texel / mediane)^contraste (lineaire), bornee a 1 ; rend la mediane de la photo
-			void CuireCouleur(const NkImage &src, const float32 *couleur, float32 contraste, NkImage &dst, float32 *med) {
+			void BakeColor(const NkImage &src, const float32 *color, float32 contraste, NkImage &dst, float32 *med) {
 				const int32 w = src.Width(), h = src.Height();
 				uint8 table[3][256]; // un octet source -> un octet cuit, par canal (pas de puissance par texel)
 				for (int32 a = 0; a < 3; ++a) {
-					med[a] = Tab().lin[Mediane(src, a)];
+					med[a] = Tab().lin[Median(src, a)];
 					med[a] = med[a] > 1e-3f ? med[a] : 1e-3f;
 					for (int32 i = 0; i < 256; ++i) {
-						const float32 v = couleur[a] * Rapport(Tab().lin[i], med[a], contraste);
-						table[a][i] = VersSrgb(v < 1.f ? v : 1.f);
+						const float32 v = color[a] * Rapport(Tab().lin[i], med[a], contraste);
+						table[a][i] = ToSrgb(v < 1.f ? v : 1.f);
 					}
 				}
 				dst = NkImage::Create((uint32)w, (uint32)h, 4, 0u);
@@ -146,9 +146,9 @@ namespace nkentseu {
 			}
 
 			// L'ORM CUIT : (1, rugosite x (r / mediane de r)^contraste, 0) ; rend la mediane de r
-			void CuireOrm(const NkImage &src, float32 rugosite, float32 contraste, NkImage &dst, float32 &med) {
+			void BakeOrm(const NkImage &src, float32 rugosite, float32 contraste, NkImage &dst, float32 &med) {
 				const int32 w = src.Width(), h = src.Height();
-				med = (float32)Mediane(src, 0) / 255.f;
+				med = (float32)Median(src, 0) / 255.f;
 				med = med > 1e-3f ? med : 1e-3f;
 				float32 table[256];
 				for (int32 i = 0; i < 256; ++i)
@@ -160,7 +160,7 @@ namespace nkentseu {
 					for (int32 x = 0; x < w; ++x) {
 						const float32 r = table[l[x * 4]];
 						o[x * 4] = 255;
-						o[x * 4 + 1] = Octet(r < 1.f ? r : 1.f);
+						o[x * 4 + 1] = Byte(r < 1.f ? r : 1.f);
 						o[x * 4 + 2] = 0;
 						o[x * 4 + 3] = 255;
 					}
@@ -169,7 +169,7 @@ namespace nkentseu {
 
 			// LA NORMALE CUITE : le vert inverse (OpenGL -> la bitangente du moteur, vers le bas de l'image),
 			// renormalisee apres la reduction (la moyenne de vecteurs unitaires est plus courte)
-			void CuireNormale(const NkImage &src, bool inverserVert, NkImage &dst) {
+			void BakeNormal(const NkImage &src, bool invertGreen, NkImage &dst) {
 				const int32 w = src.Width(), h = src.Height();
 				dst = NkImage::Create((uint32)w, (uint32)h, 4, 0u);
 				for (int32 y = 0; y < h; ++y) {
@@ -179,28 +179,28 @@ namespace nkentseu {
 						float32 nx = (float32)l[x * 4] / 127.5f - 1.f;
 						float32 ny = (float32)l[x * 4 + 1] / 127.5f - 1.f;
 						float32 nz = (float32)l[x * 4 + 2] / 127.5f - 1.f;
-						if (inverserVert)
+						if (invertGreen)
 							ny = -ny;
 						nz = nz > 0.05f ? nz : 0.05f;
 						const float32 n = math::NkSqrt(nx * nx + ny * ny + nz * nz);
-						o[x * 4] = Octet((nx / n) * 0.5f + 0.5f);
-						o[x * 4 + 1] = Octet((ny / n) * 0.5f + 0.5f);
-						o[x * 4 + 2] = Octet((nz / n) * 0.5f + 0.5f);
+						o[x * 4] = Byte((nx / n) * 0.5f + 0.5f);
+						o[x * 4 + 1] = Byte((ny / n) * 0.5f + 0.5f);
+						o[x * 4 + 2] = Byte((nz / n) * 0.5f + 0.5f);
 						o[x * 4 + 3] = 255;
 					}
 				}
 			}
 		} // namespace
 
-		bool NkPhotoPreparer(const char *racine, const char *nom, const float32 *couleur, float32 rugosite, float32 contraste,
-							 const char *cache, int32 taille, NkPhotoJeu &out) {
-			out = NkPhotoJeu();
-			if (!racine || !racine[0] || !nom || !nom[0] || !cache || !cache[0] || !couleur)
+		bool NkPhotoPreparer(const char *root, const char *name, const float32 *color, float32 rugosite, float32 contraste,
+							 const char *cache, int32 size, NkPhotoSet &out) {
+			out = NkPhotoSet();
+			if (!root || !root[0] || !name || !name[0] || !cache || !cache[0] || !color)
 				return false;
-			taille = taille < 16 ? 16 : (taille > 4096 ? 4096 : taille);
-			char plat[200];
-			NomPlat(nom, plat, sizeof(plat));
-			const int32 cr = (int32)Octet(couleur[0]), cg = (int32)Octet(couleur[1]), cb = (int32)Octet(couleur[2]);
+			size = size < 16 ? 16 : (size > 4096 ? 4096 : size);
+			char flat[200];
+			FlatName(name, flat, sizeof(flat));
+			const int32 cr = (int32)Byte(color[0]), cg = (int32)Byte(color[1]), cb = (int32)Byte(color[2]);
 			int32 rr = (int32)(rugosite * 1000.f + 0.5f);
 			rr = rr < 0 ? 0 : (rr > 1000 ? 1000 : rr);
 			// le contraste au centieme (1 : rien dans le nom, les cartes d'avant servent encore)
@@ -210,45 +210,45 @@ namespace nkentseu {
 			if (kk != 100)
 				NkSnprintf(suf, sizeof(suf), "_k%03d", (int)kk);
 			// v2 (13/11) : cuites a la MEDIANE (les v1, a la moyenne, restent dans le cache sans servir)
-			NkSnprintf(out.couleur, sizeof(out.couleur), "%s/photo_%s_%d_c%02x%02x%02x%s_couleur_v2.png", cache, plat, (int)taille, cr, cg,
+			NkSnprintf(out.color, sizeof(out.color), "%s/photo_%s_%d_c%02x%02x%02x%s_couleur_v2.png", cache, flat, (int)size, cr, cg,
 					   cb, suf);
-			NkSnprintf(out.orm, sizeof(out.orm), "%s/photo_%s_%d_r%03d%s_orm_v2.png", cache, plat, (int)taille, (int)rr, suf);
+			NkSnprintf(out.orm, sizeof(out.orm), "%s/photo_%s_%d_r%03d%s_orm_v2.png", cache, flat, (int)size, (int)rr, suf);
 			// NK_PHOTO_MUTATION=1 : la contre-epreuve des bancs de rendu (le vert n'est plus inverse ; une carte a part)
 			const bool mutation = env::GetEnvVar("NK_PHOTO_MUTATION") != nullptr;
-			NkSnprintf(out.normale, sizeof(out.normale), "%s/photo_%s_%d_normale%s_v1.png", cache, plat, (int)taille,
+			NkSnprintf(out.normal, sizeof(out.normal), "%s/photo_%s_%d_normale%s_v1.png", cache, flat, (int)size,
 					   mutation ? "_mutation" : "");
-			out.echelle = LireEchelle(racine, nom);
+			out.scale = ReadScale(root, name);
 			// la couleur et la rugosite cuites a la valeur QUANTIFIEE du nom (deux matieres au meme nom : la meme carte)
 			const float32 cq[3] = {(float32)cr / 255.f, (float32)cg / 255.f, (float32)cb / 255.f};
 			const float32 rq = (float32)rr / 1000.f;
 			const float32 kq = (float32)kk / 100.f;
-			if (!NkFile::Exists(out.couleur)) {
+			if (!NkFile::Exists(out.color)) {
 				NkImage src, dst;
-				if (!Charger(racine, nom, "couleur_2k.jpg", taille, src))
+				if (!Charger(root, name, "couleur_2k.jpg", size, src))
 					return false;
-				CuireCouleur(src, cq, kq, dst, out.medLin);
-				if (!dst.SavePNG(out.couleur)) {
-					NkPrintfOutput("[photo] ecriture IMPOSSIBLE : %s\n", out.couleur);
+				BakeColor(src, cq, kq, dst, out.medLin);
+				if (!dst.SavePNG(out.color)) {
+					NkPrintfOutput("[photo] ecriture IMPOSSIBLE : %s\n", out.color);
 					return false;
 				}
 			}
 			if (!NkFile::Exists(out.orm)) {
 				NkImage src, dst;
-				if (!Charger(racine, nom, "rugosite_2k.jpg", taille, src))
+				if (!Charger(root, name, "rugosite_2k.jpg", size, src))
 					return false;
-				CuireOrm(src, rq, kq, dst, out.medRug);
+				BakeOrm(src, rq, kq, dst, out.medRug);
 				if (!dst.SavePNG(out.orm)) {
 					NkPrintfOutput("[photo] ecriture IMPOSSIBLE : %s\n", out.orm);
 					return false;
 				}
 			}
-			if (!NkFile::Exists(out.normale)) {
+			if (!NkFile::Exists(out.normal)) {
 				NkImage src, dst;
-				if (!Charger(racine, nom, "normale_2k.jpg", taille, src))
+				if (!Charger(root, name, "normale_2k.jpg", size, src))
 					return false;
-				CuireNormale(src, !mutation, dst);
-				if (!dst.SavePNG(out.normale)) {
-					NkPrintfOutput("[photo] ecriture IMPOSSIBLE : %s\n", out.normale);
+				BakeNormal(src, !mutation, dst);
+				if (!dst.SavePNG(out.normal)) {
+					NkPrintfOutput("[photo] ecriture IMPOSSIBLE : %s\n", out.normal);
 					return false;
 				}
 			}
@@ -256,40 +256,40 @@ namespace nkentseu {
 			return true;
 		}
 
-		int32 NkPhotoBanc(const char *racine, const char *noms, const char *cache) {
+		int32 NkPhotoBanc(const char *root, const char *names, const char *cache) {
 			const bool mutation = env::GetEnvVar("NK_PHOTO_MUTATION") != nullptr;
-			int32 echecs = 0, vus = 0, ydecides = 0;
-			const char *s = noms ? noms : "";
+			int32 failures = 0, seen = 0, ydecides = 0;
+			const char *s = names ? names : "";
 			while (*s) {
-				char nom[200];
+				char name[200];
 				int32 n = 0;
 				while (*s && *s != ',' && n < 199)
-					nom[n++] = *s++;
-				nom[n] = 0;
+					name[n++] = *s++;
+				name[n] = 0;
 				if (*s == ',')
 					++s;
 				if (n == 0)
 					continue;
-				++vus;
+				++seen;
 				// 1. les moyennes des cartes cuites : la couleur et la rugosite DECRITES
 				const float32 c[3] = {0.50f, 0.40f, 0.30f};
 				const float32 rug = 0.5f;
-				NkPhotoJeu j;
-				if (!NkPhotoPreparer(racine, nom, c, rug, 1.f, cache, 1024, j)) {
-					NkPrintfOutput("[photo] BANC %s : cuisson IMPOSSIBLE -> ROUGE\n", nom);
-					++echecs;
+				NkPhotoSet j;
+				if (!NkPhotoPreparer(root, name, c, rug, 1.f, cache, 1024, j)) {
+					NkPrintfOutput("[photo] BANC %s : cuisson IMPOSSIBLE -> ROUGE\n", name);
+					++failures;
 					continue;
 				}
 				// (les medianes des cartes cuites ; a 8 bits, un pas sRGB vaut ~0,004 en lineaire vers 0,5)
 				NkImage a, o;
 				float32 ec = 1.f, er = 1.f;
-				if (a.Load(j.couleur, 4) && o.Load(j.orm, 4) && a.Channels() == 4 && o.Channels() == 4) {
+				if (a.Load(j.color, 4) && o.Load(j.orm, 4) && a.Channels() == 4 && o.Channels() == 4) {
 					ec = 0.f;
 					for (int32 k = 0; k < 3; ++k) {
-						const float32 d = Tab().lin[Mediane(a, k)] - c[k];
+						const float32 d = Tab().lin[Median(a, k)] - c[k];
 						ec = math::NkMax(ec, d < 0.f ? -d : d);
 					}
-					er = (float32)Mediane(o, 1) / 255.f - rug;
+					er = (float32)Median(o, 1) / 255.f - rug;
 				}
 				const bool moyOk = ec < 0.01f && (er < 0.f ? -er : er) < 0.01f;
 				// 2. LE SENS DE LA NORMALE contre le deplacement : x = +u (vers la droite de l'image), y = +v
@@ -297,8 +297,8 @@ namespace nkentseu {
 				NkImage hs, ns, nc;
 				float64 sxy[2] = {0.0, 0.0}, snn[2] = {0.0, 0.0}, sgg[2] = {0.0, 0.0};
 				const int32 t = 512;
-				if (Charger(racine, nom, "deplacement_2k.jpg", t, hs) && Charger(racine, nom, "normale_2k.jpg", t, ns)) {
-					CuireNormale(ns, !mutation, nc);
+				if (Charger(root, name, "deplacement_2k.jpg", t, hs) && Charger(root, name, "normale_2k.jpg", t, ns)) {
+					BakeNormal(ns, !mutation, nc);
 					for (int32 y = 1; y < t - 1; ++y) {
 						const uint8 *h0 = hs.RowPtr(y - 1), *h1 = hs.RowPtr(y), *h2 = hs.RowPtr(y + 1);
 						const uint8 *l = nc.RowPtr(y);
@@ -325,16 +325,16 @@ namespace nkentseu {
 					++ydecides;
 				const bool vert = moyOk && sensOk;
 				if (!vert)
-					++echecs;
+					++failures;
 				NkPrintfOutput("[photo] BANC %-30s echelle %.3f m ; mediane cuite - decrite : couleur %.4f, rugosite %.4f ; "
 							   "sens de la normale (correlation avec la pente du deplacement) x %.3f%s y %.3f%s%s -> %s\n",
-							   nom, (double)j.echelle, (double)ec, (double)er, cor[0], decX ? "" : " (indecidable)", cor[1],
+							   name, (double)j.scale, (double)ec, (double)er, cor[0], decX ? "" : " (indecidable)", cor[1],
 							   decY ? "" : " (indecidable)", mutation ? " (MUTATION : vert non inverse)" : "", vert ? "VERT" : "ROUGE");
 			}
 			const bool assez = ydecides >= 10;
 			NkPrintfOutput("[photo] BANC DES PHOTOS : %d photo(s), %d echec(s), %d au sens vertical decide et juste (10 exigees) -> %s\n",
-						   (int)vus, (int)echecs, (int)ydecides, (echecs == 0 && assez) ? "VERT" : "ROUGE");
-			return echecs + (assez ? 0 : 1);
+						   (int)seen, (int)failures, (int)ydecides, (failures == 0 && assez) ? "VERT" : "ROUGE");
+			return failures + (assez ? 0 : 1);
 		}
 
 	} // namespace renderer

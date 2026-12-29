@@ -50,31 +50,31 @@ namespace nkentseu {
 		/**
 		 * @brief Les cartes cuites d'une matiere a photo.
 		 */
-		struct NkPhotoJeu {
+		struct NkPhotoSet {
 				bool ok = false;
-				char couleur[520] = {0}; ///< couleur cuite (PNG sRGB)
-				char normale[520] = {0}; ///< normale (PNG lineaire, vert inverse : +y = v croissants)
+				char color[520] = {0}; ///< couleur cuite (PNG sRGB)
+				char normal[520] = {0}; ///< normale (PNG lineaire, vert inverse : +y = v croissants)
 				char orm[520] = {0};	 ///< occlusion / rugosite / metal (PNG lineaire)
-				float32 echelle = 1.f;	 ///< metres couverts par une repetition (echelle.txt)
+				float32 scale = 1.f;	 ///< metres couverts par une repetition (echelle.txt)
 				float32 medLin[3] = {1.f, 1.f, 1.f}; ///< mediane lineaire de la photo (avant cuisson ; 1 si deja cuite)
 				float32 medRug = 1.f;				 ///< mediane de la rugosite de la photo (idem)
 		};
 
 		/**
 		 * @brief Cuit (ou retrouve) les cartes d'une photo pour une matiere.
-		 * @param racine Le dossier des photos.
-		 * @param nom La photo, « source/nom », relative a `racine`.
-		 * @param couleur La couleur lineaire de la matiere (trois composantes).
+		 * @param root Le dossier des photos.
+		 * @param name La photo, « source/nom », relative a `racine`.
+		 * @param color La couleur lineaire de la matiere (trois composantes).
 		 * @param rugosite La rugosite de la matiere.
 		 * @param contraste La variation de la photo autour de sa mediane, en puissance (1 : telle quelle ;
 		 *        0,5 : adoucie -- un mur fraichement peint est plus uni que la photo d'un enduit use).
 		 * @param cache Le dossier ou les cartes cuites sont gardees.
-		 * @param taille Le cote des cartes, en texels.
+		 * @param size Le cote des cartes, en texels.
 		 * @param out Reçoit les cartes.
 		 * @return Faux si une image source manque ou si l'ecriture echoue (la matiere reste alors sans photo).
 		 */
-		bool NkPhotoPreparer(const char *racine, const char *nom, const float32 *couleur, float32 rugosite, float32 contraste,
-							 const char *cache, int32 taille, NkPhotoJeu &out);
+		bool NkPhotoPreparer(const char *root, const char *name, const float32 *color, float32 rugosite, float32 contraste,
+							 const char *cache, int32 size, NkPhotoSet &out);
 
 		/**
 		 * @brief LE BANC (sans carte graphique) des cartes cuites.
@@ -85,12 +85,12 @@ namespace nkentseu {
 		 * (deplacement sans relief : placage, cuir) ; un axe decidable negatif est un echec ; il faut au moins
 		 * 10 photos au y decidable. NK_PHOTO_MUTATION=1 : le vert n'est plus inverse (contre-epreuve, le sens
 		 * doit rougir). Le compte rendu est ecrit sur la sortie.
-		 * @param racine Le dossier des photos.
-		 * @param noms Les photos, separees par des virgules.
+		 * @param root Le dossier des photos.
+		 * @param names Les photos, separees par des virgules.
 		 * @param cache Le dossier des cartes cuites.
 		 * @return Le nombre d'echecs.
 		 */
-		int32 NkPhotoBanc(const char *racine, const char *noms, const char *cache);
+		int32 NkPhotoBanc(const char *root, const char *names, const char *cache);
 
 	} // namespace renderer
 } // namespace nkentseu

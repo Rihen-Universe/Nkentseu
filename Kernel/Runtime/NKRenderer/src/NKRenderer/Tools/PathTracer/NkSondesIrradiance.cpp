@@ -14,15 +14,15 @@
 #include "NKMath/NkFunctions.h"
 #include "NKTime/NkChrono.h"
 #include "NKPlatform/NkEnv.h"
-#include "NKFileSystem/NkFile.h"	   // (03/12/2026, video-rapide-4) NK_SONDES_VIDAGE : le volume cuit, vide tel quel
-#include "NKCore/Text/NkSnprintf.h" // (video-rapide-4) le suffixe de rang du vidage
+#include "NKFileSystem/NkFile.h"	   // (03/12/2026) NK_SONDES_VIDAGE : le volume cuit, vide tel quel
+#include "NKCore/Text/NkSnprintf.h" // le suffixe de rang du vidage
 
 namespace nkentseu {
 	namespace renderer {
 
 		namespace {
 			constexpr float32 kPiSd = 3.14159265358979f;
-			constexpr int32 kSdLimiteTexture = 2048; // bord d'une texture 3D (D3D11 : 2048)
+			constexpr int32 kSdTextureLimit = 2048; // bord d'une texture 3D (D3D11 : 2048)
 
 			// le lobe de la visibilite : max(0, n.w)^32, par cinq carres
 			inline float32 Lobe32(float32 c) {
@@ -32,9 +32,9 @@ namespace nkentseu {
 				return c16 * c16;
 			}
 
-			struct Hasard {
+			struct Random {
 					uint64 s;
-					uint32 Suivant() {
+					uint32 Next() {
 						const uint64 old = s;
 						s = old * 6364136223846793005ULL + 1442695040888963407ULL;
 						const uint32 x = (uint32)(((old >> 18u) ^ old) >> 27u);
@@ -42,10 +42,10 @@ namespace nkentseu {
 						return (x >> r) | (x << ((0u - r) & 31u));
 					}
 					float32 F() {
-						return (float32)(Suivant() >> 8) * (1.f / 16777216.f);
+						return (float32)(Next() >> 8) * (1.f / 16777216.f);
 					}
 			};
-			inline uint64 Melanger(uint64 z) {
+			inline uint64 Blend(uint64 z) {
 				z += 0x9E3779B97F4A7C15ULL;
 				z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ULL;
 				z = (z ^ (z >> 27)) * 0x94D049BB133111EBULL;
@@ -55,8 +55,8 @@ namespace nkentseu {
 			// Les directions d'une sonde : la spirale de Fibonacci sur la sphere (repartition
 			// reguliere), tournee au hasard pour chaque sonde (rotation uniforme de Shoemake) : les
 			// sondes voisines ne partagent pas les memes trous.
-			void Directions(int32 n, uint64 graine, float32 *dirs) {
-				Hasard h{Melanger(graine)};
+			void Directions(int32 n, uint64 seed, float32 *dirs) {
+				Random h{Blend(seed)};
 				const float32 u1 = h.F(), u2 = h.F(), u3 = h.F();
 				const float32 a = math::NkSqrt(1.f - u1), b = math::NkSqrt(u1);
 				const float32 qx = a * math::NkSin(2.f * kPiSd * u2), qy = a * math::NkCos(2.f * kPiSd * u2);
@@ -76,10 +76,10 @@ namespace nkentseu {
 				}
 			}
 
-			// (19/11/2026, temps-reel-realiste-10) la rotation de Directions seule (les memes trois tirages) : la carte tire
-			// les directions elle-meme (NkSdReglages::lotCarte). Directions reste telle quelle (le processeur, au bit).
-			void QuaternionSonde(uint64 graine, float32 q[4]) {
-				Hasard h{Melanger(graine)};
+			// (19/11/2026) la rotation de Directions seule (les memes trois tirages) : la carte tire
+			// les directions elle-meme (NkSdSettings::cardBatch). Directions reste telle quelle (le processeur, au bit).
+			void QuaternionSonde(uint64 seed, float32 q[4]) {
+				Random h{Blend(seed)};
 				const float32 u1 = h.F(), u2 = h.F(), u3 = h.F();
 				const float32 a = math::NkSqrt(1.f - u1), b = math::NkSqrt(u1);
 				q[0] = a * math::NkSin(2.f * kPiSd * u2);
@@ -96,21 +96,21 @@ namespace nkentseu {
 			// qui lui est voisin SUR LA SPHERE, pour que le filtrage bilineaire raccorde les aretes.
 			void Bords(NkSdVolume &v, int32 x0, int32 y0, int32 z) {
 				const int32 T = kSdTexels;
-				auto copie = [&](int32 bx, int32 by, int32 ix, int32 iy) {
+				auto copy = [&](int32 bx, int32 by, int32 ix, int32 iy) {
 					const usize d = Index(v, x0 + bx, y0 + by, z), s = Index(v, x0 + ix, y0 + iy, z);
 					for (int32 q = 0; q < 4; ++q)
 						v.texels[d + (usize)q] = v.texels[s + (usize)q];
 				};
 				for (int32 i = 1; i <= T; ++i) {
-					copie(i, 0, T + 1 - i, 1);
-					copie(i, T + 1, T + 1 - i, T);
-					copie(0, i, 1, T + 1 - i);
-					copie(T + 1, i, T, T + 1 - i);
+					copy(i, 0, T + 1 - i, 1);
+					copy(i, T + 1, T + 1 - i, T);
+					copy(0, i, 1, T + 1 - i);
+					copy(T + 1, i, T, T + 1 - i);
 				}
-				copie(0, 0, T, T);
-				copie(T + 1, 0, 1, T);
-				copie(0, T + 1, T, 1);
-				copie(T + 1, T + 1, 1, 1);
+				copy(0, 0, T, T);
+				copy(T + 1, 0, 1, T);
+				copy(0, T + 1, T, 1);
+				copy(T + 1, T + 1, 1, 1);
 			}
 		} // namespace
 
@@ -143,7 +143,7 @@ namespace nkentseu {
 		}
 
 		// ── les demi-flottants ─────────────────────────────────────────────────────────
-		uint16 NkSdVersDemi(float32 f) {
+		uint16 NkSdToHalf(float32 f) {
 			union {
 					float32 f;
 					uint32 u;
@@ -164,20 +164,20 @@ namespace nkentseu {
 				m |= 0x800000u;
 				const uint32 dec = (uint32)(14 - e);
 				uint32 hm = m >> dec;
-				const uint32 reste = m & ((1u << dec) - 1u), moitie = 1u << (dec - 1u);
-				if (reste > moitie || (reste == moitie && (hm & 1u)))
+				const uint32 remaining = m & ((1u << dec) - 1u), moitie = 1u << (dec - 1u);
+				if (remaining > moitie || (remaining == moitie && (hm & 1u)))
 					++hm;
 				return (uint16)(signe | hm);
 			}
 			uint32 h = signe | ((uint32)e << 10) | (m >> 13);
-			const uint32 reste = m & 0x1FFFu;
-			if (reste > 0x1000u || (reste == 0x1000u && (h & 1u)))
+			const uint32 remaining = m & 0x1FFFu;
+			if (remaining > 0x1000u || (remaining == 0x1000u && (h & 1u)))
 				++h; // la retenue passe dans l'exposant : c'est voulu
 			if ((h & 0x7FFFu) >= 0x7C00u)
 				h = signe | 0x7BFFu;
 			return (uint16)h;
 		}
-		float32 NkSdDepuisDemi(uint16 h) {
+		float32 NkSdFromHalf(uint16 h) {
 			const uint32 s = (uint32)(h & 0x8000u) << 16;
 			const uint32 e = ((uint32)h >> 10) & 0x1Fu, m = (uint32)h & 0x3FFu;
 			if (e == 0) {
@@ -193,7 +193,7 @@ namespace nkentseu {
 		}
 
 		// ── la grille ──────────────────────────────────────────────────────────────────
-		bool NkSdPlacer(const float32 mn[3], const float32 mx[3], float32 pasMin, int32 budget, NkSdGrille &g) {
+		bool NkSdPlacer(const float32 mn[3], const float32 mx[3], float32 pasMin, int32 budget, NkSdGrid &g) {
 			if (pasMin <= 0.f || budget < 8)
 				return false;
 			float32 e[3];
@@ -203,7 +203,7 @@ namespace nkentseu {
 					return false;
 			}
 			float32 pas = pasMin;
-			for (int32 essai = 0; essai < 200; ++essai) {
+			for (int32 attempt = 0; attempt < 200; ++attempt) {
 				int32 n[3];
 				for (int32 a = 0; a < 3; ++a) {
 					n[a] = (int32)(e[a] / pas) + 2; // une sonde de plus : la grille couvre la boite
@@ -211,8 +211,8 @@ namespace nkentseu {
 						n[a] = 2;
 				}
 				const int64 total = (int64)n[0] * (int64)n[1] * (int64)n[2];
-				if (total <= (int64)budget && n[0] * kSdTuile <= kSdLimiteTexture && n[2] * kSdTuile <= kSdLimiteTexture &&
-					n[1] * 2 <= kSdLimiteTexture) {
+				if (total <= (int64)budget && n[0] * kSdTile <= kSdTextureLimit && n[2] * kSdTile <= kSdTextureLimit &&
+					n[1] * 2 <= kSdTextureLimit) {
 					g.pas = pas;
 					g.nx = n[0];
 					g.ny = n[1];
@@ -227,32 +227,32 @@ namespace nkentseu {
 			return false;
 		}
 
-		void NkSdTexel(const NkSdVolume &v, int32 ix, int32 iy, int32 iz, int32 tranche, int32 tx, int32 ty, float32 out[4]) {
-			const usize i = Index(v, ix * kSdTuile + tx, iz * kSdTuile + ty, iy * 2 + tranche);
+		void NkSdTexel(const NkSdVolume &v, int32 ix, int32 iy, int32 iz, int32 slice, int32 tx, int32 ty, float32 out[4]) {
+			const usize i = Index(v, ix * kSdTile + tx, iz * kSdTile + ty, iy * 2 + slice);
 			for (int32 q = 0; q < 4; ++q)
-				out[q] = NkSdDepuisDemi(v.texels[i + (usize)q]);
+				out[q] = NkSdFromHalf(v.texels[i + (usize)q]);
 		}
 
 		// ── la cuisson ─────────────────────────────────────────────────────────────────
-		void NkSdDimensions(const NkSdGrille &g, NkSdVolume &v) {
-			v.W = g.nx * kSdTuile;
-			v.H = g.nz * kSdTuile;
+		void NkSdDimensions(const NkSdGrid &g, NkSdVolume &v) {
+			v.W = g.nx * kSdTile;
+			v.H = g.nz * kSdTile;
 			v.D = g.ny * 2;
 		}
-		bool NkSdCuire(const NkSdGrille &g, const NkSdReglages &r, NkSdVolume &v, NkSdStats *st,
-					   threading::NkThreadPool *groupe) {
+		bool NkSdBake(const NkSdGrid &g, const NkSdSettings &r, NkSdVolume &v, NkSdStats *st,
+					   threading::NkThreadPool *group) {
 			const NkElapsedTime t0 = NkChrono::Now();
-			if (g.nx < 2 || g.ny < 2 || g.nz < 2 || r.rayons < 16)
+			if (g.nx < 2 || g.ny < 2 || g.nz < 2 || r.rays < 16)
 				return false;
 			v.grille = g;
 			NkSdDimensions(g, v);
-			v.reflets = 0; // (09/12/2026) une cuisson neuve repart sans sondes de reflet (NkSrCuire les ajoute)
+			v.reflets = 0; // (09/12/2026) une cuisson neuve repart sans sondes de reflet (NkSrBake les ajoute)
 			v.texels.Resize((usize)v.W * (usize)v.H * (usize)v.D * 4u);
 			// (18/11/2026, trr7) la cuisson progressive part du volume d'avant : une sonde pas encore recuite le garde
 			// (sans depart de la meme taille, pas de publication : des sondes pas encore cuites seraient a zero)
-			const bool progressif = r.depart && r.depart->Size() == v.texels.Size();
+			const bool progressif = r.start && r.start->Size() == v.texels.Size();
 			if (progressif)
-				memory::NkMemCopy(v.texels.Data(), r.depart->Data(), v.texels.Size() * sizeof(uint16));
+				memory::NkMemCopy(v.texels.Data(), r.start->Data(), v.texels.Size() * sizeof(uint16));
 			// les directions des texels (centres), une fois
 			const int32 T = kSdTexels;
 			float32 dirTexel[kSdTexels * kSdTexels * 3];
@@ -262,15 +262,15 @@ namespace nkentseu {
 					NkSdOctDecoder(p, dirTexel + (ty * T + tx) * 3);
 				}
 			const float32 dmax = 2.f * g.pas * 1.7320508f;
-			const int32 n = r.rayons;
+			const int32 n = r.rays;
 			// CONTRE-EPREUVE du banc : NK_SONDES_MUTATION=1 oublie le cosinus de l'irradiance (le four
 			// blanc rend alors 2 pi au lieu de pi : le banc doit rougir)
 			const char *mu = env::GetEnvVar("NK_SONDES_MUTATION");
 			const bool mutation = mu && mu[0] == '1';
 			const int32 total = g.nx * g.ny * g.nz;
-			NkVector<uint64> rayonsSonde;
+			NkVector<uint64> probeRays;
 			NkVector<uint8> eteinte;
-			rayonsSonde.Resize((usize)total);
+			probeRays.Resize((usize)total);
 			eteinte.Resize((usize)total);
 			// les tampons de travail : alloues ICI, une fois, par lots de sondes (aucune allocation
 			// dans les fils)
@@ -284,10 +284,10 @@ namespace nkentseu {
 			tEchec.Resize((usize)lot);
 			// (18/11/2026, trr7) L'ORDRE : par distance croissante a `prio` (l'oeil), sinon l'ordre d'avant. La graine
 			// d'une sonde depend de son INDEX, pas de son rang : le volume fini est le meme au bit, seul l'ordre change.
-			NkVector<int32> ordre;
-			ordre.Resize((usize)total);
+			NkVector<int32> order;
+			order.Resize((usize)total);
 			for (int32 k = 0; k < total; ++k)
-				ordre[(usize)k] = k;
+				order[(usize)k] = k;
 			if (r.prio) {
 				NkVector<float32> d2;
 				d2.Resize((usize)total);
@@ -298,44 +298,44 @@ namespace nkentseu {
 					d2[(usize)k] = dx * dx + dy * dy + dz * dz;
 				}
 				const float32 *pd = d2.Data();
-				NkSort(ordre.Data(), ordre.Data() + total, [pd](int32 a, int32 b) { return pd[a] < pd[b] || (pd[a] == pd[b] && a < b); });
+				NkSort(order.Data(), order.Data() + total, [pd](int32 a, int32 b) { return pd[a] < pd[b] || (pd[a] == pd[b] && a < b); });
 			}
-			int32 debut = 0;
-			// (19/11/2026, temps-reel-realiste-9) BRIQUE 3 : LA CARTE TRACE LES RAYONS DU LOT (NkSdReglages::rayonsLot). Phase 1 :
+			int32 begin = 0;
+			// (19/11/2026) BRIQUE 3 : LA CARTE TRACE LES RAYONS DU LOT (NkSdSettings::batchRays). Phase 1 :
 			// les directions, l'origine et la graine de chaque sonde du lot ; puis la carte ; phase 2 : la reduction en texels
-			// d'avant, inchangee, sur ce que la carte a rendu. Sans rayonsLot : la phase 0, le chemin d'avant au bit.
+			// d'avant, inchangee, sur ce que la carte a rendu. Sans batchRays : la phase 0, le chemin d'avant au bit.
 			int32 phaseLot = 0;
-			bool parCarte = r.rayonsLot != nullptr;
+			bool perMap = r.batchRays != nullptr;
 			NkVector<float32> origLot;
-			NkVector<uint64> graineLot;
-			if (parCarte) {
+			NkVector<uint64> batchSeed;
+			if (perMap) {
 				origLot.Resize((usize)lot * 3u);
-				graineLot.Resize((usize)lot);
+				batchSeed.Resize((usize)lot);
 			}
-			float64 msCarte = 0.0;
-			int32 lotsCarte = 0;
-			// (19/11/2026, temps-reel-realiste-10) BRIQUE 3, SUITE : LE LOT ENTIER PAR LA CARTE (NkSdReglages::lotCarte) --
+			float64 msCard = 0.0;
+			int32 cardBatches = 0;
+			// (19/11/2026) BRIQUE 3, SUITE : LE LOT ENTIER PAR LA CARTE (NkSdSettings::cardBatch) --
 			// par sonde (origine, dmax, quaternion de Directions, graine) ; la carte rend les texels ; ici, les demi-flottants
-			// et les bords seulement. Sans lotCarte : rien de ce qui suit ne s'execute (au bit).
-			bool parLot = r.lotCarte != nullptr;
-			static const int32 sTemoinMutation = [] { // (trr10) les contre-epreuves du temoin de la carte (plus bas) : 1, 2
+			// et les bords seulement. Sans cardBatch : rien de ce qui suit ne s'execute (au bit).
+			bool parLot = r.cardBatch != nullptr;
+			static const int32 sControlMutation = [] { // (trr10) les contre-epreuves du temoin de la carte (plus bas) : 1, 2
 				const char *v = env::GetEnvVar("NK_SONDES_CARTE_TEMOIN_MUTATION");
 				return v && (v[0] == '1' || v[0] == '2') ? (int32)(v[0] - '0') : 0;
 			}();
 			NkVector<float32> sondeLot, texLot;
-			NkVector<uint64> graineLot2;
+			NkVector<uint64> batchSeed2;
 			if (parLot) {
 				sondeLot.Resize((usize)lot * 8u);
-				graineLot2.Resize((usize)lot);
+				batchSeed2.Resize((usize)lot);
 				texLot.Resize((usize)lot * (usize)(T * T) * 8u);
 			}
 			float64 msLot = 0.0;
 			int32 lotsLot = 0;
 			auto sonde = [&](nk_size jj) {
 				const int32 j = (int32)jj;
-				if (debut + j >= total)
+				if (begin + j >= total)
 					return;
-				const int32 k = ordre[(usize)(debut + j)];
+				const int32 k = order[(usize)(begin + j)];
 				const int32 ix = k % g.nx, iy = (k / g.nx) % g.ny, iz = k / (g.nx * g.ny);
 				const float32 o[3] = {g.origine[0] + g.pas * (float32)ix, g.origine[1] + g.pas * (float32)iy,
 									  g.origine[2] + g.pas * (float32)iz};
@@ -348,16 +348,16 @@ namespace nkentseu {
 				if (phaseLot == 1) { // (trr9) brique 3 : ce que la carte doit savoir de cette sonde
 					for (int32 q = 0; q < 3; ++q)
 						origLot[(usize)j * 3u + (usize)q] = o[q];
-					graineLot[(usize)j] = Melanger((uint64)k + 0xA5A5ULL);
+					batchSeed[(usize)j] = Blend((uint64)k + 0xA5A5ULL);
 					return;
 				}
 				if (phaseLot == 2) // (trr9) brique 3 : la carte a trace les rayons de cette sonde
 					ry = (uint64)n;
-				if (phaseLot != 2 && !NkTcRayonsSonde(o, dirs, n, Melanger((uint64)k + 0xA5A5ULL), dmax, r.traceur, rad, dist, dos, &ry)) {
+				if (phaseLot != 2 && !NkTcProbeRays(o, dirs, n, Blend((uint64)k + 0xA5A5ULL), dmax, r.tracer, rad, dist, dos, &ry)) {
 					tEchec[(usize)j] = 1u;
 					return;
 				}
-				rayonsSonde[(usize)k] = ry;
+				probeRays[(usize)k] = ry;
 				int32 nDos = 0, nCiel = 0;
 				for (int32 i = 0; i < n; ++i) {
 					nDos += dos[(usize)i] == 1u ? 1 : 0;
@@ -366,7 +366,7 @@ namespace nkentseu {
 				// la part du ciel de TOUTE la sphere : ~0,5 dehors pres d'un mur, < 0,1 dans une piece meme
 				// pres d'une grande baie -- c'est elle qui dit « dedans / dehors » au temps reel
 				const float32 cielTotal = (float32)nCiel / (float32)n;
-				const bool active = (float32)nDos < r.seuilDos * (float32)n;
+				const bool active = (float32)nDos < r.backThreshold * (float32)n;
 				eteinte[(usize)k] = active ? 0u : 1u;
 				const float32 kE = 4.f * kPiSd / (float32)n;
 				for (int32 t = 0; t < T * T; ++t) {
@@ -395,51 +395,51 @@ namespace nkentseu {
 					}
 					const float32 mu = sw > 0.f ? sd / sw : dmax, mu2 = sw > 0.f ? sd2 / sw : dmax * dmax;
 					const int32 tx = t % T, ty = t / T;
-					const usize ii = Index(v, ix * kSdTuile + 1 + tx, iz * kSdTuile + 1 + ty, iy * 2);
-					v.texels[ii] = NkSdVersDemi(E[0] * kE);
-					v.texels[ii + 1] = NkSdVersDemi(E[1] * kE);
-					v.texels[ii + 2] = NkSdVersDemi(E[2] * kE);
+					const usize ii = Index(v, ix * kSdTile + 1 + tx, iz * kSdTile + 1 + ty, iy * 2);
+					v.texels[ii] = NkSdToHalf(E[0] * kE);
+					v.texels[ii + 1] = NkSdToHalf(E[1] * kE);
+					v.texels[ii + 2] = NkSdToHalf(E[2] * kE);
 					// a : la part du ciel S(n) dans [0, 1] ; -1 : sonde eteinte (enfermee dans un mur)
-					v.texels[ii + 3] = NkSdVersDemi(active ? (sct > 0.f ? sc / sct : 0.f) : -1.f);
-					const usize iv = Index(v, ix * kSdTuile + 1 + tx, iz * kSdTuile + 1 + ty, iy * 2 + 1);
-					v.texels[iv] = NkSdVersDemi(mu);
-					v.texels[iv + 1] = NkSdVersDemi(mu2);
-					v.texels[iv + 2] = NkSdVersDemi(cielTotal);
-					v.texels[iv + 3] = NkSdVersDemi(1.f);
+					v.texels[ii + 3] = NkSdToHalf(active ? (sct > 0.f ? sc / sct : 0.f) : -1.f);
+					const usize iv = Index(v, ix * kSdTile + 1 + tx, iz * kSdTile + 1 + ty, iy * 2 + 1);
+					v.texels[iv] = NkSdToHalf(mu);
+					v.texels[iv + 1] = NkSdToHalf(mu2);
+					v.texels[iv + 2] = NkSdToHalf(cielTotal);
+					v.texels[iv + 3] = NkSdToHalf(1.f);
 				}
-				Bords(v, ix * kSdTuile, iz * kSdTuile, iy * 2);
-				Bords(v, ix * kSdTuile, iz * kSdTuile, iy * 2 + 1);
+				Bords(v, ix * kSdTile, iz * kSdTile, iy * 2);
+				Bords(v, ix * kSdTile, iz * kSdTile, iy * 2 + 1);
 			};
-			auto ecrire = [&](nk_size jj) { // (trr10) les texels rendus par la carte -> le volume
+			auto write = [&](nk_size jj) { // (trr10) les texels rendus par la carte -> le volume
 				const int32 j = (int32)jj;
-				if (debut + j >= total)
+				if (begin + j >= total)
 					return;
-				const int32 k = ordre[(usize)(debut + j)];
+				const int32 k = order[(usize)(begin + j)];
 				const int32 ix = k % g.nx, iy = (k / g.nx) % g.ny, iz = k / (g.nx * g.ny);
 				const float32 *s = texLot.Data() + (usize)j * (usize)(T * T) * 8u;
 				for (int32 t = 0; t < T * T; ++t) {
 					const float32 *e = s + (usize)t * 8u;
 					const int32 tx = t % T, ty = t / T;
-					const usize ii = Index(v, ix * kSdTuile + 1 + tx, iz * kSdTuile + 1 + ty, iy * 2);
-					const usize iv = Index(v, ix * kSdTuile + 1 + tx, iz * kSdTuile + 1 + ty, iy * 2 + 1);
+					const usize ii = Index(v, ix * kSdTile + 1 + tx, iz * kSdTile + 1 + ty, iy * 2);
+					const usize iv = Index(v, ix * kSdTile + 1 + tx, iz * kSdTile + 1 + ty, iy * 2 + 1);
 					for (int32 q = 0; q < 4; ++q) {
-						v.texels[ii + (usize)q] = NkSdVersDemi(e[q]);
-						v.texels[iv + (usize)q] = NkSdVersDemi(e[4 + q]);
+						v.texels[ii + (usize)q] = NkSdToHalf(e[q]);
+						v.texels[iv + (usize)q] = NkSdToHalf(e[4 + q]);
 					}
 				}
 				eteinte[(usize)k] = s[3] < -0.5f ? 1u : 0u; // a = -1 sur toute la carte d'une sonde eteinte
-				rayonsSonde[(usize)k] = (uint64)n;
-				Bords(v, ix * kSdTuile, iz * kSdTuile, iy * 2);
-				Bords(v, ix * kSdTuile, iz * kSdTuile, iy * 2 + 1);
+				probeRays[(usize)k] = (uint64)n;
+				Bords(v, ix * kSdTile, iz * kSdTile, iy * 2);
+				Bords(v, ix * kSdTile, iz * kSdTile, iy * 2 + 1);
 			};
-			threading::NkThreadPool &pool = groupe ? *groupe : threading::NkThreadPool::GetGlobal();
-			for (debut = 0; debut < total; debut += lot) {
-				bool lotFait = false; // (trr10) le lot entier par la carte
+			threading::NkThreadPool &pool = group ? *group : threading::NkThreadPool::GetGlobal();
+			for (begin = 0; begin < total; begin += lot) {
+				bool batchDone = false; // (trr10) le lot entier par la carte
 				if (parLot) {
 					const NkElapsedTime tc = NkChrono::Now();
-					const int32 m = total - debut < lot ? total - debut : lot;
+					const int32 m = total - begin < lot ? total - begin : lot;
 					for (int32 j = 0; j < m; ++j) {
-						const int32 k = ordre[(usize)(debut + j)];
+						const int32 k = order[(usize)(begin + j)];
 						const int32 ix = k % g.nx, iy = (k / g.nx) % g.ny, iz = k / (g.nx * g.ny);
 						float32 *s = sondeLot.Data() + (usize)j * 8u;
 						s[0] = g.origine[0] + g.pas * (float32)ix;
@@ -447,43 +447,43 @@ namespace nkentseu {
 						s[2] = g.origine[2] + g.pas * (float32)iz;
 						s[3] = dmax;
 						QuaternionSonde((uint64)k * 0x9E3779B97F4A7C15ULL + 7u, s + 4);
-						graineLot2[(usize)j] = Melanger((uint64)k + 0xA5A5ULL);
+						batchSeed2[(usize)j] = Blend((uint64)k + 0xA5A5ULL);
 					}
 					// (trr10) contre-epreuve du temoin : NK_SONDES_CARTE_TEMOIN_MUTATION=1 envoie a la carte des origines
 					// deplacees de 1000 m vers le haut (la carte « ne voit pas la scene ») : le temoin doit refuser
-					if (debut == 0 && sTemoinMutation == 1)
+					if (begin == 0 && sControlMutation == 1)
 						for (int32 j = 0; j < m; ++j)
 							sondeLot[(usize)j * 8u + 1u] += 1000.f;
 					uint64 ryc = 0;
-					lotFait = r.lotCarte(sondeLot.Data(), graineLot2.Data(), m, n, r.seuilDos, mutation, r.traceur, texLot.Data(), &ryc);
+					batchDone = r.cardBatch(sondeLot.Data(), batchSeed2.Data(), m, n, r.backThreshold, mutation, r.tracer, texLot.Data(), &ryc);
 					// =2 : l'irradiance rendue par la carte x 0,3 (un eclairage indirect faux, la part du ciel juste)
-					if (debut == 0 && sTemoinMutation == 2 && lotFait)
+					if (begin == 0 && sControlMutation == 2 && batchDone)
 						for (usize q = 0; q < (usize)m * (usize)(T * T); ++q)
 							for (int32 c = 0; c < 3; ++c)
 								texLot[q * 8u + (usize)c] *= 0.3f;
 					// (19/11/2026, trr10) LE TEMOIN DE LA CARTE, au premier lot de chaque cuisson : 8 sondes etalees sur le
-					// lot, retracees par le PROCESSEUR (memes directions, NkTcRayonsSonde). La part du ciel de toute la sphere
+					// lot, retracees par le PROCESSEUR (memes directions, NkTcProbeRays). La part du ciel de toute la sphere
 					// et l'extinction ne dependent que de la premiere intersection (seuls les arrondis different) ;
 					// l'irradiance (la meme somme, le tirage seul differe) doit s'accorder a 20 % sur les 8 sondes. En
 					// desaccord, la carte ne voit pas la scene du processeur (serie f1_n32 : 5 sondes eteintes au lieu de
 					// 6837, l'image jaune) : refus, le processeur fait toute la cuisson. Toujours la ; son cout est ecrit.
-					if (lotFait && debut == 0) {
+					if (batchDone && begin == 0) {
 						const NkElapsedTime tt = NkChrono::Now();
 						const int32 kT = m < 8 ? m : 8;
-						float32 ecartCiel = 0.f;
+						float32 skyDeviation = 0.f;
 						int32 desaccords = 0;
 						bool traces = true;
-						float64 eCpu = 0.0, eCarte = 0.0;
+						float64 eCpu = 0.0, eMap = 0.0;
 						const float32 kEt = 4.f * kPiSd / (float32)n;
 						for (int32 it = 0; it < kT && traces; ++it) {
 							const int32 j = (it * m) / kT;
-							const int32 k = ordre[(usize)j];
+							const int32 k = order[(usize)j];
 							const float32 *so = sondeLot.Data() + (usize)j * 8u;
-							const float32 o[3] = {so[0], sTemoinMutation == 1 ? so[1] - 1000.f : so[1], so[2]};
+							const float32 o[3] = {so[0], sControlMutation == 1 ? so[1] - 1000.f : so[1], so[2]};
 							float32 *dirs = tDirs.Data();
 							Directions(n, (uint64)k * 0x9E3779B97F4A7C15ULL + 7u, dirs);
 							uint64 ryt = 0;
-							traces = NkTcRayonsSonde(o, dirs, n, Melanger((uint64)k + 0xA5A5ULL), dmax, r.traceur, tRad.Data(), tDist.Data(),
+							traces = NkTcProbeRays(o, dirs, n, Blend((uint64)k + 0xA5A5ULL), dmax, r.tracer, tRad.Data(), tDist.Data(),
 													 tDos.Data(), &ryt);
 							int32 nDos = 0, nCiel = 0;
 							for (int32 i = 0; i < n; ++i) {
@@ -492,8 +492,8 @@ namespace nkentseu {
 							}
 							const float32 *s = texLot.Data() + (usize)j * (usize)(T * T) * 8u;
 							const float32 d = s[6] - (float32)nCiel / (float32)n;
-							ecartCiel += d < 0.f ? -d : d;
-							const bool eteinteCpu = !((float32)nDos < r.seuilDos * (float32)n);
+							skyDeviation += d < 0.f ? -d : d;
+							const bool eteinteCpu = !((float32)nDos < r.backThreshold * (float32)n);
 							desaccords += ((s[3] < -0.5f) != eteinteCpu) ? 1 : 0;
 							// l'irradiance des 64 texels (luminance), la somme de la reduction, des deux cotes
 							for (int32 t = 0; t < T * T; ++t) {
@@ -510,47 +510,47 @@ namespace nkentseu {
 								}
 								eCpu += (float64)(0.2126f * E[0] + 0.7152f * E[1] + 0.0722f * E[2]) * (float64)kEt;
 								const float32 *e = s + (usize)t * 8u;
-								eCarte += (float64)(0.2126f * e[0] + 0.7152f * e[1] + 0.0722f * e[2]);
+								eMap += (float64)(0.2126f * e[0] + 0.7152f * e[1] + 0.0722f * e[2]);
 							}
 						}
-						ecartCiel /= (float32)(kT > 0 ? kT : 1);
-						const float64 rapportE = eCpu > 1e-6 ? eCarte / eCpu : (eCarte > 1e-6 ? 99.0 : 1.0);
-						const bool accord = traces && ecartCiel <= 0.05f && desaccords <= 1 && rapportE >= 0.8 && rapportE <= 1.25;
+						skyDeviation /= (float32)(kT > 0 ? kT : 1);
+						const float64 rapportE = eCpu > 1e-6 ? eMap / eCpu : (eMap > 1e-6 ? 99.0 : 1.0);
+						const bool accord = traces && skyDeviation <= 0.05f && desaccords <= 1 && rapportE >= 0.8 && rapportE <= 1.25;
 						NkPrintfOutput("[sondes] TEMOIN DE LA CARTE : %d sonde(s) retracee(s) par le processeur en %.0f ms ; part du ciel a %.3f "
 									   "pres, %d extinction(s) en desaccord, irradiance carte / processeur %.3f : %s%s\n",
-									   (int)kT, (NkChrono::Now() - tt).ToMilliseconds(), (double)ecartCiel, (int)desaccords, rapportE,
+									   (int)kT, (NkChrono::Now() - tt).ToMilliseconds(), (double)skyDeviation, (int)desaccords, rapportE,
 									   accord ? "D'ACCORD" : "REFUS, le processeur fait la cuisson",
-									   sTemoinMutation ? " (MUTATION du banc)" : "");
+									   sControlMutation ? " (MUTATION du banc)" : "");
 						if (!accord)
-							lotFait = false;
+							batchDone = false;
 					}
-					parLot = lotFait;
-					if (lotFait) {
-						pool.ParallelFor((nk_size)lot, ecrire, (nk_size)4);
+					parLot = batchDone;
+					if (batchDone) {
+						pool.ParallelFor((nk_size)lot, write, (nk_size)4);
 						pool.Join();
 					} else
-						NkPrintfOutput("[sondes] la carte refuse le lot entier des sondes %d a %d : %s fait la suite\n", (int)debut,
-									   (int)(debut + m - 1), r.rayonsLot ? "la carte (rayons seuls)" : "le processeur");
+						NkPrintfOutput("[sondes] la carte refuse le lot entier des sondes %d a %d : %s fait la suite\n", (int)begin,
+									   (int)(begin + m - 1), r.batchRays ? "la carte (rayons seuls)" : "le processeur");
 					msLot += (NkChrono::Now() - tc).ToMilliseconds();
-					lotsLot += lotFait ? 1 : 0;
+					lotsLot += batchDone ? 1 : 0;
 				}
-				if (parCarte && !lotFait) { // (trr9) brique 3 : phase 1, la carte, puis la reduction (phase 2) par la boucle d'avant
+				if (perMap && !batchDone) { // (trr9) brique 3 : phase 1, la carte, puis la reduction (phase 2) par la boucle d'avant
 					const NkElapsedTime tc = NkChrono::Now();
-					const int32 m = total - debut < lot ? total - debut : lot;
+					const int32 m = total - begin < lot ? total - begin : lot;
 					phaseLot = 1;
 					pool.ParallelFor((nk_size)lot, sonde, (nk_size)4);
 					pool.Join();
 					uint64 ryc = 0;
-					parCarte = r.rayonsLot(origLot.Data(), m, tDirs.Data(), n, graineLot.Data(), dmax, r.traceur, tRad.Data(),
+					perMap = r.batchRays(origLot.Data(), m, tDirs.Data(), n, batchSeed.Data(), dmax, r.tracer, tRad.Data(),
 										   tDist.Data(), tDos.Data(), &ryc);
-					phaseLot = parCarte ? 2 : 0;
-					if (!parCarte)
-						NkPrintfOutput("[sondes] la carte refuse le lot des sondes %d a %d : le processeur fait la suite\n", (int)debut,
-									   (int)(debut + m - 1));
-					msCarte += (NkChrono::Now() - tc).ToMilliseconds();
-					lotsCarte += parCarte ? 1 : 0;
+					phaseLot = perMap ? 2 : 0;
+					if (!perMap)
+						NkPrintfOutput("[sondes] la carte refuse le lot des sondes %d a %d : le processeur fait la suite\n", (int)begin,
+									   (int)(begin + m - 1));
+					msCard += (NkChrono::Now() - tc).ToMilliseconds();
+					cardBatches += perMap ? 1 : 0;
 				}
-				if (!lotFait) { // (trr10) sinon la carte a tout fait
+				if (!batchDone) { // (trr10) sinon la carte a tout fait
 					pool.ParallelFor((nk_size)lot, sonde, (nk_size)4);
 					pool.Join();
 				}
@@ -562,7 +562,7 @@ namespace nkentseu {
 				// l'image arrete, fermeture), la cuisson reprend 2 -> 0 : celui des deux qui change 2 gagne, jamais les deux.
 				if (progressif && r.publication && r.publication->Load() == 1) {
 					if (r.faites)
-						*r.faites = debut + lot < total ? debut + lot : total; // lu apres le 2 (ordre de l'atomique)
+						*r.faites = begin + lot < total ? begin + lot : total; // lu apres le 2 (ordre de l'atomique)
 					r.publication->Store(2);
 					const NkElapsedTime tw = NkChrono::Now();
 					for (;;) {
@@ -570,8 +570,8 @@ namespace nkentseu {
 						if (s != 2 && s != 3)
 							break;
 						if (s == 2 && (NkChrono::Now() - tw).ToMilliseconds() > 500.0) {
-							int32 attendu = 2;
-							if (r.publication->CompareExchangeStrong(attendu, 0))
+							int32 expected = 2;
+							if (r.publication->CompareExchangeStrong(expected, 0))
 								break;
 						}
 						threading::Yield();
@@ -581,13 +581,13 @@ namespace nkentseu {
 			uint64 ry = 0;
 			int32 nEteintes = 0;
 			for (int32 k = 0; k < total; ++k) {
-				ry += rayonsSonde[(usize)k];
+				ry += probeRays[(usize)k];
 				nEteintes += eteinte[(usize)k] ? 1 : 0;
 			}
 			const float64 ms = (NkChrono::Now() - t0).ToMilliseconds();
 			if (st) {
 				st->ms = ms;
-				st->rayons = ry;
+				st->rays = ry;
 				st->sondes = total;
 				st->eteintes = nEteintes;
 			}
@@ -596,7 +596,7 @@ namespace nkentseu {
 						   (int)g.nx, (int)g.ny, (int)g.nz, (double)g.pas, (double)g.origine[0], (double)g.origine[1],
 						   (double)g.origine[2], (int)n, (int)nEteintes, ms, (double)ry * 1e-6, (int)v.W, (int)v.H, (int)v.D,
 						   (double)v.texels.Size() * 2.0 / (1024.0 * 1024.0));
-			// (03/12/2026, video-rapide-4) LE VIDAGE, pour prouver les sondes au md5 : l'image temps reel varie d'une course
+			// (03/12/2026) LE VIDAGE, pour prouver les sondes au md5 : l'image temps reel varie d'une course
 			// a l'autre (le bruit de course), le volume cuit doit, lui, se reproduire. NK_SONDES_VIDAGE=<fichier> ecrit le
 			// volume fini TEL QUEL (les texels RGBA16F : W x H x D x 4 demi-flottants, sans en-tete) ; la premiere cuisson
 			// de la course dans <fichier>, les suivantes dans <fichier>.1, .2, ... Coupe par defaut : rien n'est ecrit et
@@ -604,25 +604,25 @@ namespace nkentseu {
 			{
 				const char *vidage = env::GetEnvVar("NK_SONDES_VIDAGE");
 				if (vidage && vidage[0]) {
-					static NkAtomic<int32> sRangVidage(0);
-					const int32 rang = sRangVidage.FetchAdd(1);
-					char chemin[1024];
-					if (rang == 0)
-						NkSnprintf(chemin, sizeof(chemin), "%s", vidage);
+					static NkAtomic<int32> sFlushRank(0);
+					const int32 rank = sFlushRank.FetchAdd(1);
+					char path[1024];
+					if (rank == 0)
+						NkSnprintf(path, sizeof(path), "%s", vidage);
 					else
-						NkSnprintf(chemin, sizeof(chemin), "%s.%d", vidage, (int)rang);
+						NkSnprintf(path, sizeof(path), "%s.%d", vidage, (int)rank);
 					NkVector<nk_uint8> o;
 					o.Resize(v.texels.Size() * sizeof(uint16));
 					memory::NkMemCopy(o.Data(), v.texels.Data(), o.Size());
-					const bool ok = NkFile::WriteAllBytes(chemin, o);
+					const bool ok = NkFile::WriteAllBytes(path, o);
 					NkPrintfOutput("[sondes] VIDAGE : volume %dx%dx%d (%llu octets) %s : %s\n", (int)v.W, (int)v.H, (int)v.D,
-								   (unsigned long long)o.Size(), ok ? "ecrit" : "NON ecrit", chemin);
+								   (unsigned long long)o.Size(), ok ? "ecrit" : "NON ecrit", path);
 				}
 			}
-			if (r.rayonsLot) // (trr9) brique 3 : la part de la carte (les rayons comptes : un par direction, sans les rebonds)
-				NkPrintfOutput("[sondes] PAR LA CARTE : %d lot(s) sur %d, %.0f ms (directions, carte, sans la reduction)%s\n", (int)lotsCarte,
-							   (int)((total + lot - 1) / lot), msCarte, parCarte ? "" : " ; REPLI sur le processeur");
-			if (r.lotCarte) // (trr10) le lot entier : sondes, carte (rayons + reduction), texels ecrits
+			if (r.batchRays) // (trr9) brique 3 : la part de la carte (les rayons comptes : un par direction, sans les rebonds)
+				NkPrintfOutput("[sondes] PAR LA CARTE : %d lot(s) sur %d, %.0f ms (directions, carte, sans la reduction)%s\n", (int)cardBatches,
+							   (int)((total + lot - 1) / lot), msCard, perMap ? "" : " ; REPLI sur le processeur");
+			if (r.cardBatch) // (trr10) le lot entier : sondes, carte (rayons + reduction), texels ecrits
 				NkPrintfOutput("[sondes] LOT ENTIER PAR LA CARTE : %d lot(s) sur %d, %.0f ms (sondes, carte, texels)%s\n", (int)lotsLot,
 							   (int)((total + lot - 1) / lot), msLot, parLot ? "" : " ; REPLI");
 			return true;
@@ -630,16 +630,16 @@ namespace nkentseu {
 
 		// ── le banc ────────────────────────────────────────────────────────────────────
 		int32 NkSdBanc() {
-			int32 echecs = 0;
-			auto verdict = [&](bool ok, const char *quoi, float64 mesure, float64 attendu) {
-				NkPrintfOutput("[sondes-banc] %-44s mesure %.5f attendu %.5f : %s\n", quoi, mesure, attendu, ok ? "VERT" : "ROUGE");
+			int32 failures = 0;
+			auto verdict = [&](bool ok, const char *what, float64 mesure, float64 expected) {
+				NkPrintfOutput("[sondes-banc] %-44s mesure %.5f attendu %.5f : %s\n", what, mesure, expected, ok ? "VERT" : "ROUGE");
 				if (!ok)
-					++echecs;
+					++failures;
 			};
 			// 1. l'octaedre : aller-retour sur des directions au hasard, et centres de texels
 			{
-				Hasard h{12345u};
-				float32 pire = 0.f;
+				Random h{12345u};
+				float32 worst = 0.f;
 				for (int32 i = 0; i < 2000; ++i) {
 					const float32 z = 1.f - 2.f * h.F(), ph = 2.f * kPiSd * h.F(), r = math::NkSqrt(1.f - z * z);
 					const float32 d[3] = {r * math::NkCos(ph), z, r * math::NkSin(ph)};
@@ -647,10 +647,10 @@ namespace nkentseu {
 					NkSdOctEncoder(d, p);
 					NkSdOctDecoder(p, d2);
 					const float32 e = (d[0] - d2[0]) * (d[0] - d2[0]) + (d[1] - d2[1]) * (d[1] - d2[1]) + (d[2] - d2[2]) * (d[2] - d2[2]);
-					if (e > pire)
-						pire = e;
+					if (e > worst)
+						worst = e;
 				}
-				verdict(pire < 1e-10f, "octaedre : aller-retour (ecart^2 max)", (float64)pire, 0.0);
+				verdict(worst < 1e-10f, "octaedre : aller-retour (ecart^2 max)", (float64)worst, 0.0);
 				// les bords : (1, v) et (1, -v) designent la meme direction
 				const float32 a[2] = {1.f, 0.4f}, b[2] = {1.f, -0.4f};
 				float32 da[3], db[3];
@@ -662,17 +662,17 @@ namespace nkentseu {
 			// 2. les demi-flottants
 			{
 				const float32 vals[7] = {0.f, 1.f, -2.5f, 3.14159265f, 65504.f, 1e-5f, 0.333333f};
-				float32 pire = 0.f;
+				float32 worst = 0.f;
 				for (int32 i = 0; i < 7; ++i) {
-					const float32 r = NkSdDepuisDemi(NkSdVersDemi(vals[i]));
+					const float32 r = NkSdFromHalf(NkSdToHalf(vals[i]));
 					const float32 ref = vals[i] < 0.f ? -vals[i] : vals[i];
 					const float32 e = (r - vals[i] < 0.f ? vals[i] - r : r - vals[i]) / (ref > 1e-3f ? ref : 1e-3f);
-					if (e > pire)
-						pire = e;
+					if (e > worst)
+						worst = e;
 				}
-				verdict(pire < 1e-3f, "demi-flottants : erreur relative max", (float64)pire, 0.0);
-				verdict(NkSdDepuisDemi(NkSdVersDemi(1e9f)) == 65504.f, "demi-flottants : borne a 65504",
-						(float64)NkSdDepuisDemi(NkSdVersDemi(1e9f)), 65504.0);
+				verdict(worst < 1e-3f, "demi-flottants : erreur relative max", (float64)worst, 0.0);
+				verdict(NkSdFromHalf(NkSdToHalf(1e9f)) == 65504.f, "demi-flottants : borne a 65504",
+						(float64)NkSdFromHalf(NkSdToHalf(1e9f)), 65504.0);
 			}
 			// une scene : un ciel uniforme de radiance 1, sans soleil ni source, et un mur facultatif
 			auto preparer = [&](bool mur) -> bool {
@@ -688,7 +688,7 @@ namespace nkentseu {
 					s.UV.PushBack(0.f);
 				};
 				NkScMateriau m;
-				m.couleur[0] = m.couleur[1] = m.couleur[2] = 0.5f;
+				m.color[0] = m.color[1] = m.color[2] = 0.5f;
 				m.rugosite = 1.f;
 				s.mats.PushBack(m);
 				if (mur) {
@@ -706,7 +706,7 @@ namespace nkentseu {
 				}
 				const uint32 q[6] = {0, 1, 2, 0, 2, 3};
 				for (int32 i = 0; i < 6; ++i)
-					s.tri.PushBack(q[i]);
+					s.sorting.PushBack(q[i]);
 				s.triMat.PushBack(0);
 				s.triMat.PushBack(0);
 				s.soleilE = 0.f;
@@ -720,16 +720,16 @@ namespace nkentseu {
 				NkTcStats st;
 				return NkTcPreparer(s, nullptr, &st);
 			};
-			NkSdReglages r;
-			r.rayons = 1024;
+			NkSdSettings r;
+			r.rays = 1024;
 			// 3. le four blanc : E(n) = pi partout ; la visibilite vaut la borne (aucun impact)
 			if (preparer(false)) {
-				NkSdGrille g;
+				NkSdGrid g;
 				g.pas = 1.f;
 				NkSdVolume v;
 				NkSdStats st;
-				if (NkSdCuire(g, r, v, &st)) {
-					float32 pire = 0.f, pireVis = 0.f, actives = 1.f;
+				if (NkSdBake(g, r, v, &st)) {
+					float32 worst = 0.f, worstVis = 0.f, actives = 1.f;
 					const float32 dmax = 2.f * 1.7320508f;
 					for (int32 k = 0; k < 8; ++k)
 						for (int32 t = 0; t < kSdTexels * kSdTexels; ++t) {
@@ -739,18 +739,18 @@ namespace nkentseu {
 							for (int32 c = 0; c < 3; ++c) {
 								const float32 e = a[c] / kPiSd - 1.f;
 								const float32 ae = e < 0.f ? -e : e;
-								if (ae > pire)
-									pire = ae;
+								if (ae > worst)
+									worst = ae;
 							}
 							const float32 ev = b[0] / dmax - 1.f;
 							const float32 aev = ev < 0.f ? -ev : ev;
-							if (aev > pireVis)
-								pireVis = aev;
+							if (aev > worstVis)
+								worstVis = aev;
 							if (a[3] < 0.99f || b[2] < 0.99f) // active ET part du ciel 1 (tous les rayons s'echappent)
 								actives = 0.f;
 						}
-					verdict(pire < 0.03f, "four blanc : |E/pi - 1| max (8 sondes x 64)", (float64)pire, 0.0);
-					verdict(pireVis < 0.01f, "four blanc : visibilite = borne (ecart relatif)", (float64)pireVis, 0.0);
+					verdict(worst < 0.03f, "four blanc : |E/pi - 1| max (8 sondes x 64)", (float64)worst, 0.0);
+					verdict(worstVis < 0.01f, "four blanc : visibilite = borne (ecart relatif)", (float64)worstVis, 0.0);
 					verdict(actives > 0.5f, "four blanc : actives, part du ciel = 1", (float64)actives, 1.0);
 				} else
 					verdict(false, "four blanc : cuisson", 0.0, 1.0);
@@ -759,11 +759,11 @@ namespace nkentseu {
 			// 4. le mur x = 0,3 (albedo 0,5) : la sonde (0,0,0) en voit l'arriere (eteinte), la sonde
 			// (1,0,0) l'avant : vers -x, un mur de radiance 0,5 (E = 0,5 pi) a 0,7 m ; vers +x le ciel
 			if (preparer(true)) {
-				NkSdGrille g;
+				NkSdGrid g;
 				g.pas = 1.f;
 				NkSdVolume v;
 				NkSdStats st;
-				if (NkSdCuire(g, r, v, &st)) {
+				if (NkSdBake(g, r, v, &st)) {
 					// le texel dont la direction est la plus proche de -x, et de +x
 					int32 tm = 0, tp = 0;
 					float32 bm = -2.f, bp = -2.f;
@@ -800,8 +800,8 @@ namespace nkentseu {
 					verdict(false, "mur : cuisson", 0.0, 1.0);
 			} else
 				verdict(false, "mur : preparation", 0.0, 1.0);
-			NkPrintfOutput("[sondes-banc] %s : %d echec(s)\n", echecs ? "ROUGE" : "VERT", (int)echecs);
-			return echecs;
+			NkPrintfOutput("[sondes-banc] %s : %d echec(s)\n", failures ? "ROUGE" : "VERT", (int)failures);
+			return failures;
 		}
 
 	} // namespace renderer

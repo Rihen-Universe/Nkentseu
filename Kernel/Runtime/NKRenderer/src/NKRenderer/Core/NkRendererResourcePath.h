@@ -74,5 +74,13 @@ namespace nkentseu {
 		 */
 		NkString NkRendererResourceSearchReport() noexcept;
 
+		/// (24/12/2026) Le dossier ABSOLU des caches du rendu (nuanceurs « shaders », éclairage
+		/// « ibl »), sans barre finale. Partout : <dossier de l'exécutable>/cache, comme avant. Sous Android :
+		/// <HOME>/cache, HOME étant le dossier privé de l'application (posé par NKWindow/EntryPoints/NkAndroid.h) ;
+		/// le dossier de l'exécutable y est /system/bin/arm64, NON inscriptible : tout était recalculé à chaque
+		/// lancement. Contre-épreuve sur l'appareil : `adb shell setprop debug.nkrenderer.mutation cacheexe`.
+		/// UN seul calcul pour les deux caches (NkShaderLibrary, NkEnvironmentSystem).
+		NkString NkRendererCacheDir() noexcept;
+
 	} // namespace renderer
 } // namespace nkentseu

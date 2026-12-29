@@ -8,7 +8,7 @@
 // Caractéristiques :
 //   - Jamais de repli sur un générateur ordinaire : si le système refuse, la
 //     fonction rend false et l'appelant s'arrête.
-//   - Même source que NKEditorKit (Paquets/NkAleatoire.cpp). NKNetwork est un
+//   - Même source que NKEditorKit (Packages/NkRandom.cpp). NKNetwork est un
 //     module du Kernel et ne peut pas dépendre de NKEditorKit, qui est au-dessus.
 //
 // Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)

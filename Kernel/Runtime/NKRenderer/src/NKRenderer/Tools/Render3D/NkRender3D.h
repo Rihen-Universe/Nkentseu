@@ -42,13 +42,13 @@ namespace nkentseu {
 		 *         logiciel.
 		 * @note (01/12/2026, trr19) Avant : Vulkan seul. (02/12/2026, trr20) Possible n'est pas allume : PAR DEFAUT sous
 		 *       Vulkan et DX11 (accord avec Vulkan a 1 % du signal), a la demande (NK_SSR=1) sous OpenGL et DX12 ; la
-		 *       decision vit a UN endroit, NkRendererImpl::Init, qui la transmet par NkRender3D::DemandeLiaisonsSsr.
+		 *       decision vit a UN endroit, NkRendererImpl::Init, qui la transmet par NkRender3D::RequestSsrBindings.
 		 */
 		inline bool NkSsrDorsalPossible(::nkentseu::NkGraphicsApi api) noexcept {
-			return api == ::nkentseu::NkGraphicsApi::NK_GFX_API_VULKAN ||
-				   api == ::nkentseu::NkGraphicsApi::NK_GFX_API_OPENGL ||
-				   api == ::nkentseu::NkGraphicsApi::NK_GFX_API_DX11 ||
-				   api == ::nkentseu::NkGraphicsApi::NK_GFX_API_DX12;
+			return api == ::nkentseu::NkGraphicsApi::NK_GraphicsApi_Vulkan ||
+				   api == ::nkentseu::NkGraphicsApi::NK_GraphicsApi_OpenGL ||
+				   api == ::nkentseu::NkGraphicsApi::NK_GraphicsApi_DX11 ||
+				   api == ::nkentseu::NkGraphicsApi::NK_GraphicsApi_DX12;
 		}
 
 		class NkRender3D {
@@ -133,29 +133,29 @@ namespace nkentseu {
 				 * @brief La passe des vecteurs de mouvement (voir ci-dessus).
 				 * @param cmd Le tampon de commandes de la passe « MotionVectors ».
 				 * @param rp Le RP de cette passe (sa cible : RG16F, ou RGBA16F avec le masque).
-				 * @param masqueFeuillage (02/12/2026, temps-reel-realiste-28) Faux (le defaut) : le nuanceur Motion, la passe
+				 * @param foliageMask (02/12/2026) Faux (le defaut) : le nuanceur Motion, la passe
 				 * d'avant au bit. Vrai : la cible est en RGBA16F et chaque dessin ecrit aussi le MASQUE DU FEUILLAGE en .b
 				 * (MotionFeuillage, 1, pour un gabarit Foliage, sous-maillage par sous-maillage ; MotionMasque, 0, pour
 				 * tout autre), que lit le TAA du feuillage (PP_TAAF, NkPostProcessStack::TAAMasqueFeuillage).
 				 */
-				void FlushMotionVectors(NkICommandBuffer *cmd, NkRenderPassHandle rp, bool masqueFeuillage = false);
+				void FlushMotionVectors(NkICommandBuffer *cmd, NkRenderPassHandle rp, bool foliageMask = false);
 
-				// (20/11/2026, temps-reel-realiste-16) LA PRE-PASSE DES REFLETS DANS L'ECRAN (passe SsrGeo, apres Geometry) :
+				// (20/11/2026) LA PRE-PASSE DES REFLETS DANS L'ECRAN (passe SsrGeo, apres Geometry) :
 				// redessine les SEULS dessins candidats (gabarit PBR, rugosite du dessin < 0,8 ou carte ORM) avec la
 				// variante PBRSsrGeo (pbr.frag.nksl, NK_PBR_SSR_GEO) : normale en octaedre, rugosite, poids du reflet.
 				// Profondeur LUE (LESS_EQUAL), jamais ecrite : le nuanceur de sommets est celui du rendu (PBRSsrP), la
 				// profondeur retombe au bit. Les jeux d'objets sont ceux que FlushOpaque a remplis pour CETTE image
 				// (retenus si SetSsrGeo(true)). Une pre-passe COMPLETE (comme MotionVectors) coute 2,3 a 2,5 ms sur la
 				// maison (journaux du -15) : plus que tout le budget, d'ou la restriction.
-				void SetSsrGeo(bool actif) {
-					mSsrGeoActif = actif;
+				void SetSsrGeo(bool active) {
+					mSsrGeoActive = active;
 				}
 				// (trr16) LA CIBLE DES REFLETS EN SECONDE SORTIE DE GEOMETRY (le chemin par defaut de NK_SSR=1) : le pipeline
 				// PBR opaque et ceux des gabarits PBR / archviz opaques declarent une seconde cible ecrite (la variante PBRSsrP
 				// y sort normale, rugosite et poids). A poser AVANT la creation des pipelines. Limite connue : une passe miroir
 				// (une seule cible) ne peut plus reprendre ces pipelines -- reflets plans et reflets dans l'ecran ne vont pas
 				// ensemble dans ce mode.
-				void SetSsrMrt(bool actif);
+				void SetSsrMrt(bool active);
 				/**
 				 * @brief (02/12/2026, trr22) Les reflets dans l'ecran allumes ou eteints EN COURS DE ROUTE : detruit les
 				 *        pipelines dessines dans la passe Geometry (PBR et ses variantes blendees, peau, instances, ciel,
@@ -167,13 +167,13 @@ namespace nkentseu {
 				 * @note L'appelant (NkRendererImpl::BasculerReflets) attend la fin du GPU AVANT, et reconstruit le graphe
 				 *       APRES. Sans effet avant Init.
 				 */
-				void ReconstruirePourSsr(bool mrt);
+				void RebuildForSsr(bool mrt);
 				/**
 				 * @brief (trr22) Les liaisons 32 a 35 (cibles des reflets) existent-elles dans le jeu global cree par Init ?
-				 * @return Vrai sous Vulkan, ou si elles ont ete demandees (DemandeLiaisonsSsr) sur un dorsal qui les a.
+				 * @return Vrai sous Vulkan, ou si elles ont ete demandees (RequestSsrBindings) sur un dorsal qui les a.
 				 */
-				bool LiaisonsSsrPresentes() const noexcept {
-					return mSsrLiaisonsCreees;
+				bool SsrBindingsPresent() const noexcept {
+					return mSsrBindingsCreated;
 				}
 				void FlushSsrGeo(NkICommandBuffer *cmd, NkRenderPassHandle rp);
 
@@ -196,7 +196,7 @@ namespace nkentseu {
 				// (utilise par PlanarReflection pour ne miroirser que les objets
 				// du cote actif du plan ; le sol lui-meme et les objets de l'autre
 				// cote sont exclus).
-				// (09/12/2026, hall-temps-reel-6) planPbr : le plan (clipPlane) part avec CHAQUE dessin opaque, dans la colonne 3
+				// (09/12/2026) planPbr : le plan (clipPlane) part avec CHAQUE dessin opaque, dans la colonne 3
 				// de normalMatrix (le PBR n'en lit que la 3x3) ; pbr.vert / pbr.frag y lisent un plan QUELCONQUE (dé-miroir,
 				// camera reflechie, coupe au plan, distance au plan en alpha). Faux : le chemin d'avant (le plan y = 0), au bit.
 				void FlushIntoRT(NkICommandBuffer *cmd, NkRenderPassHandle renderPass, const NkMat4f &mirrorMat,
@@ -232,22 +232,22 @@ namespace nkentseu {
 				// texture 3D au binding 1 (a cote de la grille voxel, binding 27), et l'UBO camera porte
 				// leur grille (sondeMin = premiere sonde + pas, sondeMax = derniere sonde + mode :
 				// voir NkSondes.glsli). Texture invalide : eteintes. Sans appel, RIEN ne change.
-				// (09/12/2026) `tranchesCarte` : les tranches de la CARTE DE LUMIERE rangees apres les sondes dans la meme
-				// texture (NkCarteLumiere.h) ; 0 : aucune, rien ne change.
+				// (09/12/2026) `cardSlices` : les tranches de la CARTE DE LUMIERE rangees apres les sondes dans la meme
+				// texture (NkLightMap.h) ; 0 : aucune, rien ne change.
 				// `reflets` : les sondes de REFLET rangees apres la carte, 2 tranches chacune (NkSondesReflet.h) ; 0 : aucune.
-				void SetSondes(NkTextureHandle tex, NkSamplerHandle samp, const NkVec4f &premiere, const NkVec4f &derniere,
-							   float32 tranchesCarte = 0.f, float32 reflets = 0.f);
-				// (09/12/2026, hall-temps-reel-9) LE POIDS DU REFLET AMBIANT (sondes, ciel, cones, reflets dans l'ecran et
+				void SetSondes(NkTextureHandle tex, NkSamplerHandle samp, const NkVec4f &premiere, const NkVec4f &lastOne,
+							   float32 cardSlices = 0.f, float32 reflets = 0.f);
+				// (09/12/2026) LE POIDS DU REFLET AMBIANT (sondes, ciel, cones, reflets dans l'ecran et
 				// plans) : vrai, F0 x A + B, la reflectance du lobe GGX de la table (A et B integrent deja le Fresnel) ;
 				// faux, Fi x A + B d'avant (le Fresnel compte deux fois au rasant). uCam.reflectionFlags.y. Sans appel :
 				// faux, rien ne change.
-				void SetPoidsRefletF0(bool f0) {
-					mPoidsRefletF0 = f0;
+				void SetReflectionWeightF0(bool f0) {
+					mReflectionWeightF0 = f0;
 				}
-				// (09/12/2026, hall-temps-reel-10) LA TABLE (A, B) DU TRACEUR (NkEnvironmentSystem::SetTableBrdfTraceur) :
+				// (09/12/2026) LA TABLE (A, B) DU TRACEUR (NkEnvironmentSystem::SetTracerBrdfTable) :
 				// vrai, la table integre l'ombrage de Smith exact du traceur (la table d'avant, Karis k = a/2, rendait
 				// F0 x A + B de 6 a 22 % trop bas au rasant) ; faux, la table d'avant. Sans environnement : rien.
-				void SetTableBrdfTraceur(bool traceur);
+				void SetTracerBrdfTable(bool tracer);
 				// (12/11/2026) LE MSAA : les echantillons de la passe Geometry (le graphe le dit a sa construction) ;
 				// 1 : rien ne change.
 				void SetSceneSamples(uint32 n) {
@@ -259,16 +259,16 @@ namespace nkentseu {
 				bool SondesActives() const {
 					return mSondesActives;
 				}
-				// (20/11/2026, temps-reel-realiste-15) LES REFLETS DANS L'ECRAN (variante PBRSsr, Include/NkSsr.glsli) :
+				// (20/11/2026) LES REFLETS DANS L'ECRAN (variante PBRSsr, Include/NkSsr.glsli) :
 				// les quatre cibles de l'image PRECEDENTE (SsrCouleur, SsrNiv1-3 : bindings 32 a 35 du jeu global),
 				// la viewProj reelle de cette image, et les parametres (voir NkSsr.glsli : ssrParams, ssrParams2).
 				// Appele par NkRendererImpl dans la passe Geometry, AVANT Flush ; les cibles se lient au debut de
 				// Flush, avant que le jeu ne soit lie (Vulkan : pas de mise a jour d'un jeu deja lie). Sans appel,
-				// ou apres CoupeSsr : les champs a zero (le nuanceur PBR par defaut ne les lit pas).
-				void SetSsr(const NkTextureHandle cibles[4], const NkMat4f &prevViewProj, const NkVec4f &params,
+				// ou apres SsrCut : les champs a zero (le nuanceur PBR par defaut ne les lit pas).
+				void SetSsr(const NkTextureHandle targets[4], const NkMat4f &prevViewProj, const NkVec4f &params,
 							const NkVec4f &params2);
-				void CoupeSsr() {
-					mSsrActif = false;
+				void SsrCut() {
+					mSsrActive = false;
 				}
 				/**
 				 * @brief Demande, hors Vulkan, les liaisons 32 a 35 du jeu global (les cibles des reflets dans l'ecran).
@@ -278,8 +278,8 @@ namespace nkentseu {
 				 *       faux, et le jeu global des autres dorsaux reste celui d'avant, au binding pres (PV3DE, et toute
 				 *       application qui ne demande pas les reflets). SetSsr suit la meme garde.
 				 */
-				void DemandeLiaisonsSsr(bool oui) noexcept {
-					mSsrLiaisonsDemandees = oui;
+				void RequestSsrBindings(bool oui) noexcept {
+					mSsrBindingsRequested = oui;
 				}
 				/**
 				 * @brief Le signe du Y de l'ecran du dorsal : +1 si la premiere ligne de pixels est en HAUT (Vulkan, Metal,
@@ -293,7 +293,7 @@ namespace nkentseu {
 				 *       meme sens que sous Vulkan ; seul le nuanceur plein ecran du ciel ne l'est pas. Le signe des reflets
 				 *       est NK_SSR_SIGNE seul (NkRendererImpl.cpp, NkSsrSigneY), +1 par defaut sur tous les dorsaux.
 				 */
-				float32 SigneYEcran() const noexcept;
+				float32 ScreenYSign() const noexcept;
 
 				// Render des opaques castShadow=true depuis la perspective de la
 				// lumiere (lightVP = lightProj * lightView), dans le FBO shadow
@@ -328,9 +328,9 @@ namespace nkentseu {
 				}
 
 				/// (21/12/2026) Combien de fois, depuis le depart, une passe s'est arretee faute de bloc d'objet (0 attendu :
-				/// voir ObjetsDisponibles). Chaque fois, un dessin au moins manque a l'image.
-				uint32 GetObjetsRefuses() const {
-					return mObjetsRefuses;
+				/// voir AvailableObjects). Chaque fois, un dessin au moins manque a l'image.
+				uint32 GetRefusedObjects() const {
+					return mRefusedObjects;
 				}
 
 				// Nombre d'objets que la passe d'ombre va reellement dessiner.
@@ -408,13 +408,13 @@ namespace nkentseu {
 					return mTAAJitterIdx;
 				}
 
-				// (25/11/2026, temps-reel-realiste-18) E1, L'AGRANDISSEMENT TEMPOREL (NkTAAVersion.h, NK_AGRANDIR) : la scene
+				// (25/11/2026) E1, L'AGRANDISSEMENT TEMPOREL (NkTAAVersion.h, NK_AGRANDIR) : la scene
 				// est rendue a la taille CALCULEE (w x h), plus petite que celle d'OnResize ; la gigue s'exprime en pixels
 				// calcules et parcourt `phases` phases de Halton (2, 3) au lieu de 8 ; le viewport de la camera (UBO) suit
 				// la taille calculee. (0, 0, 8) = le chemin d'avant, a l'identique.
-				void SetTailleRendu(uint32 w, uint32 h, uint32 phases) noexcept {
-					mRenduW = w;
-					mRenduH = h;
+				void SetRenderSize(uint32 w, uint32 h, uint32 phases) noexcept {
+					mRenderW = w;
+					mRenderH = h;
 					mTAAPhases = phases > 0u ? phases : 8u;
 				}
 
@@ -457,7 +457,7 @@ namespace nkentseu {
 					return mRenderViewProjNoJitter;
 				}
 
-				// (28/11/2026, noge-realisme-2) l'origine flottante (NkRenderer::DecalerHistorique) : la vue x projection
+				// (28/11/2026) l'origine flottante (NkRenderer::DecalerHistorique) : la vue x projection
 				// de l'image d'avant, que BeginScene archive pour les vecteurs de mouvement, passe dans le nouveau repere
 				// (VP x Translation(d)) ; appele entre deux images, avant BeginScene.
 				void DecalerHistorique(const math::NkVec3f &d) noexcept {
@@ -695,7 +695,7 @@ namespace nkentseu {
 				static constexpr uint32 kObjectPoolInitial = 1024;
 				// Plafond = 4096 : à 2 frames, 2 UBO/set → 16384 descripteurs UBO,
 				// exactement ce que le pool descriptor VK bumpé (20480) autorise.
-				// (21/12/2026, rendu-tr-socle-21) 16384, avant 4096 (dont 3 775 seulement sous Vulkan : son pool de descripteurs ne
+				// (21/12/2026) 16384, avant 4096 (dont 3 775 seulement sous Vulkan : son pool de descripteurs ne
 				// donnait que 12 288 jeux ; il en ouvre maintenant un autre, NkVulkanDevice::OuvrirDescPool). Une image compte un
 				// dessin par objet visible, plus un par porteur d'ombre. Le pool ne grandit que si une image l'a rempli.
 				static constexpr uint32 kObjectPoolHardMax = 16384;
@@ -708,9 +708,9 @@ namespace nkentseu {
 				bool mObjectPoolBloque = false; // (20/11/2026, trr16) un refus d'allocation a plafonne le pool (GrowObjectPool)
 				// (trr16) les blocs d'objet des projeteurs d'ombre, ecrits UNE fois par image et partages par les tuiles :
 				// le premier indice du pool, par passe (0 : RenderShadowPass, 1 : RenderShadowPassLinear) ; remis a
-				// kOmbreSansSlots par ResetFrame
-				static constexpr uint32 kOmbreSansSlots = 0xFFFFFFFFu;
-				uint32 mOmbreSlots[2] = {kOmbreSansSlots, kOmbreSansSlots};
+				// kShadowNoSlots par ResetFrame
+				static constexpr uint32 kShadowNoSlots = 0xFFFFFFFFu;
+				uint32 mShadowSlots[2] = {kShadowNoSlots, kShadowNoSlots};
 
 				// Nombre max de bones par skeleton (taille de l'UBO bones[N],
 				// std140). DOIT matcher mat4 bones[64] dans skin.vert.vk.glsl.
@@ -810,14 +810,14 @@ namespace nkentseu {
 				void RenderSelectionMask(NkICommandBuffer *cmd);
 				void CompositeSelectionOutline(NkICommandBuffer *cmd, NkTextureHandle maskTex);
 
-				// ── RENDU DESSINE : l'ENCRE D'ECRAN (07/12/2026, rendu-dessine-1) ──
+				// ── RENDU DESSINE : l'ENCRE D'ECRAN (07/12/2026) ──
 				// Deux passes du graphe (DessinMasque puis DessinEncre), ajoutees
 				// SEULEMENT des qu'un objet opaque soumis porte un materiau Toon a
-				// encre (SetEncre) : une scene sans encre garde son graphe et son
+				// encre (SetInk) : une scene sans encre garde son graphe et son
 				// image au bit. L'activation est collante (aucun va-et-vient de
 				// reconstruction) et se consomme comme celle du lisere de selection.
-				bool IsDessinActif() const {
-					return mDessinActif;
+				bool IsDrawingActive() const {
+					return mDrawingActive;
 				}
 				bool ConsumeDessinGraphDirty() {
 					bool d = mDessinGraphDirty;
@@ -825,26 +825,26 @@ namespace nkentseu {
 					return d;
 				}
 				// Masque : les objets a encre, sur la profondeur principale (lecture).
-				void RenderDessinMasque(NkICommandBuffer *cmd);
+				void RenderDrawingMask(NkICommandBuffer *cmd);
 				// Trait : plein ecran sur la couleur de scene, d'apres le masque.
-				void CompositeDessinEncre(NkICommandBuffer *cmd, NkTextureHandle masqueTex, uint32 w, uint32 h);
+				void CompositeInkDraw(NkICommandBuffer *cmd, NkTextureHandle maskTex, uint32 w, uint32 h);
 
 			private:
 				// Note les objets a encre d'une soumission opaque (largeurs de l'image,
 				// activation des passes).
-				void NoterEncre(const NkDrawCall3D &dc);
-				bool EnsureDessinMasquePipeline(NkRenderPassHandle currentRP);
-				bool EnsureDessinEncrePipeline(NkRenderPassHandle currentRP);
-				bool mDessinActif = false;
+				void RecordInk(const NkDrawCall3D &dc);
+				bool EnsureMaskDrawPipeline(NkRenderPassHandle currentRP);
+				bool EnsureInkDrawPipeline(NkRenderPassHandle currentRP);
+				bool mDrawingActive = false;
 				bool mDessinGraphDirty = false;
-				float32 mDessinRayonPx = 0.f;	  // max des largeurs d'encre de l'image (px)
-				float32 mDessinInterieurPx = 0.f; // max des traits interieurs de l'image (px)
-				::nkentseu::NkShaderHandle mDessinMasqueShader;
-				NkPipelineHandle mDessinMasquePipeline;
-				NkRenderPassHandle mDessinMasqueRP{};
-				::nkentseu::NkShaderHandle mDessinEncreShader;
-				NkPipelineHandle mDessinEncrePipeline;
-				NkRenderPassHandle mDessinEncreRP{};
+				float32 mDrawingRadiusPx = 0.f;	  // max des largeurs d'encre de l'image (px)
+				float32 mDrawingInnerPx = 0.f; // max des traits interieurs de l'image (px)
+				::nkentseu::NkShaderHandle mMaskDrawShader;
+				NkPipelineHandle mMaskDrawPipeline;
+				NkRenderPassHandle mMaskDrawRP{};
+				::nkentseu::NkShaderHandle mInkDrawShader;
+				NkPipelineHandle mInkDrawPipeline;
+				NkRenderPassHandle mInkDrawRP{};
 				NkDescSetHandle mDessinTexLayout;
 				NkDescSetHandle mDessinTexSet;
 
@@ -897,31 +897,31 @@ namespace nkentseu {
 				bool mSondesActives = false;
 				NkTextureHandle mSondesTex;
 				NkSamplerHandle mSondesSamp;
-				NkVec4f mSondesPremiere{0.f, 0.f, 0.f, 1.f}, mSondesDerniere{0.f, 0.f, 0.f, 2.f};
-				float32 mSondesCarte = 0.f;	  // (09/12/2026) les tranches de la carte de lumiere (giDrapeaux.y)
+				NkVec4f mSondesPremiere{0.f, 0.f, 0.f, 1.f}, mProbesLast{0.f, 0.f, 0.f, 2.f};
+				float32 mProbesCard = 0.f;	  // (09/12/2026) les tranches de la carte de lumiere (giDrapeaux.y)
 				float32 mSondesReflets = 0.f; // (09/12/2026) le nombre de sondes de reflet (giDrapeaux.z)
-				bool mPoidsRefletF0 = false;  // (09/12/2026, hall-temps-reel-9) SetPoidsRefletF0 (reflectionFlags.y)
+				bool mReflectionWeightF0 = false;  // (09/12/2026) SetReflectionWeightF0 (reflectionFlags.y)
 				uint32 mSceneSamples = 1;	 // (12/11) MSAA de la passe Geometry
-				NkTextureHandle mSondesVide; // 1x1x1 : le binding 1 reste valide sans sondes
-				// (20/11/2026, trr15) les reflets dans l'ecran (SetSsr) ; mSsrLie : ce qui est lie a chaque jeu du
+				NkTextureHandle mProbesEmpty; // 1x1x1 : le binding 1 reste valide sans sondes
+				// (20/11/2026, trr15) les reflets dans l'ecran (SetSsr) ; mSsrBound : ce qui est lie a chaque jeu du
 				// cycle (on ne remet a jour un jeu que si ses cibles ont change : apres une reconstruction du graphe)
-				bool mSsrActif = false;
-				bool mSsrLiaisonsDemandees = false; // (02/12/2026, trr20) DemandeLiaisonsSsr, lu par Init et SetSsr
-				bool mSsrLiaisonsCreees = false;	// (trr22) le jeu global cree par Init les a (LiaisonsSsrPresentes)
-				NkTextureHandle mSsrCibles[4];
+				bool mSsrActive = false;
+				bool mSsrBindingsRequested = false; // (02/12/2026, trr20) RequestSsrBindings, lu par Init et SetSsr
+				bool mSsrBindingsCreated = false;	// (trr22) le jeu global cree par Init les a (SsrBindingsPresent)
+				NkTextureHandle mSsrTargets[4];
 				NkMat4f mSsrPrevViewProj = NkMat4f::Identity();
 				NkVec4f mSsrParams{0.f, 0.f, 0.f, 0.f}, mSsrParams2{0.f, 0.f, 0.f, 0.f};
-				static constexpr uint32 kSsrJeuxMax = 8;
-				NkTextureHandle mSsrLie[kSsrJeuxMax][4];
+				static constexpr uint32 kSsrMaxSets = 8;
+				NkTextureHandle mSsrBound[kSsrMaxSets][4];
 				// (trr16) la pre-passe des reflets (FlushSsrGeo) : le jeu d'objet de chaque dessin opaque de la passe
 				// principale (indice dans mOpaque ; invalide : pas dessine), retenu par FlushOpaque
-				bool mSsrGeoActif = false;
+				bool mSsrGeoActive = false;
 				bool mSsrMrt = false;
-				NkVector<NkDescSetHandle> mSsrGeoObjets;
+				NkVector<NkDescSetHandle> mSsrGeoObjects;
 				::nkentseu::NkShaderHandle mSsrGeoShader;
 				NkPipelineHandle mSsrGeoPipeline;
 				bool mSsrGeoEchec = false;
-				NkSamplerHandle mSondesVideSamp;
+				NkSamplerHandle mProbesEmptySamp;
 				NkShaderLibrary *mShaderLib = nullptr;
 				NkResources *mResources = nullptr;
 
@@ -955,9 +955,9 @@ namespace nkentseu {
 				::nkentseu::NkShaderHandle mMotionShader;
 				NkPipelineHandle mMotionPipeline;
 				// (02/12/2026, trr28) la meme passe AVEC le masque du feuillage : [0] MotionMasque (0), [1] MotionFeuillage (1)
-				::nkentseu::NkShaderHandle mMotionMasqueShader[2];
-				NkPipelineHandle mMotionMasquePipeline[2];
-				bool mMotionMasqueEssaye = false;
+				::nkentseu::NkShaderHandle mMotionMaskShader[2];
+				NkPipelineHandle mMotionMaskPipeline[2];
+				bool mMotionMaskTried = false;
 				bool mInScene = false;
 				bool mWireframe = false;
 				int32 mViewMode = 0;   // 0=rendered(lit) 1=solid(unlit)
@@ -965,7 +965,7 @@ namespace nkentseu {
 				bool mMatcapCustom = false; // true = texture utilisateur (boule SEULE, pas l'atlas)
 				uint32 mW = 0, mH = 0; // taille courante (mise a jour par OnResize)
 				// (25/11/2026, trr18) E1 : la taille CALCULEE (0 = mW x mH) et les phases de la gigue (8 = le TAA natif)
-				uint32 mRenduW = 0, mRenduH = 0;
+				uint32 mRenderW = 0, mRenderH = 0;
 				uint32 mTAAPhases = 8;
 				NkCullStats mCullStats; // stats frustum culling (reset par frame)
 
@@ -989,7 +989,7 @@ namespace nkentseu {
 				NkVector<NkDrawCallInstanced> mInstanced;
 				NkVector<NkDrawCallSkinned> mSkinned;
 				NkVector<DebugLine> mDebugLines;
-				NkVector<DebugTri> mDebugTris;
+				NkVector<DebugTri> mDebugTriangles;
 
 				// Ring buffers per-frame UBOs (taille = NkRendererConfig::framesInFlight,
 				// clampe a [1,3]). mFrameSlot tourne 0..N-1 a chaque BeginScene.
@@ -1072,7 +1072,7 @@ namespace nkentseu {
 				// le centre AABB verifie dot(N, center) + d <= 0 sont skip
 				// (filtre cote actif du plan dans la passe miroir).
 				NkVec4f mPendingClipPlane = {0.f, 0.f, 0.f, 0.f};
-				// (09/12/2026, hall-temps-reel-6) le plan part avec chaque dessin opaque (FlushIntoRT, planPbr)
+				// (09/12/2026) le plan part avec chaque dessin opaque (FlushIntoRT, planPbr)
 				bool mPendingMirrorPlan = false;
 
 				// PBR pipeline + shader (charges depuis Resources/Shaders/PBR/GL/).
@@ -1240,14 +1240,14 @@ namespace nkentseu {
 
 				// Agrandit le pool object-UBO (buffers + descriptor sets) à `newCap`
 				// pour CHAQUE frame-in-flight. Appelé depuis ResetFrame et, (21/12/2026) au
-				// besoin, depuis ObjetsDisponibles pendant une passe (rien n'y passe par un
+				// besoin, depuis AvailableObjects pendant une passe (rien n'y passe par un
 				// tampon de commandes). Idempotent si newCap <= capacité courante ; borné par
 				// kObjectPoolHardMax.
 				void GrowObjectPool(uint32 newCap);
 				/// (21/12/2026) `combien` blocs d'objet de plus tiennent-ils dans cette image ? Agrandit le pool s'il le faut ;
 				/// faux seulement au plafond ou si le dorsal refuse : le dessin est alors ecarte, et compte.
-				bool ObjetsDisponibles(uint32 combien);
-				uint32 mObjetsRefuses = 0;
+				bool AvailableObjects(uint32 howMany);
+				uint32 mRefusedObjects = 0;
 
 				// Cree (lazy) le pipeline de skinning GPU, compatible avec le RP
 				// courant. Vertex layout NkVertexSkinned + shader "Skin". Le SSBO

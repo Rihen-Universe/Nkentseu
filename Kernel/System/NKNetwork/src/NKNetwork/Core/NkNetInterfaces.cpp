@@ -67,9 +67,9 @@ namespace nkentseu {
 			}
 
 			/// L'adresse de diffusion : l'adresse, et des 1 là où le masque a des 0.
-			void Broadcast(NkNetInterface &c, const uint8 *masque) noexcept {
+			void Broadcast(NkNetInterface &c, const uint8 *mask) noexcept {
 				for (uint32 k = 0u; k < 4u; ++k) {
-					c.broadcast[k] = static_cast<uint8>(c.address[k] | static_cast<uint8>(~masque[k]));
+					c.broadcast[k] = static_cast<uint8>(c.address[k] | static_cast<uint8>(~mask[k]));
 				}
 			}
 		} // namespace
@@ -110,13 +110,13 @@ namespace nkentseu {
 				return false;
 			}
 			INTERFACE_INFO cards[32] = {};
-			DWORD octets = 0u;
-			if (::WSAIoctl(s, SIO_GET_INTERFACE_LIST, nullptr, 0u, cards, static_cast<DWORD>(sizeof(cards)), &octets, nullptr, nullptr) != 0) {
+			DWORD bytes = 0u;
+			if (::WSAIoctl(s, SIO_GET_INTERFACE_LIST, nullptr, 0u, cards, static_cast<DWORD>(sizeof(cards)), &bytes, nullptr, nullptr) != 0) {
 				(void)::closesocket(s);
 				return false;
 			}
 			// La carte de la route par défaut. Relier une prise UDP n'envoie rien ; 192.0.2.1 n'est à personne (RFC 5737).
-			uint8 defaut[4] = {};
+			uint8 isDefault[4] = {};
 			sockaddr_in remote = {};
 			remote.sin_family = AF_INET;
 			remote.sin_port = htons(9u);
@@ -127,11 +127,11 @@ namespace nkentseu {
 				::getsockname(s, reinterpret_cast<sockaddr *>(&here), &size) == 0) {
 				const uint8 *o = reinterpret_cast<const uint8 *>(&here.sin_addr);
 				for (uint32 k = 0u; k < 4u; ++k) {
-					defaut[k] = o[k];
+					isDefault[k] = o[k];
 				}
 			}
 			(void)::closesocket(s);
-			const uint32 n = static_cast<uint32>(octets / sizeof(INTERFACE_INFO));
+			const uint32 n = static_cast<uint32>(bytes / sizeof(INTERFACE_INFO));
 			for (uint32 i = 0u; i < n && i < 32u; ++i) {
 				const INTERFACE_INFO &c = cards[i];
 				if ((c.iiFlags & IFF_UP) == 0 || (c.iiFlags & IFF_LOOPBACK) != 0 || c.iiAddress.Address.sa_family != AF_INET) {
@@ -139,13 +139,13 @@ namespace nkentseu {
 				}
 				NkNetInterface one;
 				const uint8 *adresse = reinterpret_cast<const uint8 *>(&c.iiAddress.AddressIn.sin_addr);
-				const uint8 *masque = reinterpret_cast<const uint8 *>(&c.iiNetmask.AddressIn.sin_addr);
+				const uint8 *mask = reinterpret_cast<const uint8 *>(&c.iiNetmask.AddressIn.sin_addr);
 				bool byDefault = true;
 				for (uint32 k = 0u; k < 4u; ++k) {
 					one.address[k] = adresse[k];
-					byDefault = byDefault && adresse[k] == defaut[k];
+					byDefault = byDefault && adresse[k] == isDefault[k];
 				}
-				Broadcast(one, masque);
+				Broadcast(one, mask);
 				one.rank = byDefault ? 0 : 1;
 				Ranger(out, one);
 			}
@@ -154,7 +154,7 @@ namespace nkentseu {
 
 #elif defined(NK_NET_CARTES_ANDROID)
 
-		// (21/12/2026, nkora-enligne-7) La bibliothèque C d'Android n'a getifaddrs qu'à partir du niveau 24, et nos APK se compilent pour le 21 :
+		// (21/12/2026) La bibliothèque C d'Android n'a getifaddrs qu'à partir du niveau 24, et nos APK se compilent pour le 21 :
 		// plus aucun APK ne se construisait. Les demandes SIOCGIF* existent partout et sont permises à toute application ; SIOCGIFCONF ne rend
 		// que les cartes qui ont une adresse IPv4.
 		bool NkNetLocalInterfaces(NkVector<NkNetInterface> &out) noexcept {
@@ -191,9 +191,9 @@ namespace nkentseu {
 				for (uint32 k = 0u; k < 4u; ++k) {
 					one.address[k] = adresse[k];
 				}
-				ifreq masque = c;
-				if (::ioctl(s, SIOCGIFNETMASK, &masque) == 0) {
-					Broadcast(one, reinterpret_cast<const uint8 *>(&reinterpret_cast<const sockaddr_in *>(&masque.ifr_netmask)->sin_addr));
+				ifreq mask = c;
+				if (::ioctl(s, SIOCGIFNETMASK, &mask) == 0) {
+					Broadcast(one, reinterpret_cast<const uint8 *>(&reinterpret_cast<const sockaddr_in *>(&mask.ifr_netmask)->sin_addr));
 				}
 				Ranger(out, one);
 			}

@@ -11,7 +11,7 @@
 // et que le témoin (e) a besoin de NkCloth. Un seul exécutable, aucune cible
 // nouvelle à ouvrir. Le témoin qui manque ici est celui du PRODUCTEUR (le
 // solveur SPH publie-t-il ?) : il vit dans NKRenderer, et il est dans
-// Kernel/Runtime/NKRenderer/tests/test_eau_sph.cpp.
+// Kernel/Runtime/NKRenderer/tests/test_water_sph.cpp.
 //
 // Les chiffres partent sur stderr, comme test_cloth.cpp et pour la même raison
 // mesurée : le puits console de NKLogger ne traverse pas un tuyau dans cet arbre.

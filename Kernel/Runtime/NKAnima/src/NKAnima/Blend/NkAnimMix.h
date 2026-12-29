@@ -57,7 +57,7 @@
 //                    le range dans un composant), puis la pose finale.
 //
 //  CE QU'IL NE FAIT PAS : il n'ecrit dans aucun objet. Le consommateur lit la
-//  pose : Unkeny ecrit les proprietes (NkUnkenyAnimateur.cpp), Noge les os,
+//  pose : Unkeny ecrit les proprietes (NkUnkenyAnimator.cpp), Noge les os,
 //  NkAnimaEditor l'apercu.
 // -----------------------------------------------------------------------------
 
@@ -112,7 +112,7 @@ namespace nkentseu {
 				/// Le clip dont viennent les os (noms, parents, ordre topologique) :
 				/// les masques s'y resolvent, le FK s'y fait. Nul = pas d'os.
 				const NkAnimationClip *skeleton = nullptr;
-				/// (08/12/2026, etude-rig-tripo-14) La torsion du SQUELETTE (non possedee), posee par
+				/// (08/12/2026) La torsion du SQUELETTE (non possedee), posee par
 				/// NkAdvanceController depuis NkAnimController::GetTwist ; ToSkinning l'applique APRES la FK,
 				/// comme NkAnimationPlayer::Update. Nulle : ToSkinning est inchange (CRITERES_14, K9).
 				const NkTwistConstraint *twist = nullptr;

@@ -41,24 +41,24 @@
 namespace nkentseu {
 	namespace renderer {
 
-		/// (15/12/2026, rendu-tr-socle-12) LE GAZON D'UNE DESCRIPTION QUI N'EN NOMME PAS (albedo lineaire) : le terrain du traceur
+		/// (15/12/2026) LE GAZON D'UNE DESCRIPTION QUI N'EN NOMME PAS (albedo lineaire) : le terrain du traceur
 		/// (NkScArchvizCharger) ET celui des sondes (NKCraft). Chacun avait le sien : les sondes prenaient la moyenne de la carte
 		/// d'herbe, et il manquait 10 % de rouge et 19 % de vert aux murs et au plafond d'une piece a baie.
-		constexpr float32 kScGazonDefaut[3] = {0.12f, 0.20f, 0.06f};
+		constexpr float32 kScDefaultGrass[3] = {0.12f, 0.20f, 0.06f};
 
 		struct NkScMateriau {
-				char nom[48] = {0};
-				float32 couleur[3] = {0.8f, 0.8f, 0.8f}; ///< albedo lineaire
+				char name[48] = {0};
+				float32 color[3] = {0.8f, 0.8f, 0.8f}; ///< albedo lineaire
 				float32 rugosite = 0.8f;
 				float32 metal = 0.f;
 				float32 transmission = 0.f; ///< 1 : verre (dielectrique lisse, n = 1,5)
-				/// (05/12/2026, guidage-rayons-2) 1 : VITRE MINCE a faces paralleles (« vitre_mince » de la bibliotheque) : avec
+				/// (05/12/2026) 1 : VITRE MINCE a faces paralleles (« vitre_mince » de la bibliotheque) : avec
 				/// NK_TRACEUR_VITRE_MINCE=1, le traceur de la carte la traverse sans consommer de rebond, la direction inchangee
 				/// (le decalage lateral de quelques millimetres ignore) ; 0 (le defaut) : rien ne change
 				float32 vitreMince = 0.f;
 				float32 emission = 0.f;		///< radiance emise = couleur x emission (unites de scene)
 				int32 classe = -1;			///< carte procedurale (NkMatieresProcedurales), -1 aucune
-				float32 tuile = 1.f;		///< metres par tuile de la carte
+				float32 tile = 1.f;		///< metres par tuile de la carte
 				float32 lustre = 0.f;		///< (10/11) lustre des fibres (sheen) : 0 aucun, 1 velours
 				float32 lustreRug = 0.4f;	///< rugosite du lustre (Charlie) : petite = reflet rasant serre
 				// (10/11/2026) LA PEINTURE DE CARROSSERIE : les parametres du type NK_MaterialType_Car_Paint (gabarit
@@ -72,27 +72,27 @@ namespace nkentseu {
 				// procedurale en metres. Ses couleurs MULTIPLIENT `couleur` (le temps reel fait de meme :
 				// texture x teinte). Les feuilles detourees de NKCraft (Vegetation/NkArbre) en ont besoin :
 				// sans elle le traceur rendait une carte de feuille comme un polygone plein.
-				char carte[260] = {0};	   ///< vide : aucune
-				float32 masque = 0.f;	   ///< seuil d'alpha de la carte : un texel plus transparent n'existe pas (0 : opaque)
+				char map[260] = {0};	   ///< vide : aucune
+				float32 mask = 0.f;	   ///< seuil d'alpha de la carte : un texel plus transparent n'existe pas (0 : opaque)
 				float32 translucide = 0.f; ///< part transmise en diffus vers l'autre face (feuille mince) : 0 aucune
 				// (13/11/2026) LES CARTES IMAGE CC0 (NkMatieresPhoto) : `texture` nomme la photo dans la description
 				// (« source/nom », materiaux_scene.json) ; NKCraft cuit les cartes et les donne au traceur : la COULEUR
 				// par `carte` (texel x couleur), la NORMALE et l'ORM ici (meme UV que la carte ; v = 0 en haut).
 				// La rugosite est alors `rugosite` x orm.g, comme le temps reel. Vides : aucune.
 				char texture[64] = {0};
-				float32 textureEchelle = 0.f;	///< « texture_echelle » : metres par repetition (0 : echelle.txt de la photo)
+				float32 scaleTexture = 0.f;	///< « texture_echelle » : metres par repetition (0 : echelle.txt de la photo)
 				float32 textureContraste = 1.f; ///< « texture_contraste » : la variation de la photo (1 telle quelle)
-				char carteNormale[260] = {0};
-				char carteOrm[260] = {0};
+				char normalMap[260] = {0};
+				char ormMap[260] = {0};
 				/// metres par repetition des cartes d'une PHOTO : les UV (en metres, projection en boite du chargeur ;
 				/// en tuiles, deja divisees, pour la scene relue du temps reel : 1) divisees par elle ; alors l'alpha
 				/// de la carte de couleur est la rugosite. 0 : une carte d'objet d'avant (UV du maillage, alpha = masque)
-				float32 carteEchelle = 0.f;
-				/// (02/12/2026, archviz-photos-17) L'INDICE DE REFRACTION du dielectrique (« ior » de la description) :
+				float32 scaleMap = 0.f;
+				/// (02/12/2026) L'INDICE DE REFRACTION du dielectrique (« ior » de la description) :
 				/// le traceur ne connaissait que celui du verre (1,5) et rendait l'eau (1,333) en verre. 0 (le defaut) :
 				/// le verre, 1,5, les memes calculs qu'avant au bit pres (CPU et GPU).
 				float32 indice = 0.f;
-				/// (03/12/2026, archviz-photos-24) L'ABSORPTION EN VOLUME du dielectrique (« absorption » de la description :
+				/// (03/12/2026) L'ABSORPTION EN VOLUME du dielectrique (« absorption » de la description :
 				/// rouge, vert, bleu en 1/m) : la loi de Beer-Lambert, exp(-sigma x distance parcourue DANS la matiere, entree
 				/// par sa surface). Le traceur ne connaissait qu'une teinte par traversee, la meme a 1 cm et a 2 m. 0 (le
 				/// defaut, toute matiere sans « absorption ») : les memes calculs qu'avant au bit pres (CPU et GPU).
@@ -104,8 +104,8 @@ namespace nkentseu {
 				float32 p[3] = {0.f, 0.f, 0.f};
 				float32 dir[3] = {0.f, -1.f, 0.f}; ///< spot : axe
 				float32 cosExt = -1.f;			   ///< spot : cosinus du demi-angle
-				float32 rayon = 0.02f;			   ///< rayon de la source (ombres douces)
-				float32 couleur[3] = {1.f, 1.f, 1.f};
+				float32 radius = 0.02f;			   ///< rayon de la source (ombres douces)
+				float32 color[3] = {1.f, 1.f, 1.f};
 				float32 intensite = 0.f; ///< intensite radiante (unites de scene / sr)
 				float32 puissance = 0.f; ///< P = lumens x 1e-3 (echantillonnage)
 				char objet[64] = {0};
@@ -113,13 +113,13 @@ namespace nkentseu {
 
 		/// (20/11/2026, trr13) UNE LAMPE ET SA PIECE (le champ « piece » de la description de lumieres), quelle que soit
 		/// l'ambiance : la mesure de la piece sombre (NKCraft) en tire les points du sol de chaque piece.
-		struct NkScLampePiece {
+		struct NkScRoomLamp {
 				char piece[64] = {0};
 				float32 p[3] = {0.f, 0.f, 0.f}; ///< monde (l'origine du document ajoutee)
 		};
 
 		/// (10/11/2026) une piece attribuee : son document, son groupe, l'index de sa matiere
-		struct NkScAttribue {
+		struct NkScAssigned {
 				char doc[96] = {0};
 				char piece[128] = {0};
 				int32 mat = -1;
@@ -138,26 +138,26 @@ namespace nkentseu {
 				NkScAttribution &operator=(const NkScAttribution &) = delete;
 				/// lit les documents du dossier de `assemblage` et la bibliotheque `matieres` ; faux si rien
 				/// n'a pu etre lu (une bibliotheque absente laisse les replis seuls)
-				bool Ouvrir(const char *assemblage, const char *matieres);
-				void Fermer();
+				bool Open(const char *assembly, const char *matieres);
+				void Close();
 				/// le document d'un objet `o <scene>` (le nom du .nkscene qui le declare) ; `doc` entre avec
 				/// le document courant de la piece (vide au debut) : inconnu, il le garde, ou prend <scene>
 				void Document(const char *scene, char *doc, int32 cap) const;
 				/// l'index (dans `mats`) de la matiere d'une piece ; `kd` : la teinte du .mtl (le repli)
 				int32 Matiere(const char *doc, const char *piece, const float32 *kd);
 				/// l'index d'une matiere de la bibliotheque par son nom, -1 sinon
-				int32 Index(const char *nom) const;
+				int32 Index(const char *name) const;
 				/// la matiere de repli d'une teinte (creee au besoin ; sans compte)
-				int32 Repli(const float32 *kd);
+				int32 Fallback(const float32 *kd);
 
 				NkVector<NkScMateriau> mats; ///< la bibliotheque, puis les replis crees
 				int32 nBib = 0;
-				int32 parNom = 0, parRegle = 0, parMtl = 0;
+				int32 byName = 0, byRule = 0, parMtl = 0;
 				bool jsonLu = false; ///< la bibliotheque a ete lue sans erreur
 
 			private:
-				struct Interne;
-				Interne *mI = nullptr;
+				struct Internal;
+				Internal *mI = nullptr;
 		};
 
 		struct NkScArchviz {
@@ -165,27 +165,27 @@ namespace nkentseu {
 				NkVector<float32> P;  ///< 3 par sommet
 				NkVector<float32> N;  ///< 3 par sommet
 				NkVector<float32> UV; ///< 2 par sommet (metres, projection en boite ; / tuile au rendu)
-				NkVector<uint32> tri; ///< 3 indices par triangle
+				NkVector<uint32> sorting; ///< 3 indices par triangle
 				NkVector<int32> triMat;
 				NkVector<NkScMateriau> mats;
 				NkVector<NkScSource> sources;
 				// l'ambiance
 				float32 soleilDir[3] = {0.f, 1.f, 0.f}; ///< VERS le soleil
-				float32 soleilCouleur[3] = {1.f, 1.f, 1.f};
+				float32 sunColor[3] = {1.f, 1.f, 1.f};
 				float32 soleilE = 0.f; ///< eclairement (unites de scene) sur un plan face au soleil
 				float32 cielZenith[3] = {0.25f, 0.45f, 0.85f};
 				float32 cielHorizon[3] = {0.75f, 0.85f, 0.95f};
 				float32 cielIntensite = 1.f;
-				// (08/12/2026, cour-temps-reel-25) L'ALBEDO DU SOL DU CIEL (« ciel.sol_matiere » ou « ciel.sol » de l'ambiance) :
+				// (08/12/2026) L'ALBEDO DU SOL DU CIEL (« ciel.sol_matiere » ou « ciel.sol » de l'ambiance) :
 				// le sol que recoit Hosek, lu par le traceur (NkRrCielPhysique) ET par le temps reel (le cube du ciel). Le
 				// defaut est celui de NkSkyParams ; cielSolDecrit dit si la description l'a donne.
 				float32 cielSol[3] = {0.10f, 0.08f, 0.06f};
 				bool cielSolDecrit = false;
-				// (03/12/2026, archviz-photos-27) LE TYPE DE CIEL de l'ambiance (« ciel.type » : clair, voile, couvert ;
+				// (03/12/2026) LE TYPE DE CIEL de l'ambiance (« ciel.type » : clair, voile, couvert ;
 				// NkScCielType*) et le cosinus du demi-angle du soleil qu'il donne (0,2665 deg au ciel clair : la valeur
 				// d'avant, ecrite en dur dans les deux traceurs). Absent, « clair » ou inconnu (« nuit ») : le ciel clair.
 				int32 cielType = 0;
-				float32 soleilCosDemiAngle = 0.99998918f;
+				float32 sunCosHalfAngle = 0.99998918f;
 				// (10/11/2026) LE CIEL EN TABLE lat-long (W x H, RGB a plat ; theta depuis le zenith,
 				// phi autour de +y depuis +x vers +z : NkHosekCielTable). Present, il remplace le
 				// degrade (x cielIntensite).
@@ -194,28 +194,28 @@ namespace nkentseu {
 				float32 expositionEV = 10.f;
 				float32 mn[3] = {1e30f, 1e30f, 1e30f}, mx[3] = {-1e30f, -1e30f, -1e30f};
 				// le compte rendu de l'attribution (preuve : le meme compte que la reference Cycles)
-				int32 piecesParNom = 0, piecesParRegle = 0, piecesParMtl = 0;
+				int32 partsByName = 0, partsByRule = 0, piecesParMtl = 0;
 				// (10/11) les pieces attribuees, une entree par (document, groupe, matiere) : le banc des
 				// matieres exactes les compare a celles du temps reel
-				NkVector<NkScAttribue> attribues;
+				NkVector<NkScAssigned> attribues;
 				// (20/11/2026, trr13) toutes les lampes de la description et leur piece (allumees ou non) ; le nombre de
-				// sources rallumees le jour parce que leur piece est sombre (NkScPiecesSombres)
-				NkVector<NkScLampePiece> lampesPieces;
-				int32 sourcesPiecesSombres = 0;
+				// sources rallumees le jour parce que leur piece est sombre (NkScDarkRooms)
+				NkVector<NkScRoomLamp> lampesPieces;
+				int32 darkRoomSources = 0;
 		};
 
 		/// (20/11/2026, trr13) LES PIECES SOMBRES (regle de Rodolf du 19/11 : « n'allume plus en plein jour, sauf si la pièce
 		/// est sombre ») : `texte` = une piece par ligne (le champ « piece » des sources), « # » commente. A l'ambiance
 		/// « jour », NkScArchvizCharger charge les sources de ces pieces au flux de leur ambiance « soir ». nullptr ou vide :
 		/// aucune. NK_PIECES_SOMBRES_MUTATION=1 : la liste est ignoree (la contre-epreuve de son banc).
-		void NkScPiecesSombres(const char *texte);
+		void NkScDarkRooms(const char *text);
 		/// le nombre de pieces sombres posees
-		int32 NkScPiecesSombresNombre();
+		int32 NkScDarkRoomCount();
 
 		/// Charge la scene. `assemblage` : le .nkscene ; `matieres` / `lumieres` : les deux JSON ;
 		/// `ambiance` : "soir" ou "jour" ; `terrain` : demi-cote du terrain d'herbe (0 : aucun).
 		/// Ecrit le compte rendu sur la sortie. Rend faux si la geometrie manque.
-		bool NkScArchvizCharger(NkScArchviz &s, const char *assemblage, const char *matieres, const char *lumieres,
+		bool NkScArchvizCharger(NkScArchviz &s, const char *assembly, const char *matieres, const char *lumieres,
 								const char *ambiance, float32 terrain);
 
 		/// (10/11/2026) LA ROTATION D'UNE PARTIE (`rotation rx ry rz`, degres) en matrice 3x3 (lignes) :
@@ -228,15 +228,15 @@ namespace nkentseu {
 		/// a nuages (cielTable) ; `d` unitaire.
 		void NkScCielDegrade(const NkScArchviz &s, float32 dx, float32 dy, float32 dz, float32 rgb[3]);
 
-		/// (03/12/2026, archviz-photos-27) LE TYPE DE CIEL (Rodolf, 03/12 : « c'est en option dans NKCraft, j'espere ? ») :
+		/// (03/12/2026) LE TYPE DE CIEL (Rodolf, 03/12 : « c'est en option dans NKCraft, j'espere ? ») :
 		/// les trois ciels normalises de l'IES (Lighting Handbook, « disponibilite de la lumiere du jour », d'apres IES
 		/// RP-21) : CLAIR, VOILE (le « partly cloudy » de l'IES) et COUVERT. Le ciel clair est celui d'avant, AU BIT.
 		/// Lu dans « ciel.type » de chaque ambiance de la description (donc par scene et par ambiance).
 		constexpr int32 kNkScCielClair = 0, kNkScCielVoile = 1, kNkScCielCouvert = 2;
 		/// « clair » -> 0 ; « voile », « voilé », « partiel... » -> 1 ; « couvert » -> 2 ; autre (« nuit », vide) -> 0
-		int32 NkScCielTypeLire(const char *mot);
+		int32 NkScSkyTypeRead(const char *word);
 		/// le nom ecrit dans les journaux : « clair », « voile », « couvert »
-		const char *NkScCielTypeNom(int32 type);
+		const char *NkScSkyTypeName(int32 type);
 		/// l'eclairement horizontal du ciel SEUL (sans le soleil), en klux, a la hauteur du soleil (sin h) :
 		/// clair 0,8 + 15,5 (sin h)^0,5 ; voile 0,3 + 45,0 sin h ; couvert 0,3 + 21,0 sin h (IES)
 		float32 NkScCielTypeEkh(int32 type, float32 sinH);
@@ -247,9 +247,9 @@ namespace nkentseu {
 		/// le cosinus du demi-angle du soleil vu : clair 0,2665 deg (le disque) ; voile 2,5 deg (l'aureole circumsolaire,
 		/// au rayon conventionnel des pyrheliometres de l'OMM : un voile etale la lumiere directe, les ombres s'adoucissent) ;
 		/// couvert : celui du clair (aucun soleil)
-		float32 NkScCielTypeCosDemiAngle(int32 type);
+		float32 NkScSkyTypeCosHalfAngle(int32 type);
 		/// la couverture de la couche de nuages (NkSkyNuages) du type : clair 0, voile 0,5, couvert 1
-		float32 NkScCielTypeCouverture(int32 type);
+		float32 NkScSkyTypeCoverage(int32 type);
 		/// la part de la distribution du ciel couvert normalise de la CIE (L = Lz (1 + 2 cos theta) / 3, gris) dans la
 		/// luminance du ciel : clair 0, voile 0,5, couvert 1
 		float32 NkScCielTypeCouvertPart(int32 type);
@@ -259,7 +259,7 @@ namespace nkentseu {
 
 		/// Recherche d'une expression reguliere (sous-ensemble ^ $ | ( ) . [..] \d) dans un texte
 		/// (semantique de re.search). Expose pour son banc.
-		bool NkScRegexCherche(const char *motif, const char *texte);
+		bool NkScRegexCherche(const char *pattern, const char *text);
 
 		/// Banc de la regex et du JSON (cas ecrits, attendus ecrits avant) ; rend le nombre d'echecs.
 		int32 NkScArchvizBanc();

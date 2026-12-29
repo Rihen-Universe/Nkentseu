@@ -8,7 +8,7 @@
 // graphe retrouve la matiere d'origine. Aucune bibliotheque standard.
 
 #include "NKTexture/NkTexGraph.h"
-#include "NKTexture/NkTexInterne.h"
+#include "NKTexture/NkTexInternal.h"
 #include "NKTexture/NkTexSettings.h"
 #include "NKImage/Core/NkImage.h"
 #include "NKMath/NkFunctions.h"
@@ -25,7 +25,7 @@ namespace nkentseu {
 			thread_local const float32 *tWeight = nullptr;
 		} // namespace
 
-		namespace texcalcul {
+		namespace texcompute {
 			bool gNotPeriodic = false;
 			const float32 *CurrentWeights() {
 				return tWeight;
@@ -41,7 +41,7 @@ namespace nkentseu {
 				return *a == *b;
 			}
 		} // namespace texcalcul
-		using namespace texcalcul;
+		using namespace texcompute;
 
 		namespace {
 			void Normal(const View &e, uint32 k, float32 reliefMm, float32 tileM, NkTexImage &o) {
@@ -271,10 +271,10 @@ namespace nkentseu {
 						const int32 ia = Floor(fa);
 						const float32 ca = fa - (float32)ia, cb = fb - (float32)ib;
 						const float32 da = (ca < 1.f - ca ? ca : 1.f - ca) / (float32)C, db = (cb < 1.f - cb ? cb : 1.f - cb) / (float32)Rg;
-						const float32 bord = da < db ? da : db;
-						p[0] = e.r[4] > 0.f ? SmoothStep(0.5f * e.r[4], 0.5f * e.r[4] + e.r[5], bord) : 1.f; // joint=0 : plus de joint, plus de trait
+						const float32 edge = da < db ? da : db;
+						p[0] = e.r[4] > 0.f ? SmoothStep(0.5f * e.r[4], 0.5f * e.r[4] + e.r[5], edge) : 1.f; // joint=0 : plus de joint, plus de trait
 						o[1].px[(usize)(py * T + px)] = Random(Mod(ia, C), Mod(ib, Rg), g);
-						o[2].px[(usize)(py * T + px)] = Clamp(2.f * bord * (float32)(C > Rg ? C : Rg), 0.f, 1.f);
+						o[2].px[(usize)(py * T + px)] = Clamp(2.f * edge * (float32)(C > Rg ? C : Rg), 0.f, 1.f);
 					});
 				} else if (Equals(c, "damier")) {
 					ForEachPixel(o[0], T, 1, [&](int32, int32, float32 u, float32 v, float32 *p) {
@@ -314,14 +314,14 @@ namespace nkentseu {
 						const float32 x = u * (float32)X, y = v * (float32)Y;
 						const int32 ix = Floor(x), iy = Floor(y), mx = Mod(ix, X), my = Mod(iy, Y);
 						const float32 fx = x - (float32)ix, fy = y - (float32)iy;
-						const bool chaine = arm == 1 ? ((mx + my) & 3) < 2 : arm == 2 ? (((mx >> 1) + (my >> 1)) & 1) == 0 : ((mx + my) & 1) == 0;
+						const bool isWarp = arm == 1 ? ((mx + my) & 3) < 2 : arm == 2 ? (((mx >> 1) + (my >> 1)) & 1) == 0 : ((mx + my) & 1) == 0;
 						const float32 eC = 1.f - 0.5f * irr + irr * ValueNoise((float32)mx / (float32)X, v, X, 6, g);
 						const float32 eT = 1.f - 0.5f * irr + irr * ValueNoise(u, (float32)my / (float32)Y, 6, Y, g + 2u);
 						const float32 sC = math::NkSin(kPi * Clamp(0.5f + (fx - 0.5f) / Clamp(eC, 0.5f, 1.2f), 0.f, 1.f));
 						const float32 sT = math::NkSin(kPi * Clamp(0.5f + (fy - 0.5f) / Clamp(eT, 0.5f, 1.2f), 0.f, 1.f));
-						const float32 bombe = math::NkSin(kPi * (chaine ? fy : fx));
-						const float32 hC = math::NkSqrt(Clamp(sC, 0.f, 1.f)) * (chaine ? 0.7f + 0.3f * bombe : 0.45f);
-						const float32 hT = math::NkSqrt(Clamp(sT, 0.f, 1.f)) * (chaine ? 0.45f : 0.7f + 0.3f * bombe);
+						const float32 bombe = math::NkSin(kPi * (isWarp ? fy : fx));
+						const float32 hC = math::NkSqrt(Clamp(sC, 0.f, 1.f)) * (isWarp ? 0.7f + 0.3f * bombe : 0.45f);
+						const float32 hT = math::NkSqrt(Clamp(sT, 0.f, 1.f)) * (isWarp ? 0.45f : 0.7f + 0.3f * bombe);
 						p[0] = hC >= hT ? hC : hT;
 						o[1].px[(usize)(py * T + px)] = hC >= hT ? Random(mx, 0, g + 6u) : Random(0, my, g + 8u);
 						o[2].px[(usize)(py * T + px)] = hC >= hT ? 1.f : 0.f;
@@ -336,7 +336,7 @@ namespace nkentseu {
 					ForEachPixel(o[0], T, 1, [&](int32 px, int32 py, float32 u, float32 v, float32 *p) {
 						const float32 x = u * (float32)X, y = v * (float32)Y;
 						const int32 cx = Floor(x), cy = Floor(y);
-						float32 haut = 0.f, id = 0.f, rang = -1.f;
+						float32 isTop = 0.f, id = 0.f, rank = -1.f;
 						for (int32 j = -Rp; j <= Rp; ++j)
 							for (int32 i = -Rp; i <= Rp; ++i) {
 								const int32 wx = Mod(cx + i, X), wy = Mod(cy + j, Y);
@@ -356,17 +356,17 @@ namespace nkentseu {
 								const float32 m = e.Read(0, lu, lv, 0);
 								if (random) {
 									const float32 r = Random(wx, wy, g + 6u);
-									if (m > 0.01f && r > rang) {
-										rang = r;
-										haut = m;
+									if (m > 0.01f && r > rank) {
+										rank = r;
+										isTop = m;
 										id = Random(wx, wy, g + 5u);
 									}
-								} else if (m > haut) {
-									haut = m;
+								} else if (m > isTop) {
+									isTop = m;
 									id = Random(wx, wy, g + 5u);
 								}
 							}
-						p[0] = haut;
+						p[0] = isTop;
 						o[1].px[(usize)(py * T + px)] = id;
 					});
 				} else if (Equals(c, "niveaux")) {
@@ -684,7 +684,7 @@ namespace nkentseu {
 				++s;
 			if (*s != '#') { // un nom : « brun », « bleu_nuit » (une IA et une personne l'ecrivent)
 				static const struct {
-						const char *nom, *code;
+						const char *name, *code;
 				} kNames[] = {{"noir", "#141414"}, {"black", "#141414"}, {"blanc", "#f2f2f0"}, {"white", "#f2f2f0"}, {"gris", "#808080"}, {"gray", "#808080"}, {"grey", "#808080"},
 							 {"gris_clair", "#b4b4b2"}, {"gris_fonce", "#454547"}, {"anthracite", "#2f3236"}, {"argent", "#c4c6c8"}, {"silver", "#c4c6c8"},
 							 {"rouge", "#b02a22"}, {"red", "#b02a22"}, {"rouge_fonce", "#6e1a17"}, {"bordeaux", "#5c1a24"}, {"brique", "#9a4630"}, {"terre_cuite", "#b5603c"},
@@ -710,11 +710,11 @@ namespace nkentseu {
 						two.Append(*p);
 					two = NkTexNormalize(two.CStr());
 					for (auto &k : kNames)
-						if (two == NkString(k.nom))
+						if (two == NkString(k.name))
 							return NkTexReadColor(k.code, out);
 				}
 				for (auto &k : kNames)
-					if (word == NkString(k.nom))
+					if (word == NkString(k.name))
 						return NkTexReadColor(k.code, out);
 				return false;
 			}

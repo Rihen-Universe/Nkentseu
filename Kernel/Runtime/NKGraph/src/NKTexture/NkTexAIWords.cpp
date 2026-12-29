@@ -261,9 +261,9 @@ namespace nkentseu {
 
 		// ── REDIRE EN FRANCAIS ───────────────────────────────────────────────────
 		void NkTexAINarrate(const NkVector<NkString> &commands, NkString &out) {
-			auto Value = [](const NkString &l, const char *cle) {
+			auto Value = [](const NkString &l, const char *key) {
 				NkString k(" ");
-				k.Append(cle);
+				k.Append(key);
 				k.Append("=");
 				const NkString::SizeType i = l.Find(k.CStr(), 0);
 				NkString v;
@@ -305,11 +305,11 @@ namespace nkentseu {
 					Say("« ", n.CStr(), " » retiré");
 				else if (Equals(v, "variante")) {
 					static const struct {
-							const char *cle, *plus, *moins;
+							const char *key, *plus, *moins;
 							float32 neutre;
 					} k[] = {{"lumiere", "éclaircie", "assombrie", 1.f}, {"brillant", "plus brillante", "", 0.f}, {"mat", "plus mate", "", 0.f}, {"relief", "relief plus fort", "relief plus doux", 1.f}, {"taille", "motif plus gros", "motif plus fin", 1.f}, {"nombre", "plus d'éléments", "moins d'éléments", 1.f}, {"saturation", "couleurs plus vives", "couleurs plus ternes", 1.f}, {"teinte", "teinte tournée", "teinte tournée", 0.f}, {"chaleur", "plus chaude", "plus froide", 0.f}, {"graine", "autre tirage", "", -1.f}};
 					for (auto &e : k) {
-						const NkString x = Value(l, e.cle);
+						const NkString x = Value(l, e.key);
 						float32 f = 0.f;
 						if (!x.Empty() && NkTexReadNumber(x.CStr(), f) && f != e.neutre)
 							Say(f > e.neutre ? e.plus : e.moins);

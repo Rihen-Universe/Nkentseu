@@ -531,7 +531,7 @@ namespace nkentseu {
 	 *       metal.srgb), que les périphériques ne lisent plus.
 	 */
 	struct NkContextDesc {
-			NkGraphicsApi api = NkGraphicsApi::NK_GFX_API_NONE;
+			NkGraphicsApi api = NkGraphicsApi::NK_GraphicsApi_None;
 			NkOpenGLDesc opengl;
 			NkVulkanDesc vulkan;
 			NkDirectX11Desc dx11;
@@ -560,18 +560,18 @@ namespace nkentseu {
 				if (!compute.enable)
 					return false;
 				switch (backendApi) {
-					case NkGraphicsApi::NK_GFX_API_OPENGL:
-					case NkGraphicsApi::NK_GFX_API_OPENGLES:
+					case NkGraphicsApi::NK_GraphicsApi_OpenGL:
+					case NkGraphicsApi::NK_GraphicsApi_OpenGLES:
 						return compute.opengl;
-					case NkGraphicsApi::NK_GFX_API_VULKAN:
+					case NkGraphicsApi::NK_GraphicsApi_Vulkan:
 						return compute.vulkan;
-					case NkGraphicsApi::NK_GFX_API_DX11:
+					case NkGraphicsApi::NK_GraphicsApi_DX11:
 						return compute.directx11;
-					case NkGraphicsApi::NK_GFX_API_DX12:
+					case NkGraphicsApi::NK_GraphicsApi_DX12:
 						return compute.directx12;
-					case NkGraphicsApi::NK_GFX_API_METAL:
+					case NkGraphicsApi::NK_GraphicsApi_Metal:
 						return compute.metal;
-					case NkGraphicsApi::NK_GFX_API_SOFTWARE:
+					case NkGraphicsApi::NK_GraphicsApi_Software:
 						return compute.software;
 					default:
 						return false;
@@ -581,16 +581,16 @@ namespace nkentseu {
 			/**
 			 * @fn MakeOpenGL
 			 * @brief Contexte OpenGL de bureau.
-			 * @param maj Version majeure.
+			 * @param update Version majeure.
 			 * @param min Version mineure.
 			 * @param dbg Vrai pour un contexte de débogage.
 			 * @return La description.
 			 */
-			static NkContextDesc MakeOpenGL(int maj = 4, int min = 6, bool dbg = false) {
+			static NkContextDesc MakeOpenGL(int update = 4, int min = 6, bool dbg = false) {
 				NkContextDesc d;
-				d.api = NkGraphicsApi::NK_GFX_API_OPENGL;
+				d.api = NkGraphicsApi::NK_GraphicsApi_OpenGL;
 				d.opengl = NkOpenGLDesc::Desktop46(dbg);
-				d.opengl.majorVersion = maj;
+				d.opengl.majorVersion = update;
 				d.opengl.minorVersion = min;
 				return d;
 			}
@@ -598,15 +598,15 @@ namespace nkentseu {
 			/**
 			 * @fn MakeOpenGLES
 			 * @brief Contexte OpenGL ES.
-			 * @param maj Version majeure.
+			 * @param update Version majeure.
 			 * @param min Version mineure.
 			 * @return La description.
 			 */
-			static NkContextDesc MakeOpenGLES(int maj = 3, int min = 2) {
+			static NkContextDesc MakeOpenGLES(int update = 3, int min = 2) {
 				NkContextDesc d;
-				d.api = NkGraphicsApi::NK_GFX_API_OPENGLES;
+				d.api = NkGraphicsApi::NK_GraphicsApi_OpenGLES;
 				d.opengl = NkOpenGLDesc::ES32();
-				d.opengl.majorVersion = maj;
+				d.opengl.majorVersion = update;
 				d.opengl.minorVersion = min;
 				return d;
 			}
@@ -619,7 +619,7 @@ namespace nkentseu {
 			 */
 			static NkContextDesc MakeVulkan(bool val = false) {
 				NkContextDesc d;
-				d.api = NkGraphicsApi::NK_GFX_API_VULKAN;
+				d.api = NkGraphicsApi::NK_GraphicsApi_Vulkan;
 				d.vulkan.validationLayers = val;
 				d.vulkan.debugMessenger = val;
 				return d;
@@ -633,7 +633,7 @@ namespace nkentseu {
 			 */
 			static NkContextDesc MakeDirectX11(bool dbg = false) {
 				NkContextDesc d;
-				d.api = NkGraphicsApi::NK_GFX_API_DX11;
+				d.api = NkGraphicsApi::NK_GraphicsApi_DX11;
 				d.dx11.debugDevice = dbg;
 				return d;
 			}
@@ -646,7 +646,7 @@ namespace nkentseu {
 			 */
 			static NkContextDesc MakeDirectX12(bool dbg = false) {
 				NkContextDesc d;
-				d.api = NkGraphicsApi::NK_GFX_API_DX12;
+				d.api = NkGraphicsApi::NK_GraphicsApi_DX12;
 				d.dx12.debugDevice = dbg;
 				return d;
 			}
@@ -658,7 +658,7 @@ namespace nkentseu {
 			 */
 			static NkContextDesc MakeMetal() {
 				NkContextDesc d;
-				d.api = NkGraphicsApi::NK_GFX_API_METAL;
+				d.api = NkGraphicsApi::NK_GraphicsApi_Metal;
 				return d;
 			}
 
@@ -670,7 +670,7 @@ namespace nkentseu {
 			 */
 			static NkContextDesc MakeSoftware(bool threaded = true) {
 				NkContextDesc d;
-				d.api = NkGraphicsApi::NK_GFX_API_SOFTWARE;
+				d.api = NkGraphicsApi::NK_GraphicsApi_Software;
 				d.software.threading = threaded;
 				return d;
 			}

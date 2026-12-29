@@ -5,7 +5,7 @@
 #include "NkOffscreenTarget.h"
 #include "NKRenderer/Core/NkTextureLibrary.h"
 #include "NKImage/Core/NkImage.h" // Capture -> NkImage::Save (multi-format)
-#include "NKPlatform/NkEnv.h"	  // (24/12/2026) NK_FUITE_COMMANDES, la contre-epreuve de LibererCommandes
+#include "NKPlatform/NkEnv.h"	  // (24/12/2026) NK_FUITE_COMMANDES, la contre-epreuve de ReleaseCommands
 #include <cstring>
 
 namespace nkentseu {
@@ -18,7 +18,7 @@ namespace nkentseu {
 		// (l'envoi peut encore etre en vol sous Vulkan ou DX12), puis on le detruit.
 		// NK_FUITE_COMMANDES=1 : l'ancien chemin (le tampon abandonne), pour la contre-epreuve du banc
 		// Applications/NKCraft/tools/banc_fuite_sortie.py.
-		static void LibererCommandes(NkIDevice *device, NkICommandBuffer *&cmd) {
+		static void ReleaseCommands(NkIDevice *device, NkICommandBuffer *&cmd) {
 			static const bool sAbandonner = env::GetEnvVar("NK_FUITE_COMMANDES") != nullptr;
 			if (!cmd || !device || sAbandonner)
 				return;
@@ -105,8 +105,8 @@ namespace nkentseu {
 						mDevice->Submit(&cmd, 1);
 					}
 					// (24/12/2026) Le tampon de commandes transitoire est RENDU, une fois le GPU passe (il etait
-					// abandonne : un contexte differe perdu par cible creee sous DX11). Voir LibererCommandes.
-					LibererCommandes(mDevice, cmd);
+					// abandonne : un contexte differe perdu par cible creee sous DX11). Voir ReleaseCommands.
+					ReleaseCommands(mDevice, cmd);
 				}
 			}
 			return true;
@@ -190,9 +190,9 @@ namespace nkentseu {
 
 			mDevice->WaitIdle();
 			// (24/12/2026) le tampon transitoire est rendu (il etait abandonne a chaque relecture) ; le GPU vient
-			// d'etre attendu ci-dessus, la seconde attente de LibererCommandes ne coute rien.
+			// d'etre attendu ci-dessus, la seconde attente de ReleaseCommands ne coute rien.
 			if (cmd)
-				LibererCommandes(mDevice, cmd);
+				ReleaseCommands(mDevice, cmd);
 
 			// Map staging buffer → copier vers dst.
 			// OpenGL : origine framebuffer en BAS-gauche → le readback livre les
@@ -204,7 +204,7 @@ namespace nkentseu {
 			const bool flipY = NkOffscreenStoredIsBottomUp(mDevice->GetApi());
 			// DX12 écrit ses lignes au pitch ALIGNÉ 256 dans le staging (exigence
 			// D3D12) ; les autres backends écrivent tight (width*4).
-			const bool isDX12 = mDevice->GetApi() == ::nkentseu::NkGraphicsApi::NK_GFX_API_DX12;
+			const bool isDX12 = mDevice->GetApi() == ::nkentseu::NkGraphicsApi::NK_GraphicsApi_DX12;
 			const uint32 srcPitch = isDX12 ? ((mDesc.width * 4u + 255u) & ~255u) : mDesc.width * 4u;
 			uint32 rp = (rowPitch > 0) ? rowPitch : mDesc.width * 4;
 			NkMappedMemory mapped = mDevice->MapBuffer(mReadBuf);

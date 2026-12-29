@@ -20,7 +20,7 @@
 #include "NKWindow/Core/NkWindow.h"
 #include "NKWindow/Core/NkWindowAudit.h" // ce que Win32 ne tient pas, il le DIT
 #include "NKWindow/Core/NkWindowIdentity.h" // (19/11) l'AUMID : une identite par executable
-#include "NKWindow/Core/NkWindowPlace.h"	 // (21/12/2026, fenetres-place-1) la place retenue de chaque fenetre
+#include "NKWindow/Core/NkWindowPlace.h"	 // (21/12/2026) la place retenue de chaque fenetre
 #include "NKPlatform/NkEnv.h" // (19/11) NK_DIRE_AUMID
 #include <stdio.h> // (19/11) NK_DIRE_AUMID : une ligne sur la sortie standard
 #include <stdlib.h> // (12/12) getenv : NK_ENTREE_MUTATION
@@ -458,7 +458,7 @@ namespace nkentseu {
 		}
 	}
 
-	// (24/12/2026, mock-rig-29) PLACER OU DIMENSIONNER N'ACTIVE JAMAIS. `SetWindowPos` sans `SWP_NOACTIVATE` ACTIVE la
+	// (24/12/2026) PLACER OU DIMENSIONNER N'ACTIVE JAMAIS. `SetWindowPos` sans `SWP_NOACTIVATE` ACTIVE la
 	// fenetre, meme CACHEE : elle devient la fenetre active de son fil et, si le processus en a le droit (lance depuis
 	// l'arbre du processus de premier plan), le PREMIER PLAN. Le 24/12, un jeu de banc lance `--fenetre-cachee`
 	// (MockST2) a ainsi pris le clavier a une demonstration de NKCode : invisible, mais au premier plan (ses journaux
@@ -466,7 +466,7 @@ namespace nkentseu {
 	// fenetre visible reste le travail du bloc explicite de `Create` (SW_SHOWNORMAL, SetForegroundWindow, SetFocus).
 	// Banc : essai M de NkWindowSonde (`--seul-m`, sur un bureau Windows isole). Contre-epreuve :
 	// NK_WIN32_MUTATION=active-cachee rend les anciens drapeaux (sans SWP_NOACTIVATE) : m1 a m3 rougissent.
-	static UINT NkWin32SansActiver() {
+	static UINT NkWin32ShowWithoutActivating() {
 		return NkWin32Mutation("active-cachee") ? 0u : static_cast<UINT>(SWP_NOACTIVATE);
 	}
 
@@ -513,7 +513,7 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	// (21/12/2026, fenetres-place-1) LA PLACE RETENUE — le pourquoi est dans Core/NkWindowPlace.h
+	// (21/12/2026) LA PLACE RETENUE — le pourquoi est dans Core/NkWindowPlace.h
 	// =============================================================================
 	// Rodolf, 20/12 : « retienne la position et la taille, maximiser ou non ». Close retient (NkWin32RetainPlace, plus
 	// bas, apres NkWin32BeforeFullscreen qu'elle lit), Create rend (NkWin32ReturnPlace).
@@ -909,18 +909,18 @@ namespace nkentseu {
 			const int sh = GetSystemMetrics(SM_CYSCREEN);
 			const int ww = rc.right - rc.left;
 			const int wh = rc.bottom - rc.top;
-			// (24/12/2026, mock-rig-29) SWP_NOACTIVATE : une fenetre cachee ne prend plus le premier plan en naissant
-			// (voir NkWin32SansActiver). ANCIEN (activait la fenetre, cachee ou non) :
+			// (24/12/2026) SWP_NOACTIVATE : une fenetre cachee ne prend plus le premier plan en naissant
+			// (voir NkWin32ShowWithoutActivating). ANCIEN (activait la fenetre, cachee ou non) :
 			//   SetWindowPos(mData.mHwnd, nullptr, (sw - ww) / 2, (sh - wh) / 2, ww, wh, SWP_NOZORDER);
 			//   SetWindowPos(mData.mHwnd, nullptr, config.x, config.y, ww, wh, SWP_NOZORDER);
 			if (config.centered) {
-				SetWindowPos(mData.mHwnd, nullptr, (sw - ww) / 2, (sh - wh) / 2, ww, wh, SWP_NOZORDER | NkWin32SansActiver());
+				SetWindowPos(mData.mHwnd, nullptr, (sw - ww) / 2, (sh - wh) / 2, ww, wh, SWP_NOZORDER | NkWin32ShowWithoutActivating());
 			} else {
-				SetWindowPos(mData.mHwnd, nullptr, config.x, config.y, ww, wh, SWP_NOZORDER | NkWin32SansActiver());
+				SetWindowPos(mData.mHwnd, nullptr, config.x, config.y, ww, wh, SWP_NOZORDER | NkWin32ShowWithoutActivating());
 			}
 		}
 
-		// (21/12/2026, fenetres-place-1) LA PLACE RETENUE l'emporte sur la place de la configuration (centree ou x, y) :
+		// (21/12/2026) LA PLACE RETENUE l'emporte sur la place de la configuration (centree ou x, y) :
 		// meme ecran, meme position, meme taille, agrandie si elle l'etait, ramenee sur un ecran visible au besoin. Rien
 		// pour une fenetre secondaire, un banc, une sonde ou une taille imposee (NkPlaceAllowed).
 		bool placeMaximized = false;
@@ -991,7 +991,7 @@ namespace nkentseu {
 				//    dernier qui parle gagne, et ce serait eux.
 				ShowWindow(mData.mHwnd, SW_SHOWNOACTIVATE);
 			} else {
-				// (21/12/2026, fenetres-place-1) agrandie si sa place l'etait. ANCIEN : ShowWindow(mData.mHwnd, SW_SHOWNORMAL);
+				// (21/12/2026) agrandie si sa place l'etait. ANCIEN : ShowWindow(mData.mHwnd, SW_SHOWNORMAL);
 				ShowWindow(mData.mHwnd, placeMaximized ? SW_SHOWMAXIMIZED : SW_SHOWNORMAL);
 				SetForegroundWindow(mData.mHwnd);
 				SetFocus(mData.mHwnd);
@@ -1028,7 +1028,7 @@ namespace nkentseu {
 
 		const HWND hwnd = mData.mHwnd;
 
-		// (21/12/2026, fenetres-place-1) LA PLACE, retenue AVANT toute destruction : l'ecran, la position et la taille
+		// (21/12/2026) LA PLACE, retenue AVANT toute destruction : l'ecran, la position et la taille
 		// normales, l'etat agrandi (Core/NkWindowPlace.h). Puis la propriete de l'agrandi en attente est retiree.
 		if (hwnd) {
 			NkWin32RetainPlace(hwnd, mConfig, mData.mExternal);
@@ -1268,23 +1268,23 @@ namespace nkentseu {
 			return;
 		LONG fw = 0, fh = 0;
 		NkWin32WindowSizeFromClient(mData.mHwnd, mData.mBorderless, (LONG)w, (LONG)h, fw, fh);
-		// (24/12/2026, mock-rig-29) dimensionner n'active jamais (voir NkWin32SansActiver). ANCIEN (activait la fenetre) :
+		// (24/12/2026) dimensionner n'active jamais (voir NkWin32ShowWithoutActivating). ANCIEN (activait la fenetre) :
 		//   SetWindowPos(mData.mHwnd, nullptr, 0, 0, fw, fh, SWP_NOMOVE | SWP_NOZORDER);
-		SetWindowPos(mData.mHwnd, nullptr, 0, 0, fw, fh, SWP_NOMOVE | SWP_NOZORDER | NkWin32SansActiver());
+		SetWindowPos(mData.mHwnd, nullptr, 0, 0, fw, fh, SWP_NOMOVE | SWP_NOZORDER | NkWin32ShowWithoutActivating());
 	}
 
 	void NkWindow::SetPosition(int32 x, int32 y) {
 		mConfig.x = x;
 		mConfig.y = y;
 
-		// (24/12/2026, mock-rig-29) placer n'active jamais (voir NkWin32SansActiver). ANCIEN (activait la fenetre) :
+		// (24/12/2026) placer n'active jamais (voir NkWin32ShowWithoutActivating). ANCIEN (activait la fenetre) :
 		//   SetWindowPos(mData.mHwnd, nullptr, x, y, 0, 0, SWP_NOZORDER | SWP_NOSIZE);
-		SetWindowPos(mData.mHwnd, nullptr, x, y, 0, 0, SWP_NOZORDER | SWP_NOSIZE | NkWin32SansActiver());
+		SetWindowPos(mData.mHwnd, nullptr, x, y, 0, 0, SWP_NOZORDER | SWP_NOSIZE | NkWin32ShowWithoutActivating());
 	}
 
 	void NkWindow::SetVisible(bool v) {
 		mConfig.visible = v;
-		// (21/12/2026, fenetres-place-1) une fenetre nee cachee dont la place etait agrandie apparait agrandie.
+		// (21/12/2026) une fenetre nee cachee dont la place etait agrandie apparait agrandie.
 		// ANCIEN : ShowWindow(mData.mHwnd, v ? SW_SHOW : SW_HIDE);
 		const bool maximize = v && mData.mHwnd && RemovePropW(mData.mHwnd, kNkPropertyPlaceMaximized) != nullptr;
 		ShowWindow(mData.mHwnd, v ? (maximize ? SW_SHOWMAXIMIZED : SW_SHOW) : SW_HIDE);
@@ -1296,7 +1296,7 @@ namespace nkentseu {
 		mConfig.visible = IsWindowVisible(mData.mHwnd) != 0;
 	}
 
-	// (17/12/2026, fenetres-natives-3, W1) UN SEUL CONTRAT SUR LES TROIS SYSTEMES : `Maximize()` AGRANDIT, il ne restaure
+	// (17/12/2026, W1) UN SEUL CONTRAT SUR LES TROIS SYSTEMES : `Maximize()` AGRANDIT, il ne restaure
 	// jamais. Il BASCULAIT ici (`IsZoomed ? SW_RESTORE : SW_MAXIMIZE`) alors qu'il AJOUTE l'etat agrandi sous X11 et Wayland
 	// et qu'il est idempotent sous macOS depuis le 14/12 : un appelant qui comptait sur la bascule (le double-clic de la
 	// barre du kit) restaurait sous Windows et jamais sous Linux. Les appelants disent maintenant ce qu'ils veulent
@@ -1979,7 +1979,7 @@ namespace nkentseu {
 	//    l'UTILISATEUR peut faire de la fenetre, pas ce que le programme
 	//    s'interdit. Un appel explicite est un ordre, il est obei.
 	//    Le raccourci systeme, lui, est refuse dans NkWin32EventSystem.cpp.
-	// ── (17/12/2026, fenetres-natives-3, W1) LE PLEIN ECRAN SUR L'ECRAN DE LA FENETRE, ET LE RETOUR A LA PLACE D'AVANT ──
+	// ── (17/12/2026, W1) LE PLEIN ECRAN SUR L'ECRAN DE LA FENETRE, ET LE RETOUR A LA PLACE D'AVANT ──
 	// Trois defauts d'avant, mesures par l'essai K de NkWindowSonde (k3) :
 	//   1. l'ecran PRINCIPAL (`SM_CXSCREEN` en 0,0) quel que soit l'ecran de la fenetre ;
 	//   2. le retour a `mConfig.x/y/width/height` -- que l'entree venait d'ECRASER avec la taille de l'ecran : la fenetre
@@ -2005,7 +2005,7 @@ namespace nkentseu {
 			LocalFree(before);
 	}
 
-	// (21/12/2026, fenetres-place-1) RETENIR LA PLACE, a la fermeture (voir NkWin32ReturnPlace et Core/NkWindowPlace.h).
+	// (21/12/2026) RETENIR LA PLACE, a la fermeture (voir NkWin32ReturnPlace et Core/NkWindowPlace.h).
 	// ⚠️ LE RECTANGLE NORMAL D'UNE FENETRE AGRANDIE OU REDUITE vient de GetWindowPlacement, en coordonnees de l'ESPACE
 	//    DE TRAVAIL (decalees de la barre des taches quand elle est en haut ou a gauche) : on le ramene en coordonnees
 	//    d'ecran par le decalage de la zone de travail de son ecran. Une fenetre normale donne son rectangle d'ecran
@@ -2295,7 +2295,7 @@ namespace nkentseu {
 	}
 
 	NkScreenOrientation NkWindow::GetScreenOrientation() const {
-		return NkScreenOrientation::NK_SCREEN_ORIENTATION_LANDSCAPE;
+		return NkScreenOrientation::NK_ScreenOrientation_Landscape;
 	}
 
 	void NkWindow::SetAutoRotateEnabled(bool) {

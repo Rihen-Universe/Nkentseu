@@ -107,7 +107,7 @@ namespace nkentseu {
 		};
 
 		struct NkTexImage;
-		namespace texcalcul {
+		namespace texcompute {
 			struct View;
 		}
 		/**
@@ -115,7 +115,7 @@ namespace nkentseu {
 		 * @brief Le calcul d'un noeud : une image par sortie. false : `err` dit pourquoi.
 		 * @ingroup NKTexture
 		 */
-		using NkTexNodeComputeFn = bool (*)(const texcalcul::View &e, float32 tileM, NkTexImage *o, NkString &err);
+		using NkTexNodeComputeFn = bool (*)(const texcompute::View &e, float32 tileM, NkTexImage *o, NkString &err);
 
 		/**
 		 * @struct NkTexKind

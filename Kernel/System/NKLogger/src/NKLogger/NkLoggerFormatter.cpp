@@ -308,11 +308,11 @@ namespace nkentseu {
 		// converties en UTC, sinon le Z mentirait (heure locale étiquetée UTC).
 		m_Utc = false;
 		for (usize i = 1; i < m_Tokens.Size(); ++i) {
-			const NkPatternToken::Type avant = m_Tokens[i - 1].type;
-			const bool apresHeure = avant == NkPatternToken::Type::NK_PatternToken_Second ||
-									avant == NkPatternToken::Type::NK_PatternToken_Millis ||
-									avant == NkPatternToken::Type::NK_PatternToken_Micros;
-			if (apresHeure && m_Tokens[i].type == NkPatternToken::Type::NK_PatternToken_Literal &&
+			const NkPatternToken::Type before = m_Tokens[i - 1].type;
+			const bool afterTime = before == NkPatternToken::Type::NK_PatternToken_Second ||
+									before == NkPatternToken::Type::NK_PatternToken_Millis ||
+									before == NkPatternToken::Type::NK_PatternToken_Micros;
+			if (afterTime && m_Tokens[i].type == NkPatternToken::Type::NK_PatternToken_Literal &&
 				m_Tokens[i].value.Size() > 0 && m_Tokens[i].value[0] == 'Z') {
 				m_Utc = true;
 				break;

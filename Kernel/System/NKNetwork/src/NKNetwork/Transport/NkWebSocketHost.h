@@ -377,7 +377,7 @@ namespace nkentseu {
 				NkVector<uint8> mBuffer;
 				NkVector<NkWebSocketEvent> mEvents;
 				usize mPremier = 0u;
-				usize mOctetsEnAttente = 0u;
+				usize mPendingBytes = 0u;
 
 				uint64 mRefusal[static_cast<usize>(NkWebSocketRefusal::NK_WebSocketRefusal_Count)] = {};
 				uint64 mLogWindow = 0u;

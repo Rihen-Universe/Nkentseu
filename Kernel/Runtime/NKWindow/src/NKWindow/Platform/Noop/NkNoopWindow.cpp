@@ -17,7 +17,7 @@
 #include "NKWindow/Core/NkWindow.h"
 #include "NKLogger/NkLog.h" // SetMousePositionClient DIT ses refus : jamais un repli muet
 #include "NKWindow/Core/NkWESystem.h"
-#include "NKWindow/Core/NkWindowAudit.h" // NkWindowProp, NkWindowRefuseOnce (15/12/2026, serveur-unkeny-2 : manquait)
+#include "NKWindow/Core/NkWindowAudit.h" // NkWindowProp, NkWindowRefuseOnce (15/12/2026 : manquait)
 #include "NKEvent/NkEventSystem.h"
 #include "NKEvent/NkWindowEvent.h"
 #include "NKMath/NkFunctions.h"
@@ -346,7 +346,7 @@ namespace nkentseu {
 	}
 
 	NkScreenOrientation NkWindow::GetScreenOrientation() const {
-		return NkScreenOrientation::NK_SCREEN_ORIENTATION_LANDSCAPE;
+		return NkScreenOrientation::NK_ScreenOrientation_Landscape;
 	}
 
 	void NkWindow::SetAutoRotateEnabled(bool) {

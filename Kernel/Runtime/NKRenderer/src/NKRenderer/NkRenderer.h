@@ -185,7 +185,7 @@ namespace nkentseu {
                  *         demandes, dorsal sans reflets par defaut (OpenGL, DX12 : NK_SSR=1), rendu differe.
                  * @note Pour le message d'une interface (la case de NKCraft) ; GetConfig().postProcess.ssr dit la DEMANDE.
                  */
-                virtual bool RefletsEcranActifs() const {
+                virtual bool ScreenReflectionsActive() const {
                     return false;
                 }
                 virtual void SetWireframe(bool enabled) = 0;
@@ -231,7 +231,7 @@ namespace nkentseu {
                 virtual uint32 GetHeight() const = 0;
                 virtual const NkRendererConfig &GetConfig() const = 0;
 
-                // (28/11/2026, noge-realisme-2) L'ORIGINE FLOTTANTE : l'application vient de recentrer son repere de
+                // (28/11/2026) L'ORIGINE FLOTTANTE : l'application vient de recentrer son repere de
                 // rendu (nouvelle origine = ancienne + d) ; l'historique de l'image d'avant (la vue x projection du
                 // lissage temporel, des vecteurs de mouvement et des reflets) est exprime dans l'ANCIEN repere : un
                 // point y vaut p_nouveau + d, donc VP' = VP x Translation(d). A appeler entre deux images, avant la

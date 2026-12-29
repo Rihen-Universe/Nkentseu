@@ -59,7 +59,7 @@ namespace nkentseu {
 		// Celle-ci ne parle QUE de l'origine du framebuffer, qui, elle, ne
 		// depend pas des nuanceurs.
 		inline bool NkOffscreenStoredIsBottomUp(NkGraphicsApi api) {
-			return api == ::nkentseu::NkGraphicsApi::NK_GFX_API_OPENGL;
+			return api == ::nkentseu::NkGraphicsApi::NK_GraphicsApi_OpenGL;
 		}
 
 		struct NkOffscreenDesc {

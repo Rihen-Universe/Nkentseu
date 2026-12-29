@@ -12,7 +12,7 @@
 #if defined(NKENTSEU_PLATFORM_IOS)
 
 #include "NKWindow/Platform/UIKit/NkUIKitWindow.h"
-#include "NKWindow/Platform/UIKit/NkUIKitScene.h" // (16/12/2026, nkora-ios-1) la fenetre vit dans la scene d'iOS
+#include "NKWindow/Platform/UIKit/NkUIKitScene.h" // (16/12/2026) la fenetre vit dans la scene d'iOS
 #include "NKWindow/Core/NkWindow.h"
 // (15/10) refus NOMME (NkWindowProp, NkWindowRefuseOnce), comme NkCocoaWindow.mm. Sans lui, la
 // construction iOS s'arretait sur « use of undeclared identifier 'NkWindowProp' » (ligne de
@@ -56,7 +56,7 @@ namespace nkentseu {
 - (void)nk_setKeyboardActive:(BOOL)active;
 @end
 
-// (16/12/2026, nkora-ios-1) LE CONTRÔLEUR DE LA FENÊTRE. C'est lui, et non la fenêtre, qu'iOS interroge pour savoir dans
+// (16/12/2026) LE CONTRÔLEUR DE LA FENÊTRE. C'est lui, et non la fenêtre, qu'iOS interroge pour savoir dans
 // quels sens l'écran peut tourner et si la barre d'état se montre. Avant, un UIViewController nu répondait « tous » :
 // l'orientation demandée par l'application (NkWindowConfig::screenOrientation, SetScreenOrientation) était rangée, jamais
 // appliquée. iOS croise cette réponse avec l'Info.plist (Jenga, iosorientations) : les deux doivent l'autoriser.
@@ -86,11 +86,11 @@ namespace nkentseu {
 
 static UIInterfaceOrientationMask NkUIKitOrientationMask(nkentseu::NkScreenOrientation o) {
 	switch (o) {
-		case nkentseu::NkScreenOrientation::NK_SCREEN_ORIENTATION_PORTRAIT:
+		case nkentseu::NkScreenOrientation::NK_ScreenOrientation_Portrait:
 			return UIInterfaceOrientationMaskPortrait;
-		case nkentseu::NkScreenOrientation::NK_SCREEN_ORIENTATION_LANDSCAPE:
+		case nkentseu::NkScreenOrientation::NK_ScreenOrientation_Landscape:
 			return UIInterfaceOrientationMaskLandscape;
-		case nkentseu::NkScreenOrientation::NK_SCREEN_ORIENTATION_AUTO:
+		case nkentseu::NkScreenOrientation::NK_ScreenOrientation_Auto:
 		default:
 			// Tous sauf la tête en bas, la règle d'Apple pour un iPhone (l'iPad les prend tous).
 			return [UIDevice currentDevice].userInterfaceIdiom == UIUserInterfaceIdiomPad
@@ -101,7 +101,7 @@ static UIInterfaceOrientationMask NkUIKitOrientationMask(nkentseu::NkScreenOrien
 
 @implementation NkUIKitTouchView
 
-// (16/12/2026, nkora-ios-1) La couche Metal est une SOUS-COUCHE : iOS redimensionne la vue (rotation, partage d'écran de
+// (16/12/2026) La couche Metal est une SOUS-COUCHE : iOS redimensionne la vue (rotation, partage d'écran de
 // l'iPad), jamais la couche. Sans ceci, l'image restait dans l'ancien rectangle après une rotation. La taille en pixels,
 // elle, est relue par l'application à chaque image (NkWindow::GetSize).
 - (void)layoutSubviews {
@@ -166,22 +166,22 @@ static UIInterfaceOrientationMask NkUIKitOrientationMask(nkentseu::NkScreenOrien
 	}
 
 	switch (phase) {
-		case nkentseu::NkTouchPhase::NK_TOUCH_PHASE_BEGAN: {
+		case nkentseu::NkTouchPhase::NK_TouchPhase_Began: {
 			nkentseu::NkTouchBeginEvent event(points, count);
 			nkentseu::NkWESystem::Events().Enqueue_Public(event, mOwner->GetId());
 			break;
 		}
-		case nkentseu::NkTouchPhase::NK_TOUCH_PHASE_MOVED: {
+		case nkentseu::NkTouchPhase::NK_TouchPhase_Moved: {
 			nkentseu::NkTouchMoveEvent event(points, count);
 			nkentseu::NkWESystem::Events().Enqueue_Public(event, mOwner->GetId());
 			break;
 		}
-		case nkentseu::NkTouchPhase::NK_TOUCH_PHASE_ENDED: {
+		case nkentseu::NkTouchPhase::NK_TouchPhase_Ended: {
 			nkentseu::NkTouchEndEvent event(points, count);
 			nkentseu::NkWESystem::Events().Enqueue_Public(event, mOwner->GetId());
 			break;
 		}
-		case nkentseu::NkTouchPhase::NK_TOUCH_PHASE_CANCELLED: {
+		case nkentseu::NkTouchPhase::NK_TouchPhase_Cancelled: {
 			nkentseu::NkTouchCancelEvent event(points, count);
 			nkentseu::NkWESystem::Events().Enqueue_Public(event, mOwner->GetId());
 			break;
@@ -193,22 +193,22 @@ static UIInterfaceOrientationMask NkUIKitOrientationMask(nkentseu::NkScreenOrien
 
 - (void)touchesBegan:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {
 	(void)event;
-	[self nk_dispatchTouches:touches phase:nkentseu::NkTouchPhase::NK_TOUCH_PHASE_BEGAN];
+	[self nk_dispatchTouches:touches phase:nkentseu::NkTouchPhase::NK_TouchPhase_Began];
 }
 
 - (void)touchesMoved:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {
 	(void)event;
-	[self nk_dispatchTouches:touches phase:nkentseu::NkTouchPhase::NK_TOUCH_PHASE_MOVED];
+	[self nk_dispatchTouches:touches phase:nkentseu::NkTouchPhase::NK_TouchPhase_Moved];
 }
 
 - (void)touchesEnded:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {
 	(void)event;
-	[self nk_dispatchTouches:touches phase:nkentseu::NkTouchPhase::NK_TOUCH_PHASE_ENDED];
+	[self nk_dispatchTouches:touches phase:nkentseu::NkTouchPhase::NK_TouchPhase_Ended];
 }
 
 - (void)touchesCancelled:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {
 	(void)event;
-	[self nk_dispatchTouches:touches phase:nkentseu::NkTouchPhase::NK_TOUCH_PHASE_CANCELLED];
+	[self nk_dispatchTouches:touches phase:nkentseu::NkTouchPhase::NK_TouchPhase_Cancelled];
 }
 
 // -------------------------------------------------------------------------
@@ -248,19 +248,19 @@ static UIInterfaceOrientationMask NkUIKitOrientationMask(nkentseu::NkScreenOrien
 		const uint32_t cp = cps[i];
 
 		if (cp == '\n' || cp == '\r') {
-			nkentseu::NkKeyPressEvent press(nkentseu::NkKey::NK_ENTER, nkentseu::NkScancode::NK_SC_ENTER, {}, 0, false,
+			nkentseu::NkKeyPressEvent press(nkentseu::NkKey::NK_Key_Enter, nkentseu::NkScancode::NK_Scancode_Enter, {}, 0, false,
 											winId);
 			nkentseu::NkWESystem::Events().Enqueue_Public(press, winId);
-			nkentseu::NkKeyReleaseEvent release(nkentseu::NkKey::NK_ENTER, nkentseu::NkScancode::NK_SC_ENTER, {}, 0,
+			nkentseu::NkKeyReleaseEvent release(nkentseu::NkKey::NK_Key_Enter, nkentseu::NkScancode::NK_Scancode_Enter, {}, 0,
 												false, winId);
 			nkentseu::NkWESystem::Events().Enqueue_Public(release, winId);
 			continue;
 		}
 		if (cp == '\t') {
-			nkentseu::NkKeyPressEvent press(nkentseu::NkKey::NK_TAB, nkentseu::NkScancode::NK_SC_TAB, {}, 0, false,
+			nkentseu::NkKeyPressEvent press(nkentseu::NkKey::NK_Key_Tab, nkentseu::NkScancode::NK_Scancode_Tab, {}, 0, false,
 											winId);
 			nkentseu::NkWESystem::Events().Enqueue_Public(press, winId);
-			nkentseu::NkKeyReleaseEvent release(nkentseu::NkKey::NK_TAB, nkentseu::NkScancode::NK_SC_TAB, {}, 0, false,
+			nkentseu::NkKeyReleaseEvent release(nkentseu::NkKey::NK_Key_Tab, nkentseu::NkScancode::NK_Scancode_Tab, {}, 0, false,
 												winId);
 			nkentseu::NkWESystem::Events().Enqueue_Public(release, winId);
 			continue;
@@ -291,10 +291,10 @@ static UIInterfaceOrientationMask NkUIKitOrientationMask(nkentseu::NkScreenOrien
 		return;
 	}
 	const nkentseu::uint64 winId = mOwner->GetId();
-	nkentseu::NkKeyPressEvent press(nkentseu::NkKey::NK_BACK, nkentseu::NkScancode::NK_SC_BACKSPACE, {}, 0, false,
+	nkentseu::NkKeyPressEvent press(nkentseu::NkKey::NK_Key_Back, nkentseu::NkScancode::NK_Scancode_Backspace, {}, 0, false,
 									winId);
 	nkentseu::NkWESystem::Events().Enqueue_Public(press, winId);
-	nkentseu::NkKeyReleaseEvent release(nkentseu::NkKey::NK_BACK, nkentseu::NkScancode::NK_SC_BACKSPACE, {}, 0, false,
+	nkentseu::NkKeyReleaseEvent release(nkentseu::NkKey::NK_Key_Back, nkentseu::NkScancode::NK_Scancode_Backspace, {}, 0, false,
 										winId);
 	nkentseu::NkWESystem::Events().Enqueue_Public(release, winId);
 }
@@ -462,7 +462,7 @@ namespace nkentseu {
 				window = parent.window;
 				mData.mOwnsView = true;
 			} else {
-				// (16/12/2026, nkora-ios-1) La fenetre nait DANS la scene d'iOS (voir NkUIKitScene.h) : une UIWindow sans
+				// (16/12/2026) La fenetre nait DANS la scene d'iOS (voir NkUIKitScene.h) : une UIWindow sans
 				// scene ne s'affiche pas dans une application qui suit ce cycle de vie. Sans scene (une application hote
 				// qui ne le suit pas), l'ancien chemin. Avant : initWithFrame:screen.bounds, toujours.
 				UIWindowScene *scene = NkUIKitSceneCurrent();
@@ -481,7 +481,7 @@ namespace nkentseu {
 				touchView.multipleTouchEnabled = YES;
 				touchView.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
 
-				// (16/12/2026, nkora-ios-1) Avant : un UIViewController nu, sans orientation ni barre d'etat a dire.
+				// (16/12/2026) Avant : un UIViewController nu, sans orientation ni barre d'etat a dire.
 				NkUIKitController *controller = [[NkUIKitController alloc] init];
 				controller->mOrientations = NkUIKitOrientationMask(config.screenOrientation);
 				controller->mWithoutBars = (config.hideSystemUI || config.fullscreen) ? YES : NO;
@@ -550,7 +550,7 @@ namespace nkentseu {
 							  }
 							  UIScreen *connected = [note object];
 							  NkDisplayInfo info = UIKitFillDisplayInfo(connected, 0);
-							  NkSystemDisplayEvent evt(NkDisplayChange::NK_DISPLAY_ADDED, info, self->GetId());
+							  NkSystemDisplayEvent evt(NkDisplayChange::NK_DisplayChange_Added, info, self->GetId());
 							  NkWESystem::Events().Enqueue_Public(evt, self->GetId());
 							}];
 
@@ -564,7 +564,7 @@ namespace nkentseu {
 							  }
 							  UIScreen *removed = [note object];
 							  NkDisplayInfo info = UIKitFillDisplayInfo(removed, 0);
-							  NkSystemDisplayEvent evt(NkDisplayChange::NK_DISPLAY_REMOVED, info, self->GetId());
+							  NkSystemDisplayEvent evt(NkDisplayChange::NK_DisplayChange_Removed, info, self->GetId());
 							  NkWESystem::Events().Enqueue_Public(evt, self->GetId());
 							}];
 			}
@@ -944,7 +944,7 @@ namespace nkentseu {
 
 	void NkWindow::SetScreenOrientation(NkScreenOrientation orientation) {
 		mConfig.screenOrientation = orientation;
-		// (16/12/2026, nkora-ios-1) Avant : la demande etait rangee, et rien ne tournait.
+		// (16/12/2026) Avant : la demande etait rangee, et rien ne tournait.
 		UIViewController *controller = mData.mUIWindow ? mData.mUIWindow.rootViewController : nil;
 		if (![controller isKindOfClass:[NkUIKitController class]]) {
 			return; // fenetre externe : l'orientation est celle de l'application hote
@@ -979,12 +979,12 @@ namespace nkentseu {
 
 	void NkWindow::SetAutoRotateEnabled(bool enabled) {
 		if (enabled) {
-			mConfig.screenOrientation = NkScreenOrientation::NK_SCREEN_ORIENTATION_AUTO;
+			mConfig.screenOrientation = NkScreenOrientation::NK_ScreenOrientation_Auto;
 		}
 	}
 
 	bool NkWindow::IsAutoRotateEnabled() const {
-		return mConfig.screenOrientation == NkScreenOrientation::NK_SCREEN_ORIENTATION_AUTO;
+		return mConfig.screenOrientation == NkScreenOrientation::NK_ScreenOrientation_Auto;
 	}
 
 	// COORDONNEES CLIENT : NON IMPLEMENTE sur iOS. On le DIT et on rend

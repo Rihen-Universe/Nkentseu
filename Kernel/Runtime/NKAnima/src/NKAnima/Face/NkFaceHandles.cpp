@@ -16,30 +16,43 @@ namespace nkentseu {
 			// Hors table au lot 1 : le regard (eyeLook*, une cible du regard viendra), cheekPuff et mouthClose (des
 			// formes de volume et de correction, sans point de peau qui les porte seul).
 			// Les marges sont en metres (le glTF est en metres, y en haut).
+			// (27/12/2026, lot 2) La table du lot 1, chaque ligne avec sa borne (cap, capBy), plus : mouthClose sur la levre
+			// basse (borne par jawOpen), les deux moities de cheekPuff (puff_L, puff_R) et le regard (eye_L, eye_R, l'os
+			// de l'oeil) : des formes « face. » qu'engendre le rig (NkFaceRig.h). Les moteurs libres « face.<id>.u / .v »
+			// ne s'ecrivent pas ici : Build les ajoute s'ils existent. L'ancienne table (lot 1) a 11 champs par ligne et
+			// les memes 18 lignes ; elle est remplacee, pas changee.
 			const NkFaceHandleDef kTable[] = {
-				{"brow_center", "Sourcils (milieu)", {"browInnerUp"}, 0u, true, nullptr, 0.f, nullptr, 0.f, nullptr, 0.f},
-				{"brow_L", "Sourcil gauche", {"browOuterUpLeft", "browDownLeft"}, 0u, false, nullptr, 0.f, nullptr, 0.f, nullptr, 0.f},
-				{"brow_R", "Sourcil droit", {"browOuterUpRight", "browDownRight"}, 0u, false, nullptr, 0.f, nullptr, 0.f, nullptr, 0.f},
-				{"lid_upper_L", "Paupière haute gauche", {"eyeBlinkLeft", "eyeWideLeft"}, 0u, false, nullptr, 0.f, nullptr, 0.f, nullptr, 0.f},
-				{"lid_upper_R", "Paupière haute droite", {"eyeBlinkRight", "eyeWideRight"}, 0u, false, nullptr, 0.f, nullptr, 0.f, nullptr, 0.f},
-				{"lid_lower_L", "Paupière basse gauche", {"eyeSquintLeft"}, 0u, false, nullptr, 0.f, nullptr, 0.f, nullptr, 0.f},
-				{"lid_lower_R", "Paupière basse droite", {"eyeSquintRight"}, 0u, false, nullptr, 0.f, nullptr, 0.f, nullptr, 0.f},
-				{"cheek_L", "Joue gauche", {"cheekSquintLeft"}, 0u, false, nullptr, 0.f, nullptr, 0.f, nullptr, 0.f},
-				{"cheek_R", "Joue droite", {"cheekSquintRight"}, 0u, false, nullptr, 0.f, nullptr, 0.f, nullptr, 0.f},
-				{"mouth", "Bouche", {"mouthPucker", "mouthFunnel", "mouthLeft", "mouthRight"}, 1u, true, nullptr, 0.f, nullptr, 0.f, nullptr, 0.f},
+				{"brow_center", "Sourcils (milieu)", {"browInnerUp"}, 0u, true, nullptr, 0.f, nullptr, 0.f, nullptr, 0.f, nullptr, nullptr},
+				{"brow_L", "Sourcil gauche", {"browOuterUpLeft", "browDownLeft"}, 0u, false, nullptr, 0.f, nullptr, 0.f, nullptr, 0.f, nullptr, nullptr},
+				{"brow_R", "Sourcil droit", {"browOuterUpRight", "browDownRight"}, 0u, false, nullptr, 0.f, nullptr, 0.f, nullptr, 0.f, nullptr, nullptr},
+				{"lid_upper_L", "Paupière haute gauche", {"eyeBlinkLeft", "eyeWideLeft"}, 0u, false, nullptr, 0.f, nullptr, 0.f, nullptr, 0.f, nullptr,
+				 nullptr},
+				{"lid_upper_R", "Paupière haute droite", {"eyeBlinkRight", "eyeWideRight"}, 0u, false, nullptr, 0.f, nullptr, 0.f, nullptr, 0.f, nullptr,
+				 nullptr},
+				{"lid_lower_L", "Paupière basse gauche", {"eyeSquintLeft"}, 0u, false, nullptr, 0.f, nullptr, 0.f, nullptr, 0.f, nullptr, nullptr},
+				{"lid_lower_R", "Paupière basse droite", {"eyeSquintRight"}, 0u, false, nullptr, 0.f, nullptr, 0.f, nullptr, 0.f, nullptr, nullptr},
+				{"cheek_L", "Joue gauche", {"cheekSquintLeft"}, 0u, false, nullptr, 0.f, nullptr, 0.f, nullptr, 0.f, nullptr, nullptr},
+				{"cheek_R", "Joue droite", {"cheekSquintRight"}, 0u, false, nullptr, 0.f, nullptr, 0.f, nullptr, 0.f, nullptr, nullptr},
+				{"mouth", "Bouche", {"mouthPucker", "mouthFunnel", "mouthLeft", "mouthRight"}, 1u, true, nullptr, 0.f, nullptr, 0.f, nullptr, 0.f, nullptr,
+				 nullptr},
 				{"lip_upper", "Lèvre haute", {"mouthUpperUpLeft", "mouthUpperUpRight", "mouthRollUpper", "mouthShrugUpper"}, 2u, true, nullptr, 0.f,
-				 "mouth", 0.006f, nullptr, 0.f},
-				{"lip_lower", "Lèvre basse", {"mouthLowerDownLeft", "mouthLowerDownRight", "mouthRollLower", "mouthShrugLower"}, 2u, true, "mouth",
-				 0.006f, nullptr, 0.f, nullptr, 0.f},
-				{"nose_L", "Narine gauche", {"noseSneerLeft"}, 0u, false, "lid_lower_L", 0.012f, "lip_upper", 0.01f, nullptr, 0.f},
-				{"nose_R", "Narine droite", {"noseSneerRight"}, 0u, false, "lid_lower_R", 0.012f, "lip_upper", 0.01f, nullptr, 0.f},
+				 "mouth", 0.006f, nullptr, 0.f, nullptr, nullptr},
+				{"lip_lower", "Lèvre basse", {"mouthLowerDownLeft", "mouthLowerDownRight", "mouthRollLower", "mouthShrugLower", "mouthClose"}, 2u, true,
+				 "mouth", 0.006f, nullptr, 0.f, nullptr, 0.f, "mouthClose", "jawOpen"},
+				{"nose_L", "Narine gauche", {"noseSneerLeft"}, 0u, false, "lid_lower_L", 0.012f, "lip_upper", 0.01f, nullptr, 0.f, nullptr, nullptr},
+				{"nose_R", "Narine droite", {"noseSneerRight"}, 0u, false, "lid_lower_R", 0.012f, "lip_upper", 0.01f, nullptr, 0.f, nullptr, nullptr},
 				{"corner_L", "Coin des lèvres gauche", {"mouthSmileLeft", "mouthFrownLeft", "mouthStretchLeft", "mouthDimpleLeft", "mouthPressLeft"}, 0u,
-				 false, nullptr, 0.f, nullptr, 0.f, nullptr, 0.f},
+				 false, nullptr, 0.f, nullptr, 0.f, nullptr, 0.f, nullptr, nullptr},
 				{"corner_R", "Coin des lèvres droit", {"mouthSmileRight", "mouthFrownRight", "mouthStretchRight", "mouthDimpleRight", "mouthPressRight"},
-				 0u, false, nullptr, 0.f, nullptr, 0.f, nullptr, 0.f},
-				{"jaw", "Mâchoire", {"jawOpen", "jawLeft", "jawRight", "jawForward"}, 1u, true, "lip_lower", 0.02f, nullptr, 0.f, nullptr, 0.f},
+				 0u, false, nullptr, 0.f, nullptr, 0.f, nullptr, 0.f, nullptr, nullptr},
+				{"jaw", "Mâchoire", {"jawOpen", "jawLeft", "jawRight", "jawForward"}, 1u, true, "lip_lower", 0.02f, nullptr, 0.f, nullptr, 0.f, nullptr,
+				 nullptr},
 				// La langue est DANS la bouche : elle ne se montre (et ne se prend) que la bouche ouverte.
-				{"tongue", "Langue", {"tongueOut"}, 0u, false, nullptr, 0.f, nullptr, 0.f, "jawOpen", 0.15f},
+				{"tongue", "Langue", {"tongueOut"}, 0u, false, nullptr, 0.f, nullptr, 0.f, "jawOpen", 0.15f, nullptr, nullptr},
+				{"puff_L", "Joue gonflée gauche", {"face.cheekPuff.L"}, 0u, false, nullptr, 0.f, nullptr, 0.f, nullptr, 0.f, nullptr, nullptr},
+				{"puff_R", "Joue gonflée droite", {"face.cheekPuff.R"}, 0u, false, nullptr, 0.f, nullptr, 0.f, nullptr, 0.f, nullptr, nullptr},
+				{"eye_L", "Regard gauche", {"face.eye_L.yaw", "face.eye_L.pitch"}, 0u, false, nullptr, 0.f, nullptr, 0.f, nullptr, 0.f, nullptr, nullptr},
+				{"eye_R", "Regard droit", {"face.eye_R.yaw", "face.eye_R.pitch"}, 0u, false, nullptr, 0.f, nullptr, 0.f, nullptr, 0.f, nullptr, nullptr},
 			};
 			constexpr uint32 kTableCount = (uint32)(sizeof(kTable) / sizeof(kTable[0]));
 
@@ -275,6 +288,24 @@ namespace nkentseu {
 				f.anchor = (uint32)best;
 				f.deltaVertex = f.anchor;
 				anchorOfRow[r] = best;
+				// (27/12/2026, lot 2) La borne d'un moteur (mouthClose <= jawOpen), puis les MOTEURS LIBRES du rig s'ils
+				// existent (« face.<id>.u / .v », NkFaceRig) : apres le choix de l'ancre, qu'ils ne changent pas.
+				for (uint32 j = 0; j < f.shapeCount; ++j) {
+					f.capBy[j] = -1;
+					if (d.cap != nullptr && SameText(shapes.keys[(uint32)f.shapes[j]].name.CStr(), d.cap)) {
+						f.capBy[j] = shapes.Find(d.capBy);
+					}
+				}
+				for (uint32 axe = 0; axe < 2u && f.shapeCount < kNkFaceHandleMaxMotors; ++axe) {
+					const NkString name = NkString("face.") + NkString(d.id) + NkString(axe == 0u ? ".u" : ".v");
+					const int32 k = shapes.Find(name.CStr());
+					if (k > 0 && (uint32)shapes.keys[(uint32)k].positions.Size() == nv) {
+						f.shapes[f.shapeCount] = k;
+						f.freeMotor[f.shapeCount] = 1;
+						f.capBy[f.shapeCount] = -1;
+						++f.shapeCount;
+					}
+				}
 				for (uint32 j = 0; j < f.shapeCount; ++j) {
 					f.deltas[j] = DeltaAt(shapes, (uint32)f.shapes[j], f.anchor);
 				}
@@ -307,6 +338,8 @@ namespace nkentseu {
 					for (uint32 j = 0; j < fb.shapeCount; ++j) {
 						fc.shapes[j] = fb.shapes[j];
 						fc.deltas[j] = fb.deltas[j];
+						fc.freeMotor[j] = fb.freeMotor[j]; // (lot 2) les moteurs libres du sourcil aussi
+						fc.capBy[j] = fb.capBy[j];
 					}
 				}
 			}

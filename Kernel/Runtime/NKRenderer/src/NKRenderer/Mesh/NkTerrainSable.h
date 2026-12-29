@@ -1,8 +1,8 @@
 // =============================================================================
-// NkTerrainSable.h — NKRenderer / Mesh
+// NkTerrainSand.h — NKRenderer / Mesh
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
- * @file NkTerrainSable.h
+ * @file NkTerrainSand.h
  * @brief Le sol meuble : une roue laisse son ornière, et un tas s'effondre au-delà de son angle de repos.
  * @ingroup RendererModule
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -18,10 +18,10 @@
 // voici. Les deux cohabitent : la couche dit de quoi le sol est fait, ce
 // fichier-ci dit ce que le sol DEVIENT quand on marche dessus. Et l'un renseigne
 // l'autre : c'est la couche ROCHE qui interdit le creusement
-// (`NkSableDeformabiliteDepuisPoids`).
+// (`NkSandDeformabilityFromWeights`).
 //
 // ── LE SOL EST UN ÉTAT, PLUS UNE IMAGE ─────────────────────────────────────
-// Aujourd'hui la hauteur EST la carte de hauteurs : `NkTerrainDepuisNiveaux`
+// Aujourd'hui la hauteur EST la carte de hauteurs : `NkTerrainFromLevels`
 // écrit `pos.y` une fois, puis le tableau des niveaux meurt. Il n'existe AUCUNE
 // fonction `NkTerrainHauteur(x, z)` à interroger — contrairement à l'eau, dont
 // `NkWaterEval` est une fonction pure de (x, z, t) rappelable à chaque image.
@@ -40,20 +40,20 @@
 // BIT. » Une implémentation naïve écrirait `base + depot` partout et s'en
 // remettrait à `x + 0.0f == x`. **C'est faux dans un cas** : en IEEE-754,
 // `(-0.0f) + (+0.0f) = +0.0f`, un autre motif de bits — et `hauteurMin = -0.f`
-// est représentable, `DepuisMinMax` peut le produire. Le critère « au bit »
+// est représentable, `FromMinMax` peut le produire. Le critère « au bit »
 // tomberait alors sur un montage correct, ce qui est exactement le défaut que la
 // maison a déjà payé : « un attendu en dur se périme sans prévenir et se met à
 // crier rouge sur un montage correct ».
 // Donc : **quand `depot[k]` vaut exactement 0.f, la valeur de base est RECOPIÉE,
 // elle ne traverse aucune addition.** Le zéro n'est pas un cas particulier de la
-// somme, c'est un chemin distinct. Voir `NkSableHauteurCombinee`.
+// somme, c'est un chemin distinct. Voir `NkSandCombinedHeight`.
 //
 // ── CE QU'ON N'A PAS EU À ÉCRIRE : LA SURFACE REPOUSSE DÉJÀ LE CORPS ───────
 // `NKCollision/NkColShapes.h:206` porte `NkShape::Heightfield3D(origin, cellX,
 // cellZ, const float32 *heights, rows, cols)` et **conserve le pointeur tel
 // quel** ; `NkColConcave.h:46` (`NkConvexVsHeightfield3D`) **relit ce tableau à
 // chaque appel** pour en refaire deux triangles par cellule et les passer à
-// GJK/EPA. Il suffit donc de lui donner `NkSableHauteurs(champ)` — c'est-à-dire
+// GJK/EPA. Il suffit donc de lui donner `NkSandHeights(champ)` — c'est-à-dire
 // `combine.Data()` — pour qu'un corps collisionne la surface DÉFORMÉE, sans une
 // seule ligne de couplage dans ce fichier.
 //
@@ -68,7 +68,7 @@
 // Sa garde est `if (!e || !e->dynamic) return false;` : **un maillage non déclaré
 // dynamique refuse la mise à jour en rendant `false`**, sans message. Les sept
 // appelants gardent tous un tableau `NkVertex3D` côté processeur et le
-// repoussent ; `NkSableEcrireSommets` produit exactement ce tableau-là. On ne
+// repoussent ; `NkSandWriteVertices` produit exactement ce tableau-là. On ne
 // reconstruit PAS le `NkEditMesh` par image : `BuildFromPolygons` refait toute la
 // demi-arête.
 //
@@ -87,7 +87,7 @@
 //    `NkTerrainSplat.h`, note 3) : c'est un SECOND chemin, non arbitré. Activer
 //    les deux déplacerait deux fois. On ne l'active pas.
 //  · Un second passage EXACTEMENT au même endroit ne creuse pas davantage
-//    (`NkSableEmpreinteCapsule` prend un minimum, il n'accumule pas) — c'est
+//    (`NkSandCapsuleFootprint` prend un minimum, il n'accumule pas) — c'est
 //    délibéré, sinon un trajet fait de segments qui se recouvrent creuserait
 //    proportionnellement au recouvrement, donc à la discrétisation. Le vrai
 //    tassement progressif multi-passages n'est pas écrit.
@@ -100,22 +100,22 @@ namespace nkentseu {
 	namespace renderer {
 
 		// ── POURQUOI UN STATUT NOMMÉ ────────────────────────────────────────
-		// Même raison que `NkTerrainStatut` : un `false` rendrait « le champ
+		// Même raison que `NkTerrainStatus` : un `false` rendrait « le champ
 		// n'est pas initialisé » indiscernable de « tes dimensions ne collent
 		// pas au maillage », et l'appelant retomberait sur « ça n'a pas marché ».
-		enum class NkSableStatut : uint8 {
-			NK_SableStatut_OK = 0,
-			NK_SableStatut_Champ_Invalide,			  ///< N < 2, M < 2, ou tableaux non alloués
-			NK_SableStatut_Dimensions_Incompatibles,  ///< le maillage / le tableau n'a pas N*M éléments
-			NK_SableStatut_Parametre_Hors_Domaine,	  ///< pas <= 0, angle hors [0,90], aire <= 0…
+		enum class NkSandStatus : uint8 {
+			NK_SandStatus_OK = 0,
+			NK_SandStatus_Invalid_Field,			  ///< N < 2, M < 2, ou tableaux non alloués
+			NK_SandStatus_Incompatible_Dimensions,  ///< le maillage / le tableau n'a pas N*M éléments
+			NK_SandStatus_Parameter_Out_Of_Range,	  ///< pas <= 0, angle hors [0,90], aire <= 0…
 		};
 
-		const char *NkSableStatutNom(NkSableStatut s);
+		const char *NkSandStatusName(NkSandStatus s);
 
 		// ═══════════════════════════════════════════════════════════════════
 		//  LES PARAMÈTRES DU LIT GRANULAIRE
 		// ═══════════════════════════════════════════════════════════════════
-		struct NkTerrainSableParams {
+		struct NkTerrainSandParams {
 				// ── PORTANCE ET RAIDEUR : DEUX GRANDEURS, PAS UNE ───────────
 				// Un seul « coefficient d'enfoncement » ne saurait pas dire la
 				// différence entre « le sol tient » et « le sol cède lentement ».
@@ -150,7 +150,7 @@ namespace nkentseu {
 				// cellule a QUATRE voisins : quatre transferts pleins sur la même
 				// cellule dans la même itération la feraient osciller. 0.5 est la
 				// valeur stable usuelle ; elle est exposée pour être mutée.
-				float32 facteurRelaxation = 0.5f;
+				float32 relaxationFactor = 0.5f;
 
 				// ── LE CRITERE D'ARRET, ET POURQUOI IL EXISTE ──────────────
 				// 🔴 MESURÉ LE 14/09, PREMIÈRE EXÉCUTION DU BANC, ET C'ÉTAIT UN
@@ -211,14 +211,14 @@ namespace nkentseu {
 				// la taille de la roue. 1 = pas de bourrelet du tout (le volume
 				// retiré disparaîtrait : la conservation deviendrait invérifiable,
 				// c'est pourquoi le défaut est > 1).
-				float32 largeurBourrelet = 1.8f;
+				float32 rimWidth = 1.8f;
 		};
 
 		// ── LA LOI D'ENFONCEMENT, EXPOSÉE ───────────────────────────────────
 		// Publique et `inline` pour la même raison que
-		// `NkTerrainHauteurDepuisNiveau` : un banc doit calculer l'attendu avec
+		// `NkTerrainHeightFromLevel` : un banc doit calculer l'attendu avec
 		// EXACTEMENT cette arithmétique, sans la recopier.
-		inline float32 NkSableEnfoncement(const NkTerrainSableParams &p, float32 masseKg,
+		inline float32 NkSableEnfoncement(const NkTerrainSandParams &p, float32 masseKg,
 										  float32 aireContact) {
 			if (aireContact <= 0.f || p.raideur <= 0.f || masseKg <= 0.f)
 				return 0.f;
@@ -246,18 +246,18 @@ namespace nkentseu {
 		// s'inverserait — le tas s'effondrerait totalement là où on exige qu'il
 		// ne bouge pas. Le garde est donc explicite, dans le .cpp, et il est
 		// nommé ici pour que personne ne le retire en le croyant décoratif.
-		float32 NkSableDeniveleMax(const NkTerrainSableParams &p, float32 pas);
+		float32 NkSableDeniveleMax(const NkTerrainSandParams &p, float32 pas);
 
 		// La pente que la relaxation GARANTIT, en degrés — c'est-à-dire l'angle de
 		// repos élargi de la tolérance d'arrêt. Exposée pour que le banc calcule
 		// son attendu au lieu de le recopier ; un attendu en dur se périmerait dès
 		// qu'on touche `toleranceExcesRelative` ou le pas.
-		float32 NkSablePenteGarantieDeg(const NkTerrainSableParams &p, float32 pas);
+		float32 NkSablePenteGarantieDeg(const NkTerrainSandParams &p, float32 pas);
 
 		// ═══════════════════════════════════════════════════════════════════
 		//  LE CHAMP
 		// ═══════════════════════════════════════════════════════════════════
-		struct NkTerrainSable {
+		struct NkTerrainSand {
 				uint32 N = 0, M = 0;		 ///< figés après l'init (voir l'en-tête)
 				float32 pasX = 1.f, pasZ = 1.f;
 				float32 x0 = 0.f, z0 = 0.f;	 ///< coin (i=0, j=0), convention de NkTerrainHeightMap
@@ -273,7 +273,7 @@ namespace nkentseu {
 				// banc a dû prendre cette précaution pour ses propres mutations ;
 				// c'est écrit ici pour que personne d'autre ne la redécouvre.
 				// Un appelant qui veut vraiment écrire à la main repasse par
-				// `NkSableHauteurCombinee(base[k], depot[k])` sur chaque cellule
+				// `NkSandCombinedHeight(base[k], depot[k])` sur chaque cellule
 				// touchée — la même fonction, jamais une addition.
 
 				// ── LA DÉFORMABILITÉ, ET POURQUOI ELLE EST CONTINUE ────────
@@ -284,10 +284,10 @@ namespace nkentseu {
 				// reste mesurable au bit.
 				NkVector<float32> deformabilite;
 
-				uint32 Taille() const {
+				uint32 Size() const {
 					return N * M;
 				}
-				bool Valide() const {
+				bool Valid() const {
 					return N >= 2u && M >= 2u && base.Size() == (usize)(N * M) &&
 						   depot.Size() == (usize)(N * M) && combine.Size() == (usize)(N * M) &&
 						   deformabilite.Size() == (usize)(N * M);
@@ -296,20 +296,20 @@ namespace nkentseu {
 
 		// ── LA COMBINAISON, ET SON CHEMIN ZÉRO DISTINCT ─────────────────────
 		// Voir le 🔴 de l'en-tête : le zéro ne traverse aucune addition.
-		inline float32 NkSableHauteurCombinee(float32 base, float32 depot) {
+		inline float32 NkSandCombinedHeight(float32 base, float32 depot) {
 			return (depot == 0.f) ? base : (base + depot);
 		}
 
 		// Hauteur combinée d'une cellule. `i` = colonne (0..N-1), `j` = ligne.
-		inline float32 NkSableHauteur(const NkTerrainSable &c, uint32 i, uint32 j) {
+		inline float32 NkSandHeight(const NkTerrainSand &c, uint32 i, uint32 j) {
 			const uint32 k = j * c.N + i;
-			return NkSableHauteurCombinee(c.base[k], c.depot[k]);
+			return NkSandCombinedHeight(c.base[k], c.depot[k]);
 		}
 
 		// Le tableau que `NkShape::Heightfield3D` doit recevoir. Nommé plutôt que
 		// laissé à `combine.Data()` : c'est un CONTRAT (non-ownant, non réalloué),
 		// et un contrat se nomme.
-		inline const float32 *NkSableHauteurs(const NkTerrainSable &c) {
+		inline const float32 *NkSandHeights(const NkTerrainSand &c) {
 			return c.combine.Data();
 		}
 
@@ -318,12 +318,12 @@ namespace nkentseu {
 		// ═══════════════════════════════════════════════════════════════════
 
 		// Depuis les niveaux bruts, avec la MÊME loi et les MÊMES conventions
-		// d'origine que `NkTerrainDepuisNiveaux` (x0/z0 centrés ou non).
-		NkSableStatut NkSableInitDepuisNiveaux(const float32 *niveaux, uint32 N, uint32 M,
-											   const NkTerrainParams &p, NkTerrainSable &out);
+		// d'origine que `NkTerrainFromLevels` (x0/z0 centrés ou non).
+		NkSandStatus NkSandInitFromLevels(const float32 *levels, uint32 N, uint32 M,
+											   const NkTerrainParams &p, NkTerrainSand &out);
 
 		// ── ADOPTER LA BASE DU MAILLAGE, ET POURQUOI CETTE PORTE EXISTE ─────
-		// `NkSableInitDepuisNiveaux` RECALCULE `hauteurMin + niveau * pas`. Le
+		// `NkSandInitFromLevels` RECALCULE `hauteurMin + niveau * pas`. Le
 		// compilateur a le droit de fusionner cette expression en un FMA dans une
 		// unité de compilation et pas dans l'autre : les deux résultats
 		// différeraient alors d'un ULP, et le négatif capital tomberait pour une
@@ -332,7 +332,7 @@ namespace nkentseu {
 		// bit-identique par construction, quelle que soit la façon dont le
 		// maillage a été produit. C'est le chemin que le banc emprunte.
 		// Le maillage doit avoir exactement N*M sommets, dans l'ordre des pixels.
-		NkSableStatut NkSableAdopterBaseDuMaillage(const NkEditMesh &mesh, NkTerrainSable &champ);
+		NkSandStatus NkSableAdopterBaseDuMaillage(const NkEditMesh &mesh, NkTerrainSand &field);
 
 		// ── LA ROCHE N'EST PAS DÉFORMABLE ───────────────────────────────────
 		// `deformabilite[k] = 1 - poids[k].w[NK_TerrainCouche_Roche]`.
@@ -344,15 +344,15 @@ namespace nkentseu {
 		// `NK_TerrainCouche_Neige = 3` — et cet ordre n'est pas inventé, il vient des
 		// commentaires de prises du nuanceur GL qui fait foi. Coder « couche 0 »
 		// aurait rendu l'HERBE indéformable et la ROCHE molle, avec un banc vert.
-		NkSableStatut NkSableDeformabiliteDepuisPoids(const NkTerrainPoids *poids, uint32 nbPoids,
-													  NkTerrainSable &champ);
+		NkSandStatus NkSandDeformabilityFromWeights(const NkTerrainWeights *weights, uint32 weightCount,
+													  NkTerrainSand &field);
 
 		// Pose une déformabilité uniforme (bancs, sols d'une seule matière).
-		NkSableStatut NkSableDeformabiliteUniforme(NkTerrainSable &champ, float32 valeur);
+		NkSandStatus NkSableDeformabiliteUniforme(NkTerrainSand &field, float32 value);
 
 		// Remet `depot` à zéro EXACT et recalcule `combine`. Le sol redevient
 		// l'image, au bit.
-		NkSableStatut NkSableReinitialiser(NkTerrainSable &champ);
+		NkSandStatus NkSableReinitialiser(NkTerrainSand &field);
 
 		// ═══════════════════════════════════════════════════════════════════
 		//  UN CORPS CREUSE
@@ -360,12 +360,12 @@ namespace nkentseu {
 
 		// ── UNE SEULE FORME D'EMPREINTE : LA CAPSULE ────────────────────────
 		// Un appui statique et une trace de roue sont la MÊME chose à un degré de
-		// liberté près : la capsule (segment A->B, demi-largeur `demiLargeur`).
+		// liberté près : la capsule (segment A->B, demi-largeur `halfWidth`).
 		// A == B redonne le disque. Deux fonctions auraient divergé au premier
-		// correctif ; il n'y en a qu'une, et `NkSableEmpreinte` est un appel.
+		// correctif ; il n'y en a qu'une, et `NkSandFootprint` est un appel.
 		//
 		// Profil de creusement, en distance NORMALISÉE q = dist(P, segment) /
-		// demiLargeur :
+		// halfWidth :
 		//     q <= 1 : creuse = profondeur * (1 - NkTerrainLisser(q, 0, 1))
 		//     q >  1 : rien
 		// `NkTerrainLisser` est le smoothstep DÉJÀ écrit dans `NkTerrainSplat.h` —
@@ -382,8 +382,8 @@ namespace nkentseu {
 		// même endroit ne creuse pas davantage.
 		//
 		// ── LA MATIÈRE RETIRÉE REVIENT EN BOURRELET, À VOLUME ÉGAL ─────────
-		// Deuxième passe, dans l'anneau 1 < q <= largeurBourrelet, de poids
-		// `1 - NkTerrainLisser(q, 1, largeurBourrelet)` (1 au bord de l'empreinte,
+		// Deuxième passe, dans l'anneau 1 < q <= rimWidth, de poids
+		// `1 - NkTerrainLisser(q, 1, rimWidth)` (1 au bord de l'empreinte,
 		// 0 au bord extérieur), pondéré par la déformabilité. Le volume ajouté
 		// vaut le volume retiré : c'est ce qui fait les deux crêtes de part et
 		// d'autre d'une ornière, et c'est un critère mesurable
@@ -393,32 +393,32 @@ namespace nkentseu {
 		// effectivement redéposé dans `outVolumeRedepose`. On ne le cache pas.
 		//
 		// `outVolumeRetire` / `outVolumeRedepose` : m³, facultatifs.
-		NkSableStatut NkSableEmpreinteCapsule(NkTerrainSable &champ, const NkTerrainSableParams &p,
+		NkSandStatus NkSandCapsuleFootprint(NkTerrainSand &field, const NkTerrainSandParams &p,
 											  float32 ax, float32 az, float32 bx, float32 bz,
-											  float32 demiLargeur, float32 profondeur,
+											  float32 halfWidth, float32 depth,
 											  float32 *outVolumeRetire = nullptr,
 											  float32 *outVolumeRedepose = nullptr);
 
 		// Appui statique : la capsule dégénérée.
-		inline NkSableStatut NkSableEmpreinte(NkTerrainSable &champ, const NkTerrainSableParams &p,
-											  float32 cx, float32 cz, float32 rayon, float32 profondeur,
+		inline NkSandStatus NkSandFootprint(NkTerrainSand &field, const NkTerrainSandParams &p,
+											  float32 cx, float32 cz, float32 radius, float32 depth,
 											  float32 *outVolumeRetire = nullptr,
 											  float32 *outVolumeRedepose = nullptr) {
-			return NkSableEmpreinteCapsule(champ, p, cx, cz, cx, cz, rayon, profondeur, outVolumeRetire,
+			return NkSandCapsuleFootprint(field, p, cx, cz, cx, cz, radius, depth, outVolumeRetire,
 										   outVolumeRedepose);
 		}
 
 		// ── LA ROUE ─────────────────────────────────────────────────────────
 		// L'enfoncement n'est pas donné : il est CALCULÉ par `NkSableEnfoncement`
 		// à partir de la masse portée par la roue et de son aire de contact —
-		// `aireContact = 2 * demiLargeur * longueurContact`. L'appelant ne peut
+		// `aireContact = 2 * halfWidth * contactLength`. L'appelant ne peut
 		// donc pas inventer une profondeur ; c'est ce qui rend (s2) dérivable.
 		// `outEnfoncement`, quand il est fourni, reçoit la profondeur retenue :
 		// un banc doit pouvoir confronter le nombre utilisé à celui qu'il a
 		// calculé lui-même, et non le supposer.
-		NkSableStatut NkSablePassageRoue(NkTerrainSable &champ, const NkTerrainSableParams &p,
+		NkSandStatus NkSablePassageRoue(NkTerrainSand &field, const NkTerrainSandParams &p,
 										 float32 ax, float32 az, float32 bx, float32 bz,
-										 float32 demiLargeur, float32 longueurContact, float32 masseKg,
+										 float32 halfWidth, float32 contactLength, float32 masseKg,
 										 float32 *outEnfoncement = nullptr,
 										 float32 *outVolumeRetire = nullptr,
 										 float32 *outVolumeRedepose = nullptr);
@@ -430,7 +430,7 @@ namespace nkentseu {
 		// ── RELAXATION DE L'ANGLE DE REPOS ──────────────────────────────────
 		// Huit voisins (quatre droits + quatre diagonaux, voir `diagonales`).
 		// Pour chaque paire, si |h_haut - h_bas| > dhMax(distance), on transfère
-		// `(excès) * 0.5 * facteurRelaxation * min(def_i, def_j)` du haut vers le
+		// `(excès) * 0.5 * relaxationFactor * min(def_i, def_j)` du haut vers le
 		// bas — le facteur étant divisé par deux quand les diagonales sont
 		// actives, puisque chaque cellule participe alors à huit paires au lieu
 		// de quatre ; sans cette division elle pourrait dépasser et osciller.
@@ -451,7 +451,7 @@ namespace nkentseu {
 		// immédiate ; et un banc qui lit le PLAFOND sait qu'il n'y a PAS eu
 		// convergence, quel que soit le bel angle final.
 		// `outPenteMaxDeg` reçoit la pente maximale APRÈS relaxation.
-		uint32 NkSableRelaxer(NkTerrainSable &champ, const NkTerrainSableParams &p, uint32 iterationsMax,
+		uint32 NkSableRelaxer(NkTerrainSand &field, const NkTerrainSandParams &p, uint32 iterationsMax,
 							  float32 *outPenteMaxDeg = nullptr);
 
 		// ── MESURER LA PENTE, ET MESURER LA CONDITION D'ESSAI ───────────────
@@ -459,18 +459,18 @@ namespace nkentseu {
 		// voisins. C'est ce qui juge (s3) — et c'est aussi ce qui doit être
 		// mesuré sur le terrain NU avant de poser le tas : « un banc a mesuré une
 		// pente de 10 degrés sur un sol parfaitement plat ».
-		float32 NkSablePenteMaxDeg(const NkTerrainSable &champ);
+		float32 NkSablePenteMaxDeg(const NkTerrainSand &field);
 
 		// Volume total du dépôt (m³, signé : négatif si on a plus creusé que
 		// déposé). `somme(depot[k]) * pasX * pasZ`.
-		float32 NkSableVolumeDepot(const NkTerrainSable &champ);
+		float32 NkSableVolumeDepot(const NkTerrainSand &field);
 
 		// Pose un cône de sable de hauteur `hauteur` et de rayon `rayon` centré en
 		// (cx, cz). Sert au négatif de (s3) : un cône plus raide que l'angle de
 		// repos DOIT s'effondrer. La pente initiale est `atan(hauteur / rayon)` —
 		// dérivable, donc le banc sait ce qu'il a posé avant de mesurer.
-		NkSableStatut NkSablePoserCone(NkTerrainSable &champ, float32 cx, float32 cz, float32 rayon,
-									   float32 hauteur);
+		NkSandStatus NkSandPlaceCone(NkTerrainSand &field, float32 cx, float32 cz, float32 radius,
+									   float32 height);
 
 		// ═══════════════════════════════════════════════════════════════════
 		//  RENDRE VISIBLE
@@ -479,13 +479,13 @@ namespace nkentseu {
 		// Réécrit le seul `.y` des sommets d'un tableau de N*M `NkVertex3D` — le
 		// tableau que les sept appelants de `NkMeshSystem::UpdateVertices`
 		// gardent côté processeur. Ne touche ni X, ni Z, ni UV, ni couleur.
-		NkSableStatut NkSableEcrireSommets(const NkTerrainSable &champ, NkVertex3D *sommets,
+		NkSandStatus NkSandWriteVertices(const NkTerrainSand &field, NkVertex3D *sommets,
 										   uint32 nbSommets);
 
 		// Réécrit le `.y` des sommets du maillage éditable puis recalcule les
 		// normales (sans quoi l'ornière serait creusée mais éclairée comme un
 		// sol plat — c'est-à-dire invisible).
-		NkSableStatut NkSableAppliquerAuMaillage(const NkTerrainSable &champ, NkEditMesh &mesh);
+		NkSandStatus NkSableAppliquerAuMaillage(const NkTerrainSand &field, NkEditMesh &mesh);
 
 	} // namespace renderer
 } // namespace nkentseu

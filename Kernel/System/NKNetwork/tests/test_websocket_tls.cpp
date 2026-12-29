@@ -2,10 +2,10 @@
 // =============================================================================
 // test_websocket_tls.cpp
 //
-// wss:// (nkora-enligne-16, 23/12/2026) : NkWebSocketClient avec `options.tls`, par NkTlsClient (Schannel sous
+// wss:// (23/12/2026) : NkWebSocketClient avec `options.tls`, par NkTlsClient (Schannel sous
 // Windows ; mbed-TLS sous Linux et Android, NKNetwork construit avec NK_ENABLE_TLS=1). Le montage est celui que NKORA
 // aura par Internet (voie A) : un RELAIS TLS devant un hôte WebSocket ordinaire. Ici tout est sur 127.0.0.1 : le relais
-// (Tests/agents_14-10/nkora-enligne-16/relais_tls.py, lancé par le banc) écoute en TLS avec un certificat FAIT SUR
+// (relais_tls.py, lancé par le banc) écoute en TLS avec un certificat FAIT SUR
 // PLACE (openssl, jamais mis dans un magasin de confiance), déchiffre, et passe les octets à l'hôte de ce test.
 // Le banc donne NK_BANC_TLS = « <port TLS>:<port clair>:<certificat DER> ». Sans elle, chaque témoin le dit et passe :
 // le banc lit les lignes « [tls] Tn VU » pour savoir qu'ils ont vraiment couru.
@@ -20,7 +20,7 @@
 //        voit rien (la vérification par défaut est réelle).
 // Contre-épreuve du banc : le relais sert un AUTRE certificat que l'épingle : (T1) ROUGIT.
 //
-// (nkora-enligne-18, 23/12/2026) LA POIGNÉE DE MAIN SANS GEL. Le banc place aussi un RETARD devant le relais (un
+// (23/12/2026) LA POIGNÉE DE MAIN SANS GEL. Le banc place aussi un RETARD devant le relais (un
 // mandataire TCP qui retient chaque morceau `retard` ms dans chaque sens : un réseau lointain, sur 127.0.0.1) et donne
 // NK_BANC_TLS_LENT = « <port du mandataire>:<retard ms> ».
 //   (T5) épingle juste à travers le retard : ouverture ; l'ouverture a duré au moins 2 × retard (le retard était bien
@@ -34,9 +34,9 @@
 #include <Unitest/TestMacro.h>
 
 #include "NKCore/Text/NkOutput.h"
-#include "NKFileSystem/NkDirectory.h" // (nkora-enligne-19) T6 : le dossier d'autorités fait sur place
+#include "NKFileSystem/NkDirectory.h" // T6 : le dossier d'autorités fait sur place
 #include "NKFileSystem/NkFile.h"
-#include "NKNetwork/Transport/NkTlsAutorites.h" // (nkora-enligne-19) T6
+#include "NKNetwork/Transport/NkTlsAutorites.h" // T6
 #include "NKNetwork/Transport/NkWebSocketClient.h"
 #include "NKNetwork/Transport/NkWebSocketHost.h"
 #include "NKPlatform/NkEnv.h"
@@ -54,11 +54,11 @@ namespace {
 			uint16 portTls = 0;
 			uint16 clearPort = 0;
 			NkVector<uint8> pin;
-			uint16 slowPort = 0;  ///< (nkora-enligne-18) le mandataire à retard devant le relais (NK_BANC_TLS_LENT)
+			uint16 slowPort = 0;  ///< le mandataire à retard devant le relais (NK_BANC_TLS_LENT)
 			uint32 delayMs = 0u; ///< son retard, dans chaque sens
 	};
 
-	/// (nkora-enligne-18) « <entier>:<entier> » ; faux si mal écrit.
+	/// « <entier>:<entier> » ; faux si mal écrit.
 	bool TwoNumbers(const char *v, uint32 &a, uint32 &b) {
 		a = b = 0u;
 		usize i = 0;
@@ -119,18 +119,18 @@ namespace {
 			NkString reason;
 			NkString hostReceived;
 			NkString clientReceived;
-			bool certRefuse = false;  ///< (nkora-enligne-18) client.TlsCertificateRejected() à la fin
-			float64 pollMaxMs = 0.0;  ///< (nkora-enligne-18) le plus long Poll du client AVANT l'ouverture
-			float64 openingMs = 0.0; ///< (nkora-enligne-18) de Connect à l'événement Opened
-			int32 openingPolls = 0;  ///< (nkora-enligne-18) nombre de Poll avant l'ouverture
+			bool certRefuse = false;  ///< client.TlsCertificateRejected() à la fin
+			float64 pollMaxMs = 0.0;  ///< le plus long Poll du client AVANT l'ouverture
+			float64 openingMs = 0.0; ///< de Connect à l'événement Opened
+			int32 openingPolls = 0;  ///< nombre de Poll avant l'ouverture
 	};
 
 	const char *const kText = "bonjour par wss, é à ç";
 
 	/// Un hôte clair au port du relais, un client vers le port TLS : un texte, sa réponse, l'adieu. 10 s au plus.
-	/// (nkora-enligne-18) `port` : 0 = le port TLS du relais, sinon un autre (le mandataire à retard) ; `unSeulTenant` :
+	/// `port` : 0 = le port TLS du relais, sinon un autre (le mandataire à retard) ; `unSeulTenant` :
 	/// la poignée de main d'avant le 23/12 (contre-épreuve). Chaque Poll du client est chronométré jusqu'à l'ouverture.
-	Issue Exchange(const BenchTls &b, const NkVector<uint8> &pin, bool tls, uint16 port = 0u, bool unSeulTenant = false) {
+	Issue Exchange(const BenchTls &b, const NkVector<uint8> &pin, bool tls, uint16 port = 0u, bool singleBlock = false) {
 		Issue r;
 		NkWebSocketHost host;
 		if (!host.Start(NkAddress("127.0.0.1", b.clearPort))) {
@@ -142,7 +142,7 @@ namespace {
 		options.tls = tls;
 		options.host = "localhost";
 		options.tlsPinnedDer = pin;
-		options.tlsMutationOneShot = unSeulTenant;
+		options.tlsMutationOneShot = singleBlock;
 		if (!client.Connect(NkAddress("127.0.0.1", port != 0u ? port : b.portTls), options)) {
 			r.reason = client.LastError();
 			host.Stop();
@@ -185,7 +185,7 @@ namespace {
 			}
 			NkChrono::SleepMilliseconds(1);
 		}
-		r.certRefuse = client.TlsCertificateRejected(); // (nkora-enligne-18)
+		r.certRefuse = client.TlsCertificateRejected(); //
 		// L'hôte reçoit encore l'adieu : quelques tours de plus, pour qu'il voie tout ce qui a passé.
 		for (int32 k = 0; k < 50; ++k) {
 			host.Poll();
@@ -212,7 +212,7 @@ namespace {
 		NkPrintfOutput("[tls] %s VU : ouvert=%d hote_ouvert=%d code=%u raison=« %s » recu_hote=« %s » recu_client=« %s »\n", witness,
 					   r.opened ? 1 : 0, r.hostOpened ? 1 : 0, static_cast<unsigned>(r.code), r.reason.CStr(), r.hostReceived.CStr(),
 					   r.clientReceived.CStr());
-		// (nkora-enligne-18) le refus du certificat, et le temps de l'ouverture (millisecondes entières)
+		// le refus du certificat, et le temps de l'ouverture (millisecondes entières)
 		NkPrintfOutput("[tls] %s MESURE : cert_refuse=%d poll_max_ms=%u ouverture_ms=%u polls=%d\n", witness, r.certRefuse ? 1 : 0,
 					   static_cast<unsigned>(r.pollMaxMs), static_cast<unsigned>(r.openingMs), static_cast<int>(r.openingPolls));
 	}
@@ -231,7 +231,7 @@ TEST_CASE(NKNetworkWebSocketTls, T1_CorrectPin) {
 	ASSERT_TRUE(r.hostReceived == NkString(kText));
 	ASSERT_TRUE(r.clientReceived == NkString("réponse de l'hôte : ") + kText);
 	ASSERT_TRUE(r.closed && r.code == 1000u);
-	ASSERT_FALSE(r.certRefuse); // (nkora-enligne-18)
+	ASSERT_FALSE(r.certRefuse); //
 }
 
 TEST_CASE(NKNetworkWebSocketTls, T2_WrongPin) {
@@ -246,7 +246,7 @@ TEST_CASE(NKNetworkWebSocketTls, T2_WrongPin) {
 	ASSERT_FALSE(r.opened);
 	ASSERT_FALSE(r.hostOpened);
 	ASSERT_TRUE_MSG(r.closed && r.reason.Contains("certificat"), r.reason.CStr());
-	ASSERT_TRUE(r.certRefuse); // (nkora-enligne-18)
+	ASSERT_TRUE(r.certRefuse); //
 }
 
 TEST_CASE(NKNetworkWebSocketTls, T3_ClearOnTlsPort) {
@@ -270,10 +270,10 @@ TEST_CASE(NKNetworkWebSocketTls, T4_NoPinUnknownAuthority) {
 	ASSERT_FALSE(r.opened);
 	ASSERT_FALSE(r.hostOpened);
 	ASSERT_TRUE_MSG(r.closed && r.reason.Contains("certificat"), r.reason.CStr());
-	ASSERT_TRUE(r.certRefuse); // (nkora-enligne-18)
+	ASSERT_TRUE(r.certRefuse); //
 }
 
-// (nkora-enligne-18, 23/12/2026) La poignée de main à travers un réseau lent : Poll n'attend jamais le serveur.
+// (23/12/2026) La poignée de main à travers un réseau lent : Poll n'attend jamais le serveur.
 TEST_CASE(NKNetworkWebSocketTls, T5_HandshakeWithoutFreeze) {
 	const BenchTls b = ReadBench();
 	if (Skip(b, "T5")) {
@@ -297,7 +297,7 @@ TEST_CASE(NKNetworkWebSocketTls, T5_HandshakeWithoutFreeze) {
 	ASSERT_TRUE(r.pollMaxMs < static_cast<float64>(b.delayMs / 3u));	  // aucun Poll ne l'a attendu
 }
 
-// (nkora-enligne-19, 23/12/2026) LES AUTORITÉS D'ANDROID 14 ET PLUS, sans réseau ni téléphone (aucun relais : T6 court
+// (23/12/2026) LES AUTORITÉS D'ANDROID 14 ET PLUS, sans réseau ni téléphone (aucun relais : T6 court
 // toujours). Écrit AVANT la mesure :
 //   (T6a) l'ordre que NkTlsClient (mbed-TLS) lit : l'APEX de Conscrypt D'ABORD, /system ensuite ;
 //   (T6b) mbed-TLS (là où il est compilé : Linux, Android) lit un dossier AU FORMAT D'ANDROID fait ici (« 5ed36f99.0 » : le

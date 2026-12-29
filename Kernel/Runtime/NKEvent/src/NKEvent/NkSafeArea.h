@@ -85,9 +85,9 @@ namespace nkentseu {
 	};
 
 	enum class NkScreenOrientation : uint32 {
-		NK_SCREEN_ORIENTATION_AUTO = 0,
-		NK_SCREEN_ORIENTATION_PORTRAIT,
-		NK_SCREEN_ORIENTATION_LANDSCAPE,
+		NK_ScreenOrientation_Auto = 0,
+		NK_ScreenOrientation_Portrait,
+		NK_ScreenOrientation_Landscape,
 	};
 
 } // namespace nkentseu

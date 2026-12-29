@@ -855,17 +855,17 @@ namespace nkentseu {
 
 	void NkWindow::SetAutoRotateEnabled(bool enabled) {
 		if (enabled) {
-			SetScreenOrientation(NkScreenOrientation::NK_SCREEN_ORIENTATION_AUTO);
+			SetScreenOrientation(NkScreenOrientation::NK_ScreenOrientation_Auto);
 			return;
 		}
 
 		const NkVec2u size = GetSize();
-		SetScreenOrientation(size.x >= size.y ? NkScreenOrientation::NK_SCREEN_ORIENTATION_LANDSCAPE
-											  : NkScreenOrientation::NK_SCREEN_ORIENTATION_PORTRAIT);
+		SetScreenOrientation(size.x >= size.y ? NkScreenOrientation::NK_ScreenOrientation_Landscape
+											  : NkScreenOrientation::NK_ScreenOrientation_Portrait);
 	}
 
 	bool NkWindow::IsAutoRotateEnabled() const {
-		return mConfig.screenOrientation == NkScreenOrientation::NK_SCREEN_ORIENTATION_AUTO;
+		return mConfig.screenOrientation == NkScreenOrientation::NK_ScreenOrientation_Auto;
 	}
 
 	void NkWindow::SetHideSystemUI(bool) {

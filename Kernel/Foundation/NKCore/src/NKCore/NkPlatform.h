@@ -904,7 +904,7 @@ NKENTSEU_CORE_C_API const nkentseu::nk_char *NkGetBuildType();
 
 /**
  * @brief Détecte l'endianness du système au runtime
- * @return NkEndianness::NK_LITTLE ou NkEndianness::NK_BIG
+ * @return NkEndianness::NK_Endianness_Little ou NkEndianness::NK_Endianness_Big
  * @note
  *   - Détection via union byte-order test
  *   - Mis en cache après premier appel pour performance

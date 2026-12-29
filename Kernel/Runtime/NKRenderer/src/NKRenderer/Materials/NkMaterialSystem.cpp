@@ -16,21 +16,21 @@
 namespace nkentseu {
 	namespace renderer {
 
-		// (15/12/2026, rendu-tr-socle-7) LA CONTRE-EPREUVE du deplacement du masque des couches (binding 9 -> 25, voir
+		// (15/12/2026) LA CONTRE-EPREUVE du deplacement du masque des couches (binding 9 -> 25, voir
 		// NK_MATBIND_LAYER_MASK dans NkMaterialBindings.h). NK_MUTATION_MASQUE_T9=1 remet l'ancien binding 9 dans le
 		// layout du set materiau ET dans son ecriture : sous DX11 le masque 2D de chaque instance ecrase de nouveau le
 		// prefiltre (t9) du set global. Ne sert qu'au banc ; sans la variable, le binding est la constante, au bit.
 		// Sous la variable un LayeredV1 ne trouve plus son masque (son nuanceur dit 25) : c'est un mutant, pas un mode.
-		static uint32 LiaisonMasqueCouches() {
-			static int32 sLiaison = -1;
-			if (sLiaison < 0) {
+		static uint32 LayerMaskBinding() {
+			static int32 sBinding = -1;
+			if (sBinding < 0) {
 				const char *v = env::GetEnvVar("NK_MUTATION_MASQUE_T9");
-				sLiaison = (v && v[0] == '1') ? 9 : (int32)NK_MATBIND_LAYER_MASK;
-				if (sLiaison == 9)
+				sBinding = (v && v[0] == '1') ? 9 : (int32)NK_MATBIND_LAYER_MASK;
+				if (sBinding == 9)
 					logger.Warnf("[NkMaterialSystem] MUTANT NK_MUTATION_MASQUE_T9=1 : masque des couches sur le binding 9 "
 								 "(l'ancien, en collision avec le prefiltre t9 sous DX11)\n");
 			}
-			return (uint32)sLiaison;
+			return (uint32)sBinding;
 		}
 
 		NkMaterialSystem::~NkMaterialSystem() {
@@ -78,8 +78,8 @@ namespace nkentseu {
 				// APRES ce changement, avec cinq signatures identiques.
 				//
 				// 8 est deja pris par l'UBO materiau ; on saute donc a 9.
-				// (15/12/2026, rendu-tr-socle-7) LiaisonMasqueCouches() = NK_MATBIND_LAYER_MASK (25), 9 sous le mutant
-				.Add(LiaisonMasqueCouches(), NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, RHIStage::NK_SLStage_All_Graphics)
+				// (15/12/2026) LayerMaskBinding() = NK_MATBIND_LAYER_MASK (25), 9 sous le mutant
+				.Add(LayerMaskBinding(), NkDescriptorType::NK_DescriptorType_Combined_Image_Sampler, RHIStage::NK_SLStage_All_Graphics)
 				// (09/11/2026) binding 31 : la carte de DETAIL (micro-relief tuile), OPT-IN :
 				// toute instance la recoit (la normale plate 1x1 par defaut), seul le PBR la
 				// lit, et seulement quand le dessin en demande (uObj.wetParams.w > 0).
@@ -91,7 +91,7 @@ namespace nkentseu {
 			// (09/12/2026) NK_ANISOTROPIE=<2 a 16> : le filtrage anisotrope des cartes de matiere. En trilineaire, un sol vu au
 			// ras prend le niveau de mip de son axe le plus ecrase : les veines d'un parquet s'effacent a trois metres.
 			// Sans la variable : le filtrage d'avant, au bit. (PERIME depuis le 19/12 : voir ci-dessous, 16 par defaut.)
-			// (19/12/2026, rendu-tr-socle-13) L'ANISOTROPIE 16 PAR DEFAUT (ordre de Rodolf du 16/12, « anisotropie 16 » dans le
+			// (19/12/2026) L'ANISOTROPIE 16 PAR DEFAUT (ordre de Rodolf du 16/12, « anisotropie 16 » dans le
 			// socle) : sans la variable, k = 16 ; NK_ANISOTROPIE=<k> la regle encore (1 : le filtrage d'avant, au bit) ;
 			// k est borne par la capacite de la carte (Vulkan sans samplerAnisotropy, OpenGL ES ou WebGL sans l'extension : 1).
 			// NK_ANISOTROPIE_AVANT=1 : la regle d'avant (sans la variable, pas d'anisotropie), la contre-epreuve.
@@ -108,9 +108,9 @@ namespace nkentseu {
 				}
 				if (k > 16u)
 					k = 16u;
-				const uint32 kCarte = mDevice->GetCaps().maxSamplerAnisotropy;
-				if (k > kCarte)
-					k = kCarte;
+				const uint32 kMap = mDevice->GetCaps().maxSamplerAnisotropy;
+				if (k > kMap)
+					k = kMap;
 				if (k >= 2u)
 					sdMat.maxAnisotropy = (float32)k;
 			}
@@ -133,7 +133,7 @@ namespace nkentseu {
 				TemplateEntry &e = pair.Second;
 				if (e.pipeline.IsValid())
 					mDevice->DestroyPipeline(e.pipeline);
-				// (cour-temps-reel-11) les passes de l'eau, compilees a la demande
+				// les passes de l'eau, compilees a la demande
 				for (int32 p = 0; p < 2; ++p)
 					if (e.pipelineEau[p].IsValid())
 						mDevice->DestroyPipeline(e.pipelineEau[p]);
@@ -249,10 +249,10 @@ namespace nkentseu {
 			// PBR de passage recoit « detail » (connu : aucun bandeau attendu) puis « canal_banc_inconnu » (le bandeau
 			// attendu) par la VRAIE porte SetTexture ; le journal tranche. Sans la variable : rien.
 			if (env::GetEnvVar("NK_CANAUX_TEMOIN")) {
-				if (NkMaterialInstance *temoin = CreateInstance(mTmplPBR)) {
-					temoin->SetTexture("detail", NkTexHandle{});
-					temoin->SetTexture("canal_banc_inconnu", NkTexHandle{});
-					DestroyInstance(temoin);
+				if (NkMaterialInstance *control = CreateInstance(mTmplPBR)) {
+					control->SetTexture("detail", NkTexHandle{});
+					control->SetTexture("canal_banc_inconnu", NkTexHandle{});
+					DestroyInstance(control);
 				}
 				logger.Info("[NkMaterialSystem] temoin des canaux : « detail » puis « canal_banc_inconnu » poses\n");
 			}
@@ -286,7 +286,7 @@ namespace nkentseu {
 					mDevice->DestroyPipeline(e.pipeline);
 				if (e.pipelineWire.IsValid())
 					mDevice->DestroyPipeline(e.pipelineWire);
-				// (cour-temps-reel-11) les passes de l'eau suivent leur gabarit
+				// les passes de l'eau suivent leur gabarit
 				for (int32 p = 0; p < 2; ++p) {
 					if (e.pipelineEau[p].IsValid())
 						mDevice->DestroyPipeline(e.pipelineEau[p]);
@@ -356,7 +356,7 @@ namespace nkentseu {
 				uboBytes = sizeof(NkLayeredParams);
 			else if (matType == NkMaterialType::NK_MaterialType_Layered_V1)
 				uboBytes = sizeof(NkLayeredV1Params);
-			// (07/12/2026, rendu-dessine-1) NkToonParams passe a 256 octets (palette, encre,
+			// (07/12/2026) NkToonParams passe a 256 octets (palette, encre,
 			// decoupe) : le UBO des types Toon suit, sinon l'ecriture et la plage de 256
 			// deborderaient un tampon de 96. Ancien commentaire : « 96 B, suffit Toon/Anime aussi ».
 			else if (matType == NkMaterialType::NK_MaterialType_Toon || matType == NkMaterialType::NK_MaterialType_Toon_Ink ||
@@ -516,7 +516,7 @@ namespace nkentseu {
 					case NK_ToonOverrideBit_Outline:
 						child->mToon.outlineWidth = mToon.outlineWidth;
 						child->mToon.outlineColor = mToon.outlineColor;
-						child->mOutlineDemande = mOutlineDemande;
+						child->mOutlineRequested = mOutlineRequested;
 						break;
 					case NK_ToonOverrideBit_Rim:
 						child->mToon.rimIntensity = mToon.rimIntensity;
@@ -531,13 +531,13 @@ namespace nkentseu {
 					case NK_ToonOverrideBit_Bands:
 						child->mToon.bands = mToon.bands;
 						break;
-					case NK_ToonOverrideBit_Dessin: // (07/12/2026, rendu-dessine-1)
+					case NK_ToonOverrideBit_Dessin: // (07/12/2026)
 						child->mToon.dessin = mToon.dessin;
-						child->mToon.encre = mToon.encre;
+						child->mToon.ink = mToon.ink;
 						for (uint32 k = 0; k < 8u; ++k)
 							child->mToon.palette[k] = mToon.palette[k];
 						break;
-					case NK_TOON_O_INDIRECT: // (26/12/2026) la lumiere indirecte des aplats
+					case NK_ToonOverrideBit_Indirect: // (26/12/2026) la lumiere indirecte des aplats
 						child->mToon.indirect = mToon.indirect;
 						break;
 					default:
@@ -740,14 +740,14 @@ namespace nkentseu {
 				// au moteur ce qu'il lie : la texture demandee, ou le blanc 1x1 de
 				// repli. Un seul releve suffit.
 				{
-					static bool sDitAlbedo = false;
-					if (!sDitAlbedo) {
-						sDitAlbedo = true;
-						const NkTextureHandle blanc = texLib->GetRHIHandle(texLib->GetWhite1x1());
+					static bool sAlbedoReported = false;
+					if (!sAlbedoReported) {
+						sAlbedoReported = true;
+						const NkTextureHandle white = texLib->GetRHIHandle(texLib->GetWhite1x1());
 						logger.Info("[NkMaterialSystem] canal albedo lie : id={0} (blanc 1x1 = id={1}) "
 									"-> {2}\n",
-									albedoTex.id, blanc.id,
-									(albedoTex.id == blanc.id) ? "REPLI BLANC : rien n'a ete pose sur « albedo »"
+									albedoTex.id, white.id,
+									(albedoTex.id == white.id) ? "REPLI BLANC : rien n'a ete pose sur « albedo »"
 															   : "une texture est bien posee sur « albedo »");
 					}
 				}
@@ -810,7 +810,7 @@ namespace nkentseu {
 				fillTex(3, NK_MATBIND_ORM, ormTex);
 				fillTex(4, NK_MATBIND_EMISSIVE, emissiveTex);
 				fillTex(5, NK_MATBIND_HEIGHT, heightTex);
-				fillTex(6, LiaisonMasqueCouches(), maskTex); // (15/12/2026) etait NK_MATBIND_LAYER_MASK : la meme, sauf mutant
+				fillTex(6, LayerMaskBinding(), maskTex); // (15/12/2026) etait NK_MATBIND_LAYER_MASK : la meme, sauf mutant
 				fillTex(7, NK_MATBIND_DETAIL, detailTex);
 				mDevice->UpdateDescriptorSets(writes, 8);
 				inst->MarkClean();
@@ -840,9 +840,9 @@ namespace nkentseu {
 			return tmplEntry && tmplEntry->desc.queue == NkRenderQueue::NK_RenderQueue_Transparent;
 		}
 
-		// (06/12/2026, cour-temps-reel-11) L'EAU EN DEUX PASSES : voir la declaration (NkMaterialSystem.h).
-		bool NkMaterialSystem::InstanceEauDeuxPasses(NkMaterialInstance *inst) {
-			return inst && inst->mEauDeuxPasses && InstanceWantsOwnBlend(inst);
+		// (06/12/2026) L'EAU EN DEUX PASSES : voir la declaration (NkMaterialSystem.h).
+		bool NkMaterialSystem::InstanceWaterTwoPasses(NkMaterialInstance *inst) {
+			return inst && inst->mWaterTwoPasses && InstanceWantsOwnBlend(inst);
 		}
 
 		bool NkMaterialSystem::BindEauPasse(NkICommandBuffer *cmd, NkMaterialInstance *inst, int32 passe) {
@@ -880,7 +880,7 @@ namespace nkentseu {
 			// ne l'arme pas : NKCraft et NkMaterialLibrary l'appellent sur leurs
 			// Toon, qui gardent ainsi leur seul contour d'ecran (fwidth de N,
 			// toon.frag), sans trait double ni changement d'image.
-			if (!inst->mOutlineDemande)
+			if (!inst->mOutlineRequested)
 				return 0.f;
 			const float32 w = inst->GetToon().outlineWidth;
 			return w > 0.f ? w : 0.f;
@@ -893,7 +893,7 @@ namespace nkentseu {
 			return {c.x, c.y, c.z};
 		}
 
-		float32 NkMaterialSystem::InstanceEncrePx(NkMaterialInstance *inst) {
+		float32 NkMaterialSystem::InstanceInkPx(NkMaterialInstance *inst) {
 			if (!inst || GetTemplateType(inst->mTemplate) != NkMaterialType::NK_MaterialType_Toon)
 				return 0.f;
 			const float32 w = inst->GetToon().dessin.z;
@@ -941,7 +941,7 @@ namespace nkentseu {
 			//   3. sources inline vertSrcVK/fragSrcVK (cas NK_CUSTOM)
 			//   4. skip → template param-only, aucun rendu direct
 			::nkentseu::NkShaderHandle sh = t.shaderHandle;
-			// (06/12/2026, cour-temps-reel-11) UNE PASSE DE L'EAU : son propre nuanceur (Resources/NKRenderer/Shaders/
+			// (06/12/2026) UNE PASSE DE L'EAU : son propre nuanceur (Resources/NKRenderer/Shaders/
 			// EauTransmission ou EauSurface), jamais celui du gabarit, qui reste tel quel (t.shaderHandle n'est pas touche)
 			if (passeEau >= 0) {
 				sh = {};
@@ -1049,7 +1049,7 @@ namespace nkentseu {
 			// par gabarit, chantier a part.
 			if (queueTrans)
 				pd.rasterizer.cullMode = nkentseu::NkCullMode::NK_CullMode_Back;
-			// (06/12/2026, cour-temps-reel-11) LES DEUX PASSES DE L'EAU (BindEauPasse ; rien ne change sinon) :
+			// (06/12/2026) LES DEUX PASSES DE L'EAU (BindEauPasse ; rien ne change sinon) :
 			//   0 EauTransmission : fond x T par canal (source x 0 + destination x couleur source), l'alpha de la
 			//     cible garde ; la profondeur testee et ecrite comme le Verre ;
 			//   1 EauSurface : + F x ciel + soleil (un + un), l'alpha garde ; profondeur testee en « inferieur ou
@@ -1058,7 +1058,7 @@ namespace nkentseu {
 				NkBlendAttachment b;
 				b.blendEnable = true;
 				b.srcColor = passeEau == 0 ? NkBlendFactor::NK_BlendFactor_Zero : NkBlendFactor::NK_BlendFactor_One;
-				// (08/12/2026, cour-temps-reel-21, decision du coordinateur) passe 1 : destination x (1 - alpha source) au
+				// (08/12/2026, decision du coordinateur) passe 1 : destination x (1 - alpha source) au
 				// lieu de x 1. Neutre au bit tant que EauSurface ecrit alpha 0 (ce qu'elle fait) ; ouvre a la surface le
 				// droit de doser le dessous (E-1 : reflets masques par la houle qui rentrent dans l'eau). Ligne d'avant :
 				// b.dstColor = passeEau == 0 ? NkBlendFactor::NK_BlendFactor_Src_Color : NkBlendFactor::NK_BlendFactor_One;
@@ -1072,8 +1072,8 @@ namespace nkentseu {
 					pd.depthStencil.depthWriteEnable = false;
 				}
 			}
-			// (28/11/2026, noge-realisme-2) la couverture alpha du feuillage (SetFeuillageCouverture, NkMaterialSystem.h)
-			if (mFeuillageCouverture && t.desc.type == NkMaterialType::NK_MaterialType_Foliage && !queueTrans && !forceWireframe)
+			// (28/11/2026) la couverture alpha du feuillage (SetFoliageCoverage, NkMaterialSystem.h)
+			if (mFoliageCoverage && t.desc.type == NkMaterialType::NK_MaterialType_Foliage && !queueTrans && !forceWireframe)
 				pd.blend.alphaToCoverage = true;
 
 			// LA PROFONDEUR RESTE ECRITE, meme en file transparente. Couper
@@ -1226,13 +1226,13 @@ namespace nkentseu {
 
 		NkMaterialInstance *NkMaterialInstance::SetHullOutline(float32 w, NkVec3f c) {
 			SetOutline(w, c);
-			mOutlineDemande = w > 0.f;
+			mOutlineRequested = w > 0.f;
 			return this;
 		}
 
-		// (06/12/2026, cour-temps-reel-11) voir la declaration (NkMaterialSystem.h)
-		NkMaterialInstance *NkMaterialInstance::SetEauDeuxPasses(bool b) {
-			mEauDeuxPasses = b;
+		// (06/12/2026) voir la declaration (NkMaterialSystem.h)
+		NkMaterialInstance *NkMaterialInstance::SetWaterTwoPasses(bool b) {
+			mWaterTwoPasses = b;
 			return this;
 		}
 
@@ -1267,15 +1267,15 @@ namespace nkentseu {
 			return this;
 		}
 
-		// ── RENDU DESSINE (07/12/2026, rendu-dessine-1) ─────────────────────
-		NkMaterialInstance *NkMaterialInstance::SetToonPalette(const float32 *seuils, const NkVec3f *couleurs, uint32 n) {
-			if (!seuils || !couleurs)
+		// ── RENDU DESSINE (07/12/2026) ─────────────────────
+		NkMaterialInstance *NkMaterialInstance::SetToonPalette(const float32 *seuils, const NkVec3f *colors, uint32 n) {
+			if (!seuils || !colors)
 				n = 0;
 			if (n > 8u)
 				n = 8u;
 			for (uint32 k = 0; k < 8u; ++k) {
 				if (k < n)
-					mToon.palette[k] = {couleurs[k].x, couleurs[k].y, couleurs[k].z, seuils[k]};
+					mToon.palette[k] = {colors[k].x, colors[k].y, colors[k].z, seuils[k]};
 				else
 					mToon.palette[k] = {0.f, 0.f, 0.f, 2.f}; // seuil hors d'atteinte : jamais choisie
 			}
@@ -1284,17 +1284,17 @@ namespace nkentseu {
 			return this;
 		}
 
-		NkMaterialInstance *NkMaterialInstance::SetEncre(float32 largeurPx, NkVec3f couleur, float32 interieurPx) {
-			mToon.dessin.z = largeurPx > 0.f ? largeurPx : 0.f;
-			mToon.dessin.w = (largeurPx > 0.f && interieurPx > 0.f) ? interieurPx : 0.f;
-			// (07/12/2026, rendu-dessine-2) encre.a porte l'option « couleurs exactes » (SetCouleursExactes) : gardee.
-			mToon.encre = {couleur.x, couleur.y, couleur.z, mToon.encre.w};
+		NkMaterialInstance *NkMaterialInstance::SetInk(float32 widthPx, NkVec3f color, float32 innerPx) {
+			mToon.dessin.z = widthPx > 0.f ? widthPx : 0.f;
+			mToon.dessin.w = (widthPx > 0.f && innerPx > 0.f) ? innerPx : 0.f;
+			// (07/12/2026) encre.a porte l'option « couleurs exactes » (SetExactColors) : gardee.
+			mToon.ink = {color.x, color.y, color.z, mToon.ink.w};
 			MarkToonChanged(NK_ToonOverrideBit_Dessin);
 			return this;
 		}
 
-		NkMaterialInstance *NkMaterialInstance::SetCouleursExactes(bool oui) {
-			mToon.encre.w = oui ? 2.f : 1.f;
+		NkMaterialInstance *NkMaterialInstance::SetExactColors(bool oui) {
+			mToon.ink.w = oui ? 2.f : 1.f;
 			MarkToonChanged(NK_ToonOverrideBit_Dessin);
 			return this;
 		}
@@ -1308,12 +1308,12 @@ namespace nkentseu {
 				mToon.indirect = {(float32)mode, gainProbes > 0.f ? gainProbes : 0.f,
 								  constantLevel > 0.f ? constantLevel : 0.f, 0.f};
 			}
-			MarkToonChanged(NK_TOON_O_INDIRECT);
+			MarkToonChanged(NK_ToonOverrideBit_Indirect);
 			return this;
 		}
 
-		NkMaterialInstance *NkMaterialInstance::SetDecoupeAlpha(float32 seuil) {
-			mToon.dessin.y = seuil > 0.f ? (seuil < 1.f ? seuil : 1.f) : 0.f;
+		NkMaterialInstance *NkMaterialInstance::SetAlphaCutout(float32 threshold) {
+			mToon.dessin.y = threshold > 0.f ? (threshold < 1.f ? threshold : 1.f) : 0.f;
 			MarkToonChanged(NK_ToonOverrideBit_Dessin);
 			return this;
 		}
@@ -1412,24 +1412,24 @@ namespace nkentseu {
 			{
 				// (20/11/2026, trr16) + « detail » : lu par la liaison (GetTexOr("detail"), le micro-relief de la peau) --
 				// le bandeau qu'il levait etait une fausse alarme (constat de l'agent NKAvatar)
-				static const char *const kConnus[] = {"albedo", "normal", "orm",	"emissive",
+				static const char *const kKnown[] = {"albedo", "normal", "orm",	"emissive",
 													  "height", "mask",	  "matcap", "detail"};
-				bool connu = false;
-				for (uint32 i = 0; i < (uint32)(sizeof(kConnus) / sizeof(kConnus[0])); ++i)
-					if (n == kConnus[i]) {
-						connu = true;
+				bool known = false;
+				for (uint32 i = 0; i < (uint32)(sizeof(kKnown) / sizeof(kKnown[0])); ++i)
+					if (n == kKnown[i]) {
+						known = true;
 						break;
 					}
-				if (!connu) {
-					static NkVector<NkString> sDeja;
-					bool dit = false;
-					for (uint32 i = 0; i < (uint32)sDeja.Size(); ++i)
-						if (sDeja[i] == n) {
-							dit = true;
+				if (!known) {
+					static NkVector<NkString> sAlready;
+					bool reported = false;
+					for (uint32 i = 0; i < (uint32)sAlready.Size(); ++i)
+						if (sAlready[i] == n) {
+							reported = true;
 							break;
 						}
-					if (!dit) {
-						sDeja.PushBack(n);
+					if (!reported) {
+						sAlready.PushBack(n);
 						logger.Warn("[NkMaterialSystem] canal de texture INCONNU : « {0} ». Il sera "
 									"stocke mais JAMAIS LU -- le materiau retombera sur le blanc 1x1. "
 									"Canaux lus : albedo, normal, orm, emissive, height, mask, matcap, detail. "

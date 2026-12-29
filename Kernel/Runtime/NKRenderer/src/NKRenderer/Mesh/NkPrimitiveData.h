@@ -52,7 +52,7 @@ namespace nkentseu {
 		 *        « sphere », « icosphere », « plane », « quad », « cylinder », « cone », « capsule ».
 		 * @return false pour un nom inconnu (rien n'est ecrit).
 		 */
-		bool NkBuildPrimitiveData(const char *nom, NkVector<NkVertex3D> &verts, NkVector<uint32> &idx);
+		bool NkBuildPrimitiveData(const char *name, NkVector<NkVertex3D> &verts, NkVector<uint32> &idx);
 
 	} // namespace renderer
 } // namespace nkentseu

@@ -68,14 +68,14 @@ namespace nkentseu {
 			NkArchive arc;
 			arc.SetString("role", roleName.View());
 
-			NkVector<NkArchive> traitArr;
+			NkVector<NkArchive> strokeArr;
 			for (nk_size i = 0; i < traits.Size(); ++i) {
 				NkArchive t;
 				t.SetString("name", traits[i].name.View());
 				t.SetFloat32("value", traits[i].value);
-				traitArr.PushBack(t);
+				strokeArr.PushBack(t);
 			}
-			arc.SetObjectArray("traits", traitArr);
+			arc.SetObjectArray("traits", strokeArr);
 
 			NkArchive emo;
 			emo.SetString("primary", NkStringView(NkEmotionToString(emotion)));
@@ -113,13 +113,13 @@ namespace nkentseu {
 			(void)arc.GetString("role", roleName);
 
 			traits.Clear();
-			NkVector<NkArchive> traitArr;
-			if (arc.GetObjectArray("traits", traitArr)) {
-				for (nk_size i = 0; i < traitArr.Size(); ++i) {
+			NkVector<NkArchive> strokeArr;
+			if (arc.GetObjectArray("traits", strokeArr)) {
+				for (nk_size i = 0; i < strokeArr.Size(); ++i) {
 					NkPersonalityTrait t;
-					(void)traitArr[i].GetString("name", t.name);
+					(void)strokeArr[i].GetString("name", t.name);
 					float32 v = 0.f;
-					(void)traitArr[i].GetFloat32("value", v);
+					(void)strokeArr[i].GetFloat32("value", v);
 					t.value = v;
 					traits.PushBack(t);
 				}
@@ -249,15 +249,15 @@ namespace nkentseu {
 				return false;
 
 			// traits[] (optionnel) : chaque element {name:string non vide, value:[0,1]}
-			NkVector<NkArchive> traitArr;
-			if (arc.GetObjectArray("traits", traitArr)) {
-				for (nk_size i = 0; i < traitArr.Size(); ++i) {
+			NkVector<NkArchive> strokeArr;
+			if (arc.GetObjectArray("traits", strokeArr)) {
+				for (nk_size i = 0; i < strokeArr.Size(); ++i) {
 					NkString tn;
-					if (!traitArr[i].GetString("name", tn) || tn.Empty()) {
+					if (!strokeArr[i].GetString("name", tn) || tn.Empty()) {
 						outError = NkString::Fmtf("traits[%zu].name manquant ou vide", (nk_size)i);
 						return false;
 					}
-					if (!GetF32InRange(traitArr[i], "value", 0.f, 1.f, tmp, outError)) {
+					if (!GetF32InRange(strokeArr[i], "value", 0.f, 1.f, tmp, outError)) {
 						outError = NkString::Fmtf("traits[%zu].%s", (nk_size)i, outError.CStr());
 						return false;
 					}

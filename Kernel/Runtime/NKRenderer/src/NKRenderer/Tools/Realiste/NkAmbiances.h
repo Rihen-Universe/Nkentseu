@@ -21,7 +21,7 @@
 //  le soleil (direction, couleur, force), le ciel (trouble, luminosite vue), les
 //  lampes (eteintes le jour, allumees le soir et la nuit : l'ambiance « jour » ou
 //  « soir » de la description), l'exposition (la cle de l'automatique) et
-//  l'etalonnage (contraste, saturation, chaleur : NkFinition). Le traceur et le
+//  l'etalonnage (contraste, saturation, chaleur : NkFinish). Le traceur et le
 //  temps reel recoivent les memes valeurs : ligne de liste `ambiance_prereglage
 //  <nom>` (les lignes suivantes peuvent encore corriger), boutons du panneau Rendu.
 // =============================================================================
@@ -35,7 +35,7 @@ namespace nkentseu {
 		 * @brief Une ambiance préréglée : soleil, ciel, lampes, exposition et étalonnage posés ensemble.
 		 */
 		struct NkAmbiance {
-				const char *nom;		  ///< « jour », « couchant », « nuit », « chaude », « froide »
+				const char *name;		  ///< « jour », « couchant », « nuit », « chaude », « froide »
 				const char *libelle;	  ///< le bouton
 				float32 soleilAz, soleilEl; ///< degres (la convention de la liste : `soleil <az> <el> <force>`)
 				float32 soleilForce;	  ///< temps reel
@@ -45,20 +45,20 @@ namespace nkentseu {
 				float32 cielAffiche;	  ///< luminosite du ciel VU (temps reel)
 				const char *ambianceDesc; ///< « jour » (lampes eteintes) ou « soir » (lampes allumees) de la description
 				bool soleil;			  ///< faux : la nuit
-				float32 cle;			  ///< cle de l'exposition automatique
-				float32 contraste, saturation, chaleur; ///< l'etalonnage (NkFinition)
+				float32 key;			  ///< cle de l'exposition automatique
+				float32 contraste, saturation, chaleur; ///< l'etalonnage (NkFinish)
 				/// (13/11) le MINIMUM d'echantillons par pixel du traceur (0 : celui de la liste). La nuit, toute la
 				/// lumiere vient de petites lampes : mesure (sejour, 960x540, contre 2048 ech.) erreur basse frequence
 				/// 128 ech. 0,079 ; 256 : 0,052 ; 512 : 0,026 -- 32 candidates de lampes au lieu de 8 n'y gagnaient rien
 				/// (0,083 a 128 ech., trois fois plus lent : les lampes tirees sont surtout dans d'autres pieces)
-				int32 sppMinTraceur;
+				int32 tracerMinSpp;
 		};
 
 		/**
 		 * @brief Le nombre d'ambiances préréglées.
 		 * @return Le nombre d'ambiances.
 		 */
-		int32 NkAmbianceNombre();
+		int32 NkAmbienceCount();
 		/**
 		 * @brief Une ambiance par son indice.
 		 * @param k L'indice, ramené dans les bornes.
@@ -67,10 +67,10 @@ namespace nkentseu {
 		const NkAmbiance &NkAmbianceDe(int32 k);
 		/**
 		 * @brief l'index de l'ambiance nommee.
-		 * @param nom Le nom cherché.
+		 * @param name Le nom cherché.
 		 * @return L'indice, ou -1 si le nom est inconnu.
 		 */
-		int32 NkAmbianceIndex(const char *nom);
+		int32 NkAmbianceIndex(const char *name);
 
 	} // namespace renderer
 } // namespace nkentseu

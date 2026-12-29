@@ -190,15 +190,32 @@ namespace nkentseu {
 		ComPtr<ID3D11Device> dev;
 		ComPtr<ID3D11DeviceContext> ctx;
 
+		// (23/12/2026) LE LEVIER NK_DX11_WARP, meme regle que NKRHI (NkDirectX11Device.cpp).
+		// Avec NK_DX11_WARP=1 (exactement), le peripherique est cree DIRECTEMENT en WARP (le
+		// rasteriseur logiciel de Windows, sur le processeur) : aucun adaptateur materiel n'est enumere ni ouvert. Sert
+		// a peindre une fenetre NKCanvas quand la carte est prise (Ilyana). Sans la variable (ou toute autre valeur) :
+		// le chemin d'avant, inchange (WARP n'y reste qu'un repli). Le nom de l'adaptateur est journalise plus bas.
+		// GetEnvironmentVariableA rend 1 pour « 1 » ; pour une valeur plus longue que le tampon, la taille demandee (> 1).
+		char warpBuffer[4] = {};
+		const DWORD warpLength = GetEnvironmentVariableA("NK_DX11_WARP", warpBuffer, sizeof(warpBuffer));
+		const bool forceWarp = (warpLength == 1 && warpBuffer[0] == '1');
+
 		ComPtr<IDXGIFactory6> pickFactory;
-		CreateDXGIFactory2(dx11.debugDevice ? DXGI_CREATE_FACTORY_DEBUG : 0, IID_PPV_ARGS(&pickFactory));
 		ComPtr<IDXGIAdapter1> selectedAdapter;
 		DXGI_ADAPTER_DESC1 selectedDesc{};
 		uint32 selectedIndex = UINT32_MAX;
-		PickDx11Adapter(pickFactory.Get(), d, dx11, selectedAdapter, selectedDesc, selectedIndex);
+		// Avant le levier, sans condition (sous le levier, ni fabrique d'enumeration ni choix d'adaptateur) :
+		// CreateDXGIFactory2(dx11.debugDevice ? DXGI_CREATE_FACTORY_DEBUG : 0, IID_PPV_ARGS(&pickFactory));
+		// PickDx11Adapter(pickFactory.Get(), d, dx11, selectedAdapter, selectedDesc, selectedIndex);
+		if (!forceWarp) {
+			CreateDXGIFactory2(dx11.debugDevice ? DXGI_CREATE_FACTORY_DEBUG : 0, IID_PPV_ARGS(&pickFactory));
+			PickDx11Adapter(pickFactory.Get(), d, dx11, selectedAdapter, selectedDesc, selectedIndex);
+		}
 
-		// Type driver : si on a un adapter explicite -> UNKNOWN, sinon HARDWARE.
-		const D3D_DRIVER_TYPE drvType = selectedAdapter ? D3D_DRIVER_TYPE_UNKNOWN : D3D_DRIVER_TYPE_HARDWARE;
+		// Type driver : sous le levier -> WARP ; si on a un adapter explicite -> UNKNOWN, sinon HARDWARE.
+		// Avant le levier : selectedAdapter ? D3D_DRIVER_TYPE_UNKNOWN : D3D_DRIVER_TYPE_HARDWARE;
+		const D3D_DRIVER_TYPE drvType =
+			forceWarp ? D3D_DRIVER_TYPE_WARP : (selectedAdapter ? D3D_DRIVER_TYPE_UNKNOWN : D3D_DRIVER_TYPE_HARDWARE);
 
 		HRESULT hr = E_FAIL;
 		for (uint32 i = 0; i < ARRAYSIZE(attempts); ++i) {
@@ -238,6 +255,18 @@ namespace nkentseu {
 		DXGI_ADAPTER_DESC adpDesc = {};
 		dxgiAdp->GetDesc(&adpDesc);
 		mData.vramMB = (uint32)(adpDesc.DedicatedVideoMemory / (1024 * 1024));
+		// Le nom de l'adaptateur REELLEMENT retenu par le peripherique (« Microsoft Basic Render
+		// Driver », VendorId 0x1414, sous WARP) : la preuve du levier NK_DX11_WARP au journal, dans les deux cas, au
+		// meme format que NKRHI. Lecture seule, aucun effet sur le rendu.
+		{
+			char adapterName[128] = {};
+			for (uint32 c = 0; c + 1 < sizeof(adapterName) && adpDesc.Description[c] != 0; ++c) {
+				const WCHAR w = adpDesc.Description[c];
+				adapterName[c] = (w >= 0x20 && w < 0x7F) ? static_cast<char>(w) : '?';
+			}
+			NK_DX11_LOG("Adaptateur : %s (VendorId 0x%04X ; levier NK_DX11_WARP %s)\n", adapterName,
+						(unsigned)adpDesc.VendorId, forceWarp ? "1" : "absent");
+		}
 		if (selectedAdapter) {
 			// (27/11/2026) Le NOM de la carte retenue, en clair : une mesure de budget doit dire sur quelle carte
 			// elle tourne (l'integree ou la dediee) ; vendor 0x8086 = Intel, 0x10DE = NVIDIA, 0x1002 = AMD.
@@ -278,7 +307,7 @@ namespace nkentseu {
 		return true;
 	}
 
-	// (03/12/2026, antialiasing-1) Le lissage change en cours de route : la cible multi-echantillonnee est refaite au
+	// (03/12/2026) Le lissage change en cours de route : la cible multi-echantillonnee est refaite au
 	// nouveau nombre (CreateRenderTargets le borne a ce que la carte offre), le tampon de la chaine reste le meme.
 	int32 NkDX11Context::ChangeSamples(uint32 samples) {
 		if (!mIsValid)
@@ -364,7 +393,7 @@ namespace nkentseu {
 	}
 
 	namespace {
-		/// (28/11/2026, nkora-plantage-07) Le nom d'une raison de GetDeviceRemovedReason (les codes DXGI courants).
+		/// (28/11/2026) Le nom d'une raison de GetDeviceRemovedReason (les codes DXGI courants).
 		const char *LossReasonName(HRESULT hr) {
 			switch (static_cast<unsigned>(hr)) {
 				case 0x00000000u:
@@ -383,7 +412,7 @@ namespace nkentseu {
 					return "raison inconnue";
 			}
 		}
-		/// (nkora-plantage-07) NK_SIMULER_PERTE_PERIPHERIQUE=N : a la N-ieme presentation du processus, la perte est
+		/// NK_SIMULER_PERTE_PERIPHERIQUE=N : a la N-ieme presentation du processus, la perte est
 		/// SIMULEE (HandleDeviceLost, comme un vrai DXGI_ERROR_DEVICE_REMOVED) : le chemin de reprise se met au banc sans
 		/// toucher au pilote (on libere notre propre peripherique, comme a la fermeture). Une seule fois par processus.
 		int32 gPresentations = 0;
@@ -402,7 +431,7 @@ namespace nkentseu {
 	} // namespace
 
 	void NkDX11Context::HandleDeviceLost() {
-		// (28/11/2026, nkora-plantage-07) LA RAISON, avant de lacher le peripherique : sans elle, « Device lost » ne dit
+		// (28/11/2026) LA RAISON, avant de lacher le peripherique : sans elle, « Device lost » ne dit
 		// ni qui ni pourquoi (journal de Rodolf du 28/11, 17:30:40). Ce contexte ne reprend rien lui-meme : il se marque
 		// invalide ; c'est NkCanvasApp qui voit IsValid() faux et recree la cible UNE fois (puis les textures).
 		// Avant : NK_DX11_ERR("Device lost -- attempting recovery\n") (rien n'etait tente).
@@ -510,7 +539,7 @@ namespace nkentseu {
 	}
 
 	NkGraphicsApi NkDX11Context::GetApi() const {
-		return NkGraphicsApi::NK_GFX_API_DX11;
+		return NkGraphicsApi::NK_GraphicsApi_DX11;
 	}
 
 	NkContextDesc NkDX11Context::GetDesc() const {
@@ -527,7 +556,7 @@ namespace nkentseu {
 
 	NkContextInfo NkDX11Context::GetInfo() const {
 		NkContextInfo i;
-		i.api = NkGraphicsApi::NK_GFX_API_DX11;
+		i.api = NkGraphicsApi::NK_GraphicsApi_DX11;
 		i.renderer = mData.renderer;
 		i.vendor = mData.vendor;
 		i.version = "DirectX 11.1";

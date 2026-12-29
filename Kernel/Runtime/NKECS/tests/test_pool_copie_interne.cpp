@@ -25,29 +25,29 @@ using nkentseu::NkPrintln;
 using namespace nkentseu::ecs;
 
 struct Fragile {
-	int32 valeur = 0;
+	int32 value = 0;
 	Fragile() = default;
 	Fragile(const Fragile &o) = default;
-	Fragile(Fragile &&o) noexcept : valeur(o.valeur) {
+	Fragile(Fragile &&o) noexcept : value(o.value) {
 	}
 	Fragile &operator=(const Fragile &) = default;
 	~Fragile() {
-		valeur = -1; // une valeur détruite se reconnaît
+		value = -1; // une valeur détruite se reconnaît
 	}
 	// NkTypeRegistry (SwapAt) appelle swap(a, b) sans qualification : un type non trivial doit le fournir.
 	friend void swap(Fragile &a, Fragile &b) noexcept {
-		const int32 t = a.valeur;
-		a.valeur = b.valeur;
-		b.valeur = t;
+		const int32 t = a.value;
+		a.value = b.value;
+		b.value = t;
 	}
 };
 NK_COMPONENT(Fragile)
 
-static int32 g_echecs = 0;
-static void Verifier(const char *nom, bool ok) {
-	NkPrintln("{} : {}", nom, ok ? "OK" : "ECHEC");
+static int32 g_failures = 0;
+static void Check(const char *name, bool ok) {
+	NkPrintln("{} : {}", name, ok ? "OK" : "ECHEC");
 	if (!ok) {
-		++g_echecs;
+		++g_failures;
 	}
 }
 
@@ -58,21 +58,21 @@ int main() {
 	{
 		NkComponentPool pool(meta);
 		pool.PushDefault();
-		pool.AtTyped<Fragile>(0)->valeur = 42;
+		pool.AtTyped<Fragile>(0)->value = 42;
 		while (pool.Size() < pool.Capacity()) {
 			pool.PushDefault();
 		}
-		const uint32 ligne = pool.PushCopy(pool.At(0));
-		Verifier("c1 copie interne, réserve pleine", pool.AtTyped<Fragile>(ligne)->valeur == 42);
-		Verifier("c1 la ligne 0 est intacte", pool.AtTyped<Fragile>(0)->valeur == 42);
+		const uint32 line = pool.PushCopy(pool.At(0));
+		Check("c1 copie interne, réserve pleine", pool.AtTyped<Fragile>(line)->value == 42);
+		Check("c1 la ligne 0 est intacte", pool.AtTyped<Fragile>(0)->value == 42);
 	}
 	// c2 : réserve non pleine.
 	{
 		NkComponentPool pool(meta);
 		pool.PushDefault();
-		pool.AtTyped<Fragile>(0)->valeur = 42;
-		const uint32 ligne = pool.PushCopy(pool.At(0));
-		Verifier("c2 copie interne, place disponible", pool.AtTyped<Fragile>(ligne)->valeur == 42);
+		pool.AtTyped<Fragile>(0)->value = 42;
+		const uint32 line = pool.PushCopy(pool.At(0));
+		Check("c2 copie interne, place disponible", pool.AtTyped<Fragile>(line)->value == 42);
 	}
 	// c3 : source extérieure, réserve pleine.
 	{
@@ -81,22 +81,22 @@ int main() {
 		while (pool.Size() < pool.Capacity()) {
 			pool.PushDefault();
 		}
-		Fragile modele;
-		modele.valeur = 7;
-		const uint32 ligne = pool.PushCopy(&modele);
-		Verifier("c3 source extérieure, réserve pleine", pool.AtTyped<Fragile>(ligne)->valeur == 7);
+		Fragile pattern;
+		pattern.value = 7;
+		const uint32 line = pool.PushCopy(&pattern);
+		Check("c3 source extérieure, réserve pleine", pool.AtTyped<Fragile>(line)->value == 7);
 	}
 	// c4 : PushMove depuis une ligne de la réserve pleine (même garde).
 	{
 		NkComponentPool pool(meta);
 		pool.PushDefault();
-		pool.AtTyped<Fragile>(0)->valeur = 42;
+		pool.AtTyped<Fragile>(0)->value = 42;
 		while (pool.Size() < pool.Capacity()) {
 			pool.PushDefault();
 		}
-		const uint32 ligne = pool.PushMove(pool.At(0));
-		Verifier("c4 déplacement interne, réserve pleine", pool.AtTyped<Fragile>(ligne)->valeur == 42);
+		const uint32 line = pool.PushMove(pool.At(0));
+		Check("c4 déplacement interne, réserve pleine", pool.AtTyped<Fragile>(line)->value == 42);
 	}
-	NkPrintln("échecs : {}", g_echecs);
-	return g_echecs == 0 ? 0 : 1;
+	NkPrintln("échecs : {}", g_failures);
+	return g_failures == 0 ? 0 : 1;
 }

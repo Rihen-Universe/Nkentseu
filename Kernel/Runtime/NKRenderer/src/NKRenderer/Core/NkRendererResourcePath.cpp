@@ -12,6 +12,10 @@
 // =============================================================================
 #include "NkRendererResourcePath.h"
 #include "NKFileSystem/NkPath.h"
+#include "NKFileSystem/NkDirectory.h" // (24/12/2026) HOME, pour le dossier des caches
+#if defined(NKENTSEU_PLATFORM_ANDROID)
+#include <sys/system_properties.h> // la contre-épreuve sur l'appareil (debug.nkrenderer.mutation)
+#endif
 
 namespace nkentseu {
 	namespace renderer {
@@ -35,8 +39,8 @@ namespace nkentseu {
 
 		const NkString &NkRendererResourceRoot() noexcept {
 			// Statique locale : initialisation unique et sure entre threads (C++11).
-			static const NkString sRacine = Chercher();
-			return sRacine;
+			static const NkString sRoot = Chercher();
+			return sRoot;
 		}
 
 		NkString NkRendererResolvePath(const NkString &relatif) noexcept {
@@ -50,12 +54,30 @@ namespace nkentseu {
 		}
 
 		NkString NkRendererResourceSearchReport() noexcept {
-			const NkString &racine = NkRendererResourceRoot();
-			if (!racine.Empty())
-				return NkString("racine trouvee par NkPath::LocateResource : ") + racine;
+			const NkString &root = NkRendererResourceRoot();
+			if (!root.Empty())
+				return NkString("racine trouvee par NkPath::LocateResource : ") + root;
 			return NkString("aucun dossier contenant Resources/NKRenderer (NkPath::LocateResource : dossier "
 							"courant, executable et parents) depuis ") +
 				   NkPath::GetExecutableDirectory().ToString();
+		}
+
+		NkString NkRendererCacheDir() noexcept {
+			const NkString exe = (NkPath::GetExecutableDirectory() / "cache").ToString();
+#if defined(NKENTSEU_PLATFORM_ANDROID)
+			// Contre-épreuve : « cacheexe » rend l'ancien dossier (non inscriptible), tout est recalculé.
+			char mutation[PROP_VALUE_MAX] = {0};
+			if (__system_property_get("debug.nkrenderer.mutation", mutation) > 0 && NkString(mutation) == "cacheexe") {
+				return exe;
+			}
+			// HOME vaut internalDataPath (/data/user/0/<paquet>/files) dès le point d'entrée ; vide ou « / » : rien
+			// de sûr, l'ancien dossier.
+			const NkString home = NkDirectory::GetHomeDirectory().ToString();
+			if (!home.Empty() && home != "/") {
+				return (NkPath(home) / "cache").ToString();
+			}
+#endif
+			return exe;
 		}
 
 	} // namespace renderer

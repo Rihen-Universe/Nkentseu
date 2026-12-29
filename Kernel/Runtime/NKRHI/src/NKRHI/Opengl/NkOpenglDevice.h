@@ -9,7 +9,7 @@
  * @brief Le dorsal OpenGL de NkIDevice (OpenGL 4.3 et plus en DSA ; 4.1 core sous macOS par doublures ; WebGL2
  *        sous Emscripten), et les accès internes que lit NkOpenGLCommandBuffer.
  * @note Toutes les commandes GL tournent sur le fil du contexte. On ne crée pas ce périphérique à la main :
- *       NkDeviceFactory::CreateForApi(NK_GFX_API_OPENGL, init).
+ *       NkDeviceFactory::CreateForApi(NK_GraphicsApi_OpenGL, init).
  * @ingroup RHIModule
  */
 #include "NKRHI/Core/NkIDevice.h"
@@ -174,7 +174,7 @@ namespace nkentseu {
 			}
 
 			NkGraphicsApi GetApi() const override {
-				return NkGraphicsApi::NK_GFX_API_OPENGL;
+				return NkGraphicsApi::NK_GraphicsApi_OpenGL;
 			}
 
 			bool IsSwapchainSrgb() const override {
@@ -320,7 +320,7 @@ namespace nkentseu {
 			uint32 mTsQuery[kTsIdx][kTsRing][2] = {};
 			bool mTsIssued[kTsIdx][kTsRing] = {};
 			uint32 mTsSlot[kTsIdx] = {};
-			bool mTsAbsentDit = false;
+			bool mTsMissingReported = false;
 			friend GLuint NkOpenglGetBufferID(NkOpenGLDevice *dev, uint64 id);
 			friend GLuint NkOpenglGetTextureID(NkOpenGLDevice *dev, uint64 id);
 			friend GLuint NkOpenglGetFBOID(NkOpenGLDevice *dev, uint64 id);
@@ -437,8 +437,8 @@ namespace nkentseu {
 					// (01/12/2026, trr19) 32 -> 40 : le tableau est INDEXE par le numero de binding ; le jeu global de
 					// NkRender3D a les bindings 32 a 35 (les reflets dans l'ecran). Au-dela : ignore (UpdateDescriptorSets,
 					// ApplyDescriptors), au lieu d'ecrire hors du tableau. Avant : `} bindings[32];`
-					static constexpr uint32 kMaxLiaisons = 40;
-					Binding bindings[kMaxLiaisons];
+					static constexpr uint32 kMaxBindings = 40;
+					Binding bindings[kMaxBindings];
 			};
 
 			// Fence GL → GLsync
@@ -506,7 +506,7 @@ namespace nkentseu {
 			// adresse. On gardait alors une EGLSurface morte.
 			uint32 mEglSurfaceGeneration = 0;
 #elif defined(NKENTSEU_PLATFORM_MACOS)
-			// Contexte NSOpenGL 4.1 core (NkOpenglContexteApple.mm). Opaques et
+			// Contexte NSOpenGL 4.1 core (NkOpenglAppleContext.mm). Opaques et
 			// RETENUS : ce header reste du C++ pur, l'Objective-C vit dans le .mm.
 			void *mNsglContexte = nullptr; // NSOpenGLContext*
 			void *mNsglFormat = nullptr;   // NSOpenGLPixelFormat*

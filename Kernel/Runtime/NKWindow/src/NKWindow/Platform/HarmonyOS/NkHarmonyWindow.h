@@ -66,7 +66,7 @@ namespace nkentseu {
 			NkSafeAreaInsets mSafeArea{};
 
 			// ── Orientation ───────────────────────────────────────────────────
-			NkScreenOrientation mOrientation = NkScreenOrientation::NK_SCREEN_ORIENTATION_AUTO;
+			NkScreenOrientation mOrientation = NkScreenOrientation::NK_ScreenOrientation_Auto;
 			// Angle courant en degrés (0=portrait, 90=landscape, 180, 270)
 			int32 mRotationDeg = 0;
 

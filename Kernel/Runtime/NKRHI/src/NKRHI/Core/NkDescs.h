@@ -1355,9 +1355,9 @@ namespace nkentseu {
 	 * @note Le périphérique copie les données ; rien n'est gardé après la construction.
 	 */
 	struct NkBlasDesc {
-			const float32 *positions = nullptr; ///< x, y, z (float32) par sommet, au pas `strideOctets`
+			const float32 *positions = nullptr; ///< x, y, z (float32) par sommet, au pas `strideBytes`
 			uint32 vertexCount = 0;
-			uint32 strideOctets = 12;
+			uint32 strideBytes = 12;
 			const uint32 *indices = nullptr; ///< trois par triangle
 			uint32 indexCount = 0;
 			bool opaque = true; ///< sans nuanceur d'impact quelconque (any-hit) : le cas du traceur

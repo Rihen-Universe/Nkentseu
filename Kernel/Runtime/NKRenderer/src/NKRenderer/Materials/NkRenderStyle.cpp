@@ -62,15 +62,15 @@ namespace nkentseu {
 
 		namespace {
 
-			float32 RugositeParDefaut(NkMatiere m) {
+			float32 DefaultRoughness(NkProcMaterial m) {
 				switch (m) {
-					case NkMatiere::NK_Matiere_Plastique:
+					case NkProcMaterial::NK_ProcMaterial_Plastic:
 						return 0.45f;
-					case NkMatiere::NK_Matiere_Metal:
+					case NkProcMaterial::NK_ProcMaterial_Metal:
 						return 0.3f;
-					case NkMatiere::NK_Matiere_Peau:
+					case NkProcMaterial::NK_ProcMaterial_Skin:
 						return 0.5f;
-					case NkMatiere::NK_Matiere_Tissu:
+					case NkProcMaterial::NK_ProcMaterial_Fabric:
 						return 0.75f;
 				}
 				return 0.5f;
@@ -79,13 +79,13 @@ namespace nkentseu {
 			// Matière RÉALISTE : le modèle physique de chaque matière.
 			NkStyledMaterial Realiste(NkMaterialSystem *mats, const NkStyledMaterialDesc &d) {
 				NkStyledMaterial r;
-				const float32 rug = d.rugosite >= 0.f ? d.rugosite : RugositeParDefaut(d.matiere);
+				const float32 rug = d.rugosite >= 0.f ? d.rugosite : DefaultRoughness(d.matiere);
 				r.roughness = rug;
-				if (d.matiere == NkMatiere::NK_Matiere_Tissu) {
+				if (d.matiere == NkProcMaterial::NK_ProcMaterial_Fabric) {
 					// Le tissu lit SA rugosité et son duvet dans l'instance.
 					r.instance = mats->CreateInstance(mats->DefaultCloth());
 					if (r.instance) {
-						r.instance->SetAlbedo(d.couleur);
+						r.instance->SetAlbedo(d.color);
 						r.instance->SetRoughness(rug);
 						r.instance->SetSheen(0.3f);
 					}
@@ -97,7 +97,7 @@ namespace nkentseu {
 				// sert au nuanceur de peau, qui lit ces paramètres dans le matériau.
 				r.instance = mats->CreateInstance(mats->DefaultPBR());
 				if (r.instance) {
-					r.instance->SetAlbedo(d.couleur);
+					r.instance->SetAlbedo(d.color);
 					r.instance->SetRoughness(rug);
 				}
 				// LA COULEUR DU PBR EST LA TEINTE D'OBJET : pbr.frag prend
@@ -105,12 +105,12 @@ namespace nkentseu {
 				// uMat.albedo (mesure : une instance PBR « rouge » sortait blanche
 				// sur la premiere planche). Le tissu, lui, multiplie les deux
 				// (texture x uMat.albedo x vColor) : sa teinte reste a 1.
-				r.tint = d.couleur;
-				if (d.matiere == NkMatiere::NK_Matiere_Metal) {
+				r.tint = d.color;
+				if (d.matiere == NkProcMaterial::NK_ProcMaterial_Metal) {
 					r.metallic = 1.f;
 					if (r.instance)
 						r.instance->SetMetallic(1.f);
-				} else if (d.matiere == NkMatiere::NK_Matiere_Peau) {
+				} else if (d.matiere == NkProcMaterial::NK_ProcMaterial_Skin) {
 					// Diffusion modérée, teinte rouge du sang sous la peau.
 					r.subsurface = 0.35f;
 					r.subsurfaceColor = {1.f, 0.45f, 0.3f};
@@ -123,12 +123,12 @@ namespace nkentseu {
 			// Matière CARTOON : le Toon, réglé par matière.
 			NkStyledMaterial Cartoon(NkMaterialSystem *mats, const NkStyledMaterialDesc &d) {
 				NkStyledMaterial r;
-				r.roughness = d.rugosite >= 0.f ? d.rugosite : RugositeParDefaut(d.matiere);
+				r.roughness = d.rugosite >= 0.f ? d.rugosite : DefaultRoughness(d.matiere);
 				r.instance = mats->CreateInstance(mats->DefaultToon());
 				NkMaterialInstance *t = r.instance;
 				if (!t)
 					return r;
-				t->SetAlbedo(d.couleur);
+				t->SetAlbedo(d.color);
 				// Deux tons, bord net mais pas crénelé (0,02 de N.L).
 				t->SetToonThreshold(0.3f);
 				t->SetToonSmooth(0.02f);
@@ -138,25 +138,25 @@ namespace nkentseu {
 				// L'ombre du Toon MULTIPLIE l'albédo : une ombre froide pour les
 				// matières inertes, chaude pour la peau (le sang sous la peau).
 				switch (d.matiere) {
-					case NkMatiere::NK_Matiere_Plastique:
+					case NkProcMaterial::NK_ProcMaterial_Plastic:
 						t->SetToonShadowColor({0.45f, 0.42f, 0.62f});
 						t->SetSpecHardness(64.f);
 						t->SetRim(0.25f, {1.f, 1.f, 1.f});
 						break;
-					case NkMatiere::NK_Matiere_Metal:
+					case NkProcMaterial::NK_ProcMaterial_Metal:
 						// Reflet large et teinté par la couleur (metallic du Toon).
 						t->SetToonShadowColor({0.35f, 0.33f, 0.45f});
 						t->SetSpecHardness(20.f);
 						t->SetMetallic(1.f);
-						t->SetRim(0.35f, d.couleur);
+						t->SetRim(0.35f, d.color);
 						r.metallic = 1.f;
 						break;
-					case NkMatiere::NK_Matiere_Peau:
+					case NkProcMaterial::NK_ProcMaterial_Skin:
 						t->SetToonShadowColor({0.72f, 0.45f, 0.45f});
 						t->SetSpecHardness(160.f);
 						t->SetRim(0.15f, {1.f, 0.85f, 0.75f});
 						break;
-					case NkMatiere::NK_Matiere_Tissu:
+					case NkProcMaterial::NK_ProcMaterial_Fabric:
 						// Un tissu ne brille pas : reflet réduit à un point.
 						t->SetToonShadowColor({0.5f, 0.47f, 0.62f});
 						t->SetSpecHardness(2048.f);
@@ -182,8 +182,8 @@ namespace nkentseu {
 					// teinte de l'objet assombrie (pas un noir de bande dessinée).
 					NkStyledMaterial r = Realiste(mats, d);
 					if (r.instance)
-						r.instance->SetHullOutline(1.2f, {d.couleur.x * 0.25f, d.couleur.y * 0.25f,
-														  d.couleur.z * 0.25f});
+						r.instance->SetHullOutline(1.2f, {d.color.x * 0.25f, d.color.y * 0.25f,
+														  d.color.z * 0.25f});
 					return r;
 				}
 			}

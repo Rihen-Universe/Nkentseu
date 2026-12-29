@@ -1025,15 +1025,15 @@ namespace nkentseu {
 			(void)cfg;
 
 			// G → Translate, R → Rotate, S → Scale
-			if (ctx.input.IsKeyPressed(NkKey::NK_G))
+			if (ctx.input.IsKeyPressed(NkKey::NK_Key_G))
 				state.gizmoCfg.mode = NkUIGizmoMode::NK_UIGizmoMode_Translate;
-			if (ctx.input.IsKeyPressed(NkKey::NK_R))
+			if (ctx.input.IsKeyPressed(NkKey::NK_Key_R))
 				state.gizmoCfg.mode = NkUIGizmoMode::NK_UIGizmoMode_Rotate;
-			if (ctx.input.IsKeyPressed(NkKey::NK_S))
+			if (ctx.input.IsKeyPressed(NkKey::NK_Key_S))
 				state.gizmoCfg.mode = NkUIGizmoMode::NK_UIGizmoMode_Scale;
 
 			// F → Focus
-			if (ctx.input.IsKeyPressed(NkKey::NK_F)) {
+			if (ctx.input.IsKeyPressed(NkKey::NK_Key_F)) {
 				state.focusFrom = state.camera;
 				NkVP3DConfig tmpCfg = cfg;
 				FocusSelected(state, tmpCfg);
@@ -1044,7 +1044,7 @@ namespace nkentseu {
 			}
 
 			// Del → supprimer sélection
-			if (ctx.input.IsKeyPressed(NkKey::NK_DELETE) && state.numSelected > 0) {
+			if (ctx.input.IsKeyPressed(NkKey::NK_Key_Delete) && state.numSelected > 0) {
 				// Undo snapshot
 				state.hasUndo = false;
 				// Compacter le tableau
@@ -1061,7 +1061,7 @@ namespace nkentseu {
 			}
 
 			// Ctrl+Z → undo (1 niveau)
-			if (ctx.input.ctrl && ctx.input.IsKeyPressed(NkKey::NK_Z) && state.hasUndo) {
+			if (ctx.input.ctrl && ctx.input.IsKeyPressed(NkKey::NK_Key_Z) && state.hasUndo) {
 				if (state.undoIdx >= 0 && state.undoIdx < state.numObjects) {
 					state.objects[state.undoIdx].transform = state.undoTransform;
 					state.hasUndo = false;
@@ -1069,22 +1069,22 @@ namespace nkentseu {
 			}
 
 			// Vues numpad (simplifiées via touches numériques)
-			if (ctx.input.IsKeyPressed(NkKey::NK_NUMPAD_0)) {
+			if (ctx.input.IsKeyPressed(NkKey::NK_Key_Numpad_0)) {
 				state.camera.mode = NkVP3DCameraMode::NK_VP3DCameraMode_Ortho_Front;
 				state.camera.yaw = 0;
 				state.camera.pitch = 0;
 			}
-			if (ctx.input.IsKeyPressed(NkKey::NK_NUMPAD_3)) {
+			if (ctx.input.IsKeyPressed(NkKey::NK_Key_Numpad_3)) {
 				state.camera.mode = NkVP3DCameraMode::NK_VP3DCameraMode_Ortho_Right;
 				state.camera.yaw = 90;
 				state.camera.pitch = 0;
 			}
-			if (ctx.input.IsKeyPressed(NkKey::NK_NUMPAD_7)) {
+			if (ctx.input.IsKeyPressed(NkKey::NK_Key_Numpad_7)) {
 				state.camera.mode = NkVP3DCameraMode::NK_VP3DCameraMode_Ortho_Top;
 				state.camera.yaw = 0;
 				state.camera.pitch = 90;
 			}
-			if (ctx.input.IsKeyPressed(NkKey::NK_NUMPAD_5))
+			if (ctx.input.IsKeyPressed(NkKey::NK_Key_Numpad_5))
 				state.camera.mode = (state.camera.mode == NkVP3DCameraMode::NK_VP3DCameraMode_Perspective)
 										? NkVP3DCameraMode::NK_VP3DCameraMode_Ortho_Top
 										: NkVP3DCameraMode::NK_VP3DCameraMode_Perspective;

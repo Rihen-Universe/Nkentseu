@@ -4,7 +4,7 @@
 //
 // Design :
 //  - Centralisation des macros de configuration spécifiques à chaque plateforme
-//  - Structures PlatformConfig et PlatformCapabilities pour accès runtime
+//  - Structures NkPlatformConfig et NkPlatformCapabilities pour accès runtime
 //  - Détection de fonctionnalités : Unicode, threading, filesystem, réseau
 //  - Macros d'alignement cache/SIMD basées sur NkArchDetect.h
 //  - Aucune dépendance STL, compatible header-only pour les parties inline
@@ -57,8 +57,8 @@ namespace nkentseu {
 
 		/**
 		 * @brief Structure de configuration de plateforme (compile-time)
-		 * @struct PlatformConfig
-		 * @ingroup PlatformConfig
+		 * @struct NkPlatformConfig
+		 * @ingroup NkPlatformConfig
 		 *
 		 * Regroupe toutes les informations de configuration déterminées
 		 * à la compilation : nom de plateforme, architecture, compilateur,
@@ -78,7 +78,7 @@ namespace nkentseu {
 		 * }
 		 * @endcode
 		 */
-		struct NKENTSEU_CLASS_EXPORT PlatformConfig {
+		struct NKENTSEU_CLASS_EXPORT NkPlatformConfig {
 				// -----------------------------------------------------------------
 				// Informations d'identification de la plateforme
 				// -----------------------------------------------------------------
@@ -182,18 +182,18 @@ namespace nkentseu {
 				/**
 				 * @brief Constructeur par défaut (initialisation via macros)
 				 */
-				PlatformConfig();
+				NkPlatformConfig();
 		};
 
 		/**
-		 * @brief Obtenir l'instance singleton de PlatformConfig
+		 * @brief Obtenir l'instance singleton de NkPlatformConfig
 		 * @return Référence constante vers la configuration de plateforme
 		 * @ingroup PlatformConfigAPI
 		 *
 		 * @note Thread-safe en C++11+ grâce à l'initialisation statique locale.
 		 * La configuration est déterminée une seule fois au premier appel.
 		 */
-		NKENTSEU_API_NO_INLINE const PlatformConfig &GetPlatformConfig();
+		NKENTSEU_API_NO_INLINE const NkPlatformConfig &GetPlatformConfig();
 
 		// =================================================================
 		// SECTION 4 : STRUCTURE PLATFORMCAPABILITIES (DÉTECTION RUNTIME)
@@ -203,8 +203,8 @@ namespace nkentseu {
 
 		/**
 		 * @brief Structure des capacités matérielles de la plateforme (runtime)
-		 * @struct PlatformCapabilities
-		 * @ingroup PlatformConfig
+		 * @struct NkPlatformCapabilities
+		 * @ingroup NkPlatformConfig
 		 *
 		 * Regroupe les informations détectées à l'exécution sur le hardware :
 		 * mémoire, CPU, affichage, et extensions SIMD disponibles.
@@ -223,7 +223,7 @@ namespace nkentseu {
 		 * }
 		 * @endcode
 		 */
-		struct NKENTSEU_CLASS_EXPORT PlatformCapabilities {
+		struct NKENTSEU_CLASS_EXPORT NkPlatformCapabilities {
 				// -----------------------------------------------------------------
 				// Informations mémoire
 				// -----------------------------------------------------------------
@@ -306,18 +306,18 @@ namespace nkentseu {
 				/**
 				 * @brief Constructeur par défaut (détection via APIs système)
 				 */
-				PlatformCapabilities();
+				NkPlatformCapabilities();
 		};
 
 		/**
-		 * @brief Obtenir l'instance singleton de PlatformCapabilities
+		 * @brief Obtenir l'instance singleton de NkPlatformCapabilities
 		 * @return Référence constante vers les capacités détectées
 		 * @ingroup PlatformConfigAPI
 		 *
 		 * @note Thread-safe en C++11+ grâce à l'initialisation statique locale.
 		 * La détection hardware est effectuée une seule fois au premier appel.
 		 */
-		NKENTSEU_API_NO_INLINE const PlatformCapabilities &GetPlatformCapabilities();
+		NKENTSEU_API_NO_INLINE const NkPlatformCapabilities &GetPlatformCapabilities();
 
 	} // namespace platform
 
