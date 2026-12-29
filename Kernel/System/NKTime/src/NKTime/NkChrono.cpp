@@ -1,6 +1,7 @@
 // =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // NKTime/NkChrono.cpp
+// Description :
 // Implémentation de NkChrono et NkElapsedTime::ToString.
 //
 // Design :
@@ -15,9 +16,11 @@
 //  - POSIX : clock_nanosleep préféré à nanosleep pour précision monotone
 //  - Aucune dépendance STL : uniquement <cstdio> pour snprintf
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
 // =============================================================================
 
 // -------------------------------------------------------------------------
@@ -78,6 +81,7 @@ struct NkWinTimeCaps {
 		unsigned int wPeriodMin;
 		unsigned int wPeriodMax;
 };
+
 extern "C" unsigned int __stdcall timeGetDevCaps(NkWinTimeCaps *ptc, unsigned int cbtc);
 #endif
 
@@ -566,6 +570,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright © 2024-2026 TEUGUIA TADJUIDJE Rodolf Séderis.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

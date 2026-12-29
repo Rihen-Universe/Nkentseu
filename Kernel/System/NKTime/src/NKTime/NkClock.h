@@ -1,5 +1,7 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // =============================================================================
 // NKTime/NkClock.h
+// Description :
 // Orchestrateur de frame — gère NkTime pour la game loop.
 //
 // Design :
@@ -17,9 +19,11 @@
 //  - PAS de macro sur les fonctions inline/constexpr définies dans le header
 //  - Struct interne NkTime : exporté via NKENTSEU_TIME_CLASS_EXPORT, méthodes sans macro
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
 // =============================================================================
 
 #pragma once
@@ -49,7 +53,8 @@
 namespace nkentseu {
 
 	// Classe exportée : les méthodes n'ont PAS besoin de macro d'export
-	/** @brief Horloge de la boucle de jeu : un instantané temporel cohérent par image (delta, temps total, images par seconde, delta fixe, facteur de temps) */
+	/** @brief Horloge de la boucle de jeu : un instantané temporel cohérent par image (delta, temps total, images par
+	 * seconde, delta fixe, facteur de temps) */
 	class NKENTSEU_TIME_CLASS_EXPORT NkClock {
 		public:
 			// -------------------------------------------------------------
@@ -662,6 +667,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright © 2024-2026 TEUGUIA TADJUIDJE Rodolf Séderis.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

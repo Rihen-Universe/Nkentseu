@@ -1,6 +1,7 @@
 // =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // NKTime/NkTimeSpan.cpp
+// Description :
 // Implémentation de la classe NkTimeSpan.
 //
 // Design :
@@ -9,9 +10,11 @@
 //  - Algorithme de Howard Hinnant pour GetDate() (domaine public)
 //  - Formatage ToString() avec gestion des signes et composants optionnels
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
 // =============================================================================
 
 // -------------------------------------------------------------------------
@@ -365,21 +368,24 @@ namespace nkentseu {
 
 		// Composant jours : affiché uniquement si non nul
 		if (days > 0) {
-			off +=
-				nkentseu::NkSnprintf(buf + off, sizeof(buf) - static_cast<size_t>(off), "%lldj ", static_cast<long long>(days));
+			off += nkentseu::NkSnprintf(buf + off, sizeof(buf) - static_cast<size_t>(off), "%lldj ",
+										static_cast<long long>(days));
 		}
 
 		// Composant horaire : toujours affiché avec format HH:MM:SS
 		off += nkentseu::NkSnprintf(buf + off, sizeof(buf) - static_cast<size_t>(off), "%02lld:%02lld:%02lld",
-						  static_cast<long long>(hours), static_cast<long long>(mins), static_cast<long long>(secs));
+									static_cast<long long>(hours), static_cast<long long>(mins),
+									static_cast<long long>(secs));
 
 		// Composant milliseconde : affiché si non nul ou si nanosecondes présentes
 		if (ms > 0 || ns > 0) {
-			off += nkentseu::NkSnprintf(buf + off, sizeof(buf) - static_cast<size_t>(off), ".%03lld", static_cast<long long>(ms));
+			off += nkentseu::NkSnprintf(buf + off, sizeof(buf) - static_cast<size_t>(off), ".%03lld",
+										static_cast<long long>(ms));
 
 			// Composant nanoseconde : affiché uniquement si non nul
 			if (ns > 0) {
-				nkentseu::NkSnprintf(buf + off, sizeof(buf) - static_cast<size_t>(off), ".%06lld", static_cast<long long>(ns));
+				nkentseu::NkSnprintf(buf + off, sizeof(buf) - static_cast<size_t>(off), ".%06lld",
+									 static_cast<long long>(ns));
 			}
 		}
 
@@ -427,6 +433,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright © 2024-2026 TEUGUIA TADJUIDJE Rodolf Séderis.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

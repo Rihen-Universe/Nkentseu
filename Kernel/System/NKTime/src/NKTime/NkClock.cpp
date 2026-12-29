@@ -1,5 +1,7 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // =============================================================================
 // NKTime/NkClock.cpp
+// Description :
 // Implémentation de la classe NkClock.
 //
 // Design :
@@ -12,9 +14,11 @@
 //  - NkClock n'est PAS thread-safe : à utiliser depuis un seul thread
 //  - Les snapshots NkTime retournés sont valides jusqu'au prochain Tick()/Reset()
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
 // =============================================================================
 
 // -------------------------------------------------------------------------
@@ -224,6 +228,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright © 2024-2026 TEUGUIA TADJUIDJE Rodolf Séderis.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

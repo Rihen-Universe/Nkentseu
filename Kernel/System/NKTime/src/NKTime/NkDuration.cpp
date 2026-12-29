@@ -1,6 +1,7 @@
 // =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // NKTime/NkDuration.cpp
+// Description :
 // Implémentation de NkDuration::ToString / ToStringPrecise.
 //
 // Design :
@@ -9,9 +10,11 @@
 //  - Aucune dépendance <cmath> : toutes les opérations sont arithmétiques simples
 //  - Sélection automatique de l'unité la plus lisible pour ToString()
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
 // =============================================================================
 
 // -------------------------------------------------------------------------
@@ -68,27 +71,27 @@ namespace nkentseu {
 		} else if (absNs >= NS_PER_DAY) {
 			// Durée >= 1 jour : affichage en jours avec 2 décimales
 			nkentseu::NkSnprintf(buf, sizeof(buf), "%.2fd",
-					   static_cast<float64>(mNanoseconds) / static_cast<float64>(NS_PER_DAY));
+								 static_cast<float64>(mNanoseconds) / static_cast<float64>(NS_PER_DAY));
 		} else if (absNs >= NS_PER_HOUR) {
 			// Durée >= 1 heure : affichage en heures avec 2 décimales
 			nkentseu::NkSnprintf(buf, sizeof(buf), "%.2fh",
-					   static_cast<float64>(mNanoseconds) / static_cast<float64>(NS_PER_HOUR));
+								 static_cast<float64>(mNanoseconds) / static_cast<float64>(NS_PER_HOUR));
 		} else if (absNs >= NS_PER_MINUTE) {
 			// Durée >= 1 minute : affichage en minutes avec 2 décimales
 			nkentseu::NkSnprintf(buf, sizeof(buf), "%.2fmin",
-					   static_cast<float64>(mNanoseconds) / static_cast<float64>(NS_PER_MINUTE));
+								 static_cast<float64>(mNanoseconds) / static_cast<float64>(NS_PER_MINUTE));
 		} else if (absNs >= NS_PER_SECOND) {
 			// Durée >= 1 seconde : affichage en secondes avec 3 décimales
 			nkentseu::NkSnprintf(buf, sizeof(buf), "%.3fs",
-					   static_cast<float64>(mNanoseconds) / static_cast<float64>(NS_PER_SECOND));
+								 static_cast<float64>(mNanoseconds) / static_cast<float64>(NS_PER_SECOND));
 		} else if (absNs >= NS_PER_MILLISECOND) {
 			// Durée >= 1 milliseconde : affichage en ms avec 3 décimales
 			nkentseu::NkSnprintf(buf, sizeof(buf), "%.3fms",
-					   static_cast<float64>(mNanoseconds) / static_cast<float64>(NS_PER_MILLISECOND));
+								 static_cast<float64>(mNanoseconds) / static_cast<float64>(NS_PER_MILLISECOND));
 		} else if (absNs >= NS_PER_MICROSECOND) {
 			// Durée >= 1 microseconde : affichage en us avec 3 décimales
 			nkentseu::NkSnprintf(buf, sizeof(buf), "%.3fus",
-					   static_cast<float64>(mNanoseconds) / static_cast<float64>(NS_PER_MICROSECOND));
+								 static_cast<float64>(mNanoseconds) / static_cast<float64>(NS_PER_MICROSECOND));
 		} else {
 			// Durée < 1 microseconde : affichage en nanosecondes (entier)
 			// Pas de décimales car la précision native est déjà en ns
@@ -176,6 +179,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright © 2024-2026 TEUGUIA TADJUIDJE Rodolf Séderis.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

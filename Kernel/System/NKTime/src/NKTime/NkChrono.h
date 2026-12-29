@@ -1,5 +1,7 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // =============================================================================
 // NKTime/NkChrono.h
+// Description :
 // Chronomètre haute précision — sans dépendance STL.
 //
 // Design :
@@ -18,9 +20,11 @@
 //  - PAS de NKENTSEU_TIME_API sur les méthodes (l'export de classe suffit)
 //  - PAS de macro sur les fonctions inline/constexpr définies dans le header
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
 // =============================================================================
 
 #pragma once
@@ -51,7 +55,8 @@ namespace nkentseu {
 
 	// Classe exportée : les méthodes n'ont PAS besoin de macro d'export
 	/**
-	 * @brief Chronomètre MONOTONE de haute précision : mesure des durées (jamais de recul, insensible aux changements d'heure), sommeils et cession du processeur
+	 * @brief Chronomètre MONOTONE de haute précision : mesure des durées (jamais de recul, insensible aux changements
+	 * d'heure), sommeils et cession du processeur
 	 * @note Pour dater un événement, utiliser NkSystemClock (horloge murale).
 	 */
 	class NKENTSEU_TIME_CLASS_EXPORT NkChrono {
@@ -199,7 +204,8 @@ namespace nkentseu {
 			// portable et sur mobile ce n'est pas neutre — d'où le drapeau de
 			// refus dans la configuration de `NkMain`.
 			/**
-			 * @brief Demande au système une minuterie fine (1 ms) pour ce processus ; à apparier avec EndPreciseTiming (voir le commentaire ci-dessus)
+			 * @brief Demande au système une minuterie fine (1 ms) pour ce processus ; à apparier avec EndPreciseTiming
+			 * (voir le commentaire ci-dessus)
 			 * @note Hors Windows : ne fait rien.
 			 */
 			static void BeginPreciseTiming() noexcept;
@@ -568,6 +574,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright © 2024-2026 TEUGUIA TADJUIDJE Rodolf Séderis.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

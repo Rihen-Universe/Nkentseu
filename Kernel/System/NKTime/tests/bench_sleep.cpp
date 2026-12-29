@@ -1,4 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // =============================================================================
+// Description :
 // bench_sleep.cpp — Ce que `NkChrono::Sleep(n)` dort VRAIMENT.
 //
 // POURQUOI : `NkCameraDemos --demo=viewer` affiche un débit qui varie de 35 à
@@ -21,7 +23,8 @@
 // deux EST la contribution de la minuterie — le reste est ailleurs.
 //
 // Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #include "NKTime/NkChrono.h"
@@ -64,8 +67,7 @@ namespace {
 		for (int64 d = 1; d <= 16; d += (d < 4 ? 1 : 4)) {
 			float64 worst = 0.0;
 			const float64 actual = MeasureSleep(d, worst);
-			::printf("  %4lld ms   %8.2f ms  %6.2f  %+7.2f\n", (long long)d, actual, worst,
-					 actual - (float64)d);
+			::printf("  %4lld ms   %8.2f ms  %6.2f  %+7.2f\n", (long long)d, actual, worst, actual - (float64)d);
 		}
 	}
 

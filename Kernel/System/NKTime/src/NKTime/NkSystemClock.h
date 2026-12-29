@@ -1,5 +1,7 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 #pragma once
 // =============================================================================
+// Description :
 // NkSystemClock.h — L'heure MURALE : celle des horodatages et des noms de
 //                   fichiers, par opposition à l'horloge monotone de NkChrono.
 //
@@ -25,7 +27,8 @@
 //   ajustement d'horloge pendant la mesure rend une durée négative.
 //
 // Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #ifndef __NKENTSEU_NKSYSTEMCLOCK_H__
@@ -41,12 +44,12 @@ namespace nkentseu {
 	 * sous cette forme qu'on s'en sert : horodater, nommer, afficher.
 	 */
 	struct NkSystemDateTime {
-			int32 year = 0;        ///< année pleine (2026)
-			int32 month = 0;       ///< 1..12
-			int32 day = 0;         ///< 1..31
-			int32 hour = 0;        ///< 0..23
-			int32 minute = 0;      ///< 0..59
-			int32 second = 0;      ///< 0..59
+			int32 year = 0;		   ///< année pleine (2026)
+			int32 month = 0;	   ///< 1..12
+			int32 day = 0;		   ///< 1..31
+			int32 hour = 0;		   ///< 0..23
+			int32 minute = 0;	   ///< 0..59
+			int32 second = 0;	   ///< 0..59
 			int32 millisecond = 0; ///< 0..999
 
 			/// Vrai si la lecture a abouti. Un `false` doit se voir : dater un

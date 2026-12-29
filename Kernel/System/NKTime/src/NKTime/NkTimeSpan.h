@@ -1,5 +1,7 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // =============================================================================
 // NKTime/NkTimeSpan.h
+// Description :
 // Durée signée avec décomposition calendaire — sans dépendance STL.
 //
 // Design :
@@ -19,9 +21,11 @@
 //  - PAS de NKENTSEU_TIME_API sur les méthodes (l'export de classe suffit)
 //  - PAS de macro sur les fonctions constexpr/inline définies dans le header
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
 // =============================================================================
 
 #pragma once
@@ -53,7 +57,8 @@
 namespace nkentseu {
 
 	// Classe exportée : les méthodes n'ont PAS besoin de macro d'export
-	/** @brief Intervalle de temps signé, décomposable en jours, heures, minutes, secondes (différences de dates, durées composées) */
+	/** @brief Intervalle de temps signé, décomposable en jours, heures, minutes, secondes (différences de dates, durées
+	 * composées) */
 	class NKENTSEU_TIME_CLASS_EXPORT NkTimeSpan {
 		public:
 			// -------------------------------------------------------------
@@ -627,6 +632,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright © 2024-2026 TEUGUIA TADJUIDJE Rodolf Séderis.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

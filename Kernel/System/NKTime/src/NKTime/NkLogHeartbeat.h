@@ -1,3 +1,16 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkLogHeartbeat.h
+// =============================================================================
+// Description :
+//   Battement d'un journal : dire à une boucle quand écrire une ligne périodique, sans fil ni minuterie.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
+// =============================================================================
 #pragma once
 /**
  * @file NkLogHeartbeat.h
@@ -50,7 +63,8 @@
 //     }
 //
 // Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Copyright: (c) 2024-2026 Rihen. Tous droits réservés.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #ifndef __NKENTSEU_NKLOGHEARTBEAT_H__
@@ -63,13 +77,17 @@ namespace nkentseu {
 
 	/**
 	 * @class NkHeartbeat
-	 * @brief Battement de journal : dit QUAND écrire une ligne de vie (au plus une par intervalle), sans jamais rien écrire lui-même
-	 * @note Interrogé depuis la boucle qui tourne déjà (ShouldBeat) ; aucun fil, aucune minuterie. Voir l'en-tête du fichier.
+	 * @brief Battement de journal : dit QUAND écrire une ligne de vie (au plus une par intervalle), sans jamais rien
+	 * écrire lui-même
+	 * @note Interrogé depuis la boucle qui tourne déjà (ShouldBeat) ; aucun fil, aucune minuterie. Voir l'en-tête du
+	 * fichier.
 	 */
 	class NkHeartbeat {
 		public:
 			NkHeartbeat() = default;
-			explicit NkHeartbeat(uint32 intervalMs) : mIntervalMs(intervalMs) {}
+
+			explicit NkHeartbeat(uint32 intervalMs) : mIntervalMs(intervalMs) {
+			}
 
 			/**
 			 * @fn SetInterval
@@ -90,6 +108,7 @@ namespace nkentseu {
 			uint32 GetInterval() const {
 				return mIntervalMs;
 			}
+
 			/**
 			 * @fn IsEnabled
 			 * @brief Vrai si le battement est allumé (intervalle non nul)
@@ -108,7 +127,8 @@ namespace nkentseu {
 			 * Le premier appel après `SetInterval` bat TOUT DE SUITE : quand on
 			 * allume un instrument, on veut une ligne maintenant — pas dans
 			 * deux secondes, à se demander s'il fonctionne.
-			 * @return true s'il faut battre maintenant (premier appel, ou intervalle atteint) ; false sinon, ou si éteint.
+			 * @return true s'il faut battre maintenant (premier appel, ou intervalle atteint) ; false sinon, ou si
+			 * éteint.
 			 */
 			bool ShouldBeat() {
 				if (mIntervalMs == 0)
