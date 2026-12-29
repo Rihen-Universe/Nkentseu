@@ -1,8 +1,9 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// TestUtf8Decoding.cpp
 // =============================================================================
-// @File    TestUtf8Decoding.cpp
-// @Brief   LE DECODAGE UTF-8 S'ARRETE AU TERMINATEUR ET A LA BORNE.
-// @License Proprietary - All Rights Reserved (see LICENSE)
+// Description :
+//   LE DECODAGE UTF-8 S'ARRETE AU TERMINATEUR ET A LA BORNE.
 //
 // =============================================================================
 //  POURQUOI CE FICHIER EXISTE (07/11/2026)
@@ -21,6 +22,12 @@
 //    - un debut orphelin ne mange pas le caractere suivant ; formes trop longues et demi-codets rendent U+FFFD.
 //  Le NEGATIF est dans le meme binaire : la copie exacte de l'ancien decodage passe par les memes mesures, et le
 //  banc doit le voir lire apres le zero et avaler l'octet qui suit un debut orphelin.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
 // =============================================================================
 
 #include "NKFont/NkFont.h"
@@ -83,7 +90,8 @@ namespace {
 			const char *stop = nullptr;
 	};
 
-	/// Decode `t` jusqu'au premier 0 rendu (sans borne si `fin` est nul). Un decodage qui ne bouge plus arrete la lecture.
+	/// Decode `t` jusqu'au premier 0 rendu (sans borne si `fin` est nul). Un decodage qui ne bouge plus arrete la
+	/// lecture.
 	Reading Read(Decoder d, const char *t, const char *end) {
 		Reading l;
 		const char *p = t;
@@ -128,25 +136,29 @@ namespace {
 			const char *t = "R\xC3\xA9glages \xC3\xA0 l'\xC3\xA9"
 							"chelle, 5 \xE2\x82\xAC et \xF0\x9F\x98\x80";
 			const int L = Length(t);
-			const NkFontCodepoint begin[] = {'R', 0xE9, 'g', 'l', 'a', 'g', 'e', 's', ' ', 0xE0, ' ', 'l', '\'', 0xE9, 'c', 'h'};
+			const NkFontCodepoint begin[] = {'R', 0xE9, 'g', 'l', 'a',	'g',  'e', 's',
+											 ' ', 0xE0, ' ', 'l', '\'', 0xE9, 'c', 'h'};
 			const Reading a = Read(d, t, nullptr); // les 16 premiers
 			// la fin, lue a partir de « chelle » : e, l, l, e, virgule, espace, 5, espace, €, espace, e, t, espace, 😀
-			const NkFontCodepoint expectedEnd[] = {'e', 'l', 'l', 'e', ',', ' ', '5', ' ', 0x20AC, ' ', 'e', 't', ' ', 0x1F600};
+			const NkFontCodepoint expectedEnd[] = {'e', 'l',	'l', 'e', ',', ' ', '5',
+												   ' ', 0x20AC, ' ', 'e', 't', ' ', 0x1F600};
 			const Reading b = Read(d, a.stop, nullptr);
 			const Reading c = Read(d, a.stop, t + L);
-			r.accents = Equal(a, begin, 16) && Equal(b, expectedEnd, 14) && b.stop == t + L && Equal(c, expectedEnd, 14) && c.stop == t + L;
+			r.accents = Equal(a, begin, 16) && Equal(b, expectedEnd, 14) && b.stop == t + L &&
+						Equal(c, expectedEnd, 14) && c.stop == t + L;
 		}
 
 		{ // coupee par le TERMINATEUR, avec des octets de suite laisses APRES le zero (la memoire que l'ancien lisait)
 			const char m2a[] = {'R', '\xC3', '\0', '\xA9', '\xA9', '\xA9', 'X', '\0'};
-			const char m2b[] = {'R', '\xC3', '\0', '\x41', '\x42', '\x43', 'Y', '\0'}; // meme chaine, autre memoire apres le zero
+			const char m2b[] = {'R',	'\xC3', '\0', '\x41',
+								'\x42', '\x43', 'Y',  '\0'}; // meme chaine, autre memoire apres le zero
 			const char m3[] = {'a', '\xE2', '\x82', '\0', '\xAC', '\xAC', '\0'};
 			const char m4[] = {'a', '\xF0', '\x9F', '\x98', '\0', '\x80', '\x80', '\0'};
 			const NkFontCodepoint att[] = {'R', R}, att34[] = {'a', R};
 			const Reading la = Read(d, m2a, nullptr), lb = Read(d, m2b, nullptr);
 			const Reading l3 = Read(d, m3, nullptr), l4 = Read(d, m4, nullptr);
-			r.truncatedZero = Equal(la, att, 2) && la.stop == m2a + 2 && Equal(lb, att, 2) && lb.stop == m2b + 2 && Equal(l3, att34, 2) &&
-							l3.stop == m3 + 3 && Equal(l4, att34, 2) && l4.stop == m4 + 4;
+			r.truncatedZero = Equal(la, att, 2) && la.stop == m2a + 2 && Equal(lb, att, 2) && lb.stop == m2b + 2 &&
+							  Equal(l3, att34, 2) && l3.stop == m3 + 3 && Equal(l4, att34, 2) && l4.stop == m4 + 4;
 		}
 
 		{ // coupee par la BORNE : le dernier octet du tableau est le debut de « é » (ou les deux premiers de « € »)
@@ -171,10 +183,11 @@ namespace {
 
 		{ // un debut orphelin ne mange pas le caractere qui suit
 			const NkFontCodepoint att[] = {R, 'A', 'b'};
-			r.orphan = Equal(Read(d, "\xC3"
-									 "Ab",
-								   nullptr),
-							  att, 3);
+			r.orphan = Equal(Read(d,
+								  "\xC3"
+								  "Ab",
+								  nullptr),
+							 att, 3);
 		}
 
 		{ // les formes trop longues (« / » ecrit sur 2 et 3 octets) ne deviennent pas « / »
@@ -189,10 +202,11 @@ namespace {
 
 		{ // un octet de suite isole : U+FFFD, puis la lecture reprend
 			const NkFontCodepoint att[] = {R, 'A'};
-			r.isolatedContinuation = Equal(Read(d, "\x80"
-										 "A",
-									   nullptr),
-								 att, 2);
+			r.isolatedContinuation = Equal(Read(d,
+												"\x80"
+												"A",
+												nullptr),
+										   att, 2);
 		}
 
 		return r;
@@ -202,13 +216,17 @@ namespace {
 
 void NkTestsUtf8Decoding(void (*check)(bool, const char *)) {
 	const Results r = Measure(&NkFontDecodeUTF8);
-	check(r.accents, "UTF-8 : une chaine accentuee (2, 3 et 4 octets) se decode caractere par caractere, avec et sans borne");
-	check(r.truncatedZero, "UTF-8 : une suite coupee par le zero rend U+FFFD et s'arrete SUR le zero (rien n'est lu apres)");
+	check(r.accents,
+		  "UTF-8 : une chaine accentuee (2, 3 et 4 octets) se decode caractere par caractere, avec et sans borne");
+	check(r.truncatedZero,
+		  "UTF-8 : une suite coupee par le zero rend U+FFFD et s'arrete SUR le zero (rien n'est lu apres)");
 	check(r.truncatedBound, "UTF-8 : une suite coupee par la borne rend U+FFFD et s'arrete sur la borne");
 	check(r.empty, "UTF-8 : la chaine vide, la plage vide et le pointeur nul rendent 0 sans bouger");
 	check(r.orphan, "UTF-8 : un debut orphelin rend U+FFFD et ne mange pas le caractere suivant");
-	check(r.tooLong && r.halfCodeUnit && r.isolatedContinuation, "UTF-8 : formes trop longues, demi-codet et octet de suite isole rendent U+FFFD");
+	check(r.tooLong && r.halfCodeUnit && r.isolatedContinuation,
+		  "UTF-8 : formes trop longues, demi-codet et octet de suite isole rendent U+FFFD");
 	const Results a = Measure(&LegacyDecode);
-	check(a.accents && !a.truncatedZero && !a.orphan,
-		   "NEGATIF : l'ancien decodage lit apres le zero et avale l'octet qui suit un debut orphelin (le banc le voit)");
+	check(
+		a.accents && !a.truncatedZero && !a.orphan,
+		"NEGATIF : l'ancien decodage lit apres le zero et avale l'octet qui suit un debut orphelin (le banc le voit)");
 }

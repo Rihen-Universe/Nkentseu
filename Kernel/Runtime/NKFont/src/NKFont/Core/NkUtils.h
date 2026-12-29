@@ -1,10 +1,25 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkUtils.h
+// =============================================================================
+// Description :
+//   Outils de forme vectorielle : un glyphe en segments (NkShape), sa
+//   couverture, son champ de distance, une dilatation.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
+// =============================================================================
+
 #pragma once
 
 /**
  * @file NkUtils.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Outils de forme vectorielle : un glyphe en segments (NkShape), sa couverture, son champ de distance, une dilatation.
+ * @brief Outils de forme vectorielle : un glyphe en segments (NkShape), sa couverture, son champ de distance, une
+ * dilatation.
  * @note Au 24/12/2026, aucun code de NKFont ne les appelle (NkFontAtlas.cpp inclut l'en-tête sans s'en servir), et
  *       NkShape garde ses segments dans un std::vector, contraire à la règle du projet : à passer en NkVector.
  * @ingroup NKFont
@@ -105,7 +120,8 @@ namespace nkentseu {
 		public:
 			/**
 			 * @fn GenerateMSDF
-			 * @brief Écrit le champ de distance signée de la forme : 0,5 sur le bord, plus haut dedans, plus bas dehors.
+			 * @brief Écrit le champ de distance signée de la forme : 0,5 sur le bord, plus haut dedans, plus bas
+			 * dehors.
 			 * @param shape La forme.
 			 * @param out Image de sortie de width x height pixels, lignes contiguës ; l'appelant la possède.
 			 * @param width Largeur en pixels.

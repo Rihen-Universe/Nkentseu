@@ -1,8 +1,16 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// -----------------------------------------------------------------------------
-// FICHIER: NKFont/NkFontMesh.cpp
-// DESCRIPTION: Implémentation des méthodes de génération de mesh 3D pour NkFont.
-// -----------------------------------------------------------------------------
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkFontMesh.cpp
+// =============================================================================
+// Description :
+//   Implémentation des méthodes de génération de mesh 3D pour NkFont.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
+// =============================================================================
 
 #include "NKFont/NkFont.h"
 #include "NKFont/Core/NkFontParser.h"

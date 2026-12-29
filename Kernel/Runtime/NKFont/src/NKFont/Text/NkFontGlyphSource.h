@@ -1,9 +1,9 @@
-#pragma once
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkFontGlyphSource.h
 // =============================================================================
-// NkFontGlyphSource.h — NKFont REPOND au contrat NkIGlyphSource de NKCore
-// -----------------------------------------------------------------------------
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// LICENCE : Proprietary - All Rights Reserved (voir LICENSE)
+// Description :
+//   NKFont REPOND au contrat NkIGlyphSource de NKCore.
 //
 // =============================================================================
 //  CE QUE CE FICHIER EST, ET CE QU'IL EVITE
@@ -27,12 +27,21 @@
 //  donc plus grand qu'un `sizePixels` d'atlas (rapport mesure : 1,25 pour
 //  Inter), et c'est la NORME qui a raison pour un fichier destine a etre lu
 //  ailleurs.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
 // =============================================================================
+
+#pragma once
 
 /**
  * @file NkFontGlyphSource.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief NkFontGlyphSource : les contours des polices de NKFont, servis au contrat NkIGlyphSource de NKCore (texte des SVG).
+ * @brief NkFontGlyphSource : les contours des polices de NKFont, servis au contrat NkIGlyphSource de NKCore (texte des
+ * SVG).
  * @ingroup NKFont
  */
 
@@ -51,9 +60,10 @@ namespace nkentseu {
 	// =========================================================================
 	/**
 	 * @class NkFontGlyphSource
-	 * @brief Source de glyphes pour NKImage : les polices embarquées, plus les coupes que l'application ajoute par fichier.
-	 * @note Les tailles sont en cadratin (font-size de CSS et SVG), pas en sizePixels d'atlas : à taille égale, le texte
-	 *       est plus grand qu'avec NkFontAtlas (1,25 fois pour Inter). Huit coupes au plus, gardées ouvertes.
+	 * @brief Source de glyphes pour NKImage : les polices embarquées, plus les coupes que l'application ajoute par
+	 * fichier.
+	 * @note Les tailles sont en cadratin (font-size de CSS et SVG), pas en sizePixels d'atlas : à taille égale, le
+	 * texte est plus grand qu'avec NkFontAtlas (1,25 fois pour Inter). Huit coupes au plus, gardées ouvertes.
 	 * @note Un objet par fil : les méthodes ne prennent aucun verrou.
 	 * @ingroup NKFont
 	 */
@@ -140,9 +150,9 @@ namespace nkentseu {
 
 			struct Face {
 					char family[64] = {0};
-					int32 weight = 400;		 /**< @brief la graisse de CETTE coupe */
+					int32 weight = 400; /**< @brief la graisse de CETTE coupe */
 					nkft_uint8 *ttf = nullptr;
-					bool ownsTtf = false;	 /**< @brief buffer lu d'un fichier (a liberer autrement) */
+					bool ownsTtf = false; /**< @brief buffer lu d'un fichier (a liberer autrement) */
 					nkfont::NkFontFaceInfo info;
 					bool ok = false;
 			};

@@ -1,8 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// -----------------------------------------------------------------------------
-// FICHIER: NKFont/Core/NkFontSizeCache.h
-// DESCRIPTION: Cache de tailles de fontes — permet de changer la taille
-//              dynamiquement sans recréer l'atlas entier.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkFontSizeCache.h
+// =============================================================================
+// Description :
+//   Cache de tailles de fontes — permet de changer la taille
+//   dynamiquement sans recréer l'atlas entier.
 //
 // Stratégie :
 //   - L'atlas principal est construit une fois avec toutes les tailles prévues.
@@ -13,12 +15,19 @@
 // Alternative sans rebuild : affichage par scale GPU.
 //   - On rastérise à une grande taille (ex: 64px) et on scale par matrice.
 //   - Résultat net à toutes les tailles inférieures, flou à taille supérieure.
-// -----------------------------------------------------------------------------
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
+// =============================================================================
 
 /**
  * @file NkFontSizeCache.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Une police à plusieurs tailles dans un atlas (NkFontSizeCache), ou une seule taille mise à l'échelle (NkFontScaleRenderer).
+ * @brief Une police à plusieurs tailles dans un atlas (NkFontSizeCache), ou une seule taille mise à l'échelle
+ * (NkFontScaleRenderer).
  * @ingroup NKFont
  */
 
@@ -295,5 +304,6 @@ namespace nkentseu {
 #endif // NK_NKFONT_CORE_NKFONTSIZECACHE_H
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+// Tous droits réservés.
 // ============================================================

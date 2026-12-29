@@ -1,7 +1,9 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// -----------------------------------------------------------------------------
-// FICHIER: NKFont/Core/NkFontParser.cpp
-// DESCRIPTION: Parser TTF/OTF + rastériseur scanline.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkFontParser.cpp
+// =============================================================================
+// Description :
+//   Parser TTF/OTF + rastériseur scanline.
 //
 // CORRECTIONS V2.1 :
 //  #R1 — Rastériseur : règle even-odd winding correcte (clamp abs à [0,1]).
@@ -16,7 +18,13 @@
 //         pour rendu net à toute taille avec un seul atlas.
 //  #WOFF — Nouveau : décompression WOFF (zlib) avant parsing TTF.
 //  #CFF  — Nouveau : interpréteur Type 2 charstrings pour OTF/CFF.
-// -----------------------------------------------------------------------------
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
+// =============================================================================
 
 #include "NkFontParser.h"
 #include "NkFontCff.h" // (06/10) CFF complet : OTTO et CFF nu des PDF
@@ -1160,8 +1168,9 @@ namespace nkentseu {
 								// decalage (mtx[4], mtx[5]). Avant, seule la matrice s'y appliquait : dans un glyphe
 								// COMPOSE, les courbes d'un composant decale gardaient leur point de controle a
 								// l'origine. L'ellipse « … » d'Inter (trois points, composants decales) rendait son
-								// 3e point en trainee (Rodolf : « le troisieme point est toujours mal affiche »), et les
-								// accents (é, ü...) etaient deformes. Les lignes (type LINE/MOVE) n'ont pas de controle.
+								// 3e point en trainee (Rodolf : « le troisieme point est toujours mal affiche »), et
+								// les accents (é, ü...) etaient deformes. Les lignes (type LINE/MOVE) n'ont pas de
+								// controle.
 								if (v.type == NK_FONT_VERTEX_CURVE || v.type == NK_FONT_VERTEX_CUBIC) {
 									nkft_float32 qx = mtx[0] * v.cx + mtx[2] * v.cy + mtx[4];
 									nkft_float32 qy = mtx[1] * v.cx + mtx[3] * v.cy + mtx[5];
@@ -1187,7 +1196,6 @@ namespace nkentseu {
 				} while (flags & 32);
 				return true;
 			}
-
 
 		} // anonymous namespace
 
@@ -1544,8 +1552,8 @@ namespace nkentseu {
 		// l'ATLAS ; la fonction sans pas lisait et ecrivait des lignes de la largeur du GLYPHE : l'atlas SDF
 		// sortait corrompu (trouve par un apprenant, exercice « Le SDF, mesure »). `strideIn` et `strideOut` :
 		// le nombre d'octets d'une ligne de `alpha` et de `sdfOut`. Banc : tests/TestAtlasSdf.cpp.
-		void NkMakeSDFFromBitmapStride(const nkft_uint8 *alpha, nkft_int32 w, nkft_int32 h, nkft_int32 strideIn, nkft_uint8 *sdfOut,
-									   nkft_int32 strideOut, nkft_int32 spread) {
+		void NkMakeSDFFromBitmapStride(const nkft_uint8 *alpha, nkft_int32 w, nkft_int32 h, nkft_int32 strideIn,
+									   nkft_uint8 *sdfOut, nkft_int32 strideOut, nkft_int32 spread) {
 			if (!alpha || !sdfOut || w <= 0 || h <= 0 || spread <= 0 || strideIn < w || strideOut < w)
 				return;
 			const nkft_float32 invSpread = 1.f / (nkft_float32)spread;
@@ -1652,5 +1660,6 @@ namespace nkentseu {
 } // namespace nkentseu
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+// Tous droits réservés.
 // ============================================================

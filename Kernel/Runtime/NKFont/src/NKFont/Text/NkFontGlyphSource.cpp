@@ -1,8 +1,15 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkFontGlyphSource.cpp
 // =============================================================================
-// NkFontGlyphSource.cpp — l'adaptateur NKFont -> NkIGlyphSource
-// -----------------------------------------------------------------------------
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// LICENCE : Proprietary - All Rights Reserved (voir LICENSE)
+// Description :
+//   L'adaptateur NKFont -> NkIGlyphSource.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
 // =============================================================================
 
 #include "NKFont/Text/NkFontGlyphSource.h"
@@ -230,8 +237,14 @@ namespace nkentseu {
 		// L'AXE Y EST RETOURNE ICI, une fois : la police monte, l'image descend.
 		// Chaque appelant qui le referait serait un appelant de plus a pouvoir se
 		// tromper de signe.
-		auto X = [&](nkft_int32 v) { return penX + (float32)v * ech; };
-		auto Y = [&](nkft_int32 v) { return baselineY - (float32)v * ech; };
+		auto X = [&](nkft_int32 v) {
+			// En abscisse.
+			return penX + (float32)v * ech;
+		};
+		auto Y = [&](nkft_int32 v) {
+			// En ordonnee, l'axe retourne.
+			return baselineY - (float32)v * ech;
+		};
 
 		bool isOpen = false;
 		for (nkft_uint32 i = 0; i < vb.count; ++i) {

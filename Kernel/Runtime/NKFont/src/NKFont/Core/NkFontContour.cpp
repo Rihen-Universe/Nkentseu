@@ -1,7 +1,9 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// -----------------------------------------------------------------------------
-// FICHIER: NKFont/Core/NkFontContour.cpp
-// DESCRIPTION: Le contour d'un glyphe PAR DISTANCE (NkFontConfig::contourPx).
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkFontContour.cpp
+// =============================================================================
+// Description :
+//   Le contour d'un glyphe PAR DISTANCE (NkFontConfig::contourPx).
 //
 // ORIGINE (19/11/2026, Rodolf sur les captures du Ludo NKORA, au zoom) : le contour fonce des libelles (« Jouer »,
 // « Reprendre ») avait des bords en marches alors que le texte plein etait lisse. Il etait fait de seize copies du
@@ -14,7 +16,13 @@
 // rampe d'un pixel est la couverture d'un bord droit par un pixel : le bord du contour est anticrenele et rond, a
 // toute epaisseur, en UN quad par glyphe. Les segments horizontaux comptent (le rasteriseur, lui, les ignore : ils
 // ne changent pas le remplissage, mais ils portent la distance au-dessus d'une barre de « T »).
-// -----------------------------------------------------------------------------
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
+// =============================================================================
 #include "NkFontParser.h"
 #include "NKMath/NkFunctions.h"
 #include "NKMemory/NkAllocator.h"
@@ -40,7 +48,7 @@ namespace nkentseu {
 					nkft_float32 *d2 = nullptr;
 					nkft_int32 w = 0, h = 0;
 					nkft_float32 stepX = 1.f, stepY = 1.f; ///< pixels ecran par texel
-					nkft_float32 reach = 1.f;			 ///< pixels ecran : au-dela, la rampe vaut 0
+					nkft_float32 reach = 1.f;			   ///< pixels ecran : au-dela, la rampe vaut 0
 
 					/// Segment en coordonnees de texel.
 					void Segment(nkft_float32 ax, nkft_float32 ay, nkft_float32 bx, nkft_float32 by) {
@@ -72,8 +80,8 @@ namespace nkentseu {
 						}
 					}
 
-					/// Nombre de cordes pour qu'une courbe de derivee seconde bornee par `courbure` (pixels) s'en ecarte
-					/// d'au plus CURVE_DEVIATION : e = courbure / (8 n^2).
+					/// Nombre de cordes pour qu'une courbe de derivee seconde bornee par `courbure` (pixels) s'en
+					/// ecarte d'au plus CURVE_DEVIATION : e = courbure / (8 n^2).
 					static nkft_int32 Chords(nkft_float32 curvature) {
 						const nkft_float32 n = math::NkCeil(math::NkSqrt(curvature / (8.f * CURVE_DEVIATION)));
 						const nkft_int32 k = static_cast<nkft_int32>(n);
@@ -85,12 +93,13 @@ namespace nkentseu {
 					}
 
 					void Quadratic(nkft_float32 x0, nkft_float32 y0, nkft_float32 cx, nkft_float32 cy, nkft_float32 x1,
-									 nkft_float32 y1) {
+								   nkft_float32 y1) {
 						// B'' = 2 (P0 - 2 P1 + P2)
 						const nkft_int32 n = Chords(2.f * ScreenLength(x0 - 2.f * cx + x1, y0 - 2.f * cy + y1));
 						nkft_float32 px = x0, py = y0;
 						for (nkft_int32 k = 1; k <= n; ++k) {
-							const nkft_float32 t = static_cast<nkft_float32>(k) / static_cast<nkft_float32>(n), u = 1.f - t;
+							const nkft_float32 t = static_cast<nkft_float32>(k) / static_cast<nkft_float32>(n),
+											   u = 1.f - t;
 							const nkft_float32 qx = u * u * x0 + 2.f * u * t * cx + t * t * x1;
 							const nkft_float32 qy = u * u * y0 + 2.f * u * t * cy + t * t * y1;
 							Segment(px, py, qx, qy);
@@ -100,16 +109,19 @@ namespace nkentseu {
 					}
 
 					void Cubic(nkft_float32 x0, nkft_float32 y0, nkft_float32 c0x, nkft_float32 c0y, nkft_float32 c1x,
-								 nkft_float32 c1y, nkft_float32 x1, nkft_float32 y1) {
+							   nkft_float32 c1y, nkft_float32 x1, nkft_float32 y1) {
 						// |B''| <= 6 max(|P0 - 2 P1 + P2|, |P1 - 2 P2 + P3|)
 						const nkft_float32 a = ScreenLength(x0 - 2.f * c0x + c1x, y0 - 2.f * c0y + c1y);
 						const nkft_float32 b = ScreenLength(c0x - 2.f * c1x + x1, c0y - 2.f * c1y + y1);
 						const nkft_int32 n = Chords(6.f * MaxF(a, b));
 						nkft_float32 px = x0, py = y0;
 						for (nkft_int32 k = 1; k <= n; ++k) {
-							const nkft_float32 t = static_cast<nkft_float32>(k) / static_cast<nkft_float32>(n), u = 1.f - t;
-							const nkft_float32 qx = u * u * u * x0 + 3.f * u * u * t * c0x + 3.f * u * t * t * c1x + t * t * t * x1;
-							const nkft_float32 qy = u * u * u * y0 + 3.f * u * u * t * c0y + 3.f * u * t * t * c1y + t * t * t * y1;
+							const nkft_float32 t = static_cast<nkft_float32>(k) / static_cast<nkft_float32>(n),
+											   u = 1.f - t;
+							const nkft_float32 qx =
+								u * u * u * x0 + 3.f * u * u * t * c0x + 3.f * u * t * t * c1x + t * t * t * x1;
+							const nkft_float32 qy =
+								u * u * u * y0 + 3.f * u * u * t * c0y + 3.f * u * t * t * c1y + t * t * t * y1;
 							Segment(px, py, qx, qy);
 							px = qx;
 							py = qy;
@@ -118,15 +130,16 @@ namespace nkentseu {
 			};
 		} // namespace
 
-		bool NkDilateGlyph(const NkFontFaceInfo *info, NkGlyphId glyph, nkft_float32 sx, nkft_float32 sy, nkft_float32 ox,
-							 nkft_float32 oy, nkft_uint8 *buf, nkft_int32 w, nkft_int32 h, nkft_int32 stride, nkft_float32 stepX,
-							 nkft_float32 stepY, nkft_float32 radius) {
+		bool NkDilateGlyph(const NkFontFaceInfo *info, NkGlyphId glyph, nkft_float32 sx, nkft_float32 sy,
+						   nkft_float32 ox, nkft_float32 oy, nkft_uint8 *buf, nkft_int32 w, nkft_int32 h,
+						   nkft_int32 stride, nkft_float32 stepX, nkft_float32 stepY, nkft_float32 radius) {
 			if (!info || !buf || w <= 0 || h <= 0 || stride < w || radius <= 0.f || stepX <= 0.f || stepY <= 0.f) {
 				return false;
 			}
 
 			NkFontVertexBuffer *vb = static_cast<NkFontVertexBuffer *>(memory::NkAlloc(sizeof(NkFontVertexBuffer)));
-			nkft_float32 *d2 = static_cast<nkft_float32 *>(memory::NkAlloc(static_cast<nk_size>(w) * static_cast<nk_size>(h) * sizeof(nkft_float32)));
+			nkft_float32 *d2 = static_cast<nkft_float32 *>(
+				memory::NkAlloc(static_cast<nk_size>(w) * static_cast<nk_size>(h) * sizeof(nkft_float32)));
 			if (!vb || !d2) {
 				if (vb) {
 					memory::NkFree(vb);
@@ -174,12 +187,14 @@ namespace nkentseu {
 							dist.Segment(px, py, vx, vy);
 							break;
 						case NK_FONT_VERTEX_CURVE:
-							dist.Quadratic(px, py, static_cast<nkft_float32>(v.cx) * sx + ox, -static_cast<nkft_float32>(v.cy) * sy + oy,
-											 vx, vy);
+							dist.Quadratic(px, py, static_cast<nkft_float32>(v.cx) * sx + ox,
+										   -static_cast<nkft_float32>(v.cy) * sy + oy, vx, vy);
 							break;
 						case NK_FONT_VERTEX_CUBIC:
-							dist.Cubic(px, py, static_cast<nkft_float32>(v.cx) * sx + ox, -static_cast<nkft_float32>(v.cy) * sy + oy,
-										 static_cast<nkft_float32>(v.cx1) * sx + ox, -static_cast<nkft_float32>(v.cy1) * sy + oy, vx, vy);
+							dist.Cubic(px, py, static_cast<nkft_float32>(v.cx) * sx + ox,
+									   -static_cast<nkft_float32>(v.cy) * sy + oy,
+									   static_cast<nkft_float32>(v.cx1) * sx + ox,
+									   -static_cast<nkft_float32>(v.cy1) * sy + oy, vx, vy);
 							break;
 						default:
 							break;

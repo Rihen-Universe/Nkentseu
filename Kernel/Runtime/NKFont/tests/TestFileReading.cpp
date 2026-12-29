@@ -1,10 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// TestFileReading.cpp
 // =============================================================================
-// @File    TestFileReading.cpp
-// @Brief   AddFontFromFile LIT LE FICHIER ENTIER, EN BINAIRE, PAR NkFile.
-// @License Proprietary - All Rights Reserved (see LICENSE)
+// Description :
+//   AddFontFromFile LIT LE FICHIER ENTIER, EN BINAIRE, PAR NkFile.
+//
 // =============================================================================
-//  POURQUOI CE FICHIER EXISTE (27/11/2026, ludo-24)
+//  POURQUOI CE FICHIER EXISTE (27/11/2026)
 // =============================================================================
 //  Sur Android, les polices de NKORA (Lilita One, Nunito) sont rangees dans
 //  l'APK (assets/Fonts/). AddFontFromFile les ouvrait par std::ifstream puis
@@ -20,6 +22,12 @@
 //     (temoin dedie). Une ouverture en mode texte (« r » au lieu de « rb »)
 //     traduirait les CRLF et s'arreterait au 0x1A sous Windows : la lecture
 //     rendrait moins d'octets, et l'egalite tomberait.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
 // =============================================================================
 
 #include "NKFont/NkFont.h"
@@ -117,9 +125,10 @@ void NkTestsFileReading(void (*check)(bool, const char *), const nkft_uint8 *byt
 	}
 
 	check(read, "AddFontFromFile lit la police ecrite sur le disque (une police, pas nullptr)");
-	NkSnprintf(name, sizeof(name),
-			   "police lue du fichier = la meme donnee en memoire, a l'octet pres (atlas %dx%d, somme %llu, %u non nuls)",
-			   static_cast<int>(file.width), static_cast<int>(file.height), file.sum, file.nonZero);
+	NkSnprintf(
+		name, sizeof(name),
+		"police lue du fichier = la meme donnee en memoire, a l'octet pres (atlas %dx%d, somme %llu, %u non nuls)",
+		static_cast<int>(file.width), static_cast<int>(file.height), file.sum, file.nonZero);
 	check(Equal(file, memory) && memory.nonZero > 0, name);
 
 	{

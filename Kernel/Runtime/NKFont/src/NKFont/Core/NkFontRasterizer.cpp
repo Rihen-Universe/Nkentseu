@@ -1,10 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// -----------------------------------------------------------------------------
-// FICHIER: NKFont/Core/NkFontRasterizer.cpp
-// DESCRIPTION: Rastériseur scanline pour contours de glyphes.
-//              Implémente un algorithme de remplissage par scanline avec deux
-//              buffers flottants (contribution locale et déversement "fill").
-//              Aucune dépendance externe — utilise les types nkft_.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkFontRasterizer.cpp
+// =============================================================================
+// Description :
+//   Rastériseur scanline pour contours de glyphes.
+//   Implémente un algorithme de remplissage par scanline avec deux
+//   buffers flottants (contribution locale et déversement "fill").
+//   Aucune dépendance externe — utilise les types nkft_.
 //
 // ─────────────────────────────────────────────────────────────────────────────
 // ALGORITHME DE RASTÉRISATION PAR SCANLINE — VERSION À DEUX BUFFERS
@@ -48,7 +50,13 @@
 // PROPRIÉTÉ CLÉ :
 //   sum(scanline[0..W-1] + scanline_fill déversement) = 0 pour un contour fermé.
 //   Cela garantit que l'accumulateur revient à 0 → aucun artefact dans les zones vides.
-// -----------------------------------------------------------------------------
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
+// =============================================================================
 
 #include "NkFontParser.h"
 #include "NkFontLock.h"
@@ -100,8 +108,8 @@ namespace nkentseu {
 		// contour d'avant au bit pres (NkBuildEdges garde alors son expression d'origine).
 		static const NkVerticalSnapping *sRSnapping = nullptr;
 
-		// (27/11/2026, scripts-23) LES HAMPES d'un glyphe (NkVerticalSnapping::hampes) : des noeuds en x, en unites (x de
-		// la face -> x cale, tombant sur une colonne entiere) ; calcules sur la forme du glyphe (NkPrepareStems).
+		// (27/11/2026, scripts-23) LES HAMPES d'un glyphe (NkVerticalSnapping::hampes) : des noeuds en x, en unites (x
+		// de la face -> x cale, tombant sur une colonne entiere) ; calcules sur la forme du glyphe (NkPrepareStems).
 		struct NkStemSnapping {
 				static constexpr nkft_int32 NK_STEMS_MAX = 48;
 				nkft_int32 n = 0;
@@ -115,7 +123,8 @@ namespace nkentseu {
 		static const NkStemSnapping *sRBars = nullptr;
 
 		/// Entre deux noeuds : lineaire ; au-dela des bouts : la pente 1 (decale) ; sans noeud : v.
-		static nkft_float32 NkInterpolateNodes(nkft_int32 n, const nkft_float32 *src, const nkft_float32 *dst, nkft_float32 v) {
+		static nkft_float32 NkInterpolateNodes(nkft_int32 n, const nkft_float32 *src, const nkft_float32 *dst,
+											   nkft_float32 v) {
 			if (n <= 0) {
 				return v;
 			}
@@ -144,7 +153,7 @@ namespace nkentseu {
 		/// Le y cale du glyphe en cours (sRSnapping non nul) : ses barres s'il en a, sinon le calage de la face.
 		static nkft_float32 NkSnappedY(nkft_float32 y) {
 			return sRBars ? NkInterpolateNodes(sRBars->n, sRBars->src, sRBars->dst, y)
-							: NkInterpolateNodes(sRSnapping->n, sRSnapping->src, sRSnapping->dst, y);
+						  : NkInterpolateNodes(sRSnapping->n, sRSnapping->src, sRSnapping->dst, y);
 		}
 
 		// Pool d'arêtes actives (évite les allocations dynamiques)
@@ -696,7 +705,8 @@ namespace nkentseu {
 		void NkMakeGlyphBitmapExact(const NkFontFaceInfo *info, nkft_uint8 *output, nkft_int32 outW, nkft_int32 outH,
 									nkft_int32 outStride, nkft_float32 scaleX, nkft_float32 scaleY, nkft_float32 shiftX,
 									nkft_float32 shiftY, NkGlyphId glyph) {
-			threading::NkScopedLock<threading::NkRecursiveMutex> lock(NkFontLock()); // statiques du rasteriseur (gels-9)
+			threading::NkScopedLock<threading::NkRecursiveMutex> lock(
+				NkFontLock()); // statiques du rasteriseur
 			if (!info || !output || outW <= 0 || outH <= 0) {
 				return;
 			}
@@ -783,7 +793,10 @@ namespace nkentseu {
 				}
 			};
 
-			const auto row = [sy](nkft_float32 y) -> nkft_float32 { return floorf(y * sy + 0.5f); };
+			const auto row = [sy](nkft_float32 y) -> nkft_float32 {
+				// La rangee de pixels la plus proche.
+				return floorf(y * sy + 0.5f);
+			};
 
 			// Une zone : sa hauteur principale posee sur la rangee `p`, et le depassement de sa ronde (arrondi a part).
 			const auto zone = [&](nkft_float32 main, bool hasRound, nkft_float32 round, nkft_float32 p) {
@@ -814,7 +827,9 @@ namespace nkentseu {
 
 			// Au-dessus de la hauteur d'x, une rangee de plus au moins (une capitale ne se confond pas avec une
 			// minuscule quand la hauteur d'x monte).
-			const auto aboveX = [&](nkft_float32 p) -> nkft_float32 { return (rowX >= 0.f && p < rowX + 1.f) ? rowX + 1.f : p; };
+			const auto aboveX = [&](nkft_float32 p) -> nkft_float32 {
+				return (rowX >= 0.f && p < rowX + 1.f) ? rowX + 1.f : p;
+			};
 
 			// Les capitales, et le haut de « O ».
 			if (bound(0x48u, true, &v)) {
@@ -891,16 +906,22 @@ namespace nkentseu {
 
 		/// Les fûts de `vb` sur l'axe `axe` (0 : bords en x, les fûts verticaux ; 1 : bords en y, les barres), a
 		/// l'echelle `echelle` (texels par unite) ; rend leur nombre (au plus `maxStems`).
-		static nkft_int32 NkReadStems(const NkFontVertexBuffer &vb, nkft_int32 axis, nkft_float32 scale, nkft_float32 xHeight,
-									 NkStem *stems, nkft_int32 maxStems) {
+		static nkft_int32 NkReadStems(const NkFontVertexBuffer &vb, nkft_int32 axis, nkft_float32 scale,
+									  nkft_float32 xHeight, NkStem *stems, nkft_int32 maxStems) {
 			const nkft_float32 sx = scale; // (le nom d'origine : l'echelle de l'axe des bords)
 			if (!(sx > 0.f) || !(xHeight > 0.f) || vb.count < 2) {
 				return 0;
 			}
 
 			// La position (sur l'axe) et l'etendue (l'autre axe) d'un point.
-			const auto U = [axis](nkft_float32 x, nkft_float32 y) -> nkft_float32 { return axis == 0 ? x : y; };
-			const auto L = [axis](nkft_float32 x, nkft_float32 y) -> nkft_float32 { return axis == 0 ? y : x; };
+			const auto U = [axis](nkft_float32 x, nkft_float32 y) -> nkft_float32 {
+				// Sur l'axe.
+				return axis == 0 ? x : y;
+			};
+			const auto L = [axis](nkft_float32 x, nkft_float32 y) -> nkft_float32 {
+				// Sur l'autre axe.
+				return axis == 0 ? y : x;
+			};
 
 			// 1. L'orientation : l'aire signee (y vers le haut ; positive = sens trigonometrique = PostScript).
 			nkft_float32 area = 0.f;
@@ -937,7 +958,8 @@ namespace nkentseu {
 				const nkft_float32 y0 = ya < yb ? ya : yb, y1 = ya < yb ? yb : ya;
 				for (nkft_int32 k = 0; k < count; ++k) { // le meme bord vu deux fois (le segment, puis sa jonction)
 					Edge &b = edges[k];
-					if (b.direction == direction && (b.x - x < quarterPx && x - b.x < quarterPx) && y0 <= b.y1 && y1 >= b.y0) {
+					if (b.direction == direction && (b.x - x < quarterPx && x - b.x < quarterPx) && y0 <= b.y1 &&
+						y1 >= b.y0) {
 						b.y0 = b.y0 < y0 ? b.y0 : y0;
 						b.y1 = b.y1 > y1 ? b.y1 : y1;
 						return;
@@ -959,8 +981,10 @@ namespace nkentseu {
 
 				const NkFontVertex &p = vb.verts[i - 1]; // i > debut : le point d'avant existe
 				// (« x » : la position sur l'axe ; « y » : l'etendue, sur l'autre axe)
-				const nkft_float32 vx = U((nkft_float32)v.x, (nkft_float32)v.y), vy = L((nkft_float32)v.x, (nkft_float32)v.y);
-				const nkft_float32 px = U((nkft_float32)p.x, (nkft_float32)p.y), py = L((nkft_float32)p.x, (nkft_float32)p.y);
+				const nkft_float32 vx = U((nkft_float32)v.x, (nkft_float32)v.y),
+								   vy = L((nkft_float32)v.x, (nkft_float32)v.y);
+				const nkft_float32 px = U((nkft_float32)p.x, (nkft_float32)p.y),
+								   py = L((nkft_float32)p.x, (nkft_float32)p.y);
 
 				// (a) un segment droit presque perpendiculaire a l'axe, assez long
 				if (v.type == NK_FONT_VERTEX_LINE) {
@@ -989,8 +1013,10 @@ namespace nkentseu {
 
 				const nkft_float32 ax = v.type == NK_FONT_VERTEX_CURVE ? U((nkft_float32)v.cx, (nkft_float32)v.cy) : px;
 				const nkft_float32 ay = v.type == NK_FONT_VERTEX_CURVE ? L((nkft_float32)v.cx, (nkft_float32)v.cy) : py;
-				const nkft_float32 bx = w.type == NK_FONT_VERTEX_CURVE ? U((nkft_float32)w.cx, (nkft_float32)w.cy) : U((nkft_float32)w.x, (nkft_float32)w.y);
-				const nkft_float32 by = w.type == NK_FONT_VERTEX_CURVE ? L((nkft_float32)w.cx, (nkft_float32)w.cy) : L((nkft_float32)w.x, (nkft_float32)w.y);
+				const nkft_float32 bx = w.type == NK_FONT_VERTEX_CURVE ? U((nkft_float32)w.cx, (nkft_float32)w.cy)
+																	   : U((nkft_float32)w.x, (nkft_float32)w.y);
+				const nkft_float32 by = w.type == NK_FONT_VERTEX_CURVE ? L((nkft_float32)w.cx, (nkft_float32)w.cy)
+																	   : L((nkft_float32)w.x, (nkft_float32)w.y);
 				const nkft_float32 dax = ax - vx, day = ay - vy, dbx = bx - vx, dby = by - vy;
 				const bool verticalA = (dax < 0.f ? -dax : dax) * 4.f <= (day < 0.f ? -day : day);
 				const bool verticalB = (dbx < 0.f ? -dbx : dbx) * 4.f <= (dby < 0.f ? -dby : dby);
@@ -1042,7 +1068,8 @@ namespace nkentseu {
 		/// Des noeuds (src, dst) en vrac -> `h`, du plus bas au plus haut : un noeud a moins d'un quart de texel d'un
 		/// autre s'en va ; un noeud qui reculerait, ou qui ecraserait sous un texel un ecart qui en faisait au moins
 		/// un, s'en va aussi (les premiers venus a egalite gardent la place : tri stable).
-		static void NkSortNodes(nkft_float32 *src, nkft_float32 *dst, nkft_int32 n, nkft_float32 scale, NkStemSnapping *h) {
+		static void NkSortNodes(nkft_float32 *src, nkft_float32 *dst, nkft_int32 n, nkft_float32 scale,
+								NkStemSnapping *h) {
 			h->n = 0;
 			const nkft_float32 sx = scale;
 			const nkft_float32 quarterPx = 0.25f / sx;
@@ -1077,7 +1104,8 @@ namespace nkentseu {
 
 		/// Les HAMPES d'un glyphe : ses fûts verticaux, chacun d'une largeur entiere (au moins une colonne), centre au
 		/// plus pres de sa place.
-		static void NkPrepareStems(const NkFontVertexBuffer &vb, nkft_float32 sx, nkft_float32 xHeight, NkStemSnapping *h) {
+		static void NkPrepareStems(const NkFontVertexBuffer &vb, nkft_float32 sx, nkft_float32 xHeight,
+								   NkStemSnapping *h) {
 			h->n = 0;
 			NkStem stems[NkStemSnapping::NK_STEMS_MAX / 2];
 			const nkft_int32 nf = NkReadStems(vb, 0, sx, xHeight, stems, NkStemSnapping::NK_STEMS_MAX / 2);
@@ -1102,10 +1130,13 @@ namespace nkentseu {
 		/// Les BARRES d'un glyphe, sur le calage vertical `c` (ses zones restent des noeuds, en premier) : chaque
 		/// barre d'une epaisseur entiere (au moins une rangee) ; un bord deja sur une rangee entiere (une zone) reste,
 		/// l'autre s'en deduit ; sinon, centree au plus pres. Rend dans `h` le calage vertical PROPRE au glyphe.
-		static void NkPrepareBars(const NkFontVertexBuffer &vb, nkft_float32 sy, const NkVerticalSnapping &c, NkStemSnapping *h) {
+		static void NkPrepareBars(const NkFontVertexBuffer &vb, nkft_float32 sy, const NkVerticalSnapping &c,
+								  NkStemSnapping *h) {
 			h->n = 0;
 			NkStem stems[NkStemSnapping::NK_STEMS_MAX / 2];
-			const nkft_int32 nf = NkReadStems(vb, 1, sy, c.xHeight, stems, NkStemSnapping::NK_STEMS_MAX / 2 - NkVerticalSnapping::NK_SNAPPING_MAX / 2);
+			const nkft_int32 nf =
+				NkReadStems(vb, 1, sy, c.xHeight, stems,
+							NkStemSnapping::NK_STEMS_MAX / 2 - NkVerticalSnapping::NK_SNAPPING_MAX / 2);
 			if (nf <= 0) {
 				return;
 			}
@@ -1194,8 +1225,8 @@ namespace nkentseu {
 		}
 
 		void NkGetGlyphBitmapBoxSnapped(const NkFontFaceInfo *info, NkGlyphId glyph, nkft_float32 sx, nkft_float32 sy,
-									 nkft_float32 shx, nkft_float32 shy, nkft_int32 *ix0, nkft_int32 *iy0,
-									 nkft_int32 *ix1, nkft_int32 *iy1, const NkVerticalSnapping *c) {
+										nkft_float32 shx, nkft_float32 shy, nkft_int32 *ix0, nkft_int32 *iy0,
+										nkft_int32 *ix1, nkft_int32 *iy1, const NkVerticalSnapping *c) {
 			if (c && c->stems) {
 				// Les hampes se lisent sur la forme : la boite les suit (la meme forme, les memes fûts qu'a la
 				// rasterisation : NkMakeGlyphBitmapSnapped).
@@ -1214,9 +1245,11 @@ namespace nkentseu {
 		}
 
 		void NkMakeGlyphBitmapSnapped(const NkFontFaceInfo *info, nkft_uint8 *output, nkft_int32 outW, nkft_int32 outH,
-								   nkft_int32 outStride, nkft_float32 scaleX, nkft_float32 scaleY, nkft_float32 shiftX,
-								   nkft_float32 shiftY, NkGlyphId glyph, const NkVerticalSnapping *c) {
-			threading::NkScopedLock<threading::NkRecursiveMutex> lock(NkFontLock()); // statiques du rasteriseur (gels-9)
+									  nkft_int32 outStride, nkft_float32 scaleX, nkft_float32 scaleY,
+									  nkft_float32 shiftX, nkft_float32 shiftY, NkGlyphId glyph,
+									  const NkVerticalSnapping *c) {
+			threading::NkScopedLock<threading::NkRecursiveMutex> lock(
+				NkFontLock()); // statiques du rasteriseur
 			if (!c) {
 				NkMakeGlyphBitmapExact(info, output, outW, outH, outStride, scaleX, scaleY, shiftX, shiftY, glyph);
 				return;

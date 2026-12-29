@@ -1,10 +1,15 @@
-// =============================================================================
-// @File    TestAtlasWithoutConfig.cpp
-// @Brief   UNE POLICE AJOUTEE SANS CONFIGURATION DOIT SE DESSINER.
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// @License Proprietary - All Rights Reserved (see LICENSE)
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
+// TestAtlasWithoutConfig.cpp
+// =============================================================================
+// Description :
+//   UNE POLICE AJOUTEE SANS CONFIGURATION DOIT SE DESSINER.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
 // =============================================================================
 //  POURQUOI CE FICHIER EXISTE (13/10/2026) — L'ATLAS ENTIEREMENT TRANSPARENT
 // =============================================================================
@@ -68,7 +73,7 @@ namespace {
 	struct Measurement {
 			bool built = false;
 			unsigned long long sum = 0; ///< Somme de tous les octets de l'atlas.
-			unsigned nonZero = 0;		  ///< Octets non nuls, sur tout l'atlas.
+			unsigned nonZero = 0;		///< Octets non nuls, sur tout l'atlas.
 			int width = 0, height = 0;
 			float advanceA = 0.f, advanceI = 0.f;
 			unsigned fallback = 0; ///< Point de code du glyphe de repli ; 0 = aucun.
@@ -86,7 +91,8 @@ namespace {
 
 	/// La premiere police vectorielle embarquee disponible : le banc ne depend d'aucun fichier.
 	const NkEmbeddedFontData *Font() {
-		const NkEmbeddedFontId order[] = {NkEmbeddedFontId::NK_EmbeddedFontId_Inter, NkEmbeddedFontId::NK_EmbeddedFontId_DejaVu_Sans_Mono,
+		const NkEmbeddedFontId order[] = {NkEmbeddedFontId::NK_EmbeddedFontId_Inter,
+										  NkEmbeddedFontId::NK_EmbeddedFontId_DejaVu_Sans_Mono,
 										  NkEmbeddedFontId::NK_EmbeddedFontId_Default};
 		for (NkEmbeddedFontId id : order)
 			if (NkFontEmbedded::IsAvailable(id))
@@ -136,8 +142,8 @@ namespace {
 	}
 
 	void Report(const char *name, const Measurement &m) {
-		std::printf("  %-34s : %s, atlas %dx%d, somme %llu, %u octets non nuls, avance A %.2f, i %.2f, repli U+%04X\n", name,
-					m.built ? "construit" : "NON construit", m.width, m.height, m.sum, m.nonZero,
+		std::printf("  %-34s : %s, atlas %dx%d, somme %llu, %u octets non nuls, avance A %.2f, i %.2f, repli U+%04X\n",
+					name, m.built ? "construit" : "NON construit", m.width, m.height, m.sum, m.nonZero,
 					static_cast<double>(m.advanceA), static_cast<double>(m.advanceI), m.fallback);
 	}
 
@@ -211,26 +217,27 @@ int main() {
 
 	std::printf("\n");
 	Check(reference.built && reference.nonZero > 0 && reference.advanceA > 0.f,
-		   "la reference se construit, porte de l'encre et fait avancer la lettre A");
+		  "la reference se construit, porte de l'encre et fait avancer la lettre A");
 	Check(zeroed.built && zeroed.nonZero == 0,
-		   "NEGATIF : un multiplicateur nul demande expres donne un atlas sans un octet non nul");
+		  "NEGATIF : un multiplicateur nul demande expres donne un atlas sans un octet non nul");
 	Check(without.built && without.nonZero > 0, "sans configuration : l'atlas porte de l'encre");
 	Check(without.advanceA > 0.f && without.advanceI > 0.f, "sans configuration : les lettres A et i avancent");
 	Check(without.fallback == 0x3Fu, "sans configuration : le glyphe de repli est le point d'interrogation");
 	Check(Identical(without, reference),
-		   "sans configuration = configuration par defaut, a l'octet pres (somme, compte, taille, avances, repli)");
+		  "sans configuration = configuration par defaut, a l'octet pres (somme, compte, taille, avances, repli)");
 	Check(Identical(reused, reference),
-		   "un emplacement reutilise apres Clear() ne garde rien de la police d'avant (identique a la reference)");
+		  "un emplacement reutilise apres Clear() ne garde rien de la police d'avant (identique a la reference)");
 	Check(reference.fallback == 0x3Fu, "la reference a pour glyphe de repli le point d'interrogation");
 	Check(chosen.fallback == 'X', "un repli choisi (X) est honore");
 	Check(merged.fallback == 'X', "une police fusionnee ne remplace pas le repli de sa base");
 
 	NkTestsAtlasSdf(&Check, bytes, size); // (14/10) l'atlas SDF
-	NkTestsCompositeGlyphs(&Check); // (05/11) les courbes d'un glyphe compose
+	NkTestsCompositeGlyphs(&Check);		  // (05/11) les courbes d'un glyphe compose
 	NkTestsUtf8Decoding(&Check); // (07/11) le decodage UTF-8 ne lit jamais apres le zero (le clignotement de NKCode)
 	NkTestsFileReading(&Check, bytes, size); // (27/11) AddFontFromFile par NkFile (les polices de l'APK)
 	NkFontEmbedded::FreeDecompressedData(bytes);
 
-	std::printf("\n===== NKFont_Tests : %d / %d — %s =====\n", gVerts, gVerts + gFailures, gFailures == 0 ? "VERT" : "ROUGE");
+	std::printf("\n===== NKFont_Tests : %d / %d — %s =====\n", gVerts, gVerts + gFailures,
+				gFailures == 0 ? "VERT" : "ROUGE");
 	return gFailures == 0 ? 0 : 1;
 }

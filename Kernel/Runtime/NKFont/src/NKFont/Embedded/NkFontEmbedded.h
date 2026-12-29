@@ -1,7 +1,9 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// -----------------------------------------------------------------------------
-// FICHIER: NKFont/Embedded/NkFontEmbedded.h
-// DESCRIPTION: Polices intégrées dans le binaire (pas de fichier externe requis).
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkFontEmbedded.h
+// =============================================================================
+// Description :
+//   Polices intégrées dans le binaire (pas de fichier externe requis).
 //
 // Architecture :
 //   - Les données TTF sont compressées avec deflate (zlib) et encodées en C array.
@@ -22,7 +24,13 @@
 //
 // Note : Pour inclure les vraies données, copiez vos TTF dans Tools/
 //        et exécutez : python Tools/EmbedFont.py Resources/Fonts/MyFont.ttf
-// -----------------------------------------------------------------------------
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
+// =============================================================================
 
 /**
  * @file NkFontEmbedded.h
@@ -268,5 +276,6 @@ namespace nkentseu {
 #endif // NK_NKFONT_EMBEDDED_NKFONTEMBEDDED_H
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+// Tous droits réservés.
 // ============================================================

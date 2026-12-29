@@ -1,14 +1,22 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// -----------------------------------------------------------------------------
-// FICHIER: NKFont/NkFontAtlas.cpp
-// DESCRIPTION: NkFontAtlas + NkFont — Pipeline de construction de l'atlas.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkFontAtlas.cpp
+// =============================================================================
+// Description :
+//   NkFontAtlas + NkFont — Pipeline de construction de l'atlas.
 //
 // CORRECTIONS V2.1 :
 //  #A1 CRITIQUE — advanceX et les UV étaient calculés sans corriger l'oversample.
 //  #A2 — Les UV u0/u1 pointaient vers un glyphe 2× trop large dans l'atlas.
 //  #SDF — Mode SDF optionnel.
 //  #OUTLINE — Exposition des contours vectoriels via GetGlyphOutline.
-// -----------------------------------------------------------------------------
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
+// =============================================================================
 
 #include "NKFont/NkFont.h"
 #include "NKFont/Core/NkFontParser.h"
@@ -26,6 +34,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
+
 // #include <fstream>  (27/11/2026) : ne servait qu'au std::ifstream d'AddFontFromFile, qui lit par NkFile.
 
 namespace nkentseu {
@@ -285,7 +294,8 @@ namespace nkentseu {
 	// (HarmonyOS) : les polices de NKORA (Lilita One, Nunito, dans assets/Fonts/) n'etaient jamais lues sur Android, et
 	// le jeu se rabattait sur Inter embarquee. NkFile::Open essaie le disque, puis l'AAssetManager (ou le rawfile du
 	// HAP) ; Read et GetSize lisent l'un comme l'autre. Sur le bureau, NkFile ouvre par le meme fopen : rien ne change.
-	// Ce sont aussi deux usages de la bibliotheque standard de moins (l'ancien corps est garde en commentaire plus bas).
+	// Ce sont aussi deux usages de la bibliotheque standard de moins (l'ancien corps est garde en commentaire plus
+	// bas).
 	NkFont *NkFontAtlas::AddFontFromFile(const char *path, nkft_float32 sp, const NkFontConfig *cfg) {
 		if (!path || !path[0])
 			return nullptr;
@@ -443,7 +453,8 @@ namespace nkentseu {
 			return false;
 		}
 
-		threading::NkScopedLock<threading::NkRecursiveMutex> lock(nkfont::NkFontLock()); // tampons statiques : un fil a la fois
+		threading::NkScopedLock<threading::NkRecursiveMutex> lock(
+			nkfont::NkFontLock()); // tampons statiques : un fil a la fois
 		ClearTexData();
 
 		static nkfont::NkFontFaceInfo faceInfos[NK_FONT_ATLAS_MAX_FONTS];
@@ -485,8 +496,9 @@ namespace nkentseu {
 			snappingOf[i] = nullptr;
 			const bool stems = cfg.stemSnapping && cfg.oversampleH == 1 && !cfg.subpixelH; // (les hampes : au pixel)
 			if ((cfg.verticalSnapping || stems) && cfg.contourPx <= 0.f && !sdfMode &&
-				nkfont::NkPrepareVerticalSnapping(&faceInfos[i], scales[i] * (nkft_float32)(cfg.oversampleV < 1 ? 1 : cfg.oversampleV),
-												 &snappings[i])) {
+				nkfont::NkPrepareVerticalSnapping(&faceInfos[i],
+												  scales[i] * (nkft_float32)(cfg.oversampleV < 1 ? 1 : cfg.oversampleV),
+												  &snappings[i])) {
 				if (!cfg.verticalSnapping) {
 					snappings[i].n = 0; // les hampes seules : y d'origine
 				}
@@ -524,12 +536,14 @@ namespace nkentseu {
 		// des deux cotes, et le filtre sous le pixel (subpixelH : oversampleH - 1 texels a droite). Zero pour une
 		// configuration sans l'un ni l'autre : son atlas est celui d'avant, a l'identique.
 		const auto marginX = [](const NkFontConfig &c) -> nkft_int32 {
-			return c.contourPx > 0.f ? static_cast<nkft_int32>(math::NkCeil((c.contourPx + 1.f) * static_cast<nkft_float32>(c.oversampleH)))
+			return c.contourPx > 0.f ? static_cast<nkft_int32>(
+										   math::NkCeil((c.contourPx + 1.f) * static_cast<nkft_float32>(c.oversampleH)))
 									 : 0;
 		};
 
 		const auto marginY = [](const NkFontConfig &c) -> nkft_int32 {
-			return c.contourPx > 0.f ? static_cast<nkft_int32>(math::NkCeil((c.contourPx + 1.f) * static_cast<nkft_float32>(c.oversampleV)))
+			return c.contourPx > 0.f ? static_cast<nkft_int32>(
+										   math::NkCeil((c.contourPx + 1.f) * static_cast<nkft_float32>(c.oversampleV)))
 									 : 0;
 		};
 
@@ -550,8 +564,8 @@ namespace nkentseu {
 					if (gid == 0 && cp != cfg.glyphFallback && cp != 0x0020u)
 						continue;
 					nkft_int32 x0 = 0, y0 = 0, x1 = 0, y1 = 0;
-					nkfont::NkGetGlyphBitmapBoxSnapped(&fi, gid, sc * cfg.oversampleH, sc * cfg.oversampleV, 0, 0, &x0, &y0,
-													&x1, &y1, snappingOf[ci]); // nul : NkGetGlyphBitmapBox
+					nkfont::NkGetGlyphBitmapBoxSnapped(&fi, gid, sc * cfg.oversampleH, sc * cfg.oversampleV, 0, 0, &x0,
+													   &y0, &x1, &y1, snappingOf[ci]); // nul : NkGetGlyphBitmapBox
 					nkft_int32 gw = x1 - x0, gh = y1 - y0;
 					bool isSpace = (gw <= 0 || gh <= 0);
 					NkPackRect &r = packRects[totalRects];
@@ -569,8 +583,8 @@ namespace nkentseu {
 				NkGlyphId gid = nkfont::NkFindGlyphIndex(&fi, cfg.glyphFallback);
 				if (gid) {
 					nkft_int32 x0 = 0, y0 = 0, x1 = 0, y1 = 0;
-					nkfont::NkGetGlyphBitmapBoxSnapped(&fi, gid, sc * cfg.oversampleH, sc * cfg.oversampleV, 0, 0, &x0, &y0,
-													&x1, &y1, snappingOf[ci]); //
+					nkfont::NkGetGlyphBitmapBoxSnapped(&fi, gid, sc * cfg.oversampleH, sc * cfg.oversampleV, 0, 0, &x0,
+													   &y0, &x1, &y1, snappingOf[ci]); //
 					nkft_int32 gw = x1 - x0, gh = y1 - y0;
 					bool isSpace = (gw <= 0 || gh <= 0);
 					NkPackRect &r = packRects[totalRects];
@@ -679,8 +693,8 @@ namespace nkentseu {
 			bool isSpace = packIsSpace[ri];
 
 			nkft_int32 bx0 = 0, by0 = 0, bx1 = 0, by1 = 0;
-			nkfont::NkGetGlyphBitmapBoxSnapped(&face, gid, sc * cfg.oversampleH, sc * cfg.oversampleV, 0, 0, &bx0, &by0, &bx1,
-											&by1, snappingOf[ci]); // nul : NkGetGlyphBitmapBox
+			nkfont::NkGetGlyphBitmapBoxSnapped(&face, gid, sc * cfg.oversampleH, sc * cfg.oversampleV, 0, 0, &bx0, &by0,
+											   &bx1, &by1, snappingOf[ci]); // nul : NkGetGlyphBitmapBox
 			nkft_int32 bw = bx1 - bx0, bh = by1 - by0;
 			const nkft_int32 mx = marginX(cfg), my = marginY(cfg), fx = filterX(cfg);
 			const bool widenedFrame = (mx > 0 || my > 0 || fx > 0);
@@ -697,8 +711,9 @@ namespace nkentseu {
 				nkft_int32 drawH = bh < frameH - my ? bh : frameH - my;
 				if (drawW > 0 && drawH > 0) {
 					nkft_uint8 *frame = texPixels + r.y * atlasW + r.x;
-					nkfont::NkMakeGlyphBitmapSnapped(&face, frame + my * atlasW + mx, drawW, drawH, atlasW, sc * cfg.oversampleH,
-												  sc * cfg.oversampleV, 0, 0, gid, snappingOf[ci]); //
+					nkfont::NkMakeGlyphBitmapSnapped(&face, frame + my * atlasW + mx, drawW, drawH, atlasW,
+													 sc * cfg.oversampleH, sc * cfg.oversampleV, 0, 0, gid,
+													 snappingOf[ci]); //
 					if (cfg.rasterizerMultiply != 1.f) {
 						nkft_uint8 mt[256];
 						CalcMultiplyLookup(mt, cfg.rasterizerMultiply);
@@ -720,14 +735,17 @@ namespace nkentseu {
 					}
 
 					if (cfg.contourPx > 0.f) {
-						// Un sommet (x, y) est au texel (x sc osH - bx0 + mx, -y sc osV - by0 + my) du glyphe brut ; apres le
-						// filtre, le texel i represente le pixel centre (osH - 1) / 2 texels plus a gauche : le trace se
-						// decale d'autant vers la droite pour que la distance se mesure la ou le texel s'affiche.
-						const nkft_float32 offset = fx > 0 ? 0.5f * static_cast<nkft_float32>(cfg.oversampleH - 1) : 0.f;
+						// Un sommet (x, y) est au texel (x sc osH - bx0 + mx, -y sc osV - by0 + my) du glyphe brut ;
+						// apres le filtre, le texel i represente le pixel centre (osH - 1) / 2 texels plus a gauche :
+						// le trace se decale d'autant vers la droite pour que la distance se mesure la ou le texel
+						// s'affiche.
+						const nkft_float32 offset =
+							fx > 0 ? 0.5f * static_cast<nkft_float32>(cfg.oversampleH - 1) : 0.f;
 						nkfont::NkDilateGlyph(&face, gid, sc * cfg.oversampleH, sc * cfg.oversampleV,
-												static_cast<nkft_float32>(mx - bx0) + offset, static_cast<nkft_float32>(my - by0),
-												frame, frameW, frameH, atlasW, 1.f / static_cast<nkft_float32>(cfg.oversampleH),
-												1.f / static_cast<nkft_float32>(cfg.oversampleV), cfg.contourPx);
+											  static_cast<nkft_float32>(mx - bx0) + offset,
+											  static_cast<nkft_float32>(my - by0), frame, frameW, frameH, atlasW,
+											  1.f / static_cast<nkft_float32>(cfg.oversampleH),
+											  1.f / static_cast<nkft_float32>(cfg.oversampleV), cfg.contourPx);
 					}
 
 					++glyphsRast;
@@ -743,8 +761,9 @@ namespace nkentseu {
 					continue;
 
 				nkft_uint8 *dst = texPixels + r.y * atlasW + r.x;
-				nkfont::NkMakeGlyphBitmapSnapped(&face, dst, drawW, drawH, atlasW, sc * cfg.oversampleH, sc * cfg.oversampleV,
-											  0, 0, gid, snappingOf[ci]); // nul : NkMakeGlyphBitmap
+				nkfont::NkMakeGlyphBitmapSnapped(&face, dst, drawW, drawH, atlasW, sc * cfg.oversampleH,
+												 sc * cfg.oversampleV, 0, 0, gid,
+												 snappingOf[ci]); // nul : NkMakeGlyphBitmap
 
 				if (sdfMode && sdfTemp) {
 					nkft_uint8 *sdfDst = sdfTemp + r.y * atlasW + r.x;
@@ -833,14 +852,15 @@ namespace nkentseu {
 				g.u0 += hpx;
 				g.u1 -= hpx;
 				// (23/12/2026) LE QUAD FAIT UN NOMBRE ENTIER DE PIXELS DE LARGE. Suréchantillonné, un
-				// glyphe de bw texels fait bw / oversampleH pixels : la moitié d'un pixel quand bw est impair. Le bord gauche
-				// se cale au pixel (NkGuiPixelSnap) : le bord DROIT tombe alors sur le CENTRE d'un pixel, et la regle des
-				// GPU (centre sur un bord droit : non couvert) jette ce demi-pixel, qui porte l'encre du dernier texel. Le
-				// DX11 le gardait par son multi-echantillonnage (MSAA 4x : la moitie des echantillons) ; le dorsal
-				// logiciel, sans MSAA, le jetait : la hampe du « d » d'Inter y vit, et dans TAIM `--backend=software`
-				// chaque « d » se dessinait en « c ». Le quad s'allonge donc jusqu'au pixel entier suivant, dans la marge
-				// transparente de l'atlas (texGlyphPadding >= 1 : au plus 0,5 pixel, soit un texel), la correspondance
-				// texel / pixel inchangee. Banc : NKCanvas_Tests, test_software_glyphs.cpp.
+				// glyphe de bw texels fait bw / oversampleH pixels : la moitié d'un pixel quand bw est impair. Le bord
+				// gauche se cale au pixel (NkGuiPixelSnap) : le bord DROIT tombe alors sur le CENTRE d'un pixel, et la
+				// regle des GPU (centre sur un bord droit : non couvert) jette ce demi-pixel, qui porte l'encre du
+				// dernier texel. Le DX11 le gardait par son multi-echantillonnage (MSAA 4x : la moitie des
+				// echantillons) ; le dorsal logiciel, sans MSAA, le jetait : la hampe du « d » d'Inter y vit, et dans
+				// TAIM `--backend=software` chaque « d » se dessinait en « c ». Le quad s'allonge donc jusqu'au pixel
+				// entier suivant, dans la marge transparente de l'atlas (texGlyphPadding >= 1 : au plus 0,5 pixel, soit
+				// un texel), la correspondance texel / pixel inchangee. Banc : NKCanvas_Tests,
+				// test_software_glyphs.cpp.
 				const nkft_float32 width = g.x1 - g.x0;
 				const nkft_float32 whole = math::NkCeil(width - 1e-4f);
 				if (texGlyphPadding >= 1 && width > 0.f && whole > width + 1e-4f && !NkFontMutationQuadHalf()) {
@@ -1113,15 +1133,16 @@ namespace nkentseu {
 		return NkFontDecodeUTF8(t, e);
 	}
 
-	// (07/11/2026) LE DECODAGE S'ARRETE AU TERMINATEUR ET A LA BORNE. Rodolf : « le text dans quel image choisir clignote ».
-	// La cause : l'ancien decodage (garde plus bas, sous #if 0) ne regardait pas les octets de suite. Sur une chaine coupee
-	// au milieu d'un caractere (« R\xC3 » puis le zero), sans borne, il prenait le ZERO pour la suite de « é », avancait
-	// APRES le terminateur et continuait dans la memoire du tas : une lecture hors limites, et une largeur au hasard
-	// d'une image a l'autre. Il avalait aussi l'octet qui suit un premier octet orphelin (« \xC3A » perdait le A).
-	// Desormais : chaque octet de suite est lu SEULEMENT si le precedent en etait un (jamais apres un zero, jamais a
-	// partir de `end`) ; une suite tronquee ou invalide rend U+FFFD et le curseur s'arrete sur l'octet fautif (le zero,
-	// la borne, ou le caractere qui reprend) ; les formes trop longues, les demi-codets (D800-DFFF) et ce qui depasse
-	// U+10FFFF rendent U+FFFD. Banc : tests/TestUtf8Decoding.cpp (NKFont_Tests), son negatif dans le meme binaire.
+	// (07/11/2026) LE DECODAGE S'ARRETE AU TERMINATEUR ET A LA BORNE. Rodolf : « le text dans quel image choisir
+	// clignote ». La cause : l'ancien decodage (garde plus bas, sous #if 0) ne regardait pas les octets de suite. Sur
+	// une chaine coupee au milieu d'un caractere (« R\xC3 » puis le zero), sans borne, il prenait le ZERO pour la suite
+	// de « é », avancait APRES le terminateur et continuait dans la memoire du tas : une lecture hors limites, et une
+	// largeur au hasard d'une image a l'autre. Il avalait aussi l'octet qui suit un premier octet orphelin (« \xC3A »
+	// perdait le A). Desormais : chaque octet de suite est lu SEULEMENT si le precedent en etait un (jamais apres un
+	// zero, jamais a partir de `end`) ; une suite tronquee ou invalide rend U+FFFD et le curseur s'arrete sur l'octet
+	// fautif (le zero, la borne, ou le caractere qui reprend) ; les formes trop longues, les demi-codets (D800-DFFF) et
+	// ce qui depasse U+10FFFF rendent U+FFFD. Banc : tests/TestUtf8Decoding.cpp (NKFont_Tests), son negatif dans le
+	// meme binaire.
 	NkFontCodepoint NkFontDecodeUTF8(const char **str, const char *end) {
 		if (!str)
 			return 0;
@@ -1335,5 +1356,6 @@ namespace nkentseu {
 } // namespace nkentseu
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+// Tous droits réservés.
 // ============================================================

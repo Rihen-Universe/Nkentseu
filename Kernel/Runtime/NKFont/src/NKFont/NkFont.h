@@ -1,14 +1,22 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// -----------------------------------------------------------------------------
-// FICHIER: NKFont/NkFont.h
-// DESCRIPTION: API publique NKFont V2.1
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkFont.h
+// =============================================================================
+// Description :
+//   API publique NKFont V2.1
 //
 // Nouveautés V2.1 :
 //   - sdfMode / sdfSpread : mode SDF pour rendu net à toute taille
 //   - Support WOFF / OTF-CFF via NkFontParser
 //   - kNkFontFragSDF : shader GLSL pour rendu SDF
 //   - GetGlyphOutlinePoints : extraction des contours vectoriels pour mesh 3D
-// -----------------------------------------------------------------------------
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
+// =============================================================================
 
 /**
  * @defgroup NKFont NKFont
@@ -56,7 +64,8 @@ namespace nkentseu {
 			NkFontCodepoint codepoint = 0;
 			/** @brief De combien avancer le curseur après ce glyphe, en pixels. */
 			nkft_float32 advanceX = 0.f;
-			/** @brief Position quad (pixels écran, relative au curseur) : coin haut gauche (x0, y0), bas droit (x1, y1). */
+			/** @brief Position quad (pixels écran, relative au curseur) : coin haut gauche (x0, y0), bas droit (x1,
+			 * y1). */
 			nkft_float32 x0 = 0, y0 = 0, x1 = 0, y1 = 0;
 			/** @brief UV dans l'atlas [0..1], des mêmes coins. */
 			nkft_float32 u0 = 0, v0 = 0, u1 = 0, v1 = 0;
@@ -103,7 +112,8 @@ namespace nkentseu {
 			nkft_float32 glyphExtraSpacing = 0.f;
 			/**
 			 * @brief Les plages de caractères à rasteriser : des paires (premier, dernier) terminées par 0.
-			 * @note nullptr : NkFontAtlas::GetGlyphRangesDefault (U+0020 à U+00FF). Le tableau doit vivre jusqu'au Build.
+			 * @note nullptr : NkFontAtlas::GetGlyphRangesDefault (U+0020 à U+00FF). Le tableau doit vivre jusqu'au
+			 * Build.
 			 */
 			const nkft_uint32 *glyphRanges = nullptr;
 			/** @brief Le glyphe montré pour un caractère absent ('?' par défaut, qui sert aussi de second repli). */
@@ -118,7 +128,8 @@ namespace nkentseu {
 			/** @brief Un nom libre ; NKFont ne le lit pas. */
 			char name[40] = {};
 			/**
-			 * @brief Position sous le pixel : rasterise à oversampleH fois la résolution puis filtre sur un pixel écran.
+			 * @brief Position sous le pixel : rasterise à oversampleH fois la résolution puis filtre sur un pixel
+			 * écran.
 			 * @note Exige oversampleH >= 2. Faux (défaut) : l'atlas d'avant. Détail : NkFontConfig.md.
 			 */
 			bool subpixelH = false;
@@ -128,7 +139,8 @@ namespace nkentseu {
 			 */
 			nkft_float32 contourPx = 0.f;
 			/**
-			 * @brief Courbe de couverture : chaque texel a devient 255 (a / 255)^(1 / coverageGamma) ; > 1 épaissit le bord.
+			 * @brief Courbe de couverture : chaque texel a devient 255 (a / 255)^(1 / coverageGamma) ; > 1 épaissit le
+			 * bord.
 			 * @note 1 (défaut) : l'atlas d'avant. Détail : NkFontConfig.md.
 			 */
 			nkft_float32 coverageGamma = 1.f;
@@ -144,7 +156,8 @@ namespace nkentseu {
 			 */
 			bool verticalSnapping = false;
 			/**
-			 * @brief Hampes sur la grille : les fûts verticaux tombent sur des colonnes entières, d'une largeur entière.
+			 * @brief Hampes sur la grille : les fûts verticaux tombent sur des colonnes entières, d'une largeur
+			 * entière.
 			 * @note Seulement à un texel par pixel (oversampleH = 1, sans subpixelH), sans contour ni SDF ; les avances
 			 *       deviennent entières. Détail : NkFontConfig.md.
 			 */
@@ -216,7 +229,8 @@ namespace nkentseu {
 			bool texReady = false;
 
 			// ── Paramètres ────────────────────────────────────────────────────────
-			/** @brief Largeur voulue de la texture ; 0 : une puissance de 2, de 512 à 4096, selon la place des glyphes. */
+			/** @brief Largeur voulue de la texture ; 0 : une puissance de 2, de 512 à 4096, selon la place des glyphes.
+			 */
 			nkft_int32 texDesiredWidth = 0;
 			/** @brief Padding recommandé ≥ 2 pour éviter le bleeding (texels entre deux glyphes). */
 			nkft_int32 texGlyphPadding = 2;
@@ -228,13 +242,15 @@ namespace nkentseu {
 			bool texAdjustedHeight = false;
 
 			// ── Mode SDF ──────────────────────────────────────────────────────────
-			/** @brief Vrai : la texture porte une distance signée au contour (shader kNkFontFragSDF) au lieu d'une couverture. */
+			/** @brief Vrai : la texture porte une distance signée au contour (shader kNkFontFragSDF) au lieu d'une
+			 * couverture. */
 			bool sdfMode = false;
 			/** @brief Rayon SDF en pixels (4-8 typique). */
 			nkft_int32 sdfSpread = 6;
 
 			// ── Fontes ────────────────────────────────────────────────────────────
-			/** @brief La police de chaque configuration ; une police fusionnée (mergeMode) répète le pointeur de sa base. */
+			/** @brief La police de chaque configuration ; une police fusionnée (mergeMode) répète le pointeur de sa
+			 * base. */
 			NkFont *fonts[NK_FONT_ATLAS_MAX_FONTS] = {};
 			/** @brief La configuration de chaque police ajoutée. */
 			NkFontConfig configs[NK_FONT_ATLAS_MAX_FONTS];
@@ -271,8 +287,8 @@ namespace nkentseu {
 			 * @param sizePixels Hauteur de l'ascendant au descendant, en pixels.
 			 * @param cfg Configuration, ou nullptr pour les valeurs par défaut.
 			 * @return La police (prête après Build), nullptr si le fichier ne se lit pas ou si l'atlas est plein.
-			 * @note Le fichier n'est pas analysé ici : une police illisible fait échouer Build. Atlas plein : les octets lus
-			 *       ne sont pas libérés (fuite, au 24/12/2026).
+			 * @note Le fichier n'est pas analysé ici : une police illisible fait échouer Build. Atlas plein : les
+			 * octets lus ne sont pas libérés (fuite, au 24/12/2026).
 			 */
 			NkFont *AddFontFromFile(const char *path, nkft_float32 sizePixels, const NkFontConfig *cfg = nullptr);
 			/**
@@ -352,7 +368,8 @@ namespace nkentseu {
 			/**
 			 * @fn Build
 			 * @brief Lit chaque police, rasterise ses glyphes et les range dans une texture.
-			 * @return false si l'atlas n'a aucune police, si une police ne se lit pas ou si les glyphes ne tiennent pas.
+			 * @return false si l'atlas n'a aucune police, si une police ne se lit pas ou si les glyphes ne tiennent
+			 * pas.
 			 * @note Prend NkFontLock. Les NkFont gardent un pointeur vers les faces lues ici, rangées dans un tableau
 			 *       statique commun à tous les atlas : le Build d'un autre atlas les remplace (au 24/12/2026).
 			 */
@@ -386,7 +403,8 @@ namespace nkentseu {
 			void ClearTexData();
 			/**
 			 * @fn Clear
-			 * @brief Retire tout : texture, polices (chaque NkFont détruite une seule fois), octets, rectangles réservés.
+			 * @brief Retire tout : texture, polices (chaque NkFont détruite une seule fois), octets, rectangles
+			 * réservés.
 			 */
 			void Clear();
 
@@ -517,8 +535,8 @@ namespace nkentseu {
 			// ── Stockage interne pour le parser (utilisé par GetGlyphOutlinePoints) ─────
 			/**
 			 * @brief La face lue par Build, pour les contours.
-			 * @note Pointe dans un tableau statique de NkFontAtlas::Build, commun à tous les atlas : le Build d'un autre
-			 *       atlas la remplace (au 24/12/2026).
+			 * @note Pointe dans un tableau statique de NkFontAtlas::Build, commun à tous les atlas : le Build d'un
+			 * autre atlas la remplace (au 24/12/2026).
 			 */
 			struct nkfont::NkFontFaceInfo *m_FaceInfo = nullptr;
 
@@ -587,7 +605,8 @@ namespace nkentseu {
 			 * @param outVertices  Vecteur de sommets (positions + marqueur de fin de contour), vidé d'abord.
 			 * @return true si le glyphe existe et ses contours ont été extraits ; false avant Build, pour un caractère
 			 *         absent de la police ou un glyphe sans contour.
-			 * @note Positions en pixels à l'échelle de la police, origine sur le curseur et la ligne de base, y vers le bas.
+			 * @note Positions en pixels à l'échelle de la police, origine sur le curseur et la ligne de base, y vers le
+			 * bas.
 			 */
 			bool GetGlyphOutlinePoints(NkFontCodepoint cp, NkVector<NkFontOutlineVertex> &outVertices) const;
 
@@ -639,8 +658,8 @@ namespace nkentseu {
 			 * @param worldMatrix  Matrice monde pour positionner le glyphe.
 			 * @param color        Couleur RGBA appliquée à tous les vertices.
 			 * @return NkFontGlyphMesh3D contenant les vertices générés.
-			 * @note Faces avant, arrière et latérales. Sans contour lisible, un simple pavé sur le rectangle du glyphe ;
-			 *       ce repli lit au-delà de ses tableaux de sommets (au 24/12/2026).
+			 * @note Faces avant, arrière et latérales. Sans contour lisible, un simple pavé sur le rectangle du glyphe
+			 * ; ce repli lit au-delà de ses tableaux de sommets (au 24/12/2026).
 			 */
 			NkFontGlyphMesh3D GenerateGlyphMesh3D(NkFontCodepoint cp, nkft_float32 scale, nkft_float32 extrusionDepth,
 												  const math::NkMat4f &worldMatrix, const math::NkVec4f &color) const;
@@ -768,5 +787,6 @@ void main() {
 #endif // NK_NKFONT_NKFONT_H
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+// Tous droits réservés.
 // ============================================================

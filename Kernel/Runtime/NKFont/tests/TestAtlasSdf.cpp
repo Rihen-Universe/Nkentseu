@@ -1,8 +1,9 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// TestAtlasSdf.cpp
 // =============================================================================
-// @File    TestAtlasSdf.cpp
-// @Brief   L'ATLAS SDF : CHAQUE GLYPHE PORTE LE SDF DE SA PROPRE IMAGE.
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// @License Proprietary - All Rights Reserved (see LICENSE)
+// Description :
+//   L'ATLAS SDF : CHAQUE GLYPHE PORTE LE SDF DE SA PROPRE IMAGE.
 //
 // =============================================================================
 //  POURQUOI CE FICHIER EXISTE (14/10/2026) — L'ATLAS SDF CORROMPU
@@ -30,6 +31,12 @@
 //  (s3) LE NEGATIF DANS LE MEME BINAIRE : l'appel d'avant (sans le pas) donne un
 //       autre resultat sur au moins un glyphe. Sans lui, (s2) pourrait etre vert
 //       parce que la mesure ne sait pas voir le defaut.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
 // =============================================================================
 
 #include "NKFont/Core/NkFontParser.h"
@@ -104,7 +111,8 @@ void NkTestsAtlasSdf(void (*check)(bool, const char *), const nkft_uint8 *bytes,
 				else
 					outsideIntact = outsideIntact && output[y * step + x] == 0;
 			}
-		check(same && outsideIntact, "(s1) avec son pas, le SDF d'une image posee dans un tampon large est celui de sa copie contigue, et rien n'est ecrit hors d'elle");
+		check(same && outsideIntact, "(s1) avec son pas, le SDF d'une image posee dans un tampon large est celui de sa "
+									 "copie contigue, et rien n'est ecrit hors d'elle");
 	}
 
 	// ── (s2) et (s3) : l'atlas SDF, glyphe par glyphe ──
@@ -147,7 +155,8 @@ void NkTestsAtlasSdf(void (*check)(bool, const char *), const nkft_uint8 *bytes,
 		// L'APPEL D'AVANT, rejoue sur l'atlas ordinaire : la fonction sans pas, sur un pointeur dans l'atlas.
 		// (Elle lit des lignes de la largeur du glyphe dans un tampon dont le pas est la largeur de l'atlas.)
 		std::memset(before, 0, sizeof(before));
-		nkfont::NkMakeSDFFromBitmap(pxN + rN.y * lN + rN.x, rN.w, rN.h, before, 4 /* l etendue des deux atlas (Atlas) */);
+		nkfont::NkMakeSDFFromBitmap(pxN + rN.y * lN + rN.x, rN.w, rN.h, before,
+									4 /* l etendue des deux atlas (Atlas) */);
 		bool sameBefore = true;
 		for (int y = 0; y < rN.h && sameBefore; ++y)
 			for (int x = 0; x < rN.w && sameBefore; ++x)
@@ -155,10 +164,13 @@ void NkTestsAtlasSdf(void (*check)(bool, const char *), const nkft_uint8 *bytes,
 		differentBefore += sameBefore ? 0 : 1;
 	}
 
-	std::printf("  %d glyphe(s) compare(s), %d egal(aux) au SDF de leur image ; l'appel d'avant en rend %d different(s)\n", glyphs, correct,
-				differentBefore);
-	check(glyphs >= 4 && correct == glyphs, "(s2) l'atlas SDF porte, pour chaque glyphe, le SDF de SA propre image, a l'octet pres");
-	check(glyphs >= 4 && differentBefore > 0, "(s3) NEGATIF : l'appel d'avant (sans le pas) donne un autre SDF sur au moins un glyphe");
+	std::printf(
+		"  %d glyphe(s) compare(s), %d egal(aux) au SDF de leur image ; l'appel d'avant en rend %d different(s)\n",
+		glyphs, correct, differentBefore);
+	check(glyphs >= 4 && correct == glyphs,
+		  "(s2) l'atlas SDF porte, pour chaque glyphe, le SDF de SA propre image, a l'octet pres");
+	check(glyphs >= 4 && differentBefore > 0,
+		  "(s3) NEGATIF : l'appel d'avant (sans le pas) donne un autre SDF sur au moins un glyphe");
 	delete normal;
 	delete sdf;
 }

@@ -1,15 +1,23 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// -----------------------------------------------------------------------------
-// FICHIER: NKFont/Core/NkFontDetect.h
-// DESCRIPTION: Détection automatique du type de fonte (bitmap vs vectorielle)
-//              et configuration optimale automatique.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkFontDetect.h
+// =============================================================================
+// Description :
+//   Détection automatique du type de fonte (bitmap vs vectorielle)
+//   et configuration optimale automatique.
 //
 // Permet de déterminer sans intervention manuelle :
 //   - Si une police est bitmap (ProggyClean, Terminus…) ou vectorielle (Roboto…)
 //   - Le oversampleH optimal
 //   - Le filtre de sampler GPU optimal (NEAREST vs LINEAR)
 //   - La taille native recommandée
-// -----------------------------------------------------------------------------
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
+// =============================================================================
 
 /**
  * @file NkFontDetect.h
@@ -46,7 +54,8 @@ namespace nkentseu {
 	enum class NkFontKind : nkft_uint8 {
 		/** @brief Inconnu (non analysé). */
 		NK_FontKind_Unknown = 0,
-		/** @brief Police bitmap (ex: ProggyClean, Terminus, Fixedsys) : moins de 10 % des glyphes testés ont une courbe. */
+		/** @brief Police bitmap (ex: ProggyClean, Terminus, Fixedsys) : moins de 10 % des glyphes testés ont une
+		   courbe. */
 		NK_FontKind_Bitmap = 1,
 		/** @brief Police vectorielle TrueType avec courbes (ex: Roboto). */
 		NK_FontKind_Vector = 2,
@@ -133,8 +142,8 @@ namespace nkentseu {
 			 * @param info    Face de fonte déjà initialisée via InitFontFace().
 			 * @param testCps Codepoints à tester (nullptr = jeu par défaut ASCII).
 			 * @param testCount Nombre de codepoints à tester.
-			 * @return Le profil ; un profil par défaut (NK_FontKind_Unknown) si info est nul. Une police CFF est rendue NK_FontKind_Vector_CFF
-			 *         sans examen des glyphes.
+			 * @return Le profil ; un profil par défaut (NK_FontKind_Unknown) si info est nul. Une police CFF est rendue
+			 * NK_FontKind_Vector_CFF sans examen des glyphes.
 			 * @note Si aucun caractère testé n'est dans la police, le rapport de courbes vaut 0 et la police est
 			 *       classée NK_FontKind_Bitmap.
 			 */
@@ -207,5 +216,6 @@ namespace nkentseu {
 #endif // NK_NKFONT_CORE_NKFONTDETECT_H
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

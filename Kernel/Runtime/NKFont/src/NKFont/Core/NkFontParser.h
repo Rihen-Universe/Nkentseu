@@ -1,7 +1,9 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// -----------------------------------------------------------------------------
-// FICHIER: NKFont/Core/NkFontParser.h
-// DESCRIPTION: Parser TTF/OTF/WOFF + rastériseur scanline + SDF.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkFontParser.h
+// =============================================================================
+// Description :
+//   Parser TTF/OTF/WOFF + rastériseur scanline + SDF.
 //
 // Formats supportés :
 //   ✅ TTF SimpleGlyph + CompositeGlyph
@@ -13,7 +15,13 @@
 //   ✅ cmap format 4 (BMP) et format 12 (full Unicode)
 //   ✅ kern table format 0
 //   ✅ SDF generation (Signed Distance Field)
-// -----------------------------------------------------------------------------
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
+// =============================================================================
 
 /**
  * @file NkFontParser.h
@@ -260,7 +268,8 @@ namespace nkentseu {
 		 * @ingroup NKFont
 		 */
 		struct NkFontVertex {
-				/** @brief Point d'arrivée (x, y), point de contrôle (cx, cy), second point de contrôle (cx1, cy1) des cubiques. */
+				/** @brief Point d'arrivée (x, y), point de contrôle (cx, cy), second point de contrôle (cx1, cy1) des
+				 * cubiques. */
 				nkft_int16 x, y, cx, cy, cx1, cy1;
 				/** @brief Nature (NK_FONT_VERTEX_*) ; padding n'est pas lu. */
 				nkft_uint8 type, padding;
@@ -524,9 +533,9 @@ namespace nkentseu {
 
 		/**
 		 * @struct NkVerticalSnapping
-		 * @brief Des noeuds, du plus bas au plus haut : un y de la face (en unites) et le y CALE (en unites, mais tombant sur
-		 * une rangee entiere de texels a l'echelle de la preparation). Entre deux noeuds : lineaire ; au-dela des
-		 * bouts : la pente 1 (le contour d'origine, decale).
+		 * @brief Des noeuds, du plus bas au plus haut : un y de la face (en unites) et le y CALE (en unites, mais
+		 * tombant sur une rangee entiere de texels a l'echelle de la preparation). Entre deux noeuds : lineaire ;
+		 * au-dela des bouts : la pente 1 (le contour d'origine, decale).
 		 * @ingroup NKFont
 		 */
 		struct NkVerticalSnapping {
@@ -539,20 +548,21 @@ namespace nkentseu {
 				/** @brief Les y calés correspondants. */
 				nkft_float32 dst[NK_SNAPPING_MAX] = {};
 				/**
-				 * @brief (scripts-23) Les HAMPES (NkFontConfig::stemSnapping) : chaque glyphe cale aussi ses fûts verticaux
-				 * sur des colonnes entieres (largeur entiere, au moins un texel), calcules sur sa forme. Ne se pose
-				 * qu'a un texel par pixel (oversampleH = 1).
+				 * @brief (scripts-23) Les HAMPES (NkFontConfig::stemSnapping) : chaque glyphe cale aussi ses fûts
+				 * verticaux sur des colonnes entieres (largeur entiere, au moins un texel), calcules sur sa forme. Ne
+				 * se pose qu'a un texel par pixel (oversampleH = 1).
 				 */
 				bool stems = false;
-				/** @brief La hauteur d'x de la face, en unites (0 : inconnue) : la longueur minimale d'un fût s'en deduit. */
+				/** @brief La hauteur d'x de la face, en unites (0 : inconnue) : la longueur minimale d'un fût s'en
+				 * deduit. */
 				nkft_float32 xHeight = 0.f;
 		};
 
 		/**
 		 * @fn NkPrepareVerticalSnapping
-		 * @brief Les noeuds de `info` a l'echelle verticale `sy` (texels par unite, oversampleV compris) : la ligne de base,
-		 * la hauteur d'x (le haut de « x »), les capitales (« H »), les montantes (« d »), les descendantes (« p »),
-		 * et les depassements des rondes (« o », « O ») arrondis a part. false : aucune lettre de reference.
+		 * @brief Les noeuds de `info` a l'echelle verticale `sy` (texels par unite, oversampleV compris) : la ligne de
+		 * base, la hauteur d'x (le haut de « x »), les capitales (« H »), les montantes (« d »), les descendantes (« p
+		 * »), et les depassements des rondes (« o », « O ») arrondis a part. false : aucune lettre de reference.
 		 * @param info La police.
 		 * @param sy L'échelle verticale (texels par unité de dessin).
 		 * @param out Les noeuds à remplir.
@@ -573,7 +583,8 @@ namespace nkentseu {
 
 		/**
 		 * @fn NkGetGlyphBitmapBoxSnapped
-		 * @brief NkGetGlyphBitmapBox et NkMakeGlyphBitmap, le contour cale par `c` (nul : exactement les fonctions d'avant).
+		 * @brief NkGetGlyphBitmapBox et NkMakeGlyphBitmap, le contour cale par `c` (nul : exactement les fonctions
+		 * d'avant).
 		 * @param info La police.
 		 * @param glyph L'indice du glyphe.
 		 * @param sx Échelle horizontale.
@@ -588,8 +599,8 @@ namespace nkentseu {
 		 * @ingroup NKFont
 		 */
 		void NkGetGlyphBitmapBoxSnapped(const NkFontFaceInfo *info, NkGlyphId glyph, nkft_float32 sx, nkft_float32 sy,
-									 nkft_float32 shx, nkft_float32 shy, nkft_int32 *ix0, nkft_int32 *iy0,
-									 nkft_int32 *ix1, nkft_int32 *iy1, const NkVerticalSnapping *c);
+										nkft_float32 shx, nkft_float32 shy, nkft_int32 *ix0, nkft_int32 *iy0,
+										nkft_int32 *ix1, nkft_int32 *iy1, const NkVerticalSnapping *c);
 
 		/**
 		 * @fn NkMakeGlyphBitmapSnapped
@@ -609,8 +620,8 @@ namespace nkentseu {
 		 * @ingroup NKFont
 		 */
 		void NkMakeGlyphBitmapSnapped(const NkFontFaceInfo *info, nkft_uint8 *output, nkft_int32 outW, nkft_int32 outH,
-								   nkft_int32 outStride, nkft_float32 sx, nkft_float32 sy, nkft_float32 shx,
-								   nkft_float32 shy, NkGlyphId glyph, const NkVerticalSnapping *c);
+									  nkft_int32 outStride, nkft_float32 sx, nkft_float32 sy, nkft_float32 shx,
+									  nkft_float32 shy, NkGlyphId glyph, const NkVerticalSnapping *c);
 
 		// ============================================================
 		// SDF — Signed Distance Field
@@ -654,8 +665,8 @@ namespace nkentseu {
 		 * @note Ne fait rien si une entrée est nulle, si spread n'est pas positif ou si un pas est plus petit que w.
 		 * @ingroup NKFont
 		 */
-		void NkMakeSDFFromBitmapStride(const nkft_uint8 *alpha, nkft_int32 w, nkft_int32 h, nkft_int32 strideIn, nkft_uint8 *sdfOut,
-									   nkft_int32 strideOut, nkft_int32 spread = 6);
+		void NkMakeSDFFromBitmapStride(const nkft_uint8 *alpha, nkft_int32 w, nkft_int32 h, nkft_int32 strideIn,
+									   nkft_uint8 *sdfOut, nkft_int32 strideOut, nkft_int32 spread = 6);
 
 		// ============================================================
 		// (19/11/2026) Contour par distance et position sous le pixel (NkFontContour.cpp)
@@ -684,15 +695,16 @@ namespace nkentseu {
 		 * @param radius Rayon de la dilatation en pixels écran.
 		 * @ingroup NKFont
 		 */
-		bool NkDilateGlyph(const NkFontFaceInfo *info, NkGlyphId glyph, nkft_float32 sx, nkft_float32 sy, nkft_float32 ox,
-							 nkft_float32 oy, nkft_uint8 *buf, nkft_int32 w, nkft_int32 h, nkft_int32 stride, nkft_float32 stepX,
-							 nkft_float32 stepY, nkft_float32 radius);
+		bool NkDilateGlyph(const NkFontFaceInfo *info, NkGlyphId glyph, nkft_float32 sx, nkft_float32 sy,
+						   nkft_float32 ox, nkft_float32 oy, nkft_uint8 *buf, nkft_int32 w, nkft_int32 h,
+						   nkft_int32 stride, nkft_float32 stepX, nkft_float32 stepY, nkft_float32 radius);
 
 		/**
 		 * @fn NkFilterSubpixel
 		 * @brief Filtre horizontal d'un pixel ecran pour un glyphe rasterise a `factor` fois la resolution
-		 * (NkFontConfig::subpixelH) : texel i = moyenne des texels [i - factor + 1, i]. Le texel i couvre alors le pixel
-		 * centre a (i + 0,5) - (factor - 1) / 2 texels : la face decale ses quads de -(factor - 1) / (2 factor) pixel.
+		 * (NkFontConfig::subpixelH) : texel i = moyenne des texels [i - factor + 1, i]. Le texel i couvre alors le
+		 * pixel centre a (i + 0,5) - (factor - 1) / 2 texels : la face decale ses quads de -(factor - 1) / (2 factor)
+		 * pixel.
 		 * @param buf L'image, filtrée sur place.
 		 * @param w Largeur en texels.
 		 * @param h Hauteur en texels.
@@ -708,5 +720,6 @@ namespace nkentseu {
 #endif // NK_NKFONT_CORE_NKFONTPARSER_H
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+// Tous droits réservés.
 // ============================================================

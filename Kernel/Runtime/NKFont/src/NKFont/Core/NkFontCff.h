@@ -1,10 +1,10 @@
-#pragma once
-// -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKFont/src/NKFont/Core/NkFontCff.h
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// @Brief   CFF COMPLET : la table « CFF » d'un OpenType (OTTO) et le CFF NU
-//          d'un PDF (/FontFile3 : Type1C, CIDFontType0C).
-// @License Proprietary - All Rights Reserved (see LICENSE)
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkFontCff.h
+// =============================================================================
+// Description :
+//   CFF COMPLET : la table « CFF » d'un OpenType (OTTO) et le CFF NU
+//   d'un PDF (/FontFile3 : Type1C, CIDFontType0C).
 //
 // POURQUOI (06/10). Rodolf, en cours : « les pdf ne sont pas correctement lus,
 // elles sont vides ». Ses chapitres (XeLaTeX) n'embarquent que du CFF et du
@@ -18,7 +18,15 @@
 // (FDArray, FDSelect 0 et 3), charset (0/1/2 et ISOAdobe), encodage (0/1,
 // supplements, Standard), et tous les operateurs de trace, de flex, de hint
 // et d'arithmetique, plus « seac » par endchar.
-// -----------------------------------------------------------------------------
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
+// =============================================================================
+
+#pragma once
 
 /**
  * @file NkFontCff.h

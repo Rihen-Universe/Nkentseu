@@ -1,9 +1,16 @@
-// -----------------------------------------------------------------------------
-// @File    Kernel/Runtime/NKFont/src/NKFont/Core/NkFontCff.cpp
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// @Brief   CFF complet (Adobe TN #5176 et #5177). Voir NkFontCff.h.
-// @License Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkFontCff.cpp
+// =============================================================================
+// Description :
+//   CFF complet (Adobe TN #5176 et #5177). Voir NkFontCff.h.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
+// =============================================================================
 
 #include "NkFontCff.h"
 #include <math.h>
@@ -16,56 +23,397 @@ namespace nkentseu {
 		namespace {
 
 			// ── Chaines standard (TN 5176, annexe A) : SID 0..390 ────────────────
-			const char *const kStd[] = {
-				".notdef", "space", "exclam", "quotedbl", "numbersign", "dollar", "percent", "ampersand",
-				"quoteright", "parenleft", "parenright", "asterisk", "plus", "comma", "hyphen", "period", "slash",
-				"zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "colon", "semicolon",
-				"less", "equal", "greater", "question", "at", "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K",
-				"L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z", "bracketleft", "backslash",
-				"bracketright", "asciicircum", "underscore", "quoteleft", "a", "b", "c", "d", "e", "f", "g", "h", "i",
-				"j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z", "braceleft",
-				"bar", "braceright", "asciitilde", "exclamdown", "cent", "sterling", "fraction", "yen", "florin",
-				"section", "currency", "quotesingle", "quotedblleft", "guillemotleft", "guilsinglleft",
-				"guilsinglright", "fi", "fl", "endash", "dagger", "daggerdbl", "periodcentered", "paragraph",
-				"bullet", "quotesinglbase", "quotedblbase", "quotedblright", "guillemotright", "ellipsis",
-				"perthousand", "questiondown", "grave", "acute", "circumflex", "tilde", "macron", "breve",
-				"dotaccent", "dieresis", "ring", "cedilla", "hungarumlaut", "ogonek", "caron", "emdash", "AE",
-				"ordfeminine", "Lslash", "Oslash", "OE", "ordmasculine", "ae", "dotlessi", "lslash", "oslash", "oe",
-				"germandbls", "onesuperior", "logicalnot", "mu", "trademark", "Eth", "onehalf", "plusminus", "Thorn",
-				"onequarter", "divide", "brokenbar", "degree", "thorn", "threequarters", "twosuperior", "registered",
-				"minus", "eth", "multiply", "threesuperior", "copyright", "Aacute", "Acircumflex", "Adieresis",
-				"Agrave", "Aring", "Atilde", "Ccedilla", "Eacute", "Ecircumflex", "Edieresis", "Egrave", "Iacute",
-				"Icircumflex", "Idieresis", "Igrave", "Ntilde", "Oacute", "Ocircumflex", "Odieresis", "Ograve",
-				"Otilde", "Scaron", "Uacute", "Ucircumflex", "Udieresis", "Ugrave", "Yacute", "Ydieresis", "Zcaron",
-				"aacute", "acircumflex", "adieresis", "agrave", "aring", "atilde", "ccedilla", "eacute",
-				"ecircumflex", "edieresis", "egrave", "iacute", "icircumflex", "idieresis", "igrave", "ntilde",
-				"oacute", "ocircumflex", "odieresis", "ograve", "otilde", "scaron", "uacute", "ucircumflex",
-				"udieresis", "ugrave", "yacute", "ydieresis", "zcaron", "exclamsmall", "Hungarumlautsmall",
-				"dollaroldstyle", "dollarsuperior", "ampersandsmall", "Acutesmall", "parenleftsuperior",
-				"parenrightsuperior", "twodotenleader", "onedotenleader", "zerooldstyle", "oneoldstyle",
-				"twooldstyle", "threeoldstyle", "fouroldstyle", "fiveoldstyle", "sixoldstyle", "sevenoldstyle",
-				"eightoldstyle", "nineoldstyle", "commasuperior", "threequartersemdash", "periodsuperior",
-				"questionsmall", "asuperior", "bsuperior", "centsuperior", "dsuperior", "esuperior", "isuperior",
-				"lsuperior", "msuperior", "nsuperior", "osuperior", "rsuperior", "ssuperior", "tsuperior", "ff",
-				"ffi", "ffl", "parenleftinferior", "parenrightinferior", "Circumflexsmall", "hyphensuperior",
-				"Gravesmall", "Asmall", "Bsmall", "Csmall", "Dsmall", "Esmall", "Fsmall", "Gsmall", "Hsmall",
-				"Ismall", "Jsmall", "Ksmall", "Lsmall", "Msmall", "Nsmall", "Osmall", "Psmall", "Qsmall", "Rsmall",
-				"Ssmall", "Tsmall", "Usmall", "Vsmall", "Wsmall", "Xsmall", "Ysmall", "Zsmall", "colonmonetary",
-				"onefitted", "rupiah", "Tildesmall", "exclamdownsmall", "centoldstyle", "Lslashsmall",
-				"Scaronsmall", "Zcaronsmall", "Dieresissmall", "Brevesmall", "Caronsmall", "Dotaccentsmall",
-				"Macronsmall", "figuredash", "hypheninferior", "Ogoneksmall", "Ringsmall", "Cedillasmall",
-				"questiondownsmall", "oneeighth", "threeeighths", "fiveeighths", "seveneighths", "onethird",
-				"twothirds", "zerosuperior", "foursuperior", "fivesuperior", "sixsuperior", "sevensuperior",
-				"eightsuperior", "ninesuperior", "zeroinferior", "oneinferior", "twoinferior", "threeinferior",
-				"fourinferior", "fiveinferior", "sixinferior", "seveninferior", "eightinferior", "nineinferior",
-				"centinferior", "dollarinferior", "periodinferior", "commainferior", "Agravesmall", "Aacutesmall",
-				"Acircumflexsmall", "Atildesmall", "Adieresissmall", "Aringsmall", "AEsmall", "Ccedillasmall",
-				"Egravesmall", "Eacutesmall", "Ecircumflexsmall", "Edieresissmall", "Igravesmall", "Iacutesmall",
-				"Icircumflexsmall", "Idieresissmall", "Ethsmall", "Ntildesmall", "Ogravesmall", "Oacutesmall",
-				"Ocircumflexsmall", "Otildesmall", "Odieresissmall", "OEsmall", "Oslashsmall", "Ugravesmall",
-				"Uacutesmall", "Ucircumflexsmall", "Udieresissmall", "Yacutesmall", "Thornsmall", "Ydieresissmall",
-				"001.000", "001.001", "001.002", "001.003", "Black", "Bold", "Book", "Light", "Medium", "Regular",
-				"Roman", "Semibold"};
+			const char *const kStd[] = {".notdef",
+										"space",
+										"exclam",
+										"quotedbl",
+										"numbersign",
+										"dollar",
+										"percent",
+										"ampersand",
+										"quoteright",
+										"parenleft",
+										"parenright",
+										"asterisk",
+										"plus",
+										"comma",
+										"hyphen",
+										"period",
+										"slash",
+										"zero",
+										"one",
+										"two",
+										"three",
+										"four",
+										"five",
+										"six",
+										"seven",
+										"eight",
+										"nine",
+										"colon",
+										"semicolon",
+										"less",
+										"equal",
+										"greater",
+										"question",
+										"at",
+										"A",
+										"B",
+										"C",
+										"D",
+										"E",
+										"F",
+										"G",
+										"H",
+										"I",
+										"J",
+										"K",
+										"L",
+										"M",
+										"N",
+										"O",
+										"P",
+										"Q",
+										"R",
+										"S",
+										"T",
+										"U",
+										"V",
+										"W",
+										"X",
+										"Y",
+										"Z",
+										"bracketleft",
+										"backslash",
+										"bracketright",
+										"asciicircum",
+										"underscore",
+										"quoteleft",
+										"a",
+										"b",
+										"c",
+										"d",
+										"e",
+										"f",
+										"g",
+										"h",
+										"i",
+										"j",
+										"k",
+										"l",
+										"m",
+										"n",
+										"o",
+										"p",
+										"q",
+										"r",
+										"s",
+										"t",
+										"u",
+										"v",
+										"w",
+										"x",
+										"y",
+										"z",
+										"braceleft",
+										"bar",
+										"braceright",
+										"asciitilde",
+										"exclamdown",
+										"cent",
+										"sterling",
+										"fraction",
+										"yen",
+										"florin",
+										"section",
+										"currency",
+										"quotesingle",
+										"quotedblleft",
+										"guillemotleft",
+										"guilsinglleft",
+										"guilsinglright",
+										"fi",
+										"fl",
+										"endash",
+										"dagger",
+										"daggerdbl",
+										"periodcentered",
+										"paragraph",
+										"bullet",
+										"quotesinglbase",
+										"quotedblbase",
+										"quotedblright",
+										"guillemotright",
+										"ellipsis",
+										"perthousand",
+										"questiondown",
+										"grave",
+										"acute",
+										"circumflex",
+										"tilde",
+										"macron",
+										"breve",
+										"dotaccent",
+										"dieresis",
+										"ring",
+										"cedilla",
+										"hungarumlaut",
+										"ogonek",
+										"caron",
+										"emdash",
+										"AE",
+										"ordfeminine",
+										"Lslash",
+										"Oslash",
+										"OE",
+										"ordmasculine",
+										"ae",
+										"dotlessi",
+										"lslash",
+										"oslash",
+										"oe",
+										"germandbls",
+										"onesuperior",
+										"logicalnot",
+										"mu",
+										"trademark",
+										"Eth",
+										"onehalf",
+										"plusminus",
+										"Thorn",
+										"onequarter",
+										"divide",
+										"brokenbar",
+										"degree",
+										"thorn",
+										"threequarters",
+										"twosuperior",
+										"registered",
+										"minus",
+										"eth",
+										"multiply",
+										"threesuperior",
+										"copyright",
+										"Aacute",
+										"Acircumflex",
+										"Adieresis",
+										"Agrave",
+										"Aring",
+										"Atilde",
+										"Ccedilla",
+										"Eacute",
+										"Ecircumflex",
+										"Edieresis",
+										"Egrave",
+										"Iacute",
+										"Icircumflex",
+										"Idieresis",
+										"Igrave",
+										"Ntilde",
+										"Oacute",
+										"Ocircumflex",
+										"Odieresis",
+										"Ograve",
+										"Otilde",
+										"Scaron",
+										"Uacute",
+										"Ucircumflex",
+										"Udieresis",
+										"Ugrave",
+										"Yacute",
+										"Ydieresis",
+										"Zcaron",
+										"aacute",
+										"acircumflex",
+										"adieresis",
+										"agrave",
+										"aring",
+										"atilde",
+										"ccedilla",
+										"eacute",
+										"ecircumflex",
+										"edieresis",
+										"egrave",
+										"iacute",
+										"icircumflex",
+										"idieresis",
+										"igrave",
+										"ntilde",
+										"oacute",
+										"ocircumflex",
+										"odieresis",
+										"ograve",
+										"otilde",
+										"scaron",
+										"uacute",
+										"ucircumflex",
+										"udieresis",
+										"ugrave",
+										"yacute",
+										"ydieresis",
+										"zcaron",
+										"exclamsmall",
+										"Hungarumlautsmall",
+										"dollaroldstyle",
+										"dollarsuperior",
+										"ampersandsmall",
+										"Acutesmall",
+										"parenleftsuperior",
+										"parenrightsuperior",
+										"twodotenleader",
+										"onedotenleader",
+										"zerooldstyle",
+										"oneoldstyle",
+										"twooldstyle",
+										"threeoldstyle",
+										"fouroldstyle",
+										"fiveoldstyle",
+										"sixoldstyle",
+										"sevenoldstyle",
+										"eightoldstyle",
+										"nineoldstyle",
+										"commasuperior",
+										"threequartersemdash",
+										"periodsuperior",
+										"questionsmall",
+										"asuperior",
+										"bsuperior",
+										"centsuperior",
+										"dsuperior",
+										"esuperior",
+										"isuperior",
+										"lsuperior",
+										"msuperior",
+										"nsuperior",
+										"osuperior",
+										"rsuperior",
+										"ssuperior",
+										"tsuperior",
+										"ff",
+										"ffi",
+										"ffl",
+										"parenleftinferior",
+										"parenrightinferior",
+										"Circumflexsmall",
+										"hyphensuperior",
+										"Gravesmall",
+										"Asmall",
+										"Bsmall",
+										"Csmall",
+										"Dsmall",
+										"Esmall",
+										"Fsmall",
+										"Gsmall",
+										"Hsmall",
+										"Ismall",
+										"Jsmall",
+										"Ksmall",
+										"Lsmall",
+										"Msmall",
+										"Nsmall",
+										"Osmall",
+										"Psmall",
+										"Qsmall",
+										"Rsmall",
+										"Ssmall",
+										"Tsmall",
+										"Usmall",
+										"Vsmall",
+										"Wsmall",
+										"Xsmall",
+										"Ysmall",
+										"Zsmall",
+										"colonmonetary",
+										"onefitted",
+										"rupiah",
+										"Tildesmall",
+										"exclamdownsmall",
+										"centoldstyle",
+										"Lslashsmall",
+										"Scaronsmall",
+										"Zcaronsmall",
+										"Dieresissmall",
+										"Brevesmall",
+										"Caronsmall",
+										"Dotaccentsmall",
+										"Macronsmall",
+										"figuredash",
+										"hypheninferior",
+										"Ogoneksmall",
+										"Ringsmall",
+										"Cedillasmall",
+										"questiondownsmall",
+										"oneeighth",
+										"threeeighths",
+										"fiveeighths",
+										"seveneighths",
+										"onethird",
+										"twothirds",
+										"zerosuperior",
+										"foursuperior",
+										"fivesuperior",
+										"sixsuperior",
+										"sevensuperior",
+										"eightsuperior",
+										"ninesuperior",
+										"zeroinferior",
+										"oneinferior",
+										"twoinferior",
+										"threeinferior",
+										"fourinferior",
+										"fiveinferior",
+										"sixinferior",
+										"seveninferior",
+										"eightinferior",
+										"nineinferior",
+										"centinferior",
+										"dollarinferior",
+										"periodinferior",
+										"commainferior",
+										"Agravesmall",
+										"Aacutesmall",
+										"Acircumflexsmall",
+										"Atildesmall",
+										"Adieresissmall",
+										"Aringsmall",
+										"AEsmall",
+										"Ccedillasmall",
+										"Egravesmall",
+										"Eacutesmall",
+										"Ecircumflexsmall",
+										"Edieresissmall",
+										"Igravesmall",
+										"Iacutesmall",
+										"Icircumflexsmall",
+										"Idieresissmall",
+										"Ethsmall",
+										"Ntildesmall",
+										"Ogravesmall",
+										"Oacutesmall",
+										"Ocircumflexsmall",
+										"Otildesmall",
+										"Odieresissmall",
+										"OEsmall",
+										"Oslashsmall",
+										"Ugravesmall",
+										"Uacutesmall",
+										"Ucircumflexsmall",
+										"Udieresissmall",
+										"Yacutesmall",
+										"Thornsmall",
+										"Ydieresissmall",
+										"001.000",
+										"001.001",
+										"001.002",
+										"001.003",
+										"Black",
+										"Bold",
+										"Book",
+										"Light",
+										"Medium",
+										"Regular",
+										"Roman",
+										"Semibold"};
 			constexpr nkft_uint32 kStandardCount = static_cast<nkft_uint32>(sizeof(kStd) / sizeof(kStd[0]));
 			static_assert(sizeof(kStd) / sizeof(kStd[0]) == 391, "391 chaines standard (TN 5176, annexe A)");
 
@@ -235,16 +583,17 @@ namespace nkentseu {
 				if (!off || !len || !info->data.IsValid(off, len))
 					return;
 				nkft_uint32 subrs = 0;
-				WalkDict(info->data.At(off), info->data.At(off) + len, [&](nkft_int32 op, const double *v, nkft_int32 n) {
-					if (n < 1)
-						return;
-					if (op == 19)
-						subrs = static_cast<nkft_uint32>(v[n - 1]);
-					else if (op == 20)
-						pr.defW = v[n - 1];
-					else if (op == 21)
-						pr.nominalW = v[n - 1];
-				});
+				WalkDict(info->data.At(off), info->data.At(off) + len,
+						 [&](nkft_int32 op, const double *v, nkft_int32 n) {
+							 if (n < 1)
+								 return;
+							 if (op == 19)
+								 subrs = static_cast<nkft_uint32>(v[n - 1]);
+							 else if (op == 20)
+								 pr.defW = v[n - 1];
+							 else if (op == 21)
+								 pr.nominalW = v[n - 1];
+						 });
 				pr.lsubrs = subrs ? off + subrs : 0;
 			}
 
@@ -395,7 +744,7 @@ namespace nkentseu {
 					}
 
 					void Emit(nkft_uint8 type, double px, double py, double c1x = 0.0, double c1y = 0.0,
-								 double c2x = 0.0, double c2y = 0.0) {
+							  double c2x = 0.0, double c2y = 0.0) {
 						NkFontVertex v{};
 						v.type = type;
 						v.x = Q(px + ox);
@@ -559,14 +908,16 @@ namespace nkentseu {
 								}
 								case 8: // rrcurveto
 									for (nkft_int32 i = 0; i + 5 < n; i += 6)
-										CurveTo(stack[i], stack[i + 1], stack[i + 2], stack[i + 3], stack[i + 4], stack[i + 5]);
+										CurveTo(stack[i], stack[i + 1], stack[i + 2], stack[i + 3], stack[i + 4],
+												stack[i + 5]);
 									n = 0;
 									break;
 								case 24: // rcurveline
 								{
 									nkft_int32 i = 0;
 									for (; i + 5 < n - 2; i += 6)
-										CurveTo(stack[i], stack[i + 1], stack[i + 2], stack[i + 3], stack[i + 4], stack[i + 5]);
+										CurveTo(stack[i], stack[i + 1], stack[i + 2], stack[i + 3], stack[i + 4],
+												stack[i + 5]);
 									if (i + 1 < n)
 										LineTo(stack[i], stack[i + 1]);
 									n = 0;
@@ -578,7 +929,8 @@ namespace nkentseu {
 									for (; i + 1 < n - 6; i += 2)
 										LineTo(stack[i], stack[i + 1]);
 									if (i + 5 < n)
-										CurveTo(stack[i], stack[i + 1], stack[i + 2], stack[i + 3], stack[i + 4], stack[i + 5]);
+										CurveTo(stack[i], stack[i + 1], stack[i + 2], stack[i + 3], stack[i + 4],
+												stack[i + 5]);
 									n = 0;
 									break;
 								}
@@ -628,7 +980,8 @@ namespace nkentseu {
 								{
 									if (n < 1 || depth >= 10)
 										return false;
-									const nkft_int32 idx = static_cast<nkft_int32>(stack[--n]) + (b == 10 ? lbias : gbias);
+									const nkft_int32 idx =
+										static_cast<nkft_int32>(stack[--n]) + (b == 10 ? lbias : gbias);
 									const Index &ix = b == 10 ? lsubrs : gsubrs;
 									nkft_uint32 d = 0, l = 0;
 									if (idx < 0 || !ix.Item(static_cast<nkft_uint32>(idx), d, l))
@@ -700,7 +1053,8 @@ namespace nkentseu {
 							case 36: // hflex1
 								if (n >= 9) {
 									CurveTo(stack[0], stack[1], stack[2], stack[3], stack[4], 0.0);
-									CurveTo(stack[5], 0.0, stack[6], stack[7], stack[8], -(stack[1] + stack[3] + stack[7]));
+									CurveTo(stack[5], 0.0, stack[6], stack[7], stack[8],
+											-(stack[1] + stack[3] + stack[7]));
 								}
 
 								n = 0;
@@ -715,7 +1069,8 @@ namespace nkentseu {
 
 									const bool horiz = fabs(dx) > fabs(dy);
 									CurveTo(stack[0], stack[1], stack[2], stack[3], stack[4], stack[5]);
-									CurveTo(stack[6], stack[7], stack[8], stack[9], horiz ? stack[10] : -dx, horiz ? -dy : stack[10]);
+									CurveTo(stack[6], stack[7], stack[8], stack[9], horiz ? stack[10] : -dx,
+											horiz ? -dy : stack[10]);
 								}
 
 								n = 0;
@@ -836,7 +1191,7 @@ namespace nkentseu {
 			};
 
 			bool Draw(const NkFontFaceInfo *info, NkGlyphId g, NkFontVertexBuffer *buf, double ox, double oy,
-						  bool seacAllowed) {
+					  bool seacAllowed) {
 				Index cs;
 				nkft_uint32 d = 0, l = 0;
 				if (!cs.Read(info->data, info->cffCharStrings) || !cs.Item(g, d, l))
@@ -931,7 +1286,8 @@ namespace nkentseu {
 						if (n >= 1)
 							fdSel = static_cast<nkft_uint32>(v[0]);
 						break;
-					default: break;
+					default:
+						break;
 				}
 			});
 			if (!cs || csType != 2)

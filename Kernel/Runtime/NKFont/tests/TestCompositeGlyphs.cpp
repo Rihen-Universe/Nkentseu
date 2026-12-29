@@ -1,8 +1,9 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// TestCompositeGlyphs.cpp
 // =============================================================================
-// @File    TestCompositeGlyphs.cpp
-// @Brief   LES COURBES D'UN GLYPHE COMPOSE SE TRANSLATENT AVEC LEUR COMPOSANT.
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// @License Proprietary - All Rights Reserved (see LICENSE)
+// Description :
+//   LES COURBES D'UN GLYPHE COMPOSE SE TRANSLATENT AVEC LEUR COMPOSANT.
 //
 // =============================================================================
 //  POURQUOI CE FICHIER EXISTE (05/11/2026)
@@ -18,6 +19,12 @@
 //  (agrandie de 60 % de sa taille : une courbe quadratique deborde un peu des sommets, jamais d'un point entier).
 //  Le NEGATIF est dans le meme binaire : le defaut est REPRODUIT sur une copie du glyphe (le point de controle du
 //  dernier contour ramene a l'origine), et la mesure doit le voir.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
+//            Copie, reproduction, modification, redistribution et usage par une
+//            IA interdits sans autorisation écrite.
 // =============================================================================
 
 #include "NKFont/Core/NkFontParser.h"
@@ -82,6 +89,7 @@ void NkTestsCompositeGlyphs(void (*check)(bool, const char *)) {
 	check(open, "glyphes composes : Inter s'ouvre");
 	if (open) {
 		static NkFontVertexBuffer shape, copy; // 2048 sommets : pas sur la pile
+
 		struct Case {
 				nkft_uint32 cp;
 				const char *name;
@@ -113,7 +121,8 @@ void NkTestsCompositeGlyphs(void (*check)(bool, const char *)) {
 						copy.verts[i].cx = 0;
 						copy.verts[i].cy = 0;
 					}
-				check(read && StrayGlyphs(copy) > 0, "NEGATIF : le defaut remis (controle a l'origine) est vu par la mesure");
+				check(read && StrayGlyphs(copy) > 0,
+					  "NEGATIF : le defaut remis (controle a l'origine) est vu par la mesure");
 			}
 		}
 	}
