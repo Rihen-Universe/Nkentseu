@@ -105,19 +105,19 @@ namespace nkentseu {
 			}
 
 			/// Copie un maillage lu (toutes les faces, ou celles du groupe `groupe`), positions multipliees par `echelle`.
-			void Depuis(const avatar::NkMhMaillage &src, float64 echelle, const char *groupe, Maillage &m) {
-				m.p.Resize(src.sommets.Size());
-				for (usize i = 0; i < src.sommets.Size(); ++i)
-					m.p[i] = Fv((float64)src.sommets[i].x * echelle, (float64)src.sommets[i].y * echelle,
-								(float64)src.sommets[i].z * echelle);
+			void Depuis(const avatar::NkMhMesh &src, float64 echelle, const char *groupe, Maillage &m) {
+				m.p.Resize(src.vertices.Size());
+				for (usize i = 0; i < src.vertices.Size(); ++i)
+					m.p[i] = Fv((float64)src.vertices[i].x * echelle, (float64)src.vertices[i].y * echelle,
+								(float64)src.vertices[i].z * echelle);
 				m.faceDebut.Clear();
 				m.faceSommets.Clear();
 				m.faceDebut.PushBack(0u);
 				for (uint32 f = 0; f < src.NbFaces(); ++f) {
-					if (groupe && !(src.groupes[src.faceGroupe[f]] == NkString(groupe)))
+					if (groupe && !(src.groups[src.faceGroup[f]] == NkString(groupe)))
 						continue;
-					for (uint32 c = src.faceDebut[f]; c < src.faceDebut[f + 1u]; ++c)
-						m.faceSommets.PushBack(src.faceSommets[c]);
+					for (uint32 c = src.faceStart[f]; c < src.faceStart[f + 1u]; ++c)
+						m.faceSommets.PushBack(src.faceVertices[c]);
 					m.faceDebut.PushBack((uint32)m.faceSommets.Size());
 				}
 				Trianguler(m);
@@ -546,9 +546,9 @@ namespace nkentseu {
 			}
 
 			bool LireObj(const char *chemin, Maillage &m) {
-				static avatar::NkMhMaillage src;
+				static avatar::NkMhMesh src;
 				char pq[512] = {0};
-				if (!avatar::NkMhLireMaillage(chemin, src, pq, sizeof(pq))) {
+				if (!avatar::NkMhReadMesh(chemin, src, pq, sizeof(pq))) {
 					NkPrintfOutput("[valider] ECHEC : %s\n", pq);
 					return false;
 				}
@@ -696,7 +696,7 @@ namespace nkentseu {
 			}
 
 			// ---------------------------------------------------------------------------------------------------------
-			// (06/12, nkcharacter-modele-5) Le skinning a quaternions duaux (DQS, Kavan et al. 2007), mesure contre le
+			// (06/12) Le skinning a quaternions duaux (DQS, Kavan et al. 2007), mesure contre le
 			// lineaire sur criteres_rig.json : NK_CS_RIG_MODE = lineaire | dqs | mixte (voir NkCsRigMode).
 			// ---------------------------------------------------------------------------------------------------------
 			struct QuatDual {
@@ -781,7 +781,7 @@ namespace nkentseu {
 				return 0.0;
 			}
 
-			/// (23/12, nkcharacter-modele-15) La part du DQS par os dans la voie « torsion » (NK_CS_RIG_MODE=torsion, un
+			/// (23/12) La part du DQS par os dans la voie « torsion » (NK_CS_RIG_MODE=torsion, un
 			/// essai, pas le defaut) : DQS entier sur les os de torsion (humerus bas, avant-bras bas, poignet), lineaire
 			/// ailleurs. Le lineaire pince en torsion (rayon x cos(angle/2) au sommet 50/50 : St 0,766 a 80 deg, jeu zones2).
 			/// `ensemble` (NK_CS_RIG_TORSION_OS) : 0 les trois os ; 1 lowerarm02 et wrist ; 2 lowerarm02 seul.
@@ -828,13 +828,13 @@ namespace nkentseu {
 					const char *os;
 					int32 axe;
 					float64 deg;
-					/// (06/12, nkcharacter-modele-6) 0 : la pose ci-dessus ; 1 : bras leve SUR LE COTE, 2 : DEVANT, `deg`
+					/// (06/12) 0 : la pose ci-dessus ; 1 : bras leve SUR LE COTE, 2 : DEVANT, `deg`
 					/// etant alors l'angle du bras depuis le bras PENDANT (pas depuis le repos en A) : la rotation minimale
 					/// qui porte la direction de l'os au repos sur la direction visee.
 					int32 bras = 0;
 			};
 
-			/// (06/12, nkcharacter-modele-6) NK_CS_RIG_JEU=bras : le bras gauche leve (verdict de Rodolf sur la planche :
+			/// (06/12) NK_CS_RIG_JEU=bras : le bras gauche leve (verdict de Rodolf sur la planche :
 			/// « meme pour soulever les mains il y a trop de problemes »).
 			const Pose kPosesBras[] = {
 				{"bras_cote_60", "upperarm01.L", 0, 60.0, 1},	{"bras_cote_90", "upperarm01.L", 0, 90.0, 1},
@@ -843,7 +843,7 @@ namespace nkentseu {
 				{"bras_avant_120", "upperarm01.L", 0, 120.0, 2}, {"bras_avant_160", "upperarm01.L", 0, 160.0, 2},
 			};
 
-			/// (06/12, nkcharacter-modele-6) Un reel ecrit en decimal (signe, chiffres, point, exposant e[+-]n), pour les
+			/// (06/12) Un reel ecrit en decimal (signe, chiffres, point, exposant e[+-]n), pour les
 			/// variables de banc ; s'arrete au premier caractere inattendu.
 			float64 NkCsLireReel(const char *s) {
 				float64 signe = 1.0, v = 0.0, f = 0.1;
@@ -868,8 +868,8 @@ namespace nkentseu {
 				return signe * v;
 			}
 
-			/// (24/12/2026, nkcharacter-modele-15, decision du coordinateur sur carte blanche de Rodolf) LE REGLAGE m4 DEVIENT LE
-			/// DEFAUT. Raison : la planche m4 contre d31 du 24/12 (E:\Rihen_Rendus\nkcharacter_modele_23-12\m15\
+			/// (24/12/2026, decision du coordinateur sur carte blanche de Rodolf) LE REGLAGE m4 DEVIENT LE
+			/// DEFAUT. Raison : la planche m4 contre d31 du 24/12 (hors du depot,
 			/// planche_m4_contre_d31.png) : les plis du bras leve passent de 6 a 0 (homme_africain, cote 160) et de 19 a 0
 			/// (femme_asiatique, devant 160), les silhouettes ne changent pas, le repos est identique au bit. m4 =
 			/// RYTHME_COTE 0,5, MASSE_CIBLE 1, MASSE_PORTE 0,06, PLI_RELACHE 8, PLI_RELACHE_COU 1. L'ancien defaut reste
@@ -907,7 +907,7 @@ namespace nkentseu {
 				return nullptr;
 			}
 
-			/// (06/12, nkcharacter-modele-6) La rotation minimale (sans torsion) qui porte la direction unitaire `de` sur
+			/// (06/12) La rotation minimale (sans torsion) qui porte la direction unitaire `de` sur
 			/// la direction unitaire `vers`, autour de `pivot`.
 			Rigide RotationMinimale(const V3 &de, const V3 &vers, const V3 &pivot) {
 				V3 axe = Cross(de, vers);
@@ -919,7 +919,7 @@ namespace nkentseu {
 				return Rotation(axe, math::NkAtan2(s, c), pivot);
 			}
 
-			/// (06/12, nkcharacter-modele-7) La moitie d'une rotation rigide autour de `pivot` (qui doit etre un point fixe de
+			/// (06/12) La moitie d'une rotation rigide autour de `pivot` (qui doit etre un point fixe de
 			/// `m`) : le quaternion q (w >= 0) devient normalise(1 + q), l'angle est divise par deux, l'axe garde.
 			Rigide DemiRotation(const Rigide &m, const V3 &pivot) {
 				const QuatDual q = VersQuatDual(m);
@@ -943,7 +943,7 @@ namespace nkentseu {
 				{"cou_45", "neck01", 1, 45.0},		  {"poignet_45", "wrist.L", 0, 45.0},
 			};
 
-			/// (23/12, nkcharacter-modele-15, lot -16) NK_CS_RIG_JEU=aisselle : le bras gauche sur le cote a 0, 90 et 150 deg
+			/// (23/12, lot -16) NK_CS_RIG_JEU=aisselle : le bras gauche sur le cote a 0, 90 et 150 deg
 			/// (depuis le bras pendant), les captures du creux de l'aisselle (de face, de profil, de dessous).
 			const Pose kPosesAisselle[] = {
 				{"bras_cote_0", "upperarm01.L", 0, 0.0, 1},
@@ -951,8 +951,8 @@ namespace nkentseu {
 				{"bras_cote_150", "upperarm01.L", 0, 150.0, 1},
 			};
 
-			/// (23/12, nkcharacter-modele-15) NK_CS_RIG_JEU=zones2 : les zones jamais mesurees (criteres_zones_nouvelles.json,
-			/// ecrits AVANT par nkcharacter-modele-14) : la colonne, les chevilles, les doigts et les torsions. Axe 3 : le
+			/// (23/12) NK_CS_RIG_JEU=zones2 : les zones jamais mesurees (criteres_zones_nouvelles.json,
+			/// ecrits AVANT) : la colonne, les chevilles, les doigts et les torsions. Axe 3 : le
 			/// long de l'os (tete -> queue), la torsion. « zero_0 » : la pose a 0 degre du controle (tout doit etre vert).
 			const Pose kPosesZones2[] = {
 				{"colonne_flexion_30", "spine03", 0, 30.0},		 {"colonne_laterale_30", "spine03", 2, 30.0},
@@ -960,23 +960,23 @@ namespace nkentseu {
 				{"cheville_extension_40", "foot.L", 0, -40.0}, {"doigt_60", "finger2-1.L", 0, 60.0},
 				{"pouce_40", "finger1-2.L", 0, 40.0},			 {"torsion_avantbras_80", "wrist.L", 3, 80.0},
 				{"torsion_humerus_45", "upperarm02.L", 3, 45.0}, {"zero_0", "wrist.L", 3, 0.0},
-				// (24/12, nkcharacter-modele-16, criteres_humerus_m16.json « cote_droit ») le miroir de torsion_humerus_45 : la
+				// (24/12, criteres_humerus_m16.json « cote_droit ») le miroir de torsion_humerus_45 : la
 				// symetrie x -> -x renverse le sens de rotation autour de l'axe miroir, d'ou -45. A la fin : les autres inchangees.
 				{"torsion_humerus_45_d", "upperarm02.R", 3, -45.0},
 			};
 
-			/// (24/12, nkcharacter-modele-15, lot -17) NK_CS_RIG_JEU=torsion (criteres_torsion17.json, ecrits AVANT) : le pied
+			/// (24/12, lot -17) NK_CS_RIG_JEU=torsion (criteres_torsion17.json, ecrits AVANT) : le pied
 			/// tourne autour de l'axe de la jambe (axe 4 : l'axe de l'os PARENT, lowerleg02.L, par la tete du pied) et la tete
 			/// tournee autour de son axe ; « zero_0 » : la pose a 0 degre (rien ne bouge).
 			const Pose kPosesTorsion17[] = {
 				{"torsion_jambe_90", "foot.L", 4, 90.0},
 				{"torsion_cou_80", "head", 3, 80.0},
 				{"zero_0", "foot.L", 4, 0.0},
-				// (24/12, nkcharacter-modele-16, criteres_torsion_bras_m16.json) la main tourne autour de l'axe de l'AVANT-BRAS
+				// (24/12, criteres_torsion_bras_m16.json) la main tourne autour de l'axe de l'AVANT-BRAS
 				// (axe 4 : lowerarm02 par la tete de wrist) : une pronation. L'axe propre de la main (axe 3 de zones2) fait
 				// 12 a 14 deg avec l'avant-bras. Ajoutee APRES les trois poses du lot -17 : leurs sorties ne bougent pas.
 				{"torsion_avantbras_80", "wrist.L", 4, 80.0},
-				// (24/12, nkcharacter-modele-16, criteres_colonne_m16.json) le torse tourne autour de l'axe de spine03 (axe 3) :
+				// (24/12, criteres_colonne_m16.json) le torse tourne autour de l'axe de spine03 (axe 3) :
 				// 30 deg (jugee, comme colonne_torsion_30 de zones2) et 45 deg (rapportee). A la fin : les autres inchangees.
 				{"torsion_colonne_30", "spine03", 3, 30.0},
 				{"torsion_colonne_45", "spine03", 3, 45.0},
@@ -985,7 +985,7 @@ namespace nkentseu {
 			/// (24/12, lot -17) LES LIENS DE TORSION du studio (la semantique de twistSource de NkArmature) : l'os de torsion
 			/// `os` recoit la part CUMULEE `fraction` x `facteur` de la torsion de `source` (facteur : la fraction lue par
 			/// NK_CS_RIG_TORSION_JAMBE_F ou _COU_F ; 0 jambe, 1 cou).
-			/// (24/12, nkcharacter-modele-16) groupe 2, l'avant-bras : lowerarm02 (la moitie basse de l'avant-bras) recoit la
+			/// (24/12) groupe 2, l'avant-bras : lowerarm02 (la moitie basse de l'avant-bras) recoit la
 			/// fraction NK_CS_RIG_TORSION_AVANTBRAS_F (0,5 par defaut) de la torsion de la main ; lowerarm01 (le coude) n'en
 			/// recoit rien. Raison : torsion_avantbras_80 de zones2, St 0,766 = cos 40 deg sur 7 corps sur 7 (papillote).
 			struct LienTorsion {
@@ -1004,14 +1004,14 @@ namespace nkentseu {
 				{"neck03", "head", 1.0, 1, 0},
 				{"lowerarm02.L", "wrist.L", 1.0, 2, 0},	 {"lowerarm02.R", "wrist.R", 1.0, 2, 0},
 				{"lowerarm01.L", "wrist.L", 0.5, 2, 1},	 {"lowerarm01.R", "wrist.R", 0.5, 2, 1},
-				// (24/12, nkcharacter-modele-16, criteres_colonne_m16.json) groupe 3, la colonne : la torsion de spine03 se partage
+				// (24/12, criteres_colonne_m16.json) groupe 3, la colonne : la torsion de spine03 se partage
 				// avec les lombaires, spine04 part 1, spine05 part 1/2 (les parts de l'avant-bras ; fraction 0,5 : spine05 0,25,
 				// spine04 0,25, spine03 garde 0,5). Raison : colonne_torsion_30 de zones2, toute la torsion pliee a la seule
 				// jointure spine04-spine03 (etirement 1,50-1,52 au ventre ; emulateur m16/emul_colonne.py : 1,24-1,35 avec le lien).
 				{"spine04", "spine03", 1.0, 3, 0},		 {"spine05", "spine03", 0.5, 3, 0},
 			};
 
-			/// (24/12, nkcharacter-modele-15, lot -17 (2)) NK_CS_RIG_JEU=ik (avec NK_CS_RIG_IK=1, criteres_ik17.json, ecrits
+			/// (24/12, lot -17 (2)) NK_CS_RIG_JEU=ik (avec NK_CS_RIG_IK=1, criteres_ik17.json, ecrits
 			/// AVANT) : chaque pose est d'abord posee en FK (la reference ci-dessous), puis decrite par une CIBLE (la tete du
 			/// membre + portee x (bout - tete)) et un POLE (la tete + 0,3 m x direction ; x multiplie par le cote), et resolue
 			/// par le solveur a deux os de NKAnima.
@@ -1038,22 +1038,22 @@ namespace nkentseu {
 				{0.75, {0.0, 0.0, 1.0}, 1, 0},
 			};
 
-			int32 TrouverOs(const avatar::NkMhSquelette &S, const char *nom) {
+			int32 TrouverOs(const avatar::NkMhSkeleton &S, const char *nom) {
 				const NkString n(nom);
-				for (usize k = 0; k < S.os.Size(); ++k)
-					if (S.os[k].nom == n)
+				for (usize k = 0; k < S.bones.Size(); ++k)
+					if (S.bones[k].name == n)
 						return (int32)k;
 				return -1;
 			}
 
-			/// (23/12, nkcharacter-modele-15) Une articulation en float64 : la moyenne des sommets qui la definissent (comme
+			/// (23/12) Une articulation en float64 : la moyenne des sommets qui la definissent (comme
 			/// NkMhPositionsArticulations, sans l'arrondi final en float32).
-			void ArticulationExacte(const avatar::NkMhSquelette &S, const NkVector<math::NkVec3f> &G, uint32 k,
+			void ArticulationExacte(const avatar::NkMhSkeleton &S, const NkVector<math::NkVec3f> &G, uint32 k,
 									float64 out[3]) {
 				float64 x = 0.0, y = 0.0, z = 0.0;
 				uint32 m = 0u;
-				for (uint32 s = S.articulationDebut[k]; s < S.articulationDebut[k + 1u]; ++s) {
-					const uint32 v = S.articulationSommets[s];
+				for (uint32 s = S.jointStart[k]; s < S.jointStart[k + 1u]; ++s) {
+					const uint32 v = S.jointVertices[s];
 					if (v >= G.Size())
 						continue;
 					x += (float64)G[v].x;
@@ -1066,19 +1066,19 @@ namespace nkentseu {
 				out[2] = m ? z / m : 0.0;
 			}
 
-			/// (23/12, nkcharacter-modele-15) LE POIGNET, notre regle w1 (NkCsRig.h, kNkCsRigPoignet), portee de
-			/// nkcharacter_visage/poignet_poids.py (nkcharacter-modele-14, 07/12) sur les poids BRUTS P (os par os, paires
+			/// (23/12) LE POIGNET, notre regle w1 (NkCsRig.h, kNkCsRigPoignet), portee de
+			/// nkcharacter_visage/poignet_poids.py (07/12) sur les poids BRUTS P (os par os, paires
 			/// creuses, chaque os trie par sommet), les deux cotes. G : la forme au repos, J : ses articulations (memes
 			/// unites : seul le rapport s compte). Un sommet ne change que s'il ne porte QUE l'avant-bras (lowerarm01/02) et
 			/// le sous-arbre de wrist d'un meme cote, a s dans [0,6 ; 1,4] ; sa part du sous-arbre devient
 			/// smoothstep(s ; a ; b), les proportions restent a l'interieur de chaque groupe, un groupe vide recoit
 			/// lowerarm02 ou wrist, un poids <= 1e-6 tombe. Chaque os reste trie par sommet (comme le fichier que
 			/// poignet_poids.py ecrivait). Rend le nombre de sommets changes (« sommets_changes » de poignet_poids.py).
-			uint32 PoidsPoignet(const avatar::NkMhSquelette &S, const NkVector<math::NkVec3f> &G,
-								const NkVector<math::NkVec3f> &J, float64 a, float64 b, avatar::NkMhPoids &P) {
-				const uint32 nos = (uint32)S.os.Size();
+			uint32 PoidsPoignet(const avatar::NkMhSkeleton &S, const NkVector<math::NkVec3f> &G,
+								const NkVector<math::NkVec3f> &J, float64 a, float64 b, avatar::NkMhWeight &P) {
+				const uint32 nos = (uint32)S.bones.Size();
 				const uint32 nv = (uint32)G.Size();
-				const uint32 total = P.debut[nos];
+				const uint32 total = P.start[nos];
 				// 1. la famille de chaque os : 0 autre, 1 avant-bras gauche, 2 sous-arbre du poignet gauche, 3 et 4 a droite
 				static NkVector<uint8> famille;
 				famille.Resize(nos);
@@ -1090,7 +1090,7 @@ namespace nkentseu {
 				// (23/12, 13 h 35) le coude et le poignet en float64, moyenne des sommets d'articulation de G (comme
 				// poignet_poids.py) : avec J (float32, NkMhPositionsArticulations arrondit la moyenne), ~5e-7 dm d'ecart
 				// sur une articulation deplacait s de ~2e-7 et les poids jusqu'a 3e-6 (fenetre etroite ; banc Q5). Ancien :
-				// math::NkVec3f cd[2], pg[2]; puis cd[c] = J[teteIndex de lowerarm01], pg[c] = J[teteIndex de wrist].
+				// math::NkVec3f cd[2], pg[2]; puis cd[c] = J[headIndex de lowerarm01], pg[c] = J[headIndex de wrist].
 				(void)J;
 				float64 cd[2][3] = {{0.0, 0.0, 0.0}, {0.0, 0.0, 0.0}}, pg[2][3] = {{0.0, 0.0, 0.0}, {0.0, 0.0, 0.0}};
 				bool cote[2] = {false, false};
@@ -1098,16 +1098,16 @@ namespace nkentseu {
 					const int32 i1 = TrouverOs(S, kAvb[c][0]);
 					iAvb2[c] = TrouverOs(S, kAvb[c][1]);
 					iPoignet[c] = TrouverOs(S, kPoignet[c]);
-					if (i1 < 0 || iAvb2[c] < 0 || iPoignet[c] < 0 || S.os[(uint32)i1].teteIndex < 0 ||
-						S.os[(uint32)iPoignet[c]].teteIndex < 0)
+					if (i1 < 0 || iAvb2[c] < 0 || iPoignet[c] < 0 || S.bones[(uint32)i1].headIndex < 0 ||
+						S.bones[(uint32)iPoignet[c]].headIndex < 0)
 						continue;
 					cote[c] = true;
-					ArticulationExacte(S, G, (uint32)S.os[(uint32)i1].teteIndex, cd[c]);
-					ArticulationExacte(S, G, (uint32)S.os[(uint32)iPoignet[c]].teteIndex, pg[c]);
+					ArticulationExacte(S, G, (uint32)S.bones[(uint32)i1].headIndex, cd[c]);
+					ArticulationExacte(S, G, (uint32)S.bones[(uint32)iPoignet[c]].headIndex, pg[c]);
 					famille[(uint32)i1] = (uint8)(1u + 2u * c);
 					famille[(uint32)iAvb2[c]] = (uint8)(1u + 2u * c);
 					for (uint32 o = 0; o < nos; ++o)
-						for (int32 x = (int32)o; x >= 0; x = S.os[(uint32)x].parentIndex)
+						for (int32 x = (int32)o; x >= 0; x = S.bones[(uint32)x].parentIndex)
 							if (x == iPoignet[c]) {
 								famille[o] = (uint8)(2u + 2u * c);
 								break;
@@ -1124,9 +1124,9 @@ namespace nkentseu {
 				for (uint32 i = 0; i < nv; ++i)
 					masque[i] = 0u;
 				for (uint32 o = 0; o < nos; ++o)
-					for (uint32 k = P.debut[o]; k < P.debut[o + 1u]; ++k) {
-						++vDebut[P.sommets[k] + 1u];
-						masque[P.sommets[k]] = (uint8)(masque[P.sommets[k]] | (1u << famille[o]));
+					for (uint32 k = P.start[o]; k < P.start[o + 1u]; ++k) {
+						++vDebut[P.vertices[k] + 1u];
+						masque[P.vertices[k]] = (uint8)(masque[P.vertices[k]] | (1u << famille[o]));
 					}
 				for (uint32 i = 0; i < nv; ++i)
 					vDebut[i + 1u] += vDebut[i];
@@ -1138,11 +1138,11 @@ namespace nkentseu {
 					for (uint32 i = 0; i < nv; ++i)
 						rempli[i] = 0u;
 					for (uint32 o = 0; o < nos; ++o)
-						for (uint32 k = P.debut[o]; k < P.debut[o + 1u]; ++k) {
-							const uint32 v = P.sommets[k];
+						for (uint32 k = P.start[o]; k < P.start[o + 1u]; ++k) {
+							const uint32 v = P.vertices[k];
 							const uint32 at = vDebut[v] + rempli[v]++;
 							vOs[at] = o;
-							vPoids[at] = P.poids[k];
+							vPoids[at] = P.weight[k];
 						}
 				}
 				// 3. les triplets neufs (os, sommet, poids), sommet par sommet croissant
@@ -1235,23 +1235,23 @@ namespace nkentseu {
 				}
 				// 4. retour os par os (tri stable par os : chaque os reste trie par sommet)
 				const uint32 n = (uint32)tOs.Size();
-				P.debut.Resize(nos + 1u);
+				P.start.Resize(nos + 1u);
 				for (uint32 o = 0; o <= nos; ++o)
-					P.debut[o] = 0u;
+					P.start[o] = 0u;
 				for (uint32 k = 0; k < n; ++k)
-					++P.debut[tOs[k] + 1u];
+					++P.start[tOs[k] + 1u];
 				for (uint32 o = 0; o < nos; ++o)
-					P.debut[o + 1u] += P.debut[o];
-				P.sommets.Resize(n);
-				P.poids.Resize(n);
+					P.start[o + 1u] += P.start[o];
+				P.vertices.Resize(n);
+				P.weight.Resize(n);
 				static NkVector<uint32> ecrit;
 				ecrit.Resize(nos);
 				for (uint32 o = 0; o < nos; ++o)
 					ecrit[o] = 0u;
 				for (uint32 k = 0; k < n; ++k) {
-					const uint32 at = P.debut[tOs[k]] + ecrit[tOs[k]]++;
-					P.sommets[at] = tSommet[k];
-					P.poids[at] = tPoids[k];
+					const uint32 at = P.start[tOs[k]] + ecrit[tOs[k]]++;
+					P.vertices[at] = tSommet[k];
+					P.weight[at] = tPoids[k];
 				}
 				return changes;
 			}
@@ -1518,7 +1518,7 @@ namespace nkentseu {
 				return Cross(Sub(m.p[m.t[3u * i + 1u]], a), Sub(m.p[m.t[3u * i + 2u]], a));
 			}
 
-			/// (06/12, nkcharacter-modele-5) Ecrit <prefixe>_<nom>.obj : tous les sommets (metres) et les triangles de m
+			/// (06/12) Ecrit <prefixe>_<nom>.obj : tous les sommets (metres) et les triangles de m
 			/// (indices a partir de 1). Pour la planche du rig seulement : n'influence aucune mesure.
 			void EcrireObjPose(const char *prefixe, const char *nom, const Maillage &m) {
 				char chemin[700];
@@ -1540,7 +1540,7 @@ namespace nkentseu {
 				}
 			}
 
-			/// (06/12, nkcharacter-modele-10) Le segment [p0, p1] coupe-t-il un triangle de `m` qui ne contient pas le
+			/// (06/12) Le segment [p0, p1] coupe-t-il un triangle de `m` qui ne contient pas le
 			/// sommet `ignore` ? (les cellules de la grille visitees par pas de h / 4 le long du segment)
 			bool SegmentCoupe(const Grille &g, const Maillage &m, const V3 &p0, const V3 &p1, uint32 ignore) {
 				const V3 d = Sub(p1, p0);
@@ -1565,7 +1565,7 @@ namespace nkentseu {
 				return false;
 			}
 
-			/// (06/12, nkcharacter-modele-10) La distance au carre de p au segment [a, b] ; q : le point le plus proche.
+			/// (06/12) La distance au carre de p au segment [a, b] ; q : le point le plus proche.
 			float64 DistSeg2(const V3 &p, const V3 &a, const V3 &b, V3 &q) {
 				const V3 ab = Sub(b, a);
 				const float64 l2 = Len2(ab);
@@ -1575,17 +1575,17 @@ namespace nkentseu {
 				return Len2(Sub(p, q));
 			}
 
-			/// (06/12, nkcharacter-modele-10) LES POIDS DE L'EPAULE PAR DIFFUSION DE CHALEUR (NkCsRig.h, kNkCsRigChaleur ;
+			/// (06/12) LES POIDS DE L'EPAULE PAR DIFFUSION DE CHALEUR (NkCsRig.h, kNkCsRigChaleur ;
 			/// Baran et Popovic 2007). La zone : les sommets du corps dont la part des os de l'epaule (clavicle, shoulder01,
 			/// upperarm01, des deux cotes) depasse 1e-4 ; la couronne : leurs voisins hors zone (bord fixe) ; les candidats :
 			/// les os qui pesent dans la zone ou sur la couronne. Chaque sommet de la zone est attache a l'os candidat le plus
 			/// proche QU'IL VOIT (le segment du sommet a l'os ne coupe aucun triangle), H = c / d^2 (aucun os vu : H = 0) ;
 			/// puis pour chaque candidat, Gauss-Seidel sur-relaxe (1,8) de (L + H) w = H p, L le laplacien 1/l^2 des aretes,
 			/// la couronne tenue a ses poids lisses. Les poids de la zone sont remplaces, meme somme par sommet.
-			void PoidsChaleurEpaule(const avatar::NkMhSquelette &S, const NkVector<math::NkVec3f> &J, const Maillage &repos,
-									float64 c, avatar::NkMhPoids &Pl) {
+			void PoidsChaleurEpaule(const avatar::NkMhSkeleton &S, const NkVector<math::NkVec3f> &J, const Maillage &repos,
+									float64 c, avatar::NkMhWeight &Pl) {
 				const uint32 nv = (uint32)repos.p.Size();
-				const uint32 nos = (uint32)S.os.Size();
+				const uint32 nos = (uint32)S.bones.Size();
 				const uint32 nt = repos.NbTri();
 				static NkVector<uint8> estEpaule, zone;
 				static NkVector<int32> jDe, attache;
@@ -1641,10 +1641,10 @@ namespace nkentseu {
 					attache[i] = -1;
 				}
 				for (uint32 b = 0; b < nos; ++b)
-					for (uint32 k = Pl.debut[b]; k < Pl.debut[b + 1u]; ++k) {
-						wsum[Pl.sommets[k]] += (float64)Pl.poids[k];
+					for (uint32 k = Pl.start[b]; k < Pl.start[b + 1u]; ++k) {
+						wsum[Pl.vertices[k]] += (float64)Pl.weight[k];
 						if (estEpaule[b])
-							wEp[Pl.sommets[k]] += (float64)Pl.poids[k];
+							wEp[Pl.vertices[k]] += (float64)Pl.weight[k];
 					}
 				zl.Clear();
 				for (uint32 i = 0; i < nv; ++i)
@@ -1662,8 +1662,8 @@ namespace nkentseu {
 				// les candidats
 				lc.Clear();
 				for (uint32 b = 0; b < nos; ++b)
-					for (uint32 k = Pl.debut[b]; k < Pl.debut[b + 1u]; ++k)
-						if (zone[Pl.sommets[k]] != 0u) {
+					for (uint32 k = Pl.start[b]; k < Pl.start[b + 1u]; ++k)
+						if (zone[Pl.vertices[k]] != 0u) {
 							jDe[b] = (int32)lc.Size();
 							lc.PushBack(b);
 							break;
@@ -1683,7 +1683,7 @@ namespace nkentseu {
 					const uint32 i = zl[z];
 					const V3 &p = repos.p[i];
 					for (uint32 j = 0; j < nc; ++j) {
-						const int32 ti = S.os[lc[j]].teteIndex, qi = S.os[lc[j]].queueIndex;
+						const int32 ti = S.bones[lc[j]].headIndex, qi = S.bones[lc[j]].queueIndex;
 						pris[j] = 0u;
 						dc[j] = 1e300;
 						if (ti < 0 || qi < 0)
@@ -1717,10 +1717,10 @@ namespace nkentseu {
 				for (usize k = 0; k < w.Size(); ++k)
 					w[k] = 0.0;
 				for (uint32 j = 0; j < nc; ++j)
-					for (uint32 k = Pl.debut[lc[j]]; k < Pl.debut[lc[j] + 1u]; ++k) {
-						const uint32 v = Pl.sommets[k];
+					for (uint32 k = Pl.start[lc[j]]; k < Pl.start[lc[j] + 1u]; ++k) {
+						const uint32 v = Pl.vertices[k];
 						if (wsum[v] > 0.0)
-							w[(usize)j * nv + v] = (float64)Pl.poids[k] / wsum[v];
+							w[(usize)j * nv + v] = (float64)Pl.weight[k] / wsum[v];
 					}
 				uint32 itMax = 0u;
 				for (uint32 j = 0; j < nc; ++j) {
@@ -1759,42 +1759,42 @@ namespace nkentseu {
 							x = 0.0;
 						somme[zl[z]] += x;
 					}
-				static avatar::NkMhPoids N;
-				N.debut.Resize(nos + 1u);
-				N.sommets.Clear();
-				N.poids.Clear();
-				N.debut[0] = 0u;
+				static avatar::NkMhWeight N;
+				N.start.Resize(nos + 1u);
+				N.vertices.Clear();
+				N.weight.Clear();
+				N.start[0] = 0u;
 				for (uint32 b = 0; b < nos; ++b) {
-					for (uint32 k = Pl.debut[b]; k < Pl.debut[b + 1u]; ++k)
-						if (zone[Pl.sommets[k]] != 1u) {
-							N.sommets.PushBack(Pl.sommets[k]);
-							N.poids.PushBack(Pl.poids[k]);
+					for (uint32 k = Pl.start[b]; k < Pl.start[b + 1u]; ++k)
+						if (zone[Pl.vertices[k]] != 1u) {
+							N.vertices.PushBack(Pl.vertices[k]);
+							N.weight.PushBack(Pl.weight[k]);
 						}
 					if (jDe[b] >= 0)
 						for (usize z = 0; z < zl.Size(); ++z) {
 							const uint32 i = zl[z];
 							const float64 x = somme[i] > 0.0 ? w[(usize)jDe[b] * nv + i] / somme[i] : 0.0;
 							if (x > 1e-5) {
-								N.sommets.PushBack(i);
-								N.poids.PushBack((float32)(x * wsum[i]));
+								N.vertices.PushBack(i);
+								N.weight.PushBack((float32)(x * wsum[i]));
 							}
 						}
-					N.debut[b + 1u] = (uint32)N.sommets.Size();
+					N.start[b + 1u] = (uint32)N.vertices.Size();
 				}
-				Pl.debut.Resize(N.debut.Size());
-				for (usize k = 0; k < N.debut.Size(); ++k)
-					Pl.debut[k] = N.debut[k];
-				Pl.sommets.Resize(N.sommets.Size());
-				Pl.poids.Resize(N.poids.Size());
-				for (usize k = 0; k < N.sommets.Size(); ++k) {
-					Pl.sommets[k] = N.sommets[k];
-					Pl.poids[k] = N.poids[k];
+				Pl.start.Resize(N.start.Size());
+				for (usize k = 0; k < N.start.Size(); ++k)
+					Pl.start[k] = N.start[k];
+				Pl.vertices.Resize(N.vertices.Size());
+				Pl.weight.Resize(N.weight.Size());
+				for (usize k = 0; k < N.vertices.Size(); ++k) {
+					Pl.vertices[k] = N.vertices[k];
+					Pl.weight[k] = N.weight[k];
 				}
 				NkPrintfOutput("RIGCHALEUR c=%.4f zone=%u couronne=%u candidats=%u sans_os_vu=%u iterations_max=%u\n", c,
 							   (uint32)zl.Size(), nCour, nc, sansVu, itMax);
 			}
 
-			/// (07/12/2026, nkcharacter-modele-12) LES FORMES CORRECTRICES DE L'EPAULE ET DE L'AISSELLE (decision du
+			/// (07/12/2026) LES FORMES CORRECTRICES DE L'EPAULE ET DE L'AISSELLE (decision du
 			/// coordinateur : garder les poids d0, la chaleur coupee). Mesure temoin (mesure_reference.py) : quatre rigs de
 			/// reference tiennent le torse et le fut du bras (S1a <= 1,40, S1b <= 1,95 cm, S3 >= 0,845) quand nos poids les
 			/// entrainent (2,48 ; 3,73 cm ; 0,725). La forme correctrice d'un sommet de la zone, pour un cote :
@@ -1823,11 +1823,11 @@ namespace nkentseu {
 				return math::NkAtan2(math::NkSqrt(d.x * d.x + d.z * d.z), -d.y) * (180.0 / 3.14159265358979323846);
 			}
 
-			/// (23/12, nkcharacter-modele-15, lot -16) rrTorse, yTorse : le seuil des ancres du torse (1,8 rayon du fut et
+			/// (23/12, lot -16) rrTorse, yTorse : le seuil des ancres du torse (1,8 rayon du fut et
 			/// 7 cm sous la tete humerale : l'ancien calcul, kNkCsRigCorrRayonTorse et kNkCsRigCorrSousTorse) ; sFut : le
 			/// debut des ancres du fut le long de l'humerus (0,30 : l'ancien calcul, kNkCsRigCorrFutDebut).
-			void PreparerCorrEpaule(const avatar::NkMhSquelette &S, const NkVector<math::NkVec3f> &J, const Maillage &repos,
-									const avatar::NkMhPoids &W, int32 cote, float64 rrTorse, float64 yTorse, float64 sFut,
+			void PreparerCorrEpaule(const avatar::NkMhSkeleton &S, const NkVector<math::NkVec3f> &J, const Maillage &repos,
+									const avatar::NkMhWeight &W, int32 cote, float64 rrTorse, float64 yTorse, float64 sFut,
 									int32 lisseM, CorrEpaule &c) {
 				c.sommets.Resize(0u);
 				c.mT.Resize(0u);
@@ -1838,12 +1838,12 @@ namespace nkentseu {
 				c.iHum1 = TrouverOs(S, kNoms[cote][1]);
 				c.iHum2 = TrouverOs(S, kNoms[cote][2]);
 				const int32 iAvb = TrouverOs(S, kNoms[cote][3]);
-				if (iClav < 0 || c.iHum1 < 0 || c.iHum2 < 0 || iAvb < 0 || S.os[(uint32)iClav].parentIndex < 0 ||
-					S.os[(uint32)c.iHum1].teteIndex < 0 || S.os[(uint32)iAvb].teteIndex < 0)
+				if (iClav < 0 || c.iHum1 < 0 || c.iHum2 < 0 || iAvb < 0 || S.bones[(uint32)iClav].parentIndex < 0 ||
+					S.bones[(uint32)c.iHum1].headIndex < 0 || S.bones[(uint32)iAvb].headIndex < 0)
 					return;
-				c.iTorse = S.os[(uint32)iClav].parentIndex;
-				const math::NkVec3f &jg = J[(uint32)S.os[(uint32)c.iHum1].teteIndex];
-				const math::NkVec3f &jc = J[(uint32)S.os[(uint32)iAvb].teteIndex];
+				c.iTorse = S.bones[(uint32)iClav].parentIndex;
+				const math::NkVec3f &jg = J[(uint32)S.bones[(uint32)c.iHum1].headIndex];
+				const math::NkVec3f &jc = J[(uint32)S.bones[(uint32)iAvb].headIndex];
 				c.gh = Fv(0.1 * jg.x, 0.1 * jg.y, 0.1 * jg.z);
 				c.cd = Fv(0.1 * jc.x, 0.1 * jc.y, 0.1 * jc.z);
 				const V3 ab = Sub(c.cd, c.gh);
@@ -1853,7 +1853,7 @@ namespace nkentseu {
 				c.th0 = ElevationDeg(ab);
 				const float64 sx = c.gh.x >= 0.0 ? 1.0 : -1.0;
 				const uint32 nv = (uint32)repos.p.Size();
-				const uint32 nos = (uint32)S.os.Size();
+				const uint32 nos = (uint32)S.bones.Size();
 				static NkVector<int32> dom;
 				static NkVector<float64> domW, sPos, rho, m[2];
 				static NkVector<uint8> libre;
@@ -1869,10 +1869,10 @@ namespace nkentseu {
 					domW[i] = 0.0;
 				}
 				for (uint32 b = 0; b < nos; ++b)
-					for (uint32 k = W.debut[b]; k < W.debut[b + 1u]; ++k)
-						if ((float64)W.poids[k] > domW[W.sommets[k]]) {
-							domW[W.sommets[k]] = (float64)W.poids[k];
-							dom[W.sommets[k]] = (int32)b;
+					for (uint32 k = W.start[b]; k < W.start[b + 1u]; ++k)
+						if ((float64)W.weight[k] > domW[W.vertices[k]]) {
+							domW[W.vertices[k]] = (float64)W.weight[k];
+							dom[W.vertices[k]] = (int32)b;
 						}
 				// la position le long de l'humerus (s) et la distance au segment (en rayons du fut, mediane)
 				fut.Resize(0u);
@@ -2098,7 +2098,7 @@ namespace nkentseu {
 				return g;
 			}
 
-			/// (23/12/2026, nkcharacter-modele-15, lot -16) LA FORME CORRECTRICE DU CREUX DE L'AISSELLE (NkCsRig.h,
+			/// (23/12/2026, lot -16) LA FORME CORRECTRICE DU CREUX DE L'AISSELLE (NkCsRig.h,
 			/// kNkCsRigAisselle ; criteres_aisselle_correctrice.json). Les sommets mobiles : ceux de CorrEpaule a moins de
 			/// R de la tete humerale, hors du fut ancre au bras (mA < 0,99). Les aretes : celles du repos qui touchent un
 			/// sommet mobile, avec leur longueur au repos. Les autres sommets tiennent le bord.
@@ -2230,7 +2230,7 @@ namespace nkentseu {
 				return math::NkSqrt(dmax);
 			}
 
-			/// (23/12/2026, nkcharacter-modele-15, lot -16b) LA FORME SCULPTEE DU CREUX DE L'AISSELLE (NkCsRig.h,
+			/// (23/12/2026, lot -16b) LA FORME SCULPTEE DU CREUX DE L'AISSELLE (NkCsRig.h,
 			/// kNkCsRigCreux ; criteres_aisselle_sculptee.json). Une forme correctrice dans l'espace de la pose, calculee
 			/// sur CHAQUE corps par une regle geometrique : h(v) = (moyenne des voisins - v) . n(v), la courbure moyenne
 			/// approchee ; h0 au repos. A la pose, des passes de Jacobi poussent chaque sommet du creux le long de sa
@@ -2703,16 +2703,16 @@ namespace nkentseu {
 				return 2;
 			}
 			const uint32 nv = (uint32)G.Size();
-			static avatar::NkMhSquelette S;
-			static avatar::NkMhPoids P;
+			static avatar::NkMhSkeleton S;
+			static avatar::NkMhWeight P;
 			char chemin[600];
 			NkSnprintf(chemin, sizeof(chemin), "%s/rigs/default.mhskel", donnees);
-			if (!avatar::NkMhLireSquelette(chemin, nv, S, pq, sizeof(pq))) {
+			if (!avatar::NkMhReadSkeleton(chemin, nv, S, pq, sizeof(pq))) {
 				NkPrintfOutput("[valider-rig] ECHEC : %s\n", pq);
 				return 2;
 			}
 			NkSnprintf(chemin, sizeof(chemin), "%s/rigs/default_weights.mhw", donnees);
-			// (07/12, nkcharacter-modele-13) NK_CS_RIG_MHW=<fichier .mhw> : des poids de depart transferes d'un rig de
+			// (07/12) NK_CS_RIG_MHW=<fichier .mhw> : des poids de depart transferes d'un rig de
 			// reference (essai de banc ; seul UBC, CC0, peut etre livre) a la place des poids MakeHuman ; la suite (lissage,
 			// trapeze, aide, formes correctrices) est la meme. Absent ou vide : rien ne change.
 			// GARDE EN COMMENTAIRE (raison : jamais construit, memoire libre < 8 Go pendant toute la session ; le banc des
@@ -2724,19 +2724,19 @@ namespace nkentseu {
 			// 		NkPrintfOutput("RIGMHW %s\n", chemin);
 			// 	}
 			// }
-			if (!avatar::NkMhLirePoids(chemin, S, nv, P, pq, sizeof(pq))) {
+			if (!avatar::NkMhReadWeights(chemin, S, nv, P, pq, sizeof(pq))) {
 				NkPrintfOutput("[valider-rig] ECHEC : %s\n", pq);
 				return 2;
 			}
 			// le repos : la forme (decimetres -> metres), les faces du corps, les articulations regressees
 			static Maillage repos;
 			{
-				static avatar::NkMhMaillage src;
-				src.sommets = G;
-				src.faceDebut = d.base.faceDebut;
-				src.faceSommets = d.base.faceSommets;
-				src.faceGroupe = d.base.faceGroupe;
-				src.groupes = d.base.groupes;
+				static avatar::NkMhMesh src;
+				src.vertices = G;
+				src.faceStart = d.base.faceStart;
+				src.faceVertices = d.base.faceVertices;
+				src.faceGroup = d.base.faceGroup;
+				src.groups = d.base.groups;
 				Depuis(src, 0.1, "body", repos);
 			}
 			NkVector<math::NkVec3f> J;
@@ -2761,8 +2761,8 @@ namespace nkentseu {
 				const char *const kHum[2] = {"upperarm01.L", "upperarm01.R"};
 				for (int32 c = 0; c < 2; ++c) {
 					const int32 ih = TrouverOs(S, kHum[c]);
-					if (ih >= 0 && S.os[(uint32)ih].teteIndex >= 0) {
-						const math::NkVec3f &jg = J[(uint32)S.os[(uint32)ih].teteIndex];
+					if (ih >= 0 && S.bones[(uint32)ih].headIndex >= 0) {
+						const math::NkVec3f &jg = J[(uint32)S.bones[(uint32)ih].headIndex];
 						ghs[nGh++] = Fv(0.1 * jg.x, 0.1 * jg.y, 0.1 * jg.z);
 					}
 				}
@@ -2771,13 +2771,13 @@ namespace nkentseu {
 							   (uint32)raf.repos.p.Size() - raf.nv0, raf.repos.NbTri(), repos.NbTri(),
 							   raffineMuter ? " MUTE" : "");
 			}
-			// (06/12, nkcharacter-modele-4) NK_CS_RIG_ECRIRE=<fichier> : la forme entiere (aides comprises, decimetres)
+			// (06/12) NK_CS_RIG_ECRIRE=<fichier> : la forme entiere (aides comprises, decimetres)
 			// et les articulations, pour le prototype du regresseur et des poids (rig_proto.py) ; rien d'autre ne change
 			if (const char *ecrire = env::GetEnvVar("NK_CS_RIG_ECRIRE")) {
 				if (ecrire[0]) {
 					NkString t;
 					char l[160];
-					// (23/12, nkcharacter-modele-15) NK_CS_RIG_ECRIRE_PRECIS=1 : %.9g, la forme float32 exacte (banc du
+					// (23/12) NK_CS_RIG_ECRIRE_PRECIS=1 : %.9g, la forme float32 exacte (banc du
 					// poignet : la regle en Python sur la MEME forme que le C++) ; sans : %.6f comme avant
 					const char *precisEnv = env::GetEnvVar("NK_CS_RIG_ECRIRE_PRECIS");
 					const bool precis = precisEnv && precisEnv[0] == '1';
@@ -2808,12 +2808,12 @@ namespace nkentseu {
 					}
 				}
 			}
-			const uint32 nos = (uint32)S.os.Size();
-			// (06/12, nkcharacter-modele-4) les poids LISSES sur la surface de CETTE forme (NkCsRig.h, criteres_rig.json) ;
+			const uint32 nos = (uint32)S.bones.Size();
+			// (06/12) les poids LISSES sur la surface de CETTE forme (NkCsRig.h, criteres_rig.json) ;
 			// NK_CS_RIG_ANCIEN=1 : la mutation de retour (les poids MakeHuman bruts d'avant), elle doit faire rougir RG1
 			const char *ancienEnv = env::GetEnvVar("NK_CS_RIG_ANCIEN");
 			const bool ancien = ancienEnv && ancienEnv[0] == '1';
-			static avatar::NkMhPoids Pl;
+			static avatar::NkMhWeight Pl;
 			// NK_CS_RIG_TOURS=<n> : le nombre de tours essaye (mise au point sur les formes d'entrainement seulement)
 			uint32 tours = kNkCsRigTours;
 			if (const char *te = env::GetEnvVar("NK_CS_RIG_TOURS")) {
@@ -2832,7 +2832,7 @@ namespace nkentseu {
 						pente = pente * 10.0 + (float64)(*c - '0');
 				}
 			}
-			// (23/12, nkcharacter-modele-15) LE POIGNET, notre regle w1 (NkCsRig.h, kNkCsRigPoignet ; PoidsPoignet) sur les
+			// (23/12) LE POIGNET, notre regle w1 (NkCsRig.h, kNkCsRigPoignet ; PoidsPoignet) sur les
 			// poids BRUTS, avant le lissage, comme le fichier .mhw que poignet_poids.py remplacait dans le banc de -14.
 			// NK_CS_RIG_POIGNET=0 : sans (la mutation de retour, doit redonner zd0 au bit) ; NK_CS_RIG_POIGNET_A et _B : la
 			// fenetre essayee. NK_CS_RIG_ANCIEN=1 garde les poids MakeHuman bruts, sans la regle.
@@ -2857,10 +2857,10 @@ namespace nkentseu {
 						NkString t;
 						char l[200];
 						for (uint32 b = 0; b < nos; ++b) {
-							NkSnprintf(l, sizeof(l), "o %u %s\n", b, S.os[b].nom.Data());
+							NkSnprintf(l, sizeof(l), "o %u %s\n", b, S.bones[b].name.Data());
 							t.Append(l);
-							for (uint32 k = P.debut[b]; k < P.debut[b + 1u]; ++k) {
-								NkSnprintf(l, sizeof(l), "w %u %u %.9g\n", b, P.sommets[k], (float64)P.poids[k]);
+							for (uint32 k = P.start[b]; k < P.start[b + 1u]; ++k) {
+								NkSnprintf(l, sizeof(l), "w %u %u %.9g\n", b, P.vertices[k], (float64)P.weight[k]);
 								t.Append(l);
 							}
 						}
@@ -2875,7 +2875,7 @@ namespace nkentseu {
 			// G est en decimetres : une pente par metre vaut pente / 10 par decimetre
 			if (!ancien)
 				NkCsLisserPoids(P, G, repos.t, tours, kNkCsRigPas, 0.1 * pente, Pl);
-			// (06/12, nkcharacter-modele-9) LE TRAPEZE SUIT LA CLAVICULE (verdict de Rodolf, ses photos : l'epaule monte vers
+			// (06/12) LE TRAPEZE SUIT LA CLAVICULE (verdict de Rodolf, ses photos : l'epaule monte vers
 			// l'oreille ; C1 rouge partout). Les 40 sommets du dessus de l'epaule portaient ~31 % de ceinture (clavicle.L
 			// 18 %, shoulder01.L 13 %) contre ~48 % de cou et de dos (neck01 25 %, spine01 17 %, neck02 6 %) : la ceinture
 			// montait sans eux. Pour un sommet deja pondere par une clavicule, trapeze x r du poids du cou et du dos passe
@@ -2901,19 +2901,19 @@ namespace nkentseu {
 				for (uint32 i = 0; i < nv; ++i)
 					wTot[i] = 0.0;
 				for (uint32 b = 0; b < nos; ++b)
-					for (uint32 k = Pl.debut[b]; k < Pl.debut[b + 1u]; ++k) {
-						wTot[Pl.sommets[k]] += (float64)Pl.poids[k];
+					for (uint32 k = Pl.start[b]; k < Pl.start[b + 1u]; ++k) {
+						wTot[Pl.vertices[k]] += (float64)Pl.weight[k];
 						for (int32 c = 0; c < 2; ++c)
 							if ((int32)b == iClavC[c])
-								kClav[c][Pl.sommets[k]] = (int32)k;
+								kClav[c][Pl.vertices[k]] = (int32)k;
 					}
 				for (uint32 i = 0; i < nv; ++i) {
 					const int32 kL = kClav[0][i], kR = kClav[1][i];
 					rTrap[i] = 0.0;
 					if ((kL < 0 && kR < 0) || wTot[i] <= 0.0)
 						continue;
-					const int32 kc = (kR < 0 || (kL >= 0 && Pl.poids[(uint32)kL] >= Pl.poids[(uint32)kR])) ? kL : kR;
-					const float64 part = (float64)Pl.poids[(uint32)kc] / wTot[i];
+					const int32 kc = (kR < 0 || (kL >= 0 && Pl.weight[(uint32)kL] >= Pl.weight[(uint32)kR])) ? kL : kR;
+					const float64 part = (float64)Pl.weight[(uint32)kc] / wTot[i];
 					rTrap[i] = part >= 0.25 ? 1.0 : part / 0.25;
 					kClav[0][i] = kc; // la clavicule qui recoit
 				}
@@ -2923,21 +2923,21 @@ namespace nkentseu {
 					if (iDonneurs[d] < 0)
 						continue;
 					const uint32 b = (uint32)iDonneurs[d];
-					for (uint32 k = Pl.debut[b]; k < Pl.debut[b + 1u]; ++k) {
-						const uint32 v = Pl.sommets[k];
+					for (uint32 k = Pl.start[b]; k < Pl.start[b + 1u]; ++k) {
+						const uint32 v = Pl.vertices[k];
 						if (rTrap[v] <= 0.0)
 							continue;
 						const uint32 kc = (uint32)kClav[0][v];
-						const float64 dw = trapeze * rTrap[v] * (float64)Pl.poids[k];
-						Pl.poids[k] = (float32)((float64)Pl.poids[k] - dw);
-						Pl.poids[kc] = (float32)((float64)Pl.poids[kc] + dw);
+						const float64 dw = trapeze * rTrap[v] * (float64)Pl.weight[k];
+						Pl.weight[k] = (float32)((float64)Pl.weight[k] - dw);
+						Pl.weight[kc] = (float32)((float64)Pl.weight[kc] + dw);
 						transfere += dw;
 						++nTrap;
 					}
 				}
 				NkPrintfOutput("RIGTRAPEZE trapeze=%.4f entrees=%u poids_transfere=%.6f\n", trapeze, nTrap, transfere);
 			}
-			// (06/12, nkcharacter-modele-10) les poids de l'epaule par diffusion de chaleur (NkCsRig.h, kNkCsRigChaleur) ;
+			// (06/12) les poids de l'epaule par diffusion de chaleur (NkCsRig.h, kNkCsRigChaleur) ;
 			// NK_CS_RIG_CHALEUR=<c> (0 : la mutation de retour, aucun poids touche)
 			float64 chaleur = kNkCsRigChaleur;
 			if (const char *cz = env::GetEnvVar("NK_CS_RIG_CHALEUR"))
@@ -2956,14 +2956,14 @@ namespace nkentseu {
 					if (e[0])
 						rLisse = NkCsLireReel(e);
 				const int32 iU = TrouverOs(S, "upperarm01.L");
-				if (!ancien && nIt != 0 && iU >= 0 && S.os[(uint32)iU].teteIndex >= 0) {
-					const math::NkVec3f &tu = J[(uint32)S.os[(uint32)iU].teteIndex];
+				if (!ancien && nIt != 0 && iU >= 0 && S.bones[(uint32)iU].headIndex >= 0) {
+					const math::NkVec3f &tu = J[(uint32)S.bones[(uint32)iU].headIndex];
 					const V3 gh = Fv(0.1 * tu.x, 0.1 * tu.y, 0.1 * tu.z);
 					NkVector<uint8> brasG;
 					brasG.Resize(nos);
 					for (uint32 b = 0; b < nos; ++b) {
 						brasG[b] = 0u;
-						for (int32 a = (int32)b; a >= 0; a = S.os[(uint32)a].parentIndex)
+						for (int32 a = (int32)b; a >= 0; a = S.bones[(uint32)a].parentIndex)
 							if (a == iU) {
 								brasG[b] = 1u;
 								break;
@@ -2982,10 +2982,10 @@ namespace nkentseu {
 						totA[i] = 0.0;
 					}
 					for (uint32 b = 0; b < nos; ++b)
-						for (uint32 k = Pl.debut[b]; k < Pl.debut[b + 1u]; ++k) {
-							totA[Pl.sommets[k]] += (float64)Pl.poids[k];
+						for (uint32 k = Pl.start[b]; k < Pl.start[b + 1u]; ++k) {
+							totA[Pl.vertices[k]] += (float64)Pl.weight[k];
 							if (brasG[b])
-								partA[Pl.sommets[k]] += (float64)Pl.poids[k];
+								partA[Pl.vertices[k]] += (float64)Pl.weight[k];
 						}
 					uint32 nZone = 0u;
 					for (uint32 i = 0; i < nv; ++i) {
@@ -3025,12 +3025,12 @@ namespace nkentseu {
 					}
 					float64 ecartMax = 0.0;
 					for (uint32 b = 0; b < nos; ++b)
-						for (uint32 k = Pl.debut[b]; k < Pl.debut[b + 1u]; ++k) {
-							const uint32 v = Pl.sommets[k];
+						for (uint32 k = Pl.start[b]; k < Pl.start[b + 1u]; ++k) {
+							const uint32 v = Pl.vertices[k];
 							if (!zone[v])
 								continue;
 							const float64 f = brasG[b] ? lisse[v] / partA[v] : (1.0 - lisse[v]) / (1.0 - partA[v]);
-							Pl.poids[k] = (float32)((float64)Pl.poids[k] * f);
+							Pl.weight[k] = (float32)((float64)Pl.weight[k] * f);
 						}
 					for (uint32 i = 0; i < nv; ++i)
 						if (zone[i]) {
@@ -3050,10 +3050,10 @@ namespace nkentseu {
 			if (const char *ts = env::GetEnvVar("NK_CS_RIG_TRAPEZE_SUIT")) {
 				const float64 kSuit = ts[0] ? NkCsLireReel(ts) : 0.0;
 				const int32 iCl = TrouverOs(S, "clavicle.L");
-				if (!ancien && kSuit != 0.0 && iCl >= 0 && S.os[(uint32)iCl].teteIndex >= 0 &&
-					S.os[(uint32)iCl].queueIndex >= 0) {
-					const math::NkVec3f &jsc = J[(uint32)S.os[(uint32)iCl].teteIndex];
-					const math::NkVec3f &jac = J[(uint32)S.os[(uint32)iCl].queueIndex];
+				if (!ancien && kSuit != 0.0 && iCl >= 0 && S.bones[(uint32)iCl].headIndex >= 0 &&
+					S.bones[(uint32)iCl].queueIndex >= 0) {
+					const math::NkVec3f &jsc = J[(uint32)S.bones[(uint32)iCl].headIndex];
+					const math::NkVec3f &jac = J[(uint32)S.bones[(uint32)iCl].queueIndex];
 					const V3 sc = Fv(0.1 * jsc.x, 0.1 * jsc.y, 0.1 * jsc.z);
 					const V3 acr = Fv(0.1 * jac.x, 0.1 * jac.y, 0.1 * jac.z);
 					const int32 iDon[4] = {TrouverOs(S, "neck01"), TrouverOs(S, "neck02"), TrouverOs(S, "spine01"),
@@ -3090,13 +3090,13 @@ namespace nkentseu {
 						partCou[i] = 0.0;
 						totCou[i] = 0.0;
 					}
-					for (uint32 k = Pl.debut[(uint32)iCl]; k < Pl.debut[(uint32)iCl + 1u]; ++k)
-						kCl[Pl.sommets[k]] = (int32)k;
+					for (uint32 k = Pl.start[(uint32)iCl]; k < Pl.start[(uint32)iCl + 1u]; ++k)
+						kCl[Pl.vertices[k]] = (int32)k;
 					for (uint32 b = 0; b < nos; ++b)
-						for (uint32 k = Pl.debut[b]; k < Pl.debut[b + 1u]; ++k) {
-							totCou[Pl.sommets[k]] += (float64)Pl.poids[k];
+						for (uint32 k = Pl.start[b]; k < Pl.start[b + 1u]; ++k) {
+							totCou[Pl.vertices[k]] += (float64)Pl.weight[k];
 							if ((int32)b == iCou[0] || (int32)b == iCou[1] || (int32)b == iCou[2])
-								partCou[Pl.sommets[k]] += (float64)Pl.poids[k];
+								partCou[Pl.vertices[k]] += (float64)Pl.weight[k];
 						}
 					const float64 dx = acr.x - sc.x;
 					uint32 nSuit = 0u;
@@ -3128,13 +3128,13 @@ namespace nkentseu {
 					for (int32 d = 0; d < 3; ++d) {
 						if (iTire[d] < 0 || kBras == 0.0)
 							continue;
-						for (uint32 k = Pl.debut[(uint32)iTire[d]]; k < Pl.debut[(uint32)iTire[d] + 1u]; ++k) {
-							const uint32 v = Pl.sommets[k];
+						for (uint32 k = Pl.start[(uint32)iTire[d]]; k < Pl.start[(uint32)iTire[d] + 1u]; ++k) {
+							const uint32 v = Pl.vertices[k];
 							if (fBras[v] == 0.0 || kCl[v] < 0)
 								continue;
-							const float64 dw = fBras[v] * (float64)Pl.poids[k];
-							Pl.poids[k] = (float32)((float64)Pl.poids[k] - dw);
-							Pl.poids[(uint32)kCl[v]] = (float32)((float64)Pl.poids[(uint32)kCl[v]] + dw);
+							const float64 dw = fBras[v] * (float64)Pl.weight[k];
+							Pl.weight[k] = (float32)((float64)Pl.weight[k] - dw);
+							Pl.weight[(uint32)kCl[v]] = (float32)((float64)Pl.weight[(uint32)kCl[v]] + dw);
 						}
 					}
 					// un sommet sans entree clavicle.L ne peut pas en recevoir (stockage par os) : il garde ses poids
@@ -3142,21 +3142,21 @@ namespace nkentseu {
 					for (int32 d = 0; d < 4; ++d) {
 						if (iDon[d] < 0)
 							continue;
-						for (uint32 k = Pl.debut[(uint32)iDon[d]]; k < Pl.debut[(uint32)iDon[d] + 1u]; ++k) {
-							const uint32 v = Pl.sommets[k];
+						for (uint32 k = Pl.start[(uint32)iDon[d]]; k < Pl.start[(uint32)iDon[d] + 1u]; ++k) {
+							const uint32 v = Pl.vertices[k];
 							if (fSuit[v] == 0.0 || kCl[v] < 0)
 								continue;
-							const float64 dw = fSuit[v] * (float64)Pl.poids[k];
-							Pl.poids[k] = (float32)((float64)Pl.poids[k] - dw);
-							Pl.poids[(uint32)kCl[v]] = (float32)((float64)Pl.poids[(uint32)kCl[v]] + dw);
+							const float64 dw = fSuit[v] * (float64)Pl.weight[k];
+							Pl.weight[k] = (float32)((float64)Pl.weight[k] - dw);
+							Pl.weight[(uint32)kCl[v]] = (float32)((float64)Pl.weight[(uint32)kCl[v]] + dw);
 							transfere += dw;
 						}
 					}
 					NkPrintfOutput("RIGTRAPEZESUIT k=%.3f sommets=%u poids_transfere=%.4f\n", kSuit, nSuit, transfere);
 				}
 			}
-			const avatar::NkMhPoids &W = ancien ? P : Pl;
-			// (06/12, nkcharacter-modele-10) NK_CS_RIG_POIDS=1 (avec NK_CS_RIG_POSES=<prefixe>) : les poids retenus dans
+			const avatar::NkMhWeight &W = ancien ? P : Pl;
+			// (06/12) NK_CS_RIG_POIDS=1 (avec NK_CS_RIG_POSES=<prefixe>) : les poids retenus dans
 			// <prefixe>.poids.txt (« o <os> <nom> » puis « w <os> <sommet> <poids> »), pour la carte des poids
 			if (const char *pp = env::GetEnvVar("NK_CS_RIG_POIDS")) {
 				const char *prefixe = env::GetEnvVar("NK_CS_RIG_POSES");
@@ -3166,10 +3166,10 @@ namespace nkentseu {
 					NkString t;
 					char l[200];
 					for (uint32 b = 0; b < nos; ++b) {
-						NkSnprintf(l, sizeof(l), "o %u %s\n", b, S.os[b].nom.Data());
+						NkSnprintf(l, sizeof(l), "o %u %s\n", b, S.bones[b].name.Data());
 						t.Append(l);
-						for (uint32 k = W.debut[b]; k < W.debut[b + 1u]; ++k) {
-							NkSnprintf(l, sizeof(l), "w %u %u %.7f\n", b, W.sommets[k], (float64)W.poids[k]);
+						for (uint32 k = W.start[b]; k < W.start[b + 1u]; ++k) {
+							NkSnprintf(l, sizeof(l), "w %u %u %.7f\n", b, W.vertices[k], (float64)W.weight[k]);
 							t.Append(l);
 						}
 					}
@@ -3186,8 +3186,8 @@ namespace nkentseu {
 			for (uint32 i = 0; i < nv; ++i)
 				wsum[i] = 0.0;
 			for (uint32 b = 0; b < nos; ++b)
-				for (uint32 k = W.debut[b]; k < W.debut[b + 1u]; ++k)
-					wsum[W.sommets[k]] += (float64)W.poids[k];
+				for (uint32 k = W.start[b]; k < W.start[b + 1u]; ++k)
+					wsum[W.vertices[k]] += (float64)W.weight[k];
 			NkVector<uint8> dansCorps;
 			dansCorps.Resize(nv);
 			for (uint32 i = 0; i < nv; ++i)
@@ -3209,7 +3209,7 @@ namespace nkentseu {
 						   "poids=%s\n",
 						   nos, sansPoids, repos.NbTri(), ai0, 1000.0 * vol0, echanger ? " ABIME=poids" : "",
 						   ancien ? "bruts(NK_CS_RIG_ANCIEN)" : "lisses");
-			// (06/12, nkcharacter-modele-5) NK_CS_RIG_MODE = lineaire | dqs | mixte (criteres_rig.json, trois voies mesurees)
+			// (06/12) NK_CS_RIG_MODE = lineaire | dqs | mixte (criteres_rig.json, trois voies mesurees)
 			// (23/12, lot -16i) NK_CS_RIG_DEFAUT_B9=1 : l'ancien defaut (b9 : lineaire, omoplate 0, sans forme du volume),
 			// pour les comparaisons ; r3d est le defaut depuis le 23/12 (adopte par Rodolf sur la planche avant160). Les
 			// variables NK_CS_RIG_* lues ensuite le remplacent comme avant.
@@ -3223,7 +3223,7 @@ namespace nkentseu {
 					modeSkin = 1;
 				else if (me[0] == 'm')
 					modeSkin = 2;
-				else if (me[0] == 't') // (23/12, nkcharacter-modele-15) la voie « torsion » (PartDqsTorsion)
+				else if (me[0] == 't') // (23/12) la voie « torsion » (PartDqsTorsion)
 					modeSkin = 3;
 				else if (me[0] == 'e') // (23/12, lot -16e) la voie « epaule » (PartDqsEpaule)
 					modeSkin = 4;
@@ -3243,10 +3243,10 @@ namespace nkentseu {
 			// for (uint32 b = 0; b < nos; ++b)
 			// 	partOs[b] = modeSkin == 3 ? PartDqsTorsion(S.os[b].nom, ensembleTorsion) : PartDqsMixte(S.os[b].nom);
 			for (uint32 b = 0; b < nos; ++b)
-				partOs[b] = modeSkin == 4	? PartDqsEpaule(S.os[b].nom, partEpaule)
-							: modeSkin == 3 ? PartDqsTorsion(S.os[b].nom, ensembleTorsion)
-											: PartDqsMixte(S.os[b].nom);
-			// (06/12, nkcharacter-modele-6) NK_CS_RIG_COS0=1 : l'ancien compte des retournees (cosinus < 0, non
+				partOs[b] = modeSkin == 4	? PartDqsEpaule(S.bones[b].name, partEpaule)
+							: modeSkin == 3 ? PartDqsTorsion(S.bones[b].name, ensembleTorsion)
+											: PartDqsMixte(S.bones[b].name);
+			// (06/12) NK_CS_RIG_COS0=1 : l'ancien compte des retournees (cosinus < 0, non
 			// deterministe a 90 deg exacts), pour la contre-epreuve seulement
 			bool ancienCompte = false;
 			if (const char *c0 = env::GetEnvVar("NK_CS_RIG_COS0"))
@@ -3264,12 +3264,12 @@ namespace nkentseu {
 			M.Resize(nos);
 			NkVector<uint8> fait;
 			fait.Resize(nos);
-			// (06/12, nkcharacter-modele-6) NK_CS_RIG_JEU=bras : le jeu du bras leve (kPosesBras) au lieu des six poses ;
+			// (06/12) NK_CS_RIG_JEU=bras : le jeu du bras leve (kPosesBras) au lieu des six poses ;
 			// NK_CS_RIG_DELTA_DEG=<d> : ajoute d degres a chaque pose (banc du compte deterministe : un d de 1e-6 ne doit
 			// changer aucun compte) ; NK_CS_RIG_RYTHME=<k> : le rythme scapulo-humeral (kNkCsRigRythme) ;
 			// NK_CS_RIG_DQS_SANS_T=1 : la mutation du banc de justesse du DQS (la translation duale oubliee).
 			bool jeuBras = false;
-			// (23/12, nkcharacter-modele-15) NK_CS_RIG_JEU=zones2 : kPosesZones2
+			// (23/12) NK_CS_RIG_JEU=zones2 : kPosesZones2
 			bool jeuZones2 = false;
 			if (const char *je = env::GetEnvVar("NK_CS_RIG_JEU")) {
 				jeuBras = je[0] == 'b';
@@ -3368,7 +3368,7 @@ namespace nkentseu {
 				dqsSansT = st[0] == '1';
 			const int32 iClav = TrouverOs(S, "clavicle.L");
 			const int32 iEpa = TrouverOs(S, "shoulder01.L");
-			// (06/12, nkcharacter-modele-8) le chemin du bras leve (kNkCsRigChemin, NK_CS_RIG_CHEMIN=0 : rotation minimale)
+			// (06/12) le chemin du bras leve (kNkCsRigChemin, NK_CS_RIG_CHEMIN=0 : rotation minimale)
 			// et l'articulation de torsion du bras (kNkCsRigTorsionHaut, NK_CS_RIG_TORSION_HAUT=1 : sans elle)
 			float64 cheminRig = kNkCsRigChemin;
 			if (const char *ch = env::GetEnvVar("NK_CS_RIG_CHEMIN"))
@@ -3377,13 +3377,13 @@ namespace nkentseu {
 			if (const char *tr = env::GetEnvVar("NK_CS_RIG_TORSION_HAUT"))
 				torsionHaut = NkCsLireReel(tr);
 			const int32 iHum2 = TrouverOs(S, "upperarm02.L");
-			// (06/12, nkcharacter-modele-10) le coude tendu dans le jeu du bras (kNkCsRigCoude ; NK_CS_RIG_COUDE=0 : le coude
+			// (06/12) le coude tendu dans le jeu du bras (kNkCsRigCoude ; NK_CS_RIG_COUDE=0 : le coude
 			// du repos, la mutation de retour)
 			int32 coudeRig = kNkCsRigCoude;
 			if (const char *cd = env::GetEnvVar("NK_CS_RIG_COUDE"))
 				coudeRig = cd[0] == '1' ? 1 : 0;
 			const int32 iPoignet = TrouverOs(S, "wrist.L");
-			// (06/12, nkcharacter-modele-7) L'ARTICULATION D'AIDE DE L'EPAULE (planche du bras leve : le dessus de l'epaule
+			// (06/12) L'ARTICULATION D'AIDE DE L'EPAULE (planche du bras leve : le dessus de l'epaule
 			// s'ecrase, epaisseur 0,79 a 160 deg). Dans la zone de transition, un sommet melange la ceinture (parent) et
 			// l'humerus : sous une rotation gleno-humerale de 80 deg, la moyenne lineaire de deux poses tire le point vers
 			// la corde (rayon x cos 40 deg = 0,77). L'aide, enfant du parent de upperarm01, tourne de la MOITIE de la
@@ -3395,7 +3395,7 @@ namespace nkentseu {
 			if (const char *ai = env::GetEnvVar("NK_CS_RIG_AIDE"))
 				aide = NkCsLireReel(ai);
 			const int32 iBrasC[2] = {TrouverOs(S, "upperarm01.L"), TrouverOs(S, "upperarm01.R")};
-			// (24/12, nkcharacter-modele-16, criteres_humerus_m16.json) l'aide suit aussi la moitie de la rotation de upperarm02
+			// (24/12, criteres_humerus_m16.json) l'aide suit aussi la moitie de la rotation de upperarm02
 			// (la partie basse de l'humerus) quand c'est lui l'os pose. Raison mesuree : torsion_humerus_45 de zones2, l'aide
 			// restait immobile et retenait la moitie de son poids dans le creux de l'aisselle (etirement 1,55-1,65 ; 1,25 sans
 			// l'aide, emulateur m16/emul_humerus.py). NK_CS_RIG_AIDE_HUMERUS2=0 rend l'ancien calcul (l'aide immobile).
@@ -3410,7 +3410,7 @@ namespace nkentseu {
 			brasDe.Resize(nos);
 			for (uint32 b = 0; b < nos; ++b) {
 				brasDe[b] = 0u;
-				for (int32 a = (int32)b; a >= 0; a = S.os[(uint32)a].parentIndex) {
+				for (int32 a = (int32)b; a >= 0; a = S.bones[(uint32)a].parentIndex) {
 					if (a == iBrasC[0])
 						brasDe[b] = 1u;
 					else if (a == iBrasC[1])
@@ -3429,7 +3429,7 @@ namespace nkentseu {
 				hAide[i] = 0.0;
 				coteAide[i] = 0u;
 			}
-			// (23/12, nkcharacter-modele-15) UN SOMMET QUI PORTE LES DEUX BRAS ne recoit pas d'aide (coteAide 3 puis 0) :
+			// (23/12) UN SOMMET QUI PORTE LES DEUX BRAS ne recoit pas d'aide (coteAide 3 puis 0) :
 			// avant, coteAide etait le DERNIER bras vu et l'autre bras recevait le facteur « hors bras » ; au repos la somme
 			// des parts valait jusqu'a 1,0857 au lieu de 1 (117 sommets chez homme_age apres lissage) : le corps etait
 			// deforme a 0 degre (etirement 1,09-1,31 dans la pose zero_0 du jeu zones2 ; criteres_zones2_m15.json).
@@ -3438,9 +3438,9 @@ namespace nkentseu {
 			const bool aideDeuxBras = deuxBrasEnv && deuxBrasEnv[0] == '1';
 			for (uint32 b = 0; b < nos; ++b)
 				if (brasDe[b])
-					for (uint32 k = W.debut[b]; k < W.debut[b + 1u]; ++k) {
-						const uint32 v = W.sommets[k];
-						partBras[v] += (float64)W.poids[k];
+					for (uint32 k = W.start[b]; k < W.start[b + 1u]; ++k) {
+						const uint32 v = W.vertices[k];
+						partBras[v] += (float64)W.weight[k];
 						// ancien : coteAide[v] = brasDe[b];
 						if (aideDeuxBras || coteAide[v] == 0u || coteAide[v] == brasDe[b])
 							coteAide[v] = brasDe[b];
@@ -3483,7 +3483,7 @@ namespace nkentseu {
 			Rigide Haide[2];
 			NkPrintfOutput("RIGAIDE aide=%.4f sommets=%u\n", aide, nAide);
 			NkPrintfOutput("RIGAIDEHUMERUS2 mode=%d\n", aideHumerus2);
-			// (07/12, nkcharacter-modele-12) les formes correctrices de l'epaule et de l'aisselle (NkCsRig.h) ;
+			// (07/12) les formes correctrices de l'epaule et de l'aisselle (NkCsRig.h) ;
 			// NK_CS_RIG_CORR_TORSE, NK_CS_RIG_CORR_BRAS, NK_CS_RIG_CORR_ANGLE les remplacent (0 et 0 : la mutation de retour)
 			float64 corrTorse = kNkCsRigCorrTorse;
 			if (const char *e = env::GetEnvVar("NK_CS_RIG_CORR_TORSE"))
@@ -3531,7 +3531,7 @@ namespace nkentseu {
 							   corrAngleT, corrS0);
 			NkPrintfOutput("RIGCORR torse=%.4f bras=%.4f angle_deg=%.2f sommets_g=%u sommets_d=%u\n", corrTorse, corrBras,
 						   corrAngle, (uint32)corrEp[0].sommets.Size(), (uint32)corrEp[1].sommets.Size());
-			// (23/12, nkcharacter-modele-15, lot -16) la forme du creux de l'aisselle (NkCsRig.h) ; NK_CS_RIG_AISSELLE=<gain>
+			// (23/12, lot -16) la forme du creux de l'aisselle (NkCsRig.h) ; NK_CS_RIG_AISSELLE=<gain>
 			// (0 : coupee, la mutation de retour ; -1 : la contre-epreuve, la forme retournee), NK_CS_RIG_AISSELLE_IT=<n>,
 			// NK_CS_RIG_AISSELLE_R=<m> (banc). Coupee, rien n'est prepare ni ecrit : l'ancien calcul au bit.
 			float64 aisselle = kNkCsRigAisselle;
@@ -3623,9 +3623,9 @@ namespace nkentseu {
 											  : (uint32)(sizeof(kPoses) / sizeof(kPoses[0]));
 			// (24/12, lot -17) NK_CS_RIG_TORSION_LIENS=1 : les liens de torsion (kLiensTorsion), eteints par defaut ;
 			// NK_CS_RIG_TORSION_JAMBE_F et _COU_F : leurs fractions (0,5 et 0,5).
-			// (24/12, nkcharacter-modele-16) NK_CS_RIG_TORSION_AVANTBRAS_F : la fraction du groupe 2, l'avant-bras (0,5).
+			// (24/12) NK_CS_RIG_TORSION_AVANTBRAS_F : la fraction du groupe 2, l'avant-bras (0,5).
 			bool liensTorsion = false;
-			// (24/12, nkcharacter-modele-16) NK_CS_RIG_TORSION_COLONNE_F : la fraction du groupe 3, la colonne (0,5).
+			// (24/12) NK_CS_RIG_TORSION_COLONNE_F : la fraction du groupe 3, la colonne (0,5).
 			// ancien, garde (raison : trois groupes avant la colonne) : float64 fracTorsion[3] = {0.5, 0.5, 0.5};
 			float64 fracTorsion[4] = {0.5, 0.5, 0.5, 0.5};
 			if (const char *e = env::GetEnvVar("NK_CS_RIG_TORSION_LIENS"))
@@ -3642,7 +3642,7 @@ namespace nkentseu {
 			if (const char *e = env::GetEnvVar("NK_CS_RIG_TORSION_COLONNE_F"))
 				if (e[0])
 					fracTorsion[3] = NkCsLireReel(e);
-			// (24/12, nkcharacter-modele-16, criteres_courbe_m16.json) NK_CS_RIG_COLONNE_COURBE=1 (eteint par defaut) : une pose
+			// (24/12, criteres_courbe_m16.json) NK_CS_RIG_COLONNE_COURBE=1 (eteint par defaut) : une pose
 			// de spine03 d'axe 0, 1 ou 2 se partage avec les lombaires par les liens du groupe 3, chacun autour de SA tete (une
 			// courbe au lieu d'un pli a une jointure). Raison : diagnostic_flexion_m16.json (laterale 1,50-1,67 au flanc).
 			// (25/12/2026, coordinateur : « OUI pour allumer NK_CS_RIG_COLONNE_COURBE et NK_CS_RIG_TISSU par defaut ») LA COURBE
@@ -3673,10 +3673,10 @@ namespace nkentseu {
 			const int32 iSpine03Tissu = TrouverOs(S, "spine03");
 			const int32 iSpine05Tissu = TrouverOs(S, "spine05");
 			float64 rhoTissu = 0.0;
-			if (iSpine03Tissu >= 0 && iSpine05Tissu >= 0 && S.os[(uint32)iSpine03Tissu].teteIndex >= 0 &&
-				S.os[(uint32)iSpine05Tissu].teteIndex >= 0) {
-				const math::NkVec3f &t3 = J[(uint32)S.os[(uint32)iSpine03Tissu].teteIndex];
-				const math::NkVec3f &t5 = J[(uint32)S.os[(uint32)iSpine05Tissu].teteIndex];
+			if (iSpine03Tissu >= 0 && iSpine05Tissu >= 0 && S.bones[(uint32)iSpine03Tissu].headIndex >= 0 &&
+				S.bones[(uint32)iSpine05Tissu].headIndex >= 0) {
+				const math::NkVec3f &t3 = J[(uint32)S.bones[(uint32)iSpine03Tissu].headIndex];
+				const math::NkVec3f &t5 = J[(uint32)S.bones[(uint32)iSpine05Tissu].headIndex];
 				const V3 d35 = Fv(0.1 * ((float64)t3.x - (float64)t5.x), 0.1 * ((float64)t3.y - (float64)t5.y),
 								  0.1 * ((float64)t3.z - (float64)t5.z));
 				rhoTissu = math::NkSqrt(Len2(d35));
@@ -3748,12 +3748,12 @@ namespace nkentseu {
 			for (uint32 ip = 0; ip < nJeu; ++ip) {
 				const Pose &ps = jeu[ip];
 				const int32 cible = TrouverOs(S, ps.os);
-				if (cible < 0 || S.os[(uint32)cible].teteIndex < 0 || S.os[(uint32)cible].queueIndex < 0) {
+				if (cible < 0 || S.bones[(uint32)cible].headIndex < 0 || S.bones[(uint32)cible].queueIndex < 0) {
 					NkPrintfOutput("[valider-rig] ECHEC : os %s absent\n", ps.os);
 					return 2;
 				}
-				const math::NkVec3f &th = J[(uint32)S.os[(uint32)cible].teteIndex];
-				const math::NkVec3f &tq = J[(uint32)S.os[(uint32)cible].queueIndex];
+				const math::NkVec3f &th = J[(uint32)S.bones[(uint32)cible].headIndex];
+				const math::NkVec3f &tq = J[(uint32)S.bones[(uint32)cible].queueIndex];
 				const V3 tete = Fv(0.1 * th.x, 0.1 * th.y, 0.1 * th.z);
 				const V3 queue = Fv(0.1 * tq.x, 0.1 * tq.y, 0.1 * tq.z);
 				V3 axe = ps.axe == 1 ? Fv(0.0, 1.0, 0.0) : Fv(0.0, 0.0, 1.0);
@@ -3762,7 +3762,7 @@ namespace nkentseu {
 					const float64 l = math::NkSqrt(Len2(axe));
 					axe = l > 1e-12 ? Mul(axe, 1.0 / l) : Fv(1.0, 0.0, 0.0);
 				}
-				// (23/12, nkcharacter-modele-15) axe 3 : le long de l'os (tete -> queue), la torsion (jeu zones2)
+				// (23/12) axe 3 : le long de l'os (tete -> queue), la torsion (jeu zones2)
 				if (ps.axe == 3) {
 					axe = Sub(queue, tete);
 					const float64 l = math::NkSqrt(Len2(axe));
@@ -3771,11 +3771,11 @@ namespace nkentseu {
 				// (24/12, lot -17) axe 4 : l'axe de l'os PARENT (tete -> queue), par la tete de l'os pose : le pied tourne
 				// autour de l'axe de la jambe (jeu torsion)
 				if (ps.axe == 4) {
-					const int32 par4 = S.os[(uint32)cible].parentIndex;
+					const int32 par4 = S.bones[(uint32)cible].parentIndex;
 					axe = Fv(0.0, 1.0, 0.0);
-					if (par4 >= 0 && S.os[(uint32)par4].teteIndex >= 0 && S.os[(uint32)par4].queueIndex >= 0) {
-						const math::NkVec3f &ph = J[(uint32)S.os[(uint32)par4].teteIndex];
-						const math::NkVec3f &pq = J[(uint32)S.os[(uint32)par4].queueIndex];
+					if (par4 >= 0 && S.bones[(uint32)par4].headIndex >= 0 && S.bones[(uint32)par4].queueIndex >= 0) {
+						const math::NkVec3f &ph = J[(uint32)S.bones[(uint32)par4].headIndex];
+						const math::NkVec3f &pq = J[(uint32)S.bones[(uint32)par4].queueIndex];
 						axe = Fv(0.1 * (pq.x - ph.x), 0.1 * (pq.y - ph.y), 0.1 * (pq.z - ph.z));
 						const float64 l = math::NkSqrt(Len2(axe));
 						axe = l > 1e-12 ? Mul(axe, 1.0 / l) : Fv(0.0, 1.0, 0.0);
@@ -3783,25 +3783,25 @@ namespace nkentseu {
 				}
 				const float64 kRad = 3.14159265358979323846 / 180.0;
 				Rigide local = Rotation(axe, (ps.deg + deltaDeg) * kRad, tete);
-				// (06/12, nkcharacter-modele-6) le bras leve : la direction visee depuis le bras pendant ; au-dela de
+				// (06/12) le bras leve : la direction visee depuis le bras pendant ; au-dela de
 				// max(30 deg, angle du repos), la CEINTURE (clavicle.L autour de la sterno-claviculaire, shoulder01.L
 				// autour de l'acromion, moitie chacune) prend rythme x (angle - seuil), autour du meme axe que le bras ;
 				// l'humerus prend le reste, si bien que le bras finit exactement dans la direction visee.
 				Rigide localClav, localEpa;
 				bool ceinture = false;
 				bool clavSuit = false; // (lot -16i) la clavicule des sources a pris la ceinture
-				// (06/12, nkcharacter-modele-8) la part de la torsion portee par upperarm02 (l'articulation de torsion)
+				// (06/12) la part de la torsion portee par upperarm02 (l'articulation de torsion)
 				Rigide localHum2;
 				bool torsion2 = false;
 				float64 torsionDeg = 0.0;
-				// (06/12, nkcharacter-modele-10) le coude tendu : l'avant-bras (lowerarm01.L) tourne autour du coude, de la
+				// (06/12) le coude tendu : l'avant-bras (lowerarm01.L) tourne autour du coude, de la
 				// direction coude -> poignet du repos vers la direction tete humerale -> coude (rotation minimale)
 				Rigide localCoude;
 				bool coudeTendu = false;
-				if (ps.bras != 0 && coudeRig == 1 && ia >= 0 && iPoignet >= 0 && S.os[(uint32)ia].teteIndex >= 0 &&
-					S.os[(uint32)iPoignet].teteIndex >= 0) {
-					const math::NkVec3f &ce = J[(uint32)S.os[(uint32)ia].teteIndex];
-					const math::NkVec3f &cp = J[(uint32)S.os[(uint32)iPoignet].teteIndex];
+				if (ps.bras != 0 && coudeRig == 1 && ia >= 0 && iPoignet >= 0 && S.bones[(uint32)ia].headIndex >= 0 &&
+					S.bones[(uint32)iPoignet].headIndex >= 0) {
+					const math::NkVec3f &ce = J[(uint32)S.bones[(uint32)ia].headIndex];
+					const math::NkVec3f &cp = J[(uint32)S.bones[(uint32)iPoignet].headIndex];
 					const V3 coude = Fv(0.1 * ce.x, 0.1 * ce.y, 0.1 * ce.z);
 					const V3 dh = Sub(coude, tete);
 					const V3 da = Sub(Fv(0.1 * cp.x, 0.1 * cp.y, 0.1 * cp.z), coude);
@@ -3844,7 +3844,7 @@ namespace nkentseu {
 					V3 dtl = dt;
 					V3 a = Cross(d0, dt);
 					const float64 la = math::NkSqrt(Len2(a));
-					// (06/12, nkcharacter-modele-8) le chemin anatomique : l'axe L qui leve le bras pendant vers dt (lateral
+					// (06/12) le chemin anatomique : l'axe L qui leve le bras pendant vers dt (lateral
 					// devant, antero-posterieur sur le cote) ; la ceinture tourne alors autour de L, comme l'humerus.
 					const V3 bas = Fv(0.0, -1.0, 0.0);
 					V3 axeL = Cross(bas, dt);
@@ -3858,8 +3858,8 @@ namespace nkentseu {
 					const bool omo2 = (omoplate == 2 || omoplate == -2) && ps.bras == 2;
 					// (17 h 40, R2bis) mode 3 : le chemin de la base est calcule d'abord (comme en mode 2), puis remplace
 					const bool omo3 = (omoplate == 3 || omoplate == -3) && ps.bras == 2;
-					if (st > 0.0 && la > 1e-12 && iClav >= 0 && iEpa >= 0 && S.os[(uint32)iClav].teteIndex >= 0 &&
-						S.os[(uint32)iEpa].teteIndex >= 0) {
+					if (st > 0.0 && la > 1e-12 && iClav >= 0 && iEpa >= 0 && S.bones[(uint32)iClav].headIndex >= 0 &&
+						S.bones[(uint32)iEpa].headIndex >= 0) {
 						a = Mul(a, 1.0 / la);
 						// ancien, garde (raison : le levier -16d change l'axe devant ; 0 rend ce calcul) :
 						// const V3 axeC = anatomique ? axeL : a;
@@ -3886,8 +3886,8 @@ namespace nkentseu {
 							if (omoplate == 1 || omoplate == -1)
 								axeC = axeO;
 						}
-						const math::NkVec3f &hc = J[(uint32)S.os[(uint32)iClav].teteIndex];
-						const math::NkVec3f &he = J[(uint32)S.os[(uint32)iEpa].teteIndex];
+						const math::NkVec3f &hc = J[(uint32)S.bones[(uint32)iClav].headIndex];
+						const math::NkVec3f &he = J[(uint32)S.bones[(uint32)iEpa].headIndex];
 						pivClav = Fv(0.1 * hc.x, 0.1 * hc.y, 0.1 * hc.z);
 						pivEpa = Fv(0.1 * he.x, 0.1 * he.y, 0.1 * he.z);
 						localClav = Rotation(axeC, 0.5 * st, Fv(0.1 * hc.x, 0.1 * hc.y, 0.1 * hc.z));
@@ -3938,7 +3938,7 @@ namespace nkentseu {
 						torsionDeg = tau / kRad;
 						// l'articulation de torsion : upperarm01 garde torsionHaut x tau, upperarm02 le reste, autour du
 						// meme axe (d0 par la tete humerale) : le coude et la main finissent comme `anat`.
-						if (iHum2 >= 0 && iHum2 != cible && S.os[(uint32)iHum2].parentIndex == cible) {
+						if (iHum2 >= 0 && iHum2 != cible && S.bones[(uint32)iHum2].parentIndex == cible) {
 							local = Composer(local, Rotation(d0, torsionHaut * tau, tete));
 							localHum2 = Rotation(d0, (1.0 - torsionHaut) * tau, tete);
 							torsion2 = true;
@@ -4017,7 +4017,7 @@ namespace nkentseu {
 					float64 fOs[sizeof(kLiensTorsion) / sizeof(kLiensTorsion[0])];
 					int32 osLie[sizeof(kLiensTorsion) / sizeof(kLiensTorsion[0])];
 					uint32 nLie = 0u;
-					for (int32 a = S.os[(uint32)cible].parentIndex; a >= 0; a = S.os[(uint32)a].parentIndex)
+					for (int32 a = S.bones[(uint32)cible].parentIndex; a >= 0; a = S.bones[(uint32)a].parentIndex)
 						for (uint32 l = 0; l < nLiens; ++l)
 							if (lienOs[l] == a && lienSource[l] == cible && (lienCoude || !kLiensTorsion[l].coude) &&
 								(!courbe || kLiensTorsion[l].groupe == 3)) {
@@ -4036,9 +4036,9 @@ namespace nkentseu {
 						const float64 fAnc = k + 1u < nLie ? fOs[k + 1u] : 0.0;
 						V3 pivotLien = tete;
 						// ancien, garde (raison : la courbe tourne toujours par la tete propre) :
-						// if (pivotPropre && S.os[(uint32)osLie[k]].teteIndex >= 0) {
-						if ((pivotPropre || courbe) && S.os[(uint32)osLie[k]].teteIndex >= 0) {
-							const math::NkVec3f &tl = J[(uint32)S.os[(uint32)osLie[k]].teteIndex];
+						// if (pivotPropre && S.os[(uint32)osLie[k]].headIndex >= 0) {
+						if ((pivotPropre || courbe) && S.bones[(uint32)osLie[k]].headIndex >= 0) {
+							const math::NkVec3f &tl = J[(uint32)S.bones[(uint32)osLie[k]].headIndex];
 							pivotLien = Fv(0.1 * tl.x, 0.1 * tl.y, 0.1 * tl.z);
 						}
 						// ancien, garde (raison : PIVOT absent rend ce calcul) : Rotation(axe, (fOs[k] - fAnc) * theta, tete)
@@ -4060,7 +4060,7 @@ namespace nkentseu {
 					for (uint32 b = 0; b < nos; ++b) {
 						if (fait[b])
 							continue;
-						const int32 par = S.os[b].parentIndex;
+						const int32 par = S.bones[b].parentIndex;
 						if (par >= 0 && !fait[(uint32)par]) {
 							reste = true;
 							continue;
@@ -4094,18 +4094,18 @@ namespace nkentseu {
 					const bool jambe = pik.membre == 1;
 					const int32 iMil = jambe ? iGenouIK : ia;
 					const int32 iBout = jambe ? iPiedIK : iPoignet;
-					if (iMil < 0 || iBout < 0 || S.os[(uint32)iMil].teteIndex < 0 || S.os[(uint32)iBout].teteIndex < 0) {
+					if (iMil < 0 || iBout < 0 || S.bones[(uint32)iMil].headIndex < 0 || S.bones[(uint32)iBout].headIndex < 0) {
 						NkPrintfOutput("[valider-rig] ECHEC : chaine IK incomplete pour %s\n", ps.nom);
 						return 2;
 					}
 					auto repos3 = [&](int32 b) {
-						const math::NkVec3f &q = J[(uint32)S.os[(uint32)b].teteIndex];
+						const math::NkVec3f &q = J[(uint32)S.bones[(uint32)b].headIndex];
 						return Fv(0.1 * q.x, 0.1 * q.y, 0.1 * q.z);
 					};
 					auto monde = [&](int32 b) { return Appliquer(M[(uint32)b], repos3(b)); };
 					auto tournerSousArbre = [&](int32 racine, const Rigide &R) {
 						for (uint32 b = 0; b < nos; ++b)
-							for (int32 a = (int32)b; a >= 0; a = S.os[(uint32)a].parentIndex)
+							for (int32 a = (int32)b; a >= 0; a = S.bones[(uint32)a].parentIndex)
 								if (a == racine) {
 									M[b] = Composer(R, M[b]);
 									break;
@@ -4192,24 +4192,24 @@ namespace nkentseu {
 								   100.0 * coteDe(ikPoleAnat));
 					ikPasse = 0;
 				}
-				// (06/12, nkcharacter-modele-7) l'aide de chaque epaule : le parent de upperarm01, puis la moitie de la
+				// (06/12) l'aide de chaque epaule : le parent de upperarm01, puis la moitie de la
 				// rotation locale de l'humerus (identite si l'humerus n'est pas l'os pose)
 				for (int32 c = 0; c < 2; ++c) {
 					Haide[c] = Rigide();
 					echelleAide[c] = 1.0;
 					if (iBrasC[c] < 0)
 						continue;
-					const int32 par = S.os[(uint32)iBrasC[c]].parentIndex;
+					const int32 par = S.bones[(uint32)iBrasC[c]].parentIndex;
 					const Rigide base = par >= 0 ? M[(uint32)par] : Rigide();
-					const int32 ti = S.os[(uint32)iBrasC[c]].teteIndex;
+					const int32 ti = S.bones[(uint32)iBrasC[c]].headIndex;
 					// (24/12, criteres_humerus_m16.json) upperarm02 pose : l'aide prend la moitie de SA rotation locale, autour de
 					// sa tete (upperarm01 ne bouge pas dans ces poses : M de upperarm01 = base)
-					const int32 ti2 = iHum2C[c] >= 0 ? S.os[(uint32)iHum2C[c]].teteIndex : -1;
+					const int32 ti2 = iHum2C[c] >= 0 ? S.bones[(uint32)iHum2C[c]].headIndex : -1;
 					if (iBrasC[c] == cible && ti >= 0) {
 						const math::NkVec3f &tb = J[(uint32)ti];
 						Haide[c] = Composer(base, DemiRotation(local, Fv(0.1 * tb.x, 0.1 * tb.y, 0.1 * tb.z)));
 					} else if (aideHumerus2 == 2 && iHum2C[c] >= 0 && iHum2C[c] == cible && ti2 >= 0 &&
-							   S.os[(uint32)iHum2C[c]].parentIndex == iBrasC[c]) {
+							   S.bones[(uint32)iHum2C[c]].parentIndex == iBrasC[c]) {
 						// mode 2 (exe56) : la demi-rotation de upperarm02 autour de sa tete
 						const math::NkVec3f &tb2 = J[(uint32)ti2];
 						Haide[c] = Composer(base, DemiRotation(local, Fv(0.1 * tb2.x, 0.1 * tb2.y, 0.1 * tb2.z)));
@@ -4217,7 +4217,7 @@ namespace nkentseu {
 						Haide[c] = base;
 						// mode 1 (defaut) : upperarm02 pose de ce cote, l'aide se retire (poids d'origine)
 						if (aideHumerus2 == 1 && iHum2C[c] >= 0 && iHum2C[c] == cible &&
-							S.os[(uint32)iHum2C[c]].parentIndex == iBrasC[c])
+							S.bones[(uint32)iHum2C[c]].parentIndex == iBrasC[c])
 							echelleAide[c] = 0.0;
 					}
 				}
@@ -4234,20 +4234,20 @@ namespace nkentseu {
 						bt = (uint32)ib;
 					else if (echanger && (int32)b == ib)
 						bt = (uint32)ia;
-					for (uint32 k = W.debut[b]; k < W.debut[b + 1u]; ++k) {
-						const uint32 v = W.sommets[k];
+					for (uint32 k = W.start[b]; k < W.start[b + 1u]; ++k) {
+						const uint32 v = W.vertices[k];
 						pose.p[v] = Add(pose.p[v],
-										Mul(Appliquer(M[bt], repos.p[v]), (float64)W.poids[k] * facteurAide(b, v)));
+										Mul(Appliquer(M[bt], repos.p[v]), (float64)W.weight[k] * facteurAide(b, v)));
 					}
 				}
-				// (06/12, nkcharacter-modele-7) la part de l'aide (en unites de wsum, divisee ensuite comme les autres)
+				// (06/12) la part de l'aide (en unites de wsum, divisee ensuite comme les autres)
 				for (uint32 i = 0; i < nv; ++i)
 					if (coteAide[i])
 						pose.p[i] = Add(pose.p[i], Mul(Appliquer(Haide[coteAide[i] - 1u], repos.p[i]),
 													   (hAide[i] * echelleAide[coteAide[i] - 1u]) * wsum[i]));
 				for (uint32 i = 0; i < nv; ++i)
 					pose.p[i] = wsum[i] > 0.0 ? Mul(pose.p[i], 1.0 / wsum[i]) : repos.p[i];
-				// (06/12, nkcharacter-modele-5) DQS ou mixte : p = (1 - a) lineaire + a DQS, a = la part du DQS du sommet
+				// (06/12) DQS ou mixte : p = (1 - a) lineaire + a DQS, a = la part du DQS du sommet
 				// (1 partout en dqs ; la moyenne ponderee de PartDqsMixte de ses os en mixte). Signes alignes sur l'os de
 				// plus grand poids du sommet.
 				if (modeSkin != 0) {
@@ -4280,9 +4280,9 @@ namespace nkentseu {
 						partSommet[i] = 0.0;
 					}
 					for (uint32 b = 0; b < nos; ++b)
-						for (uint32 k = W.debut[b]; k < W.debut[b + 1u]; ++k) {
-							const uint32 v = W.sommets[k];
-							const float64 w = (float64)W.poids[k];
+						for (uint32 k = W.start[b]; k < W.start[b + 1u]; ++k) {
+							const uint32 v = W.vertices[k];
+							const float64 w = (float64)W.weight[k];
 							if (w > refPoids[v]) {
 								refPoids[v] = w;
 								refOs[v] = b;
@@ -4290,19 +4290,19 @@ namespace nkentseu {
 							partSommet[v] += w * (modeSkin == 1 ? 1.0 : partOs[b]);
 						}
 					for (uint32 b = 0; b < nos; ++b)
-						for (uint32 k = W.debut[b]; k < W.debut[b + 1u]; ++k) {
-							const uint32 v = W.sommets[k];
+						for (uint32 k = W.start[b]; k < W.start[b + 1u]; ++k) {
+							const uint32 v = W.vertices[k];
 							const QuatDual &q = Q[b];
 							const QuatDual &qr = Q[refOs[v]];
 							const float64 pr = q.r[0] * qr.r[0] + q.r[1] * qr.r[1] + q.r[2] * qr.r[2] + q.r[3] * qr.r[3];
-							const float64 wf = (float64)W.poids[k] * facteurAide(b, v);
+							const float64 wf = (float64)W.weight[k] * facteurAide(b, v);
 							const float64 w = pr < 0.0 ? -wf : wf;
 							for (int32 c = 0; c < 4; ++c) {
 								acc[v].r[c] += w * q.r[c];
 								acc[v].d[c] += w * q.d[c];
 							}
 						}
-					// (06/12, nkcharacter-modele-7) l'aide de l'epaule, signe aligne comme les os
+					// (06/12) l'aide de l'epaule, signe aligne comme les os
 					QuatDual qAide[2] = {VersQuatDual(Haide[0]), VersQuatDual(Haide[1])};
 					if (dqsSansT)
 						for (int32 c = 0; c < 4; ++c) {
@@ -4348,9 +4348,9 @@ namespace nkentseu {
 						const float64 ab = AngleAutour(M[bt], axe);
 						if (ab == 0.0)
 							continue;
-						for (uint32 k = W.debut[b]; k < W.debut[b + 1u]; ++k) {
-							const uint32 v = W.sommets[k];
-							alphaTissu[v] += (float64)W.poids[k] * facteurAide(b, v) * ab;
+						for (uint32 k = W.start[b]; k < W.start[b + 1u]; ++k) {
+							const uint32 v = W.vertices[k];
+							alphaTissu[v] += (float64)W.weight[k] * facteurAide(b, v) * ab;
 						}
 					}
 					for (uint32 i = 0; i < nv; ++i) {
@@ -4362,7 +4362,7 @@ namespace nkentseu {
 					const uint32 nTissu = AppliquerTissu(repos, alphaTissu, axe, tete, rhoTissu, pose, lamMin, lamMax);
 					NkPrintfOutput("RIGTISSU %s sommets=%u lambda=%.4f..%.4f rho=%.4f\n", ps.nom, nTissu, lamMin, lamMax, rhoTissu);
 				}
-				// (07/12, nkcharacter-modele-12) les formes correctrices de l'epaule et de l'aisselle, apres le skinning
+				// (07/12) les formes correctrices de l'epaule et de l'aisselle, apres le skinning
 				float64 wcCote[2] = {0.0, 0.0};
 				float64 thCote[2] = {0.0, 0.0};
 				for (int32 c = 0; c < 2; ++c) {
@@ -4374,7 +4374,7 @@ namespace nkentseu {
 					// humerale suit l'omoplate (shoulder01) pour la part f phi (phi : 1 jusqu'a 7,5 cm, 0 a 15 cm, fois la
 					// part hors bras de ses poids) ; apres la forme de l'epaule, qui ancrerait le dos au torse
 					if (aissellePost != 0.0 && c == 0 && ps.bras != 0 && (!aissellePostDevant || ps.bras == 2) &&
-						cible >= 0 && iEpa >= 0 && S.os[(uint32)cible].parentIndex == iEpa) {
+						cible >= 0 && iEpa >= 0 && S.bones[(uint32)cible].parentIndex == iEpa) {
 						const Rigide &Mo = M[(uint32)iEpa];
 						const float64 sxp = tete.x >= 0.0 ? 1.0 : -1.0;
 						for (uint32 i = 0; i < nv; ++i) {
@@ -4468,10 +4468,10 @@ namespace nkentseu {
 						if (e[0])
 							formeS1 = NkCsLireReel(e);
 					const int32 iClF = TrouverOs(S, "clavicle.L");
-					if (kForme != 0.0 && iClF >= 0 && S.os[(uint32)iClF].teteIndex >= 0 &&
-						S.os[(uint32)iClF].queueIndex >= 0) {
-						const math::NkVec3f &jsc = J[(uint32)S.os[(uint32)iClF].teteIndex];
-						const math::NkVec3f &jac = J[(uint32)S.os[(uint32)iClF].queueIndex];
+					if (kForme != 0.0 && iClF >= 0 && S.bones[(uint32)iClF].headIndex >= 0 &&
+						S.bones[(uint32)iClF].queueIndex >= 0) {
+						const math::NkVec3f &jsc = J[(uint32)S.bones[(uint32)iClF].headIndex];
+						const math::NkVec3f &jac = J[(uint32)S.bones[(uint32)iClF].queueIndex];
 						const V3 sc = Fv(0.1 * jsc.x, 0.1 * jsc.y, 0.1 * jsc.z);
 						const V3 acr = Fv(0.1 * jac.x, 0.1 * jac.y, 0.1 * jac.z);
 						const Rigide &Mc = M[(uint32)iClF];
@@ -4496,10 +4496,10 @@ namespace nkentseu {
 							couF[i] = 0.0;
 						}
 						for (uint32 b = 0; b < nos; ++b)
-							for (uint32 k = W.debut[b]; k < W.debut[b + 1u]; ++k) {
-								totF[W.sommets[k]] += (float64)W.poids[k];
+							for (uint32 k = W.start[b]; k < W.start[b + 1u]; ++k) {
+								totF[W.vertices[k]] += (float64)W.weight[k];
 								if ((int32)b == iCouF[0] || (int32)b == iCouF[1] || (int32)b == iCouF[2])
-									couF[W.sommets[k]] += (float64)W.poids[k];
+									couF[W.vertices[k]] += (float64)W.weight[k];
 							}
 						// la part du cou gardee a part : totF sert ensuite au compte des voisins du lissage
 						NkVector<float64> partF;
@@ -4673,13 +4673,13 @@ namespace nkentseu {
 						if (e[0])
 							corp = NkCsLireReel(e);
 					const int32 iClM = TrouverOs(S, "clavicle.L");
-					if (aMasse != 0.0 && iClM >= 0 && S.os[(uint32)iClM].teteIndex >= 0 && S.os[(uint32)iClM].queueIndex >= 0) {
+					if (aMasse != 0.0 && iClM >= 0 && S.bones[(uint32)iClM].headIndex >= 0 && S.bones[(uint32)iClM].queueIndex >= 0) {
 						auto lisseM = [](float64 u) {
 							u = u < 0.0 ? 0.0 : (u > 1.0 ? 1.0 : u);
 							return u * u * (3.0 - 2.0 * u);
 						};
-						const math::NkVec3f &jsc = J[(uint32)S.os[(uint32)iClM].teteIndex];
-						const math::NkVec3f &jac = J[(uint32)S.os[(uint32)iClM].queueIndex];
+						const math::NkVec3f &jsc = J[(uint32)S.bones[(uint32)iClM].headIndex];
+						const math::NkVec3f &jac = J[(uint32)S.bones[(uint32)iClM].queueIndex];
 						const V3 sc = Fv(0.1 * jsc.x, 0.1 * jsc.y, 0.1 * jsc.z);
 						const V3 acr = Fv(0.1 * jac.x, 0.1 * jac.y, 0.1 * jac.z);
 						const Rigide &Mc = M[(uint32)iClM];
@@ -4705,10 +4705,10 @@ namespace nkentseu {
 								porteM[i] = 1.0;
 							}
 							for (uint32 b = 0; b < nos; ++b)
-								for (uint32 k = W.debut[b]; k < W.debut[b + 1u]; ++k) {
-									totM[W.sommets[k]] += (float64)W.poids[k];
+								for (uint32 k = W.start[b]; k < W.start[b + 1u]; ++k) {
+									totM[W.vertices[k]] += (float64)W.weight[k];
 									if ((int32)b == iCouM[0] || (int32)b == iCouM[1] || (int32)b == iCouM[2])
-										couM[W.sommets[k]] += (float64)W.poids[k];
+										couM[W.vertices[k]] += (float64)W.weight[k];
 								}
 							NkVector<uint32> couIdxM;
 							for (uint32 i = 0; i < nv; ++i)
@@ -4823,7 +4823,7 @@ namespace nkentseu {
 								math::NkAtan2(math::NkSqrt(ax * ax + ay * ay + az * az), Mc.r[0] + Mc.r[4] + Mc.r[8] - 1.0);
 							pilote = lisseC((angClav / kRad - 10.0) / 20.0);
 						}
-						if (pilote > 0.0 && iTete >= 0 && iN1 >= 0 && S.os[(uint32)iN1].teteIndex >= 0) {
+						if (pilote > 0.0 && iTete >= 0 && iN1 >= 0 && S.bones[(uint32)iN1].headIndex >= 0) {
 							NkVector<float64> totC, teteC, couC, nbC;
 							NkVector<uint8> enT;
 							NkVector<V3> dC, dTC;
@@ -4846,13 +4846,13 @@ namespace nkentseu {
 								if (repos.t[k] < nv)
 									enT[repos.t[k]] = 1u;
 							for (uint32 b = 0; b < nos; ++b)
-								for (uint32 k = W.debut[b]; k < W.debut[b + 1u]; ++k) {
-									const uint32 v = W.sommets[k];
-									totC[v] += (float64)W.poids[k];
+								for (uint32 k = W.start[b]; k < W.start[b + 1u]; ++k) {
+									const uint32 v = W.vertices[k];
+									totC[v] += (float64)W.weight[k];
 									if ((int32)b == iTete)
-										teteC[v] += (float64)W.poids[k];
+										teteC[v] += (float64)W.weight[k];
 									if ((int32)b == iTete || (int32)b == iN1 || (int32)b == iN2)
-										couC[v] += (float64)W.poids[k];
+										couC[v] += (float64)W.weight[k];
 								}
 							float64 haut = -9.0, xg = -9.0;
 							for (uint32 i = 0; i < nv; ++i)
@@ -4865,7 +4865,7 @@ namespace nkentseu {
 								if (enT[i] && totC[i] > 0.0 && teteC[i] > 0.5 * totC[i] && pose.p[i].x > xg - 0.015)
 									lobe = pose.p[i].y < lobe ? pose.p[i].y : lobe;
 							const float64 ht = haut - lobe;
-							const math::NkVec3f &jn = J[(uint32)S.os[(uint32)iN1].teteIndex];
+							const math::NkVec3f &jn = J[(uint32)S.bones[(uint32)iN1].headIndex];
 							const float64 yCou = 0.1 * jn.y;
 							float64 xCou = 0.0;
 							for (uint32 i = 0; i < nv; ++i)
@@ -4974,8 +4974,8 @@ namespace nkentseu {
 							if (e[0])
 								seuilPli = NkCsLireReel(e);
 						const int32 iUp = TrouverOs(S, "upperarm01.L");
-						if (nPasses > 0 && iUp >= 0 && S.os[(uint32)iUp].teteIndex >= 0) {
-							const math::NkVec3f &tup = J[(uint32)S.os[(uint32)iUp].teteIndex];
+						if (nPasses > 0 && iUp >= 0 && S.bones[(uint32)iUp].headIndex >= 0) {
+							const math::NkVec3f &tup = J[(uint32)S.bones[(uint32)iUp].headIndex];
 							const V3 ghP = Fv(0.1 * tup.x, 0.1 * tup.y, 0.1 * tup.z);
 							const uint32 nTriP = (uint32)repos.t.Size() / 3u;
 							// l'incidence sommet -> triangles (CSR)
@@ -5038,11 +5038,11 @@ namespace nkentseu {
 										couP[i] = 0.0;
 									}
 									for (uint32 b = 0; b < nos; ++b)
-										for (uint32 k = W.debut[b]; k < W.debut[b + 1u]; ++k) {
-											const uint32 v = W.sommets[k];
-											totP[v] += (float64)W.poids[k];
+										for (uint32 k = W.start[b]; k < W.start[b + 1u]; ++k) {
+											const uint32 v = W.vertices[k];
+											totP[v] += (float64)W.weight[k];
 											if ((int32)b == iTeteP || (int32)b == iN1P || (int32)b == iN2P)
-												couP[v] += (float64)W.poids[k];
+												couP[v] += (float64)W.weight[k];
 										}
 									for (uint32 i = 0; i < nv; ++i)
 										couFixe[i] = totP[i] > 0.0 && couP[i] > 0.5 * totP[i] ? 1u : 0u;
@@ -5117,7 +5117,7 @@ namespace nkentseu {
 										   marquesPremier, marquesDernier, 100.0 * deplMaxP);
 						}
 					}
-				// (24/12, lot T2 du cou, nkcharacter-modele-15) NK_CS_RIG_COU_CORRECTIVE : la forme corrective du cou pilotee par
+				// (24/12, lot T2 du cou) NK_CS_RIG_COU_CORRECTIVE : la forme corrective du cou pilotee par
 				// l'angle de la tete (m4 : allumee ; NK_CS_RIG_REGLAGE=d31, 0 ou vide : eteinte). Raison : tete tournee, la peau du
 				// cou tourne plus devant (ponderee tete) que derriere (ponderee cou) et les bandes se recouvrent (lot -17 : 62 contre
 				// 48 deg chez homme_carre). theta : l'angle de la rotation de head relativement au parent de neck01 (axe k, pivot :
@@ -5138,8 +5138,8 @@ namespace nkentseu {
 								seuilTeteC = NkCsLireReel(e);
 						const int32 iTeteC = TrouverOs(S, "head");
 						const int32 iN1C = TrouverOs(S, "neck01"), iN2C = TrouverOs(S, "neck02"), iN3C = TrouverOs(S, "neck03");
-						const int32 iParC = iN1C >= 0 ? S.os[(uint32)iN1C].parentIndex : -1;
-						if (iTeteC >= 0 && iParC >= 0 && S.os[(uint32)iTeteC].teteIndex >= 0) {
+						const int32 iParC = iN1C >= 0 ? S.bones[(uint32)iN1C].parentIndex : -1;
+						if (iTeteC >= 0 && iParC >= 0 && S.bones[(uint32)iTeteC].headIndex >= 0) {
 							const Rigide &Mp = M[(uint32)iParC];
 							const Rigide &Mh = M[(uint32)iTeteC];
 							// la rotation relative Rp^T Rh, son angle et son axe
@@ -5155,7 +5155,7 @@ namespace nkentseu {
 								float64 uC = thetaC / (45.0 * kRad);
 								uC = uC > 1.0 ? 1.0 : uC;
 								const float64 wC = uC * uC * (3.0 - 2.0 * uC);
-								const math::NkVec3f &jt = J[(uint32)S.os[(uint32)iTeteC].teteIndex];
+								const math::NkVec3f &jt = J[(uint32)S.bones[(uint32)iTeteC].headIndex];
 								const V3 pivC = Fv(0.1 * jt.x, 0.1 * jt.y, 0.1 * jt.z);
 								// les parts de poids : tete, cou (neck01 a neck03), total
 								static NkVector<float64> totC, teteC, couC, phiC, phiS, phiT;
@@ -5184,15 +5184,15 @@ namespace nkentseu {
 									// ancien, garde (raison : ENFANTS=0 rend ce calcul) : const bool dansTete = (int32)b == iTeteC;
 									bool dansTete = (int32)b == iTeteC;
 									if (enfantsC)
-										for (int32 a = S.os[b].parentIndex; a >= 0 && !dansTete; a = S.os[(uint32)a].parentIndex)
+										for (int32 a = S.bones[b].parentIndex; a >= 0 && !dansTete; a = S.bones[(uint32)a].parentIndex)
 											dansTete = a == iTeteC;
-									for (uint32 k = W.debut[b]; k < W.debut[b + 1u]; ++k) {
-										const uint32 v = W.sommets[k];
-										totC[v] += (float64)W.poids[k];
+									for (uint32 k = W.start[b]; k < W.start[b + 1u]; ++k) {
+										const uint32 v = W.vertices[k];
+										totC[v] += (float64)W.weight[k];
 										if (dansTete)
-											teteC[v] += (float64)W.poids[k];
+											teteC[v] += (float64)W.weight[k];
 										else if ((int32)b == iN1C || (int32)b == iN2C || (int32)b == iN3C)
-											couC[v] += (float64)W.poids[k];
+											couC[v] += (float64)W.weight[k];
 									}
 								}
 								// l'angle de chaque sommet autour de (pivC, kC), la pose ramenee dans le repere du parent
@@ -5320,11 +5320,11 @@ namespace nkentseu {
 							bt = (uint32)ib;
 						else if (echanger && (int32)b == ib)
 							bt = (uint32)ia;
-						for (uint32 k = W.debut[b]; k < W.debut[b + 1u]; ++k) {
-							const uint32 v = W.sommets[k];
+						for (uint32 k = W.start[b]; k < W.start[b + 1u]; ++k) {
+							const uint32 v = W.vertices[k];
 							if (!raf.parent[v])
 								continue;
-							const float64 f = (float64)W.poids[k] * facteurAide(b, v);
+							const float64 f = (float64)W.weight[k] * facteurAide(b, v);
 							for (int32 j = 0; j < 9; ++j)
 								Bm[v].r[j] += f * M[bt].r[j];
 							for (int32 j = 0; j < 3; ++j)
@@ -5465,7 +5465,7 @@ namespace nkentseu {
 						NkPrintfOutput("RIGTEST %s etire_m=%.3f sommet=%u\n", ps.nom, depl, iC);
 					}
 				}
-				// (06/12, nkcharacter-modele-5) NK_CS_RIG_POSES=<prefixe> : la forme posee (metres, triangles du corps) dans
+				// (06/12) NK_CS_RIG_POSES=<prefixe> : la forme posee (metres, triangles du corps) dans
 				// <prefixe>_<pose>.obj, pour la planche avant/apres (rien d'autre ne change ; le repos est la pose a 0 degre)
 				if (const char *prefixe = env::GetEnvVar("NK_CS_RIG_POSES")) {
 					// ancien, garde (raison : le maillage fin s'ecrit a sa place quand il existe) :
@@ -5496,7 +5496,7 @@ namespace nkentseu {
 							fc.Close();
 						}
 					}
-					// (06/12, nkcharacter-modele-10) avec NK_CS_RIG_POIDS=1 : les os poses dans <prefixe>_<pose>.os.txt
+					// (06/12) avec NK_CS_RIG_POIDS=1 : les os poses dans <prefixe>_<pose>.os.txt
 					// (« o <nom> r0..r8 t0..t2 », metres), pour porter la tete humerale et le coude sans supposer l'avant-bras
 					// rigide avec l'humerus (le coude tendu)
 					const char *pp = env::GetEnvVar("NK_CS_RIG_POIDS");
@@ -5508,7 +5508,7 @@ namespace nkentseu {
 						for (uint32 b = 0; b < nos; ++b) {
 							const Rigide &m = M[b];
 							NkSnprintf(l, sizeof(l), "o %s %.9f %.9f %.9f %.9f %.9f %.9f %.9f %.9f %.9f %.9f %.9f %.9f\n",
-									   S.os[b].nom.Data(), m.r[0], m.r[1], m.r[2], m.r[3], m.r[4], m.r[5], m.r[6], m.r[7],
+									   S.bones[b].name.Data(), m.r[0], m.r[1], m.r[2], m.r[3], m.r[4], m.r[5], m.r[6], m.r[7],
 									   m.r[8], m.t[0], m.t[1], m.t[2]);
 							t.Append(l);
 						}
@@ -5519,7 +5519,7 @@ namespace nkentseu {
 						}
 					}
 				}
-				// (06/12, nkcharacter-modele-6) la rotation LOCALE de chaque sommet : le melange lineaire des rotations de
+				// (06/12) la rotation LOCALE de chaque sommet : le melange lineaire des rotations de
 				// ses os (meme ponderation que le skinning). Une face est « retournee localement » si sa normale posee
 				// s'oppose (cosinus < -0,01) a sa normale de repos tournee par la moyenne des rotations de ses 3 sommets :
 				// le bras tourne rigidement de 160 deg n'est pas un retournement, l'aisselle qui se replie l'est.
@@ -5533,14 +5533,14 @@ namespace nkentseu {
 						bt = (uint32)ib;
 					else if (echanger && (int32)b == ib)
 						bt = (uint32)ia;
-					for (uint32 k = W.debut[b]; k < W.debut[b + 1u]; ++k) {
-						const uint32 v = W.sommets[k];
-						const float64 w = wsum[v] > 0.0 ? (float64)W.poids[k] * facteurAide(b, v) / wsum[v] : 0.0;
+					for (uint32 k = W.start[b]; k < W.start[b + 1u]; ++k) {
+						const uint32 v = W.vertices[k];
+						const float64 w = wsum[v] > 0.0 ? (float64)W.weight[k] * facteurAide(b, v) / wsum[v] : 0.0;
 						for (uint32 c = 0; c < 9u; ++c)
 							rotV[9u * v + c] += w * M[bt].r[c];
 					}
 				}
-				// (06/12, nkcharacter-modele-7) la rotation de l'aide, meme ponderation que le skinning
+				// (06/12) la rotation de l'aide, meme ponderation que le skinning
 				for (uint32 i = 0; i < nv; ++i)
 					if (coteAide[i])
 						for (uint32 c = 0; c < 9u; ++c)
@@ -5559,7 +5559,7 @@ namespace nkentseu {
 					const V3 n0 = Normale(repos, i);
 					if (Len2(n0) <= 1e-24)
 						continue;
-					// (06/12, nkcharacter-modele-6) compte DETERMINISTE. L'ancien test `Dot(n0, n1) < 0.0` comptait une
+					// (06/12) compte DETERMINISTE. L'ancien test `Dot(n0, n1) < 0.0` comptait une
 					// face tournee RIGIDEMENT de 90 deg (genou, coude : cosinus -0,000) selon le dernier chiffre de
 					// l'arrondi. Le seuil fixe est celui de la planche (planche_rig.py, cos_max) : cosinus < -0,01, soit
 					// plus de 90,57 deg (affiche 90,6). Une normale posee nulle (face ecrasee) donne 0 < 0 : non comptee,
@@ -5602,7 +5602,7 @@ namespace nkentseu {
 							   ps.nom, retournees, repos.NbTri() ? (float64)retournees / (float64)repos.NbTri() : 0.0,
 							   etirement, vol0 != 0.0 ? Volume(pose) / vol0 - 1.0 : 0.0, ai, (int)ai - (int)ai0, queue.x,
 							   queue.y, queue.z, qp.x, qp.y, qp.z);
-				// (06/12, nkcharacter-modele-6) les retournees LOCALES (ligne a part : les lecteurs de la ligne RIG ne
+				// (06/12) les retournees LOCALES (ligne a part : les lecteurs de la ligne RIG ne
 				// changent pas) et, avec NK_CS_RIG_POSES, leurs indices dans <prefixe>_<pose>.rouges pour la planche
 				NkPrintfOutput("RIGLOC %s retournees_locales=%u\n", ps.nom, (uint32)rougesLoc.Size());
 				if (const char *prefixe = env::GetEnvVar("NK_CS_RIG_POSES")) {
@@ -5637,7 +5637,7 @@ namespace nkentseu {
 						break;
 					ang += (math::NkCos(ang) - cosA) / s;
 				}
-				// (06/12, nkcharacter-modele-4) RG3 de criteres_rig.json : a plus de 12 cm de la tete de l'os tourne, le plus
+				// (06/12) RG3 de criteres_rig.json : a plus de 12 cm de la tete de l'os tourne, le plus
 				// grand ecart de la part du sous-arbre entre les poids lisses et les poids bruts (0 sous NK_CS_RIG_ANCIEN)
 				float64 rigidite = 0.0;
 				if (!ancien) {
@@ -5655,16 +5655,16 @@ namespace nkentseu {
 						bool dedans = false;
 						while (x >= 0 && !dedans) {
 							dedans = x == cible;
-							x = S.os[(uint32)x].parentIndex;
+							x = S.bones[(uint32)x].parentIndex;
 						}
-						for (uint32 k = P.debut[b]; k < P.debut[b + 1u]; ++k) {
-							w0[P.sommets[k]] += (float64)P.poids[k];
+						for (uint32 k = P.start[b]; k < P.start[b + 1u]; ++k) {
+							w0[P.vertices[k]] += (float64)P.weight[k];
 							if (dedans)
-								p0[P.sommets[k]] += (float64)P.poids[k];
+								p0[P.vertices[k]] += (float64)P.weight[k];
 						}
 						if (dedans)
-							for (uint32 k = W.debut[b]; k < W.debut[b + 1u]; ++k)
-								p1[W.sommets[k]] += (float64)W.poids[k];
+							for (uint32 k = W.start[b]; k < W.start[b + 1u]; ++k)
+								p1[W.vertices[k]] += (float64)W.weight[k];
 					}
 					for (uint32 i = 0; i < nv; ++i) {
 						if (!dansCorps[i] || w0[i] <= 0.0 || wsum[i] <= 0.0 || Len2(Sub(repos.p[i], tete)) <= 0.12 * 0.12)

@@ -15,7 +15,7 @@
 //
 //   (t1) l'image se lit, le maillage se construit, les nombres sont ceux des
 //        formules -- ecrites AVANT, dans NkTerrainHeightMap.h.
-//        NEGATIF : image 1x1 -> REFUS NOMME (NK_TerrainStatut_Image_Trop_Petite).
+//        NEGATIF : image 1x1 -> REFUS NOMME (NK_TerrainStatus_Image_Too_Small).
 //
 //   (t2) LA HAUTEUR EST CELLE DE L'IMAGE. Le critere central. Sommet par sommet,
 //        ecart maximal ecrit.
@@ -198,14 +198,14 @@ static NkString CheminCapture(const char *base) {
 // Mutation des POIDS. Separee de celle du maillage : ce sont deux productions
 // differentes, et une mutation qui toucherait les deux ne dirait pas laquelle
 // des deux gardes a mordu.
-static void AppliquerMutationPoids(NkVector<NkTerrainPoids> &poids) {
+static void AppliquerMutationPoids(NkVector<NkTerrainWeights> &poids) {
 	if (gMutation == Mutation::POIDS_DESEQUILIBRES) {
 		// La somme cesse de valoir 1 partout ou wRoche > 0. Choisi exprès pour
 		// etre INVISIBLE a l'oeil : sur le plan incline wRoche vaut 0.017413,
 		// donc l'ecart de somme attendu est 0.5 x 0.017413 = 0.0087. Un
 		// desequilibre qu'aucune image ne montrerait doit quand meme rougir.
 		for (uint32 k = 0; k < (uint32)poids.Size(); ++k)
-			poids[k].w[NK_TerrainCouche_Roche] *= 1.5f;
+			poids[k].w[NK_TerrainLayer_Rock] *= 1.5f;
 		return;
 	}
 	if (gMutation == Mutation::SPLAT_COUCHE0) {
@@ -369,17 +369,17 @@ struct ResultatTerrain {
 static bool ConstruireEtVerifier(const char *nom, const NkImage &img, const NkTerrainParams &p,
 								 ResultatTerrain &r) {
 	uint32 N = 0, M = 0;
-	NkTerrainStatut st = NkTerrainLireNiveaux(img, p, r.niveaux, N, M);
-	if (st != NkTerrainStatut::NK_TerrainStatut_OK) {
-		Cas(nom, false, NkFormat("lecture des niveaux : {0}", NkString(NkTerrainStatutNom(st))));
+	NkTerrainStatus st = NkTerrainReadLevels(img, p, r.niveaux, N, M);
+	if (st != NkTerrainStatus::NK_TerrainStatus_OK) {
+		Cas(nom, false, NkFormat("lecture des niveaux : {0}", NkString(NkTerrainStatusName(st))));
 		return false;
 	}
 	r.N = N;
 	r.M = M;
 
-	st = NkTerrainDepuisHeightMap(img, p, r.mesh);
-	if (st != NkTerrainStatut::NK_TerrainStatut_OK) {
-		Cas(nom, false, NkFormat("construction : {0}", NkString(NkTerrainStatutNom(st))));
+	st = NkTerrainFromHeightMap(img, p, r.mesh);
+	if (st != NkTerrainStatus::NK_TerrainStatus_OK) {
+		Cas(nom, false, NkFormat("construction : {0}", NkString(NkTerrainStatusName(st))));
 		return false;
 	}
 	r.construit = true;
@@ -424,7 +424,7 @@ static void VerifierHauteurs(const char *nom, const ResultatTerrain &r, const Nk
 	for (uint32 j = 0; j < r.M; ++j) {
 		for (uint32 i = 0; i < r.N; ++i) {
 			const uint32 k = j * r.N + i;
-			const float32 attendu = NkTerrainHauteurDepuisNiveau(p, r.niveaux[k]);
+			const float32 attendu = NkTerrainHeightFromLevel(p, r.niveaux[k]);
 			const float32 lu = r.mesh.verts[k].pos.y;
 			if (lu != attendu)
 				++divergentsBit;
@@ -552,11 +552,11 @@ static const char *const kNomCouche[4] = {"herbe", "terre", "roche", "neige"};
 // vrai desequilibre ; plus serre rougirait sur du bruit.
 static const double kEpsSomme = 1e-6;
 
-static void VerifierSommePoids(const char *nom, const NkVector<NkTerrainPoids> &poids) {
+static void VerifierSommePoids(const char *nom, const NkVector<NkTerrainWeights> &poids) {
 	double pire = 0.0;
 	uint32 pireK = 0, negatifs = 0;
 	for (uint32 k = 0; k < (uint32)poids.Size(); ++k) {
-		const double s = (double)poids[k].Somme();
+		const double s = (double)poids[k].Sum();
 		const double e = s > 1.0 ? s - 1.0 : 1.0 - s;
 		if (e > pire) {
 			pire = e;
@@ -576,7 +576,7 @@ static void VerifierSommePoids(const char *nom, const NkVector<NkTerrainPoids> &
 }
 
 // (p2) : compte les sommets par couche dominante.
-static void CompterDominantes(const NkVector<NkTerrainPoids> &poids, uint32 out[4]) {
+static void CompterDominantes(const NkVector<NkTerrainWeights> &poids, uint32 out[4]) {
 	out[0] = out[1] = out[2] = out[3] = 0u;
 	for (uint32 k = 0; k < (uint32)poids.Size(); ++k)
 		++out[poids[k].Dominante()];
@@ -737,7 +737,7 @@ struct Scene {
 
 bool Scene::Monter() {
 	NkDeviceInitInfo di;
-	di.api = NkGraphicsApi::NK_GFX_API_DX11;
+	di.api = NkGraphicsApi::NK_GraphicsApi_DX11;
 	di.width = 0; // pas de surface -> headless
 	di.height = 0;
 	device = NkDeviceFactory::Create(di);
@@ -745,7 +745,7 @@ bool Scene::Monter() {
 		return false;
 	// TEMOIN D'IDENTITE : on LIT l'API du peripherique obtenu au lieu de croire
 	// celle qu'on a demandee (correctif de NkMsaaVulkanCheck du 27/08).
-	if (device->GetApi() != NkGraphicsApi::NK_GFX_API_DX11)
+	if (device->GetApi() != NkGraphicsApi::NK_GraphicsApi_DX11)
 		return false;
 	if (texLib.Init(device, nullptr) != NkRResult::NK_RResult_OK)
 		return false;
@@ -1104,22 +1104,22 @@ int main(int argc, char **argv) {
 	Dire("");
 
 	// ── Les parametres, ecrits une fois : tous les attendus en DERIVENT ──
-	// hauteurParNiveau = 1/32 : puissance de deux, donc toute hauteur attendue
+	// heightPerLevel = 1/32 : puissance de deux, donc toute hauteur attendue
 	// est exacte en float32 et le negatif « 0 au bit » reste atteignable.
 	NkTerrainParams p;
 	p.pasX = 1.f;
 	p.pasZ = 1.f;
-	p.hauteurMin = 0.f;
-	p.hauteurParNiveau = 1.f / 32.f;
+	p.minHeight = 0.f;
+	p.heightPerLevel = 1.f / 32.f;
 
 	// ── (t1) NEGATIF : 1x1 -> refus nomme ───────────────────────────────
 	Dire("-- (t1) negatif : une image 1x1 --");
 	{
 		NkEditMesh vide;
-		const NkTerrainStatut st = NkTerrainDepuisHeightMap(imgE, p, vide);
-		Cas("1x1 -> refus nomme", st == NkTerrainStatut::NK_TerrainStatut_Image_Trop_Petite,
+		const NkTerrainStatus st = NkTerrainFromHeightMap(imgE, p, vide);
+		Cas("1x1 -> refus nomme", st == NkTerrainStatus::NK_TerrainStatus_Image_Too_Small,
 			NkFormat("statut={0} (attendu NK_IMAGE_TROP_PETITE) . maillage laisse a {1} sommets (attendu 0)",
-					 NkString(NkTerrainStatutNom(st)), vide.VertCount()));
+					 NkString(NkTerrainStatusName(st)), vide.VertCount()));
 	}
 	Dire("");
 
@@ -1127,7 +1127,7 @@ int main(int argc, char **argv) {
 	Dire("-- A : plan incline exact 9x9, niveau = i*16, pas 1/32 -> hauteur = i*0.5 --");
 	ResultatTerrain rA;
 	if (ConstruireEtVerifier("A", imgA, p, rA)) {
-		AppliquerMutation(rA.mesh, rA.N, rA.M, p.hauteurMin);
+		AppliquerMutation(rA.mesh, rA.N, rA.M, p.minHeight);
 		VerifierGeometrie("A", rA, p);
 		VerifierHauteurs("A", rA, p, /*exigerBitExact=*/true);
 		// La normale attendue, calculee A LA MAIN et ECRITE dans le canal AVANT
@@ -1141,14 +1141,14 @@ int main(int argc, char **argv) {
 	Dire("-- B : marche 6x10, niveau = 0 si j<4 sinon 255 --");
 	ResultatTerrain rB;
 	if (ConstruireEtVerifier("B", imgB, p, rB)) {
-		AppliquerMutation(rB.mesh, rB.N, rB.M, p.hauteurMin);
+		AppliquerMutation(rB.mesh, rB.N, rB.M, p.minHeight);
 		VerifierGeometrie("B", rB, p);
 		VerifierHauteurs("B", rB, p, /*exigerBitExact=*/true);
 		// Temoin de MARCHE : le nombre de sommets bas et hauts est calculable.
 		uint32 bas = 0, haut = 0;
-		const float32 hHaut = NkTerrainHauteurDepuisNiveau(p, 255.f);
+		const float32 hHaut = NkTerrainHeightFromLevel(p, 255.f);
 		for (uint32 k = 0; k < rB.mesh.verts.Size(); ++k) {
-			if (rB.mesh.verts[k].pos.y == p.hauteurMin)
+			if (rB.mesh.verts[k].pos.y == p.minHeight)
 				++bas;
 			else if (rB.mesh.verts[k].pos.y == hHaut)
 				++haut;
@@ -1164,7 +1164,7 @@ int main(int argc, char **argv) {
 	Dire("-- C : 6x10, niveau = j*6+i, 60 valeurs TOUTES DIFFERENTES (temoin d'ordre) --");
 	ResultatTerrain rC;
 	if (ConstruireEtVerifier("C", imgC, p, rC)) {
-		AppliquerMutation(rC.mesh, rC.N, rC.M, p.hauteurMin);
+		AppliquerMutation(rC.mesh, rC.N, rC.M, p.minHeight);
 		VerifierGeometrie("C", rC, p);
 		VerifierHauteurs("C", rC, p, /*exigerBitExact=*/true);
 	}
@@ -1174,7 +1174,7 @@ int main(int argc, char **argv) {
 	Dire("-- D : NEGATIF, image noire 5x5 -> terrain PARFAITEMENT plat --");
 	ResultatTerrain rD;
 	if (ConstruireEtVerifier("D", imgD, p, rD)) {
-		AppliquerMutation(rD.mesh, rD.N, rD.M, p.hauteurMin);
+		AppliquerMutation(rD.mesh, rD.N, rD.M, p.minHeight);
 		VerifierGeometrie("D", rD, p);
 		VerifierHauteurs("D", rD, p, /*exigerBitExact=*/true);
 		VerifierNormales("D", rD, 0.f, 1.f, 0.f, /*exigerBitExact=*/true);
@@ -1188,12 +1188,12 @@ int main(int argc, char **argv) {
 	Dire("   couches adoptees du nuanceur qui fait foi (GL frag l.9-12) :");
 	Dire("   0=herbe(Grass) 1=terre(Dirt) 2=roche(Rock) 3=neige(Snow) -- NON TRANCHE");
 	NkTerrainSplatParams sp;
-	NkVector<NkTerrainPoids> poidsA, poidsD;
+	NkVector<NkTerrainWeights> poidsA, poidsD;
 
 	if (rA.construit) {
-		const NkTerrainStatut st = NkTerrainPoidsDuMaillage(rA.mesh, sp, poidsA);
-		if (st != NkTerrainStatut::NK_TerrainStatut_OK) {
-			Cas("A / p1 production", false, NkFormat("statut={0}", NkString(NkTerrainStatutNom(st))));
+		const NkTerrainStatus st = NkTerrainMeshWeights(rA.mesh, sp, poidsA);
+		if (st != NkTerrainStatus::NK_TerrainStatus_OK) {
+			Cas("A / p1 production", false, NkFormat("statut={0}", NkString(NkTerrainStatusName(st))));
 		} else {
 			AppliquerMutationPoids(poidsA);
 			VerifierSommePoids("A", poidsA);
@@ -1218,7 +1218,7 @@ int main(int argc, char **argv) {
 			const float32 kRocheAttendu = 0.017413f;
 			float32 rocheMin = 2.f, rocheMax = -1.f;
 			for (uint32 k = 0; k < (uint32)poidsA.Size(); ++k) {
-				const float32 wr = poidsA[k].w[NK_TerrainCouche_Roche];
+				const float32 wr = poidsA[k].w[NK_TerrainLayer_Rock];
 				if (wr < rocheMin)
 					rocheMin = wr;
 				if (wr > rocheMax)
@@ -1243,9 +1243,9 @@ int main(int argc, char **argv) {
 	}
 
 	if (rD.construit) {
-		const NkTerrainStatut st = NkTerrainPoidsDuMaillage(rD.mesh, sp, poidsD);
-		if (st != NkTerrainStatut::NK_TerrainStatut_OK) {
-			Cas("D / p1 production", false, NkFormat("statut={0}", NkString(NkTerrainStatutNom(st))));
+		const NkTerrainStatus st = NkTerrainMeshWeights(rD.mesh, sp, poidsD);
+		if (st != NkTerrainStatus::NK_TerrainStatus_OK) {
+			Cas("D / p1 production", false, NkFormat("statut={0}", NkString(NkTerrainStatusName(st))));
 		} else {
 			AppliquerMutationPoids(poidsD);
 			VerifierSommePoids("D", poidsD);
@@ -1257,10 +1257,10 @@ int main(int argc, char **argv) {
 			CompterDominantes(poidsD, domD);
 			uint32 exacts = 0;
 			for (uint32 k = 0; k < (uint32)poidsD.Size(); ++k)
-				if (poidsD[k].w[NK_TerrainCouche_Terre] == 1.f && poidsD[k].w[NK_TerrainCouche_Herbe] == 0.f &&
-					poidsD[k].w[NK_TerrainCouche_Roche] == 0.f && poidsD[k].w[NK_TerrainCouche_Neige] == 0.f)
+				if (poidsD[k].w[NK_TerrainLayer_Dirt] == 1.f && poidsD[k].w[NK_TerrainLayer_Grass] == 0.f &&
+					poidsD[k].w[NK_TerrainLayer_Rock] == 0.f && poidsD[k].w[NK_TerrainLayer_Snow] == 0.f)
 					++exacts;
-			Cas("D / p2 NEGATIF une seule couche", domD[NK_TerrainCouche_Terre] == (uint32)poidsD.Size() &&
+			Cas("D / p2 NEGATIF une seule couche", domD[NK_TerrainLayer_Dirt] == (uint32)poidsD.Size() &&
 													  exacts == (uint32)poidsD.Size(),
 				NkFormat("dominantes herbe={0} terre={1} roche={2} neige={3} . sommets a (0,1,0,0) AU BIT "
 						 "= {4}/{5}",
@@ -1273,9 +1273,9 @@ int main(int argc, char **argv) {
 	if (!poidsA.Empty()) {
 		NkImage splat;
 		uint32 pire255 = 0;
-		const NkTerrainStatut st =
-			NkTerrainSplatmapDepuisPoids(poidsA.Data(), rA.N, rA.M, splat, &pire255);
-		const bool ok = (st == NkTerrainStatut::NK_TerrainStatut_OK) && splat.IsValid() && splat.Width() == (int32)rA.N;
+		const NkTerrainStatus st =
+			NkTerrainSplatmapFromWeights(poidsA.Data(), rA.N, rA.M, splat, &pire255);
+		const bool ok = (st == NkTerrainStatus::NK_TerrainStatus_OK) && splat.IsValid() && splat.Width() == (int32)rA.N;
 		// Meme regle que les captures : la splatmap d'une execution mutee ne
 		// porte pas le nom de la vraie. Elle passe par `SavePNG` et non par
 		// `NkOffscreenTarget::Capture`, donc il lui faut son propre renvoi --
@@ -1292,7 +1292,7 @@ int main(int argc, char **argv) {
 			NkFormat("statut={0} . ecart max de somme a 255 = {1} (attendu <= 2 : quatre arrondis a 0,5 "
 					 "pres ; ce n'est PAS un defaut de la loi, c'est le format) . capture "
 					 "nkterrain_A_splatmap.png",
-					 NkString(NkTerrainStatutNom(st)), pire255));
+					 NkString(NkTerrainStatusName(st)), pire255));
 	}
 	Dire("");
 

@@ -241,8 +241,8 @@ int main() {
 	std::printf(" l'ouvre, et je ne la ferme pas a la main — mais je ne le cache pas.\n");
 	std::printf("=============================================================================\n");
 
-	const NkGraphicsApi ordre[4] = {NkGraphicsApi::NK_GFX_API_OPENGL, NkGraphicsApi::NK_GFX_API_VULKAN,
-									NkGraphicsApi::NK_GFX_API_DX11, NkGraphicsApi::NK_GFX_API_DX12};
+	const NkGraphicsApi ordre[4] = {NkGraphicsApi::NK_GraphicsApi_OpenGL, NkGraphicsApi::NK_GraphicsApi_Vulkan,
+									NkGraphicsApi::NK_GraphicsApi_DX11, NkGraphicsApi::NK_GraphicsApi_DX12};
 	for (int i = 0; i < 4; ++i)
 		SonderUnDorsal(ordre[i]);
 

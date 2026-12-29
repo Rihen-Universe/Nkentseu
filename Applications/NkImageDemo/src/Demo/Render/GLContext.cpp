@@ -118,7 +118,7 @@ namespace nkentseu {
 			// Construit le NkContextDesc selon la plateforme.
 			NkContextDesc desc;
 #if defined(NKENTSEU_PLATFORM_EMSCRIPTEN)
-			desc.api = NkGraphicsApi::NK_GFX_API_WEBGL;
+			desc.api = NkGraphicsApi::NK_GraphicsApi_WebGL;
 			desc.opengl.majorVersion = 3;
 			desc.opengl.minorVersion = 0;
 			desc.opengl.profile = NkGLProfile::NK_GLProfile_ES;
@@ -128,7 +128,7 @@ namespace nkentseu {
 			desc = NkContextDesc::MakeOpenGLES(3, 0);
 #else
 			// Desktop : OpenGL 4.6 Core
-			desc.api = NkGraphicsApi::NK_GFX_API_OPENGL;
+			desc.api = NkGraphicsApi::NK_GraphicsApi_OpenGL;
 			desc.opengl = NkOpenGLDesc::Desktop46(/*debug=*/false);
 #endif
 

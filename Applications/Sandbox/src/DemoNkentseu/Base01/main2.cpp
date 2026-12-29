@@ -45,49 +45,49 @@ NK_REGISTER_ENTRY_APPDATA_UPDATER(ConfigureDiagnosticAppData);
 static const char *EventTypeName(nkentseu::NkEventType::Value t) {
 	using namespace nkentseu;
 	switch (t) {
-		case NkEventType::NK_WINDOW_CLOSE:
+		case NkEventType::NK_EventType_Window_Close:
 			return "WindowClose";
-		case NkEventType::NK_WINDOW_RESIZE:
+		case NkEventType::NK_EventType_Window_Resize:
 			return "WindowResize";
-		case NkEventType::NK_WINDOW_FOCUS_GAINED:
+		case NkEventType::NK_EventType_Window_Focus_Gained:
 			return "WindowFocusGained";
-		case NkEventType::NK_WINDOW_FOCUS_LOST:
+		case NkEventType::NK_EventType_Window_Focus_Lost:
 			return "WindowFocusLost";
-		case NkEventType::NK_WINDOW_MOVE:
+		case NkEventType::NK_EventType_Window_Move:
 			return "WindowMove";
-		case NkEventType::NK_KEY_PRESSED:
+		case NkEventType::NK_EventType_Key_Pressed:
 			return "KeyPress";
-		case NkEventType::NK_KEY_RELEASED:
+		case NkEventType::NK_EventType_Key_Released:
 			return "KeyRelease";
-		case NkEventType::NK_TEXT_INPUT:
+		case NkEventType::NK_EventType_Text_Input:
 			return "TextInput";
-		case NkEventType::NK_MOUSE_BUTTON_PRESSED:
+		case NkEventType::NK_EventType_Mouse_Button_Pressed:
 			return "MousePress";
-		case NkEventType::NK_MOUSE_BUTTON_RELEASED:
+		case NkEventType::NK_EventType_Mouse_Button_Released:
 			return "MouseRelease";
-		case NkEventType::NK_MOUSE_MOVE:
+		case NkEventType::NK_EventType_Mouse_Move:
 			return "MouseMove";
-		case NkEventType::NK_MOUSE_WHEEL_VERTICAL:
+		case NkEventType::NK_EventType_Mouse_Wheel_Vertical:
 			return "MouseWheelVertical";
-		case NkEventType::NK_MOUSE_WHEEL_HORIZONTAL:
+		case NkEventType::NK_EventType_Mouse_Wheel_Horizontal:
 			return "MouseWheelHorizontal";
-		case NkEventType::NK_MOUSE_ENTER:
+		case NkEventType::NK_EventType_Mouse_Enter:
 			return "MouseEnter";
-		case NkEventType::NK_MOUSE_LEAVE:
+		case NkEventType::NK_EventType_Mouse_Leave:
 			return "MouseLeave";
-		case NkEventType::NK_DROP_FILE:
+		case NkEventType::NK_EventType_Drop_File:
 			return "DropFile";
-		case NkEventType::NK_DROP_TEXT:
+		case NkEventType::NK_EventType_Drop_Text:
 			return "DropText";
-		case NkEventType::NK_DROP_ENTER:
+		case NkEventType::NK_EventType_Drop_Enter:
 			return "DropEnter";
-		case NkEventType::NK_DROP_LEAVE:
+		case NkEventType::NK_EventType_Drop_Leave:
 			return "DropLeave";
-		case NkEventType::NK_GAMEPAD_CONNECT:
+		case NkEventType::NK_EventType_Gamepad_Connect:
 			return "GamepadConnect";
-		case NkEventType::NK_GAMEPAD_AXIS_MOTION:
+		case NkEventType::NK_EventType_Gamepad_Axis_Motion:
 			return "GamepadAxis";
-		case NkEventType::NK_GAMEPAD_BUTTON_PRESSED:
+		case NkEventType::NK_EventType_Gamepad_Button_Pressed:
 			return "GamepadButtonPress";
 		default:
 			return "Unknown";
@@ -109,7 +109,7 @@ int nkmain(const nkentseu::NkEntryState & /*state*/) {
 
 	NkContextInit();
 	NkContextConfig contextConfig{};
-	contextConfig.api = NkGraphicsApi::NK_GFX_API_SOFTWARE;
+	contextConfig.api = NkGraphicsApi::NK_GraphicsApi_Software;
 	contextConfig.vsync = true;
 	contextConfig.debug = false;
 	NkContextSetHints(contextConfig);
@@ -188,7 +188,7 @@ int nkmain(const nkentseu::NkEntryState & /*state*/) {
 				logger.Info("KeyPress event: key={0} mods={1}", static_cast<int>(e->GetKey()), modStr);
 
 				line += d;
-				if (e->GetKey() == NkKey::NK_ESCAPE) {
+				if (e->GetKey() == NkKey::NK_Key_Escape) {
 					line += " [ESC -> exit]";
 					running = false;
 					window.Close();

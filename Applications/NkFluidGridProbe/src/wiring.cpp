@@ -1,6 +1,6 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
-// branchement.cpp — BRANCHER la grille (palier ⑤, 2026-09-06).
+// wiring.cpp — BRANCHER la grille (palier ⑤, 2026-09-06).
 //
 // LE MANQUE, dit tel quel le 05/09 dans mon propre rapport : « la grille n'est
 // branchée sur RIEN : ni ECS, ni NkVFXSystem, ni le vent. C'est un solveur et son
@@ -59,7 +59,7 @@ using namespace nkentseu;
 using namespace nkentseu::renderer;
 using namespace nkentseu::math;
 
-void ProbeCheck(bool ok, const char *nom, const char *detail);
+void ProbeCheck(bool ok, const char *name, const char *detail);
 float32 ProbeAbs(float32 v);
 
 // =============================================================================
@@ -68,19 +68,19 @@ float32 ProbeAbs(float32 v);
 // Une course commune : boîte longue, pas de flottabilité, pas de projection (une
 // force uniforme est déjà à divergence nulle ; la projection la ferait combattre
 // la condition de paroi, et on mesurerait la paroi, pas le vent).
-static float32 DeplacementSousVent(const NkIForceField *champ, float32 masse, bool champActif, uint32 pas,
-								   float32 dt, float32 &accelMoyOut) {
+static float32 DownwindDisplacement(const NkIForceField *field, float32 masse, bool activeField, uint32 pas,
+								   float32 dt, float32 &meanAccelOut) {
 	NkFluidGridParams p;
 	p.boundsMin = {0.f, 0.f, 0.f};
 	p.boundsMax = {1.5f, 0.5f, 0.5f};
 	p.cellSize = 0.025f; // 60 x 20 x 20 = 24 000 cellules intérieures
 	p.projectionEnabled = false;
 	p.buoyancyEnabled = false;
-	p.field = champ;
+	p.field = field;
 	p.fieldParticleMass = masse;
-	p.fieldEnabled = champActif;
+	p.fieldEnabled = activeField;
 	NkFluidGrid g;
-	accelMoyOut = 0.f;
+	meanAccelOut = 0.f;
 	if (!g.Init(p))
 		return 0.f;
 	g.EmitSphere({0.25f, 0.25f, 0.25f}, 0.06f, 1.f, 0.f, 0.f);
@@ -92,14 +92,14 @@ static float32 DeplacementSousVent(const NkIForceField *champ, float32 masse, bo
 		g.Step(dt);
 		accSum += (float64)g.Stats().windAccelMean;
 	}
-	accelMoyOut = (float32)(accSum / (float64)pas);
+	meanAccelOut = (float32)(accSum / (float64)pas);
 	NkVec3f c1;
 	if (!g.DensityCentroid(c1))
 		return 0.f;
 	return c1.x - c0.x;
 }
 
-static void PalierVent() {
+static void StageWind() {
 	printf("\n=== ⑤A LE VENT — contrat math::NkIForceField : des NEWTONS, divisés par la masse ===\n");
 	char buf[420];
 
@@ -111,17 +111,17 @@ static void PalierVent() {
 	// Le déplacement DISCRET attendu : sum_{n=1..N} (n a dt) dt = a dt^2 N(N+1)/2.
 	// Ce n'est pas a t^2 / 2 : l'écrire serait comparer un schéma à sa limite
 	// continue et appeler « erreur » ce qui est la définition du schéma.
-	auto attenduDiscret = [&](float32 masse) {
+	auto expectedDiscrete = [&](float32 masse) {
 		const float32 a = F / masse;
 		return a * dt * dt * (float32)pas * (float32)(pas + 1) * 0.5f;
 	};
 
-	NkUniformForceField champ({F, 0.f, 0.f});
+	NkUniformForceField field({F, 0.f, 0.f});
 
 	// (w1) masse = 1 kg
 	float32 acc1 = 0.f;
-	const float32 d1 = DeplacementSousVent(&champ, 1.f, true, pas, dt, acc1);
-	const float32 a1 = attenduDiscret(1.f);
+	const float32 d1 = DownwindDisplacement(&field, 1.f, true, pas, dt, acc1);
+	const float32 a1 = expectedDiscrete(1.f);
 	snprintf(buf, sizeof(buf),
 			 "F = %.2f N, m = 1,00 kg, t = %.3f s : déplacement %.5f m, attendu %.5f m (a = F/m = %.3f m/s^2, somme "
 			 "discrète) — écart %.3f cellule ; accélération moyenne réellement ajoutée %.4f m/s^2",
@@ -131,13 +131,13 @@ static void PalierVent() {
 
 	// (w2) LA MASSE EST-ELLE HONORÉE ? c'est le seul témoin qui le dit.
 	float32 acc2 = 0.f;
-	const float32 d2 = DeplacementSousVent(&champ, 2.f, true, pas, dt, acc2);
-	const float32 rapport = (d2 > 0.f) ? (d1 / d2) : 0.f;
+	const float32 d2 = DownwindDisplacement(&field, 2.f, true, pas, dt, acc2);
+	const float32 report = (d2 > 0.f) ? (d1 / d2) : 0.f;
 	snprintf(buf, sizeof(buf),
 			 "m = 1 kg -> %.5f m ; m = 2 kg -> %.5f m ; rapport %.4f (attendu 2,0000). Accélérations moyennes %.4f "
 			 "contre %.4f m/s^2",
-			 (double)d1, (double)d2, (double)rapport, (double)acc1, (double)acc2);
-	ProbeCheck(ProbeAbs(rapport - 2.f) < 0.02f, "(w2) DOUBLER LA MASSE divise l'accélération par 2", buf);
+			 (double)d1, (double)d2, (double)report, (double)acc1, (double)acc2);
+	ProbeCheck(ProbeAbs(report - 2.f) < 0.02f, "(w2) DOUBLER LA MASSE divise l'accélération par 2", buf);
 
 	// (w3) le VRAI objet vent du dépôt passe par le même contrat
 	NkForceField vent;
@@ -145,7 +145,7 @@ static void PalierVent() {
 	vent.direction = {1.f, 0.f, 0.f};
 	vent.strength = F;
 	float32 acc3 = 0.f;
-	const float32 d3 = DeplacementSousVent(&vent, 1.f, true, pas, dt, acc3);
+	const float32 d3 = DownwindDisplacement(&vent, 1.f, true, pas, dt, acc3);
 	snprintf(buf, sizeof(buf), "renderer::NkForceField (UNIFORM, %.2f N) : %.5f m contre %.5f m pour le champ de test "
 							   "(écart %.4f %%) — même contrat, même résultat",
 			 (double)F, (double)d3, (double)d1, (double)(ProbeAbs(d3 - d1) / d1 * 100.f));
@@ -153,14 +153,14 @@ static void PalierVent() {
 
 	// (w4) contrôle NÉGATIF : aucun champ
 	float32 acc4 = 0.f;
-	const float32 d4 = DeplacementSousVent(nullptr, 1.f, true, pas, dt, acc4);
+	const float32 d4 = DownwindDisplacement(nullptr, 1.f, true, pas, dt, acc4);
 	snprintf(buf, sizeof(buf), "aucun champ : déplacement %.6f m (%.4f cellule), accélération moyenne %.6f m/s^2",
 			 (double)d4, (double)(ProbeAbs(d4) / 0.025f), (double)acc4);
 	ProbeCheck(ProbeAbs(d4) < 0.1f * 0.025f && acc4 == 0.f, "contrôle NÉGATIF du vent (aucun champ)", buf);
 
 	// (w5) MUTATION : le champ est là, l'interrupteur est coupé
 	float32 acc5 = 0.f;
-	const float32 d5 = DeplacementSousVent(&champ, 1.f, false, pas, dt, acc5);
+	const float32 d5 = DownwindDisplacement(&field, 1.f, false, pas, dt, acc5);
 	snprintf(buf, sizeof(buf), "champ présent, fieldEnabled = false : déplacement %.6f m au lieu de %.5f m — le témoin "
 							   "(w1) rougirait bien",
 			 (double)d5, (double)a1);
@@ -171,7 +171,7 @@ static void PalierVent() {
 // =============================================================================
 // ⑤B — LE REGISTRE
 // =============================================================================
-static NkFluidVolumeDesc DescriptionDeTest() {
+static NkFluidVolumeDesc TestDescription() {
 	NkFluidVolumeDesc d;
 	d.grid.boundsMin = {-0.2f, -0.1f, -0.2f}; // RELATIVES au centre
 	d.grid.boundsMax = {0.2f, 0.5f, 0.2f};
@@ -186,7 +186,7 @@ static NkFluidVolumeDesc DescriptionDeTest() {
 	return d;
 }
 
-static void PalierRegistre() {
+static void StageRegistry() {
 	printf("\n=== ⑤B LE REGISTRE — NkFluidVolumeStore, celui que NkVFXSystem possède ===\n");
 	char buf[420];
 	const float32 dt = 1.f / 120.f;
@@ -195,10 +195,10 @@ static void PalierRegistre() {
 	// (r1) création et recalage en monde
 	{
 		NkFluidVolumeStore store;
-		const NkFluidVolumeDesc d = DescriptionDeTest();
+		const NkFluidVolumeDesc d = TestDescription();
 		const NkFluidVolumeId id = store.Create(d, centre);
 		const NkFluidGrid *g = store.Grid(id);
-		const bool bornesOk =
+		const bool boundsOk =
 			(g != nullptr) && ProbeAbs(g->Params().boundsMin.x - (d.grid.boundsMin.x + centre.x)) < 1.0e-6f &&
 			ProbeAbs(g->Params().boundsMax.y - (d.grid.boundsMax.y + centre.y)) < 1.0e-6f;
 		snprintf(buf, sizeof(buf), "poignée %llu, %u volume(s) ; bornes relatives (%.2f..%.2f en y) recalées en monde "
@@ -206,28 +206,28 @@ static void PalierRegistre() {
 				 (unsigned long long)id.id, store.Count(), (double)d.grid.boundsMin.y, (double)d.grid.boundsMax.y,
 				 g ? (double)g->Params().boundsMin.y : 0.0, g ? (double)g->Params().boundsMax.y : 0.0,
 				 (double)centre.y, g ? g->Nx() : 0u, g ? g->Ny() : 0u, g ? g->Nz() : 0u);
-		ProbeCheck(id.IsValid() && store.Count() == 1 && g != nullptr && bornesOk,
+		ProbeCheck(id.IsValid() && store.Count() == 1 && g != nullptr && boundsOk,
 				   "(r1) créer rend une poignée et recale les bornes en MONDE", buf);
 	}
 
 	// (r2) StepAll fait AVANCER — c'est LA question « la grille est-elle branchée »
 	{
 		NkFluidVolumeStore store;
-		const NkFluidVolumeId id = store.Create(DescriptionDeTest(), centre);
+		const NkFluidVolumeId id = store.Create(TestDescription(), centre);
 		const NkFluidGrid *g = store.Grid(id);
 		const float32 m0 = g ? g->TotalMass() : 0.f;
 		for (uint32 s = 0; s < 30; ++s)
 			store.StepAll(dt);
 		const float32 m1 = g ? g->TotalMass() : 0.f;
 		NkVec3f c;
-		const bool aUnBarycentre = g && g->DensityCentroid(c);
+		const bool hasBarycenter = g && g->DensityCentroid(c);
 		snprintf(buf, sizeof(buf), "30 appels : SteppedLastFrame = %u, StepsTotal = %llu, masse %.9f -> %.9f, "
 								   "barycentre (%.3f, %.3f, %.3f) près du centre (%.2f, %.2f, %.2f), %.2f ms/pas",
 				 store.SteppedLastFrame(), (unsigned long long)store.StepsTotal(), (double)m0, (double)m1,
-				 aUnBarycentre ? (double)c.x : 0.0, aUnBarycentre ? (double)c.y : 0.0,
-				 aUnBarycentre ? (double)c.z : 0.0, (double)centre.x, (double)centre.y, (double)centre.z,
+				 hasBarycenter ? (double)c.x : 0.0, hasBarycenter ? (double)c.y : 0.0,
+				 hasBarycenter ? (double)c.z : 0.0, (double)centre.x, (double)centre.y, (double)centre.z,
 				 (double)store.LastStepMs());
-		ProbeCheck(store.SteppedLastFrame() == 1 && store.StepsTotal() == 30 && m1 > m0 && aUnBarycentre &&
+		ProbeCheck(store.SteppedLastFrame() == 1 && store.StepsTotal() == 30 && m1 > m0 && hasBarycenter &&
 					   ProbeAbs(c.x - centre.x) < 0.1f && ProbeAbs(c.z - centre.z) < 0.1f,
 				   "(r2) StepAll FAIT AVANCER, et la source sort au bon endroit", buf);
 	}
@@ -235,8 +235,8 @@ static void PalierRegistre() {
 	// (r3) la source est un DÉBIT : doubler dt double la masse injectée
 	{
 		NkFluidVolumeStore a, b;
-		const NkFluidVolumeId ia = a.Create(DescriptionDeTest(), centre);
-		const NkFluidVolumeId ib = b.Create(DescriptionDeTest(), centre);
+		const NkFluidVolumeId ia = a.Create(TestDescription(), centre);
+		const NkFluidVolumeId ib = b.Create(TestDescription(), centre);
 		a.StepAll(dt);
 		b.StepAll(2.f * dt);
 		const float32 ma = a.Grid(ia)->TotalMass();
@@ -251,22 +251,22 @@ static void PalierRegistre() {
 	// (r4) déplacer le centre translate la boîte ET son contenu
 	{
 		NkFluidVolumeStore store;
-		const NkFluidVolumeId id = store.Create(DescriptionDeTest(), centre);
+		const NkFluidVolumeId id = store.Create(TestDescription(), centre);
 		for (uint32 s = 0; s < 20; ++s)
 			store.StepAll(dt);
-		NkVec3f avant;
-		store.Grid(id)->DensityCentroid(avant);
+		NkVec3f before;
+		store.Grid(id)->DensityCentroid(before);
 		const NkVec3f delta = {1.f, 0.f, 0.5f};
-		const NkVec3f nouveau = {centre.x + delta.x, centre.y + delta.y, centre.z + delta.z};
-		store.SetCenter(id, nouveau);
-		NkVec3f apres;
-		store.Grid(id)->DensityCentroid(apres);
-		const float32 ex = ProbeAbs((apres.x - avant.x) - delta.x);
-		const float32 ez = ProbeAbs((apres.z - avant.z) - delta.z);
+		const NkVec3f fresh = {centre.x + delta.x, centre.y + delta.y, centre.z + delta.z};
+		store.SetCenter(id, fresh);
+		NkVec3f after;
+		store.Grid(id)->DensityCentroid(after);
+		const float32 ex = ProbeAbs((after.x - before.x) - delta.x);
+		const float32 ez = ProbeAbs((after.z - before.z) - delta.z);
 		snprintf(buf, sizeof(buf), "centre + (%.2f, %.2f, %.2f) : barycentre (%.3f, %.3f) -> (%.3f, %.3f) ; écart au "
 								   "déplacement demandé %.2e et %.2e m (le contenu est SOLIDAIRE de l'entité)",
-				 (double)delta.x, (double)delta.y, (double)delta.z, (double)avant.x, (double)avant.z, (double)apres.x,
-				 (double)apres.z, (double)ex, (double)ez);
+				 (double)delta.x, (double)delta.y, (double)delta.z, (double)before.x, (double)before.z, (double)after.x,
+				 (double)after.z, (double)ex, (double)ez);
 		ProbeCheck(ex < 1.0e-4f && ez < 1.0e-4f, "(r4) déplacer le centre emporte la boîte ET la fumée", buf);
 	}
 
@@ -280,31 +280,31 @@ static void PalierRegistre() {
 	// le champ à la grille ?), donc il coupe la projection comme (w1) ; le témoin
 	// (r5b) juste après exige l'autre moitié, avec la projection.
 	{
-		NkFluidVolumeStore sans, avec;
-		NkFluidVolumeDesc d = DescriptionDeTest();
+		NkFluidVolumeStore without, with;
+		NkFluidVolumeDesc d = TestDescription();
 		d.grid.boundsMin = {-0.2f, -0.1f, -0.6f};
 		d.grid.boundsMax = {0.2f, 0.5f, 0.6f};
 		d.grid.projectionEnabled = false;
 		d.grid.buoyancyEnabled = false;
 		d.source.enabled = false; // une bulle posée une fois, pas un débit : on suit un barycentre
-		const NkFluidVolumeId is = sans.Create(d, centre);
-		const NkFluidVolumeId ia = avec.Create(d, centre);
-		sans.Grid(is)->EmitSphere(centre, 0.08f, 1.f, 0.f, 0.f);
-		avec.Grid(ia)->EmitSphere(centre, 0.08f, 1.f, 0.f, 0.f);
+		const NkFluidVolumeId is = without.Create(d, centre);
+		const NkFluidVolumeId ia = with.Create(d, centre);
+		without.Grid(is)->EmitSphere(centre, 0.08f, 1.f, 0.f, 0.f);
+		with.Grid(ia)->EmitSphere(centre, 0.08f, 1.f, 0.f, 0.f);
 		NkUniformForceField brise({0.f, 0.f, 1.2f}); // 1,2 N sur +z
-		avec.SetField(ia, &brise, 1.f);
+		with.SetField(ia, &brise, 1.f);
 		for (uint32 s = 0; s < 60; ++s) {
-			sans.StepAll(dt);
-			avec.StepAll(dt);
+			without.StepAll(dt);
+			with.StepAll(dt);
 		}
 		NkVec3f cs, ca;
-		const bool ok = sans.Grid(is)->DensityCentroid(cs) && avec.Grid(ia)->DensityCentroid(ca);
-		const float32 derive = ca.z - cs.z;
+		const bool ok = without.Grid(is)->DensityCentroid(cs) && with.Grid(ia)->DensityCentroid(ca);
+		const float32 drift = ca.z - cs.z;
 		snprintf(buf, sizeof(buf), "60 pas : z du barycentre %.4f sans vent, %.4f avec 1,2 N sur +z — dérive %+.4f m "
 								   "(%.2f cellules) ; accélération moyenne du vent %.4f m/s^2",
-				 (double)cs.z, (double)ca.z, (double)derive, (double)(derive / d.grid.cellSize),
-				 (double)avec.Grid(ia)->Stats().windAccelMean);
-		ProbeCheck(ok && derive > d.grid.cellSize, "(r5) le VENT passe par SetField et fait dériver la fumée", buf);
+				 (double)cs.z, (double)ca.z, (double)drift, (double)(drift / d.grid.cellSize),
+				 (double)with.Grid(ia)->Stats().windAccelMean);
+		ProbeCheck(ok && drift > d.grid.cellSize, "(r5) le VENT passe par SetField et fait dériver la fumée", buf);
 	}
 
 	// (r5b) LA PHYSIQUE, ET ELLE EST LA MOITIÉ QUI MANQUAIT : avec la PROJECTION,
@@ -314,7 +314,7 @@ static void PalierRegistre() {
 	// vert. Les deux ensemble ne peuvent pas être satisfaits par un solveur cassé.
 	{
 		NkFluidVolumeStore store;
-		NkFluidVolumeDesc d = DescriptionDeTest();
+		NkFluidVolumeDesc d = TestDescription();
 		d.grid.boundsMin = {-0.2f, -0.1f, -0.6f};
 		d.grid.boundsMax = {0.2f, 0.5f, 0.6f};
 		d.grid.buoyancyEnabled = false;
@@ -329,18 +329,18 @@ static void PalierRegistre() {
 			store.StepAll(dt);
 		NkVec3f c1;
 		store.Grid(id)->DensityCentroid(c1);
-		const float32 derive = c1.z - c0.z;
+		const float32 drift = c1.z - c0.z;
 		snprintf(buf, sizeof(buf), "60 pas, projection ACTIVE, 1,2 N uniformes sur +z : le barycentre bouge de %+.5f "
 								   "m (%.3f cellule) — le gradient de pression équilibre la force de volume",
-				 (double)derive, (double)(derive / d.grid.cellSize));
-		ProbeCheck(ProbeAbs(derive) < 0.25f * d.grid.cellSize,
+				 (double)drift, (double)(drift / d.grid.cellSize));
+		ProbeCheck(ProbeAbs(drift) < 0.25f * d.grid.cellSize,
 				   "(r5b) PHYSIQUE : un vent UNIFORME ne souffle pas une boîte CLOSE", buf);
 	}
 
 	// (r6) contrôle NÉGATIF : volume éteint
 	{
 		NkFluidVolumeStore store;
-		NkFluidVolumeDesc d = DescriptionDeTest();
+		NkFluidVolumeDesc d = TestDescription();
 		d.enabled = false;
 		const NkFluidVolumeId id = store.Create(d, centre);
 		const float32 m0 = store.Grid(id)->TotalMass();
@@ -357,7 +357,7 @@ static void PalierRegistre() {
 	// (r7) MUTATION : personne n'appelle StepAll
 	{
 		NkFluidVolumeStore store;
-		const NkFluidVolumeId id = store.Create(DescriptionDeTest(), centre);
+		const NkFluidVolumeId id = store.Create(TestDescription(), centre);
 		const float32 m0 = store.Grid(id)->TotalMass();
 		// (rien)
 		const float32 m1 = store.Grid(id)->TotalMass();
@@ -371,7 +371,7 @@ static void PalierRegistre() {
 	// (r8) un refus se DIT
 	{
 		NkFluidVolumeStore store;
-		NkFluidVolumeDesc d = DescriptionDeTest();
+		NkFluidVolumeDesc d = TestDescription();
 		d.grid.cellSize = 0.f; // grille impossible
 		const NkFluidVolumeId id = store.Create(d, centre);
 		snprintf(buf, sizeof(buf), "cellSize = 0 : poignée valide ? %s ; %u volume(s) dans le registre",
@@ -383,20 +383,20 @@ static void PalierRegistre() {
 	// (r9) détruire invalide la poignée de l'appelant
 	{
 		NkFluidVolumeStore store;
-		NkFluidVolumeId id = store.Create(DescriptionDeTest(), centre);
+		NkFluidVolumeId id = store.Create(TestDescription(), centre);
 		const uint64 ancienne = id.id;
 		store.Destroy(id);
-		NkFluidVolumeId revenante;
-		revenante.id = ancienne;
+		NkFluidVolumeId returning;
+		returning.id = ancienne;
 		snprintf(buf, sizeof(buf), "après Destroy : la poignée de l'appelant vaut %llu (0 attendu), %u volume(s), "
 								   "Grid(ancienne poignée) = %s",
-				 (unsigned long long)id.id, store.Count(), store.Grid(revenante) == nullptr ? "nullptr" : "NON NUL");
-		ProbeCheck(id.id == 0 && store.Count() == 0 && store.Grid(revenante) == nullptr,
+				 (unsigned long long)id.id, store.Count(), store.Grid(returning) == nullptr ? "nullptr" : "NON NUL");
+		ProbeCheck(id.id == 0 && store.Count() == 0 && store.Grid(returning) == nullptr,
 				   "(r9) détruire invalide la poignée et la grille disparaît", buf);
 	}
 }
 
-void PalierBranchement() {
-	PalierVent();
-	PalierRegistre();
+void StageWiring() {
+	StageWind();
+	StageRegistry();
 }

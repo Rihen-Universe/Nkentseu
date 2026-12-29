@@ -14,6 +14,7 @@
 #include "NKCore/Text/NkOutput.h"
 #include "NKCsCreateur/NkCsApercu.h"
 #include "NKCsCreateur/NkCsCartes.h"
+#include "NKCsCreateur/NkCsModele.h"
 #include "NKCsCreateur/NkCsMeches.h"
 
 namespace {
@@ -32,7 +33,9 @@ namespace {
 			"  --meches <corps.obj> <coiffure.nkcoiffure> <sortie.nkmeches> [lignes.obj]\n"
 			"  --couleur-cheveux <eumelanine> <pheomelanine>\n"
 			"  --apercu-meches <corps.obj> <meches.nkmeches|cartes.obj|-> <sortie.ppm> <face|profil|dos|trois> [taille]\n"
-			"  --cartes <corps.obj> <meches.nkmeches> <sortie.obj> [nombre de cartes] [coiffure.nkcoiffure]\n");
+			"  --cartes <corps.obj> <meches.nkmeches> <sortie.obj> [nombre de cartes] [coiffure.nkcoiffure]\n"
+			"  --modeler <corps.obj> <meches.nkmeches> <sortie.obj> [coiffure.nkcoiffure]\n"
+			"  --apercu-modele <corps.obj> <forme.obj> <particules.nkmeches|-> <sortie.ppm> <face|profil|dos|trois> [taille]\n");
 	}
 
 } // namespace
@@ -48,6 +51,10 @@ int main(int argc, char **argv) {
 	if (argc >= 5 && Egal(argv[1], "--cartes"))
 		return studio::NkCsCartesCommande(argv[2], argv[3], argv[4], argc >= 6 ? argv[5] : nullptr,
 										  argc >= 7 ? argv[6] : nullptr);
+	if (argc >= 5 && Egal(argv[1], "--modeler"))
+		return studio::NkCsModelerCommande(argv[2], argv[3], argv[4], argc >= 6 ? argv[5] : nullptr);
+	if (argc >= 7 && Egal(argv[1], "--apercu-modele"))
+		return studio::NkCsApercuModeleCommande(argv[2], argv[3], argv[4], argv[5], argv[6], argc >= 8 ? argv[7] : nullptr);
 	Aide();
 	return 1;
 }

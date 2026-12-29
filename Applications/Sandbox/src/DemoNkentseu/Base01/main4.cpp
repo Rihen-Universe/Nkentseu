@@ -25,7 +25,7 @@
 
 // AppData pattern #5: aggregate initialization (all fields in order).
 static nkentseu::NkAppData gPatternPollingAppData{
-	nkentseu::NkGraphicsApi::NK_GFX_API_SOFTWARE, false, false, "SandboxPatternPolling", "1.0.0", false};
+	nkentseu::NkGraphicsApi::NK_GraphicsApi_Software, false, false, "SandboxPatternPolling", "1.0.0", false};
 NKENTSEU_DEFINE_APP_DATA(gPatternPollingAppData);
 
 namespace {
@@ -117,7 +117,7 @@ int nkmain(const nkentseu::NkEntryState & /*state*/) {
 
 	NkContextInit();
 	NkContextConfig contextConfig{};
-	contextConfig.api = NkGraphicsApi::NK_GFX_API_SOFTWARE;
+	contextConfig.api = NkGraphicsApi::NK_GraphicsApi_Software;
 	contextConfig.vsync = true;
 	contextConfig.debug = false;
 	NkContextSetHints(contextConfig);
@@ -150,7 +150,7 @@ int nkmain(const nkentseu::NkEntryState & /*state*/) {
 
 	// 3. Renderer
 	NkRendererConfig rcfg;
-	rcfg.api = NkGraphicsApi::NK_GFX_API_SOFTWARE;
+	rcfg.api = NkGraphicsApi::NK_GraphicsApi_Software;
 	rcfg.autoResizeFramebuffer = true;
 
 	NkRenderer renderer;
@@ -201,11 +201,11 @@ int nkmain(const nkentseu::NkEntryState & /*state*/) {
 		if (gp.IsConnected(0)) {
 			const float deadzone = 0.12f;
 
-			float lx = gp.GetAxis(0, NkGamepadAxis::NK_GP_AXIS_LX);
-			float ly = gp.GetAxis(0, NkGamepadAxis::NK_GP_AXIS_LY);
-			float rx = gp.GetAxis(0, NkGamepadAxis::NK_GP_AXIS_RX);
-			float rt = gp.GetAxis(0, NkGamepadAxis::NK_GP_AXIS_RT);
-			float lt = gp.GetAxis(0, NkGamepadAxis::NK_GP_AXIS_LT);
+			float lx = gp.GetAxis(0, NkGamepadAxis::NK_GamepadAxis_LX);
+			float ly = gp.GetAxis(0, NkGamepadAxis::NK_GamepadAxis_LY);
+			float rx = gp.GetAxis(0, NkGamepadAxis::NK_GamepadAxis_RX);
+			float rt = gp.GetAxis(0, NkGamepadAxis::NK_GamepadAxis_RT);
+			float lt = gp.GetAxis(0, NkGamepadAxis::NK_GamepadAxis_LT);
 
 			// Stick gauche : dAplacer phase
 			if (NkFabs(lx) > deadzone)
@@ -221,7 +221,7 @@ int nkmain(const nkentseu::NkEntryState & /*state*/) {
 			float speed = 1.f + rt * 1.5f - lt * 0.8f;
 
 			// Bouton A (south) tenu : neon mode
-			bool aDown = gp.IsButtonDown(0, NkGamepadButton::NK_GP_SOUTH);
+			bool aDown = gp.IsButtonDown(0, NkGamepadButton::NK_GamepadButton_South);
 			if (aDown) {
 				s.neon = true;
 				gp.Rumble(0, 0.15f, 0.35f, 0.f, 0.f, 16);
@@ -231,7 +231,7 @@ int nkmain(const nkentseu::NkEntryState & /*state*/) {
 
 			// Bouton B (east) : reset (front montant)
 			static bool lastBDown = false;
-			bool bDown = gp.IsButtonDown(0, NkGamepadButton::NK_GP_EAST);
+			bool bDown = gp.IsButtonDown(0, NkGamepadButton::NK_GamepadButton_East);
 			if (bDown && !lastBDown) {
 				s.phase = {0.f, 0.f};
 				s.saturation = 1.15f;
@@ -240,7 +240,7 @@ int nkmain(const nkentseu::NkEntryState & /*state*/) {
 
 			// Bouton Start : toggle fullscreen (front montant)
 			static bool lastStartDown = false;
-			bool startDown = gp.IsButtonDown(0, NkGamepadButton::NK_GP_START);
+			bool startDown = gp.IsButtonDown(0, NkGamepadButton::NK_GamepadButton_Start);
 			if (startDown && !lastStartDown) {
 				s.fullscreen = !s.fullscreen;
 				window.SetFullscreen(s.fullscreen);

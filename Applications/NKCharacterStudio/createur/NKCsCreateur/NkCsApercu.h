@@ -27,5 +27,10 @@ namespace nkentseu {
 		int32 NkCsApercuCommande(const char *corps, const char *meches, const char *sortie, const char *vue,
 								 const char *taille);
 
+		/// (25/12, lot 4) `--apercu-modele <corps.obj> <forme.obj> <particules.nkmeches|-> <sortie.ppm> <vue> [taille]` :
+		/// la forme modelisee eclairee (reflet le long des cheveux) et ses particules ; 0 si ecrit.
+		int32 NkCsApercuModeleCommande(const char *corps, const char *forme, const char *particules, const char *sortie,
+									   const char *vue, const char *taille);
+
 	} // namespace studio
 } // namespace nkentseu

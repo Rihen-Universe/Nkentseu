@@ -35,9 +35,9 @@
 #include "NKWindow/NKMain.h"
 #include "NKEditorKit/NkEditorKit.h"
 #include "NKEditorKit/NkEditorCanvasRenderer.h"
-#include "NKEditorKit/NkBoiteFichiers.h"
+#include "NKEditorKit/NkFileDialog.h"
 #include "NKEditorKit/NkThemeToGui.h"
-#include "NKEditorKit/NkEditorScriptEvenements.h" // (24/12) les gestes de la sonde, rejoués dans le processus
+#include "NKEditorKit/NkEditorEventScript.h" // (24/12) les gestes de la sonde, rejoués dans le processus
 #include "NKMemory/NkUniquePtr.h"
 #include "NKPlatform/NkEnv.h"
 #include "NKCore/Text/NkOutput.h"
@@ -60,7 +60,7 @@ namespace {
 			planapp::NkPlanAppState e;
 			planapp::NkPlanAppTints tints;
 			planapp::NkPlanAppFingerprint planFingerprint, volumeFingerprint;
-			NkBoiteFichiersEtat box;
+			NkFileDialogState box;
 			int goalBox = 0; ///< 1 : ouvrir ; 2 : enregistrer sous
 			// la sonde
 			NkString probe;
@@ -73,7 +73,7 @@ namespace {
 			nk_int64 copyDx = 0, copyDy = 0;
 			// (24/12) les gestes de NK_EVENEMENTS (souris et clavier rejoués DANS le processus, jamais la vraie
 			// souris), et les empreintes avant et après le mur glissé
-			NkEditorScriptEvenements script;
+			NkEditorEventScript script;
 			nk_uint64 mousePlanBefore = 0, mouseVolumeBefore = 0;
 			nkgui::NkRect zonePlan{0.f, 0.f, 0.f, 0.f}, zoneVolume{0.f, 0.f, 0.f, 0.f}; ///< les deux vues, à la dernière image
 			// (24/12, lot 2) les lignes du panneau que la sonde vise par leur nom (« @outil.porte »,
@@ -141,15 +141,15 @@ namespace {
 		a.goalBox = goal;
 		const NkString start = a.e.path.Empty() ? NkString("Applications/NKPlan/exemples") : a.e.path;
 		if (goal == 1) {
-			a.box.Ouvrir(NkModeBoiteFichiers::NK_ModeBoiteFichiers_Ouvrir_Fichier, start.CStr(), "Ouvrir un plan");
+			a.box.Open(NkFileDialogMode::NK_FileDialogMode_Open_File, start.CStr(), "Ouvrir un plan");
 		} else {
 			const NkString name = a.e.path.Empty() ? NkString("plan.nkplan") : ShortName(a.e.path);
-			a.box.Ouvrir(NkModeBoiteFichiers::NK_ModeBoiteFichiers_Enregistrer, start.CStr(), "Enregistrer le plan", name.CStr());
+			a.box.Open(NkFileDialogMode::NK_FileDialogMode_Save, start.CStr(), "Enregistrer le plan", name.CStr());
 		}
-		a.box.AjouterFiltre("Plans NKPlan (.nkplan)", "nkplan");
-		a.box.AjouterFiltre("Tous les fichiers", "*");
+		a.box.AddFilter("Plans NKPlan (.nkplan)", "nkplan");
+		a.box.AddFilter("Tous les fichiers", "*");
 		if (a.shell)
-			a.shell->Reveiller(1.f);
+			a.shell->WakeUp(1.f);
 	}
 
 	void Save(NkPlanApp &a) {
@@ -179,11 +179,11 @@ namespace {
 
 	void SetTints(NkPlanApp &a) {
 		const NkTheme &t = a.shell->KitTheme();
-		a.tints.background = NkThemeUnpack(t.Get(NkRole::WindowBg));
-		a.tints.panneau = NkThemeUnpack(t.Get(NkRole::PanelBg));
-		a.tints.text = NkThemeUnpack(t.Get(NkRole::Text));
-		a.tints.softText = NkThemeUnpack(t.Get(NkRole::TextMuted));
-		a.tints.accent = NkThemeUnpack(t.Get(NkRole::AccentUi));
+		a.tints.background = NkThemeUnpack(t.Get(NkRole::NK_Role_Window_Bg));
+		a.tints.panneau = NkThemeUnpack(t.Get(NkRole::NK_Role_Panel_Bg));
+		a.tints.text = NkThemeUnpack(t.Get(NkRole::NK_Role_Text));
+		a.tints.softText = NkThemeUnpack(t.Get(NkRole::NK_Role_Text_Muted));
+		a.tints.accent = NkThemeUnpack(t.Get(NkRole::NK_Role_Accent_UI));
 	}
 
 	// ── (25/12, dispositions) LES DISPOSITIONS : le choix, les polices du socle, les cibles de la sonde ────────────
@@ -284,7 +284,7 @@ namespace {
 	// ── LE PANNEAU DES RÉGLAGES ───────────────────────────────────────────────────────────────────────────────
 	class NkPlanSettingsPanel : public NkEditorPanel {
 		public:
-			explicit NkPlanSettingsPanel(NkPlanApp &a) : NkEditorPanel("nkplan.reglages", "Réglages", NkEditorDockSide::NK_LEFT), mA(a) {
+			explicit NkPlanSettingsPanel(NkPlanApp &a) : NkEditorPanel("nkplan.reglages", "Réglages", NkEditorDockSide::NK_EditorDockSide_Left), mA(a) {
 			}
 			void OnUI(NkEditorFrameContext &ec) override {
 				nkgui::NkGuiContext &ui = ec.Ui();
@@ -550,7 +550,7 @@ namespace {
 	// ── LE PANNEAU DES VUES ───────────────────────────────────────────────────────────────────────────────────
 	class NkPlanViewsPanel : public NkEditorPanel {
 		public:
-			explicit NkPlanViewsPanel(NkPlanApp &a) : NkEditorPanel("nkplan.vues", "Plan et volume", NkEditorDockSide::NK_CENTER), mA(a) {
+			explicit NkPlanViewsPanel(NkPlanApp &a) : NkEditorPanel("nkplan.vues", "Plan et volume", NkEditorDockSide::NK_EditorDockSide_Center), mA(a) {
 			}
 			void OnUI(NkEditorFrameContext &ec) override {
 				nkgui::NkGuiContext &ui = ec.Ui();
@@ -629,17 +629,17 @@ namespace {
 
 	void NkPlanOverlay(NkEditorFrameContext &ec, void *user) {
 		NkPlanApp &a = *static_cast<NkPlanApp *>(user);
-		if (!a.box.ouverte || ec.ui == nullptr)
+		if (!a.box.opened || ec.ui == nullptr)
 			return;
-		(void)NkBoiteFichiersDessiner(ec.Ui(), a.box, NkBoiteFichiersStyleDepuisTheme(a.shell->KitTheme()));
-		if (a.box.annulee)
-			a.box.annulee = false;
-		if (!a.box.confirmee)
+		(void)NkFileDialogDraw(ec.Ui(), a.box, NkFileDialogStyleFromTheme(a.shell->KitTheme()));
+		if (a.box.cancelled)
+			a.box.cancelled = false;
+		if (!a.box.confirmed)
 			return;
-		a.box.confirmee = false;
-		if (a.box.resultats.Empty())
+		a.box.confirmed = false;
+		if (a.box.results.Empty())
 			return;
-		const NkString path = a.box.resultats[0];
+		const NkString path = a.box.results[0];
 		if (a.goalBox == 1 && planapp::NkPlanAppOpen(a.e, path.CStr()))
 			Recadrer(a.e);
 		else if (a.goalBox == 2)
@@ -1150,7 +1150,7 @@ namespace {
 			if (end <= 0)
 				end = 60;
 		}
-		a.shell->Reveiller(1.f);
+		a.shell->WakeUp(1.f);
 		const nk_int32 i = ++a.imageDispo;
 		const NkString journal = a.layoutProbe + "/journal.txt";
 		auto write = [&](const NkString &line) { (void)NkFile::AppendAllText(journal.CStr(), (line + "\n").CStr()); };
@@ -1259,7 +1259,7 @@ namespace {
 		}
 		if (a.probe.Empty())
 			return;
-		a.shell->Reveiller(1.f);
+		a.shell->WakeUp(1.f);
 		const nk_int32 i = ++a.image;
 		planapp::NkPlanAppState &e = a.e;
 		// (25/12, lot 3) le témoin du clic perdu au panneau juste après une pièce retirée : à chaque image de 113 à
@@ -2114,7 +2114,7 @@ int nkmain(const NkEntryState &state) {
 	NkPlanApp &a = *app;
 	a.shell = shell.Get();
 	gApp = &a;
-	NkScriptEvenementsResolveur() = &Resolve; // « @<pièce>.<côté>[±m] » dans NK_EVENEMENTS
+	NkEventScriptResolver() = &Resolve; // « @<pièce>.<côté>[±m] » dans NK_EVENEMENTS
 
 	NkString file("Applications/NKPlan/exemples/maison_exemple.nkplan");
 	NkString backend;
@@ -2162,14 +2162,14 @@ int nkmain(const NkEntryState &state) {
 	shell->AddPanel(&views);
 	shell->SetMenuBar(&NkPlanMenus, &a);
 	shell->SetOverlay(&NkPlanOverlay, &a);
-	shell->RetirerCommandesDuKit();
+	shell->RemoveKitCommands();
 	shell->RegisterCommand("Ouvrir un plan", +[](void *u) { OpenBox(*static_cast<NkPlanApp *>(u), 1); }, &a, "Ctrl+O");
 	shell->RegisterCommand("Enregistrer le plan", +[](void *u) { Save(*static_cast<NkPlanApp *>(u)); }, &a, "Ctrl+S");
 	shell->RegisterCommand("Enregistrer le plan sous", +[](void *u) { OpenBox(*static_cast<NkPlanApp *>(u), 2); }, &a);
 	shell->RegisterCommand("Recadrer les vues", +[](void *u) { Recadrer(static_cast<NkPlanApp *>(u)->e); }, &a);
 	shell->RegisterCommand("Annuler le dernier changement", +[](void *u) { (void)planapp::NkPlanAppCancel(static_cast<NkPlanApp *>(u)->e); }, &a,
 						   "Ctrl+Z"); // (24/12)
-	shell->SetApresImage(&NkPlanAfterImage, &a);
+	shell->SetAfterFrame(&NkPlanAfterImage, &a);
 	// (25/12, dispositions) la disposition du départ : NK_PLAN_DISPOSITION si elle est donnée ; sinon celle gardée dans les
 	// réglages, sauf pour une sonde (les bancs d'avant restent sur « Origine », l'écran qu'ils connaissent)
 	a.settingsPanel = &settings;

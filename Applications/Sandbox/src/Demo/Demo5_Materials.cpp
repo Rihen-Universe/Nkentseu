@@ -1005,24 +1005,24 @@ namespace nkentseu {
 			NkEvents().AddEventCallback<NkKeyPressEvent>([st, renderer](NkKeyPressEvent *e) {
 				switch (e->GetKey()) {
 					// Selectionner le materiau actif
-					case NkKey::NK_NUM1:
+					case NkKey::NK_Key_Num_1:
 						st->activeMat = 0;
 						break;
-					case NkKey::NK_NUM2:
+					case NkKey::NK_Key_Num_2:
 						st->activeMat = 1;
 						break;
-					case NkKey::NK_NUM3:
+					case NkKey::NK_Key_Num_3:
 						st->activeMat = 2;
 						break;
-					case NkKey::NK_NUM4:
+					case NkKey::NK_Key_Num_4:
 						st->activeMat = 3;
 						break;
-					case NkKey::NK_NUM5:
+					case NkKey::NK_Key_Num_5:
 						st->activeMat = 4;
 						break;
 
 					// Roughness + (PBR) ou threshold + (Toon/Anime)
-					case NkKey::NK_EQUALS: {
+					case NkKey::NK_Key_Equals: {
 						int i = st->activeMat;
 						if (i <= 1)
 							st->params[i].roughness = NkMin(1.f, st->params[i].roughness + 0.05f);
@@ -1032,7 +1032,7 @@ namespace nkentseu {
 						break;
 					}
 					// Roughness - (PBR) ou threshold - (Toon/Anime)
-					case NkKey::NK_MINUS: {
+					case NkKey::NK_Key_Minus: {
 						int i = st->activeMat;
 						if (i <= 1)
 							st->params[i].roughness = NkMax(0.f, st->params[i].roughness - 0.05f);
@@ -1042,7 +1042,7 @@ namespace nkentseu {
 						break;
 					}
 					// Toggle metallic (PBR uniquement)
-					case NkKey::NK_M: {
+					case NkKey::NK_Key_M: {
 						int i = st->activeMat;
 						if (i <= 1) {
 							st->params[i].metallic = (st->params[i].metallic > 0.5f) ? 0.f : 1.f;
@@ -1051,14 +1051,14 @@ namespace nkentseu {
 						break;
 					}
 					// Cycle couleur albedo
-					case NkKey::NK_C: {
+					case NkKey::NK_Key_C: {
 						int i = st->activeMat;
 						st->params[i].colorIdx = (st->params[i].colorIdx + 1) % kPaletteSize;
 						ApplyParams(st->mats[i], i, st->params[i]);
 						break;
 					}
 					// Cycle outline width (Toon/Anime uniquement)
-					case NkKey::NK_O: {
+					case NkKey::NK_Key_O: {
 						int i = st->activeMat;
 						if (i == 2 || i == 3) {
 							int cur = 0;
@@ -1075,13 +1075,13 @@ namespace nkentseu {
 						break;
 					}
 					// Toggle planar reflection
-					case NkKey::NK_R: {
+					case NkKey::NK_Key_R: {
 						st->reflEnabled = !st->reflEnabled;
 						logger.Info("[Demo5] Planar reflection : {0}\n", st->reflEnabled ? "ON" : "OFF");
 						break;
 					}
 					// VSync toggle
-					case NkKey::NK_V: {
+					case NkKey::NK_Key_V: {
 						static bool vsync = true;
 						vsync = !vsync;
 						logger.Info("[Demo5] VSync toggle (relancer avec --vsync=0 pour desactiver)\n");
@@ -1090,7 +1090,7 @@ namespace nkentseu {
 					// Phase M.2 : cycle globalTint dans le Material Parameter Collection.
 					// Le shader Layered (sphere #5) multiplie son resultat par params[0]
 					// -> toutes les sphères Layered changent de teinte en un seul Set.
-					case NkKey::NK_G: {
+					case NkKey::NK_Key_G: {
 						static int tintIdx = 0;
 						static const NkVec4f kTints[5] = {
 							{1.f, 1.f, 1.f, 1.f},	// blanc (no-op)
@@ -1108,12 +1108,12 @@ namespace nkentseu {
 						break;
 					}
 					// Phase M.6 : ajuste brush radius. [ diminue, ] augmente.
-					case NkKey::NK_LBRACKET: {
+					case NkKey::NK_Key_Left_Bracket: {
 						st->brushRadius = NkMax(0.1f, st->brushRadius - 0.1f);
 						logger.Info("[Demo5][M.6] brushRadius = {0:.2}\n", st->brushRadius);
 						break;
 					}
-					case NkKey::NK_RBRACKET: {
+					case NkKey::NK_Key_Right_Bracket: {
 						st->brushRadius = NkMin(2.0f, st->brushRadius + 0.1f);
 						logger.Info("[Demo5][M.6] brushRadius = {0:.2}\n", st->brushRadius);
 						break;
@@ -1122,7 +1122,7 @@ namespace nkentseu {
 					// VBO update. Centre du brush = position d'un vertex random dans le
 					// mesh ; rayon = 0.6 (en local space cube de taille 1) ; falloff
 					// smoothstep. Accumulation : lerp(currentColor, newColor, strength).
-					case NkKey::NK_P: {
+					case NkKey::NK_Key_P: {
 						if (st->paintedVertices.Empty())
 							break;
 						static uint32 seed = 0xcafebabe;
@@ -1143,7 +1143,7 @@ namespace nkentseu {
 					// N = "iNfoncer" (empreinte de pas style neige).
 					// B = "Bosse" (extrude, bump).
 					// Touches choisies hors conflits DemoCamera (WASD/QE).
-					case NkKey::NK_N: {
+					case NkKey::NK_Key_N: {
 						if (st->paintedVertices.Empty())
 							break;
 						static uint32 seed = 0xfeedface;
@@ -1154,7 +1154,7 @@ namespace nkentseu {
 						Demo5_DisplaceAtLocal(st, renderer, centerPos, centerNormal, -0.05f);
 						break;
 					}
-					case NkKey::NK_B: {
+					case NkKey::NK_Key_B: {
 						if (st->paintedVertices.Empty())
 							break;
 						static uint32 seed = 0xbadc0de;

@@ -105,20 +105,20 @@ namespace {
 		for (usize i = 1; i < args.Size(); ++i) {
 			const NkString &a = args[i];
 			if (a == "--backend=vulkan" || a == "-bvk")
-				return NkGraphicsApi::NK_GFX_API_VULKAN;
+				return NkGraphicsApi::NK_GraphicsApi_Vulkan;
 			if (a == "--backend=dx11" || a == "-bdx11")
-				return NkGraphicsApi::NK_GFX_API_DX11;
+				return NkGraphicsApi::NK_GraphicsApi_DX11;
 			if (a == "--backend=dx12" || a == "-bdx12")
-				return NkGraphicsApi::NK_GFX_API_DX12;
+				return NkGraphicsApi::NK_GraphicsApi_DX12;
 			if (a == "--backend=sw" || a == "-bsw")
-				return NkGraphicsApi::NK_GFX_API_SOFTWARE;
+				return NkGraphicsApi::NK_GraphicsApi_Software;
 			if (a == "--backend=opengl" || a == "-bgl")
-				return NkGraphicsApi::NK_GFX_API_OPENGL;
+				return NkGraphicsApi::NK_GraphicsApi_OpenGL;
 		}
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
-		return NkGraphicsApi::NK_GFX_API_DX11;
+		return NkGraphicsApi::NK_GraphicsApi_DX11;
 #else
-		return NkGraphicsApi::NK_GFX_API_OPENGL;
+		return NkGraphicsApi::NK_GraphicsApi_OpenGL;
 #endif
 	}
 
@@ -227,14 +227,14 @@ namespace {
 
 	PointerPhase ReadPointer(const NkEvent &event, math::NkVec2f &outPosition) {
 		if (const auto *press = event.As<NkMouseButtonPressEvent>()) {
-			if (press->GetButton() != NkMouseButton::NK_MB_LEFT) {
+			if (press->GetButton() != NkMouseButton::NK_MouseButton_Left) {
 				return PointerPhase::NoPointer;
 			}
 			outPosition = math::NkVec2f(static_cast<float32>(press->GetX()), static_cast<float32>(press->GetY()));
 			return PointerPhase::Down;
 		}
 		if (const auto *release = event.As<NkMouseButtonReleaseEvent>()) {
-			if (release->GetButton() != NkMouseButton::NK_MB_LEFT) {
+			if (release->GetButton() != NkMouseButton::NK_MouseButton_Left) {
 				return PointerPhase::NoPointer;
 			}
 			outPosition = math::NkVec2f(static_cast<float32>(release->GetX()), static_cast<float32>(release->GetY()));
@@ -314,7 +314,7 @@ namespace {
 		const math::NkVec2f centre(4.f * cell + cell * 0.5f, 4.f * cell + cell * 0.5f);
 
 		auto press = [](NkGemBoard &board, const math::NkVec2f &p) {
-			NkMouseButtonPressEvent e(NkMouseButton::NK_MB_LEFT, static_cast<int32>(p.x), static_cast<int32>(p.y));
+			NkMouseButtonPressEvent e(NkMouseButton::NK_MouseButton_Left, static_cast<int32>(p.x), static_cast<int32>(p.y));
 			board.OnEvent(e);
 		};
 		auto move = [](NkGemBoard &board, const math::NkVec2f &p) {
@@ -322,7 +322,7 @@ namespace {
 			board.OnEvent(e);
 		};
 		auto release = [](NkGemBoard &board, const math::NkVec2f &p) {
-			NkMouseButtonReleaseEvent e(NkMouseButton::NK_MB_LEFT, static_cast<int32>(p.x), static_cast<int32>(p.y));
+			NkMouseButtonReleaseEvent e(NkMouseButton::NK_MouseButton_Left, static_cast<int32>(p.x), static_cast<int32>(p.y));
 			board.OnEvent(e);
 		};
 

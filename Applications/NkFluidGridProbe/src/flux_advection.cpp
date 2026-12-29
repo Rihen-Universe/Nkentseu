@@ -1,6 +1,6 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
-// advection_flux.cpp — (f1) LE CONTRÔLE NÉGATIF DE L'ADVECTION CONSERVATIVE.
+// flux_advection.cpp — (f1) LE CONTRÔLE NÉGATIF DE L'ADVECTION CONSERVATIVE.
 //
 // Pré-enregistrement complet : PLAN_ADVECTION_FLUX.md, à côté du solveur, écrit
 // et commité AVANT la première ligne de code du schéma.
@@ -50,7 +50,7 @@ using namespace nkentseu;
 using namespace nkentseu::renderer;
 using namespace nkentseu::math;
 
-void ProbeCheck(bool ok, const char *nom, const char *detail);
+void ProbeCheck(bool ok, const char *name, const char *detail);
 float32 ProbeAbs(float32 v);
 
 // Amplitude du tourbillon (m^2/s) : le gradient de psi vaut ~2 pi / L, donc cette
@@ -61,12 +61,12 @@ static const float32 kAmplitude = 0.02f;
 // confort, c'est le bruit de la simple précision. Chaque flux apparaît deux fois
 // avec des signes opposés, mais la somme de 200 pas x N cellules en float32 porte
 // son propre arrondi. Le semi-lagrangien, lui, perd des POURCENTS.
-static const float32 kSeuilDerive = 1.0e-5f;
+static const float32 kDriftThreshold = 1.0e-5f;
 
 // =============================================================================
 // Le champ dérivé de la fonction de courant, posé JUSQUE SUR LES FANTÔMES.
 // =============================================================================
-static void PoserChampSansDivergence(NkFluidGrid &g, const NkFluidGridParams &p) {
+static void SetDivergenceFreeField(NkFluidGrid &g, const NkFluidGridParams &p) {
 	const float32 h = g.CellSize();
 	const float32 Lx = p.boundsMax.x - p.boundsMin.x;
 	const float32 Ly = p.boundsMax.y - p.boundsMin.y;
@@ -98,7 +98,7 @@ static void PoserChampSansDivergence(NkFluidGrid &g, const NkFluidGridParams &p)
 // =============================================================================
 // (f1) — la masse se conserve-t-elle à l'epsilon machine ?
 // =============================================================================
-static void ControleConservation() {
+static void ConservationCheck() {
 	printf("\n--- (f1) CONTRÔLE NÉGATIF : divergence nulle, parois fermées, aucune source ---\n");
 	printf("    Champ dérivé d'une fonction de courant : divergence MAC identiquement nulle,\n");
 	printf("    et u.n = 0 aux parois SANS l'imposer. Rien ne peut sortir du domaine : une\n");
@@ -131,7 +131,7 @@ static void ControleConservation() {
 		q.advectionEnabled = false;
 		NkFluidGrid gd;
 		if (gd.Init(q)) {
-			PoserChampSansDivergence(gd, q);
+			SetDivergenceFreeField(gd, q);
 			gd.Step(1.0e-6f);
 			snprintf(buf, sizeof(buf),
 					 "champ POSÉ, grille inerte : |div|*h moyen %.3e m/s, max %.3e m/s sur %u cellules "
@@ -147,7 +147,7 @@ static void ControleConservation() {
 	// Une bulle posée UNE fois, au centre. Aucune source ensuite : « aucune
 	// source » est une condition du contrôle, pas un détail de montage.
 	g.EmitSphere({0.2f, 0.2f, 0.2f}, 0.06f, 1.f, 0.f, 0.f);
-	const float32 masse0 = g.TotalMass();
+	const float32 mass0 = g.TotalMass();
 
 	const float32 dt = 1.f / 120.f;
 	const uint32 pas = 200;
@@ -156,20 +156,20 @@ static void ControleConservation() {
 	// Elle ne rend AUCUN verdict : elle dit d'où l'on part. Et elle tourne dans la
 	// MÊME course du banc que le verdict — un chiffre et ce à quoi on le compare ne
 	// valent que s'ils viennent du même endroit.
-	float32 divS = 0.f, paroiS = 0.f;
+	float32 divS = 0.f, wallS = 0.f;
 	for (uint32 s = 0; s < pas; ++s) {
 		// Le champ est RÉ-IMPOSÉ à chaque pas : l'advection de la vitesse le
 		// perturberait sinon, et on mesurerait sa dérive au lieu de mesurer le
 		// bilan de masse. (Les parois restent étanches dans tous les cas.)
-		PoserChampSansDivergence(g, p);
+		SetDivergenceFreeField(g, p);
 		g.Step(dt);
 		if (g.Stats().divAfterMean > divS)
 			divS = g.Stats().divAfterMean;
-		const float32 paroi = g.WallLayerMass();
-		if (paroi > paroiS)
-			paroiS = paroi;
+		const float32 wall = g.WallLayerMass();
+		if (wall > wallS)
+			wallS = wall;
 	}
-	const float32 deriveSemi = (masse0 > 0.f) ? ProbeAbs(g.TotalMass() - masse0) / masse0 : 1.f;
+	const float32 semiDrift = (mass0 > 0.f) ? ProbeAbs(g.TotalMass() - mass0) / mass0 : 1.f;
 
 	// ── COURSE 2 : LE SCHÉMA EN FLUX — c'est LUI qui est jugé ───────────────
 	NkFluidGridParams q = p;
@@ -180,7 +180,7 @@ static void ControleConservation() {
 		return;
 	}
 	gf.EmitSphere({0.2f, 0.2f, 0.2f}, 0.06f, 1.f, 0.f, 0.f);
-	const float32 masseF0 = gf.TotalMass();
+	const float32 massF0 = gf.TotalMass();
 
 	// On garde le champ INITIAL : sans lui, impossible de savoir si le champ a
 	// seulement BOUGÉ — et une masse conservée parce que RIEN n'a été transporté
@@ -194,26 +194,26 @@ static void ControleConservation() {
 			dInit[i] = d0[i];
 	}
 
-	float32 divF = 0.f, paroiF = 0.f, cflF = 0.f;
-	uint32 sousPasF = 0;
+	float32 divF = 0.f, wallF = 0.f, cflF = 0.f;
+	uint32 substepsF = 0;
 	bool capF = false;
 	for (uint32 s = 0; s < pas; ++s) {
-		PoserChampSansDivergence(gf, q);
+		SetDivergenceFreeField(gf, q);
 		gf.Step(dt);
 		if (gf.Stats().divAfterMean > divF)
 			divF = gf.Stats().divAfterMean;
-		const float32 paroi = gf.WallLayerMass();
-		if (paroi > paroiF)
-			paroiF = paroi;
+		const float32 wall = gf.WallLayerMass();
+		if (wall > wallF)
+			wallF = wall;
 		if (gf.Stats().advectCFL > cflF)
 			cflF = gf.Stats().advectCFL;
-		if (gf.Stats().advectSubsteps > sousPasF)
-			sousPasF = gf.Stats().advectSubsteps;
+		if (gf.Stats().advectSubsteps > substepsF)
+			substepsF = gf.Stats().advectSubsteps;
 		if (gf.Stats().advectSubstepCapHit)
 			capF = true;
 	}
-	const float32 masseF1 = gf.TotalMass();
-	const float32 deriveFlux = (masseF0 > 0.f) ? ProbeAbs(masseF1 - masseF0) / masseF0 : 1.f;
+	const float32 massF1 = gf.TotalMass();
+	const float32 fluxDrift = (massF0 > 0.f) ? ProbeAbs(massF1 - massF0) / massF0 : 1.f;
 
 	// ── (f1b) GARDE : LE CHAMP A-T-IL SEULEMENT BOUGÉ ? ─────────────────────
 	// ⚠️ Sans elle, (f1) serait VERT pour la pire des raisons : une masse conservée
@@ -233,7 +233,7 @@ static void ControleConservation() {
 					l1 += (float64)ProbeAbs(dfin[id] - dInit[id]);
 				}
 		const float32 h3 = gf.CellSize() * gf.CellSize() * gf.CellSize();
-		const float32 bouge = (masseF0 > 0.f) ? (float32)(l1 * (float64)h3) / masseF0 : 0.f;
+		const float32 bouge = (massF0 > 0.f) ? (float32)(l1 * (float64)h3) / massF0 : 0.f;
 		snprintf(buf, sizeof(buf),
 				 "variation L1 du champ = %.2f %% de la masse initiale (exigé > 5 %%) — sans cette garde, "
 				 "« la masse se conserve » serait VRAI d'un schéma qui ne transporte RIEN, et (f1) serait "
@@ -244,15 +244,15 @@ static void ControleConservation() {
 
 	printf("    RÉFÉRENCE (aucun verdict) — semi-lagrangien sur le MÊME montage : dérive %.3e ;\n"
 		   "    |div|*h max %.3e m/s ; masse paroi %.3e\n",
-		   (double)deriveSemi, (double)divS, (double)paroiS);
+		   (double)semiDrift, (double)divS, (double)wallS);
 
 	snprintf(buf, sizeof(buf),
 			 "masse %.9f -> %.9f, dérive relative %.3e sur %u pas (seuil %.0e) ; CFL max %.3f, %u sous-pas%s ; "
 			 "|div|*h max APRÈS advection de la vitesse %.3e m/s (le champ POSÉ est à divergence nulle — "
 			 "c'est la GARDE ci-dessus) ; masse paroi %.3e ; le SEMI-LAGRANGIEN, lui, dérive de %.3e",
-			 (double)masseF0, (double)masseF1, (double)deriveFlux, pas, (double)kSeuilDerive, (double)cflF,
-			 sousPasF, capF ? " (BORNE ATTEINTE)" : "", (double)divF, (double)paroiF, (double)deriveSemi);
-	ProbeCheck(deriveFlux < kSeuilDerive, "(f1) la masse se conserve à l'epsilon machine", buf);
+			 (double)massF0, (double)massF1, (double)fluxDrift, pas, (double)kDriftThreshold, (double)cflF,
+			 substepsF, capF ? " (BORNE ATTEINTE)" : "", (double)divF, (double)wallF, (double)semiDrift);
+	ProbeCheck(fluxDrift < kDriftThreshold, "(f1) la masse se conserve à l'epsilon machine", buf);
 }
 
 // =============================================================================
@@ -281,50 +281,50 @@ static void ControleConservation() {
 // AUTREMENT DIT : JE PRÉDIS QUE LE PREMIER ORDRE NU ÉCHOUE (f2). Si la mesure me
 // contredit, tant mieux, et c'est elle qui gagne.
 // =============================================================================
-struct ResultatPrix {
-		float32 enstrophieMoy = 0.f, vorticiteMoy = 0.f, concentration = 0.f;
-		float32 rayon = 0.f, masseTranche = 0.f, hauteurBary = 0.f;
-		float32 deriveMasse = 0.f, paroiMax = 0.f;
+struct PriceResult {
+		float32 enstrophyAvg = 0.f, meanVorticity = 0.f, concentration = 0.f;
+		float32 radius = 0.f, sliceMass = 0.f, baryHeight = 0.f;
+		float32 massDrift = 0.f, maxWall = 0.f;
 		float32 cflMax = 0.f, msParPas = 0.f, vmax = 0.f, tmax = 0.f;
-		uint32 sousPasMax = 1, nan = 0, cellulesStrictes = 0;
-		bool capHit = false, rayonValide = false;
+		uint32 maxSubsteps = 1, nan = 0, strictCells = 0;
+		bool capHit = false, validRadius = false;
 		// ⚠️ AJOUT DU 13/09, pour l'ORDRE SUPÉRIEUR. La densité MINIMALE est le seul
 		// détecteur qui sépare « conservatif » de « juste » : un schéma d'ordre 2
 		// non limité conserve la masse EXACTEMENT tout en fabriquant des valeurs
 		// NÉGATIVES (Godunov). Elle vaut 0,000e+00 EXACTEMENT sur tout schéma
 		// monotone — un zéro qui ne serait jamais autre chose ne prouverait rien,
 		// et c'est le mode `Aucun` qui prouve qu'il sait l'être.
-		float32 densiteMin = 0.f;
+		float32 minDensity = 0.f;
 		// ⚠️ AJOUT DU 13/09, pour l'ENQUÊTE (i). La masse de fumée FINALE et la
 		// CHALEUR TOTALE, somme (T − T_ambiante)·h^3 sur l'intérieur. Deux schémas
 		// dont les Tmax sont dans un rapport de 3 peuvent porter la MÊME chaleur :
 		// alors la différence est une CONCENTRATION, pas une perte. Sans cette
 		// seconde grandeur, on ne saurait pas laquelle des deux on regarde.
-		float32 masseFinale = 0.f, chaleurTotale = 0.f;
+		float32 finalMass = 0.f, totalHeat = 0.f;
 		// ⚠️ AJOUT DU 13/09, pour le CONTRÔLE NÉGATIF (j1b). « La masse est
 		// constante » ne se lit PAS sur la valeur finale : une masse qui monte puis
 		// redescend rendrait exactement la même. On borne donc la course entière.
-		float32 masseMin = 1.0e30f, masseMax = -1.0e30f;
+		float32 minMass = 1.0e30f, maxMass = -1.0e30f;
 		// Même raison pour la CHALEUR, en (k1b) : « H est constante » se lit sur la
 		// course ENTIÈRE, jamais sur la seule valeur finale.
-		float32 chaleurMin = 1.0e30f, chaleurMax = -1.0e30f;
+		float32 minHeat = 1.0e30f, maxHeat = -1.0e30f;
 };
 
 // La chaleur au-dessus de l'ambiante, intégrée sur l'INTÉRIEUR (K·m^3).
-static float32 ChaleurTotale(const NkFluidGrid &g, float32 ambiante) {
+static float32 TotalHeat(const NkFluidGrid &g, float32 ambient) {
 	const float32 *T = g.Temperature();
 	const float32 h3 = g.CellSize() * g.CellSize() * g.CellSize();
 	float64 s = 0.0;
 	for (uint32 k = 1; k <= g.Nz(); ++k)
 		for (uint32 j = 1; j <= g.Ny(); ++j)
 			for (uint32 i = 1; i <= g.Nx(); ++i)
-				s += (float64)(T[g.Idx(i, j, k)] - ambiante);
+				s += (float64)(T[g.Idx(i, j, k)] - ambient);
 	return (float32)(s * (float64)h3);
 }
 
 // La densité la plus basse de l'INTÉRIEUR. Les fantômes sont exclus : ils sont
 // une recopie du bord, pas un état du fluide.
-static float32 DensiteMinimale(const NkFluidGrid &g) {
+static float32 MinimumDensity(const NkFluidGrid &g) {
 	const float32 *d = g.Density();
 	float32 mn = 1.0e30f;
 	for (uint32 k = 1; k <= g.Nz(); ++k)
@@ -338,14 +338,14 @@ static float32 DensiteMinimale(const NkFluidGrid &g) {
 }
 
 // Les compteurs communs à toutes les scènes, relevés à chaque pas.
-static void RelevePas(const NkFluidGrid &g, ResultatPrix &r, float64 &ensSum, float64 &vortSum, float64 &msSum) {
+static void StepSurvey(const NkFluidGrid &g, PriceResult &r, float64 &ensSum, float64 &vortSum, float64 &msSum) {
 	ensSum += (float64)g.Stats().enstrophy;
 	vortSum += (float64)g.Stats().vorticityMean;
 	msSum += (float64)g.Stats().ms;
 	if (g.Stats().advectCFL > r.cflMax)
 		r.cflMax = g.Stats().advectCFL;
-	if (g.Stats().advectSubsteps > r.sousPasMax)
-		r.sousPasMax = g.Stats().advectSubsteps;
+	if (g.Stats().advectSubsteps > r.maxSubsteps)
+		r.maxSubsteps = g.Stats().advectSubsteps;
 	if (g.Stats().advectSubstepCapHit)
 		r.capHit = true;
 	if (g.Stats().maxSpeed > r.vmax)
@@ -358,9 +358,9 @@ static void RelevePas(const NkFluidGrid &g, ResultatPrix &r, float64 &ensSum, fl
 // ── SCÈNE P : le panache établi. C'est ICI que le détail se paie. ───────────
 // Montage identique à la course A du palier ④ (source continue, epsilon = 0),
 // pour que les chiffres soient comparables aux références du 12/09.
-static ResultatPrix ScenePanache(bool flux, uint32 pas,
-								 NkFluidFluxLimiter lim = NkFluidFluxLimiter::NK_FluidFluxLimiter_Ordre_1) {
-	ResultatPrix r;
+static PriceResult PlumeScene(bool stream, uint32 pas,
+								 NkFluidFluxLimiter lim = NkFluidFluxLimiter::NK_FluidFluxLimiter_Order_1) {
+	PriceResult r;
 	NkFluidGridParams p;
 	p.boundsMin = {-0.35f, 0.f, -0.35f};
 	p.boundsMax = {0.35f, 1.4f, 0.35f};
@@ -369,7 +369,7 @@ static ResultatPrix ScenePanache(bool flux, uint32 pas,
 	p.pressureIterations = 400;
 	p.densityDissipation = 0.f;
 	p.temperatureDissipation = 0.f;
-	p.advectFluxConservative = flux;
+	p.advectFluxConservative = stream;
 	p.advectFluxLimiter = lim;
 	NkFluidGrid g;
 	if (!g.Init(p))
@@ -379,29 +379,29 @@ static ResultatPrix ScenePanache(bool flux, uint32 pas,
 	for (uint32 s = 0; s < pas; ++s) {
 		g.EmitSphere({0.f, 0.06f, 0.f}, 0.05f, 4.f * dt, 1400.f * dt, 0.f);
 		g.Step(dt);
-		RelevePas(g, r, ensSum, vortSum, msSum);
+		StepSurvey(g, r, ensSum, vortSum, msSum);
 	}
-	r.enstrophieMoy = (float32)(ensSum / (float64)pas);
-	r.vorticiteMoy = (float32)(vortSum / (float64)pas);
+	r.enstrophyAvg = (float32)(ensSum / (float64)pas);
+	r.meanVorticity = (float32)(vortSum / (float64)pas);
 	r.msParPas = (float32)(msSum / (float64)pas);
-	r.cellulesStrictes = g.Stats().cellsStrict;
-	uint32 rangee = 0;
-	r.rayonValide = g.PlumeRadius(0.60f, r.rayon, r.masseTranche, rangee);
+	r.strictCells = g.Stats().cellsStrict;
+	uint32 row = 0;
+	r.validRadius = g.PlumeRadius(0.60f, r.radius, r.sliceMass, row);
 	NkVec3f c;
 	if (g.DensityCentroid(c))
-		r.hauteurBary = c.y;
+		r.baryHeight = c.y;
 	// P = rms(|omega|) / moy(|omega|) : la CONCENTRATION, qui ne dépend pas de
 	// l'échelle de l'écoulement — la seule grandeur comparable entre deux schémas
 	// qui ne produisent pas le même panache.
-	const float32 V = (float32)r.cellulesStrictes * 0.025f * 0.025f * 0.025f;
-	if (V > 0.f && r.vorticiteMoy > 0.f)
-		r.concentration = NkSqrt(r.enstrophieMoy / V) / r.vorticiteMoy;
+	const float32 V = (float32)r.strictCells * 0.025f * 0.025f * 0.025f;
+	if (V > 0.f && r.meanVorticity > 0.f)
+		r.concentration = NkSqrt(r.enstrophyAvg / V) / r.meanVorticity;
 	return r;
 }
 
 // ── SCÈNE A : la MASSE, le but du lot. Bulle posée, aucune source. ──────────
-static ResultatPrix SceneMasse(bool flux, NkFluidFluxLimiter lim = NkFluidFluxLimiter::NK_FluidFluxLimiter_Ordre_1) {
-	ResultatPrix r;
+static PriceResult MassScene(bool stream, NkFluidFluxLimiter lim = NkFluidFluxLimiter::NK_FluidFluxLimiter_Order_1) {
+	PriceResult r;
 	NkFluidGridParams p;
 	p.boundsMin = {-0.3f, 0.f, -0.3f};
 	p.boundsMax = {0.3f, 1.8f, 0.3f};
@@ -410,7 +410,7 @@ static ResultatPrix SceneMasse(bool flux, NkFluidFluxLimiter lim = NkFluidFluxLi
 	p.temperatureDissipation = 0.f;
 	p.pressureIterations = 600;
 	p.pressureTolerance = 1.0e-5f;
-	p.advectFluxConservative = flux;
+	p.advectFluxConservative = stream;
 	p.advectFluxLimiter = lim;
 	NkFluidGrid g;
 	if (!g.Init(p))
@@ -421,14 +421,14 @@ static ResultatPrix SceneMasse(bool flux, NkFluidFluxLimiter lim = NkFluidFluxLi
 	float64 ensSum = 0.0, vortSum = 0.0, msSum = 0.0;
 	for (uint32 s = 0; s < 500; ++s) {
 		g.Step(dt);
-		RelevePas(g, r, ensSum, vortSum, msSum);
-		const float32 paroi = g.WallLayerMass();
-		if (paroi > r.paroiMax)
-			r.paroiMax = paroi;
+		StepSurvey(g, r, ensSum, vortSum, msSum);
+		const float32 wall = g.WallLayerMass();
+		if (wall > r.maxWall)
+			r.maxWall = wall;
 	}
 	r.msParPas = (float32)(msSum / 500.0);
-	r.deriveMasse = (m0 > 0.f) ? (g.TotalMass() - m0) / m0 : 1.f;
-	r.densiteMin = DensiteMinimale(g);
+	r.massDrift = (m0 > 0.f) ? (g.TotalMass() - m0) / m0 : 1.f;
+	r.minDensity = MinimumDensity(g);
 	return r;
 }
 
@@ -439,7 +439,7 @@ static ResultatPrix SceneMasse(bool flux, NkFluidFluxLimiter lim = NkFluidFluxLi
 // sa référence aurait suivi son erreur. C'est le pire mode de panne d'un banc :
 // l'instrument et la chose mesurée qui dérivent ENSEMBLE.
 // La scène les lit, le comptage à la main les lit : ils ne peuvent plus diverger.
-static const float64 kSceneEDebitMasse = 6.0; // unités de densité par seconde
+static const float64 kSceneEMassRate = 6.0; // unités de densité par seconde
 // ⚠️ RE-RÉGLÉ le 13/09 par (p2) : 900 -> 7200 K/s (x8). La règle était écrite AVANT
 // la course — « le PLUS PETIT débit dont Tmax tombe dans [1350 ; 1650] K » — et
 // l'échelle mesurée donne 1212,0 K à x6 (hors bande) et 1406,1 K à x8 (dedans).
@@ -447,38 +447,38 @@ static const float64 kSceneEDebitMasse = 6.0; // unités de densité par seconde
 // d'hydrocarbure (Drysdale) ; voir § 15 de PLAN_ORDRE_SUPERIEUR.md.
 // ⚠️ LE LEVIER EST LE DÉBIT D'INJECTION, JAMAIS UN FACTEUR SUR T : tirer sur la
 // grandeur qu'on mesure reviendrait à écrire la réponse.
-static const float64 kSceneEDebitChaleur = 7200.0; // K par seconde
+static const float64 kSceneEHeatRate = 7200.0; // K par seconde
 // La valeur d'AVANT le re-réglage, gardée pour que l'échelle de (p2) reste
 // REJOUABLE à l'identique : une échelle calée sur la valeur retenue mesurerait
 // autre chose à chaque re-réglage, et la course publiée cesserait d'être
 // comparable à celle d'hier.
-static const float64 kDebitAvantReglage = 900.0;
+static const float64 kRateBeforeTuning = 900.0;
 
 // ── SCÈNE E : celle de (e) — LA SEULE où le sous-cyclage MORD vraiment ──────
 // vmax y monte à 7,782 m/s : à dt = 1/60 et h = 0,02, CFL vaut ~6,5.
 //
-// `cibleCFL` : 0 laisse le défaut du solveur. ⚠️ CETTE CIBLE EST DANS LES UNITÉS
+// `cflTarget` : 0 laisse le défaut du solveur. ⚠️ CETTE CIBLE EST DANS LES UNITÉS
 // DU BANC, PAS DANS CELLES DE LA THÉORIE — voir la définition portée par
 // `NkFluidGridParams::advectCFLTarget`. La rupture mesurée en (g1) est à 1,2433
 // dans CES unités, pas à 1,0.
 // `alpha` : < 0 laisse le défaut de la scène (0,3). 0 COUPE le poids de la fumée
 // — c'est le seul paramètre que fait varier l'enquête (i) du § 9 du plan.
-// `injectionUnique` : n'émet QU'AU PREMIER pas. `dissipDensite` : < 0 laisse le
+// `injectionUnique` : n'émet QU'AU PREMIER pas. `densityDissip` : < 0 laisse le
 // défaut de la scène (0,2). Les deux servent au contrôle négatif (j1b), où
 // l'attendu analytique devient EXACT au lieu d'approché.
-static ResultatPrix SceneDixSecondes(bool flux, float32 cibleCFL = 0.f,
-									 NkFluidFluxLimiter lim = NkFluidFluxLimiter::NK_FluidFluxLimiter_Ordre_1, float32 alpha = -1.f,
-									 bool injectionUnique = false, float32 dissipDensite = -1.f,
-									 float32 dissipTemp = -1.f, float64 debitChaleur = -1.0,
-									 float64 debitMasse = -1.0) {
+static PriceResult TenSecondScene(bool stream, float32 cflTarget = 0.f,
+									 NkFluidFluxLimiter lim = NkFluidFluxLimiter::NK_FluidFluxLimiter_Order_1, float32 alpha = -1.f,
+									 bool injectionUnique = false, float32 densityDissip = -1.f,
+									 float32 dissipTemp = -1.f, float64 heatRate = -1.0,
+									 float64 massRate = -1.0) {
 	// < 0 : le débit NOMMÉ de la scène. >= 0 : la valeur imposée, y compris ZÉRO —
 	// c'est le contrôle négatif de (p2), et il doit pouvoir demander exactement 0.
-	const float64 debitT = (debitChaleur >= 0.0) ? debitChaleur : kSceneEDebitChaleur;
+	const float64 tempRate = (heatRate >= 0.0) ? heatRate : kSceneEHeatRate;
 	// Le débit de MASSE, lui, sert à ISOLER la cause du rouge de (p2-) : sans masse
 	// injectée il n'y a pas de poussée, donc pas d'écoulement, donc pas de
 	// divergence résiduelle — et le seul suspect restant serait l'arithmétique.
-	const float64 debitM = (debitMasse >= 0.0) ? debitMasse : kSceneEDebitMasse;
-	ResultatPrix r;
+	const float64 massRateShort = (massRate >= 0.0) ? massRate : kSceneEMassRate;
+	PriceResult r;
 	NkFluidGridParams p;
 	p.boundsMin = {-0.25f, 0.f, -0.25f};
 	p.boundsMax = {0.25f, 1.f, 0.25f};
@@ -486,16 +486,16 @@ static ResultatPrix SceneDixSecondes(bool flux, float32 cibleCFL = 0.f,
 	p.densityDissipation = 0.2f;
 	p.temperatureDissipation = 0.5f;
 	p.buoyancyAlpha = 0.3f;
-	p.advectFluxConservative = flux;
+	p.advectFluxConservative = stream;
 	p.advectFluxLimiter = lim;
 	if (alpha >= 0.f)
 		p.buoyancyAlpha = alpha;
-	if (dissipDensite >= 0.f)
-		p.densityDissipation = dissipDensite;
+	if (densityDissip >= 0.f)
+		p.densityDissipation = densityDissip;
 	if (dissipTemp >= 0.f)
 		p.temperatureDissipation = dissipTemp;
-	if (cibleCFL > 0.f)
-		p.advectCFLTarget = cibleCFL;
+	if (cflTarget > 0.f)
+		p.advectCFLTarget = cflTarget;
 	NkFluidGrid g;
 	if (!g.Init(p))
 		return r;
@@ -503,31 +503,31 @@ static ResultatPrix SceneDixSecondes(bool flux, float32 cibleCFL = 0.f,
 	float64 ensSum = 0.0, vortSum = 0.0, msSum = 0.0;
 	for (uint32 s = 0; s < 600; ++s) {
 		if (!injectionUnique || s == 0)
-			g.EmitSphere({0.f, 0.05f, 0.f}, 0.05f, (float32)(debitM * (float64)dt),
-						 (float32)(debitT * (float64)dt), 0.f);
+			g.EmitSphere({0.f, 0.05f, 0.f}, 0.05f, (float32)(massRateShort * (float64)dt),
+						 (float32)(tempRate * (float64)dt), 0.f);
 		g.Step(dt);
-		RelevePas(g, r, ensSum, vortSum, msSum);
+		StepSurvey(g, r, ensSum, vortSum, msSum);
 		// La masse APRÈS chaque pas, pour (j1b) : « constante au dernier chiffre »
 		// ne se lit pas sur la valeur finale, il faut la borne sur TOUTE la course.
 		const float32 m = g.Stats().mass;
-		if (m < r.masseMin)
-			r.masseMin = m;
-		if (m > r.masseMax)
-			r.masseMax = m;
+		if (m < r.minMass)
+			r.minMass = m;
+		if (m > r.maxMass)
+			r.maxMass = m;
 		const float32 q = g.Stats().heat;
-		if (q < r.chaleurMin)
-			r.chaleurMin = q;
-		if (q > r.chaleurMax)
-			r.chaleurMax = q;
+		if (q < r.minHeat)
+			r.minHeat = q;
+		if (q > r.maxHeat)
+			r.maxHeat = q;
 	}
-	r.enstrophieMoy = (float32)(ensSum / 600.0);
+	r.enstrophyAvg = (float32)(ensSum / 600.0);
 	r.msParPas = (float32)(msSum / 600.0);
-	r.densiteMin = DensiteMinimale(g);
-	r.masseFinale = g.TotalMass();
-	r.chaleurTotale = ChaleurTotale(g, p.ambientTemperature);
+	r.minDensity = MinimumDensity(g);
+	r.finalMass = g.TotalMass();
+	r.totalHeat = TotalHeat(g, p.ambientTemperature);
 	NkVec3f c;
 	if (g.DensityCentroid(c))
-		r.hauteurBary = c.y;
+		r.baryHeight = c.y;
 	return r;
 }
 
@@ -558,15 +558,15 @@ static ResultatPrix SceneDixSecondes(bool flux, float32 cibleCFL = 0.f,
 // J'attends donc un dernier dt sain juste SOUS CFL = 1, et un premier dt cassé
 // juste AU-DESSUS.
 // =============================================================================
-struct EtatStabilite {
+struct StabilityState {
 		float32 cflMax = 0.f, dMin = 0.f, dMax = 0.f;
-		uint32 nan = 0, sousPasMax = 1;
+		uint32 nan = 0, maxSubsteps = 1;
 		bool casse = false;
 };
 
-static EtatStabilite CourseStabilite(float32 dt, uint32 maxSousPas, uint32 pas,
-									 NkFluidFluxLimiter lim = NkFluidFluxLimiter::NK_FluidFluxLimiter_Ordre_1) {
-	EtatStabilite e;
+static StabilityState StabilityRun(float32 dt, uint32 maxSubsteps, uint32 pas,
+									 NkFluidFluxLimiter lim = NkFluidFluxLimiter::NK_FluidFluxLimiter_Order_1) {
+	StabilityState e;
 	NkFluidGridParams p;
 	p.boundsMin = {0.f, 0.f, 0.f};
 	p.boundsMax = {0.4f, 0.4f, 0.4f};
@@ -577,19 +577,19 @@ static EtatStabilite CourseStabilite(float32 dt, uint32 maxSousPas, uint32 pas,
 	p.temperatureDissipation = 0.f;
 	p.advectFluxConservative = true;
 	p.advectFluxLimiter = lim;
-	p.advectMaxSubsteps = maxSousPas; // 1 = FILET COUPÉ
+	p.advectMaxSubsteps = maxSubsteps; // 1 = FILET COUPÉ
 	NkFluidGrid g;
 	if (!g.Init(p))
 		return e;
 	g.EmitSphere({0.2f, 0.2f, 0.2f}, 0.06f, 1.f, 0.f, 0.f);
 
 	for (uint32 s = 0; s < pas; ++s) {
-		PoserChampSansDivergence(g, p);
+		SetDivergenceFreeField(g, p);
 		g.Step(dt);
 		if (g.Stats().advectCFL > e.cflMax)
 			e.cflMax = g.Stats().advectCFL;
-		if (g.Stats().advectSubsteps > e.sousPasMax)
-			e.sousPasMax = g.Stats().advectSubsteps;
+		if (g.Stats().advectSubsteps > e.maxSubsteps)
+			e.maxSubsteps = g.Stats().advectSubsteps;
 		e.nan += g.Stats().nanCount;
 	}
 	// Densités extrêmes sur l'INTÉRIEUR : c'est le sous-dépassement qui signale
@@ -610,7 +610,7 @@ static EtatStabilite CourseStabilite(float32 dt, uint32 maxSousPas, uint32 pas,
 	return e;
 }
 
-void EnqueteStabilite() {
+void ProbeStability() {
 	printf("\n=== (f3) LA STABILITÉ — le schéma CHANGE DE NATURE, et on la NOMME ===\n");
 	printf("    Le semi-lagrangien est INCONDITIONNELLEMENT stable ; le flux ne l'est pas.\n");
 	printf("    ⚠️ Le FILET est COUPÉ ici (advectMaxSubsteps = 1) : avec le sous-cyclage, le\n");
@@ -630,19 +630,19 @@ void EnqueteStabilite() {
 	const float32 dts[13] = {1.f / 120.f, 1.f / 60.f, 1.f / 40.f, 1.f / 30.f, 1.f / 25.f,
 							 1.f / 20.f,  1.f / 16.f, 1.f / 14.f, 1.f / 12.f, 1.f / 11.f,
 							 1.f / 10.f,  1.f / 8.f,  1.f / 6.f};
-	float32 dernierSain = 0.f, premierCasse = 0.f;
-	float32 dtDernierSain = 0.f, dtPremierCasse = 0.f;
+	float32 lastHealthy = 0.f, firstBroken = 0.f;
+	float32 dtLastHealthy = 0.f, dtFirstBroken = 0.f;
 	for (uint32 c = 0; c < 13; ++c) {
-		const EtatStabilite e = CourseStabilite(dts[c], 1u, 100u);
+		const StabilityState e = StabilityRun(dts[c], 1u, 100u);
 		printf("      1/%-6.0f  %8.3f   %+.3e    %+.3e   %3u   %s\n", (double)(1.f / dts[c]), (double)e.cflMax,
 			   (double)e.dMin, (double)e.dMax, e.nan, e.casse ? "CASSE" : "sain");
 		fflush(stdout);
 		if (!e.casse) {
-			dernierSain = e.cflMax;
-			dtDernierSain = dts[c];
-		} else if (premierCasse == 0.f) {
-			premierCasse = e.cflMax;
-			dtPremierCasse = dts[c];
+			lastHealthy = e.cflMax;
+			dtLastHealthy = dts[c];
+		} else if (firstBroken == 0.f) {
+			firstBroken = e.cflMax;
+			dtFirstBroken = dts[c];
 		}
 	}
 
@@ -651,23 +651,23 @@ void EnqueteStabilite() {
 			 "dernier dt SAIN : 1/%.0f s a CFL %.3f ; premier dt CASSE : 1/%.0f s a CFL %.3f. La condition "
 			 "attendue est CFL <= 1, et la rupture tombe bien dans son voisinage — NOMMEE, c'est une "
 			 "propriete connue du schema ; TUE, c'eut ete une regression de robustesse",
-			 (double)(dtDernierSain > 0.f ? 1.f / dtDernierSain : 0.f), (double)dernierSain,
-			 (double)(dtPremierCasse > 0.f ? 1.f / dtPremierCasse : 0.f), (double)premierCasse);
-	ProbeCheck(dernierSain >= 0.8f && premierCasse > 0.f && premierCasse <= 2.5f,
+			 (double)(dtLastHealthy > 0.f ? 1.f / dtLastHealthy : 0.f), (double)lastHealthy,
+			 (double)(dtFirstBroken > 0.f ? 1.f / dtFirstBroken : 0.f), (double)firstBroken);
+	ProbeCheck(lastHealthy >= 0.8f && firstBroken > 0.f && firstBroken <= 2.5f,
 			   "(f3) la rupture tombe au VOISINAGE de CFL = 1", buf);
 
 	// ── (f3b) LE FILET : le MÊME dt, avec le sous-cyclage ───────────────────
 	// Sans ce contrôle, (f3) dirait « ça casse » sans jamais prouver que la parade
 	// fonctionne. C'est lui qui justifie le sous-cyclage.
-	if (dtPremierCasse > 0.f) {
-		const EtatStabilite avecFilet = CourseStabilite(dtPremierCasse, 64u, 100u);
+	if (dtFirstBroken > 0.f) {
+		const StabilityState withNet = StabilityRun(dtFirstBroken, 64u, 100u);
 		snprintf(buf, sizeof(buf),
 				 "au MEME dt (1/%.0f s) qui cassait sans filet : CFL %.3f decoupe en %u sous-pas, densite "
 				 "min %+.3e, %u NaN -> %s. Le sous-cyclage n'est donc pas un contournement : c'est la "
 				 "parade, et elle est MESUREE",
-				 (double)(1.f / dtPremierCasse), (double)avecFilet.cflMax, avecFilet.sousPasMax,
-				 (double)avecFilet.dMin, avecFilet.nan, avecFilet.casse ? "CASSE ENCORE" : "SAIN");
-		ProbeCheck(!avecFilet.casse, "(f3b) LE FILET tient : le sous-cyclage rattrape le dt qui cassait", buf);
+				 (double)(1.f / dtFirstBroken), (double)withNet.cflMax, withNet.maxSubsteps,
+				 (double)withNet.dMin, withNet.nan, withNet.casse ? "CASSE ENCORE" : "SAIN");
+		ProbeCheck(!withNet.casse, "(f3b) LE FILET tient : le sous-cyclage rattrape le dt qui cassait", buf);
 	} else {
 		ProbeCheck(false, "(f3b) LE FILET n'a pas pu etre eprouve",
 				   "aucun dt du balayage n'a casse : le balayage ne monte pas assez haut, et (f3) ne "
@@ -702,7 +702,7 @@ void EnqueteStabilite() {
 // au-dessus de 1 dans MES unites. J'attends l'encadrement quelque part entre
 // 1,077 et 1,353, et je ne pretends pas savoir ou : c'est la question posee.
 // =============================================================================
-void EnqueteRuptureFine() {
+void ProbeFineBreak() {
 	printf("\n=== (g1) RESSERRER LA RUPTURE PAR DICHOTOMIE ===\n");
 	printf("    (f3) laissait la rupture ENTRE CFL 1,077 (sain) et 1,353 (casse), sans savoir\n");
 	printf("    ou. On ne choisit pas une marge de securite contre une borne qu'on n'a pas.\n");
@@ -714,22 +714,22 @@ void EnqueteRuptureFine() {
 	printf("    SORTANTS -- il SURESTIME. Je n'affirme pas ou, entre 1,077 et 1,353.\n");
 	char buf[520];
 
-	float32 dtSain = 1.f / 10.f;  // (f3) : CFL 1,077, sain
+	float32 dtHealthy = 1.f / 10.f;  // (f3) : CFL 1,077, sain
 	float32 dtCasse = 1.f / 8.f;  // (f3) : CFL 1,353, casse
 
 	// ── GARDE : l'encadrement de depart EST-IL un encadrement ? ─────────────
 	// Une dichotomie lancee sur des bornes qui ne se comportent pas comme annonce
 	// convergerait proprement vers un nombre FAUX. On le verifie au lieu de
 	// reprendre (f3) sur parole.
-	const EtatStabilite bas0 = CourseStabilite(dtSain, 1u, 100u);
-	const EtatStabilite haut0 = CourseStabilite(dtCasse, 1u, 100u);
+	const StabilityState bas0 = StabilityRun(dtHealthy, 1u, 100u);
+	const StabilityState top0 = StabilityRun(dtCasse, 1u, 100u);
 	snprintf(buf, sizeof(buf),
 			 "borne basse 1/10 s : CFL %.3f, densite min %+.3e -> %s ; borne haute 1/8 s : CFL %.3f, "
 			 "densite min %+.3e -> %s. Une dichotomie lancee sur un faux encadrement convergerait "
 			 "proprement vers un nombre FAUX",
-			 (double)bas0.cflMax, (double)bas0.dMin, bas0.casse ? "CASSE" : "sain", (double)haut0.cflMax,
-			 (double)haut0.dMin, haut0.casse ? "CASSE" : "sain");
-	ProbeCheck(!bas0.casse && haut0.casse, "(g1) GARDE : l'encadrement de depart EST un encadrement", buf);
+			 (double)bas0.cflMax, (double)bas0.dMin, bas0.casse ? "CASSE" : "sain", (double)top0.cflMax,
+			 (double)top0.dMin, top0.casse ? "CASSE" : "sain");
+	ProbeCheck(!bas0.casse && top0.casse, "(g1) GARDE : l'encadrement de depart EST un encadrement", buf);
 	// ⚠️ L'encadrement est INVALIDE si la borne basse CASSE, ou si la borne haute NE
 	// CASSE PAS. Un premier jet écrivait `bas0.casse || haut0.casse` — qui sortait
 	// dès que la borne haute cassait, c'est-à-dire dans le cas NORMAL, puisque
@@ -737,39 +737,39 @@ void EnqueteRuptureFine() {
 	// un bilan VERT à UN SEUL contrôle. Un bilan vert qui ne prouve rien est
 	// exactement ce que ce banc traque, et il était dans ma propre garde.
 	// Le cas dégradé ROUGIT donc explicitement, au lieu de sortir en silence.
-	if (bas0.casse || !haut0.casse) {
+	if (bas0.casse || !top0.casse) {
 		ProbeCheck(false, "(g1) la rupture est ENCADREE a mieux que 0,01 en CFL",
 				   "l'encadrement de depart est INVALIDE : la dichotomie n'a PAS tourne. Ce controle "
 				   "rougit explicitement plutot que de laisser un bilan vert a un seul controle");
 		return;
 	}
 
-	float32 cflSain = bas0.cflMax, cflCasse = haut0.cflMax;
+	float32 cflHealthy = bas0.cflMax, cflBroken = top0.cflMax;
 	printf("      iter   dt (s)        CFL      densite min    verdict    encadrement CFL\n");
 	const uint32 kIterations = 10; // 2^10 : l'intervalle initial (0,276) divise par 1024
 	for (uint32 it = 0; it < kIterations; ++it) {
-		const float32 dtm = 0.5f * (dtSain + dtCasse);
-		const EtatStabilite e = CourseStabilite(dtm, 1u, 100u);
+		const float32 dtm = 0.5f * (dtHealthy + dtCasse);
+		const StabilityState e = StabilityRun(dtm, 1u, 100u);
 		if (e.casse) {
 			dtCasse = dtm;
-			cflCasse = e.cflMax;
+			cflBroken = e.cflMax;
 		} else {
-			dtSain = dtm;
-			cflSain = e.cflMax;
+			dtHealthy = dtm;
+			cflHealthy = e.cflMax;
 		}
 		printf("      %2u    %.6f   %8.4f   %+.3e    %-7s   [%.4f ; %.4f]\n", it + 1, (double)dtm, (double)e.cflMax,
-			   (double)e.dMin, e.casse ? "CASSE" : "sain", (double)cflSain, (double)cflCasse);
+			   (double)e.dMin, e.casse ? "CASSE" : "sain", (double)cflHealthy, (double)cflBroken);
 		fflush(stdout);
 	}
 
-	const float32 largeur = cflCasse - cflSain;
+	const float32 width = cflBroken - cflHealthy;
 	snprintf(buf, sizeof(buf),
 			 "la rupture est ENTRE CFL %.4f (dernier SAIN, dt = 1/%.2f s) et CFL %.4f (premier CASSE, "
 			 "dt = 1/%.2f s) — largeur %.5f apres %u dichotomies. C'est un ENCADREMENT, pas un point : "
 			 "« environ » n'aurait pas ete une mesure",
-			 (double)cflSain, (double)(1.f / dtSain), (double)cflCasse, (double)(1.f / dtCasse), (double)largeur,
+			 (double)cflHealthy, (double)(1.f / dtHealthy), (double)cflBroken, (double)(1.f / dtCasse), (double)width,
 			 kIterations);
-	ProbeCheck(largeur < 0.01f, "(g1) la rupture est ENCADREE a mieux que 0,01 en CFL", buf);
+	ProbeCheck(width < 0.01f, "(g1) la rupture est ENCADREE a mieux que 0,01 en CFL", buf);
 }
 
 // =============================================================================
@@ -784,7 +784,7 @@ void EnqueteRuptureFine() {
 //
 // ── (g3) LA RÈGLE DE MARGE, ÉCRITE AVANT D'EN CONNAÎTRE LE RÉSULTAT ─────────
 // La cible retenue est la PLUS HAUTE valeur de la grille testée qui reste sous
-//     kMargeSecurite * (borne BASSE de l'encadrement de (g1))
+//     kSafetyMargin * (borne BASSE de l'encadrement de (g1))
 // JUSTIFICATION, et elle ne dépend pas du chiffre que la règle produira : la
 // borne de rupture a été mesurée sur UNE scène (le tourbillon de (f1)). Or le
 // facteur de surestimation de `MaxCFL` DÉPEND DU CHAMP — grand sous fort
@@ -793,17 +793,17 @@ void EnqueteRuptureFine() {
 // PLUS BAS dans ces mêmes unités. 20 % couvrent cette variabilité inter-scènes.
 // C'est une POLITIQUE, pas un nombre choisi pour obtenir la réponse qui arrange.
 // =============================================================================
-static const float32 kMargeSecurite = 0.80f;	   // 20 % sous la borne basse
-static const float32 kRuptureBorneBasse = 1.2433f; // (g1), UNITÉS DU BANC
+static const float32 kSafetyMargin = 0.80f;	   // 20 % sous la borne basse
+static const float32 kBreakLowerBound = 1.2433f; // (g1), UNITÉS DU BANC
 
-void EnqueteCibleSousCyclage() {
+void ProbeSubcyclingTarget() {
 	printf("\n=== (g2) LA COURBE DIFFUSION / CIBLE, puis (g3) LE CHOIX ===\n");
 	printf("    ⚠️ Cibles dans les UNITÉS DU BANC : MaxCFL prend le max des deux faces par axe au\n");
 	printf("    lieu de la somme des flux sortants — il SURESTIME. (g1) a encadré la rupture entre\n");
 	printf("    1,2433 et 1,2436, PAS à 1,0.\n");
 	printf("    RÈGLE DE MARGE, écrite AVANT d'en connaître le résultat : cible = la plus haute de\n");
 	printf("    la grille telle que cible <= %.2f x %.4f = %.4f. Justification indépendante du\n",
-		   (double)kMargeSecurite, (double)kRuptureBorneBasse, (double)(kMargeSecurite * kRuptureBorneBasse));
+		   (double)kSafetyMargin, (double)kBreakLowerBound, (double)(kSafetyMargin * kBreakLowerBound));
 	printf("    résultat : le facteur de surestimation DÉPEND DU CHAMP, donc une borne mesurée sur\n");
 	printf("    UNE scène ne se transporte pas telle quelle sur une autre.\n");
 	printf("    PRÉDICTION : n = ceil(CFL/cible), donc la courbe aura des PALIERS — entre deux\n");
@@ -815,17 +815,17 @@ void EnqueteCibleSousCyclage() {
 	// La RÉFÉRENCE semi-lagrangienne, dans la MÊME course : elle donne le
 	// dénominateur du prix. Un rapport dont le numérateur et le dénominateur
 	// viennent de deux courses différentes ne mesure rien.
-	const ResultatPrix ref = SceneDixSecondes(false);
+	const PriceResult ref = TenSecondScene(false);
 	printf("\n    RÉFÉRENCE semi-lagrangienne (MÊME course) : Tmax %.1f K, vmax %.3f m/s, %.1f ms/pas\n",
 		   (double)ref.tmax, (double)ref.vmax, (double)ref.msParPas);
 
 	const float32 cibles[6] = {0.40f, 0.60f, 0.80f, 0.90f, 1.00f, 1.20f};
-	ResultatPrix res[6];
+	PriceResult res[6];
 	printf("\n      cible   CFL max   sous-pas    Tmax (K)   Tmax/ref   vmax     NaN   ms/pas\n");
 	for (uint32 c = 0; c < 6; ++c) {
-		res[c] = SceneDixSecondes(true, cibles[c]);
+		res[c] = TenSecondScene(true, cibles[c]);
 		printf("      %.2f    %7.3f   %8u   %8.1f   %7.3f   %6.3f   %3u   %6.1f%s\n", (double)cibles[c],
-			   (double)res[c].cflMax, res[c].sousPasMax, (double)res[c].tmax,
+			   (double)res[c].cflMax, res[c].maxSubsteps, (double)res[c].tmax,
 			   (double)(ref.tmax > 0.f ? res[c].tmax / ref.tmax : 0.f), (double)res[c].vmax, res[c].nan,
 			   (double)res[c].msParPas, res[c].capHit ? "  (BORNE)" : "");
 		fflush(stdout);
@@ -841,38 +841,38 @@ void EnqueteCibleSousCyclage() {
 	ProbeCheck(res[5].tmax >= res[0].tmax, "(g2) la diffusion DÉCROÎT quand la cible monte", buf);
 
 	// ── (g3) LE CHOIX, par application MÉCANIQUE de la règle ────────────────
-	const float32 plafond = kMargeSecurite * kRuptureBorneBasse;
-	float32 cibleRetenue = cibles[0];
+	const float32 plafond = kSafetyMargin * kBreakLowerBound;
+	float32 keptTarget = cibles[0];
 	for (uint32 c = 0; c < 6; ++c)
 		if (cibles[c] <= plafond)
-			cibleRetenue = cibles[c];
+			keptTarget = cibles[c];
 	printf("\n    (g3) CIBLE RETENUE : %.2f (UNITÉS DU BANC) — la plus haute de la grille sous %.4f\n",
-		   (double)cibleRetenue, (double)plafond);
+		   (double)keptTarget, (double)plafond);
 
 	// CONTRÔLE NÉGATIF : à la cible retenue, AUCUN cas de la batterie ne casse.
-	const ResultatPrix ctrlE = SceneDixSecondes(true, cibleRetenue);
-	const ResultatPrix ctrlM = SceneMasse(true);
-	const ResultatPrix ctrlP = ScenePanache(true, 120);
-	const EtatStabilite ctrlT = CourseStabilite(1.f / 120.f, 64u, 100u);
-	const bool batterieSaine = (ctrlE.nan == 0 && !ctrlE.capHit) && (ctrlM.nan == 0 && !ctrlM.capHit) &&
+	const PriceResult ctrlE = TenSecondScene(true, keptTarget);
+	const PriceResult ctrlM = MassScene(true);
+	const PriceResult ctrlP = PlumeScene(true, 120);
+	const StabilityState ctrlT = StabilityRun(1.f / 120.f, 64u, 100u);
+	const bool healthySuite = (ctrlE.nan == 0 && !ctrlE.capHit) && (ctrlM.nan == 0 && !ctrlM.capHit) &&
 							   (ctrlP.nan == 0 && !ctrlP.capHit) && !ctrlT.casse && ctrlT.dMin >= -1.0e-6f;
 	snprintf(buf, sizeof(buf),
 			 "à la cible %.2f : scène (e) %u NaN%s ; scène masse %u NaN%s ; panache %u NaN%s ; tourbillon "
 			 "densité min %+.3e. Une cible qui ferait casser un seul cas ne serait pas un réglage, ce "
 			 "serait une régression",
-			 (double)cibleRetenue, ctrlE.nan, ctrlE.capHit ? " (BORNE)" : "", ctrlM.nan,
+			 (double)keptTarget, ctrlE.nan, ctrlE.capHit ? " (BORNE)" : "", ctrlM.nan,
 			 ctrlM.capHit ? " (BORNE)" : "", ctrlP.nan, ctrlP.capHit ? " (BORNE)" : "", (double)ctrlT.dMin);
-	ProbeCheck(batterieSaine, "(g3) CONTRÔLE NÉGATIF : aucun cas de la batterie ne casse à la cible retenue", buf);
+	ProbeCheck(healthySuite, "(g3) CONTRÔLE NÉGATIF : aucun cas de la batterie ne casse à la cible retenue", buf);
 
 	// ── LE NOUVEAU PRIX — le seul chiffre destiné à Rodolf ───────────────────
-	const float32 prixRetenu = (ctrlE.tmax > 0.f) ? ref.tmax / ctrlE.tmax : 0.f;
-	printf("\n    ===> LE NOUVEAU PRIX : Tmax / %.2f   (annoncé Tmax / 3,2 en (f2))\n", (double)prixRetenu);
+	const float32 keptPrice = (ctrlE.tmax > 0.f) ? ref.tmax / ctrlE.tmax : 0.f;
+	printf("\n    ===> LE NOUVEAU PRIX : Tmax / %.2f   (annoncé Tmax / 3,2 en (f2))\n", (double)keptPrice);
 	printf("         référence %.1f K, à la cible retenue %.1f K — MÊME course.\n", (double)ref.tmax,
 		   (double)ctrlE.tmax);
 	printf("    ⚠️ Ce rapport vient d'une SEULE course, référence et mesure comprises.\n");
 }
 
-void EnqueteLePrix() {
+void ProbeThePrice() {
 	printf("\n=== (f2) LE PRIX DU DONOR-CELL NU — planchers PRÉ-ENREGISTRÉS (§ 2 du plan) ===\n");
 	printf("    PRÉDICTION CALCULÉE depuis le mécanisme, écrite AVANT la course :\n");
 	printf("      D = (u·h/2)(1-CFL) ~ 0,00525 m^2/s  ->  sigma = rac(2·D·T) ~ 0,177 m sur 3 s\n");
@@ -883,39 +883,39 @@ void EnqueteLePrix() {
 
 	// ── LE BUT : la masse ───────────────────────────────────────────────────
 	printf("\n--- (f2) LE BUT : la masse ---\n");
-	const ResultatPrix mS = SceneMasse(false);
-	const ResultatPrix mF = SceneMasse(true);
+	const PriceResult mS = MassScene(false);
+	const PriceResult mF = MassScene(true);
 	printf("      schéma            dérive de masse   masse paroi max   CFL    sous-pas   ms/pas\n");
 	printf("      semi-lagrangien   %+9.4f %%        %.3e        %.3f  %5u      %6.1f\n",
-		   (double)(mS.deriveMasse * 100.f), (double)mS.paroiMax, (double)mS.cflMax, mS.sousPasMax,
+		   (double)(mS.massDrift * 100.f), (double)mS.maxWall, (double)mS.cflMax, mS.maxSubsteps,
 		   (double)mS.msParPas);
 	printf("      FLUX (donor-cell) %+9.4f %%        %.3e        %.3f  %5u      %6.1f%s\n",
-		   (double)(mF.deriveMasse * 100.f), (double)mF.paroiMax, (double)mF.cflMax, mF.sousPasMax,
+		   (double)(mF.massDrift * 100.f), (double)mF.maxWall, (double)mF.cflMax, mF.maxSubsteps,
 		   (double)mF.msParPas, mF.capHit ? "  (BORNE)" : "");
 	snprintf(buf, sizeof(buf),
 			 "dérive %+.4f %% contre %+.4f %% pour le semi-lagrangien, sur la MÊME scène et dans la MÊME "
 			 "course (critère < 1 %%, seuil NON déplacé)",
-			 (double)(mF.deriveMasse * 100.f), (double)(mS.deriveMasse * 100.f));
-	ProbeCheck(ProbeAbs(mF.deriveMasse) < 0.01f, "(f2) LE BUT : la masse est enfin conservée", buf);
+			 (double)(mF.massDrift * 100.f), (double)(mS.massDrift * 100.f));
+	ProbeCheck(ProbeAbs(mF.massDrift) < 0.01f, "(f2) LE BUT : la masse est enfin conservée", buf);
 
 	// ── LE PRIX : l'enstrophie et le détail ─────────────────────────────────
 	printf("\n--- (f2) LE PRIX : l'enstrophie et le détail de la fumée ---\n");
-	const ResultatPrix pS = ScenePanache(false, 360);
-	const ResultatPrix pF = ScenePanache(true, 360);
+	const PriceResult pS = PlumeScene(false, 360);
+	const PriceResult pF = PlumeScene(true, 360);
 	printf("      schéma            enstrophie   |omega| moy   P (concentr.)   rayon 0,60 m   y bary   ms/pas\n");
 	printf("      semi-lagrangien   %10.6f   %9.4f    %9.3f     %8.5f m   %6.3f   %6.1f\n",
-		   (double)pS.enstrophieMoy, (double)pS.vorticiteMoy, (double)pS.concentration, (double)pS.rayon,
-		   (double)pS.hauteurBary, (double)pS.msParPas);
+		   (double)pS.enstrophyAvg, (double)pS.meanVorticity, (double)pS.concentration, (double)pS.radius,
+		   (double)pS.baryHeight, (double)pS.msParPas);
 	printf("      FLUX (donor-cell) %10.6f   %9.4f    %9.3f     %8.5f m   %6.3f   %6.1f\n",
-		   (double)pF.enstrophieMoy, (double)pF.vorticiteMoy, (double)pF.concentration, (double)pF.rayon,
-		   (double)pF.hauteurBary, (double)pF.msParPas);
+		   (double)pF.enstrophyAvg, (double)pF.meanVorticity, (double)pF.concentration, (double)pF.radius,
+		   (double)pF.baryHeight, (double)pF.msParPas);
 
 	snprintf(buf, sizeof(buf),
 			 "enstrophie du PANACHE %.6f contre %.6f au semi-lagrangien (plancher 9,600 = perte de 50 %% "
 			 "max, pré-enregistré). ⚠️ Ce plancher ne porte PAS sur l'ancrage 1,458000, qui mesure rot(u) "
 			 "sur une rotation solide SANS aucun scalaire et doit rester inchangé",
-			 (double)pF.enstrophieMoy, (double)pS.enstrophieMoy);
-	ProbeCheck(pF.enstrophieMoy >= 9.6f, "(f2) le détail SURVIT : enstrophie du panache >= 9,6", buf);
+			 (double)pF.enstrophyAvg, (double)pS.enstrophyAvg);
+	ProbeCheck(pF.enstrophyAvg >= 9.6f, "(f2) le détail SURVIT : enstrophie du panache >= 9,6", buf);
 
 	snprintf(buf, sizeof(buf),
 			 "P = rms(|omega|)/moy(|omega|) = %.3f contre %.3f (plancher 2,000). P ne dépend pas de "
@@ -926,19 +926,19 @@ void EnqueteLePrix() {
 
 	// ── LÀ OÙ LE SOUS-CYCLAGE MORD ──────────────────────────────────────────
 	printf("\n--- (f2) LA SCÈNE (e) : la SEULE où le sous-cyclage mord ---\n");
-	const ResultatPrix eS = SceneDixSecondes(false);
-	const ResultatPrix eF = SceneDixSecondes(true);
+	const PriceResult eS = TenSecondScene(false);
+	const PriceResult eF = TenSecondScene(true);
 	printf("      schéma            CFL max   sous-pas   vmax      Tmax     NaN   y bary   ms/pas\n");
 	printf("      semi-lagrangien   %7.3f   %8u   %6.3f   %7.1f   %3u   %6.3f   %6.1f\n", (double)eS.cflMax,
-		   eS.sousPasMax, (double)eS.vmax, (double)eS.tmax, eS.nan, (double)eS.hauteurBary, (double)eS.msParPas);
+		   eS.maxSubsteps, (double)eS.vmax, (double)eS.tmax, eS.nan, (double)eS.baryHeight, (double)eS.msParPas);
 	printf("      FLUX (donor-cell) %7.3f   %8u   %6.3f   %7.1f   %3u   %6.3f   %6.1f%s\n", (double)eF.cflMax,
-		   eF.sousPasMax, (double)eF.vmax, (double)eF.tmax, eF.nan, (double)eF.hauteurBary, (double)eF.msParPas,
+		   eF.maxSubsteps, (double)eF.vmax, (double)eF.tmax, eF.nan, (double)eF.baryHeight, (double)eF.msParPas,
 		   eF.capHit ? "  (BORNE ATTEINTE)" : "");
 	snprintf(buf, sizeof(buf),
 			 "CFL max %.3f, %u sous-pas%s, %u NaN, %.1f ms/pas contre %.1f au semi-lagrangien — le "
 			 "sous-cyclage est NOMMÉ et son coût PUBLIÉ : tu, il serait une régression de performance "
 			 "qu'on découvrirait dans six mois",
-			 (double)eF.cflMax, eF.sousPasMax, eF.capHit ? " (BORNE ATTEINTE)" : "", eF.nan, (double)eF.msParPas,
+			 (double)eF.cflMax, eF.maxSubsteps, eF.capHit ? " (BORNE ATTEINTE)" : "", eF.nan, (double)eF.msParPas,
 			 (double)eS.msParPas);
 	ProbeCheck(eF.nan == 0 && !eF.capHit, "(f2) la scène (e) tient : ni NaN ni borne de sous-pas atteinte", buf);
 
@@ -957,10 +957,10 @@ void EnqueteLePrix() {
 // limiteur — qui est FAUX — la conservera tout aussi exactement.
 // La question est : LE DÉTAIL REVIENT-IL, et le schéma reste-t-il BORNÉ.
 // =============================================================================
-static const char *NomLimiteur(NkFluidFluxLimiter lim) {
+static const char *LimiterName(NkFluidFluxLimiter lim) {
 	switch (lim) {
-		case NkFluidFluxLimiter::NK_FluidFluxLimiter_Ordre_1: return "ordre 1 (donor-cell)";
-		case NkFluidFluxLimiter::NK_FluidFluxLimiter_Aucun: return "SANS limiteur (temoin -)";
+		case NkFluidFluxLimiter::NK_FluidFluxLimiter_Order_1: return "ordre 1 (donor-cell)";
+		case NkFluidFluxLimiter::NK_FluidFluxLimiter_None: return "SANS limiteur (temoin -)";
 		case NkFluidFluxLimiter::NK_FluidFluxLimiter_Min_Mod: return "minmod";
 		case NkFluidFluxLimiter::NK_FluidFluxLimiter_Van_Leer: return "van Leer";
 		case NkFluidFluxLimiter::NK_FluidFluxLimiter_Superbee: return "superbee";
@@ -968,16 +968,16 @@ static const char *NomLimiteur(NkFluidFluxLimiter lim) {
 	return "?";
 }
 
-struct EtatConservation {
-		float32 derive = 1.f, bouge = 0.f, dMin = 0.f;
+struct ConservationState {
+		float32 drift = 1.f, bouge = 0.f, dMin = 0.f;
 		bool ok = false;
 };
 
 // Le montage de (f1), À L'IDENTIQUE, avec le limiteur en paramètre : fonction de
 // courant, divergence MAC identiquement nulle, parois fermées, AUCUNE source,
 // aucune dissipation. Une masse qui varie ne peut venir que du SCHÉMA.
-static EtatConservation CourseConservation(NkFluidFluxLimiter lim) {
-	EtatConservation e;
+static ConservationState ConservationRun(NkFluidFluxLimiter lim) {
+	ConservationState e;
 	NkFluidGridParams p;
 	p.boundsMin = {0.f, 0.f, 0.f};
 	p.boundsMax = {0.4f, 0.4f, 0.4f};
@@ -1003,11 +1003,11 @@ static EtatConservation CourseConservation(NkFluidFluxLimiter lim) {
 	}
 	const float32 dt = 1.f / 120.f;
 	for (uint32 s = 0; s < 200; ++s) {
-		PoserChampSansDivergence(g, p);
+		SetDivergenceFreeField(g, p);
 		g.Step(dt);
 	}
 	const float32 m1 = g.TotalMass();
-	e.derive = (m0 > 0.f) ? ProbeAbs(m1 - m0) / m0 : 1.f;
+	e.drift = (m0 > 0.f) ? ProbeAbs(m1 - m0) / m0 : 1.f;
 	float64 l1 = 0.0;
 	const float32 *dfin = g.Density();
 	for (uint32 k = 1; k <= g.Nz(); ++k)
@@ -1018,7 +1018,7 @@ static EtatConservation CourseConservation(NkFluidFluxLimiter lim) {
 			}
 	const float32 h3 = g.CellSize() * g.CellSize() * g.CellSize();
 	e.bouge = (m0 > 0.f) ? (float32)(l1 * (float64)h3) / m0 : 0.f;
-	e.dMin = DensiteMinimale(g);
+	e.dMin = MinimumDensity(g);
 	e.ok = true;
 	return e;
 }
@@ -1027,7 +1027,7 @@ static EtatConservation CourseConservation(NkFluidFluxLimiter lim) {
 // Ils sont les MOINS CHERS du lot (20^3 cellules, 200 pas) : s'ils sont rouges,
 // (h1) et (h3) ne veulent rien dire. Ils AJOUTENT 3 contrôles au compte du banc,
 // annoncés d'avance dans le plan — le nombre de ROUGES, lui, ne doit pas bouger.
-void ControleOrdreSuperieur() {
+void HigherOrderCheck() {
 	printf("\n--- (h) ORDRE SUPÉRIEUR : le flux ANTIDIFFUSIF limité (van Leer 1979) ---\n");
 	printf("    Montage de (f1), À L'IDENTIQUE, avec le limiteur en paramètre.\n");
 	printf("    ⚠️ LA CONSERVATION NE JUGE PAS LA JUSTESSE : le flux antidiffusif est\n");
@@ -1035,21 +1035,21 @@ void ControleOrdreSuperieur() {
 	printf("    limiteur. C'est la DENSITÉ NÉGATIVE qui sépare « conservatif » de « juste ».\n");
 	char buf[520];
 
-	const EtatConservation vl = CourseConservation(NkFluidFluxLimiter::NK_FluidFluxLimiter_Van_Leer);
-	const EtatConservation au = CourseConservation(NkFluidFluxLimiter::NK_FluidFluxLimiter_Aucun);
+	const ConservationState vl = ConservationRun(NkFluidFluxLimiter::NK_FluidFluxLimiter_Van_Leer);
+	const ConservationState au = ConservationRun(NkFluidFluxLimiter::NK_FluidFluxLimiter_None);
 
 	printf("      schéma                     dérive de masse   variation L1   densité min\n");
-	printf("      van Leer (limité)            %.3e        %7.2f %%    %+.3e\n", (double)vl.derive,
+	printf("      van Leer (limité)            %.3e        %7.2f %%    %+.3e\n", (double)vl.drift,
 		   (double)(vl.bouge * 100.f), (double)vl.dMin);
-	printf("      SANS limiteur (témoin -)     %.3e        %7.2f %%    %+.3e\n", (double)au.derive,
+	printf("      SANS limiteur (témoin -)     %.3e        %7.2f %%    %+.3e\n", (double)au.drift,
 		   (double)(au.bouge * 100.f), (double)au.dMin);
 
 	snprintf(buf, sizeof(buf),
 			 "dérive relative %.3e sur 200 pas (seuil %.0e, celui de (f1), jamais déplacé) — le flux "
 			 "antidiffusif est posé SUR LA FACE et compté deux fois avec des signes opposés, donc la "
 			 "conservation ne dépend pas du limiteur",
-			 (double)vl.derive, (double)kSeuilDerive);
-	ProbeCheck(vl.ok && vl.derive < kSeuilDerive, "(h2) la masse tient AUSSI à l'ordre supérieur", buf);
+			 (double)vl.drift, (double)kDriftThreshold);
+	ProbeCheck(vl.ok && vl.drift < kDriftThreshold, "(h2) la masse tient AUSSI à l'ordre supérieur", buf);
 
 	snprintf(buf, sizeof(buf),
 			 "variation L1 = %.2f %% de la masse initiale (exigé > 5 %%) — sans cette garde, « la masse "
@@ -1077,7 +1077,7 @@ void ControleOrdreSuperieur() {
 			 "zéro (rapport, pas seuil absolu : le schéma est multi-D non splitté, la TVD de van Leer est "
 			 "un résultat 1D). Et les DEUX conservent la masse : %.3e contre %.3e — c'est la preuve que "
 			 "(h2) ne juge PAS la justesse",
-			 (double)au.dMin, (double)vl.dMin, (double)au.derive, (double)vl.derive);
+			 (double)au.dMin, (double)vl.dMin, (double)au.drift, (double)vl.drift);
 	ProbeCheck(vl.ok && au.ok && au.dMin < -1.0e-6f && vl.dMin > au.dMin * 0.01f,
 			   "(h2c) LE LIMITEUR SERT : sans lui la densité passe sous zéro, avec lui 100x moins", buf);
 }
@@ -1086,10 +1086,10 @@ void ControleOrdreSuperieur() {
 // (h1) LE DÉTAIL REVIENT-IL, et (h3) LA STABILITÉ RECULE-T-ELLE.
 // Mode NK_FLUID_MAC=8. Seuils écrits dans PLAN_ORDRE_SUPERIEUR.md § 4.
 // =============================================================================
-static const float32 kSeuilTmaxRatio = 0.50f;  // (h1), repris de Q6 du 12/09
-static const float32 kSeuilRuptureH3 = 0.90f;  // (h3), la cible de (g3)
+static const float32 kTmaxRatioThreshold = 0.50f;  // (h1), repris de Q6 du 12/09
+static const float32 kBreakThresholdH3 = 0.90f;  // (h3), la cible de (g3)
 
-void EnqueteOrdreSuperieur() {
+void ProbeHigherOrder() {
 	printf("\n=== (h) L'ORDRE SUPÉRIEUR — le PRIX du premier ordre, repayé ou non ===\n");
 	printf("    DÉCISION DE RODOLF (13/09) : ne pas subir l'arbitrage masse/détail, mais le\n");
 	printf("    SUPPRIMER. (g2) avait éliminé le réglage : faire varier la cible de 0,40 à\n");
@@ -1106,24 +1106,24 @@ void EnqueteOrdreSuperieur() {
 
 	// ── (h1) LE PRIX, scène (e), TOUS LES BRAS DANS LA MÊME COURSE ─────────
 	printf("\n--- (h1) LE DÉTAIL : scène (e), 600 pas, h = 0,02 m, dt = 1/60 s, cible CFL 0,90 ---\n");
-	const ResultatPrix ref = SceneDixSecondes(false);
+	const PriceResult ref = TenSecondScene(false);
 	printf("      schéma                     CFL max  sous-pas    vmax      Tmax    Tmax/ref   dens.min   ms/pas\n");
 	printf("      SEMI-LAGRANGIEN (réf.)     %7.3f  %8u  %6.3f  %8.1f   %7s   %+.3e  %6.1f\n",
-		   (double)ref.cflMax, ref.sousPasMax, (double)ref.vmax, (double)ref.tmax, "1,000 ref",
-		   (double)ref.densiteMin, (double)ref.msParPas);
+		   (double)ref.cflMax, ref.maxSubsteps, (double)ref.vmax, (double)ref.tmax, "1,000 ref",
+		   (double)ref.minDensity, (double)ref.msParPas);
 	fflush(stdout);
 
-	const NkFluidFluxLimiter bras[5] = {NkFluidFluxLimiter::NK_FluidFluxLimiter_Ordre_1, NkFluidFluxLimiter::NK_FluidFluxLimiter_Min_Mod,
+	const NkFluidFluxLimiter bras[5] = {NkFluidFluxLimiter::NK_FluidFluxLimiter_Order_1, NkFluidFluxLimiter::NK_FluidFluxLimiter_Min_Mod,
 										NkFluidFluxLimiter::NK_FluidFluxLimiter_Van_Leer, NkFluidFluxLimiter::NK_FluidFluxLimiter_Superbee,
-										NkFluidFluxLimiter::NK_FluidFluxLimiter_Aucun};
-	ResultatPrix res[5];
+										NkFluidFluxLimiter::NK_FluidFluxLimiter_None};
+	PriceResult res[5];
 	float32 ratio[5] = {0.f, 0.f, 0.f, 0.f, 0.f};
 	for (uint32 b = 0; b < 5; ++b) {
-		res[b] = SceneDixSecondes(true, 0.f, bras[b]);
+		res[b] = TenSecondScene(true, 0.f, bras[b]);
 		ratio[b] = (ref.tmax > 0.f) ? res[b].tmax / ref.tmax : 0.f;
-		printf("      %-26s %7.3f  %8u  %6.3f  %8.1f   %7.4f   %+.3e  %6.1f%s\n", NomLimiteur(bras[b]),
-			   (double)res[b].cflMax, res[b].sousPasMax, (double)res[b].vmax, (double)res[b].tmax,
-			   (double)ratio[b], (double)res[b].densiteMin, (double)res[b].msParPas,
+		printf("      %-26s %7.3f  %8u  %6.3f  %8.1f   %7.4f   %+.3e  %6.1f%s\n", LimiterName(bras[b]),
+			   (double)res[b].cflMax, res[b].maxSubsteps, (double)res[b].vmax, (double)res[b].tmax,
+			   (double)ratio[b], (double)res[b].minDensity, (double)res[b].msParPas,
 			   res[b].capHit ? "  (BORNE)" : "");
 		fflush(stdout);
 	}
@@ -1132,15 +1132,15 @@ void EnqueteOrdreSuperieur() {
 	// a bougé, (h1) n'est pas LISIBLE, quelle que soit la valeur du limiteur.
 	// Les chiffres comparés sont ceux PUBLIÉS le 12/09 (Q6 et Q9), à leur précision
 	// publiée — 550,5 K, CFL 2,452, 3 sous-pas.
-	const ResultatPrix &o1 = res[0];
-	const bool defautIntact =
-		(ProbeAbs(o1.tmax - 550.5f) < 0.05f) && (ProbeAbs(o1.cflMax - 2.452f) < 0.001f) && (o1.sousPasMax == 3u);
+	const PriceResult &o1 = res[0];
+	const bool intactDefault =
+		(ProbeAbs(o1.tmax - 550.5f) < 0.05f) && (ProbeAbs(o1.cflMax - 2.452f) < 0.001f) && (o1.maxSubsteps == 3u);
 	snprintf(buf, sizeof(buf),
 			 "ordre 1 rend Tmax %.1f K (publié 550,5), CFL max %.3f (publié 2,452), %u sous-pas (publié 3). "
 			 "`AdvectFluxUnePasse` n'a pas été touchée d'une ligne : la bit-identité du défaut se LIT DANS "
 			 "LE DIFF, ce contrôle ne fait que la confirmer par la mesure",
-			 (double)o1.tmax, (double)o1.cflMax, o1.sousPasMax);
-	ProbeCheck(defautIntact, "(h1-) VOLET NÉGATIF : le schéma DÉSACTIVÉ rend les chiffres du 12/09", buf);
+			 (double)o1.tmax, (double)o1.cflMax, o1.maxSubsteps);
+	ProbeCheck(intactDefault, "(h1-) VOLET NÉGATIF : le schéma DÉSACTIVÉ rend les chiffres du 12/09", buf);
 
 	// Le bras jugé est van Leer : c'est le limiteur que le plan désigne AVANT la
 	// mesure, pas celui qui obtient le meilleur chiffre. minmod et superbee sont
@@ -1151,7 +1151,7 @@ void EnqueteOrdreSuperieur() {
 			 "Leer, aucun verdict. La perte passe de /%.2f à /%.2f",
 			 (double)ratio[2], (double)ratio[0], (double)ratio[1], (double)ratio[3],
 			 (ratio[0] > 0.f) ? (double)(1.f / ratio[0]) : 0.0, (ratio[2] > 0.f) ? (double)(1.f / ratio[2]) : 0.0);
-	ProbeCheck(ratio[2] >= kSeuilTmaxRatio, "(h1) LE DÉTAIL REVIENT : Tmax/ref >= 0,50 avec van Leer", buf);
+	ProbeCheck(ratio[2] >= kTmaxRatioThreshold, "(h1) LE DÉTAIL REVIENT : Tmax/ref >= 0,50 avec van Leer", buf);
 
 	// Le témoin négatif du détecteur, sur CETTE scène-ci : le schéma non limité
 	// doit fabriquer une densité négative là où les schémas bornés rendent
@@ -1162,8 +1162,8 @@ void EnqueteOrdreSuperieur() {
 			 "la TVD de van Leer est un résultat 1D) ; ordre 1 %+.3e. Un témoin qui rend exactement zéro "
 			 "doit prouver qu'il peut rendre autre chose — c'est le schéma non limité qui le prouve, et "
 			 "c'est sa seule raison d'exister dans ce code",
-			 (double)res[4].densiteMin, (double)res[2].densiteMin, (double)res[0].densiteMin);
-	ProbeCheck(res[4].densiteMin < -1.0e-6f && res[2].densiteMin > res[4].densiteMin * 0.01f,
+			 (double)res[4].minDensity, (double)res[2].minDensity, (double)res[0].minDensity);
+	ProbeCheck(res[4].minDensity < -1.0e-6f && res[2].minDensity > res[4].minDensity * 0.01f,
 			   "(h1b) LE DÉTECTEUR SAIT RENDRE AUTRE CHOSE QUE ZÉRO", buf);
 
 	// ── (h3) LA STABILITÉ — mesurée, pas supposée ──────────────────────────
@@ -1179,30 +1179,30 @@ void EnqueteOrdreSuperieur() {
 	// d'ordre supérieur PEUT casser dès 1/10 s, et une dichotomie lancée sur un
 	// faux encadrement convergerait proprement vers un nombre FAUX. On ÉLARGIT donc
 	// les bornes jusqu'à en avoir de vraies, au lieu de supposer celles de (g1).
-	float32 dtSain = 1.f / 10.f, dtCasse = 1.f / 8.f;
-	EtatStabilite bas = CourseStabilite(dtSain, 1u, 100u, NkFluidFluxLimiter::NK_FluidFluxLimiter_Van_Leer);
-	uint32 elargi = 0;
-	while (bas.casse && elargi < 8u) {
-		dtSain *= 0.5f;
-		bas = CourseStabilite(dtSain, 1u, 100u, NkFluidFluxLimiter::NK_FluidFluxLimiter_Van_Leer);
-		++elargi;
+	float32 dtHealthy = 1.f / 10.f, dtCasse = 1.f / 8.f;
+	StabilityState bas = StabilityRun(dtHealthy, 1u, 100u, NkFluidFluxLimiter::NK_FluidFluxLimiter_Van_Leer);
+	uint32 widened = 0;
+	while (bas.casse && widened < 8u) {
+		dtHealthy *= 0.5f;
+		bas = StabilityRun(dtHealthy, 1u, 100u, NkFluidFluxLimiter::NK_FluidFluxLimiter_Van_Leer);
+		++widened;
 	}
-	EtatStabilite haut = CourseStabilite(dtCasse, 1u, 100u, NkFluidFluxLimiter::NK_FluidFluxLimiter_Van_Leer);
-	uint32 elargiH = 0;
-	while (!haut.casse && elargiH < 8u) {
+	StabilityState top = StabilityRun(dtCasse, 1u, 100u, NkFluidFluxLimiter::NK_FluidFluxLimiter_Van_Leer);
+	uint32 widenedH = 0;
+	while (!top.casse && widenedH < 8u) {
 		dtCasse *= 2.f;
-		haut = CourseStabilite(dtCasse, 1u, 100u, NkFluidFluxLimiter::NK_FluidFluxLimiter_Van_Leer);
-		++elargiH;
+		top = StabilityRun(dtCasse, 1u, 100u, NkFluidFluxLimiter::NK_FluidFluxLimiter_Van_Leer);
+		++widenedH;
 	}
 	snprintf(buf, sizeof(buf),
 			 "borne basse dt = 1/%.2f s : CFL %.4f, densité min %+.3e -> %s (élargie %u fois) ; borne "
 			 "haute dt = 1/%.2f s : CFL %.4f, densité min %+.3e -> %s (élargie %u fois). L'encadrement de "
 			 "(g1) n'est PAS repris sur parole : un schéma d'ordre supérieur peut casser plus tôt",
-			 (double)(1.f / dtSain), (double)bas.cflMax, (double)bas.dMin, bas.casse ? "CASSE" : "sain", elargi,
-			 (double)(1.f / dtCasse), (double)haut.cflMax, (double)haut.dMin, haut.casse ? "CASSE" : "sain",
-			 elargiH);
-	ProbeCheck(!bas.casse && haut.casse, "(h3) GARDE : l'encadrement de départ EST un encadrement", buf);
-	if (bas.casse || !haut.casse) {
+			 (double)(1.f / dtHealthy), (double)bas.cflMax, (double)bas.dMin, bas.casse ? "CASSE" : "sain", widened,
+			 (double)(1.f / dtCasse), (double)top.cflMax, (double)top.dMin, top.casse ? "CASSE" : "sain",
+			 widenedH);
+	ProbeCheck(!bas.casse && top.casse, "(h3) GARDE : l'encadrement de départ EST un encadrement", buf);
+	if (bas.casse || !top.casse) {
 		ProbeCheck(false, "(h3) LA STABILITÉ NE RECULE PAS : rupture >= 0,90",
 				   "l'encadrement de départ est INVALIDE : la dichotomie n'a PAS tourné. Ce contrôle "
 				   "ROUGIT explicitement plutôt que de laisser un bilan vert sans dichotomie — c'est la "
@@ -1210,39 +1210,39 @@ void EnqueteOrdreSuperieur() {
 		return;
 	}
 
-	float32 cflSain = bas.cflMax, cflCasse = haut.cflMax;
+	float32 cflHealthy = bas.cflMax, cflBroken = top.cflMax;
 	printf("      iter   dt (s)        CFL      densite min    verdict    encadrement CFL\n");
 	const uint32 kIter = 10;
 	for (uint32 it = 0; it < kIter; ++it) {
-		const float32 dtm = 0.5f * (dtSain + dtCasse);
-		const EtatStabilite e = CourseStabilite(dtm, 1u, 100u, NkFluidFluxLimiter::NK_FluidFluxLimiter_Van_Leer);
+		const float32 dtm = 0.5f * (dtHealthy + dtCasse);
+		const StabilityState e = StabilityRun(dtm, 1u, 100u, NkFluidFluxLimiter::NK_FluidFluxLimiter_Van_Leer);
 		if (e.casse) {
 			dtCasse = dtm;
-			cflCasse = e.cflMax;
+			cflBroken = e.cflMax;
 		} else {
-			dtSain = dtm;
-			cflSain = e.cflMax;
+			dtHealthy = dtm;
+			cflHealthy = e.cflMax;
 		}
 		printf("      %2u    %.6f   %8.4f   %+.3e    %-7s   [%.4f ; %.4f]\n", it + 1, (double)dtm,
-			   (double)e.cflMax, (double)e.dMin, e.casse ? "CASSE" : "sain", (double)cflSain, (double)cflCasse);
+			   (double)e.cflMax, (double)e.dMin, e.casse ? "CASSE" : "sain", (double)cflHealthy, (double)cflBroken);
 		fflush(stdout);
 	}
 	snprintf(buf, sizeof(buf),
 			 "van Leer : rupture ENTRE CFL %.4f (dernier SAIN) et %.4f (premier CASSE), largeur %.5f après "
 			 "%u dichotomies — contre [1,2433 ; 1,2436] à l'ordre 1. Seuil 0,90, la cible de sous-cyclage "
 			 "de (g3) : sous elle, le sous-cyclage ne garantirait plus rien et la cible devrait bouger",
-			 (double)cflSain, (double)cflCasse, (double)(cflCasse - cflSain), kIter);
-	ProbeCheck(cflSain >= kSeuilRuptureH3, "(h3) LA STABILITÉ NE RECULE PAS : rupture >= 0,90", buf);
+			 (double)cflHealthy, (double)cflBroken, (double)(cflBroken - cflHealthy), kIter);
+	ProbeCheck(cflHealthy >= kBreakThresholdH3, "(h3) LA STABILITÉ NE RECULE PAS : rupture >= 0,90", buf);
 
 	// Volet négatif de (h3) : le schéma NON limité doit casser PLUS TÔT.
-	const EtatStabilite sansLim = CourseStabilite(dtSain, 1u, 100u, NkFluidFluxLimiter::NK_FluidFluxLimiter_Aucun);
+	const StabilityState withoutLimit = StabilityRun(dtHealthy, 1u, 100u, NkFluidFluxLimiter::NK_FluidFluxLimiter_None);
 	snprintf(buf, sizeof(buf),
 			 "au dt que van Leer traverse SAIN (1/%.2f s, CFL %.4f), le schéma SANS limiteur rend une "
 			 "densité min de %+.3e -> %s. S'il ne cassait pas, mon détecteur ne verrait pas ce qu'il "
 			 "prétend voir, et (h3) ne vaudrait rien",
-			 (double)(1.f / dtSain), (double)sansLim.cflMax, (double)sansLim.dMin,
-			 sansLim.casse ? "CASSE" : "sain");
-	ProbeCheck(sansLim.casse, "(h3-) VOLET NÉGATIF : sans limiteur, le même dt CASSE", buf);
+			 (double)(1.f / dtHealthy), (double)withoutLimit.cflMax, (double)withoutLimit.dMin,
+			 withoutLimit.casse ? "CASSE" : "sain");
+	ProbeCheck(withoutLimit.casse, "(h3-) VOLET NÉGATIF : sans limiteur, le même dt CASSE", buf);
 
 	printf("\n    ⚠️ CE QUE CE LOT NE FAIT PAS, et je le dis plutôt que de l'omettre :\n");
 	printf("    la QUANTITÉ DE MOUVEMENT n'est pas conservée — seuls les SCALAIRES passent par\n");
@@ -1259,7 +1259,7 @@ void EnqueteOrdreSuperieur() {
 // ⚠️⚠️ LA RÈGLE DE CE LOT, ET ELLE EST TOUT LE LOT :
 //      LE NOMBRE ATTENDU NE SE DEMANDE JAMAIS AU SOLVEUR QU'ON JUGE.
 // Cette fonction ne touche AUCUN objet de `NkFluidGrid`. Elle reçoit les
-// paramètres de la SCÈNE — ceux qu'un lecteur peut lire dans `SceneDixSecondes` —
+// paramètres de la SCÈNE — ceux qu'un lecteur peut lire dans `TenSecondScene` —
 // et refait le calcul depuis zéro : la taille de grille, le dénombrement des
 // cellules de la sphère, la masse injectée par pas, et la récurrence.
 //
@@ -1270,15 +1270,15 @@ void EnqueteOrdreSuperieur() {
 // Une formule fermée cacherait cet ordre ; la récurrence l'expose, et c'est
 // justement l'ordre qui est la seule chose qu'on puisse se tromper à écrire.
 // =============================================================================
-struct ComptageAnalytique {
+struct AnalyticCount {
 		uint32 nx = 0, ny = 0, nz = 0, cellules = 0;
-		float64 masseParPas = 0.0, facteur = 1.0, masse = 0.0;
+		float64 massPerStep = 0.0, factor = 1.0, masse = 0.0;
 };
 
-static ComptageAnalytique CompterALaMain(NkVec3f bmin, NkVec3f bmax, float32 h, NkVec3f centre, float32 rayon,
+static AnalyticCount CountByHand(NkVec3f bmin, NkVec3f bmax, float32 h, NkVec3f centre, float32 radius,
 										 float64 debit, float64 dt, uint32 pas, float64 dissipation,
 										 bool injectionUnique) {
-	ComptageAnalytique c;
+	AnalyticCount c;
 	// La grille, RECOMPTÉE — même règle que `NkFluidGrid::Init`, réécrite ici.
 	c.nx = (uint32)NkMax(1.f, NkCeil((bmax.x - bmin.x) / h));
 	c.ny = (uint32)NkMax(1.f, NkCeil((bmax.y - bmin.y) / h));
@@ -1286,7 +1286,7 @@ static ComptageAnalytique CompterALaMain(NkVec3f bmin, NkVec3f bmax, float32 h, 
 
 	// Le dénombrement, REFAIT : même prédicat que `EmitSphere`, centre de cellule
 	// dans la sphère, et SEULEMENT l'intérieur (1..n), jamais les fantômes.
-	const float32 r2 = rayon * rayon;
+	const float32 r2 = radius * radius;
 	for (uint32 k = 1; k <= c.nz; ++k)
 		for (uint32 j = 1; j <= c.ny; ++j)
 			for (uint32 i = 1; i <= c.nx; ++i) {
@@ -1299,31 +1299,31 @@ static ComptageAnalytique CompterALaMain(NkVec3f bmin, NkVec3f bmax, float32 h, 
 			}
 
 	const float64 h3 = (float64)h * (float64)h * (float64)h;
-	c.masseParPas = (float64)c.cellules * debit * dt * h3;
-	c.facteur = (dissipation > 0.0) ? NkExp(-dissipation * dt) : 1.0;
+	c.massPerStep = (float64)c.cellules * debit * dt * h3;
+	c.factor = (dissipation > 0.0) ? NkExp(-dissipation * dt) : 1.0;
 
 	// LA RÉCURRENCE, pas à pas, dans l'ordre du solveur.
 	float64 m = 0.0;
 	for (uint32 s = 0; s < pas; ++s) {
 		if (!injectionUnique || s == 0)
-			m += c.masseParPas;
-		m *= c.facteur;
+			m += c.massPerStep;
+		m *= c.factor;
 	}
 	c.masse = m;
 	return c;
 }
 
-static float64 EcartRelatif(float64 mesure, float64 attendu) {
-	if (attendu == 0.0)
+static float64 RelativeGap(float64 mesure, float64 expected) {
+	if (expected == 0.0)
 		return (mesure == 0.0) ? 0.0 : 1.0e30;
-	const float64 d = (mesure - attendu) / attendu;
+	const float64 d = (mesure - expected) / expected;
 	return (d < 0.0) ? -d : d;
 }
 
-static const float64 kSeuilEcartAnalytique = 1.0e-3; // (j1), § 11 du plan
-static const float64 kFacteurSemiLagMin = 5.0;		 // (j1), § 11 du plan
+static const float64 kAnalyticGapThreshold = 1.0e-3; // (j1), § 11 du plan
+static const float64 kMinSemiLagFactor = 5.0;		 // (j1), § 11 du plan
 
-void EnqueteComptageAnalytique() {
+void ProbeAnalyticCount() {
 	printf("\n=== (j1) LE COMPTAGE ANALYTIQUE DE LA MASSE INJECTÉE ===\n");
 	printf("    ⚠️ LE NOMBRE ATTENDU N'EST PAS DEMANDÉ AU SOLVEUR QU'ON JUGE. Il est\n");
 	printf("    recalculé ici, depuis les paramètres de scène : taille de grille par\n");
@@ -1342,24 +1342,24 @@ void EnqueteComptageAnalytique() {
 	const NkVec3f bmax = {0.25f, 1.f, 0.25f};
 	const float32 h = 0.02f;
 	const NkVec3f src = {0.f, 0.05f, 0.f};
-	const float32 rayon = 0.05f;
+	const float32 radius = 0.05f;
 	const float64 dt = 1.0 / 60.0;
 	// ⚠️ LE DÉBIT VIENT DE LA CONSTANTE NOMMÉE, PAS D'UN LITTÉRAL RECOPIÉ.
 	// C'est la dette payée en (p2) : un comptage qui recopie le débit de la scène
 	// suit ses changements EN SILENCE et verdit contre une référence fausse.
-	const float64 debit = kSceneEDebitMasse;
+	const float64 debit = kSceneEMassRate;
 	const uint32 pas = 600;
 
-	const ComptageAnalytique a = CompterALaMain(bmin, bmax, h, src, rayon, debit, dt, pas, 0.2, false);
+	const AnalyticCount a = CountByHand(bmin, bmax, h, src, radius, debit, dt, pas, 0.2, false);
 	printf("\n    COMPTAGE À LA MAIN : grille %u x %u x %u ; %u cellules dans la sphère ;\n", a.nx, a.ny, a.nz,
 		   a.cellules);
-	printf("    A = %.6e par pas ; f = exp(-0,2/60) = %.9f ; M attendue = %.9f\n", a.masseParPas, a.facteur,
+	printf("    A = %.6e par pas ; f = exp(-0,2/60) = %.9f ; M attendue = %.9f\n", a.massPerStep, a.factor,
 		   a.masse);
 
 	// ── LES COURSES ────────────────────────────────────────────────────────
-	const ResultatPrix semi = SceneDixSecondes(false);
-	const ResultatPrix o1 = SceneDixSecondes(true, 0.f, NkFluidFluxLimiter::NK_FluidFluxLimiter_Ordre_1);
-	const ResultatPrix vl = SceneDixSecondes(true, 0.f, NkFluidFluxLimiter::NK_FluidFluxLimiter_Van_Leer);
+	const PriceResult semi = TenSecondScene(false);
+	const PriceResult o1 = TenSecondScene(true, 0.f, NkFluidFluxLimiter::NK_FluidFluxLimiter_Order_1);
+	const PriceResult vl = TenSecondScene(true, 0.f, NkFluidFluxLimiter::NK_FluidFluxLimiter_Van_Leer);
 
 	// ⚠️ GARDE : le comptage à la main porte-t-il sur LA MÊME GRILLE ? Si non, il
 	// serait faux tout en ayant l'air juste — et rien dans les chiffres ne le
@@ -1372,27 +1372,27 @@ void EnqueteComptageAnalytique() {
 		p.cellSize = h;
 		NkFluidGrid g;
 		const bool ok = g.Init(p);
-		const bool memeGrille = ok && g.Nx() == a.nx && g.Ny() == a.ny && g.Nz() == a.nz;
+		const bool sameGrid = ok && g.Nx() == a.nx && g.Ny() == a.ny && g.Nz() == a.nz;
 		snprintf(buf, sizeof(buf),
 				 "à la main %u x %u x %u ; le solveur %u x %u x %u. Un comptage exact sur la MAUVAISE "
 				 "grille rend un nombre faux qui a l'air juste, et aucun des chiffres suivants ne le "
 				 "dirait",
 				 a.nx, a.ny, a.nz, ok ? g.Nx() : 0u, ok ? g.Ny() : 0u, ok ? g.Nz() : 0u);
-		ProbeCheck(memeGrille, "(j1) GARDE : la grille RECOMPTÉE est celle du solveur", buf);
+		ProbeCheck(sameGrid, "(j1) GARDE : la grille RECOMPTÉE est celle du solveur", buf);
 	}
 
-	const float64 eSemi = EcartRelatif((float64)semi.masseFinale, a.masse);
-	const float64 eO1 = EcartRelatif((float64)o1.masseFinale, a.masse);
-	const float64 eVL = EcartRelatif((float64)vl.masseFinale, a.masse);
-	const float64 fSemi = (a.masse > 0.0) ? (float64)semi.masseFinale / a.masse : 0.0;
+	const float64 eSemi = RelativeGap((float64)semi.finalMass, a.masse);
+	const float64 eO1 = RelativeGap((float64)o1.finalMass, a.masse);
+	const float64 eVL = RelativeGap((float64)vl.finalMass, a.masse);
+	const float64 fSemi = (a.masse > 0.0) ? (float64)semi.finalMass / a.masse : 0.0;
 
 	printf("\n      schéma              masse finale    écart relatif à l'analytique   facteur\n");
 	printf("      ANALYTIQUE (main)    %.9f    —                              1,000\n", a.masse);
-	printf("      FLUX ordre 1         %.9f    %.3e                      %.3f\n", (double)o1.masseFinale, eO1,
-		   (a.masse > 0.0) ? (double)o1.masseFinale / a.masse : 0.0);
-	printf("      FLUX van Leer        %.9f    %.3e                      %.3f\n", (double)vl.masseFinale, eVL,
-		   (a.masse > 0.0) ? (double)vl.masseFinale / a.masse : 0.0);
-	printf("      SEMI-LAGRANGIEN      %.9f    %.3e                      %.3f\n", (double)semi.masseFinale, eSemi,
+	printf("      FLUX ordre 1         %.9f    %.3e                      %.3f\n", (double)o1.finalMass, eO1,
+		   (a.masse > 0.0) ? (double)o1.finalMass / a.masse : 0.0);
+	printf("      FLUX van Leer        %.9f    %.3e                      %.3f\n", (double)vl.finalMass, eVL,
+		   (a.masse > 0.0) ? (double)vl.finalMass / a.masse : 0.0);
+	printf("      SEMI-LAGRANGIEN      %.9f    %.3e                      %.3f\n", (double)semi.finalMass, eSemi,
 		   fSemi);
 	fflush(stdout);
 
@@ -1400,16 +1400,16 @@ void EnqueteComptageAnalytique() {
 			 "van Leer %.9f contre %.9f calculée À LA MAIN : écart relatif %.3e (seuil 1e-3, écrit AVANT) ; "
 			 "l'ordre 1 %.3e. Le nombre attendu ne vient PAS du solveur — il vient de %u cellules, d'un "
 			 "débit et d'une récurrence de %u pas",
-			 (double)vl.masseFinale, a.masse, eVL, eO1, a.cellules, pas);
-	ProbeCheck(eVL < kSeuilEcartAnalytique && eO1 < kSeuilEcartAnalytique,
+			 (double)vl.finalMass, a.masse, eVL, eO1, a.cellules, pas);
+	ProbeCheck(eVL < kAnalyticGapThreshold && eO1 < kAnalyticGapThreshold,
 			   "(j1) LE CONSERVATIF colle à la masse calculée À LA MAIN", buf);
 
 	snprintf(buf, sizeof(buf),
 			 "le semi-lagrangien finit à %.9f pour une masse injectée de %.9f : facteur %.3f (exigé > %.1f). "
 			 "Il ne PERD pas de la matière ici — il en FABRIQUE, et c'est désormais MESURÉ contre un nombre "
 			 "calculé hors de lui, non plus déduit",
-			 (double)semi.masseFinale, a.masse, fSemi, kFacteurSemiLagMin);
-	ProbeCheck(fSemi > kFacteurSemiLagMin, "(j1) LE SEMI-LAGRANGIEN s'en écarte d'un facteur > 5", buf);
+			 (double)semi.finalMass, a.masse, fSemi, kMinSemiLagFactor);
+	ProbeCheck(fSemi > kMinSemiLagFactor, "(j1) LE SEMI-LAGRANGIEN s'en écarte d'un facteur > 5", buf);
 
 	// ── (j1b) CONTRÔLE NÉGATIF : injection UNIQUE, dissipation COUPÉE ──────
 	// ⚠️ CE N'EST PAS « débit = 0 ». Couper l'injection donnerait 0 = 0, un témoin
@@ -1418,33 +1418,33 @@ void EnqueteComptageAnalytique() {
 	// devient EXACT au lieu d'approché : la masse doit rester RIGOUREUSEMENT
 	// constante pendant 600 pas.
 	{
-		const ComptageAnalytique b = CompterALaMain(bmin, bmax, h, src, rayon, debit, dt, pas, 0.0, true);
-		const ResultatPrix u = SceneDixSecondes(true, 0.f, NkFluidFluxLimiter::NK_FluidFluxLimiter_Van_Leer, -1.f, true, 0.f);
-		const float64 eU = EcartRelatif((float64)u.masseFinale, b.masse);
+		const AnalyticCount b = CountByHand(bmin, bmax, h, src, radius, debit, dt, pas, 0.0, true);
+		const PriceResult u = TenSecondScene(true, 0.f, NkFluidFluxLimiter::NK_FluidFluxLimiter_Van_Leer, -1.f, true, 0.f);
+		const float64 eU = RelativeGap((float64)u.finalMass, b.masse);
 		const float64 amplitude =
-			(u.masseMax > 0.f) ? (float64)(u.masseMax - u.masseMin) / (float64)u.masseMax : 1.0e30;
+			(u.maxMass > 0.f) ? (float64)(u.maxMass - u.minMass) / (float64)u.maxMass : 1.0e30;
 		snprintf(buf, sizeof(buf),
 				 "une SEULE injection (%.9f attendue, NON NULLE — ce n'est pas « débit = 0 », qui donnerait "
 				 "0 = 0 et ne prouverait rien), dissipation coupée, 600 pas : masse finale %.9f, écart %.3e ; "
 				 "amplitude sur TOUTE la course (max-min)/max = %.3e — une masse qui monte puis redescend "
 				 "rendrait la même valeur finale, c'est pourquoi on borne la course entière",
-				 b.masse, (double)u.masseFinale, eU, amplitude);
-		ProbeCheck(eU < kSeuilEcartAnalytique && amplitude < kSeuilEcartAnalytique,
+				 b.masse, (double)u.finalMass, eU, amplitude);
+		ProbeCheck(eU < kAnalyticGapThreshold && amplitude < kAnalyticGapThreshold,
 				   "(j1b) NÉGATIF : injection unique sans dissipation -> masse CONSTANTE et EXACTE", buf);
 	}
 
 	// ── (j1c) MUTATION : on FAUSSE le débit attendu, le compteur DOIT rougir ──
 	// Un compteur qui ne sait pas rougir n'a jamais rien prouvé en verdissant.
 	{
-		const ComptageAnalytique faux =
-			CompterALaMain(bmin, bmax, h, src, rayon, debit * 1.01, dt, pas, 0.2, false);
-		const float64 eFaux = EcartRelatif((float64)vl.masseFinale, faux.masse);
+		const AnalyticCount wrong =
+			CountByHand(bmin, bmax, h, src, radius, debit * 1.01, dt, pas, 0.2, false);
+		const float64 eWrong = RelativeGap((float64)vl.finalMass, wrong.masse);
 		snprintf(buf, sizeof(buf),
 				 "débit attendu faussé de +1 %% (%.1f au lieu de %.1f) : M attendue passe de %.9f à %.9f, et "
 				 "l'écart du conservatif passe de %.3e à %.3e — soit AU-DESSUS du seuil 1e-3. Le compteur "
 				 "REFUSE bien une masse fausse de 1 %%, donc son vert de (j1) n'est pas un vert de complaisance",
-				 debit * 1.01, debit, a.masse, faux.masse, eVL, eFaux);
-		ProbeCheck(eFaux >= kSeuilEcartAnalytique, "(j1c) MUTATION : un débit faussé de +1 % fait ROUGIR (j1)",
+				 debit * 1.01, debit, a.masse, wrong.masse, eVL, eWrong);
+		ProbeCheck(eWrong >= kAnalyticGapThreshold, "(j1c) MUTATION : un débit faussé de +1 % fait ROUGIR (j1)",
 				   buf);
 	}
 
@@ -1466,9 +1466,9 @@ void EnqueteComptageAnalytique() {
 // de `beta`, pas de dissipation. Re-régler une scène en tirant sur la grandeur
 // qu'on MESURE reviendrait à écrire la réponse au lieu de la mesurer.
 // =============================================================================
-static const float64 kCibleTmax = 1500.0, kCibleTmaxBas = 1350.0, kCibleTmaxHaut = 1650.0;
+static const float64 kTmaxTarget = 1500.0, kTmaxTargetLow = 1350.0, kTmaxTargetHigh = 1650.0;
 
-void EnqueteEchelleDebit() {
+void ProbeFlowScale() {
 	printf("\n=== (p2) RE-RÉGLER LA SCÈNE (e) VERS UNE CIBLE PHYSIQUE ===\n");
 	printf("    ⚠️ HONNÊTETÉ DE VOCABULAIRE : la scène (e) n'est PAS une flamme. Aucun\n");
 	printf("    carburant, burnRate = 0. C'est un PANACHE DE FUMÉE CHAUDE, et son Tmax est la\n");
@@ -1483,18 +1483,18 @@ void EnqueteEchelleDebit() {
 	printf("    transport. Je prédis entre x6 et x12.\n");
 	char buf[600];
 
-	const float64 facteurs[8] = {0.0, 1.0, 2.0, 4.0, 6.0, 8.0, 12.0, 16.0};
+	const float64 factors[8] = {0.0, 1.0, 2.0, 4.0, 6.0, 8.0, 12.0, 16.0};
 	float64 tmax[8] = {0, 0, 0, 0, 0, 0, 0, 0};
 	printf("\n      facteur   débit (K/s)     Tmax      vmax   CFL max  sous-pas   ms/pas\n");
 	for (uint32 i = 0; i < 8; ++i) {
 		// L'échelle part de la valeur d'AVANT le re-réglage, pas de la valeur retenue :
 		// sinon la course d'aujourd'hui ne serait plus comparable à celle d'hier.
-		const float64 d = kDebitAvantReglage * facteurs[i];
-		const ResultatPrix r =
-			SceneDixSecondes(true, 0.f, NkFluidFluxLimiter::NK_FluidFluxLimiter_Van_Leer, -1.f, false, -1.f, -1.f, d);
+		const float64 d = kRateBeforeTuning * factors[i];
+		const PriceResult r =
+			TenSecondScene(true, 0.f, NkFluidFluxLimiter::NK_FluidFluxLimiter_Van_Leer, -1.f, false, -1.f, -1.f, d);
 		tmax[i] = (float64)r.tmax;
-		printf("      x%5.1f   %9.1f   %8.1f   %6.3f   %7.3f  %8u   %6.1f%s\n", facteurs[i], d, (double)r.tmax,
-			   (double)r.vmax, (double)r.cflMax, r.sousPasMax, (double)r.msParPas,
+		printf("      x%5.1f   %9.1f   %8.1f   %6.3f   %7.3f  %8u   %6.1f%s\n", factors[i], d, (double)r.tmax,
+			   (double)r.vmax, (double)r.cflMax, r.maxSubsteps, (double)r.msParPas,
 			   r.capHit ? "  (BORNE)" : "");
 		fflush(stdout);
 	}
@@ -1523,7 +1523,7 @@ void EnqueteEchelleDebit() {
 	// poussée, donc AUCUN écoulement — (a) devient impossible. Si Tmax redevient
 	// alors exactement 300, la cause est (a) et elle est NOMMÉE, pas supposée.
 	{
-		const ResultatPrix rep = SceneDixSecondes(true, 0.f, NkFluidFluxLimiter::NK_FluidFluxLimiter_Van_Leer, -1.f, false, -1.f,
+		const PriceResult rep = TenSecondScene(true, 0.f, NkFluidFluxLimiter::NK_FluidFluxLimiter_Van_Leer, -1.f, false, -1.f,
 												 -1.f, 0.0, 0.0);
 		snprintf(buf, sizeof(buf),
 				 "AUCUNE injection du tout (ni chaleur ni masse) : vmax = %.4f m/s et Tmax = %.4f K. Avec "
@@ -1551,19 +1551,19 @@ void EnqueteEchelleDebit() {
 	ProbeCheck(monotone, "(p2) GARDE : le DÉBIT est bien le levier — la courbe est MONOTONE", buf);
 
 	// ── LA RÈGLE, appliquée MÉCANIQUEMENT ─────────────────────────────────
-	int32 retenu = -1;
+	int32 kept = -1;
 	for (uint32 i = 0; i < 8; ++i)
-		if (tmax[i] >= kCibleTmaxBas && tmax[i] <= kCibleTmaxHaut) {
-			retenu = (int32)i;
+		if (tmax[i] >= kTmaxTargetLow && tmax[i] <= kTmaxTargetHigh) {
+			kept = (int32)i;
 			break;
 		}
 	printf("\n    RÈGLE (écrite avant) : le PLUS PETIT débit dont Tmax tombe dans [%.0f ; %.0f].\n",
-		   kCibleTmaxBas, kCibleTmaxHaut);
-	if (retenu >= 0) {
-		printf("    ==> RETENU : x%.1f, soit %.1f K/s, Tmax = %.1f K (cible %.0f).\n", facteurs[retenu],
-			   kDebitAvantReglage * facteurs[retenu], tmax[retenu], kCibleTmax);
+		   kTmaxTargetLow, kTmaxTargetHigh);
+	if (kept >= 0) {
+		printf("    ==> RETENU : x%.1f, soit %.1f K/s, Tmax = %.1f K (cible %.0f).\n", factors[kept],
+			   kRateBeforeTuning * factors[kept], tmax[kept], kTmaxTarget);
 		printf("    Ma prédiction annonçait x6 à x12 : %s.\n",
-			   (facteurs[retenu] >= 6.0 && facteurs[retenu] <= 12.0) ? "elle tient" : "ELLE EST RÉFUTÉE");
+			   (factors[kept] >= 6.0 && factors[kept] <= 12.0) ? "elle tient" : "ELLE EST RÉFUTÉE");
 	} else {
 		printf("    ==> AUCUN palier ne tombe dans la bande. La cible serait HORS D'ATTEINTE par ce\n");
 		printf("    levier sur cette échelle, et je ne changerais NI la cible NI la règle : je\n");
@@ -1578,7 +1578,7 @@ void EnqueteEchelleDebit() {
 // (k1) LE COMPTAGE DE LA CHALEUR — pré-enregistré au § 13 du plan (commit du
 // plan SEUL, avant cette ligne). Mode NK_FLUID_MAC=b.
 //
-// ⚠️ POURQUOI LA MÊME FONCTION `CompterALaMain` SERT AUX DEUX, et ce n'est pas
+// ⚠️ POURQUOI LA MÊME FONCTION `CountByHand` SERT AUX DEUX, et ce n'est pas
 // une commodité : la chaleur au-dessus de l'ambiante OBÉIT À LA MÊME RÉCURRENCE
 // que la masse, pour trois raisons lues dans le code et non supposées.
 //   1. l'advection en flux est un TÉLESCOPAGE sur les faces INTÉRIEURES, donc
@@ -1598,7 +1598,7 @@ void EnqueteEchelleDebit() {
 // `somme T` est exacte quoi qu'il arrive (télescopage), mais ce qu'elle conserve
 // n'est le bon objet que dans la mesure où (b) est vert — `0,000026 %`.
 // =============================================================================
-void EnqueteComptageChaleur() {
+void ProbeHeatCount() {
 	printf("\n=== (k1) LE COMPTAGE ANALYTIQUE DE LA CHALEUR ===\n");
 	printf("    La masse prouve que le semi-lagrangien FABRIQUE de la matière. Mais\n");
 	printf("    l'arbitrage porte sur Tmax, donc sur la CHALEUR : tant que le facteur 8,7\n");
@@ -1619,16 +1619,16 @@ void EnqueteComptageChaleur() {
 	const NkVec3f bmax = {0.25f, 1.f, 0.25f};
 	const float32 h = 0.02f;
 	const NkVec3f src = {0.f, 0.05f, 0.f};
-	const float32 rayon = 0.05f;
+	const float32 radius = 0.05f;
 	const float64 dt = 1.0 / 60.0;
 	// Mêmes constantes nommées que la scène — voir (p2) : l'instrument et la chose
 	// mesurée ne doivent pas pouvoir dériver ensemble.
-	const float64 debitT = kSceneEDebitChaleur, debitM = kSceneEDebitMasse;
+	const float64 tempRate = kSceneEHeatRate, massRateShort = kSceneEMassRate;
 	const uint32 pas = 600;
 
-	const ComptageAnalytique aT = CompterALaMain(bmin, bmax, h, src, rayon, debitT, dt, pas, 0.5, false);
-	printf("\n    COMPTAGE À LA MAIN : %u cellules ; A_T = %.6e par pas ;\n", aT.cellules, aT.masseParPas);
-	printf("    f_T = exp(-0,5/60) = %.9f ; H attendue = %.9f K.m^3\n", aT.facteur, aT.masse);
+	const AnalyticCount aT = CountByHand(bmin, bmax, h, src, radius, tempRate, dt, pas, 0.5, false);
+	printf("\n    COMPTAGE À LA MAIN : %u cellules ; A_T = %.6e par pas ;\n", aT.cellules, aT.massPerStep);
+	printf("    f_T = exp(-0,5/60) = %.9f ; H attendue = %.9f K.m^3\n", aT.factor, aT.masse);
 
 	// ── (k0) LA SOURCE INJECTE-T-ELLE CE QUE JE COMPTE ? ────────────────────
 	// ⚠️ CE CONTRÔLE MANQUAIT À (j1), et il sépare deux choses que (j1) jugeait
@@ -1636,61 +1636,61 @@ void EnqueteComptageChaleur() {
 	// UN EmitSphere, AUCUN pas : il ne reste que l'injection. Les deux attendus sont
 	// NON NULS et EXACTS, donc ce n'est pas un témoin nul.
 	{
-		const ComptageAnalytique un = CompterALaMain(bmin, bmax, h, src, rayon, debitT, dt, 1u, 0.0, true);
-		const ComptageAnalytique unM = CompterALaMain(bmin, bmax, h, src, rayon, debitM, dt, 1u, 0.0, true);
+		const AnalyticCount un = CountByHand(bmin, bmax, h, src, radius, tempRate, dt, 1u, 0.0, true);
+		const AnalyticCount unM = CountByHand(bmin, bmax, h, src, radius, massRateShort, dt, 1u, 0.0, true);
 		NkFluidGridParams p;
 		p.boundsMin = bmin;
 		p.boundsMax = bmax;
 		p.cellSize = h;
 		NkFluidGrid g;
 		const bool ok = g.Init(p);
-		float64 h0 = -1.0, hApres = -1.0, mApres = -1.0;
+		float64 h0 = -1.0, hApres = -1.0, mAfter = -1.0;
 		if (ok) {
-			h0 = (float64)ChaleurTotale(g, p.ambientTemperature); // AVANT toute émission
-			g.EmitSphere(src, rayon, (float32)(debitM * dt), (float32)(debitT * dt), 0.f);
-			hApres = (float64)ChaleurTotale(g, p.ambientTemperature);
-			mApres = (float64)g.TotalMass();
+			h0 = (float64)TotalHeat(g, p.ambientTemperature); // AVANT toute émission
+			g.EmitSphere(src, radius, (float32)(massRateShort * dt), (float32)(tempRate * dt), 0.f);
+			hApres = (float64)TotalHeat(g, p.ambientTemperature);
+			mAfter = (float64)g.TotalMass();
 		}
-		const float64 eH = EcartRelatif(hApres, un.masse);
-		const float64 eM = EcartRelatif(mApres, unM.masse);
+		const float64 eH = RelativeGap(hApres, un.masse);
+		const float64 eM = RelativeGap(mAfter, unM.masse);
 		snprintf(buf, sizeof(buf),
 				 "grille neuve : H = %.3e (Reset met T = T_amb partout, donc zéro — mesuré, pas supposé). "
 				 "Après UN EmitSphere et AUCUN pas : H = %.9f contre %.9f attendue (écart %.3e) et M = "
 				 "%.9f contre %.9f (écart %.3e). Ce contrôle SÉPARE « la source injecte ce que je crois » "
 				 "de « le transport conserve » — (j1) les jugeait ensemble",
-				 h0, hApres, un.masse, eH, mApres, unM.masse, eM);
-		ProbeCheck(ok && h0 == 0.0 && eH < kSeuilEcartAnalytique && eM < kSeuilEcartAnalytique,
+				 h0, hApres, un.masse, eH, mAfter, unM.masse, eM);
+		ProbeCheck(ok && h0 == 0.0 && eH < kAnalyticGapThreshold && eM < kAnalyticGapThreshold,
 				   "(k0) LA SOURCE injecte EXACTEMENT ce que je compte à la main", buf);
 	}
 
 	// ── LES COURSES ────────────────────────────────────────────────────────
-	const ResultatPrix semi = SceneDixSecondes(false);
-	const ResultatPrix vl = SceneDixSecondes(true, 0.f, NkFluidFluxLimiter::NK_FluidFluxLimiter_Van_Leer);
-	const ResultatPrix o1 = SceneDixSecondes(true, 0.f, NkFluidFluxLimiter::NK_FluidFluxLimiter_Ordre_1);
+	const PriceResult semi = TenSecondScene(false);
+	const PriceResult vl = TenSecondScene(true, 0.f, NkFluidFluxLimiter::NK_FluidFluxLimiter_Van_Leer);
+	const PriceResult o1 = TenSecondScene(true, 0.f, NkFluidFluxLimiter::NK_FluidFluxLimiter_Order_1);
 
-	const float64 eSemi = EcartRelatif((float64)semi.chaleurTotale, aT.masse);
-	const float64 eO1 = EcartRelatif((float64)o1.chaleurTotale, aT.masse);
-	const float64 eVL = EcartRelatif((float64)vl.chaleurTotale, aT.masse);
-	const float64 fSemi = (aT.masse > 0.0) ? (float64)semi.chaleurTotale / aT.masse : 0.0;
+	const float64 eSemi = RelativeGap((float64)semi.totalHeat, aT.masse);
+	const float64 eO1 = RelativeGap((float64)o1.totalHeat, aT.masse);
+	const float64 eVL = RelativeGap((float64)vl.totalHeat, aT.masse);
+	const float64 fSemi = (aT.masse > 0.0) ? (float64)semi.totalHeat / aT.masse : 0.0;
 
 	printf("\n      schéma              chaleur (K.m^3)   écart relatif à l'analytique   facteur    Tmax\n");
 	printf("      ANALYTIQUE (main)     %.9f     —                              1,000       —\n", aT.masse);
 	printf("      FLUX ordre 1          %.9f     %.3e                      %.3f   %7.1f\n",
-		   (double)o1.chaleurTotale, eO1, (aT.masse > 0.0) ? (double)o1.chaleurTotale / aT.masse : 0.0,
+		   (double)o1.totalHeat, eO1, (aT.masse > 0.0) ? (double)o1.totalHeat / aT.masse : 0.0,
 		   (double)o1.tmax);
 	printf("      FLUX van Leer         %.9f     %.3e                      %.3f   %7.1f\n",
-		   (double)vl.chaleurTotale, eVL, (aT.masse > 0.0) ? (double)vl.chaleurTotale / aT.masse : 0.0,
+		   (double)vl.totalHeat, eVL, (aT.masse > 0.0) ? (double)vl.totalHeat / aT.masse : 0.0,
 		   (double)vl.tmax);
 	printf("      SEMI-LAGRANGIEN       %.9f     %.3e                      %.3f   %7.1f\n",
-		   (double)semi.chaleurTotale, eSemi, fSemi, (double)semi.tmax);
+		   (double)semi.totalHeat, eSemi, fSemi, (double)semi.tmax);
 	fflush(stdout);
 
 	snprintf(buf, sizeof(buf),
 			 "van Leer %.9f contre %.9f calculée À LA MAIN : écart relatif %.3e (seuil 1e-3, écrit AVANT ; "
 			 "prédit 1e-6 à 1e-4) ; l'ordre 1 %.3e. Le nombre attendu ne vient PAS du solveur — il vient de "
 			 "%u cellules, d'un débit thermique et d'une récurrence de %u pas",
-			 (double)vl.chaleurTotale, aT.masse, eVL, eO1, aT.cellules, pas);
-	ProbeCheck(eVL < kSeuilEcartAnalytique && eO1 < kSeuilEcartAnalytique,
+			 (double)vl.totalHeat, aT.masse, eVL, eO1, aT.cellules, pas);
+	ProbeCheck(eVL < kAnalyticGapThreshold && eO1 < kAnalyticGapThreshold,
 			   "(k1) LE CONSERVATIF colle à la CHALEUR calculée À LA MAIN", buf);
 
 	snprintf(buf, sizeof(buf),
@@ -1698,37 +1698,37 @@ void EnqueteComptageChaleur() {
 			 "(exigé > %.1f). Le 8,7 de l'enquête (i) cesse d'être une déduction : la RÉFÉRENCE de (h1) "
 			 "porte bien une chaleur qu'aucune source n'a fournie, et c'est mesuré contre un nombre calculé "
 			 "hors du solveur",
-			 (double)semi.chaleurTotale, aT.masse, fSemi, kFacteurSemiLagMin);
-	ProbeCheck(fSemi > kFacteurSemiLagMin, "(k1) LE SEMI-LAGRANGIEN porte une chaleur d'un facteur > 5", buf);
+			 (double)semi.totalHeat, aT.masse, fSemi, kMinSemiLagFactor);
+	ProbeCheck(fSemi > kMinSemiLagFactor, "(k1) LE SEMI-LAGRANGIEN porte une chaleur d'un facteur > 5", buf);
 
 	// ── (k1b) NÉGATIF : injection UNIQUE, dissipation thermique COUPÉE ─────
 	{
-		const ComptageAnalytique b = CompterALaMain(bmin, bmax, h, src, rayon, debitT, dt, pas, 0.0, true);
-		const ResultatPrix u = SceneDixSecondes(true, 0.f, NkFluidFluxLimiter::NK_FluidFluxLimiter_Van_Leer, -1.f, true, -1.f, 0.f);
-		const float64 eU = EcartRelatif((float64)u.chaleurTotale, b.masse);
+		const AnalyticCount b = CountByHand(bmin, bmax, h, src, radius, tempRate, dt, pas, 0.0, true);
+		const PriceResult u = TenSecondScene(true, 0.f, NkFluidFluxLimiter::NK_FluidFluxLimiter_Van_Leer, -1.f, true, -1.f, 0.f);
+		const float64 eU = RelativeGap((float64)u.totalHeat, b.masse);
 		const float64 amplitude =
-			(u.chaleurMax > 0.f) ? (float64)(u.chaleurMax - u.chaleurMin) / (float64)u.chaleurMax : 1.0e30;
+			(u.maxHeat > 0.f) ? (float64)(u.maxHeat - u.minHeat) / (float64)u.maxHeat : 1.0e30;
 		snprintf(buf, sizeof(buf),
 				 "une SEULE injection (%.9f K.m^3 attendue, NON NULLE — couper la source donnerait 0 = 0 et "
 				 "ne prouverait rien), dissipation thermique coupée, 600 pas : H finale %.9f, écart %.3e ; "
 				 "amplitude sur TOUTE la course (max-min)/max = %.3e. L'advection a tourné pendant 600 pas "
 				 "et n'a NI créé NI détruit de chaleur",
-				 b.masse, (double)u.chaleurTotale, eU, amplitude);
-		ProbeCheck(eU < kSeuilEcartAnalytique && amplitude < kSeuilEcartAnalytique,
+				 b.masse, (double)u.totalHeat, eU, amplitude);
+		ProbeCheck(eU < kAnalyticGapThreshold && amplitude < kAnalyticGapThreshold,
 				   "(k1b) NÉGATIF : injection unique sans dissipation -> H CONSTANTE et EXACTE", buf);
 	}
 
 	// ── (k1c) MUTATION : on FAUSSE le débit thermique attendu ──────────────
 	{
-		const ComptageAnalytique faux =
-			CompterALaMain(bmin, bmax, h, src, rayon, debitT * 1.01, dt, pas, 0.5, false);
-		const float64 eFaux = EcartRelatif((float64)vl.chaleurTotale, faux.masse);
+		const AnalyticCount wrong =
+			CountByHand(bmin, bmax, h, src, radius, tempRate * 1.01, dt, pas, 0.5, false);
+		const float64 eWrong = RelativeGap((float64)vl.totalHeat, wrong.masse);
 		snprintf(buf, sizeof(buf),
 				 "débit thermique attendu faussé de +1 %% (%.1f K au lieu de %.1f) : H attendue passe de %.9f "
 				 "à %.9f, et l'écart du conservatif de %.3e à %.3e — AU-DESSUS du seuil 1e-3. Le compteur "
 				 "REFUSE une chaleur fausse de 1 %%, donc son vert n'est pas un vert de complaisance",
-				 debitT * 1.01, debitT, aT.masse, faux.masse, eVL, eFaux);
-		ProbeCheck(eFaux >= kSeuilEcartAnalytique, "(k1c) MUTATION : un débit thermique faussé de +1 % fait ROUGIR",
+				 tempRate * 1.01, tempRate, aT.masse, wrong.masse, eVL, eWrong);
+		ProbeCheck(eWrong >= kAnalyticGapThreshold, "(k1c) MUTATION : un débit thermique faussé de +1 % fait ROUGIR",
 				   buf);
 	}
 
@@ -1759,7 +1759,7 @@ void EnqueteComptageChaleur() {
 // conservatif, mais la conséquence PHYSIQUEMENT JUSTE de garder ce qu'il faut
 // garder. Si c'est vrai, le « prix » était en partie une CORRECTION.
 // =============================================================================
-void EnqueteFumeeQuiPese() {
+void ProbeHeavySmoke() {
 	printf("\n=== (i) ENQUÊTE : LA FUMÉE QUI PÈSE — AUCUN VERDICT RENDU ===\n");
 	printf("    Fedkiw, Stam & Jensen 2001, eq. (8) : f = -alpha*s*y + beta*(T-T_amb)*y.\n");
 	printf("    Le PREMIER terme fait PESER la fumée, et le semi-lagrangien en PERD 43,1 %%.\n");
@@ -1777,15 +1777,15 @@ void EnqueteFumeeQuiPese() {
 	printf("\n      alpha   schéma            vmax      Tmax    Tmax/ref   masse fin.   chaleur (K.m^3)   ms/pas\n");
 	float32 rap[2] = {0.f, 0.f};
 	for (uint32 a = 0; a < 2; ++a) {
-		const ResultatPrix s = SceneDixSecondes(false, 0.f, NkFluidFluxLimiter::NK_FluidFluxLimiter_Ordre_1, alphas[a]);
-		const ResultatPrix f = SceneDixSecondes(true, 0.f, NkFluidFluxLimiter::NK_FluidFluxLimiter_Van_Leer, alphas[a]);
+		const PriceResult s = TenSecondScene(false, 0.f, NkFluidFluxLimiter::NK_FluidFluxLimiter_Order_1, alphas[a]);
+		const PriceResult f = TenSecondScene(true, 0.f, NkFluidFluxLimiter::NK_FluidFluxLimiter_Van_Leer, alphas[a]);
 		rap[a] = (s.tmax > 0.f) ? f.tmax / s.tmax : 0.f;
 		printf("      %5.2f   SEMI-LAGRANGIEN  %6.3f  %8.1f   %7s   %10.6f   %13.4f   %6.1f\n",
-			   (double)alphas[a], (double)s.vmax, (double)s.tmax, "1,000 ref", (double)s.masseFinale,
-			   (double)s.chaleurTotale, (double)s.msParPas);
+			   (double)alphas[a], (double)s.vmax, (double)s.tmax, "1,000 ref", (double)s.finalMass,
+			   (double)s.totalHeat, (double)s.msParPas);
 		printf("      %5.2f   FLUX van Leer    %6.3f  %8.1f   %7.4f   %10.6f   %13.4f   %6.1f\n",
-			   (double)alphas[a], (double)f.vmax, (double)f.tmax, (double)rap[a], (double)f.masseFinale,
-			   (double)f.chaleurTotale, (double)f.msParPas);
+			   (double)alphas[a], (double)f.vmax, (double)f.tmax, (double)rap[a], (double)f.finalMass,
+			   (double)f.totalHeat, (double)f.msParPas);
 		fflush(stdout);
 	}
 	printf("\n    LE RAPPORT, qui est la SEULE grandeur qui réponde :\n");
@@ -1802,7 +1802,7 @@ void EnqueteFumeeQuiPese() {
 }
 
 // =============================================================================
-void PalierAdvectionFlux() {
+void StageFluxAdvection() {
 	printf("\n=== (f) ADVECTION CONSERVATIVE EN FLUX — Lentine, Aanjaneya & Fedkiw, SCA 2011 ===\n");
 	printf("    (f1) juge le schéma en FLUX. Sur le MÊME montage et dans la MÊME course, le\n");
 	printf("    semi-lagrangien est publié comme RÉFÉRENCE et ne rend aucun verdict : il n'a\n");
@@ -1812,6 +1812,6 @@ void PalierAdvectionFlux() {
 	printf("    CONSTRUCTION : il doit verdir au PREMIER jet, sinon le portage est faux.\n");
 	printf("    Voir PLAN_ADVECTION_FLUX.md, § 1.\n");
 
-	ControleConservation();
-	ControleOrdreSuperieur();
+	ConservationCheck();
+	HigherOrderCheck();
 }

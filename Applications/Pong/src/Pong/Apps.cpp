@@ -41,7 +41,7 @@ int nkmain(const NkEntryState &state) {
 #if defined(NKENTSEU_PLATFORM_ANDROID)
 	cfg.fullscreen = true;
 	cfg.hideSystemUI = true;
-	cfg.screenOrientation = NkScreenOrientation::NK_SCREEN_ORIENTATION_LANDSCAPE;
+	cfg.screenOrientation = NkScreenOrientation::NK_ScreenOrientation_Landscape;
 	cfg.lockOrientation = true;
 #endif
 
@@ -52,7 +52,7 @@ int nkmain(const NkEntryState &state) {
 	}
 
 #if defined(NKENTSEU_PLATFORM_ANDROID)
-	window.SetScreenOrientation(NkScreenOrientation::NK_SCREEN_ORIENTATION_LANDSCAPE);
+	window.SetScreenOrientation(NkScreenOrientation::NK_ScreenOrientation_Landscape);
 	window.SetLockOrientation(true);
 	window.SetFullscreen(true);
 	window.SetHideSystemUI(true);

@@ -1,7 +1,7 @@
 #pragma once
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // -----------------------------------------------------------------------------
-// @File    CasFocusPanneau.h
+// @File    CasePanelFocus.h
 // @Brief   (b24) LE FOCUS DE PANNEAU : qui a le clavier, et ce qui le deplace.
 // @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // @License Proprietary - All Rights Reserved (see LICENSE)
@@ -43,20 +43,20 @@ struct SceneFocus {
 		NkRect rA{0.f, 30.f, 190.f, 270.f};
 		NkRect rB{210.f, 30.f, 190.f, 270.f};
 		bool barre = true;			 ///< dessiner la barre de menus
-		bool champDansA = false;	 ///< un champ NKGui (InputText) dans A
-		bool frappeKitA = false;	 ///< un champ du kit en frappe dans A (NoteTyped)
-		bool frappeKitB = false;	 ///< ... dans B
-		bool frappeKitHors = false;	 ///< ... hors de tout panneau (une palette)
+		bool fieldInA = false;	 ///< un champ NKGui (InputText) dans A
+		bool kitTypingA = false;	 ///< un champ du kit en frappe dans A (NoteTyped)
+		bool kitTypingB = false;	 ///< ... dans B
+		bool kitTypingOutside = false;	 ///< ... hors de tout panneau (une palette)
 		bool appModalDeclare = false; ///< une modale declaree par l'hote a cette image
 		bool surface50 = false;		 ///< une surface de couche 50 declaree sur A
 		NkRect rSurface{20.f, 200.f, 120.f, 60.f};
-		char champA[64] = {};
+		char fieldA[64] = {};
 		// Ce que les panneaux ont lu PENDANT leur dessin (la question, la ou
 		// l'application la pose), et ce que la barre a dessine.
-		bool clavierA = false, clavierB = false;
+		bool keyboardA = false, keyboardB = false;
 		NkRect itemMenu{0.f, 0.f, 0.f, 0.f};
-		NkRect champARect{0.f, 0.f, 0.f, 0.f};
-		bool menuOuvert = false;
+		NkRect fieldARect{0.f, 0.f, 0.f, 0.f};
+		bool menuOpen = false;
 
 		void Init() {
 			ctx.Init(400, 300);
@@ -78,26 +78,26 @@ struct SceneFocus {
 				}
 				EndMenuBar(ctx);
 			}
-			menuOuvert = ctx.popupDepth > 0;
+			menuOpen = ctx.popupDepth > 0;
 			if (surface50) {
-				NkGuiContext::NkInputLayerScope couche(ctx, 50);
+				NkGuiContext::NkInputLayerScope overlay(ctx, 50);
 				ctx.PushOcclusion(rSurface, 50);
 			}
-			if (frappeKitHors)
+			if (kitTypingOutside)
 				ctx.NoteTyped();
 			ctx.PanelStart(idA, rA);
-			clavierA = ctx.KeyboardPanel(idA);
-			if (champDansA) {
-				champARect = {rA.x + 10.f, rA.y + 40.f, 150.f, 22.f};
-				ctx.SetNextItemRect(champARect);
-				(void)InputText(ctx, "##champA", champA, (int32)sizeof(champA));
+			keyboardA = ctx.KeyboardPanel(idA);
+			if (fieldInA) {
+				fieldARect = {rA.x + 10.f, rA.y + 40.f, 150.f, 22.f};
+				ctx.SetNextItemRect(fieldARect);
+				(void)InputText(ctx, "##champA", fieldA, (int32)sizeof(fieldA));
 			}
-			if (frappeKitA)
+			if (kitTypingA)
 				ctx.NoteTyped();
 			ctx.PanelEnd();
 			ctx.PanelStart(idB, rB);
-			clavierB = ctx.KeyboardPanel(idB);
-			if (frappeKitB)
+			keyboardB = ctx.KeyboardPanel(idB);
+			if (kitTypingB)
 				ctx.NoteTyped();
 			ctx.PanelEnd();
 			if (appModalDeclare)
@@ -138,19 +138,19 @@ struct SceneFocus {
 /// La mutation posee DE L'EXTERIEUR (NK_FOCUS_MUTATION=<regle> au lancement) : les
 /// criteres positifs tournent avec elle, et le banc entier doit alors ROUGIR. Les
 /// contre-epreuves internes l'ecrasent le temps de leur scene, puis la remettent.
-static char g_focusExterne[32] = {};
-static void ArmerFocus(const char *mutation) {
-	NkDefinirVariable("NK_FOCUS_MUTATION", mutation ? mutation : (g_focusExterne[0] ? g_focusExterne : nullptr));
+static char g_externalFocus[32] = {};
+static void ArmFocus(const char *mutation) {
+	NkDefineVariable("NK_FOCUS_MUTATION", mutation ? mutation : (g_externalFocus[0] ? g_externalFocus : nullptr));
 }
 
-static const char *NomFocus(const SceneFocus &s, NkGuiId f) {
+static const char *FocusName(const SceneFocus &s, NkGuiId f) {
 	return f == s.idA ? "A" : f == s.idB ? "B" : f == NKGUI_ID_NONE ? "aucun" : "?";
 }
 
 // ── (f1) A puis B ─────────────────────────────────────────────────────────
 struct ObsAB {
-		NkGuiId apresA = NKGUI_ID_NONE, apresB = NKGUI_ID_NONE;
-		bool clavierAApresA = false, clavierBApresA = false, clavierAApresB = false, clavierBApresB = false;
+		NkGuiId afterA = NKGUI_ID_NONE, afterB = NKGUI_ID_NONE;
+		bool keyboardAAfterA = false, keyboardBAfterA = false, keyboardAAfterB = false, keyboardBAfterB = false;
 };
 static ObsAB FocusObsAB() {
 	ObsAB o;
@@ -158,21 +158,21 @@ static ObsAB FocusObsAB() {
 	s->Init();
 	s->Image();
 	s->Clic(s->cxA(), s->cy());
-	o.apresA = s->ctx.panelFocus;
+	o.afterA = s->ctx.panelFocus;
 	s->Image(); // la question posee PENDANT le dessin lit l'etat resolu a l'image d'avant
-	o.clavierAApresA = s->clavierA;
-	o.clavierBApresA = s->clavierB;
+	o.keyboardAAfterA = s->keyboardA;
+	o.keyboardBAfterA = s->keyboardB;
 	s->Clic(s->cxB(), s->cy());
-	o.apresB = s->ctx.panelFocus;
+	o.afterB = s->ctx.panelFocus;
 	s->Image();
-	o.clavierAApresB = s->clavierA;
-	o.clavierBApresB = s->clavierB;
+	o.keyboardAAfterB = s->keyboardA;
+	o.keyboardBAfterB = s->keyboardB;
 	delete s;
 	return o;
 }
 
 // ── (f2) le vide ──────────────────────────────────────────────────────────
-static NkGuiId FocusApresClicVide() {
+static NkGuiId FocusAfterEmptyClick() {
 	SceneFocus *s = new SceneFocus();
 	s->Init();
 	s->Image();
@@ -184,7 +184,7 @@ static NkGuiId FocusApresClicVide() {
 }
 
 // ── (f3) clic droit ───────────────────────────────────────────────────────
-static NkGuiId FocusApresClicDroit() {
+static NkGuiId FocusAfterRightClick() {
 	SceneFocus *s = new SceneFocus();
 	s->Init();
 	s->Image();
@@ -197,8 +197,8 @@ static NkGuiId FocusApresClicDroit() {
 
 // ── (f4) le menu au-dessus de A ───────────────────────────────────────────
 struct ObsMenu {
-		NkGuiId apresTitre = NKGUI_ID_NONE, apresItem = NKGUI_ID_NONE, apresRelache = NKGUI_ID_NONE;
-		bool ouvert = false, itemSurA = false, clavierBMenuOuvert = true, clavierBMenuFerme = false;
+		NkGuiId afterTitle = NKGUI_ID_NONE, afterItem = NKGUI_ID_NONE, afterRelease = NKGUI_ID_NONE;
+		bool open = false, itemOverA = false, keyboardBMenuOpen = true, keyboardBMenuClosed = false;
 		NkRect item{0.f, 0.f, 0.f, 0.f};
 };
 static ObsMenu FocusObsMenu() {
@@ -208,35 +208,35 @@ static ObsMenu FocusObsMenu() {
 	s->Image();
 	s->Clic(s->cxB(), s->cy()); // B a le focus
 	s->Clic(20.f, 12.f);		// le titre « Fichier » : le menu s'ouvre
-	o.apresTitre = s->ctx.panelFocus;
+	o.afterTitle = s->ctx.panelFocus;
 	// ⚠️ PLUSIEURS IMAGES : un menu se MESURE une image et s'applique a la suivante.
 	for (int32 i = 0; i < 3; ++i)
 		s->Image();
-	o.ouvert = s->menuOuvert;
-	o.clavierBMenuOuvert = s->clavierB;
+	o.open = s->menuOpen;
+	o.keyboardBMenuOpen = s->keyboardB;
 	o.item = s->itemMenu;
 	const NkVec2 p{o.item.x + o.item.w * 0.5f, o.item.y + o.item.h * 0.5f};
 	// LE CRITERE N'A DE SENS QUE SI L'ENTREE EST VRAIMENT SUR A : sinon « A n'a pas
 	// pris le focus » serait vrai pour la mauvaise raison.
-	o.itemSurA = o.item.w > 0.f && NkGuiRectContains(s->rA, p) && !NkGuiRectContains({0.f, 0.f, 400.f, 24.f}, p);
+	o.itemOverA = o.item.w > 0.f && NkGuiRectContains(s->rA, p) && !NkGuiRectContains({0.f, 0.f, 400.f, 24.f}, p);
 	// le pointeur SURVOLE l'entree d'abord (le survol se resout a l'image d'apres),
 	// puis appuie : c'est ainsi qu'une main choisit une entree de menu
 	s->ctx.input.mousePos = p;
 	s->Image();
 	s->Image();
 	s->Appui(p.x, p.y);
-	o.apresItem = s->ctx.panelFocus;
+	o.afterItem = s->ctx.panelFocus;
 	s->Relache(); // l'entree est validee au relache : le menu se referme
-	o.apresRelache = s->ctx.panelFocus;
+	o.afterRelease = s->ctx.panelFocus;
 	s->Image();
 	s->Image();
-	o.clavierBMenuFerme = s->clavierB && !s->menuOuvert;
+	o.keyboardBMenuClosed = s->keyboardB && !s->menuOpen;
 	delete s;
 	return o;
 }
 
 // ── (f5) surface de couche 50, modale, barre de titre ────────────────────
-static NkGuiId FocusApresSurface50() {
+static NkGuiId FocusAfterSurface50() {
 	SceneFocus *s = new SceneFocus();
 	s->Init();
 	s->Image();
@@ -248,7 +248,7 @@ static NkGuiId FocusApresSurface50() {
 	delete s;
 	return f;
 }
-static NkGuiId FocusApresClicSousModale() {
+static NkGuiId FocusAfterClickUnderModal() {
 	SceneFocus *s = new SceneFocus();
 	s->Init();
 	s->Image();
@@ -260,7 +260,7 @@ static NkGuiId FocusApresClicSousModale() {
 	delete s;
 	return f;
 }
-static NkGuiId FocusApresClicBarreTitre() {
+static NkGuiId FocusAfterTitleBarClick() {
 	SceneFocus *s = new SceneFocus();
 	s->Init();
 	s->barre = false; // pas de barre de menus : seule la barre de titre de l'hote
@@ -274,15 +274,15 @@ static NkGuiId FocusApresClicBarreTitre() {
 }
 
 // ── (f6) la frappe ────────────────────────────────────────────────────────
-struct ObsFrappe {
-		bool champHorsFocusA = false, champHorsClavierA = true;
-		bool kitBImage1 = true, kitBImage2 = true, kitBFini = false;
-		bool kitHorsClavierA = true;
-		bool champDansAFocus = false, champDansAClavierA = false, champDansAClavierB = true;
-		bool kitAClavierA = false;
+struct ObsTyping {
+		bool fieldOutsideFocusA = false, fieldOutsideKeyboardA = true;
+		bool kitBImage1 = true, kitBImage2 = true, kitBDone = false;
+		bool kitOutsideKeyboardA = true;
+		bool fieldInAFocus = false, fieldInAKeyboardA = false, fieldInAKeyboardB = true;
+		bool kitAKeyboardA = false;
 };
-static ObsFrappe FocusObsFrappe() {
-	ObsFrappe o;
+static ObsTyping FocusObsTyping() {
+	ObsTyping o;
 	{ // un champ de NKGui focalise HORS de tout panneau (le raccourci d'une palette)
 		SceneFocus *s = new SceneFocus();
 		s->Init();
@@ -291,8 +291,8 @@ static ObsFrappe FocusObsFrappe() {
 		s->ctx.inputId = s->ctx.GetId("##palette");
 		s->Image();
 		s->Image();
-		o.champHorsFocusA = s->ctx.FocusedPanel(s->idA);
-		o.champHorsClavierA = s->clavierA;
+		o.fieldOutsideFocusA = s->ctx.FocusedPanel(s->idA);
+		o.fieldOutsideKeyboardA = s->keyboardA;
 		delete s;
 	}
 	{ // un champ du KIT en frappe dans B (son focus est tenu par l'application)
@@ -300,15 +300,15 @@ static ObsFrappe FocusObsFrappe() {
 		s->Init();
 		s->Image();
 		s->Clic(s->cxA(), s->cy());
-		s->frappeKitB = true;
+		s->kitTypingB = true;
 		s->Image();
-		o.kitBImage1 = s->clavierA; // B est dessine APRES A : rien a voir encore
+		o.kitBImage1 = s->keyboardA; // B est dessine APRES A : rien a voir encore
 		s->Image();
-		o.kitBImage2 = s->clavierA; // l'image d'avant l'a vu
-		s->frappeKitB = false;
+		o.kitBImage2 = s->keyboardA; // l'image d'avant l'a vu
+		s->kitTypingB = false;
 		s->Image();
 		s->Image();
-		o.kitBFini = s->clavierA; // la frappe finie, A retrouve le clavier
+		o.kitBDone = s->keyboardA; // la frappe finie, A retrouve le clavier
 		delete s;
 	}
 	{ // un champ du kit en frappe HORS de tout panneau
@@ -316,22 +316,22 @@ static ObsFrappe FocusObsFrappe() {
 		s->Init();
 		s->Image();
 		s->Clic(s->cxA(), s->cy());
-		s->frappeKitHors = true;
+		s->kitTypingOutside = true;
 		s->Image();
 		s->Image();
-		o.kitHorsClavierA = s->clavierA;
+		o.kitOutsideKeyboardA = s->keyboardA;
 		delete s;
 	}
 	{ // un champ de NKGui DANS A : cliquer dedans donne le focus a A, et la frappe est chez lui
 		SceneFocus *s = new SceneFocus();
 		s->Init();
-		s->champDansA = true;
+		s->fieldInA = true;
 		s->Image();
-		s->Clic(s->champARect.x + 20.f, s->champARect.y + 10.f);
+		s->Clic(s->fieldARect.x + 20.f, s->fieldARect.y + 10.f);
 		s->Image();
-		o.champDansAFocus = s->ctx.inputId != NKGUI_ID_NONE && s->ctx.FocusedPanel(s->idA);
-		o.champDansAClavierA = s->clavierA;
-		o.champDansAClavierB = s->clavierB;
+		o.fieldInAFocus = s->ctx.inputId != NKGUI_ID_NONE && s->ctx.FocusedPanel(s->idA);
+		o.fieldInAKeyboardA = s->keyboardA;
+		o.fieldInAKeyboardB = s->keyboardB;
 		delete s;
 	}
 	{ // un champ du kit en frappe DANS A
@@ -339,144 +339,144 @@ static ObsFrappe FocusObsFrappe() {
 		s->Init();
 		s->Image();
 		s->Clic(s->cxA(), s->cy());
-		s->frappeKitA = true;
+		s->kitTypingA = true;
 		s->Image();
 		s->Image();
-		o.kitAClavierA = s->clavierA;
+		o.kitAKeyboardA = s->keyboardA;
 		delete s;
 	}
 	return o;
 }
 
-static void CasFocusPanneau() {
+static void CasePanelFocus() {
 	// =====================================================================
 	printf("\n-- (b24) LE FOCUS DE PANNEAU : qui a le clavier\n");
 	// =====================================================================
 	if (const char *e = getenv("NK_FOCUS_MUTATION")) {
 		uint32 i = 0;
-		for (; e[i] && i + 1 < (uint32)sizeof(g_focusExterne); ++i)
-			g_focusExterne[i] = e[i];
-		g_focusExterne[i] = 0;
+		for (; e[i] && i + 1 < (uint32)sizeof(g_externalFocus); ++i)
+			g_externalFocus[i] = e[i];
+		g_externalFocus[i] = 0;
 		printf("        ⚠️ NK_FOCUS_MUTATION=%s pose au lancement : les criteres positifs DOIVENT rougir\n",
-			   g_focusExterne);
+			   g_externalFocus);
 	}
 	SceneFocus *pNoms = new SceneFocus(); // les identifiants de A et B, pour lire les resultats
 	pNoms->Init();
-	const SceneFocus &noms = *pNoms;
+	const SceneFocus &names = *pNoms;
 
 	// ── (f1) ─────────────────────────────────────────────────────────────
 	const ObsAB ab = FocusObsAB();
-	printf("        clic dans A -> %s ; clic dans B -> %s\n", NomFocus(noms, ab.apresA), NomFocus(noms, ab.apresB));
-	Check(ab.apresA == noms.idA, "(f1) un clic dans A lui donne le focus");
-	Check(ab.clavierAApresA && !ab.clavierBApresA, "(f1) A a le clavier, B ne l'a pas");
-	Check(ab.apresB == noms.idB, "(f1) puis un clic dans B le donne a B");
-	Check(!ab.clavierAApresB && ab.clavierBApresB, "(f1) et A ne l'a plus");
+	printf("        clic dans A -> %s ; clic dans B -> %s\n", FocusName(names, ab.afterA), FocusName(names, ab.afterB));
+	Check(ab.afterA == names.idA, "(f1) un clic dans A lui donne le focus");
+	Check(ab.keyboardAAfterA && !ab.keyboardBAfterA, "(f1) A a le clavier, B ne l'a pas");
+	Check(ab.afterB == names.idB, "(f1) puis un clic dans B le donne a B");
+	Check(!ab.keyboardAAfterB && ab.keyboardBAfterB, "(f1) et A ne l'a plus");
 
 	// ── (f2) ─────────────────────────────────────────────────────────────
-	const NkGuiId vide = FocusApresClicVide();
-	printf("        clic dans A puis dans le vide -> %s\n", NomFocus(noms, vide));
-	Check(vide == NKGUI_ID_NONE, "(f2) un clic hors de tout panneau RETIRE le focus");
+	const NkGuiId empty = FocusAfterEmptyClick();
+	printf("        clic dans A puis dans le vide -> %s\n", FocusName(names, empty));
+	Check(empty == NKGUI_ID_NONE, "(f2) un clic hors de tout panneau RETIRE le focus");
 
 	// ── (f3) ─────────────────────────────────────────────────────────────
-	Check(FocusApresClicDroit() == noms.idA, "(f3) un clic DROIT dans A lui donne aussi le focus");
+	Check(FocusAfterRightClick() == names.idA, "(f3) un clic DROIT dans A lui donne aussi le focus");
 
 	// ── (f4) ─────────────────────────────────────────────────────────────
 	const ObsMenu me = FocusObsMenu();
 	printf("        menu ouvert=%d, entree (%.0f,%.0f %.0fx%.0f) sur A=%d ; focus apres le titre %s, apres "
 		   "l'entree %s, apres le relache %s\n",
-		   (int)me.ouvert, (double)me.item.x, (double)me.item.y, (double)me.item.w, (double)me.item.h,
-		   (int)me.itemSurA, NomFocus(noms, me.apresTitre), NomFocus(noms, me.apresItem),
-		   NomFocus(noms, me.apresRelache));
-	Check(me.ouvert && me.itemSurA, "(f4) le menu est ouvert, et son entree est bien SUR A (sinon rien n'est prouve)");
-	Check(me.apresTitre == noms.idB, "(f4) le clic sur le TITRE du menu ne retire pas le focus a B");
-	Check(me.apresItem == noms.idB, "(f4) LE CLIC SUR L'ENTREE, AU-DESSUS DE A : ni A ne le prend, ni B ne le perd");
-	Check(me.apresRelache == noms.idB, "(f4) et apres le relache (le menu se referme), B l'a toujours");
-	Check(!me.clavierBMenuOuvert, "(f4) menu ouvert : B a le focus mais pas le clavier (le menu l'a)");
-	Check(me.clavierBMenuFerme, "(f4) menu ferme : B retrouve le clavier");
+		   (int)me.open, (double)me.item.x, (double)me.item.y, (double)me.item.w, (double)me.item.h,
+		   (int)me.itemOverA, FocusName(names, me.afterTitle), FocusName(names, me.afterItem),
+		   FocusName(names, me.afterRelease));
+	Check(me.open && me.itemOverA, "(f4) le menu est ouvert, et son entree est bien SUR A (sinon rien n'est prouve)");
+	Check(me.afterTitle == names.idB, "(f4) le clic sur le TITRE du menu ne retire pas le focus a B");
+	Check(me.afterItem == names.idB, "(f4) LE CLIC SUR L'ENTREE, AU-DESSUS DE A : ni A ne le prend, ni B ne le perd");
+	Check(me.afterRelease == names.idB, "(f4) et apres le relache (le menu se referme), B l'a toujours");
+	Check(!me.keyboardBMenuOpen, "(f4) menu ouvert : B a le focus mais pas le clavier (le menu l'a)");
+	Check(me.keyboardBMenuClosed, "(f4) menu ferme : B retrouve le clavier");
 
 	// ── (f5) ─────────────────────────────────────────────────────────────
-	const NkGuiId s50 = FocusApresSurface50(), modale = FocusApresClicSousModale(), titre = FocusApresClicBarreTitre();
-	printf("        surface 50 sur A -> %s ; vide sous modale -> %s ; barre de titre -> %s\n", NomFocus(noms, s50),
-		   NomFocus(noms, modale), NomFocus(noms, titre));
-	Check(s50 == noms.idB, "(f5) un clic dans une surface de couche 50 posee sur A : B garde le focus");
-	Check(modale == noms.idA, "(f5) un clic sous une modale declaree ne retire rien");
-	Check(titre == noms.idA, "(f5) un clic dans la barre de titre de l'hote ne retire rien");
+	const NkGuiId s50 = FocusAfterSurface50(), modal = FocusAfterClickUnderModal(), titre = FocusAfterTitleBarClick();
+	printf("        surface 50 sur A -> %s ; vide sous modale -> %s ; barre de titre -> %s\n", FocusName(names, s50),
+		   FocusName(names, modal), FocusName(names, titre));
+	Check(s50 == names.idB, "(f5) un clic dans une surface de couche 50 posee sur A : B garde le focus");
+	Check(modal == names.idA, "(f5) un clic sous une modale declaree ne retire rien");
+	Check(titre == names.idA, "(f5) un clic dans la barre de titre de l'hote ne retire rien");
 
 	// ── (f6) ─────────────────────────────────────────────────────────────
-	const ObsFrappe fr = FocusObsFrappe();
+	const ObsTyping fr = FocusObsTyping();
 	printf("        champ NKGui hors panneau : focus A=%d clavier A=%d ; kit dans B : image 1 %d, image 2 %d, "
 		   "fini %d ; kit hors panneau : %d ; champ dans A : focus=%d clavier A=%d B=%d ; kit dans A : %d\n",
-		   (int)fr.champHorsFocusA, (int)fr.champHorsClavierA, (int)fr.kitBImage1, (int)fr.kitBImage2,
-		   (int)fr.kitBFini, (int)fr.kitHorsClavierA, (int)fr.champDansAFocus, (int)fr.champDansAClavierA,
-		   (int)fr.champDansAClavierB, (int)fr.kitAClavierA);
-	Check(fr.champHorsFocusA && !fr.champHorsClavierA,
+		   (int)fr.fieldOutsideFocusA, (int)fr.fieldOutsideKeyboardA, (int)fr.kitBImage1, (int)fr.kitBImage2,
+		   (int)fr.kitBDone, (int)fr.kitOutsideKeyboardA, (int)fr.fieldInAFocus, (int)fr.fieldInAKeyboardA,
+		   (int)fr.fieldInAKeyboardB, (int)fr.kitAKeyboardA);
+	Check(fr.fieldOutsideFocusA && !fr.fieldOutsideKeyboardA,
 		  "(f6) un champ NKGui en frappe HORS panneau : A garde le focus, mais n'a PAS le clavier");
 	Check(!fr.kitBImage2, "(f6) un champ du kit en frappe dans B : A n'a pas le clavier (des l'image suivante)");
-	Check(fr.kitBFini, "(f6) la frappe finie, A retrouve le clavier");
-	Check(!fr.kitHorsClavierA, "(f6) un champ du kit en frappe hors de tout panneau : A n'a pas le clavier");
-	Check(fr.champDansAFocus && fr.champDansAClavierA && !fr.champDansAClavierB,
+	Check(fr.kitBDone, "(f6) la frappe finie, A retrouve le clavier");
+	Check(!fr.kitOutsideKeyboardA, "(f6) un champ du kit en frappe hors de tout panneau : A n'a pas le clavier");
+	Check(fr.fieldInAFocus && fr.fieldInAKeyboardA && !fr.fieldInAKeyboardB,
 		  "(f6) un champ NKGui en frappe DANS A : A garde le clavier (sa frappe est son affaire)");
-	Check(fr.kitAClavierA, "(f6) un champ du kit en frappe DANS A : A garde le clavier");
+	Check(fr.kitAKeyboardA, "(f6) un champ du kit en frappe DANS A : A garde le clavier");
 
 	// =====================================================================
 	//  LES CONTRE-EPREUVES : une mutation par regle, chacune doit rougir SON critere
 	// =====================================================================
 	printf("        -- contre-epreuves (NK_FOCUS_MUTATION), dans ce processus --\n");
 	{
-		ArmerFocus("collant");
+		ArmFocus("collant");
 		const ObsAB m = FocusObsAB();
-		ArmerFocus(nullptr);
-		printf("        [collant] clic dans B -> %s\n", NomFocus(noms, m.apresB));
-		Check(m.apresB != noms.idB, "(f1) [contre-epreuve collant] le focus qui ne bouge plus fait rougir (f1)");
+		ArmFocus(nullptr);
+		printf("        [collant] clic dans B -> %s\n", FocusName(names, m.afterB));
+		Check(m.afterB != names.idB, "(f1) [contre-epreuve collant] le focus qui ne bouge plus fait rougir (f1)");
 	}
 	{
-		ArmerFocus("garde");
-		const NkGuiId m = FocusApresClicVide();
-		ArmerFocus(nullptr);
-		printf("        [garde] clic dans le vide -> %s\n", NomFocus(noms, m));
+		ArmFocus("garde");
+		const NkGuiId m = FocusAfterEmptyClick();
+		ArmFocus(nullptr);
+		printf("        [garde] clic dans le vide -> %s\n", FocusName(names, m));
 		Check(m != NKGUI_ID_NONE, "(f2) [contre-epreuve garde] le clic ailleurs qui ne retire rien fait rougir (f2)");
 	}
 	{
-		ArmerFocus("popup");
+		ArmFocus("popup");
 		const ObsMenu m = FocusObsMenu();
-		ArmerFocus(nullptr);
-		printf("        [popup] apres l'entree -> %s\n", NomFocus(noms, m.apresItem));
-		Check(m.itemSurA && m.apresItem == noms.idA,
+		ArmFocus(nullptr);
+		printf("        [popup] apres l'entree -> %s\n", FocusName(names, m.afterItem));
+		Check(m.itemOverA && m.afterItem == names.idA,
 			  "(f4) [contre-epreuve popup] le panneau qui ignore le menu PREND le focus : (f4) rougit");
 	}
 	{
-		ArmerFocus("surcouche");
+		ArmFocus("surcouche");
 		const ObsMenu m = FocusObsMenu();
-		const NkGuiId m50 = FocusApresSurface50(), mMod = FocusApresClicSousModale(), mTit = FocusApresClicBarreTitre();
-		ArmerFocus(nullptr);
+		const NkGuiId m50 = FocusAfterSurface50(), mMod = FocusAfterClickUnderModal(), mTit = FocusAfterTitleBarClick();
+		ArmFocus(nullptr);
 		printf("        [surcouche] titre -> %s, entree -> %s ; surface 50 -> %s ; modale -> %s ; barre de titre "
 			   "-> %s\n",
-			   NomFocus(noms, m.apresTitre), NomFocus(noms, m.apresItem), NomFocus(noms, m50), NomFocus(noms, mMod),
-			   NomFocus(noms, mTit));
-		Check(m.apresTitre != noms.idB && m.apresItem != noms.idB,
+			   FocusName(names, m.afterTitle), FocusName(names, m.afterItem), FocusName(names, m50), FocusName(names, mMod),
+			   FocusName(names, mTit));
+		Check(m.afterTitle != names.idB && m.afterItem != names.idB,
 			  "(f4) [contre-epreuve surcouche] le clic dans le menu RETIRE le focus : (f4) rougit");
-		Check(m50 != noms.idB && mMod != noms.idA && mTit != noms.idA,
+		Check(m50 != names.idB && mMod != names.idA && mTit != names.idA,
 			  "(f5) [contre-epreuve surcouche] surface 50, modale, barre de titre : (f5) rougit trois fois");
 	}
 	{
-		ArmerFocus("frappe");
-		const ObsFrappe m = FocusObsFrappe();
-		ArmerFocus(nullptr);
+		ArmFocus("frappe");
+		const ObsTyping m = FocusObsTyping();
+		ArmFocus(nullptr);
 		printf("        [frappe] champ hors panneau : clavier A=%d ; kit dans B : %d ; kit hors : %d\n",
-			   (int)m.champHorsClavierA, (int)m.kitBImage2, (int)m.kitHorsClavierA);
-		Check(m.champHorsClavierA && m.kitBImage2 && m.kitHorsClavierA,
+			   (int)m.fieldOutsideKeyboardA, (int)m.kitBImage2, (int)m.kitOutsideKeyboardA);
+		Check(m.fieldOutsideKeyboardA && m.kitBImage2 && m.kitOutsideKeyboardA,
 			  "(f6) [contre-epreuve frappe] la frappe ailleurs ignoree : (f6) rougit trois fois");
 	}
 	{
-		ArmerFocus("proprietaire");
-		const ObsFrappe m = FocusObsFrappe();
-		ArmerFocus(nullptr);
-		printf("        [proprietaire] champ dans A : clavier A=%d ; kit dans A : %d\n", (int)m.champDansAClavierA,
-			   (int)m.kitAClavierA);
-		Check(!m.champDansAClavierA && !m.kitAClavierA,
+		ArmFocus("proprietaire");
+		const ObsTyping m = FocusObsTyping();
+		ArmFocus(nullptr);
+		printf("        [proprietaire] champ dans A : clavier A=%d ; kit dans A : %d\n", (int)m.fieldInAKeyboardA,
+			   (int)m.kitAKeyboardA);
+		Check(!m.fieldInAKeyboardA && !m.kitAKeyboardA,
 			  "(f6) [contre-epreuve proprietaire] la frappe chez soi comptee ailleurs : (f6) rougit deux fois");
 	}
-	ArmerFocus(nullptr);
+	ArmFocus(nullptr);
 	delete pNoms;
 }
 

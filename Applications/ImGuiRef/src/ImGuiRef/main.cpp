@@ -35,38 +35,38 @@ NKENTSEU_DEFINE_APP_DATA(([]() {
 static ImGuiKey MapKey(NkKey k) {
     using K = NkKey;
     const int ki = static_cast<int>(k);
-    if (k >= K::NK_A && k <= K::NK_Z)
-        return static_cast<ImGuiKey>(ImGuiKey_A + (ki - static_cast<int>(K::NK_A)));
+    if (k >= K::NK_Key_A && k <= K::NK_Key_Z)
+        return static_cast<ImGuiKey>(ImGuiKey_A + (ki - static_cast<int>(K::NK_Key_A)));
     switch (k) {
-        case K::NK_TAB:
+        case K::NK_Key_Tab:
             return ImGuiKey_Tab;
-        case K::NK_LEFT:
+        case K::NK_Key_Left:
             return ImGuiKey_LeftArrow;
-        case K::NK_RIGHT:
+        case K::NK_Key_Right:
             return ImGuiKey_RightArrow;
-        case K::NK_UP:
+        case K::NK_Key_Up:
             return ImGuiKey_UpArrow;
-        case K::NK_DOWN:
+        case K::NK_Key_Down:
             return ImGuiKey_DownArrow;
-        case K::NK_ENTER:
+        case K::NK_Key_Enter:
             return ImGuiKey_Enter;
-        case K::NK_ESCAPE:
+        case K::NK_Key_Escape:
             return ImGuiKey_Escape;
-        case K::NK_SPACE:
+        case K::NK_Key_Space:
             return ImGuiKey_Space;
-        case K::NK_BACK:
+        case K::NK_Key_Back:
             return ImGuiKey_Backspace;
-        case K::NK_DELETE:
+        case K::NK_Key_Delete:
             return ImGuiKey_Delete;
-        case K::NK_INSERT:
+        case K::NK_Key_Insert:
             return ImGuiKey_Insert;
-        case K::NK_HOME:
+        case K::NK_Key_Home:
             return ImGuiKey_Home;
-        case K::NK_END:
+        case K::NK_Key_End:
             return ImGuiKey_End;
-        case K::NK_PAGE_UP:
+        case K::NK_Key_Page_Up:
             return ImGuiKey_PageUp;
-        case K::NK_PAGE_DOWN:
+        case K::NK_Key_Page_Down:
             return ImGuiKey_PageDown;
         default:
             return ImGuiKey_None;
@@ -90,12 +90,12 @@ int nkmain(const NkEntryState &state) {
         return -1;
 
     NkContextDesc desc;
-    desc.api = NkGraphicsApi::NK_GFX_API_AUTO;
-    if (desc.api == NkGraphicsApi::NK_GFX_API_AUTO) {
+    desc.api = NkGraphicsApi::NK_GraphicsApi_Auto;
+    if (desc.api == NkGraphicsApi::NK_GraphicsApi_Auto) {
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
-        desc.api = NkGraphicsApi::NK_GFX_API_DX11;
+        desc.api = NkGraphicsApi::NK_GraphicsApi_DX11;
 #else
-        desc.api = NkGraphicsApi::NK_GFX_API_OPENGL;
+        desc.api = NkGraphicsApi::NK_GraphicsApi_OpenGL;
 #endif
     }
     auto target = memory::NkMakeUnique<NkRenderWindow>(window, desc);
@@ -141,9 +141,9 @@ int nkmain(const NkEntryState &state) {
         io.AddMousePosEvent(static_cast<float32>(e->GetX()), static_cast<float>(e->GetY()));
     });
     auto mouseBtn = [&](NkMouseButton b, bool down) {
-        int idx = (b == NkMouseButton::NK_MB_LEFT)       ? 0
-                  : (b == NkMouseButton::NK_MB_RIGHT)  ? 1
-                  : (b == NkMouseButton::NK_MB_MIDDLE) ? 2
+        int idx = (b == NkMouseButton::NK_MouseButton_Left)       ? 0
+                  : (b == NkMouseButton::NK_MouseButton_Right)  ? 1
+                  : (b == NkMouseButton::NK_MouseButton_Middle) ? 2
                                                        : -1;
         if (idx >= 0)
             io.AddMouseButtonEvent(idx, down);

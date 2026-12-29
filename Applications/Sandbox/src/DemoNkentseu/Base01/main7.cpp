@@ -112,8 +112,8 @@ namespace {
 	// Gamepads - polling explicite de tous les axes et boutons
 	// ---------------------------------------------------------------------------
 	struct GpState {
-			float axes[static_cast<uint32>(NkGamepadAxis::NK_GAMEPAD_AXIS_MAX)] = {};
-			bool buttons[static_cast<uint32>(NkGamepadButton::NK_GAMEPAD_BUTTON_MAX)] = {};
+			float axes[static_cast<uint32>(NkGamepadAxis::NK_GamepadAxis_Max)] = {};
+			bool buttons[static_cast<uint32>(NkGamepadButton::NK_GamepadButton_Max)] = {};
 			bool connected = false;
 	};
 
@@ -123,7 +123,7 @@ namespace {
 		if (!gs.connected)
 			return;
 
-		for (uint32 ai = 0; ai < static_cast<uint32>(NkGamepadAxis::NK_GAMEPAD_AXIS_MAX); ++ai) {
+		for (uint32 ai = 0; ai < static_cast<uint32>(NkGamepadAxis::NK_GamepadAxis_Max); ++ai) {
 			const NkGamepadAxis axis = static_cast<NkGamepadAxis>(ai);
 			float v = SafeAxis(gp.GetAxis(idx, axis));
 			if (math::NkFabs(v - gs.axes[ai]) > 0.001f) {
@@ -132,8 +132,8 @@ namespace {
 			}
 		}
 
-		for (uint32 bi = static_cast<uint32>(NkGamepadButton::NK_GP_SOUTH);
-			 bi < static_cast<uint32>(NkGamepadButton::NK_GAMEPAD_BUTTON_MAX); ++bi) {
+		for (uint32 bi = static_cast<uint32>(NkGamepadButton::NK_GamepadButton_South);
+			 bi < static_cast<uint32>(NkGamepadButton::NK_GamepadButton_Max); ++bi) {
 			const NkGamepadButton btn = static_cast<NkGamepadButton>(bi);
 			bool down = gp.IsButtonDown(idx, btn);
 			if (down != gs.buttons[bi]) {
@@ -150,8 +150,8 @@ namespace {
 		}
 
 		// Stick gauche contrAle la frAquence de rumble continu
-		float lx = SafeAxis(gs.axes[static_cast<uint32>(NkGamepadAxis::NK_GP_AXIS_LX)]);
-		float rt = SafeAxis(gs.axes[static_cast<uint32>(NkGamepadAxis::NK_GP_AXIS_RT)]);
+		float lx = SafeAxis(gs.axes[static_cast<uint32>(NkGamepadAxis::NK_GamepadAxis_LX)]);
+		float rt = SafeAxis(gs.axes[static_cast<uint32>(NkGamepadAxis::NK_GamepadAxis_RT)]);
 		if (rt > 0.5f && math::NkFabs(lx) > 0.2f) {
 			gp.Rumble(idx, math::NkFabs(lx) * 0.4f, rt * 0.6f, 0.f, 0.f, 16);
 			++stats.gpRumble;
@@ -166,7 +166,7 @@ int nkmain(const nkentseu::NkEntryState & /*state*/) {
 
 	NkContextInit();
 	NkContextConfig contextConfig{};
-	contextConfig.api = NkGraphicsApi::NK_GFX_API_SOFTWARE;
+	contextConfig.api = NkGraphicsApi::NK_GraphicsApi_Software;
 	contextConfig.vsync = true;
 	contextConfig.debug = false;
 	NkContextSetHints(contextConfig);
@@ -198,7 +198,7 @@ int nkmain(const nkentseu::NkEntryState & /*state*/) {
 
 	// 3. Renderer
 	NkRendererConfig rcfg;
-	rcfg.api = NkGraphicsApi::NK_GFX_API_SOFTWARE;
+	rcfg.api = NkGraphicsApi::NK_GraphicsApi_Software;
 	rcfg.autoResizeFramebuffer = true;
 	NkRenderer renderer;
 	if (!renderer.Create(window, rcfg)) {
@@ -266,7 +266,7 @@ int nkmain(const nkentseu::NkEntryState & /*state*/) {
 			if (auto *r = ev->As<NkWindowResizeEvent>())
 				renderer.Resize(r->GetWidth(), r->GetHeight());
 			if (auto *k = ev->As<NkKeyPressEvent>()) {
-				if (k->GetKey() == NkKey::NK_ESCAPE)
+				if (k->GetKey() == NkKey::NK_Key_Escape)
 					running = false;
 			}
 		}
@@ -286,12 +286,12 @@ int nkmain(const nkentseu::NkEntryState & /*state*/) {
 				if (!gpStates[gpIdx].connected)
 					continue;
 				logger.Info("[GP#{0}] LX={1} LY={2} RX={3} RY={4} LT={5} RT={6}", gpIdx,
-							gpStates[gpIdx].axes[static_cast<uint32>(NkGamepadAxis::NK_GP_AXIS_LX)],
-							gpStates[gpIdx].axes[static_cast<uint32>(NkGamepadAxis::NK_GP_AXIS_LY)],
-							gpStates[gpIdx].axes[static_cast<uint32>(NkGamepadAxis::NK_GP_AXIS_RX)],
-							gpStates[gpIdx].axes[static_cast<uint32>(NkGamepadAxis::NK_GP_AXIS_RY)],
-							gpStates[gpIdx].axes[static_cast<uint32>(NkGamepadAxis::NK_GP_AXIS_LT)],
-							gpStates[gpIdx].axes[static_cast<uint32>(NkGamepadAxis::NK_GP_AXIS_RT)]);
+							gpStates[gpIdx].axes[static_cast<uint32>(NkGamepadAxis::NK_GamepadAxis_LX)],
+							gpStates[gpIdx].axes[static_cast<uint32>(NkGamepadAxis::NK_GamepadAxis_LY)],
+							gpStates[gpIdx].axes[static_cast<uint32>(NkGamepadAxis::NK_GamepadAxis_RX)],
+							gpStates[gpIdx].axes[static_cast<uint32>(NkGamepadAxis::NK_GamepadAxis_RY)],
+							gpStates[gpIdx].axes[static_cast<uint32>(NkGamepadAxis::NK_GamepadAxis_LT)],
+							gpStates[gpIdx].axes[static_cast<uint32>(NkGamepadAxis::NK_GamepadAxis_RT)]);
 			}
 		}
 

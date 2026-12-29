@@ -393,19 +393,19 @@ static NkVector<Vtx3D> MakePlane(float sz = 3.f, float r = 0.35f, float g = 0.65
 static NkGraphicsApi ParseBackend(const NkVector<NkString> &args) {
 	for (size_t i = 1; i < args.Size(); i++) {
 		if (args[i] == "--backend=vulkan" || args[i] == "-bvk")
-			return NkGraphicsApi::NK_GFX_API_VULKAN;
+			return NkGraphicsApi::NK_GraphicsApi_Vulkan;
 		if (args[i] == "--backend=dx11" || args[i] == "-bdx11")
-			return NkGraphicsApi::NK_GFX_API_DX11;
+			return NkGraphicsApi::NK_GraphicsApi_DX11;
 		if (args[i] == "--backend=dx12" || args[i] == "-bdx12")
-			return NkGraphicsApi::NK_GFX_API_DX12;
+			return NkGraphicsApi::NK_GraphicsApi_DX12;
 		if (args[i] == "--backend=metal" || args[i] == "-bmtl")
-			return NkGraphicsApi::NK_GFX_API_METAL;
+			return NkGraphicsApi::NK_GraphicsApi_Metal;
 		if (args[i] == "--backend=sw" || args[i] == "-bsw")
-			return NkGraphicsApi::NK_GFX_API_SOFTWARE;
+			return NkGraphicsApi::NK_GraphicsApi_Software;
 		if (args[i] == "--backend=opengl" || args[i] == "-bgl")
-			return NkGraphicsApi::NK_GFX_API_OPENGL;
+			return NkGraphicsApi::NK_GraphicsApi_OpenGL;
 	}
-	return NkGraphicsApi::NK_GFX_API_OPENGL;
+	return NkGraphicsApi::NK_GraphicsApi_OpenGL;
 }
 
 static bool HasArg(const NkVector<NkString> &args, const char *ln, const char *sn = nullptr) {
@@ -1036,8 +1036,8 @@ int nkmain(const NkEntryState &state) {
 	uint32 W = device->GetSwapchainWidth(), H = device->GetSwapchainHeight();
 
 	const bool depthZeroToOne =
-		targetApi == NkGraphicsApi::NK_GFX_API_VULKAN || targetApi == NkGraphicsApi::NK_GFX_API_DX11 ||
-		targetApi == NkGraphicsApi::NK_GFX_API_DX12 || targetApi == NkGraphicsApi::NK_GFX_API_METAL;
+		targetApi == NkGraphicsApi::NK_GraphicsApi_Vulkan || targetApi == NkGraphicsApi::NK_GraphicsApi_DX11 ||
+		targetApi == NkGraphicsApi::NK_GraphicsApi_DX12 || targetApi == NkGraphicsApi::NK_GraphicsApi_Metal;
 	const float ndcZScale = depthZeroToOne ? 1.f : 0.5f;
 	const float ndcZOffset = depthZeroToOne ? 0.f : 0.5f;
 
@@ -1076,7 +1076,7 @@ int nkmain(const NkEntryState &state) {
 	shadowShaderDesc.debugName = "Shadow_NkSL";
 	bool shadowShaderOk = false;
 	// Metal n'a pas de shadow pass dans cette démo (Metal 3 mesh shaders requis)
-	if (targetApi != NkGraphicsApi::NK_GFX_API_METAL) {
+	if (targetApi != NkGraphicsApi::NK_GraphicsApi_Metal) {
 		shadowShaderOk = CompileNkSLShader(device, targetApi, kNkSL_ShadowVert, kNkSL_ShadowFrag, "Shadow",
 										   shadowShaderDesc, shadowSrcs, nullptr);
 		if (!shadowShaderOk)
@@ -1133,10 +1133,10 @@ int nkmain(const NkEntryState &state) {
 
 	// ── Descriptor set layout principal ──────────────────────────────────────
 	const bool shaderNeedsShadowSampler =
-		targetApi == NkGraphicsApi::NK_GFX_API_OPENGL || targetApi == NkGraphicsApi::NK_GFX_API_VULKAN ||
-		targetApi == NkGraphicsApi::NK_GFX_API_DX11 || targetApi == NkGraphicsApi::NK_GFX_API_DX12;
-	const bool shaderNeedsAlbedoSampler = targetApi != NkGraphicsApi::NK_GFX_API_SOFTWARE;
-	const bool wantsShadowResources = shaderNeedsShadowSampler || targetApi == NkGraphicsApi::NK_GFX_API_SOFTWARE;
+		targetApi == NkGraphicsApi::NK_GraphicsApi_OpenGL || targetApi == NkGraphicsApi::NK_GraphicsApi_Vulkan ||
+		targetApi == NkGraphicsApi::NK_GraphicsApi_DX11 || targetApi == NkGraphicsApi::NK_GraphicsApi_DX12;
+	const bool shaderNeedsAlbedoSampler = targetApi != NkGraphicsApi::NK_GraphicsApi_Software;
+	const bool wantsShadowResources = shaderNeedsShadowSampler || targetApi == NkGraphicsApi::NK_GraphicsApi_Software;
 	static constexpr uint32 kShadowSize = 2048;
 
 	NkDescriptorSetLayoutDesc layoutDesc;
@@ -1360,7 +1360,7 @@ int nkmain(const NkEntryState &state) {
 	// ── Software backend : shaders CPU ────────────────────────────────────────
 	// Pour le Software backend, NkSL génère du C++ mais NkSWShader utilise des
 	// lambdas directement. On définit les lambdas CPU ici pour avoir le rendu SW.
-	if (targetApi == NkGraphicsApi::NK_GFX_API_SOFTWARE) {
+	if (targetApi == NkGraphicsApi::NK_GraphicsApi_Software) {
 		NkSoftwareDevice *swDev = static_cast<NkSoftwareDevice *>(device);
 		if (hShadowShader.IsValid()) {
 			NkSWShader *swSh = swDev->GetShader(hShadowShader.id);
@@ -1726,11 +1726,11 @@ int nkmain(const NkEntryState &state) {
 	events.AddEventCallback<NkKeyPressEvent>([&](NkKeyPressEvent *e) {
 		if ((uint32)e->GetKey() < 512)
 			keys[(uint32)e->GetKey()] = true;
-		if (e->GetKey() == NkKey::NK_ESCAPE)
+		if (e->GetKey() == NkKey::NK_Key_Escape)
 			running = false;
-		if (e->GetKey() == NkKey::NK_F5)
+		if (e->GetKey() == NkKey::NK_Key_F5)
 			reqSaveScene = true;
-		if (e->GetKey() == NkKey::NK_F6)
+		if (e->GetKey() == NkKey::NK_Key_F6)
 			reqSaveSource = true;
 	});
 	events.AddEventCallback<NkKeyReleaseEvent>([&](NkKeyReleaseEvent *e) {
@@ -1774,21 +1774,21 @@ int nkmain(const NkEntryState &state) {
 		}
 
 		const float camSpd = 60.f, lightSpd = 90.f;
-		if (keys[(uint32)NkKey::NK_A])
+		if (keys[(uint32)NkKey::NK_Key_A])
 			camYaw -= camSpd * dt;
-		if (keys[(uint32)NkKey::NK_D])
+		if (keys[(uint32)NkKey::NK_Key_D])
 			camYaw += camSpd * dt;
-		if (keys[(uint32)NkKey::NK_W])
+		if (keys[(uint32)NkKey::NK_Key_W])
 			camPitch += camSpd * dt;
-		if (keys[(uint32)NkKey::NK_S])
+		if (keys[(uint32)NkKey::NK_Key_S])
 			camPitch -= camSpd * dt;
-		if (keys[(uint32)NkKey::NK_LEFT])
+		if (keys[(uint32)NkKey::NK_Key_Left])
 			lightYaw -= lightSpd * dt;
-		if (keys[(uint32)NkKey::NK_RIGHT])
+		if (keys[(uint32)NkKey::NK_Key_Right])
 			lightYaw += lightSpd * dt;
-		if (keys[(uint32)NkKey::NK_UP])
+		if (keys[(uint32)NkKey::NK_Key_Up])
 			lightPitch += lightSpd * dt;
-		if (keys[(uint32)NkKey::NK_DOWN])
+		if (keys[(uint32)NkKey::NK_Key_Down])
 			lightPitch -= lightSpd * dt;
 		camPitch = NkClamp(camPitch, -80.f, 80.f);
 		// rotAngle+=45.f*dt; // DIAG fige
@@ -1917,7 +1917,7 @@ int nkmain(const NkEntryState &state) {
 		cmd->SetClearDepth(1.f);
 		if (!cmd->BeginRenderPass(hRP, hFBO, area)) {
 			cmd->End();
-			if (targetApi == NkGraphicsApi::NK_GFX_API_VULKAN && W > 0 && H > 0)
+			if (targetApi == NkGraphicsApi::NK_GraphicsApi_Vulkan && W > 0 && H > 0)
 				device->OnResize(W, H);
 			device->EndFrame(frame);
 			continue;
@@ -1980,7 +1980,7 @@ int nkmain(const NkEntryState &state) {
 		// ── Texte 3D billboard ───────────────────────────────────────────────
 		if (textOk) {
 			const bool flipBillY =
-				(targetApi == NkGraphicsApi::NK_GFX_API_VULKAN || targetApi == NkGraphicsApi::NK_GFX_API_DX12);
+				(targetApi == NkGraphicsApi::NK_GraphicsApi_Vulkan || targetApi == NkGraphicsApi::NK_GraphicsApi_DX12);
 			float bbMVP[16];
 			if (tqCube.vtxCount > 0) {
 				Billboard3DMVP(NkVec3f(0, .9f, 0), 1.f, .25f, matView, matProj, flipBillY, bbMVP);
@@ -2038,7 +2038,7 @@ int nkmain(const NkEntryState &state) {
 			reqSaveScene = false;
 			++saveSceneCnt;
 			std::string stem = NkFormat("scene_{0}", (unsigned long long)saveSceneCnt).CStr();
-			if (targetApi == NkGraphicsApi::NK_GFX_API_SOFTWARE)
+			if (targetApi == NkGraphicsApi::NK_GraphicsApi_Software)
 				SaveSoftwareScene(static_cast<NkSoftwareDevice *>(device), capturesDir, stem);
 		}
 	}

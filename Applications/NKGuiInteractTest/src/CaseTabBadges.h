@@ -1,6 +1,6 @@
 #pragma once
 // -----------------------------------------------------------------------------
-// @File    CasPastillesOnglets.h
+// @File    CaseTabBadges.h
 // @Brief   (b22) Une barre d'onglets sait-elle être un rail de pastilles —
 //          carrée, refermable, et sans tenir la sélection ?
 // @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
@@ -34,7 +34,7 @@
 //        il se mesure : `NkGuiNature::NK_GuiNature_Tab` doit rendre `count` notes.
 // -----------------------------------------------------------------------------
 
-static void CasPastillesOnglets() {
+static void CaseTabBadges() {
 	// =====================================================================
 	printf("\n-- (b22) la barre d'onglets sait etre un rail de pastilles\n");
 	// =====================================================================
@@ -42,31 +42,31 @@ static void CasPastillesOnglets() {
 	using namespace nkentseu;
 	using namespace nkentseu::nkgui;
 
-	static const char *kNoms[3] = {"Styles", "Variables", "Calques"};
-	static const char *kBulles[3] = {"Les styles", "Les variables", "Les calques"};
+	static const char *kNames[3] = {"Styles", "Variables", "Calques"};
+	static const char *kBubbles[3] = {"Les styles", "Les variables", "Les calques"};
 
 	/// Ce que le crochet d'icone a vu : combien d'appels, et le dernier
 	/// rectangle. Un compteur SEUL ne dirait pas si le carre est carre.
 	struct Vu {
-			uint32 appels = 0u;
-			NkRect dernier{0.f, 0.f, 0.f, 0.f};
-			float32 minCote = 1.0e9f, maxCote = -1.0e9f;
-			int32 actifVu = -1;
+			uint32 calls = 0u;
+			NkRect last{0.f, 0.f, 0.f, 0.f};
+			float32 minSide = 1.0e9f, maxSide = -1.0e9f;
+			int32 activeSeen = -1;
 	};
 
-	auto crochet = [](NkGuiContext &, const NkRect &r, int32 index, bool actif, bool,
+	auto hook = [](NkGuiContext &, const NkRect &r, int32 index, bool active, bool,
 					  void *u) {
 		auto *v = static_cast<Vu *>(u);
-		++v->appels;
-		v->dernier = r;
+		++v->calls;
+		v->last = r;
 		const float32 c = r.w < r.h ? r.w : r.h;
 		const float32 g = r.w > r.h ? r.w : r.h;
-		if (c < v->minCote)
-			v->minCote = c;
-		if (g > v->maxCote)
-			v->maxCote = g;
-		if (actif)
-			v->actifVu = index;
+		if (c < v->minSide)
+			v->minSide = c;
+		if (g > v->maxSide)
+			v->maxSide = g;
+		if (active)
+			v->activeSeen = index;
 	};
 
 	const NkRect kCol{0.f, 0.f, 28.f, 300.f};
@@ -80,7 +80,7 @@ static void CasPastillesOnglets() {
 		ctx.BeginLayout(kCol);
 		ctx.DL().Reset();
 		ctx.layout.itemSpacingY = 0.f;
-		const int32 s = TabBarOpt(ctx, "rail.epreuve", kNoms, 3, nullptr, opt);
+		const int32 s = TabBarOpt(ctx, "rail.epreuve", kNames, 3, nullptr, opt);
 		ctx.EndFrame();
 		return s;
 	};
@@ -99,27 +99,27 @@ static void CasPastillesOnglets() {
 		opt.side = 28.f;
 		opt.closable = true;
 		opt.forcedSelection = -1;
-		opt.tooltips = kBulles;
-		opt.icon = crochet;
+		opt.tooltips = kBubbles;
+		opt.icon = hook;
 		opt.iconUser = &vu;
 		(void)image(ctx, opt, {-500.f, -500.f}, false);
-		printf("        appels du crochet = %u ; cote min = %.1f, max = %.1f\n", vu.appels,
-			   (double)vu.minCote, (double)vu.maxCote);
-		Check(vu.appels == 3u, "(p1) le crochet est appele UNE fois par pastille");
-		Check(vu.minCote > 27.f && vu.maxCote < 29.f,
+		printf("        appels du crochet = %u ; cote min = %.1f, max = %.1f\n", vu.calls,
+			   (double)vu.minSide, (double)vu.maxSide);
+		Check(vu.calls == 3u, "(p1) le crochet est appele UNE fois par pastille");
+		Check(vu.minSide > 27.f && vu.maxSide < 29.f,
 			  "(p1) et le rectangle est CARRE, au cote demande");
 
 		// ── (p4) LES PASTILLES SONT DANS LE RELEVE ────────────────────
-		int32 nOnglets = 0;
+		int32 nTabs = 0;
 		{
 			int32 n = 0;
 			const NkGuiNote *notes = NkGuiIntrospectNotes(ctx, n);
 			for (int32 i = 0; i < n; ++i)
 				if (notes[i].nature == NkGuiNature::NK_GuiNature_Tab)
-					++nOnglets;
+					++nTabs;
 		}
-		printf("        notes de nature `Onglet` = %d\n", nOnglets);
-		Check(nOnglets == 3,
+		printf("        notes de nature `Onglet` = %d\n", nTabs);
+		Check(nTabs == 3,
 			  "(p4) LES PASTILLES ENTRENT DANS LE RELEVE -- elles n'y etaient pas");
 	}
 
@@ -135,25 +135,25 @@ static void CasPastillesOnglets() {
 		opt.vertical = true;
 		opt.side = 28.f;
 		opt.closable = true;
-		opt.tooltips = kBulles;
-		opt.icon = crochet;
+		opt.tooltips = kBubbles;
+		opt.icon = hook;
 		opt.iconUser = &vu;
 		// La 2e pastille : centre a y = 28 + 14.
-		const NkVec2 surDeux{14.f, 42.f};
+		const NkVec2 outOfTwo{14.f, 42.f};
 		// ⚠️ TROIS IMAGES ET UN RELACHEMENT : `ButtonBehavior` valide au
 		//    RELACHEMENT, et le survol se resout sur l'image precedente. Un
 		//    banc d'une seule image conclurait « le clic ne marche pas ».
 		opt.forcedSelection = -2; // la barre tient la sienne
-		(void)image(ctx, opt, surDeux, false);
-		(void)image(ctx, opt, surDeux, true);
-		const int32 apresClic = image(ctx, opt, surDeux, false);
-		printf("        apres un clic sur la 2e pastille : %d (attendu 1)\n", apresClic);
-		Check(apresClic == 1, "(p2) le clic SELECTIONNE la pastille visee");
+		(void)image(ctx, opt, outOfTwo, false);
+		(void)image(ctx, opt, outOfTwo, true);
+		const int32 afterClick = image(ctx, opt, outOfTwo, false);
+		printf("        apres un clic sur la 2e pastille : %d (attendu 1)\n", afterClick);
+		Check(afterClick == 1, "(p2) le clic SELECTIONNE la pastille visee");
 		// Deuxieme clic au MEME endroit : elle doit se refermer.
-		(void)image(ctx, opt, surDeux, true);
-		const int32 apresSecond = image(ctx, opt, surDeux, false);
-		printf("        apres un second clic au meme endroit : %d (attendu -1)\n", apresSecond);
-		Check(apresSecond == -1,
+		(void)image(ctx, opt, outOfTwo, true);
+		const int32 afterSecond = image(ctx, opt, outOfTwo, false);
+		printf("        apres un second clic au meme endroit : %d (attendu -1)\n", afterSecond);
+		Check(afterSecond == -1,
 			  "(p2) REFERMABLE : recliquer la pastille ACTIVE la deselectionne");
 	}
 
@@ -166,16 +166,16 @@ static void CasPastillesOnglets() {
 			ctx.font = &g_font;
 		NkGuiTabBarOptions opt;
 		opt.vertical = true; // onglets ORDINAIRES : ni pastille, ni refermable
-		const NkVec2 surDeux{14.f, 42.f};
-		(void)image(ctx, opt, surDeux, false);
-		(void)image(ctx, opt, surDeux, true);
-		const int32 un = image(ctx, opt, surDeux, false);
-		(void)image(ctx, opt, surDeux, true);
-		const int32 deux = image(ctx, opt, surDeux, false);
+		const NkVec2 outOfTwo{14.f, 42.f};
+		(void)image(ctx, opt, outOfTwo, false);
+		(void)image(ctx, opt, outOfTwo, true);
+		const int32 un = image(ctx, opt, outOfTwo, false);
+		(void)image(ctx, opt, outOfTwo, true);
+		const int32 two = image(ctx, opt, outOfTwo, false);
 		printf("        [sans refermable] premier clic : %d, second : %d (attendu le meme)\n", un,
-			   deux);
-		Check(deux >= 0, "(p2b) NEGATIF : sans `refermable`, un onglet ne se deselectionne PAS");
-		Check(deux == un, "(p2b) et il reste le MEME onglet");
+			   two);
+		Check(two >= 0, "(p2b) NEGATIF : sans `refermable`, un onglet ne se deselectionne PAS");
+		Check(two == un, "(p2b) et il reste le MEME onglet");
 	}
 
 	// ── (p3) SELECTION IMPOSEE : la barre suit, elle ne memorise pas ───
@@ -191,12 +191,12 @@ static void CasPastillesOnglets() {
 		opt.vertical = true;
 		opt.side = 28.f;
 		opt.closable = true;
-		opt.icon = crochet;
+		opt.icon = hook;
 		opt.iconUser = &vu;
 
 		/// Quel onglet porte SELECTION dans le releve — la question ne se pose
 		/// pas a la valeur RENDUE, qui pourrait n'etre qu'un echo de l'entree.
-		auto selonReleve = [](NkGuiContext &c) -> int32 {
+		auto perReport = [](NkGuiContext &c) -> int32 {
 			int32 n = 0, k = 0;
 			const NkGuiNote *notes = NkGuiIntrospectNotes(c, n);
 			for (int32 i = 0; i < n; ++i)
@@ -210,15 +210,15 @@ static void CasPastillesOnglets() {
 
 		opt.forcedSelection = 2;
 		(void)image(ctx, opt, {-500.f, -500.f}, false);
-		const int32 vuDeux = selonReleve(ctx);
-		vu.actifVu = -1;
+		const int32 seenTwo = perReport(ctx);
+		vu.activeSeen = -1;
 		opt.forcedSelection = 0;
 		(void)image(ctx, opt, {-500.f, -500.f}, false);
-		const int32 vuZero = selonReleve(ctx);
-		printf("        impose 2 -> le releve marque %d ; impose 0 -> %d\n", vuDeux, vuZero);
-		Check(vuDeux == 2, "(p3) la barre PEINT l'onglet impose, pas le sien");
+		const int32 vuZero = perReport(ctx);
+		printf("        impose 2 -> le releve marque %d ; impose 0 -> %d\n", seenTwo, vuZero);
+		Check(seenTwo == 2, "(p3) la barre PEINT l'onglet impose, pas le sien");
 		Check(vuZero == 0, "(p3) et elle SUIT quand l'appelant change d'avis");
-		Check(vu.actifVu == 0, "(p3) le crochet recoit `actif` sur le bon indice");
+		Check(vu.activeSeen == 0, "(p3) le crochet recoit `actif` sur le bon indice");
 	}
 }
 

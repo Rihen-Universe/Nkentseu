@@ -1,6 +1,6 @@
 #pragma once
 // -----------------------------------------------------------------------------
-// @File    CasDefilementFondMouvant.h
+// @File    CaseScrollMovingBackground.h
 // @Brief   (b21) Un contenu qui « remplit jusqu'en bas » dans une zone
 //          défilable : sa limite de défilement doit rester FIXE.
 // @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
@@ -48,7 +48,7 @@
 //        yeux fermés — c'est-à-dire en supprimant le défilement.
 // -----------------------------------------------------------------------------
 
-static void CasDefilementFondMouvant() {
+static void CaseScrollMovingBackground() {
 	// =====================================================================
 	printf("\n-- (b21) un contenu qui remplit jusqu'en bas : sa limite reste FIXE\n");
 	// =====================================================================
@@ -60,7 +60,7 @@ static void CasDefilementFondMouvant() {
 	///    locale aurait mesure le banc lui-meme : elle resterait juste le jour
 	///    ou `NkGuiBottomVisible` deviendrait fausse, et ce cas passerait au vert
 	///    sur un noyau casse.
-	auto basVisible = [](NkGuiContext &c) -> float32 {
+	auto visibleBottom = [](NkGuiContext &c) -> float32 {
 		float32 bas = 0.f;
 		if (NkGuiBottomVisible(c, bas))
 			return bas;
@@ -69,7 +69,7 @@ static void CasDefilementFondMouvant() {
 
 	/// La borne de defilement retenue pour cette zone, telle que la frame
 	/// PRECEDENTE l'a ecrite. C'est elle qui autorise ou refuse le cran suivant.
-	auto borne = [](NkGuiContext &c, const char *idStr) -> float32 {
+	auto bound = [](NkGuiContext &c, const char *idStr) -> float32 {
 		const NkGuiId id = c.GetId(idStr);
 		for (uint32 i = 0; i < (uint32)c.scrollKeys.Size(); ++i)
 			if (c.scrollKeys[i] == id)
@@ -91,34 +91,34 @@ static void CasDefilementFondMouvant() {
 	// sinon    : le contenu a une hauteur FIXE de `hFixe` (le negatif).
 	// `apres`  : hauteur d'un item dessine APRES la zone qui remplit. C'est lui
 	//            qui donne l'amorce -- voir (d4).
-	auto tournerAvecSuite = [&](NkGuiContext &ctx, bool remplit, float32 hFixe, float32 molette,
-								float32 apres) {
+	auto runWithFollowUp = [&](NkGuiContext &ctx, bool fills, float32 hFixe, float32 wheel,
+								float32 after) {
 		ctx.input.mousePos = {kZone.x + kZone.w * 0.5f, kZone.y + kZone.h * 0.5f};
-		ctx.input.wheel = molette;
+		ctx.input.wheel = wheel;
 		ctx.BeginFrame(1.f / 60.f);
 		ctx.BeginLayout({0.f, 0.f, (float32)ctx.viewW, (float32)ctx.viewH});
 		ctx.DL().Reset();
 		if (BeginChild(ctx, "panneau", kZone, true)) {
 			Text(ctx, "BANDE");
 			float32 h;
-			if (remplit) {
-				h = basVisible(ctx) - ctx.layout.cursor.y - 2.f * ctx.layout.itemSpacingY;
+			if (fills) {
+				h = visibleBottom(ctx) - ctx.layout.cursor.y - 2.f * ctx.layout.itemSpacingY;
 				if (h < 60.f)
 					h = 60.f;
 			} else {
 				h = hFixe;
 			}
 			(void)ctx.NextItemRect(-1.f, h);
-			if (apres > 0.f)
-				(void)ctx.NextItemRect(-1.f, apres);
+			if (after > 0.f)
+				(void)ctx.NextItemRect(-1.f, after);
 			EndChild(ctx);
 		}
 		ctx.EndFrame();
 	};
 
-	auto tourner = [&](NkGuiContext &ctx, bool remplit, float32 hFixe, float32 molette) {
+	auto tourner = [&](NkGuiContext &ctx, bool fills, float32 hFixe, float32 wheel) {
 		ctx.input.mousePos = {kZone.x + kZone.w * 0.5f, kZone.y + kZone.h * 0.5f};
-		ctx.input.wheel = molette;
+		ctx.input.wheel = wheel;
 		ctx.BeginFrame(1.f / 60.f);
 		ctx.BeginLayout({0.f, 0.f, (float32)ctx.viewW, (float32)ctx.viewH});
 		ctx.DL().Reset();
@@ -126,8 +126,8 @@ static void CasDefilementFondMouvant() {
 			// Une bande de titre, comme « PAGES » dans la Hierarchie.
 			Text(ctx, "BANDE");
 			float32 h;
-			if (remplit) {
-				h = basVisible(ctx) - ctx.layout.cursor.y - 2.f * ctx.layout.itemSpacingY;
+			if (fills) {
+				h = visibleBottom(ctx) - ctx.layout.cursor.y - 2.f * ctx.layout.itemSpacingY;
 				if (h < 60.f)
 					h = 60.f;
 			} else {
@@ -150,7 +150,7 @@ static void CasDefilementFondMouvant() {
 			ctx.font = &g_font;
 		tourner(ctx, true, 0.f, 0.f);
 		tourner(ctx, true, 0.f, 0.f);
-		const float32 m = borne(ctx, "panneau");
+		const float32 m = bound(ctx, "panneau");
 		printf("        [repos]  maxY = %.1f  (attendu 0)\n", (double)m);
 		Check(m >= 0.f, "(d1) la zone a bien un etat de defilement");
 		Check(m <= 0.5f, "(d1) un contenu qui remplit la vue ne laisse RIEN a defiler");
@@ -164,21 +164,21 @@ static void CasDefilementFondMouvant() {
 		if (g_fontOk)
 			ctx.font = &g_font;
 		tourner(ctx, true, 0.f, 0.f);
-		float32 pire = 0.f;
+		float32 worst = 0.f;
 		for (uint32 i = 0; i < 12u; ++i) {
 			tourner(ctx, true, -3.f, 0.f); // molette vers le BAS
-			const float32 m = borne(ctx, "panneau");
-			if (m > pire)
-				pire = m;
+			const float32 m = bound(ctx, "panneau");
+			if (m > worst)
+				worst = m;
 		}
-		const float32 mFin = borne(ctx, "panneau");
-		const float32 sFin = position(ctx, "panneau");
+		const float32 mEnd = bound(ctx, "panneau");
+		const float32 sEnd = position(ctx, "panneau");
 		printf("        [12 crans] maxY = %.1f  (pire vue : %.1f) ; defilement = %.1f\n",
-			   (double)mFin, (double)pire, (double)sFin);
+			   (double)mEnd, (double)worst, (double)sEnd);
 		// ⚠️ LA BORNE, PAS LA POSITION. Avec la boucle, `scrollY` est borne a
 		//    chaque image -- par une borne qui vient de monter. Seul `maxY`
 		//    trahit le fond qui recule.
-		Check(pire <= 0.5f,
+		Check(worst <= 0.5f,
 			  "(d2) LA LIMITE NE SUIT PAS LE DEFILEMENT -- le fond ne recule pas");
 	}
 
@@ -192,17 +192,17 @@ static void CasDefilementFondMouvant() {
 		const float32 hFixe = 900.f; // trois fois la vue : il DOIT defiler
 		tourner(ctx, false, hFixe, 0.f);
 		tourner(ctx, false, hFixe, 0.f);
-		const float32 m0 = borne(ctx, "panneau");
+		const float32 m0 = bound(ctx, "panneau");
 		for (uint32 i = 0; i < 8u; ++i)
 			tourner(ctx, false, hFixe, -3.f);
-		const float32 m1 = borne(ctx, "panneau");
+		const float32 m1 = bound(ctx, "panneau");
 		const float32 s1 = position(ctx, "panneau");
 		printf("        [hauteur fixe %.0f] maxY avant = %.1f, apres 8 crans = %.1f ; "
 			   "defilement = %.1f\n",
 			   (double)hFixe, (double)m0, (double)m1, (double)s1);
 		Check(m0 > 1.f, "(d3) un contenu plus haut que la vue DEFILE encore");
-		const float32 ecart = (m1 > m0 ? m1 - m0 : m0 - m1);
-		Check(ecart <= 1.f, "(d3) ET SA BORNE NE BOUGE PAS d'une image a l'autre");
+		const float32 gap = (m1 > m0 ? m1 - m0 : m0 - m1);
+		Check(gap <= 1.f, "(d3) ET SA BORNE NE BOUGE PAS d'une image a l'autre");
 		Check(s1 > 1.f, "(d3) le defilement a reellement avance");
 	}
 
@@ -227,29 +227,29 @@ static void CasDefilementFondMouvant() {
 		ctx.viewH = 400;
 		if (g_fontOk)
 			ctx.font = &g_font;
-		const float32 kSuite = 40.f;
-		tournerAvecSuite(ctx, true, 0.f, 0.f, kSuite);
-		tournerAvecSuite(ctx, true, 0.f, 0.f, kSuite);
-		const float32 m0 = borne(ctx, "panneau");
-		float32 pire = m0;
+		const float32 kNext = 40.f;
+		runWithFollowUp(ctx, true, 0.f, 0.f, kNext);
+		runWithFollowUp(ctx, true, 0.f, 0.f, kNext);
+		const float32 m0 = bound(ctx, "panneau");
+		float32 worst = m0;
 		for (uint32 i = 0; i < 15u; ++i) {
-			tournerAvecSuite(ctx, true, 0.f, -3.f, kSuite);
-			const float32 m = borne(ctx, "panneau");
-			if (m > pire)
-				pire = m;
+			runWithFollowUp(ctx, true, 0.f, -3.f, kNext);
+			const float32 m = bound(ctx, "panneau");
+			if (m > worst)
+				worst = m;
 		}
-		const float32 m1 = borne(ctx, "panneau");
+		const float32 m1 = bound(ctx, "panneau");
 		const float32 s1 = position(ctx, "panneau");
 		printf("        [remplit + suite de %.0f] maxY depart = %.1f, apres 15 crans = %.1f "
 			   "(pire %.1f) ; defilement = %.1f\n",
-			   (double)kSuite, (double)m0, (double)m1, (double)pire, (double)s1);
+			   (double)kNext, (double)m0, (double)m1, (double)worst, (double)s1);
 		Check(m0 > 1.f, "(d4) la suite deborde bien : il y a de quoi defiler au depart");
 		// ⚠️ LA BORNE NE DOIT PAS BOUGER. Si elle suit le defilement, chaque
 		//    cran en autorise un de plus : c'est le « scroll qui depasse tout
 		//    le contenu » que Rodolf decrit.
-		const float32 derive = (m1 > m0 ? m1 - m0 : 0.f);
-		printf("        derive de la borne : %.1f px\n", (double)derive);
-		Check(derive <= 1.f,
+		const float32 drift = (m1 > m0 ? m1 - m0 : 0.f);
+		printf("        derive de la borne : %.1f px\n", (double)drift);
+		Check(drift <= 1.f,
 			  "(d4) LA BORNE NE DERIVE PAS -- le fond ne recule pas quand on descend");
 		Check(s1 <= m1 + 1.f, "(d4) et le defilement reste dans sa borne");
 	}

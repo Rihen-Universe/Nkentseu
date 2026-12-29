@@ -768,21 +768,21 @@ namespace nkentseu {
 			// Clavier : Echap = back ; PageUp/Down + fleches = scroll
 			if (auto *k = ev.As<NkKeyPressEvent>()) {
 				switch (k->GetKey()) {
-					case NkKey::NK_ESCAPE:
+					case NkKey::NK_Key_Escape:
 						ctx.scenes->Pop();
 						return;
-					case NkKey::NK_PAGE_UP:
-					case NkKey::NK_UP:
+					case NkKey::NK_Key_Page_Up:
+					case NkKey::NK_Key_Up:
 						mScrollY = ClampScroll(mScrollY - scrollStep);
 						return;
-					case NkKey::NK_PAGE_DOWN:
-					case NkKey::NK_DOWN:
+					case NkKey::NK_Key_Page_Down:
+					case NkKey::NK_Key_Down:
 						mScrollY = ClampScroll(mScrollY + scrollStep);
 						return;
-					case NkKey::NK_HOME:
+					case NkKey::NK_Key_Home:
 						mScrollY = 0.0f;
 						return;
-					case NkKey::NK_END:
+					case NkKey::NK_Key_End:
 						mScrollY = mMaxScroll;
 						return;
 					default:
@@ -800,7 +800,7 @@ namespace nkentseu {
 
 			// Souris : drag scroll OU tap RETOUR
 			if (auto *mp = ev.As<NkMouseButtonPressEvent>()) {
-				if (mp->GetButton() == NkMouseButton::NK_MB_LEFT) {
+				if (mp->GetButton() == NkMouseButton::NK_MouseButton_Left) {
 					const float px = (float)mp->GetX();
 					const float py = (float)mp->GetY();
 					if (HitTestBack(px, py)) {
@@ -827,7 +827,7 @@ namespace nkentseu {
 				return;
 			}
 			if (auto *mr = ev.As<NkMouseButtonReleaseEvent>()) {
-				if (mr->GetButton() == NkMouseButton::NK_MB_LEFT && mMouseDown) {
+				if (mr->GetButton() == NkMouseButton::NK_MouseButton_Left && mMouseDown) {
 					mMouseDown = false;
 					mDragActive = false;
 					// Tap (pas de scroll significatif) sur un titre = toggle.

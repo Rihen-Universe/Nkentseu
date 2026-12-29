@@ -234,20 +234,20 @@ namespace {
 		// Clavier
 		if (auto *e = ev->As<NkKeyPressEvent>()) {
 			switch (e->GetKey()) {
-				case NkKey::NK_SPACE:
+				case NkKey::NK_Key_Space:
 					ws.neon = !ws.neon;
 					logger.Info("[Win:{0}] Neon {1}", ws.title.CStr(), ws.neon ? "ON" : "OFF");
 					break;
-				case NkKey::NK_UP:
+				case NkKey::NK_Key_Up:
 					ws.saturation = math::NkClamp(ws.saturation + 0.1f, 0.1f, 3.0f);
 					break;
-				case NkKey::NK_DOWN:
+				case NkKey::NK_Key_Down:
 					ws.saturation = math::NkClamp(ws.saturation - 0.1f, 0.1f, 3.0f);
 					break;
-				case NkKey::NK_LEFT:
+				case NkKey::NK_Key_Left:
 					ws.timeScale = math::NkClamp(ws.timeScale - 0.1f, 0.1f, 5.0f);
 					break;
-				case NkKey::NK_RIGHT:
+				case NkKey::NK_Key_Right:
 					ws.timeScale = math::NkClamp(ws.timeScale + 0.1f, 0.1f, 5.0f);
 					break;
 				default:
@@ -258,7 +258,7 @@ namespace {
 
 		// Souris - dAplacer la phase
 		if (auto *e = ev->As<NkMouseMoveEvent>()) {
-			if (e->GetButtons().IsDown(NkMouseButton::NK_MB_LEFT)) {
+			if (e->GetButtons().IsDown(NkMouseButton::NK_MouseButton_Left)) {
 				ws.phaseX += e->GetDeltaX() * 0.003f;
 				ws.phaseY += e->GetDeltaY() * 0.003f;
 			}
@@ -298,7 +298,7 @@ int nkmain(const nkentseu::NkEntryState & /*state*/) {
 
 	NkContextInit();
 	NkContextConfig contextConfig{};
-	contextConfig.api = NkGraphicsApi::NK_GFX_API_SOFTWARE;
+	contextConfig.api = NkGraphicsApi::NK_GraphicsApi_Software;
 	contextConfig.vsync = true;
 	contextConfig.debug = false;
 	NkContextSetHints(contextConfig);
@@ -355,7 +355,7 @@ int nkmain(const nkentseu::NkEntryState & /*state*/) {
 
 	// 3. Renderer pour chaque fenAtre
 	NkRendererConfig rcfg;
-	rcfg.api = NkGraphicsApi::NK_GFX_API_SOFTWARE;
+	rcfg.api = NkGraphicsApi::NK_GraphicsApi_Software;
 	rcfg.autoResizeFramebuffer = true;
 
 	// Init wins[0]
@@ -414,7 +414,7 @@ int nkmain(const nkentseu::NkEntryState & /*state*/) {
 
 			// Touche ESC globale - ferme tout
 			if (auto *k = ev->As<NkKeyPressEvent>()) {
-				if (k->GetKey() == NkKey::NK_ESCAPE) {
+				if (k->GetKey() == NkKey::NK_Key_Escape) {
 					logger.Info("[ex05] ESC - closing all windows");
 					for (auto &w : wins) {
 						w.open = false;

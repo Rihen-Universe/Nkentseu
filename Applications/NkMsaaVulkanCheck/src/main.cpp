@@ -230,7 +230,7 @@ namespace {
 	// Vulkan et RIEN D'AUTRE. Pas de chaine de repli : voir l'en-tete.
 	NkIDevice *OuvrirVulkan() {
 		NkDeviceInitInfo di;
-		di.api = NkGraphicsApi::NK_GFX_API_VULKAN; // pas de di.surface -> headless
+		di.api = NkGraphicsApi::NK_GraphicsApi_Vulkan; // pas de di.surface -> headless
 		di.width = 0;
 		di.height = 0;
 		di.context.software.threading = true;
@@ -252,7 +252,7 @@ int main() {
 	printf("Aucune chaine de repli : ce banc ouvre Vulkan ou il ne mesure rien.\n");
 	fflush(stdout);
 
-	printf("  ... tentative %s\n", NkGraphicsApiName(NkGraphicsApi::NK_GFX_API_VULKAN));
+	printf("  ... tentative %s\n", NkGraphicsApiName(NkGraphicsApi::NK_GraphicsApi_Vulkan));
 	fflush(stdout);
 	NkIDevice *dev = OuvrirVulkan();
 
@@ -281,7 +281,7 @@ int main() {
 	// absent. » Il le LIT maintenant, et il REFUSE de mesurer si ca ne
 	// correspond pas -- IGNORE, pas ECHEC : ce n est pas un defaut du contrat.
 	const NkGraphicsApi obtenue = dev->GetApi();
-	if (obtenue != NkGraphicsApi::NK_GFX_API_VULKAN) {
+	if (obtenue != NkGraphicsApi::NK_GraphicsApi_Vulkan) {
 		printf("\n[IGNORE] j ai demande Vulkan et j ai obtenu %s.\n", NkGraphicsApiName(obtenue));
 		printf("         Ce banc ne mesure QUE ToVkSamples ; sur un autre backend il\n");
 		printf("         mesurerait autre chose en pretendant mesurer Vulkan.\n");

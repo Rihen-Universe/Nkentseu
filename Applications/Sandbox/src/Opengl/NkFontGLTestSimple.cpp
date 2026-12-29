@@ -96,7 +96,7 @@ int main() {
 
 	// Contexte GL
 	NkContextDesc desc;
-	desc.api = NkGraphicsApi::NK_GFX_API_OPENGL;
+	desc.api = NkGraphicsApi::NK_GraphicsApi_OpenGL;
 	desc.window = &window;
 
 	auto ctx = NkContextFactory::Create(desc);

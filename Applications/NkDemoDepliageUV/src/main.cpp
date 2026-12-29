@@ -235,14 +235,14 @@ int nkmain(const NkEntryState &state) {
 		pr.packIslands = true;
 		pr.packMargin = 0.02f;
 		NkUVResult res;
-		NkUVAutoBilan bilan;
+		NkUVAutoSummary bilan;
 		nkentseu::NkChrono chrono;
 		const bool ok = NkUVUnwrapAuto(em, pr, res, &bilan);
 		const double ms = chrono.Elapsed().ToMilliseconds();
 		if (!ok) {
-			snprintf(ligne1, sizeof(ligne1), "DEPLIAGE REFUSE : %s", NkUVRefusName(res.refus));
+			snprintf(ligne1, sizeof(ligne1), "DEPLIAGE REFUSE : %s", NkUVRefusalName(res.refusal));
 			snprintf(ligne2, sizeof(ligne2), "euler trouve = %d   coins soudes = %u   (%.0f ms)",
-					 res.refusEuler, res.weldedCorners, ms);
+					 res.eulerRefusal, res.weldedCorners, ms);
 			snprintf(ligne3, sizeof(ligne3), "ce n'est pas une panne : le module refuse et dit pourquoi");
 		} else {
 			NkVector<NkVertex3D> ov;
@@ -380,9 +380,9 @@ int nkmain(const NkEntryState &state) {
 			} else if (ev->As<NkWindowCloseEvent>()) {
 				running = false;
 			} else if (auto *k = ev->As<NkKeyPressEvent>()) {
-				if (k->GetKey() == NkKey::NK_ESCAPE)
+				if (k->GetKey() == NkKey::NK_Key_Escape)
 					running = false;
-				else if (k->GetKey() == NkKey::NK_SPACE)
+				else if (k->GetKey() == NkKey::NK_Key_Space)
 					deplie = !deplie;
 			}
 		}

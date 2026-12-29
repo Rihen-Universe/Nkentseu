@@ -12,7 +12,7 @@
 //  de pose de chaque os (point de repos -> point pose), que la peau applique ensuite.
 //
 //  Entree 1, le squelette au repos : le fichier que NKCraft ecrit a cote d'un corps (`<corps>.obj.squelette.txt`),
-//  « os <i> <nom> <parent> <tete x y z> <queue x y z> » ; reperes de repos sans rotation (NkAvatarSquelette.h).
+//  « os <i> <nom> <parent> <tete x y z> <queue x y z> » ; reperes de repos sans rotation (NkAvatarSkeleton.h).
 //  Entree 2, les cibles, une commande par ligne, appliquees dans l'ordre (repere du squelette, metres) :
 //    racine <x y z>                                   deplace tout le squelette pour que la tete du bassin y soit ;
 //    viser <os> <u x y z> <U x y z>                   tourne l'os (autour de sa tete) pour que sa direction de repos u

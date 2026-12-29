@@ -272,7 +272,7 @@ int nkmain(const NkEntryState &state) {
 		if (xrSession->GetVulkanRequirements(xrVkReqs)) {
 			// Les listes OpenXR sont « séparées par espaces » : découpe en
 			// place, les pointeurs restent dans xrVkReqs.
-			devInfo.api = NkGraphicsApi::NK_GFX_API_VULKAN;
+			devInfo.api = NkGraphicsApi::NK_GraphicsApi_Vulkan;
 			devInfo.context.vulkan.extraInstanceExt = xrInstExt;
 			devInfo.context.vulkan.extraInstanceExtCount =
 				SplitExtensionList(xrVkReqs.instanceExtensions, xrInstExt, 32);
@@ -280,7 +280,7 @@ int nkmain(const NkEntryState &state) {
 			devInfo.context.vulkan.extraDeviceExtCount = SplitExtensionList(xrVkReqs.deviceExtensions, xrDevExt, 32);
 			devInfo.context.vulkan.pickPhysicalDevice = &NkXrPickPhysicalDevice;
 			devInfo.context.vulkan.pickPhysicalDeviceUser = xrSession;
-			device = NkDeviceFactory::CreateForApi(NkGraphicsApi::NK_GFX_API_VULKAN, devInfo);
+			device = NkDeviceFactory::CreateForApi(NkGraphicsApi::NK_GraphicsApi_Vulkan, devInfo);
 			if (device != nullptr && device->IsValid()) {
 				auto *vkDevice = static_cast<NkVulkanDevice *>(device);
 				nkxr::NkXrVulkanBinding binding;
@@ -307,7 +307,7 @@ int nkmain(const NkEntryState &state) {
 	if (device == nullptr || !device->IsValid()) {
 		// Chemin simulateur (ou échec Vulkan) : device au choix de la machine,
 		// sans les crochets XR.
-		devInfo.api = NkGraphicsApi::NK_GFX_API_NONE;
+		devInfo.api = NkGraphicsApi::NK_GraphicsApi_None;
 		devInfo.context.vulkan.extraInstanceExtCount = 0;
 		devInfo.context.vulkan.extraDeviceExtCount = 0;
 		devInfo.context.vulkan.pickPhysicalDevice = nullptr;
@@ -540,7 +540,7 @@ int nkmain(const NkEntryState &state) {
 		running = false;
 	});
 	events.AddEventCallback<NkKeyPressEvent>([&](NkKeyPressEvent *e) {
-		if (e->GetKey() == NkKey::NK_ESCAPE) {
+		if (e->GetKey() == NkKey::NK_Key_Escape) {
 			// Échap suit le chemin PROPRE : RequestExit → STOPPING → End —
 			// exactement ce qu'exigera le runtime du casque.
 			xrSession->RequestExit();

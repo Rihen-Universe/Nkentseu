@@ -1120,28 +1120,28 @@ namespace nkentseu {
 			// ── Clavier ─────────────────────────────────────────────────────
 			if (auto *kp = ev.As<NkKeyPressEvent>()) {
 				const NkKey k = kp->GetKey();
-				if (k == NkKey::NK_ENTER || k == NkKey::NK_NUMPAD_ENTER) {
+				if (k == NkKey::NK_Key_Enter || k == NkKey::NK_Key_Numpad_Enter) {
 					Launch(ctx);
 					return;
 				}
-				if (k == NkKey::NK_ESCAPE) {
+				if (k == NkKey::NK_Key_Escape) {
 					ctx.scenes->Pop();
 					return;
 				}
-				if (k == NkKey::NK_DOWN)
+				if (k == NkKey::NK_Key_Down)
 					mScrollY = ClampScroll(mScrollY + scrollStep);
-				else if (k == NkKey::NK_UP)
+				else if (k == NkKey::NK_Key_Up)
 					mScrollY = ClampScroll(mScrollY - scrollStep);
-				else if (k == NkKey::NK_PAGE_DOWN)
+				else if (k == NkKey::NK_Key_Page_Down)
 					mScrollY = ClampScroll(mScrollY + scrollStep * 3.0f);
-				else if (k == NkKey::NK_PAGE_UP)
+				else if (k == NkKey::NK_Key_Page_Up)
 					mScrollY = ClampScroll(mScrollY - scrollStep * 3.0f);
 				return;
 			}
 
 			// ── Souris : clic + molette ─────────────────────────────────────
 			if (auto *mp = ev.As<NkMouseButtonPressEvent>()) {
-				if (mp->GetButton() == NkMouseButton::NK_MB_LEFT) {
+				if (mp->GetButton() == NkMouseButton::NK_MouseButton_Left) {
 					const float px = (float)mp->GetX();
 					const float py = (float)mp->GetY();
 					// Bouton RETOUR (coords ecran, sticky en haut)
@@ -1190,7 +1190,7 @@ namespace nkentseu {
 					mPressConsumed = false;
 					return;
 				}
-				if (mr->GetButton() == NkMouseButton::NK_MB_LEFT && mMouseDown) {
+				if (mr->GetButton() == NkMouseButton::NK_MouseButton_Left && mMouseDown) {
 					mMouseDown = false;
 					// Si pas de scroll significatif -> c'est un tap : toggle
 					if (!mDragWasScroll) {

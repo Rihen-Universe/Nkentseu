@@ -1,0 +1,17 @@
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# (25/12/2026) une coiffure du studio : cle valeur (voir createur/NKCsCreateur/NkCsMeches.h et NkCsNattes.h)
+# nattes collees au crane ; chaque meche entre au point de la raie le plus proche (option entree_meches proche)
+longueur 0.12
+variation 0.05
+gravite 1
+densite 120
+nattes 12
+natte_type 1
+largeur_natte 0.014
+pas_natte 0.010
+affinement_natte 0.5
+queue_natte 0.12
+eumelanine 6
+pheomelanine 0.3
+graine 4
+entree_meches proche

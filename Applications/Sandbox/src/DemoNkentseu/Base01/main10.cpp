@@ -36,7 +36,7 @@ int nkmain(const nkentseu::NkEntryState &) {
 
 	NkContextInit();
 	NkContextResetHints();
-	NkContextSetApi(NkGraphicsApi::NK_GFX_API_OPENGL);
+	NkContextSetApi(NkGraphicsApi::NK_GraphicsApi_OpenGL);
 	NkContextWindowHint(NkContextHint::NK_ContextHint_Version_Major, 4);
 	NkContextWindowHint(NkContextHint::NK_ContextHint_Version_Minor, 5);
 	NkContextWindowHint(NkContextHint::NK_ContextHint_Profile,

@@ -435,19 +435,19 @@ static NkGraphicsApi ParseBackend(const nkentseu::NkVector<nkentseu::NkString> &
 	for (size_t i = 1; i < args.Size(); i++) {
 		const nkentseu::NkString &arg = args[i];
 		if (arg == "--backend=vulkan" || arg == "-bvk")
-			return NkGraphicsApi::NK_GFX_API_VULKAN;
+			return NkGraphicsApi::NK_GraphicsApi_Vulkan;
 		if (arg == "--backend=dx11" || arg == "-bdx11")
-			return NkGraphicsApi::NK_GFX_API_DX11;
+			return NkGraphicsApi::NK_GraphicsApi_DX11;
 		if (arg == "--backend=dx12" || arg == "-bdx12")
-			return NkGraphicsApi::NK_GFX_API_DX12;
+			return NkGraphicsApi::NK_GraphicsApi_DX12;
 		if (arg == "--backend=metal" || arg == "-bmtl")
-			return NkGraphicsApi::NK_GFX_API_METAL;
+			return NkGraphicsApi::NK_GraphicsApi_Metal;
 		if (arg == "--backend=sw" || arg == "-bsw")
-			return NkGraphicsApi::NK_GFX_API_SOFTWARE;
+			return NkGraphicsApi::NK_GraphicsApi_Software;
 		if (arg == "--backend=opengl" || arg == "-bgl")
-			return NkGraphicsApi::NK_GFX_API_OPENGL;
+			return NkGraphicsApi::NK_GraphicsApi_OpenGL;
 	}
-	return NkGraphicsApi::NK_GFX_API_OPENGL;
+	return NkGraphicsApi::NK_GraphicsApi_OpenGL;
 }
 
 class NkDemoGraphicsContext final : public NkIGraphicsContext {
@@ -465,9 +465,9 @@ class NkDemoGraphicsContext final : public NkIGraphicsContext {
 			NkSurfaceDesc surface = window.GetSurfaceDesc();
 
 			switch (api) {
-				case NkGraphicsApi::NK_GFX_API_OPENGL:
-				case NkGraphicsApi::NK_GFX_API_OPENGLES:
-				case NkGraphicsApi::NK_GFX_API_WEBGL:
+				case NkGraphicsApi::NK_GraphicsApi_OpenGL:
+				case NkGraphicsApi::NK_GraphicsApi_OpenGLES:
+				case NkGraphicsApi::NK_GraphicsApi_WebGL:
 					mOpenGLData.windowHandle = nullptr;
 					mOpenGLData.glContext = nullptr;
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
@@ -487,7 +487,7 @@ class NkDemoGraphicsContext final : public NkIGraphicsContext {
 					mValid = true;
 					break;
 
-				case NkGraphicsApi::NK_GFX_API_SOFTWARE:
+				case NkGraphicsApi::NK_GraphicsApi_Software:
 					mSoftwareData.windowHandle = nullptr;
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
 					mSoftwareData.windowHandle = surface.hwnd;
@@ -504,7 +504,7 @@ class NkDemoGraphicsContext final : public NkIGraphicsContext {
 					mValid = true;
 					break;
 
-				case NkGraphicsApi::NK_GFX_API_DX11:
+				case NkGraphicsApi::NK_GraphicsApi_DX11:
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
 					mDx11Data.windowHandle = surface.hwnd;
 					mDx11Data.dxgiAdapter = nullptr;
@@ -514,7 +514,7 @@ class NkDemoGraphicsContext final : public NkIGraphicsContext {
 #endif
 					break;
 
-				case NkGraphicsApi::NK_GFX_API_DX12:
+				case NkGraphicsApi::NK_GraphicsApi_DX12:
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
 					mDx12Data.windowHandle = surface.hwnd;
 					mDx12Data.dxgiAdapter = nullptr;
@@ -524,7 +524,7 @@ class NkDemoGraphicsContext final : public NkIGraphicsContext {
 #endif
 					break;
 
-				case NkGraphicsApi::NK_GFX_API_METAL:
+				case NkGraphicsApi::NK_GraphicsApi_Metal:
 #if defined(NKENTSEU_PLATFORM_MACOS) || defined(NKENTSEU_PLATFORM_IOS)
 					mMetalData.metalLayer = surface.metalLayer;
 					mMetalData.preferredDevice = nullptr;
@@ -533,7 +533,7 @@ class NkDemoGraphicsContext final : public NkIGraphicsContext {
 #endif
 					break;
 
-				case NkGraphicsApi::NK_GFX_API_VULKAN:
+				case NkGraphicsApi::NK_GraphicsApi_Vulkan:
 					// Sans NKCanvas, l'instance/surface Vulkan n'est pas fournie ici.
 					mNativeData = nullptr;
 					mValid = false;
@@ -577,7 +577,7 @@ class NkDemoGraphicsContext final : public NkIGraphicsContext {
 		}
 
 	private:
-		NkGraphicsApi mApi = NkGraphicsApi::NK_GFX_API_OPENGL;
+		NkGraphicsApi mApi = NkGraphicsApi::NK_GraphicsApi_OpenGL;
 		NkGraphicsContextInfo mInfo{};
 		bool mValid = false;
 		void *mNativeData = nullptr;
@@ -593,7 +593,7 @@ static NkShaderDesc MakeShaderDesc(NkGraphicsApi api) {
 	NkShaderDesc sd;
 	sd.debugName = "Phong3D";
 	switch (api) {
-		case NkGraphicsApi::NK_GFX_API_VULKAN:
+		case NkGraphicsApi::NK_GraphicsApi_Vulkan:
 			// SPIR-V précompilé depuis NkRHIDemoFullVkSpv.inl
 			// Ce shader Phong n'échantillonne PAS de shadow map (pas de binding 1).
 			// La shadow map Vulkan nécessiterait un SPIR-V séparé avec sampler shadow.
@@ -602,12 +602,12 @@ static NkShaderDesc MakeShaderDesc(NkGraphicsApi api) {
 			sd.AddSPIRV(NkShaderStage::NK_SLStage_Fragment, kVkRHIFullDemoFragSpv,
 						(uint64)kVkRHIFullDemoFragSpvWordCount * sizeof(uint32));
 			break;
-		case NkGraphicsApi::NK_GFX_API_DX11:
-		case NkGraphicsApi::NK_GFX_API_DX12:
+		case NkGraphicsApi::NK_GraphicsApi_DX11:
+		case NkGraphicsApi::NK_GraphicsApi_DX12:
 			sd.AddHLSL(NkShaderStage::NK_SLStage_Vertex, kHLSL_VS, "VSMain");
 			sd.AddHLSL(NkShaderStage::NK_SLStage_Fragment, kHLSL_PS, "PSMain");
 			break;
-		case NkGraphicsApi::NK_GFX_API_METAL:
+		case NkGraphicsApi::NK_GraphicsApi_Metal:
 			sd.AddMSL(NkShaderStage::NK_SLStage_Vertex, kMSL_Shaders, "vmain");
 			sd.AddMSL(NkShaderStage::NK_SLStage_Fragment, kMSL_Shaders, "fmain");
 			break;
@@ -628,22 +628,22 @@ static NkShaderDesc MakeShadowShaderDesc(NkGraphicsApi api) {
 	NkShaderDesc sd;
 	sd.debugName = "ShadowDepth";
 	switch (api) {
-		case NkGraphicsApi::NK_GFX_API_OPENGL:
+		case NkGraphicsApi::NK_GraphicsApi_OpenGL:
 			// Shadow pass GLSL : vertex transforme en espace lumière, frag vide
 			sd.AddGLSL(NkShaderStage::NK_SLStage_Vertex, kGLSL_ShadowVert);
 			sd.AddGLSL(NkShaderStage::NK_SLStage_Fragment, kGLSL_ShadowFrag);
 			break;
-		case NkGraphicsApi::NK_GFX_API_VULKAN:
+		case NkGraphicsApi::NK_GraphicsApi_Vulkan:
 			// Vulkan : pas de SPIR-V shadow disponible ici — on retourne un desc vide.
 			// Pour activer les ombres en Vulkan, il faudrait ajouter :
 			// sd.AddSPIRV(NkShaderStage::NK_SLStage_Vertex,   kVkShadowVertSpv, kVkShadowVertSpvWordCount*4);
 			// sd.AddSPIRV(NkShaderStage::NK_SLStage_Fragment, kVkShadowFragSpv, kVkShadowFragSpvWordCount*4);
 			break;
-		case NkGraphicsApi::NK_GFX_API_DX11:
+		case NkGraphicsApi::NK_GraphicsApi_DX11:
 			sd.AddHLSL(NkShaderStage::NK_SLStage_Vertex, kHLSL_ShadowVert);
 			sd.AddHLSL(NkShaderStage::NK_SLStage_Fragment, kHLSL_ShadowFrag);
 			break;
-		case NkGraphicsApi::NK_GFX_API_DX12:
+		case NkGraphicsApi::NK_GraphicsApi_DX12:
 			// Temporairement désactivé : la passe shadow DX12 est instable
 			// dans cette démo. On garde un fallback sans shadow.
 			break;
@@ -681,7 +681,7 @@ int nkmain(const nkentseu::NkEntryState &state) {
 	NkDemoGraphicsContext ctx;
 	if (!ctx.Initialize(targetApi, window)) {
 		logger.Info("[RHIFullDemo] Backend {0} indisponible via contexte local, fallback OpenGL\n", apiName);
-		targetApi = NkGraphicsApi::NK_GFX_API_OPENGL;
+		targetApi = NkGraphicsApi::NK_GraphicsApi_OpenGL;
 		apiName = NkGraphicsApiName(targetApi);
 		if (!ctx.Initialize(targetApi, window)) {
 			logger.Info("[RHIFullDemo] Échec création contexte local ({0})\n", apiName);
@@ -913,7 +913,7 @@ int nkmain(const nkentseu::NkEntryState &state) {
 	}
 
 	// ── Callbacks CPU pour le backend Software ────────────────────────────────
-	if (targetApi == NkGraphicsApi::NK_GFX_API_SOFTWARE) {
+	if (targetApi == NkGraphicsApi::NK_GraphicsApi_Software) {
 		NkSoftwareDevice *swDev = static_cast<NkSoftwareDevice *>(device);
 		NkSWShader *sw = swDev->GetShader(hShader.id);
 		if (sw) {
@@ -1078,7 +1078,7 @@ int nkmain(const nkentseu::NkEntryState &state) {
 	events.AddEventCallback<NkKeyPressEvent>([&](NkKeyPressEvent *e) {
 		if ((uint32)e->GetKey() < 512)
 			keys[(uint32)e->GetKey()] = true;
-		if (e->GetKey() == NkKey::NK_ESCAPE)
+		if (e->GetKey() == NkKey::NK_Key_Escape)
 			running = false;
 	});
 	events.AddEventCallback<NkKeyReleaseEvent>([&](NkKeyReleaseEvent *e) {
@@ -1108,21 +1108,21 @@ int nkmain(const nkentseu::NkEntryState &state) {
 
 		// ── Contrôles clavier ─────────────────────────────────────────────────
 		const float camSpd = 60.f, lightSpd = 90.f;
-		if (keys[(uint32)NkKey::NK_A])
+		if (keys[(uint32)NkKey::NK_Key_A])
 			camYaw -= camSpd * dt;
-		if (keys[(uint32)NkKey::NK_D])
+		if (keys[(uint32)NkKey::NK_Key_D])
 			camYaw += camSpd * dt;
-		if (keys[(uint32)NkKey::NK_W])
+		if (keys[(uint32)NkKey::NK_Key_W])
 			camPitch += camSpd * dt;
-		if (keys[(uint32)NkKey::NK_S])
+		if (keys[(uint32)NkKey::NK_Key_S])
 			camPitch -= camSpd * dt;
-		if (keys[(uint32)NkKey::NK_LEFT])
+		if (keys[(uint32)NkKey::NK_Key_Left])
 			lightYaw -= lightSpd * dt;
-		if (keys[(uint32)NkKey::NK_RIGHT])
+		if (keys[(uint32)NkKey::NK_Key_Right])
 			lightYaw += lightSpd * dt;
-		if (keys[(uint32)NkKey::NK_UP])
+		if (keys[(uint32)NkKey::NK_Key_Up])
 			lightPitch += lightSpd * dt;
-		if (keys[(uint32)NkKey::NK_DOWN])
+		if (keys[(uint32)NkKey::NK_Key_Down])
 			lightPitch -= lightSpd * dt;
 		camPitch = NkClamp(camPitch, -80.f, 80.f);
 

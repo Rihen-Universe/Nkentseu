@@ -177,7 +177,7 @@ namespace nkentseu {
 		// avec gradient horizontal) via NkJPEGCodec::Encode.
 		static NkCameraFrame BuildMJPEGTestFrame(uint32 w, uint32 h) {
 			NkCameraFrame f;
-			f.format = NkPixelFormat::NK_PixelFormat_Mjpeg;
+			f.format = NkPixelFormat::NK_PixelFormat_MJPEG;
 
 			// Qualification ::nkentseu::NkImage obligatoire pour expliciter
 			// qu'on utilise le NkImage de NKImage (pas un eventuel namespace
@@ -282,7 +282,7 @@ namespace nkentseu {
 		// Conversion + sauvegarde PNG.
 		// ---------------------------------------------------------------------
 		static void RunSlotConversion(FormatSlot &slot, const char *baseName) {
-			if (!slot.frame.IsValid() && slot.frame.format != NkPixelFormat::NK_PixelFormat_Mjpeg) {
+			if (!slot.frame.IsValid() && slot.frame.format != NkPixelFormat::NK_PixelFormat_MJPEG) {
 				logger.Warnf("[Format] %s : frame source invalide", baseName);
 				slot.convertOk = false;
 				return;
@@ -401,7 +401,7 @@ namespace nkentseu {
 						continue;
 					}
 					if (auto *ke = ev->As<NkKeyPressEvent>()) {
-						if (ke->GetKey() == NkKey::NK_ESCAPE) {
+						if (ke->GetKey() == NkKey::NK_Key_Escape) {
 							running = false;
 							break;
 						}

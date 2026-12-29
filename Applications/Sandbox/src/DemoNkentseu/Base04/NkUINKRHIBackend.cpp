@@ -237,16 +237,16 @@ float4 PSMain(PSIn i) : SV_Target {
 			NkShaderDesc shaderDesc;
 			shaderDesc.debugName = "NkUI_DemoBackend";
 
-			if (mApi == NkGraphicsApi::NK_GFX_API_OPENGL || mApi == NkGraphicsApi::NK_GFX_API_SOFTWARE) {
+			if (mApi == NkGraphicsApi::NK_GraphicsApi_OpenGL || mApi == NkGraphicsApi::NK_GraphicsApi_Software) {
 				shaderDesc.AddGLSL(NkShaderStage::NK_SLStage_Vertex, kVertGLSL);
 				shaderDesc.AddGLSL(NkShaderStage::NK_SLStage_Fragment, kFragGLSL);
-			} else if (mApi == NkGraphicsApi::NK_GFX_API_DX11) {
+			} else if (mApi == NkGraphicsApi::NK_GraphicsApi_DX11) {
 				shaderDesc.AddHLSL(NkShaderStage::NK_SLStage_Vertex, kVertHlslDx11, "VSMain");
 				shaderDesc.AddHLSL(NkShaderStage::NK_SLStage_Fragment, kFragHlslDx11, "PSMain");
-			} else if (mApi == NkGraphicsApi::NK_GFX_API_DX12) {
+			} else if (mApi == NkGraphicsApi::NK_GraphicsApi_DX12) {
 				shaderDesc.AddHLSL(NkShaderStage::NK_SLStage_Vertex, kVertHlslDx12, "VSMain");
 				shaderDesc.AddHLSL(NkShaderStage::NK_SLStage_Fragment, kFragHlslDx12, "PSMain");
-			} else if (mApi == NkGraphicsApi::NK_GFX_API_VULKAN) {
+			} else if (mApi == NkGraphicsApi::NK_GraphicsApi_Vulkan) {
 				NkShaderConvertResult vert = CompileVkSpirv(kVertVk, NkSLStage::NK_SLStage_Vertex, "NkUIBackend.vert");
 				NkShaderConvertResult frag = CompileVkSpirv(kFragVk, NkSLStage::NK_SLStage_Fragment, "NkUIBackend.frag");
 				if (!vert.success || !frag.success) {
@@ -580,7 +580,7 @@ float4 PSMain(PSIn i) : SV_Target {
 						scissor.x = static_cast<int32>(x0);
 						scissor.w = clipW;
 						scissor.h = clipH;
-						if (mApi == NkGraphicsApi::NK_GFX_API_OPENGL) {
+						if (mApi == NkGraphicsApi::NK_GraphicsApi_OpenGL) {
 							// NkUI clip rects are top-left based; OpenGL scissor is bottom-left based.
 							scissor.y = static_cast<int32>(fbH) - static_cast<int32>(y1);
 							if (scissor.y < 0) {

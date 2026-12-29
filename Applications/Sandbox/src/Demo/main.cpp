@@ -497,7 +497,7 @@ int nkmain(const NkEntryState &state) {
 #endif
 	// Dorsal : un mot inconnu est REFUSE EN LE NOMMANT, avant toute fenetre (cf.
 	// ParseBackend, DemoCommon.h). Il retombait en silence sur OpenGL.
-	NkGraphicsApi api = NkGraphicsApi::NK_GFX_API_OPENGL;
+	NkGraphicsApi api = NkGraphicsApi::NK_GraphicsApi_OpenGL;
 	{
 		NkString backendBad;
 		if (!ParseBackend(state.GetArgs(), api, backendBad)) {
@@ -979,18 +979,18 @@ int nkmain(const NkEntryState &state) {
 
 	events.AddEventCallback<NkWindowCloseEvent>([&](NkWindowCloseEvent *) { running = false; });
 	events.AddEventCallback<NkKeyPressEvent>([&](NkKeyPressEvent *e) {
-		if (e->GetKey() == NkKey::NK_ESCAPE)
+		if (e->GetKey() == NkKey::NK_Key_Escape)
 			running = false;
 		// Cap FPS DYNAMIQUE (le pacing est fait par le moteur, cf. NkRenderer::SetFrameRateCap) :
 		//   F1 = on/off (bascule cap courant <-> illimité) ; F2 = cycle 30/60/120/144/illimité.
-		else if (e->GetKey() == NkKey::NK_INSERT) {
+		else if (e->GetKey() == NkKey::NK_Key_Insert) {
 			// Toggle enregistrement video (NK_RECORD a chaud) — traite dans la
 			// boucle principale (acces au device/recorder hors du callback).
 			// Touche INSER : les F1-F12 sont toutes prises par les demos
 			// (conflit constate : F9 = softness ombres / modificateur en demo 2).
 			recordTogglePending = true;
 		}
-		else if (e->GetKey() == NkKey::NK_F1 && renderer) {
+		else if (e->GetKey() == NkKey::NK_Key_F1 && renderer) {
 			const float32 cur = renderer->GetFrameRateCap();
 			static float32 sLast = 120.f;
 			if (cur > 0.f) {
@@ -1001,7 +1001,7 @@ int nkmain(const NkEntryState &state) {
 				renderer->SetFrameRateCap(sLast);
 				logger.Info("[FPS] cap ON = {0}\n", sLast);
 			}
-		} else if (e->GetKey() == NkKey::NK_F2 && renderer) {
+		} else if (e->GetKey() == NkKey::NK_Key_F2 && renderer) {
 			const float32 steps[] = {30.f, 60.f, 120.f, 144.f, 0.f};
 			const float32 cur = renderer->GetFrameRateCap();
 			int idx = 0;

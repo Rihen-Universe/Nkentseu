@@ -25,10 +25,10 @@
 // -----------------------------------------------------------------------------
 #include "NKWindow/NKMain.h"
 #include "NKWindow/NKWindow.h"
-#include "NKEditorKit/NkBoiteFichiers.h"
+#include "NKEditorKit/NkFileDialog.h"
 #include "NKEditorKit/NkEditorCanvasRenderer.h"
 #include "NKEditorKit/NkEditorKit.h"
-#include "NKEditorKit/NkEditorScriptEvenements.h"
+#include "NKEditorKit/NkEditorEventScript.h"
 #include "NKCore/Text/NkSnprintf.h"
 #include "NKCore/Text/NkOutput.h"
 #include "NKCsFenetre/NkCsfPanneaux.h"
@@ -57,7 +57,7 @@ namespace {
 		studio::NkCsfVue3D *vue = nullptr;
 		studio::NkCsfReglages *reglages = nullptr;
 		NkEditorShell *shell = nullptr;
-		NkBoiteFichiersEtat boite;
+		NkFileDialogState boite;
 		int32 modeBoite = 0; ///< 1 ouvrir, 2 enregistrer sous, 3 exporter le maillage
 		int32 image = 0;
 		char message[300] = {0};
@@ -165,21 +165,21 @@ namespace {
 		const char *depart = "Applications/NKCharacterStudio/donnees";
 		E.modeBoite = mode;
 		if (mode == 1) {
-			E.boite.Ouvrir(NkModeBoiteFichiers::NK_ModeBoiteFichiers_Ouvrir_Fichier, depart, "Ouvrir un personnage");
-			E.boite.AjouterFiltre("Personnages (.nkchar)", "nkchar");
-			E.boite.libelleConfirmer = "Ouvrir";
+			E.boite.Open(NkFileDialogMode::NK_FileDialogMode_Open_File, depart, "Ouvrir un personnage");
+			E.boite.AddFilter("Personnages (.nkchar)", "nkchar");
+			E.boite.confirmCaption = "Ouvrir";
 		} else if (mode == 2) {
-			E.boite.Ouvrir(NkModeBoiteFichiers::NK_ModeBoiteFichiers_Enregistrer, depart, "Enregistrer le personnage sous",
+			E.boite.Open(NkFileDialogMode::NK_FileDialogMode_Save, depart, "Enregistrer le personnage sous",
 						   "personnage.nkchar");
-			E.boite.AjouterFiltre("Personnages (.nkchar)", "nkchar");
-			E.boite.extensionDefaut = ".nkchar";
-			E.boite.libelleConfirmer = "Enregistrer";
+			E.boite.AddFilter("Personnages (.nkchar)", "nkchar");
+			E.boite.defaultExtension = ".nkchar";
+			E.boite.confirmCaption = "Enregistrer";
 		} else {
-			E.boite.Ouvrir(NkModeBoiteFichiers::NK_ModeBoiteFichiers_Enregistrer, depart, "Exporter le maillage",
+			E.boite.Open(NkFileDialogMode::NK_FileDialogMode_Save, depart, "Exporter le maillage",
 						   "personnage.obj");
-			E.boite.AjouterFiltre("Maillages (.obj)", "obj");
-			E.boite.extensionDefaut = ".obj";
-			E.boite.libelleConfirmer = "Exporter";
+			E.boite.AddFilter("Maillages (.obj)", "obj");
+			E.boite.defaultExtension = ".obj";
+			E.boite.confirmCaption = "Exporter";
 		}
 	}
 
@@ -221,10 +221,10 @@ namespace {
 	/// La boite de fichiers, peinte au-dessus de tout.
 	void Surcouche(NkEditorFrameContext &ec, void *u) {
 		Etat &E = *(Etat *)u;
-		if (!E.boite.ouverte || !E.shell)
+		if (!E.boite.opened || !E.shell)
 			return;
-		if (NkBoiteFichiersDessiner(ec.Ui(), E.boite, E.shell->KitTheme()) && E.boite.resultats.Size() > 0u) {
-			const char *c = E.boite.resultats[0].CStr();
+		if (NkFileDialogDraw(ec.Ui(), E.boite, E.shell->KitTheme()) && E.boite.results.Size() > 0u) {
+			const char *c = E.boite.results[0].CStr();
 			if (E.modeBoite == 1)
 				Ouvrir(E, c);
 			else if (E.modeBoite == 2)
@@ -358,7 +358,7 @@ namespace {
 			NkPrintfOutput("[fenetre] image %d : vue : %u segments dessines, %u sommets du corps\n", E.image,
 						   E.vue->segmentsPeints, (uint32)E.perso.maillage.p.Size());
 		}
-		static NkEditorScriptEvenements sScript;
+		static NkEditorEventScript sScript;
 		sScript.Tick();
 		char ch[400];
 		if (EntreeImage(env::GetEnvVar("NK_CS_MAILLAGE"), E.image, ch, sizeof(ch)))
@@ -452,7 +452,7 @@ int nkmain(const NkEntryState &state) {
 	shell->RegisterCommand("Fichier: Enregistrer", &CmdEnregistrer, &E, "Ctrl+S");
 	shell->RegisterCommand("Fichier: Enregistrer sous", &CmdEnregistrerSous, &E);
 	shell->RegisterCommand("Fichier: Exporter le maillage", &CmdExporter, &E);
-	NkScriptEvenementsResolveur() = &Resoudre;
+	NkEventScriptResolver() = &Resoudre;
 
 	const char *depart = env::GetEnvVar("NK_CS_OUVRIR");
 	Ouvrir(E, (depart && *depart) ? depart : studio::NkCsfPersonnage::kDefaut);

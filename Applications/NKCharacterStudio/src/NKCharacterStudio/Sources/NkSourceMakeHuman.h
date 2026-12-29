@@ -16,7 +16,7 @@
 //
 //  LES DONNEES, ET RIEN QUE LES DONNEES. La base hm08, les cibles (.target), les definitions des modificateurs
 //  (.json) et le proxy des yeux (.mhclo + .obj) de MakeHuman, en CC0 1.0 (LICENSE.md § C du depot officiel, commit
-//  a8bc2d54), pris dans D:\Rihen\References\personnages\makehuman_cc0\data (EMPRUNTS_A_REMPLACER.md). Aucune ligne
+//  a8bc2d54), pris dans le dossier de references makehuman_cc0/data (EMPRUNTS_A_REMPLACER.md). Aucune ligne
 //  du code de MakeHuman (AGPL) : les fichiers sont lus par NOTRE lecteur (NkMakeHuman.h), et la facon de doser les
 //  formes macro est une IDEE, reecrite ici :
 //    - chaque reglage macro a des REPERES, et un poids lineaire entre deux reperes voisins (sans extrapolation) :
@@ -36,7 +36,7 @@
 //  ZONE PAR ZONE, AVEC NOTRE SYSTEME DE ZONES (NkAvatarZonesParam.h, appele tel quel). `zones <f.nkzones>` puis
 //  `zone <nom> <reglage> <valeur>` : dans cette zone, ce reglage prend cette valeur. Chaque zone surchargee donne sa
 //  forme entiere ; puis, pour chaque sommet, pos = somme_z w_z forme_z + (1 - somme_z w_z) forme_globale (les poids
-//  w_z calcules par NkAvZpCalculerPoids sur la base nue, le miroir compris ; ramenes a une somme <= 1). Un sommet
+//  w_z calcules par NkAvZpComputeWeights sur la base nue, le miroir compris ; ramenes a une somme <= 1). Un sommet
 //  hors des zones garde la forme globale AU BIT ; un sommet de poids 1 la forme de sa zone au bit.
 //
 //  LA SORTIE : le corps (groupe `body` de hm08) en METRES, Y en haut, Z devant, les pieds a y = 0, en quads, avec ses
@@ -115,7 +115,7 @@ namespace nkentseu {
 		struct NkAvMhEntree {
 				NkString rel; ///< le chemin sous targets/, sans .target
 				bool existe = false;
-				NkMhCible cible;
+				NkMhTarget cible;
 		};
 
 		/// Le proxy des yeux (.mhclo + .obj) : chaque sommet = somme de 3 sommets hm08 ponderes + un decalage mis a
@@ -126,14 +126,14 @@ namespace nkentseu {
 				NkVector<math::NkVec3f> decalage;
 				uint32 echelleSommets[3][2] = {{0u, 0u}, {0u, 0u}, {0u, 0u}};
 				float32 echelleDist[3] = {1.f, 1.f, 1.f};
-				NkMhMaillage maillage;
+				NkMhMesh maillage;
 				bool pret = false;
 		};
 
 		/// Les donnees chargees.
 		struct NkAvMhDonnees {
 				NkString racine; ///< le dossier data/
-				NkMhMaillage base;
+				NkMhMesh base;
 				NkVector<uint32> corps;	   ///< les sommets hm08 du groupe body, croissants
 				NkVector<int32> versCorps; ///< sommet hm08 -> indice dans `corps` (-1 hors du corps)
 				NkVector<NkAvMhDefinition> definitions;

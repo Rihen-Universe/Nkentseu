@@ -151,32 +151,32 @@ namespace nkentseu {
 				if (!inst)
 					return;
 				const NkKey k = e->GetKey();
-				if (k >= NkKey::NK_NUM1 && k <= NkKey::NK_NUM8) {
-					int n = (int)k - (int)NkKey::NK_NUM1 + 1;
+				if (k >= NkKey::NK_Key_Num_1 && k <= NkKey::NK_Key_Num_8) {
+					int n = (int)k - (int)NkKey::NK_Key_Num_1 + 1;
 					state->numLayers = n;
 					inst->SetLayerV1Count(n);
 					logger.Info("[Demo8] numLayers = {0}\n", n);
-				} else if (k == NkKey::NK_R) {
+				} else if (k == NkKey::NK_Key_R) {
 					inst->SetLayeredV1(state->initial);
 					state->numLayers = state->initial.numLayers;
 					logger.Info("[Demo8] reset config initiale\n");
-				} else if (state->giTest && k == NkKey::NK_G) {
+				} else if (state->giTest && k == NkKey::NK_Key_G) {
 					state->giOn = !state->giOn;
 					state->giDirty = true;
 					logger.Info("[Demo8] GI {0}\n", state->giOn ? "ON" : "OFF");
-				} else if (state->giTest && (k == NkKey::NK_LEFT || k == NkKey::NK_RIGHT || k == NkKey::NK_UP ||
-											 k == NkKey::NK_DOWN)) {
+				} else if (state->giTest && (k == NkKey::NK_Key_Left || k == NkKey::NK_Key_Right || k == NkKey::NK_Key_Up ||
+											 k == NkKey::NK_Key_Down)) {
 					const float32 step = 0.3f;
-					if (k == NkKey::NK_LEFT)
+					if (k == NkKey::NK_Key_Left)
 						state->wallOffset.x -= step;
-					else if (k == NkKey::NK_RIGHT)
+					else if (k == NkKey::NK_Key_Right)
 						state->wallOffset.x += step;
-					else if (k == NkKey::NK_UP)
+					else if (k == NkKey::NK_Key_Up)
 						state->wallOffset.z -= step;
 					else
 						state->wallOffset.z += step;
 					state->giDirty = true; // l'indirect est recalculé : il SUIT le mur
-				} else if (state->giTest && k == NkKey::NK_SPACE) {
+				} else if (state->giTest && k == NkKey::NK_Key_Space) {
 					state->giAuto = !state->giAuto;
 					logger.Info("[Demo8] va-et-vient auto du mur : {0}\n", state->giAuto ? "ON" : "OFF");
 				}

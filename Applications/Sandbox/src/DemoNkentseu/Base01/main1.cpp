@@ -34,7 +34,7 @@ int nkmain(const nkentseu::NkEntryState &) {
 
 	NkContextInit();
 	NkContextConfig contextConfig{};
-	contextConfig.api = NkGraphicsApi::NK_GFX_API_SOFTWARE;
+	contextConfig.api = NkGraphicsApi::NK_GraphicsApi_Software;
 	contextConfig.vsync = true;
 	contextConfig.debug = false;
 	NkContextSetHints(contextConfig);
@@ -85,7 +85,7 @@ int nkmain(const nkentseu::NkEntryState &) {
 			}
 			if (auto *k = ev->As<NkKeyPressEvent>()) {
 				logger.Info("[EVENT] -> KeyPress key={0}", static_cast<int>(k->GetKey()));
-				if (k->GetKey() == NkKey::NK_ESCAPE) {
+				if (k->GetKey() == NkKey::NK_Key_Escape) {
 					running = false;
 					window.Close();
 					break;

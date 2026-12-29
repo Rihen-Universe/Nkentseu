@@ -71,85 +71,85 @@ static constexpr float32 kTargetDT = 1.f / kTargetFPS;
 static NkKey SDLKeyToNk(SDL_Keycode k) {
 	switch (k) {
 		case SDLK_TAB:
-			return NkKey::NK_TAB;
+			return NkKey::NK_Key_Tab;
 		case SDLK_RETURN:
-			return NkKey::NK_ENTER;
+			return NkKey::NK_Key_Enter;
 		case SDLK_ESCAPE:
-			return NkKey::NK_ESCAPE;
+			return NkKey::NK_Key_Escape;
 		case SDLK_BACKSPACE:
 			return NkKey::NK_BACKSPACE;
 		case SDLK_DELETE:
-			return NkKey::NK_DELETE;
+			return NkKey::NK_Key_Delete;
 		case SDLK_LEFT:
-			return NkKey::NK_LEFT;
+			return NkKey::NK_Key_Left;
 		case SDLK_RIGHT:
-			return NkKey::NK_RIGHT;
+			return NkKey::NK_Key_Right;
 		case SDLK_UP:
-			return NkKey::NK_UP;
+			return NkKey::NK_Key_Up;
 		case SDLK_DOWN:
-			return NkKey::NK_DOWN;
+			return NkKey::NK_Key_Down;
 		case SDLK_HOME:
-			return NkKey::NK_HOME;
+			return NkKey::NK_Key_Home;
 		case SDLK_END:
-			return NkKey::NK_END;
+			return NkKey::NK_Key_End;
 		case SDLK_PAGEUP:
-			return NkKey::NK_PAGE_UP;
+			return NkKey::NK_Key_Page_Up;
 		case SDLK_PAGEDOWN:
-			return NkKey::NK_PAGE_DOWN;
+			return NkKey::NK_Key_Page_Down;
 		case SDLK_INSERT:
-			return NkKey::NK_INSERT;
+			return NkKey::NK_Key_Insert;
 		case SDLK_a:
-			return NkKey::NK_A;
+			return NkKey::NK_Key_A;
 		case SDLK_b:
-			return NkKey::NK_B;
+			return NkKey::NK_Key_B;
 		case SDLK_c:
-			return NkKey::NK_C;
+			return NkKey::NK_Key_C;
 		case SDLK_d:
-			return NkKey::NK_D;
+			return NkKey::NK_Key_D;
 		case SDLK_e:
-			return NkKey::NK_E;
+			return NkKey::NK_Key_E;
 		case SDLK_f:
-			return NkKey::NK_F;
+			return NkKey::NK_Key_F;
 		case SDLK_g:
-			return NkKey::NK_G;
+			return NkKey::NK_Key_G;
 		case SDLK_h:
-			return NkKey::NK_H;
+			return NkKey::NK_Key_H;
 		case SDLK_i:
-			return NkKey::NK_I;
+			return NkKey::NK_Key_I;
 		case SDLK_j:
-			return NkKey::NK_J;
+			return NkKey::NK_Key_J;
 		case SDLK_k:
-			return NkKey::NK_K;
+			return NkKey::NK_Key_K;
 		case SDLK_l:
-			return NkKey::NK_L;
+			return NkKey::NK_Key_L;
 		case SDLK_m:
-			return NkKey::NK_M;
+			return NkKey::NK_Key_M;
 		case SDLK_n:
-			return NkKey::NK_N;
+			return NkKey::NK_Key_N;
 		case SDLK_o:
-			return NkKey::NK_O;
+			return NkKey::NK_Key_O;
 		case SDLK_p:
-			return NkKey::NK_P;
+			return NkKey::NK_Key_P;
 		case SDLK_q:
-			return NkKey::NK_Q;
+			return NkKey::NK_Key_Q;
 		case SDLK_r:
-			return NkKey::NK_R;
+			return NkKey::NK_Key_R;
 		case SDLK_s:
-			return NkKey::NK_S;
+			return NkKey::NK_Key_S;
 		case SDLK_t:
-			return NkKey::NK_T;
+			return NkKey::NK_Key_T;
 		case SDLK_u:
-			return NkKey::NK_U;
+			return NkKey::NK_Key_U;
 		case SDLK_v:
-			return NkKey::NK_V;
+			return NkKey::NK_Key_V;
 		case SDLK_w:
-			return NkKey::NK_W;
+			return NkKey::NK_Key_W;
 		case SDLK_x:
-			return NkKey::NK_X;
+			return NkKey::NK_Key_X;
 		case SDLK_y:
-			return NkKey::NK_Y;
+			return NkKey::NK_Key_Y;
 		case SDLK_z:
-			return NkKey::NK_Z;
+			return NkKey::NK_Key_Z;
 		case SDLK_LCTRL:
 		case SDLK_RCTRL:
 			return NkKey::NK_CTRL;

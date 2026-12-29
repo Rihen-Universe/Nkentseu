@@ -85,7 +85,7 @@ namespace nkentseu {
 				return false;
 			}
 
-			st->cacheActif = NkTextureCache::Actif();
+			st->cacheActif = NkTextureCache::Active();
 			NkTextureCache::RemettreCompteursAZero();
 
 			// NK_TEX_BC1=1 : cuire en BC1. Ce n'est PAS le defaut, et ça ne peut
@@ -121,13 +121,13 @@ namespace nkentseu {
 			}
 			st->msChargement = c.Elapsed().ToMilliseconds();
 
-			st->touches = NkTextureCache::Touches();
+			st->touches = NkTextureCache::Hits();
 			st->manques = NkTextureCache::Manques();
-			st->refus = NkTextureCache::Refus();
-			st->msLecture = NkTextureCache::MsLecture();
+			st->refus = NkTextureCache::Refusal();
+			st->msLecture = NkTextureCache::MsRead();
 			st->msDecodage = NkTextureCache::MsDecodage();
 			st->msTelev = NkTextureCache::MsTeleversement();
-			st->octetsLus = NkTextureCache::OctetsLus();
+			st->octetsLus = NkTextureCache::BytesRead();
 			st->resume = NkTextureCache::Resume();
 			// 🔴 LE VERDICT DU PILOTE. Le 2026-09-05, vingt-cinq televersements
 			// compresses ont ete refuses et le chiffre de chargement s'ameliorait

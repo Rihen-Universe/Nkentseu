@@ -44,7 +44,7 @@ int nkmain(const NkEntryState &) {
 	}
 
 	NkDeviceInitInfo init{};
-	init.api = NkGraphicsApi::NK_GFX_API_SOFTWARE;
+	init.api = NkGraphicsApi::NK_GraphicsApi_Software;
 	init.surface = window.GetSurfaceDesc();
 	init.width = winCfg.width;
 	init.height = winCfg.height;
@@ -152,7 +152,7 @@ int nkmain(const NkEntryState &) {
 	NkEventSystem &events = NkEvents();
 	events.AddEventCallback<NkWindowCloseEvent>([&](NkWindowCloseEvent *) { running = false; });
 	events.AddEventCallback<NkKeyPressEvent>([&](NkKeyPressEvent *e) {
-		if (e->GetKey() == NkKey::NK_ESCAPE)
+		if (e->GetKey() == NkKey::NK_Key_Escape)
 			running = false;
 	});
 	events.AddEventCallback<NkWindowResizeEvent>([&](NkWindowResizeEvent *e) {

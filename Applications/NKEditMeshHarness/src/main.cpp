@@ -38,7 +38,7 @@
 // =============================================================================
 #include "NKRenderer/Mesh/NkEditMesh.h"
 #include "NKRenderer/Mesh/NkMeshFamilles.h"
-#include "NKRenderer/Mesh/NkMeshFamilleFichier.h"
+#include "NKRenderer/Mesh/NkMeshFileFamily.h"
 #include "NKGraph/NkGraphDocument.h"
 #include "NKGraph/NkNodeGraph.h"
 #include "NKRenderer/Mesh/NkMeshRetopo.h"
@@ -1431,53 +1431,53 @@ static void ShortcutBattery() {
 	// ⚠ ORDRE SIGNIFIANT : le plus SPECIFIQUE d'abord, comme les `if` imbriques
 	// qu'on remplace testaient le mode edition avant le mode objet.
 	// — mode EDITION
-	t.Bind("mesh.extrude", "Extruder", NkKey::NK_E, NK_SC_NONE, NK_SCTX_EDIT);
-	t.Bind("mesh.inset", "Inserer", NkKey::NK_I, NK_SC_NONE, NK_SCTX_EDIT);
-	t.Bind("mesh.knife", "Couteau", NkKey::NK_K, NK_SC_NONE, NK_SCTX_EDIT);
-	t.Bind("mesh.subdivide", "Subdiviser", NkKey::NK_W, NK_SC_NONE, NK_SCTX_EDIT);
-	t.Bind("mesh.merge", "Souder", NkKey::NK_M, NK_SC_NONE, NK_SCTX_EDIT);
-	t.Bind("mesh.delete", "Supprimer", NkKey::NK_X, NK_SC_NONE, NK_SCTX_EDIT);
-	t.Bind("mesh.edge_split", "Separer les aretes", NkKey::NK_V, NK_SC_NONE, NK_SCTX_EDIT);
-	t.Bind("mesh.spin", "Spin", NkKey::NK_J, NK_SC_NONE, NK_SCTX_EDIT);
-	t.Bind("mesh.loopcut", "Loop cut", NkKey::NK_R, NK_SC_CTRL, NK_SCTX_EDIT);
-	t.Bind("mesh.bevel_edge", "Chanfrein arete", NkKey::NK_B, NK_SC_CTRL, NK_SCTX_EDIT);
-	t.Bind("mesh.bevel_vert", "Chanfrein sommet", NkKey::NK_B, (uint8)(NK_SC_CTRL | NK_SC_SHIFT), NK_SCTX_EDIT);
-	t.Bind("mesh.dissolve", "Dissoudre", NkKey::NK_X, NK_SC_CTRL, NK_SCTX_EDIT);
-	t.Bind("mesh.to_sphere", "To sphere", NkKey::NK_S, (uint8)(NK_SC_SHIFT | NK_SC_ALT), NK_SCTX_EDIT);
-	t.Bind("mesh.shade_smooth", "Ombrage doux", NkKey::NK_S, NK_SC_SHIFT, NK_SCTX_EDIT);
-	t.Bind("mesh.shade_flat", "Ombrage franc", NkKey::NK_F, NK_SC_SHIFT, NK_SCTX_EDIT);
-	t.Bind("mesh.xray", "Voir a travers", NkKey::NK_Z, NK_SC_ALT, NK_SCTX_EDIT);
+	t.Bind("mesh.extrude", "Extruder", NkKey::NK_Key_E, NK_ShortcutMod_None, NK_ShortcutCtx_Edit);
+	t.Bind("mesh.inset", "Inserer", NkKey::NK_Key_I, NK_ShortcutMod_None, NK_ShortcutCtx_Edit);
+	t.Bind("mesh.knife", "Couteau", NkKey::NK_Key_K, NK_ShortcutMod_None, NK_ShortcutCtx_Edit);
+	t.Bind("mesh.subdivide", "Subdiviser", NkKey::NK_Key_W, NK_ShortcutMod_None, NK_ShortcutCtx_Edit);
+	t.Bind("mesh.merge", "Souder", NkKey::NK_Key_M, NK_ShortcutMod_None, NK_ShortcutCtx_Edit);
+	t.Bind("mesh.delete", "Supprimer", NkKey::NK_Key_X, NK_ShortcutMod_None, NK_ShortcutCtx_Edit);
+	t.Bind("mesh.edge_split", "Separer les aretes", NkKey::NK_Key_V, NK_ShortcutMod_None, NK_ShortcutCtx_Edit);
+	t.Bind("mesh.spin", "Spin", NkKey::NK_Key_J, NK_ShortcutMod_None, NK_ShortcutCtx_Edit);
+	t.Bind("mesh.loopcut", "Loop cut", NkKey::NK_Key_R, NK_ShortcutMod_Ctrl, NK_ShortcutCtx_Edit);
+	t.Bind("mesh.bevel_edge", "Chanfrein arete", NkKey::NK_Key_B, NK_ShortcutMod_Ctrl, NK_ShortcutCtx_Edit);
+	t.Bind("mesh.bevel_vert", "Chanfrein sommet", NkKey::NK_Key_B, (uint8)(NK_ShortcutMod_Ctrl | NK_ShortcutMod_Shift), NK_ShortcutCtx_Edit);
+	t.Bind("mesh.dissolve", "Dissoudre", NkKey::NK_Key_X, NK_ShortcutMod_Ctrl, NK_ShortcutCtx_Edit);
+	t.Bind("mesh.to_sphere", "To sphere", NkKey::NK_Key_S, (uint8)(NK_ShortcutMod_Shift | NK_ShortcutMod_Alt), NK_ShortcutCtx_Edit);
+	t.Bind("mesh.shade_smooth", "Ombrage doux", NkKey::NK_Key_S, NK_ShortcutMod_Shift, NK_ShortcutCtx_Edit);
+	t.Bind("mesh.shade_flat", "Ombrage franc", NkKey::NK_Key_F, NK_ShortcutMod_Shift, NK_ShortcutCtx_Edit);
+	t.Bind("mesh.xray", "Voir a travers", NkKey::NK_Key_Z, NK_ShortcutMod_Alt, NK_ShortcutCtx_Edit);
 	// — mode OBJET
-	t.Bind("object.translate", "Deplacer", NkKey::NK_G, NK_SC_NONE, NK_SCTX_OBJECT);
-	t.Bind("object.rotate", "Tourner", NkKey::NK_R, NK_SC_NONE, NK_SCTX_OBJECT);
-	t.Bind("object.scale", "Redimensionner", NkKey::NK_S, NK_SC_NONE, NK_SCTX_OBJECT);
+	t.Bind("object.translate", "Deplacer", NkKey::NK_Key_G, NK_ShortcutMod_None, NK_ShortcutCtx_Object);
+	t.Bind("object.rotate", "Tourner", NkKey::NK_Key_R, NK_ShortcutMod_None, NK_ShortcutCtx_Object);
+	t.Bind("object.scale", "Redimensionner", NkKey::NK_Key_S, NK_ShortcutMod_None, NK_ShortcutCtx_Object);
 	// — GLOBAL
-	t.Bind("view.toggle_mode", "Objet / Edition", NkKey::NK_TAB, NK_SC_NONE, NK_SCTX_GLOBAL);
-	t.Bind("view.toggle_snap", "Aimantation", NkKey::NK_TAB, NK_SC_SHIFT, NK_SCTX_GLOBAL);
-	t.Bind("view.cycle_pivot", "Point de pivot", NkKey::NK_PERIOD, NK_SC_NONE, NK_SCTX_GLOBAL);
-	t.Bind("view.cycle_orient", "Orientation", NkKey::NK_COMMA, NK_SC_NONE, NK_SCTX_GLOBAL);
-	t.Bind("select.all", "Tout selectionner", NkKey::NK_A, NK_SC_NONE, NK_SCTX_GLOBAL);
-	t.Bind("select.none", "Tout deselectionner", NkKey::NK_A, NK_SC_ALT, NK_SCTX_GLOBAL);
+	t.Bind("view.toggle_mode", "Objet / Edition", NkKey::NK_Key_Tab, NK_ShortcutMod_None, NK_ShortcutCtx_Global);
+	t.Bind("view.toggle_snap", "Aimantation", NkKey::NK_Key_Tab, NK_ShortcutMod_Shift, NK_ShortcutCtx_Global);
+	t.Bind("view.cycle_pivot", "Point de pivot", NkKey::NK_Key_Period, NK_ShortcutMod_None, NK_ShortcutCtx_Global);
+	t.Bind("view.cycle_orient", "Orientation", NkKey::NK_Key_Comma, NK_ShortcutMod_None, NK_ShortcutCtx_Global);
+	t.Bind("select.all", "Tout selectionner", NkKey::NK_Key_A, NK_ShortcutMod_None, NK_ShortcutCtx_Global);
+	t.Bind("select.none", "Tout deselectionner", NkKey::NK_Key_A, NK_ShortcutMod_Alt, NK_ShortcutCtx_Global);
 	// — pile de MODIFICATEURS
-	t.Bind("mod.param_next", "Parametre suivant", NkKey::NK_BACKSLASH, NK_SC_SHIFT, NK_SCTX_GLOBAL);
-	t.Bind("mod.move_up", "Monter", NkKey::NK_UP, NK_SC_SHIFT, NK_SCTX_GLOBAL);
-	t.Bind("mod.move_down", "Descendre", NkKey::NK_DOWN, NK_SC_SHIFT, NK_SCTX_GLOBAL);
-	t.Bind("mod.toggle", "Activer / desactiver", NkKey::NK_E, NK_SC_SHIFT, NK_SCTX_GLOBAL);
-	t.Bind("mod.duplicate", "Dupliquer", NkKey::NK_D, NK_SC_SHIFT, NK_SCTX_GLOBAL);
-	t.Bind("mod.remove", "Retirer", NkKey::NK_DELETE, NK_SC_SHIFT, NK_SCTX_GLOBAL);
-	t.Bind("mod.apply", "Appliquer", NkKey::NK_ENTER, NK_SC_SHIFT, NK_SCTX_GLOBAL);
+	t.Bind("mod.param_next", "Parametre suivant", NkKey::NK_Key_Backslash, NK_ShortcutMod_Shift, NK_ShortcutCtx_Global);
+	t.Bind("mod.move_up", "Monter", NkKey::NK_Key_Up, NK_ShortcutMod_Shift, NK_ShortcutCtx_Global);
+	t.Bind("mod.move_down", "Descendre", NkKey::NK_Key_Down, NK_ShortcutMod_Shift, NK_ShortcutCtx_Global);
+	t.Bind("mod.toggle", "Activer / desactiver", NkKey::NK_Key_E, NK_ShortcutMod_Shift, NK_ShortcutCtx_Global);
+	t.Bind("mod.duplicate", "Dupliquer", NkKey::NK_Key_D, NK_ShortcutMod_Shift, NK_ShortcutCtx_Global);
+	t.Bind("mod.remove", "Retirer", NkKey::NK_Key_Delete, NK_ShortcutMod_Shift, NK_ShortcutCtx_Global);
+	t.Bind("mod.apply", "Appliquer", NkKey::NK_Key_Enter, NK_ShortcutMod_Shift, NK_ShortcutCtx_Global);
 
 	// 1) LE MEME `R` selon le contexte : loop cut en edition (avec Ctrl), rotation
 	//    en objet. C'est ce que la table doit savoir faire.
-	const NkShortcutBinding *rObj = t.Lookup(NkKey::NK_R, NK_SC_NONE, NK_SCTX_OBJECT);
-	const NkShortcutBinding *rEdit = t.Lookup(NkKey::NK_R, NK_SC_CTRL, NK_SCTX_EDIT);
+	const NkShortcutBinding *rObj = t.Lookup(NkKey::NK_Key_R, NK_ShortcutMod_None, NK_ShortcutCtx_Object);
+	const NkShortcutBinding *rEdit = t.Lookup(NkKey::NK_Key_R, NK_ShortcutMod_Ctrl, NK_ShortcutCtx_Edit);
 	// 2) `E` : extruder en edition, mais Shift+E gere la pile — deux commandes
 	//    distinctes sur la meme touche, separees par le modificateur.
-	const NkShortcutBinding *e1 = t.Lookup(NkKey::NK_E, NK_SC_NONE, NK_SCTX_EDIT);
-	const NkShortcutBinding *e2 = t.Lookup(NkKey::NK_E, NK_SC_SHIFT, NK_SCTX_EDIT);
+	const NkShortcutBinding *e1 = t.Lookup(NkKey::NK_Key_E, NK_ShortcutMod_None, NK_ShortcutCtx_Edit);
+	const NkShortcutBinding *e2 = t.Lookup(NkKey::NK_Key_E, NK_ShortcutMod_Shift, NK_ShortcutCtx_Edit);
 	// 3) Combinaison non liee -> rien. Une table qui rendrait « quelque chose »
 	//    ferait executer une commande au hasard.
-	const NkShortcutBinding *none = t.Lookup(NkKey::NK_Q, NK_SC_NONE, NK_SCTX_OBJECT);
+	const NkShortcutBinding *none = t.Lookup(NkKey::NK_Key_Q, NK_ShortcutMod_None, NK_ShortcutCtx_Object);
 	if (gLineCount < 512) {
 		snprintf(gLines[gLineCount], 256, "%-34s R/objet=%s CtrlR/edit=%s E/edit=%s ShiftE=%s Q=%s",
 				 "raccourcis/contexte", rObj ? rObj->command : "-", rEdit ? rEdit->command : "-",
@@ -1510,18 +1510,18 @@ static void ShortcutBattery() {
 	//    decouvert a la compilation, par hasard, faute de table.
 	{
 		NkShortcutTable c;
-		c.Bind("mesh.shade_smooth", "Ombrage doux", NkKey::NK_S, NK_SC_SHIFT, NK_SCTX_EDIT);
-		c.Bind("mod.toggle", "Activer le modificateur", NkKey::NK_S, NK_SC_SHIFT, NK_SCTX_GLOBAL);
+		c.Bind("mesh.shade_smooth", "Ombrage doux", NkKey::NK_Key_S, NK_ShortcutMod_Shift, NK_ShortcutCtx_Edit);
+		c.Bind("mod.toggle", "Activer le modificateur", NkKey::NK_Key_S, NK_ShortcutMod_Shift, NK_ShortcutCtx_Global);
 		// Et un NON-conflit tres proche : meme touche, meme modificateur, contextes
 		// DISJOINTS. S'il etait compte, la table crierait au loup des qu'une touche
 		// sert dans deux modes — ce qui est la norme chez Blender.
-		c.Bind("select.link", "Selection liee", NkKey::NK_L, NK_SC_NONE, NK_SCTX_EDIT);
-		c.Bind("object.link", "Lier a la scene", NkKey::NK_L, NK_SC_NONE, NK_SCTX_OBJECT);
+		c.Bind("select.link", "Selection liee", NkKey::NK_Key_L, NK_ShortcutMod_None, NK_ShortcutCtx_Edit);
+		c.Bind("object.link", "Lier a la scene", NkKey::NK_Key_L, NK_ShortcutMod_None, NK_ShortcutCtx_Object);
 		uint32 ia = 0, ib = 0;
 		const bool got = c.ConflictAt(0, ia, ib);
 		const NkShortcutBinding *ba = got ? c.At(ia) : nullptr;
 		const NkShortcutBinding *bb = got ? c.At(ib) : nullptr;
-		const NkShortcutBinding *win = c.Lookup(NkKey::NK_S, NK_SC_SHIFT, NK_SCTX_EDIT);
+		const NkShortcutBinding *win = c.Lookup(NkKey::NK_Key_S, NK_ShortcutMod_Shift, NK_ShortcutCtx_Edit);
 		if (gLineCount < 512) {
 			snprintf(gLines[gLineCount], 256, "%-34s conflits=%u [%s vs %s] gagne-en-edition=%s",
 					 "raccourcis/conflit-reel-shift-s", c.ConflictCount(), ba ? ba->command : "-",
@@ -1545,9 +1545,9 @@ static void ShortcutBattery() {
 	// 6) RECONFIGURATION : deplacer une commande doit changer ce qui la declenche
 	//    ET ce qui est affiche. Les deux viennent de la meme donnee, donc ils ne
 	//    peuvent pas diverger — c'est tout l'interet.
-	t.Rebind("mod.apply", NkKey::NK_ENTER, (uint8)(NK_SC_CTRL | NK_SC_SHIFT), NK_SCTX_GLOBAL);
-	const NkShortcutBinding *before = t.Lookup(NkKey::NK_ENTER, NK_SC_SHIFT, NK_SCTX_GLOBAL);
-	const NkShortcutBinding *after = t.Lookup(NkKey::NK_ENTER, (uint8)(NK_SC_CTRL | NK_SC_SHIFT), NK_SCTX_GLOBAL);
+	t.Rebind("mod.apply", NkKey::NK_Key_Enter, (uint8)(NK_ShortcutMod_Ctrl | NK_ShortcutMod_Shift), NK_ShortcutCtx_Global);
+	const NkShortcutBinding *before = t.Lookup(NkKey::NK_Key_Enter, NK_ShortcutMod_Shift, NK_ShortcutCtx_Global);
+	const NkShortcutBinding *after = t.Lookup(NkKey::NK_Key_Enter, (uint8)(NK_ShortcutMod_Ctrl | NK_ShortcutMod_Shift), NK_ShortcutCtx_Global);
 	char f4[32] = {};
 	t.FormatFor("mod.apply", f4, sizeof(f4));
 	if (gLineCount < 512) {
@@ -2850,15 +2850,15 @@ static void ThemeBattery() {
 	{
 		NkTheme t = NkTheme::Dark();
 		t.SetName("Mon theme");
-		t.Set(NkRole::AccentUi, NkTheme::FromHex("#123456"));
-		t.Set(NkRole::AxisX, NkTheme::FromHex("#ABCDEF"));
+		t.Set(NkRole::NK_Role_Accent_UI, NkTheme::FromHex("#123456"));
+		t.Set(NkRole::NK_Role_Axis_X, NkTheme::FromHex("#ABCDEF"));
 		NkString txt;
 		t.Save(txt);
 		NkTheme relu = NkTheme::Dark();
 		uint32 unknown = 0, applied = 0;
 		const bool ok = relu.Load(txt.CStr(), &unknown, &applied);
 		uint32 diff = 0;
-		for (uint16 i = 0; i < (uint16)NkRole::Count; ++i)
+		for (uint16 i = 0; i < (uint16)NkRole::NK_Role_Count; ++i)
 			if (relu.Get((NkRole)i) != t.Get((NkRole)i))
 				diff++;
 		GraphPut("%-34s lu=%d appliques=%u inconnus=%u | roles differents=%u (0 attendu) nom=%s",
@@ -2881,9 +2881,9 @@ static void ThemeBattery() {
 		uint32 unknown = 0, applied = 0;
 		t.Load(partiel, &unknown, &applied);
 		uint32 herites = 0, noirs = 0;
-		for (uint16 i = 0; i < (uint16)NkRole::Count; ++i) {
+		for (uint16 i = 0; i < (uint16)NkRole::NK_Role_Count; ++i) {
 			const NkRole r = (NkRole)i;
-			if (r == NkRole::AccentUi || r == NkRole::PanelBg || r == NkRole::AccentSel)
+			if (r == NkRole::NK_Role_Accent_UI || r == NkRole::NK_Role_Panel_Bg || r == NkRole::NK_Role_Accent_Sel)
 				continue;
 			if (t.Get(r) == base.Get(r))
 				herites++;
@@ -2891,9 +2891,9 @@ static void ThemeBattery() {
 				noirs++;
 		}
 		char h[10];
-		NkTheme::ToHex(t.Get(NkRole::AccentUi), h);
+		NkTheme::ToHex(t.Get(NkRole::NK_Role_Accent_UI), h);
 		GraphPut("%-34s appliques=%u | herites=%u/%u noirs=%u (0 attendu) | accent_ui=%s nom=%s",
-				 "theme/heritage-partiel", applied, herites, (uint32)NkRole::Count - 3u, noirs, h,
+				 "theme/heritage-partiel", applied, herites, (uint32)NkRole::NK_Role_Count - 3u, noirs, h,
 				 t.Name().CStr());
 	}
 
@@ -2909,7 +2909,7 @@ static void ThemeBattery() {
 		uint32 unknown = 0, applied = 0;
 		const bool ok = t.Load(futur, &unknown, &applied);
 		char h[10];
-		NkTheme::ToHex(t.Get(NkRole::AxisX), h);
+		NkTheme::ToHex(t.Get(NkRole::NK_Role_Axis_X), h);
 		GraphPut("%-34s lu=%d inconnus=%u (1 attendu) appliques=%u (2 attendus) | axis_x=%s",
 				 "theme/role-inconnu-tolere", ok ? 1 : 0, unknown, applied, h);
 	}
@@ -2923,9 +2923,9 @@ static void ThemeBattery() {
 	{
 		const NkTheme d = NkTheme::Dark();
 		const NkTheme l = NkTheme::Light();
-		const float32 cd = NkTheme::Contrast(d.Get(NkRole::AxisY), d.Get(NkRole::PanelBg));
-		const float32 cl = NkTheme::Contrast(l.Get(NkRole::AxisY), l.Get(NkRole::PanelBg));
-		const float32 naif = NkTheme::Contrast(d.Get(NkRole::AxisY), l.Get(NkRole::PanelBg));
+		const float32 cd = NkTheme::Contrast(d.Get(NkRole::NK_Role_Axis_Y), d.Get(NkRole::NK_Role_Panel_Bg));
+		const float32 cl = NkTheme::Contrast(l.Get(NkRole::NK_Role_Axis_Y), l.Get(NkRole::NK_Role_Panel_Bg));
+		const float32 naif = NkTheme::Contrast(d.Get(NkRole::NK_Role_Axis_Y), l.Get(NkRole::NK_Role_Panel_Bg));
 		GraphPut("%-34s axeY/panneau sombre=%.2f clair=%.2f | couleur-du-sombre-sur-clair=%.2f (doit chuter)",
 				 "theme/couleurs-metier-dans-theme", (double)cd, (double)cl, (double)naif);
 	}
@@ -2938,7 +2938,7 @@ static void ThemeBattery() {
 		const NkTheme d = NkTheme::Dark();
 		const NkTheme l = NkTheme::Light();
 		NkTheme mauvais = NkTheme::Dark();
-		mauvais.Set(NkRole::Text, NkTheme::FromHex("#303030")); // gris sur gris
+		mauvais.Set(NkRole::NK_Role_Text, NkTheme::FromHex("#303030")); // gris sur gris
 		NkThemeIssue id{}, il{}, im{};
 		const uint32 fd = d.Validate(&id);
 		const uint32 fl = l.Validate(&il);
@@ -2974,7 +2974,7 @@ static void ThemeBattery() {
 		char h[10];
 		NkTheme::ToHex(relu.Get(brosse), h);
 		GraphPut("%-34s ids coeur=%u ext=%u,%u idempotent=%d | apres aller-retour %s inconnus=%u",
-				 "theme/roles-application", (uint32)NkRole::Count, brosse, cle, (brosse == encore) ? 1 : 0, h,
+				 "theme/roles-application", (uint32)NkRole::NK_Role_Count, brosse, cle, (brosse == encore) ? 1 : 0, h,
 				 unknown);
 	}
 
@@ -2992,7 +2992,7 @@ static void ThemeBattery() {
 		uint32 unknown = 0, applied = 0;
 		const bool ok = t.Load(autre, &unknown, &applied);
 		char h[10];
-		NkTheme::ToHex(t.Get(NkRole::AccentUi), h);
+		NkTheme::ToHex(t.Get(NkRole::NK_Role_Accent_UI), h);
 		GraphPut("%-34s lu=%d appliques=%u inconnus=%u (2 attendus) | accent_ui=%s",
 				 "theme/theme-d-une-autre-app", ok ? 1 : 0, applied, unknown, h);
 	}
@@ -3009,14 +3009,14 @@ static void ThemeBattery() {
 		// Un theme NEUF, base sur le clair : il doit hériter du CLAIR, pas du sombre.
 		lib.AddFromText("nktheme 1\nnom Papier\naccent_ui = #AA3300\n", false);
 		const bool trouve = lib.SetCurrent("Papier");
-		const bool clairHerite = (lib.Current().Get(NkRole::WindowBg) == NkTheme::FromHex("#F5F5F5"));
+		const bool clairHerite = (lib.Current().Get(NkRole::NK_Role_Window_Bg) == NkTheme::FromHex("#F5F5F5"));
 		// Une SURCHARGE de « Sombre » : le compte ne doit PAS augmenter.
 		const uint32 avantSurcharge = lib.Count();
 		lib.AddFromText("nktheme 1\nnom Sombre\nwindow_bg = #000000\n", true);
 		const bool remplace = (lib.Count() == avantSurcharge);
 		lib.SetCurrent("Sombre");
 		char h[10];
-		NkTheme::ToHex(lib.Current().Get(NkRole::WindowBg), h);
+		NkTheme::ToHex(lib.Current().Get(NkRole::NK_Role_Window_Bg), h);
 		GraphPut("%-34s builtins=%u | Papier trouve=%d herite-du-clair=%d | surcharge sans doublon=%d Sombre.fond=%s",
 				 "theme/bibliotheque", apresBuiltins, trouve ? 1 : 0, clairHerite ? 1 : 0, remplace ? 1 : 0, h);
 	}
@@ -3041,9 +3041,9 @@ static void ThemeBattery() {
 		// que panneau, panneau plus sombre qu'en-tete. C'est elle qui structure la
 		// lecture, pas les valeurs exactes -- et c'est elle qu'on verifie ci-dessous.
 		const Att att[3] = {
-			{NkRole::AccentSel, "#F2980E"},
-			{NkRole::NodeDataHeader, "#0A545E"},
-			{NkRole::NodeDataHeaderHot, "#095461"},
+			{NkRole::NK_Role_Accent_Sel, "#F2980E"},
+			{NkRole::NK_Role_Node_Data_Header, "#0A545E"},
+			{NkRole::NK_Role_Node_Data_Header_Hot, "#095461"},
 		};
 		uint32 conformes = 0;
 		for (int32 i = 0; i < 3; ++i)
@@ -3052,13 +3052,13 @@ static void ThemeBattery() {
 		// Les deux sarcelles doivent RESTER proches : c'est voulu (meme en-tete,
 		// deux etats). Si elles s'ecartaient, ce serait une seconde famille.
 		const float32 ecart =
-			NkTheme::Contrast(d.Get(NkRole::NodeDataHeader), d.Get(NkRole::NodeDataHeaderHot));
+			NkTheme::Contrast(d.Get(NkRole::NK_Role_Node_Data_Header), d.Get(NkRole::NK_Role_Node_Data_Header_Hot));
 		// La hierarchie a trois niveaux : chaque cran doit etre PLUS CLAIR que le
 		// precedent. Comparer les luminances plutot que les valeurs permet a un
 		// theme de changer de palette sans casser la regle.
-		const float32 lWin = NkTheme::Contrast(d.Get(NkRole::WindowBg), 0x000000FFu);
-		const float32 lPan = NkTheme::Contrast(d.Get(NkRole::PanelBg), 0x000000FFu);
-		const float32 lHdr = NkTheme::Contrast(d.Get(NkRole::PanelHeader), 0x000000FFu);
+		const float32 lWin = NkTheme::Contrast(d.Get(NkRole::NK_Role_Window_Bg), 0x000000FFu);
+		const float32 lPan = NkTheme::Contrast(d.Get(NkRole::NK_Role_Panel_Bg), 0x000000FFu);
+		const float32 lHdr = NkTheme::Contrast(d.Get(NkRole::NK_Role_Panel_Header), 0x000000FFu);
 		const bool hierarchie = (lWin < lPan) && (lPan < lHdr);
 		GraphPut("%-34s porteuses de sens=%u/3 | ecart sarcelles=%.3f | hierarchie a 3 niveaux=%d",
 				 "theme/palette-imposee", conformes, (double)ecart, hierarchie ? 1 : 0);
@@ -4093,15 +4093,15 @@ static void SixOpsBattery() {
 // L'ECRITURE .OBJ, PARTAGEE PAR LES DEUX MODES (un seul fichier, un balayage).
 // Deux ecritures separees divergeraient, et la comparaison « identique au bit »
 // comparerait alors deux formats.
-static bool EcrireObj(const char *chemin, const NkVector<renderer::NkFamillePiece> &pieces, int32 n) {
+static bool EcrireObj(const char *chemin, const NkVector<renderer::NkFamilyPart> &pieces, int32 n) {
 	FILE *f = fopen(chemin, "wb");
 	if (!f)
 		return false;
 	fprintf(f, "# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis - Rihen\n");
 	uint32 base = 1;
 	for (int32 i = 0; i < n; ++i) {
-		const renderer::NkFamillePiece &q = pieces[(usize)i];
-		fprintf(f, "g %s\n", q.nom);
+		const renderer::NkFamilyPart &q = pieces[(usize)i];
+		fprintf(f, "g %s\n", q.name);
 		for (usize v = 0; v < q.verts.Size(); ++v)
 			fprintf(f, "v %.6f %.6f %.6f\n", (double)q.verts[v].pos.x, (double)q.verts[v].pos.y,
 					(double)q.verts[v].pos.z);
@@ -4114,7 +4114,7 @@ static bool EcrireObj(const char *chemin, const NkVector<renderer::NkFamillePiec
 }
 
 static int32 FamilleVersObj(int32 argc, char **argv) {
-	renderer::NkFamilleParams p;
+	renderer::NkFamilyParams p;
 	const char *sortie = nullptr;
 	p.detaille = true;
 	for (int32 i = 1; i < argc; ++i) {
@@ -4124,23 +4124,23 @@ static int32 FamilleVersObj(int32 argc, char **argv) {
 		if (const char *v = suivant("--famille-obj"))
 			sortie = v;
 		else if (const char *v = suivant("--nom"))
-			snprintf(p.famille, sizeof(p.famille), "%s", v);
+			snprintf(p.family, sizeof(p.family), "%s", v);
 		else if (const char *v = suivant("--style"))
 			snprintf(p.style, sizeof(p.style), "%s", v);
 		else if (const char *v = suivant("--largeur"))
-			p.largeur = (float32)atof(v);
+			p.width = (float32)atof(v);
 		else if (const char *v = suivant("--hauteur"))
-			p.hauteur = (float32)atof(v);
+			p.height = (float32)atof(v);
 		else if (const char *v = suivant("--profondeur"))
-			p.profondeur = (float32)atof(v);
+			p.depth = (float32)atof(v);
 		else if (const char *v = suivant("--nombre"))
-			p.nombre = atoi(v);
+			p.number = atoi(v);
 		else if (const char *v = suivant("--fenetres"))
 			p.fenetres = atoi(v);
 		else if (strcmp(argv[i], "--simple") == 0)
 			p.detaille = false;
 	}
-	if (!sortie || !p.famille[0]) {
+	if (!sortie || !p.family[0]) {
 		NkLog::Instance().Error("--famille-obj demande aussi --nom <famille>");
 		return 2;
 	}
@@ -4148,11 +4148,11 @@ static int32 FamilleVersObj(int32 argc, char **argv) {
 	// ni application ici -- le banc lit le dossier du depot.
 	{
 		char pq[256] = {0};
-		const int32 nf = renderer::NkFamilleFichierCharger("data/familles", pq, sizeof(pq));
+		const int32 nf = renderer::NkFamilyFileLoad("data/familles", pq, sizeof(pq));
 		printf("FAMILLES_FICHIERS %d lue(s) dans data/familles%s%s\n", (int)nf, pq[0] ? " ; " : "", pq);
 		fflush(stdout);
 	}
-	NkVector<renderer::NkFamillePiece> pieces;
+	NkVector<renderer::NkFamilyPart> pieces;
 	char pourquoi[256] = {0};
 	// ── `--fichier-seul` : SANS LE REPLI C++ (mutation, Q16) ──────────────────
 	// ⚠️ ELLE EXISTE PARCE QUE MON PREMIER « IDENTIQUE AU BIT » ETAIT FAUX. Avec
@@ -4163,8 +4163,8 @@ static int32 FamilleVersObj(int32 argc, char **argv) {
 	for (int32 i = 1; i < argc; ++i)
 		if (strcmp(argv[i], "--fichier-seul") == 0)
 			fichierSeul = true;
-	const int32 n = fichierSeul ? renderer::NkFamilleFichierConstruire(p, pieces, pourquoi, sizeof(pourquoi))
-								: renderer::NkFamilleConstruire(p, pieces, pourquoi, sizeof(pourquoi));
+	const int32 n = fichierSeul ? renderer::NkFamilyFileBuild(p, pieces, pourquoi, sizeof(pourquoi))
+								: renderer::NkFamilyBuild(p, pieces, pourquoi, sizeof(pourquoi));
 	if (n <= 0) {
 		// Le refus va AUSSI sur la sortie standard : un banc dont le motif part
 		// dans un journal qu'on ne lit pas est un banc muet.
@@ -4218,7 +4218,7 @@ static int32 FamilleBalayage(int32 argc, char **argv) {
 	}
 	{
 		char pq[256] = {0};
-		(void)renderer::NkFamilleFichierCharger("data/familles", pq, sizeof(pq));
+		(void)renderer::NkFamilyFileLoad("data/familles", pq, sizeof(pq));
 	}
 	FILE *f = fopen(tuples, "rb");
 	if (!f) {
@@ -4233,16 +4233,16 @@ static int32 FamilleBalayage(int32 argc, char **argv) {
 			++k;
 			continue;
 		}
-		renderer::NkFamilleParams p;
-		snprintf(p.famille, sizeof(p.famille), "%s", nom);
-		p.largeur = a[0];
-		p.hauteur = a[1];
-		p.profondeur = a[2];
-		p.nombre = (int32)(a[3] + 0.5f);
+		renderer::NkFamilyParams p;
+		snprintf(p.family, sizeof(p.family), "%s", nom);
+		p.width = a[0];
+		p.height = a[1];
+		p.depth = a[2];
+		p.number = (int32)(a[3] + 0.5f);
 		p.detaille = true;
-		NkVector<renderer::NkFamillePiece> pieces;
+		NkVector<renderer::NkFamilyPart> pieces;
 		char pq[256] = {0};
-		const int32 n = renderer::NkFamilleConstruire(p, pieces, pq, sizeof(pq));
+		const int32 n = renderer::NkFamilyBuild(p, pieces, pq, sizeof(pq));
 		char chemin[400];
 		snprintf(chemin, sizeof(chemin), "%s/%03d.obj", dossier, (int)k);
 		if (n > 0 && EcrireObj(chemin, pieces, n))
@@ -4262,25 +4262,25 @@ static void FamillesBattery() {
 	};
 	static const Cas cas[] = {{"porte", "chinois"}, {"porte", "simple"}, {"table", ""}, {"maison", "deux_pans"}};
 	for (const Cas &c : cas) {
-		NkFamilleParams p;
-		snprintf(p.famille, sizeof(p.famille), "%s", c.famille);
+		NkFamilyParams p;
+		snprintf(p.family, sizeof(p.family), "%s", c.famille);
 		snprintf(p.style, sizeof(p.style), "%s", c.style);
 		p.detaille = true;
-		NkVector<NkFamillePiece> pieces;
+		NkVector<NkFamilyPart> pieces;
 		char pourquoi[256] = {0};
-		const int32 n = NkFamilleConstruire(p, pieces, pourquoi, sizeof(pourquoi));
+		const int32 n = NkFamilyBuild(p, pieces, pourquoi, sizeof(pourquoi));
 
 		uint32 sommets = 0, tris = 0, faces = 0;
 		uint32 sansNom = 0, sansMat = 0, doublons = 0, indexFaux = 0, pasMultiple3 = 0;
 		float32 bas = 1e30f, haut = -1e30f;
 		for (int32 i = 0; i < n; ++i) {
-			const NkFamillePiece &q = pieces[(usize)i];
-			if (!q.nom[0])
+			const NkFamilyPart &q = pieces[(usize)i];
+			if (!q.name[0])
 				++sansNom;
 			if (!q.matiere[0])
 				++sansMat;
 			for (int32 k = 0; k < i; ++k)
-				if (strcmp(pieces[(usize)k].nom, q.nom) == 0)
+				if (strcmp(pieces[(usize)k].name, q.name) == 0)
 					++doublons;
 			if ((q.indices.Size() % 3u) != 0u)
 				++pasMultiple3;
@@ -4299,11 +4299,11 @@ static void FamillesBattery() {
 			faces += q.faces;
 		}
 		// le meme objet en « simple » : la comparaison qui ne dicte aucun chiffre
-		NkFamilleParams ps = p;
+		NkFamilyParams ps = p;
 		ps.detaille = false;
-		NkVector<NkFamillePiece> simples;
+		NkVector<NkFamilyPart> simples;
 		char pq2[256] = {0};
-		const int32 ns = NkFamilleConstruire(ps, simples, pq2, sizeof(pq2));
+		const int32 ns = NkFamilyBuild(ps, simples, pq2, sizeof(pq2));
 		uint32 facesSimple = 0;
 		for (int32 i = 0; i < ns; ++i)
 			facesSimple += simples[(usize)i].faces;
@@ -4322,19 +4322,19 @@ static void FamillesBattery() {
 	//    doit dire ses valeurs, et une valeur inconnue doit etre CORRIGEE vers le
 	//    defaut nomme -- pas faire tout perdre.
 	{
-		NkFamilleParams p;
-		snprintf(p.famille, sizeof(p.famille), "%s", "soucoupe");
-		NkVector<NkFamillePiece> v;
+		NkFamilyParams p;
+		snprintf(p.family, sizeof(p.family), "%s", "soucoupe");
+		NkVector<NkFamilyPart> v;
 		char pourquoi[256] = {0};
-		const int32 n = NkFamilleConstruire(p, v, pourquoi, sizeof(pourquoi));
+		const int32 n = NkFamilyBuild(p, v, pourquoi, sizeof(pourquoi));
 		char rempl[32] = {0};
-		const bool okVase = NkFamilleValeurAutorisee("revolution", "silhouette", "vase", rempl, sizeof(rempl));
+		const bool okVase = NkFamilyAllowedValue("revolution", "silhouette", "vase", rempl, sizeof(rempl));
 		char r2[32] = {0};
-		const bool okConique = NkFamilleValeurAutorisee("revolution", "silhouette", "conique", r2, sizeof(r2));
+		const bool okConique = NkFamilyAllowedValue("revolution", "silhouette", "conique", r2, sizeof(r2));
 		char r3[32] = {0};
-		const bool okStyle = NkFamilleValeurAutorisee("porte", "style", "gothique", r3, sizeof(r3));
+		const bool okStyle = NkFamilyAllowedValue("porte", "style", "gothique", r3, sizeof(r3));
 		uint32 nbFam = 0;
-		while (NkFamilleNom((int32)nbFam))
+		while (NkFamilyName((int32)nbFam))
 			++nbFam;
 		Put("{0:<34} inconnue->refus={1} pieces={2} | 'vase' refuse={3} corrige='{4}' | 'conique' accepte={5} | "
 			"'gothique' refuse={6} corrige='{7}' | familles={8}",
@@ -6712,7 +6712,7 @@ static void PerfEntonnoir() {
 			lt += ph.msLinkTwins - av.msLinkTwins;
 			re += ph.msRebuildEdges - av.msRebuildEdges;
 			rn += ph.msRecomputeNormals - av.msRecomputeNormals;
-			trav += ph.appels - av.appels;
+			trav += ph.calls - av.calls;
 		}
 		const float64 n = (float64)P;
 		const float64 phTot = (lt + re + rn) / n;
@@ -6841,9 +6841,9 @@ static void PerfEnPlace() {
 				if (d[k] > mx[k]) mx[k] = d[k];
 			}
 			loc += ip.twinsLocaux - av.twinsLocaux;
-			app += ip.appels - av.appels;
-			rien += ip.compactRien - av.compactRien;
-			fait += ip.compactFait - av.compactFait;
+			app += ip.calls - av.calls;
+			rien += ip.compactNothing - av.compactNothing;
+			fait += ip.compactDone - av.compactDone;
 		}
 		const float64 n = (float64)P;
 		printf("  -- selection %s | %llu traversee(s), %llu fois LinkTwinsLocal, "
@@ -10226,18 +10226,18 @@ static int32 AnnulationBattery() {
 		NkEditMesh restaure = cliche;
 		restaure.RefreshFaceSel();
 		printf("[annul] ZERO : sans intention -> selF=%d intentionAJour=%d\n", SupFacesSel(restaure),
-			   restaure.FaceSelAJour() ? 1 : 0);
+			   restaure.FaceSelUpToDate() ? 1 : 0);
 		IntVerdict("(z0) sans intention posee, la restauration n'en fabrique pas", 0,
 				   SupFacesSel(restaure));
 		IntVerdict("(z0) ... et l'intention n'est pas declaree a jour", 0,
-				   restaure.FaceSelAJour() ? 1 : 0);
+				   restaure.FaceSelUpToDate() ? 1 : 0);
 	}
 
 	// (a) L'INTENTION EST POSEE, ET ELLE DESIGNE LES DEUX BONNES FACES.
 	NkEditMesh m;
 	IntPrepare(m, opposees, 2, true);
 	printf("[annul] AVANT : faces=%d selF=%d intentionAJour=%d +Z=%d -Z=%d\n", IntFacesVivantes(m),
-		   SupFacesSel(m), m.FaceSelAJour() ? 1 : 0, AnnCentreSel(m, PZ) ? 1 : 0,
+		   SupFacesSel(m), m.FaceSelUpToDate() ? 1 : 0, AnnCentreSel(m, PZ) ? 1 : 0,
 		   AnnCentreSel(m, MZ) ? 1 : 0);
 	IntVerdict("(a) 2 faces portent l'intention", 2, SupFacesSel(m));
 	IntVerdict("(a) ... et ce sont +Z et -Z", 1,
@@ -10254,14 +10254,14 @@ static int32 AnnulationBattery() {
 	printf("[annul] APRES suppression : faces=%d (rendu=%d) ; APRES restauration : faces=%d "
 		   "selF(intention)=%d selF(deduction)=%d intentionAJour=%d +Z=%d -Z=%d\n",
 		   apresSup, sup ? 1 : 0, IntFacesVivantes(restaure), parIntention, parDeduction,
-		   restaure.FaceSelAJour() ? 1 : 0, AnnCentreSel(restaure, PZ) ? 1 : 0,
+		   restaure.FaceSelUpToDate() ? 1 : 0, AnnCentreSel(restaure, PZ) ? 1 : 0,
 		   AnnCentreSel(restaure, MZ) ? 1 : 0);
 	IntVerdict("(b) la restauration rend les 6 faces vivantes", 6, IntFacesVivantes(restaure));
 	IntVerdict("(b) le cliche PORTE l'intention : 2 faces", 2, parIntention);
 	IntVerdict("(b) ... et ce sont les MEMES : +Z et -Z", 1,
 			   (AnnCentreSel(restaure, PZ) && AnnCentreSel(restaure, MZ)) ? 1 : 0);
 	IntVerdict("(b) l'intention est declaree A JOUR apres restauration", 1,
-			   restaure.FaceSelAJour() ? 1 : 0);
+			   restaure.FaceSelUpToDate() ? 1 : 0);
 
 	// (c) LE NEGATIF QUI DESIGNE LE COUPABLE : sur le MEME maillage restaure, la
 	//     DEDUCTION rend 6. Les deux lectures different, donc ce n'est pas le

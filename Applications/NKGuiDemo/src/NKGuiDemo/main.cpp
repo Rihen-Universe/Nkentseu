@@ -252,12 +252,12 @@ int nkmain(const NkEntryState &state) {
 		return -1;
 
 	NkContextDesc desc;
-	desc.api = NkGraphicsApi::NK_GFX_API_AUTO;
-	if (desc.api == NkGraphicsApi::NK_GFX_API_AUTO) {
+	desc.api = NkGraphicsApi::NK_GraphicsApi_Auto;
+	if (desc.api == NkGraphicsApi::NK_GraphicsApi_Auto) {
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
-		desc.api = NkGraphicsApi::NK_GFX_API_DX11;
+		desc.api = NkGraphicsApi::NK_GraphicsApi_DX11;
 #else
-		desc.api = NkGraphicsApi::NK_GFX_API_OPENGL;
+		desc.api = NkGraphicsApi::NK_GraphicsApi_OpenGL;
 #endif
 	}
 	auto target = memory::NkMakeUnique<NkRenderWindow>(window, desc);
@@ -332,18 +332,18 @@ int nkmain(const NkEntryState &state) {
 		ctx.input.mousePos = {static_cast<float32>(e->GetX()), static_cast<float32>(e->GetY())};
 	});
 	events.AddEventCallback<NkMouseButtonPressEvent>([&](NkMouseButtonPressEvent *e) {
-		if (e->GetButton() == NkMouseButton::NK_MB_LEFT)
+		if (e->GetButton() == NkMouseButton::NK_MouseButton_Left)
 			ctx.input.mouseDown[0] = true;
-		if (e->GetButton() == NkMouseButton::NK_MB_RIGHT)
+		if (e->GetButton() == NkMouseButton::NK_MouseButton_Right)
 			ctx.input.mouseDown[1] = true;
 		ctx.input.ctrlDown = e->GetModifiers().ctrl;
 		ctx.input.shiftDown = e->GetModifiers().shift;
 		ctx.input.altDown = e->GetModifiers().alt;
 	});
 	events.AddEventCallback<NkMouseButtonReleaseEvent>([&](NkMouseButtonReleaseEvent *e) {
-		if (e->GetButton() == NkMouseButton::NK_MB_LEFT)
+		if (e->GetButton() == NkMouseButton::NK_MouseButton_Left)
 			ctx.input.mouseDown[0] = false;
-		if (e->GetButton() == NkMouseButton::NK_MB_RIGHT)
+		if (e->GetButton() == NkMouseButton::NK_MouseButton_Right)
 			ctx.input.mouseDown[1] = false;
 	});
 	events.AddEventCallback<NkMouseWheelVerticalEvent>([&](NkMouseWheelVerticalEvent *e) {
@@ -360,7 +360,7 @@ int nkmain(const NkEntryState &state) {
 	// clic n'arrive PAS comme un mouseDown normal) → on l'injecte explicitement.
 	events.AddEventCallback<NkMouseDoubleClickEvent>([&](NkMouseDoubleClickEvent *e) {
 		ctx.input.mousePos = {static_cast<float32>(e->GetX()), static_cast<float32>(e->GetY())};
-		if (e->GetButton() == NkMouseButton::NK_MB_LEFT)
+		if (e->GetButton() == NkMouseButton::NK_MouseButton_Left)
 			ctx.input.SetDoubleClick(0);
 	});
 	// Saisie texte + touches d'édition (pour InputText). On pose l'état ENFONCÉ
@@ -368,34 +368,34 @@ int nkmain(const NkEntryState &state) {
 	events.AddEventCallback<NkTextInputEvent>([&](NkTextInputEvent *e) { ctx.input.PushChar(e->GetCodepoint()); });
 	auto setKey = [&](NkKey k, bool down) {
 		switch (k) {
-			case NkKey::NK_LEFT:
+			case NkKey::NK_Key_Left:
 				ctx.input.SetKey(NkGuiKey::NK_GuiKey_Left, down);
 				break;
-			case NkKey::NK_RIGHT:
+			case NkKey::NK_Key_Right:
 				ctx.input.SetKey(NkGuiKey::NK_GuiKey_Right, down);
 				break;
-			case NkKey::NK_UP:
+			case NkKey::NK_Key_Up:
 				ctx.input.SetKey(NkGuiKey::NK_GuiKey_Up, down);
 				break;
-			case NkKey::NK_DOWN:
+			case NkKey::NK_Key_Down:
 				ctx.input.SetKey(NkGuiKey::NK_GuiKey_Down, down);
 				break;
-			case NkKey::NK_HOME:
+			case NkKey::NK_Key_Home:
 				ctx.input.SetKey(NkGuiKey::NK_GuiKey_Home, down);
 				break;
-			case NkKey::NK_END:
+			case NkKey::NK_Key_End:
 				ctx.input.SetKey(NkGuiKey::NK_GuiKey_End, down);
 				break;
-			case NkKey::NK_BACK:
+			case NkKey::NK_Key_Back:
 				ctx.input.SetKey(NkGuiKey::NK_GuiKey_Backspace, down);
 				break;
-			case NkKey::NK_DELETE:
+			case NkKey::NK_Key_Delete:
 				ctx.input.SetKey(NkGuiKey::NK_GuiKey_Delete, down);
 				break;
-			case NkKey::NK_ENTER:
+			case NkKey::NK_Key_Enter:
 				ctx.input.SetKey(NkGuiKey::NK_GuiKey_Enter, down);
 				break;
-			case NkKey::NK_ESCAPE:
+			case NkKey::NK_Key_Escape:
 				ctx.input.SetKey(NkGuiKey::NK_GuiKey_Escape, down);
 				break;
 			default:
@@ -408,9 +408,9 @@ int nkmain(const NkEntryState &state) {
 		setKey(e->GetKey(), true);
 		ctx.input.ctrlDown = e->GetModifiers().ctrl;
 		ctx.input.shiftDown = e->GetModifiers().shift;
-		if (e->GetKey() == NkKey::NK_F12)
+		if (e->GetKey() == NkKey::NK_Key_F12)
 			captureRequested = true;
-		if (e->GetKey() == NkKey::NK_F9) { // cycle DPI 1.0→1.25→1.5→2.0
+		if (e->GetKey() == NkKey::NK_Key_F9) { // cycle DPI 1.0→1.25→1.5→2.0
 			const float32 s = ctx.scale;
 			pendingScale = s < 1.1f ? 1.25f : s < 1.4f ? 1.5f : s < 1.9f ? 2.0f : 1.0f;
 		}

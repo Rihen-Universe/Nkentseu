@@ -798,33 +798,33 @@ int32 NkLudoLancerBanc() {
 		};
 		// Valeurs lues dans `android/keycodes.h` du NDK 27, jamais de memoire.
 		const Cas cas[] = {
-			{24, NkKey::NK_MEDIA_VOLUME_UP, "VOLUME_UP"},
-			{25, NkKey::NK_MEDIA_VOLUME_DOWN, "VOLUME_DOWN"},
-			{164, NkKey::NK_MEDIA_MUTE, "VOLUME_MUTE"},
-			{4, NkKey::NK_APP_BACK, "BACK (bouton du boitier)"},
-			{67, NkKey::NK_BACK, "DEL (effacement)"},
-			{3, NkKey::NK_HOME_BUTTON, "HOME"},
-			{187, NkKey::NK_APP_SWITCH, "APP_SWITCH"},
-			{26, NkKey::NK_POWER, "POWER"},
-			{27, NkKey::NK_CAMERA, "CAMERA"},
-			{79, NkKey::NK_HEADSET_HOOK, "HEADSETHOOK"},
-			{84, NkKey::NK_SEARCH, "SEARCH"},
-			{82, NkKey::NK_MENU, "MENU"},
+			{24, NkKey::NK_Key_Media_Volume_Up, "VOLUME_UP"},
+			{25, NkKey::NK_Key_Media_Volume_Down, "VOLUME_DOWN"},
+			{164, NkKey::NK_Key_Media_Mute, "VOLUME_MUTE"},
+			{4, NkKey::NK_Key_App_Back, "BACK (bouton du boitier)"},
+			{67, NkKey::NK_Key_Back, "DEL (effacement)"},
+			{3, NkKey::NK_Key_Home_Button, "HOME"},
+			{187, NkKey::NK_Key_App_Switch, "APP_SWITCH"},
+			{26, NkKey::NK_Key_Power, "POWER"},
+			{27, NkKey::NK_Key_Camera, "CAMERA"},
+			{79, NkKey::NK_Key_Headset_Hook, "HEADSETHOOK"},
+			{84, NkKey::NK_Key_Search, "SEARCH"},
+			{82, NkKey::NK_Key_Menu, "MENU"},
 			// ── Ajoutes le 2026-09-03 en dressant l'INVENTAIRE des boutons ──
 			// Le premier balayage cherchait un defaut connu ; celui-ci ne
 			// cherchait rien, il comptait. C'est le comptage qui a trouve le
 			// reste -- dont un quatrieme code faux.
-			{219, NkKey::NK_ASSIST, "ASSIST (touche laterale)"},
-			{231, NkKey::NK_VOICE_ASSIST, "VOICE_ASSIST"},
-			{221, NkKey::NK_BRIGHTNESS_UP, "BRIGHTNESS_UP"},
-			{220, NkKey::NK_BRIGHTNESS_DOWN, "BRIGHTNESS_DOWN (rendait MUTE)"},
-			{223, NkKey::NK_SLEEP, "SLEEP"},
-			{224, NkKey::NK_WAKEUP, "WAKEUP"},
-			{83, NkKey::NK_NOTIFICATION, "NOTIFICATION"},
-			{176, NkKey::NK_SETTINGS, "SETTINGS"},
-			{126, NkKey::NK_MEDIA_PLAY, "MEDIA_PLAY"},
-			{127, NkKey::NK_MEDIA_PAUSE, "MEDIA_PAUSE"},
-			{264, NkKey::NK_STEM_PRIMARY, "STEM_PRIMARY (montre Wear)"},
+			{219, NkKey::NK_Key_Assist, "ASSIST (touche laterale)"},
+			{231, NkKey::NK_Key_Voice_Assist, "VOICE_ASSIST"},
+			{221, NkKey::NK_Key_Brightness_Up, "BRIGHTNESS_UP"},
+			{220, NkKey::NK_Key_Brightness_Down, "BRIGHTNESS_DOWN (rendait MUTE)"},
+			{223, NkKey::NK_Key_Sleep, "SLEEP"},
+			{224, NkKey::NK_Key_Wakeup, "WAKEUP"},
+			{83, NkKey::NK_Key_Notification, "NOTIFICATION"},
+			{176, NkKey::NK_Key_Settings, "SETTINGS"},
+			{126, NkKey::NK_Key_Media_Play, "MEDIA_PLAY"},
+			{127, NkKey::NK_Key_Media_Pause, "MEDIA_PAUSE"},
+			{264, NkKey::NK_Key_Stem_Primary, "STEM_PRIMARY (montre Wear)"},
 		};
 		bool tousJustes = true;
 		for (const Cas &c : cas) {
@@ -840,7 +840,7 @@ int32 NkLudoLancerBanc() {
 		// Le quatrieme code faux merite son cas de non-regression nomme : 220
 		// est la LUMINOSITE, et il rendait la coupure du son.
 		verifier("touches : 220 est la luminosite, pas la coupure du son",
-				 NkKeycodeMap::NkKeyFromAndroid(220) != NkKey::NK_MEDIA_MUTE);
+				 NkKeycodeMap::NkKeyFromAndroid(220) != NkKey::NK_Key_Media_Mute);
 
 		// ── CONTROLE NEGATIF, et c'est lui qui donne du sens au precedent ──
 		// Une table qui rendrait n'importe quoi pour n'importe quel code
@@ -849,9 +849,9 @@ int32 NkLudoLancerBanc() {
 		// exactement le code que la table confondait avec VOLUME_DOWN.
 		const NkKey info = NkKeycodeMap::NkKeyFromAndroid(165);
 		verifier("touches : le code 165 (INFO) ne rend PAS un volume (cas negatif)",
-				 info != NkKey::NK_MEDIA_VOLUME_DOWN && info != NkKey::NK_MEDIA_VOLUME_UP);
+				 info != NkKey::NK_Key_Media_Volume_Down && info != NkKey::NK_Key_Media_Volume_Up);
 		verifier("touches : un code qui n'existe pas rend NK_UNKNOWN (cas negatif)",
-				 NkKeycodeMap::NkKeyFromAndroid(9999u) == NkKey::NK_UNKNOWN);
+				 NkKeycodeMap::NkKeyFromAndroid(9999u) == NkKey::NK_Key_Unknown);
 
 		// Le bouton RETOUR du boitier et la touche EFFACEMENT rendaient tous
 		// deux `NK_BACK` : une application ne pouvait pas distinguer « je veux
@@ -861,10 +861,10 @@ int32 NkLudoLancerBanc() {
 
 		// Le predicat qui recolle les deux formes du meme geste.
 		verifier("touches : NkEstToucheRetour accepte le bouton ET la touche Echap",
-				 NkIsReturnKey(NkKey::NK_APP_BACK) && NkIsReturnKey(NkKey::NK_ESCAPE));
+				 NkIsReturnKey(NkKey::NK_Key_App_Back) && NkIsReturnKey(NkKey::NK_Key_Escape));
 		verifier("touches : NkEstToucheRetour refuse tout le reste (cas negatif)",
-				 !NkIsReturnKey(NkKey::NK_BACK) && !NkIsReturnKey(NkKey::NK_SPACE) &&
-					 !NkIsReturnKey(NkKey::NK_HOME));
+				 !NkIsReturnKey(NkKey::NK_Key_Back) && !NkIsReturnKey(NkKey::NK_Key_Space) &&
+					 !NkIsReturnKey(NkKey::NK_Key_Home));
 	}
 
 	logger.Infof("\n[banc] %s (%d echec(s))\n", echecs == 0 ? "TOUT EST VERT" : "DES CAS ONT ECHOUE", echecs);

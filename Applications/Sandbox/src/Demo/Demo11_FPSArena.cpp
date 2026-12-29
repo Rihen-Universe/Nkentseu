@@ -316,37 +316,37 @@ namespace nkentseu {
 			auto *state = st;
 			auto SetKey = [state](NkKey k, bool down) {
 				switch (k) {
-					case NkKey::NK_W:
+					case NkKey::NK_Key_W:
 						state->cam.keyW = down;
 						break;
-					case NkKey::NK_A:
+					case NkKey::NK_Key_A:
 						state->cam.keyA = down;
 						break;
-					case NkKey::NK_S:
+					case NkKey::NK_Key_S:
 						state->cam.keyS = down;
 						break;
-					case NkKey::NK_D:
+					case NkKey::NK_Key_D:
 						state->cam.keyD = down;
 						break;
-					case NkKey::NK_UP:
+					case NkKey::NK_Key_Up:
 						state->cam.keyArrowU = down;
 						break;
-					case NkKey::NK_DOWN:
+					case NkKey::NK_Key_Down:
 						state->cam.keyArrowD = down;
 						break;
-					case NkKey::NK_LEFT:
+					case NkKey::NK_Key_Left:
 						state->cam.keyArrowL = down;
 						break;
-					case NkKey::NK_RIGHT:
+					case NkKey::NK_Key_Right:
 						state->cam.keyArrowR = down;
 						break;
-					case NkKey::NK_SPACE:
+					case NkKey::NK_Key_Space:
 						state->cam.keyUp = down;
 						break;
-					case NkKey::NK_LCTRL:
+					case NkKey::NK_Key_Left_Ctrl:
 						state->cam.keyDown = down;
 						break;
-					case NkKey::NK_LSHIFT:
+					case NkKey::NK_Key_Left_Shift:
 						state->cam.keySprint = down;
 						break;
 					default:
@@ -369,21 +369,21 @@ namespace nkentseu {
 					return;
 				SetKey(e->GetKey(), true);
 				switch (e->GetKey()) {
-					case NkKey::NK_TAB:
+					case NkKey::NK_Key_Tab:
 						state->cam.mouseLook = !state->cam.mouseLook;
 						logger.Info("[Demo11] mouseLook = {0}\n", state->cam.mouseLook);
 						break;
-					case NkKey::NK_F1:
+					case NkKey::NK_Key_F1:
 						state->mouseHidden = !state->mouseHidden;
 						ApplyMouseModes();
 						logger.Info("[Demo11] F1 : mouseHidden = {0}\n", state->mouseHidden);
 						break;
-					case NkKey::NK_F2:
+					case NkKey::NK_Key_F2:
 						state->mouseClipped = !state->mouseClipped;
 						ApplyMouseModes();
 						logger.Info("[Demo11] F2 : mouseClipped = {0}\n", state->mouseClipped);
 						break;
-					case NkKey::NK_F3: {
+					case NkKey::NK_Key_F3: {
 						// Toggle both : si l'un des deux est off, on les active
 						// tous les deux ; sinon on les coupe tous les deux.
 						bool both = state->mouseHidden && state->mouseClipped;

@@ -169,34 +169,34 @@ static NkGraphicsApi ParseBackend(const NkVector<NkString> &args) {
 	for (usize i = 1; i < args.Size(); i++) {
 		const char *s = args[i].CStr();
 		if (::strncmp(s, "--backend=vulkan", 16) == 0 || ::strncmp(s, "-bvk", 4) == 0)
-			return NkGraphicsApi::NK_GFX_API_VULKAN;
+			return NkGraphicsApi::NK_GraphicsApi_Vulkan;
 		if (::strncmp(s, "--backend=dx11", 14) == 0 || ::strncmp(s, "-bdx11", 6) == 0)
-			return NkGraphicsApi::NK_GFX_API_DX11;
+			return NkGraphicsApi::NK_GraphicsApi_DX11;
 		if (::strncmp(s, "--backend=dx12", 14) == 0 || ::strncmp(s, "-bdx12", 6) == 0)
-			return NkGraphicsApi::NK_GFX_API_DX12;
+			return NkGraphicsApi::NK_GraphicsApi_DX12;
 		if (::strncmp(s, "--backend=metal", 15) == 0 || ::strncmp(s, "-bmtl", 5) == 0)
-			return NkGraphicsApi::NK_GFX_API_METAL;
+			return NkGraphicsApi::NK_GraphicsApi_Metal;
 		if (::strncmp(s, "--backend=sw", 12) == 0 || ::strncmp(s, "-bsw", 4) == 0)
-			return NkGraphicsApi::NK_GFX_API_SOFTWARE;
+			return NkGraphicsApi::NK_GraphicsApi_Software;
 		if (::strncmp(s, "--backend=opengl", 16) == 0 || ::strncmp(s, "-bgl", 4) == 0)
-			return NkGraphicsApi::NK_GFX_API_OPENGL;
+			return NkGraphicsApi::NK_GraphicsApi_OpenGL;
 	}
-	return NkGraphicsApi::NK_GFX_API_SOFTWARE;
+	return NkGraphicsApi::NK_GraphicsApi_Software;
 }
 
 static const char *ApiName(NkGraphicsApi a) {
 	switch (a) {
-		case NkGraphicsApi::NK_GFX_API_VULKAN:
+		case NkGraphicsApi::NK_GraphicsApi_Vulkan:
 			return "Vulkan";
-		case NkGraphicsApi::NK_GFX_API_DX11:
+		case NkGraphicsApi::NK_GraphicsApi_DX11:
 			return "DX11";
-		case NkGraphicsApi::NK_GFX_API_DX12:
+		case NkGraphicsApi::NK_GraphicsApi_DX12:
 			return "DX12";
-		case NkGraphicsApi::NK_GFX_API_METAL:
+		case NkGraphicsApi::NK_GraphicsApi_Metal:
 			return "Metal";
-		case NkGraphicsApi::NK_GFX_API_SOFTWARE:
+		case NkGraphicsApi::NK_GraphicsApi_Software:
 			return "Software";
-		case NkGraphicsApi::NK_GFX_API_OPENGL:
+		case NkGraphicsApi::NK_GraphicsApi_OpenGL:
 			return "OpenGL";
 		default:
 			return "Unknown";
@@ -366,10 +366,10 @@ static NkShaderHandle MakeBgShader(NkIDevice *dev, NkGraphicsApi api) {
 	// Déclarés à portée de fonction pour rester valides jusqu'à CreateShader.
 	NkVertexSoftwareShader vs;
 	NkSWPixelShader fs;
-	if (api == NkGraphicsApi::NK_GFX_API_DX11 || api == NkGraphicsApi::NK_GFX_API_DX12) {
+	if (api == NkGraphicsApi::NK_GraphicsApi_DX11 || api == NkGraphicsApi::NK_GraphicsApi_DX12) {
 		sd.AddHLSL(NkShaderStage::NK_SLStage_Vertex, kHLSL_BgVS, "VSMain");
 		sd.AddHLSL(NkShaderStage::NK_SLStage_Fragment, kHLSL_BgPS, "PSMain");
-	} else if (api == NkGraphicsApi::NK_GFX_API_SOFTWARE) {
+	} else if (api == NkGraphicsApi::NK_GraphicsApi_Software) {
 		vs = MakeBgVertSW();
 		fs = MakeBgFragSW();
 		NkShaderStageDesc svs;
@@ -393,10 +393,10 @@ static NkShaderHandle MakeTextShader(NkIDevice *dev, NkGraphicsApi api) {
 	// Déclarés à portée de fonction pour rester valides jusqu'à CreateShader.
 	NkVertexSoftwareShader vs;
 	NkSWPixelShader fs;
-	if (api == NkGraphicsApi::NK_GFX_API_DX11 || api == NkGraphicsApi::NK_GFX_API_DX12) {
+	if (api == NkGraphicsApi::NK_GraphicsApi_DX11 || api == NkGraphicsApi::NK_GraphicsApi_DX12) {
 		sd.AddHLSL(NkShaderStage::NK_SLStage_Vertex, kHLSL_TextVS, "VSMain");
 		sd.AddHLSL(NkShaderStage::NK_SLStage_Fragment, kHLSL_TextPS, "PSMain");
-	} else if (api == NkGraphicsApi::NK_GFX_API_SOFTWARE) {
+	} else if (api == NkGraphicsApi::NK_GraphicsApi_Software) {
 		vs = MakeTextVertSW();
 		fs = MakeTextFragSW();
 		NkShaderStageDesc svs;
@@ -421,7 +421,7 @@ int nkmain(const NkEntryState &state) {
 	NkGraphicsApi api = ParseBackend(state.args);
 	logger_src.Infof("[FontDemo] Backend : %s\n", ApiName(api));
 
-	const bool isSW = (api == NkGraphicsApi::NK_GFX_API_SOFTWARE);
+	const bool isSW = (api == NkGraphicsApi::NK_GraphicsApi_Software);
 
 	// ── Recherche de police ────────────────────────────────────────────────
 	const char *fontPath = nullptr;
@@ -685,7 +685,7 @@ int nkmain(const NkEntryState &state) {
 	NkEventSystem &events = NkEvents();
 	events.AddEventCallback<NkWindowCloseEvent>([&](NkWindowCloseEvent *) { running = false; });
 	events.AddEventCallback<NkKeyPressEvent>([&](NkKeyPressEvent *e) {
-		if (e->GetKey() == NkKey::NK_ESCAPE)
+		if (e->GetKey() == NkKey::NK_Key_Escape)
 			running = false;
 	});
 	events.AddEventCallback<NkWindowResizeEvent>([&](NkWindowResizeEvent *e) {

@@ -926,7 +926,7 @@ int nkmain(const NkEntryState &state) {
 		return 1;
 
 	NkDeviceInitInfo di;
-	di.api = NkGraphicsApi::NK_GFX_API_OPENGL;
+	di.api = NkGraphicsApi::NK_GraphicsApi_OpenGL;
 	di.surface = window.GetSurfaceDesc();
 	di.width = window.GetSize().width;
 	di.height = window.GetSize().height;
@@ -967,19 +967,19 @@ int nkmain(const NkEntryState &state) {
 	ev.AddEventCallback<NkWindowCloseEvent>([&](NkWindowCloseEvent *) { running = false; });
 	ev.AddEventCallback<NkKeyPressEvent>([&](NkKeyPressEvent *e) {
 		auto k = e->GetKey();
-		if (k == NkKey::NK_ESCAPE)
+		if (k == NkKey::NK_Key_Escape)
 			running = false;
-		if (k == NkKey::NK_NUMPAD_ADD || k == NkKey::NK_EQUALS) {
+		if (k == NkKey::NK_Key_Numpad_Add || k == NkKey::NK_Key_Equals) {
 			targetSize = fminf(targetSize + 2.f, 128.f);
 			if (fr->fontRef && fr->fontRef->fontSize > 0)
 				textScale = targetSize / fr->fontRef->fontSize;
 		}
-		if (k == NkKey::NK_NUMPAD_SUB || k == NkKey::NK_MINUS) {
+		if (k == NkKey::NK_Key_Numpad_Sub || k == NkKey::NK_Key_Minus) {
 			targetSize = fmaxf(targetSize - 2.f, 6.f);
 			if (fr->fontRef && fr->fontRef->fontSize > 0)
 				textScale = targetSize / fr->fontRef->fontSize;
 		}
-		if (k == NkKey::NK_S) {
+		if (k == NkKey::NK_Key_S) {
 			pendingRebuild = true;
 			nextSDF = !fr->isSDF;
 		}

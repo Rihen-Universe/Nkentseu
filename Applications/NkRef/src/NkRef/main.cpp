@@ -581,7 +581,7 @@ int nkmain(const NkEntryState &state) {
 	}
 
 	NkContextDesc desc;
-	desc.api = NkGraphicsApi::NK_GFX_API_OPENGL; // seul backend Renderer2D validé à ce jour
+	desc.api = NkGraphicsApi::NK_GraphicsApi_OpenGL; // seul backend Renderer2D validé à ce jour
 	NkRenderWindow target(window, desc);
 	if (!target.IsValid()) {
 		logger.Error("[NkRef] cible de rendu invalide");
@@ -1208,7 +1208,7 @@ int nkmain(const NkEntryState &state) {
 
 	while (running && window.IsOpen()) {
 		const float32 dt = clock.Tick().delta;
-		const bool spaceDown = events.GetInputState().keyboard.IsKeyPressed(NkKey::NK_SPACE);
+		const bool spaceDown = events.GetInputState().keyboard.IsKeyPressed(NkKey::NK_Key_Space);
 		const math::NkVec2u szNow = target.GetSize();
 		const math::NkVec2f vp{(float32)szNow.x, (float32)szNow.y};
 
@@ -1425,48 +1425,48 @@ int nkmain(const NkEntryState &state) {
 			if (auto *kp = ev->As<NkKeyPressEvent>()) {
 				const NkKey k = kp->GetKey();
 				const bool ctrl = kp->GetModifiers().ctrl;
-				if (k == NkKey::NK_DELETE) {
+				if (k == NkKey::NK_Key_Delete) {
 					removeSelected();
-				} else if (k == NkKey::NK_X && board.HasSelection()) {
+				} else if (k == NkKey::NK_Key_X && board.HasSelection()) {
 					board.MirrorSelected(true);
 					boardDirty = true;
-				} else if (k == NkKey::NK_Y && board.HasSelection()) {
+				} else if (k == NkKey::NK_Key_Y && board.HasSelection()) {
 					board.MirrorSelected(false);
 					boardDirty = true;
-				} else if (k == NkKey::NK_PAGE_UP) {
+				} else if (k == NkKey::NK_Key_Page_Up) {
 					reorderActive(true);
-				} else if (k == NkKey::NK_PAGE_DOWN) {
+				} else if (k == NkKey::NK_Key_Page_Down) {
 					reorderActive(false);
-				} else if (k == NkKey::NK_V && ctrl) {
+				} else if (k == NkKey::NK_Key_V && ctrl) {
 					pasteClipboard(view.PixelToWorld(mousePix, vp));
-				} else if (k == NkKey::NK_C && ctrl) {
+				} else if (k == NkKey::NK_Key_C && ctrl) {
 					copyActive();
-				} else if (k == NkKey::NK_S && ctrl) {
+				} else if (k == NkKey::NK_Key_S && ctrl) {
 					if (kp->GetModifiers().shift)
 						doSaveAs();
 					else
 						doSave();
-				} else if (k == NkKey::NK_O && ctrl) {
+				} else if (k == NkKey::NK_Key_O && ctrl) {
 					doOpen();
-				} else if (k == NkKey::NK_K && ctrl) {
+				} else if (k == NkKey::NK_Key_K && ctrl) {
 					doNew(); // Nouvelle planche — Ctrl+K, comme PureRef (New Scene)
-				} else if (k == NkKey::NK_D && !ctrl) {
+				} else if (k == NkKey::NK_Key_D && !ctrl) {
 					penMode = !penMode; // bascule crayon (aussi dans le panneau)
-				} else if (k == NkKey::NK_G && !ctrl) {
+				} else if (k == NkKey::NK_Key_G && !ctrl) {
 					showGrid = !showGrid; // grille (aussi dans panneau/Réglages)
-				} else if (k == NkKey::NK_P && ctrl) {
+				} else if (k == NkKey::NK_Key_P && ctrl) {
 					// « Pack » : rangement compact (sélection ≥ 2, sinon tout).
 					board.Pack(16.0f);
 					boardDirty = true;
-				} else if (k == NkKey::NK_T) {
+				} else if (k == NkKey::NK_Key_T) {
 					// Toujours-devant — l'API « fenêtre discrète » de NKWindow.
 					// Une bascule clavier en attendant le menu clic droit (Étape 3/4).
 					window.SetAlwaysOnTop(!window.IsAlwaysOnTop());
 					titleCooldown = 0; // reflète l'état dans le titre tout de suite
-				} else if (k >= NkKey::NK_NUM1 && k <= NkKey::NK_NUM0) {
+				} else if (k >= NkKey::NK_Key_Num_1 && k <= NkKey::NK_Key_Num_0) {
 					// Opacité de fenêtre : 1..9 = 10..90 %, 0 = opaque (comme les
 					// presets PureRef). Enum contigu NUM1..NUM9 puis NUM0.
-					const int32 n = (int32)k - (int32)NkKey::NK_NUM1 + 1; // 1..10
+					const int32 n = (int32)k - (int32)NkKey::NK_Key_Num_1 + 1; // 1..10
 					window.SetOpacity(n >= 10 ? 1.0f : (float32)n * 0.1f);
 					titleCooldown = 0;
 				}
@@ -1506,7 +1506,7 @@ int nkmain(const NkEntryState &state) {
 			break;
 
 		// Début (Home) = revenir à l'origine (front montant seulement).
-		const bool homeDown = events.GetInputState().keyboard.IsKeyPressed(NkKey::NK_HOME);
+		const bool homeDown = events.GetInputState().keyboard.IsKeyPressed(NkKey::NK_Key_Home);
 		if (homeDown && !homeWasDown)
 			view.Reset();
 		homeWasDown = homeDown;

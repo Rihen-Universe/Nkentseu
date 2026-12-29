@@ -1834,17 +1834,17 @@ namespace nkentseu {
 				const NkKey k = kp->GetKey();
 				// Si game over : Entree = rejouer, Echap = menu
 				if (mGameOver) {
-					if (k == NkKey::NK_ENTER || k == NkKey::NK_NUMPAD_ENTER || k == NkKey::NK_SPACE) {
+					if (k == NkKey::NK_Key_Enter || k == NkKey::NK_Key_Numpad_Enter || k == NkKey::NK_Key_Space) {
 						RequestReplay(ctx);
-					} else if (k == NkKey::NK_ESCAPE) {
+					} else if (k == NkKey::NK_Key_Escape) {
 						ctx.scenes->Pop();
 					}
 					return;
 				}
 				// Si peer parti en mode reseau : Echap/Enter/Espace -> menu
 				if (mNetPeerLost) {
-					if (k == NkKey::NK_ESCAPE || k == NkKey::NK_ENTER || k == NkKey::NK_NUMPAD_ENTER ||
-						k == NkKey::NK_SPACE) {
+					if (k == NkKey::NK_Key_Escape || k == NkKey::NK_Key_Enter || k == NkKey::NK_Key_Numpad_Enter ||
+						k == NkKey::NK_Key_Space) {
 						// Retour menu : PopToRoot ramene a MainMenu et le
 						// shutdown de NetworkSession se fait via OnExit des
 						// scenes intermediaires.
@@ -1864,22 +1864,22 @@ namespace nkentseu {
 					}
 				}
 				switch (k) {
-					case NkKey::NK_W:
+					case NkKey::NK_Key_W:
 						mKeyW = true;
 						break;
-					case NkKey::NK_S:
+					case NkKey::NK_Key_S:
 						mKeyS = true;
 						break;
-					case NkKey::NK_UP:
+					case NkKey::NK_Key_Up:
 						mKeyUp = true;
 						break;
-					case NkKey::NK_DOWN:
+					case NkKey::NK_Key_Down:
 						mKeyDown = true;
 						break;
-					case NkKey::NK_SPACE:
+					case NkKey::NK_Key_Space:
 						RequestPauseToggle(ctx);
 						break;
-					case NkKey::NK_ESCAPE:
+					case NkKey::NK_Key_Escape:
 						if (mPaused)
 							ctx.scenes->Pop();
 						else
@@ -1893,16 +1893,16 @@ namespace nkentseu {
 			if (auto *kr = ev.As<NkKeyReleaseEvent>()) {
 				const NkKey k = kr->GetKey();
 				switch (k) {
-					case NkKey::NK_W:
+					case NkKey::NK_Key_W:
 						mKeyW = false;
 						break;
-					case NkKey::NK_S:
+					case NkKey::NK_Key_S:
 						mKeyS = false;
 						break;
-					case NkKey::NK_UP:
+					case NkKey::NK_Key_Up:
 						mKeyUp = false;
 						break;
-					case NkKey::NK_DOWN:
+					case NkKey::NK_Key_Down:
 						mKeyDown = false;
 						break;
 					default:
@@ -2002,7 +2002,7 @@ namespace nkentseu {
 
 			// ── Souris (desktop) : drag bouton gauche tenu ──────────────────
 			if (auto *mp = ev.As<NkMouseButtonPressEvent>()) {
-				if (mp->GetButton() == NkMouseButton::NK_MB_LEFT) {
+				if (mp->GetButton() == NkMouseButton::NK_MouseButton_Left) {
 					const float mx = (float)mp->GetX();
 					const float my = (float)mp->GetY();
 					if (handleUIButtons(mx, my))
@@ -2019,7 +2019,7 @@ namespace nkentseu {
 				return;
 			}
 			if (auto *mr = ev.As<NkMouseButtonReleaseEvent>()) {
-				if (mr->GetButton() == NkMouseButton::NK_MB_LEFT) {
+				if (mr->GetButton() == NkMouseButton::NK_MouseButton_Left) {
 					mMouseDownL = false;
 					mMouseDownR = false;
 				}

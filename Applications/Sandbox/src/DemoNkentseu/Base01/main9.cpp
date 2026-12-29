@@ -36,9 +36,9 @@ namespace {
 } // namespace
 
 // Change this from build-system if needed:
-// -D NK_SANDBOX_CONTEXT_API=nkentseu::NkGraphicsApi::NK_GFX_API_VULKAN
+// -D NK_SANDBOX_CONTEXT_API=nkentseu::NkGraphicsApi::NK_GraphicsApi_Vulkan
 #ifndef NK_SANDBOX_CONTEXT_API
-#define NK_SANDBOX_CONTEXT_API nkentseu::NkGraphicsApi::NK_GFX_API_OPENGL
+#define NK_SANDBOX_CONTEXT_API nkentseu::NkGraphicsApi::NK_GraphicsApi_OpenGL
 #endif
 
 NKENTSEU_DEFINE_APP_DATA(([]() {
@@ -58,10 +58,10 @@ int nkmain(const nkentseu::NkEntryState &) {
 	NkContextInit();
 
 	NkContextConfig contextConfig{};
-	if (selectedApi == NkGraphicsApi::NK_GFX_API_OPENGL) {
+	if (selectedApi == NkGraphicsApi::NK_GraphicsApi_OpenGL) {
 		// Explicit OpenGL hint initialization.
 		NkContextResetHints();
-		NkContextSetApi(NkGraphicsApi::NK_GFX_API_OPENGL);
+		NkContextSetApi(NkGraphicsApi::NK_GraphicsApi_OpenGL);
 		NkContextWindowHint(NkContextHint::NK_ContextHint_Version_Major, 4);
 		NkContextWindowHint(NkContextHint::NK_ContextHint_Version_Minor, 5);
 		NkContextWindowHint(NkContextHint::NK_ContextHint_Profile,
@@ -130,7 +130,7 @@ int nkmain(const nkentseu::NkEntryState &) {
 	bool running = true;
 	uint32 frame = 0;
 
-	if (selectedApi == NkGraphicsApi::NK_GFX_API_OPENGL) {
+	if (selectedApi == NkGraphicsApi::NK_GraphicsApi_OpenGL) {
 		if (!NkContextMakeCurrent(context)) {
 			logger.Error("[main9] MakeCurrent failed: {0}", context.lastError.ToString());
 			NkContextDestroy(context);
@@ -175,7 +175,7 @@ int nkmain(const nkentseu::NkEntryState &) {
 
 		NkRenderer renderer;
 		NkRendererConfig rcfg{};
-		rcfg.api = NkGraphicsApi::NK_GFX_API_SOFTWARE;
+		rcfg.api = NkGraphicsApi::NK_GraphicsApi_Software;
 		rcfg.vsync = true;
 		if (!renderer.Create(window, rcfg)) {
 			logger.Error("[main9] Software colorizer creation failed: {0}", renderer.GetLastError().ToString());

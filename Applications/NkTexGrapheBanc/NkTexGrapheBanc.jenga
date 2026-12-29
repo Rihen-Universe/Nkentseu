@@ -15,15 +15,15 @@ with project("NkTexGrapheBanc"):
     location(".")
     files([
         "src/main.cpp",
-        "src/ia.cpp",
-        "src/ia_cas.cpp",
-        "src/ecart_cas.cpp",
-        "src/atelier_cas.cpp",
-        "src/agent_cas.cpp",
-        "src/agent_jeu.cpp",
-        "src/pile_cas.cpp",
-        "src/reglages_cas.cpp",
-        "src/noeuds_cas.cpp",
+        "src/ai.cpp",
+        "src/ai_cases.cpp",
+        "src/gap_cases.cpp",
+        "src/workshop_cases.cpp",
+        "src/agent_cases.cpp",
+        "src/agent_set.cpp",
+        "src/stack_cases.cpp",
+        "src/settings_cases.cpp",
+        "src/node_cases.cpp",
         # Les sources du moteur de textures, compilees ICI : le banc ne lie pas NKRenderer.
         "%{wks.location}/Kernel/Runtime/NKGraph/src/NKTexture/NkTex*.cpp",
         # Les matieres du lanceur de rayons, au processeur elles aussi : `--references`.

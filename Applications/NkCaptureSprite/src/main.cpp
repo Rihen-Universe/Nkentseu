@@ -1,6 +1,6 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
-// NkCaptureSprite (08/12/2026, capture-sprite-1) : un personnage 3D (.glb) devient une FEUILLE de
+// NkCaptureSprite (08/12/2026) : un personnage 3D (.glb) devient une FEUILLE de
 // sprites pour un jeu 2,5D, en deux cartes que les lampes du jeu eclairent :
 //   <nom>_non_eclaire.png : la couleur, SANS aucun eclairage, fond transparent ;
 //   <nom>_normale.png     : R droite, G HAUT, B vers l'oeil (octet = (n + 1) x 127,5, comme Unkeny) ;
@@ -292,7 +292,7 @@ namespace {
 				ch.node = noeudOs;
 				ch.path = NkGLTFPath::NK_GLTFPath_Rotation;
 				ch.interp = NkGLTFInterp::NK_GLTFInterp_Linear;
-				ch.interpFichier = NkGLTFInterp::NK_GLTFInterp_Linear;
+				ch.fileInterp = NkGLTFInterp::NK_GLTFInterp_Linear;
 				const NkVec4f q0 = d.nodes[(uint32)noeudOs].rotation;
 				const float32 qo[4] = {q0.x, q0.y, q0.z, q0.w};
 				const int32 n = c.images > 0 ? c.images : 1;

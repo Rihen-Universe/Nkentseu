@@ -1,6 +1,6 @@
 #pragma once
 // -----------------------------------------------------------------------------
-// @File    CasHoteDansMenu.h
+// @File    CaseHostInMenu.h
 // @Brief   (b20) Une zone `Host` dans un MENU ne doit RIEN réserver.
 // @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // @License Proprietary - All Rights Reserved (see LICENSE)
@@ -30,7 +30,7 @@
 /// Comparaison de mots, ecrite ici : ce banc n'inclut pas NKUIDesign, donc pas
 /// `NkComponentDecl::StrEq`. Quatre lignes valent mieux qu'une dependance vers
 /// une application depuis un banc du noyau.
-static bool MemeMot(const char *a, const char *b) {
+static bool SameWord(const char *a, const char *b) {
 	if (!a || !b)
 		return false;
 	while (*a && *a == *b) {
@@ -40,21 +40,21 @@ static bool MemeMot(const char *a, const char *b) {
 	return *a == *b;
 }
 
-static void CasHoteDansMenu() {
+static void CaseHostInMenu() {
 	// =====================================================================
 	printf("\n-- (b20) une zone `Host` dans un MENU ne reserve rien\n");
 	// =====================================================================
 
 	/// L'hôte d'épreuve : il dessine UNE entrée, et retient le rectangle qu'on
 	/// lui a donné ainsi que celui de ce qu'il a dessiné.
-	struct HoteEpreuve : public NkGuiMountHooks {
-			uint32 appels = 0u;
-			NkRect zoneRecue{0.f, 0.f, 0.f, 0.f};
+	struct TrialHost : public NkGuiMountHooks {
+			uint32 calls = 0u;
+			NkRect receivedZone{0.f, 0.f, 0.f, 0.f};
 			NkRect itemDessine{0.f, 0.f, 0.f, 0.f};
-			bool FillHost(NkGuiContext &ctx, const char *nom, const NkRect &zone) noexcept override {
-				(void)nom;
-				++appels;
-				zoneRecue = zone;
+			bool FillHost(NkGuiContext &ctx, const char *name, const NkRect &zone) noexcept override {
+				(void)name;
+				++calls;
+				receivedZone = zone;
 				(void)MenuItem(ctx, "Entrée de l'hôte", nullptr, true, false);
 				itemDessine = ctx.layout.prevItem;
 				return true;
@@ -77,7 +77,7 @@ static void CasHoteDansMenu() {
 		Check(s.Charger(kDoc, (uint32)(sizeof(kDoc) - 1u), 400, 300),
 			  "(h1) le document a `Host` dans un menu se charge");
 		NkGuiIntrospectEnable(s.ctx, true);
-		HoteEpreuve h;
+		TrialHost h;
 		// ⚠️ PLUSIEURS IMAGES ET UN CLIC : un menu se MESURE une image et
 		//    s'applique a la suivante. Une seule image ne verrait jamais le
 		//    contenu du menu, et l'hote ne serait jamais appele.
@@ -88,34 +88,34 @@ static void CasHoteDansMenu() {
 		}
 		// Le rectangle de l'entree « Avant », lu dans le releve : c'est la
 		// reference. L'entree de l'hote doit venir JUSTE apres.
-		NkRect avant{0.f, 0.f, 0.f, 0.f};
+		NkRect before{0.f, 0.f, 0.f, 0.f};
 		{
 			int32 n = 0;
 			const NkGuiNote *notes = NkGuiIntrospectNotes(s.ctx, n);
 			for (int32 i = 0; i < n; ++i)
 				if (notes[i].nature == NkGuiNature::NK_GuiNature_Menu_Entry && notes[i].key[0]
-					&& MemeMot(notes[i].key, "avant"))
-					avant = notes[i].rect;
+					&& SameWord(notes[i].key, "avant"))
+					before = notes[i].rect;
 		}
 		printf("        appels = %u ; « Avant » y=%.0f h=%.0f ; entree de l'hote y=%.0f ; zone "
 			   "recue h=%.0f\n",
-			   h.appels, (double)avant.y, (double)avant.h, (double)h.itemDessine.y,
-			   (double)h.zoneRecue.h);
-		Check(h.appels > 0u, "(h1) l'hote EST appele dans le menu");
+			   h.calls, (double)before.y, (double)before.h, (double)h.itemDessine.y,
+			   (double)h.receivedZone.h);
+		Check(h.calls > 0u, "(h1) l'hote EST appele dans le menu");
 		Check(h.itemDessine.h > 0.f, "(h1) et il a dessine quelque chose");
-		if (avant.h > 0.f && h.itemDessine.h > 0.f) {
+		if (before.h > 0.f && h.itemDessine.h > 0.f) {
 			// Une rangee d'ecart tolere l'espacement ; quatre, non.
-			const float32 ecart = h.itemDessine.y - (avant.y + avant.h);
+			const float32 gap = h.itemDessine.y - (before.y + before.h);
 			printf("        ecart entre « Avant » et l'entree de l'hote = %.1f px (une rangee "
 				   "vaut %.0f)\n",
-				   (double)ecart, (double)avant.h);
-			Check(ecart < avant.h,
+				   (double)gap, (double)before.h);
+			Check(gap < before.h,
 				  "(h2) L'ENTREE DE L'HOTE SUIT LA PRECEDENTE — pas quatre rangees plus bas");
 		}
 		// ⚠️ ET LA ZONE RECUE EST DE HAUTEUR NULLE DANS UN MENU : c'est ce qui
 		//    dit qu'on n'a rien reserve. Une zone de 4 rangees ici signifierait
 		//    que le trou est revenu, meme si l'ecart mesure etait bon par hasard.
-		Check(h.zoneRecue.h <= 0.5f,
+		Check(h.receivedZone.h <= 0.5f,
 			  "(h2) la zone rendue a l'hote ne RESERVE rien (hauteur nulle)");
 		s.exe.Disconnect(s.ctx);
 	}
@@ -129,12 +129,12 @@ static void CasHoteDansMenu() {
 		Scene s;
 		Check(s.Charger(kDoc, (uint32)(sizeof(kDoc) - 1u), 400, 300),
 			  "(h3) le meme `Host`, hors de tout menu");
-		HoteEpreuve h;
+		TrialHost h;
 		s.Image(&h);
-		printf("        [hors menu] appels = %u, zone recue %.0fx%.0f\n", h.appels,
-			   (double)h.zoneRecue.w, (double)h.zoneRecue.h);
-		Check(h.appels > 0u, "(h3) l'hote est appele hors menu aussi");
-		Check(h.zoneRecue.h > 1.f,
+		printf("        [hors menu] appels = %u, zone recue %.0fx%.0f\n", h.calls,
+			   (double)h.receivedZone.w, (double)h.receivedZone.h);
+		Check(h.calls > 0u, "(h3) l'hote est appele hors menu aussi");
+		Check(h.receivedZone.h > 1.f,
 			  "(h3) ET LA ZONE RESERVE TOUJOURS — un `Host` de panneau EST une surface");
 		s.exe.Disconnect(s.ctx);
 	}

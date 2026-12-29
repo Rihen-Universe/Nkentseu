@@ -220,7 +220,7 @@ namespace nkentseu {
 											"    oColor = vec4(nk_identifiant_qui_nexiste_pas, 0, 0, 1);\n"
 											"}\n";
 			const bool hlsl =
-				(ctx.api == NkGraphicsApi::NK_GFX_API_DX11 || ctx.api == NkGraphicsApi::NK_GFX_API_DX12);
+				(ctx.api == NkGraphicsApi::NK_GraphicsApi_DX11 || ctx.api == NkGraphicsApi::NK_GraphicsApi_DX12);
 			// ⚠️ QUALIFICATION COMPLETE : `NkShaderHandle` existe dans DEUX espaces de
 			// noms visibles ici (`nkentseu::` et `nkentseu::renderer::`) et le
 			// compilateur la declare ambigue. Le depot connait deja ce piege sur

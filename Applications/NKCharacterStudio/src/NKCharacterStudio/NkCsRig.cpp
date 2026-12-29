@@ -12,11 +12,11 @@
 namespace nkentseu {
 	namespace studio {
 
-		void NkCsLisserPoids(const avatar::NkMhPoids &entree, const NkVector<math::NkVec3f> &sommets,
+		void NkCsLisserPoids(const avatar::NkMhWeight &entree, const NkVector<math::NkVec3f> &sommets,
 							 const NkVector<uint32> &triangles, uint32 tours, float64 alpha, float64 pente,
-							 avatar::NkMhPoids &sortie) {
+							 avatar::NkMhWeight &sortie) {
 			const uint32 nv = (uint32)sommets.Size();
-			const uint32 nos = entree.debut.Size() > 0u ? (uint32)entree.debut.Size() - 1u : 0u;
+			const uint32 nos = entree.start.Size() > 0u ? (uint32)entree.start.Size() - 1u : 0u;
 			// les voisins de chaque sommet (aretes des triangles, chaque arete une fois)
 			NkVector<uint32> debut;
 			debut.Resize(nv + 1u);
@@ -91,9 +91,9 @@ namespace nkentseu {
 			for (uint32 i = 0; i < nv; ++i)
 				total[i] = 0.0;
 			for (uint32 b = 0; b < nos; ++b)
-				for (uint32 k = entree.debut[b]; k < entree.debut[b + 1u]; ++k)
-					if (entree.sommets[k] < nv)
-						total[entree.sommets[k]] += (float64)entree.poids[k];
+				for (uint32 k = entree.start[b]; k < entree.start[b + 1u]; ++k)
+					if (entree.vertices[k] < nv)
+						total[entree.vertices[k]] += (float64)entree.weight[k];
 #if 0
 			// v1 (06/12, 18 h 20) : os par os, TOUS les sommets lisses. MESURE sur les formes d'entrainement : l'etirement
 			// tombe (e02 hanche 12,4 -> 1,7 a 32 tours) mais les retournees du genou et du coude MONTENT (e03 genou 25 ->
@@ -102,21 +102,21 @@ namespace nkentseu {
 			NkVector<float64> A, B;
 			A.Resize(nv);
 			B.Resize(nv);
-			sortie.debut.Clear();
-			sortie.sommets.Clear();
-			sortie.poids.Clear();
-			sortie.debut.PushBack(0u);
+			sortie.start.Clear();
+			sortie.vertices.Clear();
+			sortie.weight.Clear();
+			sortie.start.PushBack(0u);
 			for (uint32 b = 0; b < nos; ++b) {
 				for (uint32 i = 0; i < nv; ++i)
 					A[i] = 0.0;
-				for (uint32 k = entree.debut[b]; k < entree.debut[b + 1u]; ++k) {
-					const uint32 v = entree.sommets[k];
+				for (uint32 k = entree.start[b]; k < entree.start[b + 1u]; ++k) {
+					const uint32 v = entree.vertices[k];
 					if (v < nv && total[v] > 0.0)
-						A[v] += (float64)entree.poids[k] / total[v];
+						A[v] += (float64)entree.weight[k] / total[v];
 				}
 				float64 *a = A.Data();
 				float64 *c = B.Data();
-				if (entree.debut[b + 1u] > entree.debut[b]) {
+				if (entree.start[b + 1u] > entree.start[b]) {
 					for (uint32 t = 0; t < tours; ++t) {
 						for (uint32 v = 0; v < nv; ++v) {
 							// un sommet sans voisin ou sans poids garde les siens (comme le prototype)
@@ -136,10 +136,10 @@ namespace nkentseu {
 				}
 				for (uint32 v = 0; v < nv; ++v)
 					if (a[v] > 1e-6) {
-						sortie.sommets.PushBack(v);
-						sortie.poids.PushBack((float32)a[v]);
+						sortie.vertices.PushBack(v);
+						sortie.weight.PushBack((float32)a[v]);
 					}
-				sortie.debut.PushBack((uint32)sortie.sommets.Size());
+				sortie.start.PushBack((uint32)sortie.vertices.Size());
 			}
 #endif
 			// v2 : tous les os ensemble (la partition de l'unite reste exacte), un sommet n'est lisse que si l'une de ses
@@ -151,10 +151,10 @@ namespace nkentseu {
 			for (usize i = 0; i < F.Size(); ++i)
 				F[i] = 0.0;
 			for (uint32 b = 0; b < nb; ++b)
-				for (uint32 k = entree.debut[b]; k < entree.debut[b + 1u]; ++k) {
-					const uint32 v = entree.sommets[k];
+				for (uint32 k = entree.start[b]; k < entree.start[b + 1u]; ++k) {
+					const uint32 v = entree.vertices[k];
 					if (v < nv && total[v] > 0.0)
-						F[(usize)b * nv + v] += (float64)entree.poids[k] / total[v];
+						F[(usize)b * nv + v] += (float64)entree.weight[k] / total[v];
 				}
 			NkVector<uint8> actif;
 			actif.Resize(nv);
@@ -194,17 +194,17 @@ namespace nkentseu {
 				a = c;
 				c = x;
 			}
-			sortie.debut.Clear();
-			sortie.sommets.Clear();
-			sortie.poids.Clear();
-			sortie.debut.PushBack(0u);
+			sortie.start.Clear();
+			sortie.vertices.Clear();
+			sortie.weight.Clear();
+			sortie.start.PushBack(0u);
 			for (uint32 b = 0; b < nb; ++b) {
 				for (uint32 v = 0; v < nv; ++v)
 					if (a[(usize)b * nv + v] > 1e-6) {
-						sortie.sommets.PushBack(v);
-						sortie.poids.PushBack((float32)a[(usize)b * nv + v]);
+						sortie.vertices.PushBack(v);
+						sortie.weight.PushBack((float32)a[(usize)b * nv + v]);
 					}
-				sortie.debut.PushBack((uint32)sortie.sommets.Size());
+				sortie.start.PushBack((uint32)sortie.vertices.Size());
 			}
 		}
 

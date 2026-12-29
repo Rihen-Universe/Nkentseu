@@ -67,30 +67,30 @@ static NkGraphicsApi ParseBackend(const NkVector<NkString> &args) {
 	for (usize i = 1; i < args.Size(); ++i) {
 		const NkString &a = args[i];
 		if (a == "--backend=vulkan" || a == "-bvk")
-			return NkGraphicsApi::NK_GFX_API_VULKAN;
+			return NkGraphicsApi::NK_GraphicsApi_Vulkan;
 		if (a == "--backend=dx11" || a == "-bdx11")
-			return NkGraphicsApi::NK_GFX_API_DX11;
+			return NkGraphicsApi::NK_GraphicsApi_DX11;
 		if (a == "--backend=dx12" || a == "-bdx12")
-			return NkGraphicsApi::NK_GFX_API_DX12;
+			return NkGraphicsApi::NK_GraphicsApi_DX12;
 		if (a == "--backend=sw" || a == "-bsw")
-			return NkGraphicsApi::NK_GFX_API_SOFTWARE;
+			return NkGraphicsApi::NK_GraphicsApi_Software;
 		if (a == "--backend=opengl" || a == "-bgl")
-			return NkGraphicsApi::NK_GFX_API_OPENGL;
+			return NkGraphicsApi::NK_GraphicsApi_OpenGL;
 	}
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
-	return NkGraphicsApi::NK_GFX_API_DX11;
+	return NkGraphicsApi::NK_GraphicsApi_DX11;
 #else
-	return NkGraphicsApi::NK_GFX_API_OPENGL;
+	return NkGraphicsApi::NK_GraphicsApi_OpenGL;
 #endif
 }
 
 static int32 ToUiMouseButton(NkMouseButton b) {
 	switch (b) {
-		case NkMouseButton::NK_MB_LEFT:
+		case NkMouseButton::NK_MouseButton_Left:
 			return 0;
-		case NkMouseButton::NK_MB_RIGHT:
+		case NkMouseButton::NK_MouseButton_Right:
 			return 1;
-		case NkMouseButton::NK_MB_MIDDLE:
+		case NkMouseButton::NK_MouseButton_Middle:
 			return 2;
 		default:
 			return -1;

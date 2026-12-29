@@ -628,19 +628,19 @@ static NkGraphicsApi ParseBackend(const nkentseu::NkVector<nkentseu::NkString> &
 	for (size_t i = 1; i < args.Size(); i++) {
 		const nkentseu::NkString &arg = args[i];
 		if (arg == "--backend=vulkan" || arg == "-bvk")
-			return NkGraphicsApi::NK_GFX_API_VULKAN;
+			return NkGraphicsApi::NK_GraphicsApi_Vulkan;
 		if (arg == "--backend=dx11" || arg == "-bdx11")
-			return NkGraphicsApi::NK_GFX_API_DX11;
+			return NkGraphicsApi::NK_GraphicsApi_DX11;
 		if (arg == "--backend=dx12" || arg == "-bdx12")
-			return NkGraphicsApi::NK_GFX_API_DX12;
+			return NkGraphicsApi::NK_GraphicsApi_DX12;
 		if (arg == "--backend=metal" || arg == "-bmtl")
-			return NkGraphicsApi::NK_GFX_API_METAL;
+			return NkGraphicsApi::NK_GraphicsApi_Metal;
 		if (arg == "--backend=sw" || arg == "-bsw")
-			return NkGraphicsApi::NK_GFX_API_SOFTWARE;
+			return NkGraphicsApi::NK_GraphicsApi_Software;
 		if (arg == "--backend=opengl" || arg == "-bgl")
-			return NkGraphicsApi::NK_GFX_API_OPENGL;
+			return NkGraphicsApi::NK_GraphicsApi_OpenGL;
 	}
-	return NkGraphicsApi::NK_GFX_API_OPENGL;
+	return NkGraphicsApi::NK_GraphicsApi_OpenGL;
 }
 
 static bool HasArg(const nkentseu::NkVector<nkentseu::NkString> &args, const char *longName,
@@ -860,16 +860,16 @@ static NkShaderDesc MakeShaderDesc(NkGraphicsApi api) {
 	NkShaderDesc sd;
 	sd.debugName = "Phong3D";
 	switch (api) {
-		case NkGraphicsApi::NK_GFX_API_DX11:
-		case NkGraphicsApi::NK_GFX_API_DX12:
+		case NkGraphicsApi::NK_GraphicsApi_DX11:
+		case NkGraphicsApi::NK_GraphicsApi_DX12:
 			sd.AddHLSL(NkShaderStage::NK_SLStage_Vertex, kHLSL_VS, "VSMain");
 			sd.AddHLSL(NkShaderStage::NK_SLStage_Fragment, kHLSL_PS, "PSMain");
 			break;
-		case NkGraphicsApi::NK_GFX_API_METAL:
+		case NkGraphicsApi::NK_GraphicsApi_Metal:
 			sd.AddMSL(NkShaderStage::NK_SLStage_Vertex, kMSL_Shaders, "vmain");
 			sd.AddMSL(NkShaderStage::NK_SLStage_Fragment, kMSL_Shaders, "fmain");
 			break;
-		case NkGraphicsApi::NK_GFX_API_VULKAN:
+		case NkGraphicsApi::NK_GraphicsApi_Vulkan:
 			AddSpirvOrFallback(sd, NkShaderStage::NK_SLStage_Vertex, kGLSL_Vert, "Phong3DText.vert", kVkRHIFullDemoImageVertSpv,
 							   (uint64)kVkRHIFullDemoImageVertSpvWordCount * sizeof(uint32));
 			AddSpirvOrFallback(sd, NkShaderStage::NK_SLStage_Fragment, kGLSL_Frag, "Phong3DText.frag",
@@ -889,15 +889,15 @@ static NkShaderDesc MakeShadowShaderDesc(NkGraphicsApi api) {
 	NkShaderDesc sd;
 	sd.debugName = "ShadowDepth";
 	switch (api) {
-		case NkGraphicsApi::NK_GFX_API_DX11:
-		case NkGraphicsApi::NK_GFX_API_DX12:
+		case NkGraphicsApi::NK_GraphicsApi_DX11:
+		case NkGraphicsApi::NK_GraphicsApi_DX12:
 			sd.AddHLSL(NkShaderStage::NK_SLStage_Vertex, kHLSL_ShadowVert);
 			sd.AddHLSL(NkShaderStage::NK_SLStage_Fragment, kHLSL_ShadowFrag);
 			break;
-		case NkGraphicsApi::NK_GFX_API_METAL:
+		case NkGraphicsApi::NK_GraphicsApi_Metal:
 			// Shadow pass MSL non implÃ©mentÃ© (Metal sans ombres)
 			break;
-		case NkGraphicsApi::NK_GFX_API_VULKAN:
+		case NkGraphicsApi::NK_GraphicsApi_Vulkan:
 			sd.AddSPIRV(NkShaderStage::NK_SLStage_Vertex, kVkShadowVertSpv, (uint64)kVkShadowVertSpvWordCount * sizeof(uint32));
 			sd.AddSPIRV(NkShaderStage::NK_SLStage_Fragment, kVkShadowFragSpv,
 						(uint64)kVkShadowFragSpvWordCount * sizeof(uint32));
@@ -1136,16 +1136,16 @@ static NkShaderDesc MakeTextShaderDesc(NkGraphicsApi api) {
 	NkShaderDesc sd;
 	sd.debugName = "Text2D3D";
 	switch (api) {
-		case NkGraphicsApi::NK_GFX_API_DX11:
-		case NkGraphicsApi::NK_GFX_API_DX12:
+		case NkGraphicsApi::NK_GraphicsApi_DX11:
+		case NkGraphicsApi::NK_GraphicsApi_DX12:
 			sd.AddHLSL(NkShaderStage::NK_SLStage_Vertex, kHLSL_TextVS, "VSMain");
 			sd.AddHLSL(NkShaderStage::NK_SLStage_Fragment, kHLSL_TextPS, "PSMain");
 			break;
-		case NkGraphicsApi::NK_GFX_API_METAL:
+		case NkGraphicsApi::NK_GraphicsApi_Metal:
 			sd.AddMSL(NkShaderStage::NK_SLStage_Vertex, kMSL_TextShaders, "tvmain");
 			sd.AddMSL(NkShaderStage::NK_SLStage_Fragment, kMSL_TextShaders, "tfmain");
 			break;
-		case NkGraphicsApi::NK_GFX_API_VULKAN:
+		case NkGraphicsApi::NK_GraphicsApi_Vulkan:
 			sd.AddSPIRV(NkShaderStage::NK_SLStage_Vertex, kVkTextVertSpv, (uint64)kVkTextVertSpvWordCount * sizeof(uint32));
 			sd.AddSPIRV(NkShaderStage::NK_SLStage_Fragment, kVkTextFragSpv, (uint64)kVkTextFragSpvWordCount * sizeof(uint32));
 			break;
@@ -1347,12 +1347,12 @@ int nkmain(const nkentseu::NkEntryState &state) {
 	// shaderNeedsShadowSampler : le shader GPU lit la shadow map via un descriptor (binding 1).
 	// wantsShadowResources : on crÃ©e les ressources RHI shadow (inclut Software).
 	const bool shaderNeedsShadowSampler =
-		targetApi == NkGraphicsApi::NK_GFX_API_OPENGL || targetApi == NkGraphicsApi::NK_GFX_API_VULKAN ||
-		targetApi == NkGraphicsApi::NK_GFX_API_DX11 || targetApi == NkGraphicsApi::NK_GFX_API_DX12;
-	const bool wantsShadowResources = shaderNeedsShadowSampler || targetApi == NkGraphicsApi::NK_GFX_API_SOFTWARE;
+		targetApi == NkGraphicsApi::NK_GraphicsApi_OpenGL || targetApi == NkGraphicsApi::NK_GraphicsApi_Vulkan ||
+		targetApi == NkGraphicsApi::NK_GraphicsApi_DX11 || targetApi == NkGraphicsApi::NK_GraphicsApi_DX12;
+	const bool wantsShadowResources = shaderNeedsShadowSampler || targetApi == NkGraphicsApi::NK_GraphicsApi_Software;
 	const bool forceSafeShadows = HasArg(state.GetArgs(), "--safe-shadows", "--shadow-safe-clear");
 	const bool requestRealShadows = !forceSafeShadows;
-	const bool shaderNeedsAlbedoSampler = targetApi != NkGraphicsApi::NK_GFX_API_SOFTWARE;
+	const bool shaderNeedsAlbedoSampler = targetApi != NkGraphicsApi::NK_GraphicsApi_Software;
 	static constexpr uint32 kShadowSize = 2048;
 
 	NkTextureHandle hShadowTex;
@@ -1638,7 +1638,7 @@ int nkmain(const nkentseu::NkEntryState &state) {
 		return 1;
 	}
 
-	if (targetApi == NkGraphicsApi::NK_GFX_API_SOFTWARE) {
+	if (targetApi == NkGraphicsApi::NK_GraphicsApi_Software) {
 		NkSoftwareDevice *swDev = static_cast<NkSoftwareDevice *>(device);
 
 		// Shadow shader : depth-only pass
@@ -1873,8 +1873,8 @@ int nkmain(const nkentseu::NkEntryState &state) {
 		// NkFontFace* f32 = (ftFace32 && ftFace32->IsValid()) ? ftFace32 : nullptr;
 		// // 2D overlay : flipV=false (V=0=ascender en haut apres flipOrthoY)
 		// // 3D billboard : flipV=true (V=0=ascender en haut apres flipBillY)
-		// const bool flipBillboard = (targetApi == NkGraphicsApi::NK_GFX_API_VULKAN ||
-		//                             targetApi == NkGraphicsApi::NK_GFX_API_DX12);
+		// const bool flipBillboard = (targetApi == NkGraphicsApi::NK_GraphicsApi_Vulkan ||
+		//                             targetApi == NkGraphicsApi::NK_GraphicsApi_DX12);
 		// (void)flipBillboard; // utilise dans le render loop
 		// if (f32) {
 		//     tqBackend = CreateTextQuad(device, hTextLayout, f32, apiName, false);
@@ -1925,11 +1925,11 @@ int nkmain(const nkentseu::NkEntryState &state) {
 	events.AddEventCallback<NkKeyPressEvent>([&](NkKeyPressEvent *e) {
 		if ((uint32)e->GetKey() < 512)
 			keys[(uint32)e->GetKey()] = true;
-		if (e->GetKey() == NkKey::NK_ESCAPE)
+		if (e->GetKey() == NkKey::NK_Key_Escape)
 			running = false;
-		if (e->GetKey() == NkKey::NK_F5)
+		if (e->GetKey() == NkKey::NK_Key_F5)
 			requestSaveScene = true;
-		if (e->GetKey() == NkKey::NK_F6)
+		if (e->GetKey() == NkKey::NK_Key_F6)
 			requestSaveSource = true;
 	});
 	events.AddEventCallback<NkKeyReleaseEvent>([&](NkKeyReleaseEvent *e) {
@@ -1945,8 +1945,8 @@ int nkmain(const nkentseu::NkEntryState &state) {
 	// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ depthZeroToOne :
 	// Vulkan/DX/Metal clip Z âˆˆ [0,1], OpenGL/SW clip Z âˆˆ [-1,1]
 	const bool depthZeroToOne =
-		targetApi == NkGraphicsApi::NK_GFX_API_VULKAN || targetApi == NkGraphicsApi::NK_GFX_API_DX11 ||
-		targetApi == NkGraphicsApi::NK_GFX_API_DX12 || targetApi == NkGraphicsApi::NK_GFX_API_METAL;
+		targetApi == NkGraphicsApi::NK_GraphicsApi_Vulkan || targetApi == NkGraphicsApi::NK_GraphicsApi_DX11 ||
+		targetApi == NkGraphicsApi::NK_GraphicsApi_DX12 || targetApi == NkGraphicsApi::NK_GraphicsApi_Metal;
 	const float ndcZScale = depthZeroToOne ? 1.0f : 0.5f;
 	const float ndcZOffset = depthZeroToOne ? 0.0f : 0.5f;
 
@@ -1993,21 +1993,21 @@ int nkmain(const nkentseu::NkEntryState &state) {
 		// â”€â”€ ContrÃ´les clavier
 		// â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 		const float camSpd = 60.f, lightSpd = 90.f;
-		if (keys[(uint32)NkKey::NK_A])
+		if (keys[(uint32)NkKey::NK_Key_A])
 			camYaw -= camSpd * dt;
-		if (keys[(uint32)NkKey::NK_D])
+		if (keys[(uint32)NkKey::NK_Key_D])
 			camYaw += camSpd * dt;
-		if (keys[(uint32)NkKey::NK_W])
+		if (keys[(uint32)NkKey::NK_Key_W])
 			camPitch += camSpd * dt;
-		if (keys[(uint32)NkKey::NK_S])
+		if (keys[(uint32)NkKey::NK_Key_S])
 			camPitch -= camSpd * dt;
-		if (keys[(uint32)NkKey::NK_LEFT])
+		if (keys[(uint32)NkKey::NK_Key_Left])
 			lightYaw -= lightSpd * dt;
-		if (keys[(uint32)NkKey::NK_RIGHT])
+		if (keys[(uint32)NkKey::NK_Key_Right])
 			lightYaw += lightSpd * dt;
-		if (keys[(uint32)NkKey::NK_UP])
+		if (keys[(uint32)NkKey::NK_Key_Up])
 			lightPitch += lightSpd * dt;
-		if (keys[(uint32)NkKey::NK_DOWN])
+		if (keys[(uint32)NkKey::NK_Key_Down])
 			lightPitch -= lightSpd * dt;
 		camPitch = NkClamp(camPitch, -80.f, 80.f);
 
@@ -2165,7 +2165,7 @@ int nkmain(const nkentseu::NkEntryState &state) {
 		NkRect2D area{0, 0, (int32)W, (int32)H};
 		if (!cmd->BeginRenderPass(hRP, hFBO, area)) {
 			cmd->End();
-			if (targetApi == NkGraphicsApi::NK_GFX_API_VULKAN && W > 0 && H > 0) {
+			if (targetApi == NkGraphicsApi::NK_GraphicsApi_Vulkan && W > 0 && H > 0) {
 				device->OnResize(W, H);
 			}
 			device->EndFrame(frame);
@@ -2233,7 +2233,7 @@ int nkmain(const nkentseu::NkEntryState &state) {
 		if (textOk) {
 			// Vulkan et DX12 ont le clip-space Y inverse => flip billboard + ortho
 			const bool flipY =
-				(targetApi == NkGraphicsApi::NK_GFX_API_VULKAN || targetApi == NkGraphicsApi::NK_GFX_API_DX12);
+				(targetApi == NkGraphicsApi::NK_GraphicsApi_Vulkan || targetApi == NkGraphicsApi::NK_GraphicsApi_DX12);
 			float bbMVP[16];
 			// CUBE label : au-dessus du cube rotatif
 			if (tqCube.vtxCount > 0) {
@@ -2260,7 +2260,7 @@ int nkmain(const nkentseu::NkEntryState &state) {
 		// =====================================================================
 		if (textOk) {
 			const bool flipY =
-				(targetApi == NkGraphicsApi::NK_GFX_API_VULKAN || targetApi == NkGraphicsApi::NK_GFX_API_DX12);
+				(targetApi == NkGraphicsApi::NK_GraphicsApi_Vulkan || targetApi == NkGraphicsApi::NK_GraphicsApi_DX12);
 			float oMVP[16];
 			const float fw = (float)W, fh = (float)H;
 			// Nom du backend en haut a gauche
@@ -2300,7 +2300,7 @@ int nkmain(const nkentseu::NkEntryState &state) {
 			requestSaveScene = false;
 			++saveSceneCounter;
 			const std::string stem = NkFormat("scene_{0}", (unsigned long long)saveSceneCounter).CStr();
-			if (targetApi == NkGraphicsApi::NK_GFX_API_SOFTWARE) {
+			if (targetApi == NkGraphicsApi::NK_GraphicsApi_Software) {
 				auto *swDev = static_cast<NkSoftwareDevice *>(device);
 				if (!SaveSoftwareScene(swDev, capturesDir, stem)) {
 					logger.Info("[RHIFullDemoImage] Echec save scene software.\n");

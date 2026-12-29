@@ -386,24 +386,24 @@ namespace nkentseu {
 			NkEvents().AddEventCallback<NkKeyPressEvent>([st](NkKeyPressEvent *e) {
 				switch (e->GetKey()) {
 					// Selectionner le materiau actif
-					case NkKey::NK_NUM1:
+					case NkKey::NK_Key_Num_1:
 						st->activeMat = 0;
 						break;
-					case NkKey::NK_NUM2:
+					case NkKey::NK_Key_Num_2:
 						st->activeMat = 1;
 						break;
-					case NkKey::NK_NUM3:
+					case NkKey::NK_Key_Num_3:
 						st->activeMat = 2;
 						break;
-					case NkKey::NK_NUM4:
+					case NkKey::NK_Key_Num_4:
 						st->activeMat = 3;
 						break;
-					case NkKey::NK_NUM5:
+					case NkKey::NK_Key_Num_5:
 						st->activeMat = 4;
 						break;
 
 					// Roughness + (PBR) ou threshold + (Toon/Anime)
-					case NkKey::NK_EQUALS: {
+					case NkKey::NK_Key_Equals: {
 						int i = st->activeMat;
 						if (i <= 1)
 							st->params[i].roughness = NkMin(1.f, st->params[i].roughness + 0.05f);
@@ -413,7 +413,7 @@ namespace nkentseu {
 						break;
 					}
 					// Roughness - (PBR) ou threshold - (Toon/Anime)
-					case NkKey::NK_MINUS: {
+					case NkKey::NK_Key_Minus: {
 						int i = st->activeMat;
 						if (i <= 1)
 							st->params[i].roughness = NkMax(0.f, st->params[i].roughness - 0.05f);
@@ -423,7 +423,7 @@ namespace nkentseu {
 						break;
 					}
 					// Toggle metallic (PBR uniquement)
-					case NkKey::NK_M: {
+					case NkKey::NK_Key_M: {
 						int i = st->activeMat;
 						if (i <= 1) {
 							st->params[i].metallic = (st->params[i].metallic > 0.5f) ? 0.f : 1.f;
@@ -432,14 +432,14 @@ namespace nkentseu {
 						break;
 					}
 					// Cycle couleur albedo
-					case NkKey::NK_C: {
+					case NkKey::NK_Key_C: {
 						int i = st->activeMat;
 						st->params[i].colorIdx = (st->params[i].colorIdx + 1) % kPaletteSize;
 						ApplyParams(st->mats[i], i, st->params[i]);
 						break;
 					}
 					// Cycle outline width (Toon/Anime uniquement)
-					case NkKey::NK_O: {
+					case NkKey::NK_Key_O: {
 						int i = st->activeMat;
 						if (i == 2 || i == 3) {
 							int cur = 0;
@@ -456,7 +456,7 @@ namespace nkentseu {
 						break;
 					}
 					// Cycle modele de reflexion du sol (voile/physique)
-					case NkKey::NK_P: {
+					case NkKey::NK_Key_P: {
 						st->reflModel = (st->reflModel + 1) % 4;
 						// 0=voile plein 1=voile reduit 2=reflet pur 3=Fresnel physique
 						const float32 kBlend[4] = {1.f, 0.35f, 0.f, -1.f};
@@ -466,13 +466,13 @@ namespace nkentseu {
 						break;
 					}
 					// Toggle planar reflection
-					case NkKey::NK_R: {
+					case NkKey::NK_Key_R: {
 						st->reflEnabled = !st->reflEnabled;
 						logger.Info("[Demo4] Planar reflection : {0}\n", st->reflEnabled ? "ON" : "OFF");
 						break;
 					}
 					// VSync toggle
-					case NkKey::NK_V: {
+					case NkKey::NK_Key_V: {
 						static bool vsync = true;
 						vsync = !vsync;
 						// renderer n'est pas accessible ici — on log seulement

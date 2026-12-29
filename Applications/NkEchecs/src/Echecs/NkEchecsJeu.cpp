@@ -125,12 +125,12 @@ namespace nkentseu {
 				// se trouve dessous — l'utilisateur lancerait une partie qu'il
 				// n'a pas choisie, en croyant seulement passer l'ecran.
 				if (!mSplash.Finished()) {
-					if (p.phase == NkPointerPhase::NK_POINTER_UP) {
+					if (p.phase == NkPointerPhase::NK_PointerPhase_Up) {
 						mSplash.Skip();
 					}
 					return true;
 				}
-				if (p.phase != NkPointerPhase::NK_POINTER_UP) {
+				if (p.phase != NkPointerPhase::NK_PointerPhase_Up) {
 					return false;
 				}
 				const NkVec2f pos(p.x, p.y);
@@ -368,20 +368,20 @@ namespace nkentseu {
 				// ⚠️ Le pas est multiplicatif, pas additif : l'oreille entend
 				// des RAPPORTS. Un pas fixe de 0,1 est enorme en bas de
 				// l'echelle et imperceptible en haut.
-				if (e.GetKey() == NkKey::NK_MEDIA_VOLUME_UP ||
-					e.GetKey() == NkKey::NK_MEDIA_VOLUME_DOWN ||
-					e.GetKey() == NkKey::NK_MEDIA_MUTE) {
+				if (e.GetKey() == NkKey::NK_Key_Media_Volume_Up ||
+					e.GetKey() == NkKey::NK_Key_Media_Volume_Down ||
+					e.GetKey() == NkKey::NK_Key_Media_Mute) {
 					auto &moteur = audio::NkAudioEngine::Instance();
 					const float32 courant = moteur.GetMasterVolume();
 					float32 vise = courant;
-					if (e.GetKey() == NkKey::NK_MEDIA_MUTE) {
+					if (e.GetKey() == NkKey::NK_Key_Media_Mute) {
 						// Une bascule qui perd la valeur d'avant est un
 						// interrupteur, pas une coupure : on la retient.
 						vise = (courant > 0.001f) ? 0.f : (mVolumeAvantCoupure > 0.f ? mVolumeAvantCoupure : 1.f);
 						if (courant > 0.001f) {
 							mVolumeAvantCoupure = courant;
 						}
-					} else if (e.GetKey() == NkKey::NK_MEDIA_VOLUME_UP) {
+					} else if (e.GetKey() == NkKey::NK_Key_Media_Volume_Up) {
 						vise = (courant < 0.05f) ? 0.05f : courant * 1.26f; // ~ +2 dB
 					} else {
 						vise = courant / 1.26f;

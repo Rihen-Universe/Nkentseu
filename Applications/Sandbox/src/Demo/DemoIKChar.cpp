@@ -344,13 +344,13 @@ namespace nkentseu {
 					}
 				});
 				NkEvents().AddEventCallback<NkMouseButtonPressEvent>([sp](NkMouseButtonPressEvent *e) {
-					if (e && e->GetButton() == NkMouseButton::NK_MB_LEFT) {
+					if (e && e->GetButton() == NkMouseButton::NK_MouseButton_Left) {
 						sp->dragging = true;
 						sp->hasManual = true;
 					}
 				});
 				NkEvents().AddEventCallback<NkMouseButtonReleaseEvent>([sp](NkMouseButtonReleaseEvent *e) {
-					if (e && e->GetButton() == NkMouseButton::NK_MB_LEFT)
+					if (e && e->GetButton() == NkMouseButton::NK_MouseButton_Left)
 						sp->dragging = false;
 				});
 			}

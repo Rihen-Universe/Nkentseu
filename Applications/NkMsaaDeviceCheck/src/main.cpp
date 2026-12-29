@@ -154,10 +154,10 @@ int main() {
 	printf("=== NkMsaaDeviceCheck -- le contrat dit-il la verite sur cette carte ? ===\n");
 	fflush(stdout);
 
-	const NkGraphicsApi essais[] = {NkGraphicsApi::NK_GFX_API_DX11, NkGraphicsApi::NK_GFX_API_DX12,
-									NkGraphicsApi::NK_GFX_API_OPENGL};
+	const NkGraphicsApi essais[] = {NkGraphicsApi::NK_GraphicsApi_DX11, NkGraphicsApi::NK_GraphicsApi_DX12,
+									NkGraphicsApi::NK_GraphicsApi_OpenGL};
 	NkIDevice *dev = nullptr;
-	NkGraphicsApi retenue = NkGraphicsApi::NK_GFX_API_NONE;
+	NkGraphicsApi retenue = NkGraphicsApi::NK_GraphicsApi_None;
 	for (uint32 i = 0; i < sizeof(essais) / sizeof(essais[0]); ++i) {
 		printf("  ... tentative %s\n", NkGraphicsApiName(essais[i]));
 		fflush(stdout);

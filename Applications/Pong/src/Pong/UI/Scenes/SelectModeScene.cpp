@@ -293,19 +293,19 @@ namespace nkentseu {
 		void SelectModeScene::OnEvent(AppContext &ctx, NkEvent &ev) {
 			if (auto *kp = ev.As<NkKeyPressEvent>()) {
 				const NkKey k = kp->GetKey();
-				if (k == NkKey::NK_RIGHT) {
+				if (k == NkKey::NK_Key_Right) {
 					mFocusIndex = (mFocusIndex + 1) % kModeCount;
-				} else if (k == NkKey::NK_LEFT) {
+				} else if (k == NkKey::NK_Key_Left) {
 					mFocusIndex = (mFocusIndex - 1 + kModeCount) % kModeCount;
-				} else if (k == NkKey::NK_ENTER || k == NkKey::NK_NUMPAD_ENTER || k == NkKey::NK_SPACE) {
+				} else if (k == NkKey::NK_Key_Enter || k == NkKey::NK_Key_Numpad_Enter || k == NkKey::NK_Key_Space) {
 					ActivateMode(ctx, mFocusIndex);
-				} else if (k == NkKey::NK_ESCAPE) {
+				} else if (k == NkKey::NK_Key_Escape) {
 					ctx.scenes->Pop();
 				}
 				return;
 			}
 			if (auto *mp = ev.As<NkMouseButtonPressEvent>()) {
-				if (mp->GetButton() == NkMouseButton::NK_MB_LEFT) {
+				if (mp->GetButton() == NkMouseButton::NK_MouseButton_Left) {
 					const float px = (float)mp->GetX();
 					const float py = (float)mp->GetY();
 					if (HitTestBack(px, py)) {

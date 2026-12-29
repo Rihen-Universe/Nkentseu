@@ -169,7 +169,7 @@ int nkmain(const NkEntryState &state) {
 	}
 
 	NkContextDesc desc;
-	desc.api = NkGraphicsApi::NK_GFX_API_OPENGL;
+	desc.api = NkGraphicsApi::NK_GraphicsApi_OpenGL;
 	NkRenderWindow target(window, desc);
 	if (!target.IsValid()) {
 		logger.Error("[NkDemoDeltaSouris] cible de rendu invalide");
@@ -212,7 +212,7 @@ int nkmain(const NkEntryState &state) {
 			if (ev->As<NkMouseMoveEvent>())
 				aBouge = true;
 			if (auto *mb = ev->As<NkMouseButtonPressEvent>()) {
-				if (mb->GetButton() == NkMouseButton::NK_MB_LEFT) {
+				if (mb->GetButton() == NkMouseButton::NK_MouseButton_Left) {
 					const float32 mx = static_cast<float32>(NkInput.MouseX());
 					const float32 my = static_cast<float32>(NkInput.MouseY());
 					if (DansRect(mx, my, caseFrame.x, caseFrame.y, 640.f, caseFrame.h))

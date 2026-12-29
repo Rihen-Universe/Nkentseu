@@ -227,17 +227,17 @@ namespace nkentseu {
 			// Clavier : Echap = back, fleches haut/bas = focus, Entree = activate
 			if (auto *k = ev.As<NkKeyPressEvent>()) {
 				switch (k->GetKey()) {
-					case NkKey::NK_ESCAPE:
+					case NkKey::NK_Key_Escape:
 						ctx.scenes->Pop();
 						return;
-					case NkKey::NK_UP:
+					case NkKey::NK_Key_Up:
 						mFocusIndex = (mFocusIndex - 1 + (int)kCatCount) % (int)kCatCount;
 						return;
-					case NkKey::NK_DOWN:
+					case NkKey::NK_Key_Down:
 						mFocusIndex = (mFocusIndex + 1) % (int)kCatCount;
 						return;
-					case NkKey::NK_ENTER:
-					case NkKey::NK_SPACE:
+					case NkKey::NK_Key_Enter:
+					case NkKey::NK_Key_Space:
 						if (kCats[mFocusIndex].enabled)
 							Activate(ctx, (Category)mFocusIndex);
 						return;
@@ -253,7 +253,7 @@ namespace nkentseu {
 				// fuitent depuis une scene enfant qui vient d'etre Pop.
 				if (mInputArmDelay > 0.0f)
 					return;
-				if (mr->GetButton() == NkMouseButton::NK_MB_LEFT) {
+				if (mr->GetButton() == NkMouseButton::NK_MouseButton_Left) {
 					const float px = (float)mr->GetX();
 					const float py = (float)mr->GetY();
 					if (HitTestBack(px, py)) {

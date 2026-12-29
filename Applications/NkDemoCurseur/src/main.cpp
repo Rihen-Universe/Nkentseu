@@ -90,7 +90,7 @@ int nkmain(const NkEntryState &state) {
 	}
 
 	NkContextDesc desc;
-	desc.api = NkGraphicsApi::NK_GFX_API_OPENGL;
+	desc.api = NkGraphicsApi::NK_GraphicsApi_OpenGL;
 	NkRenderWindow target(window, desc);
 	if (!target.IsValid()) {
 		logger.Error("[NkDemoCurseur] cible de rendu invalide");
@@ -139,7 +139,7 @@ int nkmain(const NkEntryState &state) {
 				sourisY = static_cast<float32>(mm->GetY());
 			}
 			if (auto *mb = ev->As<NkMouseButtonPressEvent>()) {
-				if (mb->GetButton() == NkMouseButton::NK_MB_LEFT) {
+				if (mb->GetButton() == NkMouseButton::NK_MouseButton_Left) {
 					if (DansRect(sourisX, sourisY, caseRappel.x, caseRappel.y, 420.f, caseRappel.h))
 						caseRappel.cochee = !caseRappel.cochee;
 					if (DansRect(sourisX, sourisY, caseClip.x, caseClip.y, 420.f, caseClip.h)) {

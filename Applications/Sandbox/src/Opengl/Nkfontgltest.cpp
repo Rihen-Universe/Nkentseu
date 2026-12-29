@@ -728,7 +728,7 @@ int nkmain(const NkEntryState &state) {
 	}
 
 	NkContextDesc desc;
-	desc.api = NkGraphicsApi::NK_GFX_API_OPENGL;
+	desc.api = NkGraphicsApi::NK_GraphicsApi_OpenGL;
 	desc.opengl.majorVersion = 4;
 	desc.opengl.minorVersion = 6;
 	desc.opengl.profile = NkGLProfile::NK_GLProfile_Core;
@@ -781,10 +781,10 @@ int nkmain(const NkEntryState &state) {
 	auto &ev = NkEvents();
 	ev.AddEventCallback<NkWindowCloseEvent>([&](NkWindowCloseEvent *) { running = false; });
 	ev.AddEventCallback<NkKeyPressEvent>([&](NkKeyPressEvent *e) {
-		if (e->GetKey() == NkKey::NK_ESCAPE)
+		if (e->GetKey() == NkKey::NK_Key_Escape)
 			running = false;
 		// D : dump atlas pour debug
-		if (e->GetKey() == NkKey::NK_D)
+		if (e->GetKey() == NkKey::NK_Key_D)
 			gltctx->debugDumpPage0();
 	});
 

@@ -624,21 +624,21 @@ namespace nkentseu {
 			// Clavier
 			if (auto *k = ev.As<NkKeyPressEvent>()) {
 				switch (k->GetKey()) {
-					case NkKey::NK_ESCAPE:
+					case NkKey::NK_Key_Escape:
 						ctx.scenes->Pop();
 						return;
-					case NkKey::NK_PAGE_UP:
-					case NkKey::NK_UP:
+					case NkKey::NK_Key_Page_Up:
+					case NkKey::NK_Key_Up:
 						mScrollY = ClampScroll(mScrollY - scrollStep);
 						return;
-					case NkKey::NK_PAGE_DOWN:
-					case NkKey::NK_DOWN:
+					case NkKey::NK_Key_Page_Down:
+					case NkKey::NK_Key_Down:
 						mScrollY = ClampScroll(mScrollY + scrollStep);
 						return;
-					case NkKey::NK_HOME:
+					case NkKey::NK_Key_Home:
 						mScrollY = 0.0f;
 						return;
-					case NkKey::NK_END:
+					case NkKey::NK_Key_End:
 						mScrollY = mMaxScroll;
 						return;
 					default:
@@ -655,7 +655,7 @@ namespace nkentseu {
 
 			// Souris
 			if (auto *mp = ev.As<NkMouseButtonPressEvent>()) {
-				if (mp->GetButton() == NkMouseButton::NK_MB_LEFT) {
+				if (mp->GetButton() == NkMouseButton::NK_MouseButton_Left) {
 					mMouseDown = true;
 					mDragActive = true;
 					mDragWasScroll = false;
@@ -676,7 +676,7 @@ namespace nkentseu {
 				return;
 			}
 			if (auto *mr = ev.As<NkMouseButtonReleaseEvent>()) {
-				if (mr->GetButton() == NkMouseButton::NK_MB_LEFT && mMouseDown) {
+				if (mr->GetButton() == NkMouseButton::NK_MouseButton_Left && mMouseDown) {
 					mMouseDown = false;
 					mDragActive = false;
 					if (!mDragWasScroll) {

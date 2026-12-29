@@ -73,11 +73,11 @@ namespace {
 		printf("\n-- LE ZERO DU COMPTEUR --\n");
 		NkFoldTable t;
 		Cas(t.count == 0 && t.refuses == 0, "Z0 table neuve : 0 groupe connu, 0 refus");
-		Cas(t.EstPlie("prop.g.jamais.vu", false) == false,
+		Cas(t.IsBent("prop.g.jamais.vu", false) == false,
 			"Z1 groupe inconnu, defaut DEPLIE -> rend deplie");
-		Cas(t.EstPlie("prop.g.jamais.vu", true) == true,
+		Cas(t.IsBent("prop.g.jamais.vu", true) == true,
 			"Z2 groupe inconnu, defaut PLIE -> rend plie SANS aucun clic");
-		Cas(t.NbDeplies(true) == 0, "Z3 aucun groupe connu, defaut plie -> 0 deplie");
+		Cas(t.CountUnfolded(true) == 0, "Z3 aucun groupe connu, defaut plie -> 0 deplie");
 	}
 
 	// ── P3 : les cles sont distinctes (sinon P1 ne voudrait rien dire) ──────
@@ -109,14 +109,14 @@ namespace {
 			// serait le defaut et non un etat reellement enregistre, et le test
 			// serait vrai pour une mauvaise raison.
 			for (int32 k = 0; k < kN; ++k)
-				t.Poser(kCles[k], false);
+				t.Place_(kCles[k], false);
 			bool avant[64];
 			for (int32 k = 0; k < kN; ++k)
-				avant[k] = t.EstPlie(kCles[k], false);
+				avant[k] = t.IsBent(kCles[k], false);
 
-			t.Basculer(kCles[i], false);
+			t.ToggleState(kCles[i], false);
 
-			if (!t.EstPlie(kCles[i], false)) {
+			if (!t.IsBent(kCles[i], false)) {
 				printf("        %s n'a PAS ete plie\n", kCles[i]);
 				++fautes;
 			}
@@ -124,7 +124,7 @@ namespace {
 				if (k == i)
 					continue;
 				++comparaisons;
-				if (t.EstPlie(kCles[k], false) != avant[k]) {
+				if (t.IsBent(kCles[k], false) != avant[k]) {
 					printf("        plier %-16s a change %s\n", kCles[i], kCles[k]);
 					++fautes;
 				}
@@ -147,12 +147,12 @@ namespace {
 		for (int32 i = 0; i < kN; ++i) {
 			NkFoldTable t;
 			for (int32 k = 0; k < kN; ++k)
-				t.Poser(kCles[k], false);
-			const bool avant = t.EstPlie(kCles[i], false);
-			t.Basculer(kCles[i], false);
-			const bool milieu = t.EstPlie(kCles[i], false);
-			t.Basculer(kCles[i], false);
-			const bool apres = t.EstPlie(kCles[i], false);
+				t.Place_(kCles[k], false);
+			const bool avant = t.IsBent(kCles[i], false);
+			t.ToggleState(kCles[i], false);
+			const bool milieu = t.IsBent(kCles[i], false);
+			t.ToggleState(kCles[i], false);
+			const bool apres = t.IsBent(kCles[i], false);
 			if (milieu == avant) {
 				printf("        %s : la bascule n'a rien change\n", kCles[i]);
 				++fautes;
@@ -178,7 +178,7 @@ namespace {
 		// fautes et NOMME celles qu'elle trouve.
 		int32 pasPlies = 0;
 		for (int32 k = 0; k < kN; ++k)
-			if (t.EstPlie(kCles[k], true) != true) {
+			if (t.IsBent(kCles[k], true) != true) {
 				printf("        %s n'est PAS plie par defaut\n", kCles[k]);
 				++pasPlies;
 			}
@@ -186,14 +186,14 @@ namespace {
 		snprintf(qf, sizeof(qf), "F1 les %d groupes sont plies sans aucun clic (%d faute(s))",
 				 (int)kN, (int)pasPlies);
 		Cas(pasPlies == 0, qf);
-		Cas(t.NbDeplies(true) == 0, "F2 le nombre de blocs DEPLIES au premier affichage vaut 0");
+		Cas(t.CountUnfolded(true) == 0, "F2 le nombre de blocs DEPLIES au premier affichage vaut 0");
 		// Premier clic sur un groupe PLIE par defaut : il doit se DEPLIER, et non
 		// se plier une seconde fois. C'est la faute classique d'une bascule qui
 		// part de l'etat stocke au lieu de l'etat EFFECTIF.
-		t.Basculer(kCles[0], true);
-		Cas(t.EstPlie(kCles[0], true) == false,
+		t.ToggleState(kCles[0], true);
+		Cas(t.IsBent(kCles[0], true) == false,
 			"F3 premier clic sur un groupe plie par defaut -> il se DEPLIE");
-		Cas(t.NbDeplies(true) == 1, "F4 et le compteur de deplies passe a exactement 1");
+		Cas(t.CountUnfolded(true) == 1, "F4 et le compteur de deplies passe a exactement 1");
 	}
 
 	// ── LE DEPASSEMENT SE DIT, il n'est pas ignore ──────────────────────────
@@ -203,7 +203,7 @@ namespace {
 		char k[kFoldKeyCap];
 		for (int32 i = 0; i < kFoldMaxGroups + 5; ++i) {
 			snprintf(k, sizeof(k), "prop.g.g%04d", (int)i);
-			t.Poser(k, true);
+			t.Place_(k, true);
 		}
 		Cas(t.count == kFoldMaxGroups, "D1 la table sature a son plafond, sans le depasser");
 		Cas(t.refuses == 5, "D2 les 5 refus sont COMPTES, pas ignores");

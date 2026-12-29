@@ -233,7 +233,7 @@ namespace nkentseu {
 		// ── Configurer le contexte OpenGL ────────────────────────────────────────
 		NkContextDesc desc;
 #if defined(NKENTSEU_PLATFORM_EMSCRIPTEN)
-		desc.api = NkGraphicsApi::NK_GFX_API_WEBGL;
+		desc.api = NkGraphicsApi::NK_GraphicsApi_WebGL;
 		desc.opengl.majorVersion = 3; // WebGL2 ~ GLES 3.0
 		desc.opengl.minorVersion = 0;
 		desc.opengl.profile = NkGLProfile::NK_GLProfile_ES;
@@ -241,7 +241,7 @@ namespace nkentseu {
 #elif defined(NKENTSEU_PLATFORM_ANDROID) || defined(NKENTSEU_WINDOWING_WAYLAND)
 		desc = NkContextDesc::MakeOpenGLES(3, 0);
 #else
-		desc.api = NkGraphicsApi::NK_GFX_API_OPENGL;
+		desc.api = NkGraphicsApi::NK_GraphicsApi_OpenGL;
 		desc.opengl = NkOpenGLDesc::Desktop46(/*debug=*/true);
 #endif
 		desc.opengl.msaaSamples = 4;
@@ -709,58 +709,58 @@ namespace nkentseu {
 		// Chaîne de fallback : meilleure API → software
 		const NkGraphicsApi chain[] = {
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
-			NkGraphicsApi::NK_GFX_API_DX12,
-			NkGraphicsApi::NK_GFX_API_DX11,
+			NkGraphicsApi::NK_GraphicsApi_DX12,
+			NkGraphicsApi::NK_GraphicsApi_DX11,
 #elif defined(NKENTSEU_PLATFORM_MACOS)
-			NkGraphicsApi::NK_GFX_API_METAL,
+			NkGraphicsApi::NK_GraphicsApi_Metal,
 #elif defined(NKENTSEU_PLATFORM_ANDROID) || defined(NKENTSEU_WINDOWING_WAYLAND)
-			NkGraphicsApi::NK_GFX_API_VULKAN,
-			NkGraphicsApi::NK_GFX_API_OPENGLES,
+			NkGraphicsApi::NK_GraphicsApi_Vulkan,
+			NkGraphicsApi::NK_GraphicsApi_OpenGLES,
 #elif defined(NKENTSEU_PLATFORM_EMSCRIPTEN)
-			NkGraphicsApi::NK_GFX_API_WEBGL,
-			NkGraphicsApi::NK_GFX_API_OPENGLES,
+			NkGraphicsApi::NK_GraphicsApi_WebGL,
+			NkGraphicsApi::NK_GraphicsApi_OpenGLES,
 #else
-			NkGraphicsApi::NK_GFX_API_VULKAN,
-			NkGraphicsApi::NK_GFX_API_OPENGL,
+			NkGraphicsApi::NK_GraphicsApi_Vulkan,
+			NkGraphicsApi::NK_GraphicsApi_OpenGL,
 #endif
-			NkGraphicsApi::NK_GFX_API_SOFTWARE,
+			NkGraphicsApi::NK_GraphicsApi_Software,
 		};
 
 		auto makeDescForApi = [](NkGraphicsApi api) {
 			NkContextDesc d;
 			switch (api) {
-				case NkGraphicsApi::NK_GFX_API_DX12:
+				case NkGraphicsApi::NK_GraphicsApi_DX12:
 					d = NkContextDesc::MakeDirectX12(/*debug=*/true);
 					break;
-				case NkGraphicsApi::NK_GFX_API_DX11:
+				case NkGraphicsApi::NK_GraphicsApi_DX11:
 					d = NkContextDesc::MakeDirectX11(/*debug=*/true);
 					break;
-				case NkGraphicsApi::NK_GFX_API_METAL:
+				case NkGraphicsApi::NK_GraphicsApi_Metal:
 					d = NkContextDesc::MakeMetal();
 					break;
-				case NkGraphicsApi::NK_GFX_API_VULKAN:
+				case NkGraphicsApi::NK_GraphicsApi_Vulkan:
 					d = NkContextDesc::MakeVulkan(/*validation=*/true);
 					break;
-				case NkGraphicsApi::NK_GFX_API_OPENGL:
+				case NkGraphicsApi::NK_GraphicsApi_OpenGL:
 #if defined(NKENTSEU_PLATFORM_ANDROID) || defined(NKENTSEU_WINDOWING_WAYLAND)
 					d = NkContextDesc::MakeOpenGLES(3, 0);
 #else
 					d = NkContextDesc::MakeOpenGL(4, 6, /*debug=*/true);
 #endif
 					break;
-				case NkGraphicsApi::NK_GFX_API_OPENGLES:
+				case NkGraphicsApi::NK_GraphicsApi_OpenGLES:
 					d = NkContextDesc::MakeOpenGLES(3, 0);
 					break;
-				case NkGraphicsApi::NK_GFX_API_WEBGL:
+				case NkGraphicsApi::NK_GraphicsApi_WebGL:
 					d = NkContextDesc::MakeOpenGLES(3, 0);
-					d.api = NkGraphicsApi::NK_GFX_API_WEBGL;
+					d.api = NkGraphicsApi::NK_GraphicsApi_WebGL;
 					d.opengl.runtime.installDebugCallback = false;
 					break;
-				case NkGraphicsApi::NK_GFX_API_SOFTWARE:
+				case NkGraphicsApi::NK_GraphicsApi_Software:
 					d = NkContextDesc::MakeSoftware(/*threaded=*/true);
 					break;
 				default:
-					d.api = NkGraphicsApi::NK_GFX_API_NONE;
+					d.api = NkGraphicsApi::NK_GraphicsApi_None;
 					break;
 			}
 			return d;
@@ -773,7 +773,7 @@ namespace nkentseu {
 				break;
 			}
 		}
-		if (desc.api == NkGraphicsApi::NK_GFX_API_NONE) {
+		if (desc.api == NkGraphicsApi::NK_GraphicsApi_None) {
 			printf("[DemoAuto] No API available!\n");
 			return -1;
 		}
@@ -784,9 +784,9 @@ namespace nkentseu {
 		NkContextFactory::PrepareWindowConfig(desc, cfg);
 		NkWindow window(cfg);
 		auto ctx = NkContextFactory::Create(desc, window);
-		if (!ctx && desc.api != NkGraphicsApi::NK_GFX_API_SOFTWARE) {
+		if (!ctx && desc.api != NkGraphicsApi::NK_GraphicsApi_Software) {
 			printf("[DemoAuto] Failed with %s, falling back to Software\n", NkGraphicsApiName(desc.api));
-			desc = makeDescForApi(NkGraphicsApi::NK_GFX_API_SOFTWARE);
+			desc = makeDescForApi(NkGraphicsApi::NK_GraphicsApi_Software);
 			ctx = NkContextFactory::Create(desc, window);
 		}
 		if (!ctx)
@@ -800,10 +800,10 @@ namespace nkentseu {
 		float time = 0.f;
 		RunLoop(window, ctx.get(), [&](NkIGraphicsContext *activeCtx, float dt) {
 			time += dt;
-			const NkGraphicsApi api = activeCtx ? activeCtx->GetApi() : NkGraphicsApi::NK_GFX_API_NONE;
+			const NkGraphicsApi api = activeCtx ? activeCtx->GetApi() : NkGraphicsApi::NK_GraphicsApi_None;
 
-			if (api == NkGraphicsApi::NK_GFX_API_OPENGL || api == NkGraphicsApi::NK_GFX_API_OPENGLES ||
-				api == NkGraphicsApi::NK_GFX_API_WEBGL) {
+			if (api == NkGraphicsApi::NK_GraphicsApi_OpenGL || api == NkGraphicsApi::NK_GraphicsApi_OpenGLES ||
+				api == NkGraphicsApi::NK_GraphicsApi_WebGL) {
 				const auto surface = window.GetSurfaceDesc();
 				glViewport(0, 0, surface.width, surface.height);
 				const float r = 0.35f + 0.35f * (0.5f + 0.5f * static_cast<float>(std::sin(time * 1.1f)));
@@ -814,7 +814,7 @@ namespace nkentseu {
 				return;
 			}
 
-			if (api == NkGraphicsApi::NK_GFX_API_SOFTWARE) {
+			if (api == NkGraphicsApi::NK_GraphicsApi_Software) {
 				auto *fb = nativecontext::GetSoftwareBackBuffer(activeCtx);
 				if (!fb || !fb->IsValid())
 					return;

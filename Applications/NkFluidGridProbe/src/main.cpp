@@ -42,42 +42,42 @@ using namespace nkentseu::math;
 static int gFailures = 0;
 static int gChecks = 0;
 
-// Le banc du rendu (src/rendu.cpp) partage le meme compteur de rouges.
-void ProbeCheck(bool ok, const char *nom, const char *detail);
+// Le banc du rendu (src/render.cpp) partage le meme compteur de rouges.
+void ProbeCheck(bool ok, const char *name, const char *detail);
 float32 ProbeAbs(float32 v);
-void PalierRendu();
-void PalierFeu();
-void PalierVorticite();
-void EnqueteConfinement();
-void PalierBranchement();
-void PalierGrilleMAC(); // (m1) et (m2) — les deux contrôles de la bascule MAC
-void EnqueteBascule();	  // les deux ENQUÊTES de la bascule (NK_FLUID_MAC=3)
-void PalierAdvectionFlux(); // (f1) le contrôle négatif de l'advection en flux
-void EnqueteLePrix();		// (f2) LE PRIX du donor-cell (NK_FLUID_MAC=4)
-void EnqueteStabilite();	// (f3) LA STABILITÉ, filet coupé (NK_FLUID_MAC=5)
-void EnqueteRuptureFine();	// (g1) la rupture ENCADRÉE par dichotomie (NK_FLUID_MAC=6)
-void EnqueteCibleSousCyclage(); // (g2)+(g3) la courbe, la cible, le NOUVEAU prix (NK_FLUID_MAC=7)
-void EnqueteOrdreSuperieur();	// (h1)+(h3) l'ORDRE SUPÉRIEUR : le prix repayé ? (NK_FLUID_MAC=8)
-void ControleOrdreSuperieur();	// (h2) les trois contrôles de la course complète
-void EnqueteFumeeQuiPese();		  // (i) l'ENQUÊTE, AUCUN verdict (NK_FLUID_MAC=9)
-void EnqueteComptageAnalytique(); // (j1) le comptage À LA MAIN (NK_FLUID_MAC=a)
-void EnqueteComptageChaleur();	  // (k1) le MÊME comptage, sur la CHALEUR (NK_FLUID_MAC=b)
-void EnqueteEchelleDebit();		  // (p2) l'échelle de débit, re-réglage de (e) (NK_FLUID_MAC=c)
-void EnqueteCoutAffichage();	  // (r) marche avec/sans ombres + le transfert (NK_FLUID_MAC=d)
-void EnqueteVentilationPas();	  // (s0) la ventilation du pas par phase (NK_FLUID_MAC=e)
-void PalierVolutes(bool complet); // (n1)(n3)(n2a) toujours ; (n2b) sous NK_FLUID_VOLUTES=1 (PLAN_VOLUTES.md)
-void ImagesDuConfinement(float32 epsilon);
-float32 EpsilonConfinement();
-// LA FUMEE SANS LE FEU (fumee.cpp) -- (f1) la masse, (f2) la montee, (f3) rien
+void StageRender();
+void StageFire();
+void StageVorticity();
+void ProbeConfinement();
+void StageWiring();
+void StageMacGrid(); // (m1) et (m2) — les deux contrôles de la bascule MAC
+void ProbeToggle();	  // les deux ENQUÊTES de la bascule (NK_FLUID_MAC=3)
+void StageFluxAdvection(); // (f1) le contrôle négatif de l'advection en flux
+void ProbeThePrice();		// (f2) LE PRIX du donor-cell (NK_FLUID_MAC=4)
+void ProbeStability();	// (f3) LA STABILITÉ, filet coupé (NK_FLUID_MAC=5)
+void ProbeFineBreak();	// (g1) la rupture ENCADRÉE par dichotomie (NK_FLUID_MAC=6)
+void ProbeSubcyclingTarget(); // (g2)+(g3) la courbe, la cible, le NOUVEAU prix (NK_FLUID_MAC=7)
+void ProbeHigherOrder();	// (h1)+(h3) l'ORDRE SUPÉRIEUR : le prix repayé ? (NK_FLUID_MAC=8)
+void HigherOrderCheck();	// (h2) les trois contrôles de la course complète
+void ProbeHeavySmoke();		  // (i) l'ENQUÊTE, AUCUN verdict (NK_FLUID_MAC=9)
+void ProbeAnalyticCount(); // (j1) le comptage À LA MAIN (NK_FLUID_MAC=a)
+void ProbeHeatCount();	  // (k1) le MÊME comptage, sur la CHALEUR (NK_FLUID_MAC=b)
+void ProbeFlowScale();		  // (p2) l'échelle de débit, re-réglage de (e) (NK_FLUID_MAC=c)
+void ProbeDisplayCost();	  // (r) marche avec/sans ombres + le transfert (NK_FLUID_MAC=d)
+void ProbeStepBreakdown();	  // (s0) la ventilation du pas par phase (NK_FLUID_MAC=e)
+void StageSwirls(bool full); // (n1)(n3)(n2a) toujours ; (n2b) sous NK_FLUID_VOLUTES=1 (PLAN_VOLUTES.md)
+void ConfinementImages(float32 epsilon);
+float32 ConfinementEpsilon();
+// LA FUMEE SANS LE FEU (smoke.cpp) -- (f1) la masse, (f2) la montee, (f3) rien
 // ne brule, (f4) ca se voit ; chacun avec son NEGATIF, plus LE PRIX par image.
-// Mode court : NK_FUMEE=1 -- seul ce palier tourne.
-void PalierFumee();
+// Mode court : NK_PresetEffet2D_Smoke=1 -- seul ce palier tourne.
+void StageSmoke();
 
-static void Check(bool ok, const char *nom, const char *detail) {
+static void Check(bool ok, const char *name, const char *detail) {
 	++gChecks;
 	if (!ok)
 		++gFailures;
-	printf("  [%s] %-52s %s\n", ok ? "VERT" : "ROUGE", nom, detail);
+	printf("  [%s] %-52s %s\n", ok ? "VERT" : "ROUGE", name, detail);
 	fflush(stdout);
 }
 
@@ -85,8 +85,8 @@ static float32 Absf(float32 v) {
 	return v < 0.f ? -v : v;
 }
 
-void ProbeCheck(bool ok, const char *nom, const char *detail) {
-	Check(ok, nom, detail);
+void ProbeCheck(bool ok, const char *name, const char *detail) {
+	Check(ok, name, detail);
 }
 
 float32 ProbeAbs(float32 v) {
@@ -96,7 +96,7 @@ float32 ProbeAbs(float32 v) {
 // =============================================================================
 // 0. CONTRÔLES POSITIFS — calibrer les instruments avant de croire leurs chiffres
 // =============================================================================
-static void ControlesPositifs() {
+static void PositiveControls() {
 	printf("\n=== 0. CONTRÔLES POSITIFS DES INSTRUMENTS ===\n");
 	printf("    Population comptée par TOUS les compteurs : les cellules INTÉRIEURES.\n");
 
@@ -122,17 +122,17 @@ static void ControlesPositifs() {
 		for (uint32 j = 1; j <= g.Ny(); ++j)
 			for (uint32 i = 1; i <= g.Nx(); ++i)
 				d[g.Idx(i, j, k)] = 1.f;
-	const float32 attendu = 512.f * vol;
+	const float32 expected = 512.f * vol;
 	const float32 mesure = g.TotalMass();
-	snprintf(buf, sizeof(buf), "mesuré %.9f, attendu %.9f (512 x %g m^3)", (double)mesure, (double)attendu, (double)vol);
-	Check(Absf(mesure - attendu) <= 1.0e-6f * attendu, "contrôle POSITIF du compteur de masse", buf);
+	snprintf(buf, sizeof(buf), "mesuré %.9f, attendu %.9f (512 x %g m^3)", (double)mesure, (double)expected, (double)vol);
+	Check(Absf(mesure - expected) <= 1.0e-6f * expected, "contrôle POSITIF du compteur de masse", buf);
 
 	// --- contrôle NÉGATIF : la couche de bord ne doit PAS être comptée -------
 	d[g.Idx(0, 1, 1)] = 1000.f;
 	d[g.Idx(g.Nx() + 1, 1, 1)] = 1000.f;
-	const float32 mesure2 = g.TotalMass();
-	snprintf(buf, sizeof(buf), "2000 posés sur le bord : masse %.9f (inchangée)", (double)mesure2);
-	Check(Absf(mesure2 - attendu) <= 1.0e-6f * attendu, "contrôle NÉGATIF : le bord n'est pas compté", buf);
+	const float32 measure2 = g.TotalMass();
+	snprintf(buf, sizeof(buf), "2000 posés sur le bord : masse %.9f (inchangée)", (double)measure2);
+	Check(Absf(measure2 - expected) <= 1.0e-6f * expected, "contrôle NÉGATIF : le bord n'est pas compté", buf);
 
 	// --- compteur de DIVERGENCE : champ analytique u = (a x, 0, 0) -----------
 	// div = a (1/s) -> l'instrument rapporte div*h = a*h (m/s).
@@ -151,10 +151,10 @@ static void ControlesPositifs() {
 	g.Params().advectionEnabled = false;
 	g.Params().buoyancyEnabled = false;
 	g.Step(1.0e-4f);
-	const float32 attenduDiv = a * h;
+	const float32 expectedDiv = a * h;
 	snprintf(buf, sizeof(buf), "mesuré %.6f m/s, attendu a*h = %.6f m/s (a = %g 1/s)", (double)g.Stats().divAfterMean,
-			 (double)attenduDiv, (double)a);
-	Check(Absf(g.Stats().divAfterMean - attenduDiv) <= 0.02f * attenduDiv,
+			 (double)expectedDiv, (double)a);
+	Check(Absf(g.Stats().divAfterMean - expectedDiv) <= 0.02f * expectedDiv,
 		  "contrôle POSITIF du compteur de divergence", buf);
 
 	// --- contrôle NÉGATIF : champ uniforme -> divergence nulle ---------------
@@ -178,8 +178,8 @@ static void ControlesPositifs() {
 
 	// --- contrôle NÉGATIF : grille vide -> pas de barycentre -----------------
 	g.Reset();
-	const bool vide = g.DensityCentroid(c);
-	Check(!vide, "contrôle NÉGATIF du barycentre (grille vide)", "rend false, ne fabrique pas de point");
+	const bool empty = g.DensityCentroid(c);
+	Check(!empty, "contrôle NÉGATIF du barycentre (grille vide)", "rend false, ne fabrique pas de point");
 }
 
 // =============================================================================
@@ -189,13 +189,13 @@ static void ControlesPositifs() {
 // Sans ce tableau, « l'advection semi-lagrangienne perd de la masse » est une
 // phrase, pas une mesure : on ne saurait pas quel correctif nommer.
 // =============================================================================
-static void OrdreDeLaPerte() {
+static void LossOrder() {
 	printf("\n=== ORDRE DE LA PERTE DE MASSE (meme scene, meme duree physique 4,167 s) ===\n");
 	printf("    schema        h (m)   dt        pas    derive de masse   (paroi)\n");
 	const float32 duree = 500.f / 120.f;
 	const float32 dts[2] = {1.f / 120.f, 1.f / 240.f};
 	const float32 hs[2] = {0.03f, 0.045f};
-	const char *noms[3] = {"ordre 1  ", "RK2      ", "RK2+MacC."};
+	const char *names[3] = {"ordre 1  ", "RK2      ", "RK2+MacC."};
 
 	for (uint32 sch = 0; sch < 3; ++sch) {
 		for (uint32 ih = 0; ih < 2; ++ih) {
@@ -215,7 +215,7 @@ static void OrdreDeLaPerte() {
 				const uint32 pas = (uint32)(duree / dts[id] + 0.5f);
 				for (uint32 s2 = 0; s2 < pas; ++s2)
 					g.Step(dts[id]);
-				printf("    %-12s  %.3f   1/%-4.0f s  %5u   %+9.3f %%       (%.1e)\n", noms[sch],
+				printf("    %-12s  %.3f   1/%-4.0f s  %5u   %+9.3f %%       (%.1e)\n", names[sch],
 					   (double)hs[ih], (double)(1.f / dts[id]), pas, (double)((g.TotalMass() - m0) / m0 * 100.f),
 					   (double)g.WallLayerMass());
 				fflush(stdout);
@@ -228,7 +228,7 @@ static void OrdreDeLaPerte() {
 // (a) MASSE + (b) DIVERGENCE — la meme course, boite close
 //     mutation : projection coupee -> (b) doit rougir
 //
-// ATTENTION AU SUJET DE LA MESURE (mesure du 05/09, DiagnosticMasse ci-dessous) :
+// ATTENTION AU SUJET DE LA MESURE (mesure du 05/09, MassDiagnostic ci-dessous) :
 // l'advection semi-lagrangienne n'est PAS conservative AU CONTACT D'UNE PAROI --
 // la cellule du bord advecte son contenu vers la couche fantome, ou rien ne le
 // recupere. Une masse mesuree apres que la fumee a touche le plafond ne mesure
@@ -237,9 +237,9 @@ static void OrdreDeLaPerte() {
 // VIDE. S'il ne l'est pas, le temoin le DIT et se declare hors sujet plutot que
 // de rendre un vert ou un rouge qui ne parlerait pas du solveur.
 // =============================================================================
-static void MasseEtDivergence(bool mutationProjectionCoupee) {
+static void MassAndDivergence(bool mutationProjectionOff) {
 	printf("\n=== %s ===\n",
-		   mutationProjectionCoupee ? "MUTATION 1 : PROJECTION COUPEE (le temoin (b) DOIT rougir)"
+		   mutationProjectionOff ? "MUTATION 1 : PROJECTION COUPEE (le temoin (b) DOIT rougir)"
 									: "(a) MASSE CONSERVEE  +  (b) DIVERGENCE NULLE APRES PROJECTION");
 
 	NkFluidGridParams p;
@@ -250,7 +250,7 @@ static void MasseEtDivergence(bool mutationProjectionCoupee) {
 	p.cellSize = 0.03f; // 20 x 60 x 20 = 24 000 cellules interieures
 	p.densityDissipation = 0.f;
 	p.temperatureDissipation = 0.f;
-	p.projectionEnabled = !mutationProjectionCoupee;
+	p.projectionEnabled = !mutationProjectionOff;
 	p.pressureIterations = 600;
 	p.pressureTolerance = 1.0e-5f; // relatif au residu de depart
 
@@ -265,35 +265,35 @@ static void MasseEtDivergence(bool mutationProjectionCoupee) {
 	// Une bulle chaude et fumee en bas : il FAUT un ecoulement, sinon une masse
 	// conservee ne prouverait que « rien ne bouge » (cas Z du diagnostic).
 	g.EmitSphere({0.f, 0.15f, 0.f}, 0.07f, 1.f, 150.f, 0.f);
-	const float32 masse0 = g.TotalMass();
-	const float32 seuilParoi = 1.0e-4f * masse0; // 0,01 % de la masse initiale
+	const float32 mass0 = g.TotalMass();
+	const float32 wallThreshold = 1.0e-4f * mass0; // 0,01 % de la masse initiale
 
 	const float32 dt = 1.f / 120.f;
 	const uint32 pas = 500;
 	float64 iterSum = 0.0, ratioSum = 0.0, ratioStrictSum = 0.0, msSum = 0.0;
-	float32 ratioMax = 0.f, residuMax = 0.f, paroiMax = 0.f;
-	uint32 capHits = 0, premierContact = 0;
+	float32 ratioMax = 0.f, maxResidual = 0.f, maxWall = 0.f;
+	uint32 capHits = 0, firstContact = 0;
 	for (uint32 s = 0; s < pas; ++s) {
 		g.Step(dt);
 		ratioStrictSum += (float64)g.Stats().divRatioStrict;
-		const float32 paroi = g.WallLayerMass();
-		if (paroi > paroiMax)
-			paroiMax = paroi;
-		if (paroi > seuilParoi && premierContact == 0)
-			premierContact = s + 1;
+		const float32 wall = g.WallLayerMass();
+		if (wall > maxWall)
+			maxWall = wall;
+		if (wall > wallThreshold && firstContact == 0)
+			firstContact = s + 1;
 		iterSum += (float64)g.Stats().pressureIters;
 		ratioSum += (float64)g.Stats().divRatio;
 		msSum += (float64)g.Stats().ms;
 		if (g.Stats().divRatio > ratioMax)
 			ratioMax = g.Stats().divRatio;
-		if (g.Stats().pressureResidual > residuMax)
-			residuMax = g.Stats().pressureResidual;
+		if (g.Stats().pressureResidual > maxResidual)
+			maxResidual = g.Stats().pressureResidual;
 		if (g.Stats().pressureCapHit)
 			++capHits;
 	}
-	const float32 masse1 = g.TotalMass();
-	const float32 derive = (masse0 > 0.f) ? Absf(masse1 - masse0) / masse0 : 1.f;
-	const float32 ratioMoyen = (float32)(ratioSum / (float64)pas);
+	const float32 mass1 = g.TotalMass();
+	const float32 drift = (mass0 > 0.f) ? Absf(mass1 - mass0) / mass0 : 1.f;
+	const float32 meanRatio = (float32)(ratioSum / (float64)pas);
 
 	char buf[400];
 	// =====================================================================
@@ -319,7 +319,7 @@ static void MasseEtDivergence(bool mutationProjectionCoupee) {
 	// CHEMIN. La garde etait verte pour la raison meme qu'elle devait exclure.
 	//
 	// CE QU'ELLE SURVEILLE MAINTENANT, quand le schema est CONSERVATIF :
-	// `AdvectFluxUnePasse` ne parcourt AUCUNE face de paroi (les boucles vont de
+	// `AdvectFluxSinglePass` ne parcourt AUCUNE face de paroi (les boucles vont de
 	// 2 a N sur les faces internes), donc une paroi ne peut NI prendre NI
 	// fabriquer : le contact est inoffensif pour (a). Ce qui affaiblirait (a),
 	// desormais, c'est l'INVERSE — que la fumee n'atteigne JAMAIS la paroi, car
@@ -336,41 +336,41 @@ static void MasseEtDivergence(bool mutationProjectionCoupee) {
 	// `advectFluxConservative` a faux, la paroi redevient un gouffre et la garde
 	// reprend son ancien travail, au mot pres.
 	// =====================================================================
-	if (!mutationProjectionCoupee) {
+	if (!mutationProjectionOff) {
 		if (!p.advectFluxConservative) {
 			snprintf(buf, sizeof(buf),
 					 "masse paroi max %.3e (seuil %.3e), premier contact au pas %u (0 = jamais) -- schema "
 					 "SEMI-LAGRANGIEN : une cellule de bord advecte vers la couche fantome, ou rien ne la "
 					 "recupere, donc un contact DETRUIT de la masse et (a) mesurerait la paroi",
-					 (double)paroiMax, (double)seuilParoi, premierContact);
-			Check(premierContact == 0, "GARDE de (a) : la fumee n'a jamais touche la paroi", buf);
+					 (double)maxWall, (double)wallThreshold, firstContact);
+			Check(firstContact == 0, "GARDE de (a) : la fumee n'a jamais touche la paroi", buf);
 		} else {
 			snprintf(buf, sizeof(buf),
 					 "masse paroi max %.3e (seuil de contact %.3e), premier contact au pas %u sur %u -- et la "
 					 "masse totale derive de %.4f %% MALGRE ce sejour contre la paroi (chiffre publie, juge par "
 					 "(a) et non ici). Schema en FLUX : aucune face de paroi n'est parcourue, une paroi ne peut "
 					 "ni prendre ni fabriquer ; ce qui affaiblirait (a) serait de ne JAMAIS l'atteindre",
-					 (double)paroiMax, (double)seuilParoi, premierContact, pas, (double)(derive * 100.f));
-			Check(premierContact != 0, "GARDE de (a) : la fumee ATTEINT la paroi -- le cas difficile est exerce",
+					 (double)maxWall, (double)wallThreshold, firstContact, pas, (double)(drift * 100.f));
+			Check(firstContact != 0, "GARDE de (a) : la fumee ATTEINT la paroi -- le cas difficile est exerce",
 				  buf);
 		}
 	}
 
-	snprintf(buf, sizeof(buf), "masse %.9f -> %.9f, derive %.4f %% sur %u pas (critere < 1 %%)", (double)masse0,
-			 (double)masse1, (double)(derive * 100.f), pas);
-	if (!mutationProjectionCoupee)
-		Check(derive < 0.01f, "(a) masse conservee, boite close", buf);
+	snprintf(buf, sizeof(buf), "masse %.9f -> %.9f, derive %.4f %% sur %u pas (critere < 1 %%)", (double)mass0,
+			 (double)mass1, (double)(drift * 100.f), pas);
+	if (!mutationProjectionOff)
+		Check(drift < 0.01f, "(a) masse conservee, boite close", buf);
 	else
-		printf("  [note] (a) sous mutation : derive %.4f %%\n", (double)(derive * 100.f));
+		printf("  [note] (a) sous mutation : derive %.4f %%\n", (double)(drift * 100.f));
 
 	const float32 ratioStrict = (float32)(ratioStrictSum / (float64)pas);
 	snprintf(buf, sizeof(buf),
 			 "STRICT %.6f %% sur %u cellules ; TOUT L'INTERIEUR %.6f %% sur %u (max %.4f %%) ; %.1f balayages SOR/pas "
 			 "(omega %.4f), residu %.3e -> %.3e m/s, %u fois la borne",
-			 (double)(ratioStrict * 100.f), g.Stats().cellsStrict, (double)(ratioMoyen * 100.f),
+			 (double)(ratioStrict * 100.f), g.Stats().cellsStrict, (double)(meanRatio * 100.f),
 			 g.Stats().cellsInterior, (double)(ratioMax * 100.f), (double)(iterSum / (float64)pas),
-			 (double)g.Stats().pressureOmega, (double)g.Stats().pressureResidual0, (double)residuMax, capHits);
-	if (!mutationProjectionCoupee)
+			 (double)g.Stats().pressureOmega, (double)g.Stats().pressureResidual0, (double)maxResidual, capHits);
+	if (!mutationProjectionOff)
 		Check(ratioStrict < 0.001f, "(b) |div|*h / |u| < 0,1 % sur l'interieur STRICT", buf);
 	else
 		Check(ratioStrict >= 0.001f, "MUTATION : (b) rougit bien sans projection", buf);
@@ -385,16 +385,16 @@ static void MasseEtDivergence(bool mutationProjectionCoupee) {
 // l'advection seule (vitesse nulle), le transport uniforme, ou l'ecoulement.
 // Ecrit apres avoir vu (a) rougir a 47 % : on mesure, on ne suppose pas.
 // =============================================================================
-static void DiagnosticMasse() {
+static void MassDiagnostic() {
 	printf("\n=== DIAGNOSTIC : d'ou vient la derive de masse ? ===\n");
 	const float32 dt = 1.f / 120.f;
 	const uint32 pas = 500;
 
 	struct Cas {
-			const char *nom;
-			bool vitesseNulle;
-			bool uniforme;
-			bool flottabilite;
+			const char *name;
+			bool zeroSpeed;
+			bool uniform;
+			bool buoyancy;
 			bool projection;
 	};
 	const Cas cas[6] = {
@@ -415,21 +415,21 @@ static void DiagnosticMasse() {
 			p.boundsMax = {0.3f, 1.8f, 0.3f};
 		}
 		p.cellSize = 0.02f;
-		p.buoyancyEnabled = cas[c].flottabilite;
+		p.buoyancyEnabled = cas[c].buoyancy;
 		p.projectionEnabled = cas[c].projection;
 		p.pressureTolerance = 1.0e-4f;
 		NkFluidGrid g;
 		g.Init(p);
 		g.EmitSphere({0.f, (c == 1) ? 0.25f : 0.15f, 0.f}, (c == 5) ? 0.07f : 0.06f, 1.f,
-					 cas[c].flottabilite ? 150.f : 0.f, 0.f);
+					 cas[c].buoyancy ? 150.f : 0.f, 0.f);
 		const float32 m0 = g.TotalMass();
 		for (uint32 s = 0; s < pas; ++s) {
-			if (cas[c].uniforme)
+			if (cas[c].uniform)
 				g.SetUniformVelocity({(c == 1) ? 0.02f : 0.5f, 0.f, 0.f});
 			g.Step(dt);
 		}
 		const float32 m1 = g.TotalMass();
-		printf("    %-44s masse %.9f -> %.9f, derive %+8.4f %%  (paroi %.2e, |div|*h %.2e)\n", cas[c].nom, (double)m0,
+		printf("    %-44s masse %.9f -> %.9f, derive %+8.4f %%  (paroi %.2e, |div|*h %.2e)\n", cas[c].name, (double)m0,
 			   (double)m1, (double)((m1 - m0) / m0 * 100.f), (double)g.WallLayerMass(),
 			   (double)g.Stats().divAfterMean);
 		fflush(stdout);
@@ -443,7 +443,7 @@ static void DiagnosticMasse() {
 // on regarde si le residu descend encore. Sans ce tableau, « il faudrait un
 // meilleur solveur » serait une opinion.
 // =============================================================================
-void PlancherDuSolveur(float32 epsilon) {
+void SolverFloor(float32 epsilon) {
 	printf("\n=== PLANCHER DU SOLVEUR DE PRESSION (memes 40 pas, grille allegee, epsilon = %.1f) ===\n",
 		   (double)epsilon);
 	printf("    borne   tolerance   balayages/pas   residu final   |div|*h/|u| moyen\n");
@@ -461,19 +461,19 @@ void PlancherDuSolveur(float32 epsilon) {
 		NkFluidGrid g;
 		g.Init(p);
 		g.EmitSphere({0.f, 0.15f, 0.f}, 0.08f, 1.f, 150.f, 0.f);
-		float64 iters = 0.0, ratio = 0.0, strict = 0.0, residu = 0.0;
+		float64 iters = 0.0, ratio = 0.0, strict = 0.0, residual = 0.0;
 		uint32 caps = 0;
 		for (uint32 s2 = 0; s2 < 40; ++s2) {
 			g.Step(1.f / 120.f);
 			iters += (float64)g.Stats().pressureIters;
 			ratio += (float64)g.Stats().divRatio;
 			strict += (float64)g.Stats().divRatioStrict;
-			residu += (float64)g.Stats().pressureResidual;
+			residual += (float64)g.Stats().pressureResidual;
 			if (g.Stats().pressureCapHit)
 				++caps;
 		}
 		printf("    %5u   %.0e      %9.1f       %.3e      strict %.6f %% / tout %.6f %%  (%u fois la borne)\n",
-			   bornes[c], (double)tols[c], (double)(iters / 40.0), (double)(residu / 40.0),
+			   bornes[c], (double)tols[c], (double)(iters / 40.0), (double)(residual / 40.0),
 			   (double)(strict / 40.0 * 100.0), (double)(ratio / 40.0 * 100.0), caps);
 		fflush(stdout);
 	}
@@ -482,7 +482,7 @@ void PlancherDuSolveur(float32 epsilon) {
 // =============================================================================
 // (c) FLOTTABILITÉ contre Boussinesq / Archimède
 // =============================================================================
-static void Flottabilite() {
+static void Buoyancy() {
 	printf("\n=== (c) FLOTTABILITÉ — Boussinesq : a = g (T - T_amb) / T_amb ===\n");
 	printf("    Fedkiw, Stam & Jensen, « Visual Simulation of Smoke », SIGGRAPH 2001, eq. (8).\n");
 
@@ -508,13 +508,13 @@ static void Flottabilite() {
 	for (uint32 s = 0; s < pas; ++s)
 		g.Step(dt);
 	const float32 t = dt * (float32)pas;
-	const float32 attendu = (p.gravity * dT / p.ambientTemperature) * t; // a * t
+	const float32 expected = (p.gravity * dT / p.ambientTemperature) * t; // a * t
 	const float32 mesure = g.HotVerticalVelocity();
-	const float32 ecart = Absf(mesure - attendu) / attendu;
+	const float32 gap = Absf(mesure - expected) / expected;
 	char buf[320];
 	snprintf(buf, sizeof(buf), "v mesurée %.6f m/s, attendue g*ΔT/T_amb*t = %.6f m/s (ΔT = %g K, t = %g s) — écart %.4f %%",
-			 (double)mesure, (double)attendu, (double)dT, (double)t, (double)(ecart * 100.f));
-	Check(ecart < 0.01f, "(c1) accélération = Archimède/Boussinesq (< 1 %)", buf);
+			 (double)mesure, (double)expected, (double)dT, (double)t, (double)(gap * 100.f));
+	Check(gap < 0.01f, "(c1) accélération = Archimède/Boussinesq (< 1 %)", buf);
 
 	// --- c2 : le solveur COMPLET — la bulle chaude monte --------------------
 	NkFluidGridParams q = p;
@@ -553,8 +553,8 @@ static void Flottabilite() {
 // (d) TRANSPORT — un champ porté par une vitesse uniforme arrive au bon endroit
 //     mutation : advection coupée -> doit rougir
 // =============================================================================
-static void Transport(bool mutationAdvectionCoupee) {
-	printf("\n=== %s ===\n", mutationAdvectionCoupee ? "MUTATION 2 : ADVECTION COUPÉE (le témoin (d) DOIT rougir)"
+static void Transport(bool mutationAdvectionOff) {
+	printf("\n=== %s ===\n", mutationAdvectionOff ? "MUTATION 2 : ADVECTION COUPÉE (le témoin (d) DOIT rougir)"
 													 : "(d) TRANSPORT SEMI-LAGRANGIEN");
 
 	NkFluidGridParams p;
@@ -563,7 +563,7 @@ static void Transport(bool mutationAdvectionCoupee) {
 	p.cellSize = 0.02f; // 50 x 25 x 25
 	p.projectionEnabled = false; // la vitesse uniforme est déjà à divergence nulle
 	p.buoyancyEnabled = false;
-	p.advectionEnabled = !mutationAdvectionCoupee;
+	p.advectionEnabled = !mutationAdvectionOff;
 	NkFluidGrid g;
 	if (!g.Init(p)) {
 		Check(false, "Init (d)", "Init a rendu false");
@@ -583,23 +583,23 @@ static void Transport(bool mutationAdvectionCoupee) {
 	}
 	NkVec3f c1;
 	g.DensityCentroid(c1);
-	const float32 attendu = vitesse.x * dt * (float32)pas;
+	const float32 expected = vitesse.x * dt * (float32)pas;
 	const float32 mesure = c1.x - c0.x;
-	const float32 erreurCellules = Absf(mesure - attendu) / p.cellSize;
+	const float32 cellError = Absf(mesure - expected) / p.cellSize;
 
 	char buf[320];
 	snprintf(buf, sizeof(buf), "x %.4f -> %.4f m : déplacement %.4f m, attendu %.4f m, erreur %.3f cellule",
-			 (double)c0.x, (double)c1.x, (double)mesure, (double)attendu, (double)erreurCellules);
-	if (!mutationAdvectionCoupee)
-		Check(erreurCellules < 1.f, "(d) arrivé au bon endroit (± 1 cellule)", buf);
+			 (double)c0.x, (double)c1.x, (double)mesure, (double)expected, (double)cellError);
+	if (!mutationAdvectionOff)
+		Check(cellError < 1.f, "(d) arrivé au bon endroit (± 1 cellule)", buf);
 	else
-		Check(erreurCellules >= 1.f, "MUTATION : (d) rougit bien sans advection", buf);
+		Check(cellError >= 1.f, "MUTATION : (d) rougit bien sans advection", buf);
 }
 
 // =============================================================================
 // (e) 10 s sans NaN ni explosion, source continue
 // =============================================================================
-static void DixSecondes() {
+static void TenSeconds() {
 	printf("\n=== (e) 10 s DE PANACHE, SOURCE CONTINUE ===\n");
 	NkFluidGridParams p;
 	p.boundsMin = {-0.25f, 0.f, -0.25f};
@@ -656,9 +656,9 @@ int main(int argc, char **argv) {
 	// Mode FUMEE : seul le palier de la fumee sans le feu tourne. Il ne remplace
 	// pas la course complete et ne rend aucun verdict sur le reste du solveur --
 	// il repond a UNE question : un panache monte-t-il sans que rien ne brule.
-	const char *fumee = ::nkentseu::env::GetEnvVar("NK_FUMEE");
-	if (fumee != nullptr && fumee[0] == '1') {
-		PalierFumee();
+	const char *smoke = ::nkentseu::env::GetEnvVar("NK_FUMEE");
+	if (smoke != nullptr && smoke[0] == '1') {
+		StageSmoke();
 		printf("\n=============================================================\n");
 		printf("BILAN (mode NK_FUMEE=1, LA FUMEE SANS LE FEU) : %d controles, %d ROUGES\n", gChecks,
 			   gFailures);
@@ -670,7 +670,7 @@ int main(int argc, char **argv) {
 	// enquete de parametre, pas un temoin -- elle ne rend aucun verdict.
 	const char *sweep = ::nkentseu::env::GetEnvVar("NK_FLUID_SWEEP");
 	if (sweep != nullptr && sweep[0] == '1') {
-		EnqueteConfinement();
+		ProbeConfinement();
 		return 0;
 	}
 
@@ -687,9 +687,9 @@ int main(int argc, char **argv) {
 	// son cout ne doit pas s'ajouter aux ~15 minutes de la course complete. Les
 	// controles de l'instrument, (n1), (n3) et (n2a) sont aussi joues par la course
 	// complete, pour que l'instrument reste garde.
-	const char *volutes = ::nkentseu::env::GetEnvVar("NK_FLUID_VOLUTES");
-	if (volutes != nullptr && volutes[0] == '1') {
-		PalierVolutes(true);
+	const char *swirls = ::nkentseu::env::GetEnvVar("NK_FLUID_VOLUTES");
+	if (swirls != nullptr && swirls[0] == '1') {
+		StageSwirls(true);
 		printf("\n=============================================================\n");
 		printf("BILAN (mode NK_FLUID_VOLUTES=1, boite ou schema) : %d controles, %d ROUGES\n", gChecks, gFailures);
 		printf("=============================================================\n");
@@ -702,7 +702,7 @@ int main(int argc, char **argv) {
 	// departager un effet de BORD d'un defaut de SCHEMA. Une question posee a une
 	// seule resolution ne peut pas trancher entre les deux.
 	if (mac != nullptr && mac[0] == '3') {
-		EnqueteBascule();
+		ProbeToggle();
 		return 0;
 	}
 	// NK_FLUID_MAC=4 : (f2) LE PRIX du donor-cell, mesure sur le PREMIER ORDRE NU
@@ -711,7 +711,7 @@ int main(int argc, char **argv) {
 	// sous-cyclage change la diffusion effective. Les planchers sont ceux du § 2 du
 	// plan, ecrits AVANT la mesure et jamais deplaces depuis.
 	if (mac != nullptr && mac[0] == '4') {
-		EnqueteLePrix();
+		ProbeThePrice();
 		printf("\n=============================================================\n");
 		printf("BILAN (mode NK_FLUID_MAC=4, (f2) LE PRIX) : %d controles, %d ROUGES\n", gChecks, gFailures);
 		printf("=============================================================\n");
@@ -725,7 +725,7 @@ int main(int argc, char **argv) {
 	// ⚠️ Le detecteur n'est PAS la masse : le donor-cell reste conservatif MEME
 	// instable. C'est la DENSITE NEGATIVE qui trahit la perte de monotonie.
 	if (mac != nullptr && mac[0] == '5') {
-		EnqueteStabilite();
+		ProbeStability();
 		printf("\n=============================================================\n");
 		printf("BILAN (mode NK_FLUID_MAC=5, (f3) LA STABILITE) : %d controles, %d ROUGES\n", gChecks, gFailures);
 		printf("=============================================================\n");
@@ -740,7 +740,7 @@ int main(int argc, char **argv) {
 	// filet) et masse ECARTEE comme detecteur (le donor-cell reste conservatif meme
 	// instable) -- c'est la DENSITE NEGATIVE qui juge.
 	if (mac != nullptr && mac[0] == '6') {
-		EnqueteRuptureFine();
+		ProbeFineBreak();
 		printf("\n=============================================================\n");
 		printf("BILAN (mode NK_FLUID_MAC=6, (g1) LA RUPTURE ENCADREE) : %d controles, %d ROUGES\n", gChecks,
 			   gFailures);
@@ -754,7 +754,7 @@ int main(int argc, char **argv) {
 	// par axe au lieu de la somme des flux sortants, donc SURESTIME. La rupture est
 	// ENCADREE entre 1,2433 et 1,2436, PAS a 1,0.
 	if (mac != nullptr && mac[0] == '7') {
-		EnqueteCibleSousCyclage();
+		ProbeSubcyclingTarget();
 		printf("\n=============================================================\n");
 		printf("BILAN (mode NK_FLUID_MAC=7, (g2)+(g3) LA CIBLE) : %d controles, %d ROUGES\n", gChecks, gFailures);
 		printf("=============================================================\n");
@@ -768,7 +768,7 @@ int main(int argc, char **argv) {
 	// schéma SANS limiteur : il est FAUX exprès, c'est le témoin qui prouve que le
 	// détecteur de densité négative sait rendre autre chose que zéro.
 	if (mac != nullptr && mac[0] == '8') {
-		EnqueteOrdreSuperieur();
+		ProbeHigherOrder();
 		printf("\n=============================================================\n");
 		printf("BILAN (mode NK_FLUID_MAC=8, (h) L'ORDRE SUPERIEUR) : %d controles, %d ROUGES\n", gChecks,
 			   gFailures);
@@ -782,7 +782,7 @@ int main(int argc, char **argv) {
 	// Cette enquête va voir du côté du PREMIER terme de l'équation (8) de Fedkiw —
 	// celui qui fait PESER la fumée, et dont le semi-lagrangien perd 43 %.
 	if (mac != nullptr && mac[0] == '9') {
-		EnqueteFumeeQuiPese();
+		ProbeHeavySmoke();
 		return 0;
 	}
 	// NK_FLUID_MAC=a : (j1) LE COMPTAGE ANALYTIQUE. Il transforme en FAIT la
@@ -818,7 +818,7 @@ int main(int argc, char **argv) {
 	// ⚠️ Sa garde (s0g) verifie que la somme des parts vaut le total a 2 % pres :
 	// si une phase echappe au comptage, aucun pourcentage n'est lisible.
 	if (mac != nullptr && mac[0] == 'e') {
-		EnqueteVentilationPas();
+		ProbeStepBreakdown();
 		printf("\n=============================================================\n");
 		printf("BILAN (mode NK_FLUID_MAC=e, (s0) LA VENTILATION DU PAS) : %d controles, %d ROUGES\n", gChecks,
 			   gFailures);
@@ -826,7 +826,7 @@ int main(int argc, char **argv) {
 		return gFailures == 0 ? 0 : 1;
 	}
 	if (mac != nullptr && mac[0] == 'd') {
-		EnqueteCoutAffichage();
+		ProbeDisplayCost();
 		printf("\n=============================================================\n");
 		printf("BILAN (mode NK_FLUID_MAC=d, (r) LE COUT D AFFICHAGE) : %d controles, %d ROUGES\n", gChecks,
 			   gFailures);
@@ -834,7 +834,7 @@ int main(int argc, char **argv) {
 		return gFailures == 0 ? 0 : 1;
 	}
 	if (mac != nullptr && mac[0] == 'c') {
-		EnqueteEchelleDebit();
+		ProbeFlowScale();
 		printf("\n=============================================================\n");
 		printf("BILAN (mode NK_FLUID_MAC=c, (p2) L ECHELLE DE DEBIT) : %d controles, %d ROUGES\n", gChecks,
 			   gFailures);
@@ -842,14 +842,14 @@ int main(int argc, char **argv) {
 		return gFailures == 0 ? 0 : 1;
 	}
 	if (mac != nullptr && mac[0] == 'b') {
-		EnqueteComptageChaleur();
+		ProbeHeatCount();
 		printf("\n=============================================================\n");
 		printf("BILAN (mode NK_FLUID_MAC=b, (k1) LA CHALEUR) : %d controles, %d ROUGES\n", gChecks, gFailures);
 		printf("=============================================================\n");
 		return gFailures == 0 ? 0 : 1;
 	}
 	if (mac != nullptr && mac[0] == 'a') {
-		EnqueteComptageAnalytique();
+		ProbeAnalyticCount();
 		printf("\n=============================================================\n");
 		printf("BILAN (mode NK_FLUID_MAC=a, (j1) LE COMPTAGE ANALYTIQUE) : %d controles, %d ROUGES\n", gChecks,
 			   gFailures);
@@ -857,9 +857,9 @@ int main(int argc, char **argv) {
 		return gFailures == 0 ? 0 : 1;
 	}
 	if (mac != nullptr && (mac[0] == '1' || mac[0] == '2')) {
-		ControlesPositifs();
-		PalierGrilleMAC();
-		PalierAdvectionFlux();
+		PositiveControls();
+		StageMacGrid();
+		StageFluxAdvection();
 		// NK_FLUID_MAC=2 : le JALON LE PLUS COURT -- seuls (m1), (m2) et (f1)
 		// tournent, en quelques secondes. Il repond a des questions de SCHEMA, sur
 		// des champs analytiques : le stockage sur les FACES est-il pose, la
@@ -868,8 +868,8 @@ int main(int argc, char **argv) {
 		// critere decisif du § 1 -- pour celui-la il faut NK_FLUID_MAC=1, et pour un
 		// verdict, la course complete.
 		if (mac[0] == '1') {
-			MasseEtDivergence(false);
-			PlancherDuSolveur(0.f);
+			MassAndDivergence(false);
+			SolverFloor(0.f);
 		}
 		printf("\n=============================================================\n");
 		printf("BILAN (mode NK_FLUID_MAC, PARTIEL — pas un verdict) : %d controles, %d ROUGES\n", gChecks, gFailures);
@@ -877,42 +877,42 @@ int main(int argc, char **argv) {
 		return gFailures == 0 ? 0 : 1;
 	}
 
-	ControlesPositifs();
+	PositiveControls();
 	// (m1) et (m2) : les deux controles de la BASCULE MAC. Ils sont ROUGES tant que
 	// la grille est COLOCALISEE, et c'est exactement leur raison d'etre -- un temoin
 	// qui naitrait vert le jour de la bascule ne dirait pas s'il juge la bascule ou
 	// s'il juge que « ca compile ». Voir PLAN_GRILLE_MAC.md, § 2 et § 4.
-	PalierGrilleMAC();
+	StageMacGrid();
 	// (f1) le controle negatif de l'ADVECTION CONSERVATIVE EN FLUX. ROUGE tant que
 	// l'advection reste semi-lagrangienne : elle n'a AUCUN bilan. Un schema en flux
 	// est conservatif par construction et doit le faire verdir au PREMIER jet.
 	// Voir PLAN_ADVECTION_FLUX.md, § 1.
-	PalierAdvectionFlux();
+	StageFluxAdvection();
 	// Les deux ENQUETES (six regimes de masse, table des schemas) coutent a elles
 	// seules plus que tous les temoins reunis : elles tournent sous NK_FLUID_DIAG=1.
 	// Ce ne sont pas des temoins -- ce sont les mesures qui ont DESIGNE la cause de
 	// la perte de masse, et elles restent rejouables telles quelles.
 	const char *diag = ::nkentseu::env::GetEnvVar("NK_FLUID_DIAG");
 	if (diag != nullptr && diag[0] == '1') {
-		DiagnosticMasse();
-		OrdreDeLaPerte();
-		EnqueteConfinement();
+		MassDiagnostic();
+		LossOrder();
+		ProbeConfinement();
 	} else {
 		printf("\n(les deux enquetes de masse ne tournent que sous NK_FLUID_DIAG=1)\n");
 	}
-	MasseEtDivergence(false);
-	PlancherDuSolveur(0.f);
-	Flottabilite();
+	MassAndDivergence(false);
+	SolverFloor(0.f);
+	Buoyancy();
 	Transport(false);
-	DixSecondes();
-	PalierRendu();
-	PalierFumee(); // la fumee sans le feu, AVANT le feu : c'est l'ordre du canal
-	PalierFeu();
-	PalierVorticite();
-	PalierBranchement();
-	PalierVolutes(false); // sans (n2b) : son cout est celui du mode NK_FLUID_VOLUTES=1
-	ImagesDuConfinement(EpsilonConfinement());
-	MasseEtDivergence(true); // mutation 1
+	TenSeconds();
+	StageRender();
+	StageSmoke(); // la fumee sans le feu, AVANT le feu : c'est l'ordre du canal
+	StageFire();
+	StageVorticity();
+	StageWiring();
+	StageSwirls(false); // sans (n2b) : son cout est celui du mode NK_FLUID_VOLUTES=1
+	ConfinementImages(ConfinementEpsilon());
+	MassAndDivergence(true); // mutation 1
 	Transport(true);		 // mutation 2
 
 	printf("\n=============================================================\n");

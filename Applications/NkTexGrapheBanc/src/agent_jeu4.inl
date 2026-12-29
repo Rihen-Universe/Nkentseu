@@ -10,7 +10,7 @@
 
 struct Jeu4 {
 		const char *depart;	 ///< une matière de la bibliothèque, ou vide : l'accueil
-		const char *avant;	 ///< des commandes jouées d'abord, comme à la main
+		const char *before;	 ///< des commandes jouées d'abord, comme à la main
 		const char *phrases; ///< les messages, séparés par ||
 		const char *oeil;	 ///< ce qu'une personne doit voir et lire
 };

@@ -536,7 +536,7 @@ int nkmain(const NkEntryState & /*state*/) {
 	}
 
 	NkDeviceInitInfo di;
-	di.api = NkGraphicsApi::NK_GFX_API_OPENGL;
+	di.api = NkGraphicsApi::NK_GraphicsApi_OpenGL;
 	di.surface = window.GetSurfaceDesc();
 	di.width = window.GetSize().width;
 	di.height = window.GetSize().height;
@@ -601,19 +601,19 @@ int nkmain(const NkEntryState & /*state*/) {
 	});
 	ev.AddEventCallback<NkKeyPressEvent>([&](NkKeyPressEvent *e) {
 		switch (e->GetKey()) {
-			case NkKey::NK_ESCAPE:
+			case NkKey::NK_Key_Escape:
 				running = false;
 				break;
-			case NkKey::NK_NUMPAD_ADD:
+			case NkKey::NK_Key_Numpad_Add:
 				userScale = userScale + 0.1f > 4.f ? 4.f : userScale + 0.1f;
 				break;
-			case NkKey::NK_NUMPAD_SUB:
+			case NkKey::NK_Key_Numpad_Sub:
 				userScale = userScale - 0.1f < 0.25f ? 0.25f : userScale - 0.1f;
 				break;
-			case NkKey::NK_R:
+			case NkKey::NK_Key_R:
 				userScale = 1.f;
 				break;
-			case NkKey::NK_S:
+			case NkKey::NK_Key_S:
 				showStats = !showStats;
 				break;
 			default:

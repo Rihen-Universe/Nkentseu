@@ -236,17 +236,17 @@ int main(int argc, char **argv) {
 	// WS_POPUP, detruite au Shutdown). Ce n'est pas moi qui l'ouvre et je ne la ferme
 	// pas a la main -- mais je ne pretendrai pas que zero fenetre a ete creee.
 	const char *envApi = getenv("NK_TEMPOREL_API");
-	NkGraphicsApi apiVoulue = NkGraphicsApi::NK_GFX_API_DX11;
+	NkGraphicsApi apiVoulue = NkGraphicsApi::NK_GraphicsApi_DX11;
 	const char *nomApi = "DX11";
 	if (envApi && envApi[0]) {
 		if (strcmp(envApi, "gl") == 0) {
-			apiVoulue = NkGraphicsApi::NK_GFX_API_OPENGL;
+			apiVoulue = NkGraphicsApi::NK_GraphicsApi_OpenGL;
 			nomApi = "OpenGL";
 		} else if (strcmp(envApi, "vk") == 0) {
-			apiVoulue = NkGraphicsApi::NK_GFX_API_VULKAN;
+			apiVoulue = NkGraphicsApi::NK_GraphicsApi_Vulkan;
 			nomApi = "Vulkan";
 		} else if (strcmp(envApi, "dx12") == 0) {
-			apiVoulue = NkGraphicsApi::NK_GFX_API_DX12;
+			apiVoulue = NkGraphicsApi::NK_GraphicsApi_DX12;
 			nomApi = "DX12";
 		} else if (strcmp(envApi, "dx11") != 0) {
 			printf("[ECHEC] NK_TEMPOREL_API inconnu : %s (dx11|dx12|gl|vk)\n", envApi);

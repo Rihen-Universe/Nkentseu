@@ -2,7 +2,7 @@
 // @File    Applications/NKCharacterStudio/src/NKCharacterStudio/NkCsRig.h
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
-// Le rig de chaque identite (06/12/2026, nkcharacter-modele-4). Sans la bibliotheque standard (regle de Rodolf).
+// Le rig de chaque identite (06/12/2026). Sans la bibliotheque standard (regle de Rodolf).
 //
 //  CAUSE MESUREE (rig_proto.py, criteres_rig.json) : sous les poids MakeHuman bruts, la flexion de hanche etire une
 //  arete de 4 a 5 mm de l'entrejambe de x4,13 (neutre) a x5,1 - x7,7 (corps masculins) : la part de la cuisse saute de
@@ -31,10 +31,10 @@ namespace nkentseu {
 		/// v2 : la pente de poids (par METRE) au-dela de laquelle un sommet est lisse ; ailleurs les poids ne bougent pas
 		/// (la v1, partout, faisait monter les retournees du genou et changeait la part loin de l'articulation).
 		constexpr float64 kNkCsRigPente = 10.0;
-		/// (06/12, nkcharacter-modele-5) Le skinning du validateur : 0 lineaire, 1 quaternions duaux (DQS), 2 mixte (la
+		/// (06/12) Le skinning du validateur : 0 lineaire, 1 quaternions duaux (DQS), 2 mixte (la
 		/// moitie DQS sur les os du genou et du coude). Les trois voies sont mesurees sur criteres_rig.json ; la meilleure
 		/// devient le defaut, les autres restent sous NK_CS_RIG_MODE (mutation de retour).
-		/// (23/12, nkcharacter-modele-15, lot -16i) 4 : la voie « epaule » (DQS sur clavicule, omoplate, humerus), adoptee
+		/// (23/12, lot -16i) 4 : la voie « epaule » (DQS sur clavicule, omoplate, humerus), adoptee
 		/// par Rodolf le 23/12 sur la planche avant160 (r3d) ; ancien, garde : 0 (lineaire). NK_CS_RIG_DEFAUT_B9=1 rend
 		/// tout l'ancien defaut (b9) pour les comparaisons.
 		// ancien : constexpr int32 kNkCsRigMode = 0;
@@ -42,11 +42,11 @@ namespace nkentseu {
 		/// (23/12, lot -16i) La part du DQS sur les os de l'epaule dans la voie « epaule » (r3d : 0,5) ; ancien, garde : 1
 		/// (la valeur ecrite dans le validateur, NK_CS_RIG_EPAULE_DQS).
 		constexpr float64 kNkCsRigEpauleDqs = 0.5;
-		/// (06/12, nkcharacter-modele-6) Le rythme scapulo-humeral : la part de l'elevation du bras, au-dela de
+		/// (06/12) Le rythme scapulo-humeral : la part de l'elevation du bras, au-dela de
 		/// max(30 deg, angle du repos), prise par la ceinture (clavicule et omoplate) ; 0 : la ceinture ne bouge pas
 		/// (l'etat juge par Rodolf le 06/12). Anatomie : environ 1/3 (2 deg gleno-humeraux pour 1 scapulo-thoracique).
 		/// NK_CS_RIG_RYTHME=<k> le remplace (mutation de retour).
-		/// (06/12, nkcharacter-modele-7) 1/3 retenu (mesure_bras.py, rig_m7 : montee du dessus de l'epaule a 160 deg cote
+		/// (06/12) 1/3 retenu (mesure_bras.py, rig_m7 : montee du dessus de l'epaule a 160 deg cote
 		/// -2,76 -> -0,70 cm, retournees locales 28 -> 13 poses rouges, auto-intersections 27 -> 7) ; l'ancienne valeur,
 		/// gardee : 0.0 (ceinture immobile, l'etat juge ROUGE par Rodolf).
 		constexpr float64 kNkCsRigRythme = 1.0 / 3.0;
@@ -72,21 +72,21 @@ namespace nkentseu {
 		constexpr float64 kNkCsRigEpauleVol = 1.0;
 		constexpr float64 kNkCsRigEpauleVolR = 0.20;
 		constexpr int32 kNkCsRigEpauleVolDevant = 1;
-		/// (06/12, nkcharacter-modele-7) L'articulation d'aide de l'epaule (voir NkCsValidateur.cpp) : la part du poids de
+		/// (06/12) L'articulation d'aide de l'epaule (voir NkCsValidateur.cpp) : la part du poids de
 		/// la zone de transition ceinture / humerus portee par une aide qui tourne de la moitie de l'humerus. 0 : sans
 		/// aide (mutation de retour, NK_CS_RIG_AIDE=0).
 		constexpr float64 kNkCsRigAide = 1.0;
-		/// (06/12, nkcharacter-modele-8) LE CHEMIN DU BRAS LEVE (defaut D5 : devant, la main finissait au front). 1 : le
+		/// (06/12) LE CHEMIN DU BRAS LEVE (defaut D5 : devant, la main finissait au front). 1 : le
 		/// chemin anatomique, le bras pend (rotation minimale vers le bas) puis se leve autour de l'axe du plan vise
 		/// (lateral devant, antero-posterieur sur le cote) ; 0 : la rotation minimale depuis le repos en A (mutation de
 		/// retour, NK_CS_RIG_CHEMIN=0), qui tord l'humerus vers le dedans (paradoxe de Codman).
 		constexpr float64 kNkCsRigChemin = 1.0;
-		/// (06/12, nkcharacter-modele-8) L'ARTICULATION DE TORSION DU BRAS : la part de la torsion humerale que garde
+		/// (06/12) L'ARTICULATION DE TORSION DU BRAS : la part de la torsion humerale que garde
 		/// upperarm01 (la racine, dans la zone de l'epaule) ; upperarm02 prend le reste autour du meme axe, si bien que le
 		/// coude et la main finissent au meme endroit. 1 : toute la torsion a la racine (mutation de retour,
 		/// NK_CS_RIG_TORSION_HAUT=1).
 		constexpr float64 kNkCsRigTorsionHaut = 0.5;
-		/// (06/12, nkcharacter-modele-9) LE TRAPEZE SUIT LA CLAVICULE : pour un sommet deja pondere par une clavicule, la
+		/// (06/12) LE TRAPEZE SUIT LA CLAVICULE : pour un sommet deja pondere par une clavicule, la
 		/// part du poids du cou et du dos (neck01, neck02, spine01) qui passe a cette clavicule, multipliee par
 		/// min(1, part de la clavicule / 0,25). Au repos rien ne change ; bras leve, le dessus de l'epaule monte avec la
 		/// ceinture (verdict de Rodolf, photos : l'epaule monte vers l'oreille). 0 : la mutation de retour
@@ -94,18 +94,18 @@ namespace nkentseu {
 		/// (06/12, 21 h 15) Mis a 0 (ETAIT 0,6, jamais mesure) : ordre du coordinateur apres le verdict de Rodolf
 		/// (« rien n'est mieux ») : on arrete les reglages de poids. Le code reste, essai possible par NK_CS_RIG_TRAPEZE.
 		constexpr float64 kNkCsRigTrapeze = 0.0;
-		/// (06/12, nkcharacter-modele-10) LES POIDS DE L'EPAULE PAR DIFFUSION DE CHALEUR (Baran et Popovic 2007, « bone
+		/// (06/12) LES POIDS DE L'EPAULE PAR DIFFUSION DE CHALEUR (Baran et Popovic 2007, « bone
 		/// heat ») : verdict de Rodolf, « le skinning n'est pas correct ». Les poids lisses diffusent sur la SURFACE : par
 		/// la peau de l'aisselle, le flanc recoit du bras. Ici, dans la zone de l'epaule, chaque sommet est attache a l'os
 		/// le plus proche QU'IL VOIT (le segment vers l'os ne sort pas du corps), H = c / d^2, puis (L + H) w = H p
 		/// (L : laplacien 1/l^2 des aretes ; hors de la zone, les poids lisses tiennent le bord). La valeur est c ;
 		/// 0 : sans (la mutation de retour, NK_CS_RIG_CHALEUR=0).
 		constexpr float64 kNkCsRigChaleur = 0.0;
-		/// (06/12, nkcharacter-modele-10) LE COUDE TENDU dans le jeu du bras leve (ordre du coordinateur : les photos
+		/// (06/12) LE COUDE TENDU dans le jeu du bras leve (ordre du coordinateur : les photos
 		/// montrent des bras tendus ; le coude du repos est flechi de 38 a 47 deg). 1 : l'avant-bras est aligne sur
 		/// l'humerus (rotation minimale autour du coude) ; 0 : le coude du repos (la mutation de retour, NK_CS_RIG_COUDE=0).
 		constexpr int32 kNkCsRigCoude = 0;
-		/// (07/12, nkcharacter-modele-12) LES FORMES CORRECTRICES DE L'EPAULE ET DE L'AISSELLE (voir CorrEpaule dans
+		/// (07/12) LES FORMES CORRECTRICES DE L'EPAULE ET DE L'AISSELLE (voir CorrEpaule dans
 		/// NkCsValidateur.cpp), pilotees par l'elevation de l'humerus dans le repere du torse : le gain de la forme du
 		/// torse (l'aisselle et la poitrine restent avec le torse), celui de la forme du fut (le bras reste un fut), et
 		/// l'elevation (deg) ou elles valent pleinement. 0 et 0 : sans formes, la mutation de retour (NK_CS_RIG_CORR_TORSE=0
@@ -113,7 +113,7 @@ namespace nkentseu {
 		constexpr float64 kNkCsRigCorrTorse = 1.0;
 		constexpr float64 kNkCsRigCorrBras = 1.0;
 		constexpr float64 kNkCsRigCorrAngle = 160.0;
-		/// (23/12, nkcharacter-modele-15, lot -16) LES ANCRES DU TORSE de CorrEpaule : un sommet de la zone plus de
+		/// (23/12, lot -16) LES ANCRES DU TORSE de CorrEpaule : un sommet de la zone plus de
 		/// kNkCsRigCorrSousTorse (m) sous la tete humerale, medial, a plus de kNkCsRigCorrRayonTorse rayons du fut, suit le
 		/// torse (mT = 1). 1,8 et 0,07 : l'ancien calcul (NK_CS_RIG_CORR_RR et NK_CS_RIG_CORR_Y les remplacent).
 		constexpr float64 kNkCsRigCorrRayonTorse = 1.8;
@@ -131,8 +131,8 @@ namespace nkentseu {
 		/// (23/12, lot -16, voie 8) PASSES DE LISSAGE DU CHAMP m de CorrEpaule (mT, mA) sur toute la zone, ancres comprises,
 		/// apres la resolution harmonique. 0 : l'ancien calcul au bit (NK_CS_RIG_CORR_LISSE_M).
 		constexpr int32 kNkCsRigCorrLisseM = 0;
-		/// (23/12, nkcharacter-modele-15) LE POIGNET, NOTRE REGLE w1 (criteres_poignet_w1.json ; retenue en banc par
-		/// nkcharacter-modele-14 le 07/12 : poignet_45 7/7 ok et 6/7 moins etires, les cinq autres poses identiques au
+		/// (23/12) LE POIGNET, NOTRE REGLE w1 (criteres_poignet_w1.json ; retenue en banc par
+		/// le 07/12 : poignet_45 7/7 ok et 6/7 moins etires, les cinq autres poses identiques au
 		/// bit ; portee de poignet_poids.py, voir PoidsPoignet dans NkCsValidateur.cpp). Chez MakeHuman la transition
 		/// avant-bras -> main est large et penchee (le devant en avance). Ici, pour chaque sommet qui ne porte que
 		/// l'avant-bras (lowerarm01/02) et le sous-arbre du poignet (wrist, main, doigts), a s de 0,6 a 1,4 (s : la
@@ -144,7 +144,7 @@ namespace nkentseu {
 		constexpr int32 kNkCsRigPoignet = 1;
 		constexpr float64 kNkCsRigPoignetA = 0.815;
 		constexpr float64 kNkCsRigPoignetB = 1.115;
-		/// (23/12, nkcharacter-modele-15, lot -16) LA FORME CORRECTRICE DU CREUX DE L'AISSELLE (voir CorrAisselle dans
+		/// (23/12, lot -16) LA FORME CORRECTRICE DU CREUX DE L'AISSELLE (voir CorrAisselle dans
 		/// NkCsValidateur.cpp ; criteres_aisselle_correctrice.json) : apres le skinning et CorrEpaule, les sommets de la zone
 		/// de l'aisselle (zone de CorrEpaule a moins de kNkCsRigAisselleR de la tete humerale, hors du fut ancre au bras)
 		/// sont relaches vers les longueurs d'aretes du REPOS (kNkCsRigAisselleIt passes de Gauss-Seidel, le bord tenu) ;
@@ -157,7 +157,7 @@ namespace nkentseu {
 		/// (23/12, lot -16, voie 7) 0 : la relaxation des longueurs (essai rouge : la peau se froisse) ; 1 : le lissage de
 		/// Taubin (lambda 0,5, mu -0,53) des seuls sommets LIBRES de CorrEpaule (NK_CS_RIG_AISSELLE_MODE).
 		constexpr int32 kNkCsRigAisselleMode = 0;
-		/// (23/12, nkcharacter-modele-15, lot -16b) LA FORME SCULPTEE DU CREUX DE L'AISSELLE (voir CorrCreux dans
+		/// (23/12, lot -16b) LA FORME SCULPTEE DU CREUX DE L'AISSELLE (voir CorrCreux dans
 		/// NkCsValidateur.cpp ; criteres_aisselle_sculptee.json) : une forme correctrice dans l'espace de la pose, calculee
 		/// sur chaque corps (aucun modelage a la main) : les sommets du creux (a moins de kNkCsRigCreuxR de la tete
 		/// humerale, sous elle) sont pousses le long de leur normale posee selon l'ecart de courbure moyenne a celle du
@@ -186,9 +186,9 @@ namespace nkentseu {
 		/// `entree` : les poids MakeHuman (os par os, paires creuses) ; `sommets` : la forme au repos (toute unite) ;
 		/// `triangles` : les triangles du corps (3 indices par triangle) ; `pente` : par unite de `sommets` (<= 0 :
 		/// partout). `sortie` : memes os, poids lisses (> 1e-6). Les sommets hors des triangles gardent leurs poids.
-		void NkCsLisserPoids(const avatar::NkMhPoids &entree, const NkVector<math::NkVec3f> &sommets,
+		void NkCsLisserPoids(const avatar::NkMhWeight &entree, const NkVector<math::NkVec3f> &sommets,
 							 const NkVector<uint32> &triangles, uint32 tours, float64 alpha, float64 pente,
-							 avatar::NkMhPoids &sortie);
+							 avatar::NkMhWeight &sortie);
 
 	} // namespace studio
 } // namespace nkentseu

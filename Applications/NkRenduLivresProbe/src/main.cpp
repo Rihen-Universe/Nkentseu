@@ -797,10 +797,10 @@ namespace {
 		const NkRenderStyle styles[3] = {NkRenderStyle::NK_RenderStyle_Realiste, NkRenderStyle::NK_RenderStyle_Cartoon,
 										 NkRenderStyle::NK_RenderStyle_Rihen};
 		const NkStyledMaterialDesc matieres[4] = {
-			{NkMatiere::NK_Matiere_Plastique, {0.8f, 0.15f, 0.12f}, -1.f},
-			{NkMatiere::NK_Matiere_Metal, {1.0f, 0.78f, 0.34f}, -1.f},
-			{NkMatiere::NK_Matiere_Peau, {0.85f, 0.62f, 0.5f}, -1.f},
-			{NkMatiere::NK_Matiere_Tissu, {0.2f, 0.3f, 0.7f}, -1.f},
+			{NkProcMaterial::NK_ProcMaterial_Plastic, {0.8f, 0.15f, 0.12f}, -1.f},
+			{NkProcMaterial::NK_ProcMaterial_Metal, {1.0f, 0.78f, 0.34f}, -1.f},
+			{NkProcMaterial::NK_ProcMaterial_Skin, {0.85f, 0.62f, 0.5f}, -1.f},
+			{NkProcMaterial::NK_ProcMaterial_Fabric, {0.2f, 0.3f, 0.7f}, -1.f},
 		};
 		const float32 xs[4] = {-1.65f, -0.55f, 0.55f, 1.65f};
 		NkVector<uint8> imgs[3];
@@ -823,7 +823,7 @@ namespace {
 				dcs.PushBack(dc);
 			}
 			NkStyledMaterial solM = NkCreateStyledMaterial(
-				mats, styles[s], {NkMatiere::NK_Matiere_Plastique, {0.55f, 0.55f, 0.52f}, 0.8f});
+				mats, styles[s], {NkProcMaterial::NK_ProcMaterial_Plastic, {0.55f, 0.55f, 0.52f}, 0.8f});
 			NkDrawCall3D sol;
 			sol.mesh = cube;
 			sol.transform = NkMat4f::Identity();
@@ -960,17 +960,17 @@ int main(int argc, char **argv) {
 	(void)argv;
 
 	const char *envApi = getenv("NK_RL_API");
-	NkGraphicsApi api = NkGraphicsApi::NK_GFX_API_DX11;
+	NkGraphicsApi api = NkGraphicsApi::NK_GraphicsApi_DX11;
 	const char *nomApi = "DX11";
 	if (envApi && envApi[0]) {
 		if (strcmp(envApi, "gl") == 0) {
-			api = NkGraphicsApi::NK_GFX_API_OPENGL;
+			api = NkGraphicsApi::NK_GraphicsApi_OpenGL;
 			nomApi = "OpenGL";
 		} else if (strcmp(envApi, "vk") == 0) {
-			api = NkGraphicsApi::NK_GFX_API_VULKAN;
+			api = NkGraphicsApi::NK_GraphicsApi_Vulkan;
 			nomApi = "Vulkan";
 		} else if (strcmp(envApi, "dx12") == 0) {
-			api = NkGraphicsApi::NK_GFX_API_DX12;
+			api = NkGraphicsApi::NK_GraphicsApi_DX12;
 			nomApi = "DX12";
 		} else if (strcmp(envApi, "dx11") != 0) {
 			printf("[ECHEC] NK_RL_API inconnu : %s (dx11|dx12|gl|vk)\n", envApi);

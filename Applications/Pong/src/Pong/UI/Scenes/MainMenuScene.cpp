@@ -631,13 +631,13 @@ namespace nkentseu {
 			// Clavier
 			if (auto *kp = ev.As<NkKeyPressEvent>()) {
 				const NkKey k = kp->GetKey();
-				if (k == NkKey::NK_DOWN) {
+				if (k == NkKey::NK_Key_Down) {
 					mFocusIndex = (mFocusIndex + 1) % VisibleItemCount();
-				} else if (k == NkKey::NK_UP) {
+				} else if (k == NkKey::NK_Key_Up) {
 					mFocusIndex = (mFocusIndex - 1 + VisibleItemCount()) % VisibleItemCount();
-				} else if (k == NkKey::NK_ENTER || k == NkKey::NK_NUMPAD_ENTER || k == NkKey::NK_SPACE) {
+				} else if (k == NkKey::NK_Key_Enter || k == NkKey::NK_Key_Numpad_Enter || k == NkKey::NK_Key_Space) {
 					ActivateItem(ctx, static_cast<ItemId>(mFocusIndex));
-				} else if (k == NkKey::NK_ESCAPE) {
+				} else if (k == NkKey::NK_Key_Escape) {
 					ActivateItem(ctx, Item_Quit);
 				}
 				return;
@@ -645,7 +645,7 @@ namespace nkentseu {
 
 			// Souris : clic gauche -> hit-test + activate
 			if (auto *mp = ev.As<NkMouseButtonPressEvent>()) {
-				if (mp->GetButton() == NkMouseButton::NK_MB_LEFT) {
+				if (mp->GetButton() == NkMouseButton::NK_MouseButton_Left) {
 					const int idx = HitTestItem((float)mp->GetX(), (float)mp->GetY());
 					if (idx >= 0) {
 						mFocusIndex = idx;

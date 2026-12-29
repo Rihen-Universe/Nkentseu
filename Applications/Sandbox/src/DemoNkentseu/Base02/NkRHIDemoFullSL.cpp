@@ -347,23 +347,23 @@ class NkSLShaderProvider {
 			opts.debugInfo = false;
 
 			switch (api) {
-				case NkGraphicsApi::NK_GFX_API_OPENGL:
+				case NkGraphicsApi::NK_GraphicsApi_OpenGL:
 					opts.targetLanguage = NkSLTargetLanguage::GLSL;
 					opts.glslVersion = 460;
 					break;
-				case NkGraphicsApi::NK_GFX_API_VULKAN:
+				case NkGraphicsApi::NK_GraphicsApi_Vulkan:
 					opts.targetLanguage = NkSLTargetLanguage::SPIRV;
 					opts.spirvVersion = 0x00010000;
 					break;
-				case NkGraphicsApi::NK_GFX_API_DX11:
+				case NkGraphicsApi::NK_GraphicsApi_DX11:
 					opts.targetLanguage = NkSLTargetLanguage::HLSL;
 					opts.hlslShaderModel = 50;
 					break;
-				case NkGraphicsApi::NK_GFX_API_DX12:
+				case NkGraphicsApi::NK_GraphicsApi_DX12:
 					opts.targetLanguage = NkSLTargetLanguage::HLSL;
 					opts.hlslShaderModel = 60;
 					break;
-				case NkGraphicsApi::NK_GFX_API_METAL:
+				case NkGraphicsApi::NK_GraphicsApi_Metal:
 					opts.targetLanguage = NkSLTargetLanguage::MSL;
 					break;
 				default:
@@ -420,25 +420,25 @@ static NkGraphicsApi ParseBackend(const NkVector<NkString> &args) {
 	for (size_t i = 1; i < args.Size(); i++) {
 		const NkString &a = args[i];
 		if (a == "--backend=vulkan" || a == "-bvk")
-			return NkGraphicsApi::NK_GFX_API_VULKAN;
+			return NkGraphicsApi::NK_GraphicsApi_Vulkan;
 		if (a == "--backend=dx11" || a == "-bdx11")
-			return NkGraphicsApi::NK_GFX_API_DX11;
+			return NkGraphicsApi::NK_GraphicsApi_DX11;
 		if (a == "--backend=dx12" || a == "-bdx12")
-			return NkGraphicsApi::NK_GFX_API_DX12;
+			return NkGraphicsApi::NK_GraphicsApi_DX12;
 		if (a == "--backend=metal" || a == "-bmtl")
-			return NkGraphicsApi::NK_GFX_API_METAL;
+			return NkGraphicsApi::NK_GraphicsApi_Metal;
 		if (a == "--backend=sw" || a == "-bsw")
-			return NkGraphicsApi::NK_GFX_API_SOFTWARE;
+			return NkGraphicsApi::NK_GraphicsApi_Software;
 		if (a == "--backend=opengl" || a == "-bgl")
-			return NkGraphicsApi::NK_GFX_API_OPENGL;
+			return NkGraphicsApi::NK_GraphicsApi_OpenGL;
 	}
-	return NkGraphicsApi::NK_GFX_API_OPENGL;
+	return NkGraphicsApi::NK_GraphicsApi_OpenGL;
 }
 
 static NkContextDesc MakeCtxDesc(NkGraphicsApi api) {
 	NkContextDesc d;
 	d.api = api;
-	if (api == NkGraphicsApi::NK_GFX_API_OPENGL) {
+	if (api == NkGraphicsApi::NK_GraphicsApi_OpenGL) {
 #if defined(NKENTSEU_PLATFORM_ANDROID) || defined(NKENTSEU_WINDOWING_WAYLAND)
 		d = NkContextDesc::MakeOpenGLES(3, 0);
 #else
@@ -463,18 +463,18 @@ static NkShaderDesc MakeMainShaderDesc(NkGraphicsApi api) {
 	// 2. Fallback hardcodé par API
 	logger.Info("[RHIFullDemo] NkSL non disponible → fallback hardcodé pour {0}\n", NkGraphicsApiName(api));
 	switch (api) {
-		case NkGraphicsApi::NK_GFX_API_VULKAN:
+		case NkGraphicsApi::NK_GraphicsApi_Vulkan:
 			sd.AddSPIRV(NkShaderStage::NK_SLStage_Vertex, kVkRHIFullDemoVertSpv,
 						(uint64)kVkRHIFullDemoVertSpvWordCount * sizeof(uint32));
 			sd.AddSPIRV(NkShaderStage::NK_SLStage_Fragment, kVkRHIFullDemoFragSpv,
 						(uint64)kVkRHIFullDemoFragSpvWordCount * sizeof(uint32));
 			break;
-		case NkGraphicsApi::NK_GFX_API_DX11:
-		case NkGraphicsApi::NK_GFX_API_DX12:
+		case NkGraphicsApi::NK_GraphicsApi_DX11:
+		case NkGraphicsApi::NK_GraphicsApi_DX12:
 			sd.AddHLSL(NkShaderStage::NK_SLStage_Vertex, kHLSL_VS, "VSMain");
 			sd.AddHLSL(NkShaderStage::NK_SLStage_Fragment, kHLSL_PS, "PSMain");
 			break;
-		case NkGraphicsApi::NK_GFX_API_METAL:
+		case NkGraphicsApi::NK_GraphicsApi_Metal:
 			sd.AddMSL(NkShaderStage::NK_SLStage_Vertex, kMSL_Shaders, "vmain");
 			sd.AddMSL(NkShaderStage::NK_SLStage_Fragment, kMSL_Shaders, "fmain");
 			break;
@@ -490,12 +490,12 @@ static NkShaderDesc MakeShadowShaderDesc(NkGraphicsApi api) {
 	NkShaderDesc sd;
 	sd.debugName = "ShadowDepth";
 	switch (api) {
-		case NkGraphicsApi::NK_GFX_API_OPENGL:
+		case NkGraphicsApi::NK_GraphicsApi_OpenGL:
 			sd.AddGLSL(NkShaderStage::NK_SLStage_Vertex, kGLSL_ShadowVert);
 			sd.AddGLSL(NkShaderStage::NK_SLStage_Fragment, kGLSL_ShadowFrag);
 			break;
-		case NkGraphicsApi::NK_GFX_API_DX11:
-		case NkGraphicsApi::NK_GFX_API_DX12:
+		case NkGraphicsApi::NK_GraphicsApi_DX11:
+		case NkGraphicsApi::NK_GraphicsApi_DX12:
 			sd.AddHLSL(NkShaderStage::NK_SLStage_Vertex, kHLSL_ShadowVS);
 			sd.AddHLSL(NkShaderStage::NK_SLStage_Fragment, kHLSL_ShadowPS);
 			break;
@@ -595,7 +595,7 @@ int nkmain(const nkentseu::NkEntryState &state) {
 
 	// ── Shaders CPU pour le backend Software ──────────────────────────────────
 	// CORRECTION BUG 1 (ROOT CAUSE) : out.position = clipPos (pas pos brute!)
-	if (targetApi == NkGraphicsApi::NK_GFX_API_SOFTWARE) {
+	if (targetApi == NkGraphicsApi::NK_GraphicsApi_Software) {
 		NkSoftwareDevice *swDev = static_cast<NkSoftwareDevice *>(device);
 		NkSWShader *sw = swDev->GetShader(hShader.id);
 		if (sw) {
@@ -842,7 +842,7 @@ int nkmain(const nkentseu::NkEntryState &state) {
 	events.AddEventCallback<NkKeyPressEvent>([&](NkKeyPressEvent *e) {
 		if ((uint32)e->GetKey() < 512)
 			keys[(uint32)e->GetKey()] = true;
-		if (e->GetKey() == NkKey::NK_ESCAPE)
+		if (e->GetKey() == NkKey::NK_Key_Escape)
 			running = false;
 	});
 	events.AddEventCallback<NkKeyReleaseEvent>([&](NkKeyReleaseEvent *e) {
@@ -869,21 +869,21 @@ int nkmain(const nkentseu::NkEntryState &state) {
 			dt = 1.f / 60.f;
 
 		const float camSpd = 60.f, lightSpd = 90.f;
-		if (keys[(uint32)NkKey::NK_A])
+		if (keys[(uint32)NkKey::NK_Key_A])
 			camYaw -= camSpd * dt;
-		if (keys[(uint32)NkKey::NK_D])
+		if (keys[(uint32)NkKey::NK_Key_D])
 			camYaw += camSpd * dt;
-		if (keys[(uint32)NkKey::NK_W])
+		if (keys[(uint32)NkKey::NK_Key_W])
 			camPitch += camSpd * dt;
-		if (keys[(uint32)NkKey::NK_S])
+		if (keys[(uint32)NkKey::NK_Key_S])
 			camPitch -= camSpd * dt;
-		if (keys[(uint32)NkKey::NK_LEFT])
+		if (keys[(uint32)NkKey::NK_Key_Left])
 			lightYaw -= lightSpd * dt;
-		if (keys[(uint32)NkKey::NK_RIGHT])
+		if (keys[(uint32)NkKey::NK_Key_Right])
 			lightYaw += lightSpd * dt;
-		if (keys[(uint32)NkKey::NK_UP])
+		if (keys[(uint32)NkKey::NK_Key_Up])
 			lightPitch += lightSpd * dt;
-		if (keys[(uint32)NkKey::NK_DOWN])
+		if (keys[(uint32)NkKey::NK_Key_Down])
 			lightPitch -= lightSpd * dt;
 		camPitch = NkClamp(camPitch, -80.f, 80.f);
 		rotAngle += 45.f * dt;

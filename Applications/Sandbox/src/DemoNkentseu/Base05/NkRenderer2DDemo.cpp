@@ -35,17 +35,17 @@ using namespace nkentseu::renderer;
 static NkGraphicsApi ParseBackend(const NkVector<NkString> &args) {
 	for (usize i = 1; i < args.Size(); ++i) {
 		if (args[i] == "--backend=vulkan" || args[i] == "-bvk")
-			return NkGraphicsApi::NK_GFX_API_VULKAN;
+			return NkGraphicsApi::NK_GraphicsApi_Vulkan;
 		if (args[i] == "--backend=dx11" || args[i] == "-bdx11")
-			return NkGraphicsApi::NK_GFX_API_DX11;
+			return NkGraphicsApi::NK_GraphicsApi_DX11;
 		if (args[i] == "--backend=dx12" || args[i] == "-bdx12")
-			return NkGraphicsApi::NK_GFX_API_DX12;
+			return NkGraphicsApi::NK_GraphicsApi_DX12;
 		if (args[i] == "--backend=sw" || args[i] == "-bsw")
-			return NkGraphicsApi::NK_GFX_API_SOFTWARE;
+			return NkGraphicsApi::NK_GraphicsApi_Software;
 		if (args[i] == "--backend=opengl" || args[i] == "-bgl")
-			return NkGraphicsApi::NK_GFX_API_OPENGL;
+			return NkGraphicsApi::NK_GraphicsApi_OpenGL;
 	}
-	return NkGraphicsApi::NK_GFX_API_NONE;
+	return NkGraphicsApi::NK_GraphicsApi_None;
 }
 
 // ─── Point d'entrée ───────────────────────────────────────────────────────────
@@ -74,12 +74,12 @@ int nkmain(const NkEntryState &state) {
 
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
 	NkIDevice *device = NkDeviceFactory::CreateWithFallback(
-		devInfo, {NkGraphicsApi::NK_GFX_API_OPENGL, NkGraphicsApi::NK_GFX_API_DX11, NkGraphicsApi::NK_GFX_API_DX12,
-				  NkGraphicsApi::NK_GFX_API_VULKAN, NkGraphicsApi::NK_GFX_API_SOFTWARE});
+		devInfo, {NkGraphicsApi::NK_GraphicsApi_OpenGL, NkGraphicsApi::NK_GraphicsApi_DX11, NkGraphicsApi::NK_GraphicsApi_DX12,
+				  NkGraphicsApi::NK_GraphicsApi_Vulkan, NkGraphicsApi::NK_GraphicsApi_Software});
 #else
 	NkIDevice *device = NkDeviceFactory::CreateWithFallback(
 		devInfo,
-		{NkGraphicsApi::NK_GFX_API_VULKAN, NkGraphicsApi::NK_GFX_API_OPENGL, NkGraphicsApi::NK_GFX_API_SOFTWARE});
+		{NkGraphicsApi::NK_GraphicsApi_Vulkan, NkGraphicsApi::NK_GraphicsApi_OpenGL, NkGraphicsApi::NK_GraphicsApi_Software});
 #endif
 
 	if (!device || !device->IsValid()) {
@@ -113,7 +113,7 @@ int nkmain(const NkEntryState &state) {
 
 	events.AddEventCallback<NkWindowCloseEvent>([&](NkWindowCloseEvent *) { running = false; });
 	events.AddEventCallback<NkKeyPressEvent>([&](NkKeyPressEvent *e) {
-		if (e->GetKey() == NkKey::NK_ESCAPE)
+		if (e->GetKey() == NkKey::NK_Key_Escape)
 			running = false;
 	});
 	events.AddEventCallback<NkMouseMoveEvent>([&](NkMouseMoveEvent *e) {

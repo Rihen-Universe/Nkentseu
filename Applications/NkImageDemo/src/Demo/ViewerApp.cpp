@@ -227,27 +227,27 @@ namespace nkentseu {
 		void ViewerApp::OnEvent(NkEvent &ev) {
 			if (auto *k = ev.As<NkKeyPressEvent>()) {
 				switch (k->GetKey()) {
-					case NkKey::NK_ESCAPE:
+					case NkKey::NK_Key_Escape:
 						mQuit = true;
 						return;
-					case NkKey::NK_LEFT:
+					case NkKey::NK_Key_Left:
 						NavigateNext(-1);
 						return;
-					case NkKey::NK_RIGHT:
+					case NkKey::NK_Key_Right:
 						NavigateNext(+1);
 						return;
-					case NkKey::NK_HOME:
+					case NkKey::NK_Key_Home:
 						mCurrentIdx = 0;
 						LoadCurrent();
 						return;
-					case NkKey::NK_END:
+					case NkKey::NK_Key_End:
 						if (mFiles.Size() > 0) {
 							mCurrentIdx = (int)mFiles.Size() - 1;
 							LoadCurrent();
 						}
 						return;
-					case NkKey::NK_UP:
-					case NkKey::NK_EQUALS: // '+' / '=' US layout
+					case NkKey::NK_Key_Up:
+					case NkKey::NK_Key_Equals: // '+' / '=' US layout
 						if (mIsHdr) {
 							mHdrExposure *= 1.25f;
 							if (mHdrExposure > 16.0f)
@@ -255,8 +255,8 @@ namespace nkentseu {
 							RebuildHdrTexture();
 						}
 						return;
-					case NkKey::NK_DOWN:
-					case NkKey::NK_MINUS:
+					case NkKey::NK_Key_Down:
+					case NkKey::NK_Key_Minus:
 						if (mIsHdr) {
 							mHdrExposure *= 0.8f;
 							if (mHdrExposure < 0.05f)

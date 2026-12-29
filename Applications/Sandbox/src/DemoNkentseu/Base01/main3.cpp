@@ -182,23 +182,23 @@ namespace {
 			bool OnKeyPress(NkKeyPressEvent &e) {
 				++mKeyPresses;
 				switch (e.GetKey()) {
-					case NkKey::NK_ESCAPE:
+					case NkKey::NK_Key_Escape:
 						mClose = true;
 						return true;
-					case NkKey::NK_F11:
+					case NkKey::NK_Key_F11:
 						mFullscreen = !mFullscreen;
 						mFullscreenDirty = true;
 						return true;
-					case NkKey::NK_SPACE:
+					case NkKey::NK_Key_Space:
 						mNeon = !mNeon;
 						logger.Info("[Key] Neon mode {0}", mNeon ? "ON" : "OFF");
 						return true;
-					case NkKey::NK_P:
+					case NkKey::NK_Key_P:
 						PrintStats();
 						return true;
 					default:
 						// Ctrl+Z : reset phase
-						if (e.GetKey() == NkKey::NK_Z && e.GetModifiers().ctrl) {
+						if (e.GetKey() == NkKey::NK_Key_Z && e.GetModifiers().ctrl) {
 							mPhase = {0.f, 0.f};
 							logger.Info("[Key] Phase reset");
 							return true;
@@ -233,7 +233,7 @@ namespace {
 
 			bool OnMouseMove(NkMouseMoveEvent &e) {
 				// Phase driven by mouse when left button held
-				if (e.GetButtons().IsDown(NkMouseButton::NK_MB_LEFT)) {
+				if (e.GetButtons().IsDown(NkMouseButton::NK_MouseButton_Left)) {
 					mPhase.x += e.GetDeltaX() * 0.002f;
 					mPhase.y += e.GetDeltaY() * 0.002f;
 				}
@@ -300,12 +300,12 @@ namespace {
 			bool OnGamepadButton(NkGamepadButtonPressEvent &e) {
 				++mGamepadEvents;
 				logger.Info("[Gamepad] Button={0} idx={1}", (int)e.GetButton(), e.GetGamepadIndex());
-				if (e.GetButton() == NkGamepadButton::NK_GP_SOUTH) {
+				if (e.GetButton() == NkGamepadButton::NK_GamepadButton_South) {
 					mNeon = !mNeon;
 					NkGamepads().Rumble(e.GetGamepadIndex(), 0.3f, 0.3f, 0.f, 0.f, 60);
 					return true;
 				}
-				if (e.GetButton() == NkGamepadButton::NK_GP_START) {
+				if (e.GetButton() == NkGamepadButton::NK_GamepadButton_Start) {
 					PrintStats();
 					return true;
 				}
@@ -316,15 +316,15 @@ namespace {
 				++mGamepadEvents;
 				float v = e.GetValue();
 				switch (e.GetAxis()) {
-					case NkGamepadAxis::NK_GP_AXIS_LX:
+					case NkGamepadAxis::NK_GamepadAxis_LX:
 						if (NkFabs(v) > 0.12f)
 							mPhase.x += v * 0.025f;
 						return true;
-					case NkGamepadAxis::NK_GP_AXIS_LY:
+					case NkGamepadAxis::NK_GamepadAxis_LY:
 						if (NkFabs(v) > 0.12f)
 							mPhase.y += v * 0.025f;
 						return true;
-					case NkGamepadAxis::NK_GP_AXIS_RT:
+					case NkGamepadAxis::NK_GamepadAxis_RT:
 						mSaturation = 1.f + v * 0.8f;
 						return true;
 					default:
@@ -371,7 +371,7 @@ int nkmain(const nkentseu::NkEntryState & /*state*/) {
 
 	NkContextInit();
 	NkContextConfig contextConfig{};
-	contextConfig.api = NkGraphicsApi::NK_GFX_API_SOFTWARE;
+	contextConfig.api = NkGraphicsApi::NK_GraphicsApi_Software;
 	contextConfig.vsync = true;
 	contextConfig.debug = false;
 	NkContextSetHints(contextConfig);
@@ -404,7 +404,7 @@ int nkmain(const nkentseu::NkEntryState & /*state*/) {
 
 	// 3. Renderer
 	NkRendererConfig rcfg;
-	rcfg.api = NkGraphicsApi::NK_GFX_API_SOFTWARE;
+	rcfg.api = NkGraphicsApi::NK_GraphicsApi_Software;
 	rcfg.autoResizeFramebuffer = true;
 
 	NkRenderer renderer;

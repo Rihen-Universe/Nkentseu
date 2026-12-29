@@ -263,7 +263,7 @@ int main(int argc, char **argv) {
 		pr.seamCount = (uint32)seams.Size();
 		NkUVResult res;
 		if (!NkUVUnwrap(m, pr, res)) {
-			printf("ECRIRE: refus %s\n", NkUVRefusName(res.refus));
+			printf("ECRIRE: refus %s\n", NkUVRefusalName(res.refusal));
 			return 2;
 		}
 		if (!NkUVSaveLayout(m, argv[2])) {
@@ -339,9 +339,9 @@ int main(int argc, char **argv) {
 		for (uint32 i = 0; i < (uint32)m.verts.Size(); ++i)
 			if (m.verts[i].uv.x != 0.f || m.verts[i].uv.y != 0.f) uvIntactes = false;
 		snprintf(buf, sizeof(buf), "refus=%s euler=%d (attendu 2)  UV non touchees=%s",
-				 NkUVRefusName(res.refus), res.refusEuler, uvIntactes ? "oui" : "NON");
+				 NkUVRefusalName(res.refusal), res.eulerRefusal, uvIntactes ? "oui" : "NON");
 		Check("u1/A1-ferme-refuse",
-			  !ok && res.refus == NkUVRefus::NK_UVRefus_Ilot_Non_Disque && res.refusEuler == 2 && uvIntactes, buf);
+			  !ok && res.refusal == NkUVRefusal::NK_UVRefusal_Island_Not_Disk && res.eulerRefusal == 2 && uvIntactes, buf);
 	}
 
 	// A2 — coutures = complementaire d'un arbre couvrant du dual.
@@ -648,7 +648,7 @@ int main(int argc, char **argv) {
 		snprintf(buf, sizeof(buf),
 				 "%s F=%u E=%u coutures=%u ILOTS=%u (ATTENDU 1) tris=%u | aire max=%.4f (>1.5)  angle "
 				 "max=%.3f deg (>5)",
-				 ok ? "" : NkUVRefusName(res.refus), liveF, liveE, n, res.islandCount, d.triCount,
+				 ok ? "" : NkUVRefusalName(res.refusal), liveF, liveE, n, res.islandCount, d.triCount,
 				 (double)d.areaMax, (double)d.angleMax);
 		Check("u3/N3-negatif-sphere", ok && res.islandCount == 1u && d.areaMax > 1.5f && d.angleMax > 5.f, buf);
 	}
@@ -672,8 +672,8 @@ int main(int argc, char **argv) {
 		NkUVResult res;
 		const bool ok = NkUVUnwrap(m, pr, res);
 		snprintf(buf, sizeof(buf), "refus=%s (ATTENDU NK_UV_COINS_SOUDES)  coins soudes=%u (ATTENDU >0)",
-				 NkUVRefusName(res.refus), res.weldedCorners);
-		Check("u1/N5-coins-soudes-nomme", !ok && res.refus == NkUVRefus::NK_UVRefus_Coins_Soudes && res.weldedCorners > 0u,
+				 NkUVRefusalName(res.refusal), res.weldedCorners);
+		Check("u1/N5-coins-soudes-nomme", !ok && res.refusal == NkUVRefusal::NK_UVRefusal_Welded_Corners && res.weldedCorners > 0u,
 			  buf);
 	}
 

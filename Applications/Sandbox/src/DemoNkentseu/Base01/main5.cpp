@@ -138,7 +138,7 @@ int nkmain(const nkentseu::NkEntryState & /*state*/) {
 
 	NkContextInit();
 	NkContextConfig contextConfig{};
-	contextConfig.api = NkGraphicsApi::NK_GFX_API_SOFTWARE;
+	contextConfig.api = NkGraphicsApi::NK_GraphicsApi_Software;
 	contextConfig.vsync = true;
 	contextConfig.debug = false;
 	NkContextSetHints(contextConfig);
@@ -171,7 +171,7 @@ int nkmain(const nkentseu::NkEntryState & /*state*/) {
 
 	// 3. Renderer
 	NkRendererConfig rcfg;
-	rcfg.api = NkGraphicsApi::NK_GFX_API_SOFTWARE;
+	rcfg.api = NkGraphicsApi::NK_GraphicsApi_Software;
 	rcfg.autoResizeFramebuffer = true;
 	NkRenderer renderer;
 	if (!renderer.Create(window, rcfg)) {
@@ -223,18 +223,18 @@ int nkmain(const nkentseu::NkEntryState & /*state*/) {
 	es.AddEventCallback<NkKeyPressEvent>([&state, &window](NkKeyPressEvent *ev) {
 		++state.keyCount;
 		switch (ev->GetKey()) {
-			case NkKey::NK_ESCAPE:
+			case NkKey::NK_Key_Escape:
 				state.running = false;
 				break;
-			case NkKey::NK_F11:
+			case NkKey::NK_Key_F11:
 				state.fullscreen = !state.fullscreen.Load();
 				window.SetFullscreen(state.fullscreen.Load());
 				break;
-			case NkKey::NK_SPACE:
+			case NkKey::NK_Key_Space:
 				state.neon = !state.neon.Load();
 				logger.Info("[CB:Input] Neon {0}", state.neon.Load() ? "ON" : "OFF");
 				break;
-			case NkKey::NK_R:
+			case NkKey::NK_Key_R:
 				state.phaseX = state.phaseY = 0.f;
 				state.saturation = 1.15f;
 				logger.Info("[CB:Input] Reset");
@@ -255,7 +255,7 @@ int nkmain(const nkentseu::NkEntryState & /*state*/) {
 	es.AddEventCallback<NkMouseMoveEvent>([&state](NkMouseMoveEvent *ev) {
 		++state.mouseCount;
 		// Phase uniquement si bouton gauche tenu
-		if (ev->GetButtons().IsDown(NkMouseButton::NK_MB_LEFT)) {
+		if (ev->GetButtons().IsDown(NkMouseButton::NK_MouseButton_Left)) {
 			state.phaseX += ev->GetDeltaX() * 0.002f;
 			state.phaseY += ev->GetDeltaY() * 0.002f;
 		}
@@ -318,11 +318,11 @@ int nkmain(const nkentseu::NkEntryState & /*state*/) {
 	es.AddEventCallback<NkGamepadButtonPressEvent>([&state](NkGamepadButtonPressEvent *ev) {
 		++state.gpCount;
 		logger.Info("[CB:Gamepad] Button={0} idx={1}", (int)ev->GetButton(), ev->GetGamepadIndex());
-		if (ev->GetButton() == NkGamepadButton::NK_GP_SOUTH) {
+		if (ev->GetButton() == NkGamepadButton::NK_GamepadButton_South) {
 			state.neon = !state.neon.Load();
 			NkGamepads().Rumble(ev->GetGamepadIndex(), 0.25f, 0.5f, 0.f, 0.f, 80);
 		}
-		if (ev->GetButton() == NkGamepadButton::NK_GP_EAST) {
+		if (ev->GetButton() == NkGamepadButton::NK_GamepadButton_East) {
 			state.phaseX = state.phaseY = 0.f;
 			state.saturation = 1.15f;
 		}
@@ -334,13 +334,13 @@ int nkmain(const nkentseu::NkEntryState & /*state*/) {
 			return; // dead-zone
 
 		switch (ev->GetAxis()) {
-			case NkGamepadAxis::NK_GP_AXIS_LX:
+			case NkGamepadAxis::NK_GamepadAxis_LX:
 				state.phaseX += v * 0.025f;
 				break;
-			case NkGamepadAxis::NK_GP_AXIS_LY:
+			case NkGamepadAxis::NK_GamepadAxis_LY:
 				state.phaseY += v * 0.025f;
 				break;
-			case NkGamepadAxis::NK_GP_AXIS_RT:
+			case NkGamepadAxis::NK_GamepadAxis_RT:
 				state.saturation = 1.f + ClampUnit(v) * 0.8f;
 				break;
 			default:

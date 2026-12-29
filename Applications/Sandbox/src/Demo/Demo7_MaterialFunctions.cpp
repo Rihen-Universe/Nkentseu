@@ -121,37 +121,37 @@ namespace nkentseu {
 				if (!e || !state->mat)
 					return;
 				switch (e->GetKey()) {
-					case NkKey::NK_I: // augmente intensite halo
+					case NkKey::NK_Key_I: // augmente intensite halo
 						state->haloIntensity = NkMin(10.f, state->haloIntensity + 0.5f);
 						state->mat->SetEmissive(state->haloColor, state->haloIntensity);
 						logger.Info("[Demo7] haloIntensity = {0}\n", state->haloIntensity);
 						break;
-					case NkKey::NK_K: // diminue intensite halo
+					case NkKey::NK_Key_K: // diminue intensite halo
 						state->haloIntensity = NkMax(0.f, state->haloIntensity - 0.5f);
 						state->mat->SetEmissive(state->haloColor, state->haloIntensity);
 						logger.Info("[Demo7] haloIntensity = {0}\n", state->haloIntensity);
 						break;
-					case NkKey::NK_U: // augmente rim power (halo plus concentre)
+					case NkKey::NK_Key_U: // augmente rim power (halo plus concentre)
 						state->rimPower = NkMin(1.f, state->rimPower + 0.05f);
 						state->mat->SetRoughness(state->rimPower);
 						logger.Info("[Demo7] rimPower = {0}\n", state->rimPower);
 						break;
-					case NkKey::NK_J: // diminue rim power (halo plus diffus)
+					case NkKey::NK_Key_J: // diminue rim power (halo plus diffus)
 						state->rimPower = NkMax(0.f, state->rimPower - 0.05f);
 						state->mat->SetRoughness(state->rimPower);
 						logger.Info("[Demo7] rimPower = {0}\n", state->rimPower);
 						break;
-					case NkKey::NK_H: // cycle couleur halo
+					case NkKey::NK_Key_H: // cycle couleur halo
 						state->haloColorIdx = (state->haloColorIdx + 1) % kHaloPaletteSize;
 						state->haloColor = kHaloPalette[state->haloColorIdx];
 						state->mat->SetEmissive(state->haloColor, state->haloIntensity);
 						logger.Info("[Demo7] haloColor cycle -> #{0}\n", state->haloColorIdx);
 						break;
-					case NkKey::NK_NUM1: // tintMix = 0 (cycle HSV pur)
+					case NkKey::NK_Key_Num_1: // tintMix = 0 (cycle HSV pur)
 						state->tintMix = 0.f;
 						state->mat->SetAlbedo(state->tintColor, state->tintMix);
 						break;
-					case NkKey::NK_NUM2: // tintMix = 1 (tinte fixe pure)
+					case NkKey::NK_Key_Num_2: // tintMix = 1 (tinte fixe pure)
 						state->tintMix = 1.f;
 						state->mat->SetAlbedo(state->tintColor, state->tintMix);
 						break;

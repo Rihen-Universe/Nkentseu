@@ -35,19 +35,19 @@ using namespace nkentseu::nkui;
 static NkGraphicsApi ParseBackend(const NkVector<NkString> &args) {
 	for (usize i = 1; i < args.Size(); ++i) {
 		if (args[i] == "--backend=vulkan" || args[i] == "-bvk")
-			return NkGraphicsApi::NK_GFX_API_VULKAN;
+			return NkGraphicsApi::NK_GraphicsApi_Vulkan;
 		if (args[i] == "--backend=dx11" || args[i] == "-bdx11")
-			return NkGraphicsApi::NK_GFX_API_DX11;
+			return NkGraphicsApi::NK_GraphicsApi_DX11;
 		if (args[i] == "--backend=dx12" || args[i] == "-bdx12")
-			return NkGraphicsApi::NK_GFX_API_DX12;
+			return NkGraphicsApi::NK_GraphicsApi_DX12;
 		if (args[i] == "--backend=metal" || args[i] == "-bmtl")
-			return NkGraphicsApi::NK_GFX_API_METAL;
+			return NkGraphicsApi::NK_GraphicsApi_Metal;
 		if (args[i] == "--backend=sw" || args[i] == "-bsw")
-			return NkGraphicsApi::NK_GFX_API_SOFTWARE;
+			return NkGraphicsApi::NK_GraphicsApi_Software;
 		if (args[i] == "--backend=opengl" || args[i] == "-bgl")
-			return NkGraphicsApi::NK_GFX_API_OPENGL;
+			return NkGraphicsApi::NK_GraphicsApi_OpenGL;
 	}
-	return NkGraphicsApi::NK_GFX_API_OPENGL;
+	return NkGraphicsApi::NK_GraphicsApi_OpenGL;
 }
 
 static void AddUtf8ToInput(NkUIInputState &input, const char *utf8) {
@@ -79,15 +79,15 @@ static void AddUtf8ToInput(NkUIInputState &input, const char *utf8) {
 
 static int32 ToUiMouseButton(NkMouseButton b) {
 	switch (b) {
-		case NkMouseButton::NK_MB_LEFT:
+		case NkMouseButton::NK_MouseButton_Left:
 			return 0;
-		case NkMouseButton::NK_MB_RIGHT:
+		case NkMouseButton::NK_MouseButton_Right:
 			return 1;
-		case NkMouseButton::NK_MB_MIDDLE:
+		case NkMouseButton::NK_MouseButton_Middle:
 			return 2;
-		case NkMouseButton::NK_MB_BACK:
+		case NkMouseButton::NK_MouseButton_Back:
 			return 3;
-		case NkMouseButton::NK_MB_FORWARD:
+		case NkMouseButton::NK_MouseButton_Forward:
 			return 4;
 		default: {
 			const int32 raw = static_cast<int32>(b);
@@ -429,14 +429,14 @@ int nkmain(const NkEntryState &state) {
 	});
 	events.AddEventCallback<NkKeyPressEvent>([&](NkKeyPressEvent *e) {
 		const NkKey key = e->GetKey();
-		if (key != NkKey::NK_UNKNOWN)
+		if (key != NkKey::NK_Key_Unknown)
 			input.SetKey(key, true);
-		if (key == NkKey::NK_ESCAPE)
+		if (key == NkKey::NK_Key_Escape)
 			running = false;
 	});
 	events.AddEventCallback<NkKeyReleaseEvent>([&](NkKeyReleaseEvent *e) {
 		const NkKey key = e->GetKey();
-		if (key != NkKey::NK_UNKNOWN)
+		if (key != NkKey::NK_Key_Unknown)
 			input.SetKey(key, false);
 	});
 	events.AddEventCallback<NkTextInputEvent>([&](NkTextInputEvent *e) { AddUtf8ToInput(input, e->GetUtf8()); });

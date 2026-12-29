@@ -199,12 +199,12 @@ int nkmain(const NkEntryState &state) {
 		return -1;
 
 	NkContextDesc desc;
-	desc.api = NkGraphicsApi::NK_GFX_API_AUTO;
-	if (desc.api == NkGraphicsApi::NK_GFX_API_AUTO) {
+	desc.api = NkGraphicsApi::NK_GraphicsApi_Auto;
+	if (desc.api == NkGraphicsApi::NK_GraphicsApi_Auto) {
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
-		desc.api = NkGraphicsApi::NK_GFX_API_DX11;
+		desc.api = NkGraphicsApi::NK_GraphicsApi_DX11;
 #else
-		desc.api = NkGraphicsApi::NK_GFX_API_OPENGL;
+		desc.api = NkGraphicsApi::NK_GraphicsApi_OpenGL;
 #endif
 	}
 	auto target = memory::NkMakeUnique<NkRenderWindow>(window, desc);
@@ -241,11 +241,11 @@ int nkmain(const NkEntryState &state) {
 		ctx.input.mousePos = {static_cast<float32>(e->GetX()), static_cast<float32>(e->GetY())};
 	});
 	events.AddEventCallback<NkMouseButtonPressEvent>([&](NkMouseButtonPressEvent *e) {
-		if (e->GetButton() == NkMouseButton::NK_MB_LEFT)
+		if (e->GetButton() == NkMouseButton::NK_MouseButton_Left)
 			ctx.input.mouseDown[0] = true;
 	});
 	events.AddEventCallback<NkMouseButtonReleaseEvent>([&](NkMouseButtonReleaseEvent *e) {
-		if (e->GetButton() == NkMouseButton::NK_MB_LEFT)
+		if (e->GetButton() == NkMouseButton::NK_MouseButton_Left)
 			ctx.input.mouseDown[0] = false;
 	});
 	events.AddEventCallback<NkMouseWheelVerticalEvent>(

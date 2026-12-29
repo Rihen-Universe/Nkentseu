@@ -27,7 +27,7 @@
 #include <cstdlib>
 
 #ifndef NK_SANDBOX_RENDERER_API
-#define NK_SANDBOX_RENDERER_API nkentseu::NkGraphicsApi::NK_GFX_API_SOFTWARE
+#define NK_SANDBOX_RENDERER_API nkentseu::NkGraphicsApi::NK_GraphicsApi_Software
 #endif
 
 // AppData pattern #1: one-shot inline builder expression.
@@ -105,13 +105,13 @@ namespace {
 
 			bool OnKeyPress(nkentseu::NkKeyPressEvent &e) {
 				switch (e.GetKey()) {
-					case nkentseu::NkKey::NK_ESCAPE:
+					case nkentseu::NkKey::NK_Key_Escape:
 						mShouldClose = true;
 						return true;
-					case nkentseu::NkKey::NK_F11:
+					case nkentseu::NkKey::NK_Key_F11:
 						mFullscreen = !mFullscreen;
 						return true;
-					case nkentseu::NkKey::NK_SPACE:
+					case nkentseu::NkKey::NK_Key_Space:
 						mNeonMode = !mNeonMode;
 						return true;
 					default:
@@ -122,13 +122,13 @@ namespace {
 			bool OnGamepadAxis(nkentseu::NkGamepadAxisEvent &e) {
 				float v = e.GetValue();
 				switch (e.GetAxis()) {
-					case nkentseu::NkGamepadAxis::NK_GP_AXIS_LX:
+					case nkentseu::NkGamepadAxis::NK_GamepadAxis_LX:
 						mPhaseOffset.x += v * 0.02f;
 						return true;
-					case nkentseu::NkGamepadAxis::NK_GP_AXIS_LY:
+					case nkentseu::NkGamepadAxis::NK_GamepadAxis_LY:
 						mPhaseOffset.y += v * 0.02f;
 						return true;
-					case nkentseu::NkGamepadAxis::NK_GP_AXIS_RT:
+					case nkentseu::NkGamepadAxis::NK_GamepadAxis_RT:
 						mSaturationBoost = 1.f + ClampUnit(v) * 0.8f;
 						return true;
 					default:
@@ -137,7 +137,7 @@ namespace {
 			}
 
 			bool OnGamepadPress(nkentseu::NkGamepadButtonPressEvent &e) {
-				if (e.GetButton() == nkentseu::NkGamepadButton::NK_GP_SOUTH) {
+				if (e.GetButton() == nkentseu::NkGamepadButton::NK_GamepadButton_South) {
 					mNeonMode = !mNeonMode;
 					nkentseu::NkGamepads().Rumble(e.GetGamepadIndex(), 0.2f, 0.5f, 0.f, 0.f, 80);
 					return true;
@@ -198,7 +198,7 @@ int nkmain(const nkentseu::NkEntryState & /*state*/) {
 
 	NkContextInit();
 	NkContextConfig contextConfig{};
-	contextConfig.api = NkGraphicsApi::NK_GFX_API_SOFTWARE;
+	contextConfig.api = NkGraphicsApi::NK_GraphicsApi_Software;
 	contextConfig.vsync = true;
 	contextConfig.debug = false;
 	NkContextSetHints(contextConfig);

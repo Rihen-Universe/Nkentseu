@@ -107,47 +107,47 @@ namespace nkentseu {
 			private:
 				void OnKey(NkKey key, bool down) {
 					switch (key) {
-						case NkKey::NK_W:
+						case NkKey::NK_Key_W:
 							mKeyW = down;
 							break;
-						case NkKey::NK_A:
+						case NkKey::NK_Key_A:
 							mKeyA = down;
 							break;
-						case NkKey::NK_S:
+						case NkKey::NK_Key_S:
 							mKeyS = down;
 							break;
-						case NkKey::NK_D:
+						case NkKey::NK_Key_D:
 							mKeyD = down;
 							break;
-						case NkKey::NK_Q:
+						case NkKey::NK_Key_Q:
 							mKeyQ = down;
 							break;
-						case NkKey::NK_E:
+						case NkKey::NK_Key_E:
 							mKeyE = down;
 							break;
-						case NkKey::NK_UP:
+						case NkKey::NK_Key_Up:
 							mKeyUp = down;
 							break;
-						case NkKey::NK_DOWN:
+						case NkKey::NK_Key_Down:
 							mKeyDown = down;
 							break;
-						case NkKey::NK_LEFT:
+						case NkKey::NK_Key_Left:
 							mKeyLeft = down;
 							break;
-						case NkKey::NK_RIGHT:
+						case NkKey::NK_Key_Right:
 							mKeyRight = down;
 							break;
-						case NkKey::NK_PAGE_UP:
+						case NkKey::NK_Key_Page_Up:
 							mKeyPgUp = down;
 							break;
-						case NkKey::NK_PAGE_DOWN:
+						case NkKey::NK_Key_Page_Down:
 							mKeyPgDn = down;
 							break;
-						case NkKey::NK_T:
+						case NkKey::NK_Key_T:
 							if (down)
 								mCtrl.SetAutoOrbit(!mCtrl.IsAutoOrbit());
 							break;
-						case NkKey::NK_HOME:
+						case NkKey::NK_Key_Home:
 							if (down)
 								mCtrl.Recenter();
 							break;

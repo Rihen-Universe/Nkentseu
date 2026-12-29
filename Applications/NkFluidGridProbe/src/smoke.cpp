@@ -1,6 +1,6 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
-// fumee.cpp — LA FUMÉE SANS LE FEU.
+// smoke.cpp — LA FUMÉE SANS LE FEU.
 //
 // CE QUE CE FICHIER N'EST PAS : un solveur. Il n'y a pas une ligne de physique
 // ici. Tout ce qui suit APPELLE `NkFluidGrid` telle qu'elle est sur `transit`, et
@@ -13,10 +13,10 @@
 // Ce palier est donc un RÉGLAGE ET UNE PREUVE, pas un chantier — dit d'avance.
 //
 // ── LA CONTRADICTION QU'IL A FALLU TRANCHER, et pourquoi c'est ce choix ──────
-// La scène de fumée qui existait déjà (rendu.cpp:119, `ConstruirePanache` avec
-// `avecFeu = false`) ne brûle pas — carburant identiquement nul — mais elle fait
+// La scène de fumée qui existait déjà (render.cpp:119, `BuildPlume` avec
+// `withFire = false`) ne brûle pas — carburant identiquement nul — mais elle fait
 // monter son panache PAR LA CHALEUR : elle injecte 400 K/s au-dessus de
-// l'ambiante (rendu.cpp:154), et la poussée vaut `beta (T - T_amb) - alpha d`
+// l'ambiante (render.cpp:154), et la poussée vaut `beta (T - T_amb) - alpha d`
 // (NkFluidGrid.cpp:754). Sa température N'EST donc PAS au repos. Or le critère
 // (f3) demande qu'elle le soit, et le critère (f2) demande que le panache monte :
 // sur cette scène-là, les deux se contredisent.
@@ -40,7 +40,7 @@
 //        Montage : la scène d'ici, dissipation COUPÉE, source tirée UNE SEULE
 //        fois, parois closes, advection conservative en flux.
 //        Attendu : dérive relative < 1,0e-05 — le seuil n'est pas inventé, c'est
-//        `kSeuilDerive` du témoin (f1) déjà en place (advection_flux.cpp).
+//        `kSeuilDerive` du témoin (f1) déjà en place (flux_advection.cpp).
 //        GARDE : la masse doit avoir BOUGÉ (variation L1 > 5 % de la masse), sans
 //        quoi « elle se conserve » serait vrai d'un champ qui ne transporte rien.
 //        NÉGATIF : la même course avec la source ACTIVE à chaque pas -> la masse
@@ -72,7 +72,7 @@
 //        2,160e-01 K. Un attendu dérivé du mauvais mécanisme est un faux rouge en
 //        attente.
 //        NÉGATIF : la MÊME scène, combustion rallumée (le réglage chiffré de
-//        rendu.cpp:140-147) -> la température monte de plusieurs centaines de K.
+//        render.cpp:140-147) -> la température monte de plusieurs centaines de K.
 //        Le verdict publié est le RAPPORT des deux : il doit valoir >= 1 000.
 //
 //   (f4) ÇA SE VOIT. Une suite d'images hors-écran, et LE COMPTEUR DE PIXELS
@@ -92,7 +92,7 @@
 //
 // LE PRIX est mesuré et ÉCRIT DANS LA SORTIE : millisecondes de simulation et de
 // marche de rayon par image, pour cette fumée ET pour le feu de la même grille —
-// le feu étant chronométré ici même, en appelant `ConstruirePanache(g, true, N)`,
+// le feu étant chronométré ici même, en appelant `BuildPlume(g, true, N)`,
 // et non recopié. Une copie de scène qui dérive est le piège que (n3c) surveille
 // déjà dans ce banc ; on ne le tend pas une seconde fois.
 // =============================================================================
@@ -109,54 +109,54 @@ using namespace nkentseu::renderer;
 using namespace nkentseu::math;
 
 // Partagés avec le reste du banc — un seul compteur de rouges, un seul epsilon.
-void ProbeCheck(bool ok, const char *nom, const char *detail);
+void ProbeCheck(bool ok, const char *name, const char *detail);
 float32 ProbeAbs(float32 v);
-bool EcrirePng(const NkVector<uint8> &rgba, uint32 W, uint32 H, const char *chemin);
-void ConstruirePanache(NkFluidGrid &g, bool avecFeu, uint32 pas, float32 epsilon);
-float32 EpsilonConfinement();
+bool WritePng(const NkVector<uint8> &rgba, uint32 W, uint32 H, const char *path);
+void BuildPlume(NkFluidGrid &g, bool withFire, uint32 pas, float32 epsilon);
+float32 ConfinementEpsilon();
 
 // =============================================================================
 // LES CONSTANTES DE LA SCÈNE — chacune avec sa provenance. Aucune n'est libre.
 // =============================================================================
 static const float32 kDt = 1.f / 60.f;
-static const uint32 kPas = 255;			  // le même nombre de pas que rendu.cpp:230
-static const float32 kDebitDensite = 7.f; // densité/s — rendu.cpp:154
-static const float32 kDissipation = 0.5f; // 1/s — rendu.cpp:134
-static const float32 kTAmbiante = 300.f;  // NkFluidGrid.h:74 (défaut)
-static const float32 kGravite = 9.81f;	  // NkFluidGrid.h:75 (défaut)
+static const uint32 kPas = 255;			  // le même nombre de pas que render.cpp:230
+static const float32 kDensityRate = 7.f; // densité/s — render.cpp:154
+static const float32 kDissipation = 0.5f; // 1/s — render.cpp:134
+static const float32 kAmbientT = 300.f;  // NkFluidGrid.h:74 (défaut)
+static const float32 kGravity = 9.81f;	  // NkFluidGrid.h:75 (défaut)
 // Les deux chiffres de la scène CHAUDE de référence, dont on dérive alpha.
-static const float32 kAlphaChaud = 0.25f;	// rendu.cpp:136
-static const float32 kDeltaTChaud = 400.f;	// K/s — rendu.cpp:154
+static const float32 kHotAlpha = 0.25f;	// render.cpp:136
+static const float32 kHotDeltaT = 400.f;	// K/s — render.cpp:154
 // Les seuils, tous dérivés ci-dessus, réunis ici pour qu'on les lise d'un coup.
-static const float32 kSeuilDeriveMasse = 1.0e-05f; // le seuil de (f1) existant
-static const float32 kSeuilBougeL1 = 0.05f;		   // la garde (f1b) existante
+static const float32 kMassDriftThreshold = 1.0e-05f; // le seuil de (f1) existant
+static const float32 kMoveThresholdL1 = 0.05f;		   // la garde (f1b) existante
 static const float32 kMonteeMin = 10.f;			   // en cellules
 static const float32 kMonteeNegMax = 1.f;		   // en cellules
 static const float32 kEpsilonF32 = 1.192092896e-07f;
-static const float32 kSeuilRapportFeu = 1000.f;
-static const uint32 kSeuilPixel = 8; // le même seuil d'opacité que rendu.cpp
+static const float32 kFireRatioThreshold = 1000.f;
+static const uint32 kPixelThreshold = 8; // le même seuil d'opacité que render.cpp
 
 // La densité d'ÉQUILIBRE dans la source : le débit divisé par la dissipation.
 // ⚠️ C'est un MAJORANT, pas la densité réelle : l'advection en emporte aussi.
 // On le dit, parce qu'une poussée dérivée d'un majorant est elle-même un
 // majorant, et qu'un attendu dérivé d'un majorant doit être lu comme tel.
-static float32 DensiteEquilibre() {
-	return kDebitDensite / kDissipation;
+static float32 EquilibriumDensity() {
+	return kDensityRate / kDissipation;
 }
 
 // La poussée de la scène CHAUDE à l'équilibre, avec la loi qu'applique le
 // solveur : beta = g / T_amb (Boussinesq, NkFluidGrid.cpp:89-94), et la poussée
 // beta (T - T_amb) - alpha d (NkFluidGrid.cpp:754).
-static float32 PousseeReference() {
-	const float32 beta = kGravite / kTAmbiante;
-	return beta * (kDeltaTChaud / kDissipation) - kAlphaChaud * DensiteEquilibre();
+static float32 ReferenceThrust() {
+	const float32 beta = kGravity / kAmbientT;
+	return beta * (kHotDeltaT / kDissipation) - kHotAlpha * EquilibriumDensity();
 }
 
 // L'alpha de la fumée FROIDE : NÉGATIF, et dérivé pour que la poussée à
 // l'équilibre soit EXACTEMENT celle de la scène chaude. Les deux panaches sont
 // alors comparables — sinon on comparerait deux physiques ET deux réglages.
-static float32 AlphaFroid() {
-	return -PousseeReference() / DensiteEquilibre();
+static float32 ColdAlpha() {
+	return -ReferenceThrust() / EquilibriumDensity();
 }
 
 // =============================================================================
@@ -164,16 +164,16 @@ static float32 AlphaFroid() {
 // leur valeur de naissance, zéro. C'est le fond de ce palier — ne rien écrire
 // EST le réglage.
 // =============================================================================
-static NkFluidGridParams SceneFumeeFroide(bool avecDissipation) {
+static NkFluidGridParams ColdSmokeScene(bool withDissipation) {
 	NkFluidGridParams p;
 	p.boundsMin = {-0.25f, 0.f, -0.25f};
-	p.boundsMax = {0.25f, 1.6f, 0.25f}; // la boîte HAUTE de rendu.cpp:129
+	p.boundsMax = {0.25f, 1.6f, 0.25f}; // la boîte HAUTE de render.cpp:129
 	p.cellSize = 0.02f;					// 25 x 80 x 25
-	p.densityDissipation = avecDissipation ? kDissipation : 0.f;
+	p.densityDissipation = withDissipation ? kDissipation : 0.f;
 	p.temperatureDissipation = 0.f; // rien à dissiper : T est déjà l'ambiante
-	p.buoyancyAlpha = AlphaFroid(); // NÉGATIF — la fumée est plus légère que l'air
+	p.buoyancyAlpha = ColdAlpha(); // NÉGATIF — la fumée est plus légère que l'air
 	p.pressureTolerance = 1.0e-4f;
-	p.vorticityConfinement = EpsilonConfinement(); // UNE seule valeur dans le banc
+	p.vorticityConfinement = ConfinementEpsilon(); // UNE seule valeur dans le banc
 	// LE schéma qui ferme le bilan de masse : (f1) ne veut rien dire sans lui.
 	p.advectFluxConservative = true;
 	return p;
@@ -181,33 +181,33 @@ static NkFluidGridParams SceneFumeeFroide(bool avecDissipation) {
 
 // La source : de la densité, et RIEN d'autre. Température AJOUTÉE = 0 exactement
 // (EmitSphere est additif, NkFluidGrid.cpp:118-120), carburant = 0.
-static void EmettreFumee(NkFluidGrid &g) {
-	g.EmitSphere({0.f, 0.05f, 0.f}, 0.06f, kDebitDensite * kDt, 0.f, 0.f);
+static void EmitSmoke(NkFluidGrid &g) {
+	g.EmitSphere({0.f, 0.05f, 0.f}, 0.06f, kDensityRate * kDt, 0.f, 0.f);
 }
 
 // =============================================================================
 // UNE COURSE, et tout ce qu'elle relève. Les maxima sont pris À CHAQUE PAS, pas
 // à la fin : une température qui monte puis redescend serait invisible autrement.
 // =============================================================================
-struct CourseFumee {
-		float32 masse0 = 0.f, masse1 = 0.f;
+struct SmokeRun {
+		float32 mass0 = 0.f, mass1 = 0.f;
 		float32 centroidY0 = 0.f, centroidY1 = 0.f;
-		bool centroid0Valide = false, centroid1Valide = false;
-		float32 ecartTMax = 0.f;   // max sur la course de |T_max - T_ambiante|
-		float32 chaleurMax = 0.f;  // max de |somme (T - T_amb) h^3|
-		float32 carburantMax = 0.f;
+		bool centroid0Valid = false, centroid1Valid = false;
+		float32 maxDeltaT = 0.f;   // max sur la course de |T_max - T_ambiante|
+		float32 maxHeat = 0.f;  // max de |somme (T - T_amb) h^3|
+		float32 maxFuel = 0.f;
 		float32 msSolveur = 0.f;   // somme des Stats().ms — le SOLVEUR seul
 		float32 msSolveurMax = 0.f;
 		// LE MINIMUM, et ce n'est pas une coquetterie : voir le bloc du PRIX. Sur
 		// une machine partagée, la MOYENNE mesure la charge des autres ; le pas le
 		// moins gêné est la meilleure approche par le bas du coût vrai.
 		float32 msSolveurMin = 1.0e30f;
-		float32 msMur = 0.f;	   // le temps RÉEL de la boucle, source comprise
+		float32 msWall = 0.f;	   // le temps RÉEL de la boucle, source comprise
 		uint32 nan = 0;
 		uint32 speedClamped = 0;
 		float32 vitesseMax = 0.f;
 		float32 cflMax = 0.f;
-		uint32 sousPasMax = 0;
+		uint32 maxSubsteps = 0;
 		bool capHit = false;
 		// LA DIVERGENCE RÉSIDUELLE, et elle n'est pas là pour décorer : c'est ELLE
 		// qui borne la dérive de température du schéma en FLUX (voir (f3)).
@@ -217,23 +217,23 @@ struct CourseFumee {
 
 // `sourceContinue` : la source est tirée à chaque pas (la scène) ou une seule
 // fois avant le premier pas (le montage de conservation).
-static void Courir(NkFluidGrid &g, const NkFluidGridParams &p, bool sourceContinue, uint32 pas, CourseFumee &r) {
-	r = CourseFumee();
+static void Run(NkFluidGrid &g, const NkFluidGridParams &p, bool sourceContinue, uint32 pas, SmokeRun &r) {
+	r = SmokeRun();
 	r.pas = pas;
 	if (!g.Init(p)) {
 		ProbeCheck(false, "(fumee) Init de la grille", "Init a rendu false");
 		return;
 	}
-	EmettreFumee(g);
-	r.masse0 = g.TotalMass();
+	EmitSmoke(g);
+	r.mass0 = g.TotalMass();
 	NkVec3f c0;
-	r.centroid0Valide = g.DensityCentroid(c0);
-	r.centroidY0 = r.centroid0Valide ? c0.y : 0.f;
+	r.centroid0Valid = g.DensityCentroid(c0);
+	r.centroidY0 = r.centroid0Valid ? c0.y : 0.f;
 
 	const int64 t0 = ::nkentseu::NkChrono::Now().nanoseconds;
 	for (uint32 s = 0; s < pas; ++s) {
 		if (sourceContinue && s > 0)
-			EmettreFumee(g);
+			EmitSmoke(g);
 		g.Step(kDt);
 		const NkFluidGridStats &st = g.Stats();
 		r.msSolveur += st.ms;
@@ -247,29 +247,29 @@ static void Courir(NkFluidGrid &g, const NkFluidGridParams &p, bool sourceContin
 			r.vitesseMax = st.maxSpeed;
 		if (st.advectCFL > r.cflMax)
 			r.cflMax = st.advectCFL;
-		if (st.advectSubsteps > r.sousPasMax)
-			r.sousPasMax = st.advectSubsteps;
+		if (st.advectSubsteps > r.maxSubsteps)
+			r.maxSubsteps = st.advectSubsteps;
 		if (st.advectSubstepCapHit)
 			r.capHit = true;
 		if (st.divAfterMeanStrict > r.divMax)
 			r.divMax = st.divAfterMeanStrict;
 		// (f3) — relevé À CHAQUE PAS.
-		const float32 ecart = ProbeAbs(st.maxTemperature - p.ambientTemperature);
-		if (ecart > r.ecartTMax)
-			r.ecartTMax = ecart;
+		const float32 gap = ProbeAbs(st.maxTemperature - p.ambientTemperature);
+		if (gap > r.maxDeltaT)
+			r.maxDeltaT = gap;
 		const float32 chaleur = ProbeAbs(g.TotalHeat());
-		if (chaleur > r.chaleurMax)
-			r.chaleurMax = chaleur;
-		const float32 carb = ProbeAbs(g.TotalFuel());
-		if (carb > r.carburantMax)
-			r.carburantMax = carb;
+		if (chaleur > r.maxHeat)
+			r.maxHeat = chaleur;
+		const float32 fuel = ProbeAbs(g.TotalFuel());
+		if (fuel > r.maxFuel)
+			r.maxFuel = fuel;
 	}
-	r.msMur = (float32)((::nkentseu::NkChrono::Now().nanoseconds - t0) / 1.0e6);
+	r.msWall = (float32)((::nkentseu::NkChrono::Now().nanoseconds - t0) / 1.0e6);
 
-	r.masse1 = g.TotalMass();
+	r.mass1 = g.TotalMass();
 	NkVec3f c1;
-	r.centroid1Valide = g.DensityCentroid(c1);
-	r.centroidY1 = r.centroid1Valide ? c1.y : 0.f;
+	r.centroid1Valid = g.DensityCentroid(c1);
+	r.centroidY1 = r.centroid1Valid ? c1.y : 0.f;
 }
 
 // =============================================================================
@@ -277,9 +277,9 @@ static void Courir(NkFluidGrid &g, const NkFluidGridParams &p, bool sourceContin
 // que ce soit d'autre. (Une sonde a rendu 40 pixels sans aucune cible le 13/09 ;
 // celui-ci est né avec sa contre-épreuve.)
 // L'opacité est la distance de Manhattan au fond, 0-765 — la même définition que
-// rendu.cpp, pour que les deux instruments soient comparables.
+// render.cpp, pour que les deux instruments soient comparables.
 // =============================================================================
-static uint32 OpacitePixel(const NkVector<uint8> &rgba, uint32 W, uint32 x, uint32 y, const uint8 bg[3]) {
+static uint32 PixelOpacity(const NkVector<uint8> &rgba, uint32 W, uint32 x, uint32 y, const uint8 bg[3]) {
 	const nk_size o = ((nk_size)y * (nk_size)W + (nk_size)x) * 4u;
 	const int32 dr = (int32)rgba[o + 0] - (int32)bg[0];
 	const int32 dg = (int32)rgba[o + 1] - (int32)bg[1];
@@ -290,7 +290,7 @@ static uint32 OpacitePixel(const NkVector<uint8> &rgba, uint32 W, uint32 x, uint
 // Rend le nombre de pixels au-dessus du seuil, la rangée la PLUS HAUTE qu'ils
 // occupent, et la rangée BARYCENTRE pondérée par l'opacité (y = 0 est le haut de
 // l'image : une rangée qui DÉCROÎT est un panache qui MONTE).
-// `hautOut` vaut H et `ligneOut` vaut 0 si aucun pixel ne passe le seuil.
+// `topOut` vaut H et `lineOut` vaut 0 si aucun pixel ne passe le seuil.
 //
 // ⚠️ POURQUOI DEUX RANGÉES ET PAS UNE. La rangée la plus haute SATURE : dès que le
 // panache atteint le bord supérieur de l'image, elle vaut 0 et ne peut plus
@@ -298,25 +298,25 @@ static uint32 OpacitePixel(const NkVector<uint8> &rgba, uint32 W, uint32 x, uint
 // c'est-à-dire pour la mauvaise raison. Mesuré ici même : à partir de la 2e image
 // de la suite, le panache touche le haut du cadre. La rangée BARYCENTRE, elle, ne
 // sature pas tant qu'il reste de la fumée en bas, et c'est donc ELLE qui juge.
-static uint32 PixelsDeFumee(const NkVector<uint8> &rgba, uint32 W, uint32 H, const uint8 bg[3], uint32 seuil,
-							uint32 &hautOut, float32 &ligneOut) {
+static uint32 SmokePixels(const NkVector<uint8> &rgba, uint32 W, uint32 H, const uint8 bg[3], uint32 threshold,
+							uint32 &topOut, float32 &lineOut) {
 	uint32 n = 0;
-	hautOut = H;
-	ligneOut = 0.f;
-	float64 poids = 0.0, somme = 0.0;
+	topOut = H;
+	lineOut = 0.f;
+	float64 weight = 0.0, sum = 0.0;
 	for (uint32 y = 0; y < H; ++y)
 		for (uint32 x = 0; x < W; ++x) {
-			const uint32 o = OpacitePixel(rgba, W, x, y, bg);
-			if (o <= seuil)
+			const uint32 o = PixelOpacity(rgba, W, x, y, bg);
+			if (o <= threshold)
 				continue;
 			++n;
-			if (y < hautOut)
-				hautOut = y;
-			poids += (float64)o;
-			somme += (float64)o * (float64)y;
+			if (y < topOut)
+				topOut = y;
+			weight += (float64)o;
+			sum += (float64)o * (float64)y;
 		}
-	if (poids > 0.0)
-		ligneOut = (float32)(somme / poids);
+	if (weight > 0.0)
+		lineOut = (float32)(sum / weight);
 	return n;
 }
 
@@ -335,7 +335,7 @@ static uint32 PixelsDeFumee(const NkVector<uint8> &rgba, uint32 W, uint32 H, con
 //
 // La boite fait 1,6 m de haut ; a 4,2 m et 40 degres, le cadre en couvre 3,06 m.
 // La GARDE de (f4b) le verifie a chaque image plutot que de le supposer.
-static NkFluidRaymarchParams CameraElargie() {
+static NkFluidRaymarchParams WidenedCamera() {
 	NkFluidRaymarchParams rp;
 	rp.width = 480;
 	rp.height = 360;
@@ -346,7 +346,7 @@ static NkFluidRaymarchParams CameraElargie() {
 	return rp;
 }
 
-static NkFluidRaymarchParams CameraDuBanc() {
+static NkFluidRaymarchParams BenchCamera() {
 	NkFluidRaymarchParams rp;
 	rp.width = 480;
 	rp.height = 360;
@@ -362,7 +362,7 @@ static NkFluidRaymarchParams CameraDuBanc() {
 // =============================================================================
 // LE PALIER
 // =============================================================================
-void PalierFumee() {
+void StageSmoke() {
 	char buf[640];
 	printf("\n=============================================================\n");
 	printf("=== LA FUMÉE SANS LE FEU — (f1) masse, (f2) montée, (f3) pas de\n");
@@ -371,7 +371,7 @@ void PalierFumee() {
 
 	// ── CE QUI N'EST PAS ÉCRIT, ET QUI EST LE FOND DE CE PALIER ──────────────
 	{
-		NkFluidGridParams p = SceneFumeeFroide(true);
+		NkFluidGridParams p = ColdSmokeScene(true);
 		snprintf(buf, sizeof(buf),
 				 "burnRate %.1f, heatPerFuel %.1f, sootPerFuel %.1f, coolingRate %.1f, fuelDissipation %.1f — "
 				 "AUCUN de ces cinq n'est écrit par la scène : ils naissent à zéro (NkFluidGrid.h:230-238) et "
@@ -388,31 +388,31 @@ void PalierFumee() {
 				 "emporte aussi) %.1f ; d'où alpha FROID = -%.3f / %.1f = %.4f — DÉRIVÉ, jamais posé à l'œil. "
 				 "⚠️ ET C'EST UN COEFFICIENT DÉCLARÉ : « cette fumée est plus légère que l'air », pas la "
 				 "conséquence d'une température",
-				 (double)(kGravite / kTAmbiante), (double)(kDeltaTChaud / kDissipation), (double)kAlphaChaud,
-				 (double)DensiteEquilibre(), (double)PousseeReference(), (double)DensiteEquilibre(),
-				 (double)PousseeReference(), (double)DensiteEquilibre(), (double)AlphaFroid());
-		ProbeCheck(AlphaFroid() < 0.f, "(f0b) la poussée de la fumée froide est DÉRIVÉE de la scène chaude", buf);
+				 (double)(kGravity / kAmbientT), (double)(kHotDeltaT / kDissipation), (double)kHotAlpha,
+				 (double)EquilibriumDensity(), (double)ReferenceThrust(), (double)EquilibriumDensity(),
+				 (double)ReferenceThrust(), (double)EquilibriumDensity(), (double)ColdAlpha());
+		ProbeCheck(ColdAlpha() < 0.f, "(f0b) la poussée de la fumée froide est DÉRIVÉE de la scène chaude", buf);
 	}
 
 	// =========================================================================
 	// (f4) D'ABORD LE ZÉRO DU COMPTEUR — avant tout le reste, comme exigé.
 	// =========================================================================
-	NkFluidRaymarchParams rp = CameraDuBanc();
+	NkFluidRaymarchParams rp = BenchCamera();
 	const uint8 bg[3] = {(uint8)(rp.background.x * 255.f + 0.5f), (uint8)(rp.background.y * 255.f + 0.5f),
 						 (uint8)(rp.background.z * 255.f + 0.5f)};
 	{
-		NkFluidGrid vide;
-		vide.Init(SceneFumeeFroide(true)); // AUCUNE émission : la grille reste nue
+		NkFluidGrid empty;
+		empty.Init(ColdSmokeScene(true)); // AUCUNE émission : la grille reste nue
 		NkVector<uint8> img;
 		NkFluidRaymarchStats st;
-		NkFluidRaymarchRender(vide, rp, img, st);
-		uint32 haut = 0;
-		float32 ligne = 0.f;
-		const uint32 n = PixelsDeFumee(img, rp.width, rp.height, bg, kSeuilPixel, haut, ligne);
+		NkFluidRaymarchRender(empty, rp, img, st);
+		uint32 top = 0;
+		float32 line = 0.f;
+		const uint32 n = SmokePixels(img, rp.width, rp.height, bg, kPixelThreshold, top, line);
 		snprintf(buf, sizeof(buf),
 				 "%u pixel(s) au-dessus du seuil %u/765 sur %u ; %u rayons dont %u coupent la boîte — la boîte "
 				 "EST traversée, donc ce zéro n'est pas celui d'une caméra qui regarde ailleurs",
-				 n, kSeuilPixel, rp.width * rp.height, st.rays, st.raysHit);
+				 n, kPixelThreshold, rp.width * rp.height, st.rays, st.raysHit);
 		ProbeCheck(n == 0 && st.raysHit > 0, "(f4.0) LE ZÉRO DU COMPTEUR DE PIXELS, prouvé avant tout le reste", buf);
 	}
 
@@ -420,7 +420,7 @@ void PalierFumee() {
 	// (f1) LA MASSE SE CONSERVE — source tirée UNE fois, dissipation coupée.
 	// =========================================================================
 	{
-		NkFluidGridParams p = SceneFumeeFroide(false); // densityDissipation = 0
+		NkFluidGridParams p = ColdSmokeScene(false); // densityDissipation = 0
 		NkFluidGrid g;
 		// Le champ initial est gardé pour la garde (f1b) : sans lui, « la masse se
 		// conserve » serait vrai d'un champ qui ne bouge pas.
@@ -428,7 +428,7 @@ void PalierFumee() {
 			ProbeCheck(false, "(f1) Init de la grille", "Init a rendu false");
 			return;
 		}
-		EmettreFumee(g);
+		EmitSmoke(g);
 		const uint32 total = g.Stats().cellsTotal;
 		NkVector<float32> dInit;
 		dInit.Resize(total, 0.f);
@@ -437,11 +437,11 @@ void PalierFumee() {
 			for (uint32 i = 0; i < total; ++i)
 				dInit[i] = d0[i];
 		}
-		const float32 masse0 = g.TotalMass();
+		const float32 mass0 = g.TotalMass();
 		for (uint32 s = 0; s < kPas; ++s)
 			g.Step(kDt);
-		const float32 masse1 = g.TotalMass();
-		const float32 derive = (masse0 > 0.f) ? ProbeAbs(masse1 - masse0) / masse0 : 1.f;
+		const float32 mass1 = g.TotalMass();
+		const float32 drift = (mass0 > 0.f) ? ProbeAbs(mass1 - mass0) / mass0 : 1.f;
 
 		// GARDE (f1b) : la masse a-t-elle seulement CHANGÉ DE PLACE ?
 		float64 l1 = 0.0;
@@ -455,68 +455,68 @@ void PalierFumee() {
 					}
 		}
 		const float32 h3 = g.CellSize() * g.CellSize() * g.CellSize();
-		const float32 bouge = (masse0 > 0.f) ? (float32)(l1 * (float64)h3) / masse0 : 0.f;
+		const float32 bouge = (mass0 > 0.f) ? (float32)(l1 * (float64)h3) / mass0 : 0.f;
 		snprintf(buf, sizeof(buf),
 				 "variation L1 du champ = %.2f %% de la masse initiale (exigé > %.0f %%) — sans cette garde, "
 				 "(f1) serait vert pour la pire des raisons : un champ qui ne transporte rien",
-				 (double)(bouge * 100.f), (double)(kSeuilBougeL1 * 100.f));
-		ProbeCheck(bouge > kSeuilBougeL1, "(f1b) GARDE : la masse a réellement été TRANSPORTÉE", buf);
+				 (double)(bouge * 100.f), (double)(kMoveThresholdL1 * 100.f));
+		ProbeCheck(bouge > kMoveThresholdL1, "(f1b) GARDE : la masse a réellement été TRANSPORTÉE", buf);
 
 		snprintf(buf, sizeof(buf),
 				 "masse %.9f -> %.9f, dérive relative %.3e sur %u pas (seuil %.0e, celui du témoin (f1) déjà en "
 				 "place) ; parois closes, dissipation coupée, source tirée UNE seule fois ; masse restée "
 				 "collée aux parois %.3e",
-				 (double)masse0, (double)masse1, (double)derive, kPas, (double)kSeuilDeriveMasse,
+				 (double)mass0, (double)mass1, (double)drift, kPas, (double)kMassDriftThreshold,
 				 (double)g.WallLayerMass());
-		ProbeCheck(derive < kSeuilDeriveMasse, "(f1) LA DENSITÉ SE CONSERVE", buf);
+		ProbeCheck(drift < kMassDriftThreshold, "(f1) LA DENSITÉ SE CONSERVE", buf);
 
 		// ── NÉGATIF de (f1) : la source ACTIVE -> la masse augmente de ce qu'elle
 		// injecte. Le montant injecté n'est pas déduit : il est MESURÉ, sur une
 		// grille neuve où l'on ne tire la source qu'une fois.
-		NkFluidGrid mesureSource;
-		mesureSource.Init(p);
-		EmettreFumee(mesureSource);
-		const float32 parTir = mesureSource.TotalMass();
+		NkFluidGrid sourceMeasure;
+		sourceMeasure.Init(p);
+		EmitSmoke(sourceMeasure);
+		const float32 perShot = sourceMeasure.TotalMass();
 
 		NkFluidGrid gs;
 		gs.Init(p);
-		EmettreFumee(gs);
-		const float32 masseS0 = gs.TotalMass();
+		EmitSmoke(gs);
+		const float32 massS0 = gs.TotalMass();
 		for (uint32 s = 0; s < kPas; ++s) {
 			if (s > 0)
-				EmettreFumee(gs);
+				EmitSmoke(gs);
 			gs.Step(kDt);
 		}
-		const float32 masseS1 = gs.TotalMass();
-		const float32 attendu = masseS0 + (float32)(kPas - 1) * parTir;
-		const float32 ecart = (attendu > 0.f) ? ProbeAbs(masseS1 - attendu) / attendu : 1.f;
+		const float32 massS1 = gs.TotalMass();
+		const float32 expected = massS0 + (float32)(kPas - 1) * perShot;
+		const float32 gap = (expected > 0.f) ? ProbeAbs(massS1 - expected) / expected : 1.f;
 		snprintf(buf, sizeof(buf),
 				 "masse %.9f -> %.9f ; la source injecte %.9f par tir et a été tirée %u fois, donc attendu "
 				 "%.9f : écart relatif %.3e (seuil %.0e). La masse a bien AUGMENTÉ, et de la quantité exacte "
 				 "que la source a mise — ni le schéma ni les parois n'en ont pris",
-				 (double)masseS0, (double)masseS1, (double)parTir, kPas, (double)attendu, (double)ecart,
-				 (double)kSeuilDeriveMasse);
-		ProbeCheck(masseS1 > masse1 && ecart < kSeuilDeriveMasse,
+				 (double)massS0, (double)massS1, (double)perShot, kPas, (double)expected, (double)gap,
+				 (double)kMassDriftThreshold);
+		ProbeCheck(massS1 > mass1 && gap < kMassDriftThreshold,
 				   "(f1-) NÉGATIF : source active -> la masse AUGMENTE de ce qu'elle injecte", buf);
 	}
 
 	// =========================================================================
 	// (f2) + (f3) + (f4) — LA SCÈNE, une seule course, et son prix.
 	// =========================================================================
-	NkFluidGridParams p = SceneFumeeFroide(true);
+	NkFluidGridParams p = ColdSmokeScene(true);
 	NkFluidGrid g;
-	CourseFumee r;
-	Courir(g, p, true, kPas, r);
+	SmokeRun r;
+	Run(g, p, true, kPas, r);
 	const float32 h = p.cellSize;
-	const float32 monteeCellules = (r.centroidY1 - r.centroidY0) / h;
+	const float32 riseCells = (r.centroidY1 - r.centroidY0) / h;
 
 	snprintf(buf, sizeof(buf),
 			 "barycentre de DENSITÉ : y = %.4f m -> %.4f m, soit %+.2f cellules en %u pas (%.2f s) — exigé "
 			 "> %.0f. Poussée dérivée %.3f m/s^2, vitesse max vue %.2f m/s. (Le barycentre de TEMPÉRATURE, "
 			 "lui, ne mesurerait rien ici : la fumée est à l'ambiante)",
-			 (double)r.centroidY0, (double)r.centroidY1, (double)monteeCellules, kPas, (double)(kPas * kDt),
-			 (double)kMonteeMin, (double)PousseeReference(), (double)r.vitesseMax);
-	ProbeCheck(r.centroid0Valide && r.centroid1Valide && monteeCellules > kMonteeMin, "(f2) LE PANACHE MONTE", buf);
+			 (double)r.centroidY0, (double)r.centroidY1, (double)riseCells, kPas, (double)(kPas * kDt),
+			 (double)kMonteeMin, (double)ReferenceThrust(), (double)r.vitesseMax);
+	ProbeCheck(r.centroid0Valid && r.centroid1Valid && riseCells > kMonteeMin, "(f2) LE PANACHE MONTE", buf);
 
 	// ── (f3) : rien n'a brûlé. DEUX volets, et le second a un attendu qu'il faut
 	// dériver du BON mécanisme — c'est le piège de ce critère.
@@ -532,23 +532,23 @@ void PalierFumee() {
 	// CETTE course, pas d'un nombre écrit à la main :
 	//     dT <= T_amb * dt * N * (|div|*h)_max / h
 	// Les deux majorants sont publiés côte à côte pour qu'on voie lequel mord.
-	const float32 seuilArrondi = (float32)kPas * kEpsilonF32 * kTAmbiante;
-	const float32 seuilDivergence = kTAmbiante * kDt * (float32)kPas * r.divMax / h;
+	const float32 roundingThreshold = (float32)kPas * kEpsilonF32 * kAmbientT;
+	const float32 divergenceThreshold = kAmbientT * kDt * (float32)kPas * r.divMax / h;
 	snprintf(buf, sizeof(buf),
 			 "carburant total maximal %.3e sur les %u pas — aucun n'a JAMAIS été injecté, et le solveur ne "
 			 "l'advecte même pas tant que burnRate vaut 0 (NkFluidGrid.cpp:1373) ; chaleur totale maximale "
 			 "%.3e ; %u NaN, %u vitesses bornées, CFL max %.3f, %u sous-pas%s",
-			 (double)r.carburantMax, kPas, (double)r.chaleurMax, r.nan, r.speedClamped, (double)r.cflMax,
-			 r.sousPasMax, r.capHit ? " (BORNE ATTEINTE)" : "");
-	ProbeCheck(r.carburantMax == 0.f && r.nan == 0, "(f3a) ÇA NE BRÛLE PAS : le carburant reste NUL, au bit", buf);
+			 (double)r.maxFuel, kPas, (double)r.maxHeat, r.nan, r.speedClamped, (double)r.cflMax,
+			 r.maxSubsteps, r.capHit ? " (BORNE ATTEINTE)" : "");
+	ProbeCheck(r.maxFuel == 0.f && r.nan == 0, "(f3a) ÇA NE BRÛLE PAS : le carburant reste NUL, au bit", buf);
 
 	snprintf(buf, sizeof(buf),
 			 "écart maximal de la température à l'ambiante : %.3e K. Majorant par la DIVERGENCE résiduelle "
 			 "(T dt N |div|h / h, avec |div|h max mesuré %.3e m/s) = %.3e K — c'est LUI qui borne un schéma en "
 			 "FLUX. Le majorant par l'ARRONDI (%.3e K) ne vaudrait que pour le semi-lagrangien, qui interpole "
 			 "et rend un champ uniforme exact : le dire évite de crier rouge sur un montage correct",
-			 (double)r.ecartTMax, (double)r.divMax, (double)seuilDivergence, (double)seuilArrondi);
-	ProbeCheck(r.ecartTMax <= seuilDivergence, "(f3b) la température ne monte pas : elle DÉRIVE, et dans sa borne",
+			 (double)r.maxDeltaT, (double)r.divMax, (double)divergenceThreshold, (double)roundingThreshold);
+	ProbeCheck(r.maxDeltaT <= divergenceThreshold, "(f3b) la température ne monte pas : elle DÉRIVE, et dans sa borne",
 			   buf);
 
 	// =========================================================================
@@ -556,31 +556,31 @@ void PalierFumee() {
 	// =========================================================================
 	// (f2-) poussée coupée : le barycentre ne doit pas monter.
 	NkVector<uint8> imgNeg;
-	uint32 hautNeg = 0, pixelsNeg = 0;
-	float32 ligneNeg = 0.f;
+	uint32 topNeg = 0, pixelsNeg = 0;
+	float32 lineNeg = 0.f;
 	{
 		NkFluidGridParams q = p;
 		q.buoyancyEnabled = false; // NkFluidGrid.h:226 — l'interrupteur de mutation
 		NkFluidGrid gn;
-		CourseFumee rn;
-		Courir(gn, q, true, kPas, rn);
+		SmokeRun rn;
+		Run(gn, q, true, kPas, rn);
 		const float32 monteeNeg = (rn.centroidY1 - rn.centroidY0) / h;
 		snprintf(buf, sizeof(buf),
 				 "buoyancyEnabled = false : barycentre y = %.4f -> %.4f m, soit %+.2f cellules (exigé < %.0f en "
 				 "valeur absolue). La MÊME scène, le MÊME nombre de pas, la MÊME source : seule la poussée est "
 				 "coupée — et la montée de %+.2f cellules de (f2) tombe à %+.2f",
 				 (double)rn.centroidY0, (double)rn.centroidY1, (double)monteeNeg, (double)kMonteeNegMax,
-				 (double)monteeCellules, (double)monteeNeg);
+				 (double)riseCells, (double)monteeNeg);
 		ProbeCheck(ProbeAbs(monteeNeg) < kMonteeNegMax, "(f2-) NÉGATIF : sans poussée, le panache ne monte pas", buf);
 		NkFluidRaymarchStats stn;
 		NkFluidRaymarchRender(gn, rp, imgNeg, stn);
-		EcrirePng(imgNeg, rp.width, rp.height, "Captures/fumee_sans_poussee_2026-09-14.png");
-		pixelsNeg = PixelsDeFumee(imgNeg, rp.width, rp.height, bg, kSeuilPixel, hautNeg, ligneNeg);
+		WritePng(imgNeg, rp.width, rp.height, "Captures/fumee_sans_poussee_2026-09-14.png");
+		pixelsNeg = SmokePixels(imgNeg, rp.width, rp.height, bg, kPixelThreshold, topNeg, lineNeg);
 	}
 
 	// (f3-) combustion RALLUMÉE : la température doit bondir. Le réglage chiffré
-	// est celui de rendu.cpp:140-147, pas un réglage inventé pour l'occasion.
-	float32 ecartTFeu = 0.f;
+	// est celui de render.cpp:140-147, pas un réglage inventé pour l'occasion.
+	float32 fireDeltaT = 0.f;
 	{
 		NkFluidGridParams q = p;
 		q.burnRate = 9.f;
@@ -590,23 +590,23 @@ void PalierFumee() {
 		q.temperatureDissipation = 0.f;
 		NkFluidGrid gf;
 		gf.Init(q);
-		// La source du FEU : du carburant, comme rendu.cpp:151.
+		// La source du FEU : du carburant, comme render.cpp:151.
 		for (uint32 s = 0; s < kPas; ++s) {
 			gf.EmitSphere({0.f, 0.07f, 0.f}, 0.07f, 0.05f * kDt, 0.f, 5.f * kDt);
 			gf.Step(kDt);
 			const float32 e = ProbeAbs(gf.Stats().maxTemperature - q.ambientTemperature);
-			if (e > ecartTFeu)
-				ecartTFeu = e;
+			if (e > fireDeltaT)
+				fireDeltaT = e;
 		}
-		const float32 rapport = (r.ecartTMax > 0.f) ? (ecartTFeu / r.ecartTMax) : 1.0e30f;
+		const float32 report = (r.maxDeltaT > 0.f) ? (fireDeltaT / r.maxDeltaT) : 1.0e30f;
 		snprintf(buf, sizeof(buf),
 				 "combustion rallumée sur la MÊME scène (burnRate %.0f, heatPerFuel %.0f) : la température "
 				 "monte de %.1f K au-dessus de l'ambiante, contre %.3e K sans elle — rapport %.3e (exigé "
 				 ">= %.0e). C'est CE rapport qui sépare la fumée du feu ; sur une fumée déjà chauffée à "
 				 "+800 K, il n'aurait rien séparé du tout",
-				 (double)q.burnRate, (double)q.heatPerFuel, (double)ecartTFeu, (double)r.ecartTMax, (double)rapport,
-				 (double)kSeuilRapportFeu);
-		ProbeCheck(ecartTFeu > 100.f && rapport >= kSeuilRapportFeu,
+				 (double)q.burnRate, (double)q.heatPerFuel, (double)fireDeltaT, (double)r.maxDeltaT, (double)report,
+				 (double)kFireRatioThreshold);
+		ProbeCheck(fireDeltaT > 100.f && report >= kFireRatioThreshold,
 				   "(f3-) NÉGATIF : combustion rallumée -> la température MONTE", buf);
 	}
 
@@ -617,15 +617,15 @@ void PalierFumee() {
 		const uint32 kImages = 5;
 		uint32 pixels[kImages] = {0, 0, 0, 0, 0};
 		uint32 hauts[kImages] = {0, 0, 0, 0, 0};
-		float32 lignes[kImages] = {0.f, 0.f, 0.f, 0.f, 0.f};
-		float32 msRendu[kImages] = {0.f, 0.f, 0.f, 0.f, 0.f};
+		float32 lines[kImages] = {0.f, 0.f, 0.f, 0.f, 0.f};
+		float32 msRender[kImages] = {0.f, 0.f, 0.f, 0.f, 0.f};
 		// La MEME suite, vue par la camera ELARGIE : c'est la que la monotonie a
 		// un sens, parce que l'objet y tient entier.
 		uint32 pixelsL[kImages] = {0, 0, 0, 0, 0};
-		uint32 hautsL[kImages] = {0, 0, 0, 0, 0};
-		float32 lignesL[kImages] = {0.f, 0.f, 0.f, 0.f, 0.f};
-		const NkFluidRaymarchParams rpL = CameraElargie();
-		const char *nomsL[kImages] = {
+		uint32 topsL[kImages] = {0, 0, 0, 0, 0};
+		float32 linesL[kImages] = {0.f, 0.f, 0.f, 0.f, 0.f};
+		const NkFluidRaymarchParams rpL = WidenedCamera();
+		const char *namesL[kImages] = {
 			"Captures/fumee_froide_large_01_2026-09-14.png", "Captures/fumee_froide_large_02_2026-09-14.png",
 			"Captures/fumee_froide_large_03_2026-09-14.png", "Captures/fumee_froide_large_04_2026-09-14.png",
 			"Captures/fumee_froide_large_05_2026-09-14.png"};
@@ -634,51 +634,51 @@ void PalierFumee() {
 		NkVector<uint8> img;
 		NkFluidRaymarchStats st;
 		uint32 faite = 0;
-		const char *noms[kImages] = {
+		const char *names[kImages] = {
 			"Captures/fumee_froide_01_2026-09-14.png", "Captures/fumee_froide_02_2026-09-14.png",
 			"Captures/fumee_froide_03_2026-09-14.png", "Captures/fumee_froide_04_2026-09-14.png",
 			"Captures/fumee_froide_05_2026-09-14.png"};
 		for (uint32 s = 0; s < kPas; ++s) {
-			gi.EmitSphere({0.f, 0.05f, 0.f}, 0.06f, kDebitDensite * kDt, 0.f, 0.f);
+			gi.EmitSphere({0.f, 0.05f, 0.f}, 0.06f, kDensityRate * kDt, 0.f, 0.f);
 			gi.Step(kDt);
-			const uint32 jalon = (kPas / kImages) * (faite + 1u);
-			if (faite < kImages && (s + 1u) >= jalon) {
+			const uint32 milestone = (kPas / kImages) * (faite + 1u);
+			if (faite < kImages && (s + 1u) >= milestone) {
 				NkFluidRaymarchRender(gi, rp, img, st);
-				EcrirePng(img, rp.width, rp.height, noms[faite]);
-				pixels[faite] = PixelsDeFumee(img, rp.width, rp.height, bg, kSeuilPixel, hauts[faite], lignes[faite]);
-				msRendu[faite] = st.ms;
+				WritePng(img, rp.width, rp.height, names[faite]);
+				pixels[faite] = SmokePixels(img, rp.width, rp.height, bg, kPixelThreshold, hauts[faite], lines[faite]);
+				msRender[faite] = st.ms;
 				// La MEME grille, au MEME instant, par la camera elargie.
 				NkFluidRaymarchStats stL;
 				NkFluidRaymarchRender(gi, rpL, img, stL);
-				EcrirePng(img, rpL.width, rpL.height, nomsL[faite]);
+				WritePng(img, rpL.width, rpL.height, namesL[faite]);
 				pixelsL[faite] =
-					PixelsDeFumee(img, rpL.width, rpL.height, bg, kSeuilPixel, hautsL[faite], lignesL[faite]);
+					SmokePixels(img, rpL.width, rpL.height, bg, kPixelThreshold, topsL[faite], linesL[faite]);
 				++faite;
 			}
 		}
 
 		printf("    la suite : ");
 		for (uint32 i = 0; i < faite; ++i)
-			printf("%u px (haut y=%u, barycentre y=%.1f, %.0f ms)%s", pixels[i], hauts[i], (double)lignes[i],
-				   (double)msRendu[i], (i + 1 == faite) ? "\n" : " -> ");
+			printf("%u px (haut y=%u, barycentre y=%.1f, %.0f ms)%s", pixels[i], hauts[i], (double)lines[i],
+				   (double)msRender[i], (i + 1 == faite) ? "\n" : " -> ");
 
 		bool croit = true;
-		uint32 satures = 0, creux = 0;
-		float32 creuxMax = 0.f;
+		uint32 saturated = 0, creux = 0;
+		float32 maxDip = 0.f;
 		for (uint32 i = 1; i < faite; ++i) {
 			if (pixels[i] <= pixels[i - 1])
 				croit = false;
-			if (lignes[i] >= lignes[i - 1]) { // y croît vers le bas : ceci est une DESCENTE
+			if (lines[i] >= lines[i - 1]) { // y croît vers le bas : ceci est une DESCENTE
 				++creux;
-				const float32 d = lignes[i] - lignes[i - 1];
-				if (d > creuxMax)
-					creuxMax = d;
+				const float32 d = lines[i] - lines[i - 1];
+				if (d > maxDip)
+					maxDip = d;
 			}
 		}
 		for (uint32 i = 0; i < faite; ++i)
 			if (hauts[i] == 0)
-				++satures;
-		const float32 monteeNette = (faite > 1) ? (lignes[0] - lignes[faite - 1]) : 0.f;
+				++saturated;
+		const float32 netRise = (faite > 1) ? (lines[0] - lines[faite - 1]) : 0.f;
 
 		// ⚠️ CE CRITÈRE A ÉTÉ DESSERRÉ, ET JE LE DIS PLUTÔT QUE DE LE FAIRE EN
 		// SILENCE. Il exigeait la décroissance de la rangée barycentre À CHAQUE
@@ -700,88 +700,88 @@ void PalierFumee() {
 				 "le plus grand de %.1f rangée (exigé <= montée/10 = %.1f). ⚠️ Rangée du haut SATURÉE à 0 sur "
 				 "%u des %u images : ce cadre TRONQUE le panache, et c'est (f4b) qui juge la monotonie",
 				 faite, faite > 0 ? pixels[0] : 0u, faite > 0 ? pixels[faite - 1] : 0u,
-				 faite > 0 ? (double)lignes[0] : 0.0, faite > 0 ? (double)lignes[faite - 1] : 0.0,
-				 (double)monteeNette, creux, (double)creuxMax, (double)(monteeNette / 10.f), satures, faite);
-		ProbeCheck(faite == kImages && pixels[0] > 0 && croit && monteeNette > 0.f &&
-					   creuxMax <= monteeNette / 10.f,
+				 faite > 0 ? (double)lines[0] : 0.0, faite > 0 ? (double)lines[faite - 1] : 0.0,
+				 (double)netRise, creux, (double)maxDip, (double)(netRise / 10.f), saturated, faite);
+		ProbeCheck(faite == kImages && pixels[0] > 0 && croit && netRise > 0.f &&
+					   maxDip <= netRise / 10.f,
 				   "(f4) ÇA SE VOIT, ET ÇA MONTE À L'IMAGE", buf);
 
 		// ── (f4b) LA MONOTONIE, LÀ OÙ ELLE A UN SENS ─────────────────────────
 		// GARDE D'ABORD : si une seule image sature, l'objet est tronqué et le
 		// critère ne juge plus rien. La garde passe AVANT le critère.
-		uint32 saturesL = 0;
+		uint32 saturatedL = 0;
 		for (uint32 i = 0; i < faite; ++i)
-			if (hautsL[i] == 0 || pixelsL[i] == 0)
-				++saturesL;
+			if (topsL[i] == 0 || pixelsL[i] == 0)
+				++saturatedL;
 		snprintf(buf, sizeof(buf),
 				 "caméra à 4,20 m (le cadre couvre 3,06 m pour une boîte de 1,60 m) : rangée du haut = %u, %u, "
 				 "%u, %u, %u — AUCUNE à 0, donc le panache tient ENTIER dans les %u images. Sans cette garde, "
 				 "(f4b) jugerait le même objet tronqué que (f4)",
-				 faite > 0 ? hautsL[0] : 0u, faite > 1 ? hautsL[1] : 0u, faite > 2 ? hautsL[2] : 0u,
-				 faite > 3 ? hautsL[3] : 0u, faite > 4 ? hautsL[4] : 0u, faite);
-		ProbeCheck(faite == kImages && saturesL == 0, "(f4b-garde) le panache TIENT ENTIER dans le cadre élargi",
+				 faite > 0 ? topsL[0] : 0u, faite > 1 ? topsL[1] : 0u, faite > 2 ? topsL[2] : 0u,
+				 faite > 3 ? topsL[3] : 0u, faite > 4 ? topsL[4] : 0u, faite);
+		ProbeCheck(faite == kImages && saturatedL == 0, "(f4b-garde) le panache TIENT ENTIER dans le cadre élargi",
 				   buf);
 
-		bool monteL = true;
+		bool riseL = true;
 		for (uint32 i = 1; i < faite; ++i)
-			if (lignesL[i] >= lignesL[i - 1])
-				monteL = false;
+			if (linesL[i] >= linesL[i - 1])
+				riseL = false;
 		snprintf(buf, sizeof(buf),
 				 "rangée BARYCENTRE sur l'objet ENTIER : %.1f -> %.1f -> %.1f -> %.1f -> %.1f (y croît vers le "
 				 "bas) — décroissance exigée à CHAQUE pas, et elle est tenue ici alors que la caméra du banc "
 				 "montrait un recul. La différence n'est pas dans le fluide : elle est dans ce que le cadre "
 				 "garde. Images : Captures/fumee_froide_large_01..05_2026-09-14.png",
-				 faite > 0 ? (double)lignesL[0] : 0.0, faite > 1 ? (double)lignesL[1] : 0.0,
-				 faite > 2 ? (double)lignesL[2] : 0.0, faite > 3 ? (double)lignesL[3] : 0.0,
-				 faite > 4 ? (double)lignesL[4] : 0.0);
-		ProbeCheck(faite == kImages && monteL, "(f4b) LE PANACHE MONTE, monotone, sur l'objet ENTIER", buf);
+				 faite > 0 ? (double)linesL[0] : 0.0, faite > 1 ? (double)linesL[1] : 0.0,
+				 faite > 2 ? (double)linesL[2] : 0.0, faite > 3 ? (double)linesL[3] : 0.0,
+				 faite > 4 ? (double)linesL[4] : 0.0);
+		ProbeCheck(faite == kImages && riseL, "(f4b) LE PANACHE MONTE, monotone, sur l'objet ENTIER", buf);
 
 		snprintf(buf, sizeof(buf),
 				 "sans poussée : %u pixels, rangée barycentre %.1f (haut à la rangée %u), contre %.1f (haut %u) "
 				 "avec poussée — le panache coupé reste EN BAS de l'image, et l'écart est de %.1f rangées "
 				 "(image : Captures/fumee_sans_poussee_2026-09-14.png)",
-				 pixelsNeg, (double)ligneNeg, hautNeg, faite > 0 ? (double)lignes[faite - 1] : 0.0,
-				 faite > 0 ? hauts[faite - 1] : 0u, faite > 0 ? (double)(ligneNeg - lignes[faite - 1]) : 0.0);
-		ProbeCheck(faite > 0 && ligneNeg > lignes[faite - 1], "(f4-) NÉGATIF : sans poussée, rien ne monte à l'image",
+				 pixelsNeg, (double)lineNeg, topNeg, faite > 0 ? (double)lines[faite - 1] : 0.0,
+				 faite > 0 ? hauts[faite - 1] : 0u, faite > 0 ? (double)(lineNeg - lines[faite - 1]) : 0.0);
+		ProbeCheck(faite > 0 && lineNeg > lines[faite - 1], "(f4-) NÉGATIF : sans poussée, rien ne monte à l'image",
 				   buf);
 	}
 
 	// =========================================================================
 	// LE PRIX — mesuré ici, écrit ICI, dans la sortie du programme.
-	// Le feu est chronométré en appelant la scène EXISTANTE (rendu.cpp:119), pas
+	// Le feu est chronométré en appelant la scène EXISTANTE (render.cpp:119), pas
 	// une copie : une copie de scène qui dérive est déjà un piège connu du banc.
 	// =========================================================================
 	{
-		NkFluidGrid gfeu;
+		NkFluidGrid gFire;
 		const int64 t0 = ::nkentseu::NkChrono::Now().nanoseconds;
-		ConstruirePanache(gfeu, true, kPas, EpsilonConfinement());
-		const float32 msFeu = (float32)((::nkentseu::NkChrono::Now().nanoseconds - t0) / 1.0e6);
+		BuildPlume(gFire, true, kPas, ConfinementEpsilon());
+		const float32 msFire = (float32)((::nkentseu::NkChrono::Now().nanoseconds - t0) / 1.0e6);
 
 		// ── LE COÛT PAR PAS DU FEU, pas à pas, pour en tirer le MINIMUM ─────
-		// ⚠️ UNE LIGNE EST COPIÉE de rendu.cpp:151 — la source du feu — parce que
-		// `ConstruirePanache` ne rend pas la main entre deux pas. Elle est DITE, et
+		// ⚠️ UNE LIGNE EST COPIÉE de render.cpp:151 — la source du feu — parce que
+		// `BuildPlume` ne rend pas la main entre deux pas. Elle est DITE, et
 		// elle ne décide de rien : ces pas-ci ne servent qu'au chronomètre, jamais
-		// à un critère. Le reste de la scène est celle de rendu.cpp, non recopiée.
-		float32 msFeuMin = 1.0e30f, msFeuSomme = 0.f;
+		// à un critère. Le reste de la scène est celle de render.cpp, non recopiée.
+		float32 msFireMin = 1.0e30f, msFireSum = 0.f;
 		const uint32 kPasChrono = 30;
 		for (uint32 s = 0; s < kPasChrono; ++s) {
-			gfeu.EmitSphere({0.f, 0.07f, 0.f}, 0.07f, 0.05f * kDt, 0.f, 5.f * kDt);
-			gfeu.Step(kDt);
-			const float32 ms = gfeu.Stats().ms;
-			msFeuSomme += ms;
-			if (ms < msFeuMin)
-				msFeuMin = ms;
+			gFire.EmitSphere({0.f, 0.07f, 0.f}, 0.07f, 0.05f * kDt, 0.f, 5.f * kDt);
+			gFire.Step(kDt);
+			const float32 ms = gFire.Stats().ms;
+			msFireSum += ms;
+			if (ms < msFireMin)
+				msFireMin = ms;
 		}
 
-		NkVector<uint8> imgFeu;
-		NkFluidRaymarchStats stFeu;
-		NkFluidRaymarchParams rf = CameraDuBanc();
+		NkVector<uint8> imgFire;
+		NkFluidRaymarchStats stFire;
+		NkFluidRaymarchParams rf = BenchCamera();
 		rf.emission = true; // LE feu : le second interrupteur, celui du rendu
-		NkFluidRaymarchRender(gfeu, rf, imgFeu, stFeu);
+		NkFluidRaymarchRender(gFire, rf, imgFire, stFire);
 
-		NkVector<uint8> imgFum;
-		NkFluidRaymarchStats stFum;
-		NkFluidRaymarchRender(g, rp, imgFum, stFum);
+		NkVector<uint8> imgSmoke;
+		NkFluidRaymarchStats stSmoke;
+		NkFluidRaymarchRender(g, rp, imgSmoke, stSmoke);
 
 		printf("\n    ───────────────  LE PRIX, PAR IMAGE  ───────────────\n");
 		printf("    grille 25 x 80 x 25 = %u cellules intérieures, rendu 480 x 360, CPU seul.\n",
@@ -795,28 +795,28 @@ void PalierFumee() {
 		printf("    FUMÉE FROIDE, simulation :  %8.1f ms  %8.1f ms  %8.1f ms  (%u pas)\n",
 			   (double)r.msSolveurMin, (double)(r.msSolveur / (float32)r.pas), (double)r.msSolveurMax, r.pas);
 		printf("    FEU,          simulation :  %8.1f ms  %8.1f ms       --      (%u pas chronométrés,\n",
-			   (double)msFeuMin, (double)(msFeuSomme / (float32)kPasChrono), kPasChrono);
+			   (double)msFireMin, (double)(msFireSum / (float32)kPasChrono), kPasChrono);
 		printf("                                                                  après %u pas de mise en régime)\n",
 			   kPas);
 		printf("    RAPPORT feu / fumée sur le MINI : %.2f  (sur la moyenne : %.2f)\n",
-			   (double)(msFeuMin / (r.msSolveurMin > 0.f ? r.msSolveurMin : 1.f)),
-			   (double)((msFeuSomme / (float32)kPasChrono) / (r.msSolveur / (float32)r.pas)));
+			   (double)(msFireMin / (r.msSolveurMin > 0.f ? r.msSolveurMin : 1.f)),
+			   (double)((msFireSum / (float32)kPasChrono) / (r.msSolveur / (float32)r.pas)));
 		printf("    MARCHE DE RAYON, 480 x 360 : fumée %.0f ms ; feu %.0f ms (émission ALLUMÉE).\n",
-			   (double)stFum.ms, (double)stFeu.ms);
+			   (double)stSmoke.ms, (double)stFire.ms);
 		printf("                      échantillons : fumée %llu + %llu d'ombre ; feu %llu + %llu.\n",
-			   (unsigned long long)stFum.samples, (unsigned long long)stFum.shadowSamples,
-			   (unsigned long long)stFeu.samples, (unsigned long long)stFeu.shadowSamples);
+			   (unsigned long long)stSmoke.samples, (unsigned long long)stSmoke.shadowSamples,
+			   (unsigned long long)stFire.samples, (unsigned long long)stFire.shadowSamples);
 		printf("                      %u rayons dont %u coupent la boîte. UNE seule marche chacun :\n",
-			   stFum.rays, stFum.raysHit);
+			   stSmoke.rays, stSmoke.raysHit);
 		printf("                      pas de mini, donc ces deux-là portent la charge en entier.\n");
 		printf("                      ⚠️ LA RÉSOLUTION VOYAGE AVEC LE CHIFFRE. Le balayage du palier\n");
 		printf("                      (2) mesure la MÊME marche à 119,9 ms en 240 x 180, 523,4 ms en\n");
 		printf("                      480 x 360 et 2011,3 ms en 960 x 720 : un temps de marche sans sa\n");
 		printf("                      résolution ne se compare à rien.\n");
-		printf("    Pour mémoire, le mur de la course entière : %.0f ms pour %u pas de fumée\n", (double)r.msMur,
+		printf("    Pour mémoire, le mur de la course entière : %.0f ms pour %u pas de fumée\n", (double)r.msWall,
 			   r.pas);
 		printf("    (soit %.1f ms/image source comprise) et %.0f ms pour %u pas de feu.\n",
-			   (double)(r.msMur / (float32)r.pas), (double)msFeu, kPas);
+			   (double)(r.msWall / (float32)r.pas), (double)msFire, kPas);
 		printf("    ⚠️ Ces chiffres sont MESURÉS ici, sur CETTE machine, dans CETTE course.\n");
 		printf("    ── POURQUOI LE RAPPORT, ET PAS L'ABSOLU ───────────────────────────────\n");
 		printf("       Le rapport imprimé ci-dessus est celui de CETTE course : ses deux\n");

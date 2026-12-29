@@ -1,6 +1,6 @@
 #pragma once
 // -----------------------------------------------------------------------------
-// @File    CasOngletsVerticaux.h
+// @File    CaseVerticalTabs.h
 // @Brief   (b19) Les onglets savent-ils se mettre en COLONNE, et le défaut
 //          reste-t-il la ligne ?
 // @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
@@ -26,7 +26,7 @@
 //        nombre d'onglets. Une colonne qui en perdrait un passerait (v2) et (v3).
 // -----------------------------------------------------------------------------
 
-static void CasOngletsVerticaux() {
+static void CaseVerticalTabs() {
 	// =====================================================================
 	printf("\n-- (b19) les onglets en COLONNE, et le defaut reste la LIGNE\n");
 	// =====================================================================
@@ -37,7 +37,7 @@ static void CasOngletsVerticaux() {
 								 "widgets {\n"
 								 "  TabBar \"onglets\" { tabs = [\"Un\", \"Deuxieme\", \"Trois\"] }\n"
 								 "}\n";
-	static const char kVert[] =
+	static const char kSubtractGreen[] =
 		"nkgui 0.4\n"
 		"widgets {\n"
 		"  TabBar \"onglets\" { tabs = [\"Un\", \"Deuxieme\", \"Trois\"], orientation = \"verticale\" }\n"
@@ -47,7 +47,7 @@ static void CasOngletsVerticaux() {
 			uint32 n = 0u;
 			NkRect r[8];
 	};
-	auto lire = [](Scene &s) {
+	auto read = [](Scene &s) {
 		Releve v;
 		int32 n = 0;
 		const NkGuiNote *notes = NkGuiIntrospectNotes(s.ctx, n);
@@ -64,16 +64,16 @@ static void CasOngletsVerticaux() {
 			  "(v1) le document SANS la cle se charge");
 		NkGuiIntrospectEnable(s.ctx, true);
 		s.Image();
-		h = lire(s);
+		h = read(s);
 		s.exe.Disconnect(s.ctx);
 	}
 	{
 		Scene s;
-		Check(s.Charger(kVert, (uint32)(sizeof(kVert) - 1u), 400, 300),
+		Check(s.Charger(kSubtractGreen, (uint32)(sizeof(kSubtractGreen) - 1u), 400, 300),
 			  "(v2) le document AVEC `orientation = verticale` se charge");
 		NkGuiIntrospectEnable(s.ctx, true);
 		s.Image();
-		v = lire(s);
+		v = read(s);
 		s.exe.Disconnect(s.ctx);
 	}
 

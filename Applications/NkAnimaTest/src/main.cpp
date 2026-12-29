@@ -42,7 +42,7 @@ namespace {
 	// symétrique, une permutation d'axes ou une matrice transposée donnerait le
 	// MÊME résultat et le témoin ne prouverait rien — c'est le piège du témoin qui
 	// passe des deux côtés du défaut.
-	bool TemoinCablageCOM() {
+	bool WitnessComWiring() {
 		// 4 joints, coordonnées toutes distinctes.
 		const math::NkVec3f pos[4] = {
 			{1.0f, 2.0f, 3.0f},
@@ -53,27 +53,27 @@ namespace {
 		const int32 n = 4;
 		// Masse UNIFORME => COM = moyenne arithmétique, vérifiable à la main :
 		//   x = (1+5+13+23)/4 = 10.5   y = (2+7+17+29)/4 = 13.75   z = (3+11+19+31)/4 = 16
-		const math::NkVec3f attendu{10.5f, 13.75f, 16.0f};
+		const math::NkVec3f expected{10.5f, 13.75f, 16.0f};
 		const float32 eps = 1e-4f;
 
 		anim::NkPoseMass mass;
 		mass.SetUniform(n);
 		const math::NkVec3f com = mass.ComputeCOMFromPositions(pos, n);
 		printf("         COM mesure  = %.6f %.6f %.6f\n", (double)com.x, (double)com.y, (double)com.z);
-		printf("         COM attendu = %.6f %.6f %.6f\n", (double)attendu.x, (double)attendu.y, (double)attendu.z);
-		const bool exact = (fabsf(com.x - attendu.x) < eps) && (fabsf(com.y - attendu.y) < eps) &&
-						   (fabsf(com.z - attendu.z) < eps);
+		printf("         COM attendu = %.6f %.6f %.6f\n", (double)expected.x, (double)expected.y, (double)expected.z);
+		const bool exact = (fabsf(com.x - expected.x) < eps) && (fabsf(com.y - expected.y) < eps) &&
+						   (fabsf(com.z - expected.z) < eps);
 
 		// CONTRE-ÉPREUVE : le témoin doit DISCRIMINER. On permute les axes
 		// (x,y,z) -> (y,z,x) : le COM DOIT changer. S'il ne changeait pas, ce
 		// témoin passerait aussi bien sur une extraction fausse.
-		math::NkVec3f permute[4];
+		math::NkVec3f permuted[4];
 		for (int32 i = 0; i < n; ++i)
-			permute[i] = math::NkVec3f{pos[i].y, pos[i].z, pos[i].x};
-		const math::NkVec3f comP = mass.ComputeCOMFromPositions(permute, n);
+			permuted[i] = math::NkVec3f{pos[i].y, pos[i].z, pos[i].x};
+		const math::NkVec3f comP = mass.ComputeCOMFromPositions(permuted, n);
 		printf("         COM axes permutes = %.6f %.6f %.6f (doit DIFFERER)\n", (double)comP.x, (double)comP.y,
 			   (double)comP.z);
-		const bool discrimine =
+		const bool discriminates =
 			(fabsf(comP.x - com.x) > eps) || (fabsf(comP.y - com.y) > eps) || (fabsf(comP.z - com.z) > eps);
 
 		// GARDE SILENCIEUSE : si le nombre de joints change sans re-synchroniser la
@@ -81,11 +81,11 @@ namespace {
 		// Le câblage doit donc rappeler SetUniform quand le compte change ; ce
 		// témoin fige le comportement sur lequel il s'appuie.
 		const math::NkVec3f desync = mass.ComputeCOMFromPositions(pos, 3);
-		const bool gardeOk = (fabsf(desync.x) < eps) && (fabsf(desync.y) < eps) && (fabsf(desync.z) < eps);
+		const bool guardOk = (fabsf(desync.x) < eps) && (fabsf(desync.y) < eps) && (fabsf(desync.z) < eps);
 		printf("         count desynchronise -> %.6f %.6f %.6f (doit valoir 0 0 0)\n", (double)desync.x,
 			   (double)desync.y, (double)desync.z);
 
-		return exact && discrimine && gardeOk;
+		return exact && discriminates && guardOk;
 	}
 
 	// ── Témoin de la chaîne des NOMS DE JOINTS (glTF -> clip -> masses) ──────
@@ -96,28 +96,28 @@ namespace {
 	// deux joints de familles différentes doivent porter des masses DIFFÉRENTES —
 	// c'est ce qui distingue l'anthropométrique de l'uniforme, et c'est ce que
 	// l'étiquette de l'éditeur promet à l'écran.
-	bool TemoinNomsDeJoints() {
+	bool WitnessJointNames() {
 		// Le cwd varie (racine du dépôt ou dossier de l'exe) : on essaie les deux.
-		const char *chemins[] = {
+		const char *paths[] = {
 			"Resources/Models/CesiumMan/CesiumMan.glb",
 			"../../../../Resources/Models/CesiumMan/CesiumMan.glb",
 		};
 		renderer::NkGLTFMeshData data;
-		bool charge = false;
-		const char *utilise = nullptr;
-		for (int32 c = 0; c < 2 && !charge; ++c) {
-			if (renderer::LoadGLTF(chemins[c], data) && data.isSkinned) {
-				charge = true;
-				utilise = chemins[c];
+		bool loaded = false;
+		const char *used = nullptr;
+		for (int32 c = 0; c < 2 && !loaded; ++c) {
+			if (renderer::LoadGLTF(paths[c], data) && data.isSkinned) {
+				loaded = true;
+				used = paths[c];
 			}
 		}
-		if (!charge) {
+		if (!loaded) {
 			// ÉCHEC EXPLICITE, pas un saut silencieux : un témoin introuvable qui
 			// « passe » validerait n'importe quoi.
 			printf("         ECHEC : CesiumMan.glb introuvable ou non skinne (cwd inattendu)\n");
 			return false;
 		}
-		printf("         asset : %s (%u joints)\n", utilise, (uint32)data.skinJoints.Size());
+		printf("         asset : %s (%u joints)\n", used, (uint32)data.skinJoints.Size());
 
 		anim::NkAnimationClip clip;
 		if (!renderer::BakeClipFromGLTF(data, data.animations.Empty() ? -1 : 0, 30.f, clip)) {
@@ -129,13 +129,13 @@ namespace {
 			printf("         ECHEC : jointNames %u != joints %u\n", (uint32)clip.jointNames.Size(), jc);
 			return false;
 		}
-		uint32 nonVides = 0;
+		uint32 nonEmpty = 0;
 		for (uint32 j = 0; j < jc; ++j)
 			if (!clip.jointNames[j].Empty())
-				++nonVides;
-		printf("         noms non vides : %u/%u — ex: '%s'\n", nonVides, jc,
+				++nonEmpty;
+		printf("         noms non vides : %u/%u — ex: '%s'\n", nonEmpty, jc,
 			   jc > 0 ? clip.jointNames[0].CStr() : "");
-		if (nonVides == 0) {
+		if (nonEmpty == 0) {
 			printf("         ECHEC : aucun nom n a traverse la chaine\n");
 			return false;
 		}
@@ -171,7 +171,7 @@ namespace {
 	//  (b) réplique de la formule de l'éditeur floorY = centre.y - rayon*0.5,
 	//      sur l'AABB des JOINTS (proxy : l'éditeur, lui, prend l'AABB des
 	//      sommets peau — plus grand). Dit si le verdict s'allumera À L'ÉCRAN.
-	static bool ContientMotif(const NkString &nm, const char *kw) {
+	static bool ContainsPattern(const NkString &nm, const char *kw) {
 		const char *hay = nm.Data();
 		const int64 n = (int64)nm.Size();
 		int64 klen = 0;
@@ -196,25 +196,25 @@ namespace {
 		return false;
 	}
 
-	bool TemoinXBotVerdict() {
-		const char *chemins[] = {
+	bool WitnessXBotVerdict() {
+		const char *paths[] = {
 			"Resources/Models/XBot/XBot.glb",
 			"../../../../Resources/Models/XBot/XBot.glb",
 		};
 		renderer::NkGLTFMeshData data;
-		bool charge = false;
-		const char *utilise = nullptr;
-		for (int32 c = 0; c < 2 && !charge; ++c) {
-			if (renderer::LoadGLTF(chemins[c], data) && data.isSkinned) {
-				charge = true;
-				utilise = chemins[c];
+		bool loaded = false;
+		const char *used = nullptr;
+		for (int32 c = 0; c < 2 && !loaded; ++c) {
+			if (renderer::LoadGLTF(paths[c], data) && data.isSkinned) {
+				loaded = true;
+				used = paths[c];
 			}
 		}
-		if (!charge) {
+		if (!loaded) {
 			printf("         ECHEC : XBot.glb introuvable ou non skinne (cwd inattendu)\n");
 			return false;
 		}
-		printf("         asset : %s (%u joints, %u animations)\n", utilise, (uint32)data.skinJoints.Size(),
+		printf("         asset : %s (%u joints, %u animations)\n", used, (uint32)data.skinJoints.Size(),
 			   (uint32)data.animations.Size());
 
 		anim::NkAnimationClip clip;
@@ -229,16 +229,16 @@ namespace {
 		}
 
 		// 1) Les noms Mixamo traversent — on rapporte les noms REELLEMENT reçus.
-		const char *gauche = nullptr, *droit = nullptr;
+		const char *left = nullptr, *right = nullptr;
 		for (uint32 j = 0; j < jc; ++j) {
-			if (!gauche && ContientMotif(clip.jointNames[j], "leftfoot"))
-				gauche = clip.jointNames[j].CStr();
-			if (!droit && ContientMotif(clip.jointNames[j], "rightfoot"))
-				droit = clip.jointNames[j].CStr();
+			if (!left && ContainsPattern(clip.jointNames[j], "leftfoot"))
+				left = clip.jointNames[j].CStr();
+			if (!right && ContainsPattern(clip.jointNames[j], "rightfoot"))
+				right = clip.jointNames[j].CStr();
 		}
-		printf("         pieds nommes : gauche='%s' droit='%s'\n", gauche ? gauche : "(ABSENT)",
-			   droit ? droit : "(ABSENT)");
-		if (!gauche || !droit)
+		printf("         pieds nommes : gauche='%s' droit='%s'\n", left ? left : "(ABSENT)",
+			   right ? right : "(ABSENT)");
+		if (!left || !right)
 			return false;
 
 		// 2) Le régime anthropométrique a PRIS (masses non uniformes).
@@ -257,16 +257,16 @@ namespace {
 			return false;
 
 		// 3) Détection des pieds — MÊMES mots-clés que NomEvoquePied (AnimBridge).
-		NkVector<uint32> pieds;
+		NkVector<uint32> feet;
 		for (uint32 j = 0; j < jc; ++j)
-			if (ContientMotif(clip.jointNames[j], "foot") || ContientMotif(clip.jointNames[j], "ankle") ||
-				ContientMotif(clip.jointNames[j], "toe"))
-				pieds.PushBack(j);
-		printf("         appuis detectes par nom : %u joints —", (uint32)pieds.Size());
-		for (uint32 k = 0; k < (uint32)pieds.Size(); ++k)
-			printf(" '%s'", clip.jointNames[pieds[k]].CStr());
+			if (ContainsPattern(clip.jointNames[j], "foot") || ContainsPattern(clip.jointNames[j], "ankle") ||
+				ContainsPattern(clip.jointNames[j], "toe"))
+				feet.PushBack(j);
+		printf("         appuis detectes par nom : %u joints —", (uint32)feet.Size());
+		for (uint32 k = 0; k < (uint32)feet.Size(); ++k)
+			printf(" '%s'", clip.jointNames[feet[k]].CStr());
 		printf("\n");
-		if (pieds.Empty())
+		if (feet.Empty())
 			return false;
 
 		// 4) Pose BIND (debout) : position monde = inverse(inverseBind).
@@ -287,21 +287,21 @@ namespace {
 			mxp.y = mxp.y > pos[j].y ? mxp.y : pos[j].y;
 			mxp.z = mxp.z > pos[j].z ? mxp.z : pos[j].z;
 		}
-		const math::NkVec3f centre{(mnp.x + mxp.x) * 0.5f, (mnp.y + mxp.y) * 0.5f, (mnp.z + mxp.z) * 0.5f};
+		const math::NkVec3f center{(mnp.x + mxp.x) * 0.5f, (mnp.y + mxp.y) * 0.5f, (mnp.z + mxp.z) * 0.5f};
 		const float32 ex = (mxp.x - mnp.x) * 0.5f, ey = (mxp.y - mnp.y) * 0.5f, ez = (mxp.z - mnp.z) * 0.5f;
-		const float32 rayon = sqrtf(ex * ex + ey * ey + ez * ez);
-		const float32 seuil = 0.04f * (rayon > 0.f ? rayon : 1.f);
+		const float32 radius = sqrtf(ex * ex + ey * ey + ez * ez);
+		const float32 threshold = 0.04f * (radius > 0.f ? radius : 1.f);
 
 		const math::NkVec3f com = mass.ComputeCOMFromPositions(pos.Data(), (int32)jc);
 		printf("         COM bind = (%.3f, %.3f, %.3f) | joints AABB y=[%.3f, %.3f] rayon=%.3f\n", (double)com.x,
-			   (double)com.y, (double)com.z, (double)mnp.y, (double)mxp.y, (double)rayon);
+			   (double)com.y, (double)com.z, (double)mnp.y, (double)mxp.y, (double)radius);
 
-		NkVector<math::NkVec3f> piedsPos;
-		float32 minPiedY = 0.f;
-		for (uint32 k = 0; k < (uint32)pieds.Size(); ++k) {
-			piedsPos.PushBack(pos[pieds[k]]);
-			if (k == 0 || pos[pieds[k]].y < minPiedY)
-				minPiedY = pos[pieds[k]].y;
+		NkVector<math::NkVec3f> feetPos;
+		float32 minFootY = 0.f;
+		for (uint32 k = 0; k < (uint32)feet.Size(); ++k) {
+			feetPos.PushBack(pos[feet[k]]);
+			if (k == 0 || pos[feet[k]].y < minFootY)
+				minFootY = pos[feet[k]].y;
 		}
 
 		// (a) Sol PHYSIQUE : plan au pied le plus bas. FAIT MESURÉ le 2026-08-17,
@@ -313,30 +313,30 @@ namespace {
 		const math::NkVec3f up{0.f, 1.f, 0.f};
 		NkVector<math::NkVec3f> supA;
 		const int32 ncA = anim::NkContactDetector::DetectSupportPoints(
-			piedsPos.Data(), (int32)piedsPos.Size(), math::NkVec3f{centre.x, minPiedY, centre.z}, up, seuil, supA);
-		bool vertA = false;
+			feetPos.Data(), (int32)feetPos.Size(), math::NkVec3f{center.x, minFootY, center.z}, up, threshold, supA);
+		bool greenA = false;
 		if (ncA > 0)
-			vertA = anim::NkBalance::EvaluateStatic(com, supA.Data(), (int32)supA.Size(), up).balanced;
+			greenA = anim::NkBalance::EvaluateStatic(com, supA.Data(), (int32)supA.Size(), up).balanced;
 		printf("         (a) sol physique y=%.3f : %d appuis -> verdict %s (fait mesure : talon sans joint)\n",
-			   (double)minPiedY, ncA,
-			   ncA > 0 ? (vertA ? "EQUILIBRE (vert)" : "DESEQUILIBRE (rouge)") : "INDETERMINE (aucun appui)");
+			   (double)minFootY, ncA,
+			   ncA > 0 ? (greenA ? "EQUILIBRE (vert)" : "DESEQUILIBRE (rouge)") : "INDETERMINE (aucun appui)");
 
 		// (b) Réplique de la formule de l'éditeur (floorY = centre.y - rayon/2) :
 		// les pieds passent SOUS ce plan, tous les appuis sont projetés (talon
 		// inclus), et le verdict attendu debout est VERT. C'est la promesse de
 		// l'écran — c'est elle que ce témoin fige.
-		const float32 floorY = centre.y - rayon * 0.5f;
+		const float32 floorY = center.y - radius * 0.5f;
 		NkVector<math::NkVec3f> supB;
 		const int32 ncB = anim::NkContactDetector::DetectSupportPoints(
-			piedsPos.Data(), (int32)piedsPos.Size(), math::NkVec3f{centre.x, floorY, centre.z}, up, seuil, supB);
-		bool vertB = false;
+			feetPos.Data(), (int32)feetPos.Size(), math::NkVec3f{center.x, floorY, center.z}, up, threshold, supB);
+		bool greenB = false;
 		if (ncB > 0)
-			vertB = anim::NkBalance::EvaluateStatic(com, supB.Data(), (int32)supB.Size(), up).balanced;
+			greenB = anim::NkBalance::EvaluateStatic(com, supB.Data(), (int32)supB.Size(), up).balanced;
 		printf("         (b) sol editeur y=%.3f (pieds %s le plan) : %d appuis -> verdict %s\n", (double)floorY,
-			   minPiedY < floorY ? "SOUS" : "sur/au-dessus de", ncB,
-			   ncB > 0 ? (vertB ? "EQUILIBRE (vert)" : "DESEQUILIBRE (rouge)") : "INDETERMINE (aucun appui)");
+			   minFootY < floorY ? "SOUS" : "sur/au-dessus de", ncB,
+			   ncB > 0 ? (greenB ? "EQUILIBRE (vert)" : "DESEQUILIBRE (rouge)") : "INDETERMINE (aucun appui)");
 
-		return ncB > 0 && vertB;
+		return ncB > 0 && greenB;
 	}
 } // namespace
 
@@ -397,17 +397,17 @@ int main() {
 	// ci-dessus valident la physique, elles ne disent rien de ce que l'editeur
 	// calcule reellement avant de le dessiner.
 	Report("CABLAGE NkAnimaEditor COM", "pose asymetrique 3 axes, COM analytique, axes permutes, garde count",
-		   TemoinCablageCOM(), nbOk, nbTotal);
+		   WitnessComWiring(), nbOk, nbTotal);
 
 	// NOMS DE JOINTS — glTF reel (CesiumMan) -> parse "name" -> bake -> masses
 	// anthropometriques NON uniformes. C'est la promesse de l'etiquette a l'ecran.
 	Report("CABLAGE noms de joints", "CesiumMan.glb -> jointNames -> SetAnthropometric, masses non uniformes",
-		   TemoinNomsDeJoints(), nbOk, nbTotal);
+		   WitnessJointNames(), nbOk, nbTotal);
 
 	// VERDICT D'ÉQUILIBRE — XBot Mixamo, premier rig aux pieds nommés : la branche
 	// verte/rouge de l'éditeur tourne enfin sur un asset réel (pose bind debout).
 	Report("CABLAGE XBot verdict", "XBot.glb -> mixamorig:LeftFoot/RightFoot -> appuis -> EvaluateStatic vert",
-		   TemoinXBotVerdict(), nbOk, nbTotal);
+		   WitnessXBotVerdict(), nbOk, nbTotal);
 
 	printf("\n=== Resultat : %d/%d suites OK ===\n", nbOk, nbTotal);
 	return (nbOk == nbTotal) ? 0 : 1;

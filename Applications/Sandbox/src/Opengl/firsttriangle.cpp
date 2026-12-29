@@ -63,7 +63,7 @@ int nkmain(const nkentseu::NkEntryState & /*state*/) {
 	}
 
 	NkContextDesc desc;
-	desc.api = NkGraphicsApi::NK_GFX_API_OPENGL;
+	desc.api = NkGraphicsApi::NK_GraphicsApi_OpenGL;
 	desc.opengl.majorVersion = 4;
 	desc.opengl.minorVersion = 6;
 	desc.opengl.profile = NkGLProfile::NK_GLProfile_Core;

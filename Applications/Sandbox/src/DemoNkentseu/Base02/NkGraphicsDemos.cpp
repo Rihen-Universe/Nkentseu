@@ -978,7 +978,7 @@ static NkContextDesc MakeDemoOpenGLDesc() {
 	NkContextDesc desc;
 #if defined(NKENTSEU_PLATFORM_EMSCRIPTEN)
 	desc = NkContextDesc::MakeOpenGLES(3, 0);
-	desc.api = NkGraphicsApi::NK_GFX_API_WEBGL;
+	desc.api = NkGraphicsApi::NK_GraphicsApi_WebGL;
 	desc.opengl.runtime.installDebugCallback = false;
 #elif defined(NKENTSEU_PLATFORM_ANDROID) || defined(NKENTSEU_WINDOWING_WAYLAND)
 	desc = NkContextDesc::MakeOpenGLES(3, 0);
@@ -2010,12 +2010,12 @@ static void DemoAutoAPI(const NkEntryState &) {
 
 	const NkGraphicsApi fallbackOrder[] = {
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
-		NkGraphicsApi::NK_GFX_API_DX12,	  NkGraphicsApi::NK_GFX_API_DX11,
+		NkGraphicsApi::NK_GraphicsApi_DX12,	  NkGraphicsApi::NK_GraphicsApi_DX11,
 #endif
 #if defined(NKENTSEU_PLATFORM_MACOS)
-		NkGraphicsApi::NK_GFX_API_METAL,
+		NkGraphicsApi::NK_GraphicsApi_Metal,
 #endif
-		NkGraphicsApi::NK_GFX_API_VULKAN, NkGraphicsApi::NK_GFX_API_OPENGL, NkGraphicsApi::NK_GFX_API_SOFTWARE,
+		NkGraphicsApi::NK_GraphicsApi_Vulkan, NkGraphicsApi::NK_GraphicsApi_OpenGL, NkGraphicsApi::NK_GraphicsApi_Software,
 	};
 	NkIGraphicsContext *ctx = NkContextFactory::CreateWithFallback(
 		win, fallbackOrder, (uint32)(sizeof(fallbackOrder) / sizeof(fallbackOrder[0])));
@@ -2033,7 +2033,7 @@ static void DemoAutoAPI(const NkEntryState &) {
 		win, ctx, lc,
 		[&](float, float t) {
 			// Si Software, dessiner un dégradé coloré
-			if (ctx->GetApi() == NkGraphicsApi::NK_GFX_API_SOFTWARE) {
+			if (ctx->GetApi() == NkGraphicsApi::NK_GraphicsApi_Software) {
 				auto *fb = NkNativeContext::GetSoftwareBackBuffer(ctx);
 				if (fb && fb->IsValid()) {
 					for (uint32 y = 0; y < fb->height; y++) {

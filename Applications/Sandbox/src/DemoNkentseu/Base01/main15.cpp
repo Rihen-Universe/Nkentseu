@@ -37,7 +37,7 @@ int nkmain(const nkentseu::NkEntryState &) {
 
 	NkContextInit();
 	NkContextConfig contextConfig{};
-	contextConfig.api = NkGraphicsApi::NK_GFX_API_SOFTWARE;
+	contextConfig.api = NkGraphicsApi::NK_GraphicsApi_Software;
 	contextConfig.vsync = true;
 	contextConfig.debug = false;
 	NkContextSetHints(contextConfig);
@@ -67,7 +67,7 @@ int nkmain(const nkentseu::NkEntryState &) {
 
 	NkRenderer renderer;
 	NkRendererConfig rcfg{};
-	rcfg.api = NkGraphicsApi::NK_GFX_API_SOFTWARE;
+	rcfg.api = NkGraphicsApi::NK_GraphicsApi_Software;
 	rcfg.vsync = true;
 	if (!renderer.Create(window, rcfg)) {
 		logger.Error("[main15] Software renderer creation failed: {0}", renderer.GetLastError().ToString());

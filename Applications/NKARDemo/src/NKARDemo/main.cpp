@@ -659,19 +659,19 @@ int nkmain(const NkEntryState &state) {
 	NkEventSystem &events = NkEvents();
 	events.AddEventCallback<NkWindowCloseEvent>([&](NkWindowCloseEvent *) { running = false; });
 	events.AddEventCallback<NkKeyPressEvent>([&](NkKeyPressEvent *e) {
-		if (e->GetKey() == NkKey::NK_ESCAPE) {
+		if (e->GetKey() == NkKey::NK_Key_Escape) {
 			running = false;
 		}
 		// R = oublier les ancres : le pendant indispensable du mode ancré —
 		// une scène posée par erreur doit pouvoir être retirée.
-		if (e->GetKey() == NkKey::NK_R) {
+		if (e->GetKey() == NkKey::NK_Key_R) {
 			arSession.ForgetAll();
 			arWorld.RemoveAll();
 			logger.Info("[NKARDemo] Ancres et objets du monde retirés (touche R).");
 		}
 		// ESPACE : poser un objet DANS LE MONDE, à 60 cm devant l'objectif.
 		// Il y restera : bouger la caméra ne le déplacera pas.
-		if (e->GetKey() == NkKey::NK_SPACE) {
+		if (e->GetKey() == NkKey::NK_Key_Space) {
 			const uint32 handle = arWorld.PlaceInFrontOfCamera(0.6f);
 			if (handle != 0u) {
 				logger.Infof("[NKARDemo] Objet %u posé dans le monde (%u au total).\n", handle,

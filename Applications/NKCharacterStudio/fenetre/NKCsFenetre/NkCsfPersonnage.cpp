@@ -87,15 +87,15 @@ namespace nkentseu {
 				// les triangles du corps (groupe body), en eventail, indices dans d.corps : une fois par base
 				mTri.Clear();
 				const NkString corpsNom("body");
-				const avatar::NkMhMaillage &b = mDonnees.base;
+				const avatar::NkMhMesh &b = mDonnees.base;
 				for (uint32 fa = 0u; fa < b.NbFaces(); ++fa) {
-					if (!(b.groupes[b.faceGroupe[fa]] == corpsNom))
+					if (!(b.groups[b.faceGroup[fa]] == corpsNom))
 						continue;
-					const uint32 c0 = b.faceDebut[fa], c1 = b.faceDebut[fa + 1u];
+					const uint32 c0 = b.faceStart[fa], c1 = b.faceStart[fa + 1u];
 					for (uint32 c = c0 + 1u; c + 1u < c1; ++c) {
-						const int32 a = mDonnees.versCorps[b.faceSommets[c0]];
-						const int32 e = mDonnees.versCorps[b.faceSommets[c]];
-						const int32 f = mDonnees.versCorps[b.faceSommets[c + 1u]];
+						const int32 a = mDonnees.versCorps[b.faceVertices[c0]];
+						const int32 e = mDonnees.versCorps[b.faceVertices[c]];
+						const int32 f = mDonnees.versCorps[b.faceVertices[c + 1u]];
 						if (a < 0 || e < 0 || f < 0)
 							continue;
 						mTri.PushBack((uint32)a);

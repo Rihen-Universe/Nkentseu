@@ -172,7 +172,7 @@ namespace nkentseu {
 						continue;
 					}
 					if (auto *ke = ev->As<NkKeyPressEvent>()) {
-						if (ke->GetKey() == NkKey::NK_ESCAPE) {
+						if (ke->GetKey() == NkKey::NK_Key_Escape) {
 							running = false;
 							break;
 						}

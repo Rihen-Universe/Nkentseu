@@ -454,7 +454,7 @@ namespace nkentseu {
 
 		// =============================================================================================================
 		NkCsfReglages::NkCsfReglages(NkCsfPersonnage *p) noexcept
-			: editorkit::NkEditorPanel("Réglages", editorkit::NkEditorDockSide::NK_RIGHT), mP(p) {
+			: editorkit::NkEditorPanel("Réglages", editorkit::NkEditorDockSide::NK_EditorDockSide_Right), mP(p) {
 		}
 
 		bool NkCsfReglages::RectCurseur(const char *id, NkRect &r) const noexcept {

@@ -1,6 +1,6 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // -----------------------------------------------------------------------------
-// @File    Applications/NkTexGrapheBanc/src/agent_jeu.cpp
+// @File    Applications/NkTexGrapheBanc/src/agent_set.cpp
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
 // UN VRAI MODELE MENE L'ASSISTANT LIBRE : le jeu 4, vingt conversations ecrites avant tout reglage, ou
@@ -14,7 +14,7 @@
 
 #include "NKNetwork/HTTP/NkHTTPClient.h" // winsock avant windows.h
 
-#include "ia.h"
+#include "ai.h"
 
 #include "NKConverse/NkConverseFakeServer.h"
 #include "NKCore/Text/NkSnprintf.h"
@@ -35,19 +35,19 @@ namespace {
 		NkFputs("\n", NkStdStream::NK_StdStream_Output);
 		NkFflush(NkStdStream::NK_StdStream_Output);
 	}
-	void Planche(NkTexDocument &avant, NkTexDocument &apres, const char *chemin) {
+	void Planche(NkTexDocument &before, NkTexDocument &after, const char *path) {
 		NkTexMaps a, b;
 		NkTexImage im;
 		NkString r;
-		if (avant.Compute(512, a, &r) && apres.Compute(512, b, &r) && NkTexSheet(b, &a, 480, im))
-			NkTexWritePNG(im, chemin, false);
+		if (before.Compute(512, a, &r) && after.Compute(512, b, &r) && NkTexSheet(b, &a, 480, im))
+			NkTexWritePNG(im, path, false);
 	}
 } // namespace
 
 // UN FAUX OLLAMA POUR REGARDER NKCRAFT : des tours ecrits d'avance, au rythme d'un modele qui ecrit. Rien n'est
 // charge, rien ne sort de la machine. NKCraft le trouve par NK_IA_DOSSIER (voir captures_agent.sh).
 //   NkTexGrapheBanc --faux <port> <secondes> [premier tour : 0 creation, 9 variantes, 11 question, 12 poser et exporter]
-int BancFaux(int argc, char **argv) {
+int BenchFake(int argc, char **argv) {
 	uint32 v[3] = {39701u, 120u, 0u};
 	for (int i = 2; i < argc && i < 5; ++i) {
 		v[i - 2] = 0u;
@@ -55,7 +55,7 @@ int BancFaux(int argc, char **argv) {
 			v[i - 2] = v[i - 2] * 10u + (uint32)(*p - '0');
 	}
 	const struct {
-			const char *texte, *outil, *arguments;
+			const char *text, *outil, *arguments;
 	} T[] = {
 		// « une pierre de lave encore chaude »
 		{"Je pars de rien : un bruit pour la roche, puis ses couleurs.", "creer_noeud", "{\"type\":\"bruit\",\"nom\":\"roche\",\"reglages\":{\"echelle_x\":5,\"echelle_y\":5,\"octaves\":5}}"},
@@ -87,7 +87,7 @@ int BancFaux(int argc, char **argv) {
 		const auto &q = T[i];
 		converse::NkFakeAIServer::Turn t;
 		NkString mot;
-		for (const char *p = q.texte; *p; ++p) { // mot par mot, comme un modele l'ecrit
+		for (const char *p = q.text; *p; ++p) { // mot par mot, comme un modele l'ecrit
 			mot.Append(*p);
 			if (*p == ' ' || !p[1]) {
 				t.chunks.PushBack(mot);
@@ -114,7 +114,7 @@ int BancFaux(int argc, char **argv) {
 	return 0;
 }
 
-int BancAgentModele(int argc, char **argv) {
+int BenchAgentModel(int argc, char **argv) {
 	if (argc < 4) {
 		Dire(NkString("usage : NkTexGrapheBanc --agent <modele> <dossier> [numero | \"une phrase || une autre\"] [carte] [adresse=http://127.0.0.1:11434]"));
 		return 2;
@@ -126,8 +126,8 @@ int BancAgentModele(int argc, char **argv) {
 	reg.temperature = 0.f;
 	reg.context = 8192;
 	reg.gpuLayers = 0; // au processeur : la carte reste aux rendus
-	uint32 seul = 0;
-	NkString libre;
+	uint32 single = 0;
+	NkString free;
 	for (int i = 4; i < argc; ++i) {
 		const NkString a(argv[i]);
 		if (a == NkString("carte"))
@@ -136,82 +136,82 @@ int BancAgentModele(int argc, char **argv) {
 			reg.address = NkString(argv[i] + 8);
 		else if (argv[i][0] >= '0' && argv[i][0] <= '9' && a.Length() < 3u)
 			for (const char *p = argv[i]; *p >= '0' && *p <= '9'; ++p)
-				seul = seul * 10u + (uint32)(*p - '0');
+				single = single * 10u + (uint32)(*p - '0');
 		else
-			libre = a;
+			free = a;
 	}
 	NkVector<converse::NkConverseModelInfo> modeles;
-	NkString motif;
-	if (converse::NkAIListModels(reg, NkString(), modeles, motif) != converse::NkAIDiagnosis::NK_AIDiagnosis_OK) {
-		Dire(NkString("Ollama ne répond pas : ") + motif);
+	NkString pattern;
+	if (converse::NkAIListModels(reg, NkString(), modeles, pattern) != converse::NkAIDiagnosis::NK_AIDiagnosis_OK) {
+		Dire(NkString("Ollama ne répond pas : ") + pattern);
 		return 3;
 	}
 	int32 outils = -1;
-	bool vision = false, trouve = false, petit = false;
+	bool vision = false, found = false, little = false;
 	for (usize i = 0; i < modeles.Size(); ++i)
 		if (modeles[i].name == reg.model) {
 			outils = modeles[i].tools;
 			vision = modeles[i].vision;
-			petit = NkTexSmallModel(modeles[i].parameters);
-			trouve = true;
+			little = NkTexSmallModel(modeles[i].parameters);
+			found = true;
 		}
-	if (!trouve) {
+	if (!found) {
 		Dire(NkString("Ollama n'a pas ce modèle : ") + reg.model);
 		return 3;
 	}
-	const uint32 n = libre.Empty() ? (uint32)(sizeof(kJeu4) / sizeof(kJeu4[0])) : 1u;
-	NkString bilan(("modèle " + reg.model + (vision ? ", qui lit les images" : "") + (outils == 0 ? ", sans appels d'outils" : "") + (petit ? ", petit (outils essentiels)" : "") + "\n").CStr());
+	const uint32 n = free.Empty() ? (uint32)(sizeof(kJeu4) / sizeof(kJeu4[0])) : 1u;
+	NkString stats(("modèle " + reg.model + (vision ? ", qui lit les images" : "") + (outils == 0 ? ", sans appels d'outils" : "") + (little ? ", petit (outils essentiels)" : "") + "\n").CStr());
 	char b[400];
 	for (uint32 k = 0; k < n; ++k) {
-		if (seul && seul != k + 1u)
+		if (single && single != k + 1u)
 			continue;
-		const Jeu4 c = libre.Empty() ? kJeu4[k] : Jeu4{"", "", libre.CStr(), ""};
+		const Jeu4 c = free.Empty() ? kJeu4[k] : Jeu4{"", "", free.CStr(), ""};
 		NkTexWorkshop a;
 		if (*c.depart)
 			a.ChoosePreset(c.depart);
-		if (*c.avant)
-			(void)a.Apply(c.avant);
-		NkTexDocument avant = a.doc;
+		if (*c.before)
+			(void)a.Apply(c.before);
+		NkTexDocument before = a.doc;
 		NkTexAgentThread f(a);
 		f.settings = reg;
 		f.toolsModel = outils;
 		f.agent.tools.images = vision;
-		f.agent.reduced = petit;
-		NkString journal;
-		NkString reste(c.phrases);
+		f.agent.reduced = little;
+		NkString log;
+		NkString rest(c.phrases);
 		NkChrono t;
-		while (!reste.Empty()) {
-			const NkString::SizeType ou = reste.Find("||", 0);
-			const NkString phrase = ou == NkString::npos ? reste : NkString(reste.CStr(), (usize)ou);
-			reste = ou == NkString::npos ? NkString() : NkString(reste.CStr() + ou + 2);
+		while (!rest.Empty()) {
+			const NkString::SizeType ou = rest.Find("||", 0);
+			const NkString phrase = ou == NkString::npos ? rest : NkString(rest.CStr(), (usize)ou);
+			rest = ou == NkString::npos ? NkString() : NkString(rest.CStr() + ou + 2);
 			Dire(NkString("> ") + phrase);
-			journal = journal + NkString("> ") + phrase + NkString("\n");
+			log = log + NkString("> ") + phrase + NkString("\n");
 			f.Ask(phrase.CStr());
-			usize vues = 0;
+			usize views = 0;
 			const uint32 crans = a.doc.UndoCount();
 			while (f.Busy()) {
 				if (!f.Advance())
 					NkChrono::Sleep((int64)15);
-				for (; vues < f.agent.Steps().Size(); ++vues) {
-					const NkTexStep &e = f.agent.Steps()[vues];
+				for (; views < f.agent.Steps().Size(); ++views) {
+					const NkTexStep &e = f.agent.Steps()[views];
 					Dire(NkString("    ") + e.line);
-					journal = journal + NkString("    ") + e.line + NkString("\n        ") + e.tool + NkString(" ") + e.arguments + NkString("\n        => ") + e.result + NkString("\n");
+					log = log + NkString("    ") + e.line + NkString("\n        ") + e.tool + NkString(" ") + e.arguments + NkString("\n        => ") + e.result + NkString("\n");
 				}
 			}
 			Dire(f.agent.Answer());
 			NkSnprintf(b, sizeof(b), "(%u tours, %u changements, %u refus, %u cran)\n\n", f.agent.Turns(), f.agent.Changes(), f.agent.Refusal(), a.doc.UndoCount() - crans);
-			journal = journal + f.agent.Answer() + NkString("\n") + NkString(b);
+			log = log + f.agent.Answer() + NkString("\n") + NkString(b);
 		}
 		NkString doc;
 		a.doc.Write(doc);
 		NkSnprintf(b, sizeof(b), "/jeu4_%02u", k + 1u);
 		const NkString base = dossier + NkString(b);
-		Planche(avant, a.doc, (base + NkString(".png")).CStr());
-		NkFile::WriteAllText((base + NkString(".txt")).CStr(), (journal + NkString("── À L'ŒIL : ") + NkString(c.oeil) + NkString("\n── DOCUMENT\n") + doc).CStr());
+		Planche(before, a.doc, (base + NkString(".png")).CStr());
+		NkFile::WriteAllText((base + NkString(".txt")).CStr(), (log + NkString("── À L'ŒIL : ") + NkString(c.oeil) + NkString("\n── DOCUMENT\n") + doc).CStr());
 		NkSnprintf(b, sizeof(b), "%02u  %.0f s, %llu jetons lus, %llu écrits%s  ", k + 1u, t.Elapsed().ToSeconds(), (unsigned long long)f.tokensInput, (unsigned long long)f.tokensOutput, f.Native() ? "" : ", outils en texte");
-		bilan = bilan + NkString(b) + NkString(c.phrases) + NkString("\n      à l'œil : ") + NkString(c.oeil) + NkString("\n      il dit : ") + f.agent.Answer() + NkString("\n");
+		stats = stats + NkString(b) + NkString(c.phrases) + NkString("\n      à l'œil : ") + NkString(c.oeil) + NkString("\n      il dit : ") + f.agent.Answer() + NkString("\n");
 		Dire(NkString(b));
-		NkFile::WriteAllText((dossier + NkString("/bilan.txt")).CStr(), bilan.CStr()); // a chaque conversation : une coupure ne perd rien
+		NkFile::WriteAllText((dossier + NkString("/bilan.txt")).CStr(), stats.CStr()); // a chaque conversation : une coupure ne perd rien
 	}
 	return 0;
 }

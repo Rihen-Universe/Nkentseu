@@ -286,7 +286,7 @@ class NkTextRenderer {
 		//  init()
 		// =========================================================================
 		bool init(NkIDevice *device, const char *fontPath, NkRenderPassHandle swapRP,
-				  NkGraphicsApi api = NkGraphicsApi::NK_GFX_API_OPENGL) {
+				  NkGraphicsApi api = NkGraphicsApi::NK_GraphicsApi_OpenGL) {
 			mDevice = device;
 			mApi = api;
 			if (!device)
@@ -704,7 +704,7 @@ class NkTextRenderer {
 
 	private:
 		NkIDevice *mDevice = nullptr;
-		NkGraphicsApi mApi = NkGraphicsApi::NK_GFX_API_OPENGL;
+		NkGraphicsApi mApi = NkGraphicsApi::NK_GraphicsApi_OpenGL;
 		bool mEnabled = false;
 
 		// ── NKFont ────────────────────────────────────────────────────────────────
@@ -1025,13 +1025,13 @@ struct alignas(16) SceneUBO {
 static NkGraphicsApi ParseBackend(const NkVector<NkString> &args) {
 	for (nk_size i = 1; i < args.Size(); ++i) {
 		if (args[i] == "--backend=vulkan" || args[i] == "-bvk")
-			return NkGraphicsApi::NK_GFX_API_VULKAN;
+			return NkGraphicsApi::NK_GraphicsApi_Vulkan;
 		if (args[i] == "--backend=dx11" || args[i] == "-bdx11")
-			return NkGraphicsApi::NK_GFX_API_DX11;
+			return NkGraphicsApi::NK_GraphicsApi_DX11;
 		if (args[i] == "--backend=dx12" || args[i] == "-bdx12")
-			return NkGraphicsApi::NK_GFX_API_DX12;
+			return NkGraphicsApi::NK_GraphicsApi_DX12;
 	}
-	return NkGraphicsApi::NK_GFX_API_OPENGL;
+	return NkGraphicsApi::NK_GraphicsApi_OpenGL;
 }
 
 static void CopyMat(const NkMat4f &src, float dst[16]) {
@@ -1179,7 +1179,7 @@ int nkmain(const NkEntryState &state) {
 	auto &eventSystem = NkEvents();
 	eventSystem.AddEventCallback<NkWindowCloseEvent>([&](NkWindowCloseEvent *) { running = false; });
 	eventSystem.AddEventCallback<NkKeyPressEvent>([&](NkKeyPressEvent *e) {
-		if (e->GetKey() == NkKey::NK_ESCAPE)
+		if (e->GetKey() == NkKey::NK_Key_Escape)
 			running = false;
 	});
 	eventSystem.AddEventCallback<NkKeyReleaseEvent>([&](NkKeyReleaseEvent *) {});

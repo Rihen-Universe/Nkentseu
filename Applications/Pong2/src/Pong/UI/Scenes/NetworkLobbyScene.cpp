@@ -722,7 +722,7 @@ namespace nkentseu {
 
 			// Clavier : seulement Echap (retour). Plus de saisie IP (Phase C).
 			if (auto *k = ev.As<NkKeyPressEvent>()) {
-				if (k->GetKey() == NkKey::NK_ESCAPE) {
+				if (k->GetKey() == NkKey::NK_Key_Escape) {
 					ctx.scenes->Pop();
 				}
 				return;
@@ -746,7 +746,7 @@ namespace nkentseu {
 			if (auto *mr = ev.As<NkMouseButtonReleaseEvent>()) {
 				if (mInputArmDelay > 0.0f)
 					return;
-				if (mr->GetButton() == NkMouseButton::NK_MB_LEFT) {
+				if (mr->GetButton() == NkMouseButton::NK_MouseButton_Left) {
 					const float px = (float)mr->GetX();
 					const float py = (float)mr->GetY();
 					if (HitTest(px, py, mBackX, mBackY, mBackW, mBackH)) {

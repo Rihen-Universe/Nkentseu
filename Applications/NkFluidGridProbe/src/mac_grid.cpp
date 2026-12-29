@@ -1,6 +1,6 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
-// grille_mac.cpp — (m1) et (m2) : LES DEUX CONTRÔLES QUI NAISSENT AVEC LA
+// mac_grid.cpp — (m1) et (m2) : LES DEUX CONTRÔLES QUI NAISSENT AVEC LA
 // BASCULE vers la GRILLE DÉCALÉE (MAC) de Francis H. HARLOW & J. Eddie WELCH,
 // « Numerical Calculation of Time-Dependent Viscous Incompressible Flow of Fluid
 // with Free Surface », Physics of Fluids 8 (1965), p. 2182-2189.
@@ -70,7 +70,7 @@ using namespace nkentseu;
 using namespace nkentseu::renderer;
 using namespace nkentseu::math;
 
-void ProbeCheck(bool ok, const char *nom, const char *detail);
+void ProbeCheck(bool ok, const char *name, const char *detail);
 float32 ProbeAbs(float32 v);
 
 // Les coefficients des champs analytiques. Trois valeurs DIFFÉRENTES, et une
@@ -84,7 +84,7 @@ static const float32 kC = 5.f;	// composante z
 // =============================================================================
 // (m1) INTERPOLATION FACE -> CENTRE
 // =============================================================================
-static void ControleInterpolationFaceCentre() {
+static void FaceCenterInterpolationCheck() {
 	printf("\n--- (m1) INTERPOLATION FACE -> CENTRE (les deux volets) ---\n");
 	printf("    face x d'indice i : x = boundsMin.x + (i-1)*h ; centre de la cellule i : (i-0.5)*h\n");
 
@@ -113,9 +113,9 @@ static void ControleInterpolationFaceCentre() {
 	auto faceY = [&](uint32 j) { return p.boundsMin.y + ((float32)j - 1.f) * h; };
 	auto faceZ = [&](uint32 k) { return p.boundsMin.z + ((float32)k - 1.f) * h; };
 	// La position du CENTRE de la cellule i/j/k — elle, ne change pas.
-	auto centreX = [&](uint32 i) { return p.boundsMin.x + ((float32)i - 0.5f) * h; };
-	auto centreY = [&](uint32 j) { return p.boundsMin.y + ((float32)j - 0.5f) * h; };
-	auto centreZ = [&](uint32 k) { return p.boundsMin.z + ((float32)k - 0.5f) * h; };
+	auto centerX = [&](uint32 i) { return p.boundsMin.x + ((float32)i - 0.5f) * h; };
+	auto centerY = [&](uint32 j) { return p.boundsMin.y + ((float32)j - 0.5f) * h; };
+	auto centerZ = [&](uint32 k) { return p.boundsMin.z + ((float32)k - 0.5f) * h; };
 
 	// ── VOLET POSITIF : champ LINÉAIRE, l'erreur doit être NULLE ─────────────
 	for (uint32 k = 0; k <= g.Nz() + 1; ++k)
@@ -127,22 +127,22 @@ static void ControleInterpolationFaceCentre() {
 				w[id] = kC * faceZ(k);
 			}
 
-	float32 pireLin = 0.f;
-	uint32 iPire = 0, jPire = 0, kPire = 0;
+	float32 worstLin = 0.f;
+	uint32 iPire = 0, jPire = 0, kWorst = 0;
 	for (uint32 k = 1; k <= g.Nz(); ++k)
 		for (uint32 j = 1; j <= g.Ny(); ++j)
 			for (uint32 i = 1; i <= g.Nx(); ++i) {
 				float32 cx = 0.f, cy = 0.f, cz = 0.f;
 				g.VelocityAtCenter(i, j, k, cx, cy, cz);
-				const float32 ex = ProbeAbs(cx - kA * centreX(i));
-				const float32 ey = ProbeAbs(cy - kB * centreY(j));
-				const float32 ez = ProbeAbs(cz - kC * centreZ(k));
+				const float32 ex = ProbeAbs(cx - kA * centerX(i));
+				const float32 ey = ProbeAbs(cy - kB * centerY(j));
+				const float32 ez = ProbeAbs(cz - kC * centerZ(k));
 				const float32 e = (ex > ey) ? ((ex > ez) ? ex : ez) : ((ey > ez) ? ey : ez);
-				if (e > pireLin) {
-					pireLin = e;
+				if (e > worstLin) {
+					worstLin = e;
 					iPire = i;
 					jPire = j;
-					kPire = k;
+					kWorst = k;
 				}
 			}
 	// Les valeurs du champ montent à 5 * 0,4 = 2 m/s : 1e-6 est bien au-dessus de
@@ -151,8 +151,8 @@ static void ControleInterpolationFaceCentre() {
 	snprintf(buf, sizeof(buf),
 			 "champ u = (%.0f*x, %.0f*y, %.0f*z) posé sur les FACES : erreur max %.3e m/s au centre (cellule %u,%u,%u) "
 			 "— exigé <= 1,0e-06 (la moyenne de deux faces est EXACTE sur un champ linéaire)",
-			 (double)kA, (double)kB, (double)kC, (double)pireLin, iPire, jPire, kPire);
-	ProbeCheck(pireLin <= 1.0e-6f, "(m1) POSITIF : champ LINÉAIRE, moyenne des faces = valeur au centre", buf);
+			 (double)kA, (double)kB, (double)kC, (double)worstLin, iPire, jPire, kWorst);
+	ProbeCheck(worstLin <= 1.0e-6f, "(m1) POSITIF : champ LINÉAIRE, moyenne des faces = valeur au centre", buf);
 
 	// ── VOLET NÉGATIF : champ QUADRATIQUE, l'erreur doit être h^2/8 * f'' ────
 	// f = a*x^2  =>  f'' = 2a  =>  erreur attendue = h^2/8 * 2a = a*h^2/4.
@@ -165,38 +165,38 @@ static void ControleInterpolationFaceCentre() {
 				w[id] = kC * faceZ(k) * faceZ(k);
 			}
 
-	const float32 attX = kA * h * h * 0.25f;
-	const float32 attY = kB * h * h * 0.25f;
+	const float32 expectedX = kA * h * h * 0.25f;
+	const float32 expectedY = kB * h * h * 0.25f;
 	const float32 attZ = kC * h * h * 0.25f;
-	float32 pireQuad = 0.f;
+	float32 worstQuad = 0.f;
 	for (uint32 k = 1; k <= g.Nz(); ++k)
 		for (uint32 j = 1; j <= g.Ny(); ++j)
 			for (uint32 i = 1; i <= g.Nx(); ++i) {
 				float32 cx = 0.f, cy = 0.f, cz = 0.f;
 				g.VelocityAtCenter(i, j, k, cx, cy, cz);
 				// L'ERREUR SIGNÉE de l'interpolation, comparée à sa valeur analytique.
-				const float32 ex = (cx - kA * centreX(i) * centreX(i)) - attX;
-				const float32 ey = (cy - kB * centreY(j) * centreY(j)) - attY;
-				const float32 ez = (cz - kC * centreZ(k) * centreZ(k)) - attZ;
+				const float32 ex = (cx - kA * centerX(i) * centerX(i)) - expectedX;
+				const float32 ey = (cy - kB * centerY(j) * centerY(j)) - expectedY;
+				const float32 ez = (cz - kC * centerZ(k) * centerZ(k)) - attZ;
 				const float32 e = (ProbeAbs(ex) > ProbeAbs(ey))
 									  ? ((ProbeAbs(ex) > ProbeAbs(ez)) ? ProbeAbs(ex) : ProbeAbs(ez))
 									  : ((ProbeAbs(ey) > ProbeAbs(ez)) ? ProbeAbs(ey) : ProbeAbs(ez));
-				if (e > pireQuad)
-					pireQuad = e;
+				if (e > worstQuad)
+					worstQuad = e;
 			}
 	snprintf(buf, sizeof(buf),
 			 "champ u = (%.0f*x^2, %.0f*y^2, %.0f*z^2) : erreur d'interpolation attendue h^2/8*f'' = a*h^2/4 = "
 			 "(%+.6f, %+.6f, %+.6f) m/s ; écart max à CETTE valeur %.3e (exigé <= 1,0e-06) — et elle est NON NULLE, "
 			 "sans quoi le volet positif ne prouverait que « ça compile »",
-			 (double)kA, (double)kB, (double)kC, (double)attX, (double)attY, (double)attZ, (double)pireQuad);
-	ProbeCheck(pireQuad <= 1.0e-6f && ProbeAbs(attX) > 1.0e-6f,
+			 (double)kA, (double)kB, (double)kC, (double)expectedX, (double)expectedY, (double)attZ, (double)worstQuad);
+	ProbeCheck(worstQuad <= 1.0e-6f && ProbeAbs(expectedX) > 1.0e-6f,
 			   "(m1) NÉGATIF : champ QUADRATIQUE, l'erreur vaut h^2/8 * f''", buf);
 }
 
 // =============================================================================
 // (m2) LE DAMIER
 // =============================================================================
-static void ControleDamier() {
+static void CheckerboardCheck() {
 	printf("\n--- (m2) LE DAMIER — la divergence est-elle AVEUGLE au mode pair/impair ? ---\n");
 
 	NkFluidGridParams p;
@@ -230,15 +230,15 @@ static void ControleDamier() {
 	g.Step(1.0e-4f);
 
 	// div*h attendu, cellule par cellule : u[i+1] - u[i] = -/+ 2 m/s.
-	const float32 attendu = 2.f;
-	const float32 mesureStrict = g.Stats().divAfterMeanStrict;
-	const float32 mesureTout = g.Stats().divAfterMean;
+	const float32 expected = 2.f;
+	const float32 strictMeasure = g.Stats().divAfterMeanStrict;
+	const float32 measureAll = g.Stats().divAfterMean;
 	snprintf(buf, sizeof(buf),
 			 "|div|*h moyen : STRICT %.6f m/s sur %u cellules, tout l'intérieur %.6f m/s — attendu %.6f m/s "
 			 "(u[i+1]-u[i] = -/+2). ZÉRO = la divergence CENTRÉE lit u[i+1]-u[i-1], deux cases de MÊME parité, "
 			 "donc deux valeurs ÉGALES : elle ne VOIT PAS le damier",
-			 (double)mesureStrict, g.Stats().cellsStrict, (double)mesureTout, (double)attendu);
-	ProbeCheck(ProbeAbs(mesureStrict - attendu) <= 1.0e-4f, "(m2) le DAMIER rend une divergence NON NULLE et connue",
+			 (double)strictMeasure, g.Stats().cellsStrict, (double)measureAll, (double)expected);
+	ProbeCheck(ProbeAbs(strictMeasure - expected) <= 1.0e-4f, "(m2) le DAMIER rend une divergence NON NULLE et connue",
 			   buf);
 
 	// ── contrôle NÉGATIF du damier : un champ UNIFORME reste à divergence nulle.
@@ -255,7 +255,7 @@ static void ControleDamier() {
 }
 
 // =============================================================================
-void PalierGrilleMAC() {
+void StageMacGrid() {
 	printf("\n=== (m) LES DEUX CONTRÔLES DE LA BASCULE MAC (Harlow & Welch 1965) ===\n");
 	printf("    Écrits AVANT la bascule, et ROUGES sur la grille colocalisée — course du\n");
 	printf("    12/09 : (m1) 1,250e-01 puis 9,375e-02 ; (m2) 0,000000 au lieu de 2,000000.\n");
@@ -264,8 +264,8 @@ void PalierGrilleMAC() {
 	printf("    verdict : un témoin né vert n'aurait pas dit s'il juge la grille ou s'il juge\n");
 	printf("    que « ça compile ». Voir PLAN_GRILLE_MAC.md, § 2 et § 4.\n");
 
-	ControleInterpolationFaceCentre();
-	ControleDamier();
+	FaceCenterInterpolationCheck();
+	CheckerboardCheck();
 }
 
 // =============================================================================
@@ -287,7 +287,7 @@ void PalierGrilleMAC() {
 //   bord : la flottabilité sur les faces est le schéma standard d'une grille
 //   décalée, et il n'y a rien à y changer.
 //   SINON, ma cause est FAUSSE et c'est le schéma qu'il faut regarder.
-static void EnqueteBoussinesqRaffinee() {
+static void ProbeRefinedBoussinesq() {
 	printf("\n--- ENQUÊTE (c1) : l'écart décroît-il comme 1/n ? ---\n");
 	printf("    n = cellules chaudes sur la colonne centrale, COMPTÉ et non supposé.\n");
 	printf("    Si l'écart va comme 1/n, le produit (écart x n) reste CONSTANT.\n");
@@ -322,10 +322,10 @@ static void EnqueteBoussinesqRaffinee() {
 		for (uint32 s = 0; s < pas; ++s)
 			g.Step(dt);
 		const float32 t = dt * (float32)pas;
-		const float32 attendu = (p.gravity * dT / p.ambientTemperature) * t;
-		const float32 ecart = ProbeAbs(g.HotVerticalVelocity() - attendu) / attendu * 100.f;
+		const float32 expected = (p.gravity * dT / p.ambientTemperature) * t;
+		const float32 gap = ProbeAbs(g.HotVerticalVelocity() - expected) / expected * 100.f;
 		printf("      %.5f   %3u x %3u x %3u  %3u   %8.4f   %9.3f\n", (double)hs[c], g.Nx(), g.Ny(), g.Nz(), n,
-			   (double)ecart, (double)(ecart * (float32)n));
+			   (double)gap, (double)(gap * (float32)n));
 		fflush(stdout);
 	}
 }
@@ -339,14 +339,14 @@ static void EnqueteBoussinesqRaffinee() {
 //   SI c'est bien cela, l'écart à 2,0000 doit DIMINUER quand on raffine.
 //   SINON, ce n'est pas un effet de discrétisation, et c'est le branchement du
 //   vent sur les faces qu'il faut regarder.
-static float32 DeplacementVent(const NkIForceField *champ, float32 masse, float32 h, uint32 pas, float32 dt) {
+static float32 WindDisplacement(const NkIForceField *field, float32 masse, float32 h, uint32 pas, float32 dt) {
 	NkFluidGridParams p;
 	p.boundsMin = {0.f, 0.f, 0.f};
 	p.boundsMax = {1.5f, 0.5f, 0.5f};
 	p.cellSize = h;
 	p.projectionEnabled = false;
 	p.buoyancyEnabled = false;
-	p.field = champ;
+	p.field = field;
 	p.fieldParticleMass = masse;
 	NkFluidGrid g;
 	if (!g.Init(p))
@@ -363,14 +363,14 @@ static float32 DeplacementVent(const NkIForceField *champ, float32 masse, float3
 	return c1.x - c0.x;
 }
 
-static void EnqueteRapportDesMasses() {
+static void ProbeMassRatio() {
 	printf("\n--- ENQUÊTE (w2) : le rapport tend-il vers 2,0000 quand on raffine ? ---\n");
 	printf("      h (m)      d(m=1)      d(m=2)     rapport    écart à 2,0000\n");
-	NkUniformForceField champ({0.5f, 0.f, 0.f});
+	NkUniformForceField field({0.5f, 0.f, 0.f});
 	const float32 hs[3] = {0.05f, 0.025f, 0.0125f};
 	for (uint32 c = 0; c < 3; ++c) {
-		const float32 d1 = DeplacementVent(&champ, 1.f, hs[c], 120, 1.f / 120.f);
-		const float32 d2 = DeplacementVent(&champ, 2.f, hs[c], 120, 1.f / 120.f);
+		const float32 d1 = WindDisplacement(&field, 1.f, hs[c], 120, 1.f / 120.f);
+		const float32 d2 = WindDisplacement(&field, 2.f, hs[c], 120, 1.f / 120.f);
 		const float32 r = (d2 > 0.f) ? (d1 / d2) : 0.f;
 		printf("      %.5f   %.6f   %.6f   %.6f   %+.6f\n", (double)hs[c], (double)d1, (double)d2, (double)r,
 			   (double)(r - 2.f));
@@ -378,8 +378,8 @@ static void EnqueteRapportDesMasses() {
 	}
 }
 
-void EnqueteBascule() {
+void ProbeToggle() {
 	printf("\n=== LES DEUX ENQUÊTES DE LA BASCULE (aucun verdict — on fait varier h) ===\n");
-	EnqueteBoussinesqRaffinee();
-	EnqueteRapportDesMasses();
+	ProbeRefinedBoussinesq();
+	ProbeMassRatio();
 }

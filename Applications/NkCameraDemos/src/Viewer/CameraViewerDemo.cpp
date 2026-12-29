@@ -233,11 +233,11 @@ namespace nkentseu {
 					}
 					if (auto *ke = ev->As<NkKeyPressEvent>()) {
 						const NkKey key = ke->GetKey();
-						if (key == NkKey::NK_ESCAPE) {
+						if (key == NkKey::NK_Key_Escape) {
 							running = false;
 							break;
 						}
-						if (key == NkKey::NK_P) {
+						if (key == NkKey::NK_Key_P) {
 							// Photo : snapshot du dernier frame.
 							NkCameraFrame snap;
 							if (cam.GetLastFrame(snap)) {
@@ -251,7 +251,7 @@ namespace nkentseu {
 							} else {
 								logger.Warn("[Viewer] Pas de frame pour la photo");
 							}
-						} else if (key == NkKey::NK_R) {
+						} else if (key == NkKey::NK_Key_R) {
 							// Toggle record NK_Mode_Image_Sequence_Only (sequence PNG).
 							if (!recordActive) {
 								NkVideoRecordConfig vcfg;

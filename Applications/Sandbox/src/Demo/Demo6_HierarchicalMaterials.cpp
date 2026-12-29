@@ -113,14 +113,14 @@ namespace nkentseu {
 					return;
 				switch (e->GetKey()) {
 					// 1-7 : cycle couleur parent
-					case NkKey::NK_NUM1:
-					case NkKey::NK_NUM2:
-					case NkKey::NK_NUM3:
-					case NkKey::NK_NUM4:
-					case NkKey::NK_NUM5:
-					case NkKey::NK_NUM6:
-					case NkKey::NK_NUM7: {
-						const int idx = (int)e->GetKey() - (int)NkKey::NK_NUM1;
+					case NkKey::NK_Key_Num_1:
+					case NkKey::NK_Key_Num_2:
+					case NkKey::NK_Key_Num_3:
+					case NkKey::NK_Key_Num_4:
+					case NkKey::NK_Key_Num_5:
+					case NkKey::NK_Key_Num_6:
+					case NkKey::NK_Key_Num_7: {
+						const int idx = (int)e->GetKey() - (int)NkKey::NK_Key_Num_1;
 						if (idx >= 0 && idx < kPaletteSize6) {
 							state->colorIdx = idx;
 							if (state->parent)
@@ -129,14 +129,14 @@ namespace nkentseu {
 						break;
 					}
 					// M : toggle metallic du parent (propage a A et au grand-enfant via A)
-					case NkKey::NK_M: {
+					case NkKey::NK_Key_M: {
 						state->parentMetallic = (state->parentMetallic > 0.5f) ? 0.f : 1.f;
 						if (state->parent)
 							state->parent->SetMetallic(state->parentMetallic);
 						break;
 					}
 					// R : reset override albedo sur childB (re-link au parent)
-					case NkKey::NK_R: {
+					case NkKey::NK_Key_R: {
 						if (state->childB)
 							state->childB->ResetPBROverride(NK_PBROverrideBit_Albedo);
 						logger.Info("[Demo6] childB reset albedo -> follow parent\n");
@@ -144,7 +144,7 @@ namespace nkentseu {
 					}
 					// Y : reset override metallic+roughness sur childC
 					// (T est deja utilise par DemoCamera pour toggle auto-orbit)
-					case NkKey::NK_Y: {
+					case NkKey::NK_Key_Y: {
 						if (state->childC) {
 							state->childC->ResetPBROverride(NK_PBROverrideBit_Metallic);
 							state->childC->ResetPBROverride(NK_PBROverrideBit_Roughness);

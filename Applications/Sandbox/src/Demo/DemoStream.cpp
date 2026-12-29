@@ -137,7 +137,7 @@ namespace nkentseu {
 
 			// ── Camera : AUTO (aller-retour) ou LIBRE (WASD, cf. Demo3D) ─────────
 			// Touche C = bascule ; bouger (WASD/clic droit) active le mode libre.
-			const bool cDown = NkInput.IsKeyDown(NkKey::NK_C);
+			const bool cDown = NkInput.IsKeyDown(NkKey::NK_Key_C);
 			if (cDown && !st->cKeyWasDown)
 				st->freeCam = !st->freeCam;
 			st->cKeyWasDown = cDown;
@@ -149,22 +149,22 @@ namespace nkentseu {
 			camData.nearPlane = 0.05f;
 			camData.farPlane = 200.f;
 
-			const bool shift = NkInput.IsKeyDown(NkKey::NK_LSHIFT);
+			const bool shift = NkInput.IsKeyDown(NkKey::NK_Key_Left_Shift);
 			const float32 spd = (shift ? 14.f : 5.f) * dt;
 			float32 fwd = 0.f, rgt = 0.f, up = 0.f;
-			if (NkInput.IsKeyDown(NkKey::NK_W) || NkInput.IsKeyDown(NkKey::NK_UP))
+			if (NkInput.IsKeyDown(NkKey::NK_Key_W) || NkInput.IsKeyDown(NkKey::NK_Key_Up))
 				fwd += spd;
-			if (NkInput.IsKeyDown(NkKey::NK_S) || NkInput.IsKeyDown(NkKey::NK_DOWN))
+			if (NkInput.IsKeyDown(NkKey::NK_Key_S) || NkInput.IsKeyDown(NkKey::NK_Key_Down))
 				fwd -= spd;
-			if (NkInput.IsKeyDown(NkKey::NK_D) || NkInput.IsKeyDown(NkKey::NK_RIGHT))
+			if (NkInput.IsKeyDown(NkKey::NK_Key_D) || NkInput.IsKeyDown(NkKey::NK_Key_Right))
 				rgt += spd;
-			if (NkInput.IsKeyDown(NkKey::NK_A) || NkInput.IsKeyDown(NkKey::NK_LEFT))
+			if (NkInput.IsKeyDown(NkKey::NK_Key_A) || NkInput.IsKeyDown(NkKey::NK_Key_Left))
 				rgt -= spd;
-			if (NkInput.IsKeyDown(NkKey::NK_E))
+			if (NkInput.IsKeyDown(NkKey::NK_Key_E))
 				up += spd;
-			if (NkInput.IsKeyDown(NkKey::NK_Q))
+			if (NkInput.IsKeyDown(NkKey::NK_Key_Q))
 				up -= spd;
-			const bool rmb = NkInput.IsMouseDown(NkMouseButton::NK_MB_RIGHT);
+			const bool rmb = NkInput.IsMouseDown(NkMouseButton::NK_MouseButton_Right);
 			if (fwd != 0.f || rgt != 0.f || up != 0.f || rmb)
 				st->freeCam = true; // toute action de deplacement passe en libre
 
@@ -202,9 +202,9 @@ namespace nkentseu {
 			{
 				NkStreamingConfig &scfg = st->stream.GetConfig();
 				const float32 step = 8.f * dt;
-				if (NkInput.IsKeyDown(NkKey::NK_NUM1))
+				if (NkInput.IsKeyDown(NkKey::NK_Key_Num_1))
 					scfg.streamInDist = NkMax(2.f, scfg.streamInDist + (shift ? step : -step));
-				if (NkInput.IsKeyDown(NkKey::NK_NUM2))
+				if (NkInput.IsKeyDown(NkKey::NK_Key_Num_2))
 					scfg.streamOutDist = NkMax(4.f, scfg.streamOutDist + (shift ? step : -step));
 				if (scfg.streamOutDist < scfg.streamInDist + 2.f)
 					scfg.streamOutDist = scfg.streamInDist + 2.f;

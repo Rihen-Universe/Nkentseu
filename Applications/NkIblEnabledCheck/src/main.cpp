@@ -111,8 +111,8 @@ int main() {
 	printf("=== NkIblEnabledCheck -- cfg.ibl.enabled est-il HONORE ? ===\n");
 	fflush(stdout);
 
-	const NkGraphicsApi essais[] = {NkGraphicsApi::NK_GFX_API_DX11, NkGraphicsApi::NK_GFX_API_DX12,
-									NkGraphicsApi::NK_GFX_API_OPENGL, NkGraphicsApi::NK_GFX_API_VULKAN};
+	const NkGraphicsApi essais[] = {NkGraphicsApi::NK_GraphicsApi_DX11, NkGraphicsApi::NK_GraphicsApi_DX12,
+									NkGraphicsApi::NK_GraphicsApi_OpenGL, NkGraphicsApi::NK_GraphicsApi_Vulkan};
 	NkIDevice *dev = nullptr;
 	for (uint32 i = 0; i < sizeof(essais) / sizeof(essais[0]); ++i) {
 		printf("  ... tentative %s\n", NkGraphicsApiName(essais[i]));

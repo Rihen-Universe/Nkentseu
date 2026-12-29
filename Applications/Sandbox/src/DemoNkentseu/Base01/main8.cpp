@@ -160,15 +160,15 @@ namespace {
 	static bool IsEscapePressed(const NkKeyPressEvent *k) {
 		if (!k)
 			return false;
-		return k->GetKey() == NkKey::NK_ESCAPE || k->GetScancode() == NkScancode::NK_SC_ESCAPE;
+		return k->GetKey() == NkKey::NK_Key_Escape || k->GetScancode() == NkScancode::NK_Scancode_Escape;
 	}
 
 	enum class NkPadProfile : uint32 { AUTO = 0, XBOX, PS4, PS3, SWITCH_PRO, GENERIC_DINPUT, COUNT };
 
 	static constexpr uint32 kTestButtonCount = 54;
 	static constexpr uint32 kTestAxisCount = 23;
-	static constexpr uint32 kKnownButtonCount = static_cast<uint32>(NkGamepadButton::NK_GAMEPAD_BUTTON_MAX);
-	static constexpr uint32 kKnownAxisCount = static_cast<uint32>(NkGamepadAxis::NK_GAMEPAD_AXIS_MAX);
+	static constexpr uint32 kKnownButtonCount = static_cast<uint32>(NkGamepadButton::NK_GamepadButton_Max);
+	static constexpr uint32 kKnownAxisCount = static_cast<uint32>(NkGamepadAxis::NK_GamepadAxis_Max);
 	static constexpr uint32 kRawButtonBase = kKnownButtonCount;
 
 	static const char *ProfileName(NkPadProfile p) {
@@ -205,7 +205,7 @@ namespace {
 	static NkPadProfile DetectPadProfile(const NkGamepadInfo &info) {
 		const NkString name = LowerAscii(info.name);
 
-		if (info.type == NkGamepadType::NK_GP_TYPE_XBOX || info.vendorId == 0x045E || Contains(name, "xbox") ||
+		if (info.type == NkGamepadType::NK_GamepadType_Xbox || info.vendorId == 0x045E || Contains(name, "xbox") ||
 			Contains(name, "xinput")) {
 			return NkPadProfile::XBOX;
 		}
@@ -242,37 +242,37 @@ namespace {
 			gp.SetAxisMapByIndex(padIndex, src, dst, invert, 1.f);
 		};
 
-		mapAxis(static_cast<uint32>(NkGamepadAxis::NK_GP_AXIS_LX), NkGamepadAxis::NK_GP_AXIS_LX, false);
-		mapAxis(static_cast<uint32>(NkGamepadAxis::NK_GP_AXIS_LY), NkGamepadAxis::NK_GP_AXIS_LY, invertStickY);
-		mapAxis(static_cast<uint32>(NkGamepadAxis::NK_GP_AXIS_RX), NkGamepadAxis::NK_GP_AXIS_RX, false);
-		mapAxis(static_cast<uint32>(NkGamepadAxis::NK_GP_AXIS_RY), NkGamepadAxis::NK_GP_AXIS_RY, invertStickY);
-		mapAxis(static_cast<uint32>(NkGamepadAxis::NK_GP_AXIS_LT), NkGamepadAxis::NK_GP_AXIS_LT, false);
-		mapAxis(static_cast<uint32>(NkGamepadAxis::NK_GP_AXIS_RT), NkGamepadAxis::NK_GP_AXIS_RT, false);
-		mapAxis(static_cast<uint32>(NkGamepadAxis::NK_GP_AXIS_DPAD_X), NkGamepadAxis::NK_GP_AXIS_DPAD_X, false);
-		mapAxis(static_cast<uint32>(NkGamepadAxis::NK_GP_AXIS_DPAD_Y), NkGamepadAxis::NK_GP_AXIS_DPAD_Y, false);
+		mapAxis(static_cast<uint32>(NkGamepadAxis::NK_GamepadAxis_LX), NkGamepadAxis::NK_GamepadAxis_LX, false);
+		mapAxis(static_cast<uint32>(NkGamepadAxis::NK_GamepadAxis_LY), NkGamepadAxis::NK_GamepadAxis_LY, invertStickY);
+		mapAxis(static_cast<uint32>(NkGamepadAxis::NK_GamepadAxis_RX), NkGamepadAxis::NK_GamepadAxis_RX, false);
+		mapAxis(static_cast<uint32>(NkGamepadAxis::NK_GamepadAxis_RY), NkGamepadAxis::NK_GamepadAxis_RY, invertStickY);
+		mapAxis(static_cast<uint32>(NkGamepadAxis::NK_GamepadAxis_LT), NkGamepadAxis::NK_GamepadAxis_LT, false);
+		mapAxis(static_cast<uint32>(NkGamepadAxis::NK_GamepadAxis_RT), NkGamepadAxis::NK_GamepadAxis_RT, false);
+		mapAxis(static_cast<uint32>(NkGamepadAxis::NK_GamepadAxis_DPad_X), NkGamepadAxis::NK_GamepadAxis_DPad_X, false);
+		mapAxis(static_cast<uint32>(NkGamepadAxis::NK_GamepadAxis_DPad_Y), NkGamepadAxis::NK_GamepadAxis_DPad_Y, false);
 	}
 
 	static void MapXboxLikeLogicalButtons(uint32 padIndex) {
 		auto &gp = NkGamepads();
 		auto mapBtn = [&](NkGamepadButton btn) { gp.SetButtonMapByIndex(padIndex, static_cast<uint32>(btn), btn); };
 
-		mapBtn(NkGamepadButton::NK_GP_SOUTH);
-		mapBtn(NkGamepadButton::NK_GP_EAST);
-		mapBtn(NkGamepadButton::NK_GP_WEST);
-		mapBtn(NkGamepadButton::NK_GP_NORTH);
-		mapBtn(NkGamepadButton::NK_GP_LB);
-		mapBtn(NkGamepadButton::NK_GP_RB);
-		mapBtn(NkGamepadButton::NK_GP_LT_DIGITAL);
-		mapBtn(NkGamepadButton::NK_GP_RT_DIGITAL);
-		mapBtn(NkGamepadButton::NK_GP_LSTICK);
-		mapBtn(NkGamepadButton::NK_GP_RSTICK);
-		mapBtn(NkGamepadButton::NK_GP_BACK);
-		mapBtn(NkGamepadButton::NK_GP_START);
-		mapBtn(NkGamepadButton::NK_GP_GUIDE);
-		mapBtn(NkGamepadButton::NK_GP_DPAD_UP);
-		mapBtn(NkGamepadButton::NK_GP_DPAD_DOWN);
-		mapBtn(NkGamepadButton::NK_GP_DPAD_LEFT);
-		mapBtn(NkGamepadButton::NK_GP_DPAD_RIGHT);
+		mapBtn(NkGamepadButton::NK_GamepadButton_South);
+		mapBtn(NkGamepadButton::NK_GamepadButton_East);
+		mapBtn(NkGamepadButton::NK_GamepadButton_West);
+		mapBtn(NkGamepadButton::NK_GamepadButton_North);
+		mapBtn(NkGamepadButton::NK_GamepadButton_LB);
+		mapBtn(NkGamepadButton::NK_GamepadButton_RB);
+		mapBtn(NkGamepadButton::NK_GamepadButton_LT_Digital);
+		mapBtn(NkGamepadButton::NK_GamepadButton_RT_Digital);
+		mapBtn(NkGamepadButton::NK_GamepadButton_Left_Stick);
+		mapBtn(NkGamepadButton::NK_GamepadButton_Right_Stick);
+		mapBtn(NkGamepadButton::NK_GamepadButton_Back);
+		mapBtn(NkGamepadButton::NK_GamepadButton_Start);
+		mapBtn(NkGamepadButton::NK_GamepadButton_Guide);
+		mapBtn(NkGamepadButton::NK_GamepadButton_DPad_Up);
+		mapBtn(NkGamepadButton::NK_GamepadButton_DPad_Down);
+		mapBtn(NkGamepadButton::NK_GamepadButton_DPad_Left);
+		mapBtn(NkGamepadButton::NK_GamepadButton_DPad_Right);
 	}
 
 	static void MapDInputPhysicalButton(uint32 padIndex, uint32 physicalButton, NkGamepadButton dst) {
@@ -303,68 +303,68 @@ namespace {
 				MapXboxLikeLogicalButtons(padIndex);
 				break;
 			case NkPadProfile::PS4:
-				MapDInputPhysicalButton(padIndex, 0, NkGamepadButton::NK_GP_WEST);
-				MapDInputPhysicalButton(padIndex, 1, NkGamepadButton::NK_GP_SOUTH);
-				MapDInputPhysicalButton(padIndex, 2, NkGamepadButton::NK_GP_EAST);
-				MapDInputPhysicalButton(padIndex, 3, NkGamepadButton::NK_GP_NORTH);
-				MapDInputPhysicalButton(padIndex, 4, NkGamepadButton::NK_GP_LB);
-				MapDInputPhysicalButton(padIndex, 5, NkGamepadButton::NK_GP_RB);
-				MapDInputPhysicalButton(padIndex, 6, NkGamepadButton::NK_GP_LT_DIGITAL);
-				MapDInputPhysicalButton(padIndex, 7, NkGamepadButton::NK_GP_RT_DIGITAL);
-				MapDInputPhysicalButton(padIndex, 8, NkGamepadButton::NK_GP_BACK);
-				MapDInputPhysicalButton(padIndex, 9, NkGamepadButton::NK_GP_START);
-				MapDInputPhysicalButton(padIndex, 10, NkGamepadButton::NK_GP_LSTICK);
-				MapDInputPhysicalButton(padIndex, 11, NkGamepadButton::NK_GP_RSTICK);
-				MapDInputPhysicalButton(padIndex, 12, NkGamepadButton::NK_GP_GUIDE);
-				MapDInputPhysicalButton(padIndex, 13, NkGamepadButton::NK_GP_TOUCHPAD);
+				MapDInputPhysicalButton(padIndex, 0, NkGamepadButton::NK_GamepadButton_West);
+				MapDInputPhysicalButton(padIndex, 1, NkGamepadButton::NK_GamepadButton_South);
+				MapDInputPhysicalButton(padIndex, 2, NkGamepadButton::NK_GamepadButton_East);
+				MapDInputPhysicalButton(padIndex, 3, NkGamepadButton::NK_GamepadButton_North);
+				MapDInputPhysicalButton(padIndex, 4, NkGamepadButton::NK_GamepadButton_LB);
+				MapDInputPhysicalButton(padIndex, 5, NkGamepadButton::NK_GamepadButton_RB);
+				MapDInputPhysicalButton(padIndex, 6, NkGamepadButton::NK_GamepadButton_LT_Digital);
+				MapDInputPhysicalButton(padIndex, 7, NkGamepadButton::NK_GamepadButton_RT_Digital);
+				MapDInputPhysicalButton(padIndex, 8, NkGamepadButton::NK_GamepadButton_Back);
+				MapDInputPhysicalButton(padIndex, 9, NkGamepadButton::NK_GamepadButton_Start);
+				MapDInputPhysicalButton(padIndex, 10, NkGamepadButton::NK_GamepadButton_Left_Stick);
+				MapDInputPhysicalButton(padIndex, 11, NkGamepadButton::NK_GamepadButton_Right_Stick);
+				MapDInputPhysicalButton(padIndex, 12, NkGamepadButton::NK_GamepadButton_Guide);
+				MapDInputPhysicalButton(padIndex, 13, NkGamepadButton::NK_GamepadButton_Touchpad);
 				break;
 			case NkPadProfile::PS3:
-				MapDInputPhysicalButton(padIndex, 0, NkGamepadButton::NK_GP_BACK);
-				MapDInputPhysicalButton(padIndex, 1, NkGamepadButton::NK_GP_LSTICK);
-				MapDInputPhysicalButton(padIndex, 2, NkGamepadButton::NK_GP_RSTICK);
-				MapDInputPhysicalButton(padIndex, 3, NkGamepadButton::NK_GP_START);
-				MapDInputPhysicalButton(padIndex, 4, NkGamepadButton::NK_GP_DPAD_UP);
-				MapDInputPhysicalButton(padIndex, 5, NkGamepadButton::NK_GP_DPAD_RIGHT);
-				MapDInputPhysicalButton(padIndex, 6, NkGamepadButton::NK_GP_DPAD_DOWN);
-				MapDInputPhysicalButton(padIndex, 7, NkGamepadButton::NK_GP_DPAD_LEFT);
-				MapDInputPhysicalButton(padIndex, 8, NkGamepadButton::NK_GP_LT_DIGITAL);
-				MapDInputPhysicalButton(padIndex, 9, NkGamepadButton::NK_GP_RT_DIGITAL);
-				MapDInputPhysicalButton(padIndex, 10, NkGamepadButton::NK_GP_LB);
-				MapDInputPhysicalButton(padIndex, 11, NkGamepadButton::NK_GP_RB);
-				MapDInputPhysicalButton(padIndex, 12, NkGamepadButton::NK_GP_NORTH);
-				MapDInputPhysicalButton(padIndex, 13, NkGamepadButton::NK_GP_EAST);
-				MapDInputPhysicalButton(padIndex, 14, NkGamepadButton::NK_GP_SOUTH);
-				MapDInputPhysicalButton(padIndex, 15, NkGamepadButton::NK_GP_WEST);
-				MapDInputPhysicalButton(padIndex, 16, NkGamepadButton::NK_GP_GUIDE);
+				MapDInputPhysicalButton(padIndex, 0, NkGamepadButton::NK_GamepadButton_Back);
+				MapDInputPhysicalButton(padIndex, 1, NkGamepadButton::NK_GamepadButton_Left_Stick);
+				MapDInputPhysicalButton(padIndex, 2, NkGamepadButton::NK_GamepadButton_Right_Stick);
+				MapDInputPhysicalButton(padIndex, 3, NkGamepadButton::NK_GamepadButton_Start);
+				MapDInputPhysicalButton(padIndex, 4, NkGamepadButton::NK_GamepadButton_DPad_Up);
+				MapDInputPhysicalButton(padIndex, 5, NkGamepadButton::NK_GamepadButton_DPad_Right);
+				MapDInputPhysicalButton(padIndex, 6, NkGamepadButton::NK_GamepadButton_DPad_Down);
+				MapDInputPhysicalButton(padIndex, 7, NkGamepadButton::NK_GamepadButton_DPad_Left);
+				MapDInputPhysicalButton(padIndex, 8, NkGamepadButton::NK_GamepadButton_LT_Digital);
+				MapDInputPhysicalButton(padIndex, 9, NkGamepadButton::NK_GamepadButton_RT_Digital);
+				MapDInputPhysicalButton(padIndex, 10, NkGamepadButton::NK_GamepadButton_LB);
+				MapDInputPhysicalButton(padIndex, 11, NkGamepadButton::NK_GamepadButton_RB);
+				MapDInputPhysicalButton(padIndex, 12, NkGamepadButton::NK_GamepadButton_North);
+				MapDInputPhysicalButton(padIndex, 13, NkGamepadButton::NK_GamepadButton_East);
+				MapDInputPhysicalButton(padIndex, 14, NkGamepadButton::NK_GamepadButton_South);
+				MapDInputPhysicalButton(padIndex, 15, NkGamepadButton::NK_GamepadButton_West);
+				MapDInputPhysicalButton(padIndex, 16, NkGamepadButton::NK_GamepadButton_Guide);
 				break;
 			case NkPadProfile::SWITCH_PRO:
-				MapDInputPhysicalButton(padIndex, 0, NkGamepadButton::NK_GP_SOUTH);
-				MapDInputPhysicalButton(padIndex, 1, NkGamepadButton::NK_GP_EAST);
-				MapDInputPhysicalButton(padIndex, 2, NkGamepadButton::NK_GP_WEST);
-				MapDInputPhysicalButton(padIndex, 3, NkGamepadButton::NK_GP_NORTH);
-				MapDInputPhysicalButton(padIndex, 4, NkGamepadButton::NK_GP_LB);
-				MapDInputPhysicalButton(padIndex, 5, NkGamepadButton::NK_GP_RB);
-				MapDInputPhysicalButton(padIndex, 6, NkGamepadButton::NK_GP_LT_DIGITAL);
-				MapDInputPhysicalButton(padIndex, 7, NkGamepadButton::NK_GP_RT_DIGITAL);
-				MapDInputPhysicalButton(padIndex, 8, NkGamepadButton::NK_GP_BACK);
-				MapDInputPhysicalButton(padIndex, 9, NkGamepadButton::NK_GP_START);
-				MapDInputPhysicalButton(padIndex, 10, NkGamepadButton::NK_GP_LSTICK);
-				MapDInputPhysicalButton(padIndex, 11, NkGamepadButton::NK_GP_RSTICK);
-				MapDInputPhysicalButton(padIndex, 12, NkGamepadButton::NK_GP_GUIDE);
-				MapDInputPhysicalButton(padIndex, 13, NkGamepadButton::NK_GP_CAPTURE);
+				MapDInputPhysicalButton(padIndex, 0, NkGamepadButton::NK_GamepadButton_South);
+				MapDInputPhysicalButton(padIndex, 1, NkGamepadButton::NK_GamepadButton_East);
+				MapDInputPhysicalButton(padIndex, 2, NkGamepadButton::NK_GamepadButton_West);
+				MapDInputPhysicalButton(padIndex, 3, NkGamepadButton::NK_GamepadButton_North);
+				MapDInputPhysicalButton(padIndex, 4, NkGamepadButton::NK_GamepadButton_LB);
+				MapDInputPhysicalButton(padIndex, 5, NkGamepadButton::NK_GamepadButton_RB);
+				MapDInputPhysicalButton(padIndex, 6, NkGamepadButton::NK_GamepadButton_LT_Digital);
+				MapDInputPhysicalButton(padIndex, 7, NkGamepadButton::NK_GamepadButton_RT_Digital);
+				MapDInputPhysicalButton(padIndex, 8, NkGamepadButton::NK_GamepadButton_Back);
+				MapDInputPhysicalButton(padIndex, 9, NkGamepadButton::NK_GamepadButton_Start);
+				MapDInputPhysicalButton(padIndex, 10, NkGamepadButton::NK_GamepadButton_Left_Stick);
+				MapDInputPhysicalButton(padIndex, 11, NkGamepadButton::NK_GamepadButton_Right_Stick);
+				MapDInputPhysicalButton(padIndex, 12, NkGamepadButton::NK_GamepadButton_Guide);
+				MapDInputPhysicalButton(padIndex, 13, NkGamepadButton::NK_GamepadButton_Capture);
 				break;
 			case NkPadProfile::GENERIC_DINPUT:
-				MapDInputPhysicalButton(padIndex, 0, NkGamepadButton::NK_GP_SOUTH);
-				MapDInputPhysicalButton(padIndex, 1, NkGamepadButton::NK_GP_EAST);
-				MapDInputPhysicalButton(padIndex, 2, NkGamepadButton::NK_GP_WEST);
-				MapDInputPhysicalButton(padIndex, 3, NkGamepadButton::NK_GP_NORTH);
-				MapDInputPhysicalButton(padIndex, 4, NkGamepadButton::NK_GP_LB);
-				MapDInputPhysicalButton(padIndex, 5, NkGamepadButton::NK_GP_RB);
-				MapDInputPhysicalButton(padIndex, 6, NkGamepadButton::NK_GP_BACK);
-				MapDInputPhysicalButton(padIndex, 7, NkGamepadButton::NK_GP_START);
-				MapDInputPhysicalButton(padIndex, 8, NkGamepadButton::NK_GP_LSTICK);
-				MapDInputPhysicalButton(padIndex, 9, NkGamepadButton::NK_GP_RSTICK);
-				MapDInputPhysicalButton(padIndex, 10, NkGamepadButton::NK_GP_GUIDE);
+				MapDInputPhysicalButton(padIndex, 0, NkGamepadButton::NK_GamepadButton_South);
+				MapDInputPhysicalButton(padIndex, 1, NkGamepadButton::NK_GamepadButton_East);
+				MapDInputPhysicalButton(padIndex, 2, NkGamepadButton::NK_GamepadButton_West);
+				MapDInputPhysicalButton(padIndex, 3, NkGamepadButton::NK_GamepadButton_North);
+				MapDInputPhysicalButton(padIndex, 4, NkGamepadButton::NK_GamepadButton_LB);
+				MapDInputPhysicalButton(padIndex, 5, NkGamepadButton::NK_GamepadButton_RB);
+				MapDInputPhysicalButton(padIndex, 6, NkGamepadButton::NK_GamepadButton_Back);
+				MapDInputPhysicalButton(padIndex, 7, NkGamepadButton::NK_GamepadButton_Start);
+				MapDInputPhysicalButton(padIndex, 8, NkGamepadButton::NK_GamepadButton_Left_Stick);
+				MapDInputPhysicalButton(padIndex, 9, NkGamepadButton::NK_GamepadButton_Right_Stick);
+				MapDInputPhysicalButton(padIndex, 10, NkGamepadButton::NK_GamepadButton_Guide);
 				break;
 			case NkPadProfile::AUTO:
 			case NkPadProfile::COUNT:
@@ -452,27 +452,27 @@ namespace {
 
 		const ButtonVisual buttons[] = {
 			// D-Pad
-			{NkGamepadButton::NK_GP_DPAD_UP, -270.f, -28.f, 44.f, 34.f, idle, NkColor(120, 200, 255, 255)},
-			{NkGamepadButton::NK_GP_DPAD_DOWN, -270.f, 58.f, 44.f, 34.f, idle, NkColor(120, 200, 255, 255)},
-			{NkGamepadButton::NK_GP_DPAD_LEFT, -318.f, 15.f, 44.f, 34.f, idle, NkColor(120, 200, 255, 255)},
-			{NkGamepadButton::NK_GP_DPAD_RIGHT, -222.f, 15.f, 44.f, 34.f, idle, NkColor(120, 200, 255, 255)},
+			{NkGamepadButton::NK_GamepadButton_DPad_Up, -270.f, -28.f, 44.f, 34.f, idle, NkColor(120, 200, 255, 255)},
+			{NkGamepadButton::NK_GamepadButton_DPad_Down, -270.f, 58.f, 44.f, 34.f, idle, NkColor(120, 200, 255, 255)},
+			{NkGamepadButton::NK_GamepadButton_DPad_Left, -318.f, 15.f, 44.f, 34.f, idle, NkColor(120, 200, 255, 255)},
+			{NkGamepadButton::NK_GamepadButton_DPad_Right, -222.f, 15.f, 44.f, 34.f, idle, NkColor(120, 200, 255, 255)},
 
 			// Face buttons (PS style)
-			{NkGamepadButton::NK_GP_NORTH, 270.f, -28.f, 44.f, 34.f, idle, NkColor(90, 220, 90, 255)}, // Triangle
-			{NkGamepadButton::NK_GP_SOUTH, 270.f, 58.f, 44.f, 34.f, idle, NkColor(80, 150, 255, 255)}, // Cross
-			{NkGamepadButton::NK_GP_WEST, 222.f, 15.f, 44.f, 34.f, idle, NkColor(240, 120, 220, 255)}, // Square
-			{NkGamepadButton::NK_GP_EAST, 318.f, 15.f, 44.f, 34.f, idle, NkColor(255, 110, 110, 255)}, // Circle
+			{NkGamepadButton::NK_GamepadButton_North, 270.f, -28.f, 44.f, 34.f, idle, NkColor(90, 220, 90, 255)}, // Triangle
+			{NkGamepadButton::NK_GamepadButton_South, 270.f, 58.f, 44.f, 34.f, idle, NkColor(80, 150, 255, 255)}, // Cross
+			{NkGamepadButton::NK_GamepadButton_West, 222.f, 15.f, 44.f, 34.f, idle, NkColor(240, 120, 220, 255)}, // Square
+			{NkGamepadButton::NK_GamepadButton_East, 318.f, 15.f, 44.f, 34.f, idle, NkColor(255, 110, 110, 255)}, // Circle
 
 			// Shoulders / triggers
-			{NkGamepadButton::NK_GP_LB, -230.f, -166.f, 120.f, 32.f, idle, NkColor(255, 180, 80, 255)},
-			{NkGamepadButton::NK_GP_LT_DIGITAL, -230.f, -210.f, 120.f, 32.f, idle, NkColor(255, 140, 60, 255)},
-			{NkGamepadButton::NK_GP_RB, 230.f, -166.f, 120.f, 32.f, idle, NkColor(255, 180, 80, 255)},
-			{NkGamepadButton::NK_GP_RT_DIGITAL, 230.f, -210.f, 120.f, 32.f, idle, NkColor(255, 140, 60, 255)},
+			{NkGamepadButton::NK_GamepadButton_LB, -230.f, -166.f, 120.f, 32.f, idle, NkColor(255, 180, 80, 255)},
+			{NkGamepadButton::NK_GamepadButton_LT_Digital, -230.f, -210.f, 120.f, 32.f, idle, NkColor(255, 140, 60, 255)},
+			{NkGamepadButton::NK_GamepadButton_RB, 230.f, -166.f, 120.f, 32.f, idle, NkColor(255, 180, 80, 255)},
+			{NkGamepadButton::NK_GamepadButton_RT_Digital, 230.f, -210.f, 120.f, 32.f, idle, NkColor(255, 140, 60, 255)},
 
 			// Center buttons
-			{NkGamepadButton::NK_GP_BACK, -72.f, 12.f, 84.f, 30.f, idle, NkColor(180, 180, 180, 255)}, // Select
-			{NkGamepadButton::NK_GP_START, 72.f, 12.f, 84.f, 30.f, idle, NkColor(180, 180, 180, 255)}, // Start
-			{NkGamepadButton::NK_GP_GUIDE, 0.f, -26.f, 72.f, 30.f, idle, NkColor(120, 255, 140, 255)}, // PS
+			{NkGamepadButton::NK_GamepadButton_Back, -72.f, 12.f, 84.f, 30.f, idle, NkColor(180, 180, 180, 255)}, // Select
+			{NkGamepadButton::NK_GamepadButton_Start, 72.f, 12.f, 84.f, 30.f, idle, NkColor(180, 180, 180, 255)}, // Start
+			{NkGamepadButton::NK_GamepadButton_Guide, 0.f, -26.f, 72.f, 30.f, idle, NkColor(120, 255, 140, 255)}, // PS
 		};
 
 		for (const ButtonVisual &b : buttons) {
@@ -485,14 +485,14 @@ namespace {
 		float lx = 0.f, ly = 0.f, rx = 0.f, ry = 0.f, lt = 0.f, rt = 0.f;
 		bool l3 = false, r3 = false;
 		if (connected) {
-			lx = SafeAxis11(NkGamepads().GetAxis(padIndex, NkGamepadAxis::NK_GP_AXIS_LX));
-			ly = SafeAxis11(NkGamepads().GetAxis(padIndex, NkGamepadAxis::NK_GP_AXIS_LY));
-			rx = SafeAxis11(NkGamepads().GetAxis(padIndex, NkGamepadAxis::NK_GP_AXIS_RX));
-			ry = SafeAxis11(NkGamepads().GetAxis(padIndex, NkGamepadAxis::NK_GP_AXIS_RY));
-			lt = SafeAxis01(NkGamepads().GetAxis(padIndex, NkGamepadAxis::NK_GP_AXIS_LT));
-			rt = SafeAxis01(NkGamepads().GetAxis(padIndex, NkGamepadAxis::NK_GP_AXIS_RT));
-			l3 = NkGamepads().IsButtonDown(padIndex, NkGamepadButton::NK_GP_LSTICK);
-			r3 = NkGamepads().IsButtonDown(padIndex, NkGamepadButton::NK_GP_RSTICK);
+			lx = SafeAxis11(NkGamepads().GetAxis(padIndex, NkGamepadAxis::NK_GamepadAxis_LX));
+			ly = SafeAxis11(NkGamepads().GetAxis(padIndex, NkGamepadAxis::NK_GamepadAxis_LY));
+			rx = SafeAxis11(NkGamepads().GetAxis(padIndex, NkGamepadAxis::NK_GamepadAxis_RX));
+			ry = SafeAxis11(NkGamepads().GetAxis(padIndex, NkGamepadAxis::NK_GamepadAxis_RY));
+			lt = SafeAxis01(NkGamepads().GetAxis(padIndex, NkGamepadAxis::NK_GamepadAxis_LT));
+			rt = SafeAxis01(NkGamepads().GetAxis(padIndex, NkGamepadAxis::NK_GamepadAxis_RT));
+			l3 = NkGamepads().IsButtonDown(padIndex, NkGamepadButton::NK_GamepadButton_Left_Stick);
+			r3 = NkGamepads().IsButtonDown(padIndex, NkGamepadButton::NK_GamepadButton_Right_Stick);
 		}
 
 		DrawStick(ctx, cx - 150.f * s, cy + 145.f * s, 116.f * s, lx, ly, l3);
@@ -589,7 +589,7 @@ int nkmain(const nkentseu::NkEntryState & /*state*/) {
 
 		events.AddEventCallback<NkHidButtonPressEvent>([&hidMapper](NkHidButtonPressEvent *ev) {
 			uint32 logical = NK_HID_UNMAPPED;
-			NkButtonState state = NkButtonState::NK_RELEASED;
+			NkButtonState state = NkButtonState::NK_ButtonState_Released;
 			if (hidMapper.MapButtonEvent(*ev, logical, state)) {
 				logger.Infof("[HID] BUTTON dev=%llu phys=%u -> logical=%u",
 							 static_cast<unsigned long long>(ev->GetDeviceId()), ev->GetButtonIndex(), logical);
@@ -649,12 +649,12 @@ int nkmain(const nkentseu::NkEntryState & /*state*/) {
 					break;
 				}
 				switch (k->GetKey()) {
-					case NkKey::NK_F5:
+					case NkKey::NK_Key_F5:
 						autoPreset = true;
 						presetApplied.fill(false);
 						logger.Infof("[Mapping] profile=%s enabled", ProfileName(selectedProfile));
 						break;
-					case NkKey::NK_F6:
+					case NkKey::NK_Key_F6:
 						autoPreset = false;
 						for (uint32 i = 0; i < NK_MAX_GAMEPADS; ++i) {
 							NkGamepads().ClearMapping(i);
@@ -662,12 +662,12 @@ int nkmain(const nkentseu::NkEntryState & /*state*/) {
 						}
 						logger.Info("[Mapping] identity mapping restored");
 						break;
-					case NkKey::NK_F7:
+					case NkKey::NK_Key_F7:
 						invertStickY = !invertStickY;
 						presetApplied.fill(false);
 						logger.Infof("[Mapping] invert Y = %s", invertStickY ? "ON" : "OFF");
 						break;
-					case NkKey::NK_F8: {
+					case NkKey::NK_Key_F8: {
 						uint32 next = static_cast<uint32>(selectedProfile) + 1u;
 						if (next >= static_cast<uint32>(NkPadProfile::COUNT))
 							next = 0u;

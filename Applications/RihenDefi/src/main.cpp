@@ -78,7 +78,7 @@ int nkmain(const NkEntryState &state) {
 
 	// ── Étape 2 : cible de rendu 2D (NKCanvas) ───────────────────────────────
 	NkContextDesc desc;
-	desc.api = NkGraphicsApi::NK_GFX_API_OPENGL; // backend le plus stable
+	desc.api = NkGraphicsApi::NK_GraphicsApi_OpenGL; // backend le plus stable
 	NkRenderWindow target(window, desc);
 	if (!target.IsValid()) {
 		logger.Error("[RihenDefi] echec NkRenderWindow");

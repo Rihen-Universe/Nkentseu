@@ -34,16 +34,16 @@ namespace nkentseu {
 			// Toggle des lumieres 1/2/3 + ombres globales (0)
 			NkEvents().AddEventCallback<NkKeyPressEvent>([st](NkKeyPressEvent *e) {
 				switch (e->GetKey()) {
-					case NkKey::NK_NUM1:
+					case NkKey::NK_Key_Num_1:
 						st->lightOn[0] = !st->lightOn[0];
 						break;
-					case NkKey::NK_NUM2:
+					case NkKey::NK_Key_Num_2:
 						st->lightOn[1] = !st->lightOn[1];
 						break;
-					case NkKey::NK_NUM3:
+					case NkKey::NK_Key_Num_3:
 						st->lightOn[2] = !st->lightOn[2];
 						break;
-					case NkKey::NK_NUM0:
+					case NkKey::NK_Key_Num_0:
 						st->shadowsOn = !st->shadowsOn;
 						break;
 					default:

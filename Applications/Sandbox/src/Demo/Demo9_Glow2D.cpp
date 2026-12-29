@@ -72,23 +72,23 @@ namespace nkentseu {
 				if (!e)
 					return;
 				switch (e->GetKey()) {
-					case NkKey::NK_I:
+					case NkKey::NK_Key_I:
 						state->intensity = NkMin(5.f, state->intensity + 0.25f);
 						logger.Info("[Demo9] glow intensity = {0}\n", state->intensity);
 						break;
-					case NkKey::NK_K:
+					case NkKey::NK_Key_K:
 						state->intensity = NkMax(0.f, state->intensity - 0.25f);
 						logger.Info("[Demo9] glow intensity = {0}\n", state->intensity);
 						break;
-					case NkKey::NK_U:
+					case NkKey::NK_Key_U:
 						state->power = NkMin(8.f, state->power + 0.5f);
 						logger.Info("[Demo9] glow power = {0}\n", state->power);
 						break;
-					case NkKey::NK_J:
+					case NkKey::NK_Key_J:
 						state->power = NkMax(0.5f, state->power - 0.5f);
 						logger.Info("[Demo9] glow power = {0}\n", state->power);
 						break;
-					case NkKey::NK_H:
+					case NkKey::NK_Key_H:
 						state->colorIdx = (state->colorIdx + 1) % kGlowPaletteSize9;
 						state->glowColor = kGlowPalette9[state->colorIdx];
 						logger.Info("[Demo9] glow color cycle -> #{0}\n", state->colorIdx);

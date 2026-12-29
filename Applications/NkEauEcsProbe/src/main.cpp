@@ -47,11 +47,11 @@ using namespace nkentseu::math;
 
 static int gChecks = 0, gFailures = 0;
 
-static void Check(bool ok, const char *nom, const char *detail) {
+static void Check(bool ok, const char *name, const char *detail) {
 	++gChecks;
 	if (!ok)
 		++gFailures;
-	printf("  [%s] %-58s %s\n", ok ? "VERT" : "ROUGE", nom, detail);
+	printf("  [%s] %-58s %s\n", ok ? "VERT" : "ROUGE", name, detail);
 	fflush(stdout);
 }
 
@@ -65,25 +65,25 @@ static float32 Absf(float32 v) {
 // FICHIER — leçon payée par NkFluidEcsProbe.
 static NkWorld gWorld;
 static NkScheduler gScheduler(1);
-static NkWorld gWorldDebranche;
-static NkScheduler gSchedulerDebranche(1);
+static NkWorld gWorldUnplugged;
+static NkScheduler gSchedulerUnplugged(1);
 
-static NkWaterParams UneHoule(float32 amplitude, float32 raideur) {
+static NkWaterParams MakeSwell(float32 amplitude, float32 steepness) {
 	NkWaterParams w;
 	w.waveCount = 1;
 	w.waves[0].wavelength = 20.f;
 	w.waves[0].amplitude = amplitude;
-	w.waves[0].steepness = raideur;
+	w.waves[0].steepness = steepness;
 	w.waves[0].direction = {1.f, 0.f};
 	w.waves[0].phase = 0.f;
 	return w;
 }
 
-static NkEntityId PoserCamera(NkWorld &world, const NkVec3f &oeil, const NkVec3f &cible) {
+static NkEntityId PlaceCamera(NkWorld &world, const NkVec3f &eye, const NkVec3f &target) {
 	const NkEntityId cam = world.CreateEntity();
 	NkTransform tf;
-	tf.SetLocalPosition(oeil);
-	tf.SetLocalRotation(NkQuatf::LookAt(oeil, cible, {0.f, 1.f, 0.f}));
+	tf.SetLocalPosition(eye);
+	tf.SetLocalRotation(NkQuatf::LookAt(eye, target, {0.f, 1.f, 0.f}));
 	world.Add<NkTransform>(cam, tf);
 	NkCameraComponent cc;
 	cc.projection = NkCameraProjection::Perspective;
@@ -96,7 +96,7 @@ static NkEntityId PoserCamera(NkWorld &world, const NkVec3f &oeil, const NkVec3f
 	return cam;
 }
 
-static NkEntityId PoserEau(NkWorld &world, float32 y, uint32 res, float32 amplitude, float32 raideur) {
+static NkEntityId PlaceWater(NkWorld &world, float32 y, uint32 res, float32 amplitude, float32 steepness) {
 	const NkEntityId e = world.CreateEntity();
 	NkTransform tf;
 	tf.SetLocalPosition({0.f, y, 0.f});
@@ -105,25 +105,25 @@ static NkEntityId PoserEau(NkWorld &world, float32 y, uint32 res, float32 amplit
 	w.grid.cols = res;
 	w.grid.rows = res;
 	w.grid.displacementMax = 2.f;
-	w.waves = UneHoule(amplitude, raideur);
+	w.waves = MakeSwell(amplitude, steepness);
 	world.Add<NkWaterComponent>(e, w);
 	world.Add<NkMeshComponent>(e, NkMeshComponent{});
 	return e;
 }
 
 // Le tick du contrôle de vie : UNE image de l'ordonnanceur, à la résolution demandée.
-struct ContexteVie {
+struct NkLifeContext {
 		NkWorld *world;
 		NkScheduler *scheduler;
-		NkEntityId eau;
+		NkEntityId water;
 		float32 dt;
-		uint32 derniereResolution;
+		uint32 lastResolution;
 };
 
 static void TickImage(void *vctx, uint32 res) {
-	ContexteVie &c = *static_cast<ContexteVie *>(vctx);
-	c.derniereResolution = res; // ENREGISTRÉ à chaque image, branché ou non
-	NkWaterComponent *w = c.world->Get<NkWaterComponent>(c.eau);
+	NkLifeContext &c = *static_cast<NkLifeContext *>(vctx);
+	c.lastResolution = res; // ENREGISTRÉ à chaque image, branché ou non
+	NkWaterComponent *w = c.world->Get<NkWaterComponent>(c.water);
 	if (w != nullptr) {
 		w->grid.cols = res;
 		w->grid.rows = res;
@@ -139,85 +139,85 @@ int main() {
 
 	char buf[420];
 	const float32 dt = 1.f / 60.f;
-	const NkVec3f oeil = {0.f, 11.f, 0.f};
-	const NkVec3f cible = {0.f, 5.f, -60.f};
+	const NkVec3f eye = {0.f, 11.f, 0.f};
+	const NkVec3f target = {0.f, 5.f, -60.f};
 
 	NkWorld &world = gWorld;
 	NkScheduler &sched = gScheduler;
 	sched.AddSystem<NkTransformSystem>();
-	NkWaterSystem &eaux = sched.AddSystem<NkWaterSystem>();
-	eaux.Init(nullptr); // AUCUN registre de maillages : l'étage CPU seul
+	NkWaterSystem &waters = sched.AddSystem<NkWaterSystem>();
+	waters.Init(nullptr); // AUCUN registre de maillages : l'étage CPU seul
 	sched.Init(world);
 
-	const NkEntityId cam = PoserCamera(world, oeil, cible);
+	const NkEntityId cam = PlaceCamera(world, eye, target);
 	const uint32 res = 64u;
-	const NkEntityId eau = PoserEau(world, 3.f, res, 0.6f, 0.5f);
+	const NkEntityId water = PlaceWater(world, 3.f, res, 0.6f, 0.5f);
 
 	// (e1) UNE IMAGE
 	{
 		sched.Run(world, dt);
-		const uint32 attendu = (res + 1u) * (res + 1u); // à la main : 65 x 65
-		const NkWaterComponent *w = world.Get<NkWaterComponent>(eau);
-		const NkMeshComponent *m = world.Get<NkMeshComponent>(eau);
+		const uint32 expected = (res + 1u) * (res + 1u); // à la main : 65 x 65
+		const NkWaterComponent *w = world.Get<NkWaterComponent>(water);
+		const NkMeshComponent *m = world.Get<NkMeshComponent>(water);
 		snprintf(buf, sizeof(buf),
 				 "%u sommets produits (attendu %u), manquants %u | systeme : construits %u, televerses %u, "
 				 "crees %u, caches %u, images sans camera %u | poignee %llu (0 attendu sans registre)",
-				 w ? w->lastVertexCount : 0u, attendu, w ? w->lastMissing : 0u, eaux.BuiltLastFrame(),
-				 eaux.UploadedLastFrame(), eaux.CreatedTotal(), eaux.HiddenLastFrame(), eaux.FramesWithoutCamera(),
+				 w ? w->lastVertexCount : 0u, expected, w ? w->lastMissing : 0u, waters.BuiltLastFrame(),
+				 waters.UploadedLastFrame(), waters.CreatedTotal(), waters.HiddenLastFrame(), waters.FramesWithoutCamera(),
 				 (unsigned long long)(m ? m->meshHandle : 0ull));
-		Check(w != nullptr && m != nullptr && w->lastVertexCount == attendu && w->lastMissing == 0u &&
-				  eaux.BuiltLastFrame() == attendu && eaux.UploadedLastFrame() == 0u && eaux.CreatedTotal() == 0u &&
-				  eaux.FramesWithoutCamera() == 0u && m->meshHandle == 0ull,
+		Check(w != nullptr && m != nullptr && w->lastVertexCount == expected && w->lastMissing == 0u &&
+				  waters.BuiltLastFrame() == expected && waters.UploadedLastFrame() == 0u && waters.CreatedTotal() == 0u &&
+				  waters.FramesWithoutCamera() == 0u && m->meshHandle == 0ull,
 			  "(e1) une entite devant une camera produit la grille PLEINE, sans poignee inventee", buf);
 	}
 
 	// (e2) LE PLAN SUIT L'ENTITÉ — houle nulle : y local = 0 au bit, et l'empreinte bouge.
 	{
-		NkWaterComponent *w = world.Get<NkWaterComponent>(eau);
-		w->waves = UneHoule(0.f, 0.f);
+		NkWaterComponent *w = world.Get<NkWaterComponent>(water);
+		w->waves = MakeSwell(0.f, 0.f);
 		sched.Run(world, dt);
-		const uint32 n3 = eaux.BuiltLastFrame();
-		float64 zMoy3 = 0.0;
-		uint32 horsPlan3 = 0u;
+		const uint32 n3 = waters.BuiltLastFrame();
+		float64 zMean3 = 0.0;
+		uint32 offPlane3 = 0u;
 		for (uint32 k = 0; k < n3; ++k) {
-			zMoy3 += (float64)eaux.LastVertices()[k].pos.z;
-			if (eaux.LastVertices()[k].pos.y != 0.f)
-				++horsPlan3;
+			zMean3 += (float64)waters.LastVertices()[k].pos.z;
+			if (waters.LastVertices()[k].pos.y != 0.f)
+				++offPlane3;
 		}
-		zMoy3 /= (n3 ? (float64)n3 : 1.0);
+		zMean3 /= (n3 ? (float64)n3 : 1.0);
 
-		NkTransform *tf = world.Get<NkTransform>(eau);
+		NkTransform *tf = world.Get<NkTransform>(water);
 		tf->SetLocalPosition({0.f, 8.f, 0.f}); // l'eau MONTE de 5 m ; la caméra ne bouge pas
 		sched.Run(world, dt);
-		const uint32 n8 = eaux.BuiltLastFrame();
-		float64 zMoy8 = 0.0;
-		uint32 horsPlan8 = 0u;
+		const uint32 n8 = waters.BuiltLastFrame();
+		float64 zMean8 = 0.0;
+		uint32 offPlane8 = 0u;
 		for (uint32 k = 0; k < n8; ++k) {
-			zMoy8 += (float64)eaux.LastVertices()[k].pos.z;
-			if (eaux.LastVertices()[k].pos.y != 0.f)
-				++horsPlan8;
+			zMean8 += (float64)waters.LastVertices()[k].pos.z;
+			if (waters.LastVertices()[k].pos.y != 0.f)
+				++offPlane8;
 		}
-		zMoy8 /= (n8 ? (float64)n8 : 1.0);
-		const float64 ecart = zMoy3 - zMoy8;
+		zMean8 /= (n8 ? (float64)n8 : 1.0);
+		const float64 deviation = zMean3 - zMean8;
 		snprintf(buf, sizeof(buf),
 				 "plan a 3 m : %u sommets, %u hors du plan, z moyen %.2f m | plan a 8 m : %u sommets, %u hors "
 				 "du plan, z moyen %.2f m | l'empreinte a bouge de %.2f m",
-				 n3, horsPlan3, zMoy3, n8, horsPlan8, zMoy8, ecart);
-		Check(n3 > 0u && n8 > 0u && horsPlan3 == 0u && horsPlan8 == 0u && (ecart > 1.0 || ecart < -1.0),
+				 n3, offPlane3, zMean3, n8, offPlane8, zMean8, deviation);
+		Check(n3 > 0u && n8 > 0u && offPlane3 == 0u && offPlane8 == 0u && (deviation > 1.0 || deviation < -1.0),
 			  "(e2) le plan SUIT l'entite : y local nul AU BIT, empreinte deplacee", buf);
 		tf->SetLocalPosition({0.f, 3.f, 0.f});
-		w->waves = UneHoule(0.6f, 0.5f);
+		w->waves = MakeSwell(0.6f, 0.5f);
 	}
 
 	// (e3) EXTINCTION par le composant
 	{
-		NkWaterComponent *w = world.Get<NkWaterComponent>(eau);
+		NkWaterComponent *w = world.Get<NkWaterComponent>(water);
 		w->enabled = false;
 		sched.Run(world, dt);
-		const NkMeshComponent *m = world.Get<NkMeshComponent>(eau);
+		const NkMeshComponent *m = world.Get<NkMeshComponent>(water);
 		snprintf(buf, sizeof(buf), "enabled = false : construits %u, caches %u, visible = %d",
-				 eaux.BuiltLastFrame(), eaux.HiddenLastFrame(), m->visible ? 1 : 0);
-		Check(eaux.BuiltLastFrame() == 0u && eaux.HiddenLastFrame() == 1u && !m->visible,
+				 waters.BuiltLastFrame(), waters.HiddenLastFrame(), m->visible ? 1 : 0);
+		Check(waters.BuiltLastFrame() == 0u && waters.HiddenLastFrame() == 1u && !m->visible,
 			  "(e3) eteindre le composant eteint la surface", buf);
 		w->enabled = true;
 	}
@@ -236,11 +236,11 @@ int main() {
 	// (NkGameObject.cpp:91, AddDeferred<NkInactive>) emprunte ce même chemin.
 	{
 		world.Add<NkInactive>(cam, NkInactive{});
-		const uint32 avant = eaux.FramesWithoutCamera();
+		const uint32 before = waters.FramesWithoutCamera();
 		sched.Run(world, dt);
 		snprintf(buf, sizeof(buf), "camera inactive : construits %u, images sans camera %u -> %u",
-				 eaux.BuiltLastFrame(), avant, eaux.FramesWithoutCamera());
-		Check(eaux.BuiltLastFrame() == 0u && eaux.FramesWithoutCamera() == avant + 1u,
+				 waters.BuiltLastFrame(), before, waters.FramesWithoutCamera());
+		Check(waters.BuiltLastFrame() == 0u && waters.FramesWithoutCamera() == before + 1u,
 			  "(e4) sans camera active, rien n'est produit et le systeme le COMPTE", buf);
 		world.Remove<NkInactive>(cam);
 		sched.Run(world, dt);
@@ -248,23 +248,23 @@ int main() {
 
 	// (e5) CONTRÔLE NÉGATIF : une entité d'eau SANS NkMeshComponent
 	{
-		const NkEntityId orpheline = world.CreateEntity();
+		const NkEntityId orphan = world.CreateEntity();
 		NkTransform tf;
 		tf.SetLocalPosition({0.f, 3.f, 0.f});
-		world.Add<NkTransform>(orpheline, tf);
+		world.Add<NkTransform>(orphan, tf);
 		NkWaterComponent w;
 		w.grid.cols = 8u;
 		w.grid.rows = 8u;
-		w.waves = UneHoule(0.6f, 0.5f);
-		world.Add<NkWaterComponent>(orpheline, w);
+		w.waves = MakeSwell(0.6f, 0.5f);
+		world.Add<NkWaterComponent>(orphan, w);
 		sched.Run(world, dt);
-		const uint32 attendu = (res + 1u) * (res + 1u); // seule l'entité complète compte
-		const NkWaterComponent *wo = world.Get<NkWaterComponent>(orpheline);
+		const uint32 expected = (res + 1u) * (res + 1u); // seule l'entité complète compte
+		const NkWaterComponent *wo = world.Get<NkWaterComponent>(orphan);
 		snprintf(buf, sizeof(buf), "orpheline (sans NkMeshComponent) : ses sommets %u (0 attendu) ; total construit %u (%u attendu)",
-				 wo ? wo->lastVertexCount : 0u, eaux.BuiltLastFrame(), attendu);
-		Check(wo != nullptr && wo->lastVertexCount == 0u && eaux.BuiltLastFrame() == attendu,
+				 wo ? wo->lastVertexCount : 0u, waters.BuiltLastFrame(), expected);
+		Check(wo != nullptr && wo->lastVertexCount == 0u && waters.BuiltLastFrame() == expected,
 			  "controle NEGATIF (e5) : sans NkMeshComponent, l'entite est ignoree", buf);
-		world.Destroy(orpheline);
+		world.Destroy(orphan);
 		sched.Run(world, dt);
 	}
 
@@ -273,14 +273,14 @@ int main() {
 	// système ne tourne pas. » Le tick est une image complète : transformations,
 	// eau, drains ; le rapport porte sur tout, et l'eau doit y peser.
 	{
-		ContexteVie cx{&world, &sched, eau, dt, 0u};
+		NkLifeContext cx{&world, &sched, water, dt, 0u};
 		const vfx::NkLivenessReport a = vfx::NkMeasureLiveness(&TickImage, &cx, 32u, 64u, 9u, 3u);
 		const vfx::NkLivenessReport b = vfx::NkMeasureLiveness(&TickImage, &cx, 64u, 128u, 9u, 3u);
 		snprintf(buf, sizeof(buf),
 				 "32 -> 64 : %.1f -> %.1f us/image, rapport %.2f | 64 -> 128 : %.1f -> %.1f us/image, rapport "
 				 "%.2f | derniere resolution %u, sommets a la derniere image %u",
-				 a.usLow, a.usHigh, a.ratio, b.usLow, b.usHigh, b.ratio, cx.derniereResolution, eaux.BuiltLastFrame());
-		Check(b.ratio >= 2.0 && eaux.BuiltLastFrame() == 129u * 129u,
+				 a.usLow, a.usHigh, a.ratio, b.usLow, b.usHigh, b.ratio, cx.lastResolution, waters.BuiltLastFrame());
+		Check(b.ratio >= 2.0 && waters.BuiltLastFrame() == 129u * 129u,
 			  "(p3) VIVANT : doubler la resolution fait BOUGER le temps par image de l'ordonnanceur", buf);
 	}
 
@@ -288,23 +288,23 @@ int main() {
 	// DÉBRANCHÉ (SetEnabled false). C'est la forme exacte du défaut maison : tout
 	// est déclaré, rien n'est honoré. Le rapport doit rester plat.
 	{
-		NkWorld &w2 = gWorldDebranche;
-		NkScheduler &s2 = gSchedulerDebranche;
+		NkWorld &w2 = gWorldUnplugged;
+		NkScheduler &s2 = gSchedulerUnplugged;
 		s2.AddSystem<NkTransformSystem>();
 		NkWaterSystem &e2 = s2.AddSystem<NkWaterSystem>();
 		e2.Init(nullptr);
 		s2.Init(w2);
-		PoserCamera(w2, oeil, cible);
-		const NkEntityId eau2 = PoserEau(w2, 3.f, 64u, 0.6f, 0.5f);
+		PlaceCamera(w2, eye, target);
+		const NkEntityId water2 = PlaceWater(w2, 3.f, 64u, 0.6f, 0.5f);
 		s2.SetEnabled<NkWaterSystem>(false); // ← DÉBRANCHÉ, délibérément
-		ContexteVie cx{&w2, &s2, eau2, dt, 0u};
+		NkLifeContext cx{&w2, &s2, water2, dt, 0u};
 		const vfx::NkLivenessReport d = vfx::NkMeasureLiveness(&TickImage, &cx, 64u, 128u, 9u, 20u);
-		const NkWaterComponent *wc = w2.Get<NkWaterComponent>(eau2);
+		const NkWaterComponent *wc = w2.Get<NkWaterComponent>(water2);
 		snprintf(buf, sizeof(buf),
 				 "64 -> 128 : %.1f -> %.1f us/image, rapport %.2f | resolution enregistree %u, sommets produits %u, "
 				 "construits par le systeme %u",
-				 d.usLow, d.usHigh, d.ratio, cx.derniereResolution, wc ? wc->lastVertexCount : 0u, e2.BuiltLastFrame());
-		Check(cx.derniereResolution == 128u && (wc == nullptr || wc->lastVertexCount == 0u) && e2.BuiltLastFrame() == 0u &&
+				 d.usLow, d.usHigh, d.ratio, cx.lastResolution, wc ? wc->lastVertexCount : 0u, e2.BuiltLastFrame());
+		Check(cx.lastResolution == 128u && (wc == nullptr || wc->lastVertexCount == 0u) && e2.BuiltLastFrame() == 0u &&
 				  d.ratio < 2.0,
 			  "(p3b) VOLET NEGATIF : enregistre mais DEBRANCHE, le rapport est PLAT -- (p3) rougirait", buf);
 	}

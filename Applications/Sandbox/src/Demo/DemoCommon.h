@@ -33,7 +33,7 @@ namespace nkentseu {
 				NkIDevice *device = nullptr;
 				NkRenderer *renderer = nullptr;
 				NkWindow *window = nullptr;
-				NkGraphicsApi api = NkGraphicsApi::NK_GFX_API_OPENGL;
+				NkGraphicsApi api = NkGraphicsApi::NK_GraphicsApi_OpenGL;
 
 				uint32 width = 1280;
 				uint32 height = 720;
@@ -77,12 +77,12 @@ namespace nkentseu {
 			m[n] = 0;
 			struct Entree { const char *nom; NkGraphicsApi api; };
 			static const Entree kTable[] = {
-				{"opengl", NkGraphicsApi::NK_GFX_API_OPENGL}, {"-bgl", NkGraphicsApi::NK_GFX_API_OPENGL},
-				{"vulkan", NkGraphicsApi::NK_GFX_API_VULKAN}, {"-bvk", NkGraphicsApi::NK_GFX_API_VULKAN},
-				{"dx11", NkGraphicsApi::NK_GFX_API_DX11},	  {"-bdx11", NkGraphicsApi::NK_GFX_API_DX11},
-				{"dx12", NkGraphicsApi::NK_GFX_API_DX12},	  {"-bdx12", NkGraphicsApi::NK_GFX_API_DX12},
-				{"metal", NkGraphicsApi::NK_GFX_API_METAL},	  {"-bmtl", NkGraphicsApi::NK_GFX_API_METAL},
-				{"sw", NkGraphicsApi::NK_GFX_API_SOFTWARE},	  {"-bsw", NkGraphicsApi::NK_GFX_API_SOFTWARE},
+				{"opengl", NkGraphicsApi::NK_GraphicsApi_OpenGL}, {"-bgl", NkGraphicsApi::NK_GraphicsApi_OpenGL},
+				{"vulkan", NkGraphicsApi::NK_GraphicsApi_Vulkan}, {"-bvk", NkGraphicsApi::NK_GraphicsApi_Vulkan},
+				{"dx11", NkGraphicsApi::NK_GraphicsApi_DX11},	  {"-bdx11", NkGraphicsApi::NK_GraphicsApi_DX11},
+				{"dx12", NkGraphicsApi::NK_GraphicsApi_DX12},	  {"-bdx12", NkGraphicsApi::NK_GraphicsApi_DX12},
+				{"metal", NkGraphicsApi::NK_GraphicsApi_Metal},	  {"-bmtl", NkGraphicsApi::NK_GraphicsApi_Metal},
+				{"sw", NkGraphicsApi::NK_GraphicsApi_Software},	  {"-bsw", NkGraphicsApi::NK_GraphicsApi_Software},
 			};
 			for (const Entree &e : kTable) {
 				const char *a = m, *b = e.nom;
@@ -92,7 +92,7 @@ namespace nkentseu {
 			return false;
 		}
 		inline bool ParseBackend(const NkVector<NkString> &args, NkGraphicsApi &out, NkString &outBad) {
-			NkGraphicsApi api = NkGraphicsApi::NK_GFX_API_OPENGL;
+			NkGraphicsApi api = NkGraphicsApi::NK_GraphicsApi_OpenGL;
 			for (usize i = 1; i < args.Size(); i++) {
 				const NkString &a = args[i];
 				NkString mot;

@@ -53,11 +53,11 @@ using namespace nkentseu;
 using namespace nkentseu::renderer;
 using namespace nkentseu::math;
 
-void ProbeCheck(bool ok, const char *nom, const char *detail);
+void ProbeCheck(bool ok, const char *name, const char *detail);
 float32 ProbeAbs(float32 v);
 
 // ── outils de mesure sur le tampon RGBA ─────────────────────────────────────
-static uint32 Opacite(const NkVector<uint8> &rgba, uint32 W, uint32 x, uint32 y, const uint8 bg[3]) {
+static uint32 Opacity(const NkVector<uint8> &rgba, uint32 W, uint32 x, uint32 y, const uint8 bg[3]) {
 	const nk_size o = ((nk_size)y * (nk_size)W + (nk_size)x) * 4u;
 	const int32 dr = (int32)rgba[o + 0] - (int32)bg[0];
 	const int32 dg = (int32)rgba[o + 1] - (int32)bg[1];
@@ -65,20 +65,20 @@ static uint32 Opacite(const NkVector<uint8> &rgba, uint32 W, uint32 x, uint32 y,
 	return (uint32)((dr < 0 ? -dr : dr) + (dg < 0 ? -dg : dg) + (db < 0 ? -db : db));
 }
 
-static float32 OpaciteMoyenne(const NkVector<uint8> &rgba, uint32 W, uint32 x0, uint32 x1, uint32 y0, uint32 y1,
+static float32 MeanOpacity(const NkVector<uint8> &rgba, uint32 W, uint32 x0, uint32 x1, uint32 y0, uint32 y1,
 							  const uint8 bg[3], uint32 &population) {
 	float64 s = 0.0;
 	population = 0;
 	for (uint32 y = y0; y < y1; ++y)
 		for (uint32 x = x0; x < x1; ++x) {
-			s += (float64)Opacite(rgba, W, x, y, bg);
+			s += (float64)Opacity(rgba, W, x, y, bg);
 			++population;
 		}
 	return (population > 0) ? (float32)(s / (float64)population) : 0.f;
 }
 
-// Partagee avec volutes.cpp (l'image du panache a h = 1 cm, meme camera) : plus `static`.
-bool EcrirePng(const NkVector<uint8> &rgba, uint32 W, uint32 H, const char *chemin) {
+// Partagee avec swirls.cpp (l'image du panache a h = 1 cm, meme camera) : plus `static`.
+bool WritePng(const NkVector<uint8> &rgba, uint32 W, uint32 H, const char *path) {
 	NkImage img = NkImage::Create(W, H, 4, 0x00000000u);
 	if (!img.IsValid())
 		return false;
@@ -87,7 +87,7 @@ bool EcrirePng(const NkVector<uint8> &rgba, uint32 W, uint32 H, const char *chem
 			const nk_size o = ((nk_size)y * (nk_size)W + (nk_size)x) * 4u;
 			img.SetPixel((int32)x, (int32)y, NkColor(rgba[o + 0], rgba[o + 1], rgba[o + 2], rgba[o + 3]));
 		}
-	return img.Save(chemin, 100);
+	return img.Save(path, 100);
 }
 
 // La BOITE ENGLOBANTE du panache DANS L'IMAGE : les fenetres des temoins (2.1)
@@ -96,28 +96,28 @@ bool EcrirePng(const NkVector<uint8> &rgba, uint32 W, uint32 H, const char *chem
 // panache a du vide (rapport 9 174), ce qui ne prouve rien sur un gradient.
 struct BoiteImage {
 		uint32 x0, x1, y0, y1;
-		bool valide;
+		bool valid;
 };
 
-static BoiteImage BoitePanache(const NkVector<uint8> &rgba, uint32 W, uint32 H, const uint8 bg[3], uint32 seuil) {
+static BoiteImage PlumeBox(const NkVector<uint8> &rgba, uint32 W, uint32 H, const uint8 bg[3], uint32 threshold) {
 	BoiteImage b = {W, 0, H, 0, false};
 	for (uint32 y = 0; y < H; ++y)
 		for (uint32 x = 0; x < W; ++x)
-			if (Opacite(rgba, W, x, y, bg) > seuil) {
+			if (Opacity(rgba, W, x, y, bg) > threshold) {
 				if (x < b.x0) b.x0 = x;
 				if (x + 1 > b.x1) b.x1 = x + 1;
 				if (y < b.y0) b.y0 = y;
 				if (y + 1 > b.y1) b.y1 = y + 1;
-				b.valide = true;
+				b.valid = true;
 			}
 	return b;
 }
 
 // ── la scène commune aux paliers ② et ③ : un panache établi ─────────────────
-// Plus `static` depuis le 12/09 : volutes.cpp l'appelle TELLE QUELLE comme temoin
+// Plus `static` depuis le 12/09 : swirls.cpp l'appelle TELLE QUELLE comme temoin
 // de fidelite (n3c) de sa propre copie de la scene -- une copie qui derive est le
 // piege classique, et seul l'original peut le voir.
-void ConstruirePanache(NkFluidGrid &g, bool avecFeu, uint32 pas, float32 epsilon = 0.f) {
+void BuildPlume(NkFluidGrid &g, bool withFire, uint32 pas, float32 epsilon = 0.f) {
 	NkFluidGridParams p;
 	p.boundsMin = {-0.25f, 0.f, -0.25f};
 	// Boite HAUTE : le panache doit se DILUER en montant, pas s'ecraser sous un
@@ -130,7 +130,7 @@ void ConstruirePanache(NkFluidGrid &g, bool avecFeu, uint32 pas, float32 epsilon
 	p.buoyancyAlpha = 0.25f;
 	p.pressureTolerance = 1.0e-4f;
 	p.vorticityConfinement = epsilon; // Fedkiw 2001, § 4 -- 0 = le jet d'avant
-	if (avecFeu) {
+	if (withFire) {
 		// REGLAGE CHIFFRE, pas choisi a l'oeil : avec un debit de carburant r (1/s),
 		// un taux de reaction b et un refroidissement c, l'etat d'equilibre est
 		//   T - T_amb = heatPerFuel * (r / b) * (1 - exp(-b dt)) / (c dt)
@@ -146,7 +146,7 @@ void ConstruirePanache(NkFluidGrid &g, bool avecFeu, uint32 pas, float32 epsilon
 	g.Init(p);
 	const float32 dt = 1.f / 60.f;
 	for (uint32 s = 0; s < pas; ++s) {
-		if (avecFeu)
+		if (withFire)
 			g.EmitSphere({0.f, 0.07f, 0.f}, 0.07f, 0.05f * dt, 0.f, 5.f * dt);
 		else
 			// 400 K de plus que l'ambiante, pas 900 : une poussee plus douce laisse le
@@ -174,17 +174,17 @@ void ConstruirePanache(NkFluidGrid &g, bool avecFeu, uint32 pas, float32 epsilon
 // zero pixel different du fond, donc l'instrument ne fabrique pas de largeur sur
 // une image vide (il rend false).
 //
-// SEUIL : le meme que le temoin (v2) du fichier vorticite.cpp — x 1,15. Il n'est
+// SEUIL : le meme que le temoin (v2) du fichier vorticity.cpp — x 1,15. Il n'est
 // pas choisi apres coup : c'est le seuil deja pre-enregistre pour « le panache
 // s'elargit », applique a un second instrument.
 // =============================================================================
-static bool LargeurEnPixels(const NkVector<uint8> &rgba, uint32 W, uint32 y, const uint8 bg[3], uint32 seuil,
-							float32 &rayonOut, float32 &opaciteOut, uint32 &pixelsOut) {
+static bool WidthInPixels(const NkVector<uint8> &rgba, uint32 W, uint32 y, const uint8 bg[3], uint32 threshold,
+							float32 &radiusOut, float32 &opacityOut, uint32 &pixelsOut) {
 	float64 w = 0.0, sx = 0.0;
 	pixelsOut = 0;
 	for (uint32 x = 0; x < W; ++x) {
-		const uint32 o = Opacite(rgba, W, x, y, bg);
-		if (o <= seuil)
+		const uint32 o = Opacity(rgba, W, x, y, bg);
+		if (o <= threshold)
 			continue;
 		w += (float64)o;
 		sx += (float64)o * (float64)x;
@@ -195,17 +195,17 @@ static bool LargeurEnPixels(const NkVector<uint8> &rgba, uint32 W, uint32 y, con
 	const float64 cx = sx / w;
 	float64 s2 = 0.0;
 	for (uint32 x = 0; x < W; ++x) {
-		const uint32 o = Opacite(rgba, W, x, y, bg);
-		if (o <= seuil)
+		const uint32 o = Opacity(rgba, W, x, y, bg);
+		if (o <= threshold)
 			continue;
 		s2 += (float64)o * ((float64)x - cx) * ((float64)x - cx);
 	}
-	rayonOut = (float32)NkSqrt((float32)(s2 / w));
-	opaciteOut = (float32)(w / (float64)pixelsOut);
+	radiusOut = (float32)NkSqrt((float32)(s2 / w));
+	opacityOut = (float32)(w / (float64)pixelsOut);
 	return true;
 }
 
-void ImagesDuConfinement(float32 epsilon) {
+void ConfinementImages(float32 epsilon) {
 	printf("\n=== L'IMAGE : le JET (epsilon = 0) contre le PANACHE (epsilon = %.2f) ===\n", (double)epsilon);
 	printf("    Meme scene, meme graine, meme nombre de pas : SEUL epsilon change.\n");
 
@@ -221,37 +221,37 @@ void ImagesDuConfinement(float32 epsilon) {
 
 	const uint32 pas = 255;
 	NkFluidGrid gA, gB;
-	ConstruirePanache(gA, false, pas, 0.f);
-	ConstruirePanache(gB, false, pas, epsilon);
+	BuildPlume(gA, false, pas, 0.f);
+	BuildPlume(gB, false, pas, epsilon);
 
 	NkVector<uint8> imgA, imgB;
 	NkFluidRaymarchStats stA, stB;
 	NkFluidRaymarchRender(gA, rp, imgA, stA);
 	NkFluidRaymarchRender(gB, rp, imgB, stB);
-	EcrirePng(imgA, rp.width, rp.height, "Captures/fumee_jet_sans_confinement_2026-09-07.png");
-	EcrirePng(imgB, rp.width, rp.height, "Captures/fumee_panache_confinement_2026-09-07.png");
+	WritePng(imgA, rp.width, rp.height, "Captures/fumee_jet_sans_confinement_2026-09-07.png");
+	WritePng(imgB, rp.width, rp.height, "Captures/fumee_panache_confinement_2026-09-07.png");
 
-	const BoiteImage bA = BoitePanache(imgA, rp.width, rp.height, bg, 8);
-	const BoiteImage bB = BoitePanache(imgB, rp.width, rp.height, bg, 8);
+	const BoiteImage bA = PlumeBox(imgA, rp.width, rp.height, bg, 8);
+	const BoiteImage bB = PlumeBox(imgB, rp.width, rp.height, bg, 8);
 	printf("    boite du panache dans l'image : SANS x [%u, %u[ (%u px de large) ; AVEC x [%u, %u[ (%u px)\n",
 		   bA.x0, bA.x1, bA.x1 - bA.x0, bB.x0, bB.x1, bB.x1 - bB.x0);
 
 	// La ligne mesuree : le TIERS SUPERIEUR de la boite du panache SANS
 	// confinement -- c'est la, loin de la source, que le jet et le panache se
 	// separent. Elle est calee sur la boite mesuree, jamais ecrite a la main.
-	const uint32 ligne = bA.valide ? (bA.y0 + (bA.y1 - bA.y0) / 3u) : (rp.height / 3u);
+	const uint32 line = bA.valid ? (bA.y0 + (bA.y1 - bA.y0) / 3u) : (rp.height / 3u);
 	float32 rA = 0.f, rB = 0.f, oA = 0.f, oB = 0.f;
 	uint32 nA = 0, nB = 0;
-	const bool okA = LargeurEnPixels(imgA, rp.width, ligne, bg, 8, rA, oA, nA);
-	const bool okB = LargeurEnPixels(imgB, rp.width, ligne, bg, 8, rB, oB, nB);
-	const float32 rapport = (rA > 0.f) ? (rB / rA) : 0.f;
+	const bool okA = WidthInPixels(imgA, rp.width, line, bg, 8, rA, oA, nA);
+	const bool okB = WidthInPixels(imgB, rp.width, line, bg, 8, rB, oB, nB);
+	const float32 report = (rA > 0.f) ? (rB / rA) : 0.f;
 
 	char buf[420];
 	snprintf(buf, sizeof(buf),
 			 "ligne y = %u (tiers superieur de la boite SANS) : rayon en pixels %.3f (%u px, opacite moyenne %.1f) "
 			 "contre %.3f (%u px, opacite %.1f) -- rapport %.2f (seuil x 1,15, le meme que (v2))",
-			 ligne, (double)rA, nA, (double)oA, (double)rB, nB, (double)oB, (double)rapport);
-	ProbeCheck(okA && okB && rapport >= 1.15f, "(i1) A L'IMAGE, le panache est plus LARGE que le jet", buf);
+			 line, (double)rA, nA, (double)oA, (double)rB, nB, (double)oB, (double)report);
+	ProbeCheck(okA && okB && report >= 1.15f, "(i1) A L'IMAGE, le panache est plus LARGE que le jet", buf);
 
 	printf("    images : Captures/fumee_jet_sans_confinement_2026-09-07.png et\n");
 	printf("             Captures/fumee_panache_confinement_2026-09-07.png (480 x 360, rendu CPU)\n");
@@ -262,7 +262,7 @@ void ImagesDuConfinement(float32 epsilon) {
 // =============================================================================
 // PALIER ② — LE RENDU DU VOLUME
 // =============================================================================
-void PalierRendu() {
+void StageRender() {
 	printf("\n=== PALIER (2) : RENDU DU VOLUME PAR MARCHE DE RAYON ===\n");
 	printf("    Kajiya & Von Herzen, « Ray Tracing Volume Densities », SIGGRAPH 1984.\n");
 
@@ -280,36 +280,36 @@ void PalierRendu() {
 
 	// ── ②.0 CONTRÔLE NÉGATIF : densité nulle -> écran = fond, exactement --------
 	{
-		NkFluidGrid vide;
+		NkFluidGrid empty;
 		NkFluidGridParams p;
 		p.boundsMin = {-0.25f, 0.f, -0.25f};
 		p.boundsMax = {0.25f, 1.6f, 0.25f};
 		p.cellSize = 0.02f;
-		vide.Init(p);
+		empty.Init(p);
 		NkVector<uint8> img;
 		NkFluidRaymarchStats st;
-		NkFluidRaymarchRender(vide, rp, img, st);
-		uint32 differents = 0;
+		NkFluidRaymarchRender(empty, rp, img, st);
+		uint32 different = 0;
 		for (uint32 y = 0; y < rp.height; ++y)
 			for (uint32 x = 0; x < rp.width; ++x)
-				if (Opacite(img, rp.width, x, y, bg) != 0)
-					++differents;
+				if (Opacity(img, rp.width, x, y, bg) != 0)
+					++different;
 		snprintf(buf, sizeof(buf), "%u pixel(s) different(s) du fond sur %u ; %u rayons, %u coupent la boite",
-				 differents, rp.width * rp.height, st.rays, st.raysHit);
-		ProbeCheck(differents == 0, "(2.0) CONTROLE NEGATIF : densite nulle -> ecran vide", buf);
+				 different, rp.width * rp.height, st.rays, st.raysHit);
+		ProbeCheck(different == 0, "(2.0) CONTROLE NEGATIF : densite nulle -> ecran vide", buf);
 	}
 
 	// ── la colonne de fumée -----------------------------------------------------
 	NkFluidGrid g;
-	ConstruirePanache(g, false, 255);
+	BuildPlume(g, false, 255);
 
 	NkVector<uint8> img;
 	NkFluidRaymarchStats st;
 	NkFluidRaymarchRender(g, rp, img, st);
-	EcrirePng(img, rp.width, rp.height, "Captures/fumee_colonne_2026-09-05.png");
+	WritePng(img, rp.width, rp.height, "Captures/fumee_colonne_2026-09-05.png");
 
-	const BoiteImage bp = BoitePanache(img, rp.width, rp.height, bg, 8);
-	if (!bp.valide) {
+	const BoiteImage bp = PlumeBox(img, rp.width, rp.height, bg, 8);
+	if (!bp.valid) {
 		ProbeCheck(false, "(2.1/2.2) le panache est visible dans l'image", "aucun pixel au-dessus du seuil 8/765");
 		return;
 	}
@@ -325,24 +325,24 @@ void PalierRendu() {
 		const uint32 cx = (bp.x0 + bp.x1) / 2;
 		const uint32 y0 = bp.y0 + bh / 3, y1 = bp.y0 + 2 * bh / 3;
 		uint32 nC = 0, nG = 0, nD = 0;
-		const float32 c = OpaciteMoyenne(img, rp.width, cx - w / 2, cx + w / 2, y0, y1, bg, nC);
-		const float32 gch = OpaciteMoyenne(img, rp.width, bp.x0, bp.x0 + w, y0, y1, bg, nG);
-		const float32 dr = OpaciteMoyenne(img, rp.width, bp.x1 - w, bp.x1, y0, y1, bg, nD);
-		const float32 cote = (gch > dr) ? gch : dr;
+		const float32 c = MeanOpacity(img, rp.width, cx - w / 2, cx + w / 2, y0, y1, bg, nC);
+		const float32 gch = MeanOpacity(img, rp.width, bp.x0, bp.x0 + w, y0, y1, bg, nG);
+		const float32 dr = MeanOpacity(img, rp.width, bp.x1 - w, bp.x1, y0, y1, bg, nD);
+		const float32 side = (gch > dr) ? gch : dr;
 		// ⚠️ UN PLAFOND N'EST PAS UNE MESURE. Quand les deux bords sont EXACTEMENT a
 		// 0,00 -- ce qui arrive depuis la bascule MAC -- le rapport est INFINI, et
 		// l'imprimer « 999.00 » fabriquerait un nombre que quelqu'un comparerait un
 		// jour a 850,00 en croyant avoir mesure une baisse. On imprime donc la
 		// SATURATION COMME SATURATION.
 		char rap[40];
-		if (cote > 0.f)
-			snprintf(rap, sizeof(rap), "%.2f", (double)(c / cote));
+		if (side > 0.f)
+			snprintf(rap, sizeof(rap), "%.2f", (double)(c / side));
 		else
 			snprintf(rap, sizeof(rap), "SATURE (bords a 0,00 : rapport infini)");
 		snprintf(buf, sizeof(buf),
 				 "centre %.2f (%u px) contre bord gauche %.2f (%u px) et bord droit %.2f (%u px) — rapport %s (critere > 1,5)",
 				 (double)c, nC, (double)gch, nG, (double)dr, nD, rap);
-		ProbeCheck(c > 1.5f * cote, "(2.1) la colonne est PLUS DENSE AU CENTRE", buf);
+		ProbeCheck(c > 1.5f * side, "(2.1) la colonne est PLUS DENSE AU CENTRE", buf);
 	}
 
 	// ── ②.2 s'atténue en s'élevant ----------------------------------------------
@@ -353,17 +353,17 @@ void PalierRendu() {
 		const uint32 bw = bp.x1 - bp.x0, bh = bp.y1 - bp.y0;
 		const uint32 x0 = bp.x0 + bw / 4, x1 = bp.x1 - bw / 4;
 		uint32 nB = 0, nH = 0;
-		const float32 basse = OpaciteMoyenne(img, rp.width, x0, x1, bp.y1 - bh / 4, bp.y1, bg, nB);
-		const float32 haute = OpaciteMoyenne(img, rp.width, x0, x1, bp.y0, bp.y0 + bh / 4, bg, nH);
+		const float32 low = MeanOpacity(img, rp.width, x0, x1, bp.y1 - bh / 4, bp.y1, bg, nB);
+		const float32 high = MeanOpacity(img, rp.width, x0, x1, bp.y0, bp.y0 + bh / 4, bg, nH);
 		// Meme regle qu'en (2.1) : une saturation s'imprime comme une saturation.
-		char rap2[40];
-		if (haute > 0.f)
-			snprintf(rap2, sizeof(rap2), "%.2f", (double)(basse / haute));
+		char ratio2[40];
+		if (high > 0.f)
+			snprintf(ratio2, sizeof(ratio2), "%.2f", (double)(low / high));
 		else
-			snprintf(rap2, sizeof(rap2), "SATURE (bande haute a 0,00)");
+			snprintf(ratio2, sizeof(ratio2), "SATURE (bande haute a 0,00)");
 		snprintf(buf, sizeof(buf), "bande basse %.2f (%u px) contre bande haute %.2f (%u px) — rapport %s",
-				 (double)basse, nB, (double)haute, nH, rap2);
-		ProbeCheck(basse > haute, "(2.2) elle S'ATTENUE EN S'ELEVANT", buf);
+				 (double)low, nB, (double)high, nH, ratio2);
+		ProbeCheck(low > high, "(2.2) elle S'ATTENUE EN S'ELEVANT", buf);
 	}
 
 	// ── ②.3 coût pour trois définitions -----------------------------------------
@@ -391,7 +391,7 @@ void PalierRendu() {
 // ⚠️ SANS CETTE MESURE, ANNONCER UN GAIN DE PORTAGE SERAIT DE LA FOI. AMDAHL : un
 // facteur 10 sur une phase qui pèse 60 % ne donne que 2,17 sur le total.
 // =============================================================================
-void EnqueteVentilationPas() {
+void ProbeStepBreakdown() {
 	printf("\n=== (s0) LA VENTILATION DU PAS : quelle part est la PROJECTION ? ===\n");
 	printf("    PRÉ-ENREGISTRÉ (PLAN_SIMULATION_GPU.md § 7), prédiction écrite AVANT :\n");
 	printf("      projection 50 a 75 %% · advection scalaires 15 a 30 %% ·\n");
@@ -407,19 +407,19 @@ void EnqueteVentilationPas() {
 	char buf[640];
 
 	NkFluidGrid g;
-	ConstruirePanache(g, false, 255, 8.f); // le MEME montage que (r) : panache etabli
+	BuildPlume(g, false, 255, 8.f); // le MEME montage que (r) : panache etabli
 
 	const uint32 kPas = 30;
 	const float32 dt = 1.f / 60.f;
-	float64 sCombu = 0, sFlot = 0, sVort = 0, sConf = 0, sVent = 0, sAdvV = 0;
+	float64 sCombu = 0, sBuoy = 0, sVort = 0, sConf = 0, sVent = 0, sAdvV = 0;
 	float64 sProj = 0, sCFL = 0, sAdvS = 0, sDiss = 0, sMes = 0, sPhys = 0, sTot = 0;
-	float64 sEteint = 0, sGarde = 0;
+	float64 sExtinguished = 0, sGuard = 0;
 	for (uint32 s = 0; s < kPas; ++s) {
 		g.EmitSphere({0.f, 0.05f, 0.f}, 0.06f, 7.f * dt, 400.f * dt, 0.f);
 		g.Step(dt);
 		const NkFluidGridStats &t = g.Stats();
 		sCombu += t.msCombustion;
-		sFlot += t.msFlottabilite;
+		sBuoy += t.msFlottabilite;
 		sVort += t.msVorticite1;
 		sConf += t.msConfinement;
 		sVent += t.msVent;
@@ -429,8 +429,8 @@ void EnqueteVentilationPas() {
 		sAdvS += t.msAdvScalaires;
 		sDiss += t.msDissipation;
 		sMes += t.msMesures;
-		sEteint += t.msMesuresEteintes;
-		sGarde += t.msMesuresGardees;
+		sExtinguished += t.msMesuresEteintes;
+		sGuard += t.msMesuresGardees;
 		sPhys += t.msPhysique;
 		sTot += t.ms;
 	}
@@ -446,7 +446,7 @@ void EnqueteVentilationPas() {
 	printf("      advection de la vitesse         %9.2f   %6.2f %%\n", sAdvV / n, (sAdvV / n) * pc);
 	printf("      vorticite (1re, pour le confin.)%9.2f   %6.2f %%\n", sVort / n, (sVort / n) * pc);
 	printf("      confinement de vorticite        %9.2f   %6.2f %%\n", sConf / n, (sConf / n) * pc);
-	printf("      flottabilite                    %9.2f   %6.2f %%\n", sFlot / n, (sFlot / n) * pc);
+	printf("      flottabilite                    %9.2f   %6.2f %%\n", sBuoy / n, (sBuoy / n) * pc);
 	printf("      combustion                      %9.2f   %6.2f %%\n", sCombu / n, (sCombu / n) * pc);
 	printf("      vent                            %9.2f   %6.2f %%\n", sVent / n, (sVent / n) * pc);
 	printf("      CFL + sous-cyclage              %9.2f   %6.2f %%\n", sCFL / n, (sCFL / n) * pc);
@@ -454,33 +454,33 @@ void EnqueteVentilationPas() {
 	printf("      -----------------------------------------------------\n");
 	printf("      PHYSIQUE (somme)                %9.2f   %6.2f %%\n", sPhys / n, (sPhys / n) * pc);
 	printf("      INSTRUMENTATION (le banc)       %9.2f   %6.2f %%\n", sMes / n, (sMes / n) * pc);
-	printf("        dont EXTINGUIBLE (temps reel) %9.2f   %6.2f %%\n", sEteint / n, (sEteint / n) * pc);
-	printf("        dont GARDE (filet + Tmax)     %9.2f   %6.2f %%\n", sGarde / n, (sGarde / n) * pc);
+	printf("        dont EXTINGUIBLE (temps reel) %9.2f   %6.2f %%\n", sExtinguished / n, (sExtinguished / n) * pc);
+	printf("        dont GARDE (filet + Tmax)     %9.2f   %6.2f %%\n", sGuard / n, (sGuard / n) * pc);
 	printf("      TOTAL mesure                    %9.2f   100,00 %%\n", tot);
 	printf("\n    ⚠️ LE PARTAGE COMPTE PLUS QUE LE TOTAL. `MeasureVelocity` N'EST PAS une\n");
 	printf("    mesure : quand une cellule depasse maxSpeed, elle MULTIPLIE les six vitesses\n");
 	printf("    de face par lim/s. C'est un FILET DE SECURITE, donc de la PHYSIQUE, et la\n");
 	printf("    couper changerait le CHAMP, pas seulement le rapport. Annoncer %.2f ms\n", sMes / n);
 	printf("    d'economie serait donc promettre ce qu'on ne peut pas rendre : l'economie\n");
-	printf("    REELLE du chemin temps reel est %.2f ms.\n", sEteint / n);
+	printf("    REELLE du chemin temps reel est %.2f ms.\n", sExtinguished / n);
 	printf("    ⚠️ ET DANS LE BANC, RIEN NE S'ETEINT : aucun mode ne touche `temoinsMesure`,\n");
 	printf("    aucune variable d'environnement ne l'expose. Un juge qui peut fermer les\n");
 	printf("    yeux ne juge plus.\n");
 	fflush(stdout);
 
 	// ── (s0g) LA GARDE DE SOMME ────────────────────────────────────────────
-	const float64 somme = (sPhys + sMes) / n;
-	const float64 ecart = (tot > 0.0) ? ((somme > tot ? somme - tot : tot - somme) / tot) : 1.0;
+	const float64 sum = (sPhys + sMes) / n;
+	const float64 gap = (tot > 0.0) ? ((sum > tot ? sum - tot : tot - sum) / tot) : 1.0;
 	snprintf(buf, sizeof(buf),
 			 "physique %.2f + instrumentation %.2f = %.2f ms, contre %.2f ms de total mesure : ecart "
 			 "relatif %.4f (seuil 2 %%, ecrit AVANT). Si la somme ne fait pas le total, une phase echappe "
 			 "au comptage et AUCUN pourcentage n'est lisible — pas meme celui qui decide du portage",
-			 sPhys / n, sMes / n, somme, tot, ecart);
-	ProbeCheck(ecart < 0.02, "(s0g) GARDE : la somme des parts vaut le TOTAL a 2 % pres", buf);
+			 sPhys / n, sMes / n, sum, tot, gap);
+	ProbeCheck(gap < 0.02, "(s0g) GARDE : la somme des parts vaut le TOTAL a 2 % pres", buf);
 
 	// ── LA REGLE, APPLIQUEE MECANIQUEMENT ─────────────────────────────────
 	const float64 partProj = (sProj / n) * pc;
-	const float64 reste = 1.0 - partProj / 100.0;
+	const float64 rest = 1.0 - partProj / 100.0;
 	printf("\n    REGLE (ecrite AVANT) : si la projection pese MOINS de 50 %%, je change de cible.\n");
 	if (partProj >= 50.0)
 		printf("    ==> La projection pese %.2f %% : LA CIBLE DU PLAN TIENT.\n", partProj);
@@ -489,8 +489,8 @@ void EnqueteVentilationPas() {
 		printf("    Le titre du plan (« le solveur de pression d'abord ») est REFUTE par la mesure.\n");
 	}
 	printf("    AMDAHL sur le chiffre MESURE : un facteur 10 sur la projection SEULE donnerait\n");
-	printf("    1 / (%.4f + %.4f/10) = %.2f fois sur le PAS COMPLET.\n", reste, partProj / 100.0,
-		   1.0 / (reste + partProj / 1000.0));
+	printf("    1 / (%.4f + %.4f/10) = %.2f fois sur le PAS COMPLET.\n", rest, partProj / 100.0,
+		   1.0 / (rest + partProj / 1000.0));
 	printf("    ⚠️ La part de l'INSTRUMENTATION (%.2f %%) se lit A PART : un moteur qui n'a pas\n",
 		   (sMes / n) * pc);
 	printf("    besoin de ces temoins ne la paierait pas.\n");
@@ -508,7 +508,7 @@ void EnqueteVentilationPas() {
 // l'arithmétique du volume de données, en la disant BORNE et non mesure.
 // Un banc sans GPU ne doit pas publier un chiffre de GPU.
 // =============================================================================
-void EnqueteCoutAffichage() {
+void ProbeDisplayCost() {
 	printf("\n=== (r) LE COÛT D'UN AFFICHAGE : marche avec/sans ombres, et le transfert ===\n");
 	printf("    PRÉ-ENREGISTRÉ (PLAN_FEU_VISIBLE.md § r) :\n");
 	printf("      (r1) les ombres pèsent 4 440 358 échantillons contre 1 501 910 primaires,\n");
@@ -534,7 +534,7 @@ void EnqueteCoutAffichage() {
 	// 4 440 358 -> 2 569 360). Deux choses avaient changé, la course complète les
 	// sépare — je ne pouvais pas attribuer sans elle.
 	NkFluidGrid g;
-	ConstruirePanache(g, false, 255, 8.f);
+	BuildPlume(g, false, 255, 8.f);
 
 	NkFluidRaymarchParams rp;
 	rp.cameraPos = {0.f, 0.38f, 2.10f};
@@ -543,7 +543,7 @@ void EnqueteCoutAffichage() {
 	rp.shadowMaxDistance = 0.35f;
 
 	const uint32 defs[4][2] = {{240, 180}, {480, 360}, {960, 720}, {1280, 720}};
-	float32 avec[4] = {0, 0, 0, 0}, sans[4] = {0, 0, 0, 0}, copie[4] = {0, 0, 0, 0};
+	float32 with[4] = {0, 0, 0, 0}, without[4] = {0, 0, 0, 0}, copy[4] = {0, 0, 0, 0};
 
 	printf("\n      definition     AVEC ombres    SANS ombres   rapport   recopie RGBA8   octets\n");
 	for (uint32 i = 0; i < 4; ++i) {
@@ -555,11 +555,11 @@ void EnqueteCoutAffichage() {
 
 		q.shadowMarch = true;
 		NkFluidRaymarchRender(g, q, img, s1);
-		avec[i] = s1.ms;
+		with[i] = s1.ms;
 
 		q.shadowMarch = false;
 		NkFluidRaymarchRender(g, q, img, s2);
-		sans[i] = s2.ms;
+		without[i] = s2.ms;
 
 		// (r3) LA PART CPU DU TRANSFERT : la recopie du tampon, celle qu'un
 		// téléversement paie avant même de toucher le pilote.
@@ -581,11 +581,11 @@ void EnqueteCoutAffichage() {
 			for (uint32 k = 0; k < n; ++k)
 				out[k] = src[k];
 		const int64 t1 = NkChrono::Now().nanoseconds;
-		copie[i] = (float32)((float64)(t1 - t0) / 20.0 / 1.0e6);
+		copy[i] = (float32)((float64)(t1 - t0) / 20.0 / 1.0e6);
 
 		printf("      %4u x %4u   %9.1f ms   %9.1f ms    %5.3f   %9.3f ms   %8u\n", q.width, q.height,
-			   (double)avec[i], (double)sans[i], (avec[i] > 0.f) ? (double)(sans[i] / avec[i]) : 0.0,
-			   (double)copie[i], n);
+			   (double)with[i], (double)without[i], (with[i] > 0.f) ? (double)(without[i] / with[i]) : 0.0,
+			   (double)copy[i], n);
 		fflush(stdout);
 	}
 
@@ -597,13 +597,13 @@ void EnqueteCoutAffichage() {
 		// correspondrait à aucune image réelle. On continue donc la course de `g`,
 		// dans l'état exact que les rendus ci-dessus viennent de photographier.
 		const float32 dt = 1.f / 60.f;
-		float64 somme = 0.0;
+		float64 sum = 0.0;
 		for (uint32 s = 0; s < 30; ++s) {
 			g.EmitSphere({0.f, 0.05f, 0.f}, 0.06f, 7.f * dt, 400.f * dt, 0.f);
 			g.Step(dt);
-			somme += (float64)g.Stats().ms;
+			sum += (float64)g.Stats().ms;
 		}
-		const float64 msSim = somme / 30.0;
+		const float64 msSim = sum / 30.0;
 		printf("\n      SIMULATION sur la MÊME grille, panache ÉTABLI (%u x %u x %u = %u cellules) :\n",
 			   g.Nx(), g.Ny(), g.Nz(), g.Nx() * g.Ny() * g.Nz());
 		printf("      %.1f ms par pas, moyenne sur 30 pas\n", msSim);
@@ -613,31 +613,31 @@ void EnqueteCoutAffichage() {
 		for (uint32 i = 0; i < 4; ++i)
 			printf("        %4u x %4u : %8.1f ms  =  %6.1f (sim) + %6.1f (marche) + %.3f (recopie)"
 				   "   -> %5.2f images/s\n",
-				   defs[i][0], defs[i][1], msSim + (float64)sans[i] + (float64)copie[i], msSim,
-				   (double)sans[i], (double)copie[i],
-				   1000.0 / (msSim + (float64)sans[i] + (float64)copie[i]));
+				   defs[i][0], defs[i][1], msSim + (float64)without[i] + (float64)copy[i], msSim,
+				   (double)without[i], (double)copy[i],
+				   1000.0 / (msSim + (float64)without[i] + (float64)copy[i]));
 
 		// ⚠️ LE VERDICT DE CE LOT EST UN RAPPORT, PAS UN SEUIL EN MILLISECONDES.
 		// La question n'est pas « est-ce rapide » (ça dépend de la machine) mais
 		// « QUI domine » — parce que c'est cela qui désigne le chemin à écrire.
-		const float64 rapport = (sans[0] > 0.f) ? msSim / (float64)sans[0] : 0.0;
+		const float64 report = (without[0] > 0.f) ? msSim / (float64)without[0] : 0.0;
 		snprintf(buf, sizeof(buf),
 				 "à 240x180 sans ombres, la simulation coûte %.1f ms et la marche %.1f ms : rapport %.2f. "
 				 "Si ce rapport est > 1, c'est la SIMULATION qui domine, et porter le RENDU sur GPU ne "
 				 "changerait pas le temps d'image — ce serait optimiser ce qui ne coûte pas. Un rapport, "
 				 "pas un seuil en ms : le seuil dépendrait de la machine, le rapport désigne le chemin",
-				 msSim, (double)sans[0], rapport);
-		ProbeCheck(rapport > 1.0, "(r4) C'est la SIMULATION qui domine, pas le rendu", buf);
+				 msSim, (double)without[0], report);
+		ProbeCheck(report > 1.0, "(r4) C'est la SIMULATION qui domine, pas le rendu", buf);
 
 		// (r3) LE TRANSFERT N'EST PAS LE PROBLÈME — et c'est un rapport aussi.
-		const float64 rapportCopie = (copie[3] > 0.f) ? (float64)sans[3] / (float64)copie[3] : 0.0;
+		const float64 copyRatio = (copy[3] > 0.f) ? (float64)without[3] / (float64)copy[3] : 0.0;
 		snprintf(buf, sizeof(buf),
 				 "à 1280x720, la recopie du tampon coûte %.3f ms contre %.1f ms de marche : la marche est "
 				 "%.0f fois plus chère. ⚠️ LE TÉLÉVERSEMENT GPU N'EST PAS MESURÉ ICI (le banc n'ouvre aucun "
 				 "device) ; sa BORNE arithmétique est %u octets, soit ~1,8 ms à 2 Go/s — du même ordre que "
 				 "la recopie, et deux ordres de grandeur sous la marche. Le transfert n'est pas le problème",
-				 (double)copie[3], (double)sans[3], rapportCopie, defs[3][0] * defs[3][1] * 4u);
-		ProbeCheck(rapportCopie > 100.0, "(r3) LE TRANSFERT n'est pas le problème : 100x moins cher", buf);
+				 (double)copy[3], (double)without[3], copyRatio, defs[3][0] * defs[3][1] * 4u);
+		ProbeCheck(copyRatio > 100.0, "(r3) LE TRANSFERT n'est pas le problème : 100x moins cher", buf);
 	}
 
 	printf("\n    ⚠️ CE QUI N'EST PAS MESURÉ, et je le dis plutôt que de l'estimer en douce :\n");
@@ -651,13 +651,13 @@ void EnqueteCoutAffichage() {
 
 // La MUTATION : une rampe linéaire rouge -> blanc à la place du corps noir.
 // Elle doit ECHOUER les mêmes contrôles ; si elle passe, le témoin ne vaut rien.
-static NkVec3f RampeLineaire(float32 kelvin) {
+static NkVec3f LinearRamp(float32 kelvin) {
 	float32 t = (kelvin - 1000.f) / 5504.f; // 1000 K -> 0, 6504 K -> 1
 	t = NkClamp(t, 0.f, 1.f);
 	return {1.f, t, t};
 }
 
-void PalierFeu() {
+void StageFire() {
 	printf("\n=== PALIER (3) : LE FEU — combustion et couleur du corps noir ===\n");
 	printf("    Planck 1901 ; fonctions CIE 1931 approchees par Wyman, Sloan & Shirley,\n");
 	printf("    JCGT 2013 ; matrice et gamma sRGB de la norme IEC 61966-2-1.\n");
@@ -676,19 +676,19 @@ void PalierFeu() {
 		// Wien : b/T. A 3000 K le maximum tombe a 966 nm, hors du visible : on balaie
 		// large (200-4000 nm) pour que l'instrument puisse le trouver.
 		bool ok = true;
-		float32 pireEcart = 0.f;
+		float32 worstGap = 0.f;
 		float32 tests[3] = {1000.f, 2000.f, 3000.f};
 		for (uint32 i = 0; i < 3; ++i) {
 			const float32 wien = NkWienPeakWavelength(tests[i]);
 			const float32 scan = NkPlanckPeakWavelengthScanned(tests[i], 200.f, 6000.f, 0.5f);
-			const float32 ecart = ProbeAbs(scan - wien) / wien;
-			if (ecart > pireEcart)
-				pireEcart = ecart;
-			if (ecart > 0.005f)
+			const float32 gap = ProbeAbs(scan - wien) / wien;
+			if (gap > worstGap)
+				worstGap = gap;
+			if (gap > 0.005f)
 				ok = false;
 		}
 		snprintf(buf, sizeof(buf), "pic de Planck balaye contre b/T (b = 2,897771955e-3 m.K) : ecart max %.4f %%",
-				 (double)(pireEcart * 100.f));
+				 (double)(worstGap * 100.f));
 		ProbeCheck(ok, "(3.0b) CONTROLE de la loi de Planck SEULE (Wien)", buf);
 	}
 	{
@@ -710,33 +710,33 @@ void PalierFeu() {
 				   (double)c[i].x, (double)c[i].y, (double)c[i].z, (double)(c[i].x * 255.f), (double)(c[i].y * 255.f),
 				   (double)(c[i].z * 255.f));
 		}
-		const bool ordre = c[0].x > c[0].y && c[0].y >= c[0].z && c[1].x > c[1].y && c[1].y > c[1].z &&
+		const bool order = c[0].x > c[0].y && c[0].y >= c[0].z && c[1].x > c[1].y && c[1].y > c[1].z &&
 						   c[2].x >= c[2].y && c[2].y > c[2].z;
 		const bool montee = (c[0].y / c[0].x) < (c[1].y / c[1].x) && (c[1].y / c[1].x) < (c[2].y / c[2].x) &&
 							(c[0].z / c[0].x) < (c[1].z / c[1].x) && (c[1].z / c[1].x) < (c[2].z / c[2].x);
 		snprintf(buf, sizeof(buf), "G/R : %.3f -> %.3f -> %.3f ; B/R : %.3f -> %.3f -> %.3f",
 				 (double)(c[0].y / c[0].x), (double)(c[1].y / c[1].x), (double)(c[2].y / c[2].x),
 				 (double)(c[0].z / c[0].x), (double)(c[1].z / c[1].x), (double)(c[2].z / c[2].x));
-		ProbeCheck(ordre && montee, "(3.1) rouge sombre -> orange -> jaune-blanc (R>G>B, teinte monotone)", buf);
+		ProbeCheck(order && montee, "(3.1) rouge sombre -> orange -> jaune-blanc (R>G>B, teinte monotone)", buf);
 
 		// ③.2 MUTATION : la rampe lineaire doit ECHOUER le meme critere.
 		NkVec3f r[3];
 		for (uint32 i = 0; i < 3; ++i)
-			r[i] = RampeLineaire(K[i]);
-		float32 ecartMax = 0.f;
+			r[i] = LinearRamp(K[i]);
+		float32 maxGap = 0.f;
 		for (uint32 i = 0; i < 3; ++i) {
 			const float32 e = ProbeAbs(r[i].y - c[i].y) + ProbeAbs(r[i].z - c[i].z);
-			if (e > ecartMax)
-				ecartMax = e;
+			if (e > maxGap)
+				maxGap = e;
 		}
 		// La rampe est refusee si elle s'ecarte visiblement de la table calculee.
-		const float32 seuil = 0.15f; // ~38 niveaux sur 255, largement au-dessus du bruit
+		const float32 threshold = 0.15f; // ~38 niveaux sur 255, largement au-dessus du bruit
 		snprintf(buf, sizeof(buf),
 				 "rampe lineaire rouge->blanc : ecart max sur (G,B) = %.3f (seuil de refus %.2f) ; a 2000 K elle donne "
 				 "(%.3f, %.3f, %.3f) au lieu de (%.3f, %.3f, %.3f)",
-				 (double)ecartMax, (double)seuil, (double)r[1].x, (double)r[1].y, (double)r[1].z, (double)c[1].x,
+				 (double)maxGap, (double)threshold, (double)r[1].x, (double)r[1].y, (double)r[1].z, (double)c[1].x,
 				 (double)c[1].y, (double)c[1].z);
-		ProbeCheck(ecartMax > seuil, "MUTATION (3.2) : la rampe lineaire est bien REFUSEE", buf);
+		ProbeCheck(maxGap > threshold, "MUTATION (3.2) : la rampe lineaire est bien REFUSEE", buf);
 	}
 
 	// ── ③.3 sans source, la température décroît --------------------------------
@@ -783,7 +783,7 @@ void PalierFeu() {
 		NkFluidGrid g;
 		g.Init(p);
 		g.EmitSphere({0.f, 0.1f, 0.f}, 0.06f, 0.f, 0.f, 3.f); // du carburant, UNE fois
-		const float32 carburant0 = g.TotalFuel();
+		const float32 fuel0 = g.TotalFuel();
 		const float32 dt = 1.f / 60.f;
 		float32 tPic = 0.f;
 		for (uint32 s = 0; s < 300; ++s) {
@@ -791,12 +791,12 @@ void PalierFeu() {
 			if (g.Stats().maxTemperature > tPic)
 				tPic = g.Stats().maxTemperature;
 		}
-		const float32 carburant1 = g.TotalFuel();
+		const float32 fuel1 = g.TotalFuel();
 		snprintf(buf, sizeof(buf),
 				 "carburant %.6f -> %.6f (%.3f %% restant) ; Tmax a culmine a %.0f K puis est redescendue a %.1f K",
-				 (double)carburant0, (double)carburant1, (double)(carburant1 / carburant0 * 100.f), (double)tPic,
+				 (double)fuel0, (double)fuel1, (double)(fuel1 / fuel0 * 100.f), (double)tPic,
 				 (double)g.Stats().maxTemperature);
-		ProbeCheck(carburant1 < 0.01f * carburant0 && tPic > 1200.f && g.Stats().maxTemperature < 400.f,
+		ProbeCheck(fuel1 < 0.01f * fuel0 && tPic > 1200.f && g.Stats().maxTemperature < 400.f,
 				   "(3.4) le carburant s'epuise et la flamme s'eteint", buf);
 	}
 
@@ -847,7 +847,7 @@ void PalierFeu() {
 		NkVector<float32> tpix; // temperature max le long de CHAQUE rayon, publiee par le rendu
 		NkFluidRaymarchStats st;
 		NkFluidRaymarchRender(g, rp, img, st, &tpix);
-		EcrirePng(img, rp.width, rp.height, "Captures/feu_degrade_2026-09-05.png");
+		WritePng(img, rp.width, rp.height, "Captures/feu_degrade_2026-09-05.png");
 
 		// LA MEME IMAGE SANS EMISSION : sa difference avec la precedente EST la
 		// lumiere emise, isolee de la fumee eclairee. Sans cette soustraction, on
@@ -858,9 +858,9 @@ void PalierFeu() {
 		// aucune des deux.
 		NkFluidRaymarchParams rs = rp;
 		rs.emission = false;
-		NkVector<uint8> sansFeu;
+		NkVector<uint8> withoutFire;
 		NkFluidRaymarchStats st2;
-		NkFluidRaymarchRender(g, rs, sansFeu, st2);
+		NkFluidRaymarchRender(g, rs, withoutFire, st2);
 		printf("    Tmax de la scene : %.0f K ; rendu %.0f ms a 480 x 360\n", (double)g.Stats().maxTemperature,
 			   (double)st.ms);
 
@@ -875,7 +875,7 @@ void PalierFeu() {
 		const uint32 NP = rp.width * rp.height;
 		for (uint32 i = 0; i < NP; ++i) {
 			const nk_size o = (nk_size)i * 4u;
-			const int32 dR = (int32)img[o + 0] - (int32)sansFeu[o + 0];
+			const int32 dR = (int32)img[o + 0] - (int32)withoutFire[o + 0];
 			if (dR > 20) {
 				++nEmis;
 				if (tpix[i] < tmin) tmin = tpix[i];
@@ -892,8 +892,8 @@ void PalierFeu() {
 			uint32 nF = 0, nC = 0, sat = 0;
 			for (uint32 i = 0; i < NP; ++i) {
 				const nk_size o = (nk_size)i * 4u;
-				const int32 dR = (int32)img[o + 0] - (int32)sansFeu[o + 0];
-				const int32 dG = (int32)img[o + 1] - (int32)sansFeu[o + 1];
+				const int32 dR = (int32)img[o + 0] - (int32)withoutFire[o + 0];
+				const int32 dG = (int32)img[o + 1] - (int32)withoutFire[o + 1];
 				if (dR <= 20)
 					continue;
 				if (img[o + 0] >= 255)
@@ -908,14 +908,14 @@ void PalierFeu() {
 					++nC;
 				}
 			}
-			const float32 froid = (nF > 0 && rF > 0.0) ? (float32)(gF / rF) : -1.f;
-			const float32 chaud = (nC > 0 && rC > 0.0) ? (float32)(gC / rC) : -1.f;
+			const float32 cold = (nF > 0 && rF > 0.0) ? (float32)(gF / rF) : -1.f;
+			const float32 hot = (nC > 0 && rC > 0.0) ? (float32)(gC / rC) : -1.f;
 			snprintf(b2, sizeof(b2),
 					 "%u px emissifs (%u satures en R), rayons de %.0f a %.0f K : G/R emis du tiers FROID (<= %.0f K) "
 					 "%.3f (%u px) contre tiers CHAUD (>= %.0f K) %.3f (%u px)",
-					 nEmis, sat, (double)tmin, (double)tmax, (double)s1, (double)froid, nF, (double)s2, (double)chaud,
+					 nEmis, sat, (double)tmin, (double)tmax, (double)s1, (double)cold, nF, (double)s2, (double)hot,
 					 nC);
-			ProbeCheck(nF > 50 && nC > 50 && chaud > froid,
+			ProbeCheck(nF > 50 && nC > 50 && hot > cold,
 					   "(3.5) a l'ecran, plus le rayon est CHAUD plus la couleur EMISE est jaune", b2);
 		}
 		printf("    image : Captures/feu_degrade_2026-09-05.png (480 x 360)\n");

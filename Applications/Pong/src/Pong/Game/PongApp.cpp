@@ -66,7 +66,7 @@ namespace nkentseu {
 			const PongConfig pcfg = PongConfig::LoadOrCreateDefault();
 			NkContextDesc desc;
 			desc.api =
-				(pcfg.backend == NkGraphicsApi::NK_GFX_API_AUTO) ? PongConfig::PickBestForPlatform() : pcfg.backend;
+				(pcfg.backend == NkGraphicsApi::NK_GraphicsApi_Auto) ? PongConfig::PickBestForPlatform() : pcfg.backend;
 			logger.Info("[PongApp] Backend graphique : {0}", PongConfig::BackendName(desc.api));
 
 			// Validation GPU optionnelle (pong.config: debug=1) : couche debug

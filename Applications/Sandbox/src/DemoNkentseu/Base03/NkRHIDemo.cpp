@@ -478,14 +478,14 @@ int nkmain(const nkentseu::NkEntryState &) {
 	// ── Contexte OpenGL 3.3 ──────────────────────────────────────────────────
 	NkContextDesc desc;
 #if defined(NKENTSEU_PLATFORM_EMSCRIPTEN)
-	desc.api = NkGraphicsApi::NK_GFX_API_WEBGL;
+	desc.api = NkGraphicsApi::NK_GraphicsApi_WebGL;
 	desc.opengl.majorVersion = 3;
 	desc.opengl.minorVersion = 0;
 	desc.opengl.profile = NkGLProfile::NK_GLProfile_ES;
 #elif defined(NKENTSEU_WINDOWING_WAYLAND) || defined(NKENTSEU_PLATFORM_ANDROID)
 	desc = NkContextDesc::MakeOpenGLES(3, 0);
 #else
-	desc.api = NkGraphicsApi::NK_GFX_API_OPENGL;
+	desc.api = NkGraphicsApi::NK_GraphicsApi_OpenGL;
 	desc.opengl = NkOpenGLDesc::Desktop46(false);
 	desc.opengl.majorVersion = 3;
 	desc.opengl.minorVersion = 3;
@@ -587,34 +587,34 @@ int nkmain(const nkentseu::NkEntryState &) {
 				break;
 			}
 			if (auto *k = ev->As<NkKeyPressEvent>()) {
-				if (k->GetKey() == NkKey::NK_ESCAPE)
+				if (k->GetKey() == NkKey::NK_Key_Escape)
 					running = false;
 			}
 		}
 
-		if (NkInput.IsKeyDown(NkKey::NK_A))
+		if (NkInput.IsKeyDown(NkKey::NK_Key_A))
 			camYaw -= 0.05f;
-		if (NkInput.IsKeyDown(NkKey::NK_D))
+		if (NkInput.IsKeyDown(NkKey::NK_Key_D))
 			camYaw += 0.05f;
-		if (NkInput.IsKeyDown(NkKey::NK_W))
+		if (NkInput.IsKeyDown(NkKey::NK_Key_W))
 			camPitch += 0.05f;
-		if (NkInput.IsKeyDown(NkKey::NK_S))
+		if (NkInput.IsKeyDown(NkKey::NK_Key_S))
 			camPitch -= 0.05f;
-		if (NkInput.IsKeyDown(NkKey::NK_Q))
+		if (NkInput.IsKeyDown(NkKey::NK_Key_Q))
 			camDist -= 0.05f;
-		if (NkInput.IsKeyDown(NkKey::NK_E))
+		if (NkInput.IsKeyDown(NkKey::NK_Key_E))
 			camDist += 0.05f;
 
-		if (NkInput.IsKeyDown(NkKey::NK_LEFT))
+		if (NkInput.IsKeyDown(NkKey::NK_Key_Left))
 			lightYaw -= 0.1f;
-		if (NkInput.IsKeyDown(NkKey::NK_RIGHT))
+		if (NkInput.IsKeyDown(NkKey::NK_Key_Right))
 			lightYaw += 0.1f;
-		if (NkInput.IsKeyDown(NkKey::NK_UP)) {
+		if (NkInput.IsKeyDown(NkKey::NK_Key_Up)) {
 			lightPitch += 0.1f;
 			if (lightPitch > 1.5f)
 				lightPitch = 1.5f;
 		}
-		if (NkInput.IsKeyDown(NkKey::NK_DOWN)) {
+		if (NkInput.IsKeyDown(NkKey::NK_Key_Down)) {
 			lightPitch -= 0.1f;
 			if (lightPitch < 0.1f)
 				lightPitch = 0.1f;

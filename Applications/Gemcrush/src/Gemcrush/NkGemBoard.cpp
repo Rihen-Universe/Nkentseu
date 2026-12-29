@@ -418,20 +418,20 @@ namespace nkentseu {
 				return false;
 			}
 			switch (key) {
-				case NkKey::NK_UP:
+				case NkKey::NK_Key_Up:
 					mCursorCell.x = (mCursorCell.x > 0) ? mCursorCell.x - 1 : 0;
 					return true;
-				case NkKey::NK_DOWN:
+				case NkKey::NK_Key_Down:
 					mCursorCell.x = (mCursorCell.x < mRowCount - 1) ? mCursorCell.x + 1 : mRowCount - 1;
 					return true;
-				case NkKey::NK_LEFT:
+				case NkKey::NK_Key_Left:
 					mCursorCell.y = (mCursorCell.y > 0) ? mCursorCell.y - 1 : 0;
 					return true;
-				case NkKey::NK_RIGHT:
+				case NkKey::NK_Key_Right:
 					mCursorCell.y = (mCursorCell.y < mColumnCount - 1) ? mCursorCell.y + 1 : mColumnCount - 1;
 					return true;
-				case NkKey::NK_ENTER:
-				case NkKey::NK_SPACE:
+				case NkKey::NK_Key_Enter:
+				case NkKey::NK_Key_Space:
 					SelectOrSwapCell(mCursorCell.x, mCursorCell.y);
 					return true;
 				default:
@@ -493,14 +493,14 @@ namespace nkentseu {
 				return true;
 			}
 			if (const auto *mousePress = event.As<NkMouseButtonPressEvent>()) {
-				if (mousePress->GetButton() != NkMouseButton::NK_MB_LEFT) {
+				if (mousePress->GetButton() != NkMouseButton::NK_MouseButton_Left) {
 					return false;
 				}
 				return HandlePointerDown(
 					math::NkVec2f(static_cast<float32>(mousePress->GetX()), static_cast<float32>(mousePress->GetY())));
 			}
 			if (const auto *mouseRelease = event.As<NkMouseButtonReleaseEvent>()) {
-				if (mouseRelease->GetButton() != NkMouseButton::NK_MB_LEFT) {
+				if (mouseRelease->GetButton() != NkMouseButton::NK_MouseButton_Left) {
 					return false;
 				}
 				return HandlePointerUp(

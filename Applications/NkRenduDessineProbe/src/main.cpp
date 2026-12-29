@@ -1,6 +1,6 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // =============================================================================
-// NkRenduDessineProbe -- le RENDU DESSINE 3D (07/12/2026, rendu-dessine-1),
+// NkRenduDessineProbe -- le RENDU DESSINE 3D (07/12/2026),
 // prouve A L'IMAGE, sans fenetre, contre le sprite de la bibliotheque.
 //
 // Demande de Rodolf (07/12, « oui ») : ajouter au moteur le rendu dessine pour la
@@ -15,7 +15,7 @@
 //   NK_RD_API      = dx11 | dx12 | gl | vk   (defaut dx11)
 //   NK_RD_SORTIE   = <dossier> des images (defaut E:/Rihen_Rendus/rendu_dessine/banc)
 //   NK_RD_MUTATION = sans_palette | sans_encre | decalage | lumiere_figee | sans_decoupe | ombre_pleine
-//                    (07/12, rendu-dessine-2) | sans_exacte | lumiere_ignoree | (rendu-dessine-3)
+//                    (07/12) | sans_exacte | lumiere_ignoree |
 //                    albedo_par_instance | sans_plaques ; et NK_RD2_MUTATION (lue par le
 //                    moteur) = courbe_ignoree | contraste_ignore. Criteres D, M, P, L : ETAT_rendu-dessine-2.md.
 //   NK_RD_GLB, NK_RD_SPRITE, NK_RD_METRES, NK_RD_PIVOT_U, NK_RD_PIVOT_V : l'element (defaut : arbre_cartoon)
@@ -345,7 +345,7 @@ namespace {
 			return nullptr;
 		if (!Mut("sans_palette"))
 			m->SetToonPalette(p.seuils, p.couleurs, p.n);
-		m->SetEncre(Mut("sans_encre") ? 0.f : encrePx, Hex(encre), interieurPx);
+		m->SetInk(Mut("sans_encre") ? 0.f : encrePx, Hex(encre), interieurPx);
 		return m;
 	}
 
@@ -355,11 +355,11 @@ namespace {
 			return nullptr;
 		const float32 s0 = 0.f;
 		m->SetToonPalette(&s0, &c, 1);
-		m->SetEncre(0.f, {0.f, 0.f, 0.f}, 0.f);
+		m->SetInk(0.f, {0.f, 0.f, 0.f}, 0.f);
 		return m;
 	}
 
-	// ── (07/12/2026, rendu-dessine-2) D et M : la palette sort-elle telle quelle ? ──────────────────────────────────
+	// ── (07/12/2026) D et M : la palette sort-elle telle quelle ? ──────────────────────────────────
 	// '#RRGGBB' -> octets sRGB, tels que la bibliotheque les ecrit.
 	void Octets(const char *h, uint8 o[3]) {
 		if (h[0] == '#')
@@ -537,9 +537,9 @@ namespace {
 			printf("[ECHEC] materiaux Toon\n");
 			return 1;
 		}
-		// (07/12/2026, rendu-dessine-2) LES PLAQUES DE FEUILLES (glb « dessine » de bibliotheque-5) : un materiau de
+		// (07/12/2026) LES PLAQUES DE FEUILLES (glb « dessine » de la bibliotheque) : un materiau de
 		// feuillage glTF en MASK porte sa texture (la feuille dans l'alpha) et son seuil ; les materiaux toon du
-		// feuillage (dessine, sans encre, regions) les reprennent : SetAlbedoMap + SetDecoupeAlpha (meme seuil dans le
+		// feuillage (dessine, sans encre, regions) les reprennent : SetAlbedoMap + SetAlphaCutout (meme seuil dans le
 		// rendu, l'encre et l'ombre). Un seul texte de feuille attendu ; plusieurs : signale.
 		{
 			int32 imgMask = -1;
@@ -560,13 +560,13 @@ namespace {
 					}
 				}
 			}
-			// (rendu-dessine-3) mutation sans_plaques : le bloc ne s'arme pas (feuillage toon plein) ; C3 doit chuter.
+			// mutation sans_plaques : le bloc ne s'arme pas (feuillage toon plein) ; C3 doit chuter.
 			if (imgMask >= 0 && (uint32)imgMask < pbr.textures.Size() && !Mut("sans_plaques")) {
 				const NkTexHandle tf = pbr.textures[(uint32)imgMask];
 				NkMaterial *const fm[3] = {feuil, feuilSans, rgF};
 				for (int k = 0; k < 3; ++k) {
 					fm[k]->SetAlbedoMap(tf);
-					fm[k]->SetDecoupeAlpha(seuilMask);
+					fm[k]->SetAlphaCutout(seuilMask);
 					fm[k]->SetCastShadowAlphaTest(true);
 				}
 				printf("feuilles en plaques : image %d, decoupe alpha %.2f%s\n", imgMask, seuilMask,
@@ -780,15 +780,15 @@ namespace {
 		if (!c4)
 			rouge = 2;
 
-		// ── (07/12/2026, rendu-dessine-2) D, M et la planche des trois styles (criteres ecrits avant le code,
+		// ── (07/12/2026) D, M et la planche des trois styles (criteres ecrits avant le code,
 		// ETAT_rendu-dessine-2.md). L'arbre SANS encre (mode 2) : seuls les aplats sont juges.
 		{
 			const NkPostConfig ppAvant = b.r->GetConfig().postProcess;
 			NkPostConfig ppD = ppAvant;
-			ppD.styleRendu = NkStyleRendu::NK_StyleRendu_Dessine;
+			ppD.renderLook = NkRenderLook::NK_RenderLook_Drawn;
 			NkPostConfig ppP = ppAvant;
-			ppP.styleRendu = NkStyleRendu::NK_StyleRendu_Personnalise;
-			ppP.courbe = NkOperateurTons::NK_OperateurTons_Neutre;
+			ppP.renderLook = NkRenderLook::NK_RenderLook_Custom;
+			ppP.curve = NkToneOperator::NK_ToneOperator_Neutral;
 			ppP.exposure = 1.3f;
 			ppP.contrast = 1.15f;
 			ppP.saturation = 1.2f;
@@ -799,11 +799,11 @@ namespace {
 			ok = ok && Rendre(b, ctx, Appels(2), Dp);
 			b.r->SetPostConfig(ppAvant);
 			// M : le Realiste, et ces deux materiaux a COULEURS EXACTES (mutation sans_exacte : l'option non posee).
-			feuilSans->SetCouleursExactes(!Mut("sans_exacte"));
-			ecorceSans->SetCouleursExactes(!Mut("sans_exacte"));
+			feuilSans->SetExactColors(!Mut("sans_exacte"));
+			ecorceSans->SetExactColors(!Mut("sans_exacte"));
 			ok = ok && Rendre(b, ctx, Appels(2), Dm);
-			feuilSans->SetCouleursExactes(false);
-			ecorceSans->SetCouleursExactes(false);
+			feuilSans->SetExactColors(false);
+			ecorceSans->SetExactColors(false);
 			Image Dr;
 			ok = ok && Rendre(b, ctx, Appels(2), Dr); // le Realiste de nouveau : rien ne doit rester
 			if (!ok) {
@@ -939,7 +939,7 @@ namespace {
 		NkMaterial *const plaques[3] = {feuille, feuilleSansEncre, feuillePleine};
 		for (int k = 0; k < 3; ++k) {
 			plaques[k]->SetAlbedoMap(tf);
-			plaques[k]->SetDecoupeAlpha(Mut("sans_decoupe") ? 0.f : 0.5f);
+			plaques[k]->SetAlphaCutout(Mut("sans_decoupe") ? 0.f : 0.5f);
 		}
 		feuille->SetCastShadowAlphaTest(true);
 		feuilleSansEncre->SetCastShadowAlphaTest(!Mut("ombre_pleine"));
@@ -1071,7 +1071,7 @@ namespace {
 } // namespace
 
 namespace {
-	// ── SCENE STYLES (07/12/2026, rendu-dessine-2) : P (courbes et reglages du Personnalise) et L (lumieres) ──────
+	// ── SCENE STYLES (07/12/2026) : P (courbes et reglages du Personnalise) et L (lumieres) ──────
 	// Six plaques cote a cote. P : aplats toon d'une couleur sous une lumiere de face de couleur (2, 2, 2) : la HDR vaut
 	// 2 x couleur (le toon a palette n'a ni intensite ni ambiance) ; chaque sortie est comparee a la formule du
 	// nuanceur, recalculee ici. L : plaques PBR, courbe aucune, sortie decodee en lineaire.
@@ -1199,12 +1199,12 @@ namespace {
 			c.lights.PushBack(l);
 			struct Cas {
 					const char *nom;
-					NkStyleRendu style;
+					NkRenderLook style;
 					int code;
 					float32 expo, ct, sat;
 			};
-			const NkStyleRendu R = NkStyleRendu::NK_StyleRendu_Realiste, P = NkStyleRendu::NK_StyleRendu_Personnalise,
-							   D = NkStyleRendu::NK_StyleRendu_Dessine;
+			const NkRenderLook R = NkRenderLook::NK_RenderLook_Realistic, P = NkRenderLook::NK_RenderLook_Custom,
+							   D = NkRenderLook::NK_RenderLook_Drawn;
 			const Cas cas[10] = {{"Realiste (ACES)", R, 0, 1.f, 1.f, 1.f},	{"Perso ACES", P, 0, 1.f, 1.f, 1.f},
 								 {"Perso neutre", P, 1, 1.f, 1.f, 1.f},		{"Perso Reinhard", P, 2, 1.f, 1.f, 1.f},
 								 {"Perso aucune", P, 3, 1.f, 1.f, 1.f},		{"Perso aucune expo 2", P, 3, 2.f, 1.f, 1.f},
@@ -1215,8 +1215,8 @@ namespace {
 			float32 lin1[kPlaques][3] = {}, lin2[kPlaques][3] = {};
 			for (int i = 0; i < 10; ++i) {
 				NkPostConfig pp = ppAvant;
-				pp.styleRendu = cas[i].style;
-				pp.courbe = (NkOperateurTons)(cas[i].code < 4 ? cas[i].code : 0);
+				pp.renderLook = cas[i].style;
+				pp.curve = (NkToneOperator)(cas[i].code < 4 ? cas[i].code : 0);
 				pp.exposure = cas[i].expo;
 				pp.contrast = cas[i].ct;
 				pp.saturation = cas[i].sat;
@@ -1267,8 +1267,8 @@ namespace {
 		// ── L : lumieres sur des plaques PBR (albedo 0,5), Personnalise courbe aucune, sortie decodee en lineaire ──
 		{
 			NkPostConfig pp = ppAvant;
-			pp.styleRendu = NkStyleRendu::NK_StyleRendu_Personnalise;
-			pp.courbe = NkOperateurTons::NK_OperateurTons_Aucune;
+			pp.renderLook = NkRenderLook::NK_RenderLook_Custom;
+			pp.curve = NkToneOperator::NK_ToneOperator_None;
 			pp.exposure = 1.f;
 			b.r->SetPostConfig(pp);
 			NkMaterial *clair = NkMaterial::Create(b.mats, NkMaterialType::NK_MaterialType_PBR_Metallic);
@@ -1290,7 +1290,7 @@ namespace {
 				Placer(k, k < 3 ? clair : sombre, dcs);
 				dcs[dcs.Size() - 1].mesh = b.meshes->GetCube();
 				dcs[dcs.Size() - 1].transform[2][2] = 0.05f;
-				// (07/12, rendu-dessine-3) L'ALBEDO DU PBR EN RASTER VIENT DU DRAW CALL, pas de l'instance. Mesure (essai2
+				// (07/12) L'ALBEDO DU PBR EN RASTER VIENT DU DRAW CALL, pas de l'instance. Mesure (essai2
 				// de -2) : 0,8 et 0,3 donnaient tous deux 0,1113 = albedo 1 (0,4 x 0,866 / pi). Code : pbr.frag.nksl lit
 				// albedo = texture x vColor, vColor = couleur de sommet x uObj.tint (= dc.tint) ; uMat.albedo n'y est lu
 				// nulle part (choix ecrit dans pbr.frag.nksl, « albedo, metallic et roughness RESTENT sur uObj » :
@@ -1377,17 +1377,17 @@ int main(int argc, char **argv) {
 	(void)argv;
 	gMutation = EnvS("NK_RD_MUTATION", "");
 	const char *envApi = getenv("NK_RD_API");
-	NkGraphicsApi api = NkGraphicsApi::NK_GFX_API_DX11;
+	NkGraphicsApi api = NkGraphicsApi::NK_GraphicsApi_DX11;
 	const char *nomApi = "dx11";
 	if (envApi && envApi[0]) {
 		if (strcmp(envApi, "gl") == 0) {
-			api = NkGraphicsApi::NK_GFX_API_OPENGL;
+			api = NkGraphicsApi::NK_GraphicsApi_OpenGL;
 			nomApi = "gl";
 		} else if (strcmp(envApi, "vk") == 0) {
-			api = NkGraphicsApi::NK_GFX_API_VULKAN;
+			api = NkGraphicsApi::NK_GraphicsApi_Vulkan;
 			nomApi = "vk";
 		} else if (strcmp(envApi, "dx12") == 0) {
-			api = NkGraphicsApi::NK_GFX_API_DX12;
+			api = NkGraphicsApi::NK_GraphicsApi_DX12;
 			nomApi = "dx12";
 		} else if (strcmp(envApi, "dx11") != 0) {
 			printf("[ECHEC] NK_RD_API inconnu : %s (dx11|dx12|gl|vk)\n", envApi);
@@ -1465,7 +1465,7 @@ int main(int argc, char **argv) {
 	int rouge = 0;
 	rouge |= SceneArbre(b);
 	rouge |= SceneFeuilles(b);
-	rouge |= SceneStyles(b); // (07/12/2026, rendu-dessine-2)
+	rouge |= SceneStyles(b); // (07/12/2026)
 
 	NkRenderer::Destroy(r);
 	NkDeviceFactory::Destroy(device);

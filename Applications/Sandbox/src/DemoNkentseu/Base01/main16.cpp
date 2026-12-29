@@ -15,7 +15,7 @@ namespace {
 
 // Change this macro from the build-system if you want another backend.
 #ifndef NK_SANDBOX_CONTEXT_API
-#define NK_SANDBOX_CONTEXT_API nkentseu::NkGraphicsApi::NK_GFX_API_OPENGL
+#define NK_SANDBOX_CONTEXT_API nkentseu::NkGraphicsApi::NK_GraphicsApi_OpenGL
 #endif
 
 	NkContextConfig BuildContextConfig(NkGraphicsApi api) {
@@ -43,7 +43,7 @@ namespace {
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
 		// Optional: full PIXELFORMATDESCRIPTOR control on Win32.
 		// Set useCustomDescriptor=false to fallback to generic defaults above.
-		if (api == NkGraphicsApi::NK_GFX_API_OPENGL) {
+		if (api == NkGraphicsApi::NK_GraphicsApi_OpenGL) {
 			cfg.win32PixelFormat.useCustomDescriptor = true;
 			cfg.win32PixelFormat.drawToWindow = true;
 			cfg.win32PixelFormat.supportOpenGL = true;
@@ -69,11 +69,11 @@ namespace {
 
 	void LogBackendBootstrap(NkGraphicsApi api, const NkSurfaceDesc &surface) {
 		switch (api) {
-			case NkGraphicsApi::NK_GFX_API_OPENGL:
+			case NkGraphicsApi::NK_GraphicsApi_OpenGL:
 				logger.Info("[main16] OpenGL: create native context, then load procs.");
 				break;
 
-			case NkGraphicsApi::NK_GFX_API_VULKAN:
+			case NkGraphicsApi::NK_GraphicsApi_Vulkan:
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
 				logger.Info("[main16] Vulkan surface (Win32): VkWin32SurfaceCreateInfoKHR(hinstance, hwnd).");
 #elif defined(NKENTSEU_WINDOWING_XCB)
@@ -99,11 +99,11 @@ namespace {
 				logger.Info("[main16] DirectX12: create DXGI swapchain + command queues from HWND.");
 				break;
 
-			case NkGraphicsApi::NK_GFX_API_METAL:
+			case NkGraphicsApi::NK_GraphicsApi_Metal:
 				logger.Info("[main16] Metal: create device/command queue from view + CAMetalLayer.");
 				break;
 
-			case NkGraphicsApi::NK_GFX_API_SOFTWARE:
+			case NkGraphicsApi::NK_GraphicsApi_Software:
 				logger.Info("[main16] Software: create CPU framebuffer using surface dimensions.");
 				break;
 
@@ -164,7 +164,7 @@ int nkmain(const nkentseu::NkEntryState &) {
 	LogBackendBootstrap(backendApi, context.surface);
 
 	// 5) OpenGL-only: make current + load procedures (GLAD-like flow).
-	if (backendApi == NkGraphicsApi::NK_GFX_API_OPENGL) {
+	if (backendApi == NkGraphicsApi::NK_GraphicsApi_OpenGL) {
 		if (!NkContextMakeCurrent(context)) {
 			logger.Error("[main16] MakeCurrent failed: {0}", context.lastError.ToString());
 			NkContextDestroy(context);
@@ -191,7 +191,7 @@ int nkmain(const nkentseu::NkEntryState &) {
 			}
 		}
 
-		if (backendApi == NkGraphicsApi::NK_GFX_API_OPENGL) {
+		if (backendApi == NkGraphicsApi::NK_GraphicsApi_OpenGL) {
 			NkContextSwapBuffers(context);
 		}
 	}

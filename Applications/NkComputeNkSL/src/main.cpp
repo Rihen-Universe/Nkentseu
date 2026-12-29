@@ -82,7 +82,7 @@ static bool RunOn(NkGraphicsApi api) {
 	NkSLCompileResult glo;
 	NkShaderDesc sd;
 	sd.debugName = "vecadd";
-	if (api == NkGraphicsApi::NK_GFX_API_DX11 || api == NkGraphicsApi::NK_GFX_API_DX12) {
+	if (api == NkGraphicsApi::NK_GraphicsApi_DX11 || api == NkGraphicsApi::NK_GraphicsApi_DX12) {
 		// SM5.0 pour les deux : dxc (SM6) est souvent indispo -> le device retombe sur
 		// fxc (cs_5_1) qui compile le HLSL SM5. (SM6 via dxc = amélioration future.)
 		const uint32 sm = 50u;
@@ -93,7 +93,7 @@ static bool RunOn(NkGraphicsApi api) {
 			return false;
 		}
 		sd.AddHLSL(NkShaderStage::NK_SLStage_Compute, hl.source.CStr(), "main");
-	} else if (api == NkGraphicsApi::NK_GFX_API_VULKAN) {
+	} else if (api == NkGraphicsApi::NK_GraphicsApi_Vulkan) {
 		sp = NkShaderConverter::GlslToSpirv(gl.source, NkSLStage::NK_SLStage_Compute, "vecadd");
 		if (!sp.success) {
 			printf("  GLSL->SPIRV KO: %s\n", sp.errors.CStr());
@@ -101,7 +101,7 @@ static bool RunOn(NkGraphicsApi api) {
 			return false;
 		}
 		sd.AddSPIRV(NkShaderStage::NK_SLStage_Compute, sp.binary.Data(), (uint64)sp.binary.Size());
-	} else if (api == NkGraphicsApi::NK_GFX_API_OPENGL) {
+	} else if (api == NkGraphicsApi::NK_GraphicsApi_OpenGL) {
 		// OpenGL : NkSL -> GLSL OpenGL (bindings aplatis), donné directement au device.
 		glo = slc.Compile(NkString(kVecAdd), NkSLStage::NK_SLStage_Compute, NkSLTarget::NK_SLTarget_GLSL);
 		if (!glo.success) {
@@ -245,10 +245,10 @@ int main(int argc, char **argv) {
 			NkGraphicsApi api;
 			const char *name;
 	} backs[] = {
-		{NkGraphicsApi::NK_GFX_API_DX11, "DX11"},
-		{NkGraphicsApi::NK_GFX_API_VULKAN, "Vulkan"},
-		{NkGraphicsApi::NK_GFX_API_OPENGL, "OpenGL"},
-		{NkGraphicsApi::NK_GFX_API_DX12, "DX12"}, // en dernier (crash queue à fixer)
+		{NkGraphicsApi::NK_GraphicsApi_DX11, "DX11"},
+		{NkGraphicsApi::NK_GraphicsApi_Vulkan, "Vulkan"},
+		{NkGraphicsApi::NK_GraphicsApi_OpenGL, "OpenGL"},
+		{NkGraphicsApi::NK_GraphicsApi_DX12, "DX12"}, // en dernier (crash queue à fixer)
 	};
 
 	int okCount = 0, tried = 0;

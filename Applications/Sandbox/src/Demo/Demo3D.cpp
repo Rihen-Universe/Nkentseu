@@ -4098,7 +4098,7 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 				[st](NkMouseWheelVerticalEvent *e) { st->wheelAccum += e->GetDeltaY(); });
 			// Clic GAUCHE -> demande de sélection (ray-pick, traité dans Demo3D_Frame).
 			NkEvents().AddEventCallback<NkMouseButtonPressEvent>([st](NkMouseButtonPressEvent *e) {
-				if (e->GetButton() == NkMouseButton::NK_MB_LEFT) {
+				if (e->GetButton() == NkMouseButton::NK_MouseButton_Left) {
 					st->pickPending = true;
 					st->pickX = e->GetX();
 					st->pickY = e->GetY();
@@ -4107,11 +4107,11 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 				// (raycast sur la surface visible, repli sur le plan du sol y=0). Le clic
 				// droit SEUL reste libre (regard de la caméra fly).
 				// Clic DROIT pendant une operation MODALE : annulation (convention Blender).
-				if (e->GetButton() == NkMouseButton::NK_MB_RIGHT && st->modalOp != 0 &&
-					!(NkInput.IsKeyDown(NkKey::NK_LSHIFT) || NkInput.IsKeyDown(NkKey::NK_RSHIFT)))
+				if (e->GetButton() == NkMouseButton::NK_MouseButton_Right && st->modalOp != 0 &&
+					!(NkInput.IsKeyDown(NkKey::NK_Key_Left_Shift) || NkInput.IsKeyDown(NkKey::NK_Key_Right_Shift)))
 					st->modalCancelPending = true;
-				if (e->GetButton() == NkMouseButton::NK_MB_RIGHT &&
-					(NkInput.IsKeyDown(NkKey::NK_LSHIFT) || NkInput.IsKeyDown(NkKey::NK_RSHIFT))) {
+				if (e->GetButton() == NkMouseButton::NK_MouseButton_Right &&
+					(NkInput.IsKeyDown(NkKey::NK_Key_Left_Shift) || NkInput.IsKeyDown(NkKey::NK_Key_Right_Shift))) {
 					st->cursorPlacePending = true;
 					st->cursorPX = (float32)e->GetX();
 					st->cursorPY = (float32)e->GetY();
@@ -4120,7 +4120,7 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 			// F : bascule caméra ÉDITEUR (orbit) <-> SIMULATION (fly). En EDIT MODE, F crée
 			// une face (n-gon) depuis la sélection -> ne pas basculer la caméra.
 			NkEvents().AddEventCallback<NkKeyPressEvent>([st](NkKeyPressEvent *e) {
-				if (e->GetKey() == NkKey::NK_F && !st->editMode) {
+				if (e->GetKey() == NkKey::NK_Key_F && !st->editMode) {
 					st->useSimCam = !st->useSimCam;
 					logger.Info("[Demo3D] Camera = {0}\n", st->useSimCam
 															   ? "SIMULATION (fly: WASD+clic droit)"
@@ -4132,7 +4132,7 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 			// la caméra orbit/fly et la voiture roule sur son erre. La bascule n'existe
 			// que si la sonde est active — sans elle, H reste libre.
 			NkEvents().AddEventCallback<NkKeyPressEvent>([st](NkKeyPressEvent *e) {
-				if (e->GetKey() == NkKey::NK_H && st->veh && !st->editMode) {
+				if (e->GetKey() == NkKey::NK_Key_H && st->veh && !st->editMode) {
 					st->vehDrive = !st->vehDrive;
 					st->vehCamInit = false; // la caméra se replace sans glisser depuis l'ancienne pose
 					logger.Info("[Demo3D] Vehicule = {0}\n",
@@ -4147,10 +4147,10 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 				const NkVec3f t = c.GetTarget();
 				const float32 d = c.GetDistance();
 				const float32 P = 1.55f; // ~90° (clamp pitch)
-				const bool ctrl = NkInput.IsKeyDown(NkKey::NK_LCTRL) || NkInput.IsKeyDown(NkKey::NK_RCTRL);
+				const bool ctrl = NkInput.IsKeyDown(NkKey::NK_Key_Left_Ctrl) || NkInput.IsKeyDown(NkKey::NK_Key_Right_Ctrl);
 				const NkKey k = e->GetKey();
 				bool axisView = false;
-				if (k == NkKey::NK_NUMPAD_1) {
+				if (k == NkKey::NK_Key_Numpad_1) {
 					axisView = true;
 					if (!ctrl) {
 						c.SetCenter(t, d, 1.5708f, 0.f);
@@ -4159,7 +4159,7 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 						c.SetCenter(t, d, -1.5708f, 0.f);
 						logger.Info("[Demo3D] Vue BACK (ortho)\n");
 					}
-				} else if (k == NkKey::NK_NUMPAD_3) {
+				} else if (k == NkKey::NK_Key_Numpad_3) {
 					axisView = true;
 					if (!ctrl) {
 						c.SetCenter(t, d, 0.f, 0.f);
@@ -4168,7 +4168,7 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 						c.SetCenter(t, d, 3.1416f, 0.f);
 						logger.Info("[Demo3D] Vue LEFT (ortho)\n");
 					}
-				} else if (k == NkKey::NK_NUMPAD_7) {
+				} else if (k == NkKey::NK_Key_Numpad_7) {
 					axisView = true;
 					if (!ctrl) {
 						c.SetCenter(t, d, 0.f, P);
@@ -4177,30 +4177,30 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 						c.SetCenter(t, d, 0.f, -P);
 						logger.Info("[Demo3D] Vue BOTTOM (ortho)\n");
 					}
-				} else if (k == NkKey::NK_NUMPAD_5) {
+				} else if (k == NkKey::NK_Key_Numpad_5) {
 					st->orthoView = !st->orthoView;
 					logger.Info("[Demo3D] Projection = {0}\n", st->orthoView ? "ORTHO" : "PERSPECTIVE");
 				} // pavé 5 = toggle ortho/persp
 				// ── NK_GI_TEST : pilotage du mur rouge et A/B de l'indirect ──────
 				// Touches actives UNIQUEMENT sous l'override, pour ne rien voler au
 				// keymap habituel de la démo.
-				else if (st->giTest && (k == NkKey::NK_NUMPAD_4 || k == NkKey::NK_NUMPAD_6 ||
-										k == NkKey::NK_NUMPAD_8 || k == NkKey::NK_NUMPAD_2)) {
+				else if (st->giTest && (k == NkKey::NK_Key_Numpad_4 || k == NkKey::NK_Key_Numpad_6 ||
+										k == NkKey::NK_Key_Numpad_8 || k == NkKey::NK_Key_Numpad_2)) {
 					const float32 step = 0.35f;
-					if (k == NkKey::NK_NUMPAD_4)
+					if (k == NkKey::NK_Key_Numpad_4)
 						st->giWallOffset.x -= step;
-					else if (k == NkKey::NK_NUMPAD_6)
+					else if (k == NkKey::NK_Key_Numpad_6)
 						st->giWallOffset.x += step;
-					else if (k == NkKey::NK_NUMPAD_8)
+					else if (k == NkKey::NK_Key_Numpad_8)
 						st->giWallOffset.z -= step;
 					else
 						st->giWallOffset.z += step;
 					st->giDirty = true; // le GI est recalculé : l'indirect SUIT le mur
-				} else if (st->giTest && k == NkKey::NK_NUMPAD_0) {
+				} else if (st->giTest && k == NkKey::NK_Key_Numpad_0) {
 					st->giOn = !st->giOn;
 					st->giDirty = true;
 					logger.Info("[Demo3D] GI {0}\n", st->giOn ? "ON" : "OFF");
-				} else if (st->giTest && k == NkKey::NK_NUMPAD_9) {
+				} else if (st->giTest && k == NkKey::NK_Key_Numpad_9) {
 					st->giAuto = !st->giAuto;
 					logger.Info("[Demo3D] va-et-vient auto du mur : {0}\n", st->giAuto ? "ON" : "OFF");
 				}
@@ -4212,7 +4212,7 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 			//   V=VSync
 			NkEvents().AddEventCallback<NkKeyPressEvent>([renderer, st](NkKeyPressEvent *e) {
 				const NkKey k = e->GetKey();
-				if (k == NkKey::NK_V) {
+				if (k == NkKey::NK_Key_V) {
 					static bool vsync = true;
 					vsync = !vsync;
 					renderer->SetVSync(vsync);
@@ -4222,10 +4222,10 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 					// Z (hors drag, SANS Alt) = cycle mode d'affichage façon Blender :
 					// RENDERED -> SOLID -> WIREFRAME. (En drag, Z = verrou d'axe ;
 					// Alt+Z = toggle X-ray en Edit Mode, géré dans le keymap.)
-					const bool altHeld = NkInput.IsKeyDown(NkKey::NK_LALT) || NkInput.IsKeyDown(NkKey::NK_RALT);
-					const bool ctrlHeld = NkInput.IsKeyDown(NkKey::NK_LCTRL) || NkInput.IsKeyDown(NkKey::NK_RCTRL);
+					const bool altHeld = NkInput.IsKeyDown(NkKey::NK_Key_Left_Alt) || NkInput.IsKeyDown(NkKey::NK_Key_Right_Alt);
+					const bool ctrlHeld = NkInput.IsKeyDown(NkKey::NK_Key_Left_Ctrl) || NkInput.IsKeyDown(NkKey::NK_Key_Right_Ctrl);
 					// !ctrl : Ctrl+Z est réservé à l'UNDO en edit mode (ne pas cycler l'affichage).
-					if (k == NkKey::NK_Z && !altHeld && !ctrlHeld && !st->gizmo.IsDragging() &&
+					if (k == NkKey::NK_Key_Z && !altHeld && !ctrlHeld && !st->gizmo.IsDragging() &&
 						!st->editGizmo.IsDragging()) {
 						st->shadingMode = (st->shadingMode + 1) % 6;
 						const char *sm[6] = {"RENDERED", "SOLID", "WIREFRAME", "NORMAL", "UV", "AO"};
@@ -4237,14 +4237,14 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 					}
 					// B : cycle la SOURCE DE COULEUR en edit/unlit (façon "Color" du mode
 					// Solid de Blender) : MATERIAL -> GRIS -> CUSTOM.
-					if (k == NkKey::NK_B) {
+					if (k == NkKey::NK_Key_B) {
 						st->unlitColorMode = (st->unlitColorMode + 1) % 3;
 						const char *cm[3] = {"MATERIAL", "GRIS", "CUSTOM"};
 						logger.Info("[Demo3D] Couleur unlit/edit = {0}\n", cm[st->unlitColorMode]);
 					}
 					// M : cycle le preset MatCap (effet en mode SOLID/WIREFRAME).
 					// En EDIT MODE, M = Merge (soudure) -> ne pas cycler le matcap.
-					if (k == NkKey::NK_M && !st->editMode) {
+					if (k == NkKey::NK_Key_M && !st->editMode) {
 						r3d->SetMatcap(r3d->Matcap() + 1);
 						// Nom lu dans NkMatcapLibrary : source unique, pas de liste dupliquee
 						// ici qui se desynchroniserait du contenu reel de l'atlas.
@@ -4253,35 +4253,35 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 									(int32)renderer::NkRender3D::kMatcapCount);
 					}
 					auto &g = r3d->GetInfiniteGridParams();
-					if (k == NkKey::NK_F1) {
+					if (k == NkKey::NK_Key_F1) {
 						bool on = !r3d->IsInfiniteGridEnabled();
 						r3d->SetInfiniteGridEnabled(on);
 						logger.Info("[Demo3D] Grille = {0}\n", on);
 					}
-					if (k == NkKey::NK_F2) {
+					if (k == NkKey::NK_Key_F2) {
 						g.showMinor = !g.showMinor;
 						logger.Info("[Demo3D] Grille internes = {0}\n", g.showMinor);
 					}
-					if (k == NkKey::NK_F3) {
+					if (k == NkKey::NK_Key_F3) {
 						g.showMajor = !g.showMajor;
 						logger.Info("[Demo3D] Grille majeures = {0}\n", g.showMajor);
 					}
-					if (k == NkKey::NK_F4) {
+					if (k == NkKey::NK_Key_F4) {
 						g.showAxes = !g.showAxes;
 						logger.Info("[Demo3D] Grille axes = {0}\n", g.showAxes);
 					}
-					if (k == NkKey::NK_F11) {
+					if (k == NkKey::NK_Key_F11) {
 						g.cellColor.w = NkMax(0.0f, g.cellColor.w - 0.05f);
 						logger.Info("[Demo3D] Opacite plan = {0}\n", g.cellColor.w);
 					}
-					if (k == NkKey::NK_F12) {
+					if (k == NkKey::NK_Key_F12) {
 						g.cellColor.w = NkMin(1.0f, g.cellColor.w + 0.05f);
 						logger.Info("[Demo3D] Opacite plan = {0}\n", g.cellColor.w);
 					}
 					// F5/F6 = sauver/charger la SESSION d'édition -> ne marchent qu'en EDIT MODE.
-					if ((k == NkKey::NK_F5 || k == NkKey::NK_F6) && !st->editMode)
+					if ((k == NkKey::NK_Key_F5 || k == NkKey::NK_Key_F6) && !st->editMode)
 						logger.Info("[Demo3D] {0} : entre d'abord en EDIT MODE (Tab) sur un objet selectionne\n",
-									k == NkKey::NK_F5 ? "F5 (sauver session)" : "F6 (charger session)");
+									k == NkKey::NK_Key_F5 ? "F5 (sauver session)" : "F6 (charger session)");
 				}
 			});
 			// ── KEYMAP GIZMO façon Blender ────────────────────────────────────────
@@ -4291,15 +4291,15 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 			//   (pendant un drag : X/Y/Z = verrou d'axe, Ctrl = snap)
 			NkEvents().AddEventCallback<NkKeyPressEvent>([st](NkKeyPressEvent *e) {
 				const NkKey k = e->GetKey();
-				const bool alt = NkInput.IsKeyDown(NkKey::NK_LALT) || NkInput.IsKeyDown(NkKey::NK_RALT);
+				const bool alt = NkInput.IsKeyDown(NkKey::NK_Key_Left_Alt) || NkInput.IsKeyDown(NkKey::NK_Key_Right_Alt);
 				const char *mn[4] = {"TRANSLATE", "ROTATE", "SCALE", "COMBINE (T+R+S)"};
 				using GZ = renderer::NkGizmo3D;
 				// SHIFT+TAB : bascule l'AIMANTATION, comme Blender — et comme lui, Ctrl
 				// l'INVERSE ensuite le temps d'un geste. Testé AVANT le TAB nu, sinon la
 				// combinaison entrerait en mode édition. Réglée sur les DEUX gizmos : une
 				// aimantation qui ne vaudrait que dans un mode serait pire qu'aucune.
-				if (k == NkKey::NK_TAB &&
-					(NkInput.IsKeyDown(NkKey::NK_LSHIFT) || NkInput.IsKeyDown(NkKey::NK_RSHIFT))) {
+				if (k == NkKey::NK_Key_Tab &&
+					(NkInput.IsKeyDown(NkKey::NK_Key_Left_Shift) || NkInput.IsKeyDown(NkKey::NK_Key_Right_Shift))) {
 					const bool on = !st->gizmo.IsSnapEnabled();
 					st->gizmo.SetSnapEnabled(on);
 					st->editGizmo.SetSnapEnabled(on);
@@ -4310,18 +4310,18 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 				}
 				// TAB : bascule OBJET <-> EDIT MODE. Traité côté frame (accès meshSys pour
 				// cloner le mesh de l'objet sélectionné). Façon Blender.
-				if (k == NkKey::NK_TAB) {
+				if (k == NkKey::NK_Key_Tab) {
 					st->editTogglePending = true;
 					return;
 				}
-				const bool shiftG = NkInput.IsKeyDown(NkKey::NK_LSHIFT) || NkInput.IsKeyDown(NkKey::NK_RSHIFT);
+				const bool shiftG = NkInput.IsKeyDown(NkKey::NK_Key_Left_Shift) || NkInput.IsKeyDown(NkKey::NK_Key_Right_Shift);
 				// ── OMBRAGE FLAT / SMOOTH (Blender : menu Object > Shade Flat/Smooth, ou
 				//    Mesh > Shading en Edit Mode). Blender n'a PAS de raccourci direct : on
 				//    prend Shift+S = SMOOTH et Shift+F = FLAT (S et F seules restent l'échelle
 				//    et « créer une face »). Traité côté frame (accès meshSys pour resync).
 				// !alt : Shift+ALT+S est reserve a TO SPHERE (edition spherique, cf. plus bas)
 				// -> sans ce garde, l'ombrage smooth avalerait la combinaison.
-				if (shiftG && !alt && (k == NkKey::NK_S || k == NkKey::NK_F)) {
+				if (shiftG && !alt && (k == NkKey::NK_Key_S || k == NkKey::NK_Key_F)) {
 					if (!st->editMode) {
 						// LIMITE ASSUMÉE : hors édition, les objets partagent la MÊME primitive
 						// GPU — changer leur ombrage la modifierait pour tous. On passe donc par
@@ -4330,13 +4330,13 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 						logger.Info("[Demo3D] Ombrage : entre en EDIT MODE (Tab) sur l'objet, puis "
 									"Shift+S (smooth) / Shift+F (flat)\n");
 					} else
-						st->editShadePending = (k == NkKey::NK_S) ? 1 : 2;
+						st->editShadePending = (k == NkKey::NK_Key_S) ? 1 : 2;
 					return;
 				}
 				// ── POINT DE PIVOT (Blender : touche `.`) — cycle les 5 modes ────────
 				//    Alt+`.` = remet le CURSEUR 3D à l'origine du monde.
 				//    (Le placement du curseur 3D = Shift + clic DROIT, cf. callback souris.)
-				if (k == NkKey::NK_PERIOD) {
+				if (k == NkKey::NK_Key_Period) {
 					if (alt) {
 						st->cursor3D = {0.f, 0.f, 0.f};
 						logger.Info("[Demo3D] Curseur 3D remis a l'origine\n");
@@ -4354,10 +4354,10 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 					// 1/2/3 = mode SEUL (vertex/arête/face) ; Shift+1/2/3 = COMBINER (toggle),
 					// façon Blender (on peut avoir plusieurs modes actifs à la fois).
 					{
-						const bool shiftK = NkInput.IsKeyDown(NkKey::NK_LSHIFT) || NkInput.IsKeyDown(NkKey::NK_RSHIFT);
-						int32 bit = (k == NkKey::NK_NUM1)	? 1
-									: (k == NkKey::NK_NUM2) ? 2
-									: (k == NkKey::NK_NUM3) ? 4
+						const bool shiftK = NkInput.IsKeyDown(NkKey::NK_Key_Left_Shift) || NkInput.IsKeyDown(NkKey::NK_Key_Right_Shift);
+						int32 bit = (k == NkKey::NK_Key_Num_1)	? 1
+									: (k == NkKey::NK_Key_Num_2) ? 2
+									: (k == NkKey::NK_Key_Num_3) ? 4
 															: 0;
 						if (bit) {
 							if (shiftK)
@@ -4377,9 +4377,9 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 					// l'identique). B SEULE reste la sélection RECTANGLE : on intercepte donc
 					// AVANT elle, et on ajoute Alt+B / Alt+Shift+B pour régler les propriétés
 					// de l'outil (segments / largeur), à la place de la molette modale.
-					if (k == NkKey::NK_B) {
-						const bool shiftB = NkInput.IsKeyDown(NkKey::NK_LSHIFT) || NkInput.IsKeyDown(NkKey::NK_RSHIFT);
-						const bool ctrlB = NkInput.IsKeyDown(NkKey::NK_LCTRL) || NkInput.IsKeyDown(NkKey::NK_RCTRL);
+					if (k == NkKey::NK_Key_B) {
+						const bool shiftB = NkInput.IsKeyDown(NkKey::NK_Key_Left_Shift) || NkInput.IsKeyDown(NkKey::NK_Key_Right_Shift);
+						const bool ctrlB = NkInput.IsKeyDown(NkKey::NK_Key_Left_Ctrl) || NkInput.IsKeyDown(NkKey::NK_Key_Right_Ctrl);
 						if (ctrlB) {
 							// MODAL (façon Blender) : lance l'operation en APERCU ; la souris regle la
 							// largeur, la molette les segments, clic gauche confirme, Echap/clic droit annule.
@@ -4415,13 +4415,13 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 					// C = bascule le mode CERCLE (on « peint » en maintenant le clic ;
 					//     molette = rayon). Échap = quitte l'outil courant.
 					// (Le LASSO n'a pas de touche : Ctrl + glisser, comme dans Blender.)
-					if (k == NkKey::NK_B) {
+					if (k == NkKey::NK_Key_B) {
 						st->selTool = (st->selTool == 1) ? 0 : 1;
 						st->selDragging = false;
 						logger.Info("[Demo3D] Selection RECTANGLE : {0}\n", st->selTool == 1 ? "ARMEE (glisser)" : "off");
 						return;
 					}
-					if (k == NkKey::NK_C) {
+					if (k == NkKey::NK_Key_C) {
 						st->selTool = (st->selTool == 3) ? 0 : 3;
 						st->selDragging = false;
 						logger.Info("[Demo3D] Selection CERCLE : {0}\n",
@@ -4429,11 +4429,11 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 						return;
 					}
 					// Echap pendant une operation MODALE : annulation (retour a l'etat initial).
-					if (k == NkKey::NK_ESCAPE && st->modalOp != 0) {
+					if (k == NkKey::NK_Key_Escape && st->modalOp != 0) {
 						st->modalCancelPending = true;
 						return;
 					}
-					if (k == NkKey::NK_ESCAPE && st->selTool != 0) {
+					if (k == NkKey::NK_Key_Escape && st->selTool != 0) {
 						st->selTool = 0;
 						st->selDragging = false;
 						st->selLasso.Clear();
@@ -4441,7 +4441,7 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 						return;
 					}
 					// Alt+Z : toggle X-RAY (voir/sélectionner à travers le mesh), façon Blender.
-					if (k == NkKey::NK_Z && alt) {
+					if (k == NkKey::NK_Key_Z && alt) {
 						st->editXray = !st->editXray;
 						st->editOverlayDirty = true;
 						logger.Info("[Demo3D] X-ray = {0}\n", st->editXray);
@@ -4450,32 +4450,32 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 					// Ctrl+Z = ANNULER · Ctrl+Shift+Z / Ctrl+Y = RÉTABLIR (historique d'édition).
 					// Traité côté frame (accès meshSys pour resync). Façon Blender.
 					{
-						const bool ctrlZ = NkInput.IsKeyDown(NkKey::NK_LCTRL) || NkInput.IsKeyDown(NkKey::NK_RCTRL);
-						const bool shiftZ = NkInput.IsKeyDown(NkKey::NK_LSHIFT) || NkInput.IsKeyDown(NkKey::NK_RSHIFT);
-						if (ctrlZ && k == NkKey::NK_Z) {
+						const bool ctrlZ = NkInput.IsKeyDown(NkKey::NK_Key_Left_Ctrl) || NkInput.IsKeyDown(NkKey::NK_Key_Right_Ctrl);
+						const bool shiftZ = NkInput.IsKeyDown(NkKey::NK_Key_Left_Shift) || NkInput.IsKeyDown(NkKey::NK_Key_Right_Shift);
+						if (ctrlZ && k == NkKey::NK_Key_Z) {
 							if (shiftZ)
 								st->editRedoPending = true;
 							else
 								st->editUndoPending = true;
 							return;
 						}
-						if (ctrlZ && k == NkKey::NK_Y) {
+						if (ctrlZ && k == NkKey::NK_Key_Y) {
 							st->editRedoPending = true;
 							return;
 						}
 					}
 					// P : REJOUE le journal des commandes depuis le maillage de base (preuve que
 					// la couche de commandes est scriptable -> modificateurs + données IA).
-					if (k == NkKey::NK_P) {
+					if (k == NkKey::NK_Key_P) {
 						st->editReplayPending = true;
 						return;
 					}
 					// F5 / F6 : SAUVER / CHARGER la session (journal sérialisé sur disque).
-					if (k == NkKey::NK_F5) {
+					if (k == NkKey::NK_Key_F5) {
 						st->editSavePending = true;
 						return;
 					}
-					if (k == NkKey::NK_F6) {
+					if (k == NkKey::NK_Key_F6) {
 						st->editLoadPending = true;
 						return;
 					}
@@ -4483,13 +4483,13 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 					// · F10 = vider la pile. Le type courant est journalise a chaque
 					// changement : sans cela, avec 17 entrees, on ne saurait pas ce qu'on
 					// s'apprete a ajouter.
-					if (k == NkKey::NK_F7) {
+					if (k == NkKey::NK_Key_F7) {
 						st->editAddModPending = st->editModTypePick;
 						return;
 					}
-					if (k == NkKey::NK_F8 || k == NkKey::NK_F9) {
+					if (k == NkKey::NK_Key_F8 || k == NkKey::NK_Key_F9) {
 						const int32 last = (int32)renderer::NkModifierType::NK_ModifierType_Smooth_By_Angle;
-						st->editModTypePick += (k == NkKey::NK_F9) ? 1 : -1;
+						st->editModTypePick += (k == NkKey::NK_Key_F9) ? 1 : -1;
 						if (st->editModTypePick < 0)
 							st->editModTypePick = last;
 						if (st->editModTypePick > last)
@@ -4500,17 +4500,17 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 									renderer::NkModifierTypeName((renderer::NkModifierType)st->editModTypePick), np);
 						return;
 					}
-					if (k == NkKey::NK_F10) {
+					if (k == NkKey::NK_Key_F10) {
 						st->editClearModPending = true;
 						return;
 					}
 					// Réglage du modificateur ACTIF : ] augmente · [ diminue le param principal ·
 					// \ change de modificateur actif (Mirror=axe, Array=copies, Subsurf=niveaux).
-					if (k == NkKey::NK_RBRACKET) {
+					if (k == NkKey::NK_Key_Right_Bracket) {
 						st->editModAdjustPending = +1;
 						return;
 					}
-					if (k == NkKey::NK_LBRACKET) {
+					if (k == NkKey::NK_Key_Left_Bracket) {
 						st->editModAdjustPending = -1;
 						return;
 					}
@@ -4523,36 +4523,36 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 					//   Shift+Haut / Shift+Bas   monter / descendre dans la pile
 					//   Shift+E   activer/desactiver     Shift+D   dupliquer
 					//   Shift+Suppr  retirer             Shift+Entree  APPLIQUER (destructif)
-					if (k == NkKey::NK_BACKSLASH && shiftG) {
+					if (k == NkKey::NK_Key_Backslash && shiftG) {
 						st->editModParamCyclePending = true;
 						return;
 					}
-					if (shiftG && (k == NkKey::NK_UP || k == NkKey::NK_DOWN)) {
-						st->editModStackOp = (k == NkKey::NK_UP) ? 1 : 2;
+					if (shiftG && (k == NkKey::NK_Key_Up || k == NkKey::NK_Key_Down)) {
+						st->editModStackOp = (k == NkKey::NK_Key_Up) ? 1 : 2;
 						return;
 					}
-					if (shiftG && k == NkKey::NK_E) {
+					if (shiftG && k == NkKey::NK_Key_E) {
 						st->editModStackOp = 3;
 						return;
 					}
-					if (shiftG && k == NkKey::NK_D) {
+					if (shiftG && k == NkKey::NK_Key_D) {
 						st->editModStackOp = 4;
 						return;
 					}
-					if (shiftG && k == NkKey::NK_DELETE) {
+					if (shiftG && k == NkKey::NK_Key_Delete) {
 						st->editModStackOp = 5;
 						return;
 					}
-					if (shiftG && k == NkKey::NK_ENTER) {
+					if (shiftG && k == NkKey::NK_Key_Enter) {
 						st->editModStackOp = 6; // APPLIQUER : destructif, snapshot d'annulation pose
 						return;
 					}
-					if (k == NkKey::NK_BACKSLASH) {
+					if (k == NkKey::NK_Key_Backslash) {
 						st->editModCyclePending = true;
 						return;
 					}
 					// A / Alt+A : tout sélectionner / désélectionner (les VERTICES).
-					if (k == NkKey::NK_A) {
+					if (k == NkKey::NK_Key_A) {
 						const uint8 v = alt ? 0 : 1;
 						for (uint32 i = 0; i < (uint32)st->vertSel.Size(); i++)
 							st->vertSel[i] = v;
@@ -4562,11 +4562,11 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 					// Outils topologie (hors drag). Shift+touche = règle la PROPRIÉTÉ de l'outil
 					// (façon Blender) ; touche seule = applique.
 					if (!st->editGizmo.IsDragging()) {
-						const bool shiftK = NkInput.IsKeyDown(NkKey::NK_LSHIFT) || NkInput.IsKeyDown(NkKey::NK_RSHIFT);
-						const bool ctrlK = NkInput.IsKeyDown(NkKey::NK_LCTRL) || NkInput.IsKeyDown(NkKey::NK_RCTRL);
+						const bool shiftK = NkInput.IsKeyDown(NkKey::NK_Key_Left_Shift) || NkInput.IsKeyDown(NkKey::NK_Key_Right_Shift);
+						const bool ctrlK = NkInput.IsKeyDown(NkKey::NK_Key_Left_Ctrl) || NkInput.IsKeyDown(NkKey::NK_Key_Right_Ctrl);
 						// Ctrl+R = LOOP CUT (boucle d'arêtes) depuis l'arête sélectionnée.
 						// Ctrl+Shift+R = règle le NOMBRE de coupes (1..5), façon molette Blender.
-						if (k == NkKey::NK_R && ctrlK) {
+						if (k == NkKey::NK_Key_R && ctrlK) {
 							if (shiftK) {
 								st->loopCuts = (st->loopCuts % 5) + 1;
 								logger.Info("[Demo3D] Loop cut : {0} coupe(s)\n", st->loopCuts);
@@ -4574,7 +4574,7 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 								st->modalStartPending = 4; // MODAL : anneau previsualise au survol, molette = nb de coupes
 							return;
 						}
-						if (k == NkKey::NK_E) {
+						if (k == NkKey::NK_Key_E) {
 							if (shiftK) {
 								st->extrudeIndividual = !st->extrudeIndividual;
 								logger.Info("[Demo3D] Extrude = {0}\n",
@@ -4583,7 +4583,7 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 								st->modalStartPending = 6; // MODAL : la souris tire l'extrusion le long de la normale
 							return;
 						}
-						if (k == NkKey::NK_X) {
+						if (k == NkKey::NK_Key_X) {
 							// Ctrl+X = DISSOLVE contextuel (Blender) : fusionne au lieu de trouer.
 							// X seule reste « supprimer les faces » (déjà en place).
 							if (ctrlK)
@@ -4592,7 +4592,7 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 								st->editDeletePending = true;
 							return;
 						}
-						if (k == NkKey::NK_M) {
+						if (k == NkKey::NK_Key_M) {
 							if (shiftK) {
 								st->mergeMode = (st->mergeMode + 1) % 6; // 6 modes facon Blender
 								const char *mm[6] = {"CENTER", "FIRST", "LAST", "AT CURSOR", "COLLAPSE", "BY DISTANCE"};
@@ -4601,14 +4601,14 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 								st->editMergePending = true;
 							return;
 						}
-						if (k == NkKey::NK_F) {
+						if (k == NkKey::NK_Key_F) {
 							st->editMakeFacePending = true;
 							return;
 						}
 						// J = SPIN / RÉVOLUTION. Blender n'a PAS de raccourci par défaut pour
 						// Spin (menu Mesh > Spin) : on prend J, libre chez nous. Shift+J = pas,
 						// Alt+J = angle. Le centre est le CURSEUR 3D, comme dans Blender.
-						if (k == NkKey::NK_J) {
+						if (k == NkKey::NK_Key_J) {
 							if (shiftK) {
 								const int32 cyc[4] = {6, 12, 24, 32};
 								int32 i = 0;
@@ -4632,7 +4632,7 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 						// V = EDGE SPLIT (Blender met « rip » sur V ; V était libre chez nous,
 						// on y place la dé-soudure d'arêtes, qui en est la variante topologique).
 						// Shift+V = cycle l'écartement de la déchirure.
-						if (k == NkKey::NK_V) {
+						if (k == NkKey::NK_Key_V) {
 							if (shiftK) {
 								const float32 cyc[3] = {0.f, 0.15f, 0.35f};
 								int32 i = 0;
@@ -4648,7 +4648,7 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 						}
 						// I = INSET FACES (Blender à l'identique — I était libre chez nous).
 						// Shift+I = bascule INDIVIDUEL / RÉGION · Alt+I = cycle la profondeur.
-						if (k == NkKey::NK_I) {
+						if (k == NkKey::NK_Key_I) {
 							if (shiftK) {
 								st->insetIndividual = !st->insetIndividual;
 								logger.Info("[Demo3D] Inset = {0}\n", st->insetIndividual ? "INDIVIDUEL" : "REGION");
@@ -4671,11 +4671,11 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 						// l'ombrage smooth) : on decale donc sur Ctrl+Alt+S plutot que de
 						// casser un raccourci existant. Les deux passent par le MEME cadre
 						// modal que bevel/inset/loop cut : aucun code specifique.
-						if (k == NkKey::NK_S && alt && (shiftK || ctrlK)) {
+						if (k == NkKey::NK_Key_S && alt && (shiftK || ctrlK)) {
 							st->modalStartPending = shiftK ? 7 : 8;
 							return;
 						}
-						if (k == NkKey::NK_W) {
+						if (k == NkKey::NK_Key_W) {
 							if (shiftK) {
 								st->subdivCuts = (st->subdivCuts % 4) + 1;
 								logger.Info("[Demo3D] Subdiv coupes = {0}\n", st->subdivCuts);
@@ -4684,7 +4684,7 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 							return;
 						}
 						// K : arme le COUTEAU/BISECT (les 2 prochains clics tracent la ligne de coupe).
-						if (k == NkKey::NK_K) {
+						if (k == NkKey::NK_Key_K) {
 							st->knifeArmed = !st->knifeArmed;
 							st->knifeHasP0 = false;
 							logger.Info("[Demo3D] Couteau = {0}\n", st->knifeArmed ? "ARME (clic 2 points)" : "off");
@@ -4714,16 +4714,16 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 				if (lightActive && !alt) {
 					using LGZ = renderer::NkLightGizmo;
 					const renderer::NkLightDesc &SL = st->lights[st->lightSel];
-					if (k == NkKey::NK_G && !LGZ::CanTranslate(SL.type))
+					if (k == NkKey::NK_Key_G && !LGZ::CanTranslate(SL.type))
 						logger.Info("[Demo3D][LUMIERE] deplacement autorise, mais l'eclairage ne changera pas : "
 									"une directionnelle n'utilise que sa direction.\n");
-					if (k == NkKey::NK_R && !LGZ::CanRotate(SL.type))
+					if (k == NkKey::NK_Key_R && !LGZ::CanRotate(SL.type))
 						logger.Info("[Demo3D][LUMIERE] rotation autorisee, mais l'eclairage ne changera pas : "
 									"une ponctuelle rayonne dans toutes les directions.\n");
 					// L'echelle d'une lumiere ne l'agrandit pas : elle regle sa PORTEE
 					// (point/spot) ou ses DIMENSIONS (area). Le dire evite de chercher
 					// pourquoi le widget ne « grossit » pas comme un objet.
-					if (k == NkKey::NK_S) {
+					if (k == NkKey::NK_Key_S) {
 						const renderer::NkLightScaleMeaning sm = LGZ::ScaleMeaning(SL.type);
 						logger.Info("[Demo3D][LUMIERE] echelle -> {0}\n",
 									sm == renderer::NkLightScaleMeaning::NK_LightScaleMeaning_Range		  ? "portee"
@@ -4731,38 +4731,38 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 																				  : "aucun parametre (directionnelle)");
 					}
 				}
-				if (k == NkKey::NK_G) {
+				if (k == NkKey::NK_Key_G) {
 					if (alt)
 						G.ClearSelectedTranslate();
 					else
 						G.SetMode(GZ::MODE_TRANSLATE);
 				}
-				if (k == NkKey::NK_R) {
+				if (k == NkKey::NK_Key_R) {
 					if (alt)
 						G.ClearSelectedRotation();
 					else
 						G.SetMode(GZ::MODE_ROTATE);
 				}
-				if (k == NkKey::NK_S) {
+				if (k == NkKey::NK_Key_S) {
 					if (alt)
 						G.ClearSelectedScale();
 					else
 						G.SetMode(GZ::MODE_SCALE);
 				}
-				if (k == NkKey::NK_C)
+				if (k == NkKey::NK_Key_C)
 					G.SetMode(GZ::MODE_COMBINE);
-				if (k == NkKey::NK_A) {
+				if (k == NkKey::NK_Key_A) {
 					if (alt)
 						G.ClearSelection();
 					else
 						G.SelectAll();
 				}
-				if (k == NkKey::NK_COMMA) {
+				if (k == NkKey::NK_Key_Comma) {
 					G.CycleOrientation();
 					const char *o[3] = {"GLOBAL", "LOCAL", "NORMAL"};
 					logger.Info("[Demo3D] Orientation = {0}\n", o[G.Orientation()]);
 				}
-				if (k == NkKey::NK_G || k == NkKey::NK_R || k == NkKey::NK_S || k == NkKey::NK_C)
+				if (k == NkKey::NK_Key_G || k == NkKey::NK_Key_R || k == NkKey::NK_Key_S || k == NkKey::NK_Key_C)
 					logger.Info("[Demo3D] Gizmo mode = {0}\n", mn[G.Mode()]);
 			});
 			if (shadowSys) {
@@ -4779,27 +4779,27 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 					//   F5/F6 = bias -/+ (maintenu = continu) · F7 = cycle PCF ·
 					//   F8/F9 = softness -/+ · F10 = reset ombres.
 					switch (e->GetKey()) {
-						case NkKey::NK_F5:
+						case NkKey::NK_Key_F5:
 							if (!st->biasDownHeld)
 								cfg.shadowBias = NkMax(0.0001f, cfg.shadowBias - 0.0005f);
 							st->biasDownHeld = true;
 							break;
-						case NkKey::NK_F6:
+						case NkKey::NK_Key_F6:
 							if (!st->biasUpHeld)
 								cfg.shadowBias += 0.0005f;
 							st->biasUpHeld = true;
 							break;
-						case NkKey::NK_F7:
+						case NkKey::NK_Key_F7:
 							st->pcfIdx = (st->pcfIdx + 1) % 5;
 							cfg.quality = (NkVSMShadowQuality)st->pcfIdx;
 							break;
-						case NkKey::NK_F8:
+						case NkKey::NK_Key_F8:
 							cfg.softness = NkMax(0.0005f, cfg.softness - 0.001f);
 							break;
-						case NkKey::NK_F9:
+						case NkKey::NK_Key_F9:
 							cfg.softness = NkMin(0.020f, cfg.softness + 0.001f);
 							break;
-						case NkKey::NK_F10:
+						case NkKey::NK_Key_F10:
 							cfg.shadowBias = 0.001f;
 							cfg.softness = 0.003f;
 							cfg.quality = NkVSMShadowQuality::NK_VSMShadowQuality_PCF5_X5;
@@ -4811,9 +4811,9 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 				});
 				// Relache F5 / F6 -> stoppe l'evolution continue du bias.
 				NkEvents().AddEventCallback<NkKeyReleaseEvent>([st](NkKeyReleaseEvent *e) {
-					if (e->GetKey() == NkKey::NK_F5)
+					if (e->GetKey() == NkKey::NK_Key_F5)
 						st->biasDownHeld = false;
-					if (e->GetKey() == NkKey::NK_F6)
+					if (e->GetKey() == NkKey::NK_Key_F6)
 						st->biasUpHeld = false;
 				});
 			}
@@ -6414,11 +6414,11 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 						// Il ASSEMBLE le masque et appelle la table ; il ne traduit plus
 						// rien lui-meme, sinon le banc 10 mesurerait un second exemplaire.
 						uint32 mT = 0u;
-						if (NkInput.IsKeyDown(NkKey::NK_LEFT)) mT |= kToucheGauche;
-						if (NkInput.IsKeyDown(NkKey::NK_RIGHT)) mT |= kToucheDroite;
-						if (NkInput.IsKeyDown(NkKey::NK_UP)) mT |= kToucheHaut;
-						if (NkInput.IsKeyDown(NkKey::NK_DOWN)) mT |= kToucheBas;
-						if (NkInput.IsKeyDown(NkKey::NK_SPACE)) mT |= kToucheEspace;
+						if (NkInput.IsKeyDown(NkKey::NK_Key_Left)) mT |= kToucheGauche;
+						if (NkInput.IsKeyDown(NkKey::NK_Key_Right)) mT |= kToucheDroite;
+						if (NkInput.IsKeyDown(NkKey::NK_Key_Up)) mT |= kToucheHaut;
+						if (NkInput.IsKeyDown(NkKey::NK_Key_Down)) mT |= kToucheBas;
+						if (NkInput.IsKeyDown(NkKey::NK_Key_Space)) mT |= kToucheEspace;
 						Demo3D_ToucheVersConsigne(mT, &steer, &thr, &brk);
 					}
 					// a(v0) : difference finie sur 0,25 s apres le relachement. Le chiffre
@@ -6877,30 +6877,30 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 				// (Même correctif que les 2 gizmos, cf. gin.mouseDX = frameMDX plus bas.)
 				const float32 mdx = frameMDX;
 				const float32 mdy = frameMDY;
-				const bool shift = NkInput.IsKeyDown(NkKey::NK_LSHIFT);
+				const bool shift = NkInput.IsKeyDown(NkKey::NK_Key_Left_Shift);
 				if (st->useSimCam) {
-					if (NkInput.IsMouseDown(NkMouseButton::NK_MB_RIGHT))
+					if (NkInput.IsMouseDown(NkMouseButton::NK_MouseButton_Right))
 						st->simCam.Look(mdx, -mdy);
 					const float32 spd = (shift ? 12.f : 4.f) * dt;
 					float32 fwd = 0.f, rgt = 0.f, up = 0.f;
-					if (NkInput.IsKeyDown(NkKey::NK_W) || NkInput.IsKeyDown(NkKey::NK_UP))
+					if (NkInput.IsKeyDown(NkKey::NK_Key_W) || NkInput.IsKeyDown(NkKey::NK_Key_Up))
 						fwd += spd;
-					if (NkInput.IsKeyDown(NkKey::NK_S) || NkInput.IsKeyDown(NkKey::NK_DOWN))
+					if (NkInput.IsKeyDown(NkKey::NK_Key_S) || NkInput.IsKeyDown(NkKey::NK_Key_Down))
 						fwd -= spd;
-					if (NkInput.IsKeyDown(NkKey::NK_D) || NkInput.IsKeyDown(NkKey::NK_RIGHT))
+					if (NkInput.IsKeyDown(NkKey::NK_Key_D) || NkInput.IsKeyDown(NkKey::NK_Key_Right))
 						rgt += spd;
-					if (NkInput.IsKeyDown(NkKey::NK_A) || NkInput.IsKeyDown(NkKey::NK_LEFT))
+					if (NkInput.IsKeyDown(NkKey::NK_Key_A) || NkInput.IsKeyDown(NkKey::NK_Key_Left))
 						rgt -= spd;
-					if (NkInput.IsKeyDown(NkKey::NK_E))
+					if (NkInput.IsKeyDown(NkKey::NK_Key_E))
 						up += spd;
-					if (NkInput.IsKeyDown(NkKey::NK_Q))
+					if (NkInput.IsKeyDown(NkKey::NK_Key_Q))
 						up -= spd;
 					st->simCam.Move(fwd, rgt, up);
 					if (wheel != 0.f)
 						st->simCam.Move(wheel * 0.6f, 0.f, 0.f); // molette = avancer
 					st->simCam.Apply(cam);
 				} else {
-					const bool ctrl = NkInput.IsKeyDown(NkKey::NK_LCTRL) || NkInput.IsKeyDown(NkKey::NK_RCTRL);
+					const bool ctrl = NkInput.IsKeyDown(NkKey::NK_Key_Left_Ctrl) || NkInput.IsKeyDown(NkKey::NK_Key_Right_Ctrl);
 					// FIX 2 : pivot d'orbite = CENTROÏDE de la sélection (façon Blender
 					// « orbit around selection »). Le centroïde vient du gizmo actif (objet
 					// hors édit mode, vertices en édit mode) — barycentre calculé au dernier
@@ -6916,7 +6916,7 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 						selPivot = st->gizmo.GetPivot();
 						haveSelPivot = true;
 					}
-					if (NkInput.IsMouseDown(NkMouseButton::NK_MB_MIDDLE)) {
+					if (NkInput.IsMouseDown(NkMouseButton::NK_MouseButton_Middle)) {
 						if (shift)
 							st->editorCam.Pan(-mdx, -mdy); // "grab" façon Blender : on tire la scène (axes inversés)
 						else {
@@ -8245,7 +8245,7 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 					logger.Info("[PickDiag] arbitrage : maillage={0} px · gizmo={1} px -> {2}\n", meshPx, gizPx,
 								meshWinsClick ? "MAILLAGE" : "GIZMO");
 				gin.leftPressed = clickNow && !meshWinsClick;
-				gin.leftDown = NkInput.IsMouseDown(NkMouseButton::NK_MB_LEFT);
+				gin.leftDown = NkInput.IsMouseDown(NkMouseButton::NK_MouseButton_Left);
 				// ══ OPERATION MODALE EN COURS : APERCU TEMPS REEL (façon Blender) ══════
 				// Un seul et meme mecanisme pour toutes les ops : on RESTAURE le snapshot puis
 				// on ré-applique la commande avec les parametres courants. Souris = parametre
@@ -8396,15 +8396,15 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 					gin.leftDown = false;
 					nv = (int32)st->editRest.Size(); // la topologie vient peut-etre de changer
 				}
-				gin.shiftDown = NkInput.IsKeyDown(NkKey::NK_LSHIFT) || NkInput.IsKeyDown(NkKey::NK_RSHIFT);
-				gin.ctrlDown = NkInput.IsKeyDown(NkKey::NK_LCTRL) || NkInput.IsKeyDown(NkKey::NK_RCTRL);
+				gin.shiftDown = NkInput.IsKeyDown(NkKey::NK_Key_Left_Shift) || NkInput.IsKeyDown(NkKey::NK_Key_Right_Shift);
+				gin.ctrlDown = NkInput.IsKeyDown(NkKey::NK_Key_Left_Ctrl) || NkInput.IsKeyDown(NkKey::NK_Key_Right_Ctrl);
 				gin.lockAxis = -1;
 				if (st->editGizmo.IsDragging()) {
-					if (NkInput.IsKeyDown(NkKey::NK_X))
+					if (NkInput.IsKeyDown(NkKey::NK_Key_X))
 						gin.lockAxis = 0;
-					else if (NkInput.IsKeyDown(NkKey::NK_Y))
+					else if (NkInput.IsKeyDown(NkKey::NK_Key_Y))
 						gin.lockAxis = 1;
-					else if (NkInput.IsKeyDown(NkKey::NK_Z))
+					else if (NkInput.IsKeyDown(NkKey::NK_Key_Z))
 						gin.lockAxis = 2;
 				}
 				const bool wasDrag = st->editGizmo.IsDragging();
@@ -8441,7 +8441,7 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 				// Traités AVANT le pick ponctuel : tant qu'un outil est actif, il consomme
 				// le clic. Modificateurs façon Blender : Shift = ajouter, Ctrl = retirer.
 				bool zoneToolConsumed = false;
-				const bool altDown = NkInput.IsKeyDown(NkKey::NK_LALT) || NkInput.IsKeyDown(NkKey::NK_RALT);
+				const bool altDown = NkInput.IsKeyDown(NkKey::NK_Key_Left_Alt) || NkInput.IsKeyDown(NkKey::NK_Key_Right_Alt);
 				if (st->selTool == 3) { // CERCLE modal : on peint tant que le bouton est tenu
 					st->selX1 = gin.mouseX;
 					st->selY1 = gin.mouseY;
@@ -9024,7 +9024,7 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 					// Palette Blender Edit Mode : cage NOIRE fine, sélection JAUNE-ORANGE VIF.
 					const NkVec4f cageCol = nkentseu::renderer::NkEditOverlayStyle::Arete();	   // arête non sélectionnée
 					const NkVec4f selEdgeCol = nkentseu::renderer::NkEditOverlayStyle::AreteSel(); // arête sélectionnée (vif)
-					const NkVec4f actVertCol = nkentseu::renderer::NkEditOverlayStyle::Actif();	   // extrémité = sommet ACTIF
+					const NkVec4f actVertCol = nkentseu::renderer::NkEditOverlayStyle::Active();	   // extrémité = sommet ACTIF
 					// ── P0 — CAGE = ARÊTES RÉELLES DU N-GON ──────────────────────────────
 					// st->editEdges vient de NkEditMesh::GetUniqueEdges (topologie demi-arête,
 					// chaque arête UNE SEULE FOIS, arêtes internes dissoutes par Quadify
@@ -9263,7 +9263,7 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 							const NkVec3f vers = camPos - w;
 							const float32 l2 = vers.Dot(vers);
 							if (l2 > 1e-12f)
-								w = w + vers * ((nkentseu::renderer::NkEditOverlayStyle::kDecalVersCamera * h) / sqrtf(l2));
+								w = w + vers * ((nkentseu::renderer::NkEditOverlayStyle::kShiftTowardCamera * h) / sqrtf(l2));
 						}
 						const NkVec3f rx = rgt * h, uy = upv * h;
 						const NkVec3f c00 = w - rx - uy, c10 = w + rx - uy, c11 = w + rx + uy, c01 = w - rx + uy;
@@ -9306,14 +9306,14 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 							//    et le compilateur ne dit pas « il manque des accolades » mais
 							//    « expected expression », deux lignes plus bas.
 							if (i == st->editActiveVert) {
-								marqTrace(i, 2, w, nkentseu::renderer::NkEditOverlayStyle::kSommetDemiActif);
-								dot(w, nkentseu::renderer::NkEditOverlayStyle::kSommetDemiActif, nkentseu::renderer::NkEditOverlayStyle::Actif()); // actif = BLANC
+								marqTrace(i, 2, w, nkentseu::renderer::NkEditOverlayStyle::kHalfVertexActive);
+								dot(w, nkentseu::renderer::NkEditOverlayStyle::kHalfVertexActive, nkentseu::renderer::NkEditOverlayStyle::Active()); // actif = BLANC
 							} else if (i < (int32)st->vertSel.Size() && st->vertSel[i]) {
-								marqTrace(i, 1, w, nkentseu::renderer::NkEditOverlayStyle::kSommetDemiSel);
-								dot(w, nkentseu::renderer::NkEditOverlayStyle::kSommetDemiSel, nkentseu::renderer::NkEditOverlayStyle::SommetSel()); // sél. = ORANGE
+								marqTrace(i, 1, w, nkentseu::renderer::NkEditOverlayStyle::kHalfVertexSel);
+								dot(w, nkentseu::renderer::NkEditOverlayStyle::kHalfVertexSel, nkentseu::renderer::NkEditOverlayStyle::SommetSel()); // sél. = ORANGE
 							} else {
-								marqTrace(i, 0, w, nkentseu::renderer::NkEditOverlayStyle::kSommetDemi);
-								dot(w, nkentseu::renderer::NkEditOverlayStyle::kSommetDemi, nkentseu::renderer::NkEditOverlayStyle::Sommet()); // non sél. = NOIR
+								marqTrace(i, 0, w, nkentseu::renderer::NkEditOverlayStyle::kHalfVertex);
+								dot(w, nkentseu::renderer::NkEditOverlayStyle::kHalfVertex, nkentseu::renderer::NkEditOverlayStyle::Sommet()); // non sél. = NOIR
 							}
 						}
 					}
@@ -9346,7 +9346,7 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 								// central ne suffisait pas — sur un n-gon large, un point de
 								// 4 px au barycentre ne dit pas QUELLE face est active quand
 								// plusieurs se touchent. Le contour lève l'ambiguïté.
-								dot(cW, nkentseu::renderer::NkEditOverlayStyle::kFaceDemiActif, nkentseu::renderer::NkEditOverlayStyle::Actif());
+								dot(cW, nkentseu::renderer::NkEditOverlayStyle::kHalfFaceActive, nkentseu::renderer::NkEditOverlayStyle::Active());
 								for (uint32 k = 0; k < fn; k++) {
 									const uint32 v0 = fvd[k], v1 = fvd[(k + 1) % fn];
 									if (v0 >= (uint32)st->editLive.Size() || v1 >= (uint32)st->editLive.Size())
@@ -9355,9 +9355,9 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 													   NkVec4f{1.f, 1.f, 1.f, 1.f}, 0.f, st->editXray);
 								}
 							} else if (allSel)
-								dot(cW, nkentseu::renderer::NkEditOverlayStyle::kFaceDemiSel, nkentseu::renderer::NkEditOverlayStyle::SommetSel()); // face sél. = ORANGE
+								dot(cW, nkentseu::renderer::NkEditOverlayStyle::kHalfFaceSel, nkentseu::renderer::NkEditOverlayStyle::SommetSel()); // face sél. = ORANGE
 							else
-								dot(cW, nkentseu::renderer::NkEditOverlayStyle::kFaceDemi, nkentseu::renderer::NkEditOverlayStyle::Sommet()); // face = point NOIR
+								dot(cW, nkentseu::renderer::NkEditOverlayStyle::kHalfFace, nkentseu::renderer::NkEditOverlayStyle::Sommet()); // face = point NOIR
 						}
 					}
 				}
@@ -9582,16 +9582,16 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 					gin.mouseDY = frameMDY;
 					gin.leftPressed = st->pickPending;
 					st->pickPending = false;
-					gin.leftDown = NkInput.IsMouseDown(NkMouseButton::NK_MB_LEFT);
-					gin.shiftDown = NkInput.IsKeyDown(NkKey::NK_LSHIFT) || NkInput.IsKeyDown(NkKey::NK_RSHIFT);
-					gin.ctrlDown = NkInput.IsKeyDown(NkKey::NK_LCTRL) || NkInput.IsKeyDown(NkKey::NK_RCTRL); // SNAP
+					gin.leftDown = NkInput.IsMouseDown(NkMouseButton::NK_MouseButton_Left);
+					gin.shiftDown = NkInput.IsKeyDown(NkKey::NK_Key_Left_Shift) || NkInput.IsKeyDown(NkKey::NK_Key_Right_Shift);
+					gin.ctrlDown = NkInput.IsKeyDown(NkKey::NK_Key_Left_Ctrl) || NkInput.IsKeyDown(NkKey::NK_Key_Right_Ctrl); // SNAP
 					gin.lockAxis = -1;
 					if (st->gizmo.IsDragging()) {
-						if (NkInput.IsKeyDown(NkKey::NK_X))
+						if (NkInput.IsKeyDown(NkKey::NK_Key_X))
 							gin.lockAxis = 0;
-						else if (NkInput.IsKeyDown(NkKey::NK_Y))
+						else if (NkInput.IsKeyDown(NkKey::NK_Key_Y))
 							gin.lockAxis = 1;
-						else if (NkInput.IsKeyDown(NkKey::NK_Z))
+						else if (NkInput.IsKeyDown(NkKey::NK_Key_Z))
 							gin.lockAxis = 2;
 					}
 					// NK_SEL_AT="x,y" : force UNE FOIS un clic de sélection OBJET à ces
@@ -9855,7 +9855,7 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 						const bool clickNowObj = gin.leftDown && !st->prevLeftDownObj;
 						st->prevLeftDownObj = gin.leftDown;
 						const bool altDownObj =
-							NkInput.IsKeyDown(NkKey::NK_LALT) || NkInput.IsKeyDown(NkKey::NK_RALT);
+							NkInput.IsKeyDown(NkKey::NK_Key_Left_Alt) || NkInput.IsKeyDown(NkKey::NK_Key_Right_Alt);
 						// Le gizmo a la priorité : si une poignée est saisie, on ne démarre
 						// pas de zone (sinon tout déplacement tracerait un rectangle).
 						// Le gizmo des LUMIERES compte autant : tirer une poignee de lumiere
@@ -10238,7 +10238,7 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 						// ⚠️ CE QUI RESTE MALGRE TOUT : `MeasureVelocity`, parce que ce
 						// n'est PAS une mesure — elle borne les vitesses a maxSpeed,
 						// donc c'est un filet de securite, donc de la physique.
-						p.temoinsMesure = false;
+						p.measureControls = false;
 						if (sFeu.Init(p)) {
 							sCellules = sFeu.Nx() * sFeu.Ny() * sFeu.Nz();
 							NkTextureCreateDesc td;
@@ -10319,7 +10319,7 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 										  "[NK_FIRE_PROBE] TEMOINS DE MESURE ETEINTS : %s  |  divergence, "
 										  "enstrophie, masse et chaleur NON MESUREES ici (le banc, lui, les "
 										  "garde TOUJOURS allumes)",
-										  sFeu.Stats().temoinsEteints ? "OUI" : "NON — ils tournent encore");
+										  sFeu.Stats().controlsOff ? "OUI" : "NON — ils tournent encore");
 
 						// ⚠️ LE MEME CHIFFRE DANS LE JOURNAL, ET CE N'EST PAS UN DOUBLON.
 						// Le bandeau ne se lit qu'a l'ecran : une course headless rendrait
@@ -10338,7 +10338,7 @@ static NkTexHandle CreateLanternCubeCookie(NkTextureLibrary *texLib, NkIDevice *
 										 "TEMOINS ETEINTS : %s\n",
 										 (unsigned)ctx.frame, sCellules, (msImage > 0.f) ? 1000.f / msImage : 0.f,
 										 sMsSim, sMsMarche, msImage, (double)sFeu.Stats().maxTemperature,
-										 (double)sBouge, sFeu.Stats().temoinsEteints ? "OUI" : "NON");
+										 (double)sBouge, sFeu.Stats().controlsOff ? "OUI" : "NON");
 					}
 				}
 				// Phase H : indication visuelle du chargement texture file-based.

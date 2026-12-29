@@ -33,7 +33,7 @@
 //   NK_BANC_EXPO_LOCALE <force> : (18/11/2026, trr7) l'exposition AUTOMATIQUE allumee et l'exposition locale a cette
 //                        force (0 : eteinte) : le chrono de son cout en vraie taille (avec NK_BANC_TAA_W/H et _CHRONO)
 //   NK_BANC_TAA_VARIANTES <bits> : (02/12/2026, trr21) les variantes du TAA posees par la CONFIGURATION
-//                        (NkPostConfig::taaVariantes) ; NK_TAA_VARIANTE, la variable de mesure, l'emporte
+//                        (NkPostConfig::taaVariants) ; NK_TAA_VARIANTE, la variable de mesure, l'emporte
 // La version du TAA (v2 ou v1) vient du moteur : NK_TAA_V1=1 (NkTAAVersion.h), la contre-epreuve.
 // Le depouillement : Tests\temps_reel_realiste\outils\banc_taa.py.
 // -----------------------------------------------------------------------------
@@ -142,10 +142,10 @@ namespace nkentseu {
 			c.postProcess.taa = !(aa && aa[0]) || Egal(aa, "taa");
 			c.postProcess.fxaa = Egal(aa, "fxaa");
 			// (02/12/2026, trr21) NK_BANC_TAA_VARIANTES <bits> : les variantes posees par la CONFIGURATION
-			// (NkPostConfig::taaVariantes, la demande D1 de noge-rendu-3) : le banc de la configuration contre NK_TAA_VARIANTE
+			// (NkPostConfig::taaVariants, la demande D1 du rendu de Noge) : le banc de la configuration contre NK_TAA_VARIANTE
 			const uint32 variantes = BancEntier("NK_BANC_TAA_VARIANTES", 0xFFFFFFFFu);
 			if (variantes != 0xFFFFFFFFu)
-				c.postProcess.taaVariantes = (int32)variantes;
+				c.postProcess.taaVariants = (int32)variantes;
 			const char *el = ::nkentseu::env::GetEnvVar("NK_BANC_EXPO_LOCALE");
 			if (el && el[0])
 				c.postProcess.autoExposureStrength = 1.f; // (trr7) l'exposition locale exige l'automatique

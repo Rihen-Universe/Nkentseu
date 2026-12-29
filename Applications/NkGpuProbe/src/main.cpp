@@ -71,10 +71,10 @@ int main() {
 	fflush(stdout);
 
 	bool ok = false;
-	if (TryApi(NkGraphicsApi::NK_GFX_API_DX11)) {
+	if (TryApi(NkGraphicsApi::NK_GraphicsApi_DX11)) {
 		printf("\n>>> DX11 compute headless : FONCTIONNEL\n");
 		ok = true;
-	} else if (TryApi(NkGraphicsApi::NK_GFX_API_DX12)) {
+	} else if (TryApi(NkGraphicsApi::NK_GraphicsApi_DX12)) {
 		printf("\n>>> DX12 compute headless : FONCTIONNEL\n");
 		ok = true;
 	}

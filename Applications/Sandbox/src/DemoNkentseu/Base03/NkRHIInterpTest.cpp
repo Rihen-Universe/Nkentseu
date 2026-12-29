@@ -297,15 +297,15 @@ struct Vtx {
 static NkGraphicsApi ParseBackend(const NkVector<NkString> &args) {
 	for (const auto &a : args) {
 		if (a == "-bvk" || a == "--backend=vulkan")
-			return NkGraphicsApi::NK_GFX_API_VULKAN;
+			return NkGraphicsApi::NK_GraphicsApi_Vulkan;
 		if (a == "-bdx11" || a == "--backend=dx11")
-			return NkGraphicsApi::NK_GFX_API_DX11;
+			return NkGraphicsApi::NK_GraphicsApi_DX11;
 		if (a == "-bdx12" || a == "--backend=dx12")
-			return NkGraphicsApi::NK_GFX_API_DX12;
+			return NkGraphicsApi::NK_GraphicsApi_DX12;
 		if (a == "-bgl" || a == "--backend=opengl")
-			return NkGraphicsApi::NK_GFX_API_OPENGL;
+			return NkGraphicsApi::NK_GraphicsApi_OpenGL;
 	}
-	return NkGraphicsApi::NK_GFX_API_OPENGL;
+	return NkGraphicsApi::NK_GraphicsApi_OpenGL;
 }
 
 static int ParseTest(const NkVector<NkString> &args) {
@@ -348,11 +348,11 @@ static int ParseVariant(const NkVector<NkString> &args) {
 }
 
 static bool IsDX(NkGraphicsApi a) {
-	return a == NkGraphicsApi::NK_GFX_API_DX11 || a == NkGraphicsApi::NK_GFX_API_DX12;
+	return a == NkGraphicsApi::NK_GraphicsApi_DX11 || a == NkGraphicsApi::NK_GraphicsApi_DX12;
 }
 
 static bool IsVK(NkGraphicsApi a) {
-	return a == NkGraphicsApi::NK_GFX_API_VULKAN;
+	return a == NkGraphicsApi::NK_GraphicsApi_Vulkan;
 }
 
 // Construit un NkShaderDesc cross-backend depuis GLSL (GL+VK) ou HLSL (DX).

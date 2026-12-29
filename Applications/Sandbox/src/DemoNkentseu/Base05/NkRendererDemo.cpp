@@ -67,39 +67,39 @@ static NkGraphicsApi ParseBackend(const NkVector<NkString> &args, bool &explicit
 		const NkString &a = args[i];
 		if (a == "--backend=opengl" || a == "--api=opengl" || a == "-bgl") {
 			explicitBackend = true;
-			return NkGraphicsApi::NK_GFX_API_OPENGL;
+			return NkGraphicsApi::NK_GraphicsApi_OpenGL;
 		}
 		if (a == "--backend=vulkan" || a == "--api=vulkan" || a == "-bvk") {
 			explicitBackend = true;
-			return NkGraphicsApi::NK_GFX_API_VULKAN;
+			return NkGraphicsApi::NK_GraphicsApi_Vulkan;
 		}
 		if (a == "--backend=dx11" || a == "--api=dx11" || a == "-bdx11") {
 			explicitBackend = true;
-			return NkGraphicsApi::NK_GFX_API_DX11;
+			return NkGraphicsApi::NK_GraphicsApi_DX11;
 		}
 		if (a == "--backend=dx12" || a == "--api=dx12" || a == "-bdx12") {
 			explicitBackend = true;
-			return NkGraphicsApi::NK_GFX_API_DX12;
+			return NkGraphicsApi::NK_GraphicsApi_DX12;
 		}
 		if (a == "--backend=metal" || a == "--api=metal" || a == "-bmtl") {
 			explicitBackend = true;
-			return NkGraphicsApi::NK_GFX_API_METAL;
+			return NkGraphicsApi::NK_GraphicsApi_Metal;
 		}
 		if (a == "--backend=sw" || a == "--api=sw" || a == "-bsw") {
 			explicitBackend = true;
-			return NkGraphicsApi::NK_GFX_API_SOFTWARE;
+			return NkGraphicsApi::NK_GraphicsApi_Software;
 		}
 		if (a == "--backend=auto" || a == "--api=auto" || a == "-bauto") {
 			explicitBackend = false;
-			return NkGraphicsApi::NK_GFX_API_NONE;
+			return NkGraphicsApi::NK_GraphicsApi_None;
 		}
 	}
-	return NkGraphicsApi::NK_GFX_API_NONE;
+	return NkGraphicsApi::NK_GraphicsApi_None;
 }
 
 static NkIDevice *CreateDeviceWithBackendFallback(const NkDeviceInitInfo &info, NkGraphicsApi requestedApi,
 												  bool explicitBackend) {
-	if (explicitBackend && requestedApi != NkGraphicsApi::NK_GFX_API_NONE) {
+	if (explicitBackend && requestedApi != NkGraphicsApi::NK_GraphicsApi_None) {
 		NkIDevice *explicitDev = NkDeviceFactory::CreateForApi(requestedApi, info);
 		if (explicitDev && explicitDev->IsValid()) {
 			return explicitDev;
@@ -111,16 +111,16 @@ static NkIDevice *CreateDeviceWithBackendFallback(const NkDeviceInitInfo &info, 
 	}
 
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
-	return NkDeviceFactory::CreateWithFallback(info, {NkGraphicsApi::NK_GFX_API_OPENGL, NkGraphicsApi::NK_GFX_API_DX12,
-													  NkGraphicsApi::NK_GFX_API_DX11, NkGraphicsApi::NK_GFX_API_VULKAN,
-													  NkGraphicsApi::NK_GFX_API_SOFTWARE});
+	return NkDeviceFactory::CreateWithFallback(info, {NkGraphicsApi::NK_GraphicsApi_OpenGL, NkGraphicsApi::NK_GraphicsApi_DX12,
+													  NkGraphicsApi::NK_GraphicsApi_DX11, NkGraphicsApi::NK_GraphicsApi_Vulkan,
+													  NkGraphicsApi::NK_GraphicsApi_Software});
 #elif defined(NKENTSEU_PLATFORM_MACOS)
 	return NkDeviceFactory::CreateWithFallback(info,
-											   {NkGraphicsApi::NK_GFX_API_METAL, NkGraphicsApi::NK_GFX_API_VULKAN,
-												NkGraphicsApi::NK_GFX_API_OPENGL, NkGraphicsApi::NK_GFX_API_SOFTWARE});
+											   {NkGraphicsApi::NK_GraphicsApi_Metal, NkGraphicsApi::NK_GraphicsApi_Vulkan,
+												NkGraphicsApi::NK_GraphicsApi_OpenGL, NkGraphicsApi::NK_GraphicsApi_Software});
 #else
 	return NkDeviceFactory::CreateWithFallback(
-		info, {NkGraphicsApi::NK_GFX_API_VULKAN, NkGraphicsApi::NK_GFX_API_OPENGL, NkGraphicsApi::NK_GFX_API_SOFTWARE});
+		info, {NkGraphicsApi::NK_GraphicsApi_Vulkan, NkGraphicsApi::NK_GraphicsApi_OpenGL, NkGraphicsApi::NK_GraphicsApi_Software});
 #endif
 }
 
@@ -455,26 +455,26 @@ int nkmain(const NkEntryState &state) {
 		auto k = (uint32)e->GetKey();
 		if (k < 512)
 			app.keys[k] = true;
-		if (e->GetKey() == NkKey::NK_ESCAPE)
+		if (e->GetKey() == NkKey::NK_Key_Escape)
 			app.running = false;
-		if (e->GetKey() == NkKey::NK_TAB) {
+		if (e->GetKey() == NkKey::NK_Key_Tab) {
 			currentMode = (currentMode + 1) % 9;
 			renderer.SetRenderMode(renderModes[currentMode]);
 			logger.Info("[Demo] Mode: {0}", modeNames[currentMode]);
 		}
-		if (e->GetKey() == NkKey::NK_G)
+		if (e->GetKey() == NkKey::NK_Key_G)
 			app.showGizmos = !app.showGizmos;
-		if (e->GetKey() == NkKey::NK_F5)
+		if (e->GetKey() == NkKey::NK_Key_F5)
 			renderer.CaptureFrame("capture.png");
-		if (e->GetKey() == NkKey::NK_F1)
+		if (e->GetKey() == NkKey::NK_Key_F1)
 			renderer.SetupGameScene(scene);
-		if (e->GetKey() == NkKey::NK_F2)
+		if (e->GetKey() == NkKey::NK_Key_F2)
 			renderer.SetupModelingScene(scene);
-		if (e->GetKey() == NkKey::NK_F3)
+		if (e->GetKey() == NkKey::NK_Key_F3)
 			renderer.SetupFilmScene(scene);
-		if (e->GetKey() == NkKey::NK_F4)
+		if (e->GetKey() == NkKey::NK_Key_F4)
 			renderer.SetupArchScene(scene);
-		if (e->GetKey() == NkKey::NK_F11) {
+		if (e->GetKey() == NkKey::NK_Key_F11) {
 			// Toggle bloom
 			pp.bloom.enabled = !pp.bloom.enabled;
 			renderer.SetPostProcess(pp);
@@ -491,7 +491,7 @@ int nkmain(const NkEntryState &state) {
 		renderer.Resize(W, H);
 	});
 	events.AddEventCallback<NkMouseButtonPressEvent>([&](NkMouseButtonPressEvent *e) {
-		if (e->GetButton() == NkMouseButton::NK_MB_LEFT) {
+		if (e->GetButton() == NkMouseButton::NK_MouseButton_Left) {
 			// Picking — sélectionner l'objet sous le curseur
 			NkRenderScene rs;
 			scene.CollectRenderScene(rs, camComp->camera);
@@ -527,17 +527,17 @@ int nkmain(const NkEntryState &state) {
 
 		// ── Contrôles caméra ──────────────────────────────────────────────────
 		const float camSpd = 60.f, zoomSpd = 3.f;
-		if (app.keys[(uint32)NkKey::NK_A] || app.keys[(uint32)NkKey::NK_LEFT])
+		if (app.keys[(uint32)NkKey::NK_Key_A] || app.keys[(uint32)NkKey::NK_Key_Left])
 			app.camYaw -= camSpd * app.dt;
-		if (app.keys[(uint32)NkKey::NK_D] || app.keys[(uint32)NkKey::NK_RIGHT])
+		if (app.keys[(uint32)NkKey::NK_Key_D] || app.keys[(uint32)NkKey::NK_Key_Right])
 			app.camYaw += camSpd * app.dt;
-		if (app.keys[(uint32)NkKey::NK_W] || app.keys[(uint32)NkKey::NK_UP])
+		if (app.keys[(uint32)NkKey::NK_Key_W] || app.keys[(uint32)NkKey::NK_Key_Up])
 			app.camPitch += camSpd * app.dt;
-		if (app.keys[(uint32)NkKey::NK_S] || app.keys[(uint32)NkKey::NK_DOWN])
+		if (app.keys[(uint32)NkKey::NK_Key_S] || app.keys[(uint32)NkKey::NK_Key_Down])
 			app.camPitch -= camSpd * app.dt;
-		if (app.keys[(uint32)NkKey::NK_Q])
+		if (app.keys[(uint32)NkKey::NK_Key_Q])
 			app.camDist -= zoomSpd * app.dt;
-		if (app.keys[(uint32)NkKey::NK_E])
+		if (app.keys[(uint32)NkKey::NK_Key_E])
 			app.camDist += zoomSpd * app.dt;
 		app.camPitch = NkClamp(app.camPitch, -85.f, 85.f);
 		app.camDist = NkClamp(app.camDist, 0.5f, 50.f);

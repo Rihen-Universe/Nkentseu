@@ -58,7 +58,7 @@ namespace nkentseu {
 				return *a == *b;
 			}
 
-			bool Commence(const char *a, const char *prefixe) {
+			bool Starts(const char *a, const char *prefixe) {
 				while (*prefixe) {
 					if (*a != *prefixe)
 						return false;
@@ -306,10 +306,10 @@ namespace nkentseu {
 				if (!ok)
 					return false;
 				NkSnprintf(ch, sizeof(ch), "%s/%s.obj", dossier, nom);
-				if (!NkMhLireMaillage(ch, p.maillage, pq, cap))
+				if (!NkMhReadMesh(ch, p.maillage, pq, cap))
 					return false;
-				if (p.maillage.sommets.Size() != p.decalage.Size()) {
-					NkSnprintf(pq, cap, "%s : %u sommets, l'ajustement en donne %u", ch, (unsigned)p.maillage.sommets.Size(),
+				if (p.maillage.vertices.Size() != p.decalage.Size()) {
+					NkSnprintf(pq, cap, "%s : %u sommets, l'ajustement en donne %u", ch, (unsigned)p.maillage.vertices.Size(),
 							   (unsigned)p.decalage.Size());
 					return false;
 				}
@@ -337,7 +337,7 @@ namespace nkentseu {
 			}
 
 			/// La cible `rel` (lue a la demande) ; nullptr si les donnees ne l'ont pas.
-			const NkMhCible *Cible(NkAvMhDonnees &d, const char *rel, char *pq, uint32 cap, bool &erreur) {
+			const NkMhTarget *Cible(NkAvMhDonnees &d, const char *rel, char *pq, uint32 cap, bool &erreur) {
 				for (usize i = 0; i < d.entrees.Size(); ++i)
 					if (Egal(d.entrees[i].rel.CStr(), rel))
 						return d.entrees[i].existe ? &d.entrees[i].cible : nullptr;
@@ -346,7 +346,7 @@ namespace nkentseu {
 				char ch[400];
 				NkSnprintf(ch, sizeof(ch), "%s/targets/%s.target", d.racine.CStr(), rel);
 				if (Existe(ch)) {
-					if (!NkMhLireCible(ch, (uint32)d.base.sommets.Size(), e.cible, pq, cap)) {
+					if (!NkMhReadTarget(ch, (uint32)d.base.vertices.Size(), e.cible, pq, cap)) {
 						erreur = true;
 						return nullptr;
 					}
@@ -357,7 +357,7 @@ namespace nkentseu {
 				return f.existe ? &f.cible : nullptr;
 			}
 
-			void Hacher(uint64 &h, float32 v) {
+			void Hash(uint64 &h, float32 v) {
 				union {
 						float32 f;
 						uint32 u;
@@ -378,9 +378,9 @@ namespace nkentseu {
 		uint64 NkAvMhEmpreinte(const NkVector<math::NkVec3f> &pos) {
 			uint64 h = 14695981039346656037ull;
 			for (usize i = 0; i < pos.Size(); ++i) {
-				Hacher(h, pos[i].x);
-				Hacher(h, pos[i].y);
-				Hacher(h, pos[i].z);
+				Hash(h, pos[i].x);
+				Hash(h, pos[i].y);
+				Hash(h, pos[i].z);
 			}
 			return h;
 		}
@@ -393,12 +393,12 @@ namespace nkentseu {
 			d.racine = NkString(racine);
 			char ch[400];
 			NkSnprintf(ch, sizeof(ch), "%s/3dobjs/base.obj", racine);
-			if (!NkMhLireMaillage(ch, d.base, pq, cap))
+			if (!NkMhReadMesh(ch, d.base, pq, cap))
 				return false;
-			const usize nb = d.base.sommets.Size();
+			const usize nb = d.base.vertices.Size();
 			int32 gCorps = -1;
-			for (usize g = 0; g < d.base.groupes.Size(); ++g)
-				if (d.base.groupes[g] == NkString("body"))
+			for (usize g = 0; g < d.base.groups.Size(); ++g)
+				if (d.base.groups[g] == NkString("body"))
 					gCorps = (int32)g;
 			if (gCorps < 0) {
 				NkSnprintf(pq, cap, "%s : pas de groupe body", ch);
@@ -407,9 +407,9 @@ namespace nkentseu {
 			NkVector<uint8> dans;
 			dans.Resize(nb, (uint8)0u);
 			for (uint32 f = 0; f < d.base.NbFaces(); ++f)
-				if (d.base.faceGroupe[f] == (uint32)gCorps)
-					for (uint32 k = d.base.faceDebut[f]; k < d.base.faceDebut[f + 1u]; ++k)
-						dans[d.base.faceSommets[k]] = 1u;
+				if (d.base.faceGroup[f] == (uint32)gCorps)
+					for (uint32 k = d.base.faceStart[f]; k < d.base.faceStart[f + 1u]; ++k)
+						dans[d.base.faceVertices[k]] = 1u;
 			d.versCorps.Resize(nb, -1);
 			for (usize i = 0; i < nb; ++i)
 				if (dans[i]) {
@@ -574,7 +574,7 @@ namespace nkentseu {
 				const NkAvMhModif &mo = r.cibles[i];
 				if (couper && Egal(couper, mo.nom))
 					continue;
-				const bool deux = Commence(mo.nom, "lr-");
+				const bool deux = Starts(mo.nom, "lr-");
 				for (uint32 cote = 0; cote < (deux ? 2u : 1u); ++cote) {
 					char nom[64];
 					if (deux)
@@ -647,7 +647,7 @@ namespace nkentseu {
 					Copier(b.premiereManquante, sizeof(b.premiereManquante), doses[i].rel);
 				++b.manquantes;
 			}
-			NkVector<const NkMhCible *> cibles;
+			NkVector<const NkMhTarget *> cibles;
 			NkVector<float32> poids;
 			for (usize i = 0; i < doses.Size(); ++i) {
 				if (!presente[i])
@@ -662,7 +662,7 @@ namespace nkentseu {
 				poids.PushBack(doses[i].w);
 			}
 			b.dosees = (uint32)cibles.Size();
-			NkMhAppliquer(d.base.sommets, cibles.Data(), poids.Data(), (uint32)cibles.Size(), out);
+			NkMhApply(d.base.vertices, cibles.Data(), poids.Data(), (uint32)cibles.Size(), out);
 			return true;
 		}
 
@@ -1031,16 +1031,16 @@ namespace nkentseu {
 				nrm.Resize(3u * X.Size(), 0.0);
 				const NkString corpsNom("body");
 				for (uint32 fa = 0; fa < d.base.NbFaces(); ++fa) {
-					if (!(d.base.groupes[d.base.faceGroupe[fa]] == corpsNom))
+					if (!(d.base.groups[d.base.faceGroup[fa]] == corpsNom))
 						continue;
-					const uint32 a = d.base.faceDebut[fa], z = d.base.faceDebut[fa + 1u];
-					const math::NkVec3f &p0 = X[d.base.faceSommets[a]];
+					const uint32 a = d.base.faceStart[fa], z = d.base.faceStart[fa + 1u];
+					const math::NkVec3f &p0 = X[d.base.faceVertices[a]];
 					for (uint32 c = a + 1u; c + 1u < z; ++c) {
-						const math::NkVec3f &p1 = X[d.base.faceSommets[c]], &p2 = X[d.base.faceSommets[c + 1u]];
+						const math::NkVec3f &p1 = X[d.base.faceVertices[c]], &p2 = X[d.base.faceVertices[c + 1u]];
 						const float64 u0 = p1.x - p0.x, u1 = p1.y - p0.y, u2 = p1.z - p0.z;
 						const float64 v0 = p2.x - p0.x, v1 = p2.y - p0.y, v2 = p2.z - p0.z;
 						const float64 n0 = u1 * v2 - u2 * v1, n1 = u2 * v0 - u0 * v2, n2 = u0 * v1 - u1 * v0;
-						const uint32 s3[3] = {d.base.faceSommets[a], d.base.faceSommets[c], d.base.faceSommets[c + 1u]};
+						const uint32 s3[3] = {d.base.faceVertices[a], d.base.faceVertices[c], d.base.faceVertices[c + 1u]};
 						for (uint32 t = 0; t < 3u; ++t) {
 							nrm[3u * s3[t]] += n0;
 							nrm[3u * s3[t] + 1u] += n1;
@@ -1127,7 +1127,7 @@ namespace nkentseu {
 				rapport[1] = pire;
 			}
 
-			/// (06/12/2026, nkcharacter-modele-2 ; decision du coordinateur du 06/12) Les cibles ANCREES par la regle des
+			/// (06/12/2026 ; decision du 06/12) Les cibles ANCREES par la regle des
 			/// levres ci-dessous : l'epaisseur et le volume (mouth-upperlip-height, mouth-lowerlip-height,
 			/// mouth-upperlip-volume, mouth-lowerlip-volume ; `nom` ou `nom:max`). Toute autre cible (position, taille,
 			/// forme de la bouche, menton, machoire) reste dans la reference : la ligne de contact la suit.
@@ -1144,7 +1144,7 @@ namespace nkentseu {
 				return false;
 			}
 
-			/// (06/12/2026, nkcharacter-modele-1 ; la question du 25/11, tranchee par l'ordre de Rodolf du 06/12 : « finir
+			/// (06/12/2026 ; la question du 25/11, tranchee par l'ordre de Rodolf du 06/12 : « finir
 			/// les levres de la femme africaine ») LES FACES DE CONTACT DES LEVRES SUR LES ORIGINES 1/3. Constat (visage-4,
 			/// sonde) : la cible d'identite AFRICAINE de MakeHuman epaissit le vermillon vers l'INTERIEUR ; les deux levres se
 			/// recouvrent d'environ 2 mm (166 paires de triangles, de 10 a 25 mm du stomion, z -5 mm, jusqu'au coin), ce que
@@ -1155,7 +1155,7 @@ namespace nkentseu {
 			/// l'identite y ajoute : y -= w * ((G.y - G_sto.y) - (R.y - R_sto.y)), G la forme globale de la personne, R son
 			/// IDENTITE SEULE (macros, sans modificateur) aux origines 1/3 (voir l'appel). Les zones et les paupieres (deja
 			/// dans X) ne sont pas defaites. Origines 1/3 sans modificateur : R = G, rien ne bouge (au bit). `rapport` : sommets bouges, deplacement maximal (unites de la base).
-			/// (06/12, nkcharacter-modele-2, decision du coordinateur) R n'est plus l'identite seule : c'est la personne
+			/// (06/12, decision du coordinateur) R n'est plus l'identite seule : c'est la personne
 			/// ENTIERE aux origines 1/3, moins les cibles d'epaisseur et de volume des levres (LevreAncree). La ligne de
 			/// contact SUIT donc la position et la taille de la bouche ; seules les origines, l'epaisseur et le volume sont
 			/// ancres. L'ancienne reference reste la contre-epreuve NK_CS_LEVRES_ANCRER_TOUT=1 (voir l'appel).
@@ -1214,7 +1214,7 @@ namespace nkentseu {
 				rapport[1] = pire;
 			}
 
-			/// (06/12/2026, nkcharacter-modele-3) LES PLIS DES ORIGINES. Constat (c1_cause.py, retournees.py, banc_melanges.py) :
+			/// (06/12/2026) LES PLIS DES ORIGINES. Constat (c1_cause.py, retournees.py, banc_melanges.py) :
 			/// les cibles d'ORIGINE de MakeHuman elles-memes retournent des faces, toutes nos regles coupees (femme africaine
 			/// pure 14 : commissures et canthus externe ; homme asiatique pur 32 ; caucasienne 6) ; un melange d'origines n'en a
 			/// pas. Regle, pour TOUTE personne (toutes origines, tous melanges) : D = G - R, la part que les origines ajoutent
@@ -1256,12 +1256,12 @@ namespace nkentseu {
 					acc.Clear();
 					acc.Resize(4u * n, 0.0);
 					for (uint32 fa = 0; fa < d.base.NbFaces(); ++fa) {
-						if (!(d.base.groupes[d.base.faceGroupe[fa]] == corpsNom))
+						if (!(d.base.groups[d.base.faceGroup[fa]] == corpsNom))
 							continue;
-						const uint32 deb = d.base.faceDebut[fa], fin = d.base.faceDebut[fa + 1u];
+						const uint32 deb = d.base.faceStart[fa], fin = d.base.faceStart[fa + 1u];
 						for (uint32 c = deb; c < fin; ++c)
 							for (uint32 e = deb; e < fin; ++e) {
-								const uint32 i = d.base.faceSommets[c], j = d.base.faceSommets[e];
+								const uint32 i = d.base.faceVertices[c], j = d.base.faceVertices[e];
 								acc[4u * i] += Dm[3u * j];
 								acc[4u * i + 1u] += Dm[3u * j + 1u];
 								acc[4u * i + 2u] += Dm[3u * j + 2u];
@@ -1304,11 +1304,11 @@ namespace nkentseu {
 				auto Compter = [&]() -> uint32 {
 					uint32 pliees = 0u;
 					for (uint32 fa = 0; fa < d.base.NbFaces(); ++fa) {
-						if (!(d.base.groupes[d.base.faceGroupe[fa]] == corpsNom))
+						if (!(d.base.groups[d.base.faceGroup[fa]] == corpsNom))
 							continue;
-						const uint32 deb = d.base.faceDebut[fa], fin = d.base.faceDebut[fa + 1u];
+						const uint32 deb = d.base.faceStart[fa], fin = d.base.faceStart[fa + 1u];
 						for (uint32 c = deb + 1u; c + 1u < fin; ++c) {
-							const uint32 s3[3] = {d.base.faceSommets[deb], d.base.faceSommets[c], d.base.faceSommets[c + 1u]};
+							const uint32 s3[3] = {d.base.faceVertices[deb], d.base.faceVertices[c], d.base.faceVertices[c + 1u]};
 							float64 nx[3], nr[3];
 							Normale(X[s3[0]], X[s3[1]], X[s3[2]], nx);
 							Normale(Ref(s3[0]), Ref(s3[1]), Ref(s3[2]), nr);
@@ -1333,17 +1333,17 @@ namespace nkentseu {
 						if (pli[k])
 							a2[k] = a[k] + 0.1 > 1.0 ? 1.0 : a[k] + 0.1;
 					for (uint32 fa = 0; fa < d.base.NbFaces(); ++fa) {
-						if (!(d.base.groupes[d.base.faceGroupe[fa]] == corpsNom))
+						if (!(d.base.groups[d.base.faceGroup[fa]] == corpsNom))
 							continue;
-						const uint32 deb = d.base.faceDebut[fa], fin = d.base.faceDebut[fa + 1u];
+						const uint32 deb = d.base.faceStart[fa], fin = d.base.faceStart[fa + 1u];
 						float64 m = 0.0;
 						for (uint32 c = deb; c < fin; ++c)
-							if (pli[d.base.faceSommets[c]] && a2[d.base.faceSommets[c]] > m)
-								m = a2[d.base.faceSommets[c]];
+							if (pli[d.base.faceVertices[c]] && a2[d.base.faceVertices[c]] > m)
+								m = a2[d.base.faceVertices[c]];
 						if (m <= 0.0)
 							continue;
 						for (uint32 c = deb; c < fin; ++c) {
-							const uint32 j = d.base.faceSommets[c];
+							const uint32 j = d.base.faceVertices[c];
 							if (!pli[j] && a2[j] < 0.5 * m)
 								a2[j] = 0.5 * m;
 						}
@@ -1412,14 +1412,14 @@ namespace nkentseu {
 				}
 				const NkString corpsNom("body");
 				for (uint32 fa = 0; fa < d.base.NbFaces(); ++fa) {
-					if (!(d.base.groupes[d.base.faceGroupe[fa]] == corpsNom))
+					if (!(d.base.groups[d.base.faceGroup[fa]] == corpsNom))
 						continue;
 					k = NkSnprintf(l, sizeof(l), "f");
 					f.Write(l, (usize)k);
-					for (uint32 c = d.base.faceDebut[fa]; c < d.base.faceDebut[fa + 1u]; ++c) {
-						const uint32 v = (uint32)d.versCorps[d.base.faceSommets[c]] + 1u;
+					for (uint32 c = d.base.faceStart[fa]; c < d.base.faceStart[fa + 1u]; ++c) {
+						const uint32 v = (uint32)d.versCorps[d.base.faceVertices[c]] + 1u;
 						const uint32 t = d.base.faceUvs[c];
-						if (t == kNkMhSansUv)
+						if (t == kNkMhWithoutUv)
 							k = NkSnprintf(l, sizeof(l), " %u", (unsigned)v);
 						else
 							k = NkSnprintf(l, sizeof(l), " %u/%u", (unsigned)v, (unsigned)(t + 1u));
@@ -1449,12 +1449,12 @@ namespace nkentseu {
 				}
 				for (uint32 fa = 0; fa < p.maillage.NbFaces(); ++fa) {
 					f.Write("f", 1u);
-					for (uint32 c = p.maillage.faceDebut[fa]; c < p.maillage.faceDebut[fa + 1u]; ++c) {
+					for (uint32 c = p.maillage.faceStart[fa]; c < p.maillage.faceStart[fa + 1u]; ++c) {
 						const uint32 t = p.maillage.faceUvs[c];
-						if (t == kNkMhSansUv)
-							k = NkSnprintf(l, sizeof(l), " %u", (unsigned)(p.maillage.faceSommets[c] + 1u));
+						if (t == kNkMhWithoutUv)
+							k = NkSnprintf(l, sizeof(l), " %u", (unsigned)(p.maillage.faceVertices[c] + 1u));
 						else
-							k = NkSnprintf(l, sizeof(l), " %u/%u", (unsigned)(p.maillage.faceSommets[c] + 1u), (unsigned)(t + 1u));
+							k = NkSnprintf(l, sizeof(l), " %u/%u", (unsigned)(p.maillage.faceVertices[c] + 1u), (unsigned)(t + 1u));
 						f.Write(l, (usize)k);
 					}
 					f.Write("\n", 1u);
@@ -1463,10 +1463,10 @@ namespace nkentseu {
 				return true;
 			}
 
-			/// (25/11) Le point soude (NkAvZpMaillage::repos) de chaque sommet du corps, par sa position : une grille de
+			/// (25/11) Le point soude (NkAvZpMesh::repos) de chaque sommet du corps, par sa position : une grille de
 			/// hachage (cellules de 1 mm, les 27 voisines), le plus proche a moins de 10 µm. Rend le nombre de sommets sans
 			/// point (0 attendu).
-			uint32 PointsDuCorps(const NkAvZpMaillage &m, const NkVector<math::NkVec3f> &corps, NkVector<uint32> &out) {
+			uint32 PointsDuCorps(const NkAvZpMesh &m, const NkVector<math::NkVec3f> &corps, NkVector<uint32> &out) {
 				const uint32 kSeaux = 1u << 16;
 				const float64 cel = 0.001;
 				auto Cle = [&](int64 ix, int64 iy, int64 iz) -> uint32 {
@@ -1479,9 +1479,9 @@ namespace nkentseu {
 				};
 				NkVector<uint32> tete, suite;
 				tete.Resize(kSeaux, 0xFFFFFFFFu);
-				suite.Resize(m.repos.Size(), 0xFFFFFFFFu);
-				for (usize p = 0; p < m.repos.Size(); ++p) {
-					const uint32 k = Cle(Cellule(m.repos[p].x), Cellule(m.repos[p].y), Cellule(m.repos[p].z));
+				suite.Resize(m.restPose.Size(), 0xFFFFFFFFu);
+				for (usize p = 0; p < m.restPose.Size(); ++p) {
+					const uint32 k = Cle(Cellule(m.restPose[p].x), Cellule(m.restPose[p].y), Cellule(m.restPose[p].z));
 					suite[p] = tete[k];
 					tete[k] = (uint32)p;
 				}
@@ -1496,8 +1496,8 @@ namespace nkentseu {
 						for (int64 dy = -1; dy <= 1; ++dy)
 							for (int64 dz = -1; dz <= 1; ++dz)
 								for (uint32 p = tete[Cle(ix + dx, iy + dy, iz + dz)]; p != 0xFFFFFFFFu; p = suite[p]) {
-									const float64 ex = (float64)m.repos[p].x - a.x, ey = (float64)m.repos[p].y - a.y,
-												  ez = (float64)m.repos[p].z - a.z;
+									const float64 ex = (float64)m.restPose[p].x - a.x, ey = (float64)m.restPose[p].y - a.y,
+												  ez = (float64)m.restPose[p].z - a.z;
 									const float64 e = ex * ex + ey * ey + ez * ez;
 									if (e < meilleur) {
 										meilleur = e;
@@ -1554,7 +1554,7 @@ namespace nkentseu {
 				return 2;
 			}
 			NkPrintfOutput("[source-mh] donnees %s : %u sommets hm08, corps %u, %u modificateurs definis, yeux %u sommets%s%s\n",
-						   donnees, (unsigned)d.base.sommets.Size(), (unsigned)d.corps.Size(), (unsigned)d.definitions.Size(),
+						   donnees, (unsigned)d.base.vertices.Size(), (unsigned)d.corps.Size(), (unsigned)d.definitions.Size(),
 						   (unsigned)d.yeux.decalage.Size(), couper ? " ; COUPE : " : "", couper ? couper : "");
 			NkAvMhBilan b;
 			NkVector<math::NkVec3f> G;
@@ -1569,15 +1569,15 @@ namespace nkentseu {
 			// la base nue, au meme repere (metres, pieds a y = 0) : les zones et la garde s'y mesurent
 			NkVector<math::NkVec3f> repos;
 			float64 dy0 = 0.0;
-			VersMetres(d, d.base.sommets, repos, dy0);
+			VersMetres(d, d.base.vertices, repos, dy0);
 			NkString chRepos(sortie);
 			chRepos.Append(".repos.obj");
 			if (!EcrireCorps(d, repos, chRepos.CStr())) {
 				NkPrintfOutput("[source-mh] ECHEC : %s non ecrit\n", chRepos.CStr());
 				return 2;
 			}
-			NkAvZpMaillage m;
-			if (!NkAvZpCharger(chRepos.CStr(), m, pq, sizeof(pq))) {
+			NkAvZpMesh m;
+			if (!NkAvZpLoad(chRepos.CStr(), m, pq, sizeof(pq))) {
 				NkPrintfOutput("[source-mh] ECHEC : %s\n", pq);
 				return 2;
 			}
@@ -1587,20 +1587,20 @@ namespace nkentseu {
 			const uint32 sansPoint = PointsDuCorps(m, repos, ptCorps);
 			if (sansPoint != 0u) {
 				NkPrintfOutput("[source-mh] ECHEC : %u sommets du corps sans point dans la base relue (%u points)\n",
-							   (unsigned)sansPoint, (unsigned)m.repos.Size());
+							   (unsigned)sansPoint, (unsigned)m.restPose.Size());
 				return 2;
 			}
 			NkVector<math::NkVec3f> X = G; // le melange (tous les sommets hm08, decimetres)
 			const bool avecZones = p.zones[0] && p.surcharges.Size() > 0u && !(couper && Egal(couper, "zones"));
 			if (avecZones) {
 				NkVector<NkAvZpZone> zones;
-				if (!NkAvZpLireZones(p.zones, zones, pq, sizeof(pq))) {
+				if (!NkAvZpReadZones(p.zones, zones, pq, sizeof(pq))) {
 					NkPrintfOutput("[source-mh] ECHEC : %s\n", pq);
 					return 2;
 				}
 				// le poids de chaque sommet hm08 par zone : celui du point de son sommet de corps ; un sommet aide (les yeux)
 				// prend celui du sommet de corps le plus proche, sur la base nue
-				const usize nb = d.base.sommets.Size();
+				const usize nb = d.base.vertices.Size();
 				NkVector<uint32> proche;
 				proche.Resize(nb, 0u);
 				for (usize i = 0; i < nb; ++i) {
@@ -1609,9 +1609,9 @@ namespace nkentseu {
 						continue;
 					}
 					float64 meilleur = 1e30;
-					const math::NkVec3f &a = d.base.sommets[i];
+					const math::NkVec3f &a = d.base.vertices[i];
 					for (usize c = 0; c < d.corps.Size(); ++c) {
-						const math::NkVec3f &q = d.base.sommets[d.corps[c]];
+						const math::NkVec3f &q = d.base.vertices[d.corps[c]];
 						const float64 dx = (float64)a.x - q.x, dyy = (float64)a.y - q.y, dz = (float64)a.z - q.z;
 						const float64 dd = dx * dx + dyy * dyy + dz * dz;
 						if (dd < meilleur) {
@@ -1630,21 +1630,21 @@ namespace nkentseu {
 				uint32 zonesUtiles = 0u;
 				for (usize z = 0; z < zones.Size(); ++z) {
 					NkAvZpZone &zo = zones[z];
-					NkAvZpCalculerPoids(m, zo);
+					NkAvZpComputeWeights(m, zo);
 					NkVector<float32> wc; // par sommet du corps
 					wc.Resize(d.corps.Size(), 0.f);
 					uint32 touches = 0u;
 					for (usize c = 0; c < d.corps.Size(); ++c) {
 						const uint32 pt = ptCorps[c];
-						float32 w = zo.poids[pt];
-						if (zo.symetrie && zo.poidsMiroir[pt] > w)
-							w = zo.poidsMiroir[pt];
+						float32 w = zo.weight[pt];
+						if (zo.symmetry && zo.mirrorWeights[pt] > w)
+							w = zo.mirrorWeights[pt];
 						wc[c] = w;
 						touches += w > 0.f ? 1u : 0u;
 					}
 					if (fp.IsOpen()) {
 						char l[96];
-						int k = NkSnprintf(l, sizeof(l), "zone %s %u\n", zo.nom, (unsigned)touches);
+						int k = NkSnprintf(l, sizeof(l), "zone %s %u\n", zo.name, (unsigned)touches);
 						fp.Write(l, (usize)k);
 						for (usize c = 0; c < d.corps.Size(); ++c)
 							if (wc[c] > 0.f) {
@@ -1655,19 +1655,19 @@ namespace nkentseu {
 					}
 					bool surchargee = false;
 					for (usize s = 0; s < p.surcharges.Size(); ++s)
-						surchargee = surchargee || Egal(p.surcharges[s].zone, zo.nom);
+						surchargee = surchargee || Egal(p.surcharges[s].zone, zo.name);
 					if (!surchargee)
 						continue;
 					++zonesUtiles;
 					NkAvMhReglages rz;
-					ReglagesDeZone(p, zo.nom, rz);
+					ReglagesDeZone(p, zo.name, rz);
 					NkAvMhBilan bz;
 					NkVector<math::NkVec3f> S;
 					if (!NkAvMhConstruire(d, rz, S, bz, pq, sizeof(pq), couper)) {
-						NkPrintfOutput("[source-mh] ECHEC (zone %s) : %s\n", zo.nom, pq);
+						NkPrintfOutput("[source-mh] ECHEC (zone %s) : %s\n", zo.name, pq);
 						return 2;
 					}
-					NkPrintfOutput("[source-mh] zone %s : %u sommets touches, %u formes dosees, %u manquantes\n", zo.nom,
+					NkPrintfOutput("[source-mh] zone %s : %u sommets touches, %u formes dosees, %u manquantes\n", zo.name,
 								   (unsigned)touches, (unsigned)bz.dosees, (unsigned)bz.manquantes);
 					for (usize i = 0; i < nb; ++i) {
 						const float64 w = (float64)wc[proche[i]];
@@ -1731,7 +1731,7 @@ namespace nkentseu {
 									   rg[c][4], globeFixe ? 1.0 : (double)p.globeBorne);
 					}
 			}
-			// (06/12, nkcharacter-modele-1) les faces de contact des levres sur les origines 1/3 (LevresContactOrigines),
+			// (06/12) les faces de contact des levres sur les origines 1/3 (LevresContactOrigines),
 			// AVANT la fente ; NK_CS_LEVRES_ORIGINES_LIBRES=1 : la contre-epreuve (les levres de l'identite, v4 au bit)
 			const char *originesLibres = env::GetEnvVar("NK_CS_LEVRES_ORIGINES_LIBRES");
 			if (originesLibres && originesLibres[0] == '1') {
@@ -1749,7 +1749,7 @@ namespace nkentseu {
 				// du 25/11 (88 -> 0). Toute epaisseur de levre va vers l'EXTERIEUR ; un deplacement d'ensemble de la bouche
 				// (menton, machoire) ne compte pas (hauteurs relatives au stomion). Origines 1/3 sans modificateur : R = G,
 				// rien ne bouge (au bit).
-				// (06/12, nkcharacter-modele-2, decision du coordinateur) Cette reference annulait, sur les faces de contact,
+				// (06/12, decision du coordinateur) Cette reference annulait, sur les faces de contact,
 				// TOUT modificateur qui deplace les levres (hauteur, largeur, avancee de la bouche, menton...), pour tout le
 				// monde. Le principe reste (epaisseur et volume vers l'exterieur) mais la reference est desormais la personne
 				// ENTIERE aux origines 1/3, MOINS les cibles d'epaisseur et de volume (LevreAncree) : la ligne de contact
@@ -1790,7 +1790,7 @@ namespace nkentseu {
 				NkPrintfOutput("[source-mh] levres entrouvertes de 0,3 mm : %u sommets, %.3f mm au plus\n", (unsigned)rl[0],
 							   100.0 * rl[1]);
 			}
-			// (06/12, nkcharacter-modele-3) les faces que les cibles d'origine plient (PlisOrigines), en DERNIER : aucune
+			// (06/12) les faces que les cibles d'origine plient (PlisOrigines), en DERNIER : aucune
 			// regle ne les replie apres ; NK_CS_PLIS_LIBRES=1 : la contre-epreuve (les plis des origines restent). Origines
 			// deja a 1/3 : la part d'origine est nulle, rien ne bouge (la reference n'est pas construite).
 			const char *plisLibres = env::GetEnvVar("NK_CS_PLIS_LIBRES");
@@ -1853,9 +1853,9 @@ namespace nkentseu {
 				NkVector<uint8> vu;
 				vu.Resize(X.Size(), (uint8)0u);
 				for (uint32 fa = 0; fa < d.base.NbFaces(); ++fa)
-					if (d.base.groupes[d.base.faceGroupe[fa]] == nomAide)
-						for (uint32 k = d.base.faceDebut[fa]; k < d.base.faceDebut[fa + 1u]; ++k) {
-							const uint32 s = d.base.faceSommets[k];
+					if (d.base.groups[d.base.faceGroup[fa]] == nomAide)
+						for (uint32 k = d.base.faceStart[fa]; k < d.base.faceStart[fa + 1u]; ++k) {
+							const uint32 s = d.base.faceVertices[k];
 							if (vu[s])
 								continue;
 							vu[s] = 1u;
@@ -1886,8 +1886,8 @@ namespace nkentseu {
 			// la garde (NkAvatarZonesParam) : faces retournees contre la base nue, auto-intersections
 			for (usize c = 0; c < corps.Size(); ++c)
 				m.pos[ptCorps[c]] = corps[c];
-			NkAvZpGarde g;
-			NkAvZpGarder(m, g);
+			NkAvZpGuard g;
+			NkAvZpKeep(m, g);
 			float64 ymax = 0.0;
 			for (usize c = 0; c < corps.Size(); ++c)
 				ymax = (float64)corps[c].y > ymax ? (float64)corps[c].y : ymax;
