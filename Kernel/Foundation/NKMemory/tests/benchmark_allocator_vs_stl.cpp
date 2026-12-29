@@ -1,4 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// benchmark_allocator_vs_stl.cpp
+// =============================================================================
+// Description :
+//   Banc de vitesse des allocateurs de NKMemory face à la bibliothèque standard.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
+
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>
 

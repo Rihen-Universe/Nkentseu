@@ -1,17 +1,20 @@
-// =============================================================================
-// NKMemory/NkMultiLevelAllocator.cpp
-// Implémentation de l'allocateur multi-niveaux avec dispatch intelligent.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkMultiLevelAllocator.cpp
+// =============================================================================
+// Description :
+//   Implémentation de l'allocateur multi-niveaux avec dispatch intelligent.
+//
+// Caractéristiques :
 //  - Inclusion systématique de "pch.h" en premier pour la précompilation
 //  - Réutilisation maximale : délégation aux pools NKMemory (ZÉRO duplication)
 //  - Thread-safety via NkSpinLock avec guard RAII local (pas de dépendance externe)
 //  - Header de dispatch unifié pour tracking et deallocation correcte
 //  - Rétro-compatibilité avec anciennes allocations LARGE via legacy header
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 // -------------------------------------------------------------------------
@@ -473,6 +476,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

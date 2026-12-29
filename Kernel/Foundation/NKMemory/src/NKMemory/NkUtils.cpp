@@ -1,16 +1,19 @@
-// =============================================================================
-// NKMemory/NkUtils.cpp
-// Implémentations des utilitaires mémoire optimisés.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkUtils.cpp
+// =============================================================================
+// Description :
+//   Implémentations des utilitaires mémoire optimisés.
+//
+// Caractéristiques :
 //  - Inclusion systématique de "pch.h" en premier pour la précompilation
 //  - Implémentations séparées uniquement pour les fonctions non-inline
 //  - Optimisations AVX2 isolées dans des fonctions internes anonymes
 //  - Fallbacks portables garantis pour toutes les plateformes
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 // -------------------------------------------------------------------------
@@ -268,6 +271,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

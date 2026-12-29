@@ -1,16 +1,19 @@
-// =============================================================================
-// NKMemory/NkPoolAllocator.cpp
-// Implémentations des allocateurs pool NkFixedPoolAllocator et NkVariablePoolAllocator.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkPoolAllocator.cpp
+// =============================================================================
+// Description :
+//   Implémentations des allocateurs pool NkFixedPoolAllocator et NkVariablePoolAllocator.
+//
+// Caractéristiques :
 //  - Inclusion systématique de "pch.h" en premier pour la précompilation
 //  - Réutilisation maximale : NkUtils pour alignement, NkAllocator pour fallback
 //  - Thread-safety via NkSpinLock avec guard RAII local (pas de dépendance externe)
 //  - Zero duplication : logique partagée extraite en helpers anonymes si nécessaire
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 // -------------------------------------------------------------------------
@@ -469,6 +472,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

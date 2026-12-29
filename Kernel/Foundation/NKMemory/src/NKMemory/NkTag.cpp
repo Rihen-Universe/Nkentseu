@@ -1,16 +1,19 @@
-// =============================================================================
-// NKMemory/NkTag.cpp
-// Implémentation du système de tagging et budgétisation mémoire.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkTag.cpp
+// =============================================================================
+// Description :
+//   Implémentation du système de tagging et budgétisation mémoire.
+//
+// Caractéristiques :
 //  - Inclusion systématique de "pch.h" en premier pour la précompilation
 //  - Thread-safety via NkAtomicInt64 de NKCore (ZÉRO duplication de logique atomique)
 //  - Overhead minimal : atomiques lock-free quand supportés par la plateforme
 //  - Debug-only extensions conditionnelles via NKENTSEU_MEMORY_TAGGING_VERBOSE
 //
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 // -------------------------------------------------------------------------
@@ -77,7 +80,8 @@ namespace {
 	// Helper : formatage de taille humaine pour les logs
 	const char *FormatSize(nkentseu::nk_uint64 bytes, char *buffer, nkentseu::nk_size bufferSize) {
 		if (bytes >= (1024ULL * 1024 * 1024)) {
-			nkentseu::NkSnprintf(buffer, bufferSize, "%.1f GB", static_cast<float>(bytes) / (1024.0f * 1024.0f * 1024.0f));
+			nkentseu::NkSnprintf(buffer, bufferSize, "%.1f GB",
+								 static_cast<float>(bytes) / (1024.0f * 1024.0f * 1024.0f));
 		} else if (bytes >= (1024ULL * 1024)) {
 			nkentseu::NkSnprintf(buffer, bufferSize, "%.1f MB", static_cast<float>(bytes) / (1024.0f * 1024.0f));
 		} else if (bytes >= 1024) {
@@ -272,12 +276,15 @@ namespace nkentseu {
 
 			// Liste des tags à afficher (on skip les reserved et unknown)
 			constexpr NkMemoryTag displayedTags[] = {
-				NkMemoryTag::NK_MemoryTag_Engine,	  NkMemoryTag::NK_MemoryTag_Container, NkMemoryTag::NK_MemoryTag_Allocator,
-				NkMemoryTag::NK_MemoryTag_Game,	  NkMemoryTag::NK_MemoryTag_Entity,	NkMemoryTag::NK_MemoryTag_Script,
-				NkMemoryTag::NK_MemoryTag_Render,	  NkMemoryTag::NK_MemoryTag_Texture,	NkMemoryTag::NK_MemoryTag_Mesh,
-				NkMemoryTag::NK_MemoryTag_Shader,	  NkMemoryTag::NK_MemoryTag_Physics,	NkMemoryTag::NK_MemoryTag_Collision,
-				NkMemoryTag::NK_MemoryTag_Rigid,	  NkMemoryTag::NK_MemoryTag_Audio,		NkMemoryTag::NK_MemoryTag_Sound,
-				NkMemoryTag::NK_MemoryTag_Streaming, NkMemoryTag::NK_MemoryTag_Network,	NkMemoryTag::NK_MemoryTag_Debug,
+				NkMemoryTag::NK_MemoryTag_Engine,	 NkMemoryTag::NK_MemoryTag_Container,
+				NkMemoryTag::NK_MemoryTag_Allocator, NkMemoryTag::NK_MemoryTag_Game,
+				NkMemoryTag::NK_MemoryTag_Entity,	 NkMemoryTag::NK_MemoryTag_Script,
+				NkMemoryTag::NK_MemoryTag_Render,	 NkMemoryTag::NK_MemoryTag_Texture,
+				NkMemoryTag::NK_MemoryTag_Mesh,		 NkMemoryTag::NK_MemoryTag_Shader,
+				NkMemoryTag::NK_MemoryTag_Physics,	 NkMemoryTag::NK_MemoryTag_Collision,
+				NkMemoryTag::NK_MemoryTag_Rigid,	 NkMemoryTag::NK_MemoryTag_Audio,
+				NkMemoryTag::NK_MemoryTag_Sound,	 NkMemoryTag::NK_MemoryTag_Streaming,
+				NkMemoryTag::NK_MemoryTag_Network,	 NkMemoryTag::NK_MemoryTag_Debug,
 			};
 
 			char usedBuf[32], budgetBuf[32], peakBuf[32];
@@ -527,6 +534,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

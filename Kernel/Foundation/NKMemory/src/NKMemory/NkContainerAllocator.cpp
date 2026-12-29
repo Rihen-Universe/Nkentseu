@@ -1,17 +1,20 @@
-// =============================================================================
-// NKMemory/NkContainerAllocator.cpp
-// Implémentation de l'allocateur conteneur haute performance avec size classes et TLS cache.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkContainerAllocator.cpp
+// =============================================================================
+// Description :
+//   Implémentation de l'allocateur conteneur haute performance avec size classes et TLS cache.
+//
+// Caractéristiques :
 //  - Inclusion systématique de "pch.h" en premier pour la précompilation
 //  - Réutilisation maximale : NkUtils pour alignement, NkMemCopy/Zero pour opérations
 //  - Thread-safety via NkSpinLock avec guard RAII local (pas de dépendance externe)
 //  - Generation counter pour invalidation safe des caches TLS lors de Reset()
 //  - Registry global pour détection des allocateurs détruits dans les caches TLS
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 // -------------------------------------------------------------------------
@@ -860,6 +863,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

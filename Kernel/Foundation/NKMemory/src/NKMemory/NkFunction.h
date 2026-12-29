@@ -1,17 +1,20 @@
-// =============================================================================
-// NKMemory/NkFunction.h
-// Fonctions utilitaires mémoire : copie, comparaison, recherche, transformation.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkFunction.h
+// =============================================================================
+// Description :
+//   Fonctions utilitaires mémoire : copie, comparaison, recherche, transformation.
+//
+// Caractéristiques :
 //  - Séparation claire déclarations (.h) / implémentations (.cpp)
 //  - Réutilisation maximale de NKMemory/NkUtils.h (ZÉRO duplication)
 //  - API cohérente avec surcharges pour slices et offsets
 //  - Templates type-safe pour swap/construct/destroy
 //  - Compatibilité multiplateforme via NKPlatform
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #pragma once
@@ -143,7 +146,8 @@ namespace nkentseu {
 		 * @param srcSize La taille totale du tampon de départ, en octets.
 		 * @param srcOffset La position de lecture dans le tampon de départ.
 		 * @param size Le nombre d'octets demandés ; ramené à ce qui reste dans chaque tampon.
-		 * @return dst + dstOffset si le déplacement a lieu ; dst si rien n'est déplacé (pointeur nul, size nul, offset hors d'un tampon).
+		 * @return dst + dstOffset si le déplacement a lieu ; dst si rien n'est déplacé (pointeur nul, size nul, offset
+		 * hors d'un tampon).
 		 */
 		void *NkMove(void *dst, usize dstSize, usize dstOffset, const void *src, usize srcSize, usize srcOffset,
 					 usize size) noexcept;
@@ -171,7 +175,8 @@ namespace nkentseu {
 		 * @param offset La position du premier octet à remplir.
 		 * @param value La valeur de chaque octet (seul l'octet de poids faible compte).
 		 * @param size Le nombre d'octets demandés ; ramené à ce qui reste après offset.
-		 * @return dst + offset si le remplissage a lieu ; dst si rien n'est rempli (pointeur nul, size nul, offset hors du tampon).
+		 * @return dst + offset si le remplissage a lieu ; dst si rien n'est rempli (pointeur nul, size nul, offset hors
+		 * du tampon).
 		 */
 		void *NkSet(void *dst, usize dstSize, usize offset, int32 value, usize size) noexcept;
 
@@ -198,7 +203,8 @@ namespace nkentseu {
 		 * @param b Le second bloc.
 		 * @param bSize La taille du second bloc, en octets.
 		 * @param size Le nombre d'octets demandés ; ramené à la plus petite des deux tailles.
-		 * @return 0 si les octets comparés sont égaux, ou si rien n'est comparé (pointeur nul, taille nulle) ; négatif si a vient avant b, positif sinon.
+		 * @return 0 si les octets comparés sont égaux, ou si rien n'est comparé (pointeur nul, taille nulle) ; négatif
+		 * si a vient avant b, positif sinon.
 		 */
 		int32 NkCompare(const void *a, usize aSize, const void *b, usize bSize, usize size) noexcept;
 
@@ -214,7 +220,8 @@ namespace nkentseu {
 		 * @param bSize La taille totale du second tampon, en octets.
 		 * @param offsetB La position de départ dans le second tampon.
 		 * @param size Le nombre d'octets demandés ; ramené à ce qui reste dans chaque tampon.
-		 * @return 0 si les octets comparés sont égaux, ou si rien n'est comparé (pointeur nul, size nul, offset hors d'un tampon) ; négatif si a vient avant b, positif sinon.
+		 * @return 0 si les octets comparés sont égaux, ou si rien n'est comparé (pointeur nul, size nul, offset hors
+		 * d'un tampon) ; négatif si a vient avant b, positif sinon.
 		 */
 		int32 NkCompare(const void *a, usize aSize, usize offsetA, const void *b, usize bSize, usize offsetB,
 						usize size) noexcept;
@@ -335,7 +342,8 @@ namespace nkentseu {
 		 * @param size Sa taille en octets.
 		 * @param pattern Le motif cherché.
 		 * @param patternSize La taille du motif, en octets.
-		 * @return L'adresse de la dernière occurrence du motif, ou nullptr s'il est absent, vide ou plus long que le bloc.
+		 * @return L'adresse de la dernière occurrence du motif, ou nullptr s'il est absent, vide ou plus long que le
+		 * bloc.
 		 */
 		void *NkFindLastPattern(const void *buffer, usize size, const void *pattern, usize patternSize) noexcept;
 
@@ -777,6 +785,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

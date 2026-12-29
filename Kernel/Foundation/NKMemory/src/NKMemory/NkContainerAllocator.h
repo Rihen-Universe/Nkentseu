@@ -1,8 +1,11 @@
-// =============================================================================
-// NKMemory/NkContainerAllocator.h
-// Allocateur haute performance optimisé pour les conteneurs STL et structures fréquentes.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkContainerAllocator.h
+// =============================================================================
+// Description :
+//   Allocateur haute performance optimisé pour les conteneurs STL et structures fréquentes.
+//
+// Caractéristiques :
 //  - Séparation claire déclarations (.h) / implémentations (.cpp)
 //  - Réutilisation des primitives NKCore/NKMemory (ZÉRO duplication)
 //  - Size classes pour petites allocations : 13 classes de 16 à 2048 bytes
@@ -12,9 +15,9 @@
 //  - Thread-safe : locks fins par size class + génération pour invalidation TLS
 //  - API NkAllocator-compatible pour substitution transparente
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #pragma once
@@ -714,6 +717,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

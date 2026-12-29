@@ -1,16 +1,19 @@
-// =============================================================================
-// NKMemory/NkGc.cpp
-// Implémentation du garbage collector mark-and-sweep.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkGc.cpp
+// =============================================================================
+// Description :
+//   Implémentation du garbage collector mark-and-sweep.
+//
+// Caractéristiques :
 //  - Inclusion systématique de "pch.h" en premier pour la précompilation
 //  - Réutilisation maximale : fonctions de hachage extraites, guards locaux pour locks
 //  - Thread-safety via NkSpinLock avec guard RAII local (pas de dépendance externe)
 //  - Zero duplication : logique hash table partagée entre méthodes
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 // -------------------------------------------------------------------------
@@ -714,6 +717,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

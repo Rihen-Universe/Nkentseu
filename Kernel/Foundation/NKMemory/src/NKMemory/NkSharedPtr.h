@@ -1,8 +1,11 @@
-// =============================================================================
-// NKMemory/NkSharedPtr.h
-// Smart pointer à référence comptée thread-safe avec support d'allocateur.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkSharedPtr.h
+// =============================================================================
+// Description :
+//   Smart pointer à référence comptée thread-safe avec support d'allocateur.
+//
+// Caractéristiques :
 //  - Header-only : implémentations inline requises pour templates
 //  - Réutilisation de NKCore/NkAtomic.h pour le comptage atomique (ZÉRO duplication)
 //  - Bloc de contrôle séparé : permet NkWeakPtr sans surcoût pour NkSharedPtr
@@ -10,9 +13,9 @@
 //  - API compatible std::shared_ptr avec extensions NKMemory
 //  - Thread-safe : opérations atomiques sur les compteurs de référence
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #pragma once
@@ -386,7 +389,8 @@ namespace nkentseu {
 				/**
 				 * @fn NkSharedPtr<T>
 				 * @brief Conversion vers une base (deplacement) : la source devient vide
-				 * @param other Le pointeur partagé du type dérivé ; il est vidé, sa part de possession passe à celui-ci.
+				 * @param other Le pointeur partagé du type dérivé ; il est vidé, sa part de possession passe à
+				 * celui-ci.
 				 */
 				template <typename U, typename = traits::NkEnableIf_t<NkIsPointerConvertible<U, T>::value>>
 				NkSharedPtr(NkSharedPtr<U> &&other) noexcept : mPtr(other.mPtr), mControl(other.mControl) {
@@ -995,6 +999,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

@@ -1,17 +1,20 @@
-// =============================================================================
-// NKMemory/NkFunctionSIMD.cpp
-// Implémentations SIMD des opérations mémoire.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkFunctionSIMD.cpp
+// =============================================================================
+// Description :
+//   Implémentations SIMD des opérations mémoire.
+//
+// Caractéristiques :
 //  - Inclusion systématique de "pch.h" en premier
 //  - Détection automatique du backend via NKPlatform/NkArchDetect.h
 //  - Fallback scalar garanti si SIMD non disponible
 //  - Tables statiques initialisées lazy (thread-safe)
 //  - Zéro duplication : délégation à NkUtils.h pour fallback
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Propriétaire - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 // -------------------------------------------------------------------------
@@ -721,6 +724,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

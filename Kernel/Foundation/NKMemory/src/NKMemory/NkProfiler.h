@@ -1,17 +1,20 @@
-// =============================================================================
-// NKMemory/NkProfiler.h
-// Hooks de profiling mémoire runtime pour monitoring et analyse en temps réel.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkProfiler.h
+// =============================================================================
+// Description :
+//   Hooks de profiling mémoire runtime pour monitoring et analyse en temps réel.
+//
+// Caractéristiques :
 //  - Séparation claire déclarations (.h) / implémentations (.cpp)
 //  - Réutilisation des primitives NKCore (ZÉRO duplication)
 //  - Callbacks thread-safe via NkSpinLock de NKCore
 //  - API minimale : installation de hooks + notification + stats globales
 //  - Overhead configurable : callbacks optionnels, désactivables en release
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #pragma once
@@ -523,6 +526,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

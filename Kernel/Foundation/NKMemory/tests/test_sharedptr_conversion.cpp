@@ -1,7 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// test_sharedptr_conversion.cpp
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
+// test_sharedptr_conversion.cpp
+// =============================================================================
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+//
+// Description :
 // NkSharedPtr<Derivee> se convertit en NkSharedPtr<Base>, comme
 // std::shared_ptr : copie (compteur partage) et deplacement (source videe).
 //
@@ -42,6 +47,7 @@ namespace {
 			virtual ~BaseV() = default;
 			int value = 7;
 	};
+
 	struct DerivedV : BaseV {
 			~DerivedV() override {
 				++gDestroyedV;
@@ -53,6 +59,7 @@ namespace {
 	struct BaseNV {
 			int x = 3;
 	};
+
 	struct DerivedNV : BaseNV {
 			~DerivedNV() {
 				++gDestroyedNV;
@@ -62,14 +69,17 @@ namespace {
 	struct A {
 			int a = 1;
 	};
+
 	struct B {
 			int b = 2;
 	};
+
 	struct DerivedFromA : A {};
 
 	int Pick(const NkSharedPtr<A> &) {
 		return 1;
 	}
+
 	int Pick(const NkSharedPtr<B> &) {
 		return 2;
 	}

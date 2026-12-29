@@ -1,8 +1,11 @@
-// =============================================================================
-// NKMemory/NKMemory.h
-// Point d'entrée unifié du module NKMemory : allocation, tracking, GC, profiling.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NKMemory.h
+// =============================================================================
+// Description :
+//   Point d'entrée unifié du module NKMemory : allocation, tracking, GC, profiling.
+//
+// Caractéristiques :
 //  - Séparation claire déclarations (.h) / implémentations (.cpp)
 //  - Singleton thread-safe via Meyer's pattern (C++11+)
 //  - Réutilisation maximale des sous-modules NKMemory (ZÉRO duplication)
@@ -10,9 +13,9 @@
 //  - Debug metadata : file/line/function/tag pour chaque allocation
 //  - Gestion centralisée des garbage collectors multiples
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #pragma once
@@ -1064,6 +1067,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

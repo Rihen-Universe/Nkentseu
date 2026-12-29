@@ -1,16 +1,19 @@
-// =============================================================================
-// NKMemory/NkTracker.cpp
-// Implémentation du tracker de fuites mémoire O(1) via table de hachage.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkTracker.cpp
+// =============================================================================
+// Description :
+//   Implémentation du tracker de fuites mémoire O(1) via table de hachage.
+//
+// Caractéristiques :
 //  - Inclusion systématique de "pch.h" en premier pour la précompilation
 //  - Réutilisation des primitives NKCore (ZÉRO duplication de logique)
 //  - Thread-safety via NkSpinLock avec acquisition/release explicites
 //  - Overhead minimal : allocation directe via ::malloc pour les entrées
 //
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 // -------------------------------------------------------------------------
@@ -212,17 +215,20 @@ namespace nkentseu {
 					char sizeBuf[32];
 					if (info.size >= (1024 * 1024)) {
 						nkentseu::NkSnprintf(sizeBuf, sizeof(sizeBuf), "%.2f MB",
-								 static_cast<float>(info.size) / (1024.0f * 1024.0f));
+											 static_cast<float>(info.size) / (1024.0f * 1024.0f));
 					} else if (info.size >= 1024) {
-						nkentseu::NkSnprintf(sizeBuf, sizeof(sizeBuf), "%.2f KB", static_cast<float>(info.size) / 1024.0f);
+						nkentseu::NkSnprintf(sizeBuf, sizeof(sizeBuf), "%.2f KB",
+											 static_cast<float>(info.size) / 1024.0f);
 					} else {
-						nkentseu::NkSnprintf(sizeBuf, sizeof(sizeBuf), "%llu B", static_cast<unsigned long long>(info.size));
+						nkentseu::NkSnprintf(sizeBuf, sizeof(sizeBuf), "%llu B",
+											 static_cast<unsigned long long>(info.size));
 					}
 
 					// Formatage de l'emplacement
 					char locationBuf[64];
 					if (info.file && info.function) {
-						nkentseu::NkSnprintf(locationBuf, sizeof(locationBuf), "%s:%d (%s)", info.file, info.line, info.function);
+						nkentseu::NkSnprintf(locationBuf, sizeof(locationBuf), "%s:%d (%s)", info.file, info.line,
+											 info.function);
 					} else if (info.file) {
 						nkentseu::NkSnprintf(locationBuf, sizeof(locationBuf), "%s:%d", info.file, info.line);
 					} else {
@@ -450,6 +456,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

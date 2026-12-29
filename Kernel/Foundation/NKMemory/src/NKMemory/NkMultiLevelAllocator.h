@@ -1,8 +1,11 @@
-// =============================================================================
-// NKMemory/NkMultiLevelAllocator.h
-// Allocateur multi-niveaux inspiré d'Unreal Engine 5 : dispatch intelligent par taille.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkMultiLevelAllocator.h
+// =============================================================================
+// Description :
+//   Allocateur multi-niveaux inspiré d'Unreal Engine 5 : dispatch intelligent par taille.
+//
+// Caractéristiques :
 //  - Séparation claire déclarations (.h) / implémentations (.cpp)
 //  - Réutilisation maximale des pools NKMemory (ZÉRO duplication de logique)
 //  - Thread-safe via NkSpinLock avec guard RAII local
@@ -10,9 +13,9 @@
 //  - Header de dispatch unifié pour tracking et deallocation correcte
 //  - API NkAllocator-compatible pour substitution transparente
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #pragma once
@@ -302,10 +305,10 @@ namespace nkentseu {
 				 * @note Stocké dans l'header de dispatch pour deallocation correcte
 				 */
 				enum class NkAllocTier : nk_uint8 {
-					NK_AllocTier_Tiny = 0,	///< Tier TINY : 1-64 bytes
-					NK_AllocTier_Small = 1,	///< Tier SMALL : 65-1024 bytes
+					NK_AllocTier_Tiny = 0,	 ///< Tier TINY : 1-64 bytes
+					NK_AllocTier_Small = 1,	 ///< Tier SMALL : 65-1024 bytes
 					NK_AllocTier_Medium = 2, ///< Tier MEDIUM : 1KB-1MB
-					NK_AllocTier_Large = 3	///< Tier LARGE : >1MB (malloc direct)
+					NK_AllocTier_Large = 3	 ///< Tier LARGE : >1MB (malloc direct)
 				};
 
 			private:
@@ -576,6 +579,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

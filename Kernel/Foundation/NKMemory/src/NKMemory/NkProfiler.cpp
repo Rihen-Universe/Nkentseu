@@ -1,16 +1,19 @@
-// =============================================================================
-// NKMemory/NkProfiler.cpp
-// Implémentation du système de profiling mémoire runtime.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkProfiler.cpp
+// =============================================================================
+// Description :
+//   Implémentation du système de profiling mémoire runtime.
+//
+// Caractéristiques :
 //  - Inclusion systématique de "pch.h" en premier pour la précompilation
 //  - Réutilisation des primitives NKCore (ZÉRO duplication de logique)
 //  - Thread-safety via NkSpinLock avec guard RAII local (pas de dépendance externe)
 //  - Callbacks optionnels : overhead minimal si nullptr
 //
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 // -------------------------------------------------------------------------
@@ -237,9 +240,10 @@ namespace nkentseu {
 				static char buffer[32];
 				if (bytes >= (1024ULL * 1024 * 1024)) {
 					nkentseu::NkSnprintf(buffer, sizeof(buffer), "%.2f GB",
-							 static_cast<float>(bytes) / (1024.0f * 1024.0f * 1024.0f));
+										 static_cast<float>(bytes) / (1024.0f * 1024.0f * 1024.0f));
 				} else if (bytes >= (1024ULL * 1024)) {
-					nkentseu::NkSnprintf(buffer, sizeof(buffer), "%.2f MB", static_cast<float>(bytes) / (1024.0f * 1024.0f));
+					nkentseu::NkSnprintf(buffer, sizeof(buffer), "%.2f MB",
+										 static_cast<float>(bytes) / (1024.0f * 1024.0f));
 				} else if (bytes >= 1024) {
 					nkentseu::NkSnprintf(buffer, sizeof(buffer), "%.2f KB", static_cast<float>(bytes) / 1024.0f);
 				} else {
@@ -344,6 +348,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

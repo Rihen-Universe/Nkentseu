@@ -1,8 +1,11 @@
-// =============================================================================
-// NKMemory/NkGlobalOperators.cpp
-// Surcharge des opérateurs new/delete globaux avec support de sized deallocation.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// DESIGN :
+// NkGlobalOperators.cpp
+// =============================================================================
+// Description :
+//   Surcharge des opérateurs new/delete globaux avec support de sized deallocation.
+//
+// Caractéristiques :
 //   - Routage via malloc/free bruts pour éviter SIOF (Static Initialization
 //     Order Fiasco) : ces opérateurs peuvent être appelés avant l'initialisation
 //     de tout objet global dans le projet.
@@ -13,9 +16,9 @@
 //
 // PLATEFORMES : Toutes (Win32, Linux, WASM, Android)
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 // -------------------------------------------------------------------------
@@ -521,8 +524,9 @@ void operator delete[](void *ptr, std::size_t size, std::align_val_t) noexcept {
 		nkentseu::memory::NkMemorySystem::Instance().Initialize(&myCustomAllocator);
 		// Ensuite, les allocations via NK_MEM_* utiliseront myCustomAllocator
 
-	Option 3 : Utiliser NkStlAdapter pour les conteneurs STL (voir Kernel/Foundation/NKMemory/hors_service/NkStlAdapter.h, hors service : LISEZMOI.md à côté)
-		std::vector<int, nkentseu::memory::NkStlAdapter<int, NkContainerAllocator>> vec(&containerAlloc);
+	Option 3 : Utiliser NkStlAdapter pour les conteneurs STL (voir
+   Kernel/Foundation/NKMemory/hors_service/NkStlAdapter.h, hors service : LISEZMOI.md à côté) std::vector<int,
+   nkentseu::memory::NkStlAdapter<int, NkContainerAllocator>> vec(&containerAlloc);
 
 	Note : Les opérateurs globaux new/delete dans ce fichier utilisent TOUJOURS malloc/free,
 	pas les allocateurs NKMemory. C'est intentionnel pour éviter SIOF et garantir
@@ -530,6 +534,6 @@ void operator delete[](void *ptr, std::size_t size, std::align_val_t) noexcept {
 */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

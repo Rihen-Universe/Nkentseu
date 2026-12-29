@@ -1,8 +1,11 @@
-// =============================================================================
-// NKMemory/NkHash.h
-// Conteneurs de hachage performants : HashSet et HashMap à clés pointeurs.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkHash.h
+// =============================================================================
+// Description :
+//   Conteneurs de hachage performants : HashSet et HashMap à clés pointeurs.
+//
+// Caractéristiques :
 //  - Séparation claire déclarations (.h) / implémentations (.cpp)
 //  - Réutilisation des allocateurs NKMemory (ZÉRO duplication de logique d'alloc)
 //  - Hashing optimisé (MurmurHash3 finalizer) pour distribution uniforme
@@ -10,9 +13,9 @@
 //  - Capacité toujours puissance de 2 : masking au lieu de modulo pour performance
 //  - Non thread-safe par défaut : responsabilité de l'appelant pour synchronisation
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #pragma once
@@ -785,6 +788,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

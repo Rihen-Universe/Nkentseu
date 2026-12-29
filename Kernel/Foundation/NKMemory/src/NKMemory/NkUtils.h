@@ -1,16 +1,19 @@
-// =============================================================================
-// NKMemory/NkUtils.h
-// Utilitaires mémoire génériques : opérations mémoire optimisées.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkUtils.h
+// =============================================================================
+// Description :
+//   Utilitaires mémoire génériques : opérations mémoire optimisées.
+//
+// Caractéristiques :
 //  - NK_ALIGN_UP / NK_ALIGN_DOWN : fournis par NKCore/NkTypeUtils.h (zero duplication)
 //  - Implémentations optimisées spécifiques à NKMemory uniquement si nécessaire
 //  - Macros NKENTSEU_MEMORY_API pour la visibilité des symboles
 //  - Compatibilité multiplateforme via NKPlatform/NkArchDetect.h
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #pragma once
@@ -105,7 +108,8 @@ namespace nkentseu {
 		 * @param a Le premier bloc.
 		 * @param b Le second bloc.
 		 * @param size Le nombre d'octets à comparer.
-		 * @return 0 si les blocs sont égaux (ou si size vaut 0, ou si a et b sont la même adresse), un nombre négatif si a vient avant b, positif sinon ; un pointeur nul passe avant un pointeur non nul.
+		 * @return 0 si les blocs sont égaux (ou si size vaut 0, ou si a et b sont la même adresse), un nombre négatif
+		 * si a vient avant b, positif sinon ; un pointeur nul passe avant un pointeur non nul.
 		 */
 		nk_int32 NkMemCompare(const void *a, const void *b, nk_size size) noexcept;
 
@@ -194,6 +198,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

@@ -1,17 +1,20 @@
-// =============================================================================
-// NKMemory/NkPoolAllocatorTyped.h
-// Wrapper type-safe pour NkFixedPoolAllocator avec gestion automatique du cycle de vie C++.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkPoolAllocatorTyped.h
+// =============================================================================
+// Description :
+//   Wrapper type-safe pour NkFixedPoolAllocator avec gestion automatique du cycle de vie C++.
+//
+// Caractéristiques :
 //  - Header-only : toutes les implémentations sont inline (requis pour templates)
 //  - Réutilisation de NkFixedPoolAllocator (ZÉRO duplication de logique pool)
 //  - Placement new/delete automatique pour construction/destruction type-safe
 //  - API familière : New<T>(), Delete<T>() similaire à NkAllocator
 //  - Thread-safe : délègue la synchronisation au pool sous-jacent
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #pragma once
@@ -108,7 +111,7 @@ namespace nkentseu {
 				using PoolType = NkFixedPoolAllocator<BlockSize, NumBlocks>; ///< Le pool d'octets sous-jacent.
 				using ElementType = T;										 ///< Type des objets du pool.
 				using Pointer = T *;										 ///< Pointeur vers un objet du pool.
-				using ConstPointer = const T *;								 ///< Pointeur constant vers un objet du pool.
+				using ConstPointer = const T *; ///< Pointeur constant vers un objet du pool.
 
 				// =================================================================
 				// @name Constructeur / Destructeur
@@ -389,6 +392,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

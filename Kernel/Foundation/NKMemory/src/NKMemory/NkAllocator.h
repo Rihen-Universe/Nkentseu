@@ -1,17 +1,20 @@
-// =============================================================================
-// NKMemory/NkAllocator.h
-// Interface et implémentations d'allocateurs mémoire pluggables.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkAllocator.h
+// =============================================================================
+// Description :
+//   Interface et implémentations d'allocateurs mémoire pluggables.
+//
+// Caractéristiques :
 //  - Réutilisation des utilitaires NKMemory/NKCore (ZÉRO duplication)
 //  - Hiérarchie de classes avec polymorphisme contrôlé pour l'API publique
 //  - Templates type-safe pour new/delete avec placement new
 //  - Support multi-stratégie : malloc, new, virtual, pool, arena, stack, etc.
 //  - Macros NKENTSEU_MEMORY_API pour la visibilité des symboles
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #pragma once
@@ -54,12 +57,12 @@ namespace nkentseu {
 		 * bas niveau (mmap/VirtualAlloc).
 		 */
 		enum NkMemoryFlag : nk_uint32 {
-			NK_MemoryFlag_None = 0u,			///< Aucun flag spécial
-			NK_MemoryFlag_Read = 1u << 0u,		///< Permission de lecture
-			NK_MemoryFlag_Write = 1u << 1u,	///< Permission d'écriture
-			NK_MemoryFlag_Execute = 1u << 2u,	///< Permission d'exécution
-			NK_MemoryFlag_Reserve = 1u << 3u,	///< Réserver l'espace d'adressage
-			NK_MemoryFlag_Commit = 1u << 4u,	///< Allouer la mémoire physique
+			NK_MemoryFlag_None = 0u,		   ///< Aucun flag spécial
+			NK_MemoryFlag_Read = 1u << 0u,	   ///< Permission de lecture
+			NK_MemoryFlag_Write = 1u << 1u,	   ///< Permission d'écriture
+			NK_MemoryFlag_Execute = 1u << 2u,  ///< Permission d'exécution
+			NK_MemoryFlag_Reserve = 1u << 3u,  ///< Réserver l'espace d'adressage
+			NK_MemoryFlag_Commit = 1u << 4u,   ///< Allouer la mémoire physique
 			NK_MemoryFlag_Anonymous = 1u << 5u ///< Mapping anonyme (non fichier)
 		};
 
@@ -130,7 +133,8 @@ namespace nkentseu {
 
 				NkAllocatorBase(NkAllocatorBase &&) = delete;
 
-				/// @brief Interdit : un allocateur ne se déplace pas (les conteneurs gardent son adresse, NkVector::mAllocator).
+				/// @brief Interdit : un allocateur ne se déplace pas (les conteneurs gardent son adresse,
+				/// NkVector::mAllocator).
 				NkAllocatorBase &operator=(NkAllocatorBase &&) = delete;
 
 				/**
@@ -538,7 +542,8 @@ namespace nkentseu {
 				/**
 				 * @fn FreeToMarker
 				 * @brief Libère toutes les allocations après le marker
-				 * @param marker Un marqueur rendu par CreateMarker() ; un marqueur plus loin que la position courante est ignoré.
+				 * @param marker Un marqueur rendu par CreateMarker() ; un marqueur plus loin que la position courante
+				 * est ignoré.
 				 */
 				void FreeToMarker(Marker marker) noexcept;
 
@@ -1033,6 +1038,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

@@ -1,16 +1,19 @@
-// =============================================================================
-// NKMemory/NkHash.cpp
-// Implémentation des conteneurs de hachage NkPointerHashSet et NkPointerHashMap.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkHash.cpp
+// =============================================================================
+// Description :
+//   Implémentation des conteneurs de hachage NkPointerHashSet et NkPointerHashMap.
+//
+// Caractéristiques :
 //  - Inclusion systématique de "pch.h" en premier pour la précompilation
 //  - Réutilisation maximale : fonctions de hachage communes extraites en namespace detail
 //  - Zéro duplication : HashSet et HashMap partagent la logique de probing/rehash
 //  - Performance : masking au lieu de modulo, linear probing cache-friendly
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 // -------------------------------------------------------------------------
@@ -679,6 +682,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

@@ -1,17 +1,20 @@
-// =============================================================================
-// NKMemory/NkUniquePtr.h
-// Smart pointer unique ownership avec support d'allocateur personnalisé.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkUniquePtr.h
+// =============================================================================
+// Description :
+//   Smart pointer unique ownership avec support d'allocateur personnalisé.
+//
+// Caractéristiques :
 //  - Header-only : toutes les implémentations sont inline (requis pour templates)
 //  - Réutilisation des allocateurs NKMemory (ZÉRO duplication de logique)
 //  - API compatible std::unique_ptr avec extensions NKMemory
 //  - Support explicite pour tableaux (T[]) avec DeleteArray
 //  - noexcept sur toutes les opérations de destruction/transfert
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #pragma once
@@ -61,7 +64,8 @@ namespace nkentseu {
 				 *       Banc : NKMemory/tests/test_uniqueptr_conversion.cpp.
 				 * @param other Le deleter du type dérivé ; son allocateur est repris.
 				 */
-				template <typename U, typename = traits::NkEnableIf_t<traits::NkIsBaseOf_v<T, U> && !traits::NkIsSame_v<T, U>>>
+				template <typename U,
+						  typename = traits::NkEnableIf_t<traits::NkIsBaseOf_v<T, U> && !traits::NkIsSame_v<T, U>>>
 				NkDefaultDelete(const NkDefaultDelete<U> &other) noexcept : allocator(other.allocator) {
 				}
 
@@ -668,6 +672,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

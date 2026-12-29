@@ -1,8 +1,11 @@
-// =============================================================================
-// NKMemory/NkGc.h
-// Garbage Collector mark-and-sweep avec tracking d'objets et racines externes.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkGc.h
+// =============================================================================
+// Description :
+//   Garbage Collector mark-and-sweep avec tracking d'objets et racines externes.
+//
+// Caractéristiques :
 //  - Séparation claire déclarations (.h) / implémentations (.cpp)
 //  - Réutilisation des allocateurs NKMemory (ZÉRO duplication de logique d'alloc)
 //  - Thread-safe via NkSpinLock de NKCore avec guard RAII local
@@ -10,9 +13,9 @@
 //  - API type-safe via templates New<T>/Delete<T> avec vérification d'héritage
 //  - Support de racines externes (NkGcRoot) pour références depuis code non-GC
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #pragma once
@@ -948,6 +951,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

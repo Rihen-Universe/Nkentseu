@@ -1,17 +1,20 @@
-// =============================================================================
-// NKMemory/NkTag.h
-// Système de tagging et budgétisation mémoire pour le profiling et le debugging.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkTag.h
+// =============================================================================
+// Description :
+//   Système de tagging et budgétisation mémoire pour le profiling et le debugging.
+//
+// Caractéristiques :
 //  - Réutilisation des types NKCore (ZÉRO duplication)
 //  - API thread-safe pour le tracking mémoire en temps réel
 //  - Macros NKENTSEU_MEMORY_API pour la visibilité des symboles
 //  - Extensible : nouveaux tags ajoutés sans breaking change
 //  - Debug-only en release : overhead minimal en production
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #pragma once
@@ -650,6 +653,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

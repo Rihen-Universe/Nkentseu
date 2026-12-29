@@ -1,7 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// test_uniqueptr_conversion.cpp
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
+// test_uniqueptr_conversion.cpp
+// =============================================================================
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+//
+// Description :
 // NkUniquePtr<Derivee> se convertit en NkUniquePtr<Base> par deplacement
 // (construction et affectation), comme std::unique_ptr. Cause : l'erreur de
 // compilation du 02/11 (un conteneur de NkUniquePtr<Base> recevant un Derivee).
@@ -30,21 +35,25 @@ namespace {
 			virtual ~Base() = default;
 			int value = 5;
 	};
+
 	struct Derived : Base {
 			~Derived() override {
 				++gDestroyed;
 			}
 	};
+
 	struct Unrelated {};
 
-	// Vrai si NkUniquePtr<A> se construit depuis NkUniquePtr<B>&& (comme Probe de NkIsPointerConvertible, NkSharedPtr.h)
+	// Vrai si NkUniquePtr<A> se construit depuis NkUniquePtr<B>&& (comme Probe de NkIsPointerConvertible,
+	// NkSharedPtr.h)
 	template <typename A, typename B> struct Convertible {
 		private:
 			static char Probe(NkUniquePtr<A>) noexcept;
 			static long Probe(...) noexcept;
 
 		public:
-			static constexpr bool value = sizeof(Probe(static_cast<NkUniquePtr<B> &&>(*static_cast<NkUniquePtr<B> *>(nullptr)))) == sizeof(char);
+			static constexpr bool value =
+				sizeof(Probe(static_cast<NkUniquePtr<B> &&>(*static_cast<NkUniquePtr<B> *>(nullptr)))) == sizeof(char);
 	};
 
 } // namespace
