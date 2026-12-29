@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkVehicleSpec.cpp — la fiche technique branchée à NkVehicle (18/11/2026).
 // Voir NkVehicleSpec.h. Aucune valeur de NkVehicle n'est changée par défaut :
@@ -16,9 +18,17 @@ namespace nkentseu {
 			constexpr float32 kTwoPi = 6.28318530718f;
 			constexpr float32 kRpmToRad = kTwoPi / 60.f; // tr/min -> rad/s
 
-			inline float32 Mx(float32 a, float32 b) { return a > b ? a : b; }
-			inline float32 Mn(float32 a, float32 b) { return a < b ? a : b; }
-			inline float32 Cl(float32 x, float32 a, float32 b) { return x < a ? a : (x > b ? b : x); }
+			inline float32 Mx(float32 a, float32 b) {
+				return a > b ? a : b;
+			}
+
+			inline float32 Mn(float32 a, float32 b) {
+				return a < b ? a : b;
+			}
+
+			inline float32 Cl(float32 x, float32 a, float32 b) {
+				return x < a ? a : (x > b ? b : x);
+			}
 
 			float32 DrivenRadius(const NkVehicleSpec &s) {
 				if (s.layout == NkDriveLayout::NK_DriveLayout_Front)
@@ -27,6 +37,7 @@ namespace nkentseu {
 					return s.wheelRadiusRear;
 				return 0.5f * (s.wheelRadiusFront + s.wheelRadiusRear);
 			}
+
 			uint32 PoweredCount(const NkVehicleSpec &s) {
 				if (s.layout == NkDriveLayout::NK_DriveLayout_All)
 					return s.wheelCount;
@@ -34,6 +45,7 @@ namespace nkentseu {
 					return s.wheelCount == 3u ? 1u : 2u;
 				return 2u;
 			}
+
 			// Part du poids portée par UNE roue avant (à l'arrêt, puis avec un
 			// transfert longitudinal `transfer` = a·h/empattement en g).
 			float32 FrontWheelShare(const NkVehicleSpec &s, float32 transfer) {
@@ -125,8 +137,8 @@ namespace nkentseu {
 				return "courbe : couple maxi different du couple public";
 			if (s.powerW > 0.f && math::NkFabs(NkSpecCurvePeakPower(s) / s.powerW - 1.f) > 0.025f)
 				return "courbe : puissance maxi differente de la puissance publique";
-			const float32 xMax = Mx(FrontWheelShare(s, 0.f), 0.5f * (1.f - s.frontWeight)) * s.nominalMassKg * kGrav /
-								 s.stiffness;
+			const float32 xMax =
+				Mx(FrontWheelShare(s, 0.f), 0.5f * (1.f - s.frontWeight)) * s.nominalMassKg * kGrav / s.stiffness;
 			if (xMax >= s.suspTravel)
 				return "course plus courte que l'enfoncement statique";
 			return nullptr;
@@ -176,7 +188,8 @@ namespace nkentseu {
 			const float32 xR = 0.5f * (1.f - s.frontWeight) * s.nominalMassKg * kGrav / s.stiffness;
 			const float32 yF = (s.suspTravel + r - xF) - s.cgHeight;
 			const float32 yR = (s.suspTravel + r - xR) - s.cgHeight;
-			const uint32 fF = NkWheel::kSteered | (s.layout != NkDriveLayout::NK_DriveLayout_Rear ? NkWheel::kPowered : 0u);
+			const uint32 fF =
+				NkWheel::kSteered | (s.layout != NkDriveLayout::NK_DriveLayout_Rear ? NkWheel::kPowered : 0u);
 			const uint32 fR = (s.layout != NkDriveLayout::NK_DriveLayout_Front) ? NkWheel::kPowered : 0u;
 			// Ordre des roues (celui des bancs) : 0 avant x<0 · 1 avant x>0 · 2 arrière x<0 · 3 arrière x>0.
 			if (s.wheelCount == 3u) {

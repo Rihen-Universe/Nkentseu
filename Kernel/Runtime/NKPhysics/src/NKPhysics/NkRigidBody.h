@@ -1,5 +1,10 @@
 #pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+
+#ifndef __NKENTSEU_NKPHYSICS_NKRIGIDBODY_H__
+#define __NKENTSEU_NKPHYSICS_NKRIGIDBODY_H__
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkRigidBody.h — Corps rigide : état dynamique (données). [SCAFFOLD]
 // La détection (forme/AABB) est déléguée à un body NKCollision référencé par id.
@@ -154,6 +159,7 @@ namespace nkentseu {
 			const NkVec3f sc{loc.x * b.invInertiaDiag.x, loc.y * b.invInertiaDiag.y, loc.z * b.invInertiaDiag.z};
 			return b.orientation * sc;
 		}
+
 		//   I_world * w  (inertie DIRECTE, pour le moment cinetique) -- 0 si infinie.
 		/**
 		 * @brief Applique l'inertie directe du corps, exprimée en repère monde, à une vitesse angulaire ; un axe
@@ -244,3 +250,5 @@ namespace nkentseu {
 
 	} // namespace physics
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKPHYSICS_NKRIGIDBODY_H__

@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKPHYSICS_NKCONTACTSOLVER_H__
+#define __NKENTSEU_NKPHYSICS_NKCONTACTSOLVER_H__
 // =============================================================================
 // NkContactSolver.h — Solveur de contacts par impulses séquentielles. [SCAFFOLD]
 // Consomme les NkManifold3D de NKCollision (multi-points) ; warm-starting via
@@ -104,3 +109,5 @@ namespace nkentseu {
 
 	} // namespace physics
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKPHYSICS_NKCONTACTSOLVER_H__

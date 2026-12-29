@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // NkBodySDF.cpp — bande exacte, signe par pseudonormale pondérée, balayage rapide (en-tête).
 #include "NKPhysics/NkBodySDF.h"
 #include "NKMath/NkFunctions.h"
@@ -70,11 +72,18 @@ namespace nkentseu {
 					return math::NkAcos(t);
 				};
 				switch (region) {
-					case 4: return angle(b - a, c - a);
-					case 5: return angle(a - b, c - b);
-					case 6: return angle(a - c, b - c);
-					case 1: case 2: case 3: return 3.14159265f; // arête : deux faces s'y partagent 2 pi
-					default: return 6.28318531f;				// face : elle décide seule
+					case 4:
+						return angle(b - a, c - a);
+					case 5:
+						return angle(a - b, c - b);
+					case 6:
+						return angle(a - c, b - c);
+					case 1:
+					case 2:
+					case 3:
+						return 3.14159265f; // arête : deux faces s'y partagent 2 pi
+					default:
+						return 6.28318531f; // face : elle décide seule
 				}
 			}
 
@@ -104,8 +113,12 @@ namespace nkentseu {
 			mMax = verts[0];
 			for (uint32 v = 1; v < vertCount; ++v) {
 				const NkVec3f &q = verts[v];
-				mMin.x = NkMin(mMin.x, q.x); mMin.y = NkMin(mMin.y, q.y); mMin.z = NkMin(mMin.z, q.z);
-				mMax.x = NkMax(mMax.x, q.x); mMax.y = NkMax(mMax.y, q.y); mMax.z = NkMax(mMax.z, q.z);
+				mMin.x = NkMin(mMin.x, q.x);
+				mMin.y = NkMin(mMin.y, q.y);
+				mMin.z = NkMin(mMin.z, q.z);
+				mMax.x = NkMax(mMax.x, q.x);
+				mMax.y = NkMax(mMax.y, q.y);
+				mMax.z = NkMax(mMax.z, q.z);
 			}
 			// cellule = la taille moyenne d'une arête de triangle (le bon compromis : chaque triangle
 			// tombe dans une poignée de cellules, chaque cellule garde une poignée de triangles)
@@ -137,15 +150,20 @@ namespace nkentseu {
 				mCellStart[c] = 0u;
 			auto range = [&](uint32 t, uint32 &i0, uint32 &i1, uint32 &j0, uint32 &j1, uint32 &k0, uint32 &k1) {
 				const NkVec3f &a = mVerts[mIdx[t * 3]], &b = mVerts[mIdx[t * 3 + 1]], &c = mVerts[mIdx[t * 3 + 2]];
-				const NkVec3f tmn{NkMin(a.x, NkMin(b.x, c.x)), NkMin(a.y, NkMin(b.y, c.y)), NkMin(a.z, NkMin(b.z, c.z))};
-				const NkVec3f tmx{NkMax(a.x, NkMax(b.x, c.x)), NkMax(a.y, NkMax(b.y, c.y)), NkMax(a.z, NkMax(b.z, c.z))};
+				const NkVec3f tmn{NkMin(a.x, NkMin(b.x, c.x)), NkMin(a.y, NkMin(b.y, c.y)),
+								  NkMin(a.z, NkMin(b.z, c.z))};
+				const NkVec3f tmx{NkMax(a.x, NkMax(b.x, c.x)), NkMax(a.y, NkMax(b.y, c.y)),
+								  NkMax(a.z, NkMax(b.z, c.z))};
 				auto cl = [&](float32 v, float32 lo, uint32 n) {
 					int32 k = (int32)((v - lo) * mInvCell);
 					return (uint32)(k < 0 ? 0 : (k >= (int32)n ? (int32)n - 1 : k));
 				};
-				i0 = cl(tmn.x, mMin.x, mNX); i1 = cl(tmx.x, mMin.x, mNX);
-				j0 = cl(tmn.y, mMin.y, mNY); j1 = cl(tmx.y, mMin.y, mNY);
-				k0 = cl(tmn.z, mMin.z, mNZ); k1 = cl(tmx.z, mMin.z, mNZ);
+				i0 = cl(tmn.x, mMin.x, mNX);
+				i1 = cl(tmx.x, mMin.x, mNX);
+				j0 = cl(tmn.y, mMin.y, mNY);
+				j1 = cl(tmx.y, mMin.y, mNY);
+				k0 = cl(tmn.z, mMin.z, mNZ);
+				k1 = cl(tmx.z, mMin.z, mNZ);
 			};
 			for (uint32 t = 0; t < triCount; ++t) {
 				uint32 i0, i1, j0, j1, k0, k1;
@@ -181,8 +199,8 @@ namespace nkentseu {
 			if (mTriCount == 0)
 				return false;
 			// rejet par la boîte du corps : une particule loin ne peut toucher aucun triangle
-			if (p.x < mMin.x - maxDist || p.x > mMax.x + maxDist || p.y < mMin.y - maxDist ||
-				p.y > mMax.y + maxDist || p.z < mMin.z - maxDist || p.z > mMax.z + maxDist)
+			if (p.x < mMin.x - maxDist || p.x > mMax.x + maxDist || p.y < mMin.y - maxDist || p.y > mMax.y + maxDist ||
+				p.z < mMin.z - maxDist || p.z > mMax.z + maxDist)
 				return false;
 			++mQueries;
 			const int32 r = (int32)(maxDist * mInvCell) + 1;
@@ -272,8 +290,8 @@ namespace nkentseu {
 				if (la < 1e-12 || lb < 1e-12 || lc < 1e-12)
 					return 1.f; // le point est SUR un sommet : dedans par convention
 				const float64 num = (float64)a.Dot(b.Cross(c));
-				const float64 den = la * lb * lc + (float64)a.Dot(b) * lc + (float64)a.Dot(c) * lb +
-									(float64)b.Dot(c) * la;
+				const float64 den =
+					la * lb * lc + (float64)a.Dot(b) * lc + (float64)a.Dot(c) * lb + (float64)b.Dot(c) * la;
 				sum += 2.0 * (float64)math::NkAtan2((float32)num, (float32)den);
 			}
 			return (float32)(sum / (4.0 * 3.14159265358979));
@@ -299,8 +317,12 @@ namespace nkentseu {
 				mx = verts[0];
 				for (uint32 v = 1; v < vertCount; ++v) {
 					const NkVec3f &q = verts[v];
-					mn.x = NkMin(mn.x, q.x); mn.y = NkMin(mn.y, q.y); mn.z = NkMin(mn.z, q.z);
-					mx.x = NkMax(mx.x, q.x); mx.y = NkMax(mx.y, q.y); mx.z = NkMax(mx.z, q.z);
+					mn.x = NkMin(mn.x, q.x);
+					mn.y = NkMin(mn.y, q.y);
+					mn.z = NkMin(mn.z, q.z);
+					mx.x = NkMax(mx.x, q.x);
+					mx.y = NkMax(mx.y, q.y);
+					mx.z = NkMax(mx.z, q.z);
 				}
 			}
 			const NkVec3f m{params.margin, params.margin, params.margin};
@@ -343,7 +365,8 @@ namespace nkentseu {
 			const int32 band = (int32)(params.band < 1u ? 1u : params.band);
 			uint32 skipped = 0;
 			for (uint32 t = 0; t < triCount; ++t) {
-				const NkVec3f &a = verts[indices[t * 3]], &b = verts[indices[t * 3 + 1]], &c = verts[indices[t * 3 + 2]];
+				const NkVec3f &a = verts[indices[t * 3]], &b = verts[indices[t * 3 + 1]],
+							  &c = verts[indices[t * 3 + 2]];
 				NkVec3f n = (b - a).Cross(c - a);
 				const float32 ln = n.Len();
 				if (ln < 1e-14f)
@@ -358,13 +381,17 @@ namespace nkentseu {
 					++skipped;
 					continue;
 				}
-				const int32 i0 = (int32)((tmn.x - mMin.x) * mInvCell) - band, i1 = (int32)((tmx.x - mMin.x) * mInvCell) + band;
-				const int32 j0 = (int32)((tmn.y - mMin.y) * mInvCell) - band, j1 = (int32)((tmx.y - mMin.y) * mInvCell) + band;
-				const int32 k0 = (int32)((tmn.z - mMin.z) * mInvCell) - band, k1 = (int32)((tmx.z - mMin.z) * mInvCell) + band;
+				const int32 i0 = (int32)((tmn.x - mMin.x) * mInvCell) - band,
+							i1 = (int32)((tmx.x - mMin.x) * mInvCell) + band;
+				const int32 j0 = (int32)((tmn.y - mMin.y) * mInvCell) - band,
+							j1 = (int32)((tmx.y - mMin.y) * mInvCell) + band;
+				const int32 k0 = (int32)((tmn.z - mMin.z) * mInvCell) - band,
+							k1 = (int32)((tmx.z - mMin.z) * mInvCell) + band;
 				for (int32 k = k0 < 0 ? 0 : k0; k <= k1 && k < (int32)mNZ; ++k)
 					for (int32 j = j0 < 0 ? 0 : j0; j <= j1 && j < (int32)mNY; ++j)
 						for (int32 i = i0 < 0 ? 0 : i0; i <= i1 && i < (int32)mNX; ++i) {
-							const NkVec3f p = mMin + NkVec3f{(float32)i * mCell, (float32)j * mCell, (float32)k * mCell};
+							const NkVec3f p =
+								mMin + NkVec3f{(float32)i * mCell, (float32)j * mCell, (float32)k * mCell};
 							uint32 region = 0;
 							const NkVec3f q = NkClosestOnTriangle(p, a, b, c, region);
 							const NkVec3f d = p - q;
@@ -400,7 +427,8 @@ namespace nkentseu {
 				for (uint32 k = 0; k < sz; ++k)
 					for (uint32 j = 0; j < sy; ++j)
 						for (uint32 i = 0; i < sx; ++i) {
-							const NkVec3f q = mMin + NkVec3f{(float32)i * scell, (float32)j * scell, (float32)k * scell};
+							const NkVec3f q =
+								mMin + NkVec3f{(float32)i * scell, (float32)j * scell, (float32)k * scell};
 							wf[(k * sy + j) * sx + i] = WindingNumber(q, verts, indices, triCount);
 						}
 				auto wAt = [&](int32 i, int32 j, int32 k) {
@@ -418,8 +446,10 @@ namespace nkentseu {
 							const int32 bi = (int32)gx, bj = (int32)gy, bk = (int32)gz;
 							const float32 fx = gx - (float32)bi, fy = gy - (float32)bj, fz = gz - (float32)bk;
 							const float32 c00 = wAt(bi, bj, bk) + (wAt(bi + 1, bj, bk) - wAt(bi, bj, bk)) * fx;
-							const float32 c10 = wAt(bi, bj + 1, bk) + (wAt(bi + 1, bj + 1, bk) - wAt(bi, bj + 1, bk)) * fx;
-							const float32 c01 = wAt(bi, bj, bk + 1) + (wAt(bi + 1, bj, bk + 1) - wAt(bi, bj, bk + 1)) * fx;
+							const float32 c10 =
+								wAt(bi, bj + 1, bk) + (wAt(bi + 1, bj + 1, bk) - wAt(bi, bj + 1, bk)) * fx;
+							const float32 c01 =
+								wAt(bi, bj, bk + 1) + (wAt(bi + 1, bj, bk + 1) - wAt(bi, bj, bk + 1)) * fx;
 							const float32 c11 =
 								wAt(bi, bj + 1, bk + 1) + (wAt(bi + 1, bj + 1, bk + 1) - wAt(bi, bj + 1, bk + 1)) * fx;
 							const float32 c0 = c00 + (c10 - c00) * fy, c1 = c01 + (c11 - c01) * fy;
@@ -471,9 +501,12 @@ namespace nkentseu {
 			mStats.minValue = mD[0];
 			mStats.maxValue = mD[0];
 			for (uint32 c = 0; c < cells; ++c) {
-				if (mD[c] < mStats.minValue) mStats.minValue = mD[c];
-				if (mD[c] > mStats.maxValue) mStats.maxValue = mD[c];
-				if (mD[c] < 0.f) ++mStats.negativeCells;
+				if (mD[c] < mStats.minValue)
+					mStats.minValue = mD[c];
+				if (mD[c] > mStats.maxValue)
+					mStats.maxValue = mD[c];
+				if (mD[c] < 0.f)
+					++mStats.negativeCells;
 			}
 			return true;
 		}
@@ -502,7 +535,8 @@ namespace nkentseu {
 			j = j < 0 ? 0 : (j >= (int32)mNY - 1 ? (int32)mNY - 2 : j);
 			k = k < 0 ? 0 : (k >= (int32)mNZ - 1 ? (int32)mNZ - 2 : k);
 			const float32 fx = l.x - (float32)i, fy = l.y - (float32)j, fz = l.z - (float32)k;
-			const float32 c000 = At(i, j, k), c100 = At(i + 1, j, k), c010 = At(i, j + 1, k), c110 = At(i + 1, j + 1, k);
+			const float32 c000 = At(i, j, k), c100 = At(i + 1, j, k), c010 = At(i, j + 1, k),
+						  c110 = At(i + 1, j + 1, k);
 			const float32 c001 = At(i, j, k + 1), c101 = At(i + 1, j, k + 1), c011 = At(i, j + 1, k + 1),
 						  c111 = At(i + 1, j + 1, k + 1);
 			const float32 c00 = c000 + (c100 - c000) * fx, c10 = c010 + (c110 - c010) * fx;
@@ -533,11 +567,12 @@ namespace nkentseu {
 		}
 
 		float32 NkBodySDF::Calibrate(const NkVec3f *verts, const uint32 *indices, uint32 triCount, float32 depth,
-									 uint32 *outPositiveA, uint32 *outPositiveTotal, uint32 *outNeg, uint32 *outNegTotal,
-									 bool *outCenterInside) const {
+									 uint32 *outPositiveA, uint32 *outPositiveTotal, uint32 *outNeg,
+									 uint32 *outNegTotal, bool *outCenterInside) const {
 			uint32 okA = 0, totA = 0, neg = 0, totNeg = 0;
 			for (uint32 t = 0; t < triCount; t += 37) {
-				const NkVec3f &a = verts[indices[t * 3]], &b = verts[indices[t * 3 + 1]], &c = verts[indices[t * 3 + 2]];
+				const NkVec3f &a = verts[indices[t * 3]], &b = verts[indices[t * 3 + 1]],
+							  &c = verts[indices[t * 3 + 2]];
 				NkVec3f n = (b - a).Cross(c - a);
 				const float32 ln = n.Len();
 				if (ln < 1e-12f)
@@ -552,17 +587,23 @@ namespace nkentseu {
 			const float32 size = (mMax - mMin).Len();
 			for (uint32 k = 0; k < 256; ++k) {
 				const float32 ang = 6.2831853f * (float32)k / 256.f, el = 3.14159265f * (float32)(k % 13) / 13.f;
-				const NkVec3f p = center + NkVec3f{3.f * size * math::NkSin(el) * math::NkCos(ang), 3.f * size * math::NkCos(el),
-												   3.f * size * math::NkSin(el) * math::NkSin(ang)};
+				const NkVec3f p =
+					center + NkVec3f{3.f * size * math::NkSin(el) * math::NkCos(ang), 3.f * size * math::NkCos(el),
+									 3.f * size * math::NkSin(el) * math::NkSin(ang)};
 				++totNeg;
 				if (Sample(p) < 0.f)
 					++neg;
 			}
-			if (outPositiveA) *outPositiveA = okA;
-			if (outPositiveTotal) *outPositiveTotal = totA;
-			if (outNeg) *outNeg = neg;
-			if (outNegTotal) *outNegTotal = totNeg;
-			if (outCenterInside) *outCenterInside = Sample(center) < 0.f;
+			if (outPositiveA)
+				*outPositiveA = okA;
+			if (outPositiveTotal)
+				*outPositiveTotal = totA;
+			if (outNeg)
+				*outNeg = neg;
+			if (outNegTotal)
+				*outNegTotal = totNeg;
+			if (outCenterInside)
+				*outCenterInside = Sample(center) < 0.f;
 			return totA ? (float32)okA / (float32)totA : 0.f;
 		}
 

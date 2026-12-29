@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkParticles2D.cpp — le solveur (voir l'en-tete pour la methode et l'ordre)
 //
@@ -25,30 +27,39 @@ namespace nkentseu {
 			NK_FORCE_INLINE float32 Dot(const NkVec2f &a, const NkVec2f &b) noexcept {
 				return a.x * b.x + a.y * b.y;
 			}
+
 			NK_FORCE_INLINE float32 Cross(const NkVec2f &a, const NkVec2f &b) noexcept {
 				return a.x * b.y - a.y * b.x;
 			}
+
 			NK_FORCE_INLINE float32 Len2(const NkVec2f &v) noexcept {
 				return v.x * v.x + v.y * v.y;
 			}
+
 			NK_FORCE_INLINE float32 Len(const NkVec2f &v) noexcept {
 				return math::NkSqrt(v.x * v.x + v.y * v.y);
 			}
+
 			NK_FORCE_INLINE NkVec2f Perp(const NkVec2f &v) noexcept {
 				return NkVec2f(-v.y, v.x);
 			}
+
 			NK_FORCE_INLINE NkVec2f Rot(const NkVec2f &v, float32 c, float32 s) noexcept {
 				return NkVec2f(v.x * c - v.y * s, v.x * s + v.y * c);
 			}
+
 			NK_FORCE_INLINE float32 Clampf(float32 v, float32 a, float32 b) noexcept {
 				return v < a ? a : (v > b ? b : v);
 			}
+
 			NK_FORCE_INLINE float32 Minf(float32 a, float32 b) noexcept {
 				return a < b ? a : b;
 			}
+
 			NK_FORCE_INLINE float32 Maxf(float32 a, float32 b) noexcept {
 				return a > b ? a : b;
 			}
+
 			/// Un NaN ne se compare egal a rien : le test ne depend pas d'une
 			/// option de compilation (-ffast-math casse isnan).
 			NK_FORCE_INLINE bool Finished(float32 v) noexcept {
@@ -56,9 +67,9 @@ namespace nkentseu {
 			}
 
 			template <typename F>
-			void ForPairsGrid(const NkVector<NkParticle2D> &ps, const NkVector<int32> &start, const NkVector<int32> &end,
-								  const NkVector<uint32> &sort, int32 gx, int32 gy, const NkVec2f &origin, float32 cell,
-								  F &&f) {
+			void ForPairsGrid(const NkVector<NkParticle2D> &ps, const NkVector<int32> &start,
+							  const NkVector<int32> &end, const NkVector<uint32> &sort, int32 gx, int32 gy,
+							  const NkVec2f &origin, float32 cell, F &&f) {
 				const uint32 n = static_cast<uint32>(ps.Size());
 				for (uint32 i = 0; i < n; ++i) {
 					int32 cx = static_cast<int32>((ps[i].pos.x - origin.x) / cell);
@@ -125,11 +136,14 @@ namespace nkentseu {
 		}
 
 		bool NkIsFluidP2D(NkMaterialP2D m) noexcept {
-			return m == NkMaterialP2D::NK_MaterialP2D_Water || m == NkMaterialP2D::NK_MaterialP2D_Honey || m == NkMaterialP2D::NK_MaterialP2D_Blob;
+			return m == NkMaterialP2D::NK_MaterialP2D_Water || m == NkMaterialP2D::NK_MaterialP2D_Honey ||
+				   m == NkMaterialP2D::NK_MaterialP2D_Blob;
 		}
+
 		bool NkIsGridP2D(NkMaterialP2D m) noexcept {
 			return m == NkMaterialP2D::NK_MaterialP2D_Jelly || m == NkMaterialP2D::NK_MaterialP2D_Fabric;
 		}
+
 		bool NkIsWeldableP2D(NkMaterialP2D m) noexcept {
 			return m == NkMaterialP2D::NK_MaterialP2D_Atoms || m == NkMaterialP2D::NK_MaterialP2D_Blob;
 		}
@@ -605,7 +619,8 @@ namespace nkentseu {
 				const NkMaterialP2D mat = bodies[p.body].mat;
 				NkVec2f a = settings.gravity;
 				// Le vent pousse ce qui a de la SURFACE plus que ce qui a du poids.
-				const bool sail = mat == NkMaterialP2D::NK_MaterialP2D_Fabric || mat == NkMaterialP2D::NK_MaterialP2D_Balloon;
+				const bool sail =
+					mat == NkMaterialP2D::NK_MaterialP2D_Fabric || mat == NkMaterialP2D::NK_MaterialP2D_Balloon;
 				a.x += settings.wind * (sail ? 1.5f : 0.35f);
 				p.vel += a * h;
 				if (agitation > 0.f && (mat == NkMaterialP2D::NK_MaterialP2D_Atoms || NkIsFluidP2D(mat))) {
@@ -663,8 +678,8 @@ namespace nkentseu {
 				// Un ressort PLASTIQUE a une longueur de repos qui derive : sa rupture
 				// se juge contre sa longueur de NAISSANCE, sinon il ne romprait jamais
 				// et la matiere ne changerait jamais de voisines -- donc ne coulerait pas.
-				const bool plastic =
-					l.kind == NkLinkKind2D::NK_LinkKind2D_Link && c.plasticity > 0.f && c.mat == NkMaterialP2D::NK_MaterialP2D_Blob;
+				const bool plastic = l.kind == NkLinkKind2D::NK_LinkKind2D_Link && c.plasticity > 0.f &&
+									 c.mat == NkMaterialP2D::NK_MaterialP2D_Blob;
 				const float32 ruptureStretch = plastic ? len / Maxf(l.initialRest, 1.0e-6f) : stretch;
 				if (c.resistance > 0.f && ruptureStretch > c.resistance) {
 					l.broken = true;
@@ -993,7 +1008,8 @@ namespace nkentseu {
 				} else if (r.shape == 2) {
 					ext = Len(r.b - r.a) * 0.5f + r.radius;
 				}
-				const float32 displacement = Len(r.velocity) * dtStep + ext * (r.omega < 0.f ? -r.omega : r.omega) * dtStep;
+				const float32 displacement =
+					Len(r.velocity) * dtStep + ext * (r.omega < 0.f ? -r.omega : r.omega) * dtStep;
 				const float32 margin = ext + displacement + 0.25f;
 				r.mnx = r.center.x - margin;
 				r.mny = r.center.y - margin;
@@ -1026,7 +1042,10 @@ namespace nkentseu {
 				const float32 cA = math::NkCos(dA);
 				const float32 sA = math::NkSin(dA);
 				const NkVec2f pivot = r.bodyPos + (r.velocityPose + (r.velocity - r.velocityPose) * 0.5f) * t;
-				auto pose = [&](const NkVec2f &p) { return pivot + Rot(p - r.bodyPos, cA, sA); };
+				auto pose = [&](const NkVec2f &p) {
+					// Fait tourner un point autour du pivot avec le corps.
+					return pivot + Rot(p - r.bodyPos, cA, sA);
+				};
 				const NkVec2f center = pose(r.center);
 				const NkVec2f A = pose(r.a);
 				const NkVec2f B = pose(r.b);
@@ -1043,8 +1062,9 @@ namespace nkentseu {
 				// Le jeu : la nature du contact, par le type du corps.
 				const uint8 nature = r.type == static_cast<uint8>(NkBodyType::NK_BodyType_Static)
 										 ? static_cast<uint8>(NK_ContactKindP2D_Static)
-										 : (r.type == static_cast<uint8>(NkBodyType::NK_BodyType_Kinematic) ? static_cast<uint8>(NK_ContactKindP2D_Kinematic)
-																								 : static_cast<uint8>(NK_ContactKindP2D_Dynamic));
+										 : (r.type == static_cast<uint8>(NkBodyType::NK_BodyType_Kinematic)
+												? static_cast<uint8>(NK_ContactKindP2D_Kinematic)
+												: static_cast<uint8>(NK_ContactKindP2D_Dynamic));
 				ForCells(r.mnx, r.mny, r.mxx, r.mxy, [&](uint32 i) {
 					NkParticle2D &p = particles[i];
 					if (p.invMass == 0.f) {
@@ -1221,7 +1241,10 @@ namespace nkentseu {
 					const float32 dA = r.lAngle;
 					const float32 cA = math::NkCos(dA);
 					const float32 sA = math::NkSin(dA);
-					auto pose = [&](const NkVec2f &q) { return r.lPivot + Rot(q - r.bodyPos, cA, sA); };
+					auto pose = [&](const NkVec2f &q) {
+						// Fait tourner un point autour du pivot avec le corps.
+						return r.lPivot + Rot(q - r.bodyPos, cA, sA);
+					};
 					const NkVec2f center = pose(r.center);
 					const float32 angle = r.angle + dA;
 					const float32 cB = math::NkCos(angle);
@@ -1283,7 +1306,8 @@ namespace nkentseu {
 						depth = rr - l;
 						point = nearby + n * r.radius;
 					}
-					// Contact a deux cotes : la particule monte de lambda*wP, le rigide descend de lambda*wB (rotation comprise).
+					// Contact a deux cotes : la particule monte de lambda*wP, le rigide descend de lambda*wB (rotation
+					// comprise).
 					const NkVec2f arm = point - r.lPivot;
 					const float32 rn = Cross(arm, n);
 					const float32 wB = r.invMass + rn * rn * r.invInertia;
@@ -1298,7 +1322,8 @@ namespace nkentseu {
 					RecordContact(i, nature, n, r.id);
 					RecordPair(cp.id, r.id, NkEventKindP2D::NK_EventKindP2D_Rigid);
 
-					// Frottement en position, borne comme celui des particules (mu x profondeur), partage par les masses.
+					// Frottement en position, borne comme celui des particules (mu x profondeur), partage par les
+					// masses.
 					const float32 mu = 0.5f * (cp.friction + r.friction) * 1.5f;
 					if (mu > 0.f) {
 						const NkVec2f arm2 = point - r.lPivot;
@@ -1329,8 +1354,8 @@ namespace nkentseu {
 				if (!r.supportTouches || c == nullptr) {
 					continue;
 				}
-				// Le solveur rigide ajoutera g*dt apres nous : on le retire d'avance, pour que sa vitesse de fin de pas soit
-				// exactement le deplacement local sur le pas.
+				// Le solveur rigide ajoutera g*dt apres nous : on le retire d'avance, pour que sa vitesse de fin de pas
+				// soit exactement le deplacement local sur le pas.
 				const NkVec2f dv = (r.lPivot - r.bodyPos) * (1.f / dt) - r.velocityPose - r.gravity * dt;
 				const float32 dw = r.lAngle / dt - r.omegaPose;
 				c->linearVelocity.x += dv.x;
@@ -1636,7 +1661,8 @@ namespace nkentseu {
 			RecomputeRanges();
 			// Un ballon ampute n'est plus un anneau : il se degonfle.
 			for (uint32 c = 0; c < bodies.Size(); ++c) {
-				if (bodies[c].mat == NkMaterialP2D::NK_MaterialP2D_Balloon && bodies[c].count != static_cast<uint32>(bodies[c].nx)) {
+				if (bodies[c].mat == NkMaterialP2D::NK_MaterialP2D_Balloon &&
+					bodies[c].count != static_cast<uint32>(bodies[c].nx)) {
 					bodies[c].pressure = 0.f;
 				}
 			}
@@ -1752,7 +1778,8 @@ namespace nkentseu {
 					continue;
 				}
 				const NkMaterialP2D m = bodies[q.body].mat;
-				if (NkIsFluidP2D(m) || m == NkMaterialP2D::NK_MaterialP2D_Sand || m == NkMaterialP2D::NK_MaterialP2D_Atoms) {
+				if (NkIsFluidP2D(m) || m == NkMaterialP2D::NK_MaterialP2D_Sand ||
+					m == NkMaterialP2D::NK_MaterialP2D_Atoms) {
 					garder[i] = 0;
 				} else {
 					whole[q.body] = 1;

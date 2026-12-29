@@ -1,5 +1,10 @@
 #pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+
+#ifndef __NKENTSEU_NKPHYSICS_NKCLOTH_H__
+#define __NKENTSEU_NKPHYSICS_NKCLOTH_H__
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkCloth.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -155,34 +160,35 @@ namespace nkentseu {
 		 */
 		struct NkClothParams {
 				// Compliances XPBD, en m/N (0 = rigide). alpha~ = alpha / h².
-				float32 compliance = 0.f;		// arêtes structurelles
-				float32 shearCompliance = 0.f;	// diagonales (cisaillement)
-				float32 bendCompliance = 1.f;	// sommets opposés (flexion, Provot) ; 1 m/N : la flexion CÈDE (table ci-dessus)
-				float32 damping = 1.f;			// 1/s : v *= max(0, 1 - damping h)
+				float32 compliance = 0.f;	   // arêtes structurelles
+				float32 shearCompliance = 0.f; // diagonales (cisaillement)
+				float32 bendCompliance =
+					1.f;			   // sommets opposés (flexion, Provot) ; 1 m/N : la flexion CÈDE (table ci-dessus)
+				float32 damping = 1.f; // 1/s : v *= max(0, 1 - damping h)
 				// (04/12/2026) Amortissement PROPRE des contraintes de flexion, en RAPPORT zeta (sans dimension,
-				// 1 = critique) : après chaque sous-pas, la vitesse relative de (a, b) le long de l'axe d'une contrainte
-				// de flexion est multipliée par exp(-2 zeta omega h), omega = racine((w_a + w_b) / alpha) (Müller et
-				// al. 2007, PBD §3.5) ; un même zeta vaut ainsi pour un voile léger et une laine lourde, et le facteur
-				// (entre 0 et 1) ne fait qu'ôter de l'énergie. 0 = rien, au bit près. Premier essai, ÉCARTÉ (gardé en
-				// commentaire dans SolveDistances) : l'éq. 26 de XPBD (Macklin, Müller, Chentanez, MIG 2016), qui
-				// divergeait (beta 2 N.s/m sur le plaid ; zeta 5 sur le revers). Mesuré (DIAG 6 du banc tissu) : un plaid à flexion souple
-				// (0,05 m/N) posé sur une couette piquée vibrait sans fin dans les sillons (vmax 0,15 m/s à 4 s) ;
-				// raide (0), il se posait (0,024 m/s). Le ressort de flexion n'avait que l'amortissement global
-				// (1,5/s), qui laisse vibrer ses 44 Hz. Premier essai en beta direct (N.s/m) : 0,5 posait le plaid
-				// (0,008 m/s), 0,14 non ; soit zeta 5 et 1,4 pour ce plaid.
-				// (04/12/2026, 10:20) LE DEUXIÈME ESSAI, le long de l'AXE de (a, b) ci-dessus, est ÉCARTÉ
-				// (gardé en commentaire dans UpdateVelocities) : mesuré (DIAG 6v), il plafonne (zeta 5 : 0,092 m/s ;
-				// zeta 15 : 0,096 ; base 0,146) et étire (4,2 % contre 3,1 %). Cause : la vibration d'une flexion est
-				// TRANSVERSE (le sommet du milieu sort du plan) ; elle ne change la longueur de (a, b) qu'au second ordre,
-				// l'axe ne la voit pas. Le geste retenu amortit le MODE DE FLEXION lui-même : la vitesse de la flèche
-				// s = x_m - (x_a + x_b) / 2 (m, le sommet du milieu, trouvé une fois : NkCloth::BuildBendMid), projetée
-				// sur s (la vitesse de |s|, qui est nulle pour tout mouvement rigide : translation et rotation ne sont
-				// pas freinées), multipliée par exp(-2 zeta omega h), omega = racine((w_m + (w_a + w_b) / 4) / alpha).
-				// L'impulsion est conservée et l'énergie ne fait que baisser (facteur entre 0 et 1) : stable pour tout
-				// zeta. 0 = rien, au bit près.
+				// 1 = critique) : après chaque sous-pas, la vitesse relative de (a, b) le long de l'axe d'une
+				// contrainte de flexion est multipliée par exp(-2 zeta omega h), omega = racine((w_a + w_b) / alpha)
+				// (Müller et al. 2007, PBD §3.5) ; un même zeta vaut ainsi pour un voile léger et une laine lourde, et
+				// le facteur (entre 0 et 1) ne fait qu'ôter de l'énergie. 0 = rien, au bit près. Premier essai, ÉCARTÉ
+				// (gardé en commentaire dans SolveDistances) : l'éq. 26 de XPBD (Macklin, Müller, Chentanez, MIG 2016),
+				// qui divergeait (beta 2 N.s/m sur le plaid ; zeta 5 sur le revers). Mesuré (DIAG 6 du banc tissu) : un
+				// plaid à flexion souple (0,05 m/N) posé sur une couette piquée vibrait sans fin dans les sillons (vmax
+				// 0,15 m/s à 4 s) ; raide (0), il se posait (0,024 m/s). Le ressort de flexion n'avait que
+				// l'amortissement global (1,5/s), qui laisse vibrer ses 44 Hz. Premier essai en beta direct (N.s/m) :
+				// 0,5 posait le plaid (0,008 m/s), 0,14 non ; soit zeta 5 et 1,4 pour ce plaid. (04/12/2026, 10:20) LE
+				// DEUXIÈME ESSAI, le long de l'AXE de (a, b) ci-dessus, est ÉCARTÉ (gardé en commentaire dans
+				// UpdateVelocities) : mesuré (DIAG 6v), il plafonne (zeta 5 : 0,092 m/s ; zeta 15 : 0,096 ; base 0,146)
+				// et étire (4,2 % contre 3,1 %). Cause : la vibration d'une flexion est TRANSVERSE (le sommet du milieu
+				// sort du plan) ; elle ne change la longueur de (a, b) qu'au second ordre, l'axe ne la voit pas. Le
+				// geste retenu amortit le MODE DE FLEXION lui-même : la vitesse de la flèche s = x_m - (x_a + x_b) / 2
+				// (m, le sommet du milieu, trouvé une fois : NkCloth::BuildBendMid), projetée sur s (la vitesse de |s|,
+				// qui est nulle pour tout mouvement rigide : translation et rotation ne sont pas freinées), multipliée
+				// par exp(-2 zeta omega h), omega = racine((w_m + (w_a + w_b) / 4) / alpha). L'impulsion est conservée
+				// et l'énergie ne fait que baisser (facteur entre 0 et 1) : stable pour tout zeta. 0 = rien, au bit
+				// près.
 				float32 bendDamping = 0.f;
-				float32 friction = 0.2f;		// coefficient mu (statique = cinétique) des contacts, en position
-				float32 thickness = 0.005f;		// rayon d'une particule (m) : collision et auto-collision
+				float32 friction = 0.2f;	// coefficient mu (statique = cinétique) des contacts, en position
+				float32 thickness = 0.005f; // rayon d'une particule (m) : collision et auto-collision
 				// 16 x 2 : le budget mesuré avec la flexion à 1 m/N (table de l'en-tête) ; 32 passes par image.
 				uint32 substeps = 16;
 				uint32 iterations = 2;
@@ -223,7 +229,7 @@ namespace nkentseu {
 				// Marge de la liste de paires = max(2 x thickness, selfMarginK x vmax x dt) (en-tête).
 				// Mesuré le 05/09 à 256 x 256 (table dans DECISIONS) ; 0 = marge 2r seule.
 				float32 selfMarginK = 0.15f;
-				bool collisions = true;		// formes du monde (colliders)
+				bool collisions = true; // formes du monde (colliders)
 				// Colliders en mouvement (en-tête) : interpolation par sous-pas entre `collidersPrev` et
 				// `colliders`, vitesse du collider dans le frottement. Faux = la forme de fin de pas est
 				// appliquée dès le premier sous-pas et le frottement ignore son mouvement (contre-épreuve).
@@ -274,17 +280,16 @@ namespace nkentseu {
 				//     n'annulait. Si les contraintes ramènent la particule dans la coque à chaque sous-pas (le coin
 				//     d'un coussin : l'auto-collision pousse de 0,42 mm, les distances ramènent 0,41 mm), le décalage
 				//     revient à chaque sous-pas, et cette vitesse aussi, sans aucun mouvement (le coussin long du lit :
-				//     2,2 cm/s lus pour 0,3 mm/s de déplacement réel ; mesuré le 04/12/2026 à 13:40). Vrai = à la fin du
-				//     sous-pas (UpdateVelocities, avant l'amortissement de flexion), pour chaque contact qui a décalé
-				//     le départ, la vitesse normale RELATIVE vers le contact est ramenée à 0 (inélastique ; l'impulsion
-				//     répartie selon les masses ; une vitesse qui s'éloigne est gardée). Sans effet si (2) est faux.
-				//     Faux = l'ancien.
-				//     (04/12/2026, 15:20 ; raison réécrite à 15:36) DÉFAUT FAUX,
-				//     réglage PAR OUTIL (comme le frottement hybride du lit, décision du 04/12). LA RAISON : ACTIVÉ PAR
-				//     DÉFAUT, IL FAIT ROUGIR h4 DU T-SHIRT dans la suite NKPhysics (témoin VETEMENTS h4 : vmax à 4 s
-				//     0,167 m/s contre 0,076 sans lui ; journal Tissus_03-12\journaux\m2_suite.log ; h7 du t-shirt,
-				//     lui, verdissait). NkGarment garde donc l'ancien chemin ; NkDrapeCuit (les lits, les oreillers) le
-				//     met à vrai (mutation vitesse_decalee = faux). Condition pour le passer à vrai par défaut : h4 du
+				//     2,2 cm/s lus pour 0,3 mm/s de déplacement réel ; mesuré le 04/12/2026 à 13:40). Vrai = à la fin
+				//     du sous-pas (UpdateVelocities, avant l'amortissement de flexion), pour chaque contact qui a
+				//     décalé le départ, la vitesse normale RELATIVE vers le contact est ramenée à 0 (inélastique ;
+				//     l'impulsion répartie selon les masses ; une vitesse qui s'éloigne est gardée). Sans effet si (2)
+				//     est faux. Faux = l'ancien. (04/12/2026, 15:20 ; raison réécrite à 15:36) DÉFAUT FAUX, réglage PAR
+				//     OUTIL (comme le frottement hybride du lit, décision du 04/12). LA RAISON : ACTIVÉ PAR DÉFAUT, IL
+				//     FAIT ROUGIR h4 DU T-SHIRT dans la suite NKPhysics (témoin VETEMENTS h4 : vmax à 4 s 0,167 m/s
+				//     contre 0,076 sans lui ; journal Tissus_03-12\journaux\m2_suite.log ; h7 du t-shirt, lui,
+				//     verdissait). NkGarment garde donc l'ancien chemin ; NkDrapeCuit (les lits, les oreillers) le met
+				//     à vrai (mutation vitesse_decalee = faux). Condition pour le passer à vrai par défaut : h4 du
 				//     t-shirt compris et vert avec lui. Avant : bool contactNoInjectionVelocity = true;
 				bool contactNoInjectionVelocity = false;
 				// (3) (04/12/2026) LE FROTTEMENT SUR LE SOUS-PAS ENTIER. Le glissement que le frottement
@@ -297,22 +302,22 @@ namespace nkentseu {
 				//     les deux cumuls). Faux = le passage seul (mutation, jamais en production).
 				bool frictionSubstepDepth = true;
 				// (4) (04/12/2026, 09:55) LE CINÉTIQUE AU PASSAGE (avec frictionSubstepDepth). Le frottement s'applique
-				//     à chaque itération sur le glissement depuis le début du sous-pas ; réduire ce glissement de mu fois
-				//     la poussée CUMULÉE à chaque itération compte la poussée du premier passage autant de fois qu'il y
-				//     a d'itérations (un frottement cinétique plus fort que le statique). Mesuré : la couette du lit
-				//     réel tremblait SUR LE DESSUS PLAT du matelas (vmax 0,085 m/s à 5 s, cuits/v6) avec le cumul, pas
-				//     avec le passage seul (0,033, le bord qui pend). Vrai = le seuil statique sur la poussée cumulée,
-				//     la réduction cinétique sur la poussée du passage (la somme des réductions vaut mu fois le cumul).
-				//     Faux = le cumul pour les deux (le 04/12 de 08:22 à 09:55).
+				//     à chaque itération sur le glissement depuis le début du sous-pas ; réduire ce glissement de mu
+				//     fois la poussée CUMULÉE à chaque itération compte la poussée du premier passage autant de fois
+				//     qu'il y a d'itérations (un frottement cinétique plus fort que le statique). Mesuré : la couette
+				//     du lit réel tremblait SUR LE DESSUS PLAT du matelas (vmax 0,085 m/s à 5 s, cuits/v6) avec le
+				//     cumul, pas avec le passage seul (0,033, le bord qui pend). Vrai = le seuil statique sur la
+				//     poussée cumulée, la réduction cinétique sur la poussée du passage (la somme des réductions vaut
+				//     mu fois le cumul). Faux = le cumul pour les deux (le 04/12 de 08:22 à 09:55).
 				bool frictionKineticPass = false;
 				// LA CONVERGENCE DES CONTRAINTES RAIDES (25/12/2026). Mesuré sur les vêtements
 				// (test_garment, NK_TISSU_DIAG) : aucune particule rapide n'est au contact ; l'étirement des h4 est
 				// statique (la charge ne remonte pas jusqu'aux épingles en 4 itérations), et la vitesse qui reste est
 				// une vibration hors contact, nourrie à chaque sous-pas par le reste des contraintes non convergées.
-				// Sept réglages, éteints par défaut (Step au bit près). Les vêtements (NkGarmentParams::stiffConvergence)
-				// prennent (2) sens 1, (4), (5), (6) et bendDamping 1 à 128 x 1 ; les autres sont gardés avec leur mesure
-				// (journaux de mesure du 25/12/2026, banc test_garment) :
-				// (1) stretchRelaxation : sur-relaxation (SOR) des distances RAIDES (structure, cisaillement de
+				// Sept réglages, éteints par défaut (Step au bit près). Les vêtements
+				// (NkGarmentParams::stiffConvergence) prennent (2) sens 1, (4), (5), (6) et bendDamping 1 à 128 x 1 ;
+				// les autres sont gardés avec leur mesure (journaux de mesure du 25/12/2026, banc test_garment) : (1)
+				// stretchRelaxation : sur-relaxation (SOR) des distances RAIDES (structure, cisaillement de
 				//     compliance nulle) : la correction de Gauss-Seidel multipliée par ce facteur ; 1 = rien.
 				//     Mesuré : 1,5 instable (robe 36 %), 1,2 pire (robe 5,1 %) : écarté pour les vêtements.
 				float32 stretchRelaxation = 1.f;
@@ -330,39 +335,43 @@ namespace nkentseu {
 				// (3) preStabilize : balayages des distances raides AVANT la prédiction de chaque sous-pas (le reste
 				//     du sous-pas précédent corrigé sur la position ET le départ : il ne devient pas une vitesse ;
 				//     Macklin et al. 2014 §4.4, la pré-stabilisation, ici pour les distances) ; 0 = rien.
-				//     Mesuré : empêche l'explosion d'une itération unique (robe 128 x 1 : 199 % -> 3,1 %) mais laisse une
-				//     vitesse FANTÔME (particule immobile à 0,2 m/s : la pré-stabilisation et la résolution complète
-				//     n'ont pas le même point fixe) : écarté pour les vêtements.
+				//     Mesuré : empêche l'explosion d'une itération unique (robe 128 x 1 : 199 % -> 3,1 %) mais laisse
+				//     une vitesse FANTÔME (particule immobile à 0,2 m/s : la pré-stabilisation et la résolution
+				//     complète n'ont pas le même point fixe) : écarté pour les vêtements.
 				uint32 preStabilize = 0;
 				// (4) velocityProjection : balayages de Gauss-Seidel EN VITESSE sur les distances raides, après
 				//     v = (x - départ) / h : la vitesse relative le long de chaque arête raide est annulée (une arête
 				//     inextensible a dC/dt = 0 ; Goldenthal et al. 2007, la projection des vitesses ; Müller et al.
 				//     2007 §3.5). Le reste des contraintes non convergées, corrigé en position, ne devient plus une
-				//     vitesse d'allongement ; le mouvement sans allongement (flexion, corps rigide) est gardé ; 0 = rien.
+				//     vitesse d'allongement ; le mouvement sans allongement (flexion, corps rigide) est gardé ; 0 =
+				//     rien.
 				uint32 velocityProjection = 0;
 				// (5) bendStretchLimit : chaque paire de flexion (a, b) de milieu structurel m reçoit aussi une borne
 				//     RAIDE et unilatérale |x_a - x_b| <= l0(a, m) + l0(m, b) (l'inégalité triangulaire : toute pose
 				//     sans allongement la respecte, elle ne contredit jamais la solution inextensible). Active
 				//     seulement quand a, m, b sont presque alignés ET tirés : une contrainte raide de portée double,
-				//     la charge traverse deux arêtes par correction (Provot 1995, la limite d'allongement) ; faux = rien.
+				//     la charge traverse deux arêtes par correction (Provot 1995, la limite d'allongement) ; faux =
+				//     rien.
 				bool bendStretchLimit = false;
 				// (6) pinRingSweeps : balayages SUPPLÉMENTAIRES, à chaque itération, des seules distances raides à
 				//     pinRingDepth anneaux ou moins d'une épingle (des bords vers les épingles) : la charge de tout le
 				//     tissu passe par là (DIAG : l'étirement de la robe est aux anneaux 1 à 6), ces quelques arêtes
 				//     convergent sans payer le tissu entier. Gauss-Seidel sur un sous-ensemble : même solution,
-				//     convergence plus rapide là où elle manque ; 0 = rien. Mesuré : à 128 x 1 sans ces balayages la robe
-				//     explose (72 %) ; avec 3, 4 ou 6, verte (0,91 / 0,71 / 0,58 %).
+				//     convergence plus rapide là où elle manque ; 0 = rien. Mesuré : à 128 x 1 sans ces balayages la
+				//     robe explose (72 %) ; avec 3, 4 ou 6, verte (0,91 / 0,71 / 0,58 %).
 				uint32 pinRingSweeps = 0;
 				uint32 pinRingDepth = 6;
-				// (7) longRangeAttachment : les attaches longues (Kim, Tsai et Müller 2012, « Long Range Attachments »).
-				//     Chaque particule libre ne peut s'éloigner de l'épingle la plus proche (en chemin dans le tissu) de
-				//     plus que la longueur de repos de ce chemin, fois longRangeScale : une contrainte UNILATÉRALE, raide,
-				//     qui porte le poids du tissu jusqu'à l'épingle en une seule projection (la chaîne de Gauss-Seidel ne
-				//     le transporte que d'une arête par correction). Inactive quand le tissu fait un détour (plis,
-				//     corps) : le chemin droit est alors plus court que la borne. Le chemin est calculé sur les
-				//     distances raides (structure et cisaillement de compliance nulle), refait avec les anneaux.
-				//     faux = rien (au bit près). Mesuré : n'aide pas les vêtements (robe 5,47 %, base 4,01) : le chemin
-				//     droit épingle-ourlet traverse le corps, la borne ne s'active pas là où le tissu s'étire.
+				// (7) longRangeAttachment : les attaches longues (Kim, Tsai et Müller 2012, « Long Range Attachments
+				// »).
+				//     Chaque particule libre ne peut s'éloigner de l'épingle la plus proche (en chemin dans le tissu)
+				//     de plus que la longueur de repos de ce chemin, fois longRangeScale : une contrainte UNILATÉRALE,
+				//     raide, qui porte le poids du tissu jusqu'à l'épingle en une seule projection (la chaîne de
+				//     Gauss-Seidel ne le transporte que d'une arête par correction). Inactive quand le tissu fait un
+				//     détour (plis, corps) : le chemin droit est alors plus court que la borne. Le chemin est calculé
+				//     sur les distances raides (structure et cisaillement de compliance nulle), refait avec les
+				//     anneaux. faux = rien (au bit près). Mesuré : n'aide pas les vêtements (robe 5,47 %, base 4,01) :
+				//     le chemin droit épingle-ourlet traverse le corps, la borne ne s'active pas là où le tissu
+				//     s'étire.
 				bool longRangeAttachment = false;
 				float32 longRangeScale = 1.f;
 				// LA PRESSION (03/12/2026) : oreillers, coussins. Une contrainte de VOLUME XPBD
@@ -390,15 +399,15 @@ namespace nkentseu {
 		 * @ingroup PhysicsModule
 		 */
 		struct NkClothTraceSub {
-				NkVec3f start;		// position au début du sous-pas
-				NkVec3f predicted;	// après la prédiction (gravité, vitesse)
-				NkVec3f dist;		// déplacement par les distances (toutes les itérations)
-				NkVec3f volume;		// par la pression
-				NkVec3f self;		// par l'auto-collision
-				NkVec3f col;		// par les colliders (poussées et frottement)
-				NkVec3f prevShift;	// déplacement de la position de départ (contact sans injection)
-				NkVec3f end;		// position de fin
-				NkVec3f vel;		// vitesse de fin
+				NkVec3f start;			  // position au début du sous-pas
+				NkVec3f predicted;		  // après la prédiction (gravité, vitesse)
+				NkVec3f dist;			  // déplacement par les distances (toutes les itérations)
+				NkVec3f volume;			  // par la pression
+				NkVec3f self;			  // par l'auto-collision
+				NkVec3f col;			  // par les colliders (poussées et frottement)
+				NkVec3f prevShift;		  // déplacement de la position de départ (contact sans injection)
+				NkVec3f end;			  // position de fin
+				NkVec3f vel;			  // vitesse de fin
 				uint32 contactPasses = 0; // passages des colliders où la particule était en contact
 				// le contact du CORPS (champ ou maillage exact), passage par passage (les 4 premiers) : la position
 				// avant la poussée, la distance signée lue, la normale, la poussée, la part rendue au départ
@@ -409,6 +418,7 @@ namespace nkentseu {
 				float32 bodyPush[4] = {0.f, 0.f, 0.f, 0.f};
 				float32 bodyExcess[4] = {0.f, 0.f, 0.f, 0.f};
 		};
+
 		/**
 		 * @brief Trace d'une particule du tissu : anneau des 64 derniers sous-pas (NkClothTraceSub), écrit par Step
 		 *        quand params.trace pointe dessus. Un instrument : il ne change rien à la simulation.
@@ -441,27 +451,29 @@ namespace nkentseu {
 		struct NkClothStats {
 				uint32 particles = 0, pinned = 0;
 				uint32 constraints = 0, structural = 0, shear = 0, bend = 0;
-				float32 mass = 0.f;					// somme des masses (épinglées comprises)
-				float32 maxStretch = 0.f;			// max |l - l0| / l0 sur les arêtes STRUCTURELLES
-				uint32 maxStretchEdge = 0;			// indice de cette contrainte (Constraint())
-				uint32 degenerateEdges = 0;			// structurelles de repos < épaisseur : hors statistique, comptées (géométrie effondrée)
-				float32 meanStretch = 0.f;			// moyenne de |l - l0| / l0 (structurelles)
-				float32 maxSpeed = 0.f;				// m/s
-				float32 kineticEnergy = 0.f;		// J
-				float32 potentialEnergy = 0.f;		// J, m g·(-x) (référence : origine)
-				float32 maxPenetration = 0.f;		// m : max(0, -(distance signée au collider)) des CENTRES
-				float32 minSelfDistance = 0.f;		// m : plus petite distance entre particules non voisines de la liste de paires (plancher = rayon de recherche)
+				float32 mass = 0.f;		   // somme des masses (épinglées comprises)
+				float32 maxStretch = 0.f;  // max |l - l0| / l0 sur les arêtes STRUCTURELLES
+				uint32 maxStretchEdge = 0; // indice de cette contrainte (Constraint())
+				uint32 degenerateEdges =
+					0; // structurelles de repos < épaisseur : hors statistique, comptées (géométrie effondrée)
+				float32 meanStretch = 0.f;	   // moyenne de |l - l0| / l0 (structurelles)
+				float32 maxSpeed = 0.f;		   // m/s
+				float32 kineticEnergy = 0.f;   // J
+				float32 potentialEnergy = 0.f; // J, m g·(-x) (référence : origine)
+				float32 maxPenetration = 0.f;  // m : max(0, -(distance signée au collider)) des CENTRES
+				float32 minSelfDistance = 0.f; // m : plus petite distance entre particules non voisines de la liste de
+											   // paires (plancher = rayon de recherche)
 				uint32 contacts = 0, selfContacts = 0; // projections faites au dernier sous-pas
 				uint32 selfPairs = 0, selfBuilds = 0;  // paires candidates ; constructions de la liste dans le pas
-				uint32 collidersIgnored = 0;		// formes d'un type non traité (dites, pas simulées)
-				uint32 collidersCulled = 0;			// formes sautées par l'élagage au dernier sous-pas
-				uint32 sdfContacts = 0;				// projections faites par le champ de distance au dernier sous-pas
+				uint32 collidersIgnored = 0;		   // formes d'un type non traité (dites, pas simulées)
+				uint32 collidersCulled = 0;			   // formes sautées par l'élagage au dernier sous-pas
+				uint32 sdfContacts = 0; // projections faites par le champ de distance au dernier sous-pas
 				// (04/12/2026) le TÉMOIN du frottement hybride (params.frictionKineticPass) : le nombre de
-				// glissements jugés en cinétique sur la poussée du passage, sur TOUT le pas (tous sous-pas). 0 si le mode
-				// n'est pas celui de ce tissu : il dit ce que le solveur a FAIT, pas ce que le réglage demandait
+				// glissements jugés en cinétique sur la poussée du passage, sur TOUT le pas (tous sous-pas). 0 si le
+				// mode n'est pas celui de ce tissu : il dit ce que le solveur a FAIT, pas ce que le réglage demandait
 				uint32 frictionKineticPassUses = 0;
-				float32 contactRate = 0.f;			// fraction LISSÉE des particules libres en contact (rythme adaptatif)
-				uint32 freeParticles = 0;			// particules non épinglées (la population que les taux mesurent)
+				float32 contactRate = 0.f; // fraction LISSÉE des particules libres en contact (rythme adaptatif)
+				uint32 freeParticles = 0;  // particules non épinglées (la population que les taux mesurent)
 				bool collidersEveryIterationUsed = true; // ce que le pas a VRAIMENT fait
 				// m : max(0, thickness - distance signée) après le pas, sur les particules LIBRES
 				// seulement. ⚠️ Une particule ÉPINGLÉE suit un os : elle est sous la peau par
@@ -469,8 +481,8 @@ namespace nkentseu {
 				// défaut du solveur ce qui est la définition d'une épingle -- mesuré le 05/09 : les
 				// « 9 à 13 particules de foulard en permanence sous la peau » étaient ses 29 épingles.
 				float32 maxSdfPenetration = 0.f;
-				float32 maxPinError = 0.f;			// m : max |x - cible| des particules épinglées à cible (0 attendu)
-				uint32 pinTargets = 0;				// particules épinglées qui ont une cible
+				float32 maxPinError = 0.f; // m : max |x - cible| des particules épinglées à cible (0 attendu)
+				uint32 pinTargets = 0;	   // particules épinglées qui ont une cible
 				uint32 substeps = 0, iterations = 0;
 				float32 dt = 0.f;
 				// Mouillage (2026-09-06) : moyenne du canal sur les particules, masse SÈCHE
@@ -503,11 +515,14 @@ namespace nkentseu {
 		class NkCloth {
 			public:
 				NkClothParams params;
-				NkVector<collision::NkShape> colliders; // formes MONDE : NK_ShapeType_Sphere, NK_ShapeType_Capsule_3D, NK_ShapeType_Plane_3D, NK_ShapeType_Box_3D (alignée) -- pose de FIN de pas
+				NkVector<collision::NkShape>
+					colliders; // formes MONDE : NK_ShapeType_Sphere, NK_ShapeType_Capsule_3D, NK_ShapeType_Plane_3D,
+							   // NK_ShapeType_Box_3D (alignée) -- pose de FIN de pas
 				// Pose de DÉBUT de pas des mêmes formes (même ordre, même taille), copiée depuis `colliders`
 				// à la fin de chaque Step. Vide ou de taille différente = colliders immobiles sur le pas.
 				NkVector<collision::NkShape> collidersPrev;
-				const math::NkIForceField *forceField = nullptr; // vent : contrat NkIForceField, force en N par particule
+				const math::NkIForceField *forceField =
+					nullptr; // vent : contrat NkIForceField, force en N par particule
 				// ── LE TISSU MOUILLÉ (2026-09-06, §6.6 palier 3) ────────────────────────
 				// Carte de mouillage en espace UV de la GRILLE : la particule (i, j) lit
 				// (u, v) = (i / (nx - 1), j / (ny - 1)). Une nappe construite par
@@ -615,8 +630,8 @@ namespace nkentseu {
 				 * @param indexOf Si non nul, reçoit nx × ny entrées : l'indice de la particule de chaque case, ou -1.
 				 * @return L'indice de la première particule ajoutée.
 				 */
-				uint32 AppendPanelMasked(uint32 nx, uint32 ny, const NkVec3f *rows, const uint8 *mask, float32 totalMass,
-										 bool wrapU, NkVector<int32> *indexOf = nullptr);
+				uint32 AppendPanelMasked(uint32 nx, uint32 ny, const NkVec3f *rows, const uint8 *mask,
+										 float32 totalMass, bool wrapU, NkVector<int32> *indexOf = nullptr);
 				/**
 				 * @brief Ajoute une particule libre, sans contrainte.
 				 * @param p Position, en repère monde.
@@ -624,11 +639,13 @@ namespace nkentseu {
 				 * @return L'indice de la particule.
 				 */
 				uint32 AddParticle(const NkVec3f &p, float32 mass);
+
 				/**
 				 * @brief Sorte d'une contrainte de distance : NK_Cloth_Structural (arête), NK_Cloth_Shear (diagonale),
 				 *        NK_Cloth_Bend (flexion) ; chacune a sa compliance.
 				 */
 				enum Kind : uint8 { NK_Cloth_Structural = 0, NK_Cloth_Shear = 1, NK_Cloth_Bend = 2 };
+
 				// Longueur de repos = distance courante entre a et b.
 				/**
 				 * @brief Ajoute une contrainte de distance entre deux particules ; sa longueur de repos est leur
@@ -705,6 +722,7 @@ namespace nkentseu {
 				 *             sous-pas.
 				 */
 				void Step(float32 dt, float32 time = 0.f);
+
 				/**
 				 * @brief Mesures du dernier pas.
 				 * @return Les mesures, en lecture seule.
@@ -712,6 +730,7 @@ namespace nkentseu {
 				const NkClothStats &Stats() const noexcept {
 					return mStats;
 				}
+
 				/**
 				 * @brief Durées par phase du dernier pas.
 				 * @return Le profil, en lecture seule (à zéro sans params.clock).
@@ -728,6 +747,7 @@ namespace nkentseu {
 				uint32 ParticleCount() const noexcept {
 					return (uint32)mPos.Size();
 				}
+
 				/**
 				 * @brief Positions des particules.
 				 * @return Pointeur sur ParticleCount() positions, valable jusqu'à la prochaine modification du tissu.
@@ -735,6 +755,7 @@ namespace nkentseu {
 				const NkVec3f *Positions() const noexcept {
 					return mPos.Data();
 				}
+
 				/**
 				 * @brief Vitesses des particules.
 				 * @return Pointeur sur ParticleCount() vitesses, valable jusqu'à la prochaine modification du tissu.
@@ -742,6 +763,7 @@ namespace nkentseu {
 				const NkVec3f *Velocities() const noexcept {
 					return mVel.Data();
 				}
+
 				/**
 				 * @brief Masses des particules (mouillage compris).
 				 * @return Pointeur sur ParticleCount() masses, en kilogrammes.
@@ -749,6 +771,7 @@ namespace nkentseu {
 				const float32 *Masses() const noexcept {
 					return mMass.Data();
 				}
+
 				// Boîte englobante des particules (positions courantes) ; faux si vide.
 				/**
 				 * @brief Boîte englobante des positions courantes.
@@ -757,6 +780,7 @@ namespace nkentseu {
 				 * @return false si le tissu n'a pas de particule ; true sinon.
 				 */
 				bool Bounds(NkVec3f &outMin, NkVec3f &outMax) const noexcept;
+
 				/**
 				 * @brief Masses inverses des particules (0 pour une particule épinglée).
 				 * @return Pointeur sur ParticleCount() masses inverses.
@@ -764,6 +788,7 @@ namespace nkentseu {
 				const float32 *InvMasses() const noexcept {
 					return mInvMass.Data();
 				}
+
 				/**
 				 * @brief Nombre de contraintes de distance.
 				 * @return Ce nombre.
@@ -771,6 +796,7 @@ namespace nkentseu {
 				uint32 ConstraintCount() const noexcept {
 					return (uint32)mCA.Size();
 				}
+
 				// Lecture d'une contrainte : extrémités et longueur de repos (faux si hors bornes).
 				/**
 				 * @brief Lit une contrainte : ses extrémités et sa longueur de repos.
@@ -788,6 +814,7 @@ namespace nkentseu {
 					rest = mRest[c];
 					return true;
 				}
+
 				/**
 				 * @brief Largeur de la grille construite par BuildGrid.
 				 * @return Le nombre de particules selon du ; 0 si le tissu n'est pas une grille unique.
@@ -795,6 +822,7 @@ namespace nkentseu {
 				uint32 GridWidth() const noexcept {
 					return mGridW;
 				}
+
 				/**
 				 * @brief Hauteur de la grille construite par BuildGrid.
 				 * @return Le nombre de particules selon dv ; 0 si le tissu n'est pas une grille unique.
@@ -802,6 +830,7 @@ namespace nkentseu {
 				uint32 GridHeight() const noexcept {
 					return mGridH;
 				}
+
 				/**
 				 * @brief Indice de la particule (i, j) de la grille.
 				 * @param i Colonne, inférieure à GridWidth().
@@ -811,6 +840,7 @@ namespace nkentseu {
 				uint32 GridIndex(uint32 i, uint32 j) const noexcept {
 					return j * mGridW + i;
 				}
+
 				// Triangles de la nappe (deux par quad), pour le dessin ou les normales.
 				/**
 				 * @brief Triangles du tissu, pour le dessin ou les normales : la liste explicite si elle existe, sinon
@@ -845,8 +875,8 @@ namespace nkentseu {
 				void Measure(float32 dt);
 				bool Adjacent(uint32 a, uint32 b) const noexcept;
 				NkVector<NkVec3f> mVolGrad; // gradient du volume par particule (sous-pas courant)
-				float32 mVolLambda = 0.f;	 // lambda de la contrainte de volume (repart de zéro à chaque sous-pas)
-				float32 mVolH = 0.f;		 // le sous-pas de ce lambda (pour la pression des Stats)
+				float32 mVolLambda = 0.f;	// lambda de la contrainte de volume (repart de zéro à chaque sous-pas)
+				float32 mVolH = 0.f;		// le sous-pas de ce lambda (pour la pression des Stats)
 				float32 mNotInjected = 0.f; // somme des parts de poussée rendues à la position de départ (sous-pas)
 				NkClothTraceSub *mTraceSub = nullptr; // (04/12/2026) le sous-pas tracé en cours (Step), sinon nul
 
@@ -862,13 +892,15 @@ namespace nkentseu {
 				NkVector<float32> mMassDry;
 				NkVector<float32> mWet; // canal lu sur la carte, par particule (0 si pas de carte)
 				float32 mComplianceScale = 1.f;
-				NkVector<uint8> mContact;	// 1 si projeté contre un collider ce sous-pas
+				NkVector<uint8> mContact;	 // 1 si projeté contre un collider ce sous-pas
 				NkVector<NkVec3f> mContactN; // normale du dernier contact
-				NkVector<float32> mPushSum;	 // (04/12/2026) poussée normale cumulée sur le sous-pas (frictionSubstepDepth)
+				NkVector<float32>
+					mPushSum; // (04/12/2026) poussée normale cumulée sur le sous-pas (frictionSubstepDepth)
 				// (04/12/2026) les contacts qui ont DÉCALÉ le départ ce sous-pas (contactNoInjectionVelocity).
-				// Aux colliders, par particule : 1 si décalé, la normale et le déplacement du collider au point de contact
-				// sur le sous-pas (le dernier contact décalant l'emporte). À l'auto-collision, par paire : 1 si décalée, et
-				// la liste des paires décalées. Remis à zéro à chaque sous-pas (Step), lus par UpdateVelocities.
+				// Aux colliders, par particule : 1 si décalé, la normale et le déplacement du collider au point de
+				// contact sur le sous-pas (le dernier contact décalant l'emporte). À l'auto-collision, par paire : 1 si
+				// décalée, et la liste des paires décalées. Remis à zéro à chaque sous-pas (Step), lus par
+				// UpdateVelocities.
 				NkVector<uint8> mShiftCol;
 				NkVector<NkVec3f> mShiftColN, mShiftColRel;
 				NkVector<uint8> mShiftPair;
@@ -876,8 +908,8 @@ namespace nkentseu {
 				void MarkShiftCollider(uint32 i, const NkVec3f &nrm, const NkVec3f &rel) noexcept;
 				void ClampShiftedVelocities(float32 h);
 				// (04/12/2026) le sommet du MILIEU de chaque contrainte (indice de contrainte -> particule ;
-				// 0xFFFFFFFF : pas de flexion, ou pas de milieu trouvé), pour l'amortissement de la flèche (bendDamping) ;
-				// construit une fois (BuildBendMid), refait si le nombre de contraintes change
+				// 0xFFFFFFFF : pas de flexion, ou pas de milieu trouvé), pour l'amortissement de la flèche
+				// (bendDamping) ; construit une fois (BuildBendMid), refait si le nombre de contraintes change
 				NkVector<uint32> mBendMid;
 				void BuildBendMid();
 				// épingles à cible (en-tête) : cible du pas, position de départ du pas, 1 si une cible est posée
@@ -916,7 +948,8 @@ namespace nkentseu {
 				uint32 mGridW = 0, mGridH = 0;
 				NkClothStats mStats;
 				NkClothProfile mProfile;
-				uint32 mKindStart[4] = {0, 0, 0, 0}; // bornes des contraintes par type (groupées : BuildGrid), pour le profil
+				uint32 mKindStart[4] = {0, 0, 0,
+										0}; // bornes des contraintes par type (groupées : BuildGrid), pour le profil
 				bool mKindsGrouped = false;
 				// (25/12/2026) l'ordre de résolution par distance aux épingles (pinOrderedSolve) :
 				// une permutation des contraintes, refaite quand les anneaux ou les contraintes changent
@@ -946,3 +979,5 @@ namespace nkentseu {
 
 	} // namespace physics
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKPHYSICS_NKCLOTH_H__

@@ -1,5 +1,10 @@
 #pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+
+#ifndef __NKENTSEU_NKPHYSICS_NKBODYSDF_H__
+#define __NKENTSEU_NKPHYSICS_NKBODYSDF_H__
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkBodySDF.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -79,7 +84,7 @@ namespace nkentseu {
 			// 0,4 s (CesiumMan, 4 672 triangles) à 4,1 s (XBot, 49 112) par construction, à 16³ de
 			// grille de signe -- O(résolution³ x triangles), sans la hiérarchie de Barnes-Hut que
 			// Jacobson décrit (approximation dipolaire par grappes), qui est le vrai lot.
-			NK_SDFSign_Winding = 1,		 // Jacobson 2013 — ÉCRIT, MESURÉ, ROUGE : voir ci-dessus
+			NK_SDFSign_Winding = 1, // Jacobson 2013 — ÉCRIT, MESURÉ, ROUGE : voir ci-dessus
 		};
 
 		// ── Primitives partagées (le champ ET la requête par particule les utilisent) ────────
@@ -118,9 +123,9 @@ namespace nkentseu {
 		 */
 		struct NkBodySDFParams {
 				NkSDFSign sign = NkSDFSign::NK_SDFSign_Pseudonormal;
-				uint32 signResolution = 16; // cellules sur le plus grand côté, pour la grille de SIGNE
+				uint32 signResolution = 16;		 // cellules sur le plus grand côté, pour la grille de SIGNE
 				float32 windingThreshold = 0.5f; // w > seuil = dedans (Jacobson : 0,5 sépare les deux)
-				uint32 resolution = 64; // cellules sur le PLUS GRAND côté de la boîte (si targetCellSize = 0)
+				uint32 resolution = 64;			 // cellules sur le PLUS GRAND côté de la boîte (si targetCellSize = 0)
 				// CE QUI COMPTE POUR LE TISSU, c'est la taille de cellule -- pas le nombre de cellules :
 				// une cellule de 26 mm fait « respirer » l'isosurface d'une image à l'autre et étire un
 				// tissu de 6 mm. Quand `targetCellSize` > 0, c'est ELLE qui fixe la grille, et
@@ -153,7 +158,7 @@ namespace nkentseu {
 				uint32 bandCells = 0; // cellules touchées par la bande exacte
 				float32 cellSize = 0.f;
 				float32 minValue = 0.f, maxValue = 0.f;
-				uint32 negativeCells = 0; // cellules dites dedans
+				uint32 negativeCells = 0;	 // cellules dites dedans
 				uint32 skippedTriangles = 0; // triangles hors de la grille, jamais rastérisés (boîte imposée)
 		};
 
@@ -178,6 +183,7 @@ namespace nkentseu {
 				 *         nulle.
 				 */
 				bool Build(const NkVec3f *verts, uint32 vertCount, const uint32 *indices, uint32 triCount);
+
 				/**
 				 * @brief Indique si le champ est construit.
 				 * @return true si la grille a au moins une cellule.
@@ -185,6 +191,7 @@ namespace nkentseu {
 				bool Valid() const noexcept {
 					return mStats.cells > 0;
 				}
+
 				/**
 				 * @brief Mesures de la dernière construction.
 				 * @return Les mesures, en lecture seule.
@@ -209,6 +216,7 @@ namespace nkentseu {
 				 * @return Le gradient normalisé, ou (0, 1, 0) si le champ y est plat.
 				 */
 				NkVec3f Gradient(const NkVec3f &p) const noexcept;
+
 				/**
 				 * @brief Indique si un point est dans le corps.
 				 * @param p Point, en repère monde.
@@ -217,6 +225,7 @@ namespace nkentseu {
 				bool Inside(const NkVec3f &p) const noexcept {
 					return Sample(p) < 0.f;
 				}
+
 				// Si p est à moins de `offset` de la surface, le pousse à `offset` le long du
 				// gradient et rend vrai (avec la normale utilisée).
 				/**
@@ -228,6 +237,7 @@ namespace nkentseu {
 				 * @return true si le point a été poussé ; false s'il était déjà à offset ou plus loin.
 				 */
 				bool Project(NkVec3f &p, float32 offset, NkVec3f *outNormal = nullptr) const noexcept;
+
 				// La boîte du champ (l'appelant élague ses requêtes avec).
 				/**
 				 * @brief Coin minimal de la boîte du champ.
@@ -236,6 +246,7 @@ namespace nkentseu {
 				const NkVec3f &Min() const noexcept {
 					return mMin;
 				}
+
 				/**
 				 * @brief Coin maximal de la boîte du champ.
 				 * @return Le coin, en repère monde.
@@ -270,7 +281,8 @@ namespace nkentseu {
 				 */
 				float32 Calibrate(const NkVec3f *verts, const uint32 *indices, uint32 triCount, float32 depth,
 								  uint32 *outPositiveA = nullptr, uint32 *outPositiveTotal = nullptr,
-								  uint32 *outNeg = nullptr, uint32 *outNegTotal = nullptr, bool *outCenterInside = nullptr) const;
+								  uint32 *outNeg = nullptr, uint32 *outNegTotal = nullptr,
+								  bool *outCenterInside = nullptr) const;
 
 				// MUTATION (témoin) : inverse le signe du champ. Tout ce qui juge doit rougir.
 				/**
@@ -292,6 +304,7 @@ namespace nkentseu {
 				 */
 				static float32 WindingNumber(const NkVec3f &p, const NkVec3f *verts, const uint32 *indices,
 											 uint32 triCount) noexcept;
+
 				// Coût de la dernière grille de signe (ms), 0 si mode pseudonormale.
 				/**
 				 * @brief Durée de calcul de la dernière grille de signe.
@@ -302,16 +315,18 @@ namespace nkentseu {
 				}
 
 			private:
-				NkVector<float32> mD;	  // distance signée par cellule
-				NkVector<uint8> mKnown;	  // 1 = cellule de la bande (valeur exacte)
+				NkVector<float32> mD;	// distance signée par cellule
+				NkVector<uint8> mKnown; // 1 = cellule de la bande (valeur exacte)
 				NkVec3f mMin{}, mMax{};
 				float32 mCell = 0.f, mInvCell = 0.f;
 				uint32 mNX = 0, mNY = 0, mNZ = 0;
 				NkBodySDFStats mStats;
 				float32 mSignMs = 0.f;
+
 				uint32 Index(uint32 i, uint32 j, uint32 k) const noexcept {
 					return (k * mNY + j) * mNX + i;
 				}
+
 				float32 At(int32 i, int32 j, int32 k) const noexcept;
 		};
 
@@ -350,6 +365,7 @@ namespace nkentseu {
 				 */
 				bool Build(const NkVec3f *verts, uint32 vertCount, const uint32 *indices, uint32 triCount,
 						   float32 cellSize = 0.f);
+
 				/**
 				 * @brief Indique si la grille est construite.
 				 * @return true si au moins un triangle est rangé.
@@ -357,6 +373,7 @@ namespace nkentseu {
 				bool Valid() const noexcept {
 					return mTriCount > 0;
 				}
+
 				// Distance SIGNÉE au corps et normale, si un triangle est à moins de `maxDist`.
 				// Faux si rien n'est assez proche (l'appelant garde alors ses capsules).
 				/**
@@ -370,7 +387,7 @@ namespace nkentseu {
 				 * @return true si un triangle est assez proche ; false sinon, ou si la grille est vide.
 				 */
 				bool Query(const NkVec3f &p, float32 maxDist, float32 &outDist, NkVec3f &outNormal) const noexcept;
-				// LE SIGNE SUR UNE ARÊTE OU UN SOMMET (04/12/2026, tissus-xpbd-3 ; banc test_cloth_contact.cpp, DIAG 3a
+				// LE SIGNE SUR UNE ARÊTE OU UN SOMMET (04/12/2026 ; banc test_cloth_contact.cpp, DIAG 3a
 				// et K'). Quand le point le plus proche est sur une arête ou un sommet, plusieurs triangles se le
 				// partagent ; le côté (dedans / dehors) se lit sur leur PSEUDONORMALE, la somme de leurs normales
 				// pondérées par l'angle au point (Bærentzen & Aanæs 2005 : exacte sur un maillage fermé). Avant, la
@@ -382,6 +399,7 @@ namespace nkentseu {
 				// proche (à 10 µm près), pas par la topologie : un bord cousu par des sommets doublés compte aussi.
 				// MUTATION : faux = l'ancien (un seul triangle), jamais en production.
 				bool pseudoNormal = true;
+
 				/**
 				 * @brief Nombre de triangles rangés.
 				 * @return Ce nombre, 0 si la grille est vide.
@@ -389,6 +407,7 @@ namespace nkentseu {
 				uint32 TriangleCount() const noexcept {
 					return mTriCount;
 				}
+
 				/**
 				 * @brief Taille de cellule de la grille.
 				 * @return La taille, en mètres.
@@ -396,6 +415,7 @@ namespace nkentseu {
 				float32 CellSize() const noexcept {
 					return mCell;
 				}
+
 				/**
 				 * @brief Nombre de cellules de la grille.
 				 * @return Ce nombre.
@@ -403,6 +423,7 @@ namespace nkentseu {
 				uint32 CellCount() const noexcept {
 					return mNX * mNY * mNZ;
 				}
+
 				// Triangles rangés (somme des insertions) : le coût de la construction se lit dessus.
 				/**
 				 * @brief Nombre total d'insertions de triangles dans les cellules (le coût de la construction se lit
@@ -412,6 +433,7 @@ namespace nkentseu {
 				uint32 InsertionCount() const noexcept {
 					return (uint32)mCellSort.Size();
 				}
+
 				// Boîte du corps : l'appelant rejette d'un test ce qui est loin (une cape pend
 				// derrière : la plupart de ses particules ne sont jamais près du corps).
 				/**
@@ -421,6 +443,7 @@ namespace nkentseu {
 				const NkVec3f &Min() const noexcept {
 					return mMin;
 				}
+
 				/**
 				 * @brief Coin maximal de la boîte du corps.
 				 * @return Le coin, en repère monde.
@@ -428,6 +451,7 @@ namespace nkentseu {
 				const NkVec3f &Max() const noexcept {
 					return mMax;
 				}
+
 				// Requêtes servies depuis la dernière construction (le coût se lit dessus).
 				/**
 				 * @brief Nombre de requêtes servies depuis la dernière construction.
@@ -436,6 +460,7 @@ namespace nkentseu {
 				uint32 QueryCount() const noexcept {
 					return mQueries;
 				}
+
 				/**
 				 * @brief Nombre de tests point-triangle faits par les requêtes.
 				 * @return Ce nombre.
@@ -457,3 +482,5 @@ namespace nkentseu {
 
 	} // namespace physics
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKPHYSICS_NKBODYSDF_H__

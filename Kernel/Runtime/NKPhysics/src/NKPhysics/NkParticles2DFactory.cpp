@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkParticles2DFactory.cpp
 // =============================================================================
@@ -49,7 +51,7 @@ namespace nkentseu {
 			/// Grille nx * ny, rangee par lignes. Les liens sont crees dans l'ordre
 			/// que le RENDU relit : horizontaux, verticaux, puis le reste.
 			uint32 Grid(NkParticles2D &p, uint32 ci, const NkVec2f &origin, int32 nx, int32 ny, float32 s,
-						  float32 radius, bool descending, bool bending) noexcept {
+						float32 radius, bool descending, bool bending) noexcept {
 				NkBodyP2D &c = p.bodies[ci];
 				c.nx = nx;
 				c.ny = ny;
@@ -61,7 +63,10 @@ namespace nkentseu {
 						p.AddParticle(ci, origin + NkVec2f(static_cast<float32>(i) * s, y), radius);
 					}
 				}
-				auto id = [&](int32 i, int32 j) { return base + static_cast<uint32>(j * nx + i); };
+				auto id = [&](int32 i, int32 j) {
+					// L'indice de la particule (i, j).
+					return base + static_cast<uint32>(j * nx + i);
+				};
 				for (int32 j = 0; j < ny; ++j) {
 					for (int32 i = 0; i + 1 < nx; ++i) {
 						p.AddLink(id(i, j), id(i + 1, j), NkLinkKind2D::NK_LinkKind2D_Structure);
@@ -205,7 +210,8 @@ namespace nkentseu {
 		int32 NkCreateBalloonP2D(NkParticles2D &p, const NkVec2f &center, float32 R) noexcept {
 			const uint32 ci = Open(p, NkPresetP2D::NK_PresetP2D_Balloon);
 			// Arete ~ 2 rayons de particule : rien ne passe entre deux points.
-			const int32 n = static_cast<int32>(2.f * kPi * R / 0.10f) < 12 ? 12 : static_cast<int32>(2.f * kPi * R / 0.10f);
+			const int32 n =
+				static_cast<int32>(2.f * kPi * R / 0.10f) < 12 ? 12 : static_cast<int32>(2.f * kPi * R / 0.10f);
 			p.bodies[ci].nx = n;
 			const uint32 base = static_cast<uint32>(p.particles.Size());
 			for (int32 k = 0; k < n; ++k) {
@@ -213,16 +219,21 @@ namespace nkentseu {
 				p.AddParticle(ci, center + NkVec2f(math::NkCos(t), math::NkSin(t)) * R, 0.052f);
 			}
 			for (int32 k = 0; k < n; ++k) {
-				p.AddLink(base + static_cast<uint32>(k), base + static_cast<uint32>((k + 1) % n), NkLinkKind2D::NK_LinkKind2D_Structure);
+				p.AddLink(base + static_cast<uint32>(k), base + static_cast<uint32>((k + 1) % n),
+						  NkLinkKind2D::NK_LinkKind2D_Structure);
 			}
 			p.FinalizeBody(ci);
 			return static_cast<int32>(ci);
 		}
 
 		int32 NkCreateBlobP2D(NkParticles2D &p, const NkVec2f &center, float32 R, NkPresetP2D preset) noexcept {
-			const uint32 ci = Open(p, preset == NkPresetP2D::NK_PresetP2D_Slime ? NkPresetP2D::NK_PresetP2D_Slime : NkPresetP2D::NK_PresetP2D_Blob);
+			const uint32 ci = Open(p, preset == NkPresetP2D::NK_PresetP2D_Slime ? NkPresetP2D::NK_PresetP2D_Slime
+																				: NkPresetP2D::NK_PresetP2D_Blob);
 			const float32 s = p.bodies[ci].spacing;
-			HexDisk(center, R, s, [&](const NkVec2f &q) { p.AddParticle(ci, q, s * 0.5f); });
+			HexDisk(center, R, s, [&](const NkVec2f &q) {
+				// Une particule par point du disque.
+				p.AddParticle(ci, q, s * 0.5f);
+			});
 			LinkNeighbors(p, ci, s * 1.3f, false, 0.f);
 			p.FinalizeBody(ci);
 			return static_cast<int32>(ci);
@@ -230,7 +241,8 @@ namespace nkentseu {
 
 		int32 NkCreateJellyP2D(NkParticles2D &p, const NkVec2f &center, int32 nx, int32 ny, float32 s) noexcept {
 			const uint32 ci = Open(p, NkPresetP2D::NK_PresetP2D_Jelly);
-			const NkVec2f origin = center - NkVec2f(static_cast<float32>(nx - 1) * s * 0.5f, static_cast<float32>(ny - 1) * s * 0.5f);
+			const NkVec2f origin =
+				center - NkVec2f(static_cast<float32>(nx - 1) * s * 0.5f, static_cast<float32>(ny - 1) * s * 0.5f);
 			Grid(p, ci, origin, nx, ny, s, s * 0.5f, false, true);
 			p.FinalizeBody(ci);
 			return static_cast<int32>(ci);
@@ -243,19 +255,24 @@ namespace nkentseu {
 			}
 			const float32 s = p.bodies[static_cast<uint32>(ci)].spacing;
 			const float32 radius = preset == NkPresetP2D::NK_PresetP2D_Sand ? 0.046f : s * 0.5f;
-			HexDisk(center, R, s, [&](const NkVec2f &q) { p.AddParticle(static_cast<uint32>(ci), q, radius); });
+			HexDisk(center, R, s, [&](const NkVec2f &q) {
+				// Une particule par point du disque.
+				p.AddParticle(static_cast<uint32>(ci), q, radius);
+			});
 			p.FinalizeBody(static_cast<uint32>(ci));
 			return ci;
 		}
 
 		int32 NkOpenBrushP2D(NkParticles2D &p, NkPresetP2D preset) noexcept {
-			if (preset != NkPresetP2D::NK_PresetP2D_Water && preset != NkPresetP2D::NK_PresetP2D_Honey && preset != NkPresetP2D::NK_PresetP2D_Sand) {
+			if (preset != NkPresetP2D::NK_PresetP2D_Water && preset != NkPresetP2D::NK_PresetP2D_Honey &&
+				preset != NkPresetP2D::NK_PresetP2D_Sand) {
 				return -1;
 			}
 			return static_cast<int32>(Open(p, preset));
 		}
 
-		uint32 NkForP2D(NkParticles2D &p, uint32 ci, const NkVec2f &pos, float32 radius, int32 n, uint32 &seed) noexcept {
+		uint32 NkForP2D(NkParticles2D &p, uint32 ci, const NkVec2f &pos, float32 radius, int32 n,
+						uint32 &seed) noexcept {
 			if (ci >= p.bodies.Size() || ci + 1u != p.bodies.Size()) {
 				return 0;
 			}
@@ -306,16 +323,22 @@ namespace nkentseu {
 				const int32 nx = 13;
 				const int32 ny = 8;
 				const float32 dy = s * 0.8660254f;
-				const NkVec2f o = center - NkVec2f(static_cast<float32>(nx - 1) * s * 0.5f, static_cast<float32>(ny - 1) * dy * 0.5f);
+				const NkVec2f o =
+					center - NkVec2f(static_cast<float32>(nx - 1) * s * 0.5f, static_cast<float32>(ny - 1) * dy * 0.5f);
 				for (int32 j = 0; j < ny; ++j) {
 					const int32 n = (j & 1) ? nx - 1 : nx;
 					const float32 offset = (j & 1) ? s * 0.5f : 0.f;
 					for (int32 i = 0; i < n; ++i) {
-						p.AddParticle(ci, o + NkVec2f(static_cast<float32>(i) * s + offset, static_cast<float32>(j) * dy), s * 0.45f);
+						p.AddParticle(ci,
+									  o + NkVec2f(static_cast<float32>(i) * s + offset, static_cast<float32>(j) * dy),
+									  s * 0.45f);
 					}
 				}
 			} else {
-				HexDisk(center, 0.62f, s, [&](const NkVec2f &q) { p.AddParticle(ci, q, s * 0.45f); });
+				HexDisk(center, 0.62f, s, [&](const NkVec2f &q) {
+					// Une particule par point du disque.
+					p.AddParticle(ci, q, s * 0.45f);
+				});
 			}
 			LinkNeighbors(p, ci, s * 1.1f, true, s);
 			p.FinalizeBody(ci);
@@ -324,8 +347,8 @@ namespace nkentseu {
 
 		int32 NkCreateFabricP2D(NkParticles2D &p, const NkVec2f &centerHigh, int32 nx, int32 ny, float32 s) noexcept {
 			const uint32 ci = Open(p, NkPresetP2D::NK_PresetP2D_Fabric);
-			const uint32 base = Grid(p, ci, centerHigh - NkVec2f(static_cast<float32>(nx - 1) * s * 0.5f, 0.f), nx, ny, s, 0.04f,
-									   true, true);
+			const uint32 base = Grid(p, ci, centerHigh - NkVec2f(static_cast<float32>(nx - 1) * s * 0.5f, 0.f), nx, ny,
+									 s, 0.04f, true, true);
 			for (int32 i = 0; i < nx; i += 5) {
 				p.TogglePin(base + static_cast<uint32>(i));
 			}
@@ -343,14 +366,16 @@ namespace nkentseu {
 			const uint32 base = static_cast<uint32>(p.particles.Size());
 			for (int32 i = 0; i < n; ++i) {
 				const bool ballast = i == n - 1;
-				const uint32 k = p.AddParticle(ci, high - NkVec2f(0.f, static_cast<float32>(i) * s), ballast ? 0.12f : 0.045f);
+				const uint32 k =
+					p.AddParticle(ci, high - NkVec2f(0.f, static_cast<float32>(i) * s), ballast ? 0.12f : 0.045f);
 				if (ballast) {
 					p.particles[k].mass = 8.f;
 					p.particles[k].invMass = 1.f / 8.f;
 				}
 			}
 			for (int32 i = 0; i + 1 < n; ++i) {
-				p.AddLink(base + static_cast<uint32>(i), base + static_cast<uint32>(i + 1), NkLinkKind2D::NK_LinkKind2D_Structure);
+				p.AddLink(base + static_cast<uint32>(i), base + static_cast<uint32>(i + 1),
+						  NkLinkKind2D::NK_LinkKind2D_Structure);
 			}
 			p.TogglePin(base);
 			p.FinalizeBody(ci);
@@ -361,7 +386,8 @@ namespace nkentseu {
 			return NkCreateBridgeP2D(p, a, b, 1.06f, 0.f);
 		}
 
-		int32 NkCreateBridgeP2D(NkParticles2D &p, const NkVec2f &a, const NkVec2f &b, float32 soft, float32 mass) noexcept {
+		int32 NkCreateBridgeP2D(NkParticles2D &p, const NkVec2f &a, const NkVec2f &b, float32 soft,
+								float32 mass) noexcept {
 			const uint32 ci = Open(p, NkPresetP2D::NK_PresetP2D_Bridge);
 			if (mass > 0.f) {
 				p.bodies[ci].particleMass = mass;
@@ -378,7 +404,8 @@ namespace nkentseu {
 				p.AddParticle(ci, a + ab * t, 0.075f);
 			}
 			for (int32 i = 0; i + 1 < n; ++i) {
-				const uint32 l = p.AddLink(base + static_cast<uint32>(i), base + static_cast<uint32>(i + 1), NkLinkKind2D::NK_LinkKind2D_Structure);
+				const uint32 l = p.AddLink(base + static_cast<uint32>(i), base + static_cast<uint32>(i + 1),
+										   NkLinkKind2D::NK_LinkKind2D_Structure);
 				p.links[l].rest *= soft; // un peu de mou : un pont PEND
 				p.links[l].initialRest = p.links[l].rest;
 			}

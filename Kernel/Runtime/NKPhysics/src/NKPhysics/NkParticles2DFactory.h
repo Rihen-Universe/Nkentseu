@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkParticles2DFactory.h — fabriquer les corps de NkParticles2D
 //
@@ -17,6 +19,9 @@
 // Toutes les longueurs sont en metres.
 // =============================================================================
 #pragma once
+
+#ifndef __NKENTSEU_NKPHYSICS_NKPARTICLES2DFACTORY_H__
+#define __NKENTSEU_NKPHYSICS_NKPARTICLES2DFACTORY_H__
 
 /**
  * @file NkParticles2DFactory.h
@@ -87,7 +92,7 @@ namespace nkentseu {
 		 * @return L'indice du corps créé.
 		 */
 		int32 NkCreateJellyP2D(NkParticles2D &p, const NkVec2f &center, int32 nx = 9, int32 ny = 7,
-							  float32 s = 0.13f) noexcept;
+							   float32 s = 0.13f) noexcept;
 		/**
 		 * @brief Disque de fluide ou de sable (preset EAU, MIEL ou SABLE).
 		 * @param p Monde de particules où le corps est créé.
@@ -117,7 +122,7 @@ namespace nkentseu {
 		 *         pas les dernières.
 		 */
 		uint32 NkForP2D(NkParticles2D &p, uint32 body, const NkVec2f &pos, float32 radius, int32 n,
-						   uint32 &seed) noexcept;
+						uint32 &seed) noexcept;
 		/**
 		 * @brief Cristal : reseau hexagonal d'atomes lies, en bloc 13 x 8 ou en disque.
 		 * @param p Monde de particules où le corps est créé.
@@ -136,7 +141,7 @@ namespace nkentseu {
 		 * @return L'indice du corps créé.
 		 */
 		int32 NkCreateFabricP2D(NkParticles2D &p, const NkVec2f &centerHigh, int32 nx = 26, int32 ny = 18,
-							  float32 s = 0.11f) noexcept;
+								float32 s = 0.11f) noexcept;
 		/**
 		 * @brief Corde lestee, epinglee en haut.
 		 * @param p Monde de particules où le corps est créé.
@@ -165,7 +170,10 @@ namespace nkentseu {
 		 * @param mass Masse de chaque particule en kg ; 0 garde celle du préréglage.
 		 * @return L'indice du corps créé.
 		 */
-		int32 NkCreateBridgeP2D(NkParticles2D &p, const NkVec2f &a, const NkVec2f &b, float32 soft, float32 mass) noexcept;
+		int32 NkCreateBridgeP2D(NkParticles2D &p, const NkVec2f &a, const NkVec2f &b, float32 soft,
+								float32 mass) noexcept;
 
 	} // namespace physics
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKPHYSICS_NKPARTICLES2DFACTORY_H__

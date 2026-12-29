@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // test_particles2d_game.cpp — un corps mou comme PERSONNAGE (2026-09-29).
 //
@@ -92,8 +94,8 @@ namespace {
 		return math::NkSqrt(v.x * v.x + v.y * v.y);
 	}
 
-	NkBodyId Box(NkPhysicsWorld &w, const NkVec2f &c, const NkVec2f &half, NkBodyType type = NkBodyType::NK_BodyType_Static,
-				   uint32 flags = 0u) {
+	NkBodyId Box(NkPhysicsWorld &w, const NkVec2f &c, const NkVec2f &half,
+				 NkBodyType type = NkBodyType::NK_BodyType_Static, uint32 flags = 0u) {
 		NkBodyDef d;
 		d.type = type;
 		d.flags = flags;
@@ -130,7 +132,8 @@ namespace {
 			const bool add = k == 0;
 			NkParticles2D p;
 			GameWorld(p);
-			const uint32 ci = static_cast<uint32>(NkCreateBlobP2D(p, NkVec2f(0.f, 20.f), 0.4f, NkPresetP2D::NK_PresetP2D_Blob));
+			const uint32 ci =
+				static_cast<uint32>(NkCreateBlobP2D(p, NkVec2f(0.f, 20.f), 0.4f, NkPresetP2D::NK_PresetP2D_Blob));
 			for (int32 i = 0; i < 30; ++i) {
 				if (add) {
 					const float32 vx = p.BodyVelocity(ci).x;
@@ -143,7 +146,8 @@ namespace {
 			}
 			const NkVec2f v = p.BodyVelocity(ci);
 			if (add) {
-				Probe(Absf(v.x - 2.f) < 0.1f && v.y < -3.f, "(m1) AjouterVitesse : vx vise atteint ET il tombe (vy m/s)", v.y);
+				Probe(Absf(v.x - 2.f) < 0.1f && v.y < -3.f,
+					  "(m1) AjouterVitesse : vx vise atteint ET il tombe (vy m/s)", v.y);
 			} else {
 				Probe(v.y > -0.5f, "(m1n) AppliquerVitesse a chaque pas : la gravite est annulee (vy m/s)", v.y);
 			}
@@ -219,13 +223,15 @@ namespace {
 			const NkBodyId crate = Box(w, NkVec2f(0.f, 0.5f), NkVec2f(1.5f, 0.5f));
 			NkParticles2D p;
 			GameWorld(p);
-			const uint32 ci = static_cast<uint32>(NkCreateBlobP2D(p, NkVec2f(0.f, 1.6f), 0.35f, NkPresetP2D::NK_PresetP2D_Blob));
+			const uint32 ci =
+				static_cast<uint32>(NkCreateBlobP2D(p, NkVec2f(0.f, 1.6f), 0.35f, NkPresetP2D::NK_PresetP2D_Blob));
 			for (int32 i = 0; i < 90; ++i) {
 				Step(p, &w);
 			}
 			const NkBodyContactP2D c = p.BodyContact(ci, 0.7f);
-			Probe(c.Touches() && c.normal.y > 0.9f && (c.natures & NK_ContactKindP2D_Static) != 0u && c.statique > 0u && c.rigid == crate,
-				   "(m3) pose sur une caisse statique : touche, normale, nature, rigide (ny)", c.normal.y);
+			Probe(c.Touches() && c.normal.y > 0.9f && (c.natures & NK_ContactKindP2D_Static) != 0u && c.statique > 0u &&
+					  c.rigid == crate,
+				  "(m3) pose sur une caisse statique : touche, normale, nature, rigide (ny)", c.normal.y);
 			bool flag = false;
 			for (uint32 i = 0; i < p.particles.Size(); ++i) {
 				flag = flag || p.particles[i].contact;
@@ -234,7 +240,8 @@ namespace {
 			// En chute libre, loin de tout.
 			p.Translate(ci, NkVec2f(0.f, 30.f));
 			Step(p, &w);
-			Probe(!p.BodyContact(ci).Touches(), "(m3b) en chute libre : aucun contact", static_cast<float32>(p.BodyContact(ci).particles));
+			Probe(!p.BodyContact(ci).Touches(), "(m3b) en chute libre : aucun contact",
+				  static_cast<float32>(p.BodyContact(ci).particles));
 		}
 		{
 			NkPhysicsConfig cfg;
@@ -244,7 +251,8 @@ namespace {
 			NkParticles2D p;
 			GameWorld(p);
 			p.settings.gravity = NkVec2f(0.f, 0.f);
-			const uint32 ci = static_cast<uint32>(NkCreateBlobP2D(p, NkVec2f(0.f, 0.f), 0.35f, NkPresetP2D::NK_PresetP2D_Blob));
+			const uint32 ci =
+				static_cast<uint32>(NkCreateBlobP2D(p, NkVec2f(0.f, 0.f), 0.35f, NkPresetP2D::NK_PresetP2D_Blob));
 			// ⚠️ Mesure de la premiere version : pousse a 8 m/s^2, le blob REBONDIT
 			// et oscille contre le mur (vx -0,7 / +0,9 m/s) ; au dernier pas il
 			// n'y touchait pas. On juge donc la derniere seconde entiere : il y a
@@ -264,8 +272,8 @@ namespace {
 					gateStep += p.BodyContact(ci, 0.7f).Touches() ? 1 : 0;
 				}
 			}
-			Probe(touchStep > 0 && nxMax < -0.9f && gateStep == 0, "(m3c) contre un mur : normale (-1, 0), ne porte pas (nx le pire)",
-				   nxMax);
+			Probe(touchStep > 0 && nxMax < -0.9f && gateStep == 0,
+				  "(m3c) contre un mur : normale (-1, 0), ne porte pas (nx le pire)", nxMax);
 		}
 		{
 			NkPhysicsWorld w;
@@ -273,26 +281,29 @@ namespace {
 			const NkBodyId crate = Box(w, NkVec2f(-3.f, 0.4f), NkVec2f(0.6f, 0.4f), NkBodyType::NK_BodyType_Dynamic);
 			NkParticles2D p;
 			GameWorld(p);
-			const uint32 onCrate = static_cast<uint32>(NkCreateBlobP2D(p, NkVec2f(-3.f, 1.3f), 0.3f, NkPresetP2D::NK_PresetP2D_Blob));
+			const uint32 onCrate =
+				static_cast<uint32>(NkCreateBlobP2D(p, NkVec2f(-3.f, 1.3f), 0.3f, NkPresetP2D::NK_PresetP2D_Blob));
 			const uint32 below = static_cast<uint32>(NkCreateJellyP2D(p, NkVec2f(3.f, 0.4f), 7, 5, 0.13f));
-			const uint32 above = static_cast<uint32>(NkCreateBlobP2D(p, NkVec2f(3.f, 1.5f), 0.25f, NkPresetP2D::NK_PresetP2D_Blob));
+			const uint32 above =
+				static_cast<uint32>(NkCreateBlobP2D(p, NkVec2f(3.f, 1.5f), 0.25f, NkPresetP2D::NK_PresetP2D_Blob));
 			for (int32 i = 0; i < 90; ++i) {
 				Step(p, &w);
 			}
 			const NkBodyContactP2D c1 = p.BodyContact(onCrate, 0.7f);
 			const NkBodyContactP2D c2 = p.BodyContact(above, 0.7f);
 			Probe(c1.dynamic > 0u && c1.rigid == crate, "(m3d) sur une caisse DYNAMIQUE : nature dynamique, rigide",
-				   static_cast<float32>(c1.dynamic));
-			Probe(c2.soft > 0u && c2.otherBody == p.bodies[below].id, "(m3d) sur une gelee : nature MOU, autre = son id",
-				   static_cast<float32>(c2.soft));
+				  static_cast<float32>(c1.dynamic));
+			Probe(c2.soft > 0u && c2.otherBody == p.bodies[below].id,
+				  "(m3d) sur une gelee : nature MOU, autre = son id", static_cast<float32>(c2.soft));
 			NkParticles2D q; // la boite du monde (limites actives par defaut)
-			const uint32 cq = static_cast<uint32>(NkCreateBlobP2D(q, NkVec2f(0.f, 1.f), 0.3f, NkPresetP2D::NK_PresetP2D_Blob));
+			const uint32 cq =
+				static_cast<uint32>(NkCreateBlobP2D(q, NkVec2f(0.f, 1.f), 0.3f, NkPresetP2D::NK_PresetP2D_Blob));
 			for (int32 i = 0; i < 60; ++i) {
 				q.Step(1.f / 60.f, nullptr);
 			}
 			const NkBodyContactP2D c3 = q.BodyContact(cq, 0.7f);
 			Probe(c3.limits > 0u && (c3.natures & NK_ContactKindP2D_Limits) != 0u && c3.normal.y > 0.9f,
-				   "(m3d) sur la boite du monde : nature LIMITES", static_cast<float32>(c3.limits));
+				  "(m3d) sur la boite du monde : nature LIMITES", static_cast<float32>(c3.limits));
 		}
 	}
 
@@ -311,7 +322,8 @@ namespace {
 			const NkBodyId crate = Box(w, NkVec2f(0.f, 0.5f), NkVec2f(1.5f, 0.5f));
 			NkParticles2D p;
 			GameWorld(p);
-			const uint32 ci = static_cast<uint32>(NkCreateBlobP2D(p, NkVec2f(0.f, 1.8f), 0.35f, NkPresetP2D::NK_PresetP2D_Blob));
+			const uint32 ci =
+				static_cast<uint32>(NkCreateBlobP2D(p, NkVec2f(0.f, 1.8f), 0.35f, NkPresetP2D::NK_PresetP2D_Blob));
 			const uint32 id = p.bodies[ci].id;
 			// ⚠️ Premiere version : « UN debut, aucune fin » sur 2 s -- mesure, 3
 			// debuts : le blob lache de 45 cm REBONDIT deux fois, et chaque
@@ -332,9 +344,11 @@ namespace {
 				pose += Count(p.ContactsStart(), id, crate, NkEventKindP2D::NK_EventKindP2D_Rigid);
 				pose += Count(p.ContactsEnd(), id, crate, NkEventKindP2D::NK_EventKindP2D_Rigid);
 			}
-			const bool inProgress = Count(p.ContactsInProgress(), id, crate, NkEventKindP2D::NK_EventKindP2D_Rigid) == 1;
+			const bool inProgress =
+				Count(p.ContactsInProgress(), id, crate, NkEventKindP2D::NK_EventKindP2D_Rigid) == 1;
 			Probe(starts >= 1 && starts == ends + 1 && pose == 0 && inProgress,
-				   "(m4) blob sur une caisse : debuts = fins + 1, puis RIEN une fois pose (debuts)", static_cast<float32>(starts));
+				  "(m4) blob sur une caisse : debuts = fins + 1, puis RIEN une fois pose (debuts)",
+				  static_cast<float32>(starts));
 			int32 liftEnds = 0;
 			p.Translate(ci, NkVec2f(0.f, 5.f));
 			for (int32 i = 0; i < 5; ++i) {
@@ -347,10 +361,12 @@ namespace {
 			const bool crosses = k == 0;
 			NkPhysicsWorld w;
 			Box(w, NkVec2f(0.f, -0.5f), NkVec2f(20.f, 0.5f));
-			const NkBodyId zone = Box(w, NkVec2f(crosses ? 0.f : 3.f, 2.f), NkVec2f(1.f, 0.3f), NkBodyType::NK_BodyType_Static, NK_BodyFlags_Trigger);
+			const NkBodyId zone = Box(w, NkVec2f(crosses ? 0.f : 3.f, 2.f), NkVec2f(1.f, 0.3f),
+									  NkBodyType::NK_BodyType_Static, NK_BodyFlags_Trigger);
 			NkParticles2D p;
 			GameWorld(p);
-			const uint32 ci = static_cast<uint32>(NkCreateBlobP2D(p, NkVec2f(0.f, 4.f), 0.3f, NkPresetP2D::NK_PresetP2D_Blob));
+			const uint32 ci =
+				static_cast<uint32>(NkCreateBlobP2D(p, NkVec2f(0.f, 4.f), 0.3f, NkPresetP2D::NK_PresetP2D_Blob));
 			const uint32 id = p.bodies[ci].id;
 			int32 between = -1;
 			int32 sort = -1;
@@ -368,7 +384,8 @@ namespace {
 				}
 			}
 			if (crosses) {
-				Probe(between >= 0 && sort > between && others == 1, "(m4) zone traversee : DEBUT puis FIN (pas de l'entree)", static_cast<float32>(between));
+				Probe(between >= 0 && sort > between && others == 1,
+					  "(m4) zone traversee : DEBUT puis FIN (pas de l'entree)", static_cast<float32>(between));
 			} else {
 				Probe(others == 0, "(m4n) zone a cote : aucun evenement de zone", static_cast<float32>(others));
 			}
@@ -377,13 +394,15 @@ namespace {
 			NkParticles2D p;
 			GameWorld(p);
 			p.settings.gravity = NkVec2f(0.f, 0.f);
-			const uint32 a = static_cast<uint32>(NkCreateBlobP2D(p, NkVec2f(-1.f, 0.f), 0.3f, NkPresetP2D::NK_PresetP2D_Blob));
+			const uint32 a =
+				static_cast<uint32>(NkCreateBlobP2D(p, NkVec2f(-1.f, 0.f), 0.3f, NkPresetP2D::NK_PresetP2D_Blob));
 			const uint32 b = static_cast<uint32>(NkCreateJellyP2D(p, NkVec2f(1.f, 0.f), 5, 5, 0.13f));
 			p.AddVelocity(a, NkVec2f(2.f, 0.f));
 			int32 starts = 0;
 			for (int32 i = 0; i < 90; ++i) {
 				p.Step(1.f / 60.f, nullptr);
-				starts += Count(p.ContactsStart(), p.bodies[a].id, p.bodies[b].id, NkEventKindP2D::NK_EventKindP2D_Soft_Body);
+				starts +=
+					Count(p.ContactsStart(), p.bodies[a].id, p.bodies[b].id, NkEventKindP2D::NK_EventKindP2D_Soft_Body);
 			}
 			Probe(starts >= 1, "(m4) deux corps mous se touchent : DEBUT corps mou", static_cast<float32>(starts));
 		}
@@ -406,7 +425,8 @@ namespace {
 			w.GetBody(crate)->invInertiaDiag = w.GetBody(crate)->invInertiaDiag * (0.36f / 10.f);
 			NkParticles2D p;
 			GameWorld(p);
-			const uint32 ci = static_cast<uint32>(NkCreateBlobP2D(p, NkVec2f(0.5f + 0.26f, 2.f), 0.2f, NkPresetP2D::NK_PresetP2D_Blob));
+			const uint32 ci = static_cast<uint32>(
+				NkCreateBlobP2D(p, NkVec2f(0.5f + 0.26f, 2.f), 0.2f, NkPresetP2D::NK_PresetP2D_Blob));
 			const uint32 n = p.AttachZone(ci, NkVec2f(0.6f, 2.f), 0.1f, w, crate);
 			// ⚠️ Deuxieme version : `ecart` etait l'ecart AVANT correction -- 3,5 cm
 			// au choc de l'atterrissage, ce que le blob de 13 kg TIRE en un
@@ -424,7 +444,7 @@ namespace {
 			}
 			std::fprintf(stderr, "        (tension max avant correction : %.4f m)\n", static_cast<double>(tension));
 			Probe(n > 0u && gap <= 0.01f && w.GetBody(crate)->position.y < 0.4f,
-				   "(m5) blob attache au flanc d'une caisse qui tombe et atterrit : ecart max (m)", gap);
+				  "(m5) blob attache au flanc d'une caisse qui tombe et atterrit : ecart max (m)", gap);
 		}
 		// (m5) (m5n) un bras mou au flanc d'un tronc rigide pose.
 		for (int32 k = 0; k < 2; ++k) {
@@ -440,7 +460,8 @@ namespace {
 			GameWorld(p);
 			// Un bras de 7 x 2 particules (0,78 x 0,13 m) le long du flanc droit, a
 			// hauteur d'epaule.
-			const uint32 arm = static_cast<uint32>(NkCreateJellyP2D(p, NkVec2f(0.3f + 0.39f + 0.07f, 1.3f), 7, 2, 0.13f));
+			const uint32 arm =
+				static_cast<uint32>(NkCreateJellyP2D(p, NkVec2f(0.3f + 0.39f + 0.07f, 1.3f), 7, 2, 0.13f));
 			p.bodies[arm].rigidCoupling = false;
 			if (attachment) {
 				p.AttachZone(arm, NkVec2f(0.37f, 1.3f), 0.1f, w, trunk);
@@ -456,7 +477,7 @@ namespace {
 			const float32 fall = y0 - p.BodyCenter(arm).y;
 			if (attachment) {
 				Probe(p.attachments.Size() > 0u && gap <= 0.05f * 0.78f && fall < 0.3f,
-					   "(m5) bras mou attache au tronc : tient (ecart max m)", gap);
+					  "(m5) bras mou attache au tronc : tient (ecart max m)", gap);
 			} else {
 				Probe(fall > 0.3f, "(m5n) sans attache, le bras tombe (m)", fall);
 			}
@@ -477,7 +498,8 @@ namespace {
 			GameWorld(p);
 			p.settings.gravity = NkVec2f(0.f, 0.f);
 			p.settings.airDamp = 0.f;
-			const uint32 ci = static_cast<uint32>(NkCreateBlobP2D(p, NkVec2f(-0.6f, 0.f), 0.25f, NkPresetP2D::NK_PresetP2D_Blob));
+			const uint32 ci =
+				static_cast<uint32>(NkCreateBlobP2D(p, NkVec2f(-0.6f, 0.f), 0.25f, NkPresetP2D::NK_PresetP2D_Blob));
 			p.bodies[ci].rigidCoupling = false;
 			p.AttachZone(ci, NkVec2f(-0.35f, 0.f), 0.1f, w, crate);
 			float32 mBlob = 0.f;
@@ -492,7 +514,8 @@ namespace {
 			const float32 qAfter = (1.f / b->invMass) * b->linearVelocity.x + mBlob * p.BodyVelocity(ci).x;
 			const float32 gap = Absf(qAfter - qBefore) / qBefore;
 			const bool suit = p.BodyVelocity(ci).x > 0.2f;
-			Probe(gap < 0.10f && suit, "(m5b) caisse lancee : le blob suit, quantite de mouvement (ecart relatif)", gap);
+			Probe(gap < 0.10f && suit, "(m5b) caisse lancee : le blob suit, quantite de mouvement (ecart relatif)",
+				  gap);
 		}
 		// (m5c) (m5cn) rupture.
 		for (int32 k = 0; k < 2; ++k) {
@@ -504,7 +527,8 @@ namespace {
 			NkParticles2D p;
 			GameWorld(p);
 			p.settings.gravity = NkVec2f(0.f, 0.f);
-			const uint32 ci = static_cast<uint32>(NkCreateBlobP2D(p, NkVec2f(-0.6f, 0.f), 0.25f, NkPresetP2D::NK_PresetP2D_Blob));
+			const uint32 ci =
+				static_cast<uint32>(NkCreateBlobP2D(p, NkVec2f(-0.6f, 0.f), 0.25f, NkPresetP2D::NK_PresetP2D_Blob));
 			p.bodies[ci].rigidCoupling = false;
 			p.AttachZone(ci, NkVec2f(-0.35f, 0.f), 0.1f, w, crate, 0.5f, breakable ? 0.05f : 0.f);
 			// Un choc : la caisse (cinematique, donc de masse infinie) part a 12 m/s.
@@ -515,10 +539,11 @@ namespace {
 				ruptures += p.stats.attachmentRuptures;
 			}
 			if (breakable) {
-				Probe(ruptures > 0u && p.ActiveAttachments() == 0u, "(m5c) rupture 5 cm : l'attache casse au choc (rompues)",
-					   static_cast<float32>(ruptures));
+				Probe(ruptures > 0u && p.ActiveAttachments() == 0u,
+					  "(m5c) rupture 5 cm : l'attache casse au choc (rompues)", static_cast<float32>(ruptures));
 			} else {
-				Probe(ruptures == 0u && p.ActiveAttachments() > 0u, "(m5cn) incassable : elle tient", static_cast<float32>(p.ActiveAttachments()));
+				Probe(ruptures == 0u && p.ActiveAttachments() > 0u, "(m5cn) incassable : elle tient",
+					  static_cast<float32>(p.ActiveAttachments()));
 			}
 		}
 		// (m5d) RemapRigids
@@ -526,7 +551,8 @@ namespace {
 			NkPhysicsWorld w;
 			const NkBodyId a = Box(w, NkVec2f(0.f, 0.f), NkVec2f(0.3f, 0.3f));
 			NkParticles2D p;
-			const uint32 ci = static_cast<uint32>(NkCreateBlobP2D(p, NkVec2f(0.f, 0.5f), 0.2f, NkPresetP2D::NK_PresetP2D_Blob));
+			const uint32 ci =
+				static_cast<uint32>(NkCreateBlobP2D(p, NkVec2f(0.f, 0.5f), 0.2f, NkPresetP2D::NK_PresetP2D_Blob));
 			p.AttachZone(ci, NkVec2f(0.f, 0.3f), 0.2f, w, a);
 			const NkBodyId old[2] = {a, 7u};
 			const NkBodyId newOnes[2] = {7u, 9u}; // un ancien 7 deviendrait 9 : pas de remplacement en cascade
@@ -535,7 +561,8 @@ namespace {
 			for (uint32 k = 0; k < p.attachments.Size(); ++k) {
 				correct = correct && p.attachments[k].rigid == 7u;
 			}
-			Probe(correct, "(m5d) RemapperRigides : a -> 7, sans cascade vers 9", static_cast<float32>(p.attachments.Size()));
+			Probe(correct, "(m5d) RemapperRigides : a -> 7, sans cascade vers 9",
+				  static_cast<float32>(p.attachments.Size()));
 		}
 	}
 
@@ -545,8 +572,10 @@ namespace {
 			NkParticles2D p;
 			GameWorld(p);
 			p.settings.gravity = NkVec2f(0.f, 0.f);
-			const uint32 a = static_cast<uint32>(NkCreateBlobP2D(p, NkVec2f(-1.f, 0.f), 0.3f, NkPresetP2D::NK_PresetP2D_Blob));
-			const uint32 b = static_cast<uint32>(NkCreateBlobP2D(p, NkVec2f(1.f, 0.f), 0.3f, NkPresetP2D::NK_PresetP2D_Blob));
+			const uint32 a =
+				static_cast<uint32>(NkCreateBlobP2D(p, NkVec2f(-1.f, 0.f), 0.3f, NkPresetP2D::NK_PresetP2D_Blob));
+			const uint32 b =
+				static_cast<uint32>(NkCreateBlobP2D(p, NkVec2f(1.f, 0.f), 0.3f, NkPresetP2D::NK_PresetP2D_Blob));
 			const NkVec2f a0 = p.BodyCenter(a);
 			const NkVec2f b0 = p.BodyCenter(b);
 			const uint32 na = p.GrabPointerStart(1u, a0, 0.2f);
@@ -558,8 +587,9 @@ namespace {
 			}
 			const NkVec2f da = p.BodyCenter(a) - a0;
 			const NkVec2f db = p.BodyCenter(b) - b0;
-			Probe(na > 0u && nb > 0u && p.GrabbingPointers() == 2u && da.y > 0.5f && Absf(da.x) < 0.2f && db.x > 0.5f && Absf(db.y) < 0.2f,
-				   "(m6) deux pointeurs, deux blobs : chacun tire le sien (m)", math::NkMin(da.y, db.x));
+			Probe(na > 0u && nb > 0u && p.GrabbingPointers() == 2u && da.y > 0.5f && Absf(da.x) < 0.2f && db.x > 0.5f &&
+					  Absf(db.y) < 0.2f,
+				  "(m6) deux pointeurs, deux blobs : chacun tire le sien (m)", math::NkMin(da.y, db.x));
 			p.GrabPointersEnd();
 			Probe(p.GrabbingPointers() == 0u, "(m6) tout lacher : plus aucun pointeur", 0.f);
 		}
@@ -567,8 +597,10 @@ namespace {
 			NkParticles2D p;
 			GameWorld(p);
 			p.settings.gravity = NkVec2f(0.f, 0.f);
-			const uint32 a = static_cast<uint32>(NkCreateBlobP2D(p, NkVec2f(-0.3f, 0.f), 0.3f, NkPresetP2D::NK_PresetP2D_Blob));
-			const uint32 b = static_cast<uint32>(NkCreateBlobP2D(p, NkVec2f(0.3f, 0.f), 0.3f, NkPresetP2D::NK_PresetP2D_Blob));
+			const uint32 a =
+				static_cast<uint32>(NkCreateBlobP2D(p, NkVec2f(-0.3f, 0.f), 0.3f, NkPresetP2D::NK_PresetP2D_Blob));
+			const uint32 b =
+				static_cast<uint32>(NkCreateBlobP2D(p, NkVec2f(0.3f, 0.f), 0.3f, NkPresetP2D::NK_PresetP2D_Blob));
 			// Au point de jonction, les deux corps sont dans le disque.
 			const uint32 nA = p.GrabPointerStart(7u, NkVec2f(0.f, 0.f), 0.25f, static_cast<int32>(a));
 			uint32 deB = 0;
@@ -579,7 +611,8 @@ namespace {
 					deB += p.particles[i].body == b ? 1u : 0u;
 				}
 			}
-			Probe(nA > 0u && deA == nA && deB == 0u, "(m6) saisie restreinte au corps A : aucune particule de B", static_cast<float32>(deB));
+			Probe(nA > 0u && deA == nA && deB == 0u, "(m6) saisie restreinte au corps A : aucune particule de B",
+				  static_cast<float32>(deB));
 			// Un second pointeur au meme endroit, tous corps : il ne vole rien a A.
 			const uint32 n2 = p.GrabPointerStart(8u, NkVec2f(0.f, 0.f), 0.25f);
 			uint32 doubles = 0;
@@ -588,7 +621,8 @@ namespace {
 				tenues += p.particles[i].grabbed ? 1u : 0u;
 			}
 			doubles = (nA + n2) - tenues;
-			Probe(doubles == 0u && p.GrabbedParticles(7u) == nA, "(m6) aucune particule tenue deux fois (doublons)", static_cast<float32>(doubles));
+			Probe(doubles == 0u && p.GrabbedParticles(7u) == nA, "(m6) aucune particule tenue deux fois (doublons)",
+				  static_cast<float32>(doubles));
 			p.GrabPointersEnd();
 			// (m6n) la saisie historique au meme point prend les deux corps.
 			p.GrabStart(NkVec2f(0.f, 0.f), 0.25f);
@@ -600,7 +634,8 @@ namespace {
 					deB += p.particles[i].body == b ? 1u : 0u;
 				}
 			}
-			Probe(deA > 0u && deB > 0u, "(m6n) la saisie historique, au meme point, prend les deux", static_cast<float32>(deB));
+			Probe(deA > 0u && deB > 0u, "(m6n) la saisie historique, au meme point, prend les deux",
+				  static_cast<float32>(deB));
 			// (m6b) et elle tire toujours.
 			const NkVec2f c0 = p.BodyCenter(a);
 			for (int32 i = 0; i < 60; ++i) {
@@ -633,13 +668,15 @@ namespace {
 		const uint32 idLow = p.CreatePart(g, "bas", low, 7u);
 		const uint32 duplicate = p.CreatePart(g, "haut", low, 7u);
 		Probe(idHigh != 0u && idLow != 0u && duplicate == 0u && p.FindPart(p.bodies[g].id, "bas") == idLow,
-			   "(m7) parties nommees : creees, trouvees par le nom, doublon refuse", static_cast<float32>(p.parts.Size()));
+			  "(m7) parties nommees : creees, trouvees par le nom, doublon refuse",
+			  static_cast<float32>(p.parts.Size()));
 		for (int32 i = 0; i < 60; ++i) {
 			Step(p, &w);
 		}
 		const NkBodyContactP2D cLow = p.PartContact(idLow, 0.7f);
 		const NkBodyContactP2D cHigh = p.PartContact(idHigh, 0.7f);
-		Probe(cLow.Touches() && !cHigh.Touches(), "(m7) le BAS touche le sol, pas le haut (particules du bas)", static_cast<float32>(cLow.particles));
+		Probe(cLow.Touches() && !cHigh.Touches(), "(m7) le BAS touche le sol, pas le haut (particules du bas)",
+			  static_cast<float32>(cLow.particles));
 		// ⚠️ La poussee PAR PARTIE, trois versions dont deux fausses :
 		//  1. tirer le haut d'une GELEE vers le haut : 0,4 mm d'allongement -- la
 		//     grille est raide en traction, la gelee entiere decollait ;
@@ -672,10 +709,11 @@ namespace {
 			const float32 vq = q.PartVelocity(queue).x;
 			const float32 vt = q.PartVelocity(head).x;
 			if (perPart) {
-				Probe(head != 0u && queue != 0u && vq > 0.5f && vt < 0.1f, "(m7) pousser la QUEUE d'une corde : elle part, pas la tete (vx queue)",
-					   vq);
+				Probe(head != 0u && queue != 0u && vq > 0.5f && vt < 0.1f,
+					  "(m7) pousser la QUEUE d'une corde : elle part, pas la tete (vx queue)", vq);
 			} else {
-				Probe(vq > 0.5f && vt > 0.5f, "(m7n) la meme poussee sur le corps entier : les deux partent (vx tete)", vt);
+				Probe(vq > 0.5f && vt > 0.5f, "(m7n) la meme poussee sur le corps entier : les deux partent (vx tete)",
+					  vt);
 			}
 		}
 		const uint32 jellyId = p.bodies[g].id;
@@ -694,7 +732,8 @@ namespace {
 		}
 		const NkVec2f cH2 = inPlace ? p.PartCenter(idHigh) : NkVec2f(99.f, 99.f);
 		Probe(Absf(cH.x - cH2.x) + Absf(cH.y - cH2.y) < 1.0e-5f && inPlace,
-			   "(m7) la partie survit a la suppression d'un AUTRE corps (ecart m)", Absf(cH.x - cH2.x) + Absf(cH.y - cH2.y));
+			  "(m7) la partie survit a la suppression d'un AUTRE corps (ecart m)",
+			  Absf(cH.x - cH2.x) + Absf(cH.y - cH2.y));
 	}
 
 	// (m8)
@@ -734,7 +773,8 @@ namespace {
 			}
 			if (linked) {
 				const bool contiguous = p.bodies[a].linkStart == linkStartA && p.bodies[a].linkCount == linkCountA;
-				Probe(n > 0u && eMax < 0.15f && contiguous, "(m8) RelierCorps : deux gelees tiennent ensemble (allongement max)", eMax);
+				Probe(n > 0u && eMax < 0.15f && contiguous,
+					  "(m8) RelierCorps : deux gelees tiennent ensemble (allongement max)", eMax);
 				// Compaction : on supprime le corps d'AVANT ; chaque lien croise
 				// doit relier une particule de a a une particule de b.
 				p.RemoveBody(static_cast<uint32>(before));
@@ -753,10 +793,11 @@ namespace {
 					if (ca != cb) {
 						++crossed;
 						correct = correct && ((ca == ia && cb == ib) || (ca == ib && cb == ia)) &&
-								 Absf(Len(p.particles[l.b].pos - p.particles[l.a].pos) / l.initialRest - 1.f) < 0.15f;
+								  Absf(Len(p.particles[l.b].pos - p.particles[l.a].pos) / l.initialRest - 1.f) < 0.15f;
 					}
 				}
-				Probe(correct && crossed == n, "(m8) apres compaction : chaque lien croise relie encore a et b (liens)", static_cast<float32>(crossed));
+				Probe(correct && crossed == n, "(m8) apres compaction : chaque lien croise relie encore a et b (liens)",
+					  static_cast<float32>(crossed));
 				// La contiguite des liens de GRILLE se juge APRES un recalcul des plages
 				// (la compaction en fait un) : avant, linkStart / linkCount ne sont
 				// pas relus. Mesure par contre-epreuve : poser les liens croises par
@@ -765,12 +806,14 @@ namespace {
 				const physics::NkBodyP2D &ga = p.bodies[static_cast<uint32>(ia)];
 				bool contiguousGrid = ga.linkCount == linkCountA;
 				for (uint32 i = ga.linkStart; contiguousGrid && i < ga.linkStart + ga.linkCount; ++i) {
-					contiguousGrid = p.links[i].body == static_cast<uint32>(ia) && p.links[i].kind != NkLinkKind2D::NK_LinkKind2D_Link &&
-							   p.particles[p.links[i].a].body == static_cast<uint32>(ia) &&
-							   p.particles[p.links[i].b].body == static_cast<uint32>(ia);
+					contiguousGrid = p.links[i].body == static_cast<uint32>(ia) &&
+									 p.links[i].kind != NkLinkKind2D::NK_LinkKind2D_Link &&
+									 p.particles[p.links[i].a].body == static_cast<uint32>(ia) &&
+									 p.particles[p.links[i].b].body == static_cast<uint32>(ia);
 				}
-				Probe(contiguousGrid, "(m8) apres compaction : les liens de grille de la gelee restent contigus (liens)",
-					   static_cast<float32>(ga.linkCount));
+				Probe(contiguousGrid,
+					  "(m8) apres compaction : les liens de grille de la gelee restent contigus (liens)",
+					  static_cast<float32>(ga.linkCount));
 			} else {
 				// Sans lien : on pousse b vers la droite, elles se separent.
 				for (int32 i = 0; i < 30; ++i) {

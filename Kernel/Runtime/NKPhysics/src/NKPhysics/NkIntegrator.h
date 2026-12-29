@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKPHYSICS_NKINTEGRATOR_H__
+#define __NKENTSEU_NKPHYSICS_NKINTEGRATOR_H__
 // =============================================================================
 // NkIntegrator.h — Intégration semi-implicite (Euler symplectique). [SCAFFOLD]
 //   v += (gravity*gravityScale + force*invMass) * dt ; v *= 1/(1+damping*dt)
@@ -49,3 +54,5 @@ namespace nkentseu {
 
 	} // namespace physics
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKPHYSICS_NKINTEGRATOR_H__

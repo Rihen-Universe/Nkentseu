@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // test_cloth.cpp — les TÉMOINS du tissu XPBD (ROADMAP_PRODUITS.md §6.4, lot du
 // 2026-09-05), écrits AVANT l'image, scènes fixées une fois. Appelé depuis le
@@ -68,6 +70,7 @@ namespace {
 		const char *e = std::getenv(name);
 		return (e && e[0]) ? (uint32)std::atoi(e) : def;
 	}
+
 	void Solver(NkCloth &c, uint32 sub, uint32 it) {
 		c.params.substeps = EnvU("NK_TISSU_SUB", sub);
 		c.params.iterations = EnvU("NK_TISSU_IT", it);
@@ -115,7 +118,8 @@ namespace {
 			Run(c, kDt, 1.f, (float32)s);
 			const NkClothStats &st = c.Stats();
 			E[s + 1] = st.kineticEnergy + st.potentialEnergy;
-			std::fprintf(stderr, "  t=%us : etirement max %.3f %% moyen %.3f %% | vmax %.4f m/s | E = %.6f J (Ec %.6f)\n",
+			std::fprintf(stderr,
+						 "  t=%us : etirement max %.3f %% moyen %.3f %% | vmax %.4f m/s | E = %.6f J (Ec %.6f)\n",
 						 s + 1, 100.f * st.maxStretch, 100.f * st.meanStretch, st.maxSpeed, E[s + 1], st.kineticEnergy);
 			// tolérance RELATIVE 1e-4 : une nappe posée a une énergie constante au bruit du float32
 			// (mesuré : +-1e-5 J sur 0,98 J entre deux secondes, sans aucun mouvement)
@@ -129,7 +133,8 @@ namespace {
 		CCHECK(st.particles == kN * kN, "(f) nombre de particules constant (1024)");
 		CCHECK(Abs(st.mass - kMass) < 1e-5f, "(f) masse totale constante (0,2 kg)");
 		CCHECK(st.pinned == 2 && st.structural == 2 * kN * (kN - 1), "(a) 2 epinglees, 1984 aretes structurelles");
-		std::fprintf(stderr, "  sous-pas %u x iterations %u ; contraintes %u (struct %u, cisaillement %u, flexion %u)\n",
+		std::fprintf(stderr,
+					 "  sous-pas %u x iterations %u ; contraintes %u (struct %u, cisaillement %u, flexion %u)\n",
 					 st.substeps, st.iterations, st.constraints, st.structural, st.shear, st.bend);
 	}
 
@@ -147,9 +152,11 @@ namespace {
 		for (uint32 s = 0; s < 5; ++s) {
 			Run(c, kDt, 1.f, (float32)s);
 			const NkVec3f cp = c.Positions()[c.GridIndex(kN / 2, kN / 2)];
-			std::fprintf(stderr, "  t=%us : centre (%.3f, %.3f, %.3f) | vmax %.3f | contacts %u | penetration %.3f mm | etirement max %.2f %%\n",
-						 s + 1, cp.x, cp.y, cp.z, c.Stats().maxSpeed, c.Stats().contacts, 1000.f * c.Stats().maxPenetration,
-						 100.f * c.Stats().maxStretch);
+			std::fprintf(stderr,
+						 "  t=%us : centre (%.3f, %.3f, %.3f) | vmax %.3f | contacts %u | penetration %.3f mm | "
+						 "etirement max %.2f %%\n",
+						 s + 1, cp.x, cp.y, cp.z, c.Stats().maxSpeed, c.Stats().contacts,
+						 1000.f * c.Stats().maxPenetration, 100.f * c.Stats().maxStretch);
 		}
 		const NkClothStats &st = c.Stats();
 		// combien de particules sont posées sur la sphère (à moins de 5 mm de la surface, épaisseur comprise)
@@ -161,9 +168,11 @@ namespace {
 				++placed;
 		}
 		const NkVec3f center = X[c.GridIndex(kN / 2, kN / 2)];
-		std::fprintf(stderr, "  penetration max %.4f mm | posees %u / %u (%.1f %%) | centre y = %.4f (attendu %.4f) | vmax %.4f\n",
-					 1000.f * st.maxPenetration, placed, st.particles, 100.f * placed / (float32)st.particles, center.y,
-					 R + c.params.thickness, st.maxSpeed);
+		std::fprintf(
+			stderr,
+			"  penetration max %.4f mm | posees %u / %u (%.1f %%) | centre y = %.4f (attendu %.4f) | vmax %.4f\n",
+			1000.f * st.maxPenetration, placed, st.particles, 100.f * placed / (float32)st.particles, center.y,
+			R + c.params.thickness, st.maxSpeed);
 		CCHECK(st.maxPenetration < 0.001f, "(b) penetration max des centres < 1 mm");
 		CCHECK(placed * 10 >= st.particles, "(b) le drape epouse la sphere : >= 10 % des particules a la surface");
 		CCHECK(Abs(center.y - (R + c.params.thickness)) < 0.005f, "(b) la particule centrale est posee sur le sommet");
@@ -199,10 +208,17 @@ namespace {
 			for (uint32 j = 0; j < kN; ++j)
 				for (uint32 i = 0; i < kN; ++i)
 					(i < kN / 2 ? yLow : yHigh) += X[c.GridIndex(i, j)].y;
-			std::fprintf(stderr, "  t=%us : y moyen pan bas %.1f mm, pan haut %.1f mm | dmin %.2f mm | contacts %u | vmax %.3f | x moyen pan haut %.3f\n",
+			std::fprintf(stderr,
+						 "  t=%us : y moyen pan bas %.1f mm, pan haut %.1f mm | dmin %.2f mm | contacts %u | vmax %.3f "
+						 "| x moyen pan haut %.3f\n",
 						 s + 1, 1000.f * yLow / (float32)(kN * kN / 2), 1000.f * yHigh / (float32)(kN * kN / 2),
-						 1000.f * c.Stats().minSelfDistance, c.Stats().selfContacts, c.Stats().maxSpeed,
-						 [&] { float32 xm = 0.f; for (uint32 j = 0; j < kN; ++j) for (uint32 i = kN / 2; i < kN; ++i) xm += X[c.GridIndex(i, j)].x; return xm / (float32)(kN * kN / 2); }());
+						 1000.f * c.Stats().minSelfDistance, c.Stats().selfContacts, c.Stats().maxSpeed, [&] {
+							 float32 xm = 0.f;
+							 for (uint32 j = 0; j < kN; ++j)
+								 for (uint32 i = kN / 2; i < kN; ++i)
+									 xm += X[c.GridIndex(i, j)].x;
+							 return xm / (float32)(kN * kN / 2);
+						 }());
 		}
 		yLow = yHigh = 0.f;
 		for (uint32 j = 0; j < kN; ++j)
@@ -216,24 +232,29 @@ namespace {
 	}
 
 	void ProbeFold() {
-		std::fprintf(stderr, "[TISSU (c)] nappe pliee en deux sur un plan, 5 s (epaisseur 2r = %.1f mm)\n", 1000.f * 0.8f * kSpacing);
+		std::fprintf(stderr, "[TISSU (c)] nappe pliee en deux sur un plan, 5 s (epaisseur 2r = %.1f mm)\n",
+					 1000.f * 0.8f * kSpacing);
 		const float32 r2 = 0.8f * kSpacing;
 		float32 gap = 0.f, dmin = 0.f;
 		uint32 contacts = 0;
 		Fold(true, gap, dmin, contacts);
-		std::fprintf(stderr, "  AVEC auto-collision : ecart moyen des pans %.2f mm | dmin non voisines %.2f mm | contacts %u\n",
+		std::fprintf(stderr,
+					 "  AVEC auto-collision : ecart moyen des pans %.2f mm | dmin non voisines %.2f mm | contacts %u\n",
 					 1000.f * gap, 1000.f * dmin, contacts);
 		CCHECK(gap >= 0.8f * r2, "(c) les deux pans restent separes (ecart >= 0,8 x 2r)");
 		CCHECK(dmin >= 0.9f * r2, "(c) aucune paire non voisine a moins de 0,9 x 2r");
 		float32 gap0 = 0.f, dmin0 = 0.f;
 		uint32 contacts0 = 0;
 		Fold(false, gap0, dmin0, contacts0);
-		std::fprintf(stderr, "  SANS auto-collision (contre-epreuve) : ecart %.2f mm | dmin %.2f mm\n", 1000.f * gap0, 1000.f * dmin0);
-		CCHECK(gap0 < 0.8f * r2, "(c) contre-epreuve : sans auto-collision les pans se confondent (le temoin sait rougir)");
+		std::fprintf(stderr, "  SANS auto-collision (contre-epreuve) : ecart %.2f mm | dmin %.2f mm\n", 1000.f * gap0,
+					 1000.f * dmin0);
+		CCHECK(gap0 < 0.8f * r2,
+			   "(c) contre-epreuve : sans auto-collision les pans se confondent (le temoin sait rougir)");
 	}
 
 	// ── (d) : raideur indépendante du pas ───────────────────────────────────
 	constexpr float32 kComplianceD = 0.05f; // m/N
+
 	float32 Elongation(bool xpbd, float32 dt) {
 		NkCloth c;
 		BuildVertical(c);
@@ -252,30 +273,38 @@ namespace {
 	}
 
 	void ProbeStiffness() {
-		std::fprintf(stderr, "[TISSU (d)] raideur independante du pas : rangee haute epinglee, compliance %.3f m/N, dt = 1/60 et 1/120, 5 s\n", kComplianceD);
+		std::fprintf(stderr,
+					 "[TISSU (d)] raideur independante du pas : rangee haute epinglee, compliance %.3f m/N, dt = 1/60 "
+					 "et 1/120, 5 s\n",
+					 kComplianceD);
 		// Borne analytique (dite, pas assertée) : si SEULES les arêtes structurelles portaient la charge,
 		// C = -alpha F avec F = k m g au maillon k -> moyenne structurelle (1/2) x alpha x 16 m g / s. Mesuré
 		// convergé avec la flexion à 0,01 m/N : 0,128 %, 18x moins (la flexion quasi rigide portait la charge) ;
 		// à 1 m/N : 1,7 % -- les diagonales de cisaillement portent le reste. Le témoin est l'indépendance au pas.
 		const float32 mP = kMass / (float32)(kN * kN);
-		std::fprintf(stderr, "  borne haute analytique (structurelles seules) : moyenne %.3f %% ; les chemins paralleles (flexion, cisaillement) la reduisent\n",
+		std::fprintf(stderr,
+					 "  borne haute analytique (structurelles seules) : moyenne %.3f %% ; les chemins paralleles "
+					 "(flexion, cisaillement) la reduisent\n",
 					 50.f * kComplianceD * 16.f * mP * 9.81f / kSpacing);
 		const float32 e1 = Elongation(true, kDt), e2 = Elongation(true, kDt * 0.5f);
 		const float32 emax = e1 > e2 ? e1 : e2;
 		const float32 gap = emax > 0.f ? Abs(e1 - e2) / emax : 0.f;
-		std::fprintf(stderr, "  XPBD : elongation moyenne %.4f %% (dt) et %.4f %% (dt/2) -> ecart %.2f %%\n", 100.f * e1, 100.f * e2, 100.f * gap);
+		std::fprintf(stderr, "  XPBD : elongation moyenne %.4f %% (dt) et %.4f %% (dt/2) -> ecart %.2f %%\n",
+					 100.f * e1, 100.f * e2, 100.f * gap);
 		CCHECK(e1 > 0.001f, "(d) l'elongation est mesurable (> 0,1 %) : le temoin peut departager");
 		CCHECK(gap <= 0.05f, "(d) XPBD : meme elongation a 5 % pres entre dt et dt/2");
 		const float32 p1 = Elongation(false, kDt), p2 = Elongation(false, kDt * 0.5f);
 		const float32 pmax = p1 > p2 ? p1 : p2;
 		const float32 pGap = pmax > 0.f ? Abs(p1 - p2) / pmax : 0.f;
-		std::fprintf(stderr, "  PBD pur (contre-epreuve, compliance ignoree) : %.4f %% et %.4f %% -> ecart %.2f %%\n", 100.f * p1, 100.f * p2, 100.f * pGap);
+		std::fprintf(stderr, "  PBD pur (contre-epreuve, compliance ignoree) : %.4f %% et %.4f %% -> ecart %.2f %%\n",
+					 100.f * p1, 100.f * p2, 100.f * pGap);
 		CCHECK(pGap > 0.05f, "(d) contre-epreuve : en PBD pur l'elongation depend du pas (le temoin sait rougir)");
 	}
 
 	// ── (e) : vent uniforme ─────────────────────────────────────────────────
 	void ProbeWind() {
-		std::fprintf(stderr, "[TISSU (e)] vent uniforme : rangee haute epinglee, F = m g tan(30 deg) par particule, 10 s\n");
+		std::fprintf(stderr,
+					 "[TISSU (e)] vent uniforme : rangee haute epinglee, F = m g tan(30 deg) par particule, 10 s\n");
 		NkCloth c;
 		BuildVertical(c);
 		c.params.damping = 2.f;
@@ -295,9 +324,12 @@ namespace {
 		const NkVec3f high = X[c.GridIndex(kN / 2, kN - 1)], low = X[c.GridIndex(kN / 2, 0)];
 		const NkVec3f d = low - high;
 		const float32 angle = math::NkAtan2(d.z, -d.y) * 57.2957795f;
-		std::fprintf(stderr, "  haut (%.3f, %.3f, %.3f) bas (%.3f, %.3f, %.3f)\n", high.x, high.y, high.z, low.x, low.y, low.z);
-		std::fprintf(stderr, "  angle mesure %.2f deg (attendu 30, tolerance 10 %% = 3 deg) | vmax %.4f | etirement max %.3f %%\n",
-					 angle, c.Stats().maxSpeed, 100.f * c.Stats().maxStretch);
+		std::fprintf(stderr, "  haut (%.3f, %.3f, %.3f) bas (%.3f, %.3f, %.3f)\n", high.x, high.y, high.z, low.x, low.y,
+					 low.z);
+		std::fprintf(
+			stderr,
+			"  angle mesure %.2f deg (attendu 30, tolerance 10 %% = 3 deg) | vmax %.4f | etirement max %.3f %%\n",
+			angle, c.Stats().maxSpeed, 100.f * c.Stats().maxStretch);
 		CCHECK(Abs(angle - 30.f) <= 3.f, "(e) angle d'equilibre atan(F / m g) a 10 % pres");
 		CCHECK(c.Stats().maxSpeed < 0.05f, "(e) la nappe est a l'equilibre (vmax < 0,05 m/s)");
 	}
@@ -325,10 +357,11 @@ namespace {
 		c.AddCollidersFromWorld(world); // tout : + la boite du sol
 		CCHECK(c.colliders.Size() == 3, "(g) sans filtre, les deux corps (capsule x2 + boite)");
 		Run(c, kDt, 3.f);
-		std::fprintf(stderr, "  penetration max %.4f mm | contacts %u | formes ignorees %u\n", 1000.f * c.Stats().maxPenetration,
-					 c.Stats().contacts, c.Stats().collidersIgnored);
+		std::fprintf(stderr, "  penetration max %.4f mm | contacts %u | formes ignorees %u\n",
+					 1000.f * c.Stats().maxPenetration, c.Stats().contacts, c.Stats().collidersIgnored);
 		CCHECK(c.Stats().maxPenetration < 0.001f, "(g) pas de traversee de la capsule du monde");
-		CCHECK(c.Stats().collidersIgnored == 0, "(g) aucune forme ignoree (sphere/capsule/plan/boite alignee traitees)");
+		CCHECK(c.Stats().collidersIgnored == 0,
+			   "(g) aucune forme ignoree (sphere/capsule/plan/boite alignee traitees)");
 	}
 
 } // namespace

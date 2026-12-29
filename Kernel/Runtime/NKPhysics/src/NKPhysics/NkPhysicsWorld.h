@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKPHYSICS_NKPHYSICSWORLD_H__
+#define __NKENTSEU_NKPHYSICS_NKPHYSICSWORLD_H__
 // =============================================================================
 // NkPhysicsWorld.h — Monde de simulation du corps rigide. [SCAFFOLD / SPEC]
 //
@@ -85,8 +90,8 @@ namespace nkentseu {
 		 */
 		struct NkBodyContact {
 				NkBodyId other = NK_INVALID_BODY;
-				NkVec3f normal{};	  ///< unitaire, de l'AUTRE corps VERS le corps demande (sol -> (0, 1, 0))
-				float32 depth = 0.f;  ///< penetration la plus forte de la paire
+				NkVec3f normal{};	 ///< unitaire, de l'AUTRE corps VERS le corps demande (sol -> (0, 1, 0))
+				float32 depth = 0.f; ///< penetration la plus forte de la paire
 				int32 points = 0;
 		};
 
@@ -348,6 +353,7 @@ namespace nkentseu {
 				 * @param filterMask Masque du second filtre.
 				 */
 				void SetBodyFilter(NkBodyId id, uint32 filterLayer, uint32 filterMask) noexcept;
+
 				// Les paires de corps que le monde ignore (aucun contact, aucun événement, aucun solveur) : la liste
 				// REMPLACE la précédente ; `n` à 0 la vide. Elle vaut jusqu'au prochain appel.
 				/**
@@ -366,6 +372,7 @@ namespace nkentseu {
 						}
 					}
 				}
+
 				// Les contacts du corps `id` au DERNIER sous-pas (paires de NKCollision,
 				// zones exclues), normale orientee vers lui. Rend leur nombre.
 				/**
@@ -428,6 +435,7 @@ namespace nkentseu {
 				const NkVector<NkTriggerEvent> &ContactEnter() const noexcept {
 					return mContactEnter;
 				}
+
 				/**
 				 * @brief Contacts entre solides finis au dernier sous-pas.
 				 * @return Les événements, en lecture seule.
@@ -455,6 +463,7 @@ namespace nkentseu {
 						mContactReports.Clear();
 					}
 				}
+
 				/**
 				 * @brief Indique si les rapports de contact sont allumés.
 				 * @return true s'ils sont allumés.
@@ -462,6 +471,7 @@ namespace nkentseu {
 				[[nodiscard]] bool ContactReportsEnabled() const noexcept {
 					return mContactReportsOn;
 				}
+
 				/**
 				 * @brief Contacts entre solides maintenus au dernier sous-pas ; rempli seulement si les rapports sont
 				 *        allumés.
@@ -470,6 +480,7 @@ namespace nkentseu {
 				const NkVector<NkTriggerEvent> &ContactStay() const noexcept {
 					return mContactStay;
 				}
+
 				/**
 				 * @brief Rapports du solveur par paire de solides au dernier sous-pas ; remplis seulement si les
 				 *        rapports sont allumés.
@@ -493,13 +504,13 @@ namespace nkentseu {
 				 * @param layerMask Masque des couches mesurées.
 				 * @return Le centre de masse en repère monde ; le vecteur nul si aucun corps n'est retenu.
 				 */
-				NkVec3f CenterOfMass(uint32 layerMask = 0xFFFFFFFFu) const;			// somme(m·p)/somme(m)
+				NkVec3f CenterOfMass(uint32 layerMask = 0xFFFFFFFFu) const; // somme(m·p)/somme(m)
 				/**
 				 * @brief Quantité de mouvement des corps de masse finie retenus : somme(m·v).
 				 * @param layerMask Masque des couches mesurées.
 				 * @return La quantité de mouvement, en kg·m/s.
 				 */
-				NkVec3f LinearMomentum(uint32 layerMask = 0xFFFFFFFFu) const;		// somme(m·v)
+				NkVec3f LinearMomentum(uint32 layerMask = 0xFFFFFFFFu) const; // somme(m·v)
 				/**
 				 * @brief Vitesse du centre de masse des corps retenus : quantité de mouvement / masse totale.
 				 * @param layerMask Masque des couches mesurées.
@@ -592,6 +603,7 @@ namespace nkentseu {
 						NkVec3f local[NK_VERTICES_2D_MAX];
 						NkVec3f world[NK_VERTICES_2D_MAX];
 				};
+
 				NkVector<NkVertices2D> mVertices2D;
 				NkVertices2D *Vertices2D(NkBodyId id) noexcept;
 				// Refait les sommets monde de chaque polygone et repointe sa forme de
@@ -602,14 +614,14 @@ namespace nkentseu {
 
 				NkRigidBody *FindByCollisionId(uint32 cid) noexcept;
 				const NkRigidBody *FindByCollisionId(uint32 cid) const noexcept;
-				void SolveContacts(float32 dt); // M1..M3 : impulses séquentielles + warm-start
-				void CorrectPositions();		// M4 : split-impulse (projection positionnelle)
-				void WakeContacts();			// M6 : réveiller les corps touchés par un perturbateur
-				void UpdateSleep(float32 dt);	// M6 : endormir les corps immobiles
-				void SolveJoints(float32 dt);	// M7 : contraintes d'articulation
-				void Substep(float32 h);		// M12 : un pas de simulation atomique
+				void SolveContacts(float32 dt);		   // M1..M3 : impulses séquentielles + warm-start
+				void CorrectPositions();			   // M4 : split-impulse (projection positionnelle)
+				void WakeContacts();				   // M6 : réveiller les corps touchés par un perturbateur
+				void UpdateSleep(float32 dt);		   // M6 : endormir les corps immobiles
+				void SolveJoints(float32 dt);		   // M7 : contraintes d'articulation
+				void Substep(float32 h);			   // M12 : un pas de simulation atomique
 				NkVector<class NkVehicle *> mVehicles; // roues : forces DANS le pas fixe
-				void ProcessTriggers();			// M13 : mappe les events collision -> triggers
+				void ProcessTriggers();				   // M13 : mappe les events collision -> triggers
 
 				NkPhysicsConfig mConfig;
 				collision::NkWorld mCollision; // détection (DBVH, manifolds)
@@ -626,10 +638,12 @@ namespace nkentseu {
 				NkVector<NkTriggerEvent> mContactStay;
 				NkVector<NkContactReport> mContactReports;
 				bool mContactReportsOn = false;
-				float32 mAccumulator = 0.f;								   // pas fixe (M12)
+				float32 mAccumulator = 0.f; // pas fixe (M12)
 				NkBodyId mNextId = 1u;
 				NkJointId mNextJointId = 1u;
 		};
 
 	} // namespace physics
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKPHYSICS_NKPHYSICSWORLD_H__

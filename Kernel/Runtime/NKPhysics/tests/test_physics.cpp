@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // test_physics.cpp — Self-test NKPhysics (NKLogger, pas printf). [M0]
 // =============================================================================
@@ -22,24 +24,25 @@ static int g_pass = 0, g_fail = 0;
 		}                                                                                                              \
 	} while (0)
 
-int RunClothTests(int &pass, int &fail); // test_cloth.cpp
-int RunWaterTests(int &pass, int &fail);   // test_water.cpp (2026-09-06, §6.6)
-int RunGarmentTests(int &pass, int &fail); // test_garment.cpp (vetements sur mannequin, 2026-09-05)
-int RunCouplingTests(int &pass, int &fail); // test_water_coupling.cpp (2026-09-14, les corps et l eau s influencent)
+int RunClothTests(int &pass, int &fail);	   // test_cloth.cpp
+int RunWaterTests(int &pass, int &fail);	   // test_water.cpp (2026-09-06, §6.6)
+int RunGarmentTests(int &pass, int &fail);	   // test_garment.cpp (vetements sur mannequin, 2026-09-05)
+int RunCouplingTests(int &pass, int &fail);	   // test_water_coupling.cpp (2026-09-14, les corps et l eau s influencent)
 int RunParticles2DTests(int &pass, int &fail); // test_particles2d.cpp (2026-09-29, corps mous et fluides 2D)
-int RunRigid2DTests(int &pass, int &fail);	// test_rigid2d.cpp (2026-09-29, plan, polygones, rayons, joints)
+int RunRigid2DTests(int &pass, int &fail);	   // test_rigid2d.cpp (2026-09-29, plan, polygones, rayons, joints)
 int RunParticles2DGameTests(int &pass, int &fail); // test_particles2d_game.cpp (2026-09-29, un corps mou personnage)
-int RunRoadTests(int &pass, int &fail);	// test_road.cpp (2026-11-16, la route degradee sentie par la voiture)
-bool RoadFilter(const char *filter);		// test_road.cpp : vrai pour NKPHYSICS_TESTS=route
-int RunReliefTests(int &pass, int &fail);	// test_relief.cpp (2026-11-25, la voiture sur le relief, monde ouvert)
-bool ReliefFilter(const char *filter);		// test_relief.cpp : vrai pour NKPHYSICS_TESTS=relief
-int RunClothContactTests(int &pass, int &fail); // test_cloth_contact.cpp (2026-12-03, le contact et la pression du tissu)
-bool FabricFilter(const char *filter);			 // test_cloth_contact.cpp : vrai pour NKPHYSICS_TESTS=tissu
-bool ClothesFilter(const char *filter);		 // test_cloth_contact.cpp : vrai pour NKPHYSICS_TESTS=vetements (04/12)
-int RunCorrectionsTests(int &pass, int &fail); // test_corrections.cpp (25/12/2026, les défauts de la refonte)
-bool CorrectionsFilter(const char *filter);	 // test_corrections.cpp : vrai pour NKPHYSICS_TESTS=corrections
+int RunRoadTests(int &pass, int &fail);	  // test_road.cpp (2026-11-16, la route degradee sentie par la voiture)
+bool RoadFilter(const char *filter);	  // test_road.cpp : vrai pour NKPHYSICS_TESTS=route
+int RunReliefTests(int &pass, int &fail); // test_relief.cpp (2026-11-25, la voiture sur le relief, monde ouvert)
+bool ReliefFilter(const char *filter);	  // test_relief.cpp : vrai pour NKPHYSICS_TESTS=relief
+int RunClothContactTests(int &pass,
+						 int &fail);	// test_cloth_contact.cpp (2026-12-03, le contact et la pression du tissu)
+bool FabricFilter(const char *filter);	// test_cloth_contact.cpp : vrai pour NKPHYSICS_TESTS=tissu
+bool ClothesFilter(const char *filter); // test_cloth_contact.cpp : vrai pour NKPHYSICS_TESTS=vetements (04/12)
+int RunCorrectionsTests(int &pass, int &fail);		  // test_corrections.cpp (25/12/2026, les défauts de la refonte)
+bool CorrectionsFilter(const char *filter);			  // test_corrections.cpp : vrai pour NKPHYSICS_TESTS=corrections
 int RunPendingCorrectionsTests(int &pass, int &fail); // test_corrections.cpp : les défauts pas encore corrigés
-bool PendingCorrectionsFilter(const char *filter);	   // test_corrections.cpp : NKPHYSICS_TESTS=corrections_a_faire
+bool PendingCorrectionsFilter(const char *filter);	  // test_corrections.cpp : NKPHYSICS_TESTS=corrections_a_faire
 
 static bool Near(float32 a, float32 b, float32 eps = 1e-3f) {
 	float32 d = a - b;

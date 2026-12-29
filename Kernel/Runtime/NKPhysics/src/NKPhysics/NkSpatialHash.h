@@ -1,5 +1,10 @@
 #pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+
+#ifndef __NKENTSEU_NKPHYSICS_NKSPATIALHASH_H__
+#define __NKENTSEU_NKPHYSICS_NKSPATIALHASH_H__
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkSpatialHash.h — voisinage de particules en O(N) par HACHAGE SPATIAL
 // (2026-09-05, pour l'auto-collision du tissu ; les cheveux en hériteront).
@@ -148,3 +153,5 @@ namespace nkentseu {
 
 	} // namespace physics
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKPHYSICS_NKSPATIALHASH_H__

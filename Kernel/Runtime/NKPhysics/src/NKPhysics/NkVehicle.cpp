@@ -1,5 +1,7 @@
 // =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // NkVehicle.cpp — roue par raycast, suspension à trois gardes, adhérence en
 // vitesse à annuler bornée par le cercle de friction. Tout DANS le pas fixe.
 // =============================================================================
@@ -12,12 +14,19 @@ namespace nkentseu {
 	namespace physics {
 
 		namespace {
-			inline float32 Len(const NkVec3f &v) noexcept { return std::sqrt(v.Dot(v)); }
+			inline float32 Len(const NkVec3f &v) noexcept {
+				return std::sqrt(v.Dot(v));
+			}
+
 			inline NkVec3f Norm(const NkVec3f &v) noexcept {
 				const float32 l = Len(v);
 				return l > 1e-8f ? v * (1.f / l) : NkVec3f{0.f, 0.f, 0.f};
 			}
-			inline float32 Clamp(float32 x, float32 a, float32 b) noexcept { return x < a ? a : (x > b ? b : x); }
+
+			inline float32 Clamp(float32 x, float32 a, float32 b) noexcept {
+				return x < a ? a : (x > b ? b : x);
+			}
+
 			// Masse effective du corps vue le long de `dir`, au point de bras `r`.
 			// La MÊME formule que le solveur de contacts (nMass) — partagée, pas recopiée.
 			inline float32 EffMass(const NkRigidBody &b, const NkVec3f &r, const NkVec3f &dir) noexcept {
@@ -25,6 +34,7 @@ namespace nkentseu {
 				const float32 k = b.invMass + rn.Dot(NkInvInertiaApply(b, rn));
 				return k > 1e-9f ? 1.f / k : 0.f;
 			}
+
 			constexpr float32 kG = 9.81f;
 			constexpr float32 kPi = 3.14159265358979f;
 
@@ -35,7 +45,8 @@ namespace nkentseu {
 					float32 mLat = 0.f, mLong = 0.f, Jlat = 0.f, Jlong = 0.f;
 					float32 Jengine = 0.f, budget = 0.f, Jmax = 0.f;
 			};
-			constexpr uint32 kTenuesMax = 16u;	   // au-delà, une roue garde la seule première passe
+
+			constexpr uint32 kTenuesMax = 16u; // au-delà, une roue garde la seule première passe
 			constexpr uint32 kHoldPasses = 8u; // passes de Gauss-Seidel sur les roues tenues
 
 			// ── LA CHAUSSÉE SOUS UNE ROUE (16/11/2026) — voir NkRoadSurface.h ──────
@@ -44,9 +55,9 @@ namespace nkentseu {
 			// de ce sol, ET OÙ l'anneau touche le long de la roue. Rend « la roue
 			// touche » ; écrit dans `w` ce qu'elle a lu. Hors carte : le sol nu, comme
 			// avant (seul le test de longueur est refait, sur la même longueur).
-			bool ReadRoadway(const NkRoadSurface &road, NkWheel &w, const NkVec3f &anchor, const NkVec3f &up,
-							  float32 R, float32 width, float32 rayLen, collision::NkRayHit3D &hit, float32 &gripF,
-							  float32 &rollF) noexcept {
+			bool ReadRoadway(const NkRoadSurface &road, NkWheel &w, const NkVec3f &anchor, const NkVec3f &up, float32 R,
+							 float32 width, float32 rayLen, collision::NkRayHit3D &hit, float32 &gripF,
+							 float32 &rollF) noexcept {
 				const NkVec3f nB = Norm(hit.normal);
 				// l'avant de la roue, couché dans le plan du sol touché
 				const NkVec3f f = Norm(w.steerFwd - nB * w.steerFwd.Dot(nB));
@@ -86,6 +97,7 @@ namespace nkentseu {
 		NkVehicle::NkVehicle(NkPhysicsWorld &world) noexcept : mWorld(world) {
 			mWorld.RegisterVehicle(this);
 		}
+
 		NkVehicle::~NkVehicle() {
 			mWorld.UnregisterVehicle(this);
 		}
@@ -94,8 +106,8 @@ namespace nkentseu {
 			NkBodyDef d;
 			d.position = worldPos;
 			d.orientation = NkQuatf::Identity();
-			d.layer = kChassisLayer; // les rayons des roues masquent cette couche
-			d.angularDamping = 0.5f; // une caisse ne tourne pas librement dans l'air
+			d.layer = kChassisLayer;				 // les rayons des roues masquent cette couche
+			d.angularDamping = 0.5f;				 // une caisse ne tourne pas librement dans l'air
 			d.linearDamping = mTuning.linearDamping; // plus un littéral : un réglage
 			const float32 vol = 8.f * half.x * half.y * half.z;
 			d.material.density = massKg / (vol > 1e-6f ? vol : 1e-6f);
@@ -308,8 +320,8 @@ namespace nkentseu {
 				bool touching = mWorld.Raycast(ray, hitBody, hit, ~kChassisLayer) && hit.t <= rayLook;
 				float32 gripF = 1.f, rollF = 1.f; // facteurs de la matière ; 1 sans carte (exact)
 				if (touching && mRoad)
-					touching = ReadRoadway(*mRoad, w, anchor, up, mTuning.wheelRadius, mTyreWidth, rayLen, hit, gripF,
-										  rollF);
+					touching =
+						ReadRoadway(*mRoad, w, anchor, up, mTuning.wheelRadius, mTyreWidth, rayLen, hit, gripF, rollF);
 				// (23/12/2026) le sol posé par l'hôte sous CETTE roue (SetWheelSurface) ; 1 et 1 par
 				// défaut : x * 1 = x exactement, le chemin d'avant au bit.
 				gripF *= w.hostGrip;
@@ -340,7 +352,7 @@ namespace nkentseu {
 				// Avec la fraction, la voiture s'enfonçait de course/9 au lieu de course/3
 				// (Fs juste, x faux d'un facteur restLength). Le banc « hauteur
 				// d'équilibre = sag du ressort » l'a vu : 1,159 m au lieu de 1,083.
-				const float32 x = w.compression * mTuning.restLength;			// m
+				const float32 x = w.compression * mTuning.restLength; // m
 				// vitesse de compression MESURÉE par différence entre sous-pas :
 				// c'est ce qui rend l'amortisseur stable quand la caisse tourne.
 				const float32 xVel = (w.compression - prevComp) * mTuning.restLength / h; // m/s
@@ -362,7 +374,7 @@ namespace nkentseu {
 			// que les vitesses. Ce qui change : quand l'adhérence part, les forces et
 			// couples de TOUT le sous-pas sont connus, et la retenue peut viser la
 			// vitesse de fin de pas qu'ils donneront (`staticFrictionForces`, NkVehicle.h).
-			const NkVec3f aForces = b->force * b->invMass;					// m/s², hors gravité
+			const NkVec3f aForces = b->force * b->invMass;				  // m/s², hors gravité
 			const NkVec3f alphaForces = NkInvInertiaApply(*b, b->torque); // rad/s²
 			WheelHold tenues[kTenuesMax];								  // les roues tenues (d., plus bas)
 			uint32 nTenues = 0;
@@ -414,7 +426,8 @@ namespace nkentseu {
 						Jresist += mBrake * mTuning.brakeForce * h;
 				}
 				if (mTuning.rollingResistance > 0.f)
-					Jresist += mTuning.rollingResistance * rollF * Fs * h; // ∝ la CHARGE : nulle roue en l'air ; × matière
+					Jresist +=
+						mTuning.rollingResistance * rollF * Fs * h; // ∝ la CHARGE : nulle roue en l'air ; × matière
 				if (throttleReleased && mTuning.engineBrake > 0.f && (w.flags & NkWheel::kPowered))
 					Jresist += mTuning.engineBrake * mTuning.engineForce * h;
 				// ── LE FROTTEMENT STATIQUE (2026-09-13) ────────────────────
@@ -436,8 +449,7 @@ namespace nkentseu {
 				// Seule la gravité est anticipée : la suspension est portée par la
 				// normale (projection nulle sur wheelFwd) et la poussée moteur est
 				// déjà dans Jlong.
-				float32 vLongEnd =
-					mTuning.staticFriction ? (vLong + mWorld.Config().gravity.Dot(wheelFwd) * h) : vLong;
+				float32 vLongEnd = mTuning.staticFriction ? (vLong + mWorld.Config().gravity.Dot(wheelFwd) * h) : vLong;
 				// 25/11 : la gravité seule ne suffisait pas (glissade de 112 mm en 10 s sur
 				// 10 %, voir NkVehicle.h) ; on ajoute ce que les forces et couples déjà
 				// posés feront à CE point pendant le pas. false : au bit le calcul d'avant.
@@ -445,7 +457,7 @@ namespace nkentseu {
 					vLongEnd += (aForces + alphaForces.Cross(r)).Dot(wheelFwd) * h;
 				const float32 JresistBudget = Jresist; // tout ce qui peut retenir cette roue pendant ce pas
 				const float32 JlongEngine = Jlong;
-				bool boundedHold = false;		 // la retenue suffit à ARRÊTER la roue : elle la tient
+				bool boundedHold = false; // la retenue suffit à ARRÊTER la roue : elle la tient
 				if (Jresist > 0.f) {
 					const float32 Jstop = std::fabs(vLongEnd) * mLong; // de quoi l'arrêter, pas plus
 					if (Jresist > Jstop) {
@@ -525,7 +537,8 @@ namespace nkentseu {
 				}
 				const float32 Jn = std::sqrt(Jlat * Jlat + Jlong * Jlong);
 				const bool slides = Jn > Jmax && Jn > 1e-12f;
-				// Avant (première version, 23/12) : w.sliding = slides; (identique pneu à courbe éteint : les deux drapeaux restent faux)
+				// Avant (première version, 23/12) : w.sliding = slides; (identique pneu à courbe éteint : les deux
+				// drapeaux restent faux)
 				w.sliding = slides || (curveLimited && auDelaDuPic);
 				if (slides) {
 					const float32 s = Jmax / Jn;

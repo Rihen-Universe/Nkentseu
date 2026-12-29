@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkParticles2D.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -75,6 +77,9 @@
 // =============================================================================
 #pragma once
 
+#ifndef __NKENTSEU_NKPHYSICS_NKPARTICLES2D_H__
+#define __NKENTSEU_NKPHYSICS_NKPARTICLES2D_H__
+
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKMath/NkVec.h"
 #include "NKPhysics/NkPhysicsTypes.h"
@@ -94,14 +99,14 @@ namespace nkentseu {
 		 */
 		enum class NkMaterialP2D : uint8 {
 			NK_MaterialP2D_Balloon = 0, ///< anneau + pression de gaz
-			NK_MaterialP2D_Blob,	   ///< fluide visco-elastique : coule comme une gelee, se coupe, se ressoude
-			NK_MaterialP2D_Jelly,	   ///< grille + appariement de forme mou
-			NK_MaterialP2D_Water,		   ///< fluide peu visqueux
-			NK_MaterialP2D_Honey,	   ///< fluide tres visqueux, sans memoire de forme
-			NK_MaterialP2D_Sand,	   ///< granulaire : collisions + frottement fort
-			NK_MaterialP2D_Atoms,	   ///< reseau cristallin : liaisons cassables, chaleur
-			NK_MaterialP2D_Fabric,	   ///< grille de liens, dechirable
-			NK_MaterialP2D_Rope,	   ///< chaine de liens (corde, pont)
+			NK_MaterialP2D_Blob,		///< fluide visco-elastique : coule comme une gelee, se coupe, se ressoude
+			NK_MaterialP2D_Jelly,		///< grille + appariement de forme mou
+			NK_MaterialP2D_Water,		///< fluide peu visqueux
+			NK_MaterialP2D_Honey,		///< fluide tres visqueux, sans memoire de forme
+			NK_MaterialP2D_Sand,		///< granulaire : collisions + frottement fort
+			NK_MaterialP2D_Atoms,		///< reseau cristallin : liaisons cassables, chaleur
+			NK_MaterialP2D_Fabric,		///< grille de liens, dechirable
+			NK_MaterialP2D_Rope,		///< chaine de liens (corde, pont)
 			NK_MaterialP2D_Count
 		};
 
@@ -152,7 +157,7 @@ namespace nkentseu {
 				NkVec2f pos;
 				NkVec2f prec; ///< position au debut du sous-pas
 				NkVec2f vel;
-				NkVec2f rest;	 ///< position de repos LOCALE (appariement de forme)
+				NkVec2f rest;	///< position de repos LOCALE (appariement de forme)
 				NkVec2f normal; ///< normale du dernier contact
 				float32 mass = 1.f;
 				float32 invMass = 1.f;
@@ -174,9 +179,9 @@ namespace nkentseu {
 		 */
 		enum class NkLinkKind2D : uint8 {
 			NK_LinkKind2D_Structure = 0, ///< arete de grille, maillon de corde
-			NK_LinkKind2D_Shear,  ///< diagonale de grille (plus souple)
-			NK_LinkKind2D_Bending,		  ///< saut d'un voisin (raideur de pliage)
-			NK_LinkKind2D_Link		  ///< liaison atomique ou ressort de blob (dynamique)
+			NK_LinkKind2D_Shear,		 ///< diagonale de grille (plus souple)
+			NK_LinkKind2D_Bending,		 ///< saut d'un voisin (raideur de pliage)
+			NK_LinkKind2D_Link			 ///< liaison atomique ou ressort de blob (dynamique)
 		};
 
 		/**
@@ -204,7 +209,7 @@ namespace nkentseu {
 		 */
 		struct NkBodyP2D {
 				NkMaterialP2D mat = NkMaterialP2D::NK_MaterialP2D_Balloon;
-				uint32 id = 0; ///< identifiant STABLE (l'index bouge a la compaction)
+				uint32 id = 0;	 ///< identifiant STABLE (l'index bouge a la compaction)
 				uint64 user = 0; ///< donnee de l'appelant (une entite ECS emballee, par ex.)
 				uint32 start = 0;
 				uint32 count = 0;
@@ -216,16 +221,16 @@ namespace nkentseu {
 				float32 restArea = 0.f;
 
 				// --- Parametres (editables a chaud) --------------------------
-				float32 stiffness = 0.8f;		 ///< [0,1] 1 = rigide (convertie en compliance XPBD)
-				float32 pressure = 1.f;		 ///< ballon : aire cible / aire de repos. 0 = creve
-				float32 friction = 0.4f;	 ///< [0,1]
-				float32 rebond = 0.2f;		 ///< [0,1] restitution sur les statiques et les rigides
-				float32 viscosity = 0.05f;	 ///< fluides : lissage XSPH [0, 0.5]
-				float32 cohesion = 0.1f;	 ///< fluides : tension de surface [0, 1.5]
-				float32 plasticity = 0.f;	 ///< blob : 1/s, vitesse a laquelle un ressort oublie sa longueur (Maxwell)
-				float32 resistance = 0.f;	 ///< allongement de rupture (1.3 = casse a +30 %). 0 = incassable
+				float32 stiffness = 0.8f;	///< [0,1] 1 = rigide (convertie en compliance XPBD)
+				float32 pressure = 1.f;		///< ballon : aire cible / aire de repos. 0 = creve
+				float32 friction = 0.4f;	///< [0,1]
+				float32 rebond = 0.2f;		///< [0,1] restitution sur les statiques et les rigides
+				float32 viscosity = 0.05f;	///< fluides : lissage XSPH [0, 0.5]
+				float32 cohesion = 0.1f;	///< fluides : tension de surface [0, 1.5]
+				float32 plasticity = 0.f;	///< blob : 1/s, vitesse a laquelle un ressort oublie sa longueur (Maxwell)
+				float32 resistance = 0.f;	///< allongement de rupture (1.3 = casse a +30 %). 0 = incassable
 				float32 particleMass = 1.f; ///< kg
-				float32 shapeStiffness = 0.f;	 ///< appariement de forme [0,1] par sous-pas. 0 = desactive
+				float32 shapeStiffness = 0.f; ///< appariement de forme [0,1] par sous-pas. 0 = desactive
 				/**
 				 * [0,1] amortisseur le long des liens (fraction de la vitesse relative
 				 * d'etirement retiree par sous-pas). C'est ce qui empeche un blob de
@@ -234,8 +239,8 @@ namespace nkentseu {
 				 * de remontee en passant de 0,1 a 0,4 de viscosite).
 				 */
 				float32 damping = 0.f;
-				bool autoCollision = true;	 ///< collisions entre SES propres particules
-				bool rigidCoupling = true;	 ///< touche les corps de NkPhysicsWorld
+				bool autoCollision = true; ///< collisions entre SES propres particules
+				bool rigidCoupling = true; ///< touche les corps de NkPhysicsWorld
 				/**
 				 * (2026-09-30) false : le corps est ETEINT (l'entite « inactive »
 				 * d'Unkeny). Ses particules restent OU ELLES SONT : ni integrees, ni
@@ -270,7 +275,7 @@ namespace nkentseu {
 				float32 right = 12.f;
 				float32 bottom = 0.f;
 				float32 top = 14.f;
-				bool walls = true;	 ///< false : le sol s'arrete aux bords, ce qui tombe disparait
+				bool walls = true; ///< false : le sol s'arrete aux bords, ce qui tombe disparait
 				bool ceiling = true;
 		};
 
@@ -286,7 +291,7 @@ namespace nkentseu {
 				float32 timeScale = 1.f;
 				float32 temperature = 0.f; ///< [0,100] agitation thermique (atomes, fluides)
 				float32 wind = 0.f;		   ///< m/s^2, horizontal
-				float32 airDamp = 0.05f;  ///< 1/s
+				float32 airDamp = 0.05f;   ///< 1/s
 				bool collisions = true;
 				bool weld = true; ///< atomes et blobs refont des liaisons
 				NkLimits2D limits;
@@ -303,7 +308,8 @@ namespace nkentseu {
 				uint32 ruptures = 0; ///< liaisons rompues pendant le DERNIER pas
 				uint32 welds = 0;
 				float32 kineticEnergy = 0.f; ///< J
-				uint32 attachmentRuptures = 0; ///< attaches particule <-> rigide rompues pendant le DERNIER pas (2026-09-29)
+				uint32 attachmentRuptures =
+					0; ///< attaches particule <-> rigide rompues pendant le DERNIER pas (2026-09-29)
 		};
 
 		// ---------------------------------------------------------------------
@@ -317,11 +323,11 @@ namespace nkentseu {
 		 * @ingroup PhysicsModule
 		 */
 		enum NkContactKindP2D : uint8 {
-			NK_ContactKindP2D_Static = 1u << 0,	  ///< corps rigide STATIQUE (sol, mur)
+			NK_ContactKindP2D_Static = 1u << 0,	   ///< corps rigide STATIQUE (sol, mur)
 			NK_ContactKindP2D_Kinematic = 1u << 1, ///< corps rigide cinematique (plateforme mobile)
-			NK_ContactKindP2D_Dynamic = 1u << 2,	  ///< corps rigide dynamique (caisse)
-			NK_ContactKindP2D_Limits = 1u << 3,	  ///< la boite du monde (NkLimits2D)
-			NK_ContactKindP2D_Soft = 1u << 4,		  ///< un AUTRE corps de particules
+			NK_ContactKindP2D_Dynamic = 1u << 2,   ///< corps rigide dynamique (caisse)
+			NK_ContactKindP2D_Limits = 1u << 3,	   ///< la boite du monde (NkLimits2D)
+			NK_ContactKindP2D_Soft = 1u << 4,	   ///< un AUTRE corps de particules
 		};
 
 		/**
@@ -335,15 +341,16 @@ namespace nkentseu {
 		 */
 		struct NkBodyContactP2D {
 				uint32 particles = 0; ///< particules qui ont touche (et passent le filtre de pente)
-				NkVec2f normal;	   ///< moyenne unitaire des normales, VERS le corps ((0, 1) = pose sur un sol)
-				uint8 natures = 0;	   ///< OU des NkContactKindP2D rencontrees
-				uint32 statique = 0;   ///< particules par nature (une particule peut compter deux fois)
+				NkVec2f normal;		  ///< moyenne unitaire des normales, VERS le corps ((0, 1) = pose sur un sol)
+				uint8 natures = 0;	  ///< OU des NkContactKindP2D rencontrees
+				uint32 statique = 0;  ///< particules par nature (une particule peut compter deux fois)
 				uint32 kinematic = 0;
 				uint32 dynamic = 0;
 				uint32 limits = 0;
 				uint32 soft = 0;
-				NkBodyId rigid = 0; ///< le corps rigide le plus touche (0 = aucun)
+				NkBodyId rigid = 0;	  ///< le corps rigide le plus touche (0 = aucun)
 				uint32 otherBody = 0; ///< l'id STABLE de l'autre corps mou le plus touche (0 = aucun)
+
 				/**
 				 * @brief Dit si au moins une particule a touché (après le filtre de pente).
 				 * @return Vrai si particules > 0.
@@ -359,10 +366,11 @@ namespace nkentseu {
 		 * @ingroup PhysicsModule
 		 */
 		struct NkSoftGroundP2D {
-				bool touching = false;		///< au moins une particule porte le rigide (pente comprise)
-				uint32 particles = 0;		///< combien
-				NkVec2f normal{0.f, 0.f};	///< du SOL, vers le haut (opposee a celle notee sur la particule)
-				NkVec2f velocity{0.f, 0.f};	///< y : moyenne des particules touchees ; x : du corps mou ENTIER, 0 s'il est epingle
+				bool touching = false;	  ///< au moins une particule porte le rigide (pente comprise)
+				uint32 particles = 0;	  ///< combien
+				NkVec2f normal{0.f, 0.f}; ///< du SOL, vers le haut (opposee a celle notee sur la particule)
+				NkVec2f velocity{
+					0.f, 0.f}; ///< y : moyenne des particules touchees ; x : du corps mou ENTIER, 0 s'il est epingle
 		};
 
 		/** @brief Drapeau de SoftGroundBelow : ne pas écarter fluides et sable (banc). */
@@ -381,8 +389,9 @@ namespace nkentseu {
 		enum class NkEventKindP2D : uint8 {
 			NK_EventKindP2D_Rigid = 0, ///< `autre` = NkBodyId d'un corps rigide solide
 			NK_EventKindP2D_Zone,	   ///< `autre` = NkBodyId d'un corps rigide DECLENCHEUR (NK_BodyFlags_Trigger)
-			NK_EventKindP2D_Soft_Body   ///< `autre` = id STABLE d'un autre corps mou (`corps` < `autre`)
+			NK_EventKindP2D_Soft_Body  ///< `autre` = id STABLE d'un autre corps mou (`corps` < `autre`)
 		};
+
 		/**
 		 * @brief Une paire de contact (corps mou, autre), élément de ContactsStart, ContactsEnd et ContactsInProgress ;
 		 *        `genre` dit ce que désigne `autre`.
@@ -403,7 +412,7 @@ namespace nkentseu {
 		 * @ingroup PhysicsModule
 		 */
 		struct NkPartP2D {
-				uint32 id = 0;	  ///< identifiant STABLE de la partie
+				uint32 id = 0;	 ///< identifiant STABLE de la partie
 				uint32 body = 0; ///< id STABLE du corps
 				char name[24] = {};
 				uint32 start = 0; ///< dans NkParticles2D::partParticles
@@ -417,14 +426,14 @@ namespace nkentseu {
 		 * @ingroup PhysicsModule
 		 */
 		struct NkAttachmentP2D {
-				uint32 body = 0;	  ///< id STABLE du corps mou (verification)
+				uint32 body = 0;	 ///< id STABLE du corps mou (verification)
 				uint32 particle = 0; ///< INDEX, remappe a chaque compaction
 				NkBodyId rigid = 0;
-				NkVec2f anchor;			///< point dans le REPERE du rigide (position + angle)
-				float32 stiffness = 1.f;	///< [0,1] comme les liens (compliance XPBD)
-				float32 rupture = 0.f;	///< m : au-dela de cet ecart, l'attache CASSE. 0 = incassable
-				float32 gap = 0.f;	///< ecart particule / ancre qui RESTE apres correction, dernier sous-pas (m)
-				float32 tension = 0.f;	///< ecart AVANT correction, dernier sous-pas (m) : ce que la matiere a tire
+				NkVec2f anchor;			 ///< point dans le REPERE du rigide (position + angle)
+				float32 stiffness = 1.f; ///< [0,1] comme les liens (compliance XPBD)
+				float32 rupture = 0.f;	 ///< m : au-dela de cet ecart, l'attache CASSE. 0 = incassable
+				float32 gap = 0.f;		 ///< ecart particule / ancre qui RESTE apres correction, dernier sous-pas (m)
+				float32 tension = 0.f;	 ///< ecart AVANT correction, dernier sous-pas (m) : ce que la matiere a tire
 				bool broken = false;
 		};
 
@@ -455,8 +464,8 @@ namespace nkentseu {
 			public:
 				/**
 				 * @brief Un monde de particules vide, avec les réglages de fluide par défaut de chaque matériau : rayon
-				 *        de lissage 0,22 m, densité de repos d'un réseau d'espacement 0,10 m ; l'eau, le miel et le blob
-				 *        ont leurs propres raideurs de pression.
+				 *        de lissage 0,22 m, densité de repos d'un réseau d'espacement 0,10 m ; l'eau, le miel et le
+				 * blob ont leurs propres raideurs de pression.
 				 */
 				NkParticles2D();
 
@@ -671,6 +680,7 @@ namespace nkentseu {
 				 *        même si un pointeur les tient aussi.
 				 */
 				void GrabEnd() noexcept;
+
 				/**
 				 * @brief Dit si la saisie à la souris tient au moins une particule.
 				 * @return Vrai si elle tient au moins une particule.
@@ -678,6 +688,7 @@ namespace nkentseu {
 				bool IsGrabbing() const noexcept {
 					return mGrabbed.Size() > 0;
 				}
+
 				/**
 				 * @brief La dernière cible de la saisie à la souris ; elle reste après GrabEnd.
 				 * @return La cible (m).
@@ -869,6 +880,7 @@ namespace nkentseu {
 				const NkVector<NkEventP2D> &ContactsStart() const noexcept {
 					return mStarts;
 				}
+
 				/**
 				 * @brief Les paires qui ont cessé de se toucher pendant le dernier Step (voir ContactsStart).
 				 * @return Les paires FIN, valables jusqu'au Step suivant.
@@ -876,6 +888,7 @@ namespace nkentseu {
 				const NkVector<NkEventP2D> &ContactsEnd() const noexcept {
 					return mEnds;
 				}
+
 				/**
 				 * @brief Les paires en contact au dernier Step (la « photo » dont sont tires
 				 * DEBUT et FIN).
@@ -897,7 +910,7 @@ namespace nkentseu {
 				 * @return L'indice de l'attache dans `attaches`, ou -1 (rigide inconnu, particule hors bornes).
 				 */
 				int32 Attach(uint32 particle, const NkPhysicsWorld &world, NkBodyId rigid, float32 stiffness = 1.f,
-							   float32 rupture = 0.f) noexcept;
+							 float32 rupture = 0.f) noexcept;
 				/**
 				 * @brief Attache chaque particule du corps a moins de `rayon` de `point`.
 				 * @param body INDEX du corps ; hors bornes, rien n'est fait.
@@ -910,7 +923,7 @@ namespace nkentseu {
 				 * @return Le nombre d'attaches posées.
 				 */
 				uint32 AttachZone(uint32 body, const NkVec2f &point, float32 radius, const NkPhysicsWorld &world,
-									NkBodyId rigid, float32 stiffness = 1.f, float32 rupture = 0.f) noexcept;
+								  NkBodyId rigid, float32 stiffness = 1.f, float32 rupture = 0.f) noexcept;
 				/**
 				 * @brief Retire toutes les attaches vers ce rigide (0 = toutes).
 				 * @param rigid Id du rigide, ou 0 pour toutes les attaches.
@@ -987,6 +1000,7 @@ namespace nkentseu {
 				 * @return Vrai si le pointeur est enregistré.
 				 */
 				bool IsPointerGrabbing(uint32 pointer) const noexcept;
+
 				/**
 				 * @brief Compte les pointeurs qui tiennent une saisie.
 				 * @return Le nombre de pointeurs.
@@ -994,6 +1008,7 @@ namespace nkentseu {
 				uint32 GrabbingPointers() const noexcept {
 					return static_cast<uint32>(mPointers.Size());
 				}
+
 				/**
 				 * @brief Combien de particules le pointeur tient.
 				 * @param pointer Id du pointeur.
@@ -1019,35 +1034,35 @@ namespace nkentseu {
 			private:
 				struct Rigid {
 						void *body = nullptr; ///< NkRigidBody*
-						uint8 type = 0;		   ///< NkBodyType
-						uint8 shape = 0;	   ///< 0 cercle, 1 boite, 2 capsule/segment
-						NkVec2f center;		   ///< forme monde au debut du pas
-						NkVec2f a, b;		   ///< capsule / segment
-						NkVec2f half;		   ///< boite
+						uint8 type = 0;		  ///< NkBodyType
+						uint8 shape = 0;	  ///< 0 cercle, 1 boite, 2 capsule/segment
+						NkVec2f center;		  ///< forme monde au debut du pas
+						NkVec2f a, b;		  ///< capsule / segment
+						NkVec2f half;		  ///< boite
 						float32 angle = 0.f;
 						float32 radius = 0.f;
 						NkVec2f bodyPos;
-						NkVec2f velocity;		  ///< tenue a jour par les impulses du pas
+						NkVec2f velocity; ///< tenue a jour par les impulses du pas
 						float32 omega = 0.f;
-						NkVec2f velocityPose;	  ///< celle du DEBUT du pas : elle seule extrapole la pose
+						NkVec2f velocityPose; ///< celle du DEBUT du pas : elle seule extrapole la pose
 						float32 omegaPose = 0.f;
 						float32 invMass = 0.f;
 						float32 invInertia = 0.f;
 						float32 friction = 0.5f;
 						float32 rebond = 0.f;
-						uint32 contacts = 0;	  ///< contacts du sous-pas courant
-						uint32 contactsPrec = 1;  ///< ceux du sous-pas precedent (partage de masse)
+						uint32 contacts = 0;	 ///< contacts du sous-pas courant
+						uint32 contactsPrec = 1; ///< ceux du sous-pas precedent (partage de masse)
 						float32 mnx = 0.f, mny = 0.f, mxx = 0.f, mxy = 0.f; ///< boite englobante (etendue)
-						NkBodyId id = 0;		  ///< 2026-09-29 : pour les contacts et les attaches
+						NkBodyId id = 0;		 ///< 2026-09-29 : pour les contacts et les attaches
 						float32 bodyAngle = 0.f; ///< angle du corps au debut du pas (ancres des attaches)
 						// --- Pose et vitesse LOCALES au pas, pour les appuis (SolveSupports) ---
-						bool support = false;		  ///< dynamique a rotation libre, et un corps de particules est un appui
+						bool support = false; ///< dynamique a rotation libre, et un corps de particules est un appui
 						bool supportTouches = false; ///< une particule d'appui l'a touche pendant ce pas
-						NkVec2f lPivot;			  ///< position locale du corps
+						NkVec2f lPivot;				 ///< position locale du corps
 						NkVec2f lVel;
-						float32 lAngle = 0.f;	  ///< rotation locale depuis le debut du pas
+						float32 lAngle = 0.f; ///< rotation locale depuis le debut du pas
 						float32 lOmega = 0.f;
-						NkVec2f gravity;		  ///< m/s^2 que le monde rigide lui applique
+						NkVec2f gravity; ///< m/s^2 que le monde rigide lui applique
 				};
 
 				void SubStep(float32 h, int32 k) noexcept;
@@ -1096,7 +1111,8 @@ namespace nkentseu {
 				bool mGridValid = false;
 
 				NkVector<Rigid> mRigids;
-				bool mSupportPresent = false; ///< un corps de particules au moins est `stableSupport` (calcule a chaque pas)
+				bool mSupportPresent =
+					false; ///< un corps de particules au moins est `stableSupport` (calcule a chaque pas)
 				NkVector<uint32> mGrabbed;
 				NkVector<NkVec2f> mGrabbedOffset;
 				NkVec2f mGrabTarget;
@@ -1143,6 +1159,7 @@ namespace nkentseu {
 				 * Pose d'un rigide au temps t du pas (voir SolveRigids).
 				 */
 				void RigidPose(const Rigid &r, float32 t, NkVec2f &pivot, float32 &dA) const noexcept;
+
 				/**
 				 * Saisies par pointeur : une entree par pointeur, puis les particules
 				 * tenues, bout a bout (pointeur, particule, decalage).
@@ -1151,6 +1168,7 @@ namespace nkentseu {
 						uint32 id = 0;
 						NkVec2f target;
 				};
+
 				NkVector<Pointer> mPointers;
 				NkVector<uint32> mPtrId;
 				NkVector<uint32> mPtrParticle;
@@ -1182,3 +1200,5 @@ namespace nkentseu {
 
 	} // namespace physics
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKPHYSICS_NKPARTICLES2D_H__

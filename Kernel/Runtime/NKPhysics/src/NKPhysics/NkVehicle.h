@@ -1,5 +1,10 @@
 #pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+
+#ifndef __NKENTSEU_NKPHYSICS_NKVEHICLE_H__
+#define __NKENTSEU_NKPHYSICS_NKVEHICLE_H__
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkVehicle.h — véhicule à roues par RAYCAST, mis à jour DANS le pas fixe.
 //
@@ -37,7 +42,8 @@ namespace nkentseu {
 				 *        reçoivent la force du moteur et le frein moteur).
 				 */
 				enum : uint32 { kSteered = 1u << 0, kPowered = 1u << 1 };
-				NkVec3f localPos{};		// ancrage de suspension, repère châssis
+
+				NkVec3f localPos{}; // ancrage de suspension, repère châssis
 				uint32 flags = 0;
 				// état (lu par le rendu / les bancs)
 				bool grounded = false;
@@ -54,9 +60,9 @@ namespace nkentseu {
 				// au lieu de la recalculer. Une seule vérité pour la roue qui tourne et
 				// la roue qu'on voit. Écrit même roue en l'air.
 				NkVec3f steerFwd{};
-				NkVec3f worldPos{};		// centre de la roue, monde
+				NkVec3f worldPos{}; // centre de la roue, monde
 				NkVec3f contactPoint{}, contactNormal{};
-				float32 suspForce = 0.f;   // N, dernière valeur
+				float32 suspForce = 0.f;			   // N, dernière valeur
 				float32 slipLat = 0.f, slipLong = 0.f; // m/s résiduels APRÈS impulsion
 				// Le glissement latéral AVANT l'impulsion (2026-09-13). `slipLat` dit ce
 				// qui RESTE ; sans ce qui y ENTRAIT, on ne peut pas savoir si le balayage
@@ -66,7 +72,7 @@ namespace nkentseu {
 				// que parce qu'il y a QUATRE contraintes appliquées en séquence, alors que
 				// la conception §3c raisonne, elle, sur une seule.
 				float32 slipLatPre = 0.f; // m/s, lu AVANT l'impulsion (diagnostic)
-				float32 dragLat = 0.f;   // N, traînée induite de virage de CETTE roue
+				float32 dragLat = 0.f;	  // N, traînée induite de virage de CETTE roue
 				// Force latérale SIGNÉE et LISSÉE de cette roue (N). Voir NkVehicle.h,
 				// bloc traînée de virage : la traînée va comme le CARRÉ de la force, et
 				// le carré d'un signal qui oscille autour de zéro ne vaut PAS zéro.
@@ -146,13 +152,13 @@ namespace nkentseu {
 		 * @ingroup PhysicsModule
 		 */
 		struct NkVehicleTuning {
-				float32 restLength = 0.35f;		// course de suspension (m)
-				float32 wheelRadius = 0.35f;	// m
-				float32 stiffness = 0.f;		// N/m — 0 = dérivé de la masse (Autotune)
-				float32 damping = 0.f;			// N.s/m — 0 = dérivé (60 % du critique)
-				float32 maxSuspFactor = 4.f;	// plafond : x fois le poids porté par roue
-				float32 engineForce = 0.f;		// N par roue motrice — 0 = dérivé (0.8 g)
-				float32 brakeForce = 0.f;		// N par roue — 0 = dérivé (1.2 g)
+				float32 restLength = 0.35f;	 // course de suspension (m)
+				float32 wheelRadius = 0.35f; // m
+				float32 stiffness = 0.f;	 // N/m — 0 = dérivé de la masse (Autotune)
+				float32 damping = 0.f;		 // N.s/m — 0 = dérivé (60 % du critique)
+				float32 maxSuspFactor = 4.f; // plafond : x fois le poids porté par roue
+				float32 engineForce = 0.f;	 // N par roue motrice — 0 = dérivé (0.8 g)
+				float32 brakeForce = 0.f;	 // N par roue — 0 = dérivé (1.2 g)
 				float32 maxSteerDeg = 30.f;
 				float32 steerRateDegPerSec = 180.f; // lissage d'une consigne créneau
 				// ⚠️ 0 = DÉRIVÉ DU PNEU (2026-09-14). Cette ligne disait « 0 = friction
@@ -165,7 +171,7 @@ namespace nkentseu {
 				// `NkPhysicsMaterial::dynamicFriction`, jamais choisi pour une voiture.
 				// Et le repli, lui, valait déjà 0,8 : le code savait quelle grandeur il
 				// lui fallait, il ne la demandait simplement pas.
-				float32 mu = 0.f;				// 0 = dérivé de tyreFriction ci-dessous
+				float32 mu = 0.f; // 0 = dérivé de tyreFriction ci-dessous
 				// LE FROTTEMENT DU PNEU SUR LA ROUTE. Défaut 0,90 : valeur d'une
 				// gomme de routière sur bitume sec, et le choix de Rodolf
 				// (« je dirais configurable meme si 0.90 me convient »).
@@ -178,7 +184,7 @@ namespace nkentseu {
 				// PAR ROUE ET PAR CONTACT — la glace et le bitume cesseraient d'être le
 				// même sol. Ce pas-là change le comportement sur TOUS les sols : il
 				// attend une décision, pas une initiative.
-				float32 tyreFriction = 0.90f;	// mu du pneu ; sert quand mu vaut 0
+				float32 tyreFriction = 0.90f; // mu du pneu ; sert quand mu vaut 0
 				// ── LA SENSIBILITÉ À LA CHARGE (18/11/2026, arbitrage du coordinateur) ──
 				// Un vrai pneu adhère MOINS par newton quand on le charge plus (Magic
 				// Formula : mu = PDY1 + PDY2·dfz, PDY2 < 0). Sans elle, le cercle de
@@ -240,13 +246,13 @@ namespace nkentseu {
 				// passent par la gomme, donc le cercle de friction les borne. L'air
 				// pousse la CAISSE : la traînée s'applique au centre de masse, HORS du
 				// cercle, et elle agit aussi roues en l'air.
-				float32 dragCd = 0.30f;			// coefficient de traînée (voiture moderne)
-				float32 airDensity = 1.225f;	// kg/m³, air au niveau de la mer
-				float32 frontalArea = 0.f;		// m² — 0 = dérivé : 4·demiX·demiY, le RECTANGLE
-												// englobant du châssis. La vraie aire frontale d'une
-												// voiture vaut ~85 % de ce rectangle : ce défaut
-												// SURESTIME d'environ 15 %. C'est dit plutôt que
-												// corrigé par un 0,85 sorti de nulle part.
+				float32 dragCd = 0.30f;		 // coefficient de traînée (voiture moderne)
+				float32 airDensity = 1.225f; // kg/m³, air au niveau de la mer
+				float32 frontalArea = 0.f;	 // m² — 0 = dérivé : 4·demiX·demiY, le RECTANGLE
+											 // englobant du châssis. La vraie aire frontale d'une
+											 // voiture vaut ~85 % de ce rectangle : ce défaut
+											 // SURESTIME d'environ 15 %. C'est dit plutôt que
+											 // corrigé par un 0,85 sorti de nulle part.
 				// ── ACKERMANN (2026-09-13, conception §4 « une ligne ») ─────────
 				// Les quatre roues doivent tourner autour du MÊME centre : la roue
 				// intérieure braque PLUS que l'extérieure. L'empattement et la voie sont
@@ -339,9 +345,9 @@ namespace nkentseu {
 				// 0,1 s : vingt fois le sous-pas (assez pour moyenner), et vingt fois
 				// moins qu'un virage (assez pour le suivre).
 				float32 corneringDragTau = 0.1f; // s
-				float32 engineBrake = 0.10f;		// fraction de engineForce, par roue MOTRICE, gaz
-													// relâchés (|throttle| < 0,05). 0 = aucun frein moteur.
-				float32 freezeSpeed = 0.05f;	// m/s : sous ce glissement, on annule sec
+				float32 engineBrake = 0.10f;	 // fraction de engineForce, par roue MOTRICE, gaz
+												 // relâchés (|throttle| < 0,05). 0 = aucun frein moteur.
+				float32 freezeSpeed = 0.05f;	 // m/s : sous ce glissement, on annule sec
 				// ── L'AMORTISSEMENT DU CHÂSSIS (2026-09-14) ───────────────────────
 				// ⚠️ Ce frottement était écrit EN DUR dans `SetChassisBox`
 				// (`d.linearDamping = 0.02f`) : c'était le SEUL réglage du véhicule
@@ -418,18 +424,27 @@ namespace nkentseu {
 				 * @brief Identifiant du corps du châssis.
 				 * @return L'identifiant, ou NK_INVALID_BODY avant SetChassisBox.
 				 */
-				NkBodyId Chassis() const noexcept { return mChassis; }
+				NkBodyId Chassis() const noexcept {
+					return mChassis;
+				}
+
 				/**
 				 * @brief Nombre de roues ajoutées.
 				 * @return Ce nombre.
 				 */
-				uint32 WheelCount() const noexcept { return (uint32)mWheels.Size(); }
+				uint32 WheelCount() const noexcept {
+					return (uint32)mWheels.Size();
+				}
+
 				/**
 				 * @brief État d'une roue, tel que le dernier sous-pas l'a écrit.
 				 * @param i Indice de la roue, inférieur à WheelCount() (aucun contrôle).
 				 * @return La roue, en lecture seule.
 				 */
-				const NkWheel &Wheel(uint32 i) const noexcept { return mWheels[(NkVector<NkWheel>::SizeType)i]; }
+				const NkWheel &Wheel(uint32 i) const noexcept {
+					return mWheels[(NkVector<NkWheel>::SizeType)i];
+				}
+
 				/**
 				 * @brief (23/12/2026) Le sol sous la roue i, lu par l'hôte dans SA carte (voir
 				 *        NkWheel::hostGrip) : facteur sur le mu du pneu, facteur sur C_rr. Reste posé
@@ -444,6 +459,7 @@ namespace nkentseu {
 						mWheels[(NkVector<NkWheel>::SizeType)i].hostRolling = rolling;
 					}
 				}
+
 				/**
 				 * @brief (23/12/2026) Voir NkWheel::hostSlideGrip / hostBrake ; 1 rend le chemin d'avant au bit.
 				 * @param i Indice de la roue ; hors de WheelCount(), rien n'est posé.
@@ -453,8 +469,10 @@ namespace nkentseu {
 					if (i < WheelCount())
 						mWheels[(NkVector<NkWheel>::SizeType)i].hostSlideGrip = taux;
 				}
+
 				/**
-				 * @brief Taux sur brakeForce pour la roue i (voir NkWheel::hostBrake) ; 1 rend le chemin d'avant au bit.
+				 * @brief Taux sur brakeForce pour la roue i (voir NkWheel::hostBrake) ; 1 rend le chemin d'avant au
+				 * bit.
 				 * @param i Indice de la roue ; hors de WheelCount(), rien n'est posé.
 				 * @param taux Taux sur brakeForce.
 				 */
@@ -462,6 +480,7 @@ namespace nkentseu {
 					if (i < WheelCount())
 						mWheels[(NkVector<NkWheel>::SizeType)i].hostBrake = taux;
 				}
+
 				/**
 				 * @brief (23/12/2026) Voir NkWheel::hostSlipPeakRad : picRad = 0 éteint le pneu à
 				 *        courbe (le chemin d'avant au bit) ; palier et forceAuPic dans ]0, 1].
@@ -478,17 +497,24 @@ namespace nkentseu {
 						w.hostSlipPeakForce = forceAuPic;
 					}
 				}
+
 				/**
 				 * @brief Réglages modifiables. Une valeur changée est lue au sous-pas suivant ; linearDamping n'est
 				 *        reporté sur le châssis qu'au recalcul des valeurs dérivées (après SetChassisBox ou AddWheel).
 				 * @return Les réglages, en écriture.
 				 */
-				NkVehicleTuning &Tuning() noexcept { return mTuning; }
+				NkVehicleTuning &Tuning() noexcept {
+					return mTuning;
+				}
+
 				/**
 				 * @brief Réglages en lecture seule.
 				 * @return Les réglages.
 				 */
-				const NkVehicleTuning &Tuning() const noexcept { return mTuning; }
+				const NkVehicleTuning &Tuning() const noexcept {
+					return mTuning;
+				}
+
 				/**
 				 * @brief Vitesse du châssis le long de son axe avant (Forward() de son orientation).
 				 * @return La vitesse en m/s, signée (négative en marche arrière) ; 0 sans châssis.
@@ -512,11 +538,14 @@ namespace nkentseu {
 					mRoad = road;
 					mTyreWidth = tyreWidth;
 				}
+
 				/**
 				 * @brief Carte de chaussée posée.
 				 * @return La carte, ou nullptr.
 				 */
-				const NkRoadSurface *RoadSurface() const noexcept { return mRoad; }
+				const NkRoadSurface *RoadSurface() const noexcept {
+					return mRoad;
+				}
 
 				// Appelé par le monde, DANS le sous-pas fixe. Pas par le jeu.
 				/**
@@ -541,15 +570,17 @@ namespace nkentseu {
 				float32 mMass = 0.f;
 				NkVector<NkWheel> mWheels;
 				NkVehicleTuning mTuning;
-				NkVec3f mHalf{};				// demi-tailles du châssis (aire frontale dérivée)
-				float32 mWheelBase = 0.f;		// empattement, dérivé des ancres (Ackermann)
-				float32 mTrack = 0.f;			// voie avant, dérivée des ancres (Ackermann)
+				NkVec3f mHalf{};		  // demi-tailles du châssis (aire frontale dérivée)
+				float32 mWheelBase = 0.f; // empattement, dérivé des ancres (Ackermann)
+				float32 mTrack = 0.f;	  // voie avant, dérivée des ancres (Ackermann)
 				float32 mSteer = 0.f, mThrottle = 0.f, mBrake = 0.f;
 				bool mTuned = false;
-				uint32 mSweep = 0; // parité du sous-pas (balayage alterné)
+				uint32 mSweep = 0;					  // parité du sous-pas (balayage alterné)
 				const NkRoadSurface *mRoad = nullptr; // la chaussée (16/11/2026), non possédée
-				float32 mTyreWidth = 0.20f;			   // m
+				float32 mTyreWidth = 0.20f;			  // m
 		};
 
 	} // namespace physics
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKPHYSICS_NKVEHICLE_H__

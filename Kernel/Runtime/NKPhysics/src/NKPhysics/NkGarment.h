@@ -1,5 +1,10 @@
 #pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+
+#ifndef __NKENTSEU_NKPHYSICS_NKGARMENT_H__
+#define __NKENTSEU_NKPHYSICS_NKGARMENT_H__
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkGarment.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -66,12 +71,12 @@ namespace nkentseu {
 				NkVec3f lShoulder, rShoulder, lUpperArm, rUpperArm, lElbow, rElbow, lHand, rHand;
 				NkVec3f lUpLeg, rUpLeg, lKnee, rKnee, lFoot, rFoot;
 				// longueurs (m)
-				float32 height = 0.f;			// sommet du squelette - bas
-				float32 shoulderWidth = 0.f;	// |épaule G - épaule D| (bras si pas d'épaule)
-				float32 hipWidth = 0.f;			// |cuisse G - cuisse D|
-				float32 torsoLength = 0.f;		// cou - hanches
-				float32 legLength = 0.f;		// cuisse - pied
-				float32 armLength = 0.f;		// bras - main
+				float32 height = 0.f;		 // sommet du squelette - bas
+				float32 shoulderWidth = 0.f; // |épaule G - épaule D| (bras si pas d'épaule)
+				float32 hipWidth = 0.f;		 // |cuisse G - cuisse D|
+				float32 torsoLength = 0.f;	 // cou - hanches
+				float32 legLength = 0.f;	 // cuisse - pied
+				float32 armLength = 0.f;	 // bras - main
 				// rayons (m), lus sur les capsules du mannequin
 				float32 waistRadius = 0.f, chestRadius = 0.f, neckRadius = 0.f, headRadius = 0.f;
 				float32 thighRadius = 0.f, calfRadius = 0.f, upperArmRadius = 0.f, forearmRadius = 0.f;
@@ -109,6 +114,7 @@ namespace nkentseu {
 			NK_GarmentKind_Trousers,
 			NK_GarmentKind_Count
 		};
+
 		/**
 		 * @brief Nom court d'une sorte de vêtement.
 		 * @param k Sorte de vêtement.
@@ -141,9 +147,9 @@ namespace nkentseu {
 		 * @ingroup PhysicsModule
 		 */
 		enum class NkGarmentCollision : uint8 {
-			NK_GarmentCollision_Auto = 0,	// décidé sur le SERRAGE mesuré au repos (voir NkGarmentAutoCollision)
-			NK_GarmentCollision_Field = 1,	// champ de distance fin sur la boîte du vêtement
-			NK_GarmentCollision_Exact = 2,	// distance exacte au maillage, par particule
+			NK_GarmentCollision_Auto = 0,  // décidé sur le SERRAGE mesuré au repos (voir NkGarmentAutoCollision)
+			NK_GarmentCollision_Field = 1, // champ de distance fin sur la boîte du vêtement
+			NK_GarmentCollision_Exact = 2, // distance exacte au maillage, par particule
 		};
 		/**
 		 * @brief Nom lisible d'une manière de collision.
@@ -173,17 +179,16 @@ namespace nkentseu {
 		 */
 		NkGarmentCollision NkGarmentAutoCollision(float32 meanClearance, float32 threshold = 0.02f) noexcept;
 
-
 		/**
 		 * @brief Réglages de construction d'un vêtement : espacement des particules, densité surfacique, aisance,
 		 *        épaisseur, frottement, amortissement, sous-pas et itérations du tissu, auto-collision.
 		 * @ingroup PhysicsModule
 		 */
 		struct NkGarmentParams {
-				float32 spacing = 0.03f;	  // m entre particules
-				float32 areaDensity = 0.2f;	  // kg/m² (coton léger 0,15-0,25)
-				float32 ease = 0.02f;		  // m d'aisance entre le corps et le tissu
-				float32 thickness = 0.006f;	  // rayon d'une particule (NkClothParams::thickness)
+				float32 spacing = 0.03f;	// m entre particules
+				float32 areaDensity = 0.2f; // kg/m² (coton léger 0,15-0,25)
+				float32 ease = 0.02f;		// m d'aisance entre le corps et le tissu
+				float32 thickness = 0.006f; // rayon d'une particule (NkClothParams::thickness)
 				float32 friction = 0.3f;
 				float32 damping = 1.f;
 				// 32 x 2 : mesuré (h4) / (h7) -- à 16 x 2 une jupe de 20 rangées pendue à sa ceinture
@@ -319,15 +324,16 @@ namespace nkentseu {
 				const NkMeshInsideTester *mFitMesh = nullptr;
 				// anneaux d'un tube : positions et directions radiales
 				void RingRows(const NkVec3f &top, const NkVec3f &axisDown, const NkVec3f &e1, const NkVec3f &e2,
-							  float32 rTop, float32 rBot, float32 length, float32 spacing, uint32 &nAround, uint32 &nDown,
-							  NkVector<NkVec3f> &rows, NkVector<NkVec3f> &dirs, float32 tilt = 0.f) const;
+							  float32 rTop, float32 rBot, float32 length, float32 spacing, uint32 &nAround,
+							  uint32 &nDown, NkVector<NkVec3f> &rows, NkVector<NkVec3f> &dirs,
+							  float32 tilt = 0.f) const;
 				// retient les capsules d'un membre (joint = racine du membre ou un de ses descendants),
 				// ou toutes (root < 0), MOINS deux sous-arbres (le tronc ne s'ajuste pas contre les bras :
 				// mesuré, la marche radiale d'un anneau d'épaules suivait l'axe du bras jusqu'à la main)
 				void FitAgainst(int32 rootJoint, const NkSkeletonBind &skel, int32 excludeA = -1, int32 excludeB = -1);
 				NkVector<collision::NkShape> mFitShapes; // capsules de repos (même ordre que le mannequin)
-				NkVector<int32> mFitJoint;				// joint d'arrivée de chaque capsule
-				NkVector<uint8> mFitOn;					// 1 = retenue pour l'ajustement en cours
+				NkVector<int32> mFitJoint;				 // joint d'arrivée de chaque capsule
+				NkVector<uint8> mFitOn;					 // 1 = retenue pour l'ajustement en cours
 				float32 mFitMargin = 0.f;
 				void PinRow(uint32 first, uint32 count, int32 bone, const NkSkeletonBind &skel);
 				uint32 Sew(uint32 firstA, uint32 countA, uint32 firstB, uint32 countB);
@@ -363,3 +369,5 @@ namespace nkentseu {
 
 	} // namespace physics
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKPHYSICS_NKGARMENT_H__

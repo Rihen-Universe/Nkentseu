@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkPhysicsWorld.cpp — Monde de simulation du corps rigide. [M0]
 // M0 : intégration semi-implicite (gravité) + délégation détection à NKCollision +
@@ -27,10 +29,12 @@ namespace nkentseu {
 				case NkShapeType::NK_ShapeType_Sphere:
 				case NkShapeType::NK_ShapeType_Circle_2D: {
 					const float32 r = s.radius;
-					const float32 vol = (s.type == NkShapeType::NK_ShapeType_Sphere) ? (4.f / 3.f) * 3.14159265f * r * r * r
-																		   : 3.14159265f * r * r;
+					const float32 vol = (s.type == NkShapeType::NK_ShapeType_Sphere)
+											? (4.f / 3.f) * 3.14159265f * r * r * r
+											: 3.14159265f * r * r;
 					mass = density * vol;
-					const float32 i = (s.type == NkShapeType::NK_ShapeType_Sphere) ? 0.4f * mass * r * r : 0.5f * mass * r * r;
+					const float32 i =
+						(s.type == NkShapeType::NK_ShapeType_Sphere) ? 0.4f * mass * r * r : 0.5f * mass * r * r;
 					I = {i, i, i};
 					break;
 				}
@@ -114,7 +118,7 @@ namespace nkentseu {
 		// polygone dont le centroide n'est pas a la position tourne autour d'un
 		// point faux. A l'appelant de le centrer (c'est ce que fait une caisse).
 		static void NkPolygonMass2D(const NkVec3f *local, uint32 n, float32 density, uint32 flags, float32 &invMass,
-									  NkVec3f &invInertiaDiag) noexcept {
+									NkVec3f &invInertiaDiag) noexcept {
 			float32 area = 0.f;
 			float32 inertia = 0.f;
 			for (uint32 i = 0; i < n; ++i) {
@@ -215,10 +219,12 @@ namespace nkentseu {
 			// (2026-10-01) La CHAINE 2D aussi : elle ne possedait pas plus ses sommets
 			// que le polygone, et un decor concave cree depuis un tampon de
 			// l'appelant (Unkeny, AddBody) aurait pointe dans une pile morte.
-			const bool chain = shape.type == NkShapeType::NK_ShapeType_Chain_2D && shape.verts != nullptr && shape.vertCount >= 2u;
-			const bool polygon = ((shape.type == NkShapeType::NK_ShapeType_Polygon_2D || shape.type == NkShapeType::NK_ShapeType_Triangle_2D) &&
-								   shape.verts != nullptr && shape.vertCount >= 3u) ||
-								  chain;
+			const bool chain =
+				shape.type == NkShapeType::NK_ShapeType_Chain_2D && shape.verts != nullptr && shape.vertCount >= 2u;
+			const bool polygon = ((shape.type == NkShapeType::NK_ShapeType_Polygon_2D ||
+								   shape.type == NkShapeType::NK_ShapeType_Triangle_2D) &&
+								  shape.verts != nullptr && shape.vertCount >= 3u) ||
+								 chain;
 			if (polygon) {
 				NkVertices2D s;
 				s.body = b.id;
@@ -247,7 +253,8 @@ namespace nkentseu {
 			// ne change, au bit pres.
 			if (def.type == NkBodyType::NK_BodyType_Static && shape.type == NkShapeType::NK_ShapeType_Box_2D &&
 				(def.orientation.z != 0.f || def.orientation.x != 0.f || def.orientation.y != 0.f))
-				worldShape.rotation = shape.rotation + 2.f * nkentseu::math::NkAtan2(def.orientation.z, def.orientation.w);
+				worldShape.rotation =
+					shape.rotation + 2.f * nkentseu::math::NkAtan2(def.orientation.z, def.orientation.w);
 			b.collisionId = mCollision.AddBody(worldShape, def.layer, def.mask, def.user);
 			if (def.flags & NK_BodyFlags_Trigger)
 				mCollision.SetTrigger(b.collisionId, true);
@@ -550,9 +557,11 @@ namespace nkentseu {
 		}
 
 		// ── Requetes 2D (2026-09-29) ──────────────────────────────────────────
-		bool NkPhysicsWorld::Raycast2D(const NkVec2f &origin, const NkVec2f &direction, float32 maxDistance, NkBodyId &outBody,
-									   collision::NkRayHit2D &hit, uint32 layerMask, bool ignoreTriggers, NkBodyId ignore) const {
-			return Raycast2D(origin, direction, maxDistance, outBody, hit, layerMask, ignoreTriggers, ignore, 0xFFFFFFFFu);
+		bool NkPhysicsWorld::Raycast2D(const NkVec2f &origin, const NkVec2f &direction, float32 maxDistance,
+									   NkBodyId &outBody, collision::NkRayHit2D &hit, uint32 layerMask,
+									   bool ignoreTriggers, NkBodyId ignore) const {
+			return Raycast2D(origin, direction, maxDistance, outBody, hit, layerMask, ignoreTriggers, ignore,
+							 0xFFFFFFFFu);
 		}
 
 		void NkPhysicsWorld::SetBodyFilter(NkBodyId id, uint32 filterLayer, uint32 filterMask) noexcept {
@@ -565,9 +574,9 @@ namespace nkentseu {
 		}
 
 		// (04/12/2026) Le corps du rayon 2D, avec le second filtre (`filterMask`, tout par defaut).
-		bool NkPhysicsWorld::Raycast2D(const NkVec2f &origin, const NkVec2f &direction, float32 maxDistance, NkBodyId &outBody,
-									   collision::NkRayHit2D &hit, uint32 layerMask, bool ignoreTriggers, NkBodyId ignore,
-									   uint32 filterMask) const {
+		bool NkPhysicsWorld::Raycast2D(const NkVec2f &origin, const NkVec2f &direction, float32 maxDistance,
+									   NkBodyId &outBody, collision::NkRayHit2D &hit, uint32 layerMask,
+									   bool ignoreTriggers, NkBodyId ignore, uint32 filterMask) const {
 			outBody = NK_INVALID_BODY;
 			const float32 l = math::NkSqrt(direction.x * direction.x + direction.y * direction.y);
 			if (l < 1e-9f || maxDistance <= 0.f)
@@ -927,7 +936,8 @@ namespace nkentseu {
 					NkWake(*B);
 				const NkVec3f rA = A->orientation * j.localAnchorA, rB = B->orientation * j.localAnchorB;
 				NkVec3f P{};
-				if (j.type == NkJointType::NK_JointType_Ball || j.type == NkJointType::NK_JointType_Revolute || j.type == NkJointType::NK_JointType_Weld)
+				if (j.type == NkJointType::NK_JointType_Ball || j.type == NkJointType::NK_JointType_Revolute ||
+					j.type == NkJointType::NK_JointType_Weld)
 					P = j.impulse; // point-à-point
 				else if (j.type == NkJointType::NK_JointType_Distance) {
 					const NkVec3f d = (B->position + rB) - (A->position + rA);
@@ -956,7 +966,8 @@ namespace nkentseu {
 						continue;
 					const NkVec3f rA = A->orientation * j.localAnchorA, rB = B->orientation * j.localAnchorB;
 					const NkVec3f wA = A->position + rA, wB = B->position + rB;
-					if (j.type == NkJointType::NK_JointType_Ball || j.type == NkJointType::NK_JointType_Revolute || j.type == NkJointType::NK_JointType_Weld) {
+					if (j.type == NkJointType::NK_JointType_Ball || j.type == NkJointType::NK_JointType_Revolute ||
+						j.type == NkJointType::NK_JointType_Weld) {
 						// (1) point-à-point : résolution de BLOC 3x3 exacte (stable même si
 						// l'ancre est loin du centre de masse — cas des membres).
 						const NkVec3f C = wB - wA;
@@ -1076,6 +1087,7 @@ namespace nkentseu {
 					return;
 			mVehicles.PushBack(v);
 		}
+
 		void NkPhysicsWorld::UnregisterVehicle(NkVehicle *v) noexcept {
 			for (uint32 i = 0; i < (uint32)mVehicles.Size(); ++i)
 				if (mVehicles[(NkVector<NkVehicle *>::SizeType)i] == v) {

@@ -1,5 +1,10 @@
 #pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+
+#ifndef __NKENTSEU_NKPHYSICS_NKVEHICLESPEC_H__
+#define __NKENTSEU_NKPHYSICS_NKVEHICLESPEC_H__
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkVehicleSpec.h — la FICHE TECHNIQUE d'un véhicule, branchée à NkVehicle
 // (18/11/2026, accord de Rodolf du 17/11 : « une fiche technique branchée au
@@ -69,16 +74,16 @@ namespace nkentseu {
 				float32 wheelBase = 0.f;
 				float32 trackFront = 0.f; // 0 avec trois roues : une seule roue avant, au milieu
 				float32 trackRear = 0.f;
-				uint32 wheelCount = 4;		  // 4, ou 3 (une roue avant)
-				float32 frontWeight = 0.5f;	  // part du poids sur l'essieu avant, à l'arrêt
-				float32 cgHeight = 0.5f;	  // hauteur du centre de gravité (m)
+				uint32 wheelCount = 4;		// 4, ou 3 (une roue avant)
+				float32 frontWeight = 0.5f; // part du poids sur l'essieu avant, à l'arrêt
+				float32 cgHeight = 0.5f;	// hauteur du centre de gravité (m)
 				float32 groundClearance = 0.15f;
 				float32 wheelRadiusFront = 0.33f, wheelRadiusRear = 0.33f; // rayon SOUS CHARGE (m)
 				// ── suspension, pneus, freins (matériel : calculé à nominalMassKg) ──
-				float32 suspTravel = 0.2f;	 // course (m)
-				float32 stiffness = 0.f;	 // N/m par roue
-				float32 damping = 0.f;		 // N.s/m par roue
-				float32 brakeForceN = 0.f;	 // N par roue (ABS : c'est l'adhérence qui borne)
+				float32 suspTravel = 0.2f; // course (m)
+				float32 stiffness = 0.f;   // N/m par roue
+				float32 damping = 0.f;	   // N.s/m par roue
+				float32 brakeForceN = 0.f; // N par roue (ABS : c'est l'adhérence qui borne)
 				float32 tyreMu = 0.9f;
 				float32 tyreLoadSensitivity = 0.f; // k de NkVehicleTuning::loadSensitivity (0 = aucune)
 				float32 rollingResistance = 0.012f;
@@ -92,8 +97,8 @@ namespace nkentseu {
 				float32 powerW = 0.f, powerRpm = 0.f; // publics : servent au contrôle
 				float32 torqueNm = 0.f, torqueRpm = 0.f;
 				float32 idleRpm = 750.f;
-				float32 launchRpm = 2000.f; // départ embrayé (manuelle) ou calage du convertisseur
-				float32 redlineRpm = 6000.f; // coupure d'allumage
+				float32 launchRpm = 2000.f;		 // départ embrayé (manuelle) ou calage du convertisseur
+				float32 redlineRpm = 6000.f;	 // coupure d'allumage
 				float32 engineBrakeFrac = 0.15f; // couple de frein moteur / couple maxi
 				// ── la transmission ────────────────────────────────────────────
 				NkDriveLayout layout = NkDriveLayout::NK_DriveLayout_Rear;
@@ -103,9 +108,9 @@ namespace nkentseu {
 				float32 gears[kMaxGears] = {};
 				float32 finalDrive = 1.f;
 				float32 efficiency = 0.87f;
-				float32 shiftTime = 0.4f; // s sans traction pendant un passage
+				float32 shiftTime = 0.4f;							// s sans traction pendant un passage
 				float32 rotInertiaA = 0.04f, rotInertiaB = 0.0025f; // 1 + a + b·(rapport total)²
-				float32 speedLimitMs = 0.f; // limiteur de vitesse (0 = aucun)
+				float32 speedLimitMs = 0.f;							// limiteur de vitesse (0 = aucun)
 				// ── l'échelle (23/12/2026) ─────────────────────────────────────
 				// Plancher de la DEMI-HAUTEUR de la boîte du châssis (m). 0,1 m était
 				// écrit en dur dans NkBuildVehicle : juste pour une voiture, mais un
@@ -205,6 +210,7 @@ namespace nkentseu {
 					mRpm = s ? s->idleRpm : 0.f;
 					mForce = 0.f;
 				}
+
 				/**
 				 * @brief Avance la chaîne d'un pas : pendant un passage de rapport, aucune traction ; sinon, force sur
 				 *        le rapport engagé et choix du rapport ; gaz relâché, frein moteur. Écrit engineForce et
@@ -216,26 +222,39 @@ namespace nkentseu {
 				 * @param h Durée du pas, en secondes (elle décompte le passage de rapport).
 				 */
 				void Drive(NkVehicle &car, float32 steer, float32 throttle, float32 brake, float32 h) noexcept;
+
 				/**
 				 * @brief Rapport engagé.
 				 * @return Le rapport, 1 pour le premier.
 				 */
-				uint32 Gear() const noexcept { return mGear + 1u; } // 1 = premier rapport
+				uint32 Gear() const noexcept {
+					return mGear + 1u;
+				} // 1 = premier rapport
+
 				/**
 				 * @brief Régime du moteur au dernier Drive.
 				 * @return Le régime, en tours par minute.
 				 */
-				float32 Rpm() const noexcept { return mRpm; }
+				float32 Rpm() const noexcept {
+					return mRpm;
+				}
+
 				/**
 				 * @brief Force totale à la roue calculée au dernier Drive, avant le cercle de frottement.
 				 * @return La force en newtons (0 pendant un passage de rapport ou gaz relâché).
 				 */
-				float32 WheelForce() const noexcept { return mForce; } // N, total, avant le cercle de frottement
+				float32 WheelForce() const noexcept {
+					return mForce;
+				} // N, total, avant le cercle de frottement
+
 				/**
 				 * @brief Indique si un passage de rapport est en cours.
 				 * @return true pendant le passage (aucune traction).
 				 */
-				bool Shifting() const noexcept { return mShiftLeft > 0.f; }
+				bool Shifting() const noexcept {
+					return mShiftLeft > 0.f;
+				}
+
 				// Force à la roue (N) sur le rapport g, à la vitesse v, gaz `throttle`.
 				/**
 				 * @brief Force à la roue sur un rapport, à une vitesse et un gaz donnés : couple au régime (embrayage
@@ -260,3 +279,5 @@ namespace nkentseu {
 
 	} // namespace physics
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKPHYSICS_NKVEHICLESPEC_H__

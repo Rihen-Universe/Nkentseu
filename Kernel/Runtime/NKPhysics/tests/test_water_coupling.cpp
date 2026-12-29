@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // test_water_coupling.cpp — LES CORPS ET L'EAU S'INFLUENCENT : les témoins des
 // deux moitiés du couplage (2026-09-14).
@@ -79,14 +81,12 @@ namespace {
 	// rendraient un comparateur flottant aveugle exactement là où on regarde.
 	// ─────────────────────────────────────────────────────────────────────
 	uint32 BitsDiff(const NkWaterPoint &a, const NkWaterPoint &b) noexcept {
-		const float32 fa[] = {a.position.x, a.position.y, a.position.z, a.normal.x,	  a.normal.y,
-							  a.normal.z,	a.jxx,		  a.jxz,		a.jzx,		  a.jzz,
-							  a.jacobianXZ, a.tangent.x,  a.tangent.y,	a.tangent.z,  a.normalFast.x,
-							  a.normalFast.y, a.normalFast.z};
-		const float32 fb[] = {b.position.x, b.position.y, b.position.z, b.normal.x,	  b.normal.y,
-							  b.normal.z,	b.jxx,		  b.jxz,		b.jzx,		  b.jzz,
-							  b.jacobianXZ, b.tangent.x,  b.tangent.y,	b.tangent.z,  b.normalFast.x,
-							  b.normalFast.y, b.normalFast.z};
+		const float32 fa[] = {a.position.x, a.position.y, a.position.z,	  a.normal.x,	  a.normal.y,	 a.normal.z,
+							  a.jxx,		a.jxz,		  a.jzx,		  a.jzz,		  a.jacobianXZ,	 a.tangent.x,
+							  a.tangent.y,	a.tangent.z,  a.normalFast.x, a.normalFast.y, a.normalFast.z};
+		const float32 fb[] = {b.position.x, b.position.y, b.position.z,	  b.normal.x,	  b.normal.y,	 b.normal.z,
+							  b.jxx,		b.jxz,		  b.jzx,		  b.jzz,		  b.jacobianXZ,	 b.tangent.x,
+							  b.tangent.y,	b.tangent.z,  b.normalFast.x, b.normalFast.y, b.normalFast.z};
 		uint32 n = 0;
 		for (uint32 i = 0; i < 17u; ++i)
 			if (std::memcmp(&fa[i], &fb[i], sizeof(float32)) != 0)
@@ -148,8 +148,7 @@ namespace {
 		for (uint32 y = 0; y < h; ++y) {
 			const uint32 src = (h - 1u - y) * w * 3u; // BMP : la première ligne du fichier est le BAS
 			for (uint32 x = 0; x < w; ++x) {
-				const unsigned char bgr[3] = {rgb[src + x * 3u + 2u], rgb[src + x * 3u + 1u],
-											  rgb[src + x * 3u + 0u]};
+				const unsigned char bgr[3] = {rgb[src + x * 3u + 2u], rgb[src + x * 3u + 1u], rgb[src + x * 3u + 0u]};
 				std::fwrite(bgr, 1, 3, f);
 			}
 			if (pad != 0u)
@@ -170,15 +169,14 @@ namespace {
 		const float32 white[3] = {238.f, 240.f, 238.f};
 		const float32 orange[3] = {247.f, 154.f, 40.f};
 		for (uint32 c = 0; c < 3u; ++c) {
-			const float32 v = u < 0.f ? white[c] + (oil[c] - white[c]) * (-u)
-									  : white[c] + (orange[c] - white[c]) * u;
+			const float32 v = u < 0.f ? white[c] + (oil[c] - white[c]) * (-u) : white[c] + (orange[c] - white[c]) * u;
 			out[c] = (unsigned char)NkClamp(v, 0.f, 255.f);
 		}
 	}
 
 	// Vue de DESSUS d'un carré de `etendue` mètres centré sur l'origine.
-	void TopImage(const char *name, const NkWaterParams &swell, const NkWaterDisturbance *field,
-					 float32 t, float32 extent, float32 scale) {
+	void TopImage(const char *name, const NkWaterParams &swell, const NkWaterDisturbance *field, float32 t,
+				  float32 extent, float32 scale) {
 		if (gImageDir == nullptr)
 			return;
 		const uint32 N = 480u;
@@ -197,13 +195,13 @@ namespace {
 		std::snprintf(path, sizeof(path), "%s/%s", gImageDir, name);
 		const bool ok = WriteBMP(path, px, N, N);
 		std::free(px);
-		std::fprintf(stderr, "     image %-28s %s  (echelle +/- %.3f m, etendue %.1f m, t = %.2f s)\n",
-					 name, ok ? "ECRITE" : "ECHEC", (double)scale, (double)extent, (double)t);
+		std::fprintf(stderr, "     image %-28s %s  (echelle +/- %.3f m, etendue %.1f m, t = %.2f s)\n", name,
+					 ok ? "ECRITE" : "ECHEC", (double)scale, (double)extent, (double)t);
 	}
 
 	// Un tracé de courbes : `nbCurves` séries de `n` valeurs, axes et zéro.
-	void CurvesImage(const char *name, const float32 *series, uint32 nbCurves, uint32 n, float32 ymin,
-					  float32 ymax, const char *legend) {
+	void CurvesImage(const char *name, const float32 *series, uint32 nbCurves, uint32 n, float32 ymin, float32 ymax,
+					 const char *legend) {
 		if (gImageDir == nullptr || n < 2u)
 			return;
 		const uint32 W = 900u, H = 380u;
@@ -243,15 +241,15 @@ namespace {
 		std::snprintf(path, sizeof(path), "%s/%s", gImageDir, name);
 		const bool ok = WriteBMP(path, px, W, H);
 		std::free(px);
-		std::fprintf(stderr, "     image %-28s %s  [%s]  y dans [%.3f ; %.3f]\n", name,
-					 ok ? "ECRITE" : "ECHEC", legend, (double)ymin, (double)ymax);
+		std::fprintf(stderr, "     image %-28s %s  [%s]  y dans [%.3f ; %.3f]\n", name, ok ? "ECRITE" : "ECHEC", legend,
+					 (double)ymin, (double)ymax);
 	}
 
 	// UNE COUPE le long de z = 0 : deux profils superposes, AVANT (sans corps) et
 	// APRES (avec). C'est la forme la plus lisible du « ca creuse » : une vue de
 	// dessus montre une tache, une coupe montre un CREUX.
-	void ImageProfil(const char *name, const NkWaterParams &swell, const NkWaterDisturbance *field,
-					 float32 t, float32 extent, float32 scale) {
+	void ImageProfil(const char *name, const NkWaterParams &swell, const NkWaterDisturbance *field, float32 t,
+					 float32 extent, float32 scale) {
 		if (gImageDir == nullptr)
 			return;
 		const uint32 n = 900u;
@@ -260,11 +258,11 @@ namespace {
 			return;
 		for (uint32 i = 0; i < n; ++i) {
 			const float32 x = -extent * 0.5f + extent * ((float32)i + 0.5f) / (float32)n;
-			series[i] = NkWaterHeight(swell, x, 0.f, t);					// AVANT
+			series[i] = NkWaterHeight(swell, x, 0.f, t);				  // AVANT
 			series[n + i] = NkWaterHeight(swell, x, 0.f, t, -1.f, field); // APRES
 		}
 		CurvesImage(name, series, 2u, n, -1.3f * scale, 0.5f * scale,
-					 "petrole = sans le corps (plat), orange = avec le corps");
+					"petrole = sans le corps (plat), orange = avec le corps");
 		std::free(series);
 	}
 
@@ -280,15 +278,13 @@ namespace {
 		const NkWaterPoint a = NkWaterEval(h, 1.3f, -0.7f, 2.5f);
 		const NkWaterPoint b = NkWaterEval(h, 1.3f, -0.7f, 2.5f);
 		const uint32 zero = BitsDiff(a, b);
-		std::fprintf(stderr, "     compteur sur deux evaluations IDENTIQUES : %u champs differents\n",
-					 zero);
+		std::fprintf(stderr, "     compteur sur deux evaluations IDENTIQUES : %u champs differents\n", zero);
 		ECHECK(zero == 0u, "(i1) LE ZERO DU COMPTEUR : deux evaluations identiques -> 0 difference");
 
 		// (i2) ET SUR DU NON-ZERO. Un compteur qui rend toujours 0 passerait (i1).
 		const NkWaterPoint c = NkWaterEval(h, 1.3f, -0.7f, 2.5f + 0.001f);
 		const uint32 nz = BitsDiff(a, c);
-		std::fprintf(stderr, "     compteur sur deux instants distants de 1 ms  : %u champs differents\n",
-					 nz);
+		std::fprintf(stderr, "     compteur sur deux instants distants de 1 ms  : %u champs differents\n", nz);
 		ECHECK(nz > 0u, "(i2) LE COMPTEUR MORD : deux instants differents -> au moins une difference");
 
 		// (i3) LE VOLUME IMMERGE CONTRE UNE QUADRATURE INDEPENDANTE. On ne compare
@@ -318,8 +314,8 @@ namespace {
 			const float32 v0 = NkSphereVolumeBelow(r, -r);
 			const float32 v1 = NkSphereVolumeBelow(r, r);
 			const float32 expected = 4.f / 3.f * 3.1415926535f * r * r * r;
-			std::fprintf(stderr, "     V(c=-r) = %.9f (attendu 0)   V(c=+r) = %.9f (attendu %.9f)\n",
-						 (double)v0, (double)v1, (double)expected);
+			std::fprintf(stderr, "     V(c=-r) = %.9f (attendu 0)   V(c=+r) = %.9f (attendu %.9f)\n", (double)v0,
+						 (double)v1, (double)expected);
 			ECHECK(v0 == 0.f && NkFabs(v1 - expected) < 1e-6f,
 				   "(i4) les deux bornes du volume : affleurement 0, sphere noyee 4 pi r^3 / 3");
 		}
@@ -329,8 +325,7 @@ namespace {
 		{
 			const float32 r = 0.5f;
 			const float32 m = NkSphereMomentBelow(r, r);
-			std::fprintf(stderr, "     moment de la sphere entierement immergee : %.9e (attendu 0)\n",
-						 (double)m);
+			std::fprintf(stderr, "     moment de la sphere entierement immergee : %.9e (attendu 0)\n", (double)m);
 			ECHECK(m == 0.f, "(i5) sphere noyee -> moment nul -> carene AU centre");
 		}
 
@@ -345,8 +340,7 @@ namespace {
 				if (NkFabs(y) > worst)
 					worst = NkFabs(y);
 			}
-			std::fprintf(stderr, "     mer calme, 500 points et 500 instants : |y| max = %.9e\n",
-						 (double)worst);
+			std::fprintf(stderr, "     mer calme, 500 points et 500 instants : |y| max = %.9e\n", (double)worst);
 			ECHECK(worst == 0.f, "(i6) la mer calme du banc est plate A ZERO EXACT, pas 'presque'");
 		}
 	}
@@ -367,9 +361,8 @@ namespace {
 			float32 mass = 1.f;
 	};
 
-	void FloatStep(Float &f, const NkBuoyancyParams &bp, const NkWaterParams &swell,
-					 const NkWaterDisturbance *field, float32 t, float32 dt,
-					 uint32 exclude = 0u) {
+	void FloatStep(Float &f, const NkBuoyancyParams &bp, const NkWaterParams &swell, const NkWaterDisturbance *field,
+				   float32 t, float32 dt, uint32 exclude = 0u) {
 		const NkBuoyancyResult r =
 			NkBuoyancySphere(bp, swell, f.position, f.radius, f.velocity, t, field, 0.f, exclude);
 		const NkVec3f weight = {0.f, -f.mass * bp.gravity, 0.f};
@@ -383,7 +376,7 @@ namespace {
 
 		const float32 radius = 0.5f;
 		const float32 waterDensity = (gMutation == 3) ? 0.f : 1000.f; // MUTATION 3 : plus de poussee
-		const float32 bodyDensity = 400.f;						   // moins dense que l'eau -> il flotte
+		const float32 bodyDensity = 400.f;							  // moins dense que l'eau -> il flotte
 		const float32 vTotal = 4.f / 3.f * 3.1415926535f * radius * radius * radius;
 		const float32 mass = bodyDensity * vTotal;
 
@@ -418,9 +411,9 @@ namespace {
 					 "       -> raideur k = rho g pi a^2 = %.1f N/m ; omega0 = %.4f rad/s "
 					 "(periode propre %.4f s)\n"
 					 "       -> zeta = %.3f -> lambda = 2 zeta sqrt(k m) = %.2f N.s/m\n",
-					 (double)radius, (double)bodyDensity, (double)mass, (double)vTotal,
-					 (double)vExpected, (double)cEq, (double)yEq, (double)aFlow, (double)stiffness,
-					 (double)omega0, (double)(6.2831853f / omega0), (double)zeta, (double)lambda);
+					 (double)radius, (double)bodyDensity, (double)mass, (double)vTotal, (double)vExpected, (double)cEq,
+					 (double)yEq, (double)aFlow, (double)stiffness, (double)omega0, (double)(6.2831853f / omega0),
+					 (double)zeta, (double)lambda);
 
 		NkBuoyancyParams bp;
 		bp.waterDensity = waterDensity;
@@ -448,13 +441,11 @@ namespace {
 			std::fprintf(stderr,
 						 "     lache a y = +2,000 m ; apres %u pas (%.1f s) : y = %.6f m "
 						 "(attendu %.6f), ecart %.3e m ; point le plus bas %.4f m\n",
-						 step, (double)(dt * (float32)step), (double)f.position.y, (double)yEq,
-						 (double)gap, (double)lowest);
-			ECHECK(gap < 1e-3f,
-				   "(f1) un corps moins dense REMONTE et se stabilise a l'enfoncement d'Archimede");
-			ECHECK(lowest < yEq,
-				   "(f1b) il a bien PLONGE sous son equilibre avant d'y revenir (ce n'est pas un "
-				   "corps pose a la main sur sa reponse)");
+						 step, (double)(dt * (float32)step), (double)f.position.y, (double)yEq, (double)gap,
+						 (double)lowest);
+			ECHECK(gap < 1e-3f, "(f1) un corps moins dense REMONTE et se stabilise a l'enfoncement d'Archimede");
+			ECHECK(lowest < yEq, "(f1b) il a bien PLONGE sous son equilibre avant d'y revenir (ce n'est pas un "
+								 "corps pose a la main sur sa reponse)");
 		}
 
 		// ── (f1n) LE NEGATIF : UN CORPS PLUS DENSE COULE ─────────────────────
@@ -462,9 +453,8 @@ namespace {
 			const float32 heavyMass = 2000.f * vTotal;
 			float32 dummy = 0.f;
 			const bool hasEquilibrium = NkBuoyancyEquilibriumSphere(radius, heavyMass, 1000.f, dummy);
-			ECHECK(!hasEquilibrium,
-				   "(f1n-a) plus dense que l'eau : la recherche d'equilibre REFUSE au lieu d'en "
-				   "inventer un");
+			ECHECK(!hasEquilibrium, "(f1n-a) plus dense que l'eau : la recherche d'equilibre REFUSE au lieu d'en "
+									"inventer un");
 
 			Float f;
 			f.radius = radius;
@@ -505,8 +495,7 @@ namespace {
 			const float32 period = 6.2831853f / omega;
 			const float32 rr = omega / omega0;
 			const float32 num = rr * NkSqrt(rr * rr + 4.f * zeta * zeta);
-			const float32 den =
-				NkSqrt((1.f - rr * rr) * (1.f - rr * rr) + 4.f * zeta * zeta * rr * rr);
+			const float32 den = NkSqrt((1.f - rr * rr) * (1.f - rr * rr) + 4.f * zeta * zeta * rr * rr);
 			const float32 boundLinear = amplitude * num / den;
 			// La marge : le modele lineaire suppose une raideur CONSTANTE, or le
 			// volume de calotte est cubique en enfoncement. Le facteur est DIT, pas
@@ -518,8 +507,8 @@ namespace {
 						 "     ATTENDU AVANT MESURE : r = omega/omega0 = %.4f ; ecart <= A r "
 						 "sqrt(r^2+4z^2)/sqrt((1-r^2)^2+4z^2r^2) = %.5f m ; borne retenue "
 						 "(x1,5 pour la non-linearite) = %.5f m\n",
-						 (double)amplitude, (double)length, (double)waveSpeed, (double)omega,
-						 (double)period, (double)rr, (double)boundLinear, (double)bound);
+						 (double)amplitude, (double)length, (double)waveSpeed, (double)omega, (double)period,
+						 (double)rr, (double)boundLinear, (double)bound);
 
 			Float f;
 			f.radius = radius;
@@ -567,9 +556,8 @@ namespace {
 				   "(f2b) et il la suit VRAIMENT : son amplitude depasse la moitie de celle de la "
 				   "houle (un corps immobile passerait (f2) si la borne etait large)");
 			if (curves != nullptr) {
-				CurvesImage("eau_07_flotteur_suit_la_houle.bmp", curves, 2u, written,
-							 -amplitude * 1.6f, amplitude * 1.6f,
-							 "petrole = surface de l eau, orange = flotteur (moins son tirant d eau)");
+				CurvesImage("eau_07_flotteur_suit_la_houle.bmp", curves, 2u, written, -amplitude * 1.6f,
+							amplitude * 1.6f, "petrole = surface de l eau, orange = flotteur (moins son tirant d eau)");
 				std::free(curves);
 			}
 
@@ -599,13 +587,11 @@ namespace {
 						 "     CONTRE-EPREUVE eau calme : surface a 0 AU BIT sur %u pas = %s ; "
 						 "excursion du corps %.3e m\n",
 						 nStep, surfaceBitExact ? "oui" : "NON", (double)excursion);
-			ECHECK(surfaceBitExact,
-				   "(f2n-a) eau calme : la surface que le corps suivrait vaut ZERO AU BIT a chaque "
-				   "pas");
-			ECHECK(excursion < 1e-4f,
-				   "(f2n-b) eau calme : le corps reste a une hauteur constante (a 1e-4 m ; PAS au "
-				   "bit, et c'est dit : la force nette a l'equilibre n'est pas exactement nulle en "
-				   "flottant)");
+			ECHECK(surfaceBitExact, "(f2n-a) eau calme : la surface que le corps suivrait vaut ZERO AU BIT a chaque "
+									"pas");
+			ECHECK(excursion < 1e-4f, "(f2n-b) eau calme : le corps reste a une hauteur constante (a 1e-4 m ; PAS au "
+									  "bit, et c'est dit : la force nette a l'equilibre n'est pas exactement nulle en "
+									  "flottant)");
 		}
 
 		// ── (f3) UN CORPS NE S'ENFONCE PAS DANS SON PROPRE CREUX ──────────────
@@ -654,8 +640,7 @@ namespace {
 						 "     carene du corps lui-meme : R = %.4f m, creux au centre %.6f m\n"
 						 "     AVEC exclusion  : y = %.6f m (attendu %.6f, l'equilibre de (f1))\n"
 						 "     SANS exclusion  : y = %.6f m -- il s'enfonce dans son propre creux\n",
-						 (double)R, (double)aCenter, (double)f.position.y, (double)yEq,
-						 (double)g.position.y);
+						 (double)R, (double)aCenter, (double)f.position.y, (double)yEq, (double)g.position.y);
 			ECHECK(NkFabs(f.position.y - yEq) < 1e-3f,
 				   "(f3) un corps EXCLU de sa propre perturbation flotte a l'equilibre d'Archimede, "
 				   "exactement comme s'il ne creusait rien");
@@ -730,8 +715,7 @@ namespace {
 					}
 				}
 				const float64 expected = gMutation == 1 ? 0.0 : -(float64)vMoved;
-				const float64 err = expected != 0.0 ? NkFabs(integral - expected) / NkFabs(expected)
-												   : NkFabs(integral);
+				const float64 err = expected != 0.0 ? NkFabs(integral - expected) / NkFabs(expected) : NkFabs(integral);
 				std::fprintf(stderr,
 							 "     quadrature %ux%u sur [-2R, 2R] : integrale du creux = %.8f m3, "
 							 "attendu -V = %.8f m3, ecart relatif %.3e\n",
@@ -779,11 +763,9 @@ namespace {
 						 "       perturbation VIDE            : %u champs differents\n"
 						 "       source a 1000 m (hors support): %u champs differents\n",
 						 points, points * 17u, emptyDiff, farDiff);
-			ECHECK(emptyDiff == 0u,
-				   "(p1n-a) NEGATIF CAPITAL : sans aucun corps, la surface vaut la valeur "
-				   "ANALYTIQUE AU BIT");
-			ECHECK(farDiff == 0u,
-				   "(p1n-b) et une source HORS de son support compact ne fuit pas d'un seul ULP");
+			ECHECK(emptyDiff == 0u, "(p1n-a) NEGATIF CAPITAL : sans aucun corps, la surface vaut la valeur "
+									"ANALYTIQUE AU BIT");
+			ECHECK(farDiff == 0u, "(p1n-b) et une source HORS de son support compact ne fuit pas d'un seul ULP");
 			ECHECK(empty.Count() == 0u && empty.Dropped() == 0u && empty.ShedTotal() == 0u,
 				   "(p1n-c) le ZERO des compteurs de l'etat : une perturbation neuve est vide et "
 				   "le dit");
@@ -820,14 +802,12 @@ namespace {
 						 "     corps a %.1f m/s de x=-10 a x=%.2f (t = %.3f s) : %u rides lachees, "
 						 "%u encore vivantes, %u eteintes, %u perdues\n"
 						 "     AMONT (x+2) = %.9f m   |   AVAL (x-2) = %.9f m\n",
-						 (double)velocity, (double)x, (double)t, released, field.Count(),
-						 field.PrunedTotal(), field.Dropped(), (double)upstream, (double)downstream);
-			ECHECK(upstream == 0.f,
-				   "(p2a) DEVANT le corps, a 2 m (hors du support de sa carene), la surface est "
-				   "intacte A ZERO EXACT");
+						 (double)velocity, (double)x, (double)t, released, field.Count(), field.PrunedTotal(),
+						 field.Dropped(), (double)upstream, (double)downstream);
+			ECHECK(upstream == 0.f, "(p2a) DEVANT le corps, a 2 m (hors du support de sa carene), la surface est "
+									"intacte A ZERO EXACT");
 			ECHECK(downstream < 0.f, "(p2b) DERRIERE lui, a la MEME distance, l'eau est CREUSEE : la trace");
-			ECHECK(released > 0u && field.Count() > 0u,
-				   "(p2c) des rides ont vraiment ete lachees, et il en reste");
+			ECHECK(released > 0u && field.Count() > 0u, "(p2c) des rides ont vraiment ete lachees, et il en reste");
 			// ── (p2d) LE VOLUME TOTAL DEPLACE, ET CE QU'IL A TROUVE ─────────────
 			// PREMIERE VERSION DE CE TEMOIN, ET ELLE ETAIT MAL POSEE : j'avais
 			// exige que le creux le plus PROFOND de la trace ne depasse pas celui
@@ -880,9 +860,9 @@ namespace {
 							 "la trace vaut %.6f m contre %.6f m pour la carene seule -- juste "
 							 "sous le corps, la carene et la ride qu'il vient de lacher se "
 							 "superposent, et rien ne l'interdit)\n",
-							 (double)expectedTotal, (double)(expectedTotal / vMoved), NX, NZ,
-							 (double)(x1 - x0), (double)(2.f * zHalf), (double)measure,
-							 (double)(measure / vMoved), (double)worstTrough, (double)aCenter);
+							 (double)expectedTotal, (double)(expectedTotal / vMoved), NX, NZ, (double)(x1 - x0),
+							 (double)(2.f * zHalf), (double)measure, (double)(measure / vMoved), (double)worstTrough,
+							 (double)aCenter);
 				ECHECK(measure > 0.5f * expectedTotal && measure < 2.f * expectedTotal,
 					   "(p2d) le VOLUME TOTAL deplace par la trace reste de l'ordre derive : la "
 					   "meme eau n'est pas deplacee N fois");
@@ -916,8 +896,7 @@ namespace {
 						 "     CONTRE-EPREUVE corps IMMOBILE, 600 pas : %u rides lachees ; "
 						 "amont(+1) = %.9f, aval(-1) = %.9f, egaux au bit = %s\n",
 						 field.ShedTotal(), (double)upstream, (double)downstream, bitEqual ? "oui" : "NON");
-			ECHECK(field.ShedTotal() == 0u,
-				   "(p2n-a) un corps qui ne bouge pas ne lache AUCUNE ride");
+			ECHECK(field.ShedTotal() == 0u, "(p2n-a) un corps qui ne bouge pas ne lache AUCUNE ride");
 			ECHECK(bitEqual && upstream != 0.f,
 				   "(p2n-b) amont et aval sont EGAUX AU BIT (et non nuls : on mesure bien quelque "
 				   "chose)");
@@ -933,8 +912,7 @@ namespace {
 			field.Shed(NkVec2f{0.f, 0.f}, R, vMoved, 0.f, tau, 0.f); // spread = 0 : loi PURE
 			const float32 h0 = field.Height(0.f, 0.f, 0.f);
 			bool holdLaw = true;
-			std::fprintf(stderr, "     ride lachee a t=0, amortissement %.3f /s, sans etalement :\n",
-						 (double)tau);
+			std::fprintf(stderr, "     ride lachee a t=0, amortissement %.3f /s, sans etalement :\n", (double)tau);
 			for (uint32 k = 1; k <= 4u; ++k) {
 				const float32 age = (float32)k;
 				const float32 h = field.Height(0.f, 0.f, age);
@@ -943,8 +921,8 @@ namespace {
 				const float32 err = NkFabs(measure - expected);
 				if (err > 1e-5f)
 					holdLaw = false;
-				std::fprintf(stderr, "       age %.0f s : rapport mesure %.6f, attendu %.6f, ecart %.2e\n",
-							 (double)age, (double)measure, (double)expected, (double)err);
+				std::fprintf(stderr, "       age %.0f s : rapport mesure %.6f, attendu %.6f, ecart %.2e\n", (double)age,
+							 (double)measure, (double)expected, (double)err);
 			}
 			if (gMutation == 2) {
 				ECHECK(!holdLaw || NkFabs(field.Height(0.f, 0.f, 4.f) / h0 - 1.f) < 1e-7f,
@@ -952,7 +930,7 @@ namespace {
 					   "critere de (p3) ne mesurerait plus rien)");
 			} else {
 				ECHECK(holdLaw, "(p3) la perturbation S'AMORTIT selon exp(-damping * age), la loi "
-								 "ecrite AVANT");
+								"ecrite AVANT");
 			}
 
 			// (p3n) LE NEGATIF : amortissement nul -> rapport 1,0 AU BIT.
@@ -1005,8 +983,7 @@ namespace {
 							 "ecart %.2e\n",
 							 (double)age, (double)Rage, integral, -(double)vMoved, err);
 			}
-			ECHECK(conserve,
-				   "(p3b) une ride qui s'etale DILUE son creux sans en creer : son volume reste -V");
+			ECHECK(conserve, "(p3b) une ride qui s'etale DILUE son creux sans en creer : son volume reste -V");
 		}
 
 		// ── (p4) LA FILE DIT CE QU'ELLE PERD ─────────────────────────────────
@@ -1043,48 +1020,46 @@ namespace {
 		std::FILE *f = std::fopen(path, "wb");
 		if (f == nullptr)
 			return;
-		std::fprintf(
-			f,
-			"# Les corps et l'eau s'influencent — les images (2026-09-14)\n\n"
-			"AUTEUR : TEUGUIA TADJUIDJE Rodolf Sederis — Rihen\n\n"
-			"Rendus **CPU**, sans fenetre ni device, produits par\n"
-			"`NKPhysics_Tests` (`test_water_coupling.cpp`). Ce ne sont PAS des captures du\n"
-			"moteur : elles montrent la SURFACE telle que `NkWaterEval` la rend, donc\n"
-			"exactement ce que le producteur de maillage recevra. Elles ne prouvent rien\n"
-			"sur le rendu GPU, l'eclairage, ni les nuanceurs.\n\n"
-			"Palette : **petrole #0A555F = creux**, blanc = repos, **orange #F79A28 =\n"
-			"bosse**. L'echelle est ecrite dans le journal du banc, et les images d'une\n"
-			"meme serie la PARTAGENT — sans quoi « avant » et « apres » se ressemblent au\n"
-			"lieu de se comparer.\n\n"
-			"| image | ce qu'elle prouve | ce qu'elle ne prouve pas |\n"
-			"|---|---|---|\n"
-			"| `eau_01_calme_sans_corps.bmp` | la mer calme est **uniformement au repos** "
-			"— c'est le ZERO de l'instrument, a regarder AVANT les autres | rien d'autre : "
-			"une image plate ne dit pas que le code marche |\n"
-			"| `eau_02_calme_corps_pose.bmp` | le corps **pose** creuse un bassin autour de "
-			"lui (tache petrole) : moitie B, cas statique | que le creux ait la bonne forme "
-			"physique — le temoin (p1c) verifie son VOLUME, pas sa silhouette |\n"
-			"| `eau_03_calme_sillage.bmp` | le corps **en mouvement** laisse une trace "
-			"DERRIERE lui et rien devant : moitie B, cas dynamique | que ce soit un sillage "
-			"de Kelvin — les rides sont ISOTROPES, le cone a 19deg28' n'est pas modelise |\n"
-			"| `eau_06_profil_avant_apres.bmp` | LA COUPE le long de z=0 : **petrole = sans "
-			"le corps** (parfaitement plat), **orange = avec**. C'est la lecture la plus "
-			"directe du creux | la forme exacte du bassin reel autour d'une carene |\n"
-			"| `eau_04_houle_seule.bmp` | la houle de Gerstner **seule**, inchangee | — |\n"
-			"| `eau_05_houle_et_sillage.bmp` | la trace **s'ajoute** a la houle sans la "
-			"remplacer : compare-la a la 04, meme echelle, meme instant | que la trace "
-			"interagisse avec la houle (elle ne le fait pas : c'est une somme) |\n"
-			"| `eau_07_flotteur_suit_la_houle.bmp` | moitie A : **petrole = la surface**, "
-			"**orange = le flotteur MOINS son tirant d'eau d'equilibre** (sans cette "
-			"soustraction les deux courbes seraient decalees d'une constante et l'oeil "
-			"lirait un ecart la ou il n'y a qu'un enfoncement). Elles montent et "
-			"descendent ensemble, avec le retard et le leger depassement d'un oscillateur "
-			"excite par sa base | que le retard soit exact — le temoin (f2) le BORNE, "
-			"borne ecrite AVANT la mesure ; l'image, elle, le MONTRE |\n\n"
-			"⚠️ **Ce qui manque encore, et qui est nomme** : aucune de ces images ne sort "
-			"du chemin GPU. Le branchement au producteur de maillage (`NkWaterMeshBuilder`)\n"
-			"et a la sonde ocean de `Demo3D` est l'etape suivante ; tant qu'elle n'est pas\n"
-			"faite, l'eau que Rodolf voit a l'ecran ne porte pas encore ces creux.\n");
+		std::fprintf(f, "# Les corps et l'eau s'influencent — les images (2026-09-14)\n\n"
+						"AUTEUR : TEUGUIA TADJUIDJE Rodolf Sederis — Rihen\n\n"
+						"Rendus **CPU**, sans fenetre ni device, produits par\n"
+						"`NKPhysics_Tests` (`test_water_coupling.cpp`). Ce ne sont PAS des captures du\n"
+						"moteur : elles montrent la SURFACE telle que `NkWaterEval` la rend, donc\n"
+						"exactement ce que le producteur de maillage recevra. Elles ne prouvent rien\n"
+						"sur le rendu GPU, l'eclairage, ni les nuanceurs.\n\n"
+						"Palette : **petrole #0A555F = creux**, blanc = repos, **orange #F79A28 =\n"
+						"bosse**. L'echelle est ecrite dans le journal du banc, et les images d'une\n"
+						"meme serie la PARTAGENT — sans quoi « avant » et « apres » se ressemblent au\n"
+						"lieu de se comparer.\n\n"
+						"| image | ce qu'elle prouve | ce qu'elle ne prouve pas |\n"
+						"|---|---|---|\n"
+						"| `eau_01_calme_sans_corps.bmp` | la mer calme est **uniformement au repos** "
+						"— c'est le ZERO de l'instrument, a regarder AVANT les autres | rien d'autre : "
+						"une image plate ne dit pas que le code marche |\n"
+						"| `eau_02_calme_corps_pose.bmp` | le corps **pose** creuse un bassin autour de "
+						"lui (tache petrole) : moitie B, cas statique | que le creux ait la bonne forme "
+						"physique — le temoin (p1c) verifie son VOLUME, pas sa silhouette |\n"
+						"| `eau_03_calme_sillage.bmp` | le corps **en mouvement** laisse une trace "
+						"DERRIERE lui et rien devant : moitie B, cas dynamique | que ce soit un sillage "
+						"de Kelvin — les rides sont ISOTROPES, le cone a 19deg28' n'est pas modelise |\n"
+						"| `eau_06_profil_avant_apres.bmp` | LA COUPE le long de z=0 : **petrole = sans "
+						"le corps** (parfaitement plat), **orange = avec**. C'est la lecture la plus "
+						"directe du creux | la forme exacte du bassin reel autour d'une carene |\n"
+						"| `eau_04_houle_seule.bmp` | la houle de Gerstner **seule**, inchangee | — |\n"
+						"| `eau_05_houle_et_sillage.bmp` | la trace **s'ajoute** a la houle sans la "
+						"remplacer : compare-la a la 04, meme echelle, meme instant | que la trace "
+						"interagisse avec la houle (elle ne le fait pas : c'est une somme) |\n"
+						"| `eau_07_flotteur_suit_la_houle.bmp` | moitie A : **petrole = la surface**, "
+						"**orange = le flotteur MOINS son tirant d'eau d'equilibre** (sans cette "
+						"soustraction les deux courbes seraient decalees d'une constante et l'oeil "
+						"lirait un ecart la ou il n'y a qu'un enfoncement). Elles montent et "
+						"descendent ensemble, avec le retard et le leger depassement d'un oscillateur "
+						"excite par sa base | que le retard soit exact — le temoin (f2) le BORNE, "
+						"borne ecrite AVANT la mesure ; l'image, elle, le MONTRE |\n\n"
+						"⚠️ **Ce qui manque encore, et qui est nomme** : aucune de ces images ne sort "
+						"du chemin GPU. Le branchement au producteur de maillage (`NkWaterMeshBuilder`)\n"
+						"et a la sonde ocean de `Demo3D` est l'etape suivante ; tant qu'elle n'est pas\n"
+						"faite, l'eau que Rodolf voit a l'ecran ne porte pas encore ces creux.\n");
 		std::fclose(f);
 		std::fprintf(stderr, "     LISEZMOI.md ecrit dans %s\n", gImageDir);
 	}

@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // test_road.cpp — la route dégradée, sentie par la voiture (16/11/2026).
 // RECONSTRUCTION_3D_VIDEO.md §7. Appelé depuis le main() de test_physics.cpp,
@@ -93,6 +95,7 @@ namespace {
 			gReport->Infof(fmt, static_cast<A &&>(a)...);
 		logger.Infof(fmt, static_cast<A &&>(a)...);
 	}
+
 	void Check(bool ok, const char *msg) {
 		if (ok) {
 			++*gPass;
@@ -102,9 +105,18 @@ namespace {
 			Say("  [FAIL] %s", msg);
 		}
 	}
-	inline float32 Cl(float32 x, float32 a, float32 b) { return x < a ? a : (x > b ? b : x); }
-	inline float32 Ab(float32 x) { return x < 0.f ? -x : x; }
-	inline float32 Mx(float32 a, float32 b) { return a > b ? a : b; }
+
+	inline float32 Cl(float32 x, float32 a, float32 b) {
+		return x < a ? a : (x > b ? b : x);
+	}
+
+	inline float32 Ab(float32 x) {
+		return x < 0.f ? -x : x;
+	}
+
+	inline float32 Mx(float32 a, float32 b) {
+		return a > b ? a : b;
+	}
 
 	constexpr float32 kH = 1.f / 60.f;
 
@@ -124,16 +136,21 @@ namespace {
 		car->AddWheel({0.8f, -0.5f, -1.3f}, NkWheel::kPowered);
 		return car;
 	}
+
 	// Place la caisse (et l'arrête) avant le premier pas.
 	void Set(NkPhysicsWorld &world, NkVehicle &car, float32 z) {
 		NkRigidBody *b = world.GetBody(car.Chassis());
 		b->position = {0.f, 1.15f, z};
 	}
+
 	float32 AnchorY(NkPhysicsWorld &world, const NkVehicle &car, uint32 i) {
 		const NkRigidBody *b = world.GetBody(car.Chassis());
 		return (b->position + b->orientation * car.Wheel(i).localPos).y;
 	}
-	float32 CourseX(const NkVehicle &car, uint32 i) { return car.Wheel(i).compression * car.Tuning().restLength; }
+
+	float32 CourseX(const NkVehicle &car, uint32 i) {
+		return car.Wheel(i).compression * car.Tuning().restLength;
+	}
 
 	// Régulateur de vitesse + maintien sur la ligne x = 0 (point visé 4 m devant).
 	// Le signe du braquage vient de `Right()`, comme dans NkVehicle : pas de
@@ -165,6 +182,7 @@ namespace {
 			float32 fsum = 0.f, mRoll = 0.f, mPitch = 0.f, vLin = 0.f, vAng = 0.f;
 			float32 lat[4] = {0.f, 0.f, 0.f, 0.f}; // glissement latéral résiduel (m/s)
 	};
+
 	Rest Statique(const NkRoadSurface *road) {
 		Rest r;
 		NkPhysicsWorld world;
@@ -215,23 +233,23 @@ namespace {
 		for (uint32 i = 0; i < 4u; ++i)
 			dx[i] = meas.x[i] - ref.x[i];
 		const float32 roll = (meas.ya[0] - meas.ya[1]) - (ref.ya[0] - ref.ya[1]);
-		Say("  relief lu : %.2f %.2f %.2f %.2f mm | derive laterale %.2f mm", meas.off[0] * 1e3f,
-			 meas.off[1] * 1e3f, meas.off[2] * 1e3f, meas.off[3] * 1e3f, (meas.cx - ref.cx) * 1e3f);
+		Say("  relief lu : %.2f %.2f %.2f %.2f mm | derive laterale %.2f mm", meas.off[0] * 1e3f, meas.off[1] * 1e3f,
+			meas.off[2] * 1e3f, meas.off[3] * 1e3f, (meas.cx - ref.cx) * 1e3f);
 		Say("  dx (mm) : roue0 %+.3f roue1 %+.3f roue2 %+.3f roue3 %+.3f (predit +7,5 -7,5 -7,5 +7,5)", dx[0] * 1e3f,
-			 dx[1] * 1e3f, dx[2] * 1e3f, dx[3] * 1e3f);
+			dx[1] * 1e3f, dx[2] * 1e3f, dx[3] * 1e3f);
 		Say("  roulis d(y0 - y1) = %+.3f mm (predit +15)", roll * 1e3f);
 		Say("  equilibre (ref | marche) : sum Fs %.1f | %.1f N ; moment roulis %.2f | %.2f N.m ; tangage %.2f | %.2f "
-			 "N.m ; |v| %.5f | %.5f ; |w| %.5f | %.5f",
-			 ref.fsum, meas.fsum, ref.mRoll, meas.mRoll, ref.mPitch, meas.mPitch, ref.vLin, meas.vLin, ref.vAng,
-			 meas.vAng);
+			"N.m ; |v| %.5f | %.5f ; |w| %.5f | %.5f",
+			ref.fsum, meas.fsum, ref.mRoll, meas.mRoll, ref.mPitch, meas.mPitch, ref.vLin, meas.vLin, ref.vAng,
+			meas.vAng);
 		Check(Ab(meas.off[0] - 0.03f) <= 0.0005f && Ab(meas.off[1]) <= 0.0005f && Ab(meas.off[2]) <= 0.0005f &&
-					 Ab(meas.off[3]) <= 0.0005f,
-				 "A0 condition : la roue 0 lit 30 mm, les autres 0");
+				  Ab(meas.off[3]) <= 0.0005f,
+			  "A0 condition : la roue 0 lit 30 mm, les autres 0");
 		// Les fourchettes d'AVANT la mesure, gardées imprimées (sans verdict) : voir l'en-tête.
 		const bool oldA1 = dx[0] >= 0.006f && dx[0] <= 0.009f;
 		const bool oldA3 = roll >= 0.012f && roll <= 0.018f;
 		Say("  anciennes fourchettes (sans le pendule) : A1 %s, A3 %s", oldA1 ? "dedans" : "dehors",
-			 oldA3 ? "dedans" : "dehors");
+			oldA3 ? "dedans" : "dehors");
 		// La prédiction complète, calculée depuis k, m, h et les ancres — rien d'ajusté.
 		const float32 d = 0.03f, W = 1200.f * 9.81f, h = ref.cy, a = 0.8f, bb = 1.3f;
 		const float32 Ar = 1.f / (1.f - W * h / (4.f * ref.k * a * a));
@@ -241,24 +259,27 @@ namespace {
 								 q * (-(Ar - 1.f) + (At - 1.f) - 1.f), q * ((Ar - 1.f) + (At - 1.f) + 1.f)};
 		const float32 predRoll = 0.5f * d * Ar;
 		Say("  prediction complete (A_roulis %.4f, A_tangage %.4f, h %.4f m, k %.1f N/m) : %.3f %.3f %.3f %.3f mm, "
-			 "roulis %.3f mm",
-			 Ar, At, h, ref.k, pred[0] * 1e3f, pred[1] * 1e3f, pred[2] * 1e3f, pred[3] * 1e3f, predRoll * 1e3f);
+			"roulis %.3f mm",
+			Ar, At, h, ref.k, pred[0] * 1e3f, pred[1] * 1e3f, pred[2] * 1e3f, pred[3] * 1e3f, predRoll * 1e3f);
 		bool a12 = true;
 		for (uint32 i = 0; i < 4u; ++i)
 			a12 = a12 && Ab(dx[i] - pred[i]) <= 0.0005f;
-		Check(Ab(dx[0] - pred[0]) <= 0.0005f && dx[0] > 0.f, "A1 roue 0 : sa suspension s'ecrase (prediction +-0,5 mm)");
+		Check(Ab(dx[0] - pred[0]) <= 0.0005f && dx[0] > 0.f,
+			  "A1 roue 0 : sa suspension s'ecrase (prediction +-0,5 mm)");
 		Check(a12, "A2 les quatre roues suivent la loi statique (gauchissement + pendule, +-0,5 mm)");
 		Check(Ab(roll - predRoll) <= 0.0005f && roll > 0.f, "A3 la caisse penche du bon cote (+-0,5 mm)");
 	}
 
 	// ── (B) ─────────────────────────────────────────────────────────────────
 	constexpr int kNB = 150;
+
 	struct Series {
 			float32 x[kNB][4];
 			float32 ya[kNB][4];
 			float32 off0[kNB];
 			float32 v[kNB];
 	};
+
 	void Roll5(const NkRoadSurface *road, Series &s) {
 		NkPhysicsWorld world;
 		NkVehicle *car = Factory(world);
@@ -280,6 +301,7 @@ namespace {
 		}
 		delete car;
 	}
+
 	// pic de Δx de la roue i sur [a, b] (images), base = moyenne de [a0, a)
 	float32 PeakDelta(const Series &s, uint32 i, int base0, int a, int b, bool absolute) {
 		float32 m = 0.f;
@@ -293,6 +315,7 @@ namespace {
 		}
 		return peak;
 	}
+
 	float32 MeanRoll(const Series &s, int base0, int a, int b0, int b1) {
 		float32 m = 0.f;
 		for (int f = base0; f < a; ++f)
@@ -325,7 +348,7 @@ namespace {
 				break;
 			}
 		Say("  condition : relief sous la file droite (x=+0,8) = %.2f mm ; t0 = image %d",
-			 band.SampleRelief(0.8f, 5.f) * 1e3f, t0);
+			band.SampleRelief(0.8f, 5.f) * 1e3f, t0);
 		if (t0 < 12 || t0 + 24 >= kNB) {
 			Check(false, "B condition : la roue 0 atteint la bande dans la fenetre");
 			return;
@@ -339,13 +362,13 @@ namespace {
 			peakOthers = Mx(peakOthers, peakI[i]);
 		}
 		Say("  pics |dx| 0,1 s : roue1 %.2f roue2 %.2f roue3 %.2f mm", peakI[1] * 1e3f, peakI[2] * 1e3f,
-			 peakI[3] * 1e3f);
+			peakI[3] * 1e3f);
 		const float32 roll = MeanRoll(with, b0, t0, t0 + 6, t0 + 24);
 		const float32 peak0Without = PeakDelta(no, 0u, b0, t0, t0 + 9, false);
 		Say("  pic dx roue0 (0,15 s) %.2f mm | (0,1 s) %.2f mm | autres (0,1 s) %.2f mm | roulis %.2f mm", peak0 * 1e3f,
-			 peak0c * 1e3f, peakOthers * 1e3f, roll * 1e3f);
+			peak0c * 1e3f, peakOthers * 1e3f, roll * 1e3f);
 		Say("  vitesse : %.3f m/s avant la marche, %.3f m/s 0,1 s apres (regulateur actif)", with.v[t0 - 1],
-			 with.v[t0 + 6]);
+			with.v[t0 + 6]);
 		Say("  negatif sans carte : pic dx roue0 = %.3f mm", peak0Without * 1e3f);
 		Check(peak0 >= 0.015f, "B1 la suspension de la roue 0 s'ecrase (>= 15 mm en 0,15 s)");
 		// B2' (voir l'en-tête) : à l'image du pic de la roue 0.
@@ -364,11 +387,11 @@ namespace {
 			othersAtPeak = Mx(othersAtPeak, Ab(with.x[fPeak][i] - base[i]));
 		const float32 dx0Peak = with.x[fPeak][0] - base[0];
 		Say("  ancien B2 (sans verdict) : autres %.2f / roue0 %.2f mm = %.2f ; au pic (image t0+%d) : autres %.2f / "
-			 "roue0 %.2f mm = %.2f",
-			 peakOthers * 1e3f, peak0c * 1e3f, peak0c > 0.f ? peakOthers / peak0c : 0.f, fPeak - t0, othersAtPeak * 1e3f,
-			 dx0Peak * 1e3f, dx0Peak > 0.f ? othersAtPeak / dx0Peak : 0.f);
+			"roue0 %.2f mm = %.2f",
+			peakOthers * 1e3f, peak0c * 1e3f, peak0c > 0.f ? peakOthers / peak0c : 0.f, fPeak - t0, othersAtPeak * 1e3f,
+			dx0Peak * 1e3f, dx0Peak > 0.f ? othersAtPeak / dx0Peak : 0.f);
 		Check(dx0Peak > 0.f && othersAtPeak <= 0.35f * dx0Peak,
-				 "B2' au choc, les autres roues presque pas (<= 0,35 x roue 0, a l'image du pic)");
+			  "B2' au choc, les autres roues presque pas (<= 0,35 x roue 0, a l'image du pic)");
 		Check(roll >= 0.005f, "B3 la caisse penche du bon cote (>= +5 mm)");
 		Check(!(peak0Without >= 0.015f), "B-negatif : sans carte, B1 serait ROUGE");
 	}
@@ -397,9 +420,10 @@ namespace {
 
 	void TestMaterials() {
 		Say("[ROUTE (C)] matieres : plein gaz 1,5 s depuis l'arret");
-		const NkRoadMaterial order[6] = {NkRoadMaterial::NK_RoadMaterial_Asphalt,	NkRoadMaterial::NK_RoadMaterial_Asphalt_Crack,
-										 NkRoadMaterial::NK_RoadMaterial_Laterite, NkRoadMaterial::NK_RoadMaterial_Gravel,
-										 NkRoadMaterial::NK_RoadMaterial_Puddle,	NkRoadMaterial::NK_RoadMaterial_Mud};
+		const NkRoadMaterial order[6] = {
+			NkRoadMaterial::NK_RoadMaterial_Asphalt,  NkRoadMaterial::NK_RoadMaterial_Asphalt_Crack,
+			NkRoadMaterial::NK_RoadMaterial_Laterite, NkRoadMaterial::NK_RoadMaterial_Gravel,
+			NkRoadMaterial::NK_RoadMaterial_Puddle,	  NkRoadMaterial::NK_RoadMaterial_Mud};
 		const float32 mu0 = 0.90f; // tyreFriction par défaut (mu = 0 -> dérivé)
 		float32 v[6];
 		float32 gapGrip = 0.f;
@@ -415,7 +439,7 @@ namespace {
 			v[q] = FullThrottle(&m, &gap, &expected, mu0);
 			gapGrip = Mx(gapGrip, gap);
 			Say("  %-15s grip %.2f roulement x%.1f -> v(1,5 s) = %.4f m/s", NkRoadMaterialName(order[q]),
-				 NkRoadMaterialLawOf(order[q]).grip, NkRoadMaterialLawOf(order[q]).rolling, v[q]);
+				NkRoadMaterialLawOf(order[q]).grip, NkRoadMaterialLawOf(order[q]).rolling, v[q]);
 		}
 		const float32 vRef = FullThrottle(nullptr, nullptr, nullptr, mu0);
 		Say("  sans carte : v = %.6f m/s ; bitume plat : %.6f m/s ; ecart grip max %.2e", vRef, v[0], gapGrip);
@@ -432,6 +456,7 @@ namespace {
 			float32 rms = 0.f, aMax = 0.f, offMin = 0.f, gripMin = 1e9f, gripMean = 0.f;
 			uint32 n = 0, inAir = 0, zEnd = 0;
 	};
+
 	Balance Roll(const NkRoadSurface *road, float32 vTarget, NkLogger *csv) {
 		Balance bl;
 		NkPhysicsWorld world;
@@ -474,16 +499,17 @@ namespace {
 			if (csv) {
 				const NkVec3f up = b->orientation.Up();
 				const NkWheel &w0 = car->Wheel(0), &w1 = car->Wheel(1), &w2 = car->Wheel(2), &w3 = car->Wheel(3);
-				csv->Infof("%.4f;%.4f;%.4f;%.4f;%.4f;%.5f;%.5f;%.4f;%.4f;%.4f;%.4f;%.4f;%.4f;%.4f;%.4f;%.3f;%.3f;%.3f;%."
-						   "3f;%s;%s;%s;%s;%d;%d;%d;%d",
-						   (float32)(f + 1) * kH, z, b->position.x, car->ForwardSpeed(), a, up.x, up.z, w0.roadOffset,
-						   w1.roadOffset, w2.roadOffset, w3.roadOffset, w0.compression, w1.compression,
-						   w2.compression, w3.compression, w0.grip, w1.grip, w2.grip, w3.grip,
-						   NkRoadMaterialName((NkRoadMaterial)w0.roadMaterial),
-						   NkRoadMaterialName((NkRoadMaterial)w1.roadMaterial),
-						   NkRoadMaterialName((NkRoadMaterial)w2.roadMaterial),
-						   NkRoadMaterialName((NkRoadMaterial)w3.roadMaterial), w0.grounded ? 1 : 0,
-						   w1.grounded ? 1 : 0, w2.grounded ? 1 : 0, w3.grounded ? 1 : 0);
+				csv->Infof(
+					"%.4f;%.4f;%.4f;%.4f;%.4f;%.5f;%.5f;%.4f;%.4f;%.4f;%.4f;%.4f;%.4f;%.4f;%.4f;%.3f;%.3f;%.3f;%."
+					"3f;%s;%s;%s;%s;%d;%d;%d;%d",
+					(float32)(f + 1) * kH, z, b->position.x, car->ForwardSpeed(), a, up.x, up.z, w0.roadOffset,
+					w1.roadOffset, w2.roadOffset, w3.roadOffset, w0.compression, w1.compression, w2.compression,
+					w3.compression, w0.grip, w1.grip, w2.grip, w3.grip,
+					NkRoadMaterialName((NkRoadMaterial)w0.roadMaterial),
+					NkRoadMaterialName((NkRoadMaterial)w1.roadMaterial),
+					NkRoadMaterialName((NkRoadMaterial)w2.roadMaterial),
+					NkRoadMaterialName((NkRoadMaterial)w3.roadMaterial), w0.grounded ? 1 : 0, w1.grounded ? 1 : 0,
+					w2.grounded ? 1 : 0, w3.grounded ? 1 : 0);
 			}
 			if (z > 49.f) {
 				bl.zEnd = 1u;
@@ -549,9 +575,9 @@ namespace {
 			const Balance bl = Roll(&r1, 8.f, nullptr);
 			rms[q] = bl.rms;
 			Say("  usure %.2f : secousse %.4f m/s2 (max %.2f) | relief min lu %.1f mm | roues en l'air %u/%u | "
-				 "grip moy %.3f min %.3f | cellules < -2 cm %u, fissurees %u | arrivee %u",
-				 wear[q], bl.rms, bl.aMax, bl.offMin * 1e3f, bl.inAir, bl.n * 4u, bl.gripMean, bl.gripMin, holes,
-				 crack, bl.zEnd);
+				"grip moy %.3f min %.3f | cellules < -2 cm %u, fissurees %u | arrivee %u",
+				wear[q], bl.rms, bl.aMax, bl.offMin * 1e3f, bl.inAir, bl.n * 4u, bl.gripMean, bl.gripMin, holes, crack,
+				bl.zEnd);
 		}
 		bool grows = true;
 		for (int q = 0; q + 1 < 5; ++q)
@@ -588,10 +614,11 @@ namespace {
 						zb = z;
 					}
 				}
-			Say("  pluie %.0f : %u cellules cachees (eau >= 3 cm sous une surface a ras) ; la plus sentie : eau %.1f mm "
-				 "en (%.2f ; %.2f), surface vue %.1f mm, la roue lit %.1f mm",
-				 w.rain, nHidden, maxWater * 1e3f, xb, zb, r1.SampleVisible(xb, zb) * 1e3f,
-				 nHidden ? offMin * 1e3f : 0.f);
+			Say("  pluie %.0f : %u cellules cachees (eau >= 3 cm sous une surface a ras) ; la plus sentie : eau %.1f "
+				"mm "
+				"en (%.2f ; %.2f), surface vue %.1f mm, la roue lit %.1f mm",
+				w.rain, nHidden, maxWater * 1e3f, xb, zb, r1.SampleVisible(xb, zb) * 1e3f,
+				nHidden ? offMin * 1e3f : 0.f);
 			const bool cache = nHidden > 0u && offMin <= -0.01f;
 			if (pass == 0)
 				Check(cache, "D3 pluie : une flaque a ras cache un trou >= 3 cm, la roue le sent");
@@ -603,7 +630,7 @@ namespace {
 	void FullTrial() {
 		const char *path = env::GetEnvVar("NK_ROUTE_CSV");
 		Say("[ROUTE (E)] essai complet : graine 2026, usure 0,7, pluie 0,6, 8 m/s ; CSV : %s",
-			 (path && path[0]) ? path : "(non demande)");
+			(path && path[0]) ? path : "(non demande)");
 		static NkRoadSurface r;
 		r.Create(-3.f, -5.f, 0.01f, 601u, 6001u);
 		NkRoadWear w;
@@ -621,7 +648,7 @@ namespace {
 		const Balance bl = Roll(&r, 8.f, (path && path[0]) ? &csv : nullptr);
 		csv.Flush();
 		Say("  secousse %.4f m/s2 (max %.2f) | relief min lu %.1f mm | roues en l'air %u/%u | grip moy %.3f min %.3f",
-			 bl.rms, bl.aMax, bl.offMin * 1e3f, bl.inAir, bl.n * 4u, bl.gripMean, bl.gripMin);
+			bl.rms, bl.aMax, bl.offMin * 1e3f, bl.inAir, bl.n * 4u, bl.gripMean, bl.gripMin);
 	}
 } // namespace
 

@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkRoadSurface.cpp — la chaussée sentie par la roue, et sa dégradation par
 // calcul (16/11/2026). Voir NkRoadSurface.h pour le pourquoi.
@@ -10,10 +12,22 @@ namespace nkentseu {
 	namespace physics {
 
 		namespace {
-			inline float32 Mn(float32 a, float32 b) noexcept { return a < b ? a : b; }
-			inline float32 Mx(float32 a, float32 b) noexcept { return a > b ? a : b; }
-			inline float32 Cl(float32 x, float32 a, float32 b) noexcept { return x < a ? a : (x > b ? b : x); }
-			inline float32 Abs(float32 x) noexcept { return x < 0.f ? -x : x; }
+			inline float32 Mn(float32 a, float32 b) noexcept {
+				return a < b ? a : b;
+			}
+
+			inline float32 Mx(float32 a, float32 b) noexcept {
+				return a > b ? a : b;
+			}
+
+			inline float32 Cl(float32 x, float32 a, float32 b) noexcept {
+				return x < a ? a : (x > b ? b : x);
+			}
+
+			inline float32 Abs(float32 x) noexcept {
+				return x < 0.f ? -x : x;
+			}
+
 			constexpr float32 kPi = 3.14159265358979f;
 
 			// PCG32 (O'Neill, 2014), écrit ici : un générateur dont la suite ne dépend
@@ -22,6 +36,7 @@ namespace nkentseu {
 			struct Pcg {
 					uint64 state = 0u;
 					uint64 inc = 1u;
+
 					explicit Pcg(uint32 seed) noexcept {
 						inc = ((uint64)seed << 1u) | 1u;
 						state = 0u;
@@ -29,6 +44,7 @@ namespace nkentseu {
 						state += 0x853C49E6748FEA9BULL ^ (uint64)seed;
 						Next();
 					}
+
 					uint32 Next() noexcept {
 						const uint64 old = state;
 						state = old * 6364136223846793005ULL + inc;
@@ -36,9 +52,15 @@ namespace nkentseu {
 						const uint32 rot = (uint32)(old >> 59u);
 						return (xorshifted >> rot) | (xorshifted << ((0u - rot) & 31u));
 					}
+
 					// [0, 1), 24 bits : exact en float32
-					float32 Uniform() noexcept { return (float32)(Next() >> 8u) * (1.f / 16777216.f); }
-					float32 Range(float32 a, float32 b) noexcept { return a + (b - a) * Uniform(); }
+					float32 Uniform() noexcept {
+						return (float32)(Next() >> 8u) * (1.f / 16777216.f);
+					}
+
+					float32 Range(float32 a, float32 b) noexcept {
+						return a + (b - a) * Uniform();
+					}
 			};
 
 			// Hachage d'un nœud de grille -> [-1, 1]. Finaliseur de murmur3.
@@ -51,7 +73,11 @@ namespace nkentseu {
 				h ^= h >> 16u;
 				return (float32)(h >> 8u) * (2.f / 16777216.f) - 1.f;
 			}
-			inline float32 Smooth(float32 t) noexcept { return t * t * (3.f - 2.f * t); }
+
+			inline float32 Smooth(float32 t) noexcept {
+				return t * t * (3.f - 2.f * t);
+			}
+
 			// Bruit de valeurs lissé, période 1 en unités de grille.
 			float32 ValueNoise(float32 x, float32 z, uint32 seed) noexcept {
 				const float32 fx = math::NkFloor(x), fz = math::NkFloor(z);
@@ -62,6 +88,7 @@ namespace nkentseu {
 				const float32 ab = a + (b - a) * tx, cd = c + (d - c) * tx;
 				return ab + (cd - ab) * tz;
 			}
+
 			// Trois octaves : longueurs d'onde 3 m, 1 m, 0,35 m (l'uni d'une chaussée),
 			// normalisé dans [-1, 1].
 			float32 Fbm(float32 x, float32 z, uint32 seed) noexcept {
@@ -75,6 +102,7 @@ namespace nkentseu {
 			struct Hole {
 					float32 cx = 0.f, cz = 0.f, a = 1.f, b = 1.f, cs = 1.f, sn = 0.f, depth = 0.f;
 			};
+
 			// rho : distance elliptique normalisée (1 = le bord).
 			inline float32 Rho(const Hole &t, float32 x, float32 z) noexcept {
 				const float32 dx = x - t.cx, dz = z - t.cz;
@@ -82,6 +110,7 @@ namespace nkentseu {
 				const float32 v = (-dx * t.sn + dz * t.cs) / t.b;
 				return math::NkSqrt(u * u + v * v);
 			}
+
 			// Profil : fond plat jusqu'à 0,6, puis paroi en cosinus jusqu'au bord.
 			inline float32 Profil(float32 rho) noexcept {
 				if (rho >= 1.f)
@@ -194,8 +223,14 @@ namespace nkentseu {
 			return b0 + (b1 - b0) * tz;
 		}
 
-		float32 NkRoadSurface::SampleRelief(float32 x, float32 z) const noexcept { return Bilinear(mRelief, x, z); }
-		float32 NkRoadSurface::SampleWater(float32 x, float32 z) const noexcept { return Bilinear(mWater, x, z); }
+		float32 NkRoadSurface::SampleRelief(float32 x, float32 z) const noexcept {
+			return Bilinear(mRelief, x, z);
+		}
+
+		float32 NkRoadSurface::SampleWater(float32 x, float32 z) const noexcept {
+			return Bilinear(mWater, x, z);
+		}
+
 		float32 NkRoadSurface::SampleVisible(float32 x, float32 z) const noexcept {
 			return Bilinear(mRelief, x, z) + Bilinear(mWater, x, z);
 		}
@@ -305,7 +340,9 @@ namespace nkentseu {
 							break;
 						const float32 t = (b - d) / b; // 0 à la limite intérieure, 1 à la rive
 						s.Relief(i, k) -= edgeFall * Smooth(t);
-						s.SetMaterial(i, k, t > 0.5f ? NkRoadMaterial::NK_RoadMaterial_Gravel : NkRoadMaterial::NK_RoadMaterial_Laterite);
+						s.SetMaterial(i, k,
+									  t > 0.5f ? NkRoadMaterial::NK_RoadMaterial_Gravel
+											   : NkRoadMaterial::NK_RoadMaterial_Laterite);
 					}
 				}
 			}
@@ -392,8 +429,9 @@ namespace nkentseu {
 						const uint32 ui = (uint32)ii, uk = (uint32)kk;
 						s.Relief(ui, uk) = Mn(s.Relief(ui, uk), -tr.depth * pr);
 						if (pr > 0.3f)
-							s.SetMaterial(ui, uk, tr.depth > 0.06f ? NkRoadMaterial::NK_RoadMaterial_Laterite
-																	: NkRoadMaterial::NK_RoadMaterial_Asphalt_Crack);
+							s.SetMaterial(ui, uk,
+										  tr.depth > 0.06f ? NkRoadMaterial::NK_RoadMaterial_Laterite
+														   : NkRoadMaterial::NK_RoadMaterial_Asphalt_Crack);
 					}
 				}
 			}

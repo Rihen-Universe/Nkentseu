@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // NkGarment.cpp — mesures du corps et vêtements procéduraux (en-tête).
 #include "NKPhysics/NkGarment.h"
 #include "NKMath/NkFunctions.h"
@@ -15,15 +17,18 @@ namespace nkentseu {
 					return {0.f, 0.f, 0.f};
 				return s.world[(uint32)j].TransformPoint(NkVec3f{0.f, 0.f, 0.f});
 			}
+
 			NkVec3f Unit(const NkVec3f &v, const NkVec3f &fallback) {
 				const float32 l = v.Len();
 				return l > 1e-6f ? v * (1.f / l) : fallback;
 			}
+
 			float32 Avg(float32 a, float32 b) {
 				if (a > 0.f && b > 0.f)
 					return 0.5f * (a + b);
 				return a > 0.f ? a : b;
 			}
+
 			// point de l'axe (o + axis t) à la hauteur y (axis.y != 0), sinon o
 			NkVec3f AtHeight(const NkVec3f &o, const NkVec3f &axis, float32 y) {
 				if (math::NkAbs(axis.y) < 1e-4f)
@@ -39,8 +44,8 @@ namespace nkentseu {
 			if (estimatedRadii)
 				*estimatedRadii = 0;
 			const int32 *J = map.joint;
-			if (J[NK_HumanBone_Hips] < 0 || J[NK_HumanBone_Chest] < 0 || J[NK_HumanBone_L_Upper_ARM] < 0 || J[NK_HumanBone_R_Upper_ARM] < 0 ||
-				J[NK_HumanBone_L_Upper_Leg] < 0 || J[NK_HumanBone_R_Upper_Leg] < 0)
+			if (J[NK_HumanBone_Hips] < 0 || J[NK_HumanBone_Chest] < 0 || J[NK_HumanBone_L_Upper_ARM] < 0 ||
+				J[NK_HumanBone_R_Upper_ARM] < 0 || J[NK_HumanBone_L_Upper_Leg] < 0 || J[NK_HumanBone_R_Upper_Leg] < 0)
 				return false;
 			float32 ylo = 1e30f, yhi = -1e30f;
 			for (uint32 j = 0; j < skel.count; ++j) {
@@ -63,13 +68,20 @@ namespace nkentseu {
 			o.rHand = J[NK_HumanBone_R_Hand] >= 0 ? JointPos(skel, J[NK_HumanBone_R_Hand]) : o.rElbow;
 			o.lUpLeg = JointPos(skel, J[NK_HumanBone_L_Upper_Leg]);
 			o.rUpLeg = JointPos(skel, J[NK_HumanBone_R_Upper_Leg]);
-			o.lKnee = J[NK_HumanBone_L_Lower_Leg] >= 0 ? JointPos(skel, J[NK_HumanBone_L_Lower_Leg]) : o.lUpLeg - NkVec3f{0.f, 0.45f * o.height * 0.5f, 0.f};
-			o.rKnee = J[NK_HumanBone_R_Lower_Leg] >= 0 ? JointPos(skel, J[NK_HumanBone_R_Lower_Leg]) : o.rUpLeg - NkVec3f{0.f, 0.45f * o.height * 0.5f, 0.f};
-			o.lFoot = J[NK_HumanBone_L_Foot] >= 0 ? JointPos(skel, J[NK_HumanBone_L_Foot]) : NkVec3f{o.lKnee.x, ylo, o.lKnee.z};
-			o.rFoot = J[NK_HumanBone_R_Foot] >= 0 ? JointPos(skel, J[NK_HumanBone_R_Foot]) : NkVec3f{o.rKnee.x, ylo, o.rKnee.z};
-			o.neck = J[NK_HumanBone_Neck] >= 0 ? JointPos(skel, J[NK_HumanBone_Neck]) : o.chest + NkVec3f{0.f, 0.1f * o.height, 0.f};
-			o.head = J[NK_HumanBone_Head] >= 0 ? JointPos(skel, J[NK_HumanBone_Head]) : o.neck + NkVec3f{0.f, 0.05f * o.height, 0.f};
-			o.headTop = J[NK_HumanBone_Head_Top] >= 0 ? JointPos(skel, J[NK_HumanBone_Head_Top]) : NkVec3f{o.head.x, yhi, o.head.z};
+			o.lKnee = J[NK_HumanBone_L_Lower_Leg] >= 0 ? JointPos(skel, J[NK_HumanBone_L_Lower_Leg])
+													   : o.lUpLeg - NkVec3f{0.f, 0.45f * o.height * 0.5f, 0.f};
+			o.rKnee = J[NK_HumanBone_R_Lower_Leg] >= 0 ? JointPos(skel, J[NK_HumanBone_R_Lower_Leg])
+													   : o.rUpLeg - NkVec3f{0.f, 0.45f * o.height * 0.5f, 0.f};
+			o.lFoot = J[NK_HumanBone_L_Foot] >= 0 ? JointPos(skel, J[NK_HumanBone_L_Foot])
+												  : NkVec3f{o.lKnee.x, ylo, o.lKnee.z};
+			o.rFoot = J[NK_HumanBone_R_Foot] >= 0 ? JointPos(skel, J[NK_HumanBone_R_Foot])
+												  : NkVec3f{o.rKnee.x, ylo, o.rKnee.z};
+			o.neck = J[NK_HumanBone_Neck] >= 0 ? JointPos(skel, J[NK_HumanBone_Neck])
+											   : o.chest + NkVec3f{0.f, 0.1f * o.height, 0.f};
+			o.head = J[NK_HumanBone_Head] >= 0 ? JointPos(skel, J[NK_HumanBone_Head])
+											   : o.neck + NkVec3f{0.f, 0.05f * o.height, 0.f};
+			o.headTop = J[NK_HumanBone_Head_Top] >= 0 ? JointPos(skel, J[NK_HumanBone_Head_Top])
+													  : NkVec3f{o.head.x, yhi, o.head.z};
 			// repère
 			o.up = {0.f, 1.f, 0.f};
 			NkVec3f r = o.rShoulder - o.lShoulder;
@@ -89,15 +101,32 @@ namespace nkentseu {
 					++*estimatedRadii;
 				return fallbackFrac * o.height;
 			};
-			o.waistRadius = estimate(math::NkMax(m.RadiusOf(J[NK_HumanBone_Hips]), m.RadiusTo(J[NK_HumanBone_Spine])), 0.085f);
-			o.chestRadius = estimate(math::NkMax(m.RadiusOf(J[NK_HumanBone_Chest]), m.RadiusTo(J[NK_HumanBone_Chest])), 0.09f);
-			o.neckRadius = estimate(J[NK_HumanBone_Neck] >= 0 ? math::NkMax(m.RadiusOf(J[NK_HumanBone_Neck]), m.RadiusTo(J[NK_HumanBone_Neck])) : 0.f, 0.035f);
-			o.headRadius = estimate(J[NK_HumanBone_Head] >= 0 ? math::NkMax(m.RadiusOf(J[NK_HumanBone_Head]), m.RadiusTo(J[NK_HumanBone_Head])) : 0.f, 0.06f);
-			o.thighRadius = estimate(Avg(m.RadiusOf(J[NK_HumanBone_L_Upper_Leg]), m.RadiusOf(J[NK_HumanBone_R_Upper_Leg])), 0.05f);
-			o.calfRadius = estimate(J[NK_HumanBone_L_Lower_Leg] >= 0 ? Avg(m.RadiusOf(J[NK_HumanBone_L_Lower_Leg]), m.RadiusOf(J[NK_HumanBone_R_Lower_Leg])) : 0.f, 0.035f);
-			o.upperArmRadius = estimate(Avg(m.RadiusOf(J[NK_HumanBone_L_Upper_ARM]), m.RadiusOf(J[NK_HumanBone_R_Upper_ARM])), 0.03f);
-			o.forearmRadius = estimate(J[NK_HumanBone_L_Forearm] >= 0 ? Avg(m.RadiusOf(J[NK_HumanBone_L_Forearm]), m.RadiusOf(J[NK_HumanBone_R_Forearm])) : 0.f, 0.025f);
-			o.pelvisRadius = estimate(math::NkMax(m.RadiusTo(J[NK_HumanBone_L_Upper_Leg]), m.RadiusTo(J[NK_HumanBone_R_Upper_Leg])), 0.07f);
+			o.waistRadius =
+				estimate(math::NkMax(m.RadiusOf(J[NK_HumanBone_Hips]), m.RadiusTo(J[NK_HumanBone_Spine])), 0.085f);
+			o.chestRadius =
+				estimate(math::NkMax(m.RadiusOf(J[NK_HumanBone_Chest]), m.RadiusTo(J[NK_HumanBone_Chest])), 0.09f);
+			o.neckRadius = estimate(J[NK_HumanBone_Neck] >= 0 ? math::NkMax(m.RadiusOf(J[NK_HumanBone_Neck]),
+																			m.RadiusTo(J[NK_HumanBone_Neck]))
+															  : 0.f,
+									0.035f);
+			o.headRadius = estimate(J[NK_HumanBone_Head] >= 0 ? math::NkMax(m.RadiusOf(J[NK_HumanBone_Head]),
+																			m.RadiusTo(J[NK_HumanBone_Head]))
+															  : 0.f,
+									0.06f);
+			o.thighRadius =
+				estimate(Avg(m.RadiusOf(J[NK_HumanBone_L_Upper_Leg]), m.RadiusOf(J[NK_HumanBone_R_Upper_Leg])), 0.05f);
+			o.calfRadius = estimate(J[NK_HumanBone_L_Lower_Leg] >= 0 ? Avg(m.RadiusOf(J[NK_HumanBone_L_Lower_Leg]),
+																		   m.RadiusOf(J[NK_HumanBone_R_Lower_Leg]))
+																	 : 0.f,
+									0.035f);
+			o.upperArmRadius =
+				estimate(Avg(m.RadiusOf(J[NK_HumanBone_L_Upper_ARM]), m.RadiusOf(J[NK_HumanBone_R_Upper_ARM])), 0.03f);
+			o.forearmRadius = estimate(J[NK_HumanBone_L_Forearm] >= 0 ? Avg(m.RadiusOf(J[NK_HumanBone_L_Forearm]),
+																			m.RadiusOf(J[NK_HumanBone_R_Forearm]))
+																	  : 0.f,
+									   0.025f);
+			o.pelvisRadius = estimate(
+				math::NkMax(m.RadiusTo(J[NK_HumanBone_L_Upper_Leg]), m.RadiusTo(J[NK_HumanBone_R_Upper_Leg])), 0.07f);
 			o.valid = true;
 			return true;
 		}
@@ -105,32 +134,40 @@ namespace nkentseu {
 		// ── Noms ─────────────────────────────────────────────────────────────
 		const char *NkGarmentCollisionName(NkGarmentCollision c) noexcept {
 			switch (c) {
-				case NkGarmentCollision::NK_GarmentCollision_Field: return "champ fin";
-				case NkGarmentCollision::NK_GarmentCollision_Exact: return "distance exacte";
-				default: return "auto";
+				case NkGarmentCollision::NK_GarmentCollision_Field:
+					return "champ fin";
+				case NkGarmentCollision::NK_GarmentCollision_Exact:
+					return "distance exacte";
+				default:
+					return "auto";
 			}
 		}
 
 		NkGarmentCollision NkGarmentDefaultCollision(NkGarmentKind k) noexcept {
 			switch (k) {
 				// serrés, toujours en contact : le champ lisse ce que la normale exacte fait sauter
-				case NK_GarmentKind_Scarf: return NkGarmentCollision::NK_GarmentCollision_Field;
+				case NK_GarmentKind_Scarf:
+					return NkGarmentCollision::NK_GarmentCollision_Field;
 				// lâches, ils pendent et battent : la distance exacte ne « respire » pas
 				case NK_GarmentKind_Cape:
 				case NK_GarmentKind_Skirt:
-				case NK_GarmentKind_Dress: return NkGarmentCollision::NK_GarmentCollision_Exact;
+				case NK_GarmentKind_Dress:
+					return NkGarmentCollision::NK_GarmentCollision_Exact;
 				// t-shirt, chemise, pantalon : entre les deux -- laissés en AUTO, c'est le serrage
 				// mesuré qui tranche, et le chiffre est dit dans le journal de la sonde
-				default: return NkGarmentCollision::NK_GarmentCollision_Auto;
+				default:
+					return NkGarmentCollision::NK_GarmentCollision_Auto;
 			}
 		}
 
 		NkGarmentCollision NkGarmentAutoCollision(float32 meanClearance, float32 threshold) noexcept {
-			return meanClearance < threshold ? NkGarmentCollision::NK_GarmentCollision_Field : NkGarmentCollision::NK_GarmentCollision_Exact;
+			return meanClearance < threshold ? NkGarmentCollision::NK_GarmentCollision_Field
+											 : NkGarmentCollision::NK_GarmentCollision_Exact;
 		}
 
 		const char *NkGarmentName(NkGarmentKind k) noexcept {
-			static const char *kNames[NK_GarmentKind_Count] = {"cape", "foulard", "jupe", "tshirt", "chemise", "robe", "pantalon"};
+			static const char *kNames[NK_GarmentKind_Count] = {"cape",	  "foulard", "jupe",	"tshirt",
+															   "chemise", "robe",	 "pantalon"};
 			return k < NK_GarmentKind_Count ? kNames[k] : "?";
 		}
 
@@ -191,8 +228,8 @@ namespace nkentseu {
 
 		template <class Keep>
 		uint32 NkGarment::TubeMasked(const NkVec3f &top, const NkVec3f &axisDown, const NkVec3f &e1, const NkVec3f &e2,
-									 float32 rTop, float32 rBot, float32 length, const NkGarmentParams &p, uint32 &nAround,
-									 uint32 &nDown, Keep keep, NkVector<int32> &indexOf) {
+									 float32 rTop, float32 rBot, float32 length, const NkGarmentParams &p,
+									 uint32 &nAround, uint32 &nDown, Keep keep, NkVector<int32> &indexOf) {
 			NkVector<NkVec3f> rows, dirs;
 			RingRows(top, axisDown, e1, e2, rTop, rBot, length, p.spacing, nAround, nDown, rows, dirs);
 			NkVector<uint8> mask;
@@ -264,7 +301,8 @@ namespace nkentseu {
 				if (!mFitOn[k])
 					continue;
 				const collision::NkShape &s = mFitShapes[k];
-				if (s.type != collision::NkShapeType::NK_ShapeType_Sphere && s.type != collision::NkShapeType::NK_ShapeType_Capsule_3D)
+				if (s.type != collision::NkShapeType::NK_ShapeType_Sphere &&
+					s.type != collision::NkShapeType::NK_ShapeType_Capsule_3D)
 					continue;
 				const NkVec3f ab = s.p1 - s.p0;
 				const float32 ab2 = ab.Dot(ab);
@@ -293,7 +331,10 @@ namespace nkentseu {
 				return;
 			const float32 step = 0.002f; // 2 mm par pas de marche, 15 cm au plus
 			// hors des capsules ET hors du maillage (en-tête de Build)
-			auto inside = [&](const NkVec3f &q) { return InsideAny(q) || (mFitMesh && mFitMesh->Inside(q)); };
+			auto inside = [&](const NkVec3f &q) {
+				// Le point est-il à l'intérieur d'un obstacle ?
+				return InsideAny(q) || (mFitMesh && mFitMesh->Inside(q));
+			};
 			for (uint32 i = 0; i < count; ++i) {
 				const NkVec3f start = pts[i];
 				bool out = false;
@@ -390,12 +431,13 @@ namespace nkentseu {
 			cloth.params.thickness = p.thickness;
 			cloth.params.friction = p.friction;
 			// (04/12/2026) le vêtement garde le frottement jugé sur la poussée du SEUL passage (l'ancien
-			// défaut de NkCloth). Mesuré (T\mesures\x3_vet_it4_sub32.txt) : le frottement cumulé sur le sous-pas (Coulomb,
-			// le nouveau défaut, qui arrête le linge qui glissait le long d'une arête) serre les vêtements AJUSTÉS sur leurs
-			// capsules : robe h4 4,0 -> 5,3 %, pantalon h7 9,6 -> 23 %. Entre les épingles de la taille et la prise du
-			// frottement autour de la cuisse (cabestan), le tissu inextensible n'a pas de position permise ; la poussée
-			// normale cumulée y grandit avec les itérations (pantalon à 32 x 16 : 93 %). Le vêtement reste donc à
-			// l'ancien réglage (aucun chiffre des vêtements ne change) ; la vraie cause des h4 / h7 est écrite dans l'ETAT.
+			// défaut de NkCloth). Mesuré (T\mesures\x3_vet_it4_sub32.txt) : le frottement cumulé sur le sous-pas
+			// (Coulomb, le nouveau défaut, qui arrête le linge qui glissait le long d'une arête) serre les vêtements
+			// AJUSTÉS sur leurs capsules : robe h4 4,0 -> 5,3 %, pantalon h7 9,6 -> 23 %. Entre les épingles de la
+			// taille et la prise du frottement autour de la cuisse (cabestan), le tissu inextensible n'a pas de
+			// position permise ; la poussée normale cumulée y grandit avec les itérations (pantalon à 32 x 16 : 93 %).
+			// Le vêtement reste donc à l'ancien réglage (aucun chiffre des vêtements ne change) ; la vraie cause des h4
+			// / h7 est écrite dans l'ETAT.
 			cloth.params.frictionSubstepDepth = false;
 			cloth.params.damping = p.damping;
 			cloth.params.substeps = p.substeps;
@@ -440,7 +482,8 @@ namespace nkentseu {
 					const float32 L = (b.neck.y - 0.02f) - (kneeY - 0.05f);
 					const uint32 nx = (uint32)(w / sp + 0.5f) + 1u, ny = (uint32)(L / sp + 0.5f) + 1u;
 					const NkVec3f back = b.forward * -(b.chestRadius + p.ease + 0.02f);
-					const NkVec3f origin = NkVec3f{b.chest.x, b.neck.y - 0.02f, b.chest.z} + back - b.right * (0.5f * w);
+					const NkVec3f origin =
+						NkVec3f{b.chest.x, b.neck.y - 0.02f, b.chest.z} + back - b.right * (0.5f * w);
 					const float32 m = p.areaDensity * w * L;
 					mass += m;
 					++pieces;
@@ -488,12 +531,14 @@ namespace nkentseu {
 					const float32 topY = shoulderY + shoulderR + p.ease;
 					const float32 armpitY = shoulderY - b.upperArmRadius - p.ease;
 					// l'emmanchure commence là où la capsule du bras commence (départ du bras - son rayon)
-					const float32 armStartX = math::NkMin(math::NkAbs(b.lUpperArm.x - b.chest.x), math::NkAbs(b.rUpperArm.x - b.chest.x)) -
-											  b.upperArmRadius;
+					const float32 armStartX =
+						math::NkMin(math::NkAbs(b.lUpperArm.x - b.chest.x), math::NkAbs(b.rUpperArm.x - b.chest.x)) -
+						b.upperArmRadius;
 					const NkVec3f top{b.chest.x, topY, b.chest.z};
 					const float32 bottomY = (k == NK_GarmentKind_Shirt) ? b.hips.y - 0.04f : b.hips.y + 0.03f;
 					const float32 L = top.y - bottomY;
-					const float32 rTop = b.chestRadius + p.ease, rBot = math::NkMax(b.waistRadius, b.chestRadius * 0.9f) + p.ease;
+					const float32 rTop = b.chestRadius + p.ease,
+								  rBot = math::NkMax(b.waistRadius, b.chestRadius * 0.9f) + p.ease;
 					NkVector<int32> bodyMap;
 					const NkVec3f chestC = b.chest;
 					const NkVec3f rightDir = b.right;
@@ -522,7 +567,8 @@ namespace nkentseu {
 						const float32 r1 = longSleeve ? b.forearmRadius + p.ease + 0.01f : r0;
 						NkVec3f e1 = Unit(b.forward - axis * b.forward.Dot(axis), b.forward);
 						NkVec3f e2 = Unit(axis.Cross(e1), b.up);
-						FitAgainst(J[side == 0 ? NK_HumanBone_L_Upper_ARM : NK_HumanBone_R_Upper_ARM], skel); // la manche contre SON bras
+						FitAgainst(J[side == 0 ? NK_HumanBone_L_Upper_ARM : NK_HumanBone_R_Upper_ARM],
+								   skel); // la manche contre SON bras
 						const uint32 sleeve = Tube(ua + axis * 0.02f, axis, e1, e2, r0, r1, len, p, na, nd);
 						FitAgainst(-1, skel);
 						// bord de l'emmanchure de ce côté : cases présentes voisines d'une case absente
@@ -561,7 +607,9 @@ namespace nkentseu {
 					// la ceinture est un EMPIÈCEMENT : de la taille jusque SOUS le bassin (mesuré : des
 					// jambes qui partaient dans les capsules hanches -> cuisse voyaient leur paroi interne
 					// marcher au-delà de la ligne médiane, dans l'autre cuisse : 320 % d'étirement)
-					const float32 rBand = math::NkMax(math::NkMax(b.waistRadius, 0.5f * b.hipWidth + b.thighRadius), b.pelvisRadius) + p.ease;
+					const float32 rBand =
+						math::NkMax(math::NkMax(b.waistRadius, 0.5f * b.hipWidth + b.thighRadius), b.pelvisRadius) +
+						p.ease;
 					const NkVec3f top = b.hips + b.up * 0.06f;
 					const float32 bandL = top.y - (b.hips.y - b.pelvisRadius - p.ease - 0.01f);
 					const uint32 band = Tube(top, down, b.right, b.forward, rBand, rBand, bandL, p, na, nd);
@@ -582,7 +630,8 @@ namespace nkentseu {
 						const float32 len = (ft + outward - legTop).Len() - 0.06f;
 						NkVec3f e1 = Unit(b.right - axis * b.right.Dot(axis), b.right);
 						NkVec3f e2 = Unit(axis.Cross(e1), b.forward);
-						FitAgainst(J[side == 0 ? NK_HumanBone_L_Upper_Leg : NK_HumanBone_R_Upper_Leg], skel); // la jambe contre SA jambe
+						FitAgainst(J[side == 0 ? NK_HumanBone_L_Upper_Leg : NK_HumanBone_R_Upper_Leg],
+								   skel); // la jambe contre SA jambe
 						const uint32 leg = Tube(legTop, axis, e1, e2, r0, r1, len, p, na, nd);
 						FitAgainst(-1, skel);
 						Sew(leg, na, band + bandAround * (bandDown - 1), bandAround);

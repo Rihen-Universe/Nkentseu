@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // test_particles2d.cpp — les temoins de NkParticles2D (2026-09-29).
 //
@@ -70,13 +72,26 @@ namespace {
 				const char *name;
 				int32 (*create)(NkParticles2D &);
 		};
+
 		const Case testCase[] = {
 			{"(q1) ballon", [](NkParticles2D &p) { return NkCreateBalloonP2D(p, NkVec2f(0.f, 2.f)); }},
-			{"(q1) blob", [](NkParticles2D &p) { return NkCreateBlobP2D(p, NkVec2f(0.f, 1.f), 0.42f, NkPresetP2D::NK_PresetP2D_Blob); }},
+			{"(q1) blob",
+			 [](NkParticles2D &p) {
+				 return NkCreateBlobP2D(p, NkVec2f(0.f, 1.f), 0.42f, NkPresetP2D::NK_PresetP2D_Blob);
+			 }},
 			{"(q1) gelee", [](NkParticles2D &p) { return NkCreateJellyP2D(p, NkVec2f(0.f, 2.f)); }},
-			{"(q1) eau", [](NkParticles2D &p) { return NkCreateFluidP2D(p, NkVec2f(0.f, 1.f), 0.6f, NkPresetP2D::NK_PresetP2D_Water); }},
-			{"(q1) miel", [](NkParticles2D &p) { return NkCreateFluidP2D(p, NkVec2f(0.f, 1.f), 0.5f, NkPresetP2D::NK_PresetP2D_Honey); }},
-			{"(q1) sable", [](NkParticles2D &p) { return NkCreateFluidP2D(p, NkVec2f(0.f, 1.f), 0.5f, NkPresetP2D::NK_PresetP2D_Sand); }},
+			{"(q1) eau",
+			 [](NkParticles2D &p) {
+				 return NkCreateFluidP2D(p, NkVec2f(0.f, 1.f), 0.6f, NkPresetP2D::NK_PresetP2D_Water);
+			 }},
+			{"(q1) miel",
+			 [](NkParticles2D &p) {
+				 return NkCreateFluidP2D(p, NkVec2f(0.f, 1.f), 0.5f, NkPresetP2D::NK_PresetP2D_Honey);
+			 }},
+			{"(q1) sable",
+			 [](NkParticles2D &p) {
+				 return NkCreateFluidP2D(p, NkVec2f(0.f, 1.f), 0.5f, NkPresetP2D::NK_PresetP2D_Sand);
+			 }},
 			{"(q1) cristal", [](NkParticles2D &p) { return NkCreateCrystalP2D(p, NkVec2f(0.f, 0.6f), false); }},
 			{"(q1) tissu", [](NkParticles2D &p) { return NkCreateFabricP2D(p, NkVec2f(0.f, 10.f)); }},
 			{"(q1) corde", [](NkParticles2D &p) { return NkCreateRopeP2D(p, NkVec2f(0.f, 10.f)); }},
@@ -147,7 +162,8 @@ namespace {
 			p.Cut(NkVec2f(-1.f, 2.f), NkVec2f(1.f, 2.05f));
 			Advance(p, 6.f);
 			const float32 r = BalloonArea(p, static_cast<uint32>(ci));
-			Probe(r < 0.6f && p.bodies[static_cast<uint32>(ci)].pressure == 0.f, "(q3n) ballon coupe : il se degonfle", r);
+			Probe(r < 0.6f && p.bodies[static_cast<uint32>(ci)].pressure == 0.f, "(q3n) ballon coupe : il se degonfle",
+				  r);
 		}
 	}
 
@@ -268,9 +284,11 @@ namespace {
 				inside = n > inside ? n : inside;
 			}
 			if (withWorld) {
-				Probe(inside == 0, "(q7) eau sur boite statique inclinee : max. de particules dedans", static_cast<float32>(inside));
+				Probe(inside == 0, "(q7) eau sur boite statique inclinee : max. de particules dedans",
+					  static_cast<float32>(inside));
 			} else {
-				Probe(inside > 0, "(q7n) sans monde rigide : l'eau traverse (particules dedans)", static_cast<float32>(inside));
+				Probe(inside > 0, "(q7n) sans monde rigide : l'eau traverse (particules dedans)",
+					  static_cast<float32>(inside));
 			}
 		}
 	}
@@ -301,7 +319,8 @@ namespace {
 		while (a < -quarter * 0.5f) {
 			a += quarter;
 		}
-		Probe(Absf(a) < 0.05f && Absf(r->position.y - 0.3f) < 0.03f, "(q8) boite 2D inclinee : bascule a plat (angle residuel rad)", a);
+		Probe(Absf(a) < 0.05f && Absf(r->position.y - 0.3f) < 0.03f,
+			  "(q8) boite 2D inclinee : bascule a plat (angle residuel rad)", a);
 	}
 } // namespace
 

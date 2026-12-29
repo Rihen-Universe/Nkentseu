@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKPHYSICS_NKPHYSICSMATERIAL_H__
+#define __NKENTSEU_NKPHYSICS_NKPHYSICSMATERIAL_H__
 // =============================================================================
 // NkPhysicsMaterial.h — Matériau physique (friction/restitution). [SCAFFOLD]
 // =============================================================================
@@ -26,8 +31,9 @@ namespace nkentseu {
 				float32 density = 1.0f;
 				float32 staticFriction = 0.6f;
 				float32 dynamicFriction = 0.4f;
-				float32 restitution = 0.0f;					  // 0 = pas de rebond, 1 = rebond parfait
-				NkCombine frictionMode = NkCombine::NK_Combine_Multiply; // sqrt(a*b) usuel -> NK_Combine_Multiply puis sqrt
+				float32 restitution = 0.0f; // 0 = pas de rebond, 1 = rebond parfait
+				NkCombine frictionMode =
+					NkCombine::NK_Combine_Multiply; // sqrt(a*b) usuel -> NK_Combine_Multiply puis sqrt
 				NkCombine restitutionMode = NkCombine::NK_Combine_Max;
 		};
 
@@ -78,3 +84,5 @@ namespace nkentseu {
 
 	} // namespace physics
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKPHYSICS_NKPHYSICSMATERIAL_H__

@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKPHYSICS_NKPHYSICSTYPES_H__
+#define __NKENTSEU_NKPHYSICS_NKPHYSICSTYPES_H__
 // =============================================================================
 // NkPhysicsTypes.h — Types de base de la dynamique (ZÉRO STL). [SCAFFOLD]
 // =============================================================================
@@ -52,9 +57,9 @@ namespace nkentseu {
 			NK_BodyFlags_None = 0u,
 			NK_BodyFlags_Fixed_Rot = 1u << 0,  // bloque la rotation (personnage 2D, etc.)
 			NK_BodyFlags_No_Gravity = 1u << 1, // ignore la gravité du monde
-			NK_BodyFlags_Trigger = 1u << 2,	  // détecte mais ne résout pas (zone)
-			NK_BodyFlags_CCD = 1u << 3,		  // détection continue (corps rapide)
-			NK_BodyFlags_Sleeping = 1u << 4,	  // endormi (hors solveur jusqu'au réveil)
+			NK_BodyFlags_Trigger = 1u << 2,	   // détecte mais ne résout pas (zone)
+			NK_BodyFlags_CCD = 1u << 3,		   // détection continue (corps rapide)
+			NK_BodyFlags_Sleeping = 1u << 4,   // endormi (hors solveur jusqu'au réveil)
 		};
 
 		// Comment combiner deux matériaux en contact.
@@ -74,13 +79,13 @@ namespace nkentseu {
 		 */
 		struct NkPhysicsConfig {
 				NkVec3f gravity = {0.f, -9.81f, 0.f};
-				int32 velocityIters = 8;			// itérations du solveur de vitesse
-				int32 positionIters = 3;			// itérations de correction positionnelle
-				float32 linearSleepTol = 0.01f;		// seuil de mise en sommeil (vitesse lin.)
-				float32 angularSleepTol = 0.02f;	// seuil (vitesse ang.)
-				float32 sleepTime = 0.5f;			// durée sous seuil avant sommeil (s)
-				float32 baumgarte = 0.2f;			// facteur de correction positionnelle
-				float32 slop = 0.005f;				// pénétration tolérée (anti-jitter)
+				int32 velocityIters = 8;		 // itérations du solveur de vitesse
+				int32 positionIters = 3;		 // itérations de correction positionnelle
+				float32 linearSleepTol = 0.01f;	 // seuil de mise en sommeil (vitesse lin.)
+				float32 angularSleepTol = 0.02f; // seuil (vitesse ang.)
+				float32 sleepTime = 0.5f;		 // durée sous seuil avant sommeil (s)
+				float32 baumgarte = 0.2f;		 // facteur de correction positionnelle
+				float32 slop = 0.005f;			 // pénétration tolérée (anti-jitter)
 				// true => simulation contrainte au plan XY. ⚠️ LU depuis le 2026-09-29
 				// seulement (NkPhysicsWorld::ConstrainPlane) : avant, rien ne le lisait,
 				// et un corps pousse hors du plan en sortait (1 m en 1 s a 1 m/s).
@@ -92,3 +97,5 @@ namespace nkentseu {
 
 	} // namespace physics
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKPHYSICS_NKPHYSICSTYPES_H__

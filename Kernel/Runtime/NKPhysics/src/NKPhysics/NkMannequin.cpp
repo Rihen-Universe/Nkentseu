@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // NkMannequin.cpp — capsules par os ajustées sur la peau, rôles d'un humanoïde, point-dans-maillage (en-tête).
 #include "NKPhysics/NkMannequin.h"
 #include "NKCollision/NkColTests.h"
@@ -21,6 +23,7 @@ namespace nkentseu {
 			// Liste des enfants (CSR) et nombre de descendants par joint.
 			struct Topo {
 					NkVector<uint32> start, child, desc;
+
 					void Build(const int32 *parent, uint32 n) {
 						start.Resize(n + 1, 0u);
 						for (uint32 j = 0; j < n; ++j) {
@@ -49,12 +52,15 @@ namespace nkentseu {
 							}
 						}
 					}
+
 					uint32 ChildCount(uint32 j) const {
 						return start[j + 1] - start[j];
 					}
+
 					uint32 Child(uint32 j, uint32 k) const {
 						return child[start[j] + k];
 					}
+
 					// l'enfant qui porte le plus de descendants (-1 si feuille)
 					int32 MainChild(uint32 j) const {
 						int32 best = -1;
@@ -148,10 +154,9 @@ namespace nkentseu {
 		// ── NkHumanoidMap ────────────────────────────────────────────────────
 		const char *NkHumanoidMap::RoleName(NkHumanBone b) noexcept {
 			static const char *kNames[NK_HumanBone_Count] = {
-				"hanches",		  "colonne",		 "poitrine",	   "cou",			"tete",			 "sommet tete",
-				"epaule G",		  "bras G",			 "avant-bras G",   "main G",		"epaule D",		 "bras D",
-				"avant-bras D",	  "main D",			 "cuisse G",	   "jambe G",		"pied G",		 "cuisse D",
-				"jambe D",		  "pied D"};
+				"hanches",	"colonne",		"poitrine", "cou",		"tete",	   "sommet tete",  "epaule G",
+				"bras G",	"avant-bras G", "main G",	"epaule D", "bras D",  "avant-bras D", "main D",
+				"cuisse G", "jambe G",		"pied G",	"cuisse D", "jambe D", "pied D"};
 			return b < NK_HumanBone_Count ? kNames[b] : "?";
 		}
 
@@ -330,8 +335,9 @@ namespace nkentseu {
 						joint[NK_HumanBone_Head_Top] = (int32)hc[hl - 1];
 				}
 			}
-			return joint[NK_HumanBone_Hips] >= 0 && joint[NK_HumanBone_Chest] >= 0 && joint[NK_HumanBone_L_Upper_Leg] >= 0 &&
-				   joint[NK_HumanBone_R_Upper_Leg] >= 0 && joint[NK_HumanBone_L_Upper_ARM] >= 0 && joint[NK_HumanBone_R_Upper_ARM] >= 0;
+			return joint[NK_HumanBone_Hips] >= 0 && joint[NK_HumanBone_Chest] >= 0 &&
+				   joint[NK_HumanBone_L_Upper_Leg] >= 0 && joint[NK_HumanBone_R_Upper_Leg] >= 0 &&
+				   joint[NK_HumanBone_L_Upper_ARM] >= 0 && joint[NK_HumanBone_R_Upper_ARM] >= 0;
 		}
 
 		// ── NkMannequin ──────────────────────────────────────────────────────
@@ -425,7 +431,8 @@ namespace nkentseu {
 				for (uint32 c = 0; c < nc; ++c) {
 					if (mCaps[c].owner != b)
 						continue;
-					const float32 d = DistPointSegment(samples[s].pos, P[(uint32)mCaps[c].owner], P[(uint32)mCaps[c].joint]);
+					const float32 d =
+						DistPointSegment(samples[s].pos, P[(uint32)mCaps[c].owner], P[(uint32)mCaps[c].joint]);
 					if (d < bd) {
 						bd = d;
 						best = (int32)c;
@@ -511,6 +518,7 @@ namespace nkentseu {
 			// direction du rayon de parité : +x incliné de ~0,1° en y et ~0,05° en z (unitaire à 1e-6 près)
 			constexpr float32 kRayDirX = 0.999998f, kRayDirY = 0.00171f, kRayDirZ = 0.00089f;
 		} // namespace
+
 		void NkMeshInsideTester::Build(const NkVec3f *verts, uint32 vertCount, const uint32 *indices, uint32 triCount,
 									   uint32 cellsY, uint32 cellsZ) {
 			mVerts = verts;
@@ -527,12 +535,18 @@ namespace nkentseu {
 			mMin = mMax = verts[0];
 			for (uint32 v = 1; v < vertCount; ++v) {
 				const NkVec3f &q = verts[v];
-				if (q.x < mMin.x) mMin.x = q.x;
-				if (q.y < mMin.y) mMin.y = q.y;
-				if (q.z < mMin.z) mMin.z = q.z;
-				if (q.x > mMax.x) mMax.x = q.x;
-				if (q.y > mMax.y) mMax.y = q.y;
-				if (q.z > mMax.z) mMax.z = q.z;
+				if (q.x < mMin.x)
+					mMin.x = q.x;
+				if (q.y < mMin.y)
+					mMin.y = q.y;
+				if (q.z < mMin.z)
+					mMin.z = q.z;
+				if (q.x > mMax.x)
+					mMax.x = q.x;
+				if (q.y > mMax.y)
+					mMax.y = q.y;
+				if (q.z > mMax.z)
+					mMax.z = q.z;
 			}
 			const float32 ey = (mMax.y - mMin.y) > 1e-6f ? (mMax.y - mMin.y) : 1e-6f;
 			const float32 ez = (mMax.z - mMin.z) > 1e-6f ? (mMax.z - mMin.z) : 1e-6f;
@@ -547,9 +561,12 @@ namespace nkentseu {
 			const uint32 ncell = mCY * mCZ;
 			mCellStart.Resize(ncell + 1, 0u);
 			auto cellRange = [&](uint32 sort, uint32 &y0, uint32 &y1, uint32 &z0, uint32 &z1) {
-				const NkVec3f &a = mVerts[mIdx[sort * 3]], &b = mVerts[mIdx[sort * 3 + 1]], &c = mVerts[mIdx[sort * 3 + 2]];
-				const float32 ymin = math::NkMin(a.y, math::NkMin(b.y, c.y)) - driftY, ymax = math::NkMax(a.y, math::NkMax(b.y, c.y));
-				const float32 zmin = math::NkMin(a.z, math::NkMin(b.z, c.z)) - driftZ, zmax = math::NkMax(a.z, math::NkMax(b.z, c.z));
+				const NkVec3f &a = mVerts[mIdx[sort * 3]], &b = mVerts[mIdx[sort * 3 + 1]],
+							  &c = mVerts[mIdx[sort * 3 + 2]];
+				const float32 ymin = math::NkMin(a.y, math::NkMin(b.y, c.y)) - driftY,
+							  ymax = math::NkMax(a.y, math::NkMax(b.y, c.y));
+				const float32 zmin = math::NkMin(a.z, math::NkMin(b.z, c.z)) - driftZ,
+							  zmax = math::NkMax(a.z, math::NkMax(b.z, c.z));
 				auto cy = [&](float32 y) {
 					int32 k = (int32)((y - mMin.y) / ey * (float32)mCY);
 					return (uint32)(k < 0 ? 0 : (k >= (int32)mCY ? (int32)mCY - 1 : k));
@@ -606,8 +623,8 @@ namespace nkentseu {
 			for (uint32 q = mCellStart[c]; q < mCellStart[c + 1]; ++q) {
 				const uint32 t = mCellSort[q];
 				collision::NkRayHit3D hit;
-				if (collision::NkRayTriangle3D(ray, mVerts[mIdx[t * 3]], mVerts[mIdx[t * 3 + 1]], mVerts[mIdx[t * 3 + 2]],
-											   hit))
+				if (collision::NkRayTriangle3D(ray, mVerts[mIdx[t * 3]], mVerts[mIdx[t * 3 + 1]],
+											   mVerts[mIdx[t * 3 + 2]], hit))
 					++hits;
 			}
 			return (hits & 1u) != 0u;
@@ -675,7 +692,8 @@ namespace nkentseu {
 			return signedDist < 0.f;
 		}
 
-		uint32 NkMeshInsideTester::CountInsideNearest(const NkVec3f *pts, uint32 count, float32 *outMaxDepth) const noexcept {
+		uint32 NkMeshInsideTester::CountInsideNearest(const NkVec3f *pts, uint32 count,
+													  float32 *outMaxDepth) const noexcept {
 			uint32 n = 0;
 			float32 worst = 0.f;
 			for (uint32 i = 0; i < count; ++i) {

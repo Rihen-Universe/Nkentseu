@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // test_corrections.cpp — les défauts relevés pendant la refonte de NKPhysics (25/12/2026), un témoin
 // chacun, rouge avant sa correction et vert après (Tests/agents_14-10/refonte_defauts_trouves.md).

@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKPHYSICS_NKJOINT_H__
+#define __NKENTSEU_NKPHYSICS_NKJOINT_H__
 // =============================================================================
 // NkJoint.h — Articulations (contraintes entre 2 corps). [M7] ZÉRO STL.
 // Primitives GÉNÉRIQUES (aucune notion de morphologie) : assemblées en n'importe
@@ -41,10 +46,10 @@ namespace nkentseu {
 		 */
 		enum class NkJointType : uint8 {
 			NK_JointType_Distance = 0, // garde 2 ancres à une distance cible (corde, entretoise)
-			NK_JointType_Ball,		  // point-à-point : les 2 ancres coïncident (épaule, hanche)
-			NK_JointType_Revolute,	  // [M7+] pivot 1 DOF (coude, genou, roue) + limites
-			NK_JointType_Prismatic,	  // [M7+] glissière 1 DOF (piston, ascenseur) + limites
-			NK_JointType_Weld		  // [M7+] soudure rigide (position + orientation)
+			NK_JointType_Ball,		   // point-à-point : les 2 ancres coïncident (épaule, hanche)
+			NK_JointType_Revolute,	   // [M7+] pivot 1 DOF (coude, genou, roue) + limites
+			NK_JointType_Prismatic,	   // [M7+] glissière 1 DOF (piston, ascenseur) + limites
+			NK_JointType_Weld		   // [M7+] soudure rigide (position + orientation)
 		};
 
 		// Articulation entre les corps `a` et `b` (tous deux réels ; pour un point fixe,
@@ -65,9 +70,10 @@ namespace nkentseu {
 				NkVec3f localAxisA{0, 0, 1}; // NK_JointType_Revolute : axe de charnière (repère local A)
 				NkVec3f localAxisB{0, 0, 1}; // NK_JointType_Revolute : axe de charnière (repère local B)
 				float32 restLength = 0.f;	 // NK_JointType_Distance : longueur cible
-				NkQuatf refRotation{};		 // NK_JointType_Weld/NK_JointType_Revolute : orientation relative de référence (qA⁻¹·qB)
-				NkVec3f impulse{};			 // warm-start linéaire (ball/point-à-point : 3 axes ; distance : .x)
-				NkVec3f angImpulse{};		 // warm-start angulaire (weld : 3 axes monde)
+				NkQuatf refRotation{}; // NK_JointType_Weld/NK_JointType_Revolute : orientation relative de référence
+									   // (qA⁻¹·qB)
+				NkVec3f impulse{};	   // warm-start linéaire (ball/point-à-point : 3 axes ; distance : .x)
+				NkVec3f angImpulse{};  // warm-start angulaire (weld : 3 axes monde)
 				// ── M8 : moteur (drive PD vers un angle) + limites — autour de l'axe de charnière ──
 				bool motorEnabled = false;
 				float32 targetAngle = 0.f; // angle cible (rad)
@@ -84,3 +90,5 @@ namespace nkentseu {
 
 	} // namespace physics
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKPHYSICS_NKJOINT_H__

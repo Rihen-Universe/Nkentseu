@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkCloth.cpp — tissu XPBD sur le CPU. Formules et sources : NkCloth.h.
 // =============================================================================
@@ -9,9 +11,12 @@
 namespace nkentseu {
 	namespace physics {
 
+		// clang-format off
+		// L'ordre d'origine des déclarations est gardé.
 		using nkentseu::math::NkSqrt;
 		using nkentseu::math::NkMin;
 		using nkentseu::math::NkMax;
+		// clang-format on
 
 		// ── Construction ─────────────────────────────────────────────────────
 		void NkCloth::Clear() {
@@ -214,12 +219,18 @@ namespace nkentseu {
 			NkVec3f mn = X[0], mx = X[0];
 			for (uint32 i = 1; i < n; ++i) {
 				const NkVec3f &q = X[i];
-				if (q.x < mn.x) mn.x = q.x;
-				if (q.y < mn.y) mn.y = q.y;
-				if (q.z < mn.z) mn.z = q.z;
-				if (q.x > mx.x) mx.x = q.x;
-				if (q.y > mx.y) mx.y = q.y;
-				if (q.z > mx.z) mx.z = q.z;
+				if (q.x < mn.x)
+					mn.x = q.x;
+				if (q.y < mn.y)
+					mn.y = q.y;
+				if (q.z < mn.z)
+					mn.z = q.z;
+				if (q.x > mx.x)
+					mx.x = q.x;
+				if (q.y > mx.y)
+					mx.y = q.y;
+				if (q.z > mx.z)
+					mx.z = q.z;
 			}
 			outMin = mn;
 			outMax = mx;
@@ -238,8 +249,8 @@ namespace nkentseu {
 			return AppendPanel(nx, ny, rows.Data(), totalMass, wrapU);
 		}
 
-		uint32 NkCloth::AppendPanelMasked(uint32 nx, uint32 ny, const NkVec3f *rows, const uint8 *mask, float32 totalMass,
-										  bool wrapU, NkVector<int32> *indexOf) {
+		uint32 NkCloth::AppendPanelMasked(uint32 nx, uint32 ny, const NkVec3f *rows, const uint8 *mask,
+										  float32 totalMass, bool wrapU, NkVector<int32> *indexOf) {
 			const uint32 first = (uint32)mPos.Size();
 			if (nx < 2 || ny < 2 || !mask)
 				return first;
@@ -259,7 +270,10 @@ namespace nkentseu {
 				for (uint32 i = 0; i < nx; ++i)
 					if (mask[j * nx + i])
 						map[j * nx + i] = (int32)AddParticle(rows[j * nx + i], m);
-			auto id = [&](uint32 i, uint32 j) -> int32 { return map[j * nx + (wrapU ? (i % nx) : i)]; };
+			auto id = [&](uint32 i, uint32 j) -> int32 {
+				// L'indice de la particule (i, j), par la table des indices.
+				return map[j * nx + (wrapU ? (i % nx) : i)];
+			};
 			const uint32 lastI = wrapU ? nx : nx - 1;
 			auto dist = [&](int32 a, int32 b, Kind k) {
 				if (a >= 0 && b >= 0)
@@ -313,7 +327,10 @@ namespace nkentseu {
 			for (uint32 j = 0; j < ny; ++j)
 				for (uint32 i = 0; i < nx; ++i)
 					AddParticle(rows[j * nx + i], m);
-			auto id = [&](uint32 i, uint32 j) { return first + j * nx + (wrapU ? (i % nx) : i); };
+			auto id = [&](uint32 i, uint32 j) {
+				// L'indice de la particule (i, j), colonne repliée si le tube est fermé.
+				return first + j * nx + (wrapU ? (i % nx) : i);
+			};
 			const uint32 lastI = wrapU ? nx : nx - 1; // arêtes en i : nx si fermé (la dernière rejoint la première)
 			for (uint32 j = 0; j < ny; ++j)
 				for (uint32 i = 0; i < nx; ++i) {
@@ -726,7 +743,8 @@ namespace nkentseu {
 				const uint32 nk = (uint32)mColStep.Size();
 				float32 *L = mLambda.Data();
 				for (uint32 c = 0; c < (uint32)mLambda.Size(); ++c)
-					L[c] = 0.f; // XPBD 2016 §3.3 : lambda repart de zéro à chaque sous-pas (le chaud est instable, en-tête)
+					L[c] = 0.f;	  // XPBD 2016 §3.3 : lambda repart de zéro à chaque sous-pas (le chaud est instable,
+								  // en-tête)
 				mVolLambda = 0.f; // la contrainte de volume suit la même règle (03/12/2026)
 				mVolH = h;
 				mNotInjected = 0.f;
@@ -766,7 +784,8 @@ namespace nkentseu {
 				const bool volume = params.volumeTarget > 0.f && mTri.Size() >= 12;
 				for (uint32 it = 0; it < iters; ++it) {
 					// (25/12/2026) le sens du balayage ordonné (NkCloth.h, pinOrderDirection)
-					mSolveInward = params.pinOrderDirection == 1u || (params.pinOrderDirection == 2u && (it & 1u) != 0u);
+					mSolveInward =
+						params.pinOrderDirection == 1u || (params.pinOrderDirection == 2u && (it & 1u) != 0u);
 					if (clk && mKindsGrouped) {
 						SolveDistances(h, mKindStart[0], mKindStart[1]);
 						lap(mProfile.structural);
@@ -898,12 +917,10 @@ namespace nkentseu {
 			// DIVERGEAIT ailleurs : beta 2 N.s/m sur ce plaid -> NaN dès 0,5 s (DIAG 6d) ; zeta 5 sur le revers du lit
 			// (percale légère, maille 8 mm) -> 1083 m/s (cuits/v6/revers.txt). L'amortissement est désormais en
 			// VITESSE, après le sous-pas (UpdateVelocities) : il ne peut qu'ôter de l'énergie.
-			//   gamma = alpha beta / h avec beta = zeta 2 racine(1 / (alpha wsum)) : gamma = (2 zeta / h) racine(alpha / wsum).
-			//   const float32 aBend = params.bendCompliance * cs;
-			//   const float32 gz = (xpbd && params.bendDamping > 0.f && aBend > 0.f) ? 2.f * params.bendDamping / h : 0.f;
-			//   const NkVec3f *P = mPrev.Data();
-			//   (dans la boucle, avant l'éq. 18)
-			//   if (gz > 0.f && K[c] == 2) {
+			//   gamma = alpha beta / h avec beta = zeta 2 racine(1 / (alpha wsum)) : gamma = (2 zeta / h) racine(alpha
+			//   / wsum). const float32 aBend = params.bendCompliance * cs; const float32 gz = (xpbd &&
+			//   params.bendDamping > 0.f && aBend > 0.f) ? 2.f * params.bendDamping / h : 0.f; const NkVec3f *P =
+			//   mPrev.Data(); (dans la boucle, avant l'éq. 18) if (gz > 0.f && K[c] == 2) {
 			//       // dlambda = (-C - alpha~ lambda - gamma grad C . (x - x_n)) / ((1 + gamma) somme w + alpha~)
 			//       const float32 alpha = at[2];
 			//       const float32 gBend = gz * NkSqrt(aBend / wsum);
@@ -916,14 +933,17 @@ namespace nkentseu {
 			// aux épingles (une permutation), le poids de l'extrémité la plus proche, la sur-relaxation des raides.
 			// Éteints : c = k, w inchangées, dl inchangé (au bit près). Avant : for (uint32 c = c0; c < nc; ++c) et
 			// const float32 wa = W[a], wb = W[b].
-			const uint32 *O = (params.pinOrderedSolve && (uint32)mPinOrder.Size() == (uint32)mCA.Size()) ? mPinOrder.Data() : nullptr;
+			const uint32 *O =
+				(params.pinOrderedSolve && (uint32)mPinOrder.Size() == (uint32)mCA.Size()) ? mPinOrder.Data() : nullptr;
 			const uint8 *PR = (O && (uint32)mPinRing.Size() == (uint32)mPos.Size()) ? mPinRing.Data() : nullptr;
 			const float32 ow = params.pinOrderWeight < 0.f ? 0.f : params.pinOrderWeight;
 			const bool weigh = PR != nullptr && ow < 1.f;
 			const float32 sor = params.stretchRelaxation;
 			const bool relax = sor != 1.f;
-			const bool inward = O != nullptr && mSolveInward; // pinOrderDirection : le balayage des bords vers les épingles
-			const float32 *BM = (params.bendStretchLimit && (uint32)mBendMax.Size() == (uint32)mCA.Size()) ? mBendMax.Data() : nullptr;
+			const bool inward =
+				O != nullptr && mSolveInward; // pinOrderDirection : le balayage des bords vers les épingles
+			const float32 *BM =
+				(params.bendStretchLimit && (uint32)mBendMax.Size() == (uint32)mCA.Size()) ? mBendMax.Data() : nullptr;
 			for (uint32 k = c0; k < nc; ++k) {
 				const uint32 c = O ? O[inward ? (c0 + nc - 1u - k) : k] : k;
 				const uint32 a = A[c], b = B[c];
@@ -945,7 +965,8 @@ namespace nkentseu {
 				float32 dl;
 				if (BM && K[c] == 2 && BM[c] > 0.f && l > BM[c]) {
 					// (25/12/2026) la borne raide de la paire de flexion (bendStretchLimit) : au-delà de
-					// l0(a, m) + l0(m, b), la paire est projetée comme une distance raide ; lambda (souple) n'est pas touché
+					// l0(a, m) + l0(m, b), la paire est projetée comme une distance raide ; lambda (souple) n'est pas
+					// touché
 					dl = -(l - BM[c]) / wsum;
 				} else if (xpbd) {
 					// XPBD éq. 18 : dlambda = (-C - alpha~ lambda) / (w_a + w_b + alpha~)
@@ -1224,15 +1245,16 @@ namespace nkentseu {
 		// Mesuré avant (04/09 nuit) avec un frottement en VITESSE (v_t *= 1 - mu) : la
 		// nappe posée sur la sphère glissait de 3 cm/s et tombait à t = 4 s -- un
 		// frottement en vitesse ne sait pas produire d'adhérence.
-		static NK_FORCE_INLINE NkVec3f NkClothFriction(const NkVec3f &dx, const NkVec3f &nrm, float32 depth, float32 mu) noexcept {
+		static NK_FORCE_INLINE NkVec3f NkClothFriction(const NkVec3f &dx, const NkVec3f &nrm, float32 depth,
+													   float32 mu) noexcept {
 			const NkVec3f dxT = dx - nrm * dx.Dot(nrm);
 			const float32 lt = dxT.Len();
 			if (lt < 1e-12f)
 				return {0.f, 0.f, 0.f};
 			const float32 lim = mu * depth;
 			if (lt <= lim)
-				return dxT * -1.f;			  // statique : tout le glissement est annulé
-			return dxT * (-lim / lt);	  // cinétique : réduit de mu d
+				return dxT * -1.f;	  // statique : tout le glissement est annulé
+			return dxT * (-lim / lt); // cinétique : réduit de mu d
 		}
 
 		// LE CONTACT SANS INJECTION (03/12/2026 ; NkCloth.h, contactNoInjection). Une poussée
@@ -1275,10 +1297,13 @@ namespace nkentseu {
 					const collision::NkShape &p = collidersPrev[k];
 					if (p.type == c.type) {
 						S[k].p0 = p.p0 + (c.p0 - p.p0) * alpha;
-						S[k].p1 = (c.type == collision::NkShapeType::NK_ShapeType_Plane_3D) ? c.p1 : p.p1 + (c.p1 - p.p1) * alpha;
+						S[k].p1 = (c.type == collision::NkShapeType::NK_ShapeType_Plane_3D)
+									  ? c.p1
+									  : p.p1 + (c.p1 - p.p1) * alpha;
 						S[k].radius = p.radius + (c.radius - p.radius) * alpha;
 						V0[k] = (c.p0 - p.p0) * invDt;
-						V1[k] = (c.type == collision::NkShapeType::NK_ShapeType_Plane_3D) ? V0[k] : (c.p1 - p.p1) * invDt;
+						V1[k] =
+							(c.type == collision::NkShapeType::NK_ShapeType_Plane_3D) ? V0[k] : (c.p1 - p.p1) * invDt;
 					}
 				}
 			}
@@ -1389,8 +1414,8 @@ namespace nkentseu {
 			const bool noInj = params.contactNoInjection;
 			float32 notInjected = 0.f;
 			uint32 ignored = 0, contacts = 0, sdfContacts = 0;
-			// (04/12/2026) la profondeur du frottement : la poussée cumulée du sous-pas (NkCloth.h, frictionSubstepDepth),
-			// sinon celle du seul passage (mutation)
+			// (04/12/2026) la profondeur du frottement : la poussée cumulée du sous-pas (NkCloth.h,
+			// frictionSubstepDepth), sinon celle du seul passage (mutation)
 			float32 *PU = ((uint32)mPushSum.Size() == n) ? mPushSum.Data() : nullptr;
 			const bool subDepth = params.frictionSubstepDepth;
 			// (09:55) passPush : la poussée du SEUL passage, retenue pour le frottement cinétique (frictionKineticPass)
@@ -1457,7 +1482,8 @@ namespace nkentseu {
 					float32 best = 1e30f;
 					for (uint32 k = 0; k < nk; ++k) {
 						const collision::NkShape &s = S[k];
-						if (s.type != collision::NkShapeType::NK_ShapeType_Sphere && s.type != collision::NkShapeType::NK_ShapeType_Capsule_3D)
+						if (s.type != collision::NkShapeType::NK_ShapeType_Sphere &&
+							s.type != collision::NkShapeType::NK_ShapeType_Capsule_3D)
 							continue;
 						const NkVec3f ab = s.p1 - s.p0;
 						const float32 ab2 = ab.Dot(ab);
@@ -1479,7 +1505,8 @@ namespace nkentseu {
 					// (04/12/2026) la poussée du passage AJOUTÉE à celle du sous-pas (frictionSubstepDepth) ; avant :
 					//   X[i] += NkClothFriction((X[i] - P[i]) - dc, nrm, params.frictionTrueDepth ? push : r, mu);
 					const float32 dfr = depth(i, push);
-					X[i] += rubs((X[i] - P[i]) - dc, nrm, params.frictionTrueDepth ? dfr : r); // (09:55 ; avant : NkClothFriction(..., mu))
+					X[i] += rubs((X[i] - P[i]) - dc, nrm,
+								 params.frictionTrueDepth ? dfr : r); // (09:55 ; avant : NkClothFriction(..., mu))
 					float32 ex = 0.f;
 					if (noInj) {
 						ex = NkClothNoInjection(P[i], xb, dc, nrm, push);
@@ -1531,7 +1558,8 @@ namespace nkentseu {
 								const NkVec3f nrm = (l > 1e-9f) ? d * (1.f / l) : NkVec3f{0.f, 1.f, 0.f};
 								const NkVec3f xb = X[i];
 								X[i] = c + nrm * R;
-								X[i] += rubs((X[i] - P[i]) - dc, nrm, depth(i, R - l)); // (04/12 ; avant : R - l ; 09:55 : frotte)
+								X[i] += rubs((X[i] - P[i]) - dc, nrm,
+											 depth(i, R - l)); // (04/12 ; avant : R - l ; 09:55 : frotte)
 								// (04/12/2026) le décalage marqué (contactNoInjectionVelocity) ; avant :
 								//   if (noInj) notInjected += NkClothNoInjection(P[i], xb, dc, nrm, R - l);
 								if (noInj) {
@@ -1556,7 +1584,8 @@ namespace nkentseu {
 							if (d < 0.f) {
 								const NkVec3f xb = X[i];
 								X[i] -= nrm * d;
-								X[i] += rubs((X[i] - P[i]) - d0, nrm, depth(i, -d)); // (04/12 ; avant : -d ; 09:55 : frotte)
+								X[i] += rubs((X[i] - P[i]) - d0, nrm,
+											 depth(i, -d)); // (04/12 ; avant : -d ; 09:55 : frotte)
 								// (04/12/2026) le décalage marqué ; avant :
 								//   if (noInj) notInjected += NkClothNoInjection(P[i], xb, d0, nrm, -d);
 								if (noInj) {
@@ -1611,7 +1640,8 @@ namespace nkentseu {
 								nrm = {0.f, 0.f, 1.f};
 							}
 							X[i] += nrm * best;
-							X[i] += rubs((X[i] - P[i]) - d0, nrm, depth(i, best)); // (04/12 ; avant : best ; 09:55 : frotte)
+							X[i] += rubs((X[i] - P[i]) - d0, nrm,
+										 depth(i, best)); // (04/12 ; avant : best ; 09:55 : frotte)
 							// (04/12/2026) le décalage marqué ; avant :
 							//   if (noInj) notInjected += NkClothNoInjection(P[i], p, d0, nrm, best);
 							if (noInj) {
@@ -1911,11 +1941,12 @@ namespace nkentseu {
 			// 2007, « Position Based Dynamics », §3.5, l'amortissement le long des contraintes). 0 = rien, au bit près.
 			const float32 aBend = params.bendCompliance * mComplianceScale;
 			// (04/12/2026) DEUXIÈME ESSAI, ÉCARTÉ (NkCloth.h, bendDamping) : la vitesse relative le long
-			// de l'AXE de (a, b). Mesuré (DIAG 6v) : zeta 5 -> 0,092 m/s, zeta 15 -> 0,096 (base 0,146), étirement 4,2 %
-			// (3,1 sans) ; l'axe ne voit pas la vibration transverse d'une flexion. Gardé pour la comparaison :
+			// de l'AXE de (a, b). Mesuré (DIAG 6v) : zeta 5 -> 0,092 m/s, zeta 15 -> 0,096 (base 0,146), étirement 4,2
+			// % (3,1 sans) ; l'axe ne voit pas la vibration transverse d'une flexion. Gardé pour la comparaison :
 			//   for (c) { if (K[c] != 2) continue; a = A[c], b = B[c]; wsum = W[a] + W[b]; (épingle : continue)
 			//     nrm = (X[a] - X[b]) / |X[a] - X[b]| ; vr = nrm.(V[a] - V[b]) ;
-			//     f = 1 - exp(-2 zeta h racine(wsum / aBend)) ; dv = -f vr / wsum ; V[a] += nrm wa dv ; V[b] -= nrm wb dv }
+			//     f = 1 - exp(-2 zeta h racine(wsum / aBend)) ; dv = -f vr / wsum ; V[a] += nrm wa dv ; V[b] -= nrm wb
+			//     dv }
 			// LE GESTE RETENU : la vitesse de la FLÈCHE s = x_m - (x_a + x_b) / 2, projetée sur s (la vitesse de |s|,
 			// nulle pour tout mouvement rigide), réduite du facteur f par une impulsion J sur m et -J/2 sur a et b
 			// (l'impulsion est conservée ; l'énergie baisse de (f - f²/2) u² / w, jamais ne monte).
@@ -1991,9 +2022,15 @@ namespace nkentseu {
 			const float32 restMin = params.thickness;
 			for (uint32 c = 0; c < nc; ++c) {
 				switch (mKind[c]) {
-					case NK_Cloth_Structural: ++ns; break;
-					case NK_Cloth_Shear: ++nsh; break;
-					default: ++nb; break;
+					case NK_Cloth_Structural:
+						++ns;
+						break;
+					case NK_Cloth_Shear:
+						++nsh;
+						break;
+					default:
+						++nb;
+						break;
 				}
 				if (mKind[c] != NK_Cloth_Structural || mRest[c] <= 0.f)
 					continue;
@@ -2032,7 +2069,8 @@ namespace nkentseu {
 			float32 pen = 0.f;
 			for (uint32 k = 0; k < (uint32)colliders.Size(); ++k) {
 				const collision::NkShape &s = colliders[k];
-				if (s.type == collision::NkShapeType::NK_ShapeType_Sphere || s.type == collision::NkShapeType::NK_ShapeType_Capsule_3D) {
+				if (s.type == collision::NkShapeType::NK_ShapeType_Sphere ||
+					s.type == collision::NkShapeType::NK_ShapeType_Capsule_3D) {
 					const bool cap = s.type == collision::NkShapeType::NK_ShapeType_Capsule_3D;
 					const NkVec3f ab = s.p1 - s.p0;
 					const float32 ab2 = ab.Dot(ab);

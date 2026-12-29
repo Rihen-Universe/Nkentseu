@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKPHYSICS_NKROADSURFACE_H__
+#define __NKENTSEU_NKPHYSICS_NKROADSURFACE_H__
 /**
  * @file NkRoadSurface.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -60,12 +65,12 @@ namespace nkentseu {
 		 * @ingroup PhysicsModule
 		 */
 		enum class NkRoadMaterial : uint8 {
-			NK_RoadMaterial_Asphalt = 0,		 // bitume sec, la référence (facteurs 1, 1)
-			NK_RoadMaterial_Asphalt_Crack,	 // faïençage : un peu moins d'adhérence, un peu plus de roulement
-			NK_RoadMaterial_Laterite,		 // la couche de fond mise à nu (sèche)
-			NK_RoadMaterial_Gravel,			 // graviers libres
-			NK_RoadMaterial_Mud,			 // latérite mouillée : la saison des pluies
-			NK_RoadMaterial_Puddle,			 // eau sur la chaussée (le fond peut être un trou)
+			NK_RoadMaterial_Asphalt = 0,   // bitume sec, la référence (facteurs 1, 1)
+			NK_RoadMaterial_Asphalt_Crack, // faïençage : un peu moins d'adhérence, un peu plus de roulement
+			NK_RoadMaterial_Laterite,	   // la couche de fond mise à nu (sèche)
+			NK_RoadMaterial_Gravel,		   // graviers libres
+			NK_RoadMaterial_Mud,		   // latérite mouillée : la saison des pluies
+			NK_RoadMaterial_Puddle,		   // eau sur la chaussée (le fond peut être un trou)
 			NK_RoadMaterial_Count
 		};
 
@@ -131,7 +136,7 @@ namespace nkentseu {
 				 * @param nz Nombre de nœuds le long de Z (2 au moins pour une carte lisible).
 				 */
 				void Create(float32 originX, float32 originZ, float32 cell, uint32 nx, uint32 nz);
-				// (25/11/2026, monde-ouvert-4) DÉPLACE la carte sans réallouer : nouvelle origine, mêmes
+				// (25/11/2026) DÉPLACE la carte sans réallouer : nouvelle origine, mêmes
 				// cellule et taille, valeurs remises à celles d'une carte neuve (Clear). Create, lui,
 				// réalloue ses trois tableaux : ~2 ms pour 481 x 481 nœuds, mesuré par le banc de la
 				// chaussée de l'île (NkIleDemo --banc=chaussee, c4), où une carte locale suit la voiture.
@@ -147,37 +152,57 @@ namespace nkentseu {
 				 * @brief Nombre de nœuds le long de X.
 				 * @return Ce nombre.
 				 */
-				uint32 Nx() const noexcept { return mNx; }
+				uint32 Nx() const noexcept {
+					return mNx;
+				}
+
 				/**
 				 * @brief Nombre de nœuds le long de Z.
 				 * @return Ce nombre.
 				 */
-				uint32 Nz() const noexcept { return mNz; }
+				uint32 Nz() const noexcept {
+					return mNz;
+				}
+
 				/**
 				 * @brief Pas de la grille.
 				 * @return Le pas, en mètres.
 				 */
-				float32 Cell() const noexcept { return mCell; }
+				float32 Cell() const noexcept {
+					return mCell;
+				}
+
 				/**
 				 * @brief Abscisse x du premier nœud.
 				 * @return L'abscisse, en repère monde.
 				 */
-				float32 OriginX() const noexcept { return mX0; }
+				float32 OriginX() const noexcept {
+					return mX0;
+				}
+
 				/**
 				 * @brief Coordonnée z du premier nœud.
 				 * @return La coordonnée, en repère monde.
 				 */
-				float32 OriginZ() const noexcept { return mZ0; }
+				float32 OriginZ() const noexcept {
+					return mZ0;
+				}
+
 				/**
 				 * @brief Étendue de la carte le long de X.
 				 * @return Pas × (nœuds − 1), en mètres ; 0 pour une carte vide.
 				 */
-				float32 SizeX() const noexcept { return mCell * (float32)(mNx > 0 ? mNx - 1u : 0u); }
+				float32 SizeX() const noexcept {
+					return mCell * (float32)(mNx > 0 ? mNx - 1u : 0u);
+				}
+
 				/**
 				 * @brief Étendue de la carte le long de Z.
 				 * @return Pas × (nœuds − 1), en mètres ; 0 pour une carte vide.
 				 */
-				float32 SizeZ() const noexcept { return mCell * (float32)(mNz > 0 ? mNz - 1u : 0u); }
+				float32 SizeZ() const noexcept {
+					return mCell * (float32)(mNz > 0 ? mNz - 1u : 0u);
+				}
 
 				// Accès aux échantillons (i le long de X, k le long de Z). Après des
 				// écritures directes, appeler RefreshBounds().
@@ -187,42 +212,60 @@ namespace nkentseu {
 				 * @param k Indice du nœud le long de Z, inférieur à Nz() (aucun contrôle).
 				 * @return Le relief du nœud, en mètres (+ bosse, − trou).
 				 */
-				float32 &Relief(uint32 i, uint32 k) noexcept { return mRelief[Idx(i, k)]; }
+				float32 &Relief(uint32 i, uint32 k) noexcept {
+					return mRelief[Idx(i, k)];
+				}
+
 				/**
 				 * @brief Relief d'un nœud.
 				 * @param i Indice du nœud le long de X, inférieur à Nx() (aucun contrôle).
 				 * @param k Indice du nœud le long de Z, inférieur à Nz() (aucun contrôle).
 				 * @return Le relief du nœud, en mètres.
 				 */
-				float32 Relief(uint32 i, uint32 k) const noexcept { return mRelief[Idx(i, k)]; }
+				float32 Relief(uint32 i, uint32 k) const noexcept {
+					return mRelief[Idx(i, k)];
+				}
+
 				/**
 				 * @brief Profondeur d'eau d'un nœud, en écriture.
 				 * @param i Indice du nœud le long de X, inférieur à Nx() (aucun contrôle).
 				 * @param k Indice du nœud le long de Z, inférieur à Nz() (aucun contrôle).
 				 * @return La profondeur d'eau, en mètres.
 				 */
-				float32 &Water(uint32 i, uint32 k) noexcept { return mWater[Idx(i, k)]; }
+				float32 &Water(uint32 i, uint32 k) noexcept {
+					return mWater[Idx(i, k)];
+				}
+
 				/**
 				 * @brief Profondeur d'eau d'un nœud.
 				 * @param i Indice du nœud le long de X, inférieur à Nx() (aucun contrôle).
 				 * @param k Indice du nœud le long de Z, inférieur à Nz() (aucun contrôle).
 				 * @return La profondeur d'eau, en mètres.
 				 */
-				float32 Water(uint32 i, uint32 k) const noexcept { return mWater[Idx(i, k)]; }
+				float32 Water(uint32 i, uint32 k) const noexcept {
+					return mWater[Idx(i, k)];
+				}
+
 				/**
 				 * @brief Matière d'un nœud.
 				 * @param i Indice du nœud le long de X, inférieur à Nx() (aucun contrôle).
 				 * @param k Indice du nœud le long de Z, inférieur à Nz() (aucun contrôle).
 				 * @return La matière du nœud.
 				 */
-				NkRoadMaterial Material(uint32 i, uint32 k) const noexcept { return (NkRoadMaterial)mMat[Idx(i, k)]; }
+				NkRoadMaterial Material(uint32 i, uint32 k) const noexcept {
+					return (NkRoadMaterial)mMat[Idx(i, k)];
+				}
+
 				/**
 				 * @brief Change la matière d'un nœud.
 				 * @param i Indice du nœud le long de X, inférieur à Nx() (aucun contrôle).
 				 * @param k Indice du nœud le long de Z, inférieur à Nz() (aucun contrôle).
 				 * @param m Nouvelle matière.
 				 */
-				void SetMaterial(uint32 i, uint32 k, NkRoadMaterial m) noexcept { mMat[Idx(i, k)] = (uint8)m; }
+				void SetMaterial(uint32 i, uint32 k, NkRoadMaterial m) noexcept {
+					mMat[Idx(i, k)] = (uint8)m;
+				}
+
 				// Remet la carte à neuf : relief 0, pas d'eau, bitume partout.
 				/**
 				 * @brief Remet la carte à neuf : relief 0, pas d'eau, bitume partout, plus haute bosse à 0.
@@ -234,11 +277,14 @@ namespace nkentseu {
 				 *        rayons d'autant.
 				 */
 				void RefreshBounds() noexcept;
+
 				/**
 				 * @brief Plus haute bosse calculée par le dernier RefreshBounds (ou remise à 0 par Create et Clear).
 				 * @return La hauteur, en mètres, 0 au moins.
 				 */
-				float32 MaxBump() const noexcept { return mMaxBump; }
+				float32 MaxBump() const noexcept {
+					return mMaxBump;
+				}
 
 				// Lectures en un point du monde. Hors carte : relief 0, sec, bitume.
 				/**
@@ -255,14 +301,14 @@ namespace nkentseu {
 				 * @param z Coordonnée z du point, en repère monde.
 				 * @return Le relief en mètres ; 0 hors carte.
 				 */
-				float32 SampleRelief(float32 x, float32 z) const noexcept;	// bilinéaire
+				float32 SampleRelief(float32 x, float32 z) const noexcept; // bilinéaire
 				/**
 				 * @brief Profondeur d'eau en un point du monde, interpolée bilinéairement.
 				 * @param x Abscisse x du point, en repère monde.
 				 * @param z Coordonnée z du point, en repère monde.
 				 * @return La profondeur en mètres ; 0 hors carte.
 				 */
-				float32 SampleWater(float32 x, float32 z) const noexcept;	// bilinéaire
+				float32 SampleWater(float32 x, float32 z) const noexcept; // bilinéaire
 				/**
 				 * @brief Hauteur visible en un point du monde : relief plus eau.
 				 * @param x Abscisse x du point, en repère monde.
@@ -301,7 +347,10 @@ namespace nkentseu {
 							 NkRoadContact &out) const noexcept;
 
 			private:
-				uint32 Idx(uint32 i, uint32 k) const noexcept { return k * mNx + i; }
+				uint32 Idx(uint32 i, uint32 k) const noexcept {
+					return k * mNx + i;
+				}
+
 				float32 Bilinear(const NkVector<float32> &a, float32 x, float32 z) const noexcept;
 
 				float32 mX0 = 0.f, mZ0 = 0.f, mCell = 0.01f;
@@ -330,6 +379,7 @@ namespace nkentseu {
 				float32 wear = 0.f; // 0 = route neuve, 1 = route détruite
 				float32 rain = 0.f; // 0 = sec, 1 = saison des pluies : les trous sont pleins à ras bord
 		};
+
 		// Remplit toute la carte (la route occupe sa largeur en X, sa longueur en Z).
 		/**
 		 * @brief Remplit toute la carte d'une route usée, déterministe : la même graine donne la même route au bit. La
@@ -342,3 +392,5 @@ namespace nkentseu {
 
 	} // namespace physics
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKPHYSICS_NKROADSURFACE_H__

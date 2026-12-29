@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
 // NkParticles2DGame.cpp
 // =============================================================================
@@ -26,8 +27,9 @@
 //     voir SolveRigids : convertir l'erreur de position en impulse lambda / h
 //     faisait EXPLOSER le couplage) plus un biais de position etale sur le pas.
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Copyright: (c) 2024-2026 Rihen. Tous droits reserves.
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #include "NKPhysics/NkParticles2D.h"
@@ -41,15 +43,19 @@ namespace nkentseu {
 			NK_FORCE_INLINE float32 Cross2(const NkVec2f &a, const NkVec2f &b) noexcept {
 				return a.x * b.y - a.y * b.x;
 			}
+
 			NK_FORCE_INLINE float32 Len2d(const NkVec2f &v) noexcept {
 				return math::NkSqrt(v.x * v.x + v.y * v.y);
 			}
+
 			NK_FORCE_INLINE NkVec2f Perp2(const NkVec2f &v) noexcept {
 				return NkVec2f(-v.y, v.x);
 			}
+
 			NK_FORCE_INLINE NkVec2f Rot2(const NkVec2f &v, float32 c, float32 s) noexcept {
 				return NkVec2f(v.x * c - v.y * s, v.x * s + v.y * c);
 			}
+
 			NK_FORCE_INLINE float32 Clamp01(float32 v) noexcept {
 				return v < 0.f ? 0.f : (v > 1.f ? 1.f : v);
 			}
@@ -189,7 +195,8 @@ namespace nkentseu {
 						} else {
 							const NkVec2f ab = z.b - z.a;
 							const float32 l2 = ab.x * ab.x + ab.y * ab.y;
-							const float32 u = l2 > 1.0e-12f ? Clamp01(((p.pos - z.a).x * ab.x + (p.pos - z.a).y * ab.y) / l2) : 0.f;
+							const float32 u =
+								l2 > 1.0e-12f ? Clamp01(((p.pos - z.a).x * ab.x + (p.pos - z.a).y * ab.y) / l2) : 0.f;
 							const NkVec2f d = p.pos - (z.a + ab * u);
 							const float32 rr = z.radius + p.radius;
 							inside = d.x * d.x + d.y * d.y < rr * rr;
@@ -315,13 +322,15 @@ namespace nkentseu {
 		// =====================================================================
 		// Le sol qu'offrent les corps mous a un rigide (2026-12-08)
 		// =====================================================================
-		NkSoftGroundP2D NkParticles2D::SoftGroundBelow(NkBodyId rigid, float32 normalYMin, uint32 options) const noexcept {
+		NkSoftGroundP2D NkParticles2D::SoftGroundBelow(NkBodyId rigid, float32 normalYMin,
+													   uint32 options) const noexcept {
 			NkSoftGroundP2D r;
 			if (rigid == 0u) {
 				return r;
 			}
 			const uint32 n = static_cast<uint32>(mContactNature.Size());
-			const uint8 natRigid = static_cast<uint8>(NK_ContactKindP2D_Static | NK_ContactKindP2D_Kinematic | NK_ContactKindP2D_Dynamic);
+			const uint8 natRigid =
+				static_cast<uint8>(NK_ContactKindP2D_Static | NK_ContactKindP2D_Kinematic | NK_ContactKindP2D_Dynamic);
 			NkVec2f sum(0.f, 0.f);
 			float32 sumY = 0.f;
 			uint32 best = 0u;
@@ -331,7 +340,8 @@ namespace nkentseu {
 				if (!c.active) {
 					continue;
 				}
-				if ((options & NK_SOFT_GROUND_FLUIDS) == 0u && (NkIsFluidP2D(c.mat) || c.mat == NkMaterialP2D::NK_MaterialP2D_Sand)) {
+				if ((options & NK_SOFT_GROUND_FLUIDS) == 0u &&
+					(NkIsFluidP2D(c.mat) || c.mat == NkMaterialP2D::NK_MaterialP2D_Sand)) {
 					continue;
 				}
 				uint32 touches = 0u;
@@ -391,7 +401,9 @@ namespace nkentseu {
 						pinned = true;
 					}
 				}
-				r.velocity.x = (pinned && (options & NK_SOFT_GROUND_VX_BODY) == 0u) ? 0.f : (m > 0u ? vx / static_cast<float32>(m) : 0.f);
+				r.velocity.x = (pinned && (options & NK_SOFT_GROUND_VX_BODY) == 0u)
+								   ? 0.f
+								   : (m > 0u ? vx / static_cast<float32>(m) : 0.f);
 			}
 			if ((options & NK_SOFT_GROUND_X_ZERO) != 0u) {
 				r.velocity.x = 0.f; // contre-epreuve de banc : x toujours nul, meme pour un corps libre
@@ -580,7 +592,8 @@ namespace nkentseu {
 			return p.id;
 		}
 
-		uint32 NkParticles2D::CreatePartZone(uint32 ci, const char *name, const NkVec2f &center, float32 radius) noexcept {
+		uint32 NkParticles2D::CreatePartZone(uint32 ci, const char *name, const NkVec2f &center,
+											 float32 radius) noexcept {
 			if (ci >= bodies.Size()) {
 				return 0u;
 			}
@@ -595,7 +608,8 @@ namespace nkentseu {
 			return rel.Size() > 0u ? CreatePart(ci, name, rel.Data(), static_cast<uint32>(rel.Size())) : 0u;
 		}
 
-		uint32 NkParticles2D::CreatePartBox(uint32 ci, const char *name, const NkVec2f &mn, const NkVec2f &mx) noexcept {
+		uint32 NkParticles2D::CreatePartBox(uint32 ci, const char *name, const NkVec2f &mn,
+											const NkVec2f &mx) noexcept {
 			if (ci >= bodies.Size()) {
 				return 0u;
 			}
@@ -689,7 +703,7 @@ namespace nkentseu {
 		// Attaches particule <-> rigide
 		// =====================================================================
 		int32 NkParticles2D::Attach(uint32 i, const NkPhysicsWorld &world, NkBodyId rigid, float32 stiffness,
-									   float32 rupture) noexcept {
+									float32 rupture) noexcept {
 			const NkRigidBody *b = world.GetBody(rigid);
 			if (b == nullptr || i >= particles.Size()) {
 				return -1;
@@ -709,7 +723,7 @@ namespace nkentseu {
 		}
 
 		uint32 NkParticles2D::AttachZone(uint32 ci, const NkVec2f &point, float32 radius, const NkPhysicsWorld &world,
-											NkBodyId rigid, float32 stiffness, float32 rupture) noexcept {
+										 NkBodyId rigid, float32 stiffness, float32 rupture) noexcept {
 			if (ci >= bodies.Size()) {
 				return 0u;
 			}
@@ -1094,7 +1108,10 @@ namespace nkentseu {
 		// =====================================================================
 		void NkParticles2D::RemapGame(const NkVector<uint32> &remap) noexcept {
 			const uint32 n = static_cast<uint32>(remap.Size());
-			auto remapped = [&](uint32 i) { return i < n ? remap[i] : NK_P2D_NONE; };
+			auto remapped = [&](uint32 i) {
+				// Le nouvel indice de la particule, ou aucun.
+				return i < n ? remap[i] : NK_P2D_NONE;
+			};
 
 			// Attaches : une particule disparue emporte son attache.
 			uint32 w = 0;

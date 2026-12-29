@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // test_water.cpp — les TÉMOINS de l'eau au-delà du fluide (2026-09-06).
 // ROADMAP_PRODUITS.md §6.6 : palier 1 (les éclaboussures) et paliers 2-3 (le
@@ -142,15 +144,19 @@ namespace {
 		// deguise en exigence ; une bande plus large ne separerait plus 2 de 4.
 		const uint32 N = 2000u;
 		const float32 v1 = p.speedThreshold + 1.f, v2 = p.speedThreshold + 2.f;
+
 		struct LawCase {
 				NkSplashLawKind kind;
 				float32 freeExponent;
 				float32 expected; // 2^q
 				const char *what;
 		};
+
 		const LawCase testCase[3] = {
-			{NkSplashLawKind::NK_SplashLawKind_Linear, 1.f, 2.f, "(b4) loi LINEAIRE (le DEFAUT) : n ~ (vn-seuil)^1, rapport 2"},
-			{NkSplashLawKind::NK_SplashLawKind_Energy, 1.f, 4.f, "(b5) loi ENERGIE (livree aussi) : n ~ (vn-seuil)^2, rapport 4"},
+			{NkSplashLawKind::NK_SplashLawKind_Linear, 1.f, 2.f,
+			 "(b4) loi LINEAIRE (le DEFAUT) : n ~ (vn-seuil)^1, rapport 2"},
+			{NkSplashLawKind::NK_SplashLawKind_Energy, 1.f, 4.f,
+			 "(b5) loi ENERGIE (livree aussi) : n ~ (vn-seuil)^2, rapport 4"},
 			{NkSplashLawKind::NK_SplashLawKind_Power, 3.f, 8.f, "(b5b) echappatoire Puissance(3) : rapport 8"},
 		};
 		for (uint32 c = 0; c < 3u; ++c) {
@@ -225,7 +231,8 @@ namespace {
 			NkSplashDrop out[256];
 			for (uint32 c = 0; c < 2u; ++c) {
 				NkSplashParams pe2 = p;
-				pe2.law = (c == 0u) ? NkSplashLawKind::NK_SplashLawKind_Linear : NkSplashLawKind::NK_SplashLawKind_Energy;
+				pe2.law =
+					(c == 0u) ? NkSplashLawKind::NK_SplashLawKind_Linear : NkSplashLawKind::NK_SplashLawKind_Energy;
 				pe2.maxDropsPerEvent = 65536u;
 				uint32 written1 = 0u, written2 = 0u;
 				for (uint32 i = 0; i < 400u; ++i) {
@@ -269,8 +276,7 @@ namespace {
 				cosMin = c;
 		}
 		std::fprintf(stderr, "     %u gouttes, angle max au cone %.1f deg (demi-angle demande %.1f deg)\n", k,
-					 (double)(NkToDegrees(NkAcos(NkClamp(cosMin, -1.f, 1.f)))),
-					 (double)NkToDegrees(p.coneHalfAngle));
+					 (double)(NkToDegrees(NkAcos(NkClamp(cosMin, -1.f, 1.f)))), (double)NkToDegrees(p.coneHalfAngle));
 		ECHECK(k > 0u && allOutside, "(b6) toutes les gouttes s'eloignent de la surface (v.n > 0)");
 		ECHECK(cosMin >= NkCos(p.coneHalfAngle) - 1e-3f, "(b7) et toutes tiennent dans le cone demande");
 
@@ -305,7 +311,8 @@ namespace {
 		m.Splat(0.5f, 0.5f, 0.05f, 1.f);
 		const float32 center = m.Sample(0.5f, 0.5f);
 		const float32 distant = m.Sample(0.05f, 0.05f);
-		std::fprintf(stderr, "     apres un depot au centre : centre=%.4f, coin=%.4f\n", (double)center, (double)distant);
+		std::fprintf(stderr, "     apres un depot au centre : centre=%.4f, coin=%.4f\n", (double)center,
+					 (double)distant);
 		ECHECK(center > 0.5f, "(c3) le depot mouille la ou le contact a eu lieu");
 		ECHECK(distant == 0.f, "(c4) et NULLE PART ailleurs (un depot local reste local)");
 
@@ -346,7 +353,7 @@ namespace {
 		NkWetnessMap sand, leather;
 		sand.Create(4, 4);
 		leather.Create(4, 4);
-		sand.material = NkWetSand();	 // tau 20 s
+		sand.material = NkWetSand();	   // tau 20 s
 		leather.material = NkWetLeather(); // tau 300 s
 		for (uint32 i = 0; i < 16u; ++i) {
 			sand.Data()[i] = 1.f;
@@ -405,7 +412,8 @@ namespace {
 		NkWetMaterial glass;
 		glass.porosity = 0.f;
 		NkWetShading v = NkApplyWetness(albedo, rough, f0, 1.f, glass);
-		ECHECK((v.albedo - albedo).Len() < 1e-6f, "(d5) porosite 0 : trempe mais pas assombri (le mouille n'est pas uniforme)");
+		ECHECK((v.albedo - albedo).Len() < 1e-6f,
+			   "(d5) porosite 0 : trempe mais pas assombri (le mouille n'est pas uniforme)");
 
 		// (d6) IL S'ASSOMBRIT, PUIS IL REVIENT. C'est la demande de Rodolf, bout a bout :
 		// une carte mouillee, la couleur mesuree, le sechage, la couleur remesuree.
@@ -421,7 +429,8 @@ namespace {
 		for (uint32 i = 0; i < 60u * 25u; ++i) // 25 s = 5 tau
 			m.Dry(dt);
 		const float32 aReturned = NkApplyWetness(albedo, rough, f0, m.Sample(0.5f, 0.5f), m.material).albedo.x;
-		std::fprintf(stderr, "     albedo : sec %.4f -> mouille %.4f (-%.1f %%) -> apres 5 tau %.4f (ecart au sec %.2f %%)\n",
+		std::fprintf(stderr,
+					 "     albedo : sec %.4f -> mouille %.4f (-%.1f %%) -> apres 5 tau %.4f (ecart au sec %.2f %%)\n",
 					 (double)aDry, (double)aWet, (double)(100.f * (1.f - aWet / aDry)), (double)aReturned,
 					 (double)(100.f * NkFabs(aReturned - aDry) / aDry));
 		ECHECK(aWet < 0.5f * aDry, "(d6) une surface touchee S'ASSOMBRIT (plus de moitie a saturation)");
@@ -434,8 +443,7 @@ namespace {
 	// Nappe 1 m x 1 m, 16 x 16, 0,2 kg, rangee du haut epinglee, 3 s a 1/60 s.
 	// `alpha` = compliance STRUCTURELLE (m/N). Elle est un ARGUMENT, et c est la
 	// lecon de ce temoin : voir le bloc (e3) plus bas.
-	float32 SheetTravel(const NkWetnessMap *map, float32 alpha, float32 &outMass,
-						float32 &outComplianceScale) {
+	float32 SheetTravel(const NkWetnessMap *map, float32 alpha, float32 &outMass, float32 &outComplianceScale) {
 		physics::NkCloth c;
 		const uint32 n = 16u;
 		const float32 d = 1.f / (float32)(n - 1u);
@@ -488,8 +496,8 @@ namespace {
 		const float32 yDryRigid = SheetTravel(nullptr, 0.f, mDry, csDry);
 		const float32 ySoftRigid = SheetTravel(&m, 0.f, mSoft, csSoft);
 		std::fprintf(stderr, "     [scene INEXTENSIBLE alpha = 0 : celle qui ne PEUT PAS repondre]\n");
-		std::fprintf(stderr, "       point le plus bas : sec %.4f m -> mouille %.4f m (%.2f mm)\n",
-					 (double)yDryRigid, (double)ySoftRigid, (double)(1000.f * (yDryRigid - ySoftRigid)));
+		std::fprintf(stderr, "       point le plus bas : sec %.4f m -> mouille %.4f m (%.2f mm)\n", (double)yDryRigid,
+					 (double)ySoftRigid, (double)(1000.f * (yDryRigid - ySoftRigid)));
 		const float32 alpha = 1e-3f;
 		const float32 yDry = SheetTravel(nullptr, alpha, mDry, csDry);
 		const float32 ySoft = SheetTravel(&m, alpha, mSoft, csSoft);
@@ -523,7 +531,8 @@ namespace {
 		const float32 m600 = c.Stats().mass;
 		std::fprintf(stderr, "     masse au pas 1 : %.5f kg ; au pas 601 : %.5f kg (derive %.3g)\n", (double)m1,
 					 (double)m600, (double)NkFabs(m600 - m1));
-		ECHECK(NkFabs(m600 - m1) < 1e-5f, "(e6) AUCUNE DERIVE sur 601 pas : la masse se recalcule depuis la masse SECHE");
+		ECHECK(NkFabs(m600 - m1) < 1e-5f,
+			   "(e6) AUCUNE DERIVE sur 601 pas : la masse se recalcule depuis la masse SECHE");
 
 		// (e7) RETOUR A SEC : la carte retiree, la masse redescend au pas suivant.
 		c.wetness = nullptr;
@@ -579,7 +588,8 @@ namespace {
 			const float32 cMeas = (x2 - x1) / dt;
 			const float32 cTh = NkSqrt(NK_NORMAL_GRAVITY * lambda / 6.2831853f);
 			const float32 err = 100.f * NkFabs(cMeas - cTh) / cTh;
-			std::fprintf(stderr, "     lambda = %6.1f m : c mesuree %7.3f m/s, Airy sqrt(g L / 2pi) %7.3f, ecart %.2f %%\n",
+			std::fprintf(stderr,
+						 "     lambda = %6.1f m : c mesuree %7.3f m/s, Airy sqrt(g L / 2pi) %7.3f, ecart %.2f %%\n",
 						 (double)lambda, (double)cMeas, (double)cTh, (double)err);
 			if (err > 5.f)
 				disp = false;
@@ -652,7 +662,8 @@ namespace {
 		const float32 hSeven = NkWaterHeight(seven, 3.7f, -2.1f, 5.5f);
 		std::fprintf(stderr, "     MUTATION un train ignore : y = %.5f -> %.5f (ecart %.5f m)\n", (double)hEight,
 					 (double)hSeven, (double)NkFabs(hEight - hSeven));
-		ECHECK(NkFabs(hEight - hSeven) > 1e-4f, "(n) MUTATION : un train ignore change la hauteur, donc (l) SAIT rougir");
+		ECHECK(NkFabs(hEight - hSeven) > 1e-4f,
+			   "(n) MUTATION : un train ignore change la hauteur, donc (l) SAIT rougir");
 
 		// (o) LA NORMALE ANALYTIQUE contre les differences finies du VRAI champ.
 		// C'est le controle qui rend la citation inutile : si j'avais mal recopie
@@ -682,9 +693,11 @@ namespace {
 			if (af > angleFastMax)
 				angleFastMax = af;
 		}
-		std::fprintf(stderr, "     contre les differences finies du VRAI champ (200 points, 8 trains, cambrure 0,7) :\n");
+		std::fprintf(stderr,
+					 "     contre les differences finies du VRAI champ (200 points, 8 trains, cambrure 0,7) :\n");
 		std::fprintf(stderr, "       jacobien complet (defaut)      : ecart d angle max %.4f deg\n", (double)angleMax);
-		std::fprintf(stderr, "       forme de GPU Gems (normalFast) : ecart d angle max %.4f deg\n", (double)angleFastMax);
+		std::fprintf(stderr, "       forme de GPU Gems (normalFast) : ecart d angle max %.4f deg\n",
+					 (double)angleFastMax);
 		ECHECK(angleMax < 2.f, "(o) la NORMALE ANALYTIQUE (jacobien complet) est la bonne : < 2 deg");
 		// (o2) N EST PAS UN PROCES DE GPU GEMS. Sa formule est EXACTE pour un train ;
 		// pour une SOMME elle laisse tomber les termes croises. Ce temoin mesure ce
@@ -728,7 +741,7 @@ namespace {
 		// profondeur toujours positive ressemblerait a une mesure juste.
 		const float32 surface = 0.f;
 		const float32 dBelow = NkWaterDepth(surface, -3.f); // fond a -3 m : 3 m d'eau
-		const float32 dAbove = NkWaterDepth(surface, 1.2f);  // rocher a +1,2 m : emerge
+		const float32 dAbove = NkWaterDepth(surface, 1.2f); // rocher a +1,2 m : emerge
 		std::fprintf(stderr, "     controle positif : fond a -3,0 m -> profondeur %.3f ; rocher a +1,2 m -> %.3f\n",
 					 (double)dBelow, (double)dAbove);
 		ECHECK(NkFabs(dBelow - 3.f) < 1e-5f && dAbove < 0.f,
@@ -745,8 +758,9 @@ namespace {
 			const NkVec3f c = NkWaterShade(opt, sand, d);
 			const NkVec3f T = NkBeerLambert(opt.absorption, d);
 			const float32 gap = (c - opt.deepColor).Len();
-			std::fprintf(stderr, "     %5.1f m : couleur (%.3f, %.3f, %.3f) ; transmission R=%.3f V=%.3f B=%.3f ; "
-								 "distance a la couleur profonde %.4f\n",
+			std::fprintf(stderr,
+						 "     %5.1f m : couleur (%.3f, %.3f, %.3f) ; transmission R=%.3f V=%.3f B=%.3f ; "
+						 "distance a la couleur profonde %.4f\n",
 						 (double)d, (double)c.x, (double)c.y, (double)c.z, (double)T.x, (double)T.y, (double)T.z,
 						 (double)gap);
 			if (i > 0u && gap > gapPrec + 1e-6f)
@@ -773,8 +787,9 @@ namespace {
 			if (d >= eq.shoreDepth && f != 0.f)
 				beyond = false;
 		}
-		std::fprintf(stderr, "     seuil de rivage %.2f m : ecume a 0,0 m = %.3f ; a 0,5 m = %.3f ; a 0,7 m = %.3f ; "
-							 "a 1,5 m = %.3f\n",
+		std::fprintf(stderr,
+					 "     seuil de rivage %.2f m : ecume a 0,0 m = %.3f ; a 0,5 m = %.3f ; a 0,7 m = %.3f ; "
+					 "a 1,5 m = %.3f\n",
 					 (double)eq.shoreDepth, (double)NkWaterFoam(eq, 0.f, 0.f), (double)NkWaterFoam(eq, 0.5f, 0.f),
 					 (double)NkWaterFoam(eq, 0.7f, 0.f), (double)NkWaterFoam(eq, 1.5f, 0.f));
 		ECHECK(belowThreshold, "(q1) l'ecume apparait sous le seuil de rivage");
@@ -794,8 +809,9 @@ namespace {
 			const float32 cMeas = (x2 - x1) / dt;
 			const float32 cTh = NkSqrt(NK_NORMAL_GRAVITY * h);
 			const float32 err = 100.f * NkFabs(cMeas - cTh) / cTh;
-			std::fprintf(stderr, "     h = %.1f m (lambda %.0f m) : c mesuree %6.3f m/s, Airy peu profond sqrt(g h) "
-								 "%6.3f, ecart %.2f %%\n",
+			std::fprintf(stderr,
+						 "     h = %.1f m (lambda %.0f m) : c mesuree %6.3f m/s, Airy peu profond sqrt(g h) "
+						 "%6.3f, ecart %.2f %%\n",
 						 (double)h, (double)lambda, (double)cMeas, (double)cTh, (double)err);
 			if (err > 10.f)
 				shallow = false;
@@ -822,7 +838,7 @@ namespace {
 		// pas « a peu pres » : au repos les tangentes valent (1,0,0) et (0,0,1), et
 		// 1*1 - 0*0 est exact en flottant.
 		{
-			const NkWaterParams noAmpl = SingleSwell(20.f, 0.f, 0.8f); // amplitude nulle
+			const NkWaterParams noAmpl = SingleSwell(20.f, 0.f, 0.8f);		// amplitude nulle
 			const NkWaterParams noStiffness = SingleSwell(20.f, 0.6f, 0.f); // raideur nulle
 			bool exactA = true, exactR = true;
 			float32 worstA = 0.f, worstR = 0.f;
@@ -841,8 +857,7 @@ namespace {
 						worstR = NkFabs(jr - 1.f);
 				}
 			}
-			std::fprintf(stderr,
-						 "     amplitude nulle : ecart max a 1 = %.3e | raideur nulle : %.3e (200 points)\n",
+			std::fprintf(stderr, "     amplitude nulle : ecart max a 1 = %.3e | raideur nulle : %.3e (200 points)\n",
 						 (double)worstA, (double)worstR);
 			ECHECK(exactA && exactR, "(y1) CONTROLE NEGATIF : sans deplacement, J vaut 1 AU BIT");
 		}
@@ -980,10 +995,8 @@ namespace {
 				if (f > fmaxCalm)
 					fmaxCalm = f;
 			}
-			std::fprintf(stderr, "     CONTRE-EPREUVE mer calme (raideur 0,2) : ecume max %.3f\n",
-						 (double)fmaxCalm);
-			ECHECK(fmaxCalm == 0.f,
-				   "(y3c) CONTRE-EPREUVE : une mer calme ne produit AUCUNE ecume de deferlement");
+			std::fprintf(stderr, "     CONTRE-EPREUVE mer calme (raideur 0,2) : ecume max %.3f\n", (double)fmaxCalm);
+			ECHECK(fmaxCalm == 0.f, "(y3c) CONTRE-EPREUVE : une mer calme ne produit AUCUNE ecume de deferlement");
 		}
 	}
 

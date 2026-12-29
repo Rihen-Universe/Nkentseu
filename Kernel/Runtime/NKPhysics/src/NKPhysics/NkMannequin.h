@@ -1,5 +1,10 @@
 #pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+
+#ifndef __NKENTSEU_NKPHYSICS_NKMANNEQUIN_H__
+#define __NKENTSEU_NKPHYSICS_NKMANNEQUIN_H__
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkMannequin.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -65,8 +70,8 @@ namespace nkentseu {
 		 */
 		enum NkHumanBone : uint8 {
 			NK_HumanBone_Hips = 0,
-			NK_HumanBone_Spine,	 // premier joint au-dessus des hanches
-			NK_HumanBone_Chest,	 // le joint d'où partent les bras et le cou
+			NK_HumanBone_Spine, // premier joint au-dessus des hanches
+			NK_HumanBone_Chest, // le joint d'où partent les bras et le cou
 			NK_HumanBone_Neck,
 			NK_HumanBone_Head,
 			NK_HumanBone_Head_Top, // feuille au-dessus de la tête (si elle existe)
@@ -95,9 +100,9 @@ namespace nkentseu {
 		 * @ingroup PhysicsModule
 		 */
 		struct NkSkeletonBind {
-				const int32 *parent = nullptr;			// parent de chaque joint (-1 = racine), en indice de joint
-				const math::NkMat4f *world = nullptr;	// pose de REPOS, monde (bind)
-				const char *const *names = nullptr;		// noms (nullptr = sans noms)
+				const int32 *parent = nullptr;		  // parent de chaque joint (-1 = racine), en indice de joint
+				const math::NkMat4f *world = nullptr; // pose de REPOS, monde (bind)
+				const char *const *names = nullptr;	  // noms (nullptr = sans noms)
 				uint32 count = 0;
 		};
 
@@ -108,11 +113,13 @@ namespace nkentseu {
 		 */
 		struct NkHumanoidMap {
 				int32 joint[NK_HumanBone_Count];
+
 				/** @brief Une correspondance vide : chaque os humanoïde vaut -1 (aucune articulation). */
 				NkHumanoidMap() {
 					for (uint32 k = 0; k < NK_HumanBone_Count; ++k)
 						joint[k] = -1;
 				}
+
 				// Résolution structurelle (en-tête). Vrai si hanches, poitrine, deux cuisses et deux
 				// bras (haut du bras) sont trouvés -- le minimum pour un vêtement.
 				/**
@@ -124,6 +131,7 @@ namespace nkentseu {
 				 *         pour un vêtement) ; false sinon, ou si le squelette a moins de trois joints.
 				 */
 				bool Resolve(const NkSkeletonBind &skel);
+
 				/**
 				 * @brief Nombre de rôles trouvés.
 				 * @return Ce nombre, de 0 à NK_HumanBone_Count.
@@ -135,6 +143,7 @@ namespace nkentseu {
 							++n;
 					return n;
 				}
+
 				/**
 				 * @brief Indique si un rôle est trouvé.
 				 * @param b Rôle cherché.
@@ -143,6 +152,7 @@ namespace nkentseu {
 				bool Has(NkHumanBone b) const noexcept {
 					return joint[b] >= 0;
 				}
+
 				/**
 				 * @brief Nom lisible d'un rôle, en français sans accents.
 				 * @param b Rôle.
@@ -168,11 +178,11 @@ namespace nkentseu {
 		 * @ingroup PhysicsModule
 		 */
 		struct NkMannequinParams {
-				float32 quantile = 0.9f;	// fraction des sommets de l'os SOUS le rayon (en-tête)
-				float32 minRadius = 0.01f;	// m : rayon plancher (os sans sommet, doigts)
-				float32 margin = 0.f;		// m : ajouté à chaque rayon (l'aisance se met plutôt sur le vêtement)
-				uint32 minSamples = 6;		// sous ce nombre de sommets, le rayon est hérité du parent ou plancher
-				bool mergeFingers = true;	// une capsule par main, de la main au bout du plus long doigt
+				float32 quantile = 0.9f;   // fraction des sommets de l'os SOUS le rayon (en-tête)
+				float32 minRadius = 0.01f; // m : rayon plancher (os sans sommet, doigts)
+				float32 margin = 0.f;	   // m : ajouté à chaque rayon (l'aisance se met plutôt sur le vêtement)
+				uint32 minSamples = 6;	   // sous ce nombre de sommets, le rayon est hérité du parent ou plancher
+				bool mergeFingers = true;  // une capsule par main, de la main au bout du plus long doigt
 		};
 
 		// Une capsule de repos, dans le repère de l'os qui la porte.
@@ -182,11 +192,11 @@ namespace nkentseu {
 		 * @ingroup PhysicsModule
 		 */
 		struct NkMannequinCapsule {
-				int32 owner = -1;		 // os dont le repère porte la capsule (parent(j))
-				int32 joint = -1;		 // l'extrémité : j
+				int32 owner = -1;		// os dont le repère porte la capsule (parent(j))
+				int32 joint = -1;		// l'extrémité : j
 				NkVec3f localA, localB; // extrémités dans le repère de `owner` (repos)
-				float32 radius = 0.f;	 // m
-				uint32 samples = 0;		 // sommets qui ont servi au rayon
+				float32 radius = 0.f;	// m
+				uint32 samples = 0;		// sommets qui ont servi au rayon
 		};
 
 		/**
@@ -234,6 +244,7 @@ namespace nkentseu {
 				uint32 CapsuleCount() const noexcept {
 					return (uint32)mCaps.Size();
 				}
+
 				/**
 				 * @brief Capsule de repos d'indice i.
 				 * @param i Indice, inférieur à CapsuleCount() (aucun contrôle).
@@ -242,6 +253,7 @@ namespace nkentseu {
 				const NkMannequinCapsule &Capsule(uint32 i) const noexcept {
 					return mCaps[i];
 				}
+
 				// Rayon de repos du segment parent(j) -> j (0 si aucune capsule ne finit en j).
 				/**
 				 * @brief Rayon de repos du segment parent(j) vers j.
@@ -256,6 +268,7 @@ namespace nkentseu {
 				 * @return Le rayon en mètres, 0 s'il ne porte aucune capsule.
 				 */
 				float32 RadiusOf(int32 b) const noexcept;
+
 				/**
 				 * @brief Nombre de joints du squelette lu par le dernier Build.
 				 * @return Ce nombre.
@@ -335,7 +348,8 @@ namespace nkentseu {
 				 * @param outMaxDepth Si non nul, reçoit la plus grande profondeur trouvée, en mètres.
 				 * @return Le nombre de points dedans.
 				 */
-				uint32 CountInsideNearest(const NkVec3f *pts, uint32 count, float32 *outMaxDepth = nullptr) const noexcept;
+				uint32 CountInsideNearest(const NkVec3f *pts, uint32 count,
+										  float32 *outMaxDepth = nullptr) const noexcept;
 				// Nombre de points dedans parmi `count` ; `firstInside` (optionnel) = premier indice trouvé.
 				/**
 				 * @brief Compte les points dedans selon Inside (parité).
@@ -345,6 +359,7 @@ namespace nkentseu {
 				 * @return Le nombre de points dedans.
 				 */
 				uint32 CountInside(const NkVec3f *pts, uint32 count, int32 *firstInside = nullptr) const noexcept;
+
 				/**
 				 * @brief Nombre de triangles du maillage posé par Build.
 				 * @return Ce nombre, 0 si le testeur est vide.
@@ -365,3 +380,5 @@ namespace nkentseu {
 
 	} // namespace physics
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKPHYSICS_NKMANNEQUIN_H__

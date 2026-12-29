@@ -1,5 +1,10 @@
 #pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+
+#ifndef __NKENTSEU_NKPHYSICS_NKRAGDOLL_H__
+#define __NKENTSEU_NKPHYSICS_NKRAGDOLL_H__
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkRagdoll.h — Assemblage d'un corps articulé depuis une HIÉRARCHIE D'OS. [M9]
 // GÉNÉRIQUE (aucune morphologie figée) : on décrit des os (parent, pose, forme,
@@ -35,11 +40,12 @@ namespace nkentseu {
 		 * @ingroup PhysicsModule
 		 */
 		struct NkSkeletonView {
-				const int32 *parent = nullptr;	   // index du parent (-1 = racine)
-				const NkVec3f *restPos = nullptr;  // pose de repos MONDE du joint
-				const NkQuatf *restRot = nullptr;  // orientation de repos MONDE (nullptr = identite)
+				const int32 *parent = nullptr;	  // index du parent (-1 = racine)
+				const NkVec3f *restPos = nullptr; // pose de repos MONDE du joint
+				const NkQuatf *restRot = nullptr; // orientation de repos MONDE (nullptr = identite)
 				uint32 count = 0;
 		};
+
 		// Ce qu'un os a de PHYSIQUE, et rien de topologique.
 		/**
 		 * @brief Attributs physiques d'un os, sans rien de topologique : nature du corps (NK_BodyType_Dynamic par
@@ -53,8 +59,8 @@ namespace nkentseu {
 				// (une racine tenue). C'est CreateBody qui en deduit la masse inverse : changer le
 				// type apres coup laisse invMass = 1 et le solveur pousse un mur.
 				NkBodyType type = NkBodyType::NK_BodyType_Dynamic;
-				NkVec3f comOffset{};		  // centre de masse, relatif au joint (repere monde au repos)
-				collision::NkShape shape;	  // forme de collision (capsule/box…), repere MONDE au repos
+				NkVec3f comOffset{};	  // centre de masse, relatif au joint (repere monde au repos)
+				collision::NkShape shape; // forme de collision (capsule/box…), repere MONDE au repos
 				NkPhysicsMaterial material{};
 				uint32 flags = NK_BodyFlags_None;
 				// Joint reliant cet os a son parent (ignore si racine) :
@@ -247,3 +253,5 @@ namespace nkentseu {
 
 	} // namespace physics
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKPHYSICS_NKRAGDOLL_H__
