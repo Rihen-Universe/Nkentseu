@@ -1,3 +1,15 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkBuoyancy.h
+// =============================================================================
+// Description :
+//   La flottabilité : poussée d'Archimède, centre de carène et amortissement d'un corps dans l'eau.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
+
 /**
  * @file NkBuoyancy.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -6,7 +18,9 @@
  */
 
 #pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+
+#ifndef __NKENTSEU_NKMATH_NKBUOYANCY_H__
+#define __NKENTSEU_NKMATH_NKBUOYANCY_H__
 // =============================================================================
 // NkBuoyancy.h — L'EAU AGIT SUR LE CORPS : Archimède, le centre de carène et
 // l'amortissement (2026-09-14). L'autre moitié du couplage ; la première est
@@ -106,15 +120,15 @@ namespace nkentseu {
 		 * de poussée et poussée (N).
 		 */
 		struct NkBuoyancyResult {
-				float32 surfaceY = 0.f;		 // m, hauteur de l'eau à (x, z) du corps
-				float32 submergedDepth = 0.f;	 // m, d = ys - (cy - r), borné à [0, 2r]
-				float32 immersedVolume = 0.f; // m^3
-				float32 totalVolume = 0.f;	 // m^3
+				float32 surfaceY = 0.f;						// m, hauteur de l'eau à (x, z) du corps
+				float32 submergedDepth = 0.f;				// m, d = ys - (cy - r), borné à [0, 2r]
+				float32 immersedVolume = 0.f;				// m^3
+				float32 totalVolume = 0.f;					// m^3
 				NkVec3f centerOfBuoyancy = {0.f, 0.f, 0.f}; // monde
-				NkVec3f buoyancy = {0.f, 0.f, 0.f};		   // N, poussée seule
-				NkVec3f drag = {0.f, 0.f, 0.f};			   // N, traînée seule
-				NkVec3f force = {0.f, 0.f, 0.f};		   // N, la somme (ce qu'on applique)
-				NkVec3f normal = {0.f, 1.f, 0.f};		   // normale de la surface à (x, z)
+				NkVec3f buoyancy = {0.f, 0.f, 0.f};			// N, poussée seule
+				NkVec3f drag = {0.f, 0.f, 0.f};				// N, traînée seule
+				NkVec3f force = {0.f, 0.f, 0.f};			// N, la somme (ce qu'on applique)
+				NkVec3f normal = {0.f, 1.f, 0.f};			// normale de la surface à (x, z)
 		};
 
 		/**
@@ -183,11 +197,9 @@ namespace nkentseu {
 		 * @return La poussée et le moment calculés sur la sphère (NkBuoyancyResult) (vagues et rides) réellement peinte
 		 */
 		inline NkBuoyancyResult NkBuoyancySphere(const NkBuoyancyParams &bp, const NkWaterParams &waves,
-												 const NkVec3f &center, float32 radius,
-												 const NkVec3f &velocity, float32 time,
-												 const NkWaterDisturbance *disturbance = nullptr,
-												 float32 baseY = 0.f,
-												 uint32 excludeOwner = 0u) noexcept {
+												 const NkVec3f &center, float32 radius, const NkVec3f &velocity,
+												 float32 time, const NkWaterDisturbance *disturbance = nullptr,
+												 float32 baseY = 0.f, uint32 excludeOwner = 0u) noexcept {
 			NkBuoyancyResult o;
 			o.totalVolume = 4.1887902f * radius * radius * radius;
 			// ⚠️ La surface est évaluée à l'aplomb du CENTRE (x, z) du corps, sur le
@@ -206,8 +218,7 @@ namespace nkentseu {
 			NkWaterPoint w;
 			if (disturbance != nullptr && excludeOwner != 0u) {
 				w = NkWaterEval(waves, center.x, center.z, time, -1.f, nullptr);
-				const NkWaterDisturbanceSample d =
-					disturbance->Sample(center.x, center.z, time, excludeOwner);
+				const NkWaterDisturbanceSample d = disturbance->Sample(center.x, center.z, time, excludeOwner);
 				if (d.height != 0.f)
 					w.position.y += d.height;
 			} else {
@@ -244,11 +255,12 @@ namespace nkentseu {
 		 * @param waterDensity Densité de l'eau, en kg/m^3
 		 * @param outC Reçoit le résultat
 		 * @param iterations Nombre maximal d'itérations (défaut : 60u)
-		 * @return Faux si le corps est plus dense que l'eau (pas d'équilibre), vrai sinon ; `outC` reçoit alors la cote d'équilibre
+		 * @return Faux si le corps est plus dense que l'eau (pas d'équilibre), vrai sinon ; `outC` reçoit alors la cote
+		 * d'équilibre
 		 * @note Détail : Docs/reference/fr/NKMath/NkBuoyancy.md (section « NkBuoyancyEquilibriumSphere »)
 		 */
-		inline bool NkBuoyancyEquilibriumSphere(float32 radius, float32 mass, float32 waterDensity,
-												float32 &outC, uint32 iterations = 60u) noexcept {
+		inline bool NkBuoyancyEquilibriumSphere(float32 radius, float32 mass, float32 waterDensity, float32 &outC,
+												uint32 iterations = 60u) noexcept {
 			outC = 0.f;
 			if (radius <= 0.f || waterDensity <= 0.f || mass < 0.f)
 				return false;
@@ -287,3 +299,5 @@ namespace nkentseu {
 
 	} // namespace math
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKMATH_NKBUOYANCY_H__

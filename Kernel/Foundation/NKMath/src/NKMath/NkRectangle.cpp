@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
 // NkRectangle.cpp
 // =============================================================================
@@ -10,7 +11,8 @@
 //        car ses méthodes doivent être visibles pour l'instanciation.
 //
 // Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis
-// Copyright: (c) 2024 Rihen. Tous droits réservés.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 // =====================================================================

@@ -1,3 +1,15 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkProjectedGrid.h
+// =============================================================================
+// Description :
+//   Grille de maillage de l'océan projetée à l'écran sur le plan d'eau.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
+
 /**
  * @file NkProjectedGrid.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -6,7 +18,9 @@
  */
 
 #pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+
+#ifndef __NKENTSEU_NKMATH_NKPROJECTEDGRID_H__
+#define __NKENTSEU_NKMATH_NKPROJECTEDGRID_H__
 // =============================================================================
 // NkProjectedGrid.h — LE MAILLAGE DE L'OCÉAN : une grille uniforme à l'ÉCRAN,
 // posée sur le plan d'eau (2026-09-07, nuit). ROADMAP_PRODUITS.md §6.6.
@@ -210,9 +224,8 @@
 // ⚠️ CE QUE CE FICHIER N'EST PAS. Il ne dessine rien, il ne connaît ni GPU ni
 // tampon de sommets : il rend des POSITIONS — et, depuis le 12/09, l'ORDRE dans
 // lequel les lire (`NkProjectedGridIndices`, de la combinatoire pure). Le rendu,
-// les tampons et la composition avec la houle restent au consommateur. C'est la même séparation que NkSplashLaw : la seule
-// chose qui puisse être fausse ici est de la géométrie, et de la géométrie se
-// mesure sans écran.
+// les tampons et la composition avec la houle restent au consommateur. C'est la même séparation que NkSplashLaw : la
+// seule chose qui puisse être fausse ici est de la géométrie, et de la géométrie se mesure sans écran.
 // =============================================================================
 #include "NKMath/NkFunctions.h"
 #include "NKMath/NkMat.h"
@@ -390,8 +403,7 @@ namespace nkentseu {
 		 * @param out Reçoit le résultat
 		 * @return Vrai si le segment [a, b] traverse le plan y = py en un point unique (écrit dans `out`), faux sinon
 		 */
-		NK_FORCE_INLINE bool NkSegmentPlaneY(const NkVec3f &a, const NkVec3f &b, float32 py,
-											NkVec3f &out) noexcept {
+		NK_FORCE_INLINE bool NkSegmentPlaneY(const NkVec3f &a, const NkVec3f &b, float32 py, NkVec3f &out) noexcept {
 			const float32 da = a.y - py, db = b.y - py;
 			if ((da > 0.f && db > 0.f) || (da < 0.f && db < 0.f))
 				return false;
@@ -415,12 +427,12 @@ namespace nkentseu {
 		 * @param py Hauteur Y du plan horizontal, en mètres
 		 * @param eye Position de l'oeil (caméra)
 		 * @param distMax Distance maximale, en mètres
-		 * @return Vrai si le rayon du pixel rencontre le plan y = py à portée de l'oeil (distance horizontale d'au plus `distMax`), faux sinon
+		 * @return Vrai si le rayon du pixel rencontre le plan y = py à portée de l'oeil (distance horizontale d'au plus
+		 * `distMax`), faux sinon
 		 * @note Détail : Docs/reference/fr/NKMath/NkProjectedGrid.md (section « NkVertexInRange »)
 		 */
-		NK_FORCE_INLINE bool NkVertexInRange(const NkMat4f &invVP, float32 nx, float32 ny,
-												float32 py, const NkVec3f &eye,
-												float32 distMax) noexcept {
+		NK_FORCE_INLINE bool NkVertexInRange(const NkMat4f &invVP, float32 nx, float32 ny, float32 py,
+											 const NkVec3f &eye, float32 distMax) noexcept {
 			NkVec3f a, b;
 			if (!NkUnprojectNDC(invVP, nx, ny, -1.f, a))
 				return false;
@@ -449,8 +461,8 @@ namespace nkentseu {
 		 * @return Marge de la position au sol dans l'écran du rendu : positive dedans, négative dehors, zéro au bord
 		 * @note Détail : Docs/reference/fr/NKMath/NkProjectedGrid.md (section « NkWaterViewMargin »)
 		 */
-		NK_FORCE_INLINE float32 NkWaterViewMargin(const NkMat4f &viewProj, float32 baseY,
-											  float32 dispMax, float32 x, float32 z) noexcept {
+		NK_FORCE_INLINE float32 NkWaterViewMargin(const NkMat4f &viewProj, float32 baseY, float32 dispMax, float32 x,
+												  float32 z) noexcept {
 			const float32 heights[3] = {baseY, baseY + dispMax, baseY - dispMax};
 			float32 best = -1e30f;
 			for (uint32 h = 0; h < 3u; ++h) {
@@ -478,7 +490,7 @@ namespace nkentseu {
 		 * @return Vrai si la condition décrite par le résumé est satisfaite, faux sinon
 		 */
 		NK_FORCE_INLINE bool NkIsWaterVisibleOnGround(const NkMat4f &viewProj, float32 baseY, float32 dispMax,
-										   float32 x, float32 z) noexcept {
+													  float32 x, float32 z) noexcept {
 			const float32 heights[3] = {baseY, baseY + dispMax, baseY - dispMax};
 			for (uint32 h = 0; h < 3u; ++h) {
 				const NkVec4f q = viewProj * NkVec4f(x, heights[h], z, 1.f);
@@ -503,8 +515,7 @@ namespace nkentseu {
 		 * @return La grille projetée construite pour cette caméra de rendu
 		 * @note Détail : Docs/reference/fr/NKMath/NkProjectedGrid.md (section « NkProjectedGridBuild »)
 		 */
-		inline NkProjectedGrid NkProjectedGridBuild(const NkMat4f &proj, const NkMat4f &view,
-													const NkVec3f &eye,
+		inline NkProjectedGrid NkProjectedGridBuild(const NkMat4f &proj, const NkMat4f &view, const NkVec3f &eye,
 													const NkProjectedGridParams &p) noexcept {
 			NkProjectedGrid g;
 			const NkMat4f viewProj = proj * view;
@@ -543,7 +554,7 @@ namespace nkentseu {
 
 			// 2. les 12 arêtes, coupées par les deux plans de la tranche.
 			static const int kEdges[12][2] = {{0, 1}, {2, 3}, {4, 5}, {6, 7}, {0, 2}, {1, 3},
-											   {4, 6}, {5, 7}, {0, 4}, {1, 5}, {2, 6}, {3, 7}};
+											  {4, 6}, {5, 7}, {0, 4}, {1, 5}, {2, 6}, {3, 7}};
 			const float32 yTop = p.baseY + p.displacementMax;
 			const float32 yBottom = p.baseY - p.displacementMax;
 
@@ -613,8 +624,7 @@ namespace nkentseu {
 				// 3b. la direction de visée du RENDU, lue sur son rayon central.
 				NkVec3f dir{0.f, -1.f, 0.f};
 				NkVec3f a0, b0;
-				if (NkUnprojectNDC(invRender, 0.f, 0.f, -1.f, a0) &&
-					NkUnprojectNDC(invRender, 0.f, 0.f, 1.f, b0)) {
+				if (NkUnprojectNDC(invRender, 0.f, 0.f, -1.f, a0) && NkUnprojectNDC(invRender, 0.f, 0.f, 1.f, b0)) {
 					const NkVec3f f = (b0 - a0).Normalized();
 					if (f.LenSq() > 0.5f)
 						dir = f;
@@ -690,8 +700,7 @@ namespace nkentseu {
 				// test a détruit la stabilité : rapport 419,79 pour 4,00 attendu, parce
 				// qu'un point changeait de camp d'une image à l'autre et que la boîte
 				// sautait avec lui. Ici la marge signée donne un poids continu.
-				const float32 marge =
-					NkWaterViewMargin(viewProj, p.baseY, p.displacementMax, pts[i].x, pts[i].z);
+				const float32 marge = NkWaterViewMargin(viewProj, p.baseY, p.displacementMax, pts[i].x, pts[i].z);
 				const float32 scale = NkMax(p.pullbackMargin, 1e-4f);
 				float32 t = p.pullbackStray ? (-marge / scale) : 0.f;
 				t = NkClamp(t, 0.f, 1.f);
@@ -836,11 +845,12 @@ namespace nkentseu {
 		 * @param i Indice de colonne du sommet
 		 * @param j Indice de rangée du sommet
 		 * @param out Reçoit le résultat
-		 * @return Faux si la grille n'est pas visible ou si le rayon de ce sommet ne rencontre pas le plan (il regarde au-dessus de l'horizon), vrai sinon ; `out` reçoit le point
+		 * @return Faux si la grille n'est pas visible ou si le rayon de ce sommet ne rencontre pas le plan (il regarde
+		 * au-dessus de l'horizon), vrai sinon ; `out` reçoit le point
 		 * @note Détail : Docs/reference/fr/NKMath/NkProjectedGrid.md (section « NkProjectedGridVertex »)
 		 */
-		NK_FORCE_INLINE bool NkProjectedGridVertex(const NkProjectedGrid &g, const NkProjectedGridParams &p,
-												   uint32 i, uint32 j, NkVec3f &out) noexcept {
+		NK_FORCE_INLINE bool NkProjectedGridVertex(const NkProjectedGrid &g, const NkProjectedGridParams &p, uint32 i,
+												   uint32 j, NkVec3f &out) noexcept {
 			if (!g.visible || p.cols == 0u || p.rows == 0u)
 				return false;
 			const float32 u = (float32)i / (float32)p.cols;
@@ -903,8 +913,7 @@ namespace nkentseu {
 		 * @param capacity Capacité
 		 * @return Nombre d'indices écrits dans `out`, ou zéro si `capacity` ne suffit pas
 		 */
-		NK_FORCE_INLINE uint32 NkProjectedGridIndices(uint32 cols, uint32 rows, uint32 *out,
-													  uint32 capacity) noexcept {
+		NK_FORCE_INLINE uint32 NkProjectedGridIndices(uint32 cols, uint32 rows, uint32 *out, uint32 capacity) noexcept {
 			const uint32 need = NkProjectedGridIndexCount(cols, rows);
 			if (cols == 0u || rows == 0u || out == nullptr || capacity < need)
 				return 0u;
@@ -929,3 +938,5 @@ namespace nkentseu {
 
 	} // namespace math
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKMATH_NKPROJECTEDGRID_H__

@@ -1,5 +1,19 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkContactEvent.h
+// =============================================================================
+// Description :
+//   Un contact publié (position, normale, vitesse), lu à la fois par le fluide et par le tissu.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
+
 #pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+
+#ifndef __NKENTSEU_NKMATH_NKCONTACTEVENT_H__
+#define __NKENTSEU_NKMATH_NKCONTACTEVENT_H__
 // =============================================================================
 // NkContactEvent.h — un CONTACT PUBLIÉ (2026-09-06).
 // ROADMAP_PRODUITS.md §6.6, palier 1 : « les contacts sont résolus, pas publiés ».
@@ -60,8 +74,8 @@ namespace nkentseu {
 		// n'est pas « 128 gouttes ».
 		// =====================================================================
 		/**
-		 * @brief File bornée d'événements de contact, sans allocation en régime : on réserve une fois, puis chaque dépôt
-		 * est compté (déposé, refusé faute de place).
+		 * @brief File bornée d'événements de contact, sans allocation en régime : on réserve une fois, puis chaque
+		 * dépôt est compté (déposé, refusé faute de place).
 		 */
 		class NkContactQueue {
 			public:
@@ -87,7 +101,8 @@ namespace nkentseu {
 				/**
 				 * @brief Faux = la file était pleine (l'événement est PERDU, et compté).
 				 * @param e Événement de contact
-				 * @return Vrai si l'événement est rangé dans la file ; faux si elle était pleine (l'événement est perdu et compté)
+				 * @return Vrai si l'événement est rangé dans la file ; faux si elle était pleine (l'événement est perdu
+				 * et compté)
 				 */
 				bool Push(const NkContactEvent &e) {
 					++mTotal;
@@ -107,6 +122,7 @@ namespace nkentseu {
 				uint32 Count() const noexcept {
 					return mCount;
 				}
+
 				/**
 				 * @brief Nombre d'événements refusés faute de place depuis le dernier vidage.
 				 * @return L'entier obtenu : nombre d'événements refusés faute de place depuis le dernier vidage
@@ -114,13 +130,16 @@ namespace nkentseu {
 				uint32 Dropped() const noexcept {
 					return mDropped;
 				}
+
 				/**
 				 * @brief Nombre total d'événements proposés depuis le dernier vidage (déposés et refusés).
-				 * @return L'entier obtenu : nombre total d'événements proposés depuis le dernier vidage (déposés et refusés)
+				 * @return L'entier obtenu : nombre total d'événements proposés depuis le dernier vidage (déposés et
+				 * refusés)
 				 */
 				uint32 Total() const noexcept {
 					return mTotal;
 				}
+
 				/**
 				 * @brief Capacité réservée de la file.
 				 * @return L'entier obtenu : capacité réservée de la file
@@ -128,6 +147,7 @@ namespace nkentseu {
 				uint32 Capacity() const noexcept {
 					return mCapacity;
 				}
+
 				/**
 				 * @brief Vrai si au moins un événement a été refusé faute de place.
 				 * @return Vrai si au moins un événement a été refusé faute de place, faux sinon
@@ -135,6 +155,7 @@ namespace nkentseu {
 				bool Overflowed() const noexcept {
 					return mDropped != 0;
 				}
+
 				/**
 				 * @brief Pointeur vers le premier événement (lecture) ; valide jusqu'au prochain dépôt ou vidage.
 				 * @return La valeur rendue : pointeur vers le premier événement (lecture)
@@ -142,6 +163,7 @@ namespace nkentseu {
 				const NkContactEvent *Data() const noexcept {
 					return mBuf.Data();
 				}
+
 				/**
 				 * @brief Événement de rang `i` (sans contrôle de borne).
 				 * @param i Rang de l'événement (à partir de 0)
@@ -161,3 +183,5 @@ namespace nkentseu {
 
 	} // namespace math
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKMATH_NKCONTACTEVENT_H__

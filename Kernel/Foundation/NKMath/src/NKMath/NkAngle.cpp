@@ -1,11 +1,16 @@
-// -----------------------------------------------------------------------------
-// FICHIER: NKMath\NkAngle.cpp
-// DESCRIPTION: Implémentation des fonctions non-inline de NkAngleT
-// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// DATE: 2026-04-26
-// VERSION: 2.0.0
-// LICENCE: Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkAngle.cpp
+// =============================================================================
+// Description :
+//   Implémentation des fonctions non-inline de NkAngleT.
+//
+// Date     : 2026-04-26
+// Version  : 2.0.0
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
 
 #include "pch.h"
 
@@ -15,5 +20,6 @@
 namespace nkentseu {} // namespace nkentseu
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

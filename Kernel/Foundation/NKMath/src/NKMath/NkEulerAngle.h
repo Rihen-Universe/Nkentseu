@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
 // NkEulerAngle.h
 // =============================================================================
@@ -13,8 +14,9 @@
 // Chaque composante angulaire utilise le type NkAngle qui gère automatiquement
 // le wrapping dans l'intervalle (-180°, 180°].
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Copyright: (c) 2024 Rihen. Tous droits réservés.
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 /**
@@ -60,8 +62,8 @@ namespace nkentseu {
 		// pour les calculs mathématiques en temps réel.
 		// =================================================================
 		/**
-		 * @brief Angles d'Euler d'une orientation : tangage (`pitch`, X), lacet (`yaw`, Y) et roulis (`roll`, Z), chacun
-		 * en `NkAngle`.
+		 * @brief Angles d'Euler d'une orientation : tangage (`pitch`, X), lacet (`yaw`, Y) et roulis (`roll`, Z),
+		 * chacun en `NkAngle`.
 		 */
 		struct NkEulerAngle {
 				// -----------------------------------------------------------------
@@ -96,7 +98,8 @@ namespace nkentseu {
 				/**
 				 * @brief Égalité : compare chaque composante angulaire individuellement
 				 * @param other Autre angle, opérande de l'opération
-				 * @return Vrai si la condition suivante est satisfaite, faux sinon : compare chaque composante angulaire individuellement
+				 * @return Vrai si la condition suivante est satisfaite, faux sinon : compare chaque composante
+				 * angulaire individuellement
 				 */
 				bool operator==(const NkEulerAngle &other) const noexcept {
 					return (pitch == other.pitch) && (yaw == other.yaw) && (roll == other.roll);
@@ -105,7 +108,8 @@ namespace nkentseu {
 				/**
 				 * @brief Inégalité : déléguée à l'opérateur d'égalité (principe DRY)
 				 * @param other Autre angle, opérande de l'opération
-				 * @return Vrai si la condition suivante est satisfaite, faux sinon : déléguée à l'opérateur d'égalité (principe DRY)
+				 * @return Vrai si la condition suivante est satisfaite, faux sinon : déléguée à l'opérateur d'égalité
+				 * (principe DRY)
 				 */
 				bool operator!=(const NkEulerAngle &other) const noexcept {
 					return !(*this == other);
@@ -243,7 +247,8 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				/**
 				 * @brief ToString : convertit l'orientation en chaîne lisible (format degrés)
-				 * @return La chaîne obtenue, par l'opération : convertit l'orientation en chaîne lisible (format degrés)
+				 * @return La chaîne obtenue, par l'opération : convertit l'orientation en chaîne lisible (format
+				 * degrés)
 				 */
 				NkString ToString() const {
 					return NkFormat("euler({0}, {1}, {2})", pitch.Deg(), yaw.Deg(), roll.Deg());
@@ -272,7 +277,8 @@ namespace nkentseu {
 	 * @brief Formate l'objet en texte lisible, avec les propriétés de format `props` (voir NkFormat).
 	 * @param euler Angles d'Euler
 	 * @param formatProperties Options de formatage du texte produit (type de format, largeur)
-	 * @return La chaîne obtenue, par l'opération : formate l'objet en texte lisible, avec les propriétés de format `props` (voir NkFormat)
+	 * @return La chaîne obtenue, par l'opération : formate l'objet en texte lisible, avec les propriétés de format
+	 * `props` (voir NkFormat)
 	 */
 	inline NkString NkToString(const math::NkEulerAngle &euler, const NkFormatProps &formatProperties = {}) {
 		// 'r' → radians, 'd' ou défaut → degrés (cohérent avec NkAngle)

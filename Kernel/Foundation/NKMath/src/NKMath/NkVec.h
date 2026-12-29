@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
 // NkVec.h
 // =============================================================================
@@ -18,8 +19,9 @@
 //     uniquement pour NkVec3T car ils ont un sens physique en 3D
 //   - NkVec2T expose les équivalents 2D lorsque cela a du sens
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Copyright: (c) 2024 Rihen. Tous droits réservés.
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 /**
@@ -94,6 +96,7 @@ namespace nkentseu {
 		NK_FORCE_INLINE float64 NkVecSqrt(float64 squared) noexcept {
 			return NkSqrt(squared);
 		}
+
 		/**
 		 * @brief Racine carrée du carré d'une longueur, calculée en float32 puis ramenée à `T`.
 		 * @param squared Carré de la longueur
@@ -102,6 +105,7 @@ namespace nkentseu {
 		template <typename T> NK_FORCE_INLINE T NkVecSqrt(T squared) noexcept {
 			return static_cast<T>(NkSqrt(static_cast<float32>(squared)));
 		}
+
 		/**
 		 * @brief Vrai si le carré d'une longueur est sous le seuil `NkVectorEpsilon` : le vecteur est trop court pour
 		 * être normalisé.
@@ -456,7 +460,8 @@ namespace nkentseu {
 				 * @brief Égalité avec tolérance flottante si T est un type floating-point
 				 * @param left Opérande de gauche
 				 * @param right Opérande de droite
-				 * @return Vrai si la condition suivante est satisfaite, faux sinon : égalité avec tolérance flottante si T est un type floating-point
+				 * @return Vrai si la condition suivante est satisfaite, faux sinon : égalité avec tolérance flottante
+				 * si T est un type floating-point
 				 */
 				friend NK_FORCE_INLINE bool operator==(const NkVec2T &left, const NkVec2T &right) noexcept {
 					if constexpr (traits::NkIsFloatingPoint_v<T>) {
@@ -471,7 +476,8 @@ namespace nkentseu {
 				 * @brief Inégalité déléguée à l'égalité (principe DRY)
 				 * @param left Opérande de gauche
 				 * @param right Opérande de droite
-				 * @return Vrai si la condition suivante est satisfaite, faux sinon : inégalité déléguée à l'égalité (principe DRY)
+				 * @return Vrai si la condition suivante est satisfaite, faux sinon : inégalité déléguée à l'égalité
+				 * (principe DRY)
 				 */
 				friend NK_FORCE_INLINE bool operator!=(const NkVec2T &left, const NkVec2T &right) noexcept {
 					return !(left == right);
@@ -668,7 +674,8 @@ namespace nkentseu {
 				/**
 				 * @brief Test de colinéarité via produit croisé scalaire 2D
 				 * @param other Autre vecteur 2D, opérande de l'opération
-				 * @return Vrai si la condition suivante est satisfaite, faux sinon : test de colinéarité via produit croisé scalaire 2D
+				 * @return Vrai si la condition suivante est satisfaite, faux sinon : test de colinéarité via produit
+				 * croisé scalaire 2D
 				 */
 				NK_FORCE_INLINE bool Collinear(const NkVec2T &other) const noexcept {
 					return NkFabs(static_cast<float32>(x * other.y - y * other.x)) < static_cast<float32>(NkEpsilon);
@@ -739,7 +746,8 @@ namespace nkentseu {
 		// Algorithmes de référence : Shoemake 1985 pour SLerp stable.
 		// =================================================================
 		/**
-		 * @brief Vecteur 3D sur `T`, accessible par (x, y, z), (r, g, b), (u, v, w), (pitch, yaw, roll) ou comme tableau.
+		 * @brief Vecteur 3D sur `T`, accessible par (x, y, z), (r, g, b), (u, v, w), (pitch, yaw, roll) ou comme
+		 * tableau.
 		 */
 		template <typename T> struct NkVec3T {
 				// -----------------------------------------------------------------
@@ -1068,7 +1076,8 @@ namespace nkentseu {
 				 * @brief Différence entre le scalaire et chaque composante (opérande scalaire à gauche).
 				 * @param scalar Scalaire appliqué à chaque composante
 				 * @param vector Vecteur sur lequel porte l'opération
-				 * @return Le vecteur obtenu : différence entre le scalaire et chaque composante (opérande scalaire à gauche)
+				 * @return Le vecteur obtenu : différence entre le scalaire et chaque composante (opérande scalaire à
+				 * gauche)
 				 */
 				friend NK_FORCE_INLINE NkVec3T operator-(T scalar, const NkVec3T &vector) noexcept {
 					return {scalar - vector.x, scalar - vector.y, scalar - vector.z};
@@ -1143,7 +1152,8 @@ namespace nkentseu {
 				// Section : Comparaison
 				// -----------------------------------------------------------------
 				/**
-				 * @brief Égalité : à `NkVectorEpsilon` près sur chaque composante pour les types flottants, exacte pour les entiers.
+				 * @brief Égalité : à `NkVectorEpsilon` près sur chaque composante pour les types flottants, exacte pour
+				 * les entiers.
 				 * @param left Opérande de gauche
 				 * @param right Opérande de droite
 				 * @return Vrai si la condition décrite par le résumé est satisfaite, faux sinon
@@ -1246,7 +1256,8 @@ namespace nkentseu {
 				}
 
 				/**
-				 * @brief Vrai si le vecteur est unitaire, à la tolérance `2 * NkEpsilon` près sur le carré de la longueur.
+				 * @brief Vrai si le vecteur est unitaire, à la tolérance `2 * NkEpsilon` près sur le carré de la
+				 * longueur.
 				 * @return Vrai si la condition décrite par le résumé est satisfaite, faux sinon
 				 */
 				NK_FORCE_INLINE bool IsUnit() const noexcept {
@@ -1340,7 +1351,8 @@ namespace nkentseu {
 				/**
 				 * @brief Vrai si le produit vectoriel avec `other` est quasi nul (même direction, sens indifférent).
 				 * @param other Autre vecteur 3D, opérande de l'opération
-				 * @return Vrai si le produit vectoriel avec `other` est quasi nul (même direction, sens indifférent), faux sinon
+				 * @return Vrai si le produit vectoriel avec `other` est quasi nul (même direction, sens indifférent),
+				 * faux sinon
 				 */
 				NK_FORCE_INLINE bool Collinear(const NkVec3T &other) const noexcept {
 					return Cross(other).LenSq() < T(NkVectorEpsilon);
@@ -1418,7 +1430,8 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				/**
 				 * @brief Représente l'objet sous forme de texte lisible (journaux, débogage).
-				 * @return La chaîne obtenue, par l'opération : représente l'objet sous forme de texte lisible (journaux, débogage)
+				 * @return La chaîne obtenue, par l'opération : représente l'objet sous forme de texte lisible
+				 * (journaux, débogage)
 				 */
 				NkString ToString() const {
 					return NkFormat("({0}, {1}, {2})", x, y, z);
@@ -1889,7 +1902,8 @@ namespace nkentseu {
 				// Comparaison
 				// -----------------------------------------------------------------
 				/**
-				 * @brief Égalité : à `NkVectorEpsilon` près sur chaque composante pour les types flottants, exacte pour les entiers.
+				 * @brief Égalité : à `NkVectorEpsilon` près sur chaque composante pour les types flottants, exacte pour
+				 * les entiers.
 				 * @param left Opérande de gauche
 				 * @param right Opérande de droite
 				 * @return Vrai si la condition décrite par le résumé est satisfaite, faux sinon
@@ -1988,7 +2002,8 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				/**
 				 * @brief Représente l'objet sous forme de texte lisible (journaux, débogage).
-				 * @return La chaîne obtenue, par l'opération : représente l'objet sous forme de texte lisible (journaux, débogage)
+				 * @return La chaîne obtenue, par l'opération : représente l'objet sous forme de texte lisible
+				 * (journaux, débogage)
 				 */
 				NkString ToString() const {
 					return NkFormat("({0}, {1}, {2}, {3})", x, y, z, w);
@@ -2867,7 +2882,8 @@ namespace nkentseu {
 	 * @brief Formate l'objet en texte lisible, avec les propriétés de format `props` (voir NkFormat).
 	 * @param vector Vecteur sur lequel porte l'opération
 	 * @param properties Options de formatage du texte produit (type de format, largeur)
-	 * @return La chaîne obtenue, par l'opération : formate l'objet en texte lisible, avec les propriétés de format `props` (voir NkFormat)
+	 * @return La chaîne obtenue, par l'opération : formate l'objet en texte lisible, avec les propriétés de format
+	 * `props` (voir NkFormat)
 	 */
 	template <typename T>
 	inline NkString NkToString(const math::NkVec2T<T> &vector, const NkFormatProps &properties = {}) {
@@ -2878,7 +2894,8 @@ namespace nkentseu {
 	 * @brief Formate l'objet en texte lisible, avec les propriétés de format `props` (voir NkFormat).
 	 * @param vector Vecteur sur lequel porte l'opération
 	 * @param properties Options de formatage du texte produit (type de format, largeur)
-	 * @return La chaîne obtenue, par l'opération : formate l'objet en texte lisible, avec les propriétés de format `props` (voir NkFormat)
+	 * @return La chaîne obtenue, par l'opération : formate l'objet en texte lisible, avec les propriétés de format
+	 * `props` (voir NkFormat)
 	 */
 	template <typename T>
 	inline NkString NkToString(const math::NkVec3T<T> &vector, const NkFormatProps &properties = {}) {
@@ -2889,7 +2906,8 @@ namespace nkentseu {
 	 * @brief Formate l'objet en texte lisible, avec les propriétés de format `props` (voir NkFormat).
 	 * @param vector Vecteur sur lequel porte l'opération
 	 * @param properties Options de formatage du texte produit (type de format, largeur)
-	 * @return La chaîne obtenue, par l'opération : formate l'objet en texte lisible, avec les propriétés de format `props` (voir NkFormat)
+	 * @return La chaîne obtenue, par l'opération : formate l'objet en texte lisible, avec les propriétés de format
+	 * `props` (voir NkFormat)
 	 */
 	template <typename T>
 	inline NkString NkToString(const math::NkVec4T<T> &vector, const NkFormatProps &properties = {}) {

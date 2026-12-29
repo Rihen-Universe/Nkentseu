@@ -1,4 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkEarcut.h
+// =============================================================================
+// Description :
+//   La triangulation de polygones par découpe d'oreilles, avec ou sans trous.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
+
 /**
  * @file NkEarcut.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -7,6 +18,9 @@
  */
 
 #pragma once
+
+#ifndef __NKENTSEU_NKMATH_NKEARCUT_H__
+#define __NKENTSEU_NKMATH_NKEARCUT_H__
 
 /*
 	NkEarcut.h — Triangulation ear-clipping avec support complet des trous.
@@ -70,6 +84,7 @@ namespace nkentseu {
 
 				NkEarcutNode(T x_, T y_, std::size_t i_) : x(x_), y(y_), i(i_), prev(nullptr), next(nullptr) {
 				}
+
 				// ⚠️ AJOUT ADDITIF DU 2026-09-01 : sans constructeur par défaut, ce
 				//    nœud ne peut pas vivre dans un TAMPON FOURNI PAR L'APPELANT —
 				//    et c'est tout le motif de `NkEarcutInto`, la porte sans
@@ -386,8 +401,7 @@ namespace nkentseu {
 		}
 
 		// Le triangle final restant.
-		if (ear->prev != ear && ear->next != ear && ear->prev->next == ear
-			&& triangleCount * 3u + 3u <= capS) {
+		if (ear->prev != ear && ear->next != ear && ear->prev->next == ear && triangleCount * 3u + 3u <= capS) {
 			output[triangleCount * 3u + 0u] = (nkentseu::uint32)ear->prev->i;
 			output[triangleCount * 3u + 1u] = (nkentseu::uint32)ear->i;
 			output[triangleCount * 3u + 2u] = (nkentseu::uint32)ear->next->i;
@@ -425,8 +439,7 @@ namespace nkentseu {
 
 		// Outer avec indices globaux 0..outer.Size()-1
 		NkVector<detail::NkEarcutNode<T> *> allNodes;
-		detail::NkEarcutNode<T> *outerList =
-			detail::NkEarcutCreateListWithOffset(polygon[0], false, 0, &allNodes);
+		detail::NkEarcutNode<T> *outerList = detail::NkEarcutCreateListWithOffset(polygon[0], false, 0, &allNodes);
 
 		std::size_t globalOffset = polygon[0].Size();
 
@@ -460,3 +473,5 @@ namespace nkentseu {
 	}
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKMATH_NKEARCUT_H__

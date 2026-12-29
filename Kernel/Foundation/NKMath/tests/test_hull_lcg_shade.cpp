@@ -1,4 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// test_hull_lcg_shade.cpp
+// =============================================================================
+// Description :
+//   Le banc de NkColor::Shade, NkLcg32 et NkConvexHull2D.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
+
 // =============================================================================
 // test_hull_lcg_shade.cpp
 //

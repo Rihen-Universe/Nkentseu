@@ -1,12 +1,17 @@
-// -----------------------------------------------------------------------------
-// FICHIER: NKMath\NkAngle.h
-// DESCRIPTION: Classe NkAngle - Représentation d'un angle avec wrapping automatique
-//              Support float32/float64, sérialisation, fonctions avancées
-// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// DATE: 2026-04-26
-// VERSION: 2.0.0
-// LICENCE: Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkAngle.h
+// =============================================================================
+// Description :
+//   Classe NkAngle - Représentation d'un angle avec wrapping automatique.
+//   Support float32/float64, sérialisation, fonctions avancées.
+//
+// Date     : 2026-04-26
+// Version  : 2.0.0
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
 //
 // RÉSUMÉ:
 //   Classe template pour la manipulation d'angles avec normalisation automatique
@@ -561,7 +566,8 @@ namespace nkentseu {
 				 * @brief Comparaison strictement inférieure des mesures des deux angles.
 				 * @param a Premier angle
 				 * @param b Deuxième angle
-				 * @return Vrai si la condition suivante est satisfaite, faux sinon : comparaison strictement inférieure des mesures des deux angles
+				 * @return Vrai si la condition suivante est satisfaite, faux sinon : comparaison strictement inférieure
+				 * des mesures des deux angles
 				 */
 				friend NKENTSEU_MATH_API_FORCE_INLINE bool operator<(const NkAngleT &a, const NkAngleT &b) noexcept {
 					return a.mDeg < b.mDeg;
@@ -571,7 +577,8 @@ namespace nkentseu {
 				 * @brief Comparaison inférieure ou égale des mesures des deux angles.
 				 * @param a Premier angle
 				 * @param b Deuxième angle
-				 * @return Vrai si la condition suivante est satisfaite, faux sinon : comparaison inférieure ou égale des mesures des deux angles
+				 * @return Vrai si la condition suivante est satisfaite, faux sinon : comparaison inférieure ou égale
+				 * des mesures des deux angles
 				 */
 				friend NKENTSEU_MATH_API_FORCE_INLINE bool operator<=(const NkAngleT &a, const NkAngleT &b) noexcept {
 					return a.mDeg <= b.mDeg;
@@ -581,7 +588,8 @@ namespace nkentseu {
 				 * @brief Comparaison strictement supérieure des mesures des deux angles.
 				 * @param a Premier angle
 				 * @param b Deuxième angle
-				 * @return Vrai si la condition suivante est satisfaite, faux sinon : comparaison strictement supérieure des mesures des deux angles
+				 * @return Vrai si la condition suivante est satisfaite, faux sinon : comparaison strictement supérieure
+				 * des mesures des deux angles
 				 */
 				friend NKENTSEU_MATH_API_FORCE_INLINE bool operator>(const NkAngleT &a, const NkAngleT &b) noexcept {
 					return a.mDeg > b.mDeg;
@@ -591,7 +599,8 @@ namespace nkentseu {
 				 * @brief Comparaison supérieure ou égale des mesures des deux angles.
 				 * @param a Premier angle
 				 * @param b Deuxième angle
-				 * @return Vrai si la condition suivante est satisfaite, faux sinon : comparaison supérieure ou égale des mesures des deux angles
+				 * @return Vrai si la condition suivante est satisfaite, faux sinon : comparaison supérieure ou égale
+				 * des mesures des deux angles
 				 */
 				friend NKENTSEU_MATH_API_FORCE_INLINE bool operator>=(const NkAngleT &a, const NkAngleT &b) noexcept {
 					return a.mDeg >= b.mDeg;
@@ -830,7 +839,8 @@ namespace nkentseu {
 	 * @brief Formate l'objet en texte lisible, avec les propriétés de format `props` (voir NkFormat).
 	 * @param a Angle, opérande de droite
 	 * @param props Options de formatage du texte produit (type de format, largeur)
-	 * @return La chaîne obtenue, par l'opération : formate l'objet en texte lisible, avec les propriétés de format `props` (voir NkFormat)
+	 * @return La chaîne obtenue, par l'opération : formate l'objet en texte lisible, avec les propriétés de format
+	 * `props` (voir NkFormat)
 	 */
 	inline NkString NkToString(const math::NkAngleT<float64> &a, const NkFormatProps &props) {
 		if (props.type == 'd') {
@@ -1215,8 +1225,8 @@ namespace nkentseu {
  */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 //
 // Création : 2026-04-26
 // Dernière modification : 2026-04-26 (v2.0 : template precision, sérialisation, fonctions avancées, wrapping optimisé)

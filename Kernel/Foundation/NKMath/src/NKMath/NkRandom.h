@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
 // NkRandom.h
 // =============================================================================
@@ -20,8 +21,9 @@
 //   - Via le singleton : NkRandom::Instance().NextFloat32()
 //   - Via l'alias global : NkRand.NextFloat32() (plus concis)
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Copyright: (c) 2024 Rihen. Tous droits réservés.
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 /**
@@ -435,8 +437,9 @@ namespace nkentseu {
 				// Constructeur privé : initialisation du seed aléatoire
 				// Utilise time(nullptr) pour un seed basé sur l'heure courante
 				NkRandom() noexcept {
-					// (15/12/2026, serveur-unkeny-2) :: time, de <ctime> : nkentseu::time (NKTime) cachait time() des qu'il etait connu avant
-					// cet en-tete (« unexpected namespace name 'time' »). Etait : uint32 seedValue = static_cast<uint32>(time(nullptr));
+					// (15/12/2026) :: time, de <ctime> : nkentseu::time (NKTime) cachait time() des
+					// qu'il etait connu avant cet en-tete (« unexpected namespace name 'time' »). Etait : uint32
+					// seedValue = static_cast<uint32>(time(nullptr));
 					uint32 seedValue = static_cast<uint32>(::time(nullptr));
 					srand(seedValue);
 				}

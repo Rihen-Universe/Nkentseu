@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
 // NkSegment.h
 // =============================================================================
@@ -16,7 +17,8 @@
 //   - Alias NkVector2f pour cohérence avec le module mathématique
 //
 // Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis
-// Copyright: (c) 2024 Rihen. Tous droits réservés.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 /**
@@ -193,7 +195,8 @@ namespace nkentseu {
 				 * @brief Inégalité : déléguée à l'opérateur d'égalité (principe DRY)
 				 * @param left Opérande de gauche
 				 * @param right Opérande de droite
-				 * @return Vrai si la condition suivante est satisfaite, faux sinon : déléguée à l'opérateur d'égalité (principe DRY)
+				 * @return Vrai si la condition suivante est satisfaite, faux sinon : déléguée à l'opérateur d'égalité
+				 * (principe DRY)
 				 */
 				friend bool operator!=(const NkSegment &left, const NkSegment &right) noexcept;
 
@@ -211,7 +214,8 @@ namespace nkentseu {
 	 * @brief Formate l'objet en texte lisible, avec les propriétés de format `props` (voir NkFormat).
 	 * @param segment Segment à convertir en texte
 	 * @param formatProperties Options de formatage du texte produit (type de format, largeur)
-	 * @return La chaîne obtenue, par l'opération : formate l'objet en texte lisible, avec les propriétés de format `props` (voir NkFormat)
+	 * @return La chaîne obtenue, par l'opération : formate l'objet en texte lisible, avec les propriétés de format
+	 * `props` (voir NkFormat)
 	 */
 	inline NkString NkToString(const math::NkSegment &segment, const NkFormatProps &formatProperties = {}) {
 		return formatProperties.ApplyWidth(NkStringView(segment.ToString()), false);

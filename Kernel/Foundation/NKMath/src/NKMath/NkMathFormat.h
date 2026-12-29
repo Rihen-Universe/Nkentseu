@@ -1,6 +1,9 @@
-// -----------------------------------------------------------------------------
-// FICHIER: NKMath\NkMathFormat.h
-// DESCRIPTION: Spécialisations de NkFormatter<T> pour tous les types NkMath.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkMathFormat.h
+// =============================================================================
+// Description :
+//   Spécialisations de NkFormatter<T> pour tous les types NkMath.
 //
 // UTILISATION :
 //   #include "NKMath/NkMathFormat.h"
@@ -22,9 +25,11 @@
 // d'extension principal) plutôt que NkToString pour éviter les problèmes
 // de recherche ADL en deux phases avec les types dans nkentseu::math.
 //
-// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// DATE: 2026
-// -----------------------------------------------------------------------------
+// Date     : 2026
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
 
 /**
  * @file NkMathFormat.h

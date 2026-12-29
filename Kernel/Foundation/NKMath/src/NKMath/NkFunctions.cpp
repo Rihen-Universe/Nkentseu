@@ -1,8 +1,11 @@
-// =============================================================================
-// NKMath/NkFunctions.cpp
-// Implémentation des fonctions mathématiques scalaires de base.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkFunctions.cpp
+// =============================================================================
+// Description :
+//   Implémentation des fonctions mathématiques scalaires de base.
+//
+// Caractéristiques :
 //  - Implémentation des fonctions déclarées avec NKENTSEU_MATH_API dans NkFunctions.h
 //  - Wrapper autour de <math.h> avec gestion sécurisée des cas limites
 //  - Optimisations platform-specific pour les opérations bitwise (CLZ, CTZ, POPCOUNT)
@@ -16,9 +19,9 @@
 //  - Compatible avec GCC/Clang builtins (__builtin_clz, __builtin_popcount, etc.)
 //  - Fallback software portable pour les compilateurs sans builtins
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 // -------------------------------------------------------------------------
@@ -1143,6 +1146,6 @@ namespace nkentseu {
 // =============================================================================
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

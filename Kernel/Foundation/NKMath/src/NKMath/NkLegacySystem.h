@@ -1,3 +1,15 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkLegacySystem.h
+// =============================================================================
+// Description :
+//   La couche de compatibilité des en-têtes mathématiques hérités : un pont d'inclusion, sans logique.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
+
 // =============================================================================
 // NKMath/NkLegacySystem.h
 // Couche de compatibilité pour les en-têtes mathématiques hérités.
@@ -9,7 +21,7 @@
 //  - Aucune logique métier : ce header sert uniquement de pont d'inclusion
 //  - Indépendance totale : ne définit pas de nouveaux types ou fonctions
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // Date : 2024-2026
 // License : Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
@@ -186,6 +198,6 @@
 */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

@@ -1,3 +1,15 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkLibm.h
+// =============================================================================
+// Description :
+//   Les fonctions mathématiques de base, écrites pour Nkentseu, sans la bibliothèque mathématique standard.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
+
 // =============================================================================
 // NKMath/NkLibm.h
 // Les fonctions mathématiques de base, écrites pour Nkentseu, sans <math.h>.
@@ -24,7 +36,6 @@
 // Le banc contre la libm (écart en ULP, valeurs spéciales, temps) :
 // NKMath/bancs/banc_libm.cpp.
 //
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // DATE : 2026-10-22
 // LICENCE : Proprietary - All Rights Reserved (see LICENSE) ; les parties issues
 //           de fdlibm gardent leur avis (voir NkLibm.cpp)
@@ -54,11 +65,13 @@ namespace nkentseu {
 						float64 f;
 						uint64 u;
 				};
+
 				inline uint64 Bits(float64 x) noexcept {
 					Word m;
 					m.f = x;
 					return m.u;
 				}
+
 				inline float64 DeBits(uint64 u) noexcept {
 					Word m;
 					m.u = u;
@@ -135,7 +148,8 @@ namespace nkentseu {
 			}
 
 			/**
-			 * @brief Racine carrée de `x`, float64 ; instruction du processeur, résultat identique à la libm au bit près.
+			 * @brief Racine carrée de `x`, float64 ; instruction du processeur, résultat identique à la libm au bit
+			 * près.
 			 * @param x Argument réel de la fonction
 			 * @return La valeur calculée : racine carrée de `x`, float64
 			 */

@@ -1,8 +1,20 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkEulerAngle.cpp
+// =============================================================================
+// Description :
+//   Les méthodes non en ligne de NkEulerAngle.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
+
 //
 // NkEulerAngle.cpp
 // Implémentation des méthodes non-inline de NkEulerAngle
-// Copyright (c) 2024 Rihen. All rights reserved.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 //
 
 #include "NKMath/NkEulerAngle.h"

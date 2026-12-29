@@ -1,4 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkSpecialFunctions.cpp
+// =============================================================================
+// Description :
+//   Le calcul de la fonction d'erreur et de sa complémentaire, en double précision.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
+
 // =============================================================================
 // NKMath/NkSpecialFunctions.cpp (voir NkSpecialFunctions.h)
 //
@@ -25,10 +36,10 @@ namespace nkentseu {
 
 		namespace {
 			constexpr float64 kTwoOverSqrtPi = 1.1283791670955126; // 2/√π
-			constexpr float64 kSqrtPi = 1.7724538509055160;		  // √π
-			constexpr int32 kPerUnit = 32;							  // le pas de la grille : 1/32
-			constexpr int32 kFirst = 16;							  // 0,5
-			constexpr int32 kLast = 288;							  // 9
+			constexpr float64 kSqrtPi = 1.7724538509055160;		   // √π
+			constexpr int32 kPerUnit = 32;						   // le pas de la grille : 1/32
+			constexpr int32 kFirst = 16;						   // 0,5
+			constexpr int32 kLast = 288;						   // 9
 			constexpr int32 kTerms = 14;
 
 			float64 Abs(float64 v) noexcept {
@@ -79,6 +90,7 @@ namespace nkentseu {
 			struct Table {
 					float64 erfc[kLast + 1];
 					float64 gauss[kLast + 1]; ///< e^(-a²)
+
 					Table() noexcept {
 						for (int32 k = 0; k <= kLast; ++k) {
 							const float64 a = (float64)k / (float64)kPerUnit;
@@ -100,9 +112,9 @@ namespace nkentseu {
 				const float64 a = (float64)k / (float64)kPerUnit;
 				const float64 h = x - a;
 				const float64 twoA = 2.0 * a;
-				float64 hPrec = 0.0; // H_{n-2}
+				float64 hPrec = 0.0;	// H_{n-2}
 				float64 hCurrent = 1.0; // H_{n-1}
-				float64 power = 1.0; // h^n / n!
+				float64 power = 1.0;	// h^n / n!
 				float64 sum = 0.0;
 				float64 sign = -1.0;
 				for (int32 n = 1; n <= kTerms; ++n) {

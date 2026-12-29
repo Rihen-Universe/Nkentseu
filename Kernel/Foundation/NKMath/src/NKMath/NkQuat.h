@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
 // NkQuat.h
 // =============================================================================
@@ -24,11 +25,11 @@
 //   NkQuatf = NkQuatT<float32>  (recommandé pour la plupart des usages)
 //   NkQuatd = NkQuatT<float64>  (pour précision numérique élevée)
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Copyright: (c) 2024 Rihen. Tous droits réservés.
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 /**
  * @file NkQuat.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -83,16 +84,16 @@ namespace nkentseu {
 		//   - Stockage compact (4 scalaires vs 9/16 pour matrices)
 		// =================================================================
 		/**
-		 * @brief Quaternion (x, y, z, w) sur `T` représentant une rotation ; `w` est la partie scalaire. Les rotations se
-		 * composent par produit de Hamilton.
+		 * @brief Quaternion (x, y, z, w) sur `T` représentant une rotation ; `w` est la partie scalaire. Les rotations
+		 * se composent par produit de Hamilton.
 		 */
 		template <typename T> struct NkQuatT {
 				// -----------------------------------------------------------------
 				// Section : Union de données (accès flexible)
 				// -----------------------------------------------------------------
 				/**
-				 * @brief Accès aux composantes par tableau, par éléments nommés (x, y, z, w) ou par partie vectorielle et partie
-				 * scalaire.
+				 * @brief Accès aux composantes par tableau, par éléments nommés (x, y, z, w) ou par partie vectorielle
+				 * et partie scalaire.
 				 */
 				union {
 						/**
@@ -229,7 +230,8 @@ namespace nkentseu {
 				/**
 				 * @brief Soustraction composante par composante (rarement utile pour quaternions)
 				 * @param other Autre quaternion, opérande de l'opération
-				 * @return Le quaternion obtenu : soustraction composante par composante (rarement utile pour quaternions)
+				 * @return Le quaternion obtenu : soustraction composante par composante (rarement utile pour
+				 * quaternions)
 				 */
 				NK_FORCE_INLINE NkQuatT operator-(const NkQuatT &other) const noexcept {
 					return {x - other.x, y - other.y, z - other.z, w - other.w};
@@ -361,7 +363,8 @@ namespace nkentseu {
 				 * @brief Égalité : comparaison stricte des quatre composantes via NkVec4T
 				 * @param left Opérande de gauche
 				 * @param right Opérande de droite
-				 * @return Vrai si la condition suivante est satisfaite, faux sinon : comparaison stricte des quatre composantes via NkVec4T
+				 * @return Vrai si la condition suivante est satisfaite, faux sinon : comparaison stricte des quatre
+				 * composantes via NkVec4T
 				 */
 				friend NK_FORCE_INLINE bool operator==(const NkQuatT &left, const NkQuatT &right) noexcept {
 					return left.quat == right.quat;
@@ -371,7 +374,8 @@ namespace nkentseu {
 				 * @brief Inégalité : déléguée à l'opérateur d'égalité (principe DRY)
 				 * @param left Opérande de gauche
 				 * @param right Opérande de droite
-				 * @return Vrai si la condition suivante est satisfaite, faux sinon : déléguée à l'opérateur d'égalité (principe DRY)
+				 * @return Vrai si la condition suivante est satisfaite, faux sinon : déléguée à l'opérateur d'égalité
+				 * (principe DRY)
 				 */
 				friend NK_FORCE_INLINE bool operator!=(const NkQuatT &left, const NkQuatT &right) noexcept {
 					return !(left == right);
@@ -455,7 +459,8 @@ namespace nkentseu {
 				/**
 				 * @brief Axe de rotation normalisé extrait du quaternion
 				 * Retourne un axe arbitraire (0,1,0) si quaternion identité
-				 * @return Le vecteur obtenu : axe de rotation normalisé extrait du quaternion Retourne un axe arbitraire
+				 * @return Le vecteur obtenu : axe de rotation normalisé extrait du quaternion Retourne un axe
+				 * arbitraire
 				 */
 				NkVec3T<T> Axis() const noexcept;
 
@@ -480,7 +485,8 @@ namespace nkentseu {
 				/**
 				 * @brief Conjugué : inverse la partie vectorielle (x,y,z → -x,-y,-z)
 				 * Pour un quaternion unitaire : Conjugate() == Inverse()
-				 * @return Le quaternion obtenu, par l'opération : inverse la partie vectorielle (x,y,z → -x,-y,-z) Pour un quaternion unitaire
+				 * @return Le quaternion obtenu, par l'opération : inverse la partie vectorielle (x,y,z → -x,-y,-z) Pour
+				 * un quaternion unitaire
 				 */
 				NK_FORCE_INLINE NkQuatT Conjugate() const noexcept {
 					return {-x, -y, -z, w};
@@ -524,7 +530,8 @@ namespace nkentseu {
 				 * Plus rapide que SLerp mais vitesse angulaire non constante
 				 * @param target Quaternion cible de l'interpolation
 				 * @param interpolationFactor Facteur d'interpolation (0 = ce quaternion, 1 = la cible)
-				 * @return Le quaternion obtenu : lerp suivi d'une normalisation Plus rapide que SLerp mais vitesse angulaire non constante
+				 * @return Le quaternion obtenu : lerp suivi d'une normalisation Plus rapide que SLerp mais vitesse
+				 * angulaire non constante
 				 */
 				NK_FORCE_INLINE NkQuatT NLerp(const NkQuatT &target, T interpolationFactor) const noexcept {
 					return Mix(target, interpolationFactor).Normalized();
@@ -634,7 +641,8 @@ namespace nkentseu {
 				 * tout en alignant son axe Up local avec 'up' (autant que possible)
 				 * @param lookDirection Direction du regard
 				 * @param referenceUp Direction de référence du haut (monde)
-				 * @return Quaternion orientant l'objet pour regarder dans `lookDirection`, le haut local aligné sur `referenceUp`
+				 * @return Quaternion orientant l'objet pour regarder dans `lookDirection`, le haut local aligné sur
+				 * `referenceUp`
 				 */
 				static NkQuatT LookAt(const NkVec3T<T> &lookDirection, const NkVec3T<T> &referenceUp) noexcept;
 
@@ -895,17 +903,21 @@ namespace nkentseu {
 					// opposés à l'arrondi près : aucun axe ne se mesure, tous conviennent —
 					// un axe perpendiculaire à from, pris sur sa plus petite composante
 					NkVec3T<T> orthogonalAxis = {T(1), T(0), T(0)};
-					if (NkFabs(static_cast<float32>(normalizedFrom.y)) < NkFabs(static_cast<float32>(normalizedFrom.x))) {
+					if (NkFabs(static_cast<float32>(normalizedFrom.y)) <
+						NkFabs(static_cast<float32>(normalizedFrom.x))) {
 						orthogonalAxis = {T(0), T(1), T(0)};
 					}
-					if (NkFabs(static_cast<float32>(normalizedFrom.z)) < NkFabs(static_cast<float32>(normalizedFrom.y)) &&
-						NkFabs(static_cast<float32>(normalizedFrom.z)) < NkFabs(static_cast<float32>(normalizedFrom.x))) {
+					if (NkFabs(static_cast<float32>(normalizedFrom.z)) <
+							NkFabs(static_cast<float32>(normalizedFrom.y)) &&
+						NkFabs(static_cast<float32>(normalizedFrom.z)) <
+							NkFabs(static_cast<float32>(normalizedFrom.x))) {
 						orthogonalAxis = {T(0), T(0), T(1)};
 					}
 					axis = normalizedFrom.Cross(orthogonalAxis);
 				}
 				axis.Normalize();
-				const T halfAngle = static_cast<T>(NkAtan2(static_cast<float64>(sinus), static_cast<float64>(cosinus)) * 0.5);
+				const T halfAngle =
+					static_cast<T>(NkAtan2(static_cast<float64>(sinus), static_cast<float64>(cosinus)) * 0.5);
 				vector = axis * static_cast<T>(NkSin(static_cast<float64>(halfAngle)));
 				scalar = static_cast<T>(NkCos(static_cast<float64>(halfAngle)));
 			} else {
@@ -1474,19 +1486,19 @@ namespace nkentseu {
 		/**
 		 * @brief Alias de `NkQuatf`.
 		 */
-		using NkQuaternion = NkQuatf;	  // Alias legacy (float32 par défaut)
+		using NkQuaternion = NkQuatf; // Alias legacy (float32 par défaut)
 		/**
 		 * @brief Alias de `NkQuatf`.
 		 */
-		using NkQuat = NkQuatf;			  // Alias court
+		using NkQuat = NkQuatf; // Alias court
 		/**
 		 * @brief Alias de `NkQuatf`.
 		 */
-		using NkQuaternionf = NkQuatf;	  // Alias legacy explicite float32
+		using NkQuaternionf = NkQuatf; // Alias legacy explicite float32
 		/**
 		 * @brief Alias de `NkQuatd`.
 		 */
-		using NkQuaterniond = NkQuatd;	  // Alias legacy explicite float64
+		using NkQuaterniond = NkQuatd; // Alias legacy explicite float64
 
 	} // namespace math
 
@@ -1500,7 +1512,8 @@ namespace nkentseu {
 	 * @brief Formate l'objet en texte lisible, avec les propriétés de format `props` (voir NkFormat).
 	 * @param quaternion Quaternion sur lequel porte l'opération
 	 * @param formatProperties Options de formatage du texte produit (type de format, largeur)
-	 * @return La chaîne obtenue, par l'opération : formate l'objet en texte lisible, avec les propriétés de format `props` (voir NkFormat)
+	 * @return La chaîne obtenue, par l'opération : formate l'objet en texte lisible, avec les propriétés de format
+	 * `props` (voir NkFormat)
 	 */
 	template <typename T>
 	inline NkString NkToString(const math::NkQuatT<T> &quaternion, const NkFormatProps &formatProperties = {}) {

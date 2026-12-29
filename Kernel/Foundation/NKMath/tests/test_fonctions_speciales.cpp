@@ -1,4 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// test_fonctions_speciales.cpp
+// =============================================================================
+// Description :
+//   Le banc de NkErf et NkErfc : valeurs connues, comparaison à une référence et vitesse, avec contre-épreuve.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
+
 // -----------------------------------------------------------------------------
 // (19/10/2026) Le banc de NkErf et NkErfc (NKMath/NkSpecialFunctions.h) : des valeurs connues, la
 // comparaison a la bibliotheque standard sur une grille (la reference, ICI SEULEMENT : regle de Rodolf,
@@ -48,7 +59,9 @@ namespace {
 	double AbramowitzStegunErfc(double x) {
 		const double z = x < 0.0 ? -x : x;
 		const double t = 1.0 / (1.0 + 0.3275911 * z);
-		const double erf = 1.0 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * math::NkExp(-z * z);
+		const double erf =
+			1.0 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t *
+					  math::NkExp(-z * z);
 		return x >= 0.0 ? 1.0 - erf : 1.0 + erf;
 	}
 
@@ -80,6 +93,7 @@ TEST_CASE(NKMathSpecial, ErfcKnownValues) {
 	struct Connu {
 			double x, erfc;
 	};
+
 	// erfc(0) = 1 ; erfc(0,5) ; erfc(1) ; erfc(2) ; erfc(3) ; erfc(5) ; erfc(-1) = 2 - erfc(1).
 	const Connu connus[7] = {{0.0, 1.0},
 							 {0.5, 0.4795001221869534},
@@ -91,7 +105,8 @@ TEST_CASE(NKMathSpecial, ErfcKnownValues) {
 	int justes = 0;
 	for (const Connu &c : connus) {
 		const double v = NkErfc((float64)c.x);
-		const bool juste = math::NkFabs(v - c.erfc) <= 1e-15 * (c.erfc > 1.0 ? c.erfc : 1.0) || math::NkFabs(v - c.erfc) <= 1e-13 * c.erfc;
+		const bool juste = math::NkFabs(v - c.erfc) <= 1e-15 * (c.erfc > 1.0 ? c.erfc : 1.0) ||
+						   math::NkFabs(v - c.erfc) <= 1e-13 * c.erfc;
 		justes += juste ? 1 : 0;
 		Write("  erfc(%.1f) = %.17g (attendu %.17g)\n", c.x, v, c.erfc);
 	}
@@ -104,8 +119,10 @@ TEST_CASE(NKMathSpecial, ErfcAgainstStandardLibrary) {
 	double absNk = 0.0, relNk = 0.0, absAs = 0.0, relAs = 0.0;
 	Deviations(&NkErfcDouble, absNk, relNk);
 	Deviations(&AbramowitzStegunErfc, absAs, relAs);
-	Write("  NkErfc contre std::erfc sur [-6 ; 27], pas 0,001 : ecart absolu %.2e sur [-6 ; 2], relatif %.2e au-dela\n", absNk, relNk);
-	Write("  contre-epreuve Abramowitz et Stegun 7.1.26 : absolu %.2e, relatif %.2e (doit depasser 1e-12)\n", absAs, relAs);
+	Write("  NkErfc contre std::erfc sur [-6 ; 27], pas 0,001 : ecart absolu %.2e sur [-6 ; 2], relatif %.2e au-dela\n",
+		  absNk, relNk);
+	Write("  contre-epreuve Abramowitz et Stegun 7.1.26 : absolu %.2e, relatif %.2e (doit depasser 1e-12)\n", absAs,
+		  relAs);
 	// Criteres ecrits avant la mesure : 1e-15 en absolu, 1e-12 en relatif (sur les queues, la fraction continue
 	// porte e^(-x²), que la bibliotheque calcule aussi a quelques ulp pres).
 	ASSERT_TRUE(absNk <= 1e-15);
@@ -127,7 +144,8 @@ TEST_CASE(NKMathSpecial, ErfcSpeed) {
 	const double a2 = Seconds();
 	const double nsNk = (a1 - a0) * 1e9 / (double)kN;
 	const double nsStd = (a2 - a1) * 1e9 / (double)kN;
-	Write("  vitesse sur [-6 ; 6] : NkErfc %.1f ns par appel, std::erfc %.1f ns (rapport %.2f)\n", nsNk, nsStd, nsStd > 0.0 ? nsNk / nsStd : 0.0);
+	Write("  vitesse sur [-6 ; 6] : NkErfc %.1f ns par appel, std::erfc %.1f ns (rapport %.2f)\n", nsNk, nsStd,
+		  nsStd > 0.0 ? nsNk / nsStd : 0.0);
 	ASSERT_TRUE(math::NkFabs(puitsNk - puitsStd) < 1e-6 * (double)kN);
 	ASSERT_TRUE(nsNk > 0.0);
 }

@@ -1,11 +1,16 @@
-// -----------------------------------------------------------------------------
-// FICHIER: NKMath\NkSIMD.h
-// DESCRIPTION: Fonctions mathématiques optimisées SIMD (SSE4.2/AVX2/NEON)
-// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// DATE: 2026-03-05
-// VERSION: 1.0.0
-// LICENCE: Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkSIMD.h
+// =============================================================================
+// Description :
+//   Fonctions mathématiques optimisées SIMD (SSE4.2/AVX2/NEON).
+//
+// Date     : 2026-03-05
+// Version  : 1.0.0
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
 //
 // RÉSUMÉ:
 //   Implémentations vectorisées de fonctions mathématiques courantes pour
@@ -1059,8 +1064,8 @@ namespace nkentseu {
  */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 //
 // Création : 2026-03-05
 // Dernière modification : 2026-04-26 (restructuration complète + macros NKENTSEU_MATH_API)

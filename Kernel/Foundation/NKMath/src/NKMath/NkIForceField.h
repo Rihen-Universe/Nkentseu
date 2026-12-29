@@ -1,5 +1,19 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkIForceField.h
+// =============================================================================
+// Description :
+//   L'interface d'un champ de force externe, lu par tout ce qui a des particules (tissu, cheveux, SPH, herbe).
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
+
 #pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+
+#ifndef __NKENTSEU_NKMATH_NKIFORCEFIELD_H__
+#define __NKENTSEU_NKMATH_NKIFORCEFIELD_H__
 // =============================================================================
 // NkIForceField.h — un CHAMP DE FORCE externe, lu par tout ce qui a des
 // particules (tissu, cheveux, particules ordinaires, SPH, herbe) (2026-09-05).
@@ -28,16 +42,19 @@ namespace nkentseu {
 	namespace math {
 
 		/**
-		 * @brief CONTRAT (tranché par délégation, 05/09) : NEWTONS ; le consommateur divise par la masse de SA particule.
+		 * @brief CONTRAT (tranché par délégation, 05/09) : NEWTONS ; le consommateur divise par la masse de SA
+		 * particule.
 		 */
 		class NkIForceField {
 			public:
 				virtual ~NkIForceField() = default;
 				/**
-				 * @brief Force (N) sur une particule ponctuelle en `position` (m) à `time` (s) -- newtons ; le consommateur divise par sa masse.
+				 * @brief Force (N) sur une particule ponctuelle en `position` (m) à `time` (s) -- newtons ; le
+				 * consommateur divise par sa masse.
 				 * @param position Position dans le monde, en mètres
 				 * @param time Temps courant de la simulation, en secondes
-				 * @return La force subie par la particule, en newtons (N) sur une particule ponctuelle en `position` (m) à `time` (s) -- newtons
+				 * @return La force subie par la particule, en newtons (N) sur une particule ponctuelle en `position`
+				 * (m) à `time` (s) -- newtons
 				 */
 				virtual NkVec3f Force(const NkVec3f &position, float32 time) const = 0;
 		};
@@ -52,6 +69,7 @@ namespace nkentseu {
 				NkVec3f force = {0.f, 0.f, 0.f};
 
 				NkUniformForceField() = default;
+
 				explicit NkUniformForceField(const NkVec3f &f) noexcept : force(f) {
 				}
 
@@ -64,3 +82,5 @@ namespace nkentseu {
 
 	} // namespace math
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKMATH_NKIFORCEFIELD_H__

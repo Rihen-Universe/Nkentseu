@@ -1,3 +1,17 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkColor.h
+// =============================================================================
+// Description :
+//   Classes NkColor (RGBA 8 bits) et NkColorF (RGBA flottant) et leurs conversions.
+//
+// Date     : 2026-04-26
+// Version  : 2.2.0
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
+
 /**
  * @file NkColor.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -10,10 +24,6 @@
 // DESCRIPTION: Classes NkColor (RGBA 8-bit) et NkColorF (RGBA float [0,1])
 //              avec conversions bidirectionnelles, helpers HSV, et gestion
 //              colorimétrique étendue (HSL/HSV/LAB/LCH/XYZ/OKLab/OKLch/CMYK/Hex)
-// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// DATE: 2026-04-26
-// VERSION: 2.2.0
-// LICENCE: Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
 //
 // RÉSUMÉ:
@@ -677,7 +687,8 @@ namespace nkentseu {
 				 * @param g Composante verte (sRGB), dans [0, 1]
 				 * @param b Composante bleue (sRGB), dans [0, 1]
 				 * @param a Opacité alpha, dans [0, 1] (défaut : 1.0f)
-				 * @return La couleur obtenue, par l'opération : construit une couleur depuis des composantes sRGB (display-referred)
+				 * @return La couleur obtenue, par l'opération : construit une couleur depuis des composantes sRGB
+				 * (display-referred)
 				 * @note Détail : Docs/reference/fr/NKMath/NkColor.md (section « FromSRGB »)
 				 */
 				NKENTSEU_MATH_API_FORCE_INLINE
@@ -701,7 +712,8 @@ namespace nkentseu {
 				 * @param g Composante verte (linéaire), dans [0, 1]
 				 * @param b Composante bleue (linéaire), dans [0, 1]
 				 * @param a Opacité alpha, dans [0, 1] (défaut : 1.0f)
-				 * @return La couleur obtenue, par l'opération : construit une couleur sRGB depuis des composantes linéaires
+				 * @return La couleur obtenue, par l'opération : construit une couleur sRGB depuis des composantes
+				 * linéaires
 				 */
 				static NkColorF FromLinearRGB(float32 r, float32 g, float32 b, float32 a = 1.0f) noexcept;
 
@@ -745,7 +757,8 @@ namespace nkentseu {
 				 * @param s Saturation, dans [0, 1]
 				 * @param l Luminosité, dans [0, 1]
 				 * @param a Opacité alpha, dans [0, 1] (défaut : 1.0f)
-				 * @return La couleur obtenue, par l'opération : construit une couleur depuis HSL (Teinte/Saturation/Luminosité)
+				 * @return La couleur obtenue, par l'opération : construit une couleur depuis HSL
+				 * (Teinte/Saturation/Luminosité)
 				 */
 				static NkColorF FromHSL(float32 h, float32 s, float32 l, float32 a = 1.0f) noexcept;
 
@@ -767,7 +780,8 @@ namespace nkentseu {
 				 * @param s Saturation, dans [0, 1]
 				 * @param v Valeur (luminosité maximale), dans [0, 1]
 				 * @param a Opacité alpha, dans [0, 1] (défaut : 1.0f)
-				 * @return La couleur obtenue, par l'opération : construit une couleur depuis HSV avec s,v ∈ [0,1] (convention Noge)
+				 * @return La couleur obtenue, par l'opération : construit une couleur depuis HSV avec s,v ∈ [0,1]
+				 * (convention Noge)
 				 */
 				static NkColorF FromHSV(float32 h, float32 s, float32 v, float32 a = 1.0f) noexcept;
 
@@ -862,7 +876,8 @@ namespace nkentseu {
 				 * @param C Chroma (distance à l'axe de clarté)
 				 * @param H Teinte, en degrés
 				 * @param a Opacité alpha, dans [0, 1] (défaut : 1.0f)
-				 * @return La couleur obtenue, par l'opération : construit une couleur depuis OKLCh (OKLab en coordonnées cylindriques)
+				 * @return La couleur obtenue, par l'opération : construit une couleur depuis OKLCh (OKLab en
+				 * coordonnées cylindriques)
 				 */
 				static NkColorF FromOKLch(float32 L, float32 C, float32 H, float32 a = 1.0f) noexcept;
 
@@ -924,7 +939,8 @@ namespace nkentseu {
 				 * @param g Composante verte, dans [0, 255]
 				 * @param b Composante bleue, dans [0, 255]
 				 * @param a Opacité alpha, dans [0, 255] (défaut : 255)
-				 * @return La couleur obtenue, par l'opération : construit une couleur depuis des composantes 8-bit [0,255]
+				 * @return La couleur obtenue, par l'opération : construit une couleur depuis des composantes 8-bit
+				 * [0,255]
 				 */
 				static NkColorF FromU8(uint8 r, uint8 g, uint8 b, uint8 a = 255) noexcept;
 
@@ -965,14 +981,16 @@ namespace nkentseu {
 				/**
 				 * @brief Retourne une copie avec la valeur HSV remplacée [0,1] (distinct de WithLightness/HSL)
 				 * @param v Nouvelle valeur HSV, dans [0, 1]
-				 * @return La couleur obtenue, par l'opération : copie avec la valeur HSV remplacée [0,1] (distinct de WithLightness/HSL)
+				 * @return La couleur obtenue, par l'opération : copie avec la valeur HSV remplacée [0,1] (distinct de
+				 * WithLightness/HSL)
 				 */
 				NkColorF WithValue(float32 v) const noexcept;
 
 				/**
 				 * @brief Éclaircit via HSL (alias sémantique de Lighten, parité d'API Noge)
 				 * @param amount Quantité ajoutée à la luminosité HSL [0,1]
-				 * @return La couleur obtenue, par l'opération : éclaircit via HSL (alias sémantique de Lighten, parité d'API Noge)
+				 * @return La couleur obtenue, par l'opération : éclaircit via HSL (alias sémantique de Lighten, parité
+				 * d'API Noge)
 				 */
 				NKENTSEU_MATH_API_FORCE_INLINE
 				NkColorF Brighten(float32 amount) const noexcept {
@@ -1073,7 +1091,8 @@ namespace nkentseu {
 				 * @param from Couleur de départ (t = 0)
 				 * @param to Valeur d'arrivée de l'interpolation
 				 * @param t Paramètre d'interpolation (0 = départ, 1 = arrivée)
-				 * @return La couleur obtenue : interpolation linéaire dans l'espace LAB (perceptuellement plus uniforme que RGB)
+				 * @return La couleur obtenue : interpolation linéaire dans l'espace LAB (perceptuellement plus uniforme
+				 * que RGB)
 				 */
 				static NkColorF LerpLAB(const NkColorF &from, const NkColorF &to, float32 t) noexcept;
 
@@ -2323,8 +2342,8 @@ namespace nkentseu {
  */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 //
 // Création : 2026-04-26
 // Dernière modification : 2026-04-26 (v2.1 : ajout NkColorF + conversions bidirectionnelles)

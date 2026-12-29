@@ -1,11 +1,16 @@
-// -----------------------------------------------------------------------------
-// FICHIER: NKMath\NkColor.cpp
-// DESCRIPTION: Implémentation des fonctions non-inline de NkColor et NkColorF
-// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// DATE: 2026-04-26
-// VERSION: 2.1.0
-// LICENCE: Proprietary - All Rights Reserved (see LICENSE)
-// -----------------------------------------------------------------------------
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkColor.cpp
+// =============================================================================
+// Description :
+//   Implémentation des fonctions non-inline de NkColor et NkColorF.
+//
+// Date     : 2026-04-26
+// Version  : 2.1.0
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
 
 // -------------------------------------------------------------------------
 // PRECOMPILED HEADER (requis pour tous les fichiers .cpp du projet)
@@ -766,7 +771,7 @@ namespace nkentseu {
 				return base + (2.0f * blend - 1.0f) * (d - base);
 			}
 
-		} // namespace (anonyme, helpers internes à ce fichier)
+		} // namespace
 
 		// ---- Helpers privés NkColorF (sRGB <-> Linéaire, hex) ----
 
@@ -1319,6 +1324,6 @@ namespace nkentseu {
 } // namespace nkentseu
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

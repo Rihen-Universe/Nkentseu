@@ -1,8 +1,11 @@
-// =============================================================================
-// NKMath/NkFunctions.h
-// API mathématique scalaire de base pour le framework NKCore.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// Design :
+// NkFunctions.h
+// =============================================================================
+// Description :
+//   API mathématique scalaire de base pour le framework NKCore.
+//
+// Caractéristiques :
 //  - Macro NKENTSEU_MATH_API pour export des symboles non-inline/non-template
 //  - Fonctions mathématiques scalaires avec naming Nk* cohérent
 //  - Constantes mathématiques et physiques dans namespace dédié
@@ -18,15 +21,16 @@
 //  - Utilise NKPlatform/NkPlatformInline.h pour NKENTSEU_FORCE_INLINE
 //  - Compatible avec code C++11+ sans exceptions/RTTI requis
 //
-// Auteur : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Date : 2024-2026
-// License : Proprietary - All Rights Reserved (see LICENSE)
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 /**
  * @file NkFunctions.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Fonctions mathématiques scalaires : puissances, trigonométrie, arrondis, interpolation et manipulation de bits.
+ * @brief Fonctions mathématiques scalaires : puissances, trigonométrie, arrondis, interpolation et manipulation de
+ * bits.
  * @ingroup NKMath
  */
 
@@ -1617,21 +1621,21 @@ namespace nkentseu {
 		 * les utilitaires mathématiques du framework.
 		 */
 		enum class NkPrimitiveType {
-			NK_PrimitiveType_Char,			   ///< char (signedness platform-dependent)
-			NK_PrimitiveType_Signed_Char,		   ///< signed char
-			NK_PrimitiveType_Unsigned_Char,	   ///< unsigned char
-			NK_PrimitiveType_Short,			   ///< short
-			NK_PrimitiveType_Unsigned_Short,	   ///< unsigned short
-			NK_PrimitiveType_Int,				   ///< int
-			NK_PrimitiveType_Unsigned_Int,	   ///< unsigned int
-			NK_PrimitiveType_Long,			   ///< long
-			NK_PrimitiveType_Unsigned_Long,	   ///< unsigned long
-			NK_PrimitiveType_Long_Long,		   ///< long long
+			NK_PrimitiveType_Char,				 ///< char (signedness platform-dependent)
+			NK_PrimitiveType_Signed_Char,		 ///< signed char
+			NK_PrimitiveType_Unsigned_Char,		 ///< unsigned char
+			NK_PrimitiveType_Short,				 ///< short
+			NK_PrimitiveType_Unsigned_Short,	 ///< unsigned short
+			NK_PrimitiveType_Int,				 ///< int
+			NK_PrimitiveType_Unsigned_Int,		 ///< unsigned int
+			NK_PrimitiveType_Long,				 ///< long
+			NK_PrimitiveType_Unsigned_Long,		 ///< unsigned long
+			NK_PrimitiveType_Long_Long,			 ///< long long
 			NK_PrimitiveType_Unsigned_Long_Long, ///< unsigned long long
-			NK_PrimitiveType_Float,			   ///< float (float32)
-			NK_PrimitiveType_Double,			   ///< double (float64)
-			NK_PrimitiveType_Long_Double,		   ///< long double (platform-dependent)
-			NK_PrimitiveType_Bool				   ///< bool
+			NK_PrimitiveType_Float,				 ///< float (float32)
+			NK_PrimitiveType_Double,			 ///< double (float64)
+			NK_PrimitiveType_Long_Double,		 ///< long double (platform-dependent)
+			NK_PrimitiveType_Bool				 ///< bool
 		};
 
 		/** @} */ // End of MathTypeTags
@@ -1876,6 +1880,6 @@ namespace nkentseu {
 */
 
 // ============================================================
-// Copyright © 2024-2026 Rihen. All rights reserved.
-// Proprietary License - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // ============================================================

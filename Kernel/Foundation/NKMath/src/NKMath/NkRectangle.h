@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
 // NkRectangle.h
 // =============================================================================
@@ -16,8 +17,9 @@
 //   - NkRectT<T> : template inline dans le header pour instanciation
 //   - Union de membres pour accès flexible (x/y/width/height ou position/size)
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis
-// Copyright: (c) 2024 Rihen. Tous droits réservés.
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 /**
@@ -157,7 +159,8 @@ namespace nkentseu {
 				 * @brief AABB : calcule l'enveloppe axis-aligned de plusieurs rectangles
 				 * @param rectangleArray Tableau de rectangles
 				 * @param rectangleCount Nombre de rectangles
-				 * @return Le rectangle obtenu, par l'opération : calcule l'enveloppe axis-aligned de plusieurs rectangles
+				 * @return Le rectangle obtenu, par l'opération : calcule l'enveloppe axis-aligned de plusieurs
+				 * rectangles
 				 */
 				static NkRectangle AABB(const NkRectangle *rectangleArray, int rectangleCount);
 
@@ -350,7 +353,8 @@ namespace nkentseu {
 				 * Note : bord droit et bas exclusifs (convention demi-ouvert)
 				 * @param pointX Coordonnée X du point
 				 * @param pointY Coordonnée Y du point
-				 * @return Vrai si la condition suivante est satisfaite, faux sinon : teste si un point (px, py) est dans le rectangle Note
+				 * @return Vrai si la condition suivante est satisfaite, faux sinon : teste si un point (px, py) est
+				 * dans le rectangle Note
 				 */
 				bool Contains(T pointX, T pointY) const {
 					return (pointX >= x) && (pointX < (x + width)) && (pointY >= y) && (pointY < (y + height));
@@ -359,7 +363,8 @@ namespace nkentseu {
 				/**
 				 * @brief Contains (vectoriel) : teste si un point vectoriel est dans le rectangle
 				 * @param point Point testé ou transformé
-				 * @return Vrai si la condition suivante est satisfaite, faux sinon : teste si un point vectoriel est dans le rectangle
+				 * @return Vrai si la condition suivante est satisfaite, faux sinon : teste si un point vectoriel est
+				 * dans le rectangle
 				 */
 				template <typename U> bool Contains(const NkVec2T<U> &point) const {
 					return Contains(static_cast<T>(point.x), static_cast<T>(point.y));
@@ -372,7 +377,8 @@ namespace nkentseu {
 				 * @brief Égalité : comparaison stricte des quatre composantes
 				 * @param left Opérande de gauche
 				 * @param right Opérande de droite
-				 * @return Vrai si la condition suivante est satisfaite, faux sinon : comparaison stricte des quatre composantes
+				 * @return Vrai si la condition suivante est satisfaite, faux sinon : comparaison stricte des quatre
+				 * composantes
 				 */
 				friend bool operator==(const NkRectT &left, const NkRectT &right) noexcept {
 					return (left.x == right.x) && (left.y == right.y) && (left.width == right.width) &&
@@ -383,7 +389,8 @@ namespace nkentseu {
 				 * @brief Inégalité : déléguée à l'opérateur d'égalité (principe DRY)
 				 * @param left Opérande de gauche
 				 * @param right Opérande de droite
-				 * @return Vrai si la condition suivante est satisfaite, faux sinon : déléguée à l'opérateur d'égalité (principe DRY)
+				 * @return Vrai si la condition suivante est satisfaite, faux sinon : déléguée à l'opérateur d'égalité
+				 * (principe DRY)
 				 */
 				friend bool operator!=(const NkRectT &left, const NkRectT &right) noexcept {
 					return !(left == right);
@@ -408,7 +415,7 @@ namespace nkentseu {
 		/**
 		 * @brief Alias de `NkRectT<int32>`.
 		 */
-		using NkIntRect = NkRectT<int32>;	  // Rectangle entier pour UI/grid
+		using NkIntRect = NkRectT<int32>; // Rectangle entier pour UI/grid
 		/**
 		 * @brief Alias de `NkRectT<float32>`.
 		 */
@@ -418,7 +425,7 @@ namespace nkentseu {
 		 * ici car ce sont des types purement math ; NKCanvas ne fait que les
 		 * re-exporter dans le namespace renderer pour la commodite.
 		 */
-		using NkRect2i = NkRectT<int32>;   // alias 2D entier (clip, viewport, UI)
+		using NkRect2i = NkRectT<int32>; // alias 2D entier (clip, viewport, UI)
 		/**
 		 * @brief Alias de `NkRectT<float32>`.
 		 */
@@ -486,10 +493,10 @@ namespace nkentseu {
 		 * vaut 0 -- un appelant qui n'a rien a englober n'a rien a centrer.
 		 * @param rects Tableau de pointeurs vers les rectangles
 		 * @param count Nombre d'éléments
-		 * @return Le rectangle obtenu : le plus petit rectangle contenant les `count` premiers rectangles pointes par `rects`
+		 * @return Le rectangle obtenu : le plus petit rectangle contenant les `count` premiers rectangles pointes par
+		 * `rects`
 		 */
-		template <typename T>
-		inline NkRectT<T> NkBoundingRect(NkRectT<T> *const *rects, uint32 count) {
+		template <typename T> inline NkRectT<T> NkBoundingRect(NkRectT<T> *const *rects, uint32 count) {
 			if (rects == nullptr || count == 0) {
 				return NkRectT<T>(T(0), T(0), T(0), T(0));
 			}
@@ -550,7 +557,8 @@ namespace nkentseu {
 	 * @brief Formate l'objet en texte lisible, avec les propriétés de format `props` (voir NkFormat).
 	 * @param rectangle Rectangle concerné
 	 * @param formatProperties Options de formatage du texte produit (type de format, largeur)
-	 * @return La chaîne obtenue, par l'opération : formate l'objet en texte lisible, avec les propriétés de format `props` (voir NkFormat)
+	 * @return La chaîne obtenue, par l'opération : formate l'objet en texte lisible, avec les propriétés de format
+	 * `props` (voir NkFormat)
 	 */
 	template <typename T>
 	inline NkString NkToString(const math::NkRectT<T> &rectangle, const NkFormatProps &formatProperties = {}) {
@@ -561,7 +569,8 @@ namespace nkentseu {
 	 * @brief Formate l'objet en texte lisible, avec les propriétés de format `props` (voir NkFormat).
 	 * @param rectangle Rectangle concerné
 	 * @param formatProperties Options de formatage du texte produit (type de format, largeur)
-	 * @return La chaîne obtenue, par l'opération : formate l'objet en texte lisible, avec les propriétés de format `props` (voir NkFormat)
+	 * @return La chaîne obtenue, par l'opération : formate l'objet en texte lisible, avec les propriétés de format
+	 * `props` (voir NkFormat)
 	 */
 	inline NkString NkToString(const math::NkRectangle &rectangle, const NkFormatProps &formatProperties = {}) {
 		return formatProperties.ApplyWidth(NkStringView(rectangle.ToString()), false);

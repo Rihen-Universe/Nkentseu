@@ -1,4 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkSpecialFunctions.h
+// =============================================================================
+// Description :
+//   Les fonctions spéciales de NKMath : la fonction d'erreur erf et sa complémentaire erfc, en double précision.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
+
 // =============================================================================
 // NKMath/NkSpecialFunctions.h
 // (19/10/2026) Les fonctions speciales qui manquaient a NKMath : la fonction d'erreur erf et sa
@@ -33,18 +44,20 @@ namespace nkentseu {
 		 * @brief La fonction d'erreur complementaire erfc(x) = 1 - erf(x), exacte aussi pour x grand (pas de
 		 * soustraction qui perdrait les petites valeurs).
 		 * @param x Argument réel de la fonction
-		 * @return La valeur calculée : la fonction d'erreur complementaire erfc(x) = 1 - erf(x), exacte aussi pour x grand
+		 * @return La valeur calculée : la fonction d'erreur complementaire erfc(x) = 1 - erf(x), exacte aussi pour x
+		 * grand
 		 */
 		NKENTSEU_MATH_API float64 NkErfc(float64 x) noexcept;
 		/**
 		 * @brief Fonction d'erreur erf(x), en simple précision (calculée en double précision puis ramenée).
 		 * @param x Argument réel de la fonction
-		 * @return La valeur calculée : fonction d'erreur erf(x), en simple précision (calculée en double précision puis ramenée)
+		 * @return La valeur calculée : fonction d'erreur erf(x), en simple précision (calculée en double précision puis
+		 * ramenée)
 		 */
 		NKENTSEU_MATH_API float32 NkErf(float32 x) noexcept;
 		/**
-		 * @brief Fonction d'erreur complémentaire erfc(x) = 1 - erf(x), en simple précision (calculée en double précision
-		 * puis ramenée).
+		 * @brief Fonction d'erreur complémentaire erfc(x) = 1 - erf(x), en simple précision (calculée en double
+		 * précision puis ramenée).
 		 * @param x Argument réel de la fonction
 		 * @return La valeur calculée : fonction d'erreur complémentaire erfc(x) = 1 - erf(x), en simple précision
 		 */

@@ -1,3 +1,15 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkSplashLaw.h
+// =============================================================================
+// Description :
+//   La loi d'éclaboussure : des contacts publiés aux gouttes qui en naissent.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
+
 /**
  * @file NkSplashLaw.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -6,7 +18,9 @@
  */
 
 #pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+
+#ifndef __NKENTSEU_NKMATH_NKSPLASHLAW_H__
+#define __NKENTSEU_NKMATH_NKSPLASHLAW_H__
 // =============================================================================
 // NkSplashLaw.h — la LOI d'éclaboussure : d'un contact publié aux gouttes qui
 // en naissent (2026-09-06). ROADMAP_PRODUITS.md §6.6, palier 1.
@@ -77,9 +91,9 @@ namespace nkentseu {
 		 * et dans une interface. Ici l'auteur écrit ce qu'il veut, pas un 2.
 		 */
 		enum class NkSplashLawKind : uint32 {
-			NK_SplashLawKind_Linear = 0u,	// q = 1 — DÉFAUT
-			NK_SplashLawKind_Energy = 1u,	// q = 2
-			NK_SplashLawKind_Power = 2u, // q = freeExponent
+			NK_SplashLawKind_Linear = 0u, // q = 1 — DÉFAUT
+			NK_SplashLawKind_Energy = 1u, // q = 2
+			NK_SplashLawKind_Power = 2u,  // q = freeExponent
 		};
 
 		/**
@@ -90,8 +104,8 @@ namespace nkentseu {
 				// Sous ce seuil d'impact, AUCUNE goutte (m/s). Le fluide au repos sur le
 				// fond touche en permanence : sans seuil, il pleuvrait des gouttes.
 				float32 speedThreshold = 0.5f;
-				float32 speedRef = 1.f;		 // m/s : la vitesse qui vaut `dropsPerRef` gouttes
-				float32 dropsPerRef = 4.f;	 // gouttes à (vn - seuil) = speedRef
+				float32 speedRef = 1.f;	   // m/s : la vitesse qui vaut `dropsPerRef` gouttes
+				float32 dropsPerRef = 4.f; // gouttes à (vn - seuil) = speedRef
 				// LE DÉFAUT, NOMMÉ. Changer cette ligne change la loi de tout le dépôt :
 				// c'est le seul endroit où le défaut existe.
 				NkSplashLawKind law = NkSplashLawKind::NK_SplashLawKind_Linear;
@@ -99,11 +113,11 @@ namespace nkentseu {
 				float32 freeExponent = 1.f;
 				uint32 maxDropsPerEvent = 32u; // plafond DIT : un impact ne peut pas noyer la file
 				float32 coneHalfAngle = 0.6f;  // rad (~34°) autour de la réflexion
-				float32 speedScale = 0.35f;	 // vitesse de la goutte = speedScale * |v| du contact
-				float32 speedJitter = 0.3f;	 // +/- fraction sur cette vitesse
-				float32 life = 1.2f;		 // s
-				float32 offset = 0.01f;		 // m : la goutte naît à cette distance de la surface
-				uint32 seed = 0x9E3779B9u;	 // graine du hachage (déterminisme)
+				float32 speedScale = 0.35f;	   // vitesse de la goutte = speedScale * |v| du contact
+				float32 speedJitter = 0.3f;	   // +/- fraction sur cette vitesse
+				float32 life = 1.2f;		   // s
+				float32 offset = 0.01f;		   // m : la goutte naît à cette distance de la surface
+				uint32 seed = 0x9E3779B9u;	   // graine du hachage (déterminisme)
 		};
 
 		/**
@@ -301,3 +315,5 @@ namespace nkentseu {
 
 	} // namespace math
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKMATH_NKSPLASHLAW_H__

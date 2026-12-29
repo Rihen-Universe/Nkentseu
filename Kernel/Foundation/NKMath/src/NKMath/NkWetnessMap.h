@@ -1,3 +1,15 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkWetnessMap.h
+// =============================================================================
+// Description :
+//   La carte de mouillage d'une surface et l'effet du mouillage sur l'ombrage.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
+
 /**
  * @file NkWetnessMap.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -6,7 +18,9 @@
  */
 
 #pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+
+#ifndef __NKENTSEU_NKMATH_NKWETNESSMAP_H__
+#define __NKENTSEU_NKMATH_NKWETNESSMAP_H__
 // =============================================================================
 // NkWetnessMap.h — la CARTE DE MOUILLAGE d'une surface, et ce que le mouillage
 // fait à la lumière (2026-09-06). ROADMAP_PRODUITS.md §6.6, paliers 2 et 3.
@@ -108,6 +122,7 @@ namespace nkentseu {
 			m.porosity = 1.f;
 			return m;
 		}
+
 		/**
 		 * @brief Matériau mouillable « cuir » : séchage lent (300 s), porosité 0,6.
 		 * @return La valeur rendue : matériau mouillable « cuir »
@@ -118,6 +133,7 @@ namespace nkentseu {
 			m.porosity = 0.6f;
 			return m;
 		}
+
 		/**
 		 * @brief Matériau mouillable « tissu » : séchage de 120 s, porosité 0,85, gain de masse à saturation de 0,6.
 		 * @return La valeur rendue : matériau mouillable « tissu »
@@ -129,6 +145,7 @@ namespace nkentseu {
 			m.saturatedMassGain = 0.6f;
 			return m;
 		}
+
 		/**
 		 * @brief Matériau mouillable « pierre » : séchage de 60 s, porosité 0,35.
 		 * @return La valeur rendue : matériau mouillable « pierre »
@@ -183,8 +200,8 @@ namespace nkentseu {
 		// La carte : un canal accumulé en espace UV [0, 1]^2, qui sèche.
 		// =====================================================================
 		/**
-		 * @brief Carte de mouillage : un canal accumulé en espace UV [0, 1]^2, qui sèche avec le temps selon `material`.
-		 * Une seule instance par surface ; pas de verrou interne (un seul fil écrit).
+		 * @brief Carte de mouillage : un canal accumulé en espace UV [0, 1]^2, qui sèche avec le temps selon
+		 * `material`. Une seule instance par surface ; pas de verrou interne (un seul fil écrit).
 		 */
 		class NkWetnessMap {
 			public:
@@ -201,6 +218,7 @@ namespace nkentseu {
 					mData.Resize((size_t)mW * (size_t)mH, 0.f);
 					mDry = true;
 				}
+
 				/**
 				 * @brief Remet toute la carte à zéro (sèche) sans changer ses dimensions.
 				 */
@@ -217,6 +235,7 @@ namespace nkentseu {
 				uint32 Width() const noexcept {
 					return mW;
 				}
+
 				/**
 				 * @brief Hauteur de la carte, en texels.
 				 * @return L'entier obtenu : hauteur de la carte, en texels
@@ -224,6 +243,7 @@ namespace nkentseu {
 				uint32 Height() const noexcept {
 					return mH;
 				}
+
 				/**
 				 * @brief Mémoire de la carte CPU (float32). La texture GPU équivalente en R8
 				 * vaut le quart : Bytes() / 4.
@@ -232,6 +252,7 @@ namespace nkentseu {
 				uint32 Bytes() const noexcept {
 					return (uint32)(mData.Size() * sizeof(float32));
 				}
+
 				/**
 				 * @brief Vrai si la carte est entièrement sèche (indicateur tenu à jour par les dépôts et le séchage).
 				 * @return Vrai si la carte est entièrement sèche, faux sinon
@@ -330,6 +351,7 @@ namespace nkentseu {
 				float32 At(uint32 x, uint32 y) const noexcept {
 					return mData[(size_t)y * (size_t)mW + (size_t)x];
 				}
+
 				/**
 				 * @brief Moyenne du mouillage sur toute la carte (0 si la carte est vide).
 				 * @return La valeur calculée : moyenne du mouillage sur toute la carte (0 si la carte est vide)
@@ -342,6 +364,7 @@ namespace nkentseu {
 						s += mData[i];
 					return s / (float32)mData.Size();
 				}
+
 				/**
 				 * @brief Valeur de mouillage maximale de la carte.
 				 * @return La valeur calculée : valeur de mouillage maximale de la carte
@@ -353,6 +376,7 @@ namespace nkentseu {
 							m = mData[i];
 					return m;
 				}
+
 				/**
 				 * @brief Somme du canal : c'est ce qui pilote la MASSE (une nappe deux fois
 				 * plus mouillée est deux fois plus lourde en eau).
@@ -364,6 +388,7 @@ namespace nkentseu {
 						s += mData[i];
 					return s;
 				}
+
 				/**
 				 * @brief Pointeur vers les texels (lecture), rangés ligne par ligne ; propriété de la carte.
 				 * @return La valeur calculée : pointeur vers les texels (lecture), rangés ligne par ligne
@@ -371,6 +396,7 @@ namespace nkentseu {
 				const float32 *Data() const noexcept {
 					return mData.Data();
 				}
+
 				/**
 				 * @brief Pointeur vers les texels (écriture), rangés ligne par ligne ; propriété de la carte.
 				 * @return La valeur calculée : pointeur vers les texels (écriture), rangés ligne par ligne
@@ -383,9 +409,11 @@ namespace nkentseu {
 				static int32 Clampi(int32 v, int32 lo, int32 hi) noexcept {
 					return v < lo ? lo : (v > hi ? hi : v);
 				}
+
 				float32 AtI(int32 x, int32 y) const noexcept {
 					return mData[(size_t)y * (size_t)mW + (size_t)x];
 				}
+
 				NkVector<float32> mData;
 				uint32 mW = 0, mH = 0;
 				bool mDry = true;
@@ -397,8 +425,8 @@ namespace nkentseu {
 		// une nappe de tissu n'en a pas besoin (sa grille EST son UV).
 		// =====================================================================
 		/**
-		 * @brief Projecteur planaire : fait correspondre un point du monde à des coordonnées UV d'une carte de mouillage,
-		 * à partir d'une origine et de deux vecteurs `du` et `dv`.
+		 * @brief Projecteur planaire : fait correspondre un point du monde à des coordonnées UV d'une carte de
+		 * mouillage, à partir d'une origine et de deux vecteurs `du` et `dv`.
 		 */
 		class NkPlanarProjector {
 			public:
@@ -427,3 +455,5 @@ namespace nkentseu {
 
 	} // namespace math
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKMATH_NKWETNESSMAP_H__

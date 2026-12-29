@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
 // NkRange.h
 // =============================================================================
@@ -16,8 +17,9 @@
 //   - Méthodes inline pour performances optimales
 //   - Split() utilise des out-parameters pour éviter std::vector
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Copyright: (c) 2024 Rihen. Tous droits réservés.
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 /**
@@ -181,7 +183,8 @@ namespace nkentseu {
 				/**
 				 * @brief Test d'appartenance d'une valeur à l'intervalle [min, max]
 				 * @param value Valeur testée ou bornée
-				 * @return Vrai si la condition suivante est satisfaite, faux sinon : test d'appartenance d'une valeur à l'intervalle [min, max]
+				 * @return Vrai si la condition suivante est satisfaite, faux sinon : test d'appartenance d'une valeur à
+				 * l'intervalle [min, max]
 				 */
 				NK_FORCE_INLINE bool Contains(T value) const noexcept {
 					return (value >= mMin) && (value <= mMax);
@@ -249,7 +252,8 @@ namespace nkentseu {
 				 * Si pas d'intersection, retourne un intervalle invalide (min > max potentiel)
 				 * @param first Premier opérande
 				 * @param second Second opérande
-				 * @return L'intervalle obtenu : intervalle commun à a et b Si pas d'intersection, retourne un intervalle invalide
+				 * @return L'intervalle obtenu : intervalle commun à a et b Si pas d'intersection, retourne un
+				 * intervalle invalide
 				 */
 				static NkRangeT Intersect(const NkRangeT &first, const NkRangeT &second) noexcept {
 					return {NkMax(first.mMin, second.mMin), NkMin(first.mMax, second.mMax)};
@@ -301,7 +305,8 @@ namespace nkentseu {
 				/**
 				 * @brief Égalité : comparaison stricte des deux bornes
 				 * @param other Autre intervalle, opérande de l'opération
-				 * @return Vrai si la condition suivante est satisfaite, faux sinon : comparaison stricte des deux bornes
+				 * @return Vrai si la condition suivante est satisfaite, faux sinon : comparaison stricte des deux
+				 * bornes
 				 */
 				bool operator==(const NkRangeT &other) const noexcept {
 					return (mMin == other.mMin) && (mMax == other.mMax);
@@ -310,7 +315,8 @@ namespace nkentseu {
 				/**
 				 * @brief Inégalité : déléguée à l'opérateur d'égalité (principe DRY)
 				 * @param other Autre intervalle, opérande de l'opération
-				 * @return Vrai si la condition suivante est satisfaite, faux sinon : déléguée à l'opérateur d'égalité (principe DRY)
+				 * @return Vrai si la condition suivante est satisfaite, faux sinon : déléguée à l'opérateur d'égalité
+				 * (principe DRY)
 				 */
 				bool operator!=(const NkRangeT &other) const noexcept {
 					return !(*this == other);
@@ -351,11 +357,11 @@ namespace nkentseu {
 		/**
 		 * @brief Alias de `NkRangeT<float32>`.
 		 */
-		using NkRange = NkRangeT<float32>;		 // Alias par défaut : float 32 bits
+		using NkRange = NkRangeT<float32>; // Alias par défaut : float 32 bits
 		/**
 		 * @brief Alias de `NkRangeT<float32>`.
 		 */
-		using NkRangeFloat = NkRangeT<float32>;	 // Float 32 bits explicite
+		using NkRangeFloat = NkRangeT<float32>; // Float 32 bits explicite
 		/**
 		 * @brief Alias de `NkRangeT<float64>`.
 		 */
@@ -363,11 +369,11 @@ namespace nkentseu {
 		/**
 		 * @brief Alias de `NkRangeT<int32>`.
 		 */
-		using NkRangeInt = NkRangeT<int32>;		 // Entier signé 32 bits
+		using NkRangeInt = NkRangeT<int32>; // Entier signé 32 bits
 		/**
 		 * @brief Alias de `NkRangeT<uint32>`.
 		 */
-		using NkRangeUInt = NkRangeT<uint32>;	 // Entier non-signé 32 bits
+		using NkRangeUInt = NkRangeT<uint32>; // Entier non-signé 32 bits
 
 	} // namespace math
 
@@ -381,7 +387,8 @@ namespace nkentseu {
 	 * @brief Formate l'objet en texte lisible, avec les propriétés de format `props` (voir NkFormat).
 	 * @param range Intervalle à convertir en texte
 	 * @param formatProperties Options de formatage du texte produit (type de format, largeur)
-	 * @return La chaîne obtenue, par l'opération : formate l'objet en texte lisible, avec les propriétés de format `props` (voir NkFormat)
+	 * @return La chaîne obtenue, par l'opération : formate l'objet en texte lisible, avec les propriétés de format
+	 * `props` (voir NkFormat)
 	 */
 	template <typename T>
 	inline NkString NkToString(const math::NkRangeT<T> &range, const NkFormatProps &formatProperties = {}) {

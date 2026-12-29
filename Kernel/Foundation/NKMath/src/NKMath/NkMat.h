@@ -1,4 +1,4 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
 // NkMat.h
 // =============================================================================
@@ -21,8 +21,9 @@
 //   f = float32, d = float64 (pas de variants entiers pour les matrices)
 //   Exemple : NkMat4f = NkMat4T<float32>
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Copyright: (c) 2024 Rihen. Tous droits réservés.
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 /**
@@ -99,7 +100,8 @@ namespace nkentseu {
 			for (int c = 0; c < n; ++c) {
 				float64 squared = 0.0;
 				for (int l = 0; l < n; ++l) {
-					squared += static_cast<float64>(data[c * n + l]) * static_cast<float64>(data[c * n + l]); // colonne c, rangee par colonnes
+					squared += static_cast<float64>(data[c * n + l]) *
+							   static_cast<float64>(data[c * n + l]); // colonne c, rangee par colonnes
 				}
 				product *= NkSqrt(squared);
 			}
@@ -321,7 +323,8 @@ namespace nkentseu {
 				/**
 				 * @brief Égalité avec tolérance flottante via NkMatrixEpsilon
 				 * @param other Autre matrice 2x2, opérande de l'opération
-				 * @return Vrai si la condition suivante est satisfaite, faux sinon : égalité avec tolérance flottante via NkMatrixEpsilon
+				 * @return Vrai si la condition suivante est satisfaite, faux sinon : égalité avec tolérance flottante
+				 * via NkMatrixEpsilon
 				 */
 				bool operator==(const NkMat2T &other) const noexcept {
 					for (int index = 0; index < 4; ++index) {
@@ -336,7 +339,8 @@ namespace nkentseu {
 				/**
 				 * @brief Inégalité déléguée à l'opérateur d'égalité (principe DRY)
 				 * @param other Autre matrice 2x2, opérande de l'opération
-				 * @return Vrai si la condition suivante est satisfaite, faux sinon : inégalité déléguée à l'opérateur d'égalité (principe DRY)
+				 * @return Vrai si la condition suivante est satisfaite, faux sinon : inégalité déléguée à l'opérateur
+				 * d'égalité (principe DRY)
 				 */
 				bool operator!=(const NkMat2T &other) const noexcept {
 					return !(*this == other);
@@ -509,7 +513,8 @@ namespace nkentseu {
 				/**
 				 * @brief Accès à la colonne `columnIndex` (tableau de coefficients), sans contrôle de borne.
 				 * @param columnIndex Indice de la colonne, à partir de 0
-				 * @return La valeur calculée : accès à la colonne `columnIndex` (tableau de coefficients), sans contrôle de borne
+				 * @return La valeur calculée : accès à la colonne `columnIndex` (tableau de coefficients), sans
+				 * contrôle de borne
 				 */
 				NK_FORCE_INLINE T *operator[](int columnIndex) noexcept {
 					return &data[columnIndex * 3];
@@ -518,7 +523,8 @@ namespace nkentseu {
 				/**
 				 * @brief Accès à la colonne `columnIndex` (tableau de coefficients), sans contrôle de borne.
 				 * @param columnIndex Indice de la colonne, à partir de 0
-				 * @return La valeur calculée : accès à la colonne `columnIndex` (tableau de coefficients), sans contrôle de borne
+				 * @return La valeur calculée : accès à la colonne `columnIndex` (tableau de coefficients), sans
+				 * contrôle de borne
 				 */
 				NK_FORCE_INLINE const T *operator[](int columnIndex) const noexcept {
 					return &data[columnIndex * 3];
@@ -755,8 +761,8 @@ namespace nkentseu {
 				// Conversion Row-Major
 				// -----------------------------------------------------------------
 				/**
-				 * @brief Écrit la matrice dans `output` (9 éléments) ligne par ligne (row-major), pour les API qui attendent cet
-				 * ordre.
+				 * @brief Écrit la matrice dans `output` (9 éléments) ligne par ligne (row-major), pour les API qui
+				 * attendent cet ordre.
 				 * @param output Tableau de sortie, rempli par la fonction
 				 */
 				void ToRowMajor(T output[9]) const noexcept {
@@ -779,7 +785,8 @@ namespace nkentseu {
 				// -----------------------------------------------------------------
 				/**
 				 * @brief Représente l'objet sous forme de texte lisible (journaux, débogage).
-				 * @return La chaîne obtenue, par l'opération : représente l'objet sous forme de texte lisible (journaux, débogage)
+				 * @return La chaîne obtenue, par l'opération : représente l'objet sous forme de texte lisible
+				 * (journaux, débogage)
 				 */
 				NkString ToString() const {
 					return NkFormat("NkMat3T[\n  [{0}, {1}, {2}]\n  [{3}, {4}, {5}]\n  [{6}, {7}, {8}]\n]", m00, m10,
@@ -952,7 +959,8 @@ namespace nkentseu {
 				/**
 				 * @brief Accès à la colonne `columnIndex` (tableau de coefficients), sans contrôle de borne.
 				 * @param columnIndex Indice de la colonne, à partir de 0
-				 * @return La valeur calculée : accès à la colonne `columnIndex` (tableau de coefficients), sans contrôle de borne
+				 * @return La valeur calculée : accès à la colonne `columnIndex` (tableau de coefficients), sans
+				 * contrôle de borne
 				 */
 				NK_FORCE_INLINE T *operator[](int columnIndex) noexcept {
 					return &data[columnIndex * 4];
@@ -961,7 +969,8 @@ namespace nkentseu {
 				/**
 				 * @brief Accès à la colonne `columnIndex` (tableau de coefficients), sans contrôle de borne.
 				 * @param columnIndex Indice de la colonne, à partir de 0
-				 * @return La valeur calculée : accès à la colonne `columnIndex` (tableau de coefficients), sans contrôle de borne
+				 * @return La valeur calculée : accès à la colonne `columnIndex` (tableau de coefficients), sans
+				 * contrôle de borne
 				 */
 				NK_FORCE_INLINE const T *operator[](int columnIndex) const noexcept {
 					return &data[columnIndex * 4];
@@ -1347,8 +1356,8 @@ namespace nkentseu {
 				}
 
 				/**
-				 * @brief Copie orthonormalisée : les trois axes de rotation sont rendus orthogonaux et unitaires, l'échelle de
-				 * chaque axe étant conservée.
+				 * @brief Copie orthonormalisée : les trois axes de rotation sont rendus orthogonaux et unitaires,
+				 * l'échelle de chaque axe étant conservée.
 				 * @return La matrice obtenue, par l'opération : copie orthonormalisée
 				 */
 				NkMat4T OrthoNormalizeScaled() const noexcept {
@@ -1569,7 +1578,8 @@ namespace nkentseu {
 				 * @param aspectRatio Rapport largeur / hauteur
 				 * @param nearPlane Distance du plan proche
 				 * @param farPlane Distance du plan lointain
-				 * @param depthZeroToOne Vrai pour une profondeur en [0, 1] (Direct3D, Vulkan), faux pour [-1, 1] (OpenGL) (défaut : false)
+				 * @param depthZeroToOne Vrai pour une profondeur en [0, 1] (Direct3D, Vulkan), faux pour [-1, 1]
+				 * (OpenGL) (défaut : false)
 				 * @return La matrice obtenue : projection perspective (FOV vertical, aspect ratio, plans near/far)
 				 */
 				static NkMat4T Perspective(const NkAngle &fieldOfViewY, T aspectRatio, T nearPlane, T farPlane,
@@ -1597,7 +1607,8 @@ namespace nkentseu {
 				 * @param height Hauteur
 				 * @param nearPlane Distance du plan proche
 				 * @param farPlane Distance du plan lointain
-				 * @param depthZeroToOne Vrai pour une profondeur en [0, 1] (Direct3D, Vulkan), faux pour [-1, 1] (OpenGL) (défaut : false)
+				 * @param depthZeroToOne Vrai pour une profondeur en [0, 1] (Direct3D, Vulkan), faux pour [-1, 1]
+				 * (OpenGL) (défaut : false)
 				 * @return La matrice obtenue : projection orthogonale (largeur × hauteur, plans near/far)
 				 */
 				static NkMat4T Orthogonal(T width, T height, T nearPlane, T farPlane,
@@ -1621,7 +1632,8 @@ namespace nkentseu {
 				 * @param topRight Coin haut-droit
 				 * @param nearPlane Distance du plan proche
 				 * @param farPlane Distance du plan lointain
-				 * @param depthZeroToOne Vrai pour une profondeur en [0, 1] (Direct3D, Vulkan), faux pour [-1, 1] (OpenGL) (défaut : false)
+				 * @param depthZeroToOne Vrai pour une profondeur en [0, 1] (Direct3D, Vulkan), faux pour [-1, 1]
+				 * (OpenGL) (défaut : false)
 				 * @return La matrice obtenue : projection orthogonale avec coins explicits (2D UI, ortho camera)
 				 */
 				static NkMat4T Orthogonal(const NkVec2T<T> &bottomLeft, const NkVec2T<T> &topRight, T nearPlane,
@@ -1976,7 +1988,8 @@ namespace nkentseu {
 	 * @brief Formate l'objet en texte lisible, avec les propriétés de format `props` (voir NkFormat).
 	 * @param matrix Matrice sur laquelle porte l'opération
 	 * @param formatProperties Options de formatage du texte produit (type de format, largeur)
-	 * @return La chaîne obtenue, par l'opération : formate l'objet en texte lisible, avec les propriétés de format `props` (voir NkFormat)
+	 * @return La chaîne obtenue, par l'opération : formate l'objet en texte lisible, avec les propriétés de format
+	 * `props` (voir NkFormat)
 	 */
 	template <typename T>
 	inline NkString NkToString(const math::NkMat2T<T> &matrix, const NkFormatProps &formatProperties = {}) {
@@ -1987,7 +2000,8 @@ namespace nkentseu {
 	 * @brief Formate l'objet en texte lisible, avec les propriétés de format `props` (voir NkFormat).
 	 * @param matrix Matrice sur laquelle porte l'opération
 	 * @param formatProperties Options de formatage du texte produit (type de format, largeur)
-	 * @return La chaîne obtenue, par l'opération : formate l'objet en texte lisible, avec les propriétés de format `props` (voir NkFormat)
+	 * @return La chaîne obtenue, par l'opération : formate l'objet en texte lisible, avec les propriétés de format
+	 * `props` (voir NkFormat)
 	 */
 	template <typename T>
 	inline NkString NkToString(const math::NkMat3T<T> &matrix, const NkFormatProps &formatProperties = {}) {
@@ -1998,7 +2012,8 @@ namespace nkentseu {
 	 * @brief Formate l'objet en texte lisible, avec les propriétés de format `props` (voir NkFormat).
 	 * @param matrix Matrice sur laquelle porte l'opération
 	 * @param formatProperties Options de formatage du texte produit (type de format, largeur)
-	 * @return La chaîne obtenue, par l'opération : formate l'objet en texte lisible, avec les propriétés de format `props` (voir NkFormat)
+	 * @return La chaîne obtenue, par l'opération : formate l'objet en texte lisible, avec les propriétés de format
+	 * `props` (voir NkFormat)
 	 */
 	template <typename T>
 	inline NkString NkToString(const math::NkMat4T<T> &matrix, const NkFormatProps &formatProperties = {}) {

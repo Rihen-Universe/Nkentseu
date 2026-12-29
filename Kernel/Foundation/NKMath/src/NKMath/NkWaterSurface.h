@@ -1,3 +1,15 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// NkWaterSurface.h
+// =============================================================================
+// Description :
+//   L'étendue d'eau : houle de Gerstner, profondeur et ce que la profondeur pilote.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
+// =============================================================================
+
 /**
  * @file NkWaterSurface.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -6,7 +18,9 @@
  */
 
 #pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+
+#ifndef __NKENTSEU_NKMATH_NKWATERSURFACE_H__
+#define __NKENTSEU_NKMATH_NKWATERSURFACE_H__
 // =============================================================================
 // NkWaterSurface.h — L'ÉTENDUE D'EAU : la houle de Gerstner, la profondeur, et
 // ce que la profondeur pilote (2026-09-06).
@@ -180,11 +194,11 @@ namespace nkentseu {
 		 * @brief Un train de vagues.
 		 */
 		struct NkGerstnerWave {
-				float32 amplitude = 0.3f;	// m (demi-hauteur crête-creux)
-				float32 wavelength = 10.f;	// m
+				float32 amplitude = 0.3f;		// m (demi-hauteur crête-creux)
+				float32 wavelength = 10.f;		// m
 				NkVec2f direction = {1.f, 0.f}; // unitaire, dans le plan XZ
-				float32 steepness = 0.5f;	// Q dans [0, 1] : 0 = sinusoïde, 1 = crête au bord du repli
-				float32 phase = 0.f;		// rad, décalage à t = 0
+				float32 steepness = 0.5f;		// Q dans [0, 1] : 0 = sinusoïde, 1 = crête au bord du repli
+				float32 phase = 0.f;			// rad, décalage à t = 0
 		};
 
 		/**
@@ -217,7 +231,8 @@ namespace nkentseu {
 		 * @param g Accélération de la pesanteur, en m/s^2
 		 * @return La valeur calculée : VITESSE DE PHASE d'Airy
 		 */
-		NK_FORCE_INLINE float32 NkPhaseSpeed(float32 wavelength, float32 depth, float32 g = NK_NORMAL_GRAVITY) noexcept {
+		NK_FORCE_INLINE float32 NkPhaseSpeed(float32 wavelength, float32 depth,
+											 float32 g = NK_NORMAL_GRAVITY) noexcept {
 			const float32 k = NkWaveNumber(wavelength);
 			if (k <= 0.f)
 				return 0.f;
@@ -230,8 +245,8 @@ namespace nkentseu {
 		 * @brief Ce qu'un point de la surface rend.
 		 */
 		struct NkWaterPoint {
-				NkVec3f position = {0.f, 0.f, 0.f}; // le point DÉPLACÉ (x et z bougent : c'est Gerstner)
-				NkVec3f normal = {0.f, 1.f, 0.f};	 // analytique EXACTE (jacobien complet), unitaire
+				NkVec3f position = {0.f, 0.f, 0.f};	  // le point DÉPLACÉ (x et z bougent : c'est Gerstner)
+				NkVec3f normal = {0.f, 1.f, 0.f};	  // analytique EXACTE (jacobien complet), unitaire
 				NkVec3f normalFast = {0.f, 1.f, 0.f}; // la forme de GPU Gems, pour comparaison (temoin (o2))
 				// LE JACOBIEN HORIZONTAL, det( d(P.x, P.z) / d(x, z) ).
 				// 1 = rien ne bouge · < 1 = la crête se resserre · <= 0 = l'application
@@ -370,9 +385,8 @@ namespace nkentseu {
 		 * @return Vrai si la méthode de Newton a convergé, faux sinon (la non-convergence est signalée)
 		 * @note Détail : Docs/reference/fr/NKMath/NkWaterSurface.md (section « NkWaterInverseXZ »)
 		 */
-		NK_FORCE_INLINE bool NkWaterInverseXZ(const NkWaterParams &p, float32 tx, float32 tz,
-											  float32 t, float32 &outX, float32 &outZ,
-											  uint32 &iterations, float32 toleranceRelative = 1e-6f,
+		NK_FORCE_INLINE bool NkWaterInverseXZ(const NkWaterParams &p, float32 tx, float32 tz, float32 t, float32 &outX,
+											  float32 &outZ, uint32 &iterations, float32 toleranceRelative = 1e-6f,
 											  uint32 maxIter = 24u) noexcept {
 			float32 x = tx, z = tz;
 			iterations = 0u;
@@ -431,8 +445,8 @@ namespace nkentseu {
 		// NKCollision, ou une fonction).
 		// =====================================================================
 		/**
-		 * @brief Profondeur d'eau en un point : hauteur de la surface moins hauteur du fond (m) ; le fond est fourni par
-		 * l'appelant.
+		 * @brief Profondeur d'eau en un point : hauteur de la surface moins hauteur du fond (m) ; le fond est fourni
+		 * par l'appelant.
 		 * @param surfaceY Hauteur Y de la surface de l'eau, en mètres
 		 * @param terrainY Hauteur Y du fond, en mètres
 		 * @return La valeur calculée : profondeur d'eau en un point
@@ -442,7 +456,8 @@ namespace nkentseu {
 		}
 
 		/**
-		 * @brief Paramètres optiques de l'eau : absorption par canal, couleur profonde et réglages de l'écume de rivage.
+		 * @brief Paramètres optiques de l'eau : absorption par canal, couleur profonde et réglages de l'écume de
+		 * rivage.
 		 */
 		struct NkWaterOptics {
 				// Coefficients d'absorption (m^-1) par canal. Défaut : eau pure, avec
@@ -521,3 +536,5 @@ namespace nkentseu {
 
 	} // namespace math
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKMATH_NKWATERSURFACE_H__
