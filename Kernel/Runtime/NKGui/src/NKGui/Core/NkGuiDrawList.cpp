@@ -1,10 +1,12 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkGuiDrawList.cpp — primitives de dessin NKGui (Phase 2).
 // =============================================================================
 #include "NKGui/Core/NkGuiDrawList.h"
 #include "NKFont/NkFont.h"
-#include "NKGui/Core/NkGuiFont.h" // (26/10) NkGuiFontsReportText : les ideogrammes a la demande
+#include "NKGui/Core/NkGuiFont.h"		 // (26/10) NkGuiFontsReportText : les ideogrammes a la demande
 #include "NKFont/Core/NkFontSizeCache.h" // NkFontScaleRenderer : quads de glyphe a l'echelle
 #include <cmath>
 
@@ -89,7 +91,8 @@ namespace nkentseu {
 				c.blend = blend;
 				c.idxOffset = static_cast<uint32>(idx.Size());
 				c.idxCount = 0;
-				c.type = texId ? NkGuiDrawCmdType::NK_GuiDrawCmdType_Textured_Triangles : NkGuiDrawCmdType::NK_GuiDrawCmdType_Triangles;
+				c.type = texId ? NkGuiDrawCmdType::NK_GuiDrawCmdType_Textured_Triangles
+							   : NkGuiDrawCmdType::NK_GuiDrawCmdType_Triangles;
 				cmds.PushBack(c);
 			}
 
@@ -231,7 +234,7 @@ namespace nkentseu {
 		}
 
 		void NkGuiDrawList::AddImagePolygon(uint32 texId, const NkVec2 *pts, const NkVec2 *uvs, int32 n,
-											 const NkColor &tint) noexcept {
+											const NkColor &tint) noexcept {
 			// Polygone CONVEXE texturé (uv par sommet) — l'image d'un remplissage rognée
 			// par un contour arrondi, ou tournée. Même éventail qu'AddConvexPolyFilled,
 			// même chemin que le texte et AddImage (TexturedTriangles) : le backend
@@ -340,9 +343,7 @@ namespace nkentseu {
 			Sort(i0, i2, i3, 0u);
 		}
 
-
-		void NkGuiDrawList::AddRect(const NkRect &r, const NkColor &col, float32 thickness,
-									float32 rounding) noexcept {
+		void NkGuiDrawList::AddRect(const NkRect &r, const NkColor &col, float32 thickness, float32 rounding) noexcept {
 			const float32 t = thickness * thickScale; // épaisseur en px écran (DPI)
 			if (r.w <= 0.f || r.h <= 0.f || t <= 0.f)
 				return;
@@ -505,7 +506,7 @@ namespace nkentseu {
 		// 0). Entre deux points : six triangles (frange+, coeur, frange-). Le coeur
 		// mesure t - 1 px, la frange 1 px de chaque cote : le poids visuel reste t.
 		void NkGuiDrawList::AddPolylineSmooth(const NkVec2 *pts, int32 n, const NkColor &col, float32 thickness,
-											 bool closed, bool endsRonds) noexcept {
+											  bool closed, bool endsRonds) noexcept {
 			if (!pts || n < 2 || col.a == 0)
 				return;
 			if (!smoothLines) {
@@ -580,7 +581,8 @@ namespace nkentseu {
 					continue;
 				}
 
-				const NkVec2 &na = ns[static_cast<uint32>((i - 1 + nbSeg) % nbSeg)], &nb = ns[static_cast<uint32>(i % nbSeg)];
+				const NkVec2 &na = ns[static_cast<uint32>((i - 1 + nbSeg) % nbSeg)],
+							 &nb = ns[static_cast<uint32>(i % nbSeg)];
 				NkVec2 dm{(na.x + nb.x) * 0.5f, (na.y + nb.y) * 0.5f};
 				const float32 d2 = dm.x * dm.x + dm.y * dm.y;
 
@@ -781,21 +783,19 @@ namespace nkentseu {
 		}
 
 		void NkGuiDrawList::AddText(const NkFont *face, uint32 texId, const NkVec2 &baseline, const char *text,
-									const NkColor &col, float32 maxWidth, float32 skew,
-									const char *textEnd) noexcept {
+									const NkColor &col, float32 maxWidth, float32 skew, const char *textEnd) noexcept {
 			// LA PORTE A ANGLE NUL : la boucle de glyphes vit dans `AddTextRotated`, une
 			// seule fois. Une seconde boucle aurait diverge a la premiere retouche.
 			AddTextRotated(face, texId, baseline, text, col, 0.f, baseline, maxWidth, skew, textEnd);
 		}
 
-		void NkGuiDrawList::AddTextRotated(const NkFont *face, uint32 texId, const NkVec2 &baseline,
-										  const char *text, const NkColor &col, float32 angleDeg,
-										  const NkVec2 &pivot, float32 maxWidth, float32 skew,
-										  const char *textEnd) noexcept {
+		void NkGuiDrawList::AddTextRotated(const NkFont *face, uint32 texId, const NkVec2 &baseline, const char *text,
+										   const NkColor &col, float32 angleDeg, const NkVec2 &pivot, float32 maxWidth,
+										   float32 skew, const char *textEnd) noexcept {
 			// LA PORTE TOURNEE : une rotation autour d'un pivot est une affine.
 			if (angleDeg == 0.f) {
-				AddTextTransformed(face, texId, baseline, text, col, 1.f, 0.f, 0.f, 1.f, 0.f, 0.f,
-								  maxWidth, skew, textEnd);
+				AddTextTransformed(face, texId, baseline, text, col, 1.f, 0.f, 0.f, 1.f, 0.f, 0.f, maxWidth, skew,
+								   textEnd);
 				return;
 			}
 
@@ -805,14 +805,13 @@ namespace nkentseu {
 			const float32 ma = cs, mb = sn, mc = -sn, md = cs;
 			const float32 me = pivot.x - (ma * pivot.x + mc * pivot.y);
 			const float32 mf = pivot.y - (mb * pivot.x + md * pivot.y);
-			AddTextTransformed(face, texId, baseline, text, col, ma, mb, mc, md, me, mf, maxWidth,
-							  skew, textEnd);
+			AddTextTransformed(face, texId, baseline, text, col, ma, mb, mc, md, me, mf, maxWidth, skew, textEnd);
 		}
 
 		void NkGuiDrawList::AddTextTransformed(const NkFont *face, uint32 texId, const NkVec2 &baseline,
-											  const char *text, const NkColor &col, float32 ta, float32 tb,
-											  float32 tc, float32 td, float32 te, float32 tf, float32 maxWidth,
-											  float32 skew, const char *textEnd) noexcept {
+											   const char *text, const NkColor &col, float32 ta, float32 tb, float32 tc,
+											   float32 td, float32 te, float32 tf, float32 maxWidth, float32 skew,
+											   const char *textEnd) noexcept {
 			if (!face || !text || !*text || texId == 0u)
 				return;
 			const uint32 c = NkGuiPackColor(col);
@@ -827,7 +826,7 @@ namespace nkentseu {
 			}
 
 			if (p >= end)
-				return; // partie affichee vide (libelle entierement ##id)
+				return;							// partie affichee vide (libelle entierement ##id)
 			NkGuiFontsReportText(face, p, end); // (26/10) un ideogramme demande l'atlas CJK (NkGuiFont.h)
 			const float32 xEnd = (maxWidth >= 0.f) ? baseline.x + maxWidth : 1.0e30f;
 			float32 x = baseline.x;
@@ -837,8 +836,7 @@ namespace nkentseu {
 			// la ligne droite -- un texte tourne ne se cale pas au pixel.
 			// L'AFFINE, appliquee aux quatre sommets de chaque quad. A l'identite,
 			// `tourne` rend son entree telle quelle : les appelants d'avant ne paient rien.
-			const bool rotatedReally =
-				!(ta == 1.f && tb == 0.f && tc == 0.f && td == 1.f && te == 0.f && tf == 0.f);
+			const bool rotatedReally = !(ta == 1.f && tb == 0.f && tc == 0.f && td == 1.f && te == 0.f && tf == 0.f);
 			auto rotated = [&](NkVec2 v) -> NkVec2 {
 				if (!rotatedReally)
 					return v;
@@ -884,11 +882,10 @@ namespace nkentseu {
 			}
 		}
 
-		bool NkGuiDrawList::sTextMinWidth = true; // (05/12/2026, hud-code-23) voir AddTextScaled
+		bool NkGuiDrawList::sTextMinWidth = true; // (05/12/2026) voir AddTextScaled
 
-		void NkGuiDrawList::AddTextScaled(const NkFont *face, uint32 texId, const NkVec2 &baseline,
-										  const char *text, const NkColor &col, float32 scale,
-										  float32 maxWidth) noexcept {
+		void NkGuiDrawList::AddTextScaled(const NkFont *face, uint32 texId, const NkVec2 &baseline, const char *text,
+										  const NkColor &col, float32 scale, float32 maxWidth) noexcept {
 			// Texte à l'ÉCHELLE (2026-08-31, « le texte doit suivre le zoom ») :
 			// la GÉOMÉTRIE du glyphe scalé vivait déjà dans la couche du dessous
 			// (`NkFontScaleRenderer::GetScaledGlyphQuad`, NKFont) — ici on ne fait
@@ -927,12 +924,12 @@ namespace nkentseu {
 					// ⚠️ PAS de pixel-snap ici : arrondir des positions scalées
 					// ferait « respirer » l'interlettrage à chaque cran de zoom.
 					float32 x0 = 0.f, y0 = 0.f, x1 = 0.f, y1 = 0.f;
-					NkFontScaleRenderer::GetScaledGlyphQuad(g, x, y, scale, &x0, &y0, &x1, &y1,
-															nullptr);
-					// (05/12/2026, hud-code-23) UN GLYPHE PLUS ETROIT QU'UN PIXEL peut ne couvrir AUCUN centre de pixel,
-					// et disparaitre : le « l » de « demandee a l'IA » (un texel de large) fait 0,84 px a l'echelle 0,84
-					// et tombait entre deux centres (« a  'IA »), alors que les autres « l » tombaient sur un centre. Le
-					// quad se porte a un pixel au moins, centre sur sa place ; les UV et l'avance ne bougent pas.
+					NkFontScaleRenderer::GetScaledGlyphQuad(g, x, y, scale, &x0, &y0, &x1, &y1, nullptr);
+					// (05/12/2026) UN GLYPHE PLUS ETROIT QU'UN PIXEL peut ne couvrir AUCUN centre de
+					// pixel, et disparaitre : le « l » de « demandee a l'IA » (un texel de large) fait 0,84 px a
+					// l'echelle 0,84 et tombait entre deux centres (« a  'IA »), alors que les autres « l » tombaient
+					// sur un centre. Le quad se porte a un pixel au moins, centre sur sa place ; les UV et l'avance ne
+					// bougent pas.
 					if (sTextMinWidth) {
 						if (x1 - x0 < 1.f) {
 							const float32 cx = (x0 + x1) * 0.5f;
@@ -998,7 +995,7 @@ namespace nkentseu {
 		}
 
 		void NkGuiDrawList::AddEllipseFilled(const NkVec2 &center, float32 rx, float32 ry, const NkColor &col,
-											  int32 segs) noexcept {
+											 int32 segs) noexcept {
 			if (rx <= 0.f || ry <= 0.f)
 				return;
 			if (segs <= 0)
@@ -1011,8 +1008,7 @@ namespace nkentseu {
 
 			for (int32 s = 1; s <= segs; ++s) {
 				const float32 ang = kTau * static_cast<float32>(s) / static_cast<float32>(segs);
-				const uint32 cur =
-					Vtx({center.x + std::cos(ang) * rx, center.y + std::sin(ang) * ry}, uv, cc);
+				const uint32 cur = Vtx({center.x + std::cos(ang) * rx, center.y + std::sin(ang) * ry}, uv, cc);
 				Sort(ic, prev, cur, 0u);
 				prev = cur;
 			}

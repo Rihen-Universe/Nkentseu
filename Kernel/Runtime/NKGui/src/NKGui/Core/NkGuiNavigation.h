@@ -1,5 +1,7 @@
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Copyright: (c) 2024-2026 Rihen. Tous droits reserves.
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
 
 /**
@@ -28,7 +30,13 @@ namespace nkentseu {
 		 * @ingroup NKGuiCore
 		 * @note `Aucune` : le focus reste où il est.
 		 */
-		enum class NkGuiNavDirection : uint8 { NK_GuiNavDirection_None = 0, NK_GuiNavDirection_Up, NK_GuiNavDirection_Down, NK_GuiNavDirection_Left, NK_GuiNavDirection_Right };
+		enum class NkGuiNavDirection : uint8 {
+			NK_GuiNavDirection_None = 0,
+			NK_GuiNavDirection_Up,
+			NK_GuiNavDirection_Down,
+			NK_GuiNavDirection_Left,
+			NK_GuiNavDirection_Right
+		};
 
 		/**
 		 * @struct NkGuiNavigation
@@ -56,7 +64,8 @@ namespace nkentseu {
 		 * @brief Avance la navigation d'une image : déplace le focus, puis active ou annule.
 		 * @param ctx Le contexte NKGui ; la navigation agit par son `input` (pointeur virtuel, clic, Échap).
 		 * @param nav L'état de navigation de l'application, mis à jour.
-		 * @param direction La direction demandée (croix, stick ou flèches, avec la répétition voulue par l'application).
+		 * @param direction La direction demandée (croix, stick ou flèches, avec la répétition voulue par
+		 * l'application).
 		 * @param enable Vrai pour activer le contrôle focalisé (bouton Sud) : un clic complet sur trois images.
 		 * @param cancel Vrai pour annuler (bouton Est) : un Échap posé puis relâché.
 		 * @note À appeler une fois par image, AVANT `BeginFrame` et après les événements. Sans effet si `nav.actif` est

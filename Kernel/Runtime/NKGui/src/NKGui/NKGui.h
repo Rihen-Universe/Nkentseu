@@ -1,4 +1,10 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKGUI_NKGUI_H__
+#define __NKENTSEU_NKGUI_NKGUI_H__
 // -----------------------------------------------------------------------------
 // @File    NKGui.h
 // @License Proprietary - All Rights Reserved (see LICENSE)
@@ -22,3 +28,5 @@
 #include "NKGui/Core/NkGuiContext.h"
 #include "NKGui/Core/NkGuiIntrospect.h" // introspection : lire ce qui a ete dessine
 #include "NKGui/Widgets/NkGuiWidgets.h"
+
+#endif // __NKENTSEU_NKGUI_NKGUI_H__

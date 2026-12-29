@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKGUI_NKGUIEXPORT_H__
+#define __NKENTSEU_NKGUI_NKGUIEXPORT_H__
 
 /**
  * @file NkGuiExport.h
@@ -21,3 +26,5 @@
 #if defined(None)
 #undef None
 #endif
+
+#endif // __NKENTSEU_NKGUI_NKGUIEXPORT_H__

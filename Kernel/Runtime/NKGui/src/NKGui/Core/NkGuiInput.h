@@ -1,6 +1,11 @@
 #pragma once
+
+#ifndef __NKENTSEU_NKGUI_NKGUIINPUT_H__
+#define __NKENTSEU_NKGUI_NKGUIINPUT_H__
 // -----------------------------------------------------------------------------
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // @File    NkGuiInput.h
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
@@ -59,13 +64,14 @@ namespace nkentseu {
 				NkVec2 mouseDelta{0.f, 0.f};
 				NkVec2 mousePosPrev{0.f, 0.f}; ///< la position de l'image d'avant
 				bool prevPosValid = false;	   ///< faux tant qu'il n'y a pas eu d'image
-				bool mouseDown[3] = {}; ///< 0=gauche 1=droit 2=milieu (brut, posé par l'app)
+				bool mouseDown[3] = {};		   ///< 0=gauche 1=droit 2=milieu (brut, posé par l'app)
 				bool mousePrev[3] = {};
 				bool mouseClicked[3] = {};
 				bool mouseReleased[3] = {};
 				bool mouseDoubleClicked[3] = {};
 				bool dblClickPending[3] = {}; ///< double-clic OS injecté par l'app (consommé en NewFrame)
 				float32 mouseDownDur[3] = {-1.f, -1.f, -1.f};
+
 				// ── LES TRANSITIONS DE BOUTON, EN FILE (12/10/2026) ──────────────
 				// 🔴 LE DEFAUT, dans les mots d'un utilisateur (portable, pave tactile) : « les
 				//    touches qui sont dans la fenetre ne donnent pas », « c'est apres plusieurs
@@ -97,13 +103,14 @@ namespace nkentseu {
 						bool expected = false; ///< elle a deja attendu une image (comptee une fois)
 						NkVec2 pos{0.f, 0.f};
 				};
+
 				static constexpr int32 kFileButtons = 24;
 				NkGuiButtonEv fileButtons[kFileButtons] = {};
 				int32 fileButtonsN = 0;
 				bool posForced = false;		 ///< `mousePos` porte, cette image, la position d'une transition
 				NkVec2 posForcedA{0.f, 0.f}; ///< ... celle-ci
 				NkVec2 posRaw{0.f, 0.f};	 ///< ... et voici la position reelle, a rendre a l'image suivante
-				uint32 compressedClicks = 0;	 ///< transitions qui ont du attendre l'image suivante (journal de session)
+				uint32 compressedClicks = 0; ///< transitions qui ont du attendre l'image suivante (journal de session)
 
 				/**
 				 * @fn AddMouseButtonEvent
@@ -130,6 +137,7 @@ namespace nkentseu {
 					e.expected = false;
 					e.pos = mousePos;
 				}
+
 				/**
 				 * @fn ClearMouseButtonEvents
 				 * @brief Vide la file (la porte d'inertie des sondes : une entree qui ne doit pas agir).
@@ -137,6 +145,7 @@ namespace nkentseu {
 				void ClearMouseButtonEvents() noexcept {
 					fileButtonsN = 0;
 				}
+
 				/**
 				 * @fn ReleaseButtons
 				 * @brief (12/12) LE RELACHEMENT QUI NE VIENDRA PAS. La fenetre perd le clavier, ou le systeme
@@ -162,8 +171,9 @@ namespace nkentseu {
 					}
 					return held;
 				}
+
 				float32 clickTime[3] = {-1.f, -1.f, -1.f}; ///< temps depuis le dernier clic (détection interne)
-				NkVec2 clickPos[3] = {}; ///< POSITION du dernier clic — cf. kDblMaxDist
+				NkVec2 clickPos[3] = {};				   ///< POSITION du dernier clic — cf. kDblMaxDist
 				/// Écart maximal, en pixels, entre deux clics pour qu'ils forment un
 				/// DOUBLE-CLIC. Sans ce rayon, la détection interne était purement
 				/// TEMPORELLE : deux clics distants de moins de 0,40 s n'importe où sur
@@ -184,6 +194,7 @@ namespace nkentseu {
 				bool wheelIsReserved = false;
 				float32 wheelReserve = 0.f;
 				float32 wheelHReserve = 0.f;
+
 				/**
 				 * @fn ReserveWheel
 				 * @brief Déclare, pour cette image, que le menu ou le popup ouvert possède la molette : les autres
@@ -209,8 +220,9 @@ namespace nkentseu {
 				// ⚠️ UNE IMAGE DE RETARD A L'OUVERTURE, comme la molette : l'image ou la modale
 				//    s'ouvre a deja ete vue par les panneaux. C'est le clic qui OUVRE, et il
 				//    appartient de toute facon a ce qui l'a declenche.
-				bool inputReserved = false;	 ///< declaree CETTE image (a re-armer tant qu'on est ouvert)
+				bool inputReserved = false;		///< declaree CETTE image (a re-armer tant qu'on est ouvert)
 				bool inputReservedPrev = false; ///< ce que l'image precedente a declare -- ce que l'hote lit
+
 				/**
 				 * @fn ReserveInput
 				 * @brief Déclare, pour cette image, qu'une modale ouverte possède la saisie : l'hôte neutralise
@@ -221,6 +233,7 @@ namespace nkentseu {
 				void ReserveInput() noexcept {
 					inputReserved = true;
 				}
+
 				float32 dt = 0.f;
 
 				// Modificateurs (état enfoncé) — posés par l'app pour clic Ctrl/Shift/Alt.
@@ -390,9 +403,9 @@ namespace nkentseu {
 						wheelReserve = 0.f;
 						wheelHReserve = 0.f;
 					}
-					wheelIsReserved = false; // a re-armer par celui qui reste ouvert
+					wheelIsReserved = false;		   // a re-armer par celui qui reste ouvert
 					inputReservedPrev = inputReserved; // la modale de l'image d'avant possede celle-ci
-					inputReserved = false;				 // a re-armer par celle qui reste ouverte
+					inputReserved = false;			   // a re-armer par celle qui reste ouverte
 					// ── (12/10) LA FILE DES BOUTONS : une transition par bouton et par image ──
 					// (avant le deplacement et les fronts : ils se derivent de ce qui est applique ici)
 					if (posForced) { // la position reelle revient (sauf si l'application en a ecrit une autre)
@@ -491,10 +504,8 @@ namespace nkentseu {
 						if (mouseClicked[i]) {
 							const float32 ddx = mousePos.x - clickPos[i].x;
 							const float32 ddy = mousePos.y - clickPos[i].y;
-							const bool samePlace =
-								(ddx * ddx + ddy * ddy) <= (kDblMaxDist * kDblMaxDist);
-							mouseDoubleClicked[i] =
-								(clickTime[i] >= 0.f && clickTime[i] < 0.40f && samePlace);
+							const bool samePlace = (ddx * ddx + ddy * ddy) <= (kDblMaxDist * kDblMaxDist);
+							mouseDoubleClicked[i] = (clickTime[i] >= 0.f && clickTime[i] < 0.40f && samePlace);
 							clickTime[i] = 0.f;
 							clickPos[i] = mousePos;
 						} else {
@@ -532,3 +543,5 @@ namespace nkentseu {
 
 	} // namespace nkgui
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKGUI_NKGUIINPUT_H__

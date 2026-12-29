@@ -1,5 +1,7 @@
 // -----------------------------------------------------------------------------
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // -----------------------------------------------------------------------------
 
 /**
@@ -18,8 +20,7 @@ namespace nkentseu {
 			/// Cherche une définition par son nom. Rend nullptr si le nom n'est pas
 			/// un composant — ce n'est PAS une faute : c'est probablement un rôle
 			/// du vocabulaire, ou un rôle inconnu que le monteur comptera.
-			inline const NkGCDefinition *NkGCFind(const NkVector<NkGCDefinition> &defs,
-													 NkStringView name) noexcept {
+			inline const NkGCDefinition *NkGCFind(const NkVector<NkGCDefinition> &defs, NkStringView name) noexcept {
 				for (uint32 i = 0; i < (uint32)defs.Size(); ++i)
 					if (NkGCWordEqual(name, defs[i].name.CStr()))
 						return &defs[i];
@@ -38,10 +39,8 @@ namespace nkentseu {
 			/// instance. Ils sont rendus à l'appelant, qui les posera au niveau du
 			/// document : un `behavior` n'est pas un widget, il ne vit pas dans
 			/// l'arbre des widgets.
-			inline void NkGCBehaviorsOf(const NkArchive &def, const NkString &instance,
-											const NkGCRename &ren,
-											NkVector<NkArchiveNode> &output,
-											NkGuiComponentsReport &rap) noexcept {
+			inline void NkGCBehaviorsOf(const NkArchive &def, const NkString &instance, const NkGCRename &ren,
+										NkVector<NkArchiveNode> &output, NkGuiComponentsReport &rap) noexcept {
 				const NkArchiveNode *body = NkGCBody(def);
 				if (!body)
 					return;
@@ -54,8 +53,8 @@ namespace nkentseu {
 					// porte, et les jeter ici les ferait disparaître du document
 					// développé alors que l'auteur les a écrits. Le monteur les
 					// compte sans les jouer -- c'est SON affaire, pas la nôtre.
-					const bool isSection = NkGCWordEqual(t, "behavior") || NkGCWordEqual(t, "animation")
-											|| NkGCWordEqual(t, "callback");
+					const bool isSection =
+						NkGCWordEqual(t, "behavior") || NkGCWordEqual(t, "animation") || NkGCWordEqual(t, "callback");
 					if (!isSection)
 						continue;
 
@@ -95,11 +94,9 @@ namespace nkentseu {
 			/// Développe un sous-arbre de widgets. Rend le nombre d'instances
 			/// développées. `aSet` reçoit les sections (`behavior`...) que les
 			/// instances apportent et qui doivent remonter au document.
-			inline void NkGCExpandBody(NkArchiveNode &body,
-											const NkVector<NkGCDefinition> &defs,
-											NkVector<NkString> &stack,
-											NkVector<NkArchiveNode> &aSet,
-											NkGuiComponentsReport &rap) noexcept;
+			inline void NkGCExpandBody(NkArchiveNode &body, const NkVector<NkGCDefinition> &defs,
+									   NkVector<NkString> &stack, NkVector<NkArchiveNode> &aSet,
+									   NkGuiComponentsReport &rap) noexcept;
 
 			// ═════════════════════════════════════════════════════════════════
 			//  P9 — REMPLIR LES `Slot` DU PATRON AVEC LES ENFANTS DE L'INSTANCE
@@ -121,7 +118,7 @@ namespace nkentseu {
 			//     des `behavior` qui désignent deux widgets — un défaut plus
 			//     coûteux que la place perdue.
 			inline uint32 NkGCFillSlots(NkArchiveNode &node, NkArchiveNode *children,
-										   NkGuiComponentsReport &rap) noexcept {
+										NkGuiComponentsReport &rap) noexcept {
 				if (!node.IsObject() || !node.object)
 					return 0u;
 				NkArchiveNode *body = NkGCBodyMut(*node.object);
@@ -163,8 +160,8 @@ namespace nkentseu {
 			}
 
 			inline void NkGCExpandBody(NkArchiveNode &body, const NkVector<NkGCDefinition> &defs,
-											NkVector<NkString> &stack, NkVector<NkArchiveNode> &aSet,
-											NkGuiComponentsReport &rap) noexcept {
+									   NkVector<NkString> &stack, NkVector<NkArchiveNode> &aSet,
+									   NkGuiComponentsReport &rap) noexcept {
 				if (!body.IsArray())
 					return;
 				NkVector<NkArchiveNode> output;
@@ -206,8 +203,7 @@ namespace nkentseu {
 					if (defBody) {
 						for (uint32 k = 0; k < (uint32)defBody->array.Size(); ++k) {
 							const NkArchiveNode &s = defBody->array[k];
-							if (s.IsObject() && s.object
-								&& NkGCWordEqual(NkGuiArchive::TypeOf(*s.object), "widgets")) {
+							if (s.IsObject() && s.object && NkGCWordEqual(NkGuiArchive::TypeOf(*s.object), "widgets")) {
 								widgetsDef = &s;
 								break;
 							}
@@ -226,8 +222,7 @@ namespace nkentseu {
 					if (roots != 1u) {
 						++rap.multipleRoots;
 						NkString r(type);
-						r += (roots == 0u) ? " : aucune racine (refuse)"
-											 : " : plusieurs racines (refuse)";
+						r += (roots == 0u) ? " : aucune racine (refuse)" : " : plusieurs racines (refuse)";
 						rap.rejected.PushBack(r);
 						continue;
 					}
@@ -273,8 +268,7 @@ namespace nkentseu {
 						uint32 nChildren = 0u;
 						if (childrenInstance && childrenInstance->IsArray())
 							for (uint32 k = 0; k < (uint32)childrenInstance->array.Size(); ++k)
-								if (childrenInstance->array[k].IsObject()
-									&& childrenInstance->array[k].object)
+								if (childrenInstance->array[k].IsObject() && childrenInstance->array[k].object)
 									++nChildren;
 
 						const uint32 poses = NkGCFillSlots(root, childrenInstance, rap);
@@ -313,7 +307,7 @@ namespace nkentseu {
 		} // namespace detail
 
 		inline bool NkGuiExpandComponents(NkArchive &doc, NkGuiComponentsReport &rap,
-											  NkGuiPatrons *patronsOut) noexcept {
+										  NkGuiPatrons *patronsOut) noexcept {
 			using namespace detail;
 
 			NkArchiveNode *body = NkGCBodyMut(doc);
@@ -373,8 +367,7 @@ namespace nkentseu {
 			NkVector<NkArchiveNode> final;
 			for (uint32 i = 0; i < (uint32)body->array.Size(); ++i) {
 				const NkArchiveNode &n = body->array[i];
-				if (n.IsObject() && n.object
-					&& NkGCWordEqual(NkGuiArchive::TypeOf(*n.object), "component"))
+				if (n.IsObject() && n.object && NkGCWordEqual(NkGuiArchive::TypeOf(*n.object), "component"))
 					continue;
 				final.PushBack(n);
 			}

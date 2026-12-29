@@ -1,7 +1,13 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKGUI_NKGUIRAPPELS_H__
+#define __NKENTSEU_NKGUI_NKGUIRAPPELS_H__
 // -----------------------------------------------------------------------------
 // @File    NkGuiRappels.h
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
 
@@ -13,8 +19,6 @@
  * @ingroup NKGui
  */
 
-#ifndef NK_GUI_DOC_NKGUIRAPPELS_H
-#define NK_GUI_DOC_NKGUIRAPPELS_H
 
 #include "NKContainers/Functional/NkFunction.h"
 #include "NKGui/Doc/NkGuiInteraction.h"
@@ -54,10 +58,10 @@ namespace nkentseu {
 				static const uint32 kMax = 96u;
 
 				// ── CE QUE LA TABLE A FAIT, ET CE QU'ELLE N'A PAS SU FAIRE ──────
-				uint32 branches = 0u;	///< noms neufs acceptés
-				uint32 replaced = 0u;	///< noms déjà présents, ré-branchés
-				uint32 rejected = 0u;	///< la table était pleine
-				uint32 served = 0u;		///< appels remis à un destinataire
+				uint32 branches = 0u; ///< noms neufs acceptés
+				uint32 replaced = 0u; ///< noms déjà présents, ré-branchés
+				uint32 rejected = 0u; ///< la table était pleine
+				uint32 served = 0u;	  ///< appels remis à un destinataire
 				/// ⚠️ LE CHIFFRE QUI COMPTE VRAIMENT. Un `Callback` dont personne
 				///    n'a pris la charge est le défaut que cette classe existe pour
 				///    rendre visible.
@@ -247,8 +251,10 @@ namespace nkentseu {
 	} // namespace nkgui
 } // namespace nkentseu
 
-#endif // NK_GUI_DOC_NKGUIRAPPELS_H
 
 // =============================================================================
-// Copyright (c) 2024-2026 Rihen. Tous droits reserves.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
+
+#endif // __NKENTSEU_NKGUI_NKGUIRAPPELS_H__

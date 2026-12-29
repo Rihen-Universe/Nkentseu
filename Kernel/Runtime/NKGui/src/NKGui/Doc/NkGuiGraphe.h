@@ -1,7 +1,13 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKGUI_NKGUIGRAPHE_H__
+#define __NKENTSEU_NKGUI_NKGUIGRAPHE_H__
 // -----------------------------------------------------------------------------
 // @File    NkGuiGraphe.h
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
 
@@ -25,11 +31,11 @@ namespace nkentseu {
 		 * @brief Ce qu'une compilation de graphe a produit, et ce qu'elle a refusé.
 		 */
 		struct NkGuiGraphReport {
-				uint32 graphs = 0;	  ///< sections `behavior … graph` rencontrées
-				uint32 nodes = 0;	  ///< `node` lus
-				uint32 children = 0;	  ///< liaisons `->` lues
-				uint32 compiled = 0;  ///< graphes traduits en script
-				uint32 rejected = 0;	  ///< graphes NON exécutés
+				uint32 graphs = 0;	 ///< sections `behavior … graph` rencontrées
+				uint32 nodes = 0;	 ///< `node` lus
+				uint32 children = 0; ///< liaisons `->` lues
+				uint32 compiled = 0; ///< graphes traduits en script
+				uint32 rejected = 0; ///< graphes NON exécutés
 				/// Chaque refus, avec son nœud et sa cause. ⚠️ Un compte sans nom
 				/// envoie chercher dans tout le fichier : c'est la leçon que ce
 				/// dépôt a payée sur les débordements de région.
@@ -63,10 +69,12 @@ namespace nkentseu {
 		 * @param rap Le rapport, complété des comptes et des causes de refus.
 		 * @return Faux si la tranche n'est pas un graphe ou si elle ne compile pas (`rap.causes` dit pourquoi).
 		 */
-		bool NkGuiCompileGraph(NkStringView slice, NkString &nameOut, NkString &eventOut,
-								 NkString &scriptOut, NkGuiGraphReport &rap) noexcept;
+		bool NkGuiCompileGraph(NkStringView slice, NkString &nameOut, NkString &eventOut, NkString &scriptOut,
+							   NkGuiGraphReport &rap) noexcept;
 
 	} // namespace nkgui
 } // namespace nkentseu
 
 #include "NKGui/Doc/NkGuiGraphe.inl"
+
+#endif // __NKENTSEU_NKGUI_NKGUIGRAPHE_H__

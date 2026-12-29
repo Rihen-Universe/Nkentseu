@@ -1,6 +1,11 @@
 #pragma once
+
+#ifndef __NKENTSEU_NKGUI_NKGUIDRAWLIST_H__
+#define __NKENTSEU_NKGUI_NKGUIDRAWLIST_H__
 // -----------------------------------------------------------------------------
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // @File    NkGuiDrawList.h
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
@@ -40,7 +45,7 @@ namespace nkentseu {
 		 * @brief Nature d'une commande de dessin : triangles unis ou triangles texturés (texte, atlas, image).
 		 */
 		enum class NkGuiDrawCmdType : uint8 {
-			NK_GuiDrawCmdType_Triangles,		  ///< triangles unis
+			NK_GuiDrawCmdType_Triangles,		 ///< triangles unis
 			NK_GuiDrawCmdType_Textured_Triangles ///< triangles texturés (texte/atlas/image)
 		};
 
@@ -143,6 +148,7 @@ namespace nkentseu {
 				 *        32e) ne dépile rien ; sur une pile vide, rien non plus.
 				 */
 				void PopClipRect() noexcept;
+
 				// ── 2026-09-04 : le mode de melange en vigueur (additif) ──────────
 				/**
 				 * @fn CurrentBlend
@@ -158,6 +164,7 @@ namespace nkentseu {
 					const int32 d = blendDepth < 16 ? blendDepth : 16;
 					return d > 0 ? blendStack[d - 1] : NkGuiBlend::NK_GuiBlend_Alpha;
 				}
+
 				/**
 				 * @fn PushBlend
 				 * @brief Empile un mode de mélange pour les primitives suivantes.
@@ -169,6 +176,7 @@ namespace nkentseu {
 						blendStack[blendDepth] = b;
 					++blendDepth; // au-dela : on compte, on n'applique pas
 				}
+
 				/**
 				 * @fn PopBlend
 				 * @brief Dépile le dernier mode de mélange.
@@ -404,7 +412,7 @@ namespace nkentseu {
 				 * @param endsRonds Vrai : extrémités en demi-disques.
 				 */
 				void AddPolylineSmooth(const NkVec2 *pts, int32 n, const NkColor &col, float32 thickness = 1.f,
-									  bool closed = false, bool endsRonds = false) noexcept;
+									   bool closed = false, bool endsRonds = false) noexcept;
 				/**
 				 * @fn AddBezierCubic
 				 * @brief Courbe de BEZIER cubique (p0, c0, c1, p1), lissee. `segs` <= 0 : le
@@ -503,10 +511,9 @@ namespace nkentseu {
 				 * @param skew Italique factice ; 0 : droit.
 				 * @param textEnd Fin exclue de la partie dessinée ; nul : jusqu'au zéro final.
 				 */
-				void AddTextRotated(const NkFont *face, uint32 texId, const NkVec2 &baseline,
-								   const char *text, const NkColor &col, float32 angleDeg,
-								   const NkVec2 &pivot, float32 maxWidth = -1.f, float32 skew = 0.f,
-								   const char *textEnd = nullptr) noexcept;
+				void AddTextRotated(const NkFont *face, uint32 texId, const NkVec2 &baseline, const char *text,
+									const NkColor &col, float32 angleDeg, const NkVec2 &pivot, float32 maxWidth = -1.f,
+									float32 skew = 0.f, const char *textEnd = nullptr) noexcept;
 				/**
 				 * @fn AddTextTransformed
 				 * @brief Texte sous une TRANSFORMEE AFFINE 2x3 (colonnes (x,y,1) ; |a c e| |b d f|).
@@ -528,11 +535,10 @@ namespace nkentseu {
 				 * @param skew Italique factice ; 0 : droit.
 				 * @param textEnd Fin exclue de la partie dessinée ; nul : jusqu'au zéro final.
 				 */
-				void AddTextTransformed(const NkFont *face, uint32 texId, const NkVec2 &baseline,
-									   const char *text, const NkColor &col, float32 ta, float32 tb,
-									   float32 tc, float32 td, float32 te, float32 tf,
-									   float32 maxWidth = -1.f, float32 skew = 0.f,
-									   const char *textEnd = nullptr) noexcept;
+				void AddTextTransformed(const NkFont *face, uint32 texId, const NkVec2 &baseline, const char *text,
+										const NkColor &col, float32 ta, float32 tb, float32 tc, float32 td, float32 te,
+										float32 tf, float32 maxWidth = -1.f, float32 skew = 0.f,
+										const char *textEnd = nullptr) noexcept;
 				// Texte à l'ÉCHELLE : quads et avances multipliés par `scale`
 				// (géométrie `NkFontScaleRenderer`, NKFont — la couche du dessous
 				// la portait déjà). Sert au texte d'un DOCUMENT zoomé : palier
@@ -552,9 +558,9 @@ namespace nkentseu {
 				 */
 				void AddTextScaled(const NkFont *face, uint32 texId, const NkVec2 &baseline, const char *text,
 								   const NkColor &col, float32 scale, float32 maxWidth = -1.f) noexcept;
-				// (05/12/2026, hud-code-23) Vrai : un glyphe mis a l'echelle garde au moins un pixel de large et de haut
-				// (sinon un glyphe d'un texel, a 0,84, peut tomber entre deux centres de pixel et disparaitre). Faux
-				// seulement pour la contre-epreuve d'un banc (NK_WS_MUTATION=hud-texte-glyphe-etroit).
+				// (05/12/2026) Vrai : un glyphe mis a l'echelle garde au moins un pixel de large et de
+				// haut (sinon un glyphe d'un texel, a 0,84, peut tomber entre deux centres de pixel et disparaitre).
+				// Faux seulement pour la contre-epreuve d'un banc (NK_WS_MUTATION=hud-texte-glyphe-etroit).
 				static bool sTextMinWidth;
 				// Dessine la sous-chaîne [begin, end) (sans troncature) — brique du
 				// retour à la ligne (TextWrapped) qui passe des plages de ligne.
@@ -580,3 +586,5 @@ namespace nkentseu {
 
 	} // namespace nkgui
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKGUI_NKGUIDRAWLIST_H__

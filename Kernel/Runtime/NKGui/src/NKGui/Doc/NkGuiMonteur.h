@@ -1,7 +1,13 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKGUI_NKGUIMONTEUR_H__
+#define __NKENTSEU_NKGUI_NKGUIMONTEUR_H__
 // -----------------------------------------------------------------------------
 // @File    NkGuiMonteur.h
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
 
@@ -16,15 +22,15 @@
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKContainers/String/NkString.h"
 #include "NKGui/Core/NkGuiContext.h"
-#include "NKGui/Core/NkGuiFont.h" // ctx.font->Valid(), Face(), Ascent() : le contexte ne fait que la déclarer
+#include "NKGui/Core/NkGuiFont.h"  // ctx.font->Valid(), Face(), Ascent() : le contexte ne fait que la déclarer
 #include "NKGui/Core/NkGuiIcons.h" // P12 : `icon`, dessine par le jeu que l'hote pose
 #include "NKGui/Widgets/NkGuiWidgets.h"
-#include "NKGui/Doc/NkGuiCibles.h" // P27 : `platform`, le design par plateforme
+#include "NKGui/Doc/NkGuiCibles.h"		 // P27 : `platform`, le design par plateforme
 #include "NKGui/Doc/NkGuiDispositions.h" // P10 : `layout`, APPLIQUE par `DockSpace`
-#include "NKGui/Doc/NkGuiEcouteurs.h" // la table des ecouteurs, remplie par l'hote
-#include "NKGui/Doc/NkGuiLangues.h"	 // `@t:cle` -> le texte dans la langue courante
-#include "NKGui/Doc/NkGuiImages.h" // le registre nom -> texId, televerse une fois
-#include "NKGui/Doc/NkGuiJetons.h" // P1 : la table des jetons, lue par NkGuiColor
+#include "NKGui/Doc/NkGuiEcouteurs.h"	 // la table des ecouteurs, remplie par l'hote
+#include "NKGui/Doc/NkGuiLangues.h"		 // `@t:cle` -> le texte dans la langue courante
+#include "NKGui/Doc/NkGuiImages.h"		 // le registre nom -> texId, televerse une fois
+#include "NKGui/Doc/NkGuiJetons.h"		 // P1 : la table des jetons, lue par NkGuiColor
 #include "NKSerialization/NkGui/NkGuiArchive.h"
 #include <cstdlib> // getenv : la mutation de banc `sansmarqueur` de la zone hote
 
@@ -215,10 +221,10 @@ namespace nkentseu {
 			// Les quatre ci-dessous ne se composent PAS a la main dans le format : il
 			// n'existe aucune facon d'ecrire « centre ceci », « rentre ceci de 12 px »,
 			// « garde ce rapport » ni « peins ceci par-dessus » avec les roles existants.
-			NK_GuiRole_Center,	 ///< centre ses enfants dans son rectangle
+			NK_GuiRole_Center,	///< centre ses enfants dans son rectangle
 			NK_GuiRole_Padding, ///< rentre son contenu d'une marge
-			NK_GuiRole_Aspect,	 ///< impose un rapport largeur/hauteur
-			NK_GuiRole_Overlay	 ///< peint ses enfants PAR-DESSUS le reste
+			NK_GuiRole_Aspect,	///< impose un rapport largeur/hauteur
+			NK_GuiRole_Overlay	///< peint ses enfants PAR-DESSUS le reste
 		};
 
 		/**
@@ -239,8 +245,7 @@ namespace nkentseu {
 		 * @param base La clé de la courbe.
 		 * @param i L'indice du point.
 		 */
-		inline void NkGuiFormatCurveKey(char *out, uint32 size, const char *base,
-										   uint32 i) noexcept {
+		inline void NkGuiFormatCurveKey(char *out, uint32 size, const char *base, uint32 i) noexcept {
 			if (!out || size == 0u)
 				return;
 			uint32 k = 0u;
@@ -279,60 +284,114 @@ namespace nkentseu {
 		 * @return Le rôle reconnu, ou NkGuiRole::NK_GuiRole_Unknown.
 		 */
 		inline NkGuiRole NkGuiRoleFromName(NkStringView n) noexcept {
-			if (NkGWordEqual(n, "Window")) return NkGuiRole::NK_GuiRole_Window;
-			if (NkGWordEqual(n, "Panel")) return NkGuiRole::NK_GuiRole_Panel;
-			if (NkGWordEqual(n, "VBox")) return NkGuiRole::NK_GuiRole_V_Box;
-			if (NkGWordEqual(n, "HBox")) return NkGuiRole::NK_GuiRole_H_Box;
-			if (NkGWordEqual(n, "Group")) return NkGuiRole::NK_GuiRole_Group;
-			if (NkGWordEqual(n, "Text")) return NkGuiRole::NK_GuiRole_Text;
-			if (NkGWordEqual(n, "Button")) return NkGuiRole::NK_GuiRole_Button;
-			if (NkGWordEqual(n, "RepeatButton")) return NkGuiRole::NK_GuiRole_Repeat_Button;
-			if (NkGWordEqual(n, "Checkbox")) return NkGuiRole::NK_GuiRole_Checkbox;
-			if (NkGWordEqual(n, "Slider")) return NkGuiRole::NK_GuiRole_Slider;
-			if (NkGWordEqual(n, "TextField")) return NkGuiRole::NK_GuiRole_Text_Field;
-			if (NkGWordEqual(n, "Dropdown")) return NkGuiRole::NK_GuiRole_Dropdown;
-			if (NkGWordEqual(n, "Progress")) return NkGuiRole::NK_GuiRole_Progress;
-			if (NkGWordEqual(n, "NumberField")) return NkGuiRole::NK_GuiRole_Number_Field;
-			if (NkGWordEqual(n, "Drag")) return NkGuiRole::NK_GuiRole_Drag;
-			if (NkGWordEqual(n, "ColorField")) return NkGuiRole::NK_GuiRole_Color_Field;
-			if (NkGWordEqual(n, "Switch")) return NkGuiRole::NK_GuiRole_Switch;
-			if (NkGWordEqual(n, "RadioGroup")) return NkGuiRole::NK_GuiRole_Radio_Group;
-			if (NkGWordEqual(n, "ImageButton")) return NkGuiRole::NK_GuiRole_Image_Button;
-			if (NkGWordEqual(n, "Stack")) return NkGuiRole::NK_GuiRole_Stack;
-			if (NkGWordEqual(n, "Table")) return NkGuiRole::NK_GuiRole_Table;
-			if (NkGWordEqual(n, "ToggleButton")) return NkGuiRole::NK_GuiRole_Toggle_Button;
-			if (NkGWordEqual(n, "Badge")) return NkGuiRole::NK_GuiRole_Badge;
-			if (NkGWordEqual(n, "Tile")) return NkGuiRole::NK_GuiRole_Tile;
-			if (NkGWordEqual(n, "KeyDiamond")) return NkGuiRole::NK_GuiRole_Key_Diamond;
-			if (NkGWordEqual(n, "SplitButton")) return NkGuiRole::NK_GuiRole_Split_Button;
-			if (NkGWordEqual(n, "TimecodeField")) return NkGuiRole::NK_GuiRole_Timecode_Field;
-			if (NkGWordEqual(n, "VectorField")) return NkGuiRole::NK_GuiRole_Vector_Field;
-			if (NkGWordEqual(n, "TokenField")) return NkGuiRole::NK_GuiRole_Token_Field;
-			if (NkGWordEqual(n, "ContextMenu")) return NkGuiRole::NK_GuiRole_Context_Menu;
-			if (NkGWordEqual(n, "CurveField")) return NkGuiRole::NK_GuiRole_Curve_Field;
-			if (NkGWordEqual(n, "Center")) return NkGuiRole::NK_GuiRole_Center;
-			if (NkGWordEqual(n, "Padding")) return NkGuiRole::NK_GuiRole_Padding;
-			if (NkGWordEqual(n, "Aspect")) return NkGuiRole::NK_GuiRole_Aspect;
-			if (NkGWordEqual(n, "Overlay")) return NkGuiRole::NK_GuiRole_Overlay;
-			if (NkGWordEqual(n, "Separator")) return NkGuiRole::NK_GuiRole_Separator;
-			if (NkGWordEqual(n, "Spacer")) return NkGuiRole::NK_GuiRole_Spacer;
-			if (NkGWordEqual(n, "Image")) return NkGuiRole::NK_GuiRole_Image;
-			if (NkGWordEqual(n, "Chart")) return NkGuiRole::NK_GuiRole_Chart;
-			if (NkGWordEqual(n, "TabBar")) return NkGuiRole::NK_GuiRole_Tab_Bar;
-			if (NkGWordEqual(n, "Expander")) return NkGuiRole::NK_GuiRole_Expander;
-			if (NkGWordEqual(n, "Splitter")) return NkGuiRole::NK_GuiRole_Splitter;
-			if (NkGWordEqual(n, "ListBox")) return NkGuiRole::NK_GuiRole_List_Box;
-			if (NkGWordEqual(n, "Item")) return NkGuiRole::NK_GuiRole_Item;
-			if (NkGWordEqual(n, "TreeItem")) return NkGuiRole::NK_GuiRole_Tree_Item;
-			if (NkGWordEqual(n, "DockSpace")) return NkGuiRole::NK_GuiRole_Dock_Space;
-			if (NkGWordEqual(n, "Host")) return NkGuiRole::NK_GuiRole_Host;
-			if (NkGWordEqual(n, "Canvas")) return NkGuiRole::NK_GuiRole_Canvas;
-			if (NkGWordEqual(n, "Scroll")) return NkGuiRole::NK_GuiRole_Scroll;
-			if (NkGWordEqual(n, "MenuBar")) return NkGuiRole::NK_GuiRole_Menu_Bar;
-			if (NkGWordEqual(n, "Menu")) return NkGuiRole::NK_GuiRole_Menu;
-			if (NkGWordEqual(n, "MenuItem")) return NkGuiRole::NK_GuiRole_Menu_Item;
-			if (NkGWordEqual(n, "Flow")) return NkGuiRole::NK_GuiRole_Flow;
-			if (NkGWordEqual(n, "Grid")) return NkGuiRole::NK_GuiRole_Grid;
+			if (NkGWordEqual(n, "Window"))
+				return NkGuiRole::NK_GuiRole_Window;
+			if (NkGWordEqual(n, "Panel"))
+				return NkGuiRole::NK_GuiRole_Panel;
+			if (NkGWordEqual(n, "VBox"))
+				return NkGuiRole::NK_GuiRole_V_Box;
+			if (NkGWordEqual(n, "HBox"))
+				return NkGuiRole::NK_GuiRole_H_Box;
+			if (NkGWordEqual(n, "Group"))
+				return NkGuiRole::NK_GuiRole_Group;
+			if (NkGWordEqual(n, "Text"))
+				return NkGuiRole::NK_GuiRole_Text;
+			if (NkGWordEqual(n, "Button"))
+				return NkGuiRole::NK_GuiRole_Button;
+			if (NkGWordEqual(n, "RepeatButton"))
+				return NkGuiRole::NK_GuiRole_Repeat_Button;
+			if (NkGWordEqual(n, "Checkbox"))
+				return NkGuiRole::NK_GuiRole_Checkbox;
+			if (NkGWordEqual(n, "Slider"))
+				return NkGuiRole::NK_GuiRole_Slider;
+			if (NkGWordEqual(n, "TextField"))
+				return NkGuiRole::NK_GuiRole_Text_Field;
+			if (NkGWordEqual(n, "Dropdown"))
+				return NkGuiRole::NK_GuiRole_Dropdown;
+			if (NkGWordEqual(n, "Progress"))
+				return NkGuiRole::NK_GuiRole_Progress;
+			if (NkGWordEqual(n, "NumberField"))
+				return NkGuiRole::NK_GuiRole_Number_Field;
+			if (NkGWordEqual(n, "Drag"))
+				return NkGuiRole::NK_GuiRole_Drag;
+			if (NkGWordEqual(n, "ColorField"))
+				return NkGuiRole::NK_GuiRole_Color_Field;
+			if (NkGWordEqual(n, "Switch"))
+				return NkGuiRole::NK_GuiRole_Switch;
+			if (NkGWordEqual(n, "RadioGroup"))
+				return NkGuiRole::NK_GuiRole_Radio_Group;
+			if (NkGWordEqual(n, "ImageButton"))
+				return NkGuiRole::NK_GuiRole_Image_Button;
+			if (NkGWordEqual(n, "Stack"))
+				return NkGuiRole::NK_GuiRole_Stack;
+			if (NkGWordEqual(n, "Table"))
+				return NkGuiRole::NK_GuiRole_Table;
+			if (NkGWordEqual(n, "ToggleButton"))
+				return NkGuiRole::NK_GuiRole_Toggle_Button;
+			if (NkGWordEqual(n, "Badge"))
+				return NkGuiRole::NK_GuiRole_Badge;
+			if (NkGWordEqual(n, "Tile"))
+				return NkGuiRole::NK_GuiRole_Tile;
+			if (NkGWordEqual(n, "KeyDiamond"))
+				return NkGuiRole::NK_GuiRole_Key_Diamond;
+			if (NkGWordEqual(n, "SplitButton"))
+				return NkGuiRole::NK_GuiRole_Split_Button;
+			if (NkGWordEqual(n, "TimecodeField"))
+				return NkGuiRole::NK_GuiRole_Timecode_Field;
+			if (NkGWordEqual(n, "VectorField"))
+				return NkGuiRole::NK_GuiRole_Vector_Field;
+			if (NkGWordEqual(n, "TokenField"))
+				return NkGuiRole::NK_GuiRole_Token_Field;
+			if (NkGWordEqual(n, "ContextMenu"))
+				return NkGuiRole::NK_GuiRole_Context_Menu;
+			if (NkGWordEqual(n, "CurveField"))
+				return NkGuiRole::NK_GuiRole_Curve_Field;
+			if (NkGWordEqual(n, "Center"))
+				return NkGuiRole::NK_GuiRole_Center;
+			if (NkGWordEqual(n, "Padding"))
+				return NkGuiRole::NK_GuiRole_Padding;
+			if (NkGWordEqual(n, "Aspect"))
+				return NkGuiRole::NK_GuiRole_Aspect;
+			if (NkGWordEqual(n, "Overlay"))
+				return NkGuiRole::NK_GuiRole_Overlay;
+			if (NkGWordEqual(n, "Separator"))
+				return NkGuiRole::NK_GuiRole_Separator;
+			if (NkGWordEqual(n, "Spacer"))
+				return NkGuiRole::NK_GuiRole_Spacer;
+			if (NkGWordEqual(n, "Image"))
+				return NkGuiRole::NK_GuiRole_Image;
+			if (NkGWordEqual(n, "Chart"))
+				return NkGuiRole::NK_GuiRole_Chart;
+			if (NkGWordEqual(n, "TabBar"))
+				return NkGuiRole::NK_GuiRole_Tab_Bar;
+			if (NkGWordEqual(n, "Expander"))
+				return NkGuiRole::NK_GuiRole_Expander;
+			if (NkGWordEqual(n, "Splitter"))
+				return NkGuiRole::NK_GuiRole_Splitter;
+			if (NkGWordEqual(n, "ListBox"))
+				return NkGuiRole::NK_GuiRole_List_Box;
+			if (NkGWordEqual(n, "Item"))
+				return NkGuiRole::NK_GuiRole_Item;
+			if (NkGWordEqual(n, "TreeItem"))
+				return NkGuiRole::NK_GuiRole_Tree_Item;
+			if (NkGWordEqual(n, "DockSpace"))
+				return NkGuiRole::NK_GuiRole_Dock_Space;
+			if (NkGWordEqual(n, "Host"))
+				return NkGuiRole::NK_GuiRole_Host;
+			if (NkGWordEqual(n, "Canvas"))
+				return NkGuiRole::NK_GuiRole_Canvas;
+			if (NkGWordEqual(n, "Scroll"))
+				return NkGuiRole::NK_GuiRole_Scroll;
+			if (NkGWordEqual(n, "MenuBar"))
+				return NkGuiRole::NK_GuiRole_Menu_Bar;
+			if (NkGWordEqual(n, "Menu"))
+				return NkGuiRole::NK_GuiRole_Menu;
+			if (NkGWordEqual(n, "MenuItem"))
+				return NkGuiRole::NK_GuiRole_Menu_Item;
+			if (NkGWordEqual(n, "Flow"))
+				return NkGuiRole::NK_GuiRole_Flow;
+			if (NkGWordEqual(n, "Grid"))
+				return NkGuiRole::NK_GuiRole_Grid;
 			// =================================================================
 			//  `Row` ET `Column` SONT DES SYNONYMES (2026-09-26, tranche par Rodolf)
 			// =================================================================
@@ -368,8 +427,10 @@ namespace nkentseu {
 			//     bricole : il demandera un attribut d'ENFANT que le format ne porte pas
 			//     encore, et le chemin `BeginRow`/`BeginColumn` de NKGui l'attend deja.
 			//     C'est un lot a part, pas un effet de bord de ce renommage.
-			if (NkGWordEqual(n, "Row")) return NkGuiRole::NK_GuiRole_H_Box;
-			if (NkGWordEqual(n, "Column")) return NkGuiRole::NK_GuiRole_V_Box;
+			if (NkGWordEqual(n, "Row"))
+				return NkGuiRole::NK_GuiRole_H_Box;
+			if (NkGWordEqual(n, "Column"))
+				return NkGuiRole::NK_GuiRole_V_Box;
 			// `ContextMenu` n'est PAS traduit : voir le refus motive dans l'enumeration.
 			return NkGuiRole::NK_GuiRole_Unknown;
 		}
@@ -382,9 +443,9 @@ namespace nkentseu {
 		 * @return Vrai pour `appearance`, `fill`, `stroke`, `shadow`, `font`, `text` et `layout`.
 		 */
 		inline bool NkGIsAppearance(NkStringView n) noexcept {
-			return NkGWordEqual(n, "appearance") || NkGWordEqual(n, "fill") || NkGWordEqual(n, "stroke")
-				   || NkGWordEqual(n, "shadow") || NkGWordEqual(n, "font") || NkGWordEqual(n, "text")
-				   || NkGWordEqual(n, "layout");
+			return NkGWordEqual(n, "appearance") || NkGWordEqual(n, "fill") || NkGWordEqual(n, "stroke") ||
+				   NkGWordEqual(n, "shadow") || NkGWordEqual(n, "font") || NkGWordEqual(n, "text") ||
+				   NkGWordEqual(n, "layout");
 		}
 
 		// =====================================================================
@@ -395,9 +456,9 @@ namespace nkentseu {
 		 * @brief Un widget monte, avec le rectangle qu'il a REELLEMENT pris.
 		 */
 		struct NkGuiMountItem {
-				NkString id;		  ///< l'identifiant du fichier (`"colonne"`)
-				NkString role;		  ///< le mot qui ouvre le bloc (`"VBox"`)
-				NkRect rect;		  ///< ce que le layout lui a donne
+				NkString id;   ///< l'identifiant du fichier (`"colonne"`)
+				NkString role; ///< le mot qui ouvre le bloc (`"VBox"`)
+				NkRect rect;   ///< ce que le layout lui a donne
 				uint32 depth = 0;
 				bool container = false;
 				/// L'axe du conteneur QUI LE PORTE. Deux widgets d'une `HBox`
@@ -430,13 +491,13 @@ namespace nkentseu {
 		 * montes.
 		 */
 		struct NkGuiMountReport {
-				uint32 sections = 0;		   ///< sections de premier niveau lues
-				uint32 widgets = 0;			   ///< blocs de role widget rencontres
-				uint32 mounted = 0;			   ///< ceux qui ont appele une fonction NKGui
-				uint32 behaviors = 0;		   ///< blocs de section `behavior`
-				uint32 animations = 0;		   ///< blocs de section `animation`
-				uint32 unknownRoles = 0;	   ///< hors vocabulaire du document 7
-				uint32 readAppearances = 0;	   ///< blocs `appearance` rencontres
+				uint32 sections = 0;		///< sections de premier niveau lues
+				uint32 widgets = 0;			///< blocs de role widget rencontres
+				uint32 mounted = 0;			///< ceux qui ont appele une fonction NKGui
+				uint32 behaviors = 0;		///< blocs de section `behavior`
+				uint32 animations = 0;		///< blocs de section `animation`
+				uint32 unknownRoles = 0;	///< hors vocabulaire du document 7
+				uint32 readAppearances = 0; ///< blocs `appearance` rencontres
 				/// ⚠️ CE QUE L'APPARENCE AU REPOS A REELLEMENT PEINT (2026-09-17). Le
 				///    monteur la COMPTAIT sans jamais l'appliquer : une demande de vert
 				///    pur rendait 0 pixel vert sur 700 000 lus. Deux compteurs, pas un :
@@ -460,7 +521,7 @@ namespace nkentseu {
 				///    demanderait de connaitre SA largeur avant de le monter, donc deux
 				///    passes. Il ne lui invente plus 120 px pour autant. Compte, et nomme.
 				uint32 flexibleSpaces = 0;
-				uint32 unappliedStates = 0;  ///< `appearance(Hover)` et consorts
+				uint32 unappliedStates = 0; ///< `appearance(Hover)` et consorts
 				// ── LES COULEURS QUE LE DOCUMENT DEMANDE (2026-09-26) ────────
 				/// 🔴 POURQUOI CE RELEVE EXISTE. `paintedAppearances` et
 				///    `unpaintedAppearances` comptent des APPELS, pas des PIXELS. Le
@@ -480,16 +541,17 @@ namespace nkentseu {
 				///    pleine qui laisse tomber la 33e couleur EN SILENCE ferait declarer
 				///    « toutes les couleurs sont peintes » a un relevé incomplet.
 				static const uint32 kColorsMax = 48u;
-				uint32 distinctColors = 0;					 ///< entrees remplies
-				uint32 requestedColor[kColorsMax] = {};		 ///< RGBA empaquetee (R<<24…)
-				uint32 colorOccurrences[kColorsMax] = {};	 ///< combien de widgets la reclament
-				uint32 overflowedColors = 0;					 ///< au-dela de la capacite
+				uint32 distinctColors = 0;				  ///< entrees remplies
+				uint32 requestedColor[kColorsMax] = {};	  ///< RGBA empaquetee (R<<24…)
+				uint32 colorOccurrences[kColorsMax] = {}; ///< combien de widgets la reclament
+				uint32 overflowedColors = 0;			  ///< au-dela de la capacite
 				/// ⚠️ UNE COULEUR TRANSLUCIDE NE SE RETROUVE PAS TELLE QUELLE DANS
 				///    L'IMAGE : elle se melange a ce qui est dessous, et la chercher au
 				///    pixel pres rendrait zero pour un rendu PARFAITEMENT juste. Elle est
 				///    donc ECARTEE du releve -- et COMPTEE ici, pour que « ecartee » ne
 				///    veuille jamais dire « oubliee ».
 				uint32 translucentColors = 0;
+
 				/**
 				 * @fn NoteRequestedColor
 				 * @brief Enregistre une couleur reclamee par un `fill`. Idempotent par couleur :
@@ -513,10 +575,11 @@ namespace nkentseu {
 					colorOccurrences[distinctColors] = 1u;
 					++distinctColors;
 				}
+
 				// ── LE PLACEMENT PAR WIDGET (2026-09-14) ─────────────────────
 				// `pos` est l'interrupteur : un widget qui l'ecrit est POSE.
-				uint32 poses = 0;			 ///< widgets qui ecrivent `pos`
-				uint32 posesHonores = 0;	 ///< ceux dont le rectangle monte EST celui-la
+				uint32 poses = 0;		 ///< widgets qui ecrivent `pos`
+				uint32 posesHonores = 0; ///< ceux dont le rectangle monte EST celui-la
 				/// ⚠️ UN RECTANGLE POSE MAIS NON CONSOMME. `SetNextItemRect` ne vaut
 				///    que pour le PROCHAIN widget auto-place ; un role qui ne passe
 				///    pas par `NextItemRect` le laisserait ARME pour le suivant. On
@@ -576,7 +639,7 @@ namespace nkentseu {
 				///    resultat du format -- un document dont les noms de zone ne
 				///    correspondent a rien -- et il ne doit jamais etre silencieux.
 				uint32 zonesWithoutPanel = 0;
-				uint32 modals = 0;			 ///< `Window { modal = true }` rencontres
+				uint32 modals = 0; ///< `Window { modal = true }` rencontres
 				/// Les drapeaux d'INTERACTION (`NoMove`, `NoResize`, `NoClose`,
 				/// `NoScrollbar`) : ce monteur monte l'etat AU REPOS, il n'a aucune
 				/// interaction a empecher. Comptes, jamais fait semblant.
@@ -739,8 +802,8 @@ namespace nkentseu {
 				uint32 centerings = 0;
 				uint32 impossibleCenterings = 0;
 				// ── LA SECTION `geometry` (document 2 §1 et §3) ───────────────
-				uint32 shapes = 0;			 ///< blocs `shape` rencontres
-				uint32 paintedShapes = 0;	 ///< celles dont la nature sait se peindre
+				uint32 shapes = 0;			///< blocs `shape` rencontres
+				uint32 paintedShapes = 0;	///< celles dont la nature sait se peindre
 				uint32 unpaintedShapes = 0; ///< `path`, `frame`, `image` sans texture
 				NkVector<NkGuiMountItem> items;
 				NkVector<NkString> sectionNames;
@@ -868,15 +931,14 @@ namespace nkentseu {
 					const NkGuiTarget here = NkGuiCurrentTarget();
 					const uint32 n = (uint32)layouts.Size();
 					for (uint32 i = 0; i < n; ++i)
-						if (layouts[i].target == here
-							&& NkGWordEqual(NkStringView(layouts[i].name.CStr()), "defaut"))
+						if (layouts[i].target == here && NkGWordEqual(NkStringView(layouts[i].name.CStr()), "defaut"))
 							return &layouts[i];
 					for (uint32 i = 0; i < n; ++i)
 						if (layouts[i].target == here)
 							return &layouts[i];
 					for (uint32 i = 0; i < n; ++i)
-						if (layouts[i].target == NkGuiTarget::NK_GuiTarget_All
-							&& NkGWordEqual(NkStringView(layouts[i].name.CStr()), "defaut"))
+						if (layouts[i].target == NkGuiTarget::NK_GuiTarget_All &&
+							NkGWordEqual(NkStringView(layouts[i].name.CStr()), "defaut"))
 							return &layouts[i];
 					for (uint32 i = 0; i < n; ++i)
 						if (layouts[i].target == NkGuiTarget::NK_GuiTarget_All)
@@ -899,8 +961,7 @@ namespace nkentseu {
 				 * @param fractionOut Reçoit la fraction de la région, de 0 à 1.
 				 * @return Faux sans disposition active, sans nom, ou si le panneau n'y est pas amarré.
 				 */
-				bool Docking(const char *panel, NkGuiSide &sideOut,
-							  float32 &fractionOut) const noexcept {
+				bool Docking(const char *panel, NkGuiSide &sideOut, float32 &fractionOut) const noexcept {
 					const NkGuiLayoutRule *d = ActiveLayout();
 					if (!d || !panel)
 						return false;
@@ -971,6 +1032,7 @@ namespace nkentseu {
 					}
 					return -1;
 				}
+
 				NkVector<Entry> mE;
 		};
 
@@ -1067,8 +1129,7 @@ namespace nkentseu {
 		 * @param fallback Le texte rendu si la propriété manque.
 		 * @return La forme stable du texte (sa clé s'il est traduit).
 		 */
-		inline NkString NkGStableText(const NkArchive &b, const char *key,
-									   const char *fallback) noexcept {
+		inline NkString NkGStableText(const NkArchive &b, const char *key, const char *fallback) noexcept {
 			NkString out;
 			if (!b.GetString(NkStringView(key), out))
 				out = NkString(fallback);
@@ -1146,8 +1207,8 @@ namespace nkentseu {
 			uint32 count = 0, i = 0;
 			while (i < len) {
 				const char c = p[i];
-				const bool start = (c >= '0' && c <= '9')
-								   || (c == '-' && i + 1 < len && p[i + 1] >= '0' && p[i + 1] <= '9');
+				const bool start =
+					(c >= '0' && c <= '9') || (c == '-' && i + 1 < len && p[i + 1] >= '0' && p[i + 1] <= '9');
 				if (!start) {
 					++i;
 					continue;
@@ -1189,8 +1250,7 @@ namespace nkentseu {
 		 * @param max Capacité de `out`.
 		 * @return Le nombre de nombres lus ; 0 si la propriété manque.
 		 */
-		inline uint32 NkGNumberList(const NkArchive &b, const char *key, float32 *out,
-									  uint32 max) noexcept {
+		inline uint32 NkGNumberList(const NkArchive &b, const char *key, float32 *out, uint32 max) noexcept {
 			const NkArchiveNode *n = b.FindNode(NkStringView(key));
 			if (!n)
 				return 0u;
@@ -1370,7 +1430,7 @@ namespace nkentseu {
 		//     qui fait qu'un dialogue pose EMPORTE son contenu quand on le deplace.
 		//     A la racine, la region est la vue : les coordonnees y sont donc celles
 		//     de l'ecran, et `03_virgule_vecteur_couleur` ne bouge pas d'un pixel.
-		
+
 		/**
 		 * @fn NkGuiIsAbsolute
 		 * @brief Vrai si ce bloc declare `placement = absolute`. Le defaut est le FLUX.
@@ -1387,7 +1447,7 @@ namespace nkentseu {
 				return NkGWordEqual(NkStringView(v.Data() + 1, (uint32)v.Size() - 2u), "absolute");
 			return NkGWordEqual(v, "absolute");
 		}
-		
+
 		/**
 		 * @struct NkGuiPlacement
 		 * @brief Le placement ECRIT par un widget, exprime dans la region `reg` qui le
@@ -1400,11 +1460,11 @@ namespace nkentseu {
 		 *    exactement ce qu'on attend de « pose au point (x, y) ».
 		 */
 		struct NkGuiPlacement {
-			bool pose = false;
-			bool aSize = false;
-			NkRect rect{0.f, 0.f, 0.f, 0.f};
+				bool pose = false;
+				bool aSize = false;
+				NkRect rect{0.f, 0.f, 0.f, 0.f};
 		};
-		
+
 		// =====================================================================
 		//  LES TAILLES RELATIVES -- « cette colonne fait 16 % de son parent,
 		//  au minimum 180 px »
@@ -1513,8 +1573,8 @@ namespace nkentseu {
 		 * @param container Vrai : sans `size`, le bloc remplit le reste de la région.
 		 * @return Le placement ; `pose` faux sans `pos` à deux nombres, `aSize` vrai si `size` est lu.
 		 */
-		inline NkGuiPlacement NkGuiReadPlacement(const NkArchive &w, const NkRect &reg,
-						float32 heightRow, bool container) noexcept {
+		inline NkGuiPlacement NkGuiReadPlacement(const NkArchive &w, const NkRect &reg, float32 heightRow,
+												 bool container) noexcept {
 			NkGuiPlacement pl;
 			const NkArchiveNode *np = w.FindNode(NkStringView("pos"));
 			if (!np)
@@ -1535,7 +1595,7 @@ namespace nkentseu {
 			}
 			return pl;
 		}
-		
+
 		/**
 		 * @fn PutTwoDigits
 		 * @brief Deux chiffres, zero devant, sans passer par la bibliotheque C.
@@ -1586,14 +1646,14 @@ namespace nkentseu {
 				//    trouve dans un hypothetique `NoMoveX`. Un drapeau est un
 				//    identifiant ENTIER, pas une sous-chaine.
 				const char c = (i + l < (uint32)lex.Size()) ? lex.Data()[i + l] : ' ';
-				const bool next = (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z')
-								 || (c >= '0' && c <= '9') || c == '_';
+				const bool next =
+					(c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_';
 				if (!next)
 					return true;
 			}
 			return false;
 		}
-		
+
 		/// Une couleur `#RRGGBB` / `#RRGGBBAA` du format, en `NkColor`.
 		/// ⚠️ PAS DE PARSEUR MAISON : `NkColorF::FromHex` existe dans NKMath et
 		///    traite les deux longueurs. En reecrire un ici aurait donne deux
@@ -1621,7 +1681,7 @@ namespace nkentseu {
 		 * @param step L'écart entre deux hachures, en pixels ; 0 ou moins : rien.
 		 */
 		inline void NkGuiHatch(NkGuiDrawList &dl, const NkRect &zone, const NkColor &line,
-								  float32 step = 12.f) noexcept {
+							   float32 step = 12.f) noexcept {
 			if (zone.w <= 0.f || zone.h <= 0.f || step <= 0.f)
 				return;
 			for (float32 d = 0.f; d < zone.w + zone.h; d += step) {
@@ -1677,7 +1737,7 @@ namespace nkentseu {
 			out = math::NkColorF::FromHex(buf).ToColor();
 			return true;
 		}
-		
+
 		/**
 		 * @struct NkGuiRestAppearance
 		 * @brief ── L'APPARENCE AU REPOS, LUE UNE FOIS ────────────────────────────────────
@@ -1857,6 +1917,7 @@ namespace nkentseu {
 					return NkVec2(r.x + r.w * 0.5f + (world.x - center.x) * zoom,
 								  r.y + r.h * 0.5f + (world.y - center.y) * zoom);
 				}
+
 				/**
 				 * @fn ToWorld
 				 * @brief Ecran -> monde. L'inverse EXACT de `ToScreen` : les deux vivent
@@ -1880,6 +1941,7 @@ namespace nkentseu {
 		 */
 		struct NkGuiMountHooks {
 				virtual ~NkGuiMountHooks() = default;
+
 				/**
 				 * @fn Before
 				 * @brief Avant que le widget ne dessine. `e` peut etre nul (role sans etat).
@@ -1889,12 +1951,13 @@ namespace nkentseu {
 				 * @param e L'état du widget ; nul pour un rôle sans état.
 				 */
 				virtual void Before(NkGuiContext &ctx, const NkArchive &w, NkStringView role,
-								   NkGuiMountState::Entry *e) noexcept {
+									NkGuiMountState::Entry *e) noexcept {
 					(void)ctx;
 					(void)w;
 					(void)role;
 					(void)e;
 				}
+
 				/**
 				 * @fn After
 				 * @brief Apres, quelle que soit la porte de sortie.
@@ -1965,7 +2028,7 @@ namespace nkentseu {
 				 * @return Par défaut, le résultat de FillHost.
 				 */
 				virtual bool FillCanvas(NkGuiContext &ctx, const char *name, const NkRect &zone,
-										  const NkGuiView &view) noexcept {
+										const NkGuiView &view) noexcept {
 					(void)view;
 					return FillHost(ctx, name, zone);
 				}
@@ -2037,8 +2100,7 @@ namespace nkentseu {
 				 * @param nOut Reçoit le nombre de points.
 				 * @return Vrai si l'hôte sert cette courbe ; faux par défaut.
 				 */
-				virtual bool BoundCurve(const char *bind, NkVec2 *points, uint32 maxPoints,
-										uint32 &nOut) noexcept {
+				virtual bool BoundCurve(const char *bind, NkVec2 *points, uint32 maxPoints, uint32 &nOut) noexcept {
 					(void)bind;
 					(void)points;
 					(void)maxPoints;
@@ -2058,8 +2120,7 @@ namespace nkentseu {
 				 * @param points Les points de la courbe entière.
 				 * @param n Le nombre de points.
 				 */
-				virtual void ModifiedCurve(const char *bind, const NkVec2 *points,
-											uint32 n) noexcept {
+				virtual void ModifiedCurve(const char *bind, const NkVec2 *points, uint32 n) noexcept {
 					(void)bind;
 					(void)points;
 					(void)n;
@@ -2115,8 +2176,7 @@ namespace nkentseu {
 				 * @param hooks Les crochets de l'hôte ; nul : aucun.
 				 */
 				static void Mount(NkGuiContext &ctx, const NkArchive &doc, NkGuiMountState &state,
-									   NkGuiMountReport &rap,
-									   NkGuiMountHooks *hooks = nullptr) noexcept {
+								  NkGuiMountReport &rap, NkGuiMountHooks *hooks = nullptr) noexcept {
 					const NkArchiveNode *body = NkGMountBody(doc);
 					if (!body)
 						return;
@@ -2128,14 +2188,14 @@ namespace nkentseu {
 					for (uint32 i = 0; i < (uint32)body->array.Size(); ++i) {
 						if (!body->array[i].IsObject() || !body->array[i].object)
 							continue;
-					// ⚠️ LA PASSE `geometry` NE RECOIT PAS LE CROCHET, ET C'EST MOTIVE.
-					//    Une `shape` est un CALQUE : ni role, ni etat, ni evenement. Le
-					//    crochet sert a desactiver un widget, a lui choisir la couleur de
-					//    son etat et a pousser sa donnee liee -- une forme n'a aucune des
-					//    trois. L'appeler ici ferait courir `Avant`/`Apres` sur un objet
-					//    qui n'est pas un widget, et fausserait les compteurs par etat.
-					if (NkGWordEqual(NkGuiArchive::TypeOf(*body->array[i].object), "geometry"))
-						MountGeometry(ctx, *body->array[i].object, rap);
+						// ⚠️ LA PASSE `geometry` NE RECOIT PAS LE CROCHET, ET C'EST MOTIVE.
+						//    Une `shape` est un CALQUE : ni role, ni etat, ni evenement. Le
+						//    crochet sert a desactiver un widget, a lui choisir la couleur de
+						//    son etat et a pousser sa donnee liee -- une forme n'a aucune des
+						//    trois. L'appeler ici ferait courir `Avant`/`Apres` sur un objet
+						//    qui n'est pas un widget, et fausserait les compteurs par etat.
+						if (NkGWordEqual(NkGuiArchive::TypeOf(*body->array[i].object), "geometry"))
+							MountGeometry(ctx, *body->array[i].object, rap);
 					}
 					for (uint32 i = 0; i < (uint32)body->array.Size(); ++i) {
 						if (!body->array[i].IsObject() || !body->array[i].object)
@@ -2153,7 +2213,7 @@ namespace nkentseu {
 							continue;
 						}
 						if (!NkGWordEqual(name, "widgets"))
-							continue;  // geometry, controller, callback, fonts, include
+							continue; // geometry, controller, callback, fonts, include
 						// ⚠️ LA RACINE PORTE LA POLITIQUE QUAND L'HOTE A OUVERT LA BANDE.
 						//    Le cas est reel et c'est celui de NKUIDesign : la barre
 						//    appartient a la COQUILLE (`BuildMenuBar`), le document n'a
@@ -2169,10 +2229,9 @@ namespace nkentseu {
 							const float32 maxM = NkGCount(sec, "maxMenus", -1.f);
 							if (reserved > 0.f || maxM >= 0.f)
 								NkGuiMenuBarPolicy(ctx,
-													  reserved > 0.f ? (ctx.menuBarRect.x
-																	   + ctx.menuBarRect.w - reserved)
-																	: ctx.menuBarLimit,
-													  maxM >= 0.f ? (int32)maxM : -1);
+												   reserved > 0.f ? (ctx.menuBarRect.x + ctx.menuBarRect.w - reserved)
+																  : ctx.menuBarLimit,
+												   maxM >= 0.f ? (int32)maxM : -1);
 						}
 						// La racine de `widgets` est ABSOLUE par nature : rien ne la contient,
 						// donc aucun conteneur ne peut y declarer son mode -- et le corpus
@@ -2231,9 +2290,8 @@ namespace nkentseu {
 				 * @param hooks Les crochets de l'hôte ; nul : aucun.
 				 * @return Faux si la racine est nulle ou introuvable.
 				 */
-				static bool Mount(NkGuiContext &ctx, const NkArchive &doc, const char *root,
-								   NkGuiMountState &state, NkGuiMountReport &rap,
-								   NkGuiMountHooks *hooks = nullptr) noexcept {
+				static bool Mount(NkGuiContext &ctx, const NkArchive &doc, const char *root, NkGuiMountState &state,
+								  NkGuiMountReport &rap, NkGuiMountHooks *hooks = nullptr) noexcept {
 					const NkArchiveNode *body = NkGMountBody(doc);
 					if (!body || !root) {
 						++rap.missingRoots;
@@ -2315,11 +2373,9 @@ namespace nkentseu {
 				 * @param horizontal Vrai si le parent range ses enfants en ligne.
 				 * @param parentAbsolute Faux par défaut : le bloc suit le flux de son hôte.
 				 */
-				static void MountBlock(NkGuiContext &ctx, const NkArchive &block,
-									   NkGuiMountState &state, NkGuiMountReport &rap,
-									   NkGuiMountHooks *hooks = nullptr, uint32 depth = 0u,
-									   bool horizontal = false,
-									   bool parentAbsolute = false) noexcept {
+				static void MountBlock(NkGuiContext &ctx, const NkArchive &block, NkGuiMountState &state,
+									   NkGuiMountReport &rap, NkGuiMountHooks *hooks = nullptr, uint32 depth = 0u,
+									   bool horizontal = false, bool parentAbsolute = false) noexcept {
 					MountBody(ctx, block, state, rap, depth, horizontal, parentAbsolute, hooks);
 				}
 
@@ -2331,8 +2387,7 @@ namespace nkentseu {
 				// pose -- un widget garde un role, un etat, un evenement ; un calque n'en
 				// a aucun (document 3, a propos de `geometry` : « ce qui en ferait un
 				// calque et non un widget, donc sans role, sans etat, sans evenement »).
-				static void MountGeometry(NkGuiContext &ctx, const NkArchive &sec,
-									NkGuiMountReport &rap) noexcept {
+				static void MountGeometry(NkGuiContext &ctx, const NkArchive &sec, NkGuiMountReport &rap) noexcept {
 					const NkArchiveNode *c = NkGMountBody(sec);
 					if (!c)
 						return;
@@ -2367,13 +2422,13 @@ namespace nkentseu {
 						if (NkGWordEqual(NkStringView(nature), "rect")) {
 							ctx.DL().AddRectFilled(r, col, NkGCount(fo, "radius", 0.f));
 						} else if (NkGWordEqual(NkStringView(nature), "ellipse")) {
-							ctx.DL().AddEllipseFilled({r.x + r.w * 0.5f, r.y + r.h * 0.5f}, r.w * 0.5f,
-											   r.h * 0.5f, col);
+							ctx.DL().AddEllipseFilled({r.x + r.w * 0.5f, r.y + r.h * 0.5f}, r.w * 0.5f, r.h * 0.5f,
+													  col);
 						} else if (NkGWordEqual(NkStringView(nature), "text")) {
 							const NkString txt = NkGText(fo, "text", "");
 							if (txt.Size() > 0 && ctx.font && ctx.font->Valid())
-								ctx.DL().AddText(ctx.font->Face(), ctx.font->TexId(),
-												 {r.x, r.y + ctx.font->Ascent()}, txt.CStr(), col);
+								ctx.DL().AddText(ctx.font->Face(), ctx.font->TexId(), {r.x, r.y + ctx.font->Ascent()},
+												 txt.CStr(), col);
 							else
 								painted = false;
 						} else {
@@ -2389,7 +2444,7 @@ namespace nkentseu {
 						Note(ctx, rap, id, NkStringView("shape"), r, 0u, false, false);
 					}
 				}
-				
+
 				static void PrepareBody(const NkArchive &block, NkGuiMountState &state) noexcept {
 					const NkArchiveNode *c = NkGMountBody(block);
 					if (!c)
@@ -2418,16 +2473,15 @@ namespace nkentseu {
 
 				// ── phase 2 ──────────────────────────────────────────────────
 				static void MountBody(NkGuiContext &ctx, const NkArchive &block, NkGuiMountState &state,
-									NkGuiMountReport &rap, uint32 depth, bool horizontal,
-									bool parentAbsolute, NkGuiMountHooks *hooks) noexcept {
+									  NkGuiMountReport &rap, uint32 depth, bool horizontal, bool parentAbsolute,
+									  NkGuiMountHooks *hooks) noexcept {
 					const NkArchiveNode *c = NkGMountBody(block);
 					if (!c)
 						return;
 					for (uint32 k = 0; k < (uint32)c->array.Size(); ++k) {
 						if (!c->array[k].IsObject() || !c->array[k].object)
 							continue;
-						MountBlock(ctx, *c->array[k].object, state, rap, depth, horizontal, parentAbsolute,
-									   hooks);
+						MountBlock(ctx, *c->array[k].object, state, rap, depth, horizontal, parentAbsolute, hooks);
 					}
 				}
 
@@ -2467,12 +2521,14 @@ namespace nkentseu {
 						const NkArchive *w = nullptr;
 						NkStringView role;
 						NkGuiMountState::Entry *e = nullptr;
-						Guard(NkGuiMountHooks *hooks, NkGuiContext &c, const NkArchive &block,
-							  NkStringView r, NkGuiMountState::Entry *ent) noexcept
+
+						Guard(NkGuiMountHooks *hooks, NkGuiContext &c, const NkArchive &block, NkStringView r,
+							  NkGuiMountState::Entry *ent) noexcept
 							: h(hooks), ctx(&c), w(&block), role(r), e(ent) {
 							if (h)
 								h->Before(*ctx, *w, role, e);
 						}
+
 						~Guard() {
 							if (h)
 								h->After(*ctx, *w, role, e);
@@ -2480,16 +2536,15 @@ namespace nkentseu {
 				};
 
 				static void MountBlock(NkGuiContext &ctx, const NkArchive &w, NkGuiMountState &state,
-								   NkGuiMountReport &rap, uint32 depth, bool horizontal,
-								   bool parentAbsolute, NkGuiMountHooks *hooks) noexcept {
+									   NkGuiMountReport &rap, uint32 depth, bool horizontal, bool parentAbsolute,
+									   NkGuiMountHooks *hooks) noexcept {
 					const NkStringView t = NkGuiArchive::TypeOf(w);
 
 					// L'apparence n'est pas un widget : on la compte, on ne la monte pas.
 					if (NkGIsAppearance(t)) {
 						if (NkGWordEqual(t, "appearance")) {
 							++rap.readAppearances;
-							if (NkGuiArchive::StateOf(w).Size() > 0
-								&& !StateIsRest(NkGuiArchive::StateOf(w)))
+							if (NkGuiArchive::StateOf(w).Size() > 0 && !StateIsRest(NkGuiArchive::StateOf(w)))
 								++rap.unappliedStates;
 						}
 						return;
@@ -2522,19 +2577,20 @@ namespace nkentseu {
 						return;
 					}
 					++rap.widgets;
-					
+
 					// ── LE PLACEMENT ─────────────────────────────────
 					// `pos` n'est LU que si le parent est absolu. Sous un conteneur en flux,
 					// des coordonnees ne sont pas ignorees en silence : le VALIDATEUR les
 					// refuse (`E-PLACEMENT`). Le monteur n'a pas a deviner ce que le format
 					// interdit -- il monte ce qui est juste.
-					const bool isContainer = (role == NkGuiRole::NK_GuiRole_Window || role == NkGuiRole::NK_GuiRole_Panel
-										  || role == NkGuiRole::NK_GuiRole_Group || role == NkGuiRole::NK_GuiRole_V_Box
-										  || role == NkGuiRole::NK_GuiRole_H_Box
-										  // La barre de menus est une BANDE : si le document la
-										  // pose, c'est un rectangle de conteneur qu'il pose, pas
-										  // la place d'un widget dans un flux.
-										  || role == NkGuiRole::NK_GuiRole_Menu_Bar);
+					const bool isContainer =
+						(role == NkGuiRole::NK_GuiRole_Window || role == NkGuiRole::NK_GuiRole_Panel ||
+						 role == NkGuiRole::NK_GuiRole_Group || role == NkGuiRole::NK_GuiRole_V_Box ||
+						 role == NkGuiRole::NK_GuiRole_H_Box
+						 // La barre de menus est une BANDE : si le document la
+						 // pose, c'est un rectangle de conteneur qu'il pose, pas
+						 // la place d'un widget dans un flux.
+						 || role == NkGuiRole::NK_GuiRole_Menu_Bar);
 					NkGuiPlacement pl;
 					if (parentAbsolute)
 						pl = NkGuiReadPlacement(w, ctx.layout.region, ctx.ItemHeight(), isContainer);
@@ -2560,7 +2616,7 @@ namespace nkentseu {
 					//    les deux places donnent le meme resultat. Un crochet est justement
 					//    l'endroit ou quelqu'un d'autre ecrira du code demain. On arme donc
 					//    AU PLUS PRES DU CONSOMMATEUR, juste avant le `switch`.
-					
+
 					const NkString id(NkGuiArchive::IdOf(w));
 					const char *lbl = id.CStr();
 					NkGuiMountState::Entry *e = state.Get(NkStringView(StateKey(w)));
@@ -2621,8 +2677,7 @@ namespace nkentseu {
 						bool atMinusOneRead = false;
 						for (uint32 i = 0; i < nC; ++i) {
 							NkGuiTarget c = NkGuiTarget::NK_GuiTarget_All;
-							if (!NkGuiTargetFromName(targets[i].CStr(), (uint32)targets[i].Size(),
-													 c)) {
+							if (!NkGuiTargetFromName(targets[i].CStr(), (uint32)targets[i].Size(), c)) {
 								// ⚠️ UN NOM INCONNU N'ECARTE PAS, IL SE COMPTE. `platform =
 								//    Mobil` ne doit pas faire disparaitre un panneau en
 								//    silence : ce serait un document juste qui perd une
@@ -2646,8 +2701,7 @@ namespace nkentseu {
 					}
 					{
 						const bool visibleDoc = NkGBoolean(w, "visible", true);
-						const bool visible =
-							(e && e->namedVisibility) ? e->visible : visibleDoc;
+						const bool visible = (e && e->namedVisibility) ? e->visible : visibleDoc;
 						// ⚠️ LA VISIBILITE EFFECTIVE EST ECRITE DANS L'ETAT, et ce
 						//    n'est pas une commodite : c'est ce que `x.visible` lit
 						//    dans un comportement. Sans cette ligne, un widget cache
@@ -2724,18 +2778,18 @@ namespace nkentseu {
 					//     restent comptes : mieux vaut un fond absent et compte
 					//     qu'une mise en page fausse.
 					const bool isContainerBackground =
-						(role == NkGuiRole::NK_GuiRole_Window || role == NkGuiRole::NK_GuiRole_Panel
-						 || role == NkGuiRole::NK_GuiRole_Group || role == NkGuiRole::NK_GuiRole_V_Box
-						 || role == NkGuiRole::NK_GuiRole_H_Box || role == NkGuiRole::NK_GuiRole_Grid
-						 || role == NkGuiRole::NK_GuiRole_Flow || role == NkGuiRole::NK_GuiRole_Scroll
-						 || role == NkGuiRole::NK_GuiRole_Splitter || role == NkGuiRole::NK_GuiRole_Dock_Space
-						 || role == NkGuiRole::NK_GuiRole_Menu_Bar || role == NkGuiRole::NK_GuiRole_Menu
-						 || role == NkGuiRole::NK_GuiRole_Expander || role == NkGuiRole::NK_GuiRole_Tab_Bar);
+						(role == NkGuiRole::NK_GuiRole_Window || role == NkGuiRole::NK_GuiRole_Panel ||
+						 role == NkGuiRole::NK_GuiRole_Group || role == NkGuiRole::NK_GuiRole_V_Box ||
+						 role == NkGuiRole::NK_GuiRole_H_Box || role == NkGuiRole::NK_GuiRole_Grid ||
+						 role == NkGuiRole::NK_GuiRole_Flow || role == NkGuiRole::NK_GuiRole_Scroll ||
+						 role == NkGuiRole::NK_GuiRole_Splitter || role == NkGuiRole::NK_GuiRole_Dock_Space ||
+						 role == NkGuiRole::NK_GuiRole_Menu_Bar || role == NkGuiRole::NK_GuiRole_Menu ||
+						 role == NkGuiRole::NK_GuiRole_Expander || role == NkGuiRole::NK_GuiRole_Tab_Bar);
 					// Ces deux-la ont une hauteur que le document decide, pas le theme.
 					const bool heightFree =
-						(role == NkGuiRole::NK_GuiRole_Chart || role == NkGuiRole::NK_GuiRole_Host
-						 || role == NkGuiRole::NK_GuiRole_Image
-						 || (role == NkGuiRole::NK_GuiRole_Text && NkGBoolean(w, "wrap", false)));
+						(role == NkGuiRole::NK_GuiRole_Chart || role == NkGuiRole::NK_GuiRole_Host ||
+						 role == NkGuiRole::NK_GuiRole_Image ||
+						 (role == NkGuiRole::NK_GuiRole_Text && NkGBoolean(w, "wrap", false)));
 					bool backgroundPaintedHere = false;
 					// P11 : vrai des que le motif a ete pose sur un rectangle connu,
 					// pour que le bloc generique d'apres le `switch` ne le repose pas
@@ -2803,8 +2857,8 @@ namespace nkentseu {
 						const char *v = getenv("NK_GUI_MUTATION_FOND_POSE");
 						return v && v[0] && v[0] != '0';
 					}();
-					if (app.aBackground && pl.pose && !backgroundPaintedHere && !mutationWithoutBackground
-						&& role != NkGuiRole::NK_GuiRole_Window && role != NkGuiRole::NK_GuiRole_Panel) {
+					if (app.aBackground && pl.pose && !backgroundPaintedHere && !mutationWithoutBackground &&
+						role != NkGuiRole::NK_GuiRole_Window && role != NkGuiRole::NK_GuiRole_Panel) {
 						ctx.DL().AddRectFilled(pl.rect, app.background,
 											   app.radius >= 0.f ? app.radius : ctx.theme.rounding);
 						++rap.paintedAppearances;
@@ -2832,8 +2886,8 @@ namespace nkentseu {
 					//    compteur. Ajouter un role a l'avenir le fera compter par
 					//    defaut, jamais disparaitre.
 					const bool backgroundHeldElsewhere =
-						(role == NkGuiRole::NK_GuiRole_Window || role == NkGuiRole::NK_GuiRole_Panel
-						 || role == NkGuiRole::NK_GuiRole_Button || role == NkGuiRole::NK_GuiRole_Repeat_Button);
+						(role == NkGuiRole::NK_GuiRole_Window || role == NkGuiRole::NK_GuiRole_Panel ||
+						 role == NkGuiRole::NK_GuiRole_Button || role == NkGuiRole::NK_GuiRole_Repeat_Button);
 					if (app.aBackground && !backgroundPaintedHere && !backgroundHeldElsewhere)
 						++rap.unpaintedAppearances;
 
@@ -2861,8 +2915,9 @@ namespace nkentseu {
 							NkGuiContext *c;
 							NkColor saved;
 							bool placed;
-							DocumentInk(NkGuiContext &cx, const NkGuiRestAppearance &a,
-											bool container, NkGuiMountReport &r) noexcept
+
+							DocumentInk(NkGuiContext &cx, const NkGuiRestAppearance &a, bool container,
+										NkGuiMountReport &r) noexcept
 								: c(&cx), saved(cx.theme.text), placed(false) {
 								if (!a.aEncre)
 									return;
@@ -2874,11 +2929,13 @@ namespace nkentseu {
 								++r.paintedAppearances;
 								placed = true;
 							}
+
 							~DocumentInk() {
 								if (placed)
 									c->theme.text = saved;
 							}
 					};
+
 					DocumentInk encre(ctx, app, isContainerBackground, rap);
 
 					bool aDrawn = true;
@@ -2913,8 +2970,7 @@ namespace nkentseu {
 							const NkGuiRelSize rel = NkGuiReadRelativeSize(w, ctx.layout.region);
 							bool splitRel = false;
 							if (!pl.pose && (rel.aW || rel.aH)) {
-								r = ctx.NextItemRect(rel.aW ? rel.w : -1.f,
-													 rel.aH ? rel.h : ctx.AvailHeight());
+								r = ctx.NextItemRect(rel.aW ? rel.w : -1.f, rel.aH ? rel.h : ctx.AvailHeight());
 								splitRel = true;
 							}
 							// ── `size` SEUL, DANS UN FLUX ────────────────────────────────
@@ -2933,8 +2989,7 @@ namespace nkentseu {
 							//    ailleurs ; ecrire le calcul ici aurait fait deux verites sur « ou
 							//    commence le frere suivant », et elles auraient fini par diverger.
 							NkRect rSize;
-							if (!pl.pose && !splitRel && !childrenAbsolute
-								&& FlowSize(ctx, w, rSize)) {
+							if (!pl.pose && !splitRel && !childrenAbsolute && FlowSize(ctx, w, rSize)) {
 								r = rSize;
 								splitRel = true; // le contenu vit DANS ce rectangle
 								++rap.containersFlowSize;
@@ -2990,8 +3045,7 @@ namespace nkentseu {
 							//     tomber dans le meme chiffre.*
 							const NkString titleWindow = NkGText(w, "title", "");
 							const bool withoutBar = NkGuiFlag(w, "NoTitleBar");
-							const bool aBar = !withoutBar && titleWindow.Size() > 0 && ctx.font
-												&& ctx.font->Valid();
+							const bool aBar = !withoutBar && titleWindow.Size() > 0 && ctx.font && ctx.font->Valid();
 							const bool movable = pl.pose && aBar && !NkGuiFlag(w, "NoMove");
 							if (movable && e) {
 								// Le deplacement deja acquis, avant tout dessin : la fenetre se
@@ -3019,8 +3073,8 @@ namespace nkentseu {
 								}
 							}
 							{
-								static const char *kInteraction[] = {"NoResize", "NoClose",
-												  "NoCollapse", "NoScrollbar"};
+								static const char *kInteraction[] = {"NoResize", "NoClose", "NoCollapse",
+																	 "NoScrollbar"};
 								for (uint32 fi = 0; fi < 4u; ++fi)
 									if (NkGuiFlag(w, kInteraction[fi]))
 										++rap.unappliedFlags;
@@ -3036,7 +3090,8 @@ namespace nkentseu {
 							//    du document le recouvre. Peindre a la place aurait fait disparaitre ce
 							//    que la primitive ajoute autour.
 							if (app.aBackground) {
-								ctx.DL().AddRectFilled(r, app.background, app.radius >= 0.f ? app.radius : ctx.theme.rounding);
+								ctx.DL().AddRectFilled(r, app.background,
+													   app.radius >= 0.f ? app.radius : ctx.theme.rounding);
 								++rap.paintedAppearances;
 							}
 							// P11 : SUR LE RECTANGLE DU CONTENEUR, et ici parce que ce
@@ -3110,8 +3165,8 @@ namespace nkentseu {
 						//    que ce lot corrige : perdre le sous-arbre sans le dire.
 						case NkGuiRole::NK_GuiRole_Scroll: {
 							const NkString ax = NkGText(w, "axis", "Vertical");
-							const bool horiz = NkGWordEqual(NkStringView(ax.CStr()), "Horizontal")
-											   || NkGWordEqual(NkStringView(ax.CStr()), "Both");
+							const bool horiz = NkGWordEqual(NkStringView(ax.CStr()), "Horizontal") ||
+											   NkGWordEqual(NkStringView(ax.CStr()), "Both");
 							NkRect r = pl.pose ? pl.rect : ctx.layout.region;
 							if (!pl.pose) {
 								// Comme un groupe absolu pose dans un flux : on part du curseur,
@@ -3384,13 +3439,11 @@ namespace nkentseu {
 										// Le champ occupe la rangee MOINS le libelle,
 										// exactement comme `InputTextEx` le calcule.
 										const NkRect rank = ctx.layout.prevItem;
-										const float32 widthLbl =
-											(lbl && LabelEnd(lbl) != lbl)
-												? ctx.font->MeasureWidth(lbl, LabelEnd(lbl)) + 14.f
-												: 0.f;
+										const float32 widthLbl = (lbl && LabelEnd(lbl) != lbl)
+																	 ? ctx.font->MeasureWidth(lbl, LabelEnd(lbl)) + 14.f
+																	 : 0.f;
 										const float32 lh = ctx.font->LineHeight();
-										const NkVec2 corner{rank.x + 6.f,
-														  rank.y + (rank.h - lh) * 0.5f};
+										const NkVec2 corner{rank.x + 6.f, rank.y + (rank.h - lh) * 0.5f};
 										(void)widthLbl;
 										(void)TextAt(ctx, corner, ph.CStr(), ctx.theme.textDisabled);
 									}
@@ -3485,12 +3538,12 @@ namespace nkentseu {
 							const NkString typeD = NkGText(w, "valueType", "Float");
 							if (NkGWordEqual(NkStringView(typeD.CStr()), "Int")) {
 								int32 vi = (int32)(e->f + (e->f < 0.f ? -0.5f : 0.5f));
-								(void)DragInt(ctx, lbl, vi, NkGCount(w, "speed", 0.25f),
-											  clamped ? (int32)vmin : 0, clamped ? (int32)vmax : 0);
+								(void)DragInt(ctx, lbl, vi, NkGCount(w, "speed", 0.25f), clamped ? (int32)vmin : 0,
+											  clamped ? (int32)vmax : 0);
 								e->f = (float32)vi;
 							} else {
-								(void)DragFloat(ctx, lbl, e->f, NkGCount(w, "speed", 0.1f),
-												clamped ? vmin : 0.f, clamped ? vmax : 0.f);
+								(void)DragFloat(ctx, lbl, e->f, NkGCount(w, "speed", 0.1f), clamped ? vmin : 0.f,
+												clamped ? vmax : 0.f);
 							}
 							valueMounted = e->f;
 							aValueMounted = true;
@@ -3516,8 +3569,8 @@ namespace nkentseu {
 							}
 							NkColor c{255, 255, 255, 255};
 							(void)NkGuiColor(NkStringView(e->text), c);
-							float32 col[4] = {(float32)c.r / 255.f, (float32)c.g / 255.f,
-											  (float32)c.b / 255.f, (float32)c.a / 255.f};
+							float32 col[4] = {(float32)c.r / 255.f, (float32)c.g / 255.f, (float32)c.b / 255.f,
+											  (float32)c.a / 255.f};
 							const bool withAlpha = NkGBoolean(w, "alpha", true);
 							if (ColorEdit4(ctx, lbl, col,
 										   withAlpha ? NkGuiColorFlags::NK_GuiColorFlags_None
@@ -3525,9 +3578,8 @@ namespace nkentseu {
 								// Reecrit la graphie du document : huit chiffres,
 								// majuscules, `#` en tete.
 								static const char *kHex = "0123456789ABCDEF";
-								const uint8 comp[4] = {
-									(uint8)(col[0] * 255.f + 0.5f), (uint8)(col[1] * 255.f + 0.5f),
-									(uint8)(col[2] * 255.f + 0.5f), (uint8)(col[3] * 255.f + 0.5f)};
+								const uint8 comp[4] = {(uint8)(col[0] * 255.f + 0.5f), (uint8)(col[1] * 255.f + 0.5f),
+													   (uint8)(col[2] * 255.f + 0.5f), (uint8)(col[3] * 255.f + 0.5f)};
 								e->text[0] = '#';
 								for (uint32 k = 0; k < 4u; ++k) {
 									e->text[1u + k * 2u] = kHex[(comp[k] >> 4) & 0xF];
@@ -3567,17 +3619,13 @@ namespace nkentseu {
 							if (ctx.ButtonBehavior(idS, rAll, NkGuiButtonFlags::NK_GuiButtonFlags_None, -1.f, -1.f,
 												   &hovS, &heldS))
 								e->b = !e->b;
-							ctx.DL().AddRectFilled(track,
-												   e->b ? ctx.theme.accent : ctx.theme.border,
-												   track.h * 0.5f);
+							ctx.DL().AddRectFilled(track, e->b ? ctx.theme.accent : ctx.theme.border, track.h * 0.5f);
 							const float32 r0 = track.h * 0.5f - 2.f;
-							const float32 cx = e->b ? (track.x + track.w - r0 - 2.f)
-													: (track.x + r0 + 2.f);
-							ctx.DL().AddCircleFilled({cx, track.y + track.h * 0.5f}, r0,
-													 ctx.theme.text);
+							const float32 cx = e->b ? (track.x + track.w - r0 - 2.f) : (track.x + r0 + 2.f);
+							ctx.DL().AddCircleFilled({cx, track.y + track.h * 0.5f}, r0, ctx.theme.text);
 							if (lbl && lbl[0]) {
 								const NkVec2 cornerS{rAll.x + widthTrack + 6.f,
-												   rAll.y + (rAll.h - ctx.ItemHeight()) * 0.5f};
+													 rAll.y + (rAll.h - ctx.ItemHeight()) * 0.5f};
 								(void)TextAt(ctx, cornerS, lbl);
 							}
 							valueMounted = e->b ? 1.f : 0.f;
@@ -3601,9 +3649,8 @@ namespace nkentseu {
 								e->f = NkGCount(w, "value", 0.f);
 								e->initialized = true;
 							}
-							const bool horiz = NkGWordEqual(
-								NkStringView(NkGText(w, "orientation", "Vertical").CStr()),
-								"Horizontal");
+							const bool horiz =
+								NkGWordEqual(NkStringView(NkGText(w, "orientation", "Vertical").CStr()), "Horizontal");
 							const NkVec2 cRG = ctx.layout.cursor;
 							if (horiz)
 								BeginHBox(ctx, 8.f);
@@ -3622,7 +3669,10 @@ namespace nkentseu {
 								{
 									char num[12];
 									uint32 v = k, nd = 0;
-									do { num[nd++] = (char)('0' + (v % 10u)); v /= 10u; } while (v);
+									do {
+										num[nd++] = (char)('0' + (v % 10u));
+										v /= 10u;
+									} while (v);
 									for (uint32 q = 0; q < nd; ++q)
 										idOpt.Append(NkStringView(&num[nd - 1u - q], 1u));
 								}
@@ -3640,8 +3690,7 @@ namespace nkentseu {
 							}
 							if (horiz)
 								EndHBox(ctx);
-							Note(ctx, rap, id, t, BlockConsumed(ctx, cRG), depth, true, horizontal,
-								  &ctx.layout.region);
+							Note(ctx, rap, id, t, BlockConsumed(ctx, cRG), depth, true, horizontal, &ctx.layout.region);
 							++rap.mounted;
 							valueMounted = e->f;
 							aValueMounted = true;
@@ -3686,16 +3735,15 @@ namespace nkentseu {
 							//    Sans l'une ni l'autre, on ne devine pas : le contenu
 							//    est monte EN FLUX et `anchor` est compte.
 							{
-								const NkGuiRelSize relS =
-									NkGuiReadRelativeSize(w, ctx.layout.region);
+								const NkGuiRelSize relS = NkGuiReadRelativeSize(w, ctx.layout.region);
 								NkRect rS{};
 								bool aRectS = false;
 								if (pl.pose) {
 									rS = pl.rect;
 									aRectS = true;
 								} else if (relS.aW || relS.aH) {
-									rS = ctx.NextItemRect(relS.aW ? relS.w : -1.f,
-														  relS.aH ? relS.h : ctx.AvailHeight());
+									rS =
+										ctx.NextItemRect(relS.aW ? relS.w : -1.f, relS.aH ? relS.h : ctx.AvailHeight());
 									aRectS = true;
 								} else if (FlowSize(ctx, w, rS)) {
 									// ⚠️ ET `size` SEUL COMPTE AUSSI, DEPUIS LE 27/09.
@@ -3737,18 +3785,17 @@ namespace nkentseu {
 											if (!csS->array[k].IsObject() || !csS->array[k].object)
 												continue;
 											ctx.layout.cursor = originS;
-											MountBlock(ctx, *csS->array[k].object, state, rap,
-													   depth + 1u, false, true, hooks);
+											MountBlock(ctx, *csS->array[k].object, state, rap, depth + 1u, false, true,
+													   hooks);
 										}
 									}
 									ctx.layout = savedS;
-									Note(ctx, rap, id, t, rS, depth, true, horizontal,
-										  &ctx.layout.region);
+									Note(ctx, rap, id, t, rS, depth, true, horizontal, &ctx.layout.region);
 								} else {
 									const NkVec2 c0S = ctx.layout.cursor;
 									MountBody(ctx, w, state, rap, depth + 1u, false, false, hooks);
-									Note(ctx, rap, id, t, BlockConsumed(ctx, c0S), depth, true,
-										  horizontal, &ctx.layout.region);
+									Note(ctx, rap, id, t, BlockConsumed(ctx, c0S), depth, true, horizontal,
+										 &ctx.layout.region);
 								}
 							}
 							++rap.mounted;
@@ -3772,8 +3819,7 @@ namespace nkentseu {
 							//    `Window`/`Panel` portaient jusqu'a ce matin.
 							{
 								float32 sT0 = 0.f, sT1 = 0.f;
-								if (!pl.pose && ReadVec2(w, "size", sT0, sT1)
-									&& (sT0 > 0.f || sT1 > 0.f))
+								if (!pl.pose && ReadVec2(w, "size", sT0, sT1) && (sT0 > 0.f || sT1 > 0.f))
 									++rap.unhonoredSizes;
 							}
 							NkVector<NkString> cols;
@@ -3790,8 +3836,7 @@ namespace nkentseu {
 							}
 							if (NkGA(w, "flags"))
 								++rap.unappliedFlags;
-							Note(ctx, rap, id, t, BlockConsumed(ctx, cT), depth, true, horizontal,
-								  &ctx.layout.region);
+							Note(ctx, rap, id, t, BlockConsumed(ctx, cT), depth, true, horizontal, &ctx.layout.region);
 							++rap.mounted;
 							return;
 						}
@@ -3822,8 +3867,7 @@ namespace nkentseu {
 								if (e->b && eg)
 									Copy(eg->text, (int32)sizeof(eg->text), id);
 							}
-							const bool active =
-								eg ? (NkGWordEqual(NkStringView(eg->text), id.CStr())) : e->b;
+							const bool active = eg ? (NkGWordEqual(NkStringView(eg->text), id.CStr())) : e->b;
 							// L'etat ACTIF est peint avec l'accent, « sauf
 							// surcharge » : une `appearance(Active)` du document
 							// passe devant, et c'est la couche d'execution qui
@@ -3870,8 +3914,7 @@ namespace nkentseu {
 							}
 							const float32 hB = ctx.ItemHeight();
 							const float32 lB = ctx.font && ctx.font->Valid()
-												   ? ctx.font->MeasureWidth(txtB.CStr(), nullptr)
-														 + hB * 0.6f
+												   ? ctx.font->MeasureWidth(txtB.CStr(), nullptr) + hB * 0.6f
 												   : hB;
 							const NkRect rB = ctx.NextItemRect(lB, hB * 0.8f);
 							ctx.DL().AddRectFilled(rB, backgroundB, rB.h * 0.5f);
@@ -3895,8 +3938,8 @@ namespace nkentseu {
 							{
 								const NkArchiveNode *nsT = w.FindNode(NkStringView("size"));
 								float32 dim[4];
-								if (nsT && NkGNumbersInLexeme(nsT->Lexeme(), dim, 4u) >= 2u
-									&& dim[0] > 0.f && dim[1] > 0.f) {
+								if (nsT && NkGNumbersInLexeme(nsT->Lexeme(), dim, 4u) >= 2u && dim[0] > 0.f &&
+									dim[1] > 0.f) {
 									tw = dim[0];
 									th = dim[1];
 								}
@@ -3920,12 +3963,10 @@ namespace nkentseu {
 							}
 							ctx.DL().AddRect(rT, ctx.theme.border, 1.f, ctx.theme.rounding);
 							if (ctx.font && ctx.font->Valid()) {
-								(void)TextAt(ctx, {rT.x + 6.f, rT.y + rT.h - ctx.ItemHeight() * 2.f},
-											 sT.CStr());
+								(void)TextAt(ctx, {rT.x + 6.f, rT.y + rT.h - ctx.ItemHeight() * 2.f}, sT.CStr());
 								if (cap.Size() > 0u)
-									(void)TextAt(ctx,
-												 {rT.x + 6.f, rT.y + rT.h - ctx.ItemHeight()},
-												 cap.CStr(), ctx.theme.textDisabled);
+									(void)TextAt(ctx, {rT.x + 6.f, rT.y + rT.h - ctx.ItemHeight()}, cap.CStr(),
+												 ctx.theme.textDisabled);
 							}
 							break;
 						}
@@ -3944,8 +3985,8 @@ namespace nkentseu {
 								const NkRect rK = ctx.NextItemRect(hK, hK);
 								const NkGuiId idK = ctx.GetId(id.CStr());
 								bool hovK = false, heldK = false;
-								(void)ctx.ButtonBehavior(idK, rK, NkGuiButtonFlags::NK_GuiButtonFlags_None, -1.f,
-														 -1.f, &hovK, &heldK);
+								(void)ctx.ButtonBehavior(idK, rK, NkGuiButtonFlags::NK_GuiButtonFlags_None, -1.f, -1.f,
+														 &hovK, &heldK);
 								const NkVec2 c{rK.x + rK.w * 0.5f, rK.y + rK.h * 0.5f};
 								const float32 r0 = hK * 0.3f;
 								const NkVec2 top{c.x, c.y - r0}, bottom{c.x, c.y + r0};
@@ -3992,8 +4033,7 @@ namespace nkentseu {
 								const NkRect rSB = ctx.NextItemRect(-1.f, hSB);
 								const float32 widthArrow = hSB;
 								const NkRect rPrinc{rSB.x, rSB.y, rSB.w - widthArrow, rSB.h};
-								const NkRect rArrow{rSB.x + rSB.w - widthArrow, rSB.y, widthArrow,
-													 rSB.h};
+								const NkRect rArrow{rSB.x + rSB.w - widthArrow, rSB.y, widthArrow, rSB.h};
 								bool hovP = false, heldP = false, hovF = false, heldF = false;
 								// ⚠️ DEUX MOITIES, DEUX IDENTITES DERIVEES DE L'IDENTIFIANT --
 								//    et surtout PAS la meme. La partie principale prenait
@@ -4010,24 +4050,16 @@ namespace nkentseu {
 								(void)ctx.ButtonBehavior(ctx.GetId(idArrow.CStr()), rArrow,
 														 NkGuiButtonFlags::NK_GuiButtonFlags_None, -1.f, -1.f, &hovF,
 														 &heldF);
-								ctx.DL().AddRectFilled(rPrinc,
-													   hovP ? ctx.theme.buttonHover
-															: ctx.theme.button,
+								ctx.DL().AddRectFilled(rPrinc, hovP ? ctx.theme.buttonHover : ctx.theme.button,
 													   ctx.theme.rounding);
-								ctx.DL().AddRectFilled(rArrow,
-													   hovF ? ctx.theme.buttonHover
-															: ctx.theme.button,
+								ctx.DL().AddRectFilled(rArrow, hovF ? ctx.theme.buttonHover : ctx.theme.button,
 													   ctx.theme.rounding);
-								ctx.DL().AddLine({rArrow.x, rArrow.y + 2.f},
-												 {rArrow.x, rArrow.y + rArrow.h - 2.f},
+								ctx.DL().AddLine({rArrow.x, rArrow.y + 2.f}, {rArrow.x, rArrow.y + rArrow.h - 2.f},
 												 ctx.theme.border, 1.f);
 								const float32 a = hSB * 0.18f;
-								const NkVec2 cf{rArrow.x + rArrow.w * 0.5f,
-												rArrow.y + rArrow.h * 0.5f};
-								ctx.DL().AddTriangleFilled({cf.x - a, cf.y - a * 0.5f},
-														   {cf.x + a, cf.y - a * 0.5f},
-														   {cf.x, cf.y + a * 0.7f},
-														   ctx.theme.text);
+								const NkVec2 cf{rArrow.x + rArrow.w * 0.5f, rArrow.y + rArrow.h * 0.5f};
+								ctx.DL().AddTriangleFilled({cf.x - a, cf.y - a * 0.5f}, {cf.x + a, cf.y - a * 0.5f},
+														   {cf.x, cf.y + a * 0.7f}, ctx.theme.text);
 								if (ctx.font && ctx.font->Valid())
 									(void)TextAt(ctx, {rPrinc.x + 6.f, rPrinc.y}, sSB.CStr());
 							}
@@ -4094,29 +4126,27 @@ namespace nkentseu {
 								for (uint32 k = 0; k < nComp; ++k) {
 									NkString keyK = key;
 									keyK.Append(kSuffix[k]);
-									NkGuiMountState::Entry *ek =
-										state.Get(NkStringView(keyK.CStr()));
+									NkGuiMountState::Entry *ek = state.Get(NkStringView(keyK.CStr()));
 									float32 v = ek ? ek->f : 0.f;
 									const float32 hV = ctx.ItemHeight();
 									const NkRect rV = ctx.NextItemRect(0.f, hV);
 									ctx.SetNextItemRect(rV);
-									(void)DragFloat(ctx, keyK.CStr(), v, speed,
-													clamped ? vmin : 0.f, clamped ? vmax : 0.f);
+									(void)DragFloat(ctx, keyK.CStr(), v, speed, clamped ? vmin : 0.f,
+													clamped ? vmax : 0.f);
 									if (ek)
 										ek->f = v;
 									// Le lisere d'axe : 2 px a gauche du champ.
 									if (axes && k < 3u) {
 										NkColor ca{0, 0, 0, 0};
 										if (NkGuiColor(NkStringView(kToken[k]), ca))
-											ctx.DL().AddRectFilled({rV.x, rV.y, 2.f, rV.h}, ca,
-																   0.f);
+											ctx.DL().AddRectFilled({rV.x, rV.y, 2.f, rV.h}, ca, 0.f);
 										else
 											++rap.unhonoredAttributes;
 									}
 								}
 								EndHBox(ctx);
 								Note(ctx, rap, id, t, BlockConsumed(ctx, cV), depth, true, horizontal,
-									  &ctx.layout.region);
+									 &ctx.layout.region);
 								++rap.mounted;
 								return;
 							}
@@ -4134,8 +4164,7 @@ namespace nkentseu {
 								if (NkGA(w, "families"))
 									++rap.unhonoredAttributes;
 								const NkString nameJ =
-									e && e->text[0] ? NkString(e->text)
-													 : NkGText(w, "value", "@accent");
+									e && e->text[0] ? NkString(e->text) : NkGText(w, "value", "@accent");
 								NkColor cJ{0, 0, 0, 0};
 								const bool resolved = NkGuiColor(NkStringView(nameJ.CStr()), cJ);
 								const float32 hJ = ctx.ItemHeight();
@@ -4260,8 +4289,7 @@ namespace nkentseu {
 										++nZones;
 							// ── P10 : LA DISPOSITION DU DOCUMENT, SI ELLE EXISTE ────────
 							NkVector<NkRect> placed;
-							const bool parDocking =
-								PlaceByDocking(state, cd, zone, placed, rap);
+							const bool parDocking = PlaceByDocking(state, cd, zone, placed, rap);
 							if (cd && nZones > 0u && parDocking) {
 								uint32 seenA = 0u;
 								for (uint32 k = 0; k < (uint32)cd->array.Size(); ++k) {
@@ -4280,8 +4308,7 @@ namespace nkentseu {
 									//    manque, et elles auraient fini par differer.
 									if (!served && !kMutedMasc)
 										MarkEmptyZone(ctx, r, name.CStr());
-									Note(ctx, rap, name, NkGuiArchive::TypeOf(z), r, depth + 1u, true,
-										  true);
+									Note(ctx, rap, name, NkGuiArchive::TypeOf(z), r, depth + 1u, true, true);
 								}
 								Note(ctx, rap, id, t, zone, depth, true, horizontal, &ctx.layout.region);
 								++rap.mounted;
@@ -4300,8 +4327,7 @@ namespace nkentseu {
 								for (uint32 k = 0; k < (uint32)cd->array.Size(); ++k) {
 									if (!cd->array[k].IsObject() || !cd->array[k].object)
 										continue;
-									const NkGuiRelSize rk =
-										NkGuiReadRelativeSize(*cd->array[k].object, zone);
+									const NkGuiRelSize rk = NkGuiReadRelativeSize(*cd->array[k].object, zone);
 									if (rk.aW)
 										sumDeclared += rk.w;
 									else
@@ -4310,8 +4336,7 @@ namespace nkentseu {
 								float32 rest = zone.w - sumDeclared;
 								if (rest < 0.f)
 									rest = 0.f; // le document sur-declare : on ne rend pas negatif
-								const float32 partRest =
-									nImplicit > 0u ? rest / (float32)nImplicit : 0.f;
+								const float32 partRest = nImplicit > 0u ? rest / (float32)nImplicit : 0.f;
 								float32 x = zone.x;
 								uint32 views = 0u;
 								for (uint32 k = 0; k < (uint32)cd->array.Size(); ++k) {
@@ -4324,8 +4349,7 @@ namespace nkentseu {
 									float32 width = rz.aW ? rz.w : partRest;
 									// La DERNIERE zone absorbe l'arrondi jusqu'au bord : trois
 									// divisions flottantes ne retombent pas sur le pixel.
-									if (views == nZones && sumDeclared + partRest * (float32)nImplicit
-															  <= zone.w + 0.5f)
+									if (views == nZones && sumDeclared + partRest * (float32)nImplicit <= zone.w + 0.5f)
 										width = zone.x + zone.w - x;
 									const NkRect r = {x, zone.y, width, zone.h};
 									x += width;
@@ -4368,8 +4392,8 @@ namespace nkentseu {
 								return v && v[0] == 'm';
 							}();
 							const NkGuiRelSize relL = NkGuiReadRelativeSize(w, ctx.layout.region);
-							const NkRect zone = ctx.NextItemRect(relL.aW ? relL.w : -1.f,
-																 relL.aH ? relL.h : ctx.ItemHeight() * 5.f);
+							const NkRect zone =
+								ctx.NextItemRect(relL.aW ? relL.w : -1.f, relL.aH ? relL.h : ctx.ItemHeight() * 5.f);
 							NkVector<NkString> written;
 							const uint32 nWritten = NkGStringList(w, "items", written);
 							const uint32 mountedBefore = rap.mounted;
@@ -4407,8 +4431,8 @@ namespace nkentseu {
 									// LE CHEMIN DE LA CLE, et pas « liste vide » : l'hote doit
 									// savoir QUOI servir, pas seulement qu'il manque quelque chose.
 									if (ctx.font && ctx.font->Valid())
-										dl.AddText(ctx.font->Face(), ctx.font->TexId(),
-												   {zone.x + 6.f, zone.y + 4.f}, key.CStr(), line);
+										dl.AddText(ctx.font->Face(), ctx.font->TexId(), {zone.x + 6.f, zone.y + 4.f},
+												   key.CStr(), line);
 								}
 							}
 							Note(ctx, rap, id, t, zone, depth, true, horizontal, &ctx.layout.region);
@@ -4433,8 +4457,7 @@ namespace nkentseu {
 							//    l'etat sous une cle et interroger le widget sous une
 							//    autre donnerait un arbre qui se referme tout seul --
 							//    pire que l'instabilite qu'on corrige.
-							ctx.SetNodeOpen(ctx.GetId(id.CStr()),
-											e ? e->b : NkGBoolean(w, "expanded", false));
+							ctx.SetNodeOpen(ctx.GetId(id.CStr()), e ? e->b : NkGBoolean(w, "expanded", false));
 							const bool open = TreeNodeEx(ctx, id.CStr(), title.CStr());
 							if (e)
 								e->b = open;
@@ -4473,8 +4496,8 @@ namespace nkentseu {
 							const float32 fallback = NkGCount(w, "ratio", 0.5f);
 							const float32 rmin = NkGCount(w, "min", 0.1f);
 							const float32 rmax = NkGCount(w, "max", 0.9f);
-							const bool vertical = !NkGWordEqual(NkStringView(NkGText(w, "orientation", "Vertical").CStr()),
-															  "Horizontal");
+							const bool vertical =
+								!NkGWordEqual(NkStringView(NkGText(w, "orientation", "Vertical").CStr()), "Horizontal");
 							if (e && !e->initialized) {
 								e->f = fallback;
 								e->initialized = true;
@@ -4545,10 +4568,8 @@ namespace nkentseu {
 								e->b = NkGBoolean(w, "expanded", false);
 								e->initialized = true;
 							}
-							const bool wanted = kAlways
-												   ? true
-												   : ((e && !kFrozen) ? e->b
-																	: NkGBoolean(w, "expanded", false));
+							const bool wanted =
+								kAlways ? true : ((e && !kFrozen) ? e->b : NkGBoolean(w, "expanded", false));
 							// L'identifiant fait foi, pas le libelle -- meme raison qu'au
 							// `TreeItem` plus haut, et les deux lignes emploient la meme
 							// cle.
@@ -4569,7 +4590,7 @@ namespace nkentseu {
 							if (open)
 								MountBody(ctx, w, state, rap, depth + 1u, false, false, hooks);
 							Note(ctx, rap, id, t, BlockConsumed(ctx, cExp), depth, true, horizontal,
-								  &ctx.layout.region);
+								 &ctx.layout.region);
 							++rap.mounted;
 							return;
 						}
@@ -4610,9 +4631,8 @@ namespace nkentseu {
 							//    reste horizontal, au pixel pres.
 							//    `orientation = "verticale"` (ou `"vertical"`) suffit.
 							const NkString orient = NkGText(w, "orientation", "");
-							const bool vertical = orient.Size() > 0u
-												  && (orient.Data()[0] == 'v'
-													  || orient.Data()[0] == 'V');
+							const bool vertical =
+								orient.Size() > 0u && (orient.Data()[0] == 'v' || orient.Data()[0] == 'V');
 							(void)TabBarOriented(ctx, lbl, ptr, (int32)m, nullptr, vertical);
 							break;
 						}
@@ -4665,8 +4685,7 @@ namespace nkentseu {
 							NkRect rSizeP;
 							if (!pl.pose && FlowSize(ctx, w, rSizeP))
 								rP = rSizeP;
-							NkRect inside{rP.x + m[0], rP.y + m[1], rP.w - m[0] - m[2],
-										  rP.h - m[1] - m[3]};
+							NkRect inside{rP.x + m[0], rP.y + m[1], rP.w - m[0] - m[2], rP.h - m[1] - m[3]};
 							if (inside.w < 0.f)
 								inside.w = 0.f;
 							if (inside.h < 0.f)
@@ -4704,12 +4723,11 @@ namespace nkentseu {
 								const NkVec2 cA0 = ctx.layout.cursor;
 								MountBody(ctx, w, state, rap, depth + 1u, horizontal, false, hooks);
 								Note(ctx, rap, id, t, BlockConsumed(ctx, cA0), depth, true, horizontal,
-									  &ctx.layout.region);
+									 &ctx.layout.region);
 								++rap.mounted;
 								return;
 							}
-							float32 width = ctx.layout.region.w
-										   - (ctx.layout.cursor.x - ctx.layout.region.x);
+							float32 width = ctx.layout.region.w - (ctx.layout.cursor.x - ctx.layout.region.x);
 							float32 sW = 0.f, sH = 0.f;
 							if (ReadVec2(w, "size", sW, sH) && sW > 0.f)
 								width = sW;
@@ -4738,8 +4756,7 @@ namespace nkentseu {
 							MountBody(ctx, w, state, rap, depth + 1u, horizontal, false, hooks);
 							PopOverlay(ctx);
 							++rap.overlays;
-							Note(ctx, rap, id, t, BlockConsumed(ctx, cO), depth, true, horizontal,
-								  &ctx.layout.region);
+							Note(ctx, rap, id, t, BlockConsumed(ctx, cO), depth, true, horizontal, &ctx.layout.region);
 							++rap.mounted;
 							return;
 						}
@@ -4783,8 +4800,7 @@ namespace nkentseu {
 									if (!cc->array[k].IsObject() || !cc->array[k].object)
 										continue;
 									float32 ew = 0.f, eh = 0.f;
-									if (ReadVec2(*cc->array[k].object, "size", ew, eh)
-										&& (ew > 0.f || eh > 0.f)) {
+									if (ReadVec2(*cc->array[k].object, "size", ew, eh) && (ew > 0.f || eh > 0.f)) {
 										totalH += (eh > 0.f) ? eh : ctx.ItemHeight();
 										if (ew > maxW)
 											maxW = ew;
@@ -4913,11 +4929,9 @@ namespace nkentseu {
 								//    valoir zero ou moins, et un zero-sentinelle
 								//    l'aurait alors avalee en silence.
 								if (reserved > 0.f || maxM >= 0.f)
-									NkGuiMenuBarPolicy(
-										ctx,
-										reserved > 0.f ? (band.x + band.w - reserved)
-													  : ctx.menuBarLimit,
-										maxM >= 0.f ? (int32)maxM : -1);
+									NkGuiMenuBarPolicy(ctx,
+													   reserved > 0.f ? (band.x + band.w - reserved) : ctx.menuBarLimit,
+													   maxM >= 0.f ? (int32)maxM : -1);
 							}
 							++rap.menuBars;
 							// Les titres se posent horizontalement, et c'est `menuBarX`
@@ -4941,8 +4955,7 @@ namespace nkentseu {
 								MountBody(ctx, w, state, rap, depth + 1u, false, false, hooks);
 								EndMenu(ctx);
 							}
-							Note(ctx, rap, id, t, ctx.layout.prevItem, depth, true, horizontal,
-								  &ctx.layout.region);
+							Note(ctx, rap, id, t, ctx.layout.prevItem, depth, true, horizontal, &ctx.layout.region);
 							++rap.mounted;
 							return;
 						}
@@ -4966,16 +4979,14 @@ namespace nkentseu {
 							dlC.AddRect(frame, ctx.theme.border, 1.f, ctx.theme.rounding);
 							for (uint32 g = 1; g < 4u; ++g) {
 								const float32 gy = frame.y + frame.h * ((float32)g / 4.f);
-								dlC.AddLine({frame.x + 1.f, gy}, {frame.x + frame.w - 1.f, gy},
-											ctx.theme.border, 1.f);
+								dlC.AddLine({frame.x + 1.f, gy}, {frame.x + frame.w - 1.f, gy}, ctx.theme.border, 1.f);
 							}
 							NkVec2 pts[NkGuiMountHooks::kCurvePointsMax];
 							uint32 nPts = 0u;
-							const bool served =
-								hooks
-								&& hooks->BoundCurve(link.Size() > 0 ? link.CStr() : id.CStr(), pts,
-													 NkGuiMountHooks::kCurvePointsMax, nPts)
-								&& nPts >= 2u;
+							const bool served = hooks &&
+												hooks->BoundCurve(link.Size() > 0 ? link.CStr() : id.CStr(), pts,
+																  NkGuiMountHooks::kCurvePointsMax, nPts) &&
+												nPts >= 2u;
 							if (!served) {
 								// ⚠️ MEME POLITIQUE QU'UNE ZONE `Host` NON SERVIE : on ne
 								//    dessine pas une courbe inventee, on DIT qu'il n'y en a
@@ -4983,10 +4994,8 @@ namespace nkentseu {
 								//    vraie courbe plate — c'est-a-dire un reglage faux qui a
 								//    l'air juste.
 								++rap.curvesWithoutHost;
-								MarkEmptyZone(ctx, frame, link.Size() > 0 ? link.CStr()
-																			: id.CStr());
-								Note(ctx, rap, id, t, frame, depth, false, horizontal,
-									  &ctx.layout.region);
+								MarkEmptyZone(ctx, frame, link.Size() > 0 ? link.CStr() : id.CStr());
+								Note(ctx, rap, id, t, frame, depth, false, horizontal, &ctx.layout.region);
 								++rap.mounted;
 								return;
 							}
@@ -5027,16 +5036,13 @@ namespace nkentseu {
 							bool moves = false;
 							for (uint32 i = 0; i < nPts; ++i) {
 								const float32 radius = 4.f;
-								const NkRect handle{screen[i].x - 6.f, screen[i].y - 6.f, 12.f,
-													 12.f};
+								const NkRect handle{screen[i].x - 6.f, screen[i].y - 6.f, 12.f, 12.f};
 								char key[96];
-								NkGuiFormatCurveKey(key, sizeof(key),
-													   link.Size() > 0 ? link.CStr() : id.CStr(),
-													   i);
+								NkGuiFormatCurveKey(key, sizeof(key), link.Size() > 0 ? link.CStr() : id.CStr(), i);
 								bool hoverP = false, held = false;
 								(void)ctx.ButtonBehavior(ctx.GetId(key), handle,
-														 NkGuiButtonFlags::NK_GuiButtonFlags_None, -1.f, -1.f,
-														 &hoverP, &held);
+														 NkGuiButtonFlags::NK_GuiButtonFlags_None, -1.f, -1.f, &hoverP,
+														 &held);
 								if (held && !rangeNull && hUseful > 0.f) {
 									const NkVec2 g = ctx.PositionGesture();
 									float32 f = 1.f - (g.y - y0) / hUseful;
@@ -5058,26 +5064,22 @@ namespace nkentseu {
 								//    mesure comme a l'oeil. `onAccent` est le blanc que le
 								//    theme destine a ce qui se POSE sur un accent.
 								dlC.AddCircleFilled(screen[i], radius,
-													(held || hoverP) ? ctx.theme.onAccent
-																	  : ctx.theme.accent);
+													(held || hoverP) ? ctx.theme.onAccent : ctx.theme.accent);
 							}
 							if (moves) {
 								++rap.movedCurvePoints;
-								hooks->ModifiedCurve(link.Size() > 0 ? link.CStr() : id.CStr(),
-													  pts, nPts);
+								hooks->ModifiedCurve(link.Size() > 0 ? link.CStr() : id.CStr(), pts, nPts);
 							}
 							// Les etiquettes, en dernier : elles se lisent PAR-DESSUS.
 							if (ctx.font && ctx.font->Valid()) {
 								if (xLab.Size() > 0)
 									dlC.AddText(ctx.font->Face(), ctx.font->TexId(),
-												{frame.x + 6.f,
-												 frame.y + frame.h - 4.f},
-												xLab.CStr(), ctx.theme.textMuted);
+												{frame.x + 6.f, frame.y + frame.h - 4.f}, xLab.CStr(),
+												ctx.theme.textMuted);
 								if (yLab.Size() > 0)
 									dlC.AddText(ctx.font->Face(), ctx.font->TexId(),
-												{frame.x + 6.f,
-												 frame.y + 4.f + ctx.font->Ascent()},
-												yLab.CStr(), ctx.theme.textMuted);
+												{frame.x + 6.f, frame.y + 4.f + ctx.font->Ascent()}, yLab.CStr(),
+												ctx.theme.textMuted);
 							}
 							Note(ctx, rap, id, t, frame, depth, false, horizontal, &ctx.layout.region);
 							++rap.mounted;
@@ -5089,8 +5091,7 @@ namespace nkentseu {
 							// C'est le partage que le refus d'origine demandait : l'hote
 							// sait QUAND et OU, le fichier sait QUOI.
 							NkVec2 pos{0.f, 0.f};
-							const bool opens =
-								hooks && hooks->ContextMenuOpen(id.CStr(), pos);
+							const bool opens = hooks && hooks->ContextMenuOpen(id.CStr(), pos);
 							if (opens)
 								ctx.OpenPopupAt(ctx.GetId(id.CStr()), pos);
 							if (BeginPopupMenu(ctx, id.CStr())) {
@@ -5110,8 +5111,8 @@ namespace nkentseu {
 							//    aucune place dans le flux — le lire donnerait le rectangle
 							//    du widget d'AVANT, c'est-a-dire un releve faux qui a l'air
 							//    juste. Meme piege que `lastItemRect` en 09/14.
-							Note(ctx, rap, id, t, NkRect{pos.x, pos.y, 0.f, 0.f}, depth, true,
-								  horizontal, &ctx.layout.region);
+							Note(ctx, rap, id, t, NkRect{pos.x, pos.y, 0.f, 0.f}, depth, true, horizontal,
+								 &ctx.layout.region);
 							++rap.mounted;
 							return;
 						}
@@ -5136,16 +5137,16 @@ namespace nkentseu {
 							// L'appui est jete ICI COMME AILLEURS : le format n'a pas
 							// d'evenement. Meme manque que `Button`, meme contournement
 							// cote hote (l'identifiant nomme l'action).
-							(void)MenuItem(ctx, lbl.CStr(), shortcut.Size() > 0u ? shortcut.CStr() : nullptr,
-										   active, checked);
+							(void)MenuItem(ctx, lbl.CStr(), shortcut.Size() > 0u ? shortcut.CStr() : nullptr, active,
+										   checked);
 							++rap.elementsMenu;
 							break;
 						}
 						case NkGuiRole::NK_GuiRole_Canvas: {
 							// ── LE RECTANGLE, comme une zone hote ───────────────
 							const NkGuiRelSize relC = NkGuiReadRelativeSize(w, ctx.layout.region);
-							const NkRect zone = ctx.NextItemRect(relC.aW ? relC.w : -1.f,
-																 relC.aH ? relC.h : ctx.ItemHeight() * 8.f);
+							const NkRect zone =
+								ctx.NextItemRect(relC.aW ? relC.w : -1.f, relC.aH ? relC.h : ctx.ItemHeight() * 8.f);
 							if (zone.w <= 0.f || zone.h <= 0.f)
 								break;
 							++rap.canvases;
@@ -5171,9 +5172,8 @@ namespace nkentseu {
 							}
 
 							const NkVec2 mouse = ctx.input.mousePos;
-							const bool insideC = (mouse.x >= zone.x && mouse.x <= zone.x + zone.w
-												  && mouse.y >= zone.y
-												  && mouse.y <= zone.y + zone.h);
+							const bool insideC = (mouse.x >= zone.x && mouse.x <= zone.x + zone.w &&
+												  mouse.y >= zone.y && mouse.y <= zone.y + zone.h);
 
 							// ── LE ZOOM, AU CURSEUR ─────────────────────────────
 							// 🔴 AU CURSEUR, PAS AU CENTRE, ET C'EST TOUT L'INTERET DE
@@ -5189,8 +5189,10 @@ namespace nkentseu {
 								float32 z = view.zoom * (ctx.input.wheel > 0.f ? 1.1f : (1.f / 1.1f));
 								// Bornes : un zoom nul rendrait la transformation non
 								// inversible, et tout clic tomberait a l'infini.
-								if (z < 0.02f) z = 0.02f;
-								if (z > 64.f) z = 64.f;
+								if (z < 0.02f)
+									z = 0.02f;
+								if (z > 64.f)
+									z = 64.f;
 								view.zoom = z;
 								// MUTATION DE BANC, NK_TOILE_MUTATION=centre : le zoom se
 								// fait au CENTRE. C'est la version qu'on ecrit quand on va
@@ -5214,8 +5216,8 @@ namespace nkentseu {
 							// Le milieu parce que le gauche appartient au contenu
 							// (selectionner, tirer une poignee) : le format ne doit pas
 							// se servir avant l'application.
-							if (e && insideC && ctx.input.mouseDown[2]
-								&& (ctx.input.mouseDelta.x != 0.f || ctx.input.mouseDelta.y != 0.f)) {
+							if (e && insideC && ctx.input.mouseDown[2] &&
+								(ctx.input.mouseDelta.x != 0.f || ctx.input.mouseDelta.y != 0.f)) {
 								const float32 z = view.zoom > 0.0001f ? view.zoom : 1.f;
 								view.center.x -= ctx.input.mouseDelta.x / z;
 								view.center.y -= ctx.input.mouseDelta.y / z;
@@ -5276,8 +5278,7 @@ namespace nkentseu {
 							const NkGuiRelSize relH = NkGuiReadRelativeSize(w, ctx.layout.region);
 							NkRect zone;
 							if (inMenu)
-								zone = {ctx.layout.cursor.x, ctx.layout.cursor.y,
-										ctx.layout.region.w, 0.f};
+								zone = {ctx.layout.cursor.x, ctx.layout.cursor.y, ctx.layout.region.w, 0.f};
 							else
 								zone = ctx.NextItemRect(relH.aW ? relH.w : -1.f,
 														relH.aH ? relH.h : ctx.ItemHeight() * 4.f);
@@ -5318,8 +5319,8 @@ namespace nkentseu {
 								// l'hote a chercher. Le nom du noeud est la cle qu'il doit servir.
 								if (ctx.font && ctx.font->Valid()) {
 									const NkString h = NkGText(w, "hint", id.CStr());
-									dl.AddText(ctx.font->Face(), ctx.font->TexId(),
-											   {zone.x + 6.f, zone.y + 4.f}, h.CStr(), ctx.theme.textMuted);
+									dl.AddText(ctx.font->Face(), ctx.font->TexId(), {zone.x + 6.f, zone.y + 4.f},
+											   h.CStr(), ctx.theme.textMuted);
 								}
 							}
 							break;
@@ -5441,11 +5442,10 @@ namespace nkentseu {
 								++rap.missingIcons;
 							} else {
 								const float32 side = ri.h * 0.7f;
-								const NkRect square{ri.x + (ri.h - side) * 0.5f,
-												   ri.y + (ri.h - side) * 0.5f, side, side};
+								const NkRect square{ri.x + (ri.h - side) * 0.5f, ri.y + (ri.h - side) * 0.5f, side,
+													side};
 								const NkGuiIconDraw done =
-									AddIcon(ctx.DL(), *set, set->Find(icon.CStr()), square,
-											ctx.theme.text);
+									AddIcon(ctx.DL(), *set, set->Find(icon.CStr()), square, ctx.theme.text);
 								if (done != NkGuiIconDraw::NK_GuiIconDraw_Glyph)
 									++rap.missingIcons;
 							}
@@ -5530,8 +5530,7 @@ namespace nkentseu {
 				///    de signaler le meme manque, et le jour ou l'une change l'autre
 				///    ment. Le nom est ECRIT parce que c'est celui que l'application doit
 				///    servir : sans lui, l'hote cherche a l'aveugle.
-				static void MarkEmptyZone(NkGuiContext &ctx, const NkRect &r,
-											const char *name) noexcept {
+				static void MarkEmptyZone(NkGuiContext &ctx, const NkRect &r, const char *name) noexcept {
 					NkGuiDrawList &dl = ctx.DL();
 					const NkColor line = ctx.theme.textMuted;
 					dl.AddRect(r, line, 1.f);
@@ -5553,8 +5552,8 @@ namespace nkentseu {
 						// `AddText` prend la LIGNE DE BASE, pas le haut : sans
 						// l'ascendante, le nom sortait par le haut de la fenetre -- la
 						// capture l'a montre coupe en deux.
-						dl.AddText(ctx.font->Face(), ctx.font->TexId(),
-								   {r.x + 6.f, r.y + 4.f + ctx.font->Ascent()}, name, line);
+						dl.AddText(ctx.font->Face(), ctx.font->TexId(), {r.x + 6.f, r.y + 4.f + ctx.font->Ascent()},
+								   name, line);
 				}
 
 				// =====================================================================
@@ -5585,10 +5584,8 @@ namespace nkentseu {
 				///    l'ordre du document VEUT DIRE — mais il ne faut pas confondre les
 				///    deux affirmations, et la premiere version de ce commentaire les
 				///    confondait.
-				static bool PlaceByDocking(const NkGuiMountState &state,
-											  const NkArchiveNode *cd, const NkRect &zone,
-											  NkVector<NkRect> &out,
-											  NkGuiMountReport &rap) noexcept {
+				static bool PlaceByDocking(const NkGuiMountState &state, const NkArchiveNode *cd, const NkRect &zone,
+										   NkVector<NkRect> &out, NkGuiMountReport &rap) noexcept {
 					if (!cd || !state.ActiveLayout())
 						return false;
 					out.Clear();
@@ -5603,8 +5600,7 @@ namespace nkentseu {
 						NkGuiSide side = NkGuiSide::NK_GuiSide_Center;
 						float32 frac = 0.f;
 						NkRect r{0.f, 0.f, 0.f, 0.f};
-						if (state.Docking(name.CStr(), side, frac)
-							&& side != NkGuiSide::NK_GuiSide_Center) {
+						if (state.Docking(name.CStr(), side, frac) && side != NkGuiSide::NK_GuiSide_Center) {
 							float32 d = 0.f;
 							switch (side) {
 								case NkGuiSide::NK_GuiSide_Left:
@@ -5666,9 +5662,7 @@ namespace nkentseu {
 								// Le DERNIER centre absorbe l'arrondi jusqu'au bord : des
 								// divisions flottantes ne retombent pas sur le pixel, et un
 								// dock qui laisse une bande noire n'est pas un dock.
-								const float32 width = (place == nCenters)
-														 ? (rest.x + rest.w - x)
-														 : part;
+								const float32 width = (place == nCenters) ? (rest.x + rest.w - x) : part;
 								out[seen] = {x, rest.y, width, rest.h};
 								x += width;
 							}
@@ -5694,8 +5688,7 @@ namespace nkentseu {
 				///    C'est elle qui sait avancer le curseur en X dans une `HBox` et en
 				///    Y ailleurs — le seul endroit du fichier qui connaisse l'axe du
 				///    flux courant.
-				static bool FlowSize(NkGuiContext &ctx, const NkArchive &w,
-										 NkRect &out) noexcept {
+				static bool FlowSize(NkGuiContext &ctx, const NkArchive &w, NkRect &out) noexcept {
 					if (NkGuiFlowSizeIgnored())
 						return false; // mutation de banc : le defaut, a la demande
 					float32 sW = 0.f, sH = 0.f;
@@ -5703,8 +5696,7 @@ namespace nkentseu {
 						return false;
 					if (sW <= 0.f && sH <= 0.f)
 						return false; // `size = (0, 0)` ne contraint rien
-					out = ctx.NextItemRect(sW > 0.f ? sW : -1.f,
-										   sH > 0.f ? sH : ctx.ItemHeight());
+					out = ctx.NextItemRect(sW > 0.f ? sW : -1.f, sH > 0.f ? sH : ctx.ItemHeight());
 					return true;
 				}
 
@@ -5718,10 +5710,8 @@ namespace nkentseu {
 				///    `NextItemRect` a avance le curseur : c'est ce qui fait que le frere
 				///    suivant part SOUS ce conteneur et non par-dessus.
 				template <typename F>
-				static bool MountInSize(NkGuiContext &ctx, const NkArchive &w,
-											 const NkGuiPlacement &pl,
-											 NkGuiMountReport &rap, NkRect &rOut,
-											 F body) noexcept {
+				static bool MountInSize(NkGuiContext &ctx, const NkArchive &w, const NkGuiPlacement &pl,
+										NkGuiMountReport &rap, NkRect &rOut, F body) noexcept {
 					if (pl.pose)
 						return false;
 					NkRect r;
@@ -5775,13 +5765,12 @@ namespace nkentseu {
 				///    aux yeux sur une photo -- donc qui passerait tous les bancs et
 				///    aucune relecture. L'image est CONTENUE et centree.
 				static void PaintImage(NkGuiContext &ctx, const NkString &name, const NkRect &r,
-										 NkGuiMountReport &rap) noexcept {
+									   NkGuiMountReport &rap) noexcept {
 					if (r.w <= 0.f || r.h <= 0.f)
 						return;
 					uint32 tex = 0;
 					NkVec2 size{0.f, 0.f};
-					if (!NkGuiResolveImage(name.CStr(), tex, size) || size.x <= 0.f
-						|| size.y <= 0.f) {
+					if (!NkGuiResolveImage(name.CStr(), tex, size) || size.x <= 0.f || size.y <= 0.f) {
 						++rap.unresolvedImages;
 						++rap.unhonoredAttributes;
 						NkGuiDrawList &dl = ctx.DL();
@@ -5807,14 +5796,12 @@ namespace nkentseu {
 					const float32 w = kStretched ? r.w : size.x * f;
 					const float32 h = kStretched ? r.h : size.y * f;
 					const NkRect dst{r.x + (r.w - w) * 0.5f, r.y + (r.h - h) * 0.5f, w, h};
-					ctx.DL().AddImage(tex, dst, NkVec2(0.f, 0.f), NkVec2(1.f, 1.f),
-									  NkColor(255, 255, 255, 255));
+					ctx.DL().AddImage(tex, dst, NkVec2(0.f, 0.f), NkVec2(1.f, 1.f), NkColor(255, 255, 255, 255));
 					++rap.paintedImages;
 				}
 
 				/// `pos = (120, 80)` est un JETON NU : deux nombres entre parentheses.
-				static bool ReadVec2(const NkArchive &b, const char *key, float32 &x,
-									 float32 &y) noexcept {
+				static bool ReadVec2(const NkArchive &b, const char *key, float32 &x, float32 &y) noexcept {
 					const NkArchiveNode *n = b.FindNode(NkStringView(key));
 					if (!n)
 						return false;
@@ -5849,8 +5836,7 @@ namespace nkentseu {
 				///    l'ecran. On monte donc par puissances de dix jusqu'a ce qu'un pas
 				///    fasse au moins huit pixels : la grille garde toujours une densite
 				///    lisible, quel que soit le cadrage.
-				static void PaintGrid(NkGuiContext &ctx, const NkRect &r,
-										  const NkGuiView &view) noexcept {
+				static void PaintGrid(NkGuiContext &ctx, const NkRect &r, const NkGuiView &view) noexcept {
 					const float32 z = view.zoom > 0.0001f ? view.zoom : 1.f;
 					float32 step = 10.f;
 					while (step * z < 8.f)
@@ -5890,17 +5876,16 @@ namespace nkentseu {
 				///    molette, et le focus clavier. La manette, le tactile, la fenetre et
 				///    les customs attendent leur acheminement -- et
 				///    `NkGuiEventHasSources()` continue de le dire.
-				// (28/12/2026) ExposeWidget, et non Expose : X11/X.h definit la macro `Expose` (un numero d'evenement), qui
-				// cassait cette declaration sous Linux des que la fenetre etait incluse avant le monteur.
+				// (28/12/2026) ExposeWidget, et non Expose : X11/X.h definit la macro `Expose` (un numero d'evenement),
+				// qui cassait cette declaration sous Linux des que la fenetre etait incluse avant le monteur.
 				static void ExposeWidget(NkGuiContext &ctx, NkGuiMountReport &rap, const NkString &id,
-										  const NkRect &r) noexcept {
+										 const NkRect &r) noexcept {
 					NkGuiListeners *tab = NkGuiListenersSet();
 					if (!tab || !tab->HasListeners() || id.Empty() || r.w <= 0.f || r.h <= 0.f)
 						return;
 					const NkGuiInput &in = ctx.input;
 					const NkVec2 p = in.mousePos;
-					const bool inside = (p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y
-										 && p.y <= r.y + r.h);
+					const bool inside = (p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h);
 					// ⚠️ LE SURVOL DE L'IMAGE PRECEDENTE VIENT DE LA TABLE, PAS DE LA
 					//    SOURIS -- et la premiere version s'y est trompee. `NewFrame`
 					//    consomme `mousePosPrev` puis l'ECRASE avec la position courante :
@@ -5986,9 +5971,9 @@ namespace nkentseu {
 				///    changes d'un seul coup. Un parametre ajoute avec une valeur par
 				///    defaut aurait compile en laissant la plupart des sites muets -- la
 				///    forme exacte de « declarer n'est pas livrer ».
-				static void Note(NkGuiContext &ctx, NkGuiMountReport &rap, const NkString &id,
-								  NkStringView role, const NkRect &r, uint32 depth, bool container,
-								  bool axisHorizontal, const NkRect *region = nullptr) noexcept {
+				static void Note(NkGuiContext &ctx, NkGuiMountReport &rap, const NkString &id, NkStringView role,
+								 const NkRect &r, uint32 depth, bool container, bool axisHorizontal,
+								 const NkRect *region = nullptr) noexcept {
 					// ═══════════════════════════════════════════════════════
 					//  🔴 L'IDENTIFIANT DU DOCUMENT DEVIENT LA CLE DU RELEVE
 					// ═══════════════════════════════════════════════════════
@@ -6028,8 +6013,8 @@ namespace nkentseu {
 					it.horizontalAxis = axisHorizontal;
 					// Un demi-pixel de tolerance : les rectangles sont en flottants et un
 					// bord qui touche exactement n'est pas un debordement.
-					if (region && (r.x + r.w > region->x + region->w + 0.5f
-						   || r.y + r.h > region->y + region->h + 0.5f)) {
+					if (region &&
+						(r.x + r.w > region->x + region->w + 0.5f || r.y + r.h > region->y + region->h + 0.5f)) {
 						++rap.overflows;
 						it.overflows = true;
 					}
@@ -6042,12 +6027,14 @@ namespace nkentseu {
 						dst[i] = s.Data()[i];
 					dst[i] = '\0';
 				}
-
 		};
 
 	} // namespace nkgui
 } // namespace nkentseu
 
 // =============================================================================
-// Copyright (c) 2024-2026 Rihen. Tous droits reserves.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
+
+#endif // __NKENTSEU_NKGUI_NKGUIMONTEUR_H__

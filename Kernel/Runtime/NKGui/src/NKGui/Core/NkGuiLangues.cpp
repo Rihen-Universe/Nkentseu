@@ -1,7 +1,10 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // -----------------------------------------------------------------------------
 // @File    NkGuiLangues.cpp
 // @Brief   Le mecanisme multilingue : recherche par cle, a chaud, sans fichier.
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // @License Proprietary - All Rights Reserved (see LICENSE)
 //
 // Origine : `NKCode/Shell/NkI18n.h`. Repris le 27/09, moins la lecture de
@@ -72,8 +75,8 @@ namespace nkentseu {
 		const char *const *NkGuiLanguageNames() noexcept {
 			// Chaque langue dans SA propre langue : c'est ainsi qu'un utilisateur
 			// retrouve la sienne dans une liste qu'il ne sait pas lire.
-			static const char *n[kNkGuiLanguages] = {"Français", "English",  "Español", "Português",
-												   "Deutsch",  "Italiano", "Русский", "Ghɔmáláʼ"};
+			static const char *n[kNkGuiLanguages] = {"Français", "English",	 "Español", "Português",
+													 "Deutsch",	 "Italiano", "Русский", "Ghɔmáláʼ"};
 			return n;
 		}
 
@@ -257,5 +260,6 @@ namespace nkentseu {
 } // namespace nkentseu
 
 // =============================================================================
-// Copyright (c) 2024-2026 Rihen. Tous droits reserves.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================

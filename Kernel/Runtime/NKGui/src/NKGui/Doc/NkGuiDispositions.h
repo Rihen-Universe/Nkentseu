@@ -1,7 +1,13 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKGUI_NKGUIDISPOSITIONS_H__
+#define __NKENTSEU_NKGUI_NKGUIDISPOSITIONS_H__
 // -----------------------------------------------------------------------------
 // @File    NkGuiDispositions.h
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
 
@@ -40,7 +46,7 @@ namespace nkentseu {
 		 * @brief Un panneau et la place qu'il demande.
 		 */
 		struct NkGuiDocking {
-				NkString panel;  ///< le nom que l'hôte connaît
+				NkString panel; ///< le nom que l'hôte connaît
 				NkGuiSide side = NkGuiSide::NK_GuiSide_Center;
 				/// La fraction de la zone parente, entre 0 et 1. ⚠️ ABSENTE pour
 				/// `center` : le centre prend ce qui reste, il ne se dimensionne
@@ -95,8 +101,7 @@ namespace nkentseu {
 				 * @return Vrai sans côté inconnu, fraction hors de [0,1] ni centre multiple.
 				 */
 				bool Own() const noexcept {
-					return unknownSides == 0u && fractionsOutOfBounds == 0u
-						   && multipleCenters == 0u;
+					return unknownSides == 0u && fractionsOutOfBounds == 0u && multipleCenters == 0u;
 				}
 		};
 
@@ -112,8 +117,7 @@ namespace nkentseu {
 		 * @param rap Le rapport, complété des comptes et des refus nommés.
 		 * @return Vrai si au moins une section `layout` a été lue ; faux sans corps de document ou sans section.
 		 */
-		bool NkGuiReadLayouts(const NkArchive &doc, NkVector<NkGuiLayoutRule> &out,
-								   NkGuiLayoutsReport &rap) noexcept;
+		bool NkGuiReadLayouts(const NkArchive &doc, NkVector<NkGuiLayoutRule> &out, NkGuiLayoutsReport &rap) noexcept;
 
 		/**
 		 * @fn NkGuiSideName
@@ -128,3 +132,5 @@ namespace nkentseu {
 } // namespace nkentseu
 
 #include "NKGui/Doc/NkGuiDispositions.inl"
+
+#endif // __NKENTSEU_NKGUI_NKGUIDISPOSITIONS_H__

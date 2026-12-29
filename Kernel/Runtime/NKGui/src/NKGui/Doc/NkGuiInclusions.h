@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKGUI_NKGUIINCLUSIONS_H__
+#define __NKENTSEU_NKGUI_NKGUIINCLUSIONS_H__
 
 /**
  * @file NkGuiInclusions.h
@@ -23,13 +28,13 @@ namespace nkentseu {
 		 * @brief Ce que la résolution a fait, et ce qu'elle a REFUSÉ de faire.
 		 */
 		struct NkGuiIncludesReport {
-				uint32 resolved = 0;	 ///< documents inclus avec succès
-				uint32 missing = 0; ///< le fichier n'existe pas ou est vide
-				uint32 unreadable = 0;	 ///< le fichier existe et ne s'analyse pas
-				uint32 cycles = 0;		 ///< a inclut b qui inclut a
-				uint32 unresolved = 0;	 ///< `include` rencontré sans dossier de base
-				uint32 broughtSections = 0; ///< sections ajoutées au document
-				NkVector<NkString> rejected;	  ///< chaque refus, nommé
+				uint32 resolved = 0;		 ///< documents inclus avec succès
+				uint32 missing = 0;			 ///< le fichier n'existe pas ou est vide
+				uint32 unreadable = 0;		 ///< le fichier existe et ne s'analyse pas
+				uint32 cycles = 0;			 ///< a inclut b qui inclut a
+				uint32 unresolved = 0;		 ///< `include` rencontré sans dossier de base
+				uint32 broughtSections = 0;	 ///< sections ajoutées au document
+				NkVector<NkString> rejected; ///< chaque refus, nommé
 
 				/**
 				 * @fn Own
@@ -37,8 +42,7 @@ namespace nkentseu {
 				 * @return Vrai sans fichier introuvable, illisible, cycle ni `include` non résolu.
 				 */
 				bool Own() const noexcept {
-					return missing == 0u && unreadable == 0u && cycles == 0u
-						   && unresolved == 0u;
+					return missing == 0u && unreadable == 0u && cycles == 0u && unresolved == 0u;
 				}
 		};
 
@@ -89,8 +93,7 @@ namespace nkentseu {
 			/// (commençant par `/`, `\` ou `X:`) est rendu tel quel.
 			inline NkString NkGIJoin(const NkString &folder, const NkString &relative) noexcept {
 				const char *r = relative.CStr();
-				const bool absolute = (r[0] == '/' || r[0] == '\\')
-									|| (relative.Size() > 1u && r[1] == ':');
+				const bool absolute = (r[0] == '/' || r[0] == '\\') || (relative.Size() > 1u && r[1] == ':');
 				if (absolute || folder.Size() == 0u)
 					return relative;
 				NkString out = folder;
@@ -111,10 +114,11 @@ namespace nkentseu {
 		 * @param rap          ce qui a été fait, et ce qui a été refusé.
 		 * @return `true` si rien n'a été refusé.
 		 */
-		inline bool NkGuiResolveIncludes(NkArchive &doc, const char *folderBase,
-											NkGuiIncludesReport &rap) noexcept;
+		inline bool NkGuiResolveIncludes(NkArchive &doc, const char *folderBase, NkGuiIncludesReport &rap) noexcept;
 
 	} // namespace nkgui
 } // namespace nkentseu
 
 #include "NkGuiInclusions.inl"
+
+#endif // __NKENTSEU_NKGUI_NKGUIINCLUSIONS_H__

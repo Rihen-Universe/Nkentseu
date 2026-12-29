@@ -1,4 +1,10 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKGUI_NKGUIINTROSPECT_H__
+#define __NKENTSEU_NKGUI_NKGUIINTROSPECT_H__
 // -----------------------------------------------------------------------------
 // @File    NkGuiIntrospect.h
 // @License Proprietary - All Rights Reserved (see LICENSE)
@@ -32,35 +38,35 @@ namespace nkentseu {
 		 */
 		enum class NkGuiNature : uint8 {
 			NK_GuiNature_Unknown = 0,
-			NK_GuiNature_Window,	///< Begin/End (fenetre flottante ou ancree)
-			NK_GuiNature_Panel,	///< BeginPanel/BeginChild (zone titree)
-			NK_GuiNature_Menu_Bar, ///< BeginMenuBar
-			NK_GuiNature_Menu,		///< BeginMenu (titre de barre OU sous-menu)
+			NK_GuiNature_Window,	 ///< Begin/End (fenetre flottante ou ancree)
+			NK_GuiNature_Panel,		 ///< BeginPanel/BeginChild (zone titree)
+			NK_GuiNature_Menu_Bar,	 ///< BeginMenuBar
+			NK_GuiNature_Menu,		 ///< BeginMenu (titre de barre OU sous-menu)
 			NK_GuiNature_Menu_Entry, ///< MenuItem
 			NK_GuiNature_Separator,
 			NK_GuiNature_Button,
-			NK_GuiNature_Checkbox,	 ///< Checkbox / tri-etat
-			NK_GuiNature_Text,	 ///< Text (libelle non interactif)
-			NK_GuiNature_Element, ///< Selectable (ligne de liste, item d'arbre)
+			NK_GuiNature_Checkbox, ///< Checkbox / tri-etat
+			NK_GuiNature_Text,	   ///< Text (libelle non interactif)
+			NK_GuiNature_Element,  ///< Selectable (ligne de liste, item d'arbre)
 			NK_GuiNature_Tab,
-			NK_GuiNature_Field,   ///< saisie texte
+			NK_GuiNature_Field, ///< saisie texte
 			NK_GuiNature_Setting,
 			NK_GuiNature_Region,  ///< zone CALCULEE par l'application (region d'un panneau hote,
-					 ///< aire de dessin) : un vrai rectangle, mais pas un widget
+								  ///< aire de dessin) : un vrai rectangle, mais pas un widget
 			NK_GuiNature_Section, ///< CollapsingHeader (en-tete repliable) -- ajoute le 29/08,
-					 ///< le jour ou l'inspecteur a eu besoin de prouver ses
-					 ///< sections ouvertes : la regle « trois lignes le jour ou un
-					 ///< chantier en a besoin », appliquee
-			NK_GuiNature_Measure,  ///< ⚠️ QUATRE NOMBRES QUI NE SONT PAS UNE GEOMETRIE (zoom,
-					 ///< deplacement, compte...). Une application publie parfois un
-					 ///< etat interne dans le releve parce qu'aucun banc ne peut
-					 ///< l'atteindre autrement — le cas mesure est `canvas.vue`, qui
-					 ///< portait zoom/panX/panY/selection dans un `NkRect`. Sans cette
-					 ///< nature, `NkGuiRecord` jugerait ces nombres comme une
-					 ///< geometrie et crierait « vide » sur un zoom de 1 et un
-					 ///< deplacement nul. **Une fausse alerte dans un instrument coute
-					 ///< plus cher que pas d'alerte du tout** : elle apprend a ne plus
-					 ///< le lire.
+								  ///< le jour ou l'inspecteur a eu besoin de prouver ses
+								  ///< sections ouvertes : la regle « trois lignes le jour ou un
+								  ///< chantier en a besoin », appliquee
+			NK_GuiNature_Measure, ///< ⚠️ QUATRE NOMBRES QUI NE SONT PAS UNE GEOMETRIE (zoom,
+								  ///< deplacement, compte...). Une application publie parfois un
+								  ///< etat interne dans le releve parce qu'aucun banc ne peut
+								  ///< l'atteindre autrement — le cas mesure est `canvas.vue`, qui
+								  ///< portait zoom/panX/panY/selection dans un `NkRect`. Sans cette
+								  ///< nature, `NkGuiRecord` jugerait ces nombres comme une
+								  ///< geometrie et crierait « vide » sur un zoom de 1 et un
+								  ///< deplacement nul. **Une fausse alerte dans un instrument coute
+								  ///< plus cher que pas d'alerte du tout** : elle apprend a ne plus
+								  ///< le lire.
 			NK_GuiNature_Count
 		};
 
@@ -75,16 +81,16 @@ namespace nkentseu {
 		 */
 		enum : uint16 {
 			NK_GUI_STATE_NONE = 0,
-			NK_GUI_STATE_DISABLED = 1u << 0,	  ///< non interactif (exige par le critere C3)
-			NK_GUI_STATE_CHECKED = 1u << 1,	  ///< coche visible (exige par le critere C3)
-			NK_GUI_STATE_SELECTED = 1u << 2,  ///< selectionne (liste, onglet)
-			NK_GUI_STATE_HOVERED = 1u << 3,	  ///< sous le pointeur, occlusion resolue
-			NK_GUI_STATE_PRESSED = 1u << 4,	  ///< maintenu
-			NK_GUI_STATE_OPEN = 1u << 5,	  ///< menu deroule, noeud deplie — etat INTERMEDIAIRE (C4)
-			NK_GUI_STATE_COLLAPSED = 1u << 6,	  ///< a du contenu, ferme
-			NK_GUI_STATE_MIXED = 1u << 7,	 ///< tri-etat indetermine
-			NK_GUI_STATE_OUT_OF_VIEW = 1u << 8,	 ///< pose hors de la vue -> invisible (C2)
-			NK_GUI_STATE_EMPTY = 1u << 9,		 ///< rectangle degenere (w<=0 ou h<=0) (C2)
+			NK_GUI_STATE_DISABLED = 1u << 0,	///< non interactif (exige par le critere C3)
+			NK_GUI_STATE_CHECKED = 1u << 1,		///< coche visible (exige par le critere C3)
+			NK_GUI_STATE_SELECTED = 1u << 2,	///< selectionne (liste, onglet)
+			NK_GUI_STATE_HOVERED = 1u << 3,		///< sous le pointeur, occlusion resolue
+			NK_GUI_STATE_PRESSED = 1u << 4,		///< maintenu
+			NK_GUI_STATE_OPEN = 1u << 5,		///< menu deroule, noeud deplie — etat INTERMEDIAIRE (C4)
+			NK_GUI_STATE_COLLAPSED = 1u << 6,	///< a du contenu, ferme
+			NK_GUI_STATE_MIXED = 1u << 7,		///< tri-etat indetermine
+			NK_GUI_STATE_OUT_OF_VIEW = 1u << 8, ///< pose hors de la vue -> invisible (C2)
+			NK_GUI_STATE_EMPTY = 1u << 9,		///< rectangle degenere (w<=0 ou h<=0) (C2)
 			NK_GUI_STATE_COUNT = 10
 		};
 
@@ -189,7 +195,7 @@ namespace nkentseu {
 		 * @note Sans frais quand l'introspection est éteinte : un test de booléen.
 		 */
 		NKENTSEU_NKGUI_API void NkGuiRecord(NkGuiContext &ctx, NkGuiNature nature, NkGuiId id, const char *label,
-										   const NkRect &rect, uint16 states, const char *annex = nullptr) noexcept;
+											const NkRect &rect, uint16 states, const char *annex = nullptr) noexcept;
 
 		/**
 		 * @fn NkGuiRecordMeasure
@@ -205,8 +211,8 @@ namespace nkentseu {
 		 * @param c Troisième nombre.
 		 * @param d Quatrième nombre.
 		 */
-		NKENTSEU_NKGUI_API void NkGuiRecordMeasure(NkGuiContext &ctx, const char *key, float32 a, float32 b,
-												 float32 c, float32 d) noexcept;
+		NKENTSEU_NKGUI_API void NkGuiRecordMeasure(NkGuiContext &ctx, const char *key, float32 a, float32 b, float32 c,
+												   float32 d) noexcept;
 
 		/**
 		 * @fn NkGuiIntrospectCler
@@ -232,8 +238,7 @@ namespace nkentseu {
 		 * @param key La clé cherchée, comparée exactement.
 		 * @return La note, ou nul si aucune ne porte cette clé.
 		 */
-		NKENTSEU_NKGUI_API const NkGuiNote *NkGuiIntrospectFindKey(const NkGuiContext &ctx,
-																	  const char *key) noexcept;
+		NKENTSEU_NKGUI_API const NkGuiNote *NkGuiIntrospectFindKey(const NkGuiContext &ctx, const char *key) noexcept;
 
 		// ── Lecture (apres EndFrame) ──────────────────────────────────────────
 		/**
@@ -257,8 +262,9 @@ namespace nkentseu {
 		 * @param nature La nature exigée ; NkGuiNature::NK_GuiNature_Count : toute nature.
 		 * @return La première note trouvée, ou nul si aucun contrôle de ce nom ne s'est soumis.
 		 */
-		NKENTSEU_NKGUI_API const NkGuiNote *NkGuiIntrospectFind(const NkGuiContext &ctx, const char *label,
-																   NkGuiNature nature = NkGuiNature::NK_GuiNature_Count) noexcept;
+		NKENTSEU_NKGUI_API const NkGuiNote *
+		NkGuiIntrospectFind(const NkGuiContext &ctx, const char *label,
+							NkGuiNature nature = NkGuiNature::NK_GuiNature_Count) noexcept;
 
 		// ── Rendu texte ───────────────────────────────────────────────────────
 		/**
@@ -304,7 +310,9 @@ namespace nkentseu {
 		 *         changé.
 		 */
 		NKENTSEU_NKGUI_API bool NkGuiIntrospectWrite(const NkGuiContext &ctx, const char *path,
-													  bool always = false) noexcept;
+													 bool always = false) noexcept;
 
 	} // namespace nkgui
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKGUI_NKGUIINTROSPECT_H__

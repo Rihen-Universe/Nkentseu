@@ -1,7 +1,10 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
 // -----------------------------------------------------------------------------
 // @File    NkGuiEcouteurs.h
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
 
@@ -18,8 +21,8 @@
 
 #include "NKContainers/String/NkString.h"
 #include "NKCore/NkTypes.h"
-#include "NKGui/Core/NkGuiInput.h" // NkGuiKey
-#include "NKGui/Core/NkGuiTypes.h" // NkVec2, NkRect
+#include "NKGui/Core/NkGuiInput.h"	   // NkGuiKey
+#include "NKGui/Core/NkGuiTypes.h"	   // NkVec2, NkRect
 #include "NKGui/Doc/NkGuiEvenements.h" // LE vocabulaire : NkGuiEvent
 
 namespace nkentseu {
@@ -50,9 +53,9 @@ namespace nkentseu {
 				/// Bouge : le deplacement depuis l'image d'avant.
 				/// Wheel : (wheelH, wheel) -- l'horizontale en x, la verticale en y.
 				NkVec2 delta{0.f, 0.f};
-				int32 button = -1;					///< 0=gauche 1=droit 2=milieu ; -1 = aucun
-				NkGuiKey key = NkGuiKey::NK_GuiKey_Count;	///< `Count` = aucune
-				uint32 codePoint = 0;				///< saisie de texte, pas une touche
+				int32 button = -1;						  ///< 0=gauche 1=droit 2=milieu ; -1 = aucun
+				NkGuiKey key = NkGuiKey::NK_GuiKey_Count; ///< `Count` = aucune
+				uint32 codePoint = 0;					  ///< saisie de texte, pas une touche
 				bool ctrl = false;
 				bool shift = false;
 				bool alt = false;
@@ -303,6 +306,7 @@ namespace nkentseu {
 						/// a l'autre.
 						bool prevHovered = false;
 				};
+
 				Entry mTable[kMax];
 				uint32 mNb = 0;
 		};
@@ -328,5 +332,6 @@ namespace nkentseu {
 #endif // __NKENTSEU_NKGUI_DOC_NKGUIECOUTEURS_H__
 
 // =============================================================================
-// Copyright (c) 2024-2026 Rihen. Tous droits reserves.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================

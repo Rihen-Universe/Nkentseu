@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkGuiIntrospect.cpp — le releve : ce que NKGui vient de dessiner.
 // Critere d'acceptation : Kernel/Runtime/NKGui/INTROSPECTION.md
@@ -38,14 +40,12 @@ namespace nkentseu {
 			}
 
 			const char *const kStateNames[NK_GUI_STATE_COUNT] = {
-				"grise", "coche", "selectionne", "survole", "enfonce",
-				"ouvert", "replie", "mixte", "hors-vue", "vide",
+				"grise", "coche", "selectionne", "survole", "enfonce", "ouvert", "replie", "mixte", "hors-vue", "vide",
 			};
 
 			const char *const kNatureNames[static_cast<int32>(NkGuiNature::NK_GuiNature_Count)] = {
-				"inconnu", "fenetre", "panneau", "barre-menus", "menu", "entree",
-				"separateur", "bouton", "case", "texte", "element", "onglet",
-				"champ", "reglage", "region", "section", "mesure",
+				"inconnu", "fenetre", "panneau", "barre-menus", "menu",	   "entree", "separateur", "bouton", "case",
+				"texte",   "element", "onglet",	 "champ",		"reglage", "region", "section",	   "mesure",
 			};
 
 		} // namespace
@@ -63,7 +63,7 @@ namespace nkentseu {
 		}
 
 		void NkGuiRecord(NkGuiContext &ctx, NkGuiNature nature, NkGuiId id, const char *label, const NkRect &rect,
-						uint16 states, const char *annex) noexcept {
+						 uint16 states, const char *annex) noexcept {
 			if (!ctx.introspect.active)
 				return; // C5 : eteint = rien d'observable, un test de booleen
 			if (static_cast<int32>(ctx.introspect.notes.Size()) >= NkGuiIntrospect::Max) {
@@ -109,11 +109,11 @@ namespace nkentseu {
 		}
 
 		void NkGuiRecordMeasure(NkGuiContext &ctx, const char *key, float32 a, float32 b, float32 c,
-							  float32 d) noexcept {
+								float32 d) noexcept {
 			if (!ctx.introspect.active)
 				return;
 			NkGuiRecord(ctx, NkGuiNature::NK_GuiNature_Measure, NkGuiHashStr(key ? key : ""), key, {a, b, c, d},
-					   NK_GUI_STATE_NONE);
+						NK_GUI_STATE_NONE);
 			NkGuiIntrospectCler(ctx, key);
 		}
 
@@ -142,8 +142,7 @@ namespace nkentseu {
 			return count > 0 ? &ctx.introspect.notes[0] : nullptr;
 		}
 
-		const NkGuiNote *NkGuiIntrospectFind(const NkGuiContext &ctx, const char *label,
-												NkGuiNature nature) noexcept {
+		const NkGuiNote *NkGuiIntrospectFind(const NkGuiContext &ctx, const char *label, NkGuiNature nature) noexcept {
 			if (!label)
 				return nullptr;
 			const int32 n = static_cast<int32>(ctx.introspect.notes.Size());

@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
 // NkGuiNavigation.cpp
 // =============================================================================
@@ -5,8 +6,9 @@
 //   La navigation au focus, sur le releve de l'introspection. Voir
 //   NkGuiNavigation.h.
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// Copyright: (c) 2024-2026 Rihen. Tous droits reserves.
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 #include "NKGui/Core/NkGuiNavigation.h"
@@ -124,11 +126,24 @@ namespace nkentseu {
 					float32 through = 0.f;
 
 					switch (direction) {
-						case NkGuiNavDirection::NK_GuiNavDirection_Down:    axis = dy;  through = dx; break;
-						case NkGuiNavDirection::NK_GuiNavDirection_Up:   axis = -dy; through = dx; break;
-						case NkGuiNavDirection::NK_GuiNavDirection_Right: axis = dx;  through = dy; break;
-						case NkGuiNavDirection::NK_GuiNavDirection_Left: axis = -dx; through = dy; break;
-						default:                        break;
+						case NkGuiNavDirection::NK_GuiNavDirection_Down:
+							axis = dy;
+							through = dx;
+							break;
+						case NkGuiNavDirection::NK_GuiNavDirection_Up:
+							axis = -dy;
+							through = dx;
+							break;
+						case NkGuiNavDirection::NK_GuiNavDirection_Right:
+							axis = dx;
+							through = dy;
+							break;
+						case NkGuiNavDirection::NK_GuiNavDirection_Left:
+							axis = -dx;
+							through = dy;
+							break;
+						default:
+							break;
 					}
 
 					if (axis <= 1.f) {

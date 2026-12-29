@@ -1,9 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkGuiFont.cpp — chargement police + atlas (Phase 3).
 // =============================================================================
 #include "NKGui/Core/NkGuiFont.h"
-#include "NKPlatform/NkEnv.h" // (21/10) env::GetEnvVar : la contre-epreuve des cadres
+#include "NKPlatform/NkEnv.h"	  // (21/10) env::GetEnvVar : la contre-epreuve des cadres
 #include "NKCore/Text/NkOutput.h" // (26/10) NkPrintfOutput, pas printf (garde std)
 #include <cstdio>
 #include <cstring>
@@ -179,7 +181,8 @@ namespace nkentseu {
 				if (NkIsIdeogram((uint32)c) && !face->FindGlyphNoFallback(c)) {
 					f->cjkRequest = true;
 					if (env::GetEnvVar("NK_TRACE_POLICE"))
-						NkPrintfOutput("[police] ideogramme U+%04X demande : l'atlas se refait a l'image suivante\n", (unsigned)c);
+						NkPrintfOutput("[police] ideogramme U+%04X demande : l'atlas se refait a l'image suivante\n",
+									   (unsigned)c);
 					return;
 				}
 			}
@@ -204,13 +207,13 @@ namespace nkentseu {
 					continue;
 				const uint32 tex = f->texId;
 				const bool ok = f->fromFile ? f->LoadFromFile(f->pathLoaded, f->sizeLoaded, f->externalFallbacks)
-												 : f->LoadEmbedded(f->idLoaded, f->sizeLoaded, f->externalFallbacks);
+											: f->LoadEmbedded(f->idLoaded, f->sizeLoaded, f->externalFallbacks);
 				f->texId = tex;
 				if (ok && upload)
 					(void)upload(f->texId, f->pixels, f->atlasW, f->atlasH, user);
 				if (env::GetEnvVar("NK_TRACE_POLICE"))
-					NkPrintfOutput("[police] atlas refait avec les ideogrammes : %d x %d (%s)\n", (int)f->atlasW, (int)f->atlasH,
-								ok ? "ok" : "ECHEC");
+					NkPrintfOutput("[police] atlas refait avec les ideogrammes : %d x %d (%s)\n", (int)f->atlasW,
+								   (int)f->atlasH, ok ? "ok" : "ECHEC");
 				++n;
 			}
 
@@ -261,8 +264,8 @@ namespace nkentseu {
 					frames.glyphRanges = kFrames;
 					frames.mergeMode = true;
 					asTheFace(frames);
-					(void)NkFontEmbedded::AddToAtlas(atlas, NkEmbeddedFontId::NK_EmbeddedFontId_DejaVu_Sans_Mono, sizePx > 0.f ? sizePx : 16.f,
-													 &frames);
+					(void)NkFontEmbedded::AddToAtlas(atlas, NkEmbeddedFontId::NK_EmbeddedFontId_DejaVu_Sans_Mono,
+													 sizePx > 0.f ? sizePx : 16.f, &frames);
 				}
 			}
 
@@ -333,7 +336,9 @@ namespace nkentseu {
 			atlas.GetTexDataAsAlpha8(&pixels, &atlasW, &atlasH, &bpp);
 			dirty = (pixels != nullptr && atlasW > 0 && atlasH > 0);
 			if (std::getenv("NK_TRACE_POLICE"))
-				std::printf("[police] atlas %d x %d apres fusion (sans ideogrammes il tient en quelques centaines de px de cote ; avec, plusieurs milliers)\n", (int)atlasW, (int)atlasH);
+				std::printf("[police] atlas %d x %d apres fusion (sans ideogrammes il tient en quelques centaines de "
+							"px de cote ; avec, plusieurs milliers)\n",
+							(int)atlasW, (int)atlasH);
 			return dirty;
 		}
 

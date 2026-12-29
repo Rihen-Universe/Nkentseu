@@ -1,5 +1,8 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // @File    NkGuiJetons.inl
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // @License Proprietary - All Rights Reserved (see LICENSE)
 #pragma once
 
@@ -98,8 +101,7 @@ namespace nkentseu {
 		//     `NkGuiColor` est déclarée plus haut dans la chaîne d'inclusion
 		//     (`NkGuiMonteur.h`) ; ce fichier est inclus APRÈS elle, exprès. En
 		//     écrire une ici aurait recréé le défaut que P1 vient réduire.
-		inline bool NkGuiReadTheme(const NkArchive &doc, NkGuiTokenTable &table,
-								   NkGuiThemeReport &rap) noexcept {
+		inline bool NkGuiReadTheme(const NkArchive &doc, NkGuiTokenTable &table, NkGuiThemeReport &rap) noexcept {
 			const NkArchiveNode *root = detail::NkGJBody(doc);
 			if (!root)
 				return false;

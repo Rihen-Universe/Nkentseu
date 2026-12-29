@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkGuiIcons.cpp — jeu d'icones : le mecanisme, jamais le vocabulaire.
 // Voir l'en-tete pour le POURQUOI (193 glyphes definis deux fois) et pour la
@@ -143,8 +145,8 @@ namespace nkentseu {
 			return NkGuiIconHandle{PackHandle(mSetId, mOpenPath)};
 		}
 
-		bool NkGuiIconSet::AddContour(NkGuiIconHandle h, const NkVec2 *pts, int32 n, bool filled,
-									  float32 thickness, bool closed) noexcept {
+		bool NkGuiIconSet::AddContour(NkGuiIconHandle h, const NkVec2 *pts, int32 n, bool filled, float32 thickness,
+									  bool closed) noexcept {
 			if (!pts || n < 2 || mOpenPath < 0)
 				return false;
 			// Les contours d'un glyphe sont CONTIGUS : n'accepter que le dernier
@@ -229,7 +231,7 @@ namespace nkentseu {
 					int32 n = c->count;
 					if (n > 64)
 						n = 64; // borne du tampon de pile : au-dela, on tronque plutot
-							    // que d'allouer par frame (le dessin reste lisible)
+								// que d'allouer par frame (le dessin reste lisible)
 					for (int32 i = 0; i < n; ++i) {
 						const NkVec2 &p = src[c->first + i];
 						buf[i] = {r.x + p.x * r.w, r.y + p.y * r.h};

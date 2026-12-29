@@ -1,5 +1,7 @@
 // -----------------------------------------------------------------------------
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // -----------------------------------------------------------------------------
 
 /**
@@ -16,8 +18,7 @@ namespace nkentseu {
 		namespace detail {
 
 			/// Vrai si `chemin` est déjà dans la pile d'inclusion en cours.
-			inline bool NkGIInStack(const NkVector<NkString> &stack,
-									   const NkString &path) noexcept {
+			inline bool NkGIInStack(const NkVector<NkString> &stack, const NkString &path) noexcept {
 				for (uint32 i = 0; i < (uint32)stack.Size(); ++i)
 					if (stack[i].Compare(path.CStr()) == 0)
 						return true;
@@ -26,9 +27,8 @@ namespace nkentseu {
 
 			/// La passe récursive. `pile` porte les chemins en cours d'inclusion,
 			/// ce qui rend le cycle détectable sans profondeur maximale.
-			inline void NkGIResolve(NkArchive &doc, const NkString &folderBase,
-									 NkVector<NkString> &stack,
-									 NkGuiIncludesReport &rap) noexcept {
+			inline void NkGIResolve(NkArchive &doc, const NkString &folderBase, NkVector<NkString> &stack,
+									NkGuiIncludesReport &rap) noexcept {
 				NkArchiveNode *body = NkGIBodyMut(doc);
 				if (!body)
 					return;
@@ -50,8 +50,7 @@ namespace nkentseu {
 					NkString relative;
 					bool isInclude = false;
 
-					if (n.IsObject() && n.object
-						&& NkGIWordEqual(NkGuiArchive::TypeOf(*n.object), "include")) {
+					if (n.IsObject() && n.object && NkGIWordEqual(NkGuiArchive::TypeOf(*n.object), "include")) {
 						relative = NkString(NkGuiArchive::IdOf(*n.object));
 						isInclude = true;
 					} else if (!n.IsObject()) {
@@ -136,8 +135,7 @@ namespace nkentseu {
 
 					NkArchive included;
 					NkGuiDiag err;
-					if (!NkGuiArchive::Read((const char *)bytes.Data(), (uint32)bytes.Size(),
-											included, err)) {
+					if (!NkGuiArchive::Read((const char *)bytes.Data(), (uint32)bytes.Size(), included, err)) {
 						++rap.unreadable;
 						NkString r("include \"");
 						r += relative;
@@ -171,8 +169,7 @@ namespace nkentseu {
 
 		} // namespace detail
 
-		inline bool NkGuiResolveIncludes(NkArchive &doc, const char *folderBase,
-											NkGuiIncludesReport &rap) noexcept {
+		inline bool NkGuiResolveIncludes(NkArchive &doc, const char *folderBase, NkGuiIncludesReport &rap) noexcept {
 			using namespace detail;
 			NkVector<NkString> stack;
 			NkGIResolve(doc, NkString(folderBase ? folderBase : ""), stack, rap);

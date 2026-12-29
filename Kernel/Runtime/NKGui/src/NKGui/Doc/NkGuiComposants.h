@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKGUI_NKGUICOMPOSANTS_H__
+#define __NKENTSEU_NKGUI_NKGUICOMPOSANTS_H__
 
 /**
  * @file NkGuiComposants.h
@@ -26,13 +31,13 @@ namespace nkentseu {
 		 *    chercher ce qui n'est plus là.
 		 */
 		struct NkGuiComponentsReport {
-				uint32 definitions = 0;	 ///< sections `component` lues
-				uint32 instances = 0;	 ///< instances développées
-				uint32 multipleRoots = 0; ///< composants à 0 ou 2+ racines : REFUSÉS
-				uint32 recursions = 0;	 ///< un composant qui s'instancie lui-même : REFUSÉ
+				uint32 definitions = 0;			 ///< sections `component` lues
+				uint32 instances = 0;			 ///< instances développées
+				uint32 multipleRoots = 0;		 ///< composants à 0 ou 2+ racines : REFUSÉS
+				uint32 recursions = 0;			 ///< un composant qui s'instancie lui-même : REFUSÉ
 				uint32 overriddenAttributes = 0; ///< attributs de l'instance appliqués
-				uint32 rewrittenReferences = 0; ///< identifiants réécrits dans les `behavior`
-				uint32 copiedBehaviors = 0; ///< blocs `behavior` copiés par instance
+				uint32 rewrittenReferences = 0;	 ///< identifiants réécrits dans les `behavior`
+				uint32 copiedBehaviors = 0;		 ///< blocs `behavior` copiés par instance
 				// ── P9 : LES EMPLACEMENTS (`Slot`) ───────────────────────────
 				/// 🔴 CE QUE LEUR ABSENCE COUTAIT, ET C'ETAIT SILENCIEUX. Le patron
 				///    REMPLACE l'instance : les enfants écrits **sur l'instance**
@@ -58,8 +63,8 @@ namespace nkentseu {
 				uint32 filledSlots = 0;
 				uint32 childrenWithoutSlot = 0;
 				uint32 emptySlots = 0;
-				NkVector<NkString> names;		///< les composants définis, dans l'ordre
-				NkVector<NkString> rejected;		///< les noms refusés, avec leur raison
+				NkVector<NkString> names;	 ///< les composants définis, dans l'ordre
+				NkVector<NkString> rejected; ///< les noms refusés, avec leur raison
 
 				/**
 				 * @fn Own
@@ -126,8 +131,7 @@ namespace nkentseu {
 				if (!n) {
 					// Le bloc n'avait pas d'identifiant : on le crée, puis on
 					// remplace sa valeur par une chaîne.
-					NkGuiArchive::SetToken(block, NkStringView(NkGuiArchive::KeyId()),
-										   NkStringView(id.CStr()));
+					NkGuiArchive::SetToken(block, NkStringView(NkGuiArchive::KeyId()), NkStringView(id.CStr()));
 					n = block.FindNode(NkStringView(NkGuiArchive::KeyId()));
 				}
 				if (n)
@@ -156,8 +160,7 @@ namespace nkentseu {
 			/// Renomme récursivement les identifiants d'un sous-arbre et note
 			/// chaque renommage. La racine a déjà reçu son identifiant : on ne
 			/// descend que dans ses enfants.
-			inline void NkGCPrefixIds(NkArchiveNode &node, const NkString &prefix,
-										NkGCRename &ren) noexcept {
+			inline void NkGCPrefixIds(NkArchiveNode &node, const NkString &prefix, NkGCRename &ren) noexcept {
 				if (!node.IsObject() || !node.object)
 					return;
 				NkArchive &block = *node.object;
@@ -209,8 +212,8 @@ namespace nkentseu {
 						//    `macase.checked` verrait `case.` au milieu d'un mot.
 						if (equal && i > 0u) {
 							const char c = p[i - 1u];
-							const bool wordNext = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')
-												  || (c >= '0' && c <= '9') || c == '_' || c == '.';
+							const bool wordNext = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') ||
+												  (c >= '0' && c <= '9') || c == '_' || c == '.';
 							if (wordNext)
 								equal = false;
 						}
@@ -357,9 +360,11 @@ namespace nkentseu {
 		 *         composant.
 		 */
 		inline bool NkGuiExpandComponents(NkArchive &doc, NkGuiComponentsReport &rap,
-											  NkGuiPatrons *patronsOut = nullptr) noexcept;
+										  NkGuiPatrons *patronsOut = nullptr) noexcept;
 
 	} // namespace nkgui
 } // namespace nkentseu
 
 #include "NkGuiComposants.inl"
+
+#endif // __NKENTSEU_NKGUI_NKGUICOMPOSANTS_H__

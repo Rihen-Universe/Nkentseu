@@ -1,22 +1,25 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkGuiContext.cpp — contexte NKGui (Phase 2).
 // =============================================================================
 #include "NKGui/Core/NkGuiContext.h"
 #include "NKGui/Core/NkGuiFont.h"
 #include "NKGui/Core/NkGuiSondeBulles.h" // (03/12) la sonde des bulles : elements sans infobulle
-#include "NKPlatform/NkEnv.h" // NK_GUI_INTROSPECT : activation sans recompiler
-#include <cstddef> // offsetof — table de description des jetons
-#include <cstdlib> // getenv : la mutation de banc de la garde des sentinelles
+#include "NKPlatform/NkEnv.h"			 // NK_GUI_INTROSPECT : activation sans recompiler
+#include <cstddef>						 // offsetof — table de description des jetons
+#include <cstdlib>						 // getenv : la mutation de banc de la garde des sentinelles
 
 namespace nkentseu {
 	namespace nkgui {
 
-		// (06/12/2026, unkeny-problemes-8) les lignes d'une bulle (NkGuiWidgets.cpp, pres de SetTooltip) : EndFrame
+		// (06/12/2026) les lignes d'une bulle (NkGuiWidgets.cpp, pres de SetTooltip) : EndFrame
 		// replie le texte comme SetTooltip l'a mesure.
 		float32 NkGuiBubbleMaxWidth(float32 widthWindow) noexcept;
-		void NkGuiBubbleSplit(const NkGuiFont *font, const char *text, const char *end, float32 widthMax, const char **starts,
-								const char **ends, int32 maxLines, int32 &n, float32 &width) noexcept;
+		void NkGuiBubbleSplit(const NkGuiFont *font, const char *text, const char *end, float32 widthMax,
+							  const char **starts, const char **ends, int32 maxLines, int32 &n,
+							  float32 &width) noexcept;
 
 		const char *NkGuiVersion::String() noexcept {
 			return "0.1.0";
@@ -26,12 +29,12 @@ namespace nkentseu {
 			// Contexte courant per-thread (non-singleton, comme NkUIContext).
 			thread_local NkGuiContext *gCurrentContext = nullptr;
 
-			/// (09/11) LES POPUPS EN DERNIER : les etendues [debut[i], fin[i]) des index de `L` (croissantes, disjointes)
-			/// passent a la fin, dans leur ordre ; le reste garde le sien. Les sommets ne bougent pas (les index sont
-			/// absolus) ; une commande a cheval sur une limite est coupee en deux, avec la meme decoupe, la meme texture
-			/// et le meme melange. Chaque index appartient a une commande (Tri l'ajoute a la commande courante) : la
-			/// derniere commande finit donc toujours au dernier index, et ce qui s'ajoute ensuite (l'infobulle) s'y
-			/// enchaine comme avant. Etendues incoherentes : rien ne bouge.
+			/// (09/11) LES POPUPS EN DERNIER : les etendues [debut[i], fin[i]) des index de `L` (croissantes,
+			/// disjointes) passent a la fin, dans leur ordre ; le reste garde le sien. Les sommets ne bougent pas (les
+			/// index sont absolus) ; une commande a cheval sur une limite est coupee en deux, avec la meme decoupe, la
+			/// meme texture et le meme melange. Chaque index appartient a une commande (Tri l'ajoute a la commande
+			/// courante) : la derniere commande finit donc toujours au dernier index, et ce qui s'ajoute ensuite
+			/// (l'infobulle) s'y enchaine comme avant. Etendues incoherentes : rien ne bouge.
 			void NkGuiPopupsLast(NkGuiDrawList &L, const uint32 *start, const uint32 *end, int32 n) noexcept {
 				const uint32 N = static_cast<uint32>(L.idx.Size());
 				uint32 prev = 0;
@@ -158,11 +161,10 @@ namespace nkentseu {
 			// Un rectangle pose et jamais consomme (widget conditionnel non
 			// atteint) ne doit pas s'appliquer a la frame suivante.
 			nextItemRectSet = false;
-			input.NewFrame();	   // transitions clic/relâche
+			input.NewFrame(); // transitions clic/relâche
 			// La zone IME est celle du champ focalise CETTE image : un champ qui
 			// n'est plus dessine ne doit plus retenir la liste de candidats.
 			imeZoneValid = false;
-
 
 			// ── Glisser-deposer : cycle de vie (2026-08-17) ───────────────────
 			// Le relachement laisse `dragActive` vrai PENDANT la frame du
@@ -183,9 +185,9 @@ namespace nkentseu {
 				dragEndPending = true;
 			if (!input.mouseDown[0] && !dragActive)
 				dragCandidateId = NKGUI_ID_NONE; // desarme un candidat jamais parti
-			time += dt;			   // blink du caret
-			hotIdPrev = hotId;	   // le survol résolu de la frame précédente
-			hotId = NKGUI_ID_NONE; // re-calculé par les widgets (greedy)
+			time += dt;							 // blink du caret
+			hotIdPrev = hotId;					 // le survol résolu de la frame précédente
+			hotId = NKGUI_ID_NONE;				 // re-calculé par les widgets (greedy)
 			interact = NkGuiInteract::NK_GuiInteract_None;
 			lastItemHovered = false;
 			wantCursor = NkGuiCursor::NK_GuiCursor_Arrow;
@@ -233,7 +235,7 @@ namespace nkentseu {
 				panelNeutralClick = neutral && !FocusMutation("surcouche");
 			}
 
-			winCount = 0;		// pool de fenêtres ré-attribué cette frame
+			winCount = 0; // pool de fenêtres ré-attribué cette frame
 			curWindow = -1;
 			curWindowId = NKGUI_ID_NONE;
 			curWindowDocked = false;
@@ -247,7 +249,7 @@ namespace nkentseu {
 
 			dl.Reset();
 			dlOverlay.Reset();
-			dlOverPanels.Reset();						  // (09/11) les decorations de panneaux
+			dlOverPanels.Reset();							// (09/11) les decorations de panneaux
 			dlOverPanels.thickScale = dlOverlay.thickScale; // l'echelle des traits que l'hote a posee
 			popupPlanN = 0;
 			popupPlanOpen = false;
@@ -268,9 +270,9 @@ namespace nkentseu {
 			// (03/12) LA SONDE DES BULLES lit la bulle posee et la retire (jamais peinte sous sonde) ;
 			// une fois le releve ecrit, elle dessine ses boites. Sans elle, un test de booleen.
 			NkGuiBubbleProbeBeforeEnd(*this);
-			// (09/11) LES POPUPS AU PREMIER PLAN, juste avant l'infobulle (voir `popupPlanStart`). SAUF si une modale a ete
-			// peinte cette image (`modalDepth`) : la modale est la surface du dessus (un popup ouvert dedans est deja peint
-			// apres son fond), et l'ordre de ces images-la reste celui d'avant, a l'identique.
+			// (09/11) LES POPUPS AU PREMIER PLAN, juste avant l'infobulle (voir `popupPlanStart`). SAUF si une modale a
+			// ete peinte cette image (`modalDepth`) : la modale est la surface du dessus (un popup ouvert dedans est
+			// deja peint apres son fond), et l'ordre de ces images-la reste celui d'avant, a l'identique.
 			if (popupsInForeground && popupPlanN > 0 && modalDepth == 0)
 				NkGuiPopupsLast(dlOverlay, popupPlanStart, popupPlanEnd, popupPlanN);
 			// (Q8) L'INFOBULLE, EN DERNIER : rien ne se peint plus apres elle.
@@ -292,9 +294,10 @@ namespace nkentseu {
 				int32 tab = 0;
 				while (tooltipText[tab] && tooltipText[tab] != '\t')
 					++tab;
-				// (06/12/2026, unkeny-problemes-8) PLUSIEURS LIGNES : le texte se replie dans la largeur que SetTooltip a
-				// donnee a la bulle (le meme decoupage, NkGuiBubbleSplit). Avant, une seule ligne :
-				//   dlOverlay.AddText(font->Face(), font->TexId(), {tooltipRect.x + tooltipPadX, tooltipBase}, tooltipText,
+				// (06/12/2026) PLUSIEURS LIGNES : le texte se replie dans la largeur que SetTooltip
+				// a donnee a la bulle (le meme decoupage, NkGuiBubbleSplit). Avant, une seule ligne :
+				//   dlOverlay.AddText(font->Face(), font->TexId(), {tooltipRect.x + tooltipPadX, tooltipBase},
+				//   tooltipText,
 				//                     theme.text, -1.f, 0.f, tooltipText + tab);
 				{
 					static const bool kOneLine = []() {
@@ -322,7 +325,8 @@ namespace nkentseu {
 
 					const float32 lh = font->LineHeight();
 					for (int32 i = 0; i < n && i < 24; ++i)
-						dlOverlay.AddText(font->Face(), font->TexId(), {tooltipRect.x + tooltipPadX, tooltipBase + lh * static_cast<float32>(i)},
+						dlOverlay.AddText(font->Face(), font->TexId(),
+										  {tooltipRect.x + tooltipPadX, tooltipBase + lh * static_cast<float32>(i)},
 										  starts[i], theme.text, -1.f, 0.f, ends[i]);
 				}
 
@@ -983,15 +987,16 @@ namespace nkentseu {
 			return pressed;
 		}
 
-
 		// ── TABLE DE DESCRIPTION DES JETONS DE THEME ───────────────────────────
 		// Ecrite UNE fois, lue par tout ce qui doit enumerer le theme sans en
 		// connaitre les champs : selecteur de theme, serialiseur, et le futur
 		// NKUIEditor. Ajouter un jeton = une ligne ici + un champ dans la struct ;
 		// le banc temoin verifie que les deux restent en phase.
 		namespace {
-#define NKGUI_TOK_C(field, grp)                                                                                        	{#field, grp, NkGuiTokenType::NK_GuiTokenType_Color, static_cast<uint16>(offsetof(NkGuiTheme, field))}
-#define NKGUI_TOK_S(field, grp)                                                                                        	{#field, grp, NkGuiTokenType::NK_GuiTokenType_Scalar, static_cast<uint16>(offsetof(NkGuiTheme, field))}
+#define NKGUI_TOK_C(field, grp)                                                                                        \
+	{#field, grp, NkGuiTokenType::NK_GuiTokenType_Color, static_cast<uint16>(offsetof(NkGuiTheme, field))}
+#define NKGUI_TOK_S(field, grp)                                                                                        \
+	{#field, grp, NkGuiTokenType::NK_GuiTokenType_Scalar, static_cast<uint16>(offsetof(NkGuiTheme, field))}
 
 			const NkGuiTokenDesc kTokens[] = {
 				// surfaces

@@ -1,4 +1,10 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKGUI_NKGUIICONS_H__
+#define __NKENTSEU_NKGUI_NKGUIICONS_H__
 // -----------------------------------------------------------------------------
 // @File    NkGuiIcons.h
 // @License Proprietary - All Rights Reserved (see LICENSE)
@@ -59,6 +65,7 @@ namespace nkentseu {
 		NKENTSEU_NKGUI_API_INLINE bool operator==(const NkGuiIconHandle &a, const NkGuiIconHandle &b) noexcept {
 			return a.v == b.v;
 		}
+
 		/**
 		 * @fn operator!=
 		 * @brief Compare deux poignées.
@@ -78,8 +85,8 @@ namespace nkentseu {
 		 */
 		enum class NkGuiIconDraw : uint8 {
 			NK_GuiIconDraw_None = 0, ///< rien dessine (poignee invalide, etrangere, ou rect nul)
-			NK_GuiIconDraw_Glyph,	  ///< le glyphe demande
-			NK_GuiIconDraw_Fallback  ///< le glyphe de SECOURS — la demande n'a pas abouti, et on le dit
+			NK_GuiIconDraw_Glyph,	 ///< le glyphe demande
+			NK_GuiIconDraw_Fallback	 ///< le glyphe de SECOURS — la demande n'a pas abouti, et on le dit
 		};
 
 		/**
@@ -88,7 +95,7 @@ namespace nkentseu {
 		 */
 		enum class NkGuiIconKind : uint8 {
 			NK_GuiIconKind_Bitmap = 0, ///< decoupe d'un atlas rasterise
-			NK_GuiIconKind_Path		///< contours vectoriels (boite unite), mis a l'echelle au dessin
+			NK_GuiIconKind_Path		   ///< contours vectoriels (boite unite), mis a l'echelle au dessin
 		};
 
 		/**
@@ -100,8 +107,8 @@ namespace nkentseu {
 		struct NkGuiIconContour {
 				int32 first = 0; ///< 1er point dans le tampon du jeu
 				int32 count = 0;
-				bool filled = true;		 ///< true : rempli (convexe) ; false : trait
-				bool closed = true;		 ///< trait : relie le dernier point au premier
+				bool filled = true;		   ///< true : rempli (convexe) ; false : trait
+				bool closed = true;		   ///< trait : relie le dernier point au premier
 				float32 thickness = 0.08f; ///< trait : epaisseur en UNITES DE BOITE
 										   ///< (x min(w,h) au dessin -> suit l'echelle)
 		};
@@ -213,6 +220,7 @@ namespace nkentseu {
 				 * @param h La poignée du glyphe de secours.
 				 */
 				void SetFallback(NkGuiIconHandle h) noexcept;
+
 				/**
 				 * @fn Fallback
 				 * @brief Le glyphe de secours choisi par l'application.
@@ -230,6 +238,7 @@ namespace nkentseu {
 				int32 Count() const noexcept {
 					return static_cast<int32>(mGlyphs.Size());
 				}
+
 				/**
 				 * @fn TexId
 				 * @brief Texture de l'atlas du jeu.
@@ -238,6 +247,7 @@ namespace nkentseu {
 				uint32 TexId() const noexcept {
 					return mTexId;
 				}
+
 				/**
 				 * @fn AtlasW
 				 * @brief Dimensions de l'atlas, en pixels — necessaires pour normaliser
@@ -247,6 +257,7 @@ namespace nkentseu {
 				int32 AtlasW() const noexcept {
 					return mAtlasW;
 				}
+
 				/**
 				 * @fn AtlasH
 				 * @brief Hauteur de l'atlas, en pixels.
@@ -255,6 +266,7 @@ namespace nkentseu {
 				int32 AtlasH() const noexcept {
 					return mAtlasH;
 				}
+
 				/**
 				 * @fn Glyph
 				 * @brief Glyphe derriere une poignee, ou nullptr si la poignee est
@@ -279,6 +291,7 @@ namespace nkentseu {
 				 * @return Le contour, ou nul hors des bornes.
 				 */
 				const NkGuiIconContour *ContourAt(int32 index) const noexcept;
+
 				/**
 				 * @fn Points
 				 * @brief Les points de tous les contours, contigus, dans la boîte unité.
@@ -287,6 +300,7 @@ namespace nkentseu {
 				const NkVec2 *Points() const noexcept {
 					return mPoints.Size() ? &mPoints[0] : nullptr;
 				}
+
 				/**
 				 * @fn PointCount
 				 * @brief Nombre total de points des contours.
@@ -336,3 +350,5 @@ namespace nkentseu {
 
 	} // namespace nkgui
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKGUI_NKGUIICONS_H__

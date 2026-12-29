@@ -1,7 +1,13 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKGUI_NKGUICOQUILLE_H__
+#define __NKENTSEU_NKGUI_NKGUICOQUILLE_H__
 // -----------------------------------------------------------------------------
 // @File    NkGuiCoquille.h
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
 
@@ -15,9 +21,9 @@
 
 #include "NKContainers/String/NkString.h"
 #include "NKFileSystem/NkFile.h"
-#include "NKGui/Doc/NkGuiComposants.h"  // les composants se developpent avant le montage
-#include "NKGui/Doc/NkGuiEvenements.h"  // QUAND un `behavior` se declenche
-#include "NKGui/Doc/NkGuiInclusions.h"  // et les `include` se resolvent avant eux
+#include "NKGui/Doc/NkGuiComposants.h"	// les composants se developpent avant le montage
+#include "NKGui/Doc/NkGuiEvenements.h"	// QUAND un `behavior` se declenche
+#include "NKGui/Doc/NkGuiInclusions.h"	// et les `include` se resolvent avant eux
 #include "NKGui/Doc/NkGuiInteraction.h" // tire NkGuiBuilder + NkGuiArchive
 
 namespace nkentseu {
@@ -102,7 +108,7 @@ namespace nkentseu {
 		 */
 		struct NkGuiPatternValue {
 				const char *key = nullptr;
-				const char *text = nullptr;  ///< non nul : valeur chaîne
+				const char *text = nullptr;	  ///< non nul : valeur chaîne
 				const char *lexeme = nullptr; ///< sinon : jeton brut
 
 				/**
@@ -118,6 +124,7 @@ namespace nkentseu {
 					p.text = v;
 					return p;
 				}
+
 				/**
 				 * @fn Raw
 				 * @brief Valeur brute : le lexème est écrit tel quel (`true`, `12`, `#ff0000`).
@@ -131,6 +138,7 @@ namespace nkentseu {
 					p.lexeme = lex;
 					return p;
 				}
+
 				/**
 				 * @fn Boolean
 				 * @brief Valeur booléenne, écrite `true` ou `false`.
@@ -181,11 +189,9 @@ namespace nkentseu {
 		 * @return Faux si le patron est inconnu, sans racine unique ou sans nom d'instance ; rien n'est alors
 		 *         dessiné.
 		 */
-		inline bool NkGuiMountPattern(NkGuiContext &ctx, const NkGuiPatrons &patrons,
-									  const char *namePatron, const char *idInstance,
-									  const NkGuiPatternValue *values, uint32 nValues,
-									  NkGuiMountState &state, NkGuiMountReport &rap,
-									  NkGuiMountHooks *hooks = nullptr,
+		inline bool NkGuiMountPattern(NkGuiContext &ctx, const NkGuiPatrons &patrons, const char *namePatron,
+									  const char *idInstance, const NkGuiPatternValue *values, uint32 nValues,
+									  NkGuiMountState &state, NkGuiMountReport &rap, NkGuiMountHooks *hooks = nullptr,
 									  bool *activeOut = nullptr) noexcept {
 			if (activeOut)
 				*activeOut = false;
@@ -223,8 +229,7 @@ namespace nkentseu {
 				if (v.text)
 					root.SetString(NkStringView(v.key), NkStringView(v.text));
 				else if (v.lexeme)
-					NkGuiArchive::SetToken(root, NkStringView(v.key),
-										   NkStringView(v.lexeme));
+					NkGuiArchive::SetToken(root, NkStringView(v.key), NkStringView(v.lexeme));
 			}
 			NkGuiBuilder::MountBlock(ctx, inst, state, rap, hooks);
 			// ⚠️ LA CONDITION EST CELLE DE LA BANDE, AU MOT PRES -- relachement,
@@ -253,18 +258,18 @@ namespace nkentseu {
 		class NkDocumentBand : public NkGuiExecution {
 			public:
 				// ── l'état de chargement, et il se dit ────────────────────────
-				bool lu = false;		 ///< l'archive a été lue
-				NkString path;		 ///< d'où elle vient
-				NkString refusal;			 ///< pourquoi elle n'a pas été lue (jamais vide si !lu)
-				NkArchive doc; ///< le document
-				NkGuiMountState state;	 ///< le magasin des valeurs éditées
-				NkGuiMountReport rap;	 ///< le relevé du dernier montage
+				bool lu = false;	   ///< l'archive a été lue
+				NkString path;		   ///< d'où elle vient
+				NkString refusal;	   ///< pourquoi elle n'a pas été lue (jamais vide si !lu)
+				NkArchive doc;		   ///< le document
+				NkGuiMountState state; ///< le magasin des valeurs éditées
+				NkGuiMountReport rap;  ///< le relevé du dernier montage
 
 				// ── ce que ce montage a fait des actions ──────────────────────
-				uint32 buttons = 0;			  ///< boutons montés à la dernière image
-				uint32 dashedActions = 0;	  ///< actions réellement appelées (cumul)
-				uint32 unknownActions = 0;  ///< appuis sur un nom que personne ne sert (cumul)
-				uint32 filledZones = 0;	  ///< zones hôte servies à la dernière image
+				uint32 buttons = 0;		   ///< boutons montés à la dernière image
+				uint32 dashedActions = 0;  ///< actions réellement appelées (cumul)
+				uint32 unknownActions = 0; ///< appuis sur un nom que personne ne sert (cumul)
+				uint32 filledZones = 0;	   ///< zones hôte servies à la dernière image
 
 				// ── les tables que l'application pose ─────────────────────────
 				const NkNamedAction *actions = nullptr;
@@ -350,8 +355,7 @@ namespace nkentseu {
 					//     l'application a été lancée. *Un outil qui devine masque la
 					//     faute au lieu de la montrer.*
 					includes = NkGuiIncludesReport();
-					NkGuiResolveIncludes(doc, detail::NkGIFolderOf(path.CStr()).CStr(),
-											includes);
+					NkGuiResolveIncludes(doc, detail::NkGIFolderOf(path.CStr()).CStr(), includes);
 
 					// ── LES COMPOSANTS SE DÉVELOPPENT ICI, ET NULLE PART AILLEURS ──
 					//
@@ -550,8 +554,8 @@ namespace nkentseu {
 					if (ctx.IsItemHovered())
 						events.Note(NkGuiEvent::NK_GuiEvent_Hover, NkGuiArchive::IdOf(w));
 
-					if (!NkGWordEqual(role, "Button") && !NkGWordEqual(role, "RepeatButton")
-						&& !NkGWordEqual(role, "MenuItem"))
+					if (!NkGWordEqual(role, "Button") && !NkGWordEqual(role, "RepeatButton") &&
+						!NkGWordEqual(role, "MenuItem"))
 						return;
 					++buttons;
 					// La condition de `ButtonBehavior` : relâchement, survolé, non grisé.
@@ -650,8 +654,7 @@ namespace nkentseu {
 						//    dans le corps exécutable (`$body`) : l'évaluateur ne la
 						//    verra jamais comme une instruction.
 						const NkString wordEvt = NkGText(sec, "on", "");
-						const NkGuiEvent ev =
-							NkGuiEventFromName(NkStringView(wordEvt.CStr()));
+						const NkGuiEvent ev = NkGuiEventFromName(NkStringView(wordEvt.CStr()));
 
 						// ⚠️ UN MOT INCONNU NE SE DEVINE PAS, ET NE PASSE PAS. Le
 						//    faire tomber sur « chaque image » ferait d'une faute de
@@ -729,8 +732,8 @@ namespace nkentseu {
 					m += path;
 					m += NkString("  —  ");
 					m += refusal.Size() ? refusal : NkString("raison inconnue");
-					ctx.DL().AddText(ctx.font->Face(), ctx.font->TexId(),
-									 {r.x + 8.f, r.y + 4.f}, m.CStr(), NkColor{232, 96, 80, 255});
+					ctx.DL().AddText(ctx.font->Face(), ctx.font->TexId(), {r.x + 8.f, r.y + 4.f}, m.CStr(),
+									 NkColor{232, 96, 80, 255});
 				}
 		};
 
@@ -738,5 +741,8 @@ namespace nkentseu {
 } // namespace nkentseu
 
 // =============================================================================
-// Copyright (c) 2024-2026 Rihen. Tous droits reserves.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
+
+#endif // __NKENTSEU_NKGUI_NKGUICOQUILLE_H__

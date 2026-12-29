@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKGUI_NKGUITEXTUNDO_H__
+#define __NKENTSEU_NKGUI_NKGUITEXTUNDO_H__
 
 /**
  * @file NkGuiTextUndo.h
@@ -34,6 +39,7 @@ namespace nkentseu {
 						/** @brief Position du curseur, en octets depuis le début du texte. */
 						int32 caret = 0;
 				};
+
 				/** @brief Nombre de pas gardés ; au-delà, les plus vieux partent. */
 				static constexpr int32 kMax = 100;
 
@@ -87,7 +93,7 @@ namespace nkentseu {
 					if (now == before.text)
 						return;
 					const bool groups = typed && typedPrevious && caretEndStep == before.caret &&
-										  (currentTime - lastStepTime) < 1.0f && !stack.Empty();
+										(currentTime - lastStepTime) < 1.0f && !stack.Empty();
 					if (!groups) {
 						if (static_cast<int32>(stack.Size()) >= kMax)
 							stack.Erase(stack.Begin());
@@ -101,7 +107,8 @@ namespace nkentseu {
 
 				/**
 				 * @fn Muted
-				 * @brief Contre-épreuve des bancs : vrai quand NK_NKCODE_MUTATION vaut exactement « saisie-sans-annuler ».
+				 * @brief Contre-épreuve des bancs : vrai quand NK_NKCODE_MUTATION vaut exactement « saisie-sans-annuler
+				 * ».
 				 * @return Vrai si l'annulation et le rétablissement doivent ne rien faire.
 				 */
 				static bool Muted() {
@@ -182,3 +189,5 @@ namespace nkentseu {
 
 	} // namespace nkgui
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKGUI_NKGUITEXTUNDO_H__

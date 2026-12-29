@@ -1,5 +1,11 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // License : Proprietary - All Rights Reserved (see LICENSE)
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKGUI_NKGUIAPI_H__
+#define __NKENTSEU_NKGUI_NKGUIAPI_H__
 
 /**
  * @file NkGuiApi.h
@@ -8,8 +14,6 @@
  * @ingroup NKGui
  */
 
-#ifndef NKENTSEU_NKGUI_NKGUIAPI_H
-#define NKENTSEU_NKGUI_NKGUIAPI_H
 
 // -------------------------------------------------------------------------
 // SECTION 1 : DÉPENDANCES — macros NKPlatform (réutilisées, pas dupliquées)
@@ -72,4 +76,5 @@
 #undef NKENTSEU_NKGUI_STATIC_LIB
 #endif
 
-#endif // NKENTSEU_NKGUI_NKGUIAPI_H
+
+#endif // __NKENTSEU_NKGUI_NKGUIAPI_H__

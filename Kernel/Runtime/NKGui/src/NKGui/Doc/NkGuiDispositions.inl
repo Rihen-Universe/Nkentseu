@@ -1,5 +1,8 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // @File    NkGuiDispositions.inl
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // @License Proprietary - All Rights Reserved (see LICENSE)
 #pragma once
 
@@ -191,16 +194,21 @@ namespace nkentseu {
 
 		inline const char *NkGuiSideName(NkGuiSide c) noexcept {
 			switch (c) {
-				case NkGuiSide::NK_GuiSide_Left: return "gauche";
-				case NkGuiSide::NK_GuiSide_Right: return "droite";
-				case NkGuiSide::NK_GuiSide_Top: return "haut";
-				case NkGuiSide::NK_GuiSide_Bottom: return "bas";
-				default: return "centre";
+				case NkGuiSide::NK_GuiSide_Left:
+					return "gauche";
+				case NkGuiSide::NK_GuiSide_Right:
+					return "droite";
+				case NkGuiSide::NK_GuiSide_Top:
+					return "haut";
+				case NkGuiSide::NK_GuiSide_Bottom:
+					return "bas";
+				default:
+					return "centre";
 			}
 		}
 
 		inline bool NkGuiReadLayouts(const NkArchive &doc, NkVector<NkGuiLayoutRule> &out,
-										  NkGuiLayoutsReport &rap) noexcept {
+									 NkGuiLayoutsReport &rap) noexcept {
 			const NkArchiveNode *root = detail::NkGDBody(doc);
 			if (!root)
 				return false;

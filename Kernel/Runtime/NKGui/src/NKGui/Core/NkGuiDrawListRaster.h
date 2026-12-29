@@ -1,7 +1,13 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKGUI_NKGUIDRAWLISTRASTER_H__
+#define __NKENTSEU_NKGUI_NKGUIDRAWLISTRASTER_H__
 // -----------------------------------------------------------------------------
 // @File    NkGuiDrawListRaster.h
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
 
@@ -127,10 +133,14 @@ namespace nkentseu {
 						if (c.clipRect.w < 1.0e8f && c.clipRect.h < 1.0e8f) {
 							const float32 x0 = c.clipRect.x, y0 = c.clipRect.y;
 							const float32 x1 = c.clipRect.x + c.clipRect.w, y1 = c.clipRect.y + c.clipRect.h;
-							if ((int32)x0 > cx0) cx0 = (int32)x0;
-							if ((int32)y0 > cy0) cy0 = (int32)y0;
-							if ((int32)x1 < cx1) cx1 = (int32)x1;
-							if ((int32)y1 < cy1) cy1 = (int32)y1;
+							if ((int32)x0 > cx0)
+								cx0 = (int32)x0;
+							if ((int32)y0 > cy0)
+								cy0 = (int32)y0;
+							if ((int32)x1 < cx1)
+								cx1 = (int32)x1;
+							if ((int32)y1 < cy1)
+								cy1 = (int32)y1;
 							if (cx1 <= cx0 || cy1 <= cy0)
 								continue;
 						}
@@ -143,7 +153,8 @@ namespace nkentseu {
 						const uint32 end = c.idxOffset + c.idxCount;
 						for (uint32 k = c.idxOffset; k + 2u < end && k + 2u < (uint32)dl.idx.Size(); k += 3u) {
 							const uint32 ia = dl.idx[k], ib = dl.idx[k + 1u], ic = dl.idx[k + 2u];
-							if (ia >= (uint32)dl.vtx.Size() || ib >= (uint32)dl.vtx.Size() || ic >= (uint32)dl.vtx.Size())
+							if (ia >= (uint32)dl.vtx.Size() || ib >= (uint32)dl.vtx.Size() ||
+								ic >= (uint32)dl.vtx.Size())
 								continue;
 							Triangle(dl.vtx[ia], dl.vtx[ib], dl.vtx[ic], tex, c.blend, cx0, cy0, cx1, cy1);
 						}
@@ -156,19 +167,28 @@ namespace nkentseu {
 				 * @brief Largeur de la cible, en pixels.
 				 * @return La largeur posée par NkGuiDrawListRaster::Init, 0 avant.
 				 */
-				int32 Width() const noexcept { return mW; }
+				int32 Width() const noexcept {
+					return mW;
+				}
+
 				/**
 				 * @fn Height
 				 * @brief Hauteur de la cible, en pixels.
 				 * @return La hauteur posée par NkGuiDrawListRaster::Init, 0 avant.
 				 */
-				int32 Height() const noexcept { return mH; }
+				int32 Height() const noexcept {
+					return mH;
+				}
+
 				/**
 				 * @fn Pixels
 				 * @brief Les pixels de la cible, RGBA8, rangée par rangée, possédés par le rastériseur.
 				 * @return Un pointeur valable jusqu'au prochain NkGuiDrawListRaster::Init ; nul avant le premier.
 				 */
-				const uint8 *Pixels() const noexcept { return mPx.Data(); }
+				const uint8 *Pixels() const noexcept {
+					return mPx.Data();
+				}
+
 				/**
 				 * @fn Pixel
 				 * @brief Un pixel, 0xRRGGBBAA ; 0 hors cible.
@@ -197,14 +217,22 @@ namespace nkentseu {
 					int32 x0 = (int32)(fx >= 0.f ? fx : fx - 1.f), y0 = (int32)(fy >= 0.f ? fy : fy - 1.f);
 					const float32 tx = fx - (float32)x0, ty = fy - (float32)y0;
 					int32 x1 = x0 + 1, y1 = y0 + 1;
-					if (x0 < 0) x0 = 0;
-					if (y0 < 0) y0 = 0;
-					if (x1 < 0) x1 = 0;
-					if (y1 < 0) y1 = 0;
-					if (x0 >= t.w) x0 = t.w - 1;
-					if (x1 >= t.w) x1 = t.w - 1;
-					if (y0 >= t.h) y0 = t.h - 1;
-					if (y1 >= t.h) y1 = t.h - 1;
+					if (x0 < 0)
+						x0 = 0;
+					if (y0 < 0)
+						y0 = 0;
+					if (x1 < 0)
+						x1 = 0;
+					if (y1 < 0)
+						y1 = 0;
+					if (x0 >= t.w)
+						x0 = t.w - 1;
+					if (x1 >= t.w)
+						x1 = t.w - 1;
+					if (y0 >= t.h)
+						y0 = t.h - 1;
+					if (y1 >= t.h)
+						y1 = t.h - 1;
 					float32 c00[4], c10[4], c01[4], c11[4];
 					Texel(t, x0, y0, c00);
 					Texel(t, x1, y0, c10);
@@ -216,6 +244,7 @@ namespace nkentseu {
 						out[k] = h0 + (h1 - h0) * ty;
 					}
 				}
+
 				static void Texel(const NkGuiRasterTexture &t, int32 x, int32 y, float32 out[4]) noexcept {
 					if (t.channels == 1) {
 						const float32 a = (float32)t.px[(usize)y * (usize)t.w + (usize)x] / 255.f;
@@ -248,7 +277,8 @@ namespace nkentseu {
 							for (int32 k = 0; k < 4; ++k)
 								o[k] = s[k] * dst[k];
 							break;
-						case NkGuiBlend::NK_GuiBlend_Screen: // ONE / ONE_MINUS_SRC_COLOR ; alpha ONE / ONE_MINUS_SRC_ALPHA
+						case NkGuiBlend::NK_GuiBlend_Screen: // ONE / ONE_MINUS_SRC_COLOR ; alpha ONE /
+															 // ONE_MINUS_SRC_ALPHA
 							for (int32 k = 0; k < 3; ++k)
 								o[k] = s[k] + dst[k] * (1.f - s[k]);
 							o[3] = s[3] + dst[3] * (1.f - s[3]);
@@ -281,8 +311,10 @@ namespace nkentseu {
 					}
 					for (int32 k = 0; k < 4; ++k) {
 						float32 v = o[k];
-						if (v < 0.f) v = 0.f;
-						if (v > 1.f) v = 1.f;
+						if (v < 0.f)
+							v = 0.f;
+						if (v > 1.f)
+							v = 1.f;
 						d[k] = (uint8)(v * 255.f + 0.5f);
 					}
 				}
@@ -299,7 +331,8 @@ namespace nkentseu {
 							  int32 cy1) noexcept {
 					const NkGuiVertex *a = &va, *b = &vb, *c = &vc;
 					auto orient = [](const NkVec2 &p, const NkVec2 &q, const NkVec2 &r) -> float64 {
-						return (float64)(q.x - p.x) * (float64)(r.y - p.y) - (float64)(q.y - p.y) * (float64)(r.x - p.x);
+						return (float64)(q.x - p.x) * (float64)(r.y - p.y) -
+							   (float64)(q.y - p.y) * (float64)(r.x - p.x);
 					};
 					float64 area = orient(a->pos, b->pos, c->pos);
 					if (area == 0.0)
@@ -313,19 +346,29 @@ namespace nkentseu {
 					float32 minx = a->pos.x, maxx = a->pos.x, miny = a->pos.y, maxy = a->pos.y;
 					const NkGuiVertex *three[3] = {a, b, c};
 					for (int32 i = 1; i < 3; ++i) {
-						if (three[i]->pos.x < minx) minx = three[i]->pos.x;
-						if (three[i]->pos.x > maxx) maxx = three[i]->pos.x;
-						if (three[i]->pos.y < miny) miny = three[i]->pos.y;
-						if (three[i]->pos.y > maxy) maxy = three[i]->pos.y;
+						if (three[i]->pos.x < minx)
+							minx = three[i]->pos.x;
+						if (three[i]->pos.x > maxx)
+							maxx = three[i]->pos.x;
+						if (three[i]->pos.y < miny)
+							miny = three[i]->pos.y;
+						if (three[i]->pos.y > maxy)
+							maxy = three[i]->pos.y;
 					}
 					int32 px0 = (int32)minx, py0 = (int32)miny;
 					int32 px1 = (int32)maxx + 1, py1 = (int32)maxy + 1;
-					if (minx < 0.f) px0 = (int32)minx - 1;
-					if (miny < 0.f) py0 = (int32)miny - 1;
-					if (px0 < cx0) px0 = cx0;
-					if (py0 < cy0) py0 = cy0;
-					if (px1 > cx1) px1 = cx1;
-					if (py1 > cy1) py1 = cy1;
+					if (minx < 0.f)
+						px0 = (int32)minx - 1;
+					if (miny < 0.f)
+						py0 = (int32)miny - 1;
+					if (px0 < cx0)
+						px0 = cx0;
+					if (py0 < cy0)
+						py0 = cy0;
+					if (px1 > cx1)
+						px1 = cx1;
+					if (py1 > cy1)
+						py1 = cy1;
 					if (px1 <= px0 || py1 <= py0)
 						return;
 					const bool tl0 = TopLeft(b->pos, c->pos), tl1 = TopLeft(c->pos, a->pos),
@@ -371,3 +414,5 @@ namespace nkentseu {
 
 	} // namespace nkgui
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKGUI_NKGUIDRAWLISTRASTER_H__

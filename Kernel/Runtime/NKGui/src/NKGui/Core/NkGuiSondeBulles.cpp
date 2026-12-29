@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // -----------------------------------------------------------------------------
 // @File    NkGuiSondeBulles.cpp
 // @Brief   La sonde des bulles : le critere et ses limites sont dans
@@ -18,10 +20,17 @@ namespace nkentseu {
 
 		namespace {
 
-			enum class NkPhase : uint8 { NK_Phase_Off, NK_Phase_Wait, NK_Phase_Reference, NK_Phase_Point, NK_Phase_End };
+			enum class NkPhase : uint8 {
+				NK_Phase_Off,
+				NK_Phase_Wait,
+				NK_Phase_Reference,
+				NK_Phase_Point,
+				NK_Phase_End
+			};
 
 			struct NkBox {
 					float32 x0 = 1e9f, y0 = 1e9f, x1 = -1e9f, y1 = -1e9f;
+
 					bool Empty() const noexcept {
 						return x1 < x0;
 					}
@@ -47,14 +56,14 @@ namespace nkentseu {
 					int32 points = 0;
 					int32 withBubble = 0;
 					bool noHover = false; ///< bulle vue sans aucun changement a l'image
-					bool ok = false;		 ///< verdict (fixe a l'ecriture, ou lu)
+					bool ok = false;	  ///< verdict (fixe a l'ecriture, ou lu)
 					char bubble[96] = {};
 			};
 
 			struct NkProbeState {
 					bool lu = false;
-					bool active = false;   ///< la sonde promene la souris
-					bool draw = false; ///< seulement les boites d'un releve
+					bool active = false; ///< la sonde promene la souris
+					bool draw = false;	 ///< seulement les boites d'un releve
 					char snapshot[512] = {};
 					NkPhase phase = NkPhase::NK_Phase_Off;
 					int32 image = 0;
@@ -143,6 +152,7 @@ namespace nkentseu {
 			// Ecriture par fwrite, morceau par morceau.
 			struct NkWriter {
 					FILE *f = nullptr;
+
 					void Txt(const char *s) noexcept {
 						int32 n = 0;
 						while (s[n])
@@ -221,8 +231,8 @@ namespace nkentseu {
 			/// plus proche (kNext sommets egaux de suite, au plus kWindow sommets plus loin).
 			/// Les morceaux qui CONTIENNENT le point font l'element (leur union) ; les autres sont
 			/// « ailleurs » : du bruit, ou une reaction a distance.
-			void Pieces(const NkVector<NkGuiVertex> &a, const NkGuiDrawList &dl, float32 px, float32 py,
-						  NkBox &element, NkBox &elsewhere) noexcept {
+			void Pieces(const NkVector<NkGuiVertex> &a, const NkGuiDrawList &dl, float32 px, float32 py, NkBox &element,
+						NkBox &elsewhere) noexcept {
 				const NkVector<NkGuiVertex> &b = dl.vtx;
 				const usize na = a.Size(), nb = b.Size();
 				constexpr usize kNext = 6, kWindow = 256;
@@ -260,7 +270,8 @@ namespace nkentseu {
 					for (usize k = j; k < j + db; ++k)
 						Extend(b[k].pos, m.x0, m.y0, m.x1, m.y1);
 					if (!m.Empty()) {
-						const bool contains = px >= m.x0 - 2.f && px <= m.x1 + 2.f && py >= m.y0 - 2.f && py <= m.y1 + 2.f;
+						const bool contains =
+							px >= m.x0 - 2.f && px <= m.x1 + 2.f && py >= m.y0 - 2.f && py <= m.y1 + 2.f;
 						(contains ? element : elsewhere).Merge(m);
 					}
 
@@ -292,7 +303,7 @@ namespace nkentseu {
 					while (*s == ' ')
 						++s;
 					if (s[0] == 'B')
-						continue; // (03/12/2026, infobulles-2) BRUIT-PLEIN-ECRAN : pas dessine
+						continue; // (03/12/2026) BRUIT-PLEIN-ECRAN : pas dessine
 					NkProbeElement el;
 					el.x = v[1];
 					el.y = v[2];
@@ -344,12 +355,13 @@ namespace nkentseu {
 			void WriteSnapshot() noexcept {
 				NkProbeState &e = E();
 				int32 with = 0, without = 0, fullScreen = 0;
-				// (03/12/2026, infobulles-2) LE BRUIT PLEIN ÉCRAN, écrit AVANT la mesure : une « boîte » qui couvre au
-				// moins 90 % de la fenêtre dans les DEUX sens n'est pas un élément cliquable, c'est un morceau de la liste
-				// de dessin qui n'a pas retrouvé sa resynchronisation (le compteur d'images de la barre d'état de
-				// l'éditeur Unkeny : 576 points en une boîte 0 0 1280 760, relevé d'infobulles-1). Elle est écrite avec le
-				// verdict BRUIT-PLEIN-ECRAN, hors des deux comptes ; la photo ne la dessine pas. Les éléments vrais qui
-				// tombent dans ses points gardent leurs autres points (un élément se juge sur la moitié de ses points).
+				// (03/12/2026) LE BRUIT PLEIN ÉCRAN, écrit AVANT la mesure : une « boîte » qui couvre au
+				// moins 90 % de la fenêtre dans les DEUX sens n'est pas un élément cliquable, c'est un morceau de la
+				// liste de dessin qui n'a pas retrouvé sa resynchronisation (le compteur d'images de la barre d'état de
+				// l'éditeur Unkeny : 576 points en une boîte 0 0 1280 760, relevé du banc des infobulles). Elle est écrite avec
+				// le verdict BRUIT-PLEIN-ECRAN, hors des deux comptes ; la photo ne la dessine pas. Les éléments vrais
+				// qui tombent dans ses points gardent leurs autres points (un élément se juge sur la moitié de ses
+				// points).
 				auto FullScreen = [&](const NkProbeElement &el) {
 					return e.viewW > 0 && e.viewH > 0 && el.w * 10 >= e.viewW * 9 && el.h * 10 >= e.viewH * 9;
 				};
@@ -423,7 +435,8 @@ namespace nkentseu {
 				w.Ent(fullScreen);
 				w.Txt(" ; bulles sans survol visible ");
 				w.Ent(e.bubblesOnly);
-				w.Txt("\n# n x y w h points points_avec_bulle verdict bulle (n = numero sur la photo, 0 si avec bulle)\n");
+				w.Txt("\n# n x y w h points points_avec_bulle verdict bulle (n = numero sur la photo, 0 si avec "
+					  "bulle)\n");
 				int32 n = 0;
 
 				for (usize i = 0; i < e.elements.Size(); ++i) {
@@ -442,7 +455,8 @@ namespace nkentseu {
 					w.Ent(el.points);
 					w.Car(' ');
 					w.Ent(el.withBubble);
-					w.Txt(noise ? " BRUIT-PLEIN-ECRAN " : (el.ok ? (el.noHover ? " AVEC-SANS-SURVOL " : " AVEC ") : " SANS-BULLE "));
+					w.Txt(noise ? " BRUIT-PLEIN-ECRAN "
+								: (el.ok ? (el.noHover ? " AVEC-SANS-SURVOL " : " AVEC ") : " SANS-BULLE "));
 					// La bulle sur une ligne : retours et tabulations deviennent « | ».
 					for (int32 k = 0; el.bubble[k]; ++k) {
 						const char c = el.bubble[k];
@@ -460,7 +474,7 @@ namespace nkentseu {
 				for (usize i = 0; i < e.elements.Size(); ++i) {
 					NkProbeElement &el = e.elements[i];
 					const bool same = withoutHover ? (el.noHover && bubble && SameText(el.bubble, e.bubbleText))
-												 : (!el.noHover && el.x == x && el.y == y && el.w == w && el.h == h);
+												   : (!el.noHover && el.x == x && el.y == y && el.w == w && el.h == h);
 					if (!same)
 						continue;
 					++el.points;

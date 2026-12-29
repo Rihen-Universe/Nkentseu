@@ -1,7 +1,13 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKGUI_NKGUICATALOGUE_H__
+#define __NKENTSEU_NKGUI_NKGUICATALOGUE_H__
 // -----------------------------------------------------------------------------
 // @File    NkGuiCatalogue.h
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
 
@@ -32,7 +38,7 @@ namespace nkentseu {
 		enum class NkGuiFamily : uint8 {
 			NK_GuiFamily_Window = 0, ///< ce qui porte une surface : Window, Panel, DockSpace…
 			NK_GuiFamily_Container,	 ///< ce qui range d'autres composants : VBox, HBox, Grid…
-			NK_GuiFamily_Widget,		 ///< ce qui se voit et s'actionne : Button, Slider…
+			NK_GuiFamily_Widget,	 ///< ce qui se voit et s'actionne : Button, Slider…
 			NK_GuiFamily_Menu,		 ///< la famille des menus, qui a ses propres règles
 			NK_GuiFamily_Special,	 ///< ni l'un ni l'autre : Host, Canvas…
 			NK_GuiFamily_Plugin,	 ///< une famille apportée : son nom vit dans `familyName`
@@ -77,7 +83,7 @@ namespace nkentseu {
 				NkString resume;	 ///< une phrase, pas un paragraphe
 				NkString extract;	 ///< à coller dans un `.nkgui`
 				NkString inherited;	 ///< le composant dont il hérite (vide = aucun)
-				NkString origin; ///< « système » ou le nom du greffon
+				NkString origin;	 ///< « système » ou le nom du greffon
 				NkString familyName; ///< rempli quand `famille == Greffon`
 				NkGuiFamily family = NkGuiFamily::NK_GuiFamily_Widget;
 				bool builtin = true; ///< true = rôle du format ; false = apporté
@@ -201,9 +207,8 @@ namespace nkentseu {
 
 		namespace detail {
 
-			inline NkGuiRoleInfo NkGCatEntry(const char *name, NkGuiFamily fam,
-											  const char *category, const char *resume,
-											  const char *extract) noexcept {
+			inline NkGuiRoleInfo NkGCatEntry(const char *name, NkGuiFamily fam, const char *category,
+											 const char *resume, const char *extract) noexcept {
 				NkGuiRoleInfo e;
 				e.name = NkString(name);
 				e.family = fam;
@@ -258,7 +263,8 @@ namespace nkentseu {
 				  "Padding \"marge\" { pad = 8 }");
 				A("Aspect", F::NK_GuiFamily_Container, "Cadrage", "Tient un rapport largeur/hauteur.",
 				  "Aspect \"rapport\" { ratio = 1.777 }");
-				A("TabBar", F::NK_GuiFamily_Container, "Onglets", "Une barre d'onglets. `orientation` la met en colonne.",
+				A("TabBar", F::NK_GuiFamily_Container, "Onglets",
+				  "Une barre d'onglets. `orientation` la met en colonne.",
 				  "TabBar \"onglets\" { tabs = [\"Un\", \"Deux\"], orientation = \"verticale\" }");
 				A("Table", F::NK_GuiFamily_Container, "Listes", "Un tableau à colonnes.",
 				  "Table \"tableau\" { columns = 3 }");
@@ -307,8 +313,7 @@ namespace nkentseu {
 				  "Slider \"opacite\" { min = 0, max = 1, value = 1 }");
 				A("Drag", F::NK_GuiFamily_Widget, "Réglages", "Une valeur qu'on tire à la souris.",
 				  "Drag \"vitesse\" { value = 1 }");
-				A("CurveField", F::NK_GuiFamily_Widget, "Réglages", "Une courbe éditable.",
-				  "CurveField \"courbe\" {}");
+				A("CurveField", F::NK_GuiFamily_Widget, "Réglages", "Une courbe éditable.", "CurveField \"courbe\" {}");
 				A("KeyDiamond", F::NK_GuiFamily_Widget, "Réglages", "Le losange d'une clé d'animation.",
 				  "KeyDiamond \"cle\" {}");
 				A("Progress", F::NK_GuiFamily_Widget, "Retour", "Une barre de progression.",
@@ -372,10 +377,9 @@ namespace nkentseu {
 		 * @param origin Le nom du greffon, pour NkGuiCatalogRegistry::RemoveOrigin.
 		 * @return Le résultat de NkGuiCatalogRegistry::Ajouter.
 		 */
-		inline bool NkGuiCatalogAddPlugin(const char *name, const char *family,
-												 const char *category, const char *resume,
-												 const char *extract, const char *inherited,
-												 const char *origin) noexcept {
+		inline bool NkGuiCatalogAddPlugin(const char *name, const char *family, const char *category,
+										  const char *resume, const char *extract, const char *inherited,
+										  const char *origin) noexcept {
 			NkGuiRoleInfo e;
 			e.name = NkString(name ? name : "");
 			e.category = NkString(category ? category : "Divers");
@@ -414,8 +418,8 @@ namespace nkentseu {
 				uint32 entries = 0;
 				uint32 builtin = 0;
 				uint32 brought = 0;
-				uint32 unknownNames = 0;	///< INTÉGRÉ, mais le monteur ne le résout pas
-				uint32 rolesWithoutEntry = 0; ///< rôle du format absent du catalogue
+				uint32 unknownNames = 0;	   ///< INTÉGRÉ, mais le monteur ne le résout pas
+				uint32 rolesWithoutEntry = 0;  ///< rôle du format absent du catalogue
 				uint32 orphanInheritances = 0; ///< `herite` vers un parent absent
 				NkString firstUnknownName;
 				NkString firstRoleWithoutEntry;
@@ -453,14 +457,15 @@ namespace nkentseu {
 					++rap.orphanInheritances;
 			}
 			static const char *const kNames[] = {
-				"Window", "Panel", "VBox", "HBox", "Group", "Text", "Button", "RepeatButton",
-				"Checkbox", "Slider", "TextField", "Dropdown", "Progress", "Separator", "Spacer",
-				"Image", "Chart", "TabBar", "Expander", "Splitter", "ListBox", "Item", "TreeItem",
-				"DockSpace", "Host", "Canvas", "Scroll", "MenuBar", "Menu", "MenuItem", "Flow",
-				"Grid", "NumberField", "Drag", "ColorField", "Switch", "RadioGroup", "ImageButton",
-				"Stack", "Table", "ToggleButton", "Badge", "Tile", "KeyDiamond", "SplitButton",
-				"TimecodeField", "VectorField", "TokenField", "ContextMenu", "CurveField",
-				"Center", "Padding", "Aspect", "Overlay"};
+				"Window",	   "Panel",		   "VBox",		  "HBox",		   "Group",		   "Text",
+				"Button",	   "RepeatButton", "Checkbox",	  "Slider",		   "TextField",	   "Dropdown",
+				"Progress",	   "Separator",	   "Spacer",	  "Image",		   "Chart",		   "TabBar",
+				"Expander",	   "Splitter",	   "ListBox",	  "Item",		   "TreeItem",	   "DockSpace",
+				"Host",		   "Canvas",	   "Scroll",	  "MenuBar",	   "Menu",		   "MenuItem",
+				"Flow",		   "Grid",		   "NumberField", "Drag",		   "ColorField",   "Switch",
+				"RadioGroup",  "ImageButton",  "Stack",		  "Table",		   "ToggleButton", "Badge",
+				"Tile",		   "KeyDiamond",   "SplitButton", "TimecodeField", "VectorField",  "TokenField",
+				"ContextMenu", "CurveField",   "Center",	  "Padding",	   "Aspect",	   "Overlay"};
 			for (uint32 r = 0; r < (uint32)(sizeof(kNames) / sizeof(kNames[0])); ++r) {
 				if (reg.Find(kNames[r]))
 					continue;
@@ -468,13 +473,15 @@ namespace nkentseu {
 				if (rap.firstRoleWithoutEntry.Size() == 0u)
 					rap.firstRoleWithoutEntry = NkString(kNames[r]);
 			}
-			return rap.unknownNames == 0u && rap.rolesWithoutEntry == 0u
-				   && rap.orphanInheritances == 0u;
+			return rap.unknownNames == 0u && rap.rolesWithoutEntry == 0u && rap.orphanInheritances == 0u;
 		}
 
 	} // namespace nkgui
 } // namespace nkentseu
 
 // =============================================================================
-// Copyright (c) 2024-2026 Rihen. Tous droits reserves.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
+
+#endif // __NKENTSEU_NKGUI_NKGUICATALOGUE_H__

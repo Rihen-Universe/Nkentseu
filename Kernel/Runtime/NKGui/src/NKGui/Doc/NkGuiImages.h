@@ -1,7 +1,10 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
 // -----------------------------------------------------------------------------
 // @File    NkGuiImages.h
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
 
@@ -39,8 +42,7 @@ namespace nkentseu {
 		 *    que l'installer. Tout le reste -- cache, numerotation, comptes,
 		 *    marqueur visible -- est ici et se partage.
 		 */
-		using NkGuiImageLoader = bool (*)(const char *name, uint32 texId, NkVec2 &sizeOut,
-											void *user);
+		using NkGuiImageLoader = bool (*)(const char *name, uint32 texId, NkVec2 &sizeOut, void *user);
 
 		/**
 		 * @fn NkGuiSetImageLoader
@@ -64,11 +66,11 @@ namespace nkentseu {
 		 * @brief Ce que le registre a fait, pour que rien ne se perde en silence.
 		 */
 		struct NkGuiImagesReport {
-				uint32 requested = 0;	 ///< appels a `Resoudre`
-				uint32 served = 0;		 ///< un `texId` valide a ete rendu
-				uint32 fromCache = 0;		 ///< servies sans relire le fichier
-				uint32 missing = 0;  ///< le fichier n'existe pas / ne se decode pas
-				uint32 noLoader = 0; ///< aucun chargeur pose : rien ne peut monter
+				uint32 requested = 0; ///< appels a `Resoudre`
+				uint32 served = 0;	  ///< un `texId` valide a ete rendu
+				uint32 fromCache = 0; ///< servies sans relire le fichier
+				uint32 missing = 0;	  ///< le fichier n'existe pas / ne se decode pas
+				uint32 noLoader = 0;  ///< aucun chargeur pose : rien ne peut monter
 				/// Le premier nom qui a manque. « il manque une image » sans dire
 				/// LAQUELLE renvoie a chercher dans trente documents.
 				NkString firstMissing;
@@ -123,5 +125,6 @@ namespace nkentseu {
 #endif // __NKENTSEU_NKGUI_DOC_NKGUIIMAGES_H__
 
 // =============================================================================
-// Copyright (c) 2024-2026 Rihen. Tous droits reserves.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================

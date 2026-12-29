@@ -1,7 +1,8 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // -----------------------------------------------------------------------------
 // @File    NkGuiEcouteurs.cpp
 // @Brief   La table d'ecouteurs posee par l'hote.
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // @License Proprietary - All Rights Reserved (see LICENSE)
 //
 // ⚠️ UN POINTEUR, PAS UNE COPIE -- meme choix que les icones (`NkGuiSetIcons`).
@@ -32,5 +33,6 @@ namespace nkentseu {
 } // namespace nkentseu
 
 // =============================================================================
-// Copyright (c) 2024-2026 Rihen. Tous droits reserves.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================

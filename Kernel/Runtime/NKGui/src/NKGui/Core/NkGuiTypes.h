@@ -1,4 +1,10 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKGUI_NKGUITYPES_H__
+#define __NKENTSEU_NKGUI_NKGUITYPES_H__
 // -----------------------------------------------------------------------------
 // @File    NkGuiTypes.h
 // @License Proprietary - All Rights Reserved (see LICENSE)
@@ -110,7 +116,13 @@ namespace nkentseu {
 		 * @enum NkGuiEdge
 		 * @brief Bords et coins concernés par un redimensionnement de fenêtre, en masque de bits.
 		 */
-		enum class NkGuiEdge : uint8 { NK_GuiEdge_None = 0, NK_GuiEdge_Left = 1 << 0, NK_GuiEdge_Right = 1 << 1, NK_GuiEdge_Top = 1 << 2, NK_GuiEdge_Bottom = 1 << 3 };
+		enum class NkGuiEdge : uint8 {
+			NK_GuiEdge_None = 0,
+			NK_GuiEdge_Left = 1 << 0,
+			NK_GuiEdge_Right = 1 << 1,
+			NK_GuiEdge_Top = 1 << 2,
+			NK_GuiEdge_Bottom = 1 << 3
+		};
 
 		/**
 		 * @fn operator|
@@ -283,12 +295,12 @@ namespace nkentseu {
 		 */
 		enum class NkGuiTableFlags : uint32 {
 			NK_GuiTableFlags_None = 0,
-			NK_GuiTableFlags_Borders = 1 << 0,		 ///< traits entre colonnes/lignes + contour
-			NK_GuiTableFlags_Row_Bg = 1 << 1,			 ///< fond alterné des lignes (zébrures)
-			NK_GuiTableFlags_Resizable = 1 << 2,		 ///< séparateurs INTERNES (redistribue, largeur globale stable)
-			NK_GuiTableFlags_Header = 1 << 3,		 ///< (info) une ligne d'en-tête est dessinée
+			NK_GuiTableFlags_Borders = 1 << 0,		   ///< traits entre colonnes/lignes + contour
+			NK_GuiTableFlags_Row_Bg = 1 << 1,		   ///< fond alterné des lignes (zébrures)
+			NK_GuiTableFlags_Resizable = 1 << 2,	   ///< séparateurs INTERNES (redistribue, largeur globale stable)
+			NK_GuiTableFlags_Header = 1 << 3,		   ///< (info) une ligne d'en-tête est dessinée
 			NK_GuiTableFlags_Resizable_Outer = 1 << 4, ///< poignée au BORD DROIT → change la largeur GLOBALE (opt-in)
-			NK_GuiTableFlags_Sortable = 1 << 5		 ///< en-têtes cliquables (cycle asc/desc) + flèche de tri (opt-in)
+			NK_GuiTableFlags_Sortable = 1 << 5 ///< en-têtes cliquables (cycle asc/desc) + flèche de tri (opt-in)
 		};
 
 		/**
@@ -320,12 +332,12 @@ namespace nkentseu {
 		 */
 		enum class NkGuiColorFlags : uint32 {
 			NK_GuiColorFlags_None = 0,
-			NK_GuiColorFlags_No_Alpha = 1 << 0,  ///< ignore le canal alpha (3 composantes au lieu de 4)
-			NK_GuiColorFlags_Wheel = 1 << 1,	   ///< roue de teinte + triangle SV
+			NK_GuiColorFlags_No_Alpha = 1 << 0,	 ///< ignore le canal alpha (3 composantes au lieu de 4)
+			NK_GuiColorFlags_Wheel = 1 << 1,	 ///< roue de teinte + triangle SV
 			NK_GuiColorFlags_No_Inputs = 1 << 2, ///< masque les champs numériques HSV/RGB sous le picker
-			NK_GuiColorFlags_Disc = 1 << 3,	   ///< disque plein (teinte=angle, saturation=rayon) + barre valeur
-			NK_GuiColorFlags_Hexagon = 1 << 4,  ///< hexagone dégradé continu (6 teintes + centre blanc) + barre valeur
-			NK_GuiColorFlags_Honeycomb = 1 << 5 ///< palette en nid d'abeille (pastilles hexagonales discrètes)
+			NK_GuiColorFlags_Disc = 1 << 3,		 ///< disque plein (teinte=angle, saturation=rayon) + barre valeur
+			NK_GuiColorFlags_Hexagon = 1 << 4,	 ///< hexagone dégradé continu (6 teintes + centre blanc) + barre valeur
+			NK_GuiColorFlags_Honeycomb = 1 << 5	 ///< palette en nid d'abeille (pastilles hexagonales discrètes)
 		};
 
 		/**
@@ -358,14 +370,14 @@ namespace nkentseu {
 		 */
 		enum class NkGuiCursor : uint8 {
 			NK_GuiCursor_Arrow = 0, ///< flèche standard
-			NK_GuiCursor_Text,	   ///< I-beam (champ texte)
-			NK_GuiCursor_Hand,	   ///< main (cliquable)
-			NK_GuiCursor_Resize_Ew,  ///< redimensionnement horizontal ↔ (DragFloat/splitter)
-			NK_GuiCursor_Resize_Ns,  ///< redimensionnement vertical ↕
+			NK_GuiCursor_Text,		///< I-beam (champ texte)
+			NK_GuiCursor_Hand,		///< main (cliquable)
+			NK_GuiCursor_Resize_Ew, ///< redimensionnement horizontal ↔ (DragFloat/splitter)
+			NK_GuiCursor_Resize_Ns, ///< redimensionnement vertical ↕
 			// (17/12/2026, W2) les COINS d'une fenetre : sans elles, les coins montraient la fleche horizontale.
 			// AJOUTEES A LA FIN : les valeurs d'avant ne bougent pas.
 			NK_GuiCursor_Resize_Nwse, ///< diagonale ↘↖ (coins haut-gauche et bas-droit)
-			NK_GuiCursor_Resize_Nesw	///< diagonale ↗↙ (coins haut-droit et bas-gauche)
+			NK_GuiCursor_Resize_Nesw  ///< diagonale ↗↙ (coins haut-droit et bas-gauche)
 		};
 
 		// ── Direction de glissement d'un DragFloat/DragInt (au choix de l'app) ────
@@ -375,8 +387,8 @@ namespace nkentseu {
 		 */
 		enum class NkGuiDragDir : uint8 {
 			NK_GuiDragDir_Horizontal = 0, ///< glisser ←→ (défaut)
-			NK_GuiDragDir_Vertical,		///< glisser ↑↓ (haut = augmente)
-			NK_GuiDragDir_Both			///< les deux axes combinés
+			NK_GuiDragDir_Vertical,		  ///< glisser ↑↓ (haut = augmente)
+			NK_GuiDragDir_Both			  ///< les deux axes combinés
 		};
 
 		// ── Modificateur clavier (combinaison configurable, ex. scroll horizontal) ─
@@ -430,12 +442,12 @@ namespace nkentseu {
 		 */
 		enum class NkGuiInputFlags : uint32 {
 			NK_GuiInputFlags_None = 0,
-			NK_GuiInputFlags_Password = 1 << 0,	   ///< affiche des points (masque la saisie)
+			NK_GuiInputFlags_Password = 1 << 0,		 ///< affiche des points (masque la saisie)
 			NK_GuiInputFlags_Chars_Decimal = 1 << 1, ///< n'accepte que 0-9 . + -
-			NK_GuiInputFlags_Chars_Hex = 1 << 2,	   ///< n'accepte que 0-9 a-f A-F
-			NK_GuiInputFlags_Uppercase = 1 << 3,	   ///< force les minuscules ASCII en majuscules
-			NK_GuiInputFlags_No_Blank = 1 << 4,	   ///< interdit les espaces
-			NK_GuiInputFlags_Read_Only = 1 << 5	   ///< affiché mais non éditable (caret de lecture ok)
+			NK_GuiInputFlags_Chars_Hex = 1 << 2,	 ///< n'accepte que 0-9 a-f A-F
+			NK_GuiInputFlags_Uppercase = 1 << 3,	 ///< force les minuscules ASCII en majuscules
+			NK_GuiInputFlags_No_Blank = 1 << 4,		 ///< interdit les espaces
+			NK_GuiInputFlags_Read_Only = 1 << 5		 ///< affiché mais non éditable (caret de lecture ok)
 		};
 
 		/**
@@ -500,11 +512,11 @@ namespace nkentseu {
 		enum class NkGuiWindowFlags : uint32 {
 			NK_GuiWindowFlags_None = 0,
 			NK_GuiWindowFlags_No_Resize = 1 << 0,	 ///< pas de redimensionnement
-			NK_GuiWindowFlags_No_Move = 1 << 1,	 ///< pas de déplacement (barre de titre figée)
-			NK_GuiWindowFlags_No_Collapse = 1 << 2, ///< pas de bouton repli
+			NK_GuiWindowFlags_No_Move = 1 << 1,		 ///< pas de déplacement (barre de titre figée)
+			NK_GuiWindowFlags_No_Collapse = 1 << 2,	 ///< pas de bouton repli
 			NK_GuiWindowFlags_No_Title_Bar = 1 << 3, ///< pas de barre de titre
 			NK_GuiWindowFlags_No_Close = 1 << 4,	 ///< pas de bouton fermer (même si `open` fourni)
-			NK_GuiWindowFlags_No_Scrollbar = 1 << 5 ///< pas de barre de défilement externe (molette conservée)
+			NK_GuiWindowFlags_No_Scrollbar = 1 << 5	 ///< pas de barre de défilement externe (molette conservée)
 		};
 
 		/**
@@ -545,9 +557,11 @@ namespace nkentseu {
 				NkRect dockRect = {0.f, 0.f, 0.f, 0.f}; ///< zone de contenu quand dockée (posée par DockSpace)
 				bool dockActiveTab = false;				///< est l'onglet ACTIF de sa feuille ?
 				bool hideSingleTab = false; ///< seule dans sa feuille : masque la barre (panneau central uniquement)
-				bool closableTab = false;	///< (08/11) l'onglet porte une croix (OPT-IN de l'app : DockWindowClosableTab) ; un clic la rend dans ctx.dockTabCloseWin
-				NkRect tabCloseRect = {0.f, 0.f, 0.f, 0.f}; ///< (08/11) la croix telle que dessinee (bancs : DockWindowTabCloseRect)
-				bool tabCloseSeen = false;	///< (08/11) la croix a ete dessinee depuis la derniere lecture
+				bool closableTab = false;	///< (08/11) l'onglet porte une croix (OPT-IN de l'app :
+											///< DockWindowClosableTab) ; un clic la rend dans ctx.dockTabCloseWin
+				NkRect tabCloseRect = {0.f, 0.f, 0.f,
+									   0.f}; ///< (08/11) la croix telle que dessinee (bancs : DockWindowTabCloseRect)
+				bool tabCloseSeen = false;	 ///< (08/11) la croix a ete dessinee depuis la derniere lecture
 				NkRect floatRect = {60.f, 60.f, 320.f, 220.f}; ///< taille mémorisée pour le désancrage
 				char title[48] = {}; ///< titre copié (les onglets de dock en ont besoin avant Begin)
 				int32 hostRoot = -1; ///< #3 : si >=0, cette fenêtre est un HÔTE de dock flottant (rend l'arbre)
@@ -590,11 +604,11 @@ namespace nkentseu {
 		 * @brief L'élément visuel proposé au crochet de style (`ctx.styleFn`) avant son rendu par défaut.
 		 */
 		enum class NkGuiStyleKind : uint8 {
-			NK_GuiStyleKind_Button = 0, ///< cadre + libellé d'un bouton
-			NK_GuiStyleKind_Frame_Bg,	///< fond d'un champ/cadre (input, slider track…)
-			NK_GuiStyleKind_Check_Mark,	///< case à cocher (boîte + coche)
-			NK_GuiStyleKind_Header,		///< bandeau (TreeNode, en-tête de panneau)
-			NK_GuiStyleKind_Selectable, ///< ligne sélectionnable (liste/arbre)
+			NK_GuiStyleKind_Button = 0,	 ///< cadre + libellé d'un bouton
+			NK_GuiStyleKind_Frame_Bg,	 ///< fond d'un champ/cadre (input, slider track…)
+			NK_GuiStyleKind_Check_Mark,	 ///< case à cocher (boîte + coche)
+			NK_GuiStyleKind_Header,		 ///< bandeau (TreeNode, en-tête de panneau)
+			NK_GuiStyleKind_Selectable,	 ///< ligne sélectionnable (liste/arbre)
 			NK_GuiStyleKind_Dock_Target, ///< pastille/ligne de cible d'ancrage (docking) — `value` = direction
 			NK_GuiStyleKind_Count
 		};
@@ -631,3 +645,5 @@ namespace nkentseu {
 
 	} // namespace nkgui
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKGUI_NKGUITYPES_H__

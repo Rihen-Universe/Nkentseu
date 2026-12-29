@@ -1,4 +1,10 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKGUI_NKGUIWIDGETS_H__
+#define __NKENTSEU_NKGUI_NKGUIWIDGETS_H__
 // -----------------------------------------------------------------------------
 // @File    NkGuiWidgets.h
 // @License Proprietary - All Rights Reserved (see LICENSE)
@@ -388,7 +394,8 @@ namespace nkentseu {
 		 * @return Vrai à l'image du clic.
 		 */
 		NKENTSEU_NKGUI_API bool ColorButton(NkGuiContext &ctx, const char *idStr, const float32 *col, float32 w = 0.f,
-											float32 h = 0.f, NkGuiColorFlags flags = NkGuiColorFlags::NK_GuiColorFlags_None) noexcept;
+											float32 h = 0.f,
+											NkGuiColorFlags flags = NkGuiColorFlags::NK_GuiColorFlags_None) noexcept;
 		// Sélecteur complet : carré Saturation/Valeur + barre de Teinte (+ barre Alpha).
 		// Glisser dans chaque zone modifie la couleur. La TEINTE est préservée même au
 		// noir/blanc (HSV mémorisé par id). Retourne true si la couleur a changé.
@@ -594,7 +601,8 @@ namespace nkentseu {
 		 * @return Vrai à chaque image où le texte a changé ; faux si `buf` est nul ou `bufSize` <= 1.
 		 */
 		NKENTSEU_NKGUI_API bool InputTextMultiline(NkGuiContext &ctx, const char *idStr, char *buf, int32 bufSize,
-												   const NkRect &rect, NkGuiInputFlags flags = NkGuiInputFlags::NK_GuiInputFlags_None,
+												   const NkRect &rect,
+												   NkGuiInputFlags flags = NkGuiInputFlags::NK_GuiInputFlags_None,
 												   int32 maxChars = -1, bool wrap = false) noexcept;
 		/**
 		 * @fn Separator
@@ -780,8 +788,7 @@ namespace nkentseu {
 		 * @return Vrai à chaque image où la position a changé.
 		 */
 		NKENTSEU_NKGUI_API bool Splitter(NkGuiContext &ctx, const char *idStr, const NkRect &handle, bool vertical,
-										 float32 *value, float32 minV, float32 maxV,
-										 float32 grabPx = 0.f) noexcept;
+										 float32 *value, float32 minV, float32 maxV, float32 grabPx = 0.f) noexcept;
 		// Geometrie PURE d'un separateur : depuis la zone entiere et un RATIO,
 		// rend le rectangle VISUEL et le rectangle de PREHENSION. Extraite pour
 		// etre verifiable sans GPU — les deux formes de Splitter l'utilisent.
@@ -891,8 +898,7 @@ namespace nkentseu {
 		 * @param label Le texte affiché.
 		 * @return Vrai si la section est ouverte ; l'état ouvert est retenu par identité.
 		 */
-		NKENTSEU_NKGUI_API bool CollapsingHeaderEx(NkGuiContext &ctx, const char *idStr,
-												   const char *label) noexcept;
+		NKENTSEU_NKGUI_API bool CollapsingHeaderEx(NkGuiContext &ctx, const char *idStr, const char *label) noexcept;
 
 		// Arbre repliable : true si ouvert (dessiner les enfants puis TreePop).
 		/**
@@ -917,8 +923,7 @@ namespace nkentseu {
 		 * @param label Le texte affiché.
 		 * @return Vrai si le nœud est ouvert ; le retrait de 18 px est alors posé, à refermer par `TreePop`.
 		 */
-		NKENTSEU_NKGUI_API bool TreeNodeEx(NkGuiContext &ctx, const char *idStr,
-										   const char *label) noexcept;
+		NKENTSEU_NKGUI_API bool TreeNodeEx(NkGuiContext &ctx, const char *idStr, const char *label) noexcept;
 		/**
 		 * @fn TreePop
 		 * @brief Referme un nœud ouvert : retire le retrait de 18 px posé par le nœud.
@@ -1061,9 +1066,8 @@ namespace nkentseu {
 		 * @param vertical Vrai = en colonne, chaque onglet sur toute la largeur et son liseré à gauche.
 		 * @return L'indice de l'onglet sélectionné ; 0 si aucun onglet ou si l'indice retenu sort de la barre.
 		 */
-		NKENTSEU_NKGUI_API int32 TabBarOriented(NkGuiContext &ctx, const char *id,
-											   const char *const *labels, int32 count,
-											   const bool *enabled, bool vertical) noexcept;
+		NKENTSEU_NKGUI_API int32 TabBarOriented(NkGuiContext &ctx, const char *id, const char *const *labels,
+												int32 count, const bool *enabled, bool vertical) noexcept;
 
 		/**
 		 * @struct NkGuiTabBarOptions
@@ -1089,8 +1093,8 @@ namespace nkentseu {
 				///    est dessiné par l'appelant (icône vectorielle, badge…) au
 				///    lieu d'un libellé. 0 = onglet ordinaire à libellé.
 				float32 side = 0.f;
-				void (*icon)(NkGuiContext &ui, const NkRect &r, int32 index, bool active,
-							  bool hover, void *user) = nullptr;
+				void (*icon)(NkGuiContext &ui, const NkRect &r, int32 index, bool active, bool hover,
+							 void *user) = nullptr;
 				void *iconUser = nullptr;
 				/// ② REFERMABLE : cliquer l'onglet ACTIF le désélectionne et la
 				///    barre rend −1. Un tiroir se referme par sa propre pastille ;
@@ -1123,10 +1127,8 @@ namespace nkentseu {
 		 * @return L'indice sélectionné ; -1 si `refermable` et qu'aucun onglet n'est ouvert ; sans onglet, -1 si
 		 *         `refermable`, 0 sinon.
 		 */
-		NKENTSEU_NKGUI_API int32 TabBarOpt(NkGuiContext &ctx, const char *id,
-										   const char *const *labels, int32 count,
-										   const bool *enabled,
-										   const NkGuiTabBarOptions &opt) noexcept;
+		NKENTSEU_NKGUI_API int32 TabBarOpt(NkGuiContext &ctx, const char *id, const char *const *labels, int32 count,
+										   const bool *enabled, const NkGuiTabBarOptions &opt) noexcept;
 		// Onglets RENOMMABLES : `labels` = tableau de tampons MUTABLES (chacun de
 		// taille `labelBufSize`), double-clic sur un onglet l'édite inline. `enabled`
 		// et `allowRename` (nullptr = défauts) permettent de griser / refuser le
@@ -1354,12 +1356,11 @@ namespace nkentseu {
 		 * @param windowTitle Le titre de la fenêtre.
 		 * @param hide Vrai = barre masquée quand la fenêtre est seule (si `ctx.dockHideSingleTab` est aussi vrai).
 		 */
-		NKENTSEU_NKGUI_API void DockWindowHideSingleTab(NkGuiContext &ctx, const char *windowTitle,
-														bool hide) noexcept;
-		// (08/11) LA CROIX D'ONGLET, OPT-IN (une app qui n'appelle rien ne change pas) : l'onglet de la fenetre porte une
-		// croix, dessinee sur l'onglet actif et au survol des autres (facon VS Code) ; un clic la rend dans
-		// `ctx.dockTabCloseWin` (l'app ferme, puis remet NONE). La place de la croix est toujours reservee : rien ne bouge
-		// au survol.
+		NKENTSEU_NKGUI_API void DockWindowHideSingleTab(NkGuiContext &ctx, const char *windowTitle, bool hide) noexcept;
+		// (08/11) LA CROIX D'ONGLET, OPT-IN (une app qui n'appelle rien ne change pas) : l'onglet de la fenetre porte
+		// une croix, dessinee sur l'onglet actif et au survol des autres (facon VS Code) ; un clic la rend dans
+		// `ctx.dockTabCloseWin` (l'app ferme, puis remet NONE). La place de la croix est toujours reservee : rien ne
+		// bouge au survol.
 		/**
 		 * @fn DockWindowClosableTab
 		 * @brief Donne une croix à l'onglet d'une fenêtre ancrée ; un clic sur la croix la rend dans
@@ -1370,7 +1371,8 @@ namespace nkentseu {
 		 *        réservée.
 		 * @note L'application ferme la fenêtre puis remet `ctx.dockTabCloseWin` à NONE.
 		 */
-		NKENTSEU_NKGUI_API void DockWindowClosableTab(NkGuiContext &ctx, const char *windowTitle, bool closable) noexcept;
+		NKENTSEU_NKGUI_API void DockWindowClosableTab(NkGuiContext &ctx, const char *windowTitle,
+													  bool closable) noexcept;
 		// La croix de l'onglet a-t-elle ete dessinee depuis la derniere lecture ? `out` : son rectangle (bancs).
 		/**
 		 * @fn DockWindowTabCloseRect
@@ -1381,7 +1383,8 @@ namespace nkentseu {
 		 * @param out Reçoit le rectangle de la croix quand la réponse est vraie.
 		 * @return Vrai si la croix a été dessinée ; la marque est alors remise à faux.
 		 */
-		NKENTSEU_NKGUI_API bool DockWindowTabCloseRect(NkGuiContext &ctx, const char *windowTitle, NkRect &out) noexcept;
+		NKENTSEU_NKGUI_API bool DockWindowTabCloseRect(NkGuiContext &ctx, const char *windowTitle,
+													   NkRect &out) noexcept;
 		// La fenetre est-elle ancree dans une feuille dont la barre d'onglets est DESSINEE (plus d'une fenetre, ou une
 		// fenetre seule qui ne masque pas sa barre) ?
 		/**
@@ -1500,8 +1503,7 @@ namespace nkentseu {
 		 * @return Vrai si la bande est posée ; faux sans zone défilable, si `hauteur` <= 0 ou si la bande mangerait
 		 *         toute la zone.
 		 */
-		NKENTSEU_NKGUI_API bool NkGuiFixedBandStart(NkGuiContext &ctx, float32 height,
-													   NkRect &bandOut) noexcept;
+		NKENTSEU_NKGUI_API bool NkGuiFixedBandStart(NkGuiContext &ctx, float32 height, NkRect &bandOut) noexcept;
 		/**
 		 * @fn NkGuiFixedBandEnd
 		 * @brief Termine la bande fixe : la découpe du contenu remplace celle de la bande.
@@ -1668,8 +1670,8 @@ namespace nkentseu {
 		 * @return Vrai si la liste est ouverte : l'application y dessine ses `Selectable` (un choix ferme par
 		 *         `ctx.ClosePopup()`), puis `EndCombo`.
 		 */
-		NKENTSEU_NKGUI_API bool BeginCombo(NkGuiContext &ctx, const char *label, const char *preview,
-										   int32 itemCount, float32 heightOverride = 0.f) noexcept;
+		NKENTSEU_NKGUI_API bool BeginCombo(NkGuiContext &ctx, const char *label, const char *preview, int32 itemCount,
+										   float32 heightOverride = 0.f) noexcept;
 		/**
 		 * @fn EndCombo
 		 * @brief Ferme la liste déroulante (seulement si `BeginCombo` a rendu vrai).
@@ -1747,8 +1749,7 @@ namespace nkentseu {
 		 *        ».
 		 * @return Toujours vrai.
 		 */
-		NKENTSEU_NKGUI_API bool BeginMenuBar(NkGuiContext &ctx, const NkRect &rect,
-											 float32 limitTitles) noexcept;
+		NKENTSEU_NKGUI_API bool BeginMenuBar(NkGuiContext &ctx, const NkRect &rect, float32 limitTitles) noexcept;
 		/**
 		 * @fn NkGuiMenuBarPolicy
 		 * @brief La politique de dépassement, à poser JUSTE APRÈS `BeginMenuBar`.
@@ -1780,8 +1781,7 @@ namespace nkentseu {
 		 *        pour la garder).
 		 * @param maxTitles Le nombre de titres tolérés : -1 = pas de plafond, 0 = un seul menu « ☰ » les porte tous.
 		 */
-		NKENTSEU_NKGUI_API void NkGuiMenuBarPolicy(NkGuiContext &ctx, float32 limitTitles,
-													  int32 maxTitles) noexcept;
+		NKENTSEU_NKGUI_API void NkGuiMenuBarPolicy(NkGuiContext &ctx, float32 limitTitles, int32 maxTitles) noexcept;
 		/**
 		 * @fn EndMenuBar
 		 * @brief Ferme la barre de menus, et le menu « … » de dépassement s'il était ouvert.
@@ -1862,3 +1862,5 @@ namespace nkentseu {
 
 	} // namespace nkgui
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKGUI_NKGUIWIDGETS_H__

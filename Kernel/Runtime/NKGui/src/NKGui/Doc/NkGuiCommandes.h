@@ -1,7 +1,13 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKGUI_NKGUICOMMANDES_H__
+#define __NKENTSEU_NKGUI_NKGUICOMMANDES_H__
 // -----------------------------------------------------------------------------
 // @File    NkGuiCommandes.h
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
 
@@ -24,9 +30,9 @@ namespace nkentseu {
 		 * @brief Une commande telle que le DOCUMENT la décrit, prête à être enregistrée.
 		 */
 		struct NkGuiNamedCommand {
-				NkString id;		  ///< l'identifiant du widget dans le document
-				NkString label;	  ///< le texte affiché, `@t:` déjà résolu
-				NkString shortcut;	  ///< vide si aucun, ou si le comparateur ne peut le lire
+				NkString id;	   ///< l'identifiant du widget dans le document
+				NkString label;	   ///< le texte affiché, `@t:` déjà résolu
+				NkString shortcut; ///< vide si aucun, ou si le comparateur ne peut le lire
 				NkActionFn fn = nullptr;
 				void *user = nullptr;
 		};
@@ -99,21 +105,20 @@ namespace nkentseu {
 		 */
 		struct NkGuiCommandsReport {
 				uint32 views = 0u;			   ///< widgets porteurs d'un identifiant servi
-				uint32 kept = 0u;		   ///< commandes produites
-				uint32 greyed = 0u;		   ///< `enabled = false` — rien à lancer
+				uint32 kept = 0u;			   ///< commandes produites
+				uint32 greyed = 0u;			   ///< `enabled = false` — rien à lancer
 				uint32 unserved = 0u;		   ///< aucun nom dans la table d'actions
 				uint32 boundShortcuts = 0u;	   ///< raccourcis réellement posés
 				uint32 rejectedShortcuts = 0u; ///< écrits mais illisibles par le comparateur
-				uint32 unboundShortcuts = 0u; ///< `lierRaccourci = false` — une autre porte
+				uint32 unboundShortcuts = 0u;  ///< `lierRaccourci = false` — une autre porte
 				NkString firstRejected;		   ///< pour le NOMMER, pas seulement le compter
 		};
 
 		namespace detail {
 
-			inline void NkGuiWalkCommands(const NkArchive &block,
-												const NkNamedAction *actions, uint32 nActions,
-												NkGuiNamedCommand *out, uint32 max, uint32 &n,
-												NkGuiCommandsReport &rap) noexcept {
+			inline void NkGuiWalkCommands(const NkArchive &block, const NkNamedAction *actions, uint32 nActions,
+										  NkGuiNamedCommand *out, uint32 max, uint32 &n,
+										  NkGuiCommandsReport &rap) noexcept {
 				const NkArchiveNode *body = NkGMountBody(block);
 				if (!body)
 					return;
@@ -207,9 +212,8 @@ namespace nkentseu {
 		 * @param rap Le rapport, remis à zéro puis complété de ce qui a été écarté et pourquoi.
 		 * @return Le nombre de commandes écrites dans `out`, au plus `max`.
 		 */
-		inline uint32 NkGuiEnumerateCommands(const NkArchive &doc, const NkNamedAction *actions,
-											 uint32 nActions, NkGuiNamedCommand *out, uint32 max,
-											 NkGuiCommandsReport &rap) noexcept {
+		inline uint32 NkGuiEnumerateCommands(const NkArchive &doc, const NkNamedAction *actions, uint32 nActions,
+											 NkGuiNamedCommand *out, uint32 max, NkGuiCommandsReport &rap) noexcept {
 			rap = NkGuiCommandsReport();
 			uint32 n = 0u;
 			if (!out || max == 0u || !actions || nActions == 0u)
@@ -234,5 +238,8 @@ namespace nkentseu {
 } // namespace nkentseu
 
 // =============================================================================
-// Copyright (c) 2024-2026 Rihen. Tous droits reserves.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
+
+#endif // __NKENTSEU_NKGUI_NKGUICOMMANDES_H__

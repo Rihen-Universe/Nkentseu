@@ -1,4 +1,10 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKGUI_NKGUIFONT_H__
+#define __NKENTSEU_NKGUI_NKGUIFONT_H__
 // -----------------------------------------------------------------------------
 // @File    NkGuiFont.h
 // @License Proprietary - All Rights Reserved (see LICENSE)
@@ -58,12 +64,12 @@ namespace nkentseu {
 				bool sharp = false;
 				/// La courbe de couverture (NkFontConfig::coverageGamma) ; 1 (defaut) : aucune.
 				float32 coverageGamma = 1.f;
-				/// (27/11/2026, scripts-23) Le CALAGE VERTICAL sur la grille des pixels (NkFontConfig::verticalSnapping :
-				/// la ligne de base, la hauteur d'x, les capitales sur des rangees entieres). Faux (defaut) : l'atlas
+				/// (27/11/2026, scripts-23) Le CALAGE VERTICAL sur la grille des pixels (NkFontConfig::verticalSnapping
+				/// : la ligne de base, la hauteur d'x, les capitales sur des rangees entieres). Faux (defaut) : l'atlas
 				/// d'avant, a l'identique.
 				bool verticalAlignment = false;
-				/// (scripts-23) Les HAMPES sur la grille (NkFontConfig::stemSnapping : les fûts verticaux sur des colonnes
-				/// entieres) ; ne vaut qu'avec `nette`. Faux (defaut) : l'atlas d'avant, a l'identique.
+				/// (scripts-23) Les HAMPES sur la grille (NkFontConfig::stemSnapping : les fûts verticaux sur des
+				/// colonnes entieres) ; ne vaut qu'avec `nette`. Faux (defaut) : l'atlas d'avant, a l'identique.
 				bool stemAlignment = false;
 				/// (scripts-23) Le CONTRASTE de couverture (NkFontConfig::coverageContrast, k dans [0, 1]) ; 0
 				/// (defaut) : aucun.
@@ -224,8 +230,8 @@ namespace nkentseu {
 		NKENTSEU_NKGUI_API bool NkCjkOnDemand() noexcept;
 		/**
 		 * @fn NkGuiFontsReportText
-		 * @brief Un texte va etre affiche avec `face` : s'il porte un ideogramme absent de la face, la police qui la possede
-		 * le demande. Cout : un passage sur les octets du texte, rien sans octet >= 0xE2.
+		 * @brief Un texte va etre affiche avec `face` : s'il porte un ideogramme absent de la face, la police qui la
+		 * possede le demande. Cout : un passage sur les octets du texte, rien sans octet >= 0xE2.
 		 * @param face La face qui va afficher le texte.
 		 * @param start Début du texte UTF-8.
 		 * @param end Fin exclue du texte.
@@ -233,8 +239,8 @@ namespace nkentseu {
 		NKENTSEU_NKGUI_API void NkGuiFontsReportText(const NkFont *face, const char *start, const char *end) noexcept;
 		/**
 		 * @typedef NkGuiUploadFont
-		 * @brief Refait les polices qui ont demande les ideogrammes ; `televerser` renvoie chaque atlas refait au GPU (meme
-		 * texId). Rend le nombre de polices refaites. A appeler hors d'une image (aucune face n'est en usage).
+		 * @brief Refait les polices qui ont demande les ideogrammes ; `televerser` renvoie chaque atlas refait au GPU
+		 * (meme texId). Rend le nombre de polices refaites. A appeler hors d'une image (aucune face n'est en usage).
 		 */
 		using NkGuiUploadFont = bool (*)(uint32 texId, const uint8 *pixels, int32 w, int32 h, void *user);
 		/**
@@ -249,3 +255,5 @@ namespace nkentseu {
 
 	} // namespace nkgui
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKGUI_NKGUIFONT_H__

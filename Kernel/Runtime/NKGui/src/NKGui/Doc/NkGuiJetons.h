@@ -1,7 +1,13 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKGUI_NKGUIJETONS_H__
+#define __NKENTSEU_NKGUI_NKGUIJETONS_H__
 // -----------------------------------------------------------------------------
 // @File    NkGuiJetons.h
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
 
@@ -27,10 +33,7 @@ namespace nkentseu {
 		 * @brief Les deux variantes qu'un thème porte. La spécification les nomme
 		 * « Sombre (défaut) » et « Clair » (doc 09 §2).
 		 */
-		enum class NkGuiThemeVariant : uint8 {
-			NK_GuiThemeVariant_Dark = 0,
-			NK_GuiThemeVariant_Light = 1
-		};
+		enum class NkGuiThemeVariant : uint8 { NK_GuiThemeVariant_Dark = 0, NK_GuiThemeVariant_Light = 1 };
 
 		/**
 		 * @struct NkGuiToken
@@ -43,8 +46,8 @@ namespace nkentseu {
 		 *    en toutes lettres : « un jeton sans phrase ne s'enregistre pas ».
 		 */
 		struct NkGuiToken {
-				NkString name;	///< `@info.ecrit`, `@` compris
-				NkString direction;	///< la phrase, obligatoire
+				NkString name;		///< `@info.ecrit`, `@` compris
+				NkString direction; ///< la phrase, obligatoire
 				NkColor dark{0, 0, 0, 255};
 				NkColor light{0, 0, 0, 255};
 				bool aDark = false;
@@ -60,12 +63,12 @@ namespace nkentseu {
 		 *    de là, dans un document qui n'y est pour rien.
 		 */
 		struct NkGuiThemeReport {
-				NkString themeName;			  ///< `theme "UE5 Rihen"`
-				uint32 tokens = 0;			  ///< entrées retenues
-				uint32 noDirection = 0;		  ///< refusées faute de phrase
-				uint32 noValue = 0;		  ///< refusées faute de couleur lisible
-				uint32 overflowed = 0;		  ///< au-delà de la capacité de la table
-				NkVector<NkString> rejected;	  ///< chacune, nommée
+				NkString themeName;			 ///< `theme "UE5 Rihen"`
+				uint32 tokens = 0;			 ///< entrées retenues
+				uint32 noDirection = 0;		 ///< refusées faute de phrase
+				uint32 noValue = 0;			 ///< refusées faute de couleur lisible
+				uint32 overflowed = 0;		 ///< au-delà de la capacité de la table
+				NkVector<NkString> rejected; ///< chacune, nommée
 
 				/**
 				 * @fn Own
@@ -270,10 +273,11 @@ namespace nkentseu {
 		 * @param rap Le rapport, complété des comptes et des refus.
 		 * @return Vrai si au moins une section `theme` a été lue ; faux sans corps de document ou sans section.
 		 */
-		bool NkGuiReadTheme(const NkArchive &doc, NkGuiTokenTable &table,
-							NkGuiThemeReport &rap) noexcept;
+		bool NkGuiReadTheme(const NkArchive &doc, NkGuiTokenTable &table, NkGuiThemeReport &rap) noexcept;
 
 	} // namespace nkgui
 } // namespace nkentseu
 
 #include "NKGui/Doc/NkGuiJetons.inl"
+
+#endif // __NKENTSEU_NKGUI_NKGUIJETONS_H__

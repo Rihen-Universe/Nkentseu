@@ -1,7 +1,10 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
 // -----------------------------------------------------------------------------
 // @File    NkGuiLangues.h
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
 
@@ -195,6 +198,7 @@ namespace nkentseu {
 				uint32 keyFallback = 0;
 				NkString lastWithoutTranslation;
 		};
+
 		/**
 		 * @fn NkGuiLanguagesSnapshot
 		 * @brief Le relevé des langues : tables, entrées et surcharges posées, textes demandés et leur source.
@@ -213,5 +217,6 @@ namespace nkentseu {
 #endif // __NKENTSEU_NKGUI_DOC_NKGUILANGUES_H__
 
 // =============================================================================
-// Copyright (c) 2024-2026 Rihen. Tous droits reserves.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================

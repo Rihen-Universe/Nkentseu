@@ -1,7 +1,13 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKGUI_NKGUICIBLES_H__
+#define __NKENTSEU_NKGUI_NKGUICIBLES_H__
 // -----------------------------------------------------------------------------
 // @File    NkGuiCibles.h
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // @License Proprietary - All Rights Reserved (see LICENSE)
 // -----------------------------------------------------------------------------
 
@@ -13,8 +19,6 @@
  * @ingroup NKGui
  */
 
-#ifndef NK_GUI_DOC_NKGUICIBLES_H
-#define NK_GUI_DOC_NKGUICIBLES_H
 
 #include "NKContainers/String/NkString.h"
 #include "NKCore/NkPlatform.h"
@@ -30,11 +34,11 @@ namespace nkentseu {
 		 */
 		enum class NkGuiTarget : uint8 {
 			NK_GuiTarget_All = 0, ///< aucun `platform` écrit : le document vaut partout
-			NK_GuiTarget_Desktop,		///< `NkIsDesktop` — Windows, Linux, macOS, BSD
-			NK_GuiTarget_Mobile,		///< `NkIsMobile` — Android, iOS
-			NK_GuiTarget_Web,		///< `NkIsWeb` — Emscripten
-			NK_GuiTarget_Console,	///< `NkIsConsole`
-			NK_GuiTarget_Embedded	///< `NkIsEmbedded`
+			NK_GuiTarget_Desktop, ///< `NkIsDesktop` — Windows, Linux, macOS, BSD
+			NK_GuiTarget_Mobile,  ///< `NkIsMobile` — Android, iOS
+			NK_GuiTarget_Web,	  ///< `NkIsWeb` — Emscripten
+			NK_GuiTarget_Console, ///< `NkIsConsole`
+			NK_GuiTarget_Embedded ///< `NkIsEmbedded`
 		};
 
 		/**
@@ -50,12 +54,18 @@ namespace nkentseu {
 		 */
 		inline const char *NkGuiTargetName(NkGuiTarget c) noexcept {
 			switch (c) {
-				case NkGuiTarget::NK_GuiTarget_Desktop: return "Bureau";
-				case NkGuiTarget::NK_GuiTarget_Mobile: return "Mobile";
-				case NkGuiTarget::NK_GuiTarget_Web: return "Web";
-				case NkGuiTarget::NK_GuiTarget_Console: return "Console";
-				case NkGuiTarget::NK_GuiTarget_Embedded: return "Embarque";
-				default: return "Toutes";
+				case NkGuiTarget::NK_GuiTarget_Desktop:
+					return "Bureau";
+				case NkGuiTarget::NK_GuiTarget_Mobile:
+					return "Mobile";
+				case NkGuiTarget::NK_GuiTarget_Web:
+					return "Web";
+				case NkGuiTarget::NK_GuiTarget_Console:
+					return "Console";
+				case NkGuiTarget::NK_GuiTarget_Embedded:
+					return "Embarque";
+				default:
+					return "Toutes";
 			}
 		}
 
@@ -77,15 +87,17 @@ namespace nkentseu {
 		inline bool NkGuiTargetFromName(const char *n, uint32 size, NkGuiTarget &out) noexcept {
 			if (!n || size == 0u)
 				return false;
+
 			struct Pair {
 					const char *word;
 					NkGuiTarget target;
 			};
+
 			static const Pair kTable[] = {
-				{"Toutes", NkGuiTarget::NK_GuiTarget_All},	  {"All", NkGuiTarget::NK_GuiTarget_All},
+				{"Toutes", NkGuiTarget::NK_GuiTarget_All},		  {"All", NkGuiTarget::NK_GuiTarget_All},
 				{"Bureau", NkGuiTarget::NK_GuiTarget_Desktop},	  {"Desktop", NkGuiTarget::NK_GuiTarget_Desktop},
 				{"PC", NkGuiTarget::NK_GuiTarget_Desktop},		  {"Mobile", NkGuiTarget::NK_GuiTarget_Mobile},
-				{"Web", NkGuiTarget::NK_GuiTarget_Web},		  {"Console", NkGuiTarget::NK_GuiTarget_Console},
+				{"Web", NkGuiTarget::NK_GuiTarget_Web},			  {"Console", NkGuiTarget::NK_GuiTarget_Console},
 				{"Embarque", NkGuiTarget::NK_GuiTarget_Embedded}, {"Embedded", NkGuiTarget::NK_GuiTarget_Embedded},
 			};
 			for (uint32 k = 0; k < (uint32)(sizeof(kTable) / sizeof(kTable[0])); ++k) {
@@ -152,8 +164,10 @@ namespace nkentseu {
 
 #include "NKGui/Doc/NkGuiCibles.inl"
 
-#endif // NK_GUI_DOC_NKGUICIBLES_H
 
 // =============================================================================
-// Copyright (c) 2024-2026 Rihen. Tous droits reserves.
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
+
+#endif // __NKENTSEU_NKGUI_NKGUICIBLES_H__
