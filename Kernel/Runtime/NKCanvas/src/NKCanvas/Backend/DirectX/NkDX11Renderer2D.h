@@ -1,5 +1,10 @@
 #pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+
+#ifndef __NKENTSEU_NKCANVAS_NKDX11RENDERER2D_H__
+#define __NKENTSEU_NKCANVAS_NKDX11RENDERER2D_H__
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkDX11Renderer2D.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -100,8 +105,8 @@ namespace nkentseu {
 				ComPtr<ID3D11Buffer> mVB;	  // vertex buffer (dynamic)
 				ComPtr<ID3D11Buffer> mIB;	  // index buffer (dynamic)
 				ComPtr<ID3D11Buffer> mCBProj; // constant buffer: projection
-				// (21/12/2026) ou en est l'ecriture dans les deux tampons (en elements). Pleins au depart : le premier envoi
-				// demande un tampon neuf.
+				// (21/12/2026) ou en est l'ecriture dans les deux tampons (en elements). Pleins au depart : le premier
+				// envoi demande un tampon neuf.
 				uint32 mPosVB = kMaxVertices;
 				uint32 mPosIB = kMaxIndices;
 
@@ -128,3 +133,5 @@ namespace nkentseu {
 	} // namespace renderer
 } // namespace nkentseu
 #endif // WINDOWS
+
+#endif // __NKENTSEU_NKCANVAS_NKDX11RENDERER2D_H__

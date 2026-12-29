@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKCANVAS_NKMETALCONTEXT_H__
+#define __NKENTSEU_NKCANVAS_NKMETALCONTEXT_H__
 /**
  * @file NkMetalContext.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -93,7 +98,7 @@ namespace nkentseu {
 			bool mVSync = true;
 			float mClear[4] = {0.1f, 0.1f, 0.1f, 1.f};
 			bool mKeepLast = false;
-			void *mReadback = nullptr;  // id<MTLBuffer> partage, BGRA de l'image
+			void *mReadback = nullptr;	// id<MTLBuffer> partage, BGRA de l'image
 			void *mHorsEcran = nullptr; // id<MTLTexture> cible du mode capture
 			NkVector<uint8> mLast;
 			uint32 mLastW = 0, mLastH = 0;
@@ -325,3 +330,5 @@ NkContextInfo NkMetalContext::GetInfo() const {
 
 #endif // MACOS || IOS
 */
+
+#endif // __NKENTSEU_NKCANVAS_NKMETALCONTEXT_H__

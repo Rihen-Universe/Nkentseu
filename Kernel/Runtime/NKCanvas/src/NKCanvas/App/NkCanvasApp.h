@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkCanvasApp.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -72,6 +74,9 @@
 //   - un besoin propre a une appli -> chez l'application, pas ici.
 // =============================================================================
 #pragma once
+
+#ifndef __NKENTSEU_NKCANVAS_NKCANVASAPP_H__
+#define __NKENTSEU_NKCANVAS_NKCANVASAPP_H__
 
 #include "NKCanvas/Renderer/Targets/NkRenderWindow.h"
 #include "NKCore/NkOptional.h"
@@ -286,6 +291,7 @@ namespace nkentseu {
 				NkCanvasAppConfig &Config() noexcept {
 					return mConfig;
 				}
+
 				/**
 				 * @fn Config
 				 * @brief La configuration de l'application, en lecture.
@@ -303,6 +309,7 @@ namespace nkentseu {
 				NkWindow &Window() noexcept {
 					return mWindow;
 				}
+
 				/**
 				 * @fn Target
 				 * @brief La cible de rendu de la fenêtre.
@@ -312,6 +319,7 @@ namespace nkentseu {
 				NkRenderWindow &Target() noexcept {
 					return *mTarget;
 				}
+
 				/**
 				 * @fn Layout
 				 * @brief La mise en page lue à la dernière mesure : taille, zone sûre, densité.
@@ -330,6 +338,7 @@ namespace nkentseu {
 				int32 Smoothing() const noexcept {
 					return mSmoothing;
 				}
+
 				/**
 				 * @fn ObtainedSamples
 				 * @brief Les echantillons du MSAA VRAIMENT obtenus de la fenetre : 1 = sans (dorsal sans MSAA dans
@@ -340,6 +349,7 @@ namespace nkentseu {
 				int32 ObtainedSamples() const noexcept {
 					return mSamples;
 				}
+
 				/**
 				 * @fn ChangeSmoothing
 				 * @brief Change le lissage EN COURS DE ROUTE (un menu, un script). La frange des traits suit tout de
@@ -359,6 +369,7 @@ namespace nkentseu {
 				 * @return 4 sur un ordinateur, 2 sur Android, iOS et HarmonyOS.
 				 */
 				static int32 DefaultSmoothing() noexcept;
+
 				/**
 				 * @fn TextSmoothingOff
 				 * @brief (03/12/2026) LE TEXTE COUPE EN VIGUEUR (Config().textSmoothingOff resolu par
@@ -369,6 +380,7 @@ namespace nkentseu {
 				bool TextSmoothingOff() const noexcept {
 					return mTextSmoothingOff;
 				}
+
 				/**
 				 * @fn ChangeTextSmoothingOff
 				 * @brief Change le texte coupe EN COURS DE ROUTE (un menu, un script) : NkCanvasGuiApp retéléverse ses
@@ -386,6 +398,7 @@ namespace nkentseu {
 					mTextSmoothingOff = cut;
 					OnTextSmoothingOffChange();
 				}
+
 				/**
 				 * @fn TextSmoothingOffForBackend
 				 * @brief Ce que le dorsal d'interface doit appliquer : TextSmoothingOff(), sauf sous la contre-epreuve
@@ -406,6 +419,7 @@ namespace nkentseu {
 				NkGraphicsApi RequestedBackend() const noexcept {
 					return mRequestedBackend;
 				}
+
 				/**
 				 * @fn ChosenBackend
 				 * @brief L'API retenue au démarrage (valable dès OnInit) ; elle diffère de RequestedBackend seulement
@@ -468,9 +482,11 @@ namespace nkentseu {
 				virtual void OnUpdate(float32 deltaTime) {
 					(void)deltaTime;
 				}
+
 				virtual void OnRender(NkRenderWindow &target) {
 					(void)target;
 				}
+
 				virtual void OnShutdown() {
 				}
 
@@ -539,6 +555,7 @@ namespace nkentseu {
 				 */
 				virtual void OnPause() {
 				}
+
 				virtual void OnResume() {
 				}
 
@@ -559,10 +576,13 @@ namespace nkentseu {
 				// la N-ieme presentation, pour les bancs.
 				virtual void OnDeviceLost() {
 				}
+
 				virtual void OnDeviceRecreated() {
 				}
+
 				virtual void OnDeviceUnrecoverable() {
 				}
+
 				/**
 				 * (03/12/2026) TextSmoothingOff() vient de changer (ChangeTextSmoothingOff) :
 				 *        NkCanvasGuiApp
@@ -570,6 +590,7 @@ namespace nkentseu {
 				 */
 				virtual void OnTextSmoothingOffChange() {
 				}
+
 				int32 DeviceLosses() const {
 					return mDeviceLosses;
 				}
@@ -611,9 +632,9 @@ namespace nkentseu {
 				 * Pourquoi l'application a perdu le premier plan.
 				 */
 				enum class Reason {
-					NK_Reason_Screen_Off,		 ///< bouton power, ou veille automatique
-					NK_Reason_Foreground_Lost,	 ///< accueil, recentes, ou une autre application
-					NK_Reason_Unknown			 ///< la question n'a pas pu etre posee
+					NK_Reason_Screen_Off,	   ///< bouton power, ou veille automatique
+					NK_Reason_Foreground_Lost, ///< accueil, recentes, ou une autre application
+					NK_Reason_Unknown		   ///< la question n'a pas pu etre posee
 				};
 
 				/**
@@ -712,7 +733,7 @@ namespace nkentseu {
 				bool mRunning = true;
 				bool mSurfaceAlive = true; ///< false = arriere-plan : pas de surface native
 				bool mHasFocus = true;
-				bool mPaused = false; ///< etat courant vu par OnPause/OnResume
+				bool mPaused = false;							 ///< etat courant vu par OnPause/OnResume
 				Reason mPauseReason = Reason::NK_Reason_Unknown; ///< renseigne a chaque OnPause
 				uint32 mLastWidth = 0;
 				uint32 mLastHeight = 0;
@@ -721,3 +742,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKCANVAS_NKCANVASAPP_H__

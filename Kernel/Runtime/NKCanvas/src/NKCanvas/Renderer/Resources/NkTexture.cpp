@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkTexture.cpp — GPU texture lifecycle (backend dispatch)
 // The renderer backend sets the GPU ID / handle after creation.
@@ -18,7 +20,7 @@ namespace nkentseu {
 		// les operations sur NkTexture sont des no-ops tant qu'aucun renderer
 		// n'a appele NkTextureSetBackend() a la fin de son Initialize().
 		static NkTextureBackend gTextureBackend{};
-		// (28/11/2026, nkora-plantage-07) les textures vivantes du dorsal courant (NkTexture::LiveOnGPU)
+		// (28/11/2026) les textures vivantes du dorsal courant (NkTexture::LiveOnGPU)
 		static int32 gAliveGPU = 0;
 
 		void NkTextureSetBackend(const NkTextureBackend &backend) {
@@ -38,8 +40,7 @@ namespace nkentseu {
 			: mWidth(other.mWidth), mHeight(other.mHeight), mHandle(other.mHandle), mGPUId(other.mGPUId),
 			  mFilter(other.mFilter), mWrap(other.mWrap), mRenderer(other.mRenderer),
 			  mCPUPixels(static_cast<NkVector<uint8> &&>(other.mCPUPixels)), // transfere les pixels CPU
-			  mWantMips(other.mWantMips), mMipLevels(other.mMipLevels), mMips(static_cast<NkMipChain &&>(other.mMips))
-		{
+			  mWantMips(other.mWantMips), mMipLevels(other.mMipLevels), mMips(static_cast<NkMipChain &&>(other.mMips)) {
 			other.mHandle = nullptr;
 			other.mGPUId = 0;
 			other.mRenderer = nullptr;
@@ -71,7 +72,7 @@ namespace nkentseu {
 			mCPUPixels.Clear();
 			mMips.pixels.Clear();
 			mMips.levels = 1;
-			mMipLevels = 1; // (mips-1) le reglage mWantMips survit : il se relit au prochain chargement
+			mMipLevels = 1; // le reglage mWantMips survit : il se relit au prochain chargement
 			if (mGPUId && gTextureBackend.Destroy) {
 				gTextureBackend.Destroy(mGPUId);
 				mGPUId = 0;
@@ -126,8 +127,8 @@ namespace nkentseu {
 			// PNG gris sort en 1 canal, et mStride est aligne a 4 (padding
 			// possible). On normalise TOUT ce qui n'est pas deja conforme.
 			{
-				const bool compactRgba8 = !image.IsHDR() && image.Channels() == 4 &&
-										  image.Stride() == image.Width() * 4;
+				const bool compactRgba8 =
+					!image.IsHDR() && image.Channels() == 4 && image.Stride() == image.Width() * 4;
 				if (!compactRgba8) {
 					if (image.IsHDR()) {
 						// HDR -> tone-mapping standard, puis on repasse ici en LDR.
@@ -139,8 +140,7 @@ namespace nkentseu {
 						return LoadFromImage(renderer, ldr);
 					}
 					NkImage rgba;
-					if (!rgba.Create((uint32)image.Width(), (uint32)image.Height(),
-									 math::NkColor(0, 0, 0, 255), 4))
+					if (!rgba.Create((uint32)image.Width(), (uint32)image.Height(), math::NkColor(0, 0, 0, 255), 4))
 						return false;
 					// GetPixel complete les canaux manquants (gris -> RGB, alpha 255).
 					for (int32 y = 0; y < image.Height(); ++y)
@@ -197,22 +197,24 @@ namespace nkentseu {
 		bool NkTexture::Update(const uint8 *pixels, uint32 width, uint32 height, uint32 destX, uint32 destY) {
 			if (!IsValid() || !pixels || !gTextureBackend.Update)
 				return false;
-			// (28/11/2026, nkora-plantage-07) JAMAIS HORS DE LA TEXTURE : la boite d'UpdateSubresource (DirectX 11)
+			// (28/11/2026) JAMAIS HORS DE LA TEXTURE : la boite d'UpdateSubresource (DirectX 11)
 			// sortait de la texture quand on y ecrivait une image plus grande (NkGuiCanvasBackend::UploadImageRGBA,
 			// corrige) : comportement indefini, et chez Rodolf « Device lost ». Refuse, et dit pourquoi.
 			if (static_cast<uint64>(destX) + width > mWidth || static_cast<uint64>(destY) + height > mHeight) {
-				logger.Errorf("[NkTexture] Update hors de la texture refuse : %ux%u en (%u, %u) dans %ux%u", width, height, destX,
-							  destY, mWidth, mHeight);
+				logger.Errorf("[NkTexture] Update hors de la texture refuse : %ux%u en (%u, %u) dans %ux%u", width,
+							  height, destX, destY, mWidth, mHeight);
 				return false;
 			}
 
-			// (mips-1) Une texture a niveaux : la mise a jour de la texture ENTIERE refait tous les niveaux (et recree la
-			// texture du dorsal : le GPUId change) ; une mise a jour PARTIELLE est refusee, jamais de niveaux perimes.
+			// Une texture a niveaux : la mise a jour de la texture ENTIERE refait tous les niveaux (et recree
+			// la texture du dorsal : le GPUId change) ; une mise a jour PARTIELLE est refusee, jamais de niveaux
+			// perimes.
 			if (mMipLevels > 1) {
 				if (!(destX == 0 && destY == 0 && width == mWidth && height == mHeight)) {
-					logger.Errorf("[NkTexture] Update partielle refusee : la texture a des niveaux reduits (%ux%u en (%u, %u) "
-								  "dans %ux%u) ; mettre a jour la texture entiere ou eteindre SetMipmaps",
-								  width, height, destX, destY, mWidth, mHeight);
+					logger.Errorf(
+						"[NkTexture] Update partielle refusee : la texture a des niveaux reduits (%ux%u en (%u, %u) "
+						"dans %ux%u) ; mettre a jour la texture entiere ou eteindre SetMipmaps",
+						width, height, destX, destY, mWidth, mHeight);
 					return false;
 				}
 				if (!mCPUPixels.Empty())
@@ -238,12 +240,12 @@ namespace nkentseu {
 				memcpy(mCPUPixels.Data(), pixels, (usize)width * height * 4);
 			}
 
-			// (gels-12) UNE BANDE : la copie CPU suit aussi (le dorsal logiciel et RecreateGPU la relisent) ; avant, seule la
-			// mise a jour de la texture entiere la gardait a jour.
+			// UNE BANDE : la copie CPU suit aussi (le dorsal logiciel et RecreateGPU la relisent) ; avant,
+			// seule la mise a jour de la texture entiere la gardait a jour.
 			if (!mCPUPixels.Empty() && !(destX == 0 && destY == 0 && width == mWidth && height == mHeight)) {
 				for (uint32 y = 0; y < height; ++y)
-					memcpy(mCPUPixels.Data() + ((usize)(destY + y) * mWidth + destX) * 4u, pixels + (usize)y * width * 4u,
-						   (usize)width * 4u);
+					memcpy(mCPUPixels.Data() + ((usize)(destY + y) * mWidth + destX) * 4u,
+						   pixels + (usize)y * width * 4u, (usize)width * 4u);
 			}
 
 			gTextureBackend.Update(mGPUId, destX, destY, width, height, pixels);
@@ -278,7 +280,7 @@ namespace nkentseu {
 		}
 
 		void NkTexture::GenerateMipmap() {
-			// (mips-1) Etait un no-op. Allume le reglage et, si la texture existe deja, la recree avec ses niveaux
+			// Etait un no-op. Allume le reglage et, si la texture existe deja, la recree avec ses niveaux
 			// a partir de ses pixels CPU (le GPUId change). Rien a faire si elle en a deja.
 			mWantMips = true;
 			if (!IsValid() || mMipLevels > 1 || mCPUPixels.Empty() || !gTextureBackend.Destroy)
@@ -304,7 +306,8 @@ namespace nkentseu {
 			mMips.levels = 1;
 			if (mWantMips && rgba && (mWidth > 1u || mHeight > 1u)) {
 				if (!gTextureBackend.CreateMips) {
-					logger.Warnf("[NkTexture] Ce dorsal ne sait pas creer de niveaux reduits : texture creee au niveau 0");
+					logger.Warnf(
+						"[NkTexture] Ce dorsal ne sait pas creer de niveaux reduits : texture creee au niveau 0");
 				} else if (NkBuildMipChain(rgba, mWidth, mHeight, mMips) && mMips.levels > 1u) {
 					const uint8 *levels[32] = {};
 					const uint32 n = mMips.levels < 32u ? mMips.levels : 32u;
@@ -353,8 +356,9 @@ namespace nkentseu {
 		bool NkTexture::LoadFromRGBA(NkIRenderer2D &renderer, const uint8 *rgba, uint32 width, uint32 height) {
 			if (!rgba || width == 0 || height == 0)
 				return false;
-			// (gels-11) DIRECT : plus d'image intermediaire (un remplissage et une copie de moins sur toute la texture).
-			// Meme resultat que LoadFromImage sur du RGBA8 compact : une copie CPU, puis UN seul envoi au dorsal.
+			// DIRECT : plus d'image intermediaire (un remplissage et une copie de moins sur toute la
+			// texture). Meme resultat que LoadFromImage sur du RGBA8 compact : une copie CPU, puis UN seul envoi au
+			// dorsal.
 			Destroy(); // libere l'ancien etat AVANT de remplir mCPUPixels
 			mRenderer = &renderer;
 			const usize bytes = static_cast<usize>(width) * height * 4u;

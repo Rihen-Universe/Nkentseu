@@ -1,5 +1,10 @@
 #pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+
+#ifndef __NKENTSEU_NKCANVAS_NKRENDERER2DTYPES_H__
+#define __NKENTSEU_NKCANVAS_NKRENDERER2DTYPES_H__
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkRenderer2DTypes.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -208,17 +213,17 @@ namespace nkentseu {
 		 * @ingroup CanvasModule
 		 */
 		enum class NkBlendMode : uint8 {
-			NK_BlendMode_Alpha,	 // standard alpha blending (premul src, 1-src_alpha dst)
-			NK_BlendMode_Add,		 // additive (fire, glow effects)
+			NK_BlendMode_Alpha,	   // standard alpha blending (premul src, 1-src_alpha dst)
+			NK_BlendMode_Add,	   // additive (fire, glow effects)
 			NK_BlendMode_Multiply, // multiply (shadows)
-			NK_BlendMode_None,	 // no blending (overwrite)
+			NK_BlendMode_None,	   // no blending (overwrite)
 			// ── AJOUT ADDITIF DU 2026-09-04 (modes de fusion de NkUIDesign) : ce que
 			//    l'etat de melange du GPU donne EXACTEMENT, sans lire la destination.
 			//    Appendus apres NK_BlendMode_None : rien d'existant ne change de numero. Un
 			//    dorsal qui ne les connait pas (branche par defaut) peint en alpha.
-			NK_BlendMode_Screen,		 // 1 - (1-s)(1-d) : ONE / ONE_MINUS_SRC_COLOR
-			NK_BlendMode_Darken,		 // min(s, d)      : equation MIN
-			NK_BlendMode_Lighten,		 // max(s, d)      : equation MAX
+			NK_BlendMode_Screen,	   // 1 - (1-s)(1-d) : ONE / ONE_MINUS_SRC_COLOR
+			NK_BlendMode_Darken,	   // min(s, d)      : equation MIN
+			NK_BlendMode_Lighten,	   // max(s, d)      : equation MAX
 			NK_BlendMode_Plus_Lighter, // s + d          : ONE / ONE
 		};
 
@@ -277,9 +282,11 @@ namespace nkentseu {
 				uint32 vertexCount = 0;
 				uint32 indexCount = 0;
 				uint32 textureSwap = 0;
-				uint32 flushes = 0; ///< les ENVOIS au dorsal (un par vidage du lot ; drawCalls compte les groupes)
+				uint32 flushes = 0;	   ///< les ENVOIS au dorsal (un par vidage du lot ; drawCalls compte les groupes)
 				uint32 newBuffers = 0; ///< les tampons NEUFS demandes au pilote pour ces envois (compte par DirectX 11)
 		};
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKCANVAS_NKRENDERER2DTYPES_H__

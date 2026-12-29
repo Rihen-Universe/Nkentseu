@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkRihenBrand.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -43,6 +45,9 @@
 //   se paie sur sept plateformes, pas sur une.
 // =============================================================================
 #pragma once
+
+#ifndef __NKENTSEU_NKCANVAS_NKRIHENBRAND_H__
+#define __NKENTSEU_NKCANVAS_NKRIHENBRAND_H__
 
 #include "NKCore/NkTypes.h"
 
@@ -97,3 +102,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKCANVAS_NKRIHENBRAND_H__

@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKCANVAS_NKTEXTURE_H__
+#define __NKENTSEU_NKCANVAS_NKTEXTURE_H__
 /**
  * @file NkTexture.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -38,7 +43,7 @@ namespace nkentseu {
 		 */
 		enum class NkTextureFilter : uint8 {
 			NK_TextureFilter_Nearest, // pixel-art, sharp
-			NK_TextureFilter_Linear,	// smooth interpolation
+			NK_TextureFilter_Linear,  // smooth interpolation
 		};
 
 		// Texture wrapping modes
@@ -190,7 +195,7 @@ namespace nkentseu {
 				void SetWrap(NkTextureWrap wrap);
 				/**
 				 * @fn GenerateMipmap
-				 * @brief (mips-1) Calcule les niveaux reduits d'une texture DEJA chargee (a partir de ses pixels CPU)
+				 * @brief Calcule les niveaux reduits d'une texture DEJA chargee (a partir de ses pixels CPU)
 				 *        et
 				 * allume le reglage. Le GPUId CHANGE (la texture du dorsal est recreee) : relire GetGPUId().
 				 */
@@ -198,7 +203,7 @@ namespace nkentseu {
 
 				/**
 				 * @fn SetMipmaps
-				 * @brief (mips-1) Reglage par texture, ETEINT par defaut : lu au prochain Create / LoadFrom* /
+				 * @brief Reglage par texture, ETEINT par defaut : lu au prochain Create / LoadFrom* /
 				 *        LoadFromRGBA.
 				 * Eteint, rien ne change (aucun niveau, meme rendu octet pour octet). Allume : niveaux calcules UNE
 				 * fois (NkBuildMipChain), echantillonnage trilineaire avec NK_TextureFilter_Linear ;
@@ -247,7 +252,7 @@ namespace nkentseu {
 
 				/**
 				 * @fn LoadFromRGBA
-				 * @brief (mips-1) Charge des pixels RGBA8 jointifs (w*h*4 octets) : meme chose que LoadFromImage, sans
+				 * @brief Charge des pixels RGBA8 jointifs (w*h*4 octets) : meme chose que LoadFromImage, sans
 				 *        NkImage.
 				 * @param renderer Le moteur de rendu ; seulement retenu par la texture.
 				 * @param rgba Les pixels RGBA8 compacts (width * height * 4 octets).
@@ -260,7 +265,7 @@ namespace nkentseu {
 
 				/**
 				 * @fn Reserve
-				 * @brief (gels-12) Une texture VIDE (transparente) de w x h, sans image intermediaire : pour la remplir
+				 * @brief Une texture VIDE (transparente) de w x h, sans image intermediaire : pour la remplir
 				 *        ensuite par
 				 * bandes (Update d'une region), une bande par image, au lieu d'un seul envoi de toute la texture.
 				 * @param renderer Le moteur de rendu ; seulement retenu par la texture.
@@ -391,7 +396,7 @@ namespace nkentseu {
 
 				/**
 				 * @fn LiveOnGPU
-				 * @brief (28/11/2026, nkora-plantage-07) Les textures VIVANTES du dorsal courant : creees par une
+				 * @brief (28/11/2026) Les textures VIVANTES du dorsal courant : creees par une
 				 *        NkTexture
 				 * (LoadFromImage) et pas encore detruites ; remis a zero quand un dorsal s'enregistre ou se retire
 				 * (NkTextureSetBackend : son registre part avec lui). Les bancs de longue duree le relevent au debut et
@@ -439,9 +444,9 @@ namespace nkentseu {
 				// Owning renderer — needed for lazy updates
 				NkIRenderer2D *mRenderer = nullptr;
 				NkVector<uint8> mCPUPixels;
-				bool mWantMips = false;	  // (mips-1) reglage, eteint par defaut
-				uint32 mMipLevels = 1;	  // niveaux effectivement crees sur le dorsal
-				NkMipChain mMips;		  // niveaux 1..n-1 (gardes seulement si le dorsal echantillonne le CPU)
+				bool mWantMips = false; // reglage, eteint par defaut
+				uint32 mMipLevels = 1;	// niveaux effectivement crees sur le dorsal
+				NkMipChain mMips;		// niveaux 1..n-1 (gardes seulement si le dorsal echantillonne le CPU)
 
 				/**
 				 * Cree la texture du dorsal (avec niveaux si mWantMips et supporte) a partir de `rgba` (w*h*4).
@@ -454,3 +459,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKCANVAS_NKTEXTURE_H__

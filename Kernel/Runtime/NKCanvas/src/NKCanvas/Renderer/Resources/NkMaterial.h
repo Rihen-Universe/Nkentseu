@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKCANVAS_NKMATERIAL_H__
+#define __NKENTSEU_NKCANVAS_NKMATERIAL_H__
 /**
  * @file NkMaterial.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -327,7 +332,13 @@ namespace nkentseu {
 						 * @enum Kind
 						 * @brief Le type d'un uniforme gardé : flottant, vec2, vec3, vec4 ou mat4.
 						 */
-						enum Kind : uint8 { NK_Uniform_Float, NK_Uniform_Vec2, NK_Uniform_Vec3, NK_Uniform_Vec4, NK_Uniform_Mat4 };
+						enum Kind : uint8 {
+							NK_Uniform_Float,
+							NK_Uniform_Vec2,
+							NK_Uniform_Vec3,
+							NK_Uniform_Vec4,
+							NK_Uniform_Mat4
+						};
 
 						Kind kind = NK_Uniform_Float;
 						NkString name;
@@ -366,3 +377,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKCANVAS_NKMATERIAL_H__

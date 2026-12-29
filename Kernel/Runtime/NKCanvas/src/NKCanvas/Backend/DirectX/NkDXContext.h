@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKCANVAS_NKDXCONTEXT_H__
+#define __NKENTSEU_NKCANVAS_NKDXCONTEXT_H__
 /**
  * @file NkDXContext.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -39,7 +44,7 @@ namespace nkentseu {
 			void EndFrame() override;
 			void Present() override;
 			bool OnResize(uint32 w, uint32 h) override;
-			int32 ChangeSamples(uint32 samples) override; // (03/12/2026, antialiasing-1)
+			int32 ChangeSamples(uint32 samples) override; // (03/12/2026)
 			void SetVSync(bool enabled) override;
 			bool GetVSync() const override;
 			NkGraphicsApi GetApi() const override;
@@ -145,11 +150,12 @@ namespace nkentseu {
 
 			/**
 			 * @fn KeepLastFrame
-			 * @brief (03/12/2026, antialiasing-4) LA CAPTURE en DX12 (NkRenderWindow::PrepareCapture puis CaptureToImage) : la
-			 * chaine FLIP_DISCARD jette le contenu d'une image presentee ; avec `KeepLastFrame(true)`, EndFrame copie le
-			 * back buffer dans un tampon de relecture JUSTE AVANT de le presenter. Meme contrat que
-			 * NkOpenGLContext::KeepLastFrame. `ReadLastImage` attend le GPU puis rend l'image en RGBA (w x h x 4).
-			 * Contre-epreuve : NK_LISSAGE_MUTATION=dx12-capture-ignoree (rien n'est garde : la capture echoue).
+			 * @brief (03/12/2026) LA CAPTURE en DX12 (NkRenderWindow::PrepareCapture puis
+			 * CaptureToImage) : la chaine FLIP_DISCARD jette le contenu d'une image presentee ; avec
+			 * `KeepLastFrame(true)`, EndFrame copie le back buffer dans un tampon de relecture JUSTE AVANT de le
+			 * presenter. Meme contrat que NkOpenGLContext::KeepLastFrame. `ReadLastImage` attend le GPU puis rend
+			 * l'image en RGBA (w x h x 4). Contre-epreuve : NK_LISSAGE_MUTATION=dx12-capture-ignoree (rien n'est garde
+			 * : la capture echoue).
 			 * @param keep Vrai pour copier chaque image avant sa présentation, faux pour arrêter (et oublier l'image
 			 *               gardée). Ignoré si NK_LISSAGE_MUTATION vaut « dx12-capture-ignoree » ; une chaîne
 			 *               multiéchantillonnée n'est pas copiée.
@@ -203,11 +209,11 @@ namespace nkentseu {
 			bool RecreateSwapchainDependents(uint32 w, uint32 h);
 			void WaitForFence(uint32 frameIndex);
 			/**
-			 * (antialiasing-4) la copie du back buffer `frame` vers le tampon de relecture (dans la liste de EndFrame).
+			 * la copie du back buffer `frame` vers le tampon de relecture (dans la liste de EndFrame).
 			 */
 			void CopyForCapture(uint32 frame);
 
-			// (antialiasing-4) La capture : le tampon de relecture (tas READBACK) et l'empreinte de la derniere copie.
+			// La capture : le tampon de relecture (tas READBACK) et l'empreinte de la derniere copie.
 			bool mKeepImage = false;
 			bool mKeptImage = false;
 			ComPtr<ID3D12Resource> mReadback;
@@ -234,3 +240,5 @@ namespace nkentseu {
 } // namespace nkentseu
 
 #endif // NKENTSEU_PLATFORM_WINDOWS
+
+#endif // __NKENTSEU_NKCANVAS_NKDXCONTEXT_H__

@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkDX12Renderer2D.cpp — DirectX 12 2D renderer
 // Root signature: root constants (16 floats = projection), descriptor table
@@ -115,7 +117,7 @@ namespace nkentseu {
 				ID3D12DescriptorHeap *rtvHeap = nullptr; // heap RTV dediee aux offscreen
 				uint32 rtvStride = 0;
 				uint32 nextRtvSlot = 0;
-				ID3D12GraphicsCommandList4 *cmdList = nullptr; // MAJ chaque BeginBackend
+				ID3D12GraphicsCommandList4 *cmdList = nullptr;	// MAJ chaque BeginBackend
 				D3D12_CPU_DESCRIPTOR_HANDLE backbufferRTV = {}; // MAJ chaque BeginBackend
 				bool bound = false;
 				D3D12_CPU_DESCRIPTOR_HANDLE currentRTV = {}; // RTV offscreen liee (pour Clear)
@@ -796,10 +798,10 @@ namespace nkentseu {
 			};
 			ok &= MakePSO(MakeBlendDescOp(D3D12_BLEND_ONE, D3D12_BLEND_INV_SRC_COLOR, D3D12_BLEND_OP_ADD), mPSOScreen,
 						  vsBlob.Get(), psBlob.Get());
-			ok &= MakePSO(MakeBlendDescOp(D3D12_BLEND_ONE, D3D12_BLEND_ONE, D3D12_BLEND_OP_MIN), mPSODarken, vsBlob.Get(),
-						  psBlob.Get());
-			ok &= MakePSO(MakeBlendDescOp(D3D12_BLEND_ONE, D3D12_BLEND_ONE, D3D12_BLEND_OP_MAX), mPSOLighten, vsBlob.Get(),
-						  psBlob.Get());
+			ok &= MakePSO(MakeBlendDescOp(D3D12_BLEND_ONE, D3D12_BLEND_ONE, D3D12_BLEND_OP_MIN), mPSODarken,
+						  vsBlob.Get(), psBlob.Get());
+			ok &= MakePSO(MakeBlendDescOp(D3D12_BLEND_ONE, D3D12_BLEND_ONE, D3D12_BLEND_OP_MAX), mPSOLighten,
+						  vsBlob.Get(), psBlob.Get());
 			ok &= MakePSO(MakeBlendDescOp(D3D12_BLEND_ONE, D3D12_BLEND_ONE, D3D12_BLEND_OP_ADD), mPSOPlus, vsBlob.Get(),
 						  psBlob.Get());
 			return ok;
@@ -1240,7 +1242,6 @@ namespace nkentseu {
 			memcpy(mProjection, proj, 64);
 		}
 
-
 		// =============================================================================
 		// Dispatch NkRenderTexture (offscreen) — resource RENDER_TARGET + RTV (heap
 		// dediee) + SRV (mSRVHeap) pour sampler. Bind/Unbind transitionnent l'etat et
@@ -1282,7 +1283,8 @@ namespace nkentseu {
 			cv.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
 			ID3D12Resource *res = nullptr;
 			if (FAILED(dev->CreateCommittedResource(&hp, D3D12_HEAP_FLAG_NONE, &rd,
-													D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, &cv, IID_PPV_ARGS(&res))))
+													D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, &cv,
+													IID_PPV_ARGS(&res))))
 				return 0;
 
 			// RTV.
@@ -1359,8 +1361,7 @@ namespace nkentseu {
 			if (!gDX12RTRegistry.cmdList || !gBoundDX12RT)
 				return;
 			NkDX12RTEntry *rt = gBoundDX12RT;
-			DX12_Barrier(gDX12RTRegistry.cmdList, rt->resource, rt->state,
-						 D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
+			DX12_Barrier(gDX12RTRegistry.cmdList, rt->resource, rt->state, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
 			rt->state = D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE;
 			gDX12RTRegistry.cmdList->OMSetRenderTargets(1, &gDX12RTRegistry.backbufferRTV, FALSE, nullptr);
 			gDX12RTRegistry.bound = false;

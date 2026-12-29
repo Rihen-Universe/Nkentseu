@@ -1,5 +1,10 @@
 #pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+
+#ifndef __NKENTSEU_NKCANVAS_NKDX12RENDERER2D_H__
+#define __NKENTSEU_NKCANVAS_NKDX12RENDERER2D_H__
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkDX12Renderer2D.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -104,10 +109,10 @@ namespace nkentseu {
 				void *mIBMap = nullptr;
 				D3D12_VERTEX_BUFFER_VIEW mVBView{};
 				D3D12_INDEX_BUFFER_VIEW mIBView{};
-				UINT64 mVBSize = 0;  // capacité ring VB en octets
-				UINT64 mIBSize = 0;  // capacité ring IB en octets
-				UINT64 mVBHead = 0;  // tête d'écriture VB (octets) — reset/frame
-				UINT64 mIBHead = 0;  // tête d'écriture IB (octets) — reset/frame
+				UINT64 mVBSize = 0; // capacité ring VB en octets
+				UINT64 mIBSize = 0; // capacité ring IB en octets
+				UINT64 mVBHead = 0; // tête d'écriture VB (octets) — reset/frame
+				UINT64 mIBHead = 0; // tête d'écriture IB (octets) — reset/frame
 
 				// SRV descriptor heap (one entry per texture + 1 for white)
 				ComPtr<ID3D12DescriptorHeap> mSRVHeap;
@@ -170,3 +175,5 @@ namespace nkentseu {
 	} // namespace renderer
 } // namespace nkentseu
 #endif // WINDOWS
+
+#endif // __NKENTSEU_NKCANVAS_NKDX12RENDERER2D_H__

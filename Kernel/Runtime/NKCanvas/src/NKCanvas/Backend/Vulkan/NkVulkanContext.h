@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKCANVAS_NKVULKANCONTEXT_H__
+#define __NKENTSEU_NKCANVAS_NKVULKANCONTEXT_H__
 /**
  * @file NkVulkanContext.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -53,9 +58,9 @@ namespace nkentseu {
 
 			/**
 			 * @fn KeepLastFrame
-			 * @brief (21/12/2026, nkagency-22) LA CAPTURE EN VULKAN, comme en DirectX 12 (NkDX12Context) : l'image d'une chaine
-			 * n'appartient plus a l'application une fois presentee. `KeepLastFrame(true)` : EndFrame copie l'image
-			 * AVANT sa presentation ; `ReadLastImage` la rend en RGBA (w x h x 4, rangee du haut d'abord).
+			 * @brief (21/12/2026) LA CAPTURE EN VULKAN, comme en DirectX 12 (NkDX12Context) : l'image
+			 * d'une chaine n'appartient plus a l'application une fois presentee. `KeepLastFrame(true)` : EndFrame copie
+			 * l'image AVANT sa presentation ; `ReadLastImage` la rend en RGBA (w x h x 4, rangee du haut d'abord).
 			 * @param keep Vrai pour copier chaque image avant sa présentation ; faux pour arrêter, ce qui oublie
 			 *               aussi l'image déjà gardée.
 			 */
@@ -172,7 +177,7 @@ namespace nkentseu {
 			VkDeviceSize mReadbackSize = 0;
 			VkExtent2D mReadbackExtent = {0, 0};
 			VkExtent2D mChainExtent = {0, 0}; ///< la taille REELLE des images (swapExtent suit la fenetre avant elles)
-			bool mReadableChain = false; ///< la surface permet de lire ses images (TRANSFER_SRC)
+			bool mReadableChain = false;	  ///< la surface permet de lire ses images (TRANSFER_SRC)
 #endif
 			bool mKeepImage = false;
 			bool mKeptImage = false;
@@ -183,3 +188,5 @@ namespace nkentseu {
 	};
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKCANVAS_NKVULKANCONTEXT_H__

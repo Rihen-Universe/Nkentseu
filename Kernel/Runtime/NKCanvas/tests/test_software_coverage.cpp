@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // test_software_coverage.cpp — banc du balayage du dorsal LOGICIEL (NkSWScan.h, le code meme de
 // NkSoftwareRenderer2D::RasterizeTriangle) et du polygone lisse de NKGui, mesure au PIXEL, sans fenetre.
@@ -42,6 +44,7 @@ namespace {
 	struct Canvas {
 			float32 v[L * L];
 			int32 n[L * L];
+
 			void Clear() {
 				for (int32 i = 0; i < L * L; ++i) {
 					v[i] = 0.f;

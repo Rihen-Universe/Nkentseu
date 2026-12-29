@@ -1,16 +1,21 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // test_view25d.cpp — banc de NkView25D (la vue 2.5D, montee dans NKCanvas le 07/11/2026 ; elle vivait dans FoodHunt).
 //
 // PRE-ENREGISTREMENT (chaque valeur est calculee A LA MAIN, pas lue dans le code) :
 //   (v1) vue NEUTRE 540 x 1000, tilt 0.65 : Project(100, 200, 30) = (100, 200 * 0.65 - 30) = (100, 100)
-//   (v2) aller-retour : Unproject(Project(x, y, 0)) rend (x, y) a 1e-3 pres, sur une vue ADAPTEE (Adapt 1080 x 1920, monde 540 x 960)
-//   (v3) Adapt : echelle min(1080 / 540, 1920 / 960) = 2 ; zone visible 540 x 960 ; Scale() = 2
-//        et sur une fenetre PLUS LARGE (1600 x 960, monde 540 x 960) : echelle min(2.96, 1) = 1, zone visible 1600 x 960 (on montre plus de monde)
+//   (v2) aller-retour : Unproject(Project(x, y, 0)) rend (x, y) a 1e-3 pres, sur une vue ADAPTEE (Adapt 1080 x 1920,
+//   monde 540 x 960) (v3) Adapt : echelle min(1080 / 540, 1920 / 960) = 2 ; zone visible 540 x 960 ; Scale() = 2
+//        et sur une fenetre PLUS LARGE (1600 x 960, monde 540 x 960) : echelle min(2.96, 1) = 1, zone visible 1600 x
+//        960 (on montre plus de monde)
 //   (v4) plancher : ScaleFor(10, 10, 540, 960) = 0.2 (jamais nulle)
-//   (v5) ombre : ShadowPos(x, y, z) = Project(x + 0.55 z, y + 0.30 z, 0) : pour (100, 200, 40) sur la vue neutre = (122, 212 * 0.65) = (122, 137.8)
-//   (v6) profondeur : Depth(_, y, z) = y + z * tilt : (0, 10, 20) -> 10 + 13 = 23 ; un point plus haut est plus pres
-// Contre-epreuve : dans Unproject retirer la division par `tilt` -> (v2) rouge ; dans ShadowPos oublier `lightDir.y * z` -> (v5) rouge.
+//   (v5) ombre : ShadowPos(x, y, z) = Project(x + 0.55 z, y + 0.30 z, 0) : pour (100, 200, 40) sur la vue neutre =
+//   (122, 212 * 0.65) = (122, 137.8) (v6) profondeur : Depth(_, y, z) = y + z * tilt : (0, 10, 20) -> 10 + 13 = 23 ; un
+//   point plus haut est plus pres
+// Contre-epreuve : dans Unproject retirer la division par `tilt` -> (v2) rouge ; dans ShadowPos oublier `lightDir.y *
+// z` -> (v5) rouge.
 // =============================================================================
 
 #include <Unitest/Unitest.h>

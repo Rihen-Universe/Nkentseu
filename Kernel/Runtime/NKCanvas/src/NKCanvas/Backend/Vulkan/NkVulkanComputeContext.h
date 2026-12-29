@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKCANVAS_NKVULKANCOMPUTECONTEXT_H__
+#define __NKENTSEU_NKCANVAS_NKVULKANCOMPUTECONTEXT_H__
 /**
  * @file NkVulkanComputeContext.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -114,3 +119,5 @@ namespace nkentseu {
 	};
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKCANVAS_NKVULKANCOMPUTECONTEXT_H__

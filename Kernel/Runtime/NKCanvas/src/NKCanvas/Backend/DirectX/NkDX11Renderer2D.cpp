@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkDX11Renderer2D.cpp — DirectX 11 2D renderer
 // Uses a single VS/PS pair with one CB for the projection matrix.
@@ -124,7 +126,7 @@ namespace nkentseu {
 
 			D3D11_SAMPLER_DESC sd{};
 			sd.Filter = (e->filter == NkTextureFilter::NK_TextureFilter_Nearest) ? D3D11_FILTER_MIN_MAG_MIP_POINT
-																   : D3D11_FILTER_MIN_MAG_MIP_LINEAR;
+																				 : D3D11_FILTER_MIN_MAG_MIP_LINEAR;
 			D3D11_TEXTURE_ADDRESS_MODE addr = D3D11_TEXTURE_ADDRESS_CLAMP;
 			if (e->wrap == NkTextureWrap::NK_TextureWrap_Repeat)
 				addr = D3D11_TEXTURE_ADDRESS_WRAP;
@@ -642,8 +644,9 @@ namespace nkentseu {
 			// Upload vertices
 			{
 				D3D11_MAPPED_SUBRESOURCE m{};
-				if (FAILED(mDevCtx->Map(mVB.Get(), 0, firstVertex == 0 ? D3D11_MAP_WRITE_DISCARD : D3D11_MAP_WRITE_NO_OVERWRITE,
-										0, &m)))
+				if (FAILED(mDevCtx->Map(mVB.Get(), 0,
+										firstVertex == 0 ? D3D11_MAP_WRITE_DISCARD : D3D11_MAP_WRITE_NO_OVERWRITE, 0,
+										&m)))
 					return;
 				memcpy(static_cast<NkVertex2D *>(m.pData) + firstVertex, verts, vCount * sizeof(NkVertex2D));
 				mDevCtx->Unmap(mVB.Get(), 0);
@@ -652,8 +655,8 @@ namespace nkentseu {
 			// Upload indices
 			{
 				D3D11_MAPPED_SUBRESOURCE m{};
-				if (FAILED(mDevCtx->Map(mIB.Get(), 0, firstIndex == 0 ? D3D11_MAP_WRITE_DISCARD : D3D11_MAP_WRITE_NO_OVERWRITE,
-										0, &m)))
+				if (FAILED(mDevCtx->Map(
+						mIB.Get(), 0, firstIndex == 0 ? D3D11_MAP_WRITE_DISCARD : D3D11_MAP_WRITE_NO_OVERWRITE, 0, &m)))
 					return;
 				memcpy(static_cast<uint32 *>(m.pData) + firstIndex, idx, iCount * sizeof(uint32));
 				mDevCtx->Unmap(mIB.Get(), 0);
@@ -729,7 +732,6 @@ namespace nkentseu {
 			mDevCtx->Unmap(mCBProj.Get(), 0);
 		}
 
-
 		// =============================================================================
 		// Dispatch NkRenderTexture (offscreen) — RTV pour dessiner, SRV/entry texture
 		// pour sampler le resultat. Contexte immediat : Bind = OMSetRenderTargets.
@@ -777,8 +779,8 @@ namespace nkentseu {
 			gDX11Registry.entries.PushBack(te);
 			const uint32 colorId = (uint32)gDX11Registry.entries.Size(); // 1-based
 			NkDX11RTEntry *rt = nkentseu::memory::NkGetDefaultAllocator().New<NkDX11RTEntry>();
-			rt->tex = tex;   // possede par l'entry texture (release via DeleteDX11Texture)
-			rt->rtv = rtv;   // possede par l'entry RT
+			rt->tex = tex; // possede par l'entry texture (release via DeleteDX11Texture)
+			rt->rtv = rtv; // possede par l'entry RT
 			rt->colorTextureId = colorId;
 			rt->width = w;
 			rt->height = h;

@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKCANVAS_NKSPRITESHEET_H__
+#define __NKENTSEU_NKCANVAS_NKSPRITESHEET_H__
 /**
  * @file NkSpriteSheet.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -60,7 +65,7 @@ namespace nkentseu {
 				int32 columns = 1;
 				int32 lines = 1;
 				int32 marginLeft = 0, marginTop = 0, marginRight = 0, marginBottom = 0; ///< pixels
-				int32 gapX = 0, gapY = 0;										   ///< pixels entre deux cases
+				int32 gapX = 0, gapY = 0;												///< pixels entre deux cases
 				// Zone utile de chaque case, en fractions de la case (0..1).
 				float32 usefulX = 0.f, usefulY = 0.f, usefulL = 1.f, usefulH = 1.f;
 		};
@@ -107,8 +112,8 @@ namespace nkentseu {
 				 * @param sizeMin La plus petite bande retenue, en pixels.
 				 * @return Le nombre de dessins trouvés ; 0 si l'image n'est pas valide.
 				 */
-				int32 BuildAuto(const NkImage &image, const math::NkColor &background, int32 tolerance, int32 gapMin = 3,
-								int32 sizeMin = 8);
+				int32 BuildAuto(const NkImage &image, const math::NkColor &background, int32 tolerance,
+								int32 gapMin = 3, int32 sizeMin = 8);
 
 				/**
 				 * @fn Tighten
@@ -136,7 +141,8 @@ namespace nkentseu {
 				 * @param out Reçoit la sous-image RGBA, fond rendu transparent et recadrée.
 				 * @return Vrai si la sous-image est extraite.
 				 */
-				bool Extract(const NkImage &image, int32 index, const math::NkColor &background, int32 tolerance, NkImage &out) const;
+				bool Extract(const NkImage &image, int32 index, const math::NkColor &background, int32 tolerance,
+							 NkImage &out) const;
 
 				/**
 				 * @fn SetNames
@@ -162,6 +168,7 @@ namespace nkentseu {
 				int32 Count() const noexcept {
 					return static_cast<int32>(mCases.Size());
 				}
+
 				/**
 				 * @fn Get
 				 * @brief La case d'un indice.
@@ -185,3 +192,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKCANVAS_NKSPRITESHEET_H__

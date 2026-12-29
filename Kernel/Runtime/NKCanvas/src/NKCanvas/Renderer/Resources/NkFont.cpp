@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkFont.cpp — Wrapper GPU du module externe NKFont.
 //
@@ -136,8 +138,7 @@ namespace nkentseu {
 			if (mUseEmbedded) {
 				// Police embarquée : AddToAtlas applique la config OPTIMALE du
 				// profil détecté (oversampling/hinting) — le rendu le plus net.
-				page->moduleFont =
-					NkFontEmbedded::AddToAtlas(*page->atlas, mEmbeddedId, (nkft_float32)characterSize);
+				page->moduleFont = NkFontEmbedded::AddToAtlas(*page->atlas, mEmbeddedId, (nkft_float32)characterSize);
 			} else {
 				::nkentseu::NkFontConfig cfg;
 				cfg.glyphRanges = ::nkentseu::NkFontAtlas::GetGlyphRangesDefault();

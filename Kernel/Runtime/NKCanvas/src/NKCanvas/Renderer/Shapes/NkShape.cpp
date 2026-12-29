@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkShape.cpp — Implementation du Draw partage : fan-triangulation + outline.
 //
@@ -146,7 +148,7 @@ namespace nkentseu {
 				// Decalage du sommet i, le long de sa bissectrice.
 				auto offset = [&](uint32 i) -> NkVec2f {
 					const NkVec2f np = edgeNormal((i + n - 1) % n); // arete entrante
-					const NkVec2f nn = edgeNormal(i);				  // arete sortante
+					const NkVec2f nn = edgeNormal(i);				// arete sortante
 					float32 mx = np.x + nn.x, my = np.y + nn.y;
 					float32 len = math::NkSqrt(mx * mx + my * my);
 					if (len < 1e-6f) { // aretes opposees : demi-tour, pas d'onglet

@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // test_text_outline_subpixel.cpp — banc du TEXTE au pixel, sans fenetre : la position sous le pixel des glyphes
 // (NkFontConfig::subpixelH) et le contour par distance (NkFontConfig::contourPx), rendus par le balayage du dorsal
@@ -63,19 +65,22 @@ namespace {
 	/// L'encre deposee par pixel (0..1), composee « par-dessus » comme le chemin general du dorsal.
 	struct Ink {
 			float32 a[W * H];
+
 			void Clear() {
 				for (int32 i = 0; i < W * H; ++i)
 					a[i] = 0.f;
 			}
+
 			float32 At(int32 x, int32 y) const {
 				return (x >= 0 && x < W && y >= 0 && y < H) ? a[y * W + x] : 0.f;
 			}
 	};
+
 	static Ink gInk;
 
 	static NkGuiFont gDefault12, gSub12, gSub12x4, gDefault66, gSub66, gContour66;
 
-	static constexpr float32 ACCEPTED_STEP = 0.1f;	 ///< (k1) au-dessus de la marche du glyphe plein
+	static constexpr float32 ACCEPTED_STEP = 0.1f; ///< (k1) au-dessus de la marche du glyphe plein
 
 	/// (s1) l'erreur de quantification d'une face a N positions (1 / 2N pixel), plus 0,03 px de rasterisation.
 	float32 AcceptedGap(int32 positions) {
@@ -216,6 +221,7 @@ namespace {
 		}
 		return -1.f;
 	}
+
 	float32 RightEdge(const Ink &e, int32 y) {
 		float32 partial = 0.f;
 		for (int32 x = W - 1; x >= 0; --x) {
@@ -226,6 +232,7 @@ namespace {
 		}
 		return -1.f;
 	}
+
 	float32 TopEdge(const Ink &e, int32 x) {
 		float32 partial = 0.f;
 		for (int32 y = 0; y < H; ++y) {
@@ -236,6 +243,7 @@ namespace {
 		}
 		return -1.f;
 	}
+
 	float32 BottomEdge(const Ink &e, int32 x) {
 		float32 partial = 0.f;
 		for (int32 y = H - 1; y >= 0; --y) {
@@ -251,8 +259,7 @@ namespace {
 	/// (19/11, contre-epreuve M1) la pente se juge sur la fenetre, pas entre voisins : un bord sans anticrenelage
 	/// avance par sauts d'un pixel ENTIER entre deux lignes, et un filtre « |ecart entre voisins| < 1 » l'ecartait
 	/// tout entier (la rampe dure mesurait 0,000).
-	template <typename Edge>
-	float32 MaxStep(const Ink &e, int32 n, Edge edge) {
+	template <typename Edge> float32 MaxStep(const Ink &e, int32 n, Edge edge) {
 		float32 worst = 0.f;
 		for (int32 k = 2; k + 2 < n; ++k) {
 			const float32 a = edge(e, k - 1), b = edge(e, k), c = edge(e, k + 1);
@@ -286,7 +293,8 @@ namespace {
 		if (sixteenCopies) {
 			for (int32 i = 0; i < OLD_DIRECTIONS; ++i) {
 				const float32 a = 6.28318530718f * static_cast<float32>(i) / static_cast<float32>(OLD_DIRECTIONS);
-				dl.AddTextRange(f.Face(), f.TexId(), math::NkVec2f(X_O + math::NkCos(a) * RADIUS, BASE_O + math::NkSin(a) * RADIUS),
+				dl.AddTextRange(f.Face(), f.TexId(),
+								math::NkVec2f(X_O + math::NkCos(a) * RADIUS, BASE_O + math::NkSin(a) * RADIUS),
 								LETTER_O, LETTER_O + 1, black);
 			}
 		} else {
@@ -319,10 +327,11 @@ TEST_CASE(NKCanvasText, S1_S2_SubPixelPosition) {
 	MeasurePositions(gSub12, spread3, ink3);
 	MeasurePositions(gSub12x4, spread4, ink4);
 	MeasurePositions(gDefault12, defaultSpread, defaultInk);
-	NkPrintfOutput("[texte] (s1) ecart de position : 3 positions %.3f px, 4 positions %.3f px, face par defaut %.3f px ; "
-				   "(s2) encre %.3f / %.3f\n",
-				   static_cast<double>(spread3), static_cast<double>(spread4), static_cast<double>(defaultSpread),
-				   static_cast<double>(ink3), static_cast<double>(ink4));
+	NkPrintfOutput(
+		"[texte] (s1) ecart de position : 3 positions %.3f px, 4 positions %.3f px, face par defaut %.3f px ; "
+		"(s2) encre %.3f / %.3f\n",
+		static_cast<double>(spread3), static_cast<double>(spread4), static_cast<double>(defaultSpread),
+		static_cast<double>(ink3), static_cast<double>(ink4));
 	ASSERT_TRUE(spread3 <= AcceptedGap(3));
 	ASSERT_TRUE(spread4 <= AcceptedGap(4));
 	ASSERT_TRUE(defaultSpread > 0.35f); // le critere sait rougir
@@ -350,11 +359,12 @@ TEST_CASE(NKCanvasText, K1_K2_K3_DistanceOutline) {
 	DrawO(gDefault66, true);
 	const float32 oldStep = ContourStep(gInk);
 
-	NkPrintfOutput("[texte] (k1) marche du bord : O plein %.3f px ; contour par distance %.3f px ; O plein de la face "
-				   "par defaut %.3f px, son ancien contour %.3f px ; (k2) epaisseur gauche %.3f droite %.3f px (attendu %.1f)\n",
-				   static_cast<double>(fullStep), static_cast<double>(marche), static_cast<double>(defaultFullStep),
-				   static_cast<double>(oldStep), static_cast<double>(fullLeft - left),
-				   static_cast<double>(right - fullRight), static_cast<double>(RADIUS));
+	NkPrintfOutput(
+		"[texte] (k1) marche du bord : O plein %.3f px ; contour par distance %.3f px ; O plein de la face "
+		"par defaut %.3f px, son ancien contour %.3f px ; (k2) epaisseur gauche %.3f droite %.3f px (attendu %.1f)\n",
+		static_cast<double>(fullStep), static_cast<double>(marche), static_cast<double>(defaultFullStep),
+		static_cast<double>(oldStep), static_cast<double>(fullLeft - left), static_cast<double>(right - fullRight),
+		static_cast<double>(RADIUS));
 	ASSERT_TRUE(marche <= fullStep + ACCEPTED_STEP);
 	ASSERT_TRUE(oldStep > fullStep + ACCEPTED_STEP); // le meme critere, sur l ancien contour : il rougit
 	ASSERT_TRUE(math::NkFabs(fullLeft - left - RADIUS) <= 0.3f);
@@ -363,6 +373,7 @@ TEST_CASE(NKCanvasText, K1_K2_K3_DistanceOutline) {
 	// (k3) un quad par glyphe visible
 	NkGuiDrawList dl;
 	const char *word = "Jouer";
-	dl.AddTextRange(gContour66.Face(), gContour66.TexId(), math::NkVec2f(10.f, 100.f), word, word + 5, NkColor{0, 0, 0, 255});
+	dl.AddTextRange(gContour66.Face(), gContour66.TexId(), math::NkVec2f(10.f, 100.f), word, word + 5,
+					NkColor{0, 0, 0, 255});
 	ASSERT_EQUAL(10u, static_cast<uint32>(dl.idx.Size() / 3u));
 }

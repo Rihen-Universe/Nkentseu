@@ -1,4 +1,6 @@
-﻿// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+﻿// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkDX11Context.cpp â€” Production Ready
 // Patches : device lost (DXGI_ERROR_DEVICE_REMOVED), OnResize 0x0,
@@ -195,7 +197,8 @@ namespace nkentseu {
 		// rasteriseur logiciel de Windows, sur le processeur) : aucun adaptateur materiel n'est enumere ni ouvert. Sert
 		// a peindre une fenetre NKCanvas quand la carte est prise (Ilyana). Sans la variable (ou toute autre valeur) :
 		// le chemin d'avant, inchange (WARP n'y reste qu'un repli). Le nom de l'adaptateur est journalise plus bas.
-		// GetEnvironmentVariableA rend 1 pour « 1 » ; pour une valeur plus longue que le tampon, la taille demandee (> 1).
+		// GetEnvironmentVariableA rend 1 pour « 1 » ; pour une valeur plus longue que le tampon, la taille demandee (>
+		// 1).
 		char warpBuffer[4] = {};
 		const DWORD warpLength = GetEnvironmentVariableA("NK_DX11_WARP", warpBuffer, sizeof(warpBuffer));
 		const bool forceWarp = (warpLength == 1 && warpBuffer[0] == '1');
@@ -401,7 +404,8 @@ namespace nkentseu {
 				case 0x887A0005u:
 					return "DXGI_ERROR_DEVICE_REMOVED (retire : pilote mis a jour ou carte retiree)";
 				case 0x887A0006u:
-					return "DXGI_ERROR_DEVICE_HUNG (commandes mal formees ou trop longues : la carte a ete reinitialisee)";
+					return "DXGI_ERROR_DEVICE_HUNG (commandes mal formees ou trop longues : la carte a ete "
+						   "reinitialisee)";
 				case 0x887A0007u:
 					return "DXGI_ERROR_DEVICE_RESET (commande mal formee : la carte a ete reinitialisee)";
 				case 0x887A0020u:
@@ -412,10 +416,13 @@ namespace nkentseu {
 					return "raison inconnue";
 			}
 		}
+
 		/// NK_SIMULER_PERTE_PERIPHERIQUE=N : a la N-ieme presentation du processus, la perte est
-		/// SIMULEE (HandleDeviceLost, comme un vrai DXGI_ERROR_DEVICE_REMOVED) : le chemin de reprise se met au banc sans
-		/// toucher au pilote (on libere notre propre peripherique, comme a la fermeture). Une seule fois par processus.
+		/// SIMULEE (HandleDeviceLost, comme un vrai DXGI_ERROR_DEVICE_REMOVED) : le chemin de reprise se met au banc
+		/// sans toucher au pilote (on libere notre propre peripherique, comme a la fermeture). Une seule fois par
+		/// processus.
 		int32 gPresentations = 0;
+
 		int32 SimulatedLossPresentation() {
 			static int32 n = -1;
 			if (n < 0) {
@@ -432,8 +439,8 @@ namespace nkentseu {
 
 	void NkDX11Context::HandleDeviceLost() {
 		// (28/11/2026) LA RAISON, avant de lacher le peripherique : sans elle, « Device lost » ne dit
-		// ni qui ni pourquoi (journal de Rodolf du 28/11, 17:30:40). Ce contexte ne reprend rien lui-meme : il se marque
-		// invalide ; c'est NkCanvasApp qui voit IsValid() faux et recree la cible UNE fois (puis les textures).
+		// ni qui ni pourquoi (journal de Rodolf du 28/11, 17:30:40). Ce contexte ne reprend rien lui-meme : il se
+		// marque invalide ; c'est NkCanvasApp qui voit IsValid() faux et recree la cible UNE fois (puis les textures).
 		// Avant : NK_DX11_ERR("Device lost -- attempting recovery\n") (rien n'etait tente).
 		const HRESULT reason = mData.device ? mData.device->GetDeviceRemovedReason() : S_OK;
 		NK_DX11_ERR("Peripherique perdu : GetDeviceRemovedReason = 0x%08X, %s ; contexte marque invalide (reprise par "

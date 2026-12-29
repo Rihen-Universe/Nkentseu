@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkBatchRenderer2D.cpp — CPU geometry generation + batching logic
 // =============================================================================
@@ -67,6 +69,7 @@ namespace nkentseu {
 				bool lastClip = false;
 				NkRect2i lastRect{};
 		};
+
 		static NkGroupsRecord &GroupsRecord() {
 			static NkGroupsRecord r;
 			if (!r.decide) {
@@ -129,11 +132,22 @@ namespace nkentseu {
 				if ((rel.images % 300) == 0) {
 					const float64 img = (float64)rel.images;
 					const int64 submitted = (int64)(mStats.drawCalls - rel.drawCallsStart);
-					static const char *const kName[16] = {
-						"(rien ne change, liste non vide) IMPOSSIBLE", "T", "B", "T+B", "C", "T+C", "B+C", "T+B+C",
-						"V seul (vidage, AUCUN attribut ne change)", "T (apres vidage)", "B (apres vidage)",
-						"T+B (apres vidage)", "C (apres vidage)", "T+C (apres vidage)", "B+C (apres vidage)",
-						"T+B+C (apres vidage)"};
+					static const char *const kName[16] = {"(rien ne change, liste non vide) IMPOSSIBLE",
+														  "T",
+														  "B",
+														  "T+B",
+														  "C",
+														  "T+C",
+														  "B+C",
+														  "T+B+C",
+														  "V seul (vidage, AUCUN attribut ne change)",
+														  "T (apres vidage)",
+														  "B (apres vidage)",
+														  "T+B (apres vidage)",
+														  "C (apres vidage)",
+														  "T+C (apres vidage)",
+														  "B+C (apres vidage)",
+														  "T+B+C (apres vidage)"};
 					std::printf("[groupes] %lld images ; %lld groupes ouverts (= %.1f par image)\n",
 								(long long)rel.images, (long long)rel.open, (float64)rel.open / img);
 					for (int32 i = 0; i < 16; ++i)
@@ -143,13 +157,18 @@ namespace nkentseu {
 										rel.open ? 100.0 * (float64)rel.combi[i] / (float64)rel.open : 0.0);
 					int64 withT = 0, withB = 0, withC = 0, withV = 0;
 					for (int32 i = 0; i < 16; ++i) {
-						if (i & 1) withT += rel.combi[i];
-						if (i & 2) withB += rel.combi[i];
-						if (i & 4) withC += rel.combi[i];
-						if (i & 8) withV += rel.combi[i];
+						if (i & 1)
+							withT += rel.combi[i];
+						if (i & 2)
+							withB += rel.combi[i];
+						if (i & 4)
+							withC += rel.combi[i];
+						if (i & 8)
+							withV += rel.combi[i];
 					}
-					std::printf("[groupes]   (non exclusifs) texture %lld | melange %lld | rognage %lld | apres vidage %lld\n",
-								(long long)withT, (long long)withB, (long long)withC, (long long)withV);
+					std::printf(
+						"[groupes]   (non exclusifs) texture %lld | melange %lld | rognage %lld | apres vidage %lld\n",
+						(long long)withT, (long long)withB, (long long)withC, (long long)withV);
 					std::printf("[groupes]   FERMETURE : ouverts %lld contre soumis %lld + vides retires %lld = %lld "
 								"-- ecart %lld\n",
 								(long long)rel.open, (long long)submitted, (long long)rel.removed,
@@ -504,10 +523,9 @@ namespace nkentseu {
 							if (blend != rel.lastBlend)
 								m |= 2;
 							const bool rectDeferred =
-								mHasClip && rel.lastClip
-								&& (mClipRect.x != rel.lastRect.x || mClipRect.y != rel.lastRect.y
-									|| mClipRect.width != rel.lastRect.width
-									|| mClipRect.height != rel.lastRect.height);
+								mHasClip && rel.lastClip &&
+								(mClipRect.x != rel.lastRect.x || mClipRect.y != rel.lastRect.y ||
+								 mClipRect.width != rel.lastRect.width || mClipRect.height != rel.lastRect.height);
 							if (mHasClip != rel.lastClip || rectDeferred)
 								m |= 4;
 						}

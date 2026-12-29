@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkMetalRenderer2D.mm — rendu 2D de NKCanvas sur Metal (Objective-C++, ARC)
 //
@@ -81,13 +83,15 @@ fragment float4 nk2d_fs(Nk2DOut i [[stage_in]], texture2d<float> tex [[texture(0
 			if (!gMtl2D.device)
 				return nil;
 			MTLSamplerDescriptor *sd = [[MTLSamplerDescriptor alloc] init];
-			const MTLSamplerMinMagFilter mm =
-				(f == NkTextureFilter::NK_TextureFilter_Nearest) ? MTLSamplerMinMagFilterNearest : MTLSamplerMinMagFilterLinear;
+			const MTLSamplerMinMagFilter mm = (f == NkTextureFilter::NK_TextureFilter_Nearest)
+												  ? MTLSamplerMinMagFilterNearest
+												  : MTLSamplerMinMagFilterLinear;
 			sd.minFilter = mm;
 			sd.magFilter = mm;
 			// trilineaire quand la texture a des niveaux ; « au plus proche » les ignore (pixel art net)
-			sd.mipFilter = (avecNiveaux && f != NkTextureFilter::NK_TextureFilter_Nearest) ? MTLSamplerMipFilterLinear
-																			  : MTLSamplerMipFilterNotMipmapped;
+			sd.mipFilter = (avecNiveaux && f != NkTextureFilter::NK_TextureFilter_Nearest)
+							   ? MTLSamplerMipFilterLinear
+							   : MTLSamplerMipFilterNotMipmapped;
 			MTLSamplerAddressMode a = MTLSamplerAddressModeClampToEdge;
 			if (w == NkTextureWrap::NK_TextureWrap_Repeat)
 				a = MTLSamplerAddressModeRepeat;
@@ -118,9 +122,9 @@ fragment float4 nk2d_fs(Nk2DOut i [[stage_in]], texture2d<float> tex [[texture(0
 			if (!gMtl2D.device || w == 0 || h == 0)
 				return 0;
 			MTLTextureDescriptor *td = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatRGBA8Unorm
-																						   width:w
-																						  height:h
-																					   mipmapped:NO];
+																						  width:w
+																						 height:h
+																					  mipmapped:NO];
 			td.usage = MTLTextureUsageShaderRead;
 			// Stockage par defaut (gere sur macOS, partage sur iOS) : replaceRegion
 			// y ecrit directement, sans tampon intermediaire ni attente.
@@ -145,9 +149,9 @@ fragment float4 nk2d_fs(Nk2DOut i [[stage_in]], texture2d<float> tex [[texture(0
 			if (!gMtl2D.device || w == 0 || h == 0 || n < 2u || !niv)
 				return 0;
 			MTLTextureDescriptor *td = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatRGBA8Unorm
-																						   width:w
-																						  height:h
-																					   mipmapped:YES];
+																						  width:w
+																						 height:h
+																					  mipmapped:YES];
 			td.usage = MTLTextureUsageShaderRead;
 			if (td.mipmapLevelCount != n) // meme regle que NkMipLevelCount ; sinon on ne devine pas
 				return 0;
@@ -160,7 +164,10 @@ fragment float4 nk2d_fs(Nk2DOut i [[stage_in]], texture2d<float> tex [[texture(0
 					lw = 1;
 				if (lh == 0)
 					lh = 1;
-				[tex replaceRegion:MTLRegionMake2D(0, 0, lw, lh) mipmapLevel:l withBytes:niv[l] bytesPerRow:(NSUInteger)lw * 4u];
+				[tex replaceRegion:MTLRegionMake2D(0, 0, lw, lh)
+					   mipmapLevel:l
+						 withBytes:niv[l]
+					   bytesPerRow:(NSUInteger)lw * 4u];
 			}
 			NkMetal2DTexture e;
 			e.tex = (void *)CFBridgingRetain(tex);
@@ -234,16 +241,18 @@ fragment float4 nk2d_fs(Nk2DOut i [[stage_in]], texture2d<float> tex [[texture(0
 			// Texture blanche 1x1 : la geometrie sans texture (NkTexture::GetWhiteTexture
 			// rend nullptr) l'echantillonne.
 			{
-				MTLTextureDescriptor *td = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatRGBA8Unorm
-																							   width:1
-																							  height:1
-																						   mipmapped:NO];
+				MTLTextureDescriptor *td =
+					[MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatRGBA8Unorm
+																	   width:1
+																	  height:1
+																   mipmapped:NO];
 				td.usage = MTLTextureUsageShaderRead;
 				id<MTLTexture> blanche = [gMtl2D.device newTextureWithDescriptor:td];
 				const uint32 white = 0xFFFFFFFFu;
 				Mtl2DEcrire(blanche, 0, 0, 1, 1, (const uint8 *)&white);
 				mTextureBlanche = blanche ? (void *)CFBridgingRetain(blanche) : nullptr;
-				id<MTLSamplerState> s = Mtl2DSampler(NkTextureFilter::NK_TextureFilter_Linear, NkTextureWrap::NK_TextureWrap_Clamp);
+				id<MTLSamplerState> s =
+					Mtl2DSampler(NkTextureFilter::NK_TextureFilter_Linear, NkTextureWrap::NK_TextureWrap_Clamp);
 				mSamplerBlanc = s ? (void *)CFBridgingRetain(s) : nullptr;
 			}
 
@@ -293,8 +302,8 @@ fragment float4 nk2d_fs(Nk2DOut i [[stage_in]], texture2d<float> tex [[texture(0
 		bool NkMetalRenderer2D::CreerPipelines() {
 			NSError *err = nil;
 			id<MTLLibrary> lib = [gMtl2D.device newLibraryWithSource:[NSString stringWithUTF8String:kNkMetal2DMsl]
-															  options:nil
-																error:&err];
+															 options:nil
+															   error:&err];
 			if (!lib) {
 				NK_MTL2D_ERR("MSL : %s\n", err ? [err.localizedDescription UTF8String] : "?");
 				return false;
@@ -331,23 +340,31 @@ fragment float4 nk2d_fs(Nk2DOut i [[stage_in]], texture2d<float> tex [[texture(0
 					MTLBlendOperation op;
 					MTLBlendFactor srcA, dstA;
 			};
+
 			const Fusion fusions[kModesDeFusion] = {
-				/* NK_BlendMode_Alpha */ {true, MTLBlendFactorSourceAlpha, MTLBlendFactorOneMinusSourceAlpha, MTLBlendOperationAdd,
-								MTLBlendFactorOne, MTLBlendFactorOneMinusSourceAlpha},
-				/* NK_BlendMode_Add */ {true, MTLBlendFactorSourceAlpha, MTLBlendFactorOne, MTLBlendOperationAdd, MTLBlendFactorOne,
-							  MTLBlendFactorOne},
-				/* NK_BlendMode_Multiply */ {true, MTLBlendFactorDestinationColor, MTLBlendFactorZero, MTLBlendOperationAdd,
-								   MTLBlendFactorOne, MTLBlendFactorZero},
-				/* NK_BlendMode_None */ {false, MTLBlendFactorOne, MTLBlendFactorZero, MTLBlendOperationAdd, MTLBlendFactorOne,
-							   MTLBlendFactorZero},
-				/* NK_BlendMode_Screen */ {true, MTLBlendFactorOne, MTLBlendFactorOneMinusSourceColor, MTLBlendOperationAdd,
-								 MTLBlendFactorOne, MTLBlendFactorOneMinusSourceAlpha},
-				/* NK_BlendMode_Darken */ {true, MTLBlendFactorOne, MTLBlendFactorOne, MTLBlendOperationMin, MTLBlendFactorOne,
-								 MTLBlendFactorOneMinusSourceAlpha},
-				/* NK_BlendMode_Lighten */ {true, MTLBlendFactorOne, MTLBlendFactorOne, MTLBlendOperationMax, MTLBlendFactorOne,
-								  MTLBlendFactorOneMinusSourceAlpha},
-				/* NK_BlendMode_Plus_Lighter */ {true, MTLBlendFactorOne, MTLBlendFactorOne, MTLBlendOperationAdd,
-									   MTLBlendFactorOne, MTLBlendFactorOneMinusSourceAlpha},
+				/* NK_BlendMode_Alpha */ {true, MTLBlendFactorSourceAlpha, MTLBlendFactorOneMinusSourceAlpha,
+										  MTLBlendOperationAdd, MTLBlendFactorOne, MTLBlendFactorOneMinusSourceAlpha},
+				/* NK_BlendMode_Add */
+				{true, MTLBlendFactorSourceAlpha, MTLBlendFactorOne, MTLBlendOperationAdd, MTLBlendFactorOne,
+				 MTLBlendFactorOne},
+				/* NK_BlendMode_Multiply */
+				{true, MTLBlendFactorDestinationColor, MTLBlendFactorZero, MTLBlendOperationAdd, MTLBlendFactorOne,
+				 MTLBlendFactorZero},
+				/* NK_BlendMode_None */
+				{false, MTLBlendFactorOne, MTLBlendFactorZero, MTLBlendOperationAdd, MTLBlendFactorOne,
+				 MTLBlendFactorZero},
+				/* NK_BlendMode_Screen */
+				{true, MTLBlendFactorOne, MTLBlendFactorOneMinusSourceColor, MTLBlendOperationAdd, MTLBlendFactorOne,
+				 MTLBlendFactorOneMinusSourceAlpha},
+				/* NK_BlendMode_Darken */
+				{true, MTLBlendFactorOne, MTLBlendFactorOne, MTLBlendOperationMin, MTLBlendFactorOne,
+				 MTLBlendFactorOneMinusSourceAlpha},
+				/* NK_BlendMode_Lighten */
+				{true, MTLBlendFactorOne, MTLBlendFactorOne, MTLBlendOperationMax, MTLBlendFactorOne,
+				 MTLBlendFactorOneMinusSourceAlpha},
+				/* NK_BlendMode_Plus_Lighter */
+				{true, MTLBlendFactorOne, MTLBlendFactorOne, MTLBlendOperationAdd, MTLBlendFactorOne,
+				 MTLBlendFactorOneMinusSourceAlpha},
 			};
 
 			for (uint32 i = 0; i < kModesDeFusion; ++i) {
@@ -478,9 +495,9 @@ fragment float4 nk2d_fs(Nk2DOut i [[stage_in]], texture2d<float> tex [[texture(0
 			uint64 taille = buf ? (uint64)buf.length * 2u : (uint64)(8u << 20);
 			while (taille < octets)
 				taille *= 2u;
-			id<MTLBuffer> neuf = [gMtl2D.device newBufferWithLength:(NSUInteger)taille
-															 options:MTLResourceStorageModeShared |
-																	 MTLResourceCPUCacheModeWriteCombined];
+			id<MTLBuffer> neuf =
+				[gMtl2D.device newBufferWithLength:(NSUInteger)taille
+										   options:MTLResourceStorageModeShared | MTLResourceCPUCacheModeWriteCombined];
 			if (!neuf)
 				return false;
 			if (mAnneau[mCase])
@@ -500,7 +517,10 @@ fragment float4 nk2d_fs(Nk2DOut i [[stage_in]], texture2d<float> tex [[texture(0
 				return;
 
 			// Sommets puis indices, chacun aligne sur 256 octets.
-			auto aligner = [](uint64 v) { return (v + 255u) & ~(uint64)255u; };
+			auto aligner = [](uint64 v) {
+				// Arrondi au multiple de 256 supérieur.
+				return (v + 255u) & ~(uint64)255u;
+			};
 			const uint64 octetsV = (uint64)vCount * sizeof(NkVertex2D);
 			const uint64 octetsI = (uint64)iCount * sizeof(uint32);
 			mDecalage = aligner(mDecalage);
@@ -521,8 +541,12 @@ fragment float4 nk2d_fs(Nk2DOut i [[stage_in]], texture2d<float> tex [[texture(0
 			// taille de la surface.
 			const int32 cibleW = (int32)(d->width > 0 ? d->width : (uint32)mViewport.width);
 			const int32 cibleH = (int32)(d->height > 0 ? d->height : (uint32)mViewport.height);
-			MTLViewport vp{(double)mViewport.left, (double)mViewport.top, (double)mViewport.width,
-						   (double)mViewport.height, 0.0, 1.0};
+			MTLViewport vp{(double)mViewport.left,
+						   (double)mViewport.top,
+						   (double)mViewport.width,
+						   (double)mViewport.height,
+						   0.0,
+						   1.0};
 			[enc setViewport:vp];
 			NkRect2i sc = mScissorActif ? mScissor : mViewport;
 			int32 x0 = sc.x < 0 ? 0 : sc.x, y0 = sc.y < 0 ? 0 : sc.y;

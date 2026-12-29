@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // test_gui_submit.cpp
 //
@@ -43,7 +45,8 @@ namespace {
 			return false;
 		for (int32 i = 0; i < 3; ++i) {
 			const NkVertex2D &p = a.s[i], &q = b.s[i];
-			if (p.x != q.x || p.y != q.y || p.u != q.u || p.v != q.v || p.r != q.r || p.g != q.g || p.b != q.b || p.a != q.a)
+			if (p.x != q.x || p.y != q.y || p.u != q.u || p.v != q.v || p.r != q.r || p.g != q.g || p.b != q.b ||
+				p.a != q.a)
 				return false;
 		}
 		return true;
@@ -55,11 +58,14 @@ namespace {
 			bool Initialize(NkIGraphicsContext *) override {
 				return true;
 			}
+
 			void Shutdown() override {
 			}
+
 			bool IsValid() const override {
 				return true;
 			}
+
 			void Clear(const NkColor2D &) override {
 			}
 
@@ -69,12 +75,15 @@ namespace {
 		protected:
 			void BeginBackend() override {
 			}
+
 			void EndBackend() override {
 			}
+
 			void UploadProjection(const float32[16]) override {
 			}
-			void SubmitBatches(const NkBatchGroup *groups, uint32 n, const NkVertex2D *vertices, uint32, const uint32 *indices,
-							   uint32) override {
+
+			void SubmitBatches(const NkBatchGroup *groups, uint32 n, const NkVertex2D *vertices, uint32,
+							   const uint32 *indices, uint32) override {
 				++submits;
 				for (uint32 g = 0; g < n; ++g)
 					for (uint32 k = 0; k + 2u < groups[g].indexCount; k += 3u) {
@@ -102,13 +111,17 @@ namespace {
 			gFirstPixel[i] = rgba[i];
 		return static_cast<uint32>(++gCreations);
 	}
+
 	void UpdateProbe(uint32, uint32, uint32, uint32, uint32, const uint8 *) {
 		++gUpdates;
 	}
+
 	void DestroyProbe(uint32) {
 	}
+
 	void FilterProbe(uint32, NkTextureFilter) {
 	}
+
 	void EdgeProbe(uint32, NkTextureWrap) {
 	}
 
@@ -125,7 +138,8 @@ namespace {
 	}
 
 	/// Une commande d'un carré (deux triangles) ; `rang` change ses positions et sa couleur.
-	void Square(NkGuiDrawList &dl, int32 rank, uint32 texture, NkRect cut, NkGuiBlend blend = NkGuiBlend::NK_GuiBlend_Alpha) {
+	void Square(NkGuiDrawList &dl, int32 rank, uint32 texture, NkRect cut,
+				NkGuiBlend blend = NkGuiBlend::NK_GuiBlend_Alpha) {
 		const float32 x = static_cast<float32>(rank % 17) * 3.f, y = static_cast<float32>(rank % 11) * 5.f;
 		const uint32 base = dl.vtx.Size(), col = 0xFF102030u + static_cast<uint32>(rank) * 7u;
 		const float32 c[4][2] = {{0.f, 0.f}, {9.f, 0.f}, {9.f, 9.f}, {0.f, 9.f}};
@@ -137,7 +151,8 @@ namespace {
 			dl.vtx.PushBack(v);
 		}
 		NkGuiDrawCmd dc;
-		dc.type = texture ? NkGuiDrawCmdType::NK_GuiDrawCmdType_Textured_Triangles : NkGuiDrawCmdType::NK_GuiDrawCmdType_Triangles;
+		dc.type = texture ? NkGuiDrawCmdType::NK_GuiDrawCmdType_Textured_Triangles
+						  : NkGuiDrawCmdType::NK_GuiDrawCmdType_Triangles;
 		dc.texId = texture;
 		dc.clipRect = cut;
 		dc.blend = blend;
@@ -158,7 +173,8 @@ namespace {
 			t.cut = dc.clipRect.w < 1.0e8f;
 			if (t.cut) {
 				int32 x0 = static_cast<int32>(dc.clipRect.x), y0 = static_cast<int32>(dc.clipRect.y);
-				int32 x1 = static_cast<int32>(dc.clipRect.x + dc.clipRect.w), y1 = static_cast<int32>(dc.clipRect.y + dc.clipRect.h);
+				int32 x1 = static_cast<int32>(dc.clipRect.x + dc.clipRect.w),
+					  y1 = static_cast<int32>(dc.clipRect.y + dc.clipRect.h);
 				x0 = x0 < 0 ? 0 : x0;
 				y0 = y0 < 0 ? 0 : y0;
 				x1 = x1 > L ? L : x1;
@@ -170,8 +186,11 @@ namespace {
 				t.w = x1 - x0;
 				t.h = y1 - y0;
 			}
-			t.texture = dc.type == NkGuiDrawCmdType::NK_GuiDrawCmdType_Textured_Triangles && dc.texId == imageId ? imageBackend : 0u;
-			t.blend = dc.blend == NkGuiBlend::NK_GuiBlend_Multiply ? NkBlendMode::NK_BlendMode_Multiply : NkBlendMode::NK_BlendMode_Alpha;
+			t.texture = dc.type == NkGuiDrawCmdType::NK_GuiDrawCmdType_Textured_Triangles && dc.texId == imageId
+							? imageBackend
+							: 0u;
+			t.blend = dc.blend == NkGuiBlend::NK_GuiBlend_Multiply ? NkBlendMode::NK_BlendMode_Multiply
+																   : NkBlendMode::NK_BlendMode_Alpha;
 			for (uint32 k = 0; k < dc.idxCount; k += 3u) {
 				for (int32 i = 0; i < 3; ++i) {
 					const NkGuiVertex &v = dl.vtx[dl.idx[dc.idxOffset + k + static_cast<uint32>(i)]];
@@ -193,15 +212,16 @@ namespace {
 
 	/// Le nombre de triangles qui diffèrent (la longueur aussi compte).
 	int32 Gaps(const NkVector<Triangle> &a, const NkVector<Triangle> &b) {
-		int32 n = a.Size() > b.Size() ? static_cast<int32>(a.Size() - b.Size()) : static_cast<int32>(b.Size() - a.Size());
+		int32 n =
+			a.Size() > b.Size() ? static_cast<int32>(a.Size() - b.Size()) : static_cast<int32>(b.Size() - a.Size());
 		for (uint32 i = 0; i < a.Size() && i < b.Size(); ++i)
 			n += Same(a[i], b[i]) ? 0 : 1;
 		return n;
 	}
 
 	const uint32 IMAGE = 77u;
-	const NkRect ROOM = {10.f, 12.f, 300.f, 200.f}, PANEL = {-5.f, 0.f, 80.f, 5000.f}, OUTSIDE = {900.f, 0.f, 40.f, 40.f},
-				 ALL = {0.f, 0.f, 1.0e9f, 1.0e9f};
+	const NkRect ROOM = {10.f, 12.f, 300.f, 200.f}, PANEL = {-5.f, 0.f, 80.f, 5000.f},
+				 OUTSIDE = {900.f, 0.f, 40.f, 40.f}, ALL = {0.f, 0.f, 1.0e9f, 1.0e9f};
 
 	/// Une salle : 40 postes, chacun quatre commandes (aplat, image, aplat, image) sous la même découpe, puis un
 	/// panneau, une commande hors de l'écran, une sans découpe, un mélange, et un retour à la première découpe.

@@ -1,5 +1,10 @@
 #pragma once
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+
+#ifndef __NKENTSEU_NKCANVAS_NKVULKANRENDERER2D_H__
+#define __NKENTSEU_NKCANVAS_NKVULKANRENDERER2D_H__
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkVulkanRenderer2D.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -174,10 +179,10 @@ namespace nkentseu {
 				VkDeviceMemory mIBMem = VK_NULL_HANDLE;
 				void *mVBMap = nullptr;
 				void *mIBMap = nullptr;
-				VkDeviceSize mVBSize = 0;  // capacité ring VB (octets)
-				VkDeviceSize mIBSize = 0;  // capacité ring IB (octets)
-				VkDeviceSize mVBHead = 0;  // tête d'écriture VB (octets) — reset/frame
-				VkDeviceSize mIBHead = 0;  // tête d'écriture IB (octets) — reset/frame
+				VkDeviceSize mVBSize = 0; // capacité ring VB (octets)
+				VkDeviceSize mIBSize = 0; // capacité ring IB (octets)
+				VkDeviceSize mVBHead = 0; // tête d'écriture VB (octets) — reset/frame
+				VkDeviceSize mIBHead = 0; // tête d'écriture IB (octets) — reset/frame
 
 				// White 1x1 texture
 				VkImage mWhiteImage = VK_NULL_HANDLE;
@@ -250,3 +255,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKCANVAS_NKVULKANRENDERER2D_H__

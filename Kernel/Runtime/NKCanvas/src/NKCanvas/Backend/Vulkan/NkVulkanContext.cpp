@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkVulkanContext.cpp — Production Ready
 // Patches inclus :
@@ -49,13 +51,13 @@ namespace nkentseu {
 
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
 	// (04/12/2026) LA SONDE DU CHARGEUR VULKAN. Le joueur d'Unkeny charge vulkan-1.dll A LA DEMANDE
-	// (UnkenyPlayer.jenga, /DELAYLOAD) : le premier appel vk* charge la DLL, et si elle manque, l'assistant du chargement
-	// differe leve une exception et le processus meurt. Avant tout appel Vulkan, on charge donc la DLL NOUS-MEMES, par
-	// la meme recherche que lui (LoadLibrary, sans drapeau : le dossier de l'exe d'abord, puis le systeme) : absente,
-	// illisible ou sans ses deux points d'entree, le dorsal est refuse PROPREMENT et la coquille passe au suivant. Pour
-	// un exe qui importe vulkan-1.dll en statique (les autres applications), la DLL est deja la : la sonde rend vrai.
-	// SetThreadErrorMode : aucune boite de dialogue du systeme si l'image est illisible. Le module reste charge quand il
-	// est bon (le chargement differe le retrouvera ; une seule reference de plus).
+	// (UnkenyPlayer.jenga, /DELAYLOAD) : le premier appel vk* charge la DLL, et si elle manque, l'assistant du
+	// chargement differe leve une exception et le processus meurt. Avant tout appel Vulkan, on charge donc la DLL
+	// NOUS-MEMES, par la meme recherche que lui (LoadLibrary, sans drapeau : le dossier de l'exe d'abord, puis le
+	// systeme) : absente, illisible ou sans ses deux points d'entree, le dorsal est refuse PROPREMENT et la coquille
+	// passe au suivant. Pour un exe qui importe vulkan-1.dll en statique (les autres applications), la DLL est deja la
+	// : la sonde rend vrai. SetThreadErrorMode : aucune boite de dialogue du systeme si l'image est illisible. Le
+	// module reste charge quand il est bon (le chargement differe le retrouvera ; une seule reference de plus).
 	static bool NkVulkanLoaderUsable() {
 		DWORD oldMode = 0;
 		const BOOL modePose = SetThreadErrorMode(SEM_FAILCRITICALERRORS | SEM_NOOPENFILEERRORBOX, &oldMode);
@@ -65,16 +67,18 @@ namespace nkentseu {
 			SetThreadErrorMode(oldMode, nullptr);
 		}
 		if (loader == nullptr) {
-			NK_VK_ERR("vulkan-1.dll introuvable ou illisible (erreur Windows %u) : pas de Vulkan sur cette machine pour ce "
-					  "programme ; dorsal Vulkan refuse sans etre touche\n",
-					  static_cast<unsigned>(error));
+			NK_VK_ERR(
+				"vulkan-1.dll introuvable ou illisible (erreur Windows %u) : pas de Vulkan sur cette machine pour ce "
+				"programme ; dorsal Vulkan refuse sans etre touche\n",
+				static_cast<unsigned>(error));
 			return false;
 		}
 		const bool full = GetProcAddress(loader, "vkGetInstanceProcAddr") != nullptr &&
-							 GetProcAddress(loader, "vkCreateInstance") != nullptr;
+						  GetProcAddress(loader, "vkCreateInstance") != nullptr;
 		if (!full) {
-			NK_VK_ERR("vulkan-1.dll chargee mais sans vkGetInstanceProcAddr / vkCreateInstance : chargeur Vulkan incomplet ; "
-					  "dorsal Vulkan refuse sans etre touche\n");
+			NK_VK_ERR(
+				"vulkan-1.dll chargee mais sans vkGetInstanceProcAddr / vkCreateInstance : chargeur Vulkan incomplet ; "
+				"dorsal Vulkan refuse sans etre touche\n");
 			FreeLibrary(loader);
 			return false;
 		}
@@ -436,8 +440,10 @@ namespace nkentseu {
 			VkMemoryAllocateInfo ai{};
 			ai.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO;
 			ai.allocationSize = need.size;
-			const VkMemoryPropertyFlags readable = VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT;
-			if (!FindMemoryType(need.memoryTypeBits, readable | VK_MEMORY_PROPERTY_HOST_CACHED_BIT, ai.memoryTypeIndex) &&
+			const VkMemoryPropertyFlags readable =
+				VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT;
+			if (!FindMemoryType(need.memoryTypeBits, readable | VK_MEMORY_PROPERTY_HOST_CACHED_BIT,
+								ai.memoryTypeIndex) &&
 				!FindMemoryType(need.memoryTypeBits, readable, ai.memoryTypeIndex)) {
 				ReleaseReadback();
 				return;
@@ -453,7 +459,8 @@ namespace nkentseu {
 			}
 			mReadbackSize = size;
 		}
-		// La passe de rendu laisse l'image prete a presenter (CreateRenderPass, finalLayout) : on l'emprunte, on la rend.
+		// La passe de rendu laisse l'image prete a presenter (CreateRenderPass, finalLayout) : on l'emprunte, on la
+		// rend.
 		VkImageMemoryBarrier b{};
 		b.sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER;
 		b.srcAccessMask = VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT;
@@ -464,8 +471,8 @@ namespace nkentseu {
 		b.dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
 		b.image = mData.swapImages[mData.currentImageIndex];
 		b.subresourceRange = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 1, 0, 1};
-		vkCmdPipelineBarrier(cmd, VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT, 0, 0, nullptr, 0,
-							 nullptr, 1, &b);
+		vkCmdPipelineBarrier(cmd, VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT, 0, 0,
+							 nullptr, 0, nullptr, 1, &b);
 		VkBufferImageCopy zone{};
 		zone.imageSubresource = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1};
 		zone.imageExtent = {mChainExtent.width, mChainExtent.height, 1};
@@ -482,8 +489,9 @@ namespace nkentseu {
 		t.dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
 		t.buffer = mReadback;
 		t.size = VK_WHOLE_SIZE;
-		vkCmdPipelineBarrier(cmd, VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT | VK_PIPELINE_STAGE_HOST_BIT, 0, 0,
-							 nullptr, 1, &t, 1, &b);
+		vkCmdPipelineBarrier(cmd, VK_PIPELINE_STAGE_TRANSFER_BIT,
+							 VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT | VK_PIPELINE_STAGE_HOST_BIT, 0, 0, nullptr, 1, &t, 1,
+							 &b);
 		mReadbackExtent = mChainExtent;
 		mKeptImage = true;
 	}
@@ -494,7 +502,7 @@ namespace nkentseu {
 		const VkFormat f = mData.swapFormat;
 		const bool bgra = f == VK_FORMAT_B8G8R8A8_UNORM || f == VK_FORMAT_B8G8R8A8_SRGB;
 		if (!bgra && f != VK_FORMAT_R8G8B8A8_UNORM && f != VK_FORMAT_R8G8B8A8_SRGB)
-			return false; // autre format de chaine (10 bits, 16 bits flottants) : a venir
+			return false;				// autre format de chaine (10 bits, 16 bits flottants) : a venir
 		vkDeviceWaitIdle(mData.device); // la copie de la derniere image est finie
 		void *p = nullptr;
 		if (vkMapMemory(mData.device, mReadbackMemory, 0, VK_WHOLE_SIZE, 0, &p) != VK_SUCCESS || !p)

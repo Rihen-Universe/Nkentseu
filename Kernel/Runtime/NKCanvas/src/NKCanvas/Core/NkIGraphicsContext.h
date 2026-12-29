@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKCANVAS_NKIGRAPHICSCONTEXT_H__
+#define __NKENTSEU_NKCANVAS_NKIGRAPHICSCONTEXT_H__
 /**
  * @file NkIGraphicsContext.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -138,6 +143,7 @@ namespace nkentseu {
 			 * @return Vrai si la surface suit la nouvelle taille.
 			 */
 			virtual bool OnResize(uint32 width, uint32 height) = 0;
+
 			/**
 			 * @fn ChangeSamples
 			 * @brief (03/12/2026) LE LISSAGE CHANGE EN COURS DE ROUTE (un menu du jeu, un script) : les
@@ -264,3 +270,5 @@ namespace nkentseu {
 	using NkGraphicsContextPtr = memory::NkUniquePtr<NkIGraphicsContext>;
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKCANVAS_NKIGRAPHICSCONTEXT_H__

@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // test_sprite_sheet.cpp — banc de NkSpriteSheet (grille, detection, noms).
 //
@@ -17,10 +19,13 @@
 //        planche 1 en grille 4 x 4 : 16 rectangles, aucun ne touche la case a
 //        cocher (x < 0.30 de la case) ni l'etiquette (y > 0.80) ;
 //        planche 2 en detection : 72 rectangles (6 x 12)
-//   (s6) EXTRACT (07/11) : image 40 x 40 blanche, un carre rouge 10 x 10 en (10, 10) dont le centre est BLANC (un blanc interieur : il ne doit pas
-//        devenir transparent), une case unique = toute l'image : la sous-image fait 12 x 12 (le carre + 1 pixel de marge), le pixel de marge est
-//        transparent (alpha 0), le coin du carre opaque, le blanc interieur OPAQUE ; un indice hors planche rend faux
-// Contre-epreuve : dans Extract retirer le recadrage (out = sub) -> (s6) rouge ; dans BuildGrid inverser `+ c * (l + g.ecartX)` en `+ r * ...`
+//   (s6) EXTRACT (07/11) : image 40 x 40 blanche, un carre rouge 10 x 10 en (10, 10) dont le centre est BLANC (un blanc
+//   interieur : il ne doit pas
+//        devenir transparent), une case unique = toute l'image : la sous-image fait 12 x 12 (le carre + 1 pixel de
+//        marge), le pixel de marge est transparent (alpha 0), le coin du carre opaque, le blanc interieur OPAQUE ; un
+//        indice hors planche rend faux
+// Contre-epreuve : dans Extract retirer le recadrage (out = sub) -> (s6) rouge ; dans BuildGrid inverser `+ c * (l +
+// g.ecartX)` en `+ r * ...`
 // -> (s1) rouge ; dans BuildAuto ignorer la bande (zoneBande = image entiere) ->
 // (s4) rouge.
 // =============================================================================
@@ -54,7 +59,7 @@ TEST_CASE(NKCanvasSpriteSheet, S1_ExactGrid) {
 	ASSERT_TRUE(Equal(s.Get(5)->rect, 10 + 95, 10 + 90, 95, 90));
 	ASSERT_TRUE(Equal(s.Get(0)->rect, 10, 10, 95, 90));
 	ASSERT_TRUE(Equal(s.Get(2)->rect, 10 + 2 * 95, 10, 95, 90)); // colonne 2, ligne 0
-	ASSERT_TRUE(Equal(s.Get(4)->rect, 10, 10 + 90, 95, 90));	  // colonne 0, ligne 1
+	ASSERT_TRUE(Equal(s.Get(4)->rect, 10, 10 + 90, 95, 90));	 // colonne 0, ligne 1
 }
 
 TEST_CASE(NKCanvasSpriteSheet, S2_UsefulArea) {
@@ -137,8 +142,9 @@ TEST_CASE(NKCanvasSpriteSheet, S5_RealSheets) {
 		g.usefulH = 0.76f;
 		NkSpriteSheet s;
 		ASSERT_EQUAL(16, s.BuildGrid(im.Width(), im.Height(), g));
-		const char *names[16] = {"Burger", "Ice Cream", "Salad", "Donut", "Pizza", "Croissant", "Fried Eggs", "Fries",
-								"French bread", "Pancake", "Noodles", "Hot Dog", "Cheese", "Bread", "Sandwich", "Milk"};
+		const char *names[16] = {"Burger",	   "Ice Cream", "Salad",		"Donut",   "Pizza",	  "Croissant",
+								 "Fried Eggs", "Fries",		"French bread", "Pancake", "Noodles", "Hot Dog",
+								 "Cheese",	   "Bread",		"Sandwich",		"Milk"};
 		s.SetNames(names, 16);
 		NkSheetGrid brute = g; // les cases entieres, pour verifier l'exclusion
 		brute.usefulX = 0.f;
@@ -213,7 +219,7 @@ TEST_CASE(NKCanvasSpriteSheet, S6_Extract) {
 	ASSERT_TRUE(s.Extract(im, 0, math::NkColor(255, 255, 255, 255), 20, out));
 	ASSERT_EQUAL(12, out.Width());
 	ASSERT_EQUAL(12, out.Height());
-	ASSERT_EQUAL(0, static_cast<int32>(out.RowPtr(0)[3]));		// la marge : transparente
+	ASSERT_EQUAL(0, static_cast<int32>(out.RowPtr(0)[3]));			 // la marge : transparente
 	ASSERT_EQUAL(255, static_cast<int32>(out.RowPtr(1)[1 * 4 + 3])); // le coin du carre : opaque
 	ASSERT_EQUAL(255, static_cast<int32>(out.RowPtr(6)[6 * 4 + 3])); // le blanc interieur : opaque
 	NkImage empty;

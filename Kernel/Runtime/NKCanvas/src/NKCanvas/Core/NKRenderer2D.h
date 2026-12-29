@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKCANVAS_CORE_NKRENDERER2D_H__
+#define __NKENTSEU_NKCANVAS_CORE_NKRENDERER2D_H__
 /**
  * @file NKRenderer2D.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -47,3 +52,5 @@
 #include "NKCanvas/Renderer/Resources/NkTexture.h"
 #include "NKCanvas/Renderer/Resources/NkFont.h"
 #include "NKCanvas/Renderer/Resources/NkSprite.h" // also contains NkText
+
+#endif // __NKENTSEU_NKCANVAS_CORE_NKRENDERER2D_H__

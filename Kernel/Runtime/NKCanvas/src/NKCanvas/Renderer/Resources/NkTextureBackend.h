@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKCANVAS_NKTEXTUREBACKEND_H__
+#define __NKENTSEU_NKCANVAS_NKTEXTUREBACKEND_H__
 /**
  * @file NkTextureBackend.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -19,7 +24,7 @@
 //     (texture name OpenGL, index dans une table Software, slot SRV DX12, …).
 //     NkTexture le stocke dans `mGPUId`. Une valeur 0 = invalide.
 //   - L'input pixel est RGBA8 (4 octets / pixel, packed, non premultiplie).
-//   - Mipmaps (mips-1) : OPTIONNELS, reglage par texture (NkTexture::SetMipmaps, eteint par defaut). Les niveaux
+//   - Mipmaps : OPTIONNELS, reglage par texture (NkTexture::SetMipmaps, eteint par defaut). Les niveaux
 //     sont calcules une fois sur le processeur (NkMipmaps.h) et envoyes par la callback `CreateMips`.
 //
 // THREAD SAFETY
@@ -66,14 +71,14 @@ namespace nkentseu {
 				void (*SetFilter)(uint32 id, NkTextureFilter f) = nullptr;
 				void (*SetWrap)(uint32 id, NkTextureWrap w) = nullptr;
 				/**
-				 * (mips-1) OPTIONNEL : cree une texture AVEC ses niveaux reduits. `niveaux[0]` = niveau 0 (w x h),
+				 * OPTIONNEL : cree une texture AVEC ses niveaux reduits. `niveaux[0]` = niveau 0 (w x h),
 				 * `niveaux[n]` = niveau n (taille max(1, d >> n)), RGBA8 droit jointif, calcules par NkBuildMipChain
 				 * (memes octets pour tous les dorsaux). nullptr = le dorsal ne sait pas : NkTexture cree le niveau 0
 				 * seul et le dit. Le filtre NK_TextureFilter_Nearest ignore les niveaux (le pixel art reste net).
 				 */
 				uint32 (*CreateMips)(uint32 w, uint32 h, uint32 levelsCount, const uint8 *const *levels) = nullptr;
 				/**
-				 * (mips-1) vrai = le dorsal echantillonne les pixels CPU de NkTexture (logiciel) : NkTexture garde la
+				 * vrai = le dorsal echantillonne les pixels CPU de NkTexture (logiciel) : NkTexture garde la
 				 * chaine de niveaux en memoire ; faux = elle est liberee apres le televersement.
 				 */
 				bool CPUSampling = false;
@@ -92,3 +97,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKCANVAS_NKTEXTUREBACKEND_H__

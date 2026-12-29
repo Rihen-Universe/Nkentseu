@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkVulkanShaderCompiler.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -19,6 +21,9 @@
 // CreatePipelines() logge une erreur claire.
 // =============================================================================
 #pragma once
+
+#ifndef __NKENTSEU_NKCANVAS_NKVULKANSHADERCOMPILER_H__
+#define __NKENTSEU_NKCANVAS_NKVULKANSHADERCOMPILER_H__
 
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKCore/NkTypes.h"
@@ -140,3 +145,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKCANVAS_NKVULKANSHADERCOMPILER_H__

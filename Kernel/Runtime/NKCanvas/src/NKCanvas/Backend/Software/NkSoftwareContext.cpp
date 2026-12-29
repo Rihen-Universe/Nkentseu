@@ -1,4 +1,6 @@
-﻿// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+﻿// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkSoftwareContext.cpp â€” Production Ready
 // Patch OnResize : mCachedSurface stocke la NkSurfaceDesc pour rÃ©initialiser
@@ -593,6 +595,7 @@ namespace nkentseu {
 		}
 
 #elif defined(NKENTSEU_PLATFORM_EMSCRIPTEN)
+		// clang-format off
 		EM_ASM(
 			{
 				var id = UTF8ToString($0);
@@ -616,6 +619,7 @@ namespace nkentseu {
 				ctx.putImageData(imgData, 0, 0);
 			},
 			mData.canvasId, (int)fb.width, (int)fb.height, (int)(uintptr_t)fb.pixels.Data());
+		// clang-format on
 #endif
 	}
 

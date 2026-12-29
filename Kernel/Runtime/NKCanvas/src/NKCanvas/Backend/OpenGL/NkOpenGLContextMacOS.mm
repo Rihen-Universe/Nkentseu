@@ -1,4 +1,6 @@
-﻿// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+﻿// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkOpenGLContext_macOS.mm â€” ImplÃ©mentation macOS (Objective-C++)
 // Compiler avec : -x objective-c++
@@ -20,13 +22,13 @@
 #import <OpenGL/OpenGL.h>
 
 // (18/12/2026) NSOpenGL* est declare obsolete depuis macOS 10.14. Le dorsal OpenGL du Mac est VOULU (option
-// --backend=opengl, Metal reste le defaut) et l'API fonctionne : on ne la remplace pas, on dit ici qu'on la connait. Le jour
-// ou le dorsal OpenGL quitte le Mac, ce bloc part avec lui.
-// (18/12/2026) CE QUE LA CI A PROUVE : 30 des 40 avertissements -Wdeprecated-declarations du run 50305139958
-// etaient dans ce fichier (NSOpenGLPixelFormat, NSOpenGLPFA*, NSOpenGLContext) et cette pragma les tait (run 50311404068 :
-// 40 -> 10 sur arm, 41 -> 11 sur Intel). Les 10 autres n'etaient PAS ici, contrairement a ce que ce commentaire supposait
-// (« tous dans ce fichier ») : ils sont dans NkOpenGLContext.cpp (glGetString, glReadPixels...), tus la-bas par
-// GL_SILENCE_DEPRECATION. La pragma ne vaut que pour ce fichier.
+// --backend=opengl, Metal reste le defaut) et l'API fonctionne : on ne la remplace pas, on dit ici qu'on la connait. Le
+// jour ou le dorsal OpenGL quitte le Mac, ce bloc part avec lui. (18/12/2026) CE QUE LA CI A PROUVE : 30 des 40
+// avertissements -Wdeprecated-declarations du run 50305139958 etaient dans ce fichier (NSOpenGLPixelFormat,
+// NSOpenGLPFA*, NSOpenGLContext) et cette pragma les tait (run 50311404068 : 40 -> 10 sur arm, 41 -> 11 sur Intel). Les
+// 10 autres n'etaient PAS ici, contrairement a ce que ce commentaire supposait (« tous dans ce fichier ») : ils sont
+// dans NkOpenGLContext.cpp (glGetString, glReadPixels...), tus la-bas par GL_SILENCE_DEPRECATION. La pragma ne vaut que
+// pour ce fichier.
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
 
 #define NK_GL_LOG(...) logger.Infof("[NkOpenGL/NSGL] " __VA_ARGS__)
@@ -86,7 +88,12 @@ namespace nkentseu {
 		};
 
 		const bool veut41 = gl.majorVersion >= 4;
-		struct Attempt { bool accel, msaa, profil41; const char *name; };
+
+		struct Attempt {
+				bool accel, msaa, profil41;
+				const char *name;
+		};
+
 		const Attempt essais[] = {
 			{true, true, veut41, "demande complete"},
 			{true, false, veut41, "sans MSAA"},
@@ -162,11 +169,12 @@ namespace nkentseu {
 
 	// (14/12/2026, nkcode-mac) LE CONTEXTE SUIT LA VUE QUAND ELLE CHANGE DE TAILLE. AppKit le dit : un NSOpenGLContext
 	// attache a une NSView doit recevoir `update` a chaque changement de taille ou de position de la vue (NSOpenGLView
-	// le fait seule ; une NSView ordinaire, jamais). Il n'etait appele nulle part : apres un redimensionnement, un zoom,
-	// le plein ecran ou un passage Retina <-> ecran externe, le tampon gardait sa taille de creation, et l'image
+	// le fait seule ; une NSView ordinaire, jamais). Il n'etait appele nulle part : apres un redimensionnement, un
+	// zoom, le plein ecran ou un passage Retina <-> ecran externe, le tampon gardait sa taille de creation, et l'image
 	// sortait etiree ou rognee. Invisible tant que la fenetre ne pouvait pas changer de taille (Borderless fixe).
 	// Appele par NkOpenGLContext::OnResize ; `update` appartient au fil principal (celui des vues).
 	void NkNsglMettreAJour(void *contexte); // le prototype (-Wmissing-prototypes) : l'appelant le redeclare chez lui
+
 	void NkNsglMettreAJour(void *contexte) {
 		if (!contexte)
 			return;

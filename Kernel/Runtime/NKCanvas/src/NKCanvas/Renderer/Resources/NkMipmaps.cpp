@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkMipmaps.cpp — voir NkMipmaps.h
 // =============================================================================
@@ -57,7 +59,7 @@ namespace nkentseu {
 
 			/// Un niveau : (sw x sh) -> (dw x dh).
 			static void ReduceLevel(const uint8 *src, uint32 sw, uint32 sh, uint8 *dst, uint32 dw, uint32 dh,
-									  bool premultiplied) {
+									bool premultiplied) {
 				for (uint32 y = 0; y < dh; ++y) {
 					const uint32 y0 = static_cast<uint32>(static_cast<uint64>(y) * sh / dh);
 					uint32 y1 = static_cast<uint32>((static_cast<uint64>(y + 1u) * sh + dh - 1u) / dh);
@@ -161,6 +163,7 @@ namespace nkentseu {
 					}
 				}
 			}
+
 			/// Poids du filtre sinus cardinal fenetre (Lanczos, rayon 3) : sinc(x) * sinc(x / 3) pour |x| < 3.
 			static inline float LanczosWeight(float x) {
 				if (x < 0.f)
@@ -178,8 +181,9 @@ namespace nkentseu {
 			/// multiplie par le rapport de reduction (la coupure suit la frequence du niveau d'arrivee), l'alpha est
 			/// PREMULTIPLIE, les bords sont repetes, les valeurs sont bornees a [0, 255].
 			static void ReduceLanczos(const uint8 *src, uint32 sw, uint32 sh, uint8 *dst, uint32 dw, uint32 dh,
-									   bool premultiplied, float widen = 1.f) {
-				// passe horizontale -> tampon flottant (dw x sh x 4 : a*r, a*g, a*b, a ; ou r, g, b, a si non premultiplie)
+									  bool premultiplied, float widen = 1.f) {
+				// passe horizontale -> tampon flottant (dw x sh x 4 : a*r, a*g, a*b, a ; ou r, g, b, a si non
+				// premultiplie)
 				NkVector<float> tmp;
 				tmp.Resize(static_cast<usize>(dw) * sh * 4u, 0.f);
 				const float rx = static_cast<float>(sw) / static_cast<float>(dw);
@@ -283,7 +287,8 @@ namespace nkentseu {
 					ReduceLanczos(rgba, w, h, dst, lw, lh, premultiplied);
 				else if (gMutationBench == 5) // essai : Lanczos 3 depuis le niveau precedent
 					ReduceLanczos(src, sw, sh, dst, lw, lh, premultiplied);
-				else if (gMutationBench == 6) // essai : Lanczos 3 depuis le niveau 0, noyau elargi de 1,5 (coupure plus basse)
+				else if (gMutationBench ==
+						 6) // essai : Lanczos 3 depuis le niveau 0, noyau elargi de 1,5 (coupure plus basse)
 					ReduceLanczos(rgba, w, h, dst, lw, lh, premultiplied, 1.5f);
 				else {
 					ReduceLevel(src, sw, sh, dst, lw, lh, premultiplied);
@@ -341,6 +346,7 @@ namespace nkentseu {
 					uint32 id;
 					bool active;
 			};
+
 			static NkVector<NkMipImage> &ImageRegistry() {
 				static NkVector<NkMipImage> r;
 				return r;

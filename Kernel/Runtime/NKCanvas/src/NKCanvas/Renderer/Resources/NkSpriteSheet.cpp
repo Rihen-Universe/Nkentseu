@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #include "NKCanvas/Renderer/Resources/NkSpriteSheet.h"
 #include "NKImage/Core/NkImagePalette.h"
 
@@ -82,8 +84,8 @@ namespace nkentseu {
 			return static_cast<int32>(mCases.Size());
 		}
 
-		int32 NkSpriteSheet::BuildAuto(const NkImage &image, const math::NkColor &background, int32 tolerance, int32 gapMin,
-									   int32 sizeMin) {
+		int32 NkSpriteSheet::BuildAuto(const NkImage &image, const math::NkColor &background, int32 tolerance,
+									   int32 gapMin, int32 sizeMin) {
 			mCases.Clear();
 			if (!image.IsValid()) {
 				return 0;
@@ -93,14 +95,15 @@ namespace nkentseu {
 			for (usize b = 0; b < bands.Size(); ++b) {
 				const math::NkIntRect bandZone(0, bands[b].start, image.Width(), bands[b].end - bands[b].start);
 				NkVector<NkImageSpan> columns;
-				NkImagePalette::Spans(image, background, tolerance, NkImageAxis::NK_ImageAxis_Columns, columns, gapMin, sizeMin,
-									  &bandZone);
+				NkImagePalette::Spans(image, background, tolerance, NkImageAxis::NK_ImageAxis_Columns, columns, gapMin,
+									  sizeMin, &bandZone);
 				for (usize c = 0; c < columns.Size(); ++c) {
 					// On resserre la hauteur sur ce qui est reellement occupe dans la colonne.
 					const math::NkIntRect zoneCase(columns[c].start, bands[b].start, columns[c].end - columns[c].start,
 												   bands[b].end - bands[b].start);
 					NkVector<NkImageSpan> heights;
-					NkImagePalette::Spans(image, background, tolerance, NkImageAxis::NK_ImageAxis_Rows, heights, 1000000, 1, &zoneCase);
+					NkImagePalette::Spans(image, background, tolerance, NkImageAxis::NK_ImageAxis_Rows, heights,
+										  1000000, 1, &zoneCase);
 					int32 y0 = bands[b].start, y1 = bands[b].end;
 					if (heights.Size() > 0) {
 						y0 = heights[0].start;
@@ -119,17 +122,20 @@ namespace nkentseu {
 			for (usize i = 0; i < mCases.Size(); ++i) {
 				const math::NkRect2i r = mCases[i].rect;
 				NkVector<NkImageSpan> line, col;
-				NkImagePalette::Spans(image, background, tolerance, NkImageAxis::NK_ImageAxis_Rows, line, 1000000, 1, &r);
-				NkImagePalette::Spans(image, background, tolerance, NkImageAxis::NK_ImageAxis_Columns, col, 1000000, 1, &r);
+				NkImagePalette::Spans(image, background, tolerance, NkImageAxis::NK_ImageAxis_Rows, line, 1000000, 1,
+									  &r);
+				NkImagePalette::Spans(image, background, tolerance, NkImageAxis::NK_ImageAxis_Columns, col, 1000000, 1,
+									  &r);
 				if (line.Size() == 0 || col.Size() == 0) {
 					continue;
 				}
-				mCases[i].rect = math::NkRect2i(col[0].start, line[0].start, col[0].end - col[0].start,
-												line[0].end - line[0].start);
+				mCases[i].rect =
+					math::NkRect2i(col[0].start, line[0].start, col[0].end - col[0].start, line[0].end - line[0].start);
 			}
 		}
 
-		bool NkSpriteSheet::Extract(const NkImage &image, int32 index, const math::NkColor &background, int32 tolerance, NkImage &out) const {
+		bool NkSpriteSheet::Extract(const NkImage &image, int32 index, const math::NkColor &background, int32 tolerance,
+									NkImage &out) const {
 			const NkSheetCell *cell = Get(index);
 			if (cell == nullptr || !image.IsValid()) {
 				return false;

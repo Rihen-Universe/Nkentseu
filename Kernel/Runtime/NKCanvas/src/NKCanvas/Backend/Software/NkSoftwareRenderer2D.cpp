@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkSoftwareRenderer2D.cpp — Rasteriseur CPU SIMD
 //
@@ -91,7 +93,8 @@ namespace nkentseu {
 			}
 
 			// NkTextureBackend::CreateMips : rien a envoyer, NkTexture garde la chaine (CPUSampling).
-			static uint32 NkSW_CreateTextureMips(uint32 /*w*/, uint32 /*h*/, uint32 /*n*/, const uint8 *const * /*niv*/) {
+			static uint32 NkSW_CreateTextureMips(uint32 /*w*/, uint32 /*h*/, uint32 /*n*/,
+												 const uint8 *const * /*niv*/) {
 				return gSWNextTextureId++;
 			}
 
@@ -164,8 +167,8 @@ namespace nkentseu {
 			/// remet la loi d'avant (toute texture lue au texel le plus proche, son filtre ignore). Lue une seule fois.
 			/// (25/12/2026) MISE EN COMMENTAIRE : la meme variable est desormais relue a chaque
 			/// SubmitBatches par NkSW_ReadBilinMode (NK_SW_BILIN_TEXEL_NEAREST), pour que test_bilinear_identity.cpp
-			/// chronometre la loi d'avant, la reference et la voie rapide en alternance DANS LE MEME processus. Lancee avec
-			/// NK_SW_MUTATION=texel-proche, la contre-epreuve de test_software_glyphs.cpp ne change pas.
+			/// chronometre la loi d'avant, la reference et la voie rapide en alternance DANS LE MEME processus. Lancee
+			/// avec NK_SW_MUTATION=texel-proche, la contre-epreuve de test_software_glyphs.cpp ne change pas.
 			// static bool NkSW_MutationTexelProche() {
 			// 	static int32 lu = -1;
 			// 	if (lu < 0) {
@@ -181,29 +184,33 @@ namespace nkentseu {
 
 			// ── (25/12/2026) LA VOIE RAPIDE DU BILINEAIRE ─────────────────────────────────────
 			// POURQUOI : le bilineaire d'un agent (le « d » juste) coutait cher. NKAgencyBanc salle_envois en
-			// logiciel (meubles en images mises a l'echelle, texte) : 255, 271, 250 images en 24 s contre 329, 322, 330 au
-			// texel le plus proche (meme exe, en alternance). Le scalaire faisait, par pixel, 16 conversions
-			// octet -> flottant, 12 interpolations et QUATRE divisions (la modulation `t * couleur / 255`).
-			// CE QUI CHANGE : rien dans le calcul. Ce sont les MEMES operations IEEE, dans le MEME ordre, voie par voie en
-			// SSE2 (une voie = un canal) : donc les memes octets que NkSW_SampleLevel suivi de nk_f2b (banc
-			// NKCanvas_Tests test_bilinear_identity.cpp, 0 octet different). On gagne : quatre canaux par instruction,
-			// UNE division vectorielle, la ligne (y0, y1, ty) calculee une fois par span quand v ne varie pas le long du
-			// span (texte, images droites), et la 2e ligne sautee quand ty == 0 EXACTEMENT (a + (b - a) * 0 == a, au bit) ;
-			// (23 h) la couleur (4 facteurs) et le poids ty posés une fois par span quand ils n'y varient pas. Le saut des
-			// texels transparents, essaye a 22 h 30, a ete RETIRE (plus lent, voir NkSW_BilinModuleSSE2).
-			// Le scalaire d'un agent RESTE : repli hors SSE2 (NEON, wasm) et reference du banc.
-			// Pas d'arithmetique en virgule fixe : elle aurait change des octets (le banc d'identite ne tiendrait plus).
+			// logiciel (meubles en images mises a l'echelle, texte) : 255, 271, 250 images en 24 s contre 329, 322, 330
+			// au texel le plus proche (meme exe, en alternance). Le scalaire faisait, par pixel, 16 conversions octet
+			// -> flottant, 12 interpolations et QUATRE divisions (la modulation `t * couleur / 255`). CE QUI CHANGE :
+			// rien dans le calcul. Ce sont les MEMES operations IEEE, dans le MEME ordre, voie par voie en SSE2 (une
+			// voie = un canal) : donc les memes octets que NkSW_SampleLevel suivi de nk_f2b (banc NKCanvas_Tests
+			// test_bilinear_identity.cpp, 0 octet different). On gagne : quatre canaux par instruction, UNE division
+			// vectorielle, la ligne (y0, y1, ty) calculee une fois par span quand v ne varie pas le long du span
+			// (texte, images droites), et la 2e ligne sautee quand ty == 0 EXACTEMENT (a + (b - a) * 0 == a, au bit) ;
+			// (23 h) la couleur (4 facteurs) et le poids ty posés une fois par span quand ils n'y varient pas. Le saut
+			// des texels transparents, essaye a 22 h 30, a ete RETIRE (plus lent, voir NkSW_BilinModuleSSE2). Le
+			// scalaire d'un agent RESTE : repli hors SSE2 (NEON, wasm) et reference du banc. Pas d'arithmetique en
+			// virgule fixe : elle aurait change des octets (le banc d'identite ne tiendrait plus).
 
 			/// La voie du bilineaire, relue a chaque SubmitBatches (un banc la change entre deux images du MEME
 			/// processus ; au plus quelques lectures de l'environnement par image) :
 			/// - NK_SW_BILIN_FAST (defaut) : la voie SSE2 ci-dessous (la reference hors SSE2) ;
 			/// - NK_SW_BILINEAIRE=reference : le code scalaire d'un agent, tel quel ;
-			/// - NK_SW_MUTATION=ligne-forcee : CONTRE-EPREUVE, la voie rapide saute la 2e ligne meme quand ty != 0 (hors
-			///   de son domaine) ; le banc d'identite doit rougir sur les images et la render-texture. Le TEXTE n'y voit
-			///   rien : ses quads sont poses au pixel entier en y, ty y vaut toujours 0 (mesure du 25/12, 21 h 10) ;
-			/// - NK_SW_MUTATION=colonne-forcee : CONTRE-EPREUVE ajoutee APRES cette mesure, pour le texte : la voie rapide
-			///   saute la 2e colonne (tx ignore, le texel de gauche seul) ; l'atlas a 2 texels par pixel en largeur, c'est
-			///   la perte d'avant le 23/12 (« un texel sur deux jamais lu ») : le banc d'identite doit rougir sur le texte.
+			/// - NK_SW_MUTATION=ligne-forcee : CONTRE-EPREUVE, la voie rapide saute la 2e ligne meme quand ty != 0
+			/// (hors
+			///   de son domaine) ; le banc d'identite doit rougir sur les images et la render-texture. Le TEXTE n'y
+			///   voit rien : ses quads sont poses au pixel entier en y, ty y vaut toujours 0 (mesure du 25/12, 21 h 10)
+			///   ;
+			/// - NK_SW_MUTATION=colonne-forcee : CONTRE-EPREUVE ajoutee APRES cette mesure, pour le texte : la voie
+			/// rapide
+			///   saute la 2e colonne (tx ignore, le texel de gauche seul) ; l'atlas a 2 texels par pixel en largeur,
+			///   c'est la perte d'avant le 23/12 (« un texel sur deux jamais lu ») : le banc d'identite doit rougir sur
+			///   le texte.
 			/// Ecrite par SubmitBatches, lue par RasterizeTriangle ; deux rendus logiciels sur deux fils y ecrivent la
 			/// meme valeur (l'environnement du processus).
 			enum : int32 {
@@ -213,6 +220,7 @@ namespace nkentseu {
 				NK_SW_BILIN_FORCED_COLUMN = 3,
 				NK_SW_BILIN_TEXEL_NEAREST = 4 ///< NK_SW_MUTATION=texel-proche, relue ici comme le reste
 			};
+
 			static int32 gSWBilinMode = NK_SW_BILIN_FAST;
 
 			static bool NkSW_StringEquals(const char *a, const char *b) {
@@ -244,7 +252,7 @@ namespace nkentseu {
 					const uint8 *l0 = nullptr;
 					const uint8 *l1 = nullptr;
 					float32 ty = 0.f;
-					bool two = false;			   ///< ty != 0 : la 2e ligne compte (ty == 0 : a + (b - a) * 0 == a, au bit)
+					bool two = false; ///< ty != 0 : la 2e ligne compte (ty == 0 : a + (b - a) * 0 == a, au bit)
 					__m128 vty = _mm_setzero_ps(); ///< ty dans les 4 voies
 			};
 
@@ -272,25 +280,24 @@ namespace nkentseu {
 				return _mm_cvtepi32_ps(_mm_unpacklo_epi16(o16, z));
 			}
 
-			/// Le bilineaire d'un pixel ET sa modulation : `nk_f2b(t[c] * couleur[c] / 255.f)` pour les 4 canaux, avec t =
-			/// NkSW_SampleLevel(u, v). `couleur` est dans l'ORDRE DES CANAUX DE LA TEXTURE (BGRA : cb, cg, cr, ca).
-			/// Rend les 4 octets dans ce meme ordre (octet c = canal c). nk_f2b : (int32)(x + 0,5) puis borne a 0..255 ;
-			/// ici la troncature vectorielle puis deux paquetages satures (int32 -> int16 -> uint8), la meme borne pour
-			/// tout entier. `forcedRow`, `forcedColumn` : les contre-epreuves (2e ligne, 2e colonne sautees).
-			static NK_FORCE_INLINE uint32 NkSW_BilinModuleSSE2(const NkSWBilinRow &line, int32 lw, float32 u, __m128 color,
-															  bool forcedRow, bool forcedColumn) {
+			/// Le bilineaire d'un pixel ET sa modulation : `nk_f2b(t[c] * couleur[c] / 255.f)` pour les 4 canaux, avec
+			/// t = NkSW_SampleLevel(u, v). `couleur` est dans l'ORDRE DES CANAUX DE LA TEXTURE (BGRA : cb, cg, cr, ca).
+			/// Rend les 4 octets dans ce meme ordre (octet c = canal c). nk_f2b : (int32)(x + 0,5) puis borne a 0..255
+			/// ; ici la troncature vectorielle puis deux paquetages satures (int32 -> int16 -> uint8), la meme borne
+			/// pour tout entier. `forcedRow`, `forcedColumn` : les contre-epreuves (2e ligne, 2e colonne sautees).
+			static NK_FORCE_INLINE uint32 NkSW_BilinModuleSSE2(const NkSWBilinRow &line, int32 lw, float32 u,
+															   __m128 color, bool forcedRow, bool forcedColumn) {
 				const float32 fx = u * (float32)lw - 0.5f;
 				int32 x0 = (int32)(fx < 0.f ? fx - 1.f : fx); // plancher
 				const float32 tx = forcedColumn ? 0.f : fx - (float32)x0;
 				const int32 x1 = nk_clampi(x0 + 1, 0, lw - 1);
 				x0 = nk_clampi(x0, 0, lw - 1);
-				// (25/12/2026, 22 h 30) ESSAYE PUIS RETIRE, garde ici : le saut des pixels dont les texels lus sont tous
-				// transparents (alpha interpole 0 exact, sa_out = 0, l'appelant ne touche pas le pixel : meme image au
-				// bit, banc d'identite vert). MESURE (suite4_aucune.log, en processus, alternance) : images 11,10 ms contre
-				// 6,98 au texel le plus proche, texte 4,95 contre 4,35 ; sans ce saut (suite2) : 10,30 contre 10,05 et
-				// 4,88 contre 5,85. Plus lent : le branchement depend de 4 lectures, il se predit mal et casse le
-				// recouvrement d'un pixel a l'autre.
-				// const bool deuxLignes = ligne.ty != 0.f && !forcedRow;
+				// (25/12/2026, 22 h 30) ESSAYE PUIS RETIRE, garde ici : le saut des pixels dont les texels lus sont
+				// tous transparents (alpha interpole 0 exact, sa_out = 0, l'appelant ne touche pas le pixel : meme
+				// image au bit, banc d'identite vert). MESURE (suite4_aucune.log, en processus, alternance) : images
+				// 11,10 ms contre 6,98 au texel le plus proche, texte 4,95 contre 4,35 ; sans ce saut (suite2) : 10,30
+				// contre 10,05 et 4,88 contre 5,85. Plus lent : le branchement depend de 4 lectures, il se predit mal
+				// et casse le recouvrement d'un pixel a l'autre. const bool deuxLignes = ligne.ty != 0.f && !forcedRow;
 				// const uint32 m00 = ..., m10 = ..., m01 = deuxLignes ? ... : 0u, m11 = deuxLignes ? ... : 0u;
 				// if (((m00 | m10 | m01 | m11) & 0xFF000000u) == 0u)
 				// 	return 0u;
@@ -314,11 +321,12 @@ namespace nkentseu {
 
 			/// La texture echantillonne-t-elle ses niveaux ? (reglage allume, niveaux presents, filtre != plus proche)
 			static bool NkSW_UsesLevels(const NkTexture *tex) {
-				return tex && tex->GetMipLevelCount() > 1u && tex->GetFilter() != NkTextureFilter::NK_TextureFilter_Nearest &&
+				return tex && tex->GetMipLevelCount() > 1u &&
+					   tex->GetFilter() != NkTextureFilter::NK_TextureFilter_Nearest &&
 					   tex->GetMipPixels(1u) != nullptr;
 			}
 
-			} // namespace
+		} // namespace
 
 		// ── Render-texture offscreen (framebuffer CPU dedie, echantillonne direct) ──
 		struct NkSWRTEntry {
@@ -326,6 +334,7 @@ namespace nkentseu {
 				uint32 colorId = 0;
 				uint32 width = 0, height = 0;
 		};
+
 		static struct {
 				NkVector<NkSWRTEntry *> entries;
 				NkSoftwareFramebuffer *target = nullptr; // cible courante (nullptr = back buffer)
@@ -336,6 +345,7 @@ namespace nkentseu {
 				return nullptr;
 			return gSWRT.entries[handle - 1];
 		}
+
 		// Framebuffer d'une RT depuis son colorId (pour le sampling). nullptr sinon.
 		static const NkSoftwareFramebuffer *SW_RTByColorId(uint32 colorId) {
 			if (colorId == 0)
@@ -540,7 +550,8 @@ namespace nkentseu {
 					uint8 *dstRow = fb.pixels.Data() + py * fb.stride;
 					const float32 v = ((float32)srcRect.top + ((float32)(py - dstY) + 0.5f) * vScale) / (float32)texH;
 					for (int32 px = x0; px < x1; ++px) {
-						const float32 u = ((float32)srcRect.left + ((float32)(px - dstX) + 0.5f) * scale) / (float32)texW;
+						const float32 u =
+							((float32)srcRect.left + ((float32)(px - dstX) + 0.5f) * scale) / (float32)texW;
 						float32 t[4];
 						NkSW_SampleMip(tex, u, v, lod, t);
 						const uint8 sa = nk_f2b(t[3] * (float32)tint.a / 255.f);
@@ -745,7 +756,8 @@ namespace nkentseu {
 			float32 lodMip = 0.f;
 			if (texMip) {
 				const float32 screenArea = (v1.x - v0.x) * (v2.y - v0.y) - (v2.x - v0.x) * (v1.y - v0.y);
-				const float32 areaUv = ((v1.u - v0.u) * (v2.v - v0.v) - (v2.u - v0.u) * (v1.v - v0.v)) * (float32)texW * (float32)texH;
+				const float32 areaUv =
+					((v1.u - v0.u) * (v2.v - v0.v) - (v2.u - v0.u) * (v1.v - v0.v)) * (float32)texW * (float32)texH;
 				const float32 ae = screenArea < 0.f ? -screenArea : screenArea;
 				const float32 to = areaUv < 0.f ? -areaUv : areaUv;
 				if (ae > 1e-6f && to > 0.f)
@@ -757,18 +769,17 @@ namespace nkentseu {
 			// (23/12/2026) LE FILTRE DE LA TEXTURE EST RESPECTE : une texture « lineaire » (le defaut,
 			// et l'atlas de toute police lissee) est lue en BILINEAIRE, comme le fait le GPU (DX11 : MIN_MAG_LINEAR) ;
 			// seule une texture « au plus proche » (le texte coupe, le pixel art) garde le texel le plus proche.
-			// POURQUOI : l'atlas d'Inter est SURECHANTILLONNE en largeur (le « d » de 12,5 px : 10 texels pour 5,5 px) ;
-			// lu au texel le plus proche, un texel sur deux n'etait jamais lu, et une hampe posee entre deux centres de
-			// pixel disparaissait : dans TAIM `--backend=software`, chaque « d » se dessinait en « c » (« coublons »).
-			// Banc : NKCanvas_Tests, test_software_glyphs.cpp (650 glyphes faux sur 1862 avant, le « d » a 13 tailles
-			// sur 19). Une texture posee a 1 texel par pixel ne bouge pas : le bilineaire lu au centre d'un texel rend
-			// ce texel. Contre-epreuve : NK_SW_MUTATION=texel-proche remet la loi d'avant (le texel le plus proche pour
-			// toutes les textures, le filtre ignore).
-			// const bool smoothTex =
-			// 	texPix && !texMip && tex->GetFilter() != NkTextureFilter::NK_TextureFilter_Nearest && !NkSW_MutationTexelProche();
+			// POURQUOI : l'atlas d'Inter est SURECHANTILLONNE en largeur (le « d » de 12,5 px : 10 texels pour 5,5 px)
+			// ; lu au texel le plus proche, un texel sur deux n'etait jamais lu, et une hampe posee entre deux centres
+			// de pixel disparaissait : dans TAIM `--backend=software`, chaque « d » se dessinait en « c » (« coublons
+			// »). Banc : NKCanvas_Tests, test_software_glyphs.cpp (650 glyphes faux sur 1862 avant, le « d » a 13
+			// tailles sur 19). Une texture posee a 1 texel par pixel ne bouge pas : le bilineaire lu au centre d'un
+			// texel rend ce texel. Contre-epreuve : NK_SW_MUTATION=texel-proche remet la loi d'avant (le texel le plus
+			// proche pour toutes les textures, le filtre ignore). const bool smoothTex = 	texPix && !texMip &&
+			// tex->GetFilter() != NkTextureFilter::NK_TextureFilter_Nearest && !NkSW_MutationTexelProche();
 			// (25/12/2026) la meme loi, la mutation relue a chaque SubmitBatches (voir gSWBilinMode)
-			const bool smoothTex =
-				texPix && !texMip && tex->GetFilter() != NkTextureFilter::NK_TextureFilter_Nearest && gSWBilinMode != NK_SW_BILIN_TEXEL_NEAREST;
+			const bool smoothTex = texPix && !texMip && tex->GetFilter() != NkTextureFilter::NK_TextureFilter_Nearest &&
+								   gSWBilinMode != NK_SW_BILIN_TEXEL_NEAREST;
 #if NK_SW_SIMD_SSE2
 			// (25/12/2026) la voie rapide du bilineaire (memes octets, voir NkSW_BilinModuleSSE2)
 			const bool fastBilin = smoothTex && gSWBilinMode != NK_SW_BILIN_REFERENCE;
@@ -776,116 +787,121 @@ namespace nkentseu {
 			const bool forcedColumn = gSWBilinMode == NK_SW_BILIN_FORCED_COLUMN;
 #endif
 
-			NkSWScanTriangle(MakeSV(v0), MakeSV(v1), MakeSV(v2), clipX0, clipY0, clipX1, clipY1,
-								[&](const NkSWSpan &s) {
-				uint8 *row = fb.pixels.Data() + s.y * fb.stride;
-				const int32 count = s.x1 - s.x0 + 1;
-				float32 cr = s.r, cg = s.g, cb = s.b, ca = s.a, cu = s.u, cv = s.v;
+			NkSWScanTriangle(
+				MakeSV(v0), MakeSV(v1), MakeSV(v2), clipX0, clipY0, clipX1, clipY1, [&](const NkSWSpan &s) {
+					uint8 *row = fb.pixels.Data() + s.y * fb.stride;
+					const int32 count = s.x1 - s.x0 + 1;
+					float32 cr = s.r, cg = s.g, cb = s.b, ca = s.a, cu = s.u, cv = s.v;
 #if NK_SW_SIMD_SSE2
-				// (25/12/2026) v constant sur le span (pas nul : cv += 0 ne le change pas, au bit) :
-				// la ligne du bilineaire se calcule UNE fois ; sinon a chaque pixel, comme avant.
-				NkSWBilinRow bilinRow;
-				const bool fixedRow = fastBilin && s.dv == 0.f;
-				if (fixedRow)
-					NkSW_BilinRow(texPix, texW, texH, cv, bilinRow);
-				// (23 h) couleur unie sur le span (pas nuls : cr += 0 ne la change pas) : ses 4 facteurs poses une fois
-				const bool solidColor = fastBilin && s.dr == 0.f && s.dg == 0.f && s.db == 0.f && s.da == 0.f;
-				const __m128 colorSpan = texBGRA ? _mm_setr_ps(cb, cg, cr, ca) : _mm_setr_ps(cr, cg, cb, ca);
+					// (25/12/2026) v constant sur le span (pas nul : cv += 0 ne le change pas, au bit) :
+					// la ligne du bilineaire se calcule UNE fois ; sinon a chaque pixel, comme avant.
+					NkSWBilinRow bilinRow;
+					const bool fixedRow = fastBilin && s.dv == 0.f;
+					if (fixedRow)
+						NkSW_BilinRow(texPix, texW, texH, cv, bilinRow);
+					// (23 h) couleur unie sur le span (pas nuls : cr += 0 ne la change pas) : ses 4 facteurs poses une
+					// fois
+					const bool solidColor = fastBilin && s.dr == 0.f && s.dg == 0.f && s.db == 0.f && s.da == 0.f;
+					const __m128 colorSpan = texBGRA ? _mm_setr_ps(cb, cg, cr, ca) : _mm_setr_ps(cr, cg, cb, ca);
 #endif
 
-				// ── Cas optimisé : span uni sans texture → remplissage SIMD ──────────
-				// Uni = chaque canal varie de moins d'un demi-niveau sur TOUT le span
-				// (NkSWUniformChannel) ; sinon le degrade est interpole pixel par pixel.
-				const bool uniformColor = NkSWUniformChannel(s.dr, count) && NkSWUniformChannel(s.dg, count) &&
-										  NkSWUniformChannel(s.db, count) && NkSWUniformChannel(s.da, count);
-				const uint8 ca8 = nk_f2b(ca);
+					// ── Cas optimisé : span uni sans texture → remplissage SIMD ──────────
+					// Uni = chaque canal varie de moins d'un demi-niveau sur TOUT le span
+					// (NkSWUniformChannel) ; sinon le degrade est interpole pixel par pixel.
+					const bool uniformColor = NkSWUniformChannel(s.dr, count) && NkSWUniformChannel(s.dg, count) &&
+											  NkSWUniformChannel(s.db, count) && NkSWUniformChannel(s.da, count);
+					const uint8 ca8 = nk_f2b(ca);
 
-				if (!texPix && uniformColor && ca8 == 255u) {
-					FillSpanOpaque(row, s.x0, s.x1 + 1, nk_f2b(cr), nk_f2b(cg), nk_f2b(cb));
-					return;
-				}
-				if (!texPix && uniformColor && blendMode == NkBlendMode::NK_BlendMode_Alpha) {
-					BlendSpanAlpha(row, s.x0, s.x1 + 1, nk_f2b(cr), nk_f2b(cg), nk_f2b(cb), ca8);
-					return;
-				}
-				if (!texPix && uniformColor && blendMode == NkBlendMode::NK_BlendMode_Add) {
-					BlendSpanAdd(row, s.x0, s.x1 + 1, nk_f2b(cr), nk_f2b(cg), nk_f2b(cb), ca8);
-					return;
-				}
-
-				// ── Chemin général pixel par pixel ────────────────────────────────────
-				for (int32 x = s.x0; x <= s.x1; ++x) {
-					uint8 sr, sg, sb, sa_out;
-
-					if (texMip) {
-						// trilineaire (pixels RGBA du CPU : jamais une render-texture)
-						float32 t[4];
-						NkSW_SampleMip(texMip, cu, cv, lodMip, t);
-						sr = nk_f2b(t[0] * cr / 255.f);
-						sg = nk_f2b(t[1] * cg / 255.f);
-						sb = nk_f2b(t[2] * cb / 255.f);
-						sa_out = nk_f2b(t[3] * ca / 255.f);
-					} else if (smoothTex) {
-#if NK_SW_SIMD_SSE2
-					  if (fastBilin) {
-						// (25/12/2026) la voie rapide : memes octets que la branche scalaire ci-dessous.
-						// La couleur dans l'ordre des canaux de la texture : render-texture en BGRA (cb, cg, cr, ca).
-						if (!fixedRow)
-							NkSW_BilinRow(texPix, texW, texH, cv, bilinRow);
-						const __m128 color = solidColor ? colorSpan
-														   : (texBGRA ? _mm_setr_ps(cb, cg, cr, ca) : _mm_setr_ps(cr, cg, cb, ca));
-						const uint32 o = NkSW_BilinModuleSSE2(bilinRow, texW, cu, color, forcedRow, forcedColumn);
-						sr = (uint8)(o >> (texBGRA ? 16 : 0));
-						sg = (uint8)(o >> 8);
-						sb = (uint8)(o >> (texBGRA ? 0 : 16));
-						sa_out = (uint8)(o >> 24);
-					  } else
-#endif
-					  {
-						// (23/12/2026) bilineaire au niveau 0 (centres de texels, bords bornes),
-						// render-texture en BGRA comme ci-dessous (echange R/B). (25/12) : la
-						// REFERENCE de la voie rapide (NK_SW_BILINEAIRE=reference) et le repli hors SSE2.
-						float32 t[4];
-						NkSW_SampleLevel(texPix, texW, texH, cu, cv, t);
-						const int32 ri = texBGRA ? 2 : 0;
-						const int32 bi = texBGRA ? 0 : 2;
-						sr = nk_f2b(t[ri] * cr / 255.f);
-						sg = nk_f2b(t[1] * cg / 255.f);
-						sb = nk_f2b(t[bi] * cb / 255.f);
-						sa_out = nk_f2b(t[3] * ca / 255.f);
-					  }
-					} else if (texPix) {
-						// Le texel le plus proche. Avant le 23/12/2026, cette branche servait TOUTES les textures, filtre
-						// ignore (voir smoothTex plus haut : la hampe du « d » s'y perdait) ; elle ne sert plus que les
-						// textures « au plus proche » et la contre-epreuve NK_SW_MUTATION=texel-proche.
-						const int32 tx = nk_clampi((int32)(cu * texW), 0, texW - 1);
-						const int32 ty = nk_clampi((int32)(cv * texH), 0, texH - 1);
-						// Texture CPU en RGBA ; render-texture en BGRA (échange R/B).
-						const uint8 *tp = texPix + (ty * texW + tx) * 4;
-						const int32 ri = texBGRA ? 2 : 0;
-						const int32 bi = texBGRA ? 0 : 2;
-						sr = nk_f2b(tp[ri] * cr / 255.f);
-						sg = nk_f2b(tp[1] * cg / 255.f);
-						sb = nk_f2b(tp[bi] * cb / 255.f);
-						sa_out = nk_f2b(tp[3] * ca / 255.f);
-					} else {
-						sr = nk_f2b(cr);
-						sg = nk_f2b(cg);
-						sb = nk_f2b(cb);
-						sa_out = nk_f2b(ca);
+					if (!texPix && uniformColor && ca8 == 255u) {
+						FillSpanOpaque(row, s.x0, s.x1 + 1, nk_f2b(cr), nk_f2b(cg), nk_f2b(cb));
+						return;
+					}
+					if (!texPix && uniformColor && blendMode == NkBlendMode::NK_BlendMode_Alpha) {
+						BlendSpanAlpha(row, s.x0, s.x1 + 1, nk_f2b(cr), nk_f2b(cg), nk_f2b(cb), ca8);
+						return;
+					}
+					if (!texPix && uniformColor && blendMode == NkBlendMode::NK_BlendMode_Add) {
+						BlendSpanAdd(row, s.x0, s.x1 + 1, nk_f2b(cr), nk_f2b(cg), nk_f2b(cb), ca8);
+						return;
 					}
 
-					uint8 *d = row + x * 4;
+					// ── Chemin général pixel par pixel ────────────────────────────────────
+					for (int32 x = s.x0; x <= s.x1; ++x) {
+						uint8 sr, sg, sb, sa_out;
 
-					if (blendMode == NkBlendMode::NK_BlendMode_Add) {
-						if (sa_out > 0u) {
+						if (texMip) {
+							// trilineaire (pixels RGBA du CPU : jamais une render-texture)
+							float32 t[4];
+							NkSW_SampleMip(texMip, cu, cv, lodMip, t);
+							sr = nk_f2b(t[0] * cr / 255.f);
+							sg = nk_f2b(t[1] * cg / 255.f);
+							sb = nk_f2b(t[2] * cb / 255.f);
+							sa_out = nk_f2b(t[3] * ca / 255.f);
+						} else if (smoothTex) {
+#if NK_SW_SIMD_SSE2
+							if (fastBilin) {
+								// (25/12/2026) la voie rapide : memes octets que la branche scalaire ci-dessous.
+								// La couleur dans l'ordre des canaux de la texture : render-texture en BGRA (cb, cg,
+								// cr, ca).
+								if (!fixedRow)
+									NkSW_BilinRow(texPix, texW, texH, cv, bilinRow);
+								const __m128 color =
+									solidColor ? colorSpan
+											   : (texBGRA ? _mm_setr_ps(cb, cg, cr, ca) : _mm_setr_ps(cr, cg, cb, ca));
+								const uint32 o =
+									NkSW_BilinModuleSSE2(bilinRow, texW, cu, color, forcedRow, forcedColumn);
+								sr = (uint8)(o >> (texBGRA ? 16 : 0));
+								sg = (uint8)(o >> 8);
+								sb = (uint8)(o >> (texBGRA ? 0 : 16));
+								sa_out = (uint8)(o >> 24);
+							} else
+#endif
+							{
+								// (23/12/2026) bilineaire au niveau 0 (centres de texels, bords bornes),
+								// render-texture en BGRA comme ci-dessous (echange R/B). (25/12) : la
+								// REFERENCE de la voie rapide (NK_SW_BILINEAIRE=reference) et le repli hors SSE2.
+								float32 t[4];
+								NkSW_SampleLevel(texPix, texW, texH, cu, cv, t);
+								const int32 ri = texBGRA ? 2 : 0;
+								const int32 bi = texBGRA ? 0 : 2;
+								sr = nk_f2b(t[ri] * cr / 255.f);
+								sg = nk_f2b(t[1] * cg / 255.f);
+								sb = nk_f2b(t[bi] * cb / 255.f);
+								sa_out = nk_f2b(t[3] * ca / 255.f);
+							}
+						} else if (texPix) {
+							// Le texel le plus proche. Avant le 23/12/2026, cette branche servait TOUTES les textures,
+							// filtre ignore (voir smoothTex plus haut : la hampe du « d » s'y perdait) ; elle ne sert
+							// plus que les textures « au plus proche » et la contre-epreuve
+							// NK_SW_MUTATION=texel-proche.
+							const int32 tx = nk_clampi((int32)(cu * texW), 0, texW - 1);
+							const int32 ty = nk_clampi((int32)(cv * texH), 0, texH - 1);
+							// Texture CPU en RGBA ; render-texture en BGRA (échange R/B).
+							const uint8 *tp = texPix + (ty * texW + tx) * 4;
+							const int32 ri = texBGRA ? 2 : 0;
+							const int32 bi = texBGRA ? 0 : 2;
+							sr = nk_f2b(tp[ri] * cr / 255.f);
+							sg = nk_f2b(tp[1] * cg / 255.f);
+							sb = nk_f2b(tp[bi] * cb / 255.f);
+							sa_out = nk_f2b(tp[3] * ca / 255.f);
+						} else {
+							sr = nk_f2b(cr);
+							sg = nk_f2b(cg);
+							sb = nk_f2b(cb);
+							sa_out = nk_f2b(ca);
+						}
+
+						uint8 *d = row + x * 4;
+
+						if (blendMode == NkBlendMode::NK_BlendMode_Add) {
+							if (sa_out > 0u) {
 #if NK_SW_PIXEL_BGRA
-							uint32 nb = (uint32)d[0] + (uint32)sb * sa_out / 255u;
-							uint32 ng = (uint32)d[1] + (uint32)sg * sa_out / 255u;
-							uint32 nr = (uint32)d[2] + (uint32)sr * sa_out / 255u;
-							d[0] = nb > 255u ? 255u : (uint8)nb;
-							d[1] = ng > 255u ? 255u : (uint8)ng;
-							d[2] = nr > 255u ? 255u : (uint8)nr;
+								uint32 nb = (uint32)d[0] + (uint32)sb * sa_out / 255u;
+								uint32 ng = (uint32)d[1] + (uint32)sg * sa_out / 255u;
+								uint32 nr = (uint32)d[2] + (uint32)sr * sa_out / 255u;
+								d[0] = nb > 255u ? 255u : (uint8)nb;
+								d[1] = ng > 255u ? 255u : (uint8)ng;
+								d[2] = nr > 255u ? 255u : (uint8)nr;
 #else
 							uint32 nr = (uint32)d[0] + (uint32)sr * sa_out / 255u;
 							uint32 ng = (uint32)d[1] + (uint32)sg * sa_out / 255u;
@@ -894,36 +910,35 @@ namespace nkentseu {
 							d[1] = ng > 255u ? 255u : (uint8)ng;
 							d[2] = nb > 255u ? 255u : (uint8)nb;
 #endif
-							d[3] = 255u;
-						}
-					} else if (blendMode == NkBlendMode::NK_BlendMode_Multiply) {
-						if (sa_out > 0u) {
+								d[3] = 255u;
+							}
+						} else if (blendMode == NkBlendMode::NK_BlendMode_Multiply) {
+							if (sa_out > 0u) {
 #if NK_SW_PIXEL_BGRA
-							d[0] = (uint8)((uint32)d[0] * sb / 255u);
-							d[1] = (uint8)((uint32)d[1] * sg / 255u);
-							d[2] = (uint8)((uint32)d[2] * sr / 255u);
+								d[0] = (uint8)((uint32)d[0] * sb / 255u);
+								d[1] = (uint8)((uint32)d[1] * sg / 255u);
+								d[2] = (uint8)((uint32)d[2] * sr / 255u);
 #else
 							d[0] = (uint8)((uint32)d[0] * sr / 255u);
 							d[1] = (uint8)((uint32)d[1] * sg / 255u);
 							d[2] = (uint8)((uint32)d[2] * sb / 255u);
 #endif
-							d[3] = 255u;
+								d[3] = 255u;
+							}
+						} else {
+							// Alpha blend standard (cas le plus fréquent)
+							BlendPixel(d, sr, sg, sb, sa_out);
 						}
-					} else {
-						// Alpha blend standard (cas le plus fréquent)
-						BlendPixel(d, sr, sg, sb, sa_out);
+
+						cr += s.dr;
+						cg += s.dg;
+						cb += s.db;
+						ca += s.da;
+						cu += s.du;
+						cv += s.dv;
 					}
-
-					cr += s.dr;
-					cg += s.dg;
-					cb += s.db;
-					ca += s.da;
-					cu += s.du;
-					cv += s.dv;
-				}
-			});
+				});
 		}
-
 
 		// =============================================================================
 		// Dispatch NkRenderTexture (Software) : framebuffer CPU offscreen.

@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKCANVAS_NKOPENGLDESC_H__
+#define __NKENTSEU_NKCANVAS_NKOPENGLDESC_H__
 /**
  * @file NkOpenGLDesc.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -185,7 +190,8 @@ namespace nkentseu {
 				d.minorVersion = 6;
 				d.profile = NkGLProfile::NK_GLProfile_Core;
 				d.contextFlags =
-					NkGLContextFlags::NK_GLContextFlags_Forward_Compat | (dbg ? NkGLContextFlags::NK_GLContextFlags_Debug : NkGLContextFlags::NK_GLContextFlags_None);
+					NkGLContextFlags::NK_GLContextFlags_Forward_Compat |
+					(dbg ? NkGLContextFlags::NK_GLContextFlags_Debug : NkGLContextFlags::NK_GLContextFlags_None);
 				d.runtime.installDebugCallback = dbg;
 				return d;
 			}
@@ -203,7 +209,8 @@ namespace nkentseu {
 				d.minorVersion = 3;
 				d.profile = NkGLProfile::NK_GLProfile_Core;
 				d.contextFlags =
-					NkGLContextFlags::NK_GLContextFlags_Forward_Compat | (dbg ? NkGLContextFlags::NK_GLContextFlags_Debug : NkGLContextFlags::NK_GLContextFlags_None);
+					NkGLContextFlags::NK_GLContextFlags_Forward_Compat |
+					(dbg ? NkGLContextFlags::NK_GLContextFlags_Debug : NkGLContextFlags::NK_GLContextFlags_None);
 				return d;
 			}
 
@@ -224,3 +231,5 @@ namespace nkentseu {
 	};
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKCANVAS_NKOPENGLDESC_H__

@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkCanvasGuiApp.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -56,6 +58,9 @@
 // =============================================================================
 #pragma once
 
+#ifndef __NKENTSEU_NKCANVAS_NKCANVASGUIAPP_H__
+#define __NKENTSEU_NKCANVAS_NKCANVASGUIAPP_H__
+
 #include "NKCanvas/App/NkCanvasApp.h"
 #include "NKCanvas/App/NkCanvasText.h"
 #include "NKCanvas/UI/NkGuiCanvasBackend.h"
@@ -63,7 +68,7 @@
 #include "NKCanvas/App/NkRihenLogo.h"
 #include "NKImage/Codecs/SVG/NkSVGCodec.h"
 #include "NKGui/Core/NkGuiContext.h"
-#include "NKPlatform/NkEnv.h" // (16/12/2026, nkora-ios-2) les contre-epreuves des polices
+#include "NKPlatform/NkEnv.h" // (16/12/2026) les contre-epreuves des polices
 
 namespace nkentseu {
 	namespace renderer {
@@ -85,9 +90,9 @@ namespace nkentseu {
 				bool mSharpFonts = false;
 				float32 mFontGamma = 1.f;
 				/**
-				 * (27/11/2026, scripts-23) Le CALAGE sur la grille des pixels (NkGuiFont::verticalAlignment et stemAlignment :
-				 * hauteurs, fûts et barres sur des rangees et des colonnes entieres) et le CONTRASTE de couverture
-				 * (NkGuiFont::coverageContrast). Faux, 0 (defaut) : l'atlas d'avant, a l'identique.
+				 * (27/11/2026, scripts-23) Le CALAGE sur la grille des pixels (NkGuiFont::verticalAlignment et
+				 * stemAlignment : hauteurs, fûts et barres sur des rangees et des colonnes entieres) et le CONTRASTE de
+				 * couverture (NkGuiFont::coverageContrast). Faux, 0 (defaut) : l'atlas d'avant, a l'identique.
 				 */
 				bool mFontHinting = false;
 				float32 mFontContrast = 0.f;
@@ -136,12 +141,15 @@ namespace nkentseu {
 				nkgui::NkGuiContext &Gui() noexcept {
 					return mGuiContext;
 				}
+
 				nkgui::NkGuiFont *FontBody() noexcept {
 					return &mFontBody;
 				}
+
 				nkgui::NkGuiFont *FontTitle() noexcept {
 					return &mFontTitle;
 				}
+
 				nkgui::NkGuiFont *FontSmall() noexcept {
 					return &mFontSmall;
 				}
@@ -219,7 +227,7 @@ namespace nkentseu {
 				}
 
 				// =============================================================
-				// (28/11/2026, blueprint-refonte-3) L'ECHELLE DE RENDU (NkGuiCanvasBackend.h, NkGlyphScale)
+				// (28/11/2026) L'ECHELLE DE RENDU (NkGuiCanvasBackend.h, NkGlyphScale)
 				//   L'interface travaille en POINTS : sa taille est celle de la fenetre divisee par k, la souris
 				//   aussi (a l'application de la diviser : RenderScale()). Les polices de la coquille sont
 				//   rasterisees a leur taille physique puis converties. k = 1 (le defaut) : l'identite.
@@ -232,15 +240,19 @@ namespace nkentseu {
 					(void)lay;
 					return 1.f;
 				}
+
 				float32 RenderScale() const noexcept {
 					return mRenderScale;
 				}
+
 				float32 LogicalWidth() const noexcept {
 					return static_cast<float32>(Layout().width) / mRenderScale;
 				}
+
 				float32 LogicalHeight() const noexcept {
 					return static_cast<float32>(Layout().height) / mRenderScale;
 				}
+
 				/**
 				 * Pose k (borne a [1, 4]) : le dorsal, la taille de l'interface en points, les polices rechargees.
 				 */
@@ -257,6 +269,7 @@ namespace nkentseu {
 						LoadFonts(BodyFontSize(Layout()));
 					}
 				}
+
 				/**
 				 * Une police chargee a sa taille PHYSIQUE (taille en points x RenderScale()) : ses metriques passent
 				 * en points, puis elle part au GPU. A k = 1 : UploadFont, a l'identique.
@@ -265,6 +278,7 @@ namespace nkentseu {
 					mGuiBackend.ConvertFont(f);
 					return UploadFont(f);
 				}
+
 				/**
 				 * Pour les bancs : la table de recalage d'une police convertie.
 				 */
@@ -291,21 +305,26 @@ namespace nkentseu {
 				static float32 MeasureW(nkgui::NkGuiFont *f, const char *s) noexcept {
 					return NkTextWidth(f, s);
 				}
+
 				static float32 LineH(nkgui::NkGuiFont *f, float32 fallback) noexcept {
 					return NkTextLineHeight(f, fallback);
 				}
+
 				static void Text(nkgui::NkGuiDrawList &dl, nkgui::NkGuiFont *f, float32 x, float32 topY, const char *s,
 								 const nkgui::NkColor &c, float32 maxWidth = -1.f) noexcept {
 					NkDrawText(dl, f, x, topY, s, c, maxWidth);
 				}
+
 				static void TextCentered(nkgui::NkGuiDrawList &dl, nkgui::NkGuiFont *f, float32 cx, float32 topY,
 										 const char *s, const nkgui::NkColor &c) noexcept {
 					NkTextCentered(dl, f, cx, topY, s, c);
 				}
+
 				static void TextInBox(nkgui::NkGuiDrawList &dl, nkgui::NkGuiFont *f, const nkgui::NkRect &box,
 									  const char *s, const nkgui::NkColor &c) noexcept {
 					NkTextInBox(dl, f, box, s, c);
 				}
+
 				static void TextRight(nkgui::NkGuiDrawList &dl, nkgui::NkGuiFont *f, float32 right, float32 topY,
 									  const char *s, const nkgui::NkColor &c) noexcept {
 					NkTextRightAligned(dl, f, right, topY, s, c);
@@ -326,7 +345,7 @@ namespace nkentseu {
 						return false;
 					}
 
-					ApplyScale(DesiredScale(lay)); // (blueprint-refonte-3) avant les polices : elles la suivent
+					ApplyScale(DesiredScale(lay)); // avant les polices : elles la suivent
 					LoadFonts(BodyFontSize(lay));
 					mGuiContext.font = &mFontBody;
 					mGuiReady = true;
@@ -342,25 +361,29 @@ namespace nkentseu {
 					OnTick(deltaTime);
 				}
 
-				// (28/11/2026, nkora-plantage-07) LA PERTE DU PERIPHERIQUE (NkCanvasApp::ReprendreApresPerte) : les
+				// (28/11/2026) LA PERTE DU PERIPHERIQUE (NkCanvasApp::ReprendreApresPerte) : les
 				// textures de l'interface (polices, images, logo) lachent leurs identifiants de dorsal avant la
-				// destruction de la cible, puis sont refaites UNE fois depuis leur copie CPU sur la cible neuve, sous les
-				// memes texId : l'application n'a rien a retéléverser. Les deux crochets ci-dessous lui restent.
+				// destruction de la cible, puis sont refaites UNE fois depuis leur copie CPU sur la cible neuve, sous
+				// les memes texId : l'application n'a rien a retéléverser. Les deux crochets ci-dessous lui restent.
 				void OnDeviceLost() final {
 					mGuiBackend.ForgetGPU();
 					OnGuiDeviceLost();
 				}
+
 				void OnDeviceRecreated() final {
 					int32 failures = 0;
 					const int32 redone = mGuiBackend.RecreateGPU(Target().GetRenderer(), &failures);
-					logger.Info("[nkcanvasgui] reprise : {0} textures refaites depuis leur copie CPU, {1} en echec", redone, failures);
+					logger.Info("[nkcanvasgui] reprise : {0} textures refaites depuis leur copie CPU, {1} en echec",
+								redone, failures);
 					OnGuiDeviceRecreated(redone, failures);
 				}
+
 				/**
 				 * L'application sauve ce qui doit l'etre (avant la recreation, qui peut echouer).
 				 */
 				virtual void OnGuiDeviceLost() {
 				}
+
 				/**
 				 * Les textures sont refaites (`echecs` : celles qui ne l'ont pas ete).
 				 */
@@ -368,6 +391,7 @@ namespace nkentseu {
 					(void)redone;
 					(void)failures;
 				}
+
 				/**
 				 * Les textures que l'interface tient (polices + images) : les bancs de longue duree.
 				 */
@@ -378,7 +402,7 @@ namespace nkentseu {
 				void OnRender(NkRenderWindow &target) final {
 					const math::NkVec2u size = target.GetSize();
 					mGuiContext.BeginFrame(mLastDelta);
-					// (03/12/2026, antialiasing-1) LE LISSAGE COUPE l'est aussi pour la frange des traits de NKGui (le
+					// (03/12/2026) LE LISSAGE COUPE l'est aussi pour la frange des traits de NKGui (le
 					// pixel art) ; une application qui pose elle-meme smoothLines dans OnDraw garde le dernier mot.
 					mGuiContext.dl.smoothLines = Smoothing() != 0;
 					mGuiContext.dlOverlay.smoothLines = Smoothing() != 0;
@@ -392,7 +416,7 @@ namespace nkentseu {
 					if (!mGuiReady) {
 						return; // OnInit n'a pas encore tourne : rien a recharger
 					}
-					// (blueprint-refonte-3) l'echelle d'abord : si elle change, les polices se rechargent avec elle.
+					// l'echelle d'abord : si elle change, les polices se rechargent avec elle.
 					const float32 kBefore = mRenderScale;
 					ApplyScale(DesiredScale(layout));
 					if (mRenderScale != kBefore) {
@@ -411,12 +435,13 @@ namespace nkentseu {
 					// La police suit la plus PETITE dimension : c'est elle qui
 					// borne la lecture, en portrait comme en paysage.
 					//
-					// (16/12/2026, nkora-ios-2) LES BORNES SONT EN POINTS, donc multipliees par la densite de l'ecran.
+					// (16/12/2026) LES BORNES SONT EN POINTS, donc multipliees par la densite de l'ecran.
 					// Avant : « px < 11.f ? 11.f : (px > 34.f ? 34.f : px) », en PIXELS. Sur un iPhone 17 Pro Max
-					// (1320 pixels de large, 3 par point) la police voulue, 47,5 pixels, etait coupee a 34, soit 11 points,
-					// pendant que les boutons suivaient l'ecran : les textes ne se lisaient plus (le premier essai sur
-					// iPhone). Meme defaut sur tout telephone Android de plus de 944 pixels de large. A densite 1 (un
-					// bureau a 100 %), rien ne change. Contre-epreuve : NK_CANVAS_MUTATION=police-bornes-pixels.
+					// (1320 pixels de large, 3 par point) la police voulue, 47,5 pixels, etait coupee a 34, soit 11
+					// points, pendant que les boutons suivaient l'ecran : les textes ne se lisaient plus (le premier
+					// essai sur iPhone). Meme defaut sur tout telephone Android de plus de 944 pixels de large. A
+					// densite 1 (un bureau a 100 %), rien ne change. Contre-epreuve :
+					// NK_CANVAS_MUTATION=police-bornes-pixels.
 					const float32 minSide = static_cast<float32>(lay.width < lay.height ? lay.width : lay.height);
 					const float32 px = minSide * 0.036f;
 					const float32 d = lay.density > 0.f && !FontMutation("police-bornes-pixels") ? lay.density : 1.f;
@@ -426,7 +451,7 @@ namespace nkentseu {
 				}
 
 				/**
-				 * (nkora-ios-2) Les contre-epreuves des polices de la coquille (la meme variable que NkCanvasApp.cpp).
+				 * Les contre-epreuves des polices de la coquille (la meme variable que NkCanvasApp.cpp).
 				 */
 				static bool FontMutation(const char *name) noexcept {
 					const char *m = env::GetEnvVar("NK_CANVAS_MUTATION");
@@ -454,8 +479,8 @@ namespace nkentseu {
 						logger.Warn("[nkcanvasgui] symbole Rihen non rasterise — l'ouverture s'affichera sans lui");
 						return;
 					}
-					mLogoReady = mGuiBackend.UploadImageRGBA(NkRihenBrandTexId(), img.Pixels(), img.Width(),
-															   img.Height());
+					mLogoReady =
+						mGuiBackend.UploadImageRGBA(NkRihenBrandTexId(), img.Pixels(), img.Width(), img.Height());
 					if (!mLogoReady) {
 						logger.Warn("[nkcanvasgui] televersement du symbole Rihen refuse");
 					}
@@ -481,29 +506,29 @@ namespace nkentseu {
 					while (svg[n] != '\0') {
 						++n;
 					}
-					NkImage img = NkSVGCodec::Decode(reinterpret_cast<const uint8 *>(svg), n,
-													 NkRihenLogoWidth(), NkRihenLogoHeight());
+					NkImage img = NkSVGCodec::Decode(reinterpret_cast<const uint8 *>(svg), n, NkRihenLogoWidth(),
+													 NkRihenLogoHeight());
 					if (!img.IsValid() || img.Pixels() == nullptr) {
 						logger.Warn("[nkcanvasgui] logo complet non rasterise — l'ouverture gardera le symbole");
 						return;
 					}
-					mFullLogoReady = mGuiBackend.UploadImageRGBA(NkRihenLogoTexId(), img.Pixels(), img.Width(),
-																   img.Height());
+					mFullLogoReady =
+						mGuiBackend.UploadImageRGBA(NkRihenLogoTexId(), img.Pixels(), img.Width(), img.Height());
 					if (!mFullLogoReady) {
 						logger.Warn("[nkcanvasgui] televersement du logo complet refuse");
 					}
 				}
 
 				/**
-				 * (03/12/2026, antialiasing-2) le texte coupe, transmis au dorsal d'interface (NkGuiCanvasBackend)
+				 * (03/12/2026) le texte coupe, transmis au dorsal d'interface (NkGuiCanvasBackend)
 				 */
 				void PushTextSmoothingOffToBackend() noexcept {
 					mGuiBackend.SetTextSmoothingOff(TextSmoothingOffForBackend());
 				}
 
 				/**
-				 * (antialiasing-2) ChangeTextSmoothingOff en cours de route : les trois polices sont retéléversées depuis leur
-				 * atlas (sans les rasteriser de nouveau) ; seuil et filtre suivent.
+				 * ChangeTextSmoothingOff en cours de route : les trois polices sont retéléversées
+				 * depuis leur atlas (sans les rasteriser de nouveau) ; seuil et filtre suivent.
 				 */
 				void OnTextSmoothingOffChange() override {
 					PushTextSmoothingOffToBackend();
@@ -525,28 +550,33 @@ namespace nkentseu {
 					mFontBody.texId = 0x4E4B4654u;
 					mFontTitle.texId = mFontBody.texId + 1u;
 					mFontSmall.texId = mFontBody.texId + 2u;
-					// (27/11/2026, scripts-22, la nettete du texte) le reglage que l'application a pose (defaut : aucun)
+					// (27/11/2026, scripts-22, la nettete du texte) le reglage que l'application a pose (defaut :
+					// aucun)
 					mFontBody.sharp = mFontTitle.sharp = mFontSmall.sharp = mSharpFonts;
 					mFontBody.coverageGamma = mFontTitle.coverageGamma = mFontSmall.coverageGamma = mFontGamma;
 					// (scripts-23) le calage et le contraste
-					mFontBody.verticalAlignment = mFontTitle.verticalAlignment = mFontSmall.verticalAlignment = mFontHinting;
+					mFontBody.verticalAlignment = mFontTitle.verticalAlignment = mFontSmall.verticalAlignment =
+						mFontHinting;
 					mFontBody.stemAlignment = mFontTitle.stemAlignment = mFontSmall.stemAlignment = mFontHinting;
-					mFontBody.coverageContrast = mFontTitle.coverageContrast = mFontSmall.coverageContrast = mFontContrast;
-					// (16/12/2026, nkora-ios-2) LA HAUTEUR UTILE, plus un carre : des polices a la taille de l'ecran demandent un
-					// atlas plus grand, et le carre de 4096 du titre coutait deja 64 Mo de memoire graphique sur un telephone.
-					// Les glyphes ne changent ni de place ni de forme (NkFontAtlas::Build). Contre-epreuve : atlas-carre.
-					mFontBody.atlas.texAdjustedHeight = mFontTitle.atlas.texAdjustedHeight = mFontSmall.atlas.texAdjustedHeight =
-						!FontMutation("atlas-carre");
+					mFontBody.coverageContrast = mFontTitle.coverageContrast = mFontSmall.coverageContrast =
+						mFontContrast;
+					// (16/12/2026) LA HAUTEUR UTILE, plus un carre : des polices a la taille de l'ecran
+					// demandent un atlas plus grand, et le carre de 4096 du titre coutait deja 64 Mo de memoire
+					// graphique sur un telephone. Les glyphes ne changent ni de place ni de forme (NkFontAtlas::Build).
+					// Contre-epreuve : atlas-carre.
+					mFontBody.atlas.texAdjustedHeight = mFontTitle.atlas.texAdjustedHeight =
+						mFontSmall.atlas.texAdjustedHeight = !FontMutation("atlas-carre");
 
-					// (blueprint-refonte-3) rasterisees a leur taille PHYSIQUE (x k), puis ramenees en points
+					// rasterisees a leur taille PHYSIQUE (x k), puis ramenees en points
 					const float32 k = mRenderScale;
-					const bool ok = mFontBody.LoadEmbedded(NkEmbeddedFontId::NK_EmbeddedFontId_Droid_Sans, bodyPx * k) ||
-									mFontBody.LoadEmbedded(NkEmbeddedFontId::NK_EmbeddedFontId_Proggy_Clean, bodyPx * k);
+					const bool ok =
+						mFontBody.LoadEmbedded(NkEmbeddedFontId::NK_EmbeddedFontId_Droid_Sans, bodyPx * k) ||
+						mFontBody.LoadEmbedded(NkEmbeddedFontId::NK_EmbeddedFontId_Proggy_Clean, bodyPx * k);
 					mFontTitle.LoadEmbedded(NkEmbeddedFontId::NK_EmbeddedFontId_Droid_Sans, bodyPx * 1.85f * k);
 					mFontSmall.LoadEmbedded(NkEmbeddedFontId::NK_EmbeddedFontId_Droid_Sans, bodyPx * 0.78f * k);
 
 					nkgui::NkGuiFont *fonts[3] = {&mFontBody, &mFontTitle, &mFontSmall};
-					PushTextSmoothingOffToBackend(); // (03/12/2026, antialiasing-2) avant les televersements
+					PushTextSmoothingOffToBackend(); // (03/12/2026) avant les televersements
 					for (int32 i = 0; i < 3; ++i) {
 						mGuiBackend.ConvertFont(*fonts[i]); // sans effet a k = 1
 						if (fonts[i]->pixels != nullptr && fonts[i]->atlasW > 0 && fonts[i]->atlasH > 0) {
@@ -558,11 +588,14 @@ namespace nkentseu {
 						logger.Warn("[nkcanvasgui] aucune police chargee — les textes seront absents");
 					}
 					mLoadedPx = bodyPx;
-					// (16/12/2026, nkora-ios-2) la taille vraie et l'ecran, au journal : ce que lisent le banc des textes
-					// (Tests/agents_14-10/banc_textes_ecran.sh) et l'essai sur iPhone (.github/scripts/essai-ios.sh).
-					logger.Info("[nkcanvasgui] polices : corps {0} px, ecran {1} x {2}, densite {3} (atlas {4}x{5}, {6}x{7}, {8}x{9})",
-								bodyPx * k, Layout().width, Layout().height, Layout().density, mFontBody.atlasW, mFontBody.atlasH,
-								mFontTitle.atlasW, mFontTitle.atlasH, mFontSmall.atlasW, mFontSmall.atlasH);
+					// (16/12/2026) la taille vraie et l'ecran, au journal : ce que lisent le banc des
+					// textes (Tests/agents_14-10/banc_textes_ecran.sh) et l'essai sur iPhone
+					// (.github/scripts/essai-ios.sh).
+					logger.Info("[nkcanvasgui] polices : corps {0} px, ecran {1} x {2}, densite {3} (atlas {4}x{5}, "
+								"{6}x{7}, {8}x{9})",
+								bodyPx * k, Layout().width, Layout().height, Layout().density, mFontBody.atlasW,
+								mFontBody.atlasH, mFontTitle.atlasW, mFontTitle.atlasH, mFontSmall.atlasW,
+								mFontSmall.atlasH);
 
 					// Le logo suit les polices : meme backend, meme instant de
 					// disponibilite. Il ne depend PAS de la taille demandee, donc il
@@ -575,7 +608,7 @@ namespace nkentseu {
 				NkGuiCanvasBackend mGuiBackend;
 				nkgui::NkGuiFont mFontBody, mFontTitle, mFontSmall;
 				float32 mLoadedPx = 0.f;
-				float32 mRenderScale = 1.f; ///< (blueprint-refonte-3) l'echelle de rendu (ApplyScale)
+				float32 mRenderScale = 1.f; ///< l'echelle de rendu (ApplyScale)
 				float32 mLastDelta = 1.f / 60.f;
 				bool mGuiReady = false;
 				bool mLogoReady = false;
@@ -584,3 +617,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKCANVAS_NKCANVASGUIAPP_H__

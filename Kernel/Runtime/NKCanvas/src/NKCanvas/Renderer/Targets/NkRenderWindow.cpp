@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkRenderWindow.cpp — Implementation NkRenderTarget pour une NkWindow.
 //
@@ -222,8 +224,10 @@ namespace nkentseu {
 								mWindow->SetTitle(title);
 							}
 						} else {
-							std::fprintf(stderr, "[capture] REFUS : NK_CAPTURE_IMAGE mal forme"
-												 " (attendu <n>:<chemin.png>) : \"%s\"\n", v);
+							std::fprintf(stderr,
+										 "[capture] REFUS : NK_CAPTURE_IMAGE mal forme"
+										 " (attendu <n>:<chemin.png>) : \"%s\"\n",
+										 v);
 						}
 					}
 				}
@@ -232,9 +236,11 @@ namespace nkentseu {
 					if (ok)
 						std::fprintf(stderr, "[capture] image %d ecrite : %s\n", (int)sTarget, sPath);
 					else
-						std::fprintf(stderr, "[capture] REFUS : image %d NON ecrite (%s) -- "
-											 "Capture ne sait lire que les dorsaux DX11, Metal et "
-											 "logiciel : relancer avec l'un d'eux\n", (int)sTarget, sPath);
+						std::fprintf(stderr,
+									 "[capture] REFUS : image %d NON ecrite (%s) -- "
+									 "Capture ne sait lire que les dorsaux DX11, Metal et "
+									 "logiciel : relancer avec l'un d'eux\n",
+									 (int)sTarget, sPath);
 					std::fflush(stderr);
 				}
 			}

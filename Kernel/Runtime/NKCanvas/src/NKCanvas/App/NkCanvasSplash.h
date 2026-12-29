@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkCanvasSplash.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -67,6 +69,9 @@
 //   applications le recoivent le meme jour.
 // =============================================================================
 #pragma once
+
+#ifndef __NKENTSEU_NKCANVAS_NKCANVASSPLASH_H__
+#define __NKENTSEU_NKCANVAS_NKCANVASSPLASH_H__
 
 #include "NKCanvas/App/NkCanvasText.h"
 #include "NKCore/NkTypes.h"
@@ -206,8 +211,8 @@ namespace nkentseu {
 				 *                         sur le symbole et le mot écrit avec la police du titre.
 				 */
 				void Draw(nkgui::NkGuiDrawList &dl, nkgui::NkGuiFont *title, nkgui::NkGuiFont *body,
-							  nkgui::NkGuiFont *isSmall, const nkgui::NkRect &screen,
-							  uint32 logoTexId = 0u, uint32 fullLogoTexId = 0u) const noexcept {
+						  nkgui::NkGuiFont *isSmall, const nkgui::NkRect &screen, uint32 logoTexId = 0u,
+						  uint32 fullLogoTexId = 0u) const noexcept {
 					if (mFinished) {
 						return;
 					}
@@ -227,9 +232,11 @@ namespace nkentseu {
 				static nkgui::NkColor Teal(float32 a) noexcept {
 					return Alpha(nkgui::NkColor{10, 85, 95, 255}, a);
 				}
+
 				static nkgui::NkColor DarkTeal(float32 a) noexcept {
 					return Alpha(nkgui::NkColor{5, 48, 55, 255}, a);
 				}
+
 				static nkgui::NkColor Orange(float32 a) noexcept {
 					return Alpha(nkgui::NkColor{247, 154, 40, 255}, a);
 				}
@@ -241,8 +248,8 @@ namespace nkentseu {
 
 				// ── Volet 1 : RIHEN. Rigoureusement identique partout. ───────
 				void DrawRihen(nkgui::NkGuiDrawList &dl, nkgui::NkGuiFont *title, nkgui::NkGuiFont *isSmall,
-								   const nkgui::NkRect &screen, float32 a, uint32 logoTexId,
-								   uint32 fullLogoTexId = 0u) const noexcept {
+							   const nkgui::NkRect &screen, float32 a, uint32 logoTexId,
+							   uint32 fullLogoTexId = 0u) const noexcept {
 					// Fond petrole PLEIN ECRAN, encoche comprise : un fond de
 					// marque qui s'arreterait a la zone sure laisserait des
 					// bandes noires sur un telephone a encoche.
@@ -299,8 +306,7 @@ namespace nkentseu {
 								dl.AddCircleFilled(c, r * 0.30f, Orange(a * 0.85f));
 							}
 						}
-						NkTextCentered(dl, title, cx, yTitle, "RIHEN",
-									  Alpha(nkgui::NkColor{255, 255, 255, 255}, a));
+						NkTextCentered(dl, title, cx, yTitle, "RIHEN", Alpha(nkgui::NkColor{255, 255, 255, 255}, a));
 					}
 
 					// ⚠️ LE FILET SE TRACE PENDANT LE FONDU, il n'apparait pas
@@ -315,16 +321,15 @@ namespace nkentseu {
 					}
 
 					NkTextCentered(dl, isSmall, cx, yTitle + hTitle * 1.02f + 14.f * s, "RIHEN UNIVERSE",
-								  Alpha(nkgui::NkColor{200, 226, 230, 255}, a * 0.85f));
+								   Alpha(nkgui::NkColor{200, 226, 230, 255}, a * 0.85f));
 				}
 
 				// ── Volet 2 : NKENTSEU. Identique, SAUF le nom du jeu. ───────
 				void DrawEngine(nkgui::NkGuiDrawList &dl, nkgui::NkGuiFont *title, nkgui::NkGuiFont *body,
-									nkgui::NkGuiFont *isSmall, const nkgui::NkRect &screen, float32 a) const noexcept {
-					dl.AddRectFilledMultiColor(screen, Alpha(nkgui::NkColor{22, 27, 38, 255}, a),
-											   Alpha(nkgui::NkColor{22, 27, 38, 255}, a),
-											   Alpha(nkgui::NkColor{10, 12, 17, 255}, a),
-											   Alpha(nkgui::NkColor{10, 12, 17, 255}, a));
+								nkgui::NkGuiFont *isSmall, const nkgui::NkRect &screen, float32 a) const noexcept {
+					dl.AddRectFilledMultiColor(
+						screen, Alpha(nkgui::NkColor{22, 27, 38, 255}, a), Alpha(nkgui::NkColor{22, 27, 38, 255}, a),
+						Alpha(nkgui::NkColor{10, 12, 17, 255}, a), Alpha(nkgui::NkColor{10, 12, 17, 255}, a));
 
 					const float32 cx = screen.x + screen.w * 0.5f;
 					const float32 cy = screen.y + screen.h * 0.5f;
@@ -344,8 +349,8 @@ namespace nkentseu {
 						const math::NkVec2f c(cx - math::NkCos(angle) * radiusMax,
 											  cy - 92.f * s - math::NkSin(angle) * radiusMax * 0.42f);
 						const nkgui::NkColor tints[5] = {
-							nkgui::NkColor{247, 154, 40, 255},  nkgui::NkColor{90, 200, 255, 255},
-							nkgui::NkColor{90, 220, 140, 255},  nkgui::NkColor{235, 90, 110, 255},
+							nkgui::NkColor{247, 154, 40, 255}, nkgui::NkColor{90, 200, 255, 255},
+							nkgui::NkColor{90, 220, 140, 255}, nkgui::NkColor{235, 90, 110, 255},
 							nkgui::NkColor{200, 160, 255, 255}};
 						dl.AddCircleFilled(c, 17.f * s * arrival, Alpha(tints[i], a * arrival));
 					}
@@ -358,17 +363,18 @@ namespace nkentseu {
 					// Les modules REELLEMENT employes par ces jeux, pas une liste
 					// d'apparat : NKCanvas rend, NKGui dessine, NKEvent ecoute.
 					NkTextCentered(dl, body, cx, y, "NKCANVAS   NKGUI   NKEVENT",
-								  Alpha(nkgui::NkColor{130, 190, 210, 255}, a * 0.95f));
+								   Alpha(nkgui::NkColor{130, 190, 210, 255}, a * 0.95f));
 					y += NkTextLineHeight(body, 18.f * s) + 18.f * s;
 
 					NkTextCentered(dl, isSmall, cx, y, "MOTEUR C++ SANS BIBLIOTHEQUE STANDARD",
-								  Alpha(nkgui::NkColor{140, 150, 170, 255}, a * 0.8f));
+								   Alpha(nkgui::NkColor{140, 150, 170, 255}, a * 0.8f));
 					y += NkTextLineHeight(isSmall, 14.f * s) + 26.f * s;
 
 					// ── LA SEULE CHOSE QUI DIFFERE D'UN JEU A L'AUTRE ────────
 					if (mName != nullptr && mName[0] != '\0') {
 						const float32 lStroke = (screen.w * 0.30f < 180.f * s) ? screen.w * 0.30f : 180.f * s;
-						dl.AddRectFilled(nkgui::NkRect{cx - lStroke * 0.5f, y, lStroke, 2.f * s}, Orange(a * 0.7f), 1.f);
+						dl.AddRectFilled(nkgui::NkRect{cx - lStroke * 0.5f, y, lStroke, 2.f * s}, Orange(a * 0.7f),
+										 1.f);
 						y += 16.f * s;
 						NkTextCentered(dl, body, cx, y, mName, Alpha(nkgui::NkColor{255, 255, 255, 255}, a));
 					}
@@ -385,18 +391,19 @@ namespace nkentseu {
 					const float32 s = Scale(screen);
 					const float32 h = NkTextLineHeight(isSmall, 14.f * s);
 					NkTextCentered(dl, isSmall, screen.x + screen.w * 0.5f, screen.y + screen.h - h * 2.4f,
-								  "toucher pour passer", Alpha(nkgui::NkColor{150, 170, 180, 255}, a * 0.75f));
+								   "toucher pour passer", Alpha(nkgui::NkColor{150, 170, 180, 255}, a * 0.75f));
 
 					// Le trait de progression : il DIT qu'il y a une suite, et
 					// combien il en reste. Sans lui, une ouverture de 4 s
 					// ressemble a un programme fige.
 					const float32 l = screen.w * 0.22f;
-					const nkgui::NkRect background{screen.x + screen.w * 0.5f - l * 0.5f, screen.y + screen.h - h * 1.1f, l,
-											 3.f * s};
+					const nkgui::NkRect background{screen.x + screen.w * 0.5f - l * 0.5f,
+												   screen.y + screen.h - h * 1.1f, l, 3.f * s};
 					dl.AddRectFilled(background, Alpha(nkgui::NkColor{255, 255, 255, 60}, a), 1.5f);
 					const float32 advance =
 						(static_cast<float32>(mPane) + mTime / kPaneDuration) / static_cast<float32>(kPaneCount);
-					dl.AddRectFilled(nkgui::NkRect{background.x, background.y, background.w * advance, background.h}, Orange(a), 1.5f);
+					dl.AddRectFilled(nkgui::NkRect{background.x, background.y, background.w * advance, background.h},
+									 Orange(a), 1.5f);
 				}
 
 				/**
@@ -440,3 +447,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKCANVAS_NKCANVASSPLASH_H__

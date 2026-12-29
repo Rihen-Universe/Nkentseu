@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkRenderWindowCapture.cpp
 // Capture d'ecran NKCanvas : readback du backbuffer presente -> fichier image.
@@ -104,6 +106,7 @@ namespace nkentseu {
 			back->Release();
 			return ok;
 		}
+
 		// (03/12/2026) Readback DX12 : l'image gardee par EndFrame AVANT sa presentation
 		// (NkDX12Context::KeepLastFrame, pose par PrepareCapture) ; sans PrepareCapture, false.
 		static bool NkReadbackDX12(NkIGraphicsContext *ctx, NkImage &out) noexcept {

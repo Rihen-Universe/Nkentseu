@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKCANVAS_NKMIPMAPS_H__
+#define __NKENTSEU_NKCANVAS_NKMIPMAPS_H__
 /**
  * @file NkMipmaps.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -75,6 +80,7 @@ namespace nkentseu {
 				 *         nullptr au-delà.
 				 */
 				const uint8 *Level(const uint8 *base, uint32 level) const;
+
 				/**
 				 * @fn ByteSize
 				 * @brief Octets des niveaux 1..n-1 (le niveau 0 n'est pas compte).
@@ -131,3 +137,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKCANVAS_NKMIPMAPS_H__

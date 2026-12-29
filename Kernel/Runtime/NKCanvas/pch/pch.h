@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKCANVAS_PCH_H__
+#define __NKENTSEU_NKCANVAS_PCH_H__
 /**
  * @file pch.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -16,3 +21,5 @@
 #include <vector>
 #include <functional>
 #include <algorithm>
+
+#endif // __NKENTSEU_NKCANVAS_PCH_H__

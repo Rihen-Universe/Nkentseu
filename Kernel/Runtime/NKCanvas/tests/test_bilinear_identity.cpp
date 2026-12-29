@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // test_bilinear_identity.cpp — la VOIE RAPIDE du bilineaire du dorsal LOGICIEL (NkSoftwareRenderer2D, SSE2,
 // 25/12/2026) rend-elle les MEMES OCTETS que la reference scalaire du 23/12 ?
@@ -94,6 +96,7 @@ namespace {
 				target = memory::NkGetDefaultAllocator().New<renderer::NkRenderWindow>(window, desc);
 				ok = target && target->IsValid() && backend.Init(target->GetRenderer());
 			}
+
 			~Bench() {
 				if (target)
 					memory::NkGetDefaultAllocator().Delete(target);
@@ -139,7 +142,9 @@ namespace {
 	/// texel-proche, la loi d'avant le 23/12, pour la mesure seulement). La mutation du lancement est recopiee au debut
 	/// du banc et remise apres chaque voie.
 	enum { PATH_REFERENCE = 0, PATH_FAST = 1, PATH_NEAREST = 2 };
+
 	static char gMutationLaunch[64] = {};
+
 	void SelectPath(int32 path) {
 		if (path == PATH_REFERENCE)
 			(void)env::SetEnvVar("NK_SW_BILINEAIRE", "reference");
@@ -176,10 +181,13 @@ namespace {
 	static renderer::NkRenderTexture *gRT = nullptr;
 	static renderer::NkTexture *gTexRT = nullptr;
 	static float32 gSize = 0.f;
+
 	void TextScene(Bench &b, int32 /*tour*/) {
-		// a-z A-Z 0-9 et des accentuees (UTF-8) : e aigu, e grave, a grave, c cedille, o circonflexe, u trema, E aigu, oe
-		static const char *const lines[] = {"abcdefghijklmnopqrstuvwxyz ABCDEFGHIJKLM",
-											 "NOPQRSTUVWXYZ 0123456789 \xC3\xA9\xC3\xA8\xC3\xA0\xC3\xA7\xC3\xB4\xC3\xBC\xC3\x89\xC5\x93 dbqp"};
+		// a-z A-Z 0-9 et des accentuees (UTF-8) : e aigu, e grave, a grave, c cedille, o circonflexe, u trema, E aigu,
+		// oe
+		static const char *const lines[] = {
+			"abcdefghijklmnopqrstuvwxyz ABCDEFGHIJKLM",
+			"NOPQRSTUVWXYZ 0123456789 \xC3\xA9\xC3\xA8\xC3\xA0\xC3\xA7\xC3\xB4\xC3\xBC\xC3\x89\xC5\x93 dbqp"};
 		static const float32 offsetX[] = {0.f, 0.25f, 0.5f, 0.75f};
 		static const float32 offsetY[] = {0.f, 0.5f, 0.33f, 0.f};
 		NkGuiDrawList dl;
@@ -190,11 +198,11 @@ namespace {
 				int32 n = 0;
 				while (t[n] != 0)
 					++n;
-				dl.AddTextRange(gFont->Face(), gFont->TexId(), math::NkVec2f(6.f + offsetX[d], y + offsetY[d]), t, t + n,
-								NkColor{255, 255, 255, 255});
+				dl.AddTextRange(gFont->Face(), gFont->TexId(), math::NkVec2f(6.f + offsetX[d], y + offsetY[d]), t,
+								t + n, NkColor{255, 255, 255, 255});
 				if (d == 3) // une teinte, pour la modulation par la couleur
-					dl.AddTextRange(gFont->Face(), gFont->TexId(), math::NkVec2f(520.f + offsetX[d], y + 0.5f), t, t + n,
-									NkColor{230, 180, 90, 200});
+					dl.AddTextRange(gFont->Face(), gFont->TexId(), math::NkVec2f(520.f + offsetX[d], y + 0.5f), t,
+									t + n, NkColor{230, 180, 90, 200});
 				y += gSize * 1.5f;
 			}
 		b.target->Clear(renderer::NkColor2D::Black);
@@ -210,7 +218,8 @@ namespace {
 		for (int32 e = 0; e < 5; ++e) {
 			const float32 s = scales[e];
 			const float32 w = static_cast<float32>(IMG_L) * s, h = static_cast<float32>(IMG_H) * s;
-			dl.AddImage(TEX_IMAGE, NkRect{x, 4.f, w, h}, NkVec2{0.f, 0.f}, NkVec2{1.f, 1.f}, NkColor{255, 255, 255, 255});
+			dl.AddImage(TEX_IMAGE, NkRect{x, 4.f, w, h}, NkVec2{0.f, 0.f}, NkVec2{1.f, 1.f},
+						NkColor{255, 255, 255, 255});
 			dl.AddImage(TEX_IMAGE, NkRect{x + 0.37f, 140.f + 0.61f, w, h}, NkVec2{0.f, 0.f}, NkVec2{1.f, 1.f},
 						NkColor{200, 120, 60, 180});
 			x += w + 6.f;
@@ -253,9 +262,9 @@ namespace {
 			return false;
 		gRT->Clear(renderer::NkColor2D{30, 60, 90, 255});
 		const renderer::NkVertex tri[6] = {
-			{2.f, 2.f, 0.f, 0.f, 255, 40, 0, 255},	   {50.f, 6.f, 0.f, 0.f, 0, 220, 60, 255},
-			{20.f, 39.f, 0.f, 0.f, 40, 80, 255, 255},  {30.f, 1.f, 0.f, 0.f, 250, 250, 250, 255},
-			{52.f, 40.f, 0.f, 0.f, 120, 0, 160, 255},  {8.f, 30.f, 0.f, 0.f, 255, 200, 0, 180}};
+			{2.f, 2.f, 0.f, 0.f, 255, 40, 0, 255},	  {50.f, 6.f, 0.f, 0.f, 0, 220, 60, 255},
+			{20.f, 39.f, 0.f, 0.f, 40, 80, 255, 255}, {30.f, 1.f, 0.f, 0.f, 250, 250, 250, 255},
+			{52.f, 40.f, 0.f, 0.f, 120, 0, 160, 255}, {8.f, 30.f, 0.f, 0.f, 255, 200, 0, 180}};
 		gRT->Draw(tri, 6u, renderer::NkPrimitiveType::NK_PrimitiveType_Triangles);
 		gRT->Display();
 		gTexRT->SetGPUId(gRT->GetColorTextureGPUId());
@@ -264,7 +273,8 @@ namespace {
 
 	void SceneRT(Bench &b, int32 /*tour*/) {
 		b.target->Clear(renderer::NkColor2D::Black);
-		auto quad = [](renderer::NkVertex *v, float32 x, float32 y, float32 w, float32 h, uint8 r, uint8 g, uint8 bl, uint8 a) {
+		auto quad = [](renderer::NkVertex *v, float32 x, float32 y, float32 w, float32 h, uint8 r, uint8 g, uint8 bl,
+					   uint8 a) {
 			v[0] = {x, y, 0.f, 0.f, r, g, bl, a};
 			v[1] = {x + w, y, 1.f, 0.f, r, g, bl, a};
 			v[2] = {x + w, y + h, 1.f, 1.f, r, g, bl, a};
@@ -309,9 +319,10 @@ namespace {
 		const int32 unstable = Gaps(gRef, gRef2, worstRef);
 		const int32 n = Gaps(gRef, gFast, worst);
 		if (n != 0 || unstable != 0 || painted < MIN_PAINTED)
-			NkPrintfOutput("[bilineaire] %s (tour %d) : %d pixels peints, %d octets differents (pire %d), reference instable "
-						   "%d\n",
-						   name, round, painted, n, worst, unstable);
+			NkPrintfOutput(
+				"[bilineaire] %s (tour %d) : %d pixels peints, %d octets differents (pire %d), reference instable "
+				"%d\n",
+				name, round, painted, n, worst, unstable);
 		if (unstable != 0 || painted < MIN_PAINTED)
 			return -1;
 		return n;
@@ -330,9 +341,10 @@ namespace {
 				best[path] = ms < best[path] ? ms : best[path];
 			}
 		SelectPath(PATH_FAST);
-		NkPrintfOutput("[bilineaire] MESURE %s : reference %.2f ms, voie rapide %.2f ms, texel-proche %.2f ms par image "
-					   "(meilleur de %d, en alternance ; imprime, ne juge pas)\n",
-					   name, best[PATH_REFERENCE], best[PATH_FAST], best[PATH_NEAREST], rounds);
+		NkPrintfOutput(
+			"[bilineaire] MESURE %s : reference %.2f ms, voie rapide %.2f ms, texel-proche %.2f ms par image "
+			"(meilleur de %d, en alternance ; imprime, ne juge pas)\n",
+			name, best[PATH_REFERENCE], best[PATH_FAST], best[PATH_NEAREST], rounds);
 	}
 
 } // namespace
@@ -365,10 +377,12 @@ TEST_CASE(NKCanvasBilinearIdentity, I1_I4_SameBytes) {
 		worstText = worst > worstText ? worst : worstText;
 		++textSizes;
 		if (px > 19.99f)
-			MeasureScene(b, &TextScene, "texte 20 px", 60); // la mesure imprimee, tant que la police vit (15 avant 23 h : trop bruite)
+			MeasureScene(b, &TextScene, "texte 20 px",
+						 60); // la mesure imprimee, tant que la police vit (15 avant 23 h : trop bruite)
 		gFont = nullptr;
 	}
-	NkPrintfOutput("[bilineaire] (i1) texte : %d tailles, %d octets differents (pire %d)\n", textSizes, wrongText, worstText);
+	NkPrintfOutput("[bilineaire] (i1) texte : %d tailles, %d octets differents (pire %d)\n", textSizes, wrongText,
+				   worstText);
 
 	// (i2) les images
 	MakeImage();
@@ -388,21 +402,23 @@ TEST_CASE(NKCanvasBilinearIdentity, I1_I4_SameBytes) {
 	// la mesure (imprimee)
 	MeasureScene(b, &SceneImages, "images", 60); // (15 avant 23 h : trop bruite sous la charge des compilateurs)
 
-	NkPrintfOutput("[bilineaire] BILAN : texte %d, images %d, render-texture %d octets differents ; %d scene(s) vide(s) ou "
-				   "instable(s)\n",
-				   wrongText, wrongImages, wrongRt, invalid);
+	NkPrintfOutput(
+		"[bilineaire] BILAN : texte %d, images %d, render-texture %d octets differents ; %d scene(s) vide(s) ou "
+		"instable(s)\n",
+		wrongText, wrongImages, wrongRt, invalid);
 	texRT.SetGPUId(0u); // la texture n'emprunte que l'identifiant de la render-texture : elle ne le libere pas
 	rt.Destroy();
 	gRT = nullptr;
 	gTexRT = nullptr;
-	ASSERT_TRUE(invalid == 0);  // (i4)
-	ASSERT_TRUE(wrongText == 0);  // (i1)
+	ASSERT_TRUE(invalid == 0);	   // (i4)
+	ASSERT_TRUE(wrongText == 0);   // (i1)
 	ASSERT_TRUE(wrongImages == 0); // (i2)
-	ASSERT_TRUE(wrongRt == 0);	  // (i3)
+	ASSERT_TRUE(wrongRt == 0);	   // (i3)
 }
 #else
 TEST_CASE(NKCanvasBilinearIdentity, I1_I4_SameBytes) {
-	// La fenetre invisible du banc n'est ecrite que pour Windows (NkWindowConfig::noActivate) : ailleurs, rien n'est mesure.
+	// La fenetre invisible du banc n'est ecrite que pour Windows (NkWindowConfig::noActivate) : ailleurs, rien n'est
+	// mesure.
 	NkPrintfOutput("[bilineaire] non mesure sur cette plateforme\n");
 }
 #endif

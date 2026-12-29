@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKCANVAS_NKWGLPIXELFORMAT_H__
+#define __NKENTSEU_NKCANVAS_NKWGLPIXELFORMAT_H__
 /**
  * @file NkWGLPixelFormat.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -163,3 +168,5 @@ namespace nkentseu {
 #endif
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKCANVAS_NKWGLPIXELFORMAT_H__

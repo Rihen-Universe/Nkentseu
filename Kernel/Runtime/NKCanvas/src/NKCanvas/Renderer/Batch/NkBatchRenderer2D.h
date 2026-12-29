@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKCANVAS_NKBATCHRENDERER2D_H__
+#define __NKENTSEU_NKCANVAS_NKBATCHRENDERER2D_H__
 /**
  * @file NkBatchRenderer2D.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -252,3 +257,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKCANVAS_NKBATCHRENDERER2D_H__

@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKCANVAS_NKICOMPUTECONTEXT_H__
+#define __NKENTSEU_NKCANVAS_NKICOMPUTECONTEXT_H__
 /**
  * @file NkIComputeContext.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -225,7 +230,7 @@ namespace nkentseu {
 			 * @fn WaitIdle
 			 * @brief Attend que le GPU ait fini tout le travail envoyé (bloquant).
 			 */
-			virtual void WaitIdle() = 0;	  // GPU idle — bloquant
+			virtual void WaitIdle() = 0; // GPU idle — bloquant
 			/**
 			 * @fn MemoryBarrier
 			 * @brief Pose une barrière mémoire entre deux lancements, pour que le second voie les écritures du premier.
@@ -285,3 +290,5 @@ namespace nkentseu {
 	using NkComputeContextPtr = memory::NkUniquePtr<NkIComputeContext>;
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKCANVAS_NKICOMPUTECONTEXT_H__

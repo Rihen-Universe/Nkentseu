@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkVulkanRenderer2D.cpp — Vulkan 2D renderer
 //
@@ -121,7 +123,7 @@ namespace nkentseu {
 		}
 
 		static struct {
-				NkVulkanContextData *vk = nullptr; // pose a Initialize
+				NkVulkanContextData *vk = nullptr;	  // pose a Initialize
 				VkCommandBuffer cmd = VK_NULL_HANDLE; // MAJ chaque BeginBackend
 				bool bound = false;
 				NkVkRTEntry *boundEntry = nullptr;
@@ -902,7 +904,8 @@ namespace nkentseu {
 
 			bool ok = MakePipeline(blendAlpha, mPipeAlpha, "Alpha") && MakePipeline(blendAdd, mPipeAdd, "Add") &&
 					  MakePipeline(blendMul, mPipeMul, "Mul") && MakePipeline(blendNone, mPipeNone, "None") &&
-					  MakePipeline(blendScreen, mPipeScreen, "Screen") && MakePipeline(blendDarken, mPipeDarken, "Darken") &&
+					  MakePipeline(blendScreen, mPipeScreen, "Screen") &&
+					  MakePipeline(blendDarken, mPipeDarken, "Darken") &&
 					  MakePipeline(blendLighten, mPipeLighten, "Lighten") && MakePipeline(blendPlus, mPipePlus, "Plus");
 
 			vkDestroyShaderModule(mVkData->device, vs, nullptr);
@@ -1098,7 +1101,8 @@ namespace nkentseu {
 			if (mWhiteMem)
 				vkFreeMemory(mVkData->device, mWhiteMem, nullptr);
 
-			for (VkPipeline p : {mPipeAlpha, mPipeAdd, mPipeMul, mPipeNone, mPipeScreen, mPipeDarken, mPipeLighten, mPipePlus})
+			for (VkPipeline p :
+				 {mPipeAlpha, mPipeAdd, mPipeMul, mPipeNone, mPipeScreen, mPipeDarken, mPipeLighten, mPipePlus})
 				if (p)
 					vkDestroyPipeline(mVkData->device, p, nullptr);
 
@@ -1315,7 +1319,6 @@ namespace nkentseu {
 			memcpy(mProjection, proj, 64);
 		}
 
-
 		// =============================================================================
 		// Dispatch NkRenderTexture (offscreen) - image color (swapFormat) + framebuffer
 		// sur le render pass swapchain (reutilise le depthView : RT <= fenetre).
@@ -1344,7 +1347,8 @@ namespace nkentseu {
 			VkMemoryRequirements req;
 			vkGetImageMemoryRequirements(dev, image, &req);
 			uint32 memType = 0;
-			if (!VkTexFindMemoryType(vk->physicalDevice, req.memoryTypeBits, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT, memType)) {
+			if (!VkTexFindMemoryType(vk->physicalDevice, req.memoryTypeBits, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT,
+									 memType)) {
 				vkDestroyImage(dev, image, nullptr);
 				return 0;
 			}

@@ -1,3 +1,6 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkRihenLogo.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -27,10 +30,13 @@
 // ⚠️ LE LOGO EST LE VRAI. Ce n'est pas une marque redessinee : c'est le fichier
 //    officiel, celui que Pong charge depuis le disque, octet pour octet.
 //
-// AUTEUR: TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // LICENCE: Proprietary - All Rights Reserved (see LICENSE)
 // =============================================================================
 #pragma once
+
+#ifndef __NKENTSEU_NKCANVAS_NKRIHENLOGO_H__
+#define __NKENTSEU_NKCANVAS_NKRIHENLOGO_H__
 
 #include "NKCore/NkTypes.h"
 
@@ -99,3 +105,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKCANVAS_NKRIHENLOGO_H__

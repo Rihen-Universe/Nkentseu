@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // test_resize_policy.cpp
 //
@@ -40,11 +42,14 @@ namespace {
 			bool Initialize(NkIGraphicsContext *) override {
 				return true;
 			}
+
 			void Shutdown() override {
 			}
+
 			bool IsValid() const override {
 				return true;
 			}
+
 			void Clear(const NkColor2D &) override {
 			}
 
@@ -53,11 +58,14 @@ namespace {
 		protected:
 			void BeginBackend() override {
 			}
+
 			void EndBackend() override {
 			}
+
 			void SubmitBatches(const NkBatchGroup *, uint32, const NkVertex2D *, uint32, const uint32 *,
 							   uint32) override {
 			}
+
 			void UploadProjection(const float32[16]) override {
 				++projections;
 			}

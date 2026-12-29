@@ -1,4 +1,6 @@
-﻿// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+﻿// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkMetalContext.mm â€” Objective-C++ â€” compiler avec -x objective-c++
 // =============================================================================
@@ -89,8 +91,8 @@ namespace nkentseu {
 		}
 
 		// (16/12/2026) LE PERIPHERIQUE DE LA COUCHE, quel que soit celui qui l'a creee. Celle que NKWindow
-		// prepare (surf.metalLayer) n'en a pas : sans lui, nextDrawable rend nil a chaque image, donc un ecran noir sans
-		// erreur de construction. Avant : pose seulement sur la couche creee ici.
+		// prepare (surf.metalLayer) n'en a pas : sans lui, nextDrawable rend nil a chaque image, donc un ecran noir
+		// sans erreur de construction. Avant : pose seulement sur la couche creee ici.
 		layer.device = device;
 		layer.pixelFormat = m.srgb ? MTLPixelFormatBGRA8Unorm_sRGB : MTLPixelFormatBGRA8Unorm;
 		layer.framebufferOnly = YES;
@@ -219,65 +221,66 @@ namespace nkentseu {
 		// jamais a celle du systeme : sans cette reserve ils ne seraient jamais rendus, et la couche n'a que trois
 		// drawables. Ce qui doit survivre a la fonction est retenu par CFBridgingRetain.
 		@autoreleasepool {
-		CAMetalLayer *layer = (__bridge CAMetalLayer *)mData.layer;
+			CAMetalLayer *layer = (__bridge CAMetalLayer *)mData.layer;
 
-		id<MTLTexture> target = nil;
-		if (mKeepLast) {
-			// Mode capture : texture hors ecran, au format et a la taille de la surface.
-			id<MTLTexture> he = (__bridge id<MTLTexture>)mHorsEcran;
-			if (!he || he.width != mData.width || he.height != mData.height) {
-				if (mHorsEcran)
-					CFBridgingRelease(mHorsEcran);
-				id<MTLDevice> device = (__bridge id<MTLDevice>)mData.device;
-				MTLTextureDescriptor *td = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:layer.pixelFormat
-																							   width:mData.width
-																							  height:mData.height
-																						   mipmapped:NO];
-				td.usage = MTLTextureUsageRenderTarget | MTLTextureUsageShaderRead;
-				td.storageMode = MTLStorageModePrivate;
-				he = [device newTextureWithDescriptor:td];
-				mHorsEcran = he ? (void *)CFBridgingRetain(he) : nullptr;
+			id<MTLTexture> target = nil;
+			if (mKeepLast) {
+				// Mode capture : texture hors ecran, au format et a la taille de la surface.
+				id<MTLTexture> he = (__bridge id<MTLTexture>)mHorsEcran;
+				if (!he || he.width != mData.width || he.height != mData.height) {
+					if (mHorsEcran)
+						CFBridgingRelease(mHorsEcran);
+					id<MTLDevice> device = (__bridge id<MTLDevice>)mData.device;
+					MTLTextureDescriptor *td =
+						[MTLTextureDescriptor texture2DDescriptorWithPixelFormat:layer.pixelFormat
+																		   width:mData.width
+																		  height:mData.height
+																	   mipmapped:NO];
+					td.usage = MTLTextureUsageRenderTarget | MTLTextureUsageShaderRead;
+					td.storageMode = MTLStorageModePrivate;
+					he = [device newTextureWithDescriptor:td];
+					mHorsEcran = he ? (void *)CFBridgingRetain(he) : nullptr;
+				}
+				target = he;
+				if (!target) {
+					NK_MTL_ERR("texture hors ecran %ux%u impossible\n", mData.width, mData.height);
+					return false;
+				}
+			} else {
+				id<CAMetalDrawable> drawable = [layer nextDrawable];
+				if (!drawable) {
+					NK_MTL_ERR("nextDrawable returned nil (likely minimized)\n");
+					return false;
+				}
+				mData.currentDrawable = (void *)CFBridgingRetain(drawable);
+				target = drawable.texture;
 			}
-			target = he;
-			if (!target) {
-				NK_MTL_ERR("texture hors ecran %ux%u impossible\n", mData.width, mData.height);
+
+			id<MTLCommandQueue> queue = (__bridge id<MTLCommandQueue>)mData.commandQueue;
+			id<MTLCommandBuffer> cmdb = [queue commandBuffer];
+			mData.commandBuffer = (void *)CFBridgingRetain(cmdb);
+
+			// Render pass descriptor
+			MTLRenderPassDescriptor *rpd = [MTLRenderPassDescriptor renderPassDescriptor];
+			rpd.colorAttachments[0].texture = target;
+			rpd.colorAttachments[0].loadAction = MTLLoadActionClear;
+			rpd.colorAttachments[0].storeAction = MTLStoreActionStore;
+			rpd.colorAttachments[0].clearColor = MTLClearColorMake(mClear[0], mClear[1], mClear[2], mClear[3]);
+
+			if (mData.depthTexture) {
+				id<MTLTexture> depth = (__bridge id<MTLTexture>)mData.depthTexture;
+				rpd.depthAttachment.texture = depth;
+				rpd.depthAttachment.loadAction = MTLLoadActionClear;
+				rpd.depthAttachment.storeAction = MTLStoreActionDontCare;
+				rpd.depthAttachment.clearDepth = 1.0;
+			}
+
+			id<MTLRenderCommandEncoder> enc = [cmdb renderCommandEncoderWithDescriptor:rpd];
+			if (!enc) {
+				NK_MTL_ERR("renderCommandEncoderWithDescriptor failed\n");
 				return false;
 			}
-		} else {
-			id<CAMetalDrawable> drawable = [layer nextDrawable];
-			if (!drawable) {
-				NK_MTL_ERR("nextDrawable returned nil (likely minimized)\n");
-				return false;
-			}
-			mData.currentDrawable = (void *)CFBridgingRetain(drawable);
-			target = drawable.texture;
-		}
-
-		id<MTLCommandQueue> queue = (__bridge id<MTLCommandQueue>)mData.commandQueue;
-		id<MTLCommandBuffer> cmdb = [queue commandBuffer];
-		mData.commandBuffer = (void *)CFBridgingRetain(cmdb);
-
-		// Render pass descriptor
-		MTLRenderPassDescriptor *rpd = [MTLRenderPassDescriptor renderPassDescriptor];
-		rpd.colorAttachments[0].texture = target;
-		rpd.colorAttachments[0].loadAction = MTLLoadActionClear;
-		rpd.colorAttachments[0].storeAction = MTLStoreActionStore;
-		rpd.colorAttachments[0].clearColor = MTLClearColorMake(mClear[0], mClear[1], mClear[2], mClear[3]);
-
-		if (mData.depthTexture) {
-			id<MTLTexture> depth = (__bridge id<MTLTexture>)mData.depthTexture;
-			rpd.depthAttachment.texture = depth;
-			rpd.depthAttachment.loadAction = MTLLoadActionClear;
-			rpd.depthAttachment.storeAction = MTLStoreActionDontCare;
-			rpd.depthAttachment.clearDepth = 1.0;
-		}
-
-		id<MTLRenderCommandEncoder> enc = [cmdb renderCommandEncoderWithDescriptor:rpd];
-		if (!enc) {
-			NK_MTL_ERR("renderCommandEncoderWithDescriptor failed\n");
-			return false;
-		}
-		mData.currentEncoder = (void *)CFBridgingRetain(enc);
+			mData.currentEncoder = (void *)CFBridgingRetain(enc);
 		} // @autoreleasepool
 		return true;
 	}
@@ -295,63 +298,63 @@ namespace nkentseu {
 		if (!mIsValid)
 			return;
 		@autoreleasepool { // (16/12/2026) voir BeginFrame
-		id<MTLCommandBuffer> cmdb = (__bridge_transfer id<MTLCommandBuffer>)mData.commandBuffer;
-		id<CAMetalDrawable> drw = (__bridge_transfer id<CAMetalDrawable>)mData.currentDrawable;
-		mData.commandBuffer = nullptr;
-		mData.currentDrawable = nullptr;
-		if (!cmdb)
-			return; // BeginFrame avait echoue (fenetre minimisee) : rien a presenter
+			id<MTLCommandBuffer> cmdb = (__bridge_transfer id<MTLCommandBuffer>)mData.commandBuffer;
+			id<CAMetalDrawable> drw = (__bridge_transfer id<CAMetalDrawable>)mData.currentDrawable;
+			mData.commandBuffer = nullptr;
+			mData.currentDrawable = nullptr;
+			if (!cmdb)
+				return; // BeginFrame avait echoue (fenetre minimisee) : rien a presenter
 
-		// Mode capture : copie de la texture hors ecran dans un tampon partage.
-		id<MTLBuffer> lecture = nil;
-		uint32 w = 0, h = 0;
-		if (mKeepLast && mHorsEcran) {
-			id<MTLTexture> tex = (__bridge id<MTLTexture>)mHorsEcran;
-			w = (uint32)tex.width;
-			h = (uint32)tex.height;
-			const NSUInteger taille = (NSUInteger)w * h * 4u;
-			lecture = (__bridge id<MTLBuffer>)mReadback;
-			if (!lecture || lecture.length < taille) {
-				if (mReadback)
-					CFBridgingRelease(mReadback);
-				id<MTLDevice> device = (__bridge id<MTLDevice>)mData.device;
-				lecture = [device newBufferWithLength:taille options:MTLResourceStorageModeShared];
-				mReadback = lecture ? (void *)CFBridgingRetain(lecture) : nullptr;
+			// Mode capture : copie de la texture hors ecran dans un tampon partage.
+			id<MTLBuffer> lecture = nil;
+			uint32 w = 0, h = 0;
+			if (mKeepLast && mHorsEcran) {
+				id<MTLTexture> tex = (__bridge id<MTLTexture>)mHorsEcran;
+				w = (uint32)tex.width;
+				h = (uint32)tex.height;
+				const NSUInteger taille = (NSUInteger)w * h * 4u;
+				lecture = (__bridge id<MTLBuffer>)mReadback;
+				if (!lecture || lecture.length < taille) {
+					if (mReadback)
+						CFBridgingRelease(mReadback);
+					id<MTLDevice> device = (__bridge id<MTLDevice>)mData.device;
+					lecture = [device newBufferWithLength:taille options:MTLResourceStorageModeShared];
+					mReadback = lecture ? (void *)CFBridgingRetain(lecture) : nullptr;
+				}
+				if (lecture) {
+					id<MTLBlitCommandEncoder> blit = [cmdb blitCommandEncoder];
+					[blit copyFromTexture:tex
+									 sourceSlice:0
+									 sourceLevel:0
+									sourceOrigin:MTLOriginMake(0, 0, 0)
+									  sourceSize:MTLSizeMake(w, h, 1)
+										toBuffer:lecture
+							   destinationOffset:0
+						  destinationBytesPerRow:(NSUInteger)w * 4u
+						destinationBytesPerImage:(NSUInteger)w * h * 4u];
+					[blit endEncoding];
+				}
 			}
+
+			if (drw)
+				[cmdb presentDrawable:drw];
+			[cmdb commit];
+
 			if (lecture) {
-				id<MTLBlitCommandEncoder> blit = [cmdb blitCommandEncoder];
-				[blit copyFromTexture:tex
-							 sourceSlice:0
-							 sourceLevel:0
-							sourceOrigin:MTLOriginMake(0, 0, 0)
-							  sourceSize:MTLSizeMake(w, h, 1)
-								toBuffer:lecture
-					   destinationOffset:0
-				  destinationBytesPerRow:(NSUInteger)w * 4u
-				destinationBytesPerImage:(NSUInteger)w * h * 4u];
-				[blit endEncoding];
+				[cmdb waitUntilCompleted];
+				// BGRA (format de la CAMetalLayer) -> RGBA.
+				mLast.Resize((usize)w * h * 4u);
+				const uint8 *src = (const uint8 *)lecture.contents;
+				uint8 *dst = mLast.Data();
+				for (usize i = 0; i < (usize)w * h; ++i) {
+					dst[i * 4 + 0] = src[i * 4 + 2];
+					dst[i * 4 + 1] = src[i * 4 + 1];
+					dst[i * 4 + 2] = src[i * 4 + 0];
+					dst[i * 4 + 3] = src[i * 4 + 3];
+				}
+				mLastW = w;
+				mLastH = h;
 			}
-		}
-
-		if (drw)
-			[cmdb presentDrawable:drw];
-		[cmdb commit];
-
-		if (lecture) {
-			[cmdb waitUntilCompleted];
-			// BGRA (format de la CAMetalLayer) -> RGBA.
-			mLast.Resize((usize)w * h * 4u);
-			const uint8 *src = (const uint8 *)lecture.contents;
-			uint8 *dst = mLast.Data();
-			for (usize i = 0; i < (usize)w * h; ++i) {
-				dst[i * 4 + 0] = src[i * 4 + 2];
-				dst[i * 4 + 1] = src[i * 4 + 1];
-				dst[i * 4 + 2] = src[i * 4 + 0];
-				dst[i * 4 + 3] = src[i * 4 + 3];
-			}
-			mLastW = w;
-			mLastH = h;
-		}
 		} // @autoreleasepool
 	}
 

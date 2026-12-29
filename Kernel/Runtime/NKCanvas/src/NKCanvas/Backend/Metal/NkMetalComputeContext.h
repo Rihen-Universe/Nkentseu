@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKCANVAS_NKMETALCOMPUTECONTEXT_H__
+#define __NKENTSEU_NKCANVAS_NKMETALCOMPUTECONTEXT_H__
 /**
  * @file NkMetalComputeContext.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -129,3 +134,5 @@ void NkMetalComputeContext::Dispatch(uint32 gx, uint32 gy, uint32 gz) {
 */
 
 #endif // MACOS || IOS
+
+#endif // __NKENTSEU_NKCANVAS_NKMETALCOMPUTECONTEXT_H__

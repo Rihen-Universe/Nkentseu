@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkOpenGLRenderer2D.cpp — OpenGL 4.3 / GLES 3.0 implementation
 // =============================================================================
@@ -330,7 +332,8 @@ namespace nkentseu {
 		}
 
 		// =============================================================================
-		static uint32 GL_CreateTextureMips(uint32 w, uint32 h, uint32 n, const uint8 *const *level); // (mips-1) plus bas
+		static uint32 GL_CreateTextureMips(uint32 w, uint32 h, uint32 n,
+										   const uint8 *const *level); // plus bas
 
 		bool NkOpenGLRenderer2D::Initialize(NkIGraphicsContext *ctx) {
 			if (mIsValid) {
@@ -396,7 +399,7 @@ namespace nkentseu {
 			{
 				NkTextureBackend backend{};
 				backend.Create = &NkOpenGLRenderer2D::CreateGLTexture;
-				backend.CreateMips = &GL_CreateTextureMips; // (mips-1)
+				backend.CreateMips = &GL_CreateTextureMips; //
 				backend.Update = &NkOpenGLRenderer2D::UpdateGLTexture;
 				backend.Destroy = &NkOpenGLRenderer2D::DeleteGLTexture;
 				backend.SetFilter = &NkOpenGLRenderer2D::SetGLTextureFilter;
@@ -632,7 +635,9 @@ namespace nkentseu {
 			// l'equation revient a ADD pour tout mode qui n'est pas MIN / MAX (un Darken
 			// laisse GL_MIN derriere lui sinon)
 			if (nkGlBlendEquation)
-				nkGlBlendEquation(mode == NkBlendMode::NK_BlendMode_Darken ? GL_MIN : (mode == NkBlendMode::NK_BlendMode_Lighten ? GL_MAX : GL_FUNC_ADD));
+				nkGlBlendEquation(mode == NkBlendMode::NK_BlendMode_Darken
+									  ? GL_MIN
+									  : (mode == NkBlendMode::NK_BlendMode_Lighten ? GL_MAX : GL_FUNC_ADD));
 			switch (mode) {
 				case NkBlendMode::NK_BlendMode_Alpha:
 					glEnable(GL_BLEND);
@@ -646,9 +651,11 @@ namespace nkentseu {
 				case NkBlendMode::NK_BlendMode_Lighten:
 					glEnable(GL_BLEND);
 					if (nkGlBlendEquation)
-						glBlendFuncSeparate(GL_ONE, GL_ONE, GL_ONE, GL_ONE_MINUS_SRC_ALPHA); // MIN / MAX ignorent les facteurs
+						glBlendFuncSeparate(GL_ONE, GL_ONE, GL_ONE,
+											GL_ONE_MINUS_SRC_ALPHA); // MIN / MAX ignorent les facteurs
 					else
-						glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE_MINUS_SRC_ALPHA); // repli alpha, dit
+						glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE,
+											GL_ONE_MINUS_SRC_ALPHA); // repli alpha, dit
 					break;
 				case NkBlendMode::NK_BlendMode_Plus_Lighter:
 					glEnable(GL_BLEND);
@@ -774,11 +781,13 @@ namespace nkentseu {
 		}
 
 		// =============================================================================
-		// (mips-1) Les textures OpenGL qui portent des niveaux reduits (GLES n'a pas glGetTexLevelParameteriv : on les note).
+		// Les textures OpenGL qui portent des niveaux reduits (GLES n'a pas glGetTexLevelParameteriv : on les
+		// note).
 		static NkVector<uint32> &GL_IdsWithLevels() {
 			static NkVector<uint32> ids;
 			return ids;
 		}
+
 		static bool GL_HasLevels(uint32 id) {
 			NkVector<uint32> &v = GL_IdsWithLevels();
 			for (usize i = 0; i < v.Size(); ++i)
@@ -787,7 +796,8 @@ namespace nkentseu {
 			return false;
 		}
 
-		// (mips-1) NkTextureBackend::CreateMips : tous les niveaux, calcules par NkBuildMipChain (aucun glGenerateMipmap).
+		// NkTextureBackend::CreateMips : tous les niveaux, calcules par NkBuildMipChain (aucun
+		// glGenerateMipmap).
 		static uint32 GL_CreateTextureMips(uint32 w, uint32 h, uint32 n, const uint8 *const *level) {
 			if (w == 0 || h == 0 || n < 2u || !level)
 				return 0;
@@ -801,7 +811,8 @@ namespace nkentseu {
 					lw = 1;
 				if (lh == 0)
 					lh = 1;
-				glTexImage2D(GL_TEXTURE_2D, (GLint)l, GL_RGBA, (GLsizei)lw, (GLsizei)lh, 0, GL_RGBA, GL_UNSIGNED_BYTE, level[l]);
+				glTexImage2D(GL_TEXTURE_2D, (GLint)l, GL_RGBA, (GLsizei)lw, (GLsizei)lh, 0, GL_RGBA, GL_UNSIGNED_BYTE,
+							 level[l]);
 			}
 #ifdef GL_TEXTURE_MAX_LEVEL
 			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_BASE_LEVEL, 0);
@@ -877,7 +888,7 @@ namespace nkentseu {
 			GLuint gid = (GLuint)id;
 			glDeleteTextures(1, &gid);
 			{
-				NkVector<uint32> &v = GL_IdsWithLevels(); // (mips-1) l'identifiant sera reutilise par OpenGL
+				NkVector<uint32> &v = GL_IdsWithLevels(); // l'identifiant sera reutilise par OpenGL
 				for (usize i = 0; i < v.Size(); ++i) {
 					if (v[i] == id) {
 						v[i] = v[v.Size() - 1u];
@@ -890,8 +901,11 @@ namespace nkentseu {
 
 		void NkOpenGLRenderer2D::SetGLTextureFilter(uint32 id, NkTextureFilter filter) {
 			GLint gl = (filter == NkTextureFilter::NK_TextureFilter_Nearest) ? GL_NEAREST : GL_LINEAR;
-			// (mips-1) avec des niveaux, « lineaire » = trilineaire ; « au plus proche » ignore les niveaux (pixel art net)
-			const GLint glMin = (filter != NkTextureFilter::NK_TextureFilter_Nearest && GL_HasLevels(id)) ? GL_LINEAR_MIPMAP_LINEAR : gl;
+			// avec des niveaux, « lineaire » = trilineaire ; « au plus proche » ignore les niveaux (pixel art
+			// net)
+			const GLint glMin = (filter != NkTextureFilter::NK_TextureFilter_Nearest && GL_HasLevels(id))
+									? GL_LINEAR_MIPMAP_LINEAR
+									: gl;
 			glBindTexture(GL_TEXTURE_2D, (GLuint)id);
 			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, glMin);
 			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, gl);

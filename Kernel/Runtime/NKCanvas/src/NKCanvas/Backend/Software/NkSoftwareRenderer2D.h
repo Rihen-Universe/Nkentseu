@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKCANVAS_NKSOFTWARERENDERER2D_H__
+#define __NKENTSEU_NKCANVAS_NKSOFTWARERENDERER2D_H__
 /**
  * @file NkSoftwareRenderer2D.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -81,8 +86,7 @@ namespace nkentseu {
 				 * alors comme avant, sommets = pixels, ce qui garantit qu'aucun rendu
 				 * existant ne change tant que personne n'appelle SetView.
 				 */
-				float32 mProj[16] = {1.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f,
-									 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 1.f};
+				float32 mProj[16] = {1.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 1.f};
 				bool mHasProj = false;
 
 				/**
@@ -109,3 +113,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKCANVAS_NKSOFTWARERENDERER2D_H__

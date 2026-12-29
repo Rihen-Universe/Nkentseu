@@ -1,4 +1,10 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKCANVAS_NKSWSCAN_H__
+#define __NKENTSEU_NKCANVAS_NKSWSCAN_H__
 /**
  * @file NkSWScan.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -10,7 +16,7 @@
 // @File    NkSWScan.h
 // @Brief   Le balayage d'un triangle du dorsal LOGICIEL : quelles lignes, quels pixels, quelles valeurs au
 //          premier pixel. La couleur, la texture et le melange restent a NkSoftwareRenderer2D.
-// @Author  TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// @Author  TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // @License Proprietary - All Rights Reserved (see LICENSE)
 //
 // POURQUOI UN EN-TETE A PART (19/11/2026). Les captures logicielles montraient des FISSURES dans les formes
@@ -145,7 +151,7 @@ namespace nkentseu {
 		 */
 		template <typename FnSpan>
 		inline void NkSWScanTriangle(const NkSWVertex &s0, const NkSWVertex &s1, const NkSWVertex &s2, int32 cx0,
-										int32 cy0, int32 cx1, int32 cy1, FnSpan &&paint) {
+									 int32 cy0, int32 cx1, int32 cy1, FnSpan &&paint) {
 			NkSWVertex sv[3] = {s0, s1, s2};
 			// Tri par y croissant (stable, trois elements).
 			if (sv[0].y > sv[1].y) {
@@ -218,3 +224,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKCANVAS_NKSWSCAN_H__

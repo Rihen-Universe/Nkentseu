@@ -1,4 +1,6 @@
-﻿// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+﻿// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkDX12Context.cpp — Version Robuste avec gestion des redimensionnements
 // =============================================================================
@@ -491,7 +493,8 @@ namespace nkentseu {
 			bd.Format = DXGI_FORMAT_UNKNOWN;
 			bd.SampleDesc.Count = 1;
 			bd.Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
-			if (FAILED(mData.device->CreateCommittedResource(&hp, D3D12_HEAP_FLAG_NONE, &bd, D3D12_RESOURCE_STATE_COPY_DEST, nullptr,
+			if (FAILED(mData.device->CreateCommittedResource(&hp, D3D12_HEAP_FLAG_NONE, &bd,
+															 D3D12_RESOURCE_STATE_COPY_DEST, nullptr,
 															 IID_PPV_ARGS(&mReadback)))) {
 				mReadback.Reset();
 				mReadbackSize = 0;

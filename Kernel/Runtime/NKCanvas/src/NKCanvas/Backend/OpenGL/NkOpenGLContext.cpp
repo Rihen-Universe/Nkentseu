@@ -1,5 +1,7 @@
 ﻿// =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // NkOpenGLContext.cpp â€” Production Ready
 // Loader OpenGL externe possible (NK_NO_GLAD2 recommandé pour NKCanvas).
 // =============================================================================
@@ -71,8 +73,8 @@
 #include <emscripten/html5.h>
 #include <GLES3/gl3.h>
 // (15/12/2026, lot S1.3) Linux SANS AFFICHAGE (NKENTSEU_FORCE_WINDOWING_NOOP_ONLY, NK_NO_GLAD2) : aucune
-// branche ci-dessus ne s'appliquait, GL_RENDERER etc. manquaient et NKCanvas ne se compilait pas. Seul l'en-tete de GL (sans glx,
-// sans lien) : le contexte reste inutilisable sans fenetre, et aucun objet n'en est tire par un serveur.
+// branche ci-dessus ne s'appliquait, GL_RENDERER etc. manquaient et NKCanvas ne se compilait pas. Seul l'en-tete de GL
+// (sans glx, sans lien) : le contexte reste inutilisable sans fenetre, et aucun objet n'en est tire par un serveur.
 #elif defined(NKENTSEU_PLATFORM_LINUX)
 #include <GL/gl.h>
 #elif defined(NKENTSEU_PLATFORM_MACOS)
@@ -80,10 +82,10 @@
 // Branche ABSENTE jusqu'à la première CI macOS (aucun header GL inclus →
 // GL_RENDERER inconnu).
 // (18/12/2026) Apple declare tout OpenGL obsolete depuis macOS 10.14 : 10 avertissements
-// -Wdeprecated-declarations dans CE fichier (run 50311404068 : glGetString l. 347-349, glGetIntegerv 566, glDisable 583,
-// glEnable 589, glPixelStorei 613, glReadPixels 614 lus ; les 2 restants non imprimes, sans doute glReadPixels 1764 et
-// 1798). Le dorsal OpenGL du Mac est VOULU (--backend=opengl, Metal reste le defaut) : GL_SILENCE_DEPRECATION, le
-// moyen qu'Apple donne, tait les seuls avertissements d'OpenGL (comme NKRHI/Opengl/NkOpenglAppleContext.mm).
+// -Wdeprecated-declarations dans CE fichier (run 50311404068 : glGetString l. 347-349, glGetIntegerv 566, glDisable
+// 583, glEnable 589, glPixelStorei 613, glReadPixels 614 lus ; les 2 restants non imprimes, sans doute glReadPixels
+// 1764 et 1798). Le dorsal OpenGL du Mac est VOULU (--backend=opengl, Metal reste le defaut) : GL_SILENCE_DEPRECATION,
+// le moyen qu'Apple donne, tait les seuls avertissements d'OpenGL (comme NKRHI/Opengl/NkOpenglAppleContext.mm).
 #ifndef GL_SILENCE_DEPRECATION
 #define GL_SILENCE_DEPRECATION 1
 #endif
@@ -145,7 +147,6 @@ namespace {
 	}
 #endif
 } // namespace
-
 
 // Constantes WGL ARB (utilisÃ©es si GLAD2 absent, magic numbers nommÃ©s)
 #ifndef WGL_DRAW_TO_WINDOW_ARB
@@ -400,8 +401,7 @@ namespace nkentseu {
 // évidemment rien, et glad gardait ses pointeurs à zéro. Le contexte
 // s'initialisait « avec succès », puis la première fonction GL appelée sautait
 // à l'adresse 0 — SIGSEGV dans glCreateShader, sans aucun message.
-#elif defined(NKENTSEU_PLATFORM_ANDROID) || defined(NKENTSEU_PLATFORM_HARMONYOS) ||                                    \
-	defined(NKENTSEU_WINDOWING_WAYLAND)
+#elif defined(NKENTSEU_PLATFORM_ANDROID) || defined(NKENTSEU_PLATFORM_HARMONYOS) || defined(NKENTSEU_WINDOWING_WAYLAND)
 		// Loaders glad (dlopen libEGL/libGLESv2) : indispensables car eglGetProcAddress NE
 		// resout PAS les fonctions GLES2 CORE (glGetString, glClear...) sur Mesa -> NULL.
 		gladLoaderLoadEGL(mData.eglDisplay);
@@ -575,8 +575,8 @@ namespace nkentseu {
 			mObtainedSamples = static_cast<int32>(obtained);
 		}
 		// (03/12/2026) LA CONTRE-EPREUVE DES BANCS : NK_LISSAGE_MUTATION=gl-interrupteur-ignore rend la
-		// meme reponse sans toucher l'interrupteur (ce que faisait Windows avant ce correctif). Un banc du changement en
-		// cours de jeu qui reste vert sous elle ne prouve rien.
+		// meme reponse sans toucher l'interrupteur (ce que faisait Windows avant ce correctif). Un banc du changement
+		// en cours de jeu qui reste vert sous elle ne prouve rien.
 		const char *mutation = nkentseu::env::GetEnvVar("NK_LISSAGE_MUTATION");
 		bool ignore = mutation != nullptr;
 		if (ignore) {
@@ -770,8 +770,8 @@ namespace nkentseu {
 			if (wantW <= 0 || wantH <= 0 || (curW == wantW && curH == wantH)) {
 				return true; // conforme (ou taille de fenêtre pas encore connue)
 			}
-			logger.Infof("[NkOpenGL] surface %dx%d != fenetre %dx%d -> recreation\n", (int)curW, (int)curH,
-						 (int)wantW, (int)wantH);
+			logger.Infof("[NkOpenGL] surface %dx%d != fenetre %dx%d -> recreation\n", (int)curW, (int)curH, (int)wantW,
+						 (int)wantH);
 		}
 #endif
 
@@ -912,8 +912,8 @@ namespace nkentseu {
 		// L'amorce d'avant, sur mData.hdc, est gardee en commentaire :
 		//   int tmpFmt = ChoosePixelFormat(mData.hdc, &pfd); SetPixelFormat(mData.hdc, tmpFmt, &pfd);
 		//   HGLRC tmpCtx = wglCreateContext(mData.hdc); wglMakeCurrent(mData.hdc, tmpCtx); gladLoadWGL(mData.hdc, ...)
-		HWND bootstrapWnd = CreateWindowExW(0, L"STATIC", L"", WS_POPUP, 0, 0, 1, 1, nullptr, nullptr, GetModuleHandleW(nullptr),
-										 nullptr);
+		HWND bootstrapWnd = CreateWindowExW(0, L"STATIC", L"", WS_POPUP, 0, 0, 1, 1, nullptr, nullptr,
+											GetModuleHandleW(nullptr), nullptr);
 		HDC bootstrapDc = bootstrapWnd != nullptr ? GetDC(bootstrapWnd) : nullptr;
 		auto releaseBootstrap = [&]() {
 			if (bootstrapDc != nullptr && bootstrapWnd != nullptr)
@@ -1004,7 +1004,8 @@ namespace nkentseu {
 		UINT numFmt = 0;
 		// (03/12/2026) LE LISSAGE DEMANDE N'EMPECHE JAMAIS DE DEMARRER : un pilote sans format
 		// multi-echantillonne a ce nombre d'echantillons (une machine virtuelle, un pilote logiciel) rendait « failed »
-		// et la fenetre ne s'ouvrait pas. On retente alors SANS echantillons, et le journal le dit (comme le repli EGL).
+		// et la fenetre ne s'ouvrait pas. On retente alors SANS echantillons, et le journal le dit (comme le repli
+		// EGL).
 		int pfNoMsaa[sizeof(pfAttribs) / sizeof(pfAttribs[0])];
 		for (usize k = 0; k < sizeof(pfAttribs) / sizeof(pfAttribs[0]); ++k)
 			pfNoMsaa[k] = pfAttribs[k];
@@ -1065,8 +1066,8 @@ namespace nkentseu {
 		if (HasFlag(gl.contextFlags, NkGLContextFlags::NK_GLContextFlags_Robust_Access))
 			ctxFlags |= WGL_CONTEXT_ROBUST_ACCESS_BIT_ARB;
 
-		int profileMask =
-			(gl.profile == NkGLProfile::NK_GLProfile_Core) ? WGL_CONTEXT_CORE_PROFILE_BIT_ARB : WGL_CONTEXT_COMPAT_PROFILE_BIT_ARB;
+		int profileMask = (gl.profile == NkGLProfile::NK_GLProfile_Core) ? WGL_CONTEXT_CORE_PROFILE_BIT_ARB
+																		 : WGL_CONTEXT_COMPAT_PROFILE_BIT_ARB;
 
 		const int ctxAttribs[] = {WGL_CONTEXT_MAJOR_VERSION_ARB,
 								  gl.majorVersion,
@@ -1095,7 +1096,8 @@ namespace nkentseu {
 #ifndef NK_NO_GLAD2
 		if (GLAD_WGL_EXT_swap_control) {
 			int interval = (int)gl.swapInterval;
-			if (gl.swapInterval == NkGLSwapInterval::NK_GLSwapInterval_Adaptive_VSync && !GLAD_WGL_EXT_swap_control_tear)
+			if (gl.swapInterval == NkGLSwapInterval::NK_GLSwapInterval_Adaptive_VSync &&
+				!GLAD_WGL_EXT_swap_control_tear)
 				interval = 1; // Fallback VSync classique
 			wglSwapIntervalEXT(interval);
 		}
@@ -1277,7 +1279,8 @@ namespace nkentseu {
 					repli[k] = fbAttribs[k];
 				for (int etape = 0; etape < 2 && (!cfgs || count == 0); ++etape) {
 					for (usize k = 0; k + 1u < n; k += 2u) {
-						if (repli[k] == GLX_SAMPLE_BUFFERS || repli[k] == GLX_SAMPLES || (etape == 1 && repli[k] == GLX_ALPHA_SIZE))
+						if (repli[k] == GLX_SAMPLE_BUFFERS || repli[k] == GLX_SAMPLES ||
+							(etape == 1 && repli[k] == GLX_ALPHA_SIZE))
 							repli[k + 1u] = 0;
 					}
 					if (cfgs)
@@ -1303,7 +1306,7 @@ namespace nkentseu {
 			ctxFlags |= GLX_CONTEXT_FORWARD_COMPATIBLE_BIT_ARB;
 
 		int profileMask = (gl.profile == NkGLProfile::NK_GLProfile_Core) ? GLX_CONTEXT_CORE_PROFILE_BIT_ARB
-															: GLX_CONTEXT_COMPATIBILITY_PROFILE_BIT_ARB;
+																		 : GLX_CONTEXT_COMPATIBILITY_PROFILE_BIT_ARB;
 
 		const int ctxAttribs[] = {GLX_CONTEXT_MAJOR_VERSION_ARB,
 								  gl.majorVersion,
@@ -1333,12 +1336,14 @@ namespace nkentseu {
 		// (« GL x demande, y obtenu - on continue »).
 		if (fn && !runningInWsl) {
 			static bool sErreurGlx = false;
+
 			struct Guard {
-				static int Handler(Display *, XErrorEvent *) {
-					sErreurGlx = true;
-					return 0;
-				}
+					static int Handler(Display *, XErrorEvent *) {
+						sErreurGlx = true;
+						return 0;
+					}
 			};
+
 			int (*ancien)(Display *, XErrorEvent *) = XSetErrorHandler(&Guard::Handler);
 			const int essais[][2] = {{gl.majorVersion, gl.minorVersion}, {4, 5}, {4, 3}, {3, 3}};
 			for (const auto &v : essais) {
@@ -1356,8 +1361,8 @@ namespace nkentseu {
 				if (c && !sErreurGlx) {
 					mData.context = c;
 					if (&v != &essais[0])
-						NK_GL_LOG("GLX: GL %d.%d refuse par le pilote, contexte %d.%d obtenu\n",
-								  gl.majorVersion, gl.minorVersion, v[0], v[1]);
+						NK_GL_LOG("GLX: GL %d.%d refuse par le pilote, contexte %d.%d obtenu\n", gl.majorVersion,
+								  gl.minorVersion, v[0], v[1]);
 					break;
 				}
 				if (c)
@@ -1630,9 +1635,9 @@ namespace nkentseu {
 #if defined(NKENTSEU_WINDOWING_WAYLAND) && NKENTSEU_OPENGL_HAS_WAYLAND_EGL
 			if (mData.eglNativeWindow) {
 				// Retire la reference cote fenetre AVANT de detruire l'objet :
-			// un configure recu ensuite utiliserait un pointeur pendant.
-			NkWaylandClearEglWindow(mData.eglNativeWindow);
-			wl_egl_window_destroy(static_cast<wl_egl_window *>(mData.eglNativeWindow));
+				// un configure recu ensuite utiliserait un pointeur pendant.
+				NkWaylandClearEglWindow(mData.eglNativeWindow);
+				wl_egl_window_destroy(static_cast<wl_egl_window *>(mData.eglNativeWindow));
 				mData.eglNativeWindow = nullptr;
 			}
 #endif
@@ -1649,8 +1654,7 @@ namespace nkentseu {
 			eglQuerySurface(mData.eglDisplay, mData.eglSurface, EGL_WIDTH, &sw);
 			eglQuerySurface(mData.eglDisplay, mData.eglSurface, EGL_HEIGHT, &sh);
 			logger.Infof("[NkOpenGL] surface EGL %dx%d | contexte %ux%u | surf.desc %ux%u | natif %p\n", (int)sw,
-						 (int)sh, mData.width, mData.height, surf.width, surf.height,
-						 (void *)mData.eglNativeWindow);
+						 (int)sh, mData.width, mData.height, surf.width, surf.height, (void *)mData.eglNativeWindow);
 		}
 
 		logger.Warn("[NkOpenGL][DBG] InitEGL before eglBindAPI");
@@ -1677,9 +1681,9 @@ namespace nkentseu {
 #if defined(NKENTSEU_WINDOWING_WAYLAND) && NKENTSEU_OPENGL_HAS_WAYLAND_EGL
 			if (mData.eglNativeWindow) {
 				// Retire la reference cote fenetre AVANT de detruire l'objet :
-			// un configure recu ensuite utiliserait un pointeur pendant.
-			NkWaylandClearEglWindow(mData.eglNativeWindow);
-			wl_egl_window_destroy(static_cast<wl_egl_window *>(mData.eglNativeWindow));
+				// un configure recu ensuite utiliserait un pointeur pendant.
+				NkWaylandClearEglWindow(mData.eglNativeWindow);
+				wl_egl_window_destroy(static_cast<wl_egl_window *>(mData.eglNativeWindow));
 				mData.eglNativeWindow = nullptr;
 			}
 #endif
@@ -1788,10 +1792,12 @@ namespace nkentseu {
 						logger.Infof("[NkGL grille] %u teintes distinctes sur 64 points, luminosite max %u/765\n",
 									 distinctes, plusClair);
 					}
+
 					struct Point {
 							const char *name;
 							int x, y;
 					};
+
 					const Point pts[] = {
 						{"centre", w / 2, h / 2},
 						{"bas-gauche", mx, my}, // origine GL = bas-gauche
@@ -1804,8 +1810,8 @@ namespace nkentseu {
 					for (const Point &p : pts) {
 						unsigned char px[4] = {0, 0, 0, 0};
 						glReadPixels(p.x, p.y, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, px);
-						n += nkentseu::NkSnprintf(line + n, sizeof(line) - (size_t)n, " %s=%02X%02X%02X/%02X", p.name, px[0],
-										   px[1], px[2], px[3]);
+						n += nkentseu::NkSnprintf(line + n, sizeof(line) - (size_t)n, " %s=%02X%02X%02X/%02X", p.name,
+												  px[0], px[1], px[2], px[3]);
 					}
 					logger.Infof("%s\n", line);
 				}

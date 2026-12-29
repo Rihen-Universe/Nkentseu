@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkCanvasApp.cpp — la boucle, et rien d'autre
 //
@@ -41,6 +43,7 @@
 #include "NKWindow/Platform/Android/NkAndroidWindow.h"
 #include <sys/system_properties.h> // (06/12/2026) la contre-epreuve sur l'appareil
 struct android_app;
+
 namespace nkentseu {
 	extern android_app *nk_android_global_app;
 }
@@ -65,14 +68,16 @@ namespace nkentseu {
 		}
 
 		// (16/12/2026) --toucher=S,X,Y : UN TOUCHER JOUE PAR L'APPLICATION ELLE-MEME, S secondes apres
-		// l'ouverture, en (X, Y) de 0 a 1 dans la fenetre, leve 0,12 s plus tard. Repetable (16 au plus). Il entre par la
-		// file d'evenements, comme un vrai doigt. Pour les bancs sans main ni outil exterieur : le simulateur d'iPhone de
-		// GitHub, ou aucune commande d'Apple ne touche l'ecran. Contre-epreuve : NK_CANVAS_MUTATION=toucher_ignore.
+		// l'ouverture, en (X, Y) de 0 a 1 dans la fenetre, leve 0,12 s plus tard. Repetable (16 au plus). Il entre par
+		// la file d'evenements, comme un vrai doigt. Pour les bancs sans main ni outil exterieur : le simulateur
+		// d'iPhone de GitHub, ou aucune commande d'Apple ne touche l'ecran. Contre-epreuve :
+		// NK_CANVAS_MUTATION=toucher_ignore.
 		namespace {
 			struct NkPlayedTouch {
 					float32 second = 0.f, x = 0.f, y = 0.f;
 					bool pose = false, lifted = false;
 			};
+
 			constexpr uint32 kMaxPlayedTouches = 16u;
 			NkPlayedTouch gPlayedTouches[kMaxPlayedTouches];
 			uint32 gPlayedTouchCount = 0u;
@@ -83,7 +88,8 @@ namespace nkentseu {
 				uint32 k = 0u;
 				while (k < 3u && remains.Size() > 0) {
 					const int32 comma = remains.Find(",");
-					v[k++] = (comma >= 0 ? NkString(remains.SubStr(0, static_cast<uint32>(comma))) : remains).ToFloat32();
+					v[k++] =
+						(comma >= 0 ? NkString(remains.SubStr(0, static_cast<uint32>(comma))) : remains).ToFloat32();
 					remains = comma >= 0 ? NkString(remains.SubStr(static_cast<uint32>(comma) + 1u)) : NkString();
 				}
 				if (k != 3u || v[0] < 0.f || v[1] < 0.f || v[1] > 1.f || v[2] < 0.f || v[2] > 1.f ||
@@ -136,7 +142,6 @@ namespace nkentseu {
 		// Execute — l'ordre des etapes est le livrable, pas un detail
 		// =====================================================================
 		int NkCanvasApp::Execute(const NkEntryState &state) {
-
 			// -- 0. AVANT TOUTE FENETRE ----------------------------------
 			// Un banc, une aide, une conversion de fichier : tout ce qui peut
 			// repondre sans ecran repond ici, et le programme s'arrete. C'est
@@ -161,7 +166,9 @@ namespace nkentseu {
 					mCaptureFrame = NkString(a.SubStr(16)).ToInt32();
 				} else if (a.StartsWith("--toucher=")) {
 					if (!ReadPlayedTouch(NkString(a.SubStr(10)))) {
-						logger.Warnf("[nkcanvasapp] %s ignoree : forme attendue SECONDES,X,Y (X et Y de 0 a 1 ; 16 au plus)\n", a.CStr());
+						logger.Warnf(
+							"[nkcanvasapp] %s ignoree : forme attendue SECONDES,X,Y (X et Y de 0 a 1 ; 16 au plus)\n",
+							a.CStr());
 					}
 				} else if (a.StartsWith("--lissage=")) {
 					// (03/12/2026) --lissage=N : 0 coupe, 2/4/8 echantillons (Config().lissage)
@@ -186,7 +193,8 @@ namespace nkentseu {
 					int32 k = 0;
 					while (k < 4 && remains.Size() > 0) {
 						const int32 comma = remains.Find(",");
-						const NkString piece = comma >= 0 ? NkString(remains.SubStr(0, static_cast<uint32>(comma))) : remains;
+						const NkString piece =
+							comma >= 0 ? NkString(remains.SubStr(0, static_cast<uint32>(comma))) : remains;
 						v[k++] = piece.ToFloat32();
 						remains = comma >= 0 ? NkString(remains.SubStr(static_cast<uint32>(comma) + 1)) : NkString();
 					}
@@ -270,7 +278,7 @@ namespace nkentseu {
 			// rend a pleine vitesse dans une surface que le compositeur
 			// n'affiche plus, et pas une seule erreur n'est emise. C'est le
 			// defaut que la moitie des applications du depot portent encore.
-#if defined(NKENTSEU_PLATFORM_ANDROID) || defined(__ANDROID__) || defined(NKENTSEU_PLATFORM_HARMONYOS) || \
+#if defined(NKENTSEU_PLATFORM_ANDROID) || defined(__ANDROID__) || defined(NKENTSEU_PLATFORM_HARMONYOS) ||              \
 	defined(NKENTSEU_PLATFORM_IOS)
 			events.AddEventCallback<NkWindowHiddenEvent>([this](NkWindowHiddenEvent *) {
 				mSurfaceAlive = false;
@@ -298,8 +306,8 @@ namespace nkentseu {
 					const math::NkVec2u t = mWindow.GetSize();
 					if (t.x > 0 && t.y > 0 && (t.x != mLastWidth || t.y != mLastHeight)) {
 						(void)mTarget->OnResize(t.x, t.y);
-						logger.Info("[nkcanvasapp] surface revenue a {0}x{1} (avant {2}x{3}) : cible redimensionnee", t.x,
-									t.y, mLastWidth, mLastHeight);
+						logger.Info("[nkcanvasapp] surface revenue a {0}x{1} (avant {2}x{3}) : cible redimensionnee",
+									t.x, t.y, mLastWidth, mLastHeight);
 					}
 				}
 				// La taille a pu changer pendant l'absence : on force le
@@ -410,7 +418,8 @@ namespace nkentseu {
 			}
 			mWindow.Close();
 #if defined(NKENTSEU_PLATFORM_ANDROID) || defined(__ANDROID__)
-			// (07/11, 1.5.8) la boucle est finie : l'activite doit l'etre aussi, sinon elle reste au premier plan, figee (retour sans effet).
+			// (07/11, 1.5.8) la boucle est finie : l'activite doit l'etre aussi, sinon elle reste au premier plan,
+			// figee (retour sans effet).
 			(void)NkAndroidFinishActivity(nk_android_global_app);
 #endif
 			return exitCode;
@@ -434,7 +443,6 @@ namespace nkentseu {
 		// qu'il mesure Vulkan alors qu'il mesure OpenGL. C'est arrive.
 		// =====================================================================
 		NkGraphicsApi NkCanvasApp::ResolveBackend(const NkVector<NkString> &args) const {
-
 			auto fromText = [](const char *t) -> NkGraphicsApi {
 				if (t == nullptr) {
 					return NkGraphicsApi::NK_GraphicsApi_None;
@@ -497,8 +505,7 @@ namespace nkentseu {
 
 			// -- 3. Defaut de l'application ------------------------------
 			if (mConfig.backend != NkGraphicsApi::NK_GraphicsApi_None) {
-				logger.Info("[nkcanvasapp] backend impose par l'application = {0}",
-							NkGraphicsApiName(mConfig.backend));
+				logger.Info("[nkcanvasapp] backend impose par l'application = {0}", NkGraphicsApiName(mConfig.backend));
 				return mConfig.backend;
 			}
 
@@ -511,7 +518,7 @@ namespace nkentseu {
 			// (16/12/2026) iOS = METAL, et lui seul : NKCanvas.jenga y exclut OpenGL et Vulkan. Le defaut
 			// etait OPENGLES, comme Android : un dorsal qui n'est pas dans le binaire, donc aucune fenetre.
 			const NkGraphicsApi defaultValue = NkGraphicsApi::NK_GraphicsApi_Metal;
-#elif defined(NKENTSEU_PLATFORM_ANDROID) || defined(__ANDROID__) || defined(NKENTSEU_PLATFORM_HARMONYOS) || \
+#elif defined(NKENTSEU_PLATFORM_ANDROID) || defined(__ANDROID__) || defined(NKENTSEU_PLATFORM_HARMONYOS) ||            \
 	defined(NKENTSEU_ENABLE_EMSCRIPTEN)
 			const NkGraphicsApi defaultValue = NkGraphicsApi::NK_GraphicsApi_OpenGLES;
 #elif defined(NKENTSEU_PLATFORM_MACOS)
@@ -602,8 +609,9 @@ namespace nkentseu {
 				} else if (card[0] >= '0' && card[0] <= '9') {
 					desc.gpu.adapterIndex = v.ToInt32();
 				} else {
-					logger.Warn("[nkcanvasapp] NK_GPU={0} inconnu (integree, performance ou un numero) : carte par defaut",
-								card);
+					logger.Warn(
+						"[nkcanvasapp] NK_GPU={0} inconnu (integree, performance ou un numero) : carte par defaut",
+						card);
 					return;
 				}
 				logger.Info("[nkcanvasapp] carte demandee par NK_GPU={0}", card);
@@ -713,11 +721,13 @@ namespace nkentseu {
 			mRequestedBackend = mResolvedBackend;
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
 			// (04/12/2026) LE REPLI D'UN JEU LIVRE (Config().backendFallback, pose par le joueur
-			// d'Unkeny) : apres le dorsal demande, DX11, OpenGL puis le logiciel. Le premier qui s'initialise est retenu ;
-			// chaque dorsal ecarte l'est dans le journal (boucle ci-dessous), et le repli lui-meme aussi, plus bas.
+			// d'Unkeny) : apres le dorsal demande, DX11, OpenGL puis le logiciel. Le premier qui s'initialise est
+			// retenu ; chaque dorsal ecarte l'est dans le journal (boucle ci-dessous), et le repli lui-meme aussi, plus
+			// bas.
 			if (mConfig.backendFallback) {
-				const NkGraphicsApi fallback[3] = {NkGraphicsApi::NK_GraphicsApi_DX11, NkGraphicsApi::NK_GraphicsApi_OpenGL,
-												NkGraphicsApi::NK_GraphicsApi_Software};
+				const NkGraphicsApi fallback[3] = {NkGraphicsApi::NK_GraphicsApi_DX11,
+												   NkGraphicsApi::NK_GraphicsApi_OpenGL,
+												   NkGraphicsApi::NK_GraphicsApi_Software};
 				for (uint32 k = 0; k < 3u; ++k) {
 					if (fallback[k] != mResolvedBackend)
 						attempts.PushBack(fallback[k]);
@@ -765,29 +775,35 @@ namespace nkentseu {
 			}
 #if defined(NKENTSEU_PLATFORM_WINDOWS)
 			if (mConfig.backendFallback && desc.api != mResolvedBackend)
-				logger.Warn("[nkcanvasapp] REPLI DE DORSAL : {0} demande, refuse sur cette machine (voir la ligne du dorsal "
-							"ci-dessus) ; {1} retenu a sa place",
-							NkGraphicsApiName(mResolvedBackend), NkGraphicsApiName(desc.api));
+				logger.Warn(
+					"[nkcanvasapp] REPLI DE DORSAL : {0} demande, refuse sur cette machine (voir la ligne du dorsal "
+					"ci-dessus) ; {1} retenu a sa place",
+					NkGraphicsApiName(mResolvedBackend), NkGraphicsApiName(desc.api));
 #endif
 			mResolvedBackend = desc.api;
 #if defined(NKENTSEU_PLATFORM_MACOS)
 			if (mDefaultBackend)
-				logger.Info("[nkcanvasapp] ordre macOS Vulkan -> Metal -> OpenGL -> logiciel : {0} retenu ; ecartes : {1}",
-							NkGraphicsApiName(desc.api), ecartes.Size() > 0 ? ecartes.CStr() : "aucun");
+				logger.Info(
+					"[nkcanvasapp] ordre macOS Vulkan -> Metal -> OpenGL -> logiciel : {0} retenu ; ecartes : {1}",
+					NkGraphicsApiName(desc.api), ecartes.Size() > 0 ? ecartes.CStr() : "aucun");
 #endif
 
 			// Le backend RETENU, pas celui demande : quand les deux different,
 			// c'est la seule ligne qui permet de le savoir.
-			logger.Info("[nkcanvasapp] {0} — backend graphique retenu = {1}", mConfig.title, NkGraphicsApiName(desc.api));
+			logger.Info("[nkcanvasapp] {0} — backend graphique retenu = {1}", mConfig.title,
+						NkGraphicsApiName(desc.api));
 			// (03/12/2026) Ce que la fenetre a VRAIMENT obtenu (le meme nombre : DX11 rend sa cible
 			// telle quelle, OpenGL lit GL_SAMPLES ; -1 : un dorsal sans MSAA dans NKCanvas).
 			{
 				NkIGraphicsContext *ctx = mTarget->GetContext();
-				const int32 r = ctx != nullptr ? ctx->ChangeSamples(mSmoothing >= 2 ? static_cast<uint32>(mSmoothing) : 1u) : -1;
+				const int32 r =
+					ctx != nullptr ? ctx->ChangeSamples(mSmoothing >= 2 ? static_cast<uint32>(mSmoothing) : 1u) : -1;
 				mSamples = r >= 1 ? r : 1;
 				logger.Info("[nkcanvasapp] lissage {0} : MSAA x{1} obtenu sur {2}{3}", mSmoothing, mSamples,
 							NkGraphicsApiName(desc.api),
-							(mSmoothing >= 2 && mSamples < 2) ? " (ce dorsal n'en a pas : seule la frange des traits lisse)" : "");
+							(mSmoothing >= 2 && mSamples < 2)
+								? " (ce dorsal n'en a pas : seule la frange des traits lisse)"
+								: "");
 			}
 			return true;
 		}
@@ -812,7 +828,8 @@ namespace nkentseu {
 		}
 
 		// (03/12/2026) Le texte coupe que le dorsal d'interface applique. La contre-epreuve des bancs
-		// (NK_LISSAGE_MUTATION=texte-ignore) le lit sans le transmettre : un banc qui reste vert sous elle ne prouve rien.
+		// (NK_LISSAGE_MUTATION=texte-ignore) le lit sans le transmettre : un banc qui reste vert sous elle ne prouve
+		// rien.
 		bool NkCanvasApp::TextSmoothingOffForBackend() const noexcept {
 			if (!mTextSmoothingOff)
 				return false;
@@ -836,7 +853,8 @@ namespace nkentseu {
 			if (r >= 1)
 				mSamples = r;
 			logger.Info("[nkcanvasapp] lissage change en {0} : MSAA x{1}{2}", l, mSamples,
-						immediately ? "" : " (le MSAA de ce dorsal ne change qu'au prochain demarrage ; la frange suit)");
+						immediately ? ""
+									: " (le MSAA de ce dorsal ne change qu'au prochain demarrage ; la frange suit)");
 			return immediately;
 		}
 
@@ -854,8 +872,9 @@ namespace nkentseu {
 		void NkCanvasApp::ResumeAfterLoss() {
 			static constexpr int32 LOSSES_MAX = 3;
 			++mDeviceLosses;
-			logger.Error("[nkcanvasapp] peripherique graphique perdu (perte {0} sur {1} admises) : recreation de la cible",
-						 mDeviceLosses, LOSSES_MAX);
+			logger.Error(
+				"[nkcanvasapp] peripherique graphique perdu (perte {0} sur {1} admises) : recreation de la cible",
+				mDeviceLosses, LOSSES_MAX);
 			OnDeviceLost();
 			auto &alloc = memory::NkGetDefaultAllocator();
 			if (mTarget != nullptr) {

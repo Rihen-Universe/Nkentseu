@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkUICanvasBackend.cpp — Backend NKUI -> NkRenderer2D (NKCanvas)
 // =============================================================================
@@ -129,7 +131,8 @@ namespace nkentseu {
 					const nkui::NkUIDrawCmd &dc = dl.cmds[ci];
 					if (dc.idxCount == 0u)
 						continue;
-					if (dc.type == nkui::NkUIDrawCmdType::NK_UIDrawCmdType_Clip_Rect || dc.type == nkui::NkUIDrawCmdType::NK_UIDrawCmdType_Set_Font)
+					if (dc.type == nkui::NkUIDrawCmdType::NK_UIDrawCmdType_Clip_Rect ||
+						dc.type == nkui::NkUIDrawCmdType::NK_UIDrawCmdType_Set_Font)
 						continue; // non geometriques
 
 					// Clip (clamp au framebuffer). clipRect "infini" (1e9) -> pas de clip.

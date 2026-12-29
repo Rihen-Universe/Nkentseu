@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 /**
  * @file NkCanvasText.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
@@ -46,6 +48,9 @@
 // =============================================================================
 #pragma once
 
+#ifndef __NKENTSEU_NKCANVAS_NKCANVASTEXT_H__
+#define __NKENTSEU_NKCANVAS_NKCANVASTEXT_H__
+
 #include "NKGui/Core/NkGuiContext.h"
 #include "NKGui/Core/NkGuiFont.h"
 
@@ -88,7 +93,7 @@ namespace nkentseu {
 		 * @param maxWidth La largeur au-delà de laquelle le texte est tronqué ; négative (défaut) : pas de limite.
 		 */
 		inline void NkDrawText(nkgui::NkGuiDrawList &dl, nkgui::NkGuiFont *f, float32 x, float32 topY, const char *s,
-							const nkgui::NkColor &c, float32 maxWidth = -1.f) noexcept {
+							   const nkgui::NkColor &c, float32 maxWidth = -1.f) noexcept {
 			if (f != nullptr && f->Face() != nullptr && s != nullptr) {
 				dl.AddText(f->Face(), f->TexId(), math::NkVec2f(x, topY + f->Ascent()), s, c, maxWidth);
 			}
@@ -105,7 +110,7 @@ namespace nkentseu {
 		 * @param c La couleur du texte.
 		 */
 		inline void NkTextCentered(nkgui::NkGuiDrawList &dl, nkgui::NkGuiFont *f, float32 cx, float32 topY,
-								  const char *s, const nkgui::NkColor &c) noexcept {
+								   const char *s, const nkgui::NkColor &c) noexcept {
 			NkDrawText(dl, f, cx - NkTextWidth(f, s) * 0.5f, topY, s, c);
 		}
 
@@ -127,7 +132,7 @@ namespace nkentseu {
 		 * @param size La hauteur de ligne voulue, en pixels ; nulle ou négative, rien n'est écrit.
 		 */
 		inline void NkTextCenteredSize(nkgui::NkGuiDrawList &dl, nkgui::NkGuiFont *f, float32 cx, float32 topY,
-										const char *s, const nkgui::NkColor &c, float32 size) noexcept {
+									   const char *s, const nkgui::NkColor &c, float32 size) noexcept {
 			if (f == nullptr || f->Face() == nullptr || s == nullptr || size <= 0.f) {
 				return;
 			}
@@ -148,7 +153,7 @@ namespace nkentseu {
 		 * @param c La couleur du texte.
 		 */
 		inline void NkTextRightAligned(nkgui::NkGuiDrawList &dl, nkgui::NkGuiFont *f, float32 right, float32 topY,
-								   const char *s, const nkgui::NkColor &c) noexcept {
+									   const char *s, const nkgui::NkColor &c) noexcept {
 			NkDrawText(dl, f, right - NkTextWidth(f, s), topY, s, c);
 		}
 
@@ -163,8 +168,8 @@ namespace nkentseu {
 		 * @param s Le texte ; il n'est pas tronqué s'il dépasse la boîte.
 		 * @param c La couleur du texte.
 		 */
-		inline void NkTextInBox(nkgui::NkGuiDrawList &dl, nkgui::NkGuiFont *f, const nkgui::NkRect &box,
-									 const char *s, const nkgui::NkColor &c) noexcept {
+		inline void NkTextInBox(nkgui::NkGuiDrawList &dl, nkgui::NkGuiFont *f, const nkgui::NkRect &box, const char *s,
+								const nkgui::NkColor &c) noexcept {
 			if (f == nullptr || f->Face() == nullptr) {
 				return;
 			}
@@ -174,3 +179,5 @@ namespace nkentseu {
 
 	} // namespace renderer
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKCANVAS_NKCANVASTEXT_H__
