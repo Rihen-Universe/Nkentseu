@@ -56,6 +56,7 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `math::NkProjectedGrid::retraitAbandonne` | `math::NkProjectedGrid::pullbackDropped` | field |
 | `math::NkProjectedGrid::retraitApplique` | `math::NkProjectedGrid::pullbackApplied` | field |
 | `math::NkProjectedGrid::retraitT` | `math::NkProjectedGrid::pullbackT` | field |
+| `math::NkProjectedGrid::rogneHorizon` | `math::NkProjectedGrid::clipHorizon` | field |
 | `math::NkProjectedGridParams::retraitEgares` | `math::NkProjectedGridParams::pullbackStray` | field |
 | `math::NkProjectedGridParams::retraitMarge` | `math::NkProjectedGridParams::pullbackMargin` | field |
 | `math::NkSplashParams::exponentLibre` | `math::NkSplashParams::freeExponent` | field |

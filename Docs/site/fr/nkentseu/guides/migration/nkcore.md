@@ -112,9 +112,14 @@ Le guide complet et la méthode : [Passer aux noms anglais](@/guides/migration-n
 | `NkSortieFixerTampon` | `NkOutputSetBufferSize` | fonction |
 | `signalinterface::NkEtat` | `signalinterface::NkSignalState` | fonction |
 | `signalinterface::NkInstantsSources` | `signalinterface::NkSourceInstants` | fonction |
+| `NkEnumText::Contient` | `NkEnumText::Contains` | méthode |
+| `NkEnumText::Egal` | `NkEnumText::Equals` | méthode |
+| `NkEnumText::mLongueur` | `NkEnumText::mLength` | champ |
+| `NkEnumText::mTexte` | `NkEnumText::mText` | champ |
 | `signalinterface::NkEtatSignalInterface::compte` | `signalinterface::NkInterfaceSignalState::count` | champ |
 | `signalinterface::NkEtatSignalInterface::donnee` | `signalinterface::NkInterfaceSignalState::userData` | champ |
 | `signalinterface::NkEtatSignalInterface::rappel` | `signalinterface::NkInterfaceSignalState::callback` | champ |
+| `NkEnumText::CAPACITE` | `NkEnumText::CAPACITY` | variable |
 | `NK_A_INTRINSEQUE` | `NK_HAS_INTRINSIC` | macro |
 
 ## Les en-têtes renommés

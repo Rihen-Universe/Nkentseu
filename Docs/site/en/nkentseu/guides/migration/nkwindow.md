@@ -27,6 +27,7 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `NkSessionRouvrir` | `NkSessionReopen` | enum |
 | `NkWebView::Etat` | `NkWebView::State` | enum |
 | `NkWindow::NkSourisBanc` | `NkWindow::NkBenchMouse` | enum |
+| `NkRappelImageChargement` | `NkLoadingFrameCallback` | type alias |
 | `NkRegleSurface` | `NkSurfaceRule` | type alias |
 | `NkSession::Rappel` | `NkSession::Callback` | type alias |
 | `NkContextHint::NK_CONTEXT_HINT_ALPHA_BITS` | `NkContextHint::NK_ContextHint_Alpha_Bits` | enum value |
@@ -49,14 +50,14 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `NkContextProfile::NK_CONTEXT_PROFILE_ANY` | `NkContextProfile::NK_ContextProfile_Any` | enum value |
 | `NkContextProfile::NK_CONTEXT_PROFILE_COMPATIBILITY` | `NkContextProfile::NK_ContextProfile_Compatibility` | enum value |
 | `NkContextProfile::NK_CONTEXT_PROFILE_CORE` | `NkContextProfile::NK_ContextProfile_Core` | enum value |
-| `NkContextProfile::NK_CONTEXT_PROFILE_ES` | `NkContextProfile::NK_ContextProfile_Es` | enum value |
+| `NkContextProfile::NK_CONTEXT_PROFILE_ES` | `NkContextProfile::NK_ContextProfile_ES` | enum value |
 | `NkPixelFormat::NK_PIXEL_B8G8R8A8_SRGB` | `NkPixelFormat::NK_PixelFormat_B8G8R8A8_SRGB` | enum value |
 | `NkPixelFormat::NK_PIXEL_B8G8R8A8_UNORM` | `NkPixelFormat::NK_PixelFormat_B8G8R8A8_Unorm` | enum value |
 | `NkPixelFormat::NK_PIXEL_BGRA8` | `NkPixelFormat::NK_PixelFormat_BGRA8` | enum value |
 | `NkPixelFormat::NK_PIXEL_D24_UNORM_S8_UINT` | `NkPixelFormat::NK_PixelFormat_D24_Unorm_S8_Uint` | enum value |
 | `NkPixelFormat::NK_PIXEL_D32_FLOAT` | `NkPixelFormat::NK_PixelFormat_D32_Float` | enum value |
 | `NkPixelFormat::NK_PIXEL_FORMAT_MAX` | `NkPixelFormat::NK_PixelFormat_Max` | enum value |
-| `NkPixelFormat::NK_PIXEL_MJPEG` | `NkPixelFormat::NK_PixelFormat_Mjpeg` | enum value |
+| `NkPixelFormat::NK_PIXEL_MJPEG` | `NkPixelFormat::NK_PixelFormat_MJPEG` | enum value |
 | `NkPixelFormat::NK_PIXEL_NV12` | `NkPixelFormat::NK_PixelFormat_NV12` | enum value |
 | `NkPixelFormat::NK_PIXEL_R16G16B16A16_FLOAT` | `NkPixelFormat::NK_PixelFormat_R16G16B16A16_Float` | enum value |
 | `NkPixelFormat::NK_PIXEL_R8G8B8A8_SRGB` | `NkPixelFormat::NK_PixelFormat_R8G8B8A8_SRGB` | enum value |
@@ -184,6 +185,8 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `NkPlaceRendreGenerique` | `NkPlaceReturnGeneric` | function |
 | `NkPlaceRetenirGenerique` | `NkPlaceRetainGeneric` | function |
 | `NkPlantageVigie` | `NkCrashSentinel` | function |
+| `NkPomperSysteme` | `NkPumpSystemEvents` | function |
+| `NkPoserRappelImageChargement` | `NkSetLoadingFrameCallback` | function |
 | `NkPoserRegleSurface` | `NkSetSurfaceRule` | function |
 | `NkSurfaceReduiteEtat` | `NkReducedSurfaceState` | function |
 | `NkUIKitPoserArrierePlan` | `NkUIKitSetBackground` | function |
@@ -341,6 +344,7 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | Former path | New path |
 |---|---|
 | `Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantage.h` | `Kernel/Runtime/NKWindow/src/NKWindow/Core/NkCrash.h` |
+| `Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPompeSysteme.h` | `Kernel/Runtime/NKWindow/src/NKWindow/Core/NkSystemPump.h` |
 | `Kernel/Runtime/NKWindow/src/NKWindow/Core/NkSurfaceReduite.h` | `Kernel/Runtime/NKWindow/src/NKWindow/Core/NkReducedSurface.h` |
 | `Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowIdentite.h` | `Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowIdentity.h` |
 | `Kernel/Runtime/NKWindow/src/NKWindow/Platform/Cocoa/NkCocoaBarreTitre.h` | `Kernel/Runtime/NKWindow/src/NKWindow/Platform/Cocoa/NkCocoaTitleBar.h` |

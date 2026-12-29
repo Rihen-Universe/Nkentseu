@@ -14,6 +14,10 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 
 | Former name | New name | Kind |
 |---|---|---|
+| `NkVkDescSet::Lien` | `NkVkDescSet::Link` | struct |
+| `NkVulkanDevice::NkVkEnvoiDiffere` | `NkVulkanDevice::NkVkDeferredSubmit` | struct |
+| `NkVulkanDevice::NkVkTransitLibre` | `NkVulkanDevice::NkVkFreeTransit` | struct |
+| `NkIDevice::NkErreurPeripherique` | `NkIDevice::NkDeviceError` | enum |
 | `GizmoAxis::None` | `GizmoAxis::NK_GizmoAxis_None` | enum value |
 | `GizmoAxis::X` | `GizmoAxis::NK_GizmoAxis_X` | enum value |
 | `GizmoAxis::XY` | `GizmoAxis::NK_GizmoAxis_XY` | enum value |
@@ -185,10 +189,10 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `NkGpuVendor::NK_MICROSOFT` | `NkGpuVendor::NK_GpuVendor_Microsoft` | enum value |
 | `NkGpuVendor::NK_NVIDIA` | `NkGpuVendor::NK_GpuVendor_Nvidia` | enum value |
 | `NkGpuVendor::NK_QUALCOMM` | `NkGpuVendor::NK_GpuVendor_Qualcomm` | enum value |
-| `NkIDevice::NkErreurPeripherique::NK_AUCUNE` | `NkIDevice::NkErreurPeripherique::NK_ErreurPeripherique_Aucune` | enum value |
-| `NkIDevice::NkErreurPeripherique::NK_MEMOIRE_EPUISEE` | `NkIDevice::NkErreurPeripherique::NK_ErreurPeripherique_Memoire_Epuisee` | enum value |
-| `NkIDevice::NkErreurPeripherique::NK_PERIPHERIQUE_PERDU` | `NkIDevice::NkErreurPeripherique::NK_ErreurPeripherique_Peripherique_Perdu` | enum value |
-| `NkIDevice::NkErreurPeripherique::NK_SOUMISSION_REFUSEE` | `NkIDevice::NkErreurPeripherique::NK_ErreurPeripherique_Soumission_Refusee` | enum value |
+| `NkIDevice::NkErreurPeripherique::NK_AUCUNE` | `NkIDevice::NkDeviceError::NK_DeviceError_None` | enum value |
+| `NkIDevice::NkErreurPeripherique::NK_MEMOIRE_EPUISEE` | `NkIDevice::NkDeviceError::NK_DeviceError_Out_Of_Memory` | enum value |
+| `NkIDevice::NkErreurPeripherique::NK_PERIPHERIQUE_PERDU` | `NkIDevice::NkDeviceError::NK_DeviceError_Device_Lost` | enum value |
+| `NkIDevice::NkErreurPeripherique::NK_SOUMISSION_REFUSEE` | `NkIDevice::NkDeviceError::NK_DeviceError_Submit_Refused` | enum value |
 | `NkIndexFormat::NK_UINT16` | `NkIndexFormat::NK_IndexFormat_Uint16` | enum value |
 | `NkIndexFormat::NK_UINT32` | `NkIndexFormat::NK_IndexFormat_Uint32` | enum value |
 | `NkLoadOp::NK_CLEAR` | `NkLoadOp::NK_LoadOp_Clear` | enum value |
@@ -296,3 +300,141 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `swbridge::AttrSemantic::POSITION` | `swbridge::AttrSemantic::NK_AttrSemantic_Position` | enum value |
 | `swbridge::AttrSemantic::TANGENT` | `swbridge::AttrSemantic::NK_AttrSemantic_Tangent` | enum value |
 | `swbridge::AttrSemantic::UV` | `swbridge::AttrSemantic::NK_AttrSemantic_UV` | enum value |
+| `NkGLAppleCreerContexte` | `NkGLAppleCreateContext` | function |
+| `NkGLAppleDetruire` | `NkGLAppleDestroy` | function |
+| `NkGLAppleMettreAJour` | `NkGLAppleUpdate` | function |
+| `NkGLCompat41Refus` | `NkGLCompat41Refused` | function |
+| `NkGlslBureauVersEs` | `NkGlslDesktopToEs` | function |
+| `NkGlslEsDepasseLeContexte` | `NkGlslEsExceedsContext` | function |
+| `NkGlslEsRameneAuContexte` | `NkGlslEsClampToContext` | function |
+| `NkGlslEstDeBureau` | `NkGlslIsDesktop` | function |
+| `NkGlslVersionEsPourContexte` | `NkGlslEsVersionForContext` | function |
+| `NkRhiBancEffacement` | `NkRhiClearBench` | function |
+| `NkRhiBancErreurs` | `NkRhiErrorBench` | function |
+| `NkRhiBancLiaisons` | `NkRhiBindingBench` | function |
+| `NkRhiEffacementMutation` | `NkRhiClearMutation` | function |
+| `NkRhiGlPerteSimulee` | `NkRhiGlSimulatedLoss` | function |
+| `NkRhiLiaisonsMutation` | `NkRhiBindingMutation` | function |
+| `NkRhiObjetsVivants` | `NkRhiLiveObjects` | function |
+| `NkRhiRetoursLus` | `NkRhiReadbackLogging` | function |
+| `NkRhiSoumissionMutation` | `NkRhiSubmitMutation` | function |
+| `NkDirectX11CommandBuffer::LibererVuesEffacement` | `NkDirectX11CommandBuffer::ReleaseClearViews` | method |
+| `NkDirectX11Device::BancSimulerRetour` | `NkDirectX11Device::BenchSimulateReadback` | method |
+| `NkDirectX11Device::ChronoLiberer` | `NkDirectX11Device::ChronoRelease` | method |
+| `NkDirectX11Device::ChronoRecolter` | `NkDirectX11Device::ChronoCollect` | method |
+| `NkDirectX11Device::Dx11ChronoEcrire` | `NkDirectX11Device::Dx11ChronoWrite` | method |
+| `NkDirectX11Device::LiaisonsOrphelines` | `NkDirectX11Device::OrphanBindings` | method |
+| `NkDirectX11Device::NoterLiaisonOrpheline` | `NkDirectX11Device::RecordOrphanBinding` | method |
+| `NkDirectX11Device::ObjetsVivants` | `NkDirectX11Device::LiveObjects` | method |
+| `NkDirectX11Device::SonderFond` | `NkDirectX11Device::ProbeBackground` | method |
+| `NkDirectX11Device::VerifierFramebuffer` | `NkDirectX11Device::CheckFramebuffer` | method |
+| `NkDirectX11Device::VerifierJeu` | `NkDirectX11Device::CheckSet` | method |
+| `NkDirectX11Device::VerifierRetrait` | `NkDirectX11Device::CheckRemoval` | method |
+| `NkDirectX12Device::BancSimulerRetour` | `NkDirectX12Device::BenchSimulateReadback` | method |
+| `NkDirectX12Device::CbvBufferLie` | `NkDirectX12Device::CbvBoundBuffer` | method |
+| `NkDirectX12Device::ChronoRecolter` | `NkDirectX12Device::ChronoCollect` | method |
+| `NkDirectX12Device::Dx12ChronoEcrire` | `NkDirectX12Device::Dx12ChronoWrite` | method |
+| `NkDirectX12Device::Dx12ChronoResoudre` | `NkDirectX12Device::Dx12ChronoResolve` | method |
+| `NkDirectX12Device::EmplacementEffacementCPU` | `NkDirectX12Device::ClearSlotCPU` | method |
+| `NkDirectX12Device::FramebufferUtilisable` | `NkDirectX12Device::FramebufferUsable` | method |
+| `NkDirectX12Device::LiaisonOrpheline` | `NkDirectX12Device::OrphanBinding` | method |
+| `NkDirectX12Device::LiaisonsOrphelines` | `NkDirectX12Device::OrphanBindings` | method |
+| `NkDirectX12Device::ObjetsVivants` | `NkDirectX12Device::LiveObjects` | method |
+| `NkDirectX12Device::SrvBufferLie` | `NkDirectX12Device::SrvBoundBuffer` | method |
+| `NkDirectX12Device::SrvTextureLiee` | `NkDirectX12Device::SrvBoundTexture` | method |
+| `NkDirectX12Device::UavBufferLie` | `NkDirectX12Device::UavBoundBuffer` | method |
+| `NkDirectX12Device::UavTextureLiee` | `NkDirectX12Device::UavBoundTexture` | method |
+| `NkDirectX12Device::VerifierRetrait` | `NkDirectX12Device::CheckRemoval` | method |
+| `NkIDevice::GetErreurPeripherique` | `NkIDevice::GetDeviceError` | method |
+| `NkIDevice::GetErreurPeripheriqueTexte` | `NkIDevice::GetDeviceErrorText` | method |
+| `NkIDevice::NomErreurPeripherique` | `NkIDevice::DeviceErrorName` | method |
+| `NkIDevice::NoterErreurPeripherique` | `NkIDevice::RecordDeviceError` | method |
+| `NkVulkanDevice::AdresseTamponRT` | `NkVulkanDevice::BufferAddressRT` | method |
+| `NkVulkanDevice::BancSimulerRetour` | `NkVulkanDevice::BenchSimulateReadback` | method |
+| `NkVulkanDevice::CarteAExtensionsRT` | `NkVulkanDevice::AdapterHasRTExtensions` | method |
+| `NkVulkanDevice::ChargerFonctionsRT` | `NkVulkanDevice::LoadRTFunctions` | method |
+| `NkVulkanDevice::ChronoRecolter` | `NkVulkanDevice::ChronoCollect` | method |
+| `NkVulkanDevice::ConstruireAS` | `NkVulkanDevice::BuildAS` | method |
+| `NkVulkanDevice::CreerTamponRT` | `NkVulkanDevice::CreateBufferRT` | method |
+| `NkVulkanDevice::DetruireAccels` | `NkVulkanDevice::DestroyAccels` | method |
+| `NkVulkanDevice::DetruireTamponRT` | `NkVulkanDevice::DestroyBufferRT` | method |
+| `NkVulkanDevice::EnvoisDifferesRecolter` | `NkVulkanDevice::CollectDeferredSubmits` | method |
+| `NkVulkanDevice::FramebufferUtilisable` | `NkVulkanDevice::FramebufferUsable` | method |
+| `NkVulkanDevice::JeuUtilisable` | `NkVulkanDevice::SetUsable` | method |
+| `NkVulkanDevice::LiaisonsOrphelines` | `NkVulkanDevice::OrphanBindings` | method |
+| `NkVulkanDevice::ObjetsVivants` | `NkVulkanDevice::LiveObjects` | method |
+| `NkVulkanDevice::OuvrirDescPool` | `NkVulkanDevice::OpenDescPool` | method |
+| `NkVulkanDevice::RetourLu` | `NkVulkanDevice::ReadbackRead` | method |
+| `NkVulkanDevice::VariantePipelineEchantillons` | `NkVulkanDevice::PipelineSampleVariant` | method |
+| `NkVulkanDevice::VerifierResultat` | `NkVulkanDevice::CheckResult` | method |
+| `NkBlasDesc::strideOctets` | `NkBlasDesc::strideBytes` | field |
+| `NkDirectX11CommandBuffer::mNbVuesEffacement` | `NkDirectX11CommandBuffer::mClearViewCount` | field |
+| `NkDirectX11CommandBuffer::mVuesEffacement` | `NkDirectX11CommandBuffer::mClearViews` | field |
+| `NkDirectX11Device::mChronoCree` | `NkDirectX11Device::mChronoCreated` | field |
+| `NkDirectX11Device::mChronoDebuts` | `NkDirectX11Device::mChronoBegins` | field |
+| `NkDirectX11Device::mChronoEtat` | `NkDirectX11Device::mChronoState` | field |
+| `NkDirectX11Device::mChronoFins` | `NkDirectX11Device::mChronoEnds` | field |
+| `NkDirectX11Device::mChronoPerdues` | `NkDirectX11Device::mChronoLost` | field |
+| `NkDirectX11Device::mChronoRequetes` | `NkDirectX11Device::mChronoQueries` | field |
+| `NkDirectX11Device::mLiaisonsOrphelines` | `NkDirectX11Device::mOrphanBindings` | field |
+| `NkDirectX12CommandBuffer::mChronoMasque` | `NkDirectX12CommandBuffer::mChronoMask` | field |
+| `NkDirectX12CommandBuffer::mChronoTranche` | `NkDirectX12CommandBuffer::mChronoSlice` | field |
+| `NkDirectX12CommandBuffer::mPasseRejetee` | `NkDirectX12CommandBuffer::mPassRejected` | field |
+| `NkDirectX12Device::mChronoArme` | `NkDirectX12Device::mChronoArmed` | field |
+| `NkDirectX12Device::mChronoDebuts` | `NkDirectX12Device::mChronoBegins` | field |
+| `NkDirectX12Device::mChronoFins` | `NkDirectX12Device::mChronoEnds` | field |
+| `NkDirectX12Device::mChronoRelecture` | `NkDirectX12Device::mChronoReadback` | field |
+| `NkDirectX12Device::mChronoResolus` | `NkDirectX12Device::mChronoResolved` | field |
+| `NkDirectX12Device::mChronoTas` | `NkDirectX12Device::mChronoHeap` | field |
+| `NkDirectX12Device::mEffacementIdx` | `NkDirectX12Device::mClearIdx` | field |
+| `NkDirectX12Device::mLiaisonsOrphelines` | `NkDirectX12Device::mOrphanBindings` | field |
+| `NkIDevice::mErreurPeripherique` | `NkIDevice::mDeviceError` | field |
+| `NkIDevice::mErreurPeripheriqueTexte` | `NkIDevice::mDeviceErrorText` | field |
+| `NkOpenGLDevice::mTsAbsentDit` | `NkOpenGLDevice::mTsMissingReported` | field |
+| `NkVkDescSet::Lien::cle` | `NkVkDescSet::Link::key` | field |
+| `NkVkDescSet::liens` | `NkVkDescSet::links` | field |
+| `NkVkDescSet::nLiens` | `NkVkDescSet::nLinks` | field |
+| `NkVkDescSet::orphelin` | `NkVkDescSet::orphan` | field |
+| `NkVkFramebuffer::orphelin` | `NkVkFramebuffer::orphan` | field |
+| `NkVkPipeline::variantes` | `NkVkPipeline::variants` | field |
+| `NkVulkanCommandBuffer::mJeuxRejetes` | `NkVulkanCommandBuffer::mRejectedSets` | field |
+| `NkVulkanCommandBuffer::mPasseEchantillons` | `NkVulkanCommandBuffer::mPassSamples` | field |
+| `NkVulkanCommandBuffer::mPasseRejetee` | `NkVulkanCommandBuffer::mPassRejected` | field |
+| `NkVulkanDevice::mChronoDebuts` | `NkVulkanDevice::mChronoBegins` | field |
+| `NkVulkanDevice::mChronoFins` | `NkVulkanDevice::mChronoEnds` | field |
+| `NkVulkanDevice::mChronoPeriodeNs` | `NkVulkanDevice::mChronoPeriodNs` | field |
+| `NkVulkanDevice::mChronoRemis` | `NkVulkanDevice::mChronoSubmitted` | field |
+| `NkVulkanDevice::mEnvoisDifferes` | `NkVulkanDevice::mDeferredSubmits` | field |
+| `NkVulkanDevice::mEnvoisMutex` | `NkVulkanDevice::mSubmitsMutex` | field |
+| `NkVulkanDevice::mLiaisonsOrphelines` | `NkVulkanDevice::mOrphanBindings` | field |
+| `NkVulkanDevice::mNbRetoursLus` | `NkVulkanDevice::mReadbackCount` | field |
+| `NkVulkanDevice::mRetoursLus` | `NkVulkanDevice::mReadbacks` | field |
+| `NkVulkanDevice::mRtActif` | `NkVulkanDevice::mRtActive` | field |
+| `NkVulkanDevice::mTransitsLibres` | `NkVulkanDevice::mFreeTransits` | field |
+| `NkVulkanDevice::mTransitsLibresOctets` | `NkVulkanDevice::mFreeTransitsBytes` | field |
+| `NkVulkanDevice::mVkAdresseAS` | `NkVulkanDevice::mVkASAddress` | field |
+| `NkVulkanDevice::mVkAdresseTampon` | `NkVulkanDevice::mVkBufferAddress` | field |
+| `NkVulkanDevice::mVkCmdConstruireAS` | `NkVulkanDevice::mVkCmdBuildAS` | field |
+| `NkVulkanDevice::mVkTaillesAS` | `NkVulkanDevice::mVkASSizes` | field |
+| `NkVulkanDevice::NkVkAccel::adresse` | `NkVulkanDevice::NkVkAccel::address` | field |
+| `NkVulkanDevice::NkVkAccel::haut` | `NkVulkanDevice::NkVkAccel::top` | field |
+| `NkVulkanDevice::NkVkAccel::taille` | `NkVulkanDevice::NkVkAccel::size` | field |
+| `NkVulkanDevice::NkVkEnvoiDiffere::taille` | `NkVulkanDevice::NkVkDeferredSubmit::size` | field |
+| `NkVulkanDevice::NkVkTransitLibre::taille` | `NkVulkanDevice::NkVkFreeTransit::size` | field |
+| `swtrace::BVH::tris` | `swtrace::BVH::triangles` | field |
+| `kNkRhiLiaisonsJournalMax` | `kNkRhiBindingLogMax` | variable |
+| `NkDirectX11CommandBuffer::kVuesEffacementMax` | `NkDirectX11CommandBuffer::kMaxClearViews` | variable |
+| `NkDirectX11Device::kNkDx11ChronoAnneau` | `NkDirectX11Device::kNkDx11ChronoRing` | variable |
+| `NkDirectX12Device::kNkDx12ChronoAnneau` | `NkDirectX12Device::kNkDx12ChronoRing` | variable |
+| `NkOpenGLDevice::GLDescSet::kMaxLiaisons` | `NkOpenGLDevice::GLDescSet::kMaxBindings` | variable |
+| `NkVkDescSet::kMaxLiens` | `NkVkDescSet::kMaxLinks` | variable |
+| `NkVulkanDevice::kNkVkChronoAnneau` | `NkVulkanDevice::kNkVkChronoRing` | variable |
+
+## The renamed headers
+
+| Former path | New path |
+|---|---|
+| `Kernel/Runtime/NKRHI/src/NKRHI/Core/NkLiaisonsOrphelines.h` | `Kernel/Runtime/NKRHI/src/NKRHI/Core/NkOrphanBindings.h` |
+| `Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglContexteApple.h` | `Kernel/Runtime/NKRHI/src/NKRHI/Opengl/NkOpenglAppleContext.h` |
+| `Kernel/Runtime/NKRHI/src/NKRHI/Tools/NkBancAccel.h` | `Kernel/Runtime/NKRHI/src/NKRHI/Tools/NkAccelBench.h` |
+| `Kernel/Runtime/NKRHI/src/NKRHI/Tools/NkBancLiaisons.h` | `Kernel/Runtime/NKRHI/src/NKRHI/Tools/NkBindingBench.h` |

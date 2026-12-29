@@ -137,6 +137,7 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `anim::NkRigPart::NK_RigPart_Poids` | `anim::NkRigPart::NK_RigPart_Weights` | enum value |
 | `anim::NkRigPart::NK_RigPart_Reperes` | `anim::NkRigPart::NK_RigPart_Landmarks` | enum value |
 | `anim::NkRigPart::NK_RigPart_Tout` | `anim::NkRigPart::NK_RigPart_All` | enum value |
+| `anim::NkRigPart::NK_RigPart_Valeurs` | `anim::NkRigPart::NK_RigPart_Values` | enum value |
 | `anim::NkRigTemplate::NK_RigTemplate_Chaine` | `anim::NkRigTemplate::NK_RigTemplate_Chain` | enum value |
 | `anim::NkRigTemplate::NK_RigTemplate_Humanoide` | `anim::NkRigTemplate::NK_RigTemplate_Humanoid` | enum value |
 | `anim::NkRigTemplate::NK_RigTemplate_Quadrupede` | `anim::NkRigTemplate::NK_RigTemplate_Quadruped` | enum value |

@@ -84,6 +84,7 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `net::NkWebSocketClient::Delais` | `net::NkWebSocketClient::Delays` | method |
 | `net::NkWebSocketClient::DemanderOuverture` | `net::NkWebSocketClient::RequestOpening` | method |
 | `net::NkWebSocketClient::Envoyer` | `net::NkWebSocketClient::Send` | method |
+| `net::NkWebSocketClient::Finir` | `net::NkWebSocketClient::Finish` | method |
 | `net::NkWebSocketClient::Lire` | `net::NkWebSocketClient::Read` | method |
 | `net::NkWebSocketClient::LireReponse` | `net::NkWebSocketClient::ReadResponse` | method |
 | `net::NkWebSocketClient::LireTrames` | `net::NkWebSocketClient::ReadFrames` | method |
@@ -136,6 +137,7 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `net::NkWebSocketClient::mHorloge` | `net::NkWebSocketClient::mClock` | field |
 | `net::NkWebSocketClient::mLecteur` | `net::NkWebSocketClient::mReader` | field |
 | `net::NkWebSocketClient::mMasques` | `net::NkWebSocketClient::mMasks` | field |
+| `net::NkWebSocketClient::mMasquesPris` | `net::NkWebSocketClient::mMasksTaken` | field |
 | `net::NkWebSocketClient::mPingEnvoye` | `net::NkWebSocketClient::mPingSent` | field |
 | `net::NkWebSocketClient::mPrise` | `net::NkWebSocketClient::mSocket` | field |
 | `net::NkWebSocketClient::mProtocole` | `net::NkWebSocketClient::mProtocol` | field |
@@ -155,6 +157,7 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `net::NkWebSocketHost::mLiens` | `net::NkWebSocketHost::mLinks` | field |
 | `net::NkWebSocketHost::mLignesJournal` | `net::NkWebSocketHost::mLogLines` | field |
 | `net::NkWebSocketHost::mLignesTues` | `net::NkWebSocketHost::mSuppressedLines` | field |
+| `net::NkWebSocketHost::mOctetsEnAttente` | `net::NkWebSocketHost::mPendingBytes` | field |
 | `net::NkWebSocketHost::mOuverts` | `net::NkWebSocketHost::mOpen` | field |
 | `net::NkWebSocketHost::mOuvertures` | `net::NkWebSocketHost::mOpenings` | field |
 | `net::NkWebSocketHost::mPlaces` | `net::NkWebSocketHost::mSlots` | field |

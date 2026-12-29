@@ -112,9 +112,14 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `NkSortieFixerTampon` | `NkOutputSetBufferSize` | function |
 | `signalinterface::NkEtat` | `signalinterface::NkSignalState` | function |
 | `signalinterface::NkInstantsSources` | `signalinterface::NkSourceInstants` | function |
+| `NkEnumText::Contient` | `NkEnumText::Contains` | method |
+| `NkEnumText::Egal` | `NkEnumText::Equals` | method |
+| `NkEnumText::mLongueur` | `NkEnumText::mLength` | field |
+| `NkEnumText::mTexte` | `NkEnumText::mText` | field |
 | `signalinterface::NkEtatSignalInterface::compte` | `signalinterface::NkInterfaceSignalState::count` | field |
 | `signalinterface::NkEtatSignalInterface::donnee` | `signalinterface::NkInterfaceSignalState::userData` | field |
 | `signalinterface::NkEtatSignalInterface::rappel` | `signalinterface::NkInterfaceSignalState::callback` | field |
+| `NkEnumText::CAPACITE` | `NkEnumText::CAPACITY` | variable |
 | `NK_A_INTRINSEQUE` | `NK_HAS_INTRINSIC` | macro |
 
 ## The renamed headers

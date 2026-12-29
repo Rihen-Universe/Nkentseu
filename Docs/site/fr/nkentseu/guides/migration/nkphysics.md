@@ -149,7 +149,7 @@ Le guide complet et la méthode : [Passer aux noms anglais](@/guides/migration-n
 | `physics::NkOuvrirPinceauP2D` | `physics::NkOpenBrushP2D` | fonction |
 | `physics::NkParticules2D::PourCellules` | `physics::NkParticles2D::ForCells` | fonction |
 | `physics::NkParticules2D::PourPaires` | `physics::NkParticles2D::ForPairs` | fonction |
-| `physics::NkVerserP2D` | `physics::NkPourP2D` | fonction |
+| `physics::NkVerserP2D` | `physics::NkForP2D` | fonction |
 | `physics::NkContactCorpsP2D::Touche` | `physics::NkBodyContactP2D::Touches` | méthode |
 | `physics::NkParticules2D::Aimant` | `physics::NkParticles2D::Magnet` | méthode |
 | `physics::NkParticules2D::AjouterLien` | `physics::NkParticles2D::AddLink` | méthode |
@@ -209,6 +209,7 @@ Le guide complet et la méthode : [Passer aux noms anglais](@/guides/migration-n
 | `physics::NkParticules2D::Pas` | `physics::NkParticles2D::Step` | méthode |
 | `physics::NkParticules2D::PointeursEnSaisie` | `physics::NkParticles2D::GrabbingPointers` | méthode |
 | `physics::NkParticules2D::PoseRigide` | `physics::NkParticles2D::RigidPose` | méthode |
+| `physics::NkParticules2D::Predire` | `physics::NkParticles2D::Predict` | méthode |
 | `physics::NkParticules2D::PreparerAttaches` | `physics::NkParticles2D::PrepareAttachments` | méthode |
 | `physics::NkParticules2D::PreparerRigides` | `physics::NkParticles2D::PrepareRigids` | méthode |
 | `physics::NkParticules2D::PurgerLiens` | `physics::NkParticles2D::PurgeLinks` | méthode |

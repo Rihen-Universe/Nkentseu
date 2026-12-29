@@ -27,6 +27,7 @@ Le guide complet et la méthode : [Passer aux noms anglais](@/guides/migration-n
 | `NkSessionRouvrir` | `NkSessionReopen` | énumération |
 | `NkWebView::Etat` | `NkWebView::State` | énumération |
 | `NkWindow::NkSourisBanc` | `NkWindow::NkBenchMouse` | énumération |
+| `NkRappelImageChargement` | `NkLoadingFrameCallback` | alias de type |
 | `NkRegleSurface` | `NkSurfaceRule` | alias de type |
 | `NkSession::Rappel` | `NkSession::Callback` | alias de type |
 | `NkContextHint::NK_CONTEXT_HINT_ALPHA_BITS` | `NkContextHint::NK_ContextHint_Alpha_Bits` | valeur d'énumération |
@@ -49,14 +50,14 @@ Le guide complet et la méthode : [Passer aux noms anglais](@/guides/migration-n
 | `NkContextProfile::NK_CONTEXT_PROFILE_ANY` | `NkContextProfile::NK_ContextProfile_Any` | valeur d'énumération |
 | `NkContextProfile::NK_CONTEXT_PROFILE_COMPATIBILITY` | `NkContextProfile::NK_ContextProfile_Compatibility` | valeur d'énumération |
 | `NkContextProfile::NK_CONTEXT_PROFILE_CORE` | `NkContextProfile::NK_ContextProfile_Core` | valeur d'énumération |
-| `NkContextProfile::NK_CONTEXT_PROFILE_ES` | `NkContextProfile::NK_ContextProfile_Es` | valeur d'énumération |
+| `NkContextProfile::NK_CONTEXT_PROFILE_ES` | `NkContextProfile::NK_ContextProfile_ES` | valeur d'énumération |
 | `NkPixelFormat::NK_PIXEL_B8G8R8A8_SRGB` | `NkPixelFormat::NK_PixelFormat_B8G8R8A8_SRGB` | valeur d'énumération |
 | `NkPixelFormat::NK_PIXEL_B8G8R8A8_UNORM` | `NkPixelFormat::NK_PixelFormat_B8G8R8A8_Unorm` | valeur d'énumération |
 | `NkPixelFormat::NK_PIXEL_BGRA8` | `NkPixelFormat::NK_PixelFormat_BGRA8` | valeur d'énumération |
 | `NkPixelFormat::NK_PIXEL_D24_UNORM_S8_UINT` | `NkPixelFormat::NK_PixelFormat_D24_Unorm_S8_Uint` | valeur d'énumération |
 | `NkPixelFormat::NK_PIXEL_D32_FLOAT` | `NkPixelFormat::NK_PixelFormat_D32_Float` | valeur d'énumération |
 | `NkPixelFormat::NK_PIXEL_FORMAT_MAX` | `NkPixelFormat::NK_PixelFormat_Max` | valeur d'énumération |
-| `NkPixelFormat::NK_PIXEL_MJPEG` | `NkPixelFormat::NK_PixelFormat_Mjpeg` | valeur d'énumération |
+| `NkPixelFormat::NK_PIXEL_MJPEG` | `NkPixelFormat::NK_PixelFormat_MJPEG` | valeur d'énumération |
 | `NkPixelFormat::NK_PIXEL_NV12` | `NkPixelFormat::NK_PixelFormat_NV12` | valeur d'énumération |
 | `NkPixelFormat::NK_PIXEL_R16G16B16A16_FLOAT` | `NkPixelFormat::NK_PixelFormat_R16G16B16A16_Float` | valeur d'énumération |
 | `NkPixelFormat::NK_PIXEL_R8G8B8A8_SRGB` | `NkPixelFormat::NK_PixelFormat_R8G8B8A8_SRGB` | valeur d'énumération |
@@ -184,6 +185,8 @@ Le guide complet et la méthode : [Passer aux noms anglais](@/guides/migration-n
 | `NkPlaceRendreGenerique` | `NkPlaceReturnGeneric` | fonction |
 | `NkPlaceRetenirGenerique` | `NkPlaceRetainGeneric` | fonction |
 | `NkPlantageVigie` | `NkCrashSentinel` | fonction |
+| `NkPomperSysteme` | `NkPumpSystemEvents` | fonction |
+| `NkPoserRappelImageChargement` | `NkSetLoadingFrameCallback` | fonction |
 | `NkPoserRegleSurface` | `NkSetSurfaceRule` | fonction |
 | `NkSurfaceReduiteEtat` | `NkReducedSurfaceState` | fonction |
 | `NkUIKitPoserArrierePlan` | `NkUIKitSetBackground` | fonction |
@@ -341,6 +344,7 @@ Le guide complet et la méthode : [Passer aux noms anglais](@/guides/migration-n
 | Ancien chemin | Nouveau chemin |
 |---|---|
 | `Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPlantage.h` | `Kernel/Runtime/NKWindow/src/NKWindow/Core/NkCrash.h` |
+| `Kernel/Runtime/NKWindow/src/NKWindow/Core/NkPompeSysteme.h` | `Kernel/Runtime/NKWindow/src/NKWindow/Core/NkSystemPump.h` |
 | `Kernel/Runtime/NKWindow/src/NKWindow/Core/NkSurfaceReduite.h` | `Kernel/Runtime/NKWindow/src/NKWindow/Core/NkReducedSurface.h` |
 | `Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowIdentite.h` | `Kernel/Runtime/NKWindow/src/NKWindow/Core/NkWindowIdentity.h` |
 | `Kernel/Runtime/NKWindow/src/NKWindow/Platform/Cocoa/NkCocoaBarreTitre.h` | `Kernel/Runtime/NKWindow/src/NKWindow/Platform/Cocoa/NkCocoaTitleBar.h` |

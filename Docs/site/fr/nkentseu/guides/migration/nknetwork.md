@@ -84,6 +84,7 @@ Le guide complet et la méthode : [Passer aux noms anglais](@/guides/migration-n
 | `net::NkWebSocketClient::Delais` | `net::NkWebSocketClient::Delays` | méthode |
 | `net::NkWebSocketClient::DemanderOuverture` | `net::NkWebSocketClient::RequestOpening` | méthode |
 | `net::NkWebSocketClient::Envoyer` | `net::NkWebSocketClient::Send` | méthode |
+| `net::NkWebSocketClient::Finir` | `net::NkWebSocketClient::Finish` | méthode |
 | `net::NkWebSocketClient::Lire` | `net::NkWebSocketClient::Read` | méthode |
 | `net::NkWebSocketClient::LireReponse` | `net::NkWebSocketClient::ReadResponse` | méthode |
 | `net::NkWebSocketClient::LireTrames` | `net::NkWebSocketClient::ReadFrames` | méthode |
@@ -136,6 +137,7 @@ Le guide complet et la méthode : [Passer aux noms anglais](@/guides/migration-n
 | `net::NkWebSocketClient::mHorloge` | `net::NkWebSocketClient::mClock` | champ |
 | `net::NkWebSocketClient::mLecteur` | `net::NkWebSocketClient::mReader` | champ |
 | `net::NkWebSocketClient::mMasques` | `net::NkWebSocketClient::mMasks` | champ |
+| `net::NkWebSocketClient::mMasquesPris` | `net::NkWebSocketClient::mMasksTaken` | champ |
 | `net::NkWebSocketClient::mPingEnvoye` | `net::NkWebSocketClient::mPingSent` | champ |
 | `net::NkWebSocketClient::mPrise` | `net::NkWebSocketClient::mSocket` | champ |
 | `net::NkWebSocketClient::mProtocole` | `net::NkWebSocketClient::mProtocol` | champ |
@@ -155,6 +157,7 @@ Le guide complet et la méthode : [Passer aux noms anglais](@/guides/migration-n
 | `net::NkWebSocketHost::mLiens` | `net::NkWebSocketHost::mLinks` | champ |
 | `net::NkWebSocketHost::mLignesJournal` | `net::NkWebSocketHost::mLogLines` | champ |
 | `net::NkWebSocketHost::mLignesTues` | `net::NkWebSocketHost::mSuppressedLines` | champ |
+| `net::NkWebSocketHost::mOctetsEnAttente` | `net::NkWebSocketHost::mPendingBytes` | champ |
 | `net::NkWebSocketHost::mOuverts` | `net::NkWebSocketHost::mOpen` | champ |
 | `net::NkWebSocketHost::mOuvertures` | `net::NkWebSocketHost::mOpenings` | champ |
 | `net::NkWebSocketHost::mPlaces` | `net::NkWebSocketHost::mSlots` | champ |

@@ -137,6 +137,7 @@ Le guide complet et la méthode : [Passer aux noms anglais](@/guides/migration-n
 | `anim::NkRigPart::NK_RigPart_Poids` | `anim::NkRigPart::NK_RigPart_Weights` | valeur d'énumération |
 | `anim::NkRigPart::NK_RigPart_Reperes` | `anim::NkRigPart::NK_RigPart_Landmarks` | valeur d'énumération |
 | `anim::NkRigPart::NK_RigPart_Tout` | `anim::NkRigPart::NK_RigPart_All` | valeur d'énumération |
+| `anim::NkRigPart::NK_RigPart_Valeurs` | `anim::NkRigPart::NK_RigPart_Values` | valeur d'énumération |
 | `anim::NkRigTemplate::NK_RigTemplate_Chaine` | `anim::NkRigTemplate::NK_RigTemplate_Chain` | valeur d'énumération |
 | `anim::NkRigTemplate::NK_RigTemplate_Humanoide` | `anim::NkRigTemplate::NK_RigTemplate_Humanoid` | valeur d'énumération |
 | `anim::NkRigTemplate::NK_RigTemplate_Quadrupede` | `anim::NkRigTemplate::NK_RigTemplate_Quadruped` | valeur d'énumération |

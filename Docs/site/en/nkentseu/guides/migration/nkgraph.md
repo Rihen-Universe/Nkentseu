@@ -14,6 +14,7 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 
 | Former name | New name | Kind |
 |---|---|---|
+| `textures::texcalcul` | `textures::texcompute` | namespace |
 | `textures::NkTexAgentFil` | `textures::NkTexAgentThread` | class |
 | `textures::NkTexAtelier` | `textures::NkTexWorkshop` | class |
 | `textures::NkTexCalcul` | `textures::NkTexEvaluator` | class |
@@ -54,8 +55,8 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `textures::NkTexRendu` | `textures::NkTexRenderResult` | struct |
 | `textures::NkTexVignette` | `textures::NkTexThumbnail` | struct |
 | `textures::NkTexVoir` | `textures::NkTexView` | struct |
-| `textures::texcalcul::SansMasque` | `textures::texcalcul::WithoutMask` | struct |
-| `textures::texcalcul::Vue` | `textures::texcalcul::View` | struct |
+| `textures::texcalcul::SansMasque` | `textures::texcompute::WithoutMask` | struct |
+| `textures::texcalcul::Vue` | `textures::texcompute::View` | struct |
 | `textures::NkTexAgentEtat` | `textures::NkTexAgentState` | enum |
 | `textures::NkTexCalqueGenre` | `textures::NkTexLayerCategory` | enum |
 | `textures::NkTexFamille` | `textures::NkTexFamily` | enum |
@@ -272,25 +273,25 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `textures::NkTexUnite` | `textures::NkTexUnit` | function |
 | `textures::NkTexVerbe` | `textures::NkTexVerb` | function |
 | `textures::NkTexVersSRGB` | `textures::NkTexToSRGB` | function |
-| `textures::texcalcul::Absolu` | `textures::texcalcul::Absolute` | function |
-| `textures::texcalcul::Alea` | `textures::texcalcul::Random` | function |
-| `textures::texcalcul::Borne` | `textures::texcalcul::Clamp` | function |
-| `textures::texcalcul::Est` | `textures::texcalcul::Equals` | function |
-| `textures::texcalcul::FlouGris` | `textures::texcalcul::BlurGray` | function |
-| `textures::texcalcul::Hache` | `textures::texcalcul::Hash` | function |
-| `textures::texcalcul::Lignes` | `textures::texcalcul::ParallelRows` | function |
-| `textures::texcalcul::Lisse` | `textures::texcalcul::Smooth` | function |
-| `textures::texcalcul::Marche` | `textures::texcalcul::SmoothStep` | function |
-| `textures::texcalcul::Melange` | `textures::texcalcul::Blend` | function |
-| `textures::texcalcul::ModVrai` | `textures::texcalcul::PositiveMod` | function |
-| `textures::texcalcul::ParPixel` | `textures::texcalcul::ForEachPixel` | function |
-| `textures::texcalcul::ParPixelComme` | `textures::texcalcul::ForEachPixelLike` | function |
-| `textures::texcalcul::ParPixelGris` | `textures::texcalcul::ForEachPixelGray` | function |
-| `textures::texcalcul::Pentes` | `textures::texcalcul::GradientNoise` | function |
-| `textures::texcalcul::Plancher` | `textures::texcalcul::Floor` | function |
-| `textures::texcalcul::PoidsCourants` | `textures::texcalcul::CurrentWeights` | function |
-| `textures::texcalcul::PoserPoids` | `textures::texcalcul::SetWeights` | function |
-| `textures::texcalcul::Valeur` | `textures::texcalcul::ValueNoise` | function |
+| `textures::texcalcul::Absolu` | `textures::texcompute::Absolute` | function |
+| `textures::texcalcul::Alea` | `textures::texcompute::Random` | function |
+| `textures::texcalcul::Borne` | `textures::texcompute::Clamp` | function |
+| `textures::texcalcul::Est` | `textures::texcompute::Equals` | function |
+| `textures::texcalcul::FlouGris` | `textures::texcompute::BlurGray` | function |
+| `textures::texcalcul::Hache` | `textures::texcompute::Hash` | function |
+| `textures::texcalcul::Lignes` | `textures::texcompute::ParallelRows` | function |
+| `textures::texcalcul::Lisse` | `textures::texcompute::Smooth` | function |
+| `textures::texcalcul::Marche` | `textures::texcompute::SmoothStep` | function |
+| `textures::texcalcul::Melange` | `textures::texcompute::Blend` | function |
+| `textures::texcalcul::ModVrai` | `textures::texcompute::PositiveMod` | function |
+| `textures::texcalcul::ParPixel` | `textures::texcompute::ForEachPixel` | function |
+| `textures::texcalcul::ParPixelComme` | `textures::texcompute::ForEachPixelLike` | function |
+| `textures::texcalcul::ParPixelGris` | `textures::texcompute::ForEachPixelGray` | function |
+| `textures::texcalcul::Pentes` | `textures::texcompute::GradientNoise` | function |
+| `textures::texcalcul::Plancher` | `textures::texcompute::Floor` | function |
+| `textures::texcalcul::PoidsCourants` | `textures::texcompute::CurrentWeights` | function |
+| `textures::texcalcul::PoserPoids` | `textures::texcompute::SetWeights` | function |
+| `textures::texcalcul::Valeur` | `textures::texcompute::ValueNoise` | function |
 | `graph::NkNodeGraph::NomQualifieValide` | `graph::NkNodeGraph::IsValidQualifiedName` | method |
 | `graph::NkNodeGraph::SepareNomQualifie` | `graph::NkNodeGraph::SplitQualifiedName` | method |
 | `graph::NkNodeGraph::TrouveLien` | `graph::NkNodeGraph::FindLink` | method |
@@ -481,15 +482,15 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `textures::NkTexPileMain::TitreLibre` | `textures::NkTexStackEditor::TitleFree` | method |
 | `textures::NkTexPileMain::Viser` | `textures::NkTexStackEditor::Aim` | method |
 | `textures::NkTexPixels::De` | `textures::NkTexPixels::From` | method |
-| `textures::texcalcul::Vue::Au` | `textures::texcalcul::View::At` | method |
-| `textures::texcalcul::Vue::AuPlus` | `textures::texcalcul::View::MaxAt` | method |
-| `textures::texcalcul::Vue::Canal` | `textures::texcalcul::View::Channel` | method |
-| `textures::texcalcul::Vue::Canaux` | `textures::texcalcul::View::Channels` | method |
-| `textures::texcalcul::Vue::Entier` | `textures::texcalcul::View::Integer` | method |
-| `textures::texcalcul::Vue::Graine` | `textures::texcalcul::View::Seed` | method |
-| `textures::texcalcul::Vue::Gris` | `textures::texcalcul::View::Gray` | method |
-| `textures::texcalcul::Vue::Lire` | `textures::texcalcul::View::Read` | method |
-| `textures::texcalcul::Vue::LireGris` | `textures::texcalcul::View::ReadGray` | method |
+| `textures::texcalcul::Vue::Au` | `textures::texcompute::View::At` | method |
+| `textures::texcalcul::Vue::AuPlus` | `textures::texcompute::View::MaxAt` | method |
+| `textures::texcalcul::Vue::Canal` | `textures::texcompute::View::Channel` | method |
+| `textures::texcalcul::Vue::Canaux` | `textures::texcompute::View::Channels` | method |
+| `textures::texcalcul::Vue::Entier` | `textures::texcompute::View::Integer` | method |
+| `textures::texcalcul::Vue::Graine` | `textures::texcompute::View::Seed` | method |
+| `textures::texcalcul::Vue::Gris` | `textures::texcompute::View::Gray` | method |
+| `textures::texcalcul::Vue::Lire` | `textures::texcompute::View::Read` | method |
+| `textures::texcalcul::Vue::LireGris` | `textures::texcompute::View::ReadGray` | method |
 | `graph::detail::GroupCorresp::apres` | `graph::detail::GroupMatch::after` | field |
 | `graph::detail::GroupCorresp::avant` | `graph::detail::GroupMatch::before` | field |
 | `graph::detail::GroupCroisement::prise` | `graph::detail::GroupCrossing::socket` | field |
@@ -520,7 +521,7 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `textures::NkTexAgent::mVersionSienne` | `textures::NkTexAgent::mVersionOwn` | field |
 | `textures::NkTexAgent::outils` | `textures::NkTexAgent::tools` | field |
 | `textures::NkTexAgent::reduit` | `textures::NkTexAgent::reduced` | field |
-| `textures::NkTexAgent::surPlace` | `textures::NkTexAgent::onPlace` | field |
+| `textures::NkTexAgent::surPlace` | `textures::NkTexAgent::inPlace` | field |
 | `textures::NkTexAgent::Tour::phrase` | `textures::NkTexAgent::Turn::sentence` | field |
 | `textures::NkTexAgent::Tour::reponse` | `textures::NkTexAgent::Turn::answer` | field |
 | `textures::NkTexAgent::toursMax` | `textures::NkTexAgent::turnsMax` | field |
@@ -768,11 +769,11 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `textures::NkTexVignette::noeud` | `textures::NkTexThumbnail::node` | field |
 | `textures::NkTexVoir::carte` | `textures::NkTexView::map` | field |
 | `textures::NkTexVoir::noeud` | `textures::NkTexView::node` | field |
-| `textures::texcalcul::SansMasque::avant` | `textures::texcalcul::WithoutMask::before` | field |
-| `textures::texcalcul::Vue::defCouleur` | `textures::texcalcul::View::defColor` | field |
-| `textures::texcalcul::Vue::pblanc` | `textures::texcalcul::View::pwhite` | field |
-| `textures::texcalcul::Vue::pnoir` | `textures::texcalcul::View::pblack` | field |
-| `textures::texcalcul::Vue::taille` | `textures::texcalcul::View::size` | field |
+| `textures::texcalcul::SansMasque::avant` | `textures::texcompute::WithoutMask::before` | field |
+| `textures::texcalcul::Vue::defCouleur` | `textures::texcompute::View::defColor` | field |
+| `textures::texcalcul::Vue::pblanc` | `textures::texcompute::View::pwhite` | field |
+| `textures::texcalcul::Vue::pnoir` | `textures::texcompute::View::pblack` | field |
+| `textures::texcalcul::Vue::taille` | `textures::texcompute::View::size` | field |
 | `textures::kEcartRangee` | `textures::kDiffRow` | variable |
 | `textures::kPasColonne` | `textures::kStepColumn` | variable |
 | `textures::NK_TEX_CANAUX` | `textures::NK_TEX_CHANNELS` | variable |
@@ -795,7 +796,7 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `textures::NK_TT_REEL` | `textures::NK_TT_REAL` | variable |
 | `textures::NK_TT_TEXTE` | `textures::NK_TT_TEXT` | variable |
 | `textures::sImageNoeud` | `textures::sImageNode` | variable |
-| `textures::texcalcul::gNonPeriodique` | `textures::texcalcul::gNotPeriodic` | variable |
+| `textures::texcalcul::gNonPeriodique` | `textures::texcompute::gNotPeriodic` | variable |
 | `NK_COULEURS` | `NK_COLORS` | macro |
 | `NK_DAMIER` | `NK_CHECKER` | macro |
 | `NK_EMPILER` | `NK_PUSH` | macro |
@@ -817,6 +818,7 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `Kernel/Runtime/NKGraph/src/NKTexture/NkTexEcart.h` | `Kernel/Runtime/NKGraph/src/NKTexture/NkTexDiff.h` |
 | `Kernel/Runtime/NKGraph/src/NKTexture/NkTexGraphe.h` | `Kernel/Runtime/NKGraph/src/NKTexture/NkTexGraph.h` |
 | `Kernel/Runtime/NKGraph/src/NKTexture/NkTexIA.h` | `Kernel/Runtime/NKGraph/src/NKTexture/NkTexAI.h` |
+| `Kernel/Runtime/NKGraph/src/NKTexture/NkTexInterne.h` | `Kernel/Runtime/NKGraph/src/NKTexture/NkTexInternal.h` |
 | `Kernel/Runtime/NKGraph/src/NKTexture/NkTexModelesNeufs.inl` | `Kernel/Runtime/NKGraph/src/NKTexture/NkTexNewPresets.inl` |
 | `Kernel/Runtime/NKGraph/src/NKTexture/NkTexOutils.h` | `Kernel/Runtime/NKGraph/src/NKTexture/NkTexTools.h` |
 | `Kernel/Runtime/NKGraph/src/NKTexture/NkTexPile.h` | `Kernel/Runtime/NKGraph/src/NKTexture/NkTexStack.h` |
