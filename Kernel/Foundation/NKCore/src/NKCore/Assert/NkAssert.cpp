@@ -37,9 +37,8 @@
 #include "NKCore/NkMacros.h"
 #include "NKCore/NkPlatform.h"
 
-// En-têtes standards pour I/O et contrôle de flux
-#include <cstdio>
-#include <cstdlib>
+// La sortie d'erreur passe par la sortie du noyau, jamais par la libc (29/12/2026 : <cstdio> et <cstdlib> retirés).
+#include "NKCore/Text/NkOutput.h"
 
 // -------------------------------------------------------------------------
 // ESPACE DE NOMS PRINCIPAL
@@ -104,21 +103,22 @@ namespace nkentseu {
 	 */
 	NkAssertAction NkAssertHandler::DefaultCallback(const NkAssertionInfo &info) {
 		// Formatage structuré pour lisibilité et parsing automatique
-		std::fprintf(stderr, "\n=== ASSERTION FAILED ===\n");
-		std::fprintf(stderr, "Expression: %s\n", info.expression);
+		NkFprintf(NkStdStream::NK_StdStream_Error, "\n=== ASSERTION FAILED ===\n");
+		NkFprintf(NkStdStream::NK_StdStream_Error, "Expression: %s\n", info.expression);
 
 		// Message personnalisé optionnel
 		if (info.message && info.message[0] != '\0') {
-			std::fprintf(stderr, "Message: %s\n", info.message);
+			NkFprintf(NkStdStream::NK_StdStream_Error, "Message: %s\n", info.message);
 		}
 
 		// Contexte source pour localisation rapide dans l'IDE
-		std::fprintf(stderr, "File: %s:%d\n", info.file, info.line);
-		std::fprintf(stderr, "Function: %s\n", info.function);
-		std::fprintf(stderr, "========================\n\n");
+		NkFprintf(NkStdStream::NK_StdStream_Error, "File: %s:%d\n", info.file, info.line);
+		NkFprintf(NkStdStream::NK_StdStream_Error, "Function: %s\n", info.function);
+		NkFprintf(NkStdStream::NK_StdStream_Error, "========================\n\n");
 
-		// Flush pour garantir l'affichage avant break/abort
-		std::fflush(stderr);
+		// Flush pour garantir l'affichage avant break/abort (la sortie d'erreur du noyau n'est jamais retenue,
+		// le vidage reste explicite)
+		NkFflush(NkStdStream::NK_StdStream_Error);
 
 // Décision selon le mode de build
 #if defined(NK_DEBUG)

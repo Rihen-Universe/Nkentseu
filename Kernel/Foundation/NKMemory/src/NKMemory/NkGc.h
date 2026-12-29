@@ -730,7 +730,7 @@ namespace nkentseu {
 		template <typename T, typename... Args> T *NkGarbageCollector::New(Args &&...args) {
 // Vérification à la compilation que T hérite de NkGcObject
 #if defined(__clang__) || defined(__GNUC__) || defined(_MSC_VER)
-			static_assert(std::is_base_of<NkGcObject, T>::value, "T must derive from NkGcObject");
+			static_assert(nkentseu::traits::NkIsBaseOf<NkGcObject, T>::value, "T must derive from NkGcObject");
 #endif
 
 			// Allocation de la mémoire brute via l'allocateur configuré
@@ -792,7 +792,7 @@ namespace nkentseu {
 			}
 
 #if defined(__clang__) || defined(__GNUC__) || defined(_MSC_VER)
-			static_assert(std::is_base_of<NkGcObject, T>::value, "T must derive from NkGcObject");
+			static_assert(nkentseu::traits::NkIsBaseOf<NkGcObject, T>::value, "T must derive from NkGcObject");
 #endif
 
 			// Allocation du tableau via new[] (pas de placement new pour les tableaux)

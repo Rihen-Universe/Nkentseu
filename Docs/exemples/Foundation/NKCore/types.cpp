@@ -1,6 +1,6 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 // Exemple de la documentation (NKCore) : NkTypes, d'après les fragments de NkTypes.h (a_compiler/NkTypes.md) rendus
-// compilables : types de taille fixe, Byte, identifiants, conversions d'endianness, précision des réels, limites.
+// compilables : types de taille fixe, NkByte, identifiants, conversions d'endianness, précision des réels, limites.
 // Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à types.attendu.
 // L'exemple 4 d'origine envoyait un paquet sur un socket (send, recv, memcpy, <cstring>) : on garde seulement la
 // conversion d'endianness et l'on relit les octets obtenus.
@@ -27,11 +27,11 @@ void TraiterDonnees() {
 // [/extrait]
 
 // [extrait:octet]
-// Exemple 2 : l'enveloppe Byte pour les opérations sur les bits, utilisable à la compilation.
-constexpr Byte CalculerDrapeaux() {
-	Byte drapeaux = Byte::from(0xFF);
-	drapeaux = drapeaux & Byte::from(0x0F); // garde le quartet bas
-	drapeaux = drapeaux | Byte::from(0x80); // lève le bit 7
+// Exemple 2 : l'enveloppe NkByte pour les opérations sur les bits, utilisable à la compilation.
+constexpr NkByte CalculerDrapeaux() {
+	NkByte drapeaux = NkByte::From(0xFF);
+	drapeaux = drapeaux & NkByte::From(0x0F); // garde le quartet bas
+	drapeaux = drapeaux | NkByte::From(0x80); // lève le bit 7
 	drapeaux = drapeaux << 2;               // décalage à gauche
 	return drapeaux;
 }
@@ -161,10 +161,10 @@ int main() {
 	// [/extrait]
 
 	// [extrait:octet_usage]
-	constexpr Byte resultat = CalculerDrapeaux();
+	constexpr NkByte resultat = CalculerDrapeaux();
 	const uint8 valeur = static_cast<uint8>(resultat);
-	const Byte depuisEntier = Byte::from(42);
-	const Byte depuisLong = Byte::from(1000L); // tronqué à 0xE8 (232)
+	const NkByte depuisEntier = NkByte::From(42);
+	const NkByte depuisLong = NkByte::From(1000L); // tronqué à 0xE8 (232)
 	NkPrintln("drapeaux {}, depuis 42 : {}, depuis 1000 : {}", static_cast<nk_uint32>(valeur), static_cast<nk_uint32>(static_cast<uint8>(depuisEntier)),
 		static_cast<nk_uint32>(static_cast<uint8>(depuisLong)));
 	// [/extrait]

@@ -12,7 +12,7 @@
 #include "NKRenderer/Tools/PathTracer/NkTracerGPU.h"
 #include "NKImage/Core/NkImage.h"
 #include "NKCore/Text/NkSnprintf.h"
-#include "NKCore/Text/NkSortie.h"
+#include "NKCore/Text/NkOutput.h"
 
 namespace nkentseu {
 	namespace renderer {

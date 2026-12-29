@@ -408,7 +408,7 @@
  * @note
  *   - Basé sur le pattern RAII : début à la construction, fin à la destruction
  *   - Zéro coût en production quand les features sont désactivées
- *   - Requiert les classes nkentseu::debug::ProfileScope et InstrumentFunction
+ *   - Requiert les classes nkentseu::debug::NkProfileScope et NkInstrumentFunction
  *
  * @example
  * @code
@@ -441,10 +441,10 @@
  * @note
  *   - Crée une variable locale avec nom unique via NKENTSEU_UNIQUE_NAME
  *   - En production sans profiling : se compile en ((void)0) - zéro overhead
- *   - Requiert que nkentseu::debug::ProfileScope soit défini (voir namespace debug plus bas)
+ *   - Requiert que nkentseu::debug::NkProfileScope soit défini (voir namespace debug plus bas)
  */
 #if defined(NKENTSEU_ENABLE_PROFILING) && !defined(NKENTSEU_DISABLE_PROFILING)
-#define NKENTSEU_PROFILE_SCOPE(name) nkentseu::debug::ProfileScope NKENTSEU_UNIQUE_NAME(profile_scope_)(name)
+#define NKENTSEU_PROFILE_SCOPE(name) nkentseu::debug::NkProfileScope NKENTSEU_UNIQUE_NAME(profile_scope_)(name)
 #else
 #define NKENTSEU_PROFILE_SCOPE(name) ((void)0)
 #endif
@@ -457,11 +457,11 @@
  * @note
  *   - Doit être placé au début de la fonction (après les déclarations de variables)
  *   - Utilise NKENTSEU_BUILTIN_FUNCTION pour le nom automatique
- *   - Requiert nkentseu::debug::InstrumentFunction (voir namespace debug)
+ *   - Requiert nkentseu::debug::NkInstrumentFunction (voir namespace debug)
  */
 #if defined(NKENTSEU_ENABLE_INSTRUMENTATION) && !defined(NKENTSEU_DISABLE_INSTRUMENTATION)
 #define NKENTSEU_INSTRUMENT_FUNCTION                                                                                   \
-	nkentseu::debug::InstrumentFunction NKENTSEU_UNIQUE_NAME(instrument_)(NKENTSEU_BUILTIN_FUNCTION)
+	nkentseu::debug::NkInstrumentFunction NKENTSEU_UNIQUE_NAME(instrument_)(NKENTSEU_BUILTIN_FUNCTION)
 #else
 #define NKENTSEU_INSTRUMENT_FUNCTION ((void)0)
 #endif
@@ -770,7 +770,7 @@ namespace nkentseu {
 #if defined(NKENTSEU_ENABLE_PROFILING) && !defined(NKENTSEU_DISABLE_PROFILING)
 		/**
 		 * @brief Scope guard pour profiling automatique de sections de code
-		 * @class ProfileScope
+		 * @class NkProfileScope
 		 * @ingroup DebugClasses
 		 *
 		 * Classe RAII qui enregistre le temps d'entrée et de sortie d'une
@@ -788,42 +788,42 @@ namespace nkentseu {
 		 * @example
 		 * @code
 		 * void ProcessLargeDataset() {
-		 *     nkentseu::debug::ProfileScope scope("ProcessLargeDataset");
+		 *     nkentseu::debug::NkProfileScope scope("ProcessLargeDataset");
 		 *     // ... traitement ...
 		 * }  // Durée automatiquement loggée à la sortie du scope
 		 * @endcode
 		 */
-		class ProfileScope {
+		class NkProfileScope {
 			public:
 				/**
 				 * @brief Constructeur : démarre le timing
 				 * @param name Nom identifiant la section dans les rapports
 				 */
-				explicit ProfileScope(const char *name) : m_name(name), m_startTime(GetCurrentTimestamp()) {
+				explicit NkProfileScope(const char *name) : mName(name), mStartTime(GetCurrentTimestamp()) {
 					// Optionnel : notifier le début du profiling
-					// Profiler::OnSectionStart(m_name);
+					// Profiler::OnSectionStart(mName);
 				}
 
 				/**
 				 * @brief Destructeur : termine le timing et enregistre la durée
 				 */
-				~ProfileScope() {
+				~NkProfileScope() {
 					const auto endTime = GetCurrentTimestamp();
-					const auto duration = endTime - m_startTime;
+					const auto duration = endTime - mStartTime;
 					// Optionnel : enregistrer la durée
-					// Profiler::RecordSample(m_name, duration);
+					// Profiler::RecordSample(mName, duration);
 				}
 
 			private:
 				/** @brief Récupère un timestamp haute résolution */
-				static inline uint64_t GetCurrentTimestamp() noexcept {
+				static inline uint64 GetCurrentTimestamp() noexcept {
 					// Placeholder : remplacer par implémentation réelle
 					// Ex: std::chrono::high_resolution_clock::now().time_since_epoch().count()
 					return 0;
 				}
 
-				const char *m_name;	  ///< Nom de la section profilée
-				uint64_t m_startTime; ///< Timestamp de début (unités dépend de l'implémentation)
+				const char *mName; ///< Nom de la section profilée
+				uint64 mStartTime; ///< Timestamp de début (unités dépend de l'implémentation)
 		};
 #endif // NKENTSEU_ENABLE_PROFILING
 
@@ -834,7 +834,7 @@ namespace nkentseu {
 #if defined(NKENTSEU_ENABLE_INSTRUMENTATION) && !defined(NKENTSEU_DISABLE_INSTRUMENTATION)
 		/**
 		 * @brief Scope guard pour instrumentation d'entrée/sortie de fonction
-		 * @class InstrumentFunction
+		 * @class NkInstrumentFunction
 		 * @ingroup DebugClasses
 		 *
 		 * Classe RAII qui log automatiquement l'entrée et la sortie d'une
@@ -843,12 +843,12 @@ namespace nkentseu {
 		 * @note
 		 *   - Construction : log "Entering functionName"
 		 *   - Destruction : log "Leaving functionName" avec durée optionnelle
-		 *   - Peut être combiné avec ProfileScope pour profiling + tracing
+		 *   - Peut être combiné avec NkProfileScope pour profiling + tracing
 		 *
 		 * @example
 		 * @code
 		 * void ComplexOperation() {
-		 *     nkentseu::debug::InstrumentFunction instrument(__func__);
+		 *     nkentseu::debug::NkInstrumentFunction instrument(__func__);
 		 *     // Logs automatiques à l'entrée et sortie
 		 *     // [TRACE] Entering ComplexOperation
 		 *     // ... traitement ...
@@ -856,37 +856,37 @@ namespace nkentseu {
 		 * }
 		 * @endcode
 		 */
-		class InstrumentFunction {
+		class NkInstrumentFunction {
 			public:
 				/**
 				 * @brief Constructeur : log l'entrée dans la fonction
 				 * @param functionName Nom de la fonction (typiquement via __func__)
 				 */
-				explicit InstrumentFunction(const char *functionName)
-					: m_functionName(functionName), m_startTime(GetCurrentTimestamp()) {
+				explicit NkInstrumentFunction(const char *functionName)
+					: mFunctionName(functionName), mStartTime(GetCurrentTimestamp()) {
 					// Optionnel : log d'entrée
-					// Logger::Trace("Entering %s", m_functionName);
+					// Logger::Trace("Entering %s", mFunctionName);
 				}
 
 				/**
 				 * @brief Destructeur : log la sortie avec durée optionnelle
 				 */
-				~InstrumentFunction() {
+				~NkInstrumentFunction() {
 					const auto endTime = GetCurrentTimestamp();
-					const auto duration = endTime - m_startTime;
+					const auto duration = endTime - mStartTime;
 					// Optionnel : log de sortie avec durée
-					// Logger::Trace("Leaving %s (duration: %llu units)", m_functionName, duration);
+					// Logger::Trace("Leaving %s (duration: %llu units)", mFunctionName, duration);
 				}
 
 			private:
 				/** @brief Récupère un timestamp pour calcul de durée */
-				static inline uint64_t GetCurrentTimestamp() noexcept {
-					// Placeholder : même implémentation que ProfileScope
+				static inline uint64 GetCurrentTimestamp() noexcept {
+					// Placeholder : même implémentation que NkProfileScope
 					return 0;
 				}
 
-				const char *m_functionName; ///< Nom de la fonction instrumentée
-				uint64_t m_startTime;		///< Timestamp d'entrée
+				const char *mFunctionName; ///< Nom de la fonction instrumentée
+				uint64 mStartTime;		   ///< Timestamp d'entrée
 		};
 #endif // NKENTSEU_ENABLE_INSTRUMENTATION
 

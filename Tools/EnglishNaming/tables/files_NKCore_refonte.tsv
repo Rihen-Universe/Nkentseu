@@ -1,0 +1,7 @@
+module	old_path	new_path	alias	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+NKCore	Kernel/Foundation/NKCore/tests/test_defauts_corriges.cpp	Kernel/Foundation/NKCore/tests/test_fixed_defects.cpp			nom de fichier français
+NKCore	Kernel/Foundation/NKCore/bancs/banc_sortie_libc.cpp	Kernel/Foundation/NKCore/bancs/banc_output_libc.cpp			nom français : banc de NkOutput contre la libc (relevé)
+NKCore	Kernel/Foundation/NKCore/bancs/banc_sortie.sh	Kernel/Foundation/NKCore/bancs/banc_output.sh			nom français, script du banc ci-dessus
+NKCore	Kernel/Foundation/NKCore/bancs/banc_aligne.cpp	Kernel/Foundation/NKCore/bancs/banc_align.cpp			nom français
+NKCore	Kernel/Foundation/NKCore/bancs/banc_aligne.sh	Kernel/Foundation/NKCore/bancs/banc_align.sh			nom français

@@ -1,6 +1,6 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// banc_sortie_libc.cpp
+// banc_output_libc.cpp
 // =============================================================================
 // Description :
 //   Le banc de NkSortie CONTRE la libc : même travail, même destination, on

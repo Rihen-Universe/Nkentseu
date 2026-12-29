@@ -17,7 +17,8 @@
 #include "NKCore/NkAtomic.h"
 #include "NKPlatform/NkFoundationLog.h"
 
-#include <cstdio>
+// (29/12/2026) <cstdio> retiré (inutilisé). <optional> et <atomic> restent : ce banc MESURE le noyau contre la
+// bibliothèque standard, qui est sa référence et son objet (à décider : garder ces bancs comparatifs ou non).
 #include <optional>
 #include <atomic>
 

@@ -36,14 +36,9 @@
 // SECTION 1 : EN-TÊTES ET DÉPENDANCES
 // -------------------------------------------------------------------------
 // Inclusion des types NKCore pour la compatibilité avec les traits.
-// <type_traits> est inclus uniquement pour les fallbacks sur les compilateurs modernes.
+// Aucun en-tête standard : chaque trait repose sur l'intrinsèque du compilateur (voir SECTION 1 bis).
 
 #include "NKCore/NkTypes.h"
-
-// Inclusion conditionnelle de <type_traits> pour les fallbacks
-#if defined(__cplusplus) && __cplusplus >= 201103L
-#include <type_traits>
-#endif
 
 // -------------------------------------------------------------------------
 // SECTION 1 bis : DÉTECTION DES INTRINSÈQUES
@@ -71,18 +66,18 @@
 #define NK_HAS_INTRINSIC(primitive) 0
 #endif
 
-// `<type_traits>` disponible : le repli exact, quand la primitive manque.
-//
-// Ce n'est pas un renoncement au principe « sans dépendance STL » annoncé en
-// tête de fichier : l'inclusion conditionnelle ci-dessus existe déjà « pour les
-// fallbacks », et c'est exactement cet usage. Un repli exact vaut mieux qu'une
-// approximation, et une approximation vaut mieux qu'une erreur de compilation —
-// d'où l'ordre des trois niveaux.
-#if defined(__cplusplus) && __cplusplus >= 201103L
-#define NK_A_TYPE_TRAITS 1
-#else
-#define NK_A_TYPE_TRAITS 0
-#endif
+// (29/12/2026) Le niveau intermédiaire par `<type_traits>` est retiré : jamais la
+// bibliothèque standard dans Nkentseu (CONVENTIONS_CODE.md, § 5.4). Toutes nos
+// chaînes sont clang (Windows, Linux, macOS, Android, Web, HarmonyOS) et MSVC a
+// NK_HAS_INTRINSIC à 1 : la primitive existe partout, ce niveau ne servait à
+// personne. Il contenait, derrière `#elif NK_A_TYPE_TRAITS` (macro retirée avec
+// lui) : std::is_enum, std::is_class, std::is_union, std::is_function,
+// std::is_base_of, std::is_trivially_destructible, std::is_trivially_constructible,
+// std::is_default_constructible, std::is_assignable, std::is_standard_layout,
+// std::is_empty et std::is_polymorphic. Seul g++ (moins de 13) manque d'une
+// primitive, `__is_trivially_destructible` : il reçoit `__has_trivial_destructor`,
+// sa primitive à lui, plutôt que la réponse « oui » du dernier niveau.
+// Banc : tests/test_traits_without_std.cpp.
 
 // -------------------------------------------------------------------------
 // SECTION 2 : ESPACE DE NOMS PRINCIPAL (INDENTATION HIÉRARCHIQUE)
@@ -1010,17 +1005,6 @@ namespace nkentseu {
 		template <typename Ret, typename... Args> struct NkIsFunction<Ret(Args...)> : NkTrueType {};
 
 		template <typename Ret, typename... Args> struct NkIsFunction<Ret(Args..., ...)> : NkTrueType {};
-#elif NK_A_TYPE_TRAITS
-		// Repli exact : ces quatre traits existent en C++11, et leur réponse est
-		// celle du compilateur lui-même — la même que l'intrinsèque, par un autre
-		// chemin.
-		template <typename T> struct NkIsEnum : NkBoolConstant<std::is_enum<T>::value> {};
-
-		template <typename T> struct NkIsClass : NkBoolConstant<std::is_class<T>::value> {};
-
-		template <typename T> struct NkIsUnion : NkBoolConstant<std::is_union<T>::value> {};
-
-		template <typename T> struct NkIsFunction : NkBoolConstant<std::is_function<T>::value> {};
 #else
 		// Dernier recours, pré-C++11 : faux pour tout le monde. Conservé tel quel
 		// pour ne pas prétendre corriger un cas qu'on ne peut pas éprouver.
@@ -1454,9 +1438,6 @@ namespace nkentseu {
  */
 #if NK_HAS_INTRINSIC(__is_base_of)
 		template <typename Base, typename Derived> struct NkIsBaseOf : NkBoolConstant<__is_base_of(Base, Derived)> {};
-#elif NK_A_TYPE_TRAITS
-		template <typename Base, typename Derived>
-		struct NkIsBaseOf : NkBoolConstant<std::is_base_of<Base, Derived>::value> {};
 #else
 		// Faux pour tout : à défaut de savoir, on ne prétend pas.
 		template <typename Base, typename Derived> struct NkIsBaseOf : NkFalseType {};
@@ -1609,12 +1590,12 @@ namespace nkentseu {
 		/**
 		 * @brief Détection de la construction par copie par SFINAE, utilisée nulle part dans le dépôt public
 		 *        (NkIsCopyConstructible passe par l'intrinsèque __is_constructible). Constat du 24/12 : sa
-		 *        spécialisation cite std::declval.
+		 *        spécialisation citait std::declval ; depuis le 29/12, NkDeclval du noyau.
 		 */
 		template <typename T, typename = void> struct NkIsCopyConstructibleImpl : NkFalseType {};
 
 		template <typename T>
-		struct NkIsCopyConstructibleImpl<T, NkVoidT<decltype(T(std::declval<const T &>()))>> : NkTrueType {};
+		struct NkIsCopyConstructibleImpl<T, NkVoidT<decltype(T(NkDeclval<const T &>()))>> : NkTrueType {};
 
 		/**
 		 * @brief Valeur constexpr pour NkIsCopyConstructible
@@ -1676,13 +1657,14 @@ namespace nkentseu {
  */
 #if NK_HAS_INTRINSIC(__is_trivially_destructible)
 		template <typename T> inline constexpr bool NkIsTriviallyDestructible = __is_trivially_destructible(T);
-#elif NK_A_TYPE_TRAITS
-		template <typename T>
-		inline constexpr bool NkIsTriviallyDestructible = std::is_trivially_destructible<T>::value;
+#elif defined(__GNUC__)
+		// g++ avant la 13 n'a pas `__is_trivially_destructible` : sa primitive
+		// `__has_trivial_destructor` répond juste pour les classes et les scalaires.
+		template <typename T> inline constexpr bool NkIsTriviallyDestructible = __has_trivial_destructor(T);
 #else
 		// **Faux, et dangereux.** Répondre « oui » pour tout type fait sauter les
-		// destructeurs à qui s'y fie. Conservé faute de mieux en pré-C++11, mais
-		// c'est la raison pour laquelle le niveau `std::` ci-dessus existe.
+		// destructeurs à qui s'y fie. Conservé faute de mieux pour un compilateur
+		// sans aucune primitive ; aucune de nos chaînes n'arrive ici.
 		template <typename T> inline constexpr bool NkIsTriviallyDestructible = true;
 #endif
 
@@ -1696,9 +1678,6 @@ namespace nkentseu {
  */
 #if NK_HAS_INTRINSIC(__is_trivially_constructible)
 		template <typename T> inline constexpr bool NkIsTriviallyConstructible_v = __is_trivially_constructible(T);
-#elif NK_A_TYPE_TRAITS
-		template <typename T>
-		inline constexpr bool NkIsTriviallyConstructible_v = std::is_trivially_constructible<T>::value;
 #else
 		template <typename T> inline constexpr bool NkIsTriviallyConstructible_v = true;
 #endif
@@ -1718,9 +1697,6 @@ namespace nkentseu {
  */
 #if NK_HAS_INTRINSIC(__is_constructible)
 		template <typename T> struct NkIsDefaultConstructible : NkBoolConstant<__is_constructible(T)> {};
-#elif NK_A_TYPE_TRAITS
-		template <typename T>
-		struct NkIsDefaultConstructible : NkBoolConstant<std::is_default_constructible<T>::value> {};
 #else
 		// Approximation : « trivialement constructible » implique « constructible »,
 		// mais l'inverse est faux — un type avec constructeur par défaut écrit à la
@@ -1747,8 +1723,6 @@ namespace nkentseu {
  */
 #if NK_HAS_INTRINSIC(__is_assignable)
 		template <typename T, typename U> struct NkIsAssignable : NkBoolConstant<__is_assignable(T, U)> {};
-#elif NK_A_TYPE_TRAITS
-		template <typename T, typename U> struct NkIsAssignable : NkBoolConstant<std::is_assignable<T, U>::value> {};
 #else
 		// Approximation : arithmétiques et pointeurs seulement. Toute classe
 		// assignable serait déclarée non assignable.
@@ -1796,8 +1770,6 @@ namespace nkentseu {
  */
 #if NK_HAS_INTRINSIC(__is_standard_layout)
 		template <typename T> struct NkIsStandardLayout : NkBoolConstant<__is_standard_layout(T)> {};
-#elif NK_A_TYPE_TRAITS
-		template <typename T> struct NkIsStandardLayout : NkBoolConstant<std::is_standard_layout<T>::value> {};
 #else
 		// Approximation : une structure de disposition standard serait déclarée
 		// non standard.
@@ -1859,8 +1831,6 @@ namespace nkentseu {
  */
 #if NK_HAS_INTRINSIC(__is_empty)
 		template <typename T> struct NkIsEmpty : NkBoolConstant<__is_empty(T)> {};
-#elif NK_A_TYPE_TRAITS
-		template <typename T> struct NkIsEmpty : NkBoolConstant<std::is_empty<T>::value> {};
 #else
 		// **Faux** : `struct { char c; }` mesure un octet sans être vide. Conservé
 		// faute de mieux, mais c'est un piège et il est écrit.
@@ -1885,8 +1855,6 @@ namespace nkentseu {
  */
 #if NK_HAS_INTRINSIC(__is_polymorphic)
 		template <typename T> struct NkIsPolymorphic : NkBoolConstant<__is_polymorphic(T)> {};
-#elif NK_A_TYPE_TRAITS
-		template <typename T> struct NkIsPolymorphic : NkBoolConstant<std::is_polymorphic<T>::value> {};
 #else
 		template <typename T> struct NkIsPolymorphic : NkFalseType {};
 #endif

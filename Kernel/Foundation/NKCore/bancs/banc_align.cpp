@@ -1,6 +1,6 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// banc_aligne.cpp
+// banc_align.cpp
 // =============================================================================
 // Description :
 //   Le banc de NkAllocateAligned / NkFreeAligned : chaque bloc aligné alloué doit
@@ -25,7 +25,7 @@
 //
 // Ce banc emploie mallinfo() de la libc, et c'est voulu : l'allocateur de la
 // libc est l'objet de la mesure. Il vise la libc d'Emscripten (dlmalloc) ; il
-// se construit et se lance par banc_aligne.sh (em++ puis node).
+// se construit et se lance par banc_align.sh (em++ puis node).
 //
 // Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
 // Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-# NKCore/bancs/banc_sortie.sh : NkSortie contre la libc, en temps et en octets.
+# NKCore/bancs/banc_output.sh : NkSortie contre la libc, en temps et en octets.
 #
 #   bash banc_sortie.sh <banc_sortie_libc.exe> <dossier-de-travail> [n]
 #

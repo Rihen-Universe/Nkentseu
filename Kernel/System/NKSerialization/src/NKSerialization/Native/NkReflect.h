@@ -91,8 +91,8 @@ namespace nkentseu {
 		template <typename T, typename = void> struct HasSerialize : traits::NkFalseType {};
 
 		template <typename T>
-		struct HasSerialize<T,
-							traits::NkVoidT<decltype(std::declval<const T &>().Serialize(std::declval<NkArchive &>()))>>
+		struct HasSerialize<
+			T, traits::NkVoidT<decltype(traits::NkDeclval<const T &>().Serialize(traits::NkDeclval<NkArchive &>()))>>
 			: traits::NkTrueType {};
 
 		/**

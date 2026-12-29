@@ -48,7 +48,7 @@
 // -1 sinon ; fputc : le caractère, ou -1 ; fwrite : le nombre d'octets écrits ;
 // printf : le nombre d'octets, ou -1).
 //
-// Le banc contre la libc : NKCore/bancs/banc_sortie_libc.cpp et banc_sortie.sh.
+// Le banc contre la libc : NKCore/bancs/banc_output_libc.cpp et banc_sortie.sh.
 // Mesuré le 22/10/2026 (Windows, clang 18 de NKCode, un million de lignes) :
 // plus rapide que la libc dans les 15 cas (fputs, puts, printf, fputc, fwrite ;
 // fichier, NUL, tube), rapport de 0,09 à 0,85 ; octets identiques à la libc

@@ -260,7 +260,7 @@ namespace nkentseu {
 			//       en base64 — portable mais pas lisible.
 			template <typename T> static nk_bool DefaultSerialize(const void *obj, NkArchive &out) noexcept {
 				// Si T implémente NkISerializable, on délègue
-				if constexpr (std::is_base_of<NkISerializable, T>::value) {
+				if constexpr (nkentseu::traits::NkIsBaseOf<NkISerializable, T>::value) {
 					return static_cast<const T *>(obj)->Serialize(out);
 				}
 				// Fallback : sérialisation binaire brute en base16
@@ -279,7 +279,7 @@ namespace nkentseu {
 			}
 
 			template <typename T> static nk_bool DefaultDeserialize(void *obj, const NkArchive &arc) noexcept {
-				if constexpr (std::is_base_of<NkISerializable, T>::value) {
+				if constexpr (nkentseu::traits::NkIsBaseOf<NkISerializable, T>::value) {
 					return static_cast<T *>(obj)->Deserialize(arc);
 				}
 				NkString hex;

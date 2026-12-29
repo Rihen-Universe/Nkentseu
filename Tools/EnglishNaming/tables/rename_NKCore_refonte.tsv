@@ -1,0 +1,20 @@
+module	kind	old_name	new_name	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# NKCore : restes de la refonte (29/12/2026). 94/94 valeurs conformes ; un seul nom français hors NkLegacyNames.h.
+NKCore	struct	NKCoreDefautsMoveTraitDistinctFromCopyTestCase::Run()::SeulementDeplacable	NkMoveOnly	Kernel/Foundation/NKCore/tests/test_defauts_corriges.cpp	nom français + préfixe Nk
+NKCore	token	NKCoreDefauts	NKCoreFixedDefects	Kernel/Foundation/NKCore/tests/test_defauts_corriges.cpp	nom de la suite de bancs
+NKCore	struct	MemberTestSubject	NkMemberTestSubject	Kernel/Foundation/NKCore/tests/test_defauts_corriges.cpp	préfixe Nk
+NKCore	struct	NonTrivialTestStruct	NkNonTrivialTestStruct	Kernel/Foundation/NKCore/tests/test_defauts_corriges.cpp	préfixe Nk
+NKCore	struct	SimpleTestStruct	NkSimpleTestStruct	Kernel/Foundation/NKCore/tests/test_defauts_corriges.cpp	préfixe Nk
+NKCore	enum	nkentseu::(anonymous)::StreamKind	NkStreamKind	Kernel/Foundation/NKCore/src/NKCore/Text/NkOutput.cpp	préfixe Nk ; vérifier ses valeurs NK_StreamKind_*
+NKCore	struct	nkentseu::(anonymous)::StreamState	NkStreamState	Kernel/Foundation/NKCore/src/NKCore/Text/NkOutput.cpp	préfixe Nk
+NKCore	struct	nkentseu::(anonymous)::ExitFlusher	NkExitFlusher	Kernel/Foundation/NKCore/src/NKCore/Text/NkOutput.cpp	préfixe Nk
+NKCore	struct	nkentseu::Byte	NkByte		PUBLIC : préfixe Nk, tous les usages du dépôt
+NKCore	method	nkentseu::Byte::from	From		PUBLIC : méthode en PascalCase
+NKCore	class	nkentseu::debug::ProfileScope	NkProfileScope		PUBLIC : préfixe Nk (macro NKENTSEU_PROFILE_SCOPE)
+NKCore	class	nkentseu::debug::InstrumentFunction	NkInstrumentFunction		PUBLIC : préfixe Nk (macro NKENTSEU_INSTRUMENT_FUNCTION)
+NKCore	field	nkentseu::debug::ProfileScope::m_name	mName		membre mPascalCase
+NKCore	field	nkentseu::debug::ProfileScope::m_startTime	mStartTime		membre mPascalCase
+NKCore	field	nkentseu::debug::InstrumentFunction::m_functionName	mFunctionName		membre mPascalCase
+NKCore	field	nkentseu::debug::InstrumentFunction::m_startTime	mStartTime		membre mPascalCase
+NKCore	struct	nkentseu::NkNullOpt_t	NkNullOptType		PUBLIC : PascalCase sans souligné (§ 5)

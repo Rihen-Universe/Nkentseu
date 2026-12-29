@@ -1084,7 +1084,7 @@ namespace nkentseu {
 			// __unix__, donc UNIX, donc POSIX), et aussi sur les BSD, tvOS, watchOS et visionOS, l'allocation prenait
 			// le repli (malloc décalé) mais la libération appelait free() sur le pointeur DÉCALÉ, que la libc ignore :
 			// tout bloc aligné fuyait (partie NKORA du Web : de 400 Mo à 2 Go, puis « Cannot enlarge memory »). Banc :
-			// NKCore/bancs/banc_aligne.sh (ROUGE sur l'ancienne chaîne : 8000 allocations, 0 libération).
+			// NKCore/bancs/banc_align.sh (ROUGE sur l'ancienne chaîne : 8000 allocations, 0 libération).
 			// L'ancienne chaîne, gardée pour mémoire :
 			//   #if defined(NKENTSEU_PLATFORM_WINDOWS)                                        -> _aligned_free(ptr);
 			//   #elif defined(NKENTSEU_PLATFORM_POSIX) && !defined(NKENTSEU_PLATFORM_ANDROID) -> free(ptr);

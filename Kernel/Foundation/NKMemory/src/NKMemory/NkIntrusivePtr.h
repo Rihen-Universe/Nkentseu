@@ -216,7 +216,7 @@ namespace nkentseu {
 		 */
 		template <typename T> class NkIntrusivePtr {
 				// SFINAE-friendly : s'assure que T hérite bien de NkIntrusiveRefCounted
-				static_assert(std::is_base_of<NkIntrusiveRefCounted, T>::value,
+				static_assert(nkentseu::traits::NkIsBaseOf<NkIntrusiveRefCounted, T>::value,
 							  "NkIntrusivePtr<T> requires T to inherit from NkIntrusiveRefCounted");
 
 			public:

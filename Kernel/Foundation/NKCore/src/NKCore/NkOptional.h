@@ -43,7 +43,7 @@
  * @brief Types et fonctions pour la gestion de valeurs optionnelles
  *
  * Ce groupe contient la classe template NkOptional<T> et le type sentinelle
- * NkNullOpt_t pour représenter l'absence de valeur de manière type-safe.
+ * NkNullOptType pour représenter l'absence de valeur de manière type-safe.
  *
  * @see NkOptional
  * @see NkNullOpt
@@ -79,7 +79,7 @@ namespace nkentseu {
 
 	/**
 	 * @brief Type sentinelle pour indiquer une valeur optionnelle vide
-	 * @struct NkNullOpt_t
+	 * @struct NkNullOptType
 	 * @ingroup OptionalAPI
 	 *
 	 * Ce type est utilisé avec la constante globale NkNullOpt pour
@@ -93,18 +93,18 @@ namespace nkentseu {
 	 * opt = NkNullOpt;                   // Réinitialise opt à vide
 	 * @endcode
 	 */
-	struct NkNullOpt_t {
+	struct NkNullOptType {
 			/**
 			 * @brief Constructeur explicite (nécessite un argument dummy)
 			 * @param dummy Paramètre fictif pour éviter les constructions implicites
 			 */
-			explicit constexpr NkNullOpt_t(int dummy) noexcept {
+			explicit constexpr NkNullOptType(int dummy) noexcept {
 				(void)dummy; // Silence unused parameter warning
 			}
 	};
 
 	/**
-	 * @brief Instance globale de NkNullOpt_t pour usage pratique
+	 * @brief Instance globale de NkNullOptType pour usage pratique
 	 * @var NkNullOpt
 	 * @ingroup OptionalAPI
 	 *
@@ -119,7 +119,7 @@ namespace nkentseu {
 	 * }
 	 * @endcode
 	 */
-	inline constexpr NkNullOpt_t NkNullOpt{0};
+	inline constexpr NkNullOptType NkNullOpt{0};
 
 	// ====================================================================
 	// SECTION 5 : CLASSE TEMPLATE NKOPTIONAL
@@ -190,7 +190,7 @@ namespace nkentseu {
 
 			/**
 			 * @brief Constructeur depuis NkNullOpt (état vide explicite)
-			 * @param nullOpt Instance de NkNullOpt_t (ignorée)
+			 * @param nullOpt Instance de NkNullOptType (ignorée)
 			 *
 			 * Permet d'initialiser explicitement un optionnel vide.
 			 *
@@ -199,7 +199,7 @@ namespace nkentseu {
 			 * NkOptional<int> opt(NkNullOpt);  // opt est vide
 			 * @endcode
 			 */
-			constexpr NkOptional(NkNullOpt_t nullOpt) noexcept : mHasValue(false) {
+			constexpr NkOptional(NkNullOptType nullOpt) noexcept : mHasValue(false) {
 				(void)nullOpt; // Silence unused parameter warning
 			}
 
@@ -282,7 +282,7 @@ namespace nkentseu {
 
 			/**
 			 * @brief Assignation depuis NkNullOpt (réinitialisation)
-			 * @param nullOpt Instance de NkNullOpt_t (ignorée)
+			 * @param nullOpt Instance de NkNullOptType (ignorée)
 			 * @return Référence vers *this pour chaînage
 			 *
 			 * Réinitialise l'optionnel à l'état vide, détruisant la
@@ -293,7 +293,7 @@ namespace nkentseu {
 			 * opt = NkNullOpt;  // Équivalent à opt.Reset()
 			 * @endcode
 			 */
-			NkOptional &operator=(NkNullOpt_t nullOpt) noexcept {
+			NkOptional &operator=(NkNullOptType nullOpt) noexcept {
 				Reset();
 				(void)nullOpt;
 				return *this;

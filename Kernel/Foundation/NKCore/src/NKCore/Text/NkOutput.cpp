@@ -51,7 +51,7 @@ namespace nkentseu {
 		// glibc pour un fichier (4 à 8 Kio) : seize fois moins d'appels système.
 		constexpr usize kMaxBufferSize = 64u * 1024u;
 
-		enum StreamKind : int {
+		enum NkStreamKind : int {
 			NK_StreamKind_Unknown = 0,
 			NK_StreamKind_Console = 1, // un terminal : vidé à chaque fin de ligne
 			NK_StreamKind_File = 2,	   // un fichier ou un tube : vidé quand le tampon est plein
@@ -61,7 +61,7 @@ namespace nkentseu {
 		// AUCUN constructeur : ces objets sont mis à zéro avant toute
 		// initialisation dynamique, donc utilisables par le code qui écrit
 		// pendant l'initialisation des autres variables globales.
-		struct StreamState {
+		struct NkStreamState {
 				char buffer[kMaxBufferSize];
 				usize n;				  // octets retenus
 				usize capacity;			  // 0 = pas encore fixée ; voir EffectiveCapacity
@@ -83,15 +83,15 @@ namespace nkentseu {
 		NkOutputLogCallback gLogCallback = nullptr;
 		void *gLogUserData = nullptr;
 
-		StreamState gOutput;
-		StreamState gError;
+		NkStreamState gOutput;
+		NkStreamState gError;
 
-		StreamState &Select(NkStdStream stream) noexcept {
+		NkStreamState &Select(NkStdStream stream) noexcept {
 			return stream == NkStdStream::NK_StdStream_Error ? gError : gOutput;
 		}
 
 		// ── Le verrou ───────────────────────────────────────────────────────
-		void Lock(StreamState &f) noexcept {
+		void Lock(NkStreamState &f) noexcept {
 #if defined(_MSC_VER) && !defined(__clang__)
 			while (_InterlockedExchange(&f.lock, 1) != 0) {
 				YieldProcessor();
@@ -107,7 +107,7 @@ namespace nkentseu {
 #endif
 		}
 
-		void Unlock(StreamState &f) noexcept {
+		void Unlock(NkStreamState &f) noexcept {
 #if defined(_MSC_VER) && !defined(__clang__)
 			_InterlockedExchange(&f.lock, 0);
 #else
@@ -135,7 +135,7 @@ namespace nkentseu {
 			return false;
 		}
 
-		usize EffectiveCapacity(const StreamState &f) noexcept {
+		usize EffectiveCapacity(const NkStreamState &f) noexcept {
 			if (f.unbuffered)
 				return 0;
 			if (f.capacitySet)
@@ -149,7 +149,7 @@ namespace nkentseu {
 		// séquence coupée en deux attend la suite au prochain appel.
 		usize CompletePrefixLength(const char *p, usize n) noexcept {
 #if defined(NK_OUTPUT_MUTATION_BLIND_SPLIT)
-			// Contre-épreuve du banc (bancs/banc_sortie_libc.cpp, opération
+			// Contre-épreuve du banc (bancs/banc_output_libc.cpp, opération
 			// « console ») : on coupe sans regarder, le « é » à cheval sur deux
 			// blocs doit alors se relire FAUX. Jamais défini dans le produit.
 			(void)p;
@@ -173,7 +173,7 @@ namespace nkentseu {
 			return n;
 		}
 
-		bool WriteConsoleUtf8(StreamState &f, HANDLE h, const char *p, usize n) noexcept {
+		bool WriteConsoleUtf8(NkStreamState &f, HANDLE h, const char *p, usize n) noexcept {
 			constexpr usize kBlockSize = 2048;
 			char block[kBlockSize + 4];
 			wchar_t wide[kBlockSize + 4];
@@ -228,7 +228,7 @@ namespace nkentseu {
 #endif
 		}
 
-		void FlushLineToLog(StreamState &f, NkStdStream stream) noexcept {
+		void FlushLineToLog(NkStreamState &f, NkStdStream stream) noexcept {
 			f.line[f.lineLength] = '\0';
 			f.lineLength = 0;
 			if (gLogCallback != nullptr) {
@@ -248,7 +248,7 @@ namespace nkentseu {
 
 		// Les octets qui partent au système partent AUSSI au journal, ligne par ligne (le retour chariot est ôté ; une
 		// ligne plus longue que le tampon part en morceaux de 1 023 octets : rien n'est perdu).
-		void LogBytes(StreamState &f, NkStdStream stream, const char *p, usize n) noexcept {
+		void LogBytes(NkStreamState &f, NkStdStream stream, const char *p, usize n) noexcept {
 			if (n == 0 || !IsLogActive())
 				return;
 			for (usize i = 0; i < n; ++i) {
@@ -265,7 +265,7 @@ namespace nkentseu {
 			}
 		}
 
-		bool WriteToSystem(StreamState &f, NkStdStream stream, const char *p, usize n) noexcept {
+		bool WriteToSystem(NkStreamState &f, NkStdStream stream, const char *p, usize n) noexcept {
 			LogBytes(f, stream, p, n); // avant l'appel système, qui peut aller nulle part
 #if defined(_WIN32)
 			// La poignée se relit à chaque fois : AllocConsole (NKWindow en Debug)
@@ -314,7 +314,7 @@ namespace nkentseu {
 #endif
 		}
 
-		bool Flush(StreamState &f, NkStdStream stream) noexcept {
+		bool Flush(NkStreamState &f, NkStdStream stream) noexcept {
 			if (f.n == 0)
 				return true;
 			const usize n = f.n;
@@ -323,13 +323,13 @@ namespace nkentseu {
 		}
 
 		// L'état du flux doit être connu pour décider du vidage.
-		void ResolveKind(StreamState &f, NkStdStream stream) noexcept {
+		void ResolveKind(NkStreamState &f, NkStdStream stream) noexcept {
 			if (f.kind == NK_StreamKind_Unknown)
 				WriteToSystem(f, stream, "", 0);
 		}
 
 		// Le cœur : ajoute n octets, sous verrou.
-		bool Append(StreamState &f, NkStdStream stream, const char *p, usize n) noexcept {
+		bool Append(NkStreamState &f, NkStdStream stream, const char *p, usize n) noexcept {
 			const usize cap = f.finished ? 0 : EffectiveCapacity(f);
 			if (cap == 0 || n >= cap) {
 				if (!Flush(f, stream))
@@ -345,7 +345,7 @@ namespace nkentseu {
 
 		// La politique de fin d'appel : l'erreur ne retient rien ; la console se
 		// vide si une fin de ligne a été écrite.
-		bool EndOfCall(StreamState &f, NkStdStream stream, bool hasNewline) noexcept {
+		bool EndOfCall(NkStreamState &f, NkStdStream stream, bool hasNewline) noexcept {
 			ResolveKind(f, stream);
 			// avec un journal du système, chaque fin de ligne s'y lit tout de suite (pas au tampon
 			// plein). Avant : if (flux == NkStdStream::Erreur || (hasNewline && f.etat == NK_StreamKind_Console))
@@ -358,15 +358,15 @@ namespace nkentseu {
 		// À la fin du programme, ce qui reste est écrit ; ensuite plus rien
 		// n'est retenu (les destructeurs globaux qui écrivent encore passent
 		// directement).
-		struct ExitFlusher {
-				~ExitFlusher() {
+		struct NkExitFlusher {
+				~NkExitFlusher() {
 					NkFflushAll();
 					gOutput.finished = true;
 					gError.finished = true;
 				}
 		};
 
-		ExitFlusher gExitFlusher;
+		NkExitFlusher gExitFlusher;
 
 	} // namespace
 
@@ -387,7 +387,7 @@ namespace nkentseu {
 	int NkFputs(const char *text, NkStdStream stream) noexcept {
 		if (text == nullptr)
 			return -1;
-		StreamState &f = Select(stream);
+		NkStreamState &f = Select(stream);
 		const usize n = Length(text);
 		Lock(f);
 		bool ok = Append(f, stream, text, n);
@@ -399,7 +399,7 @@ namespace nkentseu {
 	int NkPuts(const char *text) noexcept {
 		if (text == nullptr)
 			return -1;
-		StreamState &f = gOutput;
+		NkStreamState &f = gOutput;
 		const usize n = Length(text);
 		Lock(f);
 		bool ok = Append(f, NkStdStream::NK_StdStream_Output, text, n);
@@ -410,7 +410,7 @@ namespace nkentseu {
 	}
 
 	int NkFputc(int c, NkStdStream stream) noexcept {
-		StreamState &f = Select(stream);
+		NkStreamState &f = Select(stream);
 		const char byte = (char)(unsigned char)c;
 		Lock(f);
 		bool ok = Append(f, stream, &byte, 1);
@@ -422,7 +422,7 @@ namespace nkentseu {
 	usize NkFwrite(const void *data, usize size, NkStdStream stream) noexcept {
 		if (data == nullptr || size == 0)
 			return 0;
-		StreamState &f = Select(stream);
+		NkStreamState &f = Select(stream);
 		const char *p = (const char *)data;
 		Lock(f);
 		bool ok = Append(f, stream, p, size);
@@ -432,7 +432,7 @@ namespace nkentseu {
 	}
 
 	int NkFflush(NkStdStream stream) noexcept {
-		StreamState &f = Select(stream);
+		NkStreamState &f = Select(stream);
 		Lock(f);
 		const bool ok = Flush(f, stream);
 		Unlock(f);
@@ -447,7 +447,7 @@ namespace nkentseu {
 	int NkVfprintf(NkStdStream stream, const char *format, va_list args) noexcept {
 		if (format == nullptr)
 			return -1;
-		StreamState &f = Select(stream);
+		NkStreamState &f = Select(stream);
 		Lock(f);
 		const usize cap = f.finished ? 0 : EffectiveCapacity(f);
 
@@ -510,7 +510,7 @@ namespace nkentseu {
 	}
 
 	void NkOutputSetBufferSize(NkStdStream stream, usize size) noexcept {
-		StreamState &f = Select(stream);
+		NkStreamState &f = Select(stream);
 		Lock(f);
 		Flush(f, stream);
 		f.capacitySet = true;

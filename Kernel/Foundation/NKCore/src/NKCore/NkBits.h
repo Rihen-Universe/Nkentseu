@@ -50,8 +50,9 @@
 #include "NkPlatform.h"
 #include "Assert/NkAssert.h"
 
-// En-têtes standards pour types fixes et fonctions utilitaires
-#include <cstdint>
+// (29/12/2026) <cstdint> retiré : les types fixes viennent de NkTypes.h. <cstdlib> et <stdlib.h> RESTENT pour ce
+// tour : msvc y déclare _byteswap_*, et 53 fichiers d'applications emploient malloc, abs... sans inclure eux-mêmes
+// un en-tête standard (mesure : refonte, ondes_std2.txt) ; les retirer d'ici attend que ces modules passent leurs noms.
 #include <cstdlib>
 #include <stdlib.h>
 

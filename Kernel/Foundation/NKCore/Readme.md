@@ -62,7 +62,7 @@ simple renvoi vers `NkOutput.h`, le temps que tous les appelants l'aient quitté
 ## Construction et tests
 
 - Module décrit dans `NKCore.jenga`.
-- Essais : `tests/test_smoke.cpp`, `tests/benchmark_smoke.cpp` ; banc de sortie : `bancs/banc_sortie.sh`.
+- Essais : `tests/test_smoke.cpp`, `tests/benchmark_smoke.cpp` ; banc de sortie : `bancs/banc_output.sh`.
 
 ## Ce qui reste
 

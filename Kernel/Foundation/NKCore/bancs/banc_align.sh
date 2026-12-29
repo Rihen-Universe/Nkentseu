@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # =============================================================================
-# NKCore/bancs/banc_aligne.sh : NkAllocateAligned / NkFreeAligned sur le Web.
+# NKCore/bancs/banc_align.sh : NkAllocateAligned / NkFreeAligned sur le Web.
 #
-#   bash banc_aligne.sh <dossier des .a Release-Web> <dossier de travail> [NkPlatform.cpp] [n]
+#   bash banc_align.sh <dossier des .a Release-Web> <dossier de travail> [NkPlatform.cpp] [n]
 #
-# Construit banc_aligne.cpp par em++ (C:\emsdk), le lie aux NKCore.a et
+# Construit banc_align.cpp par em++ (C:\emsdk), le lie aux NKCore.a et
 # NKPlatform.a d'une construction Web (par exemple Build/Lib/Release-Web d'un
 # export NKORA), puis le lance sous node. Si un NkPlatform.cpp est donné, il est
 # compilé SEUL avec les mêmes options et lié AVANT les archives : ses
@@ -41,7 +41,7 @@ if [ -n "$SOURCE" ]; then
 		> "$TRAVAIL/compile_source.log" 2>&1 || { tail -5 "$TRAVAIL/compile_source.log"; echo "BANC ALIGNE ROUGE (compilation)"; exit 2; }
 	OBJETS+=("$(cygpath -m "$TRAVAIL/NkPlatform_banc.o")")
 fi
-em++ "${OPTIONS[@]}" "$(cygpath -m "$ICI/banc_aligne.cpp")" "${OBJETS[@]}" \
+em++ "${OPTIONS[@]}" "$(cygpath -m "$ICI/banc_align.cpp")" "${OBJETS[@]}" \
 	"$(cygpath -m "$LIBS/NKCore.a")" "$(cygpath -m "$LIBS/NKPlatform.a")" \
 	-sALLOW_MEMORY_GROWTH=1 -sENVIRONMENT=node -o "$(cygpath -m "$TRAVAIL/banc_aligne.js")" \
 	> "$TRAVAIL/lier.log" 2>&1 || { tail -8 "$TRAVAIL/lier.log"; echo "BANC ALIGNE ROUGE (edition de liens)"; exit 2; }

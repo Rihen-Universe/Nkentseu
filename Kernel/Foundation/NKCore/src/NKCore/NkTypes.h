@@ -9,7 +9,7 @@
 //  - Types entiers fixes portables (int8, uint32, int64, etc.)
 //  - Types flottants avec précision explicite (float32, float64, float80)
 //  - Types caractères avec support Unicode (char8, char16, char32, wchar)
-//  - Wrapper Byte constexpr pour opérations bitwise sécurisées
+//  - Wrapper NkByte constexpr pour opérations bitwise sécurisées
 //  - Support optionnel des entiers 128 bits
 //  - Alias hiérarchiques : court (u32), préfixé (nk_uint32), sans préfixe (uint32)
 //  - Constantes de limites et valeurs spéciales (NK_NULL, INVALID_ID, etc.)
@@ -25,7 +25,7 @@
 /**
  * @file NkTypes.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Les types fondamentaux portables (entiers de taille fixe, flottants, caractères, Byte) et leurs alias.
+ * @brief Les types fondamentaux portables (entiers de taille fixe, flottants, caractères, NkByte) et leurs alias.
  * @ingroup CoreModule
  * @note Exemple compilé : Docs/exemples/Foundation/NKCore/types_et_limites.cpp
  * @note Exemple compilé : Docs/exemples/Foundation/NKCore/types.cpp (les fragments de a_compiler/NkTypes.md)
@@ -161,25 +161,25 @@ namespace nkentseu {
 
 	/**
 	 * @brief Wrapper type-safe pour opérations bitwise sur octets
-	 * @struct Byte
+	 * @struct NkByte
 	 * @ingroup PrimitiveTypes
 	 *
 	 * Fournit des opérations bitwise constexpr avec vérification de type.
 	 * Toutes les opérations sont noexcept et évaluables à la compilation.
 	 *
-	 * @note Utiliser Byte::from<T>() pour des conversions sécurisées depuis d'autres types.
+	 * @note Utiliser NkByte::From<T>() pour des conversions sécurisées depuis d'autres types.
 	 *
 	 * @example
 	 * @code
-	 * Byte flags = Byte::from(0xFF);
-	 * Byte masked = flags & Byte::from(0x0F);  // 0x0F
+	 * NkByte flags = NkByte::From(0xFF);
+	 * NkByte masked = flags & NkByte::From(0x0F);  // 0x0F
 	 * uint8 value = static_cast<uint8>(masked); // Conversion explicite
 	 *
 	 * // Opérations constexpr
-	 * constexpr Byte b = Byte::from(0x80) >> 4;  // 0x08
+	 * constexpr NkByte b = NkByte::From(0x80) >> 4;  // 0x08
 	 * @endcode
 	 */
-	struct NKENTSEU_CLASS_EXPORT Byte {
+	struct NKENTSEU_CLASS_EXPORT NkByte {
 			/**
 			 * @brief Valeurs hexadécimales prédéfinies pour commodité
 			 * @enum Value
@@ -211,13 +211,13 @@ namespace nkentseu {
 			 * @brief Constructeur explicite depuis uint8
 			 * @param v Valeur initiale
 			 */
-			NKENTSEU_FORCE_INLINE constexpr explicit Byte(uint8 v) noexcept : value(v) {
+			NKENTSEU_FORCE_INLINE constexpr explicit NkByte(uint8 v) noexcept : value(v) {
 			}
 
 			/**
 			 * @brief Constructeur par défaut (valeur 0)
 			 */
-			NKENTSEU_FORCE_INLINE constexpr Byte() noexcept : value(0) {
+			NKENTSEU_FORCE_INLINE constexpr NkByte() noexcept : value(0) {
 			}
 
 			// -----------------------------------------------------------------
@@ -227,56 +227,56 @@ namespace nkentseu {
 			/**
 			 * @brief OU bitwise
 			 * @param b L'autre octet.
-			 * @return Un nouveau Byte : chaque bit vaut 1 s'il vaut 1 dans l'un des deux octets.
+			 * @return Un nouveau NkByte : chaque bit vaut 1 s'il vaut 1 dans l'un des deux octets.
 			 */
-			NKENTSEU_FORCE_INLINE constexpr Byte operator|(Byte b) const noexcept {
-				return Byte(value | b.value);
+			NKENTSEU_FORCE_INLINE constexpr NkByte operator|(NkByte b) const noexcept {
+				return NkByte(value | b.value);
 			}
 
 			/**
 			 * @brief ET bitwise
 			 * @param b L'autre octet.
-			 * @return Un nouveau Byte : chaque bit vaut 1 s'il vaut 1 dans les deux octets.
+			 * @return Un nouveau NkByte : chaque bit vaut 1 s'il vaut 1 dans les deux octets.
 			 */
-			NKENTSEU_FORCE_INLINE constexpr Byte operator&(Byte b) const noexcept {
-				return Byte(value & b.value);
+			NKENTSEU_FORCE_INLINE constexpr NkByte operator&(NkByte b) const noexcept {
+				return NkByte(value & b.value);
 			}
 
 			/**
 			 * @brief OU exclusif bitwise
 			 * @param b L'autre octet.
-			 * @return Un nouveau Byte : chaque bit vaut 1 s'il diffère entre les deux octets.
+			 * @return Un nouveau NkByte : chaque bit vaut 1 s'il diffère entre les deux octets.
 			 */
-			NKENTSEU_FORCE_INLINE constexpr Byte operator^(Byte b) const noexcept {
-				return Byte(value ^ b.value);
+			NKENTSEU_FORCE_INLINE constexpr NkByte operator^(NkByte b) const noexcept {
+				return NkByte(value ^ b.value);
 			}
 
 			/**
 			 * @brief NON bitwise
-			 * @return Un nouveau Byte dont chaque bit est inversé.
+			 * @return Un nouveau NkByte dont chaque bit est inversé.
 			 */
-			NKENTSEU_FORCE_INLINE constexpr Byte operator~() const noexcept {
-				return Byte(~value);
+			NKENTSEU_FORCE_INLINE constexpr NkByte operator~() const noexcept {
+				return NkByte(~value);
 			}
 
 			/**
 			 * @brief Décalage à gauche
 			 * @tparam T Type du décalage (int, uint, etc.)
 			 * @param shift Nombre de positions à décaler
-			 * @return Nouveau Byte avec bits décalés
+			 * @return Nouveau NkByte avec bits décalés
 			 */
-			template <typename T> NKENTSEU_FORCE_INLINE constexpr Byte operator<<(T shift) const noexcept {
-				return Byte(static_cast<uint8>(value << shift));
+			template <typename T> NKENTSEU_FORCE_INLINE constexpr NkByte operator<<(T shift) const noexcept {
+				return NkByte(static_cast<uint8>(value << shift));
 			}
 
 			/**
 			 * @brief Décalage à droite
 			 * @tparam T Type du décalage
 			 * @param shift Nombre de positions à décaler
-			 * @return Nouveau Byte avec bits décalés
+			 * @return Nouveau NkByte avec bits décalés
 			 */
-			template <typename T> NKENTSEU_FORCE_INLINE constexpr Byte operator>>(T shift) const noexcept {
-				return Byte(static_cast<uint8>(value >> shift));
+			template <typename T> NKENTSEU_FORCE_INLINE constexpr NkByte operator>>(T shift) const noexcept {
+				return NkByte(static_cast<uint8>(value >> shift));
 			}
 
 			// -----------------------------------------------------------------
@@ -287,13 +287,13 @@ namespace nkentseu {
 			 * @brief Conversion sécurisée depuis n'importe quel type entier
 			 * @tparam T Type source (doit être convertible en uint8)
 			 * @param v Valeur à convertir
-			 * @return Byte avec valeur tronquée si nécessaire
+			 * @return NkByte avec valeur tronquée si nécessaire
 			 *
 			 * @note La conversion est silencieuse : les bits de poids fort sont perdus
 			 * si T est plus large que uint8.
 			 */
-			template <typename T> NKENTSEU_FORCE_INLINE static constexpr Byte from(T v) noexcept {
-				return Byte(static_cast<uint8>(v));
+			template <typename T> NKENTSEU_FORCE_INLINE static constexpr NkByte From(T v) noexcept {
+				return NkByte(static_cast<uint8>(v));
 			}
 
 			/**
@@ -777,16 +777,25 @@ namespace nkentseu {
 #define NKENTSEU_MIN_INT64 (-0x7FFFFFFFFFFFFFFFLL - 1)
 
 // -------------------------------------------------------------------------
-// Limites flottantes via en-têtes standards
+// Limites flottantes : les macros prédéfinies du compilateur, sans <cfloat> (29/12/2026, jamais la
+// bibliothèque standard). clang et gcc les définissent toujours ; msvc n'en a pas, d'où ses valeurs IEEE 754
+// écrites (chez msvc, long double est un double).
 // -------------------------------------------------------------------------
-#include <cfloat>
-
-#define NKENTSEU_MAX_FLOAT32 FLT_MAX
-#define NKENTSEU_MIN_FLOAT32 FLT_MIN
-#define NKENTSEU_MAX_FLOAT64 DBL_MAX
-#define NKENTSEU_MIN_FLOAT64 DBL_MIN
-#define NKENTSEU_MAX_FLOAT80 LDBL_MAX
-#define NKENTSEU_MIN_FLOAT80 LDBL_MIN
+#if defined(__FLT_MAX__)
+#define NKENTSEU_MAX_FLOAT32 __FLT_MAX__
+#define NKENTSEU_MIN_FLOAT32 __FLT_MIN__
+#define NKENTSEU_MAX_FLOAT64 __DBL_MAX__
+#define NKENTSEU_MIN_FLOAT64 __DBL_MIN__
+#define NKENTSEU_MAX_FLOAT80 __LDBL_MAX__
+#define NKENTSEU_MIN_FLOAT80 __LDBL_MIN__
+#else
+#define NKENTSEU_MAX_FLOAT32 3.402823466e+38F
+#define NKENTSEU_MIN_FLOAT32 1.175494351e-38F
+#define NKENTSEU_MAX_FLOAT64 1.7976931348623158e+308
+#define NKENTSEU_MIN_FLOAT64 2.2250738585072014e-308
+#define NKENTSEU_MAX_FLOAT80 1.7976931348623158e+308L
+#define NKENTSEU_MIN_FLOAT80 2.2250738585072014e-308L
+#endif
 
 // ====================================================================
 // SECTION 16 : VALEURS SPÉCIALES ET CONSTANTES D'ERREUR

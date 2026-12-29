@@ -114,9 +114,9 @@ TEST_CASE(NKCoreSmoke, BitsUtilities) {
 }
 
 TEST_CASE(NKCoreSmoke, ByteWrapperOperators) {
-	Byte a = Byte::from(0xF0u);
-	Byte b = Byte::from(0x0Fu);
-	Byte c = a | b;
+	NkByte a = NkByte::From(0xF0u);
+	NkByte b = NkByte::From(0x0Fu);
+	NkByte c = a | b;
 
 	ASSERT_EQUAL(0xFFu, static_cast<unsigned int>(static_cast<uint8>(c)));
 }

@@ -39,7 +39,9 @@
 
 #include "NKCore/NkTypes.h"
 #include "NKCore/NkAtomic.h"
-#include <stdlib.h> // getenv : la contre-epreuve « <source>-muette » d'un producteur, lue une fois par source
+// La contre-épreuve « <source>-muette » d'un producteur se lit par env::GetEnvVar du noyau, plus par getenv de
+// <stdlib.h> (29/12/2026, jamais la bibliothèque standard).
+#include "NKPlatform/NkEnv.h"
 
 namespace nkentseu {
 
@@ -172,7 +174,7 @@ namespace nkentseu {
 	 * @return true si la variable désigne ce producteur, false sinon (variable absente comprise).
 	 */
 	inline bool NkIsSignalMuted(const char *source) noexcept {
-		const char *m = getenv("NK_CADENCE_MUTATION");
+		const char *m = env::GetEnvVar("NK_CADENCE_MUTATION");
 		if (!m || !source)
 			return false;
 		usize i = 0;

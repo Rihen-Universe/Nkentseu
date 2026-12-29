@@ -338,12 +338,12 @@ namespace nkentseu {
 #endif
 
 		/**
-		 * @brief Littéral `0x0F_b` : octet typé Byte (voir Byte::from).
+		 * @brief Littéral `0x0F_b` : octet typé NkByte (voir NkByte::From).
 		 * @param v Le nombre écrit devant le suffixe.
-		 * @return Byte::from(v) : les bits au-delà de 8 sont perdus.
+		 * @return NkByte::From(v) : les bits au-delà de 8 sont perdus.
 		 */
-		constexpr Byte operator""_b(unsigned long long v) noexcept {
-			return Byte::from(v);
+		constexpr NkByte operator""_b(unsigned long long v) noexcept {
+			return NkByte::From(v);
 		}
 
 	} // namespace literals

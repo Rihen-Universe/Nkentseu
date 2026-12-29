@@ -676,7 +676,8 @@ namespace nkentseu {
 		}
 
 		template <typename T> void NkSwapTrivial(T &a, T &b) noexcept {
-			static_assert(std::is_trivially_copyable_v<T>, "NkSwapTrivial requires trivially copyable types.");
+			static_assert(nkentseu::traits::NkIsTriviallyCopyable_v<T>,
+						  "NkSwapTrivial requires trivially copyable types.");
 			if (&a == &b) {
 				return; // No-op si même adresse
 			}
