@@ -266,7 +266,7 @@ A [[NkStringView]] is a window on a text that already exists. It copies nothing 
 
 ## Split and join
 
-The functions of `NKContainers/String/NkStringUtils.h` live in the space `nkentseu::string`. `NkSplitEach(text, separator, function)` calls your function for each piece, and allocates nothing. `NkJoin(pieces, separator)` joins pieces with a separator.
+The functions of `NKContainers/String/NkStringAlgorithms.h` live in the space `nkentseu::string`. `NkSplitEach(text, separator, function)` calls your function for each piece, and allocates nothing. `NkJoin(pieces, separator)` joins pieces with a separator.
 
 {{extrait:Foundation/NKContainers/chaines#decouper}}
 

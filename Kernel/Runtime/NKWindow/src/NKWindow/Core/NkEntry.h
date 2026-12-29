@@ -1,4 +1,6 @@
-﻿// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+﻿// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
 
 // =============================================================================
@@ -10,14 +12,16 @@
 
 /**
  * @file NkEntry.h
- * @brief État de démarrage par plateforme (NkEntryState), réglages d'AppData du point d'entrée et prototype de nkmain().
+ * @brief État de démarrage par plateforme (NkEntryState), réglages d'AppData du point d'entrée et prototype de
+ * nkmain().
  * @ingroup NKWindow
- * @note La variable globale gState est créée par le point d'entrée de la plateforme et détruite après le retour de nkmain().
+ * @note La variable globale gState est créée par le point d'entrée de la plateforme et détruite après le retour de
+ * nkmain().
  */
 
 #include "NKPlatform/NkPlatformDetect.h"
 #include "NKCore/NkTraits.h"
-#include "NKContainers/String/NkStringUtils.h"
+#include "NKContainers/String/NkStringAlgorithms.h"
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKMemory/NKMemory.h"
 #include "NkWESystem.h"
@@ -49,7 +53,8 @@ namespace nkentseu {
 
 	/**
 	 * @struct NkEntryState
-	 * @brief Conteneur des arguments de démarrage et des poignées natives optionnelles de la plateforme (nullptr ou 0 ailleurs).
+	 * @brief Conteneur des arguments de démarrage et des poignées natives optionnelles de la plateforme (nullptr ou 0
+	 * ailleurs).
 	 * @ingroup NKWindow
 	 */
 	struct NkEntryState {
@@ -173,9 +178,13 @@ namespace nkentseu {
 			 * @fn GetArgs
 			 * @brief Donne les arguments tels que reçus, args[0] compris.
 			 * @return Les arguments.
-			 * @note args[0] n'est jamais un argument utilisateur, comme argv[0] en C : une boucle de lecture commence à 1. Sa valeur change selon la plateforme : chemin de l'exécutable (bureau et web), nom de paquet (Android, NkAndroid.h) ou NK_APP_NAME (HarmonyOS, NkHarmonyOS.h).
-			 * @note Sur Android et HarmonyOS, args ne contient que cet élément et aucun argument utilisateur : retirer args[0] à la source viderait la seule information transmise.
-			 * @note Ne change pas ce que GetArgs() rend, car 21 sites du dépôt en dépendent dans cette forme ; pour du code neuf, préférer UserArgs().
+			 * @note args[0] n'est jamais un argument utilisateur, comme argv[0] en C : une boucle de lecture commence
+			 * à 1. Sa valeur change selon la plateforme : chemin de l'exécutable (bureau et web), nom de paquet
+			 * (Android, NkAndroid.h) ou NK_APP_NAME (HarmonyOS, NkHarmonyOS.h).
+			 * @note Sur Android et HarmonyOS, args ne contient que cet élément et aucun argument utilisateur : retirer
+			 * args[0] à la source viderait la seule information transmise.
+			 * @note Ne change pas ce que GetArgs() rend, car 21 sites du dépôt en dépendent dans cette forme ; pour du
+			 * code neuf, préférer UserArgs().
 			 */
 			const NkVector<NkString> &GetArgs() const {
 				return args;
@@ -185,8 +194,10 @@ namespace nkentseu {
 			 * @fn UserArgs
 			 * @brief Donne les arguments utilisateur seuls : args sans son premier élément.
 			 * @return Une copie des arguments, vide sur Android et HarmonyOS qui ne transmettent aucun argument.
-			 * @note À préférer à GetArgs() dans du code neuf : la boucle s'écrit depuis 0 sans piège. Pour le nom du paquet ou de l'application, appeler GetAppName() et jamais args[0].
-			 * @note Rend une copie : garder une seconde vue par référence obligerait NkEntryState à stocker deux vecteurs.
+			 * @note À préférer à GetArgs() dans du code neuf : la boucle s'écrit depuis 0 sans piège. Pour le nom du
+			 * paquet ou de l'application, appeler GetAppName() et jamais args[0].
+			 * @note Rend une copie : garder une seconde vue par référence obligerait NkEntryState à stocker deux
+			 * vecteurs.
 			 */
 			NkVector<NkString> UserArgs() const {
 				NkVector<NkString> out;
@@ -320,7 +331,8 @@ namespace nkentseu {
 
 	/**
 	 * @fn NkBuildEntryAppData
-	 * @brief Construit l'AppData de départ : celle imposée, sinon celle par défaut, puis ajustée par la fonction d'ajustement.
+	 * @brief Construit l'AppData de départ : celle imposée, sinon celle par défaut, puis ajustée par la fonction
+	 * d'ajustement.
 	 * @param defaultAppName Nom d'application utilisé quand aucun nom n'a été imposé ; nullptr ou vide pour aucun.
 	 * @return L'AppData à passer à NkInitialise.
 	 */
@@ -421,7 +433,8 @@ namespace nkentseu {
 	// API runtime exposée par l'entrypoint Xbox (NkXbox.h) et utilisée
 	// par le backend Xbox dans NkXboxWindow/NkXboxEventSystem.
 	/**
-	 * @brief Dit si la fenêtre native Xbox est connue (la première fenêtre active ou au premier plan est capturée au premier appel).
+	 * @brief Dit si la fenêtre native Xbox est connue (la première fenêtre active ou au premier plan est capturée au
+	 * premier appel).
 	 * @return true si une fenêtre native a été trouvée.
 	 */
 	bool NkXboxIsNativeWindowReady();
@@ -483,7 +496,8 @@ namespace nkentseu {
 
 /**
  * @fn nkmain
- * @brief Fonction utilisateur à implémenter : le programme commence ici, appelée par le point d'entrée de la plateforme.
+ * @brief Fonction utilisateur à implémenter : le programme commence ici, appelée par le point d'entrée de la
+ * plateforme.
  * @param state État de démarrage (arguments et poignées natives).
  * @return Le code de sortie du programme.
  */

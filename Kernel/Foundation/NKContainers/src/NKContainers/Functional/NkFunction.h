@@ -16,7 +16,7 @@
  *              Syntaxe identique à std::function : NkFunction<void(int, float)>.
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
  * @date 2025-06-10 / v2.0.0 2026-03-14
- * @license Rihen
+ * @license Propriétaire, tous droits réservés (TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech)
  *
  * ── Syntaxe d'utilisation ───────────────────────────────────────────────────
  *
@@ -294,22 +294,22 @@ namespace nkentseu {
 			template <typename T> struct MultiMethodCallableImpl : CallableBase {
 					/**
 					 * @struct MethodEntry
-					 * @brief Une méthode rangée à son index : non const (method) ou const (const_method), selon
-					 * is_const
+					 * @brief Une méthode rangée à son index : non const (method) ou const (constMethod), selon
+					 * isConst
 					 */
 					struct MethodEntry {
 							R (T::*method)(Args...);
-							R (T::*const_method)(Args...) const;
-							bool is_const;
+							R (T::*constMethod)(Args...) const;
+							bool isConst;
 					};
 
 					T *object;
 					MethodEntry *methods;
-					usize method_count;
+					usize methodCount;
 					memory::NkAllocator *alloc;
 
 					MultiMethodCallableImpl(T *obj, memory::NkAllocator *a)
-						: object(obj), methods(nullptr), method_count(0), alloc(detail::NkResolveFunctionAllocator(a)) {
+						: object(obj), methods(nullptr), methodCount(0), alloc(detail::NkResolveFunctionAllocator(a)) {
 					}
 
 					/**
@@ -349,7 +349,7 @@ namespace nkentseu {
 					 * @param newSize Nombre d'entrées voulu
 					 */
 					void ResizeMethods(usize newSize) {
-						if (newSize <= method_count) {
+						if (newSize <= methodCount) {
 							return;
 						}
 						MethodEntry *newM = static_cast<MethodEntry *>(
@@ -357,17 +357,17 @@ namespace nkentseu {
 						if (!newM) {
 							return;
 						}
-						for (usize i = 0; i < method_count; ++i) {
+						for (usize i = 0; i < methodCount; ++i) {
 							newM[i] = methods[i];
 						}
-						for (usize i = method_count; i < newSize; ++i) {
+						for (usize i = methodCount; i < newSize; ++i) {
 							newM[i] = {nullptr, nullptr, false};
 						}
 						if (methods) {
-							alloc->Deallocate(methods, method_count * sizeof(MethodEntry));
+							alloc->Deallocate(methods, methodCount * sizeof(MethodEntry));
 						}
 						methods = newM;
-						method_count = newSize;
+						methodCount = newSize;
 					}
 
 					R Invoke(Args... args) override {
@@ -375,16 +375,16 @@ namespace nkentseu {
 					}
 
 					R InvokeWithIndex(usize index, Args... args) override {
-						if (!object || index >= method_count ||
-							(!methods[index].method && !methods[index].const_method)) {
+						if (!object || index >= methodCount ||
+							(!methods[index].method && !methods[index].constMethod)) {
 							if constexpr (traits::NkIsVoid_v<R>) {
 								return;
 							} else {
 								return R{};
 							}
 						}
-						if (methods[index].is_const) {
-							return (object->*methods[index].const_method)(traits::NkForward<Args>(args)...);
+						if (methods[index].isConst) {
+							return (object->*methods[index].constMethod)(traits::NkForward<Args>(args)...);
 						} else {
 							return (object->*methods[index].method)(traits::NkForward<Args>(args)...);
 						}
@@ -397,8 +397,8 @@ namespace nkentseu {
 							return nullptr;
 						}
 						auto *clone = new (mem) MultiMethodCallableImpl(object, a);
-						clone->ResizeMethods(method_count);
-						for (usize i = 0; i < method_count; ++i) {
+						clone->ResizeMethods(methodCount);
+						for (usize i = 0; i < methodCount; ++i) {
 							clone->methods[i] = methods[i];
 						}
 						return clone;
@@ -407,7 +407,7 @@ namespace nkentseu {
 					void Destroy(memory::NkAllocator *allocator) override {
 						memory::NkAllocator *a = detail::NkResolveFunctionAllocator(allocator);
 						if (methods) {
-							a->Deallocate(methods, method_count * sizeof(MethodEntry));
+							a->Deallocate(methods, methodCount * sizeof(MethodEntry));
 						}
 						this->~MultiMethodCallableImpl();
 						a->Deallocate(this, sizeof(MultiMethodCallableImpl));
@@ -424,12 +424,12 @@ namespace nkentseu {
 
 			/// Constructeur par défaut — crée une fonction vide
 			explicit NkFunction(memory::NkAllocator *allocator = &memory::NkGetDefaultAllocator()) noexcept
-				: m_callable(nullptr), m_allocator(detail::NkResolveFunctionAllocator(allocator)) {
+				: mCallable(nullptr), mAllocator(detail::NkResolveFunctionAllocator(allocator)) {
 			}
 
 			/// Constructeur depuis nullptr — identique au défaut, syntaxe STL-like
 			NkFunction(NkNullptrT, memory::NkAllocator *allocator = &memory::NkGetDefaultAllocator()) noexcept
-				: m_callable(nullptr), m_allocator(detail::NkResolveFunctionAllocator(allocator)) {
+				: mCallable(nullptr), mAllocator(detail::NkResolveFunctionAllocator(allocator)) {
 			}
 
 			/**
@@ -443,77 +443,78 @@ namespace nkentseu {
 			template <typename F,
 					  typename = traits::NkEnableIf_t<!traits::NkIsSame_v<traits::NkDecay_t<F>, NkFunction>>>
 			NkFunction(F &&f, memory::NkAllocator *allocator = &memory::NkGetDefaultAllocator())
-				: m_callable(nullptr), m_allocator(detail::NkResolveFunctionAllocator(allocator)) {
-				using CallableT = traits::NkRemoveReference_t<F>;
-				void *mem = m_allocator->Allocate(sizeof(CallableImpl<CallableT>), alignof(CallableImpl<CallableT>));
+				: mCallable(nullptr), mAllocator(detail::NkResolveFunctionAllocator(allocator)) {
+				using NkCallableType = traits::NkRemoveReference_t<F>;
+				void *mem =
+					mAllocator->Allocate(sizeof(CallableImpl<NkCallableType>), alignof(CallableImpl<NkCallableType>));
 				if (!mem) {
 #ifdef NKENTSEU_LOG_ENABLED
 					NKENTSEU_LOG_ERROR("NkFunction: allocation failed.");
 #endif
 					return;
 				}
-				m_callable = new (mem) CallableImpl<CallableT>(traits::NkForward<F>(f));
+				mCallable = new (mem) CallableImpl<NkCallableType>(traits::NkForward<F>(f));
 			}
 
 			/// Constructeur depuis une méthode membre non-const
 			template <typename T>
 			NkFunction(T *obj, R (T::*meth)(Args...), memory::NkAllocator *allocator = &memory::NkGetDefaultAllocator())
-				: m_callable(nullptr), m_allocator(detail::NkResolveFunctionAllocator(allocator)) {
+				: mCallable(nullptr), mAllocator(detail::NkResolveFunctionAllocator(allocator)) {
 				if (!obj || !meth) {
 					return;
 				}
-				void *mem = m_allocator->Allocate(sizeof(MethodCallableImpl<T>), alignof(MethodCallableImpl<T>));
+				void *mem = mAllocator->Allocate(sizeof(MethodCallableImpl<T>), alignof(MethodCallableImpl<T>));
 				if (!mem) {
 					return;
 				}
-				m_callable = new (mem) MethodCallableImpl<T>(obj, meth);
+				mCallable = new (mem) MethodCallableImpl<T>(obj, meth);
 			}
 
 			/// Constructeur depuis une méthode membre const
 			template <typename T>
 			NkFunction(T *obj, R (T::*meth)(Args...) const,
 					   memory::NkAllocator *allocator = &memory::NkGetDefaultAllocator())
-				: m_callable(nullptr), m_allocator(detail::NkResolveFunctionAllocator(allocator)) {
+				: mCallable(nullptr), mAllocator(detail::NkResolveFunctionAllocator(allocator)) {
 				if (!obj || !meth) {
 					return;
 				}
 				void *mem =
-					m_allocator->Allocate(sizeof(MethodCallableConstImpl<T>), alignof(MethodCallableConstImpl<T>));
+					mAllocator->Allocate(sizeof(MethodCallableConstImpl<T>), alignof(MethodCallableConstImpl<T>));
 				if (!mem) {
 					return;
 				}
-				m_callable = new (mem) MethodCallableConstImpl<T>(obj, meth);
+				mCallable = new (mem) MethodCallableConstImpl<T>(obj, meth);
 			}
 
 			/// Constructeur pour binding multiple
 			template <typename T>
 			NkFunction(T *obj, memory::NkAllocator *allocator = &memory::NkGetDefaultAllocator())
-				: m_callable(nullptr), m_allocator(detail::NkResolveFunctionAllocator(allocator)) {
+				: mCallable(nullptr), mAllocator(detail::NkResolveFunctionAllocator(allocator)) {
 				if (!obj) {
 					return;
 				}
 				void *mem =
-					m_allocator->Allocate(sizeof(MultiMethodCallableImpl<T>), alignof(MultiMethodCallableImpl<T>));
+					mAllocator->Allocate(sizeof(MultiMethodCallableImpl<T>), alignof(MultiMethodCallableImpl<T>));
 				if (!mem) {
 					return;
 				}
-				m_callable = new (mem) MultiMethodCallableImpl<T>(obj, m_allocator);
+				mCallable = new (mem) MultiMethodCallableImpl<T>(obj, mAllocator);
 			}
 
 			// ── Rule of Five ──────────────────────────────────────────────────────
 
 			/// Copy constructor — clone le callable interne
 			NkFunction(const NkFunction &other) noexcept
-				: m_callable(nullptr), m_allocator(detail::NkResolveFunctionAllocator(other.m_allocator)) {
-				if (other.m_callable) {
-					m_callable = other.m_callable->Clone(m_allocator);
+				: mCallable(nullptr), mAllocator(detail::NkResolveFunctionAllocator(other.mAllocator)) {
+				if (other.mCallable) {
+					mCallable = other.mCallable->Clone(mAllocator);
 				}
 			}
 
 			/// Move constructor — vole le callable, aucune allocation
 			NkFunction(NkFunction &&other) noexcept
-				: m_callable(other.m_callable), m_allocator(detail::NkResolveFunctionAllocator(other.m_allocator)) {
-				other.m_callable = nullptr;
+				: mCallable(other.mCallable), mAllocator(detail::NkResolveFunctionAllocator(other.mAllocator)) {
+				other.mCallable = nullptr;
 			}
 
 			/// Destructeur
@@ -557,9 +558,9 @@ namespace nkentseu {
 			NkFunction &operator=(NkFunction &&other) noexcept {
 				if (this != &other) {
 					Clear();
-					m_callable = other.m_callable;
-					m_allocator = detail::NkResolveFunctionAllocator(other.m_allocator);
-					other.m_callable = nullptr;
+					mCallable = other.mCallable;
+					mAllocator = detail::NkResolveFunctionAllocator(other.mAllocator);
+					other.mCallable = nullptr;
 				}
 				return *this;
 			}
@@ -578,21 +579,21 @@ namespace nkentseu {
 			template <typename F,
 					  typename = traits::NkEnableIf_t<!traits::NkIsSame_v<traits::NkDecay_t<F>, NkFunction>>>
 			NkFunction &operator=(F &&f) {
-				NkFunction temp(traits::NkForward<F>(f), m_allocator);
+				NkFunction temp(traits::NkForward<F>(f), mAllocator);
 				Swap(temp);
 				return *this;
 			}
 
 			/// Affectation depuis un binding (obj + méthode non-const)
 			template <typename T> NkFunction &operator=(NkPair<T *, R (T::*)(Args...)> binding) {
-				NkFunction temp(binding.first, binding.second, m_allocator);
+				NkFunction temp(binding.first, binding.second, mAllocator);
 				Swap(temp);
 				return *this;
 			}
 
 			/// Affectation depuis un binding (obj + méthode const)
 			template <typename T> NkFunction &operator=(NkPair<T *, R (T::*)(Args...) const> binding) {
-				NkFunction temp(binding.first, binding.second, m_allocator);
+				NkFunction temp(binding.first, binding.second, mAllocator);
 				Swap(temp);
 				return *this;
 			}
@@ -604,15 +605,15 @@ namespace nkentseu {
 				if (!obj || !meth) {
 					return;
 				}
-				if (!m_callable) {
+				if (!mCallable) {
 					void *mem =
-						m_allocator->Allocate(sizeof(MultiMethodCallableImpl<T>), alignof(MultiMethodCallableImpl<T>));
+						mAllocator->Allocate(sizeof(MultiMethodCallableImpl<T>), alignof(MultiMethodCallableImpl<T>));
 					if (!mem) {
 						return;
 					}
-					m_callable = new (mem) MultiMethodCallableImpl<T>(obj, m_allocator);
+					mCallable = new (mem) MultiMethodCallableImpl<T>(obj, mAllocator);
 				}
-				static_cast<MultiMethodCallableImpl<T> *>(m_callable)->AddMethod(meth, index);
+				static_cast<MultiMethodCallableImpl<T> *>(mCallable)->AddMethod(meth, index);
 			}
 
 			/// Ajoute ou remplace la méthode const à l'index donné
@@ -620,22 +621,22 @@ namespace nkentseu {
 				if (!obj || !meth) {
 					return;
 				}
-				if (!m_callable) {
+				if (!mCallable) {
 					void *mem =
-						m_allocator->Allocate(sizeof(MultiMethodCallableImpl<T>), alignof(MultiMethodCallableImpl<T>));
+						mAllocator->Allocate(sizeof(MultiMethodCallableImpl<T>), alignof(MultiMethodCallableImpl<T>));
 					if (!mem) {
 						return;
 					}
-					m_callable = new (mem) MultiMethodCallableImpl<T>(obj, m_allocator);
+					mCallable = new (mem) MultiMethodCallableImpl<T>(obj, mAllocator);
 				}
-				static_cast<MultiMethodCallableImpl<T> *>(m_callable)->AddConstMethod(meth, index);
+				static_cast<MultiMethodCallableImpl<T> *>(mCallable)->AddConstMethod(meth, index);
 			}
 
 			// ── Invocation ────────────────────────────────────────────────────────
 
 			/// Invocation standard — retourne R{} silencieusement si vide
 			R operator()(Args... args) const {
-				if (!m_callable) {
+				if (!mCallable) {
 #ifdef NKENTSEU_LOG_ENABLED
 					NKENTSEU_LOG_ERROR("NkFunction::operator(): empty function call.");
 #endif
@@ -645,12 +646,12 @@ namespace nkentseu {
 						return R{};
 					}
 				}
-				return m_callable->Invoke(traits::NkForward<Args>(args)...);
+				return mCallable->Invoke(traits::NkForward<Args>(args)...);
 			}
 
 			/// Invocation indexée (binding multiple)
 			R operator()(usize index, Args... args) const {
-				if (!m_callable) {
+				if (!mCallable) {
 #ifdef NKENTSEU_LOG_ENABLED
 					NKENTSEU_LOG_ERROR("NkFunction::operator(): empty (index %zu).", index);
 #endif
@@ -660,18 +661,18 @@ namespace nkentseu {
 						return R{};
 					}
 				}
-				return m_callable->InvokeWithIndex(index, traits::NkForward<Args>(args)...);
+				return mCallable->InvokeWithIndex(index, traits::NkForward<Args>(args)...);
 			}
 
 			// ── Test de validité ──────────────────────────────────────────────────
 
 			/// Vrai si la fonction contient un callable
 			explicit operator bool() const noexcept {
-				return m_callable != nullptr;
+				return mCallable != nullptr;
 			}
 
 			bool IsValid() const noexcept {
-				return m_callable != nullptr;
+				return mCallable != nullptr;
 			}
 
 			/**
@@ -681,7 +682,7 @@ namespace nkentseu {
 			 * @return Vrai si fn est vide.
 			 */
 			friend bool operator==(const NkFunction &fn, NkNullptrT) noexcept {
-				return fn.m_callable == nullptr;
+				return fn.mCallable == nullptr;
 			}
 
 			/**
@@ -691,7 +692,7 @@ namespace nkentseu {
 			 * @return Vrai si fn est vide.
 			 */
 			friend bool operator==(NkNullptrT, const NkFunction &fn) noexcept {
-				return fn.m_callable == nullptr;
+				return fn.mCallable == nullptr;
 			}
 
 			/**
@@ -701,7 +702,7 @@ namespace nkentseu {
 			 * @return Vrai si fn enveloppe un appelable.
 			 */
 			friend bool operator!=(const NkFunction &fn, NkNullptrT) noexcept {
-				return fn.m_callable != nullptr;
+				return fn.mCallable != nullptr;
 			}
 
 			/**
@@ -711,23 +712,23 @@ namespace nkentseu {
 			 * @return Vrai si fn enveloppe un appelable.
 			 */
 			friend bool operator!=(NkNullptrT, const NkFunction &fn) noexcept {
-				return fn.m_callable != nullptr;
+				return fn.mCallable != nullptr;
 			}
 
 			// ── Utilitaires ───────────────────────────────────────────────────────
 
 			/// Échange le contenu de deux NkFunction (no-alloc)
 			void Swap(NkFunction &other) noexcept {
-				traits::NkSwap(m_callable, other.m_callable);
-				traits::NkSwap(m_allocator, other.m_allocator);
+				traits::NkSwap(mCallable, other.mCallable);
+				traits::NkSwap(mAllocator, other.mAllocator);
 			}
 
 			/// Vide la fonction (détruit et désalloue le callable)
 			void Clear() noexcept {
-				if (m_callable) {
-					memory::NkAllocator *alloc = detail::NkResolveFunctionAllocator(m_allocator);
-					m_callable->Destroy(alloc);
-					m_callable = nullptr;
+				if (mCallable) {
+					memory::NkAllocator *alloc = detail::NkResolveFunctionAllocator(mAllocator);
+					mCallable->Destroy(alloc);
+					mCallable = nullptr;
 				}
 			}
 
@@ -753,8 +754,8 @@ namespace nkentseu {
 			}
 
 		private:
-			CallableBase *m_callable;		  ///< Callable alloué (nullptr = vide)
-			memory::NkAllocator *m_allocator; ///< Allocateur du callable
+			CallableBase *mCallable;		 ///< Callable alloué (nullptr = vide)
+			memory::NkAllocator *mAllocator; ///< Allocateur du callable
 
 	}; // class NkFunction<R(Args...)>
 

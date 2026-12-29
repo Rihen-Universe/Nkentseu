@@ -568,8 +568,8 @@ namespace nkentseu {
 	 * @note Les types sont decayés (références et cv-qualifiers retirés) pour le stockage
 	 */
 	template <typename... Types> NKENTSEU_CONSTEXPR NkTuple<traits::NkDecay_t<Types>...> NkMakeTuple(Types &&...args) {
-		using TupleType = NkTuple<traits::NkDecay_t<Types>...>;
-		return TupleType(traits::NkForward<Types>(args)...);
+		using NkTupleType = NkTuple<traits::NkDecay_t<Types>...>;
+		return NkTupleType(traits::NkForward<Types>(args)...);
 	}
 
 	// ====================================================================

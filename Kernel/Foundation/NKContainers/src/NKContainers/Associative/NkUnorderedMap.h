@@ -1139,20 +1139,20 @@ namespace nkentseu {
 			 * @return Iterator pointant vers le premier élément valide, ou End() si vide
 			 * @note Saute les buckets initiaux vides pour trouver le premier nœud non-null
 			 */
-			Iterator _MakeBegin() {
+			Iterator MakeBegin() {
 				for (SizeType i = 0; i < mBucketCount; ++i) {
 					if (mBuckets[i]) {
 						return {mBuckets, mBucketCount, i, mBuckets[i]};
 					}
 				}
-				return _MakeEnd();
+				return MakeEnd();
 			}
 
 			/**
 			 * @brief Helper privé pour créer un itérateur End() mutable (sentinelle)
 			 * @return Iterator avec mNode == nullptr et mBucketIdx == mBucketCount
 			 */
-			Iterator _MakeEnd() {
+			Iterator MakeEnd() {
 				return {mBuckets, mBucketCount, mBucketCount, nullptr};
 			}
 
@@ -1160,20 +1160,20 @@ namespace nkentseu {
 			 * @brief Helper privé pour créer un itérateur CBegin() const
 			 * @return ConstIterator pointant vers le premier élément valide, ou CEnd() si vide
 			 */
-			ConstIterator _MakeCBegin() const {
+			ConstIterator MakeCBegin() const {
 				for (SizeType i = 0; i < mBucketCount; ++i) {
 					if (mBuckets[i]) {
 						return {mBuckets, mBucketCount, i, mBuckets[i]};
 					}
 				}
-				return _MakeCEnd();
+				return MakeCEnd();
 			}
 
 			/**
 			 * @brief Helper privé pour créer un itérateur CEnd() const (sentinelle)
 			 * @return ConstIterator avec mNode == nullptr et mBucketIdx == mBucketCount
 			 */
-			ConstIterator _MakeCEnd() const {
+			ConstIterator MakeCEnd() const {
 				return {mBuckets, mBucketCount, mBucketCount, nullptr};
 			}
 
@@ -1192,7 +1192,7 @@ namespace nkentseu {
 			 * @note Invalidation : tout Insert/Erase/Rehash invalide les itérateurs existants
 			 */
 			Iterator Begin() {
-				return _MakeBegin();
+				return MakeBegin();
 			}
 
 			/**
@@ -1201,7 +1201,7 @@ namespace nkentseu {
 			 * @return Iterator sentinelle marquant la fin du parcours
 			 */
 			Iterator End() {
-				return _MakeEnd();
+				return MakeEnd();
 			}
 
 			/**
@@ -1210,7 +1210,7 @@ namespace nkentseu {
 			 * @return ConstIterator pointant vers le premier nœud non-null, ou End() si vide
 			 */
 			ConstIterator Begin() const {
-				return _MakeCBegin();
+				return MakeCBegin();
 			}
 
 			/**
@@ -1219,7 +1219,7 @@ namespace nkentseu {
 			 * @return ConstIterator sentinelle marquant la fin du parcours
 			 */
 			ConstIterator End() const {
-				return _MakeCEnd();
+				return MakeCEnd();
 			}
 
 			/**
@@ -1228,7 +1228,7 @@ namespace nkentseu {
 			 * @return ConstIterator vers le premier élément ou end()
 			 */
 			ConstIterator CBegin() const {
-				return _MakeCBegin();
+				return MakeCBegin();
 			}
 
 			/**
@@ -1237,7 +1237,7 @@ namespace nkentseu {
 			 * @return ConstIterator sentinelle de fin
 			 */
 			ConstIterator CEnd() const {
-				return _MakeCEnd();
+				return MakeCEnd();
 			}
 
 			// ====================================================================
@@ -1251,7 +1251,7 @@ namespace nkentseu {
 			 * @note Permet : for (auto& entry : map) { ... }
 			 */
 			Iterator begin() {
-				return _MakeBegin();
+				return MakeBegin();
 			}
 
 			/**
@@ -1260,7 +1260,7 @@ namespace nkentseu {
 			 * @return Iterator sentinelle de fin
 			 */
 			Iterator end() {
-				return _MakeEnd();
+				return MakeEnd();
 			}
 
 			/**
@@ -1269,7 +1269,7 @@ namespace nkentseu {
 			 * @return ConstIterator vers le premier élément
 			 */
 			ConstIterator begin() const {
-				return _MakeCBegin();
+				return MakeCBegin();
 			}
 
 			/**
@@ -1278,7 +1278,7 @@ namespace nkentseu {
 			 * @return ConstIterator sentinelle de fin
 			 */
 			ConstIterator end() const {
-				return _MakeCEnd();
+				return MakeCEnd();
 			}
 
 			/**
@@ -1287,7 +1287,7 @@ namespace nkentseu {
 			 * @return ConstIterator vers le premier élément
 			 */
 			ConstIterator cbegin() const {
-				return _MakeCBegin();
+				return MakeCBegin();
 			}
 
 			/**
@@ -1296,7 +1296,7 @@ namespace nkentseu {
 			 * @return ConstIterator sentinelle de fin
 			 */
 			ConstIterator cend() const {
-				return _MakeCEnd();
+				return MakeCEnd();
 			}
 	};
 

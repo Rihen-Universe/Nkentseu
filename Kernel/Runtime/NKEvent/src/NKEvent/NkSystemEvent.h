@@ -45,7 +45,7 @@
 
 #include "NKEvent/NkEvent.h"				   // Classe de base NkEvent + macros
 #include "NKEvent/NkEventApi.h"				   // Macros d'export NKENTSEU_EVENT_API
-#include "NKContainers/String/NkStringUtils.h" // Utilitaires de manipulation de chaînes
+#include "NKContainers/String/NkStringAlgorithms.h" // Utilitaires de manipulation de chaînes
 #include "NKMemory/NkUtils.h"				   // Utilitaires mémoire (NkMemSet, etc.)
 #include <cstring>							   // strncpy pour compatibilité C
 

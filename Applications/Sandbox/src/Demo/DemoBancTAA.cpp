@@ -43,7 +43,7 @@
 #include "NKRenderer/Tools/Environment/NkEnvironmentSystem.h"
 #include "NKRenderer/Tools/Offscreen/NkOffscreenTarget.h"
 #include "NKRenderer/Tools/PostProcess/NkPostProcessStack.h"
-#include "NKContainers/String/NkStringUtils.h"
+#include "NKContainers/String/NkStringAlgorithms.h"
 #include "NKRenderer/Core/NkTextureLibrary.h"
 #include "NKPlatform/NkEnv.h"
 #include "NKCore/Text/NkSnprintf.h"

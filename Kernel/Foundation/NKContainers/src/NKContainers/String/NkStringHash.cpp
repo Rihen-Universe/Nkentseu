@@ -17,7 +17,8 @@
 #include "NKCore/Text/NkSnprintf.h"
 #include "NkString.h"
 #include "Encoding/NkASCII.h"
-#include <cstring>
+// Reste pour exp seul (NkHashCollisionProbability) : NkLibm vit dans NKMath, qui dépend de NKContainers, et
+// le noyau sous NKContainers n'a pas d'exponentielle.
 #include <cmath>
 
 namespace nkentseu {
@@ -48,20 +49,20 @@ namespace nkentseu {
 				NkString result;
 				int i = 0;
 				int j = 0;
-				uint8 char_array_3[3];
-				uint8 char_array_4[4];
+				uint8 charArray3[3];
+				uint8 charArray4[4];
 
 				while (length--) {
-					char_array_3[i++] = *(data++);
+					charArray3[i++] = *(data++);
 
 					if (i == 3) {
-						char_array_4[0] = (char_array_3[0] & 0xfc) >> 2;
-						char_array_4[1] = ((char_array_3[0] & 0x03) << 4) + ((char_array_3[1] & 0xf0) >> 4);
-						char_array_4[2] = ((char_array_3[1] & 0x0f) << 2) + ((char_array_3[2] & 0xc0) >> 6);
-						char_array_4[3] = char_array_3[2] & 0x3f;
+						charArray4[0] = (charArray3[0] & 0xfc) >> 2;
+						charArray4[1] = ((charArray3[0] & 0x03) << 4) + ((charArray3[1] & 0xf0) >> 4);
+						charArray4[2] = ((charArray3[1] & 0x0f) << 2) + ((charArray3[2] & 0xc0) >> 6);
+						charArray4[3] = charArray3[2] & 0x3f;
 
 						for (i = 0; i < 4; i++) {
-							result.Append(1, BASE64_CHARS[char_array_4[i]]);
+							result.Append(1, BASE64_CHARS[charArray4[i]]);
 						}
 
 						i = 0;
@@ -70,16 +71,16 @@ namespace nkentseu {
 
 				if (i) {
 					for (j = i; j < 3; j++) {
-						char_array_3[j] = '\0';
+						charArray3[j] = '\0';
 					}
 
-					char_array_4[0] = (char_array_3[0] & 0xfc) >> 2;
-					char_array_4[1] = ((char_array_3[0] & 0x03) << 4) + ((char_array_3[1] & 0xf0) >> 4);
-					char_array_4[2] = ((char_array_3[1] & 0x0f) << 2) + ((char_array_3[2] & 0xc0) >> 6);
-					char_array_4[3] = char_array_3[2] & 0x3f;
+					charArray4[0] = (charArray3[0] & 0xfc) >> 2;
+					charArray4[1] = ((charArray3[0] & 0x03) << 4) + ((charArray3[1] & 0xf0) >> 4);
+					charArray4[2] = ((charArray3[1] & 0x0f) << 2) + ((charArray3[2] & 0xc0) >> 6);
+					charArray4[3] = charArray3[2] & 0x3f;
 
 					for (j = 0; j < i + 1; j++) {
-						result.Append(1, BASE64_CHARS[char_array_4[j]]);
+						result.Append(1, BASE64_CHARS[charArray4[j]]);
 					}
 
 					while (i++ < 3) {
@@ -1486,7 +1487,7 @@ namespace nkentseu {
 			double n = static_cast<double>(numItems);
 			double m = static_cast<double>(hashSpace);
 
-			if (n > sqrt(m)) {
+			if (n * n > m) { // n > sqrt(m), sans racine (n >= 0)
 				// Pour n plus grand, formule plus précise
 				return 1.0 - exp(-n * (n - 1) / (2.0 * m));
 			} else {

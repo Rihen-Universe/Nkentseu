@@ -488,17 +488,17 @@ namespace nkentseu {
 			const char *s = spec.Data();
 			const char *end = s + spec.Size();
 
-			auto IsAlign = [](char c) {
+			auto isAlign = [](char c) {
 				// Vrai si le caractère est un signe d'alignement.
 				return c == '<' || c == '>' || c == '^' || c == '=';
 			};
 
 			// [[fill]align]
-			if (s + 1 < end && IsAlign(s[1])) {
+			if (s + 1 < end && isAlign(s[1])) {
 				p.fill = s[0];
 				p.align = s[1];
 				s += 2;
-			} else if (s < end && IsAlign(s[0])) {
+			} else if (s < end && isAlign(s[0])) {
 				p.align = s[0];
 				s++;
 			}
@@ -672,11 +672,11 @@ namespace nkentseu {
 		template <typename T> NkAnyArg NkMakeArg(const T &val) {
 			// Ancien : std::is_array_v<T> et std::remove_extent_t<T> (bibliothèque standard retirée le 25/12/2026).
 			if constexpr (traits::NkIsArray_v<T>) {
-				using Elem = traits::NkRemoveExtent_t<T>;
+				using NkElementType = traits::NkRemoveExtent_t<T>;
 				NkAnyArg a;
 				a.ptr = static_cast<const void *>(&val[0]);
 				a.fn = [](const void *p, const NkFormatProps &props) -> NkString {
-					const Elem *ptr = static_cast<const Elem *>(p);
+					const NkElementType *ptr = static_cast<const NkElementType *>(p);
 					return NkFmtDispatch(ptr, props);
 				};
 				return a;

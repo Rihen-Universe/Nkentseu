@@ -34,7 +34,7 @@
 #include "NKThreading/NkMutex.h"
 #include "NKThreading/NkScopedLock.h"
 #include "NKThreading/NkThread.h"
-#include "NKContainers/String/NkStringUtils.h"
+#include "NKContainers/String/NkStringAlgorithms.h"
 #include "NKCore/NkAtomic.h"
 #include "NKMath/NKMath.h"
 #include "NKLogger/NkLog.h"

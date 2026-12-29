@@ -42,7 +42,7 @@
 #pragma comment(lib, "ole32.lib")
 
 #include "NKCamera/NKICameraBackend.h"
-#include "NKContainers/String/NkStringUtils.h"
+#include "NKContainers/String/NkStringAlgorithms.h"
 #include "NKCore/NkAtomic.h"
 #include "NKCore/NkTraits.h"
 #include "NKContainers/String/NkStringView.h"

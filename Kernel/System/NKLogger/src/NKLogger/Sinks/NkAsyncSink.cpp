@@ -13,7 +13,7 @@
 
 #include "NKLogger/Sinks/NkAsyncSink.h"
 #include "NKContainers/String/NkString.h"
-#include "NKContainers/String/NkStringUtils.h"
+#include "NKContainers/String/NkStringAlgorithms.h"
 #include "NKThreading/NkMutex.h"
 #include "NKThreading/NkScopedLock.h"
 

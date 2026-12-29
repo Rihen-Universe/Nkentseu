@@ -34,7 +34,7 @@
 #define __NKENTSEU_NKCAMERA_NKANDROIDCAMERABACKEND_H__
 
 #include "NKCamera/NKICameraBackend.h"
-#include "NKContainers/String/NkStringUtils.h"
+#include "NKContainers/String/NkStringAlgorithms.h"
 #include "NKCore/NkAtomic.h"
 #include "NKLogger/NkLog.h"
 #include "NKTime/NkChrono.h"

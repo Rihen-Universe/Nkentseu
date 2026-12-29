@@ -9,7 +9,7 @@
 //   NKTime mesurait des DURÉES (`NkChrono`, monotone) et savait REPRÉSENTER des
 //   dates (`NkDate`, `NkTimes`) — mais rien ne donnait **l'heure qu'il est**.
 //   Résultat : quatre endroits du dépôt appelaient `std::time` / `localtime`
-//   chacun dans leur coin — `NkStringUtils.cpp`, `NkDirectory.cpp`,
+//   chacun dans leur coin — `NkStringAlgorithms.cpp`, `NkDirectory.cpp`,
 //   `NkUIFileBrowser.cpp`, `NkCameraSystem.cpp`. Le même manque résolu quatre
 //   fois localement, avec de la STL, dans un moteur qui n'en veut pas.
 //

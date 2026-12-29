@@ -1,0 +1,6 @@
+module	old_path	new_path	alias	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# NKContainers : noms de fichiers (refonte, phase 1, 29/12/2026), par nk_rename_files.py --table. Nom proposé par le relevé (etat/NKContainers/releve.md).
+NKContainers	Kernel/Foundation/NKContainers/src/NKContainers/String/NkStringUtils.h	Kernel/Foundation/NKContainers/src/NKContainers/String/NkStringAlgorithms.h		Kernel/Foundation/NKContainers	Utils -> ce qu il contient : découper, joindre, rogner, convertir
+NKContainers	Kernel/Foundation/NKContainers/src/NKContainers/String/NkStringUtils.cpp	Kernel/Foundation/NKContainers/src/NKContainers/String/NkStringAlgorithms.cpp		Kernel/Foundation/NKContainers	
+NKContainers	Kernel/Foundation/NKContainers/src/NKContainers/Functional/NkFuntionV1.h	Kernel/Foundation/NKContainers/hors_service/NkFuntionV1.h		Kernel/Foundation/NKContainers	vieille version de NkFunction.h, incluse par personne : rangée hors service, sans changement

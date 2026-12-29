@@ -21,7 +21,7 @@
 // -------------------------------------------------------------------------
 // Inclusions des utilitaires de chaînes
 // -------------------------------------------------------------------------
-#include "NkStringUtils.h"
+#include "NkStringAlgorithms.h"
 #include "NkStringHash.h"
 #include "NKMemory/NkFunction.h"
 #include "NKCore/Assert/NkAssert.h"
@@ -29,11 +29,8 @@
 // -------------------------------------------------------------------------
 // Inclusions standard
 // -------------------------------------------------------------------------
-#include <cstdio>
-#include <cstdarg>
+#include <cstdarg> // va_list : fourni par le compilateur, pas par la libc
 #include "NKCore/Text/NkSnprintf.h"
-#include <cstdlib>
-#include <cstring>
 
 // -------------------------------------------------------------------------
 // Namespace principal du projet
@@ -52,11 +49,11 @@ namespace nkentseu {
 	 * @param bufferSize Taille disponible du buffer destination
 	 * @return Nombre de caractères écrits (exclut null-terminator), ou 0 si échec
 	 *
-	 * @note Utilise snprintf avec format "%lld" pour compatibilité multi-plateforme.
+	 * @note Utilise NkSnprintf (noyau, sans libc) avec le format "%lld".
 	 *       Retourne 0 si bufferSize insuffisante ou erreur de conversion.
 	 */
 	NkStringBuilder::SizeType NkStringBuilder::IntToString(int64 value, char *buffer, SizeType bufferSize) {
-		int len = std::snprintf(buffer, bufferSize, "%lld", static_cast<long long>(value));
+		int len = NkSnprintf(buffer, bufferSize, "%lld", static_cast<long long>(value));
 		return len >= 0 ? static_cast<SizeType>(len) : 0;
 	}
 
@@ -68,10 +65,10 @@ namespace nkentseu {
 	 * @param bufferSize Taille disponible du buffer destination
 	 * @return Nombre de caractères écrits (exclut null-terminator), ou 0 si échec
 	 *
-	 * @note Utilise snprintf avec format "%llu" pour compatibilité multi-plateforme.
+	 * @note Utilise NkSnprintf (noyau, sans libc) avec le format "%llu".
 	 */
 	NkStringBuilder::SizeType NkStringBuilder::UIntToString(uint64 value, char *buffer, SizeType bufferSize) {
-		int len = std::snprintf(buffer, bufferSize, "%llu", static_cast<unsigned long long>(value));
+		int len = NkSnprintf(buffer, bufferSize, "%llu", static_cast<unsigned long long>(value));
 		return len >= 0 ? static_cast<SizeType>(len) : 0;
 	}
 
@@ -84,14 +81,13 @@ namespace nkentseu {
 	 * @param precision Nombre de décimales à afficher (défaut: 6)
 	 * @return Nombre de caractères écrits (exclut null-terminator), ou 0 si échec
 	 *
-	 * @note Construit dynamiquement la chaîne de format "%.Nlf" puis utilise snprintf.
+	 * @note Utilise NkSnprintf (noyau, sans libc) avec le format "%.*f" et la précision en argument.
 	 *       Accepte notation scientifique pour valeurs extrêmes.
 	 */
 	NkStringBuilder::SizeType NkStringBuilder::FloatToString(float64 value, char *buffer, SizeType bufferSize,
 															 int precision) {
-		char format[16];
-		std::snprintf(format, sizeof(format), "%%.%dlf", precision);
-		int len = std::snprintf(buffer, bufferSize, format, value);
+		// La precision passe par '*' : le format reste litteral, verifiable par le compilateur.
+		int len = NkSnprintf(buffer, bufferSize, "%.*f", precision, value);
 		return len >= 0 ? static_cast<SizeType>(len) : 0;
 	}
 
@@ -110,10 +106,10 @@ namespace nkentseu {
 	NkStringBuilder::SizeType NkStringBuilder::HexToString(uint64 value, char *buffer, SizeType bufferSize,
 														   bool prefix) {
 		if (prefix) {
-			int len = std::snprintf(buffer, bufferSize, "0x%llX", static_cast<unsigned long long>(value));
+			int len = NkSnprintf(buffer, bufferSize, "0x%llX", static_cast<unsigned long long>(value));
 			return len >= 0 ? static_cast<SizeType>(len) : 0;
 		} else {
-			int len = std::snprintf(buffer, bufferSize, "%llX", static_cast<unsigned long long>(value));
+			int len = NkSnprintf(buffer, bufferSize, "%llX", static_cast<unsigned long long>(value));
 			return len >= 0 ? static_cast<SizeType>(len) : 0;
 		}
 	}
@@ -165,10 +161,10 @@ namespace nkentseu {
 	NkStringBuilder::SizeType NkStringBuilder::OctalToString(uint64 value, char *buffer, SizeType bufferSize,
 															 bool prefix) {
 		if (prefix) {
-			int len = std::snprintf(buffer, bufferSize, "0%llo", static_cast<unsigned long long>(value));
+			int len = NkSnprintf(buffer, bufferSize, "0%llo", static_cast<unsigned long long>(value));
 			return len >= 0 ? static_cast<SizeType>(len) : 0;
 		} else {
-			int len = std::snprintf(buffer, bufferSize, "%llo", static_cast<unsigned long long>(value));
+			int len = NkSnprintf(buffer, bufferSize, "%llo", static_cast<unsigned long long>(value));
 			return len >= 0 ? static_cast<SizeType>(len) : 0;
 		}
 	}
@@ -1167,10 +1163,10 @@ namespace nkentseu {
 		if (!format) {
 			return *this;
 		}
-		va_list args_copy;
-		va_copy(args_copy, args);
-		int size = NkVsnprintf(nullptr, 0, format, args_copy);
-		va_end(args_copy);
+		va_list argsCopy;
+		va_copy(argsCopy, args);
+		int size = NkVsnprintf(nullptr, 0, format, argsCopy);
+		va_end(argsCopy);
 		if (size < 0) {
 			return *this;
 		}

@@ -1,9 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkSLParser.cpp
 // =============================================================================
 #include "NKSL/Frontend/NkSLParser.h"
-#include "NKContainers/String/NkStringUtils.h"
+#include "NKContainers/String/NkStringAlgorithms.h"
 #include <cstring>
 
 namespace nkentseu {
@@ -95,9 +97,10 @@ namespace nkentseu {
 			if (k == NkSLTokenKind::NK_SLTokenKind_Right_Brace)
 				return;
 			if (k == NkSLTokenKind::NK_SLTokenKind_Kw_Struct || k == NkSLTokenKind::NK_SLTokenKind_Kw_Uniform ||
-				k == NkSLTokenKind::NK_SLTokenKind_Kw_Buffer || k == NkSLTokenKind::NK_SLTokenKind_Kw_In || k == NkSLTokenKind::NK_SLTokenKind_Kw_Out ||
-				k == NkSLTokenKind::NK_SLTokenKind_At_Binding || k == NkSLTokenKind::NK_SLTokenKind_At_Stage ||
-				k == NkSLTokenKind::NK_SLTokenKind_At_Entry || IsTypeToken(k))
+				k == NkSLTokenKind::NK_SLTokenKind_Kw_Buffer || k == NkSLTokenKind::NK_SLTokenKind_Kw_In ||
+				k == NkSLTokenKind::NK_SLTokenKind_Kw_Out || k == NkSLTokenKind::NK_SLTokenKind_At_Binding ||
+				k == NkSLTokenKind::NK_SLTokenKind_At_Stage || k == NkSLTokenKind::NK_SLTokenKind_At_Entry ||
+				IsTypeToken(k))
 				return;
 			Consume();
 		}
@@ -111,18 +114,19 @@ namespace nkentseu {
 		// APRES l'intervalle VOID..UIMAGE2D -- « Expected type name » a sa declaration. Les autres types de ce
 		// groupe tardif (sampler1D, isampler3D...) restent hors de l'intervalle : aucun nuanceur ne les demande.
 		// (13/11/2026, plan RTX etape 2) accelerationStructure et rayQuery, eux aussi hors de l'intervalle
-		return (k >= NkSLTokenKind::NK_SLTokenKind_Kw_Void && k <= NkSLTokenKind::NK_SLTokenKind_Kw_Uimage_2D) || k == NkSLTokenKind::NK_SLTokenKind_Kw_Sampler_2_Dms ||
+		return (k >= NkSLTokenKind::NK_SLTokenKind_Kw_Void && k <= NkSLTokenKind::NK_SLTokenKind_Kw_Uimage_2D) ||
+			   k == NkSLTokenKind::NK_SLTokenKind_Kw_Sampler_2_Dms ||
 			   k == NkSLTokenKind::NK_SLTokenKind_Kw_Accel_Struct || k == NkSLTokenKind::NK_SLTokenKind_Kw_Ray_Query;
 	}
 
 	bool NkSLParser::IsQualifierToken(NkSLTokenKind k) const {
-		return k == NkSLTokenKind::NK_SLTokenKind_Kw_In || k == NkSLTokenKind::NK_SLTokenKind_Kw_Out || k == NkSLTokenKind::NK_SLTokenKind_Kw_Inout ||
-			   k == NkSLTokenKind::NK_SLTokenKind_Kw_Uniform || k == NkSLTokenKind::NK_SLTokenKind_Kw_Buffer ||
-			   k == NkSLTokenKind::NK_SLTokenKind_Kw_Shared || k == NkSLTokenKind::NK_SLTokenKind_Kw_Const ||
-			   k == NkSLTokenKind::NK_SLTokenKind_Kw_Smooth || k == NkSLTokenKind::NK_SLTokenKind_Kw_Flat ||
-			   k == NkSLTokenKind::NK_SLTokenKind_Kw_Noperspective || k == NkSLTokenKind::NK_SLTokenKind_Kw_Lowp ||
-			   k == NkSLTokenKind::NK_SLTokenKind_Kw_Mediump || k == NkSLTokenKind::NK_SLTokenKind_Kw_Highp ||
-			   k == NkSLTokenKind::NK_SLTokenKind_Kw_Invariant;
+		return k == NkSLTokenKind::NK_SLTokenKind_Kw_In || k == NkSLTokenKind::NK_SLTokenKind_Kw_Out ||
+			   k == NkSLTokenKind::NK_SLTokenKind_Kw_Inout || k == NkSLTokenKind::NK_SLTokenKind_Kw_Uniform ||
+			   k == NkSLTokenKind::NK_SLTokenKind_Kw_Buffer || k == NkSLTokenKind::NK_SLTokenKind_Kw_Shared ||
+			   k == NkSLTokenKind::NK_SLTokenKind_Kw_Const || k == NkSLTokenKind::NK_SLTokenKind_Kw_Smooth ||
+			   k == NkSLTokenKind::NK_SLTokenKind_Kw_Flat || k == NkSLTokenKind::NK_SLTokenKind_Kw_Noperspective ||
+			   k == NkSLTokenKind::NK_SLTokenKind_Kw_Lowp || k == NkSLTokenKind::NK_SLTokenKind_Kw_Mediump ||
+			   k == NkSLTokenKind::NK_SLTokenKind_Kw_Highp || k == NkSLTokenKind::NK_SLTokenKind_Kw_Invariant;
 	}
 
 	// =============================================================================
@@ -371,7 +375,8 @@ namespace nkentseu {
 		}
 		// @stage / @entry / @builtin : nœuds séparés (entry = fonction "main", stage
 		// passé en externe à Compile). Inchangé.
-		if (k == NkSLTokenKind::NK_SLTokenKind_At_Stage || k == NkSLTokenKind::NK_SLTokenKind_At_Entry || k == NkSLTokenKind::NK_SLTokenKind_At_Builtin) {
+		if (k == NkSLTokenKind::NK_SLTokenKind_At_Stage || k == NkSLTokenKind::NK_SLTokenKind_At_Entry ||
+			k == NkSLTokenKind::NK_SLTokenKind_At_Builtin) {
 			return ParseAnnotation();
 		}
 
@@ -417,7 +422,8 @@ namespace nkentseu {
 				else if (qual.text == "local_size_x" || qual.text == "local_size_y" || qual.text == "local_size_z") {
 					isLocalSize = true;
 					if (Match(NkSLTokenKind::NK_SLTokenKind_Op_Assign)) {
-						NkSLToken val = Consume(NkSLTokenKind::NK_SLTokenKind_Lit_Int, "Expected integer for local_size");
+						NkSLToken val =
+							Consume(NkSLTokenKind::NK_SLTokenKind_Lit_Int, "Expected integer for local_size");
 						uint32 v = (uint32)val.intVal;
 						if (qual.text == "local_size_x")
 							mLocalSizeX = v;
@@ -470,7 +476,8 @@ namespace nkentseu {
 			return ParseVarDecl(true);
 
 		// Précision
-		if (k == NkSLTokenKind::NK_SLTokenKind_Kw_Lowp || k == NkSLTokenKind::NK_SLTokenKind_Kw_Mediump || k == NkSLTokenKind::NK_SLTokenKind_Kw_Highp)
+		if (k == NkSLTokenKind::NK_SLTokenKind_Kw_Lowp || k == NkSLTokenKind::NK_SLTokenKind_Kw_Mediump ||
+			k == NkSLTokenKind::NK_SLTokenKind_Kw_Highp)
 			return ParseVarDecl(true);
 
 		// Type → variable globale ou fonction
@@ -516,8 +523,9 @@ namespace nkentseu {
 		Consume(); // consume l'annotation
 
 		if (ak == NkSLTokenKind::NK_SLTokenKind_At_Binding || ak == NkSLTokenKind::NK_SLTokenKind_At_Location) {
-			ann->kind = (ak == NkSLTokenKind::NK_SLTokenKind_At_Binding) ? NkSLNodeKind::NK_SLNodeKind_Annotation_Binding
-															 : NkSLNodeKind::NK_SLNodeKind_Annotation_Location;
+			ann->kind = (ak == NkSLTokenKind::NK_SLTokenKind_At_Binding)
+							? NkSLNodeKind::NK_SLNodeKind_Annotation_Binding
+							: NkSLNodeKind::NK_SLNodeKind_Annotation_Location;
 			ann->binding = ParseBindingArgs();
 		} else if (ak == NkSLTokenKind::NK_SLTokenKind_At_Stage) {
 			ann->kind = NkSLNodeKind::NK_SLNodeKind_Annotation_Stage;
@@ -563,7 +571,8 @@ namespace nkentseu {
 						// Valeur = identifiant de format d'image (r32f, rgba8, rgba16f...).
 						b.imageFormat = Consume().text;
 					} else {
-						NkSLToken val = Consume(NkSLTokenKind::NK_SLTokenKind_Lit_Int, "Expected integer binding value");
+						NkSLToken val =
+							Consume(NkSLTokenKind::NK_SLTokenKind_Lit_Int, "Expected integer binding value");
 						if (name.text == "set")
 							b.set = (int32)val.intVal;
 						if (name.text == "binding")
@@ -766,7 +775,8 @@ namespace nkentseu {
 		block->line = Peek().line;
 
 		// Consume 'uniform' / 'buffer' si présent
-		if (Peek().kind == NkSLTokenKind::NK_SLTokenKind_Kw_Uniform || Peek().kind == NkSLTokenKind::NK_SLTokenKind_Kw_Buffer)
+		if (Peek().kind == NkSLTokenKind::NK_SLTokenKind_Kw_Uniform ||
+			Peek().kind == NkSLTokenKind::NK_SLTokenKind_Kw_Buffer)
 			Consume();
 
 		// Nom du block
@@ -797,8 +807,9 @@ namespace nkentseu {
 
 		block->kind = storage == NkSLStorageQual::NK_SLStorageQual_Buffer
 						  ? NkSLNodeKind::NK_SLNodeKind_Decl_Storage_Block
-						  : (storage == NkSLStorageQual::NK_SLStorageQual_Push_Constant ? NkSLNodeKind::NK_SLNodeKind_Decl_Push_Constant
-																		  : NkSLNodeKind::NK_SLNodeKind_Decl_Uniform_Block);
+						  : (storage == NkSLStorageQual::NK_SLStorageQual_Push_Constant
+								 ? NkSLNodeKind::NK_SLNodeKind_Decl_Push_Constant
+								 : NkSLNodeKind::NK_SLNodeKind_Decl_Uniform_Block);
 
 		return block;
 	}
@@ -949,7 +960,8 @@ namespace nkentseu {
 				for (;;) {
 					NkSLTokenKind qk = PeekAt(q).kind;
 					if (qk == NkSLTokenKind::NK_SLTokenKind_Kw_Const || qk == NkSLTokenKind::NK_SLTokenKind_Kw_Lowp ||
-						qk == NkSLTokenKind::NK_SLTokenKind_Kw_Mediump || qk == NkSLTokenKind::NK_SLTokenKind_Kw_Highp ||
+						qk == NkSLTokenKind::NK_SLTokenKind_Kw_Mediump ||
+						qk == NkSLTokenKind::NK_SLTokenKind_Kw_Highp ||
 						qk == NkSLTokenKind::NK_SLTokenKind_Kw_Invariant) {
 						q++;
 						continue;
@@ -1097,7 +1109,8 @@ namespace nkentseu {
 			k == NkSLTokenKind::NK_SLTokenKind_Op_Minus_Assign || k == NkSLTokenKind::NK_SLTokenKind_Op_Star_Assign ||
 			k == NkSLTokenKind::NK_SLTokenKind_Op_Slash_Assign || k == NkSLTokenKind::NK_SLTokenKind_Op_And_Assign ||
 			k == NkSLTokenKind::NK_SLTokenKind_Op_Or_Assign || k == NkSLTokenKind::NK_SLTokenKind_Op_Xor_Assign ||
-			k == NkSLTokenKind::NK_SLTokenKind_Op_Left_Shift_Assign || k == NkSLTokenKind::NK_SLTokenKind_Op_Right_Shift_Assign) {
+			k == NkSLTokenKind::NK_SLTokenKind_Op_Left_Shift_Assign ||
+			k == NkSLTokenKind::NK_SLTokenKind_Op_Right_Shift_Assign) {
 			auto *a = new NkSLAssignNode();
 			a->op = Consume().text;
 			a->lhs = lhs;
@@ -1154,19 +1167,23 @@ namespace nkentseu {
 	PARSE_BINARY(ParseBitwiseOr, ParseBitwiseXor, NkSLTokenKind::NK_SLTokenKind_Op_Or)
 	PARSE_BINARY(ParseBitwiseXor, ParseBitwiseAnd, NkSLTokenKind::NK_SLTokenKind_Op_Xor)
 	PARSE_BINARY(ParseBitwiseAnd, ParseEquality, NkSLTokenKind::NK_SLTokenKind_Op_And)
-	PARSE_BINARY(ParseEquality, ParseRelational, NkSLTokenKind::NK_SLTokenKind_Op_Eq, NkSLTokenKind::NK_SLTokenKind_Op_Neq)
-	PARSE_BINARY(ParseRelational, ParseShift, NkSLTokenKind::NK_SLTokenKind_Op_Lt, NkSLTokenKind::NK_SLTokenKind_Op_Gt, NkSLTokenKind::NK_SLTokenKind_Op_Le,
-				 NkSLTokenKind::NK_SLTokenKind_Op_Ge)
-	PARSE_BINARY(ParseShift, ParseAdditive, NkSLTokenKind::NK_SLTokenKind_Op_Left_Shift, NkSLTokenKind::NK_SLTokenKind_Op_Right_Shift)
-	PARSE_BINARY(ParseAdditive, ParseMultiplicative, NkSLTokenKind::NK_SLTokenKind_Op_Plus, NkSLTokenKind::NK_SLTokenKind_Op_Minus)
-	PARSE_BINARY(ParseMultiplicative, ParseUnary, NkSLTokenKind::NK_SLTokenKind_Op_Star, NkSLTokenKind::NK_SLTokenKind_Op_Slash,
-				 NkSLTokenKind::NK_SLTokenKind_Op_Percent)
+	PARSE_BINARY(ParseEquality, ParseRelational, NkSLTokenKind::NK_SLTokenKind_Op_Eq,
+				 NkSLTokenKind::NK_SLTokenKind_Op_Neq)
+	PARSE_BINARY(ParseRelational, ParseShift, NkSLTokenKind::NK_SLTokenKind_Op_Lt, NkSLTokenKind::NK_SLTokenKind_Op_Gt,
+				 NkSLTokenKind::NK_SLTokenKind_Op_Le, NkSLTokenKind::NK_SLTokenKind_Op_Ge)
+	PARSE_BINARY(ParseShift, ParseAdditive, NkSLTokenKind::NK_SLTokenKind_Op_Left_Shift,
+				 NkSLTokenKind::NK_SLTokenKind_Op_Right_Shift)
+	PARSE_BINARY(ParseAdditive, ParseMultiplicative, NkSLTokenKind::NK_SLTokenKind_Op_Plus,
+				 NkSLTokenKind::NK_SLTokenKind_Op_Minus)
+	PARSE_BINARY(ParseMultiplicative, ParseUnary, NkSLTokenKind::NK_SLTokenKind_Op_Star,
+				 NkSLTokenKind::NK_SLTokenKind_Op_Slash, NkSLTokenKind::NK_SLTokenKind_Op_Percent)
 #undef PARSE_BINARY
 
 	NkSLNode *NkSLParser::ParseUnary() {
 		NkSLTokenKind k = Peek().kind;
-		if (k == NkSLTokenKind::NK_SLTokenKind_Op_Minus || k == NkSLTokenKind::NK_SLTokenKind_Op_Lnot || k == NkSLTokenKind::NK_SLTokenKind_Op_Tilde ||
-			k == NkSLTokenKind::NK_SLTokenKind_Op_Plus || k == NkSLTokenKind::NK_SLTokenKind_Op_Inc || k == NkSLTokenKind::NK_SLTokenKind_Op_Dec) {
+		if (k == NkSLTokenKind::NK_SLTokenKind_Op_Minus || k == NkSLTokenKind::NK_SLTokenKind_Op_Lnot ||
+			k == NkSLTokenKind::NK_SLTokenKind_Op_Tilde || k == NkSLTokenKind::NK_SLTokenKind_Op_Plus ||
+			k == NkSLTokenKind::NK_SLTokenKind_Op_Inc || k == NkSLTokenKind::NK_SLTokenKind_Op_Dec) {
 			auto *u = new NkSLUnaryNode();
 			u->op = Consume().text;
 			u->prefix = true;
@@ -1228,7 +1245,8 @@ namespace nkentseu {
 
 		// Littéral
 		if (tok.kind == NkSLTokenKind::NK_SLTokenKind_Lit_Int || tok.kind == NkSLTokenKind::NK_SLTokenKind_Lit_Uint ||
-			tok.kind == NkSLTokenKind::NK_SLTokenKind_Lit_Float || tok.kind == NkSLTokenKind::NK_SLTokenKind_Lit_Double ||
+			tok.kind == NkSLTokenKind::NK_SLTokenKind_Lit_Float ||
+			tok.kind == NkSLTokenKind::NK_SLTokenKind_Lit_Double ||
 			tok.kind == NkSLTokenKind::NK_SLTokenKind_Lit_Bool) {
 			Consume();
 			auto *lit = new NkSLLiteralNode();
@@ -1261,7 +1279,8 @@ namespace nkentseu {
 		}
 
 		// Builtin
-		if (tok.kind >= NkSLTokenKind::NK_SLTokenKind_Kw_Builtin_Position && tok.kind <= NkSLTokenKind::NK_SLTokenKind_Kw_Builtin_Workinvid) {
+		if (tok.kind >= NkSLTokenKind::NK_SLTokenKind_Kw_Builtin_Position &&
+			tok.kind <= NkSLTokenKind::NK_SLTokenKind_Kw_Builtin_Workinvid) {
 			Consume();
 			auto *id = new NkSLIdentNode();
 			id->name = tok.text;

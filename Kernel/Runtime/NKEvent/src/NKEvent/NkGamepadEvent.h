@@ -46,7 +46,7 @@
 
 #include "NkEvent.h"
 #include "NkMouseEvent.h"
-#include "NKContainers/String/NkStringUtils.h"
+#include "NKContainers/String/NkStringAlgorithms.h"
 #include "NKMemory/NkUtils.h"
 
 #include <string>

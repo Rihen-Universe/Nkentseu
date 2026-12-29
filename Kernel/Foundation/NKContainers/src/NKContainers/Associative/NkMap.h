@@ -1217,21 +1217,21 @@ namespace nkentseu {
 					return false;
 				}
 
-				struct EntryCopy {
+				struct NkEntryCopy {
 						Key KeyValue;
 						Value ValueValue;
 
-						EntryCopy(const Key &k, const Value &v) : KeyValue(k), ValueValue(v) {
+						NkEntryCopy(const Key &k, const Value &v) : KeyValue(k), ValueValue(v) {
 						}
 				};
 
-				NkVector<EntryCopy, Allocator> retained(mAllocator);
+				NkVector<NkEntryCopy, Allocator> retained(mAllocator);
 				if (mSize > 1) {
 					retained.Reserve(mSize - 1);
 				}
 				for (auto it = begin(); it != end(); ++it) {
 					if (!KeyEquals(it->First, key)) {
-						retained.PushBack(EntryCopy(it->First, it->Second));
+						retained.PushBack(NkEntryCopy(it->First, it->Second));
 					}
 				}
 				Clear();

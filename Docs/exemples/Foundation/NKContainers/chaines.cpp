@@ -4,7 +4,7 @@
 
 #include "NKContainers/String/NkString.h"
 #include "NKContainers/String/NkStringView.h"
-#include "NKContainers/String/NkStringUtils.h"
+#include "NKContainers/String/NkStringAlgorithms.h"
 #include "NKContainers/String/NkPrint.h"
 #include "NKCore/NkTypes.h"
 

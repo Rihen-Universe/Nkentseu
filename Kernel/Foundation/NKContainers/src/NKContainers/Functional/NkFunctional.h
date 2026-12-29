@@ -15,7 +15,7 @@
  * @Description Fournit des foncteurs utilitaires pour le framework Nkentseu, similaires à STL::functional.
  * @Author TEUGUIA TADJUIDJE Rodolf Séderis
  * @Date 2025-06-10
- * @License Rihen
+ * @license Propriétaire, tous droits réservés (TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech)
  */
 #pragma once
 
@@ -117,14 +117,14 @@ namespace nkentseu {
 	 */
 	template <> struct NkHash<NkString> {
 			usize operator()(const NkString &key) const noexcept {
-				constexpr usize fnv_prime = sizeof(usize) == 8 ? 1099511628211ULL : 16777619U;
-				constexpr usize fnv_offset = sizeof(usize) == 8 ? 1465739525896755127ULL : 2166136261U;
+				constexpr usize fnvPrime = sizeof(usize) == 8 ? 1099511628211ULL : 16777619U;
+				constexpr usize fnvOffset = sizeof(usize) == 8 ? 1465739525896755127ULL : 2166136261U;
 
-				usize hash = fnv_offset;
+				usize hash = fnvOffset;
 				const char *data = key.Data();
 				for (usize i = 0; i < key.Length(); ++i) {
 					hash ^= static_cast<usize>(data[i]);
-					hash *= fnv_prime;
+					hash *= fnvPrime;
 				}
 				return hash;
 			}

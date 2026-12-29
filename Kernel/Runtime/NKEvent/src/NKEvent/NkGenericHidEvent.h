@@ -51,7 +51,7 @@
 #include "NkEvent.h"
 #include "NkMouseEvent.h"
 #include "NKMemory/NkUtils.h"
-#include "NKContainers/String/NkStringUtils.h"
+#include "NKContainers/String/NkStringAlgorithms.h"
 #include "NKCore/NkTraits.h"
 
 namespace nkentseu {

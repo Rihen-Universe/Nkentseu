@@ -368,7 +368,8 @@ namespace nkentseu {
 			 * @brief Vrai si l'itérateur est nul
 			 * @return Vrai si l'itérateur est nul.
 			 */
-			[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE bool operator==(std::nullptr_t) const NKENTSEU_NOEXCEPT {
+			[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE bool
+			operator==(decltype(nullptr)) const NKENTSEU_NOEXCEPT {
 				return mPtr == nullptr;
 			}
 
@@ -377,7 +378,8 @@ namespace nkentseu {
 			 * @brief Vrai si l'itérateur n'est pas nul
 			 * @return Vrai si l'itérateur n'est pas nul.
 			 */
-			[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE bool operator!=(std::nullptr_t) const NKENTSEU_NOEXCEPT {
+			[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE bool
+			operator!=(decltype(nullptr)) const NKENTSEU_NOEXCEPT {
 				return mPtr != nullptr;
 			}
 
@@ -642,7 +644,8 @@ namespace nkentseu {
 			 * @brief Vrai si l'itérateur est nul
 			 * @return Vrai si l'itérateur est nul.
 			 */
-			[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE bool operator==(std::nullptr_t) const NKENTSEU_NOEXCEPT {
+			[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE bool
+			operator==(decltype(nullptr)) const NKENTSEU_NOEXCEPT {
 				return mPtr == nullptr;
 			}
 
@@ -651,7 +654,8 @@ namespace nkentseu {
 			 * @brief Vrai si l'itérateur n'est pas nul
 			 * @return Vrai si l'itérateur n'est pas nul.
 			 */
-			[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE bool operator!=(std::nullptr_t) const NKENTSEU_NOEXCEPT {
+			[[nodiscard]] NKENTSEU_CONTAINERS_API_FORCE_INLINE bool
+			operator!=(decltype(nullptr)) const NKENTSEU_NOEXCEPT {
 				return mPtr != nullptr;
 			}
 

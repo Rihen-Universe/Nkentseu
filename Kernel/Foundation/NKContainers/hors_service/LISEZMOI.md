@@ -24,6 +24,12 @@ Défaut relevé : `member initializer 'mData' does not name a non-static data me
 constructeurs initialisent `mData` et `mLength`, que le compilateur ne trouve pas comme membres de la classe à cet
 endroit (ils sont déclarés après un `private:` de la ligne 609).
 
+## NkFuntionV1.h (ancien chemin : src/NKContainers/Functional/)
+
+Rangé ici le 29/12/2026 pendant la refonte des noms, sans être modifié : une première version de `NkFunction.h`,
+qu'aucun fichier n'incluait, et dont le nom portait l'origine (« V1 ») et une faute (« Funtion ») contraires au § 5.6
+de `CONVENTIONS_CODE.md`. `NkFunction.h` est la version en service.
+
 ## Remise en service
 
 Elle attend une décision de Rodolf : réparer et rebrancher l'un de ces en-têtes, ou les garder à l'écart.

@@ -171,13 +171,13 @@ TEST_CASE(NKCpp11Guards, QueueAndStackMovePushEmplace) {
 // des corps gardés faux, et n'était que l'instanciation d'un allocateur
 // impossible. Vérifier l'appelant avant d'accuser le corps.
 TEST_CASE(NKCpp11Guards, PriorityQueueMovePush) {
-	struct Cmp {
+	struct NkTestCmp {
 			bool operator()(const NkMoveOnly &a, const NkMoveOnly &b) const {
 				return a.value < b.value;
 			}
 	};
 
-	NkPriorityQueue<NkMoveOnly, memory::NkAllocator, Cmp> pq;
+	NkPriorityQueue<NkMoveOnly, memory::NkAllocator, NkTestCmp> pq;
 	pq.Push(NkMoveOnly(2));
 	pq.Emplace(8);
 	pq.Emplace(5);

@@ -41,7 +41,7 @@
 #define NKENTSEU_EVENT_NKGRAPHICSEVENT_H
 
 #include "NkEvent.h"
-#include "NKContainers/String/NkStringUtils.h"
+#include "NKContainers/String/NkStringAlgorithms.h"
 #include "NKCore/NkTraits.h"
 #include "NKCore/NkTypes.h"
 #include "NKPlatform/NkCGXDetect.h"

@@ -119,11 +119,11 @@ namespace nkentseu {
 	// Foncteur résultant de NkBind(func, bound_args...).
 	//
 	// Stocke :
-	//   - func_      : le callable original (par valeur, après decay)
-	//   - boundArgs_ : les arguments bindés dans un NkTuple
+	//   - mFunc      : le callable original (par valeur, après decay)
+	//   - mBoundArgs : les arguments bindés dans un NkTuple
 	//
 	// operator()(free_args...) :
-	//   Appelle func_(bound_args..., free_args...) via expansion d'index_sequence.
+	//   Appelle mFunc(bound_args..., free_args...) via expansion d'index_sequence.
 	//
 	// Garanties :
 	//   - Copiable et déplaçable si F et les types du tuple le sont
@@ -133,7 +133,7 @@ namespace nkentseu {
 
 	/**
 	 * @class NkBoundCallable
-	 * @brief Callable rendu par NkBind : appelle func_(arguments liés..., arguments libres...)
+	 * @brief Callable rendu par NkBind : appelle mFunc(arguments liés..., arguments libres...)
 	 * @tparam F Callable d'origine (après decay)
 	 * @tparam BoundTuple NkTuple des arguments liés
 	 */
@@ -142,8 +142,8 @@ namespace nkentseu {
 			// SECTION PRIVÉE : MEMBRES
 			// =================================================================
 		private:
-			F func_;			   ///< Callable original (lambda, foncteur, ptr de fonction)
-			BoundTuple boundArgs_; ///< Arguments bindés stockés dans un tuple
+			F mFunc;			   ///< Callable original (lambda, foncteur, ptr de fonction)
+			BoundTuple mBoundArgs; ///< Arguments bindés stockés dans un tuple
 
 			// =================================================================
 			// SECTION PRIVÉE : HELPERS D'INVOCATION
@@ -165,15 +165,15 @@ namespace nkentseu {
 
 			template <usize... BoundIdx, typename... FreeArgs>
 			auto InvokeImpl(NkIndexSequence<BoundIdx...> /*seq*/, FreeArgs &&...freeArgs)
-				-> decltype(func_(NkGet<BoundIdx>(boundArgs_)..., traits::NkForward<FreeArgs>(freeArgs)...)) {
-				return func_(NkGet<BoundIdx>(boundArgs_)..., traits::NkForward<FreeArgs>(freeArgs)...);
+				-> decltype(mFunc(NkGet<BoundIdx>(mBoundArgs)..., traits::NkForward<FreeArgs>(freeArgs)...)) {
+				return mFunc(NkGet<BoundIdx>(mBoundArgs)..., traits::NkForward<FreeArgs>(freeArgs)...);
 			}
 
 			/// Version const : permet l'invocation depuis un contexte const
 			template <usize... BoundIdx, typename... FreeArgs>
 			auto InvokeImpl(NkIndexSequence<BoundIdx...> /*seq*/, FreeArgs &&...freeArgs) const
-				-> decltype(func_(NkGet<BoundIdx>(boundArgs_)..., traits::NkForward<FreeArgs>(freeArgs)...)) {
-				return func_(NkGet<BoundIdx>(boundArgs_)..., traits::NkForward<FreeArgs>(freeArgs)...);
+				-> decltype(mFunc(NkGet<BoundIdx>(mBoundArgs)..., traits::NkForward<FreeArgs>(freeArgs)...)) {
+				return mFunc(NkGet<BoundIdx>(mBoundArgs)..., traits::NkForward<FreeArgs>(freeArgs)...);
 			}
 
 			// Nombre d'arguments bindés — connu à la compilation
@@ -191,7 +191,7 @@ namespace nkentseu {
 			// -----------------------------------------------------------------
 
 			NkBoundCallable(F &&f, BoundTuple &&bound)
-				: func_(traits::NkForward<F>(f)), boundArgs_(traits::NkMove(bound)) {
+				: mFunc(traits::NkForward<F>(f)), mBoundArgs(traits::NkMove(bound)) {
 			}
 
 			// -----------------------------------------------------------------
@@ -217,7 +217,7 @@ namespace nkentseu {
 			// operator()(FreeArgs...) — invocation avec les arguments libres
 			//
 			// Génère NkMakeIndexSequence<NumBound> à la compilation pour
-			// unpacker le tuple boundArgs_ puis forwarder les args libres.
+			// unpacker le tuple mBoundArgs puis forwarder les args libres.
 			//
 			// Retourne auto (déduction par decltype pour la transparence totale).
 			// -----------------------------------------------------------------
@@ -280,11 +280,11 @@ namespace nkentseu {
 	template <typename F, typename... BoundArgs>
 	auto NkBind(F &&func, BoundArgs &&...boundArgs)
 		-> NkBoundCallable<traits::NkDecay_t<F>, NkTuple<traits::NkDecay_t<BoundArgs>...>> {
-		using DecayedF = traits::NkDecay_t<F>;
-		using BoundTuple = NkTuple<traits::NkDecay_t<BoundArgs>...>;
+		using NkDecayedFunc = traits::NkDecay_t<F>;
+		using NkBoundTuple = NkTuple<traits::NkDecay_t<BoundArgs>...>;
 
-		return NkBoundCallable<DecayedF, BoundTuple>(traits::NkForward<F>(func),
-													 NkMakeTuple(traits::NkForward<BoundArgs>(boundArgs)...));
+		return NkBoundCallable<NkDecayedFunc, NkBoundTuple>(traits::NkForward<F>(func),
+															NkMakeTuple(traits::NkForward<BoundArgs>(boundArgs)...));
 	}
 
 	// =====================================================================
@@ -326,10 +326,10 @@ namespace nkentseu {
 			// Appelle la méthode sur l'objet lié.
 			return (obj->*method)(args...);
 		};
-		using WrapperT = decltype(wrapper);
-		using BoundTuple = NkTuple<traits::NkDecay_t<BoundArgs>...>;
-		return NkBoundCallable<WrapperT, BoundTuple>(traits::NkMove(wrapper),
-													 NkMakeTuple(traits::NkForward<BoundArgs>(boundArgs)...));
+		using NkWrapperType = decltype(wrapper);
+		using NkBoundTuple = NkTuple<traits::NkDecay_t<BoundArgs>...>;
+		return NkBoundCallable<NkWrapperType, NkBoundTuple>(traits::NkMove(wrapper),
+															NkMakeTuple(traits::NkForward<BoundArgs>(boundArgs)...));
 	}
 
 	// =====================================================================
@@ -363,10 +363,10 @@ namespace nkentseu {
 			// Appelle la méthode sur l'objet lié.
 			return (obj->*method)(args...);
 		};
-		using WrapperT = decltype(wrapper);
-		using BoundTuple = NkTuple<traits::NkDecay_t<BoundArgs>...>;
-		return NkBoundCallable<WrapperT, BoundTuple>(traits::NkMove(wrapper),
-													 NkMakeTuple(traits::NkForward<BoundArgs>(boundArgs)...));
+		using NkWrapperType = decltype(wrapper);
+		using NkBoundTuple = NkTuple<traits::NkDecay_t<BoundArgs>...>;
+		return NkBoundCallable<NkWrapperType, NkBoundTuple>(traits::NkMove(wrapper),
+															NkMakeTuple(traits::NkForward<BoundArgs>(boundArgs)...));
 	}
 
 	// =====================================================================
@@ -600,9 +600,9 @@ namespace nkentseu {
 	 *   int result   = step2(30);         // → 60
 	 */
 	template <typename F> struct NkPartialCallable {
-			F func_; ///< Callable original (ou partiellement appliqué)
+			F func; ///< Callable original (ou partiellement appliqué)
 
-			explicit NkPartialCallable(F &&f) : func_(traits::NkForward<F>(f)) {
+			explicit NkPartialCallable(F &&f) : func(traits::NkForward<F>(f)) {
 			}
 
 			NkPartialCallable(const NkPartialCallable &) = default;
@@ -612,12 +612,12 @@ namespace nkentseu {
 
 			// -----------------------------------------------------------------
 			// operator()(args...) :
-			//   - Tente d'appeler func_(args...) directement (SFINAE)
+			//   - Tente d'appeler func(args...) directement (SFINAE)
 			//   - Si l'appel direct réussit : retourne le résultat
 			//   - Sinon : crée un nouveau NkPartialCallable avec args bindés
 			//
 			// Implémentation : deux surcharges via SFINAE sur le type de retour.
-			// La première est prioritaire si func_(args...) est bien formé.
+			// La première est prioritaire si func(args...) est bien formé.
 			// -----------------------------------------------------------------
 
 			/**
@@ -627,8 +627,8 @@ namespace nkentseu {
 			 * @return Ce que rend le callable
 			 */
 			template <typename... CallArgs>
-			auto operator()(CallArgs &&...args) -> decltype(func_(traits::NkForward<CallArgs>(args)...)) {
-				return func_(traits::NkForward<CallArgs>(args)...);
+			auto operator()(CallArgs &&...args) -> decltype(func(traits::NkForward<CallArgs>(args)...)) {
+				return func(traits::NkForward<CallArgs>(args)...);
 			}
 
 			/**
@@ -638,8 +638,8 @@ namespace nkentseu {
 			 * @return Ce que rend la fonction enveloppée.
 			 */
 			template <typename... CallArgs>
-			auto operator()(CallArgs &&...args) const -> decltype(func_(traits::NkForward<CallArgs>(args)...)) {
-				return func_(traits::NkForward<CallArgs>(args)...);
+			auto operator()(CallArgs &&...args) const -> decltype(func(traits::NkForward<CallArgs>(args)...)) {
+				return func(traits::NkForward<CallArgs>(args)...);
 			}
 	};
 

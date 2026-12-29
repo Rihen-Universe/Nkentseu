@@ -8,7 +8,7 @@
 #include "NKCharacterStudio/Sources/NkSourceMakeHuman.h"
 #include "NKAvatar/NkAvatarZonesParam.h"
 
-#include "NKContainers/String/NkStringUtils.h"
+#include "NKContainers/String/NkStringAlgorithms.h"
 #include "NKContainers/String/NkStringView.h"
 #include "NKCore/Text/NkSnprintf.h"
 #include "NKCore/Text/NkOutput.h"

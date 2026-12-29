@@ -31,7 +31,7 @@
 #define __NKENTSEU_NKCAMERA_NKCAMERATYPES_H__
 
 #include "NKWindow/Core/NkTypes.h"
-#include "NKContainers/String/NkStringUtils.h"
+#include "NKContainers/String/NkStringAlgorithms.h"
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKContainers/Functional/NkFunction.h"
 

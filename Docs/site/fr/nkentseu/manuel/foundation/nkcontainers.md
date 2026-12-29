@@ -266,7 +266,7 @@ Un [[NkStringView]] est une fenêtre sur un texte qui existe déjà. Il ne copie
 
 ## Découper et assembler
 
-Les fonctions de `NKContainers/String/NkStringUtils.h` vivent dans l'espace `nkentseu::string`. `NkSplitEach(texte, séparateur, fonction)` appelle ta fonction pour chaque morceau, sans rien allouer. `NkJoin(morceaux, séparateur)` colle des morceaux avec un séparateur.
+Les fonctions de `NKContainers/String/NkStringAlgorithms.h` vivent dans l'espace `nkentseu::string`. `NkSplitEach(texte, séparateur, fonction)` appelle ta fonction pour chaque morceau, sans rien allouer. `NkJoin(morceaux, séparateur)` colle des morceaux avec un séparateur.
 
 {{extrait:Foundation/NKContainers/chaines#decouper}}
 

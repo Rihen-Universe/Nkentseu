@@ -60,10 +60,10 @@ using namespace nkentseu;
 namespace {
 
 	// ── Generateur deterministe (splitmix64, Steele/Lea/Flood 2014) ──────────
-	struct Rng {
+	struct NkTestRng {
 			uint64 state;
 
-			explicit Rng(uint64 seed) : state(seed) {
+			explicit NkTestRng(uint64 seed) : state(seed) {
 			}
 
 			uint64 Next() {
@@ -103,7 +103,7 @@ namespace {
 	}
 
 	// ── Compteur de differences, avec impression bornee ───────────────────────
-	struct Diff {
+	struct NkTestDiff {
 			uint64 compared = 0u;
 			uint64 differences = 0u;
 			uint32 printed = 0u;
@@ -123,7 +123,7 @@ namespace {
 	// une largeur de 40 on reste tres en dessous de 2048.
 	constexpr usize kBuf = 2048u;
 
-	void CmpSigned(Diff &d, const char *fmt, long long v) {
+	void CmpSigned(NkTestDiff &d, const char *fmt, long long v) {
 		char ref[kBuf], got[kBuf];
 		const int rr = std::snprintf(ref, sizeof(ref), fmt, v);
 		const int gr = NkSnprintf(got, sizeof(got), fmt, v);
@@ -132,7 +132,7 @@ namespace {
 			d.Report(fmt, static_cast<uint64>(v), ref, got, rr, gr);
 	}
 
-	void CmpUnsigned(Diff &d, const char *fmt, unsigned long long v) {
+	void CmpUnsigned(NkTestDiff &d, const char *fmt, unsigned long long v) {
 		char ref[kBuf], got[kBuf];
 		const int rr = std::snprintf(ref, sizeof(ref), fmt, v);
 		const int gr = NkSnprintf(got, sizeof(got), fmt, v);
@@ -141,7 +141,7 @@ namespace {
 			d.Report(fmt, static_cast<uint64>(v), ref, got, rr, gr);
 	}
 
-	void CmpDouble(Diff &d, const char *fmt, double v) {
+	void CmpDouble(NkTestDiff &d, const char *fmt, double v) {
 		char ref[kBuf], got[kBuf];
 		const int rr = std::snprintf(ref, sizeof(ref), fmt, v);
 		const int gr = NkSnprintf(got, sizeof(got), fmt, v);
@@ -190,7 +190,7 @@ namespace {
 		BuildSpec(spec, kIntFlags[flags], kIntWidths[width], kIntPrecs[prec], "ll", kIntConvs[conv]);
 	}
 
-	void CmpIntAllForms(Diff &d, const char *spec, long long v) {
+	void CmpIntAllForms(NkTestDiff &d, const char *spec, long long v) {
 		// la conversion decide du type passe : signee pour d/i, non signee sinon
 		usize n = 0u;
 		while (spec[n])
@@ -278,7 +278,7 @@ namespace {
 // =============================================================================
 
 TEST_CASE(NkFormatLibc, IntegersAgainstLibc) {
-	Diff d;
+	NkTestDiff d;
 	char spec[32];
 
 	// 1) tous les entiers de -70 000 a 70 000 : conversion nue + une specification
@@ -297,7 +297,7 @@ TEST_CASE(NkFormatLibc, IntegersAgainstLibc) {
 	}
 
 	// 2) 100 000 entiers 64 bits aleatoires
-	Rng rng(0x5EEDA11CE5ull);
+	NkTestRng rng(0x5EEDA11CE5ull);
 	for (unsigned i = 0u; i < NK_FORMAT_BENCH_RANDOM_INTS; ++i) {
 		const long long v = static_cast<long long>(rng.Next());
 		CmpSigned(d, "%lld", v);
@@ -361,7 +361,7 @@ TEST_CASE(NkFormatLibc, IntegersAgainstLibc) {
 // =============================================================================
 
 TEST_CASE(NkFormatLibc, DoublesAgainstLibc) {
-	Diff d;
+	NkTestDiff d;
 	char specs[18][3][8]; // [prec][f/e/g]
 	for (int p = 0; p <= 17; ++p) {
 		BuildSpec(specs[p][0], "", -1, p, "", 'f');
@@ -383,7 +383,7 @@ TEST_CASE(NkFormatLibc, DoublesAgainstLibc) {
 
 	// 2) aleatoires : 70 % motifs de bits sur toute la plage (exposants extremes,
 	//    denormalises, inf, nan compris), 30 % dans la plage « humaine » 2^-60..2^60
-	Rng rng(0xF10A7ull);
+	NkTestRng rng(0xF10A7ull);
 	const unsigned total = NK_FORMAT_BENCH_DOUBLES;
 	for (unsigned i = 0u; i < total; ++i) {
 		uint64 bits = rng.Next();
@@ -419,7 +419,7 @@ TEST_CASE(NkFormatLibc, DoublesAgainstLibc) {
 // =============================================================================
 
 TEST_CASE(NkFormatLibc, HexFloatAgainstLibc) {
-	Diff d;
+	NkTestDiff d;
 	char spec[32];
 	const int precs[] = {-1, 0, 1, 2, 5, 13, 15};
 	for (unsigned v = 0u; v < kEdgeCount; ++v)
@@ -429,7 +429,7 @@ TEST_CASE(NkFormatLibc, HexFloatAgainstLibc) {
 			BuildSpec(spec, "#", 20, precs[p], "", 'A');
 			CmpDouble(d, spec, FromBits(kEdgeBits[v]));
 		}
-	Rng rng(0xA11Cull);
+	NkTestRng rng(0xA11Cull);
 	for (unsigned i = 0u; i < 20000u; ++i) {
 		const double v = FromBits(rng.Next());
 		for (unsigned p = 0u; p < 7u; ++p) {

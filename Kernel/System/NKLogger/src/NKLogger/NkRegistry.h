@@ -31,7 +31,7 @@
 #include "NKThreading/NkMutex.h"
 
 #include "NKContainers/String/NkString.h"
-#include "NKContainers/String/NkStringUtils.h"
+#include "NKContainers/String/NkStringAlgorithms.h"
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKContainers/Heterogeneous/NkPair.h"
 #include "NKMemory/NkSharedPtr.h"

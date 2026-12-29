@@ -129,7 +129,7 @@ Légende : ✅ Livré · 🔶 Partiel · ⏳ En cours · ❌ TODO · 🚫 Abando
   templates de base
 - [NkStringBuilder.h/.cpp](src/NKContainers/String/NkStringBuilder.h) :
   construction efficace de strings (équivalent std::stringstream)
-- [NkStringUtils.h/.cpp](src/NKContainers/String/NkStringUtils.h) : helpers
+- [NkStringAlgorithms.h/.cpp](src/NKContainers/String/NkStringAlgorithms.h) : helpers
   (split, trim, replace, to_int, etc.)
 - [NkStringHash.h/.cpp](src/NKContainers/String/NkStringHash.h) : hash FNV-1a
   spécialisé pour NkString

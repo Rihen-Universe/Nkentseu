@@ -185,20 +185,20 @@ namespace {
 	};
 
 	/// Type NON trivial : NkVector le deplace element par element (pas de memcpy).
-	struct Token {
+	struct NkTestToken {
 			int value;
 
-			explicit Token(int v) noexcept : value(v) {
+			explicit NkTestToken(int v) noexcept : value(v) {
 			}
 
-			Token(const Token &o) noexcept : value(o.value) {
+			NkTestToken(const NkTestToken &o) noexcept : value(o.value) {
 			}
 
-			Token(Token &&o) noexcept : value(o.value) {
+			NkTestToken(NkTestToken &&o) noexcept : value(o.value) {
 				o.value = -1;
 			}
 
-			~Token() {
+			~NkTestToken() {
 			}
 	};
 
@@ -234,10 +234,10 @@ TEST_CASE(NKContainersVectorAlias, PushBackOwnElementReallocating) {
 
 TEST_CASE(NKContainersVectorAlias, PushBackOwnElementNonTrivialType) {
 	NkPoisoningAllocator heap;
-	NkVector<Token> v(&heap);
+	NkVector<NkTestToken> v(&heap);
 	FillToCapacity(v, [](int i) {
 		// Valeur de l'élément d'indice i.
-		return Token(100 + i);
+		return NkTestToken(100 + i);
 	});
 	const int expected = v.Back().value;
 	const int returned = heap.ReturnedCount();
@@ -251,10 +251,10 @@ TEST_CASE(NKContainersVectorAlias, PushBackOwnElementNonTrivialType) {
 
 TEST_CASE(NKContainersVectorAlias, PushBackMovingOwnElement) {
 	NkPoisoningAllocator heap;
-	NkVector<Token> v(&heap);
+	NkVector<NkTestToken> v(&heap);
 	FillToCapacity(v, [](int i) {
 		// Valeur de l'élément d'indice i.
-		return Token(200 + i);
+		return NkTestToken(200 + i);
 	});
 	const int expected = v[1].value;
 	const int returned = heap.ReturnedCount();
@@ -267,10 +267,10 @@ TEST_CASE(NKContainersVectorAlias, PushBackMovingOwnElement) {
 
 TEST_CASE(NKContainersVectorAlias, EmplaceBackFromOwnElement) {
 	NkPoisoningAllocator heap;
-	NkVector<Token> v(&heap);
+	NkVector<NkTestToken> v(&heap);
 	FillToCapacity(v, [](int i) {
 		// Valeur de l'élément d'indice i.
-		return Token(300 + i);
+		return NkTestToken(300 + i);
 	});
 	const int expected = v[0].value;
 	const int returned = heap.ReturnedCount();

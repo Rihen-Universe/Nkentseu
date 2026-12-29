@@ -49,7 +49,7 @@
 
 #include "NkEvent.h"
 #include "NkEventState.h"
-#include "NKContainers/String/NkStringUtils.h"
+#include "NKContainers/String/NkStringAlgorithms.h"
 
 #include <string>
 #include <vector>

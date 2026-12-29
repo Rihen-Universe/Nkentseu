@@ -36,11 +36,6 @@
 #include "NKCore/NkTraits.h"
 
 // -------------------------------------------------------------------------
-// Inclusions standard
-// -------------------------------------------------------------------------
-#include <stddef.h>
-
-// -------------------------------------------------------------------------
 // Namespace principal du projet
 // -------------------------------------------------------------------------
 namespace nkentseu {
@@ -2063,7 +2058,8 @@ namespace nkentseu {
 		 * @note Ex: auto view = "hello"_sv;  // Crée une vue sur "hello"
 		 *       Aucune allocation, longueur connue à la compilation.
 		 */
-		inline NkStringView operator""_sv(const char *str, size_t len) noexcept {
+		// Un opérateur littéral reçoit la longueur en size_t exactement : decltype(sizeof(0)), sans <stddef.h>.
+		inline NkStringView operator""_sv(const char *str, decltype(sizeof(0)) len) noexcept {
 			return NkStringView(str, static_cast<usize>(len));
 		}
 
@@ -2078,7 +2074,7 @@ namespace nkentseu {
 		 * @note Alias pour "_sv" : préfixe spécifique au namespace projet
 		 *       pour éviter les conflits avec std::string_view littéral.
 		 */
-		inline NkStringView operator""_nv(const char *str, size_t len) noexcept {
+		inline NkStringView operator""_nv(const char *str, decltype(sizeof(0)) len) noexcept {
 			return NkStringView(str, static_cast<usize>(len));
 		}
 

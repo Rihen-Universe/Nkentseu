@@ -429,9 +429,9 @@ namespace nkentseu {
 	 */
 	template <typename T1, typename T2>
 	NKENTSEU_CONSTEXPR NkPair<traits::NkDecay_t<T1>, traits::NkDecay_t<T2>> NkMakePair(T1 &&first, T2 &&second) {
-		using FirstType = traits::NkDecay_t<T1>;
-		using SecondType = traits::NkDecay_t<T2>;
-		return NkPair<FirstType, SecondType>(traits::NkForward<T1>(first), traits::NkForward<T2>(second));
+		using NkFirstType = traits::NkDecay_t<T1>;
+		using NkSecondType = traits::NkDecay_t<T2>;
+		return NkPair<NkFirstType, NkSecondType>(traits::NkForward<T1>(first), traits::NkForward<T2>(second));
 	}
 
 #endif // defined(NK_CPP11)

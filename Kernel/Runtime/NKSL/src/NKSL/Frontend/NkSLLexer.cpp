@@ -1,9 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkSLLexer.cpp
 // =============================================================================
 #include "NKSL/Frontend/NkSLLexer.h"
-#include "NKContainers/String/NkStringUtils.h"
+#include "NKContainers/String/NkStringAlgorithms.h"
 #include <cstring>
 #include <cctype>
 
@@ -371,8 +373,9 @@ namespace nkentseu {
 			// `0b12` : le '2' n'est pas un chiffre binaire. Le signaler ici évite
 			// qu'il devienne un littéral décimal collé au précédent.
 			else if (IsDigit(Current()))
-				ErrorAt(startLine, startCol, NkString("chiffre '") + NkString(1, Current()) +
-												 "' invalide dans un littéral binaire (attendu 0 ou 1)");
+				ErrorAt(startLine, startCol,
+						NkString("chiffre '") + NkString(1, Current()) +
+							"' invalide dans un littéral binaire (attendu 0 ou 1)");
 		} else {
 			while (!IsAtEnd() && IsDigit(Current())) {
 				const char c = Advance();
@@ -426,8 +429,9 @@ namespace nkentseu {
 		// toujours une faute de frappe. Sans ce contrôle il devient un identifiant
 		// séparé et l'erreur ressort ailleurs, sur une ligne qui n'a rien à voir.
 		if (!IsAtEnd() && IsAlNum(Current()))
-			ErrorAt(startLine, startCol, NkString("caractère '") + NkString(1, Current()) +
-											 "' collé au littéral numérique '" + buf + "' (suffixe attendu : u, f, lf)");
+			ErrorAt(startLine, startCol,
+					NkString("caractère '") + NkString(1, Current()) + "' collé au littéral numérique '" + buf +
+						"' (suffixe attendu : u, f, lf)");
 
 		tok.text = buf;
 		if (isDouble) {
@@ -508,21 +512,26 @@ namespace nkentseu {
 
 		switch (c) {
 			case '+':
-				tok.kind = twoChar('+', NkSLTokenKind::NK_SLTokenKind_Op_Inc,
-								   twoChar('=', NkSLTokenKind::NK_SLTokenKind_Op_Plus_Assign, NkSLTokenKind::NK_SLTokenKind_Op_Plus));
+				tok.kind = twoChar(
+					'+', NkSLTokenKind::NK_SLTokenKind_Op_Inc,
+					twoChar('=', NkSLTokenKind::NK_SLTokenKind_Op_Plus_Assign, NkSLTokenKind::NK_SLTokenKind_Op_Plus));
 				break;
 			case '-':
 				tok.kind = twoChar('-', NkSLTokenKind::NK_SLTokenKind_Op_Dec,
-								   twoChar('=', NkSLTokenKind::NK_SLTokenKind_Op_Minus_Assign, NkSLTokenKind::NK_SLTokenKind_Op_Minus));
+								   twoChar('=', NkSLTokenKind::NK_SLTokenKind_Op_Minus_Assign,
+										   NkSLTokenKind::NK_SLTokenKind_Op_Minus));
 				break;
 			case '*':
-				tok.kind = twoChar('=', NkSLTokenKind::NK_SLTokenKind_Op_Star_Assign, NkSLTokenKind::NK_SLTokenKind_Op_Star);
+				tok.kind =
+					twoChar('=', NkSLTokenKind::NK_SLTokenKind_Op_Star_Assign, NkSLTokenKind::NK_SLTokenKind_Op_Star);
 				break;
 			case '/':
-				tok.kind = twoChar('=', NkSLTokenKind::NK_SLTokenKind_Op_Slash_Assign, NkSLTokenKind::NK_SLTokenKind_Op_Slash);
+				tok.kind =
+					twoChar('=', NkSLTokenKind::NK_SLTokenKind_Op_Slash_Assign, NkSLTokenKind::NK_SLTokenKind_Op_Slash);
 				break;
 			case '%':
-				tok.kind = twoChar('=', NkSLTokenKind::NK_SLTokenKind_Op_Percent, NkSLTokenKind::NK_SLTokenKind_Op_Percent);
+				tok.kind =
+					twoChar('=', NkSLTokenKind::NK_SLTokenKind_Op_Percent, NkSLTokenKind::NK_SLTokenKind_Op_Percent);
 				break; // simplified
 			case '=':
 				tok.kind = twoChar('=', NkSLTokenKind::NK_SLTokenKind_Op_Eq, NkSLTokenKind::NK_SLTokenKind_Op_Assign);
@@ -533,27 +542,32 @@ namespace nkentseu {
 			case '<':
 				if (Match('<')) {
 					tok.text += '<';
-					tok.kind = twoChar('=', NkSLTokenKind::NK_SLTokenKind_Op_Left_Shift_Assign, NkSLTokenKind::NK_SLTokenKind_Op_Left_Shift);
+					tok.kind = twoChar('=', NkSLTokenKind::NK_SLTokenKind_Op_Left_Shift_Assign,
+									   NkSLTokenKind::NK_SLTokenKind_Op_Left_Shift);
 				} else
 					tok.kind = twoChar('=', NkSLTokenKind::NK_SLTokenKind_Op_Le, NkSLTokenKind::NK_SLTokenKind_Op_Lt);
 				break;
 			case '>':
 				if (Match('>')) {
 					tok.text += '>';
-					tok.kind = twoChar('=', NkSLTokenKind::NK_SLTokenKind_Op_Right_Shift_Assign, NkSLTokenKind::NK_SLTokenKind_Op_Right_Shift);
+					tok.kind = twoChar('=', NkSLTokenKind::NK_SLTokenKind_Op_Right_Shift_Assign,
+									   NkSLTokenKind::NK_SLTokenKind_Op_Right_Shift);
 				} else
 					tok.kind = twoChar('=', NkSLTokenKind::NK_SLTokenKind_Op_Ge, NkSLTokenKind::NK_SLTokenKind_Op_Gt);
 				break;
 			case '&':
-				tok.kind = twoChar('&', NkSLTokenKind::NK_SLTokenKind_Op_Land,
-								   twoChar('=', NkSLTokenKind::NK_SLTokenKind_Op_And_Assign, NkSLTokenKind::NK_SLTokenKind_Op_And));
+				tok.kind = twoChar(
+					'&', NkSLTokenKind::NK_SLTokenKind_Op_Land,
+					twoChar('=', NkSLTokenKind::NK_SLTokenKind_Op_And_Assign, NkSLTokenKind::NK_SLTokenKind_Op_And));
 				break;
 			case '|':
-				tok.kind = twoChar('|', NkSLTokenKind::NK_SLTokenKind_Op_Lor,
-								   twoChar('=', NkSLTokenKind::NK_SLTokenKind_Op_Or_Assign, NkSLTokenKind::NK_SLTokenKind_Op_Or));
+				tok.kind = twoChar(
+					'|', NkSLTokenKind::NK_SLTokenKind_Op_Lor,
+					twoChar('=', NkSLTokenKind::NK_SLTokenKind_Op_Or_Assign, NkSLTokenKind::NK_SLTokenKind_Op_Or));
 				break;
 			case '^':
-				tok.kind = twoChar('=', NkSLTokenKind::NK_SLTokenKind_Op_Xor_Assign, NkSLTokenKind::NK_SLTokenKind_Op_Xor);
+				tok.kind =
+					twoChar('=', NkSLTokenKind::NK_SLTokenKind_Op_Xor_Assign, NkSLTokenKind::NK_SLTokenKind_Op_Xor);
 				break;
 			case '~':
 				tok.kind = NkSLTokenKind::NK_SLTokenKind_Op_Tilde;

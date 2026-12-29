@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // test_garment.cpp — les TÉMOINS des VÊTEMENTS SUR MANNEQUIN (lot du 2026-09-05),
 // écrits AVANT l'image, appelés depuis le main() de test_physics.cpp.
@@ -34,10 +36,10 @@
 // =============================================================================
 #include "NKPhysics/NKPhysics.h"
 #include "NKMath/NkFunctions.h"
-#include "NKPlatform/NkEnv.h"							 // env::GetEnvVar (25/12/2026)
-#include "NKContainers/String/NkStringUtils.h"		 // string::NkParseFloat, NkParseUInt (25/12/2026)
-#include "NKContainers/String/NkFormat.h"			 // NkSPrintf, NkPrintfTo (25/12/2026)
-#include "NKLogger/NkLogger.h"						 // la sortie du banc (25/12/2026)
+#include "NKPlatform/NkEnv.h"						// env::GetEnvVar (25/12/2026)
+#include "NKContainers/String/NkStringAlgorithms.h" // string::NkParseFloat, NkParseUInt (25/12/2026)
+#include "NKContainers/String/NkFormat.h"			// NkSPrintf, NkPrintfTo (25/12/2026)
+#include "NKLogger/NkLogger.h"						// la sortie du banc (25/12/2026)
 #include "NKLogger/Sinks/NkConsoleSink.h"
 // (25/12/2026) plus rien n'en vient : la sortie passe par NkLogger (Say, plus bas), l'environnement et les nombres
 // par NkEnv et NkStringUtils ; avant :
@@ -61,10 +63,12 @@ namespace {
 	//   #define GCHECK(cond, msg) do { if (cond) { ++*gPass; std::fprintf(stderr, "  [OK]   %s\n", msg); }
 	//                                  else { ++*gFail; std::fprintf(stderr, "  [FAIL] %s\n", msg); } } while (0)
 	NkLogger *gOut = nullptr;
+
 	template <typename... A> void Say(const char *fmt, A &&...a) {
 		if (gOut)
 			gOut->Infof(fmt, static_cast<A &&>(a)...);
 	}
+
 #define GCHECK(cond, msg)                                                                                              \
 	do {                                                                                                               \
 		if (cond) {                                                                                                    \
@@ -81,26 +85,48 @@ namespace {
 
 	// ── Le mannequin synthétique ─────────────────────────────────────────
 	enum : uint32 {
-		HIPS = 0, SPINE, SPINE1, SPINE2, NECK, HEAD, HEADTOP,
-		LSHOULDER, LARM, LFOREARM, LHAND, RSHOULDER, RARM, RFOREARM, RHAND,
-		LUPLEG, LLEG, LFOOT, RUPLEG, RLEG, RFOOT, JOINTS
+		HIPS = 0,
+		SPINE,
+		SPINE1,
+		SPINE2,
+		NECK,
+		HEAD,
+		HEADTOP,
+		LSHOULDER,
+		LARM,
+		LFOREARM,
+		LHAND,
+		RSHOULDER,
+		RARM,
+		RFOREARM,
+		RHAND,
+		LUPLEG,
+		LLEG,
+		LFOOT,
+		RUPLEG,
+		RLEG,
+		RFOOT,
+		JOINTS
 	};
-	const char *kNames[JOINTS] = {"mixamorig:Hips",		 "mixamorig:Spine",		   "mixamorig:Spine1",
-								  "mixamorig:Spine2",	 "mixamorig:Neck",		   "mixamorig:Head",
+
+	const char *kNames[JOINTS] = {"mixamorig:Hips",		   "mixamorig:Spine",		 "mixamorig:Spine1",
+								  "mixamorig:Spine2",	   "mixamorig:Neck",		 "mixamorig:Head",
 								  "mixamorig:HeadTop_End", "mixamorig:LeftShoulder", "mixamorig:LeftArm",
-								  "mixamorig:LeftForeArm", "mixamorig:LeftHand",	   "mixamorig:RightShoulder",
-								  "mixamorig:RightArm",	 "mixamorig:RightForeArm", "mixamorig:RightHand",
-								  "mixamorig:LeftUpLeg",   "mixamorig:LeftLeg",	   "mixamorig:LeftFoot",
-								  "mixamorig:RightUpLeg",  "mixamorig:RightLeg",	   "mixamorig:RightFoot"};
-	const int32 kParent[JOINTS] = {-1, HIPS, SPINE, SPINE1, SPINE2, NECK, HEAD, SPINE2, LSHOULDER, LARM, LFOREARM,
-								   SPINE2, RSHOULDER, RARM, RFOREARM, HIPS, LUPLEG, LLEG, HIPS, RUPLEG, RLEG};
+								  "mixamorig:LeftForeArm", "mixamorig:LeftHand",	 "mixamorig:RightShoulder",
+								  "mixamorig:RightArm",	   "mixamorig:RightForeArm", "mixamorig:RightHand",
+								  "mixamorig:LeftUpLeg",   "mixamorig:LeftLeg",		 "mixamorig:LeftFoot",
+								  "mixamorig:RightUpLeg",  "mixamorig:RightLeg",	 "mixamorig:RightFoot"};
+	const int32 kParent[JOINTS] = {-1,		 HIPS,		SPINE,	SPINE1,	  SPINE2, NECK,		 HEAD,
+								   SPINE2,	 LSHOULDER, LARM,	LFOREARM, SPINE2, RSHOULDER, RARM,
+								   RFOREARM, HIPS,		LUPLEG, LLEG,	  HIPS,	  RUPLEG,	 RLEG};
 	// T-pose, 1,70 m, regarde +z, gauche = +x
 	const NkVec3f kPos[JOINTS] = {
-		{0.f, 0.95f, 0.f},	 {0.f, 1.05f, 0.f},	  {0.f, 1.15f, 0.f},   {0.f, 1.30f, 0.f},	{0.f, 1.45f, 0.f},
-		{0.f, 1.52f, 0.f},	 {0.f, 1.70f, 0.f},	  {0.05f, 1.42f, 0.f}, {0.18f, 1.42f, 0.f}, {0.45f, 1.42f, 0.f},
+		{0.f, 0.95f, 0.f},	 {0.f, 1.05f, 0.f},	   {0.f, 1.15f, 0.f},	 {0.f, 1.30f, 0.f},	   {0.f, 1.45f, 0.f},
+		{0.f, 1.52f, 0.f},	 {0.f, 1.70f, 0.f},	   {0.05f, 1.42f, 0.f},	 {0.18f, 1.42f, 0.f},  {0.45f, 1.42f, 0.f},
 		{0.70f, 1.42f, 0.f}, {-0.05f, 1.42f, 0.f}, {-0.18f, 1.42f, 0.f}, {-0.45f, 1.42f, 0.f}, {-0.70f, 1.42f, 0.f},
-		{0.11f, 0.90f, 0.f}, {0.11f, 0.48f, 0.f},  {0.11f, 0.06f, 0.f}, {-0.11f, 0.90f, 0.f}, {-0.11f, 0.48f, 0.f},
+		{0.11f, 0.90f, 0.f}, {0.11f, 0.48f, 0.f},  {0.11f, 0.06f, 0.f},	 {-0.11f, 0.90f, 0.f}, {-0.11f, 0.48f, 0.f},
 		{-0.11f, 0.06f, 0.f}};
+
 	// (hanches à 22 cm et cuisses de 9 cm : deux cuisses de 10 cm à 18 cm d'écart se
 	// CHEVAUCHAIENT de 2 cm à l'entrejambe -- aucun tissu ne peut exister entre deux capsules
 	// qui se croisent, le pantalon s'étirait de 300 %. Un vrai corps a un espace là ; si les
@@ -108,19 +134,40 @@ namespace {
 	// rayon VRAI du segment parent(j) -> j (indexé par j)
 	float32 TrueRadius(uint32 j) {
 		switch (j) {
-			case SPINE: case SPINE1: return 0.13f;
-			case SPINE2: return 0.135f;
-			case NECK: return 0.05f;
-			case HEAD: return 0.05f;
-			case HEADTOP: return 0.095f;
-			case LSHOULDER: case RSHOULDER: return 0.06f;
-			case LARM: case RARM: return 0.055f;
-			case LFOREARM: case RFOREARM: return 0.045f;
-			case LHAND: case RHAND: return 0.035f;
-			case LUPLEG: case RUPLEG: return 0.10f;
-			case LLEG: case RLEG: return 0.09f;
-			case LFOOT: case RFOOT: return 0.07f;
-			default: return 0.05f;
+			case SPINE:
+			case SPINE1:
+				return 0.13f;
+			case SPINE2:
+				return 0.135f;
+			case NECK:
+				return 0.05f;
+			case HEAD:
+				return 0.05f;
+			case HEADTOP:
+				return 0.095f;
+			case LSHOULDER:
+			case RSHOULDER:
+				return 0.06f;
+			case LARM:
+			case RARM:
+				return 0.055f;
+			case LFOREARM:
+			case RFOREARM:
+				return 0.045f;
+			case LHAND:
+			case RHAND:
+				return 0.035f;
+			case LUPLEG:
+			case RUPLEG:
+				return 0.10f;
+			case LLEG:
+			case RLEG:
+				return 0.09f;
+			case LFOOT:
+			case RFOOT:
+				return 0.07f;
+			default:
+				return 0.05f;
 		}
 	}
 
@@ -131,6 +178,7 @@ namespace {
 			NkHumanoidMap map;
 			NkMannequin mannequin;
 			NkBodyMeasures measures;
+
 			void Build(bool withNames) {
 				bind.Resize(JOINTS);
 				for (uint32 j = 0; j < JOINTS; ++j)
@@ -149,7 +197,8 @@ namespace {
 				for (uint32 j = 1; j < JOINTS; ++j) {
 					const NkVec3f a = kPos[(uint32)kParent[j]], b = kPos[j];
 					const NkVec3f ax = (b - a).Normalized();
-					NkVec3f e1 = math::NkAbs(ax.y) < 0.9f ? ax.Cross(NkVec3f{0.f, 1.f, 0.f}) : ax.Cross(NkVec3f{1.f, 0.f, 0.f});
+					NkVec3f e1 =
+						math::NkAbs(ax.y) < 0.9f ? ax.Cross(NkVec3f{0.f, 1.f, 0.f}) : ax.Cross(NkVec3f{1.f, 0.f, 0.f});
 					e1 = e1.Normalized();
 					const NkVec3f e2 = ax.Cross(e1);
 					const float32 r = TrueRadius(j);
@@ -158,7 +207,10 @@ namespace {
 						const NkVec3f c = a + (b - a) * t;
 						for (uint32 q = 0; q < 16; ++q) {
 							const float32 ang = 2.f * kPi * (float32)q / 16.f;
-							const float32 rr = (rnd() < 0.05f) ? 1.3f * r : r; // 5 % de bosses : a 10 % le quantile 0,9 tombait SUR la frontiere (mesure : 30 % d'ecart), le banc etait mal pose
+							const float32 rr = (rnd() < 0.05f)
+												   ? 1.3f * r
+												   : r; // 5 % de bosses : a 10 % le quantile 0,9 tombait SUR la
+														// frontiere (mesure : 30 % d'ecart), le banc etait mal pose
 							NkSkinSample s;
 							s.pos = c + (e1 * math::NkCos(ang) + e2 * math::NkSin(ang)) * rr;
 							s.bone[0] = kParent[j]; // l'os DOMINANT est le parent : le segment part de lui
@@ -173,6 +225,7 @@ namespace {
 				mannequin.Build(skel, skin.Data(), (uint32)skin.Size(), &map);
 				NkMeasureBody(mannequin, map, skel, measures);
 			}
+
 			// pose animée : marche synthétique (translation, balancement des membres), matrices monde
 			void Pose(float32 t, float32 speed, NkVector<math::NkMat4f> &out) const {
 				out.Resize(JOINTS);
@@ -184,12 +237,18 @@ namespace {
 					math::NkMat4f local = math::NkMat4f::Translate(
 						kParent[j] < 0 ? kPos[j] + NkVec3f{0.f, bob, speed * t} : kPos[j] - kPos[(uint32)kParent[j]]);
 					float32 ang = 0.f;
-					if (j == LUPLEG) ang = legA;
-					if (j == RUPLEG) ang = -legA;
-					if (j == LARM) ang = -armA;
-					if (j == RARM) ang = armA;
-					if (j == LLEG) ang = -0.5f * (legA < 0.f ? legA : 0.f);
-					if (j == RLEG) ang = 0.5f * (legA > 0.f ? legA : 0.f);
+					if (j == LUPLEG)
+						ang = legA;
+					if (j == RUPLEG)
+						ang = -legA;
+					if (j == LARM)
+						ang = -armA;
+					if (j == RARM)
+						ang = armA;
+					if (j == LLEG)
+						ang = -0.5f * (legA < 0.f ? legA : 0.f);
+					if (j == RLEG)
+						ang = 0.5f * (legA > 0.f ? legA : 0.f);
 					if (ang != 0.f)
 						local = local * math::NkMat4f::RotationX(math::NkAngle(ang * 180.f / kPi));
 					out[j] = kParent[j] < 0 ? local : out[(uint32)kParent[j]] * local;
@@ -208,19 +267,23 @@ namespace {
 		for (uint32 k = 0; k < NK_HumanBone_Count; ++k)
 			if (A[k] != B[k])
 				same = false;
-		Say("  trouves : %u / %u (avec noms), %u / %u (sans) | hanches %d poitrine %d cou %d tete %d sommet %d | bras G %d %d %d main %d | cuisse G %d jambe %d pied %d | cuisse D %d",
-					 named.map.Found(), (uint32)NK_HumanBone_Count, mute.map.Found(), (uint32)NK_HumanBone_Count, A[NK_HumanBone_Hips], A[NK_HumanBone_Chest],
-					 A[NK_HumanBone_Neck], A[NK_HumanBone_Head], A[NK_HumanBone_Head_Top], A[NK_HumanBone_L_Shoulder], A[NK_HumanBone_L_Upper_ARM],
-					 A[NK_HumanBone_L_Forearm], A[NK_HumanBone_L_Hand], A[NK_HumanBone_L_Upper_Leg], A[NK_HumanBone_L_Lower_Leg], A[NK_HumanBone_L_Foot],
-					 A[NK_HumanBone_R_Upper_Leg]);
-		GCHECK(A[NK_HumanBone_Hips] == HIPS && A[NK_HumanBone_Chest] == SPINE2 && A[NK_HumanBone_Neck] == NECK && A[NK_HumanBone_Head] == HEAD &&
-				   A[NK_HumanBone_Head_Top] == HEADTOP,
+		Say("  trouves : %u / %u (avec noms), %u / %u (sans) | hanches %d poitrine %d cou %d tete %d sommet %d | bras "
+			"G %d %d %d main %d | cuisse G %d jambe %d pied %d | cuisse D %d",
+			named.map.Found(), (uint32)NK_HumanBone_Count, mute.map.Found(), (uint32)NK_HumanBone_Count,
+			A[NK_HumanBone_Hips], A[NK_HumanBone_Chest], A[NK_HumanBone_Neck], A[NK_HumanBone_Head],
+			A[NK_HumanBone_Head_Top], A[NK_HumanBone_L_Shoulder], A[NK_HumanBone_L_Upper_ARM],
+			A[NK_HumanBone_L_Forearm], A[NK_HumanBone_L_Hand], A[NK_HumanBone_L_Upper_Leg], A[NK_HumanBone_L_Lower_Leg],
+			A[NK_HumanBone_L_Foot], A[NK_HumanBone_R_Upper_Leg]);
+		GCHECK(A[NK_HumanBone_Hips] == HIPS && A[NK_HumanBone_Chest] == SPINE2 && A[NK_HumanBone_Neck] == NECK &&
+				   A[NK_HumanBone_Head] == HEAD && A[NK_HumanBone_Head_Top] == HEADTOP,
 			   "(h1) tronc : hanches, poitrine (le joint a trois enfants), cou, tete, sommet");
-		GCHECK(A[NK_HumanBone_L_Shoulder] == LSHOULDER && A[NK_HumanBone_L_Upper_ARM] == LARM && A[NK_HumanBone_L_Forearm] == LFOREARM &&
-				   A[NK_HumanBone_L_Hand] == LHAND && A[NK_HumanBone_R_Upper_ARM] == RARM && A[NK_HumanBone_R_Hand] == RHAND,
+		GCHECK(A[NK_HumanBone_L_Shoulder] == LSHOULDER && A[NK_HumanBone_L_Upper_ARM] == LARM &&
+				   A[NK_HumanBone_L_Forearm] == LFOREARM && A[NK_HumanBone_L_Hand] == LHAND &&
+				   A[NK_HumanBone_R_Upper_ARM] == RARM && A[NK_HumanBone_R_Hand] == RHAND,
 			   "(h1) bras : clavicule courte reconnue, bras / avant-bras / main des deux cotes");
-		GCHECK(A[NK_HumanBone_L_Upper_Leg] == LUPLEG && A[NK_HumanBone_L_Lower_Leg] == LLEG && A[NK_HumanBone_L_Foot] == LFOOT &&
-				   A[NK_HumanBone_R_Upper_Leg] == RUPLEG && A[NK_HumanBone_R_Foot] == RFOOT,
+		GCHECK(A[NK_HumanBone_L_Upper_Leg] == LUPLEG && A[NK_HumanBone_L_Lower_Leg] == LLEG &&
+				   A[NK_HumanBone_L_Foot] == LFOOT && A[NK_HumanBone_R_Upper_Leg] == RUPLEG &&
+				   A[NK_HumanBone_R_Foot] == RFOOT,
 			   "(h1) jambes : cuisse / jambe / pied des deux cotes");
 		GCHECK(named.map.Found() == (uint32)NK_HumanBone_Count, "(h1) les 20 roles trouves");
 		GCHECK(same, "(h1) sans aucun nom, la meme carte (gauche = +x)");
@@ -251,31 +314,39 @@ namespace {
 				if ((uint32)cap.joint == dress[d] && e > worstDress)
 					worstDress = e;
 		}
-		Say("  %u capsules pour %u joints | cuisse %.1f mm (vrai %.1f) | jambe %.1f (vrai %.1f) | avant-bras %.1f (vrai %.1f) | poitrine %.1f (vrai %.1f) | tete %.1f (vrai %.1f) | pire ecart sur les 8 segments habilles %.2f %% ; pire de tous %.1f %% (%s)",
-					 m.CapsuleCount(), (uint32)JOINTS, 1000.f * m.RadiusTo(LUPLEG), 1000.f * TrueRadius(LUPLEG),
-					 1000.f * m.RadiusTo(LLEG), 1000.f * TrueRadius(LLEG), 1000.f * m.RadiusTo(LFOREARM),
-					 1000.f * TrueRadius(LFOREARM), 1000.f * m.RadiusTo(SPINE2), 1000.f * TrueRadius(SPINE2),
-					 1000.f * m.RadiusTo(HEADTOP), 1000.f * TrueRadius(HEADTOP), 100.f * worstDress, 100.f * worst,
-					 worstJ >= 0 ? kNames[worstJ] : "?");
+		Say("  %u capsules pour %u joints | cuisse %.1f mm (vrai %.1f) | jambe %.1f (vrai %.1f) | avant-bras %.1f "
+			"(vrai %.1f) | poitrine %.1f (vrai %.1f) | tete %.1f (vrai %.1f) | pire ecart sur les 8 segments habilles "
+			"%.2f %% ; pire de tous %.1f %% (%s)",
+			m.CapsuleCount(), (uint32)JOINTS, 1000.f * m.RadiusTo(LUPLEG), 1000.f * TrueRadius(LUPLEG),
+			1000.f * m.RadiusTo(LLEG), 1000.f * TrueRadius(LLEG), 1000.f * m.RadiusTo(LFOREARM),
+			1000.f * TrueRadius(LFOREARM), 1000.f * m.RadiusTo(SPINE2), 1000.f * TrueRadius(SPINE2),
+			1000.f * m.RadiusTo(HEADTOP), 1000.f * TrueRadius(HEADTOP), 100.f * worstDress, 100.f * worst,
+			worstJ >= 0 ? kNames[worstJ] : "?");
 		GCHECK(m.CapsuleCount() == JOINTS - 1, "(h2) une capsule par joint non racine (20)");
-		GCHECK(worstDress < 0.05f, "(h2) les 8 segments qui habillent : rayon ajuste = rayon vrai a 5 % pres (le quantile ignore les 5 % de bosses)");
+		GCHECK(worstDress < 0.05f, "(h2) les 8 segments qui habillent : rayon ajuste = rayon vrai a 5 % pres (le "
+								   "quantile ignore les 5 % de bosses)");
 		const NkBodyMeasures &ms = b.measures;
-		Say("  mesures : taille %.2f m, epaules %.2f m, hanches %.2f m, jambe %.2f m, bras %.2f m | rayons taille %.0f mm, poitrine %.0f, cou %.0f, tete %.0f, cuisse %.0f, bras %.0f | avant (%.1f %.1f %.1f) droite (%.1f %.1f %.1f)",
-					 ms.height, ms.shoulderWidth, ms.hipWidth, ms.legLength, ms.armLength, 1000.f * ms.waistRadius,
-					 1000.f * ms.chestRadius, 1000.f * ms.neckRadius, 1000.f * ms.headRadius, 1000.f * ms.thighRadius,
-					 1000.f * ms.upperArmRadius, ms.forward.x, ms.forward.y, ms.forward.z, ms.right.x, ms.right.y, ms.right.z);
+		Say("  mesures : taille %.2f m, epaules %.2f m, hanches %.2f m, jambe %.2f m, bras %.2f m | rayons taille %.0f "
+			"mm, poitrine %.0f, cou %.0f, tete %.0f, cuisse %.0f, bras %.0f | avant (%.1f %.1f %.1f) droite (%.1f %.1f "
+			"%.1f)",
+			ms.height, ms.shoulderWidth, ms.hipWidth, ms.legLength, ms.armLength, 1000.f * ms.waistRadius,
+			1000.f * ms.chestRadius, 1000.f * ms.neckRadius, 1000.f * ms.headRadius, 1000.f * ms.thighRadius,
+			1000.f * ms.upperArmRadius, ms.forward.x, ms.forward.y, ms.forward.z, ms.right.x, ms.right.y, ms.right.z);
 		GCHECK(ms.valid && math::NkAbs(ms.shoulderWidth - 0.10f) < 1e-3f && math::NkAbs(ms.hipWidth - 0.22f) < 1e-3f &&
 				   math::NkAbs(ms.height - 1.64f) < 1e-3f,
 			   "(h2) mesures lues sur les os : epaules 0,10 m (clavicules), hanches 0,22 m, hauteur 1,64 m");
-		GCHECK(ms.forward.z > 0.99f && ms.right.x < -0.99f, "(h2) repere : avant +z, droite -x (gauche du personnage = +x)");
+		GCHECK(ms.forward.z > 0.99f && ms.right.x < -0.99f,
+			   "(h2) repere : avant +z, droite -x (gauche du personnage = +x)");
 	}
 
 	// ── (h3) point dans un maillage ───────────────────────────────────────
 	void TestInside() {
 		Say("[VETEMENTS (h3)] point dans un maillage ferme (parite d'un lancer de rayon)");
 		// boîte [-1, 1]³, 12 triangles
-		const NkVec3f bv[8] = {{-1, -1, -1}, {1, -1, -1}, {1, 1, -1}, {-1, 1, -1}, {-1, -1, 1}, {1, -1, 1}, {1, 1, 1}, {-1, 1, 1}};
-		const uint32 bi[36] = {0, 2, 1, 0, 3, 2, 4, 5, 6, 4, 6, 7, 0, 1, 5, 0, 5, 4, 2, 3, 7, 2, 7, 6, 1, 2, 6, 1, 6, 5, 0, 4, 7, 0, 7, 3};
+		const NkVec3f bv[8] = {{-1, -1, -1}, {1, -1, -1}, {1, 1, -1}, {-1, 1, -1},
+							   {-1, -1, 1},	 {1, -1, 1},  {1, 1, 1},  {-1, 1, 1}};
+		const uint32 bi[36] = {0, 2, 1, 0, 3, 2, 4, 5, 6, 4, 6, 7, 0, 1, 5, 0, 5, 4,
+							   2, 3, 7, 2, 7, 6, 1, 2, 6, 1, 6, 5, 0, 4, 7, 0, 7, 3};
 		NkMeshInsideTester tb;
 		tb.Build(bv, 8, bi, 12, 4, 4);
 		const bool boxOk = tb.Inside({0, 0, 0}) && tb.Inside({0.9f, 0.9f, 0.9f}) && tb.Inside({-0.9f, 0.1f, -0.7f}) &&
@@ -294,9 +365,14 @@ namespace {
 		}
 		for (uint32 a = 0; a < st; ++a)
 			for (uint32 b = 0; b < sl; ++b) {
-				const uint32 p0 = a * sl + b, p1 = a * sl + (b + 1) % sl, p2 = (a + 1) * sl + b, p3 = (a + 1) * sl + (b + 1) % sl;
-				si.PushBack(p0); si.PushBack(p2); si.PushBack(p1);
-				si.PushBack(p1); si.PushBack(p2); si.PushBack(p3);
+				const uint32 p0 = a * sl + b, p1 = a * sl + (b + 1) % sl, p2 = (a + 1) * sl + b,
+							 p3 = (a + 1) * sl + (b + 1) % sl;
+				si.PushBack(p0);
+				si.PushBack(p2);
+				si.PushBack(p1);
+				si.PushBack(p1);
+				si.PushBack(p2);
+				si.PushBack(p3);
 			}
 		NkMeshInsideTester ts;
 		ts.Build(sv.Data(), (uint32)sv.Size(), si.Data(), (uint32)si.Size() / 3u);
@@ -324,9 +400,10 @@ namespace {
 		if (!c.Constraint(c.Stats().maxStretchEdge, a, b, rest))
 			return;
 		const NkVec3f pa = c.Positions()[a], pb = c.Positions()[b];
-		Say("    arete la plus etiree : %u (%.3f %.3f %.3f, w=%.1f) - %u (%.3f %.3f %.3f, w=%.1f) repos %.1f mm longueur %.1f mm",
-					 a, pa.x, pa.y, pa.z, c.InvMasses()[a], b, pb.x, pb.y, pb.z, c.InvMasses()[b], 1000.f * rest,
-					 1000.f * (pa - pb).Len());
+		Say("    arete la plus etiree : %u (%.3f %.3f %.3f, w=%.1f) - %u (%.3f %.3f %.3f, w=%.1f) repos %.1f mm "
+			"longueur %.1f mm",
+			a, pa.x, pa.y, pa.z, c.InvMasses()[a], b, pb.x, pb.y, pb.z, c.InvMasses()[b], 1000.f * rest,
+			1000.f * (pa - pb).Len());
 	}
 
 	// ── (25/12/2026) INSTRUMENTS du contact et du repos, muets par défaut ──────────────────
@@ -338,16 +415,19 @@ namespace {
 		const char *e = env::GetEnvVar(name);
 		return (e && e[0]) ? e : nullptr;
 	}
+
 	float32 KnobF(const char *e) {
 		float32 v = 0.f;
 		string::NkParseFloat(NkStringView(e), v);
 		return v;
 	}
+
 	uint32 KnobU(const char *e) {
 		uint32 v = 0u;
 		string::NkParseUInt(NkStringView(e), v);
 		return v;
 	}
+
 	bool SameText(const char *a, const char *b) {
 		while (*a && *a == *b) {
 			++a;
@@ -355,32 +435,53 @@ namespace {
 		}
 		return *a == *b;
 	}
+
 	void ApplyKnobs(NkCloth &c) {
-		if (const char *e = Knob("NK_TISSU_MU")) c.params.friction = KnobF(e);
-		if (const char *e = Knob("NK_TISSU_NOINJ")) c.params.contactNoInjection = e[0] == '1';
-		if (const char *e = Knob("NK_TISSU_NOINJV")) c.params.contactNoInjectionVelocity = e[0] == '1';
-		if (const char *e = Knob("NK_TISSU_EVERYIT")) c.params.collidersEveryIteration = e[0] == '1';
-		if (const char *e = Knob("NK_TISSU_DAMP")) c.params.damping = KnobF(e);
-		if (const char *e = Knob("NK_TISSU_BEND")) c.params.bendDamping = KnobF(e);
-		if (const char *e = Knob("NK_TISSU_BENDC")) c.params.bendCompliance = KnobF(e);
-		if (const char *e = Knob("NK_TISSU_SUBD")) c.params.frictionSubstepDepth = e[0] == '1';
-		if (const char *e = Knob("NK_TISSU_TRUED")) c.params.frictionTrueDepth = e[0] == '1';
-		if (const char *e = Knob("NK_TISSU_XPBD")) c.params.xpbd = e[0] == '1';
-		if (const char *e = Knob("NK_TISSU_SOR")) c.params.stretchRelaxation = KnobF(e);
-		if (const char *e = Knob("NK_TISSU_ORDER")) c.params.pinOrderedSolve = e[0] == '1';
-		if (const char *e = Knob("NK_TISSU_OW")) c.params.pinOrderWeight = KnobF(e);
-		if (const char *e = Knob("NK_TISSU_DIR")) c.params.pinOrderDirection = KnobU(e);
-		if (const char *e = Knob("NK_TISSU_PRE")) c.params.preStabilize = KnobU(e);
-		if (const char *e = Knob("NK_TISSU_VPROJ")) c.params.velocityProjection = KnobU(e);
-		if (const char *e = Knob("NK_TISSU_BLIM")) c.params.bendStretchLimit = e[0] == '1';
-		if (const char *e = Knob("NK_TISSU_RING")) c.params.pinRingSweeps = KnobU(e);
-		if (const char *e = Knob("NK_TISSU_RDEPTH")) c.params.pinRingDepth = KnobU(e);
+		if (const char *e = Knob("NK_TISSU_MU"))
+			c.params.friction = KnobF(e);
+		if (const char *e = Knob("NK_TISSU_NOINJ"))
+			c.params.contactNoInjection = e[0] == '1';
+		if (const char *e = Knob("NK_TISSU_NOINJV"))
+			c.params.contactNoInjectionVelocity = e[0] == '1';
+		if (const char *e = Knob("NK_TISSU_EVERYIT"))
+			c.params.collidersEveryIteration = e[0] == '1';
+		if (const char *e = Knob("NK_TISSU_DAMP"))
+			c.params.damping = KnobF(e);
+		if (const char *e = Knob("NK_TISSU_BEND"))
+			c.params.bendDamping = KnobF(e);
+		if (const char *e = Knob("NK_TISSU_BENDC"))
+			c.params.bendCompliance = KnobF(e);
+		if (const char *e = Knob("NK_TISSU_SUBD"))
+			c.params.frictionSubstepDepth = e[0] == '1';
+		if (const char *e = Knob("NK_TISSU_TRUED"))
+			c.params.frictionTrueDepth = e[0] == '1';
+		if (const char *e = Knob("NK_TISSU_XPBD"))
+			c.params.xpbd = e[0] == '1';
+		if (const char *e = Knob("NK_TISSU_SOR"))
+			c.params.stretchRelaxation = KnobF(e);
+		if (const char *e = Knob("NK_TISSU_ORDER"))
+			c.params.pinOrderedSolve = e[0] == '1';
+		if (const char *e = Knob("NK_TISSU_OW"))
+			c.params.pinOrderWeight = KnobF(e);
+		if (const char *e = Knob("NK_TISSU_DIR"))
+			c.params.pinOrderDirection = KnobU(e);
+		if (const char *e = Knob("NK_TISSU_PRE"))
+			c.params.preStabilize = KnobU(e);
+		if (const char *e = Knob("NK_TISSU_VPROJ"))
+			c.params.velocityProjection = KnobU(e);
+		if (const char *e = Knob("NK_TISSU_BLIM"))
+			c.params.bendStretchLimit = e[0] == '1';
+		if (const char *e = Knob("NK_TISSU_RING"))
+			c.params.pinRingSweeps = KnobU(e);
+		if (const char *e = Knob("NK_TISSU_RDEPTH"))
+			c.params.pinRingDepth = KnobU(e);
 		if (const char *e = Knob("NK_TISSU_LRA")) {
 			const float32 s = KnobF(e);
 			c.params.longRangeAttachment = s > 0.f;
 			c.params.longRangeScale = s;
 		}
 	}
+
 	bool Skipped(const char *garment) {
 		const char *only = Knob("NK_TISSU_ONLY");
 		return only && !SameText(only, garment);
@@ -427,8 +528,10 @@ namespace {
 				float32 rest = 0.f;
 				if (!c.Constraint(k, a, b, rest))
 					continue;
-				if (hop[a] + 1 < hop[b]) hop[b] = hop[a] + 1;
-				if (hop[b] + 1 < hop[a]) hop[a] = hop[b] + 1;
+				if (hop[a] + 1 < hop[b])
+					hop[b] = hop[a] + 1;
+				if (hop[b] + 1 < hop[a])
+					hop[a] = hop[b] + 1;
 			}
 		}
 		// l'étirement des arêtes STRUCTURELLES par distance aux épingles (le plus petit des deux anneaux) : 1, 2, 3,
@@ -446,8 +549,10 @@ namespace {
 				if (e > prof[bucket])
 					prof[bucket] = e;
 			}
-			Say("%s    DIAG etirement par anneau d'epingle (<=1, 2, 3, 4-6, 7-10, >10) : %.2f %.2f %.2f %.2f %.2f %.2f %%", prefix,
-						 100.f * prof[0], 100.f * prof[1], 100.f * prof[2], 100.f * prof[3], 100.f * prof[4], 100.f * prof[5]);
+			Say("%s    DIAG etirement par anneau d'epingle (<=1, 2, 3, 4-6, 7-10, >10) : %.2f %.2f %.2f %.2f %.2f %.2f "
+				"%%",
+				prefix, 100.f * prof[0], 100.f * prof[1], 100.f * prof[2], 100.f * prof[3], 100.f * prof[4],
+				100.f * prof[5]);
 		}
 		uint32 fast = 0, fastTouch = 0, fastTouch2 = 0, fastNearPin = 0, touchAll = 0, best = 0;
 		float32 vbest = -1.f;
@@ -470,9 +575,12 @@ namespace {
 			if (v <= 0.05f)
 				continue;
 			++fast;
-			if (touch) ++fastTouch;
-			if (touch >= 2) ++fastTouch2;
-			if (hop[i] <= 2) ++fastNearPin;
+			if (touch)
+				++fastTouch;
+			if (touch >= 2)
+				++fastTouch2;
+			if (hop[i] <= 2)
+				++fastNearPin;
 		}
 		outFastest = best;
 		// la plus rapide : sa vitesse le long de la normale de la forme la plus proche
@@ -487,10 +595,12 @@ namespace {
 			}
 		}
 		const float32 vn = V[best].Dot(nrm);
-		Say("    DIAG population : %u libres au contact ; %u rapides (> 5 cm/s) dont %u au contact, %u sur 2 formes ou plus, %u a 2 aretes ou moins d'une epingle",
-					 touchAll, fast, fastTouch, fastTouch2, fastNearPin);
-		Say("    DIAG plus rapide : %u (%.3f %.3f %.3f) |v| %.3f m/s, v.n %.3f, ecart a la forme %.2f mm, a %u aretes d'une epingle",
-					 best, X[best].x, X[best].y, X[best].z, vbest, vn, 1000.f * gmin, hop[best]);
+		Say("    DIAG population : %u libres au contact ; %u rapides (> 5 cm/s) dont %u au contact, %u sur 2 formes ou "
+			"plus, %u a 2 aretes ou moins d'une epingle",
+			touchAll, fast, fastTouch, fastTouch2, fastNearPin);
+		Say("    DIAG plus rapide : %u (%.3f %.3f %.3f) |v| %.3f m/s, v.n %.3f, ecart a la forme %.2f mm, a %u aretes "
+			"d'une epingle",
+			best, X[best].x, X[best].y, X[best].z, vbest, vn, 1000.f * gmin, hop[best]);
 	}
 
 	// (NK_TISSU_DIAG) l'arête la plus étirée : pour chaque extrémité, les deux formes les plus proches (indice,
@@ -510,13 +620,17 @@ namespace {
 				NkVec3f nn;
 				const float32 g = CapsuleGap(c.colliders[k], X[ends[e]], r, nn);
 				if (g < g1) {
-					g2 = g1; k2 = k1; g1 = g; k1 = k;
+					g2 = g1;
+					k2 = k1;
+					g1 = g;
+					k1 = k;
 				} else if (g < g2) {
-					g2 = g; k2 = k;
+					g2 = g;
+					k2 = k;
 				}
 			}
-			Say("    DIAG arete %u : extremite %u formes %u (%.2f mm) et %u (%.2f mm)", c.Stats().maxStretchEdge, ends[e], k1,
-						 1000.f * g1, k2, 1000.f * g2);
+			Say("    DIAG arete %u : extremite %u formes %u (%.2f mm) et %u (%.2f mm)", c.Stats().maxStretchEdge,
+				ends[e], k1, 1000.f * g1, k2, 1000.f * g2);
 		}
 		const NkVec3f mid = (X[a] + X[b]) * 0.5f;
 		float32 gm = 1e30f;
@@ -529,7 +643,8 @@ namespace {
 				km = k;
 			}
 		}
-		Say("    DIAG arete : milieu a %.2f mm de la surface nue de la forme %u (negatif = l'arete traverse)", 1000.f * gm, km);
+		Say("    DIAG arete : milieu a %.2f mm de la surface nue de la forme %u (negatif = l'arete traverse)",
+			1000.f * gm, km);
 	}
 
 	// (h4, NK_TISSU_DIAG) la trace de la particule la plus rapide sur les 64 derniers sous-pas : déplacements par
@@ -557,13 +672,15 @@ namespace {
 			sp += t.prevShift.Len();
 			cp += t.contactPasses ? 1u : 0u;
 		}
-		Say("    DIAG trace (%u sous-pas) : %u changements de signe de v.dir ; moyennes par sous-pas : distances %.4f mm, formes %.4f mm, depart decale %.4f mm ; %u sous-pas au contact",
-					 total, flips, 1000.f * sd / (float32)total, 1000.f * sc / (float32)total, 1000.f * sp / (float32)total, cp);
+		Say("    DIAG trace (%u sous-pas) : %u changements de signe de v.dir ; moyennes par sous-pas : distances %.4f "
+			"mm, formes %.4f mm, depart decale %.4f mm ; %u sous-pas au contact",
+			total, flips, 1000.f * sd / (float32)total, 1000.f * sc / (float32)total, 1000.f * sp / (float32)total, cp);
 		for (uint32 q = total > 6u ? total - 6u : 0u; q < total; ++q) {
 			const NkClothTraceSub &t = tr.ring[(tr.count - total + q) % 64u];
-			Say("      sous-pas %u : pred.dir %+.4f mm, dist.dir %+.4f, formes.dir %+.4f, depart.dir %+.4f, contact %u, v.dir %+.3f m/s", q,
-						 1000.f * (t.predicted - t.start).Dot(dir), 1000.f * t.dist.Dot(dir), 1000.f * t.col.Dot(dir),
-						 1000.f * t.prevShift.Dot(dir), t.contactPasses, t.vel.Dot(dir));
+			Say("      sous-pas %u : pred.dir %+.4f mm, dist.dir %+.4f, formes.dir %+.4f, depart.dir %+.4f, contact "
+				"%u, v.dir %+.3f m/s",
+				q, 1000.f * (t.predicted - t.start).Dot(dir), 1000.f * t.dist.Dot(dir), 1000.f * t.col.Dot(dir),
+				1000.f * t.prevShift.Dot(dir), t.contactPasses, t.vel.Dot(dir));
 		}
 	}
 
@@ -573,9 +690,12 @@ namespace {
 		NkGarmentParams gp;
 		// instrument : NK_GARMENT_IT / NK_GARMENT_SUB pour mesurer la convergence (défaut : ceux de NkGarmentParams)
 		// (25/12/2026) par les fonctions du moteur ; avant : std::getenv puis (uint32)std::atoi
-		if (const char *e = Knob("NK_GARMENT_IT")) gp.iterations = KnobU(e);
-		if (const char *e = Knob("NK_GARMENT_SUB")) gp.substeps = KnobU(e);
-		if (const char *e = Knob("NK_GARMENT_EASE")) gp.ease = KnobF(e); // (25/12/2026) instrument
+		if (const char *e = Knob("NK_GARMENT_IT"))
+			gp.iterations = KnobU(e);
+		if (const char *e = Knob("NK_GARMENT_SUB"))
+			gp.substeps = KnobU(e);
+		if (const char *e = Knob("NK_GARMENT_EASE"))
+			gp.ease = KnobF(e); // (25/12/2026) instrument
 		Say("  (sous-pas %u x iterations %u)", gp.substeps, gp.iterations);
 		const bool diag = Knob("NK_TISSU_DIAG") != nullptr; // (25/12/2026) instrument, muet par défaut
 		for (uint32 k = 0; k < NK_GarmentKind_Count; ++k) {
@@ -595,8 +715,10 @@ namespace {
 				g.UpdatePins(b.bind.Data(), JOINTS);
 				g.cloth.Step(kDt, (float32)f * kDt);
 				const NkClothStats &s = g.cloth.Stats();
-				if (s.maxPenetration > penMax) penMax = s.maxPenetration;
-				if (s.maxPinError > pinMax) pinMax = s.maxPinError;
+				if (s.maxPenetration > penMax)
+					penMax = s.maxPenetration;
+				if (s.maxPinError > pinMax)
+					pinMax = s.maxPinError;
 				if (firstBad < 0 && s.maxStretch > 0.10f)
 					firstBad = (int32)f;
 				if (diag && (f % 20u) == 19u && (uint32)hist.Length() < 200u)
@@ -622,21 +744,27 @@ namespace {
 					g2.UpdatePins(b.bind.Data(), JOINTS);
 					g2.cloth.Step(kDt, (float32)f * kDt);
 				}
-				Say("    DIAG rejeu : vmax %.3f (premier passage %.3f)", g2.cloth.Stats().maxSpeed, g.cloth.Stats().maxSpeed);
+				Say("    DIAG rejeu : vmax %.3f (premier passage %.3f)", g2.cloth.Stats().maxSpeed,
+					g.cloth.Stats().maxSpeed);
 				DiagTrace(tr);
 			}
 			const NkClothStats &s = g.cloth.Stats();
 			const float32 moved = (Centroid(g.cloth) - c0).Len();
-			Say("  %-8s : %u particules, %u panneaux, %u coutures, %u epingles, %.3f kg | penetration max %.3f mm (capsules %u, elaguees %u) | etirement max %.2f %% (%u aretes degenerees) | epingles %.3f mm | centre deplace %.1f cm | vmax %.3f m/s",
-						 NkGarmentName((NkGarmentKind)k), s.particles, g.pieces, g.seams, s.pinned, s.mass, 1000.f * penMax,
-						 (uint32)g.cloth.colliders.Size(), s.collidersCulled, 100.f * s.maxStretch, s.degenerateEdges, 1000.f * pinMax,
-						 100.f * moved, s.maxSpeed);
+			Say("  %-8s : %u particules, %u panneaux, %u coutures, %u epingles, %.3f kg | penetration max %.3f mm "
+				"(capsules %u, elaguees %u) | etirement max %.2f %% (%u aretes degenerees) | epingles %.3f mm | centre "
+				"deplace %.1f cm | vmax %.3f m/s",
+				NkGarmentName((NkGarmentKind)k), s.particles, g.pieces, g.seams, s.pinned, s.mass, 1000.f * penMax,
+				(uint32)g.cloth.colliders.Size(), s.collidersCulled, 100.f * s.maxStretch, s.degenerateEdges,
+				1000.f * pinMax, 100.f * moved, s.maxSpeed);
 			char msg[160];
-			// (25/12/2026) NkSPrintf (NkFormat.h) ; avant : std::snprintf(msg, sizeof(msg), <même format>, <même argument>)
-			NkSPrintf(msg, "(h4) %s : construit, penetration < 0,1 mm, etirement < 1 %%, epingles < 0,1 mm, tient (< 10 cm, vmax < 0,1 a 4 s)",
+			// (25/12/2026) NkSPrintf (NkFormat.h) ; avant : std::snprintf(msg, sizeof(msg), <même format>, <même
+			// argument>)
+			NkSPrintf(msg,
+					  "(h4) %s : construit, penetration < 0,1 mm, etirement < 1 %%, epingles < 0,1 mm, tient (< 10 cm, "
+					  "vmax < 0,1 a 4 s)",
 					  NkGarmentName((NkGarmentKind)k));
-			const bool ok = built && penMax < 1e-4f && s.maxStretch < 0.01f && pinMax < 1e-4f && moved < 0.10f && s.maxSpeed < 0.1f &&
-							s.degenerateEdges == 0;
+			const bool ok = built && penMax < 1e-4f && s.maxStretch < 0.01f && pinMax < 1e-4f && moved < 0.10f &&
+							s.maxSpeed < 0.1f && s.degenerateEdges == 0;
 			if (!ok)
 				PrintWorstEdge(g.cloth);
 			GCHECK(ok, msg);
@@ -669,10 +797,12 @@ namespace {
 	void TestRideAlong() {
 		Say("[VETEMENTS (h5)] tapis roulant : un plan qui avance a 0,5 m/s pendant 2 s emporte la nappe posee dessus");
 		const float32 with = Conveyor(true), without = Conveyor(false);
-		Say("  centre de la nappe avance de %.3f m avec la vitesse du collider dans le frottement, %.3f m sans (tapis : 1,000 m ; mise en vitesse mu g = 4,9 m/s2 -> 0,1 s)",
-					 with, without);
+		Say("  centre de la nappe avance de %.3f m avec la vitesse du collider dans le frottement, %.3f m sans (tapis "
+			": 1,000 m ; mise en vitesse mu g = 4,9 m/s2 -> 0,1 s)",
+			with, without);
 		GCHECK(with > 0.85f, "(h5) avec la vitesse du collider : la nappe suit le tapis (>= 0,85 m sur 1,0)");
-		GCHECK(without < 0.1f, "(h5) contre-epreuve colliderMotion = false : le plan n'emporte rien (le temoin sait rougir)");
+		GCHECK(without < 0.1f,
+			   "(h5) contre-epreuve colliderMotion = false : le plan n'emporte rien (le temoin sait rougir)");
 	}
 
 	// ── (h6) anti-tunnel ──────────────────────────────────────────────────
@@ -686,7 +816,8 @@ namespace {
 	uint32 Tunnel(bool motion) {
 		NkCloth c;
 		const uint32 n = 24;
-		c.BuildGrid(n, n, {-0.25f, 1.25f, 0.f}, {0.5f / (float32)(n - 1), 0, 0}, {0, -0.5f / (float32)(n - 1), 0}, 0.05f);
+		c.BuildGrid(n, n, {-0.25f, 1.25f, 0.f}, {0.5f / (float32)(n - 1), 0, 0}, {0, -0.5f / (float32)(n - 1), 0},
+					0.05f);
 		c.params.thickness = 0.005f;
 		c.params.colliderMotion = motion;
 		for (uint32 i = 0; i < n; ++i)
@@ -720,21 +851,26 @@ namespace {
 	void TestTunnel() {
 		Say("[VETEMENTS (h6)] capsule R 3 cm a 3 m/s (50 mm par image) a travers un rideau pendu");
 		const uint32 with = Tunnel(true), without = Tunnel(false);
-		Say("  particules restees a plus de 15 cm derriere la capsule : %u avec l'interpolation par sous-pas, %u sans", with, without);
+		Say("  particules restees a plus de 15 cm derriere la capsule : %u avec l'interpolation par sous-pas, %u sans",
+			with, without);
 		GCHECK(with == 0, "(h6) interpolation par sous-pas : aucune particule ne traverse la capsule");
-		GCHECK(without > 0, "(h6) contre-epreuve colliderMotion = false : la capsule saute au travers (le temoin sait rougir)");
+		GCHECK(without > 0,
+			   "(h6) contre-epreuve colliderMotion = false : la capsule saute au travers (le temoin sait rougir)");
 	}
 
 	// ── (h7) en marche ────────────────────────────────────────────────────
 	void TestWalk(const Body &b) {
 		Say("[VETEMENTS (h7)] en marche 3 s a 1 m/s (jambes +/- 25 deg, bras +/- 20 deg, hanches +/- 2 cm)");
-		const NkGarmentKind kinds[5] = {NK_GarmentKind_Cape, NK_GarmentKind_Skirt, NK_GarmentKind_Scarf, NK_GarmentKind_Tshirt,
-										NK_GarmentKind_Trousers};
+		const NkGarmentKind kinds[5] = {NK_GarmentKind_Cape, NK_GarmentKind_Skirt, NK_GarmentKind_Scarf,
+										NK_GarmentKind_Tshirt, NK_GarmentKind_Trousers};
 		NkGarmentParams gp;
 		// (25/12/2026) par les fonctions du moteur ; avant : std::getenv puis (uint32)std::atoi
-		if (const char *e = Knob("NK_GARMENT_IT")) gp.iterations = KnobU(e);
-		if (const char *e = Knob("NK_GARMENT_SUB")) gp.substeps = KnobU(e);
-		if (const char *e = Knob("NK_GARMENT_EASE")) gp.ease = KnobF(e); // (25/12/2026) instrument
+		if (const char *e = Knob("NK_GARMENT_IT"))
+			gp.iterations = KnobU(e);
+		if (const char *e = Knob("NK_GARMENT_SUB"))
+			gp.substeps = KnobU(e);
+		if (const char *e = Knob("NK_GARMENT_EASE"))
+			gp.ease = KnobF(e); // (25/12/2026) instrument
 		NkVector<math::NkMat4f> W;
 		const bool diag = Knob("NK_TISSU_DIAG") != nullptr; // (25/12/2026) instrument, muet par défaut
 		for (uint32 k = 0; k < 5; ++k) {
@@ -761,28 +897,39 @@ namespace {
 				g.UpdatePins(W.Data(), JOINTS);
 				g.cloth.Step(kDt, 1.f + t);
 				const NkClothStats &s = g.cloth.Stats();
-				if (s.maxPenetration > penMax) penMax = s.maxPenetration;
-				if (s.maxPinError > pinMax) pinMax = s.maxPinError;
+				if (s.maxPenetration > penMax)
+					penMax = s.maxPenetration;
+				if (s.maxPinError > pinMax)
+					pinMax = s.maxPinError;
 				if (diag && s.maxStretch > stretchMax && s.maxStretch > 0.02f) {
 					// (25/12/2026) la ligne commencée ici est finie par DiagPopulation (prefix) ; avant :
-					// std::fprintf(stderr, "    DIAG image %u : ... ;", ...) sans fin de ligne, puis DiagPopulation(g.cloth, fastest)
+					// std::fprintf(stderr, "    DIAG image %u : ... ;", ...) sans fin de ligne, puis
+					// DiagPopulation(g.cloth, fastest)
 					char head[96];
-					NkSPrintf(head, "    DIAG image %u : etirement %.2f %% vmax %.3f contacts %u ;", f, 100.f * s.maxStretch, s.maxSpeed, s.contacts);
+					NkSPrintf(head, "    DIAG image %u : etirement %.2f %% vmax %.3f contacts %u ;", f,
+							  100.f * s.maxStretch, s.maxSpeed, s.contacts);
 					uint32 fastest = 0;
 					DiagPopulation(g.cloth, fastest, head);
 					PrintWorstEdge(g.cloth);
 					DiagWorstEdge(g.cloth);
 				}
-				if (s.maxStretch > stretchMax) stretchMax = s.maxStretch;
-				if (s.contacts > contactsMax) contactsMax = s.contacts;
+				if (s.maxStretch > stretchMax)
+					stretchMax = s.maxStretch;
+				if (s.contacts > contactsMax)
+					contactsMax = s.contacts;
 			}
 			const NkVec3f d = Centroid(g.cloth) - c0;
-			Say("  %-8s : penetration max %.3f mm sur 180 images | epingles max %.3f mm | etirement max %.2f %% (%u aretes degenerees) | contacts max %u | centre avance de %.2f m (corps : 3,00) | derive laterale %.1f cm",
-						 NkGarmentName(kinds[k]), 1000.f * penMax, 1000.f * pinMax, 100.f * stretchMax, g.cloth.Stats().degenerateEdges,
-						 contactsMax, d.z, 100.f * d.x);
+			Say("  %-8s : penetration max %.3f mm sur 180 images | epingles max %.3f mm | etirement max %.2f %% (%u "
+				"aretes degenerees) | contacts max %u | centre avance de %.2f m (corps : 3,00) | derive laterale %.1f "
+				"cm",
+				NkGarmentName(kinds[k]), 1000.f * penMax, 1000.f * pinMax, 100.f * stretchMax,
+				g.cloth.Stats().degenerateEdges, contactsMax, d.z, 100.f * d.x);
 			char msg[160];
-			// (25/12/2026) NkSPrintf (NkFormat.h) ; avant : std::snprintf(msg, sizeof(msg), <même format>, <même argument>)
-			NkSPrintf(msg, "(h7) %s en marche : penetration < 0,1 mm a chaque image, epingles < 1 mm, etirement < 2 %%, suit le corps (3 m +/- 0,3)",
+			// (25/12/2026) NkSPrintf (NkFormat.h) ; avant : std::snprintf(msg, sizeof(msg), <même format>, <même
+			// argument>)
+			NkSPrintf(msg,
+					  "(h7) %s en marche : penetration < 0,1 mm a chaque image, epingles < 1 mm, etirement < 2 %%, "
+					  "suit le corps (3 m +/- 0,3)",
 					  NkGarmentName(kinds[k]));
 			const bool ok = penMax < 1e-4f && pinMax < 1e-3f && stretchMax < 0.02f && math::NkAbs(d.z - 3.f) < 0.3f;
 			if (!ok)

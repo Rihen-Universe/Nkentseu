@@ -1,0 +1,41 @@
+module	kind	old_name	new_name	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+# NKContainers : refonte, phase 1 (les noms), 29/12/2026, appliquée par nk_rename.py --table (types locaux préfixés Nk, membres mPascalCase, locaux camelCase).
+NKContainers	struct	(anonymous)::Base	NkTestBase	Kernel/Foundation/NKContainers/tests/test_vector_uniqueptr.cpp	
+NKContainers	struct	(anonymous)::Derived	NkTestDerived	Kernel/Foundation/NKContainers/tests/test_vector_uniqueptr.cpp	
+NKContainers	struct	(anonymous)::Diff	NkTestDiff	Kernel/Foundation/NKContainers/tests/test_format_libc.cpp	
+NKContainers	struct	(anonymous)::Item	NkTestItem	Kernel/Foundation/NKContainers/tests/test_stable_sort.cpp	
+NKContainers	struct	(anonymous)::Rng	NkTestRng	Kernel/Foundation/NKContainers/tests/test_format_libc.cpp	
+NKContainers	struct	(anonymous)::Token	NkTestToken	Kernel/Foundation/NKContainers/tests/test_vector.cpp	
+NKContainers	struct	NKCpp11GuardsPriorityQueueMovePushTestCase::Run()::Cmp	NkTestCmp	Kernel/Foundation/NKContainers/tests/test_cpp11_guards.cpp	
+NKContainers	typedef	nkentseu::NkBind()::BoundTuple	NkBoundTuple	Kernel/Foundation/NKContainers/src/NKContainers/Functional/NkBind.h	
+NKContainers	typedef	nkentseu::NkBind()::DecayedF	NkDecayedFunc	Kernel/Foundation/NKContainers/src/NKContainers/Functional/NkBind.h	
+NKContainers	typedef	nkentseu::NkBind()::WrapperT	NkWrapperType	Kernel/Foundation/NKContainers/src/NKContainers/Functional/NkBind.h	
+NKContainers	field	nkentseu::NkBoundCallable::boundArgs_	mBoundArgs	Kernel/Foundation/NKContainers/src/NKContainers/Functional/NkBind.h	
+NKContainers	field	nkentseu::NkBoundCallable::func_	mFunc	Kernel/Foundation/NKContainers/src/NKContainers/Functional/NkBind.h	
+NKContainers	typedef	nkentseu::NkFunction::NkFunction<R (Args...)>()::CallableT	NkCallableType	Kernel/Foundation/NKContainers/src/NKContainers/Functional/NkFunction.h	
+NKContainers	local	nkentseu::NkHash::operator()()::fnv_offset	fnvOffset	Kernel/Foundation/NKContainers/src/NKContainers/Functional/NkFunctional.h	
+NKContainers	local	nkentseu::NkHash::operator()()::fnv_prime	fnvPrime	Kernel/Foundation/NKContainers/src/NKContainers/Functional/NkFunctional.h	
+NKContainers	typedef	nkentseu::NkMakePair()::FirstType	NkFirstType	Kernel/Foundation/NKContainers/src/NKContainers/Heterogeneous/NkPair.h	
+NKContainers	typedef	nkentseu::NkMakePair()::SecondType	NkSecondType	Kernel/Foundation/NKContainers/src/NKContainers/Heterogeneous/NkPair.h	
+NKContainers	typedef	nkentseu::NkMakeTuple()::TupleType	NkTupleType	Kernel/Foundation/NKContainers/src/NKContainers/Heterogeneous/NkTuple.h	
+NKContainers	struct	nkentseu::NkMap::Erase()::EntryCopy	NkEntryCopy	Kernel/Foundation/NKContainers/src/NKContainers/Associative/NkMap.h	
+NKContainers	field	nkentseu::NkPartialCallable::func_	func	Kernel/Foundation/NKContainers/src/NKContainers/Functional/NkBind.h	§ 5.7 : membre public, sans m
+NKContainers	typedef	nkentseu::NkResult::Map()::NewT	NkNewValueType	Kernel/Foundation/NKContainers/src/NKContainers/Utilities/NkResult.h	
+NKContainers	typedef	nkentseu::NkResult::MapError()::NewE	NkNewErrorType	Kernel/Foundation/NKContainers/src/NKContainers/Utilities/NkResult.h	
+NKContainers	local	nkentseu::NkString::VFormat()::args_copy	argsCopy	Kernel/Foundation/NKContainers/src/NKContainers/String/NkString.cpp	
+NKContainers	local	nkentseu::NkStringBuilder::AppendVFormat()::args_copy	argsCopy	Kernel/Foundation/NKContainers/src/NKContainers/String/NkStringBuilder.cpp	
+NKContainers	method	nkentseu::NkUnorderedMap::_MakeBegin	MakeBegin	Kernel/Foundation/NKContainers/src/NKContainers/Associative/NkUnorderedMap.h	
+NKContainers	method	nkentseu::NkUnorderedMap::_MakeCBegin	MakeCBegin	Kernel/Foundation/NKContainers/src/NKContainers/Associative/NkUnorderedMap.h	
+NKContainers	method	nkentseu::NkUnorderedMap::_MakeCEnd	MakeCEnd	Kernel/Foundation/NKContainers/src/NKContainers/Associative/NkUnorderedMap.h	
+NKContainers	method	nkentseu::NkUnorderedMap::_MakeEnd	MakeEnd	Kernel/Foundation/NKContainers/src/NKContainers/Associative/NkUnorderedMap.h	
+NKContainers	typedef	nkentseu::detail::NkMakeArg()::Elem	NkElementType	Kernel/Foundation/NKContainers/src/NKContainers/String/NkFormat.h	
+NKContainers	local	nkentseu::detail::NkParseBraceSpec()::IsAlign	isAlign	Kernel/Foundation/NKContainers/src/NKContainers/String/NkFormat.h	
+NKContainers	local	nkentseu::string::(anonymous)::SimpleBase64Encode()::char_array_3	charArray3	Kernel/Foundation/NKContainers/src/NKContainers/String/NkStringHash.cpp	
+NKContainers	local	nkentseu::string::(anonymous)::SimpleBase64Encode()::char_array_4	charArray4	Kernel/Foundation/NKContainers/src/NKContainers/String/NkStringHash.cpp	
+NKContainers	parameter	nkentseu::string::NkSeededStringHash::NkSeededStringHash<SeedType>()::seed_	seedValue	Kernel/Foundation/NKContainers/src/NKContainers/String/NkStringHash.h	
+NKContainers	field	nkentseu::NkFunction::MultiMethodCallableImpl::MethodEntry::const_method	constMethod	Kernel/Foundation/NKContainers/src/NKContainers/Functional/NkFunction.h	
+NKContainers	field	nkentseu::NkFunction::MultiMethodCallableImpl::MethodEntry::is_const	isConst	Kernel/Foundation/NKContainers/src/NKContainers/Functional/NkFunction.h	
+NKContainers	field	nkentseu::NkFunction::MultiMethodCallableImpl::method_count	methodCount	Kernel/Foundation/NKContainers/src/NKContainers/Functional/NkFunction.h	
+NKContainers	field	nkentseu::NkFunction::m_allocator	mAllocator	Kernel/Foundation/NKContainers/src/NKContainers/Functional/NkFunction.h	
+NKContainers	field	nkentseu::NkFunction::m_callable	mCallable	Kernel/Foundation/NKContainers/src/NKContainers/Functional/NkFunction.h	

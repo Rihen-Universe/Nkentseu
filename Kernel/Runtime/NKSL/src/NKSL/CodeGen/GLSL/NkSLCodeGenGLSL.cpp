@@ -1,11 +1,13 @@
 // =============================================================================
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // NkSLCodeGenGLSL.cpp
 // Génération GLSL 4.30+ depuis l'AST NkSL.
 // =============================================================================
 #include "NKSL/CodeGen/NkSLCodeGen.h"
 #include "NKCore/Text/NkSnprintf.h"
-#include "NKContainers/String/NkStringUtils.h"
+#include "NKContainers/String/NkStringAlgorithms.h"
 
 namespace nkentseu {
 
@@ -51,7 +53,8 @@ namespace nkentseu {
 				return "vec4";
 			case NkSLBaseType::NK_SLBaseType_Double:
 				return "double";
-			case NkSLBaseType::NK_SLBaseType_Half: // FP16 natif (additif) — GL_EXT_shader_explicit_arithmetic_types_float16
+			case NkSLBaseType::NK_SLBaseType_Half: // FP16 natif (additif) —
+												   // GL_EXT_shader_explicit_arithmetic_types_float16
 				return "float16_t";
 			// (13/11/2026, plan RTX etape 2) GL_EXT_ray_query (seules les cibles Vulkan / SPIR-V y arrivent)
 			case NkSLBaseType::NK_SLBaseType_Accel_Struct:
@@ -273,8 +276,9 @@ namespace nkentseu {
 			EmitLine("#extension GL_ARB_compute_shader : require");
 			EmitNewLine();
 			char lsbuf[96];
-			nkentseu::NkSnprintf(lsbuf, sizeof(lsbuf), "layout(local_size_x = %u, local_size_y = %u, local_size_z = %u) in;",
-					 mLocalSizeX, mLocalSizeY, mLocalSizeZ);
+			nkentseu::NkSnprintf(lsbuf, sizeof(lsbuf),
+								 "layout(local_size_x = %u, local_size_y = %u, local_size_z = %u) in;", mLocalSizeX,
+								 mLocalSizeY, mLocalSizeZ);
 			EmitLine(NkString(lsbuf));
 			EmitNewLine();
 		}
@@ -423,11 +427,13 @@ namespace nkentseu {
 				char buf[96];
 				// Une storage image en écriture EXIGE un qualifier de format en GLSL.
 				if (NkSLTypeIsImage(v->type->baseType) && v->binding.HasImageFormat())
-					nkentseu::NkSnprintf(buf, sizeof(buf), "layout(binding = %d, %s) ", b, v->binding.imageFormat.CStr());
+					nkentseu::NkSnprintf(buf, sizeof(buf), "layout(binding = %d, %s) ", b,
+										 v->binding.imageFormat.CStr());
 				else
 					nkentseu::NkSnprintf(buf, sizeof(buf), "layout(binding = %d) ", b);
 				line += NkString(buf);
-			} else if (v->storage == NkSLStorageQual::NK_SLStorageQual_In || v->storage == NkSLStorageQual::NK_SLStorageQual_Out) {
+			} else if (v->storage == NkSLStorageQual::NK_SLStorageQual_In ||
+					   v->storage == NkSLStorageQual::NK_SLStorageQual_Out) {
 				// Interface in/out : TOUJOURS emettre une location (explicite ou
 				// auto-assignee dans l'ordre de declaration). Sans ca, le linker GL
 				// choisit des locations d'attributs arbitraires -> mismatch avec le
@@ -492,8 +498,9 @@ namespace nkentseu {
 		// Type SANS dimension d'array, puis array postfixée C-style `type nom[N]`
 		// (convention NkSL = comme en C++). On n'utilise pas TypeToString ici car il
 		// ajoute déjà `[N]` pour les types de base (mais pas les structs) → double.
-		NkString typeStr =
-			(v->type->baseType == NkSLBaseType::NK_SLBaseType_Struct) ? v->type->typeName : BaseTypeToString(v->type->baseType);
+		NkString typeStr = (v->type->baseType == NkSLBaseType::NK_SLBaseType_Struct)
+							   ? v->type->typeName
+							   : BaseTypeToString(v->type->baseType);
 		line += typeStr + " " + v->name;
 		if (v->type->arraySize > 0) {
 			char buf[32];
@@ -520,14 +527,15 @@ namespace nkentseu {
 			char buf[160];
 			switch (pm.type) {
 				case NkSLBaseType::NK_SLBaseType_Mat4:
-					nkentseu::NkSnprintf(buf, sizeof(buf),
-							 "mat4(_PushConstants[%u], _PushConstants[%u], _PushConstants[%u], _PushConstants[%u])", vi,
-							 vi + 1, vi + 2, vi + 3);
+					nkentseu::NkSnprintf(
+						buf, sizeof(buf),
+						"mat4(_PushConstants[%u], _PushConstants[%u], _PushConstants[%u], _PushConstants[%u])", vi,
+						vi + 1, vi + 2, vi + 3);
 					return NkString(buf);
 				case NkSLBaseType::NK_SLBaseType_Mat3:
 					nkentseu::NkSnprintf(buf, sizeof(buf),
-							 "mat3(_PushConstants[%u].xyz, _PushConstants[%u].xyz, _PushConstants[%u].xyz)", vi, vi + 1,
-							 vi + 2);
+										 "mat3(_PushConstants[%u].xyz, _PushConstants[%u].xyz, _PushConstants[%u].xyz)",
+										 vi, vi + 1, vi + 2);
 					return NkString(buf);
 				case NkSLBaseType::NK_SLBaseType_Vec4:
 					nkentseu::NkSnprintf(buf, sizeof(buf), "_PushConstants[%u]", vi);
@@ -552,7 +560,8 @@ namespace nkentseu {
 		// Push constant émulé en GL : `uniform vec4 _PushConstants[N];` (le device écrit
 		// via glUniform4fv ; cf. NkOpenglCommandBuffer). Les accès inst.membre sont
 		// réécrits dans GenExpr (RewritePushMember).
-		if ((b->storage == NkSLStorageQual::NK_SLStorageQual_Push_Constant || b->kind == NkSLNodeKind::NK_SLNodeKind_Decl_Push_Constant) &&
+		if ((b->storage == NkSLStorageQual::NK_SLStorageQual_Push_Constant ||
+			 b->kind == NkSLNodeKind::NK_SLNodeKind_Decl_Push_Constant) &&
 			mPushVec4Count > 0) {
 			char buf[64];
 			nkentseu::NkSnprintf(buf, sizeof(buf), "uniform vec4 _PushConstants[%u];", mPushVec4Count);
@@ -568,8 +577,8 @@ namespace nkentseu {
 		if (b->binding.HasBinding()) {
 			char buf[128];
 			if (b->binding.HasSet() && !mOpts->flattenGLSLBindings) {
-				nkentseu::NkSnprintf(buf, sizeof(buf), "layout(set = %d, binding = %d, %s) ", b->binding.set, b->binding.binding,
-						 pk);
+				nkentseu::NkSnprintf(buf, sizeof(buf), "layout(set = %d, binding = %d, %s) ", b->binding.set,
+									 b->binding.binding, pk);
 			} else {
 				int flat = b->binding.HasBinding() ? b->binding.binding : mAutoBinding++;
 				nkentseu::NkSnprintf(buf, sizeof(buf), "layout(binding = %d, %s) ", flat, pk);
@@ -672,7 +681,8 @@ namespace nkentseu {
 		const bool depthOnly = !mHasVaryingOut;
 		const bool flipY = mOpts && mOpts->glFlipYPosition && mStage == NkSLStage::NK_SLStage_Vertex &&
 						   (fn->isEntry || fn->name == "main") && fn->body &&
-						   fn->body->kind == NkSLNodeKind::NK_SLNodeKind_Stmt_Block && mHasInputs && !purePC && !depthOnly;
+						   fn->body->kind == NkSLNodeKind::NK_SLNodeKind_Stmt_Block && mHasInputs && !purePC &&
+						   !depthOnly;
 		if (flipY) {
 			EmitLine("{");
 			IndentPush();
@@ -983,7 +993,8 @@ namespace nkentseu {
 				return "iimage2D";
 			case NkSLBaseType::NK_SLBaseType_Uimage_2D:
 				return "uimage2D";
-			case NkSLBaseType::NK_SLBaseType_Half: // FP16 natif (additif) — GL_EXT_shader_explicit_arithmetic_types_float16
+			case NkSLBaseType::NK_SLBaseType_Half: // FP16 natif (additif) —
+												   // GL_EXT_shader_explicit_arithmetic_types_float16
 				return "float16_t";
 			case NkSLBaseType::NK_SLBaseType_Accel_Struct: // (13/11/2026, plan RTX etape 2)
 				return "accelerationStructure";

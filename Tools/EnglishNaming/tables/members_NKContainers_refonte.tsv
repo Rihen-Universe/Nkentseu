@@ -1,0 +1,16 @@
+module	kind	old_name	new_name	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+# NKContainers : membres publics qui portent un m (CONVENTIONS_CODE.md § 5.7, 29/12/2026). NON APPLIQUÉE : le nom sans m
+# entre en conflit (méthode Data(), type Node, paramètres de modèle Head et Tail) ; la casse publique attend la décision.
+# Les unions anonymes de NkString et NkBasicString sont déclarées en section privée : leurs m restent (hors table).
+NKContainers	field	nkentseu::NkArray::mData	Data	Kernel/Foundation/NKContainers/src/NKContainers/CacheFriendly/NkArray.h	CONFLIT : méthode Data() ; agrégat public (initialisation par accolades)
+NKContainers	field	nkentseu::NkTuple::mHead	Head	Kernel/Foundation/NKContainers/src/NKContainers/Heterogeneous/NkTuple.h	CONFLIT : paramètres de modèle Head et Tail
+NKContainers	field	nkentseu::NkTuple::mTail	Tail	Kernel/Foundation/NKContainers/src/NKContainers/Heterogeneous/NkTuple.h	CONFLIT : paramètres de modèle Head et Tail
+NKContainers	field	nkentseu::NkUnorderedMap::ConstIterator::mBucketCount	BucketCount	Kernel/Foundation/NKContainers/src/NKContainers/Associative/NkUnorderedMap.h	membre public d un itérateur : sans m, casse à trancher
+NKContainers	field	nkentseu::NkUnorderedMap::ConstIterator::mBucketIdx	BucketIdx	Kernel/Foundation/NKContainers/src/NKContainers/Associative/NkUnorderedMap.h	membre public d un itérateur : sans m, casse à trancher
+NKContainers	field	nkentseu::NkUnorderedMap::ConstIterator::mBuckets	Buckets	Kernel/Foundation/NKContainers/src/NKContainers/Associative/NkUnorderedMap.h	membre public d un itérateur : sans m, casse à trancher
+NKContainers	field	nkentseu::NkUnorderedMap::ConstIterator::mNode	Node	Kernel/Foundation/NKContainers/src/NKContainers/Associative/NkUnorderedMap.h	CONFLIT : type Node de NkUnorderedMap
+NKContainers	field	nkentseu::NkUnorderedMap::Iterator::mBucketCount	BucketCount	Kernel/Foundation/NKContainers/src/NKContainers/Associative/NkUnorderedMap.h	membre public d un itérateur : sans m, casse à trancher
+NKContainers	field	nkentseu::NkUnorderedMap::Iterator::mBucketIdx	BucketIdx	Kernel/Foundation/NKContainers/src/NKContainers/Associative/NkUnorderedMap.h	membre public d un itérateur : sans m, casse à trancher
+NKContainers	field	nkentseu::NkUnorderedMap::Iterator::mBuckets	Buckets	Kernel/Foundation/NKContainers/src/NKContainers/Associative/NkUnorderedMap.h	membre public d un itérateur : sans m, casse à trancher
+NKContainers	field	nkentseu::NkUnorderedMap::Iterator::mNode	Node	Kernel/Foundation/NKContainers/src/NKContainers/Associative/NkUnorderedMap.h	CONFLIT : type Node de NkUnorderedMap

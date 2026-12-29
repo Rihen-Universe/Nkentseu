@@ -38,7 +38,7 @@
 // Opérations mémoire/chaînes via les modules Nkentseu (zero-STL)
 #include "NKMemory/NkFunction.h"
 #include "NKContainers/String/NkStringView.h"
-#include "NKContainers/String/NkStringUtils.h"
+#include "NKContainers/String/NkStringAlgorithms.h"
 #include "NKContainers/String/NkFormat.h"
 
 // En-têtes système pour détection d'erreur et gestion socket

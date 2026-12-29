@@ -54,7 +54,7 @@
 #include "NKEvent/NkEvent.h" // Classe de base NkEvent + macros
 #include "NKCore/Text/NkSnprintf.h"
 #include "NKEvent/NkEventApi.h"				   // Macros d'export NKENTSEU_EVENT_API
-#include "NKContainers/String/NkStringUtils.h" // Conversion types → NkString
+#include "NKContainers/String/NkStringAlgorithms.h" // Conversion types → NkString
 #include <cstring>							   // Pour strlen, memcpy si nécessaire
 #include <cstdio>							   // Pour snprintf dans ToHex
 #include <string>							   // Pour compatibilité std::string si requis

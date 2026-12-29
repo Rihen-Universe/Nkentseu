@@ -33,13 +33,13 @@ namespace {
 
 	int gDestroyed = 0;
 
-	struct Base {
-			virtual ~Base() = default;
+	struct NkTestBase {
+			virtual ~NkTestBase() = default;
 			int value = 9;
 	};
 
-	struct Derived : Base {
-			~Derived() override {
+	struct NkTestDerived : NkTestBase {
+			~NkTestDerived() override {
 				++gDestroyed;
 			}
 	};
@@ -49,9 +49,9 @@ namespace {
 TEST_CASE(NKContainersVectorUniquePtr, DerivedInBaseVector) {
 	gDestroyed = 0;
 	{
-		NkVector<NkUniquePtr<Base>> v;
+		NkVector<NkUniquePtr<NkTestBase>> v;
 		for (int i = 0; i < 20; ++i) { // 20 : force plusieurs reallocations
-			v.PushBack(NkUniquePtr<Base>(NkMakeUnique<Derived>()));
+			v.PushBack(NkUniquePtr<NkTestBase>(NkMakeUnique<NkTestDerived>()));
 		}
 		ASSERT_EQUAL(20, static_cast<int>(v.Size()));
 		ASSERT_EQUAL(9, v[7]->value);

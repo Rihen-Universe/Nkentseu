@@ -51,7 +51,7 @@
 #include "NKEvent/NkEvent.h"				   // Classe de base NkEvent + macros
 #include "NKEvent/NkEventApi.h"				   // Macros d'export NKENTSEU_EVENT_API
 #include "NKEvent/NkWindowId.h"				   // Type NkWindowId + constante INVALID
-#include "NKContainers/String/NkStringUtils.h" // Conversion types → NkString
+#include "NKContainers/String/NkStringAlgorithms.h" // Conversion types → NkString
 #include "NKEvent/NkEventState.h"			   // États de fenêtre (si existant)
 #include "NKEvent/NkSafeArea.h"
 #include <string> // Pour compatibilité avec std::string si nécessaire

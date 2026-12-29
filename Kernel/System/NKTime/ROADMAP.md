@@ -87,7 +87,7 @@ un ajustement d'horloge en cours de mesure rend une durée négative.
 **Pourquoi elle est née** : le module savait mesurer des durées et représenter
 des dates, mais **rien ne donnait l'heure qu'il est**. Quatre endroits du dépôt
 appelaient donc `std::time`/`localtime` chacun dans leur coin —
-`NkStringUtils.cpp`, `NkDirectory.cpp`, `NkUIFileBrowser.cpp`,
+`NkStringAlgorithms.cpp`, `NkDirectory.cpp`, `NkUIFileBrowser.cpp`,
 `NkCameraSystem.cpp` : le même manque résolu quatre fois localement, avec de la
 STL, dans un moteur qui n'en veut pas. *(Les en-têtes du module renvoyaient vers
 « NkDateTime, module séparé » — qui n'existe pas : une promesse d'API sans

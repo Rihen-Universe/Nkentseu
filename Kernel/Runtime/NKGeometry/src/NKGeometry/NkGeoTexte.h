@@ -11,7 +11,7 @@
 // -----------------------------------------------------------------------------
 #pragma once
 
-#include "NKContainers/String/NkStringUtils.h"
+#include "NKContainers/String/NkStringAlgorithms.h"
 #include "NKContainers/String/NkStringView.h"
 #include "NKCore/NkTypes.h"
 #include "NKCore/Text/NkSnprintf.h"

@@ -21,17 +21,10 @@
 #ifndef __NKENTSEU_NKCONTAINERS_PCH_H__
 #define __NKENTSEU_NKCONTAINERS_PCH_H__
 
-// Ajoutez ici les en-têtes rarement modifiés
-#include <cstdint>
-#include <cstddef>
-#include <cstring>
-#include <memory>
-#include <vector>
-#include <string>
-#include <functional>
-#include <utility>
-#include <type_traits>
-#include <cassert>
+// Ajoutez ici les en-têtes rarement modifiés (du noyau seulement : jamais la bibliothèque standard).
+// Avant le 2026-12-29, dix en-têtes standard (cstdint à cassert) étaient imposés à chaque fichier du module
+// et cachaient ses dépendances à la bibliothèque standard ; comme NKCore et NKMemory, il ne reste que NkTypes.
+#include "NKCore/NkTypes.h"
 
 // ============================================================
 // Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.

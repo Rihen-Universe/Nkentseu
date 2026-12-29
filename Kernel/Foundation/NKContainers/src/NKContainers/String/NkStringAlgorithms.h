@@ -1,6 +1,6 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// NkStringUtils.h
+// NkStringAlgorithms.h
 // =============================================================================
 // Description :
 //   Bibliothèque d'utilitaires de manipulation de chaînes (Split, Join, Trim, Format...).

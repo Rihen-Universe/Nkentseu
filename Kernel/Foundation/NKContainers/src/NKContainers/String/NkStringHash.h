@@ -28,9 +28,6 @@
 
 #pragma once
 
-#include <cstdio>
-#include <stddef.h>
-
 #ifndef NK_CONTAINERS_STRING_NKSTRINGHASH_H
 #define NK_CONTAINERS_STRING_NKSTRINGHASH_H
 
@@ -638,6 +635,8 @@ namespace nkentseu {
 // -----------------------------------------------------------------
 #if defined(NK_CPP11)
 		inline namespace literals {
+			// Un opérateur littéral reçoit la longueur en size_t exactement ; decltype(sizeof(0)) est ce type,
+			// sans <stddef.h> (usize vaut unsigned long long, et size_t vaut unsigned long sous Linux).
 			/**
 			 * @fn operator""_hash32
 			 * @brief Littéral "_hash32" pour hachage 32 bits compile-time.
@@ -645,7 +644,7 @@ namespace nkentseu {
 			 * @param length Longueur de la chaîne.
 			 * @return Valeur de hachage 32 bits constexpr.
 			 */
-			constexpr uint32 operator""_hash32(const char *str, size_t length) NKENTSEU_NOEXCEPT {
+			constexpr uint32 operator""_hash32(const char *str, decltype(sizeof(0)) length) NKENTSEU_NOEXCEPT {
 				return NkHashCompileTime32(str, static_cast<usize>(length));
 			}
 
@@ -656,7 +655,7 @@ namespace nkentseu {
 			 * @param length Longueur de la chaîne.
 			 * @return Valeur de hachage 64 bits constexpr.
 			 */
-			constexpr uint64 operator""_hash64(const char *str, size_t length) NKENTSEU_NOEXCEPT {
+			constexpr uint64 operator""_hash64(const char *str, decltype(sizeof(0)) length) NKENTSEU_NOEXCEPT {
 				return NkHashCompileTime64(str, static_cast<usize>(length));
 			}
 
@@ -667,7 +666,7 @@ namespace nkentseu {
 			 * @param length Longueur de la chaîne.
 			 * @return Valeur de hachage 32 bits constexpr.
 			 */
-			constexpr uint32 operator""_hash(const char *str, size_t length) NKENTSEU_NOEXCEPT {
+			constexpr uint32 operator""_hash(const char *str, decltype(sizeof(0)) length) NKENTSEU_NOEXCEPT {
 				return NkHashCompileTime32(str, static_cast<usize>(length));
 			}
 
@@ -679,7 +678,7 @@ namespace nkentseu {
 			 * @return Valeur de hachage 32 bits constexpr via FNV-1a.
 			 * @note MurmurHash ne supportant pas constexpr, cette fonction utilise FNV-1a en fallback.
 			 */
-			constexpr uint32 operator""_murmur(const char *str, size_t length) NKENTSEU_NOEXCEPT {
+			constexpr uint32 operator""_murmur(const char *str, decltype(sizeof(0)) length) NKENTSEU_NOEXCEPT {
 				return NkHashCompileTime32(str, static_cast<usize>(length));
 			}
 		} // namespace literals
@@ -766,9 +765,9 @@ namespace nkentseu {
 
 				/**
 				 * @brief Constructeur avec initialisation de la graine.
-				 * @param seed_ Valeur initiale de la graine.
+				 * @param seedValue Valeur initiale de la graine.
 				 */
-				explicit NkSeededStringHash(SeedType seed_ = 0) : seed(seed_) {
+				explicit NkSeededStringHash(SeedType seedValue = 0) : seed(seedValue) {
 				}
 
 				/**

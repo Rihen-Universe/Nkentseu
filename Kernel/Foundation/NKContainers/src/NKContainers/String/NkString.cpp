@@ -20,7 +20,7 @@
 // -------------------------------------------------------------------------
 // Inclusions des utilitaires de chaînes
 // -------------------------------------------------------------------------
-#include "NkStringUtils.h"
+#include "NkStringAlgorithms.h"
 #include "NkStringHash.h"
 #include "NKMemory/NkFunction.h"
 
@@ -1577,10 +1577,10 @@ namespace nkentseu {
 		NkString result;
 		if (!format)
 			return result;
-		va_list args_copy;
-		va_copy(args_copy, args);
-		int size = NkVsnprintf(nullptr, 0, format, args_copy);
-		va_end(args_copy);
+		va_list argsCopy;
+		va_copy(argsCopy, args);
+		int size = NkVsnprintf(nullptr, 0, format, argsCopy);
+		va_end(argsCopy);
 		if (size <= 0)
 			return result;
 		result.Reserve(static_cast<SizeType>(size));

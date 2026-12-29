@@ -21,16 +21,10 @@
 // Inclusions des dépendances internes
 // -------------------------------------------------------------------------
 #include "NkString.h"
-#include "NkStringUtils.h"
+#include "NkStringAlgorithms.h"
 #include "Encoding/NkASCII.h"
 #include "NKMemory/NkFunction.h"
 #include "NKCore/Assert/NkAssert.h"
-
-// -------------------------------------------------------------------------
-// Inclusions standard
-// -------------------------------------------------------------------------
-#include <cstdlib>
-#include <cstring>
 
 // -------------------------------------------------------------------------
 // Namespace principal du projet

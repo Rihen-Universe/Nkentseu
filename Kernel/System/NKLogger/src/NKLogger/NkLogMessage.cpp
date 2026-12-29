@@ -23,7 +23,7 @@
 #include "NKLogger/NkLogMessage.h"
 
 #include "NKContainers/String/NkString.h"
-#include "NKContainers/String/NkStringUtils.h"
+#include "NKContainers/String/NkStringAlgorithms.h"
 
 #include "NKThreading/NkThread.h"
 

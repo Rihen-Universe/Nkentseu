@@ -1,4 +1,6 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 // NkAndroidEventSystem.cpp
 // Android implementation of platform-specific NkEventSystem methods.
@@ -23,7 +25,7 @@
 #include "NKLogger/NkLog.h"
 
 #include "NKContainers/String/NkString.h"
-#include "NKContainers/String/NkStringUtils.h"
+#include "NKContainers/String/NkStringAlgorithms.h"
 #include "NKContainers/Sequential/NkVector.h"
 
 #include "NkAndroidEventSystem.h"
@@ -219,7 +221,8 @@ namespace nkentseu {
 			window.mData.mNativeWindow = nativeWindow;
 			if (window.mData.mNativeWindow) {
 				ANativeWindow_acquire(window.mData.mNativeWindow);
-				// ANativeWindow_setBuffersGeometry(window.mData.mNativeWindow, 0, 0, WINDOW_FORMAT_RGBA_8888); (avant la surface reduite)
+				// ANativeWindow_setBuffersGeometry(window.mData.mNativeWindow, 0, 0, WINDOW_FORMAT_RGBA_8888); (avant
+				// la surface reduite)
 				NkAndroidSetBuffers(window.mData.mNativeWindow, 0, 0); // (16/12/2026)
 			}
 		}
@@ -500,14 +503,14 @@ namespace nkentseu {
 	// Constat (NKORA, emulateur Pixel 6, APK 4) : SHORT_EDGES se pose au premier focus, APRES la creation de la surface
 	// (NkAndroidWindow.cpp, NkAndroidRequestCutout). La fenetre passe de 1080x2272 a 1080x2400 (dumpsys : frame
 	// [0,0][1080,2400] ; SurfaceFlinger : tampon 1080x2400) MAIS ANativeWindow_getHeight et EGL restent a 2272 : aucun
-	// APP_CMD_WINDOW_RESIZED. Le jeu se met en page en 2272 et son glViewport tombe en bas (origine GL en bas) : les 128
-	// lignes du haut restent NOIRES. Seule une surface recreee (arriere-plan puis retour) rattrapait la taille.
-	// La vue de contenu de NativeActivity, elle, a la vraie taille : la colle la donne par APP_CMD_CONTENT_RECT_CHANGED.
+	// APP_CMD_WINDOW_RESIZED. Le jeu se met en page en 2272 et son glViewport tombe en bas (origine GL en bas) : les
+	// 128 lignes du haut restent NOIRES. Seule une surface recreee (arriere-plan puis retour) rattrapait la taille. La
+	// vue de contenu de NativeActivity, elle, a la vraie taille : la colle la donne par APP_CMD_CONTENT_RECT_CHANGED.
 	// Regle : si le contenu a grandi d'UN SEUL cote par rapport a la fenetre native (la decoupe ; pas une rotation, ou
 	// les deux cotes changent, ni le clavier, qui retrecit le contenu), la taille des tampons est posee a celle du
-	// contenu (ANativeWindow_setBuffersGeometry : getWidth/getHeight et EGL la suivent), puis le redimensionnement et la
-	// zone sure, comme APP_CMD_WINDOW_RESIZED. Si les deux cotes different d'une taille posee avant (une rotation), la
-	// main est rendue au defaut (0, 0). Une trace « tampons poses » va au logcat (balise NkSortie) pour les bancs.
+	// contenu (ANativeWindow_setBuffersGeometry : getWidth/getHeight et EGL la suivent), puis le redimensionnement et
+	// la zone sure, comme APP_CMD_WINDOW_RESIZED. Si les deux cotes different d'une taille posee avant (une rotation),
+	// la main est rendue au defaut (0, 0). Une trace « tampons poses » va au logcat (balise NkSortie) pour les bancs.
 	// Contre-epreuve : l'APK construit sans ce correctif (export_android5) garde la bande (banc
 	// emulateur juger_emu.sh).
 	// (10/12/2026, plus tard) CE CONSTAT ETAIT INCOMPLET : sur l'APK 6, cette regle ne trouve « rien a
@@ -520,19 +523,20 @@ namespace nkentseu {
 	// (14/12/2026, nkora-clavier-2) LE CLAVIER VIRTUEL : SA HAUTEUR VA AU JEU
 	// =========================================================================
 	// Constat (NKORA, E04 « Choisis ton joueur », telephone de Rodolf et emulateur, ETAT_nkora-clavier.md) : le clavier
-	// couvre le champ du pseudo et la page ne bouge pas. Android le dit pourtant : l'activite est en adjustResize, la vue
-	// de contenu RETRECIT quand le clavier s'ouvre (mesure : contenu 1080x1242 pour une fenetre native 1080x2400 ; le bas
-	// du contenu, 1389, est le HAUT du clavier en pixels de la fenetre ; au repos 2272, la barre de navigation). La
-	// surface du jeu, elle, garde sa taille : le clavier se dessine PAR-DESSUS. NkAndroidFollowContent ne disait rien.
-	// Regle : le plus grand bas du contenu vu pour une taille de fenetre est son REPOS (sans clavier ; il se reapprend
-	// quand la fenetre change de taille : rotation, decoupe). Le clavier est VISIBLE quand le bas du contenu remonte de
-	// plus de 15 % de la hauteur de la fenetre sous ce repos (la barre de navigation, 5 %, n'est pas un clavier) ; sa
-	// HAUTEUR est alors la bande que le contenu laisse sous lui, en pixels de la surface : hauteur de la fenetre native
+	// couvre le champ du pseudo et la page ne bouge pas. Android le dit pourtant : l'activite est en adjustResize, la
+	// vue de contenu RETRECIT quand le clavier s'ouvre (mesure : contenu 1080x1242 pour une fenetre native 1080x2400 ;
+	// le bas du contenu, 1389, est le HAUT du clavier en pixels de la fenetre ; au repos 2272, la barre de navigation).
+	// La surface du jeu, elle, garde sa taille : le clavier se dessine PAR-DESSUS. NkAndroidFollowContent ne disait
+	// rien. Regle : le plus grand bas du contenu vu pour une taille de fenetre est son REPOS (sans clavier ; il se
+	// reapprend quand la fenetre change de taille : rotation, decoupe). Le clavier est VISIBLE quand le bas du contenu
+	// remonte de plus de 15 % de la hauteur de la fenetre sous ce repos (la barre de navigation, 5 %, n'est pas un
+	// clavier) ; sa HAUTEUR est alors la bande que le contenu laisse sous lui, en pixels de la surface : hauteur de la
+	// fenetre native
 	// - bas du contenu. A chaque changement : NkWindowVirtualKeyboardChangedEvent(visible, hauteur) (le meme evenement
 	// que HarmonyOS), une trace « [NKWindow] clavier virtuel » (balise NkSortie) et l'etat reel du clavier pour
-	// IsSoftKeyboardVisible (NkAndroidRecordRealKeyboard : un clavier ferme par le retour du systeme n'est plus « visible »).
-	// Contre-epreuve : `adb shell setprop debug.nkwindow.mutation clavier-muet` avant le lancement : aucun evenement, la
-	// page ne monte plus (banc emulateur B3 de nkora-clavier-2).
+	// IsSoftKeyboardVisible (NkAndroidRecordRealKeyboard : un clavier ferme par le retour du systeme n'est plus «
+	// visible »). Contre-epreuve : `adb shell setprop debug.nkwindow.mutation clavier-muet` avant le lancement : aucun
+	// evenement, la page ne monte plus (banc emulateur B3 de nkora-clavier-2).
 	static int32 sNkContentRestBottom = 0;
 	static int32 sNkContentRestL = 0;
 	static int32 sNkContentRestH = 0;
@@ -552,18 +556,20 @@ namespace nkentseu {
 			sNkContentRestBottom = bottom;
 		}
 		const bool visible = (sNkContentRestBottom - bottom) * 100 > fh * 15;
-		const uint32 height =
-			visible && fh > bottom ? static_cast<uint32>(static_cast<float32>(fh - bottom) * NkSurfaceScale()) : 0u; // (16/12/2026)
+		const uint32 height = visible && fh > bottom
+								  ? static_cast<uint32>(static_cast<float32>(fh - bottom) * NkSurfaceScale())
+								  : 0u; // (16/12/2026)
 		if (visible == sNkKeyboardVisible && height == sNkKeyboardHeight) {
 			return;
 		}
 		sNkKeyboardVisible = visible;
 		sNkKeyboardHeight = height;
 		const bool muted = NkAndroidMutationKeyboardMuted();
-		__android_log_print(ANDROID_LOG_INFO, "NkSortie",
-							"[NKWindow] clavier virtuel : visible=%d hauteur=%u (bas du contenu %d, repos %d, fenetre %dx%d)%s",
-							visible ? 1 : 0, height, bottom, sNkContentRestBottom, fl, fh,
-							muted ? " ; evenement retenu (mutation clavier-muet)" : "");
+		__android_log_print(
+			ANDROID_LOG_INFO, "NkSortie",
+			"[NKWindow] clavier virtuel : visible=%d hauteur=%u (bas du contenu %d, repos %d, fenetre %dx%d)%s",
+			visible ? 1 : 0, height, bottom, sNkContentRestBottom, fl, fh,
+			muted ? " ; evenement retenu (mutation clavier-muet)" : "");
 		if (muted) {
 			return;
 		}
@@ -582,7 +588,8 @@ namespace nkentseu {
 			return;
 		}
 		ANativeWindow *nw = window.mData.mNativeWindow;
-		// (16/12/2026) la taille REELLE : celle des tampons, sauf pour une surface reduite. Avant : getWidth, getHeight.
+		// (16/12/2026) la taille REELLE : celle des tampons, sauf pour une surface reduite. Avant : getWidth,
+		// getHeight.
 		int32 fl = 0, fh = 0;
 		NkAndroidRealSize(nw, fl, fh);
 		const bool oneSide = (cl == fl && ch > fh) || (ch == fh && cl > fl);
@@ -610,7 +617,8 @@ namespace nkentseu {
 			NkAndroidOnDisplayChanged(window);
 		}
 		// (14/12/2026, nkora-clavier-2) le clavier virtuel, d'apres le meme rectangle (voir NkAndroidFollowKeyboard)
-		// NkAndroidFollowKeyboard(app, id, static_cast<int32>(taille.x), static_cast<int32>(taille.y)); (avant la surface reduite)
+		// NkAndroidFollowKeyboard(app, id, static_cast<int32>(taille.x), static_cast<int32>(taille.y)); (avant la
+		// surface reduite)
 		NkAndroidRealSize(nw, fl, fh);
 		NkAndroidFollowKeyboard(app, id, fl, fh); // (16/12/2026)
 	}
@@ -686,9 +694,10 @@ namespace nkentseu {
 			case APP_CMD_CONTENT_RECT_CHANGED: {
 				// (10/12/2026) la vue de contenu a change de taille : voir NkAndroidFollowContent.
 				// (15/12/2026) ET la zone sure relue : les barres qui se cachent (plein écran immersif) changent
-				// le rectangle de contenu, pas la taille de la fenêtre (posée plein écran) ; sans cette relecture, une zone lue
-				// barres encore visibles le restait. NkAndroidOnDisplayChanged n'émet que ce qui change.
-				// Avant : ForEachAndroidWindow([&](NkWindow &window, NkWindowId id) { NkAndroidFollowContent(window, app, id); });
+				// le rectangle de contenu, pas la taille de la fenêtre (posée plein écran) ; sans cette relecture, une
+				// zone lue barres encore visibles le restait. NkAndroidOnDisplayChanged n'émet que ce qui change. Avant
+				// : ForEachAndroidWindow([&](NkWindow &window, NkWindowId id) { NkAndroidFollowContent(window, app,
+				// id); });
 				ForEachAndroidWindow([&](NkWindow &window, NkWindowId id) {
 					NkAndroidFollowContent(window, app, id);
 					NkAndroidOnDisplayChanged(window);
@@ -829,14 +838,16 @@ namespace nkentseu {
 	}
 
 	// (25/12/2026) LA POMPE DU CHARGEMENT (NKWindow/Core/NkSystemPump.cpp) : le chargement d'un jeu tenait le fil de
-	// la colle sans servir sa file (un toucher attendait plus de 5 s : « l'application ne répond pas »). Le fil appelant
-	// est-il celui de la colle (son ALooper) ; puis la lecture de la file, qui rend aussi la fenêtre native et sa taille.
-	// RIEN N'EST REMIS AU JEU PENDANT CETTE LECTURE : Enqueue livre tout de suite aux rappels de l'application (voir
-	// NkEventSystem::DeliverOnPumpThread), et le jeu est à moitié construit (un redimensionnement ou un toucher livré là
-	// toucherait un rendu en chantier). Pendant la pompe, la colle appelle donc deux gestionnaires d'attente :
+	// la colle sans servir sa file (un toucher attendait plus de 5 s : « l'application ne répond pas »). Le fil
+	// appelant est-il celui de la colle (son ALooper) ; puis la lecture de la file, qui rend aussi la fenêtre native et
+	// sa taille. RIEN N'EST REMIS AU JEU PENDANT CETTE LECTURE : Enqueue livre tout de suite aux rappels de
+	// l'application (voir NkEventSystem::DeliverOnPumpThread), et le jeu est à moitié construit (un redimensionnement
+	// ou un toucher livré là toucherait un rendu en chantier). Pendant la pompe, la colle appelle donc deux
+	// gestionnaires d'attente :
 	//   - les commandes du cycle de vie : la colle fait son travail (fenêtre, état, configuration), la commande est
 	//     NOTÉE et rejouée vers les gestionnaires de NKWindow par le premier PumpOS de la boucle (le jeu chargé) ;
-	//   - les entrées : les touchers sont CONSOMMÉS (Android les tient pour lus : plus d'ANR) et comptés, jamais remis ;
+	//   - les entrées : les touchers sont CONSOMMÉS (Android les tient pour lus : plus d'ANR) et comptés, jamais remis
+	//   ;
 	//     les touches sont rendues au système (volume, retour : son geste par défaut).
 	// Contre-épreuve `setprop debug.nkwindow.mutation pompedirecte` : la pompe garde les gestionnaires de NKWindow (les
 	// événements arrivent au jeu pendant le chargement ; le bilan le compte).
@@ -848,6 +859,7 @@ namespace nkentseu {
 				uint32 touchers = 0;
 				uint32 touches = 0;
 		};
+
 		NkAndroidWait gAttente;
 
 		void OnAttenteAppCmd(android_app * /*app*/, int32_t cmd) {

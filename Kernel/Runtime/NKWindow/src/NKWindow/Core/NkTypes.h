@@ -1,5 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 #pragma once
+
+#ifndef __NKENTSEU_NKWINDOW_NKTYPES_H__
+#define __NKENTSEU_NKWINDOW_NKTYPES_H__
 
 // =============================================================================
 // NkTypes.h
@@ -23,7 +28,7 @@
 #include "NKMath/NKMath.h"
 #include "NKCore/NkTraits.h"
 #include "NKPlatform/NkCGXDetect.h"
-#include "NKContainers/String/NkStringUtils.h"
+#include "NKContainers/String/NkStringAlgorithms.h"
 
 /**
  * @brief Namespace nkentseu.
@@ -49,12 +54,12 @@ namespace nkentseu {
 		NK_PixelFormat_D24_Unorm_S8_Uint,
 		NK_PixelFormat_D32_Float,
 		NK_PixelFormat_RGBA8 = 0, ///< 4 octets R G B A
-		NK_PixelFormat_BGRA8,		///< 4 octets B G R A (natif Win32/macOS)
-		NK_PixelFormat_RGB8,		///< 3 octets R G B
-		NK_PixelFormat_YUV420,	///< YUV 4:2:0 planar (Android Camera2)
-		NK_PixelFormat_NV12,		///< NV12 semi-planar (Media Foundation)
-		NK_PixelFormat_Yuyv,		///< YUYV packed (V4L2)
-		NK_PixelFormat_MJPEG,		///< JPEG par frame
+		NK_PixelFormat_BGRA8,	  ///< 4 octets B G R A (natif Win32/macOS)
+		NK_PixelFormat_RGB8,	  ///< 3 octets R G B
+		NK_PixelFormat_YUV420,	  ///< YUV 4:2:0 planar (Android Camera2)
+		NK_PixelFormat_NV12,	  ///< NV12 semi-planar (Media Foundation)
+		NK_PixelFormat_Yuyv,	  ///< YUYV packed (V4L2)
+		NK_PixelFormat_MJPEG,	  ///< JPEG par frame
 		NK_PixelFormat_Max
 	};
 
@@ -107,3 +112,5 @@ namespace nkentseu {
 	};
 
 } // namespace nkentseu
+
+#endif // __NKENTSEU_NKWINDOW_NKTYPES_H__

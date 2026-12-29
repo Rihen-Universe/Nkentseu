@@ -1,6 +1,6 @@
 // AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
-// NkStringUtils.cpp
+// NkStringAlgorithms.cpp
 // =============================================================================
 // Description :
 //   Implémentation des utilitaires de manipulation de chaînes.
@@ -16,7 +16,7 @@
 // -------------------------------------------------------------------------
 // Inclusion de l'en-tête correspondant
 // -------------------------------------------------------------------------
-#include "NkStringUtils.h"
+#include "NkStringAlgorithms.h"
 #include "NKCore/Text/NkSnprintf.h"
 
 // -------------------------------------------------------------------------
@@ -27,8 +27,9 @@
 // -------------------------------------------------------------------------
 // Inclusions standard pour les opérations C-style
 // -------------------------------------------------------------------------
+// Reste pour strtof et strtod seuls (NkParseFloat, NkParseDouble) : le noyau n'a pas encore de lecture des
+// réels arrondie au plus près. Les entiers, les échappements et la graine n'utilisent plus la libc (2026-12-29).
 #include <cstdlib>
-#include <ctime>
 
 // -------------------------------------------------------------------------
 // Namespace principal du projet
@@ -52,18 +53,20 @@ namespace nkentseu {
 			/// État interne du générateur aléatoire (initialisé à 0)
 			static uint64 gNkStringUtilsRngState = 0u;
 
+			inline uint64 NkRandomSeed(); // Définie plus bas, avec sa raison.
+
 			/**
 			 * @brief Génère le prochain nombre aléatoire 64 bits
 			 *
 			 * @return Valeur uint64 pseudo-aléatoire
 			 *
 			 * @note Algorithme XORShift64* : rapide, bonne distribution statistique.
-			 *       Auto-ensemencé via time(nullptr) si état initial nul.
+			 *       Auto-ensemencé par NkRandomSeed() si état initial nul.
 			 *       Non-cryptographique : usage interne uniquement.
 			 */
 			inline uint64 NkRandomNextU64() {
 				if (gNkStringUtilsRngState == 0u) {
-					gNkStringUtilsRngState = static_cast<uint64>(std::time(nullptr));
+					gNkStringUtilsRngState = NkRandomSeed();
 					if (gNkStringUtilsRngState == 0u) {
 						gNkStringUtilsRngState = 0x9E3779B97F4A7C15ULL;
 					}
@@ -85,6 +88,171 @@ namespace nkentseu {
 			 */
 			inline uint32 NkRandomNextU32() {
 				return static_cast<uint32>(NkRandomNextU64() >> 32u);
+			}
+
+			/**
+			 * @brief Graine du générateur, sans horloge de la bibliothèque C (avant : time(nullptr)).
+			 * @return Une valeur qui change d'un lancement à l'autre.
+			 * @note Les adresses d'une variable globale et d'une variable de pile changent à chaque lancement
+			 *       (placement aléatoire de la mémoire par le système). Pas de compteur de cycles : sur AArch64,
+			 *       sa lecture déclenche une exception hors du noyau du système.
+			 */
+			inline uint64 NkRandomSeed() {
+				uint64 marker = 0u;
+				const uint64 globalAddress = static_cast<uint64>(reinterpret_cast<uintptr>(&gNkStringUtilsRngState));
+				const uint64 stackAddress = static_cast<uint64>(reinterpret_cast<uintptr>(&marker));
+				return (globalAddress * 0x9E3779B97F4A7C15ULL) ^ (stackAddress + 0x632BE59BD9B4E019ULL);
+			}
+
+			// -------------------------------------------------------------------------
+			// Lecture des entiers écrits en texte, sans la bibliothèque C (même syntaxe que strtol et strtoul)
+			// -------------------------------------------------------------------------
+
+			/**
+			 * @brief Valeur d'un chiffre, ou 99 si le caractère n'en est pas un.
+			 * @param c Le caractère lu.
+			 * @return 0 à 9 pour 0-9, 10 à 35 pour a-z et A-Z, 99 sinon.
+			 */
+			inline uint32 NkDigitValue(char c) {
+				if (c >= '0' && c <= '9') {
+					return static_cast<uint32>(c - '0');
+				}
+				if (c >= 'a' && c <= 'z') {
+					return static_cast<uint32>(c - 'a') + 10u;
+				}
+				if (c >= 'A' && c <= 'Z') {
+					return static_cast<uint32>(c - 'A') + 10u;
+				}
+				return 99u;
+			}
+
+			/**
+			 * @brief Résultat de NkScanInteger.
+			 */
+			struct NkIntegerScan {
+					const char *next; ///< Après le dernier chiffre lu (le début s'il n'y en a aucun).
+					uint64 magnitude; ///< La valeur absolue lue, saturée à la borne demandée.
+					bool negative;	  ///< Vrai si un signe moins précède les chiffres.
+					bool overflow;	  ///< Vrai si la valeur absolue dépassait la borne.
+					bool hasDigits;	  ///< Vrai si au moins un chiffre a été lu.
+			};
+
+			/**
+			 * @brief Lit le début d'un entier, comme strtoul : blancs de tête (espace, \t, \n, \v, \f, \r), un signe
+			 *        facultatif, « 0x » facultatif en base 16, puis les chiffres de la base.
+			 * @param cursor Le premier caractère du texte.
+			 * @param end La fin du texte (exclue).
+			 * @param base La base, de 2 à 36.
+			 * @param limit La plus grande valeur absolue gardée : au-delà, la lecture sature et overflow est vrai.
+			 * @return Ce qui a été lu.
+			 */
+			NkIntegerScan NkScanInteger(const char *cursor, const char *end, uint32 base, uint64 limit) {
+				NkIntegerScan scan = {cursor, 0u, false, false, false};
+				const char *start = cursor;
+				while (cursor < end && (*cursor == ' ' || (*cursor >= '\t' && *cursor <= '\r'))) {
+					++cursor;
+				}
+				if (cursor < end && (*cursor == '+' || *cursor == '-')) {
+					scan.negative = *cursor == '-';
+					++cursor;
+				}
+				if (base == 16u && end - cursor >= 3 && cursor[0] == '0' && (cursor[1] == 'x' || cursor[1] == 'X') &&
+					NkDigitValue(cursor[2]) < 16u) {
+					cursor += 2;
+				}
+				while (cursor < end) {
+					const uint32 digit = NkDigitValue(*cursor);
+					if (digit >= base) {
+						break;
+					}
+					scan.hasDigits = true;
+					if (!scan.overflow) {
+						if (scan.magnitude > (limit - digit) / base) {
+							scan.overflow = true;
+							scan.magnitude = limit;
+						} else {
+							scan.magnitude = scan.magnitude * base + digit;
+						}
+					}
+					++cursor;
+				}
+				scan.next = scan.hasDigits ? cursor : start;
+				return scan;
+			}
+
+			/**
+			 * @brief Lit un entier signé complet, comme strtol : saturation aux deux bornes.
+			 * @param text Le texte entier, sans rien après les chiffres.
+			 * @param maxPositive La plus grande valeur positive (la plus petite négative vaut -maxPositive - 1).
+			 * @param out La valeur lue.
+			 * @return Faux si le texte n'est pas un entier complet.
+			 * @note Le texte est lu en entier : l'ancienne copie dans un tampon de 63 caractères tronquait le reste.
+			 */
+			bool NkReadSigned(NkStringView text, uint64 maxPositive, int64 &out) {
+				const char *end = text.Data() + text.Length();
+				const NkIntegerScan scan = NkScanInteger(text.Data(), end, 10u, maxPositive + 1u);
+				if (!scan.hasDigits || scan.next != end) {
+					return false;
+				}
+				if (scan.negative) {
+					out = scan.magnitude > maxPositive ? -static_cast<int64>(maxPositive) - 1
+													   : -static_cast<int64>(scan.magnitude);
+				} else {
+					out = scan.magnitude > maxPositive ? static_cast<int64>(maxPositive)
+													   : static_cast<int64>(scan.magnitude);
+				}
+				return true;
+			}
+
+			/**
+			 * @brief Valeur non signée d'une lecture, comme strtoul : saturation au maximum, et un signe moins prend
+			 *        le complément (« -1 » donne le maximum).
+			 * @param scan La lecture.
+			 * @param maxValue Le maximum du type (2^32 - 1 ou 2^64 - 1).
+			 * @return La valeur.
+			 */
+			uint64 NkUnsignedValue(const NkIntegerScan &scan, uint64 maxValue) {
+				if (scan.overflow) {
+					return maxValue;
+				}
+				if (scan.negative) {
+					return (0u - scan.magnitude) & maxValue;
+				}
+				return scan.magnitude;
+			}
+
+			/**
+			 * @brief Lit un entier non signé complet, comme strtoul.
+			 * @param text Le texte entier, sans rien après les chiffres.
+			 * @param base 10 ou 16.
+			 * @param maxValue Le maximum du type.
+			 * @param out La valeur lue.
+			 * @return Faux si le texte n'est pas un entier complet.
+			 */
+			bool NkReadUnsigned(NkStringView text, uint32 base, uint64 maxValue, uint64 &out) {
+				const char *end = text.Data() + text.Length();
+				const NkIntegerScan scan = NkScanInteger(text.Data(), end, base, maxValue);
+				if (!scan.hasDigits || scan.next != end) {
+					return false;
+				}
+				out = NkUnsignedValue(scan, maxValue);
+				return true;
+			}
+
+			/**
+			 * @brief Valeur du début d'un court texte de chiffres, comme strtoul(texte, nullptr, base) : 0 s'il n'y a
+			 *        aucun chiffre.
+			 * @param digits Le texte, terminé par '\0'.
+			 * @param base 8 ou 16.
+			 * @return La valeur lue.
+			 */
+			uint64 NkPrefixValue(const char *digits, uint32 base) {
+				const char *end = digits;
+				while (*end != '\0') {
+					++end;
+				}
+				const NkIntegerScan scan = NkScanInteger(digits, end, base, 0xFFFFFFFFull);
+				return scan.hasDigits ? NkUnsignedValue(scan, 0xFFFFFFFFull) : 0u;
 			}
 
 		} // namespace
@@ -369,20 +537,18 @@ namespace nkentseu {
 		// SECTION : CONVERSIONS NUMÉRIQUES - PARSING
 		// =====================================================================
 
+		// Les quatre lectures d'entiers suivent strtol et strtoul (blancs de tête, signe, saturation aux bornes du
+		// type), sans la bibliothèque C. Avant le 2026-12-29 : strtol tronqué en int32 (sature sous Windows, coupe
+		// les bits sous Linux) ; désormais la saturation est la même partout.
 		bool NkParseInt(NkStringView str, int32 &out) {
 			if (str.Empty()) {
 				return false;
 			}
-			char buffer[64];
-			usize len = str.Length() < 63 ? str.Length() : 63;
-			memory::NkMemCopy(buffer, str.Data(), len);
-			buffer[len] = '\0';
-			char *end = nullptr;
-			long val = std::strtol(buffer, &end, 10);
-			if (end == buffer || *end != '\0') {
+			int64 value = 0;
+			if (!NkReadSigned(str, 0x7FFFFFFFull, value)) {
 				return false;
 			}
-			out = static_cast<int32>(val);
+			out = static_cast<int32>(value);
 			return true;
 		}
 
@@ -390,29 +556,18 @@ namespace nkentseu {
 			if (str.Empty()) {
 				return false;
 			}
-			char buffer[64];
-			usize len = str.Length() < 63 ? str.Length() : 63;
-			memory::NkMemCopy(buffer, str.Data(), len);
-			buffer[len] = '\0';
-			char *end = nullptr;
-			out = std::strtoll(buffer, &end, 10);
-			return end != buffer && *end == '\0';
+			return NkReadSigned(str, 0x7FFFFFFFFFFFFFFFull, out);
 		}
 
 		bool NkParseUInt(NkStringView str, uint32 &out) {
 			if (str.Empty()) {
 				return false;
 			}
-			char buffer[64];
-			usize len = str.Length() < 63 ? str.Length() : 63;
-			memory::NkMemCopy(buffer, str.Data(), len);
-			buffer[len] = '\0';
-			char *end = nullptr;
-			unsigned long val = std::strtoul(buffer, &end, 10);
-			if (end == buffer || *end != '\0') {
+			uint64 value = 0u;
+			if (!NkReadUnsigned(str, 10u, 0xFFFFFFFFull, value)) {
 				return false;
 			}
-			out = static_cast<uint32>(val);
+			out = static_cast<uint32>(value);
 			return true;
 		}
 
@@ -420,13 +575,7 @@ namespace nkentseu {
 			if (str.Empty()) {
 				return false;
 			}
-			char buffer[64];
-			usize len = str.Length() < 63 ? str.Length() : 63;
-			memory::NkMemCopy(buffer, str.Data(), len);
-			buffer[len] = '\0';
-			char *end = nullptr;
-			out = std::strtoull(buffer, &end, 10);
-			return end != buffer && *end == '\0';
+			return NkReadUnsigned(str, 10u, 0xFFFFFFFFFFFFFFFFull, out);
 		}
 
 		bool NkParseFloat(NkStringView str, float32 &out) {
@@ -476,16 +625,11 @@ namespace nkentseu {
 			if (trimmed.StartsWith("0x") || trimmed.StartsWith("0X")) {
 				trimmed = trimmed.SubStr(2);
 			}
-			char buffer[64];
-			usize len = trimmed.Length() < 63 ? trimmed.Length() : 63;
-			memory::NkMemCopy(buffer, trimmed.Data(), len);
-			buffer[len] = '\0';
-			char *end = nullptr;
-			unsigned long val = std::strtoul(buffer, &end, 16);
-			if (end == buffer || *end != '\0') {
+			uint64 value = 0u;
+			if (!NkReadUnsigned(trimmed, 16u, 0xFFFFFFFFull, value)) {
 				return false;
 			}
-			out = static_cast<uint32>(val);
+			out = static_cast<uint32>(value);
 			return true;
 		}
 
@@ -497,13 +641,7 @@ namespace nkentseu {
 			if (trimmed.StartsWith("0x") || trimmed.StartsWith("0X")) {
 				trimmed = trimmed.SubStr(2);
 			}
-			char buffer[64];
-			usize len = trimmed.Length() < 63 ? trimmed.Length() : 63;
-			memory::NkMemCopy(buffer, trimmed.Data(), len);
-			buffer[len] = '\0';
-			char *end = nullptr;
-			out = std::strtoull(buffer, &end, 16);
-			return end != buffer && *end == '\0';
+			return NkReadUnsigned(trimmed, 16u, 0xFFFFFFFFFFFFFFFFull, out);
 		}
 
 		NkString NkToHex(int32 value, bool prefix) {
@@ -1627,14 +1765,14 @@ namespace nkentseu {
 									oct[2] = str[++i];
 								}
 							}
-							result.Append(static_cast<char>(std::strtoul(oct, nullptr, 8)));
+							result.Append(static_cast<char>(NkPrefixValue(oct, 8u)));
 							break;
 						}
 						case 'x':
 							if (i + 2 < str.Length()) {
 								char hex[3] = {str[i + 1], str[i + 2], '\0'};
 								i += 2;
-								result.Append(static_cast<char>(std::strtoul(hex, nullptr, 16)));
+								result.Append(static_cast<char>(NkPrefixValue(hex, 16u)));
 							}
 							break;
 						default:
@@ -1729,7 +1867,7 @@ namespace nkentseu {
 			for (usize i = 0; i < str.Length(); ++i) {
 				if (str[i] == '%' && i + 2 < str.Length()) {
 					char hex[3] = {str[i + 1], str[i + 2], '\0'};
-					result.Append(static_cast<char>(std::strtoul(hex, nullptr, 16)));
+					result.Append(static_cast<char>(NkPrefixValue(hex, 16u)));
 					i += 2;
 				} else if (str[i] == '+') {
 					result.Append(' ');

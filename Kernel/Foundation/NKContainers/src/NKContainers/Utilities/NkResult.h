@@ -498,9 +498,9 @@ namespace nkentseu {
 			 *       pour éviter l'appel à GetValuePtr() hors contexte this.
 			 */
 			template <typename F> auto Map(F &&func) & -> NkResult<decltype(func(traits::NkDeclVal<T &>())), E> {
-				using NewT = decltype(func(traits::NkDeclVal<T &>()));
+				using NkNewValueType = decltype(func(traits::NkDeclVal<T &>()));
 				if (mHasValue) {
-					return NkOk<NewT>(func(*GetValuePtr()));
+					return NkOk<NkNewValueType>(func(*GetValuePtr()));
 				}
 				return NkErr<E>(*GetErrorPtr());
 			}
@@ -517,9 +517,9 @@ namespace nkentseu {
 			 */
 			template <typename F>
 			auto Map(F &&func) const & -> NkResult<decltype(func(traits::NkDeclVal<const T &>())), E> {
-				using NewT = decltype(func(traits::NkDeclVal<const T &>()));
+				using NkNewValueType = decltype(func(traits::NkDeclVal<const T &>()));
 				if (mHasValue) {
-					return NkOk<NewT>(func(*GetValuePtr()));
+					return NkOk<NkNewValueType>(func(*GetValuePtr()));
 				}
 				return NkErr<E>(*GetErrorPtr());
 			}
@@ -535,9 +535,9 @@ namespace nkentseu {
 			 * @note Utilise NkDeclVal<T&&>() dans le trailing return type.
 			 */
 			template <typename F> auto Map(F &&func) && -> NkResult<decltype(func(traits::NkDeclVal<T &&>())), E> {
-				using NewT = decltype(func(traits::NkDeclVal<T &&>()));
+				using NkNewValueType = decltype(func(traits::NkDeclVal<T &&>()));
 				if (mHasValue) {
-					return NkOk<NewT>(func(traits::NkMove(*GetValuePtr())));
+					return NkOk<NkNewValueType>(func(traits::NkMove(*GetValuePtr())));
 				}
 				return NkErr<E>(traits::NkMove(*GetErrorPtr()));
 			}
@@ -553,9 +553,9 @@ namespace nkentseu {
 			 * @note Utilise NkDeclVal<E&>() dans le trailing return type.
 			 */
 			template <typename F> auto MapError(F &&func) & -> NkResult<T, decltype(func(traits::NkDeclVal<E &>()))> {
-				using NewE = decltype(func(traits::NkDeclVal<E &>()));
+				using NkNewErrorType = decltype(func(traits::NkDeclVal<E &>()));
 				if (!mHasValue) {
-					return NkErr<NewE>(func(*GetErrorPtr()));
+					return NkErr<NkNewErrorType>(func(*GetErrorPtr()));
 				}
 				return NkOk<T>(*GetValuePtr());
 			}
@@ -572,9 +572,9 @@ namespace nkentseu {
 			 */
 			template <typename F>
 			auto MapError(F &&func) const & -> NkResult<T, decltype(func(traits::NkDeclVal<const E &>()))> {
-				using NewE = decltype(func(traits::NkDeclVal<const E &>()));
+				using NkNewErrorType = decltype(func(traits::NkDeclVal<const E &>()));
 				if (!mHasValue) {
-					return NkErr<NewE>(func(*GetErrorPtr()));
+					return NkErr<NkNewErrorType>(func(*GetErrorPtr()));
 				}
 				return NkOk<T>(*GetValuePtr());
 			}
