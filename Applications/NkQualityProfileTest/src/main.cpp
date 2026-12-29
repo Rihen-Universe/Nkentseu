@@ -1,21 +1,23 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
-// =============================================================================
-// NkQualityProfileTest — clause (3) du critere de reussite (Rodolf, 2026-09-02)
-// =============================================================================
-// Regle gravee : LE MOTEUR PORTE LA QUALITE, L'APPLICATION LA SUBIT.
-//
-// Critere de reussite du chantier, en trois points :
-//   (1) aucune ligne de l'application ne nomme une plateforme ni un preset ;
-//   (2) NkRenderQuality est LU -- au moins un chemin change selon sa valeur ;
-//   (3) UN BANC ECHOUE si on force `quality` a une autre valeur.
-//
-// ⚠️ POURQUOI (3) EXISTE. Mesure du 2026-09-02 : `quality` etait ECRIT 7 fois
-// et LU 0 fois dans tout le depot. Sans un banc qui rougit quand la valeur
-// change, on remplace un drapeau inerte par un drapeau lu une fois et sans
-// effet observable -- le meme defaut avec un deguisement neuf.
-//
-// CPU-only : aucun contexte GPU n'est cree (la carte est a Ilyana).
-// =============================================================================
+/**
+ * @file main.cpp
+ * @brief NkQualityProfileTest — clause (3) du critere de reussite (Rodolf, 2026-09-02)
+ * @details Regle gravee : LE MOTEUR PORTE LA QUALITE, L'APPLICATION LA SUBIT.
+ *
+ *          Critere de reussite du chantier, en trois points :
+ *            (1) aucune ligne de l'application ne nomme une plateforme ni un preset ;
+ *            (2) NkRenderQuality est LU -- au moins un chemin change selon sa valeur ;
+ *            (3) UN BANC ECHOUE si on force `quality` a une autre valeur.
+ *
+ *          ⚠️ POURQUOI (3) EXISTE. Mesure du 2026-09-02 : `quality` etait ECRIT 7 fois
+ *          et LU 0 fois dans tout le depot. Sans un banc qui rougit quand la valeur
+ *          change, on remplace un drapeau inerte par un drapeau lu une fois et sans
+ *          effet observable -- le meme defaut avec un deguisement neuf.
+ *
+ *          CPU-only : aucun contexte GPU n'est cree (la carte est a Ilyana).
+ * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+ * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
+ */
+
 #include "NKRenderer/Core/NkRendererConfig.h"
 
 #include <cstdio>
@@ -66,11 +68,13 @@ int main() {
 
 	// ⚠️ Temoin d'existence : une egalite entre deux mesures ne vaut que si
 	// l'une d'elles existe. `0 == 0` serait vrai sur une config jamais remplie.
-	Check(mob.shadow.resolution > 0 && cin.shadow.resolution > 0, "temoin d'existence : les resolutions sont non nulles");
+	Check(mob.shadow.resolution > 0 && cin.shadow.resolution > 0,
+		  "temoin d'existence : les resolutions sont non nulles");
 
 	// C'EST LA CLAUSE (3) : forcer une autre valeur DOIT changer le resultat.
 	Check(mob.shadow.resolution != hig.shadow.resolution, "MOBILE et HIGH ne donnent pas la meme resolution d'ombre");
-	Check(mob.shadow.cascadeCount != hig.shadow.cascadeCount, "MOBILE et HIGH ne donnent pas le meme nombre de cascades");
+	Check(mob.shadow.cascadeCount != hig.shadow.cascadeCount,
+		  "MOBILE et HIGH ne donnent pas le meme nombre de cascades");
 	// ⚠️ `msaaSamples` N'EST PAS pilote par la qualite, DELIBEREMENT :
 	// l'anticrenelage est une POLITIQUE (il interagit avec le pipeline --
 	// le differe ne sait pas faire de MSAA), pas un palier. Le lier a
@@ -84,8 +88,7 @@ int main() {
 	// NkAssetIODemo : une garde perimee accuse le progres au lieu de le voir.
 	Check(mob.shadow.poissonSamples != cin.shadow.poissonSamples,
 		  "MOBILE et CINEMATIC ne donnent pas le meme echantillonnage d'ombre");
-	Check(mob.msaaSamples == cin.msaaSamples,
-		  "le MSAA est volontairement INDEPENDANT du palier de qualite");
+	Check(mob.msaaSamples == cin.msaaSamples, "le MSAA est volontairement INDEPENDANT du palier de qualite");
 	Check(mob.maxLights != cin.maxLights, "MOBILE et CINEMATIC ne donnent pas la meme limite de lumieres");
 
 	// Monotonie : la qualite doit MONTER, jamais redescendre en montant d'un cran.
@@ -97,7 +100,8 @@ int main() {
 
 	// Effets couteux : absents en bas, presents en haut.
 	Check(!mob.postProcess.bloom && !mob.postProcess.ssao, "MOBILE : bloom et SSAO desactives");
-	Check(cin.postProcess.bloom && cin.postProcess.ssao && cin.postProcess.taa, "CINEMATIC : bloom, SSAO et TAA actifs");
+	Check(cin.postProcess.bloom && cin.postProcess.ssao && cin.postProcess.taa,
+		  "CINEMATIC : bloom, SSAO et TAA actifs");
 	Check(!mob.hdr && cin.hdr, "HDR : eteint en MOBILE, allume en CINEMATIC");
 	Check(!mob.shadow.pcss && cin.shadow.pcss, "PCSS : eteint en MOBILE, allume en CINEMATIC");
 
@@ -113,8 +117,7 @@ int main() {
 	// autrement dit ForTarget ne bricole pas ses champs a la main.
 	const NkRendererConfig temoin = At(cible.quality);
 	Check(cible.shadow.resolution == temoin.shadow.resolution &&
-			  cible.shadow.poissonSamples == temoin.shadow.poissonSamples &&
-			  cible.maxLights == temoin.maxLights,
+			  cible.shadow.poissonSamples == temoin.shadow.poissonSamples && cible.maxLights == temoin.maxLights,
 		  "ForTarget() derive ses reglages de `quality`, il ne les ecrit pas a la main");
 
 	// ── La porte de sortie doit se VOIR ─────────────────────────────────────
@@ -145,8 +148,7 @@ int main() {
 	Check(hautNu.shadow.resolution == 2048, "temoin : le palier HIGH nu derive bien 2048");
 	// C'EST L'ASSERTION D'ORDRE. ForEditor pose 1024 APRES ApplyQuality() :
 	// si l'ordre etait inverse, on lirait 2048 et cette ligne rougirait.
-	Check(editeur.shadow.resolution == 1024,
-		  "ForEditor : la deviation posterieure (1024) ECRASE le palier (2048)");
+	Check(editeur.shadow.resolution == 1024, "ForEditor : la deviation posterieure (1024) ECRASE le palier (2048)");
 	Check(editeur.shadow.resolution != hautNu.shadow.resolution,
 		  "la deviation d'un preset se distingue de son palier nu");
 	Check(editeur.qualityOverrideCount == 1 && editeur.qualityOverrideLast != nullptr,
