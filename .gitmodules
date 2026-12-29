@@ -109,3 +109,7 @@
 	path = Applications/NKAgency
 	url = https://github.com/Rihen-Universe/NKAgencyApp.git
 	update = none
+[submodule "Kernel/Runtime/NKAvatar"]
+	path = Kernel/Runtime/NKAvatar
+	url = https://github.com/Rihen-Universe/NKAvatar.git
+	update = none
