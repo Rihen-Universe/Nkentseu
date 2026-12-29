@@ -1,4 +1,3 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
 #include "ArPragueSkyModelGroundXYZ.h"
 #include <assert.h>
 #include <stdio.h>
