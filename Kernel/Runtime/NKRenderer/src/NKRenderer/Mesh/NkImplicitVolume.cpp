@@ -33,6 +33,20 @@ namespace nkentseu {
 			const uint32 NK_IMPLICIT_CELL_EDGES[12][2] = {{0u, 1u}, {2u, 3u}, {4u, 5u}, {6u, 7u}, {0u, 2u}, {1u, 3u},
 														   {4u, 6u}, {5u, 7u}, {0u, 4u}, {1u, 5u}, {2u, 6u}, {3u, 7u}};
 
+			/** @brief Les six faces d'une case, par leurs quatre coins pris dans l'ordre du tour de la face. */
+			const uint32 NK_IMPLICIT_CELL_FACES[6][4] = {{0u, 2u, 6u, 4u}, {1u, 3u, 7u, 5u}, {0u, 1u, 5u, 4u},
+														  {2u, 3u, 7u, 6u}, {0u, 1u, 3u, 2u}, {4u, 5u, 7u, 6u}};
+
+			/**
+			 * @brief Les arêtes du tour de chaque face : l'arête k va du coin k au coin k + 1 de
+			 * NK_IMPLICIT_CELL_FACES (indices dans NK_IMPLICIT_CELL_EDGES).
+			 */
+			const uint32 NK_IMPLICIT_FACE_EDGES[6][4] = {{4u, 10u, 6u, 8u}, {5u, 11u, 7u, 9u}, {0u, 9u, 2u, 8u},
+														  {1u, 11u, 3u, 10u}, {0u, 5u, 1u, 4u}, {2u, 7u, 3u, 6u}};
+
+			/** @brief Pas de composante : l'arête n'est pas traversée par la surface. */
+			const uint8 NK_IMPLICIT_NO_SHEET = 0xFFu;
+
 			NkVec3f V3(float32 x, float32 y, float32 z) {
 				NkVec3f v;
 				v.x = x;
@@ -87,6 +101,10 @@ namespace nkentseu {
 				const char *e = env::GetEnvVar("NK_IMPLICIT_MUTE");
 				if (!e || e[0] < '0' || e[0] > '9') {
 					return 0u;
+				}
+				// Deux chiffres au plus : les contre-épreuves 10 et 11 suivent les neuf premières.
+				if (e[1] >= '0' && e[1] <= '9') {
+					return (uint32)(e[0] - '0') * 10u + (uint32)(e[1] - '0');
 				}
 				return (uint32)(e[0] - '0');
 			}
@@ -218,11 +236,50 @@ namespace nkentseu {
 			}
 
 			/**
+			 * @brief Le profil d'un bout arrondi : la taille moyenne de la section du bout et son taux de fermeture.
+			 * @details Le bout se ferme comme un cercle qui prolonge la pente de la section : à la distance d au-delà du
+			 *          bout, chaque taille est multipliée par rho(d) = racine(1 + 2 s d - (d / m)^2), où m est la moyenne
+			 *          des trois tailles du bout et s la pente relative vers le dehors (somme des pentes d'Hermite des
+			 *          trois tailles sur somme des tailles, bornée à 0 : un bout qui s'ouvre se ferme en demi-ellipse).
+			 *          rho(0) = 1 et rho'(0) = s : le bout prolonge le loft sans pli ni marche.
+			 * @param sections Les sections du loft.
+			 * @param count Leur nombre.
+			 * @param atLast Vrai pour le bout de la dernière section, faux pour celui de la première.
+			 * @param meanSize La moyenne des trois tailles de la section du bout (sortie).
+			 * @param rate La pente relative vers le dehors, négative ou nulle (sortie).
+			 * @return La longueur du bout, de la section jusqu'à sa pointe arrondie.
+			 */
+			float32 LoftEndProfile(const NkImplicitLoftSection *sections, uint32 count, bool atLast, float32 &meanSize,
+								   float32 &rate) {
+				const uint32 index = atLast ? count - 1u : 0u;
+				float32 sizeSum = 0.f;
+				float32 slopeSum = 0.f;
+				for (uint32 which = 2u; which < 5u; ++which) {
+					sizeSum += Max(SectionValue(sections[index], which), NK_IMPLICIT_LOFT_FLOOR);
+					// La pente d'Hermite suit les positions croissantes : vers le dehors, elle change de signe au début.
+					const float32 slope = SectionSlope(sections, count, index, which);
+					slopeSum += atLast ? slope : -slope;
+				}
+				meanSize = sizeSum / 3.f;
+				rate = Min(slopeSum / sizeSum, 0.f);
+				const float32 scaled = meanSize * rate;
+				return meanSize * (scaled + math::NkSqrt(scaled * scaled + 1.f));
+			}
+
+			/** @brief Le facteur rho(d) des tailles à la distance d au-delà d'un bout arrondi (0 à sa pointe et après). */
+			float32 LoftEndShrink(float32 distance, float32 meanSize, float32 rate) {
+				const float32 ratio = distance / meanSize;
+				return math::NkSqrt(Max(1.f + 2.f * rate * distance - ratio * ratio, 0.f));
+			}
+
+			/**
 			 * @brief La distance signée (approchée) à un loft.
 			 * @details Dans le plan de la section : k0 = (u^n + v^n)^(1/n) avec u = |x - cx| / largeur et v = |y - cy| /
 			 *          profondeur (avant ou arrière selon le côté), puis (k0 - 1) / |grad k0| ; le gradient est borné par
 			 *          l'inverse de la plus grande taille, comme pour l'ellipsoïde. Le long du tube : coiffé comme un
-			 *          cylindre (zéro exact, champ continu aux deux bouts).
+			 *          cylindre (zéro exact, champ continu aux deux bouts), ou, pour un bout arrondi
+			 *          (NkImplicitPrimitive::roundLastEnd, roundFirstEnd), prolongé par la section du bout dont les
+			 *          tailles se ferment selon LoftEndShrink jusqu'à la pointe.
 			 */
 			float32 LoftDistance(const NkImplicitVolume &volume, const NkImplicitPrimitive &primitive, const NkVec3f &p,
 								 uint32 mutation) {
@@ -232,13 +289,33 @@ namespace nkentseu {
 				const float32 x = Dot(offset, Unit(primitive.axes[0]));
 				const float32 y = Dot(offset, Unit(primitive.axes[1]));
 				const float32 z = Dot(offset, Unit(primitive.axes[2]));
-				const float32 first = sections[0].position;
-				const float32 last = sections[count - 1u].position;
+				float32 first = sections[0].position;
+				float32 last = sections[count - 1u].position;
 				float32 values[5];
 				LoftSample(sections, count, Max(first, Min(last, z)), values);
-				const float32 width = Max(values[2], NK_IMPLICIT_LOFT_FLOOR);
-				const float32 front = Max(values[3], NK_IMPLICIT_LOFT_FLOOR);
-				const float32 back = mutation == 4u ? front : Max(values[4], NK_IMPLICIT_LOFT_FLOOR);
+				// Au-delà d'un bout arrondi, la section du bout se referme ; la coiffe recule jusqu'à la pointe.
+				float32 shrink = 1.f;
+				if (mutation != 11u && (primitive.roundLastEnd || primitive.roundFirstEnd)) {
+					float32 meanSize = 0.f;
+					float32 rate = 0.f;
+					if (primitive.roundLastEnd) {
+						const float32 length = LoftEndProfile(sections, count, true, meanSize, rate);
+						if (z > last) {
+							shrink = LoftEndShrink(z - last, meanSize, rate);
+						}
+						last += length;
+					}
+					if (primitive.roundFirstEnd) {
+						const float32 length = LoftEndProfile(sections, count, false, meanSize, rate);
+						if (z < first) {
+							shrink = LoftEndShrink(first - z, meanSize, rate);
+						}
+						first -= length;
+					}
+				}
+				const float32 width = Max(values[2] * shrink, NK_IMPLICIT_LOFT_FLOOR);
+				const float32 front = Max(values[3] * shrink, NK_IMPLICIT_LOFT_FLOOR);
+				const float32 back = mutation == 4u ? front : Max(values[4] * shrink, NK_IMPLICIT_LOFT_FLOOR);
 				const float32 dy = y - values[1];
 				const float32 depth = dy < 0.f ? front : back;
 				const float32 u = Abs(x - values[0]) / width;
@@ -299,6 +376,17 @@ namespace nkentseu {
 				}
 				low[2] = first;
 				high[2] = last;
+				// Un bout arrondi prolonge le loft jusqu'à sa pointe (sans la contre-épreuve 11, qui le coiffe à plat).
+				if (Mutation() != 11u) {
+					float32 meanSize = 0.f;
+					float32 rate = 0.f;
+					if (primitive.roundLastEnd) {
+						high[2] = last + LoftEndProfile(sections, count, true, meanSize, rate);
+					}
+					if (primitive.roundFirstEnd) {
+						low[2] = first - LoftEndProfile(sections, count, false, meanSize, rate);
+					}
+				}
 			}
 
 			float32 PrimitiveDistance(const NkImplicitVolume &volume, const NkImplicitPrimitive &primitive, const NkVec3f &p,
@@ -657,6 +745,169 @@ namespace nkentseu {
 				return Add(cellLow, Scale(x, h));
 			}
 
+			/** @brief La racine d'une arête dans la forêt des nappes d'une case (avec raccourci du chemin). */
+			uint8 SheetRoot(uint8 *parent, uint8 edge) {
+				while (parent[edge] != edge) {
+					parent[edge] = parent[parent[edge]];
+					edge = parent[edge];
+				}
+				return edge;
+			}
+
+			/**
+			 * @brief Les nappes d'une case : ses arêtes traversées, reliées face par face comme le contour d'un cube
+			 * marchant.
+			 * @details Sur une face, deux arêtes traversées sont reliées par un segment de la surface. Une face à quatre
+			 *          arêtes traversées (deux coins dedans en diagonale) est ambiguë : le décideur asymptotique la
+			 *          tranche par la valeur au col de l'interpolation bilinéaire, qui est négative (les deux coins dedans
+			 *          se rejoignent) quand le produit des coins dedans dépasse celui des coins dehors. La règle ne lit que
+			 *          les quatre valeurs de la face : les deux cases qui la partagent la tranchent de la même façon, ce
+			 *          qui garde le maillage dual sans arête non variété. Chaque nappe reçoit son propre sommet : une fente
+			 *          ou un coin plus fin qu'une case n'y colle plus ses deux bords en un seul sommet.
+			 * @param corners Les valeurs du champ aux huit coins (bit 0 : +x, bit 1 : +y, bit 2 : +z).
+			 * @param edgeSheet La nappe de chaque arête, numérotée dans l'ordre des arêtes, ou NK_IMPLICIT_NO_SHEET
+			 *        pour une arête non traversée (sortie, douze cases).
+			 * @return Le nombre de nappes (0 pour une case que la surface ne traverse pas).
+			 */
+			uint32 CellSheets(const float32 *corners, uint8 *edgeSheet) {
+				uint8 parent[12];
+				bool crossed[12];
+				for (uint32 edge = 0u; edge < 12u; ++edge) {
+					parent[edge] = (uint8)edge;
+					const float32 a = corners[NK_IMPLICIT_CELL_EDGES[edge][0]];
+					const float32 b = corners[NK_IMPLICIT_CELL_EDGES[edge][1]];
+					crossed[edge] = (a < 0.f) != (b < 0.f);
+				}
+				for (uint32 face = 0u; face < 6u; ++face) {
+					uint8 ends[4];
+					uint32 crossings = 0u;
+					for (uint32 k = 0u; k < 4u; ++k) {
+						const uint32 edge = NK_IMPLICIT_FACE_EDGES[face][k];
+						if (crossed[edge]) {
+							ends[crossings] = (uint8)edge;
+							++crossings;
+						}
+					}
+					if (crossings == 2u) {
+						parent[SheetRoot(parent, ends[0])] = SheetRoot(parent, ends[1]);
+						continue;
+					}
+					if (crossings != 4u) {
+						continue;
+					}
+					// Le coin `inner` et le coin `inner + 2` sont dedans ; on isole soit eux, soit les deux autres.
+					const uint32 *ring = NK_IMPLICIT_CELL_FACES[face];
+					const uint32 inner = corners[ring[0]] < 0.f ? 0u : 1u;
+					const float32 insideProduct = corners[ring[inner]] * corners[ring[inner + 2u]];
+					const float32 outsideProduct = corners[ring[inner + 1u]] * corners[ring[(inner + 3u) % 4u]];
+					const uint32 isolated = insideProduct > outsideProduct ? inner + 1u : inner;
+					// Le coin m touche les arêtes m - 1 et m du tour de la face.
+					for (uint32 m = isolated; m <= isolated + 2u; m += 2u) {
+						const uint8 before = (uint8)NK_IMPLICIT_FACE_EDGES[face][(m + 3u) % 4u];
+						const uint8 after = (uint8)NK_IMPLICIT_FACE_EDGES[face][m % 4u];
+						parent[SheetRoot(parent, before)] = SheetRoot(parent, after);
+					}
+				}
+				uint8 rootSheet[12];
+				for (uint32 edge = 0u; edge < 12u; ++edge) {
+					rootSheet[edge] = NK_IMPLICIT_NO_SHEET;
+				}
+				uint32 sheets = 0u;
+				for (uint32 edge = 0u; edge < 12u; ++edge) {
+					edgeSheet[edge] = NK_IMPLICIT_NO_SHEET;
+					if (!crossed[edge]) {
+						continue;
+					}
+					const uint8 root = SheetRoot(parent, (uint8)edge);
+					if (rootSheet[root] == NK_IMPLICIT_NO_SHEET) {
+						rootSheet[root] = (uint8)sheets;
+						++sheets;
+					}
+					edgeSheet[edge] = rootSheet[root];
+				}
+				return sheets;
+			}
+
+			/**
+			 * @brief Le départ du sommet d'une nappe : le point moyen des zéros interpolés sur ses arêtes (le centre de
+			 * la case serait à égale distance des deux nappes et pourrait partir sur l'autre).
+			 * @param corners Les valeurs du champ aux huit coins de la case.
+			 * @param edgeSheet La nappe de chaque arête (CellSheets).
+			 * @param sheet La nappe dont on veut le départ, ou NK_IMPLICIT_NO_SHEET pour tous les zéros de la case.
+			 * @param cellLow Le coin minimal de la case, en coordonnées monde.
+			 * @param h Le pas de la grille.
+			 * @return Le départ, en coordonnées monde.
+			 */
+			NkVec3f SheetStart(const float32 *corners, const uint8 *edgeSheet, uint32 sheet, const NkVec3f &cellLow,
+							   float32 h) {
+				NkVec3f sum = V3(0.f, 0.f, 0.f);
+				uint32 zeros = 0u;
+				for (uint32 edge = 0u; edge < 12u; ++edge) {
+					// NK_IMPLICIT_NO_SHEET comme nappe voulue : tous les zéros de la case (un seul sommet pour elle).
+					if (edgeSheet[edge] == NK_IMPLICIT_NO_SHEET ||
+						(sheet != (uint32)NK_IMPLICIT_NO_SHEET && edgeSheet[edge] != (uint8)sheet)) {
+						continue;
+					}
+					const uint32 from = NK_IMPLICIT_CELL_EDGES[edge][0];
+					const uint32 to = NK_IMPLICIT_CELL_EDGES[edge][1];
+					const float32 t = corners[from] / (corners[from] - corners[to]);
+					const NkVec3f start =
+						V3((float32)(from & 1u), (float32)((from >> 1u) & 1u), (float32)((from >> 2u) & 1u));
+					const NkVec3f end = V3((float32)(to & 1u), (float32)((to >> 1u) & 1u), (float32)((to >> 2u) & 1u));
+					sum = Add(sum, Add(start, Scale(Sub(end, start), t)));
+					++zeros;
+				}
+				// Une nappe a toujours au moins deux arêtes ; la garde protège la division.
+				const NkVec3f local = zeros > 0u ? Scale(sum, 1.f / (float32)zeros) : V3(0.5f, 0.5f, 0.5f);
+				return Add(cellLow, Scale(local, h));
+			}
+
+			/** @brief La grille des valeurs du champ, lue par case. */
+			struct NkImplicitGrid {
+					/** @brief Les valeurs aux nœuds, x d'abord, puis y, puis z. */
+					const float32 *values = nullptr;
+					/** @brief Le nombre de cases selon x. */
+					uint32 cellsX = 0u;
+					/** @brief Le nombre de cases selon y. */
+					uint32 cellsY = 0u;
+					/** @brief Le nombre de nœuds d'une rangée (selon x). */
+					uint32 rowNodes = 0u;
+					/** @brief Le nombre de nœuds d'une tranche (plan x, y). */
+					uint32 sliceNodes = 0u;
+
+					/** @brief Les huit valeurs aux coins de la case (i, j, k) (bit 0 : +x, bit 1 : +y, bit 2 : +z). */
+					void Corners(uint32 i, uint32 j, uint32 k, float32 *corners) const {
+						for (uint32 corner = 0u; corner < 8u; ++corner) {
+							corners[corner] = values[(usize)(i + (corner & 1u)) +
+													 (usize)rowNodes * (usize)(j + ((corner >> 1u) & 1u)) +
+													 (usize)sliceNodes * (usize)(k + ((corner >> 2u) & 1u))];
+						}
+					}
+
+					/** @brief L'indice de la case (i, j, k). */
+					usize Cell(uint32 i, uint32 j, uint32 k) const {
+						return (usize)i + (usize)cellsX * ((usize)j + (usize)cellsY * (usize)k);
+					}
+			};
+
+			/**
+			 * @brief Le sommet que la case (i, j, k) donne au quad d'une de ses arêtes : le premier de la case, ou celui
+			 * de la nappe de cette arête quand la case en a plusieurs.
+			 * @param edge L'arête, dans la numérotation de NK_IMPLICIT_CELL_EDGES.
+			 */
+			uint32 SheetVertex(const NkImplicitGrid &grid, const NkVector<uint32> &cellVertex,
+							   const NkVector<uint8> &cellSheets, uint32 i, uint32 j, uint32 k, uint32 edge) {
+				const usize cell = grid.Cell(i, j, k);
+				if (cellSheets[cell] <= 1u) {
+					return cellVertex[cell];
+				}
+				float32 corners[8];
+				grid.Corners(i, j, k, corners);
+				uint8 edgeSheet[12];
+				CellSheets(corners, edgeSheet);
+				return cellVertex[cell] + (uint32)edgeSheet[edge];
+			}
+
 			/** @brief Ajoute un quad, dans l'ordre donné ou à rebours. */
 			void PushQuad(NkImplicitMesh &out, uint32 v0, uint32 v1, uint32 v2, uint32 v3, bool reversed) {
 				if (reversed) {
@@ -705,6 +956,89 @@ namespace nkentseu {
 				for (usize v = 0u; v < vertexCount; ++v) {
 					if (counts[v] != 0u) {
 						mesh.positions[v] = sums[v];
+					}
+				}
+			}
+
+			/** @brief Vrai si la face f regarde contre le gradient du champ en son centre (une face retournée). */
+			bool FaceFlipped(const NkImplicitVolume &volume, const NkImplicitMesh &mesh, usize f, uint32 mutation,
+							 const NkImplicitCullBound *cull) {
+				const NkVec3f &p0 = mesh.positions[mesh.quads[f * 4u + 0u]];
+				const NkVec3f &p1 = mesh.positions[mesh.quads[f * 4u + 1u]];
+				const NkVec3f &p2 = mesh.positions[mesh.quads[f * 4u + 2u]];
+				const NkVec3f &p3 = mesh.positions[mesh.quads[f * 4u + 3u]];
+				const NkVec3f d0 = Sub(p2, p0);
+				const NkVec3f d1 = Sub(p3, p1);
+				const NkVec3f normal = V3(d0.y * d1.z - d0.z * d1.y, d0.z * d1.x - d0.x * d1.z, d0.x * d1.y - d0.y * d1.x);
+				const NkVec3f center = Scale(Add(Add(p0, p1), Add(p2, p3)), 0.25f);
+				const NkVec3f gradient = FieldGradient(volume, center, mesh.cellSize * 0.01f, mutation, cull);
+				return !(Dot(normal, gradient) > 0.f);
+			}
+
+			/**
+			 * @brief Remet dans leur case les sommets des faces retournées, puis les rapproche de f = 0 sans en sortir.
+			 * @details Une face naît d'une arête de grille traversée, entre les quatre cases qui la bordent : tant que
+			 *          ses quatre sommets restent chacun dans sa case, elle tourne dans le bon sens autour de cette
+			 *          arête. Une reprojection libre, elle, peut tirer plusieurs sommets voisins sur le même pli (le
+			 *          coin d'une paupière contre le globe, le bout d'une fente, le bord d'une couche) : la face s'y
+			 *          écrase et se retourne. Seuls les sommets des faces retournées sont repris : ils repartent du
+			 *          point moyen des zéros de leur nappe et descendent le gradient par pas de Newton bornés à leur
+			 *          case. Jusqu'à quatre passes : les voisins d'un sommet repris peuvent à leur tour se montrer.
+			 * @param vertexCell La case de chaque sommet.
+			 * @param vertexSheet La nappe de chaque sommet (NK_IMPLICIT_NO_SHEET : tous les zéros de sa case).
+			 */
+			void RepairFlipped(const NkImplicitVolume &volume, const NkImplicitGrid &grid, const NkVec3f &low, float32 h,
+							   const NkVector<uint32> &vertexCell, const NkVector<uint8> &vertexSheet,
+							   NkImplicitMesh &mesh, uint32 steps, uint32 mutation, const NkImplicitCullBound *cull) {
+				const usize vertexCount = mesh.positions.Size();
+				const usize faceCount = mesh.quads.Size() / 4u;
+				NkVector<uint8> marked;
+				marked.Resize(vertexCount);
+				const float32 gradientStep = h * 0.01f;
+				for (uint32 pass = 0u; pass < 4u; ++pass) {
+					for (usize v = 0u; v < vertexCount; ++v) {
+						marked[v] = 0u;
+					}
+					uint32 flipped = 0u;
+					for (usize f = 0u; f < faceCount; ++f) {
+						if (!FaceFlipped(volume, mesh, f, mutation, cull)) {
+							continue;
+						}
+						++flipped;
+						for (uint32 k = 0u; k < 4u; ++k) {
+							marked[mesh.quads[f * 4u + k]] = 1u;
+						}
+					}
+					if (flipped == 0u) {
+						return;
+					}
+					for (usize v = 0u; v < vertexCount; ++v) {
+						if (marked[v] == 0u) {
+							continue;
+						}
+						const uint32 cell = vertexCell[v];
+						const uint32 i = cell % grid.cellsX;
+						const uint32 j = (cell / grid.cellsX) % grid.cellsY;
+						const uint32 k = cell / (grid.cellsX * grid.cellsY);
+						float32 corners[8];
+						grid.Corners(i, j, k, corners);
+						uint8 edgeSheet[12];
+						CellSheets(corners, edgeSheet);
+						const NkVec3f cellLow = V3(low.x + h * (float32)i, low.y + h * (float32)j, low.z + h * (float32)k);
+						const NkVec3f cellHigh = Add(cellLow, V3(h, h, h));
+						NkVec3f p = SheetStart(corners, edgeSheet, vertexSheet[v], cellLow, h);
+						for (uint32 s = 0u; s < steps; ++s) {
+							const float32 value = Field(volume, p, nullptr, mutation, cull);
+							const NkVec3f gradient = FieldGradient(volume, p, gradientStep, mutation, cull);
+							const float32 slope2 = Dot(gradient, gradient);
+							if (slope2 < 1e-12f) {
+								break;
+							}
+							p = Sub(p, Scale(gradient, value / slope2));
+							p = V3(Max(cellLow.x, Min(cellHigh.x, p.x)), Max(cellLow.y, Min(cellHigh.y, p.y)),
+								   Max(cellLow.z, Min(cellHigh.z, p.z)));
+						}
+						mesh.positions[v] = p;
 					}
 				}
 			}
@@ -863,9 +1197,45 @@ namespace nkentseu {
 				}
 			}
 
-			// Un sommet par case traversée, posé d'abord au centre de la case.
+			// Les grains isolés : un nœud dont le signe diffère de ses six voisins est une bulle (ou un éclat) plus
+			// petite que deux pas dans les trois directions, sous la résolution de la grille. Gardée, elle donne une
+			// composante de six faces écrasée en un point, toutes repliées (le coin d'une paupière contre le globe,
+			// au pas de 2 mm). Le nœud prend le signe de ses voisins. Un trait mince réel (une tige, une feuille)
+			// garde au moins un voisin de son signe : il n'est pas touché.
+			if (params.dropIsolatedNodes && mutation != 13u && nx >= 2u && ny >= 2u && nz >= 2u) {
+				const float32 tiny = h * 1e-4f;
+				for (uint32 k = 1u; k < nz; ++k) {
+					for (uint32 j = 1u; j < ny; ++j) {
+						for (uint32 i = 1u; i < nx; ++i) {
+							const usize at = (usize)(i + rowNodes * j + sliceNodes * k);
+							const bool in = values[at] < 0.f;
+							const usize around[6] = {at - 1u, at + 1u, at - rowNodes, at + rowNodes, at - sliceNodes,
+													 at + sliceNodes};
+							bool alone = true;
+							for (uint32 n = 0u; n < 6u && alone; ++n) {
+								alone = (values[around[n]] < 0.f) != in;
+							}
+							if (alone) {
+								values[at] = in ? Max(-values[at], tiny) : -Max(values[at], tiny);
+							}
+						}
+					}
+				}
+			}
+
+			// Un sommet par nappe de case traversée (le plus souvent une seule), posé d'abord au centre de la case.
+			NkImplicitGrid grid;
+			grid.values = &values[0];
+			grid.cellsX = nx;
+			grid.cellsY = ny;
+			grid.rowNodes = rowNodes;
+			grid.sliceNodes = sliceNodes;
+			const bool splitSheets = params.splitSheets && mutation != 10u;
 			NkVector<uint32> cellVertex;
 			cellVertex.Resize((usize)nx * (usize)ny * (usize)nz);
+			// Le nombre de nappes de chaque case (0 : pas traversée ; plus d'une : un sommet par nappe, à la suite).
+			NkVector<uint8> cellSheets;
+			cellSheets.Resize((usize)nx * (usize)ny * (usize)nz);
 			for (uint32 k = 0u; k < nz; ++k) {
 				for (uint32 j = 0u; j < ny; ++j) {
 					for (uint32 i = 0u; i < nx; ++i) {
@@ -881,9 +1251,28 @@ namespace nkentseu {
 						const usize cell = (usize)i + (usize)nx * ((usize)j + (usize)ny * (usize)k);
 						if (inside == 0u || inside == 8u) {
 							cellVertex[cell] = NK_IMPLICIT_NO_VERTEX;
+							cellSheets[cell] = 0u;
 							continue;
 						}
 						cellVertex[cell] = (uint32)out.positions.Size();
+						cellSheets[cell] = 1u;
+						// Plusieurs nappes (une fente, un coin plus fin que la case) : un sommet chacune, parti du point
+						// moyen de ses zéros. La contre-épreuve 1 garde tout au centre.
+						if (splitSheets && mutation != 1u) {
+							float32 corners[8];
+							grid.Corners(i, j, k, corners);
+							uint8 edgeSheet[12];
+							const uint32 sheets = CellSheets(corners, edgeSheet);
+							if (sheets > 1u) {
+								cellSheets[cell] = (uint8)sheets;
+								const NkVec3f cellLow =
+									V3(low.x + h * (float32)i, low.y + h * (float32)j, low.z + h * (float32)k);
+								for (uint32 sheet = 0u; sheet < sheets; ++sheet) {
+									out.positions.PushBack(SheetStart(corners, edgeSheet, sheet, cellLow, h));
+								}
+								continue;
+							}
+						}
 						if (mutation == 1u || (!params.massPointStart && !params.quadricStart)) {
 							out.positions.PushBack(V3(low.x + h * ((float32)i + 0.5f), low.y + h * ((float32)j + 0.5f),
 													  low.z + h * ((float32)k + 0.5f)));
@@ -945,24 +1334,28 @@ namespace nkentseu {
 				for (uint32 j = 1u; j < ny; ++j) {
 					for (uint32 i = 1u; i < nx; ++i) {
 						const bool here = values[(usize)(i + rowNodes * j + sliceNodes * k)] < 0.f;
-						const usize c = (usize)i + (usize)nx * ((usize)j + (usize)ny * (usize)k);
-						const usize stepI = 1u;
-						const usize stepJ = (usize)nx;
-						const usize stepK = (usize)nx * (usize)ny;
+						// Chaque case donne le sommet de la nappe qui porte l'arête : son numéro d'arête dans la case
+						// dépend de la place de la case autour de l'arête (NK_IMPLICIT_CELL_EDGES).
 						const bool alongX = values[(usize)(i + 1u + rowNodes * j + sliceNodes * k)] < 0.f;
 						if (alongX != here) {
-							PushQuad(out, cellVertex[c - stepJ - stepK], cellVertex[c - stepK], cellVertex[c],
-									 cellVertex[c - stepJ], !here);
+							PushQuad(out, SheetVertex(grid, cellVertex, cellSheets, i, j - 1u, k - 1u, 3u),
+									 SheetVertex(grid, cellVertex, cellSheets, i, j, k - 1u, 2u),
+									 SheetVertex(grid, cellVertex, cellSheets, i, j, k, 0u),
+									 SheetVertex(grid, cellVertex, cellSheets, i, j - 1u, k, 1u), !here);
 						}
 						const bool alongY = values[(usize)(i + rowNodes * (j + 1u) + sliceNodes * k)] < 0.f;
 						if (alongY != here) {
-							PushQuad(out, cellVertex[c - stepK - stepI], cellVertex[c - stepI], cellVertex[c],
-									 cellVertex[c - stepK], !here);
+							PushQuad(out, SheetVertex(grid, cellVertex, cellSheets, i - 1u, j, k - 1u, 7u),
+									 SheetVertex(grid, cellVertex, cellSheets, i - 1u, j, k, 5u),
+									 SheetVertex(grid, cellVertex, cellSheets, i, j, k, 4u),
+									 SheetVertex(grid, cellVertex, cellSheets, i, j, k - 1u, 6u), !here);
 						}
 						const bool alongZ = values[(usize)(i + rowNodes * j + sliceNodes * (k + 1u))] < 0.f;
 						if (alongZ != here) {
-							PushQuad(out, cellVertex[c - stepI - stepJ], cellVertex[c - stepJ], cellVertex[c],
-									 cellVertex[c - stepI], !here);
+							PushQuad(out, SheetVertex(grid, cellVertex, cellSheets, i - 1u, j - 1u, k, 11u),
+									 SheetVertex(grid, cellVertex, cellSheets, i, j - 1u, k, 10u),
+									 SheetVertex(grid, cellVertex, cellSheets, i, j, k, 8u),
+									 SheetVertex(grid, cellVertex, cellSheets, i - 1u, j, k, 9u), !here);
 						}
 					}
 				}
@@ -983,6 +1376,23 @@ namespace nkentseu {
 					for (usize v = 0u; v < vertexCount; ++v) {
 						out.positions[v] = Project(volume, out.positions[v], params.projectionSteps, h, mutation, cull);
 					}
+				}
+				// Les faces retournées : leurs sommets reviennent dans leur case (voir RepairFlipped).
+				if (params.repairFlips && mutation != 12u) {
+					NkVector<uint32> vertexCell;
+					NkVector<uint8> vertexSheet;
+					vertexCell.Resize(vertexCount);
+					vertexSheet.Resize(vertexCount);
+					const usize cellCount = (usize)nx * (usize)ny * (usize)nz;
+					for (usize cell = 0u; cell < cellCount; ++cell) {
+						const uint32 sheets = cellSheets[cell];
+						for (uint32 sheet = 0u; sheet < sheets; ++sheet) {
+							vertexCell[cellVertex[cell] + sheet] = (uint32)cell;
+							vertexSheet[cellVertex[cell] + sheet] = sheets > 1u ? (uint8)sheet : NK_IMPLICIT_NO_SHEET;
+						}
+					}
+					RepairFlipped(volume, grid, low, h, vertexCell, vertexSheet, out, params.projectionSteps, mutation,
+								  cull);
 				}
 			}
 

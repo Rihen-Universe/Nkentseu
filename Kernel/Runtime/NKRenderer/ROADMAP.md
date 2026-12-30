@@ -3348,3 +3348,32 @@ la bouche, bout du crâne) : un pas plus fin ou un placement par arêtes vives, 
 centième de millimètre ; ce qui manquait (l'ourlet de la taille, le rebord des semelles) était une ÉPAISSEUR de
 vêtement, pas un volume ni une coupe. Avec les couches, l'écart moyen tombe de 1,8 mm à 0,09 mm. Restent : les
 cheveux et les sourcils en relief, les détails plus fins qu'une case (fente de bouche, coins des yeux).
+
+### Suite du lot P1 : les faces retournées au pas de 2 mm (30/12/2026, nuit)
+
+Le personnage au pas de 2 mm avait 72 faces retournées. Trois causes, mesurées sur la tête seule au même calage :
+le sommet (la coiffe plate du loft de tête tombe au milieu d'une case, la reprojection n'y converge pas), les
+coins des yeux (deux nappes dans une case, sommets écrasés sur le pli paupière-globe, et des grains), le bout de la
+fente de la bouche (plus fin qu'une case). Quatre remèdes, chacun avec sa contre-épreuve :
+- **Un sommet par nappe** (`NkImplicitMeshParams::splitSheets`, vrai) : les zéros d'une case se relient face par
+  face (décideur asymptotique sur une face ambiguë) ; chaque nappe a son sommet. `NK_IMPLICIT_MUTE=10`.
+- **Le bout de loft arrondi** (`NkImplicitPrimitive::roundLastEnd` / `roundFirstEnd`, mot de recette
+  `arrondi debut|fin|deux`) : au-delà de la dernière section, la taille suit un prolongement circulaire de sa pente
+  (rho(d) = racine(1 + 2 s d - (d/m)²)), la boîte s'allonge d'autant. `NK_IMPLICIT_MUTE=11`.
+- **La reprise des faces retournées** (`NkImplicitMeshParams::repairFlips`, vrai, mot `reprise 0|1`) : les sommets
+  d'une face retournée repartent du point moyen des zéros de leur nappe et descendent le gradient par pas de Newton
+  bornés à LEUR case (quatre sommets dans leurs cases : la face tourne dans le bon sens autour de son arête).
+  `NK_IMPLICIT_MUTE=12`.
+- **Les grains isolés effacés** (`NkImplicitMeshParams::dropIsolatedNodes`, vrai, mot `grains 0|1`) : un nœud de
+  signe opposé à ses six voisins (une bulle de moins de deux cases) prend leur signe. `NK_IMPLICIT_MUTE=13`.
+- Mesuré au pas de 2 mm : tête seule 72 -> 8 retournées ; personnage entier (cheveux et sourcils en couches `^`)
+  14 sur 509 092, Euler 4, 2 arêtes non variétés. Les 8 de la tête n'ont AUCUN repli géométrique (normale d'accord
+  avec les voisines) : bout de la fente de bouche et coins des yeux, sous la résolution. Les 6 de plus sont au bord
+  des cheveux aux tempes et au bout d'un sourcil. Pour les annuler : un pas local plus fin (densifier par endroits).
+- Bancs (`--volumes-implicites`, `NkBenchImplicitSheets.cpp`) : `nappes/fente-fine`, `bout-arrondi/dome`,
+  `grains/isoles` ; 65 critères, 0 rouge ; contre-épreuves 1 à 13 chacune rouge. Les deux premiers tiennent le GAIN
+  mesuré (le reste, sous la résolution, est écrit dans leur détail). `--mannequin` écrit une ligne
+  `# retournee x y z` par face retournée dans l'OBJ. Construction : 0 erreur, 0 avertissement.
+- Rendu par notre moteur (Likwat, `NK_REALISTE`, hors écran) : planches en haut le nôtre, en bas la prise 1, hors
+  dépôt. Restent : le rebord des cheveux sur la nuque (fondu de 2 mm au lieu d'un passage long) et le critère
+  `mannequin/soustractions-creusees` (13 coupes sur 15, inchangé par ce lot).

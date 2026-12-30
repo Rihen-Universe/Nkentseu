@@ -841,11 +841,15 @@ namespace {
 	 *            plafond N                                               (nœuds de grille au plus)
 	 *            placement centre|moyen|quadrique                        (départ des sommets ; défaut : centre)
 	 *            detente n                                               (passes de détente ; défaut : 2)
+	 *            nappes 0|1                                              (un sommet par nappe ; défaut : 1)
+	 *            reprise 0|1                                             (faces retournées reprises ; défaut : 1)
+	 *            grains 0|1                                              (grains isolés effacés ; défaut : 1)
 	 *          OP vaut `+` (unir), `-` (creuser), `&` (intersecter) ou `^` (épaissir : le volume est la région d'une
 	 *          couche, son fondu la largeur du passage doux, et la ligne finit par `epaisseur e`, e < 0 amincit).
 	 *          `miroir` pose le volume deux fois, la seconde avec x opposé. Un ellipsoïde ou un loft peut finir par
 	 *          `repere ux uy uz vx vy vz wx wy wz` (ses trois axes ; par défaut ceux du monde) : pour le loft, la
-	 *          largeur suit u, la profondeur v (l'avant du côté négatif), la longueur w.
+	 *          largeur suit u, la profondeur v (l'avant du côté négatif), la longueur w. Un loft peut aussi finir par
+	 *          `arrondi debut|fin|deux` : ce bout se ferme en pointe ronde (NkImplicitPrimitive::roundLastEnd).
 	 *          L'ordre des lignes est l'ordre d'application.
 	 * @return false avec la ligne fautive dans `why`.
 	 */
@@ -944,6 +948,33 @@ namespace {
 				params.relaxPasses = (uint32)passes;
 				continue;
 			}
+			if (WordIs(word, "nappes")) {
+				float32 split = 0.f;
+				if (!NextNumbers(data, lineEnd, cursor, &split, 1u) || (split != 0.f && split != 1.f)) {
+					NkSnprintf(why, (usize)cap, "ligne %u : `nappes` attend 0 ou 1", lineNumber);
+					return false;
+				}
+				params.splitSheets = split == 1.f;
+				continue;
+			}
+			if (WordIs(word, "reprise")) {
+				float32 repair = 0.f;
+				if (!NextNumbers(data, lineEnd, cursor, &repair, 1u) || (repair != 0.f && repair != 1.f)) {
+					NkSnprintf(why, (usize)cap, "ligne %u : `reprise` attend 0 ou 1", lineNumber);
+					return false;
+				}
+				params.repairFlips = repair == 1.f;
+				continue;
+			}
+			if (WordIs(word, "grains")) {
+				float32 drop = 0.f;
+				if (!NextNumbers(data, lineEnd, cursor, &drop, 1u) || (drop != 0.f && drop != 1.f)) {
+					NkSnprintf(why, (usize)cap, "ligne %u : `grains` attend 0 ou 1", lineNumber);
+					return false;
+				}
+				params.dropIsolatedNodes = drop == 1.f;
+				continue;
+			}
 			bool mirrored = false;
 			if (WordIs(word, "miroir")) {
 				mirrored = true;
@@ -1017,6 +1048,18 @@ namespace {
 					thicknessRead = true;
 					continue;
 				}
+				if (isLoft && WordIs(trailing, "arrondi")) {
+					NkStringView ends;
+					const bool named = NextWord(data, lineEnd, cursor, ends);
+					const bool both = named && WordIs(ends, "deux");
+					primitive.roundFirstEnd = named && (both || WordIs(ends, "debut"));
+					primitive.roundLastEnd = named && (both || WordIs(ends, "fin"));
+					if (!primitive.roundFirstEnd && !primitive.roundLastEnd) {
+						NkSnprintf(why, (usize)cap, "ligne %u : `arrondi` attend debut, fin ou deux", lineNumber);
+						return false;
+					}
+					continue;
+				}
 				float32 frame[9];
 				if ((isEllipsoid || isLoft) && WordIs(trailing, "repere") &&
 					NextNumbers(data, lineEnd, cursor, frame, 9u)) {
@@ -1026,7 +1069,8 @@ namespace {
 					continue;
 				}
 				NkSnprintf(why, (usize)cap,
-						   "ligne %u : en fin de ligne, `repere` et 9 nombres (ellipsoïde, loft) ou `epaisseur e`",
+						   "ligne %u : en fin de ligne, `repere` et 9 nombres (ellipsoïde, loft), `arrondi` (loft) ou "
+						   "`epaisseur e`",
 						   lineNumber);
 				return false;
 			}
@@ -1078,9 +1122,11 @@ nkentseu::int32 NkBenchMannequinExport(const char *recipePath, const char *objPa
 	}
 	const float32 cellSize = params.cellSize;
 	const char *start = params.quadricStart ? "quadrique" : (params.massPointStart ? "moyen" : "centre");
-	NkSnprintf(detail, sizeof(detail), "%u volumes, %u sections de loft, pas %.4f, départ %s, détente %u %s",
+	NkSnprintf(detail, sizeof(detail),
+			   "%u volumes, %u sections de loft, pas %.4f, départ %s, détente %u, nappes %u, reprise %u, grains %u %s",
 			   (uint32)volume.primitives.Size(), (uint32)volume.loftSections.Size(), (double)cellSize, start,
-			   params.relaxPasses, why);
+			   params.relaxPasses, params.splitSheets ? 1u : 0u, params.repairFlips ? 1u : 0u,
+			   params.dropIsolatedNodes ? 1u : 0u, why);
 	Check(read && volume.primitives.Size() > 0u, "mannequin/recette-lue", detail);
 	NkImplicitMesh mesh;
 	if (!read || !BuildWith("mannequin", volume, params, mesh)) {
@@ -1181,6 +1227,26 @@ nkentseu::int32 NkBenchMannequinExport(const char *recipePath, const char *objPa
 				ok = length > 0 && file.Write(line, (usize)length) == (usize)length;
 			}
 		}
+		// Où sont les faces retournées (normale contre le gradient du champ en leur centre) : une ligne de commentaire
+		// chacune, que les visualiseurs ignorent et que les instruments de mesure relisent.
+		for (usize f = 0u; ok && f < faceCount; ++f) {
+			const NkVec3f &p0 = mesh.positions[mesh.quads[f * 4u + 0u]];
+			const NkVec3f &p1 = mesh.positions[mesh.quads[f * 4u + 1u]];
+			const NkVec3f &p2 = mesh.positions[mesh.quads[f * 4u + 2u]];
+			const NkVec3f &p3 = mesh.positions[mesh.quads[f * 4u + 3u]];
+			const NkVec3f d0 = V3(p2.x - p0.x, p2.y - p0.y, p2.z - p0.z);
+			const NkVec3f d1 = V3(p3.x - p1.x, p3.y - p1.y, p3.z - p1.z);
+			const NkVec3f normal = V3(d0.y * d1.z - d0.z * d1.y, d0.z * d1.x - d0.x * d1.z, d0.x * d1.y - d0.y * d1.x);
+			const NkVec3f center = V3((p0.x + p1.x + p2.x + p3.x) * 0.25f, (p0.y + p1.y + p2.y + p3.y) * 0.25f,
+									  (p0.z + p1.z + p2.z + p3.z) * 0.25f);
+			const NkVec3f gradient = NkImplicitGradient(volume, center, mesh.cellSize * 0.01f);
+			if (normal.x * gradient.x + normal.y * gradient.y + normal.z * gradient.z > 0.f) {
+				continue;
+			}
+			const int length = NkSnprintf(line, sizeof(line), "# retournee %.6f %.6f %.6f\n", (double)center.x,
+										  (double)center.y, (double)center.z);
+			ok = length > 0 && file.Write(line, (usize)length) == (usize)length;
+		}
 		// Une écriture n'est réussie qu'une fois la fermeture réussie.
 		written = file.Close() && ok;
 	}
@@ -1207,6 +1273,7 @@ nkentseu::int32 NkBenchImplicitVolumeRun() {
 	BenchThinWall();
 	NkBenchImplicitPlacementRun(nkChecks, nkFailures);
 	NkBenchImplicitThicknessRun(nkChecks, nkFailures);
+	NkBenchImplicitSheetsRun(nkChecks, nkFailures);
 	NkPrintfOutput("%d critères, %d rouges\n", nkChecks, nkFailures);
 	NkFflushAll();
 	return nkFailures == 0 ? 0 : 1;

@@ -15,12 +15,14 @@
  *          combinaison de deux formes : il abaisse le champ dans un volume-région (voir
  *          NkImplicitPrimitive::thickness), comme un vêtement posé sur le corps (maillot, pantalon, semelle).
  *
- *          Le maillage : une grille de pas h ; une case traversée par la surface porte UN sommet ; une arête de
- *          grille traversée donne UN quad entre les quatre cases qui la bordent (contour dual : 100 % de quads).
+ *          Le maillage : une grille de pas h ; une case traversée par la surface porte UN sommet par nappe (le plus
+ *          souvent une seule ; voir NkImplicitMeshParams::splitSheets) ; une arête de grille traversée donne UN quad
+ *          entre les quatre cases qui la bordent (contour dual : 100 % de quads).
  *          Le sommet part du centre de sa case (ou, sur demande, du point moyen des zéros de ses arêtes : voir
  *          NkImplicitMeshParams::massPointStart, ou du minimum de l'erreur quadratique des plans tangents de ses zéros
  * : NkImplicitMeshParams::quadricStart), puis il est REPROJETÉ sur f = 0 par des pas de Newton le long du gradient ;
- * une détente tangente régularise ensuite les quads, chaque passe suivie d'une reprojection.
+ * une détente tangente régularise ensuite les quads, chaque passe suivie d'une reprojection. Enfin, les sommets des
+ * faces retournées reviennent dans leur case (NkImplicitMeshParams::repairFlips).
  *
  *          Chaque sommet porte la RÉGION du volume qui fait la surface à cet endroit : le dernier volume d'ajout dont
  *          la distance passe sous le champ qu'il rejoint (un creux posé après ne la lui retire pas ; un globe posé
@@ -52,7 +54,11 @@
  *                paupière creusée autour de lui) ;
  *            7 = le placement par erreur quadratique ignore les normales (le sommet reste au point moyen) ;
  *            8 = le placement par erreur quadratique n'est plus borné à sa case (il peut partir loin de la surface) ;
- *            9 = les épaississements sont ignorés (aucune couche n'est posée).
+ *            9 = les épaississements sont ignorés (aucune couche n'est posée) ;
+ *            10 = un seul sommet par case, quel que soit son nombre de nappes (l'ancien maillage) ;
+ *            11 = les bouts arrondis des lofts sont coiffés à plat ;
+ *            12 = les sommets des faces retournées ne sont pas repris (NkImplicitMeshParams::repairFlips) ;
+ *            13 = les grains isolés de la grille sont gardés (NkImplicitMeshParams::dropIsolatedNodes).
  * @ingroup RendererModule
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
@@ -128,6 +134,19 @@ namespace nkentseu {
 				/** @brief Loft : l'exposant n de la superellipse des sections (2 = ellipse ; plus grand = plus carré). */
 				float32 exponent = 2.f;
 				/**
+				 * @brief Loft : fermer le bout de la dernière section par un arrondi au lieu d'une coiffe plate.
+				 * @details Au-delà de la section, ses tailles se referment comme un cercle qui prolonge leur pente
+				 *          (le bout d'un crâne, d'un doigt) : le loft gagne une pointe ronde, de longueur m (s m +
+				 *          racine(s^2 m^2 + 1)), m étant la taille moyenne de la section et s sa pente relative vers le
+				 *          dehors (négative quand le loft se referme, nulle sinon : une demi-ellipse). Faux (le défaut) :
+				 *          coiffé à plat comme un cylindre. Une coiffe plate sur une section bien plus petite que la
+				 *          précédente laisse au-dessus d'elle un champ au gradient presque parallèle au dôme : la
+				 *          reprojection n'y converge pas (mesuré sur le sommet d'une tête au pas de 2 mm).
+				 */
+				bool roundLastEnd = false;
+				/** @brief Loft : la même chose pour le bout de la première section. */
+				bool roundFirstEnd = false;
+				/**
 				 * @brief Le rayon de fondu k avec ce qui précède, en unités monde (0 = raccord vif).
 				 * @details Pour un épaississement, c'est la largeur du passage doux au bord du volume.
 				 */
@@ -189,6 +208,34 @@ namespace nkentseu {
 				 *          mesure ne le donne pas gagnant partout : voir le banc de placement du harnais.
 				 */
 				bool quadricStart = false;
+				/**
+				 * @brief Donner un sommet à chaque NAPPE d'une case, et non un seul à toute la case.
+				 * @details Les zéros des arêtes d'une case se relient face par face (une face ambiguë se tranche par
+				 *          le décideur asymptotique, qui ne lit que ses quatre valeurs) : deux nappes séparées, comme
+				 *          les deux lèvres d'une fente ou les deux bords d'un coin de paupière plus fins qu'une case,
+				 *          ont chacune leur sommet, parti du point moyen de leurs zéros. Un seul sommet les collait :
+				 *          arêtes non variétés et faces retournées. Une case à une seule nappe (presque toutes) garde
+				 *          exactement le départ réglé ci-dessus. Vrai (le défaut).
+				 */
+				bool splitSheets = true;
+				/**
+				 * @brief Reprendre les sommets des faces retournées : ils reviennent dans leur case (voir le détail).
+				 * @details Après la détente, une face dont la normale va contre le gradient du champ en son centre
+				 *          fait repartir ses quatre sommets du point moyen des zéros de leur nappe, et descendre le
+				 *          gradient par pas de Newton bornés à LEUR case (jusqu'à quatre passes). Un sommet qui reste
+				 *          dans sa case garde chaque face tournée dans le bon sens autour de l'arête qui l'a fait naître ;
+				 *          la reprojection libre, elle, écrase plusieurs sommets sur un même pli (coin de paupière,
+				 *          bout de fente, bord d'une couche). Les autres sommets ne bougent pas. Vrai (le défaut).
+				 */
+				bool repairFlips = true;
+				/**
+				 * @brief Efface les grains isolés de la grille : un nœud dont le signe diffère de ses six voisins.
+				 * @details Une bulle plus petite que deux pas dans les trois directions est sous la résolution de la
+				 *          grille ; gardée, elle donne une composante de six faces écrasée en un point, repliées. Le
+				 *          nœud prend le signe de ses voisins. Une tige ou une feuille mince garde au moins un voisin
+				 *          de son signe et n'est pas touchée. Vrai (le défaut).
+				 */
+				bool dropIsolatedNodes = true;
 		};
 
 		/** @brief Le maillage d'un champ : des positions, des quads, une région par sommet. */
