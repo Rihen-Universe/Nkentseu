@@ -291,16 +291,16 @@ namespace nkentseu::converse {
 
 			/// (26/12/2026 soir, la voix française sur la carte) LE JOURNAL : chaque lancement s'y écrit, une ligne
 			/// datée (le service, la voie choisie et pourquoi, le résultat) ; un REPLI sur le processeur n'est donc
-			/// jamais silencieux. Chemin : SetJournal, sinon NK_SERVICES_JOURNAL | services.journal, sinon
+			/// jamais silencieux. Chemin : SetServiceLog, sinon NK_SERVICES_JOURNAL | services.journal, sinon
 			/// ~/.nkentseu/journal_services.txt. Contre-épreuve : mutation « journal-muet » (rien n'est écrit).
-			void SetJournal(const NkString &path) {
-				mJournal = path;
-				mJournalSet = true;
+			void SetServiceLog(const NkString &path) {
+				mServiceLog = path;
+				mServiceLogSet = true;
 			}
 
-			NkString JournalPath() const {
-				if (mJournalSet)
-					return mJournal;
+			NkString ServiceLogPath() const {
+				if (mServiceLogSet)
+					return mServiceLog;
 				const NkString s = localservicedetail::Setting("NK_SERVICES_JOURNAL", "services.journal");
 				if (!s.Empty())
 					return s;
@@ -413,7 +413,7 @@ namespace nkentseu::converse {
 							mOnCard = true;
 							if (sharing)
 								WriteDeclaration(mPid); // le pid connu : une déclaration morte se reconnaîtra
-							WriteJournal(mNote + " -> lancé sur la CARTE");
+							WriteServiceLog(mNote + " -> lancé sur la CARTE");
 							return true;
 						}
 						RemoveDeclaration(); // il n'a pas tenu : sa place est rendue
@@ -421,7 +421,7 @@ namespace nkentseu::converse {
 						// processeur.
 						if (mCommand.Empty() || Mutation("repli-mort")) {
 							error = cardError;
-							WriteJournal(mNote + " -> ÉCHEC sur la carte, aucun repli : " + cardError);
+							WriteServiceLog(mNote + " -> ÉCHEC sur la carte, aucun repli : " + cardError);
 							return false;
 						}
 						mNote = NkString("processeur : le service de la carte n'a pas tenu (") + cardError + ")";
@@ -435,23 +435,24 @@ namespace nkentseu::converse {
 					error = NkString(mNames.what) +
 							" : la carte n'a pas la place et aucune commande processeur n'est réglée (" +
 							mNames.commandEnv + ")";
-					WriteJournal(mNote + " -> ÉCHEC : " + error);
+					WriteServiceLog(mNote + " -> ÉCHEC : " + error);
 					return false;
 				}
 				mOnCard = false;
 				const bool launched = LaunchAndWait(mCommand, waitMs, error, false);
 				// Une commande carte existait et c'est le processeur qui part : c'est un REPLI, il se dit.
-				WriteJournal(NkString(mCardCommand.Empty() ? "" : "REPLI ") + mNote +
-							 (launched ? NkString(" -> lancé sur le PROCESSEUR") : NkString(" -> ÉCHEC : ") + error));
+				WriteServiceLog(
+					NkString(mCardCommand.Empty() ? "" : "REPLI ") + mNote +
+					(launched ? NkString(" -> lancé sur le PROCESSEUR") : NkString(" -> ÉCHEC : ") + error));
 				return launched;
 			}
 
 		private:
 			/// Une ligne datée au journal : « 2026-12-26 20:41:07 le service de voix : <ligne> ». Le dossier est créé.
-			void WriteJournal(const NkString &line) const {
+			void WriteServiceLog(const NkString &line) const {
 				if (Mutation("journal-muet"))
 					return;
-				const NkString path = JournalPath();
+				const NkString path = ServiceLogPath();
 				if (path.Empty())
 					return;
 				NkString::SizeType cut = NkString::npos;
@@ -481,8 +482,8 @@ namespace nkentseu::converse {
 			uint32 mPid = 0u;
 			bool mOnCard = false;
 			NkString mNote;
-			NkString mJournal; ///< le journal réglé par SetJournal (sinon : JournalPath)
-			bool mJournalSet = false;
+			NkString mServiceLog; ///< le journal réglé par SetServiceLog (sinon : ServiceLogPath)
+			bool mServiceLogSet = false;
 			NkString mShareDir;		  ///< le dossier de partage de la carte (vide : aucun)
 			NkString mDeclName;		  ///< le nom de la déclaration de ce service
 			uint32 mReserveMb = 600u; ///< ce que le système garde sur la carte (PROTOCOLE : Windows et marge)

@@ -69,12 +69,12 @@ namespace {
 	// NK_IA_FAUX_RESIDENT=1. Il répond à chaque ligne « NKR 1| écho de <la demande>, demande <k>, pid <p> » : le numéro
 	// de demande et le pid prouvent que c'est le MÊME processus qui répond deux fois. Aucun modèle, aucune carte.
 	// Il tourne avant tout le reste (initialisation statique) et sort sans jamais rendre la main au banc.
-	struct FakeResident {
-			FakeResident() {
+	struct NkFakeResident {
+			NkFakeResident() {
 				char v[4] = {};
 				// « 1 » : répond toujours ; « 2 » : meurt sans répondre à sa deuxième demande (un moteur arrêté par
 				// --inactif). (25/12/2026) « 3 » : meurt à sa deuxième demande avec le code 1 (tué ou
-				// planté pendant la demande) ; tests/test_resident_tue.cpp. Avant : `(v[0] != '1' && v[0] != '2')`.
+				// planté pendant la demande) ; tests/test_resident_killed.cpp. Avant : `(v[0] != '1' && v[0] != '2')`.
 				if (GetEnvironmentVariableA("NK_IA_FAUX_RESIDENT", v, sizeof(v)) == 0 ||
 					(v[0] != '1' && v[0] != '2' && v[0] != '3'))
 					return;

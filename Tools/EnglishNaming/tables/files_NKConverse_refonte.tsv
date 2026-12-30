@@ -1,0 +1,3 @@
+module	old_path	new_path	alias	scope	note
+NKConverse	Kernel/System/NKConverse/tests/test_demande_absente.cpp	Kernel/System/NKConverse/tests/test_missing_request.cpp		Kernel/System/NKConverse	demande_absente=missing_request
+NKConverse	Kernel/System/NKConverse/tests/test_resident_tue.cpp	Kernel/System/NKConverse/tests/test_resident_killed.cpp		Kernel/System/NKConverse	resident_tue=resident_killed

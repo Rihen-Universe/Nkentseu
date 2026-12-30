@@ -41,7 +41,7 @@
 // service), resident-relance (le moteur résident relancé à chaque demande), resident-sans-reprise (un moteur résident
 // mort sans répondre n'est pas relancé), resident-debut-de-ligne (« NKR » cherché en tête de ligne seulement) ; chacune
 // doit faire rougir tests/test_service.cpp. (25/12/2026) resident-tue-relance (un moteur TUÉ entre deux
-// demandes est relancé en silence au lieu d'une erreur nommée) : doit faire rougir tests/test_resident_tue.cpp.
+// demandes est relancé en silence au lieu d'une erreur nommée) : doit faire rougir tests/test_resident_killed.cpp.
 // -----------------------------------------------------------------------------
 
 /**

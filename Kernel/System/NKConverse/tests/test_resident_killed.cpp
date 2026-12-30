@@ -46,9 +46,9 @@ namespace {
 	}
 } // namespace
 
-TEST_CASE(NKConverseResidentTue, NamedErrorWithoutWaiting) {
+TEST_CASE(NKConverseResidentKilled, NamedErrorWithoutWaiting) {
 #if defined(_WIN32)
-	const NkString r = Join(NkDirectory::GetTempDirectory().ToString(), "nkconverse_resident_tue");
+	const NkString r = Join(NkDirectory::GetTempDirectory().ToString(), "nkconverse_resident_killed");
 	if (NkDirectory::Exists(r.CStr()))
 		NkDirectory::Delete(r.CStr(), true);
 	NkDirectory::CreateRecursive(Join(r, "u").CStr());

@@ -645,8 +645,8 @@ namespace nkentseu::converse {
 				NkString("cles d'IA : coffre non branche (ou dossier et coffre de banc incoherents), rien migre");
 			return b;
 		}
-		const char *cachee = nkentseu::env::GetEnvVar("NK_FENETRE_CACHEE");
-		if (cachee && NkString(cachee) == "1" && !NkAIIsVariableSet("NK_IA_DOSSIER")) {
+		const char *hiddenWindow = nkentseu::env::GetEnvVar("NK_FENETRE_CACHEE");
+		if (hiddenWindow && NkString(hiddenWindow) == "1" && !NkAIIsVariableSet("NK_IA_DOSSIER")) {
 			b.refused = true;
 			b.message = NkString("cles d'IA : banc sans dossier propre, les vraies cles ne bougent pas");
 			return b;
@@ -1767,7 +1767,7 @@ namespace nkentseu::converse {
 		 * sortent. Une ligne à la fois (NDJSON d'Ollama, SSE d'OpenAI et
 		 * d'Anthropic) ; une ligne coupée entre deux paquets attend la suite.
 		 */
-		struct Decoder {
+		struct NkProtocolDecoder {
 				NkProviderKind kind = NkProviderKind::NK_ProviderKind_Ollama;
 				NkString remaining;
 				NkString text;
@@ -2450,7 +2450,7 @@ namespace nkentseu::converse {
 		}
 		protocols::KeyHeaders(r, key, rq);
 		resp.sentBody = rq.body;
-		protocols::Decoder dec;
+		protocols::NkProtocolDecoder dec;
 		dec.kind = r.kind;
 		dec.onText = onText;
 		nkentseu::uint32 seenStatus = 0u;

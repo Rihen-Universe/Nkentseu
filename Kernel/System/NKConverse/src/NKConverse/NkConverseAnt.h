@@ -191,7 +191,7 @@ namespace nkentseu::converse {
 		 * @struct Connection
 		 * @brief L'état de « ant auth login » lancé sur un clic : 0 en cours, 1 fini, 2 échec, 3 rien.
 		 */
-		struct Connection {
+		struct NkAntConnectionState {
 				NkAtomicInt32 state{3};
 				threading::NkMutex lock;
 				NkString command, message;
@@ -203,8 +203,8 @@ namespace nkentseu::converse {
 		 * @brief L'état unique de la connexion en cours par « ant auth login ».
 		 * @return une référence vers l'instance unique.
 		 */
-		inline Connection &C() {
-			static Connection c;
+		inline NkAntConnectionState &C() {
+			static NkAntConnectionState c;
 			return c;
 		}
 	} // namespace antdetail
@@ -271,7 +271,7 @@ namespace nkentseu::converse {
 	 * @return true si la connexion est partie ou déjà en cours ; false si elle ne part pas.
 	 */
 	inline bool NkAntConnection(NkString &why) {
-		antdetail::Connection &c = antdetail::C();
+		antdetail::NkAntConnectionState &c = antdetail::C();
 		if (c.state.Load() == 0)
 			return true; // déjà en cours : la même page attend
 		NkString cmd;
@@ -290,7 +290,7 @@ namespace nkentseu::converse {
 		c.command = cmd + " auth login";
 		c.state.Store(0);
 		c.thread = new threading::NkThread([](void *) {
-			antdetail::Connection &k = antdetail::C();
+			antdetail::NkAntConnectionState &k = antdetail::C();
 			NkString output;
 			int32 code = -1;
 			NkLauncherEntry f = NkConverseAppLauncher();
@@ -316,7 +316,7 @@ namespace nkentseu::converse {
 	 * @return 0 en cours, 1 finie, 2 échec, 3 rien en cours. Une fin n'est rendue qu'une fois.
 	 */
 	inline uint8 NkAntProbeConnection(NkString &why) {
-		antdetail::Connection &c = antdetail::C();
+		antdetail::NkAntConnectionState &c = antdetail::C();
 		const int32 s = c.state.Load();
 		if (s == 1 || s == 2) {
 			{

@@ -1,0 +1,4 @@
+module	kind	old_name	new_name	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+# NKIa : refonte, phase 1 (les noms), 29/12/2026. Table privée, appliquée par nk_rename.py --table.
+NKIa	struct	(anonymous)::Engines	NkIaEngines	Kernel/System/NKConverse/Applications/NKIa/src/main.cpp	

@@ -169,12 +169,12 @@ namespace nkentseu::converse {
 				return mService.LaunchNote();
 			}
 
-			void SetJournal(const NkString &path) {
-				mService.SetJournal(path);
+			void SetServiceLog(const NkString &path) {
+				mService.SetServiceLog(path);
 			}
 
-			NkString JournalPath() const {
-				return mService.JournalPath();
+			NkString ServiceLogPath() const {
+				return mService.ServiceLogPath();
 			}
 
 			bool IsReady(NkString *error = nullptr, uint32 *status = nullptr) const {

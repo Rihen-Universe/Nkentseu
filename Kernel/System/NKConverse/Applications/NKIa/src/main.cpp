@@ -295,7 +295,7 @@ namespace {
 	}
 
 	/// Les moteurs de cette commande : l'essai SEUL (bancs), ou le relais d'Ollama puis la commande de nkinfer.
-	struct Engines {
+	struct NkIaEngines {
 			NkAITestEngine test;
 			NkAIOllamaEngine ollama;
 			NkAICommandEngine command;
@@ -318,13 +318,13 @@ namespace {
 		return TRUE;
 	}
 #else
-	void SurSignal(int) {
+	void OnSignal(int) {
 		gStop.Store(true);
 	}
 #endif
 
 	int Serve(int argc, char **argv) {
-		Engines mo;
+		NkIaEngines mo;
 		NkAIService svc;
 		const bool test = TestEngineRequested(argc, argv);
 		mo.Set(svc.engines, test);
@@ -356,8 +356,8 @@ namespace {
 #if defined(_WIN32)
 		SetConsoleCtrlHandler(OnCtrl, TRUE);
 #else
-		signal(SIGINT, SurSignal);
-		signal(SIGTERM, SurSignal);
+		signal(SIGINT, OnSignal);
+		signal(SIGTERM, OnSignal);
 #endif
 		const char *durationArg = Value(argc, argv, "--duree");
 		const double duration = durationArg ? atof(durationArg) : 0.0;
@@ -492,7 +492,7 @@ namespace {
 		}
 		// 2. LE REPLI : le magasin lu ici, le moteur appelé ici.
 		if (!done) {
-			Engines mo;
+			NkIaEngines mo;
 			NkVector<NkAIEngine *> ls;
 			mo.Set(ls, test);
 			NkVector<NkAIModel> ms;

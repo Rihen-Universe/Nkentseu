@@ -121,7 +121,7 @@ namespace nkentseu::converse {
 		 * @brief L'état partagé des outils : ceux que l'utilisateur a accordés, les remplacements des bancs, le
 		 *        compte des lancements.
 		 */
-		struct State {
+		struct NkCliToolState {
 				NkString granted[kMax];
 				int32 nGranted = 0;
 				NkString replacedId[kMax], replacedBy[kMax];
@@ -134,8 +134,8 @@ namespace nkentseu::converse {
 		 * @brief L'état unique des outils.
 		 * @return une référence vers l'instance unique.
 		 */
-		inline State &E() {
-			static State e;
+		inline NkCliToolState &E() {
+			static NkCliToolState e;
 			return e;
 		}
 
@@ -170,7 +170,7 @@ namespace nkentseu::converse {
 	 * @param id l'identifiant de l'outil.
 	 */
 	inline void NkCliToolGrant(const NkString &id) {
-		toolsdetail::State &e = toolsdetail::E();
+		toolsdetail::NkCliToolState &e = toolsdetail::E();
 		for (int32 i = 0; i < e.nGranted; ++i)
 			if (e.granted[i] == id)
 				return;
@@ -184,7 +184,7 @@ namespace nkentseu::converse {
 	 * @param id l'identifiant de l'outil.
 	 */
 	inline void NkCliToolRemove(const NkString &id) {
-		toolsdetail::State &e = toolsdetail::E();
+		toolsdetail::NkCliToolState &e = toolsdetail::E();
 		for (int32 i = 0; i < e.nGranted; ++i)
 			if (e.granted[i] == id) {
 				e.granted[i] = e.granted[--e.nGranted];
@@ -200,7 +200,7 @@ namespace nkentseu::converse {
 	 * @return true si l'outil a été accordé et pas retiré.
 	 */
 	inline bool NkCliToolGranted(const NkString &id) {
-		const toolsdetail::State &e = toolsdetail::E();
+		const toolsdetail::NkCliToolState &e = toolsdetail::E();
 		for (int32 i = 0; i < e.nGranted; ++i)
 			if (e.granted[i] == id)
 				return true;
@@ -223,7 +223,7 @@ namespace nkentseu::converse {
 	 * @param command le début de ligne complet, déjà entre guillemets (« "C:/.../NKCode.exe" --faux-outil-cli »).
 	 */
 	inline void NkCliToolReplace(const NkString &id, const NkString &command) {
-		toolsdetail::State &e = toolsdetail::E();
+		toolsdetail::NkCliToolState &e = toolsdetail::E();
 		for (int32 i = 0; i < e.nReplaced; ++i)
 			if (e.replacedId[i] == id) {
 				e.replacedBy[i] = command;
@@ -265,7 +265,7 @@ namespace nkentseu::converse {
 		 * @return l'exécutable, entre guillemets.
 		 */
 		inline NkString Executable(const NkCliTool &o) {
-			const State &e = E();
+			const NkCliToolState &e = E();
 			for (int32 i = 0; i < e.nReplaced; ++i)
 				if (e.replacedId[i] == o.id)
 					return e.replacedBy[i];
@@ -287,7 +287,7 @@ namespace nkentseu::converse {
 			const char *m = env::GetEnvVar("NK_CONVERSE_MUTATION");
 			if (m && NkString(m) == "banc-outil-reel")
 				return true;
-			const State &e = E();
+			const NkCliToolState &e = E();
 			for (int32 i = 0; i < e.nReplaced; ++i)
 				if (e.replacedId[i] == o.id)
 					return true;

@@ -351,7 +351,7 @@ TEST_CASE(NKConverseStore, DefaultIlyanaThenNothing) {
 	env::SetEnvVar("NK_IA_MODELE", "autre:latest");
 	ASSERT_TRUE(Equals(NkAIDefaultModel(ms), "autre:latest"));
 	// (25/12/2026) Un choix vers un modèle absent n'est plus remplacé en silence : il est RENDU, et
-	// `pourquoi` le refuse en le nommant (le banc complet : tests/test_demande_absente.cpp). Avant (19/12), on
+	// `pourquoi` le refuse en le nommant (le banc complet : tests/test_missing_request.cpp). Avant (19/12), on
 	// retombait sur le suivant, ce que ces deux lignes vérifiaient :
 	//   ASSERT_TRUE(Egal(NkIaModeleParDefaut(ms, &pourquoi), "ilyana:latest"));
 	//   ASSERT_TRUE(Contient(pourquoi, "introuvable"));

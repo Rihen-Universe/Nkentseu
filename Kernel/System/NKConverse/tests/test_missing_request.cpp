@@ -12,7 +12,7 @@
 //      nom ; le défaut du magasin (ilyana:latest, priorité 100) NE CHANGE PAS ;
 //   2. demandée et absente (disque débranché, nom faux), elle est REFUSÉE EN LA NOMMANT ; aucun outil ne prend un
 //      autre modèle à sa place sans le dire.
-// Tout se passe dans un dossier temporaire (nkconverse_demande_absente_*) ; réseau 127.0.0.1 seulement ; AUCUN modèle
+// Tout se passe dans un dossier temporaire (nkconverse_missing_request_*) ; réseau 127.0.0.1 seulement ; AUCUN modèle
 // chargé : le moteur d'essai répond une phrase fixe.
 //
 // CONTRE-ÉPREUVE : NK_IA_MAGASIN_MUTATION=demande-absente-repli (l'ancien repli muet sur le défaut suivant) doit
@@ -36,7 +36,7 @@ namespace {
 
 	NkString Prepare(const char *name) {
 		const NkString r =
-			Join(NkDirectory::GetTempDirectory().ToString(), (NkString("nkconverse_demande_absente_") + name).CStr());
+			Join(NkDirectory::GetTempDirectory().ToString(), (NkString("nkconverse_missing_request_") + name).CStr());
 		if (NkDirectory::Exists(r.CStr()))
 			NkDirectory::Delete(r.CStr(), true);
 		NkDirectory::CreateRecursive(Join(r, "u").CStr());
@@ -115,7 +115,7 @@ namespace {
 } // namespace
 
 // ── 1. Demandée et absente : rendue sous son nom, refusée en la nommant, jamais remplacée ──────────────────────────
-TEST_CASE(NKConverseDemandeAbsente, MissingRequestIsNamed) {
+TEST_CASE(NKConverseMissingRequest, MissingRequestIsNamed) {
 	const NkString r = Prepare("nommee");
 	NkString v3File;
 	ASSERT_TRUE(Declare(r, "nemotron-bolt:e4b", "gguf", 0, ""));
@@ -176,7 +176,7 @@ TEST_CASE(NKConverseDemandeAbsente, MissingRequestIsNamed) {
 }
 
 // ── 2. Le service de nos modèles : v3 servie sous son nom une fois déclarée ; un nom absent refusé EN LE NOMMANT ─────
-TEST_CASE(NKConverseDemandeAbsente, ServiceNamesTheModel) {
+TEST_CASE(NKConverseMissingRequest, ServiceNamesTheModel) {
 	const NkString r = Prepare("service");
 	ASSERT_TRUE(Declare(r, "nemotron-bolt:e4b", "gguf", 0, ""));
 	ASSERT_TRUE(Declare(r, "ilyana", "adaptateur", 100, "nemotron-bolt:e4b"));

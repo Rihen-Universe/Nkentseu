@@ -108,7 +108,7 @@ namespace {
 
 	/// LE FAUX SERVICE : /health, /inference (multipart), /stop. Il refuse comme le vrai : un fichier qui ne commence
 	/// pas par RIFF....WAVE (400, « failed to read audio data »), un formulaire sans champ « file » (400).
-	class FakeEars {
+	class NkFakeEars {
 		public:
 			/// Deux segments, comme le vrai service les rend (un par ligne, chacun précédé d'une espace).
 			NkString reply = NkString(" Bonjour Ilyana,\n lance la construction.\n");
@@ -119,7 +119,7 @@ namespace {
 			NkString
 				speechHeaders; ///< (voix française) en-têtes ajoutés à la réponse, « X-Voix: nina\r\n » par exemple
 
-			~FakeEars() {
+			~NkFakeEars() {
 				Stop();
 			}
 
@@ -374,7 +374,7 @@ namespace {
 	/// rejoué TOUT le banc, y compris le cas qui le lance : des dizaines d'enfants (tous arrêtés, par leur chemin, le
 	/// mien). Ici : Win32 et Winsock seuls, sans allocation (l'ordre des initialisations statiques n'est pas garanti),
 	/// comme le faux moteur résident de test_service.cpp.
-	struct FakeChildRaw {
+	struct NkFakeChildRaw {
 			static unsigned Digits(const char *s) {
 				unsigned v = 0u;
 				for (; *s >= '0' && *s <= '9'; ++s)
@@ -445,7 +445,7 @@ namespace {
 				(void)send(c, body, len, 0);
 			}
 
-			FakeChildRaw() {
+			NkFakeChildRaw() {
 				char v[32] = {};
 				if (GetEnvironmentVariableA("NK_TRANSCRIPTION_FAKE_CHILD", v, sizeof(v)) == 0 || v[0] == 0)
 					return;
@@ -539,14 +539,14 @@ namespace {
 			}
 	};
 
-	FakeChildRaw sFakeChild;
+	NkFakeChildRaw sFakeChild;
 #endif
 
 	/// (26/12/2026, 14 h) UN CLIENT DE BANC EST HERMÉTIQUE : ni commande de la carte, ni dossier de partage venus de
 	/// l'environnement. Le banc entier tourne aussi pendant une mesure (« --filter= » est ignoré) qui, elle, règle
 	/// NK_TRANSCRIPTION_COMMAND_CARD : sans cela, un cas d'erreur pouvait LANCER le vrai service de la carte.
 	/// (voix française) Le journal des lancements d'un client de banc : dans le dossier du banc.
-	NkString BenchJournal() {
+	NkString BenchServiceLog() {
 		return Join(WorkDir(), "journal_services.txt");
 	}
 
@@ -554,10 +554,10 @@ namespace {
 		c.SetCardCommand(NkString(), 0u);
 		c.SetCardSharing(NkString());
 		c.SetCardMargin(1000u);
-		c.SetJournal(BenchJournal()); // jamais le journal de la machine
+		c.SetServiceLog(BenchServiceLog()); // jamais le journal de la machine
 	}
 
-	NkTranscriptionClient ClientFor(const FakeEars &ears) {
+	NkTranscriptionClient ClientFor(const NkFakeEars &ears) {
 		NkTranscriptionClient c;
 		Hermetic(c);
 		c.SetAddress(ears.Address());
@@ -602,7 +602,7 @@ TEST_CASE(NKConverseTranscription, WavInspect) {
 
 // ── Ce qui part, ce qui revient ─────────────────────────────────────────────
 TEST_CASE(NKConverseTranscription, SendsExactBytesAndReturnsRawText) {
-	FakeEars ears;
+	NkFakeEars ears;
 	ASSERT_TRUE(ears.Start(39480u));
 	const NkTranscriptionClient c = ClientFor(ears);
 	const NkVector<nk_uint8> w = MakeWav(16000u, 1.25);
@@ -635,7 +635,7 @@ TEST_CASE(NKConverseTranscription, SendsExactBytesAndReturnsRawText) {
 
 // ── Les refus, NOMMÉS, jamais un texte ──────────────────────────────────────
 TEST_CASE(NKConverseTranscription, NamedErrorsNeverText) {
-	FakeEars ears;
+	NkFakeEars ears;
 	ASSERT_TRUE(ears.Start(39480u));
 	const NkTranscriptionClient c = ClientFor(ears);
 	NkTranscriptionRequest rq;
@@ -719,13 +719,13 @@ TEST_CASE(NKConverseTranscription, EnsureRunningLaunchesDetachedService) {
 	// Un port libre : celui qu'un faux service vient de rendre.
 	uint16 port = 0u;
 	{
-		FakeEars probe;
+		NkFakeEars probe;
 		ASSERT_TRUE(probe.Listen(39540u));
 		port = probe.Port();
 	}
 	char exe[MAX_PATH] = {0};
 	ASSERT_TRUE(GetModuleFileNameA(nullptr, exe, MAX_PATH) > 0);
-	const NkString command = NkString("\"") + exe + "\""; // l'enfant : voir FakeChildRaw (initialisation statique)
+	const NkString command = NkString("\"") + exe + "\""; // l'enfant : voir NkFakeChildRaw (initialisation statique)
 
 	// Un service qui meurt aussitôt : erreur nommée, sans attendre le délai entier.
 	env::SetEnvVar("NK_TRANSCRIPTION_FAKE_CHILD", "bad");
@@ -806,7 +806,7 @@ namespace {
 TEST_CASE(NKConverseTranscription, CardFirstThenProcessorFallback) {
 	uint16 port = 0u;
 	{
-		FakeEars probe;
+		NkFakeEars probe;
 		ASSERT_TRUE(probe.Listen(39600u));
 		port = probe.Port();
 	}
@@ -819,8 +819,8 @@ TEST_CASE(NKConverseTranscription, CardFirstThenProcessorFallback) {
 	env::SetEnvVar("NK_TRANSCRIPTION_FAKE_CHILD", NkString::Format("%u", static_cast<unsigned>(port)).CStr());
 	const NkVector<nk_uint8> w = MakeWav(16000u, 0.3);
 	NkTranscriptionRequest rq;
-	if (NkFile::Exists(BenchJournal().CStr()))
-		(void)NkFile::Delete(BenchJournal().CStr()); // le journal de CE cas seul
+	if (NkFile::Exists(BenchServiceLog().CStr()))
+		(void)NkFile::Delete(BenchServiceLog().CStr()); // le journal de CE cas seul
 
 	// 1. La carte a la place : le service part sur la carte.
 	env::SetEnvVar("NK_CARD_FREE_MB", "6000");
@@ -898,21 +898,21 @@ TEST_CASE(NKConverseTranscription, CardFirstThenProcessorFallback) {
 
 	// (voix française) LE REPLI N'EST JAMAIS SILENCIEUX : chaque lancement laisse sa ligne au journal ; les deux replis
 	// (carte pleine, carte morte) commencent par « REPLI », le lancement sur la carte et l'échec n'en sont pas.
-	ASSERT_TRUE(a.JournalPath() == BenchJournal());
-	const NkString journal =
-		NkFile::Exists(BenchJournal().CStr()) ? NkFile::ReadAllText(BenchJournal().CStr()) : NkString();
+	ASSERT_TRUE(a.ServiceLogPath() == BenchServiceLog());
+	const NkString serviceLog =
+		NkFile::Exists(BenchServiceLog().CStr()) ? NkFile::ReadAllText(BenchServiceLog().CStr()) : NkString();
 	uint32 fallbacks = 0u, lines = 0u;
-	for (NkString::SizeType p = journal.Find("REPLI "); p != NkString::npos; p = journal.Find("REPLI ", p + 1u))
+	for (NkString::SizeType p = serviceLog.Find("REPLI "); p != NkString::npos; p = serviceLog.Find("REPLI ", p + 1u))
 		++fallbacks;
-	for (NkString::SizeType i = 0; i < journal.Length(); ++i)
-		if (journal[i] == '\n')
+	for (NkString::SizeType i = 0; i < serviceLog.Length(); ++i)
+		if (serviceLog[i] == '\n')
 			++lines;
 	ASSERT_EQUAL(4u, lines);
 	ASSERT_EQUAL(2u, fallbacks);
-	ASSERT_TRUE(journal.Find("REPLI processeur : carte pleine (500 Mo libres pour 1800)") != NkString::npos);
-	ASSERT_TRUE(journal.Find("REPLI processeur : le service de la carte n'a pas tenu") != NkString::npos);
-	ASSERT_TRUE(journal.Find("-> lancé sur la CARTE") != NkString::npos);
-	ASSERT_TRUE(journal.Find("aucune commande processeur") != NkString::npos);
+	ASSERT_TRUE(serviceLog.Find("REPLI processeur : carte pleine (500 Mo libres pour 1800)") != NkString::npos);
+	ASSERT_TRUE(serviceLog.Find("REPLI processeur : le service de la carte n'a pas tenu") != NkString::npos);
+	ASSERT_TRUE(serviceLog.Find("-> lancé sur la CARTE") != NkString::npos);
+	ASSERT_TRUE(serviceLog.Find("aucune commande processeur") != NkString::npos);
 }
 
 // ── LA PLACE SE COMPTE SUR LES PICS DÉCLARÉS (26/12/2026, après l'incident de 13:45) ──────────────────────────
@@ -921,7 +921,7 @@ TEST_CASE(NKConverseTranscription, CardFirstThenProcessorFallback) {
 TEST_CASE(NKConverseTranscription, CardSharingCountsDeclaredPeaks) {
 	uint16 port = 0u;
 	{
-		FakeEars probe;
+		NkFakeEars probe;
 		ASSERT_TRUE(probe.Listen(39700u));
 		port = probe.Port();
 	}
@@ -1027,7 +1027,7 @@ TEST_CASE(NKConverseTranscription, CardSharingCountsDeclaredPeaks) {
 
 // ── LA VOIX (lot 2) : le texte part tel quel, le WAV revient vérifié ──────────────────────────────────────────
 TEST_CASE(NKConverseTranscription, SpeechReturnsCheckedWav) {
-	FakeEars fake;
+	NkFakeEars fake;
 	const NkVector<nk_uint8> w = MakeWav(24000u, 0.75);
 	fake.speechWav = NkString(reinterpret_cast<const char *>(w.Data()), static_cast<NkString::SizeType>(w.Size()));
 	ASSERT_TRUE(fake.Start(39660u));
@@ -1072,7 +1072,7 @@ TEST_CASE(NKConverseTranscription, SpeechReturnsCheckedWav) {
 // les rend pas (l'ancien) laisse les deux vides, jamais « nina » par défaut. Contre-épreuve :
 // NK_SPEECH_MUTATION=voix-ignoree.
 TEST_CASE(NKConverseTranscription, SpeechReportsVoiceAndEngine) {
-	FakeEars fake;
+	NkFakeEars fake;
 	const NkVector<nk_uint8> w = MakeWav(24000u, 0.5);
 	fake.speechWav = NkString(reinterpret_cast<const char *>(w.Data()), static_cast<NkString::SizeType>(w.Size()));
 	fake.speechHeaders = NkString("x-VOIX: nina\r\nX-Moteur: libra\r\n");
@@ -1099,7 +1099,7 @@ TEST_CASE(NKConverseTranscription, SpeechReportsVoiceAndEngine) {
 }
 
 TEST_CASE(NKConverseTranscription, SpeechNamedErrorsNeverSound) {
-	FakeEars fake;
+	NkFakeEars fake;
 	const NkVector<nk_uint8> w = MakeWav(24000u, 0.2);
 	fake.speechWav = NkString(reinterpret_cast<const char *>(w.Data()), static_cast<NkString::SizeType>(w.Size()));
 	ASSERT_TRUE(fake.Start(39660u));

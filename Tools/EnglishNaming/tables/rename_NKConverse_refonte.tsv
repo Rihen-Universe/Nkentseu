@@ -1,0 +1,21 @@
+module	kind	old_name	new_name	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+# NKConverse : refonte, phase 1 (les noms), 29/12/2026. Table privée, appliquée par nk_rename.py --table.
+NKConverse	function	(anonymous)::BenchJournal	BenchServiceLog	Kernel/System/NKConverse	
+NKConverse	struct	(anonymous)::FakeChildRaw	NkFakeChildRaw	Kernel/System/NKConverse	
+NKConverse	class	(anonymous)::FakeEars	NkFakeEars	Kernel/System/NKConverse	
+NKConverse	struct	(anonymous)::FakeResident	NkFakeResident	Kernel/System/NKConverse	
+NKConverse	local	NKConverseTranscriptionCardFirstThenProcessorFallbackTestCase::Run()::journal	serviceLog	Kernel/System/NKConverse	
+NKConverse	local	nkentseu::converse::NkAIMigrateKeysToVault()::cachee	hiddenWindow	Kernel/System/NKConverse	
+NKConverse	method	nkentseu::converse::NkLocalService::JournalPath	ServiceLogPath	Kernel/System/NKConverse	
+NKConverse	method	nkentseu::converse::NkLocalService::SetJournal	SetServiceLog	Kernel/System/NKConverse	
+NKConverse	method	nkentseu::converse::NkLocalService::WriteJournal	WriteServiceLog	Kernel/System/NKConverse	
+NKConverse	field	nkentseu::converse::NkLocalService::mJournal	mServiceLog	Kernel/System/NKConverse	
+NKConverse	field	nkentseu::converse::NkLocalService::mJournalSet	mServiceLogSet	Kernel/System/NKConverse	
+NKConverse	method	nkentseu::converse::NkSpeechClient::JournalPath	ServiceLogPath	Kernel/System/NKConverse	
+NKConverse	method	nkentseu::converse::NkSpeechClient::SetJournal	SetServiceLog	Kernel/System/NKConverse	
+NKConverse	method	nkentseu::converse::NkTranscriptionClient::JournalPath	ServiceLogPath	Kernel/System/NKConverse	
+NKConverse	method	nkentseu::converse::NkTranscriptionClient::SetJournal	SetServiceLog	Kernel/System/NKConverse	
+NKConverse	struct	nkentseu::converse::antdetail::Connection	NkAntConnectionState	Kernel/System/NKConverse	
+NKConverse	struct	nkentseu::converse::protocols::Decoder	NkProtocolDecoder	Kernel/System/NKConverse	
+NKConverse	struct	nkentseu::converse::toolsdetail::State	NkCliToolState	Kernel/System/NKConverse	
