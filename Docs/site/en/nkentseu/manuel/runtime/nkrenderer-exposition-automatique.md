@@ -8,7 +8,7 @@ cles: nkrenderer nkpostconfig automatic exposure autoexposure luminance adaptati
 
 ## What the pass does
 
-The `PP_AutoExposure` pass (`NKRenderer/Tools/PostProcess/NkPostProcessStack.cpp`, `RunAutoExposure`) reads 256 points
+The `PP_AutoExposure` pass (`NKRenderer/Tools/PostProcess/NkPostProcessExposure.cpp`, `RunAutoExposure`) reads 256 points
 of the HDR image, weighted towards the centre, and derives the logarithmic mean luminance. It writes it into a 1 x 1
 target. Two targets take turns from one frame to the next: one is written, the other is read and holds the previous
 frame's value. The value moves towards the measurement the way the eye adapts: each frame it covers the share
