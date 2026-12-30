@@ -44,10 +44,13 @@ namespace nkentseu {
 	 */
 	class NkEmscriptenCameraBackend : public NkICameraBackend {
 		public:
+			/// @brief Construit le dorsal et s'inscrit comme instance courante, celle que les rappels du navigateur
+			///        retrouvent.
 			NkEmscriptenCameraBackend() {
 				sInstance = this;
 			}
 
+			/// @brief Ferme la caméra (appelle Shutdown) et se retire de l'instance courante si c'était lui.
 			~NkEmscriptenCameraBackend() override {
 				Shutdown();
 				if (sInstance == this)
@@ -55,6 +58,8 @@ namespace nkentseu {
 			}
 
 			// -- Cycle de vie ----------------------------------------------------------
+			/// @brief Prépare le dorsal (bibliothèques et services de la plateforme) (dorsal navigateur).
+			/// @copydetails NkICameraBackend::Init
 			bool Init() override {
 				mLastError.Clear();
 #ifdef __EMSCRIPTEN__
@@ -70,11 +75,15 @@ namespace nkentseu {
 #endif
 			}
 
+			/// @brief Libère tout ce que le dorsal a pris ; la caméra est fermée (dorsal navigateur).
+			/// @copydetails NkICameraBackend::Shutdown
 			void Shutdown() override {
 				StopStreaming();
 			}
 
 			// -- Énumération -----------------------------------------------------------
+			/// @brief Liste toutes les caméras disponibles (dorsal navigateur).
+			/// @copydetails NkICameraBackend::EnumerateDevices
 			NkVector<NkCameraDevice> EnumerateDevices() override {
 				NkVector<NkCameraDevice> list;
 #ifdef __EMSCRIPTEN__
@@ -87,7 +96,7 @@ namespace nkentseu {
 					d.name = NkString(buf);
 					d.id = d.name;
 					// Modes par défaut : VGA / HD / FHD (JS ne révèle pas les modes
-					// tant que getUserMedia n'a pas négocié — c'est une limite Web).
+					// tant que getUserMedia n'a pas négocié : c'est une limite Web).
 					NkCameraDevice::Mode mVGA{640, 480, 30, NkPixelFormat::NK_PixelFormat_RGBA8};
 					NkCameraDevice::Mode mHD{1280, 720, 30, NkPixelFormat::NK_PixelFormat_RGBA8};
 					NkCameraDevice::Mode mFHD{1920, 1080, 30, NkPixelFormat::NK_PixelFormat_RGBA8};
@@ -100,11 +109,15 @@ namespace nkentseu {
 				return list;
 			}
 
+			/// @brief Callback hot-plug (brancher/débrancher une webcam USB) (dorsal navigateur).
+			/// @copydetails NkICameraBackend::SetHotPlugCallback
 			void SetHotPlugCallback(NkCameraHotPlugCallback cb) override {
 				mHotPlug = traits::NkMove(cb);
 			}
 
 			// -- Streaming -------------------------------------------------------------
+			/// @brief Ouvre la caméra choisie par `config.deviceIndex` et démarre le flux d'images (dorsal navigateur).
+			/// @copydetails NkICameraBackend::StartStreaming
 			bool StartStreaming(const NkCameraConfig &configIn) override {
 				NkCameraConfig cfg = configIn;
 				cfg.Resolve();
@@ -133,6 +146,8 @@ namespace nkentseu {
 #endif
 			}
 
+			/// @brief Arrête le flux et ferme la caméra (dorsal navigateur).
+			/// @copydetails NkICameraBackend::StopStreaming
 			void StopStreaming() override {
 #ifdef __EMSCRIPTEN__
 				EmJsStop();
@@ -142,14 +157,20 @@ namespace nkentseu {
 				mHasFrame = false;
 			}
 
+			/// @brief L'état courant de la caméra (dorsal navigateur).
+			/// @copydetails NkICameraBackend::GetState
 			NkCameraState GetState() const override {
 				return mState;
 			}
 
+			/// @brief Pose la fonction appelée pour chaque image livrée (dorsal navigateur).
+			/// @copydetails NkICameraBackend::SetFrameCallback
 			void SetFrameCallback(NkFrameCallback cb) override {
 				mFrameCb = traits::NkMove(cb);
 			}
 
+			/// @brief Copie la dernière image reçue (dorsal navigateur).
+			/// @copydetails NkICameraBackend::GetLastFrame
 			bool GetLastFrame(NkCameraFrame &out) override {
 				threading::NkScopedLock<threading::NkMutex> lk(mMutex);
 				if (!mHasFrame)
@@ -159,6 +180,8 @@ namespace nkentseu {
 			}
 
 			// -- Photo / vidéo ---------------------------------------------------------
+			/// @brief Prend une photo (dorsal navigateur).
+			/// @copydetails NkICameraBackend::CapturePhoto
 			bool CapturePhoto(NkPhotoCaptureResult &out) override {
 				threading::NkScopedLock<threading::NkMutex> lk(mMutex);
 				if (!mHasFrame) {
@@ -171,46 +194,64 @@ namespace nkentseu {
 				return true;
 			}
 
+			/// @brief Prend une photo et l'écrit dans un fichier (dorsal navigateur).
+			/// @copydetails NkICameraBackend::CapturePhotoToFile
 			bool CapturePhotoToFile(const NkString &) override {
 				mLastError = "Emscripten ne supporte pas l'ecriture fichier directe — "
 							 "utiliser SaveFrameToFile + FS.syncfs ou download.";
 				return false;
 			}
 
-			// Pas de recording vidéo natif Web (MediaRecorder API hors scope ici).
-			// L'appelant utilisera NkCameraSystem en mode NK_Mode_Image_Sequence_Only si besoin.
+			/// @brief Pas de recording vidéo natif Web (MediaRecorder API hors scope ici).
+			/// L'appelant utilisera NkCameraSystem en mode NK_Mode_Image_Sequence_Only si besoin.
 			bool StartVideoRecord(const NkVideoRecordConfig &) override {
 				return false;
 			}
 
+			/// @brief Arrête l'enregistrement et termine le fichier (dorsal navigateur).
+			/// @copydetails NkICameraBackend::StopVideoRecord
 			void StopVideoRecord() override {
 			}
 
+			/// @brief Dit si un enregistrement est en cours (dorsal navigateur).
+			/// @copydetails NkICameraBackend::IsRecording
 			bool IsRecording() const override {
 				return false;
 			}
 
+			/// @brief La durée de l'enregistrement en cours (dorsal navigateur).
+			/// @copydetails NkICameraBackend::GetRecordingDurationSeconds
 			float GetRecordingDurationSeconds() const override {
 				return 0.f;
 			}
 
 			// -- Info session ----------------------------------------------------------
+			/// @brief La largeur des images du flux ouvert (dorsal navigateur).
+			/// @copydetails NkICameraBackend::GetWidth
 			uint32 GetWidth() const override {
 				return mWidth;
 			}
 
+			/// @brief La hauteur des images du flux ouvert (dorsal navigateur).
+			/// @copydetails NkICameraBackend::GetHeight
 			uint32 GetHeight() const override {
 				return mHeight;
 			}
 
+			/// @brief La cadence du flux ouvert (dorsal navigateur).
+			/// @copydetails NkICameraBackend::GetFPS
 			uint32 GetFPS() const override {
 				return mFps;
 			}
 
+			/// @brief Le format des pixels livrés par le flux ouvert (dorsal navigateur).
+			/// @copydetails NkICameraBackend::GetFormat
 			NkPixelFormat GetFormat() const override {
 				return NkPixelFormat::NK_PixelFormat_RGBA8;
 			}
 
+			/// @brief La cause du dernier échec, en clair (dorsal navigateur).
+			/// @copydetails NkICameraBackend::GetLastError
 			NkString GetLastError() const override {
 				return mLastError;
 			}
@@ -238,7 +279,7 @@ namespace nkentseu {
 						return;
 					f.data.Resize((uint32)need);
 					// À FAIRE (Emscripten) : std::memcpy -> memory::NkCopy (NKMemory/NkFunction.h), sans en-tête
-					// <cstring> ici, l'analyse échoue ; à corriger et éprouver sous emcc (25/12, corr-nkcamera, non
+					// <cstring> ici, l'analyse échoue ; à corriger et éprouver sous emcc (25/12, non
 					// éprouvable sous Windows).
 					std::memcpy(f.data.Data(), mFrameBuffer.Data(), need);
 					f.frameIndex = ++mFrameCounter;
@@ -249,6 +290,7 @@ namespace nkentseu {
 					mFrameCb(f);
 			}
 
+			/// @brief Instance courante, retrouvée par les rappels du navigateur ; nullptr si aucune.
 			static NkEmscriptenCameraBackend *sInstance;
 
 		private:
@@ -421,8 +463,8 @@ namespace nkentseu {
 		nkentseu_emcam_stop();
 	}
 
-	// Export C appelé par le pump setInterval JS. Doit être visible à l'édition
-	// de lien via EMSCRIPTEN_KEEPALIVE.
+	/// @brief Export C appelé par le pump setInterval JS. Doit être visible à l'édition
+	/// de lien via EMSCRIPTEN_KEEPALIVE.
 	extern "C" EMSCRIPTEN_KEEPALIVE void nkentseu_emcam_on_frame(int w, int h, unsigned int tsLow,
 																 unsigned int tsHigh) {
 		if (!NkEmscriptenCameraBackend::sInstance)

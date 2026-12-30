@@ -405,7 +405,7 @@ namespace nkentseu {
 	}
 
 	// ---------------------------------------------------------------------------
-	// GetOrientation — CMMotionManager (yaw, pitch, roll réels via gyro+accel+magneto)
+	// GetOrientation : CMMotionManager (yaw, pitch, roll réels via gyro+accel+magneto)
 	// ---------------------------------------------------------------------------
 	bool NkUIKitCameraBackend::GetOrientation(NkCameraOrientation &out) {
 		auto *p = (UIKitPrivate *)mPriv;

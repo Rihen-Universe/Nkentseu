@@ -46,7 +46,7 @@
 #include <sys/wait.h> // waitpid : attendre ffmpeg
 #include <string.h>	  // strerror seulement : pas d'équivalent maison pour l'instant
 
-// (25/12, corr-nkcamera) La bibliothèque standard retirée : snprintf -> NkSnprintf, tolower -> NkToLowerInPlace,
+// (25/12) La bibliothèque standard retirée : snprintf -> NkSnprintf, tolower -> NkToLowerInPlace,
 // strstr -> NkString::Contains, strncmp -> NkString::StartsWith, fopen/fwrite -> NkFile::WriteAllBytes, memcpy ->
 // memory::NkCopy, size_t -> usize, popen/fgets/system/signal -> le petit lanceur POSIX de ffmpeg plus bas (tube, fork,
 // execl, waitpid). Anciens en-têtes : #include <cstring> #include <cstdio> #include <cmath> #include <csignal> #include
@@ -60,8 +60,8 @@ namespace nkentseu {
 	 * @ingroup CameraBackends
 	 */
 	struct NkV4L2Buf {
-			void *start = nullptr;
-			size_t length = 0;
+			void *start = nullptr; ///< Adresse du tampon projeté ; nullptr s'il ne l'est pas.
+			size_t length = 0; ///< Longueur du tampon, en octets.
 	};
 
 	/**
@@ -74,23 +74,31 @@ namespace nkentseu {
 			friend struct NkLinuxCameraBackendBench;
 
 		public:
+			/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 			NkLinuxCameraBackend() = default;
 
+			/// @brief Ferme la caméra et libère le dorsal (appelle Shutdown).
 			~NkLinuxCameraBackend() override {
 				Shutdown();
 			}
 
+			/// @brief Prépare le dorsal (bibliothèques et services de la plateforme) (dorsal Linux).
+			/// @copydetails NkICameraBackend::Init
 			bool Init() override {
 				return true;
 			}
 
+			/// @brief Libère tout ce que le dorsal a pris ; la caméra est fermée (dorsal Linux).
+			/// @copydetails NkICameraBackend::Shutdown
 			void Shutdown() override {
 				StopStreaming();
 			}
 
 			// ------------------------------------------------------------------
-			// Énumération — scanne /dev/video*
+			// Énumération : scanne /dev/video*
 			// ------------------------------------------------------------------
+			/// @brief Liste toutes les caméras disponibles (dorsal Linux).
+			/// @copydetails NkICameraBackend::EnumerateDevices
 			NkVector<NkCameraDevice> EnumerateDevices() override {
 				NkVector<NkCameraDevice> result;
 				NkVector<NkString> paths;
@@ -99,7 +107,7 @@ namespace nkentseu {
 					return result;
 				struct dirent *ent;
 				while ((ent = readdir(dir)))
-					// if (strncmp(ent->d_name, "video", 5) == 0) {   (avant corr-nkcamera)
+					// if (strncmp(ent->d_name, "video", 5) == 0) {   (avant la correction du 25/12/2026)
 					if (NkString(ent->d_name).StartsWith("video")) {
 						NkString p = "/dev/";
 						p += ent->d_name;
@@ -155,6 +163,8 @@ namespace nkentseu {
 				return result;
 			}
 
+			/// @brief Callback hot-plug (brancher/débrancher une webcam USB) (dorsal Linux).
+			/// @copydetails NkICameraBackend::SetHotPlugCallback
 			void SetHotPlugCallback(NkCameraHotPlugCallback cb) override {
 				mHotPlugCb = traits::NkMove(cb);
 			}
@@ -162,6 +172,8 @@ namespace nkentseu {
 			// ------------------------------------------------------------------
 			// StartStreaming
 			// ------------------------------------------------------------------
+			/// @brief Ouvre la caméra choisie par `config.deviceIndex` et démarre le flux d'images (dorsal Linux).
+			/// @copydetails NkICameraBackend::StartStreaming
 			bool StartStreaming(const NkCameraConfig &config) override {
 				mLastError.Clear();
 				if (mFd >= 0)
@@ -264,6 +276,8 @@ namespace nkentseu {
 				return true;
 			}
 
+			/// @brief Arrête le flux et ferme la caméra (dorsal Linux).
+			/// @copydetails NkICameraBackend::StopStreaming
 			void StopStreaming() override {
 				mRunning = false;
 				if (mCaptureThread.Joinable())
@@ -282,14 +296,20 @@ namespace nkentseu {
 				mState = NkCameraState::NK_CameraState_Closed;
 			}
 
+			/// @brief L'état courant de la caméra (dorsal Linux).
+			/// @copydetails NkICameraBackend::GetState
 			NkCameraState GetState() const override {
 				return mState;
 			}
 
+			/// @brief Pose la fonction appelée pour chaque image livrée (dorsal Linux).
+			/// @copydetails NkICameraBackend::SetFrameCallback
 			void SetFrameCallback(NkFrameCallback cb) override {
 				mFrameCb = traits::NkMove(cb);
 			}
 
+			/// @brief Copie la dernière image reçue (dorsal Linux).
+			/// @copydetails NkICameraBackend::GetLastFrame
 			bool GetLastFrame(NkCameraFrame &out) override {
 				threading::NkScopedLock<threading::NkMutex> lk(mMutex);
 				if (!mHasFrame)
@@ -301,6 +321,8 @@ namespace nkentseu {
 			// ------------------------------------------------------------------
 			// Photo
 			// ------------------------------------------------------------------
+			/// @brief Prend une photo (dorsal Linux).
+			/// @copydetails NkICameraBackend::CapturePhoto
 			bool CapturePhoto(NkPhotoCaptureResult &res) override {
 				threading::NkScopedLock<threading::NkMutex> lk(mMutex);
 				if (!mHasFrame) {
@@ -312,6 +334,8 @@ namespace nkentseu {
 				return true;
 			}
 
+			/// @brief Prend une photo et l'écrit dans un fichier (dorsal Linux).
+			/// @copydetails NkICameraBackend::CapturePhotoToFile
 			bool CapturePhotoToFile(const NkString &path) override {
 				NkPhotoCaptureResult r;
 				if (!CapturePhoto(r))
@@ -350,7 +374,7 @@ namespace nkentseu {
 					else
 						out += ".ppm";
 				}
-				// Avant corr-nkcamera (la bibliothèque C ; l'échec d'écriture n'était pas vu) :
+				// Avant la correction du 25/12/2026 (la bibliothèque C ; l'échec d'écriture n'était pas vu) :
 				// FILE *fp = fopen(out.CStr(), "wb");
 				// if (!fp)
 				// 	return false;
@@ -362,11 +386,13 @@ namespace nkentseu {
 			}
 
 			// ------------------------------------------------------------------
-			// Vidéo — ffmpeg pipe
+			// Vidéo : ffmpeg pipe
 			// ------------------------------------------------------------------
+			/// @brief Démarre l'enregistrement d'une vidéo (dorsal Linux).
+			/// @copydetails NkICameraBackend::StartVideoRecord
 			bool StartVideoRecord(const NkVideoRecordConfig &config) override {
 				threading::NkScopedLock<threading::NkMutex> recLock(mRecordMutex);
-				if (mRecordMode != RecordMode::NK_RecordMode_None || mFfmpeg.fd >= 0) // mFfmpegPipe avant corr-nkcamera
+				if (mRecordMode != RecordMode::NK_RecordMode_None || mFfmpeg.fd >= 0) // mFfmpegPipe avant la correction du 25/12/2026
 					return false;
 				if (mState != NkCameraState::NK_CameraState_Streaming) {
 					mLastError = "Cannot start recording: camera is not streaming";
@@ -381,7 +407,7 @@ namespace nkentseu {
 				const bool allowImageFallback = (config.mode == NkVideoRecordConfig::Mode::NK_Mode_Auto);
 
 				// Empêche l'arrêt brutal du process si ffmpeg ferme le pipe (SIGPIPE).
-				// std::signal(SIGPIPE, SIG_IGN);   (avant corr-nkcamera ; sigaction, l'interface POSIX, fait de même)
+				// std::signal(SIGPIPE, SIG_IGN);   (avant la correction du 25/12/2026 ; sigaction, l'interface POSIX, fait de même)
 				struct sigaction ignorePipe = {};
 				ignorePipe.sa_handler = SIG_IGN;
 				::sigemptyset(&ignorePipe.sa_mask);
@@ -402,19 +428,19 @@ namespace nkentseu {
 						} else {
 							char cmd[640];
 							if (mFormat == NkPixelFormat::NK_PixelFormat_Yuyv) {
-								NkSnprintf(cmd, sizeof(cmd), // std::snprintf avant corr-nkcamera
+								NkSnprintf(cmd, sizeof(cmd), // std::snprintf avant la correction du 25/12/2026
 										   "ffmpeg -y -f rawvideo -pix_fmt yuyv422 -s %ux%u -r %u -i - "
 										   "-c:v %s \"%s\" 2>/dev/null",
 										   mWidth, mHeight, mFPS, encoder.CStr(), config.outputPath.CStr());
 							} else {
 								// Les frames V4L2 arrivent déjà compressées en MJPEG.
-								NkSnprintf(cmd, sizeof(cmd), // std::snprintf avant corr-nkcamera
+								NkSnprintf(cmd, sizeof(cmd), // std::snprintf avant la correction du 25/12/2026
 										   "ffmpeg -y -f mjpeg -r %u -i - "
 										   "-c:v %s \"%s\" 2>/dev/null",
 										   mFPS, encoder.CStr(), config.outputPath.CStr());
 							}
 
-							// mFfmpegPipe = popen(cmd, "w");   (avant corr-nkcamera)
+							// mFfmpegPipe = popen(cmd, "w");   (avant la correction du 25/12/2026)
 							// if (mFfmpegPipe) {
 							if (StartShell(cmd, true, mFfmpeg)) {
 								mRecordMode = RecordMode::NK_RecordMode_Video_Pipe;
@@ -442,9 +468,11 @@ namespace nkentseu {
 				return true;
 			}
 
+			/// @brief Arrête l'enregistrement et termine le fichier (dorsal Linux).
+			/// @copydetails NkICameraBackend::StopVideoRecord
 			void StopVideoRecord() override {
 				threading::NkScopedLock<threading::NkMutex> recLock(mRecordMutex);
-				// if (mRecordMode == RecordMode::NK_RecordMode_Video_Pipe && mFfmpegPipe) {   (avant corr-nkcamera)
+				// if (mRecordMode == RecordMode::NK_RecordMode_Video_Pipe && mFfmpegPipe) {   (avant la correction du 25/12/2026)
 				// 	pclose(mFfmpegPipe);
 				// 	mFfmpegPipe = nullptr;
 				// }
@@ -457,19 +485,23 @@ namespace nkentseu {
 					mState = NkCameraState::NK_CameraState_Streaming;
 			}
 
+			/// @brief Dit si un enregistrement est en cours (dorsal Linux).
+			/// @copydetails NkICameraBackend::IsRecording
 			bool IsRecording() const override {
 				return mState == NkCameraState::NK_CameraState_Recording;
 			}
 
+			/// @brief La durée de l'enregistrement en cours (dorsal Linux).
+			/// @copydetails NkICameraBackend::GetRecordingDurationSeconds
 			float GetRecordingDurationSeconds() const override {
 				if (!IsRecording())
 					return 0.f;
 				return static_cast<float>((NkChrono::Now() - mRecordStart).seconds);
 			}
 
-			// ------------------------------------------------------------------
-			// GetOrientation — lecture IIO sysfs (accéléromètre intégré laptop/tablette)
-			// ------------------------------------------------------------------
+			/**
+			 * @brief lecture IIO sysfs (accéléromètre intégré laptop/tablette)
+			 */
 			bool GetOrientation(NkCameraOrientation &out) override {
 				// Chercher /sys/bus/iio/devices/iio:device*/in_accel_*
 				static NkString iioPath;
@@ -478,7 +510,7 @@ namespace nkentseu {
 					if (d) {
 						struct dirent *e;
 						while ((e = readdir(d))) {
-							// if (strncmp(e->d_name, "iio:device", 10) == 0) {   (avant corr-nkcamera)
+							// if (strncmp(e->d_name, "iio:device", 10) == 0) {   (avant la correction du 25/12/2026)
 							if (NkString(e->d_name).StartsWith("iio:device")) {
 								NkString p = "/sys/bus/iio/devices/";
 								p += e->d_name;
@@ -526,22 +558,32 @@ namespace nkentseu {
 				return true;
 			}
 
+			/// @brief La largeur des images du flux ouvert (dorsal Linux).
+			/// @copydetails NkICameraBackend::GetWidth
 			uint32 GetWidth() const override {
 				return mWidth;
 			}
 
+			/// @brief La hauteur des images du flux ouvert (dorsal Linux).
+			/// @copydetails NkICameraBackend::GetHeight
 			uint32 GetHeight() const override {
 				return mHeight;
 			}
 
+			/// @brief La cadence du flux ouvert (dorsal Linux).
+			/// @copydetails NkICameraBackend::GetFPS
 			uint32 GetFPS() const override {
 				return mFPS;
 			}
 
+			/// @brief Le format des pixels livrés par le flux ouvert (dorsal Linux).
+			/// @copydetails NkICameraBackend::GetFormat
 			NkPixelFormat GetFormat() const override {
 				return mFormat;
 			}
 
+			/// @brief La cause du dernier échec, en clair (dorsal Linux).
+			/// @copydetails NkICameraBackend::GetLastError
 			NkString GetLastError() const override {
 				return mLastError;
 			}
@@ -554,7 +596,7 @@ namespace nkentseu {
 			};
 
 			static NkString ToLowerCopy(NkString value) {
-				// for (NkString::SizeType i = 0; i < value.Size(); ++i)   (avant corr-nkcamera : std::tolower, locale
+				// for (NkString::SizeType i = 0; i < value.Size(); ++i)   (avant la correction du 25/12/2026 : std::tolower, locale
 				// C) 	value[i] = static_cast<char>(std::tolower(static_cast<unsigned char>(value[i])));
 				string::NkToLowerInPlace(value); // ASCII, comme tolower dans la locale C
 				return value;
@@ -578,7 +620,7 @@ namespace nkentseu {
 			}
 
 			// ------------------------------------------------------------------
-			// Lanceur POSIX de ffmpeg (25/12, corr-nkcamera) : remplace popen, pclose, fgets, fwrite, ferror et
+			// Lanceur POSIX de ffmpeg (25/12) : remplace popen, pclose, fgets, fwrite, ferror et
 			// system, de la bibliothèque C. « /bin/sh -c commande », comme popen ; un tube vers l'entrée ou depuis
 			// la sortie du processus fils. Entre fork et execl, seuls des appels sûrs (dup2, close, execl, _exit).
 			// ------------------------------------------------------------------
@@ -660,7 +702,7 @@ namespace nkentseu {
 				static int cached = -1;
 				if (cached >= 0)
 					return cached == 1;
-				// cached = (std::system("ffmpeg -version >/dev/null 2>&1") == 0) ? 1 : 0;   (avant corr-nkcamera)
+				// cached = (std::system("ffmpeg -version >/dev/null 2>&1") == 0) ? 1 : 0;   (avant la correction du 25/12/2026)
 				NkString ignored;
 				cached = (RunShellReadAll("ffmpeg -version >/dev/null 2>&1", ignored) == 0) ? 1 : 0;
 				return cached == 1;
@@ -675,7 +717,7 @@ namespace nkentseu {
 				if (!FfmpegExists())
 					return encoders;
 
-				// Avant corr-nkcamera (popen, fgets, pclose de la bibliothèque C) :
+				// Avant la correction du 25/12/2026 (popen, fgets, pclose de la bibliothèque C) :
 				// FILE *fp = popen("ffmpeg -hide_banner -v error -encoders 2>/dev/null", "r");
 				// if (!fp)
 				// 	return encoders;
@@ -693,7 +735,7 @@ namespace nkentseu {
 					return false;
 				const NkString all = ToLowerCopy(GetFfmpegEncoders());
 				const NkString key = " " + ToLowerCopy(encoder);
-				// return !all.Empty() && std::strstr(all.CStr(), key.CStr()) != nullptr;   (avant corr-nkcamera)
+				// return !all.Empty() && std::strstr(all.CStr(), key.CStr()) != nullptr;   (avant la correction du 25/12/2026)
 				return !all.Empty() && all.Contains(key.CStr());
 			}
 
@@ -785,7 +827,7 @@ namespace nkentseu {
 				rgb.Resize(static_cast<uint32>(w) * static_cast<uint32>(h) * 3u);
 				if (frame.format == NkPixelFormat::NK_PixelFormat_Yuyv) {
 					const usize expected =
-						static_cast<usize>(w) * static_cast<usize>(h) * 2u; // std::size_t avant corr-nkcamera
+						static_cast<usize>(w) * static_cast<usize>(h) * 2u; // std::size_t avant la correction du 25/12/2026
 					if (frame.data.Size() < expected)
 						return false;
 					for (uint32 i = 0; i < (w * h / 2u); ++i) {
@@ -806,7 +848,7 @@ namespace nkentseu {
 				} else if (frame.format == NkPixelFormat::NK_PixelFormat_RGBA8 ||
 						   frame.format == NkPixelFormat::NK_PixelFormat_BGRA8) {
 					const usize expected =
-						static_cast<usize>(w) * static_cast<usize>(h) * 4u; // std::size_t avant corr-nkcamera
+						static_cast<usize>(w) * static_cast<usize>(h) * 4u; // std::size_t avant la correction du 25/12/2026
 					if (frame.data.Size() < expected)
 						return false;
 					for (usize i = 0, o = 0; i < expected; i += 4u, o += 3u) {
@@ -823,13 +865,13 @@ namespace nkentseu {
 				} else if (frame.format == NkPixelFormat::NK_PixelFormat_RGB8) {
 					if (frame.data.Size() < rgb.Size())
 						return false;
-					// ::memcpy(rgb.Data(), frame.data.Data(), rgb.Size());   (avant corr-nkcamera)
+					// ::memcpy(rgb.Data(), frame.data.Data(), rgb.Size());   (avant la correction du 25/12/2026)
 					memory::NkCopy(rgb.Data(), frame.data.Data(), rgb.Size());
 				} else {
 					return false;
 				}
 
-				// Avant corr-nkcamera (la bibliothèque C) :
+				// Avant la correction du 25/12/2026 (la bibliothèque C) :
 				// FILE *fp = std::fopen(outPath.CStr(), "wb");
 				// if (!fp)
 				// 	return false;
@@ -846,12 +888,12 @@ namespace nkentseu {
 
 				const uint32 frameIdx = mRecordFrameCounter++;
 				char name[64];
-				NkSnprintf(name, sizeof(name), "frame_%06u", frameIdx); // std::snprintf avant corr-nkcamera
+				NkSnprintf(name, sizeof(name), "frame_%06u", frameIdx); // std::snprintf avant la correction du 25/12/2026
 				const NkString basePath = mRecordImageDir + "/" + NkString(name);
 
 				if (frame.format == NkPixelFormat::NK_PixelFormat_MJPEG) {
 					const NkString jpgPath = basePath + ".jpg";
-					// Avant corr-nkcamera (la bibliothèque C) :
+					// Avant la correction du 25/12/2026 (la bibliothèque C) :
 					// FILE *fp = std::fopen(jpgPath.CStr(), "wb");
 					// if (!fp)
 					// 	return false;
@@ -917,7 +959,7 @@ namespace nkentseu {
 					frame.frameIndex = mFrameIdx++;
 					frame.data.Clear();
 					frame.data.Resize(len);
-					// memcpy(frame.data.Data(), src, len);   (avant corr-nkcamera)
+					// memcpy(frame.data.Data(), src, len);   (avant la correction du 25/12/2026)
 					memory::NkCopy(frame.data.Data(), src, len);
 
 					if (ioctl(mFd, VIDIOC_QBUF, &buf) < 0)
@@ -934,7 +976,7 @@ namespace nkentseu {
 					bool recordingFailed = false;
 					{
 						threading::NkScopedLock<threading::NkMutex> recLock(mRecordMutex);
-						// Avant corr-nkcamera (la bibliothèque C) :
+						// Avant la correction du 25/12/2026 (la bibliothèque C) :
 						// if (mRecordMode == RecordMode::NK_RecordMode_Video_Pipe && mFfmpegPipe) {
 						// 	const std::size_t wanted = frame.data.Size();
 						// 	const std::size_t wrote = std::fwrite(frame.data.Data(), 1, wanted, mFfmpegPipe);
@@ -975,7 +1017,7 @@ namespace nkentseu {
 
 			threading::NkMutex mRecordMutex;
 			RecordMode mRecordMode = RecordMode::NK_RecordMode_None;
-			// FILE *mFfmpegPipe = nullptr;   (avant corr-nkcamera : le flux popen)
+			// FILE *mFfmpegPipe = nullptr;   (avant la correction du 25/12/2026 : le flux popen)
 			ShellProcess mFfmpeg; ///< ffmpeg et le tube vers son entrée, pendant un enregistrement vidéo
 			NkString mRecordImageDir;
 			uint32 mRecordFrameCounter = 0;

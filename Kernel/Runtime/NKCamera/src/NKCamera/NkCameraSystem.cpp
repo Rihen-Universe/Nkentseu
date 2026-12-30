@@ -23,7 +23,7 @@
 namespace nkentseu {
 
 	// ===========================================================================
-	// NkCameraSystem — Init / Shutdown
+	// NkCameraSystem : Init / Shutdown
 	// ===========================================================================
 
 	bool NkCameraSystem::Init() {
@@ -82,7 +82,7 @@ namespace nkentseu {
 		// Retenir la demande de miroir : elle voyage ensuite AVEC chaque trame,
 		// jusqu'à la conversion qui l'applique. Sans ce relais, le champ
 		// `flipHorizontal` de la configuration restait ce qu'il a été jusqu'au
-		// 2026-08-15 — déclaré, réglable, et ignoré par tout le monde.
+		// 2026-08-15 : déclaré, réglable, et ignoré par tout le monde.
 		mFlipHorizontal = cfg.flipHorizontal;
 		// Recâbler le callback (peut avoir été écrasé lors d'un StopStreaming)
 		mBackend.SetFrameCallback([this](const NkCameraFrame &f) {
@@ -190,7 +190,7 @@ namespace nkentseu {
 
 		// Mode NK_Mode_Image_Sequence_Only : pris en charge par NkCameraSystem
 		// (cross-platform via NKImage). outputPath sert de préfixe
-		// ou de dossier — on ajoute "_NNNNNN.ext" pour chaque frame.
+		// ou de dossier : on ajoute "_NNNNNN.ext" pour chaque frame.
 		if (cfg.mode == NkVideoRecordConfig::Mode::NK_Mode_Image_Sequence_Only) {
 			threading::NkScopedLock<threading::NkMutex> lk(mFrameMutex);
 			mImageSequenceActive = true;
@@ -313,7 +313,7 @@ namespace nkentseu {
 	}
 
 	// ===========================================================================
-	// Callback interne — reçoit chaque frame du thread de capture
+	// Callback interne : reçoit chaque frame du thread de capture
 	// ===========================================================================
 
 	void NkCameraSystem::OnFrame(const NkCameraFrame &frame) {
@@ -455,7 +455,7 @@ namespace nkentseu {
 	// par construction, et le second producteur l'aurait cassé en silence.
 	//
 	// Quand la plage n'est PAS déclarée, on ne devine pas : on le DIT, une fois
-	// par format, et on applique un repli explicitement historique — celui qui
+	// par format, et on applique un repli explicitement historique : celui qui
 	// reproduit exactement le comportement d'avant, pour que la migration ne
 	// change rien à l'écran. Le repli est une compatibilité assumée, pas une
 	// mesure ; c'est pour ça qu'il s'accompagne d'un avertissement.
@@ -482,11 +482,11 @@ namespace nkentseu {
 		return legacyVideoRange;
 	}
 
-	// Miroir horizontal — délégué à NKImage, qui sait déjà le faire.
+	// Miroir horizontal : délégué à NKImage, qui sait déjà le faire.
 	//
 	// La première version, écrite le 2026-08-15, retournait les octets à la main.
 	// Elle marchait, et c'était le défaut : `NkImage::FlipHorizontal()` existe, et
-	// `NkImage::Wrap` donne une vue NON PROPRIÉTAIRE sur un tampon existant —
+	// `NkImage::Wrap` donne une vue NON PROPRIÉTAIRE sur un tampon existant
 	// donc aucune copie, aucune allocation, et le retournement n'est plus écrit
 	// deux fois dans le dépôt.
 	// *« Toujours utiliser Nkentseu »* ne se voit dans aucun `grep` : un helper
@@ -500,7 +500,7 @@ namespace nkentseu {
 		view.FlipHorizontal();
 		// Vue NON PROPRIÉTAIRE et modèle valeur : plus rien à libérer à la main.
 		// Le destructeur ne touche aux pixels que si `mOwning` est vrai, ce qui
-		// n'est pas le cas d'un `Wrap` — les pixels appartiennent à `frame`.
+		// n'est pas le cas d'un `Wrap` : les pixels appartiennent à `frame`.
 	}
 
 	// Convertit en RGBA8 selon le format ; les formules YUV suivent la plage déclarée.
@@ -577,7 +577,7 @@ namespace nkentseu {
 
 		if (frame.format == NkPixelFormat::NK_PixelFormat_MJPEG) {
 			// Décodage MJPEG via NkJPEGCodec (baseline DCT JFIF/Exif).
-			// Sortie codec : NK_ImagePixelFormat_RGB24 ou NK_ImagePixelFormat_Gray_8 — on convertit en RGBA8 ici.
+			// Sortie codec : NK_ImagePixelFormat_RGB24 ou NK_ImagePixelFormat_Gray_8, on convertit en RGBA8 ici.
 			NkImage img = NkJPEGCodec::Decode(frame.data.Data(), (usize)frame.data.Size());
 			if (!img.IsValid())
 				return false;
@@ -677,8 +677,8 @@ namespace nkentseu {
 			const uint8 *U = Y + ySize;
 			const uint8 *V = U + uvSize;
 			// La formule vient de la PLAGE déclarée par le producteur, plus du
-			// format. En plage pleine — ce qu'émet Android YUV_420_888, et ce
-			// qu'il déclare désormais — appliquer la formule de plage réduite
+			// format. En plage pleine : ce qu'émet Android YUV_420_888, et ce
+			// qu'il déclare désormais : appliquer la formule de plage réduite
 			// (retrancher 16, multiplier par 1,164) étirerait un signal déjà
 			// étendu : clairs saturés, sombres bouchés, image délavée. C'est ce
 			// que montraient les captures de Rihen, qu'il a résumé d'un mot :
@@ -724,13 +724,13 @@ namespace nkentseu {
 			return false;
 
 		// Le miroir est DEMANDÉ par la configuration et porté par la trame ; il
-		// s'applique ICI, une fois l'image en RGBA8 — donc quel que soit le
+		// s'applique ICI, une fois l'image en RGBA8 : donc quel que soit le
 		// format d'origine, sans dupliquer le retournement dans les huit
 		// branches de conversion.
 		//
 		// `flipHorizontal` retombe à faux après coup : convertir deux fois la
 		// même trame ne doit pas la retourner deux fois. C'est le genre de
-		// double application qui ne se voit pas — une image miroitée deux fois
+		// double application qui ne se voit pas : une image miroitée deux fois
 		// est identique à l'originale, et on conclut que le réglage ne marche
 		// pas alors qu'il marche trop.
 		if (frame.flipHorizontal) {
@@ -748,7 +748,7 @@ namespace nkentseu {
 			return false;
 
 		// Convertir vers RGBA8 si nécessaire (sur une copie pour ne pas
-		// muter la frame d'entrée — l'appelant peut vouloir la conserver).
+		// muter la frame d'entrée : l'appelant peut vouloir la conserver).
 		NkCameraFrame copy = frame;
 		if (copy.format != NkPixelFormat::NK_PixelFormat_RGBA8) {
 			if (!ConvertToRGBA8(copy))

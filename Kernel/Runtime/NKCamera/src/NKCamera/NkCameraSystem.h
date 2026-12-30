@@ -55,26 +55,26 @@ namespace nkentseu {
 	 */
 	using NkCameraBackend = NkWin32CameraBackend;
 #elif defined(NKENTSEU_PLATFORM_MACOS)
-	using NkCameraBackend = NkCocoaCameraBackend;
+	using NkCameraBackend = NkCocoaCameraBackend; ///< Dorsal de macOS.
 #elif defined(NKENTSEU_PLATFORM_IOS)
-	using NkCameraBackend = NkUIKitCameraBackend;
+	using NkCameraBackend = NkUIKitCameraBackend; ///< Dorsal d'iOS.
 #elif defined(NKENTSEU_PLATFORM_ANDROID)
-	using NkCameraBackend = NkAndroidCameraBackend;
+	using NkCameraBackend = NkAndroidCameraBackend; ///< Dorsal d'Android.
 #elif defined(NKENTSEU_PLATFORM_HARMONYOS)
-	using NkCameraBackend = NkHarmonyCameraBackend;
+	using NkCameraBackend = NkHarmonyCameraBackend; ///< Dorsal d'HarmonyOS.
 #elif defined(NKENTSEU_PLATFORM_LINUX)
-	using NkCameraBackend = NkLinuxCameraBackend;
+	using NkCameraBackend = NkLinuxCameraBackend; ///< Dorsal de Linux.
 #elif defined(NKENTSEU_PLATFORM_EMSCRIPTEN)
-	using NkCameraBackend = NkEmscriptenCameraBackend;
+	using NkCameraBackend = NkEmscriptenCameraBackend; ///< Dorsal du navigateur (Emscripten).
 #else
-	using NkCameraBackend = NkNoopCameraBackend;
+	using NkCameraBackend = NkNoopCameraBackend; ///< Dorsal sans caméra, pour les plateformes non prises en charge.
 #endif
 
 	// Forward déclarations
 	class NkCamera2D;
 
 	// ===========================================================================
-	// NkCameraSystem — Une caméra physique à la fois (multi via NkMultiCamera)
+	// NkCameraSystem : Une caméra physique à la fois (multi via NkMultiCamera)
 	// ===========================================================================
 
 	/**
@@ -98,7 +98,9 @@ namespace nkentseu {
 				return s;
 			}
 
+			/// @brief Copie interdite : le système de caméra est unique (Instance).
 			NkCameraSystem(const NkCameraSystem &) = delete;
+			/// @brief Affectation par copie interdite, pour la même raison.
 			NkCameraSystem &operator=(const NkCameraSystem &) = delete;
 
 			// -----------------------------------------------------------------------
@@ -147,7 +149,7 @@ namespace nkentseu {
 			void SetHotPlugCallback(NkCameraHotPlugCallback cb);
 
 			// -----------------------------------------------------------------------
-			// Streaming — ouvrir LE périphérique de config.deviceIndex
+			// Streaming : ouvrir LE périphérique de config.deviceIndex
 			//
 			// Pour changer de caméra : StopStreaming() puis StartStreaming(newCfg)
 			// -----------------------------------------------------------------------
@@ -186,7 +188,7 @@ namespace nkentseu {
 			 */
 			void SetFrameCallback(NkFrameCallback cb);
 
-			// Thread-safe — copie la dernière frame disponible
+			// Thread-safe : copie la dernière frame disponible
 			/**
 			 * @fn GetLastFrame
 			 * @brief Copie la dernière image reçue, avec la demande de miroir du flux.
@@ -195,7 +197,7 @@ namespace nkentseu {
 			 */
 			bool GetLastFrame(NkCameraFrame &outFrame);
 
-			// Queue thread-safe — recommandé dans la boucle principale
+			// Queue thread-safe : recommandé dans la boucle principale
 			/**
 			 * @fn EnableFrameQueue
 			 * @brief Active la file des images reçues ; quand elle est pleine, la plus ancienne sort.
@@ -525,7 +527,7 @@ namespace nkentseu {
 			bool mVirtualMappingEnabled = false;
 			VirtualCameraMapConfig mMapConfig;
 
-			// Mode NK_Mode_Image_Sequence_Only — fallback cross-platform sans encodeur
+			// Mode NK_Mode_Image_Sequence_Only : fallback cross-platform sans encodeur
 			// video natif. Quand actif, OnFrame sauve chaque frame en PNG/JPG.
 			bool mImageSequenceActive = false;
 			NkString mImageSequenceDir; ///< dossier ou prefix
@@ -557,7 +559,7 @@ namespace nkentseu {
 	}
 
 	// ===========================================================================
-	// NkMultiCamera — Gérer PLUSIEURS caméras physiques simultanément
+	// NkMultiCamera : Gérer PLUSIEURS caméras physiques simultanément
 	//
 	// Chaque NkMultiCamera::Stream encapsule un backend indépendant.
 	// Utilisation :
@@ -589,6 +591,7 @@ namespace nkentseu {
 					 * @param deviceIndex le rang de la caméra (NkCameraDevice::index)
 					 */
 					explicit Stream(uint32 deviceIndex);
+					/// @brief Arrête le flux puis libère son dorsal s'il avait été préparé.
 					~Stream();
 
 					/**

@@ -60,7 +60,7 @@ namespace nkentseu {
 	 */
 	class NkAndroidCameraBackend : public NkICameraBackend {
 		public:
-			// JNI env du thread principal — à initialiser avant Init()
+			// JNI env du thread principal : à initialiser avant Init()
 			/**
 			 * @fn SetJNIEnv
 			 * @brief Pose l'environnement JNI du fil principal et l'activité, à appeler avant Init().
@@ -72,13 +72,17 @@ namespace nkentseu {
 				mActivity = activity;
 			}
 
+			/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 			NkAndroidCameraBackend() = default;
 
+			/// @brief Ferme la caméra et libère le dorsal (appelle Shutdown).
 			~NkAndroidCameraBackend() override {
 				Shutdown();
 			}
 
 			// -----------------------------------------------------------------------
+			/// @brief Prépare le dorsal (bibliothèques et services de la plateforme) (dorsal Android).
+			/// @copydetails NkICameraBackend::Init
 			bool Init() override {
 				mCameraManager = ACameraManager_create();
 				if (!mCameraManager) {
@@ -89,6 +93,8 @@ namespace nkentseu {
 				return true;
 			}
 
+			/// @brief Libère tout ce que le dorsal a pris ; la caméra est fermée (dorsal Android).
+			/// @copydetails NkICameraBackend::Shutdown
 			void Shutdown() override {
 				StopStreaming();
 				if (mCameraManager) {
@@ -100,6 +106,8 @@ namespace nkentseu {
 			// -----------------------------------------------------------------------
 			// Énumération
 			// -----------------------------------------------------------------------
+			/// @brief Liste toutes les caméras disponibles (dorsal Android).
+			/// @copydetails NkICameraBackend::EnumerateDevices
 			NkVector<NkCameraDevice> EnumerateDevices() override {
 				NkVector<NkCameraDevice> result;
 				if (!mCameraManager)
@@ -171,6 +179,8 @@ namespace nkentseu {
 				return result;
 			}
 
+			/// @brief Callback hot-plug (brancher/débrancher une webcam USB) (dorsal Android).
+			/// @copydetails NkICameraBackend::SetHotPlugCallback
 			void SetHotPlugCallback(NkCameraHotPlugCallback cb) override {
 				mHotPlugCb = traits::NkMove(cb);
 				// Enregistrer ACameraManager_registerAvailabilityCallback si nécessaire
@@ -179,6 +189,8 @@ namespace nkentseu {
 			// -----------------------------------------------------------------------
 			// Streaming
 			// -----------------------------------------------------------------------
+			/// @brief Ouvre la caméra choisie par `config.deviceIndex` et démarre le flux d'images (dorsal Android).
+			/// @copydetails NkICameraBackend::StartStreaming
 			bool StartStreaming(const NkCameraConfig &config) override {
 				if (!mCameraManager) {
 					mLastError = "Camera backend not initialized";
@@ -329,7 +341,7 @@ namespace nkentseu {
 				// L'autofocus se pose ici, sur la requête, et non après coup.
 				// Le faire ensuite obligeait à soumettre une SECONDE requête
 				// répétitive à peine la première acceptée, pendant que la session
-				// finit de se configurer — et le pilote de ce téléphone y
+				// finit de se configurer : et le pilote de ce téléphone y
 				// répondait par une erreur fatale trois secondes plus tard.
 				// Une requête se compose entièrement, puis se soumet une fois.
 				if (config.autoFocus) {
@@ -365,6 +377,8 @@ namespace nkentseu {
 				return true;
 			}
 
+			/// @brief Arrête le flux et ferme la caméra (dorsal Android).
+			/// @copydetails NkICameraBackend::StopStreaming
 			void StopStreaming() override {
 				if (mCaptureSession) {
 					ACameraCaptureSession_stopRepeating(mCaptureSession);
@@ -409,14 +423,20 @@ namespace nkentseu {
 				mState = NkCameraState::NK_CameraState_Closed;
 			}
 
+			/// @brief L'état courant de la caméra (dorsal Android).
+			/// @copydetails NkICameraBackend::GetState
 			NkCameraState GetState() const override {
 				return mState;
 			}
 
+			/// @brief Pose la fonction appelée pour chaque image livrée (dorsal Android).
+			/// @copydetails NkICameraBackend::SetFrameCallback
 			void SetFrameCallback(NkFrameCallback cb) override {
 				mFrameCb = traits::NkMove(cb);
 			}
 
+			/// @brief Copie la dernière image reçue (dorsal Android).
+			/// @copydetails NkICameraBackend::GetLastFrame
 			bool GetLastFrame(NkCameraFrame &out) override {
 				threading::NkScopedLock<threading::NkMutex> lk(mMutex);
 				if (!mHasFrame)
@@ -426,13 +446,15 @@ namespace nkentseu {
 			}
 
 			// -----------------------------------------------------------------------
-			// Photo — capture la prochaine frame disponible
+			// Photo : capture la prochaine frame disponible
 			// -----------------------------------------------------------------------
+			/// @brief Prend une photo (dorsal Android).
+			/// @copydetails NkICameraBackend::CapturePhoto
 			bool CapturePhoto(NkPhotoCaptureResult &res) override {
 				// Verrou pris et relache A LA MAIN : la boucle le relache
 				// volontairement pendant le sommeil pour laisser le thread de
 				// capture publier une image. Un verrou de portee (NkScopedLock)
-				// ne sait pas faire ca — il tiendrait pendant l'attente et
+				// ne sait pas faire ca : il tiendrait pendant l'attente et
 				// empecherait precisement ce qu'on attend.
 				mMutex.Lock();
 				if (!mHasFrame) {
@@ -453,6 +475,8 @@ namespace nkentseu {
 				return true;
 			}
 
+			/// @brief Prend une photo et l'écrit dans un fichier (dorsal Android).
+			/// @copydetails NkICameraBackend::CapturePhotoToFile
 			bool CapturePhotoToFile(const NkString &path) override {
 				NkPhotoCaptureResult res;
 				if (!CapturePhoto(res))
@@ -469,8 +493,10 @@ namespace nkentseu {
 			}
 
 			// -----------------------------------------------------------------------
-			// Vidéo — encodage via MediaCodec/MediaMuxer JNI
+			// Vidéo : encodage via MediaCodec/MediaMuxer JNI
 			// -----------------------------------------------------------------------
+			/// @brief Démarre l'enregistrement d'une vidéo (dorsal Android).
+			/// @copydetails NkICameraBackend::StartVideoRecord
 			bool StartVideoRecord(const NkVideoRecordConfig &config) override {
 				if (!mEnv || mRecording)
 					return false;
@@ -489,6 +515,8 @@ namespace nkentseu {
 				return true;
 			}
 
+			/// @brief Arrête l'enregistrement et termine le fichier (dorsal Android).
+			/// @copydetails NkICameraBackend::StopVideoRecord
 			void StopVideoRecord() override {
 				if (!mRecording)
 					return;
@@ -498,10 +526,14 @@ namespace nkentseu {
 				NKCAM_LOGI("Video record stopped");
 			}
 
+			/// @brief Dit si un enregistrement est en cours (dorsal Android).
+			/// @copydetails NkICameraBackend::IsRecording
 			bool IsRecording() const override {
 				return mRecording;
 			}
 
+			/// @brief La durée de l'enregistrement en cours (dorsal Android).
+			/// @copydetails NkICameraBackend::GetRecordingDurationSeconds
 			float GetRecordingDurationSeconds() const override {
 				if (!mRecording)
 					return 0.f;
@@ -511,6 +543,8 @@ namespace nkentseu {
 			// -----------------------------------------------------------------------
 			// Contrôles via CaptureRequest metadata
 			// -----------------------------------------------------------------------
+			/// @brief Active ou coupe la mise au point automatique (facultatif) (dorsal Android).
+			/// @copydetails NkICameraBackend::SetAutoFocus
 			bool SetAutoFocus(bool e) override {
 				if (!mCaptureRequest)
 					return false;
@@ -521,6 +555,8 @@ namespace nkentseu {
 				return true;
 			}
 
+			/// @brief Active ou coupe l'exposition automatique (facultatif) (dorsal Android).
+			/// @copydetails NkICameraBackend::SetAutoExposure
 			bool SetAutoExposure(bool e) override {
 				if (!mCaptureRequest)
 					return false;
@@ -531,6 +567,8 @@ namespace nkentseu {
 				return true;
 			}
 
+			/// @brief Allume ou éteint la torche, lumière continue (facultatif) (dorsal Android).
+			/// @copydetails NkICameraBackend::SetTorch
 			bool SetTorch(bool e) override {
 				if (!mCaptureRequest)
 					return false;
@@ -541,22 +579,32 @@ namespace nkentseu {
 				return true;
 			}
 
+			/// @brief La largeur des images du flux ouvert (dorsal Android).
+			/// @copydetails NkICameraBackend::GetWidth
 			uint32 GetWidth() const override {
 				return mWidth;
 			}
 
+			/// @brief La hauteur des images du flux ouvert (dorsal Android).
+			/// @copydetails NkICameraBackend::GetHeight
 			uint32 GetHeight() const override {
 				return mHeight;
 			}
 
+			/// @brief La cadence du flux ouvert (dorsal Android).
+			/// @copydetails NkICameraBackend::GetFPS
 			uint32 GetFPS() const override {
 				return mFPS;
 			}
 
+			/// @brief Le format des pixels livrés par le flux ouvert (dorsal Android).
+			/// @copydetails NkICameraBackend::GetFormat
 			NkPixelFormat GetFormat() const override {
 				return NkPixelFormat::NK_PixelFormat_YUV420;
 			}
 
+			/// @brief La cause du dernier échec, en clair (dorsal Android).
+			/// @copydetails NkICameraBackend::GetLastError
 			NkString GetLastError() const override {
 				return mLastError;
 			}
@@ -564,8 +612,8 @@ namespace nkentseu {
 			// -----------------------------------------------------------------------
 			// Permission, code d'erreur, rotation d'écran (15/12/2026)
 			// -----------------------------------------------------------------------
-			// L'état exact vient de NkNativeActivity (NkPermissionCamera.java). Une application qui garde
-			// l'activité d'Android ne reçoit pas la réponse : on la lit alors au retour de la fenêtre devant.
+			/// @brief L'état exact vient de NkNativeActivity (NkPermissionCamera.java). Une application qui garde
+			/// l'activité d'Android ne reçoit pas la réponse : on la lit alors au retour de la fenêtre devant.
 			NkCameraPermission GetPermission() override {
 				jint state = 0;
 				if (CallActivity("nkCameraEtat", "()I", false, state))
@@ -582,6 +630,9 @@ namespace nkentseu {
 							   : NkCameraPermission::NK_CameraPermission_Denied;
 			}
 
+			/// @brief Pose la question au joueur, AU MOMENT de s'en servir. Rend tout de suite : la réponse se lit
+			///        ensuite par GetPermission() (dorsal Android).
+			/// @copydetails NkICameraBackend::RequestPermission
 			bool RequestPermission() override {
 				jint asked = 0;
 				if (CallActivity("nkCameraDemander", "()Z", true, asked))
@@ -593,11 +644,14 @@ namespace nkentseu {
 				return true;
 			}
 
+			/// @brief La cause du dernier échec, en code (dorsal Android).
+			/// @copydetails NkICameraBackend::GetErrorCode
 			NkCameraErrorCode GetErrorCode() const override {
 				return NkCameraErrorCode(uint32(mErrorCode.Load()));
 			}
 
-			// Display.getRotation : la rotation du dessin, qui redresse l'image du capteur avec son inclinaison.
+			/// @brief Display.getRotation : la rotation du dessin, qui redresse l'image du capteur avec son
+			///        inclinaison.
 			int32 GetDisplayRotation() override {
 				JNIEnv *env = nullptr;
 				bool attached = false;
@@ -629,7 +683,7 @@ namespace nkentseu {
 				return int32(quarters & 3) * 90;
 			}
 
-			// La colle native (android_native_app_glue) tient l'état de l'activité, écrit par le thread du jeu.
+			/// @brief La colle native (android_native_app_glue) tient l'état de l'activité, écrit par le thread du jeu.
 			bool IsAppInBackground() override {
 				if (!nk_android_global_app)
 					return false;
@@ -851,7 +905,7 @@ namespace nkentseu {
 				AImage_getWidth(image, &w);
 				AImage_getHeight(image, &h);
 
-				// YUV_420_888 — 3 planes
+				// YUV_420_888 : 3 planes
 				uint8_t *yPlane = nullptr;
 				int yLen = 0;
 				uint8_t *uPlane = nullptr;
@@ -874,14 +928,14 @@ namespace nkentseu {
 				// PLAGE DÉCLARÉE, et non déduite. YUV_420_888 étale ses
 				// composantes sur toute l'étendue 0-255 ; le dire ici est ce qui
 				// permet à la conversion de choisir sa formule sans rien
-				// supposer du format. C'est la même valeur qu'avant — ce qui
+				// supposer du format. C'est la même valeur qu'avant : ce qui
 				// change, c'est qu'elle est désormais AFFIRMÉE par celui qui
 				// sait, au lieu d'être devinée par celui qui convertit.
 				frame.range = NkColorRange::NK_ColorRange_Full;
 
 				// ── RESPECTER LES PAS DE PLAN ────────────────────────────────
 				// YUV_420_888 ne décrit pas UNE disposition mais une famille.
-				// Sur la plupart des téléphones — dont ce Samsung — la chroma
+				// Sur la plupart des téléphones : dont ce Samsung, la chroma
 				// est ENTRELACÉE : les plans U et V pointent dans le même
 				// tampon, décalés d'un octet, avec un pas de DEUX. Les recopier
 				// en bloc comme s'ils étaient compacts mélange U et V, et la
@@ -974,10 +1028,12 @@ namespace nkentseu {
 			}
 
 			// ------------------------------------------------------------------
-			// GetOrientation — ASensorManager (accéléromètre + gyroscope NDK)
+			// GetOrientation : ASensorManager (accéléromètre + gyroscope NDK)
 			// Requiert: <android/sensor.h> + linker -landroid
 			// ------------------------------------------------------------------
 		public:
+			/// @brief Lit l'orientation de l'appareil (facultatif : mobile et réalité étendue) (dorsal Android).
+			/// @copydetails NkICameraBackend::GetOrientation
 			bool GetOrientation(NkCameraOrientation &out) override {
 				if (!mSensorLooper)
 					return false;

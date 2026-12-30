@@ -52,13 +52,13 @@ namespace nkentseu {
 	 * @ingroup PhotoPicker
 	 */
 	struct NkPhotoPickRequest {
-			/** Nom du choix, aussi nom de fichier : lettres, chiffres, tiret et souligné seulement. */
+			/** @brief Nom du choix, aussi nom de fichier : lettres, chiffres, tiret et souligné seulement. */
 			NkString slot = "photo";
 			uint32 maxSide = 1024;				  ///< grand côté des images gardées (NkPhotoImportOptions::maxSide)
 			uint32 maxCount = 1;				  ///< ordinateur : toujours une à la fois
 			NkString title = "Choisir une image"; ///< titre du sélecteur, là où la plateforme l'affiche
 			/**
-			 * Les corrections, au choix du créateur : voir NkPhotoImportOptions. Par défaut : droite, réduite, sans
+			 * @brief Les corrections, au choix du créateur : voir NkPhotoImportOptions. Par défaut : droite, réduite, sans
 			 * métadonnées, et une photo abîmée est refusée.
 			 */
 			bool applyOrientation = true;
@@ -89,6 +89,7 @@ namespace nkentseu {
 	 */
 	class NkIPhotoPickProvider {
 		public:
+			/// @brief Destructeur virtuel : un fournisseur se détruit par son interface.
 			virtual ~NkIPhotoPickProvider() = default;
 			/**
 			 * @fn Launch
@@ -118,7 +119,9 @@ namespace nkentseu {
 			 */
 			~NkPhotoPicker();
 
+			/// @brief Copie interdite : le sélecteur libère à sa destruction le fournisseur créé par Open.
 			NkPhotoPicker(const NkPhotoPicker &) = delete;
+			/// @brief Affectation par copie interdite, pour la même raison.
 			NkPhotoPicker &operator=(const NkPhotoPicker &) = delete;
 
 			/**

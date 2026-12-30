@@ -29,6 +29,7 @@ namespace nkentseu {
 	 */
 	class NkICameraBackend {
 		public:
+			/// @brief Destructeur virtuel : un dorsal se détruit par son interface.
 			virtual ~NkICameraBackend() = default;
 
 			// -----------------------------------------------------------------------
@@ -47,7 +48,7 @@ namespace nkentseu {
 			virtual void Shutdown() = 0;
 
 			// -----------------------------------------------------------------------
-			// Énumération — retourne TOUS les périphériques disponibles
+			// Énumération : retourne TOUS les périphériques disponibles
 			// -----------------------------------------------------------------------
 			/**
 			 * @fn EnumerateDevices
@@ -64,7 +65,7 @@ namespace nkentseu {
 			virtual void SetHotPlugCallback(NkCameraHotPlugCallback cb) = 0;
 
 			// -----------------------------------------------------------------------
-			// Session — ouvrir LE périphérique identifié par config.deviceIndex
+			// Session : ouvrir LE périphérique identifié par config.deviceIndex
 			// -----------------------------------------------------------------------
 			/**
 			 * @fn StartStreaming
@@ -146,7 +147,7 @@ namespace nkentseu {
 			virtual float GetRecordingDurationSeconds() const = 0;
 
 			// -----------------------------------------------------------------------
-			// Contrôles (implémentation optionnelle — retourne false si non supporté)
+			// Contrôles (implémentation optionnelle : retourne false si non supporté)
 			// -----------------------------------------------------------------------
 			/**
 			 * @fn SetAutoFocus
@@ -317,7 +318,7 @@ namespace nkentseu {
 			}
 
 			// -----------------------------------------------------------------------
-			// Orientation IMU (optionnel — mobile/XR uniquement)
+			// Orientation IMU (optionnel : mobile/XR uniquement)
 			// -----------------------------------------------------------------------
 			/**
 			 * @fn GetOrientation

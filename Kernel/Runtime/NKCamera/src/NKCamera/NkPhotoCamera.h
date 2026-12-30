@@ -117,7 +117,9 @@ namespace nkentseu {
 			 */
 			~NkPhotoCamera();
 
+			/// @brief Copie interdite : l'objet tient un dorsal de caméra qu'il ferme à sa destruction.
 			NkPhotoCamera(const NkPhotoCamera &) = delete;
+			/// @brief Affectation par copie interdite, pour la même raison.
 			NkPhotoCamera &operator=(const NkPhotoCamera &) = delete;
 
 			/**

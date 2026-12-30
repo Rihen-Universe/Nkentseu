@@ -55,8 +55,10 @@ namespace nkentseu {
 	 */
 	class NkWin32CameraBackend : public NkICameraBackend {
 		public:
+			/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 			NkWin32CameraBackend() = default;
 
+			/// @brief Ferme la caméra et libère le dorsal (appelle Shutdown).
 			~NkWin32CameraBackend() override {
 				Shutdown();
 			}
@@ -200,6 +202,8 @@ namespace nkentseu {
 #endif
 
 			// ------------------------------------------------------------------
+			/// @brief Prépare le dorsal (bibliothèques et services de la plateforme) (dorsal Windows).
+			/// @copydetails NkICameraBackend::Init
 			bool Init() override {
 				if (!MediaFoundationPresent()) {
 					mLastError = "Media Foundation is missing on this Windows";
@@ -216,6 +220,8 @@ namespace nkentseu {
 				return true;
 			}
 
+			/// @brief Libère tout ce que le dorsal a pris ; la caméra est fermée (dorsal Windows).
+			/// @copydetails NkICameraBackend::Shutdown
 			void Shutdown() override {
 				StopStreaming();
 				if (mMFReady) {
@@ -229,8 +235,10 @@ namespace nkentseu {
 			}
 
 			// ------------------------------------------------------------------
-			// Énumération — CORRECTE
+			// Énumération : CORRECTE
 			// ------------------------------------------------------------------
+			/// @brief Liste toutes les caméras disponibles (dorsal Windows).
+			/// @copydetails NkICameraBackend::EnumerateDevices
 			NkVector<NkCameraDevice> EnumerateDevices() override {
 				NkVector<NkCameraDevice> result;
 				ComPtr<IMFAttributes> pAttr;
@@ -270,13 +278,15 @@ namespace nkentseu {
 				return result;
 			}
 
+			/// @brief Callback hot-plug (brancher/débrancher une webcam USB) (dorsal Windows).
+			/// @copydetails NkICameraBackend::SetHotPlugCallback
 			void SetHotPlugCallback(NkCameraHotPlugCallback cb) override {
 				mHotPlugCb = traits::NkMove(cb);
 			}
 
-			// ------------------------------------------------------------------
-			// StartStreaming — sélection par index CORRECTE
-			// ------------------------------------------------------------------
+			/**
+			 * @brief sélection par index CORRECTE
+			 */
 			bool StartStreaming(const NkCameraConfig &config) override {
 				if (mState != NkCameraState::NK_CameraState_Closed)
 					StopStreaming();
@@ -327,7 +337,7 @@ namespace nkentseu {
 				pType->SetGUID(MF_MT_SUBTYPE, MFVideoFormat_NV12);
 				MFSetAttributeSize(pType.Get(), MF_MT_FRAME_SIZE, config.width, config.height);
 				MFSetAttributeRatio(pType.Get(), MF_MT_FRAME_RATE, config.fps, 1);
-				// Ignorer l'erreur si le format exact n'est pas dispo — MF choisira le plus proche
+				// Ignorer l'erreur si le format exact n'est pas dispo : MF choisira le plus proche
 				mReader->SetCurrentMediaType(MF_SOURCE_READER_FIRST_VIDEO_STREAM, nullptr, pType.Get());
 
 				// Lire le type effectivement sélectionné
@@ -351,7 +361,7 @@ namespace nkentseu {
 				// Media Foundation ne refuse pas un type qu'il ne sait pas servir :
 				// il en choisit un PROCHE, en silence. L'application croit donc
 				// filmer dans la résolution demandée alors qu'elle reçoit autre
-				// chose — et la seule trace visible est une image qui paraît floue,
+				// chose : et la seule trace visible est une image qui paraît floue,
 				// parce qu'elle est étirée à la taille de la fenêtre.
 				// Le même angle mort a coûté une calibration entière sur Android le
 				// 2026-08-12 : les intrinsèques avaient été calculées sur la
@@ -378,6 +388,8 @@ namespace nkentseu {
 				return true;
 			}
 
+			/// @brief Arrête le flux et ferme la caméra (dorsal Windows).
+			/// @copydetails NkICameraBackend::StopStreaming
 			void StopStreaming() override {
 				mRunning = false;
 				if (mCaptureThread.Joinable())
@@ -391,14 +403,20 @@ namespace nkentseu {
 				mState = NkCameraState::NK_CameraState_Closed;
 			}
 
+			/// @brief L'état courant de la caméra (dorsal Windows).
+			/// @copydetails NkICameraBackend::GetState
 			NkCameraState GetState() const override {
 				return mState;
 			}
 
+			/// @brief Pose la fonction appelée pour chaque image livrée (dorsal Windows).
+			/// @copydetails NkICameraBackend::SetFrameCallback
 			void SetFrameCallback(NkFrameCallback cb) override {
 				mFrameCb = traits::NkMove(cb);
 			}
 
+			/// @brief Copie la dernière image reçue (dorsal Windows).
+			/// @copydetails NkICameraBackend::GetLastFrame
 			bool GetLastFrame(NkCameraFrame &out) override {
 				threading::NkScopedLock<threading::NkMutex> lk(mMutex);
 				if (!mHasFrame)
@@ -410,6 +428,8 @@ namespace nkentseu {
 			// ------------------------------------------------------------------
 			// Photo
 			// ------------------------------------------------------------------
+			/// @brief Prend une photo (dorsal Windows).
+			/// @copydetails NkICameraBackend::CapturePhoto
 			bool CapturePhoto(NkPhotoCaptureResult &res) override {
 				threading::NkScopedLock<threading::NkMutex> lk(mMutex);
 				if (!mHasFrame) {
@@ -422,6 +442,8 @@ namespace nkentseu {
 				return true;
 			}
 
+			/// @brief Prend une photo et l'écrit dans un fichier (dorsal Windows).
+			/// @copydetails NkICameraBackend::CapturePhotoToFile
 			bool CapturePhotoToFile(const NkString &path) override {
 				NkPhotoCaptureResult r;
 				if (!CapturePhoto(r))
@@ -476,8 +498,10 @@ namespace nkentseu {
 			}
 
 			// ------------------------------------------------------------------
-			// Vidéo — IMFSinkWriter → MP4/H.264
+			// Vidéo : IMFSinkWriter → MP4/H.264
 			// ------------------------------------------------------------------
+			/// @brief Démarre l'enregistrement d'une vidéo (dorsal Windows).
+			/// @copydetails NkICameraBackend::StartVideoRecord
 			bool StartVideoRecord(const NkVideoRecordConfig &config) override {
 				if (mSinkWriter || !IsReady())
 					return false;
@@ -523,6 +547,8 @@ namespace nkentseu {
 				return true;
 			}
 
+			/// @brief Arrête l'enregistrement et termine le fichier (dorsal Windows).
+			/// @copydetails NkICameraBackend::StopVideoRecord
 			void StopVideoRecord() override {
 				if (!mSinkWriter)
 					return;
@@ -532,37 +558,51 @@ namespace nkentseu {
 					mState = NkCameraState::NK_CameraState_Streaming;
 			}
 
+			/// @brief Dit si un enregistrement est en cours (dorsal Windows).
+			/// @copydetails NkICameraBackend::IsRecording
 			bool IsRecording() const override {
 				return mState == NkCameraState::NK_CameraState_Recording;
 			}
 
+			/// @brief La durée de l'enregistrement en cours (dorsal Windows).
+			/// @copydetails NkICameraBackend::GetRecordingDurationSeconds
 			float GetRecordingDurationSeconds() const override {
 				if (!IsRecording())
 					return 0.f;
 				return static_cast<float>((NkChrono::Now() - mRecordStart).seconds);
 			}
 
-			// IMU: non disponible sur Win32 sans capteur externe
+			/// @brief IMU: non disponible sur Win32 sans capteur externe
 			bool GetOrientation(NkCameraOrientation &) override {
 				return false;
 			}
 
+			/// @brief La largeur des images du flux ouvert (dorsal Windows).
+			/// @copydetails NkICameraBackend::GetWidth
 			uint32 GetWidth() const override {
 				return mWidth;
 			}
 
+			/// @brief La hauteur des images du flux ouvert (dorsal Windows).
+			/// @copydetails NkICameraBackend::GetHeight
 			uint32 GetHeight() const override {
 				return mHeight;
 			}
 
+			/// @brief La cadence du flux ouvert (dorsal Windows).
+			/// @copydetails NkICameraBackend::GetFPS
 			uint32 GetFPS() const override {
 				return mFPS;
 			}
 
+			/// @brief Le format des pixels livrés par le flux ouvert (dorsal Windows).
+			/// @copydetails NkICameraBackend::GetFormat
 			NkPixelFormat GetFormat() const override {
 				return mFormat;
 			}
 
+			/// @brief La cause du dernier échec, en clair (dorsal Windows).
+			/// @copydetails NkICameraBackend::GetLastError
 			NkString GetLastError() const override {
 				return mLastError;
 			}
@@ -636,20 +676,20 @@ namespace nkentseu {
 			//     NkToWide("HD")  ->  0048 0000      (attendu : 0048 0044)
 			//
 			// Le second caractère est perdu. Cause : leur branche UTF-16 est
-			// gardée par `#if defined(NK_PLATFORM_WINDOWS)` — macro que **rien ne
+			// gardée par `#if defined(NK_PLATFORM_WINDOWS)` : macro que **rien ne
 			// définit** dans ce dépôt, qui emploie partout
 			// `NKENTSEU_PLATFORM_WINDOWS`. Windows compile donc la branche Unix,
 			// laquelle produit de l'UTF-32 réinterprété en `wchar_t` de 16 bits.
 			//
 			// Employer le Kernel ici corromprait les noms de périphériques. Ces
 			// deux fonctions restent donc locales **jusqu'à correction de la
-			// garde** — signalée à qui tient NKContainers, pas corrigée ici : un
+			// garde** : signalée à qui tient NKContainers, pas corrigée ici : un
 			// autre agent y travaille.
 			//
 			// Conversions UTF-16 ↔ UTF-8 sans `std::wstring` : `NkVector<wchar_t>`
 			// possède le tampon, et l'API Win32 écrit dedans. Le terminateur est
 			// compté par `MultiByteToWideChar` quand on lui passe -1, donc le
-			// tampon le contient déjà — inutile de l'ajouter à la main, et
+			// tampon le contient déjà : inutile de l'ajouter à la main, et
 			// dangereux de l'oublier.
 			static NkString WideToUtf8(const wchar_t *ws) {
 				if (ws == nullptr || ws[0] == L'\0')

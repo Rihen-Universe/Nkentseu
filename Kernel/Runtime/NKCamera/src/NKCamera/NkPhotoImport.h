@@ -129,7 +129,7 @@ namespace nkentseu {
 			bool applyOrientation = true; ///< redresse selon l'EXIF (1 à 8) ; faux : telle qu'elle est rangée
 			NkPhotoDamaged damaged =
 				NkPhotoDamaged::NK_PhotoDamaged_Refuse; ///< que faire d'un fichier coupé ou corrompu
-			/** Vrai : aucune donnée EXIF (lieu GPS, date, appareil) n'est rendue. Faux : `exif` les porte (JPEG). */
+			/** @brief Vrai : aucune donnée EXIF (lieu GPS, date, appareil) n'est rendue. Faux : `exif` les porte (JPEG). */
 			bool stripMetadata = true;
 			bool keepOriginal = false; ///< rend aussi les octets d'origine, même si l'image est refusée
 	};
@@ -155,7 +155,7 @@ namespace nkentseu {
 			int32 orientation = 1; ///< étiquette EXIF trouvée, appliquée ou non
 
 			/**
-			 * Bloc EXIF (TIFF) gardé si stripMetadata est faux ; son étiquette d'orientation est remise à 1, car les
+			 * @brief Bloc EXIF (TIFF) gardé si stripMetadata est faux ; son étiquette d'orientation est remise à 1, car les
 			 * pixels rendus sont déjà ceux qu'on veut voir. À donner à NkPhotoSave.
 			 */
 			NkVector<nk_uint8> exif;

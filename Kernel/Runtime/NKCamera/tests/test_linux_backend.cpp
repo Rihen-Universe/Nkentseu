@@ -1,6 +1,6 @@
 /**
  * @file test_linux_backend.cpp
- * @brief Le banc du dorsal Linux de NKCamera (25/12, corr-nkcamera).
+ * @brief Le banc du dorsal Linux de NKCamera (25/12).
  * @details Deux volets :
  *          - partout : le dorsal Linux n'emploie pas la bibliothèque standard (lecture de sa source, depuis la racine) ;
  *          - sous Linux seulement : la photo écrite sur disque dit vrai quand l'écriture échoue en route.
@@ -219,7 +219,7 @@ TEST_CASE(NKCameraLinuxBackend, PhotoToFileWritesWholeFile) {
 }
 
 // Une écriture qui échoue en route (fichiers limités à 64 octets pour ce processus) doit se dire. Avant
-// corr-nkcamera, fopen réussissait, fwrite et fclose échouaient en silence, et la photo se disait écrite.
+// la correction du 25/12/2026, fopen réussissait, fwrite et fclose échouaient en silence, et la photo se disait écrite.
 TEST_CASE(NKCameraLinuxBackend, PhotoToFileReportsWriteFailure) {
 	NkDirectory::CreateRecursive(kLinuxBenchDir);
 	NkLinuxCameraBackend backend;
@@ -243,7 +243,7 @@ TEST_CASE(NKCameraLinuxBackend, PhotoToFileReportsWriteFailure) {
 	ASSERT_FALSE(written);
 }
 
-// Le lanceur maison rend toute la sortie du fils et son statut (avant corr-nkcamera : popen, fgets, pclose).
+// Le lanceur maison rend toute la sortie du fils et son statut (avant la correction du 25/12/2026 : popen, fgets, pclose).
 TEST_CASE(NKCameraLinuxBackend, ShellReadsOutputAndStatus) {
 	using Bench = NkLinuxCameraBackendBench;
 	NkString out;

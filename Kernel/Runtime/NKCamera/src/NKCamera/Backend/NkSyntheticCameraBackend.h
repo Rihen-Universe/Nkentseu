@@ -46,7 +46,7 @@ namespace nkentseu {
 					NkPixelFormat format = NkPixelFormat::NK_PixelFormat_YUV420; ///< format des images livrées
 					NkCameraPermission permission =
 						NkCameraPermission::NK_CameraPermission_Granted; ///< état de la permission
-					/** Réponse du joueur simulé, donnée après `answerDelay` lectures de la permission. */
+					/** @brief Réponse du joueur simulé, donnée après `answerDelay` lectures de la permission. */
 					NkCameraPermission answer = NkCameraPermission::NK_CameraPermission_Granted;
 					uint32 answerDelay = 2; ///< lectures de la permission avant la réponse
 					NkCameraErrorCode openError =
@@ -83,14 +83,20 @@ namespace nkentseu {
 				++closeCount;
 			}
 
+			/// @brief Prépare le dorsal (bibliothèques et services de la plateforme) (dorsal synthétique).
+			/// @copydetails NkICameraBackend::Init
 			bool Init() override {
 				return true;
 			}
 
+			/// @brief Libère tout ce que le dorsal a pris ; la caméra est fermée (dorsal synthétique).
+			/// @copydetails NkICameraBackend::Shutdown
 			void Shutdown() override {
 				StopStreaming();
 			}
 
+			/// @brief Liste toutes les caméras disponibles (dorsal synthétique).
+			/// @copydetails NkICameraBackend::EnumerateDevices
 			NkVector<NkCameraDevice> EnumerateDevices() override {
 				NkVector<NkCameraDevice> list;
 				if (settings.hasBack)
@@ -100,9 +106,14 @@ namespace nkentseu {
 				return list;
 			}
 
+			/// @brief Callback hot-plug (brancher/débrancher une webcam USB) (dorsal synthétique).
+			/// @copydetails NkICameraBackend::SetHotPlugCallback
 			void SetHotPlugCallback(NkCameraHotPlugCallback) override {
 			}
 
+			/// @brief Ouvre la caméra choisie par `config.deviceIndex` et démarre le flux d'images (dorsal
+			///        synthétique).
+			/// @copydetails NkICameraBackend::StartStreaming
 			bool StartStreaming(const NkCameraConfig &config) override {
 				StopStreaming();
 				mError = settings.openError;
@@ -126,20 +137,28 @@ namespace nkentseu {
 				return true;
 			}
 
+			/// @brief Arrête le flux et ferme la caméra (dorsal synthétique).
+			/// @copydetails NkICameraBackend::StopStreaming
 			void StopStreaming() override {
 				if (IsOpen())
 					++closeCount;
 				mState = NkCameraState::NK_CameraState_Closed;
 			}
 
+			/// @brief L'état courant de la caméra (dorsal synthétique).
+			/// @copydetails NkICameraBackend::GetState
 			NkCameraState GetState() const override {
 				return mState;
 			}
 
+			/// @brief Pose la fonction appelée pour chaque image livrée (dorsal synthétique).
+			/// @copydetails NkICameraBackend::SetFrameCallback
 			void SetFrameCallback(NkFrameCallback cb) override {
 				mFrameCb = traits::NkMove(cb);
 			}
 
+			/// @brief Copie la dernière image reçue (dorsal synthétique).
+			/// @copydetails NkICameraBackend::GetLastFrame
 			bool GetLastFrame(NkCameraFrame &out) override {
 				if (!IsOpen() || settings.silent)
 					return false;
@@ -149,52 +168,76 @@ namespace nkentseu {
 				return true;
 			}
 
+			/// @brief Prend une photo (dorsal synthétique).
+			/// @copydetails NkICameraBackend::CapturePhoto
 			bool CapturePhoto(NkPhotoCaptureResult &r) override {
 				r.success = GetLastFrame(r.frame);
 				r.errorMsg = r.success ? "" : "Aucune image";
 				return r.success;
 			}
 
+			/// @brief Prend une photo et l'écrit dans un fichier (dorsal synthétique).
+			/// @copydetails NkICameraBackend::CapturePhotoToFile
 			bool CapturePhotoToFile(const NkString &) override {
 				return false;
 			}
 
+			/// @brief Démarre l'enregistrement d'une vidéo (dorsal synthétique).
+			/// @copydetails NkICameraBackend::StartVideoRecord
 			bool StartVideoRecord(const NkVideoRecordConfig &) override {
 				return false;
 			}
 
+			/// @brief Arrête l'enregistrement et termine le fichier (dorsal synthétique).
+			/// @copydetails NkICameraBackend::StopVideoRecord
 			void StopVideoRecord() override {
 			}
 
+			/// @brief Dit si un enregistrement est en cours (dorsal synthétique).
+			/// @copydetails NkICameraBackend::IsRecording
 			bool IsRecording() const override {
 				return false;
 			}
 
+			/// @brief La durée de l'enregistrement en cours (dorsal synthétique).
+			/// @copydetails NkICameraBackend::GetRecordingDurationSeconds
 			float GetRecordingDurationSeconds() const override {
 				return 0.f;
 			}
 
+			/// @brief La largeur des images du flux ouvert (dorsal synthétique).
+			/// @copydetails NkICameraBackend::GetWidth
 			uint32 GetWidth() const override {
 				return mWidth;
 			}
 
+			/// @brief La hauteur des images du flux ouvert (dorsal synthétique).
+			/// @copydetails NkICameraBackend::GetHeight
 			uint32 GetHeight() const override {
 				return mHeight;
 			}
 
+			/// @brief La cadence du flux ouvert (dorsal synthétique).
+			/// @copydetails NkICameraBackend::GetFPS
 			uint32 GetFPS() const override {
 				return mFPS;
 			}
 
+			/// @brief Le format des pixels livrés par le flux ouvert (dorsal synthétique).
+			/// @copydetails NkICameraBackend::GetFormat
 			NkPixelFormat GetFormat() const override {
 				return settings.format;
 			}
 
+			/// @brief La cause du dernier échec, en clair (dorsal synthétique).
+			/// @copydetails NkICameraBackend::GetLastError
 			NkString GetLastError() const override {
 				return mError == NkCameraErrorCode::NK_CameraErrorCode_None ? ""
 																			: "Refus simule par la camera synthetique";
 			}
 
+			/// @brief L'état de la permission d'utiliser la caméra (dorsal synthétique).
+			/// @copydetails NkICameraBackend::GetPermission
 			NkCameraPermission GetPermission() override {
 				if (settings.permission == NkCameraPermission::NK_CameraPermission_Pending) {
 					if (mWaiting == 0)
@@ -205,6 +248,9 @@ namespace nkentseu {
 				return settings.permission;
 			}
 
+			/// @brief Pose la question au joueur, AU MOMENT de s'en servir. Rend tout de suite : la réponse se lit
+			///        ensuite par GetPermission() (dorsal synthétique).
+			/// @copydetails NkICameraBackend::RequestPermission
 			bool RequestPermission() override {
 				++askCount;
 				mWaiting = settings.answerDelay;
@@ -212,14 +258,22 @@ namespace nkentseu {
 				return true;
 			}
 
+			/// @brief La cause du dernier échec, en code (dorsal synthétique).
+			/// @copydetails NkICameraBackend::GetErrorCode
 			NkCameraErrorCode GetErrorCode() const override {
 				return mError;
 			}
 
+			/// @brief Rotation du DESSIN à l'écran par rapport à la position naturelle de l'appareil (0, 90, 180, 270),
+			///        au sens de Display.getRotation d'Android : l'opposé de la rotation physique (dorsal synthétique).
+			/// @copydetails NkICameraBackend::GetDisplayRotation
 			int32 GetDisplayRotation() override {
 				return settings.displayRotation;
 			}
 
+			/// @brief Vrai quand le système a mis l'application derrière une autre. NkPhotoCamera ferme alors la caméra
+			///        d'elle-même, même si le jeu oublie OnPause() (dorsal synthétique).
+			/// @copydetails NkICameraBackend::IsAppInBackground
 			bool IsAppInBackground() override {
 				return settings.background;
 			}
