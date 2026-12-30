@@ -48,6 +48,11 @@ PREFIXES = ("Nk", "NK_", "NKENTSEU_", "nk")
 IDENTIFIANT = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 DOSSIER_MORCEAUX = "LegacyNames"   # à côté de l'en-tête du noyau
 LIGNES_MAXIMALES = 1500
+# (30/12/2026) L'en-tête de chaque fichier produit : un seul bloc Doxygen (§ 4 de CONVENTIONS_CODE.md, décision du
+# 29/12/2026), celui que les morceaux suivis portent depuis le commit 123e6e092. Avant, l'outil écrivait encore le
+# bloc « // AUTEUR » : chaque régénération défaisait l'en-tête des 41 morceaux.
+AUTEUR = "TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech"
+COPYRIGHT = "(c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés."
 
 
 def lire_tables(fichiers):
@@ -113,6 +118,26 @@ def noms_employes(racine, candidats, sortie_rel=SORTIE):
     return vus
 
 
+def composer(ancien, directs):
+    """
+    (30/12/2026) Le dernier nom d'une chaîne de renommages. Deux lots successifs ont pu renommer le même nom :
+    NK_AR_GRAY8 -> NK_ArImageFormat_Gray_8 (le lot des valeurs), puis NK_ArImageFormat_Gray_8 -> NK_ArImageFormat_Gray8
+    (la règle des chiffres collés). Le préprocesseur suivait déjà la chaîne en développant la macro, mais le message
+    d'obsolescence de NK_AR_GRAY8 nommait le maillon intermédiaire, qui n'existe plus.
+    @param directs {ancien: nouveau} des noms retenus (un seul nouveau nom, plus employés dans l'arbre) : un maillon
+                   ambigu ou encore employé n'y est pas, il arrête la chaîne.
+    @return Le dernier maillon ; le nom direct si la chaîne boucle (deux tables qui se contredisent).
+    """
+    vus = {ancien}
+    nom = directs[ancien]
+    while nom in directs:
+        if nom in vus:
+            return directs[ancien]
+        vus.add(nom)
+        nom = directs[nom]
+    return nom
+
+
 def construire(racine, fichiers_tables, module=None, sortie_rel=SORTIE):
     """
     @param module     None : l'en-tête des tables du moteur (NkLegacyNames.h de NKCore) ; un nom de module (Noge) :
@@ -124,28 +149,31 @@ def construire(racine, fichiers_tables, module=None, sortie_rel=SORTIE):
     ambigus = sorted(a for a, n in prefixes.items() if len(n) > 1)
     uniques = {a: next(iter(n)) for a, n in prefixes.items() if len(n) == 1}
     employes = noms_employes(racine, set(uniques), sortie_rel)
-    retenus = {a: n for a, n in uniques.items() if a not in employes}
+    directs = {a: n for a, n in uniques.items() if a not in employes}
+    # (30/12/2026) Chaque ancien nom va au DERNIER nom de sa chaîne (voir composer) ; le module se cherche avec le
+    # nom direct, celui que la ligne de table porte.
+    retenus = {a: composer(a, directs) for a in directs}
     fichier, groupe, qui = ("NkLegacyNames.h", "NKCore", "Nkentseu") if module is None \
         else (os.path.basename(sortie_rel), module, module)
     if module is None:
-        textes = decouper(retenus, lire_modules(fichiers_tables, retenus), len(ambigus), len(uniques) - len(retenus))
+        textes = decouper(retenus, lire_modules(fichiers_tables, directs), len(ambigus), len(uniques) - len(retenus))
         return textes, retenus, ambigus
     lignes = [
-        "// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech",
         "/**",
         f" * @file {fichier}",
-        " * @author TEUGUIA TADJUIDJE Rodolf Séderis",
         f" * @brief Les anciens noms publics de {qui} (avant les noms en anglais), marqués obsolètes, pour une version.",
         f" * @ingroup {groupe}",
         " *",
-        " * Un projet écrit avec les anciens noms inclut cet en-tête EN PREMIER (ou le passe par -include) : il compile",
-        " * et chaque ancien nom employé avertit (clang : -Wdeprecated-pragma), le temps de migrer avec l'outil de",
-        f" * migration. Aucun code de {qui} ne l'inclut. Couverts : les anciens noms préfixés (Nk, NK_, NKENTSEU_, nk)",
-        " * qui n'ont qu'un nouveau nom et ne nomment plus rien dans le moteur ; les autres (sans préfixe, ambigus)",
-        " * relèvent de l'outil de migration.",
+        " *          Un projet écrit avec les anciens noms inclut cet en-tête EN PREMIER (ou le passe par -include) : il compile",
+        " *          et chaque ancien nom employé avertit (clang : -Wdeprecated-pragma), le temps de migrer avec l'outil de",
+        f" *          migration. Aucun code de {qui} ne l'inclut. Couverts : les anciens noms préfixés (Nk, NK_, NKENTSEU_, nk)",
+        " *          qui n'ont qu'un nouveau nom et ne nomment plus rien dans le moteur ; les autres (sans préfixe, ambigus)",
+        " *          relèvent de l'outil de migration.",
         " *",
-        " * Généré par Tools/EnglishNaming/nk_compat_header.py depuis les tables de renommage : ne pas modifier à la main.",
-        f" * {len(retenus)} noms ; écartés : {len(ambigus)} ambigus, {len(uniques) - len(retenus)} encore employés.",
+        " *          Généré par Tools/EnglishNaming/nk_compat_header.py depuis les tables de renommage : ne pas modifier à la main.",
+        f" *          {len(retenus)} noms ; écartés : {len(ambigus)} ambigus, {len(uniques) - len(retenus)} encore employés.",
+        f" * @author {AUTEUR}",
+        f" * @copyright {COPYRIGHT}",
         " */",
         "#pragma once",
         "",
@@ -176,21 +204,15 @@ def bloc_des_noms(noms, retenus):
 
 def morceau(nom, garde, description, noms, retenus):
     """Le texte d'un morceau de l'en-tête du noyau."""
-    trait = "// " + "=" * 77
     lignes = [
-        "// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech",
-        "//",
-        f"// {nom}",
-        trait,
-        "// Description :",
-        f"//   {description}",
-        "//   Morceau de NkLegacyNames.h, qui l'inclut. Généré par Tools/EnglishNaming/nk_compat_header.py :",
-        "//   ne pas modifier à la main.",
-        "//",
-        "// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech",
-        "// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.",
-        "//            Tous droits réservés.",
-        trait,
+        "/**",
+        f" * @file {nom}",
+        f" * @brief {description}",
+        " * @details Morceau de NkLegacyNames.h, qui l'inclut. Généré par Tools/EnglishNaming/nk_compat_header.py :",
+        " *          ne pas modifier à la main.",
+        f" * @author {AUTEUR}",
+        f" * @copyright {COPYRIGHT}",
+        " */",
         "",
         "#pragma once",
         "",
@@ -231,34 +253,23 @@ def decouper(retenus, modules, ambigus, employes):
             garde = f"__NKENTSEU_NKCORE_{nom[:-2].upper()}_H__"
             textes[f"{DOSSIER_MORCEAUX}/{nom}"] = morceau(nom, garde, description, liste, retenus)
             inclusions.append(f'#include "{DOSSIER_MORCEAUX}/{nom}"')
-    trait = "// " + "=" * 77
     garde = "__NKENTSEU_NKCORE_NKLEGACYNAMES_H__"
     lignes = [
-        "// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech",
-        "//",
-        "// NkLegacyNames.h",
-        trait,
-        "// Description :",
-        "//   Les anciens noms publics de Nkentseu (avant les noms en anglais), marqués obsolètes, pour une version.",
-        "//",
-        "// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech",
-        "// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.",
-        "//            Tous droits réservés.",
-        trait,
         "/**",
         " * @file NkLegacyNames.h",
-        " * @author TEUGUIA TADJUIDJE Rodolf Séderis",
         " * @brief Les anciens noms publics de Nkentseu (avant les noms en anglais), marqués obsolètes, pour une version.",
         " * @ingroup NKCore",
         " *",
-        " * Un projet écrit avec les anciens noms inclut cet en-tête EN PREMIER (ou le passe par -include) : il compile",
-        " * et chaque ancien nom employé avertit (clang : -Wdeprecated-pragma), le temps de migrer avec l'outil de",
-        " * migration. Aucun code de Nkentseu ne l'inclut. Couverts : les anciens noms préfixés (Nk, NK_, NKENTSEU_, nk)",
-        " * qui n'ont qu'un nouveau nom et ne nomment plus rien dans le moteur ; les autres (sans préfixe, ambigus)",
-        " * relèvent de l'outil de migration. Les noms sont rangés par module dans LegacyNames/.",
+        " *          Un projet écrit avec les anciens noms inclut cet en-tête EN PREMIER (ou le passe par -include) : il compile",
+        " *          et chaque ancien nom employé avertit (clang : -Wdeprecated-pragma), le temps de migrer avec l'outil de",
+        " *          migration. Aucun code de Nkentseu ne l'inclut. Couverts : les anciens noms préfixés (Nk, NK_, NKENTSEU_, nk)",
+        " *          qui n'ont qu'un nouveau nom et ne nomment plus rien dans le moteur ; les autres (sans préfixe, ambigus)",
+        " *          relèvent de l'outil de migration. Les noms sont rangés par module dans LegacyNames/.",
         " *",
-        " * Généré par Tools/EnglishNaming/nk_compat_header.py depuis les tables de renommage : ne pas modifier à la main.",
-        f" * {len(retenus)} noms ; écartés : {ambigus} ambigus, {employes} encore employés.",
+        " *          Généré par Tools/EnglishNaming/nk_compat_header.py depuis les tables de renommage : ne pas modifier à la main.",
+        f" *          {len(retenus)} noms ; écartés : {ambigus} ambigus, {employes} encore employés.",
+        f" * @author {AUTEUR}",
+        f" * @copyright {COPYRIGHT}",
         " */",
         "",
         "#pragma once",

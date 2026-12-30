@@ -9,7 +9,11 @@ Contrôles, sans compilateur :
   4. aucun nom couvert n'est encore un mot du code de l'arbre (hors commentaires et chaînes) ;
   5. aucune source suivie n'inclut l'en-tête : il est réservé aux projets d'utilisateurs ;
   6. l'en-tête du noyau ne reprend aucun nom propre aux tables d'un module à part (Noge, Unkeny) ;
-  7. chaque morceau de LegacyNames/ est inclus par l'en-tête et tient en 1 500 lignes.
+  7. chaque morceau de LegacyNames/ est inclus par l'en-tête et tient en 1 500 lignes ;
+  8. (30/12/2026) chaque fichier produit commence par le bloc Doxygen (@file, @author, @copyright), sans « // AUTEUR » ;
+  9. (30/12/2026) une chaîne de renommages (A -> B d'un lot, B -> C d'un autre) donne A -> C, message compris, A reste
+     dans le morceau de son module, et une boucle entre deux tables ne fait pas tourner l'outil sans fin (tables
+     factices, écrites par le banc).
 La preuve par le compilateur (un projet aux anciens noms compile avec l'en-tête seul, et échoue sans lui) se fait à
 part, avec la base de compilation : voir le message du commit qui ajoute l'outil.
 
@@ -35,7 +39,17 @@ ATTENDUS = {
     "NK_XR_SPACE_STAGE": "NK_XrSpaceType_Stage",
     "NK_XR_STATE_READY": "NK_XrSessionState_Ready",
     "NK_XR_EVENT_STATE_CHANGED": "NK_XrEventType_State_Changed",
+    # (30/12/2026) Une chaîne réelle : NK_AR_GRAY8 -> NK_ArImageFormat_Gray_8 (lot des valeurs) -> NK_ArImageFormat_Gray8.
+    "NK_AR_GRAY8": "NK_ArImageFormat_Gray8",
+    "NK_ArImageFormat_Gray_8": "NK_ArImageFormat_Gray8",
 }
+AUTEUR_ATTENDU = "TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech"
+
+# (30/12/2026) Tables factices du contrôle 9 : une chaîne sur deux modules, et une boucle entre deux tables.
+TABLE_A = ("BancA\tenum_value\tbanc::E::NK_BANC_CHAINE_ANCIEN\tNK_BancChaine_Milieu_8\t\t\n"
+           "BancA\tenum_value\tbanc::E::NK_BANC_BOUCLE_DEUX\tNK_BANC_BOUCLE_UN\t\t\n")
+TABLE_B = ("BancB\tenum_value\tbanc::E::NK_BancChaine_Milieu_8\tNK_BancChaine_Milieu8\t\t\n"
+           "BancB\tenum_value\tbanc::E::NK_BANC_BOUCLE_UN\tNK_BANC_BOUCLE_DEUX\t\t\n")
 
 
 def charger(chemin):
@@ -89,6 +103,35 @@ def main():
         controles += 1
         if defines.get(ancien) != nouveau:
             fautes.append(f"2. {ancien} -> {defines.get(ancien)} (attendu {nouveau})")
+
+    for nom, texte in [("NkLegacyNames.h", produit)] + sorted(morceaux.items()):
+        controles += 1
+        tete = texte.split("*/", 1)[0]
+        if not texte.startswith("/**\n") or "// AUTEUR" in texte or f" * @file {nom}\n" not in tete \
+                or f" * @author {AUTEUR_ATTENDU}\n" not in tete or " * @copyright (c) " not in tete:
+            fautes.append(f"8. en-tête qui n'est pas le bloc Doxygen : {nom}")
+
+    with tempfile.TemporaryDirectory() as tmp:
+        tables_factices = []
+        for nom, contenu in (("rename_BancA.tsv", TABLE_A), ("rename_BancB.tsv", TABLE_B)):
+            tables_factices.append(os.path.join(tmp, nom))
+            with open(tables_factices[-1], "w", encoding="utf-8", newline="\n") as f:
+                f.write(contenu)
+        textes, retenus, _ = outil.construire(racine, tables_factices)
+        textes_module, _, _ = outil.construire(racine, tables_factices, "BancA", "")
+    morceau_a = textes.get(f"{outil.DOSSIER_MORCEAUX}/NkLegacyNamesBancA.h", "")
+    attendus_9 = [
+        (retenus.get("NK_BANC_CHAINE_ANCIEN") == "NK_BancChaine_Milieu8", "A -> C au bout de la chaîne"),
+        (retenus.get("NK_BancChaine_Milieu_8") == "NK_BancChaine_Milieu8", "B -> C garde son nom"),
+        ('deprecated(NK_BANC_CHAINE_ANCIEN, "ancien nom : NK_BancChaine_Milieu8")' in morceau_a,
+         "le message de A nomme C, dans le morceau du module de A"),
+        (retenus.get("NK_BANC_BOUCLE_UN") == "NK_BANC_BOUCLE_DEUX", "une boucle rend le nom direct"),
+        (next(iter(textes_module.values()), "").startswith("/**\n"), "l'en-tête d'un module à part est le bloc Doxygen"),
+    ]
+    for juste, quoi in attendus_9:
+        controles += 1
+        if not juste:
+            fautes.append(f"9. {quoi}")
 
     for ancien in defines:
         controles += 1

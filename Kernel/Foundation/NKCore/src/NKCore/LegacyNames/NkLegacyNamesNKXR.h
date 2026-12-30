@@ -15,8 +15,9 @@
 #define NK_AR_ANCHOR_PERSISTENT NK_ArAnchorMode_Persistent
 #define NK_AR_ANCHOR_TRACKED NK_ArAnchorMode_Tracked
 #define NK_AR_BGRA8 NK_ArImageFormat_BGRA8
-#define NK_AR_GRAY8 NK_ArImageFormat_Gray_8
+#define NK_AR_GRAY8 NK_ArImageFormat_Gray8
 #define NK_AR_RGBA8 NK_ArImageFormat_RGBA8
+#define NK_ArImageFormat_Gray_8 NK_ArImageFormat_Gray8
 #define NK_XR_ACTION_BOOL NK_XrActionType_Bool
 #define NK_XR_ACTION_FLOAT NK_XrActionType_Float
 #define NK_XR_ACTION_HAPTIC NK_XrActionType_Haptic
@@ -58,8 +59,9 @@
 #pragma clang deprecated(NK_AR_ANCHOR_PERSISTENT, "ancien nom : NK_ArAnchorMode_Persistent")
 #pragma clang deprecated(NK_AR_ANCHOR_TRACKED, "ancien nom : NK_ArAnchorMode_Tracked")
 #pragma clang deprecated(NK_AR_BGRA8, "ancien nom : NK_ArImageFormat_BGRA8")
-#pragma clang deprecated(NK_AR_GRAY8, "ancien nom : NK_ArImageFormat_Gray_8")
+#pragma clang deprecated(NK_AR_GRAY8, "ancien nom : NK_ArImageFormat_Gray8")
 #pragma clang deprecated(NK_AR_RGBA8, "ancien nom : NK_ArImageFormat_RGBA8")
+#pragma clang deprecated(NK_ArImageFormat_Gray_8, "ancien nom : NK_ArImageFormat_Gray8")
 #pragma clang deprecated(NK_XR_ACTION_BOOL, "ancien nom : NK_XrActionType_Bool")
 #pragma clang deprecated(NK_XR_ACTION_FLOAT, "ancien nom : NK_XrActionType_Float")
 #pragma clang deprecated(NK_XR_ACTION_HAPTIC, "ancien nom : NK_XrActionType_Haptic")
