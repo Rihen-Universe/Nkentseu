@@ -1,5 +1,5 @@
 /**
- * @file test_entete_liveness.cpp
+ * @file test_liveness_header.cpp
  * @brief NKVFX/NkVfxLiveness.h compile SEUL et s'emploie : cette unite de traduction n'inclut QUE lui (et le cadre
  *        de test). Premier banc du module NKVFX.
  * @details POURQUOI (22/10/2026) : l'epreuve des kits du 21/10 (un programme qui inclut l'en-tete) l'a trouve non
@@ -41,7 +41,7 @@ namespace {
 	}
 } // namespace
 
-TEST_CASE(NKVFXEnteteLiveness, L1_Mediane) {
+TEST_CASE(NKVFXHeaderLiveness, L1_Median) {
 	float64 odd[5] = {5.0, 1.0, 4.0, 2.0, 3.0};
 	ASSERT_TRUE(vfx::detail::NkMedian(odd, 5) == 3.0);
 	float64 even[4] = {4.0, 1.0, 3.0, 2.0};
@@ -49,7 +49,7 @@ TEST_CASE(NKVFXEnteteLiveness, L1_Mediane) {
 	ASSERT_TRUE(vfx::detail::NkMedian(even, 0) == 0.0);
 }
 
-TEST_CASE(NKVFXEnteteLiveness, L2_LeTickSExecute) {
+TEST_CASE(NKVFXHeaderLiveness, L2_TheTickRuns) {
 	const vfx::NkLivenessReport alive = vfx::NkMeasureLiveness(&TickProportional, nullptr, 8u, 32u, 7u, 3u);
 	ASSERT_TRUE_MSG(alive.ratio > 2.0, "un tick proportionnel a la resolution doit rendre un rapport > 2");
 	const vfx::NkLivenessReport flat = vfx::NkMeasureLiveness(&TickConstant, nullptr, 8u, 32u, 7u, 3u);

@@ -1,12 +1,12 @@
 /**
- * @file NkVfxLumieresEmises.cpp
+ * @file NkVfxEmittedLights.cpp
  * @brief Des braises 3D deviennent quelques lumières : le plan (x, z) passe au noyau sans hôte de NKVFXCore, la hauteur se
- *        moyenne à part. Voir NkVfxLumieresEmises.h (le pourquoi et la limite nommée).
+ *        moyenne à part. Voir NkVfxEmittedLights.h (le pourquoi et la limite nommée).
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
-#include "NKVFX/NkVfxLumieresEmises.h"
+#include "NKVFX/NkVfxEmittedLights.h"
 
 #include "NKPlatform/NkEnv.h"
 #include "NKVFXCore/NkVfxKernel2D.h"

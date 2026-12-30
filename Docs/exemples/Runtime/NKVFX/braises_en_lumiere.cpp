@@ -2,12 +2,12 @@
  * @file braises_en_lumiere.cpp
  * @brief Exemple de la documentation (NKVFX) : deux braises d'une même cellule deviennent UNE lumière ponctuelle.
  *        Compilé et exécuté à chaque construction de la documentation ; sa sortie est comparée à braises_en_lumiere.attendu.
- *        Les valeurs sont celles des critères L2 et L3 du banc NKVFX/tests/test_lumieres_emises.cpp.
+ *        Les valeurs sont celles des critères L2 et L3 du banc NKVFX/tests/test_emitted_lights.cpp.
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
-#include "NKVFX/NkVfxLumieresEmises.h"
+#include "NKVFX/NkVfxEmittedLights.h"
 #include "NKCore/NkTypes.h"
 #include "NKContainers/String/NkPrint.h"
 

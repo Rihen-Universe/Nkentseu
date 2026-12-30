@@ -44,10 +44,10 @@ with project("NKVFX"):
     # separe « ca s'enregistre » de « ca s'execute ». Ajoute le jour ou un fichier
     # l'a exige, pas avant -- c'est la regle de ce module.
     # (10/12/2026, vfx-4) NKVFXCore : le noyau sans hote (lumiere emise, distorsion, ruban). Decision de Rodolf du 10/12
-    # vers 23:27 : il entre dans NKVFX maintenant. La dependance est HONOREE par src/NKVFX/NkVfxLumieresEmises.cpp (des
+    # vers 23:27 : il entre dans NKVFX maintenant. La dependance est HONOREE par src/NKVFX/NkVfxEmittedLights.cpp (des
     # braises 3D deviennent quelques lumieres, par vfx::NkVfxGroupEmissions) ; son en-tete n'inclut rien de
     # NKVFXCore, les consommateurs qui listent leurs chemins a la main (Noge.jenga) n'ont rien a changer.
-    # (24/12/2026, export-plateformes-1) NKGlad, comme NKRenderer (rendererDeps) : NkVfxEffet.h inclut NkParticleStore.h,
+    # (24/12/2026, export-plateformes-1) NKGlad, comme NKRenderer (rendererDeps) : NkVfxEffect.h inclut NkParticleStore.h,
     # qui inclut NKRHI/Core/NkDeviceInitInfo.h, et celui-ci inclut <glad/egl.h> sur Android et Wayland. Sans ce chemin,
     # NKVFX ne compilait pas pour Android (« 'glad/egl.h' file not found », APK de ConquerrorMonde, 24/12 04:18) ;
     # Windows n'en lit rien. AVANT :
@@ -78,6 +78,6 @@ with project("NKVFX"):
     with filter("(system:Linux || system:macOS || (system:Windows && !options:windows-runtime=uwp && !system:XboxSeries && !system:XboxOne)) && !system:Android && !system:iOS || system:Web"):
         with test():
             testfiles(["tests/**.cpp"])
-            # (10/12/2026, vfx-4) test_lumieres_emises.cpp appelle NKVFX, qui appelle NKVFXCore : liens explicites,
+            # (10/12/2026, vfx-4) test_emitted_lights.cpp appelle NKVFX, qui appelle NKVFXCore : liens explicites,
             # comme NKVFXCore_Tests (l'en-tete de vie seul n'en demandait aucun).
             links(["NKVFX", "NKVFXCore", "NKMath", "NKContainers", "NKMemory", "NKCore", "NKPlatform"])

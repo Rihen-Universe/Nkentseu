@@ -42,4 +42,4 @@ t'appartient : toi seul connais la complexité de ce que tu mesures.
 
 L'en-tête inclut `NKMath/NkFunctions.h`, qui définit `NK_FORCE_INLINE`. Sans cette inclusion, un programme qui
 n'incluait **que** `NkVfxLiveness.h` ne compilait pas (relevé le 21/10/2026 par l'épreuve des kits). Le banc
-`NKVFX/tests/test_entete_liveness.cpp` le garde.
+`NKVFX/tests/test_liveness_header.cpp` le garde.

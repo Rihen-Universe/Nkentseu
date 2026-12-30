@@ -1,6 +1,6 @@
 /**
- * @file test_lumieres_emises.cpp
- * @brief test_lumieres_emises.cpp (NKVFX, 10/12/2026)
+ * @file test_emitted_lights.cpp
+ * @brief test_emitted_lights.cpp (NKVFX, 10/12/2026)
  * @details LE BANC DES LUMIÈRES ÉMISES 3D (NKVFX/NkVfxLumieresEmises), le premier usage de NKVFXCore par NKVFX. Critères ÉCRITS
  *          AVANT LA MESURE :
  *            L1 l'énergie des lumières = celle des braises quand le plafond mord (5 cellules, 2 lumières : 2 rendues, 3
@@ -20,7 +20,7 @@
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>
 
-#include "NKVFX/NkVfxLumieresEmises.h"
+#include "NKVFX/NkVfxEmittedLights.h"
 
 using namespace nkentseu;
 
@@ -65,7 +65,7 @@ namespace {
 	vfx::NkVfxEmission3D gMany[1030];
 } // namespace
 
-TEST_CASE(NKVFXLumieresEmises, L1_EnergieConserveePlafond) {
+TEST_CASE(NKVFXEmittedLights, L1_EnergyKeptCap) {
 	vfx::NkVfxEmission3D m[5];
 	for (uint32 i = 0; i < 5u; ++i) {
 		m[i] = Ember(2.f * static_cast<float32>(i) + 0.5f, 1.f, 0.5f, 1.f + static_cast<float32>(i));
@@ -80,21 +80,21 @@ TEST_CASE(NKVFXLumieresEmises, L1_EnergieConserveePlafond) {
 	ASSERT_TRUE_MSG(AbsF(LightEnergy(l, n - 1u) - total) > 1e-5f * total, "negatif : une lumiere en moins se voit");
 }
 
-TEST_CASE(NKVFXLumieresEmises, L2_AxesDuPlan) {
+TEST_CASE(NKVFXEmittedLights, L2_PlaneAxes) {
 	vfx::NkVfxLight3D l[4];
 	const uint32 n = TwoEmbers(l);
 	ASSERT_TRUE_MSG(n == 1u, "une cellule, une lumiere");
 	ASSERT_TRUE_MSG(AbsF(l[0].x - 0.4f) <= 1e-6f && AbsF(l[0].z - 0.7f) <= 1e-6f, "barycentre x = 0,4 et z = 0,7");
 }
 
-TEST_CASE(NKVFXLumieresEmises, L3_HauteurPonderee) {
+TEST_CASE(NKVFXEmittedLights, L3_WeightedHeight) {
 	vfx::NkVfxLight3D l[4];
 	const uint32 n = TwoEmbers(l);
 	ASSERT_TRUE_MSG(n == 1u, "une cellule, une lumiere");
 	ASSERT_TRUE_MSG(AbsF(l[0].y - 2.5f) <= 1e-5f, "hauteur ponderee par l'energie = 2,5 (pas la moyenne simple 2)");
 }
 
-TEST_CASE(NKVFXLumieresEmises, L4_RienEnSilence) {
+TEST_CASE(NKVFXEmittedLights, L4_NothingSilently) {
 	for (uint32 i = 0; i < 1030u; ++i) {
 		gMany[i] = Ember(0.5f, 2.f, 0.5f, 1.f);
 	}

@@ -8,7 +8,7 @@ braises ; plus tard éclaboussures, particules, fluides).
 
 - `NkVfxLiveness.h` : le contrôle de vie. Un système tourne-t-il vraiment ? Le rapport des temps à deux résolutions le
   dit (près de 4 quand on double les deux côtés d'une grille, près de 1 s'il n'enregistre que le paramètre).
-- `NkVfxLumieresEmises.h` : des centaines de braises 3D deviennent quelques lumières ponctuelles, regroupées par le
+- `NkVfxEmittedLights.h` : des centaines de braises 3D deviennent quelques lumières ponctuelles, regroupées par le
   noyau sans hôte de NKVFXCore ; l'énergie est conservée, et rien ne disparaît sans être compté.
 - `NkWaterMeshBuilder.h` : le producteur d'eau, d'une caméra à des sommets et des indices, sans connaître aucun hôte ;
   il refuse une grille à trous plutôt que de la livrer à moitié.
@@ -38,5 +38,5 @@ NK_DOC_EXEMPLES=1 jenga build --target NkDocEx_NKVFX_braises_en_lumiere --config
 
 ## Les bancs
 
-`tests/test_entete_liveness.cpp` (l'en-tête du contrôle de vie compile seul) et `tests/test_lumieres_emises.cpp`
+`tests/test_liveness_header.cpp` (l'en-tête du contrôle de vie compile seul) et `tests/test_emitted_lights.cpp`
 (critères L1 à L4, contre-épreuves par `NK_WS_MUTATION`).

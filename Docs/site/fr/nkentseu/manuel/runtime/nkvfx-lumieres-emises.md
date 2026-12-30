@@ -49,6 +49,6 @@ tampon de conversion tenant sur la pile, et au plus `NK_VFX_LIGHTS_3D_MAX` (64) 
 
 ## Le banc
 
-`NKVFX/tests/test_lumieres_emises.cpp` (critères L1 à L4). Deux contre-épreuves vivent dans le `.cpp`, par la variable
+`NKVFX/tests/test_emitted_lights.cpp` (critères L1 à L4). Deux contre-épreuves vivent dans le `.cpp`, par la variable
 `NK_WS_MUTATION` de tous les bancs : `vfx-lumieres-axes` échange x et z en sortie (L2 doit rougir) ;
 `vfx-lumieres-hauteur` retire le poids de l'énergie dans la hauteur moyenne (L3 doit rougir).

@@ -1,7 +1,7 @@
 /**
- * @file test_effet_nkvfx.cpp
- * @brief test_effet_nkvfx.cpp (NKVFX, 24/12/2026)
- * @details LE BANC DE L'EFFET .nkvfx DANS LE RENDU 3D (NKVFX/NkVfxEffet.h : le producteur de NKVFXCore devenu le stockage d'un
+ * @file test_nkvfx_effect.cpp
+ * @brief test_nkvfx_effect.cpp (NKVFX, 24/12/2026)
+ * @details LE BANC DE L'EFFET .nkvfx DANS LE RENDU 3D (NKVFX/NkVfxEffect.h : le producteur de NKVFXCore devenu le stockage d'un
  *          émetteur de NkVFXSystem). Le texte est celui de NKVFXCore/presets/feu.nkvfx. Critères ÉCRITS AVANT LA MESURE :
  *            E1 le plan : après 30 pas de 1/60 s, plan (axeX = +z, axeY = +y) autour de (2, 3, 4), chaque enregistrement vaut
  *               la particule d'un producteur TÉMOIN indépendant (même texte, mêmes pas) posée dans ce plan, à 1e-6 près
@@ -19,7 +19,7 @@
 #include <Unitest/Unitest.h>
 #include <Unitest/TestMacro.h>
 
-#include "NKVFX/NkVfxEffet.h"
+#include "NKVFX/NkVfxEffect.h"
 #include "NKVFXCore/NkVfxFormat.h"
 #include "NKVFXCore/NkVfxProducer.h"
 #include "NKMemory/NkAllocator.h"
@@ -71,7 +71,7 @@ namespace {
 	}
 
 	/// Le producteur TÉMOIN : même texte, mêmes pas, sans rien de NKVFX.
-	struct Witness {
+	struct NkWitness {
 			vfx::NkVfxSystem s;
 			vfx::NkVfxParticle pool[1024];
 			vfx::NkVfxProducer p;
@@ -87,7 +87,7 @@ namespace {
 	};
 
 	/// Vrai si chaque enregistrement est la particule témoin dans le plan (ax, ay) autour de (2, 3, 4).
-	bool InPlane(const renderer::NkParticleInstance *r, uint32 n, const Witness &t, math::NkVec3f ax,
+	bool InPlane(const renderer::NkParticleInstance *r, uint32 n, const NkWitness &t, math::NkVec3f ax,
 				 math::NkVec3f ay) {
 		if (n != t.p.Count())
 			return false;
@@ -103,10 +103,10 @@ namespace {
 		return true;
 	}
 
-	Witness gWitness; // 1024 particules : hors de la pile (un banc qui déborde la pile ment)
+	NkWitness gWitness; // 1024 particules : hors de la pile (un banc qui déborde la pile ment)
 } // namespace
 
-TEST_CASE(NKVFXEffet, E1_LePlan) {
+TEST_CASE(NKVFXEffect, E1_ThePlane) {
 	vfx::NkVfxEffectInfo info;
 	renderer::NkIParticleStore *s = Advance(info);
 	ASSERT_TRUE_MSG(s != nullptr, "le feu se lit");
@@ -122,7 +122,7 @@ TEST_CASE(NKVFXEffet, E1_LePlan) {
 	Destroy(s);
 }
 
-TEST_CASE(NKVFXEffet, E2_LaCouleur) {
+TEST_CASE(NKVFXEffect, E2_TheColor) {
 	vfx::NkVfxEffectInfo info;
 	renderer::NkIParticleStore *s = Advance(info);
 	ASSERT_TRUE_MSG(s != nullptr && gWitness.Launch(), "le feu et le témoin se lisent");
@@ -138,7 +138,7 @@ TEST_CASE(NKVFXEffet, E2_LaCouleur) {
 	Destroy(s);
 }
 
-TEST_CASE(NKVFXEffet, E3_CeQueLHoteLit) {
+TEST_CASE(NKVFXEffect, E3_WhatTheHostReads) {
 	vfx::NkVfxEffectInfo info;
 	renderer::NkIParticleStore *s = Advance(info);
 	ASSERT_TRUE_MSG(s != nullptr, "le feu se lit");
@@ -147,7 +147,7 @@ TEST_CASE(NKVFXEffet, E3_CeQueLHoteLit) {
 	Destroy(s);
 }
 
-TEST_CASE(NKVFXEffet, E4_RienEnSilence) {
+TEST_CASE(NKVFXEffect, E4_NothingSilently) {
 	const char bad[] = "nkvfx 2\nsysteme graine=1 plafond=abc\nfin\n";
 	vfx::NkVfxEffectInfo info;
 	renderer::NkIParticleStore *s =

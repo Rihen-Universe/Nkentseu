@@ -1,0 +1,9 @@
+module	old_path	new_path	alias	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+NKVFX	Kernel/Runtime/NKVFX/tests/test_effet_nkvfx.cpp	Kernel/Runtime/NKVFX/tests/test_nkvfx_effect.cpp		Kernel/Runtime/NKVFX	
+NKVFX	Kernel/Runtime/NKVFX/tests/test_entete_liveness.cpp	Kernel/Runtime/NKVFX/tests/test_liveness_header.cpp		Kernel/Runtime/NKVFX	
+NKVFX	Kernel/Runtime/NKVFX/tests/test_lumieres_emises.cpp	Kernel/Runtime/NKVFX/tests/test_emitted_lights.cpp		Kernel/Runtime/NKVFX	
+NKVFX	Kernel/Runtime/NKVFX/src/NKVFX/NkVfxEffet.h	Kernel/Runtime/NKVFX/src/NKVFX/NkVfxEffect.h	garder	Kernel/Runtime/NKVFX	
+NKVFX	Kernel/Runtime/NKVFX/src/NKVFX/NkVfxEffet.cpp	Kernel/Runtime/NKVFX/src/NKVFX/NkVfxEffect.cpp		Kernel/Runtime/NKVFX	
+NKVFX	Kernel/Runtime/NKVFX/src/NKVFX/NkVfxLumieresEmises.h	Kernel/Runtime/NKVFX/src/NKVFX/NkVfxEmittedLights.h	garder	Kernel/Runtime/NKVFX	
+NKVFX	Kernel/Runtime/NKVFX/src/NKVFX/NkVfxLumieresEmises.cpp	Kernel/Runtime/NKVFX/src/NKVFX/NkVfxEmittedLights.cpp		Kernel/Runtime/NKVFX	

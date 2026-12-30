@@ -19,7 +19,7 @@ commun : `NKVFX -> {NKRenderer, NKCollision, NKPhysics}` reste acyclique, aucun 
 | En-tête | Rôle | Page |
 | --- | --- | --- |
 | `NkVfxLiveness.h` | le contrôle de vie : un système tourne-t-il vraiment ? | [le contrôle de vie](@/manuel/runtime/nkvfx-controle-de-vie) |
-| `NkVfxLumieresEmises.h` | des centaines de braises 3D deviennent quelques lumières | [les lumières émises](@/manuel/runtime/nkvfx-lumieres-emises) |
+| `NkVfxEmittedLights.h` | des centaines de braises 3D deviennent quelques lumières | [les lumières émises](@/manuel/runtime/nkvfx-lumieres-emises) |
 | `NkWaterMeshBuilder.h` | le producteur d'eau : d'une caméra à des sommets et des indices | [l'eau](@/manuel/runtime/nkvfx-eau) |
 
 ## Des dépendances honorées, pas déclarées d'avance
@@ -30,7 +30,7 @@ géométrie pure), NKTime pour le chronomètre du contrôle de vie, et NKVFXCore
 oubli : une dépendance que personne n'honore force tous les consommateurs à lier pour rien. Elles viendront avec le
 premier effet qui les exige.
 
-`NkVfxLumieresEmises.h` n'inclut rien de NKVFXCore : seul son `.cpp` appelle le noyau. Un consommateur qui liste ses
+`NkVfxEmittedLights.h` n'inclut rien de NKVFXCore : seul son `.cpp` appelle le noyau. Un consommateur qui liste ses
 chemins d'inclusion à la main (comme `Noge.jenga`) n'a donc rien à changer.
 
 ## Ce qui n'est pas encore ici

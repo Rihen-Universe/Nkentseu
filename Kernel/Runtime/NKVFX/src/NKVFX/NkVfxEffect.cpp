@@ -1,11 +1,11 @@
 /**
- * @file NkVfxEffet.cpp
- * @brief voir NkVfxEffet.h (24/12/2026).
+ * @file NkVfxEffect.cpp
+ * @brief voir NkVfxEffect.h (24/12/2026).
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
 
-#include "NKVFX/NkVfxEffet.h"
+#include "NKVFX/NkVfxEffect.h"
 
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKMemory/NkAllocator.h"

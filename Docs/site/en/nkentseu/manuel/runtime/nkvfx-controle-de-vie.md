@@ -38,4 +38,4 @@ you know the complexity of what you measure.
 
 The header includes `NKMath/NkFunctions.h`, which defines `NK_FORCE_INLINE`. Without that inclusion, a program that
 included **only** `NkVfxLiveness.h` did not compile (found on October 21st, 2026 by the kits test). The bench
-`NKVFX/tests/test_entete_liveness.cpp` guards it.
+`NKVFX/tests/test_liveness_header.cpp` guards it.

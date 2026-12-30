@@ -1,0 +1,16 @@
+module	kind	old_name	new_name	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+NKVFX	struct	(anonymous)::Witness	NkWitness	Kernel/Runtime/NKVFX/tests/test_effet_nkvfx.cpp	
+NKVFX	token	NKVFXEffet	NKVFXEffect	Kernel/Runtime/NKVFX/tests/test_effet_nkvfx.cpp	
+NKVFX	token	E1_LePlan	E1_ThePlane	Kernel/Runtime/NKVFX/tests/test_effet_nkvfx.cpp	
+NKVFX	token	E2_LaCouleur	E2_TheColor	Kernel/Runtime/NKVFX/tests/test_effet_nkvfx.cpp	
+NKVFX	token	E3_CeQueLHoteLit	E3_WhatTheHostReads	Kernel/Runtime/NKVFX/tests/test_effet_nkvfx.cpp	
+NKVFX	token	E4_RienEnSilence	E4_NothingSilently	Kernel/Runtime/NKVFX/tests/test_effet_nkvfx.cpp	
+NKVFX	token	NKVFXEnteteLiveness	NKVFXHeaderLiveness	Kernel/Runtime/NKVFX/tests/test_entete_liveness.cpp	
+NKVFX	token	L1_Mediane	L1_Median	Kernel/Runtime/NKVFX/tests/test_entete_liveness.cpp	
+NKVFX	token	L2_LeTickSExecute	L2_TheTickRuns	Kernel/Runtime/NKVFX/tests/test_entete_liveness.cpp	
+NKVFX	token	NKVFXLumieresEmises	NKVFXEmittedLights	Kernel/Runtime/NKVFX/tests/test_lumieres_emises.cpp	
+NKVFX	token	L1_EnergieConserveePlafond	L1_EnergyKeptCap	Kernel/Runtime/NKVFX/tests/test_lumieres_emises.cpp	
+NKVFX	token	L2_AxesDuPlan	L2_PlaneAxes	Kernel/Runtime/NKVFX/tests/test_lumieres_emises.cpp	
+NKVFX	token	L3_HauteurPonderee	L3_WeightedHeight	Kernel/Runtime/NKVFX/tests/test_lumieres_emises.cpp	
+NKVFX	token	L4_RienEnSilence	L4_NothingSilently	Kernel/Runtime/NKVFX/tests/test_lumieres_emises.cpp	

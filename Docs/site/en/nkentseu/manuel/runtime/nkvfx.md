@@ -19,7 +19,7 @@ An effect that needs collision therefore had no home. NKVFX is that common roof:
 | Header | Role | Page |
 | --- | --- | --- |
 | `NkVfxLiveness.h` | the liveness check: does a system really run? | [the liveness check](@/manuel/runtime/nkvfx-controle-de-vie) |
-| `NkVfxLumieresEmises.h` | hundreds of 3D embers become a few lights | [emitted lights](@/manuel/runtime/nkvfx-lumieres-emises) |
+| `NkVfxEmittedLights.h` | hundreds of 3D embers become a few lights | [emitted lights](@/manuel/runtime/nkvfx-lumieres-emises) |
 | `NkWaterMeshBuilder.h` | the water producer: from a camera to vertices and indices | [water](@/manuel/runtime/nkvfx-eau) |
 
 ## Honoured dependencies, not declared in advance
@@ -30,7 +30,7 @@ decision) for the emitted lights. NKCollision and NKPhysics are **not** declared
 dependency nobody honours forces every consumer to link for nothing. They will come with the first effect that needs
 them.
 
-`NkVfxLumieresEmises.h` includes nothing from NKVFXCore: only its `.cpp` calls the core. A consumer that lists its
+`NkVfxEmittedLights.h` includes nothing from NKVFXCore: only its `.cpp` calls the core. A consumer that lists its
 include paths by hand (like `Noge.jenga`) therefore has nothing to change.
 
 ## What is not here yet

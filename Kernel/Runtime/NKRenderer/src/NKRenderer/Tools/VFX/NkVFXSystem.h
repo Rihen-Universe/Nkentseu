@@ -74,7 +74,7 @@ namespace nkentseu {
 				uint32 maxParticles = 1000;
 				bool worldSpace = true;
 				bool loop = true;
-				// (24/12/2026) UN STOCKAGE FOURNI PAR L'APPELANT : un effet .nkvfx (NKVFX/NkVfxEffet.h)
+				// (24/12/2026) UN STOCKAGE FOURNI PAR L'APPELANT : un effet .nkvfx (NKVFX/NkVfxEffect.h)
 				// tient lui-même ses particules (le producteur de NKVFXCore). Il doit venir de
 				// memory::NkGetDefaultAllocator() : CreateEmitter le prend (Init), et NkVFXSystem le DÉTRUIT avec
 				// l'émetteur ; refusé par Init, il est détruit aussitôt et l'émetteur reprend le stockage de simTarget,

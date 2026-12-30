@@ -49,6 +49,6 @@ the conversion buffer fitting on the stack, and at most `NK_VFX_LIGHTS_3D_MAX` (
 
 ## The bench
 
-`NKVFX/tests/test_lumieres_emises.cpp` (criteria L1 to L4). Two counter-tests live in the `.cpp`, through the
+`NKVFX/tests/test_emitted_lights.cpp` (criteria L1 to L4). Two counter-tests live in the `.cpp`, through the
 `NK_WS_MUTATION` variable of all benches: `vfx-lumieres-axes` swaps x and z on output (L2 must turn red);
 `vfx-lumieres-hauteur` removes the energy weight from the mean height (L3 must turn red).

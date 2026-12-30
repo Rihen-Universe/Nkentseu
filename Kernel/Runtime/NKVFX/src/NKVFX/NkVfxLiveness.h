@@ -14,7 +14,7 @@
 
 #include "NKTime/NkChrono.h"
 // NK_FORCE_INLINE vient de NkFunctions.h : sans lui, un programme qui n'inclut que cet en-tête ne compile pas
-// (banc : NKVFX/tests/test_entete_liveness.cpp).
+// (banc : NKVFX/tests/test_liveness_header.cpp).
 #include "NKMath/NkFunctions.h"
 
 namespace nkentseu {
