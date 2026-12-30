@@ -1,4 +1,8 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // NkVfxFlipbook.h : les images animées d'une particule, lues sur une planche (flipbook).
 
 /**
@@ -74,7 +78,8 @@ namespace nkentseu {
 		 * @fn NkVfxFlipbookValid
 		 * @brief Dit si un module d'images est valide.
 		 * @param m Le module à vérifier.
-		 * @return Vrai si colonnes et lignes sont dans [1, 64], `count` <= colonnes x lignes, et la cadence finie et >= 0.
+		 * @return Vrai si colonnes et lignes sont dans [1, 64], `count` <= colonnes x lignes, et la cadence finie et >=
+		 * 0.
 		 * @ingroup VfxFlipbook
 		 */
 		bool NkVfxFlipbookValid(const NkVfxModuleFlipbook &m) noexcept;

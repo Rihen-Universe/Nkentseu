@@ -1,6 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // test_curve.cpp : le banc des courbes et des dégradés sur la vie (critères C1 à C6).
-// (NKVFXCore, lot 2 de Tests/agents_14-10/PLAN_vfx.md, vfx-7, 11/12/2026)
+// (NKVFXCore, lot 2 de Tests/agents_14-10/PLAN_vfx.md, 11/12/2026)
 // =============================================================================
 // LE BANC DES COURBES SUR LA VIE. Critères ÉCRITS AVANT LA MESURE ; chacun porte son négatif dans ce binaire, et deux
 // contre-épreuves du CODE vivent dans NkVfxCurve.cpp (NK_WS_MUTATION) :
@@ -37,6 +41,7 @@ namespace {
 				float32 f;
 				uint32 u;
 		} c;
+
 		c.f = x;
 		return c.u;
 	}
@@ -47,6 +52,7 @@ namespace {
 				float32 f;
 				uint32 u;
 		} c;
+
 		c.u = u;
 		return c.f;
 	}
@@ -217,14 +223,14 @@ TEST_CASE(NKVFXCoreCurve, C5_Validity) {
 	const float32 v8[8] = {0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f};
 	SetKeys(good3, vfx::NkVfxInterpolation::NK_VfxInterpolation_Linear, t8, v8, 8u);
 	const uint32 valid = (vfx::NkVfxCurveValid(good1) ? 1u : 0u) + (vfx::NkVfxCurveValid(good2) ? 1u : 0u) +
-						   (vfx::NkVfxCurveValid(good3) ? 1u : 0u);
+						 (vfx::NkVfxCurveValid(good3) ? 1u : 0u);
 	vfx::NkVfxCurve f[8];
 	for (uint32 i = 0; i < 8u; ++i) {
 		SetKeys(f[i], vfx::NkVfxInterpolation::NK_VfxInterpolation_Linear, t, v, 3u);
 	}
 	f[0].count = 0u;
 	f[1].count = vfx::NK_VFX_KEYS_MAX + 1u;
-	f[2].keys[1].t = 0.f; // 0, 0, 1 : égaux
+	f[2].keys[1].t = 0.f;  // 0, 0, 1 : égaux
 	f[3].keys[0].t = 0.6f; // décroissants
 	f[4].keys[0].t = -0.1f;
 	f[5].keys[2].t = 1.5f;

@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
 // NkCollisionWorld.h
 // =============================================================================
@@ -13,11 +14,9 @@
 //   - Deux filtres indépendants par corps : layer/mask, puis filterLayer/filterMask.
 //   - Des paires ignorées à la demande (IgnorePair).
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis — Rihen Universe.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 /**
@@ -51,11 +50,12 @@ namespace nkentseu {
 				uint32 id = 0;			   ///< L'identifiant donné par NkWorld::AddBody ; 0 n'est jamais un corps.
 				uint32 layer = 0x1u;	   ///< Le masque d'appartenance (les calques du corps).
 				uint32 mask = 0xFFFFFFFFu; ///< Le masque de collision : avec quels calques ce corps se rencontre.
-				void *user = nullptr;	   ///< Donnée de l'application (une entité...) ; le monde ne la lit ni ne la libère.
-				bool active = true;		   ///< Faux : le corps n'entre ni dans Step ni dans les requêtes.
+				void *user = nullptr; ///< Donnée de l'application (une entité...) ; le monde ne la lit ni ne la libère.
+				bool active = true;	  ///< Faux : le corps n'entre ni dans Step ni dans les requêtes.
 				bool trigger = false; ///< Zone de détection : Step la signale, la physique au-dessus ne la résout pas.
 				int32 proxy = -1;	  ///< La feuille du corps dans le DBVH ; tenue par le monde, à ne pas écrire.
-				uint32 filterLayer = 0x1u; ///< Le second filtre : le calque de l'entité (Unkeny, 32 calques) ; par défaut tout passe.
+				uint32 filterLayer =
+					0x1u; ///< Le second filtre : le calque de l'entité (Unkeny, 32 calques) ; par défaut tout passe.
 				uint32 filterMask = 0xFFFFFFFFu; ///< Les calques d'entités avec lesquels ce corps se rencontre.
 		};
 
@@ -69,7 +69,7 @@ namespace nkentseu {
 				uint32 a = 0;		   ///< Le premier corps (le plus petit identifiant).
 				uint32 b = 0;		   ///< Le second corps.
 				NkManifold3D manifold; ///< Les points de contact, la normale de a vers b et les profondeurs.
-				bool warm = false; ///< Vrai si la paire était déjà en contact au Step précédent.
+				bool warm = false;	   ///< Vrai si la paire était déjà en contact au Step précédent.
 		};
 
 		/**
@@ -103,7 +103,8 @@ namespace nkentseu {
 				/**
 				 * @fn AddBody
 				 * @brief Ajoute un corps et l'inscrit dans la phase large.
-				 * @param shape La forme, copiée ; les tableaux qu'elle désigne doivent vivre aussi longtemps que le corps.
+				 * @param shape La forme, copiée ; les tableaux qu'elle désigne doivent vivre aussi longtemps que le
+				 * corps.
 				 * @param layer Le masque d'appartenance du corps.
 				 * @param mask Le masque de collision : les calques avec lesquels il se rencontre.
 				 * @param user Donnée de l'application, rendue telle quelle par GetBody.
@@ -252,7 +253,8 @@ namespace nkentseu {
 				 * @fn Raycast3D
 				 * @brief Lance un rayon contre les corps 3D et rend le point touché le plus proche.
 				 * @param ray Le rayon (direction unitaire, distance maximale maxT).
-				 * @param hit Reçoit le point, la normale, la distance t et `bodyId` ; touché seulement si le rayon touche.
+				 * @param hit Reçoit le point, la normale, la distance t et `bodyId` ; touché seulement si le rayon
+				 * touche.
 				 * @param mask Seuls les corps dont `layer` a un bit commun avec ce masque sont vus.
 				 * @return true si un corps est touché avant ray.maxT.
 				 * @note Exact pour la sphère, la boîte orientée, le plan, le triangle, le maillage, le champ
@@ -266,7 +268,8 @@ namespace nkentseu {
 				 * @brief Lance un rayon contre les corps 2D et rend le point touché le plus proche, exact
 				 *        pour toutes les formes 2D.
 				 * @param ray Le rayon du plan (direction unitaire, distance maximale maxT).
-				 * @param hit Reçoit le point, la normale, la distance t et `bodyId` ; touché seulement si le rayon touche.
+				 * @param hit Reçoit le point, la normale, la distance t et `bodyId` ; touché seulement si le rayon
+				 * touche.
 				 * @param mask Seuls les corps dont `layer` a un bit commun avec ce masque sont vus.
 				 * @return true si un corps est touché avant ray.maxT.
 				 * @note Exact depuis le 29/09/2026 et parcouru par le DBVH ; l'ancien calcul reste sous
@@ -279,28 +282,31 @@ namespace nkentseu {
 				 * @brief Le même rayon 2D, qui peut ignorer les zones et un corps : « qu'y a-t-il sous mes
 				 *        pieds, à part moi ».
 				 * @param ray Le rayon du plan.
-				 * @param hit Reçoit le point, la normale, la distance t et `bodyId` ; touché seulement si le rayon touche.
+				 * @param hit Reçoit le point, la normale, la distance t et `bodyId` ; touché seulement si le rayon
+				 * touche.
 				 * @param mask Seuls les corps dont `layer` a un bit commun avec ce masque sont vus.
 				 * @param ignoreTriggers true : les zones de détection (`trigger`) ne sont pas vues.
 				 * @param ignoreBodyId Le corps à ignorer ; 0 = aucun.
 				 * @return true si un corps est touché avant ray.maxT.
 				 */
-				bool Raycast2D(const NkRay2D &ray, NkRayHit2D &hit, uint32 mask, bool ignoreTriggers, uint32 ignoreBodyId) const;
+				bool Raycast2D(const NkRay2D &ray, NkRayHit2D &hit, uint32 mask, bool ignoreTriggers,
+							   uint32 ignoreBodyId) const;
 
 				/**
 				 * @fn Raycast2D
 				 * @brief Le même rayon 2D, qui ne voit aussi que les corps dont le second filtre
 				 *        (`filterLayer`) a un bit commun avec `filterMask`.
 				 * @param ray Le rayon du plan.
-				 * @param hit Reçoit le point, la normale, la distance t et `bodyId` ; touché seulement si le rayon touche.
+				 * @param hit Reçoit le point, la normale, la distance t et `bodyId` ; touché seulement si le rayon
+				 * touche.
 				 * @param mask Seuls les corps dont `layer` a un bit commun avec ce masque sont vus.
 				 * @param ignoreTriggers true : les zones de détection (`trigger`) ne sont pas vues.
 				 * @param ignoreBodyId Le corps à ignorer ; 0 = aucun.
 				 * @param filterMask Les calques d'entités vus (ceux d'Unkeny) ; 0xFFFFFFFF = tous.
 				 * @return true si un corps est touché avant ray.maxT.
 				 */
-				bool Raycast2D(const NkRay2D &ray, NkRayHit2D &hit, uint32 mask, bool ignoreTriggers, uint32 ignoreBodyId,
-							   uint32 filterMask) const;
+				bool Raycast2D(const NkRay2D &ray, NkRayHit2D &hit, uint32 mask, bool ignoreTriggers,
+							   uint32 ignoreBodyId, uint32 filterMask) const;
 
 				/**
 				 * @fn Raycast2DBoxes
@@ -332,7 +338,8 @@ namespace nkentseu {
 				 * @param shape La forme convexe à pousser ; non convexe, la fonction rend false.
 				 * @param dir La direction ; normalisée ici, nulle elle rend false.
 				 * @param maxDist La distance maximale parcourue, en unités du monde.
-				 * @param hit Reçoit le point, la normale et t, la distance parcourue avant le contact ; `bodyId` vaut 0.
+				 * @param hit Reçoit le point, la normale et t, la distance parcourue avant le contact ; `bodyId` vaut
+				 * 0.
 				 * @param mask Seuls les corps dont `layer` a un bit commun avec ce masque sont vus.
 				 * @return true si un corps est touché avant maxDist.
 				 * @note Parcourt tous les corps, filtrés par la boîte balayée (sans DBVH) ; les corps 2D
@@ -378,9 +385,9 @@ namespace nkentseu {
 				NkVector<NkCollisionPair> mPairs;
 				NkVector<NkCollisionPair> mPrevPairs; // paires de la frame précédente (warm-start)
 				NkVector<NkCollisionEvent> mEnter, mStay, mExit;
-				NkVector<nkentseu::uint64> mPrevKeys; // clés de paires de la frame précédente
+				NkVector<nkentseu::uint64> mPrevKeys;	  // clés de paires de la frame précédente
 				NkVector<nkentseu::uint64> mIgnoredPairs; // clés (min<<32|max) des paires ignorées, triées
-				mutable NkDbvh mTree;				  // broadphase persistante (DBVH)
+				mutable NkDbvh mTree;					  // broadphase persistante (DBVH)
 				uint32 mNextId = 1u;
 		};
 

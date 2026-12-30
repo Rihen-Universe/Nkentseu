@@ -1,6 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // test_kernel.cpp : le banc des trois calculs purs, lumière émise, distorsion et ruban (critères N1 à N7).
-// (NKVFXCore, lot 2 de Tests/agents_14-10/PLAN_vfx.md, vfx-2, 10/12/2026)
+// (NKVFXCore, lot 2 de Tests/agents_14-10/PLAN_vfx.md, 10/12/2026)
 // =============================================================================
 // LE BANC DU NOYAU SANS HÔTE. Critères ÉCRITS AVANT LA MESURE ; chacun porte, DANS CE BINAIRE, son négatif : la même
 // mesure sur une entrée fautive ou un réglage fautif doit le faire tomber (un critère qui ne peut pas échouer ne
@@ -66,7 +70,7 @@ namespace {
 } // namespace
 
 TEST_CASE(NKVFXCoreKernel, N1_EnergyConserved) {
-	const vfx::NkVfxEmission m[6] = {Em(0.1f, 0.1f, 1.f), Em(0.2f, 0.3f, 0.5f), Em(1.4f, 0.2f, 2.f),
+	const vfx::NkVfxEmission m[6] = {Em(0.1f, 0.1f, 1.f),	Em(0.2f, 0.3f, 0.5f),  Em(1.4f, 0.2f, 2.f),
 									 Em(1.5f, 0.1f, 0.25f), Em(3.1f, 2.2f, 0.75f), Em(3.2f, 2.3f, 1.f)};
 	vfx::NkVfxLightGroup g[8];
 	vfx::NkVfxGroupingStats b;
@@ -117,9 +121,9 @@ TEST_CASE(NKVFXCoreKernel, N4_Determinism) {
 	for (uint32 i = 0; i < na && i < 6u; ++i) {
 		// Champ par champ (pas de memcmp sur une structure : un bourrage ferait mentir la comparaison).
 		same = same && a[i].x == b[i].x && a[i].y == b[i].y && a[i].r == b[i].r && a[i].g == b[i].g &&
-				a[i].b == b[i].b && a[i].count == b[i].count && a[i].cx == b[i].cx && a[i].cy == b[i].cy;
+			   a[i].b == b[i].b && a[i].count == b[i].count && a[i].cx == b[i].cx && a[i].cy == b[i].cy;
 		cells = cells && i < nc && a[i].cx == c[i].cx && a[i].cy == c[i].cy && AbsF(a[i].x - c[i].x) <= 1e-5f &&
-				   AbsF(a[i].y - c[i].y) <= 1e-5f;
+				AbsF(a[i].y - c[i].y) <= 1e-5f;
 	}
 	ASSERT_TRUE_MSG(same, "meme entree, memes valeurs");
 	ASSERT_TRUE_MSG(cells, "entree renversee : memes cellules, memes barycentres");
@@ -180,13 +184,14 @@ TEST_CASE(NKVFXCoreKernel, N6_Distortion) {
 	z2.strength = 10.f;
 	const math::NkVec2f d1 = vfx::NkVfxDistortionOffset(z, 150.f, 120.f);
 	const math::NkVec2f d2 = vfx::NkVfxDistortionOffset(z2, 150.f, 120.f);
-	ASSERT_TRUE_MSG(AbsF(d2.x - 2.f * d1.x) <= 1e-4f && AbsF(d2.y - 2.f * d1.y) <= 1e-4f && (d1.x != 0.f || d1.y != 0.f),
+	ASSERT_TRUE_MSG(AbsF(d2.x - 2.f * d1.x) <= 1e-4f && AbsF(d2.y - 2.f * d1.y) <= 1e-4f &&
+						(d1.x != 0.f || d1.y != 0.f),
 					"negatif : force doublee, deplacement double");
 }
 
 TEST_CASE(NKVFXCoreKernel, N7_Ribbon) {
 	const math::NkVec2f right[4] = {math::NkVec2f(3.f, 1.f), math::NkVec2f(2.f, 1.f), math::NkVec2f(2.f, 1.f),
-									 math::NkVec2f(0.f, 1.f)};
+									math::NkVec2f(0.f, 1.f)};
 	const float32 w[4] = {0.25f, 0.25f, 0.25f, 0.25f};
 	math::NkVec2f gch[4], drt[4];
 	uint32 src[4] = {};

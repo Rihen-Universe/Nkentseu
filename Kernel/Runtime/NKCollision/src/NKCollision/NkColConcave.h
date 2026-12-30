@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
 // NkColConcave.h
 // =============================================================================
@@ -13,17 +14,16 @@
 //     concave vers la convexe. NkWorld rétablit l'ordre réel des corps.
 //   - Le rayon exact contre un champ de hauteur (NkRayHeightfield3D).
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis — Rihen Universe.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 /**
  * @file NkColConcave.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Formes concaves (soupe de triangles, champ de hauteur, ligne brisée) contre un convexe, et rayon contre un champ de hauteur.
+ * @brief Formes concaves (soupe de triangles, champ de hauteur, ligne brisée) contre un convexe, et rayon contre un
+ * champ de hauteur.
  * @ingroup CollisionModule
  */
 
@@ -95,7 +95,10 @@ namespace nkentseu {
 				return false;
 			const NkAABB3D cb = NkComputeAABB3D(convex);
 			// plage de cellules couvrant l'AABB du convexe (x=colonnes, z=lignes)
-			auto clampi = [](int32 v, int32 lo, int32 hi) { return v < lo ? lo : (v > hi ? hi : v); };
+			auto clampi = [](int32 v, int32 lo, int32 hi) {
+				// Borne la valeur dans [lo, hi].
+				return v < lo ? lo : (v > hi ? hi : v);
+			};
 			int32 c0 = clampi((int32)math::NkFloor((cb.min.x - hf.p0.x) / dx), 0, (int32)hf.cols - 2);
 			int32 c1 = clampi((int32)math::NkFloor((cb.max.x - hf.p0.x) / dx), 0, (int32)hf.cols - 2);
 			int32 r0 = clampi((int32)math::NkFloor((cb.min.z - hf.p0.z) / dz), 0, (int32)hf.rows - 2);
@@ -199,7 +202,10 @@ namespace nkentseu {
 			}
 
 			// 2) cellule de départ, pas en x et en z
-			auto clampIndex = [](int32 v, int32 lo, int32 hi) { return v < lo ? lo : (v > hi ? hi : v); };
+			auto clampIndex = [](int32 v, int32 lo, int32 hi) {
+				// Borne l'indice dans [lo, hi].
+				return v < lo ? lo : (v > hi ? hi : v);
+			};
 			int32 c = clampIndex((int32)math::NkFloor((ox + vx * t0) / dx), 0, nc - 1);
 			int32 r = clampIndex((int32)math::NkFloor((oz + vz * t0) / dz), 0, nr - 1);
 			const int32 sx = vx > kTiny ? 1 : (vx < -kTiny ? -1 : 0);
@@ -209,10 +215,10 @@ namespace nkentseu {
 
 			float32 ta = t0;
 			for (;;) {
-				const float32 tbx = sx > 0 ? ((float32)(c + 1) * dx - ox) * ivx
-										   : (sx < 0 ? ((float32)c * dx - ox) * ivx : kInf);
-				const float32 tbz = sz > 0 ? ((float32)(r + 1) * dz - oz) * ivz
-										   : (sz < 0 ? ((float32)r * dz - oz) * ivz : kInf);
+				const float32 tbx =
+					sx > 0 ? ((float32)(c + 1) * dx - ox) * ivx : (sx < 0 ? ((float32)c * dx - ox) * ivx : kInf);
+				const float32 tbz =
+					sz > 0 ? ((float32)(r + 1) * dz - oz) * ivz : (sz < 0 ? ((float32)r * dz - oz) * ivz : kInf);
 				float32 tb = tbx < tbz ? tbx : tbz;
 				if (tb > t1)
 					tb = t1;
@@ -246,8 +252,10 @@ namespace nkentseu {
 						// h(fx, fz) = h00 + gx * fx + gz * fz sur le triangle choisi
 						const float32 gx = triA ? (h10 - h00) : (h11 - h01);
 						const float32 gz = triA ? (h11 - h10) : (h01 - h00);
-						const float32 f0 = (oy + vy * s0) - (h00 + gx * (cx0 + vx * s0) * idx + gz * (cz0 + vz * s0) * idz);
-						const float32 f1 = (oy + vy * s1) - (h00 + gx * (cx0 + vx * s1) * idx + gz * (cz0 + vz * s1) * idz);
+						const float32 f0 =
+							(oy + vy * s0) - (h00 + gx * (cx0 + vx * s0) * idx + gz * (cz0 + vz * s0) * idz);
+						const float32 f1 =
+							(oy + vy * s1) - (h00 + gx * (cx0 + vx * s1) * idx + gz * (cz0 + vz * s1) * idz);
 						float32 ts = -1.f;
 						if (f0 == 0.f)
 							ts = s0;

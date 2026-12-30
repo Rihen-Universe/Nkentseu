@@ -1,8 +1,13 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // =============================================================================
+// Description :
 // tests/test_collision.cpp — Self-test NKCollision (standalone, ZÉRO stdlib).
 // Journalisation via NKLogger (pas de printf/<cstdio>). Couvre narrowphase
 // 2D/3D, world (broadphase+narrow), raycast, filtrage de layers.
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 #include "NKCollision/NKCollision.h"
 #include "NKLogger/NkLog.h"
@@ -644,27 +649,27 @@ int main(int argc, char **argv) {
 		const NkVec3f hA{0.030f, 0.010f, 0.060f}, hB{0.033f, 0.010f, 0.065f};
 		// Compte les poses où NkCollideBoxBox3D rend un contact (journal : les nomme).
 		auto compterFantomes = [&](bool journal) -> int32 {
-		int32 fantomes = 0;
-		for (int32 v = 0; v < 5; ++v)
-			for (int32 c = 0; c < 9; ++c) {
-				const float32 th = caps[c] * kDegRad, thB = (caps[c] + dpsis[v]) * kDegRad;
-				const math::NkQuatf qA(0.f, math::NkSin(0.5f * th), 0.f, math::NkCos(0.5f * th));
-				const math::NkQuatf qB(0.f, math::NkSin(0.5f * thB), 0.f, math::NkCos(0.5f * thB));
-				const NkVec3f av = qA * NkVec3f{0.f, 0.f, 1.f}, dr = qA * NkVec3f{1.f, 0.f, 0.f};
-				const NkVec3f pA{0.f, 0.05f, 0.f};
-				const NkVec3f pB = pA + dr * (hA.x + hB.x + 0.040f) + av * decs[v] + NkVec3f{0.f, dys[v], 0.f};
-				NkShape sA = NkShape::Box3D(pA, hA), sB = NkShape::Box3D(pB, hB);
-				sA.orientation = qA;
-				sB.orientation = qB;
-				NkManifold3D m;
-				if (NkCollideBoxBox3D(sA, sB, m) && m.count > 0) {
-					++fantomes;
-					if (journal)
-						logger.Errorf("  [fantome] cap %.0f deg, decalage %.0f mm, dy %.1f mm, dpsi %.1f deg\n", caps[c],
-									  1000.f * decs[v], 1000.f * dys[v], dpsis[v]);
+			int32 fantomes = 0;
+			for (int32 v = 0; v < 5; ++v)
+				for (int32 c = 0; c < 9; ++c) {
+					const float32 th = caps[c] * kDegRad, thB = (caps[c] + dpsis[v]) * kDegRad;
+					const math::NkQuatf qA(0.f, math::NkSin(0.5f * th), 0.f, math::NkCos(0.5f * th));
+					const math::NkQuatf qB(0.f, math::NkSin(0.5f * thB), 0.f, math::NkCos(0.5f * thB));
+					const NkVec3f av = qA * NkVec3f{0.f, 0.f, 1.f}, dr = qA * NkVec3f{1.f, 0.f, 0.f};
+					const NkVec3f pA{0.f, 0.05f, 0.f};
+					const NkVec3f pB = pA + dr * (hA.x + hB.x + 0.040f) + av * decs[v] + NkVec3f{0.f, dys[v], 0.f};
+					NkShape sA = NkShape::Box3D(pA, hA), sB = NkShape::Box3D(pB, hB);
+					sA.orientation = qA;
+					sB.orientation = qB;
+					NkManifold3D m;
+					if (NkCollideBoxBox3D(sA, sB, m) && m.count > 0) {
+						++fantomes;
+						if (journal)
+							logger.Errorf("  [fantome] cap %.0f deg, decalage %.0f mm, dy %.1f mm, dpsi %.1f deg\n",
+										  caps[c], 1000.f * decs[v], 1000.f * dys[v], dpsis[v]);
+					}
 				}
-			}
-		return fantomes;
+			return fantomes;
 		};
 		const int32 fantomes = compterFantomes(true);
 		logger.Infof("  vague 14 : %d contact(s) fantome(s) sur 45 poses separees de 40 mm\n", fantomes);

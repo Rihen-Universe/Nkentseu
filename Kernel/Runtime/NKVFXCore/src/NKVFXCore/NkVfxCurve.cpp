@@ -1,4 +1,8 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // NkVfxCurve.cpp : les courbes et les dégradés sur la vie d'une particule (voir NkVfxCurve.h).
 // =============================================================================
 // Deux contre-épreuves du CODE (variable NK_WS_MUTATION, la même pour tous les bancs) :
@@ -83,7 +87,8 @@ namespace nkentseu {
 				return s;
 			}
 
-			/// Vrai si 1 à NK_VFX_KEYS_MAX clés ont des instants dans [0, 1] strictement croissants, et le mode est connu.
+			/// Vrai si 1 à NK_VFX_KEYS_MAX clés ont des instants dans [0, 1] strictement croissants, et le mode est
+			/// connu.
 			template <typename KeyType>
 			bool KeyTimesValid(const KeyType *keys, uint32 count, NkVfxInterpolation mode) noexcept {
 				if (count == 0u || count > NK_VFX_KEYS_MAX || static_cast<uint8>(mode) > 2u) {

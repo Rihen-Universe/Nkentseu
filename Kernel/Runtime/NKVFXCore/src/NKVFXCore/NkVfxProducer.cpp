@@ -1,4 +1,8 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // NkVfxProducer.cpp : le producteur sans hôte, qui fait naître, bouger et mourir les particules par pas fixe
 // (voir NkVfxProducer.h).
 // =============================================================================
@@ -142,7 +146,8 @@ namespace nkentseu {
 				}
 				const NkVfxEmitter &em = s.emitters[e];
 				mStates[e].key = MixBits(s.seed * 0x9E3779B9u ^ MixBits(em.seed + 0x632BE5ABu * (e + 1u)));
-				// Une cible absente, ou soi-même : aucun sous-émetteur (le format le refuse déjà ; on ne boucle jamais).
+				// Une cible absente, ou soi-même : aucun sous-émetteur (le format le refuse déjà ; on ne boucle
+				// jamais).
 				if (em.subOnBirth.present) {
 					const int32 c = EmitterIndex(s, em.subOnBirth.target);
 					mBirthTarget[e] = c != static_cast<int32>(e) ? c : -1;
@@ -165,22 +170,24 @@ namespace nkentseu {
 			}
 			p.size = size;
 			p.color = em.gradient.present ? NkVfxEvaluate(em.gradient, u)
-					  : u < 0.5f		   ? LerpColor(em.startColor, em.midColor, u * 2.f)
-										   : LerpColor(em.midColor, em.endColor, u * 2.f - 1.f);
+					  : u < 0.5f		  ? LerpColor(em.startColor, em.midColor, u * 2.f)
+										  : LerpColor(em.midColor, em.endColor, u * 2.f - 1.f);
 			p.angle = em.rotationCurve.present ? NkVfxEvaluate(em.rotationCurve, u) : 0.f;
 			p.frame = em.flipbook.present ? NkVfxFrameAtTime(em.flipbook, p.age, p.life, p.draw) : 0u;
 		}
 
-		// Annonce une sous-naissance : si l'émetteur a une cible et que la chance le veut, l'événement entre dans la file.
+		// Annonce une sous-naissance : si l'émetteur a une cible et que la chance le veut, l'événement entre dans la
+		// file.
 		void NkVfxProducer::QueueEvent(uint32 e, const NkVfxParticle &p, bool onDeath) noexcept {
 			const int32 target = onDeath ? mDeathTarget[e] : mBirthTarget[e];
 			if (target < 0) {
 				return;
 			}
-			const NkVfxModuleSubEmitter &sub = onDeath ? mSystem->emitters[e].subOnDeath : mSystem->emitters[e].subOnBirth;
+			const NkVfxModuleSubEmitter &sub =
+				onDeath ? mSystem->emitters[e].subOnDeath : mSystem->emitters[e].subOnBirth;
 			// La clé de l'événement : le parent (son émetteur, sa clé de naissance) et le genre de l'événement.
 			const uint32 key = MixBits(mStates[e].key ^ MixBits(0xA511E9B3u * (static_cast<uint32>(p.generation) + 1u) +
-																  (onDeath ? 0x5BD1E995u : 0x1B873593u)));
+																(onDeath ? 0x5BD1E995u : 0x1B873593u)));
 			if (!(UnitFloat(DrawHash(key, p.index, 7u)) < sub.chance)) {
 				return; // la chance a dit non
 			}
@@ -203,9 +210,10 @@ namespace nkentseu {
 			ev.parent = static_cast<uint8>(e);
 		}
 
-		// Une naissance : refusée et comptée si un plafond mord, sinon tirée de (clé, indice) et rangée dans la mémoire.
-		bool NkVfxProducer::Spawn(uint32 e, uint32 key, uint32 index, float32 x0, float32 y0, float32 hvx,
-									 float32 hvy, uint8 generation) noexcept {
+		// Une naissance : refusée et comptée si un plafond mord, sinon tirée de (clé, indice) et rangée dans la
+		// mémoire.
+		bool NkVfxProducer::Spawn(uint32 e, uint32 key, uint32 index, float32 x0, float32 y0, float32 hvx, float32 hvy,
+								  uint8 generation) noexcept {
 			const NkVfxEmitter &em = mSystem->emitters[e];
 
 			// Les deux plafonds : celui de l'émetteur, puis celui du système.
@@ -343,7 +351,7 @@ namespace nkentseu {
 				const uint32 count = sub.count < NK_VFX_SUB_COUNT_MAX ? sub.count : NK_VFX_SUB_COUNT_MAX;
 				for (uint32 k = 0u; k < count; ++k) {
 					Spawn(ev.target, ev.key, ev.index * NK_VFX_SUB_COUNT_MAX + k, ev.x, ev.y, ev.vx, ev.vy,
-						   ev.generation);
+						  ev.generation);
 				}
 			}
 		}

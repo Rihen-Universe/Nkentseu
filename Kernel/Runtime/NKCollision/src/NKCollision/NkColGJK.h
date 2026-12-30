@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
 // NkColGJK.h
 // =============================================================================
@@ -20,11 +21,9 @@
 //   - Un seul point de contact ; les contacts à plusieurs points viennent du
 //     découpage de NkColClip.h.
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis — Rihen Universe.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 /**
@@ -211,8 +210,8 @@ namespace nkentseu {
 				return (s.p0 + s.p1) * 0.5f;
 			if (s.type == NkShapeType::NK_ShapeType_Cone_3D)
 				return s.p0 + s.p1 * (s.height * 0.5f);
-			if ((s.type == NkShapeType::NK_ShapeType_Triangle_3D || s.type == NkShapeType::NK_ShapeType_Convex_3D) && s.verts &&
-				s.vertCount) {
+			if ((s.type == NkShapeType::NK_ShapeType_Triangle_3D || s.type == NkShapeType::NK_ShapeType_Convex_3D) &&
+				s.verts && s.vertCount) {
 				NkVec3f sum{};
 				for (uint32 i = 0; i < s.vertCount; ++i)
 					sum = sum + s.verts[i];
@@ -231,8 +230,8 @@ namespace nkentseu {
 		inline NkVec2f NkShapeCenter2D(const NkShape &s) noexcept {
 			if (s.type == NkShapeType::NK_ShapeType_Segment_2D || s.type == NkShapeType::NK_ShapeType_Capsule_2D)
 				return {(s.p0.x + s.p1.x) * 0.5f, (s.p0.y + s.p1.y) * 0.5f};
-			if ((s.type == NkShapeType::NK_ShapeType_Triangle_2D || s.type == NkShapeType::NK_ShapeType_Polygon_2D) && s.verts &&
-				s.vertCount) {
+			if ((s.type == NkShapeType::NK_ShapeType_Triangle_2D || s.type == NkShapeType::NK_ShapeType_Polygon_2D) &&
+				s.verts && s.vertCount) {
 				NkVec2f sum{};
 				for (uint32 i = 0; i < s.vertCount; ++i)
 					sum = sum + NkVec2f{s.verts[i].x, s.verts[i].y};

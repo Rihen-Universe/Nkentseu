@@ -1,6 +1,11 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 // =============================================================================
+// Description :
 // NkCollisionWorld.cpp — Implémentation du monde de collision (ZÉRO STL).
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 #include "NKCollision/NkCollisionWorld.h"
 #include "NKCollision/NkColSAT.h"	  // OBB (boîtes orientées) via SAT
@@ -138,7 +143,10 @@ namespace nkentseu {
 				return NkCollideBoxBox3D(A, B, m);
 
 			// Ordonner pour factoriser les paires asymétriques ; flip si on a swappé.
-			auto rank = [](T t) -> int32 { return (int32)t; };
+			auto rank = [](T t) -> int32 {
+				// Rang de la valeur de l'énumération.
+				return (int32)t;
+			};
 			const NkShape *a = &A;
 			const NkShape *b = &B;
 			bool swapped = false;
@@ -157,7 +165,8 @@ namespace nkentseu {
 				m.normal = m.normal * -1.f; // box->sphere -> A(sphere)->B(box)
 			else if (ta == T::NK_ShapeType_Sphere && tb == T::NK_ShapeType_Capsule_3D)
 				hit = NkSphereCapsule(a->p0, a->radius, b->p0, b->p1, b->radius, m);
-			else if (ta == T::NK_ShapeType_Box_3D && tb == T::NK_ShapeType_Box_3D && NkBoxAligned(*a) && NkBoxAligned(*b))
+			else if (ta == T::NK_ShapeType_Box_3D && tb == T::NK_ShapeType_Box_3D && NkBoxAligned(*a) &&
+					 NkBoxAligned(*b))
 				hit = NkBoxBox3D(a->p0, a->p1, b->p0, b->p1, m);
 			else if (ta == T::NK_ShapeType_Capsule_3D && tb == T::NK_ShapeType_Capsule_3D)
 				hit = NkCapsuleCapsule(a->p0, a->p1, a->radius, b->p0, b->p1, b->radius, m);
@@ -211,7 +220,10 @@ namespace nkentseu {
 				return true;
 			}
 
-			auto rank = [](T t) -> int32 { return (int32)t; };
+			auto rank = [](T t) -> int32 {
+				// Rang de la valeur de l'énumération.
+				return (int32)t;
+			};
 			const NkShape *a = &A;
 			const NkShape *b = &B;
 			bool swapped = false;
@@ -387,7 +399,7 @@ namespace nkentseu {
 					if (!((A.layer & B.mask) && (B.layer & A.mask)))
 						continue; // filtre layers
 					if (!((A.filterLayer & B.filterMask) && (B.filterLayer & A.filterMask)))
-						continue; // (04/12/2026, tags-calques-1) le second filtre : les calques d'entites
+						continue; // (04/12/2026) le second filtre : les calques d'entites
 					if (IsPairIgnored(A.id, B.id))
 						continue; // paire ignorée par l'appelant
 					if (!aabbA.Overlaps(NkBodyAABBForStep(B.shape)))
@@ -450,6 +462,7 @@ namespace nkentseu {
 		// L'ancien rayon contre un champ de hauteur (sa boîte), gardé pour la
 		// contre-épreuve des bancs (NkCollisionWorld.h, NkUseLegacyHeightfieldRay).
 		static bool sLegacyHeightfieldRay = false;
+
 		void NkUseLegacyHeightfieldRay(bool enabled) noexcept {
 			sLegacyHeightfieldRay = enabled;
 		}
@@ -532,13 +545,15 @@ namespace nkentseu {
 			return Raycast2D(ray, hit, mask, false, 0u);
 		}
 
-		bool NkWorld::Raycast2D(const NkRay2D &ray, NkRayHit2D &hit, uint32 mask, bool ignoreTriggers, uint32 ignoreBodyId) const {
+		bool NkWorld::Raycast2D(const NkRay2D &ray, NkRayHit2D &hit, uint32 mask, bool ignoreTriggers,
+								uint32 ignoreBodyId) const {
 			return Raycast2D(ray, hit, mask, ignoreTriggers, ignoreBodyId, 0xFFFFFFFFu);
 		}
 
-		// (04/12/2026, tags-calques-1) Le corps du rayon 2D exact, avec le second filtre (`filterMask`, tout par defaut).
-		bool NkWorld::Raycast2D(const NkRay2D &ray, NkRayHit2D &hit, uint32 mask, bool ignoreTriggers, uint32 ignoreBodyId,
-								uint32 filterMask) const {
+		// (04/12/2026) Le corps du rayon 2D exact, avec le second filtre (`filterMask`, tout par
+		// defaut).
+		bool NkWorld::Raycast2D(const NkRay2D &ray, NkRayHit2D &hit, uint32 mask, bool ignoreTriggers,
+								uint32 ignoreBodyId, uint32 filterMask) const {
 			bool found = false;
 			NkRayHit2D best;
 			best.t = ray.maxT;
@@ -552,7 +567,8 @@ namespace nkentseu {
 			mTree.RayCast(r3, cand);
 			for (uint32 i = 0; i < (uint32)cand.Size(); ++i) {
 				const NkBody *bp = GetBody(cand[i]);
-				if (!bp || !bp->active || !NkShapeIs2D(bp->shape.type) || !(bp->layer & mask) || !(bp->filterLayer & filterMask))
+				if (!bp || !bp->active || !NkShapeIs2D(bp->shape.type) || !(bp->layer & mask) ||
+					!(bp->filterLayer & filterMask))
 					continue;
 				if ((ignoreTriggers && bp->trigger) || (ignoreBodyId != 0u && bp->id == ignoreBodyId))
 					continue;

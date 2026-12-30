@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
 // NkColShapes.h
 // =============================================================================
@@ -12,11 +13,9 @@
 //     possédés : l'appelant les garde vivants.
 //   - Aucune std::, aucune allocation.
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis — Rihen Universe.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 /**
@@ -46,21 +45,23 @@ namespace nkentseu {
 		 * @ingroup CollisionModule
 		 */
 		struct NkShape {
-				NkShapeType type = NkShapeType::NK_ShapeType_Sphere; ///< Le type, qui dit comment lire les autres champs.
-				NkVec3f p0{};			///< Centre ; point A (capsule, segment) ; centre de la base (cône) ; point du plan.
-				NkVec3f p1{};			///< Demi-côtés ; point B (capsule, segment) ; axe unitaire (cylindre, cône) ; normale (plan).
+				NkShapeType type =
+					NkShapeType::NK_ShapeType_Sphere; ///< Le type, qui dit comment lire les autres champs.
+				NkVec3f p0{}; ///< Centre ; point A (capsule, segment) ; centre de la base (cône) ; point du plan.
+				NkVec3f
+					p1{}; ///< Demi-côtés ; point B (capsule, segment) ; axe unitaire (cylindre, cône) ; normale (plan).
 				float32 radius = 0.5f;	///< Rayon : cercle, sphère, capsule, cylindre, base du cône.
 				float32 rotation = 0.f; ///< Rotation de la boîte 2D, en radians.
 				float32 height = 0.f;	///< Demi-hauteur (cylindre) ; hauteur de la base à la pointe (cône).
 				nkentseu::math::NkQuatf orientation{}; ///< Orientation de la boîte 3D (identité : boîte alignée).
-				const NkVec3f *verts =
-					nullptr; ///< Sommets (triangle, polygone, enveloppe, soupe de triangles, ligne brisée) ; z = 0 en 2D.
-				uint32 vertCount = 0; ///< Le nombre de sommets de `verts`.
+				const NkVec3f *verts = nullptr; ///< Sommets (triangle, polygone, enveloppe, soupe de triangles, ligne
+												///< brisée) ; z = 0 en 2D.
+				uint32 vertCount = 0;			///< Le nombre de sommets de `verts`.
 				// ── Concaves / composite (non-ownants) ───────────────────────────
-				const uint32 *indices = nullptr;   ///< Soupe de triangles : trois indices de sommet par triangle.
-				uint32 indexCount = 0;			   ///< Le nombre d'indices (trois fois le nombre de triangles).
-				const float32 *heights = nullptr;  ///< Champ de hauteur : rows * cols hauteurs (Y), ligne par ligne.
-				uint32 rows = 0, cols = 0;		   ///< Champ de hauteur : lignes (le long de Z) et colonnes (le long de X).
+				const uint32 *indices = nullptr;  ///< Soupe de triangles : trois indices de sommet par triangle.
+				uint32 indexCount = 0;			  ///< Le nombre d'indices (trois fois le nombre de triangles).
+				const float32 *heights = nullptr; ///< Champ de hauteur : rows * cols hauteurs (Y), ligne par ligne.
+				uint32 rows = 0, cols = 0; ///< Champ de hauteur : lignes (le long de Z) et colonnes (le long de X).
 				const NkShape *children = nullptr; ///< Forme composée : les sous-formes.
 				uint32 childCount = 0;			   ///< Forme composée : le nombre de sous-formes.
 

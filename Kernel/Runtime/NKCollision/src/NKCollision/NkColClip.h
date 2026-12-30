@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
 // NkColClip.h
 // =============================================================================
@@ -16,11 +17,9 @@
 //   - Polygones 2D : à la façon de b2CollidePolygons (Box2D).
 //   - Découpage d'un polygone par un demi-espace : Sutherland et Hodgman.
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis — Rihen Universe.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 /**
@@ -58,7 +57,8 @@ namespace nkentseu {
 		 * @return true pour la boîte 2D, le polygone et le triangle 2D.
 		 */
 		NK_FORCE_INLINE bool NkShapeIsPoly2(NkShapeType t) noexcept {
-			return t == NkShapeType::NK_ShapeType_Box_2D || t == NkShapeType::NK_ShapeType_Polygon_2D || t == NkShapeType::NK_ShapeType_Triangle_2D;
+			return t == NkShapeType::NK_ShapeType_Box_2D || t == NkShapeType::NK_ShapeType_Polygon_2D ||
+				   t == NkShapeType::NK_ShapeType_Triangle_2D;
 		}
 
 		/**
@@ -244,8 +244,8 @@ namespace nkentseu {
 		 * @ingroup CollisionModule
 		 */
 		struct NkBoxFrame {
-				NkVec3f c;	   ///< Le centre.
-				NkVec3f u[3];  ///< Les trois axes de la boîte, dans le repère du monde, unitaires.
+				NkVec3f c;	  ///< Le centre.
+				NkVec3f u[3]; ///< Les trois axes de la boîte, dans le repère du monde, unitaires.
 				float32 e[3]; ///< Les demi-côtés le long de chaque axe.
 		};
 

@@ -1,4 +1,8 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // NkVfxKernel2D.h : trois calculs purs des effets, sans hôte (lumière émise, distorsion de chaleur, ruban).
 
 /**
@@ -172,8 +176,8 @@ namespace nkentseu {
 		 * @param pts Les points, du plus récent au plus ancien ; au plus NK_VFX_RIBBON_POINTS_MAX sont lus.
 		 * @param halfWidths La demi-largeur du ruban en chaque point.
 		 * @param n Le nombre de points.
-		 * @param maxMiter L'onglet d'un coude est borné à `maxMiter` fois la demi-largeur : un coude en épingle ne lance
-		 *        pas une pointe à l'infini.
+		 * @param maxMiter L'onglet d'un coude est borné à `maxMiter` fois la demi-largeur : un coude en épingle ne
+		 * lance pas une pointe à l'infini.
 		 * @param left Reçoit le bord gauche.
 		 * @param right Reçoit le bord droit.
 		 * @param source Reçoit, pour chaque sortie k, l'indice du point d'entrée dont elle vient ; facultatif.

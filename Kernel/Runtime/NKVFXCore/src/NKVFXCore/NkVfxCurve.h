@@ -1,4 +1,8 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // NkVfxCurve.h : les courbes d'un effet sur la vie d'une particule (taille, vitesse, rotation, couleur).
 
 /**
@@ -31,7 +35,8 @@ namespace nkentseu {
 
 		/**
 		 * @brief Le plus de clés d'une courbe ou d'un dégradé.
-		 * @note Huit suffisent à une taille qui gonfle puis retombe, ou à un feu qui passe du blanc au rouge puis au noir.
+		 * @note Huit suffisent à une taille qui gonfle puis retombe, ou à un feu qui passe du blanc au rouge puis au
+		 * noir.
 		 * @ingroup VfxCurves
 		 */
 		constexpr uint32 NK_VFX_KEYS_MAX = 8u;
@@ -69,9 +74,10 @@ namespace nkentseu {
 		 */
 		struct NkVfxCurve {
 				bool present = false; ///< le module est actif (une ligne dans le texte .nkvfx)
-				NkVfxInterpolation mode = NkVfxInterpolation::NK_VfxInterpolation_Linear; ///< l'interpolation entre clés
-				uint32 count = 0u;		 ///< le nombre de clés utilisées dans `keys`
-				NkVfxKey keys[NK_VFX_KEYS_MAX]; ///< les clés, dans l'ordre des instants
+				NkVfxInterpolation mode =
+					NkVfxInterpolation::NK_VfxInterpolation_Linear; ///< l'interpolation entre clés
+				uint32 count = 0u;									///< le nombre de clés utilisées dans `keys`
+				NkVfxKey keys[NK_VFX_KEYS_MAX];						///< les clés, dans l'ordre des instants
 		};
 
 		/**
@@ -91,9 +97,10 @@ namespace nkentseu {
 		 */
 		struct NkVfxGradient {
 				bool present = false; ///< le module est actif (une ligne dans le texte .nkvfx)
-				NkVfxInterpolation mode = NkVfxInterpolation::NK_VfxInterpolation_Linear; ///< l'interpolation entre clés
-				uint32 count = 0u;			 ///< le nombre de clés utilisées dans `keys`
-				NkVfxColorKey keys[NK_VFX_KEYS_MAX]; ///< les clés, dans l'ordre des instants
+				NkVfxInterpolation mode =
+					NkVfxInterpolation::NK_VfxInterpolation_Linear; ///< l'interpolation entre clés
+				uint32 count = 0u;									///< le nombre de clés utilisées dans `keys`
+				NkVfxColorKey keys[NK_VFX_KEYS_MAX];				///< les clés, dans l'ordre des instants
 		};
 
 		// ---------------------------------------------------------------------

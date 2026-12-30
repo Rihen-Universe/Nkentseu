@@ -1,4 +1,8 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // NkVfxKernel2D.cpp : les trois calculs purs des effets, sans hôte (voir NkVfxKernel2D.h pour le pourquoi) :
 // le regroupement des émissions en lumières, le champ de distorsion de chaleur, le ruban.
 
@@ -47,9 +51,10 @@ namespace nkentseu {
 				into.count += from.count;
 			}
 
-			/// Le groupe (parmi `list[0..n)`, indices dans `accumulators`) dont le barycentre est le plus proche de (x, y) ; à
-			/// égalité, le premier de la liste (l'ordre de la liste est déterministe).
-			uint32 Nearest(const Accumulator *accumulators, const uint32 *list, uint32 n, float32 x, float32 y) noexcept {
+			/// Le groupe (parmi `list[0..n)`, indices dans `accumulators`) dont le barycentre est le plus proche de (x,
+			/// y) ; à égalité, le premier de la liste (l'ordre de la liste est déterministe).
+			uint32 Nearest(const Accumulator *accumulators, const uint32 *list, uint32 n, float32 x,
+						   float32 y) noexcept {
 				uint32 best = list[0];
 				float32 d2min = 3.4e38f;
 				for (uint32 k = 0; k < n; ++k) {
@@ -88,7 +93,7 @@ namespace nkentseu {
 		// =====================================================================
 
 		uint32 NkVfxGroupEmissions(const NkVfxEmission *pts, uint32 n, float32 cell, NkVfxLightGroup *output,
-									   uint32 max, NkVfxGroupingStats *stats, bool conserve) noexcept {
+								   uint32 max, NkVfxGroupingStats *stats, bool conserve) noexcept {
 			NkVfxGroupingStats b;
 			Accumulator accumulators[NK_VFX_WORKING_GROUPS];
 			uint32 all[NK_VFX_WORKING_GROUPS];
@@ -133,8 +138,8 @@ namespace nkentseu {
 				++g.count;
 			}
 
-			// Le plafond : les plus lourds restent ; chaque écarté est versé dans le gardé le plus proche (l'énergie est
-			// conservée, la lumière ne baisse pas parce qu'un compteur est plein).
+			// Le plafond : les plus lourds restent ; chaque écarté est versé dans le gardé le plus proche (l'énergie
+			// est conservée, la lumière ne baisse pas parce qu'un compteur est plein).
 			uint32 order[NK_VFX_WORKING_GROUPS];
 			for (uint32 k = 0; k < nc; ++k) {
 				order[k] = k;
@@ -156,7 +161,7 @@ namespace nkentseu {
 				if (conserve) {
 					const Accumulator &d = accumulators[order[k]];
 					const uint32 target = Nearest(accumulators, order, kept, d.weight > 0.f ? d.sx / d.weight : 0.f,
-													d.weight > 0.f ? d.sy / d.weight : 0.f);
+												  d.weight > 0.f ? d.sy / d.weight : 0.f);
 					MergeInto(accumulators[target], d);
 				}
 			}
@@ -225,8 +230,9 @@ namespace nkentseu {
 			const float32 w = (z.y1 - y) / h; // 0 au PIED (y1, le bas de l'écran), 1 en haut
 			const float32 b = Clamp(z.edge, 0.02f, 1.f);
 			const float32 v = u < 1.f - u ? u : 1.f - u;
-			// Le fondu : sur les côtés, au pied (court : la chaleur part du feu) et en haut (long : elle se dissipe). Il
-			// vaut 0 EXACTEMENT sur le bord : c'est ce qui recolle sans fissure la géométrie coupée le long du rectangle.
+			// Le fondu : sur les côtés, au pied (court : la chaleur part du feu) et en haut (long : elle se dissipe).
+			// Il vaut 0 EXACTEMENT sur le bord : c'est ce qui recolle sans fissure la géométrie coupée le long du
+			// rectangle.
 			const float32 fx = SmoothStep01(v / (0.5f * b));
 			const float32 fy = SmoothStep01(w / (0.25f * b)) * SmoothStep01((1.f - w) / b);
 			// L'air chaud ondule davantage en montant.
@@ -248,7 +254,7 @@ namespace nkentseu {
 		// =====================================================================
 
 		uint32 NkVfxBuildRibbon(const math::NkVec2f *pts, const float32 *halfWidths, uint32 n, float32 maxMiter,
-									math::NkVec2f *left, math::NkVec2f *right, uint32 *source) noexcept {
+								math::NkVec2f *left, math::NkVec2f *right, uint32 *source) noexcept {
 			if (pts == nullptr || halfWidths == nullptr || left == nullptr || right == nullptr) {
 				return 0u;
 			}
@@ -288,7 +294,8 @@ namespace nkentseu {
 					const math::NkVec2f &q = pts[kept[k + 1u]];
 					dAfter = SafeNormalize(math::NkVec2f(q.x - p.x, q.y - p.y));
 				}
-				math::NkVec2f t = before && after ? math::NkVec2f(dBefore.x + dAfter.x, dBefore.y + dAfter.y) : (before ? dBefore : dAfter);
+				math::NkVec2f t = before && after ? math::NkVec2f(dBefore.x + dAfter.x, dBefore.y + dAfter.y)
+												  : (before ? dBefore : dAfter);
 				const math::NkVec2f tn = SafeNormalize(t);
 				// Une épingle (demi-tour exact) annule la somme : on garde la direction d'arrivée.
 				t = (tn.x != 0.f || tn.y != 0.f) ? tn : (before ? dBefore : dAfter);

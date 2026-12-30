@@ -1,10 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // test_producer.cpp : le banc du producteur et des sous-émetteurs (critères P1 à P6).
-// (NKVFXCore, lot 2 de Tests/agents_14-10/PLAN_vfx.md, vfx-7, 11/12/2026)
+// (NKVFXCore, lot 2 de Tests/agents_14-10/PLAN_vfx.md, 11/12/2026)
 // =============================================================================
 // LE BANC DU PRODUCTEUR ET DES SOUS-ÉMETTEURS. Critères ÉCRITS AVANT LA MESURE ; chacun porte son négatif dans ce
 // binaire, et deux contre-épreuves du CODE vivent dans NkVfxProducer.cpp (NK_WS_MUTATION) :
-//   P1 DÉTERMINISME AU BIT : trois émetteurs (courbes, planche au hasard, sous-émetteur de mort), 180 pas : Step() x 180,
+//   P1 DÉTERMINISME AU BIT : trois émetteurs (courbes, planche au hasard, sous-émetteur de mort), 180 pas : Step() x
+//   180,
 //      Advance(2 pas) x 90 et Advance par tranches de 1, 3 et 2 pas rendent les mêmes particules, champ par champ ;
 //      NÉGATIF : une autre graine change au moins une particule ;
 //   P2 À LA MORT : dix parents de même vie meurent au même pas ; 40 éclats naissent (4 chacun), chacun EXACTEMENT à la
@@ -47,6 +52,7 @@ namespace {
 				float32 f;
 				uint32 u;
 		} c;
+
 		c.f = x;
 		return c.u;
 	}
@@ -225,8 +231,8 @@ TEST_CASE(NKVFXCoreProducer, P1_BitExactDeterminism) {
 	const bool ad = SameParticles(a, d);
 	NkPrintfOutput("[P1] pas %u/%u/%u ; %u particules (%u sous-nees, %u morts) ; 1x2 %d ; tranches %d ; autre graine "
 				   "identique %d\n",
-				   a.Stats().steps, b.Stats().steps, c.Stats().steps, a.Count(), a.Stats().subBirths, a.Stats().deaths, ab ? 1 : 0,
-				   ac ? 1 : 0, ad ? 1 : 0);
+				   a.Stats().steps, b.Stats().steps, c.Stats().steps, a.Count(), a.Stats().subBirths, a.Stats().deaths,
+				   ab ? 1 : 0, ac ? 1 : 0, ad ? 1 : 0);
 	ASSERT_TRUE_MSG(a.Count() > 30u && a.Stats().subBirths > 0u, "l'effet vit, ses eclats naissent");
 	ASSERT_TRUE_MSG(b.Stats().steps == 180u && c.Stats().steps == 180u, "180 pas par chaque decoupage");
 	ASSERT_TRUE_MSG(ab && ac, "memes particules au bit, quel que soit le decoupage");
@@ -288,9 +294,10 @@ TEST_CASE(NKVFXCoreProducer, P2_SubEmitterOnDeath) {
 		noChance = q.Stats().subBirths;
 		noSub = r.Stats().subBirths;
 	}
-	NkPrintfOutput("[P2] morts au pas %u ; %u eclats (%u sous-nes), %u a la place d'un parent, %u positions x4 ; chance "
-				   "0 : %u ; sans sous-emetteur : %u\n",
-				   step, shards, p.Stats().subBirths, inPlace, four, noChance, noSub);
+	NkPrintfOutput(
+		"[P2] morts au pas %u ; %u eclats (%u sous-nes), %u a la place d'un parent, %u positions x4 ; chance "
+		"0 : %u ; sans sous-emetteur : %u\n",
+		step, shards, p.Stats().subBirths, inPlace, four, noChance, noSub);
 	ASSERT_TRUE_MSG(shards == 40u && p.Stats().subBirths == 40u, "dix morts, quarante eclats");
 	ASSERT_TRUE_MSG(inPlace == 40u && four == 10u, "chaque eclat a la derniere position d'un parent, 4 par parent");
 	ASSERT_TRUE_MSG(noChance == 0u && noSub == 0u, "NEGATIF : chance 0 ou sans sous-emetteur, aucun eclat");
@@ -316,11 +323,13 @@ TEST_CASE(NKVFXCoreProducer, P3_SubEmitterOnBirth) {
 			}
 		}
 	}
-	NkPrintfOutput("[P3] chance 1 : %u parents %u fils ; 0,5 : %u parents %u fils (%u de generation 1) ; 0 : %u parents "
-				   "%u fils\n",
-				   parents[0], children[0], parents[1], children[1], generationOne, parents[2], children[2]);
+	NkPrintfOutput(
+		"[P3] chance 1 : %u parents %u fils ; 0,5 : %u parents %u fils (%u de generation 1) ; 0 : %u parents "
+		"%u fils\n",
+		parents[0], children[0], parents[1], children[1], generationOne, parents[2], children[2]);
 	ASSERT_TRUE_MSG(parents[0] > 100u && children[0] == 2u * parents[0], "chance 1 : deux fils par parent");
-	ASSERT_TRUE_MSG(children[1] % 2u == 0u && children[1] * 10u >= parents[1] * 2u * 3u && children[1] * 10u <= parents[1] * 2u * 7u,
+	ASSERT_TRUE_MSG(children[1] % 2u == 0u && children[1] * 10u >= parents[1] * 2u * 3u &&
+						children[1] * 10u <= parents[1] * 2u * 7u,
 					"chance 0,5 : un nombre pair, entre 30 et 70 % du double");
 	ASSERT_TRUE_MSG(generationOne == children[1], "les fils sont de generation 1");
 	ASSERT_TRUE_MSG(children[2] == 0u, "NEGATIF : chance 0, aucun fils");
@@ -366,8 +375,8 @@ TEST_CASE(NKVFXCoreProducer, P4_CapsCountedStableDraws) {
 	}
 	NkPrintfOutput("[P4] borne : %u refusees, %u nees ; libre : %u nees ; %u/%u particules egales a leur jumelle ; "
 				   "plafond 25 : max %u vivantes, %u refusees par le systeme, %u par l'emetteur\n",
-				   b.Stats().rejectedByEmitter, b.Stats().births, a.Stats().births, found, checked,
-				   maxAlive, c.Stats().rejectedByCap, c.Stats().rejectedByEmitter);
+				   b.Stats().rejectedByEmitter, b.Stats().births, a.Stats().births, found, checked, maxAlive,
+				   c.Stats().rejectedByCap, c.Stats().rejectedByEmitter);
 	ASSERT_TRUE_MSG(b.Stats().rejectedByEmitter > 20u && b.Stats().births > 40u, "le plafond mord, puis on renait");
 	ASSERT_TRUE_MSG(found == checked && checked > 0u, "chaque particule est sa jumelle sans plafond, au bit");
 	ASSERT_TRUE_MSG(counts, "tentatives = nees + refusees");
@@ -437,6 +446,7 @@ TEST_CASE(NKVFXCoreProducer, P6_SubEmitterFormat) {
 			const char *text;
 			bool read;
 	};
+
 	const Case cases[5] = {
 		{"nkvfx 2\nemetteur nom=a\nsousMort cible=z nombre=2 chance=1 heritage=0\nfin\n", false},
 		{"nkvfx 2\nemetteur nom=a\nsousMort cible=a nombre=2 chance=1 heritage=0\nfin\n", false},
@@ -466,8 +476,9 @@ TEST_CASE(NKVFXCoreProducer, P6_SubEmitterFormat) {
 	const vfx::NkVfxModuleSubEmitter &m0 = reread.emitters[0].subOnDeath;
 	const vfx::NkVfxModuleSubEmitter &m1 = reread.emitters[1].subOnBirth;
 	const bool bitExact = outbound && m0.present && m0.count == 3u && Bits(m0.chance) == Bits(0.25f) &&
-					   Bits(m0.inheritVelocity) == Bits(0.5f) && m0.target[0] == 'b' && m0.target[1] == '\0' && m1.present &&
-					   m1.count == 64u && m1.target[0] == 'c' && !reread.emitters[2].subOnDeath.present;
+						  Bits(m0.inheritVelocity) == Bits(0.5f) && m0.target[0] == 'b' && m0.target[1] == '\0' &&
+						  m1.present && m1.count == 64u && m1.target[0] == 'c' &&
+						  !reread.emitters[2].subOnDeath.present;
 	vfx::NkVfxSystem cycle = chain;
 	SetName(cycle.emitters[2].subOnDeath.target, "a");
 	cycle.emitters[2].subOnDeath.present = true;

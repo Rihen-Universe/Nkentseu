@@ -1,6 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // test_preview.cpp : le banc de l'aperçu d'un effet, instantané et résumé (critères A1 à A5).
-// (NKVFXCore, vfx-6, 11/12/2026 : la carte d'un effet dans le navigateur de contenu)
+// (NKVFXCore, 11/12/2026 : la carte d'un effet dans le navigateur de contenu)
 // =============================================================================
 // LE BANC DE L'APERÇU d'un effet (NkVfxPreview.h). Critères ÉCRITS AVANT LA MESURE ; deux contre-épreuves du CODE
 // vivent dans NkVfxPreview.cpp (NK_WS_MUTATION) :
@@ -121,7 +125,8 @@ TEST_CASE(NKVFXCorePreview, A1_Deterministic) {
 	ASSERT_TRUE_MSG(na > 0u && na == count, "deux appels, autant de points");
 	bool same = true;
 	for (uint32 k = 0u; k < na; ++k) {
-		same = same && gA[k].x == gB[k].x && gA[k].y == gB[k].y && gA[k].radius == gB[k].radius && gA[k].color == gB[k].color;
+		same = same && gA[k].x == gB[k].x && gA[k].y == gB[k].y && gA[k].radius == gB[k].radius &&
+			   gA[k].color == gB[k].color;
 	}
 	ASSERT_TRUE_MSG(same, "les memes valeurs au bit");
 	s.seed = 7u;
@@ -159,13 +164,16 @@ TEST_CASE(NKVFXCorePreview, A3_Distribution) {
 	s.emitters[1] = StraightEmitter(30.f);
 	s.emitters[2] = StraightEmitter(0.f); // muet : ni debit ni rafale
 	uint32 n = vfx::NkVfxSnapshot(s, gA, POINTS);
-	ASSERT_TRUE_MSG(n == 40u && CountOfEmitter(gA, n, 0) == 10u && CountOfEmitter(gA, n, 1) == 30u && CountOfEmitter(gA, n, 2) == 0u,
+	ASSERT_TRUE_MSG(n == 40u && CountOfEmitter(gA, n, 0) == 10u && CountOfEmitter(gA, n, 1) == 30u &&
+						CountOfEmitter(gA, n, 2) == 0u,
 					"10 et 30 points, aucun pour le muet");
 	n = vfx::NkVfxSnapshot(s, gA, 20u);
-	ASSERT_TRUE_MSG(n == 20u && CountOfEmitter(gA, n, 0) == 5u && CountOfEmitter(gA, n, 1) == 15u, "bornes a 20 : 5 et 15");
+	ASSERT_TRUE_MSG(n == 20u && CountOfEmitter(gA, n, 0) == 5u && CountOfEmitter(gA, n, 1) == 15u,
+					"bornes a 20 : 5 et 15");
 	s.cap = 8u;
 	n = vfx::NkVfxSnapshot(s, gA, POINTS);
-	ASSERT_TRUE_MSG(n <= 8u && CountOfEmitter(gA, n, 0) >= 1u && CountOfEmitter(gA, n, 1) >= 1u, "le plafond du systeme borne le total");
+	ASSERT_TRUE_MSG(n <= 8u && CountOfEmitter(gA, n, 0) >= 1u && CountOfEmitter(gA, n, 1) >= 1u,
+					"le plafond du systeme borne le total");
 }
 
 TEST_CASE(NKVFXCorePreview, A4_Life) {
@@ -183,14 +191,16 @@ TEST_CASE(NKVFXCorePreview, A4_Life) {
 	// k = 0 : fraction 0,05 (début -> milieu à 0,1) ; k = 9 : fraction 0,95 (milieu -> fin à 0,9).
 	const uint32 young = gA[0].color, old = gA[9].color;
 	ASSERT_TRUE_MSG(ColorNear(young, 230u, 26u, 0u, 255u), "la plus jeune : rouge vers vert (230, 26, 0, 255)");
-	ASSERT_TRUE_MSG(ColorNear(old, 0u, 26u, 230u, 26u), "la plus vieille : vert vers bleu transparent (0, 26, 230, 26)");
-	ASSERT_TRUE_MSG(!ColorNear(young, 26u, 230u, 0u, 255u), "NEGATIF : le sens de la vie compte (230/26 n'est pas 26/230)");
+	ASSERT_TRUE_MSG(ColorNear(old, 0u, 26u, 230u, 26u),
+					"la plus vieille : vert vers bleu transparent (0, 26, 230, 26)");
+	ASSERT_TRUE_MSG(!ColorNear(young, 26u, 230u, 0u, 255u),
+					"NEGATIF : le sens de la vie compte (230/26 n'est pas 26/230)");
 	ASSERT_TRUE_MSG(Abs(gA[0].radius - 0.475f) < 1e-6f && Abs(gA[9].radius - 0.025f) < 1e-6f, "la taille suit la vie");
 	bool inside = true;
 	float32 top = -1e9f, bottom = 1e9f;
 	for (uint32 k = 0u; k < n; ++k) {
-		inside = inside && gA[k].x - gA[k].radius >= b.x0 && gA[k].x + gA[k].radius <= b.x1 && gA[k].y - gA[k].radius >= b.y0 &&
-				 gA[k].y + gA[k].radius <= b.y1;
+		inside = inside && gA[k].x - gA[k].radius >= b.x0 && gA[k].x + gA[k].radius <= b.x1 &&
+				 gA[k].y - gA[k].radius >= b.y0 && gA[k].y + gA[k].radius <= b.y1;
 		top = gA[k].y + gA[k].radius > top ? gA[k].y + gA[k].radius : top;
 		bottom = gA[k].y - gA[k].radius < bottom ? gA[k].y - gA[k].radius : bottom;
 	}
@@ -222,7 +232,8 @@ TEST_CASE(NKVFXCorePreview, A6_NewEffect) {
 	ASSERT_TRUE_MSG(n > 0u, "l'effet neuf s'ecrit");
 	vfx::NkVfxSystem reread;
 	ASSERT_TRUE_MSG(vfx::NkVfxReadText(gText, n, reread), "et se relit");
-	ASSERT_TRUE_MSG(reread.emitterCount == 1u && Equal(reread.emitters[0].name, "etincelles"), "un emetteur « etincelles »");
+	ASSERT_TRUE_MSG(reread.emitterCount == 1u && Equal(reread.emitters[0].name, "etincelles"),
+					"un emetteur « etincelles »");
 	vfx::NkVfxPreviewBox b;
 	const uint32 p = vfx::NkVfxSnapshot(reread, gA, POINTS, &b);
 	ASSERT_TRUE_MSG(p > 10u && (b.y0 + b.y1) * 0.5f > 0.f, "des points, qui montent");

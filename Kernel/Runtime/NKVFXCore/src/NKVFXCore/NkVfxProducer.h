@@ -1,10 +1,15 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // NkVfxProducer.h : le producteur de particules sans hôte ; il lit un effet .nkvfx et avance par pas fixe.
 
 /**
  * @file NkVfxProducer.h
  * @author TEUGUIA TADJUIDJE Rodolf Séderis
- * @brief Le producteur sans hôte : une description .nkvfx, une mémoire fournie, des pas fixes de 1/60 s, des particules.
+ * @brief Le producteur sans hôte : une description .nkvfx, une mémoire fournie, des pas fixes de 1/60 s, des
+ * particules.
  * @defgroup VfxProducer Producteur de particules
  * @ingroup NKVFXCore
  *
@@ -46,7 +51,8 @@ namespace nkentseu {
 
 		/**
 		 * @brief Le plus de pas faits par un appel à NkVfxProducer::Advance.
-		 * @note Au-delà, le retard est jeté et compté dans NkVfxProducerStats::droppedSteps, comme celui de la physique.
+		 * @note Au-delà, le retard est jeté et compté dans NkVfxProducerStats::droppedSteps, comme celui de la
+		 * physique.
 		 * @ingroup VfxProducer
 		 */
 		constexpr uint32 NK_VFX_STEPS_PER_CALL_MAX = 8u;
@@ -61,19 +67,19 @@ namespace nkentseu {
 		 * @ingroup VfxProducer
 		 */
 		struct NkVfxParticle {
-				float32 x = 0.f; ///< la position horizontale
-				float32 y = 0.f; ///< la position verticale (vers le haut)
-				float32 vx = 0.f; ///< la vitesse propre en x (la courbe de vitesse la multiplie au déplacement)
-				float32 vy = 0.f; ///< la vitesse propre en y
-				float32 age = 0.f; ///< l'âge, en secondes
-				float32 life = 1.f; ///< la durée de vie, en secondes
-				float32 size = 0.f; ///< diamètre à son âge, courbe de taille comprise
-				float32 angle = 0.f;  ///< radians (courbe de rotation ; 0 sans)
-				uint32 color = 0u;  ///< RGBA à son âge
-				uint32 frame = 0u;	  ///< sa case de planche (0 sans module d'images)
-				uint32 draw = 0u;	  ///< son tirage entier (le hasard de la planche)
-				uint32 index = 0u;	  ///< son indice de naissance
-				uint8 emitter = 0u; ///< l'indice de son émetteur
+				float32 x = 0.f;	   ///< la position horizontale
+				float32 y = 0.f;	   ///< la position verticale (vers le haut)
+				float32 vx = 0.f;	   ///< la vitesse propre en x (la courbe de vitesse la multiplie au déplacement)
+				float32 vy = 0.f;	   ///< la vitesse propre en y
+				float32 age = 0.f;	   ///< l'âge, en secondes
+				float32 life = 1.f;	   ///< la durée de vie, en secondes
+				float32 size = 0.f;	   ///< diamètre à son âge, courbe de taille comprise
+				float32 angle = 0.f;   ///< radians (courbe de rotation ; 0 sans)
+				uint32 color = 0u;	   ///< RGBA à son âge
+				uint32 frame = 0u;	   ///< sa case de planche (0 sans module d'images)
+				uint32 draw = 0u;	   ///< son tirage entier (le hasard de la planche)
+				uint32 index = 0u;	   ///< son indice de naissance
+				uint8 emitter = 0u;	   ///< l'indice de son émetteur
 				uint8 generation = 0u; ///< 0 : née du débit ou de la rafale ; n : d'un sous-émetteur, au rang n
 		};
 
@@ -83,14 +89,14 @@ namespace nkentseu {
 		 * @ingroup VfxProducer
 		 */
 		struct NkVfxProducerStats {
-				uint32 steps = 0u; ///< les pas faits
-				uint32 births = 0u;		  ///< toutes, enfants compris
-				uint32 subBirths = 0u;		  ///< nées d'un sous-émetteur
-				uint32 deaths = 0u; ///< les particules mortes
+				uint32 steps = 0u;			   ///< les pas faits
+				uint32 births = 0u;			   ///< toutes, enfants compris
+				uint32 subBirths = 0u;		   ///< nées d'un sous-émetteur
+				uint32 deaths = 0u;			   ///< les particules mortes
 				uint32 rejectedByEmitter = 0u; ///< refusées par maxParticles de leur émetteur
-				uint32 rejectedByCap = 0u;  ///< refusées par le plafond du système (ou la mémoire)
-				uint32 lostEvents = 0u; ///< sous-naissances au-delà de NK_VFX_EVENTS_MAX
-				uint32 droppedSteps = 0u;		  ///< les pas jetés par Advance
+				uint32 rejectedByCap = 0u;	   ///< refusées par le plafond du système (ou la mémoire)
+				uint32 lostEvents = 0u;		   ///< sous-naissances au-delà de NK_VFX_EVENTS_MAX
+				uint32 droppedSteps = 0u;	   ///< les pas jetés par Advance
 		};
 
 		// ---------------------------------------------------------------------
@@ -183,7 +189,7 @@ namespace nkentseu {
 
 				// Les trois gestes d'un pas : faire naître, annoncer une sous-naissance, mettre à jour l'apparence.
 				bool Spawn(uint32 e, uint32 key, uint32 index, float32 x0, float32 y0, float32 hvx, float32 hvy,
-							uint8 generation) noexcept;
+						   uint8 generation) noexcept;
 				void QueueEvent(uint32 e, const NkVfxParticle &p, bool onDeath) noexcept;
 				void UpdateAppearance(NkVfxParticle &p) const noexcept;
 

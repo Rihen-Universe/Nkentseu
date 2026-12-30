@@ -1,4 +1,8 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // NkVfxFlipbook.cpp : les images animées d'une particule, quelle case de la planche et où (voir NkVfxFlipbook.h).
 // =============================================================================
 // Contre-épreuve du CODE (NK_WS_MUTATION) : `vfx-images-decalee` (sur la vie, l'image est décalée d'une case : la

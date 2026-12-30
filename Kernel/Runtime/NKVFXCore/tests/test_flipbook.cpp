@@ -1,6 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // test_flipbook.cpp : le banc des images animées d'une particule (critères I1 à I6).
-// (NKVFXCore, lot 2 de Tests/agents_14-10/PLAN_vfx.md, vfx-7, 11/12/2026)
+// (NKVFXCore, lot 2 de Tests/agents_14-10/PLAN_vfx.md, 11/12/2026)
 // =============================================================================
 // LE BANC DES IMAGES ANIMÉES. Critères ÉCRITS AVANT LA MESURE ; chacun porte son négatif dans ce binaire, et une
 // contre-épreuve du CODE vit dans NkVfxFlipbook.cpp (NK_WS_MUTATION) :
@@ -35,6 +39,7 @@ namespace {
 				float32 f;
 				uint32 u;
 		} c;
+
 		c.f = x;
 		return c.u;
 	}
@@ -45,6 +50,7 @@ namespace {
 				float32 f;
 				uint32 u;
 		} c;
+
 		c.u = u;
 		return c.f;
 	}
@@ -169,9 +175,8 @@ TEST_CASE(NKVFXCoreFlipbook, I4_Cells) {
 	}
 	const vfx::NkVfxFrameRect first = vfx::NkVfxFrameRectOf(t, 0u);
 	const vfx::NkVfxFrameRect last = vfx::NkVfxFrameRectOf(t, 8u);
-	NkPrintfOutput("[I4] 3 x 3 : %u coutures ; bords %.9g %.9g %.9g %.9g\n", seams,
-				   static_cast<float64>(first.u0), static_cast<float64>(first.v0),
-				   static_cast<float64>(last.u1), static_cast<float64>(last.v1));
+	NkPrintfOutput("[I4] 3 x 3 : %u coutures ; bords %.9g %.9g %.9g %.9g\n", seams, static_cast<float64>(first.u0),
+				   static_cast<float64>(first.v0), static_cast<float64>(last.u1), static_cast<float64>(last.v1));
 	ASSERT_TRUE_MSG(seams == 0u, "les cases se touchent au bit");
 	ASSERT_TRUE_MSG(first.u0 == 0.f && first.v0 == 0.f && last.u1 == 1.f && last.v1 == 1.f,
 					"la planche va de 0 a 1 exactement");
@@ -192,7 +197,8 @@ TEST_CASE(NKVFXCoreFlipbook, I5_Count) {
 }
 
 TEST_CASE(NKVFXCoreFlipbook, I6_ValidityAndFormat) {
-	vfx::NkVfxModuleFlipbook f[4] = {MakeFlipbook(0u, 2u), MakeFlipbook(2u, 65u), MakeFlipbook(2u, 2u), MakeFlipbook(2u, 2u)};
+	vfx::NkVfxModuleFlipbook f[4] = {MakeFlipbook(0u, 2u), MakeFlipbook(2u, 65u), MakeFlipbook(2u, 2u),
+									 MakeFlipbook(2u, 2u)};
 	f[2].count = 5u;
 	f[3].frameRate = BitsToFloat(0x7FC00000u);
 	uint32 rejected = 0u;
@@ -201,11 +207,13 @@ TEST_CASE(NKVFXCoreFlipbook, I6_ValidityAndFormat) {
 	}
 	ASSERT_TRUE_MSG(rejected == 4u, "quatre modules fautifs refuses");
 	ASSERT_TRUE_MSG(vfx::NkVfxFlipbookValid(MakeFlipbook(64u, 64u)), "NEGATIF : 64 x 64 passe");
+
 	struct Case {
 			const char *text;
 			bool read;
 			uint32 line;
 	};
+
 	const Case cases[6] = {
 		{"nkvfx 1\nemetteur nom=a\nimages colonnes=4 lignes=2\nfin\n", false, 3u},
 		{"nkvfx 2\nemetteur nom=a\nimages colonnes=4 lignes=2\nfin\n", true, 0u},

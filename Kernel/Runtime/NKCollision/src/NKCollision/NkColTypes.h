@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
 // NkColTypes.h
 // =============================================================================
@@ -9,11 +10,9 @@
 //   - Repose sur NKMath (vecteurs) et NKCore (types primitifs), aucune std::.
 //   - Les conteneurs viennent de NKContainers, la mémoire de NKMemory.
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis — Rihen Universe.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 /**
@@ -75,7 +74,7 @@ namespace nkentseu {
 			NK_ShapeType_Heightfield_3D, ///< Un champ de hauteur : une grille régulière de hauteurs.
 			NK_ShapeType_Trimesh_3D,	 ///< Une soupe de triangles (sommets et indices), statique.
 			NK_ShapeType_Compound,		 ///< Plusieurs sous-formes, décalées d'un même vecteur (2D ou 3D).
-			NK_ShapeType_Count ///< Le nombre de types (pas un type).
+			NK_ShapeType_Count			 ///< Le nombre de types (pas un type).
 		};
 
 		/**
@@ -326,7 +325,7 @@ namespace nkentseu {
 		struct NkContactPoint2D {
 				NkVec2f point{};	 ///< Le point de contact, dans le repère du monde.
 				float32 depth = 0.f; ///< La profondeur de pénétration (positive quand les formes se chevauchent).
-				uint32 id = 0;		 ///< L'élément source (arête, sommet), stable d'une image à l'autre si le test le pose.
+				uint32 id = 0; ///< L'élément source (arête, sommet), stable d'une image à l'autre si le test le pose.
 		};
 
 		/**
@@ -337,9 +336,9 @@ namespace nkentseu {
 		 * @ingroup CollisionModule
 		 */
 		struct NkManifold2D {
-				NkVec2f normal{};			 ///< La normale du contact, de A vers B, unitaire.
+				NkVec2f normal{};			///< La normale du contact, de A vers B, unitaire.
 				NkContactPoint2D points[2]; ///< Les points de contact ; seuls les `count` premiers comptent.
-				int32 count = 0;			 ///< Le nombre de points ; 0 : pas de contact.
+				int32 count = 0;			///< Le nombre de points ; 0 : pas de contact.
 
 				/**
 				 * @fn Hit
@@ -359,7 +358,8 @@ namespace nkentseu {
 		struct NkContactPoint3D {
 				NkVec3f point{};	 ///< Le point de contact, dans le repère du monde.
 				float32 depth = 0.f; ///< La profondeur de pénétration (positive quand les formes se chevauchent).
-				uint32 id = 0;		 ///< L'élément source, stable d'une image à l'autre si le test le pose (amorce du solveur).
+				uint32 id =
+					0; ///< L'élément source, stable d'une image à l'autre si le test le pose (amorce du solveur).
 		};
 
 		/**
@@ -370,9 +370,9 @@ namespace nkentseu {
 		 * @ingroup CollisionModule
 		 */
 		struct NkManifold3D {
-				NkVec3f normal{};			 ///< La normale du contact, de A vers B, unitaire.
+				NkVec3f normal{};			///< La normale du contact, de A vers B, unitaire.
 				NkContactPoint3D points[4]; ///< Les points de contact ; seuls les `count` premiers comptent.
-				int32 count = 0;			 ///< Le nombre de points ; 0 : pas de contact.
+				int32 count = 0;			///< Le nombre de points ; 0 : pas de contact.
 
 				/**
 				 * @fn Hit
@@ -391,9 +391,9 @@ namespace nkentseu {
 		 * @ingroup CollisionModule
 		 */
 		struct NkRay2D {
-				NkVec2f origin{};		///< Le point de départ.
+				NkVec2f origin{};	   ///< Le point de départ.
 				NkVec2f dir{1.f, 0.f}; ///< La direction, unitaire.
-				float32 maxT = 1e30f;	///< La distance au-delà de laquelle un contact est ignoré.
+				float32 maxT = 1e30f;  ///< La distance au-delà de laquelle un contact est ignoré.
 		};
 
 		/**
@@ -414,10 +414,10 @@ namespace nkentseu {
 		 * @ingroup CollisionModule
 		 */
 		struct NkRayHit2D {
-				bool hit = false;	 ///< true si le rayon a touché quelque chose.
-				float32 t = 0.f;	 ///< La distance le long du rayon jusqu'au point touché.
-				NkVec2f point{};	 ///< Le point touché.
-				NkVec2f normal{};	 ///< La normale de la surface au point touché.
+				bool hit = false;  ///< true si le rayon a touché quelque chose.
+				float32 t = 0.f;   ///< La distance le long du rayon jusqu'au point touché.
+				NkVec2f point{};   ///< Le point touché.
+				NkVec2f normal{};  ///< La normale de la surface au point touché.
 				uint32 bodyId = 0; ///< Le corps touché ; rempli par NkWorld::Raycast2D, 0 ailleurs.
 		};
 
@@ -430,10 +430,10 @@ namespace nkentseu {
 		 * @ingroup CollisionModule
 		 */
 		struct NkRayHit3D {
-				bool hit = false;	 ///< true si le rayon a touché quelque chose.
-				float32 t = 0.f;	 ///< La distance le long du rayon jusqu'au point touché.
-				NkVec3f point{};	 ///< Le point touché.
-				NkVec3f normal{};	 ///< La normale de la surface au point touché.
+				bool hit = false;  ///< true si le rayon a touché quelque chose.
+				float32 t = 0.f;   ///< La distance le long du rayon jusqu'au point touché.
+				NkVec3f point{};   ///< Le point touché.
+				NkVec3f normal{};  ///< La normale de la surface au point touché.
 				uint32 bodyId = 0; ///< Le corps touché ; rempli par NkWorld::Raycast3D, 0 ailleurs.
 
 				float32 u = 0.f; ///< Barycentrique du deuxième sommet ; remplie par NkRayTriangle3D, 0 ailleurs.
@@ -441,7 +441,8 @@ namespace nkentseu {
 
 				/** @brief La valeur de triangleIndex tant que personne ne l'a posée. */
 				static const uint32 kNoTriangle = 0xFFFFFFFFu;
-				uint32 triangleIndex = kNoTriangle; ///< Le triangle touché, posé par l'appelant qui parcourt un maillage.
+				uint32 triangleIndex =
+					kNoTriangle; ///< Le triangle touché, posé par l'appelant qui parcourt un maillage.
 		};
 
 	} // namespace collision

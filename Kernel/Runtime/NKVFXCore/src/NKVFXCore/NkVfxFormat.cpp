@@ -1,10 +1,14 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // NkVfxFormat.cpp : l'écriture et la lecture du texte .nkvfx, par une seule table des champs (voir NkVfxFormat.h).
 // =============================================================================
 // Une seule table des champs (section, clé, genre, décalage) sert à l'ÉCRITURE et à la LECTURE, pour que les deux ne
 // divergent jamais (un champ ajouté à la table est écrit ET lu).
-// (11/12/2026, vfx-7) Version 2 : chaque section et chaque champ porte la version qui l'a introduit (`sinceVersion`) ; la
-// lecture d'un texte « nkvfx 1 » refuse ce qui vient après la 1 ; l'écriture rend « nkvfx 2 ».
+// (11/12/2026) Version 2 : chaque section et chaque champ porte la version qui l'a introduit (`sinceVersion`) ;
+// la lecture d'un texte « nkvfx 1 » refuse ce qui vient après la 1 ; l'écriture rend « nkvfx 2 ».
 //
 // Pourquoi 9 chiffres suffisent toujours (à l'écriture, on vérifie quand même, par la lecture elle-même) : un
 // flottant x écrit avec 9 chiffres significatifs donne un décimal v = m x 10^e, m < 10^9, à moins de 5e-9 x |x| de x,
@@ -24,11 +28,11 @@ namespace nkentseu {
 
 		namespace {
 
-			/// Vrai si la contre-épreuve `name` est demandée (NK_WS_MUTATION, la variable de tous les bancs). Deux vivent
-			/// ici : `vfx-format-six-chiffres` (6 chiffres au plus et pas de repli sur les bits : F1 et F3 doivent
-			/// rougir) et `vfx-format-laxiste` (une clé inconnue est ignorée au lieu d'être refusée : F5 doit rougir).
-			/// (vfx-7) Une troisième : `vfx-format-version-ignoree` (une section ou une clé de la v2 passe dans un texte
-			/// v1 : F7 doit rougir).
+			/// Vrai si la contre-épreuve `name` est demandée (NK_WS_MUTATION, la variable de tous les bancs). Deux
+			/// vivent ici : `vfx-format-six-chiffres` (6 chiffres au plus et pas de repli sur les bits : F1 et F3
+			/// doivent rougir) et `vfx-format-laxiste` (une clé inconnue est ignorée au lieu d'être refusée : F5 doit
+			/// rougir). Une troisième : `vfx-format-version-ignoree` (une section ou une clé de la v2 passe
+			/// dans un texte v1 : F7 doit rougir).
 			bool MutationRequested(const char *name) noexcept {
 				const char *m = env::GetEnvVar("NK_WS_MUTATION");
 				if (m == nullptr || name == nullptr) {
@@ -45,8 +49,9 @@ namespace nkentseu {
 			// La table des champs
 			// -----------------------------------------------------------------
 
-			/// (vfx-7, v2) NK_FieldKind_Interpolation : palier, lineaire, lisse ; NK_FieldKind_Keys : « t:v,t:v » (NkVfxCurve
-			/// entière au décalage) ; NK_FieldKind_Color_Keys : « t:RRGGBBAA,... » (NkVfxGradient entier au décalage).
+			/// (v2) NK_FieldKind_Interpolation : palier, lineaire, lisse ; NK_FieldKind_Keys : « t:v,t:v »
+			/// (NkVfxCurve entière au décalage) ; NK_FieldKind_Color_Keys : « t:RRGGBBAA,... » (NkVfxGradient entier au
+			/// décalage).
 			enum class FieldKind : uint8 {
 				NK_FieldKind_Real,
 				NK_FieldKind_Integer,
@@ -68,8 +73,8 @@ namespace nkentseu {
 			struct Field {
 					const char *key;
 					FieldKind kind;
-					uint32 offset; ///< dans le porteur
-					uint8 sinceVersion;	 ///< (vfx-7) la version du format qui a introduit ce champ
+					uint32 offset;		///< dans le porteur
+					uint8 sinceVersion; ///< la version du format qui a introduit ce champ
 			};
 
 			/// Pas de module « présent » pour une section qui n'est pas facultative.
@@ -82,8 +87,8 @@ namespace nkentseu {
 					uint32 flag; ///< décalage du booléen `present` dans l'émetteur, ou NO_FLAG
 					const Field *fields;
 					uint32 count;
-					uint8 sinceVersion; ///< (vfx-7) la version du format qui a introduit cette section
-					/// (vfx-7) La cohérence du module entier, une fois sa ligne lue (et avant de l'écrire) : nul si
+					uint8 sinceVersion; ///< la version du format qui a introduit cette section
+					/// La cohérence du module entier, une fois sa ligne lue (et avant de l'écrire) : nul si
 					/// valide, sinon la raison. Nul : aucune vérification au-delà des champs.
 					const char *(*check)(const uint8 *base);
 			};
@@ -93,77 +98,97 @@ namespace nkentseu {
 	{key, FieldKind::kind, static_cast<uint32>(__builtin_offsetof(NkVfxSystem, member)), 1}
 #define NK_VFX_FIELD_E(key, kind, member)                                                                              \
 	{key, FieldKind::kind, static_cast<uint32>(__builtin_offsetof(NkVfxEmitter, member)), 1}
-/// (vfx-7) Un champ de la version 2 ajouté à une section de la version 1 (une section v2 entière porte sa version).
+/// Un champ de la version 2 ajouté à une section de la version 1 (une section v2 entière porte sa version).
 #define NK_VFX_FIELD_E2(key, kind, member)                                                                             \
 	{key, FieldKind::kind, static_cast<uint32>(__builtin_offsetof(NkVfxEmitter, member)), 2}
 
 			// Les champs de chaque section, dans l'ordre d'écriture ; les clés sont les mots français du texte.
-			const Field kSystem[] = {
-				NK_VFX_FIELD_S("graine", NK_FieldKind_Integer, seed), NK_VFX_FIELD_S("plafond", NK_FieldKind_Integer, cap),
-				NK_VFX_FIELD_S("espace", NK_FieldKind_Space, space), NK_VFX_FIELD_S("dimension", NK_FieldKind_Dimension, dimension)};
-			const Field kEmitter[] = {NK_VFX_FIELD_E("nom", NK_FieldKind_Name, name), NK_VFX_FIELD_E("graine", NK_FieldKind_Integer, seed),
-									   NK_VFX_FIELD_E("max", NK_FieldKind_Integer, maxParticles)};
-			const Field kSpawn[] = {
-				NK_VFX_FIELD_E("debit", NK_FieldKind_Real, spawnRate),	 NK_VFX_FIELD_E("duree", NK_FieldKind_Real, duration),
-				NK_VFX_FIELD_E("rafale", NK_FieldKind_Integer, burst), NK_VFX_FIELD_E("boucle", NK_FieldKind_Boolean, loop),
-				NK_VFX_FIELD_E("zone", NK_FieldKind_Zone, zone),		 NK_VFX_FIELD_E("rayon", NK_FieldKind_Real, zoneRadius),
-				NK_VFX_FIELD_E("largeur", NK_FieldKind_Real, zoneWidth), NK_VFX_FIELD_E2("decalageX", NK_FieldKind_Real, offsetX),
-				NK_VFX_FIELD_E2("decalageY", NK_FieldKind_Real, offsetY)};
-			const Field kLife[] = {NK_VFX_FIELD_E("min", NK_FieldKind_Real, minLife), NK_VFX_FIELD_E("max", NK_FieldKind_Real, maxLife)};
-			const Field kMotion[] = {
-				NK_VFX_FIELD_E("vitesseMin", NK_FieldKind_Real, minSpeed), NK_VFX_FIELD_E("vitesseMax", NK_FieldKind_Real, maxSpeed),
-				NK_VFX_FIELD_E("direction", NK_FieldKind_Real, direction),	 NK_VFX_FIELD_E("dispersion", NK_FieldKind_Real, spread),
-				NK_VFX_FIELD_E("gravite", NK_FieldKind_Real, gravity),		 NK_VFX_FIELD_E("frein", NK_FieldKind_Real, drag),
-				NK_VFX_FIELD_E2("graviteX", NK_FieldKind_Real, gravityX)};
-			const Field kSize[] = {NK_VFX_FIELD_E("debut", NK_FieldKind_Real, startSize), NK_VFX_FIELD_E("fin", NK_FieldKind_Real, endSize)};
+			const Field kSystem[] = {NK_VFX_FIELD_S("graine", NK_FieldKind_Integer, seed),
+									 NK_VFX_FIELD_S("plafond", NK_FieldKind_Integer, cap),
+									 NK_VFX_FIELD_S("espace", NK_FieldKind_Space, space),
+									 NK_VFX_FIELD_S("dimension", NK_FieldKind_Dimension, dimension)};
+			const Field kEmitter[] = {NK_VFX_FIELD_E("nom", NK_FieldKind_Name, name),
+									  NK_VFX_FIELD_E("graine", NK_FieldKind_Integer, seed),
+									  NK_VFX_FIELD_E("max", NK_FieldKind_Integer, maxParticles)};
+			const Field kSpawn[] = {NK_VFX_FIELD_E("debit", NK_FieldKind_Real, spawnRate),
+									NK_VFX_FIELD_E("duree", NK_FieldKind_Real, duration),
+									NK_VFX_FIELD_E("rafale", NK_FieldKind_Integer, burst),
+									NK_VFX_FIELD_E("boucle", NK_FieldKind_Boolean, loop),
+									NK_VFX_FIELD_E("zone", NK_FieldKind_Zone, zone),
+									NK_VFX_FIELD_E("rayon", NK_FieldKind_Real, zoneRadius),
+									NK_VFX_FIELD_E("largeur", NK_FieldKind_Real, zoneWidth),
+									NK_VFX_FIELD_E2("decalageX", NK_FieldKind_Real, offsetX),
+									NK_VFX_FIELD_E2("decalageY", NK_FieldKind_Real, offsetY)};
+			const Field kLife[] = {NK_VFX_FIELD_E("min", NK_FieldKind_Real, minLife),
+								   NK_VFX_FIELD_E("max", NK_FieldKind_Real, maxLife)};
+			const Field kMotion[] = {NK_VFX_FIELD_E("vitesseMin", NK_FieldKind_Real, minSpeed),
+									 NK_VFX_FIELD_E("vitesseMax", NK_FieldKind_Real, maxSpeed),
+									 NK_VFX_FIELD_E("direction", NK_FieldKind_Real, direction),
+									 NK_VFX_FIELD_E("dispersion", NK_FieldKind_Real, spread),
+									 NK_VFX_FIELD_E("gravite", NK_FieldKind_Real, gravity),
+									 NK_VFX_FIELD_E("frein", NK_FieldKind_Real, drag),
+									 NK_VFX_FIELD_E2("graviteX", NK_FieldKind_Real, gravityX)};
+			const Field kSize[] = {NK_VFX_FIELD_E("debut", NK_FieldKind_Real, startSize),
+								   NK_VFX_FIELD_E("fin", NK_FieldKind_Real, endSize)};
 			const Field kColor[] = {NK_VFX_FIELD_E("debut", NK_FieldKind_Color, startColor),
-									  NK_VFX_FIELD_E("milieu", NK_FieldKind_Color, midColor),
-									  NK_VFX_FIELD_E("fin", NK_FieldKind_Color, endColor)};
-			const Field kShape[] = {NK_VFX_FIELD_E("type", NK_FieldKind_Shape, shape), NK_VFX_FIELD_E("additif", NK_FieldKind_Boolean, additive)};
-			const Field kTrail[] = {
-				NK_VFX_FIELD_E("points", NK_FieldKind_Integer, trail.points), NK_VFX_FIELD_E("intervalle", NK_FieldKind_Real, trail.interval),
-				NK_VFX_FIELD_E("largeur", NK_FieldKind_Real, trail.width), NK_VFX_FIELD_E("opacite", NK_FieldKind_Real, trail.opacity)};
-			const Field kLight[] = {
-				NK_VFX_FIELD_E("intensite", NK_FieldKind_Real, light.intensity),	NK_VFX_FIELD_E("portee", NK_FieldKind_Real, light.range),
-				NK_VFX_FIELD_E("attenuation", NK_FieldKind_Real, light.attenuation), NK_VFX_FIELD_E("cellule", NK_FieldKind_Real, light.cell),
-				NK_VFX_FIELD_E("groupes", NK_FieldKind_Integer, light.maxGroups),	NK_VFX_FIELD_E("couleur", NK_FieldKind_Color, light.color),
-				NK_VFX_FIELD_E("chaleur", NK_FieldKind_Real, light.heat),		NK_VFX_FIELD_E("halo", NK_FieldKind_Real, light.halo)};
-			const Field kDistortion[] = {
-				NK_VFX_FIELD_E("force", NK_FieldKind_Real, distortion.strength),	 NK_VFX_FIELD_E("longueur", NK_FieldKind_Real, distortion.length),
-				NK_VFX_FIELD_E("vitesse", NK_FieldKind_Real, distortion.speed), NK_VFX_FIELD_E("bord", NK_FieldKind_Real, distortion.edge),
-				NK_VFX_FIELD_E("pas", NK_FieldKind_Real, distortion.step),		 NK_VFX_FIELD_E("graine", NK_FieldKind_Integer, distortion.seed),
-				NK_VFX_FIELD_E("suit", NK_FieldKind_Boolean, distortion.followsEmitter)};
-			// (vfx-7, v2) Les courbes sur la vie : le mode, puis les clés (la courbe entière au décalage de « cles »).
+									NK_VFX_FIELD_E("milieu", NK_FieldKind_Color, midColor),
+									NK_VFX_FIELD_E("fin", NK_FieldKind_Color, endColor)};
+			const Field kShape[] = {NK_VFX_FIELD_E("type", NK_FieldKind_Shape, shape),
+									NK_VFX_FIELD_E("additif", NK_FieldKind_Boolean, additive)};
+			const Field kTrail[] = {NK_VFX_FIELD_E("points", NK_FieldKind_Integer, trail.points),
+									NK_VFX_FIELD_E("intervalle", NK_FieldKind_Real, trail.interval),
+									NK_VFX_FIELD_E("largeur", NK_FieldKind_Real, trail.width),
+									NK_VFX_FIELD_E("opacite", NK_FieldKind_Real, trail.opacity)};
+			const Field kLight[] = {NK_VFX_FIELD_E("intensite", NK_FieldKind_Real, light.intensity),
+									NK_VFX_FIELD_E("portee", NK_FieldKind_Real, light.range),
+									NK_VFX_FIELD_E("attenuation", NK_FieldKind_Real, light.attenuation),
+									NK_VFX_FIELD_E("cellule", NK_FieldKind_Real, light.cell),
+									NK_VFX_FIELD_E("groupes", NK_FieldKind_Integer, light.maxGroups),
+									NK_VFX_FIELD_E("couleur", NK_FieldKind_Color, light.color),
+									NK_VFX_FIELD_E("chaleur", NK_FieldKind_Real, light.heat),
+									NK_VFX_FIELD_E("halo", NK_FieldKind_Real, light.halo)};
+			const Field kDistortion[] = {NK_VFX_FIELD_E("force", NK_FieldKind_Real, distortion.strength),
+										 NK_VFX_FIELD_E("longueur", NK_FieldKind_Real, distortion.length),
+										 NK_VFX_FIELD_E("vitesse", NK_FieldKind_Real, distortion.speed),
+										 NK_VFX_FIELD_E("bord", NK_FieldKind_Real, distortion.edge),
+										 NK_VFX_FIELD_E("pas", NK_FieldKind_Real, distortion.step),
+										 NK_VFX_FIELD_E("graine", NK_FieldKind_Integer, distortion.seed),
+										 NK_VFX_FIELD_E("suit", NK_FieldKind_Boolean, distortion.followsEmitter)};
+			// (v2) Les courbes sur la vie : le mode, puis les clés (la courbe entière au décalage de « cles »).
 			const Field kSpeedCurve[] = {NK_VFX_FIELD_E("mode", NK_FieldKind_Interpolation, speedCurve.mode),
-											NK_VFX_FIELD_E("cles", NK_FieldKind_Keys, speedCurve)};
+										 NK_VFX_FIELD_E("cles", NK_FieldKind_Keys, speedCurve)};
 			const Field kRotationCurve[] = {NK_VFX_FIELD_E("mode", NK_FieldKind_Interpolation, rotationCurve.mode),
-											 NK_VFX_FIELD_E("cles", NK_FieldKind_Keys, rotationCurve)};
+											NK_VFX_FIELD_E("cles", NK_FieldKind_Keys, rotationCurve)};
 			const Field kSizeCurve[] = {NK_VFX_FIELD_E("mode", NK_FieldKind_Interpolation, sizeCurve.mode),
-										   NK_VFX_FIELD_E("cles", NK_FieldKind_Keys, sizeCurve)};
+										NK_VFX_FIELD_E("cles", NK_FieldKind_Keys, sizeCurve)};
 			const Field kGradient[] = {NK_VFX_FIELD_E("mode", NK_FieldKind_Interpolation, gradient.mode),
-									  NK_VFX_FIELD_E("cles", NK_FieldKind_Color_Keys, gradient)};
-			// (vfx-7, v2) Les images animées.
-			const Field kFlipbook[] = {
-				NK_VFX_FIELD_E("colonnes", NK_FieldKind_Integer, flipbook.columns), NK_VFX_FIELD_E("lignes", NK_FieldKind_Integer, flipbook.rows),
-				NK_VFX_FIELD_E("nombre", NK_FieldKind_Integer, flipbook.count),	 NK_VFX_FIELD_E("cadence", NK_FieldKind_Real, flipbook.frameRate),
-				NK_VFX_FIELD_E("hasard", NK_FieldKind_Boolean, flipbook.randomStart),	 NK_VFX_FIELD_E("boucle", NK_FieldKind_Boolean, flipbook.loop)};
-			// (vfx-7, v2) Les sous-émetteurs.
-			const Field kSubOnBirth[] = {
-				NK_VFX_FIELD_E("cible", NK_FieldKind_Name, subOnBirth.target), NK_VFX_FIELD_E("nombre", NK_FieldKind_Integer, subOnBirth.count),
-				NK_VFX_FIELD_E("chance", NK_FieldKind_Real, subOnBirth.chance),
-				NK_VFX_FIELD_E("heritage", NK_FieldKind_Real, subOnBirth.inheritVelocity)};
-			const Field kSubOnDeath[] = {
-				NK_VFX_FIELD_E("cible", NK_FieldKind_Name, subOnDeath.target), NK_VFX_FIELD_E("nombre", NK_FieldKind_Integer, subOnDeath.count),
-				NK_VFX_FIELD_E("chance", NK_FieldKind_Real, subOnDeath.chance), NK_VFX_FIELD_E("heritage", NK_FieldKind_Real, subOnDeath.inheritVelocity)};
-			// (vfx-7, v2) Le vent de l'hôte et la lumière liée (les presets d'Unkeny, sans perte).
-			const Field kWind[] = {NK_VFX_FIELD_E("prise", NK_FieldKind_Real, wind.influence), NK_VFX_FIELD_E("souffle", NK_FieldKind_Real, wind.gust)};
-			const Field kLighting[] = {
-				NK_VFX_FIELD_E("couleur", NK_FieldKind_Color, lighting.color), NK_VFX_FIELD_E("intensite", NK_FieldKind_Real, lighting.intensity),
-				NK_VFX_FIELD_E("portee", NK_FieldKind_Real, lighting.range),
-				NK_VFX_FIELD_E("scintillement", NK_FieldKind_Real, lighting.flicker),
-				NK_VFX_FIELD_E("ombres", NK_FieldKind_Boolean, lighting.shadows)};
+									   NK_VFX_FIELD_E("cles", NK_FieldKind_Color_Keys, gradient)};
+			// (v2) Les images animées.
+			const Field kFlipbook[] = {NK_VFX_FIELD_E("colonnes", NK_FieldKind_Integer, flipbook.columns),
+									   NK_VFX_FIELD_E("lignes", NK_FieldKind_Integer, flipbook.rows),
+									   NK_VFX_FIELD_E("nombre", NK_FieldKind_Integer, flipbook.count),
+									   NK_VFX_FIELD_E("cadence", NK_FieldKind_Real, flipbook.frameRate),
+									   NK_VFX_FIELD_E("hasard", NK_FieldKind_Boolean, flipbook.randomStart),
+									   NK_VFX_FIELD_E("boucle", NK_FieldKind_Boolean, flipbook.loop)};
+			// (v2) Les sous-émetteurs.
+			const Field kSubOnBirth[] = {NK_VFX_FIELD_E("cible", NK_FieldKind_Name, subOnBirth.target),
+										 NK_VFX_FIELD_E("nombre", NK_FieldKind_Integer, subOnBirth.count),
+										 NK_VFX_FIELD_E("chance", NK_FieldKind_Real, subOnBirth.chance),
+										 NK_VFX_FIELD_E("heritage", NK_FieldKind_Real, subOnBirth.inheritVelocity)};
+			const Field kSubOnDeath[] = {NK_VFX_FIELD_E("cible", NK_FieldKind_Name, subOnDeath.target),
+										 NK_VFX_FIELD_E("nombre", NK_FieldKind_Integer, subOnDeath.count),
+										 NK_VFX_FIELD_E("chance", NK_FieldKind_Real, subOnDeath.chance),
+										 NK_VFX_FIELD_E("heritage", NK_FieldKind_Real, subOnDeath.inheritVelocity)};
+			// (v2) Le vent de l'hôte et la lumière liée (les presets d'Unkeny, sans perte).
+			const Field kWind[] = {NK_VFX_FIELD_E("prise", NK_FieldKind_Real, wind.influence),
+								   NK_VFX_FIELD_E("souffle", NK_FieldKind_Real, wind.gust)};
+			const Field kLighting[] = {NK_VFX_FIELD_E("couleur", NK_FieldKind_Color, lighting.color),
+									   NK_VFX_FIELD_E("intensite", NK_FieldKind_Real, lighting.intensity),
+									   NK_VFX_FIELD_E("portee", NK_FieldKind_Real, lighting.range),
+									   NK_VFX_FIELD_E("scintillement", NK_FieldKind_Real, lighting.flicker),
+									   NK_VFX_FIELD_E("ombres", NK_FieldKind_Boolean, lighting.shadows)};
 
-			// (vfx-7) Les vérifications des modules entiers (Section::check) : nul si valide, sinon la raison.
+			// Les vérifications des modules entiers (Section::check) : nul si valide, sinon la raison.
 			const NkVfxEmitter &EmitterOf(const uint8 *base) noexcept {
 				return *reinterpret_cast<const NkVfxEmitter *>(base);
 			}
@@ -172,12 +197,15 @@ namespace nkentseu {
 			const char *CheckSpeedCurve(const uint8 *base) noexcept {
 				return NkVfxCurveValid(EmitterOf(base).speedCurve) ? nullptr : "courbe sans cle ou desordonnee";
 			}
+
 			const char *CheckRotationCurve(const uint8 *base) noexcept {
 				return NkVfxCurveValid(EmitterOf(base).rotationCurve) ? nullptr : "courbe sans cle ou desordonnee";
 			}
+
 			const char *CheckSizeCurve(const uint8 *base) noexcept {
 				return NkVfxCurveValid(EmitterOf(base).sizeCurve) ? nullptr : "courbe sans cle ou desordonnee";
 			}
+
 			const char *CheckGradient(const uint8 *base) noexcept {
 				return NkVfxGradientValid(EmitterOf(base).gradient) ? nullptr : "degrade sans cle ou desordonne";
 			}
@@ -185,7 +213,7 @@ namespace nkentseu {
 			// La planche : des côtés dans leurs bornes et une cadence finie.
 			const char *CheckFlipbook(const uint8 *base) noexcept {
 				return NkVfxFlipbookValid(EmitterOf(base).flipbook) ? nullptr
-																  : "planche hors bornes (1 a 64 cases par cote)";
+																	: "planche hors bornes (1 a 64 cases par cote)";
 			}
 
 			// Un sous-émetteur : une cible nommée, un nombre dans [1, 64], une chance dans [0, 1], un héritage fini.
@@ -209,6 +237,7 @@ namespace nkentseu {
 			const char *CheckSubOnBirth(const uint8 *base) noexcept {
 				return CheckSubEmitter(EmitterOf(base).subOnBirth);
 			}
+
 			const char *CheckSubOnDeath(const uint8 *base) noexcept {
 				return CheckSubEmitter(EmitterOf(base).subOnDeath);
 			}
@@ -226,7 +255,7 @@ namespace nkentseu {
 				return true;
 			}
 
-			/// (vfx-7) Les liens des sous-émetteurs d'un système entier : chaque cible existe, n'est pas l'émetteur
+			/// Les liens des sous-émetteurs d'un système entier : chaque cible existe, n'est pas l'émetteur
 			/// lui-même, et aucun CYCLE (une chaîne d'événements se termine toujours). Nul si tout va bien.
 			const char *CheckLinks(const NkVfxSystem &s) noexcept {
 				const uint32 n = s.emitterCount < NK_VFX_EMITTERS_MAX ? s.emitterCount : NK_VFX_EMITTERS_MAX;
@@ -285,7 +314,7 @@ namespace nkentseu {
 #define NK_VFX_FLAG(module) static_cast<uint32>(__builtin_offsetof(NkVfxEmitter, module.present))
 
 			/// L'ordre de cette table EST l'ordre canonique du texte. « emetteur » ouvre un émetteur, « fin » le clôt
-			/// (mot sans champs, traité à part). (vfx-7) Les sections de la v2 se rangent près de ce qu'elles règlent.
+			/// (mot sans champs, traité à part). Les sections de la v2 se rangent près de ce qu'elles règlent.
 			const Section kSections[] = {
 				{"systeme", FieldOwner::NK_FieldOwner_System, NO_FLAG, kSystem, NK_VFX_COUNT(kSystem), 1, nullptr},
 				{"emetteur", FieldOwner::NK_FieldOwner_Emitter, NO_FLAG, kEmitter, NK_VFX_COUNT(kEmitter), 1, nullptr},
@@ -297,22 +326,27 @@ namespace nkentseu {
 				{"courbeRotation", FieldOwner::NK_FieldOwner_Emitter, NK_VFX_FLAG(rotationCurve), kRotationCurve,
 				 NK_VFX_COUNT(kRotationCurve), 2, CheckRotationCurve},
 				{"taille", FieldOwner::NK_FieldOwner_Emitter, NO_FLAG, kSize, NK_VFX_COUNT(kSize), 1, nullptr},
-				{"courbeTaille", FieldOwner::NK_FieldOwner_Emitter, NK_VFX_FLAG(sizeCurve), kSizeCurve, NK_VFX_COUNT(kSizeCurve),
-				 2, CheckSizeCurve},
+				{"courbeTaille", FieldOwner::NK_FieldOwner_Emitter, NK_VFX_FLAG(sizeCurve), kSizeCurve,
+				 NK_VFX_COUNT(kSizeCurve), 2, CheckSizeCurve},
 				{"couleur", FieldOwner::NK_FieldOwner_Emitter, NO_FLAG, kColor, NK_VFX_COUNT(kColor), 1, nullptr},
-				{"degrade", FieldOwner::NK_FieldOwner_Emitter, NK_VFX_FLAG(gradient), kGradient, NK_VFX_COUNT(kGradient), 2, CheckGradient},
+				{"degrade", FieldOwner::NK_FieldOwner_Emitter, NK_VFX_FLAG(gradient), kGradient,
+				 NK_VFX_COUNT(kGradient), 2, CheckGradient},
 				{"forme", FieldOwner::NK_FieldOwner_Emitter, NO_FLAG, kShape, NK_VFX_COUNT(kShape), 1, nullptr},
-				{"images", FieldOwner::NK_FieldOwner_Emitter, NK_VFX_FLAG(flipbook), kFlipbook, NK_VFX_COUNT(kFlipbook), 2, CheckFlipbook},
+				{"images", FieldOwner::NK_FieldOwner_Emitter, NK_VFX_FLAG(flipbook), kFlipbook, NK_VFX_COUNT(kFlipbook),
+				 2, CheckFlipbook},
 				{"vent", FieldOwner::NK_FieldOwner_Emitter, NK_VFX_FLAG(wind), kWind, NK_VFX_COUNT(kWind), 2, nullptr},
-				{"trainee", FieldOwner::NK_FieldOwner_Emitter, NK_VFX_FLAG(trail), kTrail, NK_VFX_COUNT(kTrail), 1, nullptr},
-				{"lumiere", FieldOwner::NK_FieldOwner_Emitter, NK_VFX_FLAG(light), kLight, NK_VFX_COUNT(kLight), 1, nullptr},
-				{"eclairage", FieldOwner::NK_FieldOwner_Emitter, NK_VFX_FLAG(lighting), kLighting, NK_VFX_COUNT(kLighting), 2, nullptr},
-				{"distorsion", FieldOwner::NK_FieldOwner_Emitter, NK_VFX_FLAG(distortion), kDistortion, NK_VFX_COUNT(kDistortion), 1,
+				{"trainee", FieldOwner::NK_FieldOwner_Emitter, NK_VFX_FLAG(trail), kTrail, NK_VFX_COUNT(kTrail), 1,
 				 nullptr},
+				{"lumiere", FieldOwner::NK_FieldOwner_Emitter, NK_VFX_FLAG(light), kLight, NK_VFX_COUNT(kLight), 1,
+				 nullptr},
+				{"eclairage", FieldOwner::NK_FieldOwner_Emitter, NK_VFX_FLAG(lighting), kLighting,
+				 NK_VFX_COUNT(kLighting), 2, nullptr},
+				{"distorsion", FieldOwner::NK_FieldOwner_Emitter, NK_VFX_FLAG(distortion), kDistortion,
+				 NK_VFX_COUNT(kDistortion), 1, nullptr},
 				{"sousNaissance", FieldOwner::NK_FieldOwner_Emitter, NK_VFX_FLAG(subOnBirth), kSubOnBirth,
 				 NK_VFX_COUNT(kSubOnBirth), 2, CheckSubOnBirth},
-				{"sousMort", FieldOwner::NK_FieldOwner_Emitter, NK_VFX_FLAG(subOnDeath), kSubOnDeath, NK_VFX_COUNT(kSubOnDeath), 2,
-				 CheckSubOnDeath}};
+				{"sousMort", FieldOwner::NK_FieldOwner_Emitter, NK_VFX_FLAG(subOnDeath), kSubOnDeath,
+				 NK_VFX_COUNT(kSubOnDeath), 2, CheckSubOnDeath}};
 			constexpr uint32 kSectionCount = NK_VFX_COUNT(kSections);
 
 #undef NK_VFX_FIELD_S
@@ -325,7 +359,7 @@ namespace nkentseu {
 			const char *const kDimensions[] = {"2d", "2.5d", "3d"};
 			const char *const kZones[] = {"point", "disque", "ligne", "boite"};
 			const char *const kShapes[] = {"douce", "trait", "pleine", "ruban"};
-			const char *const kInterpolations[] = {"palier", "lineaire", "lisse"}; // (vfx-7)
+			const char *const kInterpolations[] = {"palier", "lineaire", "lisse"}; //
 
 			/// Les mots d'une énumération et leur nombre (nul : le genre n'est pas une énumération).
 			const char *const *EnumWords(FieldKind g, uint32 &count) noexcept {
@@ -391,6 +425,7 @@ namespace nkentseu {
 						float32 f;
 						uint32 u;
 				} c;
+
 				c.f = x;
 				return c.u;
 			}
@@ -401,6 +436,7 @@ namespace nkentseu {
 						float32 f;
 						uint32 u;
 				} c;
+
 				c.u = u;
 				return c.f;
 			}
@@ -453,8 +489,9 @@ namespace nkentseu {
 				}
 
 				// Le décimal : le signe, puis la mantisse entière `m` et l'exposant décimal `e10`.
-				static const float64 kPowers[23] = {1e0,  1e1,	1e2,  1e3,	1e4,  1e5,	1e6,  1e7,	1e8,  1e9,	1e10, 1e11,
-														1e12, 1e13, 1e14, 1e15, 1e16, 1e17, 1e18, 1e19, 1e20, 1e21, 1e22};
+				static const float64 kPowers[23] = {1e0,  1e1,	1e2,  1e3,	1e4,  1e5,	1e6,  1e7,
+													1e8,  1e9,	1e10, 1e11, 1e12, 1e13, 1e14, 1e15,
+													1e16, 1e17, 1e18, 1e19, 1e20, 1e21, 1e22};
 				uint32 i = 0u;
 				bool negative = false;
 				if (i < n && (t[i] == '-' || t[i] == '+')) {
@@ -593,7 +630,8 @@ namespace nkentseu {
 								break;
 							}
 							float32 reread = 0.f;
-							if (sixDigits || (ReadReal(d, static_cast<uint32>(l), reread) && FloatToBits(reread) == FloatToBits(x))) {
+							if (sixDigits || (ReadReal(d, static_cast<uint32>(l), reread) &&
+											  FloatToBits(reread) == FloatToBits(x))) {
 								AppendText(d);
 								return;
 							}
@@ -615,7 +653,8 @@ namespace nkentseu {
 				return i > 0u && i < NK_VFX_NAME_MAX;
 			}
 
-			/// Écrit la valeur d'un champ selon son genre ; faux si elle ne peut pas s'écrire (nom invalide, courbe vide).
+			/// Écrit la valeur d'un champ selon son genre ; faux si elle ne peut pas s'écrire (nom invalide, courbe
+			/// vide).
 			bool WriteValue(Writer &w, const Field &c, const uint8 *base, bool sixDigits) noexcept {
 				const uint8 *p = base + c.offset;
 				switch (c.kind) {
@@ -654,7 +693,7 @@ namespace nkentseu {
 						return true;
 					}
 					case FieldKind::NK_FieldKind_Keys: {
-						// (vfx-7) « t:v,t:v » ; une courbe invalide ne s'écrit pas.
+						// « t:v,t:v » ; une courbe invalide ne s'écrit pas.
 						const NkVfxCurve &k = *reinterpret_cast<const NkVfxCurve *>(p);
 						if (!NkVfxCurveValid(k)) {
 							return false;
@@ -753,7 +792,7 @@ namespace nkentseu {
 					}
 					case FieldKind::NK_FieldKind_Keys:
 					case FieldKind::NK_FieldKind_Color_Keys: {
-						// (vfx-7) Une liste « t:v » séparée par des virgules, 1 à NK_VFX_KEYS_MAX éléments, instants
+						// Une liste « t:v » séparée par des virgules, 1 à NK_VFX_KEYS_MAX éléments, instants
 						// strictement croissants dans [0, 1] (vérifiés par NkVfxCurveValid, NkVfxGradientValid).
 						const bool color = c.kind == FieldKind::NK_FieldKind_Color_Keys;
 						NkVfxCurve *curve = color ? nullptr : reinterpret_cast<NkVfxCurve *>(p);
@@ -818,6 +857,7 @@ namespace nkentseu {
 
 			/// Les mots d'une ligne (séparés par espaces ou tabulations), le commentaire et le retour chariot ôtés.
 			constexpr uint32 WORDS_MAX = 24u;
+
 			struct Line {
 					const char *words[WORDS_MAX];
 					uint32 sizes[WORDS_MAX];
@@ -863,7 +903,7 @@ namespace nkentseu {
 				return 0u;
 			}
 			if (CheckLinks(s) != nullptr) {
-				return 0u; // (vfx-7) une cible inconnue, soi-même ou un cycle ne s'écrivent pas
+				return 0u; // une cible inconnue, soi-même ou un cycle ne s'écrivent pas
 			}
 
 			// L'en-tête et la ligne du système, puis chaque émetteur : ses sections présentes et « fin ».
@@ -871,7 +911,7 @@ namespace nkentseu {
 			Writer w;
 			w.t = buffer;
 			w.cap = capacity;
-			w.AppendText("nkvfx "); // (vfx-7) la version écrite : NK_VFX_FORMAT_VERSION (2)
+			w.AppendText("nkvfx "); // la version écrite : NK_VFX_FORMAT_VERSION (2)
 			w.AppendInteger(NK_VFX_FORMAT_VERSION);
 			w.AppendChar('\n');
 			bool ok = WriteSection(w, kSections[0], reinterpret_cast<const uint8 *>(&s), six);
@@ -882,7 +922,7 @@ namespace nkentseu {
 						continue; // module absent : pas de ligne
 					}
 					if (kSections[k].check != nullptr && kSections[k].check(base) != nullptr) {
-						ok = false; // (vfx-7) un module incohérent ne s'écrit pas
+						ok = false; // un module incohérent ne s'écrit pas
 						break;
 					}
 					ok = WriteSection(w, kSections[k], base, six);
@@ -902,12 +942,12 @@ namespace nkentseu {
 		// La lecture : ligne par ligne, la première faute arrête tout et rend le système par défaut.
 		bool NkVfxReadText(const char *text, uint32 size, NkVfxSystem &output, NkVfxFormatError *error) noexcept {
 			const bool lax = MutationRequested("vfx-format-laxiste");
-			const bool versionIgnored = MutationRequested("vfx-format-version-ignoree"); // (vfx-7) contre-épreuve de F7
+			const bool versionIgnored = MutationRequested("vfx-format-version-ignoree"); // contre-épreuve de F7
 			output = NkVfxSystem();
 			uint32 number = 0u;
 			const char *reason = nullptr;
 			bool header = false;
-			uint32 version = 0u; // (vfx-7) celle de l'en-tête : 1 ou 2
+			uint32 version = 0u; // celle de l'en-tête : 1 ou 2
 			NkVfxEmitter *current = nullptr;
 			uint32 i = 0u;
 			if (text == nullptr) {
@@ -934,7 +974,8 @@ namespace nkentseu {
 				if (!header) {
 					if (!Equal(l.words[0], l.sizes[0], "nkvfx")) {
 						reason = "en-tete « nkvfx 2 » attendu";
-					} else if (l.count != 2u || !(Equal(l.words[1], l.sizes[1], "1") || Equal(l.words[1], l.sizes[1], "2"))) {
+					} else if (l.count != 2u ||
+							   !(Equal(l.words[1], l.sizes[1], "1") || Equal(l.words[1], l.sizes[1], "2"))) {
 						reason = "version non prise en charge (1 ou 2)";
 					} else {
 						version = l.words[1][0] == '1' ? 1u : 2u;
@@ -950,7 +991,8 @@ namespace nkentseu {
 					continue;
 				}
 
-				// La section : son mot, sa version, puis son porteur (le système, un émetteur neuf ou l'émetteur en cours).
+				// La section : son mot, sa version, puis son porteur (le système, un émetteur neuf ou l'émetteur en
+				// cours).
 				const Section *sec = nullptr;
 				for (uint32 k = 0; k < kSectionCount; ++k) {
 					if (Equal(l.words[0], l.sizes[0], kSections[k].keyword)) {
@@ -1029,8 +1071,8 @@ namespace nkentseu {
 				if (reason == nullptr && sec == &kSections[1] && current != nullptr && current->name[0] == '\0') {
 					reason = "emetteur sans nom";
 				}
-				// (vfx-7) Le module entier doit être cohérent (une courbe sans clé, une planche hors bornes ne se lisent
-				// pas : elles ne s'écriraient pas non plus).
+				// Le module entier doit être cohérent (une courbe sans clé, une planche hors bornes ne se
+				// lisent pas : elles ne s'écriraient pas non plus).
 				if (reason == nullptr && sec->check != nullptr) {
 					reason = sec->check(base);
 				}
@@ -1045,7 +1087,7 @@ namespace nkentseu {
 				++number; // l'erreur est à la fin du texte
 			}
 			if (reason == nullptr) {
-				reason = CheckLinks(output); // (vfx-7) les cibles se jugent sur le système entier
+				reason = CheckLinks(output); // les cibles se jugent sur le système entier
 			}
 
 			// Un échec ne laisse rien de partiel : le système par défaut, et la ligne et la raison si on les veut.

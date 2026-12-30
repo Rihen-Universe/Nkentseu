@@ -1,4 +1,8 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // NkVfxPreview.cpp : l'aperçu d'un effet .nkvfx (voir NkVfxPreview.h) : l'instantané en forme close, le résumé,
 // l'effet neuf.
 // =============================================================================
@@ -68,7 +72,8 @@ namespace nkentseu {
 			/// borné par son plafond. Zéro : il n'émet rien.
 			float32 SteadyStateCount(const NkVfxEmitter &e) noexcept {
 				const float32 life = (e.minLife + e.maxLife) * 0.5f;
-				float32 r = (e.spawnRate > 0.f && life > 0.f ? e.spawnRate * life : 0.f) + static_cast<float32>(e.burst);
+				float32 r =
+					(e.spawnRate > 0.f && life > 0.f ? e.spawnRate * life : 0.f) + static_cast<float32>(e.burst);
 				const float32 cap = static_cast<float32>(e.maxParticles);
 				r = r > cap ? cap : r;
 				return r > 0.f ? r : 0.f;
@@ -102,7 +107,8 @@ namespace nkentseu {
 				return true;
 			}
 
-			/// Écrit `v` en décimal à partir de `buffer[n]` (les chiffres sont tirés à l'envers, puis remis dans l'ordre).
+			/// Écrit `v` en décimal à partir de `buffer[n]` (les chiffres sont tirés à l'envers, puis remis dans
+			/// l'ordre).
 			bool AppendInteger(char *buffer, uint32 capacity, uint32 &n, uint32 v) noexcept {
 				char digits[12] = {};
 				uint32 k = 0u;
@@ -120,7 +126,8 @@ namespace nkentseu {
 		} // namespace
 
 		// L'instantané : la part de chaque émetteur, puis chaque particule placée en forme close à son âge.
-		uint32 NkVfxSnapshot(const NkVfxSystem &s, NkVfxPreviewPoint *output, uint32 max, NkVfxPreviewBox *box) noexcept {
+		uint32 NkVfxSnapshot(const NkVfxSystem &s, NkVfxPreviewPoint *output, uint32 max,
+							 NkVfxPreviewBox *box) noexcept {
 			if (box != nullptr) {
 				*box = NkVfxPreviewBox();
 			}
@@ -165,7 +172,8 @@ namespace nkentseu {
 					const float32 u4 = UnitFloat(MixBits(h + 0xB55A4F09u));
 					const float32 life = Lerp(em.minLife, em.maxLife, u0);
 					// L'âge, réparti sur la vie (régime établi : une particule à chaque fraction de vie).
-					const float32 fraction = burstOnly ? 0.35f : (static_cast<float32>(k) + 0.5f) / static_cast<float32>(share);
+					const float32 fraction =
+						burstOnly ? 0.35f : (static_cast<float32>(k) + 0.5f) / static_cast<float32>(share);
 					const float32 t = life > 0.f ? life * fraction : 0.f;
 
 					// L'apparition dans la zone.
@@ -195,7 +203,7 @@ namespace nkentseu {
 					const float32 speed = Lerp(em.minSpeed, em.maxSpeed, u4);
 					const float32 vx = speed * math::NkCos(angle);
 					const float32 vy = speed * math::NkSin(angle);
-					// (vfx-7, v2) Le point d'émission.
+					// (v2) Le point d'émission.
 					x0 += em.offsetX;
 					y0 += em.offsetY;
 
@@ -217,7 +225,7 @@ namespace nkentseu {
 					NkVfxPreviewPoint &p = output[n++];
 					p.x = x;
 					p.y = y;
-					// (vfx-7, v2) La courbe de taille multiplie la taille début-fin ; le dégradé remplace les trois
+					// (v2) La courbe de taille multiplie la taille début-fin ; le dégradé remplace les trois
 					// couleurs. La courbe de vitesse n'entre pas dans cette forme close (le mouvement exact n'y a plus
 					// d'expression simple) : l'aperçu la néglige, c'est dit ; la rotation ne se voit pas sur un point.
 					float32 size = Lerp(em.startSize, em.endSize, v);
@@ -226,8 +234,8 @@ namespace nkentseu {
 					}
 					p.radius = size > 0.f ? size * 0.5f : 0.f;
 					p.color = em.gradient.present ? NkVfxEvaluate(em.gradient, v)
-							  : v < 0.5f		   ? LerpColor(em.startColor, em.midColor, v * 2.f)
-												   : LerpColor(em.midColor, em.endColor, v * 2.f - 1.f);
+							  : v < 0.5f		  ? LerpColor(em.startColor, em.midColor, v * 2.f)
+												  : LerpColor(em.midColor, em.endColor, v * 2.f - 1.f);
 					p.emitter = static_cast<uint8>(e);
 					p.shape = static_cast<uint8>(em.shape);
 					p.additive = em.additive;
@@ -307,8 +315,8 @@ namespace nkentseu {
 			e.startSize = 0.12f;
 			e.endSize = 0.02f;
 			e.startColor = 0xFFE08AFFu; // jaune chaud
-			e.midColor = 0xFF8A2EC0u; // orange
-			e.endColor = 0xB0301800u;	  // braise éteinte
+			e.midColor = 0xFF8A2EC0u;	// orange
+			e.endColor = 0xB0301800u;	// braise éteinte
 			e.additive = true;
 		}
 

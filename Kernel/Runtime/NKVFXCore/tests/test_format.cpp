@@ -1,6 +1,10 @@
-// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+//
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // test_format.cpp : le banc du texte .nkvfx, écriture et lecture (critères F1 à F7).
-// (NKVFXCore, lot 2 de Tests/agents_14-10/PLAN_vfx.md, vfx-5, 11/12/2026)
+// (NKVFXCore, lot 2 de Tests/agents_14-10/PLAN_vfx.md, 11/12/2026)
 // =============================================================================
 // LE BANC DU FORMAT .nkvfx v1. Critères ÉCRITS AVANT LA MESURE ; chacun porte son négatif dans ce binaire, et deux
 // contre-épreuves du CODE vivent dans NkVfxFormat.cpp (variable NK_WS_MUTATION, la même pour tous les bancs) :
@@ -38,6 +42,7 @@ namespace {
 				float32 f;
 				uint32 u;
 		} c;
+
 		c.f = x;
 		return c.u;
 	}
@@ -48,6 +53,7 @@ namespace {
 				float32 f;
 				uint32 u;
 		} c;
+
 		c.u = u;
 		return c.f;
 	}
@@ -87,7 +93,7 @@ namespace {
 		return false;
 	}
 
-	/// (vfx-7) Un nom dans un tableau de NK_VFX_NAME_MAX octets (la cible d'un sous-émetteur).
+	/// Un nom dans un tableau de NK_VFX_NAME_MAX octets (la cible d'un sous-émetteur).
 	void SetTargetName(char *dst, const char *name) {
 		uint32 i = 0u;
 		for (; name[i] != '\0' && i + 1u < vfx::NK_VFX_NAME_MAX; ++i) {
@@ -147,7 +153,7 @@ namespace {
 		e.distortion.step = 0.061f;
 		e.distortion.seed = 42u + k;
 		e.distortion.followsEmitter = (k % 2u) == 1u;
-		// (vfx-7, v2) Les courbes, présentes selon l'émetteur, aux instants et valeurs retorses.
+		// (v2) Les courbes, présentes selon l'émetteur, aux instants et valeurs retorses.
 		e.sizeCurve.present = k != 2u;
 		e.sizeCurve.mode = static_cast<vfx::NkVfxInterpolation>(k % 3u);
 		e.sizeCurve.count = 3u + k;
@@ -174,7 +180,7 @@ namespace {
 			e.gradient.keys[i].t = static_cast<float32>(i) / static_cast<float32>(e.gradient.count - 1u);
 			e.gradient.keys[i].color = 0x01020304u * (i + 1u) + k;
 		}
-		// (vfx-7, v2) La planche d'images.
+		// (v2) La planche d'images.
 		e.flipbook.present = k != 0u;
 		e.flipbook.columns = 2u + k;
 		e.flipbook.rows = 64u;
@@ -182,7 +188,7 @@ namespace {
 		e.flipbook.frameRate = 1.f / 3.f;
 		e.flipbook.randomStart = (k % 2u) == 1u;
 		e.flipbook.loop = k == 2u;
-		// (vfx-7, v2) Les sous-émetteurs : flammes -> braises à la mort, braises -> fumée à la naissance (une chaîne).
+		// (v2) Les sous-émetteurs : flammes -> braises à la mort, braises -> fumée à la naissance (une chaîne).
 		e.subOnDeath.present = k == 0u;
 		SetTargetName(e.subOnDeath.target, "braises");
 		e.subOnDeath.count = 64u;
@@ -193,7 +199,7 @@ namespace {
 		e.subOnBirth.count = 1u;
 		e.subOnBirth.chance = 0.f;
 		e.subOnBirth.inheritVelocity = 1e-7f;
-		// (vfx-7, v2, point 4) Ce que les presets d'Unkeny règlent en plus.
+		// (v2, point 4) Ce que les presets d'Unkeny règlent en plus.
 		e.gravityX = -0.15f * f;
 		e.offsetX = 1e-7f;
 		e.offsetY = -2.5f * f;
@@ -225,7 +231,7 @@ namespace {
 	}
 
 #define NK_DIFF_R(x)                                                                                                   \
-	if (Bits(a.x) != Bits(b.x)) {                                                                                       \
+	if (Bits(a.x) != Bits(b.x)) {                                                                                      \
 		return #x;                                                                                                     \
 	}
 #define NK_DIFF_V(x)                                                                                                   \
@@ -233,80 +239,138 @@ namespace {
 		return #x;                                                                                                     \
 	}
 
+	// Une comparaison par ligne : clang-format recollerait ces macros sans point-virgule, on l'arrête ici.
+	// clang-format off
 	/// Le nom du premier champ qui diffère (au bit pour les flottants), nullptr si tout est égal.
 	const char *Difference(const vfx::NkVfxEmitter &a, const vfx::NkVfxEmitter &b) {
 		for (uint32 i = 0; i < vfx::NK_VFX_NAME_MAX; ++i) {
 			NK_DIFF_V(name[i])
 		}
-		NK_DIFF_R(spawnRate) NK_DIFF_R(duration) NK_DIFF_V(burst) NK_DIFF_V(loop) NK_DIFF_V(zone) NK_DIFF_R(zoneRadius)
-		NK_DIFF_R(zoneWidth) NK_DIFF_R(minLife) NK_DIFF_R(maxLife) NK_DIFF_R(minSpeed) NK_DIFF_R(maxSpeed)
-		NK_DIFF_R(direction) NK_DIFF_R(spread) NK_DIFF_R(gravity) NK_DIFF_R(drag) NK_DIFF_R(startSize)
-		NK_DIFF_R(endSize) NK_DIFF_V(startColor) NK_DIFF_V(midColor) NK_DIFF_V(endColor) NK_DIFF_V(shape)
-		NK_DIFF_V(additive) NK_DIFF_V(seed) NK_DIFF_V(maxParticles)
+		NK_DIFF_R(spawnRate)
+		NK_DIFF_R(duration)
+		NK_DIFF_V(burst)
+		NK_DIFF_V(loop)
+		NK_DIFF_V(zone)
+		NK_DIFF_R(zoneRadius)
+		NK_DIFF_R(zoneWidth)
+		NK_DIFF_R(minLife)
+		NK_DIFF_R(maxLife)
+		NK_DIFF_R(minSpeed)
+		NK_DIFF_R(maxSpeed)
+		NK_DIFF_R(direction)
+		NK_DIFF_R(spread)
+		NK_DIFF_R(gravity)
+		NK_DIFF_R(drag)
+		NK_DIFF_R(startSize)
+		NK_DIFF_R(endSize)
+		NK_DIFF_V(startColor)
+		NK_DIFF_V(midColor)
+		NK_DIFF_V(endColor)
+		NK_DIFF_V(shape)
+		NK_DIFF_V(additive)
+		NK_DIFF_V(seed)
+		NK_DIFF_V(maxParticles)
 		// Un module ABSENT ne porte rien dans la description (pas de ligne) : seuls ses réglages présents comptent.
 		NK_DIFF_V(trail.present)
 		if (a.trail.present) {
-			NK_DIFF_V(trail.points) NK_DIFF_R(trail.interval) NK_DIFF_R(trail.width) NK_DIFF_R(trail.opacity)
+			NK_DIFF_V(trail.points)
+			NK_DIFF_R(trail.interval)
+			NK_DIFF_R(trail.width)
+			NK_DIFF_R(trail.opacity)
 		}
 		NK_DIFF_V(light.present)
 		if (a.light.present) {
-			NK_DIFF_R(light.intensity) NK_DIFF_R(light.range) NK_DIFF_R(light.attenuation)
-			NK_DIFF_R(light.cell) NK_DIFF_V(light.maxGroups) NK_DIFF_V(light.color)
-			NK_DIFF_R(light.heat) NK_DIFF_R(light.halo)
+			NK_DIFF_R(light.intensity)
+			NK_DIFF_R(light.range)
+			NK_DIFF_R(light.attenuation)
+			NK_DIFF_R(light.cell)
+			NK_DIFF_V(light.maxGroups)
+			NK_DIFF_V(light.color)
+			NK_DIFF_R(light.heat)
+			NK_DIFF_R(light.halo)
 		}
 		NK_DIFF_V(distortion.present)
 		if (a.distortion.present) {
-			NK_DIFF_R(distortion.strength) NK_DIFF_R(distortion.length) NK_DIFF_R(distortion.speed)
-			NK_DIFF_R(distortion.edge) NK_DIFF_R(distortion.step) NK_DIFF_V(distortion.seed)
+			NK_DIFF_R(distortion.strength)
+			NK_DIFF_R(distortion.length)
+			NK_DIFF_R(distortion.speed)
+			NK_DIFF_R(distortion.edge)
+			NK_DIFF_R(distortion.step)
+			NK_DIFF_V(distortion.seed)
 			NK_DIFF_V(distortion.followsEmitter)
 		}
-		// (vfx-7, v2) Les courbes : seules les clés portées comptent.
-#define NK_DIFF_CURVE(c)                                                                                              \
+		// (v2) Les courbes : seules les clés portées comptent.
+#define NK_DIFF_CURVE(c)                                                                                               \
 	NK_DIFF_V(c.present)                                                                                               \
 	if (a.c.present) {                                                                                                 \
-		NK_DIFF_V(c.mode) NK_DIFF_V(c.count) for (uint32 i = 0; i < a.c.count && i < vfx::NK_VFX_KEYS_MAX; ++i) {            \
-			NK_DIFF_R(c.keys[i].t) NK_DIFF_R(c.keys[i].v)                                                              \
+		NK_DIFF_V(c.mode)                                                                                              \
+		NK_DIFF_V(c.count)                                                                                             \
+		for (uint32 i = 0; i < a.c.count && i < vfx::NK_VFX_KEYS_MAX; ++i) {                                           \
+			NK_DIFF_R(c.keys[i].t)                                                                                     \
+			NK_DIFF_R(c.keys[i].v)                                                                                     \
 		}                                                                                                              \
 	}
-		NK_DIFF_CURVE(speedCurve) NK_DIFF_CURVE(rotationCurve) NK_DIFF_CURVE(sizeCurve)
+		NK_DIFF_CURVE(speedCurve)
+		NK_DIFF_CURVE(rotationCurve)
+		NK_DIFF_CURVE(sizeCurve)
 #undef NK_DIFF_CURVE
 		NK_DIFF_V(gradient.present)
 		if (a.gradient.present) {
-			NK_DIFF_V(gradient.mode) NK_DIFF_V(gradient.count) for (uint32 i = 0; i < a.gradient.count && i < vfx::NK_VFX_KEYS_MAX;
-															  ++i) {
-				NK_DIFF_R(gradient.keys[i].t) NK_DIFF_V(gradient.keys[i].color)
+			NK_DIFF_V(gradient.mode)
+			NK_DIFF_V(gradient.count)
+			for (uint32 i = 0; i < a.gradient.count && i < vfx::NK_VFX_KEYS_MAX; ++i) {
+				NK_DIFF_R(gradient.keys[i].t)
+				NK_DIFF_V(gradient.keys[i].color)
 			}
 		}
 		NK_DIFF_V(flipbook.present)
 		if (a.flipbook.present) {
-			NK_DIFF_V(flipbook.columns) NK_DIFF_V(flipbook.rows) NK_DIFF_V(flipbook.count) NK_DIFF_R(flipbook.frameRate)
-			NK_DIFF_V(flipbook.randomStart) NK_DIFF_V(flipbook.loop)
+			NK_DIFF_V(flipbook.columns)
+			NK_DIFF_V(flipbook.rows)
+			NK_DIFF_V(flipbook.count)
+			NK_DIFF_R(flipbook.frameRate)
+			NK_DIFF_V(flipbook.randomStart)
+			NK_DIFF_V(flipbook.loop)
 		}
-#define NK_DIFF_SUB(m)                                                                                                \
+#define NK_DIFF_SUB(m)                                                                                                 \
 	NK_DIFF_V(m.present)                                                                                               \
 	if (a.m.present) {                                                                                                 \
-		for (uint32 i = 0; i < vfx::NK_VFX_NAME_MAX; ++i) {                                                             \
-			NK_DIFF_V(m.target[i])                                                                                      \
+		for (uint32 i = 0; i < vfx::NK_VFX_NAME_MAX; ++i) {                                                            \
+			NK_DIFF_V(m.target[i])                                                                                     \
 		}                                                                                                              \
-		NK_DIFF_V(m.count) NK_DIFF_R(m.chance) NK_DIFF_R(m.inheritVelocity)                                                  \
+		NK_DIFF_V(m.count)                                                                                             \
+		NK_DIFF_R(m.chance)                                                                                            \
+		NK_DIFF_R(m.inheritVelocity)                                                                                   \
 	}
-		NK_DIFF_SUB(subOnBirth) NK_DIFF_SUB(subOnDeath)
+		NK_DIFF_SUB(subOnBirth)
+		NK_DIFF_SUB(subOnDeath)
 #undef NK_DIFF_SUB
-		NK_DIFF_R(gravityX) NK_DIFF_R(offsetX) NK_DIFF_R(offsetY) NK_DIFF_V(wind.present)
+		NK_DIFF_R(gravityX)
+		NK_DIFF_R(offsetX)
+		NK_DIFF_R(offsetY)
+		NK_DIFF_V(wind.present)
 		if (a.wind.present) {
-			NK_DIFF_R(wind.influence) NK_DIFF_R(wind.gust)
+			NK_DIFF_R(wind.influence)
+			NK_DIFF_R(wind.gust)
 		}
 		NK_DIFF_V(lighting.present)
 		if (a.lighting.present) {
-			NK_DIFF_V(lighting.color) NK_DIFF_R(lighting.intensity) NK_DIFF_R(lighting.range)
-			NK_DIFF_R(lighting.flicker) NK_DIFF_V(lighting.shadows)
+			NK_DIFF_V(lighting.color)
+			NK_DIFF_R(lighting.intensity)
+			NK_DIFF_R(lighting.range)
+			NK_DIFF_R(lighting.flicker)
+			NK_DIFF_V(lighting.shadows)
 		}
 		return nullptr;
 	}
 
 	/// Le premier champ qui diffère entre deux systèmes, ou nul s'ils sont égaux.
 	const char *Difference(const vfx::NkVfxSystem &a, const vfx::NkVfxSystem &b) {
-		NK_DIFF_V(seed) NK_DIFF_V(cap) NK_DIFF_V(space) NK_DIFF_V(dimension) NK_DIFF_V(emitterCount)
+		NK_DIFF_V(seed)
+		NK_DIFF_V(cap)
+		NK_DIFF_V(space)
+		NK_DIFF_V(dimension)
+		NK_DIFF_V(emitterCount)
 		for (uint32 k = 0; k < a.emitterCount && k < vfx::NK_VFX_EMITTERS_MAX; ++k) {
 			const char *d = Difference(a.emitters[k], b.emitters[k]);
 			if (d != nullptr) {
@@ -316,6 +380,7 @@ namespace {
 		return nullptr;
 	}
 
+	// clang-format on
 #undef NK_DIFF_R
 #undef NK_DIFF_V
 
@@ -374,15 +439,15 @@ TEST_CASE(NKVFXCoreFormat, F2_RoundTripByteExact) {
 	ASSERT_TRUE_MSG(SameBytes(gT1, n1, gT2, n2), "ecrire(lire(ecrire(s))) = ecrire(s), memes octets");
 	// Un texte non canonique : il se lit, et sa réécriture est la forme canonique des mêmes valeurs.
 	const char *freeText = "# un feu ecrit a la main\r\n"
-						"nkvfx   1\r\n"
-						"\r\n"
-						"emetteur   nom=feu    # le nom\r\n"
-						"\tvie max=1 min=0.60\r\n"
-						"apparition debit=+20 duree=1e0 rafale=0\r\n"
-						"lumiere halo=0 intensite=0.06  groupes=6\r\n"
-						"mouvement dispersion=0.30 direction=1.5707963\r\n"
-						"taille debut=2e-1 fin=0.05\r\n"
-						"fin\r\n";
+						   "nkvfx   1\r\n"
+						   "\r\n"
+						   "emetteur   nom=feu    # le nom\r\n"
+						   "\tvie max=1 min=0.60\r\n"
+						   "apparition debit=+20 duree=1e0 rafale=0\r\n"
+						   "lumiere halo=0 intensite=0.06  groupes=6\r\n"
+						   "mouvement dispersion=0.30 direction=1.5707963\r\n"
+						   "taille debut=2e-1 fin=0.05\r\n"
+						   "fin\r\n";
 	vfx::NkVfxSystem read;
 	vfx::NkVfxFormatError err;
 	const bool ok = vfx::NkVfxReadText(freeText, Length(freeText), read, &err);
@@ -398,7 +463,8 @@ TEST_CASE(NKVFXCoreFormat, F2_RoundTripByteExact) {
 	const uint32 nl = vfx::NkVfxWriteText(read, gT1, BUFFER);
 	const uint32 na = vfx::NkVfxWriteText(expected, gT2, BUFFER);
 	ASSERT_TRUE_MSG(nl > 0u && SameBytes(gT1, nl, gT2, na), "sa reecriture est la forme canonique");
-	ASSERT_TRUE_MSG(!SameBytes(gT1, nl, freeText, Length(freeText)), "NEGATIF : l'entree libre n'est pas deja canonique");
+	ASSERT_TRUE_MSG(!SameBytes(gT1, nl, freeText, Length(freeText)),
+					"NEGATIF : l'entree libre n'est pas deja canonique");
 }
 
 TEST_CASE(NKVFXCoreFormat, F3_RandomFloats) {
@@ -457,6 +523,7 @@ TEST_CASE(NKVFXCoreFormat, F5_Strict) {
 			const char *good;
 			uint32 line;
 	};
+
 	static char fresh[1024];
 	{
 		uint32 k = 0u;
@@ -479,13 +546,13 @@ TEST_CASE(NKVFXCoreFormat, F5_Strict) {
 	}
 	const Case cases[11] = {
 		{"", "nkvfx 1\n", 0u},
-		{"nkvfx 3\n", "nkvfx 2\n", 1u}, // (vfx-7) la v2 se lit désormais : la version inconnue est la 3
+		{"nkvfx 3\n", "nkvfx 2\n", 1u}, // la v2 se lit désormais : la version inconnue est la 3
 		{"nkvfx 1\nemetteur nom=a\napparition debi=3\nfin\n", "nkvfx 1\nemetteur nom=a\napparition debit=3\nfin\n", 3u},
 		{"nkvfx 1\nemetteur nom=a\nvie min=0,6\nfin\n", "nkvfx 1\nemetteur nom=a\nvie min=0.6\nfin\n", 3u},
 		{"nkvfx 1\nvie min=0.6\n", "nkvfx 1\nemetteur nom=a\nvie min=0.6\nfin\n", 2u},
 		{"nkvfx 1\nemetteur nom=a\n", "nkvfx 1\nemetteur nom=a\nfin\n", 3u},
-		{"nkvfx 1\nemetteur nom=a\ncouleur debut=FFFFFFF\nfin\n", "nkvfx 1\nemetteur nom=a\ncouleur debut=FFFFFFFF\nfin\n",
-		 3u},
+		{"nkvfx 1\nemetteur nom=a\ncouleur debut=FFFFFFF\nfin\n",
+		 "nkvfx 1\nemetteur nom=a\ncouleur debut=FFFFFFFF\nfin\n", 3u},
 		{"nkvfx 1\nemetteur nom=a\napparition boucle=peut-etre\nfin\n",
 		 "nkvfx 1\nemetteur nom=a\napparition boucle=non\nfin\n", 3u},
 		{fresh, "nkvfx 1\nemetteur nom=a\nfin\nemetteur nom=b\nfin\n", 18u},
@@ -542,7 +609,7 @@ TEST_CASE(NKVFXCoreFormat, F6_Buffer) {
 	ASSERT_TRUE_MSG(vfx::NkVfxWriteText(bad, gT2, BUFFER) == 0u, "trop d'emetteurs refuse");
 }
 
-// F7 (vfx-7, 11/12/2026) LA VERSION 1 SE LIT TOUJOURS, LA VERSION 2 S'ÉCRIT :
+// F7 (11/12/2026) LA VERSION 1 SE LIT TOUJOURS, LA VERSION 2 S'ÉCRIT :
 //   - un texte v1 CANONIQUE (tel que l'écrivain v1 le rendait, gelé ici) se lit, au bit sur les champs posés ; aucun
 //     module de la v2 n'en sort présent ; réécrit, il rend « nkvfx 2 » puis EXACTEMENT le même corps (sans module v2,
 //     la v2 n'ajoute aucune ligne) ;
@@ -551,32 +618,34 @@ TEST_CASE(NKVFXCoreFormat, F6_Buffer) {
 //   - six courbes fautives sont refusées à leur ligne (aucune clé, instants décroissants, égaux, > 1, neuf clés, mode
 //     inconnu) ; NÉGATIF : corrigées, elles passent ; une courbe invalide ne s'écrit pas (0).
 TEST_CASE(NKVFXCoreFormat, F7_VersionOneAndTwo) {
-	const char *body = "systeme graine=7 plafond=512 espace=local dimension=2.5d\n"
-						"emetteur nom=braises graine=3 max=64\n"
-						"apparition debit=12.5 duree=0.33333334 rafale=4 boucle=non zone=disque rayon=0.2 largeur=0\n"
-						"vie min=0.5 max=1.5\n"
-						"mouvement vitesseMin=0.25 vitesseMax=2 direction=1.5707963 dispersion=0.4 gravite=-1.6 frein=1.2\n"
-						"taille debut=0.42 fin=0.08\n"
-						"couleur debut=FFF0A0FF milieu=FF7A1EC8 fin=6E140000\n"
-						"forme type=douce additif=oui\n"
-						"lumiere intensite=0.06 portee=1.4 attenuation=2 cellule=0.6 groupes=6 couleur=00000000 chaleur=0.5 "
-						"halo=0\n"
-						"fin\n";
+	const char *body =
+		"systeme graine=7 plafond=512 espace=local dimension=2.5d\n"
+		"emetteur nom=braises graine=3 max=64\n"
+		"apparition debit=12.5 duree=0.33333334 rafale=4 boucle=non zone=disque rayon=0.2 largeur=0\n"
+		"vie min=0.5 max=1.5\n"
+		"mouvement vitesseMin=0.25 vitesseMax=2 direction=1.5707963 dispersion=0.4 gravite=-1.6 frein=1.2\n"
+		"taille debut=0.42 fin=0.08\n"
+		"couleur debut=FFF0A0FF milieu=FF7A1EC8 fin=6E140000\n"
+		"forme type=douce additif=oui\n"
+		"lumiere intensite=0.06 portee=1.4 attenuation=2 cellule=0.6 groupes=6 couleur=00000000 chaleur=0.5 "
+		"halo=0\n"
+		"fin\n";
 	// (point 4) Réécrit en v2 : les clés v2 des sections v1 (offsetX, offsetY, gravityX) apparaissent à 0, aucune
 	// ligne de plus (aucun module v2 n'est présent).
-	const char *body2 = "systeme graine=7 plafond=512 espace=local dimension=2.5d\n"
-						 "emetteur nom=braises graine=3 max=64\n"
-						 "apparition debit=12.5 duree=0.33333334 rafale=4 boucle=non zone=disque rayon=0.2 largeur=0 "
-						 "decalageX=0 decalageY=0\n"
-						 "vie min=0.5 max=1.5\n"
-						 "mouvement vitesseMin=0.25 vitesseMax=2 direction=1.5707963 dispersion=0.4 gravite=-1.6 frein=1.2 "
-						 "graviteX=0\n"
-						 "taille debut=0.42 fin=0.08\n"
-						 "couleur debut=FFF0A0FF milieu=FF7A1EC8 fin=6E140000\n"
-						 "forme type=douce additif=oui\n"
-						 "lumiere intensite=0.06 portee=1.4 attenuation=2 cellule=0.6 groupes=6 couleur=00000000 chaleur=0.5 "
-						 "halo=0\n"
-						 "fin\n";
+	const char *body2 =
+		"systeme graine=7 plafond=512 espace=local dimension=2.5d\n"
+		"emetteur nom=braises graine=3 max=64\n"
+		"apparition debit=12.5 duree=0.33333334 rafale=4 boucle=non zone=disque rayon=0.2 largeur=0 "
+		"decalageX=0 decalageY=0\n"
+		"vie min=0.5 max=1.5\n"
+		"mouvement vitesseMin=0.25 vitesseMax=2 direction=1.5707963 dispersion=0.4 gravite=-1.6 frein=1.2 "
+		"graviteX=0\n"
+		"taille debut=0.42 fin=0.08\n"
+		"couleur debut=FFF0A0FF milieu=FF7A1EC8 fin=6E140000\n"
+		"forme type=douce additif=oui\n"
+		"lumiere intensite=0.06 portee=1.4 attenuation=2 cellule=0.6 groupes=6 couleur=00000000 chaleur=0.5 "
+		"halo=0\n"
+		"fin\n";
 	static char v1[2048];
 	static char v2[2048];
 	const char *t1 = "nkvfx 1\n";
@@ -603,13 +672,14 @@ TEST_CASE(NKVFXCoreFormat, F7_VersionOneAndTwo) {
 	}
 	ASSERT_TRUE_MSG(read, "le texte v1 se lit");
 	const vfx::NkVfxEmitter &e = s.emitters[0];
-	ASSERT_TRUE_MSG(s.emitterCount == 1u && s.seed == 7u && s.dimension == vfx::NkVfxDimension::NK_VfxDimension_25D, "systeme v1");
+	ASSERT_TRUE_MSG(s.emitterCount == 1u && s.seed == 7u && s.dimension == vfx::NkVfxDimension::NK_VfxDimension_25D,
+					"systeme v1");
 	ASSERT_TRUE_MSG(Bits(e.duration) == Bits(0.33333334f) && Bits(e.gravity) == Bits(-1.6f) && e.burst == 4u &&
 						!e.loop && e.midColor == 0xFF7A1EC8u && e.light.present && !e.trail.present,
 					"champs v1 au bit");
-	ASSERT_TRUE_MSG(!e.speedCurve.present && !e.rotationCurve.present && !e.sizeCurve.present &&
-						!e.gradient.present && !e.flipbook.present && !e.subOnBirth.present && !e.subOnDeath.present &&
-						!e.wind.present && !e.lighting.present && e.gravityX == 0.f && e.offsetY == 0.f,
+	ASSERT_TRUE_MSG(!e.speedCurve.present && !e.rotationCurve.present && !e.sizeCurve.present && !e.gradient.present &&
+						!e.flipbook.present && !e.subOnBirth.present && !e.subOnDeath.present && !e.wind.present &&
+						!e.lighting.present && e.gravityX == 0.f && e.offsetY == 0.f,
 					"aucun module v2 ne sort d'un texte v1");
 	const uint32 n = vfx::NkVfxWriteText(s, gT1, BUFFER);
 	const bool same = SameBytes(gT1, n, v2, n2);
@@ -625,14 +695,15 @@ TEST_CASE(NKVFXCoreFormat, F7_VersionOneAndTwo) {
 			const char *good;
 			uint32 line;
 	};
+
 	const Case cases[9] = {
 		// (point 4) une CLÉ v2 dans une section v1, sous un en-tête v1
 		{"nkvfx 1\nemetteur nom=a\nmouvement frein=1 graviteX=0.5\nfin\n",
 		 "nkvfx 2\nemetteur nom=a\nmouvement frein=1 graviteX=0.5\nfin\n", 3u},
 		{"nkvfx 1\nemetteur nom=a\ncourbeTaille mode=lisse cles=0:1,1:0\nfin\n",
 		 "nkvfx 2\nemetteur nom=a\ncourbeTaille mode=lisse cles=0:1,1:0\nfin\n", 3u},
-		{"nkvfx 1\nemetteur nom=a\ndegrade cles=0:FFFFFFFF\nfin\n", "nkvfx 2\nemetteur nom=a\ndegrade cles=0:FFFFFFFF\nfin\n",
-		 3u},
+		{"nkvfx 1\nemetteur nom=a\ndegrade cles=0:FFFFFFFF\nfin\n",
+		 "nkvfx 2\nemetteur nom=a\ndegrade cles=0:FFFFFFFF\nfin\n", 3u},
 		{"nkvfx 2\nemetteur nom=a\ncourbeVitesse mode=lineaire\nfin\n",
 		 "nkvfx 2\nemetteur nom=a\ncourbeVitesse mode=lineaire cles=0:1\nfin\n", 3u},
 		{"nkvfx 2\nemetteur nom=a\ncourbeVitesse cles=0.5:1,0.2:2\nfin\n",
@@ -654,8 +725,8 @@ TEST_CASE(NKVFXCoreFormat, F7_VersionOneAndTwo) {
 		if (!l && er.line == cases[i].line && IsDefault(r)) {
 			++rejectionsExact;
 		} else {
-			NkPrintfOutput("[F7] cas %u : lu=%d ligne=%u (attendu %u) raison=%s\n", i, l ? 1 : 0, er.line, cases[i].line,
-						   er.reason != nullptr ? er.reason : "-");
+			NkPrintfOutput("[F7] cas %u : lu=%d ligne=%u (attendu %u) raison=%s\n", i, l ? 1 : 0, er.line,
+						   cases[i].line, er.reason != nullptr ? er.reason : "-");
 		}
 		vfx::NkVfxSystem c;
 		if (vfx::NkVfxReadText(cases[i].good, Length(cases[i].good), c)) {

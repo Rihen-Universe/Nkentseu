@@ -1,3 +1,4 @@
+// AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
 //
 // NkColRay2D.h
 // =============================================================================
@@ -22,11 +23,9 @@
 //   - Plaques (« slabs ») dans le repere local pour la boite orientee
 //   - Capsule = rectangle du segment + deux cercles, plus petit t retenu
 //
-// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis (« Rihen »)
-// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis — Rihen Universe.
-//            Tous droits réservés. Logiciel propriétaire : voir LICENSE.
-//            Copie, reproduction, modification, redistribution et usage par une
-//            IA interdits sans autorisation écrite.
+// Auteur   : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+// Copyright: (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech.
+//            Tous droits réservés.
 // =============================================================================
 
 /**
@@ -126,7 +125,8 @@ namespace nkentseu {
 		 * @return true si le rayon touche la boîte entre 0 et ray.maxT.
 		 * @note Un rayon qui part DANS la boîte la touche à t = 0, normale opposée au rayon.
 		 */
-		inline bool NkRayOBB2D(const NkRay2D &ray, const NkVec2f &c, const NkVec2f &h, float32 angle, NkRayHit2D &hit) noexcept {
+		inline bool NkRayOBB2D(const NkRay2D &ray, const NkVec2f &c, const NkVec2f &h, float32 angle,
+							   NkRayHit2D &hit) noexcept {
 			const float32 co = math::NkCos(angle);
 			const float32 si = math::NkSin(angle);
 			const NkVec2f d0 = ray.origin - c;
@@ -220,7 +220,8 @@ namespace nkentseu {
 		 * @return true si le rayon touche la capsule entre 0 et ray.maxT.
 		 * @note Un rayon qui part dans un des deux arrondis la touche à t = 0, normale opposée au rayon.
 		 */
-		inline bool NkRayCapsule2D(const NkRay2D &ray, const NkVec2f &a, const NkVec2f &b, float32 r, NkRayHit2D &hit) noexcept {
+		inline bool NkRayCapsule2D(const NkRay2D &ray, const NkVec2f &a, const NkVec2f &b, float32 r,
+								   NkRayHit2D &hit) noexcept {
 			bool found = false;
 			NkRayHit2D best;
 			best.t = ray.maxT;
@@ -303,7 +304,8 @@ namespace nkentseu {
 					best.t = ray.maxT;
 					for (uint32 i = 0; s.verts != nullptr && i + 1u < s.vertCount; ++i) {
 						NkRayHit2D h;
-						if (NkRaySegment2D(ray, NkVec2f(s.verts[i].x, s.verts[i].y), NkVec2f(s.verts[i + 1u].x, s.verts[i + 1u].y), h) &&
+						if (NkRaySegment2D(ray, NkVec2f(s.verts[i].x, s.verts[i].y),
+										   NkVec2f(s.verts[i + 1u].x, s.verts[i + 1u].y), h) &&
 							h.t < best.t) {
 							best = h;
 							found = true;
