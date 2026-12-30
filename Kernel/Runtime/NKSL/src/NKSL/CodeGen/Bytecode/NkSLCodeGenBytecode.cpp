@@ -559,7 +559,7 @@ namespace nkentseu {
 				uint8 oc;
 				uint16 rr = GenExpr(u->operand, &oc);
 				// ++ / -- : modifient EN PLACE le registre de l'opérande (un local
-				// renvoie son propre registre via GenExpr) — indispensable pour les
+				// renvoie son propre registre via GenExpr) : indispensable pour les
 				// boucles for, sinon la variable ne change jamais (boucle infinie).
 				if (u->op == "++" || u->op == "--") {
 					uint16 kreg = AllocReg();

@@ -41,17 +41,17 @@ namespace nkentseu {
 	 * @note timestamp n'est ni rempli ni écrit sur disque aujourd'hui.
 	 */
 	struct NkSLCacheEntry {
-			uint64 sourceHash = 0;
-			NkSLTarget target = NkSLTarget::NK_SLTarget_GLSL;
-			NkSLStage stage = NkSLStage::NK_SLStage_Vertex;
-			NkVector<uint8> bytecode;
-			NkString source;
-			uint64 timestamp = 0;
-			bool isSpirv = false;
+			uint64 sourceHash = 0; ///< Empreinte du texte source.
+			NkSLTarget target = NkSLTarget::NK_SLTarget_GLSL; ///< Cible de la compilation.
+			NkSLStage stage = NkSLStage::NK_SLStage_Vertex; ///< Étage compilé.
+			NkVector<uint8> bytecode; ///< Résultat binaire, quand la cible en produit un.
+			NkString source; ///< Résultat en texte, quand la cible en produit un.
+			uint64 timestamp = 0; ///< Date de l'entrée ; ni remplie ni écrite sur disque aujourd'hui.
+			bool isSpirv = false; ///< Vrai si bytecode contient du SPIR-V.
 	};
 
 	// =============================================================================
-	// NkSLCache — O(1) via NkUnorderedMap
+	// NkSLCache : O(1) via NkUnorderedMap
 	// =============================================================================
 	/**
 	 * @class NkSLCache
@@ -148,13 +148,13 @@ namespace nkentseu {
 	 * @ingroup NKSL
 	 */
 	struct NkSLCompileResultWithReflection {
-			NkSLCompileResult result;
-			NkSLReflection reflection;
-			bool hasReflection = false;
+			NkSLCompileResult result; ///< Résultat de la compilation.
+			NkSLReflection reflection; ///< Réflexion du shader ; valable si hasReflection est vrai.
+			bool hasReflection = false; ///< Vrai si reflection a été remplie.
 	};
 
 	// =============================================================================
-	// NkSLCompiler — v4.0
+	// NkSLCompiler : v4.0
 	// =============================================================================
 	/**
 	 * @class NkSLCompiler
@@ -168,6 +168,7 @@ namespace nkentseu {
 			 * @param cacheDir Le dossier du fichier de cache, chargé s'il existe ; vide : cache en mémoire seulement.
 			 */
 			explicit NkSLCompiler(const NkString &cacheDir = "");
+			/// @brief Constructeur par défaut : chaque champ garde sa valeur initiale.
 			~NkSLCompiler() = default;
 
 			/**
@@ -219,8 +220,8 @@ namespace nkentseu {
 			 * @brief Les résultats d'une compilation vers plusieurs cibles, et la réflexion commune.
 			 */
 			struct MultiTargetResult {
-					NkVector<NkSLCompileResult> results;
-					NkSLReflection reflection;
+					NkVector<NkSLCompileResult> results; ///< Un résultat par cible demandée.
+					NkSLReflection reflection; ///< Réflexion commune aux cibles.
 
 					/**
 					 * @fn AllSucceeded
@@ -387,7 +388,7 @@ namespace nkentseu {
 	};
 
 	// =============================================================================
-	// NkSLShaderLibrary — bibliothèque avec hot-reload, thread-safe
+	// NkSLShaderLibrary : bibliothèque avec hot-reload, thread-safe
 	// =============================================================================
 	/**
 	 * @class NkSLShaderLibrary
@@ -405,13 +406,13 @@ namespace nkentseu {
 			 *       stages ; dirty vaut vrai tant que l'entrée attend une compilation.
 			 */
 			struct ShaderEntry {
-					NkString name;
-					NkString sourcePath;
-					NkString source;
-					NkVector<NkSLStage> stages;
-					NkVector<NkSLCompileResult> compiled;
-					NkSLReflection reflection;
-					bool dirty = true;
+					NkString name; ///< Nom du shader.
+					NkString sourcePath; ///< Chemin du fichier source.
+					NkString source; ///< Texte source.
+					NkVector<NkSLStage> stages; ///< Étages présents.
+					NkVector<NkSLCompileResult> compiled; ///< Résultats compilés.
+					NkSLReflection reflection; ///< Réflexion du shader.
+					bool dirty = true; ///< Vrai : le shader doit être recompilé.
 			};
 
 			/**

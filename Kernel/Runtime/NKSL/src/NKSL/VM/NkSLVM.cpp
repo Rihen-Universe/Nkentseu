@@ -203,7 +203,7 @@ namespace nkentseu {
 
 				case NkSLOp::NK_SLOp_Op_Construct: {
 					// matN(matM) : extrait la sous-matrice supérieure-gauche (GLSL).
-					// mat3(mat4) = colonnes 0..2 × lignes 0..2 (col-major) — pas les
+					// mat3(mat4) = colonnes 0..2 × lignes 0..2 (col-major) : pas les
 					// 9 premiers floats ! Indispensable pour la matrice des normales.
 					if (in.imm == 1 && in.aux == 9 && reg[in.b].count == 16) {
 						NkSLValue r;

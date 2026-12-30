@@ -25,206 +25,206 @@ namespace nkentseu {
 	 * @ingroup NKSL
 	 */
 	enum class NkSLTokenKind : uint32 {
-		// Littéraux
+		/// @brief Littéraux
 		NK_SLTokenKind_Lit_Int,
-		NK_SLTokenKind_Lit_Uint,
-		NK_SLTokenKind_Lit_Float,
-		NK_SLTokenKind_Lit_Double,
-		NK_SLTokenKind_Lit_Bool,
-		NK_SLTokenKind_Lit_String,
-		// Identifiants
+		NK_SLTokenKind_Lit_Uint, ///< Littéral entier non signé.
+		NK_SLTokenKind_Lit_Float, ///< Littéral flottant.
+		NK_SLTokenKind_Lit_Double, ///< Littéral flottant double précision.
+		NK_SLTokenKind_Lit_Bool, ///< Littéral booléen.
+		NK_SLTokenKind_Lit_String, ///< Littéral chaîne.
+		/// @brief Identifiants
 		NK_SLTokenKind_Ident,
-		// Mots-clés de types
+		/// @brief Mots-clés de types
 		NK_SLTokenKind_Kw_Void,
-		NK_SLTokenKind_Kw_Bool,
-		NK_SLTokenKind_Kw_Int,
-		NK_SLTokenKind_Kw_Uint,
-		NK_SLTokenKind_Kw_Float,
-		NK_SLTokenKind_Kw_Double,
-		NK_SLTokenKind_Kw_Half, // FP16 natif (additif) — float16_t (GLSL/VK) / half (HLSL/MSL)
-		NK_SLTokenKind_Kw_Bvec2,
-		NK_SLTokenKind_Kw_Bvec3,
-		NK_SLTokenKind_Kw_Bvec4,
-		NK_SLTokenKind_Kw_Ivec2,
-		NK_SLTokenKind_Kw_Ivec3,
-		NK_SLTokenKind_Kw_Ivec4,
-		NK_SLTokenKind_Kw_Uvec2,
-		NK_SLTokenKind_Kw_Uvec3,
-		NK_SLTokenKind_Kw_Uvec4,
-		NK_SLTokenKind_Kw_Vec2,
-		NK_SLTokenKind_Kw_Vec3,
-		NK_SLTokenKind_Kw_Vec4,
-		NK_SLTokenKind_Kw_Dvec2,
-		NK_SLTokenKind_Kw_Dvec3,
-		NK_SLTokenKind_Kw_Dvec4,
-		NK_SLTokenKind_Kw_Mat2,
-		NK_SLTokenKind_Kw_Mat3,
-		NK_SLTokenKind_Kw_Mat4,
-		NK_SLTokenKind_Kw_Mat2x2,
-		NK_SLTokenKind_Kw_Mat2x3,
-		NK_SLTokenKind_Kw_Mat2x4,
-		NK_SLTokenKind_Kw_Mat3x2,
-		NK_SLTokenKind_Kw_Mat3x3,
-		NK_SLTokenKind_Kw_Mat3x4,
-		NK_SLTokenKind_Kw_Mat4x2,
-		NK_SLTokenKind_Kw_Mat4x3,
-		NK_SLTokenKind_Kw_Mat4x4,
-		NK_SLTokenKind_Kw_Dmat2,
-		NK_SLTokenKind_Kw_Dmat3,
-		NK_SLTokenKind_Kw_Dmat4,
-		// Samplers
+		NK_SLTokenKind_Kw_Bool, ///< Mot-clé `bool`.
+		NK_SLTokenKind_Kw_Int, ///< Mot-clé `int`.
+		NK_SLTokenKind_Kw_Uint, ///< Mot-clé `uint`.
+		NK_SLTokenKind_Kw_Float, ///< Mot-clé `float`.
+		NK_SLTokenKind_Kw_Double, ///< Mot-clé `double`.
+		NK_SLTokenKind_Kw_Half, ///< FP16 natif (additif) : float16_t (GLSL/VK) / half (HLSL/MSL)
+		NK_SLTokenKind_Kw_Bvec2, ///< Mot-clé `bvec2`.
+		NK_SLTokenKind_Kw_Bvec3, ///< Mot-clé `bvec3`.
+		NK_SLTokenKind_Kw_Bvec4, ///< Mot-clé `bvec4`.
+		NK_SLTokenKind_Kw_Ivec2, ///< Mot-clé `ivec2`.
+		NK_SLTokenKind_Kw_Ivec3, ///< Mot-clé `ivec3`.
+		NK_SLTokenKind_Kw_Ivec4, ///< Mot-clé `ivec4`.
+		NK_SLTokenKind_Kw_Uvec2, ///< Mot-clé `uvec2`.
+		NK_SLTokenKind_Kw_Uvec3, ///< Mot-clé `uvec3`.
+		NK_SLTokenKind_Kw_Uvec4, ///< Mot-clé `uvec4`.
+		NK_SLTokenKind_Kw_Vec2, ///< Mot-clé `vec2`.
+		NK_SLTokenKind_Kw_Vec3, ///< Mot-clé `vec3`.
+		NK_SLTokenKind_Kw_Vec4, ///< Mot-clé `vec4`.
+		NK_SLTokenKind_Kw_Dvec2, ///< Mot-clé `dvec2`.
+		NK_SLTokenKind_Kw_Dvec3, ///< Mot-clé `dvec3`.
+		NK_SLTokenKind_Kw_Dvec4, ///< Mot-clé `dvec4`.
+		NK_SLTokenKind_Kw_Mat2, ///< Mot-clé `mat2`.
+		NK_SLTokenKind_Kw_Mat3, ///< Mot-clé `mat3`.
+		NK_SLTokenKind_Kw_Mat4, ///< Mot-clé `mat4`.
+		NK_SLTokenKind_Kw_Mat2x2, ///< Mot-clé `mat2x2`.
+		NK_SLTokenKind_Kw_Mat2x3, ///< Mot-clé `mat2x3`.
+		NK_SLTokenKind_Kw_Mat2x4, ///< Mot-clé `mat2x4`.
+		NK_SLTokenKind_Kw_Mat3x2, ///< Mot-clé `mat3x2`.
+		NK_SLTokenKind_Kw_Mat3x3, ///< Mot-clé `mat3x3`.
+		NK_SLTokenKind_Kw_Mat3x4, ///< Mot-clé `mat3x4`.
+		NK_SLTokenKind_Kw_Mat4x2, ///< Mot-clé `mat4x2`.
+		NK_SLTokenKind_Kw_Mat4x3, ///< Mot-clé `mat4x3`.
+		NK_SLTokenKind_Kw_Mat4x4, ///< Mot-clé `mat4x4`.
+		NK_SLTokenKind_Kw_Dmat2, ///< Mot-clé `dmat2`.
+		NK_SLTokenKind_Kw_Dmat3, ///< Mot-clé `dmat3`.
+		NK_SLTokenKind_Kw_Dmat4, ///< Mot-clé `dmat4`.
+		/// @brief Samplers
 		NK_SLTokenKind_Kw_Sampler_2D,
-		NK_SLTokenKind_Kw_Sampler_2D_Shadow,
-		NK_SLTokenKind_Kw_Sampler_2D_Array,
-		NK_SLTokenKind_Kw_Sampler_2D_Array_Shadow,
-		NK_SLTokenKind_Kw_Samplercube,
-		NK_SLTokenKind_Kw_Samplercube_Shadow,
-		NK_SLTokenKind_Kw_Sampler_3D,
-		NK_SLTokenKind_Kw_Isampler_2D,
-		NK_SLTokenKind_Kw_Usampler_2D,
-		// Images
+		NK_SLTokenKind_Kw_Sampler_2D_Shadow, ///< Mot-clé `sampler2DShadow`.
+		NK_SLTokenKind_Kw_Sampler_2D_Array, ///< Mot-clé `sampler2DArray`.
+		NK_SLTokenKind_Kw_Sampler_2D_Array_Shadow, ///< Mot-clé `sampler2DArrayShadow`.
+		NK_SLTokenKind_Kw_Samplercube, ///< Mot-clé `samplerCube`.
+		NK_SLTokenKind_Kw_Samplercube_Shadow, ///< Mot-clé `samplerCubeShadow`.
+		NK_SLTokenKind_Kw_Sampler_3D, ///< Mot-clé `sampler3D`.
+		NK_SLTokenKind_Kw_Isampler_2D, ///< Mot-clé `isampler2D`.
+		NK_SLTokenKind_Kw_Usampler_2D, ///< Mot-clé `usampler2D`.
+		/// @brief Images
 		NK_SLTokenKind_Kw_Image_2D,
-		NK_SLTokenKind_Kw_Iimage_2D,
-		NK_SLTokenKind_Kw_Uimage_2D,
-		// Samplers/images additionnels (toutes dimensionalites)
+		NK_SLTokenKind_Kw_Iimage_2D, ///< Mot-clé `iimage2D`.
+		NK_SLTokenKind_Kw_Uimage_2D, ///< Mot-clé `uimage2D`.
+		/// @brief Samplers/images additionnels (toutes dimensionalites)
 		NK_SLTokenKind_Kw_Sampler_1D,
-		NK_SLTokenKind_Kw_Sampler_1D_Array,
-		NK_SLTokenKind_Kw_Samplercube_Array,
-		NK_SLTokenKind_Kw_Samplercube_Array_Shadow,
-		NK_SLTokenKind_Kw_Sampler_2_Dms,
-		NK_SLTokenKind_Kw_Isampler_1D,
-		NK_SLTokenKind_Kw_Usampler_1D,
-		NK_SLTokenKind_Kw_Isampler_3D,
-		NK_SLTokenKind_Kw_Usampler_3D,
-		NK_SLTokenKind_Kw_Isamplercube,
-		NK_SLTokenKind_Kw_Usamplercube,
-		NK_SLTokenKind_Kw_Isampler_2D_Array,
-		NK_SLTokenKind_Kw_Usampler_2D_Array,
-		NK_SLTokenKind_Kw_Isamplercube_Array,
-		NK_SLTokenKind_Kw_Usamplercube_Array,
-		NK_SLTokenKind_Kw_Image_1D,
-		NK_SLTokenKind_Kw_Iimage_1D,
-		NK_SLTokenKind_Kw_Uimage_1D,
-		NK_SLTokenKind_Kw_Image_3D,
-		NK_SLTokenKind_Kw_Iimage_3D,
-		NK_SLTokenKind_Kw_Uimage_3D,
-		NK_SLTokenKind_Kw_Imagecube,
-		NK_SLTokenKind_Kw_Iimagecube,
-		NK_SLTokenKind_Kw_Uimagecube,
-		NK_SLTokenKind_Kw_Image_2D_Array,
-		NK_SLTokenKind_Kw_Iimage_2D_Array,
-		NK_SLTokenKind_Kw_Uimage_2D_Array,
-		// (13/11/2026, plan RTX etape 2) le lancer de rayons en ligne
+		NK_SLTokenKind_Kw_Sampler_1D_Array, ///< Mot-clé `sampler1DArray`.
+		NK_SLTokenKind_Kw_Samplercube_Array, ///< Mot-clé `samplerCubeArray`.
+		NK_SLTokenKind_Kw_Samplercube_Array_Shadow, ///< Mot-clé `samplerCubeArrayShadow`.
+		NK_SLTokenKind_Kw_Sampler_2_Dms, ///< Mot-clé `sampler2DMS`.
+		NK_SLTokenKind_Kw_Isampler_1D, ///< Mot-clé `isampler1D`.
+		NK_SLTokenKind_Kw_Usampler_1D, ///< Mot-clé `usampler1D`.
+		NK_SLTokenKind_Kw_Isampler_3D, ///< Mot-clé `isampler3D`.
+		NK_SLTokenKind_Kw_Usampler_3D, ///< Mot-clé `usampler3D`.
+		NK_SLTokenKind_Kw_Isamplercube, ///< Mot-clé `isamplerCube`.
+		NK_SLTokenKind_Kw_Usamplercube, ///< Mot-clé `usamplerCube`.
+		NK_SLTokenKind_Kw_Isampler_2D_Array, ///< Mot-clé `isampler2DArray`.
+		NK_SLTokenKind_Kw_Usampler_2D_Array, ///< Mot-clé `usampler2DArray`.
+		NK_SLTokenKind_Kw_Isamplercube_Array, ///< Mot-clé `isamplerCubeArray`.
+		NK_SLTokenKind_Kw_Usamplercube_Array, ///< Mot-clé `usamplerCubeArray`.
+		NK_SLTokenKind_Kw_Image_1D, ///< Mot-clé `image1D`.
+		NK_SLTokenKind_Kw_Iimage_1D, ///< Mot-clé `iimage1D`.
+		NK_SLTokenKind_Kw_Uimage_1D, ///< Mot-clé `uimage1D`.
+		NK_SLTokenKind_Kw_Image_3D, ///< Mot-clé `image3D`.
+		NK_SLTokenKind_Kw_Iimage_3D, ///< Mot-clé `iimage3D`.
+		NK_SLTokenKind_Kw_Uimage_3D, ///< Mot-clé `uimage3D`.
+		NK_SLTokenKind_Kw_Imagecube, ///< Mot-clé `imageCube`.
+		NK_SLTokenKind_Kw_Iimagecube, ///< Mot-clé `iimageCube`.
+		NK_SLTokenKind_Kw_Uimagecube, ///< Mot-clé `uimageCube`.
+		NK_SLTokenKind_Kw_Image_2D_Array, ///< Mot-clé `image2DArray`.
+		NK_SLTokenKind_Kw_Iimage_2D_Array, ///< Mot-clé `iimage2DArray`.
+		NK_SLTokenKind_Kw_Uimage_2D_Array, ///< Mot-clé `uimage2DArray`.
+		/// @brief (13/11/2026, plan RTX etape 2) le lancer de rayons en ligne
 		NK_SLTokenKind_Kw_Accel_Struct,
-		NK_SLTokenKind_Kw_Ray_Query,
-		// Qualificateurs de stockage
+		NK_SLTokenKind_Kw_Ray_Query, ///< Mot-clé `rayQuery`.
+		/// @brief Qualificateurs de stockage
 		NK_SLTokenKind_Kw_In,
-		NK_SLTokenKind_Kw_Out,
-		NK_SLTokenKind_Kw_Inout,
-		NK_SLTokenKind_Kw_Uniform,
-		NK_SLTokenKind_Kw_Buffer,
-		NK_SLTokenKind_Kw_Push_Constant,
-		NK_SLTokenKind_Kw_Shared,
-		NK_SLTokenKind_Kw_Workgroup,
-		// Interpolation
+		NK_SLTokenKind_Kw_Out, ///< Mot-clé `out`.
+		NK_SLTokenKind_Kw_Inout, ///< Mot-clé `inout`.
+		NK_SLTokenKind_Kw_Uniform, ///< Mot-clé `uniform`.
+		NK_SLTokenKind_Kw_Buffer, ///< Mot-clé `buffer`.
+		NK_SLTokenKind_Kw_Push_Constant, ///< Mot-clé `push_constant`.
+		NK_SLTokenKind_Kw_Shared, ///< Mot-clé `shared`.
+		NK_SLTokenKind_Kw_Workgroup, ///< Mot-clé `workgroup`.
+		/// @brief Interpolation
 		NK_SLTokenKind_Kw_Smooth,
-		NK_SLTokenKind_Kw_Flat,
-		NK_SLTokenKind_Kw_Noperspective,
-		// Précision
+		NK_SLTokenKind_Kw_Flat, ///< Mot-clé `flat`.
+		NK_SLTokenKind_Kw_Noperspective, ///< Mot-clé `noperspective`.
+		/// @brief Précision
 		NK_SLTokenKind_Kw_Lowp,
-		NK_SLTokenKind_Kw_Mediump,
-		NK_SLTokenKind_Kw_Highp,
-		// Contrôle de flux
+		NK_SLTokenKind_Kw_Mediump, ///< Mot-clé `mediump`.
+		NK_SLTokenKind_Kw_Highp, ///< Mot-clé `highp`.
+		/// @brief Contrôle de flux
 		NK_SLTokenKind_Kw_If,
-		NK_SLTokenKind_Kw_Else,
-		NK_SLTokenKind_Kw_For,
-		NK_SLTokenKind_Kw_While,
-		NK_SLTokenKind_Kw_Do,
-		NK_SLTokenKind_Kw_Break,
-		NK_SLTokenKind_Kw_Continue,
-		NK_SLTokenKind_Kw_Return,
-		NK_SLTokenKind_Kw_Discard,
-		NK_SLTokenKind_Kw_Switch,
-		NK_SLTokenKind_Kw_Case,
-		NK_SLTokenKind_Kw_Default,
-		// Struct / block
+		NK_SLTokenKind_Kw_Else, ///< Mot-clé `else`.
+		NK_SLTokenKind_Kw_For, ///< Mot-clé `for`.
+		NK_SLTokenKind_Kw_While, ///< Mot-clé `while`.
+		NK_SLTokenKind_Kw_Do, ///< Mot-clé `do`.
+		NK_SLTokenKind_Kw_Break, ///< Mot-clé `break`.
+		NK_SLTokenKind_Kw_Continue, ///< Mot-clé `continue`.
+		NK_SLTokenKind_Kw_Return, ///< Mot-clé `return`.
+		NK_SLTokenKind_Kw_Discard, ///< Mot-clé `discard`.
+		NK_SLTokenKind_Kw_Switch, ///< Mot-clé `switch`.
+		NK_SLTokenKind_Kw_Case, ///< Mot-clé `case`.
+		NK_SLTokenKind_Kw_Default, ///< Mot-clé `default`.
+		/// @brief Struct / block
 		NK_SLTokenKind_Kw_Struct,
-		NK_SLTokenKind_Kw_Layout,
-		// Qualificateurs compute
+		NK_SLTokenKind_Kw_Layout, ///< Mot-clé `layout`.
+		/// @brief Qualificateurs compute
 		NK_SLTokenKind_Kw_Local_Size_X,
-		NK_SLTokenKind_Kw_Local_Size_Y,
-		NK_SLTokenKind_Kw_Local_Size_Z,
-		// Const
+		NK_SLTokenKind_Kw_Local_Size_Y, ///< Taille locale du groupe de calcul en y (local_size_y).
+		NK_SLTokenKind_Kw_Local_Size_Z, ///< Taille locale du groupe de calcul en z (local_size_z).
+		/// @brief Const
 		NK_SLTokenKind_Kw_Const,
-		NK_SLTokenKind_Kw_Invariant,
+		NK_SLTokenKind_Kw_Invariant, ///< Mot-clé `invariant`.
 		// Annotations NkSL (extensions au-delà de GLSL standard)
-		NK_SLTokenKind_At_Binding,		 // @binding(set=0, binding=1)
-		NK_SLTokenKind_At_Location,		 // @location(0)
-		NK_SLTokenKind_At_Push_Constant, // @push_constant
-		NK_SLTokenKind_At_Stage,		 // @stage(vertex)
-		NK_SLTokenKind_At_Entry,		 // @entry
-		NK_SLTokenKind_At_Builtin,		 // @builtin(position)
-		// Builtins
+		NK_SLTokenKind_At_Binding,		 ///< @binding(set=0, binding=1)
+		NK_SLTokenKind_At_Location,		 ///< @location(0)
+		NK_SLTokenKind_At_Push_Constant, ///< @push_constant
+		NK_SLTokenKind_At_Stage,		 ///< @stage(vertex)
+		NK_SLTokenKind_At_Entry,		 ///< @entry
+		NK_SLTokenKind_At_Builtin,		 ///< @builtin(position)
+		/// @brief Builtins
 		NK_SLTokenKind_Kw_Builtin_Position,
-		NK_SLTokenKind_Kw_Builtin_Fragcoord,
-		NK_SLTokenKind_Kw_Builtin_Fragdepth,
-		NK_SLTokenKind_Kw_Builtin_Vertexid,
-		NK_SLTokenKind_Kw_Builtin_Instanceid,
-		NK_SLTokenKind_Kw_Builtin_Frontfacing,
-		NK_SLTokenKind_Kw_Builtin_Localinvid,
-		NK_SLTokenKind_Kw_Builtin_Globalinvid,
-		NK_SLTokenKind_Kw_Builtin_Workinvid,
-		// Opérateurs
+		NK_SLTokenKind_Kw_Builtin_Fragcoord, ///< Variable intégrée `gl_FragCoord`.
+		NK_SLTokenKind_Kw_Builtin_Fragdepth, ///< Variable intégrée `gl_FragDepth`.
+		NK_SLTokenKind_Kw_Builtin_Vertexid, ///< Variable intégrée `gl_VertexID`.
+		NK_SLTokenKind_Kw_Builtin_Instanceid, ///< Variable intégrée `gl_InstanceID`.
+		NK_SLTokenKind_Kw_Builtin_Frontfacing, ///< Variable intégrée `gl_FrontFacing`.
+		NK_SLTokenKind_Kw_Builtin_Localinvid, ///< Variable intégrée `gl_LocalInvocationID`.
+		NK_SLTokenKind_Kw_Builtin_Globalinvid, ///< Variable intégrée `gl_GlobalInvocationID`.
+		NK_SLTokenKind_Kw_Builtin_Workinvid, ///< Variable intégrée `gl_WorkGroupID`.
+		/// @brief Opérateurs
 		NK_SLTokenKind_Op_Plus,
-		NK_SLTokenKind_Op_Minus,
-		NK_SLTokenKind_Op_Star,
-		NK_SLTokenKind_Op_Slash,
-		NK_SLTokenKind_Op_Percent,
-		NK_SLTokenKind_Op_And,
-		NK_SLTokenKind_Op_Or,
-		NK_SLTokenKind_Op_Xor,
-		NK_SLTokenKind_Op_Not,
-		NK_SLTokenKind_Op_Tilde,
-		NK_SLTokenKind_Op_Left_Shift,
-		NK_SLTokenKind_Op_Right_Shift,
-		NK_SLTokenKind_Op_Eq,
-		NK_SLTokenKind_Op_Neq,
-		NK_SLTokenKind_Op_Lt,
-		NK_SLTokenKind_Op_Gt,
-		NK_SLTokenKind_Op_Le,
-		NK_SLTokenKind_Op_Ge,
-		NK_SLTokenKind_Op_Land,
-		NK_SLTokenKind_Op_Lor,
-		NK_SLTokenKind_Op_Lnot,
-		NK_SLTokenKind_Op_Assign,
-		NK_SLTokenKind_Op_Plus_Assign,
-		NK_SLTokenKind_Op_Minus_Assign,
-		NK_SLTokenKind_Op_Star_Assign,
-		NK_SLTokenKind_Op_Slash_Assign,
-		NK_SLTokenKind_Op_And_Assign,
-		NK_SLTokenKind_Op_Or_Assign,
-		NK_SLTokenKind_Op_Xor_Assign,
-		NK_SLTokenKind_Op_Left_Shift_Assign,
-		NK_SLTokenKind_Op_Right_Shift_Assign,
-		NK_SLTokenKind_Op_Inc,
-		NK_SLTokenKind_Op_Dec,
-		NK_SLTokenKind_Op_Dot,
-		NK_SLTokenKind_Op_Comma,
-		NK_SLTokenKind_Op_Semicolon,
-		NK_SLTokenKind_Op_Colon,
-		NK_SLTokenKind_Op_Question,
-		// Délimiteurs
+		NK_SLTokenKind_Op_Minus, ///< Opérateur `-`.
+		NK_SLTokenKind_Op_Star, ///< Opérateur `*`.
+		NK_SLTokenKind_Op_Slash, ///< Opérateur `/`.
+		NK_SLTokenKind_Op_Percent, ///< Opérateur `%`.
+		NK_SLTokenKind_Op_And, ///< Opérateur `&`.
+		NK_SLTokenKind_Op_Or, ///< Opérateur `|`.
+		NK_SLTokenKind_Op_Xor, ///< Opérateur `^`.
+		NK_SLTokenKind_Op_Not, ///< Négation ; le lexeur ne le produit pas (`!` rend Op_Lnot).
+		NK_SLTokenKind_Op_Tilde, ///< Opérateur `~`.
+		NK_SLTokenKind_Op_Left_Shift, ///< Opérateur `<<`.
+		NK_SLTokenKind_Op_Right_Shift, ///< Opérateur `>>`.
+		NK_SLTokenKind_Op_Eq, ///< Opérateur `==`.
+		NK_SLTokenKind_Op_Neq, ///< Opérateur `!=`.
+		NK_SLTokenKind_Op_Lt, ///< Opérateur `<`.
+		NK_SLTokenKind_Op_Gt, ///< Opérateur `>`.
+		NK_SLTokenKind_Op_Le, ///< Opérateur `<=`.
+		NK_SLTokenKind_Op_Ge, ///< Opérateur `>=`.
+		NK_SLTokenKind_Op_Land, ///< Opérateur `&&`.
+		NK_SLTokenKind_Op_Lor, ///< Opérateur `||`.
+		NK_SLTokenKind_Op_Lnot, ///< Opérateur `!` (non logique).
+		NK_SLTokenKind_Op_Assign, ///< Opérateur `=`.
+		NK_SLTokenKind_Op_Plus_Assign, ///< Opérateur `+=`.
+		NK_SLTokenKind_Op_Minus_Assign, ///< Opérateur `-=`.
+		NK_SLTokenKind_Op_Star_Assign, ///< Opérateur `*=`.
+		NK_SLTokenKind_Op_Slash_Assign, ///< Opérateur `/=`.
+		NK_SLTokenKind_Op_And_Assign, ///< Opérateur `&=`.
+		NK_SLTokenKind_Op_Or_Assign, ///< Opérateur `|=`.
+		NK_SLTokenKind_Op_Xor_Assign, ///< Opérateur `^=`.
+		NK_SLTokenKind_Op_Left_Shift_Assign, ///< Opérateur `<<=`.
+		NK_SLTokenKind_Op_Right_Shift_Assign, ///< Opérateur `>>=`.
+		NK_SLTokenKind_Op_Inc, ///< Opérateur `++`.
+		NK_SLTokenKind_Op_Dec, ///< Opérateur `--`.
+		NK_SLTokenKind_Op_Dot, ///< Opérateur `.`.
+		NK_SLTokenKind_Op_Comma, ///< Opérateur `,`.
+		NK_SLTokenKind_Op_Semicolon, ///< Opérateur `;`.
+		NK_SLTokenKind_Op_Colon, ///< Opérateur `:`.
+		NK_SLTokenKind_Op_Question, ///< Opérateur `?`.
+		/// @brief Délimiteurs
 		NK_SLTokenKind_Left_Paren,
-		NK_SLTokenKind_Right_Paren,
-		NK_SLTokenKind_Left_Bracket,
-		NK_SLTokenKind_Right_Bracket,
-		NK_SLTokenKind_Left_Brace,
-		NK_SLTokenKind_Right_Brace,
-		NK_SLTokenKind_At,	 // @
-		NK_SLTokenKind_Hash, // #
-		// Spéciaux
+		NK_SLTokenKind_Right_Paren, ///< Délimiteur `)`.
+		NK_SLTokenKind_Left_Bracket, ///< Délimiteur `[`.
+		NK_SLTokenKind_Right_Bracket, ///< Délimiteur `]`.
+		NK_SLTokenKind_Left_Brace, ///< Délimiteur `{`.
+		NK_SLTokenKind_Right_Brace, ///< Délimiteur `}`.
+		NK_SLTokenKind_At,	 ///< @
+		NK_SLTokenKind_Hash, ///< #
+		/// @brief Spéciaux
 		NK_SLTokenKind_End_Of_File,
-		NK_SLTokenKind_Unknown,
+		NK_SLTokenKind_Unknown, ///< Jeton non reconnu.
 	};
 
 	/**
@@ -233,20 +233,20 @@ namespace nkentseu {
 	 * @ingroup NKSL
 	 */
 	struct NkSLToken {
-			NkSLTokenKind kind = NkSLTokenKind::NK_SLTokenKind_Unknown;
-			NkString text; // texte brut du token
-			uint32 line = 0;
-			uint32 column = 0;
+			NkSLTokenKind kind = NkSLTokenKind::NK_SLTokenKind_Unknown; ///< Nature du jeton.
+			NkString text; ///< texte brut du token
+			uint32 line = 0; ///< Ligne du jeton dans le texte source.
+			uint32 column = 0; ///< Colonne du jeton dans le texte source.
 
 			/**
 			 * @brief La valeur d'un littéral : intVal (entier signé), uintVal (suffixe u), floatVal (réel, simple
 			 *        ou double), boolVal (true ou false) ; sans objet pour les autres jetons.
 			 */
 			union {
-					int64 intVal = 0;
-					uint64 uintVal;
-					double floatVal;
-					bool boolVal;
+					int64 intVal = 0; ///< Valeur d'un littéral entier.
+					uint64 uintVal; ///< Valeur d'un littéral entier non signé.
+					double floatVal; ///< Valeur d'un littéral flottant.
+					bool boolVal; ///< Valeur d'un littéral booléen.
 			};
 	};
 

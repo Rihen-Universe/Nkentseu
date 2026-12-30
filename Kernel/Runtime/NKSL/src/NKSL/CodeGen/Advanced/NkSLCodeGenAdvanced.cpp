@@ -1,6 +1,6 @@
 /**
  * @file NkSLCodeGenAdvanced.cpp
- * @brief NkSLCodeGen_Advanced.cpp  — v3.0
+ * @brief NkSLCodeGen_Advanced.cpp : v3.0
  * @details CORRECTION BUG: SemanticFor() ne prend plus de static local.
  *          La signature est maintenant :
  *            NkString SemanticFor(NkSLVarDeclNode* v, NkSLStage stage, bool isInput, int autoIndex)
@@ -109,7 +109,7 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	// GenCall HLSL — override pour les fonctions de texture avancées
+	// GenCall HLSL : override pour les fonctions de texture avancées
 	// =============================================================================
 	NkString NkSLCodeGenHLSL::GenCall(NkSLCallNode *call) {
 		NkString name = call->calleeExpr ? GenExpr(call->calleeExpr) : call->callee;
@@ -260,7 +260,7 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	// GenCall MSL — override pour les fonctions avancées
+	// GenCall MSL : override pour les fonctions avancées
 	// =============================================================================
 	NkString NkSLCodeGen_MSL::GenCall(NkSLCallNode *call) {
 		NkString name = call->calleeExpr ? GenExpr(call->calleeExpr) : call->callee;

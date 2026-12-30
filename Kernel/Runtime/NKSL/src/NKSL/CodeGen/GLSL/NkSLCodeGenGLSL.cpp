@@ -53,7 +53,7 @@ namespace nkentseu {
 				return "vec4";
 			case NkSLBaseType::NK_SLBaseType_Double:
 				return "double";
-			case NkSLBaseType::NK_SLBaseType_Half: // FP16 natif (additif) —
+			case NkSLBaseType::NK_SLBaseType_Half: // FP16 natif (additif)
 												   // GL_EXT_shader_explicit_arithmetic_types_float16
 				return "float16_t";
 			// (13/11/2026, plan RTX etape 2) GL_EXT_ray_query (seules les cibles Vulkan / SPIR-V y arrivent)
@@ -874,7 +874,7 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	// LiteralToStr — implémentation partageable (utilisée par GenExpr)
+	// LiteralToStr : implémentation partageable (utilisée par GenExpr)
 	// =============================================================================
 	NkString NkSLCodeGenGLSL::LiteralToStr(NkSLLiteralNode *lit) {
 		char buf[64];
@@ -906,7 +906,7 @@ namespace nkentseu {
 		}
 	}
 
-	// NkSLBaseTypeName / NkSLTypeName — libres globaux déclarés dans NkSLCodeGen.h
+	// NkSLBaseTypeName / NkSLTypeName : libres globaux déclarés dans NkSLCodeGen.h
 	const char *NkSLBaseTypeName(NkSLBaseType t) {
 		switch (t) {
 			case NkSLBaseType::NK_SLBaseType_Void:
@@ -993,7 +993,7 @@ namespace nkentseu {
 				return "iimage2D";
 			case NkSLBaseType::NK_SLBaseType_Uimage_2D:
 				return "uimage2D";
-			case NkSLBaseType::NK_SLBaseType_Half: // FP16 natif (additif) —
+			case NkSLBaseType::NK_SLBaseType_Half: // FP16 natif (additif)
 												   // GL_EXT_shader_explicit_arithmetic_types_float16
 				return "float16_t";
 			case NkSLBaseType::NK_SLBaseType_Accel_Struct: // (13/11/2026, plan RTX etape 2)

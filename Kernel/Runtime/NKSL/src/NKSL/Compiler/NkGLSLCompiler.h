@@ -25,9 +25,9 @@ namespace nkentseu {
 	 * @ingroup NKSL
 	 */
 	struct NkGLSLCompileResult {
-			bool success = false;
-			NkVector<uint32> spirv;			// mots SPIR-V (vides si échec)
-			const char *errorLog = nullptr; // pointeur vers buffer statique interne
+			bool success = false; ///< Vrai si la compilation a réussi.
+			NkVector<uint32> spirv;			///< mots SPIR-V (vides si échec)
+			const char *errorLog = nullptr; ///< pointeur vers buffer statique interne
 	};
 
 	/**

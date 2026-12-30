@@ -2,7 +2,7 @@
  * @file NkSLCompiler.cpp
  * @brief v4.0
  * @details CORRECTIONS v4.0 :
- *          1. Cache O(1) — NkUnorderedMap<uint64, NkSLCacheEntry> au lieu de NkVector
+ *          1. Cache O(1) : NkUnorderedMap<uint64, NkSLCacheEntry> au lieu de NkVector
  *          2. glslang::InitializeProcess() protégé par std::call_once (thread-safe)
  *          3. HashSource() inclut glslVulkanVersion + hlslShaderModelDX11/DX12
  *          4. Dispatch Compile() vers NK_SLTarget_GLSL_Vulkan, NK_SLTarget_HLSL_DX11, NK_SLTarget_HLSL_DX12
@@ -105,7 +105,7 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	// NkSLCache — CORRECTION : NkUnorderedMap → recherche O(1)
+	// NkSLCache : CORRECTION : NkUnorderedMap → recherche O(1)
 	// =============================================================================
 	NkSLCache::NkSLCache(const NkString &cacheDir) : mCacheDir(cacheDir) {
 		if (!cacheDir.Empty())
@@ -265,7 +265,7 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	// Compile — point d'entrée principal
+	// Compile : point d'entrée principal
 	// =============================================================================
 	NkSLCompileResult NkSLCompiler::Compile(const NkString &source, NkSLStage stage, NkSLTarget target,
 											const NkSLCompileOptions &opts, const NkString &filename) {
@@ -310,7 +310,7 @@ namespace nkentseu {
 			res.errors = parser.GetErrors();
 			res.target = target;
 			res.stage = stage;
-			// « fichier:ligne:colonne: message » — la colonne vaut 0 quand elle est
+			// « fichier:ligne:colonne: message » : la colonne vaut 0 quand elle est
 			// inconnue (erreur rattachée à un nœud déjà construit) ; on l'omet
 			// alors plutôt que d'afficher une position fausse.
 			for (auto &e : res.errors) {
@@ -373,7 +373,7 @@ namespace nkentseu {
 				if (!res.success) {
 					// ⚠ ON GARDE LE TEXTE POUR LE DIAGNOSTIC, JAMAIS LE VERDICT.
 					//
-					// Ce repli rendait `res = glslRes` — donc `success = true` — sur un shader
+					// Ce repli rendait `res = glslRes` : donc `success = true`, sur un shader
 					// que glslang venait de REFUSER. Mesure le 2026-08-22 : un appel a une
 					// fonction jamais declaree ressortait en `success=1`, et les deux cas ne se
 					// distinguaient que par les quatre premiers octets (`#ver` contre le magique
@@ -877,10 +877,10 @@ namespace nkentseu {
 						} else {
 							if (errors)
 								errors->PushBack({line, 0, "", "#include not found: " + fname, false});
-							// On continue — erreur non fatale
+							// On continue : erreur non fatale
 						}
 					} else {
-						// Inclusion déjà faite — on ignore silencieusement
+						// Inclusion déjà faite : on ignore silencieusement
 						result += "// (already included: " + fname + ")\n";
 					}
 				} else if (directive == "pragma") {
@@ -895,12 +895,12 @@ namespace nkentseu {
 						trimmed = trimmed.SubStr(1);
 					if (trimmed.StartsWith("once")) {
 						// Signaler au caller qu'on a trouvé #pragma once
-						// (géré via includedFiles — on ne fait rien de plus)
+						// (géré via includedFiles : on ne fait rien de plus)
 					} else {
 						result += "#pragma" + rest;
 					}
 				} else if (directive == "version" || directive == "extension") {
-					// Ignoré — on génère nous-même l'en-tête
+					// Ignoré : on génère nous-même l'en-tête
 					while (*p && *p != '\n')
 						p++;
 				} else {
@@ -1193,7 +1193,7 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	// NkSLShaderLibrary — CORRECTION : mutex sur les accès lecture
+	// NkSLShaderLibrary : CORRECTION : mutex sur les accès lecture
 	// =============================================================================
 	NkSLShaderLibrary::NkSLShaderLibrary(NkSLCompiler *compiler, const NkString &baseDir)
 		: mCompiler(compiler), mBaseDir(baseDir) {

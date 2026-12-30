@@ -70,7 +70,7 @@ namespace nkentseu {
 			case NkSLBaseType::NK_SLBaseType_Sampler_Cube:
 				return "const NkSWTextureCube*";
 			// FP16 natif (additif) : pas de type half en C++ standard côté rasterizer
-			// logiciel — calculé en float32 (comme NK_SLBaseType_Double côté MSL). Backend non
+			// logiciel : calculé en float32 (comme NK_SLBaseType_Double côté MSL). Backend non
 			// couvert par la validation de cette passe (hors des 5 cibles GPU visées).
 			case NkSLBaseType::NK_SLBaseType_Half:
 				return "float32";
@@ -94,7 +94,7 @@ namespace nkentseu {
 	}
 
 	NkString NkSLCodeGenCPP::IntrinsicToCPP(const NkString &name) {
-		// FP16 natif (additif) : pas de type `half` en C++ standard — le rasterizer
+		// FP16 natif (additif) : pas de type `half` en C++ standard, le rasterizer
 		// logiciel calcule tout en float32 (cf BaseTypeToCPP). Backend non couvert
 		// par la validation de cette passe (hors des 5 cibles GPU visées).
 		if (name == "half")
@@ -227,7 +227,7 @@ namespace nkentseu {
 	}
 
 	void NkSLCodeGenCPP::GenProgram(NkSLProgramNode *prog) {
-		// Taille de workgroup compute (depuis l'AST) — informatif côté software.
+		// Taille de workgroup compute (depuis l'AST) : informatif côté software.
 		mLocalSizeX = prog->localSizeX;
 		mLocalSizeY = prog->localSizeY;
 		mLocalSizeZ = prog->localSizeZ;

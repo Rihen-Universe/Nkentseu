@@ -58,18 +58,18 @@ namespace nkentseu {
 	 * neuf).
 	 */
 	enum class NkSLTarget : uint32 {
-		NK_SLTarget_GLSL,			 // OpenGL 4.30+      (bindings aplatis)
-		NK_SLTarget_GLSL_Vulkan,	 // Vulkan GLSL 4.50+ (layout set+binding)    ← NOUVEAU
-		NK_SLTarget_SPIRV,			 // Vulkan SPIR-V binaire
-		NK_SLTarget_HLSL_DX11,		 // DirectX 11  SM5   (fxc, register classiques)
-		NK_SLTarget_HLSL_DX12,		 // DirectX 12  SM6+  (dxc, space N, wave ops)  ← NOUVEAU
-		NK_SLTarget_MSL,			 // Metal 2.0+        (génération native AST)
-		NK_SLTarget_MSL_SPIRV_Cross, // Metal via SPIRV-Cross
-		NK_SLTarget_Cplusplus,		 // Software rasterizer (C++ généré)
-		NK_SLTarget_Bytecode,		 // Software rasterizer (bytecode NkSL exécuté par NkSLVM) ← NOUVEAU
-		NK_SLTarget_Count,
+		NK_SLTarget_GLSL,			 ///< OpenGL 4.30+      (bindings aplatis)
+		NK_SLTarget_GLSL_Vulkan,	 ///< Vulkan GLSL 4.50+ (layout set+binding)    ← NOUVEAU
+		NK_SLTarget_SPIRV,			 ///< Vulkan SPIR-V binaire
+		NK_SLTarget_HLSL_DX11,		 ///< DirectX 11  SM5   (fxc, register classiques)
+		NK_SLTarget_HLSL_DX12,		 ///< DirectX 12  SM6+  (dxc, space N, wave ops)  ← NOUVEAU
+		NK_SLTarget_MSL,			 ///< Metal 2.0+        (génération native AST)
+		NK_SLTarget_MSL_SPIRV_Cross, ///< Metal via SPIRV-Cross
+		NK_SLTarget_Cplusplus,		 ///< Software rasterizer (C++ généré)
+		NK_SLTarget_Bytecode,		 ///< Software rasterizer (bytecode NkSL exécuté par NkSLVM) ← NOUVEAU
+		NK_SLTarget_Count, ///< Nombre de cibles ; ce n'en est pas une.
 
-		// Alias de rétrocompatibilité (ne pas utiliser dans le nouveau code)
+		/// @brief Alias de rétrocompatibilité (ne pas utiliser dans le nouveau code)
 		NK_SLTarget_HLSL = NK_SLTarget_HLSL_DX11,
 	};
 
@@ -145,9 +145,9 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	// Stage de shader — enum CANONIQUE et UNIQUE (bitmask).
+	// Stage de shader : enum CANONIQUE et UNIQUE (bitmask).
 	// Unifie les anciens NkSLStage (séquentiel) et NkShaderStage (RHI). NKRHI en
-	// porte le nom historique via `using NkShaderStage = NkSLStage;` (NkTypes.h) —
+	// porte le nom historique via `using NkShaderStage = NkSLStage;` (NkTypes.h)
 	// pas de duplication, pas de couplage inverse (NKRHI dépend de NKSL).
 	// =============================================================================
 	/**
@@ -157,17 +157,18 @@ namespace nkentseu {
 	 * @note Énumération unique : NKRHI la nomme NkShaderStage (using, dans NkTypes.h), sans copie.
 	 */
 	enum class NkSLStage : uint32 {
-		NK_SLStage_Vertex = 1 << 0,
-		NK_SLStage_Fragment = 1 << 1, // Pixel
-		NK_SLStage_Geometry = 1 << 2,
-		NK_SLStage_Tess_Ctrl = 1 << 3,
-		NK_SLStage_Tess_Control = NK_SLStage_Tess_Ctrl, // alias (compat ancien NkSLStage)
-		NK_SLStage_Tess_Eval = 1 << 4,
-		NK_SLStage_Compute = 1 << 5,
-		NK_SLStage_Mesh = 1 << 6, // Mesh shaders (DX12/Vulkan 1.2+/Metal 3)
-		NK_SLStage_Task = 1 << 7, // Amplification / Task
-		NK_SLStage_All_Graphics =
+		NK_SLStage_Vertex = 1 << 0, ///< Étage des sommets.
+		NK_SLStage_Fragment = 1 << 1, ///< Pixel
+		NK_SLStage_Geometry = 1 << 2, ///< Étage de géométrie.
+		NK_SLStage_Tess_Ctrl = 1 << 3, ///< Étage de contrôle de la tessellation.
+		NK_SLStage_Tess_Control = NK_SLStage_Tess_Ctrl, ///< alias (compat ancien NkSLStage)
+		NK_SLStage_Tess_Eval = 1 << 4, ///< Étage d'évaluation de la tessellation.
+		NK_SLStage_Compute = 1 << 5, ///< Étage de calcul.
+		NK_SLStage_Mesh = 1 << 6, ///< Mesh shaders (DX12/Vulkan 1.2+/Metal 3)
+		NK_SLStage_Task = 1 << 7, ///< Amplification / Task
+		NK_SLStage_All_Graphics = ///< Tous les étages graphiques.
 			NK_SLStage_Vertex | NK_SLStage_Fragment | NK_SLStage_Geometry | NK_SLStage_Tess_Ctrl | NK_SLStage_Tess_Eval,
+		/// @brief Tous les étages.
 		NK_SLStage_All = NK_SLStage_All_Graphics | NK_SLStage_Compute | NK_SLStage_Mesh | NK_SLStage_Task
 	};
 
@@ -308,91 +309,93 @@ namespace nkentseu {
 	 * @ingroup NKSL
 	 */
 	enum class NkSLBaseType : uint32 {
-		NK_SLBaseType_Void,
-		NK_SLBaseType_Bool,
-		NK_SLBaseType_Int,
-		NK_SLBaseType_Ivec2,
-		NK_SLBaseType_Ivec3,
-		NK_SLBaseType_Ivec4,
-		NK_SLBaseType_Uint,
-		NK_SLBaseType_Uvec2,
-		NK_SLBaseType_Uvec3,
-		NK_SLBaseType_Uvec4,
-		NK_SLBaseType_Float,
-		NK_SLBaseType_Vec2,
-		NK_SLBaseType_Vec3,
-		NK_SLBaseType_Vec4,
-		NK_SLBaseType_Double,
-		NK_SLBaseType_Dvec2,
-		NK_SLBaseType_Dvec3,
-		NK_SLBaseType_Dvec4,
-		NK_SLBaseType_Mat2,
-		NK_SLBaseType_Mat3,
-		NK_SLBaseType_Mat4,
-		NK_SLBaseType_Mat2x3,
-		NK_SLBaseType_Mat2x4,
-		NK_SLBaseType_Mat3x2,
-		NK_SLBaseType_Mat3x4,
-		NK_SLBaseType_Mat4x2,
-		NK_SLBaseType_Mat4x3,
-		NK_SLBaseType_Dmat2,
-		NK_SLBaseType_Dmat3,
-		NK_SLBaseType_Dmat4,
-		// Samplers
+		NK_SLBaseType_Void, ///< Type void.
+		NK_SLBaseType_Bool, ///< Type `bool`.
+		NK_SLBaseType_Int, ///< Type `int`.
+		NK_SLBaseType_Ivec2, ///< Type `ivec2`.
+		NK_SLBaseType_Ivec3, ///< Type `ivec3`.
+		NK_SLBaseType_Ivec4, ///< Type `ivec4`.
+		NK_SLBaseType_Uint, ///< Type `uint`.
+		NK_SLBaseType_Uvec2, ///< Type `uvec2`.
+		NK_SLBaseType_Uvec3, ///< Type `uvec3`.
+		NK_SLBaseType_Uvec4, ///< Type `uvec4`.
+		NK_SLBaseType_Float, ///< Type `float`.
+		NK_SLBaseType_Vec2, ///< Type `vec2`.
+		NK_SLBaseType_Vec3, ///< Type `vec3`.
+		NK_SLBaseType_Vec4, ///< Type `vec4`.
+		NK_SLBaseType_Double, ///< Type `double`.
+		NK_SLBaseType_Dvec2, ///< Type `dvec2`.
+		NK_SLBaseType_Dvec3, ///< Type `dvec3`.
+		NK_SLBaseType_Dvec4, ///< Type `dvec4`.
+		NK_SLBaseType_Mat2, ///< Type `mat2`.
+		NK_SLBaseType_Mat3, ///< Type `mat3`.
+		NK_SLBaseType_Mat4, ///< Type `mat4`.
+		NK_SLBaseType_Mat2x3, ///< Type `mat2x3`.
+		NK_SLBaseType_Mat2x4, ///< Type `mat2x4`.
+		NK_SLBaseType_Mat3x2, ///< Type `mat3x2`.
+		NK_SLBaseType_Mat3x4, ///< Type `mat3x4`.
+		NK_SLBaseType_Mat4x2, ///< Type `mat4x2`.
+		NK_SLBaseType_Mat4x3, ///< Type `mat4x3`.
+		NK_SLBaseType_Dmat2, ///< Type `dmat2`.
+		NK_SLBaseType_Dmat3, ///< Type `dmat3`.
+		NK_SLBaseType_Dmat4, ///< Type `dmat4`.
+		/// @brief Samplers
 		NK_SLBaseType_Sampler_2D,
-		NK_SLBaseType_Sampler_2D_Shadow,
-		NK_SLBaseType_Sampler_2D_Array,
-		NK_SLBaseType_Sampler_2D_Array_Shadow,
-		NK_SLBaseType_Sampler_Cube,
-		NK_SLBaseType_Sampler_Cube_Shadow,
-		NK_SLBaseType_Sampler_3D,
-		NK_SLBaseType_Isampler_2D,
-		NK_SLBaseType_Usampler_2D,
-		// --- Samplers additionnels (toutes dimensionalites). DOIVENT rester
-		//     contigus avec les precedents : NkSLTypeIsSampler() teste une plage.
+		NK_SLBaseType_Sampler_2D_Shadow, ///< Type `sampler2DShadow`.
+		NK_SLBaseType_Sampler_2D_Array, ///< Type `sampler2DArray`.
+		NK_SLBaseType_Sampler_2D_Array_Shadow, ///< Type `sampler2DArrayShadow`.
+		NK_SLBaseType_Sampler_Cube, ///< Type `samplerCube`.
+		NK_SLBaseType_Sampler_Cube_Shadow, ///< Type `samplerCubeShadow`.
+		NK_SLBaseType_Sampler_3D, ///< Type `sampler3D`.
+		NK_SLBaseType_Isampler_2D, ///< Type `isampler2D`.
+		NK_SLBaseType_Usampler_2D, ///< Type `usampler2D`.
+		/// @brief --- Samplers additionnels (toutes dimensionalites). DOIVENT rester
+		///     contigus avec les precedents : NkSLTypeIsSampler() teste une plage.
 		NK_SLBaseType_Sampler_1D,
-		NK_SLBaseType_Sampler_1D_Array,
-		NK_SLBaseType_Sampler_Cube_Array,
-		NK_SLBaseType_Sampler_Cube_Array_Shadow,
-		NK_SLBaseType_Sampler_2_Dms,
-		NK_SLBaseType_Isampler_1D,
-		NK_SLBaseType_Usampler_1D,
-		NK_SLBaseType_Isampler_3D,
-		NK_SLBaseType_Usampler_3D,
-		NK_SLBaseType_Isampler_Cube,
-		NK_SLBaseType_Usampler_Cube,
-		NK_SLBaseType_Isampler_2D_Array,
-		NK_SLBaseType_Usampler_2D_Array,
-		NK_SLBaseType_Isampler_Cube_Array,
+		NK_SLBaseType_Sampler_1D_Array, ///< Type `sampler1DArray`.
+		NK_SLBaseType_Sampler_Cube_Array, ///< Type `samplerCubeArray`.
+		NK_SLBaseType_Sampler_Cube_Array_Shadow, ///< Type `samplerCubeArrayShadow`.
+		NK_SLBaseType_Sampler_2_Dms, ///< Type `sampler2DMS`.
+		NK_SLBaseType_Isampler_1D, ///< Type `isampler1D`.
+		NK_SLBaseType_Usampler_1D, ///< Type `usampler1D`.
+		NK_SLBaseType_Isampler_3D, ///< Type `isampler3D`.
+		NK_SLBaseType_Usampler_3D, ///< Type `usampler3D`.
+		NK_SLBaseType_Isampler_Cube, ///< Type `isamplerCube`.
+		NK_SLBaseType_Usampler_Cube, ///< Type `usamplerCube`.
+		NK_SLBaseType_Isampler_2D_Array, ///< Type `isampler2DArray`.
+		NK_SLBaseType_Usampler_2D_Array, ///< Type `usampler2DArray`.
+		NK_SLBaseType_Isampler_Cube_Array, ///< Type `isamplerCubeArray`.
+		/// @brief Type `usamplerCubeArray`.
 		NK_SLBaseType_Usampler_Cube_Array, // <- dernier sampler
-		// Storage images (DOIVENT rester contigus : NkSLTypeIsImage() teste une plage)
+		/// @brief Storage images (DOIVENT rester contigus : NkSLTypeIsImage() teste une plage)
 		NK_SLBaseType_Image_2D,
-		NK_SLBaseType_Iimage_2D,
-		NK_SLBaseType_Uimage_2D,
-		NK_SLBaseType_Image_1D,
-		NK_SLBaseType_Iimage_1D,
-		NK_SLBaseType_Uimage_1D,
-		NK_SLBaseType_Image_3D,
-		NK_SLBaseType_Iimage_3D,
-		NK_SLBaseType_Uimage_3D,
-		NK_SLBaseType_Image_Cube,
-		NK_SLBaseType_Iimage_Cube,
-		NK_SLBaseType_Uimage_Cube,
-		NK_SLBaseType_Image_2D_Array,
-		NK_SLBaseType_Iimage_2D_Array,
+		NK_SLBaseType_Iimage_2D, ///< Type `iimage2D`.
+		NK_SLBaseType_Uimage_2D, ///< Type `uimage2D`.
+		NK_SLBaseType_Image_1D, ///< Type `image1D`.
+		NK_SLBaseType_Iimage_1D, ///< Type `iimage1D`.
+		NK_SLBaseType_Uimage_1D, ///< Type `uimage1D`.
+		NK_SLBaseType_Image_3D, ///< Type `image3D`.
+		NK_SLBaseType_Iimage_3D, ///< Type `iimage3D`.
+		NK_SLBaseType_Uimage_3D, ///< Type `uimage3D`.
+		NK_SLBaseType_Image_Cube, ///< Type `imageCube`.
+		NK_SLBaseType_Iimage_Cube, ///< Type `iimageCube`.
+		NK_SLBaseType_Uimage_Cube, ///< Type `uimageCube`.
+		NK_SLBaseType_Image_2D_Array, ///< Type `image2DArray`.
+		NK_SLBaseType_Iimage_2D_Array, ///< Type `iimage2DArray`.
+		/// @brief Type `uimage2DArray`.
 		NK_SLBaseType_Uimage_2D_Array, // <- derniere image
 		// Vulkan specifics
-		NK_SLBaseType_Subpass_Input,	// subpassInput (Vulkan input attachment)
-		NK_SLBaseType_Subpass_Input_MS, // subpassInputMS (multisampled)
-		// Struct / Array
+		NK_SLBaseType_Subpass_Input,	///< subpassInput (Vulkan input attachment)
+		NK_SLBaseType_Subpass_Input_MS, ///< subpassInputMS (multisampled)
+		/// @brief Struct / Array
 		NK_SLBaseType_Struct,
-		NK_SLBaseType_Array,
-		NK_SLBaseType_Unknown,
+		NK_SLBaseType_Array, ///< Tableau.
+		NK_SLBaseType_Unknown, ///< Type inconnu ou non résolu.
 		// =====================================================================
-		// FP16 natif (2026-07-25) — AJOUT PUREMENT ADDITIF.
+		// FP16 natif (2026-07-25) : AJOUT PUREMENT ADDITIF.
 		// Placé en tout dernier (après NK_SLBaseType_Unknown) pour ne DÉCALER AUCUNE valeur
 		// numérique existante de cet enum (les checks par plage ailleurs dans le
-		// codebase — IsScalar/IsVector/IsMatrix/NkSLTypeIsSampler/NkSLTypeIsImage —
+		// codebase : IsScalar/IsVector/IsMatrix/NkSLTypeIsSampler/NkSLTypeIsImage
 		// comparent des bornes explicites (ex. <= NK_SLBaseType_Double, <= NK_SLBaseType_Dvec4) : les
 		// décaler aurait pu inclure/exclure silencieusement d'autres types.
 		// NK_SLBaseType_Half est donc traité par des `case` explicites partout où c'est
@@ -403,15 +406,15 @@ namespace nkentseu {
 		// glslang, automatique depuis le texte GLSL-Vulkan), HLSL → half natif,
 		// MSL → half natif. Taille 2 octets (voir NkSLBaseTypeSize).
 		// =====================================================================
-		NK_SLBaseType_Half,
+		NK_SLBaseType_Half, ///< Flottant de 16 bits (2 octets).
 		// =====================================================================
 		// (13/11/2026, plan RTX etape 2) LE LANCER DE RAYONS EN LIGNE -- additif, en tout dernier (aucune valeur ne
 		// bouge) : `accelerationStructure` (une TLAS liee comme une ressource, @binding) et `rayQuery` (une requete
 		// locale, opaque). GLSL Vulkan et SPIR-V seulement (GL_EXT_ray_query, SPIR-V 1.4) ; les autres cibles les
 		// refusent avec un message clair (NkSLCompiler).
 		// =====================================================================
-		NK_SLBaseType_Accel_Struct,
-		NK_SLBaseType_Ray_Query
+		NK_SLBaseType_Accel_Struct, ///< Structure d'accélération (accelerationStructure), liée comme une ressource.
+		NK_SLBaseType_Ray_Query ///< Type `rayQuery`.
 	};
 
 	/**
@@ -467,16 +470,16 @@ namespace nkentseu {
 	 * @ingroup NKSL
 	 */
 	enum class NkSLStorageQual : uint32 {
-		NK_SLStorageQual_None,
-		NK_SLStorageQual_In,
-		NK_SLStorageQual_Out,
-		NK_SLStorageQual_Inout,
-		NK_SLStorageQual_Uniform,
-		NK_SLStorageQual_Buffer,
-		NK_SLStorageQual_Push_Constant,
-		NK_SLStorageQual_Shared,
-		NK_SLStorageQual_Workgroup,
-		NK_SLStorageQual_Input_Attachment, // Vulkan subpassInput
+		NK_SLStorageQual_None, ///< Aucun qualificatif.
+		NK_SLStorageQual_In, ///< Qualificatif `in`.
+		NK_SLStorageQual_Out, ///< Qualificatif `out`.
+		NK_SLStorageQual_Inout, ///< Qualificatif `inout`.
+		NK_SLStorageQual_Uniform, ///< Qualificatif `uniform`.
+		NK_SLStorageQual_Buffer, ///< Qualificatif `buffer`.
+		NK_SLStorageQual_Push_Constant, ///< Qualificatif `push_constant`.
+		NK_SLStorageQual_Shared, ///< Qualificatif `shared`.
+		NK_SLStorageQual_Workgroup, ///< Qualificatif `workgroup`.
+		NK_SLStorageQual_Input_Attachment, ///< Vulkan subpassInput
 	};
 
 	/**
@@ -485,9 +488,9 @@ namespace nkentseu {
 	 * @ingroup NKSL
 	 */
 	enum class NkSLInterpolation : uint32 {
-		NK_SLInterpolation_Smooth,
-		NK_SLInterpolation_Flat,
-		NK_SLInterpolation_Noperspective,
+		NK_SLInterpolation_Smooth, ///< Interpolation en perspective.
+		NK_SLInterpolation_Flat, ///< Sans interpolation.
+		NK_SLInterpolation_Noperspective, ///< Interpolation linéaire à l'écran.
 	};
 
 	/**
@@ -496,10 +499,10 @@ namespace nkentseu {
 	 * @ingroup NKSL
 	 */
 	enum class NkSLPrecision : uint32 {
-		NK_SLPrecision_None,
-		NK_SLPrecision_Lowp,
-		NK_SLPrecision_Mediump,
-		NK_SLPrecision_Highp
+		NK_SLPrecision_None, ///< Précision non précisée.
+		NK_SLPrecision_Lowp, ///< Précision basse.
+		NK_SLPrecision_Mediump, ///< Précision moyenne.
+		NK_SLPrecision_Highp ///< Précision haute.
 	};
 
 	// =============================================================================
@@ -511,13 +514,13 @@ namespace nkentseu {
 	 * @ingroup NKSL
 	 */
 	struct NkSLBinding {
-			int32 set = 0;
-			int32 binding = -1;
-			int32 location = -1;
-			int32 offset = -1;
-			int32 inputAttachment = -1; // subpass input index (Vulkan)
-			// Format d'une storage image : "r32f", "rgba8", "rgba16f", "rgba32f"...
-			// Vide si non applicable. Requis pour les images en écriture (GLSL).
+			int32 set = 0; ///< Jeu de descripteurs.
+			int32 binding = -1; ///< Numéro de liaison (-1 : non précisé).
+			int32 location = -1; ///< Emplacement (-1 : non précisé).
+			int32 offset = -1; ///< Décalage en octets (-1 : non précisé).
+			int32 inputAttachment = -1; ///< subpass input index (Vulkan)
+			/// @brief Format d'une storage image : "r32f", "rgba8", "rgba16f", "rgba32f"...
+			/// Vide si non applicable. Requis pour les images en écriture (GLSL).
 			NkString imageFormat;
 
 			/**
@@ -576,11 +579,11 @@ namespace nkentseu {
 	 * @note Sert aussi aux avertissements (isFatal = false).
 	 */
 	struct NkSLCompileError {
-			uint32 line = 0;
-			uint32 column = 0;
-			NkString file;
-			NkString message;
-			bool isFatal = true;
+			uint32 line = 0; ///< Ligne de l'erreur.
+			uint32 column = 0; ///< Colonne de l'erreur.
+			NkString file; ///< Fichier de l'erreur.
+			NkString message; ///< Message.
+			bool isFatal = true; ///< Vrai : l'erreur arrête la compilation.
 	};
 
 	/**
@@ -589,13 +592,13 @@ namespace nkentseu {
 	 * @ingroup NKSL
 	 */
 	struct NkSLCompileResult {
-			bool success = false;
-			NkVector<uint8> bytecode;
-			NkString source;
-			NkVector<NkSLCompileError> errors;
-			NkVector<NkSLCompileError> warnings;
-			NkSLTarget target = NkSLTarget::NK_SLTarget_GLSL;
-			NkSLStage stage = NkSLStage::NK_SLStage_Vertex;
+			bool success = false; ///< Vrai si la compilation a réussi.
+			NkVector<uint8> bytecode; ///< Résultat binaire, pour les cibles qui en produisent un.
+			NkString source; ///< Résultat en texte, pour les cibles qui en produisent un.
+			NkVector<NkSLCompileError> errors; ///< Erreurs.
+			NkVector<NkSLCompileError> warnings; ///< Avertissements.
+			NkSLTarget target = NkSLTarget::NK_SLTarget_GLSL; ///< Cible compilée.
+			NkSLStage stage = NkSLStage::NK_SLStage_Vertex; ///< Étage compilé.
 
 			/**
 			 * @fn IsText
@@ -649,64 +652,65 @@ namespace nkentseu {
 	 */
 	struct NkSLCompileOptions {
 			// Versions
-			uint32 glslVersion = 430;		// OpenGL : #version 430 core
-			uint32 glslVulkanVersion = 450; // Vulkan : #version 450
-			uint32 vulkanVersion = 100;		// spv 1.0
-			// (10/11/2026, plan RTX etape 0) LA VERSION SPIR-V, choisie PAR NUANCEUR : 100 = 1.0 (le
-			// defaut, inchange pour tous), 103 / 104 / 105 / 106. 104 est celle de rayQuery
-			// (GL_EXT_ray_query). Lue par NkSLCompiler::GLSLtoSPIRVGlslang ; le client Vulkan suit
-			// (1.0 pour 1.0, 1.1 pour 1.3 et 1.4, 1.2 pour 1.5, 1.3 pour 1.6).
+			uint32 glslVersion = 430;		///< OpenGL : #version 430 core
+			uint32 glslVulkanVersion = 450; ///< Vulkan : #version 450
+			uint32 vulkanVersion = 100;		///< spv 1.0
+			/// @brief (10/11/2026, plan RTX etape 0) LA VERSION SPIR-V, choisie PAR NUANCEUR : 100 = 1.0 (le
+			/// defaut, inchange pour tous), 103 / 104 / 105 / 106. 104 est celle de rayQuery
+			/// (GL_EXT_ray_query). Lue par NkSLCompiler::GLSLtoSPIRVGlslang ; le client Vulkan suit
+			/// (1.0 pour 1.0, 1.1 pour 1.3 et 1.4, 1.2 pour 1.5, 1.3 pour 1.6).
 			uint32 spirvVersion = 100;
-			bool glslEs = false;
+			bool glslEs = false; ///< Vrai : GLSL ES.
 
-			// HLSL shader models (valeur ×10 : 50=SM5.0, 60=SM6.0, 66=SM6.6)
+			/// @brief HLSL shader models (valeur ×10 : 50=SM5.0, 60=SM6.0, 66=SM6.6)
 			uint32 hlslShaderModelDX11 = 50;
-			uint32 hlslShaderModelDX12 = 60;
+			uint32 hlslShaderModelDX12 = 60; ///< Modèle de shader visé pour DirectX 12 (60 : 6.0).
 
-			// MSL version (valeur ×100 : 200=MSL 2.0, 300=MSL 3.0)
+			/// @brief MSL version (valeur ×100 : 200=MSL 2.0, 300=MSL 3.0)
 			uint32 mslVersion = 200;
 
-			// Comportement
+			/// @brief Comportement
 			bool debugInfo = false;
-			bool optimize = true;
-			bool strictMode = true;
-			bool flipUVY = false;
-			bool invertDepth = false;
-			// GL : injecte `gl_Position.y = -gl_Position.y;` en fin de main() vertex
-			// (NDC Vulkan Y-bas → OpenGL Y-haut). Équivalent du flip_vert_y de SPIRV-Cross.
-			// Activé par le consommateur quand la source est en convention Vulkan (NKRenderer).
+			bool optimize = true; ///< Vrai : optimiser.
+			bool strictMode = true; ///< Vrai : mode strict.
+			bool flipUVY = false; ///< Vrai : retourner la coordonnée v des textures.
+			bool invertDepth = false; ///< Vrai : inverser la profondeur.
+			/// @brief GL : injecte `gl_Position.y = -gl_Position.y;` en fin de main() vertex
+			/// (NDC Vulkan Y-bas → OpenGL Y-haut). Équivalent du flip_vert_y de SPIRV-Cross.
+			/// Activé par le consommateur quand la source est en convention Vulkan (NKRenderer).
 			bool glFlipYPosition = false;
-			// Desactive TOUT flip/negate Y automatique du vertex (GL flip ci-dessus
-			// ET negate Y des generateurs HLSL) : pour les VS qui rendent dans une
-			// cible NON presentee (atlas d'ombre...) avec des varyings — le
-			// heuristique inputs+varyings les classerait a tort. Active par le
-			// consommateur via le pragma commentaire « @gl-no-flip-y » (NKRenderer).
+			/// @brief Desactive TOUT flip/negate Y automatique du vertex (GL flip ci-dessus
+			/// ET negate Y des generateurs HLSL) : pour les VS qui rendent dans une
+			/// cible NON presentee (atlas d'ombre...) avec des varyings : le
+			/// heuristique inputs+varyings les classerait a tort. Active par le
+			/// consommateur via le pragma commentaire « @gl-no-flip-y » (NKRenderer).
 			bool disableAutoYFlip = false;
-			// (18/11/2026) Force le flip GL ci-dessus meme pour un VS « push constants sans UBO », que le heuristique
-			// prend pour du 2D pur (matrice ortho en convention GL) : pour un VS de GEOMETRIE en convention Vulkan qui
-			// n'a que des constantes poussees (motion.vert.nksl). Active par le pragma commentaire « @gl-flip-y ».
+			/// @brief (18/11/2026) Force le flip GL ci-dessus meme pour un VS « push constants sans UBO », que le
+			///        heuristique
+			/// prend pour du 2D pur (matrice ortho en convention GL) : pour un VS de GEOMETRIE en convention Vulkan qui
+			/// n'a que des constantes poussees (motion.vert.nksl). Active par le pragma commentaire « @gl-flip-y ».
 			bool glForceFlipYPosition = false;
-			// NK_SLTarget_GLSL : ne pas émettre layout(set=) — aplatir vers layout(binding=)
+			/// @brief NK_SLTarget_GLSL : ne pas émettre layout(set=), aplatir vers layout(binding=)
 			bool flattenGLSLBindings = true;
-			bool preferSpirvCrossForMSL = true;
+			bool preferSpirvCrossForMSL = true; ///< Vrai : préférer SPIRV-Cross pour produire le MSL.
 
 			// DX12 spécifique
-			bool dx12InlineRootSignature = false; // émet [RootSignature(...)]
-			uint32 dx12DefaultSpace = 0;		  // numéro de space par défaut
-			bool dx12BindlessHeap = false;		  // SM6.6 ResourceDescriptorHeap
+			bool dx12InlineRootSignature = false; ///< émet [RootSignature(...)]
+			uint32 dx12DefaultSpace = 0;		  ///< numéro de space par défaut
+			bool dx12BindlessHeap = false;		  ///< SM6.6 ResourceDescriptorHeap
 
 			// Vulkan GLSL spécifique
-			bool vkDrawParams = false;	// émet gl_BaseVertex/Instance
-			bool vkDebugPrintf = false; // GL_EXT_debug_printf
+			bool vkDrawParams = false;	///< émet gl_BaseVertex/Instance
+			bool vkDebugPrintf = false; ///< GL_EXT_debug_printf
 
-			NkString entryPoint = "main";
+			NkString entryPoint = "main"; ///< Nom du point d'entrée.
 
-			// Compat : hlslShaderModel → DX11 par défaut
+			/// @brief Compat : hlslShaderModel → DX11 par défaut
 			uint32 hlslShaderModel = 50;
 	};
 
 	// =============================================================================
-	// Reflection — descripteurs extraits automatiquement de l'AST
+	// Reflection : descripteurs extraits automatiquement de l'AST
 	// =============================================================================
 	/**
 	 * @enum NkSLResourceKind
@@ -714,13 +718,13 @@ namespace nkentseu {
 	 * @ingroup NKSL
 	 */
 	enum class NkSLResourceKind : uint32 {
-		NK_SLResourceKind_Uniform_Buffer,
-		NK_SLResourceKind_Storage_Buffer,
-		NK_SLResourceKind_Push_Constant,
-		NK_SLResourceKind_Sampled_Texture,
-		NK_SLResourceKind_Storage_Image,
-		NK_SLResourceKind_Sampler,
-		NK_SLResourceKind_Input_Attachment,
+		NK_SLResourceKind_Uniform_Buffer, ///< Tampon d'uniformes.
+		NK_SLResourceKind_Storage_Buffer, ///< Tampon de stockage.
+		NK_SLResourceKind_Push_Constant, ///< Constantes poussées.
+		NK_SLResourceKind_Sampled_Texture, ///< Texture échantillonnée.
+		NK_SLResourceKind_Storage_Image, ///< Image de stockage.
+		NK_SLResourceKind_Sampler, ///< Échantillonneur seul.
+		NK_SLResourceKind_Input_Attachment, ///< Attachement d'entrée.
 	};
 
 	/**
@@ -729,16 +733,16 @@ namespace nkentseu {
 	 * @ingroup NKSL
 	 */
 	struct NkSLResourceBinding {
-			NkString name;
-			NkSLResourceKind kind = NkSLResourceKind::NK_SLResourceKind_Uniform_Buffer;
-			uint32 set = 0;
-			uint32 binding = 0;
-			uint32 location = 0;
-			NkSLStage stages = NkSLStage::NK_SLStage_Vertex;
-			NkSLBaseType baseType = NkSLBaseType::NK_SLBaseType_Unknown;
-			NkString typeName;
-			uint32 arraySize = 0;
-			uint32 sizeBytes = 0;
+			NkString name; ///< Nom de la ressource.
+			NkSLResourceKind kind = NkSLResourceKind::NK_SLResourceKind_Uniform_Buffer; ///< Genre de la ressource.
+			uint32 set = 0; ///< Jeu de descripteurs.
+			uint32 binding = 0; ///< Numéro de liaison.
+			uint32 location = 0; ///< Emplacement.
+			NkSLStage stages = NkSLStage::NK_SLStage_Vertex; ///< Étages qui utilisent la ressource.
+			NkSLBaseType baseType = NkSLBaseType::NK_SLBaseType_Unknown; ///< Type de base.
+			NkString typeName; ///< Nom du type, pour un bloc ou une structure.
+			uint32 arraySize = 0; ///< Taille du tableau (0 : pas un tableau).
+			uint32 sizeBytes = 0; ///< Taille en octets.
 	};
 
 	/**
@@ -747,10 +751,10 @@ namespace nkentseu {
 	 * @ingroup NKSL
 	 */
 	struct NkSLVertexInput {
-			NkString name;
-			uint32 location = 0;
-			NkSLBaseType baseType = NkSLBaseType::NK_SLBaseType_Float;
-			uint32 components = 1;
+			NkString name; ///< Nom de l'entrée.
+			uint32 location = 0; ///< Emplacement.
+			NkSLBaseType baseType = NkSLBaseType::NK_SLBaseType_Float; ///< Type de base.
+			uint32 components = 1; ///< Nombre de composantes.
 	};
 
 	/**
@@ -759,9 +763,9 @@ namespace nkentseu {
 	 * @ingroup NKSL
 	 */
 	struct NkSLStageOutput {
-			NkString name;
-			uint32 location = 0;
-			NkSLBaseType baseType = NkSLBaseType::NK_SLBaseType_Float;
+			NkString name; ///< Nom de la sortie.
+			uint32 location = 0; ///< Emplacement.
+			NkSLBaseType baseType = NkSLBaseType::NK_SLBaseType_Float; ///< Type de base.
 	};
 
 	/**
@@ -770,12 +774,12 @@ namespace nkentseu {
 	 * @ingroup NKSL
 	 */
 	struct NkSLReflection {
-			NkVector<NkSLResourceBinding> resources;
-			NkVector<NkSLVertexInput> vertexInputs;
-			NkVector<NkSLStageOutput> stageOutputs;
-			uint32 localSizeX = 1;
-			uint32 localSizeY = 1;
-			uint32 localSizeZ = 1;
+			NkVector<NkSLResourceBinding> resources; ///< Ressources liées.
+			NkVector<NkSLVertexInput> vertexInputs; ///< Entrées de sommet.
+			NkVector<NkSLStageOutput> stageOutputs; ///< Sorties de l'étage.
+			uint32 localSizeX = 1; ///< Taille du groupe de calcul en x.
+			uint32 localSizeY = 1; ///< Taille du groupe de calcul en y.
+			uint32 localSizeZ = 1; ///< Taille du groupe de calcul en z.
 
 			/**
 			 * @fn FindResource

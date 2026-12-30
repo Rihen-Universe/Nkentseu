@@ -3,7 +3,7 @@
  * @brief v3.0
  * @details Reflection automatique depuis l'AST NkSL.
  *          Extrait tous les bindings, vertex inputs, outputs, et tailles de buffers
- *          sans aucune analyse du bytecode — directement depuis l'AST parsé.
+ *          sans aucune analyse du bytecode : directement depuis l'AST parsé.
  *
  *          Usage :
  *            NkSLReflector reflector;
@@ -27,7 +27,7 @@
 namespace nkentseu {
 
 	// =============================================================================
-	// Reflect — point d'entrée principal
+	// Reflect : point d'entrée principal
 	// =============================================================================
 	NkSLReflection NkSLReflector::Reflect(NkSLProgramNode *ast, NkSLStage stage) {
 		NkSLReflection out;
@@ -51,7 +51,7 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	// ReflectDecl — dispatch selon le type de nœud
+	// ReflectDecl : dispatch selon le type de nœud
 	// =============================================================================
 	void NkSLReflector::ReflectDecl(NkSLNode *node, NkSLStage stage, NkSLReflection &out) {
 		if (!node)
@@ -76,7 +76,7 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	// ReflectVarDecl — variables globales (in/out/uniform)
+	// ReflectVarDecl : variables globales (in/out/uniform)
 	// =============================================================================
 	void NkSLReflector::ReflectVarDecl(NkSLVarDeclNode *v, NkSLStage stage, NkSLReflection &out) {
 		if (!v || !v->type)
@@ -129,7 +129,7 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	// ReflectBlockDecl — uniform/storage blocks
+	// ReflectBlockDecl : uniform/storage blocks
 	// =============================================================================
 	void NkSLReflector::ReflectBlockDecl(NkSLBlockDeclNode *b, NkSLStage stage, NkSLReflection &out) {
 		if (!b)
@@ -162,13 +162,13 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	// ReflectFunction — extrait les local_size pour compute
+	// ReflectFunction : extrait les local_size pour compute
 	// =============================================================================
 	void NkSLReflector::ReflectFunction(NkSLFunctionDeclNode *fn, NkSLStage stage, NkSLReflection &out) {
 		// Pour les compute shaders, on pourrait extraire local_size depuis des annotations
-		// Pour l'instant on met les valeurs par défaut — à enrichir si @local_size est ajouté
+		// Pour l'instant on met les valeurs par défaut : à enrichir si @local_size est ajouté
 		if (stage == NkSLStage::NK_SLStage_Compute && (fn->isEntry || fn->name == "main")) {
-			// Valeurs par défaut — seront overridées si une annotation @local_size est présente
+			// Valeurs par défaut : seront overridées si une annotation @local_size est présente
 			if (out.localSizeX == 1 && out.localSizeY == 1 && out.localSizeZ == 1) {
 				out.localSizeX = 1;
 				out.localSizeY = 1;
@@ -178,7 +178,7 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	// Layout std140 / std430 — alignements et tailles.
+	// Layout std140 / std430 : alignements et tailles.
 	//
 	// Différence clé (corrige le désalignement des SSBO) :
 	//   - std140 (UBO)                : l'alignement d'un tableau ET son stride sont
@@ -203,7 +203,7 @@ namespace nkentseu {
 					return 4;
 				case NkSLBaseType::NK_SLBaseType_Double:
 					return 8;
-				case NkSLBaseType::NK_SLBaseType_Half: // FP16 natif (additif) — 2 octets
+				case NkSLBaseType::NK_SLBaseType_Half: // FP16 natif (additif) : 2 octets
 					return 2;
 				case NkSLBaseType::NK_SLBaseType_Ivec2:
 				case NkSLBaseType::NK_SLBaseType_Uvec2:
@@ -255,7 +255,7 @@ namespace nkentseu {
 	} // namespace
 
 	// =============================================================================
-	// ComputeBlockSize — std140 pour UBO, std430 pour SSBO/push_constant ; offsets
+	// ComputeBlockSize : std140 pour UBO, std430 pour SSBO/push_constant ; offsets
 	// alignés par membre (et non simple somme des tailles).
 	// =============================================================================
 	uint32 NkSLReflector::ComputeBlockSize(NkSLBlockDeclNode *b) {
@@ -292,7 +292,7 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	// GenerateLayoutJSON — génère une description JSON du layout
+	// GenerateLayoutJSON : génère une description JSON du layout
 	// =============================================================================
 	NkString NkSLReflector::GenerateLayoutJSON(const NkSLReflection &reflection) {
 		NkString json = "{\n";
@@ -367,7 +367,7 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	// GenerateLayoutCPP — génère le code C++ NkIDevice pour créer le layout
+	// GenerateLayoutCPP : génère le code C++ NkIDevice pour créer le layout
 	// =============================================================================
 	NkString NkSLReflector::GenerateLayoutCPP(const NkSLReflection &reflection, const NkString &varName) {
 		NkString cpp;

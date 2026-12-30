@@ -21,8 +21,8 @@ namespace nkentseu {
 	 * @ingroup NKSL
 	 */
 	struct NkSLSemanticResult {
-			bool success = false;
-			NkVector<NkSLCompileError> errors, warnings;
+			bool success = false; ///< Vrai si l'analyse n'a trouvé aucune erreur.
+			NkVector<NkSLCompileError> errors, warnings; ///< Erreurs et avertissements.
 
 			/**
 			 * @fn AddError

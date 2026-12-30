@@ -414,7 +414,7 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	// Inférence de types — utilitaires
+	// Inférence de types : utilitaires
 	// =============================================================================
 	// Implémentation de la méthode statique déclarée dans NkSLSemantic.h
 	NkString NkSLSemantic::TypeName(const NkSLResolvedType &t) {
@@ -641,7 +641,7 @@ namespace nkentseu {
 		// Cas spécial : constructeur (vec4, mat4, etc.)
 		NkSLSymbol *sym = mSymbols.Resolve(call->callee);
 		if (sym && sym->kind == NkSLSymbolKind::NK_SLSymbolKind_Struct_Type) {
-			// Constructeur de struct — vérifier que le nombre d'args correspond
+			// Constructeur de struct : vérifier que le nombre d'args correspond
 			auto *s = sym->structDecl;
 			if (s && (uint32)call->args.Size() != (uint32)s->members.Size())
 				Warning(call->line, "Struct constructor argument count mismatch for '" + call->callee + "'");
@@ -659,7 +659,7 @@ namespace nkentseu {
 							 {"int", NkSLBaseType::NK_SLBaseType_Int},
 							 {"uint", NkSLBaseType::NK_SLBaseType_Uint},
 							 {"bool", NkSLBaseType::NK_SLBaseType_Bool},
-							 // FP16 natif (additif) — conversion EXPLICITE uniquement (pas
+							 // FP16 natif (additif) : conversion EXPLICITE uniquement (pas
 							 // d'entrée dans IsImplicitlyConvertible) : mirrors le comportement
 							 // réel GLSL float16_t (narrowing float->half toujours explicite ;
 							 // on reste conservateur aussi pour le widening half->float ici).

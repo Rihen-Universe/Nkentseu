@@ -37,8 +37,8 @@ namespace nkentseu {
 	 * @ingroup NKSL
 	 */
 	struct NkSLValue {
-			float v[16] = {0};
-			uint8 count = 1; // nb de floats valides (1,2,3,4,9,16)
+			float v[16] = {0}; ///< Jusqu'à 16 flottants : un scalaire, un vecteur ou une matrice.
+			uint8 count = 1; ///< nb de floats valides (1,2,3,4,9,16)
 
 			/**
 			 * @fn Scalar
@@ -61,103 +61,103 @@ namespace nkentseu {
 	 * @note Opérandes : a = destination, b et c = sources, imm = indice ou valeur immédiate selon l'opération.
 	 */
 	enum class NkSLOp : uint16 {
-		NK_SLOp_Op_Nop = 0,
+		NK_SLOp_Op_Nop = 0, ///< Fonction intégrée `op_nop`.
 
 		// Chargement / déplacement
-		NK_SLOp_Op_Loadk,	  // a = const[imm]
-		NK_SLOp_Op_MOV,		  // a = b
-		NK_SLOp_Op_Load_In,	  // a = inputs[imm..imm+count) ; count dans 'aux'
-		NK_SLOp_Op_Load_Uni,  // a = uniforms@byteOffset(imm) ; count dans 'aux'
-		NK_SLOp_Op_Store_Out, // outputs[imm..] = b ; count dans 'aux'
+		NK_SLOp_Op_Loadk,	  ///< a = const[imm]
+		NK_SLOp_Op_MOV,		  ///< a = b
+		NK_SLOp_Op_Load_In,	  ///< a = inputs[imm..imm+count) ; count dans 'aux'
+		NK_SLOp_Op_Load_Uni,  ///< a = uniforms@byteOffset(imm) ; count dans 'aux'
+		NK_SLOp_Op_Store_Out, ///< outputs[imm..] = b ; count dans 'aux'
 
 		// Construction / accès composantes
-		NK_SLOp_Op_Construct,  // a = vec<aux>( regs b..b+imm-1 concaténés ) ; imm=nb args, aux=count cible
-		NK_SLOp_Op_Swizzle,	   // a = b.swizzle(imm) ; imm = masque 4×2bits, aux=count cible
-		NK_SLOp_Op_Write_Comp, // a[composantes du masque imm] = b   (assignation swizzle/index, aux=count masque)
-		NK_SLOp_Op_Index,	   // a = b[ (int)c ]  (colonne de matrice -> vecN, ou composante)
+		NK_SLOp_Op_Construct,  ///< a = vec<aux>( regs b..b+imm-1 concaténés ) ; imm=nb args, aux=count cible
+		NK_SLOp_Op_Swizzle,	   ///< a = b.swizzle(imm) ; imm = masque 4×2bits, aux=count cible
+		NK_SLOp_Op_Write_Comp, ///< a[composantes du masque imm] = b   (assignation swizzle/index, aux=count masque)
+		NK_SLOp_Op_Index,	   ///< a = b[ (int)c ]  (colonne de matrice -> vecN, ou composante)
 
-		// Arithmétique (composante par composante, broadcast scalaire)
+		/// @brief Arithmétique (composante par composante, broadcast scalaire)
 		NK_SLOp_Op_Add,
-		NK_SLOp_Op_Sub,
-		NK_SLOp_Op_Mul,
-		NK_SLOp_Op_Div,
-		NK_SLOp_Op_Neg,
-		NK_SLOp_Op_Mod,
-		NK_SLOp_Op_Matmul, // a = b * c  (mat*mat, mat*vec, vec*mat selon counts)
+		NK_SLOp_Op_Sub, ///< Fonction intégrée `op_sub`.
+		NK_SLOp_Op_Mul, ///< Fonction intégrée `op_mul`.
+		NK_SLOp_Op_Div, ///< Fonction intégrée `op_div`.
+		NK_SLOp_Op_Neg, ///< Fonction intégrée `op_neg`.
+		NK_SLOp_Op_Mod, ///< Fonction intégrée `op_mod`.
+		NK_SLOp_Op_Matmul, ///< a = b * c  (mat*mat, mat*vec, vec*mat selon counts)
 
-		// Comparaisons / logique (résultat scalaire 0/1)
+		/// @brief Comparaisons / logique (résultat scalaire 0/1)
 		NK_SLOp_Op_Lt,
-		NK_SLOp_Op_Gt,
-		NK_SLOp_Op_Le,
-		NK_SLOp_Op_Ge,
-		NK_SLOp_Op_Eq,
-		NK_SLOp_Op_Ne,
-		NK_SLOp_Op_And,
-		NK_SLOp_Op_Or,
-		NK_SLOp_Op_Not,
-		NK_SLOp_Op_Any,
-		NK_SLOp_Op_All, // réduction bvecN → scalaire (any/all)
-		NK_SLOp_Op_Cmp_Lt,
-		NK_SLOp_Op_Cmp_Gt,
-		NK_SLOp_Op_Cmp_Le,
-		NK_SLOp_Op_Cmp_Ge,
-		NK_SLOp_Op_Cmp_Eq,
-		NK_SLOp_Op_Cmp_Ne, // comparaisons composante (lessThan…)
-		NK_SLOp_Op_Load_Vid,
-		NK_SLOp_Op_Load_Iid, // gl_VertexID / gl_InstanceID (fournis par l'hôte)
+		NK_SLOp_Op_Gt, ///< Fonction intégrée `op_gt`.
+		NK_SLOp_Op_Le, ///< Fonction intégrée `op_le`.
+		NK_SLOp_Op_Ge, ///< Fonction intégrée `op_ge`.
+		NK_SLOp_Op_Eq, ///< Fonction intégrée `op_eq`.
+		NK_SLOp_Op_Ne, ///< Fonction intégrée `op_ne`.
+		NK_SLOp_Op_And, ///< Fonction intégrée `op_and`.
+		NK_SLOp_Op_Or, ///< Fonction intégrée `op_or`.
+		NK_SLOp_Op_Not, ///< Fonction intégrée `op_not`.
+		NK_SLOp_Op_Any, ///< Fonction intégrée `op_any`.
+		NK_SLOp_Op_All, ///< réduction bvecN → scalaire (any/all)
+		NK_SLOp_Op_Cmp_Lt, ///< Fonction intégrée `op_cmp_lt`.
+		NK_SLOp_Op_Cmp_Gt, ///< Fonction intégrée `op_cmp_gt`.
+		NK_SLOp_Op_Cmp_Le, ///< Fonction intégrée `op_cmp_le`.
+		NK_SLOp_Op_Cmp_Ge, ///< Fonction intégrée `op_cmp_ge`.
+		NK_SLOp_Op_Cmp_Eq, ///< Fonction intégrée `op_cmp_eq`.
+		NK_SLOp_Op_Cmp_Ne, ///< comparaisons composante (lessThan…)
+		NK_SLOp_Op_Load_Vid, ///< Fonction intégrée `op_load_vid`.
+		NK_SLOp_Op_Load_Iid, ///< gl_VertexID / gl_InstanceID (fournis par l'hôte)
 
-		// Builtins maths
+		/// @brief Builtins maths
 		NK_SLOp_Op_Dot,
-		NK_SLOp_Op_Cross,
-		NK_SLOp_Op_Normalize,
-		NK_SLOp_Op_Length,
-		NK_SLOp_Op_Distance,
-		NK_SLOp_Op_Reflect,
-		NK_SLOp_Op_Refract,
-		NK_SLOp_Op_Mix,
-		NK_SLOp_Op_Clamp,
-		NK_SLOp_Op_Saturate,
-		NK_SLOp_Op_Step,
-		NK_SLOp_Op_Smoothstep,
-		NK_SLOp_Op_Pow,
-		NK_SLOp_Op_Sqrt,
-		NK_SLOp_Op_Invsqrt,
-		NK_SLOp_Op_Abs,
-		NK_SLOp_Op_Sign,
-		NK_SLOp_Op_Floor,
-		NK_SLOp_Op_Ceil,
-		NK_SLOp_Op_Fract,
-		NK_SLOp_Op_Modf,
-		NK_SLOp_Op_Min,
-		NK_SLOp_Op_Max,
-		NK_SLOp_Op_Exp,
-		NK_SLOp_Op_Log,
-		NK_SLOp_Op_Exp_2,
-		NK_SLOp_Op_Log_2,
-		NK_SLOp_Op_Sin,
-		NK_SLOp_Op_Cos,
-		NK_SLOp_Op_Tan,
-		NK_SLOp_Op_Asin,
-		NK_SLOp_Op_Acos,
-		NK_SLOp_Op_Atan,
-		NK_SLOp_Op_Radians,
-		NK_SLOp_Op_Degrees,
-		NK_SLOp_Op_Transpose,
-		NK_SLOp_Op_Inverse,
+		NK_SLOp_Op_Cross, ///< Fonction intégrée `op_cross`.
+		NK_SLOp_Op_Normalize, ///< Fonction intégrée `op_normalize`.
+		NK_SLOp_Op_Length, ///< Fonction intégrée `op_length`.
+		NK_SLOp_Op_Distance, ///< Fonction intégrée `op_distance`.
+		NK_SLOp_Op_Reflect, ///< Fonction intégrée `op_reflect`.
+		NK_SLOp_Op_Refract, ///< Fonction intégrée `op_refract`.
+		NK_SLOp_Op_Mix, ///< Fonction intégrée `op_mix`.
+		NK_SLOp_Op_Clamp, ///< Fonction intégrée `op_clamp`.
+		NK_SLOp_Op_Saturate, ///< Fonction intégrée `op_saturate`.
+		NK_SLOp_Op_Step, ///< Fonction intégrée `op_step`.
+		NK_SLOp_Op_Smoothstep, ///< Fonction intégrée `op_smoothstep`.
+		NK_SLOp_Op_Pow, ///< Fonction intégrée `op_pow`.
+		NK_SLOp_Op_Sqrt, ///< Fonction intégrée `op_sqrt`.
+		NK_SLOp_Op_Invsqrt, ///< Fonction intégrée `op_invsqrt`.
+		NK_SLOp_Op_Abs, ///< Fonction intégrée `op_abs`.
+		NK_SLOp_Op_Sign, ///< Fonction intégrée `op_sign`.
+		NK_SLOp_Op_Floor, ///< Fonction intégrée `op_floor`.
+		NK_SLOp_Op_Ceil, ///< Fonction intégrée `op_ceil`.
+		NK_SLOp_Op_Fract, ///< Fonction intégrée `op_fract`.
+		NK_SLOp_Op_Modf, ///< Fonction intégrée `op_modf`.
+		NK_SLOp_Op_Min, ///< Fonction intégrée `op_min`.
+		NK_SLOp_Op_Max, ///< Fonction intégrée `op_max`.
+		NK_SLOp_Op_Exp, ///< Fonction intégrée `op_exp`.
+		NK_SLOp_Op_Log, ///< Fonction intégrée `op_log`.
+		NK_SLOp_Op_Exp_2, ///< Fonction intégrée `op_exp_2`.
+		NK_SLOp_Op_Log_2, ///< Fonction intégrée `op_log_2`.
+		NK_SLOp_Op_Sin, ///< Fonction intégrée `op_sin`.
+		NK_SLOp_Op_Cos, ///< Fonction intégrée `op_cos`.
+		NK_SLOp_Op_Tan, ///< Fonction intégrée `op_tan`.
+		NK_SLOp_Op_Asin, ///< Fonction intégrée `op_asin`.
+		NK_SLOp_Op_Acos, ///< Fonction intégrée `op_acos`.
+		NK_SLOp_Op_Atan, ///< Fonction intégrée `op_atan`.
+		NK_SLOp_Op_Radians, ///< Fonction intégrée `op_radians`.
+		NK_SLOp_Op_Degrees, ///< Fonction intégrée `op_degrees`.
+		NK_SLOp_Op_Transpose, ///< Fonction intégrée `op_transpose`.
+		NK_SLOp_Op_Inverse, ///< Fonction intégrée `op_inverse`.
 
 		// Textures (samplerIdx = imm)
-		NK_SLOp_Op_Tex_Sample,		  // a = sample2D(imm, b.xy [, lod=c.x])
-		NK_SLOp_Op_Tex_Sample_Shadow, // a = shadow2D(imm, b.xyz)  (xy=uv, z=compare) -> scalaire
-		NK_SLOp_Op_Tex_Size,		  // a = textureSize(imm) -> vec2
+		NK_SLOp_Op_Tex_Sample,		  ///< a = sample2D(imm, b.xy [, lod=c.x])
+		NK_SLOp_Op_Tex_Sample_Shadow, ///< a = shadow2D(imm, b.xyz)  (xy=uv, z=compare) -> scalaire
+		NK_SLOp_Op_Tex_Size,		  ///< a = textureSize(imm) -> vec2
 
 		// Contrôle de flux
-		NK_SLOp_Op_Jmp,		// pc = imm
-		NK_SLOp_Op_Jz,		// si b.x == 0 : pc = imm
-		NK_SLOp_Op_Jnz,		// si b.x != 0 : pc = imm
-		NK_SLOp_Op_Discard, // fragment : rejeter
-		NK_SLOp_Op_Ret,		// fin du shader
+		NK_SLOp_Op_Jmp,		///< pc = imm
+		NK_SLOp_Op_Jz,		///< si b.x == 0 : pc = imm
+		NK_SLOp_Op_Jnz,		///< si b.x != 0 : pc = imm
+		NK_SLOp_Op_Discard, ///< fragment : rejeter
+		NK_SLOp_Op_Ret,		///< fin du shader
 
-		NK_SLOp_Op_Count
+		NK_SLOp_Op_Count ///< Fonction intégrée `op_count`.
 	};
 
 	/**
@@ -166,12 +166,12 @@ namespace nkentseu {
 	 * @ingroup NKSL
 	 */
 	struct NkSLInstr {
-			NkSLOp op = NkSLOp::NK_SLOp_Op_Nop;
-			uint16 a = 0;  // registre destination
-			uint16 b = 0;  // source 1
-			uint16 c = 0;  // source 2
-			int32 imm = 0; // constante / index in/uni/out / sampler / cible saut / masque
-			uint8 aux = 0; // count auxiliaire (composantes I/O, taille construct…)
+			NkSLOp op = NkSLOp::NK_SLOp_Op_Nop; ///< Opération.
+			uint16 a = 0;  ///< registre destination
+			uint16 b = 0;  ///< source 1
+			uint16 c = 0;  ///< source 2
+			int32 imm = 0; ///< constante / index in/uni/out / sampler / cible saut / masque
+			uint8 aux = 0; ///< count auxiliaire (composantes I/O, taille construct…)
 	};
 
 	/**
@@ -180,10 +180,10 @@ namespace nkentseu {
 	 * @ingroup NKSL
 	 */
 	struct NkSLVMSymbol {
-			NkString name;
-			uint32 offset = 0;	 // offset en FLOATS (in/out) ou en OCTETS (uniform)
-			uint8 count = 1;	 // nb de composantes (floats)
-			uint32 location = 0; // location/ordre déclaré (in/out)
+			NkString name; ///< Nom du symbole.
+			uint32 offset = 0;	 ///< offset en FLOATS (in/out) ou en OCTETS (uniform)
+			uint8 count = 1;	 ///< nb de composantes (floats)
+			uint32 location = 0; ///< location/ordre déclaré (in/out)
 	};
 
 	/**
@@ -192,9 +192,9 @@ namespace nkentseu {
 	 * @ingroup NKSL
 	 */
 	struct NkSLVMSampler {
-			NkString name;
-			uint32 index = 0; // slot de binding (= reflection)
-			bool isShadow = false;
+			NkString name; ///< Nom de l'échantillonneur.
+			uint32 index = 0; ///< slot de binding (= reflection)
+			bool isShadow = false; ///< Vrai pour un échantillonneur d'ombre.
 	};
 
 	/**
@@ -204,8 +204,8 @@ namespace nkentseu {
 	 * @note NK_SLOp_Op_Load_Uni.c porte l'indice de bloc ; l'hôte fournit env.uboBlobs[indice].
 	 */
 	struct NkSLUBOBlock {
-			uint16 set = 0;
-			uint16 binding = 0;
+			uint16 set = 0; ///< Jeu de descripteurs.
+			uint16 binding = 0; ///< Numéro de liaison.
 	};
 
 	/**
@@ -214,19 +214,19 @@ namespace nkentseu {
 	 * @ingroup NKSL
 	 */
 	struct NkSLByteProgram {
-			NkSLStage stage = NkSLStage::NK_SLStage_Vertex;
-			NkVector<NkSLInstr> code;
-			NkVector<NkSLValue> constants;
-			uint32 regCount = 0; // nb de registres requis
+			NkSLStage stage = NkSLStage::NK_SLStage_Vertex; ///< Étage du programme.
+			NkVector<NkSLInstr> code; ///< Instructions.
+			NkVector<NkSLValue> constants; ///< Constantes.
+			uint32 regCount = 0; ///< nb de registres requis
 
-			NkVector<NkSLVMSymbol> inputs;	 // attributs (vertex) ou varyings (fragment)
-			NkVector<NkSLVMSymbol> outputs;	 // position+varyings (vertex) ou fragColor (fragment)
-			NkVector<NkSLVMSymbol> uniforms; // membres d'UBO (par byteOffset, dans le bloc)
-			NkVector<NkSLVMSampler> samplers;
-			NkVector<NkSLUBOBlock> uboBlocks; // multi-UBO : (set,binding) par index de bloc
+			NkVector<NkSLVMSymbol> inputs;	 ///< attributs (vertex) ou varyings (fragment)
+			NkVector<NkSLVMSymbol> outputs;	 ///< position+varyings (vertex) ou fragColor (fragment)
+			NkVector<NkSLVMSymbol> uniforms; ///< membres d'UBO (par byteOffset, dans le bloc)
+			NkVector<NkSLVMSampler> samplers; ///< Échantillonneurs.
+			NkVector<NkSLUBOBlock> uboBlocks; ///< multi-UBO : (set,binding) par index de bloc
 
-			uint32 inputFloats = 0;	 // taille du tableau d'inputs (floats)
-			uint32 outputFloats = 0; // taille du tableau d'outputs (floats)
+			uint32 inputFloats = 0;	 ///< taille du tableau d'inputs (floats)
+			uint32 outputFloats = 0; ///< taille du tableau d'outputs (floats)
 
 			/**
 			 * @fn IsValid
@@ -290,20 +290,26 @@ namespace nkentseu {
 	 *       les fonctions d'échantillonnage renvoient vers NkSWTexture, ctx est opaque pour la machine.
 	 */
 	struct NkSLVMEnv {
-			const float *inputs = nullptr;	 // floats d'entrée  (taille = inputFloats)
-			float *outputs = nullptr;		 // floats de sortie (taille = outputFloats)
-			const uint8 *uniforms = nullptr; // blob UBO (mono-UBO / fallback bloc 0)
-			const uint8 *uboBlobs[8] = {};	 // multi-UBO : blob par index de bloc (NK_SLOp_Op_Load_Uni.c)
-			int vertexID = 0;				 // gl_VertexID   (fourni par l'hôte, stage vertex)
-			int instanceID = 0;				 // gl_InstanceID
+			const float *inputs = nullptr;	 ///< floats d'entrée  (taille = inputFloats)
+			float *outputs = nullptr;		 ///< floats de sortie (taille = outputFloats)
+			const uint8 *uniforms = nullptr; ///< blob UBO (mono-UBO / fallback bloc 0)
+			const uint8 *uboBlobs[8] = {};	 ///< multi-UBO : blob par index de bloc (NK_SLOp_Op_Load_Uni.c)
+			int vertexID = 0;				 ///< gl_VertexID   (fourni par l'hôte, stage vertex)
+			int instanceID = 0;				 ///< gl_InstanceID
 
-			// Échantillonnage texture (callbacks vers NkSWTexture). ctx = opaque hôte.
+			/// @brief Échantillonnage texture (callbacks vers NkSWTexture). ctx = opaque hôte.
 			void *ctx = nullptr;
+			/// @brief Échantillonne une texture : (contexte, échantillonneur, u, v, niveau de détail, sortie rgba) ;
+			///        fourni par l'hôte.
 			void (*sampleTex)(void *ctx, int sampler, float u, float v, float lod, float out[4]) = nullptr;
+			/// @brief Échantillonne une ombre : (contexte, échantillonneur, u, v, profondeur comparée) ; fourni par
+			///        l'hôte.
 			float (*sampleShadow)(void *ctx, int sampler, float u, float v, float z) = nullptr;
+			/// @brief Rend la taille d'une texture : (contexte, échantillonneur, sortie largeur et hauteur) ; fourni
+			///        par l'hôte.
 			void (*texSize)(void *ctx, int sampler, float out[2]) = nullptr;
 
-			bool discarded = false; // mis à true par NK_SLOp_Op_Discard
+			bool discarded = false; ///< mis à true par NK_SLOp_Op_Discard
 	};
 
 } // namespace nkentseu

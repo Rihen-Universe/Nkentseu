@@ -50,7 +50,7 @@ namespace nkentseu {
 				return 4;
 			case NkSLBaseType::NK_SLBaseType_Double:
 				return 8;
-			case NkSLBaseType::NK_SLBaseType_Half: // FP16 natif (additif) — 2 octets
+			case NkSLBaseType::NK_SLBaseType_Half: // FP16 natif (additif) : 2 octets
 				return 2;
 			case NkSLBaseType::NK_SLBaseType_Ivec2:
 			case NkSLBaseType::NK_SLBaseType_Uvec2:
@@ -150,9 +150,12 @@ namespace nkentseu {
 	 */
 	class NkSLCodeGenBase {
 		public:
+			/// @brief Construit le générateur pour une cible.
+			/// @param target Langage de sortie.
 			explicit NkSLCodeGenBase(NkSLTarget target) : mTarget(target) {
 			}
 
+			/// @brief Destructeur virtuel : un générateur se détruit par sa classe de base.
 			virtual ~NkSLCodeGenBase() = default;
 			/**
 			 * @fn Generate
@@ -261,7 +264,7 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	// GLSL — OpenGL 4.30+ (bindings aplatis, pas de set=)
+	// GLSL : OpenGL 4.30+ (bindings aplatis, pas de set=)
 	// =============================================================================
 	/**
 	 * @class NkSLCodeGenGLSL
@@ -337,7 +340,7 @@ namespace nkentseu {
 	};
 
 	// =============================================================================
-	// GLSL — Vulkan 4.50+ (layout(set=N, binding=M), extensions VK)
+	// GLSL : Vulkan 4.50+ (layout(set=N, binding=M), extensions VK)
 	//
 	// Différences majeures par rapport à NK_SLTarget_GLSL :
 	//   - #version 450 + #extension GL_KHR_vulkan_glsl : require
@@ -345,7 +348,7 @@ namespace nkentseu {
 	//   - push_constant : layout(push_constant) uniform Block { ... }
 	//   - subpassInput / subpassLoad() pour les input attachments
 	//   - gl_BaseVertex, gl_BaseInstance (si opts.vkDrawParams)
-	//   - Pas de layout(binding=) aplatit — on conserve les set/binding d'origine
+	//   - Pas de layout(binding=) aplatit : on conserve les set/binding d'origine
 	//   - gl_VertexIndex, gl_InstanceIndex au lieu de gl_VertexID, gl_InstanceID
 	// =============================================================================
 	/**
@@ -438,7 +441,7 @@ namespace nkentseu {
 	void NkSLScanMatrixLocals(NkSLNode *node, NkVector<NkString> &singles, NkVector<NkString> &arrays);
 
 	// =============================================================================
-	// HLSL — DirectX 11 (SM5, fxc, register classiques)
+	// HLSL : DirectX 11 (SM5, fxc, register classiques)
 	//
 	// register(bN)  cbuffer
 	// register(tN)  Texture2D / StructuredBuffer
@@ -536,7 +539,7 @@ namespace nkentseu {
 	using NkSLCodeGenHLSL = NkSLCodeGenHLSL_DX11;
 
 	// =============================================================================
-	// HLSL — DirectX 12 (SM6+, dxc, space N, wave ops)
+	// HLSL : DirectX 12 (SM6+, dxc, space N, wave ops)
 	//
 	// Différences majeures par rapport à NK_SLTarget_HLSL_DX11 :
 	//   - #pragma pack_matrix(column_major)  (identique DX11)
@@ -759,7 +762,7 @@ namespace nkentseu {
 	};
 
 	// =============================================================================
-	// NkSLReflector — extraction automatique des bindings depuis l'AST
+	// NkSLReflector : extraction automatique des bindings depuis l'AST
 	// =============================================================================
 	/**
 	 * @class NkSLReflector

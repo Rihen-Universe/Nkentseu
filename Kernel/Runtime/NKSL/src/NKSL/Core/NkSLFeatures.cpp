@@ -13,7 +13,7 @@
 namespace nkentseu {
 
 	// =============================================================================
-	// HLSL — Mesh shader
+	// HLSL : Mesh shader
 	// =============================================================================
 	NkString GenerateMeshShaderHLSL(const NkString &meshEntrySource, const NkSLMeshShaderLayout &layout,
 									const NkSLCompileOptions &opts) {
@@ -65,7 +65,7 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	// MSL — Mesh shader (Metal 3)
+	// MSL : Mesh shader (Metal 3)
 	// =============================================================================
 	NkString GenerateMeshShaderMSL(const NkString &meshEntrySource, const NkSLMeshShaderLayout &layout,
 								   const NkSLCompileOptions &opts) {
@@ -111,7 +111,7 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	// HLSL — Tessellation control (hull shader)
+	// HLSL : Tessellation control (hull shader)
 	// =============================================================================
 	NkString GenerateTessControlHLSL(const NkString &source, const NkSLTessLayout &layout,
 									 const NkSLCompileOptions &opts) {
@@ -172,7 +172,7 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	// HLSL — Tessellation evaluation (domain shader)
+	// HLSL : Tessellation evaluation (domain shader)
 	// =============================================================================
 	NkString GenerateTessEvalHLSL(const NkString &source, const NkSLTessLayout &layout,
 								  const NkSLCompileOptions &opts) {
@@ -200,7 +200,7 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	// HLSL — Ray tracing (DXR)
+	// HLSL : Ray tracing (DXR)
 	// =============================================================================
 	NkString GenerateRayGenHLSL(const NkString &src, const NkSLCompileOptions &opts) {
 		NkString out;
@@ -272,7 +272,7 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	// Bindless — HLSL (SM6.6 ResourceDescriptorHeap)
+	// Bindless : HLSL (SM6.6 ResourceDescriptorHeap)
 	// =============================================================================
 	NkString GenerateBindlessHLSL(const NkSLBindlessConfig &cfg) {
 		NkString out;
@@ -306,7 +306,7 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	// Bindless — MSL (Argument Buffers Tier 2)
+	// Bindless : MSL (Argument Buffers Tier 2)
 	// =============================================================================
 	NkString GenerateBindlessMSL(const NkSLBindlessConfig &cfg) {
 		NkString out;

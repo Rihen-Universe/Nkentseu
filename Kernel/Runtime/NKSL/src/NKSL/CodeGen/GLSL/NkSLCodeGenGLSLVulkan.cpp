@@ -47,7 +47,7 @@
 namespace nkentseu {
 
 	// =============================================================================
-	// Builtins — remapping OpenGL → Vulkan
+	// Builtins : remapping OpenGL → Vulkan
 	// =============================================================================
 	NkString NkSLCodeGenGLSLVulkan::BuiltinToVkGLSL(const NkString &name, NkSLStage stage) {
 		// Vulkan renomme gl_VertexID/InstanceID
@@ -109,7 +109,7 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	// layout(set=N, binding=M [...]) — construction du qualificateur de layout
+	// layout(set=N, binding=M [...]) : construction du qualificateur de layout
 	// =============================================================================
 	NkString NkSLCodeGenGLSLVulkan::LayoutQualifier(const NkSLBinding &b, bool isBlock, bool isStorage,
 													bool isPushConstant, const char *extra) {

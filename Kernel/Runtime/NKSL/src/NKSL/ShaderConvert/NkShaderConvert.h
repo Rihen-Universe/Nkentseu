@@ -47,13 +47,13 @@ namespace nkentseu {
 	 *       binding et space vaut 0 (voir NkShaderConverter::SpirvToHlsl).
 	 */
 	struct NkDXResourceBinding {
-			uint32 set = 0;
-			uint32 binding = 0;
-			uint32 cbvReg = 0xFFFFFFFFu;	 // register(bN)
-			uint32 srvReg = 0xFFFFFFFFu;	 // register(tN)
-			uint32 samplerReg = 0xFFFFFFFFu; // register(sN)
-			uint32 uavReg = 0xFFFFFFFFu;	 // register(uN)
-			uint32 space = 0;				 // register space (DX12 SM5.1 ; 0 pour DX11)
+			uint32 set = 0; ///< Jeu de descripteurs.
+			uint32 binding = 0; ///< Numéro de liaison.
+			uint32 cbvReg = 0xFFFFFFFFu;	 ///< register(bN)
+			uint32 srvReg = 0xFFFFFFFFu;	 ///< register(tN)
+			uint32 samplerReg = 0xFFFFFFFFu; ///< register(sN)
+			uint32 uavReg = 0xFFFFFFFFu;	 ///< register(uN)
+			uint32 space = 0;				 ///< register space (DX12 SM5.1 ; 0 pour DX11)
 	};
 
 	/**
@@ -62,11 +62,11 @@ namespace nkentseu {
 	 * @note binary range les mots SPIR-V en octets ; dxBindings n'est rempli que par SpirvToHlsl.
 	 */
 	struct NkShaderConvertResult {
-			bool success = false;
-			NkString source;		// Source texte (GLSL / HLSL / MSL)
-			NkVector<uint8> binary; // Binaire (SPIR-V : mots uint32 emballés en bytes)
-			NkString errors;
-			NkVector<NkDXResourceBinding> dxBindings; // rempli par SpirvToHlsl (remap compact)
+			bool success = false; ///< Vrai si la conversion a réussi.
+			NkString source;		///< Source texte (GLSL / HLSL / MSL)
+			NkVector<uint8> binary; ///< Binaire (SPIR-V : mots uint32 emballés en bytes)
+			NkString errors; ///< Messages d'erreur.
+			NkVector<NkDXResourceBinding> dxBindings; ///< rempli par SpirvToHlsl (remap compact)
 
 			/**
 			 * @fn SpirvWords
@@ -412,7 +412,7 @@ namespace nkentseu {
 	//       NkShaderCache::Global().Save(key, res);
 	//   }
 	// =============================================================================
-	// 🔴 VERSION DU GENERATEUR — A INCREMENTER DES QU'UN GENERATEUR CHANGE.
+	// 🔴 VERSION DU GENERATEUR : A INCREMENTER DES QU'UN GENERATEUR CHANGE.
 	//
 	// POURQUOI ELLE EXISTE. Le 2026-09-07, un correctif du generateur HLSL a ete
 	// livre, verifie, et **il n'a rien change chez Rodolf** : la console disait
@@ -423,12 +423,12 @@ namespace nkentseu {
 	// la construction qui portait le correctif.
 	//
 	// LA CAUSE, en une ligne : `ComputeKey` hachait la SOURCE NkSL, l'etage et la
-	// CIBLE — mais jamais le GENERATEUR. Or c'est lui qui transforme l'une en
+	// CIBLE : mais jamais le GENERATEUR. Or c'est lui qui transforme l'une en
 	// l'autre. Deux generateurs differents produisaient donc la MEME cle, et le
 	// second lisait le texte du premier.
 	//
 	// ⚠️ CE QUE CA VALAIT SANS ELLE : **tout correctif futur de NkSL etait
-	// invisible chez quiconque possede un cache — c'est-a-dire tout le monde.**
+	// invisible chez quiconque possede un cache : c'est-a-dire tout le monde.**
 	// Et ca se retourne contre les MESURES : un banc qui compare un avant et un
 	// apres sans vider le cache mesure deux fois l'avant.
 	//

@@ -70,7 +70,7 @@ namespace nkentseu {
 				return "float4";
 			case NkSLBaseType::NK_SLBaseType_Double:
 				return "float";					   // Metal ne supporte pas double sur GPU
-			case NkSLBaseType::NK_SLBaseType_Half: // FP16 natif (additif) — mot-clé MSL natif
+			case NkSLBaseType::NK_SLBaseType_Half: // FP16 natif (additif) : mot-clé MSL natif
 				return "half";
 			case NkSLBaseType::NK_SLBaseType_Dvec2:
 				return "float2";

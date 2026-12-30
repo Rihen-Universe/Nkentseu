@@ -65,31 +65,31 @@ namespace nkentseu {
 	 * @ingroup NKSL
 	 */
 	enum class NkShaderAnnotationKind : uint32 {
-		NK_ShaderAnnotationKind_Param,		   // @param sur uniform numerique generique
-		NK_ShaderAnnotationKind_Color,		   // @color sur uniform vec3/vec4
-		NK_ShaderAnnotationKind_Range,		   // @range sur uniform numerique (slider sans default-edit)
-		NK_ShaderAnnotationKind_Texture_2D,	   // @texture2D sur sampler2D
-		NK_ShaderAnnotationKind_Texture_Cube,  // @cubemap sur samplerCube
-		NK_ShaderAnnotationKind_Texture_3D,	   // @texture3D sur sampler3D
-		NK_ShaderAnnotationKind_Texture_Array, // @textureArray sur sampler2DArray
-		NK_ShaderAnnotationKind_Enum,		   // @enum sur const int (dropdown UI)
-		NK_ShaderAnnotationKind_Group,		   // @group("section") - separateur UI
-		NK_ShaderAnnotationKind_Hidden,		   // @hidden marque un param a ne pas exposer
-		NK_ShaderAnnotationKind_Material,	   // @material(name=) header du shader
-		NK_ShaderAnnotationKind_Stage,		   // @stage(vertex|fragment|compute) override explicite
-		NK_ShaderAnnotationKind_Entry,		   // @entry("main") override point d'entree
+		NK_ShaderAnnotationKind_Param,		   ///< @param sur uniform numerique generique
+		NK_ShaderAnnotationKind_Color,		   ///< @color sur uniform vec3/vec4
+		NK_ShaderAnnotationKind_Range,		   ///< @range sur uniform numerique (slider sans default-edit)
+		NK_ShaderAnnotationKind_Texture_2D,	   ///< @texture2D sur sampler2D
+		NK_ShaderAnnotationKind_Texture_Cube,  ///< @cubemap sur samplerCube
+		NK_ShaderAnnotationKind_Texture_3D,	   ///< @texture3D sur sampler3D
+		NK_ShaderAnnotationKind_Texture_Array, ///< @textureArray sur sampler2DArray
+		NK_ShaderAnnotationKind_Enum,		   ///< @enum sur const int (dropdown UI)
+		NK_ShaderAnnotationKind_Group,		   ///< @group("section") - separateur UI
+		NK_ShaderAnnotationKind_Hidden,		   ///< @hidden marque un param a ne pas exposer
+		NK_ShaderAnnotationKind_Material,	   ///< @material(name=) header du shader
+		NK_ShaderAnnotationKind_Stage,		   ///< @stage(vertex|fragment|compute) override explicite
+		NK_ShaderAnnotationKind_Entry,		   ///< @entry("main") override point d'entree
 		// ── Alias types natifs (= @param + glslType pre-rempli) ─────────────
-		NK_ShaderAnnotationKind_Type_Float,
-		NK_ShaderAnnotationKind_Type_Int,
-		NK_ShaderAnnotationKind_Type_Bool,
-		NK_ShaderAnnotationKind_Type_Vec2,
-		NK_ShaderAnnotationKind_Type_Vec3,
-		NK_ShaderAnnotationKind_Type_Vec4,
-		NK_ShaderAnnotationKind_Type_Ivec2,
-		NK_ShaderAnnotationKind_Type_Ivec3,
-		NK_ShaderAnnotationKind_Type_Ivec4,
-		NK_ShaderAnnotationKind_Type_Mat3,
-		NK_ShaderAnnotationKind_Type_Mat4,
+		NK_ShaderAnnotationKind_Type_Float, ///< Paramètre de type `float` (alias de @param avec le type prérempli).
+		NK_ShaderAnnotationKind_Type_Int, ///< Paramètre de type `int` (alias de @param avec le type prérempli).
+		NK_ShaderAnnotationKind_Type_Bool, ///< Paramètre de type `bool` (alias de @param avec le type prérempli).
+		NK_ShaderAnnotationKind_Type_Vec2, ///< Paramètre de type `vec2` (alias de @param avec le type prérempli).
+		NK_ShaderAnnotationKind_Type_Vec3, ///< Paramètre de type `vec3` (alias de @param avec le type prérempli).
+		NK_ShaderAnnotationKind_Type_Vec4, ///< Paramètre de type `vec4` (alias de @param avec le type prérempli).
+		NK_ShaderAnnotationKind_Type_Ivec2, ///< Paramètre de type `ivec2` (alias de @param avec le type prérempli).
+		NK_ShaderAnnotationKind_Type_Ivec3, ///< Paramètre de type `ivec3` (alias de @param avec le type prérempli).
+		NK_ShaderAnnotationKind_Type_Ivec4, ///< Paramètre de type `ivec4` (alias de @param avec le type prérempli).
+		NK_ShaderAnnotationKind_Type_Mat3, ///< Paramètre de type `mat3` (alias de @param avec le type prérempli).
+		NK_ShaderAnnotationKind_Type_Mat4, ///< Paramètre de type `mat4` (alias de @param avec le type prérempli).
 	};
 
 	// =========================================================================
@@ -107,20 +107,20 @@ namespace nkentseu {
 			 * (s), booléen (b).
 			 */
 			enum class Type : uint32 {
-				NK_ShaderAnnotationValue_None,
-				NK_ShaderAnnotationValue_Int,
-				NK_ShaderAnnotationValue_Float,
-				NK_ShaderAnnotationValue_Vec2,
-				NK_ShaderAnnotationValue_Vec3,
-				NK_ShaderAnnotationValue_Vec4,
-				NK_ShaderAnnotationValue_String,
-				NK_ShaderAnnotationValue_Bool
+				NK_ShaderAnnotationValue_None, ///< Aucune valeur.
+				NK_ShaderAnnotationValue_Int, ///< Entier (champ i).
+				NK_ShaderAnnotationValue_Float, ///< Flottant.
+				NK_ShaderAnnotationValue_Vec2, ///< Vecteur à 2 composantes.
+				NK_ShaderAnnotationValue_Vec3, ///< Vecteur à 3 composantes.
+				NK_ShaderAnnotationValue_Vec4, ///< Vecteur à 4 composantes.
+				NK_ShaderAnnotationValue_String, ///< Chaîne.
+				NK_ShaderAnnotationValue_Bool ///< Booléen (champ b).
 			};
-			Type type = Type::NK_ShaderAnnotationValue_None;
-			float32 f[4] = {0, 0, 0, 0}; // vecN values (f[0] = scalaire)
-			int32 i = 0;
-			bool b = false;
-			NkString s; // strings + paths
+			Type type = Type::NK_ShaderAnnotationValue_None; ///< Nature de la valeur.
+			float32 f[4] = {0, 0, 0, 0}; ///< vecN values (f[0] = scalaire)
+			int32 i = 0; ///< Valeur entière.
+			bool b = false; ///< Valeur booléenne.
+			NkString s; ///< strings + paths
 	};
 
 	// =========================================================================
@@ -132,29 +132,30 @@ namespace nkentseu {
 	 * @ingroup NKSL
 	 */
 	struct NkShaderAnnotation {
+			/// @brief Genre de l'annotation.
 			NkShaderAnnotationKind kind = NkShaderAnnotationKind::NK_ShaderAnnotationKind_Param;
-			NkString name;	// ex: "metallic"
-			NkString label; // ex: "Metallic"
-			NkString tooltip;
-			NkString group; // ex: "Surface"
+			NkString name;	///< ex: "metallic"
+			NkString label; ///< ex: "Metallic"
+			NkString tooltip; ///< Texte d'aide.
+			NkString group; ///< ex: "Surface"
 
-			// Type GLSL associe (deduit du shader, ex: "float", "vec3", "sampler2D")
+			/// @brief Type GLSL associe (deduit du shader, ex: "float", "vec3", "sampler2D")
 			NkString glslType;
 
-			// Range / defaults pour params numeriques
+			/// @brief Range / defaults pour params numeriques
 			NkShaderAnnotationValue defaultValue;
-			NkShaderAnnotationValue minValue;
-			NkShaderAnnotationValue maxValue;
+			NkShaderAnnotationValue minValue; ///< Borne basse.
+			NkShaderAnnotationValue maxValue; ///< Borne haute.
 
-			// Texture slot (pour @texture2D/@cubemap/...)
+			/// @brief Texture slot (pour @texture2D/@cubemap/...)
 			uint32 slot = 0;
-			NkString defaultPath;
-			bool srgb = false; // @color srgb option
+			NkString defaultPath; ///< Chemin par défaut.
+			bool srgb = false; ///< @color srgb option
 
-			// Enum values
+			/// @brief Enum values
 			NkVector<NkString> enumValues;
 
-			// Source line (pour erreurs)
+			/// @brief Source line (pour erreurs)
 			uint32 sourceLine = 0;
 	};
 
@@ -167,12 +168,12 @@ namespace nkentseu {
 	 * @ingroup NKSL
 	 */
 	struct NkShaderMetadata {
-			NkString materialName; // de @material(name="...")
-			NkSLStage stage = NkSLStage::NK_SLStage_Vertex;
-			bool stageExplicit = false; // true si @stage() present
-			NkString entryPoint = "main";
+			NkString materialName; ///< de @material(name="...")
+			NkSLStage stage = NkSLStage::NK_SLStage_Vertex; ///< Étage du shader.
+			bool stageExplicit = false; ///< true si @stage() present
+			NkString entryPoint = "main"; ///< Nom du point d'entrée.
 
-			NkVector<NkShaderAnnotation> annotations; // toutes les annotations parsees
+			NkVector<NkShaderAnnotation> annotations; ///< toutes les annotations parsees
 
 			/**
 			 * @fn FindByName
@@ -198,10 +199,10 @@ namespace nkentseu {
 	 * @ingroup NKSL
 	 */
 	struct NkShaderAnnotationResult {
-			bool success = false;
-			NkString cleanSource; // source GLSL VK avec annotations strippees
-			NkShaderMetadata metadata;
-			NkString errors;
+			bool success = false; ///< Vrai si la lecture des annotations a réussi.
+			NkString cleanSource; ///< source GLSL VK avec annotations strippees
+			NkShaderMetadata metadata; ///< Métadonnées lues.
+			NkString errors; ///< Messages d'erreur.
 	};
 
 	// =========================================================================

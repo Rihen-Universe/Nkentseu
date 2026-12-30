@@ -444,7 +444,7 @@ namespace nkentseu {
 			}
 			Consume(NkSLTokenKind::NK_SLTokenKind_Right_Paren, "Expected ')' after layout qualifiers");
 			if (isLocalSize) {
-				// layout(local_size_*) in;  — ce n'est pas une déclaration :
+				// layout(local_size_*) in; : ce n'est pas une déclaration :
 				// on absorbe le 'in' et le ';' optionnels et on ne produit aucun nœud.
 				Match(NkSLTokenKind::NK_SLTokenKind_Kw_In);
 				Match(NkSLTokenKind::NK_SLTokenKind_Op_Semicolon);
@@ -462,7 +462,7 @@ namespace nkentseu {
 		// shared : mémoire partagée d'un groupe de travail compute.
 		// Le mot-clé, le qualificateur de stockage (NK_SLStorageQual_Shared) et son émission
 		// (« shared » en GLSL, « groupshared » côté HLSL via SPIRV-Cross,
-		// « threadgroup » en MSL) existaient déjà TOUS — seule cette ligne
+		// « threadgroup » en MSL) existaient déjà TOUS : seule cette ligne
 		// manquait, si bien que la seule façon d'écrire un shader à mémoire
 		// partagée était… de ne pas pouvoir l'écrire (« Unexpected token at top
 		// level: 'shared' »). Une déclaration `shared` est forcément GLOBALE : sa
@@ -1090,7 +1090,7 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	// Expressions — escalade de précédence
+	// Expressions : escalade de précédence
 	// =============================================================================
 	NkSLNode *NkSLParser::ParseExpression() {
 		NkSLDepthGuard _g(mDepth);

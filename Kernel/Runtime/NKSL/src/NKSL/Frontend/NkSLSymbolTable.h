@@ -28,12 +28,12 @@ namespace nkentseu {
 	 * @ingroup NKSL
 	 */
 	struct NkSLResolvedType {
-			NkSLBaseType base = NkSLBaseType::NK_SLBaseType_Unknown;
-			NkString typeName;	  // nom du struct si base==STRUCT
-			uint32 arraySize = 0; // 0 = pas tableau
-			bool isUnsized = false;
-			bool isConst = false;
-			bool isRef = false; // out / inout param
+			NkSLBaseType base = NkSLBaseType::NK_SLBaseType_Unknown; ///< Type de base.
+			NkString typeName;	  ///< nom du struct si base==STRUCT
+			uint32 arraySize = 0; ///< 0 = pas tableau
+			bool isUnsized = false; ///< Vrai pour un tableau sans taille.
+			bool isConst = false; ///< Vrai si le type est constant.
+			bool isRef = false; ///< out / inout param
 
 			/**
 			 * @fn IsVoid
@@ -261,12 +261,12 @@ namespace nkentseu {
 	 * @ingroup NKSL
 	 */
 	enum class NkSLSymbolKind : uint32 {
-		NK_SLSymbolKind_Variable,
-		NK_SLSymbolKind_Function,
-		NK_SLSymbolKind_Struct_Type,
-		NK_SLSymbolKind_Parameter,
-		NK_SLSymbolKind_Builtin_Var,
-		NK_SLSymbolKind_Builtin_Func,
+		NK_SLSymbolKind_Variable, ///< Variable.
+		NK_SLSymbolKind_Function, ///< Fonction.
+		NK_SLSymbolKind_Struct_Type, ///< Type structure.
+		NK_SLSymbolKind_Parameter, ///< Paramètre de fonction.
+		NK_SLSymbolKind_Builtin_Var, ///< Variable intégrée.
+		NK_SLSymbolKind_Builtin_Func, ///< Fonction intégrée.
 	};
 
 	/**
@@ -275,10 +275,10 @@ namespace nkentseu {
 	 * @ingroup NKSL
 	 */
 	struct NkSLFunctionOverload {
-			NkVector<NkSLResolvedType> paramTypes;
-			NkSLResolvedType returnType;
-			NkSLFunctionDeclNode *decl = nullptr; // nullptr pour les builtins
-			bool isBuiltin = false;
+			NkVector<NkSLResolvedType> paramTypes; ///< Types des paramètres.
+			NkSLResolvedType returnType; ///< Type de retour.
+			NkSLFunctionDeclNode *decl = nullptr; ///< nullptr pour les builtins
+			bool isBuiltin = false; ///< Vrai pour une fonction intégrée.
 	};
 
 	/**
@@ -287,13 +287,13 @@ namespace nkentseu {
 	 * @ingroup NKSL
 	 */
 	struct NkSLSymbol {
-			NkString name;
-			NkSLSymbolKind kind = NkSLSymbolKind::NK_SLSymbolKind_Variable;
-			NkSLResolvedType type;					  // pour variables/params
-			NkVector<NkSLFunctionOverload> overloads; // pour fonctions
-			NkSLStructDeclNode *structDecl = nullptr;
-			NkSLVarDeclNode *varDecl = nullptr;
-			uint32 line = 0;
+			NkString name; ///< Nom du symbole.
+			NkSLSymbolKind kind = NkSLSymbolKind::NK_SLSymbolKind_Variable; ///< Genre du symbole.
+			NkSLResolvedType type;					  ///< pour variables/params
+			NkVector<NkSLFunctionOverload> overloads; ///< pour fonctions
+			NkSLStructDeclNode *structDecl = nullptr; ///< Déclaration de la structure, pour un type structure.
+			NkSLVarDeclNode *varDecl = nullptr; ///< Déclaration de la variable, pour une variable.
+			uint32 line = 0; ///< Ligne de la déclaration.
 	};
 
 	// =============================================================================
@@ -305,11 +305,11 @@ namespace nkentseu {
 	 * @ingroup NKSL
 	 */
 	struct NkSLScope {
-			NkUnorderedMap<NkString, NkSLSymbol> symbols;
-			NkSLScope *parent = nullptr;
-			NkSLResolvedType returnType; // type retour de la fonction courante
-			bool isFunction = false;
-			bool isLoop = false;
+			NkUnorderedMap<NkString, NkSLSymbol> symbols; ///< Symboles de la portée, par nom.
+			NkSLScope *parent = nullptr; ///< Portée englobante ; nullptr pour la portée globale.
+			NkSLResolvedType returnType; ///< type retour de la fonction courante
+			bool isFunction = false; ///< Vrai pour la portée d'une fonction.
+			bool isLoop = false; ///< Vrai pour la portée d'une boucle.
 
 			/**
 			 * @fn Find

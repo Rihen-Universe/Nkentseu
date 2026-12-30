@@ -1,6 +1,6 @@
 /**
  * @file NkSLCodeGenHLSLStructs.cpp
- * @brief NkSLCodeGenHLSL_Structs.cpp  — v3.0
+ * @brief NkSLCodeGenHLSL_Structs.cpp : v3.0
  * @details CORRECTIONS BUG CRITIQUE:
  *          - sAutoIdx static → paramètre autoIndex passé par valeur (thread-safe)
  *          - sSemanticIdx static → même correction
@@ -53,7 +53,7 @@ namespace nkentseu {
 														{nullptr, false, nullptr, nullptr, nullptr}};
 
 	// =============================================================================
-	// GetHLSLSemantic — CORRECTION: autoIndex en paramètre, plus de static local
+	// GetHLSLSemantic : CORRECTION: autoIndex en paramètre, plus de static local
 	// =============================================================================
 	NkString GetHLSLSemantic(NkSLVarDeclNode *v, NkSLStage stage, bool isVertexInput, bool isFragmentOut,
 							 int autoIndex) // ← paramètre, PAS de static
@@ -115,7 +115,7 @@ namespace nkentseu {
 			}
 		}
 
-		// Règle 3 : auto-index — utilise le paramètre, PAS un static
+		// Règle 3 : auto-index, utilise le paramètre, PAS un static
 		char buf[32];
 		if (isFragmentOut) {
 			nkentseu::NkSnprintf(buf, sizeof(buf), "SV_Target%d", autoIndex);
@@ -128,7 +128,7 @@ namespace nkentseu {
 	// =============================================================================
 	// GenInputOutputStructs HLSL
 	// CORRECTION: les compteurs autoIdx sont maintenant des variables locales
-	// réinitialisées à chaque appel — plus de static, thread-safe et déterministe
+	// réinitialisées à chaque appel : plus de static, thread-safe et déterministe
 	// =============================================================================
 	void NkSLCodeGenHLSL::GenInputOutputStructs() {
 		mInputStructName = ""; // réinitialisé par programme (sera fixé ci-dessous)
@@ -261,7 +261,7 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	// SemanticFor — CORRECTION: autoIndex en paramètre (plus de static local)
+	// SemanticFor : CORRECTION: autoIndex en paramètre (plus de static local)
 	// =============================================================================
 	NkString NkSLCodeGenHLSL::SemanticFor(NkSLVarDeclNode *v, NkSLStage stage, bool isInput, bool isFragOut,
 										  int autoIndex) {
@@ -370,7 +370,7 @@ namespace nkentseu {
 				}
 				if (mOutputVars.Empty() && !mWritesDepth) {
 					// Passes depth-only : pas de sortie couleur ni depth
-					// (la struct reste vide — à terme on pourrait omettre le struct entier)
+					// (la struct reste vide : à terme on pourrait omettre le struct entier)
 				} else if (mOutputVars.Empty()) {
 					EmitLine("float4 _color [[color(0)]];");
 				}
@@ -386,7 +386,7 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	// BuildEntryPointSignature MSL — inchangé fonctionnellement
+	// BuildEntryPointSignature MSL : inchangé fonctionnellement
 	// =============================================================================
 	NkString NkSLCodeGen_MSL::BuildEntryPointSignature(NkSLFunctionDeclNode *fn) {
 		// Passe depth-only : fragment shader sans sortie couleur ni gl_FragDepth → void

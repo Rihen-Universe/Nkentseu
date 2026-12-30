@@ -310,7 +310,7 @@ namespace nkentseu {
 	//
 	// POURQUOI L'HEXADÉCIMAL COMPTE ICI : tout noyau qui décode un format
 	// quantifié par blocs (Q4_K, Q6_K…) n'est qu'une suite de masques et de
-	// décalages. Écrits en décimal — 255u, 1023u, 2139095040u — ils sont
+	// décalages. Écrits en décimal : 255u, 1023u, 2139095040u, ils sont
 	// illisibles et invérifiables à l'œil ; `0xFFu`, `0x3FFu`, `0x7F800000u` se
 	// relisent contre la spec. Le binaire rend en plus les masques de bits
 	// contigus évidents (`0b1111u`).
@@ -318,7 +318,7 @@ namespace nkentseu {
 	// CE QUI EST DIAGNOSTIQUÉ (et pourquoi) : un littéral mal formé ne doit
 	// JAMAIS se transformer silencieusement en deux tokens (« 0x » puis un
 	// identifiant), sinon l'erreur ressort bien plus loin sous une forme qui ne
-	// désigne pas la cause — au bout de la chaîne, un simple « échec de
+	// désigne pas la cause : au bout de la chaîne, un simple « échec de
 	// pipeline ». Chaque défaut est donc signalé ICI, avec sa ligne et sa
 	// colonne de DÉBUT.
 	// =============================================================================
@@ -444,7 +444,7 @@ namespace nkentseu {
 			// Un masque hexadécimal/binaire SANS suffixe qui dépasse la plage d'un
 			// int 32 bits (`0xFFFFFFFF`) est un motif de BITS, pas un entier signé :
 			// le générateur écrit les littéraux en DÉCIMAL, et « 4294967295 » ne
-			// tient pas dans un int GLSL. On le classe donc uint — le suffixe reste
+			// tient pas dans un int GLSL. On le classe donc uint : le suffixe reste
 			// libre pour qui veut être explicite. En base 10, on ne touche à rien.
 			const bool bitPatternTooBig = (base != 10) && !isUint && v > 0x7FFFFFFFull;
 			if (isUint || bitPatternTooBig) {

@@ -189,7 +189,7 @@ namespace nkentseu {
 				return "float4";
 			case NkSLBaseType::NK_SLBaseType_Double:
 				return "double";
-			case NkSLBaseType::NK_SLBaseType_Half: // FP16 natif (additif) — mot-clé HLSL natif
+			case NkSLBaseType::NK_SLBaseType_Half: // FP16 natif (additif) : mot-clé HLSL natif
 				return "half";
 			case NkSLBaseType::NK_SLBaseType_Dvec2:
 				return "double2";
@@ -324,7 +324,7 @@ namespace nkentseu {
 	}
 
 	// Nom HLSL d'un membre de cbuffer : préfixé par le nom de bloc. En HLSL les
-	// membres de cbuffer vivent dans le scope GLOBAL — deux cbuffers avec un membre
+	// membres de cbuffer vivent dans le scope GLOBAL : deux cbuffers avec un membre
 	// homonyme (ex. `_pad` dans LightsUBO et ReflFloorUBO) provoquent X3003
 	// "redefinition". Le préfixe par bloc (unique) garantit l'unicité. Le même préfixe
 	// est appliqué à la déclaration ET à la référence (uCam.time → CameraUBO_time).
@@ -333,7 +333,7 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	// POOL DE SAMPLERS PARTAGÉS (Option 1 — modèle static/immutable samplers)
+	// POOL DE SAMPLERS PARTAGÉS (Option 1 : modèle static/immutable samplers)
 	//
 	// DX11 plafonne à 16 samplers (s0..s15). PBR déclare ~24 sampler2D → un sampler
 	// par texture déborde. Mais ces textures n'ont besoin que de QUELQUES états de
@@ -342,7 +342,7 @@ namespace nkentseu {
 	// Les textures gardent leur registre t<binding> (≤128 sur DX11, large).
 	//   slot 0 -> nksl_smp_wrap  : register(s12)  linear/repeat   (albedo, normal, ORM…)
 	//   slot 1 -> nksl_smp_clamp : register(s13)  linear/clamp    (IBL, LUT, cubemaps, shadow maps, reflection…)
-	//   slot 2 -> nksl_smp_point : register(s14)  point/clamp     (data textures — réservé)
+	//   slot 2 -> nksl_smp_point : register(s14)  point/clamp     (data textures, réservé)
 	//   slot 3 -> nksl_smp_cmp   : register(s15)  comparison      (sampler2DShadow…)
 	// Le device DX11/DX12 crée 4 samplers statiques avec CES significations et les bind
 	// à s12..s15. Generator et device s'accordent sur le SENS de chaque slot.
@@ -593,7 +593,7 @@ namespace nkentseu {
 			return "ddy";
 		if (name == "atan" && false)
 			return "atan2"; // atan(y,x) → atan2(y,x)
-		// HLSL n'a pas de inverse() natif — on émet un helper nksl_inverse (surcharge mat3/mat4)
+		// HLSL n'a pas de inverse() natif : on émet un helper nksl_inverse (surcharge mat3/mat4)
 		if (name == "inverse")
 			return "nksl_inverse";
 		return name;
@@ -641,7 +641,7 @@ namespace nkentseu {
 		EmitNewLine();
 
 		// ── Helpers NKSL ─────────────────────────────────────────────────────────
-		// nksl_texsize2d : équivalent de textureSize(sampler2D, lod) — GetDimensions() est void
+		// nksl_texsize2d : équivalent de textureSize(sampler2D, lod), GetDimensions() est void
 		EmitLine("float2 nksl_texsize2d(Texture2D t) { uint w,h; t.GetDimensions(w,h); return float2(w,h); }");
 		// nksl_inverse : HLSL n'a pas de inverse() natif pour les matrices
 		EmitLine("column_major float3x3 nksl_inverse(column_major float3x3 m) {");
@@ -746,7 +746,7 @@ namespace nkentseu {
 		// Les globales `shared` (mémoire partagée du groupe de calcul) passent par le
 		// MÊME point : c'est la seule boucle qui visite les NK_SLNodeKind_Decl_Var du programme, et
 		// tant que le filtre exigeait `isConst`, la déclaration partagée n'était jamais
-		// visitée — GenVarDecl avait beau savoir l'écrire, il n'était pas appelé.
+		// visitée : GenVarDecl avait beau savoir l'écrire, il n'était pas appelé.
 		for (auto *child : prog->children) {
 			if (child && child->kind == NkSLNodeKind::NK_SLNodeKind_Decl_Var) {
 				auto *v = static_cast<NkSLVarDeclNode *>(child);
@@ -1202,7 +1202,7 @@ namespace nkentseu {
 				args += ", " + SamplerName(arg);
 		}
 
-		// texture() / textureSize() — conversion GLSL→HLSL.
+		// texture() / textureSize() : conversion GLSL→HLSL.
 		// texName = objet texture (`<uniforme>_tex` ou nom de param de fonction nu).
 		if (name == "texture" && call->args.Size() >= 2) {
 			NkString texName = GenExpr(call->args[0]);
@@ -1411,7 +1411,7 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	// CollectDecls — passe 1 : collecter in/out/uniforms/buffers
+	// CollectDecls : passe 1 : collecter in/out/uniforms/buffers
 	// Appelée par Generate() au lieu de la boucle inline
 	// =============================================================================
 	void NkSLCodeGenHLSL::CollectDecls(NkSLProgramNode *prog) {
@@ -1522,7 +1522,7 @@ namespace nkentseu {
 			return;
 		// Mémoire PARTAGÉE du groupe de calcul : `shared` en NkSL/GLSL s'écrit
 		// `groupshared` en HLSL. Sans ce cas, la déclaration tombait dans le `return`
-		// ci-dessous et DISPARAISSAIT du HLSL généré — le corps référençait alors une
+		// ci-dessous et DISPARAISSAIT du HLSL généré : le corps référençait alors une
 		// variable jamais déclarée (X3004) et, si un jour elle avait été déclarée sans
 		// le qualificateur, chaque thread aurait eu SA copie : le noyau aurait rendu un
 		// résultat faux sans rien signaler. C'est le seul qualificateur de stockage que
@@ -1531,7 +1531,7 @@ namespace nkentseu {
 			EmitLine("groupshared " + TypeToHLSL(v->type) + " " + v->name.ToLower() + HlslArrSuffix(v->type) + ";");
 			return;
 		}
-		// Les globales in/out/uniform sont gérées via les structs — on émet seulement les const
+		// Les globales in/out/uniform sont gérées via les structs : on émet seulement les const
 		if (isGlobal) {
 			if (!v->isConst)
 				return; // les uniformes sont dans les cbuffers

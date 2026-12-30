@@ -1,6 +1,6 @@
 /**
  * @file NkSLCodeGenMSLSpirvCross.cpp
- * @brief NkSLCodeGenMSL_SpirvCross.cpp  — v3.0
+ * @brief NkSLCodeGenMSL_SpirvCross.cpp : v3.0
  * @details Backend MSL via SPIRV-Cross embarqué.
  *          Ce fichier implémente NkSLCodeGenMSLSpirvCross qui prend du SPIR-V binaire
  *          et produit du MSL via la bibliothèque SPIRV-Cross (embarquée en sous-module).
@@ -37,7 +37,7 @@
 namespace nkentseu {
 
 	// =============================================================================
-	// Generate — chemin complet : AST → GLSL → SPIR-V → MSL
+	// Generate : chemin complet : AST → GLSL → SPIR-V → MSL
 	// =============================================================================
 	NkSLCompileResult NkSLCodeGenMSLSpirvCross::Generate(NkSLProgramNode *ast, NkSLStage stage,
 														 const NkSLCompileOptions &opts) {
@@ -108,7 +108,7 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	// GenerateFromSPIRV — chemin direct depuis le SPIR-V binaire
+	// GenerateFromSPIRV : chemin direct depuis le SPIR-V binaire
 	// =============================================================================
 	NkSLCompileResult NkSLCodeGenMSLSpirvCross::GenerateFromSPIRV(const NkVector<uint32> &spirvWords, NkSLStage stage,
 																  const NkSLCompileOptions &opts) {
@@ -126,7 +126,7 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	// SPIRVToMSL — conversion SPIR-V → MSL via SPIRV-Cross
+	// SPIRVToMSL : conversion SPIR-V → MSL via SPIRV-Cross
 	// =============================================================================
 	NkSLCompileResult NkSLCodeGenMSLSpirvCross::SPIRVToMSL(const NkVector<uint32> &spirvWords, NkSLStage stage,
 														   const NkSLCompileOptions &opts) {

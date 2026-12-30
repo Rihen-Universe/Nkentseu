@@ -1,6 +1,6 @@
 /**
  * @file NkSLCodeGenHLSLDX12.cpp
- * @brief NkSLCodeGenHLSL_DX12.cpp  — v4.0
+ * @brief NkSLCodeGenHLSL_DX12.cpp : v4.0
  * @details Backend HLSL SM6+ pour DirectX 12.
  *
  *          Différences fondamentales avec NK_SLTarget_HLSL_DX11 (SM5) :
@@ -42,9 +42,9 @@
  *               Les samplers et textures déclarés avec @binding obtiennent un
  *               index numérique utilisable avec NKSL_TEX2D/NKSL_SAMPLER.
  *
- *            6. MESH/TASK SHADERS (SM6.5) — délégués à NkSLCodeGenAdvanced.
+ *            6. MESH/TASK SHADERS (SM6.5) : délégués à NkSLCodeGenAdvanced.
  *
- *            7. RAY TRACING (SM6.3) — délégués à NkSLCodeGenAdvanced.
+ *            7. RAY TRACING (SM6.3) : délégués à NkSLCodeGenAdvanced.
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
@@ -165,7 +165,7 @@ namespace nkentseu {
 				return "float4";
 			case NkSLBaseType::NK_SLBaseType_Double:
 				return "double";
-			case NkSLBaseType::NK_SLBaseType_Half: // FP16 natif (additif) — mot-clé HLSL natif
+			case NkSLBaseType::NK_SLBaseType_Half: // FP16 natif (additif) : mot-clé HLSL natif
 				return "half";
 			case NkSLBaseType::NK_SLBaseType_Dvec2:
 				return "double2";
@@ -296,7 +296,7 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	// register(xN, spaceM) — spécifique DX12
+	// register(xN, spaceM) : spécifique DX12
 	// =============================================================================
 	NkString NkSLCodeGenHLSL_DX12::RegisterDecl(const char *regType, int slot, int space) const {
 		char buf[64];
@@ -305,7 +305,7 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	// Wave Intrinsics — SM6.0+
+	// Wave Intrinsics : SM6.0+
 	// =============================================================================
 	NkString NkSLCodeGenHLSL_DX12::WaveIntrinsicToDX12(const NkString &name) {
 		if (name == "subgroupSize" || name == "gl_SubgroupSize")
@@ -741,7 +741,7 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	// GenCBuffer — DX12 : register(bN, spaceM)
+	// GenCBuffer : DX12 : register(bN, spaceM)
 	// =============================================================================
 	void NkSLCodeGenHLSL_DX12::GenCBuffer(NkSLBlockDeclNode *b) {
 		// Compteur partage : avancer mReg meme si le binding est explicite (le parser
@@ -800,7 +800,7 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	// GenSBuffer — DX12 : register(tN / uN, spaceM)
+	// GenSBuffer : DX12 : register(tN / uN, spaceM)
 	// =============================================================================
 	void NkSLCodeGenHLSL_DX12::GenSBuffer(NkSLBlockDeclNode *b) {
 		int space = (int)mOpts->dx12DefaultSpace;
@@ -850,7 +850,7 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	// GenVarDecl (uniforms/textures/samplers — DX12 : avec space)
+	// GenVarDecl (uniforms/textures/samplers : DX12 : avec space)
 	// =============================================================================
 	void NkSLCodeGenHLSL_DX12::GenVarDecl(NkSLVarDeclNode *v, bool isGlobal) {
 		if (!v || !v->type)
@@ -877,7 +877,7 @@ namespace nkentseu {
 
 		// Mémoire PARTAGÉE du groupe de calcul : `shared` en NkSL/GLSL s'écrit
 		// `groupshared` en HLSL. Sans ce cas, la déclaration ne correspondait à AUCUNE
-		// branche ci-dessous et disparaissait du HLSL généré — le corps référençait
+		// branche ci-dessous et disparaissait du HLSL généré : le corps référençait
 		// alors une variable jamais déclarée (X3004). Même correctif que le générateur
 		// SM5 : le qualificateur existait dans GLSL/GLSL-Vulkan/MSL et manquait aux
 		// deux générateurs HLSL, seuls.
@@ -903,7 +903,7 @@ namespace nkentseu {
 		if (isSampler) {
 			if (mOpts->dx12BindlessHeap) {
 				// En mode bindless, on n'émet pas les déclarations individuelles
-				// — les textures sont accédées via NKSL_TEX2D(idx)
+				// les textures sont accédées via NKSL_TEX2D(idx)
 				return;
 			}
 			// Texture. Nom en lowercase pour matcher les references du corps (GenCall
@@ -935,7 +935,7 @@ namespace nkentseu {
 					: BaseTypeToHLSL(v->type->baseType);
 			EmitLine(imgType + " " + v->name.ToLower() + RegisterDecl("u", uSlot, space) + ";");
 		} else if (v->storage == NkSLStorageQual::NK_SLStorageQual_Uniform) {
-			// Uniform scalaire isolé — rare, on le met dans un cbuffer anonyme
+			// Uniform scalaire isolé : rare, on le met dans un cbuffer anonyme
 			int bSlot = v->binding.HasBinding() ? v->binding.binding : mReg++;
 			EmitLine("cbuffer _NkAutoUB" + v->name + RegisterDecl("b", bSlot, space));
 			EmitLine("{");
@@ -978,7 +978,7 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	// GenProgram — orchestration DX12
+	// GenProgram : orchestration DX12
 	// =============================================================================
 	void NkSLCodeGenHLSL_DX12::GenProgram(NkSLProgramNode *prog) {
 		uint32 sm = mOpts->hlslShaderModelDX12;
@@ -994,7 +994,7 @@ namespace nkentseu {
 		EmitNewLine();
 
 		// ── Helpers NKSL (identiques DX11) ───────────────────────────────────────
-		// nksl_texsize2d : textureSize(sampler2D) — GetDimensions() est void en HLSL
+		// nksl_texsize2d : textureSize(sampler2D), GetDimensions() est void en HLSL
 		EmitLine("float2 nksl_texsize2d(Texture2D t) { uint w,h; t.GetDimensions(w,h); return float2(w,h); }");
 		// nksl_inverse : HLSL n'a pas de inverse() natif pour les matrices
 		EmitLine("column_major float3x3 nksl_inverse(column_major float3x3 m) {");
@@ -1051,7 +1051,7 @@ namespace nkentseu {
 		GenInputOutputStructs();
 
 		// Fonctions non-entry (le point d'entree est isEntry OU nomme "main",
-		// car la source NkSL ne flague pas toujours isEntry — aligne sur DX11).
+		// car la source NkSL ne flague pas toujours isEntry : aligne sur DX11).
 		for (auto *node : prog->children) {
 			if (!node || node->kind != NkSLNodeKind::NK_SLNodeKind_Decl_Function)
 				continue;
@@ -1126,7 +1126,7 @@ namespace nkentseu {
 				EmitNewLine();
 				return;
 			}
-			// Entry point — signature HLSL DX12
+			// Entry point : signature HLSL DX12
 			NkString stageSuffix;
 			switch (mStage) {
 				case NkSLStage::NK_SLStage_Vertex:
@@ -1150,7 +1150,7 @@ namespace nkentseu {
 			EmitLine("{");
 			IndentPush();
 			EmitLine(mOutputStructName + " output;");
-			// NB : pas de "(void)output;" — invalide en HLSL (X3017 : on ne caste pas
+			// NB : pas de "(void)output;", invalide en HLSL (X3017 : on ne caste pas
 			// un struct en void). 'output' est de toute façon utilisé/retourné.
 			mInEntryReturnsStruct = true; // un `return;` nu → `return output;`
 			GenStmt(fn->body);
@@ -1458,7 +1458,7 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	// GenCall — wave intrinsics + texture calls DX12
+	// GenCall : wave intrinsics + texture calls DX12
 	// =============================================================================
 	NkString NkSLCodeGenHLSL_DX12::GenCall(NkSLCallNode *call) {
 		NkString callee = call->calleeExpr ? GenExpr(call->calleeExpr) : call->callee;
@@ -1706,7 +1706,7 @@ namespace nkentseu {
 	}
 
 	// =============================================================================
-	// Generate — point d'entrée public
+	// Generate : point d'entrée public
 	// =============================================================================
 	NkSLCompileResult NkSLCodeGenHLSL_DX12::Generate(NkSLProgramNode *ast, NkSLStage stage,
 													 const NkSLCompileOptions &opts) {

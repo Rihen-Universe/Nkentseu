@@ -66,22 +66,22 @@ namespace nkentseu {
 	 * @ingroup NKSL
 	 */
 	struct NkSLFeatureCaps {
-			bool bindless = false;			  // Bindless resources
-			bool meshShaders = false;		  // Mesh + Task shaders
-			bool rayTracing = false;		  // Ray tracing
-			bool tessellation = true;		  // Hull/domain shaders
-			bool geometryShaders = true;	  // Geometry shaders
-			bool computeAtomics = true;		  // Atomic image/buffer ops
-			bool waveIntrinsics = false;	  // Wave/subgroup operations (SM6.0+ / SPV)
-			bool int64Ops = false;			  // 64-bit integers
-			bool fp16Ops = false;			  // 16-bit floats
-			bool variableRateShading = false; // VRS
-			bool subpassInput = false;		  // Vulkan input attachments (subpassLoad)
-			bool pushConstants = false;		  // Vulkan push constants
-			bool drawParams = false;		  // gl_BaseVertex/Instance (Vulkan/ARB)
-			bool specializationConst = false; // Vulkan specialization constants
-			bool rootSignature = false;		  // DX12 inline root signature
-			bool bindlessHeapSM66 = false;	  // DX12 SM6.6 ResourceDescriptorHeap
+			bool bindless = false;			  ///< Bindless resources
+			bool meshShaders = false;		  ///< Mesh + Task shaders
+			bool rayTracing = false;		  ///< Ray tracing
+			bool tessellation = true;		  ///< Hull/domain shaders
+			bool geometryShaders = true;	  ///< Geometry shaders
+			bool computeAtomics = true;		  ///< Atomic image/buffer ops
+			bool waveIntrinsics = false;	  ///< Wave/subgroup operations (SM6.0+ / SPV)
+			bool int64Ops = false;			  ///< 64-bit integers
+			bool fp16Ops = false;			  ///< 16-bit floats
+			bool variableRateShading = false; ///< VRS
+			bool subpassInput = false;		  ///< Vulkan input attachments (subpassLoad)
+			bool pushConstants = false;		  ///< Vulkan push constants
+			bool drawParams = false;		  ///< gl_BaseVertex/Instance (Vulkan/ARB)
+			bool specializationConst = false; ///< Vulkan specialization constants
+			bool rootSignature = false;		  ///< DX12 inline root signature
+			bool bindlessHeapSM66 = false;	  ///< DX12 SM6.6 ResourceDescriptorHeap
 
 			// ==========================================================================
 			// Capacités par target
@@ -98,7 +98,7 @@ namespace nkentseu {
 			static NkSLFeatureCaps ForTarget(NkSLTarget t, uint32 hlslSM = 50) {
 				NkSLFeatureCaps caps;
 				switch (t) {
-					// GLSL OpenGL 4.30+ — capacités classiques, pas d'extensions Vulkan
+					// GLSL OpenGL 4.30+ : capacités classiques, pas d'extensions Vulkan
 					case NkSLTarget::NK_SLTarget_GLSL:
 						caps.tessellation = true;
 						caps.geometryShaders = true;
@@ -112,7 +112,7 @@ namespace nkentseu {
 						caps.drawParams = false;
 						break;
 
-					// GLSL Vulkan 4.50+ — extensions Vulkan activées
+					// GLSL Vulkan 4.50+ : extensions Vulkan activées
 					case NkSLTarget::NK_SLTarget_GLSL_Vulkan:
 						caps.tessellation = true;
 						caps.geometryShaders = true;
@@ -127,7 +127,7 @@ namespace nkentseu {
 						caps.rayTracing = false;		 // via KHR_ray_tracing (hors scope)
 						break;
 
-					// SPIR-V — capacités Vulkan complètes
+					// SPIR-V : capacités Vulkan complètes
 					case NkSLTarget::NK_SLTarget_SPIRV:
 						caps.tessellation = true;
 						caps.geometryShaders = true;
@@ -144,7 +144,7 @@ namespace nkentseu {
 						caps.specializationConst = true;
 						break;
 
-					// HLSL DX11 — SM5, fxc, pas de wave/mesh/RT
+					// HLSL DX11 : SM5, fxc, pas de wave/mesh/RT
 					case NkSLTarget::NK_SLTarget_HLSL_DX11:
 						caps.tessellation = true;
 						caps.geometryShaders = true;
@@ -159,7 +159,7 @@ namespace nkentseu {
 						caps.bindlessHeapSM66 = false;
 						break;
 
-					// HLSL DX12 — SM6+, capacités selon la version du SM
+					// HLSL DX12 : SM6+, capacités selon la version du SM
 					case NkSLTarget::NK_SLTarget_HLSL_DX12:
 						caps.tessellation = true;
 						caps.geometryShaders = true;
@@ -175,7 +175,7 @@ namespace nkentseu {
 						caps.variableRateShading = (hlslSM >= 64); // SM6.4+ (VRS)
 						break;
 
-					// MSL — Metal
+					// MSL : Metal
 					case NkSLTarget::NK_SLTarget_MSL:
 					case NkSLTarget::NK_SLTarget_MSL_SPIRV_Cross:
 						caps.tessellation = false;	  // pas de tessellation native < Metal 3
@@ -214,12 +214,12 @@ namespace nkentseu {
 	 * @ingroup NKSL
 	 */
 	struct NkSLMeshShaderLayout {
-			uint32 maxVertices = 128;
-			uint32 maxPrimitives = 128;
-			NkString topology = "triangle";
-			uint32 groupSizeX = 128;
-			uint32 groupSizeY = 1;
-			uint32 groupSizeZ = 1;
+			uint32 maxVertices = 128; ///< Nombre maximal de sommets émis.
+			uint32 maxPrimitives = 128; ///< Nombre maximal de primitives émises.
+			NkString topology = "triangle"; ///< Topologie de sortie.
+			uint32 groupSizeX = 128; ///< Taille du groupe en x.
+			uint32 groupSizeY = 1; ///< Taille du groupe en y.
+			uint32 groupSizeZ = 1; ///< Taille du groupe en z.
 	};
 
 	/**
@@ -253,12 +253,12 @@ namespace nkentseu {
 	 * @ingroup NKSL
 	 */
 	struct NkSLTessLayout {
-			NkString domain = "tri";
-			NkString partitioning = "fractional_even";
-			NkString outputTopology = "triangle_cw";
-			uint32 outputControlPoints = 3;
-			NkString patchConstantFunc = "PatchConstantFunc";
-			float defaultTessFactor = 4.0f;
+			NkString domain = "tri"; ///< Domaine de tessellation.
+			NkString partitioning = "fractional_even"; ///< Mode de partition.
+			NkString outputTopology = "triangle_cw"; ///< Topologie de sortie.
+			uint32 outputControlPoints = 3; ///< Nombre de points de contrôle en sortie.
+			NkString patchConstantFunc = "PatchConstantFunc"; ///< Nom de la fonction de constantes de patch.
+			float defaultTessFactor = 4.0f; ///< Facteur de tessellation par défaut.
 	};
 
 	/**
@@ -293,8 +293,8 @@ namespace nkentseu {
 	 * @note Aucun générateur ne lit encore cette structure.
 	 */
 	struct NkSLRayTracingConfig {
-			uint32 maxRecursionDepth = 1;
-			bool useInlineRT = false;
+			uint32 maxRecursionDepth = 1; ///< Profondeur maximale de récursion des rayons.
+			bool useInlineRT = false; ///< Vrai : lancer de rayons en ligne (requêtes de rayon).
 	};
 
 	/**
@@ -340,9 +340,9 @@ namespace nkentseu {
 	 * @note Seul maxDescriptors est lu aujourd'hui (par GenerateBindlessMSL).
 	 */
 	struct NkSLBindlessConfig {
-			bool useSM66Heap = true;
-			bool useArgumentBuffers = true;
-			uint32 maxDescriptors = 1000000;
+			bool useSM66Heap = true; ///< Vrai : tas de descripteurs du modèle de shader 6.6.
+			bool useArgumentBuffers = true; ///< Vrai : tampons d'arguments.
+			uint32 maxDescriptors = 1000000; ///< Nombre maximal de descripteurs.
 	};
 
 	/**
