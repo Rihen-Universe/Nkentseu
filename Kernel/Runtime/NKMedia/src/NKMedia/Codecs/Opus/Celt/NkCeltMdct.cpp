@@ -8,7 +8,7 @@
 #include "NKMedia/Codecs/Opus/Celt/NkCeltMdct.h"
 #include "NKMemory/NKMemory.h"
 
-#include <cmath> // math C (cosf/sinf) — pas de STL
+#include "NKMath/NkFunctions.h" // NkCos, NkSin ; (30/12/2026) à la place de <cmath>
 
 namespace nkentseu {
 	namespace media {
@@ -26,7 +26,7 @@ namespace nkentseu {
 				const float32 kk = (float32)k + 0.5f;
 				float32 acc = 0.0f;
 				for (int32 n = 0; n < twoN; ++n)
-					acc += in[n] * ::cosf((kPi / (float32)N) * ((float32)n + n0) * kk);
+					acc += in[n] * math::NkCos((kPi / (float32)N) * ((float32)n + n0) * kk);
 				out[k] = acc;
 			}
 		}
@@ -41,7 +41,7 @@ namespace nkentseu {
 				const float32 nn = (float32)n + n0;
 				float32 acc = 0.0f;
 				for (int32 k = 0; k < N; ++k)
-					acc += in[k] * ::cosf((kPi / (float32)N) * nn * ((float32)k + 0.5f));
+					acc += in[k] * math::NkCos((kPi / (float32)N) * nn * ((float32)k + 0.5f));
 				out[n] = acc * scale;
 			}
 		}
@@ -51,7 +51,7 @@ namespace nkentseu {
 				return;
 			const int32 twoN = 2 * N;
 			for (int32 n = 0; n < twoN; ++n)
-				out2N[n] = ::sinf((kPi / (float32)twoN) * ((float32)n + 0.5f));
+				out2N[n] = math::NkSin((kPi / (float32)twoN) * ((float32)n + 0.5f));
 		}
 
 		bool NkCeltMdct::SelfTest() {
@@ -74,7 +74,7 @@ namespace nkentseu {
 			// Signal déterministe.
 			float32 *x = (float32 *)memory::NkAlloc((size_t)sig * sizeof(float32));
 			for (int32 i = 0; i < sig; ++i)
-				x[i] = 0.5f * ::sinf(0.13f * (float32)i) + 0.3f * ::cosf(0.07f * (float32)i + 1.0f);
+				x[i] = 0.5f * math::NkSin(0.13f * (float32)i) + 0.3f * math::NkCos(0.07f * (float32)i + 1.0f);
 
 			float32 *recon = (float32 *)memory::NkAlloc((size_t)sig * sizeof(float32));
 			for (int32 i = 0; i < sig; ++i)

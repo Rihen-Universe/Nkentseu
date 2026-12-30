@@ -8,7 +8,7 @@
 #include "NKMedia/Codecs/Opus/Celt/NkCeltDenorm.h"
 #include "NKMedia/Codecs/Opus/Celt/NkCeltBands.h"
 
-#include <cmath> // exp2f — math C
+#include "NKMath/NkFunctions.h" // NkPow (2^x), NkSqrt ; (30/12/2026) à la place de <cmath>
 
 namespace nkentseu {
 	namespace media {
@@ -46,7 +46,7 @@ namespace nkentseu {
 				const int32 j0 = M * (int32)eBands[i];
 				const int32 j1 = M * (int32)eBands[i + 1];
 				const float32 lg = bandLogE[i] + kEMeans[i < 25 ? i : 24];
-				const float32 g = ::exp2f(lg < 32.0f ? lg : 32.0f); // 2^lg
+				const float32 g = math::NkPow(2.0f, lg < 32.0f ? lg : 32.0f); // 2^lg
 				for (int32 j = j0; j < j1; ++j)
 					freq[j] = X[j] * g;
 			}
@@ -82,7 +82,7 @@ namespace nkentseu {
 				const int32 j0 = M * (int32)eBands[b];
 				const int32 j1 = M * (int32)eBands[b + 1];
 				const int32 N = j1 - j0;
-				const float32 unit = 1.0f / ::sqrtf((float32)N); // forme plate de norme 1
+				const float32 unit = 1.0f / math::NkSqrt((float32)N); // forme plate de norme 1
 				for (int32 j = j0; j < j1; ++j)
 					X[j] = unit;
 				E[b] = testE[t];
@@ -97,8 +97,8 @@ namespace nkentseu {
 				float32 norm = 0.0f;
 				for (int32 j = j0; j < j1; ++j)
 					norm += freq[j] * freq[j];
-				norm = ::sqrtf(norm);
-				const float32 expected = ::exp2f(testE[t] + kEMeans[b]);
+				norm = math::NkSqrt(norm);
+				const float32 expected = math::NkPow(2.0f, testE[t] + kEMeans[b]);
 				const float32 rel = (norm - expected) / expected;
 				if (rel < -1e-3f || rel > 1e-3f)
 					ok = false;

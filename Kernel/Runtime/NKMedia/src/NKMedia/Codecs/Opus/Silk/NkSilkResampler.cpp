@@ -26,12 +26,12 @@ namespace nkentseu {
 		// silk/resampler.c : delay_matrix_dec[3][6] (in 8/12/16 × out 8/12/16/24/48/96).
 		static const int8 kDelayDec[3][6] = {{4, 0, 2, 0, 0, 0}, {0, 9, 4, 7, 4, 4}, {0, 3, 12, 7, 7, 7}};
 
-		static inline int32 rateID(int32 R) {
-			return M::minInt(5, ((((R >> 12) - (R > 16000 ? 1 : 0)) >> (R > 24000 ? 1 : 0)) - 1));
+		static inline int32 RateID(int32 R) {
+			return M::MinInt(5, ((((R >> 12) - (R > 16000 ? 1 : 0)) >> (R > 24000 ? 1 : 0)) - 1));
 		}
 
 		// silk_resampler_private_up2_HQ : upsample 2x (filtres passe-tout, état Q10).
-		static void up2HQ(int32 *S, int16 *out, const int16 *in, int32 len) {
+		static void Up2HQ(int32 *S, int16 *out, const int16 *in, int32 len) {
 			for (int32 k = 0; k < len; k++) {
 				const int32 in32 = M::LSHIFT((int32)in[k], 10);
 				int32 Y, X, out32_1, out32_2;
@@ -67,7 +67,7 @@ namespace nkentseu {
 		}
 
 		// silk_resampler_private_IIR_FIR_INTERPOL : interpolation FIR fractionnaire.
-		static int16 *interpol(int16 *out, int16 *buf, int32 max_index_Q16, int32 index_increment_Q16) {
+		static int16 *Interpol(int16 *out, int16 *buf, int32 max_index_Q16, int32 index_increment_Q16) {
 			for (int32 index_Q16 = 0; index_Q16 < max_index_Q16; index_Q16 += index_increment_Q16) {
 				const int32 table_index = M::SMULWB(index_Q16 & 0xFFFF, 12);
 				int16 *bp = &buf[index_Q16 >> 16];
@@ -85,17 +85,17 @@ namespace nkentseu {
 		}
 
 		// silk_resampler_private_IIR_FIR.
-		static void iirFir(NkSilkResampler &S, int16 *out, const int16 *in, int32 inLen) {
+		static void IirFir(NkSilkResampler &S, int16 *out, const int16 *in, int32 inLen) {
 			int16 buf[2 * NkSilkResampler::kMaxBatchMs * 16 + NkSilkResampler::kOrderFIR12];
 			for (int32 i = 0; i < NkSilkResampler::kOrderFIR12; i++)
 				buf[i] = S.sFIR_i16[i];
 			const int32 inc = S.invRatio_Q16;
 			int32 nIn = 0;
 			while (true) {
-				nIn = M::minInt(inLen, S.batchSize);
-				up2HQ(S.sIIR, &buf[NkSilkResampler::kOrderFIR12], in, nIn);
+				nIn = M::MinInt(inLen, S.batchSize);
+				Up2HQ(S.sIIR, &buf[NkSilkResampler::kOrderFIR12], in, nIn);
 				const int32 max_index_Q16 = M::LSHIFT(nIn, 16 + 1);
-				out = interpol(out, buf, max_index_Q16, inc);
+				out = Interpol(out, buf, max_index_Q16, inc);
 				in += nIn;
 				inLen -= nIn;
 				if (inLen > 0) {
@@ -117,7 +117,7 @@ namespace nkentseu {
 			for (int32 i = 0; i < 96; i++)
 				delayBuf[i] = 0;
 
-			inputDelay = kDelayDec[rateID(Fs_Hz_in)][rateID(Fs_Hz_out)];
+			inputDelay = kDelayDec[RateID(Fs_Hz_in)][RateID(Fs_Hz_out)];
 			Fs_in_kHz = M::DIV32_16(Fs_Hz_in, 1000);
 			Fs_out_kHz = M::DIV32_16(Fs_Hz_out, 1000);
 			batchSize = Fs_in_kHz * kMaxBatchMs;
@@ -147,8 +147,8 @@ namespace nkentseu {
 				delayBuf[inputDelay + i] = in[i];
 
 			if (function == 2) {
-				iirFir(*this, out, delayBuf, Fs_in_kHz);
-				iirFir(*this, &out[Fs_out_kHz], &in[nSamples], inLen - Fs_in_kHz);
+				IirFir(*this, out, delayBuf, Fs_in_kHz);
+				IirFir(*this, &out[Fs_out_kHz], &in[nSamples], inLen - Fs_in_kHz);
 			} else {
 				// copie (Fs_in == Fs_out) — chemin décodeur trivial.
 				for (int32 i = 0; i < Fs_in_kHz; i++)

@@ -120,8 +120,8 @@ namespace nkentseu {
 					NkVector<int32> mPageObjects;
 
 					int32 IndexDePage(const NkPdfDoc &doc, const NkPdfVal &pg) const;
-					void Walk(const NkPdfDoc &doc, const NkPdfVal &noeud, const NkString &inheritedType,
-							  int32 pageHeritee, int32 niveau, NkVector<int32> &vus, int32 &rank);
+					void Walk(const NkPdfDoc &doc, const NkPdfVal &node, const NkString &inheritedType,
+							  int32 pageHeritee, int32 level, NkVector<int32> &seen, int32 &rank);
 			};
 
 			// Part du texte d'un document qui n'est rattachee a AUCUN noeud de
@@ -176,7 +176,7 @@ namespace nkentseu {
 			// A LA FIN, jamais jetes : perdre du texte serait pire que le mal qu'on
 			// soigne.
 			/**
-			 * @fn NkPdfAssemblerParStructure
+			 * @fn NkPdfAssembleByStructure
 			 * @brief Assemble les morceaux de texte d'une page en blocs, un par MCID, rangés dans l'ordre de la
 			 * structure.
 			 * @param index L'index du document.
@@ -187,8 +187,8 @@ namespace nkentseu {
 			 *        inconnu sont gardés et placés à la fin, dans leur ordre visuel ; rien n'est ajouté si items est
 			 * vide.
 			 */
-			void NkPdfAssemblerParStructure(const NkPdfStructIndex &index, int32 page,
-											const NkVector<NkPdfRenderer::TextItem> &items, NkVector<NkPdfBlock> &out);
+			void NkPdfAssembleByStructure(const NkPdfStructIndex &index, int32 page,
+										  const NkVector<NkPdfRenderer::TextItem> &items, NkVector<NkPdfBlock> &out);
 
 		} // namespace pdf
 	} // namespace media

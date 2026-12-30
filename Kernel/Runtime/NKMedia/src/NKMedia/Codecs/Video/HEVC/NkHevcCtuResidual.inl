@@ -1,8 +1,8 @@
 /**
  * @file NkHevcCtuResidual.inl
- * @brief CtuParser du décodeur HEVC : residual_coding (§7.3.8.11), arbre de transformation, part_mode,
+ * @brief NkCtuParser du décodeur HEVC : residual_coding (§7.3.8.11), arbre de transformation, part_mode,
  *        ref_idx et liste des candidats de fusion.
- * @note Morceau de NkHevcCtu.cpp (découpé le 30/12/2026), inclus à sa place DANS la structure CtuParser
+ * @note Morceau de NkHevcCtu.cpp (découpé le 30/12/2026), inclus à sa place DANS la structure NkCtuParser
  *       (fonctions membres, espace de noms anonyme de nkentseu::media) ; il ne se compile pas seul et ne
  *       s'inclut nulle part ailleurs.
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
@@ -27,7 +27,7 @@
 					// Parse les coefficients du TU dans coeffBuf (signés) puis reconstruit
 					// si frame actif. (x0,y0) = coordonnées dans le plan de cIdx.
 					void ParseResidual(int32 x0, int32 y0, int32 log2TrafoSize, int32 cIdx, int32 predModeIntra) {
-						const ScanTables &sc = Scans();
+						const NkScanTables &sc = Scans();
 						++stats->tuCount;
 						const int32 nSize = 1 << log2TrafoSize;
 						if (frame)

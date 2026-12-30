@@ -56,7 +56,7 @@ namespace nkentseu {
 			for (int32 k = 0; k < nb_subfr; k++) {
 				if (k == 0 && conditional == 0) {
 					// Gain indépendant : borne inférieure relative au précédent.
-					*prev_ind = (int8)NkSilkMath::maxInt(ind[k], *prev_ind - 16);
+					*prev_ind = (int8)NkSilkMath::MaxInt(ind[k], *prev_ind - 16);
 				} else {
 					const int32 ind_tmp = ind[k] + MIN_DELTA_GAIN_QUANT;
 					const int32 double_step_size_threshold = 2 * MAX_DELTA_GAIN_QUANT - N_LEVELS_QGAIN + *prev_ind;
@@ -69,18 +69,18 @@ namespace nkentseu {
 				*prev_ind = (int8)NkSilkMath::LIMIT_int(*prev_ind, 0, N_LEVELS_QGAIN - 1);
 
 				gain_Q16[k] =
-					NkSilkMath::log2lin(NkSilkMath::min32(NkSilkMath::SMULWB(INV_SCALE_Q16, *prev_ind) + OFFSET, 3967));
+					NkSilkMath::Log2lin(NkSilkMath::Min32(NkSilkMath::SMULWB(INV_SCALE_Q16, *prev_ind) + OFFSET, 3967));
 			}
 		}
 
 		// ── Self-test : points exacts de log2lin + aller-retour range-coder ──────
 		bool NkSilkGains::SelfTest() {
 			// 1) Points exacts de log2lin (frac = 0 → 2^(inLog>>7)).
-			if (NkSilkMath::log2lin(0) != 1)
+			if (NkSilkMath::Log2lin(0) != 1)
 				return false;
-			if (NkSilkMath::log2lin(128) != 2)
+			if (NkSilkMath::Log2lin(128) != 2)
 				return false;
-			if (NkSilkMath::log2lin(896) != 128)
+			if (NkSilkMath::Log2lin(896) != 128)
 				return false;
 
 			// 2) Aller-retour : encode les index avec les mêmes tables icdf, décode,

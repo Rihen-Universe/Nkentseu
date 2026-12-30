@@ -59,8 +59,10 @@
 #define NK_WAV NK_MediaContainer_WAV
 #define NK_WB NK_OpusBandwidth_Wb
 #define NK_WEBM NK_MediaContainer_WebM
+#define NkAv1Round2_64 NkAv1Round2Int64
 #define NkPdfAnalyserColonnesPage NkPdfAnalyzePageColumns
 #define NkPdfAnalyserDate NkPdfParseDate
+#define NkPdfAssemblerParStructure NkPdfAssembleByStructure
 #define NkPdfBloc NkPdfBlock
 #define NkPdfChaineVersUtf8 NkPdfStringToUtf8
 #define NkPdfDetecterColonnes NkPdfDetectColumns
@@ -117,8 +119,10 @@
 #pragma clang deprecated(NK_WAV, "ancien nom : NK_MediaContainer_WAV")
 #pragma clang deprecated(NK_WB, "ancien nom : NK_OpusBandwidth_Wb")
 #pragma clang deprecated(NK_WEBM, "ancien nom : NK_MediaContainer_WebM")
+#pragma clang deprecated(NkAv1Round2_64, "ancien nom : NkAv1Round2Int64")
 #pragma clang deprecated(NkPdfAnalyserColonnesPage, "ancien nom : NkPdfAnalyzePageColumns")
 #pragma clang deprecated(NkPdfAnalyserDate, "ancien nom : NkPdfParseDate")
+#pragma clang deprecated(NkPdfAssemblerParStructure, "ancien nom : NkPdfAssembleByStructure")
 #pragma clang deprecated(NkPdfBloc, "ancien nom : NkPdfBlock")
 #pragma clang deprecated(NkPdfChaineVersUtf8, "ancien nom : NkPdfStringToUtf8")
 #pragma clang deprecated(NkPdfDetecterColonnes, "ancien nom : NkPdfDetectColumns")

@@ -19,7 +19,7 @@
 #include "NKMedia/Codecs/Opus/Celt/NkCeltBands.h"
 #include "NKMemory/NKMemory.h"
 
-#include <cmath> // cosf, sinf
+#include "NKMath/NkFunctions.h" // NkCos, NkSin ; (30/12/2026) à la place de <cmath>
 
 namespace nkentseu {
 	namespace media {
@@ -312,8 +312,8 @@ namespace nkentseu {
 			// Fenêtre MDCT CELT (identique au repli TDAC de l'IMDCT) : window(i) =
 			// sin(π/2 · sin²(π/2 · (i+.5)/overlap)). Utilisée par le crossfade du post-filtre.
 			inline float32 CeltWindow(int32 i, int32 overlap) {
-				const double s = ::sin(0.5 * kPi * ((double)i + 0.5) / (double)overlap);
-				return (float32)::sin(0.5 * kPi * s * s);
+				const double s = math::NkSin(0.5 * kPi * ((double)i + 0.5) / (double)overlap);
+				return (float32)math::NkSin(0.5 * kPi * s * s);
 			}
 
 			// --- POST-FILTRE CELT (comb_filter, celt.c) : filtre en peigne accordé sur le
@@ -385,7 +385,7 @@ namespace nkentseu {
 				const int32 base = ov >> 1;
 				// trig(i) = cos(2π(i+.125)/Nfull).
 				auto Trig = [Nfull](int32 i) -> float32 {
-					return (float32)::cos(2.0 * kPi * ((double)i + 0.125) / (double)Nfull);
+					return (float32)math::NkCos(2.0 * kPi * ((double)i + 0.125) / (double)Nfull);
 				};
 
 				// Pré-rotation (ordre naturel, DFT directe → pas de bit-reverse).
@@ -406,7 +406,7 @@ namespace nkentseu {
 					double sr = 0.0, si = 0.0;
 					for (int32 n = 0; n < N4; ++n) {
 						const double ang = -2.0 * kPi * (double)n * (double)k / (double)N4;
-						const double c = ::cos(ang), s = ::sin(ang);
+						const double c = math::NkCos(ang), s = math::NkSin(ang);
 						sr += (double)fr[n] * c - (double)fi[n] * s;
 						si += (double)fr[n] * s + (double)fi[n] * c;
 					}
@@ -443,8 +443,8 @@ namespace nkentseu {
 				// Repli TDAC fenêtré sur les deux bords → out[0..overlap).
 				// window(i) = sin(π/2 · sin²(π/2 · (i+.5)/overlap)).
 				auto Win = [ov](int32 i) -> float32 {
-					const double s = ::sin(0.5 * kPi * ((double)i + 0.5) / (double)ov);
-					return (float32)::sin(0.5 * kPi * s * s);
+					const double s = math::NkSin(0.5 * kPi * ((double)i + 0.5) / (double)ov);
+					return (float32)math::NkSin(0.5 * kPi * s * s);
 				};
 				{
 					float32 *xp1 = out + ov - 1;

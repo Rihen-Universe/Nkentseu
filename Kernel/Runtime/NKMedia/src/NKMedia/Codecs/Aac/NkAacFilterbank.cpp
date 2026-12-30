@@ -10,7 +10,7 @@
 #include "NKMedia/Codecs/Aac/NkAacFilterbank.h"
 #include "NKMedia/Codecs/Aac/NkAacTables.h"
 
-#include <cmath> // cos
+#include "NKMath/NkFunctions.h" // NkCos, NkSin ; (30/12/2026) à la place de <cmath>
 
 namespace nkentseu {
 	namespace media {
@@ -41,9 +41,9 @@ namespace nkentseu {
 						gWinShort[shape][i] = full256[i];
 				}
 				for (int32 j = 0; j < 8192; ++j)
-					gCos2048[j] = (float32)::cos(2.0 * kPi * (double)j / 8192.0);
+					gCos2048[j] = (float32)math::NkCos(2.0 * kPi * (double)j / 8192.0);
 				for (int32 j = 0; j < 1024; ++j)
-					gCos256[j] = (float32)::cos(2.0 * kPi * (double)j / 1024.0);
+					gCos256[j] = (float32)math::NkCos(2.0 * kPi * (double)j / 1024.0);
 				gInit = true;
 			}
 
@@ -161,8 +161,8 @@ namespace nkentseu {
 			const int32 hop = 1024;
 			const int32 base = 1025; // 2·n0 pour N=2048
 			auto sig = [](int32 n) -> float32 {
-				return (float32)::cos(2.0 * kPi * 5.3 * (double)n / 2048.0) +
-					   0.5f * (float32)::sin(2.0 * kPi * 11.0 * (double)n / 2048.0);
+				return (float32)math::NkCos(2.0 * kPi * 5.3 * (double)n / 2048.0) +
+					   0.5f * (float32)math::NkSin(2.0 * kPi * 11.0 * (double)n / 2048.0);
 			};
 			// MDCT directe fenêtrée d'une trame x[2048] (fenêtre sine) → X[1024].
 			auto fwdMdct = [&](const float32 *x, float32 *X) {
@@ -208,7 +208,7 @@ namespace nkentseu {
 				float32 out[2048];
 				ImdctN(spec, out, 2048);
 				// out[0] = (2/2048)·cos((2π/2048)(0+512.5)(3.5)).
-				const double expected = (2.0 / 2048.0) * ::cos(2.0 * kPi / 2048.0 * 512.5 * 3.5);
+				const double expected = (2.0 / 2048.0) * math::NkCos(2.0 * kPi / 2048.0 * 512.5 * 3.5);
 				if (out[0] - (float32)expected > 1e-4f || (float32)expected - out[0] > 1e-4f)
 					return false;
 			}

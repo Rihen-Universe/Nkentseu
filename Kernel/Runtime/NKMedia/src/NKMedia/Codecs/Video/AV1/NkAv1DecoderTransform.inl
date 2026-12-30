@@ -369,7 +369,7 @@
 			// Inverse transforms (§7.13.2 / §7.13.3). T is a shared scratch buffer (max
 			// 64 points); the 1D helpers use it in place exactly as specified.
 			// =========================================================================
-			struct Txfm1D {
+			struct NkTxfm1D {
 					int64 T[64];
 
 					inline int32 Brev(int32 numBits, int32 x) {
@@ -397,8 +397,8 @@
 					inline void B(int32 a, int32 b, int32 angle, int32 flip, int32 r) {
 						const int64 x = T[a] * (int64)Cos128(angle) - T[b] * (int64)Sin128(angle);
 						const int64 y = T[a] * (int64)Sin128(angle) + T[b] * (int64)Cos128(angle);
-						T[a] = NkAv1Round2_64(x, 12);
-						T[b] = NkAv1Round2_64(y, 12);
+						T[a] = NkAv1Round2Int64(x, 12);
+						T[b] = NkAv1Round2Int64(y, 12);
 						if (flip) {
 							const int64 tmp = T[a];
 							T[a] = T[b];
@@ -579,10 +579,10 @@
 						x[2] = s[2];
 						x[3] = s[0] + s[1];
 						x[3] = x[3] - s[3];
-						T[0] = NkAv1Round2_64(x[0], 12);
-						T[1] = NkAv1Round2_64(x[1], 12);
-						T[2] = NkAv1Round2_64(x[2], 12);
-						T[3] = NkAv1Round2_64(x[3], 12);
+						T[0] = NkAv1Round2Int64(x[0], 12);
+						T[1] = NkAv1Round2Int64(x[1], 12);
+						T[2] = NkAv1Round2Int64(x[2], 12);
+						T[3] = NkAv1Round2Int64(x[3], 12);
 					}
 
 					void InvAdst8(int32 r) {
@@ -653,13 +653,13 @@
 						const int32 len = 1 << n;
 						if (n == 2)
 							for (int32 i = 0; i < len; ++i)
-								T[i] = NkAv1Round2_64(T[i] * 5793, 12);
+								T[i] = NkAv1Round2Int64(T[i] * 5793, 12);
 						else if (n == 3)
 							for (int32 i = 0; i < len; ++i)
 								T[i] = T[i] * 2;
 						else if (n == 4)
 							for (int32 i = 0; i < len; ++i)
-								T[i] = NkAv1Round2_64(T[i] * 11586, 12);
+								T[i] = NkAv1Round2Int64(T[i] * 11586, 12);
 						else
 							for (int32 i = 0; i < len; ++i)
 								T[i] = T[i] * 4;
@@ -689,13 +689,13 @@
 				const int32 rowClamp = 8 + 8;				// BitDepth(8) + 8
 				const int32 colClamp = NkAv1Max(8 + 6, 16); // BitDepth(8)+6, min 16
 
-				Txfm1D t1d;
+				NkTxfm1D t1d;
 				for (int32 i = 0; i < h; ++i) {
 					for (int32 j = 0; j < w; ++j)
 						t1d.T[j] = (i < 32 && j < 32) ? bs.Dequant[i][j] : 0;
 					if (NkAv1Abs(log2W - log2H) == 1)
 						for (int32 j = 0; j < w; ++j)
-							t1d.T[j] = NkAv1Round2_64(t1d.T[j] * 2896, 12);
+							t1d.T[j] = NkAv1Round2Int64(t1d.T[j] * 2896, 12);
 					if (ctx.Lossless) {
 						t1d.InvWht(2);
 					} else if (ctx.PlaneTxType == NK_Av1TxType_Dct_Dct || ctx.PlaneTxType == NK_Av1TxType_Adst_Dct ||
@@ -712,7 +712,7 @@
 						t1d.InvIdentity(log2W);
 					}
 					for (int32 j = 0; j < w; ++j)
-						bs.Residual[i][j] = NkAv1Round2_64(t1d.T[j], rowShift);
+						bs.Residual[i][j] = NkAv1Round2Int64(t1d.T[j], rowShift);
 				}
 				for (int32 i = 0; i < h; ++i)
 					for (int32 j = 0; j < w; ++j)
@@ -737,7 +737,7 @@
 						t1d.InvIdentity(log2H);
 					}
 					for (int32 i = 0; i < h; ++i)
-						bs.Residual[i][j] = NkAv1Round2_64(t1d.T[i], colShift);
+						bs.Residual[i][j] = NkAv1Round2Int64(t1d.T[i], colShift);
 				}
 			}
 
@@ -749,7 +749,7 @@
 				return ctx.curV[(usize)y * (usize)ctx.curUvStride + (usize)x];
 			}
 
-			inline int32 Clip1_8(int32 v) {
+			inline int32 Clip1Depth8(int32 v) {
 				return NkAv1Clip3(0, 255, v);
 			}
 
@@ -797,7 +797,7 @@
 						const int32 xx = flipLR ? (w - j - 1) : j;
 						const int32 yy = flipUD ? (h - i - 1) : i;
 						uint8 &px = CurPix(ctx, plane, x + xx, y + yy);
-						px = (uint8)Clip1_8((int32)px + (int32)bs.Residual[i][j]);
+						px = (uint8)Clip1Depth8((int32)px + (int32)bs.Residual[i][j]);
 					}
 				}
 			}

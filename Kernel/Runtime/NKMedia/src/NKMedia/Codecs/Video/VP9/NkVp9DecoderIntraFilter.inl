@@ -200,7 +200,7 @@
 			// générique (« differs from vp8 »). Sans elles : coins faux en 4x4.
 #define NK_DST(x, y) dst[(x) + (y) * stride]
 
-			void PredD207_4x4(uint8 *dst, int32 stride, const uint8 *above, const uint8 *left) {
+			void PredD207Block4x4(uint8 *dst, int32 stride, const uint8 *above, const uint8 *left) {
 				const int32 I = left[0], J = left[1], K = left[2], L = left[3];
 				(void)above;
 				NK_DST(0, 0) = Avg2(I, J);
@@ -212,7 +212,7 @@
 				NK_DST(3, 2) = NK_DST(2, 2) = NK_DST(0, 3) = NK_DST(1, 3) = NK_DST(2, 3) = NK_DST(3, 3) = (uint8)L;
 			}
 
-			void PredD63_4x4(uint8 *dst, int32 stride, const uint8 *above, const uint8 *left) {
+			void PredD63Block4x4(uint8 *dst, int32 stride, const uint8 *above, const uint8 *left) {
 				const int32 A = above[0], B = above[1], C = above[2], D = above[3];
 				const int32 E = above[4], F = above[5], G = above[6];
 				(void)left;
@@ -228,7 +228,7 @@
 				NK_DST(3, 3) = Avg3(E, F, G);
 			}
 
-			void PredD45_4x4(uint8 *dst, int32 stride, const uint8 *above, const uint8 *left) {
+			void PredD45Block4x4(uint8 *dst, int32 stride, const uint8 *above, const uint8 *left) {
 				const int32 A = above[0], B = above[1], C = above[2], D = above[3];
 				const int32 E = above[4], F = above[5], G = above[6], H = above[7];
 				(void)left;
@@ -241,7 +241,7 @@
 				NK_DST(3, 3) = (uint8)H;
 			}
 
-			void PredD117_4x4(uint8 *dst, int32 stride, const uint8 *above, const uint8 *left) {
+			void PredD117Block4x4(uint8 *dst, int32 stride, const uint8 *above, const uint8 *left) {
 				const int32 I = left[0], J = left[1], K = left[2];
 				const int32 X = above[-1], A = above[0], B = above[1], C = above[2], D = above[3];
 				NK_DST(0, 0) = NK_DST(1, 2) = Avg2(X, A);
@@ -256,7 +256,7 @@
 				NK_DST(3, 1) = Avg3(B, C, D);
 			}
 
-			void PredD135_4x4(uint8 *dst, int32 stride, const uint8 *above, const uint8 *left) {
+			void PredD135Block4x4(uint8 *dst, int32 stride, const uint8 *above, const uint8 *left) {
 				const int32 I = left[0], J = left[1], K = left[2], L = left[3];
 				const int32 X = above[-1], A = above[0], B = above[1], C = above[2], D = above[3];
 				NK_DST(0, 3) = Avg3(J, K, L);
@@ -268,7 +268,7 @@
 				NK_DST(3, 0) = Avg3(D, C, B);
 			}
 
-			void PredD153_4x4(uint8 *dst, int32 stride, const uint8 *above, const uint8 *left) {
+			void PredD153Block4x4(uint8 *dst, int32 stride, const uint8 *above, const uint8 *left) {
 				const int32 I = left[0], J = left[1], K = left[2], L = left[3];
 				const int32 X = above[-1], A = above[0], B = above[1], C = above[2];
 				NK_DST(0, 0) = NK_DST(2, 1) = Avg2(I, X);
@@ -291,7 +291,7 @@
 			const uint8 kNeedAboveRight[10] = {0, 0, 0, 1, 0, 0, 0, 0, 1, 0};
 
 			// build_intra_predictors (vp9_reconintra.c, port fidèle — motif 127/129).
-			void PredictIntra(const FrameParseState &st, int32 plane, int32 mode, int32 txSize, uint8 *dst,
+			void PredictIntra(const NkFrameParseState &st, int32 plane, int32 mode, int32 txSize, uint8 *dst,
 							  int32 stride, int32 aoff, int32 loff, int32 frameW, int32 frameH, bool haveTop,
 							  bool haveLeft, bool haveRight) {
 				uint8 leftCol[32];
@@ -414,8 +414,8 @@
 				} else if (bs == 4 && mode >= 3 && mode <= 8) {
 					// Variantes 4x4 dédiées des modes directionnels.
 					typedef void (*Pred4Fn)(uint8 *, int32, const uint8 *, const uint8 *);
-					static const Pred4Fn kPred4[6] = {PredD45_4x4,	PredD135_4x4, PredD117_4x4,
-													  PredD153_4x4, PredD207_4x4, PredD63_4x4};
+					static const Pred4Fn kPred4[6] = {PredD45Block4x4,	PredD135Block4x4, PredD117Block4x4,
+													  PredD153Block4x4, PredD207Block4x4, PredD63Block4x4};
 					kPred4[mode - 3](dst, stride, constAboveRow, leftCol);
 				} else {
 					typedef void (*PredFn)(uint8 *, int32, int32, const uint8 *, const uint8 *);
@@ -593,7 +593,7 @@
 			}
 
 			// Seuils par niveau 0..63 (update_sharpness + hev_thr = lvl>>4).
-			struct LfThresholds {
+			struct NkLfThresholds {
 					uint8 mblim[64], lim[64], hev[64];
 
 					void Build(int32 sharpness) {
@@ -612,7 +612,7 @@
 
 			// filter_selectively_vert : arêtes verticales d'une rangée mi (8 unités 8x8).
 			void FilterSelectivelyVert(uint8 *s, int32 pitch, uint32 m16, uint32 m8, uint32 m4, uint32 m4i,
-									   const LfThresholds &thr, const uint8 *lfl) {
+									   const NkLfThresholds &thr, const uint8 *lfl) {
 				for (uint32 mask = m16 | m8 | m4 | m4i; mask; mask >>= 1) {
 					const uint8 lvl = *lfl;
 					if (mask & 1) {
@@ -637,7 +637,7 @@
 			// filter_selectively_horiz : arêtes horizontales (les « duals » = même
 			// résultat que 2 appels adjacents ; count=2 quand 2 bits consécutifs).
 			void FilterSelectivelyHoriz(uint8 *s, int32 pitch, uint32 m16, uint32 m8, uint32 m4, uint32 m4i,
-										const LfThresholds &thr, const uint8 *lfl) {
+										const NkLfThresholds &thr, const uint8 *lfl) {
 				int32 count;
 				for (uint32 mask = m16 | m8 | m4 | m4i; mask; mask >>= count) {
 					count = 1;
@@ -720,8 +720,8 @@
 			// vp9_filter_block_plane_non420 : masques à la volée par superbloc, un plane.
 			// `lvlTable[seg][refFrame][modeLfLut]` : niveau par bloc (constant pour les
 			// trames clés puisque refFrame=INTRA_FRAME(0)/mode intra→lut=0 partout).
-			void FilterBlockPlane(const FrameParseState &st, int32 plane, const uint8 lvlTable[8][4][2],
-								  const LfThresholds &thr, int32 miRow, int32 miCol) {
+			void FilterBlockPlane(const NkFrameParseState &st, int32 plane, const uint8 lvlTable[8][4][2],
+								  const NkLfThresholds &thr, int32 miRow, int32 miCol) {
 				const NkVp9FrameHeader &hdr = *st.hdr;
 				const int32 ssx = plane ? hdr.subsamplingX : 0;
 				const int32 ssy = plane ? hdr.subsamplingY : 0;
@@ -737,7 +737,7 @@
 				for (int32 r = 0; r < 8 && miRow + r < st.miRows; r += rowStep) {
 					uint32 m16c = 0, m8c = 0, m4c = 0;
 					for (int32 c = 0; c < 8 && miCol + c < st.miCols; c += colStep) {
-						const MiCell &mi = st.mi[(miRow + r) * st.miCols + (miCol + c)];
+						const NkMiCell &mi = st.mi[(miRow + r) * st.miCols + (miCol + c)];
 						const int32 sbType = mi.sbType;
 						const bool skipThis = mi.skip != 0 && mi.IsInter();
 						const int32 blockEdgeLeft =
@@ -860,11 +860,11 @@
 			}
 
 			// vp9_loop_filter_rows : superbloc par superbloc, les 3 planes.
-			void LoopFilterFrame(const FrameParseState &st) {
+			void LoopFilterFrame(const NkFrameParseState &st) {
 				const NkVp9FrameHeader &hdr = *st.hdr;
 				if (hdr.lfLevel == 0)
 					return;
-				LfThresholds thr;
+				NkLfThresholds thr;
 				thr.Build(hdr.lfSharpness);
 				uint8 lvlTable[8][4][2];
 				BuildLfLevels(hdr, lvlTable);
@@ -875,7 +875,7 @@
 			}
 
 			// read_partition : arbre complet ou lecture partielle aux bords.
-			int32 ReadPartition(NkVp8BoolDecoder &bd, FrameParseState &st, int32 miRow, int32 miCol, bool hasRows,
+			int32 ReadPartition(NkVp8BoolDecoder &bd, NkFrameParseState &st, int32 miRow, int32 miCol, bool hasRows,
 								bool hasCols, int32 bsl) {
 				// dec_partition_plane_context.
 				const int32 above = (st.aboveSegCtx[miCol] >> bsl) & 1;
@@ -897,7 +897,7 @@
 			}
 
 			// decode_partition récursif (n4x4_l2 : 64x64 → 4).
-			void DecodePartition(NkVp8BoolDecoder &bd, FrameParseState &st, int32 miRow, int32 miCol, int32 bsize,
+			void DecodePartition(NkVp8BoolDecoder &bd, NkFrameParseState &st, int32 miRow, int32 miCol, int32 bsize,
 								 int32 n4x4l2) {
 				if (miRow >= st.miRows || miCol >= st.miCols)
 					return;

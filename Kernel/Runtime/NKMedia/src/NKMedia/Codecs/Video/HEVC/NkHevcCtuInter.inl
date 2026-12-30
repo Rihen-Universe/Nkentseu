@@ -1,8 +1,8 @@
 /**
  * @file NkHevcCtuInter.inl
- * @brief CtuParser du décodeur HEVC : prédiction des vecteurs (AMVP, §8.5.3.2), compensation de mouvement
+ * @brief NkCtuParser du décodeur HEVC : prédiction des vecteurs (AMVP, §8.5.3.2), compensation de mouvement
  *        (uni et bi), prediction_unit (§7.3.8.6), coding_unit (§7.3.8.5) et coding_quadtree (§7.3.8.4).
- * @note Morceau de NkHevcCtu.cpp (découpé le 30/12/2026), inclus à sa place DANS la structure CtuParser
+ * @note Morceau de NkHevcCtu.cpp (découpé le 30/12/2026), inclus à sa place DANS la structure NkCtuParser
  *       (fonctions membres, espace de noms anonyme de nkentseu::media) ; il ne se compile pas seul et ne
  *       s'inclut nulle part ailleurs.
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech

@@ -6,7 +6,7 @@
  */
 
 #include "NKMedia/Pdf/NkPdfType1.h"
-#include <cstdlib>
+#include "NKPlatform/NkEnv.h" // env::GetEnvVar (NK_PDF_MUTATION) ; (30/12/2026) à la place de <cstdlib>
 
 namespace nkentseu {
 	namespace media {
@@ -16,7 +16,7 @@ namespace nkentseu {
 
 				/// Contre-epreuve du banc (NK_PDF_MUTATION=<nom>) ; sans la variable, toujours faux.
 				bool T1MutationProg(const char *name) {
-					const char *v = std::getenv("NK_PDF_MUTATION");
+					const char *v = env::GetEnvVar("NK_PDF_MUTATION");
 					if (!v || !name)
 						return false;
 					int32 i = 0;
@@ -152,12 +152,12 @@ namespace nkentseu {
 				}
 
 				// StandardEncoding (ISO 32000-1, annexe D) : code -> nom de glyphe.
-				struct T1Std {
+				struct NkT1Std {
 						uint8 code;
 						const char *name;
 				};
 
-				static const T1Std kStandard[] = {
+				static const NkT1Std kStandard[] = {
 					{32, "space"},
 					{33, "exclam"},
 					{34, "quotedbl"},
@@ -310,7 +310,7 @@ namespace nkentseu {
 				};
 
 				/// L'etat de l'interpreteur de charstrings.
-				struct T1State {
+				struct NkT1State {
 						double stack[32];
 						int32 sp = 0;
 						double ps[32];
@@ -395,7 +395,7 @@ namespace nkentseu {
 			} // namespace
 
 			const char *NkPdfType1::StandardName(uint32 code) {
-				for (const T1Std &e : kStandard)
+				for (const NkT1Std &e : kStandard)
 					if (e.code == code)
 						return e.name;
 				return nullptr;
@@ -526,8 +526,8 @@ namespace nkentseu {
 						mSubrLength.Resize((usize)total);
 						for (int32 k = 0; k < total; ++k)
 							mSubrStart[(usize)k] = mSubrLength[(usize)k] = 0;
-						int32 lus = 0;
-						while (lus < total && T1Token(q, m, i, d, l)) {
+						int32 readCount = 0;
+						while (readCount < total && T1Token(q, m, i, d, l)) {
 							if (!T1Equal(q, d, l, "dup")) {
 								if (T1Equal(q, d, l, "/CharStrings") || T1Equal(q, d, l, "end"))
 									break;
@@ -548,7 +548,7 @@ namespace nkentseu {
 								mSubrLength[(usize)idx] = (usize)lon;
 							}
 							i = b + (usize)lon;
-							++lus;
+							++readCount;
 						}
 					}
 				}
@@ -616,7 +616,7 @@ namespace nkentseu {
 
 			namespace {
 				/// Execute un charstring (deja dechiffre). `prof` : profondeur des callsubr.
-				bool T1Execute(const uint8 *cs, usize n, T1State &E, const NkVector<uint8> &privateData,
+				bool T1Execute(const uint8 *cs, usize n, NkT1State &E, const NkVector<uint8> &privateData,
 							   const NkVector<usize> &subrStart, const NkVector<usize> &subrLon, int32 lenIV,
 							   int32 prof) {
 					if (prof > 12)
@@ -860,7 +860,7 @@ namespace nkentseu {
 				else
 					for (usize j = 0; j < g.length; ++j)
 						cs.PushBack(mPrivate[g.start + j]);
-				T1State E;
+				NkT1State E;
 				E.ops = &ops;
 				E.dx = dx;
 				E.dy = dy;

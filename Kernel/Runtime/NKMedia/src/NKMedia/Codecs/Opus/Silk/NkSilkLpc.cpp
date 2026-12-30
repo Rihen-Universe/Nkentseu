@@ -28,7 +28,7 @@ namespace nkentseu {
 		};
 
 		// silk_bwexpander_32
-		void NkSilkLpc::bwexpander32(int32 *ar, int32 d, int32 chirp_Q16) {
+		void NkSilkLpc::Bwexpander32(int32 *ar, int32 d, int32 chirp_Q16) {
 			const int32 chirp_minus_one_Q16 = chirp_Q16 - 65536;
 			for (int32 i = 0; i < d - 1; i++) {
 				ar[i] = M::SMULWW(chirp_Q16, ar[i]);
@@ -38,12 +38,12 @@ namespace nkentseu {
 		}
 
 		// silk_LPC_fit
-		void NkSilkLpc::lpcFit(int16 *a_QOUT, int32 *a_QIN, int32 QOUT, int32 QIN, int32 d) {
+		void NkSilkLpc::LpcFit(int16 *a_QOUT, int32 *a_QIN, int32 QOUT, int32 QIN, int32 d) {
 			int32 i, k, idx = 0;
 			for (i = 0; i < 10; i++) {
 				int32 maxabs = 0;
 				for (k = 0; k < d; k++) {
-					const int32 absval = M::abs32(a_QIN[k]);
+					const int32 absval = M::Abs32(a_QIN[k]);
 					if (absval > maxabs) {
 						maxabs = absval;
 						idx = k;
@@ -51,10 +51,10 @@ namespace nkentseu {
 				}
 				maxabs = M::RSHIFT_ROUND(maxabs, QIN - QOUT);
 				if (maxabs > M::kInt16Max) {
-					maxabs = M::minInt(maxabs, 163838);
+					maxabs = M::MinInt(maxabs, 163838);
 					const int32 chirp_Q16 = M::FIX_CONST(0.999, 16) - M::DIV32(M::LSHIFT(maxabs - M::kInt16Max, 14),
 																			   M::RSHIFT(M::MUL(maxabs, idx + 1), 2));
-					bwexpander32(a_QIN, d, chirp_Q16);
+					Bwexpander32(a_QIN, d, chirp_Q16);
 				} else {
 					break;
 				}
@@ -72,7 +72,7 @@ namespace nkentseu {
 		}
 
 		// LPC_inverse_pred_gain_QA_c (QA = 24)
-		static int32 invPredGainQA(int32 *A_QA, int32 order) {
+		static int32 InvPredGainQA(int32 *A_QA, int32 order) {
 			static constexpr int32 QA = 24;
 			static const int32 A_LIMIT = M::FIX_CONST(0.99975, QA);
 			static const int32 kMinInvGain = M::FIX_CONST(1.0 / 1.0e4 /* MAX_PREDICTION_POWER_GAIN */, 30);
@@ -87,7 +87,7 @@ namespace nkentseu {
 				invGain_Q30 = M::LSHIFT(M::SMMUL(invGain_Q30, rc_mult1_Q30), 2);
 				if (invGain_Q30 < kMinInvGain)
 					return 0;
-				const int32 mult2Q = 32 - M::CLZ32(M::abs32(rc_mult1_Q30));
+				const int32 mult2Q = 32 - M::CLZ32(M::Abs32(rc_mult1_Q30));
 				const int32 rc_mult2 = M::INVERSE32_varQ(rc_mult1_Q30, mult2Q + 30);
 				for (n = 0; n < (k + 1) >> 1; n++) {
 					int64 tmp64;
@@ -117,7 +117,7 @@ namespace nkentseu {
 		}
 
 		// silk_LPC_inverse_pred_gain_c (entrée Q12)
-		int32 NkSilkLpc::lpcInversePredGain(const int16 *A_Q12, int32 order) {
+		int32 NkSilkLpc::LpcInversePredGain(const int16 *A_Q12, int32 order) {
 			static constexpr int32 QA = 24;
 			int32 Atmp_QA[kMaxOrderLpc];
 			int32 DC_resp = 0;
@@ -127,11 +127,11 @@ namespace nkentseu {
 			}
 			if (DC_resp >= 4096)
 				return 0;
-			return invPredGainQA(Atmp_QA, order);
+			return InvPredGainQA(Atmp_QA, order);
 		}
 
 		// silk_NLSF2A_find_poly (QA = 16)
-		static void findPoly(int32 *out, const int32 *cLSF, int32 dd) {
+		static void FindPoly(int32 *out, const int32 *cLSF, int32 dd) {
 			static constexpr int32 QA = 16;
 			out[0] = M::LSHIFT(1, QA);
 			out[1] = -cLSF[0];
@@ -146,7 +146,7 @@ namespace nkentseu {
 		}
 
 		// silk_NLSF2A
-		void NkSilkLpc::nlsf2a(int16 *a_Q12, const int16 *NLSF, int32 d) {
+		void NkSilkLpc::Nlsf2a(int16 *a_Q12, const int16 *NLSF, int32 d) {
 			static constexpr int32 QA = 16;
 			static const uint8 ordering16[16] = {0, 15, 8, 7, 4, 11, 12, 3, 2, 13, 10, 5, 6, 9, 14, 1};
 			static const uint8 ordering10[10] = {0, 9, 6, 3, 4, 5, 8, 1, 2, 7};
@@ -166,8 +166,8 @@ namespace nkentseu {
 			}
 
 			const int32 dd = M::RSHIFT(d, 1);
-			findPoly(P, &cos_LSF_QA[0], dd);
-			findPoly(Q, &cos_LSF_QA[1], dd);
+			FindPoly(P, &cos_LSF_QA[0], dd);
+			FindPoly(Q, &cos_LSF_QA[1], dd);
 
 			for (int32 k = 0; k < dd; k++) {
 				const int32 Ptmp = P[k + 1] + P[k];
@@ -176,11 +176,11 @@ namespace nkentseu {
 				a32_QA1[d - k - 1] = Qtmp - Ptmp; // QA+1
 			}
 
-			lpcFit(a_Q12, a32_QA1, 12, QA + 1, d);
+			LpcFit(a_Q12, a32_QA1, 12, QA + 1, d);
 
 			// Si instable, expansion de bande jusqu'à stabilité (max 16 itérations).
-			for (int32 i = 0; lpcInversePredGain(a_Q12, d) == 0 && i < 16; i++) {
-				bwexpander32(a32_QA1, d, 65536 - M::LSHIFT(2, i));
+			for (int32 i = 0; LpcInversePredGain(a_Q12, d) == 0 && i < 16; i++) {
+				Bwexpander32(a32_QA1, d, 65536 - M::LSHIFT(2, i));
 				for (int32 k = 0; k < d; k++) {
 					a_Q12[k] = (int16)M::RSHIFT_ROUND(a32_QA1[k], QA + 1 - 12);
 				}
@@ -193,7 +193,7 @@ namespace nkentseu {
 				int16 a[10];
 				for (int32 i = 0; i < 10; i++)
 					a[i] = 4096;
-				if (lpcInversePredGain(a, 10) != 0)
+				if (LpcInversePredGain(a, 10) != 0)
 					return false;
 			}
 
@@ -205,15 +205,15 @@ namespace nkentseu {
 				for (int32 k = 0; k < d; k++)
 					nlsf[k] = (int16)((int32)(k + 1) * 32768 / (d + 1));
 				int16 a[16];
-				nlsf2a(a, nlsf, d);
-				if (lpcInversePredGain(a, d) <= 0)
+				Nlsf2a(a, nlsf, d);
+				if (LpcInversePredGain(a, d) <= 0)
 					return false;
 			}
 
 			// 3) bwexpander : réduit l'amplitude (chirp < 1.0).
 			{
 				int32 ar[2] = {100000, 100000};
-				bwexpander32(ar, 2, 32768); // chirp 0.5
+				Bwexpander32(ar, 2, 32768); // chirp 0.5
 				if (!(ar[0] > 0 && ar[0] < 100000))
 					return false;
 			}

@@ -428,7 +428,7 @@
 			// UNE liste de references (RefPicList0 ou RefPicList1) : les plans, les poids explicites
 			// associes a chaque index, et l'etat de mouvement decode CONTRE cette liste.
 			// Les P n'utilisent que L[0] ; les B utilisent les deux et moyennent les deux predictions.
-			struct RefList {
+			struct NkRefList {
 					const uint8 *y[16] = {nullptr};
 					const uint8 *cb[16] = {nullptr};
 					const uint8 *cr[16] = {nullptr};
@@ -443,7 +443,7 @@
 					int32 lumaWeight[16], lumaOffset[16];
 					int32 chromaWeight[16][2], chromaOffset[16][2];
 
-					RefList() {
+					NkRefList() {
 						for (int32 i = 0; i < 16; ++i) {
 							lumaWeight[i] = 1;
 							lumaOffset[i] = 0;
@@ -455,7 +455,7 @@
 					}
 			};
 
-			struct DecCtx {
+			struct NkDecCtx {
 					uint8 *Y = nullptr, *Cb = nullptr, *Cr = nullptr;
 					int32 lumaW = 0, lumaH = 0, chromaW = 0, chromaH = 0;
 					int32 mbW = 0, mbH = 0;
@@ -496,7 +496,7 @@
 					const int32 *colL1x = nullptr, *colL1y = nullptr, *colL1Ref = nullptr;
 					const uint8 *col16x16OrIntra = nullptr;
 					// L[0] = RefPicList0 (P et B), L[1] = RefPicList1 (B seulement).
-					RefList L[2];
+					NkRefList L[2];
 					// Ponderation EXPLICITE : active + denominateurs (communs aux deux listes).
 					// ⚠️ Ne s'applique JAMAIS a une partition bi-predite : la bi-prediction combine les
 					// DEUX poids en une seule formule (§8.4.2.3.2), elle ne pondere pas chaque cote.
@@ -527,7 +527,7 @@
 			// (10/12/2026) nC d'un bloc 4x4 luma (§9.2.1) en coordonnées de blocs (bx, by) du MB (mbX, mbY) :
 			// un voisin hors de l'image OU d'une autre tranche est absent (-1). Un seul site pour I4x4,
 			// I16x16 (DC et AC) et l'inter P, qui le calculaient chacun avec « bx > 0 ».
-			inline int32 NcLuma(const DecCtx &c, int32 mbX, int32 mbY, int32 bx, int32 by) {
+			inline int32 NcLuma(const NkDecCtx &c, int32 mbX, int32 mbY, int32 bx, int32 by) {
 				const bool dA = (bx > mbX * 4) || c.MbAvailable(mbX - 1, mbY);
 				const bool dB = (by > mbY * 4) || c.MbAvailable(mbX, mbY - 1);
 				return PredictNc(dA ? c.lumaNz[by * c.nzW + (bx - 1)] : -1, dB ? c.lumaNz[(by - 1) * c.nzW + bx] : -1);
@@ -672,7 +672,7 @@
 			}
 
 			// MC luma quart-pel (§8.4.2.2.1) d'un rectangle w×h -> écrit dans predY[16*16] à (ox,oy).
-			void McLumaRect(const DecCtx &c, const RefList &L, int32 dx, int32 dy, int32 ox, int32 oy, int32 w, int32 h,
+			void McLumaRect(const NkDecCtx &c, const NkRefList &L, int32 dx, int32 dy, int32 ox, int32 oy, int32 w, int32 h,
 							int32 mvx, int32 mvy, uint8 predY[256], int32 refIdx = 0, bool applyWeight = true) {
 				const int32 W = c.lumaW, H = c.lumaH;
 				if (refIdx < 0)
@@ -745,7 +745,7 @@
 			}
 
 			// MC chroma 1/8-pel bilinéaire (§8.4.2.2.2) d'un rectangle cw×ch -> cPred[64] à (ox,oy).
-			void McChromaRect(const DecCtx &c, const RefList &L, int32 comp, int32 dx, int32 dy, int32 ox, int32 oy,
+			void McChromaRect(const NkDecCtx &c, const NkRefList &L, int32 comp, int32 dx, int32 dy, int32 ox, int32 oy,
 							  int32 cw, int32 ch, int32 mvx, int32 mvy, uint8 cPred[64], int32 refIdx = 0,
 							  bool applyWeight = true) {
 				if (refIdx < 0)
@@ -771,7 +771,7 @@
 			}
 
 			// Voisin 4x4 pour la prédiction de MV : dispo + ref (-1 = intra/hors) + MV.
-			void GetMv4(const DecCtx &c, const RefList &L, int32 x4, int32 y4, bool &avail, int32 &ref, int32 &mx,
+			void GetMv4(const NkDecCtx &c, const NkRefList &L, int32 x4, int32 y4, bool &avail, int32 &ref, int32 &mx,
 						int32 &my) {
 				const int32 w4 = c.mbW * 4, h4 = c.mbH * 4;
 				// (10/12/2026) ... ou d'une AUTRE tranche (MbAvailable) : sa MV ne prédit rien (§6.4.11.7).
@@ -795,7 +795,7 @@
 			}
 
 			// Stocke la MV + l'index de référence d'une partition (grille 4x4). ref4 = refIdx (>=0 inter).
-			void StoreMv4(const DecCtx &c, const RefList &L, int32 bx, int32 by, int32 pw, int32 ph, int32 mvx,
+			void StoreMv4(const NkDecCtx &c, const NkRefList &L, int32 bx, int32 by, int32 pw, int32 ph, int32 mvx,
 						  int32 mvy, int32 refIdx) {
 				for (int32 y = by; y < by + ph; ++y)
 					for (int32 x = bx; x < bx + pw; ++x) {
@@ -808,7 +808,7 @@
 			// Stocke SEULEMENT l'index de reference d'une partition (CABAC : la reference remplit la grille
 			// ref des la lecture du ref_idx, AVANT les mvd, car les partitions se voisinent entre elles
 			// pour le ctxIdxInc du ref_idx suivant).
-			void StoreRef4(const DecCtx &c, const RefList &L, int32 bx, int32 by, int32 pw, int32 ph, int32 refIdx) {
+			void StoreRef4(const NkDecCtx &c, const NkRefList &L, int32 bx, int32 by, int32 pw, int32 ph, int32 refIdx) {
 				for (int32 y = by; y < by + ph; ++y)
 					for (int32 x = bx; x < bx + pw; ++x)
 						L.ref4[y * c.nzW + x] = refIdx;
@@ -822,7 +822,7 @@
 
 			// Prédiction de MV d'une partition (§8.4.1.3). (bx,by) = coin 4x4, pw/ph = taille 4x4,
 			// mbType (1=16x8, 2=8x16 -> cas directionnels), part = index. refIdx=0 (baseline ref=1).
-			void PredMvPart(const DecCtx &c, const RefList &L, int32 bx, int32 by, int32 pw, int32 mbType, int32 part,
+			void PredMvPart(const NkDecCtx &c, const NkRefList &L, int32 bx, int32 by, int32 pw, int32 mbType, int32 part,
 							int32 refIdx, int32 &pmx, int32 &pmy) {
 				bool avA, avB, avC;
 				int32 rA, rB, rC, ax, ay, bxx, byy, cx, cy;
@@ -881,8 +881,8 @@
 			}
 
 			// P_Skip (§8.4.1.1) : MV nul si A/B manque ou est inter à MV nulle ; sinon médian 16x16.
-			void SkipMv(const DecCtx &c, int32 mbX, int32 mbY, int32 &smx, int32 &smy) {
-				const RefList &L = c.L[0]; // P_Skip : toujours la reference 0 de la liste 0
+			void SkipMv(const NkDecCtx &c, int32 mbX, int32 mbY, int32 &smx, int32 &smy) {
+				const NkRefList &L = c.L[0]; // P_Skip : toujours la reference 0 de la liste 0
 				const int32 bx = mbX * 4, by = mbY * 4;
 				bool avA, avB;
 				int32 rA, rB, ax, ay, bxx, byy;
@@ -910,7 +910,7 @@
 
 			// Décode et reconstruit le résidu chroma (DC + AC) pour une prédiction cPred donnée (intra OU inter).
 			// `intra` sélectionne la scaling list chroma (1/2 = intra Cb/Cr, 4/5 = inter Cb/Cr).
-			void DecodeChromaResidual(DecCtx &c, NkH264BitReader &br, int32 mbX, int32 mbY, int32 cbpChroma,
+			void DecodeChromaResidual(NkDecCtx &c, NkH264BitReader &br, int32 mbX, int32 mbY, int32 cbpChroma,
 									  const uint8 cPred[2][64], bool intra) {
 				const int32 qpC = NkH264Transform::ChromaQp(Clamp(c.qp + c.chromaQpOffset, 0, 51));
 				const int32 cpx = mbX * 8, cpy = mbY * 8;
@@ -972,7 +972,7 @@
 			}
 
 			// Chroma INTRA : calcule la prédiction (4 modes) puis décode le résidu.
-			void DecodeChroma(DecCtx &c, NkH264BitReader &br, int32 mbX, int32 mbY, int32 chromaMode, int32 cbpChroma) {
+			void DecodeChroma(NkDecCtx &c, NkH264BitReader &br, int32 mbX, int32 mbY, int32 chromaMode, int32 cbpChroma) {
 				const int32 cpx = mbX * 8, cpy = mbY * 8;
 				// (10/12/2026) Dans l'image ET dans la tranche (avant : mbY > 0, mbX > 0 ; identique tant
 				// que mbSlice est nul, ce qui est le cas du CABAC).
@@ -997,7 +997,7 @@
 			}
 
 			// --- Macrobloc I_4x4 ---
-			bool DecodeMbI4x4(DecCtx &c, NkH264BitReader &br, int32 mbX, int32 mbY) {
+			bool DecodeMbI4x4(NkDecCtx &c, NkH264BitReader &br, int32 mbX, int32 mbY) {
 				const int32 px = mbX * 16, py = mbY * 16;
 				// (10/12/2026) Voisins dans l'image ET dans la tranche (avant : mbY > 0, mbX > 0...).
 				const bool availTop = c.MbAvailable(mbX, mbY - 1), availLeft = c.MbAvailable(mbX - 1, mbY);
@@ -1102,7 +1102,7 @@
 			}
 
 			// --- Macrobloc I_16x16 ---
-			bool DecodeMbI16x16(DecCtx &c, NkH264BitReader &br, int32 mbX, int32 mbY, int32 mbType) {
+			bool DecodeMbI16x16(NkDecCtx &c, NkH264BitReader &br, int32 mbX, int32 mbY, int32 mbType) {
 				const int32 px = mbX * 16, py = mbY * 16;
 				const int32 predMode = (mbType - 1) % 4;
 				const int32 cbpChroma = ((mbType - 1) / 4) % 3;

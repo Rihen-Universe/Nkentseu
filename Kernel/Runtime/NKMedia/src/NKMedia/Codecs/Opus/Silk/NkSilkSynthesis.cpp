@@ -45,7 +45,7 @@ namespace nkentseu {
 		}
 
 		// silk_LPC_analysis_filter (chemin C portable, sans CELT-FIR).
-		static void lpcAnalysisFilter(int16 *out, const int16 *in, const int16 *B, int32 len, int32 d) {
+		static void LpcAnalysisFilter(int16 *out, const int16 *in, const int16 *B, int32 len, int32 d) {
 			for (int32 ix = d; ix < len; ix++) {
 				const int16 *in_ptr = &in[ix - 1];
 				int32 out32_Q12 = M::SMULBB(in_ptr[0], B[0]);
@@ -131,7 +131,7 @@ namespace nkentseu {
 							for (int32 i = 0; i < 2 * s.subfr_length; i++)
 								s.outBuf[s.ltp_mem_length + i] = xq[i];
 						}
-						lpcAnalysisFilter(&sLTP[start_idx], &s.outBuf[start_idx + k * s.subfr_length], A_Q12,
+						LpcAnalysisFilter(&sLTP[start_idx], &s.outBuf[start_idx + k * s.subfr_length], A_Q12,
 										  s.ltp_mem_length - start_idx, s.LPC_order);
 						if (k == 0)
 							inv_gain_Q31 = M::LSHIFT(M::SMULWB(inv_gain_Q31, LTP_scale_Q14), 2);

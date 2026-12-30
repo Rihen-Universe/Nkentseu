@@ -39,7 +39,7 @@ namespace nkentseu {
 			// NLSF → LPC (demi-trame 1).
 			int16 pNLSF_Q15[16], pNLSF0_Q15[16];
 			NkSilkNlsf::Decode(pNLSF_Q15, ix.NLSFIndices, cfg.nlsfCB);
-			NkSilkLpc::nlsf2a(PredCoef_Q12[1], pNLSF_Q15, cfg.LPC_order);
+			NkSilkLpc::Nlsf2a(PredCoef_Q12[1], pNLSF_Q15, cfg.LPC_order);
 
 			if (first_frame_after_reset)
 				ix.NLSFInterpCoef_Q2 = 4;
@@ -48,7 +48,7 @@ namespace nkentseu {
 			if (ix.NLSFInterpCoef_Q2 < (1 << 2)) {
 				NkSilkFrameType::InterpolateNlsf(pNLSF0_Q15, prevNLSF_Q15, pNLSF_Q15, ix.NLSFInterpCoef_Q2,
 												 cfg.LPC_order);
-				NkSilkLpc::nlsf2a(PredCoef_Q12[0], pNLSF0_Q15, cfg.LPC_order);
+				NkSilkLpc::Nlsf2a(PredCoef_Q12[0], pNLSF0_Q15, cfg.LPC_order);
 			} else {
 				for (int32 j = 0; j < cfg.LPC_order; j++)
 					PredCoef_Q12[0][j] = PredCoef_Q12[1][j];
@@ -129,7 +129,7 @@ namespace nkentseu {
 				for (int32 k = 0; k < 4; k++)
 					if (d.Gains_Q16[k] <= 0)
 						return false;
-				if (NkSilkLpc::lpcInversePredGain(d.PredCoef_Q12[1], 16) <= 0)
+				if (NkSilkLpc::LpcInversePredGain(d.PredCoef_Q12[1], 16) <= 0)
 					return false;
 				const int32 min_lag = 2 * 16, max_lag = 18 * 16;
 				for (int32 k = 0; k < 4; k++)

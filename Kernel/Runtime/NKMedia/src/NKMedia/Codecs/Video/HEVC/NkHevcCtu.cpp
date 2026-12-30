@@ -382,7 +382,7 @@ namespace nkentseu {
 			};
 
 			// ---- Tables de scan (générées, procédé normatif §6.5.3) ----------------
-			struct ScanTables {
+			struct NkScanTables {
 					uint8 diag4x4X[16], diag4x4Y[16];
 					uint8 diag4x4Inv[4][4];
 					uint8 diag2x2X[4], diag2x2Y[4];
@@ -413,8 +413,8 @@ namespace nkentseu {
 				}
 			}
 
-			const ScanTables &Scans() {
-				static ScanTables t;
+			const NkScanTables &Scans() {
+				static NkScanTables t;
 				static bool built = false;
 				if (!built) {
 					BuildDiag(4, t.diag4x4X, t.diag4x4Y, &t.diag4x4Inv[0][0]);
@@ -580,7 +580,7 @@ namespace nkentseu {
 			// Paramètres SAO d'UN CTB (résolus après merge left/up). type : 0=aucun,
 			// 1=bande, 2=contour. Offsets SIGNÉS finaux (bande : signe explicite ;
 			// contour : catégories 1-2 positives, 3-4 négatives, §7.3.8.3).
-			struct SaoCtb {
+			struct NkSaoCtb {
 					uint8 type[3] = {0, 0, 0};
 					int16 offset[3][4] = {{0}, {0}, {0}};
 					uint8 bandPos[3] = {0, 0, 0};
@@ -617,7 +617,7 @@ namespace nkentseu {
 			}
 
 			// ---- État du parseur/décodeur -----------------------------------------
-			struct CtuParser {
+			struct NkCtuParser {
 					const NkHevcSps *sps = nullptr;
 					const NkHevcPps *pps = nullptr;
 					const NkHevcSliceHeader *sh = nullptr;
@@ -637,8 +637,8 @@ namespace nkentseu {
 
 					// Voisinage (parse). ⚠ Les CARTES partagées (voisinage/reconstruction/
 					// filtres) sont des POINTEURS vers un stockage possédé par
-					// RunSliceIntra (SliceMaps) : en WPP multithread, chaque rangée a SON
-					// CtuParser (état CABAC/QP/CU privés) mais toutes partagent les mêmes
+					// RunSliceIntra (NkSliceMaps) : en WPP multithread, chaque rangée a SON
+					// NkCtuParser (état CABAC/QP/CU privés) mais toutes partagent les mêmes
 					// cartes — les accès croisés sont gâtés par la porte de progression.
 					uint8 *ctDepth = nullptr;	   // par min-CB
 					uint8 *intraModeY = nullptr;   // par bloc 4x4
@@ -682,7 +682,7 @@ namespace nkentseu {
 					// référence ffmpeg — pas de cartes chroma distinctes. + paramètres SAO/CTB.
 					uint8 *bsVert = nullptr, *bsHoriz = nullptr; // BS de l'arête gauche/haute du 4×4 [y4*w4L + x4]
 					uint8 *cbfLuma4 = nullptr;					 // cbf_luma par min-TU 4×4 luma [y4*w4L + x4]
-					SaoCtb *saoCtb = nullptr;					 // par CTB (rx + ry*picWidthInCtbs)
+					NkSaoCtb *saoCtb = nullptr;					 // par CTB (rx + ry*picWidthInCtbs)
 					int32 w4L = 0;								 // stride grille 4×4 luma (= picW>>2)
 					int32 qpYPrev = 26;							 // qPY_PREV (reset slice/rangée WPP)
 					int32 lastCuQpY = 26;						 // QpY du dernier CU décodé
@@ -757,7 +757,7 @@ namespace nkentseu {
 
 					// ---- sao() (§7.3.8.3) — parse ET stocke les paramètres par CTB -----
 					void ParseSao(int32 rx, int32 ry) {
-						SaoCtb *cur = frame ? &saoCtb[(usize)(ry * picWidthInCtbs + rx)] : nullptr;
+						NkSaoCtb *cur = frame ? &saoCtb[(usize)(ry * picWidthInCtbs + rx)] : nullptr;
 						bool mergeLeft = false, mergeUp = false;
 						// sao_merge_left/up (§7.3.8.3) : présents seulement si le CTB voisin
 						// est dans la MÊME tuile (leftCtbInTile / upCtbInTile).
@@ -953,10 +953,10 @@ namespace nkentseu {
 #include "NKMedia/Codecs/Video/HEVC/NkHevcCtuInter.inl" // AMVP, compensation de mouvement, prediction_unit, coding_unit, coding_quadtree
 			};
 
-			// Stockage POSSÉDÉ des cartes partagées entre les CtuParser (cf. membres
-			// pointeurs de CtuParser) — vit sur la pile de RunSliceIntra, survit donc
+			// Stockage POSSÉDÉ des cartes partagées entre les NkCtuParser (cf. membres
+			// pointeurs de NkCtuParser) — vit sur la pile de RunSliceIntra, survit donc
 			// à tous les threads de rangée WPP (joints avant le retour).
-			struct SliceMaps {
+			struct NkSliceMaps {
 					NkVector<uint8> ctDepth, intraModeY, skipFlagMap;
 					NkVector<int16> mvL0x, mvL0y, mvL1x, mvL1y;
 					NkVector<int8> refIdxL0, refIdxL1;
@@ -964,7 +964,7 @@ namespace nkentseu {
 					NkVector<uint8> lumaRecon, chromaRecon;
 					NkVector<int8> qpMap;
 					NkVector<uint8> bsVert, bsHoriz, cbfLuma4;
-					NkVector<SaoCtb> saoCtb;
+					NkVector<NkSaoCtb> saoCtb;
 					NkVector<int16> tileIdMap;
 			};
 
@@ -1043,8 +1043,8 @@ namespace nkentseu {
 				// AVANT tout travail multithread — évite une construction concurrente.
 				(void)Scans();
 
-				SliceMaps maps;
-				CtuParser p;
+				NkSliceMaps maps;
+				NkCtuParser p;
 				p.sps = &sps;
 				p.pps = &pps;
 				p.sh = &sh;
@@ -1152,7 +1152,7 @@ namespace nkentseu {
 					maps.saoCtb.Resize((usize)picSizeInCtbs);
 					p.saoCtb = maps.saoCtb.Data();
 					for (usize i = 0; i < (usize)picSizeInCtbs; ++i)
-						p.saoCtb[i] = SaoCtb{};
+						p.saoCtb[i] = NkSaoCtb{};
 				}
 
 				// WPP : rangées attendues et offsets de sous-ensembles (dé-émulés).
@@ -1224,8 +1224,8 @@ namespace nkentseu {
 				// les mêmes valeurs qu'en décodage raster séquentiel, quel que soit
 				// l'ordonnancement → bit-exact et déterministe par construction.
 				// L'état PRIVÉ par rangée (CABAC, QP de rangée, CU courant) vit dans
-				// une COPIE de CtuParser ; les cartes partagées sont des pointeurs
-				// vers SliceMaps, publiées par le FetchAdd (seq_cst) de progression.
+				// une COPIE de NkCtuParser ; les cartes partagées sont des pointeurs
+				// vers NkSliceMaps, publiées par le FetchAdd (seq_cst) de progression.
 				// ============================================================
 				bool wppParallelDone = false;
 				const int32 wppThreads = HevcResolvedThreads();
@@ -1259,7 +1259,7 @@ namespace nkentseu {
 					const int32 saveAt = Min32(1, W - 1); // CTB après lequel on sauve l'état
 
 					auto decodeRow = [&](int32 ry) {
-						CtuParser rp = p; // pointeurs partagés + état privé (CABAC/QP/CU)
+						NkCtuParser rp = p; // pointeurs partagés + état privé (CABAC/QP/CU)
 						rp.stats = &rowStats[(usize)ry];
 						rp.qpYPrev = sh.sliceQp; // reset qPY_PREV en début de rangée (§8.6.1)
 						rp.lastCuQpY = sh.sliceQp;

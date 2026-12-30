@@ -20,16 +20,16 @@ namespace nkentseu {
 		static constexpr int32 kMaxShellBlocks = 24; // MAX_FRAME_LENGTH/16 (=20) + marge
 
 		// silk_dec_map(x) = 2x-1 (0→-1, 1→+1) ; silk_enc_map(x) = (x>>15)+1.
-		static inline int32 decMap(int32 x) {
+		static inline int32 DecMap(int32 x) {
 			return M::LSHIFT(x, 1) - 1;
 		}
 
-		static inline int32 encMap(int32 x) {
+		static inline int32 EncMap(int32 x) {
 			return M::RSHIFT(x, 15) + 1;
 		}
 
 		// ── Décodage shell (arbre binaire de splits) ─────────────────────────────
-		static void decodeSplit(int16 *p_child1, int16 *p_child2, NkOpusRangeDecoder &dec, int32 p,
+		static void DecodeSplit(int16 *p_child1, int16 *p_child2, NkOpusRangeDecoder &dec, int32 p,
 								const uint8 *shell_table) {
 			if (p > 0) {
 				p_child1[0] = (int16)dec.DecodeIcdf(&shell_table[kSilk_shell_code_table_offsets[p]], 8);
@@ -40,27 +40,27 @@ namespace nkentseu {
 			}
 		}
 
-		static void shellDecoder(int16 *pulses0, NkOpusRangeDecoder &dec, int32 pulses4) {
+		static void ShellDecoder(int16 *pulses0, NkOpusRangeDecoder &dec, int32 pulses4) {
 			int16 pulses3[2], pulses2[4], pulses1[8];
-			decodeSplit(&pulses3[0], &pulses3[1], dec, pulses4, kSilk_shell_code_table3);
-			decodeSplit(&pulses2[0], &pulses2[1], dec, pulses3[0], kSilk_shell_code_table2);
-			decodeSplit(&pulses1[0], &pulses1[1], dec, pulses2[0], kSilk_shell_code_table1);
-			decodeSplit(&pulses0[0], &pulses0[1], dec, pulses1[0], kSilk_shell_code_table0);
-			decodeSplit(&pulses0[2], &pulses0[3], dec, pulses1[1], kSilk_shell_code_table0);
-			decodeSplit(&pulses1[2], &pulses1[3], dec, pulses2[1], kSilk_shell_code_table1);
-			decodeSplit(&pulses0[4], &pulses0[5], dec, pulses1[2], kSilk_shell_code_table0);
-			decodeSplit(&pulses0[6], &pulses0[7], dec, pulses1[3], kSilk_shell_code_table0);
-			decodeSplit(&pulses2[2], &pulses2[3], dec, pulses3[1], kSilk_shell_code_table2);
-			decodeSplit(&pulses1[4], &pulses1[5], dec, pulses2[2], kSilk_shell_code_table1);
-			decodeSplit(&pulses0[8], &pulses0[9], dec, pulses1[4], kSilk_shell_code_table0);
-			decodeSplit(&pulses0[10], &pulses0[11], dec, pulses1[5], kSilk_shell_code_table0);
-			decodeSplit(&pulses1[6], &pulses1[7], dec, pulses2[3], kSilk_shell_code_table1);
-			decodeSplit(&pulses0[12], &pulses0[13], dec, pulses1[6], kSilk_shell_code_table0);
-			decodeSplit(&pulses0[14], &pulses0[15], dec, pulses1[7], kSilk_shell_code_table0);
+			DecodeSplit(&pulses3[0], &pulses3[1], dec, pulses4, kSilk_shell_code_table3);
+			DecodeSplit(&pulses2[0], &pulses2[1], dec, pulses3[0], kSilk_shell_code_table2);
+			DecodeSplit(&pulses1[0], &pulses1[1], dec, pulses2[0], kSilk_shell_code_table1);
+			DecodeSplit(&pulses0[0], &pulses0[1], dec, pulses1[0], kSilk_shell_code_table0);
+			DecodeSplit(&pulses0[2], &pulses0[3], dec, pulses1[1], kSilk_shell_code_table0);
+			DecodeSplit(&pulses1[2], &pulses1[3], dec, pulses2[1], kSilk_shell_code_table1);
+			DecodeSplit(&pulses0[4], &pulses0[5], dec, pulses1[2], kSilk_shell_code_table0);
+			DecodeSplit(&pulses0[6], &pulses0[7], dec, pulses1[3], kSilk_shell_code_table0);
+			DecodeSplit(&pulses2[2], &pulses2[3], dec, pulses3[1], kSilk_shell_code_table2);
+			DecodeSplit(&pulses1[4], &pulses1[5], dec, pulses2[2], kSilk_shell_code_table1);
+			DecodeSplit(&pulses0[8], &pulses0[9], dec, pulses1[4], kSilk_shell_code_table0);
+			DecodeSplit(&pulses0[10], &pulses0[11], dec, pulses1[5], kSilk_shell_code_table0);
+			DecodeSplit(&pulses1[6], &pulses1[7], dec, pulses2[3], kSilk_shell_code_table1);
+			DecodeSplit(&pulses0[12], &pulses0[13], dec, pulses1[6], kSilk_shell_code_table0);
+			DecodeSplit(&pulses0[14], &pulses0[15], dec, pulses1[7], kSilk_shell_code_table0);
 		}
 
 		// silk_decode_signs
-		static void decodeSigns(NkOpusRangeDecoder &dec, int16 *pulses, int32 length, int32 signalType,
+		static void DecodeSigns(NkOpusRangeDecoder &dec, int16 *pulses, int32 length, int32 signalType,
 								int32 quantOffsetType, const int32 *sum_pulses) {
 			uint8 icdf[2];
 			icdf[1] = 0;
@@ -71,10 +71,10 @@ namespace nkentseu {
 			for (int32 i = 0; i < length; i++) {
 				const int32 p = sum_pulses[i];
 				if (p > 0) {
-					icdf[0] = icdf_ptr[M::minInt(p & 0x1F, 6)];
+					icdf[0] = icdf_ptr[M::MinInt(p & 0x1F, 6)];
 					for (int32 j = 0; j < SHELL; j++) {
 						if (q_ptr[j] > 0) {
-							q_ptr[j] = (int16)(q_ptr[j] * decMap((int32)dec.DecodeIcdf(icdf, 8)));
+							q_ptr[j] = (int16)(q_ptr[j] * DecMap((int32)dec.DecodeIcdf(icdf, 8)));
 						}
 					}
 				}
@@ -106,7 +106,7 @@ namespace nkentseu {
 
 			for (int32 i = 0; i < iter; i++) {
 				if (sum_pulses[i] > 0) {
-					shellDecoder(&pulses[i * SHELL], dec, sum_pulses[i]);
+					ShellDecoder(&pulses[i * SHELL], dec, sum_pulses[i]);
 				} else {
 					for (int32 k = 0; k < SHELL; k++)
 						pulses[i * SHELL + k] = 0;
@@ -129,44 +129,44 @@ namespace nkentseu {
 				}
 			}
 
-			decodeSigns(dec, pulses, frame_length, signalType, quantOffsetType, sum_pulses);
+			DecodeSigns(dec, pulses, frame_length, signalType, quantOffsetType, sum_pulses);
 		}
 
 		// ── Encodeur miroir (pour le self-test round-trip uniquement) ────────────
-		static void encodeSplit(NkOpusRangeEncoder &enc, int32 p_child1, int32 p, const uint8 *shell_table) {
+		static void EncodeSplit(NkOpusRangeEncoder &enc, int32 p_child1, int32 p, const uint8 *shell_table) {
 			if (p > 0)
 				enc.EncodeIcdf(p_child1, &shell_table[kSilk_shell_code_table_offsets[p]], 8);
 		}
 
-		static void combinePulses(int32 *out, const int32 *in, int32 len) {
+		static void CombinePulses(int32 *out, const int32 *in, int32 len) {
 			for (int32 k = 0; k < len; k++)
 				out[k] = in[2 * k] + in[2 * k + 1];
 		}
 
-		static void shellEncoder(NkOpusRangeEncoder &enc, const int32 *pulses0) {
+		static void ShellEncoder(NkOpusRangeEncoder &enc, const int32 *pulses0) {
 			int32 p1[8], p2[4], p3[2], p4[1];
-			combinePulses(p1, pulses0, 8);
-			combinePulses(p2, p1, 4);
-			combinePulses(p3, p2, 2);
-			combinePulses(p4, p3, 1);
-			encodeSplit(enc, p3[0], p4[0], kSilk_shell_code_table3);
-			encodeSplit(enc, p2[0], p3[0], kSilk_shell_code_table2);
-			encodeSplit(enc, p1[0], p2[0], kSilk_shell_code_table1);
-			encodeSplit(enc, pulses0[0], p1[0], kSilk_shell_code_table0);
-			encodeSplit(enc, pulses0[2], p1[1], kSilk_shell_code_table0);
-			encodeSplit(enc, p1[2], p2[1], kSilk_shell_code_table1);
-			encodeSplit(enc, pulses0[4], p1[2], kSilk_shell_code_table0);
-			encodeSplit(enc, pulses0[6], p1[3], kSilk_shell_code_table0);
-			encodeSplit(enc, p2[2], p3[1], kSilk_shell_code_table2);
-			encodeSplit(enc, p1[4], p2[2], kSilk_shell_code_table1);
-			encodeSplit(enc, pulses0[8], p1[4], kSilk_shell_code_table0);
-			encodeSplit(enc, pulses0[10], p1[5], kSilk_shell_code_table0);
-			encodeSplit(enc, p1[6], p2[3], kSilk_shell_code_table1);
-			encodeSplit(enc, pulses0[12], p1[6], kSilk_shell_code_table0);
-			encodeSplit(enc, pulses0[14], p1[7], kSilk_shell_code_table0);
+			CombinePulses(p1, pulses0, 8);
+			CombinePulses(p2, p1, 4);
+			CombinePulses(p3, p2, 2);
+			CombinePulses(p4, p3, 1);
+			EncodeSplit(enc, p3[0], p4[0], kSilk_shell_code_table3);
+			EncodeSplit(enc, p2[0], p3[0], kSilk_shell_code_table2);
+			EncodeSplit(enc, p1[0], p2[0], kSilk_shell_code_table1);
+			EncodeSplit(enc, pulses0[0], p1[0], kSilk_shell_code_table0);
+			EncodeSplit(enc, pulses0[2], p1[1], kSilk_shell_code_table0);
+			EncodeSplit(enc, p1[2], p2[1], kSilk_shell_code_table1);
+			EncodeSplit(enc, pulses0[4], p1[2], kSilk_shell_code_table0);
+			EncodeSplit(enc, pulses0[6], p1[3], kSilk_shell_code_table0);
+			EncodeSplit(enc, p2[2], p3[1], kSilk_shell_code_table2);
+			EncodeSplit(enc, p1[4], p2[2], kSilk_shell_code_table1);
+			EncodeSplit(enc, pulses0[8], p1[4], kSilk_shell_code_table0);
+			EncodeSplit(enc, pulses0[10], p1[5], kSilk_shell_code_table0);
+			EncodeSplit(enc, p1[6], p2[3], kSilk_shell_code_table1);
+			EncodeSplit(enc, pulses0[12], p1[6], kSilk_shell_code_table0);
+			EncodeSplit(enc, pulses0[14], p1[7], kSilk_shell_code_table0);
 		}
 
-		static void encodeSigns(NkOpusRangeEncoder &enc, const int8 *pulses, int32 length, int32 signalType,
+		static void EncodeSigns(NkOpusRangeEncoder &enc, const int8 *pulses, int32 length, int32 signalType,
 								int32 quantOffsetType, const int32 *sum_pulses) {
 			uint8 icdf[2];
 			icdf[1] = 0;
@@ -177,10 +177,10 @@ namespace nkentseu {
 			for (int32 i = 0; i < length; i++) {
 				const int32 p = sum_pulses[i];
 				if (p > 0) {
-					icdf[0] = icdf_ptr[M::minInt(p & 0x1F, 6)];
+					icdf[0] = icdf_ptr[M::MinInt(p & 0x1F, 6)];
 					for (int32 j = 0; j < SHELL; j++)
 						if (q_ptr[j] != 0)
-							enc.EncodeIcdf(encMap(q_ptr[j]), icdf, 8);
+							enc.EncodeIcdf(EncMap(q_ptr[j]), icdf, 8);
 				}
 				q_ptr += SHELL;
 			}
@@ -226,10 +226,10 @@ namespace nkentseu {
 							int32 absP[SHELL];
 							for (int32 k = 0; k < SHELL; ++k)
 								absP[k] = orig[b * SHELL + k] > 0 ? orig[b * SHELL + k] : -orig[b * SHELL + k];
-							shellEncoder(enc, absP);
+							ShellEncoder(enc, absP);
 						}
 					}
-					encodeSigns(enc, orig, frame_length, signalType, qot, sum_pulses);
+					EncodeSigns(enc, orig, frame_length, signalType, qot, sum_pulses);
 					enc.Done();
 
 					// Décode et compare.

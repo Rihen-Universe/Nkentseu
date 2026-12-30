@@ -186,10 +186,10 @@ namespace nkentseu {
 				/**
 				 * @fn EnableProfile
 				 * @brief Active ou coupe la mesure du temps par phase.
-				 * @param oui true pour mesurer.
+				 * @param enabled true pour mesurer.
 				 */
-				void EnableProfile(bool oui) {
-					mProfileActive = oui;
+				void EnableProfile(bool enabled) {
+					mProfileActive = enabled;
 				}
 
 				/**
@@ -230,7 +230,7 @@ namespace nkentseu {
 				float64 ProfileNowMs() const;
 				Profile &CurrentProfile(); ///< (23/10) celui de la tranche de ce fil, sinon le commun
 				int32 EffectiveSlices() const;
-				void WriteSliceHeader(NkH264BitWriter &bs, int32 premierMb, bool idr);
+				void WriteSliceHeader(NkH264BitWriter &bs, int32 firstMb, bool idr);
 				void EncodeSliceP(int32 r0, int32 r1, NkVector<uint8> &nal);
 				void EncodeSliceI(int32 r0, int32 r1, NkVector<uint8> &nal);
 				NkFile mFile;

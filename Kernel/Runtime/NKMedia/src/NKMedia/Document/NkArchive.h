@@ -72,14 +72,14 @@ namespace nkentseu {
 		}
 
 		/**
-		 * @struct DiagArchive
+		 * @struct NkDiagArchive
 		 * @brief Pourquoi des entrées d'une archive ont été écartées par ReadArchive, cause par cause.
 		 * @ingroup MediaModule
 		 * @note Sans cette ventilation, « 6 écartés » ne dit pas si l'archive contient autre chose que du code ou si la
 		 *       décompression échoue : deux causes opposées, indistinctes au seul résultat. unreadableCatalog compte
 		 *       une archive qui n'a pas pu être ouverte ; les dossiers ne sont pas comptés dans les écartés.
 		 */
-		struct DiagArchive {
+		struct NkDiagArchive {
 				int64 unreadableCatalog = 0; // l'archive elle-meme n'a pas pu etre ouverte
 				int64 folders = 0;
 				int64 badExtension = 0;
@@ -102,7 +102,7 @@ namespace nkentseu {
 		 *         est illisible, ou si aucune entrée n'est retenue.
 		 */
 		inline NkString ReadArchive(const char *path, int64 &files, int64 &ignores, nk_size maxSize = 2u << 20,
-									DiagArchive *diag = nullptr) {
+									NkDiagArchive *diag = nullptr) {
 			files = 0;
 			ignores = 0;
 			NkString text;
@@ -121,7 +121,7 @@ namespace nkentseu {
 			const nk_size bytesRead = fread(zip, 1, size, f);
 			fclose(f);
 
-			NkVector<ZipEntry> entries;
+			NkVector<NkMediaZipEntry> entries;
 			if (!ReadZipCatalog(zip, bytesRead, entries)) {
 				if (diag)
 					++diag->unreadableCatalog;

@@ -13,38 +13,38 @@ namespace nkentseu {
 
 		namespace {
 			// --- Assembleur d'octets big-endian (pour construire moov en mémoire). ---
-			struct ByteBuf {
+			struct NkByteBuf {
 					NkVector<uint8> d;
 
-					void u8(uint8 v) {
+					void U8(uint8 v) {
 						d.PushBack(v);
 					}
 
-					void u16(uint16 v) {
+					void U16(uint16 v) {
 						d.PushBack((uint8)(v >> 8));
 						d.PushBack((uint8)(v & 0xFF));
 					}
 
-					void u32(uint32 v) {
+					void U32(uint32 v) {
 						d.PushBack((uint8)(v >> 24));
 						d.PushBack((uint8)((v >> 16) & 0xFF));
 						d.PushBack((uint8)((v >> 8) & 0xFF));
 						d.PushBack((uint8)(v & 0xFF));
 					}
 
-					void tag(char a, char b, char c, char e) {
+					void Tag(char a, char b, char c, char e) {
 						d.PushBack((uint8)a);
 						d.PushBack((uint8)b);
 						d.PushBack((uint8)c);
 						d.PushBack((uint8)e);
 					}
 
-					void bytes(const uint8 *p, usize n) {
+					void Bytes(const uint8 *p, usize n) {
 						for (usize i = 0; i < n; ++i)
 							d.PushBack(p[i]);
 					}
 
-					void append(const ByteBuf &o) {
+					void Append(const NkByteBuf &o) {
 						for (uint64 i = 0; i < o.d.Size(); ++i)
 							d.PushBack(o.d[i]);
 					}
@@ -55,10 +55,10 @@ namespace nkentseu {
 			};
 
 			// Enveloppe `payload` dans une box [size][type] et l'ajoute à `out`.
-			void Box(ByteBuf &out, char a, char b, char c, char e, const ByteBuf &payload) {
-				out.u32((uint32)(8 + payload.size()));
-				out.tag(a, b, c, e);
-				out.append(payload);
+			void Box(NkByteBuf &out, char a, char b, char c, char e, const NkByteBuf &payload) {
+				out.U32((uint32)(8 + payload.size()));
+				out.Tag(a, b, c, e);
+				out.Append(payload);
 			}
 		} // namespace
 
@@ -80,11 +80,11 @@ namespace nkentseu {
 			mAudioFrames = 0;
 
 			// ---- ftyp ----
-			ByteBuf ftyp;
-			ftyp.tag('q', 't', ' ', ' '); // major brand QuickTime
-			ftyp.u32(0x00000200);		  // minor version
-			ftyp.tag('q', 't', ' ', ' '); // compatible brand
-			ByteBuf out;
+			NkByteBuf ftyp;
+			ftyp.Tag('q', 't', ' ', ' '); // major brand QuickTime
+			ftyp.U32(0x00000200);		  // minor version
+			ftyp.Tag('q', 't', ' ', ' '); // compatible brand
+			NkByteBuf out;
 			Box(out, 'f', 't', 'y', 'p', ftyp);
 			mFile.Write(out.d.Data(), out.size());
 
@@ -160,74 +160,74 @@ namespace nkentseu {
 
 			// ---- stbl children ----
 			// stsd : une entrée 'jpeg' (VisualSampleEntry).
-			ByteBuf visual;
+			NkByteBuf visual;
 			for (int i = 0; i < 6; ++i)
-				visual.u8(0); // reserved
-			visual.u16(1);	  // data_reference_index
-			visual.u16(0);	  // version
-			visual.u16(0);	  // revision
-			visual.u32(0);	  // vendor
-			visual.u32(0);	  // temporal quality
-			visual.u32(512);  // spatial quality
-			visual.u16((uint16)mWidth);
-			visual.u16((uint16)mHeight);
-			visual.u32(0x00480000); // horiz res 72dpi
-			visual.u32(0x00480000); // vert res
-			visual.u32(0);			// data size
-			visual.u16(1);			// frame count
+				visual.U8(0); // reserved
+			visual.U16(1);	  // data_reference_index
+			visual.U16(0);	  // version
+			visual.U16(0);	  // revision
+			visual.U32(0);	  // vendor
+			visual.U32(0);	  // temporal quality
+			visual.U32(512);  // spatial quality
+			visual.U16((uint16)mWidth);
+			visual.U16((uint16)mHeight);
+			visual.U32(0x00480000); // horiz res 72dpi
+			visual.U32(0x00480000); // vert res
+			visual.U32(0);			// data size
+			visual.U16(1);			// frame count
 			// compressor name (pascal string, 32 octets)
 			const char *cname = "Motion JPEG";
-			visual.u8((uint8)11);
+			visual.U8((uint8)11);
 			for (int i = 0; i < 31; ++i)
-				visual.u8(i < 11 ? (uint8)cname[i] : 0);
-			visual.u16(24);		// depth
-			visual.u16(0xFFFF); // color table id
-			ByteBuf jpegEntry;
+				visual.U8(i < 11 ? (uint8)cname[i] : 0);
+			visual.U16(24);		// depth
+			visual.U16(0xFFFF); // color table id
+			NkByteBuf jpegEntry;
 			Box(jpegEntry, 'j', 'p', 'e', 'g', visual);
-			ByteBuf stsd;
-			stsd.u32(0); // version+flags
-			stsd.u32(1); // entry count
-			stsd.append(jpegEntry);
+			NkByteBuf stsd;
+			stsd.U32(0); // version+flags
+			stsd.U32(1); // entry count
+			stsd.Append(jpegEntry);
 
 			// stts : nSamples avec durée sampleDur.
-			ByteBuf stts;
-			stts.u32(0);
-			stts.u32(1); // one entry
-			stts.u32(nSamples);
-			stts.u32(sampleDur);
+			NkByteBuf stts;
+			stts.U32(0);
+			stts.U32(1); // one entry
+			stts.U32(nSamples);
+			stts.U32(sampleDur);
 
 			// stsc : tout dans un seul chunk (first_chunk=1, samples_per_chunk=nSamples, desc=1).
-			ByteBuf stsc;
-			stsc.u32(0);
-			stsc.u32(1);
-			stsc.u32(1);
-			stsc.u32(nSamples ? nSamples : 1);
-			stsc.u32(1);
+			NkByteBuf stsc;
+			stsc.U32(0);
+			stsc.U32(1);
+			stsc.U32(1);
+			stsc.U32(nSamples ? nSamples : 1);
+			stsc.U32(1);
 
 			// stsz : taille par échantillon.
-			ByteBuf stsz;
-			stsz.u32(0);
-			stsz.u32(0); // sample_size=0 → tailles individuelles
-			stsz.u32(nSamples);
+			NkByteBuf stsz;
+			stsz.U32(0);
+			stsz.U32(0); // sample_size=0 → tailles individuelles
+			stsz.U32(nSamples);
 			for (uint32 i = 0; i < nSamples; ++i)
-				stsz.u32(mSizes[i]);
+				stsz.U32(mSizes[i]);
 
 			// stco : offset de chaque échantillon (un chunk par échantillon → offsets = ceux enregistrés).
-			ByteBuf stco;
-			stco.u32(0);
-			stco.u32(nSamples);
+			NkByteBuf stco;
+			stco.U32(0);
+			stco.U32(nSamples);
 			for (uint32 i = 0; i < nSamples; ++i)
-				stco.u32(mOffsets[i]);
+				stco.U32(mOffsets[i]);
 			// NB : stsc dit "tout en 1 chunk" mais on liste chaque offset → on met stsc à 1 sample/chunk.
 			// Corrige stsc pour 1 échantillon par chunk (cohérent avec stco par-échantillon).
 			stsc.d.Clear();
-			stsc.u32(0);
-			stsc.u32(1);
-			stsc.u32(1);
-			stsc.u32(1);
-			stsc.u32(1);
+			stsc.U32(0);
+			stsc.U32(1);
+			stsc.U32(1);
+			stsc.U32(1);
+			stsc.U32(1);
 
-			ByteBuf stbl;
+			NkByteBuf stbl;
 			Box(stbl, 's', 't', 's', 'd', stsd);
 			Box(stbl, 's', 't', 't', 's', stts);
 			Box(stbl, 's', 't', 's', 'c', stsc);
@@ -235,68 +235,68 @@ namespace nkentseu {
 			Box(stbl, 's', 't', 'c', 'o', stco);
 
 			// ---- minf ----
-			ByteBuf vmhd;
-			vmhd.u32(0x00000001); // version+flags (1)
-			vmhd.u16(0);		  // graphics mode
-			vmhd.u16(0);
-			vmhd.u16(0);
-			vmhd.u16(0); // opcolor
-			ByteBuf drefUrl;
-			drefUrl.u32(0x00000001); // 'url ' flags = self-contained
-			ByteBuf dref;
-			dref.u32(0);
-			dref.u32(1);
+			NkByteBuf vmhd;
+			vmhd.U32(0x00000001); // version+flags (1)
+			vmhd.U16(0);		  // graphics mode
+			vmhd.U16(0);
+			vmhd.U16(0);
+			vmhd.U16(0); // opcolor
+			NkByteBuf drefUrl;
+			drefUrl.U32(0x00000001); // 'url ' flags = self-contained
+			NkByteBuf dref;
+			dref.U32(0);
+			dref.U32(1);
 			Box(dref, 'u', 'r', 'l', ' ', drefUrl);
-			ByteBuf dinf;
+			NkByteBuf dinf;
 			Box(dinf, 'd', 'r', 'e', 'f', dref);
-			ByteBuf minf;
+			NkByteBuf minf;
 			Box(minf, 'v', 'm', 'h', 'd', vmhd);
 			Box(minf, 'd', 'i', 'n', 'f', dinf);
 			Box(minf, 's', 't', 'b', 'l', stbl);
 
 			// ---- mdia ----
-			ByteBuf mdhd;
-			mdhd.u32(0);		 // version+flags
-			mdhd.u32(0);		 // creation
-			mdhd.u32(0);		 // modification
-			mdhd.u32(timescale); // timescale
-			mdhd.u32(duration);	 // duration
-			mdhd.u16(0x55C4);	 // language (und)
-			mdhd.u16(0);		 // quality
-			ByteBuf hdlr;
-			hdlr.u32(0);
-			hdlr.u32(0);				  // component type
-			hdlr.tag('v', 'i', 'd', 'e'); // component subtype
-			hdlr.u32(0);
-			hdlr.u32(0);
-			hdlr.u32(0);
-			hdlr.u8(0); // name (empty pascal)
-			ByteBuf mdia;
+			NkByteBuf mdhd;
+			mdhd.U32(0);		 // version+flags
+			mdhd.U32(0);		 // creation
+			mdhd.U32(0);		 // modification
+			mdhd.U32(timescale); // timescale
+			mdhd.U32(duration);	 // duration
+			mdhd.U16(0x55C4);	 // language (und)
+			mdhd.U16(0);		 // quality
+			NkByteBuf hdlr;
+			hdlr.U32(0);
+			hdlr.U32(0);				  // component type
+			hdlr.Tag('v', 'i', 'd', 'e'); // component subtype
+			hdlr.U32(0);
+			hdlr.U32(0);
+			hdlr.U32(0);
+			hdlr.U8(0); // name (empty pascal)
+			NkByteBuf mdia;
 			Box(mdia, 'm', 'd', 'h', 'd', mdhd);
 			Box(mdia, 'h', 'd', 'l', 'r', hdlr);
 			Box(mdia, 'm', 'i', 'n', 'f', minf);
 
 			// ---- tkhd ----
-			ByteBuf tkhd;
-			tkhd.u32(0x00000007); // flags: enabled|in movie|in preview
-			tkhd.u32(0);
-			tkhd.u32(0);		// creation/modification
-			tkhd.u32(1);		// track id
-			tkhd.u32(0);		// reserved
-			tkhd.u32(duration); // duration (movie timescale = same here)
-			tkhd.u32(0);
-			tkhd.u32(0); // reserved
-			tkhd.u16(0); // layer
-			tkhd.u16(0); // alternate group
-			tkhd.u16(0); // volume
-			tkhd.u16(0); // reserved
+			NkByteBuf tkhd;
+			tkhd.U32(0x00000007); // flags: enabled|in movie|in preview
+			tkhd.U32(0);
+			tkhd.U32(0);		// creation/modification
+			tkhd.U32(1);		// track id
+			tkhd.U32(0);		// reserved
+			tkhd.U32(duration); // duration (movie timescale = same here)
+			tkhd.U32(0);
+			tkhd.U32(0); // reserved
+			tkhd.U16(0); // layer
+			tkhd.U16(0); // alternate group
+			tkhd.U16(0); // volume
+			tkhd.U16(0); // reserved
 			// matrix (identity)
 			const uint32 mtx[9] = {0x00010000, 0, 0, 0, 0x00010000, 0, 0, 0, 0x40000000};
 			for (int i = 0; i < 9; ++i)
-				tkhd.u32(mtx[i]);
-			tkhd.u32((uint32)mWidth << 16);	 // width (16.16)
-			tkhd.u32((uint32)mHeight << 16); // height (16.16)
-			ByteBuf trak;
+				tkhd.U32(mtx[i]);
+			tkhd.U32((uint32)mWidth << 16);	 // width (16.16)
+			tkhd.U32((uint32)mHeight << 16); // height (16.16)
+			NkByteBuf trak;
 			Box(trak, 't', 'k', 'h', 'd', tkhd);
 			Box(trak, 'm', 'd', 'i', 'a', mdia);
 
@@ -305,67 +305,67 @@ namespace nkentseu {
 			// Durée audio dans l'échelle du FILM (timescale vidéo).
 			const uint32 aDurMovie = hasAudio ? (uint32)(mAudioFrames * (uint64)timescale / (uint64)mAudioRate) : 0;
 			const uint32 movieDur = (aDurMovie > duration) ? aDurMovie : duration;
-			ByteBuf atrak;
+			NkByteBuf atrak;
 			if (hasAudio) {
 				const uint32 nChunks = (uint32)mAudioChunkOff.Size();
 
 				// stsd : AudioSampleEntry v0 'sowt' (PCM s16 LE).
-				ByteBuf aud;
+				NkByteBuf aud;
 				for (int i = 0; i < 6; ++i)
-					aud.u8(0);					   // reserved
-				aud.u16(1);						   // data_reference_index
-				aud.u16(0);						   // version
-				aud.u16(0);						   // revision
-				aud.u32(0);						   // vendor
-				aud.u16((uint16)mAudioChannels);   // channel count
-				aud.u16(16);					   // sample size (bits)
-				aud.u16(0);						   // compression id
-				aud.u16(0);						   // packet size
-				aud.u32((uint32)mAudioRate << 16); // sample rate (16.16)
-				ByteBuf sowt;
+					aud.U8(0);					   // reserved
+				aud.U16(1);						   // data_reference_index
+				aud.U16(0);						   // version
+				aud.U16(0);						   // revision
+				aud.U32(0);						   // vendor
+				aud.U16((uint16)mAudioChannels);   // channel count
+				aud.U16(16);					   // sample size (bits)
+				aud.U16(0);						   // compression id
+				aud.U16(0);						   // packet size
+				aud.U32((uint32)mAudioRate << 16); // sample rate (16.16)
+				NkByteBuf sowt;
 				Box(sowt, 's', 'o', 'w', 't', aud);
-				ByteBuf astsd;
-				astsd.u32(0);
-				astsd.u32(1);
-				astsd.append(sowt);
+				NkByteBuf astsd;
+				astsd.U32(0);
+				astsd.U32(1);
+				astsd.Append(sowt);
 
 				// stts : mAudioFrames échantillons de durée 1 (échelle piste = sampleRate).
-				ByteBuf astts;
-				astts.u32(0);
-				astts.u32(1);
-				astts.u32((uint32)mAudioFrames);
-				astts.u32(1);
+				NkByteBuf astts;
+				astts.U32(0);
+				astts.U32(1);
+				astts.U32((uint32)mAudioFrames);
+				astts.U32(1);
 
 				// stsc : trames par chunk — une entrée par CHANGEMENT (runs compactés).
-				ByteBuf astscEntries;
+				NkByteBuf astscEntries;
 				uint32 nStscEntries = 0;
 				for (uint32 i = 0; i < nChunks; ++i) {
 					if (i == 0 || mAudioChunkFrames[i] != mAudioChunkFrames[i - 1]) {
-						astscEntries.u32(i + 1);				// first_chunk (1-based)
-						astscEntries.u32(mAudioChunkFrames[i]); // samples_per_chunk
-						astscEntries.u32(1);					// sample_description_index
+						astscEntries.U32(i + 1);				// first_chunk (1-based)
+						astscEntries.U32(mAudioChunkFrames[i]); // samples_per_chunk
+						astscEntries.U32(1);					// sample_description_index
 						++nStscEntries;
 					}
 				}
-				ByteBuf astsc;
-				astsc.u32(0);
-				astsc.u32(nStscEntries);
-				astsc.append(astscEntries);
+				NkByteBuf astsc;
+				astsc.U32(0);
+				astsc.U32(nStscEntries);
+				astsc.Append(astscEntries);
 
 				// stsz : taille constante = un bloc PCM (channels*2 octets).
-				ByteBuf astsz;
-				astsz.u32(0);
-				astsz.u32((uint32)(mAudioChannels * 2));
-				astsz.u32((uint32)mAudioFrames);
+				NkByteBuf astsz;
+				astsz.U32(0);
+				astsz.U32((uint32)(mAudioChannels * 2));
+				astsz.U32((uint32)mAudioFrames);
 
 				// stco : offset de chaque chunk audio.
-				ByteBuf astco;
-				astco.u32(0);
-				astco.u32(nChunks);
+				NkByteBuf astco;
+				astco.U32(0);
+				astco.U32(nChunks);
 				for (uint32 i = 0; i < nChunks; ++i)
-					astco.u32(mAudioChunkOff[i]);
+					astco.U32(mAudioChunkOff[i]);
 
-				ByteBuf astbl;
+				NkByteBuf astbl;
 				Box(astbl, 's', 't', 's', 'd', astsd);
 				Box(astbl, 's', 't', 't', 's', astts);
 				Box(astbl, 's', 't', 's', 'c', astsc);
@@ -373,92 +373,92 @@ namespace nkentseu {
 				Box(astbl, 's', 't', 'c', 'o', astco);
 
 				// minf audio : smhd + dinf + stbl.
-				ByteBuf smhd;
-				smhd.u32(0); // version+flags
-				smhd.u16(0); // balance
-				smhd.u16(0); // reserved
-				ByteBuf adrefUrl;
-				adrefUrl.u32(0x00000001);
-				ByteBuf adref;
-				adref.u32(0);
-				adref.u32(1);
+				NkByteBuf smhd;
+				smhd.U32(0); // version+flags
+				smhd.U16(0); // balance
+				smhd.U16(0); // reserved
+				NkByteBuf adrefUrl;
+				adrefUrl.U32(0x00000001);
+				NkByteBuf adref;
+				adref.U32(0);
+				adref.U32(1);
 				Box(adref, 'u', 'r', 'l', ' ', adrefUrl);
-				ByteBuf adinf;
+				NkByteBuf adinf;
 				Box(adinf, 'd', 'r', 'e', 'f', adref);
-				ByteBuf aminf;
+				NkByteBuf aminf;
 				Box(aminf, 's', 'm', 'h', 'd', smhd);
 				Box(aminf, 'd', 'i', 'n', 'f', adinf);
 				Box(aminf, 's', 't', 'b', 'l', astbl);
 
 				// mdia audio : mdhd (échelle = sampleRate) + hdlr 'soun' + minf.
-				ByteBuf amdhd;
-				amdhd.u32(0);
-				amdhd.u32(0);
-				amdhd.u32(0);
-				amdhd.u32((uint32)mAudioRate);
-				amdhd.u32((uint32)mAudioFrames);
-				amdhd.u16(0x55C4); // language (und)
-				amdhd.u16(0);
-				ByteBuf ahdlr;
-				ahdlr.u32(0);
-				ahdlr.u32(0);
-				ahdlr.tag('s', 'o', 'u', 'n');
-				ahdlr.u32(0);
-				ahdlr.u32(0);
-				ahdlr.u32(0);
-				ahdlr.u8(0); // name (empty pascal)
-				ByteBuf amdia;
+				NkByteBuf amdhd;
+				amdhd.U32(0);
+				amdhd.U32(0);
+				amdhd.U32(0);
+				amdhd.U32((uint32)mAudioRate);
+				amdhd.U32((uint32)mAudioFrames);
+				amdhd.U16(0x55C4); // language (und)
+				amdhd.U16(0);
+				NkByteBuf ahdlr;
+				ahdlr.U32(0);
+				ahdlr.U32(0);
+				ahdlr.Tag('s', 'o', 'u', 'n');
+				ahdlr.U32(0);
+				ahdlr.U32(0);
+				ahdlr.U32(0);
+				ahdlr.U8(0); // name (empty pascal)
+				NkByteBuf amdia;
 				Box(amdia, 'm', 'd', 'h', 'd', amdhd);
 				Box(amdia, 'h', 'd', 'l', 'r', ahdlr);
 				Box(amdia, 'm', 'i', 'n', 'f', aminf);
 
 				// tkhd audio (durée en échelle film, volume plein).
-				ByteBuf atkhd;
-				atkhd.u32(0x00000007);
-				atkhd.u32(0);
-				atkhd.u32(0);
-				atkhd.u32(2); // track id
-				atkhd.u32(0);
-				atkhd.u32(aDurMovie);
-				atkhd.u32(0);
-				atkhd.u32(0);
-				atkhd.u16(0);	   // layer
-				atkhd.u16(0);	   // alternate group
-				atkhd.u16(0x0100); // volume
-				atkhd.u16(0);
+				NkByteBuf atkhd;
+				atkhd.U32(0x00000007);
+				atkhd.U32(0);
+				atkhd.U32(0);
+				atkhd.U32(2); // track id
+				atkhd.U32(0);
+				atkhd.U32(aDurMovie);
+				atkhd.U32(0);
+				atkhd.U32(0);
+				atkhd.U16(0);	   // layer
+				atkhd.U16(0);	   // alternate group
+				atkhd.U16(0x0100); // volume
+				atkhd.U16(0);
 				for (int i = 0; i < 9; ++i)
-					atkhd.u32(mtx[i]);
-				atkhd.u32(0); // width
-				atkhd.u32(0); // height
+					atkhd.U32(mtx[i]);
+				atkhd.U32(0); // width
+				atkhd.U32(0); // height
 				Box(atrak, 't', 'k', 'h', 'd', atkhd);
 				Box(atrak, 'm', 'd', 'i', 'a', amdia);
 			}
 
 			// ---- mvhd ----
-			ByteBuf mvhd;
-			mvhd.u32(0);
-			mvhd.u32(0);
-			mvhd.u32(0);		  // creation/modification
-			mvhd.u32(timescale);  // timescale
-			mvhd.u32(movieDur);	  // duration (max de toutes les pistes)
-			mvhd.u32(0x00010000); // preferred rate
-			mvhd.u16(0x0100);	  // preferred volume
-			mvhd.u16(0);
-			mvhd.u32(0);
-			mvhd.u32(0); // reserved
+			NkByteBuf mvhd;
+			mvhd.U32(0);
+			mvhd.U32(0);
+			mvhd.U32(0);		  // creation/modification
+			mvhd.U32(timescale);  // timescale
+			mvhd.U32(movieDur);	  // duration (max de toutes les pistes)
+			mvhd.U32(0x00010000); // preferred rate
+			mvhd.U16(0x0100);	  // preferred volume
+			mvhd.U16(0);
+			mvhd.U32(0);
+			mvhd.U32(0); // reserved
 			for (int i = 0; i < 9; ++i)
-				mvhd.u32(mtx[i]);
+				mvhd.U32(mtx[i]);
 			for (int i = 0; i < 6; ++i)
-				mvhd.u32(0);			  // pre-defined
-			mvhd.u32(hasAudio ? 3u : 2u); // next track id
+				mvhd.U32(0);			  // pre-defined
+			mvhd.U32(hasAudio ? 3u : 2u); // next track id
 
-			ByteBuf moov;
+			NkByteBuf moov;
 			Box(moov, 'm', 'v', 'h', 'd', mvhd);
 			Box(moov, 't', 'r', 'a', 'k', trak);
 			if (hasAudio)
 				Box(moov, 't', 'r', 'a', 'k', atrak);
 
-			ByteBuf out;
+			NkByteBuf out;
 			Box(out, 'm', 'o', 'o', 'v', moov);
 			mFile.Write(out.d.Data(), out.size());
 

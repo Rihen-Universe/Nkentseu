@@ -27,12 +27,12 @@ namespace nkentseu {
 	namespace media {
 
 		/**
-		 * @struct CrawlRules
+		 * @struct NkCrawlRules
 		 * @brief Les limites d'une collecte : plafond de pages, pause entre deux requêtes (ms), profondeur de liens
 		 *        suivis depuis la page de départ, longueur minimale d'un bloc de texte gardé.
 		 * @ingroup MediaModule
 		 */
-		struct CrawlRules {
+		struct NkCrawlRules {
 				int64 maxPages = 200; // plafond dur
 				int64 delayMs = 1000; // pause entre deux requetes
 				int32 maxDepth = 3;	  // liens suivis depuis la page de depart
@@ -40,11 +40,11 @@ namespace nkentseu {
 		};
 
 		/**
-		 * @struct CrawledPage
+		 * @struct NkCrawledPage
 		 * @brief Une page collectée : son adresse, son texte, et le nombre de blocs gardés et jetés à l'extraction.
 		 * @ingroup MediaModule
 		 */
-		struct CrawledPage {
+		struct NkCrawledPage {
 				NkString url;
 				NkString text;
 				int64 keptBlocks = 0;

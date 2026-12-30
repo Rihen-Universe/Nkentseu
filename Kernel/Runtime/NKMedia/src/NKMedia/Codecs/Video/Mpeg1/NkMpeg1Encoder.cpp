@@ -12,7 +12,7 @@
 #include "NKMedia/Codecs/Video/Mpeg1/NkMpeg1Tables.h"
 #include "NKMemory/NKMemory.h"
 
-#include <cmath> // cos, floor
+#include "NKMath/NkFunctions.h" // NkCos, NkFloor, NkCeil ; (30/12/2026) à la place de <cmath>
 
 namespace nkentseu {
 	namespace media {
@@ -30,24 +30,24 @@ namespace nkentseu {
 				return v > 0 ? 1 : (v < 0 ? -1 : 0);
 			}
 
-			struct DctCos {
+			struct NkDctCos {
 					float32 c[8][8];
 
-					DctCos() {
+					NkDctCos() {
 						for (int32 u = 0; u < 8; ++u)
 							for (int32 x = 0; x < 8; ++x)
-								c[u][x] = (float32)::cos((2.0 * x + 1.0) * u * 3.14159265358979323846 / 16.0);
+								c[u][x] = (float32)math::NkCos((2.0 * x + 1.0) * u * 3.14159265358979323846 / 16.0);
 					}
 			};
 
-			const DctCos &Cos() {
-				static DctCos d;
+			const NkDctCos &Cos() {
+				static NkDctCos d;
 				return d;
 			}
 
 			// DCT 8×8 directe (orthonormale : facteur 0.5·C).
 			void Fdct8x8(const float32 *in, float32 *out) {
-				const DctCos &T = Cos();
+				const NkDctCos &T = Cos();
 				float32 tmp[64];
 				for (int32 y = 0; y < 8; ++y)
 					for (int32 u = 0; u < 8; ++u) {
@@ -67,7 +67,7 @@ namespace nkentseu {
 
 			// IDCT 8×8 (inverse orthonormale).
 			void Idct8x8(const float32 *in, float32 *out) {
-				const DctCos &T = Cos();
+				const NkDctCos &T = Cos();
 				float32 mid[64];
 				for (int32 x = 0; x < 8; ++x)
 					for (int32 y = 0; y < 8; ++y) {
@@ -264,14 +264,14 @@ namespace nkentseu {
 			const uint8 *zz = NkMpeg1Tables::ZigZag();
 
 			int32 q[64];
-			int32 dc = Clamp((int32)::floor(coef[0] / 8.0f + 0.5f), 0, 255);
+			int32 dc = Clamp((int32)math::NkFloor(coef[0] / 8.0f + 0.5f), 0, 255);
 			q[0] = dc;
 			for (int32 i = 1; i < 64; ++i)
 				q[i] = 0;
 			for (int32 i = 1; i < 64; ++i) {
 				const int32 pos = zz[i];
 				const float32 v = coef[pos] * 8.0f / (float32)(mQScale * W[pos]);
-				q[pos] = Clamp((int32)(v < 0 ? ::ceil(v - 0.5f) : ::floor(v + 0.5f)), -255, 255);
+				q[pos] = Clamp((int32)(v < 0 ? math::NkCeil(v - 0.5f) : math::NkFloor(v + 0.5f)), -255, 255);
 			}
 
 			// --- bitstream : DC diff + AC (scan zig-zag) + EOB ---
@@ -304,7 +304,7 @@ namespace nkentseu {
 			Idct8x8(dq, out);
 			for (int32 y = 0; y < 8; ++y)
 				for (int32 x = 0; x < 8; ++x)
-					rec[(usize)(y0 + y) * planeW + (x0 + x)] = ClampU8((int32)::floor(out[y * 8 + x] + 0.5f));
+					rec[(usize)(y0 + y) * planeW + (x0 + x)] = ClampU8((int32)math::NkFloor(out[y * 8 + x] + 0.5f));
 		}
 
 		void NkMpeg1Encoder::EncodePictureI(NkBitWriter &bw, int32 temporalRef) {
@@ -650,7 +650,7 @@ namespace nkentseu {
 						for (int32 y = 0; y < 8; ++y)
 							for (int32 x = 0; x < 8; ++x) {
 								const int32 py = blk[bi].y0 + y, px = blk[bi].x0 + x;
-								const int32 val = (int32)::floor(predAll[bi][y * 8 + x] + out[y * 8 + x] + 0.5f);
+								const int32 val = (int32)math::NkFloor(predAll[bi][y * 8 + x] + out[y * 8 + x] + 0.5f);
 								blk[bi].rec[(usize)py * blk[bi].w + px] = ClampU8(val);
 							}
 					}

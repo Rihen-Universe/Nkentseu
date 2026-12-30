@@ -12,7 +12,7 @@
 #include "NKMedia/Codecs/Aac/NkAacTns.h"
 #include "NKMedia/Codecs/Aac/NkAacTables.h"
 
-#include <cmath> // powf (intensity stereo)
+#include "NKMath/NkFunctions.h" // NkPow (intensity stereo), NkSqrt ; (30/12/2026) à la place de <cmath>
 
 namespace nkentseu {
 	namespace media {
@@ -107,7 +107,7 @@ namespace nkentseu {
 							const int32 isInt = (cb == 15) ? 1 : (cb == 14) ? -1 : 0;
 							if (isInt != 0) {
 								const int32 isPos = (int32)icsr.scaleFactors[g][sfb];
-								float32 scale = ::powf(0.5f, 0.25f * (float32)isPos);
+								float32 scale = math::NkPow(0.5f, 0.25f * (float32)isPos);
 								const int32 invert = (msMask == 1) ? (1 - 2 * (int32)msUsed[g][sfb]) : 1;
 								if (isInt != invert)
 									scale = -scale;
@@ -142,8 +142,8 @@ namespace nkentseu {
 					energy += (double)v * (double)v;
 				}
 				if (energy > 0.0) {
-					const float32 gain = ::powf(2.0f, 0.25f * (float32)sfo);
-					const float32 scale = gain / (float32)::sqrt(energy);
+					const float32 gain = math::NkPow(2.0f, 0.25f * (float32)sfo);
+					const float32 scale = gain / (float32)math::NkSqrt(energy);
 					for (int32 i = 0; i < size; ++i)
 						spec[i] *= scale;
 				}

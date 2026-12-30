@@ -27,7 +27,7 @@ namespace nkentseu {
 			// --- Lecteur de bits MSB-first (vpx_read_bit_buffer) pour l'en-tête ---
 			// non compressé. L'en-tête compressé (briques suivantes) utilisera le
 			// bool decoder VP8/VP9 (identique à NkVp8BoolDecoder).
-			struct BitReader {
+			struct NkBitReader {
 					const uint8 *data = nullptr;
 					usize size = 0;
 					usize bitPos = 0;
@@ -69,12 +69,12 @@ namespace nkentseu {
 			}
 
 			// width_minus_1/height_minus_1 sur 16 bits (vp9_read_frame_size).
-			void ReadFrameSize(BitReader &rb, int32 &w, int32 &h) {
+			void ReadFrameSize(NkBitReader &rb, int32 &w, int32 &h) {
 				w = rb.Literal(16) + 1;
 				h = rb.Literal(16) + 1;
 			}
 
-			void ReadRenderSize(BitReader &rb, NkVp9FrameHeader &hdr) {
+			void ReadRenderSize(NkBitReader &rb, NkVp9FrameHeader &hdr) {
 				hdr.renderWidth = hdr.width;
 				hdr.renderHeight = hdr.height;
 				if (rb.Bit())
@@ -82,7 +82,7 @@ namespace nkentseu {
 			}
 
 			// frame_sync_code = 0x49 0x83 0x42 (§6.2.2).
-			bool ReadSyncCode(BitReader &rb) {
+			bool ReadSyncCode(NkBitReader &rb) {
 				const int32 a = rb.Literal(8);
 				const int32 b = rb.Literal(8);
 				const int32 c = rb.Literal(8);
@@ -90,7 +90,7 @@ namespace nkentseu {
 			}
 
 			// color_config (§6.2.3, read_bitdepth_colorspace_sampling).
-			bool ReadColorConfig(BitReader &rb, NkVp9FrameHeader &hdr) {
+			bool ReadColorConfig(NkBitReader &rb, NkVp9FrameHeader &hdr) {
 				if (hdr.profile >= 2)
 					hdr.bitDepth = rb.Bit() ? 12 : 10;
 				else
@@ -131,7 +131,7 @@ namespace nkentseu {
 			// viennent d'être (re)lues cette trame ; DecodeKeyFrame/DecodeInterFrame
 			// restaurent les entrées non mises à jour depuis NkVp9EntropyState juste après
 			// l'appel (SyncLoopFilterDeltas), même mécanisme que SyncSegmentFeatures.
-			void ReadLoopFilter(BitReader &rb, NkVp9FrameHeader &hdr) {
+			void ReadLoopFilter(NkBitReader &rb, NkVp9FrameHeader &hdr) {
 				hdr.lfLevel = rb.Literal(6);
 				hdr.lfSharpness = rb.Literal(3);
 				hdr.lfDeltaEnabled = rb.Bit() != 0;
@@ -152,12 +152,12 @@ namespace nkentseu {
 			}
 
 			// read_delta_q : flag + littéral signé 4 bits.
-			int32 ReadDeltaQ(BitReader &rb) {
+			int32 ReadDeltaQ(NkBitReader &rb) {
 				return rb.Bit() ? rb.SignedLiteral(4) : 0;
 			}
 
 			// setup_quantization (§6.2.9).
-			void ReadQuantization(BitReader &rb, NkVp9FrameHeader &hdr) {
+			void ReadQuantization(NkBitReader &rb, NkVp9FrameHeader &hdr) {
 				hdr.baseQIdx = rb.Literal(8);
 				hdr.deltaQYDc = ReadDeltaQ(rb);
 				hdr.deltaQUvDc = ReadDeltaQ(rb);
@@ -168,7 +168,7 @@ namespace nkentseu {
 			// setup_segmentation (§6.2.10). Bornes/signe par feature :
 			// ALT_Q max 255 signé, ALT_LF max 63 signé, REF_FRAME max 3 non signé,
 			// SKIP max 0 non signé (0 bit de donnée).
-			void ReadSegmentation(BitReader &rb, NkVp9FrameHeader &hdr) {
+			void ReadSegmentation(NkBitReader &rb, NkVp9FrameHeader &hdr) {
 				static const int32 kFeatureMax[4] = {255, 63, 3, 0};
 				static const bool kFeatureSigned[4] = {true, true, false, false};
 				hdr.segEnabled = rb.Bit() != 0;
@@ -202,7 +202,7 @@ namespace nkentseu {
 			}
 
 			// setup_tile_info (§6.2.11) : bornes dérivées de la largeur en superblocs 64.
-			void ReadTileInfo(BitReader &rb, NkVp9FrameHeader &hdr) {
+			void ReadTileInfo(NkBitReader &rb, NkVp9FrameHeader &hdr) {
 				const int32 miCols = (hdr.width + 7) >> 3;
 				const int32 sb64Cols = ((miCols + 7) & ~7) >> 3;
 				int32 minLog2 = 0;
@@ -323,7 +323,7 @@ namespace nkentseu {
 		bool NkVp9Decoder::ParseUncompressedHeader(const uint8 *data, usize size, NkVp9FrameHeader &out, int32 refW,
 												   int32 refH) {
 			out = NkVp9FrameHeader{};
-			BitReader rb;
+			NkBitReader rb;
 			rb.data = data;
 			rb.size = size;
 
@@ -926,7 +926,7 @@ namespace nkentseu {
 				if (hdr.frameType != NK_Vp9FrameType_Key_Frame && !hdr.intraOnly)
 					return false; // intra seulement (l'inter = briques suivantes)
 
-				FrameParseState st;
+				NkFrameParseState st;
 				st.hdr = &hdr;
 				st.fc = &fc;
 				st.miCols = (hdr.width + 7) >> 3;
@@ -980,7 +980,7 @@ namespace nkentseu {
 				}
 
 				const int32 miAligned = st.sbCols * kMiBlockSize;
-				st.mi = (MiCell *)memory::NkAlloc((size_t)st.miRows * (size_t)st.miCols * sizeof(MiCell));
+				st.mi = (NkMiCell *)memory::NkAlloc((size_t)st.miRows * (size_t)st.miCols * sizeof(NkMiCell));
 				st.aboveSegCtx = (uint8 *)memory::NkAlloc((size_t)miAligned);
 				st.currentSegMap = (uint8 *)memory::NkAlloc((size_t)st.miRows * (size_t)st.miCols);
 				for (int32 p = 0; p < 3; ++p)
@@ -995,7 +995,7 @@ namespace nkentseu {
 					return false;
 				}
 				for (int32 i = 0; i < st.miRows * st.miCols; ++i) {
-					st.mi[i] = MiCell{};
+					st.mi[i] = NkMiCell{};
 					st.currentSegMap[i] = 0;
 				}
 				for (int32 i = 0; i < miAligned; ++i)
@@ -1089,7 +1089,7 @@ namespace nkentseu {
 
 			// Regroupe l'état inter préparé par DecodeInterFrame (refs + probas dérivées)
 			// avant l'appel au corps commun de parcours des tiles.
-			struct InterFrameCtx {
+			struct NkInterFrameCtx {
 					const uint8 *refPlanes[3][3] = {{nullptr}};
 					int32 refStride[3][3] = {{0}};
 					int32 signBias[4] = {0, 0, 0, 0};
@@ -1106,7 +1106,7 @@ namespace nkentseu {
 			// consommation, pas encore utilisé par un harnais dédié mais réutilisable).
 			bool ParseOrDecodeInterContent(const uint8 *tileData, usize tileSize, const NkVp9FrameHeader &hdr,
 										   const NkVp9FrameContext &fc, const NkVp9CompressedHeader &chdr,
-										   const InterFrameCtx &ictx, NkVp9Decoder::NkTileParseStats &stats,
+										   const NkInterFrameCtx &ictx, NkVp9Decoder::NkTileParseStats &stats,
 										   NkVp9Image *img, bool applyLoopFilter = true,
 										   NkVp9FrameCounts *counts = nullptr,
 										   NkVector<NkVp9MvRef> *outMvGrid = nullptr, const uint8 *lastSegMap = nullptr,
@@ -1117,7 +1117,7 @@ namespace nkentseu {
 				if (hdr.frameType == NK_Vp9FrameType_Key_Frame || hdr.intraOnly)
 					return false; // trames clés/intra-only = ParseOrDecodeKeyContent
 
-				FrameParseState st;
+				NkFrameParseState st;
 				st.hdr = &hdr;
 				st.fc = &fc;
 				st.miCols = (hdr.width + 7) >> 3;
@@ -1179,7 +1179,7 @@ namespace nkentseu {
 				}
 
 				const int32 miAligned = st.sbCols * kMiBlockSize;
-				st.mi = (MiCell *)memory::NkAlloc((size_t)st.miRows * (size_t)st.miCols * sizeof(MiCell));
+				st.mi = (NkMiCell *)memory::NkAlloc((size_t)st.miRows * (size_t)st.miCols * sizeof(NkMiCell));
 				st.aboveSegCtx = (uint8 *)memory::NkAlloc((size_t)miAligned);
 				st.currentSegMap = (uint8 *)memory::NkAlloc((size_t)st.miRows * (size_t)st.miCols);
 				for (int32 p = 0; p < 3; ++p)
@@ -1194,7 +1194,7 @@ namespace nkentseu {
 					return false;
 				}
 				for (int32 i = 0; i < st.miRows * st.miCols; ++i) {
-					st.mi[i] = MiCell{};
+					st.mi[i] = NkMiCell{};
 					st.currentSegMap[i] = 0;
 				}
 				for (int32 i = 0; i < miAligned; ++i)
@@ -1444,7 +1444,7 @@ namespace nkentseu {
 
 			// Bordures étendues des 3 références (LAST/GOLDEN/ALTREF).
 			NkVp9RefBuffer bufs[3];
-			InterFrameCtx ictx;
+			NkInterFrameCtx ictx;
 			for (int32 i = 0; i < 3; ++i) {
 				if (refImages[i] == nullptr || refImages[i]->width != hdr.width || refImages[i]->height != hdr.height)
 					return false; // référence manquante ou de taille différente (non géré)

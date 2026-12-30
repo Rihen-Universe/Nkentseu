@@ -154,11 +154,11 @@ namespace nkentseu {
 				 * @brief Aller-retour H.264 : NkH264Encoder écrit des mp4 à plusieurs tranches (aplat rouge plein
 				 *        cadre, carré rouge sur fond sombre, carré qui bouge ; gop 1 puis 30), le lecteur les relit et
 				 *        chaque critère est vérifié (10/12/2026).
-				 * @param dossier Où écrire les mp4, gardés pour un témoin externe ; nul vaut le dossier courant.
+				 * @param folder Où écrire les mp4, gardés pour un témoin externe ; nul vaut le dossier courant.
 				 * @param rapport Reçoit une ligne par critère, marquée [ OK ] ou [ECHEC].
 				 * @return Le nombre de critères en échec ; 0 si tout est vert.
 				 */
-				static int32 SelfTestH264(const char *dossier, NkString &rapport);
+				static int32 SelfTestH264(const char *folder, NkString &rapport);
 
 				/**
 				 * @fn SelfTestColors
@@ -166,11 +166,11 @@ namespace nkentseu {
 				 * BT.709 pleine plage ; couleurs_bt709_h264.mp4, BT.709 plage limitée) et vérifie la matrice et la
 				 * plage lues, le nombre d'images, et le centre des 8 cases à 8 niveaux près (14/12/2026, unkeny-video,
 				 * V1).
-				 * @param dossier Le dossier des deux mires ; leur origine est écrite dans NkVideoReader.cpp.
+				 * @param folder Le dossier des deux mires ; leur origine est écrite dans NkVideoReader.cpp.
 				 * @param rapport Reçoit une ligne par critère, marquée [ OK ] ou [ECHEC].
 				 * @return Le nombre de critères en échec ; 0 si tout est vert.
 				 */
-				static int32 SelfTestColors(const char *dossier, NkString &rapport);
+				static int32 SelfTestColors(const char *folder, NkString &rapport);
 
 				// (14/12/2026, unkeny-video, V1) Contre-épreuves du banc des couleurs : 0 aucune ; 1 « video-bt601 »
 				// (la matrice du flux est ignorée : BT.601) ; 2 « video-plage-ignoree » (la plage du flux est

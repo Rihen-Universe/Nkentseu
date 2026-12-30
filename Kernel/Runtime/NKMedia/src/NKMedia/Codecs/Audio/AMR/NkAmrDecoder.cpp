@@ -113,33 +113,33 @@ namespace nkentseu {
 		void NkAmrDecoder::Init() {
 			InitInterpFilters();
 			for (int32 i = 0; i < kExcHistory + kFrameSamples; ++i)
-				mExc[i] = 0.0;
+				Exc[i] = 0.0;
 			for (int32 i = 0; i < kLpcOrder; ++i) {
-				mLspOld[i] = (float64)kLspInit[i] / 32768.0;
-				mPastR[i] = 0.0;
-				mPastR2[i] = 0.0;
-				mLspAvg[i] = (float64)kLspInit[i] / 32768.0;
-				mSynMem[i] = 0.0;
-				mPfResMem[i] = 0.0;
-				mPfSynMem[i] = 0.0;
+				LspOld[i] = (float64)kLspInit[i] / 32768.0;
+				PastR[i] = 0.0;
+				PastR2[i] = 0.0;
+				LspAvg[i] = (float64)kLspInit[i] / 32768.0;
+				SynMem[i] = 0.0;
+				PfResMem[i] = 0.0;
+				PfSynMem[i] = 0.0;
 			}
 			for (int32 i = 0; i < 4; ++i)
-				mEnerHist[i] = -14.0; // état de repos du prédicteur (silence)
-			mPrevGp = 0.0;
-			mPrevOddGp = 0.0;
-			mPrevGc = 0.0;
+				EnerHist[i] = -14.0; // état de repos du prédicteur (silence)
+			PrevGp = 0.0;
+			PrevOddGp = 0.0;
+			PrevGc = 0.0;
 			for (int32 i = 0; i < 5; ++i) {
-				mGpHist[i] = 0.0;
-				mGcHist[i] = 0.0;
+				GpHist[i] = 0.0;
+				GcHist[i] = 0.0;
 			}
-			mPrevImpNr = 2;
-			mDiffCount = 0;
-			mNoSmoothHangover = 0;
-			mPrevT1 = 40;
-			mPfTiltMem = 0.0;
-			mPfAgcGain = 1.0;
-			mHpX[0] = mHpX[1] = 0.0;
-			mHpY[0] = mHpY[1] = 0.0;
+			PrevImpNr = 2;
+			DiffCount = 0;
+			NoSmoothHangover = 0;
+			PrevT1 = 40;
+			PfTiltMem = 0.0;
+			PfAgcGain = 1.0;
+			HpX[0] = HpX[1] = 0.0;
+			HpY[0] = HpY[1] = 0.0;
 		}
 
 		int32 NkAmrDecoder::PayloadBytes(int32 ft) {
@@ -194,14 +194,14 @@ namespace nkentseu {
 						r2b = -r2b;
 					}
 					const int32 j = sm * 2;
-					const float64 pa = 0.65 * mPastR2[j];
-					const float64 pb = 0.65 * mPastR2[j + 1];
+					const float64 pa = 0.65 * PastR2[j];
+					const float64 pb = 0.65 * PastR2[j + 1];
 					f1[j] = (float64)kMeanLsf5[j] + pa + r1a;
 					f1[j + 1] = (float64)kMeanLsf5[j + 1] + pb + r1b;
 					f2[j] = (float64)kMeanLsf5[j] + pa + r2a;
 					f2[j + 1] = (float64)kMeanLsf5[j + 1] + pb + r2b;
-					mPastR2[j] = r2a;
-					mPastR2[j + 1] = r2b;
+					PastR2[j] = r2a;
+					PastR2[j + 1] = r2b;
 				}
 				ReorderLsf(f1);
 				ReorderLsf(f2);
@@ -210,11 +210,11 @@ namespace nkentseu {
 				// Interpolation eq. (27) : sous-trames 2 et 4 = jeux décodés,
 				// 1 et 3 = moyennes.
 				for (int32 i = 0; i < kLpcOrder; ++i) {
-					lspSub[0][i] = 0.5 * (mLspOld[i] + lspMid[i]);
+					lspSub[0][i] = 0.5 * (LspOld[i] + lspMid[i]);
 					lspSub[1][i] = lspMid[i];
 					lspSub[2][i] = 0.5 * (lspMid[i] + lspNew[i]);
 					lspSub[3][i] = lspNew[i];
-					mLspOld[i] = lspNew[i];
+					LspOld[i] = lspNew[i];
 				}
 			} else {
 				// Split-VQ 3+3+4 (TS 26.090 §5.2.5 autres modes) ;
@@ -239,19 +239,19 @@ namespace nkentseu {
 				r[9] = d3[3];
 				float64 f[10];
 				for (int32 j = 0; j < 10; ++j) {
-					const float64 p = ((float64)kPredFac3[j] / 32768.0) * mPastR[j];
+					const float64 p = ((float64)kPredFac3[j] / 32768.0) * PastR[j];
 					f[j] = (float64)kMeanLsf3[j] + p + r[j];
-					mPastR[j] = r[j];
+					PastR[j] = r[j];
 				}
 				ReorderLsf(f);
 				LsfToLsp(f, lspNew);
 				// Interpolation eq. (28).
 				for (int32 i = 0; i < kLpcOrder; ++i) {
-					lspSub[0][i] = 0.75 * mLspOld[i] + 0.25 * lspNew[i];
-					lspSub[1][i] = 0.5 * mLspOld[i] + 0.5 * lspNew[i];
-					lspSub[2][i] = 0.25 * mLspOld[i] + 0.75 * lspNew[i];
+					lspSub[0][i] = 0.75 * LspOld[i] + 0.25 * lspNew[i];
+					lspSub[1][i] = 0.5 * LspOld[i] + 0.5 * lspNew[i];
+					lspSub[2][i] = 0.25 * LspOld[i] + 0.75 * lspNew[i];
 					lspSub[3][i] = lspNew[i];
-					mLspOld[i] = lspNew[i];
+					LspOld[i] = lspNew[i];
 				}
 			}
 		}
@@ -324,7 +324,7 @@ namespace nkentseu {
 				} else {
 					// 6 bits relatifs : fenêtre [T1-5 3/6, T1+4 3/6] pas 1/6,
 					// recalée dans [18, 143].
-					int32 tmin = mPrevT1 - 5;
+					int32 tmin = PrevT1 - 5;
 					if (tmin < 18)
 						tmin = 18;
 					if (tmin > 134)
@@ -339,7 +339,7 @@ namespace nkentseu {
 						lagOut = (float64)(index - 112); // [85, 143]
 				} else {
 					// 4 bits relatifs au sous-trame précédent.
-					int32 t1 = mPrevT1;
+					int32 t1 = PrevT1;
 					if (t1 < 25)
 						t1 = 25; // fenêtre entière [T1-5, T1+4] dans [20, 143]
 					if (t1 > 139)
@@ -354,7 +354,7 @@ namespace nkentseu {
 					lagOut = (float64)(index - 112);
 			} else if (mode == NK_AmrMode_MR795) {
 				// 6 bits relatifs : [T1-10 2/3, T1+9 2/3] pas 1/3.
-				int32 tmin = mPrevT1 - 10;
+				int32 tmin = PrevT1 - 10;
 				if (tmin < 20)
 					tmin = 20;
 				if (tmin > 124)
@@ -362,7 +362,7 @@ namespace nkentseu {
 				lagOut = (float64)tmin - 2.0 / 3.0 + (float64)index / 3.0;
 			} else if (mode == NK_AmrMode_MR74 || mode == NK_AmrMode_MR102) {
 				// 5 bits relatifs : [T1-5 2/3, T1+4 2/3] pas 1/3.
-				int32 tmin = mPrevT1 - 5;
+				int32 tmin = PrevT1 - 5;
 				if (tmin < 20)
 					tmin = 20;
 				if (tmin > 134)
@@ -370,7 +370,7 @@ namespace nkentseu {
 				lagOut = (float64)tmin - 2.0 / 3.0 + (float64)index / 3.0;
 			} else {
 				// MR67 / MR59 : 4 bits relatifs (entiers + fractions).
-				int32 t1 = mPrevT1;
+				int32 t1 = PrevT1;
 				if (t1 < 25)
 					t1 = 25;
 				if (t1 > 139)
@@ -385,13 +385,13 @@ namespace nkentseu {
 			// Mise à jour de T1 : sous-trames impairs (1er/3e) pour la plupart
 			// des modes ; chaque sous-trame pour 4.75/5.15.
 			if (mode == NK_AmrMode_MR475 || mode == NK_AmrMode_MR515 || odd)
-				mPrevT1 = t0Out;
+				PrevT1 = t0Out;
 		}
 
 		// v(n) par interpolation de l'excitation passée (TS 26.090 eq. 40),
 		// écrit EN PLACE dans mExc (répétition de pitch pour lag < 40).
 		void NkAmrDecoder::BuildAdaptiveVector(float64 lag, float64 *v) {
-			float64 *cur = mExc + kExcHistory; // début du sous-trame courant (déjà décalé)
+			float64 *cur = Exc + kExcHistory; // début du sous-trame courant (déjà décalé)
 			// L'appelant fournit un lag quantifié en sixièmes (12.2) ou en
 			// tiers (autres modes). L'eq. (40) échantillonne u au retard
 			// k - t/6 (noyau symétrique autour de k - t/6) : on convertit
@@ -586,27 +586,27 @@ namespace nkentseu {
 			for (int32 n = 0; n < kSubframeSamples; ++n) {
 				float64 r = syn[n];
 				for (int32 i = 1; i <= 10; ++i) {
-					const float64 past = (n - i >= 0) ? syn[n - i] : mPfResMem[10 + (n - i)];
+					const float64 past = (n - i >= 0) ? syn[n - i] : PfResMem[10 + (n - i)];
 					r += an[i] * past;
 				}
 				float64 v = r;
 				for (int32 i = 1; i <= 10; ++i) {
-					const float64 past = (n - i >= 0) ? x[n - i] : mPfSynMem[10 + (n - i)];
+					const float64 past = (n - i >= 0) ? x[n - i] : PfSynMem[10 + (n - i)];
 					v -= ad[i] * past;
 				}
 				x[n] = v;
 			}
 			float64 y[kSubframeSamples];
 			for (int32 n = 0; n < kSubframeSamples; ++n) {
-				const float64 prev = (n == 0) ? mPfTiltMem : x[n - 1];
+				const float64 prev = (n == 0) ? PfTiltMem : x[n - 1];
 				y[n] = x[n] - mu * prev;
 			}
 			// Mémoires.
 			for (int32 i = 0; i < 10; ++i) {
-				mPfResMem[i] = syn[kSubframeSamples - 10 + i];
-				mPfSynMem[i] = x[kSubframeSamples - 10 + i];
+				PfResMem[i] = syn[kSubframeSamples - 10 + i];
+				PfSynMem[i] = x[kSubframeSamples - 10 + i];
 			}
-			mPfTiltMem = x[kSubframeSamples - 1];
+			PfTiltMem = x[kSubframeSamples - 1];
 			// AGC (eq. 83-85) : facteur α = 0.9, échantillon par échantillon.
 			float64 eIn = 0.0, eOut = 0.0;
 			for (int32 n = 0; n < kSubframeSamples; ++n) {
@@ -615,8 +615,8 @@ namespace nkentseu {
 			}
 			const float64 gsc = (eOut > 0.0) ? math::NkSqrt(eIn / eOut) : 1.0;
 			for (int32 n = 0; n < kSubframeSamples; ++n) {
-				mPfAgcGain = 0.9 * mPfAgcGain + 0.1 * gsc;
-				out[n] = y[n] * mPfAgcGain;
+				PfAgcGain = 0.9 * PfAgcGain + 0.1 * gsc;
+				out[n] = y[n] * PfAgcGain;
 			}
 		}
 
@@ -797,7 +797,7 @@ namespace nkentseu {
 									 mode == NK_AmrMode_MR515 || mode == NK_AmrMode_MR475);
 			if (smoothMode)
 				for (int32 i = 0; i < kLpcOrder; ++i)
-					mLspAvg[i] = 0.84 * mLspAvg[i] + 0.16 * mLspOld[i];
+					LspAvg[i] = 0.84 * LspAvg[i] + 0.16 * LspOld[i];
 
 			// --- Boucle sous-trames. ---
 			float64 speech[kFrameSamples];
@@ -817,11 +817,11 @@ namespace nkentseu {
 				// Renforcement du pitch (§6.1-2) : c(n) += β c(n-T).
 				float64 beta;
 				if (mode == NK_AmrMode_MR122)
-					beta = mPrevGp; // remplacé ci-dessous par ĝp courant
+					beta = PrevGp; // remplacé ci-dessous par ĝp courant
 				else if (mode == NK_AmrMode_MR475)
-					beta = mPrevOddGp;
+					beta = PrevOddGp;
 				else
-					beta = mPrevGp;
+					beta = PrevGp;
 				// --- Gains. ---
 				// (Pour 12.2 : ĝp courant est disponible avant le codebook fixe
 				// — table 9a — et sert au sharpening, borné [0,1].)
@@ -858,49 +858,49 @@ namespace nkentseu {
 					for (int32 n = t0; n < kSubframeSamples; ++n)
 						c[n] += beta * c[n - t0];
 				const float64 eI = 10.0 * math::NkLog10(ec / 40.0 + 1e-12);
-				const float64 eTil = kPredB[0] * mEnerHist[0] + kPredB[1] * mEnerHist[1] + kPredB[2] * mEnerHist[2] +
-									 kPredB[3] * mEnerHist[3];
+				const float64 eTil = kPredB[0] * EnerHist[0] + kPredB[1] * EnerHist[1] + kPredB[2] * EnerHist[2] +
+									 kPredB[3] * EnerHist[3];
 				const float64 gc0 = math::NkPow(10.0, 0.05 * (eTil + kMeanEnergy[mode] - eI));
 				float64 gc = gamma * gc0;
 				// Mise à jour du prédicteur : R(n) = 20 log10(γgc) (eq. 58).
-				mEnerHist[3] = mEnerHist[2];
-				mEnerHist[2] = mEnerHist[1];
-				mEnerHist[1] = mEnerHist[0];
-				mEnerHist[0] = 20.0 * math::NkLog10(gamma + 1e-12);
+				EnerHist[3] = EnerHist[2];
+				EnerHist[2] = EnerHist[1];
+				EnerHist[1] = EnerHist[0];
+				EnerHist[0] = 20.0 * math::NkLog10(gamma + 1e-12);
 				// Historique des gains.
 				for (int32 i = 4; i > 0; --i) {
-					mGpHist[i] = mGpHist[i - 1];
-					mGcHist[i] = mGcHist[i - 1];
+					GpHist[i] = GpHist[i - 1];
+					GcHist[i] = GcHist[i - 1];
 				}
-				mGpHist[0] = gp;
-				mGcHist[0] = gc;
+				GpHist[0] = gp;
+				GcHist[0] = gc;
 				// --- Lissage du gain fixe (eq. 70-74, modes 10.2/6.7/5.9/5.15/4.75). ---
 				float64 gcUsed = gc;
 				if (smoothMode) {
 					float64 diff = 0.0;
 					for (int32 i = 0; i < kLpcOrder; ++i) {
-						const float64 d = lspSub[k][i] - mLspAvg[i];
-						const float64 den = (mLspAvg[i] > 0.0) ? mLspAvg[i] : -mLspAvg[i];
+						const float64 d = lspSub[k][i] - LspAvg[i];
+						const float64 den = (LspAvg[i] > 0.0) ? LspAvg[i] : -LspAvg[i];
 						diff += ((d > 0.0) ? d : -d) / (den + 1e-9);
 					}
 					if (diff > 0.65)
-						++mDiffCount;
+						++DiffCount;
 					else
-						mDiffCount = 0;
-					if (mDiffCount >= 40) // 10 trames consécutives
-						mNoSmoothHangover = 40;
+						DiffCount = 0;
+					if (DiffCount >= 40) // 10 trames consécutives
+						NoSmoothHangover = 40;
 					float64 km = (diff - 0.4) / 0.25;
 					if (km < 0.0)
 						km = 0.0;
 					if (km > 1.0)
 						km = 1.0;
-					if (mNoSmoothHangover > 0) {
+					if (NoSmoothHangover > 0) {
 						km = 1.0;
-						--mNoSmoothHangover;
+						--NoSmoothHangover;
 					}
 					float64 gAvg = 0.0;
 					for (int32 i = 0; i < 5; ++i)
-						gAvg += mGcHist[i];
+						gAvg += GcHist[i];
 					gAvg *= 0.2;
 					gcUsed = gc * km + gAvg * (1.0 - km);
 				}
@@ -909,16 +909,16 @@ namespace nkentseu {
 									   mode == NK_AmrMode_MR515 || mode == NK_AmrMode_MR475);
 				if (dispMode) {
 					int32 impNr = (gp < 0.6) ? 0 : (gp < 0.9) ? 1 : 2;
-					const bool onset = (gc > 2.0 * mPrevGc);
+					const bool onset = (gc > 2.0 * PrevGc);
 					if (!onset && impNr == 0) {
-						if (Median5(mGpHist) >= 0.6)
+						if (Median5(GpHist) >= 0.6)
 							impNr = 1;
 					}
-					if (!onset && impNr > mPrevImpNr + 1)
-						impNr = mPrevImpNr + 1;
+					if (!onset && impNr > PrevImpNr + 1)
+						impNr = PrevImpNr + 1;
 					if (onset && impNr < 2)
 						++impNr;
-					mPrevImpNr = impNr;
+					PrevImpNr = impNr;
 					if (impNr < 2) {
 						const nk_int16 *imp;
 						if (mode == NK_AmrMode_MR795)
@@ -940,9 +940,9 @@ namespace nkentseu {
 							c[n] = cd[n];
 					}
 				}
-				mPrevGc = gc;
+				PrevGc = gc;
 				// --- Excitation u(n) = ĝp v(n) + ĝc c(n) (eq. 75). ---
-				float64 *cur = mExc + kExcHistory;
+				float64 *cur = Exc + kExcHistory;
 				float64 u[kSubframeSamples];
 				for (int32 n = 0; n < kSubframeSamples; ++n) {
 					u[n] = gp * v[n] + gcUsed * c[n];
@@ -973,22 +973,22 @@ namespace nkentseu {
 				for (int32 n = 0; n < kSubframeSamples; ++n) {
 					float64 sAcc = ue[n];
 					for (int32 i = 1; i <= 10; ++i) {
-						const float64 past = (n - i >= 0) ? syn[n - i] : mSynMem[10 + (n - i)];
+						const float64 past = (n - i >= 0) ? syn[n - i] : SynMem[10 + (n - i)];
 						sAcc -= a[i] * past;
 					}
 					syn[n] = sAcc;
 				}
 				for (int32 i = 0; i < 10; ++i)
-					mSynMem[i] = syn[kSubframeSamples - 10 + i];
+					SynMem[i] = syn[kSubframeSamples - 10 + i];
 				// --- Post-filtre. ---
 				Postfilter(mode, a, syn, speech + k * kSubframeSamples);
 				// États inter-sous-trames.
 				if (k == 0 || k == 2)
-					mPrevOddGp = gp;
-				mPrevGp = gp;
+					PrevOddGp = gp;
+				PrevGp = gp;
 				// Décale l'excitation : le sous-trame décodé rejoint l'historique.
 				for (int32 i = 0; i < kExcHistory; ++i)
-					mExc[i] = mExc[i + kSubframeSamples];
+					Exc[i] = Exc[i + kSubframeSamples];
 			}
 
 			// --- Passe-haut 60 Hz (eq. 87). ---
@@ -997,12 +997,12 @@ namespace nkentseu {
 			// pleine échelle) — vérifié par rapport RMS 2.00 contre référence.
 			for (int32 n = 0; n < kFrameSamples; ++n) {
 				const float64 xn = speech[n];
-				const float64 yn = 0.939819335 * xn - 1.879638672 * mHpX[0] + 0.939819335 * mHpX[1] +
-								   1.933105469 * mHpY[0] - 0.935913085 * mHpY[1];
-				mHpX[1] = mHpX[0];
-				mHpX[0] = xn;
-				mHpY[1] = mHpY[0];
-				mHpY[0] = yn;
+				const float64 yn = 0.939819335 * xn - 1.879638672 * HpX[0] + 0.939819335 * HpX[1] +
+								   1.933105469 * HpY[0] - 0.935913085 * HpY[1];
+				HpX[1] = HpX[0];
+				HpX[0] = xn;
+				HpY[1] = HpY[0];
+				HpY[0] = yn;
 				float64 o = yn;
 				if (o > 32767.0)
 					o = 32767.0;
@@ -1023,22 +1023,22 @@ namespace nkentseu {
 			for (int32 i = 0; i < 6; ++i)
 				if (data[i] != kMagic[i])
 					return false;
-			mData = data;
-			mSize = size;
-			mPos = 6;
+			Data = data;
+			Size = size;
+			Pos = 6;
 			return true;
 		}
 
 		bool NkAmrFileReader::NextFrame(int32 &ft, const nk_uint8 *&payload) {
-			if (mPos >= mSize)
+			if (Pos >= Size)
 				return false;
-			const nk_uint8 header = mData[mPos];
+			const nk_uint8 header = Data[Pos];
 			ft = (header >> 3) & 0xF;
 			const int32 bytes = NkAmrDecoder::PayloadBytes(ft);
-			if (bytes < 0 || mPos + 1 + (uint64)bytes > mSize)
+			if (bytes < 0 || Pos + 1 + (uint64)bytes > Size)
 				return false;
-			payload = mData + mPos + 1;
-			mPos += 1 + (uint64)bytes;
+			payload = Data + Pos + 1;
+			Pos += 1 + (uint64)bytes;
 			return true;
 		}
 

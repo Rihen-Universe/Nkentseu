@@ -24,6 +24,11 @@ de glyphes du PDF) sont découpés en morceaux `.inl` qui portent le nom du fich
 `NkAv1DecoderSyntax.inl`). Chaque morceau est inclus à sa place dans le `.cpp` d'origine, ne se compile pas seul et
 ne s'inclut nulle part ailleurs.
 
+**Sans bibliothèque standard.** Aucun fichier du module n'inclut `<cmath>`, `<cstring>`, `<cstdio>`, `<cstdlib>` ni
+`<new>` : les calculs passent par `NKMath`, la mémoire par `NKMemory`, les fichiers par `NKFileSystem`, les variables
+d'environnement par `NKPlatform`. Les types au niveau d'un espace de noms portent le préfixe `Nk`
+(`NkMediaZipEntry`, `NkCrawlRules`, `NkDiagArchive`...) ; les anciens noms sont dans le guide de migration du site.
+
 **Dépendances.** `NKCore`, `NKPlatform`, `NKMemory`, `NKContainers`, `NKMath`, `NKLogger`, `NKStream`,
 `NKFileSystem`, `NKImage`, `NKFont`, `NKThreading` et `NKTime`, déclarées dans `NKMedia.jenga` par
 `nkentseudependson`. Construction par Jenga, depuis la racine du dépôt (`jenga build`).

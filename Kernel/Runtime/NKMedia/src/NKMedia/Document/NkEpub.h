@@ -19,22 +19,24 @@
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKContainers/String/NkString.h"
 #include "NKCore/NkTypes.h"
+#include "NKCore/Text/NkNumberToText.h" // numtext::NkCStrLen
+#include "NKFileSystem/NkFile.h"		// NkFile::ReadAllBytes
 #include "NKImage/Core/NkImage.h"
+#include "NKMemory/NKMemory.h" // memory::NkAlloc, NkFree, NkCompare
 
-#include <cstdio>
-#include <cstdlib>
-#include <cstring>
+// (30/12/2026) <cstdio>, <cstdlib> et <cstring> retirés : la lecture du fichier passe par NkFile, la mémoire par
+// NKMemory, la longueur d'une chaîne par NkCStrLen.
 
 namespace nkentseu {
 	namespace media {
 
 		/**
-		 * @struct ZipEntry
+		 * @struct NkMediaZipEntry
 		 * @brief Une entrée du catalogue central d'un ZIP : nom, méthode (0 stocké, 8 DEFLATE), position de l'en-tête
 		 *        local, tailles compressée et décompressée.
 		 * @ingroup MediaModule
 		 */
-		struct ZipEntry {
+		struct NkMediaZipEntry {
 				NkString name;
 				uint32 method = 0; // 0 = stocké tel quel, 8 = deflate
 				uint64 offsetLocal = 0;
@@ -79,7 +81,7 @@ namespace nkentseu {
 		 *         l'archive, ou si aucune entrée n'est lue ; vrai sinon.
 		 * @note Les archives ZIP64 ne sont pas reconnues.
 		 */
-		inline bool ReadZipCatalog(const uint8 *zip, nk_size size, NkVector<ZipEntry> &out) {
+		inline bool ReadZipCatalog(const uint8 *zip, nk_size size, NkVector<NkMediaZipEntry> &out) {
 			out.Clear();
 			if (size < 22)
 				return false;
@@ -105,7 +107,7 @@ namespace nkentseu {
 			for (uint16 e = 0; e < entryCount; ++e) {
 				if (p + 46 > size || Read32(zip + p) != 0x02014b50u)
 					break;
-				ZipEntry z;
+				NkMediaZipEntry z;
 				z.method = Read16(zip + p + 10);
 				z.compressedSize = Read32(zip + p + 20);
 				z.uncompressedSize = Read32(zip + p + 24);
@@ -133,7 +135,7 @@ namespace nkentseu {
 		 * @note Quand la taille décompressée annoncée vaut 0 (donnée seulement après les données), la place prévue est
 		 *       20 fois la taille compressée plus 64 Kio.
 		 */
-		inline NkString ExtractEntry(const uint8 *zip, nk_size size, const ZipEntry &z) {
+		inline NkString ExtractEntry(const uint8 *zip, nk_size size, const NkMediaZipEntry &z) {
 			NkString out;
 			if (z.offsetLocal + 30 > size || Read32(zip + z.offsetLocal) != 0x04034b50u)
 				return out;
@@ -157,14 +159,14 @@ namespace nkentseu {
 			nk_size cap = (nk_size)z.uncompressedSize;
 			if (cap == 0)
 				cap = (nk_size)z.compressedSize * 20 + (1u << 16);
-			uint8 *buf = (uint8 *)malloc(cap);
+			uint8 *buf = (uint8 *)memory::NkAlloc(cap);
 			if (!buf)
 				return out;
 			usize written = 0;
 			const bool ok = NkDeflate::DecompressRaw(zip + start, (usize)z.compressedSize, buf, (usize)cap, written);
 			if (ok && written > 0)
 				out.Append((const char *)buf, (nk_size)written);
-			free(buf);
+			memory::NkFree(buf);
 			return out;
 		}
 
@@ -184,10 +186,11 @@ namespace nkentseu {
 		 * @param p Le texte à comparer.
 		 * @param remaining Le nombre d'octets lisibles à partir de p.
 		 * @param word Le préfixe cherché, en minuscules, terminé par un zéro.
-		 * @return Vrai si les strlen(mot) premiers octets de p, ramenés en minuscules, valent mot ; faux sinon.
+		 * @return Vrai si les premiers octets de p (autant que la longueur de word), ramenés en minuscules, valent
+		 *         word ; faux sinon.
 		 */
 		inline bool SameWord(const char *p, nk_size remaining, const char *word) {
-			const nk_size n = strlen(word);
+			const nk_size n = numtext::NkCStrLen(word);
 			if (remaining < n)
 				return false;
 			for (nk_size i = 0; i < n; ++i) {
@@ -279,8 +282,8 @@ namespace nkentseu {
 
 					bool replaced = false;
 					for (nk_size t = 0; t < sizeof(tbl) / sizeof(tbl[0]); ++t) {
-						const nk_size le = strlen(tbl[t].e);
-						if (n - i >= le && memcmp(p + i, tbl[t].e, le) == 0) {
+						const nk_size le = numtext::NkCStrLen(tbl[t].e);
+						if (n - i >= le && memory::NkCompare(p + i, tbl[t].e, le) == 0) {
 							out.Append(tbl[t].r);
 							i += le;
 							replaced = true;
@@ -334,21 +337,15 @@ namespace nkentseu {
 		inline NkString ReadEpub(const char *path, int64 &nbPages) {
 			nbPages = 0;
 			NkString text;
-			FILE *f = fopen(path, "rb");
-			if (!f)
+			// (30/12/2026) Le fichier se lisait par fopen, fseek, ftell, malloc et fread ; il passe par NkFile, qui
+			// rend un vecteur vide quand le fichier ne s'ouvre pas ou que la mémoire manque.
+			const NkVector<uint8> zipBytes = NkFile::ReadAllBytes(path);
+			if (zipBytes.Size() == 0)
 				return text;
-			fseek(f, 0, SEEK_END);
-			const nk_size size = (nk_size)ftell(f);
-			fseek(f, 0, SEEK_SET);
-			uint8 *zip = (uint8 *)malloc(size);
-			if (!zip) {
-				fclose(f);
-				return text;
-			}
-			const nk_size bytesRead = fread(zip, 1, size, f);
-			fclose(f);
+			const uint8 *zip = zipBytes.Data();
+			const nk_size bytesRead = (nk_size)zipBytes.Size();
 
-			NkVector<ZipEntry> entries;
+			NkVector<NkMediaZipEntry> entries;
 			if (ReadZipCatalog(zip, bytesRead, entries)) {
 				for (nk_size i = 0; i < entries.Size(); ++i) {
 					if (!IsReadablePage(entries[i].name))
@@ -364,7 +361,6 @@ namespace nkentseu {
 					++nbPages;
 				}
 			}
-			free(zip);
 			return text;
 		}
 

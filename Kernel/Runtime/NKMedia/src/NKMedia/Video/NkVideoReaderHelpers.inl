@@ -78,7 +78,7 @@
 			// EXACTEMENT les entiers d'avant (298, 409, 100, 208, 516 et 359, 88, 183, 454) : un
 			// flux BT.601 sort au bit près comme avant.
 			// =================================================================
-			enum class YuvMatrix : int32 {
+			enum class NkYuvMatrix : int32 {
 				NK_YuvMatrix_BT601 = 0,
 				NK_YuvMatrix_BT709,
 				NK_YuvMatrix_BT2020,
@@ -86,14 +86,14 @@
 				NK_YuvMatrix_Count
 			};
 
-			struct CoefsYuv {
+			struct NkCoefsYuv {
 					int32 kY;	///< gain de Y (8.8)
 					int32 decY; ///< 16 en plage limitée, 0 en pleine plage
 					int32 kRV, kGU, kGV, kBU;
 			};
 
-			const CoefsYuv &CoefsDe(YuvMatrix m, bool fullRange) {
-				static const CoefsYuv kTable[static_cast<int32>(YuvMatrix::NK_YuvMatrix_Count)][2] = {
+			const NkCoefsYuv &CoefsDe(NkYuvMatrix m, bool fullRange) {
+				static const NkCoefsYuv kTable[static_cast<int32>(NkYuvMatrix::NK_YuvMatrix_Count)][2] = {
 					{{298, 16, 409, 100, 208, 516}, {256, 0, 359, 88, 183, 454}}, // BT.601 (Kr 0,299 ; Kb 0,114)
 					{{298, 16, 459, 55, 136, 541}, {256, 0, 403, 48, 120, 475}},  // BT.709 (Kr 0,2126 ; Kb 0,0722)
 					{{298, 16, 430, 48, 167, 548},
@@ -101,7 +101,7 @@
 					{{298, 16, 459, 66, 139, 532}, {256, 0, 403, 58, 122, 467}}, // SMPTE 240M (Kr 0,212 ; Kb 0,087)
 				};
 				int32 i = static_cast<int32>(m);
-				if (i < 0 || i >= static_cast<int32>(YuvMatrix::NK_YuvMatrix_Count))
+				if (i < 0 || i >= static_cast<int32>(NkYuvMatrix::NK_YuvMatrix_Count))
 					i = 0;
 				return kTable[i][fullRange ? 1 : 0];
 			}
@@ -109,43 +109,43 @@
 			/// H.264 / HEVC (ISO 23091-2, matrix_coefficients) : 1 BT.709 ; 7 SMPTE 240M ; 9 et 10 BT.2020
 			/// (10, la luminance constante, approchée par la non constante) ; 5, 6, 2 (non précisé) et le
 			/// reste : BT.601.
-			YuvMatrix MatrixFromH264(int32 matrixCoeffs) {
+			NkYuvMatrix MatrixFromH264(int32 matrixCoeffs) {
 				switch (matrixCoeffs) {
 					case 1:
-						return YuvMatrix::NK_YuvMatrix_BT709;
+						return NkYuvMatrix::NK_YuvMatrix_BT709;
 					case 7:
-						return YuvMatrix::NK_YuvMatrix_SMPTE240;
+						return NkYuvMatrix::NK_YuvMatrix_SMPTE240;
 					case 9:
 					case 10:
-						return YuvMatrix::NK_YuvMatrix_BT2020;
+						return NkYuvMatrix::NK_YuvMatrix_BT2020;
 					default:
-						return YuvMatrix::NK_YuvMatrix_BT601;
+						return NkYuvMatrix::NK_YuvMatrix_BT601;
 				}
 			}
 
 			/// VP9 (spec 7.2, color_space) : 2 CS_BT_709 ; 4 CS_SMPTE_240 ; 5 CS_BT_2020 ; 0 (inconnu),
 			/// 1 CS_BT_601, 3 CS_SMPTE_170 et le reste : BT.601. (7, CS_RGB, n'existe qu'en 4:4:4, profils
 			/// 1 et 3, que ce lecteur ne sort pas.)
-			YuvMatrix MatrixFromVp9(int32 colorSpace) {
+			NkYuvMatrix MatrixFromVp9(int32 colorSpace) {
 				switch (colorSpace) {
 					case 2:
-						return YuvMatrix::NK_YuvMatrix_BT709;
+						return NkYuvMatrix::NK_YuvMatrix_BT709;
 					case 4:
-						return YuvMatrix::NK_YuvMatrix_SMPTE240;
+						return NkYuvMatrix::NK_YuvMatrix_SMPTE240;
 					case 5:
-						return YuvMatrix::NK_YuvMatrix_BT2020;
+						return NkYuvMatrix::NK_YuvMatrix_BT2020;
 					default:
-						return YuvMatrix::NK_YuvMatrix_BT601;
+						return NkYuvMatrix::NK_YuvMatrix_BT601;
 				}
 			}
 
-			const char *MatrixName(YuvMatrix m) {
+			const char *MatrixName(NkYuvMatrix m) {
 				switch (m) {
-					case YuvMatrix::NK_YuvMatrix_BT709:
+					case NkYuvMatrix::NK_YuvMatrix_BT709:
 						return "bt709";
-					case YuvMatrix::NK_YuvMatrix_BT2020:
+					case NkYuvMatrix::NK_YuvMatrix_BT2020:
 						return "bt2020";
-					case YuvMatrix::NK_YuvMatrix_SMPTE240:
+					case NkYuvMatrix::NK_YuvMatrix_SMPTE240:
 						return "smpte240";
 					default:
 						return "bt601";
@@ -157,7 +157,7 @@
 			}
 
 			/// Un pixel YUV (8 bits) en RGBA opaque, dans `o` (4 octets).
-			inline void YuvToRgba(const CoefsYuv &k, int32 Y, int32 U, int32 V, uint8 *o) {
+			inline void YuvToRgba(const NkCoefsYuv &k, int32 Y, int32 U, int32 V, uint8 *o) {
 				const int32 C = (Y - k.decY) * k.kY, D = U - 128, E = V - 128;
 				o[0] = ClampByte((C + k.kRV * E + 128) >> 8);
 				o[1] = ClampByte((C - k.kGU * D - k.kGV * E + 128) >> 8);
@@ -190,7 +190,7 @@
 				return ((uint64)RdU32BE(p) << 32) | (uint64)RdU32BE(p + 4);
 			}
 
-			enum class Backend {
+			enum class NkBackend {
 				NK_Backend_None,
 				NK_Backend_AVI,
 				NK_Backend_MOV,
@@ -203,7 +203,7 @@
 				NK_Backend_OGV,
 				NK_Backend_Sequence
 			};
-			enum class Codec {
+			enum class NkCodec {
 				NK_Codec_None,
 				NK_Codec_MJPEG,
 				NK_Codec_Raw_RGB,
@@ -242,7 +242,7 @@
 			// ── Ogg — parse minimal d'une page (pour compter les paquets Theora + lire le
 			// fps de l'en-tête d'identification ; le DÉCODAGE passe par NkTheoraDecoder qui
 			// a son propre parseur Ogg complet). En-tête fixe 27 octets + table de lacing.
-			struct OggPageView {
+			struct NkOggPageView {
 					uint32 serial = 0;
 					uint8 headerType = 0;
 					int32 nsegs = 0;
@@ -251,7 +251,7 @@
 					usize next = 0;
 			};
 
-			bool OggReadPage(const uint8 *d, usize n, usize pos, OggPageView &pg) {
+			bool OggReadPage(const uint8 *d, usize n, usize pos, NkOggPageView &pg) {
 				if (pos + 27 > n || d[pos] != 'O' || d[pos + 1] != 'g' || d[pos + 2] != 'g' || d[pos + 3] != 'S')
 					return false;
 				pg.headerType = d[pos + 5];
@@ -302,7 +302,7 @@
 			}
 
 			// Référence d'une image encodée dans le buffer fichier (offset+taille).
-			struct FrameRef {
+			struct NkFrameRef {
 					usize offset = 0;
 					usize size = 0;
 			};
@@ -339,7 +339,7 @@
 				return v;
 			}
 
-			struct WebmVideoTrackInfo {
+			struct NkWebmVideoTrackInfo {
 					int64 num = -1;
 					int32 type = 0;
 					NkString codecId;
@@ -350,8 +350,8 @@
 			// Cherche la 1re piste VIDÉO (TrackType==1) dans Segment/Tracks/TrackEntry : numéro,
 			// CodecID, CodecPrivate (= AVCDecoderConfigurationRecord pour V_MPEG4/ISO/AVC, MÊMES
 			// octets que la boîte avcC ISOBMFF, sans le wrapper de boîte), dimensions.
-			void WalkWebmTracks(const uint8 *base, usize start, usize end, WebmVideoTrackInfo *found,
-								WebmVideoTrackInfo *cur, int32 depth) {
+			void WalkWebmTracks(const uint8 *base, usize start, usize end, NkWebmVideoTrackInfo *found,
+								NkWebmVideoTrackInfo *cur, int32 depth) {
 				if (depth > 10 || (found && found->num >= 0))
 					return;
 				usize pos = start;
@@ -369,7 +369,7 @@
 					if (id == 0x18538067ULL || id == 0x1654AE6BULL) { // Segment, Tracks
 						WalkWebmTracks(base, ds, de, found, nullptr, depth + 1);
 					} else if (id == 0xAEULL) { // TrackEntry
-						WebmVideoTrackInfo t;
+						NkWebmVideoTrackInfo t;
 						WalkWebmTracks(base, ds, de, found, &t, depth + 1);
 						if (t.type == 1 && t.num >= 0 && found && found->num < 0)
 							*found = t;
@@ -408,7 +408,7 @@
 			// `NkMediaDemux::WalkClusters` (audio) — pas de lacing géré (quasi jamais utilisé pour
 			// la vidéo, c'est une optimisation de petits paquets audio).
 			void WalkWebmVideoClusters(const uint8 *base, usize start, usize end, int64 videoNum, uint64 clusterTs,
-									   NkVector<FrameRef> &outFrames, NkVector<int64> &outTs, int32 depth) {
+									   NkVector<NkFrameRef> &outFrames, NkVector<int64> &outTs, int32 depth) {
 				if (depth > 10)
 					return;
 				usize pos = start;
@@ -440,7 +440,7 @@
 							const int16 rel = (int16)(((uint16)base[hp] << 8) | (uint16)base[hp + 1]);
 							const usize frameStart = hp + 3;
 							if (frameStart <= de && de > frameStart) {
-								FrameRef fr;
+								NkFrameRef fr;
 								fr.offset = frameStart;
 								fr.size = de - frameStart;
 								outFrames.PushBack(fr);

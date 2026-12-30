@@ -10,7 +10,7 @@
 #include "NKMedia/Pdf/NkPdfType1.h"
 #include "NKFont/Core/NkFontCff.h" // (06/10) CFF nu des PDF : CID, noms, encodage interne
 #include "NKThreading/NkMutex.h"
-#include <cstdlib>
+#include "NKPlatform/NkEnv.h" // env::GetEnvVar (NK_PDF_MUTATION) ; (30/12/2026) à la place de <cstdlib>
 
 namespace nkentseu {
 	namespace media {
@@ -27,8 +27,8 @@ namespace nkentseu {
 			// Contre-epreuves (NK_PDF_MUTATION) : type1-eexec-faux, type1-seac-ignore
 			// (NkPdfType1.cpp), type1-encodage-interne-seul, pdf-noms-tex-coupes (ici).
 			namespace {
-				struct T1Link {
-						const NkPdfFont *police = nullptr;
+				struct NkT1Link {
+						const NkPdfFont *font = nullptr;
 						NkPdfType1 *t1 = nullptr;
 						int32 index[256];
 				};
@@ -38,13 +38,13 @@ namespace nkentseu {
 					return m;
 				}
 
-				NkVector<T1Link> &T1Links() {
-					static NkVector<T1Link> v;
+				NkVector<NkT1Link> &T1Links() {
+					static NkVector<NkT1Link> v;
 					return v;
 				}
 
 				bool T1Mutation(const char *name) {
-					const char *v = std::getenv("NK_PDF_MUTATION");
+					const char *v = env::GetEnvVar("NK_PDF_MUTATION");
 					if (!v || !name)
 						return false;
 					int32 i = 0;
@@ -58,9 +58,9 @@ namespace nkentseu {
 					index = -1;
 					T1Lock().Lock();
 					const NkPdfType1 *r = nullptr;
-					NkVector<T1Link> &v = T1Links();
+					NkVector<NkT1Link> &v = T1Links();
 					for (usize i = 0; i < v.Size(); ++i)
-						if (v[i].police == f) {
+						if (v[i].font == f) {
 							if (code < 256u)
 								index = v[i].index[code];
 							r = v[i].t1;
@@ -72,9 +72,9 @@ namespace nkentseu {
 
 				void T1Detach(const NkPdfFont *f) {
 					T1Lock().Lock();
-					NkVector<T1Link> &v = T1Links();
+					NkVector<NkT1Link> &v = T1Links();
 					for (usize i = 0; i < v.Size(); ++i)
-						if (v[i].police == f) {
+						if (v[i].font == f) {
 							delete v[i].t1;
 							v[i] = v[v.Size() - 1];
 							v.PopBack();
@@ -299,8 +299,8 @@ namespace nkentseu {
 							NkPdfType1 *p = new NkPdfType1();
 							const double l1 = doc.Num(doc.DictGet(t1, "Length1"), 0.0);
 							if (p->Load(raw.Data(), raw.Size(), l1 > 0.0 ? static_cast<usize>(l1) : 0u)) {
-								T1Link link;
-								link.police = this;
+								NkT1Link link;
+								link.font = this;
 								link.t1 = p;
 								const int32 be = mBaseEnc == NK_BaseEnc_Win_Ansi	? 1
 												 : mBaseEnc == NK_BaseEnc_Mac_Roman ? 2

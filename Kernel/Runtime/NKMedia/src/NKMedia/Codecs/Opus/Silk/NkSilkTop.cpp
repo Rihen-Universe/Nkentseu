@@ -195,7 +195,7 @@ namespace nkentseu {
 		// ── Self-test : en-tête (VAD/LBRR) + trame(s) encodées → décode paquet ───
 		namespace {
 			// Encode une trame NON-VOISÉE (index + pulses nuls) dans l'ordre du flux.
-			void encodeUnvoicedFrame(NkOpusRangeEncoder &enc, const NkSilkFrameConfig &cfg, int32 st, int32 qot,
+			void EncodeUnvoicedFrame(NkOpusRangeEncoder &enc, const NkSilkFrameConfig &cfg, int32 st, int32 qot,
 									 int32 vad, int32 condIndep) {
 				static const uint8 kVAD[4] = {232, 158, 10, 0};
 				static const uint8 kNoVAD[2] = {230, 0};
@@ -248,7 +248,7 @@ namespace nkentseu {
 			// En-tête : VAD (1 trame) + LBRR=0.
 			enc.EncodeBitLogp(1, 1); // VAD flag trame 0
 			enc.EncodeBitLogp(0, 1); // LBRR flag
-			encodeUnvoicedFrame(enc, cfg, /*st*/ 1, /*qot*/ 0, /*vad*/ 1, /*indep*/ 1);
+			EncodeUnvoicedFrame(enc, cfg, /*st*/ 1, /*qot*/ 0, /*vad*/ 1, /*indep*/ 1);
 			enc.Done();
 
 			int16 outA[320], outB[320];

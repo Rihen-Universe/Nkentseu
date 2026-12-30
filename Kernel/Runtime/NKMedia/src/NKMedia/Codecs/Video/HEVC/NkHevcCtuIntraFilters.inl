@@ -1,8 +1,8 @@
 /**
  * @file NkHevcCtuIntraFilters.inl
- * @brief CtuParser du décodeur HEVC : disponibilité des échantillons, prédiction intra (§8.4.4.2),
+ * @brief NkCtuParser du décodeur HEVC : disponibilité des échantillons, prédiction intra (§8.4.4.2),
  *        reconstruction du résidu, PCM, force des bords et filtre de déblocage (§8.7.2), SAO (§8.7.3).
- * @note Morceau de NkHevcCtu.cpp (découpé le 30/12/2026), inclus à sa place DANS la structure CtuParser
+ * @note Morceau de NkHevcCtu.cpp (découpé le 30/12/2026), inclus à sa place DANS la structure NkCtuParser
  *       (fonctions membres, espace de noms anonyme de nkentseu::media) ; il ne se compile pas seul et ne
  *       s'inclut nulle part ailleurs.
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
@@ -723,7 +723,7 @@
 					// rend l'échantillon NON modifié — bornes de l'image, resserrées aux
 					// bornes de la TUILE quand loop_filter_across_tiles=0 (§8.7.3).
 					void ApplySaoComponent(int32 cIdx, const nk_uint16 *src, nk_uint16 *dst, int32 stride, int32 w,
-										   int32 h, const SaoCtb &s, int32 x0, int32 y0, int32 nW, int32 nH, int32 tx0,
+										   int32 h, const NkSaoCtb &s, int32 x0, int32 y0, int32 nW, int32 nH, int32 tx0,
 										   int32 ty0, int32 tx1, int32 ty1) {
 						const int32 bd = (cIdx == 0) ? bitDepth : sps->bitDepthChroma;
 						const int32 mv = (1 << bd) - 1;
@@ -771,7 +771,7 @@
 						const int32 ctbSize = 1 << ctbLog2;
 						const bool clampTile = tilesOn && !lfAcrossTiles;
 						for (int32 rx = 0; rx < picWidthInCtbs; ++rx) {
-							const SaoCtb &s = saoCtb[(usize)(ry * picWidthInCtbs + rx)];
+							const NkSaoCtb &s = saoCtb[(usize)(ry * picWidthInCtbs + rx)];
 							// Rectangle de disponibilité des voisins EO : l'image, ou la
 							// TUILE du CTB si le filtrage inter-tuiles est désactivé.
 							int32 tx0 = 0, ty0 = 0, tx1 = picW, ty1 = picH;

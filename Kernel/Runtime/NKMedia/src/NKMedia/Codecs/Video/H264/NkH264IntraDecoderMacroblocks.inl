@@ -14,7 +14,7 @@
 			// 0 s'il est inter (la reference derive ce defaut du TYPE DU MB COURANT, pas du voisin).
 			// `chromaMode` : mode de prédiction chroma du MB (0..3) pour le cumul DPCM du transform
 			// bypass §8.5.15 (1=H, 2=V) ; -1 pour un MB inter (jamais de cumul).
-			void DecodeChromaResidualCabac(DecCtx &c, CabacMb &cab, int32 mbX, int32 mbY, int32 cbpChroma,
+			void DecodeChromaResidualCabac(NkDecCtx &c, NkCabacMb &cab, int32 mbX, int32 mbY, int32 cbpChroma,
 										   const uint8 cPred[2][64], int32 cbfDef, int32 chromaMode = -1) {
 				const int32 cpx = mbX * 8, cpy = mbY * 8;
 				const int32 mbIdx = mbY * cab.mbW + mbX;
@@ -102,7 +102,7 @@
 			}
 
 			// Chroma d'un MB INTRA en CABAC : prediction 8x8 (4 modes) puis residu (defaut cbf voisin = 1).
-			void DecodeChromaCabac(DecCtx &c, CabacMb &cab, int32 mbX, int32 mbY, int32 chromaMode, int32 cbpChroma) {
+			void DecodeChromaCabac(NkDecCtx &c, NkCabacMb &cab, int32 mbX, int32 mbY, int32 chromaMode, int32 cbpChroma) {
 				const int32 cpx = mbX * 8, cpy = mbY * 8;
 				// (10/12/2026) Dans l'image ET dans la tranche (avant : mbY > 0, mbX > 0 ; identique tant
 				// que mbSlice est nul, ce qui est le cas du CABAC).
@@ -127,7 +127,7 @@
 			}
 
 			// Macrobloc I_4x4 en CABAC (miroir de DecodeMbI4x4 ; entropie CABAC).
-			bool DecodeMbCabacI4x4(DecCtx &c, CabacMb &cab, int32 mbX, int32 mbY) {
+			bool DecodeMbCabacI4x4(NkDecCtx &c, NkCabacMb &cab, int32 mbX, int32 mbY) {
 				const int32 px = mbX * 16, py = mbY * 16;
 				const bool availTop = mbY > 0, availLeft = mbX > 0;
 				const bool availTrMb = (mbY > 0) && (mbX < c.mbW - 1);
@@ -238,7 +238,7 @@
 			// Macrobloc I_8x8 en CABAC (profil High). Comme I_4x4 mais 4 blocs 8x8 : prédiction Intra_8x8
 			// (9 modes + filtrage des références), résidu 8x8 (ctxBlockCat 5), transformée inverse 8x8.
 			// transform_size_8x8_flag a DÉJÀ été décodé et vaut 1 (par l'appelant DecodeMbCabacINxN).
-			bool DecodeMbCabacI8x8(DecCtx &c, CabacMb &cab, int32 mbX, int32 mbY) {
+			bool DecodeMbCabacI8x8(NkDecCtx &c, NkCabacMb &cab, int32 mbX, int32 mbY) {
 				if (c.TsBypass())
 					return false; // lossless 8x8 (cumul DPCM 8x8) non géré — échec propre
 				const int32 px = mbX * 16, py = mbY * 16;
@@ -340,7 +340,7 @@
 			// compenser, contrairement à ffmpeg qui recule son pointeur selon l'état de `low`).
 			// On aligne à l'octet (pcm_alignment_zero_bit), on copie 256+64+64 octets, puis on
 			// RÉ-INITIALISE le moteur CABAC à l'octet suivant (§9.3.1.2) — les contextes, eux, survivent.
-			bool DecodeMbCabacIPcm(DecCtx &c, CabacMb &cab, int32 mbX, int32 mbY) {
+			bool DecodeMbCabacIPcm(NkDecCtx &c, NkCabacMb &cab, int32 mbX, int32 mbY) {
 				NkCabacEngine &e = cab.e;
 				usize pos = e.bytePos;
 				if (e.bitPos != 0)
@@ -391,7 +391,7 @@
 
 			// Dispatch I_NxN CABAC : décode transform_size_8x8_flag (si activé au PPS) puis route vers
 			// le chemin 4x4 (transformée entière) ou 8x8 (profil High).
-			bool DecodeMbCabacINxN(DecCtx &c, CabacMb &cab, int32 mbX, int32 mbY) {
+			bool DecodeMbCabacINxN(NkDecCtx &c, NkCabacMb &cab, int32 mbX, int32 mbY) {
 				const int32 mbIdx = mbY * cab.mbW + mbX;
 				int32 t8 = 0;
 				if (c.transform8x8Mode)
@@ -403,7 +403,7 @@
 			}
 
 			// Macrobloc I_16x16 en CABAC (miroir de DecodeMbI16x16).
-			bool DecodeMbCabacI16x16(DecCtx &c, CabacMb &cab, int32 mbX, int32 mbY, int32 mbType) {
+			bool DecodeMbCabacI16x16(NkDecCtx &c, NkCabacMb &cab, int32 mbX, int32 mbY, int32 mbType) {
 				const int32 px = mbX * 16, py = mbY * 16;
 				const int32 predMode = (mbType - 1) % 4;
 				const int32 cbpChroma = ((mbType - 1) / 4) % 3;
@@ -511,11 +511,11 @@
 			//  2) l'image CO-LOCALISEE (RefPicList1[0]) : si le bloc y est "immobile" (reference 0 et
 			//     |MV| <= 1), on FORCE la MV a 0 pour la liste dont la reference vaut 0 ("col_zero").
 			// Sorties : ref[2] (-1 = liste inutilisee), mv[2][2], zero8[4] = col_zero par 8x8.
-			void PredDirectSpatial(const DecCtx &c, int32 mbX, int32 mbY, int32 ref[2], int32 mv[2][2], bool zero8[4]) {
+			void PredDirectSpatial(const NkDecCtx &c, int32 mbX, int32 mbY, int32 ref[2], int32 mv[2][2], bool zero8[4]) {
 				const int32 bx = mbX * 4, by = mbY * 4;
 				// 1) ref = min des voisins A (gauche), B (haut), C (haut-droite, sinon haut-gauche).
 				for (int32 l = 0; l < 2; ++l) {
-					const RefList &L = c.L[l];
+					const NkRefList &L = c.L[l];
 					bool avA, avB, avC;
 					int32 rA, rB, rC, ax, ay, bxx, byy, cx, cy;
 					GetMv4(c, L, bx - 1, by, avA, rA, ax, ay);
@@ -598,7 +598,7 @@
 			//   - mono-liste : ponderation EXPLICITE seulement (l'implicite ne s'applique pas) ;
 			//   - bi-predite : UNE formule combinant les deux poids — jamais deux ponderations
 			//     successives — d'ou le passage de applyWeight=false a la MC.
-			void McPartB(const DecCtx &c, int32 mbX, int32 mbY, int32 bx4, int32 by4, int32 pw4, int32 ph4, bool useL0,
+			void McPartB(const NkDecCtx &c, int32 mbX, int32 mbY, int32 bx4, int32 by4, int32 pw4, int32 ph4, bool useL0,
 						 bool useL1, int32 ri0, int32 ri1, int32 mvx0, int32 mvy0, int32 mvx1, int32 mvy1,
 						 uint8 predY[256], uint8 cPred[2][64]) {
 				const int32 px = mbX * 16, py = mbY * 16, cpx = mbX * 8, cpy = mbY * 8;
@@ -668,7 +668,7 @@
 
 			// Applique un mouvement DIRECT (deja deduit) sur un rectangle 8x8 du MB et compense.
 			// `zero` = col_zero : la MV est forcee a 0 pour la liste dont la reference vaut 0.
-			void ApplyDirect8x8(const DecCtx &c, int32 mbX, int32 mbY, int32 i8, const int32 ref[2],
+			void ApplyDirect8x8(const NkDecCtx &c, int32 mbX, int32 mbY, int32 i8, const int32 ref[2],
 								const int32 mv[2][2], bool zero, uint8 predY[256], uint8 cPred[2][64]) {
 				const int32 sbx = (i8 & 1) * 2, sby = (i8 >> 1) * 2;
 				int32 m[2][2] = {{mv[0][0], mv[0][1]}, {mv[1][0], mv[1][1]}};
@@ -685,7 +685,7 @@
 			}
 
 			// Remet a zero la grille |mvd| d'un MB (skip ou intra : la reference y met 0 pour les voisins).
-			void ClearMvdGrid(const DecCtx &c, const RefList &L, int32 mbX, int32 mbY) {
+			void ClearMvdGrid(const NkDecCtx &c, const NkRefList &L, int32 mbX, int32 mbY) {
 				for (int32 y = 0; y < 4; ++y)
 					for (int32 x = 0; x < 4; ++x) {
 						const int32 i = (mbY * 4 + y) * c.nzW + (mbX * 4 + x);
@@ -695,7 +695,7 @@
 			}
 
 			// Ecrit |mvd| sur le rectangle d'une partition (grille 4x4).
-			void StoreMvd4(const DecCtx &c, const RefList &L, int32 bx, int32 by, int32 pw, int32 ph, int32 ax,
+			void StoreMvd4(const NkDecCtx &c, const NkRefList &L, int32 bx, int32 by, int32 pw, int32 ph, int32 ax,
 						   int32 ay) {
 				for (int32 y = by; y < by + ph; ++y)
 					for (int32 x = bx; x < bx + pw; ++x) {
@@ -706,8 +706,8 @@
 
 			// Macrobloc INTER P en CABAC (miroir de DecodeMbInterP ; entropie CABAC).
 			// mbType : 0=P_L0_16x16, 1=P_16x8, 2=P_8x16, 3=P_8x8.
-			bool DecodeMbCabacP(DecCtx &c, CabacMb &cab, int32 mbX, int32 mbY, int32 mbType) {
-				const RefList &L = c.L[0]; // P : une seule liste de references
+			bool DecodeMbCabacP(NkDecCtx &c, NkCabacMb &cab, int32 mbX, int32 mbY, int32 mbType) {
+				const NkRefList &L = c.L[0]; // P : une seule liste de references
 
 				const int32 px = mbX * 16, py = mbY * 16, cpx = mbX * 8, cpy = mbY * 8;
 				const int32 gbx = mbX * 4, gby = mbY * 4;
@@ -919,12 +919,12 @@
 
 			// Macrobloc INTER B en CABAC. mbType 0..22 (0 = B_Direct_16x16, 22 = B_8x8).
 			// `skip` : B_Skip = B_Direct_16x16 sans aucun residu.
-			bool DecodeMbCabacB(DecCtx &c, CabacMb &cab, int32 mbX, int32 mbY, int32 mbType, bool skip) {
+			bool DecodeMbCabacB(NkDecCtx &c, NkCabacMb &cab, int32 mbX, int32 mbY, int32 mbType, bool skip) {
 				const int32 px = mbX * 16, py = mbY * 16;
 				const int32 gbx = mbX * 4, gby = mbY * 4;
 				const int32 mbIdx = mbY * cab.mbW + mbX;
 				uint8 predY[256], cPred[2][64];
-				const BPartInfo info = skip ? BMbTypeInfo(0) : BMbTypeInfo(mbType);
+				const NkBPartInfo info = skip ? BMbTypeInfo(0) : BMbTypeInfo(mbType);
 				// noSubMbPartSizeLessThan8x8Flag (autorise la transformée 8x8 inter, profil High).
 				bool noSub8 = true;
 
@@ -962,7 +962,7 @@
 					int32 sub[4];
 					for (int32 b = 0; b < 4; ++b)
 						sub[b] = DecodeSubMbTypeBCabac(cab);
-					BPartInfo si[4];
+					NkBPartInfo si[4];
 					for (int32 b = 0; b < 4; ++b) {
 						si[b] = BSubMbTypeInfo(sub[b]);
 						// §7.4.5.2 : un sous-bloc non-Direct de plus d'une partition -> < 8x8 ; un
@@ -1015,7 +1015,7 @@
 							StoreRef4(c, c.L[l], gbx + sbx, gby + sby, 2, 2, ri[l][b]);
 						}
 					// Position (en blocs 4x4, dans le MB) de la sous-partition sp d'un 8x8.
-					auto subOff = [&](int32 b, int32 sp, const BPartInfo &sinf, int32 &ox, int32 &oy) {
+					auto subOff = [&](int32 b, int32 sp, const NkBPartInfo &sinf, int32 &ox, int32 &oy) {
 						ox = (b & 1) * 2;
 						oy = (b >> 1) * 2;
 						if (sinf.nParts == 2) {

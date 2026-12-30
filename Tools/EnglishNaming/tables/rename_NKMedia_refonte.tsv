@@ -1,0 +1,257 @@
+module	kind	old_name	new_name	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+# NKMedia : noms de la refonte, table appliquée le 30/12/2026
+NKMedia	struct	nkentseu::media::(anonymous)::AcB15Entry	NkAcB15Entry	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/Mpeg2/NkMpeg2Decoder.cpp	
+NKMedia	struct	nkentseu::media::(anonymous)::BPartInfo	NkBPartInfo	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/H264/NkH264IntraDecoder.cpp	
+NKMedia	struct	nkentseu::media::(anonymous)::BPartInfo	NkBPartInfo	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/H264/NkH264IntraDecoderCabac.inl	
+NKMedia	struct	nkentseu::media::(anonymous)::BPartInfo	NkBPartInfo	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/H264/NkH264IntraDecoderMacroblocks.inl	
+NKMedia	struct	nkentseu::media::(anonymous)::BPartInfo	NkBPartInfo	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/H264/NkH264IntraDecoderPredict.inl	
+NKMedia	enum	nkentseu::media::(anonymous)::Backend	NkBackend	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReader.cpp	
+NKMedia	enum	nkentseu::media::(anonymous)::Backend	NkBackend	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReaderContainers.inl	
+NKMedia	enum	nkentseu::media::(anonymous)::Backend	NkBackend	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReaderDecode.inl	
+NKMedia	enum	nkentseu::media::(anonymous)::Backend	NkBackend	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReaderHelpers.inl	
+NKMedia	struct	nkentseu::media::(anonymous)::BitReader	NkBitReader	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/H264/NkH264Decoder.cpp	
+NKMedia	struct	nkentseu::media::(anonymous)::BitReader	NkBitReader	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/Theora/NkTheoraDecoder.cpp	
+NKMedia	struct	nkentseu::media::(anonymous)::BitReader	NkBitReader	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/VP9/NkVp9Decoder.cpp	
+NKMedia	struct	nkentseu::media::(anonymous)::BitReader	NkBitReader	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/VP9/NkVp9DecoderInter.inl	
+NKMedia	struct	nkentseu::media::(anonymous)::BitReader	NkBitReader	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/VP9/NkVp9DecoderIntraFilter.inl	
+NKMedia	struct	nkentseu::media::(anonymous)::BitReader	NkBitReader	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/VP9/NkVp9DecoderKeyframe.inl	
+NKMedia	struct	nkentseu::media::(anonymous)::ByteBuf	NkByteBuf	Kernel/Runtime/NKMedia/src/NKMedia/Video/Containers/NkMovWriter.cpp	
+NKMedia	struct	nkentseu::media::(anonymous)::ByteBuf	NkByteBuf	Kernel/Runtime/NKMedia/src/NKMedia/Video/Containers/NkMp4H264Writer.cpp	
+NKMedia	method	nkentseu::media::(anonymous)::ByteBuf::append	Append	Kernel/Runtime/NKMedia/src/NKMedia/Video/Containers/NkMovWriter.cpp	
+NKMedia	method	nkentseu::media::(anonymous)::ByteBuf::append	Append	Kernel/Runtime/NKMedia/src/NKMedia/Video/Containers/NkMp4H264Writer.cpp	
+NKMedia	method	nkentseu::media::(anonymous)::ByteBuf::bytes	Bytes	Kernel/Runtime/NKMedia/src/NKMedia/Video/Containers/NkMovWriter.cpp	
+NKMedia	method	nkentseu::media::(anonymous)::ByteBuf::bytes	Bytes	Kernel/Runtime/NKMedia/src/NKMedia/Video/Containers/NkMp4H264Writer.cpp	
+NKMedia	method	nkentseu::media::(anonymous)::ByteBuf::tag	Tag	Kernel/Runtime/NKMedia/src/NKMedia/Video/Containers/NkMovWriter.cpp	
+NKMedia	method	nkentseu::media::(anonymous)::ByteBuf::tag	Tag	Kernel/Runtime/NKMedia/src/NKMedia/Video/Containers/NkMp4H264Writer.cpp	
+NKMedia	method	nkentseu::media::(anonymous)::ByteBuf::u16	U16	Kernel/Runtime/NKMedia/src/NKMedia/Video/Containers/NkMovWriter.cpp	
+NKMedia	method	nkentseu::media::(anonymous)::ByteBuf::u16	U16	Kernel/Runtime/NKMedia/src/NKMedia/Video/Containers/NkMp4H264Writer.cpp	
+NKMedia	method	nkentseu::media::(anonymous)::ByteBuf::u32	U32	Kernel/Runtime/NKMedia/src/NKMedia/Video/Containers/NkMovWriter.cpp	
+NKMedia	method	nkentseu::media::(anonymous)::ByteBuf::u32	U32	Kernel/Runtime/NKMedia/src/NKMedia/Video/Containers/NkMp4H264Writer.cpp	
+NKMedia	method	nkentseu::media::(anonymous)::ByteBuf::u8	U8	Kernel/Runtime/NKMedia/src/NKMedia/Video/Containers/NkMovWriter.cpp	
+NKMedia	method	nkentseu::media::(anonymous)::ByteBuf::u8v	U8v	Kernel/Runtime/NKMedia/src/NKMedia/Video/Containers/NkMp4H264Writer.cpp	
+NKMedia	struct	nkentseu::media::(anonymous)::CabacMb	NkCabacMb	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/H264/NkH264IntraDecoder.cpp	
+NKMedia	struct	nkentseu::media::(anonymous)::CabacMb	NkCabacMb	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/H264/NkH264IntraDecoderCabac.inl	
+NKMedia	struct	nkentseu::media::(anonymous)::CabacMb	NkCabacMb	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/H264/NkH264IntraDecoderMacroblocks.inl	
+NKMedia	struct	nkentseu::media::(anonymous)::CabacMb	NkCabacMb	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/H264/NkH264IntraDecoderPredict.inl	
+NKMedia	function	nkentseu::media::(anonymous)::Clip1_8	Clip1Depth8	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/AV1/NkAv1Decoder.cpp	
+NKMedia	function	nkentseu::media::(anonymous)::Clip1_8	Clip1Depth8	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/AV1/NkAv1DecoderFilters.inl	
+NKMedia	function	nkentseu::media::(anonymous)::Clip1_8	Clip1Depth8	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/AV1/NkAv1DecoderFrame.inl	
+NKMedia	function	nkentseu::media::(anonymous)::Clip1_8	Clip1Depth8	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/AV1/NkAv1DecoderInterMv.inl	
+NKMedia	function	nkentseu::media::(anonymous)::Clip1_8	Clip1Depth8	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/AV1/NkAv1DecoderPredict.inl	
+NKMedia	function	nkentseu::media::(anonymous)::Clip1_8	Clip1Depth8	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/AV1/NkAv1DecoderSyntax.inl	
+NKMedia	function	nkentseu::media::(anonymous)::Clip1_8	Clip1Depth8	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/AV1/NkAv1DecoderTransform.inl	
+NKMedia	function	nkentseu::media::(anonymous)::Clip1_8	Clip1Depth8	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/AV1/NkAv1DecoderTypes.inl	
+NKMedia	enum	nkentseu::media::(anonymous)::Codec	NkCodec	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReader.cpp	
+NKMedia	enum	nkentseu::media::(anonymous)::Codec	NkCodec	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReaderContainers.inl	
+NKMedia	enum	nkentseu::media::(anonymous)::Codec	NkCodec	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReaderDecode.inl	
+NKMedia	enum	nkentseu::media::(anonymous)::Codec	NkCodec	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReaderHelpers.inl	
+NKMedia	struct	nkentseu::media::(anonymous)::CoefsYuv	NkCoefsYuv	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReader.cpp	
+NKMedia	struct	nkentseu::media::(anonymous)::CoefsYuv	NkCoefsYuv	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReaderContainers.inl	
+NKMedia	struct	nkentseu::media::(anonymous)::CoefsYuv	NkCoefsYuv	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReaderDecode.inl	
+NKMedia	struct	nkentseu::media::(anonymous)::CoefsYuv	NkCoefsYuv	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReaderHelpers.inl	
+NKMedia	struct	nkentseu::media::(anonymous)::CtuParser	NkCtuParser	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/HEVC/NkHevcCtu.cpp	
+NKMedia	struct	nkentseu::media::(anonymous)::CtuParser	NkCtuParser	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/HEVC/NkHevcCtuInter.inl	
+NKMedia	struct	nkentseu::media::(anonymous)::CtuParser	NkCtuParser	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/HEVC/NkHevcCtuIntraFilters.inl	
+NKMedia	struct	nkentseu::media::(anonymous)::CtuParser	NkCtuParser	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/HEVC/NkHevcCtuResidual.inl	
+NKMedia	struct	nkentseu::media::(anonymous)::Ctx	NkCtx	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Opus/Celt/NkCeltQuantBands.cpp	
+NKMedia	struct	nkentseu::media::(anonymous)::DctCos	NkDctCos	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/Mpeg1/NkMpeg1Encoder.cpp	
+NKMedia	struct	nkentseu::media::(anonymous)::DecCtx	NkDecCtx	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/H264/NkH264IntraDecoder.cpp	
+NKMedia	struct	nkentseu::media::(anonymous)::DecCtx	NkDecCtx	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/H264/NkH264IntraDecoderCabac.inl	
+NKMedia	struct	nkentseu::media::(anonymous)::DecCtx	NkDecCtx	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/H264/NkH264IntraDecoderMacroblocks.inl	
+NKMedia	struct	nkentseu::media::(anonymous)::DecCtx	NkDecCtx	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/H264/NkH264IntraDecoderPredict.inl	
+NKMedia	struct	nkentseu::media::(anonymous)::Decoder	NkDecoder	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/Mpeg2/NkMpeg2Decoder.cpp	
+NKMedia	struct	nkentseu::media::(anonymous)::Ebml	NkEbml	Kernel/Runtime/NKMedia/src/NKMedia/Video/Containers/NkWebmWriter.cpp	
+NKMedia	struct	nkentseu::media::(anonymous)::FrameParseState	NkFrameParseState	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/VP9/NkVp9Decoder.cpp	
+NKMedia	struct	nkentseu::media::(anonymous)::FrameParseState	NkFrameParseState	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/VP9/NkVp9DecoderInter.inl	
+NKMedia	struct	nkentseu::media::(anonymous)::FrameParseState	NkFrameParseState	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/VP9/NkVp9DecoderIntraFilter.inl	
+NKMedia	struct	nkentseu::media::(anonymous)::FrameParseState	NkFrameParseState	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/VP9/NkVp9DecoderKeyframe.inl	
+NKMedia	struct	nkentseu::media::(anonymous)::FrameRef	NkFrameRef	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReader.cpp	
+NKMedia	struct	nkentseu::media::(anonymous)::FrameRef	NkFrameRef	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReaderContainers.inl	
+NKMedia	struct	nkentseu::media::(anonymous)::FrameRef	NkFrameRef	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReaderDecode.inl	
+NKMedia	struct	nkentseu::media::(anonymous)::FrameRef	NkFrameRef	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReaderHelpers.inl	
+NKMedia	struct	nkentseu::media::(anonymous)::HuffNode	NkHuffNode	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/Theora/NkTheoraDecoder.cpp	
+NKMedia	struct	nkentseu::media::(anonymous)::HuffTree	NkHuffTree	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/Theora/NkTheoraDecoder.cpp	
+NKMedia	struct	nkentseu::media::(anonymous)::InterFrameCtx	NkInterFrameCtx	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/VP9/NkVp9Decoder.cpp	
+NKMedia	struct	nkentseu::media::(anonymous)::InterFrameCtx	NkInterFrameCtx	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/VP9/NkVp9DecoderInter.inl	
+NKMedia	struct	nkentseu::media::(anonymous)::InterFrameCtx	NkInterFrameCtx	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/VP9/NkVp9DecoderIntraFilter.inl	
+NKMedia	struct	nkentseu::media::(anonymous)::InterFrameCtx	NkInterFrameCtx	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/VP9/NkVp9DecoderKeyframe.inl	
+NKMedia	struct	nkentseu::media::(anonymous)::LfThresholds	NkLfThresholds	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/VP9/NkVp9Decoder.cpp	
+NKMedia	struct	nkentseu::media::(anonymous)::LfThresholds	NkLfThresholds	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/VP9/NkVp9DecoderInter.inl	
+NKMedia	struct	nkentseu::media::(anonymous)::LfThresholds	NkLfThresholds	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/VP9/NkVp9DecoderIntraFilter.inl	
+NKMedia	struct	nkentseu::media::(anonymous)::LfThresholds	NkLfThresholds	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/VP9/NkVp9DecoderKeyframe.inl	
+NKMedia	struct	nkentseu::media::(anonymous)::MiCell	NkMiCell	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/VP9/NkVp9Decoder.cpp	
+NKMedia	struct	nkentseu::media::(anonymous)::MiCell	NkMiCell	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/VP9/NkVp9DecoderInter.inl	
+NKMedia	struct	nkentseu::media::(anonymous)::MiCell	NkMiCell	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/VP9/NkVp9DecoderIntraFilter.inl	
+NKMedia	struct	nkentseu::media::(anonymous)::MiCell	NkMiCell	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/VP9/NkVp9DecoderKeyframe.inl	
+NKMedia	struct	nkentseu::media::(anonymous)::Mp4Tables	NkMp4Tables	Kernel/Runtime/NKMedia/src/NKMedia/NkMediaDemux.cpp	
+NKMedia	struct	nkentseu::media::(anonymous)::MvCode	NkMvCode	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/Theora/NkTheoraDecoder.cpp	
+NKMedia	function	nkentseu::media::(anonymous)::NkAv1Round2_64	NkAv1Round2Int64	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/AV1/NkAv1Decoder.cpp	
+NKMedia	function	nkentseu::media::(anonymous)::NkAv1Round2_64	NkAv1Round2Int64	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/AV1/NkAv1DecoderFilters.inl	
+NKMedia	function	nkentseu::media::(anonymous)::NkAv1Round2_64	NkAv1Round2Int64	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/AV1/NkAv1DecoderFrame.inl	
+NKMedia	function	nkentseu::media::(anonymous)::NkAv1Round2_64	NkAv1Round2Int64	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/AV1/NkAv1DecoderInterMv.inl	
+NKMedia	function	nkentseu::media::(anonymous)::NkAv1Round2_64	NkAv1Round2Int64	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/AV1/NkAv1DecoderPredict.inl	
+NKMedia	function	nkentseu::media::(anonymous)::NkAv1Round2_64	NkAv1Round2Int64	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/AV1/NkAv1DecoderSyntax.inl	
+NKMedia	function	nkentseu::media::(anonymous)::NkAv1Round2_64	NkAv1Round2Int64	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/AV1/NkAv1DecoderTransform.inl	
+NKMedia	function	nkentseu::media::(anonymous)::NkAv1Round2_64	NkAv1Round2Int64	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/AV1/NkAv1DecoderTypes.inl	
+NKMedia	struct	nkentseu::media::(anonymous)::OggPage	NkOggPage	Kernel/Runtime/NKMedia/src/NKMedia/NkMediaDemux.cpp	
+NKMedia	struct	nkentseu::media::(anonymous)::OggPageView	NkOggPageView	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/Theora/NkTheoraDecoder.cpp	
+NKMedia	struct	nkentseu::media::(anonymous)::OggPageView	NkOggPageView	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReader.cpp	
+NKMedia	struct	nkentseu::media::(anonymous)::OggPageView	NkOggPageView	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReaderContainers.inl	
+NKMedia	struct	nkentseu::media::(anonymous)::OggPageView	NkOggPageView	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReaderDecode.inl	
+NKMedia	struct	nkentseu::media::(anonymous)::OggPageView	NkOggPageView	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReaderHelpers.inl	
+NKMedia	struct	nkentseu::media::(anonymous)::Packet	NkMediaPacket	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/Theora/NkTheoraDecoder.cpp	
+NKMedia	struct	nkentseu::media::(anonymous)::PicState	NkPicState	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/Mpeg2/NkMpeg2Decoder.cpp	
+NKMedia	function	nkentseu::media::(anonymous)::PredD117_4x4	PredD117Block4x4	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/VP9/NkVp9Decoder.cpp	
+NKMedia	function	nkentseu::media::(anonymous)::PredD117_4x4	PredD117Block4x4	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/VP9/NkVp9DecoderInter.inl	
+NKMedia	function	nkentseu::media::(anonymous)::PredD117_4x4	PredD117Block4x4	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/VP9/NkVp9DecoderIntraFilter.inl	
+NKMedia	function	nkentseu::media::(anonymous)::PredD117_4x4	PredD117Block4x4	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/VP9/NkVp9DecoderKeyframe.inl	
+NKMedia	function	nkentseu::media::(anonymous)::PredD135_4x4	PredD135Block4x4	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/VP9/NkVp9Decoder.cpp	
+NKMedia	function	nkentseu::media::(anonymous)::PredD135_4x4	PredD135Block4x4	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/VP9/NkVp9DecoderInter.inl	
+NKMedia	function	nkentseu::media::(anonymous)::PredD135_4x4	PredD135Block4x4	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/VP9/NkVp9DecoderIntraFilter.inl	
+NKMedia	function	nkentseu::media::(anonymous)::PredD135_4x4	PredD135Block4x4	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/VP9/NkVp9DecoderKeyframe.inl	
+NKMedia	function	nkentseu::media::(anonymous)::PredD153_4x4	PredD153Block4x4	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/VP9/NkVp9Decoder.cpp	
+NKMedia	function	nkentseu::media::(anonymous)::PredD153_4x4	PredD153Block4x4	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/VP9/NkVp9DecoderInter.inl	
+NKMedia	function	nkentseu::media::(anonymous)::PredD153_4x4	PredD153Block4x4	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/VP9/NkVp9DecoderIntraFilter.inl	
+NKMedia	function	nkentseu::media::(anonymous)::PredD153_4x4	PredD153Block4x4	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/VP9/NkVp9DecoderKeyframe.inl	
+NKMedia	function	nkentseu::media::(anonymous)::PredD207_4x4	PredD207Block4x4	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/VP9/NkVp9Decoder.cpp	
+NKMedia	function	nkentseu::media::(anonymous)::PredD207_4x4	PredD207Block4x4	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/VP9/NkVp9DecoderInter.inl	
+NKMedia	function	nkentseu::media::(anonymous)::PredD207_4x4	PredD207Block4x4	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/VP9/NkVp9DecoderIntraFilter.inl	
+NKMedia	function	nkentseu::media::(anonymous)::PredD207_4x4	PredD207Block4x4	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/VP9/NkVp9DecoderKeyframe.inl	
+NKMedia	function	nkentseu::media::(anonymous)::PredD45_4x4	PredD45Block4x4	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/VP9/NkVp9Decoder.cpp	
+NKMedia	function	nkentseu::media::(anonymous)::PredD45_4x4	PredD45Block4x4	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/VP9/NkVp9DecoderInter.inl	
+NKMedia	function	nkentseu::media::(anonymous)::PredD45_4x4	PredD45Block4x4	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/VP9/NkVp9DecoderIntraFilter.inl	
+NKMedia	function	nkentseu::media::(anonymous)::PredD45_4x4	PredD45Block4x4	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/VP9/NkVp9DecoderKeyframe.inl	
+NKMedia	function	nkentseu::media::(anonymous)::PredD63_4x4	PredD63Block4x4	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/VP9/NkVp9Decoder.cpp	
+NKMedia	function	nkentseu::media::(anonymous)::PredD63_4x4	PredD63Block4x4	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/VP9/NkVp9DecoderInter.inl	
+NKMedia	function	nkentseu::media::(anonymous)::PredD63_4x4	PredD63Block4x4	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/VP9/NkVp9DecoderIntraFilter.inl	
+NKMedia	function	nkentseu::media::(anonymous)::PredD63_4x4	PredD63Block4x4	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/VP9/NkVp9DecoderKeyframe.inl	
+NKMedia	struct	nkentseu::media::(anonymous)::RefList	NkRefList	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/H264/NkH264IntraDecoder.cpp	
+NKMedia	struct	nkentseu::media::(anonymous)::RefList	NkRefList	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/H264/NkH264IntraDecoderCabac.inl	
+NKMedia	struct	nkentseu::media::(anonymous)::RefList	NkRefList	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/H264/NkH264IntraDecoderMacroblocks.inl	
+NKMedia	struct	nkentseu::media::(anonymous)::RefList	NkRefList	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/H264/NkH264IntraDecoderPredict.inl	
+NKMedia	struct	nkentseu::media::(anonymous)::SaoCtb	NkSaoCtb	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/HEVC/NkHevcCtu.cpp	
+NKMedia	struct	nkentseu::media::(anonymous)::SaoCtb	NkSaoCtb	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/HEVC/NkHevcCtuInter.inl	
+NKMedia	struct	nkentseu::media::(anonymous)::SaoCtb	NkSaoCtb	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/HEVC/NkHevcCtuIntraFilters.inl	
+NKMedia	struct	nkentseu::media::(anonymous)::SaoCtb	NkSaoCtb	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/HEVC/NkHevcCtuResidual.inl	
+NKMedia	struct	nkentseu::media::(anonymous)::ScanTables	NkScanTables	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/HEVC/NkHevcCtu.cpp	
+NKMedia	struct	nkentseu::media::(anonymous)::ScanTables	NkScanTables	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/HEVC/NkHevcCtuInter.inl	
+NKMedia	struct	nkentseu::media::(anonymous)::ScanTables	NkScanTables	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/HEVC/NkHevcCtuIntraFilters.inl	
+NKMedia	struct	nkentseu::media::(anonymous)::ScanTables	NkScanTables	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/HEVC/NkHevcCtuResidual.inl	
+NKMedia	struct	nkentseu::media::(anonymous)::SeqState	NkSeqState	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/Mpeg2/NkMpeg2Decoder.cpp	
+NKMedia	struct	nkentseu::media::(anonymous)::SimpleMv	NkSimpleMv	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/VP9/NkVp9Decoder.cpp	
+NKMedia	struct	nkentseu::media::(anonymous)::SimpleMv	NkSimpleMv	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/VP9/NkVp9DecoderInter.inl	
+NKMedia	struct	nkentseu::media::(anonymous)::SimpleMv	NkSimpleMv	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/VP9/NkVp9DecoderIntraFilter.inl	
+NKMedia	struct	nkentseu::media::(anonymous)::SimpleMv	NkSimpleMv	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/VP9/NkVp9DecoderKeyframe.inl	
+NKMedia	struct	nkentseu::media::(anonymous)::Sink	NkSink	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoConverter.cpp	
+NKMedia	struct	nkentseu::media::(anonymous)::SliceMaps	NkSliceMaps	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/HEVC/NkHevcCtu.cpp	
+NKMedia	struct	nkentseu::media::(anonymous)::SliceMaps	NkSliceMaps	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/HEVC/NkHevcCtuInter.inl	
+NKMedia	struct	nkentseu::media::(anonymous)::SliceMaps	NkSliceMaps	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/HEVC/NkHevcCtuIntraFilters.inl	
+NKMedia	struct	nkentseu::media::(anonymous)::SliceMaps	NkSliceMaps	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/HEVC/NkHevcCtuResidual.inl	
+NKMedia	struct	nkentseu::media::(anonymous)::SplitResult	NkSplitResult	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Opus/Celt/NkCeltQuantBands.cpp	
+NKMedia	struct	nkentseu::media::(anonymous)::Txfm1D	NkTxfm1D	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/AV1/NkAv1Decoder.cpp	
+NKMedia	struct	nkentseu::media::(anonymous)::Txfm1D	NkTxfm1D	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/AV1/NkAv1DecoderFilters.inl	
+NKMedia	struct	nkentseu::media::(anonymous)::Txfm1D	NkTxfm1D	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/AV1/NkAv1DecoderFrame.inl	
+NKMedia	struct	nkentseu::media::(anonymous)::Txfm1D	NkTxfm1D	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/AV1/NkAv1DecoderInterMv.inl	
+NKMedia	struct	nkentseu::media::(anonymous)::Txfm1D	NkTxfm1D	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/AV1/NkAv1DecoderPredict.inl	
+NKMedia	struct	nkentseu::media::(anonymous)::Txfm1D	NkTxfm1D	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/AV1/NkAv1DecoderSyntax.inl	
+NKMedia	struct	nkentseu::media::(anonymous)::Txfm1D	NkTxfm1D	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/AV1/NkAv1DecoderTransform.inl	
+NKMedia	struct	nkentseu::media::(anonymous)::Txfm1D	NkTxfm1D	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/AV1/NkAv1DecoderTypes.inl	
+NKMedia	struct	nkentseu::media::(anonymous)::VlcEntry	NkVlcEntry	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/Mpeg2/NkMpeg2Decoder.cpp	
+NKMedia	struct	nkentseu::media::(anonymous)::WebmVideoTrackInfo	NkWebmVideoTrackInfo	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReader.cpp	
+NKMedia	struct	nkentseu::media::(anonymous)::WebmVideoTrackInfo	NkWebmVideoTrackInfo	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReaderContainers.inl	
+NKMedia	struct	nkentseu::media::(anonymous)::WebmVideoTrackInfo	NkWebmVideoTrackInfo	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReaderDecode.inl	
+NKMedia	struct	nkentseu::media::(anonymous)::WebmVideoTrackInfo	NkWebmVideoTrackInfo	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReaderHelpers.inl	
+NKMedia	enum	nkentseu::media::(anonymous)::YuvMatrix	NkYuvMatrix	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReader.cpp	
+NKMedia	enum	nkentseu::media::(anonymous)::YuvMatrix	NkYuvMatrix	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReaderContainers.inl	
+NKMedia	enum	nkentseu::media::(anonymous)::YuvMatrix	NkYuvMatrix	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReaderDecode.inl	
+NKMedia	enum	nkentseu::media::(anonymous)::YuvMatrix	NkYuvMatrix	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReaderHelpers.inl	
+NKMedia	function	nkentseu::media::(anonymous)::encodeUnvoicedFrame	EncodeUnvoicedFrame	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Opus/Silk/NkSilkTop.cpp	
+NKMedia	struct	nkentseu::media::CrawlRules	NkCrawlRules		
+NKMedia	struct	nkentseu::media::CrawledPage	NkCrawledPage		
+NKMedia	struct	nkentseu::media::DiagArchive	NkDiagArchive		
+NKMedia	parameter	nkentseu::media::NkAacEncoder::EncodeFrame()::trame	frame	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Aac/NkAacEncoder.h	
+NKMedia	parameter	nkentseu::media::NkH264Encoder::EnableProfile()::oui	enabled	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/H264/NkH264Encoder.h	
+NKMedia	parameter	nkentseu::media::NkH264Encoder::WriteSliceHeader()::premierMb	firstMb	Kernel/Runtime/NKMedia/src/NKMedia/Codecs/Video/H264/NkH264Encoder.h	
+NKMedia	method	nkentseu::media::NkSilkLpc::bwexpander32	Bwexpander32		
+NKMedia	method	nkentseu::media::NkSilkLpc::lpcFit	LpcFit		
+NKMedia	method	nkentseu::media::NkSilkLpc::lpcInversePredGain	LpcInversePredGain		
+NKMedia	method	nkentseu::media::NkSilkLpc::nlsf2a	Nlsf2a		
+NKMedia	method	nkentseu::media::NkSilkMath::abs32	Abs32		
+NKMedia	method	nkentseu::media::NkSilkMath::log2lin	Log2lin		
+NKMedia	method	nkentseu::media::NkSilkMath::maxInt	MaxInt		
+NKMedia	method	nkentseu::media::NkSilkMath::min32	Min32		
+NKMedia	method	nkentseu::media::NkSilkMath::minInt	MinInt		
+NKMedia	parameter	nkentseu::media::NkVideoReader::SelfTestColors()::dossier	folder	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReader.h	
+NKMedia	parameter	nkentseu::media::NkVideoReader::SelfTestH264()::dossier	folder	Kernel/Runtime/NKMedia/src/NKMedia/Video/NkVideoReader.h	
+NKMedia	struct	nkentseu::media::ZipEntry	NkMediaZipEntry		
+NKMedia	function	nkentseu::media::combinePulses	CombinePulses		
+NKMedia	function	nkentseu::media::decMap	DecMap		
+NKMedia	function	nkentseu::media::decodeSigns	DecodeSigns		
+NKMedia	function	nkentseu::media::decodeSplit	DecodeSplit		
+NKMedia	function	nkentseu::media::encMap	EncMap		
+NKMedia	function	nkentseu::media::encodeSigns	EncodeSigns		
+NKMedia	function	nkentseu::media::encodeSplit	EncodeSplit		
+NKMedia	function	nkentseu::media::findPoly	FindPoly		
+NKMedia	function	nkentseu::media::floatToI16	FloatToI16		
+NKMedia	function	nkentseu::media::iirFir	IirFir		
+NKMedia	function	nkentseu::media::insertionSortInc	InsertionSortInc		
+NKMedia	function	nkentseu::media::interpol	Interpol		
+NKMedia	function	nkentseu::media::invPredGainQA	InvPredGainQA		
+NKMedia	function	nkentseu::media::lpcAnalysisFilter	LpcAnalysisFilter		
+NKMedia	class	nkentseu::media::pdf::(anonymous)::Lex	NkLex	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfRender.cpp	
+NKMedia	struct	nkentseu::media::pdf::(anonymous)::T1Link	NkT1Link	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfFont.cpp	
+NKMedia	field	nkentseu::media::pdf::(anonymous)::T1Link::police	font	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfFont.cpp	
+NKMedia	struct	nkentseu::media::pdf::(anonymous)::T1State	NkT1State	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfType1.cpp	
+NKMedia	struct	nkentseu::media::pdf::(anonymous)::T1Std	NkT1Std	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfType1.cpp	
+NKMedia	struct	nkentseu::media::pdf::(anonymous)::Tok	NkTok	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfRender.cpp	
+NKMedia	function	nkentseu::media::pdf::NkPdfAssemblerParStructure	NkPdfAssembleByStructure		
+NKMedia	field	nkentseu::media::pdf::NkPdfRenderer::Stats::tuLue	tuRead		
+NKMedia	local	nkentseu::media::pdf::NkPdfStructIndex::Build()::vus	seen	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfStruct.cpp	
+NKMedia	parameter	nkentseu::media::pdf::NkPdfStructIndex::Walk()::niveau	level	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfStruct.h	
+NKMedia	parameter	nkentseu::media::pdf::NkPdfStructIndex::Walk()::noeud	node	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfStruct.h	
+NKMedia	parameter	nkentseu::media::pdf::NkPdfStructIndex::Walk()::vus	seen	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfStruct.cpp	
+NKMedia	parameter	nkentseu::media::pdf::NkPdfStructIndex::Walk()::vus	seen	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfStruct.h	
+NKMedia	local	nkentseu::media::pdf::NkPdfType1::Load()::lus	readCount	Kernel/Runtime/NKMedia/src/NKMedia/Pdf/NkPdfType1.cpp	
+NKMedia	function	nkentseu::media::rateID	RateID		
+NKMedia	function	nkentseu::media::residualDequant	ResidualDequant		
+NKMedia	function	nkentseu::media::shellDecoder	ShellDecoder		
+NKMedia	function	nkentseu::media::shellEncoder	ShellEncoder		
+NKMedia	struct	nkentseu::media::theora::DcWeights	NkDcWeights		
+NKMedia	function	nkentseu::media::unpack	Unpack		
+NKMedia	function	nkentseu::media::up2HQ	Up2HQ		
+NKMedia	field	nkentseu::media::NkAmrDecoder::mExc	Exc		
+NKMedia	field	nkentseu::media::NkAmrDecoder::mLspOld	LspOld		
+NKMedia	field	nkentseu::media::NkAmrDecoder::mPastR	PastR		
+NKMedia	field	nkentseu::media::NkAmrDecoder::mPastR2	PastR2		
+NKMedia	field	nkentseu::media::NkAmrDecoder::mEnerHist	EnerHist		
+NKMedia	field	nkentseu::media::NkAmrDecoder::mPrevGp	PrevGp		
+NKMedia	field	nkentseu::media::NkAmrDecoder::mPrevOddGp	PrevOddGp		
+NKMedia	field	nkentseu::media::NkAmrDecoder::mGpHist	GpHist		
+NKMedia	field	nkentseu::media::NkAmrDecoder::mGcHist	GcHist		
+NKMedia	field	nkentseu::media::NkAmrDecoder::mPrevGc	PrevGc		
+NKMedia	field	nkentseu::media::NkAmrDecoder::mPrevImpNr	PrevImpNr		
+NKMedia	field	nkentseu::media::NkAmrDecoder::mLspAvg	LspAvg		
+NKMedia	field	nkentseu::media::NkAmrDecoder::mDiffCount	DiffCount		
+NKMedia	field	nkentseu::media::NkAmrDecoder::mNoSmoothHangover	NoSmoothHangover		
+NKMedia	field	nkentseu::media::NkAmrDecoder::mPrevT1	PrevT1		
+NKMedia	field	nkentseu::media::NkAmrDecoder::mSynMem	SynMem		
+NKMedia	field	nkentseu::media::NkAmrDecoder::mPfResMem	PfResMem		
+NKMedia	field	nkentseu::media::NkAmrDecoder::mPfSynMem	PfSynMem		
+NKMedia	field	nkentseu::media::NkAmrDecoder::mPfTiltMem	PfTiltMem		
+NKMedia	field	nkentseu::media::NkAmrDecoder::mPfAgcGain	PfAgcGain		
+NKMedia	field	nkentseu::media::NkAmrDecoder::mHpX	HpX		
+NKMedia	field	nkentseu::media::NkAmrDecoder::mHpY	HpY		
+NKMedia	field	nkentseu::media::NkAmrFileReader::mData	Data		
+NKMedia	field	nkentseu::media::NkAmrFileReader::mSize	Size		
+NKMedia	field	nkentseu::media::NkAmrFileReader::mPos	Pos		
+NKMedia	field	nkentseu::media::NkOpusDecoder::mSilk	Silk		
+NKMedia	field	nkentseu::media::NkOpusDecoder::mResampler	Resampler		
+NKMedia	field	nkentseu::media::NkOpusDecoder::mResamplerSide	ResamplerSide		
+NKMedia	field	nkentseu::media::NkOpusDecoder::mCelt	Celt		
+NKMedia	field	nkentseu::media::NkOpusDecoder::mSMid	SMid		
+NKMedia	field	nkentseu::media::NkOpusDecoder::mSilkFsKHz	SilkFsKHz		
+NKMedia	field	nkentseu::media::NkOpusDecoder::mSilkNbSubfr	SilkNbSubfr		
+NKMedia	field	nkentseu::media::NkOpusDecoder::mSilkInternalCh	SilkInternalCh		
+NKMedia	field	nkentseu::media::NkOpusDecoder::mChannels	Channels		
+NKMedia	field	nkentseu::media::NkOpusDecoder::mPrevMode	PrevMode		

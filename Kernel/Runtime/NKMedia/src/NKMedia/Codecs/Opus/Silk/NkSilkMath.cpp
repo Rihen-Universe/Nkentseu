@@ -12,7 +12,7 @@ namespace nkentseu {
 
 		// Port fidèle de libopus silk/Inlines.h (silk_INVERSE32_varQ).
 		int32 NkSilkMath::INVERSE32_varQ(int32 b32, int32 Qres) {
-			const int32 b_headrm = CLZ32(abs32(b32)) - 1;
+			const int32 b_headrm = CLZ32(Abs32(b32)) - 1;
 			const int32 b32_nrm = LSHIFT(b32, b_headrm);								  // Q: b_headrm
 			const int32 b32_inv = DIV32_16(kInt32Max >> 2, RSHIFT(b32_nrm, 16));		  // Q: 29+16-b_headrm
 			int32 result = LSHIFT(b32_inv, 16);											  // Q: 61-b_headrm
@@ -32,9 +32,9 @@ namespace nkentseu {
 
 		// Port fidèle de libopus silk/Inlines.h (silk_DIV32_varQ).
 		int32 NkSilkMath::DIV32_varQ(int32 a32, int32 b32, int32 Qres) {
-			const int32 a_headrm = CLZ32(abs32(a32)) - 1;
+			const int32 a_headrm = CLZ32(Abs32(a32)) - 1;
 			int32 a32_nrm = LSHIFT(a32, a_headrm);
-			const int32 b_headrm = CLZ32(abs32(b32)) - 1;
+			const int32 b_headrm = CLZ32(Abs32(b32)) - 1;
 			const int32 b32_nrm = LSHIFT(b32, b_headrm);
 			const int32 b32_inv = DIV32_16(kInt32Max >> 2, RSHIFT(b32_nrm, 16));
 			int32 result = SMULWB(a32_nrm, b32_inv);
@@ -52,7 +52,7 @@ namespace nkentseu {
 			}
 		}
 
-		int32 NkSilkMath::log2lin(int32 inLog_Q7) {
+		int32 NkSilkMath::Log2lin(int32 inLog_Q7) {
 			int32 out, frac_Q7;
 
 			if (inLog_Q7 < 0) {

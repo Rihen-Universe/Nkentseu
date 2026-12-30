@@ -8,7 +8,7 @@
  */
 
 #include "NKMedia/Video/NkVideoRecorder.h"
-#include <cstring> // memcpy
+#include "NKMemory/NKMemory.h" // memory::NkCopy ; (30/12/2026) à la place de <cstring>
 
 namespace nkentseu {
 	namespace media {
@@ -112,10 +112,11 @@ namespace nkentseu {
 			it.data.Resize(total);
 			uint8 *dst = it.data.Data();
 			if (!flipVertical) {
-				memcpy(dst, pixels, (size_t)total);
+				memory::NkCopy(dst, pixels, (size_t)total);
 			} else {
 				for (int32 y = 0; y < mHeight; ++y)
-					memcpy(dst + (uint64)y * stride, pixels + (uint64)(mHeight - 1 - y) * stride, (size_t)stride);
+					memory::NkCopy(dst + (uint64)y * stride, pixels + (uint64)(mHeight - 1 - y) * stride,
+								   (size_t)stride);
 			}
 			mMutex.Lock();
 			mQueue.PushBack(static_cast<Item &&>(it));
@@ -136,7 +137,7 @@ namespace nkentseu {
 			it.track = trackIdx;
 			it.frames = frames;
 			it.data.Resize(bytes);
-			memcpy(it.data.Data(), interleaved, (size_t)bytes);
+			memory::NkCopy(it.data.Data(), interleaved, (size_t)bytes);
 			mMutex.Lock();
 			mQueue.PushBack(static_cast<Item &&>(it));
 			mMutex.Unlock();
@@ -155,7 +156,7 @@ namespace nkentseu {
 			it.startMs = startMs;
 			it.durMs = durMs;
 			it.data.Resize((uint64)len + 1);
-			memcpy(it.data.Data(), utf8, (size_t)len + 1); // inclut le \0
+			memory::NkCopy(it.data.Data(), utf8, (size_t)len + 1); // inclut le \0
 			mMutex.Lock();
 			mQueue.PushBack(static_cast<Item &&>(it));
 			mMutex.Unlock();

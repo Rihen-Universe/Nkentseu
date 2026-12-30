@@ -383,7 +383,7 @@ namespace nkentseu {
 				cnz1[i] = 0;
 			}
 
-			DecCtx c;
+			NkDecCtx c;
 			c.Y = out.y.Data();
 			c.Cb = out.cb.Data();
 			c.Cr = out.cr.Data();
@@ -705,7 +705,7 @@ namespace nkentseu {
 				// ETAT : I et P BIT-EXACTS vs la reference (P : 96/96 combinaisons aux reglages
 				// x264 Main PAR DEFAUT). Les B (Direct spatial) sont NEUVES et pas encore validees.
 				const usize byteStart = (br.pos + 7) / 8; // cabac_alignment_one_bit -> octet
-				CabacMb cab;
+				NkCabacMb cab;
 				cab.InitSlice(mbW, mbH, c.qp, isI, cabacInitIdc);
 				cab.e.InitEngine(rbsp.Data(), (usize)rbsp.Size(), byteStart);
 				int32 mbAddr = 0;

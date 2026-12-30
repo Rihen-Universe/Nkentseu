@@ -45,7 +45,7 @@ namespace nkentseu {
 			}
 
 			// Sink polymorphe (par extension) : H.264 (.mp4/.mov) ou NkVideoWriter (.avi/.m1v/.mpg).
-			struct Sink {
+			struct NkSink {
 					int32 kind = -1; // 0 = H.264, 1 = NkVideoWriter
 					NkH264Encoder h264;
 					NkVideoWriter vw;
@@ -117,7 +117,7 @@ namespace nkentseu {
 		int32 NkVideoConverter::ImageSequenceToVideo(const char *prefix, int32 digits, const char *suffix, int32 first,
 													 int32 count, const char *outPath, int32 fpsNum, int32 fpsDen,
 													 int32 quality) {
-			Sink sink;
+			NkSink sink;
 			int32 written = 0;
 			char path[512];
 			for (int32 f = 0; f < count; ++f) {
@@ -185,7 +185,7 @@ namespace nkentseu {
 			if (moviData == 0)
 				return 0;
 
-			Sink sink;
+			NkSink sink;
 			int32 written = 0;
 			usize p = moviData;
 			while (p + 8 <= moviEnd) {

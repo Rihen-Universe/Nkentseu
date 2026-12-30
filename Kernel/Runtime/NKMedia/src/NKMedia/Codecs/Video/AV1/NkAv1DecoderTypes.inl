@@ -109,7 +109,7 @@
 				return n == 0 ? x : (x + (1 << (n - 1))) >> n;
 			}
 
-			inline int64 NkAv1Round2_64(int64 x, int32 n) {
+			inline int64 NkAv1Round2Int64(int64 x, int32 n) {
 				return n == 0 ? x : (x + ((int64)1 << (n - 1))) >> n;
 			}
 

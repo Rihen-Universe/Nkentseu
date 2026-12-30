@@ -66,16 +66,16 @@
 
 			// average_split_mvs (reconinter.c) : MV chroma sous-échantillonnée depuis
 			// les MV des sous-blocs 4x4 luma couverts.
-			SimpleMv AverageSplitMvs(const MiCell &mi, int32 ref, int32 block, int32 ssx, int32 ssy) {
+			NkSimpleMv AverageSplitMvs(const NkMiCell &mi, int32 ref, int32 block, int32 ssx, int32 ssy) {
 				const int32 ssIdx = ((ssx > 0) ? 2 : 0) | ((ssy > 0) ? 1 : 0);
 				switch (ssIdx) {
 					case 0:
 						return mi.bmiMv[block][ref];
 					case 1:
-						return SimpleMv{(int16)RoundMvCompQ2(mi.bmiMv[block][ref].row + mi.bmiMv[block + 2][ref].row),
+						return NkSimpleMv{(int16)RoundMvCompQ2(mi.bmiMv[block][ref].row + mi.bmiMv[block + 2][ref].row),
 										(int16)RoundMvCompQ2(mi.bmiMv[block][ref].col + mi.bmiMv[block + 2][ref].col)};
 					case 2:
-						return SimpleMv{(int16)RoundMvCompQ2(mi.bmiMv[block][ref].row + mi.bmiMv[block + 1][ref].row),
+						return NkSimpleMv{(int16)RoundMvCompQ2(mi.bmiMv[block][ref].row + mi.bmiMv[block + 1][ref].row),
 										(int16)RoundMvCompQ2(mi.bmiMv[block][ref].col + mi.bmiMv[block + 1][ref].col)};
 					default: {
 						int32 r = 0, c = 0;
@@ -83,16 +83,16 @@
 							r += mi.bmiMv[k][ref].row;
 							c += mi.bmiMv[k][ref].col;
 						}
-						return SimpleMv{(int16)RoundMvCompQ4(r), (int16)RoundMvCompQ4(c)};
+						return NkSimpleMv{(int16)RoundMvCompQ4(r), (int16)RoundMvCompQ4(c)};
 					}
 				}
 			}
 
 			// build_inter_predictors (une région rectangulaire d'UN plan, UN sous-bloc
 			// si sbType<8x8). `x,y,w,h` en pixels du PLAN ; `dst` déjà positionné.
-			void PredictInterRegion(const FrameParseState &st, int32 plane, int32 bw, int32 bh, int32 x, int32 y,
+			void PredictInterRegion(const NkFrameParseState &st, int32 plane, int32 bw, int32 bh, int32 x, int32 y,
 									int32 w, int32 h, int32 block, uint8 *dst, int32 dstStride) {
-				const MiCell &mi = st.cur;
+				const NkMiCell &mi = st.cur;
 				const bool isCompound = mi.HasSecondRef();
 				const int32 ssx = plane ? st.hdr->subsamplingX : 0;
 				const int32 ssy = plane ? st.hdr->subsamplingY : 0;
@@ -105,10 +105,10 @@
 				const int32 blockX = (-st.mbToLeftEdge) >> (3 + ssx);
 				const int32 blockY = (-st.mbToTopEdge) >> (3 + ssy);
 				for (int32 ref = 0; ref < (isCompound ? 2 : 1); ++ref) {
-					const SimpleMv mv =
+					const NkSimpleMv mv =
 						(mi.sbType < kBlock8x8) ? AverageSplitMvs(mi, ref, block, ssx, ssy) : mi.mv[ref];
 					// clamp_mv_to_umv_border_sb : MV → Q4 (échelle luma/chroma) + clamp UMV.
-					SimpleMv mvQ4{(int16)(mv.row * (1 << (1 - ssy))), (int16)(mv.col * (1 << (1 - ssx)))};
+					NkSimpleMv mvQ4{(int16)(mv.row * (1 << (1 - ssy))), (int16)(mv.col * (1 << (1 - ssx)))};
 					constexpr int32 kInterpExtend = 4;
 					const int32 spelLeft = (kInterpExtend + bw) << 4, spelRight = spelLeft - 16;
 					const int32 spelTop = (kInterpExtend + bh) << 4, spelBottom = spelTop - 16;
@@ -128,8 +128,8 @@
 
 			// build_inter_predictors_for_planes : dispatch par plan, sous-blocs 4x4 si
 			// sbType<8x8 (chaque sous-bloc peut avoir un MV distinct).
-			void PredictInter(const FrameParseState &st, int32 plane, uint8 *dst, int32 dstStride) {
-				const MiCell &mi = st.cur;
+			void PredictInter(const NkFrameParseState &st, int32 plane, uint8 *dst, int32 dstStride) {
+				const NkMiCell &mi = st.cur;
 				const int32 ssx = plane ? st.hdr->subsamplingX : 0;
 				const int32 ssy = plane ? st.hdr->subsamplingY : 0;
 				const int32 num4w = st.n4w[plane], num4h = st.n4h[plane];
@@ -147,7 +147,7 @@
 				(void)ssy;
 			}
 
-			void DecodeLeafBlock(NkVp8BoolDecoder &bd, FrameParseState &st, int32 miRow, int32 miCol, int32 bsize,
+			void DecodeLeafBlock(NkVp8BoolDecoder &bd, NkFrameParseState &st, int32 miRow, int32 miCol, int32 bsize,
 								 int32 bwl, int32 bhl) {
 				const NkVp9FrameHeader &hdr = *st.hdr;
 				const NkVp9FrameContext &fc = *st.fc;
@@ -174,8 +174,8 @@
 					st.leftOff[p] = ((miRow * 2) & 15) >> ssy;
 				}
 
-				MiCell &cell = st.cur;
-				cell = MiCell{};
+				NkMiCell &cell = st.cur;
+				cell = NkMiCell{};
 				cell.sbType = (uint8)bsize;
 
 				if (st.isInterFrame) {
@@ -306,12 +306,12 @@
 				return v < lo ? lo : (v > hi ? hi : v);
 			}
 
-			bool UseMvHp(const SimpleMv &ref) {
+			bool UseMvHp(const NkSimpleMv &ref) {
 				return (ref.row < kMvRefThresh && ref.row > -kMvRefThresh) &&
 					   (ref.col < kMvRefThresh && ref.col > -kMvRefThresh);
 			}
 
-			void ClampMvRef(SimpleMv &mv, const FrameParseState &st) {
+			void ClampMvRef(NkSimpleMv &mv, const NkFrameParseState &st) {
 				mv.col = (int16)ClampI(mv.col, st.mbToLeftEdge - kMvBorder, st.mbToRightEdge + kMvBorder);
 				mv.row = (int16)ClampI(mv.row, st.mbToTopEdge - kMvBorder, st.mbToBottomEdge + kMvBorder);
 			}
@@ -321,7 +321,7 @@
 			const int32 kIdxNColumnToSubblock[4][2] = {{1, 2}, {1, 3}, {3, 2}, {3, 3}};
 
 			// get_sub_block_mv : MV du voisin, en tenant compte des sous-blocs 4x4.
-			SimpleMv GetSubBlockMv(const MiCell &cand, int32 which, int32 searchCol, int32 block) {
+			NkSimpleMv GetSubBlockMv(const NkMiCell &cand, int32 which, int32 searchCol, int32 block) {
 				if (block >= 0 && cand.sbType < kBlock8x8)
 					return cand.bmiMv[kIdxNColumnToSubblock[block][searchCol == 0 ? 1 : 0]][which];
 				return cand.mv[which];
@@ -329,8 +329,8 @@
 
 			// scale_mv : inverse le signe si le sign bias diffère entre la réf du
 			// candidat et la réf recherchée.
-			SimpleMv ScaleMv(const MiCell &mi, int32 ref, int32 thisRefFrame, const int32 *signBias) {
-				SimpleMv mv = mi.mv[ref];
+			NkSimpleMv ScaleMv(const NkMiCell &mi, int32 ref, int32 thisRefFrame, const int32 *signBias) {
+				NkSimpleMv mv = mi.mv[ref];
 				if (signBias[mi.refFrame[ref]] != signBias[thisRefFrame]) {
 					mv.row = (int16)(-mv.row);
 					mv.col = (int16)(-mv.col);
@@ -338,14 +338,14 @@
 				return mv;
 			}
 
-			bool IsInsideTile(const FrameParseState &st, int32 miRow, int32 miCol, int32 posRow, int32 posCol) {
+			bool IsInsideTile(const NkFrameParseState &st, int32 miRow, int32 miCol, int32 posRow, int32 posCol) {
 				return !(miRow + posRow < 0 || miCol + posCol < st.tileMiColStart || miRow + posRow >= st.miRows ||
 						 miCol + posCol >= st.tileMiColEnd);
 			}
 
 			// ADD_MV_REF_LIST / _EB : ajoute mv à la liste si absent ; renvoie true si on
 			// doit s'arrêter (2e MV trouvée, ou early_break sur la 1re).
-			bool AddMvRefList(const SimpleMv &mv, int32 &refmvCount, SimpleMv mvList[2], bool earlyBreak) {
+			bool AddMvRefList(const NkSimpleMv &mv, int32 &refmvCount, NkSimpleMv mvList[2], bool earlyBreak) {
 				if (refmvCount) {
 					if (mv != mvList[0]) {
 						mvList[refmvCount] = mv;
@@ -361,13 +361,13 @@
 			// dec_find_mv_refs (vp9_decodemv.c) : recherche des MV candidats pour un
 			// bloc/référence donnés. `block` >= 0 pour les sous-blocs 4x4 (sub8x8),
 			// -1 pour un bloc >=8x8. Renvoie refmvCount (1 sauf NEARMV : 2).
-			int32 DecFindMvRefs(const FrameParseState &st, int32 mode, int32 refFrame, const int8 mvRefSearch[8][2],
-								SimpleMv mvList[2], int32 miRow, int32 miCol, int32 block) {
+			int32 DecFindMvRefs(const NkFrameParseState &st, int32 mode, int32 refFrame, const int8 mvRefSearch[8][2],
+								NkSimpleMv mvList[2], int32 miRow, int32 miCol, int32 block) {
 				int32 refmvCount = 0;
 				bool differentRefFound = false;
 				const bool earlyBreak = (mode != 11); // NEARMV=11 (NEARESTMV=10,ZEROMV=12,NEWMV=13)
-				mvList[0] = SimpleMv{};
-				mvList[1] = SimpleMv{};
+				mvList[0] = NkSimpleMv{};
+				mvList[1] = NkSimpleMv{};
 
 				int32 i = 0;
 				if (block >= 0) {
@@ -375,7 +375,7 @@
 						const int32 pr = mvRefSearch[i][0], pc = mvRefSearch[i][1];
 						if (!IsInsideTile(st, miRow, miCol, pr, pc))
 							continue;
-						const MiCell &cand = st.mi[(miRow + pr) * st.miCols + (miCol + pc)];
+						const NkMiCell &cand = st.mi[(miRow + pr) * st.miCols + (miCol + pc)];
 						differentRefFound = true;
 						if (cand.refFrame[0] == refFrame) {
 							if (AddMvRefList(GetSubBlockMv(cand, 0, pc, block), refmvCount, mvList, earlyBreak))
@@ -390,7 +390,7 @@
 					const int32 pr = mvRefSearch[i][0], pc = mvRefSearch[i][1];
 					if (!IsInsideTile(st, miRow, miCol, pr, pc))
 						continue;
-					const MiCell &cand = st.mi[(miRow + pr) * st.miCols + (miCol + pc)];
+					const NkMiCell &cand = st.mi[(miRow + pr) * st.miCols + (miCol + pc)];
 					differentRefFound = true;
 					if (cand.refFrame[0] == refFrame) {
 						if (AddMvRefList(cand.mv[0], refmvCount, mvList, earlyBreak))
@@ -403,10 +403,10 @@
 				if (st.usePrevFrameMvs && st.prevMvs) {
 					const NkVp9MvRef &pm = st.prevMvs[miRow * st.miCols + miCol];
 					if (pm.refFrame[0] == refFrame) {
-						if (AddMvRefList(SimpleMv{pm.mvRow[0], pm.mvCol[0]}, refmvCount, mvList, earlyBreak))
+						if (AddMvRefList(NkSimpleMv{pm.mvRow[0], pm.mvCol[0]}, refmvCount, mvList, earlyBreak))
 							goto Done;
 					} else if (pm.refFrame[1] == refFrame) {
-						if (AddMvRefList(SimpleMv{pm.mvRow[1], pm.mvCol[1]}, refmvCount, mvList, earlyBreak))
+						if (AddMvRefList(NkSimpleMv{pm.mvRow[1], pm.mvCol[1]}, refmvCount, mvList, earlyBreak))
 							goto Done;
 					}
 				}
@@ -415,7 +415,7 @@
 						const int32 pr = mvRefSearch[i][0], pc = mvRefSearch[i][1];
 						if (!IsInsideTile(st, miRow, miCol, pr, pc))
 							continue;
-						const MiCell &cand = st.mi[(miRow + pr) * st.miCols + (miCol + pc)];
+						const NkMiCell &cand = st.mi[(miRow + pr) * st.miCols + (miCol + pc)];
 						if (!cand.IsInter())
 							continue;
 						if (cand.refFrame[0] != refFrame) {
@@ -431,7 +431,7 @@
 				if (st.usePrevFrameMvs && st.prevMvs) {
 					const NkVp9MvRef &pm = st.prevMvs[miRow * st.miCols + miCol];
 					if (pm.refFrame[0] != refFrame && pm.refFrame[0] > 0) {
-						SimpleMv mv{pm.mvRow[0], pm.mvCol[0]};
+						NkSimpleMv mv{pm.mvRow[0], pm.mvCol[0]};
 						if (st.signBias[pm.refFrame[0]] != st.signBias[refFrame]) {
 							mv.row = (int16)(-mv.row);
 							mv.col = (int16)(-mv.col);
@@ -441,7 +441,7 @@
 					}
 					if (pm.refFrame[1] > 0 && pm.refFrame[1] != refFrame &&
 						!(pm.mvRow[1] == pm.mvRow[0] && pm.mvCol[1] == pm.mvCol[0])) {
-						SimpleMv mv{pm.mvRow[1], pm.mvCol[1]};
+						NkSimpleMv mv{pm.mvRow[1], pm.mvCol[1]};
 						if (st.signBias[pm.refFrame[1]] != st.signBias[refFrame]) {
 							mv.row = (int16)(-mv.row);
 							mv.col = (int16)(-mv.col);
@@ -458,10 +458,10 @@
 			}
 
 			// append_sub8x8_mvs_for_idx : MV candidate pour un sous-bloc <8x8 donné.
-			void AppendSub8x8Mvs(const FrameParseState &st, const int8 mvRefSearch[8][2], int32 bMode, int32 block,
-								 int32 ref, int32 miRow, int32 miCol, SimpleMv &bestSub8x8) {
-				const MiCell &mi = st.cur;
-				SimpleMv mvList[2];
+			void AppendSub8x8Mvs(const NkFrameParseState &st, const int8 mvRefSearch[8][2], int32 bMode, int32 block,
+								 int32 ref, int32 miRow, int32 miCol, NkSimpleMv &bestSub8x8) {
+				const NkMiCell &mi = st.cur;
+				NkSimpleMv mvList[2];
 				if (block == 0) {
 					const int32 n = DecFindMvRefs(st, bMode, mi.refFrame[ref], mvRefSearch, mvList, miRow, miCol, 0);
 					bestSub8x8 = mvList[n - 1];
@@ -470,7 +470,7 @@
 						bestSub8x8 = mi.bmiMv[0][ref];
 					} else {
 						DecFindMvRefs(st, bMode, mi.refFrame[ref], mvRefSearch, mvList, miRow, miCol, block);
-						bestSub8x8 = SimpleMv{};
+						bestSub8x8 = NkSimpleMv{};
 						for (int32 n = 0; n < 2; ++n)
 							if (mi.bmiMv[0][ref] != mvList[n]) {
 								bestSub8x8 = mvList[n];
@@ -481,7 +481,7 @@
 					if (bMode == 10) {
 						bestSub8x8 = mi.bmiMv[2][ref];
 					} else {
-						bestSub8x8 = SimpleMv{};
+						bestSub8x8 = NkSimpleMv{};
 						if (mi.bmiMv[2][ref] != mi.bmiMv[1][ref]) {
 							bestSub8x8 = mi.bmiMv[1][ref];
 						} else if (mi.bmiMv[2][ref] != mi.bmiMv[0][ref]) {
@@ -502,7 +502,7 @@
 
 			// vp9_get_pred_context_seg_id : somme des flags seg_id_predicted des voisins
 			// above/left (0, 1 ou 2) — contexte de la proba de réutilisation temporelle.
-			int32 GetPredContextSegId(const MiCell *above, const MiCell *left) {
+			int32 GetPredContextSegId(const NkMiCell *above, const NkMiCell *left) {
 				const int32 a = above ? above->segIdPredicted : 0;
 				const int32 l = left ? left->segIdPredicted : 0;
 				return a + l;
@@ -510,7 +510,7 @@
 
 			// dec_get_segment_id : MIN du segment_id sur l'emprise x_mis*y_mis du bloc,
 			// lu dans la carte de la trame PRÉCÉDENTE (0 si indisponible).
-			int32 DecGetSegmentId(const FrameParseState &st, int32 miRow, int32 miCol, int32 xMis, int32 yMis) {
+			int32 DecGetSegmentId(const NkFrameParseState &st, int32 miRow, int32 miCol, int32 xMis, int32 yMis) {
 				if (!st.lastSegMap)
 					return 0;
 				int32 segId = 7; // MAX_SEGMENTS-1 ; minimisé ci-dessous
@@ -521,7 +521,7 @@
 			}
 
 			// set_segment_id : écriture UNIFORME de segId sur l'emprise, dans la carte COURANTE.
-			void SetSegmentId(FrameParseState &st, int32 miRow, int32 miCol, int32 xMis, int32 yMis, int32 segId) {
+			void SetSegmentId(NkFrameParseState &st, int32 miRow, int32 miCol, int32 xMis, int32 yMis, int32 segId) {
 				if (!st.currentSegMap)
 					return;
 				for (int32 y = 0; y < yMis; ++y)
@@ -531,7 +531,7 @@
 
 			// copy_segment_id (cas !update_map) : recopie last→current cellule par cellule
 			// sur l'emprise (0 si last indisponible) — AUCUN bit lu dans le bitstream.
-			void CopySegmentId(FrameParseState &st, int32 miRow, int32 miCol, int32 xMis, int32 yMis) {
+			void CopySegmentId(NkFrameParseState &st, int32 miRow, int32 miCol, int32 xMis, int32 yMis) {
 				if (!st.currentSegMap)
 					return;
 				for (int32 y = 0; y < yMis; ++y) {
@@ -544,7 +544,7 @@
 
 			// read_intra_segment_id : trame clé/intra-only — pas de prédiction temporelle
 			// (toujours 0 si !update_map, sinon lecture directe de l'arbre).
-			int32 ReadIntraSegmentId(NkVp8BoolDecoder &bd, FrameParseState &st, int32 miRow, int32 miCol, int32 xMis,
+			int32 ReadIntraSegmentId(NkVp8BoolDecoder &bd, NkFrameParseState &st, int32 miRow, int32 miCol, int32 xMis,
 									 int32 yMis) {
 				const NkVp9FrameHeader &hdr = *st.hdr;
 				if (!hdr.segEnabled)
@@ -560,7 +560,7 @@
 
 			// read_inter_segment_id : trame inter — prédiction temporelle optionnelle
 			// (1 bit "réutiliser le segment prédit" avant de retomber sur l'arbre complet).
-			int32 ReadInterSegmentId(NkVp8BoolDecoder &bd, FrameParseState &st, MiCell &mi, int32 miRow, int32 miCol,
+			int32 ReadInterSegmentId(NkVp8BoolDecoder &bd, NkFrameParseState &st, NkMiCell &mi, int32 miRow, int32 miCol,
 									 int32 xMis, int32 yMis) {
 				const NkVp9FrameHeader &hdr = *st.hdr;
 				if (!hdr.segEnabled)
@@ -584,7 +584,7 @@
 
 			// --- Contextes de prédiction (vp9_pred_common.h/.c) ---
 
-			int32 GetIntraInterContext(const MiCell *above, const MiCell *left) {
+			int32 GetIntraInterContext(const NkMiCell *above, const NkMiCell *left) {
 				const bool hasAbove = above != nullptr, hasLeft = left != nullptr;
 				if (hasAbove && hasLeft) {
 					const bool aIntra = !above->IsInter(), lIntra = !left->IsInter();
@@ -595,7 +595,7 @@
 				return 0;
 			}
 
-			int32 GetSwitchableInterpContext(const MiCell *above, const MiCell *left) {
+			int32 GetSwitchableInterpContext(const NkMiCell *above, const NkMiCell *left) {
 				const int32 leftType = left ? left->interpFilter : 3;
 				const int32 aboveType = above ? above->interpFilter : 3;
 				if (leftType == aboveType)
@@ -607,8 +607,8 @@
 				return 3;
 			}
 
-			int32 GetReferenceModeContext(const FrameParseState &st) {
-				const MiCell *a = st.aboveMi, *l = st.leftMi;
+			int32 GetReferenceModeContext(const NkFrameParseState &st) {
+				const NkMiCell *a = st.aboveMi, *l = st.leftMi;
 				const bool hasA = a != nullptr, hasL = l != nullptr;
 				if (hasA && hasL) {
 					if (!a->HasSecondRef() && !l->HasSecondRef())
@@ -620,14 +620,14 @@
 					return 4;
 				}
 				if (hasA || hasL) {
-					const MiCell *e = hasA ? a : l;
+					const NkMiCell *e = hasA ? a : l;
 					return e->HasSecondRef() ? 3 : (e->refFrame[0] == st.compFixedRef ? 1 : 0);
 				}
 				return 1;
 			}
 
-			int32 GetPredContextCompRefP(const FrameParseState &st) {
-				const MiCell *a = st.aboveMi, *l = st.leftMi;
+			int32 GetPredContextCompRefP(const NkFrameParseState &st) {
+				const NkMiCell *a = st.aboveMi, *l = st.leftMi;
 				const bool hasA = a != nullptr, hasL = l != nullptr;
 				const int32 fixRefIdx = st.signBias[st.compFixedRef];
 				const int32 varRefIdx = fixRefIdx ? 0 : 1;
@@ -636,7 +636,7 @@
 					if (aIntra && lIntra)
 						return 2;
 					if (aIntra || lIntra) {
-						const MiCell *e = aIntra ? l : a;
+						const NkMiCell *e = aIntra ? l : a;
 						if (!e->HasSecondRef())
 							return 1 + 2 * (e->refFrame[0] != st.compVarRef[1] ? 1 : 0);
 						return 1 + 2 * (e->refFrame[varRefIdx] != st.compVarRef[1] ? 1 : 0);
@@ -664,7 +664,7 @@
 					return (vrfa == vrfl) ? 4 : 2;
 				}
 				if (hasA || hasL) {
-					const MiCell *e = hasA ? a : l;
+					const NkMiCell *e = hasA ? a : l;
 					if (!e->IsInter())
 						return 2;
 					if (e->HasSecondRef())
@@ -674,7 +674,7 @@
 				return 2;
 			}
 
-			int32 GetPredContextSingleRefP1(const MiCell *above, const MiCell *left) {
+			int32 GetPredContextSingleRefP1(const NkMiCell *above, const NkMiCell *left) {
 				const bool hasA = above != nullptr, hasL = left != nullptr;
 				const int32 kLast = 1;
 				if (hasA && hasL) {
@@ -682,7 +682,7 @@
 					if (aI && lI)
 						return 2;
 					if (aI || lI) {
-						const MiCell *e = aI ? left : above;
+						const NkMiCell *e = aI ? left : above;
 						if (!e->HasSecondRef())
 							return 4 * (e->refFrame[0] == kLast ? 1 : 0);
 						return 1 + ((e->refFrame[0] == kLast || e->refFrame[1] == kLast) ? 1 : 0);
@@ -705,7 +705,7 @@
 					return 2 * (above->refFrame[0] == kLast ? 1 : 0) + 2 * (left->refFrame[0] == kLast ? 1 : 0);
 				}
 				if (hasA || hasL) {
-					const MiCell *e = hasA ? above : left;
+					const NkMiCell *e = hasA ? above : left;
 					if (!e->IsInter())
 						return 2;
 					if (!e->HasSecondRef())
@@ -715,7 +715,7 @@
 				return 2;
 			}
 
-			int32 GetPredContextSingleRefP2(const MiCell *above, const MiCell *left) {
+			int32 GetPredContextSingleRefP2(const NkMiCell *above, const NkMiCell *left) {
 				const bool hasA = above != nullptr, hasL = left != nullptr;
 				const int32 kLast = 1, kGolden = 2, kAltref = 3;
 				if (hasA && hasL) {
@@ -723,7 +723,7 @@
 					if (aI && lI)
 						return 2;
 					if (aI || lI) {
-						const MiCell *e = aI ? left : above;
+						const NkMiCell *e = aI ? left : above;
 						if (!e->HasSecondRef()) {
 							if (e->refFrame[0] == kLast)
 								return 3;
@@ -758,7 +758,7 @@
 					return 2 * (a0 == kGolden ? 1 : 0) + 2 * (l0 == kGolden ? 1 : 0);
 				}
 				if (hasA || hasL) {
-					const MiCell *e = hasA ? above : left;
+					const NkMiCell *e = hasA ? above : left;
 					if (!e->IsInter() || (e->refFrame[0] == kLast && !e->HasSecondRef()))
 						return 2;
 					if (!e->HasSecondRef())
@@ -770,14 +770,14 @@
 
 			// --- Lecture des modes/MV/refs (vp9_decodemv.c) ---
 
-			int32 ReadInterMode(NkVp8BoolDecoder &bd, FrameParseState &st, int32 ctx) {
+			int32 ReadInterMode(NkVp8BoolDecoder &bd, NkFrameParseState &st, int32 ctx) {
 				const int32 idx = bd.GetTree(kVp9InterModeTree, st.fc->interModeProbs[ctx]);
 				if (st.counts)
 					++st.counts->interMode[ctx][idx];
 				return 10 + idx; // NEARESTMV=10
 			}
 
-			void ReadRefFrames(NkVp8BoolDecoder &bd, FrameParseState &st, int32 segId, int8 refFrame[2]) {
+			void ReadRefFrames(NkVp8BoolDecoder &bd, NkFrameParseState &st, int32 segId, int8 refFrame[2]) {
 				if (st.hdr->segEnabled && st.hdr->segFeatureEnabled[segId][2]) { // SEG_LVL_REF_FRAME
 					refFrame[0] = (int8)st.hdr->segFeatureData[segId][2];
 					refFrame[1] = -1;
@@ -816,7 +816,7 @@
 				}
 			}
 
-			int32 ReadIsInterBlock(NkVp8BoolDecoder &bd, FrameParseState &st, int32 segId) {
+			int32 ReadIsInterBlock(NkVp8BoolDecoder &bd, NkFrameParseState &st, int32 segId) {
 				if (st.hdr->segEnabled && st.hdr->segFeatureEnabled[segId][2])
 					return st.hdr->segFeatureData[segId][2] != 0; // != INTRA_FRAME(0)
 				const int32 ctx = GetIntraInterContext(st.aboveMi, st.leftMi);
@@ -826,7 +826,7 @@
 				return isInter;
 			}
 
-			int32 ReadSwitchableInterpFilter(NkVp8BoolDecoder &bd, FrameParseState &st) {
+			int32 ReadSwitchableInterpFilter(NkVp8BoolDecoder &bd, NkFrameParseState &st) {
 				const int32 ctx = GetSwitchableInterpContext(st.aboveMi, st.leftMi);
 				const int32 type = bd.GetTree(kVp9SwitchableInterpTree, st.fc->switchableInterpProb[ctx]);
 				if (st.counts)
@@ -874,7 +874,7 @@
 				return sign ? -mag : mag;
 			}
 
-			void ReadMv(NkVp8BoolDecoder &bd, FrameParseState &st, SimpleMv &mv, const SimpleMv &ref, bool allowHp) {
+			void ReadMv(NkVp8BoolDecoder &bd, NkFrameParseState &st, NkSimpleMv &mv, const NkSimpleMv &ref, bool allowHp) {
 				const NkVp9FrameContext &fc = *st.fc;
 				const int32 joint = bd.GetTree(kVp9MvJointTree, fc.nmvJoints);
 				if (st.counts)
@@ -889,13 +889,13 @@
 				mv.col = (int16)(ref.col + dc);
 			}
 
-			bool IsMvValid(const SimpleMv &mv) {
+			bool IsMvValid(const NkSimpleMv &mv) {
 				return mv.row > kMvLow && mv.row < kMvUpp && mv.col > kMvLow && mv.col < kMvUpp;
 			}
 
 			// assign_mv : NEWMV lit un delta ; NEAR(EST)MV recopie le candidat ; ZEROMV = 0.
-			bool AssignMv(NkVp8BoolDecoder &bd, FrameParseState &st, int32 mode, SimpleMv mv[2], SimpleMv refMv[2],
-						  SimpleMv nearNearestMv[2], bool isCompound, bool allowHp) {
+			bool AssignMv(NkVp8BoolDecoder &bd, NkFrameParseState &st, int32 mode, NkSimpleMv mv[2], NkSimpleMv refMv[2],
+						  NkSimpleMv nearNearestMv[2], bool isCompound, bool allowHp) {
 				switch (mode) {
 					case 13: // NEWMV
 						for (int32 i = 0; i < (isCompound ? 2 : 1); ++i) {
@@ -910,8 +910,8 @@
 						mv[1] = nearNearestMv[1];
 						return true;
 					case 12: // ZEROMV
-						mv[0] = SimpleMv{};
-						mv[1] = SimpleMv{};
+						mv[0] = NkSimpleMv{};
+						mv[1] = NkSimpleMv{};
 						return true;
 					default:
 						return false;
@@ -920,23 +920,23 @@
 
 			// get_mode_context (decodemv.c) : contexte inter_mode depuis les 2 voisins
 			// immédiats (mode_2_counter/counter_to_context, tables extraites).
-			int32 GetModeContext(const FrameParseState &st, const int8 mvRefSearch[8][2], int32 miRow, int32 miCol) {
+			int32 GetModeContext(const NkFrameParseState &st, const int8 mvRefSearch[8][2], int32 miRow, int32 miCol) {
 				int32 counter = 0;
 				for (int32 i = 0; i < 2; ++i) {
 					const int32 pr = mvRefSearch[i][0], pc = mvRefSearch[i][1];
 					if (!IsInsideTile(st, miRow, miCol, pr, pc))
 						continue;
-					const MiCell &cand = st.mi[(miRow + pr) * st.miCols + (miCol + pc)];
+					const NkMiCell &cand = st.mi[(miRow + pr) * st.miCols + (miCol + pc)];
 					counter += kVp9Mode2Counter[cand.mode];
 				}
 				return kVp9CounterToContext[counter];
 			}
 
 			// read_inter_block_mode_info : modes + MV d'un bloc inter (>=8x8 et sub8x8).
-			void ReadInterBlockModeInfo(NkVp8BoolDecoder &bd, FrameParseState &st, int32 miRow, int32 miCol) {
-				MiCell &mi = st.cur;
+			void ReadInterBlockModeInfo(NkVp8BoolDecoder &bd, NkFrameParseState &st, int32 miRow, int32 miCol) {
+				NkMiCell &mi = st.cur;
 				const bool allowHp = st.allowHighPrecisionMv;
-				SimpleMv bestRefMvs[2];
+				NkSimpleMv bestRefMvs[2];
 				ReadRefFrames(bd, st, mi.segId, mi.refFrame);
 				const bool isCompound = mi.HasSecondRef();
 				const int8(*mvRefSearch)[2] = kVp9MvRefBlocks[mi.sbType];
@@ -955,7 +955,7 @@
 				if (mi.sbType < kBlock8x8) {
 					int32 bModeLast = 0;
 					bool gotMvRefsForNew = false;
-					SimpleMv bestSub8x8[2] = {SimpleMv{}, SimpleMv{}};
+					NkSimpleMv bestSub8x8[2] = {NkSimpleMv{}, NkSimpleMv{}};
 					// Dimensions du bloc en unités 4x4 (BLOCK_4X4=0 : 1x1, BLOCK_4X8=1 : 1
 					// col × 2 rangées, BLOCK_8X4=2 : 2 col × 1 rangée).
 					const int32 num4x4w = (mi.sbType == 2) ? 2 : 1;
@@ -970,7 +970,7 @@
 									AppendSub8x8Mvs(st, mvRefSearch, bMode, j, ref, miRow, miCol, bestSub8x8[ref]);
 							} else if (bMode == 13 && !gotMvRefsForNew) { // NEWMV
 								for (int32 ref = 0; ref < (isCompound ? 2 : 1); ++ref) {
-									SimpleMv tmp[2];
+									NkSimpleMv tmp[2];
 									DecFindMvRefs(st, 13, mi.refFrame[ref], mvRefSearch, tmp, miRow, miCol, -1);
 									// lower_mv_precision.
 									if (!(allowHp && UseMvHp(tmp[0]))) {
@@ -983,10 +983,10 @@
 								}
 								gotMvRefsForNew = true;
 							}
-							SimpleMv mvOut[2];
+							NkSimpleMv mvOut[2];
 							if (!AssignMv(bd, st, bMode, mvOut, bestRefMvs, bestSub8x8, isCompound, allowHp)) {
-								mvOut[0] = SimpleMv{};
-								mvOut[1] = SimpleMv{};
+								mvOut[0] = NkSimpleMv{};
+								mvOut[1] = NkSimpleMv{};
 							}
 							mi.bmiMv[j][0] = mvOut[0];
 							mi.bmiMv[j][1] = mvOut[1];
@@ -1009,10 +1009,10 @@
 				} else {
 					if (mi.mode != 12) { // != ZEROMV
 						for (int32 ref = 0; ref < (isCompound ? 2 : 1); ++ref) {
-							SimpleMv tmp[2];
+							NkSimpleMv tmp[2];
 							const int32 n =
 								DecFindMvRefs(st, mi.mode, mi.refFrame[ref], mvRefSearch, tmp, miRow, miCol, -1);
-							SimpleMv &best = tmp[n - 1];
+							NkSimpleMv &best = tmp[n - 1];
 							if (!(allowHp && UseMvHp(best))) {
 								if (best.row & 1)
 									best.row += (best.row > 0 ? -1 : 1);
@@ -1022,10 +1022,10 @@
 							bestRefMvs[ref] = best;
 						}
 					}
-					SimpleMv mvOut[2];
+					NkSimpleMv mvOut[2];
 					if (!AssignMv(bd, st, mi.mode, mvOut, bestRefMvs, bestRefMvs, isCompound, allowHp)) {
-						mvOut[0] = SimpleMv{};
-						mvOut[1] = SimpleMv{};
+						mvOut[0] = NkSimpleMv{};
+						mvOut[1] = NkSimpleMv{};
 					}
 					mi.mv[0] = mvOut[0];
 					mi.mv[1] = mvOut[1];

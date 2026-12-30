@@ -7,7 +7,7 @@
 
 #include "NKMedia/Codecs/Opus/Celt/NkCeltAntiCollapse.h"
 
-#include <cmath> // exp2f/sqrtf — math C
+#include "NKMath/NkFunctions.h" // NkPow (2^x), NkSqrt ; (30/12/2026) à la place de <cmath>
 
 namespace nkentseu {
 	namespace media {
@@ -22,7 +22,7 @@ namespace nkentseu {
 				e += X[i] * X[i];
 			if (e <= 0.0f)
 				return;
-			const float32 g = gain / ::sqrtf(e);
+			const float32 g = gain / math::NkSqrt(e);
 			for (int32 i = 0; i < N; ++i)
 				X[i] *= g;
 		}
@@ -32,14 +32,14 @@ namespace nkentseu {
 			const int32 blocks = 1 << LM;
 			// profondeur ≈ (1+pulses)/N0 >> LM.
 			const int32 depth = ((1 + pulses) / (N0 > 0 ? N0 : 1)) >> LM;
-			const float32 thresh = 0.5f * ::exp2f(-0.125f * (float32)depth);
-			const float32 sqrt1 = 1.0f / ::sqrtf((float32)(N0 << LM));
+			const float32 thresh = 0.5f * math::NkPow(2.0f, -0.125f * (float32)depth);
+			const float32 sqrt1 = 1.0f / math::NkSqrt((float32)(N0 << LM));
 
 			const float32 pmin = prev1 < prev2 ? prev1 : prev2;
 			float32 ediff = logE - pmin;
 			if (ediff < 0.0f)
 				ediff = 0.0f;
-			float32 r = (ediff < 16.0f) ? 2.0f * ::exp2f(-ediff) : 0.0f;
+			float32 r = (ediff < 16.0f) ? 2.0f * math::NkPow(2.0f, -ediff) : 0.0f;
 			if (LM == 3)
 				r *= 1.41421356f; // sqrt(2)
 			if (r > thresh)
@@ -82,7 +82,7 @@ namespace nkentseu {
 				float32 n = 0.0f;
 				for (int32 i = 0; i < 4; ++i)
 					n += X[i] * X[i];
-				n = ::sqrtf(n);
+				n = math::NkSqrt(n);
 				if (n < 2.0f - 1e-4f || n > 2.0f + 1e-4f)
 					ok = false;
 			}
@@ -106,7 +106,7 @@ namespace nkentseu {
 						nonZero = 1;
 					norm += X[i] * X[i];
 				}
-				norm = ::sqrtf(norm);
+				norm = math::NkSqrt(norm);
 				if (!nonZero)
 					ok = false;
 				if (norm < 1.0f - 1e-3f || norm > 1.0f + 1e-3f)

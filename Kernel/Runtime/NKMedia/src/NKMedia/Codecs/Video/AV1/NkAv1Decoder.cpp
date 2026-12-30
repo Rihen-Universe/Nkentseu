@@ -17,9 +17,7 @@
 
 #include "NKMedia/Codecs/Video/AV1/NkAv1Decoder.h"
 #include "NKMedia/Codecs/Video/AV1/NkAv1Symbol.h"
-#include "NKMemory/NKMemory.h"
-
-#include <new>
+#include "NKMemory/NKMemory.h" // aussi le new de placement (NkAllocator.h) ; (30/12/2026) <new> retiré
 
 namespace nkentseu {
 	namespace media {

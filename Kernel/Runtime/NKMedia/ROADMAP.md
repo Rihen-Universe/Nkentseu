@@ -45,6 +45,19 @@
 | 10. **Lecteur de documents PDF** | ✅ | **LECTURE SEULE** — `src/NKMedia/Pdf/`, **10 990 lignes** (dont 4 415 de table de glyphes générée). Index `xref` classique **et** flux xref + `ObjStm` + chaîne `/Prev`, arbre de pages, interpréteur de flux de contenu, polices embarquées via `NkFontParser` (`FontFile2`/`FontFile3`), `/Differences` + CMaps `ToUnicode`, rastérisation non-zero/even-odd + clipping, ombrages, `/Info`, `/StructTreeRoot`. Consommateurs réels : **NKCode** (`Shell/NkPdfViewer`) et **NKIlyana**. Historique détaillé + corpus de 258 PDF : voir `Kernel/AI/Applications/NKIlyana/ROADMAP.md` |
 
 ## Livré
+- **Noms de la refonte et bibliothèque standard (30/12/2026)** : les types au niveau d'un espace de noms portent le
+  préfixe `Nk` (`NkMediaZipEntry`, `NkCrawlRules`, `NkCrawledPage`, `NkDiagArchive`, `theora::NkDcWeights`...), les
+  fonctions commencent par une majuscule (`NkSilkMath::Log2lin`, `NkSilkLpc::Nlsf2a`, `pdf::NkPdfAssembleByStructure`),
+  les membres publics de `NkAmrDecoder`, `NkAmrFileReader` et `NkOpusDecoder` perdent leur `m`. Table :
+  `Tools/EnglishNaming/tables/rename_NKMedia_refonte.tsv`. Restent à nommer dans un lot à part : les fonctions de
+  SILK reprises en majuscules de la référence (`ADD32_ovflw`, `LIMIT_int`, `DIV32_varQ`...). Les 27 inclusions de la
+  bibliothèque standard (`<cmath>`, `<cstring>`, `<cstdio>`, `<cstdlib>`, `<new>`) et les 2 appels `std::` sont
+  remplacés par nos modules : `NKMath` (`NkPow`, `NkSqrt`, `NkCos`, `NkSin`, `NkFloor`, `NkCeil`), `NKMemory`
+  (`NkCopy`, `NkSet`, `NkCompare`, `NkAlloc`), `NKFileSystem` (`NkFile::ReadAllBytes`), `NKPlatform`
+  (`env::GetEnvVar`), `NKCore` (`NkCStrLen`). À savoir : `NkPow`, `NkCos` et `NkSin` en `float32` calculent en double
+  puis convertissent ; leur résultat diffère de `powf`, `exp2f`, `cosf` et `sinf` d'une unité du dernier bit dans
+  0,02 à 0,25 % des cas mesurés (AAC et CELT, décodeurs en virgule flottante) ; `NkSqrt`, `NkFloor` et `NkCeil`
+  rendent les mêmes bits.
 - **Découpage des gros fichiers (30/12/2026, refonte)** : `NkAv1Decoder.cpp` (7 926 lignes, 7 morceaux),
   `NkH264IntraDecoder.cpp`, `NkVp9Decoder.cpp`, `NkHevcCtu.cpp`, `NkVideoReader.cpp` (3 morceaux chacun) et
   `NkPdfGlyphList.cpp` (2 morceaux de table) sont découpés en `.inl` inclus à leur place, fonctions déplacées

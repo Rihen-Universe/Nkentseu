@@ -124,7 +124,7 @@
 									for (int32 i = 0; i < 7; ++i)
 										pr += kIntraFilterTaps[ctx.filterIntraMode_][(i1 << 2) + j1][i] * p[i];
 									pred[(i2 << 1) + i1][(j4 << 2) + j1] =
-										Clip1_8(NkAv1Round2Signed(pr, 4 /*INTRA_FILTER_SCALE_BITS*/));
+										Clip1Depth8(NkAv1Round2Signed(pr, 4 /*INTRA_FILTER_SCALE_BITS*/));
 								}
 							}
 						}
@@ -289,7 +289,7 @@
 								AboveRow[-2] = dup[0];
 								for (int32 i = 0; i < numPx; ++i) {
 									int32 s2 = -dup[i] + 9 * dup[i + 1] + 9 * dup[i + 2] - dup[i + 3];
-									s2 = Clip1_8(NkAv1Round2(s2, 4));
+									s2 = Clip1Depth8(NkAv1Round2(s2, 4));
 									AboveRow[2 * i - 1] = s2;
 									AboveRow[2 * i] = dup[i + 2];
 								}
@@ -307,7 +307,7 @@
 								LeftCol[-2] = dup[0];
 								for (int32 i = 0; i < numPx; ++i) {
 									int32 s2 = -dup[i] + 9 * dup[i + 1] + 9 * dup[i + 2] - dup[i + 3];
-									s2 = Clip1_8(NkAv1Round2(s2, 4));
+									s2 = Clip1Depth8(NkAv1Round2(s2, 4));
 									LeftCol[2 * i - 1] = s2;
 									LeftCol[2 * i] = dup[i + 2];
 								}
@@ -419,12 +419,12 @@
 						int32 sum = 0;
 						for (int32 k = 0; k < h; ++k)
 							sum += LeftCol[k];
-						avg = Clip1_8((sum + (h >> 1)) >> log2H);
+						avg = Clip1Depth8((sum + (h >> 1)) >> log2H);
 					} else if (haveAbove) {
 						int32 sum = 0;
 						for (int32 k = 0; k < w; ++k)
 							sum += AboveRow[k];
-						avg = Clip1_8((sum + (w >> 1)) >> log2W);
+						avg = Clip1Depth8((sum + (w >> 1)) >> log2W);
 					} else {
 						avg = 1 << (8 - 1);
 					}
@@ -480,7 +480,7 @@
 					for (int32 j = 0; j < w; ++j) {
 						const int32 dc = CurPix(ctx, plane, startX + j, startY + i);
 						const int32 scaledLuma = NkAv1Round2Signed(alpha * (L[i][j] - lumaAvg), 6);
-						CurPix(ctx, plane, startX + j, startY + i) = (uint8)Clip1_8(dc + scaledLuma);
+						CurPix(ctx, plane, startX + j, startY + i) = (uint8)Clip1Depth8(dc + scaledLuma);
 					}
 				}
 			}
@@ -756,7 +756,7 @@
 				const int64 e = ad - ((int64)1 << n);
 				int64 f;
 				if (n > 8 /*DIV_LUT_BITS*/)
-					f = NkAv1Round2_64(e, n - 8);
+					f = NkAv1Round2Int64(e, n - 8);
 				else
 					f = e << (8 - n);
 				divShift = n + 14 /*DIV_LUT_PREC_BITS*/;
@@ -953,7 +953,7 @@
 								  11);
 				for (int32 i = 0; i < predH; ++i) {
 					for (int32 j = 0; j < predW; ++j) {
-						const int32 obmcPx = Clip1_8(bs.mcPreds[1][i][j]);
+						const int32 obmcPx = Clip1Depth8(bs.mcPreds[1][i][j]);
 						const int32 mval = (pass == 0) ? mask[i] : mask[j];
 						uint8 &dst = CurPix(ctx, plane, predX + j, predY + i);
 						dst = (uint8)NkAv1Round2(mval * (int32)dst + (64 - mval) * obmcPx, 6);
@@ -1137,7 +1137,7 @@
 											2);
 						}
 						if (interIntra) {
-							const int32 pred0 = Clip1_8(NkAv1Round2(bs.mcPreds[0][y][x], interPostRound));
+							const int32 pred0 = Clip1Depth8(NkAv1Round2(bs.mcPreds[0][y][x], interPostRound));
 							const int32 pred1 = CurPix(ctx, plane, dstX + x, dstY + y);
 							CurPix(ctx, plane, dstX + x, dstY + y) =
 								(uint8)NkAv1Round2(m * pred1 + (64 - m) * pred0, 6);
@@ -1145,7 +1145,7 @@
 							const int32 pred0 = bs.mcPreds[0][y][x];
 							const int32 pred1 = bs.mcPreds[1][y][x];
 							CurPix(ctx, plane, dstX + x, dstY + y) =
-								(uint8)Clip1_8(NkAv1Round2(m * pred0 + (64 - m) * pred1, 6 + interPostRound));
+								(uint8)Clip1Depth8(NkAv1Round2(m * pred0 + (64 - m) * pred1, 6 + interPostRound));
 						}
 					}
 				}
@@ -1261,18 +1261,18 @@
 				} else if (!isCompound) {
 					for (int32 i = 0; i < h; ++i)
 						for (int32 j = 0; j < w; ++j)
-							CurPix(ctx, plane, x + j, y + i) = (uint8)Clip1_8(bs.mcPreds[0][i][j]);
+							CurPix(ctx, plane, x + j, y + i) = (uint8)Clip1Depth8(bs.mcPreds[0][i][j]);
 				} else if (ctx.compoundTypeBlk == kCompoundAverage) {
 					for (int32 i = 0; i < h; ++i)
 						for (int32 j = 0; j < w; ++j)
-							CurPix(ctx, plane, x + j, y + i) = (uint8)Clip1_8(
+							CurPix(ctx, plane, x + j, y + i) = (uint8)Clip1Depth8(
 								NkAv1Round2(bs.mcPreds[0][i][j] + bs.mcPreds[1][i][j], 1 + interPostRound));
 				} else if (ctx.compoundTypeBlk == kCompoundDistance) {
 					int32 fwdWeight, bckWeight;
 					DistanceWeights(ctx, candRow, candCol, fwdWeight, bckWeight);
 					for (int32 i = 0; i < h; ++i)
 						for (int32 j = 0; j < w; ++j)
-							CurPix(ctx, plane, x + j, y + i) = (uint8)Clip1_8(NkAv1Round2(
+							CurPix(ctx, plane, x + j, y + i) = (uint8)Clip1Depth8(NkAv1Round2(
 								fwdWeight * bs.mcPreds[0][i][j] + bckWeight * bs.mcPreds[1][i][j], 4 + interPostRound));
 				} else {
 					// COMPOUND_WEDGE / COMPOUND_DIFFWTD : melange par masque (§7.11.3.14).

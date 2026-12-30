@@ -34,6 +34,17 @@
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKFileSystem/NkPath.h"
 
+// (30/12/2026) Même garde que dans NkPath.h, répétée ici : si NkPath.h a déjà été
+// inclus AVANT <windows.h> (par un autre en-tête), sa garde ne rejoue pas, et les
+// macros GetCurrentDirectory / SetCurrentDirectory de Windows renommeraient les
+// méthodes statiques de NkDirectory en ...W (référence indéfinie à l'édition de liens).
+#ifdef GetCurrentDirectory
+#undef GetCurrentDirectory
+#endif
+#ifdef SetCurrentDirectory
+#undef SetCurrentDirectory
+#endif
+
 // -------------------------------------------------------------------------
 // SECTION 2 : NAMESPACE PRINCIPAL
 // -------------------------------------------------------------------------

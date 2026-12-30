@@ -15,7 +15,7 @@
 #include "NKMedia/Codecs/Opus/Celt/NkCeltAntiCollapse.h"
 #include "NKMemory/NKMemory.h"
 
-#include <cmath> // sqrtf
+#include "NKMath/NkFunctions.h" // NkSqrt ; (30/12/2026) à la place de <cmath>
 
 namespace nkentseu {
 	namespace media {
@@ -49,7 +49,7 @@ namespace nkentseu {
 				return (16384 + a * b) >> 15;
 			}
 
-			struct Ctx {
+			struct NkCtx {
 					NkOpusRangeDecoder *dec = nullptr;
 					uint32 seed = 0;
 					int32 spread = 2;
@@ -59,7 +59,7 @@ namespace nkentseu {
 					int32 intensity = 0; // stéréo : 1re bande en intensity stereo (0 = aucune)
 			};
 
-			struct SplitResult {
+			struct NkSplitResult {
 					int32 imid, iside, delta, itheta, qalloc, inv;
 			};
 
@@ -95,7 +95,7 @@ namespace nkentseu {
 					X[k] = tmp[k];
 			}
 
-			uint32 QuantBandN1(Ctx *ctx, float32 *X, float32 *Y, float32 *lowbandOut) {
+			uint32 QuantBandN1(NkCtx *ctx, float32 *X, float32 *Y, float32 *lowbandOut) {
 				// Une bande d'un seul échantillon : un bit de signe par canal (Y = stéréo).
 				float32 *x = X;
 				const int32 nCh = (Y != nullptr) ? 2 : 1;
@@ -113,8 +113,8 @@ namespace nkentseu {
 				return 1;
 			}
 
-			SplitResult ComputeTheta(Ctx *ctx, int32 N, int32 *b, int32 B, int32 B0, int32 LM, int32 stereo,
-									 int32 *fill) {
+			NkSplitResult ComputeTheta(NkCtx *ctx, int32 N, int32 *b, int32 B, int32 B0, int32 LM, int32 stereo,
+									   int32 *fill) {
 				const int32 pulseCap = kLogN[ctx->i] + LM * (1 << BITRES);
 				const int32 offset = (pulseCap >> 1) - ((stereo && N == 2) ? QTHETA_OFFSET_TWOPHASE : QTHETA_OFFSET);
 				int32 qn = NkCeltSplit::ComputeQn(N, *b, offset, pulseCap, stereo);
@@ -167,7 +167,7 @@ namespace nkentseu {
 				const int32 qalloc = (int32)ctx->dec->TellFrac() - tell;
 				*b -= qalloc;
 
-				SplitResult r;
+				NkSplitResult r;
 				if (itheta == 0) {
 					r.imid = 32767;
 					r.iside = 0;
@@ -189,7 +189,7 @@ namespace nkentseu {
 				return r;
 			}
 
-			uint32 QuantPartition(Ctx *ctx, float32 *X, int32 N, int32 b, int32 B, float32 *lowband, int32 LM,
+			uint32 QuantPartition(NkCtx *ctx, float32 *X, int32 N, int32 b, int32 B, float32 *lowband, int32 LM,
 								  float32 gain, int32 fill) {
 				const int32 B0 = B;
 				uint32 cm = 0;
@@ -208,7 +208,7 @@ namespace nkentseu {
 					int32 b2 = (B + 1) >> 1;
 
 					int32 bb = b;
-					SplitResult sc = ComputeTheta(ctx, n, &bb, b2, B0, lm2, 0, &f);
+					NkSplitResult sc = ComputeTheta(ctx, n, &bb, b2, B0, lm2, 0, &f);
 					const float32 mid = (1.0f / 32768.0f) * (float32)sc.imid;
 					const float32 side = (1.0f / 32768.0f) * (float32)sc.iside;
 					int32 delta = sc.delta;
@@ -280,7 +280,7 @@ namespace nkentseu {
 				return cm;
 			}
 
-			uint32 QuantBand(Ctx *ctx, float32 *X, int32 N, int32 b, int32 B, float32 *lowband, int32 LM,
+			uint32 QuantBand(NkCtx *ctx, float32 *X, int32 N, int32 b, int32 B, float32 *lowband, int32 LM,
 							 float32 *lowbandOut, float32 gain, float32 *lowbandScratch, int32 fill, float32 *tmp) {
 				const int32 N0 = N;
 				int32 N_B = N;
@@ -347,7 +347,7 @@ namespace nkentseu {
 				B <<= recombine;
 
 				if (lowbandOut) {
-					const float32 nn = ::sqrtf((float32)N0);
+					const float32 nn = math::NkSqrt((float32)N0);
 					for (int32 j = 0; j < N0; ++j)
 						lowbandOut[j] = nn * X[j];
 				}
@@ -371,8 +371,8 @@ namespace nkentseu {
 						Y[j] = X[j];
 					return;
 				}
-				const float32 lgain = 1.0f / ::sqrtf(El);
-				const float32 rgain = 1.0f / ::sqrtf(Er);
+				const float32 lgain = 1.0f / math::NkSqrt(El);
+				const float32 rgain = 1.0f / math::NkSqrt(Er);
 				for (int32 j = 0; j < N; ++j) {
 					const float32 l = mid * X[j];
 					const float32 r = Y[j];
@@ -385,7 +385,7 @@ namespace nkentseu {
 			// θ répartit l'énergie mid/side ; N==2 = cas spécial (side = rotation orthogonale du
 			// mid, 1 bit de signe) ; sinon split normal mid (gain 1, servira au folding) + side
 			// (gain `side`, jamais replié : bits hauts de fill à 0) puis stereo_merge → L/R.
-			uint32 QuantBandStereo(Ctx *ctx, float32 *X, float32 *Y, int32 N, int32 b, int32 B, float32 *lowband,
+			uint32 QuantBandStereo(NkCtx *ctx, float32 *X, float32 *Y, int32 N, int32 b, int32 B, float32 *lowband,
 								   int32 LM, float32 *lowbandOut, float32 *lowbandScratch, int32 fill, float32 *tmp) {
 				if (N == 1)
 					return QuantBandN1(ctx, X, Y, lowbandOut);
@@ -393,7 +393,7 @@ namespace nkentseu {
 				const int32 origFill = fill;
 				uint32 cm = 0;
 
-				SplitResult sc = ComputeTheta(ctx, N, &b, B, B, LM, 1, &fill);
+				NkSplitResult sc = ComputeTheta(ctx, N, &b, B, B, LM, 1, &fill);
 				const int32 itheta = sc.itheta;
 				const float32 mid = (1.0f / 32768.0f) * (float32)sc.imid;
 				const float32 side = (1.0f / 32768.0f) * (float32)sc.iside;
@@ -479,7 +479,7 @@ namespace nkentseu {
 			float32 *tmp = (float32 *)memory::NkAlloc((size_t)256 * sizeof(float32)); // scratch hadamard
 			float32 *lowbandScratch = X_ + M * (int32)eBands[kEffEBands - 1];
 
-			Ctx ctx;
+			NkCtx ctx;
 			ctx.dec = &dec;
 			ctx.seed = *seed;
 			ctx.spread = spread;

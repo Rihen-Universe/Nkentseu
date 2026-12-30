@@ -21,10 +21,12 @@
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKContainers/String/NkString.h"
 #include "NKCore/NkTypes.h"
+#include "NKCore/Text/NkNumberToText.h" // numtext::NkCStrLen
+#include "NKFileSystem/NkFile.h"		// NkFile::ReadAllBytes
+#include "NKMemory/NKMemory.h"			// memory::NkCompare
 
-#include <cstdio>
-#include <cstdlib>
-#include <cstring>
+// (30/12/2026) <cstdio>, <cstdlib> et <cstring> retirés : la lecture du fichier passe par NkFile, la comparaison
+// d'octets par NKMemory, la longueur d'une chaîne par NkCStrLen.
 
 namespace nkentseu {
 	namespace media {
@@ -43,7 +45,7 @@ namespace nkentseu {
 										 "section", "subsection", "subsubsection", "chapter", "paragraph", "title",
 										 "author",	"caption",	  "textrm",		   "mbox",	  "text"};
 			for (nk_size i = 0; i < sizeof(list) / sizeof(list[0]); ++i)
-				if (strlen(list[i]) == n && memcmp(name, list[i], n) == 0)
+				if (numtext::NkCStrLen(list[i]) == n && memory::NkCompare(name, list[i], n) == 0)
 					return true;
 			return false;
 		}
@@ -60,7 +62,7 @@ namespace nkentseu {
 			static const char *list[] = {"figure",	 "tikzpicture", "lstlisting",
 										 "verbatim", "minted",		"thebibliography"};
 			for (nk_size i = 0; i < sizeof(list) / sizeof(list[0]); ++i)
-				if (strlen(list[i]) == n && memcmp(name, list[i], n) == 0)
+				if (numtext::NkCStrLen(list[i]) == n && memory::NkCompare(name, list[i], n) == 0)
 					return true;
 			return false;
 		}
@@ -73,17 +75,10 @@ namespace nkentseu {
 		 */
 		inline NkString ReadRawFile(const char *path) {
 			NkString s;
-			FILE *f = fopen(path, "rb");
-			if (!f)
-				return s;
-			char buf[1 << 16];
-			for (;;) {
-				const nk_size got = fread(buf, 1, sizeof(buf), f);
-				if (got == 0)
-					break;
-				s.Append(buf, got);
-			}
-			fclose(f);
+			// (30/12/2026) Le fichier se lisait par fopen et fread, par blocs de 64 Ko ; il passe par NkFile.
+			const NkVector<uint8> bytes = NkFile::ReadAllBytes(path);
+			if (bytes.Size() > 0)
+				s.Append((const char *)bytes.Data(), (nk_size)bytes.Size());
 			return s;
 		}
 
@@ -187,7 +182,7 @@ namespace nkentseu {
 					++i;
 
 				// \begin{env} / \end{env}
-				if (lnom == 5 && memcmp(name, "begin", 5) == 0 && i < n && p[i] == '{') {
+				if (lnom == 5 && memory::NkCompare(name, "begin", 5) == 0 && i < n && p[i] == '{') {
 					const nk_size a = i + 1;
 					nk_size b = a;
 					while (b < n && p[b] != '}')
@@ -206,7 +201,7 @@ namespace nkentseu {
 					out.Append("\n\n", 2);
 					continue;
 				}
-				if (lnom == 3 && memcmp(name, "end", 3) == 0 && i < n && p[i] == '{') {
+				if (lnom == 3 && memory::NkCompare(name, "end", 3) == 0 && i < n && p[i] == '{') {
 					while (i < n && p[i] != '}')
 						++i;
 					if (i < n)
@@ -216,8 +211,8 @@ namespace nkentseu {
 				}
 
 				// \input{f} / \include{f} : on suit le fichier.
-				const bool includes =
-					(lnom == 5 && memcmp(name, "input", 5) == 0) || (lnom == 7 && memcmp(name, "include", 7) == 0);
+				const bool includes = (lnom == 5 && memory::NkCompare(name, "input", 5) == 0) ||
+									  (lnom == 7 && memory::NkCompare(name, "include", 7) == 0);
 				if (includes && i < n && p[i] == '{') {
 					const nk_size a = i + 1;
 					nk_size b = a;

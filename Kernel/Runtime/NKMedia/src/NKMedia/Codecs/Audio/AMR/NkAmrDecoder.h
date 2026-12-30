@@ -56,30 +56,30 @@ namespace nkentseu {
 				static const int32 kExcHistory = 160; // 143 + 10 (interp) + marge
 
 				// --- État persistant inter-trames ---
-				float64 mExc[kExcHistory + kFrameSamples]; // u(n) : passé + trame courante
-				float64 mLspOld[kLpcOrder];				   // q̂4(n-1) (domaine cosinus)
-				float64 mPastR[kLpcOrder];				   // r̂(n-1) résiduel LSF quantifié (modes SVQ)
-				float64 mPastR2[kLpcOrder];				   // r̂(2)(n-1) (mode 12.2, SMQ)
-				float64 mEnerHist[4];					   // R̂(n-1..n-4) : erreurs d'énergie (dB) prédicteur MA
-				float64 mPrevGp;						   // ĝp du sous-trame précédent (sharpening)
-				float64 mPrevOddGp;						   // ĝp du sous-trame impair précédent (MR475)
-				float64 mGpHist[5];						   // ĝp courant + 4 passés (anti-sparseness, médiane)
-				float64 mGcHist[5];						   // ĝc courant + 4 passés (lissage du gain)
-				float64 mPrevGc;						   // ĝc du sous-trame précédent (détection d'attaque)
-				int32 mPrevImpNr;						   // anti-sparseness : impNr précédent
-				float64 mLspAvg[kLpcOrder];				   // q̄(n) moyenne LSP (lissage gain, eq. 70)
-				int32 mDiffCount;						   // trames consécutives avec diff > 0.65
-				int32 mNoSmoothHangover;				   // hangover 40 sous-trames (km = 1)
-				int32 mPrevT1;							   // lag entier du sous-trame (impair) précédent
-				float64 mSynMem[kLpcOrder];				   // mémoire du filtre de synthèse 1/Â(z)
+				float64 Exc[kExcHistory + kFrameSamples]; // u(n) : passé + trame courante
+				float64 LspOld[kLpcOrder];				  // q̂4(n-1) (domaine cosinus)
+				float64 PastR[kLpcOrder];				  // r̂(n-1) résiduel LSF quantifié (modes SVQ)
+				float64 PastR2[kLpcOrder];				  // r̂(2)(n-1) (mode 12.2, SMQ)
+				float64 EnerHist[4];					  // R̂(n-1..n-4) : erreurs d'énergie (dB) prédicteur MA
+				float64 PrevGp;							  // ĝp du sous-trame précédent (sharpening)
+				float64 PrevOddGp;						  // ĝp du sous-trame impair précédent (MR475)
+				float64 GpHist[5];						  // ĝp courant + 4 passés (anti-sparseness, médiane)
+				float64 GcHist[5];						  // ĝc courant + 4 passés (lissage du gain)
+				float64 PrevGc;							  // ĝc du sous-trame précédent (détection d'attaque)
+				int32 PrevImpNr;						  // anti-sparseness : impNr précédent
+				float64 LspAvg[kLpcOrder];				  // q̄(n) moyenne LSP (lissage gain, eq. 70)
+				int32 DiffCount;						  // trames consécutives avec diff > 0.65
+				int32 NoSmoothHangover;					  // hangover 40 sous-trames (km = 1)
+				int32 PrevT1;							  // lag entier du sous-trame (impair) précédent
+				float64 SynMem[kLpcOrder];				  // mémoire du filtre de synthèse 1/Â(z)
 				// Post-filtre adaptatif
-				float64 mPfResMem[kLpcOrder]; // mémoire Â(z/γn) (entrée ŝ passée)
-				float64 mPfSynMem[kLpcOrder]; // mémoire 1/Â(z/γd)
-				float64 mPfTiltMem;			  // mémoire Ht(z)
-				float64 mPfAgcGain;			  // βsc (AGC échantillon par échantillon)
+				float64 PfResMem[kLpcOrder]; // mémoire Â(z/γn) (entrée ŝ passée)
+				float64 PfSynMem[kLpcOrder]; // mémoire 1/Â(z/γd)
+				float64 PfTiltMem;			 // mémoire Ht(z)
+				float64 PfAgcGain;			 // βsc (AGC échantillon par échantillon)
 				// Filtre passe-haut de sortie (eq. 87)
-				float64 mHpX[2];
-				float64 mHpY[2];
+				float64 HpX[2];
+				float64 HpY[2];
 
 				/**
 				 * @fn Init
@@ -128,9 +128,9 @@ namespace nkentseu {
 		 * @ingroup MediaModule
 		 */
 		struct NkAmrFileReader {
-				const nk_uint8 *mData = nullptr;
-				uint64 mSize = 0;
-				uint64 mPos = 0;
+				const nk_uint8 *Data = nullptr;
+				uint64 Size = 0;
+				uint64 Pos = 0;
 
 				/**
 				 * @fn Attach

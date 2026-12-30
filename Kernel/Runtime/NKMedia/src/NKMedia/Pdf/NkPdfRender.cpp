@@ -80,7 +80,7 @@ namespace nkentseu {
 			// agit sur l'operateur.
 
 			namespace {
-				struct Tok {
+				struct NkTok {
 						enum Kind {
 							NK_Tok_Num,
 							NK_Tok_Str,
@@ -96,9 +96,9 @@ namespace nkentseu {
 						int32 len = 0;
 				};
 
-				class Lex {
+				class NkLex {
 					public:
-						Lex(const NkVector<uint8> &b) : mB(b) {
+						NkLex(const NkVector<uint8> &b) : mB(b) {
 						}
 
 						// /MCID du dernier dictionnaire en ligne rencontre, ou -1.
@@ -111,28 +111,28 @@ namespace nkentseu {
 							return mLastMcid;
 						}
 
-						Tok Next() {
-							Tok t;
+						NkTok Next() {
+							NkTok t;
 							SkipWs();
 							if (mP >= mB.Size()) {
-								t.kind = Tok::NK_Tok_End;
+								t.kind = NkTok::NK_Tok_End;
 								return t;
 							}
 							const uint8 c = mB[mP];
 
 							if (c == '[') {
 								++mP;
-								t.kind = Tok::NK_Tok_Arr_Beg;
+								t.kind = NkTok::NK_Tok_Arr_Beg;
 								return t;
 							}
 							if (c == ']') {
 								++mP;
-								t.kind = Tok::NK_Tok_Arr_End;
+								t.kind = NkTok::NK_Tok_Arr_End;
 								return t;
 							}
 							if (c == '/') {
 								++mP;
-								t.kind = Tok::NK_Tok_Name;
+								t.kind = NkTok::NK_Tok_Name;
 								t.ptr = mB.Data() + mP;
 								while (mP < mB.Size() && !IsWsC(mB[mP]) && !IsDelimC(mB[mP]))
 									++mP;
@@ -141,7 +141,7 @@ namespace nkentseu {
 							}
 							if (c == '(') { // chaine litterale : on renvoie sa PLAGE brute
 								++mP;
-								t.kind = Tok::NK_Tok_Str;
+								t.kind = NkTok::NK_Tok_Str;
 								t.ptr = mB.Data() + mP;
 								int32 nest = 1;
 								while (mP < mB.Size()) {
@@ -163,7 +163,7 @@ namespace nkentseu {
 							}
 							if (c == '<' && mP + 1 < mB.Size() && mB[mP + 1] != '<') {
 								++mP; // chaine hexadecimale
-								t.kind = Tok::NK_Tok_Str;
+								t.kind = NkTok::NK_Tok_Str;
 								t.ptr = mB.Data() + mP;
 								while (mP < mB.Size() && mB[mP] != '>')
 									++mP;
@@ -221,12 +221,12 @@ namespace nkentseu {
 										f *= 0.1;
 									}
 								}
-								t.kind = Tok::NK_Tok_Num;
+								t.kind = NkTok::NK_Tok_Num;
 								t.num = val * sign;
 								return t;
 							}
 							// Operateur : suite de caracteres reguliers.
-							t.kind = Tok::NK_Tok_Op;
+							t.kind = NkTok::NK_Tok_Op;
 							t.ptr = mB.Data() + mP;
 							while (mP < mB.Size() && !IsWsC(mB[mP]) && !IsDelimC(mB[mP]))
 								++mP;
@@ -370,7 +370,7 @@ namespace nkentseu {
 					}
 				}
 
-				static bool OpIs(const Tok &t, const char *s) {
+				static bool OpIs(const NkTok &t, const char *s) {
 					int32 i = 0;
 					for (; s[i]; ++i)
 						if (i >= t.len || t.ptr[i] != static_cast<uint8>(s[i]))
@@ -550,13 +550,13 @@ namespace nkentseu {
 					return;
 				}
 				NkPdfDoc &doc = *mDoc;
-				Lex lex(content);
+				NkLex lex(content);
 
 				// Pile d'operandes. Bornee : un flux malforme peut empiler sans fin.
 				double num[32];
 				int32 nNum = 0;
-				Tok lastName;
-				lastName.kind = Tok::NK_Tok_End;
+				NkTok lastName;
+				lastName.kind = NkTok::NK_Tok_End;
 				NkVector<uint8> strBuf;
 
 				// Pile des blocs de contenu marque (BDC/BMC ... EMC). LOCALE a ce
@@ -577,18 +577,18 @@ namespace nkentseu {
 				};
 				auto clear = [&]() {
 					nNum = 0;
-					lastName.kind = Tok::NK_Tok_End;
+					lastName.kind = NkTok::NK_Tok_End;
 				};
 
 				for (;;) {
-					Tok t = lex.Next();
-					if (t.kind == Tok::NK_Tok_End)
+					NkTok t = lex.Next();
+					if (t.kind == NkTok::NK_Tok_End)
 						break;
 
-					if (t.kind == Tok::NK_Tok_Op)
+					if (t.kind == NkTok::NK_Tok_Op)
 						++mStats.ops;
 
-					if (t.kind == Tok::NK_Tok_Num) {
+					if (t.kind == NkTok::NK_Tok_Num) {
 						if (inArr) {
 							arrNums.PushBack(t.num);
 							arrIsStr.PushBack(0);
@@ -597,22 +597,22 @@ namespace nkentseu {
 							pushNum(t.num);
 						continue;
 					}
-					if (t.kind == Tok::NK_Tok_Name) {
+					if (t.kind == NkTok::NK_Tok_Name) {
 						lastName = t;
 						continue;
 					}
-					if (t.kind == Tok::NK_Tok_Arr_Beg) {
+					if (t.kind == NkTok::NK_Tok_Arr_Beg) {
 						inArr = true;
 						arrNums.Clear();
 						arrIsStr.Clear();
 						arrStrs.Clear();
 						continue;
 					}
-					if (t.kind == Tok::NK_Tok_Arr_End) {
+					if (t.kind == NkTok::NK_Tok_Arr_End) {
 						inArr = false;
 						continue;
 					}
-					if (t.kind == Tok::NK_Tok_Str) {
+					if (t.kind == NkTok::NK_Tok_Str) {
 						NkVector<uint8> s;
 						DecodeStr(t.ptr, t.len, t.num > 0.5, s);
 						if (inArr) {
@@ -663,7 +663,7 @@ namespace nkentseu {
 					}
 					if (OpIs(t, "gs")) {
 						// /ExtGState : on ne lit que l'opacite, la plus visible.
-						if (lastName.kind == Tok::NK_Tok_Name) {
+						if (lastName.kind == NkTok::NK_Tok_Name) {
 							NkString nm;
 							for (int32 i = 0; i < lastName.len; ++i)
 								nm += static_cast<char>(lastName.ptr[i]);
@@ -829,7 +829,7 @@ namespace nkentseu {
 							c[0] = (1.0 - num[0]) * (1.0 - num[3]);
 							c[1] = (1.0 - num[1]) * (1.0 - num[3]);
 							c[2] = (1.0 - num[2]) * (1.0 - num[3]);
-						} else if (lastName.kind == Tok::NK_Tok_Name) {
+						} else if (lastName.kind == NkTok::NK_Tok_Name) {
 							NkString pn;
 							for (int32 k = 0; k < lastName.len; ++k)
 								pn += static_cast<char>(lastName.ptr[k]);
@@ -858,7 +858,7 @@ namespace nkentseu {
 						// `sh` peint le degrade sur TOUTE la region decoupee courante,
 						// sans trace : on fabrique donc un trace couvrant la page, que
 						// le decoupage borne.
-						if (lastName.kind == Tok::NK_Tok_Name) {
+						if (lastName.kind == NkTok::NK_Tok_Name) {
 							NkString nm;
 							for (int32 k = 0; k < lastName.len; ++k)
 								nm += static_cast<char>(lastName.ptr[k]);
@@ -911,7 +911,7 @@ namespace nkentseu {
 					}
 					if (OpIs(t, "Tf") && nNum >= 1) {
 						mGs.fontSize = num[0];
-						if (lastName.kind == Tok::NK_Tok_Name)
+						if (lastName.kind == NkTok::NK_Tok_Name)
 							mGs.font =
 								mFonts.Get(doc, resources, reinterpret_cast<const char *>(lastName.ptr), lastName.len);
 						if (mGs.font) {
@@ -924,7 +924,7 @@ namespace nkentseu {
 							if (mGs.font->HadToUnicode()) {
 								++mStats.tuDeclared;
 								if (mGs.font->HasToUnicode())
-									++mStats.tuLue;
+									++mStats.tuRead;
 							}
 						} else {
 							Note("police non embarquee (texte omis)");
@@ -1145,7 +1145,7 @@ namespace nkentseu {
 
 					// Objets externes : images et formulaires
 					if (OpIs(t, "Do")) {
-						if (lastName.kind == Tok::NK_Tok_Name)
+						if (lastName.kind == NkTok::NK_Tok_Name)
 							DoXObject(reinterpret_cast<const char *>(lastName.ptr), lastName.len, resources, depth);
 						clear();
 						continue;

@@ -125,35 +125,35 @@ namespace nkentseu {
 				}
 
 				/**
-				 * @fn maxInt
+				 * @fn MaxInt
 				 * @brief Le plus grand de deux entiers.
 				 * @param a Le premier.
 				 * @param b Le second.
 				 * @return Le maximum.
 				 */
-				static inline int32 maxInt(int32 a, int32 b) {
+				static inline int32 MaxInt(int32 a, int32 b) {
 					return a > b ? a : b;
 				}
 
 				/**
-				 * @fn minInt
+				 * @fn MinInt
 				 * @brief Le plus petit de deux entiers.
 				 * @param a Le premier.
 				 * @param b Le second.
 				 * @return Le minimum.
 				 */
-				static inline int32 minInt(int32 a, int32 b) {
+				static inline int32 MinInt(int32 a, int32 b) {
 					return a < b ? a : b;
 				}
 
 				/**
-				 * @fn min32
+				 * @fn Min32
 				 * @brief Le plus petit de deux entiers 32 bits (silk_min_32).
 				 * @param a Le premier.
 				 * @param b Le second.
 				 * @return Le minimum.
 				 */
-				static inline int32 min32(int32 a, int32 b) {
+				static inline int32 Min32(int32 a, int32 b) {
 					return a < b ? a : b;
 				}
 
@@ -167,7 +167,7 @@ namespace nkentseu {
 				 * @return La valeur bornée.
 				 */
 				static inline int32 LIMIT_int(int32 a, int32 lo, int32 hi) {
-					return maxInt(minInt(a, hi), lo);
+					return MaxInt(MinInt(a, hi), lo);
 				}
 
 				// ── Primitives supplémentaires (NLSF/LPC) — port fidèle SigProc_FIX.h ──
@@ -322,12 +322,12 @@ namespace nkentseu {
 				}
 
 				/**
-				 * @fn abs32
+				 * @fn Abs32
 				 * @brief Valeur absolue 32 bits (silk_abs_int32).
 				 * @param a La valeur.
 				 * @return |a|.
 				 */
-				static inline int32 abs32(int32 a) {
+				static inline int32 Abs32(int32 a) {
 					return a > 0 ? a : -a;
 				}
 
@@ -551,12 +551,12 @@ namespace nkentseu {
 
 				// silk_log2lin : approximation de 2^() (inverse de silk_lin2log). Q7 → linéaire.
 				/**
-				 * @fn log2lin
+				 * @fn Log2lin
 				 * @brief silk_log2lin : approximation de 2^x, l'inverse de silk_lin2log.
 				 * @param inLog_Q7 L'exposant en Q7.
 				 * @return La valeur linéaire ; 0 si inLog_Q7 < 0, kInt32Max si inLog_Q7 >= 3967.
 				 */
-				static int32 log2lin(int32 inLog_Q7);
+				static int32 Log2lin(int32 inLog_Q7);
 		};
 
 	} // namespace media

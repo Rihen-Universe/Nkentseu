@@ -27,7 +27,7 @@ namespace nkentseu {
 			}
 
 			// ---------------------------------------------------------------- MP4
-			struct Mp4Tables {
+			struct NkMp4Tables {
 					const uint8 *stsz = nullptr;
 					usize stszLen = 0;
 					const uint8 *stco = nullptr;
@@ -44,8 +44,8 @@ namespace nkentseu {
 			};
 
 			// 0 = inconnu, 1 = audio, 2 = video (handler courant du trak).
-			void WalkMp4(const uint8 *base, usize start, usize end, int32 *handler, Mp4Tables *tab, Mp4Tables &result,
-						 int32 depth) {
+			void WalkMp4(const uint8 *base, usize start, usize end, int32 *handler, NkMp4Tables *tab,
+						 NkMp4Tables &result, int32 depth) {
 				if (depth > 8)
 					return;
 				usize pos = start;
@@ -70,7 +70,7 @@ namespace nkentseu {
 						WalkMp4(base, ps, pe, handler, tab, result, depth + 1);
 					} else if (Tag4(type, "trak")) {
 						int32 h = 0;
-						Mp4Tables t;
+						NkMp4Tables t;
 						WalkMp4(base, ps, pe, &h, &t, result, depth + 1);
 						if (h == 1 && !result.found) {
 							t.found = true;
@@ -263,7 +263,7 @@ namespace nkentseu {
 			}
 
 			bool DemuxMp4(const uint8 *base, usize size, NkVector<NkMediaPacket> &out) {
-				Mp4Tables t;
+				NkMp4Tables t;
 				int32 h = 0;
 				WalkMp4(base, 0, size, &h, nullptr, t, 0);
 				if (!t.found)
@@ -551,7 +551,7 @@ namespace nkentseu {
 				return (uint64)OggU32LE(p) | ((uint64)OggU32LE(p + 4) << 32);
 			}
 
-			struct OggPage {
+			struct NkOggPage {
 					uint8 headerType = 0;
 					int64 granule = -1;
 					uint32 serial = 0;
@@ -563,7 +563,7 @@ namespace nkentseu {
 			};
 
 			// Parse la page à `pos`. Renvoie false si en-tête invalide/tronqué.
-			bool OggParsePage(const uint8 *base, usize size, usize pos, OggPage &pg) {
+			bool OggParsePage(const uint8 *base, usize size, usize pos, NkOggPage &pg) {
 				if (pos + 27 > size)
 					return false;
 				const uint8 *h = base + pos;
@@ -597,7 +597,7 @@ namespace nkentseu {
 				bool haveFallback = false;
 				uint32 fallbackSerial = 0;
 				usize pos = 0;
-				OggPage pg;
+				NkOggPage pg;
 				while (pos < size && OggParsePage(base, size, pos, pg)) {
 					if ((pg.headerType & 0x02) != 0 && pg.payloadSize >= 8) {
 						const uint8 *pl = base + pg.payloadOffset;

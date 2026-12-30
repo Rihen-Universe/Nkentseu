@@ -11,9 +11,7 @@
 #include "NKMedia/Codecs/Video/Theora/NkTheoraDecoder.h"
 #include "NKMedia/Codecs/Video/Theora/NkTheoraTables.h"
 
-#include "NKMemory/NkAllocator.h"
-
-#include <new> // placement new
+#include "NKMemory/NkAllocator.h" // aussi le new de placement ; (30/12/2026) <new> retiré
 
 namespace nkentseu {
 	namespace media {
@@ -47,16 +45,16 @@ namespace nkentseu {
 			}
 
 			// ---- Lecteur de bits BIG-ENDIAN (Theora = oggpackB, MSB en premier) -----
-			struct BitReader {
+			struct NkBitReader {
 					const uint8 *data = nullptr;
 					usize size = 0;
 					usize bytePos = 0;
 					int32 bitPos = 0; // 0 = MSB de l'octet courant
 					bool overrun = false;
 
-					BitReader() = default;
+					NkBitReader() = default;
 
-					BitReader(const uint8 *d, usize s) : data(d), size(s) {
+					NkBitReader(const uint8 *d, usize s) : data(d), size(s) {
 					}
 
 					int32 ReadBit() {
@@ -81,7 +79,7 @@ namespace nkentseu {
 			};
 
 			// ---- Arbre de Huffman (tokens DCT + MV) ---------------------------------
-			struct HuffNode {
+			struct NkHuffNode {
 					int32 child0 = -1;
 					int32 child1 = -1;
 					int32 token = 0;
@@ -90,18 +88,18 @@ namespace nkentseu {
 										 // ne peut pas utiliser token<0 comme sentinelle.
 			};
 
-			struct HuffTree {
-					NkVector<HuffNode> nodes;
+			struct NkHuffTree {
+					NkVector<NkHuffNode> nodes;
 
 					int32 NewNode() {
-						HuffNode n;
+						NkHuffNode n;
 						nodes.PushBack(n);
 						return (int32)nodes.Size() - 1;
 					}
 
 					// Décode un token depuis le lecteur (bit à bit). Renvoie INT32_MIN
 					// (via found=false) si l'arbre est invalide.
-					int32 Decode(BitReader &br) const {
+					int32 Decode(NkBitReader &br) const {
 						if (nodes.Size() == 0)
 							return -0x40000000;
 						int32 idx = 0;
@@ -141,7 +139,7 @@ namespace nkentseu {
 
 			// Construction récursive d'un arbre de tokens DCT depuis le setup header
 			// (§6.4.4). Renvoie l'index du nœud créé, -1 si invalide.
-			static int32 BuildTokenTree(HuffTree &t, BitReader &br, int32 depth) {
+			static int32 BuildTokenTree(NkHuffTree &t, NkBitReader &br, int32 depth) {
 				if (depth > 32 || br.overrun)
 					return -1;
 				int32 node = t.NewNode();
@@ -167,7 +165,7 @@ namespace nkentseu {
 				return (uint32)p[0] | ((uint32)p[1] << 8) | ((uint32)p[2] << 16) | ((uint32)p[3] << 24);
 			}
 
-			struct OggPageView {
+			struct NkOggPageView {
 					uint8 headerType = 0;
 					uint32 serial = 0;
 					usize payloadOffset = 0;
@@ -177,7 +175,7 @@ namespace nkentseu {
 					usize next = 0;
 			};
 
-			static bool OggParsePage(const uint8 *base, usize size, usize pos, OggPageView &pg) {
+			static bool OggParsePage(const uint8 *base, usize size, usize pos, NkOggPageView &pg) {
 				if (pos + 27 > size)
 					return false;
 				const uint8 *h = base + pos;
@@ -201,18 +199,18 @@ namespace nkentseu {
 			}
 
 			// Un paquet Theora reconstitué (peut couvrir plusieurs pages).
-			struct Packet {
+			struct NkMediaPacket {
 					NkVector<uint8> bytes;
 			};
 
 			// Table 7.23 : codes de Huffman des composantes de vecteur de mouvement.
 			// {code binaire, valeur}. Transcrit à la main depuis la spec.
-			struct MvCode {
+			struct NkMvCode {
 					const char *code;
 					int32 value;
 			};
 
-			static const MvCode kMvCodes[63] = {
+			static const NkMvCode kMvCodes[63] = {
 				{"000", 0},		   {"001", 1},		  {"0110", 2},		 {"1000", 3},		{"101000", 4},
 				{"101010", 5},	   {"101100", 6},	  {"101110", 7},	 {"1100000", 8},	{"1100010", 9},
 				{"1100100", 10},   {"1100110", 11},	  {"1101000", 12},	 {"1101010", 13},	{"1101100", 14},
@@ -228,7 +226,7 @@ namespace nkentseu {
 				{"11111011", -29}, {"11111101", -30}, {"11111111", -31},
 			};
 
-			static void BuildMvTree(HuffTree &t) {
+			static void BuildMvTree(NkHuffTree &t) {
 				t.nodes.Clear();
 				for (int32 i = 0; i < 63; ++i)
 					t.AddCode(kMvCodes[i].code, kMvCodes[i].value);
@@ -241,7 +239,7 @@ namespace nkentseu {
 		// =====================================================================
 		struct NkTheoraDecoder::Impl {
 				// Paquets du flux Theora (0 = ident, 1 = comment, 2 = setup, 3.. = data).
-				NkVector<Packet> packets;
+				NkVector<NkMediaPacket> packets;
 				usize nextDataPacket = 3;
 				int64 displayIndex = 0;
 
@@ -259,10 +257,10 @@ namespace nkentseu {
 				int32 nqrs[2][3] = {};
 				int32 qrsizes[2][3][64] = {};
 				int32 qrbmis[2][3][64] = {};
-				HuffTree hts[80];
+				NkHuffTree hts[80];
 
 				// Table de Huffman des composantes MV (§ Table 7.23), construite à Open.
-				HuffTree mvTree;
+				NkHuffTree mvTree;
 
 				// --- Géométrie (calculée à Open) ---
 				int32 planeBW[3] = {}, planeBH[3] = {}; // blocs par plan
@@ -299,26 +297,26 @@ namespace nkentseu {
 				NkVector<int16> mvects;	 // 2*nbs (x,y demi-pel)
 
 				bool BuildGeometry();
-				bool ParseIdent(BitReader &br);
-				bool ParseSetup(BitReader &br);
-				bool ParseQuant(BitReader &br);
+				bool ParseIdent(NkBitReader &br);
+				bool ParseSetup(NkBitReader &br);
+				bool ParseQuant(NkBitReader &br);
 				void ComputeQMat(int32 qti, int32 pli, int32 qi, int32 out[64]) const;
 
 				bool DecodeFrame(NkTheoraFrame &out, NkString *err);
-				void DecodeCodedFlags(BitReader &br, int32 ftype);
-				void DecodeModes(BitReader &br, int32 ftype);
-				void DecodeMVs(BitReader &br);
-				void DecodeBlockQis(BitReader &br, int32 nqis);
-				void DecodeCoefficients(BitReader &br);
+				void DecodeCodedFlags(NkBitReader &br, int32 ftype);
+				void DecodeModes(NkBitReader &br, int32 ftype);
+				void DecodeMVs(NkBitReader &br);
+				void DecodeBlockQis(NkBitReader &br, int32 nqis);
+				void DecodeCoefficients(NkBitReader &br);
 				void UndoDcPrediction();
 				void Reconstruct(int32 qi0, const int32 *qis, int32 ftype);
 				void LoopFilter(int32 qi0);
 
 				// Aides RLE (§7.2).
-				void DecodeLongRun(BitReader &br, int32 nbits, NkVector<uint8> &outBits);
-				void DecodeShortRun(BitReader &br, int32 nbits, NkVector<uint8> &outBits);
+				void DecodeLongRun(NkBitReader &br, int32 nbits, NkVector<uint8> &outBits);
+				void DecodeShortRun(NkBitReader &br, int32 nbits, NkVector<uint8> &outBits);
 
-				int32 DecodeMvComp(BitReader &br, int32 mvmode);
+				int32 DecodeMvComp(NkBitReader &br, int32 mvmode);
 		};
 
 		// ------------------------------------------------------------------
@@ -443,7 +441,7 @@ namespace nkentseu {
 		// ------------------------------------------------------------------
 		//  En-tête d'identification (§6.2)
 		// ------------------------------------------------------------------
-		bool NkTheoraDecoder::Impl::ParseIdent(BitReader &br) {
+		bool NkTheoraDecoder::Impl::ParseIdent(NkBitReader &br) {
 			// Common header : type + "theora" déjà lus par l'appelant.
 			int32 vmaj = (int32)br.ReadBits(8);
 			int32 vmin = (int32)br.ReadBits(8);
@@ -476,7 +474,7 @@ namespace nkentseu {
 		// ------------------------------------------------------------------
 		//  Paramètres de quantification (§6.4.2)
 		// ------------------------------------------------------------------
-		bool NkTheoraDecoder::Impl::ParseQuant(BitReader &br) {
+		bool NkTheoraDecoder::Impl::ParseQuant(NkBitReader &br) {
 			int32 nbits = (int32)br.ReadBits(4) + 1;
 			for (int32 qi = 0; qi < 64; ++qi)
 				acscale[qi] = (int32)br.ReadBits(nbits);
@@ -541,7 +539,7 @@ namespace nkentseu {
 		// ------------------------------------------------------------------
 		//  Setup header complet (§6.4.5)
 		// ------------------------------------------------------------------
-		bool NkTheoraDecoder::Impl::ParseSetup(BitReader &br) {
+		bool NkTheoraDecoder::Impl::ParseSetup(NkBitReader &br) {
 			// §6.4.1 : table des limites de filtre de boucle.
 			int32 nbits = (int32)br.ReadBits(3);
 			for (int32 qi = 0; qi < 64; ++qi)
@@ -592,7 +590,7 @@ namespace nkentseu {
 		// ------------------------------------------------------------------
 		//  RLE longue portée (§7.2.1)
 		// ------------------------------------------------------------------
-		void NkTheoraDecoder::Impl::DecodeLongRun(BitReader &br, int32 nbits, NkVector<uint8> &outBits) {
+		void NkTheoraDecoder::Impl::DecodeLongRun(NkBitReader &br, int32 nbits, NkVector<uint8> &outBits) {
 			outBits.Clear();
 			if (nbits <= 0)
 				return;
@@ -657,7 +655,7 @@ namespace nkentseu {
 		// ------------------------------------------------------------------
 		//  RLE courte portée (§7.2.2)
 		// ------------------------------------------------------------------
-		void NkTheoraDecoder::Impl::DecodeShortRun(BitReader &br, int32 nbits, NkVector<uint8> &outBits) {
+		void NkTheoraDecoder::Impl::DecodeShortRun(NkBitReader &br, int32 nbits, NkVector<uint8> &outBits) {
 			outBits.Clear();
 			if (nbits <= 0)
 				return;
@@ -714,7 +712,7 @@ namespace nkentseu {
 		// ------------------------------------------------------------------
 		//  Drapeaux de blocs codés (§7.3)
 		// ------------------------------------------------------------------
-		void NkTheoraDecoder::Impl::DecodeCodedFlags(BitReader &br, int32 ftype) {
+		void NkTheoraDecoder::Impl::DecodeCodedFlags(NkBitReader &br, int32 ftype) {
 			bcoded.Resize((usize)nbs);
 			if (ftype == 0) {
 				for (int32 i = 0; i < nbs; ++i)
@@ -786,7 +784,7 @@ namespace nkentseu {
 		// ------------------------------------------------------------------
 		//  Modes de macrobloc (§7.4)
 		// ------------------------------------------------------------------
-		void NkTheoraDecoder::Impl::DecodeModes(BitReader &br, int32 ftype) {
+		void NkTheoraDecoder::Impl::DecodeModes(NkBitReader &br, int32 ftype) {
 			mbmodes.Resize((usize)nmbs);
 			if (ftype == 0) {
 				for (int32 i = 0; i < nmbs; ++i)
@@ -843,7 +841,7 @@ namespace nkentseu {
 		// ------------------------------------------------------------------
 		//  Composante MV (§7.5.1) + décodage MV par MB (§7.5.2)
 		// ------------------------------------------------------------------
-		int32 NkTheoraDecoder::Impl::DecodeMvComp(BitReader &br, int32 mvmode) {
+		int32 NkTheoraDecoder::Impl::DecodeMvComp(NkBitReader &br, int32 mvmode) {
 			if (mvmode == 0)
 				return mvTree.Decode(br); // §7.5.1 : code de Huffman (table 7.23)
 			// Sinon : magnitude 5 bits + bit de signe (deux représentations de zéro).
@@ -852,7 +850,7 @@ namespace nkentseu {
 			return sign ? -mag : mag;
 		}
 
-		void NkTheoraDecoder::Impl::DecodeMVs(BitReader &br) {
+		void NkTheoraDecoder::Impl::DecodeMVs(NkBitReader &br) {
 			mvects.Resize((usize)(nbs * 2));
 			for (int32 i = 0; i < nbs * 2; ++i)
 				mvects[(usize)i] = 0;
@@ -1017,7 +1015,7 @@ namespace nkentseu {
 		// ------------------------------------------------------------------
 		//  qi par bloc (§7.6)
 		// ------------------------------------------------------------------
-		void NkTheoraDecoder::Impl::DecodeBlockQis(BitReader &br, int32 nqis) {
+		void NkTheoraDecoder::Impl::DecodeBlockQis(NkBitReader &br, int32 nqis) {
 			qiis.Resize((usize)nbs);
 			for (int32 i = 0; i < nbs; ++i)
 				qiis[(usize)i] = 0;
@@ -1042,7 +1040,7 @@ namespace nkentseu {
 		// ------------------------------------------------------------------
 		//  Coefficients DCT (§7.7)
 		// ------------------------------------------------------------------
-		void NkTheoraDecoder::Impl::DecodeCoefficients(BitReader &br) {
+		void NkTheoraDecoder::Impl::DecodeCoefficients(NkBitReader &br) {
 			coeffs.Resize((usize)(nbs * 64));
 			for (usize i = 0; i < coeffs.Size(); ++i)
 				coeffs[i] = 0;
@@ -1313,7 +1311,7 @@ namespace nkentseu {
 							dcpred = lastdc[rfi];
 						} else {
 							int32 mask = P[0] | (P[1] << 1) | (P[2] << 2) | (P[3] << 3);
-							const DcWeights &w = kDcPredWeights[mask];
+							const NkDcWeights &w = kDcPredWeights[mask];
 							int64 sum = 0;
 							for (int32 k = 0; k < 4; ++k)
 								if (P[k])
@@ -1662,7 +1660,7 @@ namespace nkentseu {
 		bool NkTheoraDecoder::Impl::DecodeFrame(NkTheoraFrame &out, NkString *err) {
 			if (nextDataPacket >= packets.Size())
 				return false;
-			const Packet &pk = packets[nextDataPacket];
+			const NkMediaPacket &pk = packets[nextDataPacket];
 			++nextDataPacket;
 
 			// Allocation des buffers courants.
@@ -1675,7 +1673,7 @@ namespace nkentseu {
 			int32 qis[3] = {0, 0, 0};
 
 			if (pk.bytes.Size() > 0) {
-				BitReader br(pk.bytes.Data(), (usize)pk.bytes.Size());
+				NkBitReader br(pk.bytes.Data(), (usize)pk.bytes.Size());
 				// §7.1 : en-tête de trame.
 				if (br.ReadBit() != 0) {
 					if (err)
@@ -1816,7 +1814,7 @@ namespace nkentseu {
 			if (!data || size < 35)
 				return false;
 			usize pos = 0;
-			OggPageView pg;
+			NkOggPageView pg;
 			while (pos < size && OggParsePage(data, size, pos, pg)) {
 				if ((pg.headerType & 0x02) != 0 && pg.payloadSize >= 7) {
 					const uint8 *pl = data + pg.payloadOffset;
@@ -1840,7 +1838,7 @@ namespace nkentseu {
 			bool haveSerial = false;
 			{
 				usize pos = 0;
-				OggPageView pg;
+				NkOggPageView pg;
 				while (pos < size && OggParsePage(data, size, pos, pg)) {
 					if ((pg.headerType & 0x02) != 0 && pg.payloadSize >= 7) {
 						const uint8 *pl = data + pg.payloadOffset;
@@ -1864,7 +1862,7 @@ namespace nkentseu {
 			mImpl->packets.Clear();
 			{
 				usize pos = 0;
-				OggPageView pg;
+				NkOggPageView pg;
 				NkVector<uint8> cur;
 				bool open = false;
 				while (pos < size && OggParsePage(data, size, pos, pg)) {
@@ -1884,7 +1882,7 @@ namespace nkentseu {
 							cur.PushBack(payload[segOff + k]);
 						segOff += lace;
 						if (lace < 255) {
-							Packet packet;
+							NkMediaPacket packet;
 							packet.bytes = cur;
 							mImpl->packets.PushBack(packet);
 							open = false;
@@ -1903,13 +1901,13 @@ namespace nkentseu {
 			// 3) Décoder les 3 en-têtes.
 			// Ident (0x80).
 			{
-				const Packet &p0 = mImpl->packets[0];
+				const NkMediaPacket &p0 = mImpl->packets[0];
 				if (p0.bytes.Size() < 7 || p0.bytes[0] != 0x80) {
 					if (outError)
 						*outError = "Theora : en-tete d'identification manquant";
 					return false;
 				}
-				BitReader br(p0.bytes.Data(), (usize)p0.bytes.Size());
+				NkBitReader br(p0.bytes.Data(), (usize)p0.bytes.Size());
 				br.ReadBits(8); // type
 				for (int32 i = 0; i < 6; ++i)
 					br.ReadBits(8); // "theora"
@@ -1921,13 +1919,13 @@ namespace nkentseu {
 			}
 			// Setup (0x82).
 			{
-				const Packet &p2 = mImpl->packets[2];
+				const NkMediaPacket &p2 = mImpl->packets[2];
 				if (p2.bytes.Size() < 7 || p2.bytes[0] != 0x82) {
 					if (outError)
 						*outError = "Theora : en-tete setup manquant";
 					return false;
 				}
-				BitReader br(p2.bytes.Data(), (usize)p2.bytes.Size());
+				NkBitReader br(p2.bytes.Data(), (usize)p2.bytes.Size());
 				br.ReadBits(8);
 				for (int32 i = 0; i < 6; ++i)
 					br.ReadBits(8);

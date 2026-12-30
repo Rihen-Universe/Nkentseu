@@ -25,11 +25,11 @@ namespace nkentseu {
 			}
 
 			void NkPdfStructIndex::Walk(const NkPdfDoc &doc, const NkPdfVal &node, const NkString &inheritedType,
-										int32 inheritedPage, int32 level, NkVector<int32> &vus, int32 &rank) {
+										int32 inheritedPage, int32 level, NkVector<int32> &seen, int32 &rank) {
 				// Deux gardes, comme partout dans ce module : profondeur bornee ET
 				// liste d'objets visites. La profondeur seule laisserait boucler un
 				// arbre dont deux noeuds se pointent l'un l'autre en largeur.
-				if (level > 64 || vus.Size() > 200000u)
+				if (level > 64 || seen.Size() > 200000u)
 					return;
 
 				// ── Feuille : un ENTIER NU est un MCID du flux de la page ──
@@ -48,17 +48,17 @@ namespace nkentseu {
 				if (node.kind == NK_PdfKind_Array) {
 					const int32 n = doc.ArraySize(node);
 					for (int32 i = 0; i < n; ++i)
-						Walk(doc, doc.ArrayAt(node, i), inheritedType, inheritedPage, level, vus, rank);
+						Walk(doc, doc.ArrayAt(node, i), inheritedType, inheritedPage, level, seen, rank);
 					return;
 				}
 
 				if (!node.IsDictLike())
 					return;
 
-				for (nk_size i = 0; i < vus.Size(); ++i)
-					if (vus[i] == node.a)
+				for (nk_size i = 0; i < seen.Size(); ++i)
+					if (seen[i] == node.a)
 						return; // deja visite : un arbre malforme peut boucler
-				vus.PushBack(node.a);
+				seen.PushBack(node.a);
 
 				// ── Reference de contenu marque : /MCR { /Pg, /MCID } ──
 				// (/OBJR designe un objet entier, pas du texte : on l'ignore.)
@@ -103,7 +103,7 @@ namespace nkentseu {
 
 				const NkPdfVal k = doc.DictGet(node, "K");
 				if (!k.IsNull())
-					Walk(doc, k, type, page, level + 1, vus, rank);
+					Walk(doc, k, type, page, level + 1, seen, rank);
 			}
 
 			bool NkPdfStructIndex::Build(const NkPdfDoc &doc) {
@@ -125,9 +125,9 @@ namespace nkentseu {
 				if (k.IsNull())
 					return false;
 
-				NkVector<int32> vus;
+				NkVector<int32> seen;
 				int32 rank = 0;
-				Walk(doc, k, NkString(), -1, 0, vus, rank);
+				Walk(doc, k, NkString(), -1, 0, seen, rank);
 				return mEntries.Size() > 0;
 			}
 
@@ -172,8 +172,8 @@ namespace nkentseu {
 				return (double)outside / (double)total;
 			}
 
-			void NkPdfAssemblerParStructure(const NkPdfStructIndex &index, int32 page,
-											const NkVector<NkPdfRenderer::TextItem> &items, NkVector<NkPdfBlock> &out) {
+			void NkPdfAssembleByStructure(const NkPdfStructIndex &index, int32 page,
+										  const NkVector<NkPdfRenderer::TextItem> &items, NkVector<NkPdfBlock> &out) {
 				if (items.Size() == 0)
 					return;
 

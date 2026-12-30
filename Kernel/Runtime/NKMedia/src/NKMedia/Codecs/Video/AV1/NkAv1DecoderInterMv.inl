@@ -60,7 +60,7 @@
 			}
 
 			inline int64 NkAv1Round2Signed64(int64 x, int32 n) {
-				return x >= 0 ? NkAv1Round2_64(x, n) : -NkAv1Round2_64(-x, n);
+				return x >= 0 ? NkAv1Round2Int64(x, n) : -NkAv1Round2Int64(-x, n);
 			}
 
 			// get_relative_dist (§5.9.3).

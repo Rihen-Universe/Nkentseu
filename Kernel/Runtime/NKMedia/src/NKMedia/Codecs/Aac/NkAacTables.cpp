@@ -9,7 +9,7 @@
 
 #include "NKMedia/Codecs/Aac/NkAacTables.h"
 
-#include <cmath> // sin, sqrt (fonctions math C, cf. convention NKMedia)
+#include "NKMath/NkFunctions.h" // NkSin, NkSqrt ; (30/12/2026) à la place de <cmath>
 
 namespace nkentseu {
 	namespace media {
@@ -113,7 +113,7 @@ namespace nkentseu {
 			if (!kbd) {
 				// Fenêtre sinus : W[k] = sin(π/n · (k + 0.5)).
 				for (int32 k = 0; k < n; ++k)
-					out[k] = (float32)::sin(kPi / (double)n * ((double)k + 0.5));
+					out[k] = (float32)math::NkSin(kPi / (double)n * ((double)k + 0.5));
 				return;
 			}
 			// Fenêtre KBD : alpha=4 (long, n=2048) / 6 (court, n=256).
@@ -125,12 +125,12 @@ namespace nkentseu {
 			// pré-calcul du total.
 			for (int32 p = 0; p <= half; ++p) {
 				const double t = (2.0 * (double)p / (double)half) - 1.0;
-				total += BesselI0(kPi * alpha * ::sqrt(1.0 - t * t)) / i0a;
+				total += BesselI0(kPi * alpha * math::NkSqrt(1.0 - t * t)) / i0a;
 			}
 			for (int32 kk = 0; kk < half; ++kk) {
 				const double t = (2.0 * (double)kk / (double)half) - 1.0;
-				cumulative += BesselI0(kPi * alpha * ::sqrt(1.0 - t * t)) / i0a;
-				const float32 v = (float32)::sqrt(cumulative / total);
+				cumulative += BesselI0(kPi * alpha * math::NkSqrt(1.0 - t * t)) / i0a;
+				const float32 v = (float32)math::NkSqrt(cumulative / total);
 				out[kk] = v;		 // moitié gauche
 				out[n - 1 - kk] = v; // moitié droite (symétrie)
 			}

@@ -14,7 +14,7 @@ namespace nkentseu {
 		namespace {
 
 			// Lecteur de bits MSB-first sur un RBSP dé-émulé, avec Exp-Golomb.
-			struct BitReader {
+			struct NkBitReader {
 					const uint8 *d = nullptr;
 					usize n = 0;
 					usize bit = 0; // position en bits
@@ -212,7 +212,7 @@ namespace nkentseu {
 			const int32 profile = r[0];
 			const int32 level = r[2];
 
-			BitReader br;
+			NkBitReader br;
 			br.d = r + 3; // après profile/constraint/level (3 octets)
 			br.n = (usize)rbsp.Size() - 3;
 			br.bit = 0;

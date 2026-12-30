@@ -7,7 +7,7 @@
 
 #include "NKMedia/Codecs/Aac/NkAacDequant.h"
 
-#include <cmath> // powf (x^(4/3), 2^…) — fonctions math C
+#include "NKMath/NkFunctions.h" // NkPow (x^(4/3), 2^…) ; (30/12/2026) à la place de <cmath>
 
 namespace nkentseu {
 	namespace media {
@@ -21,7 +21,7 @@ namespace nkentseu {
 			inline float32 IQuant(int32 q) {
 				if (q == 0)
 					return 0.0f;
-				const float32 a = ::powf((float32)(q < 0 ? -q : q), 4.0f / 3.0f);
+				const float32 a = math::NkPow((float32)(q < 0 ? -q : q), 4.0f / 3.0f);
 				return q < 0 ? -a : a;
 			}
 		} // namespace
@@ -63,7 +63,7 @@ namespace nkentseu {
 					const int32 cb = (sfb < ics.maxSfb) ? (int32)ics.sfbCb[g][sfb] : 0;
 					// Bandes intensity/PNS : 0 ici (traitées par la brique stéréo/bruit).
 					const bool special = (cb == INTENSITY_HCB || cb == INTENSITY_HCB2 || cb == NOISE_HCB);
-					const float32 scf = special ? 0.0f : ::powf(2.0f, 0.25f * (float32)(sf - 100));
+					const float32 scf = special ? 0.0f : math::NkPow(2.0f, 0.25f * (float32)(sf - 100));
 					for (int32 win = 0; win < ics.windowGroupLength[g]; ++win) {
 						const int32 wa = gindex + win * winInc + j;
 						for (int32 bin = 0; bin < width; ++bin) {
@@ -108,9 +108,9 @@ namespace nkentseu {
 				ics.specQuant[3] = 0;
 				float32 spec[NkAacIcs::kFrameLen];
 				NkAacDequant::Apply(ics, spec);
-				if (!approx(spec[0], ::powf(3.0f, 4.0f / 3.0f)))
+				if (!approx(spec[0], math::NkPow(3.0f, 4.0f / 3.0f)))
 					return false;
-				if (!approx(spec[1], -::powf(2.0f, 4.0f / 3.0f)))
+				if (!approx(spec[1], -math::NkPow(2.0f, 4.0f / 3.0f)))
 					return false;
 				if (!approx(spec[2], 1.0f) || !approx(spec[3], 0.0f))
 					return false;
@@ -135,7 +135,7 @@ namespace nkentseu {
 				NkAacDequant::Apply(ics, spec);
 				if (!approx(spec[0], 4.0f)) // 1^(4/3)=1, ×4
 					return false;
-				if (!approx(spec[1], ::powf(8.0f, 4.0f / 3.0f) * 4.0f)) // 16×4=64
+				if (!approx(spec[1], math::NkPow(8.0f, 4.0f / 3.0f) * 4.0f)) // 16×4=64
 					return false;
 			}
 
@@ -161,7 +161,7 @@ namespace nkentseu {
 				float32 spec[NkAacIcs::kFrameLen];
 				NkAacDequant::Apply(ics, spec);
 				// groupe 0 → sortie [0..3], groupe 1 → gindex=4 → sortie [4..7].
-				if (!approx(spec[0], 1.0f) || !approx(spec[4], ::powf(5.0f, 4.0f / 3.0f)))
+				if (!approx(spec[0], 1.0f) || !approx(spec[4], math::NkPow(5.0f, 4.0f / 3.0f)))
 					return false;
 			}
 
@@ -186,7 +186,7 @@ namespace nkentseu {
 				ics.pulse.pulseAmp[0] = 5;
 				float32 spec[NkAacIcs::kFrameLen];
 				NkAacDequant::Apply(ics, spec);
-				if (!approx(spec[2], ::powf(8.0f, 4.0f / 3.0f))) // 3+5=8
+				if (!approx(spec[2], math::NkPow(8.0f, 4.0f / 3.0f))) // 3+5=8
 					return false;
 			}
 			return true;

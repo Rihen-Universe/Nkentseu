@@ -24,8 +24,8 @@
 #include "NKCore/NkAtomic.h"
 #include "NKThreading/NkThreadPool.h"
 
-#include <cstring>
-#include <new>
+// (30/12/2026) <cstring> et <new> retirés : la comparaison des chemins passe par NkString::Compare, et le new de
+// placement vient de NKMemory/NKMemory.h (NkAllocator.h).
 #if defined(__x86_64__) || defined(_M_X64) || defined(__i386__) || defined(_M_IX86)
 #include <emmintrin.h> // _mm_pause (attente active courte du parallel-for local)
 #define NK_VIDEOREADER_X86_PAUSE 1
@@ -37,10 +37,10 @@ namespace nkentseu {
 #include "NKMedia/Video/NkVideoReaderHelpers.inl" // aides internes : parallélisme, MPEG-2, Ogg, EBML/WebM, flux de transport
 
 		struct NkVideoReader::Impl {
-				Backend backend = Backend::NK_Backend_None;
-				Codec codec = Codec::NK_Codec_None;
+				NkBackend backend = NkBackend::NK_Backend_None;
+				NkCodec codec = NkCodec::NK_Codec_None;
 				NkVector<nk_uint8> bytes;	 // fichier complet (AVI/MOV)
-				NkVector<FrameRef> frames;	 // table des images (offset dans `bytes`)
+				NkVector<NkFrameRef> frames; // table des images (offset dans `bytes`)
 				NkVector<NkString> seqPaths; // séquence : chemins des images triés
 				NkVideoReaderInfo info;
 				int32 cursor = 0;
@@ -441,7 +441,7 @@ namespace nkentseu {
 				// il reçoit SPS/PPS en paramètre). Récupère aussi SPS/PPS en bande (hev1) si
 				// le hvcC ne les portait pas. Retourne false si aucune slice trouvée.
 				bool HevcSliceNalsFromSamples() {
-					NkVector<FrameRef> out;
+					NkVector<NkFrameRef> out;
 					for (uint64 i = 0; i < frames.Size(); ++i) {
 						const usize base = frames[i].offset;
 						const usize end = base + frames[i].size;
@@ -468,7 +468,7 @@ namespace nkentseu {
 									hevcHavePps = true;
 								}
 							} else if (nalType <= 31 && !tookSlice) {
-								FrameRef fr;
+								NkFrameRef fr;
 								fr.offset = p;
 								fr.size = len;
 								out.PushBack(fr);
@@ -519,7 +519,7 @@ namespace nkentseu {
 							continue;
 						if (!sh.firstSliceSegmentInPic)
 							continue; // 2e slice / slice dépendante de l'image courante
-						FrameRef fr;
+						NkFrameRef fr;
 						fr.offset = nals[i].offset;
 						fr.size = nals[i].size;
 						frames.PushBack(fr);
@@ -527,7 +527,7 @@ namespace nkentseu {
 					if (frames.Size() == 0)
 						return false;
 					hevcNalLenSize = 0; // Annex-B : NAL déjà isolés dans `frames[]`
-					codec = Codec::NK_Codec_HEVC;
+					codec = NkCodec::NK_Codec_HEVC;
 					info.codec = NkString("hevc");
 					info.container = NkString("hevc");
 					info.fps = 25.0; // Annex-B : pas de cadence en bande -> repli 25
@@ -654,7 +654,7 @@ namespace nkentseu {
 						const uint8 *s = bytes.Data() + frames[i].offset;
 						const usize sz = frames[i].size;
 						bool idr = false;
-						if (backend == Backend::NK_Backend_TS) {
+						if (backend == NkBackend::NK_Backend_TS) {
 							NkVector<NkH264Nal> nals;
 							NkH264Decoder::SplitNalsAnnexB(s, sz, nals);
 							for (uint64 k = 0; k < nals.Size(); ++k)
@@ -709,7 +709,7 @@ namespace nkentseu {
 		}
 
 		bool NkVideoReader::IsOpen() const {
-			return mImpl && mImpl->backend != Backend::NK_Backend_None;
+			return mImpl && mImpl->backend != NkBackend::NK_Backend_None;
 		}
 
 		const NkVideoReaderInfo &NkVideoReader::Info() const {
@@ -725,9 +725,9 @@ namespace nkentseu {
 			// (ex. rattrapage vidéo/audio de NkVideoPlayer) ne voyait JAMAIS de progression et
 			// bouclait donc à chaque tick jusqu'à épuiser son budget de temps, même une fois
 			// rattrapé (cause réelle de la lenteur perçue, indépendante du débit du décodeur).
-			if (mImpl->codec == Codec::NK_Codec_H264)
+			if (mImpl->codec == NkCodec::NK_Codec_H264)
 				return mImpl->h264OutCount;
-			if (mImpl->codec == Codec::NK_Codec_HEVC)
+			if (mImpl->codec == NkCodec::NK_Codec_HEVC)
 				return mImpl->hevcOutCount;
 			return mImpl->cursor;
 		}
@@ -740,7 +740,7 @@ namespace nkentseu {
 			// Dossier => séquence d'images.
 			if (NkDirectory::Exists(path)) {
 				if (mImpl->ParseSequence(path)) {
-					mImpl->backend = Backend::NK_Backend_Sequence;
+					mImpl->backend = NkBackend::NK_Backend_Sequence;
 					mImpl->cursor = 0;
 					return true;
 				}
@@ -755,7 +755,7 @@ namespace nkentseu {
 			// AVI (RIFF....AVI )
 			if (Tag(d, 'R', 'I', 'F', 'F') && Tag(d + 8, 'A', 'V', 'I', ' ')) {
 				if (mImpl->ParseAvi()) {
-					mImpl->backend = Backend::NK_Backend_AVI;
+					mImpl->backend = NkBackend::NK_Backend_AVI;
 					mImpl->cursor = 0;
 					return true;
 				}
@@ -766,7 +766,7 @@ namespace nkentseu {
 			// seules pour l'instant, décodeur dédié à venir -> ReadFrame renverra false).
 			if (mImpl->bytes.Size() >= 12 && Tag(d + 4, 'f', 't', 'y', 'p')) {
 				if (mImpl->ParseMov()) {
-					mImpl->backend = Backend::NK_Backend_MOV;
+					mImpl->backend = NkBackend::NK_Backend_MOV;
 					mImpl->cursor = 0;
 					return true;
 				}
@@ -777,7 +777,7 @@ namespace nkentseu {
 			// (autres codecs -> ParseWebm échoue proprement).
 			if (mImpl->bytes.Size() >= 4 && d[0] == 0x1A && d[1] == 0x45 && d[2] == 0xDF && d[3] == 0xA3) {
 				if (mImpl->ParseWebm()) {
-					mImpl->backend = Backend::NK_Backend_WebM;
+					mImpl->backend = NkBackend::NK_Backend_WebM;
 					mImpl->cursor = 0;
 					return true;
 				}
@@ -797,7 +797,7 @@ namespace nkentseu {
 			// IVF (magie "DKIF") : conteneur brut minimal — VP8, VP9 et AV1 gérés.
 			if (mImpl->bytes.Size() >= 32 && d[0] == 'D' && d[1] == 'K' && d[2] == 'I' && d[3] == 'F') {
 				if (mImpl->ParseIvf()) {
-					mImpl->backend = Backend::NK_Backend_IVF;
+					mImpl->backend = NkBackend::NK_Backend_IVF;
 					mImpl->cursor = 0;
 					return true;
 				}
@@ -808,7 +808,7 @@ namespace nkentseu {
 			// audio pur (sans Theora) -> ParseOgv échoue proprement (Probe négatif).
 			if (mImpl->bytes.Size() >= 27 && d[0] == 'O' && d[1] == 'g' && d[2] == 'g' && d[3] == 'S') {
 				if (mImpl->ParseOgv()) {
-					mImpl->backend = Backend::NK_Backend_OGV;
+					mImpl->backend = NkBackend::NK_Backend_OGV;
 					mImpl->cursor = 0;
 					return true;
 				}
@@ -820,7 +820,7 @@ namespace nkentseu {
 			// (NkMpeg2Decoder::DecodeAll rend les images en ordre d'affichage).
 			if (mImpl->bytes.Size() >= 8 && d[0] == 0x00 && d[1] == 0x00 && d[2] == 0x01 && d[3] == 0xB3) {
 				if (mImpl->ParseMpeg2Es()) {
-					mImpl->backend = Backend::NK_Backend_MPEG2_ES;
+					mImpl->backend = NkBackend::NK_Backend_MPEG2_ES;
 					mImpl->cursor = 0;
 					return true;
 				}
@@ -842,7 +842,7 @@ namespace nkentseu {
 			// 32/33). Placé en dernier : aucun magic de conteneur ci-dessus n'est masqué.
 			if (LooksLikeHevcAnnexB(d, mImpl->bytes.Size())) {
 				if (mImpl->ParseHevcAnnexB()) {
-					mImpl->backend = Backend::NK_Backend_HEVC_Annex_B;
+					mImpl->backend = NkBackend::NK_Backend_HEVC_Annex_B;
 					mImpl->cursor = 0;
 					return true;
 				}
@@ -862,7 +862,7 @@ namespace nkentseu {
 			// Le tri utilise un POC GLOBAL monotone (gopBase + poc) : l'IDR d'un nouveau GOP a poc=0
 			// mais un gopBase plus grand, donc il s'affiche APRÈS tout le GOP précédent. Le POC min
 			// du buffer est ainsi toujours la prochaine image à afficher, sans flush explicite.
-			if (m->codec == Codec::NK_Codec_H264) {
+			if (m->codec == NkCodec::NK_Codec_H264) {
 				const int32 count = m->info.frameCount;
 				for (;;) {
 					// Sortir une image si le buffer est assez rempli (ou plus rien à décoder).
@@ -919,7 +919,7 @@ namespace nkentseu {
 			// décoder ne peut avoir une clé plus petite (min suffixe précalculé) — réordonnancement
 			// EXACT, sans heuristique de profondeur B. `Decode` est appelé en ORDRE DÉCODAGE (donc
 			// le DPB HEVC évolue correctement, comme pour H264).
-			if (m->codec == Codec::NK_Codec_HEVC) {
+			if (m->codec == NkCodec::NK_Codec_HEVC) {
 				const int32 count = m->info.frameCount;
 				// Récolte du décodage-anticipé lancé au retour précédent : le résultat
 				// est intégré EXACTEMENT comme l'aurait fait le décodage synchrone
@@ -1016,7 +1016,7 @@ namespace nkentseu {
 			// lecture (ReadFrame) utilise un état de réordonnancement POC séparé qu'il faut
 			// repositionner explicitement, sinon SeekFrame est un no-op silencieux (bug trouvé et
 			// documenté 2026-07-21, voir ROADMAP).
-			if (m->codec == Codec::NK_Codec_H264) {
+			if (m->codec == NkCodec::NK_Codec_H264) {
 				// Approximation ordre-décodage ≈ ordre-affichage (exacte aux limites de GOP ; l'écart
 				// ailleurs = au plus `h264ReorderMax` B en attente, quelques images) : cherche la
 				// DERNIÈRE image clé (IDR) à un index de décodage <= `index`, repart de là, puis
@@ -1031,7 +1031,7 @@ namespace nkentseu {
 				m->h264ReorderKey.Resize(0);
 				m->lastIsIdr = false; // redécouvert au 1er ReadFrame (décodera l'IDR -> vide h264Dpb)
 			}
-			if (m->codec == Codec::NK_Codec_HEVC) {
+			if (m->codec == NkCodec::NK_Codec_HEVC) {
 				// Joindre + JETER un éventuel décodage-anticipé en vol : le DPB est
 				// vidé juste en dessous, l'état redevient cohérent quel que soit
 				// l'avancement de la tâche (elle ne touche que hevcDpb/prefetch*).

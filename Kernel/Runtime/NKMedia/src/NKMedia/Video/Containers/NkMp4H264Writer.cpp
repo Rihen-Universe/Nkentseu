@@ -2,7 +2,7 @@
  * @file NkMp4H264Writer.cpp
  * @brief muxer MP4 (ISOBMFF) H.264 (avc1).
  *        ftyp (isom) + mdat (NAL longueur-préfixées) + moov (avc1/avcC + stbl + stss).
- *        Boxes big-endian. Réutilise le motif ByteBuf/Box de NkMovWriter.
+ *        Boxes big-endian. Réutilise le motif NkByteBuf/Box de NkMovWriter.
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
  */
@@ -13,38 +13,38 @@ namespace nkentseu {
 	namespace media {
 
 		namespace {
-			struct ByteBuf {
+			struct NkByteBuf {
 					NkVector<uint8> d;
 
-					void u8v(uint8 v) {
+					void U8v(uint8 v) {
 						d.PushBack(v);
 					}
 
-					void u16(uint16 v) {
+					void U16(uint16 v) {
 						d.PushBack((uint8)(v >> 8));
 						d.PushBack((uint8)(v & 0xFF));
 					}
 
-					void u32(uint32 v) {
+					void U32(uint32 v) {
 						d.PushBack((uint8)(v >> 24));
 						d.PushBack((uint8)((v >> 16) & 0xFF));
 						d.PushBack((uint8)((v >> 8) & 0xFF));
 						d.PushBack((uint8)(v & 0xFF));
 					}
 
-					void tag(char a, char b, char c, char e) {
+					void Tag(char a, char b, char c, char e) {
 						d.PushBack((uint8)a);
 						d.PushBack((uint8)b);
 						d.PushBack((uint8)c);
 						d.PushBack((uint8)e);
 					}
 
-					void bytes(const uint8 *p, usize n) {
+					void Bytes(const uint8 *p, usize n) {
 						for (usize i = 0; i < n; ++i)
 							d.PushBack(p[i]);
 					}
 
-					void append(const ByteBuf &o) {
+					void Append(const NkByteBuf &o) {
 						for (uint64 i = 0; i < o.d.Size(); ++i)
 							d.PushBack(o.d[i]);
 					}
@@ -54,18 +54,18 @@ namespace nkentseu {
 					}
 			};
 
-			void Box(ByteBuf &out, char a, char b, char c, char e, const ByteBuf &payload) {
-				out.u32((uint32)(8 + payload.size()));
-				out.tag(a, b, c, e);
-				out.append(payload);
+			void Box(NkByteBuf &out, char a, char b, char c, char e, const NkByteBuf &payload) {
+				out.U32((uint32)(8 + payload.size()));
+				out.Tag(a, b, c, e);
+				out.Append(payload);
 			}
 		} // namespace
 
 		bool NkMp4H264Writer::Open(const char *path, int32 width, int32 height, int32 fpsNum, int32 fpsDen) {
 			if (width <= 0 || height <= 0 || fpsDen <= 0 || fpsNum <= 0)
 				return false;
-			const uint32 mode =
-				(uint32)NkFileMode::NK_FileMode_Write | (uint32)NkFileMode::NK_FileMode_Binary | (uint32)NkFileMode::NK_FileMode_Truncate;
+			const uint32 mode = (uint32)NkFileMode::NK_FileMode_Write | (uint32)NkFileMode::NK_FileMode_Binary |
+								(uint32)NkFileMode::NK_FileMode_Truncate;
 			if (!mFile.Open(path, (NkFileMode)mode))
 				return false;
 			mWidth = width;
@@ -77,14 +77,14 @@ namespace nkentseu {
 			mSync.Clear();
 
 			// ---- ftyp (isom + marques compatibles avc1) ----
-			ByteBuf ftyp;
-			ftyp.tag('i', 's', 'o', 'm');
-			ftyp.u32(0x00000200);
-			ftyp.tag('i', 's', 'o', 'm');
-			ftyp.tag('i', 's', 'o', '2');
-			ftyp.tag('a', 'v', 'c', '1');
-			ftyp.tag('m', 'p', '4', '1');
-			ByteBuf out;
+			NkByteBuf ftyp;
+			ftyp.Tag('i', 's', 'o', 'm');
+			ftyp.U32(0x00000200);
+			ftyp.Tag('i', 's', 'o', 'm');
+			ftyp.Tag('i', 's', 'o', '2');
+			ftyp.Tag('a', 'v', 'c', '1');
+			ftyp.Tag('m', 'p', '4', '1');
+			NkByteBuf out;
 			Box(out, 'f', 't', 'y', 'p', ftyp);
 			mFile.Write(out.d.Data(), out.size());
 
@@ -242,93 +242,93 @@ namespace nkentseu {
 			}
 
 			// ---- avcC (AVCDecoderConfigurationRecord) ----
-			ByteBuf avcc;
-			avcc.u8v(1);	   // configurationVersion
-			avcc.u8v(mSps[1]); // AVCProfileIndication (profile_idc)
-			avcc.u8v(mSps[2]); // profile_compatibility (constraints)
-			avcc.u8v(mSps[3]); // AVCLevelIndication (level_idc)
-			avcc.u8v(0xFF);	   // 6 bits réservés + lengthSizeMinusOne = 3 (NAL sur 4 octets)
-			avcc.u8v(0xE1);	   // 3 bits réservés + numOfSequenceParameterSets = 1
-			avcc.u16((uint16)mSps.Size());
-			avcc.bytes(mSps.Data(), (usize)mSps.Size());
-			avcc.u8v(1); // numOfPictureParameterSets
-			avcc.u16((uint16)mPps.Size());
-			avcc.bytes(mPps.Data(), (usize)mPps.Size());
+			NkByteBuf avcc;
+			avcc.U8v(1);	   // configurationVersion
+			avcc.U8v(mSps[1]); // AVCProfileIndication (profile_idc)
+			avcc.U8v(mSps[2]); // profile_compatibility (constraints)
+			avcc.U8v(mSps[3]); // AVCLevelIndication (level_idc)
+			avcc.U8v(0xFF);	   // 6 bits réservés + lengthSizeMinusOne = 3 (NAL sur 4 octets)
+			avcc.U8v(0xE1);	   // 3 bits réservés + numOfSequenceParameterSets = 1
+			avcc.U16((uint16)mSps.Size());
+			avcc.Bytes(mSps.Data(), (usize)mSps.Size());
+			avcc.U8v(1); // numOfPictureParameterSets
+			avcc.U16((uint16)mPps.Size());
+			avcc.Bytes(mPps.Data(), (usize)mPps.Size());
 
 			// ---- stsd → avc1 (VisualSampleEntry) + avcC ----
-			ByteBuf visual;
+			NkByteBuf visual;
 			for (int i = 0; i < 6; ++i)
-				visual.u8v(0); // reserved
-			visual.u16(1);	   // data_reference_index
-			visual.u16(0);	   // pre_defined
-			visual.u16(0);	   // reserved
-			visual.u32(0);	   // pre_defined[3]
-			visual.u32(0);
-			visual.u32(0);
-			visual.u16((uint16)mWidth);
-			visual.u16((uint16)mHeight);
-			visual.u32(0x00480000); // horizresolution 72dpi
-			visual.u32(0x00480000); // vertresolution
-			visual.u32(0);			// reserved
-			visual.u16(1);			// frame_count
+				visual.U8v(0); // reserved
+			visual.U16(1);	   // data_reference_index
+			visual.U16(0);	   // pre_defined
+			visual.U16(0);	   // reserved
+			visual.U32(0);	   // pre_defined[3]
+			visual.U32(0);
+			visual.U32(0);
+			visual.U16((uint16)mWidth);
+			visual.U16((uint16)mHeight);
+			visual.U32(0x00480000); // horizresolution 72dpi
+			visual.U32(0x00480000); // vertresolution
+			visual.U32(0);			// reserved
+			visual.U16(1);			// frame_count
 			const char *cname = "Nkentseu H264";
-			visual.u8v((uint8)13);
+			visual.U8v((uint8)13);
 			for (int i = 0; i < 31; ++i)
-				visual.u8v(i < 13 ? (uint8)cname[i] : 0);
-			visual.u16(0x0018); // depth
-			visual.u16(0xFFFF); // pre_defined = -1
+				visual.U8v(i < 13 ? (uint8)cname[i] : 0);
+			visual.U16(0x0018); // depth
+			visual.U16(0xFFFF); // pre_defined = -1
 			Box(visual, 'a', 'v', 'c', 'C', avcc);
-			ByteBuf avc1;
+			NkByteBuf avc1;
 			Box(avc1, 'a', 'v', 'c', '1', visual);
-			ByteBuf stsd;
-			stsd.u32(0); // version+flags
-			stsd.u32(1); // entry count
-			stsd.append(avc1);
+			NkByteBuf stsd;
+			stsd.U32(0); // version+flags
+			stsd.U32(1); // entry count
+			stsd.Append(avc1);
 
 			// stts : nSamples de durée mFpsDen (échelle piste vidéo = mFpsNum).
-			ByteBuf stts;
-			stts.u32(0);
-			stts.u32(1);
-			stts.u32(nSamples);
-			stts.u32((uint32)mFpsDen);
+			NkByteBuf stts;
+			stts.U32(0);
+			stts.U32(1);
+			stts.U32(nSamples);
+			stts.U32((uint32)mFpsDen);
 
 			// stsc : un échantillon par chunk.
-			ByteBuf stsc;
-			stsc.u32(0);
-			stsc.u32(1);
-			stsc.u32(1);
-			stsc.u32(1);
-			stsc.u32(1);
+			NkByteBuf stsc;
+			stsc.U32(0);
+			stsc.U32(1);
+			stsc.U32(1);
+			stsc.U32(1);
+			stsc.U32(1);
 
 			// stsz : taille par échantillon.
-			ByteBuf stsz;
-			stsz.u32(0);
-			stsz.u32(0);
-			stsz.u32(nSamples);
+			NkByteBuf stsz;
+			stsz.U32(0);
+			stsz.U32(0);
+			stsz.U32(nSamples);
 			for (uint32 i = 0; i < nSamples; ++i)
-				stsz.u32(mSizes[i]);
+				stsz.U32(mSizes[i]);
 
 			// stco : offsets.
-			ByteBuf stco;
-			stco.u32(0);
-			stco.u32(nSamples);
+			NkByteBuf stco;
+			stco.U32(0);
+			stco.U32(nSamples);
 			for (uint32 i = 0; i < nSamples; ++i)
-				stco.u32(mOffsets[i]);
+				stco.U32(mOffsets[i]);
 
 			// stss : échantillons synchro (IDR), numéros 1-based.
-			ByteBuf syncList;
+			NkByteBuf syncList;
 			uint32 nSync = 0;
 			for (uint32 i = 0; i < nSamples; ++i)
 				if (mSync[i]) {
-					syncList.u32(i + 1);
+					syncList.U32(i + 1);
 					++nSync;
 				}
-			ByteBuf stss;
-			stss.u32(0);
-			stss.u32(nSync);
-			stss.append(syncList);
+			NkByteBuf stss;
+			stss.U32(0);
+			stss.U32(nSync);
+			stss.Append(syncList);
 
-			ByteBuf stbl;
+			NkByteBuf stbl;
 			Box(stbl, 's', 't', 's', 'd', stsd);
 			Box(stbl, 's', 't', 't', 's', stts);
 			Box(stbl, 's', 't', 's', 'c', stsc);
@@ -338,187 +338,187 @@ namespace nkentseu {
 				Box(stbl, 's', 't', 's', 's', stss); // sinon toutes synchro → box omise
 
 			// ---- minf ----
-			ByteBuf vmhd;
-			vmhd.u32(0x00000001);
-			vmhd.u16(0);
-			vmhd.u16(0);
-			vmhd.u16(0);
-			vmhd.u16(0);
-			ByteBuf drefUrl;
-			drefUrl.u32(0x00000001);
-			ByteBuf dref;
-			dref.u32(0);
-			dref.u32(1);
+			NkByteBuf vmhd;
+			vmhd.U32(0x00000001);
+			vmhd.U16(0);
+			vmhd.U16(0);
+			vmhd.U16(0);
+			vmhd.U16(0);
+			NkByteBuf drefUrl;
+			drefUrl.U32(0x00000001);
+			NkByteBuf dref;
+			dref.U32(0);
+			dref.U32(1);
 			Box(dref, 'u', 'r', 'l', ' ', drefUrl);
-			ByteBuf dinf;
+			NkByteBuf dinf;
 			Box(dinf, 'd', 'r', 'e', 'f', dref);
-			ByteBuf minf;
+			NkByteBuf minf;
 			Box(minf, 'v', 'm', 'h', 'd', vmhd);
 			Box(minf, 'd', 'i', 'n', 'f', dinf);
 			Box(minf, 's', 't', 'b', 'l', stbl);
 
 			// ---- mdia ----
-			ByteBuf mdhd;
-			mdhd.u32(0);
-			mdhd.u32(0);
-			mdhd.u32(0);
-			mdhd.u32(vTrackTs);
-			mdhd.u32(vDurTrack);
-			mdhd.u16(0x55C4); // langue (und)
-			mdhd.u16(0);
-			ByteBuf hdlr;
-			hdlr.u32(0);
-			hdlr.u32(0);
-			hdlr.tag('v', 'i', 'd', 'e');
-			hdlr.u32(0);
-			hdlr.u32(0);
-			hdlr.u32(0);
+			NkByteBuf mdhd;
+			mdhd.U32(0);
+			mdhd.U32(0);
+			mdhd.U32(0);
+			mdhd.U32(vTrackTs);
+			mdhd.U32(vDurTrack);
+			mdhd.U16(0x55C4); // langue (und)
+			mdhd.U16(0);
+			NkByteBuf hdlr;
+			hdlr.U32(0);
+			hdlr.U32(0);
+			hdlr.Tag('v', 'i', 'd', 'e');
+			hdlr.U32(0);
+			hdlr.U32(0);
+			hdlr.U32(0);
 			const char *hn = "VideoHandler";
 			for (int i = 0; i < 12; ++i)
-				hdlr.u8v((uint8)hn[i]);
-			hdlr.u8v(0);
-			ByteBuf mdia;
+				hdlr.U8v((uint8)hn[i]);
+			hdlr.U8v(0);
+			NkByteBuf mdia;
 			Box(mdia, 'm', 'd', 'h', 'd', mdhd);
 			Box(mdia, 'h', 'd', 'l', 'r', hdlr);
 			Box(mdia, 'm', 'i', 'n', 'f', minf);
 
 			// ---- tkhd ----
 			const uint32 mtx[9] = {0x00010000, 0, 0, 0, 0x00010000, 0, 0, 0, 0x40000000};
-			ByteBuf tkhd;
-			tkhd.u32(0x00000007);
-			tkhd.u32(0);
-			tkhd.u32(0);
-			tkhd.u32(1); // track_id = 1 (vidéo)
-			tkhd.u32(0);
-			tkhd.u32(vDurMovie);
-			tkhd.u32(0);
-			tkhd.u32(0);
-			tkhd.u16(0);
-			tkhd.u16(0);
-			tkhd.u16(0);
-			tkhd.u16(0);
+			NkByteBuf tkhd;
+			tkhd.U32(0x00000007);
+			tkhd.U32(0);
+			tkhd.U32(0);
+			tkhd.U32(1); // track_id = 1 (vidéo)
+			tkhd.U32(0);
+			tkhd.U32(vDurMovie);
+			tkhd.U32(0);
+			tkhd.U32(0);
+			tkhd.U16(0);
+			tkhd.U16(0);
+			tkhd.U16(0);
+			tkhd.U16(0);
 			for (int i = 0; i < 9; ++i)
-				tkhd.u32(mtx[i]);
-			tkhd.u32((uint32)mWidth << 16);
-			tkhd.u32((uint32)mHeight << 16);
-			ByteBuf trak;
+				tkhd.U32(mtx[i]);
+			tkhd.U32((uint32)mWidth << 16);
+			tkhd.U32((uint32)mHeight << 16);
+			NkByteBuf trak;
 			Box(trak, 't', 'k', 'h', 'd', tkhd);
 			Box(trak, 'm', 'd', 'i', 'a', mdia);
 
 			// ---- pistes supplémentaires : audio (langues) puis sous-titres (tx3g) ----
-			ByteBuf extraTraks;
+			NkByteBuf extraTraks;
 			int32 trackId = 2;
 
 			for (int32 t = 0; t < (int32)mAudio.Size(); ++t) {
 				const AudioTrk &a = mAudio[t];
 				const uint32 aDurMovie = (uint32)((uint64)a.frames * movieTs / (uint64)a.rate);
-				ByteBuf aud; // sample entry 'sowt' (AudioSampleEntry v0)
+				NkByteBuf aud; // sample entry 'sowt' (AudioSampleEntry v0)
 				for (int i = 0; i < 6; ++i)
-					aud.u8v(0);
-				aud.u16(1);
-				aud.u32(0);
-				aud.u32(0);
-				aud.u16((uint16)a.channels);
-				aud.u16(16);
-				aud.u16(0);
-				aud.u16(0);
-				aud.u32((uint32)a.rate << 16);
-				ByteBuf sowt;
+					aud.U8v(0);
+				aud.U16(1);
+				aud.U32(0);
+				aud.U32(0);
+				aud.U16((uint16)a.channels);
+				aud.U16(16);
+				aud.U16(0);
+				aud.U16(0);
+				aud.U32((uint32)a.rate << 16);
+				NkByteBuf sowt;
 				Box(sowt, 's', 'o', 'w', 't', aud);
-				ByteBuf astsd;
-				astsd.u32(0);
-				astsd.u32(1);
-				astsd.append(sowt);
-				ByteBuf astts;
-				astts.u32(0);
-				astts.u32(1);
-				astts.u32(a.frames);
-				astts.u32(1);
-				ByteBuf astsc;
-				astsc.u32(0);
-				astsc.u32(1);
-				astsc.u32(1);
-				astsc.u32(a.frames);
-				astsc.u32(1);
-				ByteBuf astsz;
-				astsz.u32(0);
-				astsz.u32((uint32)(a.channels * 2));
-				astsz.u32(a.frames);
-				ByteBuf astco;
-				astco.u32(0);
-				astco.u32(1);
-				astco.u32(a.offset);
-				ByteBuf astbl;
+				NkByteBuf astsd;
+				astsd.U32(0);
+				astsd.U32(1);
+				astsd.Append(sowt);
+				NkByteBuf astts;
+				astts.U32(0);
+				astts.U32(1);
+				astts.U32(a.frames);
+				astts.U32(1);
+				NkByteBuf astsc;
+				astsc.U32(0);
+				astsc.U32(1);
+				astsc.U32(1);
+				astsc.U32(a.frames);
+				astsc.U32(1);
+				NkByteBuf astsz;
+				astsz.U32(0);
+				astsz.U32((uint32)(a.channels * 2));
+				astsz.U32(a.frames);
+				NkByteBuf astco;
+				astco.U32(0);
+				astco.U32(1);
+				astco.U32(a.offset);
+				NkByteBuf astbl;
 				Box(astbl, 's', 't', 's', 'd', astsd);
 				Box(astbl, 's', 't', 't', 's', astts);
 				Box(astbl, 's', 't', 's', 'c', astsc);
 				Box(astbl, 's', 't', 's', 'z', astsz);
 				Box(astbl, 's', 't', 'c', 'o', astco);
-				ByteBuf smhd;
-				smhd.u32(0);
-				smhd.u16(0);
-				smhd.u16(0);
-				ByteBuf adrefUrl;
-				adrefUrl.u32(0x00000001);
-				ByteBuf adref;
-				adref.u32(0);
-				adref.u32(1);
+				NkByteBuf smhd;
+				smhd.U32(0);
+				smhd.U16(0);
+				smhd.U16(0);
+				NkByteBuf adrefUrl;
+				adrefUrl.U32(0x00000001);
+				NkByteBuf adref;
+				adref.U32(0);
+				adref.U32(1);
 				Box(adref, 'u', 'r', 'l', ' ', adrefUrl);
-				ByteBuf adinf;
+				NkByteBuf adinf;
 				Box(adinf, 'd', 'r', 'e', 'f', adref);
-				ByteBuf aminf;
+				NkByteBuf aminf;
 				Box(aminf, 's', 'm', 'h', 'd', smhd);
 				Box(aminf, 'd', 'i', 'n', 'f', adinf);
 				Box(aminf, 's', 't', 'b', 'l', astbl);
-				ByteBuf amdhd;
-				amdhd.u32(0);
-				amdhd.u32(0);
-				amdhd.u32(0);
-				amdhd.u32((uint32)a.rate);
-				amdhd.u32(a.frames);
-				amdhd.u16(a.lang); // langue ISO-639-2
-				amdhd.u16(0);
-				ByteBuf ahdlr;
-				ahdlr.u32(0);
-				ahdlr.u32(0);
-				ahdlr.tag('s', 'o', 'u', 'n');
-				ahdlr.u32(0);
-				ahdlr.u32(0);
-				ahdlr.u32(0);
+				NkByteBuf amdhd;
+				amdhd.U32(0);
+				amdhd.U32(0);
+				amdhd.U32(0);
+				amdhd.U32((uint32)a.rate);
+				amdhd.U32(a.frames);
+				amdhd.U16(a.lang); // langue ISO-639-2
+				amdhd.U16(0);
+				NkByteBuf ahdlr;
+				ahdlr.U32(0);
+				ahdlr.U32(0);
+				ahdlr.Tag('s', 'o', 'u', 'n');
+				ahdlr.U32(0);
+				ahdlr.U32(0);
+				ahdlr.U32(0);
 				const char *ahn = "SoundHandler";
 				for (int i = 0; i < 12; ++i)
-					ahdlr.u8v((uint8)ahn[i]);
-				ahdlr.u8v(0);
-				ByteBuf amdia;
+					ahdlr.U8v((uint8)ahn[i]);
+				ahdlr.U8v(0);
+				NkByteBuf amdia;
 				Box(amdia, 'm', 'd', 'h', 'd', amdhd);
 				if (a.langStr[0]) { // elng : tag de langue complet (BCP-47) — sans restriction
-					ByteBuf elng;
-					elng.u32(0);
+					NkByteBuf elng;
+					elng.U32(0);
 					for (int32 i = 0; a.langStr[i]; ++i)
-						elng.u8v((uint8)a.langStr[i]);
-					elng.u8v(0);
+						elng.U8v((uint8)a.langStr[i]);
+					elng.U8v(0);
 					Box(amdia, 'e', 'l', 'n', 'g', elng);
 				}
 				Box(amdia, 'h', 'd', 'l', 'r', ahdlr);
 				Box(amdia, 'm', 'i', 'n', 'f', aminf);
-				ByteBuf atkhd;
-				atkhd.u32(0x00000007);
-				atkhd.u32(0);
-				atkhd.u32(0);
-				atkhd.u32((uint32)trackId++);
-				atkhd.u32(0);
-				atkhd.u32(aDurMovie);
-				atkhd.u32(0);
-				atkhd.u32(0);
-				atkhd.u16(0);	   // layer
-				atkhd.u16(1);	   // alternate_group = 1 (les pistes audio sont des alternatives = langues)
-				atkhd.u16(0x0100); // volume
-				atkhd.u16(0);
+				NkByteBuf atkhd;
+				atkhd.U32(0x00000007);
+				atkhd.U32(0);
+				atkhd.U32(0);
+				atkhd.U32((uint32)trackId++);
+				atkhd.U32(0);
+				atkhd.U32(aDurMovie);
+				atkhd.U32(0);
+				atkhd.U32(0);
+				atkhd.U16(0);	   // layer
+				atkhd.U16(1);	   // alternate_group = 1 (les pistes audio sont des alternatives = langues)
+				atkhd.U16(0x0100); // volume
+				atkhd.U16(0);
 				for (int i = 0; i < 9; ++i)
-					atkhd.u32(mtx[i]);
-				atkhd.u32(0);
-				atkhd.u32(0);
-				ByteBuf atrak;
+					atkhd.U32(mtx[i]);
+				atkhd.U32(0);
+				atkhd.U32(0);
+				NkByteBuf atrak;
 				Box(atrak, 't', 'k', 'h', 'd', atkhd);
 				Box(atrak, 'm', 'd', 'i', 'a', amdia);
 				Box(extraTraks, 't', 'r', 'a', 'k', atrak);
@@ -528,168 +528,168 @@ namespace nkentseu {
 				const SubTrk &s = mSubs[t];
 				const uint32 nSub = (uint32)s.sizes.Size();
 				// sample entry 'tx3g' (TextSampleEntry) minimal + ftab.
-				ByteBuf tx;
+				NkByteBuf tx;
 				for (int i = 0; i < 6; ++i)
-					tx.u8v(0);
-				tx.u16(1);	  // data_reference_index
-				tx.u32(0);	  // displayFlags
-				tx.u8v(1);	  // horizontal-justification (centre)
-				tx.u8v(0xFF); // vertical-justification (bas)
-				tx.u8v(0);	  // background RGBA
-				tx.u8v(0);
-				tx.u8v(0);
-				tx.u8v(0);
-				tx.u16(0); // BoxRecord top/left/bottom/right
-				tx.u16(0);
-				tx.u16(0);
-				tx.u16(0);
-				tx.u16(0);	 // StyleRecord startChar
-				tx.u16(0);	 // endChar
-				tx.u16(1);	 // fontID
-				tx.u8v(0);	 // faceStyleFlags
-				tx.u8v(18);	 // fontSize
-				tx.u8v(255); // texte RGBA (blanc opaque)
-				tx.u8v(255);
-				tx.u8v(255);
-				tx.u8v(255);
-				ByteBuf ftab; // FontTableBox
-				ftab.u16(1);  // entry count
-				ftab.u16(1);  // fontID
-				ftab.u8v(5);  // longueur nom
-				ftab.u8v('S');
-				ftab.u8v('e');
-				ftab.u8v('r');
-				ftab.u8v('i');
-				ftab.u8v('f');
+					tx.U8v(0);
+				tx.U16(1);	  // data_reference_index
+				tx.U32(0);	  // displayFlags
+				tx.U8v(1);	  // horizontal-justification (centre)
+				tx.U8v(0xFF); // vertical-justification (bas)
+				tx.U8v(0);	  // background RGBA
+				tx.U8v(0);
+				tx.U8v(0);
+				tx.U8v(0);
+				tx.U16(0); // BoxRecord top/left/bottom/right
+				tx.U16(0);
+				tx.U16(0);
+				tx.U16(0);
+				tx.U16(0);	 // StyleRecord startChar
+				tx.U16(0);	 // endChar
+				tx.U16(1);	 // fontID
+				tx.U8v(0);	 // faceStyleFlags
+				tx.U8v(18);	 // fontSize
+				tx.U8v(255); // texte RGBA (blanc opaque)
+				tx.U8v(255);
+				tx.U8v(255);
+				tx.U8v(255);
+				NkByteBuf ftab; // FontTableBox
+				ftab.U16(1);	// entry count
+				ftab.U16(1);	// fontID
+				ftab.U8v(5);	// longueur nom
+				ftab.U8v('S');
+				ftab.U8v('e');
+				ftab.U8v('r');
+				ftab.U8v('i');
+				ftab.U8v('f');
 				Box(tx, 'f', 't', 'a', 'b', ftab);
-				ByteBuf tx3g;
+				NkByteBuf tx3g;
 				Box(tx3g, 't', 'x', '3', 'g', tx);
-				ByteBuf ststd;
-				ststd.u32(0);
-				ststd.u32(1);
-				ststd.append(tx3g);
+				NkByteBuf ststd;
+				ststd.U32(0);
+				ststd.U32(1);
+				ststd.Append(tx3g);
 				// stts : une entrée par échantillon (durée en ms).
-				ByteBuf ststts;
-				ststts.u32(0);
-				ststts.u32(nSub);
+				NkByteBuf ststts;
+				ststts.U32(0);
+				ststts.U32(nSub);
 				for (uint32 i = 0; i < nSub; ++i) {
-					ststts.u32(1);
-					ststts.u32(s.durs[i]);
+					ststts.U32(1);
+					ststts.U32(s.durs[i]);
 				}
-				ByteBuf ststsc;
-				ststsc.u32(0);
-				ststsc.u32(1);
-				ststsc.u32(1);
-				ststsc.u32(nSub);
-				ststsc.u32(1);
-				ByteBuf ststsz;
-				ststsz.u32(0);
-				ststsz.u32(0); // tailles variables
-				ststsz.u32(nSub);
+				NkByteBuf ststsc;
+				ststsc.U32(0);
+				ststsc.U32(1);
+				ststsc.U32(1);
+				ststsc.U32(nSub);
+				ststsc.U32(1);
+				NkByteBuf ststsz;
+				ststsz.U32(0);
+				ststsz.U32(0); // tailles variables
+				ststsz.U32(nSub);
 				for (uint32 i = 0; i < nSub; ++i)
-					ststsz.u32(s.sizes[i]);
-				ByteBuf ststco;
-				ststco.u32(0);
-				ststco.u32(1);
-				ststco.u32(s.offset);
-				ByteBuf ststbl;
+					ststsz.U32(s.sizes[i]);
+				NkByteBuf ststco;
+				ststco.U32(0);
+				ststco.U32(1);
+				ststco.U32(s.offset);
+				NkByteBuf ststbl;
 				Box(ststbl, 's', 't', 's', 'd', ststd);
 				Box(ststbl, 's', 't', 't', 's', ststts);
 				Box(ststbl, 's', 't', 's', 'c', ststsc);
 				Box(ststbl, 's', 't', 's', 'z', ststsz);
 				Box(ststbl, 's', 't', 'c', 'o', ststco);
-				ByteBuf nmhd;
-				nmhd.u32(0); // Null Media Header
-				ByteBuf sdrefUrl;
-				sdrefUrl.u32(0x00000001);
-				ByteBuf sdref;
-				sdref.u32(0);
-				sdref.u32(1);
+				NkByteBuf nmhd;
+				nmhd.U32(0); // Null Media Header
+				NkByteBuf sdrefUrl;
+				sdrefUrl.U32(0x00000001);
+				NkByteBuf sdref;
+				sdref.U32(0);
+				sdref.U32(1);
 				Box(sdref, 'u', 'r', 'l', ' ', sdrefUrl);
-				ByteBuf sdinf;
+				NkByteBuf sdinf;
 				Box(sdinf, 'd', 'r', 'e', 'f', sdref);
-				ByteBuf sminf;
+				NkByteBuf sminf;
 				Box(sminf, 'n', 'm', 'h', 'd', nmhd);
 				Box(sminf, 'd', 'i', 'n', 'f', sdinf);
 				Box(sminf, 's', 't', 'b', 'l', ststbl);
-				ByteBuf smdhd;
-				smdhd.u32(0);
-				smdhd.u32(0);
-				smdhd.u32(0);
-				smdhd.u32(movieTs); // échelle = ms
-				smdhd.u32(s.lastEndMs);
-				smdhd.u16(s.lang);
-				smdhd.u16(0);
-				ByteBuf shdlr;
-				shdlr.u32(0);
-				shdlr.u32(0);
-				shdlr.tag('t', 'e', 'x', 't');
-				shdlr.u32(0);
-				shdlr.u32(0);
-				shdlr.u32(0);
+				NkByteBuf smdhd;
+				smdhd.U32(0);
+				smdhd.U32(0);
+				smdhd.U32(0);
+				smdhd.U32(movieTs); // échelle = ms
+				smdhd.U32(s.lastEndMs);
+				smdhd.U16(s.lang);
+				smdhd.U16(0);
+				NkByteBuf shdlr;
+				shdlr.U32(0);
+				shdlr.U32(0);
+				shdlr.Tag('t', 'e', 'x', 't');
+				shdlr.U32(0);
+				shdlr.U32(0);
+				shdlr.U32(0);
 				const char *shn = "SubtitleHandler";
 				for (int i = 0; i < 15; ++i)
-					shdlr.u8v((uint8)shn[i]);
-				shdlr.u8v(0);
-				ByteBuf smdia;
+					shdlr.U8v((uint8)shn[i]);
+				shdlr.U8v(0);
+				NkByteBuf smdia;
 				Box(smdia, 'm', 'd', 'h', 'd', smdhd);
 				if (s.langStr[0]) { // elng : tag de langue complet (BCP-47) — sans restriction
-					ByteBuf elng;
-					elng.u32(0);
+					NkByteBuf elng;
+					elng.U32(0);
 					for (int32 i = 0; s.langStr[i]; ++i)
-						elng.u8v((uint8)s.langStr[i]);
-					elng.u8v(0);
+						elng.U8v((uint8)s.langStr[i]);
+					elng.U8v(0);
 					Box(smdia, 'e', 'l', 'n', 'g', elng);
 				}
 				Box(smdia, 'h', 'd', 'l', 'r', shdlr);
 				Box(smdia, 'm', 'i', 'n', 'f', sminf);
-				ByteBuf stkhd;
-				stkhd.u32(0x00000007);
-				stkhd.u32(0);
-				stkhd.u32(0);
-				stkhd.u32((uint32)trackId++);
-				stkhd.u32(0);
-				stkhd.u32(s.lastEndMs);
-				stkhd.u32(0);
-				stkhd.u32(0);
-				stkhd.u16(0); // layer
-				stkhd.u16(2); // alternate_group = 2 (sous-titres alternatifs = langues)
-				stkhd.u16(0); // volume
-				stkhd.u16(0);
+				NkByteBuf stkhd;
+				stkhd.U32(0x00000007);
+				stkhd.U32(0);
+				stkhd.U32(0);
+				stkhd.U32((uint32)trackId++);
+				stkhd.U32(0);
+				stkhd.U32(s.lastEndMs);
+				stkhd.U32(0);
+				stkhd.U32(0);
+				stkhd.U16(0); // layer
+				stkhd.U16(2); // alternate_group = 2 (sous-titres alternatifs = langues)
+				stkhd.U16(0); // volume
+				stkhd.U16(0);
 				for (int i = 0; i < 9; ++i)
-					stkhd.u32(mtx[i]);
-				stkhd.u32((uint32)mWidth << 16);
-				stkhd.u32((uint32)mHeight << 16);
-				ByteBuf strak;
+					stkhd.U32(mtx[i]);
+				stkhd.U32((uint32)mWidth << 16);
+				stkhd.U32((uint32)mHeight << 16);
+				NkByteBuf strak;
 				Box(strak, 't', 'k', 'h', 'd', stkhd);
 				Box(strak, 'm', 'd', 'i', 'a', smdia);
 				Box(extraTraks, 't', 'r', 'a', 'k', strak);
 			}
 
 			// ---- mvhd ----
-			ByteBuf mvhd;
-			mvhd.u32(0);
-			mvhd.u32(0);
-			mvhd.u32(0);
-			mvhd.u32(movieTs);
-			mvhd.u32(movieDur);
-			mvhd.u32(0x00010000);
-			mvhd.u16(0x0100);
-			mvhd.u16(0);
-			mvhd.u32(0);
-			mvhd.u32(0);
+			NkByteBuf mvhd;
+			mvhd.U32(0);
+			mvhd.U32(0);
+			mvhd.U32(0);
+			mvhd.U32(movieTs);
+			mvhd.U32(movieDur);
+			mvhd.U32(0x00010000);
+			mvhd.U16(0x0100);
+			mvhd.U16(0);
+			mvhd.U32(0);
+			mvhd.U32(0);
 			for (int i = 0; i < 9; ++i)
-				mvhd.u32(mtx[i]);
+				mvhd.U32(mtx[i]);
 			for (int i = 0; i < 6; ++i)
-				mvhd.u32(0);
-			mvhd.u32((uint32)trackId); // next_track_id
+				mvhd.U32(0);
+			mvhd.U32((uint32)trackId); // next_track_id
 
-			ByteBuf moov;
+			NkByteBuf moov;
 			Box(moov, 'm', 'v', 'h', 'd', mvhd);
 			Box(moov, 't', 'r', 'a', 'k', trak);
-			moov.append(extraTraks);
+			moov.Append(extraTraks);
 
-			ByteBuf out;
+			NkByteBuf out;
 			Box(out, 'm', 'o', 'o', 'v', moov);
 			mFile.Write(out.d.Data(), out.size());
 

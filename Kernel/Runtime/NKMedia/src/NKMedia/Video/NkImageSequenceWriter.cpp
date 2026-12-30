@@ -11,7 +11,7 @@
 #include "NKFileSystem/NkFile.h"
 #include "NKMemory/NKMemory.h"
 
-#include <cstdio> // snprintf
+// (30/12/2026) <cstdio> retiré : le nom du fichier se compose par NkSnprintf (NKCore/Text/NkSnprintf.h).
 
 namespace nkentseu {
 	namespace media {
@@ -137,8 +137,8 @@ namespace nkentseu {
 			nkentseu::NkSnprintf(path, sizeof(path), "%s/%s_%0*d.%s", mDir, mBase, mPadding, mFrame + 1, mExt);
 
 			NkFile f;
-			const uint32 mode =
-				(uint32)NkFileMode::NK_FileMode_Write | (uint32)NkFileMode::NK_FileMode_Binary | (uint32)NkFileMode::NK_FileMode_Truncate;
+			const uint32 mode = (uint32)NkFileMode::NK_FileMode_Write | (uint32)NkFileMode::NK_FileMode_Binary |
+								(uint32)NkFileMode::NK_FileMode_Truncate;
 			bool okWrite = false;
 			if (f.Open(path, (NkFileMode)mode)) {
 				okWrite = (f.Write(out, outSize) == outSize);

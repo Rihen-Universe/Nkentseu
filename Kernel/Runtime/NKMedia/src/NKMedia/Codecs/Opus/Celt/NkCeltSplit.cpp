@@ -7,7 +7,7 @@
 
 #include "NKMedia/Codecs/Opus/Celt/NkCeltSplit.h"
 
-#include <cmath> // sqrtf — math C
+// (30/12/2026) <cmath> retiré : ce fichier n'appelle aucune fonction mathématique (tout y est en virgule fixe).
 
 namespace nkentseu {
 	namespace media {

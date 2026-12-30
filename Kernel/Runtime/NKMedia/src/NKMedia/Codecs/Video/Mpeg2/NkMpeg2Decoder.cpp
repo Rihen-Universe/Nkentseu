@@ -10,7 +10,7 @@
 #include "NKMedia/Codecs/Video/Mpeg1/NkMpeg1Tables.h"
 #include "NKMedia/Codecs/Video/H264/NkH264BitReader.h"
 
-#include <cstring>
+#include "NKMemory/NKMemory.h" // memory::NkSet ; (30/12/2026) à la place de <cstring>
 
 namespace nkentseu {
 	namespace media {
@@ -160,7 +160,7 @@ namespace nkentseu {
 			// ---------------------------------------------------------------------
 			// Tables VLC de décodage MPEG-2 (Annexe B)
 			// ---------------------------------------------------------------------
-			struct VlcEntry {
+			struct NkVlcEntry {
 					uint16 code; // motif MSB-first sur `bits` bits
 					uint8 bits;
 					int32 value;
@@ -168,7 +168,7 @@ namespace nkentseu {
 
 			// Table B-1 — macroblock_address_increment (valeur 1..33). L'escape (0000 0001 000)
 			// et le stuffing (0000 0001 111) sont gérés séparément.
-			const VlcEntry kMbAddrInc[] = {
+			const NkVlcEntry kMbAddrInc[] = {
 				{0b1, 1, 1},
 				{0b011, 3, 2},
 				{0b010, 3, 3},
@@ -208,12 +208,12 @@ namespace nkentseu {
 			enum { MB_INTRA = 1, MB_FWD = 2, MB_BWD = 4, MB_PAT = 8, MB_QUANT = 16 };
 
 			// Table B-2 — I pictures.
-			const VlcEntry kMbTypeI[] = {
+			const NkVlcEntry kMbTypeI[] = {
 				{0b1, 1, MB_INTRA},
 				{0b01, 2, MB_INTRA | MB_QUANT},
 			};
 			// Table B-3 — P pictures.
-			const VlcEntry kMbTypeP[] = {
+			const NkVlcEntry kMbTypeP[] = {
 				{0b1, 1, MB_FWD | MB_PAT},
 				{0b01, 2, MB_PAT},
 				{0b001, 3, MB_FWD},
@@ -223,7 +223,7 @@ namespace nkentseu {
 				{0b000001, 6, MB_QUANT | MB_INTRA},
 			};
 			// Table B-4 — B pictures.
-			const VlcEntry kMbTypeB[] = {
+			const NkVlcEntry kMbTypeB[] = {
 				{0b10, 2, MB_FWD | MB_BWD},
 				{0b11, 2, MB_FWD | MB_BWD | MB_PAT},
 				{0b010, 3, MB_BWD},
@@ -264,14 +264,14 @@ namespace nkentseu {
 			// règle spéciale « premier coefficient » (le code « 10s » vaut toujours
 			// run 0/level 1). Utilisée pour les blocs INTRA uniquement (7.2.2.1) ; les
 			// blocs non-intra restent sur B-14 quel que soit intra_vlc_format.
-			struct AcB15Entry {
+			struct NkAcB15Entry {
 					uint16 code;
 					uint8 bits;
 					uint8 run;
 					uint8 level;
 			};
 
-			const AcB15Entry kAcB15[111] = {
+			const NkAcB15Entry kAcB15[111] = {
 				// --- page 166 (Table B-15, 1re partie)
 				{0b10, 2, 0, 1},
 				{0b010, 3, 1, 1},
@@ -389,7 +389,7 @@ namespace nkentseu {
 				{0b0000000000011011, 16, 31, 1},
 			};
 
-			int32 MatchVlc(NkH264BitReader &br, const VlcEntry *tab, int32 n) {
+			int32 MatchVlc(NkH264BitReader &br, const NkVlcEntry *tab, int32 n) {
 				for (int32 i = 0; i < n; ++i) {
 					if (br.Peek((int32)tab[i].bits) == tab[i].code) {
 						br.Skip((int32)tab[i].bits);
@@ -524,7 +524,7 @@ namespace nkentseu {
 					return true;
 				}
 				for (int32 i = 0; i < 111; ++i) {
-					const AcB15Entry &e = kAcB15[i];
+					const NkAcB15Entry &e = kAcB15[i];
 					if (br.Peek((int32)e.bits) == (uint32)e.code) {
 						br.Skip((int32)e.bits);
 						run = (int32)e.run;
@@ -540,7 +540,7 @@ namespace nkentseu {
 			// ---------------------------------------------------------------------
 			// État séquence / image
 			// ---------------------------------------------------------------------
-			struct SeqState {
+			struct NkSeqState {
 					int32 width = 0, height = 0;
 					int32 chromaFormat = 1;	  // 1=4:2:0, 2=4:2:2, 3=4:4:4
 					int32 progressiveSeq = 1; // progressive_sequence (sequence extension)
@@ -557,7 +557,7 @@ namespace nkentseu {
 					}
 			};
 
-			struct PicState {
+			struct NkPicState {
 					int32 pictType = 0;
 					int32 temporalRef = 0;
 					int32 fCode[2][2] = {{15, 15}, {15, 15}};
@@ -571,7 +571,7 @@ namespace nkentseu {
 					int32 progressiveFrame = 1;
 			};
 
-			void LoadDefaultMatrices(SeqState &s) {
+			void LoadDefaultMatrices(NkSeqState &s) {
 				const uint16 *im = NkMpeg1Tables::IntraMatrix();
 				for (int32 i = 0; i < 64; ++i) {
 					s.intraMatrix[i] = (int32)im[i];
@@ -582,9 +582,9 @@ namespace nkentseu {
 			// ---------------------------------------------------------------------
 			// Décodeur (état global d'une passe)
 			// ---------------------------------------------------------------------
-			struct Decoder {
-					SeqState seq;
-					PicState pic;
+			struct NkDecoder {
+					NkSeqState seq;
+					NkPicState pic;
 					NkMpeg2Frame cur;			 // image en cours de décodage
 					NkMpeg2Frame refFwd, refBwd; // références (forward = ancienne, backward = récente)
 					bool haveFwd = false, haveBwd = false;
@@ -637,9 +637,9 @@ namespace nkentseu {
 						f.y.Resize((usize)(f.lumaW * f.lumaH));
 						f.cb.Resize((usize)(f.chromaW * f.chromaH));
 						f.cr.Resize((usize)(f.chromaW * f.chromaH));
-						memset(f.y.Data(), 0, (usize)(f.lumaW * f.lumaH));
-						memset(f.cb.Data(), 0, (usize)(f.chromaW * f.chromaH));
-						memset(f.cr.Data(), 0, (usize)(f.chromaW * f.chromaH));
+						memory::NkSet(f.y.Data(), 0, (usize)(f.lumaW * f.lumaH));
+						memory::NkSet(f.cb.Data(), 0, (usize)(f.chromaW * f.chromaH));
+						memory::NkSet(f.cr.Data(), 0, (usize)(f.chromaW * f.chromaH));
 					}
 
 					// Échantillonne un plan de référence avec clamp aux bords (demi-pel bilinéaire).
@@ -1082,7 +1082,7 @@ namespace nkentseu {
 					}
 
 					bool DecodeMacroblock(NkH264BitReader &br, int32 mbx, int32 mby) {
-						const VlcEntry *tab;
+						const NkVlcEntry *tab;
 						int32 n;
 						if (pic.pictType == 1) {
 							tab = kMbTypeI;
@@ -1321,7 +1321,7 @@ namespace nkentseu {
 			// -------------------------------------------------------------------------
 			// Parsing des en-têtes
 			// -------------------------------------------------------------------------
-			void ParseSequenceHeader(const uint8 *d, usize len, SeqState &s) {
+			void ParseSequenceHeader(const uint8 *d, usize len, NkSeqState &s) {
 				NkH264BitReader br(d, len);
 				s.width = (int32)br.U(12);
 				s.height = (int32)br.U(12);
@@ -1348,7 +1348,7 @@ namespace nkentseu {
 				s.haveSeq = true;
 			}
 
-			void ParseSequenceExtension(const uint8 *d, usize len, SeqState &s) {
+			void ParseSequenceExtension(const uint8 *d, usize len, NkSeqState &s) {
 				NkH264BitReader br(d, len);
 				br.Skip(4); // extension id (=1)
 				br.Skip(8); // profile_and_level
@@ -1361,7 +1361,7 @@ namespace nkentseu {
 				s.UpdateMbSize();
 			}
 
-			void ParsePictureHeader(const uint8 *d, usize len, PicState &p) {
+			void ParsePictureHeader(const uint8 *d, usize len, NkPicState &p) {
 				NkH264BitReader br(d, len);
 				p.temporalRef = (int32)br.U(10);
 				p.pictType = (int32)br.U(3);
@@ -1387,7 +1387,7 @@ namespace nkentseu {
 				p.progressiveFrame = 1;
 			}
 
-			void ParsePictureCodingExtension(const uint8 *d, usize len, PicState &p) {
+			void ParsePictureCodingExtension(const uint8 *d, usize len, NkPicState &p) {
 				NkH264BitReader br(d, len);
 				br.Skip(4); // extension id (=8)
 				p.fCode[0][0] = (int32)br.U(4);
@@ -1437,7 +1437,7 @@ namespace nkentseu {
 			if (nsc == 0)
 				return false;
 
-			Decoder dec;
+			NkDecoder dec;
 			dec.out = &out;
 
 			auto payload = [&](usize idx, const uint8 *&d, usize &len) {

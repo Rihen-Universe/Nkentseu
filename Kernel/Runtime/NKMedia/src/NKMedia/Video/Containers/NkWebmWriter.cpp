@@ -52,7 +52,7 @@ namespace nkentseu {
 			constexpr uint32 kIdSimpleBlock = 0xA3;
 
 			// --- Assembleur EBML big-endian (construit un arbre en mémoire). ---
-			struct Ebml {
+			struct NkEbml {
 					NkVector<uint8> d;
 
 					void U8(uint8 v) {
@@ -64,7 +64,7 @@ namespace nkentseu {
 							d.PushBack(p[i]);
 					}
 
-					void Append(const Ebml &o) {
+					void Append(const NkEbml &o) {
 						for (uint64 i = 0; i < o.d.Size(); ++i)
 							d.PushBack(o.d[i]);
 					}
@@ -155,7 +155,7 @@ namespace nkentseu {
 						Bytes(p, n);
 					}
 
-					void ElemMaster(uint32 id, const Ebml &payload) {
+					void ElemMaster(uint32 id, const NkEbml &payload) {
 						Id(id);
 						Size(payload.Size());
 						Append(payload);
@@ -163,7 +163,7 @@ namespace nkentseu {
 			};
 
 			// Écrit un tampon d'octets sur le fichier.
-			inline void WriteBuf(NkFile &f, const Ebml &e) {
+			inline void WriteBuf(NkFile &f, const NkEbml &e) {
 				if (e.Size() > 0)
 					f.Write(e.d.Data(), e.Size());
 			}
@@ -171,7 +171,7 @@ namespace nkentseu {
 
 		void NkWebmWriter::StartCluster(int64 tsMs) {
 			mCluster.Clear();
-			Ebml ts;
+			NkEbml ts;
 			ts.ElemUint(kIdTimestamp, (uint64)(tsMs < 0 ? 0 : tsMs));
 			for (uint64 i = 0; i < ts.d.Size(); ++i)
 				mCluster.PushBack(ts.d[i]);
@@ -183,7 +183,7 @@ namespace nkentseu {
 			if (!mClusterOpen)
 				return;
 			if (mCluster.Size() > 0) {
-				Ebml hdr;
+				NkEbml hdr;
 				hdr.Id(kIdCluster);
 				hdr.Size((uint64)mCluster.Size());
 				WriteBuf(mFile, hdr);
@@ -211,14 +211,14 @@ namespace nkentseu {
 			}
 
 			// SimpleBlock : [ID][taille][num piste VINT][int16 BE rel][flags][données].
-			Ebml content;
+			NkEbml content;
 			content.Size(trackNum); // le numéro de piste utilise le format VINT
 			content.U8((uint8)(((uint16)(int16)rel >> 8) & 0xFF));
 			content.U8((uint8)((uint16)(int16)rel & 0xFF));
 			content.U8((uint8)(keyframe ? 0x80 : 0x00)); // bit 7 = image-clé, lacing = 0
 			content.Bytes(data, size);
 
-			Ebml blk;
+			NkEbml blk;
 			blk.Id(kIdSimpleBlock);
 			blk.Size(content.Size());
 			blk.Append(content);
@@ -253,7 +253,7 @@ namespace nkentseu {
 			mClusterOpen = false;
 
 			// ---- EBML Header (DocType "webm") ----
-			Ebml eh;
+			NkEbml eh;
 			eh.ElemUint(kIdEbmlVersion, 1);
 			eh.ElemUint(kIdEbmlReadVersion, 1);
 			eh.ElemUint(kIdEbmlMaxIdLength, 4);
@@ -261,22 +261,22 @@ namespace nkentseu {
 			eh.ElemStr(kIdDocType, "webm");
 			eh.ElemUint(kIdDocTypeVersion, 2);
 			eh.ElemUint(kIdDocTypeReadVersion, 2);
-			Ebml headerBox;
+			NkEbml headerBox;
 			headerBox.ElemMaster(kIdEbmlHeader, eh);
 			WriteBuf(mFile, headerBox);
 
 			// ---- Segment (taille inconnue à l'écriture → réservée 8 octets, rapiécée) ----
-			Ebml segId;
+			NkEbml segId;
 			segId.Id(kIdSegment);
 			WriteBuf(mFile, segId);
 			mSegmentSizePos = mFile.Tell();
-			Ebml segSize;
+			NkEbml segSize;
 			segSize.VintFixed(0, 8); // placeholder VINT 8 octets
 			WriteBuf(mFile, segSize);
 			mSegmentDataStart = mFile.Tell();
 
 			// ---- Info (TimestampScale = 1 ms, Duration placeholder rapiécée, apps) ----
-			Ebml info;
+			NkEbml info;
 			info.ElemUint(kIdTimestampScale, 1000000); // 1 ms en nanosecondes
 			info.ElemStr(kIdMuxingApp, "NkWebmWriter");
 			info.ElemStr(kIdWritingApp, "NkWebmWriter");
@@ -294,7 +294,7 @@ namespace nkentseu {
 				for (int32 i = 7; i >= 0; --i)
 					info.U8((uint8)(cv.uu >> (8 * (uint32)i)));
 			}
-			Ebml infoBox;
+			NkEbml infoBox;
 			infoBox.Id(kIdInfo);
 			infoBox.Size(info.Size());
 			const nk_int64 infoHdrLen = (nk_int64)infoBox.Size(); // ID + taille (avant contenu)
@@ -304,15 +304,15 @@ namespace nkentseu {
 			mDurationPos = infoStart + infoHdrLen + (nk_int64)durOffsetInInfo;
 
 			// ---- Tracks ----
-			Ebml tracks;
+			NkEbml tracks;
 
 			// TrackEntry vidéo.
 			{
-				Ebml video;
+				NkEbml video;
 				video.ElemUint(kIdPixelWidth, (uint64)config.width);
 				video.ElemUint(kIdPixelHeight, (uint64)config.height);
 
-				Ebml te;
+				NkEbml te;
 				te.ElemUint(kIdTrackNumber, kVideoTrack);
 				te.ElemUint(kIdTrackUid, kVideoTrack);
 				te.ElemUint(kIdTrackType, 1); // vidéo
@@ -325,11 +325,11 @@ namespace nkentseu {
 
 			// TrackEntry audio Opus (optionnel).
 			if (config.audioCodec == NkWebmAudioCodec::NK_WebmAudioCodec_Opus) {
-				Ebml audio;
+				NkEbml audio;
 				audio.ElemFloat64(kIdSamplingFrequency, (double)config.audioSampleRate);
 				audio.ElemUint(kIdChannels, (uint64)(config.audioChannels > 0 ? config.audioChannels : 2));
 
-				Ebml te;
+				NkEbml te;
 				te.ElemUint(kIdTrackNumber, kAudioTrack);
 				te.ElemUint(kIdTrackUid, kAudioTrack);
 				te.ElemUint(kIdTrackType, 2); // audio
@@ -350,7 +350,7 @@ namespace nkentseu {
 				tracks.ElemMaster(kIdTrackEntry, te);
 			}
 
-			Ebml tracksBox;
+			NkEbml tracksBox;
 			tracksBox.ElemMaster(kIdTracks, tracks);
 			WriteBuf(mFile, tracksBox);
 
@@ -403,7 +403,7 @@ namespace nkentseu {
 			// Rapièce la taille du Segment (VINT 8 octets fixe).
 			{
 				const uint64 segLen = (uint64)(fileEnd - mSegmentDataStart);
-				Ebml sz;
+				NkEbml sz;
 				sz.VintFixed(segLen, 8);
 				mFile.Seek(mSegmentSizePos, NkSeekOrigin::NK_SeekOrigin_Begin);
 				mFile.Write(sz.d.Data(), sz.Size());

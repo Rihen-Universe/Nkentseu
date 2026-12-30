@@ -25,19 +25,19 @@
 			// grands COPIENT leur cellule sur toute leur emprise (équivalent de la
 			// propagation de pointeurs de libvpx) — les voisins la consultent.
 			// MV entier (1/8 pel) — pas de int_mv 32 bits packé, deux int16 explicites.
-			struct SimpleMv {
+			struct NkSimpleMv {
 					int16 row = 0, col = 0;
 
-					bool operator==(const SimpleMv &o) const {
+					bool operator==(const NkSimpleMv &o) const {
 						return row == o.row && col == o.col;
 					}
 
-					bool operator!=(const SimpleMv &o) const {
+					bool operator!=(const NkSimpleMv &o) const {
 						return !(*this == o);
 					}
 			};
 
-			struct MiCell {
+			struct NkMiCell {
 					uint8 sbType = 0; // BLOCK_SIZE
 					uint8 skip = 0;
 					uint8 txSize = 0;
@@ -49,8 +49,8 @@
 					// --- Inter (brique 6) ---
 					int8 refFrame[2] = {0, -1}; // 0=INTRA_FRAME (défaut : bloc intra), -1=NONE
 					uint8 interpFilter = 3;		// SWITCHABLE_FILTERS (sentinelle "non dispo")
-					SimpleMv mv[2];				// MV du bloc (>=8x8) par référence
-					SimpleMv bmiMv[4][2];		// MV par sous-bloc 4x4 (sb_type<8x8) par référence
+					NkSimpleMv mv[2];				// MV du bloc (>=8x8) par référence
+					NkSimpleMv bmiMv[4][2];		// MV par sous-bloc 4x4 (sb_type<8x8) par référence
 
 					bool IsInter() const {
 						return refFrame[0] > 0; // > INTRA_FRAME(0)
@@ -62,12 +62,12 @@
 			};
 
 			// État de décodage du contenu (une trame).
-			struct FrameParseState {
+			struct NkFrameParseState {
 					const NkVp9FrameHeader *hdr = nullptr;
 					const NkVp9FrameContext *fc = nullptr;
 					int32 miCols = 0, miRows = 0;
 					int32 sbCols = 0;			  // superblocs (alignement des contextes above)
-					MiCell *mi = nullptr;		  // grille miRows × miCols
+					NkMiCell *mi = nullptr;		  // grille miRows × miCols
 					uint8 *aboveSegCtx = nullptr; // par colonne mi (alignée sb) — contexte de PARTITION
 					uint8 leftSegCtx[8] = {0};	  // par rangée mi dans le SB — contexte de PARTITION
 					// Carte de SEGMENTATION (segment_id par unité mi, miRows*miCols) — sans
@@ -87,9 +87,9 @@
 					int32 mbToLeftEdge = 0, mbToTopEdge = 0; // 1/8 pel (négatifs)
 					int16 yDequant[8][2] = {{0}}, uvDequant[8][2] = {{0}};
 					// Bloc courant.
-					MiCell cur;
-					const MiCell *aboveMi = nullptr;
-					const MiCell *leftMi = nullptr;
+					NkMiCell cur;
+					const NkMiCell *aboveMi = nullptr;
+					const NkMiCell *leftMi = nullptr;
 					int32 mbToRightEdge = 0, mbToBottomEdge = 0; // en 1/8 pel (×8)
 					int32 n4w[3] = {0}, n4h[3] = {0};			 // unités 4x4 du bloc par plane
 					int32 aboveOff[3] = {0}, leftOff[3] = {0};	 // offsets contextes entropie
@@ -261,7 +261,7 @@
 
 			// vp9_set_contexts : propage has_eob dans les contextes A/L, avec clip aux
 			// bords de l'image (les unités au-delà reçoivent 0).
-			void SetEntropyContexts(FrameParseState &st, int32 plane, int32 txSize, int32 hasEob, int32 aoff,
+			void SetEntropyContexts(NkFrameParseState &st, int32 plane, int32 txSize, int32 hasEob, int32 aoff,
 									int32 loff, int32 ssx, int32 ssy) {
 				uint8 *a = st.aboveEntCtx[plane] + st.aboveOff[plane] + aoff;
 				uint8 *l = st.leftEntCtx[plane] + st.leftOff[plane] + loff;
@@ -295,7 +295,7 @@
 			}
 
 			// Modes des voisins pour les arbres kf (vp9_above/left_block_mode).
-			uint8 AboveBlockMode(const MiCell &cur, const MiCell *above, int32 b) {
+			uint8 AboveBlockMode(const NkMiCell &cur, const NkMiCell *above, int32 b) {
 				if (b == 0 || b == 1) {
 					if (above == nullptr)
 						return 0; // DC_PRED
@@ -304,7 +304,7 @@
 				return cur.bmi[b - 2];
 			}
 
-			uint8 LeftBlockMode(const MiCell &cur, const MiCell *left, int32 b) {
+			uint8 LeftBlockMode(const NkMiCell &cur, const NkMiCell *left, int32 b) {
 				if (b == 0 || b == 2) {
 					if (left == nullptr)
 						return 0; // DC_PRED
@@ -314,7 +314,7 @@
 			}
 
 			// read_selected_tx_size + contexte (get_tx_size_context).
-			int32 ReadTxSize(NkVp8BoolDecoder &bd, const FrameParseState &st, int32 maxTxSize) {
+			int32 ReadTxSize(NkVp8BoolDecoder &bd, const NkFrameParseState &st, int32 maxTxSize) {
 				// Contexte : tx des voisins non-skip, sinon maxTxSize.
 				const bool hasAbove = st.aboveMi != nullptr;
 				const bool hasLeft = st.leftMi != nullptr;
@@ -346,7 +346,7 @@
 			}
 
 			// (défini plus bas, avec les prédicteurs)
-			void PredictIntra(const FrameParseState &st, int32 plane, int32 mode, int32 txSize, uint8 *dst,
+			void PredictIntra(const NkFrameParseState &st, int32 plane, int32 mode, int32 txSize, uint8 *dst,
 							  int32 stride, int32 aoff, int32 loff, int32 frameW, int32 frameH, bool haveTop,
 							  bool haveLeft, bool haveRight);
 
@@ -355,7 +355,7 @@
 			// `skip` : pas de résidus — prédiction seule. `isInter` : le bloc est déjà
 			// prédit par compensation de mouvement (appelant) — ne pas appeler
 			// PredictIntra ; tx_type toujours DCT_DCT ; coefProbs[ref=1].
-			void DecodeBlockTokens(NkVp8BoolDecoder &bd, FrameParseState &st, bool skip, bool isInter = false) {
+			void DecodeBlockTokens(NkVp8BoolDecoder &bd, NkFrameParseState &st, bool skip, bool isInter = false) {
 				const NkVp9FrameHeader &hdr = *st.hdr;
 				const bool recon = (st.planes[0] != nullptr);
 				int16 dqcoeff[32 * 32];
@@ -450,17 +450,17 @@
 			// Déclarations anticipées (définies plus bas, brique 6 modes/MV) — utilisées
 			// par ReadInterFrameModeInfo/PredictInterRegion définis avant dans le fichier.
 			int32 ClampI(int32 v, int32 lo, int32 hi);
-			int32 ReadIsInterBlock(NkVp8BoolDecoder &bd, FrameParseState &st, int32 segId);
-			void ReadInterBlockModeInfo(NkVp8BoolDecoder &bd, FrameParseState &st, int32 miRow, int32 miCol);
-			int32 ReadIntraSegmentId(NkVp8BoolDecoder &bd, FrameParseState &st, int32 miRow, int32 miCol, int32 xMis,
+			int32 ReadIsInterBlock(NkVp8BoolDecoder &bd, NkFrameParseState &st, int32 segId);
+			void ReadInterBlockModeInfo(NkVp8BoolDecoder &bd, NkFrameParseState &st, int32 miRow, int32 miCol);
+			int32 ReadIntraSegmentId(NkVp8BoolDecoder &bd, NkFrameParseState &st, int32 miRow, int32 miCol, int32 xMis,
 									 int32 yMis);
-			int32 ReadInterSegmentId(NkVp8BoolDecoder &bd, FrameParseState &st, MiCell &mi, int32 miRow, int32 miCol,
+			int32 ReadInterSegmentId(NkVp8BoolDecoder &bd, NkFrameParseState &st, NkMiCell &mi, int32 miRow, int32 miCol,
 									 int32 xMis, int32 yMis);
 
 			// read_intra_block_mode_info (non-kf) : modes intra dans une trame INTER —
 			// contexte size_group_lookup (pas d'arbre à voisins comme en kf).
-			void ReadIntraBlockModeInfoNonKf(NkVp8BoolDecoder &bd, FrameParseState &st) {
-				MiCell &mi = st.cur;
+			void ReadIntraBlockModeInfoNonKf(NkVp8BoolDecoder &bd, NkFrameParseState &st) {
+				NkMiCell &mi = st.cur;
 				const NkVp9FrameContext &fc = *st.fc;
 				switch (mi.sbType) {
 					case 0: // BLOCK_4X4
@@ -506,10 +506,10 @@
 
 			// read_inter_frame_mode_info : segment id + skip + is_inter + tx_size, puis
 			// délègue au chemin intra (non-kf) ou inter selon read_is_inter_block.
-			void ReadInterFrameModeInfo(NkVp8BoolDecoder &bd, FrameParseState &st, int32 miRow, int32 miCol, int32 xMis,
+			void ReadInterFrameModeInfo(NkVp8BoolDecoder &bd, NkFrameParseState &st, int32 miRow, int32 miCol, int32 xMis,
 										int32 yMis) {
 				const NkVp9FrameHeader &hdr = *st.hdr;
-				MiCell &mi = st.cur;
+				NkMiCell &mi = st.cur;
 				// Segment id : prédiction temporelle depuis la carte de la trame précédente
 				// (read_inter_segment_id — voir ReadInterSegmentId).
 				mi.segId = (uint8)ReadInterSegmentId(bd, st, mi, miRow, miCol, xMis, yMis);

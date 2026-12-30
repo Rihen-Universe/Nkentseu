@@ -22,7 +22,7 @@ namespace nkentseu {
 		static const uint8 kNLSF_EXT_iCDF[7] = {100, 40, 16, 7, 3, 1, 0};
 
 		// silk_insertion_sort_increasing_all_values_int16 (repli de stabilize).
-		static void insertionSortInc(int16 *a, int32 L) {
+		static void InsertionSortInc(int16 *a, int32 L) {
 			for (int32 i = 1; i < L; i++) {
 				const int16 v = a[i];
 				int32 j = i - 1;
@@ -35,7 +35,7 @@ namespace nkentseu {
 		}
 
 		// silk_NLSF_unpack : indices d'entropie + prédicteurs pour l'index CB1.
-		static void unpack(int16 *ec_ix, uint8 *pred_Q8, const NkSilkNlsfCB *cb, int32 CB1_index) {
+		static void Unpack(int16 *ec_ix, uint8 *pred_Q8, const NkSilkNlsfCB *cb, int32 CB1_index) {
 			const uint8 *ec_sel_ptr = &cb->ec_sel[CB1_index * cb->order / 2];
 			for (int32 i = 0; i < cb->order; i += 2) {
 				const uint8 entry = *ec_sel_ptr++;
@@ -47,7 +47,7 @@ namespace nkentseu {
 		}
 
 		// silk_NLSF_residual_dequant : déquantiseur prédictif des résidus NLSF.
-		static void residualDequant(int16 *x_Q10, const int8 *indices, const uint8 *pred_coef_Q8,
+		static void ResidualDequant(int16 *x_Q10, const int8 *indices, const uint8 *pred_coef_Q8,
 									int32 quant_step_size_Q16, int16 order) {
 			int32 out_Q10 = 0;
 			for (int32 i = order - 1; i >= 0; i--) {
@@ -69,7 +69,7 @@ namespace nkentseu {
 			uint8 pred_Q8[16];
 			// Étage 1 : index du vecteur CB1 (table selon la classe de signal).
 			NLSFIndices[0] = (int8)dec.DecodeIcdf(&cb->CB1_iCDF[(signalType >> 1) * cb->nVectors], 8);
-			unpack(ec_ix, pred_Q8, cb, NLSFIndices[0]);
+			Unpack(ec_ix, pred_Q8, cb, NLSFIndices[0]);
 			// Étage 2 : résidus par coefficient (contexte ec_ix[i]) + extension.
 			for (int32 i = 0; i < cb->order; i++) {
 				int32 Ix = dec.DecodeIcdf(&cb->ec_iCDF[ec_ix[i]], 8);
@@ -87,8 +87,8 @@ namespace nkentseu {
 			int16 ec_ix[16];
 			int16 res_Q10[16];
 
-			unpack(ec_ix, pred_Q8, cb, NLSFIndices[0]);
-			residualDequant(res_Q10, &NLSFIndices[1], pred_Q8, cb->quantStepSize_Q16, cb->order);
+			Unpack(ec_ix, pred_Q8, cb, NLSFIndices[0]);
+			ResidualDequant(res_Q10, &NLSFIndices[1], pred_Q8, cb->quantStepSize_Q16, cb->order);
 
 			const uint8 *pCB_element = &cb->CB1_NLSF_Q8[NLSFIndices[0] * cb->order];
 			const int16 *pCB_Wght_Q9 = &cb->CB1_Wght_Q9[NLSFIndices[0] * cb->order];
@@ -149,13 +149,13 @@ namespace nkentseu {
 
 			// Repli (tri par insertion + contraintes de distance).
 			if (loops == MAX_LOOPS) {
-				insertionSortInc(&NLSF_Q15[0], L);
-				NLSF_Q15[0] = (int16)M::maxInt(NLSF_Q15[0], NDeltaMin_Q15[0]);
+				InsertionSortInc(&NLSF_Q15[0], L);
+				NLSF_Q15[0] = (int16)M::MaxInt(NLSF_Q15[0], NDeltaMin_Q15[0]);
 				for (int32 i = 1; i < L; i++)
-					NLSF_Q15[i] = (int16)M::maxInt(NLSF_Q15[i], M::ADD_SAT16(NLSF_Q15[i - 1], NDeltaMin_Q15[i]));
-				NLSF_Q15[L - 1] = (int16)M::minInt(NLSF_Q15[L - 1], (1 << 15) - NDeltaMin_Q15[L]);
+					NLSF_Q15[i] = (int16)M::MaxInt(NLSF_Q15[i], M::ADD_SAT16(NLSF_Q15[i - 1], NDeltaMin_Q15[i]));
+				NLSF_Q15[L - 1] = (int16)M::MinInt(NLSF_Q15[L - 1], (1 << 15) - NDeltaMin_Q15[L]);
 				for (int32 i = L - 2; i >= 0; i--)
-					NLSF_Q15[i] = (int16)M::minInt(NLSF_Q15[i], NLSF_Q15[i + 1] - NDeltaMin_Q15[i + 1]);
+					NLSF_Q15[i] = (int16)M::MinInt(NLSF_Q15[i], NLSF_Q15[i + 1] - NDeltaMin_Q15[i + 1]);
 			}
 		}
 
@@ -175,7 +175,7 @@ namespace nkentseu {
 					enc.EncodeIcdf(c1, &cb->CB1_iCDF[(st >> 1) * cb->nVectors], 8);
 					int16 ec_ix[16];
 					uint8 pred_Q8[16];
-					unpack(ec_ix, pred_Q8, cb, c1);
+					Unpack(ec_ix, pred_Q8, cb, c1);
 					for (int32 i = 0; i < cb->order; i++) {
 						const int32 q = ((i * 5 + st) % 7) - 3; // -3..3 (évite l'extension)
 						expected[i + 1] = (int8)q;
@@ -204,8 +204,8 @@ namespace nkentseu {
 
 					// NLSF → LPC : filtre STABLE (inverse_pred_gain > 0).
 					int16 a[16];
-					NkSilkLpc::nlsf2a(a, nlsf, cb->order);
-					if (NkSilkLpc::lpcInversePredGain(a, cb->order) <= 0)
+					NkSilkLpc::Nlsf2a(a, nlsf, cb->order);
+					if (NkSilkLpc::LpcInversePredGain(a, cb->order) <= 0)
 						return false;
 				}
 			}

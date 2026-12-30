@@ -30,7 +30,7 @@
 							double *fps;
 							bool *haveVideoStrf;
 							char *lastStrh;
-							NkVector<FrameRef> *frames;
+							NkVector<NkFrameRef> *frames;
 
 							void CollectMovi(usize start, usize end) {
 								usize pos = start;
@@ -43,7 +43,7 @@
 									// image vidéo = '##dc' (compressé) ou '##db' (DIB brut)
 									if (id[0] >= '0' && id[0] <= '9' && id[1] >= '0' && id[1] <= '9' && id[2] == 'd' &&
 										(id[3] == 'c' || id[3] == 'b') && sz > 0) {
-										FrameRef fr;
+										NkFrameRef fr;
 										fr.offset = body;
 										fr.size = sz;
 										frames->PushBack(fr);
@@ -118,10 +118,10 @@
 					uint8 cb[4] = {(uint8)(comp & 0xFF), (uint8)((comp >> 8) & 0xFF), (uint8)((comp >> 16) & 0xFF),
 								   (uint8)((comp >> 24) & 0xFF)};
 					if (Tag(cb, 'M', 'J', 'P', 'G') || Tag(cb, 'm', 'j', 'p', 'g')) {
-						codec = Codec::NK_Codec_MJPEG;
+						codec = NkCodec::NK_Codec_MJPEG;
 						info.codec = NkString("mjpeg");
 					} else if (comp == 0) {
-						codec = Codec::NK_Codec_Raw_RGB;
+						codec = NkCodec::NK_Codec_Raw_RGB;
 						info.codec = NkString("rawrgb");
 					} else {
 						return false; // codec AVI non géré (ex. autre fourcc)
@@ -330,7 +330,7 @@
 							for (uint32 s = 0; s < spc && sampleIdx < sampleCount; ++s) {
 								const uint32 sz = sizeOf(sampleIdx);
 								if (off + sz <= (uint64)n && sz > 0) {
-									FrameRef fr;
+									NkFrameRef fr;
 									fr.offset = (usize)off;
 									fr.size = sz;
 									frames.PushBack(fr);
@@ -361,16 +361,16 @@
 							fps = (double)timescale * (double)nsamp / (double)total;
 					}
 
-					codec = isMjpeg ? Codec::NK_Codec_MJPEG
-									: (isHevc ? Codec::NK_Codec_HEVC
-											  : (isAv1 ? Codec::NK_Codec_AV1 : Codec::NK_Codec_H264));
+					codec = isMjpeg ? NkCodec::NK_Codec_MJPEG
+									: (isHevc ? NkCodec::NK_Codec_HEVC
+											  : (isAv1 ? NkCodec::NK_Codec_AV1 : NkCodec::NK_Codec_H264));
 					info.codec = NkString(isMjpeg ? "mjpeg" : (isHevc ? "hevc" : (isAv1 ? "av1" : "h264")));
 					info.container = NkString("mov");
 					info.width = w;
 					info.height = h;
 					info.frameCount = (int32)frames.Size();
 					info.fps = fps;
-					if (codec == Codec::NK_Codec_AV1) {
+					if (codec == NkCodec::NK_Codec_AV1) {
 						// Un sample MP4 = une temporal unit AV1 en OBUs BRUTS (pas de préfixe
 						// de longueur façon AVCC ; le TD OBU, retiré au muxage, est de toute
 						// façon ignoré par le StreamDecoder). La table stsz/stco/stsc
@@ -380,7 +380,7 @@
 						info.frameCount = (int32)av1DisplayTu.Size();
 						return true;
 					}
-					if (codec == Codec::NK_Codec_HEVC) {
+					if (codec == NkCodec::NK_Codec_HEVC) {
 						// `frames[]` = échantillons (AU) : les remplacer par les NAL de slice VCL,
 						// puis précalculer POC + clés d'affichage (réordonnancement B).
 						if (!hevcHaveSps || !hevcHavePps || !HevcSliceNalsFromSamples())
@@ -391,10 +391,10 @@
 						info.frameCount = (int32)frames.Size();
 						return true;
 					}
-					if (codec == Codec::NK_Codec_H264)
+					if (codec == NkCodec::NK_Codec_H264)
 						ScanH264Keyframes();
 					// Dimensions manquantes + MJPEG : on décode la 1re image pour les obtenir.
-					if ((w <= 0 || h <= 0) && codec == Codec::NK_Codec_MJPEG) {
+					if ((w <= 0 || h <= 0) && codec == NkCodec::NK_Codec_MJPEG) {
 						NkVideoFrame f0;
 						if (Decode(0, f0)) {
 							info.width = f0.width;
@@ -428,7 +428,7 @@
 				bool ParseWebm() {
 					const uint8 *d = bytes.Data();
 					const usize n = (usize)bytes.Size();
-					WebmVideoTrackInfo found;
+					NkWebmVideoTrackInfo found;
 					WalkWebmTracks(d, 0, n, &found, nullptr, 0);
 					if (found.num < 0 || found.codecId.Empty())
 						return false;
@@ -475,7 +475,7 @@
 					info.height = found.height;
 					info.fps = fps;
 					if (isHevc) {
-						codec = Codec::NK_Codec_HEVC;
+						codec = NkCodec::NK_Codec_HEVC;
 						info.codec = NkString("hevc");
 						if (!HevcSliceNalsFromSamples() || !hevcHaveSps || !hevcHavePps)
 							return false;
@@ -484,13 +484,13 @@
 							return false;
 						info.frameCount = (int32)frames.Size();
 					} else if (isVp8) {
-						codec = Codec::NK_Codec_VP8;
+						codec = NkCodec::NK_Codec_VP8;
 						info.codec = NkString("vp8");
 						if (!Vp8ScanBlocks())
 							return false;
 						info.frameCount = (int32)vp8DisplayBlocks.Size();
 					} else if (isVp9) {
-						codec = Codec::NK_Codec_VP9;
+						codec = NkCodec::NK_Codec_VP9;
 						info.codec = NkString("vp9");
 						if (!Vp9ScanUnits())
 							return false;
@@ -498,13 +498,13 @@
 					} else if (isAv1) {
 						// Un bloc EBML = une temporal unit AV1 (le TD OBU est retiré au
 						// muxage, toléré par le StreamDecoder qui l'ignore de toute façon).
-						codec = Codec::NK_Codec_AV1;
+						codec = NkCodec::NK_Codec_AV1;
 						info.codec = NkString("av1");
 						if (!Av1ScanTus())
 							return false;
 						info.frameCount = (int32)av1DisplayTu.Size();
 					} else {
-						codec = Codec::NK_Codec_H264;
+						codec = NkCodec::NK_Codec_H264;
 						info.codec = NkString("h264");
 						info.frameCount = (int32)frames.Size();
 						ScanH264Keyframes();
@@ -532,7 +532,7 @@
 						const uint32 sz = RdU32LE(d + pos);
 						if (pos + 12 + sz > n)
 							break;
-						FrameRef fr;
+						NkFrameRef fr;
 						fr.offset = pos + 12;
 						fr.size = sz;
 						frames.PushBack(fr);
@@ -547,7 +547,7 @@
 					if (isVp9) {
 						if (!Vp9ScanUnits())
 							return false;
-						codec = Codec::NK_Codec_VP9;
+						codec = NkCodec::NK_Codec_VP9;
 						info.codec = NkString("vp9");
 						info.frameCount = (int32)vp9DisplayUnits.Size();
 					} else if (isAv1) {
@@ -556,13 +556,13 @@
 						// peut différer du nombre de TU — mapping construit par Av1ScanTus).
 						if (!Av1ScanTus())
 							return false;
-						codec = Codec::NK_Codec_AV1;
+						codec = NkCodec::NK_Codec_AV1;
 						info.codec = NkString("av1");
 						info.frameCount = (int32)av1DisplayTu.Size();
 					} else {
 						if (!Vp8ScanBlocks())
 							return false;
-						codec = Codec::NK_Codec_VP8;
+						codec = NkCodec::NK_Codec_VP8;
 						info.codec = NkString("vp8");
 						info.frameCount = (int32)vp8DisplayBlocks.Size();
 					}
@@ -639,7 +639,7 @@
 						if (esBytes.Size() == 0)
 							return false;
 						bytes = traits::NkMove(esBytes); // remplace les paquets TS bruts par l'ES
-						backend = Backend::NK_Backend_TS;
+						backend = NkBackend::NK_Backend_TS;
 						return FinishMpeg2Es(bytes.Data(), (usize)bytes.Size(), "ts");
 					}
 
@@ -702,7 +702,7 @@
 						}
 						for (usize k = esStart; k < curPes.Size(); ++k)
 							outBytes.PushBack(curPes[k]);
-						FrameRef fr;
+						NkFrameRef fr;
 						fr.offset = frameStart;
 						fr.size = outBytes.Size() - frameStart;
 						frames.PushBack(fr);
@@ -739,8 +739,8 @@
 						return false;
 
 					bytes = traits::NkMove(outBytes); // remplace les paquets TS bruts par l'ES assemblé
-					backend = Backend::NK_Backend_TS; // AVANT ScanH264Keyframes (convention Annex-B)
-					codec = Codec::NK_Codec_H264;
+					backend = NkBackend::NK_Backend_TS; // AVANT ScanH264Keyframes (convention Annex-B)
+					codec = NkCodec::NK_Codec_H264;
 					info.codec = NkString("h264");
 					info.container = NkString("ts");
 					// Dimensions via le dernier SPS vu (TS n'a pas d'équivalent PixelWidth/Height).
@@ -781,7 +781,7 @@
 						return false; // échec dur sans aucune image (ex. flux entrelacé refusé)
 					if (mpeg2Frames.Size() == 0)
 						return false;
-					codec = Codec::NK_Codec_MPEG2;
+					codec = NkCodec::NK_Codec_MPEG2;
 					info.codec = NkString("mpeg2");
 					info.container = NkString(containerName);
 					info.width = mpeg2Frames[0].width > 0 ? mpeg2Frames[0].width : seqW;
@@ -819,7 +819,7 @@
 					double fps = 0.0;
 					{
 						usize pos = 0;
-						OggPageView pg;
+						NkOggPageView pg;
 						while (pos < n && OggReadPage(d, n, pos, pg)) {
 							if ((pg.headerType & 0x02) != 0 && pg.next - pg.payloadOffset >= 30) {
 								const uint8 *pl = d + pg.payloadOffset;
@@ -845,7 +845,7 @@
 					int32 packetCount = 0;
 					{
 						usize pos = 0;
-						OggPageView pg;
+						NkOggPageView pg;
 						while (pos < n && OggReadPage(d, n, pos, pg)) {
 							if (pg.serial == serial)
 								for (int32 i = 0; i < pg.nsegs; ++i)
@@ -856,7 +856,7 @@
 					}
 					if (packetCount <= 3)
 						return false;
-					codec = Codec::NK_Codec_Theora;
+					codec = NkCodec::NK_Codec_Theora;
 					info.codec = NkString("theora");
 					info.container = NkString("ogv");
 					info.width = theoraDec.PictureWidth();
@@ -899,7 +899,7 @@
 								if (pktType == 0) { // AVCDecoderConfigurationRecord (SPS/PPS)
 									ParseAvcCBytes(d + dataStart + 5, (usize)dataSize - 5);
 								} else if (pktType == 1 && dataSize > 5) { // NALU(s), AVCC longueur-préfixé
-									FrameRef fr;
+									NkFrameRef fr;
 									fr.offset = dataStart + 5;
 									fr.size = (usize)dataSize - 5;
 									frames.PushBack(fr);
@@ -914,7 +914,7 @@
 					double fps = 25.0;
 					if (ts.Size() >= 2 && ts[ts.Size() - 1] > ts[0])
 						fps = 1000.0 * (double)(ts.Size() - 1) / (double)(ts[ts.Size() - 1] - ts[0]);
-					codec = Codec::NK_Codec_H264;
+					codec = NkCodec::NK_Codec_H264;
 					info.codec = NkString("h264");
 					info.container = NkString("flv");
 					info.frameCount = (int32)frames.Size();
@@ -925,7 +925,7 @@
 						info.width = sps.width;
 						info.height = sps.height;
 					}
-					backend = Backend::NK_Backend_FLV; // avant ScanH264Keyframes (par cohérence, AVCC ici)
+					backend = NkBackend::NK_Backend_FLV; // avant ScanH264Keyframes (par cohérence, AVCC ici)
 					ScanH264Keyframes();
 					return true;
 				}
@@ -990,7 +990,7 @@
 					for (uint64 i = 0; i + 1 < seqPaths.Size(); ++i) {
 						uint64 mn = i;
 						for (uint64 j = i + 1; j < seqPaths.Size(); ++j)
-							if (strcmp(seqPaths[j].CStr(), seqPaths[mn].CStr()) < 0)
+							if (seqPaths[j].Compare(seqPaths[mn]) < 0)
 								mn = j;
 						if (mn != i) {
 							NkString t = seqPaths[i];

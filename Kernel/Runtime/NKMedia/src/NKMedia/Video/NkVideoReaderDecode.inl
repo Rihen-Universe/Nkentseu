@@ -10,7 +10,7 @@
 
 				// Décode l'image `index` en RGBA dans `out`.
 				bool Decode(int32 index, NkVideoFrame &out) {
-					if (backend == Backend::NK_Backend_Sequence) {
+					if (backend == NkBackend::NK_Backend_Sequence) {
 						if (index < 0 || index >= (int32)seqPaths.Size())
 							return false;
 						return LoadImageFile(seqPaths[(uint64)index].CStr(), index, out);
@@ -21,7 +21,7 @@
 					// direct par index : Seek O(1), pas de contrainte de séquentialité.
 					// (Placé AVANT le garde-fou `frames[]` : ce codec ne remplit pas la
 					// table des FrameRef, comme le chemin NK_Backend_Sequence.)
-					if (codec == Codec::NK_Codec_MPEG2) {
+					if (codec == NkCodec::NK_Codec_MPEG2) {
 						if (index < 0 || index >= (int32)mpeg2Frames.Size())
 							return false;
 						const NkMpeg2Frame &f = mpeg2Frames[(uint64)index];
@@ -63,7 +63,7 @@
 					// complet de l'état golden/previous du décodeur, qui ne sait pas
 					// repartir d'une image arbitraire) puis redécodage depuis le début.
 					// (Placé AVANT le garde-fou `frames[]`, comme MPEG-2.)
-					if (codec == Codec::NK_Codec_Theora) {
+					if (codec == NkCodec::NK_Codec_Theora) {
 						if (index < 0 || index >= info.frameCount)
 							return false;
 						if (index != theoraNextIndex) {
@@ -117,10 +117,10 @@
 
 					if (index < 0 || index >= (int32)frames.Size())
 						return false;
-					const FrameRef &fr = frames[(uint64)index];
+					const NkFrameRef &fr = frames[(uint64)index];
 					const uint8 *src = bytes.Data() + fr.offset;
 
-					if (codec == Codec::NK_Codec_MJPEG) {
+					if (codec == NkCodec::NK_Codec_MJPEG) {
 						NkImage img = NkJPEGCodec::Decode(src, fr.size);
 						if (!img.IsValid())
 							return false;
@@ -144,7 +144,7 @@
 						return true;
 					}
 
-					if (codec == Codec::NK_Codec_Raw_RGB) {
+					if (codec == NkCodec::NK_Codec_Raw_RGB) {
 						// DIB bottom-up, BGR(A), lignes alignées sur 4 octets.
 						const int32 w = info.width, h = info.height;
 						const int32 bpp = bitCount / 8;
@@ -171,7 +171,7 @@
 						return true;
 					}
 
-					if (codec == Codec::NK_Codec_H264) {
+					if (codec == NkCodec::NK_Codec_H264) {
 						// Deux conventions selon le conteneur : MOV/WebM stockent SPS/PPS HORS BANDE
 						// (avcC/CodecPrivate) et les échantillons en AVCC longueur-préfixé -> il faut
 						// construire l'Annex-B (start codes + SPS/PPS + NAL). TS assemble DÉJÀ un
@@ -181,7 +181,7 @@
 						const uint8 *annexB;
 						usize annexBSize;
 						bool isIdr = false;
-						if (backend == Backend::NK_Backend_TS) {
+						if (backend == NkBackend::NK_Backend_TS) {
 							annexB = src;
 							annexBSize = fr.size;
 							NkVector<NkH264Nal> nals;
@@ -270,10 +270,10 @@
 							// NkVideoReader::sColorsMutation == 1 force le BT.601, == 2 la plage limitée.
 							const bool fullRange = ff.fullRange != 0 && NkH264Decoder::sBenchMutation != 2 &&
 												   NkVideoReader::sColorsMutation != 2;
-							const YuvMatrix matrix = NkVideoReader::sColorsMutation == 1
-														 ? YuvMatrix::NK_YuvMatrix_BT601
+							const NkYuvMatrix matrix = NkVideoReader::sColorsMutation == 1
+														 ? NkYuvMatrix::NK_YuvMatrix_BT601
 														 : MatrixFromH264(ff.matrixCoeffs);
-							const CoefsYuv &coefs = CoefsDe(matrix, fullRange);
+							const NkCoefsYuv &coefs = CoefsDe(matrix, fullRange);
 							info.matrix = MatrixName(MatrixFromH264(ff.matrixCoeffs));
 							info.fullRange = ff.fullRange != 0;
 							ReaderParallelRun(nBands, convThreads, [&](int32 b) {
@@ -315,7 +315,7 @@
 						return true;
 					}
 
-					if (codec == Codec::NK_Codec_VP8) {
+					if (codec == NkCodec::NK_Codec_VP8) {
 						if (index < 0 || index >= (int32)vp8DisplayBlocks.Size())
 							return false;
 						// Séquentiel : décoder les blocs depuis le dernier affiché (les altref
@@ -367,7 +367,7 @@
 						return true;
 					}
 
-					if (codec == Codec::NK_Codec_VP9) {
+					if (codec == NkCodec::NK_Codec_VP9) {
 						if (index < 0 || index >= (int32)vp9DisplayUnits.Size())
 							return false;
 						// Séquentiel : continuer juste après la dernière sous-trame AFFICHÉE
@@ -474,9 +474,9 @@
 						{
 							const Vp9Unit &uc = vp9Units[(uint64)targetUnit];
 							const bool fullRange = uc.colorRangeFull && NkVideoReader::sColorsMutation != 2;
-							const YuvMatrix matrix = NkVideoReader::sColorsMutation == 1 ? YuvMatrix::NK_YuvMatrix_BT601
+							const NkYuvMatrix matrix = NkVideoReader::sColorsMutation == 1 ? NkYuvMatrix::NK_YuvMatrix_BT601
 																						 : MatrixFromVp9(uc.colorSpace);
-							const CoefsYuv &coefs = CoefsDe(matrix, fullRange);
+							const NkCoefsYuv &coefs = CoefsDe(matrix, fullRange);
 							info.matrix = MatrixName(MatrixFromVp9(uc.colorSpace));
 							info.fullRange = uc.colorRangeFull;
 							const int32 convThreads = NkHevcDecoder::GetThreadCount();
@@ -518,7 +518,7 @@
 						return true;
 					}
 
-					if (codec == Codec::NK_Codec_AV1) {
+					if (codec == NkCodec::NK_Codec_AV1) {
 						if (index < 0 || index >= (int32)av1DisplayTu.Size())
 							return false;
 						// Séquentiel : continuer à consommer les images en attente / passer
@@ -599,7 +599,7 @@
 						return true;
 					}
 
-					if (codec == Codec::NK_Codec_HEVC) {
+					if (codec == NkCodec::NK_Codec_HEVC) {
 						// `frames[index]` = NAL de slice VCL (en-tête 2 octets inclus). Le décodeur
 						// ne stocke aucun DPB : on résout les références (POC->pointeur) dans
 						// `hevcDpb`. POC/type sont PRÉCALCULÉS (HevcBuildPocTables). Appelé en

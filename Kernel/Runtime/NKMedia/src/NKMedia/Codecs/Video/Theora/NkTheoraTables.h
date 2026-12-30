@@ -86,17 +86,17 @@ namespace nkentseu {
 			// Chaque entrée : {W0,W1,W2,W3, PDIV}. Les lignes non listées (0,2,...
 			// sans voisin) ne sont jamais utilisées car il faut au moins un P non nul.
 			/**
-			 * @struct DcWeights
+			 * @struct NkDcWeights
 			 * @brief Les poids de la prédiction DC pour un masque de voisins (table 7.47) : w pour gauche, bas-gauche,
 			 *        bas et bas-droite, et le diviseur pdiv.
 			 */
-			struct DcWeights {
+			struct NkDcWeights {
 					int32 w[4];
 					int32 pdiv;
 			};
 
 			// Masque = P0 + 2*P1 + 4*P2 + 8*P3 (P0=L,P1=DL,P2=D,P3=DR).
-			static const DcWeights kDcPredWeights[16] = {
+			static const NkDcWeights kDcPredWeights[16] = {
 				{{0, 0, 0, 0}, 1},		// 0000 (inutilisé)
 				{{1, 0, 0, 0}, 1},		// 0001 L
 				{{0, 1, 0, 0}, 1},		// 0010 DL

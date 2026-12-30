@@ -30,18 +30,18 @@ namespace nkentseu {
 
 				// Expansion de bande d'un filtre AR (sans le 1 de tête), chirp en Q16.
 				/**
-				 * @fn bwexpander32
+				 * @fn Bwexpander32
 				 * @brief Expansion de bande d'un filtre AR (silk_bwexpander_32), sans le 1 de tête.
 				 * @param ar Les d coefficients, modifiés sur place.
 				 * @param d L'ordre.
 				 * @param chirp_Q16 Le facteur d'expansion, en Q16.
 				 */
-				static void bwexpander32(int32 *ar, int32 d, int32 chirp_Q16);
+				static void Bwexpander32(int32 *ar, int32 d, int32 chirp_Q16);
 
 				// Ajuste les coefficients LPC (domaine QIN) en int16 (domaine QOUT),
 				// bornant l'amplitude max pour tenir dans int16 (expansion si besoin).
 				/**
-				 * @fn lpcFit
+				 * @fn LpcFit
 				 * @brief Ramène des coefficients LPC du domaine QIN en int16 du domaine QOUT (silk_LPC_fit), avec
 				 *        expansion de bande si un coefficient déborde.
 				 * @param a_QOUT Reçoit les d coefficients.
@@ -50,27 +50,27 @@ namespace nkentseu {
 				 * @param QIN Le format d'entrée.
 				 * @param d L'ordre.
 				 */
-				static void lpcFit(int16 *a_QOUT, int32 *a_QIN, int32 QOUT, int32 QIN, int32 d);
+				static void LpcFit(int16 *a_QOUT, int32 *a_QIN, int32 QOUT, int32 QIN, int32 d);
 
 				// Gain de prédiction inverse (Q30) ; 0 si le filtre est instable.
 				/**
-				 * @fn lpcInversePredGain
+				 * @fn LpcInversePredGain
 				 * @brief Le gain de prédiction inverse (silk_LPC_inverse_pred_gain), test de stabilité.
 				 * @param A_Q12 Les coefficients LPC en Q12.
 				 * @param order L'ordre.
 				 * @return Le gain en Q30 ; 0 si le filtre est instable.
 				 */
-				static int32 lpcInversePredGain(const int16 *A_Q12, int32 order);
+				static int32 LpcInversePredGain(const int16 *A_Q12, int32 order);
 
 				// NLSF (Q15, [d]) → coefficients LPC a_Q12 (monique, [d]). d = 10 ou 16.
 				/**
-				 * @fn nlsf2a
+				 * @fn Nlsf2a
 				 * @brief Passe des NLSF aux coefficients LPC moniques (silk_NLSF2A).
 				 * @param a_Q12 Reçoit les d coefficients en Q12.
 				 * @param NLSF Les d NLSF en Q15.
 				 * @param d L'ordre, 10 ou 16.
 				 */
-				static void nlsf2a(int16 *a_Q12, const int16 *NLSF, int32 d);
+				static void Nlsf2a(int16 *a_Q12, const int16 *NLSF, int32 d);
 
 				/**
 				 * @fn SelfTest

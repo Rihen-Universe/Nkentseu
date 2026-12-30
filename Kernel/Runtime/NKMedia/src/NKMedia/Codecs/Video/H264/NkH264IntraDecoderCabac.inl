@@ -9,7 +9,7 @@
  */
 
 			// Grilles nz=0 + i4mode=DC d'un MB (skip / inter).
-			void ClearMbNz(DecCtx &c, int32 mbX, int32 mbY) {
+			void ClearMbNz(NkDecCtx &c, int32 mbX, int32 mbY) {
 				const int32 bx0 = mbX * 4, by0 = mbY * 4;
 				for (int32 by = by0; by < by0 + 4; ++by)
 					for (int32 bx = bx0; bx < bx0 + 4; ++bx) {
@@ -25,8 +25,8 @@
 			}
 
 			// --- P_Skip : compensation au MV de skip, aucun résidu ---
-			void DecodeMbSkip(DecCtx &c, int32 mbX, int32 mbY) {
-				const RefList &L = c.L[0]; // P : une seule liste de references
+			void DecodeMbSkip(NkDecCtx &c, int32 mbX, int32 mbY) {
+				const NkRefList &L = c.L[0]; // P : une seule liste de references
 
 				const int32 px = mbX * 16, py = mbY * 16, cpx = mbX * 8, cpy = mbY * 8;
 				int32 smx, smy;
@@ -49,8 +49,8 @@
 			}
 
 			// --- Macrobloc inter P : partitions 16x16 / 16x8 / 8x16 / 8x8(+sous-mb) ---
-			bool DecodeMbInterP(DecCtx &c, NkH264BitReader &br, int32 mbX, int32 mbY, int32 mbType) {
-				const RefList &L = c.L[0]; // P : une seule liste de references
+			bool DecodeMbInterP(NkDecCtx &c, NkH264BitReader &br, int32 mbX, int32 mbY, int32 mbType) {
+				const NkRefList &L = c.L[0]; // P : une seule liste de references
 
 				const int32 px = mbX * 16, py = mbY * 16, cpx = mbX * 8, cpy = mbY * 8;
 				const int32 gbx = mbX * 4, gby = mbY * 4;
@@ -254,7 +254,7 @@
 			//   intra impliqué -> 4 (bord MB) / 3 (interne) ; inter -> 2 (coeff nz) / 1 (Δmv≥1pel) / 0.
 			// (10/12/2026) mbSlice / sliceDb (facultatifs) : tranche de chaque MB, et par tranche s
 			// {idc, alphaOff, betaOff} en sliceDb[3s..3s+2] ; nuls = réglages uniques alphaOff / betaOff.
-			void Deblock(DecCtx &c, const int32 *mbQp, int32 alphaOff, int32 betaOff, bool isB,
+			void Deblock(NkDecCtx &c, const int32 *mbQp, int32 alphaOff, int32 betaOff, bool isB,
 						 const int32 *mbSlice = nullptr, const int32 *sliceDb = nullptr) {
 				const int32 mbW = c.mbW, nzW = c.nzW;
 				int32 alpha, beta, tc0;
@@ -461,7 +461,7 @@
 			};
 
 			// Décodeur CABAC au niveau macrobloc : moteur + 1024 contextes + grilles voisines.
-			struct CabacMb {
+			struct NkCabacMb {
 					NkCabacEngine e;
 					NkCabacCtx ctx[1024];
 					// Grilles voisines (par MB) pour les ctxIdxInc dépendants du voisinage.
@@ -560,7 +560,7 @@
 			// mb_type intra generique. `ctxBase` = 3 (I-slice, intraSlice=1) ou 17 (suffixe intra d'une
 			// P-slice, intraSlice=0). ⚠️ Quand intraSlice=0, la reference REUTILISE certains contextes
 			// (state[2] deux fois, state[3] deux fois) : ce n'est PAS un simple decalage d'offset.
-			int32 DecodeMbTypeIntraCabac(CabacMb &cab, int32 ctxBase, int32 intraSlice, int32 mbX, int32 mbY) {
+			int32 DecodeMbTypeIntraCabac(NkCabacMb &cab, int32 ctxBase, int32 intraSlice, int32 mbX, int32 mbY) {
 				int32 base = ctxBase;
 				if (intraSlice) {
 					const int32 idx = mbY * cab.mbW + mbX;
@@ -590,12 +590,12 @@
 			}
 
 			// mb_type (I-slice) : 0=I_NxN(I_4x4) ; 1..24=I_16x16 ; 25=I_PCM. (ctxIdxOffset 3)
-			int32 DecodeMbTypeICabac(CabacMb &cab, int32 mbX, int32 mbY) {
+			int32 DecodeMbTypeICabac(NkCabacMb &cab, int32 mbX, int32 mbY) {
 				return DecodeMbTypeIntraCabac(cab, kCtxMbTypeI, 1, mbX, mbY);
 			}
 
 			// prev_intra4x4_pred_mode_flag + rem_intra4x4_pred_mode -> mode intra 4x4 final.
-			int32 DecodeIntra4x4ModeCabac(CabacMb &cab, int32 predMode) {
+			int32 DecodeIntra4x4ModeCabac(NkCabacMb &cab, int32 predMode) {
 				if (cab.Bin(kCtxPrevIntra4)) // flag : utilise la prediction
 					return predMode;
 				int32 mode = (int32)cab.Bin(kCtxRemIntra4);
@@ -605,7 +605,7 @@
 			}
 
 			// intra_chroma_pred_mode (0..3). (ctxIdxOffset 64)
-			int32 DecodeChromaModeCabac(CabacMb &cab, int32 mbX, int32 mbY) {
+			int32 DecodeChromaModeCabac(NkCabacMb &cab, int32 mbX, int32 mbY) {
 				const int32 idx = mbY * cab.mbW + mbX;
 				int32 ctx = 0;
 				if (mbX > 0 && cab.mbTypeClass[(uint64)(idx - 1)] >= 0 && cab.chromaModeMb[(uint64)(idx - 1)] != 0)
@@ -623,7 +623,7 @@
 			}
 
 			// coded_block_pattern luma (4 bits, un par 8x8). (ctxIdxOffset 73)
-			int32 DecodeCbpLumaCabac(CabacMb &cab, int32 mbX, int32 mbY) {
+			int32 DecodeCbpLumaCabac(NkCabacMb &cab, int32 mbX, int32 mbY) {
 				const int32 idx = mbY * cab.mbW + mbX;
 				const int32 cbpA =
 					(mbX > 0 && cab.mbTypeClass[(uint64)(idx - 1)] >= 0) ? cab.cbpLumaMb[(uint64)(idx - 1)] : 0x0F;
@@ -643,7 +643,7 @@
 			}
 
 			// coded_block_pattern chroma (0/1/2). (ctxIdxOffset 77)
-			int32 DecodeCbpChromaCabac(CabacMb &cab, int32 mbX, int32 mbY) {
+			int32 DecodeCbpChromaCabac(NkCabacMb &cab, int32 mbX, int32 mbY) {
 				const int32 idx = mbY * cab.mbW + mbX;
 				const int32 cbpA =
 					(mbX > 0 && cab.mbTypeClass[(uint64)(idx - 1)] >= 0) ? cab.cbpChromaMb[(uint64)(idx - 1)] : 0;
@@ -666,7 +666,7 @@
 			}
 
 			// mb_qp_delta -> valeur signee. (ctxIdxOffset 60)
-			int32 DecodeMbQpDeltaCabac(CabacMb &cab) {
+			int32 DecodeMbQpDeltaCabac(NkCabacMb &cab) {
 				int32 ctx = cab.prevQpDeltaNonZero ? 1 : 0;
 				if (cab.Bin(kCtxMbQpDelta + ctx) == 0) {
 					cab.prevQpDeltaNonZero = 0;
@@ -686,7 +686,7 @@
 			// ── Syntaxe P-slice ───────────────────────────────────────────────────────
 
 			// mb_skip_flag (P). ctxIdxInc = (A dispo && non-skip) + (B dispo && non-skip). (offset 11)
-			int32 DecodeMbSkipCabac(CabacMb &cab, int32 mbX, int32 mbY) {
+			int32 DecodeMbSkipCabac(NkCabacMb &cab, int32 mbX, int32 mbY) {
 				const int32 idx = mbY * cab.mbW + mbX;
 				int32 ctx = 0;
 				if (mbX > 0 && cab.mbTypeClass[(uint64)(idx - 1)] >= 0 && !cab.mbSkipMb[(uint64)(idx - 1)])
@@ -698,7 +698,7 @@
 
 			// mb_type (P). Renvoie le type P 0..3 (0=P_L0_16x16, 1=P_16x8, 2=P_8x16, 3=P_8x8) ; si le MB
 			// est en fait intra, pose isIntra=true et renvoie le mb_type intra (0..25). (offsets 14..17)
-			int32 DecodeMbTypePCabac(CabacMb &cab, bool &isIntra) {
+			int32 DecodeMbTypePCabac(NkCabacMb &cab, bool &isIntra) {
 				isIntra = false;
 				if (cab.Bin(kCtxMbTypePpre) == 0) {
 					if (cab.Bin(kCtxMbTypePpre + 1) == 0)
@@ -712,7 +712,7 @@
 			// ── Description d'un mb_type / sub_mb_type de B-slice ─────────────────────
 			// Les B ont 23 mb_type et 13 sub_mb_type : chaque entree dit la GEOMETRIE des partitions
 			// et, pour CHAQUE partition, de quelle(s) liste(s) elle predit (L0, L1 ou les deux = Bi).
-			struct BPartInfo {
+			struct NkBPartInfo {
 					int32 pw = 4, ph = 4;		 // taille de partition en blocs 4x4 (4x4=16x16, 4x2=16x8, 2x4=8x16)
 					int32 nParts = 1;			 // 1, 2 ou 4
 					bool direct = false;		 // B_Direct (le mouvement est DEDUIT, rien n'est code)
@@ -721,8 +721,8 @@
 			};
 
 			// Table des 23 mb_type B (miroir de ff_h264_b_mb_type_info). Indices 0..22.
-			BPartInfo BMbTypeInfo(int32 t) {
-				BPartInfo b;
+			NkBPartInfo BMbTypeInfo(int32 t) {
+				NkBPartInfo b;
 				if (t == 0) { // B_Direct_16x16
 					b.direct = true;
 					b.l0[0] = b.l1[0] = true;
@@ -765,8 +765,8 @@
 			}
 
 			// Table des 13 sub_mb_type B (miroir de ff_h264_b_sub_mb_type_info). Indices 0..12.
-			BPartInfo BSubMbTypeInfo(int32 t) {
-				BPartInfo b;
+			NkBPartInfo BSubMbTypeInfo(int32 t) {
+				NkBPartInfo b;
 				static const int32 kGeo[13][3] = {
 					// {pw, ph, nParts} en blocs 4x4, dans un 8x8
 					{2, 2, 1}, // 0  B_Direct_8x8
@@ -797,7 +797,7 @@
 			}
 
 			// mb_skip_flag (B) : meme derivation qu'en P mais offset 24 (= 11 + 13).
-			int32 DecodeMbSkipBCabac(CabacMb &cab, int32 mbX, int32 mbY) {
+			int32 DecodeMbSkipBCabac(NkCabacMb &cab, int32 mbX, int32 mbY) {
 				const int32 idx = mbY * cab.mbW + mbX;
 				int32 ctx = 0;
 				if (mbX > 0 && cab.mbTypeClass[(uint64)(idx - 1)] >= 0 && !cab.mbSkipMb[(uint64)(idx - 1)])
@@ -809,7 +809,7 @@
 
 			// mb_type (B). Renvoie 0..22 ; si le MB est intra, pose isIntra et renvoie le mb_type intra.
 			// ctxIdxInc du 1er bin = nombre de voisins dispo qui ne sont PAS Direct. (offsets 27..35)
-			int32 DecodeMbTypeBCabac(CabacMb &cab, int32 mbX, int32 mbY, bool &isIntra) {
+			int32 DecodeMbTypeBCabac(NkCabacMb &cab, int32 mbX, int32 mbY, bool &isIntra) {
 				isIntra = false;
 				const int32 idx = mbY * cab.mbW + mbX;
 				int32 ctx = 0;
@@ -841,7 +841,7 @@
 			}
 
 			// sub_mb_type (B) : 0..12. (offsets 36..39)
-			int32 DecodeSubMbTypeBCabac(CabacMb &cab) {
+			int32 DecodeSubMbTypeBCabac(NkCabacMb &cab) {
 				if (cab.Bin(kCtxSubMbTypeB) == 0)
 					return 0; // B_Direct_8x8
 				if (cab.Bin(kCtxSubMbTypeB + 1) == 0)
@@ -859,7 +859,7 @@
 
 			// sub_mb_type (P) : 0=8x8, 1=8x4, 2=4x8, 3=4x4. (offset 21)
 			// ⚠️ La polarite des bins n'est pas uniforme : bin(21)==1 -> 8x8 ; bin(22)==0 -> 8x4.
-			int32 DecodeSubMbTypePCabac(CabacMb &cab) {
+			int32 DecodeSubMbTypePCabac(NkCabacMb &cab) {
 				if (cab.Bin(kCtxSubMbTypeP))
 					return 0; // 8x8
 				if (cab.Bin(kCtxSubMbTypeP + 1) == 0)
@@ -870,7 +870,7 @@
 			}
 
 			// ref_idx_l0. ctxIdxInc = (refA > 0) + 2*(refB > 0) ; unaire, puis ctx = (ctx>>2)+4. (offset 54)
-			int32 DecodeRefIdxCabac(CabacMb &cab, const DecCtx &c, const RefList &L, int32 bx, int32 by,
+			int32 DecodeRefIdxCabac(NkCabacMb &cab, const NkDecCtx &c, const NkRefList &L, int32 bx, int32 by,
 									bool isB = false) {
 				const int32 refA = (bx > 0) ? L.ref4[by * c.nzW + (bx - 1)] : -1;
 				const int32 refB = (by > 0) ? L.ref4[(by - 1) * c.nzW + bx] : -1;
@@ -899,7 +899,7 @@
 			// mvd (une composante). `ctxBase` = 40 (x) ou 47 (y). amvd = |mvd_A| + |mvd_B| (grille 4x4).
 			// Prefixe TU(9) puis echappement UEG3, signe en contournement. `absOut` = |mvd| borne a 70
 			// (valeur a stocker dans la grille pour les voisins). (§9.3.3.1.1.7)
-			int32 DecodeMvdCabac(CabacMb &cab, int32 ctxBase, int32 amvd, int32 &absOut) {
+			int32 DecodeMvdCabac(NkCabacMb &cab, int32 ctxBase, int32 amvd, int32 &absOut) {
 				if (cab.Bin(ctxBase + (amvd > 2 ? 1 : 0) + (amvd > 32 ? 1 : 0)) == 0) {
 					absOut = 0;
 					return 0;
@@ -935,7 +935,7 @@
 			// scanMode : 0 = 16 coeffs (Luma4x4 / I16DC) ; 1 = 15 AC ; 2 = 4 chroma DC.
 			// out[] (pre-mis a zero) recoit les niveaux BRUTS en ordre RASTER (dequant ensuite).
 			// Renvoie le nombre de coefficients non nuls (0 si cbf=0).
-			int32 DecodeResidualCabac(CabacMb &cab, int32 cat, int32 cbfA, int32 cbfB, int32 scanMode, int32 *out) {
+			int32 DecodeResidualCabac(NkCabacMb &cab, int32 cat, int32 cbfA, int32 cbfB, int32 scanMode, int32 *out) {
 				static const int32 cbfBase[5] = {85, 89, 93, 97, 101};
 				static const int32 sigBase[5] = {105, 120, 134, 149, 152};
 				static const int32 lastBase[5] = {166, 181, 195, 210, 213};
@@ -998,7 +998,7 @@
 
 			// transform_size_8x8_flag (§9.3.3.1.1.10). ctxIdxInc = condTermA + condTermB, où
 			// condTermN = 1 si le MB voisin N est dispo ET a transform_size_8x8_flag == 1. (offset 399)
-			int32 DecodeTransform8x8FlagCabac(CabacMb &cab, int32 mbX, int32 mbY) {
+			int32 DecodeTransform8x8FlagCabac(NkCabacMb &cab, int32 mbX, int32 mbY) {
 				const int32 idx = mbY * cab.mbW + mbX;
 				int32 ctx = 0;
 				if (mbX > 0 && cab.mbTypeClass[(uint64)(idx - 1)] >= 0 && cab.transform8x8Mb[(uint64)(idx - 1)])
@@ -1014,7 +1014,7 @@
 			// bit CBP du 8x8 est armé. La carte de significativité 8x8 utilise un MAPPING NON-LINÉAIRE des
 			// contextes (Table 9-43, seulement 15 contextes sig / 9 last pour 63 positions). Les niveaux
 			// réutilisent la même machine node_ctx que le 4x4 (offset 426). out[64] pré-mis à zéro (raster).
-			int32 DecodeResidualCabac8x8(CabacMb &cab, int32 *out) {
+			int32 DecodeResidualCabac8x8(NkCabacMb &cab, int32 *out) {
 				// ctxIdxMap significant_coeff_flag 8x8 (frame), levelListIdx 0..62 (Table 9-43).
 				static const int32 sig8[63] = {0,  1,  2,  3,  4,  5,  5,  4, 4,  3,  3,  4,  4,  4,  5, 5,
 											   4,  4,  4,  4,  3,  3,  6,  7, 7,  7,  8,  9,  10, 9,  8, 7,

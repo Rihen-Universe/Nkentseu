@@ -9,7 +9,7 @@
 #include "NKMedia/Codecs/Opus/Celt/NkCeltPvq.h"
 #include "NKMemory/NKMemory.h"
 
-#include <cmath> // cosf/sinf/sqrtf — math C
+#include "NKMath/NkFunctions.h" // NkCos, NkSin, NkSqrt ; (30/12/2026) à la place de <cmath>
 
 namespace nkentseu {
 	namespace media {
@@ -44,8 +44,8 @@ namespace nkentseu {
 			const int32 factor = SPREAD_FACTOR[spread - 1];
 			const float32 gain = (float32)len / (float32)(len + factor * K);
 			const float32 theta = 0.5f * gain * gain;
-			const float32 c = ::cosf(0.5f * kPi * theta);
-			const float32 s = ::sinf(0.5f * kPi * theta);
+			const float32 c = math::NkCos(0.5f * kPi * theta);
+			const float32 s = math::NkSin(0.5f * kPi * theta);
 
 			int32 stride2 = 0;
 			if (len >= 8 * stride) {
@@ -83,7 +83,7 @@ namespace nkentseu {
 			float32 yy = 0.0f;
 			for (int32 i = 0; i < N; ++i)
 				yy += (float32)iy[i] * (float32)iy[i];
-			const float32 g = (yy > 0.0f) ? (gain / ::sqrtf(yy)) : 0.0f;
+			const float32 g = (yy > 0.0f) ? (gain / math::NkSqrt(yy)) : 0.0f;
 			for (int32 i = 0; i < N; ++i)
 				X[i] = g * (float32)iy[i];
 
@@ -152,7 +152,7 @@ namespace nkentseu {
 					float32 norm = 0.0f;
 					for (int32 i = 0; i < N; ++i)
 						norm += X[i] * X[i];
-					norm = ::sqrtf(norm);
+					norm = math::NkSqrt(norm);
 					if (norm < gain - 1e-3f || norm > gain + 1e-3f)
 						ok = false; // norme conservée
 				}
