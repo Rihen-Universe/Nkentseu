@@ -112,15 +112,15 @@ namespace nkentseu {
 			}
 
 			/// Les contre-épreuves de ce fichier.
-			struct Mutations {
+			struct NkVfxMutations {
 					bool silentSub;
 					bool shiftedIndex;
 			};
 
 			/// Les contre-épreuves, lues au premier appel puis gardées (un pas les consulte pour chaque particule).
-			const Mutations &ReadMutations() noexcept {
-				static const Mutations m = {MutationRequested("vfx-sous-muet"),
-											MutationRequested("vfx-producteur-indice-decale")};
+			const NkVfxMutations &ReadMutations() noexcept {
+				static const NkVfxMutations m = {MutationRequested("vfx-sous-muet"),
+												 MutationRequested("vfx-producteur-indice-decale")};
 				return m;
 			}
 

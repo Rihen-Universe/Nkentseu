@@ -199,17 +199,17 @@ TEST_CASE(NKVFXCoreCurve, C4_Gradient) {
 	d.mode = vfx::NkVfxInterpolation::NK_VfxInterpolation_Linear;
 	d.keys[0].color = 0x336699FFu;
 	d.keys[1].color = 0x33669900u;
-	uint32 rgbTouches = 0u;
+	uint32 touchedRgb = 0u;
 	uint32 alphaMoves = 0u;
 	uint32 before = 0xFFu;
 	for (uint32 i = 0; i <= 100u; ++i) {
 		const uint32 c = vfx::NkVfxEvaluate(d, static_cast<float32>(i) / 100.f);
-		rgbTouches += (c & 0xFFFFFF00u) != 0x33669900u ? 1u : 0u;
+		touchedRgb += (c & 0xFFFFFF00u) != 0x33669900u ? 1u : 0u;
 		alphaMoves += (c & 0xFFu) != before ? 1u : 0u;
 		before = c & 0xFFu;
 	}
-	NkPrintfOutput("[C4] alpha seul : rgb touche %u fois, alpha change %u fois sur 101\n", rgbTouches, alphaMoves);
-	ASSERT_TRUE_MSG(rgbTouches == 0u, "un degrade d'alpha seul ne touche pas le RGB");
+	NkPrintfOutput("[C4] alpha seul : rgb touche %u fois, alpha change %u fois sur 101\n", touchedRgb, alphaMoves);
+	ASSERT_TRUE_MSG(touchedRgb == 0u, "un degrade d'alpha seul ne touche pas le RGB");
 	ASSERT_TRUE_MSG(alphaMoves > 50u, "NEGATIF : l'alpha, lui, change");
 }
 

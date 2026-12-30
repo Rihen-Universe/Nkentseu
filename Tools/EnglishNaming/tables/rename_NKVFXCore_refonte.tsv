@@ -1,0 +1,13 @@
+module	kind	old_name	new_name	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+# NKVFXCore : refonte, phase 1 (les noms), 29/12/2026. Appliquée par nk_rename.py --table.
+NKVFXCore	local	NKVFXCoreCurveC4_GradientTestCase::Run()::rgbTouches	touchedRgb	Kernel/Runtime/NKVFXCore/tests/test_curve.cpp	
+NKVFXCore	struct	nkentseu::vfx::(anonymous)::Accumulator	NkVfxAccumulator	Kernel/Runtime/NKVFXCore/src/NKVFXCore/NkVfxKernel2D.cpp	
+NKVFXCore	struct	nkentseu::vfx::(anonymous)::Field	NkVfxField	Kernel/Runtime/NKVFXCore/src/NKVFXCore/NkVfxFormat.cpp	
+NKVFXCore	enum	nkentseu::vfx::(anonymous)::FieldKind	NkFieldKind	Kernel/Runtime/NKVFXCore/src/NKVFXCore/NkVfxFormat.cpp	
+NKVFXCore	enum	nkentseu::vfx::(anonymous)::FieldOwner	NkFieldOwner	Kernel/Runtime/NKVFXCore/src/NKVFXCore/NkVfxFormat.cpp	
+NKVFXCore	struct	nkentseu::vfx::(anonymous)::Line	NkVfxLine	Kernel/Runtime/NKVFXCore/src/NKVFXCore/NkVfxFormat.cpp	
+NKVFXCore	struct	nkentseu::vfx::(anonymous)::Mutations	NkVfxMutations	Kernel/Runtime/NKVFXCore/src/NKVFXCore/NkVfxCurve.cpp	
+NKVFXCore	struct	nkentseu::vfx::(anonymous)::Mutations	NkVfxMutations	Kernel/Runtime/NKVFXCore/src/NKVFXCore/NkVfxProducer.cpp	
+NKVFXCore	struct	nkentseu::vfx::(anonymous)::Section	NkVfxSection	Kernel/Runtime/NKVFXCore/src/NKVFXCore/NkVfxFormat.cpp	
+NKVFXCore	struct	nkentseu::vfx::(anonymous)::Writer	NkVfxWriter	Kernel/Runtime/NKVFXCore/src/NKVFXCore/NkVfxFormat.cpp	

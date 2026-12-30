@@ -28,7 +28,7 @@ namespace nkentseu {
 			}
 
 			/// Un groupe en cours : les SOMMES pondérées (le barycentre ne se calcule qu'à la fin, une fois).
-			struct Accumulator {
+			struct NkVfxAccumulator {
 					float32 sx = 0.f;
 					float32 sy = 0.f;
 					float32 r = 0.f;
@@ -41,7 +41,7 @@ namespace nkentseu {
 			};
 
 			/// Verse les sommes de `from` dans `into` (la cellule de `into` ne change pas).
-			void MergeInto(Accumulator &into, const Accumulator &from) noexcept {
+			void MergeInto(NkVfxAccumulator &into, const NkVfxAccumulator &from) noexcept {
 				into.sx += from.sx;
 				into.sy += from.sy;
 				into.r += from.r;
@@ -53,12 +53,12 @@ namespace nkentseu {
 
 			/// Le groupe (parmi `list[0..n)`, indices dans `accumulators`) dont le barycentre est le plus proche de (x,
 			/// y) ; à égalité, le premier de la liste (l'ordre de la liste est déterministe).
-			uint32 Nearest(const Accumulator *accumulators, const uint32 *list, uint32 n, float32 x,
+			uint32 Nearest(const NkVfxAccumulator *accumulators, const uint32 *list, uint32 n, float32 x,
 						   float32 y) noexcept {
 				uint32 best = list[0];
 				float32 d2min = 3.4e38f;
 				for (uint32 k = 0; k < n; ++k) {
-					const Accumulator &c = accumulators[list[k]];
+					const NkVfxAccumulator &c = accumulators[list[k]];
 					const float32 px = c.weight > 0.f ? c.sx / c.weight : 0.f;
 					const float32 py = c.weight > 0.f ? c.sy / c.weight : 0.f;
 					const float32 d2 = (px - x) * (px - x) + (py - y) * (py - y);
@@ -71,12 +71,12 @@ namespace nkentseu {
 			}
 
 			/// L'ordre de sortie : par cellule, ligne (cy) puis colonne (cx). Jamais l'ordre d'arrivée des braises.
-			bool LessByCell(const Accumulator &a, const Accumulator &b) noexcept {
+			bool LessByCell(const NkVfxAccumulator &a, const NkVfxAccumulator &b) noexcept {
 				return a.cy != b.cy ? a.cy < b.cy : a.cx < b.cx;
 			}
 
 			/// L'ordre du plafond : le plus lourd d'abord ; à égalité, l'ordre des cellules.
-			bool LessByWeight(const Accumulator &a, const Accumulator &b) noexcept {
+			bool LessByWeight(const NkVfxAccumulator &a, const NkVfxAccumulator &b) noexcept {
 				return a.weight != b.weight ? a.weight > b.weight : LessByCell(a, b);
 			}
 
@@ -95,7 +95,7 @@ namespace nkentseu {
 		uint32 NkVfxGroupEmissions(const NkVfxEmission *pts, uint32 n, float32 cell, NkVfxLightGroup *output,
 								   uint32 max, NkVfxGroupingStats *stats, bool conserve) noexcept {
 			NkVfxGroupingStats b;
-			Accumulator accumulators[NK_VFX_WORKING_GROUPS];
+			NkVfxAccumulator accumulators[NK_VFX_WORKING_GROUPS];
 			uint32 all[NK_VFX_WORKING_GROUPS];
 			uint32 nc = 0u;
 			const float32 c = cell > 1e-6f ? cell : 1e-6f;
@@ -117,7 +117,7 @@ namespace nkentseu {
 				}
 				if (j == nc) {
 					if (nc < NK_VFX_WORKING_GROUPS) {
-						accumulators[nc] = Accumulator();
+						accumulators[nc] = NkVfxAccumulator();
 						accumulators[nc].cx = cx;
 						accumulators[nc].cy = cy;
 						all[nc] = nc;
@@ -128,7 +128,7 @@ namespace nkentseu {
 						++b.overflowed;
 					}
 				}
-				Accumulator &g = accumulators[j];
+				NkVfxAccumulator &g = accumulators[j];
 				g.sx += e.x * w;
 				g.sy += e.y * w;
 				g.r += e.r;
@@ -159,7 +159,7 @@ namespace nkentseu {
 			for (uint32 k = kept; k < nc && kept > 0u; ++k) {
 				++b.merged;
 				if (conserve) {
-					const Accumulator &d = accumulators[order[k]];
+					const NkVfxAccumulator &d = accumulators[order[k]];
 					const uint32 target = Nearest(accumulators, order, kept, d.weight > 0.f ? d.sx / d.weight : 0.f,
 												  d.weight > 0.f ? d.sy / d.weight : 0.f);
 					MergeInto(accumulators[target], d);
@@ -182,7 +182,7 @@ namespace nkentseu {
 
 			// Chaque groupe gardé devient une lumière, au barycentre de son énergie.
 			for (uint32 k = 0; k < kept && output != nullptr; ++k) {
-				const Accumulator &g = accumulators[order[k]];
+				const NkVfxAccumulator &g = accumulators[order[k]];
 				NkVfxLightGroup &s = output[k];
 				s.x = g.sx / g.weight;
 				s.y = g.sy / g.weight;

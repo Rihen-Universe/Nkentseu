@@ -36,15 +36,15 @@ namespace nkentseu {
 			}
 
 			/// Les contre-épreuves, lues une fois (l'évaluation est appelée pour chaque particule).
-			struct Mutations {
+			struct NkVfxMutations {
 					bool previousSegment;
 					bool smoothAsLinear;
 			};
 
 			/// Les contre-épreuves de ce fichier, lues au premier appel puis gardées.
-			const Mutations &ReadMutations() noexcept {
-				static const Mutations m = {MutationRequested("vfx-courbe-segment-precedent"),
-											MutationRequested("vfx-courbe-lisse-lineaire")};
+			const NkVfxMutations &ReadMutations() noexcept {
+				static const NkVfxMutations m = {MutationRequested("vfx-courbe-segment-precedent"),
+												 MutationRequested("vfx-courbe-lisse-lineaire")};
 				return m;
 			}
 
