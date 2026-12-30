@@ -54,6 +54,7 @@ BORNES = [
     ("delai-de-fermeture", HOTE, "|| mNow >= link.closeEnd) {", "|| false) {", "H15_", "WL"),
     ("origine", HOTE, "if (!allowed) {", "if (false) {", "H16_", "WL"),
     ("jeton", HOTE, "if (!mHeader.Empty() && !SameSecret(", "if (false && !SameSecret(", "H16_", "WL"),
+    ("sous-protocole", HOTE, "if (!mProtocol.Empty() && askedProtocols > 0u && ", "if (false && ", "H16_", "WL"),
     ("requete-d-ouverture", HOTE, "> kOpeningMax) {", "> kOpeningMax * 1000u) {", "H17_", "WL"),
     ("lignes-du-journal", HOTE, "if (mLogLines >= kLinesPerSecond) {", "if (false) {", "H18_", "WL"),
     ("preuve-du-serveur", CLIENT, "const bool proved = NkHttpHeaderValue(response, \"Sec-WebSocket-Accept\") == NkWebSocketAcceptKey(mKey);",

@@ -103,6 +103,7 @@ namespace nkentseu {
 			NK_WebSocketRefusal_Flood,			   ///< client coupé : il envoyait beaucoup trop de messages
 			NK_WebSocketRefusal_Slow_Client,	   ///< client coupé : il ne lit pas ce qu'on lui envoie
 			NK_WebSocketRefusal_Silent_Client,	   ///< client coupé : muet, même au ping
+			NK_WebSocketRefusal_Protocol,		   ///< le client demande des sous-protocoles, aucun n'est le nôtre
 			NK_WebSocketRefusal_Count			   ///< le nombre de raisons (borne des tableaux, pas une raison)
 		};
 
@@ -125,7 +126,9 @@ namespace nkentseu {
 
 				/**
 				 * @fn AcceptProtocol
-				 * @brief Accepte ce sous-protocole (« Sec-WebSocket-Protocol ») quand un client le demande.
+				 * @brief Accepte ce sous-protocole (« Sec-WebSocket-Protocol ») quand un client le demande. Un client
+				 * qui en demande d'autres, et pas celui-ci, est refusé (« 400 ») ; un client qui n'en demande aucun
+				 * reste admis.
 				 * @param name le nom de l'en-tete, du protocole ou de l'interface
 				 */
 				void AcceptProtocol(const char *name);

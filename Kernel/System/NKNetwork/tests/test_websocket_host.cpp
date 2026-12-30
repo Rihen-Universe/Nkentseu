@@ -990,6 +990,21 @@ TEST_CASE(NKNetworkWebSocketHost, H16_OriginAndToken) {
 	NkNativeClient correct;
 	ASSERT_TRUE(Open(bench, correct, options));
 	ASSERT_TRUE(correct.client.Protocol() == "jeu.v1");
+	// Le sous-protocole : un client qui en demande d'AUTRES est refusé et compté ; une liste qui contient le
+	// nôtre et un client qui n'en demande aucun restent admis.
+	const char *token = "X-Jeton: 0123456789abcdef\r\n";
+	const char *foreign = "X-Jeton: 0123456789abcdef\r\nSec-WebSocket-Protocol: autre.v9, encore.v2\r\n";
+	const char *among = "X-Jeton: 0123456789abcdef\r\nSec-WebSocket-Protocol: autre.v9, jeu.v1\r\n";
+	NkRawClient stranger;
+	ASSERT_TRUE(stranger.Attach(bench));
+	ASSERT_TRUE(stranger.Write(bench, Request(foreign)));
+	ASSERT_TRUE(stranger.Response(bench).StartsWith("HTTP/1.1 400 "));
+	ASSERT_TRUE(Count(bench, Refusal::NK_WebSocketRefusal_Protocol) == 1u);
+	NkRawClient listed;
+	ASSERT_TRUE(Open(bench, listed, among));
+	NkRawClient silent;
+	ASSERT_TRUE(Open(bench, silent, token));
+	ASSERT_TRUE(Count(bench, Refusal::NK_WebSocketRefusal_Protocol) == 1u);
 }
 
 TEST_CASE(NKNetworkWebSocketHost, H17_BadOpenings) {

@@ -38,5 +38,11 @@ for (uint64 now = 5u; ...; now += 5u) {
 **Réglages.** Le TLS par mbed-TLS se demande à la construction (`NK_ENABLE_TLS=1`) ; sans lui, `wss://` ne marche que
 sous Windows. Les bancs du module n'ouvrent que 127.0.0.1.
 
+**Sous-protocole (30/12/2026).** Un `NkWebSocketHost` qui a reçu `AcceptProtocol("nom")` refuse par « 400 » le client
+qui DEMANDE des sous-protocoles dont aucun n'est « nom » (raison comptée : `NK_WebSocketRefusal_Protocol`). Un client
+qui n'en demande aucun reste admis, comme une liste qui contient « nom ». Avant, l'ouverture réussissait sans que le
+serveur confirme un sous-protocole. Témoin : `H16_OriginAndToken` ; contre-épreuve : « sous-protocole » dans
+`tests/tools/websocket_counter_checks.py`.
+
 **Le long** : `ROADMAP.md` (l'ordre des étages) ; la documentation de chaque symbole est dans les en-têtes
 (`@brief`, `@param`, `@return`).

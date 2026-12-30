@@ -49,6 +49,9 @@ namespace nkentseu {
 			// clang-format on
 			constexpr const char *kOriginRefused =
 				"HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\nConnection: close\r\n\r\n";
+			/// Aucun des sous-protocoles demandés n'est celui du serveur.
+			constexpr const char *kProtocolRefused =
+				"HTTP/1.1 400 Bad Request\r\nContent-Length: 0\r\nConnection: close\r\n\r\n";
 			constexpr const char *kTooSlow =
 				"HTTP/1.1 408 Request Timeout\r\nContent-Length: 0\r\nConnection: close\r\n\r\n";
 			constexpr const char *kTooLong =
@@ -448,6 +451,15 @@ namespace nkentseu {
 				RefuseOpening(link, Refusal::NK_WebSocketRefusal_Header, kNoToken);
 				return;
 			}
+			// BORNE du sous-protocole : un client qui DEMANDE des sous-protocoles dont aucun n'est le nôtre parle une
+			// autre langue ; lui ouvrir sans en choisir un le laisserait croire le contraire. Un client qui n'en
+			// demande aucun reste admis (RFC 6455, § 4.2.2 : le serveur n'est pas tenu d'en choisir un).
+			uint32 askedProtocols = 0u;
+			const NkString asked = NkHttpHeaderValue(request, "Sec-WebSocket-Protocol", &askedProtocols);
+			if (!mProtocol.Empty() && askedProtocols > 0u && !NkHttpListContains(asked, mProtocol.CStr())) {
+				RefuseOpening(link, Refusal::NK_WebSocketRefusal_Protocol, kProtocolRefused);
+				return;
+			}
 			// BORNE maxClients. Un client dont la fermeture n'est pas finie tient encore sa place.
 			if (mSlots >= mBounds.maxClients) {
 				RefuseOpening(link, Refusal::NK_WebSocketRefusal_Full, kFull);
@@ -718,6 +730,8 @@ namespace nkentseu {
 					return "client trop lent, coupé";
 				case Refusal::NK_WebSocketRefusal_Silent_Client:
 					return "client muet, coupé";
+				case Refusal::NK_WebSocketRefusal_Protocol:
+					return "sous-protocole demandé inconnu";
 				default:
 					return "";
 			}
