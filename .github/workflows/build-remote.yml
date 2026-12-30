@@ -430,6 +430,30 @@ jobs:
           echo "NKCode demarre et reste vivant 10 s"
           journal
 
+      # ── (30/12/2026, NKCode 1.9.4) LES TUYAUX DE PROCESSUS HORS WINDOWS ───────────────────────
+      # NkPipeProc (kit) lance le serveur de langage, le debogueur et les CLI branches sur des tuyaux. Hors
+      # Windows il n'etait qu'un bouchon (Start rendait toujours faux). « NKCode --bench-pipes » lance de vrais
+      # programmes du systeme (cat, sh, pwd) : 9 temoins, sans fenetre. Contre-epreuve : sous
+      # NK_NKCODE_MUTATION=tuyaux-posix-stub (l'ancien bouchon) le banc DOIT etre rouge ; s'il reste vert, il
+      # ne prouve rien et l'etape echoue.
+      - name: Tuyaux de processus (NKCode)
+        if: inputs.target == 'NKCode' && inputs.platform != 'ios'
+        run: |
+          set -e
+          T=$(mktemp -d); W=$(mktemp -d)
+          tar -xzf "NKCode-${{ inputs.platform }}.tar.gz" -C "$T"
+          APP="$T/NKCode"
+          MARQUE=$(basename "$W")
+          echo "--- banc (VERT attendu)"
+          (cd "$APP" && ./NKCode --bench-pipes "$W") | tee "$T/vert.txt"
+          grep -q "9 temoin(s) -- VERDICT : VERT" "$T/vert.txt" || { echo "::error::le banc des tuyaux n'est pas vert"; exit 1; }
+          echo "--- contre-epreuve (ROUGE attendu) ; dossier $MARQUE"
+          set +e
+          (cd "$APP" && NK_NKCODE_MUTATION=tuyaux-posix-stub ./NKCode --bench-pipes "$W") | tee "$T/rouge.txt"
+          set -e
+          grep -q "VERDICT : ROUGE" "$T/rouge.txt" || { echo "::error::la contre-epreuve des tuyaux n'a pas rougi : le banc ne prouve rien"; exit 1; }
+          echo "tuyaux : banc vert, contre-epreuve rouge"
+
       # ── (11/12/2026) S'INSTALLE-T-IL CHEZ UN UTILISATEUR MAC ? ─────────────────
       # Le dmg telecharge comme par un navigateur (quarantaine), monte, glisse dans /Applications,
       # verifie (codesign, architectures, dependances), Gatekeeper, autorise, lance par LaunchServices,

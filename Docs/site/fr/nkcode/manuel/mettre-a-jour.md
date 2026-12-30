@@ -6,7 +6,7 @@ cles: mettre à jour mise à jour version en ligne dossier zip manifeste revenir
 ---
 <!-- AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis — Rihen -->
 
-Tout se passe dans le menu **Aide > Mettre à jour**. Il contient quatre entrées. Tu peux mettre à jour NKCode sans toucher à Jenga, et Jenga sans toucher à NKCode.
+Tout se passe dans le menu **Aide > Mettre à jour**. Il contient quatre entrées principales ; à partir de la version 1.9.4, il en montre d'autres pendant une mise à jour (Mettre en pause, Reprendre, Arrêter). Tu peux mettre à jour NKCode sans toucher à Jenga, et Jenga sans toucher à NKCode.
 
 ![Le sous-menu Mettre à jour du menu Aide : En ligne, Mettre à jour depuis un dossier ou un zip, Revenir à la version précédente, Mettre a jour Jenga.](images/maj.webp)
 
@@ -31,6 +31,24 @@ Par défaut, NKCode cherche aussi une mise à jour **au démarrage**. Tu peux co
 
 Si tu es hors ligne, NKCode le dit, puis il réessaie au prochain démarrage.
 
+### Mettre en pause, reprendre, arrêter (à partir de la version 1.9.4)
+
+Une mise à jour qui a commencé ne t'oblige plus à attendre.
+
+Pendant le téléchargement, deux boutons apparaissent en bas à droite, à gauche de « Mise à jour 42 % ». Les mêmes gestes sont dans **Aide > Mettre à jour**.
+
+- **Mettre en pause** : le téléchargement s'arrête. Ce qui est déjà arrivé est gardé. Le pied affiche « Mise à jour en pause 42 % ».
+- **Reprendre** : le téléchargement continue là où il s'était arrêté. Il ne recommence pas depuis le début.
+- **Arrêter** : la mise à jour s'arrête. Rien n'est installé. Ce qui est déjà téléchargé est gardé : l'entrée **En ligne** dit « arrêtée, un clic la reprend », et un clic dessus reprend au même endroit.
+
+Tu peux aussi fermer NKCode pendant une pause : au prochain lancement, le téléchargement reprend où il en était.
+
+Pendant la vérification de l'archive, **Arrêter** prend effet à la fin de la vérification (quelques secondes). NKCode te le dit.
+
+Pour repartir de zéro, choisis **Effacer le téléchargement gardé** dans le même menu. L'entrée est grisée quand il n'y a rien à effacer ou qu'une mise à jour est en cours.
+
+Si la version publiée a changé entre l'arrêt et la reprise, NKCode ne continue pas l'ancien téléchargement : il recommence avec la nouvelle archive.
+
 ### Quand NKCode ne peut pas se mettre à jour tout seul
 
 - Si NKCode est dans un dossier qu'il ne peut pas modifier (par exemple `Program Files`), il le dit. L'entrée ouvre alors la page de la publication : télécharge la nouvelle version et installe-la toi-même.
@@ -45,6 +63,17 @@ Utilise **Mettre à jour depuis un dossier ou un zip…** quand le réseau est c
 3. Clique sur **Mettre à jour**.
 
 NKCode applique les mêmes vérifications qu'en ligne : le `manifeste.json` doit exister, la taille et l'empreinte doivent correspondre. Sinon il refuse, et rien n'est installé.
+
+### Si une mise à jour est déjà en cours (à partir de la version 1.9.4)
+
+Tu peux choisir un zip pendant qu'une mise à jour en ligne se télécharge, par exemple parce que le réseau est trop lent. NKCode pose alors une question : « Arrêter la mise à jour en cours et utiliser ce paquet ? »
+
+- **Arrêter et utiliser ce paquet** : le téléchargement en ligne s'arrête et NKCode suit le paquet que tu as choisi.
+- **Laisser finir** : rien ne change. NKCode te dit : « Une mise à jour est déjà en cours, attends sa fin ou annule-la. »
+
+Avant la version 1.9.4, ce choix était ignoré sans message.
+
+Quand une mise à jour est déjà prête, l'entrée est grisée : il ne reste qu'à redémarrer.
 
 ## Revenir à la version précédente
 
