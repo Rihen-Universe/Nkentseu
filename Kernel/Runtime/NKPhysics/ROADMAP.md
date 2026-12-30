@@ -80,6 +80,17 @@ Scaffold de structure uniquement (pas de simulation) :
 
 ---
 
+## Livré — Noms anglais (2026-12-30)
+
+Les noms du module suivent les conventions : les noms internes passent en anglais (variables, paramètres, fonctions
+locales), les types des espaces de noms anonymes prennent le préfixe `Nk`, et un membre public perd le `m` qu'il
+portait (règle § 5.7 de `CONVENTIONS_CODE.md`). Deux champs publics changent de nom :
+`NkBodyContactP2D::statique` devient `staticCount`, et `NkParticles2D::Rigid::supportTouches` devient
+`supportTouched`. La table est `Tools/EnglishNaming/tables/rename_NKPhysics_refonte.tsv` ; le guide de migration du
+site (`guides/migration/nkphysics.md`) donne les anciens et les nouveaux noms. Aucun appelant hors du module.
+
+---
+
 ## Livré — M0 (2026-06-29, self-test 4/4)
 
 - **`NkPhysicsWorld`** implémenté (`NkPhysicsWorld.cpp`) : `CreateBody` (masse+inertie

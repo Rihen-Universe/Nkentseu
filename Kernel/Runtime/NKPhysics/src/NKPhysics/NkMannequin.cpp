@@ -24,7 +24,7 @@ namespace nkentseu {
 			}
 
 			// Liste des enfants (CSR) et nombre de descendants par joint.
-			struct Topo {
+			struct NkTopo {
 					NkVector<uint32> start, child, desc;
 
 					void Build(const int32 *parent, uint32 n) {
@@ -116,7 +116,7 @@ namespace nkentseu {
 
 			// Suit la chaîne principale depuis j (j compris), au plus `maxLen` joints ; s'arrête
 			// AVANT de dépasser un joint à `stopBranch` enfants ou plus (ce joint est inclus).
-			uint32 Follow(const Topo &t, uint32 j, uint32 maxLen, uint32 stopBranch, uint32 *out) {
+			uint32 Follow(const NkTopo &t, uint32 j, uint32 maxLen, uint32 stopBranch, uint32 *out) {
 				uint32 len = 0;
 				int32 cur = (int32)j;
 				while (cur >= 0 && len < maxLen) {
@@ -169,7 +169,7 @@ namespace nkentseu {
 			const uint32 n = skel.count;
 			if (n < 3 || !skel.parent || !skel.world)
 				return false;
-			Topo t;
+			NkTopo t;
 			t.Build(skel.parent, n);
 			NkVector<NkVec3f> P;
 			P.Resize(n);

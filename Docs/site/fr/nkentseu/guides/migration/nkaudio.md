@@ -50,12 +50,18 @@ Le guide complet et la méthode : [Passer aux noms anglais](@/guides/migration-n
 | `audio::AudioListener3D` | `audio::NkAudioListener3D` | structure |
 | `audio::AudioSample` | `audio::NkAudioSample` | structure |
 | `audio::AudioSource3D` | `audio::NkAudioSource3D` | structure |
+| `audio::BackendEntry` | `audio::NkBackendEntry` | structure |
 | `audio::FftResult` | `audio::NkFftResult` | structure |
+| `audio::FLACBitReader` | `audio::NkFLACBitReader` | structure |
+| `audio::SpatialResult` | `audio::NkSpatialResult` | structure |
+| `audio::StreamInfo` | `audio::NkStreamInfo` | structure |
+| `audio::Voice` | `audio::NkEngineVoice` | structure |
 | `audio::VoiceParams` | `audio::NkVoiceParams` | structure |
 | `audio::AttenuationModel` | `audio::NkAttenuationModel` | énumération |
 | `audio::AudioBackendType` | `audio::NkAudioBackendType` | énumération |
 | `audio::AudioEffectType` | `audio::NkAudioEffectType` | énumération |
 | `audio::AudioFormat` | `audio::NkAudioFormat` | énumération |
+| `audio::FLACMetaBlockType` | `audio::NkFLACMetaBlockType` | énumération |
 | `audio::ResamplingQuality` | `audio::NkResamplingQuality` | énumération |
 | `audio::SampleFormat` | `audio::NkSampleFormat` | énumération |
 | `audio::VoiceState` | `audio::NkVoiceState` | énumération |
@@ -145,3 +151,4 @@ Le guide complet et la méthode : [Passer aux noms anglais](@/guides/migration-n
 | `audio::AudioEngine::ReprendreSortie` | `audio::NkAudioEngine::ResumeOutput` | méthode |
 | `audio::AudioEngine::SortieSuspendue` | `audio::NkAudioEngine::IsOutputSuspended` | méthode |
 | `audio::AudioEngine::SuspendreSortie` | `audio::NkAudioEngine::SuspendOutput` | méthode |
+| `audio::AudioSample::mAllocator` | `audio::NkAudioSample::Allocator` | champ |

@@ -229,7 +229,7 @@ namespace {
 				Step(p, &w);
 			}
 			const NkBodyContactP2D c = p.BodyContact(ci, 0.7f);
-			Probe(c.Touches() && c.normal.y > 0.9f && (c.natures & NK_ContactKindP2D_Static) != 0u && c.statique > 0u &&
+			Probe(c.Touches() && c.normal.y > 0.9f && (c.natures & NK_ContactKindP2D_Static) != 0u && c.staticCount > 0u &&
 					  c.rigid == crate,
 				  "(m3) pose sur une caisse statique : touche, normale, nature, rigide (ny)", c.normal.y);
 			bool flag = false;
@@ -616,11 +616,11 @@ namespace {
 			// Un second pointeur au meme endroit, tous corps : il ne vole rien a A.
 			const uint32 n2 = p.GrabPointerStart(8u, NkVec2f(0.f, 0.f), 0.25f);
 			uint32 doubles = 0;
-			uint32 tenues = 0;
+			uint32 heldWheels = 0;
 			for (uint32 i = 0; i < p.particles.Size(); ++i) {
-				tenues += p.particles[i].grabbed ? 1u : 0u;
+				heldWheels += p.particles[i].grabbed ? 1u : 0u;
 			}
-			doubles = (nA + n2) - tenues;
+			doubles = (nA + n2) - heldWheels;
 			Probe(doubles == 0u && p.GrabbedParticles(7u) == nA, "(m6) aucune particule tenue deux fois (doublons)",
 				  static_cast<float32>(doubles));
 			p.GrabPointersEnd();

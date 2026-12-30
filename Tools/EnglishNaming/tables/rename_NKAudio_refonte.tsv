@@ -1,0 +1,12 @@
+module	kind	old_name	new_name	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+# NKAudio : noms, table préparée hors de l'arbre (29/12/2026)
+NKAudio	struct	(anonymous)::FileBuffer	NkFileBuffer	Kernel/Runtime/NKAudio/src/NKAudio/NkAudioLoader.cpp	
+NKAudio	struct	nkentseu::audio::BackendEntry	NkBackendEntry		
+NKAudio	struct	nkentseu::audio::FLACBitReader	NkFLACBitReader		
+NKAudio	enum	nkentseu::audio::FLACMetaBlockType	NkFLACMetaBlockType		
+NKAudio	struct	nkentseu::audio::SpatialResult	NkSpatialResult		
+NKAudio	struct	nkentseu::audio::StreamInfo	NkStreamInfo		
+NKAudio	struct	nkentseu::audio::Voice	NkEngineVoice		
+NKAudio	token	flux	stream	Kernel/Runtime/NKAudio/src/NKAudio/NkAudioBackends.cpp	
+NKAudio	field	nkentseu::audio::NkAudioSample::mAllocator	Allocator		

@@ -571,12 +571,12 @@ namespace nkentseu {
 				outsideWorld = outside(particles[i].pos);
 			}
 			if (outsideWorld) {
-				NkVector<uint8> garder;
-				garder.Resize(particles.Size());
+				NkVector<uint8> keep;
+				keep.Resize(particles.Size());
 				for (uint32 i = 0; i < particles.Size(); ++i) {
-					garder[i] = outside(particles[i].pos) ? 0u : 1u;
+					keep[i] = outside(particles[i].pos) ? 0u : 1u;
 				}
-				Compact(garder);
+				Compact(keep);
 			}
 
 			float32 e = 0.f;
@@ -1316,7 +1316,7 @@ namespace nkentseu {
 					p.pos += n * (lambda * wP);
 					r.lPivot -= n * (lambda * r.invMass);
 					r.lAngle -= rn * lambda * r.invInertia;
-					r.supportTouches = true;
+					r.supportTouched = true;
 					p.normal = n; // p.contact reste faux : pas de rebond de la particule (UpdateVelocities)
 					stats.rigidContacts++;
 					RecordContact(i, nature, n, r.id);
@@ -1351,7 +1351,7 @@ namespace nkentseu {
 			for (uint32 ri = 0; ri < mRigids.Size(); ++ri) {
 				const Rigid &r = mRigids[ri];
 				NkRigidBody *c = static_cast<NkRigidBody *>(r.body);
-				if (!r.supportTouches || c == nullptr) {
+				if (!r.supportTouched || c == nullptr) {
 					continue;
 				}
 				// Le solveur rigide ajoutera g*dt apres nous : on le retire d'avance, pour que sa vitesse de fin de pas
@@ -1586,13 +1586,13 @@ namespace nkentseu {
 			RecomputeRanges();
 		}
 
-		void NkParticles2D::Compact(const NkVector<uint8> &garder) noexcept {
+		void NkParticles2D::Compact(const NkVector<uint8> &keep) noexcept {
 			const uint32 n = static_cast<uint32>(particles.Size());
 			NkVector<uint32> remap;
 			remap.Resize(n);
 			uint32 w = 0;
 			for (uint32 i = 0; i < n; ++i) {
-				remap[i] = garder[i] ? w++ : NK_P2D_NONE;
+				remap[i] = keep[i] ? w++ : NK_P2D_NONE;
 			}
 			for (uint32 i = 0; i < n; ++i) {
 				if (remap[i] == NK_P2D_NONE) {
@@ -1754,17 +1754,17 @@ namespace nkentseu {
 			if (ci >= bodies.Size()) {
 				return;
 			}
-			NkVector<uint8> garder;
-			garder.Resize(particles.Size());
+			NkVector<uint8> keep;
+			keep.Resize(particles.Size());
 			for (uint32 i = 0; i < particles.Size(); ++i) {
-				garder[i] = particles[i].body == ci ? 0u : 1u;
+				keep[i] = particles[i].body == ci ? 0u : 1u;
 			}
-			Compact(garder);
+			Compact(keep);
 		}
 
 		uint32 NkParticles2D::Erase(const NkVec2f &p, float32 radius) noexcept {
-			NkVector<uint8> garder;
-			garder.Resize(particles.Size());
+			NkVector<uint8> keep;
+			keep.Resize(particles.Size());
 			NkVector<uint8> whole;
 			whole.Resize(bodies.Size());
 			for (uint32 c = 0; c < bodies.Size(); ++c) {
@@ -1772,7 +1772,7 @@ namespace nkentseu {
 			}
 			bool touching = false;
 			for (uint32 i = 0; i < particles.Size(); ++i) {
-				garder[i] = 1;
+				keep[i] = 1;
 				const NkParticle2D &q = particles[i];
 				if (Len2(q.pos - p) > (radius + q.radius) * (radius + q.radius)) {
 					continue;
@@ -1780,7 +1780,7 @@ namespace nkentseu {
 				const NkMaterialP2D m = bodies[q.body].mat;
 				if (NkIsFluidP2D(m) || m == NkMaterialP2D::NK_MaterialP2D_Sand ||
 					m == NkMaterialP2D::NK_MaterialP2D_Atoms) {
-					garder[i] = 0;
+					keep[i] = 0;
 				} else {
 					whole[q.body] = 1;
 				}
@@ -1792,11 +1792,11 @@ namespace nkentseu {
 			uint32 n = 0;
 			for (uint32 i = 0; i < particles.Size(); ++i) {
 				if (whole[particles[i].body]) {
-					garder[i] = 0;
+					keep[i] = 0;
 				}
-				n += garder[i] ? 0u : 1u;
+				n += keep[i] ? 0u : 1u;
 			}
-			Compact(garder);
+			Compact(keep);
 			return n;
 		}
 

@@ -34,11 +34,11 @@ namespace nkentseu {
 			// PCG32 (O'Neill, 2014), écrit ici : un générateur dont la suite ne dépend
 			// que de la graine, sur toutes les plateformes. La route doit être la même
 			// au bit pour la même graine.
-			struct Pcg {
+			struct NkPcg {
 					uint64 state = 0u;
 					uint64 inc = 1u;
 
-					explicit Pcg(uint32 seed) noexcept {
+					explicit NkPcg(uint32 seed) noexcept {
 						inc = ((uint64)seed << 1u) | 1u;
 						state = 0u;
 						Next();
@@ -100,12 +100,12 @@ namespace nkentseu {
 			}
 
 			// Un nid-de-poule actif, gardé pour le remplir d'eau APRÈS tous les creusements.
-			struct Hole {
+			struct NkHole {
 					float32 cx = 0.f, cz = 0.f, a = 1.f, b = 1.f, cs = 1.f, sn = 0.f, depth = 0.f;
 			};
 
 			// rho : distance elliptique normalisée (1 = le bord).
-			inline float32 Rho(const Hole &t, float32 x, float32 z) noexcept {
+			inline float32 Rho(const NkHole &t, float32 x, float32 z) noexcept {
 				const float32 dx = x - t.cx, dz = z - t.cz;
 				const float32 u = (dx * t.cs + dz * t.sn) / t.a;
 				const float32 v = (-dx * t.sn + dz * t.cs) / t.b;
@@ -113,7 +113,7 @@ namespace nkentseu {
 			}
 
 			// Profil : fond plat jusqu'à 0,6, puis paroi en cosinus jusqu'au bord.
-			inline float32 Profil(float32 rho) noexcept {
+			inline float32 Profile(float32 rho) noexcept {
 				if (rho >= 1.f)
 					return 0.f;
 				if (rho <= 0.6f)
@@ -310,7 +310,7 @@ namespace nkentseu {
 			const float32 c = s.Cell(), x0 = s.OriginX(), z0 = s.OriginZ();
 			const float32 W = s.SizeX(), Lz = s.SizeZ();
 			const float32 area = W * Lz;
-			Pcg rng(w.seed);
+			NkPcg rng(w.seed);
 
 			// ── 1. L'UNI : une ondulation douce, d'amplitude croissante avec l'usure.
 			// Route neuve : 0,5 mm de crête ; détruite : 6,5 mm.
@@ -361,7 +361,7 @@ namespace nkentseu {
 				if (!(threshold < u))
 					continue; // tiré quand même : la suite des tirages ne dépend pas de l'usure
 				const float32 depth = depthBase * (0.5f + u);
-				Pcg stepRng(stepSeed);
+				NkPcg stepRng(stepSeed);
 				float32 px = fx0, pz = fz0, ang = ang0;
 				const float32 step = 0.005f;
 				const uint32 nStep = (uint32)(length / step);
@@ -396,10 +396,10 @@ namespace nkentseu {
 			// arrivent après les fissures : actifs si leur seuil est sous usure^1,5.
 			const uint32 nHoles = (uint32)(area * 0.05f + 0.5f);
 			const float32 uHole = u * math::NkSqrt(u);
-			NkVector<Hole> active;
+			NkVector<NkHole> active;
 			for (uint32 t = 0; t < nHoles; ++t) {
 				const float32 threshold = rng.Uniform();
-				Hole tr;
+				NkHole tr;
 				tr.cx = rng.Range(x0 + 0.3f, x0 + W - 0.3f);
 				tr.cz = rng.Range(z0, z0 + Lz);
 				const float32 r = rng.Range(0.12f, 0.45f);
@@ -424,7 +424,7 @@ namespace nkentseu {
 						if (ii < 0 || ii >= (int32)nx)
 							continue;
 						const float32 rho = Rho(tr, x0 + (float32)ii * c, z0 + (float32)kk * c);
-						const float32 pr = Profil(rho);
+						const float32 pr = Profile(rho);
 						if (pr <= 0.f)
 							continue;
 						const uint32 ui = (uint32)ii, uk = (uint32)kk;
@@ -443,7 +443,7 @@ namespace nkentseu {
 			// Et la latérite mise à nu devient de la boue (saison des pluies).
 			if (p > 0.f) {
 				for (uint32 t = 0; t < (uint32)active.Size(); ++t) {
-					const Hole &tr = active[t];
+					const NkHole &tr = active[t];
 					const float32 level = -(1.f - p) * tr.depth - 0.002f;
 					const float32 rmax = tr.a;
 					const int32 i0 = (int32)((tr.cx - rmax - x0) / c), i1 = (int32)((tr.cx + rmax - x0) / c) + 1;

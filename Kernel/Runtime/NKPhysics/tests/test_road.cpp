@@ -168,7 +168,7 @@ namespace {
 	}
 
 	// ── (A) ─────────────────────────────────────────────────────────────────
-	struct Rest {
+	struct NkRest {
 			float32 x[4] = {0.f, 0.f, 0.f, 0.f};
 			float32 ya[4] = {0.f, 0.f, 0.f, 0.f};
 			float32 off[4] = {0.f, 0.f, 0.f, 0.f};
@@ -179,12 +179,12 @@ namespace {
 			// depuis l'autre bout. Somme et moments des forces de suspension autour
 			// du centre de masse, et vitesses : si les ressorts seuls ne s'équilibrent
 			// pas, une autre force (le frottement) porte le reste.
-			float32 fsum = 0.f, mRoll = 0.f, mPitch = 0.f, vLin = 0.f, vAng = 0.f;
+			float32 fsum = 0.f, Roll = 0.f, Pitch = 0.f, vLin = 0.f, vAng = 0.f;
 			float32 lat[4] = {0.f, 0.f, 0.f, 0.f}; // glissement latéral résiduel (m/s)
 	};
 
-	Rest Statique(const NkRoadSurface *road) {
-		Rest r;
+	NkRest Static(const NkRoadSurface *road) {
+		NkRest r;
 		NkPhysicsWorld world;
 		NkVehicle *car = Factory(world);
 		car->SetRoadSurface(road);
@@ -205,8 +205,8 @@ namespace {
 		for (uint32 i = 0; i < 4u; ++i) {
 			const NkWheel &w = car->Wheel(i);
 			r.fsum += w.suspForce;
-			r.mRoll += w.suspForce * (w.contactPoint.x - b->position.x);
-			r.mPitch += w.suspForce * (w.contactPoint.z - b->position.z);
+			r.Roll += w.suspForce * (w.contactPoint.x - b->position.x);
+			r.Pitch += w.suspForce * (w.contactPoint.z - b->position.z);
 			r.lat[i] = w.slipLat;
 		}
 		r.k = car->Tuning().stiffness;
@@ -227,8 +227,8 @@ namespace {
 					pad.Relief(i, k) = 0.03f;
 			}
 		pad.RefreshBounds();
-		const Rest ref = Statique(nullptr);
-		const Rest meas = Statique(&pad);
+		const NkRest ref = Static(nullptr);
+		const NkRest meas = Static(&pad);
 		float32 dx[4];
 		for (uint32 i = 0; i < 4u; ++i)
 			dx[i] = meas.x[i] - ref.x[i];
@@ -240,7 +240,7 @@ namespace {
 		Say("  roulis d(y0 - y1) = %+.3f mm (predit +15)", roll * 1e3f);
 		Say("  equilibre (ref | marche) : sum Fs %.1f | %.1f N ; moment roulis %.2f | %.2f N.m ; tangage %.2f | %.2f "
 			"N.m ; |v| %.5f | %.5f ; |w| %.5f | %.5f",
-			ref.fsum, meas.fsum, ref.mRoll, meas.mRoll, ref.mPitch, meas.mPitch, ref.vLin, meas.vLin, ref.vAng,
+			ref.fsum, meas.fsum, ref.Roll, meas.Roll, ref.Pitch, meas.Pitch, ref.vLin, meas.vLin, ref.vAng,
 			meas.vAng);
 		Check(Ab(meas.off[0] - 0.03f) <= 0.0005f && Ab(meas.off[1]) <= 0.0005f && Ab(meas.off[2]) <= 0.0005f &&
 				  Ab(meas.off[3]) <= 0.0005f,
@@ -273,14 +273,14 @@ namespace {
 	// ── (B) ─────────────────────────────────────────────────────────────────
 	constexpr int kNB = 150;
 
-	struct Series {
+	struct NkSeries {
 			float32 x[kNB][4];
 			float32 ya[kNB][4];
 			float32 off0[kNB];
 			float32 v[kNB];
 	};
 
-	void Roll5(const NkRoadSurface *road, Series &s) {
+	void Roll5(const NkRoadSurface *road, NkSeries &s) {
 		NkPhysicsWorld world;
 		NkVehicle *car = Factory(world);
 		Set(world, *car, -3.f);
@@ -303,7 +303,7 @@ namespace {
 	}
 
 	// pic de Δx de la roue i sur [a, b] (images), base = moyenne de [a0, a)
-	float32 PeakDelta(const Series &s, uint32 i, int base0, int a, int b, bool absolute) {
+	float32 PeakDelta(const NkSeries &s, uint32 i, int base0, int a, int b, bool absolute) {
 		float32 m = 0.f;
 		for (int f = base0; f < a; ++f)
 			m += s.x[f][i];
@@ -316,7 +316,7 @@ namespace {
 		return peak;
 	}
 
-	float32 MeanRoll(const Series &s, int base0, int a, int b0, int b1) {
+	float32 MeanRoll(const NkSeries &s, int base0, int a, int b0, int b1) {
 		float32 m = 0.f;
 		for (int f = base0; f < a; ++f)
 			m += s.ya[f][0] - s.ya[f][1];
@@ -338,7 +338,7 @@ namespace {
 					band.Relief(i, k) = 0.03f;
 			}
 		band.RefreshBounds();
-		static Series with, no;
+		static NkSeries with, no;
 		Roll5(&band, with);
 		Roll5(nullptr, no);
 		int t0 = -1;
@@ -452,13 +452,13 @@ namespace {
 	}
 
 	// ── (D) et (E) ──────────────────────────────────────────────────────────
-	struct Balance {
+	struct NkPhysicsBalance {
 			float32 rms = 0.f, aMax = 0.f, offMin = 0.f, gripMin = 1e9f, gripMean = 0.f;
 			uint32 n = 0, inAir = 0, zEnd = 0;
 	};
 
-	Balance Roll(const NkRoadSurface *road, float32 vTarget, NkLogger *csv) {
-		Balance bl;
+	NkPhysicsBalance Roll(const NkRoadSurface *road, float32 vTarget, NkLogger *csv) {
+		NkPhysicsBalance bl;
 		NkPhysicsWorld world;
 		NkVehicle *car = Factory(world);
 		car->SetRoadSurface(road);
@@ -546,8 +546,8 @@ namespace {
 		NkRoadDegrade(r2, w);
 		uint32 diff = 0;
 		Check(Identical(r1, r2, diff), "D1a meme (graine, usure, pluie) -> meme carte au bit");
-		const Balance d1 = Roll(&r1, 8.f, nullptr);
-		const Balance d2 = Roll(&r2, 8.f, nullptr);
+		const NkPhysicsBalance d1 = Roll(&r1, 8.f, nullptr);
+		const NkPhysicsBalance d2 = Roll(&r2, 8.f, nullptr);
 		Say("  deux roulages : secousse %.6f / %.6f m/s2", d1.rms, d2.rms);
 		Check(d1.rms == d2.rms && d1.n == d2.n, "D1b meme route -> meme secousse au bit");
 		w.seed = 8u;
@@ -572,7 +572,7 @@ namespace {
 					if (r1.Material(i, k) == NkRoadMaterial::NK_RoadMaterial_Asphalt_Crack)
 						++crack;
 				}
-			const Balance bl = Roll(&r1, 8.f, nullptr);
+			const NkPhysicsBalance bl = Roll(&r1, 8.f, nullptr);
 			rms[q] = bl.rms;
 			Say("  usure %.2f : secousse %.4f m/s2 (max %.2f) | relief min lu %.1f mm | roues en l'air %u/%u | "
 				"grip moy %.3f min %.3f | cellules < -2 cm %u, fissurees %u | arrivee %u",
@@ -640,12 +640,12 @@ namespace {
 		NkRoadDegrade(r, w);
 		NkLogger csv("route_csv");
 		if (path && path[0]) {
-			memory::NkSharedPtr<NkISink> puits(new NkFileSink(NkString(path), true));
-			puits->SetPattern("%v");
-			csv.AddSink(puits);
+			memory::NkSharedPtr<NkISink> wells(new NkFileSink(NkString(path), true));
+			wells->SetPattern("%v");
+			csv.AddSink(wells);
 			csv.SetPattern("%v");
 		}
-		const Balance bl = Roll(&r, 8.f, (path && path[0]) ? &csv : nullptr);
+		const NkPhysicsBalance bl = Roll(&r, 8.f, (path && path[0]) ? &csv : nullptr);
 		csv.Flush();
 		Say("  secousse %.4f m/s2 (max %.2f) | relief min lu %.1f mm | roues en l'air %u/%u | grip moy %.3f min %.3f",
 			bl.rms, bl.aMax, bl.offMin * 1e3f, bl.inAir, bl.n * 4u, bl.gripMean, bl.gripMin);
@@ -669,10 +669,10 @@ int RunRoadTests(int &pass, int &fail) {
 	gFail = &fail;
 	const char *reportPath = env::GetEnvVar("NK_ROUTE_RAPPORT");
 	NkLogger report("route_rapport");
-	memory::NkSharedPtr<NkISink> puits(
+	memory::NkSharedPtr<NkISink> wells(
 		new NkFileSink(NkString((reportPath && reportPath[0]) ? reportPath : "logs/test_route.txt"), true));
-	puits->SetPattern("%v");
-	report.AddSink(puits);
+	wells->SetPattern("%v");
+	report.AddSink(wells);
 	report.SetPattern("%v");
 	gReport = &report;
 	const int f0 = fail;

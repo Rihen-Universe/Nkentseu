@@ -269,6 +269,7 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `physics::NkContactCorpsP2D::normale` | `physics::NkBodyContactP2D::normal` | field |
 | `physics::NkContactCorpsP2D::particules` | `physics::NkBodyContactP2D::particles` | field |
 | `physics::NkContactCorpsP2D::rigide` | `physics::NkBodyContactP2D::rigid` | field |
+| `physics::NkContactCorpsP2D::statique` | `physics::NkBodyContactP2D::staticCount` | field |
 | `physics::NkCorpsP2D::actif` | `physics::NkBodyP2D::active` | field |
 | `physics::NkCorpsP2D::aireRepos` | `physics::NkBodyP2D::restArea` | field |
 | `physics::NkCorpsP2D::amortissement` | `physics::NkBodyP2D::damping` | field |
@@ -357,7 +358,7 @@ The whole guide and the method: [Moving to the English names](@/guides/migration
 | `physics::NkParticules2D::reglages` | `physics::NkParticles2D::settings` | field |
 | `physics::NkParticules2D::Rigide::angleCorps` | `physics::NkParticles2D::Rigid::bodyAngle` | field |
 | `physics::NkParticules2D::Rigide::appui` | `physics::NkParticles2D::Rigid::support` | field |
-| `physics::NkParticules2D::Rigide::appuiTouche` | `physics::NkParticles2D::Rigid::supportTouches` | field |
+| `physics::NkParticules2D::Rigide::appuiTouche` | `physics::NkParticles2D::Rigid::supportTouched` | field |
 | `physics::NkParticules2D::Rigide::centre` | `physics::NkParticles2D::Rigid::center` | field |
 | `physics::NkParticules2D::Rigide::corps` | `physics::NkParticles2D::Rigid::body` | field |
 | `physics::NkParticules2D::Rigide::demi` | `physics::NkParticles2D::Rigid::half` | field |

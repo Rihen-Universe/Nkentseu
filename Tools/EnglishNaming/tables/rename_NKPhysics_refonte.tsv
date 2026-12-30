@@ -1,0 +1,60 @@
+module	kind	old_name	new_name	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+# NKPhysics : refonte, phase 1 (les noms), 29/12/2026. Appliquée par nk_rename.py --table.
+NKPhysics	struct	(anonymous)::Balance	NkPhysicsBalance	Kernel/Runtime/NKPhysics/tests/test_road.cpp	
+NKPhysics	struct	(anonymous)::Balance1	NkBalance1	Kernel/Runtime/NKPhysics/tests/test_relief.cpp	
+NKPhysics	struct	(anonymous)::Body	NkPhysicsBody	Kernel/Runtime/NKPhysics/tests/test_garment.cpp	
+NKPhysics	struct	(anonymous)::Field	NkField	Kernel/Runtime/NKPhysics/tests/test_relief.cpp	
+NKPhysics	struct	(anonymous)::Float	NkFloat	Kernel/Runtime/NKPhysics/tests/test_water_coupling.cpp	
+NKPhysics	local	(anonymous)::FullTrial()::puits	wells	Kernel/Runtime/NKPhysics/tests/test_road.cpp	
+NKPhysics	struct	(anonymous)::Hill	NkHill	Kernel/Runtime/NKPhysics/tests/test_relief.cpp	
+NKPhysics	function	(anonymous)::ImageProfil	ProfileImage	Kernel/Runtime/NKPhysics/tests/test_water_coupling.cpp	
+NKPhysics	local	(anonymous)::ProbeGrabs()::tenues	heldWheels	Kernel/Runtime/NKPhysics/tests/test_particles2d_game.cpp	
+NKPhysics	struct	(anonymous)::Radii	NkRadii	Kernel/Runtime/NKPhysics/tests/test_relief.cpp	
+NKPhysics	struct	(anonymous)::Random	NkPhysicsRandom	Kernel/Runtime/NKPhysics/tests/test_relief.cpp	
+NKPhysics	struct	(anonymous)::Rest	NkRest	Kernel/Runtime/NKPhysics/tests/test_road.cpp	
+NKPhysics	struct	(anonymous)::ResultK	NkResultK	Kernel/Runtime/NKPhysics/tests/test_cloth_contact.cpp	
+NKPhysics	struct	(anonymous)::ResultP	NkResultP	Kernel/Runtime/NKPhysics/tests/test_cloth_contact.cpp	
+NKPhysics	struct	(anonymous)::ResultS	NkResultS	Kernel/Runtime/NKPhysics/tests/test_cloth_contact.cpp	
+NKPhysics	struct	(anonymous)::ResultV	NkResultV	Kernel/Runtime/NKPhysics/tests/test_cloth_contact.cpp	
+NKPhysics	struct	(anonymous)::Series	NkSeries	Kernel/Runtime/NKPhysics/tests/test_road.cpp	
+NKPhysics	struct	(anonymous)::SettingK	NkSettingK	Kernel/Runtime/NKPhysics/tests/test_cloth_contact.cpp	
+NKPhysics	struct	(anonymous)::SettingS	NkSettingS	Kernel/Runtime/NKPhysics/tests/test_cloth_contact.cpp	
+NKPhysics	struct	(anonymous)::SheetR	NkSheetR	Kernel/Runtime/NKPhysics/tests/test_cloth_contact.cpp	
+NKPhysics	struct	(anonymous)::Slope	NkSlope	Kernel/Runtime/NKPhysics/tests/test_relief.cpp	
+NKPhysics	function	(anonymous)::Statique	Static	Kernel/Runtime/NKPhysics/tests/test_road.cpp	
+NKPhysics	local	RunClothContactTests()::puits	wells	Kernel/Runtime/NKPhysics/tests/test_cloth_contact.cpp	
+NKPhysics	local	RunGarmentTests()::puits	wells	Kernel/Runtime/NKPhysics/tests/test_garment.cpp	
+NKPhysics	local	RunReliefTests()::puits	wells	Kernel/Runtime/NKPhysics/tests/test_relief.cpp	
+NKPhysics	local	RunRoadTests()::puits	wells	Kernel/Runtime/NKPhysics/tests/test_road.cpp	
+NKPhysics	struct	nkentseu::physics::(anonymous)::Hole	NkHole	Kernel/Runtime/NKPhysics/src/NKPhysics/NkRoadSurface.cpp	
+NKPhysics	struct	nkentseu::physics::(anonymous)::Pcg	NkPcg	Kernel/Runtime/NKPhysics/src/NKPhysics/NkRoadSurface.cpp	
+NKPhysics	function	nkentseu::physics::(anonymous)::Profil	Profile	Kernel/Runtime/NKPhysics/src/NKPhysics/NkRoadSurface.cpp	
+NKPhysics	struct	nkentseu::physics::(anonymous)::Topo	NkTopo	Kernel/Runtime/NKPhysics/src/NKPhysics/NkMannequin.cpp	
+NKPhysics	struct	nkentseu::physics::(anonymous)::WheelHold	NkWheelHold	Kernel/Runtime/NKPhysics/src/NKPhysics/NkVehicle.cpp	
+NKPhysics	variable	nkentseu::physics::(anonymous)::kTenuesMax	kMaxHeldWheels	Kernel/Runtime/NKPhysics/src/NKPhysics/NkVehicle.cpp	
+NKPhysics	parameter	nkentseu::physics::NkParticles2D::Compact()::garder	keep	Kernel/Runtime/NKPhysics/src/NKPhysics/NkParticles2D.cpp	
+NKPhysics	local	nkentseu::physics::NkParticles2D::Erase()::garder	keep	Kernel/Runtime/NKPhysics/src/NKPhysics/NkParticles2D.cpp	
+NKPhysics	local	nkentseu::physics::NkParticles2D::RemoveBody()::garder	keep	Kernel/Runtime/NKPhysics/src/NKPhysics/NkParticles2D.cpp	
+NKPhysics	local	nkentseu::physics::NkParticles2D::SoftGroundBelow()::bestTouches	bestContacts	Kernel/Runtime/NKPhysics/src/NKPhysics/NkParticles2DGame.cpp	
+NKPhysics	local	nkentseu::physics::NkParticles2D::Step()::garder	keep	Kernel/Runtime/NKPhysics/src/NKPhysics/NkParticles2D.cpp	
+NKPhysics	parameter	nkentseu::physics::NkVehicle::SetWheelTyreCurve()::forceAuPic	peakForce	Kernel/Runtime/NKPhysics/src/NKPhysics/NkVehicle.h	
+NKPhysics	parameter	nkentseu::physics::NkVehicle::SetWheelTyreCurve()::palier	plateau	Kernel/Runtime/NKPhysics/src/NKPhysics/NkVehicle.h	
+NKPhysics	local	nkentseu::physics::NkVehicle::StepFixed()::Jcourbe	Jcurve	Kernel/Runtime/NKPhysics/src/NKPhysics/NkVehicle.cpp	
+NKPhysics	local	nkentseu::physics::NkVehicle::StepFixed()::aDerive	driftAngle	Kernel/Runtime/NKPhysics/src/NKPhysics/NkVehicle.cpp	
+NKPhysics	local	nkentseu::physics::NkVehicle::StepFixed()::auDelaDuPic	beyondPeak	Kernel/Runtime/NKPhysics/src/NKPhysics/NkVehicle.cpp	
+NKPhysics	local	nkentseu::physics::NkVehicle::StepFixed()::forceAuPic	peakForce	Kernel/Runtime/NKPhysics/src/NKPhysics/NkVehicle.cpp	
+NKPhysics	local	nkentseu::physics::NkVehicle::StepFixed()::nTenues	heldCount	Kernel/Runtime/NKPhysics/src/NKPhysics/NkVehicle.cpp	
+NKPhysics	local	nkentseu::physics::NkVehicle::StepFixed()::palier	plateau	Kernel/Runtime/NKPhysics/src/NKPhysics/NkVehicle.cpp	
+NKPhysics	local	nkentseu::physics::NkVehicle::StepFixed()::picDerive	peakSlipAngle	Kernel/Runtime/NKPhysics/src/NKPhysics/NkVehicle.cpp	
+NKPhysics	local	nkentseu::physics::NkVehicle::StepFixed()::tauxFrein	brakeRatio	Kernel/Runtime/NKPhysics/src/NKPhysics/NkVehicle.cpp	
+NKPhysics	local	nkentseu::physics::NkVehicle::StepFixed()::tauxGlisse	slipRatio	Kernel/Runtime/NKPhysics/src/NKPhysics/NkVehicle.cpp	
+NKPhysics	local	nkentseu::physics::NkVehicle::StepFixed()::tenue	held	Kernel/Runtime/NKPhysics/src/NKPhysics/NkVehicle.cpp	
+NKPhysics	local	nkentseu::physics::NkVehicle::StepFixed()::tenues	heldWheels	Kernel/Runtime/NKPhysics/src/NKPhysics/NkVehicle.cpp	
+# Membres (§ 5.7, membres.py, 30/12)
+NKPhysics	field	nkentseu::physics::NkBodyContactP2D::statique	staticCount		
+NKPhysics	field	nkentseu::physics::NkParticles2D::Rigid::supportTouches	supportTouched		
+NKPhysics	field	nkentseu::physics::(anonymous)::WheelHold::mLat	Lat	Kernel/Runtime/NKPhysics/src/NKPhysics/NkVehicle.cpp	
+NKPhysics	field	nkentseu::physics::(anonymous)::WheelHold::mLong	Long	Kernel/Runtime/NKPhysics/src/NKPhysics/NkVehicle.cpp	
+NKPhysics	field	(anonymous)::Rest::mRoll	Roll	Kernel/Runtime/NKPhysics/tests/test_road.cpp	
+NKPhysics	field	(anonymous)::Rest::mPitch	Pitch	Kernel/Runtime/NKPhysics/tests/test_road.cpp	

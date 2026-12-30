@@ -337,7 +337,7 @@ namespace nkentseu {
 				uint32 particles = 0; ///< particules qui ont touche (et passent le filtre de pente)
 				NkVec2f normal;		  ///< moyenne unitaire des normales, VERS le corps ((0, 1) = pose sur un sol)
 				uint8 natures = 0;	  ///< OU des NkContactKindP2D rencontrees
-				uint32 statique = 0;  ///< particules par nature (une particule peut compter deux fois)
+				uint32 staticCount = 0;  ///< particules par nature (une particule peut compter deux fois)
 				uint32 kinematic = 0;
 				uint32 dynamic = 0;
 				uint32 limits = 0;
@@ -1051,7 +1051,7 @@ namespace nkentseu {
 						float32 bodyAngle = 0.f; ///< angle du corps au debut du pas (ancres des attaches)
 						// --- Pose et vitesse LOCALES au pas, pour les appuis (SolveSupports) ---
 						bool support = false; ///< dynamique a rotation libre, et un corps de particules est un appui
-						bool supportTouches = false; ///< une particule d'appui l'a touche pendant ce pas
+						bool supportTouched = false; ///< une particule d'appui l'a touche pendant ce pas
 						NkVec2f lPivot;				 ///< position locale du corps
 						NkVec2f lVel;
 						float32 lAngle = 0.f; ///< rotation locale depuis le debut du pas

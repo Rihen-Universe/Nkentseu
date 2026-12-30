@@ -231,7 +231,7 @@ namespace nkentseu {
 				r.particles++;
 				sum += u;
 				r.natures = static_cast<uint8>(r.natures | nat);
-				r.statique += (nat & NK_ContactKindP2D_Static) ? 1u : 0u;
+				r.staticCount += (nat & NK_ContactKindP2D_Static) ? 1u : 0u;
 				r.kinematic += (nat & NK_ContactKindP2D_Kinematic) ? 1u : 0u;
 				r.dynamic += (nat & NK_ContactKindP2D_Dynamic) ? 1u : 0u;
 				r.limits += (nat & NK_ContactKindP2D_Limits) ? 1u : 0u;
@@ -297,7 +297,7 @@ namespace nkentseu {
 				r.particles++;
 				sum += u;
 				r.natures = static_cast<uint8>(r.natures | nat);
-				r.statique += (nat & NK_ContactKindP2D_Static) ? 1u : 0u;
+				r.staticCount += (nat & NK_ContactKindP2D_Static) ? 1u : 0u;
 				r.kinematic += (nat & NK_ContactKindP2D_Kinematic) ? 1u : 0u;
 				r.dynamic += (nat & NK_ContactKindP2D_Dynamic) ? 1u : 0u;
 				r.limits += (nat & NK_ContactKindP2D_Limits) ? 1u : 0u;
@@ -329,7 +329,7 @@ namespace nkentseu {
 			NkVec2f sum(0.f, 0.f);
 			float32 sumY = 0.f;
 			uint32 best = 0u;
-			uint32 bestTouches = 0u;
+			uint32 bestContacts = 0u;
 			for (uint32 ci = 0; ci < bodies.Size(); ++ci) {
 				const NkBodyP2D &c = bodies[ci];
 				if (!c.active) {
@@ -362,22 +362,22 @@ namespace nkentseu {
 					sumYC += particles[i].vel.y;
 					sumVxLocal += particles[i].vel.x;
 				}
-				if (touches > bestTouches) {
-					bestTouches = touches;
+				if (touches > bestContacts) {
+					bestContacts = touches;
 					best = ci;
 					sum = sumC;
 					sumY = sumYC;
 					r.velocity.x = sumVxLocal / static_cast<float32>(touches);
 				}
 			}
-			if (bestTouches == 0u) {
+			if (bestContacts == 0u) {
 				return r;
 			}
 			r.touching = true;
-			r.particles = bestTouches;
+			r.particles = bestContacts;
 			const float32 l = Len2d(sum);
 			r.normal = l > 1.0e-9f ? sum * (1.f / l) : NkVec2f(0.f, 1.f);
-			r.velocity.y = sumY / static_cast<float32>(bestTouches);
+			r.velocity.y = sumY / static_cast<float32>(bestContacts);
 			if ((options & NK_SOFT_GROUND_VX_LOCAL) == 0u) {
 				// x : le corps mou ENTIER, sans ses epingles (immobiles : elles ne disent rien de sa vitesse).
 				// (2026-12-08, suite) Un corps mou EPINGLE ne transporte personne : le sol sur lequel on court est

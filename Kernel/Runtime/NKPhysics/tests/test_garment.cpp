@@ -172,7 +172,7 @@ namespace {
 		}
 	}
 
-	struct Body {
+	struct NkPhysicsBody {
 			NkVector<math::NkMat4f> bind;
 			NkVector<NkSkinSample> skin;
 			NkSkeletonBind skel;
@@ -260,7 +260,7 @@ namespace {
 	// ── (h1) rôles ──────────────────────────────────────────────────────────
 	void TestRoles() {
 		Say("[VETEMENTS (h1)] roles d'un humanoide par la structure, avec puis sans noms");
-		Body named, mute;
+		NkPhysicsBody named, mute;
 		named.Build(true);
 		mute.Build(false);
 		const int32 *A = named.map.joint, *B = mute.map.joint;
@@ -291,7 +291,7 @@ namespace {
 	}
 
 	// ── (h2) capsules ──────────────────────────────────────────────────────
-	void TestCapsules(const Body &b) {
+	void TestCapsules(const NkPhysicsBody &b) {
 		Say("[VETEMENTS (h2)] capsules ajustees sur la peau (quantile 0,9 ; 5 %% des sommets a 1,3 r)");
 		const NkMannequin &m = b.mannequin;
 		float32 worst = 0.f, worstDress = 0.f;
@@ -686,7 +686,7 @@ namespace {
 	}
 
 	// ── (h4) au repos ─────────────────────────────────────────────────────
-	void TestGarmentsAtRest(const Body &b) {
+	void TestGarmentsAtRest(const NkPhysicsBody &b) {
 		Say("[VETEMENTS (h4)] chaque vetement au repos sur le mannequin immobile, 4 s");
 		NkGarmentParams gp;
 		// instrument : NK_GARMENT_IT / NK_GARMENT_SUB pour mesurer la convergence (défaut : ceux de NkGarmentParams)
@@ -860,7 +860,7 @@ namespace {
 	}
 
 	// ── (h7) en marche ────────────────────────────────────────────────────
-	void TestWalk(const Body &b) {
+	void TestWalk(const NkPhysicsBody &b) {
 		Say("[VETEMENTS (h7)] en marche 3 s a 1 m/s (jambes +/- 25 deg, bras +/- 20 deg, hanches +/- 2 cm)");
 		const NkGarmentKind kinds[5] = {NK_GarmentKind_Cape, NK_GarmentKind_Skirt, NK_GarmentKind_Scarf,
 										NK_GarmentKind_Tshirt, NK_GarmentKind_Trousers};
@@ -947,14 +947,14 @@ int RunGarmentTests(int &pass, int &fail) {
 	// (25/12/2026) la sortie du banc (Say) : la sortie d'erreur, le message seul, sans couleur (en-tête, « la sortie
 	// du banc ») ; avant : std::fprintf(stderr, ...) à chaque ligne
 	NkLogger out("vetements");
-	memory::NkSharedPtr<NkISink> puits(new NkConsoleSink(NkConsoleStream::NK_ConsoleStream_Err, false));
-	puits->SetPattern("%v");
-	out.AddSink(puits);
+	memory::NkSharedPtr<NkISink> wells(new NkConsoleSink(NkConsoleStream::NK_ConsoleStream_Err, false));
+	wells->SetPattern("%v");
+	out.AddSink(wells);
 	out.SetPattern("%v");
 	gOut = &out;
 	Say("=== VETEMENTS SUR MANNEQUIN (NkMannequin, NkGarment) : temoins (h1)-(h7) ===");
 	TestRoles();
-	Body body;
+	NkPhysicsBody body;
 	body.Build(true);
 	TestCapsules(body);
 	TestInside();

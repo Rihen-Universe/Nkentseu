@@ -478,18 +478,18 @@ namespace nkentseu {
 
 				/**
 				 * @brief (23/12/2026) Voir NkWheel::hostSlipPeakRad : picRad = 0 éteint le pneu à
-				 *        courbe (le chemin d'avant au bit) ; palier et forceAuPic dans ]0, 1].
+				 *        courbe (le chemin d'avant au bit) ; palier et peakForce dans ]0, 1].
 				 * @param i Indice de la roue ; hors de WheelCount(), rien n'est posé.
 				 * @param picRad Angle de glissement du pic, en radians ; 0 éteint la courbe.
-				 * @param palier Part de la force gardée au-delà du pic, dans ]0, 1].
-				 * @param forceAuPic Facteur sur la force au pic, dans ]0, 1].
+				 * @param plateau Part de la force gardée au-delà du pic, dans ]0, 1].
+				 * @param peakForce Facteur sur la force au pic, dans ]0, 1].
 				 */
-				void SetWheelTyreCurve(uint32 i, float32 picRad, float32 palier, float32 forceAuPic = 1.f) noexcept {
+				void SetWheelTyreCurve(uint32 i, float32 picRad, float32 plateau, float32 peakForce = 1.f) noexcept {
 					if (i < WheelCount()) {
 						NkWheel &w = mWheels[(NkVector<NkWheel>::SizeType)i];
 						w.hostSlipPeakRad = picRad;
-						w.hostSlipPlateau = palier;
-						w.hostSlipPeakForce = forceAuPic;
+						w.hostSlipPlateau = plateau;
+						w.hostSlipPeakForce = peakForce;
 					}
 				}
 

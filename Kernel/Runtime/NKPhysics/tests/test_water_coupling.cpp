@@ -248,7 +248,7 @@ namespace {
 	// UNE COUPE le long de z = 0 : deux profils superposes, AVANT (sans corps) et
 	// APRES (avec). C'est la forme la plus lisible du « ca creuse » : une vue de
 	// dessus montre une tache, une coupe montre un CREUX.
-	void ImageProfil(const char *name, const NkWaterParams &swell, const NkWaterDisturbance *field, float32 t,
+	void ProfileImage(const char *name, const NkWaterParams &swell, const NkWaterDisturbance *field, float32 t,
 					 float32 extent, float32 scale) {
 		if (gImageDir == nullptr)
 			return;
@@ -354,14 +354,14 @@ namespace {
 	// contacts et le sommeil dans une mesure qui ne porte que sur UNE force. La
 	// porte `NkRigidBody::ApplyForce` existe et elle est nommee dans
 	// `NkBuoyancy.h` ; ce banc mesure la FORCE, pas le cablage.
-	struct Float {
+	struct NkFloat {
 			NkVec3f position = {0.f, 0.f, 0.f};
 			NkVec3f velocity = {0.f, 0.f, 0.f};
 			float32 radius = 0.5f;
 			float32 mass = 1.f;
 	};
 
-	void FloatStep(Float &f, const NkBuoyancyParams &bp, const NkWaterParams &swell, const NkWaterDisturbance *field,
+	void FloatStep(NkFloat &f, const NkBuoyancyParams &bp, const NkWaterParams &swell, const NkWaterDisturbance *field,
 				   float32 t, float32 dt, uint32 exclude = 0u) {
 		const NkBuoyancyResult r =
 			NkBuoyancySphere(bp, swell, f.position, f.radius, f.velocity, t, field, 0.f, exclude);
@@ -425,7 +425,7 @@ namespace {
 
 		// ── (f1) UN CORPS MOINS DENSE REMONTE ET SE STABILISE ────────────────
 		{
-			Float f;
+			NkFloat f;
 			f.radius = radius;
 			f.mass = mass;
 			f.position = {0.f, 2.f, 0.f}; // lache 2 m au-dessus : il doit TOMBER puis remonter
@@ -456,7 +456,7 @@ namespace {
 			ECHECK(!hasEquilibrium, "(f1n-a) plus dense que l'eau : la recherche d'equilibre REFUSE au lieu d'en "
 									"inventer un");
 
-			Float f;
+			NkFloat f;
 			f.radius = radius;
 			f.mass = heavyMass;
 			f.position = {0.f, 0.f, 0.f};
@@ -510,7 +510,7 @@ namespace {
 						 (double)amplitude, (double)length, (double)waveSpeed, (double)omega, (double)period,
 						 (double)rr, (double)boundLinear, (double)bound);
 
-			Float f;
+			NkFloat f;
 			f.radius = radius;
 			f.mass = mass;
 			f.position = {0.f, yEq, 0.f};
@@ -566,7 +566,7 @@ namespace {
 			// est BIT-EXACTE, la reponse du corps ne peut pas l'etre (la force nette
 			// a l'equilibre n'est pas exactement zero en flottant). On le dit au
 			// lieu de faire semblant.
-			Float g;
+			NkFloat g;
 			g.radius = radius;
 			g.mass = mass;
 			g.position = {0.f, yEq, 0.f};
@@ -614,7 +614,7 @@ namespace {
 			NkWaterDisturbance field;
 			field.Reserve(8u);
 
-			Float f;
+			NkFloat f;
 			f.radius = radius;
 			f.mass = mass;
 			f.position = {0.f, yEq, 0.f};
@@ -624,7 +624,7 @@ namespace {
 				FloatStep(f, bp, calm, &field, t, dt, /*exclure*/ 1u);
 				t += dt;
 			}
-			Float g;
+			NkFloat g;
 			g.radius = radius;
 			g.mass = mass;
 			g.position = {0.f, yEq, 0.f};
@@ -731,7 +731,7 @@ namespace {
 			const float32 sample = NkFabs(aCenter);
 			TopImage("eau_01_calme_sans_corps.bmp", calm, nullptr, 0.f, 8.f, sample);
 			TopImage("eau_02_calme_corps_pose.bmp", calm, &field, 0.f, 8.f, sample);
-			ImageProfil("eau_06_profil_avant_apres.bmp", calm, &field, 0.f, 8.f, sample);
+			ProfileImage("eau_06_profil_avant_apres.bmp", calm, &field, 0.f, 8.f, sample);
 		}
 
 		// ── (p1n) LE NEGATIF CAPITAL : SANS CORPS, AU BIT ────────────────────

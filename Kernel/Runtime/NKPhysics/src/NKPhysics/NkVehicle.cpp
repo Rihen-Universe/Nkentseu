@@ -41,13 +41,13 @@ namespace nkentseu {
 
 			// Une roue TENUE pendant ce sous-pas (25/11/2026) : ce que relisent les passes
 			// de retenue de StepFixed (bloc d.). Impulsions cumulées de ce sous-pas.
-			struct WheelHold {
+			struct NkWheelHold {
 					NkVec3f r{}, lat{}, fwd{};
-					float32 mLat = 0.f, mLong = 0.f, Jlat = 0.f, Jlong = 0.f;
+					float32 Lat = 0.f, Long = 0.f, Jlat = 0.f, Jlong = 0.f;
 					float32 Jengine = 0.f, budget = 0.f, Jmax = 0.f;
 			};
 
-			constexpr uint32 kTenuesMax = 16u; // au-delà, une roue garde la seule première passe
+			constexpr uint32 kMaxHeldWheels = 16u; // au-delà, une roue garde la seule première passe
 			constexpr uint32 kHoldPasses = 8u; // passes de Gauss-Seidel sur les roues tenues
 
 			// ── LA CHAUSSÉE SOUS UNE ROUE (16/11/2026) — voir NkRoadSurface.h ──────
@@ -377,8 +377,8 @@ namespace nkentseu {
 			// vitesse de fin de pas qu'ils donneront (`staticFrictionForces`, NkVehicle.h).
 			const NkVec3f aForces = b->force * b->invMass;				  // m/s², hors gravité
 			const NkVec3f alphaForces = NkInvInertiaApply(*b, b->torque); // rad/s²
-			WheelHold tenues[kTenuesMax];								  // les roues tenues (d., plus bas)
-			uint32 nTenues = 0;
+			NkWheelHold heldWheels[kMaxHeldWheels];								  // les roues tenues (d., plus bas)
+			uint32 heldCount = 0;
 			for (uint32 k = 0; k < WheelCount(); ++k) {
 				const uint32 i = aUpsideDown ? (WheelCount() - 1u - k) : k;
 				NkWheel &w = mWheels[(NkVector<NkWheel>::SizeType)i];
@@ -420,9 +420,9 @@ namespace nkentseu {
 					// l'hôte). Taux 1 (défaut) : branche non prise, le freinage d'avant au bit.
 					// Première version : NkVehicleTuning::brakeUnsteeredRatio sur les roues
 					// non directrices (retiré du Tuning : sa taille est gardée, voir NkVehicle.h).
-					const float32 tauxFrein = w.hostBrake;
-					if (tauxFrein > 0.f && tauxFrein < 1.f)
-						Jresist += mBrake * mTuning.brakeForce * tauxFrein * h;
+					const float32 brakeRatio = w.hostBrake;
+					if (brakeRatio > 0.f && brakeRatio < 1.f)
+						Jresist += mBrake * mTuning.brakeForce * brakeRatio * h;
 					else
 						Jresist += mBrake * mTuning.brakeForce * h;
 				}
@@ -503,9 +503,9 @@ namespace nkentseu {
 				// l'hôte) : la roue qui glissait au sous-pas d'avant tient moins. Taux 1
 				// (défaut) : branche non prise, le contact d'avant au bit. Première version :
 				// NkVehicleTuning::slideGripSteered / slideGripUnsteered (retirés du Tuning).
-				const float32 tauxGlisse = w.hostSlideGrip;
-				if (w.sliding && tauxGlisse > 0.f && tauxGlisse < 1.f)
-					muW *= tauxGlisse;
+				const float32 slipRatio = w.hostSlideGrip;
+				if (w.sliding && slipRatio > 0.f && slipRatio < 1.f)
+					muW *= slipRatio;
 				w.grip = muW;
 				const float32 Jmax = muW * Fs * h;
 				// LE PNEU À COURBE (23/12/2026 ; voir NkWheel::hostSlipPeakRad) : la
@@ -513,26 +513,26 @@ namespace nkentseu {
 				// plus celle qui annule le glissement (elle ne le dépasse jamais). Le cercle passe
 				// ensuite, inchangé : le gaz sur une roue motrice lui retire du latéral. Pic 0
 				// (défaut) : branche non prise, le contact d'avant au bit.
-				bool curveLimited = false, auDelaDuPic = false;
-				const float32 picDerive = w.hostSlipPeakRad;
-				if (picDerive > 0.f) {
-					const float32 aDerive = math::NkAtan2(math::NkFabs(vLat), math::NkFabs(vLong)); // [0, pi/2]
-					const float32 x = aDerive / picDerive;
-					float32 palier = w.hostSlipPlateau;
-					if (!(palier > 0.f) || palier > 1.f)
-						palier = 1.f;
-					float32 f = palier;
+				bool curveLimited = false, beyondPeak = false;
+				const float32 peakSlipAngle = w.hostSlipPeakRad;
+				if (peakSlipAngle > 0.f) {
+					const float32 driftAngle = math::NkAtan2(math::NkFabs(vLat), math::NkFabs(vLong)); // [0, pi/2]
+					const float32 x = driftAngle / peakSlipAngle;
+					float32 plateau = w.hostSlipPlateau;
+					if (!(plateau > 0.f) || plateau > 1.f)
+						plateau = 1.f;
+					float32 f = plateau;
 					if (x <= 1.f)
 						f = x * (2.f - x);
 					else if (x < 2.f)
-						f = 1.f - (1.f - palier) * (x - 1.f);
-					auDelaDuPic = x > 1.f;
-					const float32 forceAuPic = w.hostSlipPeakForce;
-					if (forceAuPic > 0.f && forceAuPic < 1.f)
-						f *= forceAuPic; // en latéral seul : Jmax (le cercle) reste entier
-					const float32 Jcourbe = f * Jmax;
-					if (math::NkFabs(Jlat) > Jcourbe) {
-						Jlat = Jlat > 0.f ? Jcourbe : -Jcourbe;
+						f = 1.f - (1.f - plateau) * (x - 1.f);
+					beyondPeak = x > 1.f;
+					const float32 peakForce = w.hostSlipPeakForce;
+					if (peakForce > 0.f && peakForce < 1.f)
+						f *= peakForce; // en latéral seul : Jmax (le cercle) reste entier
+					const float32 Jcurve = f * Jmax;
+					if (math::NkFabs(Jlat) > Jcurve) {
+						Jlat = Jlat > 0.f ? Jcurve : -Jcurve;
 						curveLimited = true;
 					}
 				}
@@ -540,7 +540,7 @@ namespace nkentseu {
 				const bool slides = Jn > Jmax && Jn > 1e-12f;
 				// Avant (première version, 23/12) : w.sliding = slides; (identique pneu à courbe éteint : les deux
 				// drapeaux restent faux)
-				w.sliding = slides || (curveLimited && auDelaDuPic);
+				w.sliding = slides || (curveLimited && beyondPeak);
 				if (slides) {
 					const float32 s = Jmax / Jn;
 					Jlat *= s;
@@ -576,15 +576,15 @@ namespace nkentseu {
 				// son moteur emporte n'est pas tenue), et la gomme ne glisse pas.
 				// (23/12) une roue que le pneu à courbe laisse dériver n'est pas tenue non plus : les passes
 				// de retenue lui rendraient l'adhérence pleine (faux quand le pneu à courbe est éteint).
-				const bool tenue = boundedHold && !slides && !curveLimited &&
+				const bool held = boundedHold && !slides && !curveLimited &&
 								   math::NkFabs(vLongEnd * mLong + JlongEngine) <= JresistBudget;
-				if (tenue && mTuning.staticFriction && mTuning.staticFrictionForces && nTenues < kTenuesMax) {
-					WheelHold &t = tenues[nTenues++];
+				if (held && mTuning.staticFriction && mTuning.staticFrictionForces && heldCount < kMaxHeldWheels) {
+					NkWheelHold &t = heldWheels[heldCount++];
 					t.r = r;
 					t.lat = lat;
 					t.fwd = wheelFwd;
-					t.mLat = mLat;
-					t.mLong = mLong;
+					t.Lat = mLat;
+					t.Long = mLong;
 					t.Jlat = Jlat;
 					t.Jlong = Jlong;
 					t.Jengine = JlongEngine;
@@ -607,17 +607,17 @@ namespace nkentseu {
 			// reste bornée par sa retenue (frein, roulement, frein moteur) et par son
 			// cercle de friction. Une voiture qui roule n'a aucune roue tenue : pour elle,
 			// rien ne change.
-			if (nTenues > 0u) {
+			if (heldCount > 0u) {
 				const NkVec3f gH = mWorld.Config().gravity * h;
 				for (uint32 pass = 0; pass < kHoldPasses; ++pass)
-					for (uint32 k = 0; k < nTenues; ++k) {
-						WheelHold &t = tenues[k];
+					for (uint32 k = 0; k < heldCount; ++k) {
+						NkWheelHold &t = heldWheels[k];
 						const NkVec3f vEnd = b->linearVelocity + b->angularVelocity.Cross(t.r) + gH +
 											 (aForces + alphaForces.Cross(t.r)) * h;
-						float32 JlongN = t.Jlong - vEnd.Dot(t.fwd) * t.mLong;
+						float32 JlongN = t.Jlong - vEnd.Dot(t.fwd) * t.Long;
 						const float32 Jr = Clamp(JlongN - t.Jengine, -t.budget, t.budget);
 						JlongN = t.Jengine + Jr;
-						float32 JlatN = t.Jlat - vEnd.Dot(t.lat) * t.mLat;
+						float32 JlatN = t.Jlat - vEnd.Dot(t.lat) * t.Lat;
 						const float32 n = math::NkSqrt(JlatN * JlatN + JlongN * JlongN);
 						if (n > t.Jmax && n > 1e-12f) {
 							const float32 s = t.Jmax / n;

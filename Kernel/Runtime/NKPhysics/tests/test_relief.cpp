@@ -86,7 +86,7 @@ namespace {
 	constexpr float64 kPi = 3.14159265358979323846;
 
 	// ── Le champ, et sa surface relue en double (la référence) ────────────────
-	struct Field {
+	struct NkField {
 			NkVector<float32> h; // n × n, ligne j (z) puis colonne i (x)
 			uint32 n = 0;
 			float64 x0 = 0.0, z0 = 0.0, step = 1.0;
@@ -100,7 +100,7 @@ namespace {
 	// Hauteur exacte de la surface triangulée : poids barycentriques du triangle
 	// (P00, P10, P11) si fx >= fz, sinon (P00, P11, P01) — la même surface que le
 	// contact (NkConvexVsHeightfield3D), écrite autrement que le code éprouvé.
-	float64 HD(const Field &c, float64 x, float64 z) {
+	float64 HD(const NkField &c, float64 x, float64 z) {
 		const float64 u = (x - c.x0) / c.step, w = (z - c.z0) / c.step;
 		int32 i = (int32)math::NkFloor(u), j = (int32)math::NkFloor(w);
 		const int32 m = (int32)c.n - 2;
@@ -115,7 +115,7 @@ namespace {
 	}
 
 	// Pente maximale de la surface (norme du gradient, sur tous les triangles).
-	float64 Lipschitz(const Field &c) {
+	float64 Lipschitz(const NkField &c) {
 		float64 l2 = 0.0;
 		for (uint32 j = 0; j + 1u < c.n; ++j)
 			for (uint32 i = 0; i + 1u < c.n; ++i) {
@@ -130,7 +130,7 @@ namespace {
 	}
 
 	// Premier contact du rayon (o, v), t dans [0, maxT] : -1 si aucun.
-	float64 RefRadius(const Field &c, float64 L, const float64 o[3], const float64 v[3], float64 maxT) {
+	float64 RefRadius(const NkField &c, float64 L, const float64 o[3], const float64 v[3], float64 maxT) {
 		float64 ta = 0.0, tb = maxT;
 		const float64 hi = (float64)(c.n - 1u) * c.step;
 		const float64 oo[2] = {o[0] - c.x0, o[2] - c.z0}, vv[2] = {v[0], v[2]};
@@ -212,7 +212,7 @@ namespace {
 		return (a + (b - a) * ux) * (1.0 - uz) + (c + (d - c) * ux) * uz;
 	}
 
-	void LargeMap(Field &c) {
+	void LargeMap(NkField &c) {
 		c.n = 4097u;
 		c.x0 = c.z0 = -2048.0;
 		c.step = 1.0;
@@ -229,7 +229,7 @@ namespace {
 	}
 
 	// Générateur fixe (xorshift 64), sans la bibliothèque standard.
-	struct Random {
+	struct NkPhysicsRandom {
 			nkentseu::uint64 s = 0x9E3779B97F4A7C15ull;
 
 			float64 U() {
@@ -244,13 +244,13 @@ namespace {
 			}
 	};
 
-	struct Radii {
+	struct NkRadii {
 			NkVector<collision::NkRay3D> r;
 			uint32 start[4] = {0u, 0u, 0u, 0u}; // V, O, H, fin
 	};
 
-	void Pull(const Field &c, Radii &R) {
-		Random g;
+	void Pull(const NkField &c, NkRadii &R) {
+		NkPhysicsRandom g;
 		const float64 lo = c.x0 + 100.0, hi = c.x0 + (float64)(c.n - 1u) * c.step - 100.0;
 		auto un = [&](float64 hMin, float64 hMax, float64 pMin, float64 pMax, float32 maxT, bool vertical) {
 			const float64 x = g.U(lo, hi), z = g.U(lo, hi);
@@ -279,14 +279,14 @@ namespace {
 		R.start[3] = (uint32)R.r.Size();
 	}
 
-	struct Balance1 {
+	struct NkBalance1 {
 			uint32 mismatches = 0, touches = 0;
 			float64 errMax = 0.0, errT = 0.0;
 			uint32 worst = 0;
 	};
 
-	Balance1 Compare(const collision::NkWorld &w, const Field &c, float64 L, const Radii &R, uint32 a, uint32 b) {
-		Balance1 bl;
+	NkBalance1 Compare(const collision::NkWorld &w, const NkField &c, float64 L, const NkRadii &R, uint32 a, uint32 b) {
+		NkBalance1 bl;
 		for (uint32 i = a; i < b; ++i) {
 			const collision::NkRay3D &ray = R.r[i];
 			const float64 o[3] = {ray.origin.x, ray.origin.y, ray.origin.z}, v[3] = {ray.dir.x, ray.dir.y, ray.dir.z};
@@ -315,7 +315,7 @@ namespace {
 
 	// Coût moyen d'un rayon (µs), le meilleur de cinq passages (le bruit de la machine
 	// ne peut qu'ajouter du temps).
-	float64 Cost(const collision::NkWorld &w, const Radii &R, uint32 a, uint32 b, uint32 &guard) {
+	float64 Cost(const collision::NkWorld &w, const NkRadii &R, uint32 a, uint32 b, uint32 &guard) {
 		float64 best = 1e30;
 		for (int32 p = 0; p < 5; ++p) {
 			NkChrono ch;
@@ -344,7 +344,7 @@ namespace {
 		return car;
 	}
 
-	void SetField(NkPhysicsWorld &world, const Field &c) {
+	void SetField(NkPhysicsWorld &world, const NkField &c) {
 		world.SetGravity({0.f, -9.81f, 0.f});
 		NkBodyDef ground;
 		ground.type = NkBodyType::NK_BodyType_Static;
@@ -355,19 +355,19 @@ namespace {
 	// ── (R1, R2, R3) la grande carte ──────────────────────────────────────────
 	void TestLargeMap() {
 		Say("-- (R1-R3) carte 4097 x 4097 au pas de 1 m --");
-		static Field c; // 67 Mo : hors de la pile
+		static NkField c; // 67 Mo : hors de la pile
 		LargeMap(c);
 		const float64 L = Lipschitz(c);
-		static Radii R;
+		static NkRadii R;
 		Pull(c, R);
 		collision::NkWorld w;
 		w.AddBody(c.Shape());
 		const char *names[3] = {"verticaux", "obliques", "rasants"};
 
 		// R1 : l'exactitude
-		Balance1 all;
+		NkBalance1 all;
 		for (uint32 f = 0; f < 3u; ++f) {
-			const Balance1 b = Compare(w, c, L, R, R.start[f], R.start[f + 1u]);
+			const NkBalance1 b = Compare(w, c, L, R, R.start[f], R.start[f + 1u]);
 			Say("  R1 %s : %u rayons, %u touchés, %u désaccords, erreur max du point %.4f mm, de t %.4f mm", names[f],
 				R.start[f + 1u] - R.start[f], b.touches, b.mismatches, b.errMax * 1e3, b.errT * 1e3);
 			all.mismatches += b.mismatches;
@@ -398,7 +398,7 @@ namespace {
 		// 50 rayons verticaux seulement : l'ancien chemin parcourt les 16,8 M hauteurs à
 		// CHAQUE rayon (NkComputeAABB3D), 4 000 rayons dureraient des heures en Debug.
 		collision::NkUseLegacyHeightfieldRay(true);
-		const Balance1 old = Compare(w, c, L, R, R.start[0], R.start[0] + 50u);
+		const NkBalance1 old = Compare(w, c, L, R, R.start[0], R.start[0] + 50u);
 		collision::NkRayHit3D h0;
 		collision::NkRay3D high = R.r[0];
 		high.origin.y = 1000.f; // un rayon venu d'au-dessus de la boîte
@@ -440,7 +440,7 @@ namespace {
 	}
 
 	// ── (V1) la pente de 10 % ─────────────────────────────────────────────────
-	struct Slope {
+	struct NkSlope {
 			float64 disp = 0.0, pitch = 0.0, guard = 0.0, disp2 = 0.0;
 			uint32 ground = 0;
 	};
@@ -450,9 +450,9 @@ namespace {
 	// `ancienne` (25/11) : la retenue d'avant le 25/11, qui n'anticipe que
 	// la gravité (`staticFrictionForces = false`). `travers` : la pente monte vers +x, la
 	// voiture la prend EN TRAVERS (champ seulement).
-	Slope RollSlope(bool brake, bool box = false, int32 subStep = 1, bool old = false, bool across = false) {
-		Slope p;
-		static Field c;
+	NkSlope RollSlope(bool brake, bool box = false, int32 subStep = 1, bool old = false, bool across = false) {
+		NkSlope p;
+		static NkField c;
 		c.n = 129u;
 		c.x0 = c.z0 = -64.0;
 		c.step = 1.0;
@@ -520,7 +520,7 @@ namespace {
 	void TestSlope() {
 		Say("-- (V1) pente de 10 %%, frein serré --");
 		const float64 target = math::NkAtan2(0.1, 1.0) * 180.0 / kPi;
-		const Slope p = RollSlope(true);
+		const NkSlope p = RollSlope(true);
 		Say("  V1 déplacement de t = 2 s à 12 s : %.3f mm ; tangage %.3f° (attendu %.3f°) ; roues au sol %u/4 ; "
 			"centre %.3f m au-dessus du sol",
 			p.disp * 1e3, p.pitch, target, p.ground, p.guard);
@@ -532,14 +532,14 @@ namespace {
 		// retenue glisse toujours de ~112 mm (>= 100 mm).
 		Check(p.disp <= 0.001, "V1b garée sur 10 % : déplacement <= 1 mm en 10 s (champ)");
 		{
-			const Slope bt1 = RollSlope(true, true);
+			const NkSlope bt1 = RollSlope(true, true);
 			Say("  V1b la même pente en boîte : déplacement %.4f mm", bt1.disp * 1e3);
 			Check(bt1.disp <= 0.001, "V1b garée sur 10 % : déplacement <= 1 mm en 10 s (boîte)");
-			const Slope pa = RollSlope(true, false, 1, true);
+			const NkSlope pa = RollSlope(true, false, 1, true);
 			Say("  V1b contre-épreuve, l'ancienne retenue (gravité seule) : déplacement %.3f mm", pa.disp * 1e3);
 			Check(pa.disp >= 0.1, "V1b contre-épreuve : l'ancienne retenue glisse toujours (>= 100 mm)");
-			const Slope pt = RollSlope(true, false, 1, false, true);
-			const Slope pta = RollSlope(true, false, 1, true, true);
+			const NkSlope pt = RollSlope(true, false, 1, false, true);
+			const NkSlope pta = RollSlope(true, false, 1, true, true);
 			Say("  V1b information, garée EN TRAVERS de la pente : déplacement %.3f mm (ancienne retenue : %.3f mm)",
 				pt.disp * 1e3, pta.disp * 1e3);
 			Say("  V1b diagnostic, seconde moitié (7 à 12 s) : dans la pente %.4f mm, en boîte %.4f mm, en travers "
@@ -550,7 +550,7 @@ namespace {
 			// <= 1 mm en 10 s ; contre-épreuve, l'ancienne retenue glisse (>= 100 mm).
 			Check(pt.disp <= 0.001, "V1c garée EN TRAVERS de 10 % : déplacement <= 1 mm en 10 s");
 			Check(pta.disp >= 0.1, "V1c contre-épreuve : en travers, l'ancienne retenue glisse (>= 100 mm)");
-			const Slope p4b = RollSlope(true, false, 4);
+			const NkSlope p4b = RollSlope(true, false, 4);
 			Say("  V1b information, 4 sous-pas : déplacement %.4f mm", p4b.disp * 1e3);
 		}
 		Check(Ab(p.pitch - target) <= 1.0, "V1 la caisse est SUR la pente (tangage à ± 1°)");
@@ -562,18 +562,18 @@ namespace {
 		// différence est donc la hauteur de caisse : sur ses roues, son centre est à
 		// ~1,08 m du sol ; sur le ventre, à 0,5 m. Critère : centre >= 0,9 m.
 		Check(p.guard >= 0.9, "V1 la voiture repose sur ses ROUES (centre >= 0,9 m au-dessus du sol)");
-		const Slope free = RollSlope(false);
+		const NkSlope free = RollSlope(false);
 		Say("  V1 information, frein desserré : déplacement %.3f m en 10 s", free.disp);
-		const Slope bt = RollSlope(true, true);
+		const NkSlope bt = RollSlope(true, true);
 		Say("  V1 témoin, la même pente en BOÎTE orientée, frein serré : déplacement %.3f mm, tangage %.3f°",
 			bt.disp * 1e3, bt.pitch);
 		// DIAGNOSTIC (ajouté après la première mesure) : si le fluage vient du solveur
 		// séquentiel des roues, il est en O(h) : quatre sous-pas doivent le diviser par ~4.
-		const Slope p4 = RollSlope(true, false, 4);
+		const NkSlope p4 = RollSlope(true, false, 4);
 		Say("  V1 diagnostic, 4 sous-pas par pas : déplacement %.3f mm (1 sous-pas : %.3f mm)", p4.disp * 1e3,
 			p.disp * 1e3);
 		collision::NkUseLegacyHeightfieldRay(true);
-		const Slope old = RollSlope(true);
+		const NkSlope old = RollSlope(true);
 		collision::NkUseLegacyHeightfieldRay(false);
 		Say("  contre-épreuve (ancien chemin) : tangage %.3f°, déplacement %.3f mm, roues au sol %u/4, centre %.3f m",
 			old.pitch, old.disp * 1e3, old.ground, old.guard);
@@ -583,14 +583,14 @@ namespace {
 	}
 
 	// ── (V2) la colline ───────────────────────────────────────────────────────
-	struct Hill {
+	struct NkHill {
 			float64 gapMax = 0.0, minBelow = 0.0, zEnd = 0.0, guard = 1e30;
 			uint32 inAir = 0, wheelImages = 0, contacts = 0;
 	};
 
-	Hill RollHill() {
-		Hill r;
-		static Field c;
+	NkHill RollHill() {
+		NkHill r;
+		static NkField c;
 		c.n = 241u; // carré : 241 × 241, x de −32,8 à 207,2 (seule la bande x ∈ [−5, 5] sert)
 		c.x0 = -32.8;
 		c.z0 = -120.0;
@@ -665,7 +665,7 @@ namespace {
 
 	void TestHill() {
 		Say("-- (V2) bosse de 3 m montée puis descendue à 8 m/s --");
-		const Hill r = RollHill();
+		const NkHill r = RollHill();
 		const float64 air = r.wheelImages ? (float64)r.inAir / (float64)r.wheelImages : 1.0;
 		Say("  V2 écart max roue au sol %.3f mm ; plus bas sous le sol %.3f mm ; en l'air %.2f %% (%u/%u) ; z final "
 			"%.1f m ; centre de la caisse au plus bas %.3f m au-dessus du sol",
@@ -676,7 +676,7 @@ namespace {
 		Check(ok3, "V2 roues en l'air <= 1 % des images-roues");
 		Check(ok4, "V2 la voiture a passé la bosse (z >= +60 m)");
 		collision::NkUseLegacyHeightfieldRay(true);
-		const Hill a = RollHill();
+		const NkHill a = RollHill();
 		collision::NkUseLegacyHeightfieldRay(false);
 		const float64 airA = a.wheelImages ? (float64)a.inAir / (float64)a.wheelImages : 1.0;
 		Say("  contre-épreuve (ancien chemin) : écart max %.1f mm ; plus bas %.1f mm ; en l'air %.2f %% ; z final %.1f "
@@ -704,10 +704,10 @@ int RunReliefTests(int &pass, int &fail) {
 	gFail = &fail;
 	const char *reportPath = env::GetEnvVar("NK_RELIEF_RAPPORT");
 	NkLogger report("relief_rapport");
-	memory::NkSharedPtr<NkISink> puits(
+	memory::NkSharedPtr<NkISink> wells(
 		new NkFileSink(NkString((reportPath && reportPath[0]) ? reportPath : "logs/test_relief.txt"), true));
-	puits->SetPattern("%v");
-	report.AddSink(puits);
+	wells->SetPattern("%v");
+	report.AddSink(wells);
 	report.SetPattern("%v");
 	gReport = &report;
 	const int f0 = fail;
