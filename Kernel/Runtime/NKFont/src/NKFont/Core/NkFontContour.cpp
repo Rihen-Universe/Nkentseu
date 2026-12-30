@@ -37,7 +37,7 @@ namespace nkentseu {
 			}
 
 			/// Le carre de la plus petite distance (pixels ecran) de chaque texel aux segments vus.
-			struct Distances {
+			struct NkDistances {
 					nkft_float32 *d2 = nullptr;
 					nkft_int32 w = 0, h = 0;
 					nkft_float32 stepX = 1.f, stepY = 1.f; ///< pixels ecran par texel
@@ -151,7 +151,7 @@ namespace nkentseu {
 				d2[i] = VERY_FAR;
 			}
 
-			Distances dist;
+			NkDistances dist;
 			dist.d2 = d2;
 			dist.w = w;
 			dist.h = h;

@@ -1,0 +1,35 @@
+module	kind	old_name	new_name	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+# NKFont : refonte, phase 1 (les noms), 29/12/2026. Appliquée par nk_rename.py --table.
+NKFont	typedef	(anonymous)::Decoder	NkDecoder	Kernel/Runtime/NKFont/tests/TestUtf8Decoding.cpp	
+NKFont	struct	(anonymous)::Fingerprint	NkFingerprint	Kernel/Runtime/NKFont/tests/TestFileReading.cpp	
+NKFont	struct	(anonymous)::Measurement	NkMeasurement	Kernel/Runtime/NKFont/tests/TestAtlasWithoutConfig.cpp	
+NKFont	struct	(anonymous)::Reading	NkReading	Kernel/Runtime/NKFont/tests/TestUtf8Decoding.cpp	
+NKFont	struct	(anonymous)::Rect	NkSdfRect	Kernel/Runtime/NKFont/tests/TestAtlasSdf.cpp	
+NKFont	function	(anonymous)::RectDe	RectOf	Kernel/Runtime/NKFont/tests/TestAtlasSdf.cpp	
+NKFont	struct	(anonymous)::Results	NkResults	Kernel/Runtime/NKFont/tests/TestUtf8Decoding.cpp	
+NKFont	parameter	nkentseu::(anonymous)::FlattenCubic()::flatness_sq	flatnessSq	Kernel/Runtime/NKFont/src/NKFont/NkFontAtlas.cpp	
+NKFont	parameter	nkentseu::(anonymous)::FlattenQuadratic()::flatness_sq	flatnessSq	Kernel/Runtime/NKFont/src/NKFont/NkFontAtlas.cpp	
+NKFont	local	nkentseu::NkFont::GetGlyphOutlinePoints()::flatness_sq	flatnessSq	Kernel/Runtime/NKFont/src/NKFont/NkFontAtlas.cpp	
+NKFont	struct	nkentseu::nkfont::(anonymous)::ActiveEdge	NkActiveEdge	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontParser.cpp	
+NKFont	struct	nkentseu::nkfont::(anonymous)::Distances	NkDistances	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontContour.cpp	
+NKFont	struct	nkentseu::nkfont::(anonymous)::Edge	NkOutlineEdge	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontParser.cpp	
+NKFont	struct	nkentseu::nkfont::(anonymous)::Index	NkCffIndex	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontCff.cpp	
+NKFont	struct	nkentseu::nkfont::(anonymous)::Interp	NkCffInterp	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontCff.cpp	
+NKFont	struct	nkentseu::nkfont::(anonymous)::PrivateDict	NkPrivateDict	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontCff.cpp	
+NKFont	parameter	nkentseu::nkfont::NkDoRasterize()::off_x	offX	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontRasterizer.cpp	
+NKFont	parameter	nkentseu::nkfont::NkDoRasterize()::off_y	offY	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontRasterizer.cpp	
+NKFont	parameter	nkentseu::nkfont::NkFillActiveEdgesNew()::scanline_fill	scanlineFill	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontRasterizer.cpp	
+NKFont	parameter	nkentseu::nkfont::NkFillActiveEdgesNew()::y_top	yTop	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontRasterizer.cpp	
+NKFont	parameter	nkentseu::nkfont::NkFlattenCubic()::objspace_flatness_sq	objspaceFlatnessSq	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontRasterizer.cpp	
+NKFont	parameter	nkentseu::nkfont::NkFlattenQuad()::objspace_flatness_sq	objspaceFlatnessSq	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontRasterizer.cpp	
+NKFont	field	nkentseu::nkfont::NkFontFaceInfo::name_	nameOffset	Kernel/Runtime/NKFont	
+NKFont	parameter	nkentseu::nkfont::NkSizedTrapArea()::bot_w	botW	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontRasterizer.cpp	
+NKFont	parameter	nkentseu::nkfont::NkSizedTrapArea()::top_w	topW	Kernel/Runtime/NKFont/src/NKFont/Core/NkFontRasterizer.cpp	
+NKFont	field	nkentseu::NkFont::m_FaceInfo	FaceInfo	Kernel/Runtime/NKFont	
+NKFont	field	nkentseu::NkFont::m_FaceInfo	FaceInfo	Applications/NKUIDesign/src/NKUIDesign/ExportSVG.h	
+NKFont	variable	nkentseu::NkFontDetector::sDefaultTestCodepoints	mDefaultTestCodepoints	Kernel/Runtime/NKFont	
+NKFont	variable	nkentseu::NkFontDetector::sDefaultTestCount	mDefaultTestCount	Kernel/Runtime/NKFont	
+# Gardés : NkTestsCompositeGlyphs()::Case, GenerateGlyphMesh3DInternal()::ContourGroup/ContourInfo, NkReadStems()::Edge : types locaux à une fonction (§ 11.25).
+# À la main (Edit) : macro nkft_fopen -> NKFT_FOPEN (NkFontDetect.cpp), refusée par l'outil.
+# À la main (Edit) : l'ancienne version gardée en commentaire à la fin de NkFontRasterizer.cpp reprend ses noms d'origine (la passe des commentaires l'avait renommée à moitié).

@@ -163,7 +163,7 @@ namespace nkentseu {
 				/** @brief Position de la table OS/2. */
 				nkft_uint32 os2 = 0;
 				/** @brief Position de la table name. */
-				nkft_uint32 name_ = 0;
+				nkft_uint32 nameOffset = 0;
 				/** @brief Position de la table CFF d'un OpenType à contours PostScript. */
 				nkft_uint32 cff = 0;
 

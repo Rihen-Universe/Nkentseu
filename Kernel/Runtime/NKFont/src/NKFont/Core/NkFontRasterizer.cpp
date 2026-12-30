@@ -38,12 +38,12 @@
  *
  *          Contribution d'une arête à une scanline :
  *            La fonction NkFillActiveEdgesNew() calcule exactement quels pixels
- *            sont touchés par le trapèze formé par l'arête entre y_top et y_bottom.
+ *            sont touchés par le trapèze formé par l'arête entre yTop et y_bottom.
  *            Elle écrit dans scanline[x] la contribution "locale" et dans
  *            scanline2[x+1] le déversement "fill" (tout ce qui est à droite).
  *
  *          PROPRIÉTÉ CLÉ :
- *            sum(scanline[0..W-1] + scanline_fill déversement) = 0 pour un contour fermé.
+ *            sum(scanline[0..W-1] + scanlineFill déversement) = 0 pour un contour fermé.
  *            Cela garantit que l'accumulateur revient à 0 → aucun artefact dans les zones vides.
  * @author TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
  * @copyright (c) 2022-2026 TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech. Tous droits réservés.
@@ -208,7 +208,7 @@ namespace nkentseu {
 		// ============================================================
 
 		static void NkFlattenQuad(nkft_float32 x0, nkft_float32 y0, nkft_float32 x1, nkft_float32 y1, nkft_float32 x2,
-								  nkft_float32 y2, nkft_float32 objspace_flatness_sq, nkft_int32 n) {
+								  nkft_float32 y2, nkft_float32 objspaceFlatnessSq, nkft_int32 n) {
 			// Calcul du milieu de la courbe vs la corde
 			nkft_float32 mx = (x0 + 2 * x1 + x2) / 4;
 			nkft_float32 my = (y0 + 2 * y1 + y2) / 4;
@@ -222,7 +222,7 @@ namespace nkentseu {
 			}
 
 			// Si l'écart dépasse la tolérance, subdiviser
-			if (dx * dx + dy * dy > objspace_flatness_sq) {
+			if (dx * dx + dy * dy > objspaceFlatnessSq) {
 				nkft_float32 m01x = (x0 + x1) * 0.5f;
 				nkft_float32 m01y = (y0 + y1) * 0.5f;
 				nkft_float32 m12x = (x1 + x2) * 0.5f;
@@ -230,8 +230,8 @@ namespace nkentseu {
 				nkft_float32 mmx = (m01x + m12x) * 0.5f;
 				nkft_float32 mmy = (m01y + m12y) * 0.5f;
 
-				NkFlattenQuad(x0, y0, m01x, m01y, mmx, mmy, objspace_flatness_sq, n + 1);
-				NkFlattenQuad(mmx, mmy, m12x, m12y, x2, y2, objspace_flatness_sq, n + 1);
+				NkFlattenQuad(x0, y0, m01x, m01y, mmx, mmy, objspaceFlatnessSq, n + 1);
+				NkFlattenQuad(mmx, mmy, m12x, m12y, x2, y2, objspaceFlatnessSq, n + 1);
 			} else {
 				NkPushEdge(x0, y0, x2, y2, 1);
 			}
@@ -242,7 +242,7 @@ namespace nkentseu {
 		// ============================================================
 
 		static void NkFlattenCubic(nkft_float32 x0, nkft_float32 y0, nkft_float32 x1, nkft_float32 y1, nkft_float32 x2,
-								   nkft_float32 y2, nkft_float32 x3, nkft_float32 y3, nkft_float32 objspace_flatness_sq,
+								   nkft_float32 y2, nkft_float32 x3, nkft_float32 y3, nkft_float32 objspaceFlatnessSq,
 								   nkft_int32 n) {
 			nkft_float32 dx0 = x1 - x0;
 			nkft_float32 dy0 = y1 - y0;
@@ -263,7 +263,7 @@ namespace nkentseu {
 				return;
 			}
 
-			if (flat_sq > objspace_flatness_sq) {
+			if (flat_sq > objspaceFlatnessSq) {
 				nkft_float32 x01 = (x0 + x1) * 0.5f;
 				nkft_float32 y01 = (y0 + y1) * 0.5f;
 				nkft_float32 x12 = (x1 + x2) * 0.5f;
@@ -277,8 +277,8 @@ namespace nkentseu {
 				nkft_float32 mx = (xa + xb) * 0.5f;
 				nkft_float32 my = (ya + yb) * 0.5f;
 
-				NkFlattenCubic(x0, y0, x01, y01, xa, ya, mx, my, objspace_flatness_sq, n + 1);
-				NkFlattenCubic(mx, my, xb, yb, x23, y23, x3, y3, objspace_flatness_sq, n + 1);
+				NkFlattenCubic(x0, y0, x01, y01, xa, ya, mx, my, objspaceFlatnessSq, n + 1);
+				NkFlattenCubic(mx, my, xb, yb, x23, y23, x3, y3, objspaceFlatnessSq, n + 1);
 			} else {
 				NkPushEdge(x0, y0, x3, y3, 1);
 			}
@@ -408,8 +408,8 @@ namespace nkentseu {
 		// FONCTIONS DE CALCUL D'AIRES (TRAPÈZES / TRIANGLES)
 		// ============================================================
 
-		static inline nkft_float32 NkSizedTrapArea(nkft_float32 height, nkft_float32 top_w, nkft_float32 bot_w) {
-			return (top_w + bot_w) / 2.f * height;
+		static inline nkft_float32 NkSizedTrapArea(nkft_float32 height, nkft_float32 topW, nkft_float32 botW) {
+			return (topW + botW) / 2.f * height;
 		}
 
 		static inline nkft_float32 NkPosTrapArea(nkft_float32 height, nkft_float32 tx0, nkft_float32 tx1,
@@ -427,12 +427,12 @@ namespace nkentseu {
 		// Pour chaque arête active, calcule sa contribution à la scanline Y.
 		// Utilise DEUX buffers :
 		//   scanline[x]       += contribution locale (aire dans le pixel x)
-		//   scanline_fill[x]  += hauteur de l'arête au-dessus (déversement vers droite)
+		//   scanlineFill[x]  += hauteur de l'arête au-dessus (déversement vers droite)
 		// ============================================================
 
-		static void NkFillActiveEdgesNew(nkft_float32 *scanline, nkft_float32 *scanline_fill, nkft_int32 len,
-										 NkRActive *e, nkft_float32 y_top) {
-			nkft_float32 y_bottom = y_top + 1.f;
+		static void NkFillActiveEdgesNew(nkft_float32 *scanline, nkft_float32 *scanlineFill, nkft_int32 len,
+										 NkRActive *e, nkft_float32 yTop) {
+			nkft_float32 y_bottom = yTop + 1.f;
 
 			while (e) {
 				if (e->fdx == 0.f) {
@@ -440,10 +440,10 @@ namespace nkentseu {
 					nkft_float32 x0 = e->fx;
 					if (x0 < len) {
 						if (x0 >= 0.f) {
-							NkHandleClippedEdge(scanline, (nkft_int32)x0, e, x0, y_top, x0, y_bottom);
-							NkHandleClippedEdge(scanline_fill - 1, (nkft_int32)x0 + 1, e, x0, y_top, x0, y_bottom);
+							NkHandleClippedEdge(scanline, (nkft_int32)x0, e, x0, yTop, x0, y_bottom);
+							NkHandleClippedEdge(scanlineFill - 1, (nkft_int32)x0 + 1, e, x0, yTop, x0, y_bottom);
 						} else {
-							NkHandleClippedEdge(scanline_fill - 1, 0, e, x0, y_top, x0, y_bottom);
+							NkHandleClippedEdge(scanlineFill - 1, 0, e, x0, yTop, x0, y_bottom);
 						}
 					}
 				} else {
@@ -457,16 +457,16 @@ namespace nkentseu {
 					nkft_float32 sy1;
 					nkft_float32 dy = e->fdy;
 
-					if (e->sy > y_top) {
-						x_top = x0 + dx * (e->sy - y_top);
+					if (e->sy > yTop) {
+						x_top = x0 + dx * (e->sy - yTop);
 						sy0 = e->sy;
 					} else {
 						x_top = x0;
-						sy0 = y_top;
+						sy0 = yTop;
 					}
 
 					if (e->ey < y_bottom) {
-						x_bottom = x0 + dx * (e->ey - y_top);
+						x_bottom = x0 + dx * (e->ey - yTop);
 						sy1 = e->ey;
 					} else {
 						x_bottom = xb;
@@ -481,7 +481,7 @@ namespace nkentseu {
 							nkft_int32 x = (nkft_int32)x_top;
 							height = (sy1 - sy0) * e->direction;
 							scanline[x] += NkPosTrapArea(height, x_top, x + 1.f, x_bottom, x + 1.f);
-							scanline_fill[x] += height;
+							scanlineFill[x] += height;
 						} else {
 							// Traverse plusieurs pixels en X
 							nkft_int32 x;
@@ -496,8 +496,8 @@ namespace nkentseu {
 							if (x_top > x_bottom) {
 								// Inverser pour aller de gauche à droite
 								nkft_float32 t;
-								sy0 = y_bottom - (sy0 - y_top);
-								sy1 = y_bottom - (sy1 - y_top);
+								sy0 = y_bottom - (sy0 - yTop);
+								sy1 = y_bottom - (sy1 - yTop);
 								t = sy0;
 								sy0 = sy1;
 								sy1 = t;
@@ -515,10 +515,10 @@ namespace nkentseu {
 							x2 = (nkft_int32)x_bottom;
 
 							// Intersection avec la colonne x1+1
-							y_crossing = y_top + dy * (x1 + 1 - x0);
+							y_crossing = yTop + dy * (x1 + 1 - x0);
 
 							// Intersection avec la colonne x2
-							y_final = y_top + dy * (x2 - x0);
+							y_final = yTop + dy * (x2 - x0);
 
 							if (y_crossing > y_bottom) {
 								y_crossing = y_bottom;
@@ -541,18 +541,18 @@ namespace nkentseu {
 
 							scanline[x2] += area + sign * NkPosTrapArea(sy1 - y_final, (nkft_float32)x2, x2 + 1.f,
 																		x_bottom, x2 + 1.f);
-							scanline_fill[x2] += sign * (sy1 - sy0);
+							scanlineFill[x2] += sign * (sy1 - sy0);
 						}
 					} else {
 						// Chement lent : clipping par force brute (arête sort du bitmap)
 						for (nkft_int32 x = 0; x < len; ++x) {
-							nkft_float32 y0_ = y_top;
+							nkft_float32 y0_ = yTop;
 							nkft_float32 x1_ = (nkft_float32)x;
 							nkft_float32 x2_ = (nkft_float32)(x + 1);
 							nkft_float32 x3_ = xb;
 							nkft_float32 y3_ = y_bottom;
-							nkft_float32 y1_ = (x - x0) / dx + y_top;
-							nkft_float32 y2_ = (x + 1 - x0) / dx + y_top;
+							nkft_float32 y1_ = (x - x0) / dx + yTop;
+							nkft_float32 y2_ = (x + 1 - x0) / dx + yTop;
 
 							if (x0 < x1_ && x3_ > x2_) {
 								NkHandleClippedEdge(scanline, x, e, x0, y0_, x1_, y1_);
@@ -589,8 +589,8 @@ namespace nkentseu {
 		// RASTÉRISATION PRINCIPALE (PARCOURS DES SCANLINES)
 		// ============================================================
 
-		static void NkDoRasterize(nkft_uint8 *out, nkft_int32 W, nkft_int32 H, nkft_int32 stride, nkft_int32 off_x,
-								  nkft_int32 off_y) {
+		static void NkDoRasterize(nkft_uint8 *out, nkft_int32 W, nkft_int32 H, nkft_int32 stride, nkft_int32 offX,
+								  nkft_int32 offY) {
 			NkPoolReset();
 
 			NkRActive *active = nullptr;
@@ -598,11 +598,11 @@ namespace nkentseu {
 			nkft_int32 ei = 0; // index dans sREdges[]
 
 			// Sentinelle : la dernière arête du tableau
-			sREdges[sRNum].y0 = (nkft_float32)(off_y + H) + 1.f;
+			sREdges[sRNum].y0 = (nkft_float32)(offY + H) + 1.f;
 
 			while (j < H) {
-				nkft_float32 scan_y_top = (nkft_float32)(off_y + j) + 0.0f;
-				nkft_float32 scan_y_bottom = (nkft_float32)(off_y + j) + 1.0f;
+				nkft_float32 scan_y_top = (nkft_float32)(offY + j) + 0.0f;
+				nkft_float32 scan_y_bottom = (nkft_float32)(offY + j) + 1.0f;
 
 				// Nettoyage des deux buffers de scanline
 				memset(sScanline, 0, (nkft_size)W * sizeof(nkft_float32));
@@ -633,13 +633,13 @@ namespace nkentseu {
 
 							// fx = position X au TOP de la scanline (scan_y_top)
 							z->fx = sREdges[ei].x0 + dxdy * (scan_y_top - sREdges[ei].y0);
-							z->fx -= (nkft_float32)off_x; // décalage bitmap
+							z->fx -= (nkft_float32)offX; // décalage bitmap
 							z->direction = sREdges[ei].invert ? 1.f : -1.f;
 							z->sy = sREdges[ei].y0;
 							z->ey = sREdges[ei].y1;
 
 							// Sécurité flottante : garantir ey >= scan_y_top
-							if (j == 0 && off_y != 0 && z->ey < scan_y_top) {
+							if (j == 0 && offY != 0 && z->ey < scan_y_top) {
 								z->ey = scan_y_top;
 							}
 

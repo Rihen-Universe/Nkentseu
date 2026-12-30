@@ -536,7 +536,7 @@ namespace nkentseu {
 			info->kern = GetTable("kern");
 			info->gpos = GetTable("GPOS");
 			info->os2 = GetTable("OS/2");
-			info->name_ = GetTable("name");
+			info->nameOffset = GetTable("name");
 			info->glyf = GetTable("glyf");
 			info->loca = GetTable("loca");
 			info->cff = GetTable("CFF ");
@@ -1227,13 +1227,13 @@ namespace nkentseu {
 
 		namespace {
 
-			struct ActiveEdge {
+			struct NkActiveEdge {
 					nkft_float32 x, dx, ey;
 					nkft_int32 dir;
 					nkft_int32 next; // -1 = end of list, -2 = free slot
 			};
 
-			struct Edge {
+			struct NkOutlineEdge {
 					nkft_float32 x0, y0, x1, y1;
 					nkft_int32 dir;
 			};
@@ -1244,9 +1244,9 @@ namespace nkentseu {
 
 			static nkft_float32 gCovBuf[COV_WIDTH];
 
-			static void FlattenQuad(Edge *edges, nkft_uint32 &n, nkft_float32 x0, nkft_float32 y0, nkft_float32 x1,
-									nkft_float32 y1, nkft_float32 x2, nkft_float32 y2, nkft_float32 thr = 0.35f,
-									nkft_uint32 d = 0) {
+			static void FlattenQuad(NkOutlineEdge *edges, nkft_uint32 &n, nkft_float32 x0, nkft_float32 y0,
+									nkft_float32 x1, nkft_float32 y1, nkft_float32 x2, nkft_float32 y2,
+									nkft_float32 thr = 0.35f, nkft_uint32 d = 0) {
 				if (n >= MAX_EDGES)
 					return;
 
@@ -1258,7 +1258,7 @@ namespace nkentseu {
 				if ((dx * dx + dy * dy) < (thr * thr) || d > 8) {
 					if (y0 == y2)
 						return;
-					Edge &e = edges[n++];
+					NkOutlineEdge &e = edges[n++];
 					if (y0 < y2) {
 						e.x0 = x0;
 						e.y0 = y0;
@@ -1284,12 +1284,12 @@ namespace nkentseu {
 				}
 			}
 
-			static void FlattenCubic(Edge *edges, nkft_uint32 &n, nkft_float32 x0, nkft_float32 y0, nkft_float32 x1,
-									 nkft_float32 y1, nkft_float32 x2, nkft_float32 y2, nkft_float32 x3,
-									 nkft_float32 y3, nkft_uint32 d = 0) {
+			static void FlattenCubic(NkOutlineEdge *edges, nkft_uint32 &n, nkft_float32 x0, nkft_float32 y0,
+									 nkft_float32 x1, nkft_float32 y1, nkft_float32 x2, nkft_float32 y2,
+									 nkft_float32 x3, nkft_float32 y3, nkft_uint32 d = 0) {
 				if (d >= 6 || n >= MAX_EDGES) {
 					if (y0 != y3) {
-						Edge &e = edges[n++];
+						NkOutlineEdge &e = edges[n++];
 						if (y0 < y3) {
 							e.x0 = x0;
 							e.y0 = y0;
@@ -1377,9 +1377,9 @@ namespace nkentseu {
 			//     }
 			// }
 
-			static void SortEdges(Edge *e, nkft_uint32 n) {
+			static void SortEdges(NkOutlineEdge *e, nkft_uint32 n) {
 				for (nkft_uint32 i = 1; i < n; ++i) {
-					Edge t = e[i];
+					NkOutlineEdge t = e[i];
 					nkft_int32 j = (nkft_int32)i - 1;
 					while (j >= 0 && e[j].y0 > t.y0) {
 						e[j + 1] = e[j];
@@ -1426,7 +1426,7 @@ namespace nkentseu {
 			// static void Rasterize(nkft_uint8* output, nkft_int32 outW, nkft_int32 outH,
 			//                     nkft_int32 outStride, Edge* edges, nkft_uint32 numEdges) {
 			//     // CORRECTION #R2 : réinitialisation du pool à chaque appel
-			//     static ActiveEdge active[MAX_ACTIVE];
+			//     static NkActiveEdge active[MAX_ACTIVE];
 			//     for (nkft_uint32 i = 0; i < MAX_ACTIVE; ++i) active[i].next = -2;
 
 			//     nkft_int32  head    = -1;
@@ -1465,7 +1465,7 @@ namespace nkentseu {
 			//         {
 			//             nkft_int32 prev = -1, cur = head;
 			//             while (cur >= 0) {
-			//                 ActiveEdge& ae = active[cur];
+			//                 NkActiveEdge& ae = active[cur];
 			//                 nkft_int32 nxt = ae.next;
 
 			//                 if (ae.ey <= (nkft_float32)(y + 1)) {
@@ -1595,11 +1595,11 @@ namespace nkentseu {
 		}
 
 		bool GetFontName(const NkFontFaceInfo *info, nkft_int32 nameID, char *outBuf, nkft_int32 outBufLen) {
-			if (!info || !outBuf || outBufLen <= 0 || !info->name_)
+			if (!info || !outBuf || outBufLen <= 0 || !info->nameOffset)
 				return false;
 
 			const nkft_uint8 *d = info->data.data;
-			nkft_uint32 base = info->name_;
+			nkft_uint32 base = info->nameOffset;
 			if (!info->data.IsValid(base + 6, 0))
 				return false;
 

@@ -138,12 +138,12 @@ namespace nkentseu {
 
 		// ── Fonctions d'aplatissement pour les courbes (utilisées par GetGlyphOutline) ──
 
-		static void FlattenQuadratic(const NkVec2f &p0, const NkVec2f &p1, const NkVec2f &p2, float flatness_sq,
+		static void FlattenQuadratic(const NkVec2f &p0, const NkVec2f &p1, const NkVec2f &p2, float flatnessSq,
 									 int depth, NkVector<NkVec2f> &outPoints) {
 			NkVec2f mx = {(p0.x + 2 * p1.x + p2.x) / 4, (p0.y + 2 * p1.y + p2.y) / 4};
 			NkVec2f mid = {(p0.x + p2.x) / 2, (p0.y + p2.y) / 2};
 			NkVec2f d = {mid.x - mx.x, mid.y - mx.y};
-			if (depth > 16 || (d.x * d.x + d.y * d.y) <= flatness_sq) {
+			if (depth > 16 || (d.x * d.x + d.y * d.y) <= flatnessSq) {
 				outPoints.PushBack(p2);
 				return;
 			}
@@ -151,12 +151,12 @@ namespace nkentseu {
 			NkVec2f m01 = {(p0.x + p1.x) / 2, (p0.y + p1.y) / 2};
 			NkVec2f m12 = {(p1.x + p2.x) / 2, (p1.y + p2.y) / 2};
 			NkVec2f mm = {(m01.x + m12.x) / 2, (m01.y + m12.y) / 2};
-			FlattenQuadratic(p0, m01, mm, flatness_sq, depth + 1, outPoints);
-			FlattenQuadratic(mm, m12, p2, flatness_sq, depth + 1, outPoints);
+			FlattenQuadratic(p0, m01, mm, flatnessSq, depth + 1, outPoints);
+			FlattenQuadratic(mm, m12, p2, flatnessSq, depth + 1, outPoints);
 		}
 
 		static void FlattenCubic(const NkVec2f &p0, const NkVec2f &p1, const NkVec2f &p2, const NkVec2f &p3,
-								 float flatness_sq, int depth, NkVector<NkVec2f> &outPoints) {
+								 float flatnessSq, int depth, NkVector<NkVec2f> &outPoints) {
 			NkVec2f d1 = {p1.x - p0.x, p1.y - p0.y};
 			NkVec2f d2 = {p2.x - p1.x, p2.y - p1.y};
 			NkVec2f d3 = {p3.x - p2.x, p3.y - p2.y};
@@ -165,7 +165,7 @@ namespace nkentseu {
 				sqrtf(d1.x * d1.x + d1.y * d1.y) + sqrtf(d2.x * d2.x + d2.y * d2.y) + sqrtf(d3.x * d3.x + d3.y * d3.y);
 			float sl = sqrtf(d.x * d.x + d.y * d.y);
 			float flat = ll * ll - sl * sl;
-			if (depth > 16 || flat <= flatness_sq) {
+			if (depth > 16 || flat <= flatnessSq) {
 				outPoints.PushBack(p3);
 				return;
 			}
@@ -176,8 +176,8 @@ namespace nkentseu {
 			NkVec2f m012 = {(m01.x + m12.x) / 2, (m01.y + m12.y) / 2};
 			NkVec2f m123 = {(m12.x + m23.x) / 2, (m12.y + m23.y) / 2};
 			NkVec2f m = {(m012.x + m123.x) / 2, (m012.y + m123.y) / 2};
-			FlattenCubic(p0, m01, m012, m, flatness_sq, depth + 1, outPoints);
-			FlattenCubic(m, m123, m23, p3, flatness_sq, depth + 1, outPoints);
+			FlattenCubic(p0, m01, m012, m, flatnessSq, depth + 1, outPoints);
+			FlattenCubic(m, m123, m23, p3, flatnessSq, depth + 1, outPoints);
 		}
 
 	} // anonymous namespace
@@ -512,7 +512,7 @@ namespace nkentseu {
 				font->lineAdvance = (nkft_float32)(asc - desc + lg) * scales[i];
 
 				// Stockage du faceInfo pour l'extraction des contours
-				font->m_FaceInfo = &faceInfos[i];
+				font->FaceInfo = &faceInfos[i];
 			}
 		}
 
@@ -1260,16 +1260,16 @@ namespace nkentseu {
 	// ============================================================
 	bool NkFont::GetGlyphOutlinePoints(NkFontCodepoint cp, NkVector<NkFontOutlineVertex> &outVertices) const {
 		outVertices.Clear();
-		if (!containerAtlas || !m_FaceInfo)
+		if (!containerAtlas || !FaceInfo)
 			return false;
 
-		NkGlyphId gid = nkfont::NkFindGlyphIndex(m_FaceInfo, cp);
+		NkGlyphId gid = nkfont::NkFindGlyphIndex(FaceInfo, cp);
 		if (gid == 0)
 			return false;
 
 		// Récupération des courbes du glyphe
 		nkfont::NkFontVertexBuffer vb;
-		if (!nkfont::NkGetGlyphShape(m_FaceInfo, gid, &vb))
+		if (!nkfont::NkGetGlyphShape(FaceInfo, gid, &vb))
 			return false;
 
 		// Appliquer l'échelle et le flip Y (car les contours sont en coordonnées TrueType Y-up)
@@ -1283,7 +1283,7 @@ namespace nkentseu {
 		NkVector<NkVector<NkVec2f>> outlines;
 		NkVector<NkVec2f> currentContour;
 		bool started = false;
-		const float flatness_sq = 0.35f * 0.35f; // tolérance d'aplatissement
+		const float flatnessSq = 0.35f * 0.35f; // tolérance d'aplatissement
 
 		for (nkft_uint32 i = 0; i < vb.count; ++i) {
 			const nkfont::NkFontVertex &v = vb.verts[i];
@@ -1309,7 +1309,7 @@ namespace nkentseu {
 				case nkfont::NK_FONT_VERTEX_CURVE: {
 					NkVec2f ctrl(v.cx * sx + ox, -v.cy * sy + oy);
 					NkVector<NkVec2f> tmp;
-					FlattenQuadratic(currentContour.Back(), ctrl, pt, flatness_sq, 0, tmp);
+					FlattenQuadratic(currentContour.Back(), ctrl, pt, flatnessSq, 0, tmp);
 					for (const auto &p : tmp)
 						currentContour.PushBack(p);
 					break;
@@ -1319,7 +1319,7 @@ namespace nkentseu {
 					NkVec2f c0(v.cx * sx + ox, -v.cy * sy + oy);
 					NkVec2f c1(v.cx1 * sx + ox, -v.cy1 * sy + oy);
 					NkVector<NkVec2f> tmp;
-					FlattenCubic(currentContour.Back(), c0, c1, pt, flatness_sq, 0, tmp);
+					FlattenCubic(currentContour.Back(), c0, c1, pt, flatnessSq, 0, tmp);
 					for (const auto &p : tmp)
 						currentContour.PushBack(p);
 					break;

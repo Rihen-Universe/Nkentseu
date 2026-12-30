@@ -18,9 +18,9 @@
 #include <string.h>
 
 #ifdef _WIN32
-#define nkft_fopen(p, m) fopen(p, m)
+#define NKFT_FOPEN(p, m) fopen(p, m)
 #else
-#define nkft_fopen(p, m) fopen(p, m)
+#define NKFT_FOPEN(p, m) fopen(p, m)
 #endif
 
 namespace nkentseu {
@@ -29,15 +29,15 @@ namespace nkentseu {
 	// Codepoints de test représentatifs
 	// ============================================================
 
-	const NkFontCodepoint NkFontDetector::sDefaultTestCodepoints[] = {
+	const NkFontCodepoint NkFontDetector::mDefaultTestCodepoints[] = {
 		'A', 'B', 'C', 'E', 'G', 'H', 'O', 'Q', 'S', // majuscules avec courbes
 		'a', 'b', 'c', 'd', 'e', 'g', 'o', 'p', 'q', // minuscules avec courbes
 		'0', '3', '5', '6', '8', '9',				 // chiffres
 		'!', '?', '@',								 // ponctuation
 	};
 
-	const nkft_int32 NkFontDetector::sDefaultTestCount =
-		(nkft_int32)(sizeof(sDefaultTestCodepoints) / sizeof(sDefaultTestCodepoints[0]));
+	const nkft_int32 NkFontDetector::mDefaultTestCount =
+		(nkft_int32)(sizeof(mDefaultTestCodepoints) / sizeof(mDefaultTestCodepoints[0]));
 
 	// ============================================================
 	// GlyphHasCurves — analyse les vertices d'un glyphe
@@ -122,8 +122,8 @@ namespace nkentseu {
 		// Pour simplifier on se base sur l'analyse des contours.
 
 		// ── Analyse des contours ──────────────────────────────────────────────
-		const NkFontCodepoint *cps = testCps ? testCps : sDefaultTestCodepoints;
-		nkft_int32 count = testCps ? testCount : sDefaultTestCount;
+		const NkFontCodepoint *cps = testCps ? testCps : mDefaultTestCodepoints;
+		nkft_int32 count = testCps ? testCount : mDefaultTestCount;
 
 		nkft_int32 tested = 0;
 		nkft_int32 withCurve = 0;
@@ -182,7 +182,7 @@ namespace nkentseu {
 	}
 
 	NkFontProfile NkFontDetector::AnalyzeFile(const char *path, nkft_int32 faceIndex) {
-		FILE *f = nkft_fopen(path, "rb");
+		FILE *f = NKFT_FOPEN(path, "rb");
 		if (!f)
 			return NkFontProfile{};
 

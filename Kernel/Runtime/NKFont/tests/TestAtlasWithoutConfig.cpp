@@ -61,7 +61,7 @@ void NkTestsFileReading(void (*check)(bool, const char *), const nkft_uint8 *byt
 namespace {
 
 	/// Ce qu'on lit d'un atlas construit.
-	struct Measurement {
+	struct NkMeasurement {
 			bool built = false;
 			unsigned long long sum = 0; ///< Somme de tous les octets de l'atlas.
 			unsigned nonZero = 0;		///< Octets non nuls, sur tout l'atlas.
@@ -91,8 +91,8 @@ namespace {
 		return nullptr;
 	}
 
-	Measurement Read(NkFontAtlas &atlas, NkFont *font) {
-		Measurement m;
+	NkMeasurement Read(NkFontAtlas &atlas, NkFont *font) {
+		NkMeasurement m;
 		if (!font || !atlas.Build())
 			return m;
 		nkft_uint8 *px = nullptr;
@@ -120,19 +120,19 @@ namespace {
 	}
 
 	/// Un atlas neuf, une police, la configuration donnee (nullptr = aucune).
-	Measurement Build(const nkft_uint8 *bytes, nkft_uint32 size, const NkFontConfig *cfg) {
+	NkMeasurement Build(const nkft_uint8 *bytes, nkft_uint32 size, const NkFontConfig *cfg) {
 		NkFontAtlas *atlas = new NkFontAtlas();
-		const Measurement m = Read(*atlas, atlas->AddFontFromMemory(bytes, size, 18.f, cfg));
+		const NkMeasurement m = Read(*atlas, atlas->AddFontFromMemory(bytes, size, 18.f, cfg));
 		delete atlas;
 		return m;
 	}
 
-	bool Identical(const Measurement &a, const Measurement &b) {
+	bool Identical(const NkMeasurement &a, const NkMeasurement &b) {
 		return a.built && b.built && a.sum == b.sum && a.nonZero == b.nonZero && a.width == b.width &&
 			   a.height == b.height && a.advanceA == b.advanceA && a.advanceI == b.advanceI && a.fallback == b.fallback;
 	}
 
-	void Report(const char *name, const Measurement &m) {
+	void Report(const char *name, const NkMeasurement &m) {
 		std::printf("  %-34s : %s, atlas %dx%d, somme %llu, %u octets non nuls, avance A %.2f, i %.2f, repli U+%04X\n",
 					name, m.built ? "construit" : "NON construit", m.width, m.height, m.sum, m.nonZero,
 					static_cast<double>(m.advanceA), static_cast<double>(m.advanceI), m.fallback);
@@ -159,21 +159,21 @@ int main() {
 
 	// ── la reference : la configuration par defaut, ecrite en toutes lettres ──
 	const NkFontConfig byDefault;
-	const Measurement reference = Build(bytes, size, &byDefault);
+	const NkMeasurement reference = Build(bytes, size, &byDefault);
 	Report("configuration par defaut", reference);
 
 	// ── le cas de l'etudiant : aucune configuration ──
-	const Measurement without = Build(bytes, size, nullptr);
+	const NkMeasurement without = Build(bytes, size, nullptr);
 	Report("sans configuration", without);
 
 	// ── le negatif : un multiplicateur nul, demande expres ──
 	NkFontConfig disabled;
 	disabled.rasterizerMultiply = 0.f;
-	const Measurement zeroed = Build(bytes, size, &disabled);
+	const NkMeasurement zeroed = Build(bytes, size, &disabled);
 	Report("multiplicateur nul (negatif)", zeroed);
 
 	// ── un emplacement reutilise : une police reglee, Clear(), puis une police sans configuration ──
-	Measurement reused;
+	NkMeasurement reused;
 	{
 		NkFontAtlas *atlas = new NkFontAtlas();
 		NkFontConfig tuned;
@@ -191,9 +191,9 @@ int main() {
 	// ── le repli CHOISI : `glyphFallback` doit etre honore, seul puis avec une police fusionnee ──
 	NkFontConfig fallbackX;
 	fallbackX.glyphFallback = 'X';
-	const Measurement chosen = Build(bytes, size, &fallbackX);
+	const NkMeasurement chosen = Build(bytes, size, &fallbackX);
 	Report("repli choisi : X", chosen);
-	Measurement merged;
+	NkMeasurement merged;
 	{
 		NkFontAtlas *atlas = new NkFontAtlas();
 		NkFont *base = atlas->AddFontFromMemory(bytes, size, 18.f, &fallbackX);

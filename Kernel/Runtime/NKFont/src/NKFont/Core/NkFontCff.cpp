@@ -429,7 +429,7 @@ namespace nkentseu {
 			}
 
 			// ── INDEX (TN 5176, §5) : offsets a base 1 ──────────────────────────
-			struct Index {
+			struct NkCffIndex {
 					const nkft_uint8 *d = nullptr;
 					nkft_size size = 0;
 					nkft_uint32 count = 0, offSize = 0, offArr = 0, base = 0, end = 0;
@@ -567,12 +567,12 @@ namespace nkentseu {
 			}
 
 			// ── DICT prive : subroutines locales et largeurs ────────────────────
-			struct PrivateDict {
+			struct NkPrivateDict {
 					nkft_uint32 lsubrs = 0;
 					double defW = 0.0, nominalW = 0.0;
 			};
 
-			void ReadPrivate(const NkFontFaceInfo *info, nkft_uint32 off, nkft_uint32 len, PrivateDict &pr) {
+			void ReadPrivate(const NkFontFaceInfo *info, nkft_uint32 off, nkft_uint32 len, NkPrivateDict &pr) {
 				if (!off || !len || !info->data.IsValid(off, len))
 					return;
 				nkft_uint32 subrs = 0;
@@ -614,13 +614,13 @@ namespace nkentseu {
 				return 0;
 			}
 
-			void GlyphPrivate(const NkFontFaceInfo *info, NkGlyphId g, PrivateDict &pr) {
+			void GlyphPrivate(const NkFontFaceInfo *info, NkGlyphId g, NkPrivateDict &pr) {
 				if (!info->cffCid) {
 					ReadPrivate(info, info->cffPrivate, info->cffPrivateLen, pr);
 					return;
 				}
 
-				Index fdA;
+				NkCffIndex fdA;
 				nkft_uint32 d = 0, l = 0;
 				if (!fdA.Read(info->data, info->cffFDArray) || !fdA.Item(GlyphFd(info, g), d, l))
 					return;
@@ -697,7 +697,7 @@ namespace nkentseu {
 					return true;
 				}
 
-				Index st;
+				NkCffIndex st;
 				nkft_uint32 d = 0, l = 0;
 				if (!st.Read(info->data, info->cffStrings) || !st.Item(sid - kStandardCount, d, l))
 					return false;
@@ -707,10 +707,10 @@ namespace nkentseu {
 			}
 
 			// ── Interpreteur Type 2 (TN 5177) ───────────────────────────────────
-			struct Interp {
+			struct NkCffInterp {
 					const NkFontFaceInfo *info = nullptr;
 					NkFontVertexBuffer *buf = nullptr;
-					Index gsubrs, lsubrs;
+					NkCffIndex gsubrs, lsubrs;
 					nkft_int32 gbias = 0, lbias = 0;
 					double stack[48] = {};
 					nkft_int32 n = 0;
@@ -975,7 +975,7 @@ namespace nkentseu {
 										return false;
 									const nkft_int32 idx =
 										static_cast<nkft_int32>(stack[--n]) + (b == 10 ? lbias : gbias);
-									const Index &ix = b == 10 ? lsubrs : gsubrs;
+									const NkCffIndex &ix = b == 10 ? lsubrs : gsubrs;
 									nkft_uint32 d = 0, l = 0;
 									if (idx < 0 || !ix.Item(static_cast<nkft_uint32>(idx), d, l))
 										return false;
@@ -1185,13 +1185,13 @@ namespace nkentseu {
 
 			bool Draw(const NkFontFaceInfo *info, NkGlyphId g, NkFontVertexBuffer *buf, double ox, double oy,
 					  bool seacAllowed) {
-				Index cs;
+				NkCffIndex cs;
 				nkft_uint32 d = 0, l = 0;
 				if (!cs.Read(info->data, info->cffCharStrings) || !cs.Item(g, d, l))
 					return false;
-				PrivateDict pr;
+				NkPrivateDict pr;
 				GlyphPrivate(info, g, pr);
-				Interp it;
+				NkCffInterp it;
 				it.info = info;
 				it.buf = buf;
 				it.ox = ox;
@@ -1227,7 +1227,7 @@ namespace nkentseu {
 			if (!s.IsValid(b, 4) || s.data[b] != 1) // CFF version 1 (CFF2 non gere)
 				return false;
 			const nkft_uint32 hdrSize = s.data[b + 2];
-			Index names, top, strings, gsubrs;
+			NkCffIndex names, top, strings, gsubrs;
 			if (!names.Read(s, b + hdrSize) || !top.Read(s, names.end) || top.count < 1 || !strings.Read(s, top.end) ||
 				!gsubrs.Read(s, strings.end))
 				return false;
@@ -1285,7 +1285,7 @@ namespace nkentseu {
 			});
 			if (!cs || csType != 2)
 				return false;
-			Index charStrings;
+			NkCffIndex charStrings;
 			if (!charStrings.Read(s, b + cs) || charStrings.count == 0)
 				return false;
 			info->isCFF = true;

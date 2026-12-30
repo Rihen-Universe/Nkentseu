@@ -41,12 +41,12 @@ using namespace nkentseu;
 namespace {
 
 	/// Le rectangle d'un glyphe dans un atlas (pixels), lu sur ses coordonnees de texture.
-	struct Rect {
+	struct NkSdfRect {
 			int x = 0, y = 0, w = 0, h = 0;
 	};
 
-	Rect RectDe(const NkFontGlyph &g, int width, int height) {
-		Rect r;
+	NkSdfRect RectOf(const NkFontGlyph &g, int width, int height) {
+		NkSdfRect r;
 		r.x = static_cast<int>(g.u0 * static_cast<float>(width) + 0.5f);
 		r.y = static_cast<int>(g.v0 * static_cast<float>(height) + 0.5f);
 		r.w = static_cast<int>(g.u1 * static_cast<float>(width) + 0.5f) - r.x;
@@ -127,7 +127,7 @@ void NkTestsAtlasSdf(void (*check)(bool, const char *), const nkft_uint8 *bytes,
 		const NkFontGlyph *gS = pSdf->FindGlyphNoFallback(static_cast<NkFontCodepoint>(*c));
 		if (!gN || !gS || !gN->visible || !gS->visible)
 			continue;
-		const Rect rN = RectDe(*gN, lN, hN), rS = RectDe(*gS, lS, hS);
+		const NkSdfRect rN = RectOf(*gN, lN, hN), rS = RectOf(*gS, lS, hS);
 		if (rN.w != rS.w || rN.h != rS.h || rN.w <= 0 || rN.h <= 0 || rN.w > 128 || rN.h > 128)
 			continue;
 		++glyphs;

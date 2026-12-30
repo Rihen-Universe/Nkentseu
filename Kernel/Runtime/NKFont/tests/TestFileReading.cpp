@@ -30,7 +30,7 @@ using namespace nkentseu;
 namespace {
 
 	/// L'empreinte d'un atlas construit : taille, somme et compte des octets non nuls, avance de A.
-	struct Fingerprint {
+	struct NkFingerprint {
 			bool built = false;
 			nkft_int32 width = 0, height = 0;
 			unsigned long long sum = 0;
@@ -38,8 +38,8 @@ namespace {
 			float advanceA = 0.f;
 	};
 
-	Fingerprint Measure(NkFontAtlas &atlas, NkFont *font) {
-		Fingerprint e;
+	NkFingerprint Measure(NkFontAtlas &atlas, NkFont *font) {
+		NkFingerprint e;
 		if (!font || !atlas.Build())
 			return e;
 		nkft_uint8 *px = nullptr;
@@ -59,7 +59,7 @@ namespace {
 		return e;
 	}
 
-	bool Equal(const Fingerprint &a, const Fingerprint &b) {
+	bool Equal(const NkFingerprint &a, const NkFingerprint &b) {
 		return a.built && b.built && a.width == b.width && a.height == b.height && a.sum == b.sum &&
 			   a.nonZero == b.nonZero && a.advanceA == b.advanceA;
 	}
@@ -99,7 +99,7 @@ void NkTestsFileReading(void (*check)(bool, const char *), const nkft_uint8 *byt
 	NkSnprintf(name, sizeof(name), "le banc ecrit la police (%u octets) dans %s", static_cast<unsigned>(size), path);
 	check(written && NkFile::GetFileSize(path) == static_cast<nk_int64>(size), name);
 
-	Fingerprint memory, file;
+	NkFingerprint memory, file;
 	bool read = false;
 	{
 		NkFontAtlas *atlas = new NkFontAtlas();

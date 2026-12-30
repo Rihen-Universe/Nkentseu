@@ -526,7 +526,7 @@ namespace nkentseu {
 			 * @note Pointe dans un tableau statique de NkFontAtlas::Build, commun à tous les atlas : le Build d'un
 			 * autre atlas la remplace (au 24/12/2026).
 			 */
-			struct nkfont::NkFontFaceInfo *m_FaceInfo = nullptr;
+			struct nkfont::NkFontFaceInfo *FaceInfo = nullptr;
 
 			/**
 			 * @brief Une police vide : aucun glyphe, table d'accès direct à 0xFFFF.

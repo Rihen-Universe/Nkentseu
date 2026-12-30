@@ -191,8 +191,8 @@ namespace nkentseu {
 
 		private:
 			// Codepoints ASCII représentatifs pour l'analyse
-			static const NkFontCodepoint sDefaultTestCodepoints[];
-			static const nkft_int32 sDefaultTestCount;
+			static const NkFontCodepoint mDefaultTestCodepoints[];
+			static const nkft_int32 mDefaultTestCount;
 
 			static bool GlyphHasCurves(const nkfont::NkFontFaceInfo *info, NkGlyphId glyph);
 
