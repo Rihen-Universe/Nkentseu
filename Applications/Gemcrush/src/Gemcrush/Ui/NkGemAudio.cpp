@@ -73,7 +73,7 @@ namespace nkentseu {
 					sample.frameCount = frameCount;
 					sample.sampleRate = kSampleRate;
 					sample.channels = 1;
-					sample.mAllocator = &memory::NkGetDefaultAllocator();
+					sample.Allocator = &memory::NkGetDefaultAllocator();
 					for (usize i = 0; i < frameCount; ++i) {
 						sample.data[i] = 0.f;
 					}

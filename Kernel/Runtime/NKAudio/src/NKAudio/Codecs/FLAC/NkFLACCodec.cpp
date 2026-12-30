@@ -32,7 +32,7 @@ namespace nkentseu {
 		static constexpr uint32 kFLACMagic = 0x664C6143u; // 'fLaC' big-endian
 
 		// Types de bloc metadata
-		enum FLACMetaBlockType : uint8 {
+		enum NkFLACMetaBlockType : uint8 {
 			NK_FLACMetaBlockType_Stream_Info = 0,
 			NK_FLACMetaBlockType_Padding = 1,
 			NK_FLACMetaBlockType_Application = 2,
@@ -75,7 +75,7 @@ namespace nkentseu {
 		//   - PeekUnary() compte les bits a 0 jusqu'au premier 1 (utilise par Rice).
 		// ────────────────────────────────────────────────────────────────────
 
-		struct FLACBitReader {
+		struct NkFLACBitReader {
 				const uint8 *ptr;
 				const uint8 *end;
 				uint64 buf;
@@ -216,7 +216,7 @@ namespace nkentseu {
 		//           * value  = (folded >> 1) ^ -(int32)(folded & 1)  (zigzag inverse)
 		// ────────────────────────────────────────────────────────────────────
 
-		static bool DecodeResidual(FLACBitReader &br, int32 blockSize, int32 predOrder, int32 *outResiduals) noexcept {
+		static bool DecodeResidual(NkFLACBitReader &br, int32 blockSize, int32 predOrder, int32 *outResiduals) noexcept {
 			const int32 method = br.Read(2);
 			if (method >= 2)
 				return false; // reserve
@@ -270,7 +270,7 @@ namespace nkentseu {
 		//  - outSamples : buffer de blockSize int32 pour stocker les samples
 		// ────────────────────────────────────────────────────────────────────
 
-		static bool DecodeSubframe(FLACBitReader &br, int32 bps, int32 blockSize, int32 *outSamples) noexcept {
+		static bool DecodeSubframe(NkFLACBitReader &br, int32 bps, int32 blockSize, int32 *outSamples) noexcept {
 			// Header subframe
 			if (br.Read(1) != 0)
 				return false; // bit reserve
@@ -382,7 +382,7 @@ namespace nkentseu {
 		//  Retourne uint64(-1) en cas d'erreur.
 		// ────────────────────────────────────────────────────────────────────
 
-		static uint64 ReadUTF8(FLACBitReader &br) noexcept {
+		static uint64 ReadUTF8(NkFLACBitReader &br) noexcept {
 			uint32 first = br.Read(8);
 			if (first == uint32(-1))
 				return uint64(-1);
@@ -426,7 +426,7 @@ namespace nkentseu {
 		//  Tables de decodage du header de frame (block size et sample rate)
 		// ────────────────────────────────────────────────────────────────────
 
-		static int32 DecodeBlockSize(FLACBitReader &br, uint32 code) noexcept {
+		static int32 DecodeBlockSize(NkFLACBitReader &br, uint32 code) noexcept {
 			switch (code) {
 				case 0x0:
 					return -1; // reserve
@@ -465,7 +465,7 @@ namespace nkentseu {
 			}
 		}
 
-		static int32 DecodeSampleRate(FLACBitReader &br, uint32 code, int32 streamRate) noexcept {
+		static int32 DecodeSampleRate(NkFLACBitReader &br, uint32 code, int32 streamRate) noexcept {
 			switch (code) {
 				case 0x0:
 					return streamRate;
@@ -530,14 +530,14 @@ namespace nkentseu {
 		//  Remplit channelSamples[ch][i] (int32 signed) pour les blockSize samples.
 		// ────────────────────────────────────────────────────────────────────
 
-		struct StreamInfo {
+		struct NkStreamInfo {
 				int32 sampleRate;
 				int32 channels;
 				int32 bps;
 				uint64 totalSamples;
 		};
 
-		static int32 DecodeFrame(FLACBitReader &br, const StreamInfo &info, int32 **channelSamples, int32 maxBlockSize,
+		static int32 DecodeFrame(NkFLACBitReader &br, const NkStreamInfo &info, int32 **channelSamples, int32 maxBlockSize,
 								 int32 &outChannelAssign) noexcept {
 			// Sync code : 14 bits = 0b11111111111110
 			// ATTENTION : la spec autorise 15 bits "1111111111111" suivi de 0 reserve.
@@ -737,7 +737,7 @@ namespace nkentseu {
 				return empty;
 			}
 
-			StreamInfo info;
+			NkStreamInfo info;
 			info.sampleRate = int32(sr20);
 			info.channels = int32(nch);
 			info.bps = int32(bps);
@@ -771,7 +771,7 @@ namespace nkentseu {
 				perCh[c] = allCh + usize(c) * usize(maxBs);
 
 			// 5. Iteration sur les frames
-			FLACBitReader br;
+			NkFLACBitReader br;
 			br.Init(data + pos, size - pos);
 
 			// Facteur de normalisation : on map [-2^(bps-1), 2^(bps-1)-1] vers [-1, +1]
@@ -846,7 +846,7 @@ namespace nkentseu {
 			result.sampleRate = info.sampleRate;
 			result.channels = info.channels;
 			result.format = NkAudioFormat::NK_AudioFormat_FLAC;
-			result.mAllocator = allocator;
+			result.Allocator = allocator;
 
 			logger.Info("[FLAC] Decode OK : {0} frames, {1} canaux, {2} Hz, {3} bps.", totalDecoded, info.channels,
 						info.sampleRate, info.bps);

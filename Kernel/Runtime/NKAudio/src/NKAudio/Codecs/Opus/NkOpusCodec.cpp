@@ -37,7 +37,7 @@ namespace nkentseu {
 			result.sampleRate = sampleRate;
 			result.channels = channels;
 			result.format = NkAudioFormat::NK_AudioFormat_Opus;
-			result.mAllocator = allocator;
+			result.Allocator = allocator;
 			return result;
 		}
 

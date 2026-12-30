@@ -405,7 +405,7 @@ namespace nkentseu {
 		}
 
 		NkMemoryStream::~NkMemoryStream() {
-			// Libere le sample (l'allocateur stocke dans mSample.mAllocator)
+			// Libere le sample (l'allocateur stocke dans mSample.Allocator)
 			if (mSample.data) {
 				NkAudioLoader::Free(mSample);
 			}

@@ -201,7 +201,7 @@ namespace nkentseu {
 			result.sampleRate = sampleRate;
 			result.channels = 1;
 			result.format = NkAudioFormat::NK_AudioFormat_Raw;
-			result.mAllocator = allocator;
+			result.Allocator = allocator;
 			return result;
 		}
 
@@ -248,7 +248,7 @@ namespace nkentseu {
 			result.sampleRate = sampleRate;
 			result.channels = 1;
 			result.format = NkAudioFormat::NK_AudioFormat_Raw;
-			result.mAllocator = allocator;
+			result.Allocator = allocator;
 			return result;
 		}
 
@@ -304,7 +304,7 @@ namespace nkentseu {
 			result.sampleRate = sampleRate;
 			result.channels = 1;
 			result.format = NkAudioFormat::NK_AudioFormat_Raw;
-			result.mAllocator = allocator;
+			result.Allocator = allocator;
 			return result;
 		}
 
@@ -454,7 +454,7 @@ namespace nkentseu {
 			result.sampleRate = sampleRate;
 			result.channels = 1;
 			result.format = NkAudioFormat::NK_AudioFormat_Raw;
-			result.mAllocator = allocator;
+			result.Allocator = allocator;
 			return result;
 		}
 
@@ -500,7 +500,7 @@ namespace nkentseu {
 			result.sampleRate = sampleRate;
 			result.channels = 1;
 			result.format = NkAudioFormat::NK_AudioFormat_Raw;
-			result.mAllocator = allocator;
+			result.Allocator = allocator;
 			return result;
 		}
 
@@ -548,7 +548,7 @@ namespace nkentseu {
 			result.sampleRate = sampleRate;
 			result.channels = 1;
 			result.format = NkAudioFormat::NK_AudioFormat_Raw;
-			result.mAllocator = allocator;
+			result.Allocator = allocator;
 			return result;
 		}
 

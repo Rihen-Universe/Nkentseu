@@ -359,7 +359,7 @@ namespace nkentseu {
 				}
 
 				// ── Allocateur ───────────────────────────────────────────────
-				memory::NkAllocator *mAllocator = nullptr; ///< Allocateur responsable (nullptr = allocateur global, ce
+				memory::NkAllocator *Allocator = nullptr; ///< Allocateur responsable (nullptr = allocateur global, ce
 														   ///< que rendent les générateurs appelés sans allocateur)
 		};
 

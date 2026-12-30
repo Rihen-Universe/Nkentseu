@@ -114,7 +114,7 @@ static int RunStreamingTest(const char *path) {
 	s.sampleRate = sampleRate;
 	s.channels = channels;
 	s.format = NkAudioFormat::NK_AudioFormat_WAV;
-	s.mAllocator = nullptr;
+	s.Allocator = nullptr;
 	if (NkAudioLoader::SaveWAV("Build/test_streaming.wav", s)) {
 		logger.Info("[NkAudioDemo] Sauve Build/test_streaming.wav");
 	}
@@ -169,7 +169,7 @@ static int RunDirectPullTest(const char *path) {
 	s.sampleRate = sampleRate;
 	s.channels = channels;
 	s.format = NkAudioFormat::NK_AudioFormat_WAV;
-	s.mAllocator = nullptr;
+	s.Allocator = nullptr;
 	if (NkAudioLoader::SaveWAV("Build/test_direct_pull.wav", s))
 		logger.Info("[NkAudioDemo] Sauve Build/test_direct_pull.wav");
 	// ⚠️ `stream` est alloué par OpenAudioStream() via memory::NkGetDefaultAllocator().New<T>() —
@@ -301,7 +301,7 @@ static int RunHrtfTest(const char *path) {
 	out.sampleRate = sampleRate;
 	out.channels = 2;
 	out.format = NkAudioFormat::NK_AudioFormat_WAV;
-	out.mAllocator = nullptr;
+	out.Allocator = nullptr;
 	if (NkAudioLoader::SaveWAV("Build/test_hrtf_orbit.wav", out)) {
 		logger.Info("[NkAudioDemo] WAV HRTF sauve : Build/test_hrtf_orbit.wav (ecoute au casque !)");
 	}

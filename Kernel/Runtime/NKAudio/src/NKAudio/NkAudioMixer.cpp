@@ -60,7 +60,7 @@ namespace nkentseu {
 			s.sampleRate = mSampleRate;
 			s.channels = mChannels;
 			s.format = NkAudioFormat::NK_AudioFormat_Raw;
-			s.mAllocator = mAllocator;
+			s.Allocator = mAllocator;
 			if (s.data)
 				memset(s.data, 0, total * sizeof(float32));
 			return s;

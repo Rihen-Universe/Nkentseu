@@ -1320,8 +1320,8 @@ namespace nkentseu {
 				if ((*mImpl->playerObj)->GetInterface(mImpl->playerObj, SL_IID_ANDROIDCONFIGURATION, &cfg) ==
 						SL_RESULT_SUCCESS &&
 					cfg != nullptr) {
-					SLint32 flux = SL_ANDROID_STREAM_MEDIA;
-					(*cfg)->SetConfiguration(cfg, SL_ANDROID_KEY_STREAM_TYPE, &flux, sizeof(SLint32));
+					SLint32 stream = SL_ANDROID_STREAM_MEDIA;
+					(*cfg)->SetConfiguration(cfg, SL_ANDROID_KEY_STREAM_TYPE, &stream, sizeof(SLint32));
 				}
 			}
 

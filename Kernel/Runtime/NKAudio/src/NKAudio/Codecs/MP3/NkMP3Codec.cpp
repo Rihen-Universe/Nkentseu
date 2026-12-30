@@ -1501,7 +1501,7 @@ namespace nkentseu {
 			r.sampleRate = int32(sampleRate);
 			r.channels = channels;
 			r.format = NkAudioFormat::NK_AudioFormat_MP3;
-			r.mAllocator = allocator;
+			r.Allocator = allocator;
 			return r;
 		}
 

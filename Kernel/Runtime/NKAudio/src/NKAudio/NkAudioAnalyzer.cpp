@@ -341,7 +341,7 @@ namespace nkentseu {
 				window.frameCount = (usize)windowSize;
 				window.sampleRate = sample.sampleRate;
 				window.channels = ch;
-				window.mAllocator = nullptr; // non-owning view
+				window.Allocator = nullptr; // non-owning view
 
 				NkFftResult fft = ComputeFft(window, windowSize, 1, allocator);
 				result.PushBack(static_cast<NkFftResult &&>(fft));

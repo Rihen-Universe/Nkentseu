@@ -89,7 +89,7 @@ namespace {
 	// FILE I/O (C standard - pas de STL fstream)
 	// ──────────────────────────────────────────────────────────────────────────
 
-	struct FileBuffer {
+	struct NkFileBuffer {
 			nkentseu::uint8 *data = nullptr;
 			nkentseu::usize size = 0;
 			nkentseu::memory::NkAllocator *alloc = nullptr;
@@ -120,7 +120,7 @@ namespace {
 				return true;
 			}
 
-			~FileBuffer() {
+			~NkFileBuffer() {
 				if (data) {
 					nkentseu::memory::NkFree(data, alloc);
 					data = nullptr;
@@ -241,7 +241,7 @@ namespace nkentseu {
 				return invalid;
 
 			// Charger le fichier entier en mémoire tampon temporaire
-			FileBuffer fb;
+			NkFileBuffer fb;
 			if (!fb.Load(path, allocator))
 				return invalid;
 
@@ -402,7 +402,7 @@ namespace nkentseu {
 			result.sampleRate = (int32)sampleRate;
 			result.channels = (int32)numChannels;
 			result.format = NkAudioFormat::NK_AudioFormat_WAV;
-			result.mAllocator = allocator;
+			result.Allocator = allocator;
 			return result;
 		}
 
@@ -528,14 +528,14 @@ namespace nkentseu {
 			if (!sample.data)
 				return;
 
-			if (sample.mAllocator) {
-				sample.mAllocator->Deallocate(sample.data);
+			if (sample.Allocator) {
+				sample.Allocator->Deallocate(sample.data);
 			} else {
 				memory::NkFree(sample.data);
 			}
 			sample.data = nullptr;
 			sample.frameCount = 0;
-			sample.mAllocator = nullptr;
+			sample.Allocator = nullptr;
 		}
 
 		// ──────────────────────────────────────────────────────────────────────
@@ -562,7 +562,7 @@ namespace nkentseu {
 			int32 ch = sample.channels;
 
 			float32 *newData =
-				(float32 *)memory::NkAlloc(newFrames * (usize)ch * sizeof(float32), sample.mAllocator, sizeof(float32));
+				(float32 *)memory::NkAlloc(newFrames * (usize)ch * sizeof(float32), sample.Allocator, sizeof(float32));
 			if (!newData)
 				return;
 
@@ -582,7 +582,7 @@ namespace nkentseu {
 			}
 
 			// Remplacer le buffer
-			memory::NkFree(sample.data, sample.mAllocator);
+			memory::NkFree(sample.data, sample.Allocator);
 
 			sample.data = newData;
 			sample.frameCount = newFrames;
@@ -605,7 +605,7 @@ namespace nkentseu {
 
 			usize newCount = sample.frameCount * (usize)targetChannels;
 			float32 *newData =
-				(float32 *)memory::NkAlloc(newCount * sizeof(float32), sample.mAllocator, sizeof(float32));
+				(float32 *)memory::NkAlloc(newCount * sizeof(float32), sample.Allocator, sizeof(float32));
 			if (!newData)
 				return;
 
@@ -633,7 +633,7 @@ namespace nkentseu {
 				}
 			}
 
-			memory::NkFree(sample.data, sample.mAllocator);
+			memory::NkFree(sample.data, sample.Allocator);
 
 			sample.data = newData;
 			sample.channels = dstCh;

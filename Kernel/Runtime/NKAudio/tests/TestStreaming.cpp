@@ -98,7 +98,7 @@ int main() {
 	s.sampleRate = sampleRate;
 	s.channels = channels;
 	s.format = NkAudioFormat::NK_AudioFormat_WAV;
-	s.mAllocator = nullptr;
+	s.Allocator = nullptr;
 	NkAudioLoader::SaveWAV("Build/test_streaming_output.wav", s);
 	std::printf("[TestStreaming] Sauve Build/test_streaming_output.wav\n");
 
