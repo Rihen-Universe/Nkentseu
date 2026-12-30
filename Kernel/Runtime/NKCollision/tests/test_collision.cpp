@@ -648,8 +648,8 @@ int main(int argc, char **argv) {
 		const float32 dpsis[5] = {0.f, 0.f, 0.f, -1.4f, -1.4f};
 		const NkVec3f hA{0.030f, 0.010f, 0.060f}, hB{0.033f, 0.010f, 0.065f};
 		// Compte les poses où NkCollideBoxBox3D rend un contact (journal : les nomme).
-		auto compterFantomes = [&](bool journal) -> int32 {
-			int32 fantomes = 0;
+		auto countGhostContacts = [&](bool journal) -> int32 {
+			int32 ghosts = 0;
 			for (int32 v = 0; v < 5; ++v)
 				for (int32 c = 0; c < 9; ++c) {
 					const float32 th = caps[c] * kDegRad, thB = (caps[c] + dpsis[v]) * kDegRad;
@@ -663,23 +663,23 @@ int main(int argc, char **argv) {
 					sB.orientation = qB;
 					NkManifold3D m;
 					if (NkCollideBoxBox3D(sA, sB, m) && m.count > 0) {
-						++fantomes;
+						++ghosts;
 						if (journal)
 							logger.Errorf("  [fantome] cap %.0f deg, decalage %.0f mm, dy %.1f mm, dpsi %.1f deg\n",
 										  caps[c], 1000.f * decs[v], 1000.f * dys[v], dpsis[v]);
 					}
 				}
-			return fantomes;
+			return ghosts;
 		};
-		const int32 fantomes = compterFantomes(true);
-		logger.Infof("  vague 14 : %d contact(s) fantome(s) sur 45 poses separees de 40 mm\n", fantomes);
-		CHECK(fantomes == 0, "box-box OBB : aucun contact fantome sur 45 poses separees de 40 mm");
+		const int32 ghosts = countGhostContacts(true);
+		logger.Infof("  vague 14 : %d contact(s) fantome(s) sur 45 poses separees de 40 mm\n", ghosts);
+		CHECK(ghosts == 0, "box-box OBB : aucun contact fantome sur 45 poses separees de 40 mm");
 		// Contre-épreuve DANS la suite : le levier des 15 axes coupé, le GJK seul (le chemin d'avant la
 		// correction) doit rendre des fantômes ; sinon ce banc ne prouve rien. (Sauté si la suite tourne
 		// déjà levier coupé, --sans-garde-sat : c'est alors le CHECK ci-dessus qui rougit.)
 		if (NkBoxBox3DSATGuard()) {
 			NkBoxBox3DSATGuard() = false;
-			const int32 unguarded = compterFantomes(false);
+			const int32 unguarded = countGhostContacts(false);
 			NkBoxBox3DSATGuard() = true;
 			logger.Infof("  vague 14, contre-epreuve levier coupe : %d fantome(s) (le GJK seul)\n", unguarded);
 			CHECK(unguarded > 0, "contre-epreuve : levier des 15 axes coupe, les fantomes du GJK reviennent");

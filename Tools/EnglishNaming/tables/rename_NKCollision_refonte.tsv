@@ -1,0 +1,6 @@
+module	kind	old_name	new_name	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+# NKCollision : refonte, phase 1 (les noms), 29/12/2026. Appliquée par nk_rename.py --table.
+NKCollision	local	main()::(lambda)::operator()()::fantomes	ghosts	Kernel/Runtime/NKCollision/tests/test_collision.cpp	
+NKCollision	local	main()::compterFantomes	countGhostContacts	Kernel/Runtime/NKCollision/tests/test_collision.cpp	
+NKCollision	local	main()::fantomes	ghosts	Kernel/Runtime/NKCollision/tests/test_collision.cpp	
