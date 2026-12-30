@@ -3,9 +3,9 @@
  * @brief Implémentation du système Drag & Drop cross-platform avec architecture
  *        backend pluggable pour isolation des spécificités de chaque plateforme.
  * @details Architecture :
- *            - Interface abstraite IDropTargetBackend pour contrat commun.
+ *            - Interface abstraite NkIDropTargetBackend pour contrat commun.
  *            - Implémentations concrètes par plateforme via sélection compile-time.
- *            - Singleton DropSystem pour gestion centralisée et lazy initialization.
+ *            - Singleton NkDropSystem pour gestion centralisée et lazy initialization.
  *
  *          Gestion des backends :
  *            - Sélection via macros de détection de plateforme (NKENTSEU_PLATFORM_*).
@@ -34,7 +34,7 @@ namespace nkentseu {
 	// =========================================================================
 
 	// -------------------------------------------------------------------------
-	// Classe : IDropTargetBackend
+	// Classe : NkIDropTargetBackend
 	// -------------------------------------------------------------------------
 	// Description :
 	//   Interface abstraite définissant le contrat pour les backends
@@ -48,11 +48,11 @@ namespace nkentseu {
 	//   - Disable() : Désenregistre une fenêtre comme cible de drop.
 	// Cycle de vie :
 	//   - Destructeur virtuel pour suppression polymorphe correcte.
-	//   - Instancié via NkUniquePtr dans le singleton DropSystem.
+	//   - Instancié via NkUniquePtr dans le singleton NkDropSystem.
 	// -------------------------------------------------------------------------
-	class IDropTargetBackend {
+	class NkIDropTargetBackend {
 		public:
-			virtual ~IDropTargetBackend() = default;
+			virtual ~NkIDropTargetBackend() = default;
 
 			virtual void Enable(void *nativeHandle) = 0;
 
@@ -73,7 +73,7 @@ namespace nkentseu {
 //   - Gestion via NkUnorderedSet<usize> pour tracking des handles actifs.
 // -------------------------------------------------------------------------
 #if defined(NKENTSEU_PLATFORM_UWP)
-	class NkUWPDropTargetBackend : public IDropTargetBackend {
+	class NkUWPDropTargetBackend : public NkIDropTargetBackend {
 		public:
 			void Enable(void *nativeHandle) override {
 				if (!nativeHandle) {
@@ -93,7 +93,7 @@ namespace nkentseu {
 			NkUnorderedSet<usize> mDropTargets;
 	};
 
-	using PlatformDropBackend = NkUWPDropTargetBackend;
+	using NkPlatformDropBackend = NkUWPDropTargetBackend;
 
 // -------------------------------------------------------------------------
 // Backend : Xbox
@@ -105,7 +105,7 @@ namespace nkentseu {
 //   - Structure identique aux autres backends pour cohérence.
 // -------------------------------------------------------------------------
 #elif defined(NKENTSEU_PLATFORM_XBOX)
-	class NkXboxDropTargetBackend : public IDropTargetBackend {
+	class NkXboxDropTargetBackend : public NkIDropTargetBackend {
 		public:
 			void Enable(void *nativeHandle) override {
 				if (!nativeHandle) {
@@ -125,7 +125,7 @@ namespace nkentseu {
 			NkUnorderedSet<usize> mDropTargets;
 	};
 
-	using PlatformDropBackend = NkXboxDropTargetBackend;
+	using NkPlatformDropBackend = NkXboxDropTargetBackend;
 
 // -------------------------------------------------------------------------
 // Backend : Win32 (Windows Desktop)
@@ -143,7 +143,7 @@ namespace nkentseu {
 //   - Version actuelle : stub avec tracking des handles pour extension future.
 // -------------------------------------------------------------------------
 #elif defined(NKENTSEU_PLATFORM_WINDOWS)
-	class NkWin32DropTargetBackend : public IDropTargetBackend {
+	class NkWin32DropTargetBackend : public NkIDropTargetBackend {
 		public:
 			void Enable(void *nativeHandle) override {
 				if (!nativeHandle) {
@@ -166,7 +166,7 @@ namespace nkentseu {
 			NkUnorderedSet<usize> mDropTargets;
 	};
 
-	using PlatformDropBackend = NkWin32DropTargetBackend;
+	using NkPlatformDropBackend = NkWin32DropTargetBackend;
 
 // -------------------------------------------------------------------------
 // Backend : macOS (Cocoa)
@@ -185,7 +185,7 @@ namespace nkentseu {
 //   - Version actuelle : stub avec tracking pour extension future.
 // -------------------------------------------------------------------------
 #elif defined(NKENTSEU_PLATFORM_MACOS)
-	class NkCocoaDropTargetBackend : public IDropTargetBackend {
+	class NkCocoaDropTargetBackend : public NkIDropTargetBackend {
 		public:
 			void Enable(void *nativeHandle) override {
 				if (!nativeHandle) {
@@ -207,7 +207,7 @@ namespace nkentseu {
 			NkUnorderedSet<usize> mDropTargets;
 	};
 
-	using PlatformDropBackend = NkCocoaDropTargetBackend;
+	using NkPlatformDropBackend = NkCocoaDropTargetBackend;
 
 // -------------------------------------------------------------------------
 // Backend : iOS (UIKit)
@@ -222,7 +222,7 @@ namespace nkentseu {
 //   - L'implémentation complète nécessite du code Objective-C++.
 // -------------------------------------------------------------------------
 #elif defined(NKENTSEU_PLATFORM_IOS)
-	class NkUIKitDropTargetBackend : public IDropTargetBackend {
+	class NkUIKitDropTargetBackend : public NkIDropTargetBackend {
 		public:
 			void Enable(void *nativeHandle) override {
 				if (!nativeHandle) {
@@ -244,7 +244,7 @@ namespace nkentseu {
 			NkUnorderedSet<usize> mDropTargets;
 	};
 
-	using PlatformDropBackend = NkUIKitDropTargetBackend;
+	using NkPlatformDropBackend = NkUIKitDropTargetBackend;
 
 // -------------------------------------------------------------------------
 // Backend : Android
@@ -262,7 +262,7 @@ namespace nkentseu {
 //   - Permissions READ_EXTERNAL_STORAGE pour accès aux fichiers.
 // -------------------------------------------------------------------------
 #elif defined(NKENTSEU_PLATFORM_ANDROID)
-	class NkAndroidDropTargetBackend : public IDropTargetBackend {
+	class NkAndroidDropTargetBackend : public NkIDropTargetBackend {
 		public:
 			void Enable(void *nativeHandle) override {
 				if (!nativeHandle) {
@@ -284,7 +284,7 @@ namespace nkentseu {
 			NkUnorderedSet<usize> mDropTargets;
 	};
 
-	using PlatformDropBackend = NkAndroidDropTargetBackend;
+	using NkPlatformDropBackend = NkAndroidDropTargetBackend;
 
 // -------------------------------------------------------------------------
 // Backend : Linux (XCB/XLib avec XDND)
@@ -305,7 +305,7 @@ namespace nkentseu {
 // -------------------------------------------------------------------------
 #elif !defined(NKENTSEU_FORCE_WINDOWING_NOOP_ONLY) &&                                                                  \
 	(defined(NKENTSEU_WINDOWING_XCB) || defined(NKENTSEU_WINDOWING_XLIB))
-	class NkLinuxDropTargetBackend : public IDropTargetBackend {
+	class NkLinuxDropTargetBackend : public NkIDropTargetBackend {
 		public:
 			void Enable(void *nativeHandle) override {
 				if (!nativeHandle) {
@@ -327,7 +327,7 @@ namespace nkentseu {
 			NkUnorderedSet<usize> mDropTargets;
 	};
 
-	using PlatformDropBackend = NkLinuxDropTargetBackend;
+	using NkPlatformDropBackend = NkLinuxDropTargetBackend;
 
 // -------------------------------------------------------------------------
 // Backend : Emscripten (WebAssembly / HTML5)
@@ -346,7 +346,7 @@ namespace nkentseu {
 //   - Gestion asynchrone via callbacks JavaScript.
 // -------------------------------------------------------------------------
 #elif defined(NKENTSEU_PLATFORM_EMSCRIPTEN)
-	class NkEmscriptenDropTargetBackend : public IDropTargetBackend {
+	class NkEmscriptenDropTargetBackend : public NkIDropTargetBackend {
 		public:
 			void Enable(void *nativeHandle) override {
 				if (!nativeHandle) {
@@ -369,7 +369,7 @@ namespace nkentseu {
 			NkUnorderedSet<usize> mDropTargets;
 	};
 
-	using PlatformDropBackend = NkEmscriptenDropTargetBackend;
+	using NkPlatformDropBackend = NkEmscriptenDropTargetBackend;
 
 // -------------------------------------------------------------------------
 // Backend : Fallback Noop (plateformes non supportées ou headless)
@@ -385,7 +385,7 @@ namespace nkentseu {
 //   - Peut être forcé via NKENTSEU_FORCE_WINDOWING_NOOP_ONLY.
 // -------------------------------------------------------------------------
 #else
-	class NkNoopDropTargetBackend : public IDropTargetBackend {
+	class NkNoopDropTargetBackend : public NkIDropTargetBackend {
 		public:
 			void Enable(void *nativeHandle) override {
 				(void)nativeHandle;
@@ -396,15 +396,15 @@ namespace nkentseu {
 			}
 	};
 
-	using PlatformDropBackend = NkNoopDropTargetBackend;
+	using NkPlatformDropBackend = NkNoopDropTargetBackend;
 #endif
 
 	// =========================================================================
-	// Section : Singleton DropSystem pour gestion centralisée
+	// Section : Singleton NkDropSystem pour gestion centralisée
 	// =========================================================================
 
 	// -------------------------------------------------------------------------
-	// Classe : DropSystem
+	// Classe : NkDropSystem
 	// -------------------------------------------------------------------------
 	// Description :
 	//   Singleton gérant l'instance unique du backend de drag & drop
@@ -420,18 +420,19 @@ namespace nkentseu {
 	//   - Les appels à Enable/Disable sont sérialisés par le singleton.
 	//   - Le backend est responsable de sa propre synchronisation interne si nécessaire.
 	// -------------------------------------------------------------------------
-	class DropSystem {
+	class NkDropSystem {
 		public:
-			static DropSystem &Instance() {
-				static DropSystem sInstance;
+			static NkDropSystem &Instance() {
+				static NkDropSystem sInstance;
 				return sInstance;
 			}
 
 			void EnableDropTarget(void *nativeHandle) {
 				if (!mBackend) {
 					memory::NkAllocator &allocator = memory::NkGetDefaultAllocator();
-					mBackend = memory::NkUniquePtr<IDropTargetBackend>(
-						allocator.New<PlatformDropBackend>(), memory::NkDefaultDelete<IDropTargetBackend>(&allocator));
+					mBackend = memory::NkUniquePtr<NkIDropTargetBackend>(
+						allocator.New<NkPlatformDropBackend>(),
+						memory::NkDefaultDelete<NkIDropTargetBackend>(&allocator));
 				}
 				mBackend->Enable(nativeHandle);
 			}
@@ -443,8 +444,8 @@ namespace nkentseu {
 			}
 
 		private:
-			DropSystem() = default;
-			memory::NkUniquePtr<IDropTargetBackend> mBackend;
+			NkDropSystem() = default;
+			memory::NkUniquePtr<NkIDropTargetBackend> mBackend;
 	};
 
 	// =========================================================================
@@ -456,7 +457,7 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	// Description :
 	//   Point d'entrée public pour activer le support drag & drop.
-	//   Délègue au singleton DropSystem pour gestion centralisée.
+	//   Délègue au singleton NkDropSystem pour gestion centralisée.
 	// Paramètres :
 	//   - nativeHandle : Handle natif de la fenêtre cible.
 	// Comportement :
@@ -467,7 +468,7 @@ namespace nkentseu {
 	//   - Aucune vérification de validité du handle (déléguée au backend).
 	// -------------------------------------------------------------------------
 	void NkEnableDropTarget(void *nativeHandle) {
-		DropSystem::Instance().EnableDropTarget(nativeHandle);
+		NkDropSystem::Instance().EnableDropTarget(nativeHandle);
 	}
 
 	// -------------------------------------------------------------------------
@@ -475,7 +476,7 @@ namespace nkentseu {
 	// -------------------------------------------------------------------------
 	// Description :
 	//   Point d'entrée public pour désactiver le support drag & drop.
-	//   Délègue au singleton DropSystem pour gestion centralisée.
+	//   Délègue au singleton NkDropSystem pour gestion centralisée.
 	// Paramètres :
 	//   - nativeHandle : Handle natif de la fenêtre à désactiver.
 	// Comportement :
@@ -486,7 +487,7 @@ namespace nkentseu {
 	//   - Safe à appeler multiple fois sur le même handle.
 	// -------------------------------------------------------------------------
 	void NkDisableDropTarget(void *nativeHandle) {
-		DropSystem::Instance().DisableDropTarget(nativeHandle);
+		NkDropSystem::Instance().DisableDropTarget(nativeHandle);
 	}
 
 } // namespace nkentseu

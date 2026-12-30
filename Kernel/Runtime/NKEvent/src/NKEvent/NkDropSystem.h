@@ -4,8 +4,8 @@
  *        NkEntseu. Fournit les points d'entrée pour activer/désactiver le support
  *        de drop sur les fenêtres natives de chaque plateforme.
  * @details Architecture :
- *            - Abstraction backend via IDropTargetBackend pour isolation plateforme.
- *            - Singleton DropSystem pour gestion centralisée des cibles de drop.
+ *            - Abstraction backend via NkIDropTargetBackend pour isolation plateforme.
+ *            - Singleton NkDropSystem pour gestion centralisée des cibles de drop.
  *            - Implémentations spécifiques par plateforme (Win32, Cocoa, X11, etc.).
  *
  *          Plateformes supportées :
@@ -51,7 +51,7 @@ namespace nkentseu {
 	// Notes :
 	//   - Appelée automatiquement si DropEnabled=true dans NkWindowConfig.
 	//   - Peut être appelée manuellement pour activation dynamique.
-	//   - Thread-safe : protégé par le singleton DropSystem.
+	//   - Thread-safe : protégé par le singleton NkDropSystem.
 	// -------------------------------------------------------------------------
 	void NkEnableDropTarget(void *nativeHandle);
 
@@ -190,7 +190,7 @@ private:
 // -----------------------------------------------------------------------------
 // Exemple 6 : Implémentation d'un backend personnalisé (extension)
 // -----------------------------------------------------------------------------
-class NkCustomDropTargetBackend : public nkentseu::IDropTargetBackend {
+class NkCustomDropTargetBackend : public nkentseu::NkIDropTargetBackend {
 public:
 	void Enable(void* nativeHandle) override {
 		if (!nativeHandle) {
@@ -241,6 +241,6 @@ void TestDropSystemAPI() {
 	nkentseu::NkDisableDropTarget(fakeHandle);
 	NK_LOG_DEBUG("Désactivation simulée pour handle factice");
 
-	NK_LOG_INFO("Tests de l'API DropSystem passés");
+	NK_LOG_INFO("Tests de l'API NkDropSystem passés");
 }
 */

@@ -45,7 +45,7 @@ using namespace nkentseu;
 namespace {
 
 	/// Ce que le reconnaisseur a emis, en clair.
-	struct Gesture {
+	struct NkGesture {
 			NkEventType::Value type = NkEventType::NK_EventType_None;
 			float x = 0.f;
 			float y = 0.f;
@@ -57,17 +57,17 @@ namespace {
 			bool clockwise = false;
 	};
 
-	struct Bench {
+	struct NkBench {
 			NkGestureRecognizer r;
-			Gesture g[256];
+			NkGesture g[256];
 			uint32 n = 0;
 
-			Bench() {
+			NkBench() {
 				r.SetSink([this](NkEvent &e) {
 					if (n >= 256) {
 						return;
 					}
-					Gesture &s = g[n++];
+					NkGesture &s = g[n++];
 					s.type = e.GetType();
 					if (auto *t = e.As<NkGestureTapEvent>()) {
 						s.x = t->GetX();
@@ -110,7 +110,7 @@ namespace {
 				return c;
 			}
 
-			const Gesture *Last(NkEventType::Value t) const {
+			const NkGesture *Last(NkEventType::Value t) const {
 				for (uint32 i = n; i > 0; --i) {
 					if (g[i - 1].type == t) {
 						return &g[i - 1];
@@ -168,11 +168,11 @@ namespace {
 } // namespace
 
 TEST_CASE(NKEventGestures, G1_SingleTap) {
-	Bench b;
+	NkBench b;
 	b.Place(1, 100.f, 100.f, 0.0);
 	b.Lift(1, 100.f, 100.f, 100.0);
 	ASSERT_EQUAL(1u, b.Count(TAP));
-	const Gesture *t = b.Last(TAP);
+	const NkGesture *t = b.Last(TAP);
 	ASSERT_NOT_NULL(t);
 	ASSERT_EQUAL(1u, t->count);
 	ASSERT_EQUAL(1u, t->fingers);
@@ -185,7 +185,7 @@ TEST_CASE(NKEventGestures, G1_SingleTap) {
 }
 
 TEST_CASE(NKEventGestures, G2_DoubleTap) {
-	Bench b;
+	NkBench b;
 	b.Place(1, 100.f, 100.f, 0.0);
 	b.Lift(1, 100.f, 100.f, 100.0);
 	b.Place(2, 104.f, 98.f, 250.0);
@@ -194,7 +194,7 @@ TEST_CASE(NKEventGestures, G2_DoubleTap) {
 	ASSERT_EQUAL(2u, b.Last(TAP)->count);
 
 	// (g2n) trop tard
-	Bench c;
+	NkBench c;
 	c.Place(1, 100.f, 100.f, 0.0);
 	c.Lift(1, 100.f, 100.f, 100.0);
 	c.Place(2, 100.f, 100.f, 500.0);
@@ -202,7 +202,7 @@ TEST_CASE(NKEventGestures, G2_DoubleTap) {
 	ASSERT_EQUAL(1u, c.Last(TAP)->count);
 
 	// (g2n) trop loin
-	Bench d;
+	NkBench d;
 	d.Place(1, 100.f, 100.f, 0.0);
 	d.Lift(1, 100.f, 100.f, 100.0);
 	d.Place(2, 200.f, 100.f, 200.0);
@@ -211,12 +211,12 @@ TEST_CASE(NKEventGestures, G2_DoubleTap) {
 }
 
 TEST_CASE(NKEventGestures, G3_LongPress) {
-	Bench b;
+	NkBench b;
 	b.Place(1, 50.f, 60.f, 0.0);
 	ASSERT_EQUAL(0u, b.r.Update(499.0));
 	ASSERT_EQUAL(1u, b.r.Update(500.0));
 	ASSERT_EQUAL(0u, b.r.Update(900.0)); // une seule fois
-	const Gesture *l = b.Last(LONG);
+	const NkGesture *l = b.Last(LONG);
 	ASSERT_NOT_NULL(l);
 	ASSERT_NEAR(500.f, l->value, 1e-3f);
 	ASSERT_NEAR(50.f, l->x, 1e-4f);
@@ -224,7 +224,7 @@ TEST_CASE(NKEventGestures, G3_LongPress) {
 	ASSERT_EQUAL(0u, b.Count(TAP));
 
 	// (g3n) le doigt a glisse : ce n'est plus un appui long
-	Bench c;
+	NkBench c;
 	c.Place(1, 50.f, 60.f, 0.0);
 	c.Move(1, 70.f, 60.f, 200.0);
 	c.r.Update(600.0);
@@ -232,7 +232,7 @@ TEST_CASE(NKEventGestures, G3_LongPress) {
 }
 
 TEST_CASE(NKEventGestures, G4_Drag) {
-	Bench b;
+	NkBench b;
 	b.Place(1, 100.f, 100.f, 0.0);
 	b.Move(1, 105.f, 100.f, 16.0);
 	ASSERT_EQUAL(0u, b.Count(PAN));
@@ -257,27 +257,27 @@ TEST_CASE(NKEventGestures, G4_Drag) {
 }
 
 TEST_CASE(NKEventGestures, G5_Swipe) {
-	Bench b;
+	NkBench b;
 	b.Place(1, 100.f, 100.f, 0.0);
 	b.Move(1, 180.f, 102.f, 50.0);
 	b.Move(1, 250.f, 105.f, 100.0);
 	b.Lift(1, 250.f, 105.f, 110.0);
 	ASSERT_EQUAL(1u, b.Count(SWIPE));
-	const Gesture *s = b.Last(SWIPE);
+	const NkGesture *s = b.Last(SWIPE);
 	ASSERT_TRUE(s->dir == NkSwipeDirection::NK_SwipeDirection_Right);
 	const float expected = std::sqrt(150.f * 150.f + 5.f * 5.f) * 1000.f / 110.f;
 	ASSERT_NEAR(expected, s->value, 1.f);
 	ASSERT_EQUAL(0u, b.Count(TAP));
 
 	// vers le haut : y diminue a l'ecran
-	Bench h;
+	NkBench h;
 	h.Place(1, 100.f, 300.f, 0.0);
 	h.Move(1, 102.f, 150.f, 80.0);
 	h.Lift(1, 102.f, 150.f, 90.0);
 	ASSERT_TRUE(h.Last(SWIPE) != nullptr && h.Last(SWIPE)->dir == NkSwipeDirection::NK_SwipeDirection_Up);
 
 	// (g5n) le meme trajet, lentement : un pan, pas un balayage
-	Bench c;
+	NkBench c;
 	c.Place(1, 100.f, 100.f, 0.0);
 	c.Move(1, 180.f, 102.f, 300.0);
 	c.Move(1, 250.f, 105.f, 590.0);
@@ -287,12 +287,12 @@ TEST_CASE(NKEventGestures, G5_Swipe) {
 }
 
 TEST_CASE(NKEventGestures, G6_Pinch) {
-	Bench b;
+	NkBench b;
 	b.Place(1, 100.f, 100.f, 0.0);
 	b.Place(2, 200.f, 100.f, 5.0);
 	b.Move2(1, 100.f, 100.f, 2, 220.f, 100.f, 20.0);
 	ASSERT_EQUAL(1u, b.Count(PINCH));
-	const Gesture *z = b.Last(PINCH);
+	const NkGesture *z = b.Last(PINCH);
 	ASSERT_NEAR(1.2f, z->value, 1e-4f);
 	ASSERT_NEAR(160.f, z->x, 1e-4f);
 	ASSERT_NEAR(100.f, z->y, 1e-4f);
@@ -304,7 +304,7 @@ TEST_CASE(NKEventGestures, G6_Pinch) {
 	ASSERT_TRUE(b.r.IsPinching());
 
 	// (g6n) sous le seuil : rien
-	Bench c;
+	NkBench c;
 	c.Place(1, 100.f, 100.f, 0.0);
 	c.Place(2, 200.f, 100.f, 5.0);
 	c.Move2(1, 100.f, 100.f, 2, 202.f, 100.f, 20.0);
@@ -312,20 +312,20 @@ TEST_CASE(NKEventGestures, G6_Pinch) {
 }
 
 TEST_CASE(NKEventGestures, G7_Rotation) {
-	Bench b;
+	NkBench b;
 	b.Place(1, 100.f, 100.f, 0.0);
 	b.Place(2, 200.f, 100.f, 5.0);
 	const float a = 10.f * 3.14159265f / 180.f;
 	b.Move2(1, 100.f, 100.f, 2, 100.f + 100.f * std::cos(a), 100.f + 100.f * std::sin(a), 20.0);
 	ASSERT_EQUAL(1u, b.Count(ROTATE));
-	const Gesture *o = b.Last(ROTATE);
+	const NkGesture *o = b.Last(ROTATE);
 	ASSERT_NEAR(10.f, o->value, 1e-2f);
 	ASSERT_TRUE(o->clockwise);
 	ASSERT_EQUAL(0u, b.Count(PINCH));
 }
 
 TEST_CASE(NKEventGestures, G8_Cancel) {
-	Bench b;
+	NkBench b;
 	b.Place(1, 100.f, 100.f, 0.0);
 	b.Move(1, 250.f, 100.f, 50.0);
 	b.Cancel(60.0);
@@ -340,10 +340,10 @@ TEST_CASE(NKEventGestures, G8_Cancel) {
 }
 
 TEST_CASE(NKEventGestures, G9_ThirtyTwoFingers) {
-	Bench b;
+	NkBench b;
 	NkTouchPoint p[33];
 	for (uint32 i = 0; i < 33; ++i) {
-		p[i] = Bench::Pt(100 + i, 10.f * static_cast<float>(i), 50.f);
+		p[i] = NkBench::Pt(100 + i, 10.f * static_cast<float>(i), 50.f);
 	}
 	NkTouchBeginEvent placed(p, 33); // l'evenement lui-meme borne a 32
 	b.r.OnTouchEvent(placed, 0.0);
@@ -360,7 +360,7 @@ TEST_CASE(NKEventGestures, G9_ThirtyTwoFingers) {
 }
 
 TEST_CASE(NKEventGestures, G10_OneFingerRestingIsNotATap) {
-	Bench b;
+	NkBench b;
 	b.Place(1, 100.f, 100.f, 0.0);
 	b.Place(2, 300.f, 100.f, 20.0);
 	b.Lift(2, 300.f, 100.f, 80.0);

@@ -1,0 +1,12 @@
+module	kind	old_name	new_name	scope	note
+# AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen Tech
+# NKEvent : refonte, phase 1 (les noms), 29/12/2026. Appliquée par nk_rename.py --table.
+NKEvent	struct	(anonymous)::Bench	NkBench	Kernel/Runtime/NKEvent/tests/test_gesture_recognizer.cpp	
+NKEvent	struct	(anonymous)::Gesture	NkGesture	Kernel/Runtime/NKEvent/tests/test_gesture_recognizer.cpp	
+NKEvent	class	nkentseu::DropSystem	NkDropSystem	Kernel/Runtime/NKEvent/src/NKEvent/NkDropSystem.cpp	
+NKEvent	class	nkentseu::IDropTargetBackend	NkIDropTargetBackend	Kernel/Runtime/NKEvent/src/NKEvent/NkDropSystem.cpp	
+NKEvent	typedef	nkentseu::PlatformDropBackend	NkPlatformDropBackend	Kernel/Runtime/NKEvent/src/NKEvent/NkDropSystem.cpp	
+NKEvent	variable	nkentseu::NkGamepadSystem::sDummySnapshot	mDummySnapshot	Kernel/Runtime/NKEvent	
+NKEvent	variable	nkentseu::NkGamepadSystem::sDummyInfo	mDummyInfo	Kernel/Runtime/NKEvent	
+# Reporté : NkEventSystem::Enqueue_Public -> EnqueuePublic (31 fichiers de NKWindow dont la propreté n'est pas commitée), à appliquer avec NKWindow.
+# Gardé : MappingEntry (NkKeyFromDomCode, NkScancodeFromDOMCode), type local à une fonction, sans préfixe Nk (§ 11.25).

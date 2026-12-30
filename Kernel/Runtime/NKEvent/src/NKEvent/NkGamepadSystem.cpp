@@ -32,8 +32,8 @@ namespace nkentseu {
 	} // namespace
 
 	// Sentinelles pour les accÃ¨s invalides
-	NkGamepadSnapshot NkGamepadSystem::sDummySnapshot;
-	NkGamepadInfo NkGamepadSystem::sDummyInfo;
+	NkGamepadSnapshot NkGamepadSystem::mDummySnapshot;
+	NkGamepadInfo NkGamepadSystem::mDummyInfo;
 
 	// -------------------------------------------------------------------------
 	// Helper interne â€” seul point d'accÃ¨s Ã  NkEventSystem.
@@ -78,7 +78,7 @@ namespace nkentseu {
 		NkGamepadSnapshot &out = mMappedSnapshot[idx];
 
 		if (idx >= NK_MAX_GAMEPADS)
-			return sDummySnapshot;
+			return mDummySnapshot;
 
 		// Fast path: aucun remap actif -> copie directe.
 		if (!mMappings[idx].active) {
@@ -376,19 +376,19 @@ namespace nkentseu {
 
 	const NkGamepadInfo &NkGamepadSystem::GetInfo(uint32 idx) const noexcept {
 		if (idx >= NK_MAX_GAMEPADS)
-			return sDummyInfo;
+			return mDummyInfo;
 		return GetSnapshot(idx).info;
 	}
 
 	const NkGamepadSnapshot &NkGamepadSystem::GetSnapshot(uint32 idx) const noexcept {
 		if (idx >= NK_MAX_GAMEPADS)
-			return sDummySnapshot;
+			return mDummySnapshot;
 		return mMappedSnapshot[idx];
 	}
 
 	const NkGamepadSnapshot &NkGamepadSystem::GetRawSnapshot(uint32 idx) const noexcept {
 		if (idx >= NK_MAX_GAMEPADS)
-			return sDummySnapshot;
+			return mDummySnapshot;
 		return mRawSnapshot[idx];
 	}
 

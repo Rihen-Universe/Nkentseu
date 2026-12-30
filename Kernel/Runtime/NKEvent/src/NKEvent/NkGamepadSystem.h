@@ -612,8 +612,8 @@ namespace nkentseu {
 			memory::NkUniquePtr<NkIGamepadMappingPersistence> mMappingPersistence;
 
 			// Sentinelles pour les accÃ¨s invalides
-			static NkGamepadSnapshot sDummySnapshot;
-			static NkGamepadInfo sDummyInfo;
+			static NkGamepadSnapshot mDummySnapshot;
+			static NkGamepadInfo mDummyInfo;
 
 			NkEventSystem *mEventSystem = nullptr; // injecte par NkSystem
 	};
